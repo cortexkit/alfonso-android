@@ -14,14 +14,14 @@ text “The command is shown as filed.”  32,264 200.3x20
     32,264 200.3x20 The command is shown as filed.
 text “/home/mira/garden”  32,290 296x28
     59,294 269x20 /home/mira/garden
-field “Passphrase for key garden, Type it here, What you typed was cleared from this screen, so type it again., ”  16,344 328x113
-    16,344 113.3x21 
-    22,344 156.3x18 Passphrase for key garden
-    30,379.7 82x23 Type it here
-    22,421 316x36 in 2 lines What you typed was cleared from this screen, so type it again.
-button “Show”  310,381 20x20
-text “Couldn’t send. Nothing was answered.”  22,469 237x20
-    22,469 237x20 Couldn’t send. Nothing was answered.
+field “Passphrase for key garden, Type it here, What you typed was cleared from this screen, so type it again., ”  16,345 328x113
+    16,345 113.3x21 
+    22,345 156.3x18 Passphrase for key garden
+    30,380.7 82x23 Type it here
+    22,422 316x36 in 2 lines What you typed was cleared from this screen, so type it again.
+button “Show”  310,382 20x20
+text “Couldn’t send. Nothing was answered.”  22,470 237x20
+    22,470 237x20 Couldn’t send. Nothing was answered.
 button “Send”, Type it first., can't be pressed  16,666 328x52
     161.7,681.7 36.7x21 Send
 button “Decline”  16,728 328x52
