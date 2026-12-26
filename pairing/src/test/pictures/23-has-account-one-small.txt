@@ -10,3 +10,7 @@ button “Sign in with GitHub”  16,251 288x52
     91,266.7 138x21 Sign in with GitHub
 button “Open a second account anyway”  60.3,327 199.3x20
     60.3,327 199.3x20 Open a second account anyway
+button “Privacy policy”  24,375 87.7x20
+    24,375 87.7x20 Privacy policy
+button “Terms”  143.3,375 40.3x20
+    143.3,375 40.3x20 Terms

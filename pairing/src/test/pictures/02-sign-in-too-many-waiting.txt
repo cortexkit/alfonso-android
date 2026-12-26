@@ -20,3 +20,7 @@ text “Too many devices are already waiting for your approval. Answer one of th
     30,581 300x60 in 3 lines Too many devices are already waiting for your approval. Answer one of them on another device, then try again.
 text “New to CortexKit? Your first sign-in creates an account.”  24,665 312x36
     24,665 312x36 in 2 lines New to CortexKit? Your first sign-in creates an account.
+button “Privacy policy”  24,729 87.7x20
+    24,729 87.7x20 Privacy policy
+button “Terms”  143.3,729 40.3x20
+    143.3,729 40.3x20 Terms

@@ -1150,6 +1150,13 @@ refused: persona_not_found
   Fixture notes (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
   Fixture skill (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
 
+== agent-persona-v1/configuration-persona-in-effect
+  Remark(Nothing)
+# count None, on None
+  Remark(Reading)
+# count Some(0), on None
+  Source(SilentSource { kind: "plugin_package", reason_code: Some("source_unavailable"), reason: Some("Some plugin skills couldn't be loaded from Service Connections, so they may be missing.") })
+
 == memory-pack-v1/cutover#2
 # count None, on None
   Memory(Pack { name: "@example/project-memory", version: Some("1.0.0") })

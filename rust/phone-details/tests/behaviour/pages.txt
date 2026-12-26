@@ -745,6 +745,119 @@ EVENT [b2.0] at 1699999999000: LaneAdded { title: Some(OwnWords("App delivery"))
 EVENT [b1.0] at 1684448000000: Said(OwnWords("An early status post"))
 older events: Nothing, unreadable 0
 
+== agent-details-v2/failed-work.json
+runs Some(0), running Some(0), paused Some(0), kinds []
+OTHERS Mason [wi_bg_f_delivered] Some("Update the readme"): Ended(Done), took 50, day 500
+    asked: Nothing
+    by "Worker" of Some("Fixture"), effort None
+    session None, None, None: no way in
+OTHERS Mason [wi_bg_f_silent] Some("Rename the module"): Ended(Failed), took 50, day 400
+    asked: Nothing
+    by "Worker" of Some("Fixture"), effort None
+    session None, None, None: no way in
+OTHERS Mason [wi_bg_f_refused] Some("Port the parser"): Ended(Failed), took 50, day 300
+    asked: Nothing
+    by "Worker" of Some("Fixture"), effort None
+    session None, None, None: no way in
+older work: Nothing, unreadable 0
+older asks: Nothing, unreadable 0
+older events: Nothing, unreadable 0
+
+== agent-persona-v1/details-catalog.json
+runs Some(4), running Some(4), paused Some(0), kinds [(Mason, Some(2)), (Sidekick, Some(0)), (Consult, Some(1)), (Campaign, Some(1))]
+RUNNING Mason [wi_bg_broca] Some("Fix retry handling"): Running, since 300, can be opened
+    asked: "Fix retry handling in the provider client. Keep the public API unchanged."
+    by "Worker" of Some("Fixture"), effort None
+    transcript broca/broca/alfonso:session-bg_broca
+    session None, None, None: alfonso:session-bg_broca
+RUNNING Mason [wi_bg_native] Some("Port the timeline cursor tests to the shared scratch root."): Running, since 200
+    asked: "Repository worktree: /fixture/worktrees/bg_native\nPort the timeline cursor tests to the shared scratch root. Keep the test names."
+    by "Worker" of Some("Fixture"), effort None
+    session None, None, None: no way in
+RUNNING Consult [ct_athena] Some("Design review of the rich UI design note…"): Running, since 150
+    asked: "Design review of the rich UI design note (docs/example-design.md). Focus on the phone layout."
+RUNNING Campaign [ct_spec] Some("Example library refire"): Running, since 100
+    asked: "draft: /fixture/specs/example.md"
+older work: More, unreadable 0
+CLOSED [ask_text] "Which design?": Answered Some("Use the smaller design"), at Some(600)
+older asks: More, unreadable 0
+older events: Nothing, unreadable 0
+
+== agent-persona-v1/details-default.json
+runs Some(4), running Some(4), paused Some(0), kinds [(Mason, Some(2)), (Sidekick, Some(0)), (Consult, Some(1)), (Campaign, Some(1))]
+RUNNING Mason [wi_bg_broca] Some("Fix retry handling"): Running, since 300, can be opened
+    asked: "Fix retry handling in the provider client. Keep the public API unchanged."
+    by "Worker" of Some("Fixture"), effort None
+    transcript broca/broca/alfonso:session-bg_broca
+    session None, None, None: alfonso:session-bg_broca
+RUNNING Mason [wi_bg_native] Some("Port the timeline cursor tests to the shared scratch root."): Running, since 200
+    asked: "Repository worktree: /fixture/worktrees/bg_native\nPort the timeline cursor tests to the shared scratch root. Keep the test names."
+    by "Worker" of Some("Fixture"), effort None
+    session None, None, None: no way in
+RUNNING Consult [ct_athena] Some("Design review of the rich UI design note…"): Running, since 150
+    asked: "Design review of the rich UI design note (docs/example-design.md). Focus on the phone layout."
+RUNNING Campaign [ct_spec] Some("Example library refire"): Running, since 100
+    asked: "draft: /fixture/specs/example.md"
+older work: More, unreadable 0
+CLOSED [ask_text] "Which design?": Answered Some("Use the smaller design"), at Some(600)
+older asks: More, unreadable 0
+older events: Nothing, unreadable 0
+
+== agent-persona-v1/details-legacy.json
+runs Some(4), running Some(4), paused Some(0), kinds [(Mason, Some(2)), (Sidekick, Some(0)), (Consult, Some(1)), (Campaign, Some(1))]
+RUNNING Mason [wi_bg_broca] Some("Fix retry handling"): Running, since 300, can be opened
+    asked: "Fix retry handling in the provider client. Keep the public API unchanged."
+    by "Worker" of Some("Fixture"), effort None
+    transcript broca/broca/alfonso:session-bg_broca
+    session None, None, None: alfonso:session-bg_broca
+RUNNING Mason [wi_bg_native] Some("Port the timeline cursor tests to the shared scratch root."): Running, since 200
+    asked: "Repository worktree: /fixture/worktrees/bg_native\nPort the timeline cursor tests to the shared scratch root. Keep the test names."
+    by "Worker" of Some("Fixture"), effort None
+    session None, None, None: no way in
+RUNNING Consult [ct_athena] Some("Design review of the rich UI design note…"): Running, since 150
+    asked: "Design review of the rich UI design note (docs/example-design.md). Focus on the phone layout."
+RUNNING Campaign [ct_spec] Some("Example library refire"): Running, since 100
+    asked: "draft: /fixture/specs/example.md"
+older work: More, unreadable 0
+CLOSED [ask_text] "Which design?": Answered Some("Use the smaller design"), at Some(600)
+older asks: More, unreadable 0
+older events: Nothing, unreadable 0
+
+== agent-persona-v1/details-pending-catalog.json
+runs Some(0), running Some(0), paused Some(0), kinds []
+older work: Nothing, unreadable 0
+older asks: Nothing, unreadable 0
+older events: Nothing, unreadable 0
+
+== agent-persona-v1/details-pending-private.json
+runs Some(0), running Some(0), paused Some(0), kinds []
+older work: Nothing, unreadable 0
+older asks: Nothing, unreadable 0
+older events: Nothing, unreadable 0
+
+== agent-persona-v1/details-pending-version.json
+runs Some(0), running Some(0), paused Some(0), kinds []
+older work: Nothing, unreadable 0
+older asks: Nothing, unreadable 0
+older events: Nothing, unreadable 0
+
+== agent-persona-v1/details-persona-applied.json
+runs Some(0), running Some(0), paused Some(0), kinds []
+older work: Nothing, unreadable 0
+older asks: Nothing, unreadable 0
+older events: Nothing, unreadable 0
+
+== agent-persona-v1/details-private.json
+runs Some(1), running Some(1), paused Some(0), kinds []
+RUNNING Mason [wi_bg_foreign] Some("bg_foreign"): Running, since 400
+    asked: Nothing
+    by "Worker" of Some("Fixture"), effort None
+    session None, None, None: no way in
+older work: Nothing, unreadable 0
+CLOSED [ask_foreign] "Which design?": Answered Some("Secret"), at Some(900)
+older asks: Nothing, unreadable 0
+older events: Nothing, unreadable 0
+
 == work-row-v1/athena-consult.json
 asked for with {"id":"ct_athena"}
 Consult [ct_athena] Some("Design review of the rich UI design note…"): Other("classify"), no time
@@ -816,6 +929,27 @@ Mason [wi_bg_native] Some("Port the timeline cursor tests to the shared scratch 
 asked for with {"id":"wi_bg_native"}
 Mason [wi_bg_native] Some("Port the timeline cursor tests to the shared scratch root."): Ended(Done), took 10
     asked: "Repository worktree: /fixture/worktrees/bg_native\nPort the timeline cursor tests to the shared scratch root. Keep the test names."
+    by "Worker" of Some("Fixture"), effort None
+    session None, None, None: no way in
+
+== work-row-v1/worker-delivered.json
+asked for with {"id":"wi_bg_f_delivered"}
+Mason [wi_bg_f_delivered] Some("Update the readme"): Ended(Done), took 50
+    asked: Nothing
+    by "Worker" of Some("Fixture"), effort None
+    session None, None, None: no way in
+
+== work-row-v1/worker-failed-no-detail.json
+asked for with {"id":"wi_bg_f_silent"}
+Mason [wi_bg_f_silent] Some("Rename the module"): Ended(Failed), took 50
+    asked: Nothing
+    by "Worker" of Some("Fixture"), effort None
+    session None, None, None: no way in
+
+== work-row-v1/worker-failed.json
+asked for with {"id":"wi_bg_f_refused"}
+Mason [wi_bg_f_refused] Some("Port the parser"): Ended(Failed), took 50
+    asked: Nothing
     by "Worker" of Some("Fixture"), effort None
     session None, None, None: no way in
 
