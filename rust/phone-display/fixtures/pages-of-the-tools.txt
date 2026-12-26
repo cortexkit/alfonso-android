@@ -138,7 +138,7 @@ HINT
     To you
 STATE, Accepted
     Answered: West
-BUTTON Open the ask   → Question { id: "ask_1234567890abcdef" }
+BUTTON Open the ask   → Question("ask_1234567890abcdef")
 CAPTION Question   [Copy]
 MARKDOWN
     Which gauge should we clean first?
@@ -736,7 +736,7 @@ Comes
 (The crate's, not shown: Read the work | Done)
 FACTS
     Work item: wi_1234567890abcdef
-BUTTON Open the work   → Work { id: "wi_1234567890abcdef" }
+BUTTON Open the work   → Work("wi_1234567890abcdef")
 HINT
     Message 24 · assistant
 CAPTION Submitted the result
@@ -784,7 +784,7 @@ ROWS
     WREN   [Info: Read]
         The river is up
         Low urgency · 11 minutes ago
-    WREN   [Info: Read]   → Fonso { id: "agent_a1a1a1a1a1a1a1a1" }
+    WREN   [Info: Read]   → Fonso("agent_a1a1a1a1a1a1a1a1")
         The lid is open
         High urgency · 2 hours ago
 
@@ -966,7 +966,7 @@ HINT
     A worker, in its own checkout · Demand: 50 · Model: sample/forecast:xhigh
 STATE, Runs
     The worker started.
-BUTTON Open the work   → Work { id: "wi_1234567890abcdef" }
+BUTTON Open the work   → Work("wi_1234567890abcdef")
 CAPTION Brief · 3 lines   [Copy]
 MARKDOWN
     Compare observed and reported rain for the three coastal stations.
