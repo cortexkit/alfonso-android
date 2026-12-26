@@ -11,7 +11,6 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
 import io.cortexkit.alfonso.bridge.OnMessage
-import io.cortexkit.alfonso.bridge.chat.Says as ChatSays
 import io.cortexkit.alfonso.bridge.features.CardOfMessage
 import io.cortexkit.alfonso.bridge.features.ProgramsPage
 import io.cortexkit.alfonso.bridge.outbox.Address
@@ -39,11 +38,10 @@ import org.junit.Test
 @OptIn(ExperimentalTestApi::class)
 class ChatProgramsTest : ScreenTest() {
     private val id = CardId("m5")
-    private fun stopped(why: Why, isKnown: Boolean = true) = mine(id.text, "The printer needs the size of the back page.", State.Stopped(why, "runner_refused", 0),
-        nothing.copy(sendAgain = true, edit = true, delete = true)).let { row ->
-        val own = (row.says as ChatSays.Own).own
-        row.copy(says = ChatSays.Own(own.copy(refusedBy = Address(studio, "claude-code", "harbour").takeIf { isKnown })))
-    }
+    private fun stopped(why: Why, isKnown: Boolean = true) = mine(
+        id.text, "The printer needs the size of the back page.", State.Stopped(why, "runner_refused", 0),
+        nothing.copy(sendAgain = true, edit = true, delete = true), refusedBy = Address(studio, "claude-code", "harbour").takeIf { isKnown },
+    )
 
     private val missingRow = stopped(Why.NoProgram("claude-code", false))
     private val missing = Card(Line(studio, Program.ClaudeCode, Says.Missing, InstallKind.Install, OpenWith.Install, null), couldNotBeRead = false, sendAgain = false)
