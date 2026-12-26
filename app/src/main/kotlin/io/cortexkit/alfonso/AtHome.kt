@@ -131,7 +131,7 @@ internal fun AtHome(core: Core, navigator: Navigator, open: OpenPages, facts: Ap
                     is ToHome.Question -> navigator.open(Destination.Question(it.question, null))
                     is ToHome.Approval -> navigator.open(Destination.Approval(it.approval.computer, it.approval.id))
                     is ToHome.Linked -> when (val target = it.target) {
-                        is Target.Web -> application.exchange.follow(context, target.address)
+                        is Target.Web -> application.linksInTexts.open(target)
                         is Target.Question -> navigator.open(Destination.Question(QuestionId(target.id), null))
                         is Target.File, is Target.Artifact -> navigator.open(Destination.Document(OpenDocument.OnBoard(it.fonso, target)))
                         Target.Nothing -> Unit

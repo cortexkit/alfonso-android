@@ -37,6 +37,7 @@ Every sentence of the app, in `src/main/res/values/strings.xml`, and a function 
 | `PanelWords` | the panel of the creature: the model, the list of models, and why it wasn't changed |
 | `VoiceWords` | a voice message in a field: its strip, why it couldn't be turned into text, what can be done next and why nothing was recorded |
 | `ReadingWords` | what stands between and beside the words that a Fonso has written: "Show all", what isn't drawn, and what TalkBack says for a sign or a color |
+| `LinkWords` | the sentence and the button of the question before a link opens whose words name another site |
 | `CallWords` | a call with a Fonso: its page, the bar over other pages and the words of Android's own notification of a call (with the words of `call/`) |
 
 Words that stand on a page whatever has happened, such as a heading or a button, have no function. A screen takes them from the resources of this module.

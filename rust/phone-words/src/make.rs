@@ -379,12 +379,16 @@ impl Make<'_> {
                 address,
                 title,
                 about,
-            } if is_ours => Block::LinkCard {
-                host: host(&address).to_owned(),
-                address,
-                title: StyledText::plain(title),
-                about: about.map(StyledText::plain),
-            },
+            } if is_ours => {
+                let misled = link_words::misled(&title, &address).map(Into::into);
+                Block::LinkCard {
+                    host: host(&address).to_owned(),
+                    address,
+                    title: StyledText::plain(title),
+                    about: about.map(StyledText::plain),
+                    misled,
+                }
+            }
             Tag::LinkCard { address, title, .. } => paragraph(format!("{title} ({address})")),
             Tag::NotDrawn(what, words) => Block::NotDrawn {
                 what,
@@ -542,7 +546,26 @@ impl Make<'_> {
         if !self.is_document {
             self.look_for_names(from, since.of..end, is_open, &instead, &mut over);
         }
-        self.assemble(from, since, end, is_open, &instead, &over)
+        let mut piece = self.assemble(from, since, end, is_open, &instead, &over);
+        // Only now do all the replacements of the words stand, so the rule reads just what a person sees. It runs once
+        // for each link of a finished piece, and the words still decide nothing about where it leads.
+        let links: Vec<_> = piece
+            .styles
+            .iter()
+            .enumerate()
+            .filter_map(|(at, its)| match &its.style {
+                Style::Link { bare: false, .. } => Some((at, its.letters.clone())),
+                _ => None,
+            })
+            .collect();
+        for (at, letters) in links {
+            let local = (letters.start - since.units)..(letters.end - since.units);
+            let words = crate::plain::words_between(&piece.text, &piece.styles, local, since.units);
+            if let Style::Link { target, .. } = &mut piece.styles[at].style {
+                target.tell_words(&words);
+            }
+        }
+        piece
     }
 
     fn style(

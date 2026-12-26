@@ -142,7 +142,10 @@ private fun chatWith(fonso: FonsoId, core: Core, navigator: Navigator): OneChat 
                 is ToChat.Changes -> now()?.chat?.let { chat ->
                     navigator.open(Destination.Document(OpenDocument.Linked(LinkIn.Chat(chat), Opens.Document(Source.Artifact(chat.computer, to.artifact), null, null, null))))
                 }
-                is ToChat.Link -> now()?.let { follows(to.target, it, fonso, navigator) { address -> app.exchange.follow(activity, address) } }
+                is ToChat.Link -> when (val target = to.target) {
+                    is Target.Web -> app.linksInTexts.open(target)
+                    else -> now()?.let { follows(target, it, fonso, navigator, app.linksInTexts::open) }
+                }
                 is ToChat.Web -> app.exchange.follow(activity, to.address)
                 is ToChat.Fonso -> navigator.showIfThere(core, to.fonso)
                 is ToChat.Question -> navigator.open(Destination.Question(to.question, null))
@@ -194,8 +197,7 @@ private fun TakesBackAgain(core: Core, page: ChatPage?) {
 /** Messages that haven't arrived stand at the end of a chat. */
 private const val MESSAGES_AT_END = 30
 
-private fun follows(target: Target, page: ChatPage, fonso: FonsoId, navigator: Navigator, web: (String) -> Unit) {
-    if (target is Target.Web) return web(target.address)
+private fun follows(target: Target, page: ChatPage, fonso: FonsoId, navigator: Navigator, web: (Target.Web) -> Unit) {
     when (val opens = page.links[target]) {
         is Opens.Document -> {
             val source = opens.source
@@ -204,7 +206,8 @@ private fun follows(target: Target, page: ChatPage, fonso: FonsoId, navigator: N
             navigator.open(Destination.Document(OpenDocument.Linked(page.chat?.let(LinkIn::Chat) ?: return, opens), notes))
         }
         is Opens.Question -> navigator.open(Destination.Question(QuestionId(opens.question), null))
-        is Opens.Web -> web(opens.address)
+        // A resolved artifact supplies a web address but no link words to compare with it.
+        is Opens.Web -> web(Target.Web(opens.address, misled = null))
         Opens.Not, null -> Unit
     }
 }

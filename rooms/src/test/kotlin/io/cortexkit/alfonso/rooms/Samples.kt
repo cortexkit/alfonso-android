@@ -115,7 +115,7 @@ private fun styled(text: String): StyledText {
 
 internal val sizes = Target.File("/home/moss/harbour/sizes.md", null)
 internal val pier = Target.File("/home/tally/pier/planks.csv", null)
-private val tides = Target.Web("https://tides.example/harbour")
+private val tides = Target.Web("https://tides.example/harbour", null)
 
 /** Two sentences and a link that stands by itself. */
 internal fun naming(target: Target, name: String, text: String) = Written(

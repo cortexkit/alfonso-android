@@ -43,9 +43,16 @@ fn text(text: &StyledText) -> Value {
     json!([text.text, styles.collect::<Vec<_>>()])
 }
 
+pub(crate) fn misled_json(its: &Option<phone_words::Misled>) -> Value {
+    match its {
+        Some(its) => json!([&*its.says, &*its.leads, &*its.address]),
+        None => Value::Null,
+    }
+}
+
 fn target(target: &Target) -> Value {
     match target {
-        Target::Web(address) => json!(["Web", &**address]),
+        Target::Web { address, misled } => json!(["Web", &**address, misled_json(misled)]),
         Target::File { path, line } => json!(["File", &**path, line]),
         Target::Artifact(id) => json!(["Artifact", &**id]),
         Target::Question(id) => json!(["Question", &**id]),
@@ -103,13 +110,15 @@ fn block(block: &Block) -> Value {
             host,
             title,
             about,
+            misled,
         } => {
             json!([
                 "LinkCard",
                 address,
                 host,
                 text(title),
-                about.as_ref().map(text)
+                about.as_ref().map(text),
+                misled_json(misled)
             ])
         }
         Block::NotDrawn { what, words } => {

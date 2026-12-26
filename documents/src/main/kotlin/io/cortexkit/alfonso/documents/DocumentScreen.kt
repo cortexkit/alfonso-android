@@ -28,6 +28,7 @@ import io.cortexkit.alfonso.bridge.documents.Page
 import io.cortexkit.alfonso.bridge.documents.Sign as OfKind
 import io.cortexkit.alfonso.bridge.documents.State
 import io.cortexkit.alfonso.bridge.documents.Trouble
+import io.cortexkit.alfonso.bridge.words.Target
 import io.cortexkit.alfonso.ui.ButtonLook
 import io.cortexkit.alfonso.ui.Chips
 import io.cortexkit.alfonso.ui.Empty
@@ -123,7 +124,7 @@ private fun OtherPage(paper: Paper, around: AroundPaper, does: (OnPaper) -> Unit
             if (paper.news.offers?.mayBeOpened == true) MainButton(say(R.string.doc_open_with), handing::openWith, handing.press(Handing.Wanted.OpenWith))
             if (paper.news.offers != null) MainButton(say(R.string.written_share), handing::share, handing.press(Handing.Wanted.Share), ButtonLook.Plain)
         })
-        is State.Leads -> ({ MainButton(say(R.string.written_open), { goes(ToPaper.Web(state.address)) }, sign = Sign.Out) })
+        is State.Leads -> ({ MainButton(say(R.string.written_open), { goes(ToPaper.Web(Target.Web(state.address, null))) }, sign = Sign.Out) })
         State.BeingWritten -> ({ MainButton(say(R.string.try_again), document(OnDocument.TryAgain)) })
         is State.Failed -> if (state.canPass) ({ MainButton(say(R.string.try_again), document(OnDocument.TryAgain)) }) else null
         State.Loading, is State.Playing -> null

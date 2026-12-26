@@ -287,7 +287,7 @@ impl Work {
                         (Source::File { computer, path }, line)
                     }
                     Target::Artifact(id) => (artifact(seen.on, id.to_string()), None),
-                    Target::Web(_) | Target::Question(_) | Target::Nothing => {
+                    Target::Web { .. } | Target::Question(_) | Target::Nothing => {
                         return Err(Refused::Malformed);
                     }
                 };

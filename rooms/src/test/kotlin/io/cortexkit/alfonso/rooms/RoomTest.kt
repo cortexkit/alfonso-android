@@ -30,6 +30,7 @@ import io.cortexkit.alfonso.bridge.SilentReason
 import io.cortexkit.alfonso.bridge.RoomPageFacts
 import io.cortexkit.alfonso.bridge.RoomPageRow
 import io.cortexkit.alfonso.bridge.documents.Opens
+import io.cortexkit.alfonso.bridge.words.Target
 import io.cortexkit.alfonso.bridge.features.MembersPage
 import io.cortexkit.alfonso.bridge.members.Act
 import io.cortexkit.alfonso.bridge.members.Did
@@ -452,7 +453,7 @@ class RoomTest : ScreenTest() {
             tapsWords("sizes.md")
             assertEquals(emptyList<ToRoom>(), led)
             tapsWords("Tide tables")
-            assertEquals("the web always opens", listOf<ToRoom>(ToRoom.Link(Opens.Web("https://tides.example/harbour"), LinkIn.Elsewhere)), led)
+            assertEquals("the web always opens", listOf<ToRoom>(ToRoom.Web(Target.Web("https://tides.example/harbour", null))), led)
             led.clear()
             page = RoomShown(naming, harbourFacts, namingLinks)
             waitForIdle()

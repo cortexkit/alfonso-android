@@ -773,7 +773,7 @@ impl Screens {
                 }
                 page.links_came += 1;
                 for (target, opens) in news.links {
-                    assert!(!matches!(target, Target::Web(_) | Target::Nothing));
+                    assert!(!matches!(target, Target::Web { .. } | Target::Nothing));
                     page.links.retain(|(its, _)| *its != target);
                     page.links.push((target, opens));
                 }

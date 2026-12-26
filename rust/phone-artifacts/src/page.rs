@@ -250,7 +250,7 @@ impl Known<'_> {
         let (kind, about, opens) = if artifact.is_link {
             // Only an address of the web goes to the browser, and none that would start another app.
             let url = match artifact.url.as_deref().map(Target::of) {
-                Some(Target::Web(url)) => Some(url),
+                Some(Target::Web { address: url, .. }) => Some(url),
                 _ => None,
             };
             let host = url.as_deref().and_then(host_of);

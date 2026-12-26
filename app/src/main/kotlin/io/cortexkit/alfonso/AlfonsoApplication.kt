@@ -27,6 +27,9 @@ class AlfonsoApplication : Application() {
     lateinit var webPages: WebPages
         private set
 
+    /** The one door for a web link in a text, with the sheet it asks with. */
+    internal val linksInTexts by lazy { LinksInTexts { address -> exchange.follow(this, address) } }
+
     /** Everything that comes in from other apps and goes out to them. */
     lateinit var exchange: Exchange
         private set

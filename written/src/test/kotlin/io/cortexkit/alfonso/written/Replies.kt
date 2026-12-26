@@ -5,6 +5,7 @@ import io.cortexkit.alfonso.bridge.words.Align
 import io.cortexkit.alfonso.bridge.words.Block
 import io.cortexkit.alfonso.bridge.words.Ink
 import io.cortexkit.alfonso.bridge.words.ListItem
+import io.cortexkit.alfonso.bridge.words.Misled
 import io.cortexkit.alfonso.bridge.words.Named
 import io.cortexkit.alfonso.bridge.words.Numbered
 import io.cortexkit.alfonso.bridge.words.Style
@@ -65,7 +66,7 @@ internal object Replies {
         "Table" -> Block.Table(its.list(1).each { Align.valueOf(it as String) }, texts(its.list(2)), its.list(3).each { TableRow(texts(it as JSONArray)) }, its.number(4))
         "Rule" -> Block.Rule
         "Callout" -> Block.Callout(Tone.valueOf(its.getString(1)), textOrNull(its, 2), blocks(its.list(3)))
-        "LinkCard" -> Block.LinkCard(its.getString(1), its.getString(2), text(its.list(3)), textOrNull(its, 4))
+        "LinkCard" -> Block.LinkCard(its.getString(1), its.getString(2), text(its.list(3)), textOrNull(its, 4), misledOrNull(its, 5))
         "NotDrawn" -> Block.NotDrawn(Undrawn.valueOf(its.getString(1)), textOrNull(its, 2))
         "Other" -> Block.Other(texts(its.list(1)))
         else -> error(kind)
@@ -91,12 +92,15 @@ internal object Replies {
     }
 
     private fun target(its: JSONArray): Target = when (its.getString(0)) {
-        "Web" -> Target.Web(its.getString(1))
+        "Web" -> Target.Web(its.getString(1), misledOrNull(its, 2))
         "File" -> Target.File(its.getString(1), its.number(2))
         "Artifact" -> Target.Artifact(its.getString(1))
         "Question" -> Target.Question(its.getString(1))
         else -> Target.Nothing
     }
+
+    private fun misledOrNull(its: JSONArray, at: Int): Misled? =
+        if (its.isNull(at)) null else its.list(at).let { Misled(it.getString(0), it.getString(1), it.getString(2)) }
 }
 
 // Texts that a test makes itself, for what no reply has.

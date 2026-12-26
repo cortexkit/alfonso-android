@@ -244,7 +244,7 @@ pub(crate) fn read_link(body: &[u8]) -> Option<Option<Arc<str>>> {
     let said: Said = read(body)?;
     let url = said.url.filter(|_| said.kind == "link");
     Some(url.and_then(|url| match Target::of(&url) {
-        Target::Web(address) => Some(address),
+        Target::Web { address, .. } => Some(address),
         _ => None,
     }))
 }

@@ -167,7 +167,7 @@ internal fun OpenQuestion(core: Core, navigator: Navigator, question: Destinatio
                     null -> Unit
                 }
                 is ToQuestion.Link -> when (val target = to.target) {
-                    is Target.Web -> app.exchange.follow(activity, target.address)
+                    is Target.Web -> app.linksInTexts.open(target)
                     is Target.Question -> navigator.open(Destination.Question(QuestionId(target.id), null))
                     is Target.File, is Target.Artifact, Target.Nothing -> Unit
                 }

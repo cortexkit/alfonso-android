@@ -8,6 +8,7 @@ import io.cortexkit.alfonso.bridge.StepPage
 import io.cortexkit.alfonso.bridge.display.Opens
 import io.cortexkit.alfonso.bridge.shells.StepLine
 import io.cortexkit.alfonso.bridge.shells.Text
+import io.cortexkit.alfonso.bridge.words.Target
 
 // What goes into the page of a step and comes out of it.
 
@@ -50,8 +51,8 @@ sealed interface ToStep {
     /** A Fonso that is named in the words of a tool's page. */
     data class Fonso(val fonso: FonsoId) : ToStep
 
-    /** An address in the words of a tool's page, for the browser. */
-    data class Web(val address: String) : ToStep
+    /** An address in the words of a tool's page, for the browser through the question door. */
+    data class Web(val target: Target.Web) : ToStep
 
     /** Not a place, but the clipboard: a text from the page of a tool. For the texts of the app's own page there's [io.cortexkit.alfonso.bridge.OnStep.Copy]. */
     data class Copies(val text: String) : ToStep

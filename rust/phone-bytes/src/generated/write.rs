@@ -3399,9 +3399,16 @@ pub(crate) fn in_words_target<'a>(
 ) -> WIPOffset<flat::InWordsTarget<'a>> {
     let mut args = flat::InWordsTargetArgs::default();
     match from {
-        phone_words::Target::Web(its_address) => {
+        phone_words::Target::Web {
+            address: its_address,
+            misled: its_misled,
+        } => {
             args.variant = flat::InWordsTargetVariant::Web;
             args.address = Some(to.create_string(its_address));
+            args.misled = match its_misled {
+                Some(it) => Some(in_words_misled(to, it)),
+                None => None,
+            };
         }
         phone_words::Target::File {
             path: its_path,
@@ -3424,6 +3431,23 @@ pub(crate) fn in_words_target<'a>(
         }
     }
     flat::InWordsTarget::create(to, &args)
+}
+
+pub(crate) fn in_words_misled<'a>(
+    to: &mut To<'a>,
+    from: &phone_words::Misled,
+) -> WIPOffset<flat::InWordsMisled<'a>> {
+    let phone_words::Misled {
+        says: its_says,
+        leads: its_leads,
+        address: its_address,
+    } = from;
+    let args = flat::InWordsMisledArgs {
+        says: Some(to.create_string(its_says)),
+        leads: Some(to.create_string(its_leads)),
+        address: Some(to.create_string(its_address)),
+    };
+    flat::InWordsMisled::create(to, &args)
 }
 
 pub(crate) fn in_words_named<'a>(
@@ -6250,6 +6274,7 @@ pub(crate) fn in_words_block<'a>(
             host: its_host,
             title: its_title,
             about: its_about,
+            misled: its_misled,
         } => {
             args.variant = flat::InWordsBlockVariant::LinkCard;
             args.address = Some(to.create_string(its_address));
@@ -6257,6 +6282,10 @@ pub(crate) fn in_words_block<'a>(
             args.link_card_title = Some(in_words_styled_text(to, its_title));
             args.about = match its_about {
                 Some(it) => Some(in_words_styled_text(to, it)),
+                None => None,
+            };
+            args.misled = match its_misled {
+                Some(it) => Some(in_words_misled(to, it)),
                 None => None,
             };
         }

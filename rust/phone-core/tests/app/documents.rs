@@ -450,7 +450,10 @@ fn a_link_on_a_board_opens_at_the_computer_that_has_the_fonso_now() {
     let end = refused(&mut world, file("/w/plan.rs"));
     assert_eq!(end, End::Refused(Refused::Gone));
     for target in [
-        Target::Web("https://example.com".into()),
+        Target::Web {
+            address: "https://example.com".into(),
+            misled: None,
+        },
         Target::Question("ask_00000001".into()),
         Target::Nothing,
     ] {

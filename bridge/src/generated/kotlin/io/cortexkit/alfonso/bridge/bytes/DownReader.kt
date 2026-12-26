@@ -2719,6 +2719,7 @@ import io.cortexkit.alfonso.bridge.flat.InWordsBlockVariant as FlatInWordsBlockV
 import io.cortexkit.alfonso.bridge.flat.InWordsChange as FlatInWordsChange
 import io.cortexkit.alfonso.bridge.flat.InWordsChangeVariant as FlatInWordsChangeVariant
 import io.cortexkit.alfonso.bridge.flat.InWordsListItem as FlatInWordsListItem
+import io.cortexkit.alfonso.bridge.flat.InWordsMisled as FlatInWordsMisled
 import io.cortexkit.alfonso.bridge.flat.InWordsNamed as FlatInWordsNamed
 import io.cortexkit.alfonso.bridge.flat.InWordsNamedVariant as FlatInWordsNamedVariant
 import io.cortexkit.alfonso.bridge.flat.InWordsNumbered as FlatInWordsNumbered
@@ -3840,6 +3841,7 @@ import io.cortexkit.alfonso.bridge.words.Block as BlockOfWords
 import io.cortexkit.alfonso.bridge.words.Change as ChangeOfWords
 import io.cortexkit.alfonso.bridge.words.Ink as InkOfWords
 import io.cortexkit.alfonso.bridge.words.ListItem as ListItemOfWords
+import io.cortexkit.alfonso.bridge.words.Misled as MisledOfWords
 import io.cortexkit.alfonso.bridge.words.Named as NamedOfWords
 import io.cortexkit.alfonso.bridge.words.Numbered as NumberedOfWords
 import io.cortexkit.alfonso.bridge.words.Style as StyleOfWords
@@ -5971,6 +5973,7 @@ internal class DownReader {
     private val inWordsBlockHeadingText = FlatInWordsStyledText()
     private val inWordsBlockLinkCardAbout = FlatInWordsStyledText()
     private val inWordsBlockLinkCardLinkCardTitle = FlatInWordsStyledText()
+    private val inWordsBlockLinkCardMisled = FlatInWordsMisled()
     private val inWordsBlockNotDrawnWords = FlatInWordsStyledText()
     private val inWordsBlockOtherTexts = FlatInWordsStyledText()
     private val inWordsBlockParagraphText = FlatInWordsStyledText()
@@ -5987,6 +5990,7 @@ internal class DownReader {
     private val inWordsStyledStyle = FlatInWordsStyle()
     private val inWordsStyledTextStyles = FlatInWordsStyled()
     private val inWordsTableRowCells = FlatInWordsStyledText()
+    private val inWordsTargetWebMisled = FlatInWordsMisled()
     private val inWordsWrittenBlocks = FlatInWordsNumbered()
     private val inWorkerQuestionLoss = FlatInWorkerLoss()
     private val inWorkerViewNotice = FlatInWorkerNotice()
@@ -7228,13 +7232,22 @@ internal class DownReader {
     }
 
     fun inWordsTarget(from: FlatInWordsTarget): TargetOfWords = when (val variant = from.variant()) {
-        FlatInWordsTargetVariant.Web -> TargetOfWords.Web(address = from.address())
+        FlatInWordsTargetVariant.Web -> TargetOfWords.Web(
+            address = from.address(),
+            misled = from.misled(inWordsTargetWebMisled)?.let { inWordsMisled(it) },
+        )
         FlatInWordsTargetVariant.File -> TargetOfWords.File(path = from.path(), line = if (from.hasLine()) from.line() else null)
         FlatInWordsTargetVariant.Artifact -> TargetOfWords.Artifact(id = from.id())
         FlatInWordsTargetVariant.Question -> TargetOfWords.Question(id = from.id())
         FlatInWordsTargetVariant.Nothing -> TargetOfWords.Nothing
         else -> throw BadBytes("TargetOfWords $variant")
     }
+
+    fun inWordsMisled(from: FlatInWordsMisled): MisledOfWords = MisledOfWords(
+        says = from.says(),
+        leads = from.leads(),
+        address = from.address(),
+    )
 
     fun inWordsNamed(from: FlatInWordsNamed): NamedOfWords = when (val variant = from.variant()) {
         FlatInWordsNamedVariant.Fonso -> NamedOfWords.Fonso(id = from.id())
@@ -8137,6 +8150,7 @@ internal class DownReader {
             host = from.host(),
             title = inWordsStyledText(from.linkCardTitle(inWordsBlockLinkCardLinkCardTitle)),
             about = from.about(inWordsBlockLinkCardAbout)?.let { inWordsStyledText(it) },
+            misled = from.misled(inWordsBlockLinkCardMisled)?.let { inWordsMisled(it) },
         )
         FlatInWordsBlockVariant.NotDrawn -> BlockOfWords.NotDrawn(
             what = inWordsUndrawn(from.what()),

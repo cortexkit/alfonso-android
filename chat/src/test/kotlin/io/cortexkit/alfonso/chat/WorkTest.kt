@@ -208,7 +208,7 @@ class WorkTest : ScreenTest() {
         val words = "The rules are in rules.pdf and on the web."
         fun link(word: String, target: Target) = words.indexOf(word).toLong().let { Styled(Span(it, it + word.length), Style.Link(target, false)) }
         val file = Target.File("/walk/rules.pdf", null)
-        val web = Target.Web("https://harbour.example")
+        val web = Target.Web("https://harbour.example", null)
         val rows = listOf(said("m1", written(Block.Paragraph(StyledText(words, listOf(link("rules.pdf", file), link("the web", web)))))))
         val heard = ArrayList<ToChat>()
         fun links(all: Map<String, () -> Boolean>) = all.filterKeys { "rules.pdf" in it || "the web" in it }

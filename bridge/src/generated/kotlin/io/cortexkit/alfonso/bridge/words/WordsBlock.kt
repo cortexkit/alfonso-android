@@ -94,6 +94,8 @@ sealed interface Block {
         val title: StyledText,
         /** A line about it. */
         val about: StyledText?,
+        /** What to say before opening, when the title names another site than the address leads to. */
+        val misled: Misled?,
     ) : Block
 
     /** Something that this version of the app can't draw. The screen has the sentence that says so. */

@@ -95,7 +95,7 @@ internal fun TextPage(paper: Paper, isChange: Boolean, notes: Notes?, around: Ar
                 ForText(paper, text.number) { Lines(paper, stands, text.number, isChange, on, beside, room, around, does, ask, whole) }
             }
             is TextStands.Blocks -> if (stands.count == 0L) Nothing() else ForText(paper, text.number) { Blocks(paper, stands.count, text.number, on, beside, room, around, does, goes, ask, whole) }
-            is TextStands.Table -> if (stands.count == 0L && stands.head.isEmpty()) Nothing() else ForText(paper, text.number) { LongTable(paper, stands, text.number, room, ask) }
+            is TextStands.Table -> if (stands.count == 0L && stands.head.isEmpty()) Nothing() else ForText(paper, text.number) { LongTable(paper, stands, text.number, room, ask, goes) }
         }
     }
     if (notes != null) NoteSheets(notes, noting, around, does)
@@ -193,7 +193,7 @@ private fun Blocks(
         snapshotFlow { list.layoutInfo.run { laid.words === words && (visibleItemsInfo.lastOrNull()?.index ?: 0) > totalItemsCount - AHEAD } }.first { it }
         asks(OnDocument.Rows(number, RowsFrom.At(blocks.size.toLong())))
     }
-    val opens: (OnWords) -> Unit = remember(goes) { { if (it is OnWords.Opens) (it.target as? Target.Web)?.let { web -> goes(ToPaper.Web(web.address)) } } }
+    val opens: (OnWords) -> Unit = remember(goes) { opensInPaper(goes) }
     val notices = hasNotices(paper, around)
     val hadNotices = remember { notices }
     GlidesIn(notices, { !list.canScrollBackward }) { if (!list.isScrollInProgress) list.animateScrollToItem(0) }
@@ -230,9 +230,13 @@ private fun GlidesIn(isThere: Boolean, isAtBeginning: () -> Boolean, glides: sus
     }
 }
 
+private fun opensInPaper(goes: (ToPaper) -> Unit): (OnWords) -> Unit = { what ->
+    if (what is OnWords.Opens) (what.target as? Target.Web)?.let { goes(ToPaper.Web(it)) }
+}
+
 /** One long table, from "Show all" in a chat. It's one block of words, so that its columns are equally wide from its first row to its last. */
 @Composable
-private fun LongTable(paper: Paper, stands: TextStands.Table, number: Long, room: PaddingValues, ask: (OnDocument) -> Unit) {
+private fun LongTable(paper: Paper, stands: TextStands.Table, number: Long, room: PaddingValues, ask: (OnDocument) -> Unit, goes: (ToPaper) -> Unit) {
     val rows = remember(paper.rows) { paper.rows.filterIsInstance<TextRows.Table>().sortedBy { it.first }.flatMap { it.rows } }
     val table = remember(rows, stands) { Written(listOf(Numbered(0, Block.Table(stands.columns, stands.head, rows, null))), null) }
     val list = rememberLazyListState()
@@ -242,7 +246,8 @@ private fun LongTable(paper: Paper, stands: TextStands.Table, number: Long, room
         snapshotFlow { list.layoutInfo.run { (visibleItemsInfo.lastOrNull()?.let { it.offset + it.size } ?: 0) < viewportEndOffset + 2 * viewportSize.height } }.first { it }
         asks(OnDocument.Rows(number, RowsFrom.At(rows.size.toLong())))
     }
+    val opens = remember(goes) { opensInPaper(goes) }
     LazyColumn(Modifier.fillMaxSize(), list, room) {
-        item("table") { Box(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp)) { WrittenWords(table) {} } }
+        item("table") { Box(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp)) { WrittenWords(table, does = opens) } }
     }
 }

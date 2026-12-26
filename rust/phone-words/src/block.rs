@@ -5,6 +5,7 @@
 use std::cmp::Reverse;
 use std::ops::Range;
 
+use crate::Misled;
 use crate::Target;
 use crate::change::{Inside, inside};
 
@@ -94,6 +95,8 @@ pub enum Block {
         title: StyledText,
         /// A line about it.
         about: Option<StyledText>,
+        /// What to say before opening, when the title names another site than the address leads to.
+        misled: Option<Misled>,
     },
     /// Something that this version of the app can't draw. The screen has the sentence that says so.
     NotDrawn {
@@ -465,7 +468,9 @@ impl Block {
         self.each_text(&mut |text| bytes += weight_of(&text.text, &text.styles));
         match self {
             Self::List { items, .. } => bytes + 16 * items.len(),
-            Self::LinkCard { address, .. } => bytes + 2 * address.len(),
+            Self::LinkCard {
+                address, misled, ..
+            } => bytes + 2 * address.len() + weight_of_misled(misled),
             _ => bytes,
         }
     }
@@ -482,8 +487,15 @@ pub(crate) fn weight_of(text: &str, styles: &[Styled]) -> usize {
 
 fn weight_of_target(target: &Target) -> usize {
     match target {
-        Target::Web(it) | Target::Artifact(it) | Target::Question(it) => it.len(),
+        Target::Web { address, misled } => address.len() + weight_of_misled(misled),
+        Target::Artifact(it) | Target::Question(it) => it.len(),
         Target::File { path, .. } => path.len(),
         Target::Nothing => 0,
     }
+}
+
+fn weight_of_misled(misled: &Option<Misled>) -> usize {
+    misled.as_ref().map_or(0, |its| {
+        its.says.len() + its.leads.len() + its.address.len()
+    })
 }

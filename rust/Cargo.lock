@@ -298,8 +298,8 @@ dependencies = [
 
 [[package]]
 name = "chat-outbox"
-version = "0.6.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=99ba158aeae27a01ec7d335b92ba1642a74e2269#99ba158aeae27a01ec7d335b92ba1642a74e2269"
+version = "0.9.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=01723e5901059a7dd1246ba770c6d87a2026d06b#01723e5901059a7dd1246ba770c6d87a2026d06b"
 dependencies = [
  "serde",
  "serde_json",
@@ -1916,6 +1916,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "link-words"
+version = "0.9.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=01723e5901059a7dd1246ba770c6d87a2026d06b#01723e5901059a7dd1246ba770c6d87a2026d06b"
+dependencies = [
+ "url",
+]
+
+[[package]]
 name = "linux-raw-sys"
 version = "0.12.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2117,8 +2125,8 @@ dependencies = [
 
 [[package]]
 name = "phone-approval"
-version = "0.6.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=99ba158aeae27a01ec7d335b92ba1642a74e2269#99ba158aeae27a01ec7d335b92ba1642a74e2269"
+version = "0.9.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=01723e5901059a7dd1246ba770c6d87a2026d06b#01723e5901059a7dd1246ba770c6d87a2026d06b"
 dependencies = [
  "phone-signed",
  "serde",
@@ -2129,8 +2137,8 @@ dependencies = [
 
 [[package]]
 name = "phone-approval-fakes"
-version = "0.6.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=99ba158aeae27a01ec7d335b92ba1642a74e2269#99ba158aeae27a01ec7d335b92ba1642a74e2269"
+version = "0.9.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=01723e5901059a7dd1246ba770c6d87a2026d06b#01723e5901059a7dd1246ba770c6d87a2026d06b"
 dependencies = [
  "base64 0.22.1",
  "cingulate-grant",
@@ -2982,8 +2990,8 @@ dependencies = [
 
 [[package]]
 name = "phone-signed"
-version = "0.6.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=99ba158aeae27a01ec7d335b92ba1642a74e2269#99ba158aeae27a01ec7d335b92ba1642a74e2269"
+version = "0.9.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=01723e5901059a7dd1246ba770c6d87a2026d06b#01723e5901059a7dd1246ba770c6d87a2026d06b"
 dependencies = [
  "base64 0.22.1",
  "cingulate-grant",
@@ -2997,8 +3005,8 @@ dependencies = [
 
 [[package]]
 name = "phone-signed-fakes"
-version = "0.6.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=99ba158aeae27a01ec7d335b92ba1642a74e2269#99ba158aeae27a01ec7d335b92ba1642a74e2269"
+version = "0.9.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=01723e5901059a7dd1246ba770c6d87a2026d06b#01723e5901059a7dd1246ba770c6d87a2026d06b"
 dependencies = [
  "base64 0.22.1",
  "cingulate-grant",
@@ -3117,6 +3125,7 @@ dependencies = [
  "cortexkit-occipital-lang",
  "cortexkit-occipital-refs",
  "cortexkit-rich-ui-syntax",
+ "link-words",
  "phone-wire",
  "pulldown-cmark",
  "serde_json",
@@ -3747,8 +3756,8 @@ dependencies = [
 
 [[package]]
 name = "service-answers"
-version = "0.6.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=99ba158aeae27a01ec7d335b92ba1642a74e2269#99ba158aeae27a01ec7d335b92ba1642a74e2269"
+version = "0.9.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=01723e5901059a7dd1246ba770c6d87a2026d06b#01723e5901059a7dd1246ba770c6d87a2026d06b"
 dependencies = [
  "serde",
  "serde_json",
@@ -3814,8 +3823,8 @@ dependencies = [
 
 [[package]]
 name = "signed-answers"
-version = "0.6.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=99ba158aeae27a01ec7d335b92ba1642a74e2269#99ba158aeae27a01ec7d335b92ba1642a74e2269"
+version = "0.9.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=01723e5901059a7dd1246ba770c6d87a2026d06b#01723e5901059a7dd1246ba770c6d87a2026d06b"
 dependencies = [
  "serde",
  "serde_json",
@@ -4080,8 +4089,8 @@ dependencies = [
 
 [[package]]
 name = "tick-list"
-version = "0.6.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=99ba158aeae27a01ec7d335b92ba1642a74e2269#99ba158aeae27a01ec7d335b92ba1642a74e2269"
+version = "0.9.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=01723e5901059a7dd1246ba770c6d87a2026d06b#01723e5901059a7dd1246ba770c6d87a2026d06b"
 
 [[package]]
 name = "tiny-skia"

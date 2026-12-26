@@ -611,7 +611,6 @@ const NAMES: &[(&str, &str)] = &[
     ("phone_words::Adds::Items::0", "items"),
     ("phone_words::Adds::Rows::0", "rows"),
     ("phone_words::Named::Fonso::0", "id"),
-    ("phone_words::Target::Web::0", "address"),
     ("phone_words::Target::Artifact::0", "id"),
     ("phone_words::Target::Question::0", "id"),
     ("phone_bytes::CanAdd::More::0", "count"),

@@ -169,7 +169,7 @@ impl Thing {
         match target {
             Target::File { path, .. } => Some(Self::File(Arc::clone(path))),
             Target::Artifact(id) => Some(Self::Artifact(Arc::clone(id))),
-            Target::Web(_) | Target::Question(_) | Target::Nothing => None,
+            Target::Web { .. } | Target::Question(_) | Target::Nothing => None,
         }
     }
 }
@@ -191,7 +191,7 @@ impl Documents {
             _ => None,
         };
         match target {
-            Target::Web(address) => Opens::Web(Arc::clone(address)),
+            Target::Web { address, .. } => Opens::Web(Arc::clone(address)),
             Target::Question(id) if self.questions.contains(id) => Opens::Question(Arc::clone(id)),
             Target::Question(_) | Target::Nothing => Opens::Not,
             Target::File { path, line } => match check(&Thing::File(Arc::clone(path))) {

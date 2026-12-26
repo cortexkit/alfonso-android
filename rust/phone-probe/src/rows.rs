@@ -193,7 +193,7 @@ fn named(row: &Row, with_words: bool) -> Vec<Value> {
             }
         };
         match &named {
-            Named::Link(Target::Web(url)) => says("web", Some(("url", url))),
+            Named::Link(Target::Web { address: url, .. }) => says("web", Some(("url", url))),
             Named::Link(Target::File { path, line }) => {
                 says("file", Some(("path", path)));
                 its["line"] = (*line).into();

@@ -84,7 +84,7 @@ fn a_retained_message_lends_out_its_source_and_displayed_words() {
         .unwrap();
     assert_eq!(raw, source);
     assert!(std::ptr::eq(words, &*message.words));
-    assert!(matches!(words.targets().as_slice(), [Target::Web(_)]));
+    assert!(matches!(words.targets().as_slice(), [Target::Web { .. }]));
 }
 
 #[test]

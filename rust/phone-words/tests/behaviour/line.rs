@@ -25,7 +25,7 @@ fn drawn(source: &str) -> String {
                 Style::Strikethrough => "s:".to_owned(),
                 Style::Code => "c:".to_owned(),
                 Style::Link { target, .. } => match target {
-                    Target::Web(to) => format!("web {to}:"),
+                    Target::Web { address: to, .. } => format!("web {to}:"),
                     Target::File { path, line } => format!("file {path} {line:?}:"),
                     Target::Artifact(id) => format!("artifact {id}:"),
                     Target::Question(id) => format!("question {id}:"),

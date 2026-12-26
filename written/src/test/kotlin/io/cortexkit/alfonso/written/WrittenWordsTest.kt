@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.bridge.words.Block
 import io.cortexkit.alfonso.bridge.words.Ink
 import io.cortexkit.alfonso.bridge.words.ListItem
+import io.cortexkit.alfonso.bridge.words.Misled
 import io.cortexkit.alfonso.bridge.words.Numbered
 import io.cortexkit.alfonso.bridge.words.Style
 import io.cortexkit.alfonso.bridge.words.StyledText
@@ -134,7 +135,7 @@ class WrittenWordsTest : ScreenTest() {
         assertEquals(1080f, wide(written(said("שלום"))))
     }
 
-    private val linked = written(Block.Paragraph(styled("See the survey for the times", 8..13 to Style.Link(Target.Web("https://harbour.example/survey"), false))))
+    private val linked = written(Block.Paragraph(styled("See the survey for the times", 8..13 to Style.Link(Target.Web("https://harbour.example/survey", null), false))))
 
     @Test
     fun `a tap on a link opens it, and a long press shows where it leads`() {
@@ -142,7 +143,7 @@ class WrittenWordsTest : ScreenTest() {
         screen({ OnPage(linked) { heard += it } }) {
             val words = onNodeWithText("See the survey for the times")
             words.performTouchInput { click(Offset(75.dp.toPx(), 12.dp.toPx())) }
-            assertEquals(listOf(OnWords.Opens(Target.Web("https://harbour.example/survey"))), heard)
+            assertEquals(listOf(OnWords.Opens(Target.Web("https://harbour.example/survey", null))), heard)
             words.performTouchInput { click(Offset(190.dp.toPx(), 12.dp.toPx())) }
             assertEquals("a tap on words does nothing", 1, heard.size)
             words.performTouchInput { longClick(Offset(75.dp.toPx(), 12.dp.toPx())) }
@@ -155,6 +156,28 @@ class WrittenWordsTest : ScreenTest() {
     }
 
     @Test
+    fun `a long press on a misleading link still shows the address and its Open entry hands on the whole target`() {
+        val target = Target.Web(
+            "https://tickets.elsewhere.example/login?next=%2Fferry",
+            Misled("ferry.harbour.example", "tickets.elsewhere.example", "https://tickets.elsewhere.example/login?next=%2Fferry"),
+        )
+        val words = written(Block.Paragraph(styled("Ferry times", 0..9 to Style.Link(target, false))))
+        val heard = ArrayList<OnWords>()
+        screen({ OnPage(words) { heard += it } }) {
+            val text = onNodeWithText("Ferry times")
+            text.performTouchInput { click(Offset(40.dp.toPx(), 12.dp.toPx())) }
+            assertEquals(listOf(OnWords.Opens(target)), heard)
+            heard.clear()
+            text.performTouchInput { longClick(Offset(40.dp.toPx(), 12.dp.toPx())) }
+            waitForIdle()
+            onNodeWithContentDescription("https://tickets.elsewhere.example/login?next=%2Fferry").assertExists()
+            onNodeWithText("Open").performClick()
+            waitForIdle()
+            assertEquals(listOf(OnWords.Opens(target)), heard)
+        }
+    }
+
+    @Test
     fun `a tap on a diagram asks for its page`() {
         val words = Replies["194-diagram-and-card"].words
         diagrams.draw((words.blocks[1].block as Block.Code).text.text, 304f, false)
@@ -163,7 +186,7 @@ class WrittenWordsTest : ScreenTest() {
             onNodeWithText("Diagram, ", substring = true).performTouchInput { click(Offset(100.dp.toPx(), 100.dp.toPx())) }
             onNodeWithText("Tide tables for the harbour", substring = true).performTouchInput { click(Offset(200.dp.toPx(), 60.dp.toPx())) }
         }
-        assertEquals(listOf(OnWords.Diagram(words.blocks[1].number), OnWords.Opens(Target.Web("https://tides.example/harbour"))), heard)
+        assertEquals(listOf(OnWords.Diagram(words.blocks[1].number), OnWords.Opens(Target.Web("https://tides.example/harbour", null))), heard)
     }
 
     private fun copied() = RuntimeEnvironment.getApplication().getSystemService(ClipboardManager::class.java).primaryClip?.getItemAt(0)?.text.toString()

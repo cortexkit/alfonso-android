@@ -516,6 +516,7 @@ import io.cortexkit.alfonso.bridge.flat.InSigninsPlace as FlatInSigninsPlace
 import io.cortexkit.alfonso.bridge.flat.InSigninsSeen as FlatInSigninsSeen
 import io.cortexkit.alfonso.bridge.flat.InThreadsOnThread as FlatInThreadsOnThread
 import io.cortexkit.alfonso.bridge.flat.InThreadsOnThreadVariant as FlatInThreadsOnThreadVariant
+import io.cortexkit.alfonso.bridge.flat.InWordsMisled as FlatInWordsMisled
 import io.cortexkit.alfonso.bridge.flat.InWordsTarget as FlatInWordsTarget
 import io.cortexkit.alfonso.bridge.flat.InWordsTargetVariant as FlatInWordsTargetVariant
 import io.cortexkit.alfonso.bridge.flat.InWorkerLoss as FlatInWorkerLoss
@@ -718,6 +719,7 @@ import io.cortexkit.alfonso.bridge.threads.OnThread as OnThreadOfThreads
 import io.cortexkit.alfonso.bridge.verify.SheetId as SheetIdOfVerify
 import io.cortexkit.alfonso.bridge.verify.Touch as TouchOfVerify
 import io.cortexkit.alfonso.bridge.voice.RecordingId as RecordingIdOfVoice
+import io.cortexkit.alfonso.bridge.words.Misled as MisledOfWords
 import io.cortexkit.alfonso.bridge.words.Target as TargetOfWords
 import io.cortexkit.alfonso.bridge.worker.Action as ActionOfWorker
 import io.cortexkit.alfonso.bridge.worker.Loss as LossOfWorker
@@ -939,6 +941,7 @@ internal class UpReader {
     private val inSecretsFieldPartFieldName = FlatInSecretsFieldName()
     private val inSetupZoneChanges = FlatInSetupZoneChange()
     private val inSigninsSeenPlace = FlatInSigninsPlace()
+    private val inWordsTargetWebMisled = FlatInWordsMisled()
     private val kindAccountAccountWhat = FlatOnAccount()
     private val kindAddFileAddFileField = FlatFileField()
     private val kindAddFileFile = FlatInFilesFile()
@@ -1183,13 +1186,22 @@ internal class UpReader {
     }
 
     fun inWordsTarget(from: FlatInWordsTarget): TargetOfWords = when (val variant = from.variant()) {
-        FlatInWordsTargetVariant.Web -> TargetOfWords.Web(address = from.address())
+        FlatInWordsTargetVariant.Web -> TargetOfWords.Web(
+            address = from.address(),
+            misled = from.misled(inWordsTargetWebMisled)?.let { inWordsMisled(it) },
+        )
         FlatInWordsTargetVariant.File -> TargetOfWords.File(path = from.path(), line = if (from.hasLine()) from.line() else null)
         FlatInWordsTargetVariant.Artifact -> TargetOfWords.Artifact(id = from.id())
         FlatInWordsTargetVariant.Question -> TargetOfWords.Question(id = from.id())
         FlatInWordsTargetVariant.Nothing -> TargetOfWords.Nothing
         else -> throw BadBytes("TargetOfWords $variant")
     }
+
+    fun inWordsMisled(from: FlatInWordsMisled): MisledOfWords = MisledOfWords(
+        says = from.says(),
+        leads = from.leads(),
+        address = from.address(),
+    )
 
     private fun bellOrder(number: Int) = BellOrder.entries[number]
 

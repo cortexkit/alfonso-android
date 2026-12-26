@@ -120,6 +120,7 @@
 # service-answers  what the answers of several services have in common
 # tick-list     what a tap does in a list of things to tick. The page of an approval has its types, so they cross with it
 # signed-answers  brings signed approvals and records from the storage to their computers, without connection, clock, thread or file
+# link-words    whether a link's words name another site than the web page its address leads to, without state, connection or file
 #
 # All but phone-jni are ordinary Rust. They build and are tested on any computer, without Android.
 [workspace]
@@ -156,14 +157,15 @@ jni = "=0.22.5"
 libc = "0.2"
 # The rules that the three apps share have a repository of their own. All crates from there name one commit: with two, one type would
 # be two. scripts/rules-from-disk.sh tries a change before it's there.
-chat-outbox = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "99ba158aeae27a01ec7d335b92ba1642a74e2269" }
-phone-approval = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "99ba158aeae27a01ec7d335b92ba1642a74e2269" }
-phone-approval-fakes = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "99ba158aeae27a01ec7d335b92ba1642a74e2269" }
-phone-signed = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "99ba158aeae27a01ec7d335b92ba1642a74e2269" }
-phone-signed-fakes = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "99ba158aeae27a01ec7d335b92ba1642a74e2269" }
-service-answers = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "99ba158aeae27a01ec7d335b92ba1642a74e2269" }
-signed-answers = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "99ba158aeae27a01ec7d335b92ba1642a74e2269" }
-tick-list = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "99ba158aeae27a01ec7d335b92ba1642a74e2269" }
+chat-outbox = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "01723e5901059a7dd1246ba770c6d87a2026d06b" }
+link-words = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "01723e5901059a7dd1246ba770c6d87a2026d06b" }
+phone-approval = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "01723e5901059a7dd1246ba770c6d87a2026d06b" }
+phone-approval-fakes = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "01723e5901059a7dd1246ba770c6d87a2026d06b" }
+phone-signed = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "01723e5901059a7dd1246ba770c6d87a2026d06b" }
+phone-signed-fakes = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "01723e5901059a7dd1246ba770c6d87a2026d06b" }
+service-answers = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "01723e5901059a7dd1246ba770c6d87a2026d06b" }
+signed-answers = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "01723e5901059a7dd1246ba770c6d87a2026d06b" }
+tick-list = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "01723e5901059a7dd1246ba770c6d87a2026d06b" }
 # Reads code in 80 languages. It's no crate on crates.io. The commit is the one that the diagrams are drawn with, too
 # (diagram/rust/Cargo.toml), so that nobody has to look after two.
 rune-highlights = { git = "https://github.com/cortexkit/rune.git", rev = "dd427b5145a846a42d254faba550c169150fe6b4" }

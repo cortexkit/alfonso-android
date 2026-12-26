@@ -31,9 +31,10 @@ OFL-1.1
 # on the app's page with the licenses also have those of the open code in them.
 LicenseRef-Android-SDK only com.google.android.gms:play-services-auth com.google.android.gms:play-services-auth-api-phone com.google.android.gms:play-services-auth-base com.google.android.gms:play-services-auth-blockstore com.google.android.gms:play-services-base com.google.android.gms:play-services-basement com.google.android.gms:play-services-cloud-messaging com.google.android.gms:play-services-fido com.google.android.gms:play-services-identity-credentials com.google.android.gms:play-services-stats com.google.android.gms:play-services-tasks com.google.android.libraries.identity.googleid:googleid com.google.firebase:firebase-iid-interop
 
-# The app may use it unchanged, and has to say where the source is. So each library needs a look of its own: these two
-# draw the Fonsos' pictures, and their entries on the page name the address.
-MPL-2.0 only resvg usvg
+# The app may use it unchanged, and has to say where the source is. So each library needs a look of its own: resvg and usvg draw the Fonsos'
+# pictures, and their entries on the page name the address. link-words (MIT) holds Mozilla's Public Suffix List for its rule about link
+# words; the list and its table are under MPL 2.0, so its entry names that too, with the MPL text, the list's notice and its source.
+MPL-2.0 only resvg usvg link-words
 
 # Parts of WebRTC (call/). They're short and read like this; the texts lie in scripts/texts/webrtc/, and the page shows them.
 # Public domain. The authors ask for nothing.

@@ -2539,6 +2539,7 @@ import io.cortexkit.alfonso.bridge.flat.InWordsBlockVariant as FlatInWordsBlockV
 import io.cortexkit.alfonso.bridge.flat.InWordsChange as FlatInWordsChange
 import io.cortexkit.alfonso.bridge.flat.InWordsChangeVariant as FlatInWordsChangeVariant
 import io.cortexkit.alfonso.bridge.flat.InWordsListItem as FlatInWordsListItem
+import io.cortexkit.alfonso.bridge.flat.InWordsMisled as FlatInWordsMisled
 import io.cortexkit.alfonso.bridge.flat.InWordsNamed as FlatInWordsNamed
 import io.cortexkit.alfonso.bridge.flat.InWordsNamedVariant as FlatInWordsNamedVariant
 import io.cortexkit.alfonso.bridge.flat.InWordsNumbered as FlatInWordsNumbered
@@ -3462,6 +3463,7 @@ import io.cortexkit.alfonso.bridge.words.Adds as AddsOfWords
 import io.cortexkit.alfonso.bridge.words.Block as BlockOfWords
 import io.cortexkit.alfonso.bridge.words.Change as ChangeOfWords
 import io.cortexkit.alfonso.bridge.words.ListItem as ListItemOfWords
+import io.cortexkit.alfonso.bridge.words.Misled as MisledOfWords
 import io.cortexkit.alfonso.bridge.words.Named as NamedOfWords
 import io.cortexkit.alfonso.bridge.words.Numbered as NumberedOfWords
 import io.cortexkit.alfonso.bridge.words.Style as StyleOfWords
@@ -6306,9 +6308,11 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
     fun inWordsTarget(from: TargetOfWords): Int = when (from) {
         is TargetOfWords.Web -> {
             val address = text(from.address)
+            val misled = from.misled?.let { inWordsMisled(it) } ?: 0
             FlatInWordsTarget.startInWordsTarget(to)
             FlatInWordsTarget.addVariant(to, FlatInWordsTargetVariant.Web)
             FlatInWordsTarget.addAddress(to, address)
+            FlatInWordsTarget.addMisled(to, misled)
             FlatInWordsTarget.endInWordsTarget(to)
         }
         is TargetOfWords.File -> {
@@ -6338,6 +6342,17 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
             FlatInWordsTarget.addVariant(to, FlatInWordsTargetVariant.Nothing)
             FlatInWordsTarget.endInWordsTarget(to)
         }
+    }
+
+    fun inWordsMisled(from: MisledOfWords): Int {
+        val says = text(from.says)
+        val leads = text(from.leads)
+        val address = text(from.address)
+        FlatInWordsMisled.startInWordsMisled(to)
+        FlatInWordsMisled.addSays(to, says)
+        FlatInWordsMisled.addLeads(to, leads)
+        FlatInWordsMisled.addAddress(to, address)
+        return FlatInWordsMisled.endInWordsMisled(to)
     }
 
     fun inWordsNamed(from: NamedOfWords): Int = when (from) {
@@ -8324,12 +8339,14 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
             val host = text(from.host)
             val linkCardTitle = inWordsStyledText(from.title)
             val about = from.about?.let { inWordsStyledText(it) } ?: 0
+            val misled = from.misled?.let { inWordsMisled(it) } ?: 0
             FlatInWordsBlock.startInWordsBlock(to)
             FlatInWordsBlock.addVariant(to, FlatInWordsBlockVariant.LinkCard)
             FlatInWordsBlock.addAddress(to, address)
             FlatInWordsBlock.addHost(to, host)
             FlatInWordsBlock.addLinkCardTitle(to, linkCardTitle)
             FlatInWordsBlock.addAbout(to, about)
+            FlatInWordsBlock.addMisled(to, misled)
             FlatInWordsBlock.endInWordsBlock(to)
         }
         is BlockOfWords.NotDrawn -> {

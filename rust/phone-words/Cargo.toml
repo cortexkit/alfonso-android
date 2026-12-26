@@ -19,6 +19,8 @@ cortexkit-rich-ui-syntax = "=0.4.2"
 phone-wire = { path = "../phone-wire" }
 # Finds the links of a text, and reads the address behind one that has just been closed, with the options of the parser above.
 pulldown-cmark = { version = "0.13.5", default-features = false }
+# Whether a link's words name a site other than the one its address leads to.
+link-words.workspace = true
 # What a person takes for one letter, for the columns of a table that is copied.
 unicode-segmentation = "1"
 

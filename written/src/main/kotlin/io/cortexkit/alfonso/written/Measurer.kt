@@ -691,7 +691,7 @@ class Measurer internal constructor(internal val letters: Letters, private val d
             y += type.line + letters.dp(12f)
             grounds.add(place, card(inside, top, starts))
             val words = card.title.part()
-            if (types(inside).isAlive) places += Place(inside.left.toFloat(), top.toFloat(), inside.right.toFloat(), y.toFloat(), NO_BOX, Found.Link(Target.Web(card.address), words))
+            if (types(inside).isAlive) places += Place(inside.left.toFloat(), top.toFloat(), inside.right.toFloat(), y.toFloat(), NO_BOX, Found.Link(Target.Web(card.address, card.misled), words))
             say(top, false) { listOfNotNull(words, card.about?.part(), card.host).joinToString(", ") }
         }
 

@@ -79,16 +79,19 @@ internal fun AtWorkTranscript(destination: Destination.WorkTranscript, core: Cor
             is ToChat.Changes -> now()?.chat?.let { chat ->
                 navigator.open(Destination.Document(OpenDocument.Linked(LinkIn.Chat(chat), LinkOpens.Document(Source.Artifact(chat.computer, to.artifact), null, null, null))))
             }
-            is ToChat.Link -> now()?.let { page ->
-                val chatIn = page.chat?.let { chat -> LinkIn.Chat(chat) }
-                when (val opens = page.links[to.target]) {
-                    is LinkOpens.Document -> if (chatIn != null) {
-                        val notes = (opens.source as? Source.File)?.let { OpenNotes.On(Notable.File(open.fonso, it.path)) }
-                        navigator.open(Destination.Document(OpenDocument.Linked(chatIn, opens), notes))
+            is ToChat.Link -> when (val target = to.target) {
+                is Target.Web -> app.linksInTexts.open(target)
+                else -> now()?.let { page ->
+                    val chatIn = page.chat?.let { chat -> LinkIn.Chat(chat) }
+                    when (val opens = page.links[target]) {
+                        is LinkOpens.Document -> if (chatIn != null) {
+                            val notes = (opens.source as? Source.File)?.let { OpenNotes.On(Notable.File(open.fonso, it.path)) }
+                            navigator.open(Destination.Document(OpenDocument.Linked(chatIn, opens), notes))
+                        }
+                        is LinkOpens.Question -> navigator.open(Destination.Question(QuestionId(opens.question), null))
+                        is LinkOpens.Web -> app.linksInTexts.open(Target.Web(opens.address, misled = null))
+                        else -> Unit
                     }
-                    is LinkOpens.Question -> navigator.open(Destination.Question(QuestionId(opens.question), null))
-                    is LinkOpens.Web -> app.exchange.follow(context, opens.address)
-                    else -> Unit
                 }
             }
             is ToChat.Web -> app.exchange.follow(context, to.address)

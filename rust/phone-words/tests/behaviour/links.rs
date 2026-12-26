@@ -68,7 +68,7 @@ fn every_rule_of_the_library() {
                     match &styled.style {
                         Style::Mention(Named::Fonso(name)) => found.push(name.clone()),
                         Style::Link {
-                            target: Target::Web(to),
+                            target: Target::Web { address: to, .. },
                             bare: false,
                         } if to.contains("/issues/") => found.push(to.to_string()),
                         Style::Link {

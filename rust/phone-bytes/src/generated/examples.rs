@@ -5643,7 +5643,10 @@ pub(crate) fn text_in_words_style(out: &mut String, from: &phone_words::Style) {
 
 pub(crate) fn make_in_words_target(random: &mut Random) -> phone_words::Target {
     match random.variant("phone_words::Target", 5) {
-        0 => phone_words::Target::Web(random.text()),
+        0 => phone_words::Target::Web {
+            address: random.text(),
+            misled: random.maybe(|random| make_in_words_misled(random)),
+        },
         1 => phone_words::Target::File {
             path: random.text(),
             line: random.maybe(|random| (random.number() as u64)),
@@ -5656,10 +5659,20 @@ pub(crate) fn make_in_words_target(random: &mut Random) -> phone_words::Target {
 
 pub(crate) fn text_in_words_target(out: &mut String, from: &phone_words::Target) {
     match from {
-        phone_words::Target::Web(its_address) => {
+        phone_words::Target::Web {
+            address: its_address,
+            misled: its_misled,
+        } => {
             out.push_str("Web(");
             out.push_str("address=");
             out.push_str(its_address);
+            out.push_str(", misled=");
+            match its_misled {
+                Some(it) => {
+                    text_in_words_misled(out, it);
+                }
+                _ => out.push_str("null"),
+            }
             out.push(')');
         }
         phone_words::Target::File {
@@ -5694,6 +5707,30 @@ pub(crate) fn text_in_words_target(out: &mut String, from: &phone_words::Target)
             out.push_str("Nothing");
         }
     }
+}
+
+pub(crate) fn make_in_words_misled(random: &mut Random) -> phone_words::Misled {
+    phone_words::Misled {
+        says: random.text(),
+        leads: random.text(),
+        address: random.text(),
+    }
+}
+
+pub(crate) fn text_in_words_misled(out: &mut String, from: &phone_words::Misled) {
+    let phone_words::Misled {
+        says: its_says,
+        leads: its_leads,
+        address: its_address,
+    } = from;
+    out.push_str("Misled(");
+    out.push_str("says=");
+    out.push_str(its_says);
+    out.push_str(", leads=");
+    out.push_str(its_leads);
+    out.push_str(", address=");
+    out.push_str(its_address);
+    out.push(')');
 }
 
 pub(crate) fn make_in_words_named(random: &mut Random) -> phone_words::Named {
@@ -10406,6 +10443,7 @@ pub(crate) fn make_in_words_block(random: &mut Random) -> phone_words::Block {
             host: random.text(),
             title: make_in_words_styled_text(random),
             about: random.maybe(|random| make_in_words_styled_text(random)),
+            misled: random.maybe(|random| make_in_words_misled(random)),
         },
         9 => phone_words::Block::NotDrawn {
             what: make_in_words_undrawn(random),
@@ -10536,6 +10574,7 @@ pub(crate) fn text_in_words_block(out: &mut String, from: &phone_words::Block) {
             host: its_host,
             title: its_title,
             about: its_about,
+            misled: its_misled,
         } => {
             out.push_str("LinkCard(");
             out.push_str("address=");
@@ -10548,6 +10587,13 @@ pub(crate) fn text_in_words_block(out: &mut String, from: &phone_words::Block) {
             match its_about {
                 Some(it) => {
                     text_in_words_styled_text(out, it);
+                }
+                _ => out.push_str("null"),
+            }
+            out.push_str(", misled=");
+            match its_misled {
+                Some(it) => {
+                    text_in_words_misled(out, it);
                 }
                 _ => out.push_str("null"),
             }

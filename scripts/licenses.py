@@ -352,7 +352,7 @@ def rust_libraries(root, folder, allowed):
         entry = found[name, version]
         library = {"name": name, "version": version, "license": " AND ".join(sorted(entry["licenses"])), "texts": sorted(entry["texts"])}
         if NAMES_ITS_SOURCE & entry["licenses"]:
-            library["source"] = f"https://crates.io/crates/{name}/{version}"
+            library["source"] = entry.get("source") or f"https://crates.io/crates/{name}/{version}"
         libraries.append(library)
     return [*libraries, rust_itself(root)]
 
@@ -375,8 +375,45 @@ def unpublished(workspace, name, version, allowed):
         for file in sorted(place.glob("LICENSE*")):
             text = file.read_text()
             if WORDS[license] in " ".join(text.split()):
-                return {"licenses": {license}, "texts": {text}}
+                entry = {"licenses": {license}, "texts": {text}}
+                return link_words_with_its_list(entry, folder, crate) if name == "link-words" else entry
     raise LicensesError(f"{name} {version} is under {license} and brings no text of it along")
+
+
+def link_words_with_its_list(entry, folder, crate):
+    """link-words says `MIT` in its Cargo.toml, but the Public Suffix List in it, and the table made from it, are under MPL 2.0.
+
+    So its page entry has to carry the MPL text and the list's own notice beside MIT's, and point at the source of the commit it
+    was built from rather than a crates.io page it doesn't have (the crate is not published).
+    """
+    mpl_file = folder / "LICENSE-MPL-2.0"
+    list_file = folder / "public_suffix_list.dat"
+    if not mpl_file.is_file() or not list_file.is_file():
+        raise LicensesError(f"link-words in {folder} is missing its MPL-2.0 text or its Public Suffix List file")
+    mpl = mpl_file.read_text()
+    if "Mozilla Public License" not in mpl:
+        raise LicensesError(f"{mpl_file} is not the Mozilla Public License text")
+    raw_header = []
+    for line in list_file.read_text().splitlines():
+        if line.strip() and not line.startswith("//"):
+            break
+        raw_header.append(line[2:].strip() if line.startswith("//") else "")
+    while raw_header and not raw_header[-1]:
+        raw_header.pop()
+    notice = "\n".join(raw_header)
+    if "https://mozilla.org/MPL/2.0/" not in notice or "https://publicsuffix.org/list/public_suffix_list.dat" not in notice:
+        raise LicensesError(f"{list_file} has lost its MPL notice header")
+    source = crate.get("source") or ""
+    repo, _, commit = source.removeprefix("git+").partition("#")
+    repo = repo.split("?")[0]
+    if repo.endswith(".git"):
+        repo = repo[:-4]
+    if not commit or not repo.startswith("https://"):
+        raise LicensesError(f"link-words has an unexpected git source {source}")
+    entry["licenses"].add("MPL-2.0")
+    entry["texts"].update({mpl, notice})
+    entry["source"] = f"{repo}/tree/{commit}"
+    return entry
 
 
 class Notices(HTMLParser):

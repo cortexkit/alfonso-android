@@ -461,6 +461,7 @@ import io.cortexkit.alfonso.bridge.flat.InSigninsPlace as FlatInSigninsPlace
 import io.cortexkit.alfonso.bridge.flat.InSigninsSeen as FlatInSigninsSeen
 import io.cortexkit.alfonso.bridge.flat.InThreadsOnThread as FlatInThreadsOnThread
 import io.cortexkit.alfonso.bridge.flat.InThreadsOnThreadVariant as FlatInThreadsOnThreadVariant
+import io.cortexkit.alfonso.bridge.flat.InWordsMisled as FlatInWordsMisled
 import io.cortexkit.alfonso.bridge.flat.InWordsTarget as FlatInWordsTarget
 import io.cortexkit.alfonso.bridge.flat.InWordsTargetVariant as FlatInWordsTargetVariant
 import io.cortexkit.alfonso.bridge.flat.InWorkerLoss as FlatInWorkerLoss
@@ -608,6 +609,7 @@ import io.cortexkit.alfonso.bridge.signins.Action as ActionOfSignins
 import io.cortexkit.alfonso.bridge.signins.Place as PlaceOfSignins
 import io.cortexkit.alfonso.bridge.signins.Seen as SeenOfSignins
 import io.cortexkit.alfonso.bridge.threads.OnThread as OnThreadOfThreads
+import io.cortexkit.alfonso.bridge.words.Misled as MisledOfWords
 import io.cortexkit.alfonso.bridge.words.Target as TargetOfWords
 import io.cortexkit.alfonso.bridge.worker.Loss as LossOfWorker
 
@@ -1076,9 +1078,11 @@ internal class UpWriter(to: FlatBufferBuilder) : Writing(to) {
     fun inWordsTarget(from: TargetOfWords): Int = when (from) {
         is TargetOfWords.Web -> {
             val address = text(from.address)
+            val misled = from.misled?.let { inWordsMisled(it) } ?: 0
             FlatInWordsTarget.startInWordsTarget(to)
             FlatInWordsTarget.addVariant(to, FlatInWordsTargetVariant.Web)
             FlatInWordsTarget.addAddress(to, address)
+            FlatInWordsTarget.addMisled(to, misled)
             FlatInWordsTarget.endInWordsTarget(to)
         }
         is TargetOfWords.File -> {
@@ -1108,6 +1112,17 @@ internal class UpWriter(to: FlatBufferBuilder) : Writing(to) {
             FlatInWordsTarget.addVariant(to, FlatInWordsTargetVariant.Nothing)
             FlatInWordsTarget.endInWordsTarget(to)
         }
+    }
+
+    fun inWordsMisled(from: MisledOfWords): Int {
+        val says = text(from.says)
+        val leads = text(from.leads)
+        val address = text(from.address)
+        FlatInWordsMisled.startInWordsMisled(to)
+        FlatInWordsMisled.addSays(to, says)
+        FlatInWordsMisled.addLeads(to, leads)
+        FlatInWordsMisled.addAddress(to, address)
+        return FlatInWordsMisled.endInWordsMisled(to)
     }
 
     fun filterValue(from: FilterValue): Int = when (from) {

@@ -8830,9 +8830,16 @@ table InWordsStyle {
 table InWordsTarget {
   variant: InWordsTargetVariant;
   address: string;
+  misled: InWordsMisled;
   path: string;
   line: ulong = null;
   id: string;
+}
+
+table InWordsMisled {
+  says: string (required);
+  leads: string (required);
+  address: string (required);
 }
 
 table InWordsNamed {
@@ -9512,6 +9519,7 @@ table InWordsBlock {
   host: string;
   link_card_title: InWordsStyledText;
   about: InWordsStyledText;
+  misled: InWordsMisled;
   what: InWordsUndrawn;
   words: InWordsStyledText;
   texts: [InWordsStyledText];

@@ -173,6 +173,31 @@ class Licenses(unittest.TestCase):
         self.assertIn('[usvg]\naccepted = ["MPL-2.0"]', text)
         self.assertNotIn("play-services", text)
 
+    def test_link_words_carries_its_mpl_list_and_notice_beside_its_mit(self):
+        folder = self.root / "link-words"
+        folder.mkdir()
+        (folder / "LICENSE-MPL-2.0").write_text("Mozilla Public License Version 2.0\nfull text\n")
+        (folder / "public_suffix_list.dat").write_text(
+            "// This Source Code Form is subject to the terms of the Mozilla Public\n"
+            "// file, You can obtain one at https://mozilla.org/MPL/2.0/.\n"
+            "\n"
+            "// Please pull from https://publicsuffix.org/list/public_suffix_list.dat\n"
+            "// VERSION: 1\n\nexample.com\n"
+        )
+        crate = {"source": "git+https://example.test/rules.git?rev=abc#0123456789abcdef"}
+        entry = licenses.link_words_with_its_list({"licenses": {"MIT"}, "texts": {"mit text"}}, folder, crate)
+        self.assertEqual(entry["licenses"], {"MIT", "MPL-2.0"})
+        self.assertEqual(entry["source"], "https://example.test/rules/tree/0123456789abcdef")
+        self.assertEqual(len(entry["texts"]), 3)
+        notices = [text for text in entry["texts"] if "VERSION: 1" in text]
+        self.assertEqual(len(notices), 1)
+        self.assertIn("Mozilla Public", notices[0])
+        self.assertTrue("\n\n" in notices[0], notices[0])
+
+        (folder / "LICENSE-MPL-2.0").unlink()
+        with self.assertRaises(licenses.LicensesError):
+            licenses.link_words_with_its_list({"licenses": {"MIT"}, "texts": {"mit text"}}, folder, crate)
+
     def test_what_google_says_of_the_open_code_in_its_own_libraries(self):
         text = "\n\nOne:\n\nMIT ©\n\nTwo, Three:\n\nApache".encode()
         first, second = text.index(b"MIT"), text.index(b"Apache")

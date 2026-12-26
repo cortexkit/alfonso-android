@@ -221,7 +221,7 @@ class PagesTest : ScreenTest() {
             ),
             Block.NotDrawn(Undrawn.Chart, StyledText("Visitors on each day", emptyList())),
             Block.Callout(Tone.Success, StyledText("المسار جاف", emptyList()), listOf(said("يمكن المرور الآن بعربة."))),
-            Block.LinkCard("https://harbour.example/a", "harbour.example", StyledText("A title that is so long that it goes on in a second line", emptyList()), null),
+            Block.LinkCard("https://harbour.example/a", "harbour.example", StyledText("A title that is so long that it goes on in a second line", emptyList()), null, null),
         )
         val heard = ArrayList<OnWords>()
         looks("long-things", before = {

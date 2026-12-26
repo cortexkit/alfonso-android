@@ -207,8 +207,11 @@ private fun Words(seq: Long, written: Written, links: PostLinks?, known: Known, 
     }
 }
 
-private fun linkOf(target: Target, opens: Opens?, links: PostLinks?): ToRoom.Link? =
-    (if (target is Target.Web) Opens.Web(target.address) else opens)?.let { ToRoom.Link(it, links?.from ?: LinkIn.Elsewhere) }
+private fun linkOf(target: Target, opens: Opens?, links: PostLinks?): ToRoom? = when {
+    target is Target.Web -> ToRoom.Web(target)
+    opens != null -> ToRoom.Link(opens, links?.from ?: LinkIn.Elsewhere)
+    else -> null
+}
 
 @Composable
 private fun WhatItAnswers(answers: Answers, known: Known, does: (OnRoomPage) -> Unit) {

@@ -105,7 +105,7 @@ class ThreadTest : ScreenTest() {
         val led = ArrayList<ToThread>()
         val messages = listOf(
             Message("pm_1", at(13, 20), naming(sizes, "sizes.md", "All sizes are in this file."), null),
-            Message("pm_2", at(13, 21), naming(Target.Web("https://tides.example/harbour"), "Tide tables", "Low water is at 15:40."), null), Message("pm_3", at(13, 22), longCode, null),
+            Message("pm_2", at(13, 21), naming(Target.Web("https://tides.example/harbour", null), "Tide tables", "Low water is at 15:40."), null), Message("pm_3", at(13, 22), longCode, null),
         )
         val page = page(listOf(Group(Side.Other, messages, at(13, 22))))
         looks("thread-links") { ThreadScreen(page, known, {}, {}) }
@@ -114,7 +114,7 @@ class ThreadTest : ScreenTest() {
             assertEquals(emptyList<ToThread>(), led)
             tapsWords("Tide tables")
             onNodeWithText("Code, log, 1240 lines", substring = true).performTouchInput { click(Offset(60.dp.toPx(), bottom - 20.dp.toPx())) }
-            assertEquals(listOf(ToThread.Web("https://tides.example/harbour"), ToThread.Whole("pm_3", 2, emptyList())), led)
+            assertEquals(listOf(ToThread.Web(Target.Web("https://tides.example/harbour", null)), ToThread.Whole("pm_3", 2, emptyList())), led)
         }
     }
 

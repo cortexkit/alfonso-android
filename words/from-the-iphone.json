@@ -5552,5 +5552,8 @@
   {"key": "running_minutes", "file": "Alfonso/ChatLevels/ChatRunningTime.swift", "iphone": "{minutes} m {seconds} s", "same": true},
   {"key": "running_hours", "file": "Alfonso/ChatLevels/ChatRunningTime.swift", "iphone": "{hours} h {minutes} m", "same": true},
   {"key": "writing_too_long_by", "file": null, "iphone": null, "same": false, "why": "ours: decided with the core's rules for it"},
-  {"key": "chat_program_first", "file": "Alfonso/Chat/ChatLoadProblem.swift", "iphone": "The chat's program", "same": true}
+  {"key": "chat_program_first", "file": "Alfonso/Chat/ChatLoadProblem.swift", "iphone": "The chat's program", "same": true},
+  {"key": "link_open_title", "file": null, "iphone": null, "same": false, "why": "the iPhone doesn't have it yet; the sentence is from the documentation of the shared crate link-words"},
+  {"key": "link_says_leads", "file": null, "iphone": null, "same": false, "why": "the iPhone doesn't have it yet; the sentence is from the documentation of the shared crate link-words"},
+  {"key": "link_open_leads", "file": null, "iphone": null, "same": false, "why": "the iPhone doesn't have it yet; the sentence is from the documentation of the shared crate link-words"}
 ]

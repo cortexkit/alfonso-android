@@ -149,14 +149,15 @@ class ToolsTest : ScreenTest() {
     @Test
     fun `finished words stand there without their marks, and their links open`() {
         val heard = ArrayList<ToStep>()
-        val link = StyledText("tides.example", listOf(Styled(Span(0, 13), Style.Link(Target.Web("https://tides.example"), bare = true))))
+        val linkTarget = Target.Web("https://tides.example", null)
+        val link = StyledText("tides.example", listOf(Styled(Span(0, 13), Style.Link(linkTarget, bare = true))))
         val step = PagesOfTools.step("Look something up", listOf(Shows.Caption("Answer", emptyList(), Copies.Below), markdown(listOf(link), folds = false)).map(PagesOfTools::part))
         screen({ Shown(step) { heard += it } }) {
             onNodeWithText("*", substring = true).assertDoesNotExist()
             onNodeWithText("tides.example", substring = true).performTouchInput { click(Offset(20f, centerY)) }
             onNodeWithContentDescription("Copy · Answer").performTouchInput { click() }
             waitUntil(timeoutMillis = 30_000) { heard.size == 2 }
-            assertEquals(listOf(ToStep.Web("https://tides.example"), ToStep.Copies("tides.example")), heard)
+            assertEquals(listOf(ToStep.Web(linkTarget), ToStep.Copies("tides.example")), heard)
         }
     }
 

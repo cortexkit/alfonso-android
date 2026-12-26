@@ -100,7 +100,7 @@ impl Opened {
                 within: Within::Elsewhere,
                 artifact_is_page: None,
             }))),
-            Named::Link(Target::Web(_)) => {
+            Named::Link(Target::Web { .. }) => {
                 Err(no("on_the_web", "it opens in the browser of the phone"))
             }
             Named::Link(Target::Question(_)) => {

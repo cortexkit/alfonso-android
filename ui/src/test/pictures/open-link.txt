@@ -1,0 +1,11 @@
+sheet “Open this link?”  0,481 360x339
+heading “Open this link?”  22,507 125.7x25
+    22,507 125.7x25 Open this link?
+text “This link says ferry.harbour.example, but it leads to tickets.elsewhere.example.”  22,548 316x46
+    22,548 316x46 in 2 lines This link says ferry.harbour.example, but it leads to tickets.elsewhere.example.
+text “https://tickets.elsewhere.example/login?next=%2Fferry”  22,606 316x40
+    22,606 316x40 in 2 lines https://tickets.elsewhere.example/login?next=%2Fferry
+button “Open tickets.elsewhere.example”  16,662 328x52
+    62.3,677.7 235.3x21 Open tickets.elsewhere.example
+button “Cancel”  16,724 328x52
+    155.3,739.7 49.3x21 Cancel

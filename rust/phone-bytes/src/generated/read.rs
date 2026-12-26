@@ -268,9 +268,13 @@ pub(crate) fn in_words_target(
     from: flat::InWordsTarget<'_>,
 ) -> Result<phone_words::Target, Malformed> {
     Ok(match from.variant() {
-        flat::InWordsTargetVariant::Web => {
-            phone_words::Target::Web(from.address().ok_or(Malformed)?.into())
-        }
+        flat::InWordsTargetVariant::Web => phone_words::Target::Web {
+            address: from.address().ok_or(Malformed)?.into(),
+            misled: match from.misled() {
+                Some(it) => Some(in_words_misled(it)?),
+                None => None,
+            },
+        },
         flat::InWordsTargetVariant::File => phone_words::Target::File {
             path: from.path().ok_or(Malformed)?.into(),
             line: match from.line() {
@@ -286,6 +290,16 @@ pub(crate) fn in_words_target(
         }
         flat::InWordsTargetVariant::Nothing => phone_words::Target::Nothing,
         _ => return Err(Malformed),
+    })
+}
+
+pub(crate) fn in_words_misled(
+    from: flat::InWordsMisled<'_>,
+) -> Result<phone_words::Misled, Malformed> {
+    Ok(phone_words::Misled {
+        says: from.says().into(),
+        leads: from.leads().into(),
+        address: from.address().into(),
     })
 }
 
