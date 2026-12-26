@@ -67,7 +67,8 @@ fun JobRow(
                         Stands.Wrong -> look.brick
                         Stands.Well, Stands.Idle, Stands.Off -> look.soft
                     }
-                    Text(stands.words, TextLook.meta, tone, lines = standingLines)
+                    val preview = if (standingLines < Int.MAX_VALUE && onTap != null) Modifier.semantics { beginning = true } else Modifier
+                    Text(stands.words, TextLook.meta, tone, preview, lines = standingLines)
                 }
                 if (badge != null) Badge(badge)
                 if (aside != null) Text(aside, TextLook.meta, look.soft)
