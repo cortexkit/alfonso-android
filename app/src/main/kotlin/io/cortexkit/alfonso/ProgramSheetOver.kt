@@ -43,13 +43,13 @@ internal fun ProgramSheetOver(program: ProgramPlace?, core: Core, open: OpenPage
                 if (its.isPart && !closed[0] && navigator.where.value.program != program && open.openingOf(its) == opening) {
                     val latest = core.pages.programs.value?.takeIf { it.opening == opening && !it.isOver }
                     val id = latest?.page?.sheet?.takeIf { it.computer == program.computer && it.program == program.program }?.id
-                    if (latest != null && id != null) core.command(Kind.Feature(OnFeature.Input(latest.number, Input.Programs(OnPrograms.Press(id, Button.Close)))))
+                    if (id != null) core.tellsPrograms(opening, OnPrograms.Press(id, Button.Close))
                 }
             }
         }
         LaunchedEffect(program, page.number) {
             // A standalone sheet was opened with its feature. A chat or a sign-in may have had that feature open already.
-            if (its.isPart && sheet == null && !wasShown) does(Input.Programs(OnPrograms.OpenSheet(program.computer, program.program)))
+            if (its.isPart && sheet == null && !wasShown) core.tellsPrograms(opening, OnPrograms.OpenSheet(program.computer, program.program))
         }
         LaunchedEffect(program, sheet, content.computers) {
             if (sheet != null) wasShown = true
@@ -77,4 +77,10 @@ internal fun ProgramSheetOver(program: ProgramPlace?, core: Core, open: OpenPage
             },
         )
     }
+}
+
+/** A screen reports what changed now, not what was visible when somebody put a finger down. */
+internal fun Core.tellsPrograms(opening: Long, what: OnPrograms) {
+    val page = pages.programs.value?.takeIf { it.opening == opening && !it.isOver } ?: return
+    command(Kind.Feature(OnFeature.Input(page.number, Input.Programs(what))))
 }

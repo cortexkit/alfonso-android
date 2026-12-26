@@ -7,7 +7,6 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.cortexkit.alfonso.bridge.ChatPage
@@ -83,16 +82,15 @@ internal fun ChatProgramsPlace(
             LaunchedEffect(page.number, rows, refused) {
                 if (refused == null || rows == null) return@LaunchedEffect
                 val now = withContext(Dispatchers.Default) { rows.programRefusals() }
-                refused.updates(now).forEach { does(Input.Programs(it)) }
+                refused.updates(now).forEach { core.tellsPrograms(page.opening, it) }
             }
             val sight = remember(opening) { ProgramCardSight() }
             // Only one of the chat and its search result owns visibility, including during their transitions.
             val ownsSight = if (at == null) top !is Destination.FoundInChat else top == at
             if (ownsSight) {
                 val visible = sight.list((at == null && top != null) || where.sheet != null || where.program != null)
-                LaunchedEffect(page.number, visible) { does(Input.Programs(OnPrograms.InSight(visible))) }
-                val send by rememberUpdatedState(does)
-                DisposableEffect(opening) { onDispose { send(Input.Programs(OnPrograms.InSight(emptyList()))) } }
+                LaunchedEffect(page.number, visible) { core.tellsPrograms(page.opening, OnPrograms.InSight(visible)) }
+                DisposableEffect(opening) { onDispose { core.tellsPrograms(page.opening, OnPrograms.InSight(emptyList())) } }
             }
             val cards = remember(sight, does, navigator) {
                 ChatPrograms(page.page, sight::sees, { does(Input.Programs(OnPrograms.LookAgain)) }, { computer, program ->

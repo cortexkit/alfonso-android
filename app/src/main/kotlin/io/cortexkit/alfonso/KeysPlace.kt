@@ -21,10 +21,10 @@ internal fun KeysPlace(page: Destination.SignIns, core: Core, navigator: Navigat
     val activity = LocalActivity.current
     AtFeature(core, open, signInsOf(page), core.pages.signIns) { its, does ->
         AtFeature(core, open, secrets, core.pages.secrets) { theirs, doesSecrets ->
-            AtFeature(core, open, programsOfSignIns, core.pages.programs) { state, sends ->
+            AtFeature(core, open, programsOfSignIns, core.pages.programs) { state, _ ->
                 val opening = open.openingOf(programsOfSignIns)
-                val programs = remember(state, sends, navigator, isTop, opening) { state?.takeIf { isTop && it.opening == opening && !it.isOver }?.let {
-                    SignInPrograms(it.page, { list -> sends(Input.Programs(OnPrograms.InSight(list))) }, { computer, program ->
+                val programs = remember(state, core, navigator, isTop, opening) { state?.takeIf { isTop && it.opening == opening && !it.isOver }?.let {
+                    SignInPrograms(it.page, { list -> core.tellsPrograms(it.opening, OnPrograms.InSight(list)) }, { computer, program ->
                         navigator.openProgram(ProgramPlace(computer, program))
                     })
                 } }
