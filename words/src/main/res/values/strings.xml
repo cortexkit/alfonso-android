@@ -5868,6 +5868,8 @@
     <string name="way_other">something else you asked for</string>
     <string name="way_many">%1$s (%2$d)</string>
     <string name="signed_out_elsewhere">This phone was removed from your account on another device.</string>
+    <!-- The phone has left its account, and emptying it has failed. Below one of the sentences above, with "Try again". -->
+    <string name="signed_out_not_deleted">What it kept from your account couldn’t be deleted yet.</string>
     <plurals name="lost_recordings">
         <item quantity="one">%1$d voice message</item>
         <item quantity="other">%1$d voice messages</item>

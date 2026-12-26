@@ -5400,6 +5400,7 @@
   {"key": "way_other", "file": null, "iphone": null, "same": false, "why": "agreed with the iPhone, which takes the same words"},
   {"key": "way_many", "file": null, "iphone": null, "same": false, "why": "agreed with the iPhone, which takes the same words"},
   {"key": "signed_out_elsewhere", "file": null, "iphone": null, "same": false, "why": "agreed with the iPhone, which takes the same words"},
+  {"key": "signed_out_not_deleted", "file": null, "iphone": null, "same": false, "why": "the iPhone empties itself in one step and has no such page"},
   {"key": "lost_recordings", "quantity": "one", "file": null, "iphone": null, "same": false, "why": "agreed with the iPhone, which takes the same words"},
   {"key": "lost_recordings", "quantity": "other", "file": null, "iphone": null, "same": false, "why": "agreed with the iPhone, which takes the same words"},
   {"key": "refusal_asked_before", "file": null, "iphone": null, "same": false, "why": "new: the iPhone has no sentence for this"},
