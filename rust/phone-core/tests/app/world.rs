@@ -2310,8 +2310,9 @@ impl World {
     fn last_seen_is_true(&self, is_whole: bool) {
         let last_seen = |reach: Reach| match reach {
             Reach::Connecting { last_answer }
-            | Reach::Silent { last_answer }
+            | Reach::Silent { last_answer, .. }
             | Reach::Refused { last_answer }
+            | Reach::NotPaired { last_answer }
             | Reach::TooOld { last_answer, .. } => last_answer,
             Reach::Answering | Reach::Updating => None,
         };

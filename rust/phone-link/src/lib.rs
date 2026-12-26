@@ -77,7 +77,9 @@ mod turn;
 mod watching;
 mod words;
 
-pub use events::{Action, ComputerId, Event, LinkId, Millis, Older, ReadingId, Standing, WatchId};
+pub use events::{
+    Action, Away, ComputerId, Event, LinkId, Millis, Older, ReadingId, Standing, WatchId,
+};
 pub use keeper::Keeper;
 pub use patience::Patience;
 pub use things::{FonsoNumber, Rank, RoomNumber, Thing, Wanted};

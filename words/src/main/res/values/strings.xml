@@ -707,6 +707,12 @@
     <string name="proxy_refuses">The proxy of this phone’s network doesn’t let Alfonso reach your account. Use another network.</string>
     <string name="proxy_wants_sign_in">The proxy of this phone’s network wants a sign-in, and Alfonso can’t give it one. Use another network.</string>
     <string name="proxy_cannot_be_used">The proxy that’s set for this phone’s network can’t be used. Check it in Android’s settings, or use another network.</string>
+    <string name="network_certificate_untrusted">Something in this network looks into your connections, and this phone doesn’t trust it. Use another network.</string>
+    <string name="network_certificate_expired">The certificate has expired or isn’t valid yet. Check this phone’s date and time.</string>
+    <string name="network_certificate_wrong_host">This network answered in the account’s place. A Wi-Fi may want a sign-in in the browser first.</string>
+    <string name="computer_not_in_account">Isn’t in your account anymore</string>
+    <string name="computer_may_be_unpaired">This phone may have been unpaired there.</string>
+    <string name="computer_account_unreachable">Couldn’t ask for the way to %1$s. Your account can’t be reached right now.</string>
     <string name="signed_out_listed">This phone may still be on your account’s list. Remove it there on another device.</string>
     <string name="signed_out_lost">Not sent, and now lost: %1$s.</string>
     <plurals name="lost_posts">
@@ -5693,6 +5699,7 @@
     <string name="del_too_long">That took too long. Nothing was deleted. Sign in again.</string>
     <string name="del_sign_in_again">Your account wants you to sign in once more. Nothing was deleted.</string>
     <string name="del_unreachable">Couldn’t reach the account service. Nothing was deleted. Try again.</string>
+    <string name="del_cancelled_meanwhile">The deletion was cancelled meanwhile.</string>
     <string name="del_refused">The account service refused this. Nothing was deleted. Try again later.</string>
     <string name="del_unsure">The account service didn’t answer. Your account may be waiting to be deleted.</string>
     <string name="del_too_often">You’ve asked too often today. Try again %1$s.</string>

@@ -84,6 +84,8 @@ pub enum Event {
     CancelDeletion(CardId),
     /// The person has asked for the deletion on this phone, and this is what the account has said to it. So it's shown at once.
     DeletionAsked(Box<DeletionView>),
+    /// A deletion that offered the Apple step is no longer pending. The account may name the last cancellation.
+    DeletionNoLongerPending(String, Option<Box<DeletionView>>),
     /// The person has left the pages that show the deletion, or has just come to them. So how the last one has ended isn't shown any
     /// more.
     DeletionSeen,

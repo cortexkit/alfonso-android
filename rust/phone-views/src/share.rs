@@ -129,7 +129,8 @@ impl Views {
         let rows = rows.into_iter().filter_map(|row| {
             let listed = said.get(&row.computer)?.room(&row.room)?;
             let on = computers.find(&row.computer)?;
-            let takes_posts = listed.can_post && !matches!(on.reach, Reach::Refused { .. });
+            let takes_posts = listed.can_post
+                && !matches!(on.reach, Reach::Refused { .. } | Reach::NotPaired { .. });
             takes_posts.then(|| ShareRoom {
                 room: row.room.clone(),
                 on: row.computer.clone(),
@@ -170,7 +171,10 @@ fn takes_a_message<'a>(
         return None;
     };
     let holder = computers.find(on)?;
-    if let Reach::Refused { .. } = holder.reach {
+    if matches!(
+        holder.reach,
+        Reach::Refused { .. } | Reach::NotPaired { .. }
+    ) {
         return None;
     }
     let run = row.run.as_ref()?;

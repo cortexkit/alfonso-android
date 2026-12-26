@@ -501,6 +501,7 @@ fn check_library(store: &LibraryStore) {
         name: Some("Studio".into()),
         machine_id: Some([1; 16]),
         paired_at: BEGINNING,
+        removed_by_computer: false,
         addresses: vec!["192.0.2.1:9444".into()],
     };
     assert_eq!(store.computers(), Ok(vec![studio]));

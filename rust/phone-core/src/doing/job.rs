@@ -143,7 +143,7 @@ impl Doing {
     fn refuses(&self, number: Number) -> bool {
         let key = self.key_of(number);
         let its = (self.seen.computers.iter()).find(|its| Some(&its.key) == key.as_ref());
-        its.is_some_and(|its| matches!(its.reach, Reach::Refused { .. }))
+        its.is_some_and(|its| matches!(its.reach, Reach::Refused { .. } | Reach::NotPaired { .. }))
     }
 
     /// The computers to which something of the kinds above can go now.

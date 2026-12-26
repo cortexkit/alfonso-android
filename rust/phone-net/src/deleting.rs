@@ -66,7 +66,7 @@ impl Shared {
     ) -> Result<DeletionRequestReply, DeletionError> {
         let address = self.requests.address(ASK).ok_or(DeletionError::Transport)?;
         let (token, proof) = (pass.token.expose(), Some(&pass.proof));
-        let body = b"{}".to_vec();
+        let body = pass.target.body();
         let sent = (self.requests).call_with(&Method::POST, address, token, proof, body);
         let answer = sent.await.ok_or(DeletionError::Transport)?;
         let retry_after = answer.retry_after.as_deref();
@@ -129,6 +129,7 @@ pub(crate) fn take(shared: &Arc<Shared>, action: Action) {
             | Action::Keep(_)
             | Action::Forget
             | Action::Pending(_)
+            | Action::NoLongerPending(..)
             | Action::AccountEnded => {
                 let why = "an action about the deletion that isn't the driver's".to_owned();
                 return its.tasks.fail(why);

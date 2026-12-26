@@ -484,6 +484,9 @@ sealed class Kind {
         override fun toString() = "Show(..)"
     }
 
+    /** Ask an existing link to try reaching this computer now. */
+    data object CheckComputer : Kind()
+
     /**
      * The person opens the page of a question, an approval, a card or the permissions, and looks at it now. One that
      * was open is closed.

@@ -289,6 +289,14 @@ impl Work {
             Kind::BellOrder(order) => {
                 return self.job(Job::ForCommand(id, Wish::BellOrder(order)));
             }
+            Kind::CheckComputer => {
+                let Some(computer) = command.computer else {
+                    return self.malformed(id);
+                };
+                if let Some(meeting) = &mut self.meeting {
+                    meeting.check_computer(&computer);
+                }
+            }
             Kind::AlertsOf(on) => {
                 let Some(computer) = command.computer else {
                     return self.malformed(id);

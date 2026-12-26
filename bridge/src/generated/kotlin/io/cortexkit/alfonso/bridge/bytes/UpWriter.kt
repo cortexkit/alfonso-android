@@ -3334,6 +3334,11 @@ internal class UpWriter(to: FlatBufferBuilder) : Writing(to) {
             FlatKind.addView(to, view)
             FlatKind.endKind(to)
         }
+        Kind.CheckComputer -> {
+            FlatKind.startKind(to)
+            FlatKind.addVariant(to, FlatKindVariant.CheckComputer)
+            FlatKind.endKind(to)
+        }
         is Kind.Open -> {
             val page = openPage(from.page)
             FlatKind.startKind(to)

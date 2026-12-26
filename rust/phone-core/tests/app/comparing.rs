@@ -123,6 +123,7 @@ fn the_name_on_the_page_is_the_one_that_goes_out() {
     world.open();
     world.run(SECOND);
     assert_eq!(world.app_facts().own_name.as_deref(), Some("Mila's phone"));
+    assert_eq!(world.names().last(), Some(&"Mila/1"));
 }
 
 #[test]

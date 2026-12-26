@@ -10,10 +10,12 @@ use cortexkit_fed_client::{
 };
 use futures_util::StreamExt as _;
 use futures_util::stream::FuturesUnordered;
-use phone_core::{Announced, Carries, LinkId, Report, SessionId};
+use phone_core::{Announced, Away, Carries, LinkId, Report, SessionId};
 use phone_store::LibraryStore;
 use phone_wire::operations::{Kind, OPERATIONS};
-use phone_wire::services::{COLLICULUS, OCCIPITAL, PREFRONTAL, ServiceWords};
+use phone_wire::services::{
+    COLLICULUS, OCCIPITAL, PERSON_WROTE, PREFRONTAL, ServiceWords, WAKES_SLEEPING,
+};
 use phone_wire::{ATTACHMENT_APPEND, MEDIA_APPEND, UPLOAD_CHUNK};
 use tokio::sync::mpsc::UnboundedReceiver;
 use tokio::time::{Instant, sleep_until};
@@ -109,11 +111,19 @@ impl Offers {
         let carries = (files.map(Carries::FilesForChats).into_iter())
             .chain(photos.map(Carries::PhotosForQuestions))
             .chain(recordings.map(Carries::Recordings));
+        let words = list.modules.iter().filter_map(|module| {
+            let words: BTreeSet<_> = module
+                .provides
+                .iter()
+                .filter(|word| matches!(word.as_str(), WAKES_SLEEPING | PERSON_WROTE))
+                .cloned()
+                .collect();
+            (!words.is_empty()).then(|| (module.module_id.clone(), words))
+        });
         Self {
             generation: list.generation,
             names: names.collect(),
-            // Fill from each AppliedModule's capabilities.provides once the connection library exposes them.
-            words: ServiceWords::new(),
+            words: words.collect(),
             carries: carries.collect(),
             lacks: lacks(list),
             settles: Some(Instant::now() + SERVICES_START),
@@ -206,11 +216,26 @@ async fn one_link(
 ) -> Option<LinkOrder> {
     let keys = shared.keys().await?;
     // Read now, because the computer may have been paired a moment ago.
-    let Some(Ok(roster)) = shared.with_store(Roster::read).await else {
-        shared.tasks.fail("the store can't be read".to_owned());
-        return None;
+    let roster = shared.with_store(Roster::read).await.and_then(Result::ok);
+    let saved = roster
+        .as_ref()
+        .and_then(|its| its.computers.get(&computer.key));
+    let pairing = saved.map(|its| its.pairing);
+    let mut removed = saved.is_some_and(|its| its.removed_by_computer);
+    let mut away = if removed {
+        Some(Away::RemovedByComputer)
+    } else if roster.is_none() {
+        Some(Away::Failed)
+    } else {
+        None
     };
-    let mut addresses = shared.addresses_in(&roster, &computer.key);
+    if away.is_some() {
+        shared.outlet.tell(Report::LinkAway(id, away));
+    }
+    let mut addresses = roster.as_ref().map_or_else(
+        || shared.addresses_of(&computer.key),
+        |its| shared.addresses_in(its, &computer.key),
+    );
     let made = shared.library.reconnect_leaf(LeafDialConfig {
         identity: keys.pair.clone(),
         device_name: lock(&shared.device_name).clone(),
@@ -228,7 +253,7 @@ async fn one_link(
     let note = |line| shared.note(Line::Link(computer.number, line));
     note(LinkLine::Opened);
 
-    let mut status = link.status();
+    let mut status = LinkStatus::Connecting;
     let mut stage = Stage::Waiting;
     let mut checks = FuturesUnordered::new();
     let mut is_refused = false;
@@ -262,6 +287,25 @@ async fn one_link(
             },
             new = link.wait_for_status_change(&status) => {
                 note(LinkLine::Is(word_for(&new)));
+                let was_removed = removed;
+                match &new {
+                    LinkStatus::Connected => removed = false,
+                    LinkStatus::Away(AwayReason::RemovedByComputer) => removed = true,
+                    _ => {}
+                }
+                if removed != was_removed {
+                    if let Some(pairing) = pairing {
+                        let _ = shared.with_store(move |store| store.keep_computer_refusal(pairing, removed)).await;
+                    }
+                    if removed {
+                        account::is_the_phone_in_it(shared);
+                    }
+                }
+                let why = why_away(&new, removed);
+                if why != away {
+                    away = why;
+                    shared.outlet.tell(Report::LinkAway(id, away));
+                }
                 if let LinkStatus::Ended(reason) = &new
                     && let Some(end) = account::end_for(reason)
                 {
@@ -272,7 +316,7 @@ async fn one_link(
                     LinkStatus::Away(AwayReason::Restarting) => {
                         shared.outlet.tell(Report::Restarting(id));
                     }
-                    LinkStatus::Away(AwayReason::NotPaired) | LinkStatus::Ended(_) if !is_refused => {
+                    LinkStatus::Ended(_) if !is_refused => {
                         is_refused = true;
                         shared.outlet.tell(Report::LinkRefused(id));
                         account::is_the_phone_in_it(shared);
@@ -316,6 +360,17 @@ async fn one_link(
         Next::This(order) => Some(order),
         Next::None => None,
     }
+}
+
+fn why_away(status: &LinkStatus, removed: bool) -> Option<Away> {
+    Some(match status {
+        LinkStatus::Away(AwayReason::NotPaired) => Away::NotPaired,
+        _ if removed => Away::RemovedByComputer,
+        LinkStatus::Away(AwayReason::ClosedWithoutAnswer) => Away::ClosedWithoutAnswer,
+        LinkStatus::Away(AwayReason::AccountUnreachable) => Away::AccountUnreachable,
+        LinkStatus::Away(AwayReason::Failed) => Away::Failed,
+        _ => return None,
+    })
 }
 
 /// What comes after a link. Nothing of it happens before the goodbye.

@@ -53,6 +53,8 @@ pub enum Step {
         /// How it stands with the sign-in with Apple.
         apple: Apple,
     },
+    /// A deletion that Apple was signing in for is no longer pending.
+    Finished,
 }
 
 /// What a sign-in and a hold are for.
@@ -90,6 +92,8 @@ pub enum Line {
     SignInAgain,
     /// The request didn't reach the account, and the account has said so. It can be held once more.
     NotArrived,
+    /// Another device cancelled the deletion before this step could finish.
+    CancelledMeanwhile,
     /// "Deleting an account isn't available right now." The way isn't open to this account.
     NotAvailable,
     /// The account was asked too often today.

@@ -463,7 +463,7 @@ impl OpenRooms {
             };
             let is_silent = matches!(
                 around.reach,
-                Some(Reach::Silent { .. } | Reach::Refused { .. })
+                Some(Reach::Silent { .. } | Reach::Refused { .. } | Reach::NotPaired { .. })
             );
             open.silent = is_silent.then(|| {
                 let since = open.silent.map_or(now.steady, |(since, _)| since);

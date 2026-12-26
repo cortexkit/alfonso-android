@@ -300,6 +300,15 @@ impl FakeComputer {
         self.breaks();
     }
 
+    /// Like [`Self::forgets`], but sends the authenticated goodbye before closing.
+    pub fn unpairs(&self, phone: PublicKey) {
+        let mut state = self.state();
+        state.phones.remove(&phone);
+        for session in &state.sessions {
+            session.send(Out::Goodbye("fed_tombstoned"));
+        }
+    }
+
     /// It speaks these versions of the protocol from now on, or, with `None`, the same as this app. All connections end.
     pub fn speaks(&self, versions: Option<&[u64]>) {
         self.state().speaks = versions.map(<[u64]>::to_vec);
@@ -323,6 +332,18 @@ impl FakeComputer {
     /// A service has restarted: the list of operations has a new number and is the same.
     pub fn offers_the_same_again(&self) {
         self.state().tell_offers();
+    }
+
+    /// Sends a catalog fixture through an open session without reserializing its modules.
+    pub fn sends_catalog(&self, body: Vec<u8>) {
+        let mut state = self.state();
+        state.generation += 1;
+        for session in &state.sessions {
+            session.send(Out::Frame(OutboundFrame {
+                header_json: catalog_header(state.generation),
+                body: body.clone(),
+            }));
+        }
     }
 
     /// Says what the service does with the calls of an operation. Without it, every call is answered with `{"result":{}}`.

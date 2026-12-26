@@ -1,7 +1,7 @@
 //! The whole way: from the row in the settings to a deletion that waits, and everything that ends it before.
 
-use phone_deletion::{Action, Apple, Event, For, HoldId, Line, Step};
-use phone_devices::{AppleRevocation, DeletionError};
+use phone_deletion::{Action, Apple, Event, For, HoldId, Line, Step, Target};
+use phone_devices::{AppleRevocation, DeletionError, DeletionReadReply};
 use phone_join::{AccountWays, AgainPage, Answer, Secret, Trouble, Way};
 
 use crate::support::*;
@@ -358,6 +358,8 @@ fn apples_proof_goes_with_the_first_token_and_after_a_hold_of_its_own() {
     let call = phone.holds();
     let (first, second) = (&phone.requests[0].1, &phone.requests[1].1);
     assert_eq!(first.token, second.token);
+    assert_eq!(first.target, Target::New);
+    assert_eq!(second.target, Target::Apple(view(1, "pending").deletion_id));
     assert_eq!(second.proof.expose(), "proof-of-apple");
     phone.is_told(call, taken(AppleRevocation::Ready));
     assert_eq!(
@@ -365,6 +367,56 @@ fn apples_proof_goes_with_the_first_token_and_after_a_hold_of_its_own() {
         Step::Asked {
             apple: Apple::Ready
         }
+    );
+}
+
+#[test]
+fn a_cancelled_apple_step_looks_once_and_does_not_repeat_the_request() {
+    let mut phone = with_apple_offered();
+    phone.signs_in_with_apple("apple-proof");
+    let call = phone.holds();
+    let actions = phone.is_told(call, Err(DeletionError::DeletionNotPending));
+    let [Action::Look(look, _)] = actions[..] else {
+        panic!("{actions:?}")
+    };
+    phone.does(Event::Pending(false));
+    let actions = phone.does(Event::Looked(look, stands(None)));
+    assert_eq!(
+        actions,
+        [Action::NoLongerPending(
+            view(1, "pending").deletion_id,
+            None
+        )]
+    );
+    assert_eq!(phone.step(), Step::Finished);
+    assert_eq!(phone.page().line, Some(Line::CancelledMeanwhile));
+    phone.passes(20 * MINUTE);
+    assert_eq!(phone.requests.len(), 2);
+}
+
+#[test]
+fn the_apple_step_after_a_lookup_uses_the_deletion_the_account_names_now() {
+    let mut phone = with_apple_offered();
+    phone.signs_in_with_apple("old-apple-proof");
+    let call = phone.holds();
+    let actions = phone.is_told(call, Err(DeletionError::DeletionNotPending));
+    let [Action::Look(look, _)] = actions[..] else {
+        panic!("{actions:?}")
+    };
+    let replacement = view(2, "pending");
+    let end = DeletionReadReply {
+        deletion: Some(replacement.clone()),
+        apple_revocation: AppleRevocation::Offered,
+    };
+    assert_eq!(
+        phone.does(Event::Looked(look, Ok(end))),
+        [Action::Pending(Box::new(replacement.clone()))]
+    );
+    phone.signs_in_with_apple("new-apple-proof");
+    phone.holds();
+    assert_eq!(
+        phone.requests[2].1.target,
+        Target::Apple(replacement.deletion_id)
     );
 }
 

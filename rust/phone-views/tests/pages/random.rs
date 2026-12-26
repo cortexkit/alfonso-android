@@ -155,7 +155,7 @@ fn input(random: &mut Random, phone: &mut Phone, open: &mut Vec<(String, Part, A
         1 => Input::Reach {
             computer: computer.into(),
             reach: match random.below(8) {
-                0 => Reach::Silent { last_answer },
+                0 => Reach::silent(last_answer),
                 1 => Reach::Connecting { last_answer },
                 2 => Reach::Updating,
                 3 => Reach::Refused { last_answer },

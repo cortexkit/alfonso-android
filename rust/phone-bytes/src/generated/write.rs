@@ -1459,9 +1459,11 @@ pub(crate) fn reach<'a>(to: &mut To<'a>, from: &phone_views::Reach) -> WIPOffset
         }
         phone_views::Reach::Silent {
             last_answer: its_last_answer,
+            reason: its_reason,
         } => {
             args.variant = flat::ReachVariant::Silent;
             args.last_answer = its_last_answer.as_ref().map(|it| *it);
+            args.reason = silent_reason(its_reason);
         }
         phone_views::Reach::Updating => {
             args.variant = flat::ReachVariant::Updating;
@@ -1470,6 +1472,12 @@ pub(crate) fn reach<'a>(to: &mut To<'a>, from: &phone_views::Reach) -> WIPOffset
             last_answer: its_last_answer,
         } => {
             args.variant = flat::ReachVariant::Refused;
+            args.last_answer = its_last_answer.as_ref().map(|it| *it);
+        }
+        phone_views::Reach::NotPaired {
+            last_answer: its_last_answer,
+        } => {
+            args.variant = flat::ReachVariant::NotPaired;
             args.last_answer = its_last_answer.as_ref().map(|it| *it);
         }
         phone_views::Reach::TooOld {
@@ -1482,6 +1490,15 @@ pub(crate) fn reach<'a>(to: &mut To<'a>, from: &phone_views::Reach) -> WIPOffset
         }
     }
     flat::Reach::create(to, &args)
+}
+
+pub(crate) fn silent_reason(from: &phone_views::SilentReason) -> flat::SilentReason {
+    match from {
+        phone_views::SilentReason::NoAnswer => flat::SilentReason::NoAnswer,
+        phone_views::SilentReason::Failed => flat::SilentReason::Failed,
+        phone_views::SilentReason::MayBeUnpaired => flat::SilentReason::MayBeUnpaired,
+        phone_views::SilentReason::AccountUnreachable => flat::SilentReason::AccountUnreachable,
+    }
 }
 
 pub(crate) fn older(from: &phone_views::Older) -> flat::Older {
@@ -1794,6 +1811,9 @@ pub(crate) fn in_join_proxy_trouble(from: &phone_join::ProxyTrouble) -> flat::In
         phone_join::ProxyTrouble::Refuses => flat::InJoinProxyTrouble::Refuses,
         phone_join::ProxyTrouble::WantsSignIn => flat::InJoinProxyTrouble::WantsSignIn,
         phone_join::ProxyTrouble::CannotBeUsed => flat::InJoinProxyTrouble::CannotBeUsed,
+        phone_join::ProxyTrouble::Untrusted => flat::InJoinProxyTrouble::Untrusted,
+        phone_join::ProxyTrouble::Expired => flat::InJoinProxyTrouble::Expired,
+        phone_join::ProxyTrouble::WrongHost => flat::InJoinProxyTrouble::WrongHost,
     }
 }
 
@@ -14575,6 +14595,9 @@ pub(crate) fn in_deletion_step<'a>(
             args.variant = flat::InDeletionStepVariant::Asked;
             args.apple = in_deletion_apple(its_apple);
         }
+        phone_deletion::Step::Finished => {
+            args.variant = flat::InDeletionStepVariant::Finished;
+        }
     }
     flat::InDeletionStep::create(to, &args)
 }
@@ -14661,6 +14684,9 @@ pub(crate) fn in_deletion_line<'a>(
         }
         phone_deletion::Line::NotArrived => {
             args.variant = flat::InDeletionLineVariant::NotArrived;
+        }
+        phone_deletion::Line::CancelledMeanwhile => {
+            args.variant = flat::InDeletionLineVariant::CancelledMeanwhile;
         }
         phone_deletion::Line::NotAvailable => {
             args.variant = flat::InDeletionLineVariant::NotAvailable;

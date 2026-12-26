@@ -64,7 +64,10 @@ fn standing_of(computer: &Computer) -> Standing {
     let Some(session) = computer.session else {
         return match computer.reach {
             Reach::Connecting { .. } | Reach::Answering | Reach::Updating => Standing::Coming,
-            Reach::Silent { .. } | Reach::Refused { .. } | Reach::TooOld { .. } => Standing::Silent,
+            Reach::Silent { .. }
+            | Reach::Refused { .. }
+            | Reach::NotPaired { .. }
+            | Reach::TooOld { .. } => Standing::Silent,
         };
     };
     let offers = [phone_artifacts::REVIEWS, phone_artifacts::ARTIFACTS];

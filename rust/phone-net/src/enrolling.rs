@@ -140,11 +140,12 @@ impl Enrolling {
                 None => JoiningLine::Done(what),
                 Some(why) => JoiningLine::NotDone(what, why),
             }));
-            if let Event::Joined(_) = event
-                && self.shared.members_changed().await.is_err()
-            {
-                let why = "the store can't be read".to_owned();
-                return self.shared.tasks.fail(why);
+            if let Event::Joined(_) = event {
+                self.shared.enrollment_changed.send_replace(());
+                if self.shared.members_changed().await.is_err() {
+                    let why = "the store can't be read".to_owned();
+                    return self.shared.tasks.fail(why);
+                }
             }
             self.shared.outlet.tell(Report::Joining(event));
         }

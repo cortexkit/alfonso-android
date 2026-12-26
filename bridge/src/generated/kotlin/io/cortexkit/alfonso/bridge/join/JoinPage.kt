@@ -332,7 +332,7 @@ sealed interface Trouble {
     /** The account couldn't be reached. */
     data object NoConnection : Trouble
 
-    /** The proxy prevented the phone from reaching the account. */
+    /** The phone's network prevented it from reaching the account. */
     data class Proxy(val why: ProxyTrouble) : Trouble
 
     /**
@@ -369,7 +369,7 @@ sealed interface Trouble {
     data object AppTooOld : Trouble
 }
 
-/** What is wrong with the proxy of the network. */
+/** Why the phone can't reach the account through its network. */
 enum class ProxyTrouble {
     /** It can't be reached or says nothing, or it can't be trusted itself. */
     NoAnswer,
@@ -382,6 +382,15 @@ enum class ProxyTrouble {
 
     /** The proxy address or protocol can't be used. */
     CannotBeUsed,
+
+    /** The phone doesn't trust the certificate it received. */
+    Untrusted,
+
+    /** The certificate isn't valid at the time shown by the phone's clock. */
+    Expired,
+
+    /** The certificate belongs to a different host. */
+    WrongHost,
 }
 
 /** Why the account doesn't take this phone, or doesn't keep it. */

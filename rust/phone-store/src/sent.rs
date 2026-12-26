@@ -58,13 +58,13 @@ const EVERYTHING: [&str; 46] = [
     "SELECT number, fingerprint, incarnation, epoch, module, name, state, settled_at, kind, is_binary, digest, body
      FROM effects",
     "SELECT fingerprint, epoch, reason FROM poisons",
-    "SELECT number, key, name, machine_id, paired_at FROM computers",
+    "SELECT number, key, name, machine_id, paired_at, removed_by_computer FROM computers",
     "SELECT number, computer, address FROM addresses",
     "SELECT computer, record FROM pairings",
     "SELECT account, computer, content FROM registry",
     "SELECT computer, account, generation, lineage FROM tombstones",
     "SELECT computer, account, lineage FROM joined_again",
-    "SELECT content FROM account",
+    "SELECT content, known_name, refused_name FROM account",
     "SELECT content FROM account_address",
     "SELECT content, good_until FROM sign_in_begun",
     "SELECT name, content FROM enrollment",
@@ -534,8 +534,7 @@ impl Sent {
         })
     }
 
-    /// The name that the person has given the phone in the app. `None` when they never did. It goes with everything else when they
-    /// sign out.
+    /// The device name from the last account list. It goes with everything else when the person signs out.
     pub fn phone_name(&self) -> Result<Option<String>, Error> {
         self.file.read(|connection| {
             let query = "SELECT value FROM settings WHERE name = ?1";
@@ -545,9 +544,24 @@ impl Sent {
         })
     }
 
-    /// Keeps the name that the person has given the phone.
+    /// Keeps the device name from the account list for the next start.
     pub fn keep_phone_name(&self, name: &str) -> Result<(), Error> {
         self.write(|transaction| set(transaction, PHONE_NAME, Some(name)))
+    }
+
+    /// The locally chosen name, separate from the name in the last account list.
+    pub fn preferred_phone_name(&self) -> Result<Option<String>, Error> {
+        self.file.read(|connection| {
+            let query = "SELECT value FROM settings WHERE name = ?1";
+            Ok(connection
+                .query_row(query, [PREFERRED_PHONE_NAME], |row| row.get(0))
+                .optional()?)
+        })
+    }
+
+    /// Save a local choice before an older account list can arrive.
+    pub fn keep_preferred_phone_name(&self, name: &str) -> Result<(), Error> {
+        self.write(|transaction| set(transaction, PREFERRED_PHONE_NAME, Some(name)))
     }
 
     /// The chat levels the person has chosen, including names this version may not know.
@@ -730,8 +744,9 @@ const CHOSEN: &str = "chosen";
 const BELL_ORDER: &str = "bell_order";
 /// Only there while something is chosen in it.
 const DOCK_FILTER: &str = "dock_filter";
-/// Only there when the person has changed it.
+/// Only there after the account has sent the name in a list.
 const PHONE_NAME: &str = "phone_name";
+const PREFERRED_PHONE_NAME: &str = "preferred_phone_name";
 
 fn bell_order_name(order: BellOrder) -> &'static str {
     match order {
@@ -771,8 +786,8 @@ fn read_settings(connection: &Connection) -> Result<Settings, Error> {
                     .ok_or(Error::Damaged)?;
             }
             DOCK_FILTER => settings.filter = read_filter(&value)?,
-            // Read by itself, see `Sent::phone_name`.
-            PHONE_NAME => {}
+            // Read separately so these names don't have to be sent with the other settings.
+            PHONE_NAME | PREFERRED_PHONE_NAME => {}
             _ => return Err(Error::Damaged),
         }
     }

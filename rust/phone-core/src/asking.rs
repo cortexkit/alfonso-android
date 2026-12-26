@@ -149,6 +149,9 @@ impl Work {
                 Action::Pending(view) => {
                     self.tell_devices(DevicesEvent::DeletionAsked(view), now);
                 }
+                Action::NoLongerPending(id, last) => {
+                    self.tell_devices(DevicesEvent::DeletionNoLongerPending(id, last), now);
+                }
                 Action::AccountEnded => self.account_has_ended(AccountEnd::AccountDeleted, now),
             }
         }

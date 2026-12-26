@@ -476,7 +476,13 @@ impl Desk {
                 }
                 self.shared.is_in(&addresses);
             }
-            Order::Named(name) => *lock(&self.shared.device_name) = name,
+            Order::Named(name) => {
+                let mut wanted = lock(&self.shared.device_name);
+                if *wanted != name {
+                    *wanted = name;
+                    self.shared.name_changed.notify_one();
+                }
+            }
             Order::AppVersion(said) => {
                 let version = app_version(&said);
                 if let Err(what) = version {

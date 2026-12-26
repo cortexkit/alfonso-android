@@ -4835,6 +4835,7 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
             FlatReach.startReach(to)
             FlatReach.addVariant(to, FlatReachVariant.Silent)
             from.lastAnswer?.let { present { FlatReach.addLastAnswer(to, it) } }
+            FlatReach.addReason(to, from.reason.ordinal)
             FlatReach.endReach(to)
         }
         Reach.Updating -> {
@@ -4845,6 +4846,12 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         is Reach.Refused -> {
             FlatReach.startReach(to)
             FlatReach.addVariant(to, FlatReachVariant.Refused)
+            from.lastAnswer?.let { present { FlatReach.addLastAnswer(to, it) } }
+            FlatReach.endReach(to)
+        }
+        is Reach.NotPaired -> {
+            FlatReach.startReach(to)
+            FlatReach.addVariant(to, FlatReachVariant.NotPaired)
             from.lastAnswer?.let { present { FlatReach.addLastAnswer(to, it) } }
             FlatReach.endReach(to)
         }
@@ -13777,6 +13784,11 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
             FlatInDeletionStep.addApple(to, from.apple.ordinal)
             FlatInDeletionStep.endInDeletionStep(to)
         }
+        StepOfDeletion.Finished -> {
+            FlatInDeletionStep.startInDeletionStep(to)
+            FlatInDeletionStep.addVariant(to, FlatInDeletionStepVariant.Finished)
+            FlatInDeletionStep.endInDeletionStep(to)
+        }
     }
 
     fun inJoinAgainPage(from: AgainPageOfJoin): Int = when (from) {
@@ -13830,6 +13842,11 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         LineOfDeletion.NotArrived -> {
             FlatInDeletionLine.startInDeletionLine(to)
             FlatInDeletionLine.addVariant(to, FlatInDeletionLineVariant.NotArrived)
+            FlatInDeletionLine.endInDeletionLine(to)
+        }
+        LineOfDeletion.CancelledMeanwhile -> {
+            FlatInDeletionLine.startInDeletionLine(to)
+            FlatInDeletionLine.addVariant(to, FlatInDeletionLineVariant.CancelledMeanwhile)
             FlatInDeletionLine.endInDeletionLine(to)
         }
         LineOfDeletion.NotAvailable -> {

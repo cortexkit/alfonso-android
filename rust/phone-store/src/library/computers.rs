@@ -32,6 +32,8 @@ pub struct SavedComputer {
     pub machine_id: Option<MachineId>,
     /// When it was paired last, in Unix milliseconds.
     pub paired_at: Millis,
+    /// The computer said that it removed this phone from this pairing.
+    pub removed_by_computer: bool,
     /// Where this phone has reached it, the newest address first. The addresses in the account's list aren't among them.
     pub addresses: Vec<String>,
 }
@@ -59,6 +61,17 @@ pub fn public_key(computer: &ComputerKey) -> Result<PublicKey, Error> {
 }
 
 impl LibraryStore {
+    /// A delayed event from a link to the old pairing must not change the new pairing.
+    pub fn keep_computer_refusal(&self, pairing: i64, refused: bool) -> Result<(), Error> {
+        self.sent.write(|transaction| {
+            transaction.execute(
+                "UPDATE computers SET removed_by_computer = ?2 WHERE number = ?1 AND removed_by_computer != ?2",
+                params![pairing, refused],
+            )?;
+            Ok(())
+        })
+    }
+
     /// The paired computers, in the order of pairing.
     pub fn computers(&self) -> Result<Vec<SavedComputer>, Error> {
         self.sent.file.read(read_computers)
@@ -137,7 +150,7 @@ impl LibraryStore {
 // Every query sees the same state, because each read is one transaction.
 fn read_computers(connection: &Connection) -> Result<Vec<SavedComputer>, Error> {
     let mut statement = connection.prepare(
-        "SELECT key, name, machine_id, paired_at, number FROM computers ORDER BY number",
+        "SELECT key, name, machine_id, paired_at, number, removed_by_computer FROM computers ORDER BY number",
     )?;
     let mut addresses = connection
         .prepare("SELECT address FROM addresses WHERE computer = ?1 ORDER BY number DESC")?;
@@ -154,6 +167,7 @@ fn read_computers(connection: &Connection) -> Result<Vec<SavedComputer>, Error> 
             machine_id: row.get(2)?,
             paired_at: row.get(3)?,
             pairing: row.get(4)?,
+            removed_by_computer: row.get(5)?,
         });
     }
     Ok(computers)

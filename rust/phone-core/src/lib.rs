@@ -182,7 +182,8 @@ pub use {
 pub use phone_changes::{Answer as Said, Order as Sequence};
 pub use phone_files::PieceForm;
 pub use phone_link::{
-    FonsoNumber, LinkId, ReadingId, Refusal, RefusalDetail, RoomNumber, Thing, WatchEnd, WatchId,
+    Away, FonsoNumber, LinkId, ReadingId, Refusal, RefusalDetail, RoomNumber, Thing, WatchEnd,
+    WatchId,
 };
 pub use phone_merge::RoomId;
 pub use phone_pictures::{FileName, Sizes};

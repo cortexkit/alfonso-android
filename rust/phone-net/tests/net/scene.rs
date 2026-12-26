@@ -71,6 +71,8 @@ pub struct Scene {
     pub hears_account: bool,
     /// The same about what the account calls this phone.
     pub hears_own_name: bool,
+    /// Reports of unsuccessful dial attempts are only relevant to connection-status tests.
+    pub hears_away: bool,
     runtime: Runtime,
 }
 
@@ -164,6 +166,7 @@ impl Scene {
             hears_devices: false,
             hears_account: false,
             hears_own_name: false,
+            hears_away: false,
             runtime,
         }
     }
@@ -355,6 +358,7 @@ impl Scene {
                 Told::Report(Report::Offers(..)) if !self.hears_offers => {}
                 Told::Report(Report::AccountComputers(_)) if !self.hears_account => {}
                 Told::Report(Report::OwnName(_)) if !self.hears_own_name => {}
+                Told::Report(Report::LinkAway(..)) if !self.hears_away => {}
                 told => {
                     let is_first = self.standing.borrow().is_none();
                     assert!(!is_first || told == Told::DriverGone, "{told:?} came first");

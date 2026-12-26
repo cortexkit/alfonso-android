@@ -67,7 +67,7 @@ fn when_only_the_link_answers_the_page_says_how_old_it_is() {
     world.vanish(0, 0);
     world.run(MINUTE);
     let reach = world.screens.home.rows[0].reach;
-    assert_eq!(reach, Some(Reach::Silent { last_answer }));
+    assert_eq!(reach, Some(Reach::silent(last_answer)));
 }
 
 /// The approvals come in pages, and each has its own time.

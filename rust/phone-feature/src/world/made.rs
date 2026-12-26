@@ -52,7 +52,7 @@ pub fn computer(number: u32, name: &str, session: Option<Session>) -> Computer {
         session,
         reach: match session {
             Some(_) => Reach::Answering,
-            None => Reach::Silent { last_answer: None },
+            None => Reach::silent(None),
         },
         offers: Offers::new(all, true),
         reviews_presence: false,

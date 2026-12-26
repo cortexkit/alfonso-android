@@ -2473,6 +2473,7 @@ pub(crate) fn command(from: flat::Command<'_>) -> Result<phone_core::Command, Ma
 pub(crate) fn kind(from: flat::Kind<'_>) -> Result<phone_core::Kind, Malformed> {
     Ok(match from.variant() {
         flat::KindVariant::Show => phone_core::Kind::Show(view(from.view().ok_or(Malformed)?)?),
+        flat::KindVariant::CheckComputer => phone_core::Kind::CheckComputer,
         flat::KindVariant::Open => {
             phone_core::Kind::Open(open_page(from.page().ok_or(Malformed)?)?)
         }

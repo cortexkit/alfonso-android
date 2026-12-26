@@ -114,8 +114,15 @@ impl Requests {
 
     /// The answer, or `None` when there is none, when it's too long, or when it's no text.
     async fn ask(&self, request: &Request) -> Result<Option<Answer>, ProxyTrouble> {
-        let (Some(client), Some(address)) = (self.client(), self.address(request.route.path()))
-        else {
+        self.ask_at(request.route, &request.body).await
+    }
+
+    async fn ask_at(
+        &self,
+        route: phone_join::Route,
+        body: &Secret,
+    ) -> Result<Option<Answer>, ProxyTrouble> {
+        let (Some(client), Some(address)) = (self.client(), self.address(route.path())) else {
             return Ok(None);
         };
         if proxy::unusable_for(&address) {
@@ -123,7 +130,7 @@ impl Requests {
                 cortexkit_fed_client::control::Fault::Other,
             ));
         }
-        let body = Bytes::from_owner(Wiped(request.body.clone()));
+        let body = Bytes::from_owner(Wiped(body.clone()));
         let response = client
             .post(address)
             .header(CONTENT_TYPE, "application/json")
@@ -291,7 +298,7 @@ mod tests {
 
     /// Only a phone waits for that word, so the test plays one that hasn't said it.
     #[test]
-    fn nothing_goes_out_before_the_phone_has_said_which_proxy_there_is() {
+    fn sign_in_does_not_begin_before_the_phone_has_said_which_proxy_there_is() {
         crate::driver::has_a_provider();
         let mut runtime = tokio::runtime::Builder::new_current_thread();
         let runtime = runtime.enable_all().build().expect("a runtime");
@@ -300,21 +307,18 @@ mod tests {
             let host = host.expect("a port");
             let address = host.local_addr().expect("it has one");
             let mut requests = Requests::new(&format!("http://{address}"));
-            let sends = async |requests: &Requests| {
-                let address = requests.address("/v1/anything").expect("an address");
-                requests
-                    .call(&Method::GET, address, "token", Vec::new())
-                    .await
-            };
+            let route = phone_join::Route::PasskeyStart;
+            let body = Secret::new("{}");
             requests.is_proxy_known = || false;
-            assert!(sends(&requests).await.is_none());
+            assert!(requests.ask_at(route, &body).await.unwrap().is_none());
             let nobody = tokio::time::timeout(Duration::from_millis(50), host.accept());
             assert!(nobody.await.is_err(), "somebody came");
             // With the word it goes. The host hangs up at once.
             requests.is_proxy_known = || true;
-            let (answer, came) =
-                tokio::join!(sends(&requests), async { host.accept().await.map(|_| ()) });
-            assert!(answer.is_none() && came.is_ok());
+            let (answer, came) = tokio::join!(requests.ask_at(route, &body), async {
+                host.accept().await.map(|_| ())
+            });
+            assert!(answer.unwrap().is_none() && came.is_ok());
         });
     }
 

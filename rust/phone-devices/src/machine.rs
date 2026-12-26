@@ -272,6 +272,9 @@ impl Devices {
             Event::Confirm(version) => known.confirm(version, turn),
             Event::CancelDeletion(id) => known.cancel_deletion(&id, turn),
             Event::DeletionAsked(view) => known.deletion_was_taken(*view, turn),
+            Event::DeletionNoLongerPending(id, last) => {
+                known.deletion_isnt_pending(&id, last.as_deref(), turn)
+            }
             Event::DeletionSeen => known.deletions.end_was_seen(),
             Event::DeletionAnswered(call, end) => known.deletion_answered(call, end, turn),
             Event::SetUp => known.begin_set_up(turn),

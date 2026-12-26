@@ -12,8 +12,9 @@ public final class InDeletionStepVariant {
   public static final int Unsure = 4;
   public static final int OnlyAdmin = 5;
   public static final int Asked = 6;
+  public static final int Finished = 7;
 
-  public static final String[] names = { "Overview", "SignIn", "Hold", "Sending", "Unsure", "OnlyAdmin", "Asked", };
+  public static final String[] names = { "Overview", "SignIn", "Hold", "Sending", "Unsure", "OnlyAdmin", "Asked", "Finished", };
 
   public static String name(int e) { return names[e]; }
 }

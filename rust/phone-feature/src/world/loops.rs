@@ -687,7 +687,7 @@ impl<T: Toy> World<T> {
             session: its.session,
             reach: match its.session {
                 Some(_) => Reach::Answering,
-                None => Reach::Silent { last_answer: None },
+                None => Reach::silent(None),
             },
             offers: its.offers.clone(),
             // It comes with the first word about what the computer offers, and so after the session itself.

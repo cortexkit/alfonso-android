@@ -288,7 +288,7 @@ fn question(
         computer_name: computer
             .filter(|_| computers.are_several())
             .map(|its| its.name.clone()),
-        reach: computer.map_or(Reach::Silent { last_answer: None }, |its| its.reach),
+        reach: computer.map_or(Reach::silent(None), |its| its.reach),
         readable: from.readable,
         moving: !from.listed,
     }
@@ -318,7 +318,7 @@ fn approval(
         ends_at: facts.ends_at,
         ended: facts::has_ended(facts, real),
         computer_name: computer.map(|its| its.name.clone()),
-        reach: computer.map_or(Reach::Silent { last_answer: None }, |its| its.reach),
+        reach: computer.map_or(Reach::silent(None), |its| its.reach),
         readable: from.readable,
         moving: false,
     }
@@ -343,7 +343,7 @@ fn at_a_feature(key: &WaitsKey, computers: &Computers<'_>) -> NeedsRow {
         ends_at: None,
         ended: false,
         computer_name: computer.map(|its| its.name.clone()),
-        reach: computer.map_or(Reach::Silent { last_answer: None }, |its| its.reach),
+        reach: computer.map_or(Reach::silent(None), |its| its.reach),
         readable: true,
         moving: false,
     }
@@ -363,8 +363,10 @@ pub(crate) fn beside(
     let listed = || computers.0.iter().filter(|computer| !computer.is_quiet);
     let silent = listed().filter_map(|computer| {
         let (last_answer, refused, too_old) = match computer.reach {
-            Reach::Silent { last_answer } => (last_answer, false, None),
-            Reach::Refused { last_answer } => (last_answer, true, None),
+            Reach::Silent { last_answer, .. } => (last_answer, false, None),
+            Reach::Refused { last_answer } | Reach::NotPaired { last_answer } => {
+                (last_answer, true, None)
+            }
             Reach::TooOld { older, last_answer } => (last_answer, false, Some(older)),
             Reach::Answering | Reach::Connecting { .. } | Reach::Updating => return None,
         };

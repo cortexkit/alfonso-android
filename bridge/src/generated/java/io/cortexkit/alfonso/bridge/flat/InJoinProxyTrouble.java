@@ -9,8 +9,11 @@ public final class InJoinProxyTrouble {
   public static final int Refuses = 1;
   public static final int WantsSignIn = 2;
   public static final int CannotBeUsed = 3;
+  public static final int Untrusted = 4;
+  public static final int Expired = 5;
+  public static final int WrongHost = 6;
 
-  public static final String[] names = { "NoAnswer", "Refuses", "WantsSignIn", "CannotBeUsed", };
+  public static final String[] names = { "NoAnswer", "Refuses", "WantsSignIn", "CannotBeUsed", "Untrusted", "Expired", "WrongHost", };
 
   public static String name(int e) { return names[e]; }
 }

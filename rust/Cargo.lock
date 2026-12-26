@@ -594,9 +594,9 @@ dependencies = [
 
 [[package]]
 name = "cortexkit-fed-client"
-version = "0.21.0"
+version = "0.23.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e082ec363bd36b17faf024e9014841b6205d083efc99f366bc12061b6d1ceaa1"
+checksum = "11816f0e1486f479c4d0f9c40b8d25a6d23cf5f57c9aa0de298bc470af73f76a"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
@@ -621,9 +621,9 @@ dependencies = [
 
 [[package]]
 name = "cortexkit-fed-core"
-version = "0.17.0"
+version = "0.18.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "094f5903af830ab983b3fda4dc039f1dfda13959c9c20c03b8806e62adb80706"
+checksum = "476576c8209bccde467ac963eba7c4245d40c420469abaae27c3a804063c2cd3"
 dependencies = [
  "aws-lc-rs",
  "base64 0.22.1",
@@ -673,9 +673,9 @@ dependencies = [
 
 [[package]]
 name = "cortexkit-lease"
-version = "0.1.13"
+version = "0.1.16"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7a4a46ca954fc15e69e89ab660911f6597d67006d9d4a2ed40136e6810e9fb3b"
+checksum = "7995aefd2a636a1b3edd7b63fd26695754f84cf2dfc2bde682deea6ae131677f"
 dependencies = [
  "fs2",
  "libc",

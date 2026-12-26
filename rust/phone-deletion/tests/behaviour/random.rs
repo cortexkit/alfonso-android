@@ -5,7 +5,7 @@
 
 use std::collections::BTreeMap;
 
-use phone_deletion::{Action, CallId, Event, HoldId, Step};
+use phone_deletion::{Action, CallId, Event, For, HoldId, Step};
 use phone_devices::{
     AppleRevocation, DeletionError, DeletionReadReply, DeletionRequestReply, DeletionRequestStatus,
 };
@@ -38,12 +38,15 @@ struct World {
     /// The number of the deletion that waits at the account.
     pending: Option<u64>,
     deletions: u64,
+    apple_ready: bool,
+    attachments: u32,
+    stale_attachments: u32,
     /// The proofs that the account has given out, each with the time until when it's good.
     proofs: BTreeMap<String, i64>,
     ask: Option<AskId>,
     holds: Vec<HoldId>,
     /// The proof of the last hold, and how many requests it has made.
-    by_hold: (String, u32),
+    by_hold: (String, u32, bool),
     /// How many requests each proof has made, and which deletion it has asked for.
     sent: BTreeMap<String, u32>,
     made: BTreeMap<String, u64>,
@@ -62,10 +65,13 @@ impl World {
             ways: Vec::new(),
             pending: None,
             deletions: 0,
+            apple_ready: false,
+            attachments: 0,
+            stale_attachments: 0,
             proofs: BTreeMap::new(),
             ask: None,
             holds: Vec::new(),
-            by_hold: (String::new(), 0),
+            by_hold: (String::new(), 0, false),
             sent: BTreeMap::new(),
             made: BTreeMap::new(),
             is_well: false,
@@ -91,9 +97,14 @@ impl World {
     fn does(&mut self, event: Event) {
         self.log
             .push(format!("{} {event:?}", self.phone.now.steady));
-        let is_hold = match (&event, self.phone.asking.page().map(|page| page.step)) {
-            (Event::Held(hold), Some(Step::Hold { hold: shown, .. })) => *hold == shown,
-            _ => false,
+        let held_for = match (&event, self.phone.asking.page().map(|page| page.step)) {
+            (
+                Event::Held(hold),
+                Some(Step::Hold {
+                    hold: shown, what, ..
+                }),
+            ) if *hold == shown => Some(what),
+            _ => None,
         };
         let actions = self.phone.does(event.clone());
         for action in actions {
@@ -103,28 +114,34 @@ impl World {
                     let proof = pass.proof.expose().to_owned();
                     let times = self.sent.entry(proof.clone()).or_default();
                     *times += 1;
-                    if is_hold {
+                    if let Some(what) = held_for {
                         let Event::Held(hold) = event else {
                             unreachable!()
                         };
                         assert!(!self.holds.contains(&hold), "one hold, two requests");
                         self.holds.push(hold);
-                        self.by_hold = (proof.clone(), 1);
+                        self.by_hold = (proof.clone(), 1, what == For::Deletion);
                     } else {
                         // By itself only the one repeat, and with the same proof.
-                        assert_eq!(self.by_hold, (proof.clone(), 1), "nobody has held it");
+                        assert_eq!(
+                            (&self.by_hold.0, self.by_hold.1),
+                            (&proof, 1),
+                            "nobody has held it"
+                        );
                         self.by_hold.1 = 2;
                     }
                     assert!(self.phone.now.steady <= self.proofs[&proof], "an old proof");
                     assert_eq!(pass.token.expose(), token(OWN), "another account");
-                    self.arrives(call, proof);
+                    let body: serde_json::Value =
+                        serde_json::from_slice(&pass.target.body()).unwrap();
+                    self.arrives(call, proof, body["attach_to"].as_str(), self.by_hold.2);
                 }
                 Action::Look(call, _) => {
                     let end = match self.is_lost() {
                         true => Err(DeletionError::Transport),
                         false => Ok(DeletionReadReply {
                             deletion: self.pending.map(|number| view(number, "pending")),
-                            apple_revocation: AppleRevocation::None,
+                            apple_revocation: self.apple(),
                         }),
                     };
                     self.later(Event::Looked(call, end));
@@ -138,15 +155,28 @@ impl World {
                     // The rules for every deletion show it from now on, and say so.
                     self.later(Event::Pending(self.pending.is_some()));
                 }
+                Action::NoLongerPending(..) => self.later(Event::Pending(self.pending.is_some())),
                 Action::AccountEnded => panic!("nobody has ended it"),
             }
         }
     }
 
     /// A request reaches the account, or it doesn't.
-    fn arrives(&mut self, call: CallId, proof: String) {
+    fn arrives(&mut self, call: CallId, proof: String, attach_to: Option<&str>, was_first: bool) {
         let end = if self.is_lost() {
             Err(DeletionError::Transport)
+        } else if let Some(id) = attach_to {
+            self.attachments += 1;
+            match self.pending {
+                Some(number) if view(number, "pending").deletion_id == id => {
+                    self.apple_ready = true;
+                    Ok(number)
+                }
+                _ => {
+                    self.stale_attachments += 1;
+                    Err(DeletionError::DeletionNotPending)
+                }
+            }
         } else {
             match (self.pending, self.made.get(&proof)) {
                 (Some(number), _) => Ok(number),
@@ -156,8 +186,13 @@ impl World {
                     Err(DeletionError::ApprovalUnavailable { retry_after_s: 60 })
                 }
                 (None, None) => {
+                    assert!(
+                        was_first,
+                        "the Apple step began a deletion without the first held button"
+                    );
                     self.deletions += 1;
                     self.pending = Some(self.deletions);
+                    self.apple_ready = false;
                     self.made.insert(proof, self.deletions);
                     Ok(self.deletions)
                 }
@@ -169,10 +204,18 @@ impl World {
             true => Ok(DeletionRequestReply {
                 status: DeletionRequestStatus::Pending,
                 deletion: view(number, "pending"),
-                apple_revocation: AppleRevocation::Offered,
+                apple_revocation: self.apple(),
             }),
         });
         self.later(Event::Requested(call, end));
+    }
+
+    fn apple(&self) -> AppleRevocation {
+        match (self.pending.is_some(), self.apple_ready) {
+            (false, _) => AppleRevocation::None,
+            (true, false) => AppleRevocation::Offered,
+            (true, true) => AppleRevocation::Ready,
+        }
     }
 
     fn signs_in(&mut self, request: &phone_join::Request) {
@@ -234,7 +277,7 @@ impl World {
                 Event::Held(last.unwrap_or(HoldId(0)))
             }
             Step::Unsure { .. } => Event::LookAgain,
-            Step::OnlyAdmin => Event::Back,
+            Step::OnlyAdmin | Step::Finished => Event::Back,
             Step::Asked { .. } => Event::SignIn(apple()),
         };
         self.does(event);
@@ -275,14 +318,14 @@ impl World {
     fn step(&mut self) {
         match self.random.below(14) {
             0 => {
-                // Another device asks for it or cancels it.
-                self.pending = match self.pending {
-                    Some(_) => None,
-                    None => {
-                        self.deletions += 1;
-                        Some(self.deletions)
-                    }
-                };
+                // Another device can also replace a deletion before this phone hears that it was cancelled.
+                if self.pending.is_none() || self.random.one_in(3) {
+                    self.deletions += 1;
+                    self.pending = Some(self.deletions);
+                } else {
+                    self.pending = None;
+                }
+                self.apple_ready = false;
                 self.later(Event::Pending(self.pending.is_some()));
             }
             1 if self.random.one_in(4) => {
@@ -334,6 +377,7 @@ impl Drop for World {
 #[test]
 fn it_is_never_asked_for_without_one_hold() {
     let (mut asked, mut requests, mut repeated, mut refused) = (0, 0, 0, 0);
+    let (mut attachments, mut stale) = (0, 0);
     for case in 0..1_500 {
         let mut world = World::new(case);
         for _ in 0..60 {
@@ -343,6 +387,8 @@ fn it_is_never_asked_for_without_one_hold() {
         requests += world.sent.len();
         refused += world.refused;
         repeated += world.sent.values().filter(|times| **times > 1).count();
+        attachments += world.attachments;
+        stale += world.stale_attachments;
         world.gets_well();
     }
     // The world must really reach what it is about.
@@ -351,4 +397,8 @@ fn it_is_never_asked_for_without_one_hold() {
     );
     let is_lively = asked > 500 && requests > 500 && repeated > 100 && refused > 500;
     assert!(is_lively, "{counts}");
+    assert!(
+        attachments > stale && stale > 0,
+        "{attachments} attachments, {stale} no longer pending"
+    );
 }

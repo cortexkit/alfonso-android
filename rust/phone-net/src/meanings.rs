@@ -1,6 +1,7 @@
 //! What the library's words mean for the work loop. The meaning of a computer's own words is in `phone-link`.
 
 use cortexkit_fed_client::approvals::{ApprovalError, OwnRemoval, SignerError};
+use cortexkit_fed_client::control::Fault;
 use cortexkit_fed_client::enrollment::{EnrollmentError, TerminalReason};
 use cortexkit_fed_client::qr_pairing::QrPairingResult;
 use cortexkit_fed_client::remote_pairing::{BatchTargetState, PairingFailure, PairingState};
@@ -353,8 +354,18 @@ pub(crate) fn chat_watch(error: Option<&WatchError>) -> Result<(), ChatRefusal> 
 /// after the answer: what the service says to wait counts from there, whatever its own clock says.
 pub(crate) fn not_joined(error: &EnrollmentError, now: Millis) -> (JoinFailure, String) {
     match error {
-        // Enrollment does not pass its proxy fault through yet, so a transport error names no proxy.
-        EnrollmentError::Transport => (JoinFailure::NoConnection, "no connection".to_owned()),
+        EnrollmentError::Transport(fault) => {
+            let failure = match fault {
+                Fault::ProxyUnreachable
+                | Fault::ProxyRefused
+                | Fault::ProxyWantsSignIn
+                | Fault::Untrusted
+                | Fault::Expired
+                | Fault::WrongHost => JoinFailure::Proxy(crate::proxy::trouble_for(*fault)),
+                _ => JoinFailure::NoConnection,
+            };
+            (failure, format!("no connection: {fault:?}"))
+        }
         EnrollmentError::AppTooOld => (JoinFailure::AppTooOld, "426".to_owned()),
         EnrollmentError::Refusal { code, status, .. } => {
             (refused(*status, code), format!("{status} {code}"))
@@ -668,8 +679,26 @@ mod tests {
         ] {
             assert!(!is_unreadable(&own(error.clone())), "{error:?}");
         }
-        assert!(!is_unreadable(&EnrollmentError::Transport));
+        assert!(!is_unreadable(&EnrollmentError::Transport(Fault::Other)));
         let other = StoreError::Backend("nobody is signed in".into());
         assert!(!is_unreadable(&EnrollmentError::Store(other)));
     }
+}
+#[test]
+fn enrollment_transport_faults_keep_the_network_explanation() {
+    use phone_join::ProxyTrouble;
+
+    for (fault, why) in [
+        (Fault::ProxyUnreachable, ProxyTrouble::NoAnswer),
+        (Fault::ProxyRefused, ProxyTrouble::Refuses),
+        (Fault::ProxyWantsSignIn, ProxyTrouble::WantsSignIn),
+        (Fault::Untrusted, ProxyTrouble::Untrusted),
+        (Fault::Expired, ProxyTrouble::Expired),
+        (Fault::WrongHost, ProxyTrouble::WrongHost),
+    ] {
+        let (failure, _) = not_joined(&EnrollmentError::Transport(fault), 0);
+        assert_eq!(failure, JoinFailure::Proxy(why));
+    }
+    let (failure, _) = not_joined(&EnrollmentError::Transport(Fault::Other), 0);
+    assert_eq!(failure, JoinFailure::NoConnection);
 }

@@ -270,6 +270,7 @@ impl Look {
                     Reach::Connecting { .. } => return Found::NotYet,
                     Reach::Silent { .. }
                     | Reach::Refused { .. }
+                    | Reach::NotPaired { .. }
                     | Reach::TooOld { .. }
                     | Reach::Updating => {
                         silent.push(&computer.key);

@@ -445,7 +445,9 @@ impl Journey {
         let can_be_paired = self.computers.iter().any(|its| its.member.is_none());
         match self.paired(member).map(|its| its.reach) {
             None if can_be_paired => Some(OutOfReach::MaybeNotPaired),
-            None | Some(Reach::Refused { .. }) => Some(OutOfReach::NotPaired),
+            None | Some(Reach::Refused { .. } | Reach::NotPaired { .. }) => {
+                Some(OutOfReach::NotPaired)
+            }
             Some(Reach::TooOld { older, .. }) => Some(OutOfReach::TooOld(older)),
             Some(
                 Reach::Answering
@@ -478,7 +480,7 @@ impl Journey {
         let costs = self.costs(member);
         let says = match (&member.cannot, self.paired(&member.id).map(|its| its.reach)) {
             (Some(why), _) => why.clone(),
-            (None, Some(Reach::Silent { last_answer })) => Says::NotConnected { last_answer },
+            (None, Some(Reach::Silent { last_answer, .. })) => Says::NotConnected { last_answer },
             (None, _) => Says::CanTake {
                 is_paired: self.is_paired(&member.id),
             },

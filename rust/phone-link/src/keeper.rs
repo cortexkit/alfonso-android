@@ -194,6 +194,16 @@ impl Keeper {
                     computer.link_refused(turn);
                 }
             }
+            Event::LinkAway(link, reason) => {
+                if let Some(computer) = by_link(computers, link) {
+                    computer.link_away(reason, now);
+                }
+            }
+            Event::PhoneSlept => {
+                for computer in computers.values_mut() {
+                    computer.reset_unpair_hint(now);
+                }
+            }
             Event::NoCommonVersion(link, older) => {
                 if let Some(computer) = by_link(computers, link) {
                     computer.too_old = Some(older);
@@ -394,7 +404,8 @@ impl Keeper {
             if let App::Front = self.app {
                 computer.judge(self.present, turn);
             }
-            computer.tell(is_closed, turn);
+            let present = matches!(self.app, App::Front).then_some(self.present);
+            computer.tell(is_closed, present, turn);
         }
         if self.account && !has_account {
             self.account = false;

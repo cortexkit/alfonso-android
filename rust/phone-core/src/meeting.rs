@@ -780,6 +780,21 @@ impl Meeting {
 
     // What the driver tells
 
+    pub fn check_computer(&mut self, computer: &phone_views::ComputerKey) {
+        if let Some(link) = self
+            .computers
+            .iter()
+            .find(|its| &its.key == computer)
+            .and_then(|its| its.link)
+        {
+            self.order(Order::Check(link));
+        }
+    }
+
+    pub fn phone_slept(&mut self, now: Now) {
+        self.tell(Event::PhoneSlept, now);
+    }
+
     pub fn report(&mut self, report: Report, now: Now) {
         match report {
             Report::SessionUp(link, session) => {
@@ -834,6 +849,7 @@ impl Meeting {
                 }
                 self.tell(Event::LinkRefused(link), now);
             }
+            Report::LinkAway(link, reason) => self.tell(Event::LinkAway(link, reason), now),
             Report::NoCommonVersion(link, older) => {
                 let older = match older {
                     phone_views::Older::ThisApp => phone_link::Older::ThisApp,
@@ -1608,9 +1624,22 @@ impl Meeting {
         let reach = match standing {
             Standing::Connecting => Reach::Connecting { last_answer },
             Standing::Answering => Reach::Answering,
-            Standing::Silent => Reach::Silent { last_answer },
+            Standing::Silent => Reach::silent(last_answer),
+            Standing::LinkFailed => Reach::Silent {
+                last_answer,
+                reason: phone_views::SilentReason::Failed,
+            },
+            Standing::MayBeUnpaired => Reach::Silent {
+                last_answer,
+                reason: phone_views::SilentReason::MayBeUnpaired,
+            },
+            Standing::AccountUnreachable => Reach::Silent {
+                last_answer,
+                reason: phone_views::SilentReason::AccountUnreachable,
+            },
             Standing::Updating => Reach::Updating,
             Standing::Refused => Reach::Refused { last_answer },
+            Standing::NotPaired => Reach::NotPaired { last_answer },
             Standing::TooOld(older) => Reach::TooOld {
                 older: match older {
                     phone_link::Older::ThisApp => phone_views::Older::ThisApp,

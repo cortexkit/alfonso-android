@@ -287,11 +287,13 @@ pub(crate) fn standing(
         _ => None,
     };
     match holder.map(|holder| holder.reach) {
-        Some(Reach::Refused { last_answer }) => return Standing::Refused { last_answer },
+        Some(Reach::Refused { last_answer } | Reach::NotPaired { last_answer }) => {
+            return Standing::Refused { last_answer };
+        }
         Some(Reach::TooOld { older, last_answer }) => {
             return Standing::TooOld { older, last_answer };
         }
-        Some(Reach::Silent { last_answer }) => return Standing::NotAnswering { last_answer },
+        Some(Reach::Silent { last_answer, .. }) => return Standing::NotAnswering { last_answer },
         Some(Reach::Connecting { last_answer }) => return Standing::Connecting { last_answer },
         Some(Reach::Updating) => return Standing::Updating,
         Some(Reach::Answering) | None => {}
