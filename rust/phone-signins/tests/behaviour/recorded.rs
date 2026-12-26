@@ -44,6 +44,9 @@ fn lines(all: &SignIns) -> Vec<String> {
     lines
 }
 
+/// The vault's own sentence.
+const SYNC_IS_OFF: &str = "Sync of saved keys is off on this computer.";
+
 #[test]
 fn the_list_of_the_phones_own_route() {
     let sample = sample("manage-phone-v1/cases.json");
@@ -313,7 +316,9 @@ fn every_recorded_refusal_is_understood() {
                 "reviewed_set" if case.ends_with("conflict") => NotDone::ChooseVersionFirst,
                 "reviewed_set" | "row_changed" => NotDone::RowChanged,
                 "store_error" => NotDone::StoreFailed,
-                "sync_not_ready" => NotDone::SyncNotReady,
+                "sync_not_ready" => NotDone::SyncDisabled {
+                    message: Some(SYNC_IS_OFF.into()),
+                },
                 other => panic!("{other} is new"),
             };
             assert_eq!(
@@ -439,7 +444,9 @@ fn every_recorded_answer_about_one_computer_is_understood() {
             "reviewed_set" | "row_changed" | "statement_outdated" => NotDone::RowChanged,
             "store_error" => NotDone::StoreFailed,
             "sync_conflict_unresolved" => NotDone::ChooseVersionFirst,
-            "sync_not_ready" => NotDone::SyncNotReady,
+            "sync_not_ready" => NotDone::SyncDisabled {
+                message: Some(SYNC_IS_OFF.into()),
+            },
             "sync_update_needed" => NotDone::ComputerTooOld,
             "this_computer_only_not_applicable" => NotDone::NeverShared,
             other => panic!("{other} is new"),

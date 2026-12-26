@@ -563,6 +563,9 @@ fn a_list_of_that_computer_decides_after_a_lost_answer() {
     }
 }
 
+/// The vault's own sentence.
+const SYNC_IS_OFF: &str = "Sync of saved keys is off on this computer.";
+
 /// The answers of both directions, each to a request that this crate makes.
 #[test]
 fn every_recorded_answer_is_understood() {
@@ -649,7 +652,9 @@ fn every_recorded_answer_is_understood() {
             "phone_not_attested" => not_done(Why::NoChanges(NoChanges::NotAccepted)),
             "phone_not_registered" => not_done(Why::PhoneNotListed),
             "sync_conflict_unresolved" => not_done(Why::DifferentVersions),
-            "sync_not_ready" => not_done(Why::SyncOff),
+            "sync_not_ready" => not_done(Why::SyncDisabled {
+                message: Some(SYNC_IS_OFF.into()),
+            }),
             "sync_update_needed" => not_done(Why::ComputerTooOld),
             "this_computer_only_not_applicable" => not_done(Why::NeverShared),
             other => panic!("{other} is new"),

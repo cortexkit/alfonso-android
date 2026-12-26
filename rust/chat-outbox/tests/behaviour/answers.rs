@@ -90,12 +90,13 @@ fn answers() -> Vec<(&'static str, Then)> {
     let model_list = |list| refusal(ForNow::ModelList(list), None);
     let restoring = |reason, path: Option<&str>| {
         let path = path.map(str::to_owned);
-        refusal(ForNow::Restoring { reason, path }, Some(5))
+        // It waits without an end. The time that comes with it is only a pace, and nobody is told it.
+        refusal(ForNow::Restoring { reason, path }, None)
     };
     vec![
         ("chat-list-restoring-v1/send-failing.json", restoring(NotBack::Failing, None)),
         ("chat-list-restoring-v1/send-needs-folder.json", restoring(NotBack::NeedsFolder, Some("/home/mara/meadow"))),
-        ("chat-list-restoring-v1/send-needs-owner.json", Stops(Why::NotRestored { reason: NotBack::NeedsOwner, path: None }, NewId)),
+        ("chat-list-restoring-v1/send-needs-owner.json", Stops(Why::NotRestored { reason: NotBack::NeedsOwner, path: None }, SameId)),
         ("chat-list-restoring-v1/send-no-reason.json", restoring(NotBack::Underway, None)),
         ("chat-list-restoring-v1/send-not-backed-up.json", Stops(Why::NotBackedUp, No)),
         ("chat-list-restoring-v1/send-restoring.json", restoring(NotBack::Underway, None)),
