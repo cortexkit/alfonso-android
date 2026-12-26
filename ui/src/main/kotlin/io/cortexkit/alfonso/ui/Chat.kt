@@ -2,14 +2,22 @@ package io.cortexkit.alfonso.ui
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -236,6 +244,27 @@ fun TalkStands(words: Words, isUnderWay: Boolean = false, tone: Tone = Tone.Soft
 ) {
     if (isUnderWay) Wheel(12.dp)
     Text(words, TextLook.meta, tone.color(colors), Modifier.weight(1f, fill = false), TextAlign.End)
+}
+
+/** Changing the reason must not move nearby messages. A tap opens the full text and its actions. */
+@Composable
+fun TalkWait(words: Words, place: MenuPlace, onPress: () -> Unit) = Box(
+    Modifier.fillMaxWidth().padding(start = 46.dp, end = TALK_SIDE + 4.dp, top = 4.dp)
+        .isPlace(place).pressed(Press.Yes, 8.dp, onPress = onPress),
+    contentAlignment = Alignment.CenterEnd,
+) {
+    Text(words, TextLook.meta, colors.soft, align = TextAlign.End, lines = 3, minLines = 3)
+}
+
+/** A notice above the field. Its space stays the same when the action is refused. */
+@Composable
+fun ChatFieldNote(words: Words, action: Words, press: Press, onPress: () -> Unit) = Row(
+    Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+        .wrapContentWidth().widthIn(max = 600.dp).fillMaxWidth().background(colors.paper).padding(horizontal = TALK_SIDE),
+    Arrangement.spacedBy(8.dp), Alignment.CenterVertically,
+) {
+    Text(words, TextLook.meta, colors.soft, Modifier.weight(1f), lines = 2, minLines = 2)
+    SmallButton(action, onPress, press)
 }
 
 /** For so many milliseconds a light crosses the words of a [NowLine], and so long is it from one to the next. */

@@ -427,13 +427,13 @@ fun QuotedAbove(words: Words) {
 
 /** An earlier card of something that stands further down once more: only its words, in one quiet line. */
 @Composable
-fun EarlierLine(sign: Sign, words: Words, onTap: (() -> Unit)?) = Row(
+fun EarlierLine(sign: Sign, words: Words, onTap: (() -> Unit)?, oneLine: Boolean = false) = Row(
     Modifier.padding(horizontal = TALK_SIDE).fillMaxWidth().asOne(10.dp, onTap)
         .heightIn(min = 48.dp).padding(horizontal = 6.dp),
     Arrangement.spacedBy(8.dp), Alignment.CenterVertically,
 ) {
     Drawn(sign, 16.dp, colors.faint)
-    Text(words, TextLook.toolDetail, colors.soft, Modifier.weight(1f), lines = if (areLettersLarge) Int.MAX_VALUE else 2)
+    Text(words, TextLook.toolDetail, colors.soft, Modifier.weight(1f), lines = if (oneLine) 1 else if (areLettersLarge) Int.MAX_VALUE else 2)
 }
 
 // ---- Changes ----
