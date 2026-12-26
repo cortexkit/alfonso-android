@@ -91,6 +91,13 @@ internal class Screens(private val application: AlfonsoApplication, private val 
     }
 
     fun picksAtDesk(fonso: FonsoId) {
+        if (fonso != (open.requestedFonso ?: core.pages.home.value?.facts?.chosen)) {
+            focusedChat = null
+            touchedChat = null
+            attentionEnds?.cancel()
+            chatAttention.value = null
+            open.preparesDeskPick()
+        }
         deskPicked = fonso
         navigator.showChat(fonso)
     }

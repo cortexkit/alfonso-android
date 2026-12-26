@@ -111,6 +111,23 @@ class OpenPagesTest {
         desk.followsWindow(chat, juniper, DeskLayout(false))
         desk.followsWindow(chat, juniper, DeskLayout(true))
         assertEquals(listOf(Kind.KeysAgain, Kind.Dock(DockCommand.Touched(true))), sent.corePages())
+        sent.clear()
+
+        desk.followsWindow(chat, juniper, null)
+        assertEquals(listOf(Kind.ForgetLost), sent.corePages())
+    }
+
+    @Test
+    fun `picking another Fonso drops the previous chat presence before choosing`() {
+        val desk = atDesk()
+        val chat = Where(pane = Pane.Chat)
+        desk.followsWindow(chat, juniper, DeskLayout(true))
+        sent.clear()
+
+        desk.preparesDeskPick()
+        desk.chooses(moss)
+        desk.followsWindow(chat, moss, DeskLayout(false))
+        assertEquals(listOf(Kind.KeysAgain, Kind.Dock(DockCommand.Chosen(moss)), this.chat(Needs.OfChat(moss))), sent.corePages())
     }
 
     @Test

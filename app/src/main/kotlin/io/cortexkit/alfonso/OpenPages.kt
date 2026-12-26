@@ -105,15 +105,23 @@ internal class OpenPages(
     /** Layout precedes the pages whose visibility depends on it. */
     fun followsWindow(where: Where, fonso: FonsoId?, layout: DeskLayout?) {
         val before = desk
-        if (!hasToldLayout || desk != layout) {
-            hasToldLayout = true
-            desk = layout
-            val command = tellsLayout(layout)
-            coreKnowsLayout = command != null
-            command?.let(core::send)
-        }
+        reportsLayout(layout)
         if (coreKnowsLayout && before != null && desk == null && (shown as? Needs.OfCore)?.coversDeskChat == true) chatEnds()
         if (before != layout && last == (where to fonso)) brings(where, asked ?: fonso) else follows(where, fonso)
+    }
+
+    /** The next Fonso must not inherit the previous chat's presence while its page opens. */
+    fun preparesDeskPick() {
+        if (desk?.atChat == true) reportsLayout(DeskLayout(false))
+    }
+
+    private fun reportsLayout(layout: DeskLayout?) {
+        if (hasToldLayout && desk == layout) return
+        hasToldLayout = true
+        desk = layout
+        val command = tellsLayout(layout)
+        coreKnowsLayout = command != null
+        command?.let(core::send)
     }
 
     /** @property isAgain it was opened with a form of [goesOnWith]. */
@@ -368,7 +376,7 @@ internal class OpenPages(
         val now = if (sheet != null) Needs.OfCore(Kind.Show(sheet)) else pages.asReversed().firstNotNullOfOrNull { page -> page.firstOrNull { it !is Needs.OfFeature } }
         val needsChatBelow = coreKnowsLayout && isDesk && !isAll && fonso != null && openChat != fonso && where.above.isEmpty() &&
             (sheet != null || pane == Pane.Details)
-        if (needsChatBelow && !isLent && fonso != null) {
+        if (needsChatBelow && !isLent) {
             // A sheet may already be open when the window becomes wide. Set up the chat before showing the sheet again.
             shown = Needs.OfChat(fonso)
             shows()
