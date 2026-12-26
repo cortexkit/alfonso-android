@@ -17,8 +17,8 @@ fn who_is_a_fonso_and_what_is_an_issue() {
          [a=https://github.com/cortexkit/aft/issues/3:cortexkit/aft#3]."
     );
     assert_eq!(
-        ours("| who | what |\n|---|---|\n| @bo | `ask_1c9bc2164e7a3b05` |"),
-        "TABLE{who|what // [@fonso-2:@bo]|[c:[a=Question(\"ask_1c9bc2164e7a3b05\"):ask_1c9bc2164e7a3b05]]}"
+        ours("| who | what |\n|---|---|\n| @bo | `ask_1234abcd4e7a3b05` |"),
+        "TABLE{who|what // [@fonso-2:@bo]|[c:[a=Question(\"ask_1234abcd4e7a3b05\"):ask_1234abcd4e7a3b05]]}"
     );
     // Nobody is named inside of a badge, and a link stays what its author made of it.
     assert_eq!(
@@ -47,7 +47,7 @@ fn every_rule_of_the_library() {
         }
     }
     let cases: serde_json::Value =
-        serde_json::from_str(&fixture("text-references-v4.1/cases.json")).unwrap();
+        serde_json::from_str(&fixture("text-references-v4.2/cases.json")).unwrap();
     let mut compared = 0;
     for case in cases.as_array().unwrap() {
         let source = case["text"].as_str().unwrap();

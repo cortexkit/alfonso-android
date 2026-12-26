@@ -1,9 +1,12 @@
 //! The limits that were reached on one computer, read page by page.
 //!
 //! A computer sends them from the oldest to the newest, each page after the cursor of the last one. So whatever is gathered has no
-//! gap: only its beginning is cut off, and its end is as far as the reading has come.
+//! gap: only its beginning is cut off, and its end is as far as the reading has come. One that can begin with the newest is asked for
+//! as many as the page shows, and from then on for what comes after them.
 
 use std::sync::Arc;
+
+use serde_json::json;
 
 use crate::{
     events::Number,
@@ -21,6 +24,8 @@ pub(crate) struct History {
     pub shown: Arc<[Happened]>,
     gathered: Vec<Happened>,
     after: Option<Arc<str>>,
+    /// The question under way is for the newest ones, and its answer needs no other page.
+    is_for_newest: bool,
     /// The pages of this reading so far.
     pages: u32,
     /// The cursor was refused in this reading. A second time wouldn't bring anything else.
@@ -45,11 +50,14 @@ impl History {
     }
 
     /// The parameters of the next question. The cursor goes back as it came.
-    pub(crate) fn params(&self) -> String {
-        match &self.after {
-            Some(after) => serde_json::json!({ "after": &**after }).to_string(),
-            None => "{}".to_owned(),
-        }
+    pub(crate) fn asks(&mut self, can_begin_with_newest: bool) -> String {
+        self.is_for_newest = self.after.is_none() && can_begin_with_newest;
+        let params = match &self.after {
+            Some(after) => json!({ "after": &**after }),
+            None if self.is_for_newest => json!({ "newest": true, "limit": limits::REACHED }),
+            None => json!({}),
+        };
+        params.to_string()
     }
 
     pub(crate) fn page(&mut self, page: Events) -> Next {
@@ -64,6 +72,13 @@ impl History {
         }
         let too_many = self.gathered.len().saturating_sub(limits::REACHED);
         self.gathered.drain(..too_many);
+        if std::mem::take(&mut self.is_for_newest) {
+            // Also when there are none yet: whatever comes later has a cursor after this one.
+            self.after = Some(page.through);
+            self.is_behind = false;
+            self.shows();
+            return Next::Nothing;
+        }
         let goes_on = match page.last {
             Some(last) => {
                 let is_end = last == page.through || self.after.as_ref() == Some(&last);

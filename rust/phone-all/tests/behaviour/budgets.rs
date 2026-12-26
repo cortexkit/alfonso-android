@@ -113,6 +113,11 @@ impl Tracker {
 
     /// Two at a time, so that a reading has several pages.
     fn events(&self, params: &Value) -> Value {
+        if params.get("newest").is_some() {
+            assert_eq!(*params, json!({"newest": true, "limit": 50}));
+            let rows = &self.events[self.events.len().saturating_sub(50)..];
+            return json!({"rows": rows, "through": format!("c{}", self.events.len())});
+        }
         let after = params.get("after").and_then(Value::as_str);
         let after = after.map_or(0, |cursor| cursor[1..].parse().expect("a cursor of ours"));
         let rows: Vec<&Value> = self.events.iter().skip(after).take(2).collect();
@@ -231,6 +236,7 @@ impl Trackers {
             key: its.key.clone(),
             name: its.name.name.clone(),
             machine: its.machine.clone(),
+            has_small_answers: its.budget_screen,
         });
         let name = |its: &Fonso| Some((its.id.clone(), its.name.clone()?));
         let chosen = self.chosen.borrow();

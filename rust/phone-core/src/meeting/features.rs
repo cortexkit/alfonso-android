@@ -92,6 +92,7 @@ impl Meeting {
                 reach,
                 offers: Offers::default(),
                 worker_control: false,
+                budget_screen: false,
                 reviews_presence: false,
                 marks_presence: false,
                 signing: SigningHere::Not(NotHere::Preparing),

@@ -57,6 +57,7 @@ pub fn computer(number: u32, name: &str, session: Option<Session>) -> Computer {
         offers: Offers::new(all, true),
         reviews_presence: false,
         worker_control: false,
+        budget_screen: false,
         marks_presence: false,
         signing: SigningHere::Not(NotHere::Preparing),
         signs_at_vault: SigningHere::Not(NotHere::Preparing),

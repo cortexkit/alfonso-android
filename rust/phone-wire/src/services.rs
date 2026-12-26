@@ -67,6 +67,17 @@ pub const PERSON_WROTE: &str = "person-wrote/v1";
 /// Agent Coordination offers controls for a worker's execution.
 pub const WORKER_CONTROL: &str = "worker-control/v1";
 
+/// The Spending Tracker answers smaller questions, made for the page that shows budgets: the status without what nobody draws there, and
+/// the newest limits reached.
+pub const BUDGET_SCREEN: &str = "budget-screen/v1";
+
+/// Whether the Spending Tracker says so in this session.
+pub fn budget_screen(words: &ServiceWords) -> bool {
+    words
+        .get(ASTROCYTE)
+        .is_some_and(|its| its.contains(BUDGET_SCREEN))
+}
+
 /// Whether this session advertises worker control on the service that implements it.
 pub fn worker_control(words: &ServiceWords) -> bool {
     words

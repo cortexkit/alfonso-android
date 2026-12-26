@@ -694,6 +694,8 @@ impl<T: Toy> World<T> {
                 .offers
                 .of(phone_wire::services::PREFRONTAL, "worker.control_state")
                 == crate::Offer::Yes,
+            // Some computers have a newer Tracker than others, and that comes with each session anew.
+            budget_screen: its.session.is_some_and(|session| session % 2 == 0),
             // It comes with the first word about what the computer offers, and so after the session itself.
             reviews_presence: its.offers != Offers::default()
                 && its.session.is_some_and(|session| session % 3 != 0),

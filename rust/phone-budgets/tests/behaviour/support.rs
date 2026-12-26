@@ -36,6 +36,7 @@ pub fn computer(index: usize) -> Computer {
         key: key(index),
         name: NAMES[index].into(),
         machine: Some(MACHINES[index].into()),
+        has_small_answers: false,
     }
 }
 
@@ -86,7 +87,7 @@ pub fn answer(value: &Value) -> End {
 }
 
 /// A question that is under way.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Asked {
     pub number: Number,
     pub computer: usize,

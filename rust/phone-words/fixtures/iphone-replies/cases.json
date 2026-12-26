@@ -87,7 +87,7 @@
   {"from": "MarkdownTextTests.swift", "text": "output:\n```swift\n"},
   {"from": "MarkdownTextTests.swift", "text": "\nwords\n\n```\ncode\n```\n\n"},
   {"from": "MarkdownTextTests.swift", "text": "intro line\n\n- a bullet\n```\ndiff -u a.txt b.txt\n```\nmiddle words\n```\nsecond block\n```\n1. numbered"},
-  {"from": "TextReferenceLinksTests.swift", "text": "Open `ask_1c9bc2164e7a3b05` or ask_1c9bc2164e7a3b05."},
+  {"from": "TextReferenceLinksTests.swift", "text": "Open `ask_1234abcd4e7a3b05` or ask_1234abcd4e7a3b05."},
   {"from": "TextReferenceLinksTests.swift", "text": "👩🏽‍💻 Résumé: Issue 322 and cortexkit/aft#12; #4."},
   {"from": "TextReferenceLinksTests.swift", "text": "👩🏽‍💻 Résumé: Issue 322 and [cortexkit/aft#12](https://github.com/cortexkit/aft/issues/12); #4."},
   {"from": "TextReferenceLinksTests.swift", "text": "é [Issue 322](https://github.com/cortexkit/occipital/issues/322)"},

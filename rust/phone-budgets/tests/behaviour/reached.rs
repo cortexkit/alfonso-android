@@ -257,3 +257,102 @@ fn without_any_limit_there_is_nothing_to_have_reached() {
     phone.ends(0, EVENTS, page(1..=2, 2));
     assert!(phone.rows(Section::Reached).is_empty());
 }
+
+/// A computer whose Tracker can begin with the newest ones.
+fn newer(status: &Value) -> Phone {
+    let mut phone = Phone::new(1);
+    let newer = Computer {
+        has_small_answers: true,
+        ..computer(0)
+    };
+    phone.on(Event::Computers(vec![newer]));
+    phone.on(Event::Front(true));
+    assert_eq!(
+        phone.asked(0, STATUS).unwrap().params,
+        json!({"view": "budgets"})
+    );
+    phone.says(0, status);
+    phone
+}
+
+#[test]
+fn one_page_is_enough_where_the_newest_can_come_first() {
+    let mut phone = newer(&limit());
+    let newest = json!({"newest": true, "limit": 50});
+    assert_eq!(phone.asked(0, EVENTS).unwrap().params, newest);
+    phone.ends(0, EVENTS, page(46..=95, 95));
+    assert_eq!(phone.asked(0, EVENTS), None);
+    assert_eq!(numbers(&phone), (46..=95).rev().collect::<Vec<Nanos>>());
+
+    // From then on it goes forward, page after page.
+    phone.says_anew(0, &limit());
+    assert_eq!(
+        phone.asked(0, EVENTS).unwrap().params,
+        json!({"after": "c95"})
+    );
+    phone.ends(0, EVENTS, page(96..=97, 99));
+    assert_eq!(
+        phone.asked(0, EVENTS).unwrap().params,
+        json!({"after": "c97"})
+    );
+    phone.ends(0, EVENTS, page(98..=99, 99));
+    assert_eq!(numbers(&phone), (50..=99).rev().collect::<Vec<Nanos>>());
+}
+
+/// All of them can be so old that the Tracker has thrown them away. It still says how far it was.
+#[test]
+fn without_any_it_goes_on_from_where_the_tracker_is() {
+    let mut phone = newer(&limit());
+    phone.ends(0, EVENTS, page([], 7));
+    assert_eq!((numbers(&phone), phone.asked(0, EVENTS)), (vec![], None));
+    phone.says_anew(0, &limit());
+    assert_eq!(
+        phone.asked(0, EVENTS).unwrap().params,
+        json!({"after": "c7"})
+    );
+    phone.ends(0, EVENTS, page([8], 8));
+    assert_eq!(numbers(&phone), [8]);
+}
+
+/// The Tracker began a new ledger. The newest of it are the whole truth at once.
+#[test]
+fn after_a_refused_cursor_the_newest_come_first_again() {
+    let mut phone = newer(&limit());
+    phone.ends(0, EVENTS, page(1..=9, 9));
+    phone.says_anew(0, &limit());
+    phone.ends(0, EVENTS, End::Refused("invalid_request".into()));
+    assert_eq!(numbers(&phone)[0], 9);
+    assert_eq!(
+        phone.asked(0, EVENTS).unwrap().params,
+        json!({"newest": true, "limit": 50})
+    );
+    phone.ends(0, EVENTS, page(1..=2, 2));
+    assert_eq!(
+        (numbers(&phone), phone.asked(0, EVENTS)),
+        (vec![2, 1], None)
+    );
+}
+
+/// An answer that never came leaves nothing behind: the next question is the same.
+#[test]
+fn a_first_question_without_an_answer_comes_again() {
+    let mut phone = newer(&limit());
+    phone.ends(0, EVENTS, End::NoAnswer);
+    phone.says_anew(0, &limit());
+    assert_eq!(
+        phone.asked(0, EVENTS).unwrap().params,
+        json!({"newest": true, "limit": 50})
+    );
+
+    // Its session is another one now, with an older Tracker.
+    phone.on(Event::Computers(vec![computer(0)]));
+    phone.on(Event::Session(key(0)));
+    assert_eq!(phone.asked(0, STATUS).unwrap().params, json!({}));
+    phone.says(0, &limit());
+    assert_eq!(phone.asked(0, EVENTS).unwrap().params, json!({}));
+    phone.ends(0, EVENTS, page(1..=2, 9));
+    assert_eq!(
+        phone.asked(0, EVENTS).unwrap().params,
+        json!({"after": "c2"})
+    );
+}
