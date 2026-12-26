@@ -2,8 +2,11 @@ package io.cortexkit.alfonso.approvals
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollToNode
 import io.cortexkit.alfonso.bridge.approval.CardText
 import io.cortexkit.alfonso.ui.checks.Display
 import io.cortexkit.alfonso.words.Means
@@ -17,7 +20,10 @@ class RequestNameTest : AllowingTest() {
         val page = original.copy(requestCallsItself = CardText("Harbour"))
         val note = "The request calls itself “Harbour”."
         val content = @androidx.compose.runtime.Composable { ApprovalScreen(page, null, juniperFace, Means.Fingerprint, { null }, {}, {}) }
-        looks("approval-request-name", Display.all + Display.LargeDark, content = content)
+        looks("approval-request-name", Display.all + Display.LargeDark, before = {
+            onNode(hasScrollToIndexAction()).performScrollToNode(hasText(note))
+            onNodeWithText(note).assertIsDisplayed()
+        }, content = content)
         screen(content, Display.Long) {
             val name = onNodeWithText(note).assertIsDisplayed().fetchSemanticsNode().boundsInRoot
             val secret = onNodeWithContentDescription("tide-table").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
