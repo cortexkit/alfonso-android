@@ -34,7 +34,7 @@ use crate::features::Features;
 use crate::fields::Fields;
 use crate::joining::{AskedFor, Ending, Entrance, LeavingNow, SignedOut};
 use crate::kotlin::{
-    Answer, Ask, Batch, Command, Computers, Config, Content, End, Kind, Membership, Note,
+    Answer, Ask, Batch, Command, Computers, Config, Content, End, Kind, Layout, Membership, Note,
     PhoneNetwork, Question, QuestionNumber, Refused, Signal, View,
 };
 use crate::meeting::{Meeting, ToDo};
@@ -164,6 +164,7 @@ pub(crate) struct Work {
     /// Android calls the network metered, or hasn't said anything about it.
     is_metered: bool,
     pub(crate) view: View,
+    pub(crate) layout: Layout,
     /// Who has come into the middle of the dock since the last turn, and whether others went by before. Only the newest counts, and its
     /// page is made once, when nothing more waits to be read or when something else depends on it.
     pub(crate) in_the_middle: Option<(FonsoId, bool)>,
@@ -277,6 +278,7 @@ impl Work {
             network: config.network,
             is_metered: true,
             view: config.view,
+            layout: Layout::One,
             in_the_middle: None,
             open: config.open,
             page: AppPage::new(),
@@ -332,6 +334,12 @@ impl Work {
 
     /// Takes one message.
     pub fn take(&mut self, message: Message, now: Time) {
+        if let Message::Command(command, _) = &message
+            && let Kind::Layout(layout) = command.kind
+            && layout == self.layout
+        {
+            return;
+        }
         self.runs(now);
         if let Message::Command(command, _) = &message
             && let Kind::Dock(DockCommand::Passes(_)) = command.kind
@@ -986,7 +994,12 @@ impl Work {
             )
         };
         let shown = shown.filter(is_of_one);
-        ([ViewId::Home, ViewId::NeedsYou].into_iter().chain(shown)).collect()
+        let beside = self.meeting.as_ref().and_then(Meeting::board_beside_chat);
+        [ViewId::Home, ViewId::NeedsYou]
+            .into_iter()
+            .chain(shown)
+            .chain(beside.cloned().map(ViewId::Fonso))
+            .collect()
     }
 
     /// For tests.
@@ -1582,6 +1595,9 @@ impl Work {
                 self.outside.record.clone(),
                 now.now(),
             );
+            if self.layout.is_desk() {
+                meeting.changes_layout(true, None, now.now());
+            }
             if self.network.is_none() {
                 meeting.network(false, now.now());
             }

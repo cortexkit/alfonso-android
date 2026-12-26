@@ -1,4 +1,4 @@
-ede3b6493fd2ef817b1b42bc2d953223227bb88f69c9af59004458d150891da5  rust/phone-flat/bridge.fbs
+c2d89db0d229bbf77ba45e83912b23b29e34b8e11f3fcb5ed9aa4294e5b05711  rust/phone-flat/bridge.fbs
 558a4e6a9ed4b670ac46eb94d58265e76e18f705abe65b5008302d69ad81fe2b  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/AccountComputers.java
 f13ea4b1a2de62fd0fc66b10e1334ceab7c4cc49e504ea3740bed7dba23b3800  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/AccountFacts.java
 d4cf2be476515de78822065f1431c8324337e9628601cd33bbf7e2658e09ea45  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/AccountRow.java
@@ -2254,8 +2254,8 @@ dbb2bc0fa935a162a67a47c0b8157709776486df8629130f465892cafaa3945c  bridge/src/gen
 bbff8883f3eadce206df12817c794ea49b93644494cbb05034cfa2f0b1f82ade  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/InWordsUndrawn.java
 bd7bfc564bdde078028f256fc099f567cddf62db9cdd28bf9f6fbaab07658a7d  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/InWordsWritten.java
 336418479c5b7b714a6883d1478532e75268e218bb3e8aa8b6dc5ec3d17cae6c  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/Item.java
-49f92b64fc3c2088a9d292da64d97dc05398fe72077e57c5245c22a92946ea84  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/Kind.java
-6e1308d53afad5fee234de8ac3d82e8f20a8326e390269e55329404dfb5a6838  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/KindVariant.java
+c78d91cfa9e6f8509e03345d402a19e039e73570d8ad0eefeaaf226d27ef1987  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/Kind.java
+4be9be7eca02da2c9621beaf63f36a2e086ff867b93904f7774d4fcb803b8208  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/KindVariant.java
 6f9729395c7c861e456cc48c25217fa95f0e2f3187db39a8e2da9528911e4298  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/Lacks.java
 e07b49b34109dd3b7beaa8ac39b6f87314d99bbc0004e4af4319165014c9fee7  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/Lane.java
 e09c0650b870158e865f0018bc3904cfa6a1af7ef2601fca39820d86790a4c5e  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/LaneRow.java
@@ -2267,6 +2267,8 @@ ae8d3fbc9d6c8d4028a26aa4758e4624479587ae8667be05199666f3fad20b75  bridge/src/gen
 8d4e1678e5d76dca15f3a5d91a7c35385e17476c327b324f0ee25a7b47879ac8  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/LastKind.java
 6060850a98cd6af4e7ce0e4953dde36de8172075548fe5b4a64c7b500e8192de  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/LastKindVariant.java
 8f9e42e857c1ff37107dd8bc712a22a59fcf107d2125cd82df3bf4ce298c91fa  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/LastTurnFailed.java
+46e4b7bfdc40ce2c8afb7598daf6949e90ad770d312beccac8ea615e07de0535  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/Layout.java
+12cafd89573b40f83515bf898acd3a0e906b1b32bc921922947727fd8ef02d93  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/LayoutVariant.java
 f0c75f9534563c14cc8b1d723ed0ce2ff2c1d4c2106426e89772d3526f623ae5  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/Leaves.java
 2b624d933243c08cafea3e04d264c4f100fcd9bc2e9402e17ce2bc5a853f36bd  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/LeavesVariant.java
 179a9bc0b385629cc282bd81d03ed78e4ae15295841539152569b03fdc89ad3f  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/LeavingFacts.java
@@ -2538,4 +2540,4 @@ b0cd52f095c34c101c3296219ea6112cd95db09d81ca06f9513ea40b6f2bd63d  bridge/src/gen
 f21b3cb48e385b0963f29c3b78c450982cda101f32825ea441e23b25967abc9a  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/WouldBeLost.java
 afcc4539045f3982affb2c0dcd75a56f252dfb22e86075997434f809aa8671f1  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/WritingField.java
 e1b65ae06c34af93f8276a5d601325ac8149dcd01198f95e902e2a331c4441da  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/WritingFieldVariant.java
-49088bfabe12ae133be6eaf9c917b83a60b487684eb0dfb1a4cafbb5368a437d  rust/phone-flat/src/generated/bridge_generated.rs
+99130b67786c7e45f905e8af8cbc2d9ccd7e5930c1bfdcf88135b3ac88b78648  rust/phone-flat/src/generated/bridge_generated.rs

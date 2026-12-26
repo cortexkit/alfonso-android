@@ -94,7 +94,7 @@ use crate::clock::Time;
 use crate::doing::Number;
 use crate::driver::{Order, RouteEnd, SessionId};
 use crate::joining::AskedFor;
-use crate::kotlin::{AlertsAre, Answer, Ask, Note, PushAddress, View};
+use crate::kotlin::{AlertsAre, Answer, Ask, Note, PushAddress};
 use crate::storing::Job;
 use crate::work::Work;
 
@@ -884,11 +884,7 @@ impl Work {
         let (Some(meeting), Some(doing)) = (&self.meeting, &self.doing) else {
             return;
         };
-        // Under another page nobody sees the chat. It's looked at again as soon as it's back.
-        let chatting = self.chats.chatting.as_ref();
-        // Who reads the transcript of a work hasn't seen what has become of a message to its Fonso.
-        let in_front = chatting.and_then(|chatting| chatting.whose_is_open()?.fonso());
-        let in_front = in_front.filter(|_| self.view == View::Chat && self.counts_as_front());
+        let in_front = self.seen_chat();
         let at = Some((doing.changes_of_messages(), in_front.cloned()));
         let looked = &self.alerting.stopped;
         if looked.at == at && !looked.waits_for_a_name {

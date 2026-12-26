@@ -668,6 +668,7 @@ const NAMES: &[(&str, &str)] = &[
     ("phone_core::Given::TakeBack::0", "question"),
     ("phone_core::Kind::Answer::0", "question"),
     ("phone_core::Kind::Answer::1", "answer"),
+    ("phone_core::Kind::Layout::0", "layout"),
     ("phone_core::Kind::OnPage::0", "page"),
     ("phone_core::Kind::OnPage::1", "input"),
     ("phone_core::Kind::OnMessage::0", "message"),

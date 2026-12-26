@@ -110,6 +110,8 @@ public final class Kind extends Table {
   public long question() { int o = __offset(86); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
   public io.cortexkit.alfonso.bridge.flat.Answer answer() { return answer(new io.cortexkit.alfonso.bridge.flat.Answer()); }
   public io.cortexkit.alfonso.bridge.flat.Answer answer(io.cortexkit.alfonso.bridge.flat.Answer obj) { int o = __offset(88); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.Layout layout() { return layout(new io.cortexkit.alfonso.bridge.flat.Layout()); }
+  public io.cortexkit.alfonso.bridge.flat.Layout layout(io.cortexkit.alfonso.bridge.flat.Layout obj) { int o = __offset(90); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createKind(FlatBufferBuilder builder,
       int variant,
@@ -154,14 +156,16 @@ public final class Kind extends Table {
       int step,
       int featureWhatOffset,
       long question,
-      int answerOffset) {
-    builder.startTable(43);
+      int answerOffset,
+      int layoutOffset) {
+    builder.startTable(44);
     Kind.addQuestion(builder, question);
     Kind.addStaged(builder, staged);
     Kind.addAnswers(builder, answers);
     Kind.addOnRecordPage(builder, onRecordPage);
     Kind.addCommand(builder, command);
     Kind.addOnPagePage(builder, onPagePage);
+    Kind.addLayout(builder, layoutOffset);
     Kind.addAnswer(builder, answerOffset);
     Kind.addFeatureWhat(builder, featureWhatOffset);
     Kind.addJoiningWhat(builder, joiningWhatOffset);
@@ -202,7 +206,7 @@ public final class Kind extends Table {
     return Kind.endKind(builder);
   }
 
-  public static void startKind(FlatBufferBuilder builder) { builder.startTable(43); }
+  public static void startKind(FlatBufferBuilder builder) { builder.startTable(44); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addView(FlatBufferBuilder builder, int viewOffset) { builder.addOffset(1, viewOffset, 0); }
   public static void addPage(FlatBufferBuilder builder, int pageOffset) { builder.addOffset(2, pageOffset, 0); }
@@ -249,6 +253,7 @@ public final class Kind extends Table {
   public static void addFeatureWhat(FlatBufferBuilder builder, int featureWhatOffset) { builder.addOffset(40, featureWhatOffset, 0); }
   public static void addQuestion(FlatBufferBuilder builder, long question) { builder.addLong(41, question, 0L); }
   public static void addAnswer(FlatBufferBuilder builder, int answerOffset) { builder.addOffset(42, answerOffset, 0); }
+  public static void addLayout(FlatBufferBuilder builder, int layoutOffset) { builder.addOffset(43, layoutOffset, 0); }
   public static int endKind(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

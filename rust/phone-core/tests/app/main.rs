@@ -34,6 +34,7 @@ mod comparing;
 mod computer;
 mod costs;
 mod deleting;
+mod desk;
 mod devices;
 mod dock;
 mod documents;

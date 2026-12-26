@@ -28,10 +28,10 @@ sealed interface PageState {
         val computers: List<ComputerKey>,
     ) : PageState
 
-    /** No computer could be read. */
+    /** There is a computer that couldn't be read, or that doesn't know yet who is signed in there. */
     data object NotRead : PageState
 
-    /** The computers have answered, and there is no account with a limit on any of them. */
+    /** All computers have answered, and there is no account with a limit on any of them. */
     data object Nothing : PageState
 
     /** There are cards. */
@@ -176,7 +176,10 @@ sealed interface Age {
         val why: WhyStale?,
     ) : Age
 
-    /** The computer that has read them is away, so nobody knows what has changed since. */
+    /**
+     * Nobody knows what has changed since: the computer that has read them is away, or doesn't know its accounts just
+     * now.
+     */
     data class Old(
         /** When they were read last. */
         val readAt: Long?,
