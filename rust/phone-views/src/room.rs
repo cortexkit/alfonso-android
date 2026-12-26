@@ -598,6 +598,24 @@ impl OpenRooms {
         Some((post, open.room.as_ref()?.names_for_copy(name)))
     }
 
+    pub(crate) fn sent_for_copy(
+        &self,
+        id: &RoomId,
+        command: &chat_outbox::MessageId,
+        name: impl Fn(&FonsoId) -> Option<Arc<str>>,
+    ) -> Option<(&phone_words::Written, HashMap<String, Named>)> {
+        let shown = self.shown.as_ref().filter(|shown| shown.id == *id)?;
+        let written = shown.page.rows().iter().find_map(|line| match line {
+            RoomPageRow::Waits { post, written, .. } if post.id == *command => {
+                Some(written.as_ref())
+            }
+            _ => None,
+        })?;
+        let room = self.all.iter().find(|its| its.id == *id)?.room.as_ref();
+        let names = room.map_or_else(HashMap::new, |room| room.names_for_copy(name));
+        Some((written, names))
+    }
+
     /// Whether a room needs another watch than the one it has, and whether it has a question.
     pub(crate) fn needs(&self, id: &RoomId) -> (bool, bool) {
         let open = self.all.iter().find(|its| its.id == *id);

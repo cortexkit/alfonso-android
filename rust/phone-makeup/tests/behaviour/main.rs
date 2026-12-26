@@ -7,6 +7,7 @@ mod computer;
 mod corrected;
 mod disk;
 mod draft;
+mod plugin_off;
 mod random;
 mod recorded;
 mod saving;

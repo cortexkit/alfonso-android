@@ -469,7 +469,9 @@ impl Toy for Computers {
 fn stands_so(state: &str, standing: &Standing) -> bool {
     match standing {
         Standing::Removed => state == "removed",
-        Standing::Paused { .. } | Standing::WaitsAfterMove => state == "disabled",
+        Standing::Paused { .. } | Standing::WaitsAfterMove | Standing::AfterMove { .. } => {
+            state == "disabled"
+        }
         Standing::Running | Standing::Waiting | Standing::LastRunFailed => state == "enabled",
         // The switch of a persona goes over the state of what comes with it.
         Standing::TurnedOff { .. } => true,

@@ -14,8 +14,9 @@ use phone_feature::{
     Random, TapEnd,
 };
 use phone_setup::{
-    ApplyButton, Known as Read, ModelList, MoveSheet, MoveState, Offered, Place, PlanNews, PlanRow,
-    PlanSheet, Quiet, QuietKind, ReportsTo, Role, SetupTab, StartState, Until, WhyEmpty, Zone,
+    ApplyButton, Known as Read, ModelList, ModelsWhy, MoveSheet, MoveState, Offered, Place,
+    PlanNews, PlanRow, PlanSheet, Quiet, QuietKind, ReportsTo, Role, SetupTab, StartState, Until,
+    Zone,
 };
 use phone_wire::FleetRow;
 use serde_json::{Value, json};
@@ -1128,7 +1129,16 @@ fn sheet_models(phone: &Phone<Setup>) -> Option<ModelList> {
 /// The setup page in front with its first readings answered, so nothing but the model list has a timer.
 fn at_move_setup() -> Phone<Setup> {
     let samples = Samples::new();
-    let studio = computer(1, "studio", Some(5));
+    let mut studio = computer(1, "studio", Some(5));
+    // These recorded model-list cases also cover computers that don't offer the status reading.
+    studio.offers = phone_feature::Offers::new(
+        phone_wire::operations::OPERATIONS
+            .iter()
+            .filter_map(|(service, operation, _)| {
+                (*operation != "harness.status").then_some((*service, *operation))
+            }),
+        true,
+    );
     let facts = Facts {
         fonsos: Arc::new([ada(1)]),
         ..facts(std::slice::from_ref(&studio))
@@ -1220,12 +1230,46 @@ fn pending_reply() -> Vec<u8> {
 }
 
 #[test]
+fn the_move_model_picker_checks_program_status_and_keeps_the_reason_if_it_does_not_answer() {
+    let (mut phone, models, _) = at_models_move("opencode2");
+    let mut facts = (*phone.facts).clone();
+    let existing = phone_wire::operations::OPERATIONS
+        .iter()
+        .map(|(service, operation, _)| (*service, *operation));
+    Arc::make_mut(&mut facts.computers)[0].offers = phone_feature::Offers::new(
+        existing.chain([("thalamus-harness", "harness.status")]),
+        true,
+    );
+    phone.learns(facts);
+    let body = empty_samples()["no-login-fits"]["reply"]
+        .to_string()
+        .into_bytes();
+    let orders = phone.hears(Event::Answered(models, Ok(body)));
+    let status = orders
+        .iter()
+        .find_map(|order| match order {
+            Order::Ask { number, call, .. } if call.operation == "harness.status" => Some(*number),
+            _ => None,
+        })
+        .expect("one status check");
+    assert_eq!(sheet_models(&phone), None);
+    phone.hears(Event::Answered(
+        status,
+        Err(phone_feature::Failure::TooSlow),
+    ));
+    assert_eq!(
+        sheet_models(&phone),
+        Some(ModelList::NothingToChoose(ModelsWhy::NoLoginFits))
+    );
+}
+
+#[test]
 fn move_says_why_the_four_recorded_lists_are_empty() {
     let samples = empty_samples();
     for (name, expected) in [
-        ("list-pending", Some(WhyEmpty::Pending)),
-        ("no-login-fits", Some(WhyEmpty::NoLoginFits)),
-        ("switched-off", Some(WhyEmpty::SwitchedOff)),
+        ("list-pending", Some(ModelsWhy::Pending)),
+        ("no-login-fits", Some(ModelsWhy::NoLoginFits)),
+        ("switched-off", Some(ModelsWhy::SwitchedOff)),
         ("unknown-runner", None),
     ] {
         let (mut phone, number, at) = at_models_move("opencode2");
@@ -1233,7 +1277,7 @@ fn move_says_why_the_four_recorded_lists_are_empty() {
             number,
             Ok(samples[name]["reply"].to_string().into_bytes()),
         ));
-        match (name, expected) {
+        match (name, expected.clone()) {
             (_, Some(why)) => {
                 assert_eq!(
                     sheet_models(&phone),
@@ -1260,7 +1304,7 @@ fn move_says_why_the_four_recorded_lists_are_empty() {
             }
             _ => unreachable!(),
         }
-        if expected == Some(WhyEmpty::Pending) {
+        if expected == Some(ModelsWhy::Pending) {
             assert_eq!(phone.feature.wake_at(), Some(at + 10_000));
         } else {
             assert_eq!(phone.feature.wake_at(), None, "{name}");
@@ -1310,7 +1354,7 @@ fn move_asks_a_starting_list_twice_and_then_shows_models() {
     phone.hears(Event::Answered(first, Ok(pending_reply())));
     assert_eq!(
         sheet_models(&phone),
-        Some(ModelList::NothingToChoose(WhyEmpty::Pending))
+        Some(ModelList::NothingToChoose(ModelsWhy::Pending))
     );
     assert_eq!(phone.feature.wake_at(), Some(t0 + 10_000));
 
@@ -1325,7 +1369,7 @@ fn move_asks_a_starting_list_twice_and_then_shows_models() {
     // While the repeat is out the reason stays, and no overlapping question goes out.
     assert_eq!(
         sheet_models(&phone),
-        Some(ModelList::NothingToChoose(WhyEmpty::Pending))
+        Some(ModelList::NothingToChoose(ModelsWhy::Pending))
     );
     assert_eq!(phone.feature.wake_at(), None);
     advance(&mut phone, 1_000);
@@ -1367,7 +1411,7 @@ fn move_keeps_the_pending_list_when_a_repeat_fails_and_retries_after_ten_seconds
     phone.hears(Event::Answered(second, Err(phone_feature::Failure::Lost)));
     assert_eq!(
         sheet_models(&phone),
-        Some(ModelList::NothingToChoose(WhyEmpty::Pending))
+        Some(ModelList::NothingToChoose(ModelsWhy::Pending))
     );
     assert_eq!(phone.feature.wake_at(), Some(t0 + 20_000));
 
@@ -1381,7 +1425,7 @@ fn move_keeps_the_pending_list_when_a_repeat_fails_and_retries_after_ten_seconds
     phone.hears(Event::Answered(asks[0], Ok(b"garbage".to_vec())));
     assert_eq!(
         sheet_models(&phone),
-        Some(ModelList::NothingToChoose(WhyEmpty::Pending))
+        Some(ModelList::NothingToChoose(ModelsWhy::Pending))
     );
     assert_eq!(phone.feature.wake_at(), Some(t0 + 30_000));
 }

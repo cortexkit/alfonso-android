@@ -29,6 +29,10 @@ pub struct Talks {
     /// The calls without an answer, and the open watches.
     calls: BTreeMap<u64, SessionId>,
     watches: BTreeMap<u64, (SessionId, &'static str)>,
+    /// The parameters of each watch that was ever opened.
+    watched: BTreeMap<u64, String>,
+    /// The sessions of the works that somebody has given away. Nothing is ever sent there.
+    pub works: Vec<Key>,
     /// Somebody will say that the watches stand.
     says_so: bool,
     /// The service with the chats says nothing.
@@ -77,6 +81,12 @@ impl Talks {
             .values()
             .map(|(_, operation)| *operation)
             .collect()
+    }
+
+    /// Whether something of this session is watched.
+    pub fn watches_session(&self, session: &str) -> bool {
+        let mut open = self.watches.keys();
+        open.any(|number| self.watched[number].contains(&format!("\"{session}\"")))
     }
 
     /// How many calls have no answer yet.
@@ -150,7 +160,7 @@ impl World {
         self.talks.homes.insert(fonso.to_owned(), (at, key));
     }
 
-    fn puts_a_chat(&mut self, at: At, chat: Chat) {
+    pub fn puts_a_chat(&mut self, at: At, chat: Chat) {
         let computer = self.talks.computers.entry(at).or_default();
         computer
             .runners
@@ -230,6 +240,7 @@ impl World {
                 self.talks
                     .watches
                     .insert(number.0, (*session, call.operation));
+                (self.talks.watched).insert(number.0, call.params.clone());
                 if !std::mem::replace(&mut self.talks.says_so, true) {
                     self.put(self.now() + SIGNS, Happening::ChatsSaySo);
                 }
@@ -315,6 +326,17 @@ impl World {
         let computer = self.talks.computers.entry(at).or_default();
         let params = |call: &Call| serde_json::from_str::<Value>(&call.params).expect("it's JSON");
         match order {
+            // Its questions are those of the lists, and not of the chats.
+            ChatOrder::Call { number, call, .. } if call.operation == "ask.get" => {
+                let answer = match self.truth.looked_at(at, &call) {
+                    Answer::Body(body) => body,
+                    other => panic!("a question is always found or not: {other:?}"),
+                };
+                self.send(
+                    session,
+                    Report::Chat(ChatReport::Answered(number, Ok(answer))),
+                );
+            }
             ChatOrder::Call { number, call, .. } => {
                 let answer = computer.answers(call.operation, &params(&call));
                 let answer = ChatReport::Answered(number, answer.map_err(refusal));
@@ -334,7 +356,7 @@ impl World {
     }
 
     /// Sends what the chats of a computer have to say by themselves.
-    fn tells_of_chats(&mut self, at: At) {
+    pub fn tells_of_chats(&mut self, at: At) {
         let Some(computer) = self.talks.computers.get_mut(&at) else {
             return;
         };
@@ -370,6 +392,8 @@ impl World {
         }
         let params: Value = serde_json::from_str(&call.params).expect("it's JSON");
         let session = params["session"].as_str().expect("a session");
+        let is_a_work = self.talks.works.iter().any(|key| key.1 == session);
+        assert!(!is_a_work, "{} to a work", call.operation);
         let is_ours = |(_, (_, key)): (&String, &(At, Key))| key.1 == session;
         if !self.talks.homes.iter().any(is_ours) {
             return None;

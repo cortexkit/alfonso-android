@@ -206,18 +206,30 @@ fn standing(row: &Held, says: Option<&State>) -> Standing {
             fonso: fonso.cloned(),
         };
     }
+    // The reason in the row is that of an earlier time if the computer has just answered to a tap.
+    let off = if says.is_some() {
+        &Off::Other
+    } else {
+        &row.off
+    };
     let has_failed =
         (row.last_run.as_ref()).is_some_and(|run| run.outcome == crate::rows::Outcome::Failed);
     match state {
-        // The reason in the row is that of an earlier time if the computer has just answered to a tap.
-        State::Disabled if says.is_none() && row.off == Off::Moved => Standing::WaitsAfterMove,
-        State::Disabled => Standing::Paused {
-            by: (row.owner.clone()).filter(|_| says.is_none() && row.off == Off::ByOwner),
+        State::Disabled => match off {
+            Off::Moved => Standing::WaitsAfterMove,
+            Off::AfterMove { says } => Standing::AfterMove { says: says.clone() },
+            Off::ByOwner => Standing::Paused {
+                by: row.owner.clone(),
+            },
+            Off::Other => Standing::Paused { by: None },
         },
-        State::Pending => match row.decline {
-            Some(why) => Standing::NotInstalled(why),
-            None if row.waits_for_key => Standing::WaitsForKey,
-            None => Standing::WaitsForApproval,
+        State::Pending => match (row.decline, off) {
+            (Some(why), _) => Standing::NotInstalled(why),
+            _ if row.waits_for_key => Standing::WaitsForKey,
+            // One that came with its Fonso also stands so after a no, when no card waits for anybody any more.
+            (None, Off::AfterMove { says }) => Standing::AfterMove { says: says.clone() },
+            (None, Off::Moved) => Standing::WaitsAfterMove,
+            _ => Standing::WaitsForApproval,
         },
         _ if has_failed => Standing::LastRunFailed,
         State::Enabled if row.once.is_some() && row.last_run.is_none() => Standing::Waiting,

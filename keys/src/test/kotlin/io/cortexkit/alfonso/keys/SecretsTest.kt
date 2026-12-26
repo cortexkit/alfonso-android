@@ -275,7 +275,7 @@ class SecretsTest : ScreenTest() {
     }
 
     private val service = ServicePage(
-        sheetId(4), atStudio, About("Tide Tables", "https://tides.example/keys", "Tide Tables keeps what you ask for 30 days."), null,
+        sheetId(4), atStudio, About("Tide Tables", "https://tides.example/keys", "Tide Tables keeps what you ask for 30 days.", false), null,
         listOf(SealedField(Field.Part(FieldName("api_key", 200)), false, null, "API key", false)), false, Saving.Editing(null), null, false,
     )
 

@@ -135,6 +135,7 @@ fn recorded() -> Vec<(&'static str, Then)> {
             "phone-uploads-folder-check-v1/06-place-folder-changed.json",
             Stops(FileTrouble::FolderChanged),
         ),
+        ("phone-uploads-folder-gone-v1/02-for-the-folder.json", Hears),
         (
             "phone-uploads-not-permitted-v2/02-finish-not-permitted.json",
             Stops(FileTrouble::NotPermitted),
@@ -241,6 +242,15 @@ fn refusals_without_a_sample() {
             assert_eq!(then(operation, Outcome::Answered(answer.to_owned())), Later, "{answer}");
         }
     }
+}
+
+#[test]
+fn the_recorded_prompt_upload_does_not_need_the_missing_folder() {
+    let (operation, answer) = sample("phone-uploads-folder-gone-v1/01-for-the-prompt.json");
+    let (mut app, call) = before(&operation);
+    let chunk = called(&app.answers(&call, answer));
+    assert_eq!(chunk.operation, "upload.chunk");
+    assert_eq!(chunk.piece.unwrap().offset, 0);
 }
 
 #[test]

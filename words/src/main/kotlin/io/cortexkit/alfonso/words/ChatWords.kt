@@ -37,11 +37,15 @@ object ChatWords {
         // Nothing is tried again here, so a sentence that promises it would be wrong.
         is Shows.Closed -> when (shows.why) {
             Why.Unlocking, Why.Busy, Why.NotRunning, Why.Unreachable, Why.Failed -> say(R.string.chat_cant_read, computer.inside())
+            Why.NotPaired, Why.NotBackedUp, is Why.Restoring -> why(shows.why, fonso, computer)
             Why.Private, Why.Archived, Why.LivesElsewhere, Why.TooOld, Why.NoLongerKept, Why.NotAllowed, is Why.ProgramIsOff -> why(shows.why, fonso, computer)
         }
     }
 
     private fun why(why: Why, fonso: String?, computer: ComputerName?): Sentence = when (why) {
+        Why.NotPaired -> say(R.string.chat_transcript_not_paired)
+        is Why.Restoring -> reported(why.text) ?: say(R.string.chat_restore_underway)
+        Why.NotBackedUp -> say(R.string.chat_not_backed_up)
         Why.Private -> say(R.string.chat_private)
         Why.Archived -> say(R.string.chat_archived)
         Why.LivesElsewhere -> say(R.string.stop_moved, theFonsoFirst(fonso))

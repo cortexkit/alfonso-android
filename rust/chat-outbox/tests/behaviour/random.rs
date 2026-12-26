@@ -1637,8 +1637,8 @@ impl World {
                 self.seen.insert(format!("Brought {name}, {end}"));
             }
         }
-        // Nothing is left of what has arrived.
-        self.run(40 * DAY);
+        // Nothing is left of what has arrived, and of what the chats could list the ids go after sixty days.
+        self.run(70 * DAY);
         let stopped = self.app.outbox.all_messages().len();
         assert_eq!(self.app.disk.len(), stopped, "{}", self.story());
         assert_eq!(self.app.outbox.wake_at(), None, "{}", self.story());

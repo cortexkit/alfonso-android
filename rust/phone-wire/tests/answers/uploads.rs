@@ -183,7 +183,7 @@ fn every_recorded_operation_is_asked_and_read() {
     }
     let expected = [
         ("upload.abort", 1),
-        ("upload.begin", 14),
+        ("upload.begin", 16),
         ("upload.chunk", 3),
         ("upload.finish", 11),
         ("upload.place", 6),

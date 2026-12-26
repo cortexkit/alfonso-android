@@ -49,7 +49,7 @@ fn the_option_confirms_that_it_leaves_my_words_before_sending() {
         options.iter().find(|row| row.is_chosen).unwrap().leaves,
         Some(Leaves {
             text: true,
-            notes: 0
+            notes: Default::default(),
         })
     );
     assert!(
@@ -77,6 +77,38 @@ fn the_option_confirms_that_it_leaves_my_words_before_sending() {
             .iter()
             .any(|said| said.words == words)
     );
+}
+
+#[test]
+fn the_leaving_screen_counts_a_dispatched_answer_as_uncertain() {
+    let (mut world, _) = on_a_question();
+    world.type_answer();
+    world.run(SECOND);
+    world.manners.insert(0, Manner::Slow(20 * SECOND));
+    world.on_question(OnQuestion::Send {
+        page: world.question().number,
+    });
+    world.run(600);
+    world.on_question(OnQuestion::Send {
+        page: world.question().number,
+    });
+    world.run(SECOND);
+    world.command(Kind::Leave(phone_core::OnLeaving::Ask));
+    world.settle();
+    let app = world.screens.app.as_ref().unwrap();
+    let sheet = &app.leaving.as_ref().unwrap().lost;
+    assert!(
+        sheet.answers.is_empty(),
+        "the answer isn't only on this phone"
+    );
+    assert_eq!(sheet.changes.len(), 1);
+
+    world.report(phone_core::Report::AccountEnded(
+        phone_core::AccountEnd::DeviceRemoved,
+    ));
+    world.run(5 * SECOND);
+    let signed_out = world.screens.app.as_ref().unwrap().signed_out.unwrap();
+    assert_eq!((signed_out.answers, signed_out.changes), (0, 1));
 }
 
 /// The same with an approval, which can want a check of the person.

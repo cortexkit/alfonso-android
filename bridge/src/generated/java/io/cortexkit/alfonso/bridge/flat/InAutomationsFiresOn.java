@@ -35,13 +35,14 @@ public final class InAutomationsFiresOn extends Table {
   public String zone() { int o = __offset(14); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer zoneAsByteBuffer() { return __vector_as_bytebuffer(14, 1); }
   public ByteBuffer zoneInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 14, 1); }
-  public long seconds() { int o = __offset(16); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
-  public String module() { int o = __offset(18); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer moduleAsByteBuffer() { return __vector_as_bytebuffer(18, 1); }
-  public ByteBuffer moduleInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 18, 1); }
-  public String name() { int o = __offset(20); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer nameAsByteBuffer() { return __vector_as_bytebuffer(20, 1); }
-  public ByteBuffer nameInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 20, 1); }
+  public int day() { int o = __offset(16); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public long seconds() { int o = __offset(18); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public String module() { int o = __offset(20); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer moduleAsByteBuffer() { return __vector_as_bytebuffer(20, 1); }
+  public ByteBuffer moduleInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 20, 1); }
+  public String name() { int o = __offset(22); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer nameAsByteBuffer() { return __vector_as_bytebuffer(22, 1); }
+  public ByteBuffer nameInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 22, 1); }
 
   public static int createInAutomationsFiresOn(FlatBufferBuilder builder,
       int variant,
@@ -50,10 +51,11 @@ public final class InAutomationsFiresOn extends Table {
       long hour,
       long minute,
       int zoneOffset,
+      int day,
       long seconds,
       int moduleOffset,
       int nameOffset) {
-    builder.startTable(9);
+    builder.startTable(10);
     InAutomationsFiresOn.addSeconds(builder, seconds);
     InAutomationsFiresOn.addAt(builder, at);
     InAutomationsFiresOn.addName(builder, nameOffset);
@@ -61,21 +63,23 @@ public final class InAutomationsFiresOn extends Table {
     InAutomationsFiresOn.addZone(builder, zoneOffset);
     InAutomationsFiresOn.addMinute(builder, minute);
     InAutomationsFiresOn.addHour(builder, hour);
+    InAutomationsFiresOn.addDay(builder, day);
     InAutomationsFiresOn.addOnWeekdays(builder, onWeekdays);
     InAutomationsFiresOn.addVariant(builder, variant);
     return InAutomationsFiresOn.endInAutomationsFiresOn(builder);
   }
 
-  public static void startInAutomationsFiresOn(FlatBufferBuilder builder) { builder.startTable(9); }
+  public static void startInAutomationsFiresOn(FlatBufferBuilder builder) { builder.startTable(10); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addAt(FlatBufferBuilder builder, long at) { builder.addLong(1, at, 0L); }
   public static void addOnWeekdays(FlatBufferBuilder builder, boolean onWeekdays) { builder.addBoolean(2, onWeekdays, false); }
   public static void addHour(FlatBufferBuilder builder, long hour) { builder.addInt(3, (int) hour, (int) 0L); }
   public static void addMinute(FlatBufferBuilder builder, long minute) { builder.addInt(4, (int) minute, (int) 0L); }
   public static void addZone(FlatBufferBuilder builder, int zoneOffset) { builder.addOffset(5, zoneOffset, 0); }
-  public static void addSeconds(FlatBufferBuilder builder, long seconds) { builder.addLong(6, seconds, 0L); }
-  public static void addModule(FlatBufferBuilder builder, int moduleOffset) { builder.addOffset(7, moduleOffset, 0); }
-  public static void addName(FlatBufferBuilder builder, int nameOffset) { builder.addOffset(8, nameOffset, 0); }
+  public static void addDay(FlatBufferBuilder builder, int day) { builder.addByte(6, (byte) day, (byte) 0); }
+  public static void addSeconds(FlatBufferBuilder builder, long seconds) { builder.addLong(7, seconds, 0L); }
+  public static void addModule(FlatBufferBuilder builder, int moduleOffset) { builder.addOffset(8, moduleOffset, 0); }
+  public static void addName(FlatBufferBuilder builder, int nameOffset) { builder.addOffset(9, nameOffset, 0); }
   public static int endInAutomationsFiresOn(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

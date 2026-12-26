@@ -98,6 +98,7 @@ object VoiceWords {
         Why.WordListRefused -> say(R.string.voice_word_list_refused, computer.first())
         Why.NoEngine -> say(R.string.voice_no_engine, computer.first())
         Why.NoEngineForThis -> say(R.string.voice_no_engine_for_this)
+        is Why.LanguageNotSupported -> say(R.string.voice_language_not_supported, Filling.Language(why.language, say(R.string.voice_this_language)))
         Why.NotAnswering -> say(R.string.voice_not_answering, computer.first())
         Why.NotPaired -> say(R.string.voice_not_paired, computer.inside())
         Why.NotOffered -> say(R.string.voice_not_offered, computer.first())
@@ -115,7 +116,7 @@ object VoiceWords {
         Why.StaysOnDevices -> say(R.string.voice_spoken_stays, computer.inside())
         Why.NothingSaid, Why.Damaged, Why.Ended, Why.Unreadable, Why.Refused, Why.NoEngineForThis,
         Why.TakesLong, Why.TooLarge, Why.FileGone, Why.WordListRefused, Why.NoEngine, Why.NotAnswering,
-        Why.NotPaired, Why.NotOffered,
+        Why.NotPaired, Why.NotOffered, is Why.LanguageNotSupported,
         -> stripFailure(why, computer)
     }
 

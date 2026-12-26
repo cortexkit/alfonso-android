@@ -28,22 +28,28 @@ public final class InQuotasWhyNoReading extends Table {
   public InQuotasWhyNoReading __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
   public int variant() { int o = __offset(4); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public String word() { int o = __offset(6); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer wordAsByteBuffer() { return __vector_as_bytebuffer(6, 1); }
-  public ByteBuffer wordInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 6, 1); }
+  public String text() { int o = __offset(6); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer textAsByteBuffer() { return __vector_as_bytebuffer(6, 1); }
+  public ByteBuffer textInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 6, 1); }
+  public String word() { int o = __offset(8); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer wordAsByteBuffer() { return __vector_as_bytebuffer(8, 1); }
+  public ByteBuffer wordInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 8, 1); }
 
   public static int createInQuotasWhyNoReading(FlatBufferBuilder builder,
       int variant,
+      int textOffset,
       int wordOffset) {
-    builder.startTable(2);
+    builder.startTable(3);
     InQuotasWhyNoReading.addWord(builder, wordOffset);
+    InQuotasWhyNoReading.addText(builder, textOffset);
     InQuotasWhyNoReading.addVariant(builder, variant);
     return InQuotasWhyNoReading.endInQuotasWhyNoReading(builder);
   }
 
-  public static void startInQuotasWhyNoReading(FlatBufferBuilder builder) { builder.startTable(2); }
+  public static void startInQuotasWhyNoReading(FlatBufferBuilder builder) { builder.startTable(3); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
-  public static void addWord(FlatBufferBuilder builder, int wordOffset) { builder.addOffset(1, wordOffset, 0); }
+  public static void addText(FlatBufferBuilder builder, int textOffset) { builder.addOffset(1, textOffset, 0); }
+  public static void addWord(FlatBufferBuilder builder, int wordOffset) { builder.addOffset(2, wordOffset, 0); }
   public static int endInQuotasWhyNoReading(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

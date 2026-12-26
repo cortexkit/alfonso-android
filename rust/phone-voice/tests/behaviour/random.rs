@@ -1,5 +1,5 @@
 //! Everything at once: a person who speaks, cancels, tries again, types, sends and leaves, a phone whose storage fails and whose app
-//! ends at any moment, and two computers that are away, lose requests and answers, forget uploads, let decisions expire and refuse for
+//! ends at any moment, and computers that are away, lose requests and answers, forget uploads, let decisions expire and refuse for
 //! money or privacy.
 //!
 //! The world knows what was really said and what really became of it. After every single step the rules of [`World::check`] are looked
@@ -10,8 +10,8 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use chat_outbox::{ComputerId, FonsoId, Millis, NotRun, Now, Outcome, Standing};
 use phone_voice::{
-    Action, Call, Change, Event, Field, Found, Gone, Record, RecordingId, Spoken, Strip, Voice,
-    Why, Write,
+    Action, Call, CallId, Change, Event, Field, Found, Gone, Record, RecordingId, Spoken, Strip,
+    Voice, Why, Write,
 };
 use serde_json::{Value, json};
 
@@ -20,7 +20,7 @@ const MINUTE: Millis = 60 * SECOND;
 const HOUR: Millis = 60 * MINUTE;
 const DAY: Millis = 24 * HOUR;
 const REAL: Millis = 1_800_000_000_000;
-const COMPUTERS: [&str; 2] = ["studio", "laptop"];
+const COMPUTERS: [&str; 3] = ["studio", "laptop", "office"];
 const FIELDS: [&str; 3] = ["fonso:mila", "room:7", "question:9"];
 
 /// Random numbers that are the same in every run (SplitMix64).
@@ -56,6 +56,9 @@ struct Seen {
     remade: AtomicU64,
     cancels: AtomicU64,
     local_jobs: AtomicU64,
+    other_computer_jobs: AtomicU64,
+    automatic_second_tries: AtomicU64,
+    uploads_with_local_permission: AtomicU64,
     asked_twice: AtomicU64,
     second_jobs: AtomicU64,
     moved: AtomicU64,
@@ -116,6 +119,8 @@ struct App {
     records: Option<RecordingId>,
     /// Whether speech may leave, by the lists that this app has.
     may_leave: BTreeMap<ComputerId, bool>,
+    /// What the phone has heard about its latest choice on each computer, by the duration asked for.
+    choices: BTreeMap<(ComputerId, u64), (CallId, bool)>,
 }
 
 /// What was really said, and what really became of it.
@@ -135,6 +140,15 @@ struct Said {
     is_gone: bool,
     /// The person has sent its words or taken them out.
     is_finished: bool,
+    taps: u32,
+    attempts: BTreeMap<u32, Vec<Attempt>>,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+struct Attempt {
+    computer: ComputerId,
+    client: String,
+    is_local: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -143,6 +157,9 @@ enum State {
     HasText,
     Silent,
     Failed,
+    Language,
+    NotInstalled,
+    Catalog,
     Cancelled,
 }
 
@@ -170,7 +187,9 @@ struct Remote {
     is_here: bool,
     version: u64,
     may_leave: bool,
-    has_engine: bool,
+    has_local: bool,
+    has_online: bool,
+    local_first: bool,
     has_money: bool,
     uploads: Vec<Upload>,
     /// By its id: until when it's good, and whether its engine runs here.
@@ -189,6 +208,9 @@ struct World<'a> {
     said: BTreeMap<RecordingId, Said>,
     remotes: BTreeMap<ComputerId, Remote>,
     home: ComputerId,
+    /// Exact submit replays keep the consent and destination of the original request.
+    submits: BTreeMap<(ComputerId, String, String), u32>,
+    measured_lengths: BTreeMap<u64, RecordingId>,
     numbers: u64,
     /// In the end nothing goes wrong any more.
     is_well: bool,
@@ -237,7 +259,9 @@ impl<'a> World<'a> {
                 is_here: true,
                 version: 1,
                 may_leave: !random.once_in(4),
-                has_engine: random.once_in(2),
+                has_local: random.once_in(2),
+                has_online: !random.once_in(4),
+                local_first: random.once_in(2),
                 has_money: true,
                 ..Remote::default()
             };
@@ -252,6 +276,8 @@ impl<'a> World<'a> {
             said: BTreeMap::new(),
             remotes,
             home: ComputerId::new(COMPUTERS[0]),
+            submits: BTreeMap::new(),
+            measured_lengths: BTreeMap::new(),
             numbers: 0,
             is_well: false,
         };
@@ -316,6 +342,7 @@ impl<'a> World<'a> {
             measures: Vec::new(),
             records: None,
             may_leave,
+            choices: BTreeMap::new(),
         });
         self.does(Event::Tick);
         let remotes = self.remotes.iter();
@@ -396,7 +423,15 @@ impl<'a> World<'a> {
             Action::Delete { id, why } => self.deletes(&id, why),
             Action::Write(write) => app.queue.push_back(Job::Voice(write)),
             Action::Call(call) => {
+                if call.operation == "route.select" {
+                    let asked: Value = serde_json::from_str(&call.params).unwrap();
+                    let length = asked["requirements"]["duration_ms"].as_u64().unwrap();
+                    assert!(self.measured_lengths.contains_key(&length));
+                    app.choices
+                        .insert((call.computer.clone(), length), (call.number, false));
+                }
                 self.may_go(&call);
+                self.check_submit(&call);
                 let left = self.now;
                 self.app.as_mut().unwrap().flights.push((call, left));
             }
@@ -424,28 +459,74 @@ impl<'a> World<'a> {
         }
     }
 
-    /// Speech that has to stay leaves the phone only for a computer that has an engine of its own.
+    /// Speech that has to stay leaves the phone only after this run of the app has heard a local choice for it.
     fn may_go(&self, call: &Call) {
-        if !call.operation.starts_with("media.upload") {
+        let id = match call.operation {
+            "media.upload_append" => RecordingId::new(&call.piece.as_ref().unwrap().stored_as),
+            "media.upload_begin" => {
+                let params: Value = serde_json::from_str(&call.params).unwrap();
+                RecordingId::new(params["sha256"].as_str().unwrap().trim_start_matches('0'))
+            }
+            _ => return,
+        };
+        let app = self.app.as_ref().unwrap();
+        let row = kept(&self.disk.rows[&id]);
+        let home = ComputerId::new(row["home"].as_str().unwrap());
+        let may_leave = app
+            .may_leave
+            .get(&home)
+            .expect("nothing is uploaded before the home list is there");
+        if !may_leave
+            || self.said[&id].had_to_stay
+            || row["policy"] == "local_only"
+            || row["retries"]["second_under"] == "local_only"
+        {
+            let duration = (self.disk.files[&id] - 44) / 32;
+            assert!(
+                app.choices
+                    .get(&(call.computer.clone(), duration))
+                    .is_some_and(|(_, local)| *local),
+                "it has to stay: {call:?}, {id} had to stay: {}, duration {duration}, to {:?}, list of {home:?} allows it: {may_leave}, kept policy: {}, heard {:?}",
+                self.said[&id].had_to_stay,
+                call.computer,
+                row["policy"],
+                app.choices,
+            );
+            count(&self.seen.uploads_with_local_permission);
+        }
+    }
+
+    fn check_submit(&mut self, call: &Call) {
+        if call.operation != "media.submit" {
             return;
         }
-        let app = self.app.as_ref().unwrap();
-        let may_leave = app.may_leave.get(&call.computer);
-        let may_leave = *may_leave.expect("nothing is uploaded before the list is there");
         let params: Value = serde_json::from_str(&call.params).unwrap();
-        let remote = &self.remotes[&call.computer];
-        let digest = params["sha256"].as_str().map(str::to_owned);
-        let digest = digest.or_else(|| {
-            let mut uploads = remote.uploads.iter();
-            let its = uploads.find(|its| params["upload_id"] == *its.id)?;
-            Some(its.sha256.clone())
-        });
-        let had_to_stay = digest.is_some_and(|digest| {
-            let mut said = self.said.iter();
-            said.any(|(id, said)| sha256(id) == digest && said.had_to_stay)
-        });
-        if !may_leave || had_to_stay {
-            assert!(remote.has_engine, "it has to stay: {call:?}");
+        let id = params["input"]["audio"]["sha256"]
+            .as_str()
+            .unwrap()
+            .trim_start_matches('0');
+        let id = RecordingId::new(id);
+        let client = params["client_job_id"].as_str().unwrap();
+        let decision = params["decision_id"].as_str().unwrap();
+        let key = (
+            call.computer.clone(),
+            client.to_owned(),
+            decision.to_owned(),
+        );
+        if let std::collections::btree_map::Entry::Vacant(entry) = self.submits.entry(key) {
+            entry.insert(self.said[&id].taps);
+            let remote = &self.remotes[&call.computer];
+            let (_, local) = remote.decisions[decision];
+            let row = kept(&self.disk.rows[&id]);
+            // A written submit can have left before the app ended. A replay belongs to the home that authorized it.
+            let home = ComputerId::new(row["job"]["asked"]["home"].as_str().unwrap());
+            assert!(
+                local || call.computer == home,
+                "an online engine on another computer: {call:?}"
+            );
+            if call.computer != home {
+                count(&self.seen.other_computer_jobs);
+            }
         }
     }
 
@@ -567,6 +648,10 @@ impl<'a> World<'a> {
             Outcome::Unknown
         } else {
             let (computer, operation) = (call.computer.clone(), call.operation);
+            let duration = (operation == "route.select").then(|| {
+                let asked: Value = serde_json::from_str(&call.params).unwrap();
+                asked["requirements"]["duration_ms"].as_u64().unwrap()
+            });
             let outcome = self.arrives(call);
             if self.goes_wrong(15) {
                 Outcome::Unknown
@@ -575,7 +660,17 @@ impl<'a> World<'a> {
                     let body: Value = serde_json::from_str(body).unwrap();
                     if let Some(media) = body["privacy"]["transcribe"]["media"].as_str() {
                         let app = self.app.as_mut().unwrap();
-                        app.may_leave.insert(computer, media == "remote_allowed");
+                        app.may_leave
+                            .insert(computer.clone(), media == "remote_allowed");
+                    }
+                }
+                if let (Outcome::Answered(body), Some(duration)) = (&outcome, duration) {
+                    let body: Value = serde_json::from_str(body).unwrap();
+                    let choices = &mut self.app.as_mut().unwrap().choices;
+                    if let Some((latest, local)) = choices.get_mut(&(computer, duration))
+                        && *latest == number
+                    {
+                        *local = body["engine"]["local"].as_bool() == Some(true);
                     }
                 }
                 outcome
@@ -613,10 +708,14 @@ impl<'a> World<'a> {
             };
         let ready = now + self.random.between(0, 10 * SECOND);
         let ready = ready + if self.goes_wrong(8) { 10 * MINUTE } else { 0 };
-        let end = match self.random.below(12) {
+        let end = match self.random.below(16) {
             _ if self.is_well => State::HasText,
             0 | 1 => State::Failed,
             2 => State::Silent,
+            3 => State::Language,
+            4 => State::NotInstalled,
+            5 => State::Catalog,
+            6 => State::Cancelled,
             _ => State::HasText,
         };
         let is_wrong = self.goes_wrong(25);
@@ -641,21 +740,36 @@ impl<'a> World<'a> {
                     json!({
                         "version": version,
                         "terms": [{ "text": "Ada", "weight": 0.5 }],
-                        "privacy": { "transcribe": { "media": media, "bias_remote": remote.may_leave } },
+                        "privacy": { "transcribe": {
+                            "media": media, "bias_remote": remote.may_leave,
+                            "order": if remote.local_first { "local_first" } else { "online_first" },
+                        } },
                     })
                 }
             }
             "route.select" => {
-                let is_local = params["privacy"] == "local_only";
-                if is_local && !remote.has_engine {
+                assert!(params.get("caller_local").is_none());
+                let excluded = |name| {
+                    params["exclude"]
+                        .as_array()
+                        .is_some_and(|list| list.iter().any(|entry| entry == name))
+                };
+                let local = remote.has_local && !excluded("local/asr");
+                let online = params["privacy"] == "remote_allowed"
+                    && remote.has_online
+                    && !excluded("vendor/asr");
+                if !local && !online {
                     return refused("no_route", json!({ "reason": "no_available_model" }));
                 }
                 if is_wrong {
                     return refused("store_error", json!({}));
                 }
+                let is_local = local && (!online || remote.local_first);
                 let id = format!("d{number}");
                 remote.decisions.insert(id.clone(), (good_until, is_local));
-                json!({ "decision_id": id, "engine": { "model": "m", "local": is_local } })
+                json!({ "decision_id": id, "engine": {
+                    "model": "asr", "local": is_local, "provider": if is_local { "local" } else { "vendor" },
+                } })
             }
             "media.upload_begin" => {
                 let id = format!("u{number}");
@@ -706,7 +820,9 @@ impl<'a> World<'a> {
                     }
                 }
             }
-            "media.submit" => return self.takes_a_job(call, &params, (number, ready, end)),
+            "media.submit" => {
+                return self.takes_a_job(call, &params, (number, ready, end), is_wrong);
+            }
             "media.status" | "media.result" | "media.cancel" => {
                 let named = text("job_id");
                 let its = remote.jobs.iter_mut().find(|its| its.id == named);
@@ -724,6 +840,15 @@ impl<'a> World<'a> {
                         State::HasText | State::Silent => json!({ "status": "done" }),
                         State::Failed => {
                             json!({ "status": "failed", "failure": { "code": "engine_failed", "class": "permanent" } })
+                        }
+                        State::Language => {
+                            json!({"status":"failed", "failure": {"code":"language_not_supported", "class":"permanent", "detail":{"language":"tr"}}})
+                        }
+                        State::NotInstalled => {
+                            json!({"status":"failed", "failure": {"code":"engine_unavailable", "class":"permanent", "detail":{"reason":"model_not_installed"}}})
+                        }
+                        State::Catalog => {
+                            json!({"status":"failed", "failure": {"code":"engine_unavailable", "class":"transient", "detail":{"reason":"catalog_unchecked"}}})
                         }
                         State::Cancelled => json!({ "status": "cancelled" }),
                     },
@@ -752,6 +877,7 @@ impl<'a> World<'a> {
         call: &Call,
         params: &Value,
         (number, ready, end): (u64, Millis, State),
+        refuses_engine: bool,
     ) -> Outcome {
         let client = params["client_job_id"].as_str().unwrap().to_owned();
         let audio = &params["input"]["audio"];
@@ -767,7 +893,7 @@ impl<'a> World<'a> {
         }
         let decision = params["decision_id"].as_str().unwrap();
         let is_good = |(until, _): &&(Millis, bool)| *until > self.now;
-        let Some((_, is_local)) = remote.decisions.get(decision).filter(is_good) else {
+        let Some(&(_, is_local)) = remote.decisions.get(decision).filter(is_good) else {
             count(&self.seen.remade);
             let detail = json!({ "class": "permanent", "routing_code": "unknown_decision" });
             return refused("routing_refused", detail);
@@ -779,19 +905,58 @@ impl<'a> World<'a> {
             audio["object_id"] == *its.id && its.is_committed && its.sha256 == digest
         };
         if !remote.uploads.iter().any(is_there) {
-            return gone("object_gone");
+            return gone("unknown_object");
+        }
+        let id = RecordingId::new(digest.trim_start_matches('0'));
+        let tap = self.submits[&(call.computer.clone(), client.clone(), decision.to_owned())];
+        let attempts = self
+            .said
+            .get_mut(&id)
+            .unwrap()
+            .attempts
+            .entry(tap)
+            .or_default();
+        let attempt = Attempt {
+            computer: call.computer.clone(),
+            client: client.clone(),
+            is_local,
+        };
+        if !attempts.contains(&attempt) {
+            assert!(
+                attempts.len() < 2,
+                "third attempt without a tap for {id}: {attempts:?}, {attempt:?}"
+            );
+            assert!(
+                attempts.iter().all(|its| its.is_local),
+                "an attempt after an online engine without a tap for {id}"
+            );
+            if !attempts.is_empty() {
+                count(&self.seen.automatic_second_tries);
+            }
+            attempts.push(attempt);
+        }
+        if refuses_engine {
+            return gone("engine_failed");
         }
         let earlier = self.remotes.values().flat_map(|its| &its.jobs);
         for job in earlier.filter(|job| job.sha256 == digest) {
             count(&self.seen.second_jobs);
             // One that has just come to its end counts as running until somebody has looked.
             assert!(
-                matches!(job.state, State::Failed | State::Silent | State::Cancelled),
+                matches!(
+                    job.state,
+                    State::Failed
+                        | State::Language
+                        | State::NotInstalled
+                        | State::Catalog
+                        | State::Silent
+                        | State::Cancelled
+                ),
                 "{digest} is paid for twice: {:?}",
                 job.state
             );
         }
-        if *is_local {
+        if is_local {
             count(&self.seen.local_jobs);
         }
         let id = format!("j{number}");
@@ -891,6 +1056,8 @@ impl<'a> World<'a> {
                     is_thrown_away: false,
                     is_gone: false,
                     is_finished: false,
+                    taps: 0,
+                    attempts: BTreeMap::new(),
                 };
                 self.said.insert(id.clone(), said);
                 let (fonso, computer) = (mila(), self.home.clone());
@@ -916,6 +1083,9 @@ impl<'a> World<'a> {
     }
 
     fn taps(&mut self, event: Event) {
+        if let Event::Use(id) = &event {
+            self.said.get_mut(id).unwrap().taps += 1;
+        }
         if let Event::Discard(id) = &event {
             // The words can be on their way into the field already. Then the tap comes too late.
             let app = self.app.as_ref().unwrap();
@@ -969,7 +1139,7 @@ impl<'a> World<'a> {
     }
 
     fn computers(&mut self) {
-        let computer = ComputerId::new(COMPUTERS[self.random.below(2)]);
+        let computer = ComputerId::new(COMPUTERS[self.random.below(COMPUTERS.len())]);
         let what = self.random.below(6);
         let remote = self.remotes.get_mut(&computer).unwrap();
         match what {
@@ -1029,14 +1199,28 @@ impl<'a> World<'a> {
         let Some(id) = self.app.as_mut().and_then(|app| app.measures.pop()) else {
             return;
         };
-        self.does(match self.disk.files.get(&id) {
-            Some(bytes) => Event::Measured {
-                bytes: *bytes,
-                sha256: sha256(&id),
-                id,
-            },
+        let event = match self.disk.files.get_mut(&id) {
+            Some(bytes) => {
+                // Give each fake file a distinct duration so an answer about one can't authorize another's upload.
+                let mut length = (*bytes - 44) / 32;
+                while self
+                    .measured_lengths
+                    .get(&length)
+                    .is_some_and(|its| *its != id)
+                {
+                    length += 1;
+                }
+                self.measured_lengths.insert(length, id.clone());
+                *bytes = 44 + 32 * length;
+                Event::Measured {
+                    bytes: *bytes,
+                    sha256: sha256(&id),
+                    id,
+                }
+            }
             None => Event::NotReadable(id),
-        });
+        };
+        self.does(event);
     }
 
     // The rules
@@ -1124,6 +1308,7 @@ impl<'a> World<'a> {
             let remote = self.remotes.get_mut(&computer).unwrap();
             remote.is_here = true;
             remote.has_money = true;
+            remote.has_online = true;
             for job in remote
                 .jobs
                 .iter_mut()
@@ -1145,7 +1330,7 @@ impl<'a> World<'a> {
                 if let Some(Strip::Stopped { id, .. } | Strip::Failed { id, .. }) =
                     self.strip(&field)
                 {
-                    self.does(Event::Use(id));
+                    self.taps(Event::Use(id));
                 }
             }
         }
@@ -1216,6 +1401,12 @@ fn nothing_is_lost_paid_for_twice_or_kept_too_long() {
         ("decisions made anew", &seen.remade),
         ("cancels", &seen.cancels),
         ("jobs on the computer itself", &seen.local_jobs),
+        ("jobs on a second computer", &seen.other_computer_jobs),
+        ("automatic second tries", &seen.automatic_second_tries),
+        (
+            "uploads authorized by a local choice",
+            &seen.uploads_with_local_permission,
+        ),
         ("jobs asked for twice", &seen.asked_twice),
         ("jobs after one without a text", &seen.second_jobs),
         ("moves", &seen.moved),

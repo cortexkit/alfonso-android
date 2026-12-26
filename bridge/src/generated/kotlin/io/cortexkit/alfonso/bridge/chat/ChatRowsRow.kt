@@ -389,6 +389,8 @@ data class Call(
     val state: CallState,
     /** It failed. */
     val failed: Boolean,
+    /** It ended without a result, rather than returning an error. */
+    val unanswered: Boolean,
     /** Its result has left what the Fonso keeps in mind, or is about to. */
     val dropped: Boolean,
     /** What it has to say under its line: the question that it asked, the post that it wrote. */
@@ -557,24 +559,33 @@ sealed interface Who {
     data class Other(val what: String, val name: String?) : Who
 }
 
-/** A question of the Fonso to the person. */
+/** A question of the Fonso, to the person or to the Fonso that it reports to. */
 data class Question(
     /**
-     * Its id, with which its page is opened. None while it isn't known, or when there is no page any more. One that
-     * went to another Fonso always has it: its page is there to read.
+     * Its id, with which its page is opened, also to read one that has ended or that went to another Fonso. `null`
+     * while nobody has said how it stands, or when its computer doesn't keep it any more: then a tap opens nothing.
      */
     val id: String?,
+    /**
+     * Whom the Fonso asks or has asked, over the question: "Asks you", "Asked you", "Asked Ada". An
+     * [earlier][Question.isEarlier] card is one line, and this is all of it, with the question: "Asked Ada: Which
+     * build?".
+     */
+    val heading: String,
     /** The question on one line, without the marks of its Markdown. */
     val question: String,
-    /** The newer card of the same question stands further down, so this one is a quiet line. */
+    /**
+     * The newer card of the same question stands further down, so this one is a quiet line, with the words of the
+     * [Question.heading].
+     */
     val isEarlier: Boolean,
     /** How many questions it holds, in words, when it's more than one. */
     val count: String?,
     /** The answers, each with its own question for a form. */
     val answers: List<Pair<String?, String>>,
-    /** Whether it waits for the person, when that is known. */
+    /** Whether it waits for the person, when that is known. One that waits for another Fonso doesn't. */
     val waits: Boolean?,
-    /** How it stands, in words, when it has no answer. */
+    /** How it stands, in words, when it has no answer. Empty when the heading has said all that is known. */
     val stands: String,
 )
 

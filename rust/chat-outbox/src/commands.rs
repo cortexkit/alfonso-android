@@ -7,12 +7,10 @@ use std::collections::BTreeSet;
 
 use crate::events::{Action, Answer, Command};
 use crate::files::{Files, is_for_the_project};
-use crate::limits::BARE_ID;
 use crate::machine::{Forgetting, Outbox};
 use crate::message::{Again, Begins, Dirt, Held, Live, Open, Stand, Step, Taken};
 use crate::names::{Address, ComputerId, Door, Letter, MessageId, To};
 use crate::shown::{Offers, TakingBack, Why};
-use crate::turn::Ending;
 
 impl Outbox {
     pub(crate) fn reply(&mut self, id: &MessageId, command: Command, answer: Answer) {
@@ -93,6 +91,7 @@ impl Outbox {
     /// It goes as if the person had written it now, so it's for the place where the Fonso is now.
     pub(crate) fn goes_to_the_end(&mut self, live: &mut Live) {
         live.waits_anew(self.new_place(), self.turn.now);
+        live.has_tried = false;
         live.home = self.home(live);
     }
 
@@ -252,8 +251,10 @@ impl Outbox {
             let are_spent = held.seen().is_some_and(|live| !live.files.spent.is_empty());
             held.frees_files(may_be_used || are_spent);
         }
-        let gone = Stand::Gone {
-            until: Ending::after(BARE_ID, self.turn.now),
+        let Some(gone) =
+            (self.held.get(id).and_then(Held::seen)).map(|it| it.is_gone(self.turn.now))
+        else {
+            return;
         };
         self.open(id, Some(command), id.clone(), gone);
     }
@@ -291,6 +292,7 @@ impl Outbox {
             &live.step,
             Step::Stopped(stopped) if matches!(stopped.again, Again::NewId { .. })
         );
+        let gone = live.is_gone(self.turn.now);
         let mut anew = live.clone();
         if takes_new_id && !anew.files.is_empty() {
             let is_for_the_project = matches!(
@@ -328,9 +330,6 @@ impl Outbox {
         }
         // Both are in one write. Otherwise an end of the app in between would lose the words or double them.
         anew.first_id.get_or_insert_with(|| id.clone());
-        let gone = Stand::Gone {
-            until: Ending::after(BARE_ID, self.turn.now),
-        };
         self.open(id, Some(Command::SendAgain), new_id.clone(), gone);
         self.begin(new_id, anew, Some(id.clone()));
     }

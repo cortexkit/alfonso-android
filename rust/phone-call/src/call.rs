@@ -74,6 +74,8 @@ pub(crate) struct Call {
     phase: Phase,
     permission: Permission,
     selecting: Errand,
+    route_retries: u8,
+    select_at: Option<Millis>,
     engine: Option<Engine>,
     /// The kind of call that the token is asked for.
     kind: Kind,
@@ -168,6 +170,8 @@ impl Call {
             },
             permission: Permission::default(),
             selecting: Errand::default(),
+            route_retries: 0,
+            select_at: None,
             engine: None,
             kind: Kind::OpenAi,
             has_changed_kind: false,
@@ -191,6 +195,10 @@ impl Call {
 
     fn is_running(&self) -> bool {
         matches!(self.phase, Phase::Running { .. })
+    }
+
+    pub fn awaits_route_retry(&self) -> bool {
+        self.route_retries > 0 && self.engine.is_none()
     }
 
     fn is_on_hold(&self) -> bool {
@@ -497,6 +505,19 @@ impl Call {
                 None
             }
             Outcome::Ran(Answer::Refused { code, detail }) => {
+                let routing = detail
+                    .as_deref()
+                    .and_then(|detail| serde_json::from_slice(detail).ok());
+                if let Some(delay) = phone_wire::route_retry_delay(code, routing.as_ref())
+                    && self.route_retries < phone_wire::ROUTE_RETRIES
+                    && let Phase::Preparing { until } = &mut self.phase
+                {
+                    self.route_retries += 1;
+                    self.select_at = Some(turn.after(delay));
+                    // The preparation deadline must leave room for the wait and the next answer.
+                    *until = (*until).max(turn.after(delay + SEND));
+                    return None;
+                }
                 Some(Refusal::read(code.clone(), detail.as_deref()).why_not_started())
             }
             // Choosing twice does no harm: the choice that nobody uses is forgotten there.
@@ -620,7 +641,12 @@ impl Call {
                 return turn.is_overdue(until).then_some(Why::AndroidRefused);
             }
             Phase::Preparing { until } => {
-                if is_here && self.engine.is_none() && self.selecting.is_due(turn) {
+                if is_here
+                    && self.engine.is_none()
+                    && self.select_at.is_none_or(|at| turn.has_come(at))
+                    && self.selecting.is_due(turn)
+                {
+                    self.select_at = None;
                     let request = wire::select();
                     self.selecting
                         .send(self.computer, request, How::Change, SEND, turn);

@@ -7,7 +7,7 @@ use std::sync::Arc;
 use std::sync::mpsc::Sender;
 
 use chat_outbox::FileTrouble;
-use phone_feature::{Portrait, PortraitSize, Whose};
+use phone_feature::{Offers, Portrait, PortraitSize, Whose};
 use phone_join::Proof;
 use phone_pictures::Sizes;
 use phone_question::DecimalMark;
@@ -171,6 +171,8 @@ pub(crate) struct Work {
     open: Option<OpenPage>,
     pub(crate) page: AppPage,
     lacks_offers_revision: u64,
+    /// What each paired computer offers, as it has said it last for sure.
+    pub(crate) settled_offers: BTreeMap<ComputerKey, Offers>,
     pub(crate) step: Step,
     /// How often the step has failed in a row.
     pub(crate) failures: u32,
@@ -279,6 +281,7 @@ impl Work {
             open: config.open,
             page: AppPage::new(),
             lacks_offers_revision: 0,
+            settled_offers: BTreeMap::new(),
             step: Step::Store,
             failures: 0,
             retry_at: None,
@@ -432,6 +435,7 @@ impl Work {
         self.links_of_the_room_follow(now);
         self.look_at_documents(now);
         self.look_at_calls(now);
+        self.look_at_lacks();
         self.look_at_voice(now);
         self.look_at_what_leaving_waits_for();
         self.look_at_alerts(has_joined, now);
@@ -464,9 +468,13 @@ impl Work {
     }
 
     /// Refresh the missing entries only when the paired sessions or their offers may have changed.
+    ///
+    /// What a computer has said for sure holds until it says something else for sure. A phone gets a new session each time somebody comes
+    /// back to the app, and otherwise the entries that this computer doesn't have would stand there for a moment every time.
     fn look_at_lacks(&mut self) {
         let Some(meeting) = &mut self.meeting else {
             self.page.change().lacks.clear();
+            self.settled_offers.clear();
             return;
         };
         let revision = self.features.offers_revision();
@@ -483,17 +491,20 @@ impl Work {
             self.features.forget_offers_before(oldest.0);
         }
         self.lacks_offers_revision = revision;
-        self.page.change().lacks = meeting
-            .paired_sessions()
-            .filter_map(|(computer, session)| {
-                let offers = self.features.offered_in(Some(session?.0)).offers;
-                let parts = offers.missing_parts();
-                (!parts.is_empty()).then(|| Lacks {
-                    computer: computer.clone(),
-                    parts,
-                })
-            })
-            .collect();
+        let mut before = std::mem::take(&mut self.settled_offers);
+        for (computer, session) in meeting.paired_sessions() {
+            let now = session.map(|session| self.features.offered_in(Some(session.0)).offers);
+            let settled = now.filter(Offers::is_settled);
+            if let Some(offers) = settled.or_else(|| before.remove(computer)) {
+                self.settled_offers.insert(computer.clone(), offers);
+            }
+        }
+        let lacks = self.settled_offers.iter().filter_map(|(computer, offers)| {
+            let parts = offers.missing_parts();
+            let computer = computer.clone();
+            (!parts.is_empty()).then_some(Lacks { computer, parts })
+        });
+        self.page.change().lacks = lacks.collect();
     }
 
     /// Gives a word of the driver to the part that it's for.
@@ -730,6 +741,9 @@ impl Work {
             Do::SignTheStatement(statement) => self.signs_the_statement(statement),
             Do::DeleteTheSecondKey => self.deletes_the_second_key(),
             Do::Show(input) => meeting.input(input, now.now()),
+            Do::ReadFleetAfterWake(number) => {
+                meeting.reads_again(number, phone_views::Part::Fleet, now.now())
+            }
             Do::Read(job) => self.desk.give(job),
             Do::Keep(computers, find) => meeting.keep(&computers, &find, now.now()),
             Do::PlaceIsOld(fonso) => meeting.place_is_old(&fonso, now.now()),
@@ -856,7 +870,6 @@ impl Work {
             about.write(self.page.change());
         }
         self.page.look_at_the_demo(self.computers);
-        self.look_at_lacks();
         if self.page.has_news()
             && self.shared.has_room(&View::App)
             && let Some(batch) = self.page.take()
@@ -1074,7 +1087,7 @@ impl Work {
             Step::Over => {}
             Step::StartOver => {
                 if let Some(ending) = &self.ending {
-                    self.job(Job::StartOver(ending.why, ending.open));
+                    self.job(Job::StartOver(ending.why, ending.open.clone()));
                 }
             }
         }
@@ -1092,7 +1105,10 @@ impl Work {
             self.retry_at = Some(now.steady.saturating_add(BETWEEN_TRIES));
             return;
         }
-        self.page.change().stage = Stage::CantOpen(why);
+        self.page.change().stage = Stage::CantOpen {
+            why,
+            leaves: self.ending.as_ref().map(|ending| ending.why),
+        };
         self.refuse_waiting(why);
     }
 
@@ -1575,7 +1591,7 @@ impl Work {
                     OpenPage::Notes(_) => self.view == View::Notes,
                     OpenPage::Document(_) => self.view == View::Document,
                     OpenPage::Card(_) => self.view == View::Account,
-                    OpenPage::Chat(_) => self.view == View::Chat,
+                    OpenPage::Chat(_) | OpenPage::Transcript(_) => self.view == View::Chat,
                     // The chat that they lie over ended with the last core.
                     OpenPage::Step(_) | OpenPage::Search(_) => false,
                     OpenPage::Permissions(_) => self.view == View::Permissions,
@@ -1659,7 +1675,7 @@ impl Work {
             self.presence.are_paired(&meeting.paired());
         }
         self.joining_hears_of_the_membership(now);
-        if !matches!(self.page.change().stage, Stage::CantOpen(_)) {
+        if !matches!(self.page.change().stage, Stage::CantOpen { .. }) {
             self.page.change().stage = stage_of(&self.membership);
         }
     }

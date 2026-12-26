@@ -3,8 +3,8 @@ package io.cortexkit.alfonso.words
 import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.PersonaInfo
 import io.cortexkit.alfonso.bridge.PersonaSource
-import io.cortexkit.alfonso.bridge.WhyEmpty
 import io.cortexkit.alfonso.bridge.features.NameOfModel
+import io.cortexkit.alfonso.bridge.programs.ModelsWhy
 import io.cortexkit.alfonso.bridge.setup.ApplyButton
 import io.cortexkit.alfonso.bridge.setup.Begins
 import io.cortexkit.alfonso.bridge.setup.Change
@@ -356,13 +356,15 @@ object SetupWords {
     }
 
     /** Why a program has no models on this computer. The same words belong to every list of models. */
-    fun noModels(why: WhyEmpty, program: String?, computer: ComputerName?): Sentence = noModels(why, nameOf(program), computer)
+    fun noModels(why: ModelsWhy, program: String?, computer: ComputerName?): Sentence = noModels(why, nameOf(program), computer)
 
     /** @param program its name. For the best known programs this app has one also when the computer says none. */
-    private fun noModels(why: WhyEmpty, program: Filling?, computer: ComputerName?): Sentence = when (why) {
-        WhyEmpty.Pending -> say(R.string.models_pending, program ?: words(R.string.programs_other_first))
-        WhyEmpty.NoLoginFits -> say(R.string.models_no_login, program ?: words(R.string.programs_other), computer.inside())
-        WhyEmpty.SwitchedOff -> say(R.string.models_switched_off, program ?: words(R.string.programs_other), computer.inside())
+    private fun noModels(why: ModelsWhy, program: Filling?, computer: ComputerName?): Sentence = when (why) {
+        // The same words as below a sign-in that needs it.
+        is ModelsWhy.Program -> ProgramWords(computer).line(why.line)
+        ModelsWhy.Pending -> say(R.string.models_pending, program ?: words(R.string.programs_other_first))
+        ModelsWhy.NoLoginFits -> say(R.string.models_no_login, program ?: words(R.string.programs_other), computer.inside())
+        ModelsWhy.SwitchedOff -> say(R.string.models_switched_off, program ?: words(R.string.programs_other), computer.inside())
     }
 
     /** The models of a chosen harness as choices in the sheet. Empty until they are here. */

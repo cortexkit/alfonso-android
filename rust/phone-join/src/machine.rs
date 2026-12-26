@@ -454,6 +454,11 @@ impl Joining {
                     self.answered(Reply::Unanswered);
                 }
             }
+            Event::BlockedByProxy(number, why) => {
+                if self.open().is_some_and(|open| open.number == number) {
+                    self.answered(Reply::Proxy(why));
+                }
+            }
 
             // The library's joining.
             Event::Joined(number) => self.call_ended(number, CallResult::Joined),

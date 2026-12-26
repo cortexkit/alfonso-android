@@ -35,6 +35,143 @@ fn lines(desk: &Desk) -> Vec<String> {
     desk.chats.rows().iter().map(line).collect()
 }
 
+#[test]
+fn recorded_entries_word_the_wait_or_end_on_either_device() {
+    use chat_outbox::{ForNow, NotBack, PausedBy, Why, WithoutEnd};
+    use phone_chat::{Says, Stands};
+
+    let cases = [
+        (
+            include_str!("../../../chat-outbox/fixtures/chat-list-asleep-v1/asleep.json"),
+            Some(WithoutEnd::Asleep),
+            None,
+        ),
+        (
+            include_str!("../../../chat-outbox/fixtures/chat-list-asleep-v1/an-hour-later.json"),
+            Some(WithoutEnd::Asleep),
+            None,
+        ),
+        (
+            include_str!("../../../chat-outbox/fixtures/chat-list-asleep-v1/awake.json"),
+            None,
+            None,
+        ),
+        (
+            include_str!("../../../chat-outbox/fixtures/chat-list-holds-v1/from-the-backup.json"),
+            Some(WithoutEnd::Refusal(ForNow::Restoring {
+                reason: NotBack::NeedsFolder,
+                path: Some("/home/mara/meadow".into()),
+            })),
+            None,
+        ),
+        (
+            include_str!(
+                "../../../chat-outbox/fixtures/chat-list-holds-v1/paused-for-a-sign-in.json"
+            ),
+            Some(WithoutEnd::Refusal(ForNow::ReplyPaused(PausedBy::SignIn))),
+            None,
+        ),
+        (
+            include_str!("../../../chat-outbox/fixtures/chat-list-holds-v1/paused-at-a-limit.json"),
+            Some(WithoutEnd::Refusal(ForNow::ReplyPaused(
+                PausedBy::AccountLimit,
+            ))),
+            None,
+        ),
+        (
+            include_str!("../../../chat-outbox/fixtures/chat-list-holds-v1/locked-vault.json"),
+            Some(WithoutEnd::Refusal(ForNow::VaultNotOpen)),
+            None,
+        ),
+        (
+            include_str!("../../../chat-outbox/fixtures/chat-list-kept-ends-v1/moving.json"),
+            None,
+            Some(Why::WasMoving),
+        ),
+        (
+            include_str!("../../../chat-outbox/fixtures/chat-list-kept-ends-v1/folder-gone.json"),
+            None,
+            Some(Why::NoFolder { path: None }),
+        ),
+        (
+            include_str!("../../../chat-outbox/fixtures/chat-list-kept-ends-v1/nobody-there.json"),
+            None,
+            Some(Why::NotDelivered(Some("runner_unavailable".into()))),
+        ),
+    ];
+    for (raw, waits, why) in cases {
+        let answer: Value = serde_json::from_str(raw).unwrap();
+        let content = &answer["entries"][0]["content"];
+        for from_this_phone in [false, true] {
+            let mut desk = Desk::before_the_opening("broca", "one");
+            desk.chat.gives_back = true;
+            desk.give(Event::Names(vec![(PAGE.to_owned(), Some("Mila".into()))]));
+            let mut own = from_this_phone.then(|| {
+                Own::has_sent(
+                    &mut desk,
+                    content["text"]
+                        .as_str()
+                        .unwrap_or("And the hour before that?"),
+                )
+            });
+            let (watch, params) = desk.take("session.chat_watch");
+            let mut first = desk.chat.opening(watch.0, &params);
+            first["entries"]
+                .as_array_mut()
+                .unwrap()
+                .extend(answer["entries"].as_array().unwrap().iter().cloned());
+            desk.notice(watch, &json!({"result": first}));
+            desk.wait(500);
+            if let Some(own) = &mut own {
+                own.0.tell(
+                    chat_outbox::Event::ChatTakesBack {
+                        chat: sender::address(STUDIO, &("broca".into(), "one".into())),
+                        is_offered: true,
+                    },
+                    desk.now,
+                );
+                own.hears(&mut desk);
+                desk.wait(500);
+            }
+            let rows = desk.chats.rows();
+            let [row] = &rows[..] else {
+                panic!("{raw}: {rows:?}");
+            };
+            match (&row.says, from_this_phone, &waits, &why) {
+                (Says::Own(row), true, Some(waits), None) => {
+                    let State::Taken {
+                        awaits: Some(awaits),
+                    } = &row.state
+                    else {
+                        panic!("{row:?}");
+                    };
+                    assert_eq!(awaits.without_end.as_ref(), Some(waits));
+                    assert!(row.offers.edit && row.offers.delete, "{raw}: {row:?}");
+                }
+                (Says::Own(row), true, None, Some(why)) => {
+                    let State::Stopped { why: got, .. } = &row.state else {
+                        panic!("{row:?}");
+                    };
+                    assert_eq!(got, why);
+                    assert!(row.offers.send_again);
+                }
+                (Says::Person(row), false, Some(waits), None) => {
+                    assert_eq!(row.stands, Stands::Waiting);
+                    if *waits == WithoutEnd::Asleep {
+                        assert_eq!(row.says.as_deref(), Some("This waits until Mila wakes up."));
+                    }
+                }
+                (Says::Person(row), false, None, Some(_)) => assert_eq!(row.stands, Stands::Failed),
+                (Says::Person(row), false, None, None) => assert_eq!(row.stands, Stands::Waiting),
+                (Says::Own(row), true, None, None) => {
+                    assert_eq!(row.state, State::Taken { awaits: None })
+                }
+                other => panic!("{other:?}: {raw}"),
+            }
+        }
+    }
+}
+
 /// The outbox of the phone beside the page.
 struct Own(Sender);
 

@@ -353,6 +353,7 @@ pub(crate) fn chat_watch(error: Option<&WatchError>) -> Result<(), ChatRefusal> 
 /// after the answer: what the service says to wait counts from there, whatever its own clock says.
 pub(crate) fn not_joined(error: &EnrollmentError, now: Millis) -> (JoinFailure, String) {
     match error {
+        // Enrollment does not pass its proxy fault through yet, so a transport error names no proxy.
         EnrollmentError::Transport => (JoinFailure::NoConnection, "no connection".to_owned()),
         EnrollmentError::AppTooOld => (JoinFailure::AppTooOld, "426".to_owned()),
         EnrollmentError::Refusal { code, status, .. } => {

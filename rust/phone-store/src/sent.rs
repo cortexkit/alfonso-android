@@ -560,7 +560,8 @@ impl Sent {
         })
     }
 
-    /// Keeps the choice even if the chat is not currently on a paired computer.
+    /// Keeps the choice even if the chat is not currently on a paired computer. All transcripts of works have one choice together, under a name
+    /// that no Fonso has.
     pub fn keep_chat_level(&self, fonso: &str, level: &str) -> Result<(), Error> {
         self.write(|transaction| {
             transaction.execute(

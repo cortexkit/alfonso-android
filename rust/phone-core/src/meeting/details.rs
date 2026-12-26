@@ -8,11 +8,13 @@
 //! | keeper `Read` | driver | what the pages want to know. Nothing, while the same question is on its way as a look | [`read_history`](Meeting::read_history) |
 //! | driver: a reading was refused, because the computer can't make sense of it | pages, then driver | what the pages ask instead is the next page of the same reading | [`history_refused`](Meeting::history_refused) |
 //! | the person wants older rows, only one kind of work, or the whole request of one piece of work | driver, as a look | it takes one of the driver's places at once | [`look_into_the_history`](Meeting::look_into_the_history) |
+//! | the page of a call in the open chat names a work that nobody knows | driver, as the last of all that waits | the same question, once in a minute | [`reads_the_works_of`](Meeting::reads_the_works_of) |
 //! | driver `Looked` | pages | when it was for the newest page and brought nothing, the keeper hears `MustRead` | [`history_looked`](Meeting::history_looked) |
 
 use std::collections::HashMap;
 
 use phone_changes::Answer;
+use phone_documents::Rank as Turn;
 use phone_feature::Offer;
 use phone_link::{
     ComputerId, Event, FonsoNumber, Rank, ReadingId, Refusal, RefusalDetail, Thing, Wanted,
@@ -50,7 +52,16 @@ pub(super) struct Histories {
     /// The keeper has heard that the history must be read, and hasn't begun yet. It may have to wait, for a session or behind
     /// other readings, and hearing it again wouldn't make it any sooner.
     is_owed: bool,
-    looks: HashMap<LookNumber, (ComputerKey, HistoryAsked)>,
+    looks: HashMap<LookNumber, (ComputerKey, HistoryAsked, For)>,
+}
+
+/// Who waits for a look.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum For {
+    /// The person, on the page of the history.
+    ThePage,
+    /// The page of a call in a chat. It only lacks a button, so it lets everything else go first, and nobody tries it again.
+    AButton,
 }
 
 impl Histories {
@@ -258,7 +269,7 @@ impl Meeting {
             (self.record)(Note::UnreadableHistory { computer, reason });
         }
         for ask in asks {
-            self.look_into_the_history(ask, now);
+            self.look_into_the_history(ask, For::ThePage, now);
         }
         said
     }
@@ -335,7 +346,15 @@ impl Meeting {
         self.history_hears(computer, asked, news, now);
     }
 
-    fn look_into_the_history(&mut self, ask: HistoryAsk, now: Now) {
+    /// The page of a call in the open chat names a work of this Fonso, and only one that the page of the history could show has a button there.
+    /// So the newest page is read, if that wasn't done a moment ago. When it brings nothing, there's no button.
+    pub fn reads_the_works_of(&mut self, fonso: &FonsoId, now: Now) {
+        if let Some(ask) = self.views.ask_for_the_works(fonso, now) {
+            self.look_into_the_history(ask, For::AButton, now);
+        }
+    }
+
+    fn look_into_the_history(&mut self, ask: HistoryAsk, who: For, now: Now) {
         if !self.is_linked() {
             // Nothing is connected yet, so no answer to this question would ever come. Once something is, the newest page is
             // read anyway.
@@ -344,12 +363,21 @@ impl Meeting {
         }
         let look = self.faces.next_look();
         let computer = ask.computer.clone();
-        (self.histories.looks).insert(look, (computer.clone(), ask.asked));
-        self.order(Order::Look {
-            look,
-            computer,
-            call: call(ask),
-            time: LOOK,
+        (self.histories.looks).insert(look, (computer.clone(), ask.asked, who));
+        self.order(match who {
+            For::ThePage => Order::Look {
+                look,
+                computer,
+                call: call(ask),
+                time: LOOK,
+            },
+            For::AButton => Order::Fetch {
+                look,
+                computer,
+                call: call(ask),
+                time: LOOK,
+                rank: Turn::Small,
+            },
         });
     }
 
@@ -358,7 +386,7 @@ impl Meeting {
     }
 
     pub(super) fn history_looked(&mut self, look: LookNumber, answer: Option<Answer>, now: Now) {
-        let Some((computer, asked)) = self.histories.looks.remove(&look) else {
+        let Some((computer, asked, who)) = self.histories.looks.remove(&look) else {
             return;
         };
         let news = match answer {
@@ -370,8 +398,10 @@ impl Meeting {
         };
         match self.history_hears(&computer, asked, news, now) {
             HistorySaid::Taken => {}
-            HistorySaid::AskThis(ask) => self.look_into_the_history(ask, now),
-            HistorySaid::Unreadable(_) | HistorySaid::Nothing if asked.is_newest() => {
+            HistorySaid::AskThis(ask) => self.look_into_the_history(ask, who, now),
+            HistorySaid::Unreadable(_) | HistorySaid::Nothing
+                if asked.is_newest() && who == For::ThePage =>
+            {
                 // The page still waits for its newest rows, and only the keeper knows when to try again.
                 self.must_read_the_history();
             }

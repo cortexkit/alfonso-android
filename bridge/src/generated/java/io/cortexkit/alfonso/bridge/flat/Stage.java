@@ -29,19 +29,24 @@ public final class Stage extends Table {
 
   public int variant() { int o = __offset(4); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
   public int why() { int o = __offset(6); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public boolean hasLeaves() { return 0 != __offset(8); }
+  public int leaves() { int o = __offset(8); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
 
   public static int createStage(FlatBufferBuilder builder,
       int variant,
-      int why) {
-    builder.startTable(2);
+      int why,
+      int leaves) {
+    builder.startTable(3);
+    Stage.addLeaves(builder, leaves);
     Stage.addWhy(builder, why);
     Stage.addVariant(builder, variant);
     return Stage.endStage(builder);
   }
 
-  public static void startStage(FlatBufferBuilder builder) { builder.startTable(2); }
+  public static void startStage(FlatBufferBuilder builder) { builder.startTable(3); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addWhy(FlatBufferBuilder builder, int why) { builder.addByte(1, (byte) why, (byte) 0); }
+  public static void addLeaves(FlatBufferBuilder builder, int leaves) { builder.addByte(2, (byte) leaves, (byte) 0); }
   public static int endStage(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

@@ -13,20 +13,21 @@ import io.cortexkit.alfonso.bridge.LeavingFacts
 import io.cortexkit.alfonso.bridge.LeavingStep
 import io.cortexkit.alfonso.bridge.MayHaveRun
 import io.cortexkit.alfonso.bridge.Older
-import io.cortexkit.alfonso.bridge.ProxyTrouble
 import io.cortexkit.alfonso.bridge.Reason
 import io.cortexkit.alfonso.bridge.SignedOut
 import io.cortexkit.alfonso.bridge.Stage
 import io.cortexkit.alfonso.bridge.WhySignedOut
 import io.cortexkit.alfonso.bridge.WouldBeLost
 import io.cortexkit.alfonso.bridge.changes.Kind
+import io.cortexkit.alfonso.bridge.join.ProxyTrouble
 
 /** The words for what goes before every page: whether the app can show any, the account, and leaving it. */
 object AppWords {
     /** What stands in place of the pages. Null when they can be shown, and when [JoinWords] has the page. */
     fun stage(stage: Stage): Heading? = when (stage) {
         Stage.Starting -> Heading(say(R.string.app_starting), say(R.string.app_starting_long))
-        is Stage.CantOpen -> Heading(
+        // The phone has left its account, and what it had kept isn't deleted yet. "Try again" goes on with that.
+        is Stage.CantOpen -> stage.leaves?.let { Heading(left(it)) } ?: Heading(
             say(R.string.app_cant_open),
             when (stage.why) {
                 Closed.Keys -> say(R.string.app_cant_open_keys)
@@ -70,8 +71,9 @@ object AppWords {
      * What is wrong with the proxy of the phone's network. As long as nothing gets through it, no computer outside of that network can be reached, so
      * it also stands on the pages where somebody waits for one. Null for every other trouble, because those only concern the account.
      */
-    fun proxy(trouble: AccountTrouble?): Sentence? = when ((trouble as? AccountTrouble.Proxy)?.why) {
-        null -> null
+    fun proxy(trouble: AccountTrouble?): Sentence? = (trouble as? AccountTrouble.Proxy)?.let { proxy(it.why) }
+
+    internal fun proxy(why: ProxyTrouble): Sentence = when (why) {
         ProxyTrouble.NoAnswer -> say(R.string.proxy_no_answer)
         ProxyTrouble.Refuses -> say(R.string.proxy_refuses)
         ProxyTrouble.WantsSignIn -> say(R.string.proxy_wants_sign_in)
@@ -79,15 +81,14 @@ object AppWords {
     }
 
     /** Why the phone isn't signed in any more, what was lost with it, and of how much nobody knows what became of it. One paragraph. */
-    fun signedOut(signedOut: SignedOut): List<Sentence> = removed(
-        when (signedOut.why) {
-            WhySignedOut.ByThePerson -> say(R.string.refusal_removed)
-            WhySignedOut.StillListed -> say(R.string.signed_out_listed)
-            WhySignedOut.DeviceRemoved -> say(R.string.signed_out_elsewhere)
-            WhySignedOut.AccountDeleted -> say(R.string.refusal_deleted)
-        },
-        signedOut,
-    )
+    fun signedOut(signedOut: SignedOut): List<Sentence> = removed(left(signedOut.why), signedOut)
+
+    private fun left(why: WhySignedOut): Sentence = when (why) {
+        WhySignedOut.ByThePerson -> say(R.string.refusal_removed)
+        WhySignedOut.StillListed -> say(R.string.signed_out_listed)
+        WhySignedOut.DeviceRemoved -> say(R.string.signed_out_elsewhere)
+        WhySignedOut.AccountDeleted -> say(R.string.refusal_deleted)
+    }
 
     private fun removed(why: Sentence, signedOut: SignedOut): List<Sentence> {
         val lost = listOf(

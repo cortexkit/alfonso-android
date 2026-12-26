@@ -7,7 +7,7 @@ use std::time::Duration;
 use async_trait::async_trait;
 use cortexkit_fed_client::control::{
     ControlClient, ControlCredential, ControlCredentials, ControlError, ControlHooks,
-    ControlStatus, Fault, RegistryStore as _, RegistryUpdate, RelayControlError, RelayGrantTicket,
+    ControlStatus, RegistryStore as _, RegistryUpdate, RelayControlError, RelayGrantTicket,
 };
 use cortexkit_fed_client::renewal::{CredentialStanding, TerminalReason};
 use cortexkit_fed_client::{ClientStore as _, CredentialStore as _, OlderSide, StoreError};
@@ -186,17 +186,6 @@ fn trouble_for(reason: &TerminalReason) -> Option<AccountTrouble> {
     }
 }
 
-/// What is wrong with the proxy. The library says these faults only of a proxy, so one that isn't named here is about the proxy, too.
-fn proxy_trouble_for(fault: Fault) -> ProxyTrouble {
-    match fault {
-        Fault::ProxyUnreachable => ProxyTrouble::NoAnswer,
-        Fault::ProxyRefused => ProxyTrouble::Refuses,
-        Fault::ProxyWantsSignIn => ProxyTrouble::WantsSignIn,
-        // `Other`: the setting itself is of no use.
-        _ => ProxyTrouble::CannotBeUsed,
-    }
-}
-
 /// How the phone stands with the service, and what the work loop has heard of it.
 #[derive(Default)]
 pub(crate) struct Standing(Mutex<Stands>);
@@ -248,7 +237,7 @@ impl Stands {
                     _ => None,
                 };
                 self.proxy = match status {
-                    ControlStatus::ProxyFault(fault) => Some(proxy_trouble_for(fault)),
+                    ControlStatus::ProxyFault(fault) => Some(crate::proxy::trouble_for(fault)),
                     _ => None,
                 };
             }
@@ -473,6 +462,7 @@ impl ControlCredentials for Credentials {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use cortexkit_fed_client::control::Fault;
 
     fn tried() -> Stands {
         Stands {

@@ -147,7 +147,6 @@ import io.cortexkit.alfonso.bridge.PlanApplies
 import io.cortexkit.alfonso.bridge.PostLinks
 import io.cortexkit.alfonso.bridge.Project
 import io.cortexkit.alfonso.bridge.Prompt
-import io.cortexkit.alfonso.bridge.ProxyTrouble
 import io.cortexkit.alfonso.bridge.Question
 import io.cortexkit.alfonso.bridge.QuestionId
 import io.cortexkit.alfonso.bridge.Quiet
@@ -223,7 +222,6 @@ import io.cortexkit.alfonso.bridge.Waits
 import io.cortexkit.alfonso.bridge.WaitsKey
 import io.cortexkit.alfonso.bridge.WhereNow
 import io.cortexkit.alfonso.bridge.WhichFonso
-import io.cortexkit.alfonso.bridge.WhyEmpty
 import io.cortexkit.alfonso.bridge.WhySignedOut
 import io.cortexkit.alfonso.bridge.WipedBytes
 import io.cortexkit.alfonso.bridge.Words
@@ -366,6 +364,7 @@ import io.cortexkit.alfonso.bridge.automations.TemplatePage as TemplatePageOfAut
 import io.cortexkit.alfonso.bridge.automations.TheirWords as TheirWordsOfAutomations
 import io.cortexkit.alfonso.bridge.automations.Update as UpdateOfAutomations
 import io.cortexkit.alfonso.bridge.automations.View as ViewOfAutomations
+import io.cortexkit.alfonso.bridge.automations.Weekday as WeekdayOfAutomations
 import io.cortexkit.alfonso.bridge.automations.Which as WhichOfAutomations
 import io.cortexkit.alfonso.bridge.budgets.Allowance as AllowanceOfBudgets
 import io.cortexkit.alfonso.bridge.budgets.Amount as AmountOfBudgets
@@ -526,6 +525,7 @@ import io.cortexkit.alfonso.bridge.chat.Tone as ToneOfChat
 import io.cortexkit.alfonso.bridge.chat.VoiceCall as VoiceCallOfChat
 import io.cortexkit.alfonso.bridge.chat.Who as WhoOfChat
 import io.cortexkit.alfonso.bridge.chat.Whole as WholeOfChat
+import io.cortexkit.alfonso.bridge.chat.Whose as WhoseOfChat
 import io.cortexkit.alfonso.bridge.chat.Why as WhyOfChat
 import io.cortexkit.alfonso.bridge.chat.Words as WordsOfChat
 import io.cortexkit.alfonso.bridge.commands.Card as CardOfCommands
@@ -1293,6 +1293,8 @@ import io.cortexkit.alfonso.bridge.flat.InChatStretch as FlatInChatStretch
 import io.cortexkit.alfonso.bridge.flat.InChatVoiceCall as FlatInChatVoiceCall
 import io.cortexkit.alfonso.bridge.flat.InChatWho as FlatInChatWho
 import io.cortexkit.alfonso.bridge.flat.InChatWhoVariant as FlatInChatWhoVariant
+import io.cortexkit.alfonso.bridge.flat.InChatWhose as FlatInChatWhose
+import io.cortexkit.alfonso.bridge.flat.InChatWhoseVariant as FlatInChatWhoseVariant
 import io.cortexkit.alfonso.bridge.flat.InChatWhy as FlatInChatWhy
 import io.cortexkit.alfonso.bridge.flat.InChatWhyVariant as FlatInChatWhyVariant
 import io.cortexkit.alfonso.bridge.flat.InChatWords as FlatInChatWords
@@ -2032,6 +2034,8 @@ import io.cortexkit.alfonso.bridge.flat.InOutboxForNow as FlatInOutboxForNow
 import io.cortexkit.alfonso.bridge.flat.InOutboxForNowVariant as FlatInOutboxForNowVariant
 import io.cortexkit.alfonso.bridge.flat.InOutboxMessage as FlatInOutboxMessage
 import io.cortexkit.alfonso.bridge.flat.InOutboxOffers as FlatInOutboxOffers
+import io.cortexkit.alfonso.bridge.flat.InOutboxPausedBy as FlatInOutboxPausedBy
+import io.cortexkit.alfonso.bridge.flat.InOutboxPausedByVariant as FlatInOutboxPausedByVariant
 import io.cortexkit.alfonso.bridge.flat.InOutboxRequestTooLong as FlatInOutboxRequestTooLong
 import io.cortexkit.alfonso.bridge.flat.InOutboxRoom as FlatInOutboxRoom
 import io.cortexkit.alfonso.bridge.flat.InOutboxState as FlatInOutboxState
@@ -2042,6 +2046,8 @@ import io.cortexkit.alfonso.bridge.flat.InOutboxWaitsFor as FlatInOutboxWaitsFor
 import io.cortexkit.alfonso.bridge.flat.InOutboxWaitsForVariant as FlatInOutboxWaitsForVariant
 import io.cortexkit.alfonso.bridge.flat.InOutboxWhy as FlatInOutboxWhy
 import io.cortexkit.alfonso.bridge.flat.InOutboxWhyVariant as FlatInOutboxWhyVariant
+import io.cortexkit.alfonso.bridge.flat.InOutboxWithoutEnd as FlatInOutboxWithoutEnd
+import io.cortexkit.alfonso.bridge.flat.InOutboxWithoutEndVariant as FlatInOutboxWithoutEndVariant
 import io.cortexkit.alfonso.bridge.flat.InPanelApart as FlatInPanelApart
 import io.cortexkit.alfonso.bridge.flat.InPanelBelow as FlatInPanelBelow
 import io.cortexkit.alfonso.bridge.flat.InPanelBelowVariant as FlatInPanelBelowVariant
@@ -2139,6 +2145,8 @@ import io.cortexkit.alfonso.bridge.flat.InProgramsCard as FlatInProgramsCard
 import io.cortexkit.alfonso.bridge.flat.InProgramsInstallKind as FlatInProgramsInstallKind
 import io.cortexkit.alfonso.bridge.flat.InProgramsInstallKindVariant as FlatInProgramsInstallKindVariant
 import io.cortexkit.alfonso.bridge.flat.InProgramsLine as FlatInProgramsLine
+import io.cortexkit.alfonso.bridge.flat.InProgramsModelsWhy as FlatInProgramsModelsWhy
+import io.cortexkit.alfonso.bridge.flat.InProgramsModelsWhyVariant as FlatInProgramsModelsWhyVariant
 import io.cortexkit.alfonso.bridge.flat.InProgramsNeeds as FlatInProgramsNeeds
 import io.cortexkit.alfonso.bridge.flat.InProgramsNoInstall as FlatInProgramsNoInstall
 import io.cortexkit.alfonso.bridge.flat.InProgramsNoInstallVariant as FlatInProgramsNoInstallVariant
@@ -3040,6 +3048,7 @@ import io.cortexkit.alfonso.bridge.join.Phase as PhaseOfJoin
 import io.cortexkit.alfonso.bridge.join.PhoneClock as PhoneClockOfJoin
 import io.cortexkit.alfonso.bridge.join.Proof as ProofOfJoin
 import io.cortexkit.alfonso.bridge.join.ProofReason as ProofReasonOfJoin
+import io.cortexkit.alfonso.bridge.join.ProxyTrouble as ProxyTroubleOfJoin
 import io.cortexkit.alfonso.bridge.join.Refusal as RefusalOfJoin
 import io.cortexkit.alfonso.bridge.join.Secret as SecretOfJoin
 import io.cortexkit.alfonso.bridge.join.Stopping as StoppingOfJoin
@@ -3208,7 +3217,9 @@ import io.cortexkit.alfonso.bridge.outbox.MessageId as MessageIdOfOutbox
 import io.cortexkit.alfonso.bridge.outbox.Mode as ModeOfOutbox
 import io.cortexkit.alfonso.bridge.outbox.ModelEnd as ModelEndOfOutbox
 import io.cortexkit.alfonso.bridge.outbox.ModelList as ModelListOfOutbox
+import io.cortexkit.alfonso.bridge.outbox.NotBack as NotBackOfOutbox
 import io.cortexkit.alfonso.bridge.outbox.Offers as OffersOfOutbox
+import io.cortexkit.alfonso.bridge.outbox.PausedBy as PausedByOfOutbox
 import io.cortexkit.alfonso.bridge.outbox.RequestTooLong as RequestTooLongOfOutbox
 import io.cortexkit.alfonso.bridge.outbox.Room as RoomOfOutbox
 import io.cortexkit.alfonso.bridge.outbox.State as StateOfOutbox
@@ -3216,6 +3227,7 @@ import io.cortexkit.alfonso.bridge.outbox.TakingBack as TakingBackOfOutbox
 import io.cortexkit.alfonso.bridge.outbox.To as ToOfOutbox
 import io.cortexkit.alfonso.bridge.outbox.WaitsFor as WaitsForOfOutbox
 import io.cortexkit.alfonso.bridge.outbox.Why as WhyOfOutbox
+import io.cortexkit.alfonso.bridge.outbox.WithoutEnd as WithoutEndOfOutbox
 import io.cortexkit.alfonso.bridge.panel.Apart as ApartOfPanel
 import io.cortexkit.alfonso.bridge.panel.Below as BelowOfPanel
 import io.cortexkit.alfonso.bridge.panel.EffortChip as EffortChipOfPanel
@@ -3307,6 +3319,7 @@ import io.cortexkit.alfonso.bridge.programs.CardId as CardIdOfPrograms
 import io.cortexkit.alfonso.bridge.programs.FailedWhy as FailedWhyOfPrograms
 import io.cortexkit.alfonso.bridge.programs.InstallKind as InstallKindOfPrograms
 import io.cortexkit.alfonso.bridge.programs.Line as LineOfPrograms
+import io.cortexkit.alfonso.bridge.programs.ModelsWhy as ModelsWhyOfPrograms
 import io.cortexkit.alfonso.bridge.programs.Needs as NeedsOfPrograms
 import io.cortexkit.alfonso.bridge.programs.NoInstall as NoInstallOfPrograms
 import io.cortexkit.alfonso.bridge.programs.OpenWith as OpenWithOfPrograms
@@ -4267,6 +4280,7 @@ internal class DownReader {
     private val inChatFactsFonsos = FlatInChatNamedFonso()
     private val inChatFactsShows = FlatInChatShows()
     private val inChatFactsStops = FlatInChatStops()
+    private val inChatFactsWhose = FlatInChatWhose()
     private val inChatFieldValue = FlatInShellsText()
     private val inChatFileChangeLines = FlatInShellsText()
     private val inChatFileOpens = FlatInChatFileOpens()
@@ -4543,6 +4557,7 @@ internal class DownReader {
     private val inDisplayShowsTextTextText = FlatInDisplayText()
     private val inDisplayShowsWordsWords = FlatInDisplayWords()
     private val inDisplaySourceKind = FlatInDisplaySourceKind()
+    private val inDisplaySourceWritten = FlatInWordsWritten()
     private val inDisplayStateRowOpens = FlatInDisplayOpens()
     private val inDisplayStateRowState = FlatInDisplayState()
     private val inDisplayTableColumns = FlatInDisplayColumn()
@@ -4838,6 +4853,7 @@ internal class DownReader {
     private val inHiringFormPageHire = FlatInHiringHirePage()
     private val inHiringFormPageMadeOf = FlatInHiringMadeOf()
     private val inHiringFormPageModels = FlatInHiringModelRow()
+    private val inHiringFormPageModelsEmpty = FlatInProgramsModelsWhy()
     private val inHiringFormPageName = FlatInHiringTextField()
     private val inHiringFormPagePersona = FlatInHiringPersonaNow()
     private val inHiringFormPagePersonas = FlatInHiringPersonaRow()
@@ -5040,11 +5056,12 @@ internal class DownReader {
     private val inJoinOfferSheetStep = FlatInJoinOfferStep()
     private val inJoinPageConfirmingConfirmingPhase = FlatInJoinConfirmPhase()
     private val inJoinPageEmailCodeTrouble = FlatInJoinTrouble()
+    private val inJoinPageJoiningTrouble = FlatInJoinTrouble()
     private val inJoinPagePairedProof = FlatInJoinProof()
     private val inJoinPagePairingEndedWhy = FlatInJoinPairingEnd()
     private val inJoinPagePairingPhase = FlatInJoinPhase()
     private val inJoinPageSignInTrouble = FlatInJoinTrouble()
-    private val inJoinTroubleRefusedWhy = FlatInJoinRefusal()
+    private val inJoinTroubleRefusedRefusedWhy = FlatInJoinRefusal()
     private val inJourneyCardFrom = FlatComputerName()
     private val inJourneyCardState = FlatInJourneyCardState()
     private val inJourneyCardStateMovedLosses = FlatInJourneyLoss()
@@ -5192,6 +5209,8 @@ internal class DownReader {
     private val inNoticesRowResolved = FlatInNoticesResolved()
     private val inNoticesRowWho = FlatInNoticesWho()
     private val inNoticesToldNotSentComputer = FlatComputerName()
+    private val inOutboxAwaitsWithoutEnd = FlatInOutboxWithoutEnd()
+    private val inOutboxForNowReplyPausedBy = FlatInOutboxPausedBy()
     private val inOutboxMessageOffers = FlatInOutboxOffers()
     private val inOutboxMessageState = FlatInOutboxState()
     private val inOutboxMessageTo = FlatInOutboxTo()
@@ -5205,9 +5224,11 @@ internal class DownReader {
     private val inOutboxWhyFileWhy = FlatInOutboxFileTrouble()
     private val inOutboxWhyRefusedBy = FlatInOutboxForNow()
     private val inOutboxWhyRequestTooLongSize = FlatInOutboxRequestTooLong()
+    private val inOutboxWithoutEndRefusalBy = FlatInOutboxForNow()
     private val inPanelApartProvider = FlatInPanelProvider()
     private val inPanelBelowApartApart = FlatInPanelApart()
     private val inPanelBelowNotChangedWhy = FlatInPanelNotChanged()
+    private val inPanelEmptyWhy = FlatInProgramsModelsWhy()
     private val inPanelLineChosenChosenShown = FlatInPanelShown()
     private val inPanelLineFixedShown = FlatInPanelShown()
     private val inPanelListIsIt = FlatInPanelListIs()
@@ -5326,6 +5347,7 @@ internal class DownReader {
     private val inProgramsLineNoInstall = FlatInProgramsNoInstall()
     private val inProgramsLineProgram = FlatInProgramsProgram()
     private val inProgramsLineSays = FlatInProgramsSays()
+    private val inProgramsModelsWhyProgramLine = FlatInProgramsLine()
     private val inProgramsNeedsLines = FlatInProgramsLine()
     private val inProgramsNoInstallBrokenBroken = FlatInProgramsBroken()
     private val inProgramsPageNoInstallNoInstall = FlatInProgramsNoInstall()
@@ -5403,6 +5425,7 @@ internal class DownReader {
     private val inQuestionFormFieldTextField = FlatInQuestionTextField()
     private val inQuestionFormRowField = FlatInQuestionFormField()
     private val inQuestionFormRowProblem = FlatInQuestionProblem()
+    private val inQuestionLeavesNotes = FlatInNotesCount()
     private val inQuestionNoticeNotDoneWhy = FlatInQuestionWhy()
     private val inQuestionOptionRowLeaves = FlatInQuestionLeaves()
     private val inQuestionOwnWordsWhat = FlatInQuestionOwnWordsFor()
@@ -5635,6 +5658,7 @@ internal class DownReader {
     private val inSetupBeginsAtRebuildAlso = FlatInSetupAlso()
     private val inSetupMemberRole = FlatInSetupRole()
     private val inSetupModelListModelsModels = FlatInSetupModel()
+    private val inSetupModelListNothingToChooseWhy = FlatInProgramsModelsWhy()
     private val inSetupMoveCardState = FlatInSetupMoveState()
     private val inSetupMoveCardSteps = FlatInSetupStep()
     private val inSetupMoveCardStopNews = FlatInSetupStopNews()
@@ -6479,7 +6503,10 @@ internal class DownReader {
 
     fun stage(from: FlatStage): Stage = when (val variant = from.variant()) {
         FlatStageVariant.Starting -> Stage.Starting
-        FlatStageVariant.CantOpen -> Stage.CantOpen(why = closed(from.why()))
+        FlatStageVariant.CantOpen -> Stage.CantOpen(
+            why = closed(from.why()),
+            leaves = if (from.hasLeaves()) whySignedOut(from.leaves()) else null,
+        )
         FlatStageVariant.SignedOut -> Stage.SignedOut
         FlatStageVariant.NoComputer -> Stage.NoComputer
         FlatStageVariant.Ready -> Stage.Ready
@@ -6487,6 +6514,8 @@ internal class DownReader {
     }
 
     private fun closed(number: Int) = Closed.entries[number]
+
+    private fun whySignedOut(number: Int) = WhySignedOut.entries[number]
 
     fun pairedRow(from: FlatPairedRow): PairedRow = PairedRow(
         key = ComputerKey(from.key()),
@@ -6545,7 +6574,9 @@ internal class DownReader {
             checking = from.checking(),
             trouble = from.trouble(inJoinPageEmailCodeTrouble)?.let { inJoinTrouble(it) },
         )
-        FlatInJoinPageVariant.Joining -> PageOfJoin.Joining(noConnection = from.noConnection())
+        FlatInJoinPageVariant.Joining -> PageOfJoin.Joining(
+            trouble = from.trouble(inJoinPageJoiningTrouble)?.let { inJoinTrouble(it) },
+        )
         FlatInJoinPageVariant.WaitingForApproval -> PageOfJoin.WaitingForApproval(
             code = from.code(),
             since = from.since(),
@@ -6594,16 +6625,19 @@ internal class DownReader {
         FlatInJoinTroubleVariant.WayNotThere -> TroubleOfJoin.WayNotThere(way = inJoinWay(from.way()))
         FlatInJoinTroubleVariant.DidntWork -> TroubleOfJoin.DidntWork
         FlatInJoinTroubleVariant.NoConnection -> TroubleOfJoin.NoConnection
+        FlatInJoinTroubleVariant.Proxy -> TroubleOfJoin.Proxy(why = inJoinProxyTrouble(from.why()))
         FlatInJoinTroubleVariant.MaybeAccepted -> TroubleOfJoin.MaybeAccepted
         FlatInJoinTroubleVariant.Interrupted -> TroubleOfJoin.Interrupted
         FlatInJoinTroubleVariant.NoMailReachesIt -> TroubleOfJoin.NoMailReachesIt
         FlatInJoinTroubleVariant.AddressHasAccount -> TroubleOfJoin.AddressHasAccount(
             ways = AccountWaysOfJoin(list(from.waysLength()) { inJoinWay(from.ways(it)) }),
         )
-        FlatInJoinTroubleVariant.Refused -> TroubleOfJoin.Refused(why = inJoinRefusal(from.why(inJoinTroubleRefusedWhy)))
+        FlatInJoinTroubleVariant.Refused -> TroubleOfJoin.Refused(why = inJoinRefusal(from.refusedWhy(inJoinTroubleRefusedRefusedWhy)))
         FlatInJoinTroubleVariant.AppTooOld -> TroubleOfJoin.AppTooOld
         else -> throw BadBytes("TroubleOfJoin $variant")
     }
+
+    private fun inJoinProxyTrouble(number: Int) = ProxyTroubleOfJoin.entries[number]
 
     fun inJoinRefusal(from: FlatInJoinRefusal): RefusalOfJoin = when (val variant = from.variant()) {
         FlatInJoinRefusalVariant.Declined -> RefusalOfJoin.Declined
@@ -6821,11 +6855,9 @@ internal class DownReader {
         FlatAccountTroubleVariant.NotActive -> AccountTrouble.NotActive
         FlatAccountTroubleVariant.OtherKey -> AccountTrouble.OtherKey
         FlatAccountTroubleVariant.NoCommonVersion -> AccountTrouble.NoCommonVersion(older = older(from.older()))
-        FlatAccountTroubleVariant.Proxy -> AccountTrouble.Proxy(why = proxyTrouble(from.why()))
+        FlatAccountTroubleVariant.Proxy -> AccountTrouble.Proxy(why = inJoinProxyTrouble(from.why()))
         else -> throw BadBytes("AccountTrouble $variant")
     }
-
-    private fun proxyTrouble(number: Int) = ProxyTrouble.entries[number]
 
     fun signedOut(from: FlatSignedOut): SignedOut = SignedOut(
         why = whySignedOut(from.why()),
@@ -6836,8 +6868,6 @@ internal class DownReader {
         notes = from.notes(),
         recordings = from.recordings(),
     )
-
-    private fun whySignedOut(number: Int) = WhySignedOut.entries[number]
 
     fun mayHaveRun(from: FlatMayHaveRun): MayHaveRun = MayHaveRun(
         id = from.id(),
@@ -6914,6 +6944,7 @@ internal class DownReader {
         FlatVaultCodeVariant.StoreError -> VaultCode.StoreError
         FlatVaultCodeVariant.NotFound -> VaultCode.NotFound
         FlatVaultCodeVariant.PhoneAccessOff -> VaultCode.PhoneAccessOff
+        FlatVaultCodeVariant.SyncNotReady -> VaultCode.SyncNotReady
         FlatVaultCodeVariant.LocalProgramsDisabled -> VaultCode.LocalProgramsDisabled
         FlatVaultCodeVariant.HomeElsewhere -> VaultCode.HomeElsewhere
         FlatVaultCodeVariant.SetupIncomplete -> VaultCode.SetupIncomplete
@@ -7694,11 +7725,26 @@ internal class DownReader {
         FlatInOutboxForNowVariant.NoAccountNow -> ForNowOfOutbox.NoAccountNow
         FlatInOutboxForNowVariant.AccountBusy -> ForNowOfOutbox.AccountBusy
         FlatInOutboxForNowVariant.ModelList -> ForNowOfOutbox.ModelList(modelList = inOutboxModelList(from.modelList()))
+        FlatInOutboxForNowVariant.VaultNotOpen -> ForNowOfOutbox.VaultNotOpen
+        FlatInOutboxForNowVariant.Restoring -> ForNowOfOutbox.Restoring(reason = inOutboxNotBack(from.reason()), path = from.path())
+        FlatInOutboxForNowVariant.ReplyPaused -> ForNowOfOutbox.ReplyPaused(by = inOutboxPausedBy(from.by(inOutboxForNowReplyPausedBy)))
         FlatInOutboxForNowVariant.Busy -> ForNowOfOutbox.Busy
         else -> throw BadBytes("ForNowOfOutbox $variant")
     }
 
     private fun inOutboxModelList(number: Int) = ModelListOfOutbox.entries[number]
+
+    private fun inOutboxNotBack(number: Int) = NotBackOfOutbox.entries[number]
+
+    fun inOutboxPausedBy(from: FlatInOutboxPausedBy): PausedByOfOutbox = when (val variant = from.variant()) {
+        FlatInOutboxPausedByVariant.SignIn -> PausedByOfOutbox.SignIn
+        FlatInOutboxPausedByVariant.AccountLimit -> PausedByOfOutbox.AccountLimit
+        FlatInOutboxPausedByVariant.SpendLimit -> PausedByOfOutbox.SpendLimit
+        FlatInOutboxPausedByVariant.HeldTool -> PausedByOfOutbox.HeldTool
+        FlatInOutboxPausedByVariant.Restart -> PausedByOfOutbox.Restart
+        FlatInOutboxPausedByVariant.Other -> PausedByOfOutbox.Other(word = from.word())
+        else -> throw BadBytes("PausedByOfOutbox $variant")
+    }
 
     fun inOutboxAwaits(from: FlatInOutboxAwaits): AwaitsOfOutbox = AwaitsOfOutbox(
         party = from.party(),
@@ -7706,7 +7752,14 @@ internal class DownReader {
         since = if (from.hasSince()) from.since() else null,
         deadline = if (from.hasDeadline()) from.deadline() else null,
         next = if (from.hasNext()) from.next() else null,
+        withoutEnd = from.withoutEnd(inOutboxAwaitsWithoutEnd)?.let { inOutboxWithoutEnd(it) },
     )
+
+    fun inOutboxWithoutEnd(from: FlatInOutboxWithoutEnd): WithoutEndOfOutbox = when (val variant = from.variant()) {
+        FlatInOutboxWithoutEndVariant.Asleep -> WithoutEndOfOutbox.Asleep
+        FlatInOutboxWithoutEndVariant.Refusal -> WithoutEndOfOutbox.Refusal(by = inOutboxForNow(from.by(inOutboxWithoutEndRefusalBy)))
+        else -> throw BadBytes("WithoutEndOfOutbox $variant")
+    }
 
     fun inOutboxWhy(from: FlatInOutboxWhy): WhyOfOutbox = when (val variant = from.variant()) {
         FlatInOutboxWhyVariant.MayHaveArrived -> WhyOfOutbox.MayHaveArrived
@@ -7723,12 +7776,15 @@ internal class DownReader {
         FlatInOutboxWhyVariant.NoAccount -> WhyOfOutbox.NoAccount
         FlatInOutboxWhyVariant.NoProgram -> WhyOfOutbox.NoProgram(harness = from.harness(), isBroken = from.isBroken())
         FlatInOutboxWhyVariant.NoFolder -> WhyOfOutbox.NoFolder(path = from.path())
+        FlatInOutboxWhyVariant.NotRestored -> WhyOfOutbox.NotRestored(reason = inOutboxNotBack(from.reason()), path = from.path())
+        FlatInOutboxWhyVariant.NotBackedUp -> WhyOfOutbox.NotBackedUp
+        FlatInOutboxWhyVariant.WasMoving -> WhyOfOutbox.WasMoving
         FlatInOutboxWhyVariant.ModelGone -> WhyOfOutbox.ModelGone(
             end = inOutboxModelEnd(from.end()),
             provider = from.provider(),
             model = from.model(),
         )
-        FlatInOutboxWhyVariant.NotDelivered -> WhyOfOutbox.NotDelivered(reason = from.reason())
+        FlatInOutboxWhyVariant.NotDelivered -> WhyOfOutbox.NotDelivered(reason = from.notDeliveredReason())
         FlatInOutboxWhyVariant.HostRefused -> WhyOfOutbox.HostRefused(cause = from.cause())
         FlatInOutboxWhyVariant.Archived -> WhyOfOutbox.Archived
         FlatInOutboxWhyVariant.Released -> WhyOfOutbox.Released(deletedAt = if (from.hasDeletedAt()) from.deletedAt() else null)
@@ -8348,7 +8404,7 @@ internal class DownReader {
 
     fun inQuestionLeaves(from: FlatInQuestionLeaves): LeavesOfQuestion = LeavesOfQuestion(
         text = from.text(),
-        notes = from.notes(),
+        notes = inNotesCount(from.notes(inQuestionLeavesNotes)),
     )
 
     fun inQuestionTextField(from: FlatInQuestionTextField): TextFieldOfQuestion = TextFieldOfQuestion(
@@ -10540,6 +10596,7 @@ internal class DownReader {
         cutMiddle = from.cutMiddle(),
         state = inChatCallState(from.state(inChatCallState)),
         failed = from.failed(),
+        unanswered = from.unanswered(),
         dropped = from.dropped(),
         body = from.body(inChatCallBody)?.let { inWordsWritten(it) },
         took = from.took(),
@@ -10738,6 +10795,7 @@ internal class DownReader {
 
     fun inDisplaySource(from: FlatInDisplaySource): SourceOfDisplay = SourceOfDisplay(
         text = from.text(),
+        written = from.written(inDisplaySourceWritten)?.let { inWordsWritten(it) },
         kind = inDisplaySourceKind(from.kind(inDisplaySourceKind)),
         folds = from.folds(),
         leftOut = from.leftOut(),
@@ -10984,6 +11042,7 @@ internal class DownReader {
 
     fun inChatQuestion(from: FlatInChatQuestion): QuestionOfChat = QuestionOfChat(
         id = from.id(),
+        heading = from.heading(),
         question = from.question(),
         isEarlier = from.isEarlier(),
         count = from.count(),
@@ -11073,6 +11132,7 @@ internal class DownReader {
     }
 
     fun inChatFacts(from: FlatInChatFacts): FactsOfChat = FactsOfChat(
+        whose = inChatWhose(from.whose(inChatFactsWhose)),
         level = inChatLevel(from.level()),
         shows = inChatShows(from.shows(inChatFactsShows)),
         notAnswering = from.notAnswering(),
@@ -11082,11 +11142,18 @@ internal class DownReader {
         below = inChatEdge(from.below()),
         works = from.works(),
         thinks = from.thinks(),
+        stillAsleep = from.stillAsleep(),
         stops = from.stops(inChatFactsStops)?.let { inChatStops(it) },
         isCurrent = from.isCurrent(),
         looking = inChatLooking(from.looking()),
         fonsos = list(from.fonsosLength()) { inChatNamedFonso(from.fonsos(inChatFactsFonsos, it)) },
     )
+
+    fun inChatWhose(from: FlatInChatWhose): WhoseOfChat = when (val variant = from.variant()) {
+        FlatInChatWhoseVariant.Fonso -> WhoseOfChat.Fonso
+        FlatInChatWhoseVariant.Work -> WhoseOfChat.Work(title = from.title())
+        else -> throw BadBytes("WhoseOfChat $variant")
+    }
 
     private fun inChatLevel(number: Int) = LevelOfChat.entries[number]
 
@@ -11100,11 +11167,14 @@ internal class DownReader {
     }
 
     fun inChatWhy(from: FlatInChatWhy): WhyOfChat = when (val variant = from.variant()) {
+        FlatInChatWhyVariant.NotPaired -> WhyOfChat.NotPaired
         FlatInChatWhyVariant.Private -> WhyOfChat.Private
         FlatInChatWhyVariant.Archived -> WhyOfChat.Archived
         FlatInChatWhyVariant.LivesElsewhere -> WhyOfChat.LivesElsewhere
         FlatInChatWhyVariant.TooOld -> WhyOfChat.TooOld
         FlatInChatWhyVariant.Unlocking -> WhyOfChat.Unlocking
+        FlatInChatWhyVariant.Restoring -> WhyOfChat.Restoring(text = from.text())
+        FlatInChatWhyVariant.NotBackedUp -> WhyOfChat.NotBackedUp
         FlatInChatWhyVariant.NoLongerKept -> WhyOfChat.NoLongerKept
         FlatInChatWhyVariant.NotAllowed -> WhyOfChat.NotAllowed
         FlatInChatWhyVariant.ProgramIsOff -> WhyOfChat.ProgramIsOff(name = from.name())
@@ -12148,6 +12218,7 @@ internal class DownReader {
         FlatInVoiceWhyVariant.WordListRefused -> WhyOfVoice.WordListRefused
         FlatInVoiceWhyVariant.NoEngine -> WhyOfVoice.NoEngine
         FlatInVoiceWhyVariant.NoEngineForThis -> WhyOfVoice.NoEngineForThis
+        FlatInVoiceWhyVariant.LanguageNotSupported -> WhyOfVoice.LanguageNotSupported(language = from.language())
         FlatInVoiceWhyVariant.NotAnswering -> WhyOfVoice.NotAnswering
         FlatInVoiceWhyVariant.NotPaired -> WhyOfVoice.NotPaired
         FlatInVoiceWhyVariant.NotOffered -> WhyOfVoice.NotOffered
@@ -13248,6 +13319,7 @@ internal class DownReader {
         FlatInSigninsNotDoneVariant.HomeElsewhere -> NotDoneOfSignins.HomeElsewhere(home = inSigninsHome(from.home(inSigninsNotDoneHomeElsewhereHome)))
         FlatInSigninsNotDoneVariant.ChooseVersionFirst -> NotDoneOfSignins.ChooseVersionFirst
         FlatInSigninsNotDoneVariant.SyncNotReady -> NotDoneOfSignins.SyncNotReady
+        FlatInSigninsNotDoneVariant.SyncDisabled -> NotDoneOfSignins.SyncDisabled(message = from.message())
         FlatInSigninsNotDoneVariant.ComputerTooOld -> NotDoneOfSignins.ComputerTooOld
         FlatInSigninsNotDoneVariant.NeverShared -> NotDoneOfSignins.NeverShared
         FlatInSigninsNotDoneVariant.PairingNotRead -> NotDoneOfSignins.PairingNotRead
@@ -13560,6 +13632,7 @@ internal class DownReader {
         FlatInSecretsWhyVariant.Declined -> WhyOfSecrets.Declined
         FlatInSecretsWhyVariant.NotAnswered -> WhyOfSecrets.NotAnswered
         FlatInSecretsWhyVariant.SyncOff -> WhyOfSecrets.SyncOff
+        FlatInSecretsWhyVariant.SyncDisabled -> WhyOfSecrets.SyncDisabled(message = from.message())
         FlatInSecretsWhyVariant.ComputerTooOld -> WhyOfSecrets.ComputerTooOld
         FlatInSecretsWhyVariant.NeverShared -> WhyOfSecrets.NeverShared
         FlatInSecretsWhyVariant.PhoneNotListed -> WhyOfSecrets.PhoneNotListed
@@ -13991,6 +14064,7 @@ internal class DownReader {
         name = from.name(),
         keyPage = from.keyPage(),
         note = from.note(),
+        mediaChoice = from.mediaChoice(),
     )
 
     fun inFeaturesSecretsFonso(from: FlatInFeaturesSecretsFonso): SecretsFonsoOfFeatures = SecretsFonsoOfFeatures(
@@ -14753,7 +14827,7 @@ internal class DownReader {
         reportsTo = from.reportsTo(inHiringFormPageReportsTo)?.let { inHiringReportsTo(it) },
         runners = list(from.runnersLength()) { inHiringRunnerRow(from.runners(inHiringFormPageRunners, it)) },
         models = list(from.modelsLength()) { inHiringModelRow(from.models(inHiringFormPageModels, it)) },
-        modelsEmpty = if (from.hasModelsEmpty()) whyEmpty(from.modelsEmpty()) else null,
+        modelsEmpty = from.modelsEmpty(inHiringFormPageModelsEmpty)?.let { inProgramsModelsWhy(it) },
         model = from.model(),
         creature = from.creature(),
         hasPicture = from.hasPicture(),
@@ -14847,7 +14921,13 @@ internal class DownReader {
         onlyByHand = from.onlyByHand(),
     )
 
-    private fun whyEmpty(number: Int) = WhyEmpty.entries[number]
+    fun inProgramsModelsWhy(from: FlatInProgramsModelsWhy): ModelsWhyOfPrograms = when (val variant = from.variant()) {
+        FlatInProgramsModelsWhyVariant.Program -> ModelsWhyOfPrograms.Program(line = inProgramsLine(from.line(inProgramsModelsWhyProgramLine)))
+        FlatInProgramsModelsWhyVariant.Pending -> ModelsWhyOfPrograms.Pending
+        FlatInProgramsModelsWhyVariant.NoLoginFits -> ModelsWhyOfPrograms.NoLoginFits
+        FlatInProgramsModelsWhyVariant.SwitchedOff -> ModelsWhyOfPrograms.SwitchedOff
+        else -> throw BadBytes("ModelsWhyOfPrograms $variant")
+    }
 
     private fun inHiringNotYet(number: Int) = NotYetOfHiring.entries[number]
 
@@ -15221,7 +15301,9 @@ internal class DownReader {
         FlatInSetupModelListVariant.Models -> ModelListOfSetup.Models(
             models = if (from.modelsSame()) before((last as? ModelListOfSetup.Models)).models else list(from.modelsLength()) { inSetupModel(from.models(inSetupModelListModelsModels, it)) },
         )
-        FlatInSetupModelListVariant.NothingToChoose -> ModelListOfSetup.NothingToChoose(why = whyEmpty(from.why()))
+        FlatInSetupModelListVariant.NothingToChoose -> ModelListOfSetup.NothingToChoose(
+            why = inProgramsModelsWhy(from.why(inSetupModelListNothingToChooseWhy)),
+        )
         FlatInSetupModelListVariant.Failed -> ModelListOfSetup.Failed
         else -> throw BadBytes("ModelListOfSetup $variant")
     }
@@ -15592,6 +15674,7 @@ internal class DownReader {
         FlatInAutomationsStandingVariant.TurnedOff -> StandingOfAutomations.TurnedOff(fonso = from.fonso()?.let { FonsoId(it) })
         FlatInAutomationsStandingVariant.Paused -> StandingOfAutomations.Paused(by = from.by()?.let { FonsoId(it) })
         FlatInAutomationsStandingVariant.WaitsAfterMove -> StandingOfAutomations.WaitsAfterMove
+        FlatInAutomationsStandingVariant.AfterMove -> StandingOfAutomations.AfterMove(says = TheirWordsOfAutomations(from.says()))
         FlatInAutomationsStandingVariant.NotInstalled -> StandingOfAutomations.NotInstalled(decline = inAutomationsDecline(from.decline()))
         FlatInAutomationsStandingVariant.WaitsForKey -> StandingOfAutomations.WaitsForKey
         FlatInAutomationsStandingVariant.WaitsForApproval -> StandingOfAutomations.WaitsForApproval
@@ -15837,11 +15920,19 @@ internal class DownReader {
             minute = from.minute(),
             zone = from.zone(),
         )
+        FlatInAutomationsFiresOnVariant.Weekly -> FiresOnOfAutomations.Weekly(
+            day = inAutomationsWeekday(from.day()),
+            hour = from.hour(),
+            minute = from.minute(),
+            zone = from.zone(),
+        )
         FlatInAutomationsFiresOnVariant.Every -> FiresOnOfAutomations.Every(seconds = from.seconds())
         FlatInAutomationsFiresOnVariant.Event -> FiresOnOfAutomations.Event(module = from.module(), name = from.name())
         FlatInAutomationsFiresOnVariant.AsItSays -> FiresOnOfAutomations.AsItSays
         else -> throw BadBytes("FiresOnOfAutomations $variant")
     }
+
+    private fun inAutomationsWeekday(number: Int) = WeekdayOfAutomations.entries[number]
 
     fun inAutomationsKeyNeeded(from: FlatInAutomationsKeyNeeded): KeyNeededOfAutomations = KeyNeededOfAutomations(
         provider = from.provider(),
@@ -16693,6 +16784,8 @@ internal class DownReader {
         FlatInMakeupPluginNoteVariant.HasChanged -> PluginNoteOfMakeup.HasChanged
         FlatInMakeupPluginNoteVariant.OnlyHereNow -> PluginNoteOfMakeup.OnlyHereNow
         FlatInMakeupPluginNoteVariant.CantConfirm -> PluginNoteOfMakeup.CantConfirm
+        FlatInMakeupPluginNoteVariant.CannotRevokeAll -> PluginNoteOfMakeup.CannotRevokeAll
+        FlatInMakeupPluginNoteVariant.UnclearRevokeTarget -> PluginNoteOfMakeup.UnclearRevokeTarget
         else -> throw BadBytes("PluginNoteOfMakeup $variant")
     }
 
@@ -17356,6 +17449,7 @@ internal class DownReader {
         FlatInQuotasWhyNoReadingVariant.NoQuota -> WhyNoReadingOfQuotas.NoQuota
         FlatInQuotasWhyNoReadingVariant.SignInRefused -> WhyNoReadingOfQuotas.SignInRefused
         FlatInQuotasWhyNoReadingVariant.SignInBroken -> WhyNoReadingOfQuotas.SignInBroken
+        FlatInQuotasWhyNoReadingVariant.Says -> WhyNoReadingOfQuotas.Says(text = from.text())
         FlatInQuotasWhyNoReadingVariant.Other -> WhyNoReadingOfQuotas.Other(word = from.word())
         else -> throw BadBytes("WhyNoReadingOfQuotas $variant")
     }
@@ -17592,7 +17686,7 @@ internal class DownReader {
     }
 
     fun inPanelEmpty(from: FlatInPanelEmpty): EmptyOfPanel = EmptyOfPanel(
-        why = whyEmpty(from.why()),
+        why = inProgramsModelsWhy(from.why(inPanelEmptyWhy)),
         program = from.program(),
     )
 

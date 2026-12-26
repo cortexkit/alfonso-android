@@ -795,6 +795,9 @@
     <string name="post_storage_text">So the message can’t leave. Free some space, and it sends by itself.</string>
     <string name="post_restarting">The runner is restarting. Your message will start when it’s ready.</string>
     <string name="post_vault">The Credential Vault on %1$s can’t be reached right now. Your message will start when it’s back.</string>
+    <string name="post_waiting_vault">Waiting for the Credential Vault</string>
+    <string name="post_waiting_restore">Waiting for this chat to come back</string>
+    <string name="post_waiting_asleep">This waits until %1$s wakes up.</string>
     <string name="post_hub">Waiting for the hub</string>
     <string name="post_taken_waits">%1$s has it and gives it to %2$s as soon as it can.</string>
 
@@ -820,6 +823,7 @@
     <string name="stop_no_account">No AI account may be used for this Fonso.</string>
     <string name="stop_vault">The Credential Vault on %1$s couldn’t be reached in time. Nothing ran. Send again sends the same words as a new message.</string>
     <string name="stop_restarted">%1$s was restarting and didn’t come back in time.</string>
+    <string name="stop_was_moving">The Fonso was moving, so this wasn’t sent.</string>
     <string name="stop_host_file">The Fonso’s host can’t read a file in this message.</string>
     <string name="stop_host_setup">The Fonso’s host isn’t set up correctly.</string>
     <string name="stop_host_version">The Fonso’s host runs a version that isn’t supported.</string>
@@ -871,6 +875,14 @@
     <string name="chat_archived">This Fonso is archived, so its chat can’t be read here.</string>
     <string name="chat_too_old">Update CortexKit on %1$s to read this chat.</string>
     <string name="chat_unlocking">This chat is still unlocking after a restart. It tries again by itself.</string>
+    <string name="chat_not_backed_up">This chat’s messages are missing on this computer, and the backup doesn’t hold them.</string>
+    <string name="chat_restore_underway">This chat is being brought back from the backup.</string>
+    <string name="chat_restore_needs_folder">This chat comes back once its folder is chosen on this computer.</string>
+    <string name="chat_restore_needs_folder_at">This chat comes back once its folder is chosen on this computer. It was “%1$s”.</string>
+    <string name="chat_restore_still_used">The computer that the backup is from still uses this chat. It comes back here a few minutes after CortexKit stops there.</string>
+    <string name="chat_restore_failing">This chat couldn’t be brought back from the backup yet. CortexKit keeps trying.</string>
+    <string name="chat_restore_needs_owner">This chat can be read here, but nobody on this computer answers for its account yet.</string>
+    <string name="chat_transcript_not_paired">This transcript can’t be opened from this phone.</string>
     <string name="chat_not_kept">This chat isn’t available on %1$s.</string>
     <string name="chat_not_allowed">%1$s doesn’t let this phone read this chat.</string>
     <string name="chat_busy">%1$s is busy right now, so this chat can’t be read. It tries again by itself.</string>
@@ -3304,6 +3316,7 @@
     <string name="flow_current_version">Current version</string>
     <string name="flow_version_label">Version</string>
     <string name="flow_daily">Daily at %1$s</string>
+    <string name="flow_weekly">Every %1$s at %2$s</string>
     <string name="flow_weekdays">Weekdays at %1$s</string>
     <string name="flow_in_zone">%1$s (%2$s)</string>
     <string name="flow_every_second">Every second</string>
@@ -3969,6 +3982,7 @@
     <string name="secret_service_asking">Asking %1$s what this service needs…</string>
     <string name="secret_service_get">Get a key</string>
     <string name="secret_service_saved">Saved on %1$s.</string>
+    <string name="secret_service_media_choice">Voice and media can’t use this key until you allow it on the computer.</string>
     <string name="secret_trouble_name">A secret’s name must start with a letter or digit and use only letters, digits, dots, underscores and hyphens.</string>
     <string name="secret_trouble_name_long">A secret’s name can be at most %1$d characters long.</string>
     <string name="secret_trouble_name_taken">There is already a secret called %1$s. Choose another name.</string>
@@ -5219,6 +5233,8 @@
     <string name="voice_word_list_refused">%1$s didn’t say where your voice may go, so nothing was sent.</string>
     <string name="voice_no_engine">%1$s has no engine for voice messages. Add a key for one there.</string>
     <string name="voice_no_engine_for_this">No transcription engine can handle this recording.</string>
+    <string name="voice_language_not_supported">The speech model doesn’t know %1$s.</string>
+    <string name="voice_this_language">this language</string>
     <string name="voice_not_answering">%1$s isn’t answering.</string>
     <string name="voice_not_paired">This phone isn’t paired with %1$s anymore.</string>
     <string name="voice_not_offered">%1$s can’t turn voice messages into text yet. Update CortexKit there.</string>

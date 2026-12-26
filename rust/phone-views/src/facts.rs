@@ -501,7 +501,7 @@ fn small(number: u64) -> u32 {
 }
 
 /// The strongest hold in force. A computer sends a change when one ends, so the phone's clock has no say in it.
-fn quiet(row: &FleetRow) -> Option<Quiet> {
+pub(crate) fn quiet(row: &FleetRow) -> Option<Quiet> {
     let held = row
         .holds
         .iter()

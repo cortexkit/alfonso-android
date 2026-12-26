@@ -30,33 +30,38 @@ public final class InDisplaySource extends Table {
   public String text() { int o = __offset(4); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer textAsByteBuffer() { return __vector_as_bytebuffer(4, 1); }
   public ByteBuffer textInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 4, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InWordsWritten written() { return written(new io.cortexkit.alfonso.bridge.flat.InWordsWritten()); }
+  public io.cortexkit.alfonso.bridge.flat.InWordsWritten written(io.cortexkit.alfonso.bridge.flat.InWordsWritten obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InDisplaySourceKind kind() { return kind(new io.cortexkit.alfonso.bridge.flat.InDisplaySourceKind()); }
-  public io.cortexkit.alfonso.bridge.flat.InDisplaySourceKind kind(io.cortexkit.alfonso.bridge.flat.InDisplaySourceKind obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public boolean folds() { int o = __offset(8); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public long leftOut() { int o = __offset(10); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
+  public io.cortexkit.alfonso.bridge.flat.InDisplaySourceKind kind(io.cortexkit.alfonso.bridge.flat.InDisplaySourceKind obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean folds() { int o = __offset(10); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public long leftOut() { int o = __offset(12); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
 
   public static int createInDisplaySource(FlatBufferBuilder builder,
       int textOffset,
+      int writtenOffset,
       int kindOffset,
       boolean folds,
       long leftOut) {
-    builder.startTable(4);
+    builder.startTable(5);
     InDisplaySource.addLeftOut(builder, leftOut);
     InDisplaySource.addKind(builder, kindOffset);
+    InDisplaySource.addWritten(builder, writtenOffset);
     InDisplaySource.addText(builder, textOffset);
     InDisplaySource.addFolds(builder, folds);
     return InDisplaySource.endInDisplaySource(builder);
   }
 
-  public static void startInDisplaySource(FlatBufferBuilder builder) { builder.startTable(4); }
+  public static void startInDisplaySource(FlatBufferBuilder builder) { builder.startTable(5); }
   public static void addText(FlatBufferBuilder builder, int textOffset) { builder.addOffset(0, textOffset, 0); }
-  public static void addKind(FlatBufferBuilder builder, int kindOffset) { builder.addOffset(1, kindOffset, 0); }
-  public static void addFolds(FlatBufferBuilder builder, boolean folds) { builder.addBoolean(2, folds, false); }
-  public static void addLeftOut(FlatBufferBuilder builder, long leftOut) { builder.addInt(3, (int) leftOut, (int) 0L); }
+  public static void addWritten(FlatBufferBuilder builder, int writtenOffset) { builder.addOffset(1, writtenOffset, 0); }
+  public static void addKind(FlatBufferBuilder builder, int kindOffset) { builder.addOffset(2, kindOffset, 0); }
+  public static void addFolds(FlatBufferBuilder builder, boolean folds) { builder.addBoolean(3, folds, false); }
+  public static void addLeftOut(FlatBufferBuilder builder, long leftOut) { builder.addInt(4, (int) leftOut, (int) 0L); }
   public static int endInDisplaySource(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // text
-    builder.required(o, 6);  // kind
+    builder.required(o, 8);  // kind
     return o;
   }
 

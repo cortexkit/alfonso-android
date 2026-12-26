@@ -1,5 +1,7 @@
 //! Names of providers, plans and accounts. They're names and not sentences, so they're the same in every language.
 
+use std::sync::Arc;
+
 /// "claude-console" is "Claude Console". Usage Limits' own program names the providers the same way.
 pub(crate) fn of_provider(id: &str) -> String {
     let words = id.split('-').filter(|word| !word.is_empty());
@@ -30,6 +32,14 @@ pub(crate) fn of_account(
 /// The text without the space around it, if there is one.
 pub(crate) fn text(text: &str) -> Option<&str> {
     Some(text.trim()).filter(|text| !text.is_empty())
+}
+
+/// At most so many characters of a text. A cut one says so with its last character.
+pub(crate) fn cut(text: &str, most: usize) -> Arc<str> {
+    match text.char_indices().nth(most) {
+        Some((end, _)) => format!("{}…", &text[..end]).into(),
+        None => text.into(),
+    }
 }
 
 fn is_a_uuid(id: &str) -> bool {

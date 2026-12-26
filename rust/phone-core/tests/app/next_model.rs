@@ -114,6 +114,15 @@ fn the_open_chat_says_the_model_and_only_when_its_another_one() {
     world.run(2 * SECOND);
     let last = all().pop().flatten().expect("the other chat says one, too");
     assert_eq!((&last.0, &*last.1.model), (&ids[1], "terra"));
+    // The transcript of a work has a model, too, and nobody chooses the next one there.
+    let work = world.gives_work(&ids[0]);
+    world.in_the_work(&work, |chat| {
+        let its = json!({"provider": "openai", "model": "luna"});
+        chat.says.insert("model".to_owned(), its);
+    });
+    world.opens_the_work(&work);
+    world.run(2 * SECOND);
+    assert_eq!(all().last(), Some(&None));
     world.command(Kind::Show(View::Home));
     world.run(SECOND);
     assert_eq!(all().last(), Some(&None));

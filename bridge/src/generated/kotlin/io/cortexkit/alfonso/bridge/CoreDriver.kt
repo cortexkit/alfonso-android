@@ -1,6 +1,8 @@
 // Made by rust/phone-mirror from rust/phone-core/src/driver.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge
 
+import io.cortexkit.alfonso.bridge.join.ProxyTrouble
+
 /** Why the phone can't get a connection to its account's service any more, although it still belongs to the account. */
 sealed interface AccountTrouble {
     /** The service doesn't take the phone's token any more and gives no new one. The person has to sign in again. */
@@ -32,24 +34,6 @@ sealed interface AccountTrouble {
      * past the proxy.
      */
     data class Proxy(val why: ProxyTrouble) : AccountTrouble
-}
-
-/** What is wrong with the proxy of the network. */
-enum class ProxyTrouble {
-    /** It can't be reached or says nothing, or it can't be trusted itself. */
-    NoAnswer,
-
-    /** It answers, and doesn't let the phone through to the account's service. */
-    Refuses,
-
-    /** It wants a name and a password, and has none or not the right ones. */
-    WantsSignIn,
-
-    /**
-     * What is set as the proxy is of no use: an address that can't be understood, a kind that isn't supported, or
-     * something that doesn't answer as a proxy does.
-     */
-    CannotBeUsed,
 }
 
 /** What Android gives for a proof. */

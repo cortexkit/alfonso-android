@@ -85,6 +85,10 @@ impl Top {
         self.by_key.contains_key(key)
     }
 
+    pub(crate) fn keys(&self) -> impl Iterator<Item = &WorkKey> {
+        self.by_key.keys()
+    }
+
     pub(crate) fn get(&self, key: &WorkKey) -> Option<&(Listed, Arc<Work>)> {
         self.by_key.get(key)
     }

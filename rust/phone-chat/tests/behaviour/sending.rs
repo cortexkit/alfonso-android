@@ -701,8 +701,8 @@ fn takes_over(world: &mut World, new_id: Option<&str>) {
 fn a_refused_message_of_another_device_says_why_and_what_can_be_done() {
     use OnRefused::{ChooseModel, Delete, Edit, SendAgain};
     use serde_json::json;
-    let luna = json!({"provider": "openai-platform", "model": "gpt-6-luna"});
-    let gone = |code: &str| json!({"reason": "error", "runnerCode": code, "detail": luna});
+    // Chat Views has no recording yet of a held message ending with just the model runner's code.
+    let gone = |code: &str| json!({"reason": "error", "runnerCode": code});
     let folder = json!({
         "reason": "runner_refused", "runnerCode": "invalid_params", "cause": "workdir_missing",
     });
@@ -772,6 +772,80 @@ fn a_refused_message_of_another_device_says_why_and_what_can_be_done() {
     world.run(500);
     assert_eq!(person(&world).offers, []);
     assert_eq!(person(&world).id, None);
+}
+
+/// Another device has sent these words, they couldn't be delivered, and the list has the first ten bytes of them.
+fn cut_elsewhere(text: &str, piece: usize) -> World {
+    let mut world = world(asks_and_answers);
+    world.write(|chat| {
+        (chat.sends.shows_at_most, chat.sends.piece) = (Some(10), Some(piece));
+        chat.takes(&serde_json::json!({"clientMessageId": "other", "text": text}));
+        assert!(chat.gives_up());
+    });
+    world
+}
+
+/// "Edit" would put the beginning into the field, and the rest would be nowhere any more.
+#[test]
+fn a_long_refused_message_of_another_device_is_offered_once_all_of_it_is_there() {
+    let text = "w3 and a very long story about a garden";
+    let mut world = cut_elsewhere(text, 12);
+    world.link(STUDIO).delay = 200;
+    let mut offers = Vec::new();
+    for _ in 0..200 {
+        world.run(20);
+        if world.phone.screen.rows.len() < 3 {
+            continue;
+        }
+        let person = person(&world);
+        let id = person.id.clone().expect("it can be deleted");
+        let words = world.phone.chats.refused_elsewhere(&id);
+        let is_offered = person.offers.contains(&OnRefused::Edit);
+        assert_eq!(is_offered, person.offers.contains(&OnRefused::SendAgain));
+        assert!(!is_offered || words.is_some(), "never without the words");
+        assert!(words.is_none_or(|words| words.text == text), "never cut");
+        offers.push(is_offered);
+    }
+    assert_eq!((offers.first(), offers.last()), (Some(&false), Some(&true)));
+    let pieces = world
+        .asked
+        .iter()
+        .filter(|(_, params)| params["text"] == "other");
+    let from: Vec<_> = pieces.map(|(_, params)| params["from"].as_u64()).collect();
+    assert_eq!(from, [Some(10), Some(22), Some(34)]);
+
+    takes_over(&mut world, Some("again"));
+    world.run(10_000);
+    let chat = world.studio().chat();
+    let sent = &chat.sends.waiting[0];
+    assert_eq!((sent.id.as_str(), sent.text.as_str()), ("again", text));
+}
+
+#[test]
+fn the_rest_of_a_refused_message_is_read_only_while_its_row_is_on_the_screen() {
+    let mut its = Chat::new("ses", "one");
+    its.fill(40, || "some words".into());
+    let mut world = World::new(Computer::with(its));
+    let key = world.studio().chat().key.clone();
+    world.lives(STUDIO, &key);
+    world.open(Aim::Usual);
+    world.run(1_000);
+    world.sees(0, 3, false);
+    world.write(|chat| {
+        chat.sends.shows_at_most = Some(4);
+        chat.takes(&serde_json::json!({"clientMessageId": "other", "text": "a long story"}));
+        assert!(chat.gives_up());
+    });
+    world.run(5_000);
+    let is_read = |world: &World| {
+        let mut asked = world.asked.iter();
+        asked.any(|(_, params)| params["text"] == "other")
+    };
+    assert!(!is_read(&world));
+    let last = world.phone.screen.rows.len() - 1;
+    world.sees(last - 3, last, true);
+    world.run(1_000);
+    assert!(is_read(&world));
 }
 
 #[test]
@@ -894,6 +968,17 @@ fn a_message_of_this_phone_leads_to_the_models_when_its_model_is_gone() {
     world.run(500);
     let own = own(&world);
     assert!(own.offers_models && own.offers.send_again && own.offers.edit && own.offers.delete);
+    assert!(matches!(
+        &own.state,
+        chat_outbox::State::Stopped {
+            why: chat_outbox::Why::ModelGone {
+                provider: None,
+                model: None,
+                ..
+            },
+            ..
+        }
+    ));
 }
 
 #[test]

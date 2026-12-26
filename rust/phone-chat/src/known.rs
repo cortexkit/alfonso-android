@@ -1,4 +1,4 @@
-//! What other services know and a chat's rows name: names of Fonsos, and how asks stand.
+//! What other services know and a chat's rows name: names of Fonsos, and how questions stand.
 
 use std::cell::RefCell;
 use std::collections::{BTreeSet, HashMap};
@@ -7,17 +7,19 @@ use std::sync::Arc;
 use alfonso_chat::ask_calls::Standing;
 use alfonso_chat::context::MessageState;
 use alfonso_chat::list::thing::Outside;
+use alfonso_chat::rows::tools::AskTo;
 use serde_json::Value;
 
-use crate::events::Unknown;
+use crate::events::{OfAWork, Unknown};
 use crate::facts::NamedFonso;
+use crate::questions::Questions;
 
 /// Everything that was told so far, and what the rows have asked for in vain. It belongs to all chats.
 #[derive(Debug, Default)]
 pub(crate) struct Known {
     /// It's shared with the page of a step, which names the Fonsos that its call is about.
     names: Arc<HashMap<String, String>>,
-    asks: HashMap<String, Standing>,
+    pub questions: Questions,
     missing: RefCell<BTreeSet<Unknown>>,
 }
 
@@ -56,15 +58,18 @@ impl Known {
         !self.missing.borrow().is_empty()
     }
 
-    pub fn ask(&mut self, ask: String, standing: Standing) -> bool {
-        let is_new = self.asks.get(&ask) != Some(&standing);
-        self.asks.insert(ask, standing);
-        is_new
-    }
-
     /// What to call the Fonso whose page it is.
     pub fn speaker(&self, page: &str) -> &str {
         self.names.get(page).map_or("Fonso", String::as_str)
+    }
+
+    /// Whom the questions of a chat go to. A Fonso asks the person, and somebody who works for it asks the Fonso.
+    pub fn ask_to(&self, work: Option<&OfAWork>) -> AskTo {
+        let Some(work) = work else {
+            return AskTo::Person;
+        };
+        let name = self.names.get(&work.fonso);
+        name.map_or(AskTo::UnknownFonso, |name| AskTo::Fonso(name.clone()))
     }
 
     /// What the rows have named since the last call and nobody has told.
@@ -87,10 +92,14 @@ impl Outside for Known {
     }
 
     fn standing(&self, ask: &str) -> Standing {
-        self.asks.get(ask).cloned().unwrap_or_else(|| {
+        self.questions.standing(ask).unwrap_or_else(|| {
             self.miss(Unknown::Ask(ask.to_owned()));
             Standing::Checking
         })
+    }
+
+    fn over(&self, ask: &str) {
+        self.questions.is_over(ask);
     }
 
     fn mark(&self, _message: &str) -> Option<&MessageState> {

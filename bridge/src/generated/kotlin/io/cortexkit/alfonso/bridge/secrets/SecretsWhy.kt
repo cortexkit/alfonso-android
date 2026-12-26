@@ -84,6 +84,12 @@ sealed interface Why {
     /** The computer doesn't share its secrets with the others at the moment. */
     data object SyncOff : Why
 
+    /** Sharing is switched off. Say the vault's plain text, if it gave one, and don't offer to try again. */
+    data class SyncDisabled(
+        /** The vault's sentence, without control characters or markup interpretation. */
+        val message: String?,
+    ) : Why
+
     /**
      * A newer CortexKit on another computer has changed the secret in a way that this one can't read. It needs an
      * update.

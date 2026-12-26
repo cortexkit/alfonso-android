@@ -81,6 +81,12 @@ impl World {
         time: Millis,
     ) {
         assert!(self.ever_changed.insert(number), "a number came twice");
+        if matches!(
+            call.operation,
+            "dnd.clear" | "session.enqueue_user_message" | "session.send"
+        ) {
+            self.writer.handoffs.push(call.operation);
+        }
         self.watch_what_leaves(at, &call);
         self.a_run_leaves(number, at, &call);
         // The phone tells each new session by itself which key signs for it. That's nothing that the person has done.

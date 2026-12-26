@@ -116,6 +116,14 @@ impl Meeting {
         self.views.post_for_copy(room, seq)
     }
 
+    pub fn sent_for_copy(
+        &self,
+        room: &RoomId,
+        command: &chat_outbox::MessageId,
+    ) -> Option<(&phone_words::Written, HashMap<String, Named>)> {
+        self.views.sent_for_copy(room, command)
+    }
+
     /// The paired computer whose machine has this id, only for where something is.
     pub fn computer_with_machine(&self, id: &str) -> Option<ComputerKey> {
         self.views.computer_with_machine(id)

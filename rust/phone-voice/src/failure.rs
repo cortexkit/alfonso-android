@@ -30,7 +30,7 @@ pub enum Why {
     ModelListUnchecked,
     /// There is no list of models just now.
     ModelListMissing,
-    /// A setting keeps speech on the person's own devices, and the computer has no engine of its own.
+    /// A setting keeps speech on the person's own devices, and none of their computers has offered an engine of its own.
     StaysOnDevices,
     /// The computer has said that it doesn't give the word list, so nobody knows where the speech may go.
     WordListRefused,
@@ -38,6 +38,11 @@ pub enum Why {
     NoEngine,
     /// There are engines, and none of them takes this recording.
     NoEngineForThis,
+    /// The speech model doesn't know the language that was spoken.
+    LanguageNotSupported {
+        /// A language tag, if the computer has given one the app can use.
+        language: Option<String>,
+    },
     /// The computer isn't there, or it doesn't answer.
     NotAnswering,
     /// The computer isn't paired any more, and nobody can ask it what became of the recording.
@@ -90,7 +95,14 @@ impl Failure {
             ("engine_unavailable", Some("catalog_withdrawn")) => Why::ModelListWithdrawn,
             ("engine_unavailable", Some("catalog_unchecked")) => Why::ModelListUnchecked,
             ("engine_unavailable", Some("catalog_unavailable")) => Why::ModelListMissing,
+            ("engine_unavailable", Some("model_not_installed")) | ("model_not_installed", _) => {
+                Why::NoEngine
+            }
             ("engine_empty_result", _) => Why::NothingSaid,
+            ("language_not_supported", _) => Why::LanguageNotSupported {
+                language: refusal.language.clone(),
+            },
+            ("job_cancelled" | "job_canceled", _) => Why::Ended,
             ("privacy_local_only", _) => Why::StaysOnDevices,
             ("no_route", Some("missing_capability")) => Why::NoEngineForThis,
             ("no_route", _) => Why::NoEngine,
@@ -104,6 +116,33 @@ impl Failure {
             why,
             code: Some(code.clone()),
         }
+    }
+
+    /// Another engine could still do it.
+    pub(crate) fn is_engine_fault(&self) -> bool {
+        let code = self.code.as_deref().unwrap_or_default();
+        match self.why {
+            Why::LanguageNotSupported { .. } | Why::NoEngine | Why::NoEngineForThis => true,
+            Why::Refused => {
+                !is_about_the_file(code)
+                    && !matches!(
+                        code,
+                        // A choice that has run out, an account that may not, and requests that every engine would refuse.
+                        "unknown_decision"
+                            | "account_not_authorized"
+                            | "invalid_params"
+                            | "client_job_id_reuse"
+                    )
+            }
+            _ => false,
+        }
+    }
+
+    pub(crate) fn is_no_choice(&self) -> bool {
+        matches!(
+            self.why,
+            Why::NoEngine | Why::NoEngineForThis | Why::StaysOnDevices
+        )
     }
 }
 
@@ -123,5 +162,17 @@ pub(crate) fn is_not_offered(code: &str) -> bool {
             | "forbidden"
             | "consumer_not_owned"
             | "unknown_consumer"
+    )
+}
+
+/// The computer hasn't got the file, or not all of it. It gives up old ones when it's short of space.
+pub(crate) fn is_about_the_file(code: &str) -> bool {
+    matches!(
+        code,
+        "unknown_object"
+            | "object_mismatch"
+            | "upload_not_committed"
+            | "upload_gone"
+            | "unknown_upload"
     )
 }

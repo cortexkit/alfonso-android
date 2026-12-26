@@ -68,6 +68,22 @@ fn the_list_alone_makes_a_first_page() {
 }
 
 #[test]
+fn a_recorded_project_id_without_a_name_still_reaches_the_team_page() {
+    let sample: Value = serde_json::from_str(include_str!(
+        "../../fixtures/agent-details-v1/project-report.json"
+    ))
+    .unwrap();
+    let mut phone = opened(vec![fonso(FAY, &json!({}))]);
+    let result = &sample["reply"]["result"];
+    phone.answers("agent.details", result);
+    assert_eq!(
+        phone.page().team.project_id.as_deref(),
+        Some("project-reef")
+    );
+    assert_eq!(phone.page().team.project, None);
+}
+
+#[test]
 fn what_the_details_leave_out_is_over() {
     let link = json!({"agent_id": "ag_wim", "name": "Wim"});
     let mut fonsos = crew();

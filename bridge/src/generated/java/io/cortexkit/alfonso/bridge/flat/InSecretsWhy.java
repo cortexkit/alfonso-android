@@ -31,28 +31,34 @@ public final class InSecretsWhy extends Table {
   public int noChanges() { int o = __offset(6); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
   public io.cortexkit.alfonso.bridge.flat.InSecretsValueTrouble valueTrouble() { return valueTrouble(new io.cortexkit.alfonso.bridge.flat.InSecretsValueTrouble()); }
   public io.cortexkit.alfonso.bridge.flat.InSecretsValueTrouble valueTrouble(io.cortexkit.alfonso.bridge.flat.InSecretsValueTrouble obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public String text() { int o = __offset(10); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer textAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
-  public ByteBuffer textInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
+  public String message() { int o = __offset(10); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer messageAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
+  public ByteBuffer messageInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
+  public String text() { int o = __offset(12); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer textAsByteBuffer() { return __vector_as_bytebuffer(12, 1); }
+  public ByteBuffer textInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 12, 1); }
 
   public static int createInSecretsWhy(FlatBufferBuilder builder,
       int variant,
       int noChanges,
       int valueTroubleOffset,
+      int messageOffset,
       int textOffset) {
-    builder.startTable(4);
+    builder.startTable(5);
     InSecretsWhy.addText(builder, textOffset);
+    InSecretsWhy.addMessage(builder, messageOffset);
     InSecretsWhy.addValueTrouble(builder, valueTroubleOffset);
     InSecretsWhy.addNoChanges(builder, noChanges);
     InSecretsWhy.addVariant(builder, variant);
     return InSecretsWhy.endInSecretsWhy(builder);
   }
 
-  public static void startInSecretsWhy(FlatBufferBuilder builder) { builder.startTable(4); }
+  public static void startInSecretsWhy(FlatBufferBuilder builder) { builder.startTable(5); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addNoChanges(FlatBufferBuilder builder, int noChanges) { builder.addByte(1, (byte) noChanges, (byte) 0); }
   public static void addValueTrouble(FlatBufferBuilder builder, int valueTroubleOffset) { builder.addOffset(2, valueTroubleOffset, 0); }
-  public static void addText(FlatBufferBuilder builder, int textOffset) { builder.addOffset(3, textOffset, 0); }
+  public static void addMessage(FlatBufferBuilder builder, int messageOffset) { builder.addOffset(3, messageOffset, 0); }
+  public static void addText(FlatBufferBuilder builder, int textOffset) { builder.addOffset(4, textOffset, 0); }
   public static int endInSecretsWhy(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

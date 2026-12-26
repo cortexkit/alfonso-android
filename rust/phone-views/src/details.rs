@@ -6,7 +6,7 @@
 //! Nothing of it goes to the disk: it's looked at seldom, and it costs one reading.
 
 use std::{
-    collections::{BTreeMap, HashMap},
+    collections::{BTreeMap, BTreeSet, HashMap},
     mem,
     sync::Arc,
 };
@@ -37,6 +37,10 @@ const FAILS_FOR: Millis = 10_000;
 /// While the page is shown it's read once a minute. A page that is older than that and what a slow answer takes says how old it
 /// is.
 const FRESH_FOR: Millis = 90_000;
+
+/// For the page of a call that names a work, a history isn't read again before this time is over, whatever the last reading has brought. With
+/// the arrows somebody walks through ten such calls in a few seconds.
+const WILL_DO_FOR: Millis = 60_000;
 
 /// What a computer says to a question that it can't make sense of.
 const NOT_UNDERSTOOD: &str = "invalid_request";
@@ -255,6 +259,9 @@ pub enum OnDetails {
     Choose(Option<WorkKind>),
     /// Open the card of this work, or close it with `None`.
     Card(Option<WorkKey>),
+    /// Open the card of the work with this id. It's for whoever comes from the page of a call, which knows nothing more of the work. The card
+    /// opens as soon as the work is there, unless the person opens another one before.
+    Work(String),
 }
 
 /// What the row of the fleet says that touches a history: its board, its open questions, and its running work.
@@ -295,6 +302,10 @@ struct History {
     /// Since when readings fail, on the clock that only runs forward, and whether something came each time.
     failing: Option<(Millis, bool)>,
     refused: bool,
+    /// When it was last asked for only because of its [works](Self::works), on the clock that only runs forward.
+    asked_for_works: Option<Millis>,
+    /// The ids of the works that have a card. The `Arc` is replaced only when these ids change, so a caller can compare the pointer.
+    works: Arc<BTreeSet<String>>,
 }
 
 impl History {
@@ -309,6 +320,16 @@ impl History {
             sign: None,
             failing: None,
             refused: false,
+            asked_for_works: None,
+            works: Arc::default(),
+        }
+    }
+
+    fn look_at_the_works(&mut self) {
+        let works = self.details.works().map(|key| key.id.to_string());
+        let works: BTreeSet<String> = works.collect();
+        if works != *self.works {
+            self.works = Arc::new(works);
         }
     }
 
@@ -339,6 +360,7 @@ impl History {
             self.failing = None;
             self.refused = false;
             self.sign = None;
+            self.asked_for_works = None;
         }
     }
 
@@ -371,6 +393,16 @@ impl Histories {
 
     /// The page of this Fonso is shown from now on.
     pub(crate) fn show(&mut self, fonso: &FonsoId, holder: Option<&ComputerKey>) {
+        self.takes_up(fonso, holder);
+        // The page says after ten seconds of failing that nothing comes. They begin when the person opens it, and not with a reading that
+        // failed while nobody looked.
+        if let Some(history) = self.find(fonso) {
+            history.failing = None;
+        }
+    }
+
+    /// The history of this Fonso is the one that was needed last.
+    fn takes_up(&mut self, fonso: &FonsoId, holder: Option<&ComputerKey>) {
         let place = (self.all.iter()).position(|its| its.details.fonso() == fonso);
         let mut history = match place {
             Some(place) => self.all.remove(place),
@@ -382,8 +414,6 @@ impl Histories {
         if let Some(holder) = holder {
             history.is_on(holder);
         }
-        // Whatever failed while nobody looked, the ten seconds are those of the person.
-        history.failing = None;
         self.all.push(history);
         if self.all.len() > KEPT {
             self.all.remove(0);
@@ -433,6 +463,33 @@ impl Histories {
         history.ask(request, true, now)
     }
 
+    /// The ids of the works that the page of this Fonso could show a card of.
+    pub(crate) fn works(&self, fonso: &FonsoId) -> Option<&Arc<BTreeSet<String>>> {
+        let mut all = self.all.iter();
+        Some(&all.find(|its| its.details.fonso() == fonso)?.works)
+    }
+
+    /// The question for the newest page, because somebody has to know these ids who doesn't show it. `None` as long as what was asked or read
+    /// last will do.
+    pub(crate) fn for_the_works(
+        &mut self,
+        fonso: &FonsoId,
+        computer: &ComputerKey,
+        fonsos: &[FonsoRow<Facts>],
+        now: Now,
+    ) -> Option<HistoryAsk> {
+        self.takes_up(fonso, Some(computer));
+        let history = self.find(fonso)?;
+        let read = history.read.filter(|_| !history.has_moved);
+        let read = read.map(|read| read.steady);
+        let last = read.max(history.asked_for_works);
+        if last.is_some_and(|last| now.steady < last.saturating_add(WILL_DO_FOR)) {
+            return None;
+        }
+        history.asked_for_works = Some(now.steady);
+        self.newest(fonso, computer, fonsos, now)
+    }
+
     /// Whether the row of the fleet says something else than when the newest page was last asked for.
     pub(crate) fn is_outdated(&self, fonso: &FonsoId, fonsos: &[FonsoRow<Facts>]) -> bool {
         let history = (self.all.iter()).find(|its| its.details.fonso() == fonso);
@@ -461,6 +518,7 @@ impl Histories {
         let said = match news {
             HistoryNews::Answer(body) => match history.details.answered(asked.id, &body, habits) {
                 Ok(_) => {
+                    history.look_at_the_works();
                     if asked.is_newest {
                         let is_newer = history.read.is_none_or(|read| read.steady <= at.steady);
                         if is_newer || history.has_moved {
@@ -534,6 +592,7 @@ impl Histories {
             Wanted::Kind(kind) => (details.choose(kind, &habits)?, true),
             Wanted::Request(key) => (details.whole_request(key)?, false),
         };
+        history.look_at_the_works();
         history.ask(request, is_newest, now)
     }
 }
@@ -553,6 +612,8 @@ pub(crate) struct DetailsPage {
     timeline: Page<EventLine, ()>,
     /// The work whose card is open.
     card: Option<WorkKey>,
+    /// The id of the work whose card is to be opened as soon as it's there.
+    awaited: Option<String>,
     /// The lists have to be made anew.
     pub is_stale: bool,
     /// What came with them.
@@ -570,6 +631,7 @@ impl DetailsPage {
             closed: Page::new(()),
             timeline: Page::new(()),
             card: None,
+            awaited: None,
             is_stale: true,
             beside: Default::default(),
             shells_offered: None,
@@ -599,12 +661,33 @@ impl DetailsPage {
             OnDetails::ReadAnew => return None,
             OnDetails::Older(tab) => Wanted::Older(*tab),
             OnDetails::Choose(kind) => Wanted::Kind(kind.clone()),
+            OnDetails::Work(id) => {
+                self.awaited = Some(id.clone());
+                return self.opens_the_awaited(histories, now);
+            }
             OnDetails::Card(card) => {
+                self.awaited = None;
                 self.card.clone_from(card);
                 Wanted::Request(card.as_ref()?)
             }
         };
         histories.does(&self.fonso, what, now)
+    }
+
+    /// Opens the card that somebody waits for, if its work is there now. Gives what has to be asked for it.
+    pub(crate) fn opens_the_awaited(
+        &mut self,
+        histories: &mut Histories,
+        now: Now,
+    ) -> Option<HistoryAsk> {
+        let id = self.awaited.as_deref()?;
+        let key = {
+            let mut works = histories.find(&self.fonso)?.details.works();
+            works.find(|key| *key.id == *id)?.clone()
+        };
+        self.awaited = None;
+        self.card = Some(key.clone());
+        histories.does(&self.fonso, Wanted::Request(&key), now)
     }
 
     /// Whether something on the page is due although nothing has happened.

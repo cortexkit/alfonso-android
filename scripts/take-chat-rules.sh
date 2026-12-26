@@ -10,8 +10,9 @@
 # from its own repository. It may be newer there than the one that the rules were written for, if its owner says that nothing
 # in its interface has changed.
 #
-# The third one says what the page of a tool's call shows (`occipital-call-view` of Chat Views), also until it's published. It has
-# nothing to do with the two others, so it's taken alone. Its sample calls come along as fixtures of `phone-display`, because our
+# The third one says what the page of a tool's call shows (`occipital-call-view` of Chat Views), also until it's published. The
+# chat takes the words of a call's row from it. It's taken alone, always from its own repository, and has to be at least as
+# new as the copy that Alfonso for computers has at that commit: compare `src` there. Its sample calls come along as fixtures of `phone-display`, because our
 # pages are made from them, too.
 #
 #   scripts/take-chat-rules.sh <commit of alfonso-desktop> [<commit of occipital>]
@@ -155,6 +156,8 @@ def dependency(name, own):
         own = base | own | ({"features": features} if features else {})
     if own.get("path") == "crates/chat-list-draft":
         own["path"] = "../occipital-chat-list"
+    if own.get("path") == "crates/call-view":
+        own["path"] = "../occipital-call-view"
     return name + " = { " + ", ".join(f"{key} = {value(each)}" for key, each in own.items()) + " }"
 
 

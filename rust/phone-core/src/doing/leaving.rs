@@ -99,6 +99,7 @@ impl Doing {
         // Those that were there only for what waits are there for everybody now.
         self.hears_of_the_sessions(now);
         self.fonsos_were_seen(now);
+        self.tell_outbox(chat_outbox::Event::Opened, now);
         self.looks_at_the_card_again(now);
         self.questions_front(now);
         self.notes_front(now);

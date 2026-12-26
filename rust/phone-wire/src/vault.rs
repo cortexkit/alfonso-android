@@ -5,7 +5,9 @@
 //! here. A call that never got as far as the vault, or that it can't read at all, is refused in place of an answer, and then
 //! there is only a code. [`VaultCode`] has the words of both.
 
-use serde::{Deserialize, Serialize};
+use std::fmt;
+
+use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::value::RawValue;
 
 use crate::answer::{Fields, Unexpected, body, object};
@@ -69,6 +71,8 @@ open_words! {
         NotFound => "not_found",
         /// The person has switched off that phones may use the vault.
         PhoneAccessOff => "phone_access_off",
+        /// The vault isn't ready to share keys or sign-ins.
+        SyncNotReady => "sync_not_ready",
         /// Using saved passwords for programs is switched off.
         LocalProgramsDisabled => "secret_local_programs_disabled",
         /// The secrets are kept on another computer.
@@ -105,12 +109,63 @@ open_words! {
 }
 
 /// Why a vault has refused a whole call.
-#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[derive(Clone, PartialEq, Eq, Deserialize)]
 pub struct VaultRefusal {
     /// The code.
     pub code: VaultCode,
     /// What can be done about it. `None` when the vault doesn't say.
     pub class: Option<RefusalClass>,
+    /// The vault's more specific reason, if it gave one.
+    pub reason: Option<String>,
+    /// The vault's words for the person, cleaned and limited as plain text.
+    #[serde(default, deserialize_with = "read_sentence")]
+    pub message: Option<String>,
+}
+
+impl fmt::Debug for VaultRefusal {
+    fn fmt(&self, out: &mut fmt::Formatter<'_>) -> fmt::Result {
+        // The extra members are not for the record: the vault can put any text in them.
+        out.debug_struct("VaultRefusal")
+            .field("code", &self.code)
+            .field("class", &self.class)
+            .finish_non_exhaustive()
+    }
+}
+
+fn read_sentence<'de, D: Deserializer<'de>>(from: D) -> Result<Option<String>, D::Error> {
+    Ok(Option::<String>::deserialize(from)?
+        .as_deref()
+        .and_then(vault_sentence))
+}
+
+/// A vault's sentence for the person, never a log entry or markup.
+pub fn vault_sentence(text: &str) -> Option<String> {
+    const MOST: usize = 500;
+    let mut chars = text.trim().chars();
+    let mut line: String = chars.by_ref().take(MOST).map(|ch| {
+        if ch.is_control() || matches!(ch, '\u{61c}' | '\u{200e}' | '\u{200f}' | '\u{2028}'..='\u{202e}' | '\u{2066}'..='\u{2069}') {
+            ' '
+        } else {
+            ch
+        }
+    }).collect();
+    if line.trim().is_empty() {
+        return None;
+    }
+    if chars.next().is_some() {
+        line.push('…');
+    }
+    Some(line)
+}
+
+/// Whether sharing is switched off, rather than temporarily unavailable.
+pub fn vault_sync_is_off(code: &str, class: Option<&str>, reason: Option<&str>) -> bool {
+    code == "sync_not_ready"
+        && class == Some("permanent")
+        && matches!(
+            reason,
+            Some("secrets_sync_off" | "login_sharing_off" | "member_mapping_off")
+        )
 }
 
 /// What a vault has answered: what was asked for, or a refusal of all of it.

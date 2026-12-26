@@ -12,11 +12,7 @@ use sha2::{Digest, Sha256};
 use crate::said;
 use crate::support::{Phone, SECOND, STUDIO, came, folder, params};
 
-const RELAYED: [&str; 3] = [
-    "phone-commands-v1",
-    "phone-commands-v2",
-    "phone-commands-v3",
-];
+const RELAYED: &str = "phone-commands-v4";
 const OF_THE_SERVICE: &str = "mc-user-commands-samples-v8";
 const SECTION: &str = "mc-app-read-samples-v42";
 
@@ -41,7 +37,7 @@ fn answers(set: &str) -> Vec<String> {
 
 #[test]
 fn the_samples_are_the_ones_that_were_given_out() {
-    for set in RELAYED.into_iter().chain([OF_THE_SERVICE, SECTION]) {
+    for set in [RELAYED, OF_THE_SERVICE, SECTION] {
         let listed: BTreeSet<_> = text(set, "SHA256SUMS")
             .lines()
             .map(|line| {
@@ -96,7 +92,7 @@ fn at(session: &Value) -> Phone {
 
 /// The newest recorded list, and in it the command that this request is about.
 fn list_with(request: &Value) -> (Value, Value) {
-    let mut list = json_of("phone-commands-v3", "01-list-opencode2.json");
+    let mut list = json_of(RELAYED, "14-list-opencode2.json");
     let entries = list["result"]["commands"].as_array_mut().expect("a list");
     let is_it = |entry: &&Value| {
         entry["module"] == request["module"] && entry["command"]["id"] == request["id"]
@@ -137,36 +133,19 @@ fn at_card(request: &Value) -> (Phone, Value) {
 }
 
 /// What the phone makes of one answer of Chat Views.
-fn relayed(set: &str, name: &str) -> String {
-    let answer = json_of(set, name);
+fn relayed(name: &str) -> String {
+    let answer = json_of(RELAYED, name);
     let step = name.trim_end_matches(".json");
-    let recorded = json_of(set, &format!("{step}.request.json"));
-    // Those from the phone's own way have only the parameters.
-    let (method, request) = match recorded.get("params") {
-        Some(request) => (
-            recorded["method"].as_str().expect("a name").to_owned(),
-            request.clone(),
-        ),
-        None if recorded.get("commandSubject").is_some() => ("session.details".into(), recorded),
-        None if recorded.get("module").is_some() => ("commands.preview".into(), recorded),
-        None => ("commands.list".into(), recorded),
-    };
-    match &method[..] {
+    let recorded = json_of(RELAYED, &format!("{step}.request.json"));
+    let request = recorded["params"].clone();
+    match recorded["method"].as_str().expect("a name") {
         "session.details" => {
             let mut phone = at(&request);
             let ask = phone.asked();
-            let mut wanted = request;
-            for name in ["callerDirectory", "sessionId"] {
-                // The iPhone's connection had put them there.
-                wanted
-                    .as_object_mut()
-                    .expect("an object")
-                    .shift_remove(name);
-            }
             assert_eq!(
                 (ask.operation, params(&ask.params)),
-                ("session.details", wanted),
-                "{set}/{name}"
+                ("session.details", request),
+                "{name}"
             );
             phone.hears(ask.id, came_of(&answer));
             let next = crate::support::asks(&phone.said);
@@ -187,7 +166,7 @@ fn relayed(set: &str, name: &str) -> String {
             let session = &request["subject"]["session"];
             let mut phone = at(session);
             phone.answers(&json!({ "subject": session }));
-            assert_eq!(params(&phone.asked().params), request, "{set}/{name}");
+            assert_eq!(params(&phone.asked().params), request, "{name}");
             let id = phone.asked().id;
             phone.hears(id, came_of(&answer));
             phone.types("/");
@@ -196,7 +175,7 @@ fn relayed(set: &str, name: &str) -> String {
         "commands.preview" => {
             let (mut phone, entry) = at_card(&request);
             let wanted = without_defaults(&request, &entry);
-            assert_eq!(params(&phone.asked().params), wanted, "{set}/{name}");
+            assert_eq!(params(&phone.asked().params), wanted, "{name}");
             let id = phone.asked().id;
             phone.hears(id, came_of(&answer));
             said::page(&phone.page())
@@ -213,11 +192,11 @@ fn relayed(set: &str, name: &str) -> String {
             });
             // It's made of the press, and only `phone-changes` knows how.
             ours["request_id"] = request["request_id"].clone();
-            assert_eq!(ours, without_defaults(&request, &entry), "{set}/{name}");
+            assert_eq!(ours, without_defaults(&request, &entry), "{name}");
             phone.ends(5, end_of(&answer));
             said::page(&phone.page())
         }
-        method => panic!("{set}/{name} is about {method}, and nothing here reads that"),
+        method => panic!("{name} is about {method}, and nothing here reads that"),
     }
 }
 
@@ -361,10 +340,8 @@ fn what_the_phone_makes_of_every_recorded_answer() {
     let mut add = |set: &str, name: &str, said: String| {
         let _ = writeln!(all, "== {set}/{name}\n{said}");
     };
-    for set in RELAYED {
-        for name in answers(set) {
-            add(set, &name, relayed(set, &name));
-        }
+    for name in answers(RELAYED) {
+        add(RELAYED, &name, relayed(&name));
     }
     for name in answers(OF_THE_SERVICE) {
         add(OF_THE_SERVICE, &name, of_the_service(&name));
@@ -391,18 +368,16 @@ fn what_the_phone_makes_of_every_recorded_answer() {
 /// The same answer as before comes to the same run, byte for byte. So a repeat can't change what stands there.
 #[test]
 fn a_repeat_brings_the_same_end() {
-    for set in ["phone-commands-v1", "phone-commands-v2"] {
-        let (first, repeat) = ("11-run-flush-scheduled.json", "12-run-flush-repeat.json");
-        assert_eq!(text(set, first), text(set, repeat));
-        let requests =
-            [first, repeat].map(|name| json_of(set, &name.replace(".json", ".request.json")));
-        assert_eq!(requests[0], requests[1]);
-    }
+    let (first, repeat) = ("11-run-flush-scheduled.json", "12-run-flush-repeat.json");
+    assert_eq!(text(RELAYED, first), text(RELAYED, repeat));
+    let requests =
+        [first, repeat].map(|name| json_of(RELAYED, &name.replace(".json", ".request.json")));
+    assert_eq!(requests[0], requests[1]);
 }
 
 #[test]
 fn a_scheduled_run_is_not_told_as_done() {
-    let answer = json_of("phone-commands-v2", "11-run-flush-scheduled.json");
+    let answer = json_of(RELAYED, "11-run-flush-scheduled.json");
     let entry = crate::support::entry("flush", "Flush", &["reversible"], json!([]));
     let mut phone = Phone::with_card(&entry, &crate::support::beds("v1", 3));
     phone.presses(5);

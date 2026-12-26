@@ -261,6 +261,13 @@ impl Views {
         said.is_some_and(|said| said.is_whole(part))
     }
 
+    /// Whether the fleet watch has a complete list, without making a copy of it.
+    pub fn fleet_watch_has_list(&self, computer: &ComputerKey) -> bool {
+        (self.said.iter())
+            .find(|said| said.paired.key == *computer)
+            .is_some_and(Said::fleet_watch_has_list)
+    }
+
     /// What waits in this computer's list of questions or approvals, if it's surely the whole list. `None` when it was never read,
     /// when it's just being read or has to be read once more, and when a row has no readable id. For other parts it's always
     /// `None`.
@@ -312,6 +319,12 @@ impl Views {
             said.questions_are_read() && !said.needed().any(|part| part == Part::Questions)
         };
         self.said.iter().all(is_read)
+    }
+
+    /// Whether the whole list of this computer's questions has come since the start, and isn't just being read anew.
+    pub fn questions_are_here(&self, computer: &ComputerKey) -> bool {
+        let said = (self.said.iter()).find(|said| said.paired.key == *computer);
+        said.is_some_and(|said| said.questions_are_read() && !said.is_wanted(Part::Questions))
     }
 
     /// Whether any computer still lists this revision of the question or an older one, also when the pages leave it out.
@@ -368,6 +381,14 @@ impl Views {
     pub fn fonsos_are_read(&self, computer: &ComputerKey) -> bool {
         let said = (self.said.iter()).find(|said| said.paired.key == *computer);
         said.is_some_and(Said::fonsos_are_read)
+    }
+
+    /// What this computer's fleet row says about sleep, not the merged choice of a computer for the Fonso.
+    pub fn sleep_of(&self, computer: &ComputerKey, fonso: &FonsoId) -> Option<crate::Quiet> {
+        let said = self.said.iter().find(|said| said.paired.key == *computer)?;
+        let row = said.fleet_row(fonso.as_str())?;
+        crate::facts::quiet(&row)
+            .filter(|quiet| matches!(quiet, crate::Quiet::Asleep | crate::Quiet::AsleepForRestart))
     }
 
     /// Everything that a page of its own may need to know of each Fonso, in one pass.

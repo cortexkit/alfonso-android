@@ -208,6 +208,9 @@ pub enum WhyNoReading {
     SignInRefused,
     /// The sign-in is broken.
     SignInBroken,
+    /// The computer's own sentences for the person. They come when nobody can say which sign-in it's about: "Two keys are stored for
+    /// this provider. Keep one: …". They are shown as they stand.
+    Says(Arc<str>),
     /// Another reason, in the computer's word.
     Other(Arc<str>),
 }

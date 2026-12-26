@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use phone_panel::{
     AskId, Below, ChangeId, Choice, ComputerKey, Empty, End, Event, FonsoId, Line, Listed, Millis,
-    Models, NotChanged, Offered, OnPanel, Order, Page, Panel, Stands, WhyEmpty,
+    Models, ModelsWhy, NotChanged, Offered, OnPanel, Order, Page, Panel, Stands,
 };
 use serde_json::{Value, json};
 
@@ -172,7 +172,7 @@ impl Phone {
         ));
     }
 
-    pub fn says_none(&mut self, why: WhyEmpty) {
+    pub fn says_none(&mut self, why: ModelsWhy) {
         let id = self.asks_for_models().expect("the list is asked for");
         self.orders.retain(|its| !is_reading(its, id));
         let program = "OpenCode 2".into();

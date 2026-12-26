@@ -17,13 +17,13 @@ import androidx.compose.ui.test.performTouchInput
 import io.cortexkit.alfonso.bridge.AccountTrouble
 import io.cortexkit.alfonso.bridge.OnAccount
 import io.cortexkit.alfonso.bridge.OnRecord
-import io.cortexkit.alfonso.bridge.ProxyTrouble
 import io.cortexkit.alfonso.bridge.RecordFacts
 import io.cortexkit.alfonso.bridge.RecordText
 import io.cortexkit.alfonso.bridge.StorageFacts
 import io.cortexkit.alfonso.bridge.StorageLine
 import io.cortexkit.alfonso.bridge.StorageRow
 import io.cortexkit.alfonso.bridge.alerts.Group
+import io.cortexkit.alfonso.bridge.join.ProxyTrouble
 import io.cortexkit.alfonso.ui.checks.Display
 import io.cortexkit.alfonso.ui.checks.ScreenTest
 import org.junit.Assert.assertEquals

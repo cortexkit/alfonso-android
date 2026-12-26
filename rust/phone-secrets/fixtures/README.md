@@ -24,7 +24,7 @@ values in them are invented there and public. **Never use one of the keys.**
 | `connect-flow-v1.7` | what the vault says about a service, with `note` for one of them | **not final** |
 | `login-provider-note-v1` | the list of all sign-ins with the same `note`. The app doesn't ask for it | **not final** |
 | `sync-change-sets-v1.1-1224` | the statement before a delete on all computers (`v2_statement`) | **not final** |
-| `manage-this-computer-only-v1` | keeping a secret on one computer and sharing it again, with every answer that there is. The other half of the file is the same for a key, and `phone-signins` has it | recorded, commit `75fa06f2` |
+| `manage-this-computer-only-v1` | keeping a secret on one computer and sharing it again, with every answer that there is. The other half of the file is the same for a key, and `phone-signins` has it | recorded, `manage-this-computer-only-v1.1` there, taken **before its tag** |
 | `phone-synced-change-v1.1` | whole ways of a delete with the lists before and after it, with one version, two and two different ones | recorded, commit `75fa06f2` |
 | `vault-wire-contract-v1` | the `golden:` blocks of the same names in the vault's contract, `docs/wire-contract-v1.md` | recorded |
 | `made-up` | **not recorded.** What the design and the owner of the vault say, for `waiting_computers` and `unusable_reason` | nowhere |

@@ -443,10 +443,12 @@ fn reason_to_stop(
     if let Some(refused) = &waiting.refused
         && !is_confirmed
         && !refused.is_old
-        && turn.is_overdue(refused.ends.steady)
+        && refused
+            .ends
+            .is_some_and(|ends| turn.is_overdue(ends.steady))
     {
         let why = Why::Refused {
-            by: refused.by,
+            by: refused.by.clone(),
             until: None,
         };
         return Some((why, Some(refused.code.clone())));
@@ -483,14 +485,17 @@ fn obstacle(
     let waiting = live.waiting()?;
     if let Some(refused) = &waiting.refused {
         // The last tick hasn't come yet that says that it's over. Until then no other try begins.
-        let is_over = !in_doubt && !refused.is_old && refused.ends.is_over(turn.now);
+        let ends = refused.ends;
+        let is_over =
+            !in_doubt && !refused.is_old && ends.is_some_and(|ends| ends.is_over(turn.now));
         let has_to_wait = !turn.has_come(refused.next.steady);
         if has_to_wait || is_over {
             // A time past the end would promise a try that never comes.
-            let is_in_time = in_doubt || refused.next.steady < refused.ends.steady;
+            let is_before = |ends: Ending| refused.next.steady < ends.steady;
+            let is_in_time = in_doubt || ends.is_none_or(is_before);
             let next = (refused.is_named && is_in_time).then_some(refused.next.real);
-            let until = (!in_doubt).then_some(refused.ends.real);
-            let by = refused.by;
+            let until = ends.filter(|_| !in_doubt).map(|ends| ends.real);
+            let by = refused.by.clone();
             return Some(WaitsFor::Refusal { by, next, until });
         }
     }

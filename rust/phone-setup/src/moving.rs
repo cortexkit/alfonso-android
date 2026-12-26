@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use phone_merge::{ComputerKey, FonsoId, Millis};
-use phone_wire::{FleetRow, SwitchState, WhyEmpty};
+use phone_wire::{FleetRow, SwitchState};
 use serde_json::json;
 
 use crate::desk::Desk;
@@ -407,16 +407,21 @@ impl Moving {
                 return;
             }
             // An unnamed program has no sentence to show, but `models_pending` stays true so its list is read again all the same.
-            self.models_pending = matches!(list, ModelList::NothingToChoose(WhyEmpty::Pending));
+            self.models_pending =
+                matches!(&list, ModelList::NothingToChoose(why) if why.looks_again());
             let named = target
                 .harness
                 .name
                 .as_deref()
                 .is_some_and(|name| !name.trim().is_empty());
             let shown = match list {
-                ModelList::NothingToChoose(_) if !named => ModelList::Models {
-                    models: Vec::new().into(),
-                },
+                ModelList::NothingToChoose(why)
+                    if !named && !matches!(why, crate::ModelsWhy::Program(_)) =>
+                {
+                    ModelList::Models {
+                        models: Vec::new().into(),
+                    }
+                }
                 other => other,
             };
             *models = Some(shown);

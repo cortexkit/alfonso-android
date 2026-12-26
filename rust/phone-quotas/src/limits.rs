@@ -44,3 +44,6 @@ pub(crate) const ACCOUNTS: usize = 1_000;
 
 /// **Guard.** The provider's own words about a refusal, in characters.
 pub(crate) const SAID: usize = 300;
+
+/// **Guard.** The computer's sentences about an account that it can't read, in characters. They also say what helps, so they get more.
+pub(crate) const EXPLAINED: usize = 2_000;

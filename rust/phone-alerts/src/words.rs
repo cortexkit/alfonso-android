@@ -21,9 +21,6 @@ pub(crate) const NOTICE: &str = "You have a new notice";
 const NOTICES: &str = "You have new notices";
 pub(crate) const CONFIRMATION: &str = "A confirmation is waiting";
 const SOMETHING: &str = "Something new in Alfonso";
-/// Until approvals can be answered in this app. Without this line, the person would look for the button. When it goes, the
-/// kind `consent` gets the iPhone's words, "Approve on this phone", which would contradict it.
-const ELSEWHERE: &str = "Answer this on another device";
 
 /// The most characters of the line that says who asks, counted as the computer counts them.
 const SUBJECT: usize = 200;
@@ -89,10 +86,7 @@ pub(crate) fn words_for(kind: Kind, text: &Text) -> Words {
         Kind::Confirmation | Kind::Withdrawal => None,
     };
     let is_whole = said.is_some() || kind != Kind::Notice;
-    let mut said = said.unwrap_or_else(|| from_inside(kind).0.into());
-    if kind == Kind::Approval {
-        said = format!("{said}\n{ELSEWHERE}");
-    }
+    let said = said.unwrap_or_else(|| from_inside(kind).0.into());
     let fonso = match kind {
         Kind::Notice | Kind::Message => sender_fonso(text),
         Kind::Confirmation | Kind::NoticeSummary | Kind::Unknown | Kind::Withdrawal => None,
@@ -182,6 +176,7 @@ fn approval(text: &Text) -> Option<String> {
         "secret_use" => "Approve secret use",
         "flow_install" => "Approve a flow install",
         "rich_ui" => "Approve a view",
+        "consent" => "Approve on this phone",
         _ => "Approval needed",
     };
     Some(match subject(text) {

@@ -66,11 +66,14 @@ public final class OpenDocument extends Table {
   public ByteBuffer roomAsByteBuffer() { return __vector_as_bytebuffer(36, 1); }
   public ByteBuffer roomInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 36, 1); }
   public long seq() { int o = __offset(38); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
-  public String message() { int o = __offset(40); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer messageAsByteBuffer() { return __vector_as_bytebuffer(40, 1); }
-  public ByteBuffer messageInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 40, 1); }
+  public String command() { int o = __offset(40); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer commandAsByteBuffer() { return __vector_as_bytebuffer(40, 1); }
+  public ByteBuffer commandInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 40, 1); }
+  public String message() { int o = __offset(42); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer messageAsByteBuffer() { return __vector_as_bytebuffer(42, 1); }
+  public ByteBuffer messageInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 42, 1); }
   public io.cortexkit.alfonso.bridge.flat.InNotesDocument document() { return document(new io.cortexkit.alfonso.bridge.flat.InNotesDocument()); }
-  public io.cortexkit.alfonso.bridge.flat.InNotesDocument document(io.cortexkit.alfonso.bridge.flat.InNotesDocument obj) { int o = __offset(42); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InNotesDocument document(io.cortexkit.alfonso.bridge.flat.InNotesDocument obj) { int o = __offset(44); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createOpenDocument(FlatBufferBuilder builder,
       int variant,
@@ -91,14 +94,16 @@ public final class OpenDocument extends Table {
       int withinOffset,
       int roomOffset,
       long seq,
+      int commandOffset,
       int messageOffset,
       int documentOffset) {
-    builder.startTable(20);
+    builder.startTable(21);
     OpenDocument.addSeq(builder, seq);
     OpenDocument.addVersion(builder, version);
     OpenDocument.addPage(builder, page);
     OpenDocument.addDocument(builder, documentOffset);
     OpenDocument.addMessage(builder, messageOffset);
+    OpenDocument.addCommand(builder, commandOffset);
     OpenDocument.addRoom(builder, roomOffset);
     OpenDocument.addWithin(builder, withinOffset);
     OpenDocument.addBlock(builder, block);
@@ -117,7 +122,7 @@ public final class OpenDocument extends Table {
     return OpenDocument.endOpenDocument(builder);
   }
 
-  public static void startOpenDocument(FlatBufferBuilder builder) { builder.startTable(20); }
+  public static void startOpenDocument(FlatBufferBuilder builder) { builder.startTable(21); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addOpening(FlatBufferBuilder builder, int openingOffset) { builder.addOffset(1, openingOffset, 0); }
   public static void addFrom(FlatBufferBuilder builder, int fromOffset) { builder.addOffset(2, fromOffset, 0); }
@@ -138,8 +143,9 @@ public final class OpenDocument extends Table {
   public static void startWithinVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addRoom(FlatBufferBuilder builder, int roomOffset) { builder.addOffset(16, roomOffset, 0); }
   public static void addSeq(FlatBufferBuilder builder, long seq) { builder.addLong(17, seq, 0L); }
-  public static void addMessage(FlatBufferBuilder builder, int messageOffset) { builder.addOffset(18, messageOffset, 0); }
-  public static void addDocument(FlatBufferBuilder builder, int documentOffset) { builder.addOffset(19, documentOffset, 0); }
+  public static void addCommand(FlatBufferBuilder builder, int commandOffset) { builder.addOffset(18, commandOffset, 0); }
+  public static void addMessage(FlatBufferBuilder builder, int messageOffset) { builder.addOffset(19, messageOffset, 0); }
+  public static void addDocument(FlatBufferBuilder builder, int documentOffset) { builder.addOffset(20, documentOffset, 0); }
   public static int endOpenDocument(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

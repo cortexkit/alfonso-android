@@ -4,7 +4,7 @@ use std::fmt;
 
 use phone_merge::ComputerKey;
 
-use crate::page::{Proof, Refusal};
+use crate::page::{Proof, ProxyTrouble, Refusal};
 use crate::record::Record;
 use crate::secret::{Address, RandomBytes, Secret};
 use crate::service::{Answer, Request};
@@ -121,6 +121,8 @@ pub enum Event {
     Answered(RequestId, Answer),
     /// There was no connection, or no answer came.
     NotAnswered(RequestId),
+    /// The request could not get through the proxy.
+    BlockedByProxy(RequestId, ProxyTrouble),
 
     /// The library says that this phone belongs to the account.
     Joined(JoinId),
@@ -223,6 +225,8 @@ pub struct Pending {
 pub enum JoinFailure {
     /// The service couldn't be reached, or had a fault of its own (5xx, too many requests).
     NoConnection,
+    /// The proxy prevented the call from reaching the account.
+    Proxy(ProxyTrouble),
     /// The service takes no calls from an app this old any more. Nothing is lost: what waits there still waits, and the updated app
     /// goes on with it.
     AppTooOld,

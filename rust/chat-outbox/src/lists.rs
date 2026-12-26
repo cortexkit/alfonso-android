@@ -4,6 +4,7 @@ use serde_json::{Map, Value};
 
 use crate::events::Millis;
 use crate::names::{Address, MessageId, Room};
+use crate::shown::{ForNow, NotBack, PausedBy};
 
 /// What a computer's list of a chat says of the person's messages.
 ///
@@ -78,6 +79,17 @@ pub struct Awaits {
     pub deadline: Option<Millis>,
     /// When the computer tries again, in Unix milliseconds.
     pub next: Option<Millis>,
+    /// A wait that lasts until somebody does something, not until the `held` time.
+    pub without_end: Option<WithoutEnd>,
+}
+
+/// A chat's reason to keep a message without a countdown.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum WithoutEnd {
+    /// The person has put the Fonso to sleep.
+    Asleep,
+    /// The same wait can happen before the computer has taken the message.
+    Refusal(ForNow),
 }
 
 /// Why a message has ended without reaching the Fonso. All words are the computer's.
@@ -219,12 +231,45 @@ pub(crate) fn model(detail: &Map<String, Value>) -> Option<(String, String)> {
 }
 
 fn awaits(entry: &Map<String, Value>) -> Awaits {
+    let cause = text(entry, "cause");
+    let reason = text(entry, "reason").unwrap_or_default();
+    let refusal = |why| Some(WithoutEnd::Refusal(why));
+    let without_end = match (reason.as_str(), cause.as_deref()) {
+        ("agent_asleep", None) => Some(WithoutEnd::Asleep),
+        ("key_unavailable", None) => refusal(ForNow::VaultNotOpen),
+        (
+            "session_restoring",
+            None | Some("restoring" | "needs_folder" | "still_used" | "failing"),
+        ) => {
+            let reason = NotBack::of(cause.as_deref());
+            let path = (reason == NotBack::NeedsFolder)
+                .then(|| text(entry, "path"))
+                .flatten();
+            refusal(ForNow::Restoring { reason, path })
+        }
+        ("run_paused", Some("auth_required" | "spend_limit" | "tool_held" | "account_limit")) => {
+            refusal(ForNow::ReplyPaused(PausedBy::of(cause)))
+        }
+        _ => None,
+    }
+    .filter(|_| {
+        entry
+            .get("cause")
+            .is_none_or(|cause| cause.is_string() || cause.is_null())
+    });
     Awaits {
         party: text(entry, "party").unwrap_or_default(),
-        reason: text(entry, "reason").unwrap_or_default(),
+        reason,
         since: number(entry, "sinceMs"),
-        deadline: number(entry, "deadlineMs"),
-        next: number(entry, "nextMs"),
+        deadline: without_end
+            .is_none()
+            .then(|| number(entry, "deadlineMs"))
+            .flatten(),
+        next: without_end
+            .is_none()
+            .then(|| number(entry, "nextMs"))
+            .flatten(),
+        without_end,
     }
 }
 

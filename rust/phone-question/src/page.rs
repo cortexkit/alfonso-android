@@ -339,8 +339,8 @@ pub struct OptionRow {
 pub struct Leaves {
     /// Their text stays on the phone and isn't sent with the option.
     pub text: bool,
-    /// This many notes go with the answer.
-    pub notes: u32,
+    /// Notes, answers to notes and marks that go with the answer.
+    pub notes: Count,
 }
 
 /// One question of a form.

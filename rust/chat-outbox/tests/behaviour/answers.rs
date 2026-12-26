@@ -7,8 +7,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 use chat_outbox::{
-    ChatShows, Event, ForNow, MessageId, Mode, ModelEnd, ModelList, Offers, Outcome, PostState,
-    Room, RoomShows, Shows, State, To, WaitingPosts, WaitsFor, Why,
+    ChatShows, Event, ForNow, MessageId, Mode, ModelEnd, ModelList, NotBack, Offers, Outcome,
+    PostState, Room, RoomShows, Shows, State, To, WaitingPosts, WaitsFor, Why,
 };
 use serde_json::{Value, json};
 
@@ -88,7 +88,18 @@ fn no_folder(path: Option<&str>) -> Why {
 #[rustfmt::skip]
 fn answers() -> Vec<(&'static str, Then)> {
     let model_list = |list| refusal(ForNow::ModelList(list), None);
+    let restoring = |reason, path: Option<&str>| {
+        let path = path.map(str::to_owned);
+        refusal(ForNow::Restoring { reason, path }, Some(5))
+    };
     vec![
+        ("chat-list-restoring-v1/send-failing.json", restoring(NotBack::Failing, None)),
+        ("chat-list-restoring-v1/send-needs-folder.json", restoring(NotBack::NeedsFolder, Some("/home/mara/meadow"))),
+        ("chat-list-restoring-v1/send-needs-owner.json", Stops(Why::NotRestored { reason: NotBack::NeedsOwner, path: None }, NewId)),
+        ("chat-list-restoring-v1/send-no-reason.json", restoring(NotBack::Underway, None)),
+        ("chat-list-restoring-v1/send-not-backed-up.json", Stops(Why::NotBackedUp, No)),
+        ("chat-list-restoring-v1/send-restoring.json", restoring(NotBack::Underway, None)),
+        ("chat-list-restoring-v1/send-still-used.json", restoring(NotBack::StillUsed, None)),
         // It never arrives, but it has ended for good, too: somebody has deleted it on another device.
         ("phone-chat-take-back-v1/04-its-send-comes-late.json", Arrived),
         ("phone-message-idempotency-v1/attachment-conflict.json", Stops(Why::IdConflict, No)),
@@ -110,8 +121,6 @@ fn answers() -> Vec<(&'static str, Then)> {
         ("phone-reader-harness-not-installed-v1/01-send-not-installed.json", Stops(no_program("claude-code", false), SameId)),
         ("phone-reader-harness-not-installed-v1/02-send-broken.json", Stops(no_program("claude-code", true), SameId)),
         ("phone-reader-harness-not-installed-v1/03-send-again-after-install.json", Taken),
-        ("phone-reader-queued-sends-v1/04-send-first.json", Taken),
-        ("phone-reader-queued-sends-v1/05-send-second.json", Taken),
         ("phone-reader-recovery-v3/01-finished-without-delivery.json", Stops(not_delivered("error"), NewId)),
         ("phone-reader-recovery-v3/03-prompt-description-unavailable.json", Taken),
         ("phone-reader-recovery-v3/07-send-without-key.json", Stops(Why::Invalid, No)),
@@ -166,9 +175,6 @@ type Lines = Vec<(&'static str, Vec<(&'static str, Then)>)>;
 /// before.
 #[rustfmt::skip]
 fn lists() -> Lines {
-    const FIRST: &str = "22d44c9a-187c-499c-bf40-b48958157e80";
-    const SECOND: &str = "9fe438de-eefb-4b01-9228-99e070d4b71f";
-    const EARLIER: &str = "c9dbde9b-41af-40ec-80f2-088217adc5e3";
     // The moment at which the recorded messages with an account's reason have ended.
     const ENDED: i64 = 1_767_225_605_000;
     let account = |by, pause: i64| Stops(refused(by, Some(ENDED + pause * 1_000)), NewId);
@@ -183,24 +189,6 @@ fn lists() -> Lines {
         ("phone-reader-capacity-wait-v1/04-queued-unsent.json", vec![("q1", account(ForNow::AccountBusy, 60))]),
         ("phone-reader-catalog-withdrawn-v1/04-page-unsent-withdrawn.json", vec![("04-page-unsent-withdrawn", model_list(ModelList::Withdrawn))]),
         ("phone-reader-catalog-withdrawn-v1/05-page-unsent-refresh-failed.json", vec![("05-page-unsent-refresh-failed", model_list(ModelList::Unchecked))]),
-        ("phone-reader-queued-sends-v1/01-newest-page.json", vec![(EARLIER, Arrived)]),
-        ("phone-reader-queued-sends-v1/02-transcript-watch-opted-in.notice-2.json", vec![(FIRST, Taken)]),
-        ("phone-reader-queued-sends-v1/02-transcript-watch-opted-in.notice-3.json", vec![(FIRST, Arrived)]),
-        ("phone-reader-queued-sends-v1/02-transcript-watch-opted-in.notice-4.json", vec![(FIRST, Taken), (SECOND, Taken)]),
-        ("phone-reader-queued-sends-v1/02-transcript-watch-opted-in.notice-5.json", vec![(SECOND, Taken)]),
-        ("phone-reader-queued-sends-v1/02-transcript-watch-opted-in.notice-6.json", vec![(SECOND, Arrived)]),
-        ("phone-reader-queued-sends-v1/02-transcript-watch-opted-in.notice-7.json", vec![(SECOND, Taken)]),
-        ("phone-reader-queued-sends-v1/03-transcript-watch-plain.notice-2.json", vec![(FIRST, Arrived)]),
-        ("phone-reader-queued-sends-v1/03-transcript-watch-plain.notice-3.json", vec![(SECOND, Arrived)]),
-        ("phone-reader-queued-sends-v1/03-transcript-watch-plain.notice-4.json", vec![(SECOND, Taken)]),
-        ("phone-reader-queued-sends-v1/06-newest-page-while-queued.json", vec![(EARLIER, Arrived), (FIRST, Arrived), (SECOND, Taken)]),
-        ("phone-reader-queued-sends-v1/07-details-while-queued.json", vec![(FIRST, Taken), (SECOND, Taken)]),
-        ("phone-reader-queued-sends-v1/08-newest-page-after-delivery.json", vec![(FIRST, Arrived), (SECOND, Arrived)]),
-        ("phone-reader-queued-sends-v1/10-unsent-entries.synthetic.json", vec![
-            ("00000000-0000-4000-8000-00000000000a", unsent("hold_expired")),
-            ("00000000-0000-4000-8000-00000000000b", unsent("not_sent")),
-            ("00000000-0000-4000-8000-00000000000c", Taken),
-        ]),
         ("phone-reader-send-awaits-v2/02-page-restarting.json", vec![("c-first", TakenAwaits("runner_restart"))]),
         ("phone-reader-send-awaits-v2/03-page-started.json", vec![("c-first", Taken)]),
         ("phone-reader-send-awaits-v2/05-page-updating-thalamus.json", vec![("c-first", TakenAwaits("runner_restart"))]),

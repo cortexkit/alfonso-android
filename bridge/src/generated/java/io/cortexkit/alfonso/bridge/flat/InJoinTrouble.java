@@ -30,39 +30,43 @@ public final class InJoinTrouble extends Table {
   public int variant() { int o = __offset(4); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
   public long minutes() { int o = __offset(6); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
   public int way() { int o = __offset(8); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public int ways(int j) { int o = __offset(10); return o != 0 ? bb.get(__vector(o) + j * 1) & 0xFF : 0; }
-  public int waysLength() { int o = __offset(10); return o != 0 ? __vector_len(o) : 0; }
+  public int why() { int o = __offset(10); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public int ways(int j) { int o = __offset(12); return o != 0 ? bb.get(__vector(o) + j * 1) & 0xFF : 0; }
+  public int waysLength() { int o = __offset(12); return o != 0 ? __vector_len(o) : 0; }
   public ByteVector waysVector() { return waysVector(new ByteVector()); }
-  public ByteVector waysVector(ByteVector obj) { int o = __offset(10); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
-  public ByteBuffer waysAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
-  public ByteBuffer waysInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
-  public io.cortexkit.alfonso.bridge.flat.InJoinRefusal why() { return why(new io.cortexkit.alfonso.bridge.flat.InJoinRefusal()); }
-  public io.cortexkit.alfonso.bridge.flat.InJoinRefusal why(io.cortexkit.alfonso.bridge.flat.InJoinRefusal obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public ByteVector waysVector(ByteVector obj) { int o = __offset(12); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer waysAsByteBuffer() { return __vector_as_bytebuffer(12, 1); }
+  public ByteBuffer waysInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 12, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InJoinRefusal refusedWhy() { return refusedWhy(new io.cortexkit.alfonso.bridge.flat.InJoinRefusal()); }
+  public io.cortexkit.alfonso.bridge.flat.InJoinRefusal refusedWhy(io.cortexkit.alfonso.bridge.flat.InJoinRefusal obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInJoinTrouble(FlatBufferBuilder builder,
       int variant,
       long minutes,
       int way,
+      int why,
       int waysOffset,
-      int whyOffset) {
-    builder.startTable(5);
-    InJoinTrouble.addWhy(builder, whyOffset);
+      int refusedWhyOffset) {
+    builder.startTable(6);
+    InJoinTrouble.addRefusedWhy(builder, refusedWhyOffset);
     InJoinTrouble.addWays(builder, waysOffset);
     InJoinTrouble.addMinutes(builder, minutes);
+    InJoinTrouble.addWhy(builder, why);
     InJoinTrouble.addWay(builder, way);
     InJoinTrouble.addVariant(builder, variant);
     return InJoinTrouble.endInJoinTrouble(builder);
   }
 
-  public static void startInJoinTrouble(FlatBufferBuilder builder) { builder.startTable(5); }
+  public static void startInJoinTrouble(FlatBufferBuilder builder) { builder.startTable(6); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addMinutes(FlatBufferBuilder builder, long minutes) { builder.addInt(1, (int) minutes, (int) 0L); }
   public static void addWay(FlatBufferBuilder builder, int way) { builder.addByte(2, (byte) way, (byte) 0); }
-  public static void addWays(FlatBufferBuilder builder, int waysOffset) { builder.addOffset(3, waysOffset, 0); }
+  public static void addWhy(FlatBufferBuilder builder, int why) { builder.addByte(3, (byte) why, (byte) 0); }
+  public static void addWays(FlatBufferBuilder builder, int waysOffset) { builder.addOffset(4, waysOffset, 0); }
   public static int createWaysVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
   public static int createWaysVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
   public static void startWaysVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
-  public static void addWhy(FlatBufferBuilder builder, int whyOffset) { builder.addOffset(4, whyOffset, 0); }
+  public static void addRefusedWhy(FlatBufferBuilder builder, int refusedWhyOffset) { builder.addOffset(5, refusedWhyOffset, 0); }
   public static int endInJoinTrouble(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

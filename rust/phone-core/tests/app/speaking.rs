@@ -68,6 +68,29 @@ fn what_was_said_stands_in_the_field_and_goes_with_the_message() {
     world.nothing_is_lost();
 }
 
+#[test]
+fn a_computer_without_an_open_page_can_turn_speech_into_text_while_another_is_slow() {
+    let (mut world, ids) = talking(3, 1, 567);
+    world.speaks_with(3);
+    world.speaker.studios.get_mut(&0).unwrap().prefers_local = true;
+    world.speaker.studios.get_mut(&2).unwrap().has_local_model = true;
+    let fonso = &ids[0];
+    world.looks_into(fonso);
+    goes_on(&mut world, 5);
+    assert!(world.living_session(1).is_some() && world.living_session(2).is_some());
+    world.manners.insert(1, Manner::Slow(20 * SECOND));
+    says(&mut world);
+    goes_on(&mut world, 8);
+    assert_eq!(world.in_the_field(fonso), "spoken1");
+    for (at, studio) in &world.speaker.studios {
+        assert_eq!(studio.choices, 1, "computer {at}");
+        assert_eq!(studio.jobs.len(), usize::from(*at == 2), "computer {at}");
+        if *at != 0 {
+            assert_eq!(studio.word_lists, 0, "computer {at}");
+        }
+    }
+}
+
 /// The recording is all that there is of these words.
 #[test]
 fn what_isnt_text_yet_when_the_phone_leaves_is_counted_as_lost() {

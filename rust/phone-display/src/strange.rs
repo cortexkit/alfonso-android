@@ -151,6 +151,7 @@ fn trees() -> Vec<(String, Side, PageCall, Tree)> {
                 title: None,
                 zone: "UTC".into(),
                 can_open: Arc::new(CanOpen::default()),
+                words: None,
                 rest: crate::facts::Rest::Nothing,
                 tool: None,
             };
@@ -185,7 +186,7 @@ fn made(tree: &Tree, side: Side, page: &PageCall) -> Option<String> {
             assert!(card.title.chars().count() <= 220 * 8);
             Some(format!("{card:?} {form:?}"))
         }
-        Side::Page => match page::page(tree, page) {
+        Side::Page => match page::page(tree, page, None) {
             Page::Plain => None,
             other => Some(format!("{other:?}")),
         },

@@ -102,6 +102,26 @@ fn the_page_says_before_what_goes_along() {
 }
 
 #[test]
+fn the_armed_option_names_every_kind_of_note_that_goes_along() {
+    use phone_question::{Answering, Leaves};
+
+    let mut phone = with_notes(count(1, 2, 3));
+    phone
+        .types(Field::Words, "My own answer")
+        .chooses("Staging");
+    let Some(Answering::Plain { options, .. }) = &phone.page().answering else {
+        panic!("a plain question");
+    };
+    assert_eq!(
+        options.iter().find(|row| row.is_chosen).unwrap().leaves,
+        Some(Leaves {
+            text: true,
+            notes: count(1, 2, 3)
+        })
+    );
+}
+
+#[test]
 fn a_question_without_a_document_waits_for_nobody() {
     let mut phone = Phone::at(&plain(1));
     assert_eq!(phone.page().document, None);

@@ -244,6 +244,71 @@ fn a_computer_that_is_away_is_waited_for_but_not_for_long() {
     assert_eq!(phone.over(), (Why::NoConnection, false));
 }
 
+#[test]
+fn routing_not_ready_keeps_connecting_and_retries_three_times() {
+    let mut phone = Phone::prepares();
+    phone.answers("head_reader.grant", granted(CALL, FONSO));
+    phone.does(Event::Offer(CALL, Some(offer())));
+    let mut ask = phone.asked("route.select").unwrap();
+    // Replace these hand-written refusals with a recording from the routing service when it is available.
+    let reply = |ms| {
+        refused(
+            "routing_not_ready",
+            &json!({"retryable": true, "retry_after_ms": ms}),
+        )
+    };
+    for delay in [10_000, 10_000, 10_000] {
+        phone.answers("route.select", reply(delay));
+        assert_eq!(phone.page().state, State::Connecting);
+        phone.after(delay - 1);
+        assert!(phone.asked("route.select").is_none());
+        phone.after(1);
+        let next = phone.asked("route.select").unwrap();
+        assert_ne!(ask, next);
+        ask = next;
+    }
+    phone.answers("route.select", reply(5_000));
+    assert_eq!(phone.over(), (Why::NotNow, false));
+    assert!(phone.page().can_try_again);
+    assert!(!asked(&phone.after(11_000)).contains(&"route.select"));
+}
+
+#[test]
+fn routing_not_ready_wait_is_canceled_and_is_not_shortened_by_reconnect() {
+    for stop in [Event::Close(CALL), Event::HangUp(CALL)] {
+        let mut phone = Phone::prepares();
+        // Replace this hand-written refusal with a recording from the routing service when it is available.
+        phone.answers(
+            "route.select",
+            refused("routing_not_ready", &json!({"retryable": true})),
+        );
+        phone.does(Event::SessionDown(MAC));
+        let actions = phone.does(Event::SessionUp(MAC));
+        assert!(!asked(&actions).contains(&"route.select"));
+        phone.after(999);
+        assert_eq!(phone.page().state, State::Connecting);
+        assert!(phone.asked("route.select").is_none());
+        assert!(!asked(&phone.does(stop)).contains(&"route.select"));
+        assert!(!phone.goes_on());
+        assert!(!asked(&phone.after(2_000)).contains(&"route.select"));
+    }
+}
+
+#[test]
+fn routing_not_ready_must_explicitly_allow_another_route_select() {
+    for (operation, detail) in [
+        ("route.select", json!({"retryable": false})),
+        ("head_reader.grant", json!({"retryable": true})),
+    ] {
+        let mut phone = Phone::prepares();
+        // Replace this hand-written refusal with a recording from the routing service when it is available.
+        let actions = phone.answers(operation, refused("routing_not_ready", &detail));
+        assert!(!asked(&actions).contains(&"route.select"));
+        assert!(!phone.goes_on());
+        assert!(!asked(&phone.after(2_000)).contains(&"route.select"));
+    }
+}
+
 /// The computer counts the two minutes from when it handles the request.
 #[test]
 fn a_slow_answer_never_makes_a_permission_longer() {

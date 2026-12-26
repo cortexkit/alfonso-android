@@ -394,6 +394,12 @@ impl Guards {
         self.real + self.all.get(&at).map_or(0, |guard| guard.ahead)
     }
 
+    pub fn only_vault_envelope(&self, at: At) -> Value {
+        let replies = &self.all[&at].replies;
+        assert_eq!(replies.len(), 1);
+        serde_json::from_slice(replies.keys().next().unwrap()).expect("an envelope is JSON")
+    }
+
     /// What a card that waits says about one signature for several things. `None` if it needs no such one.
     ///
     /// **No notice comes when it changes,** because the card itself is the same.
@@ -677,6 +683,17 @@ impl Guards {
 impl Truth {
     /// Files a signed card of this sort. The vault is the one of the computer `vault`.
     pub fn file_signed(&mut self, at: At, vault: At, fonso: &str, sort: Sort) -> String {
+        self.file_signed_with_wait(at, vault, fonso, sort, None)
+    }
+
+    pub fn file_signed_with_wait(
+        &mut self,
+        at: At,
+        vault: At,
+        fonso: &str,
+        sort: Sort,
+        wait: Option<Millis>,
+    ) -> String {
         // A plugin asks its own vault, and permissions stand only beside requests of the vault on the same computer.
         let is_local = match sort {
             Sort::Access => true,
@@ -684,7 +701,7 @@ impl Truth {
             _ => false,
         };
         assert!(at == vault || !is_local, "no computer files such a card");
-        let ends = self.guards.clock(vault) + 9 * MINUTE;
+        let ends = self.guards.clock(vault) + wait.unwrap_or(9 * MINUTE);
         let made = self.guards.clock(at);
         let mut statements = Vec::new();
         let mut permissions = Vec::new();
@@ -792,7 +809,7 @@ impl Truth {
                 json!({"request_id": says["request_id"], "statement_b64url": text})
             })
             .collect();
-        let body = match sort {
+        let mut body = match sort {
             Sort::SavedKeys(_) | Sort::FleetKey => {
                 json!({"kind": "secret_use", "secretUse": {"items": items}})
             }
@@ -836,6 +853,9 @@ impl Truth {
                 }})
             }
         };
+        if wait.is_some() {
+            body["createdAtMs"] = json!(made);
+        }
         let record = |one: &Value| digest(&decode(&one["grant"]["record_b64url"]));
         let filed = Filed {
             body,
@@ -861,7 +881,7 @@ impl Truth {
                 guard.requests.insert(id, request);
             }
         }
-        let ends_at = Some(made + 20 * MINUTE);
+        let ends_at = Some(made + wait.unwrap_or(20 * MINUTE));
         let id = self.file_card(at, fonso, ends_at);
         let card = self.cards.get_mut(&(at, id.clone()));
         card.expect("it was just filed").signed = Some(filed);

@@ -156,7 +156,7 @@ class RoomTest : ScreenTest() {
 
     @Test
     fun `the hub is away, and a post waits for it`() = looks(
-        "37-hub", harbourRows + waits("p1", "Yes, 2 km is right for a sign.", State.Taken(io.cortexkit.alfonso.bridge.outbox.Awaits("rooms_hub", "unreachable", null, null, null))),
+        "37-hub", harbourRows + waits("p1", "Yes, 2 km is right for a sign.", State.Taken(io.cortexkit.alfonso.bridge.outbox.Awaits("rooms_hub", "unreachable", null, null, null, null))),
         harbourFacts.copy(hub = HubTrouble.Unreachable),
     )
 

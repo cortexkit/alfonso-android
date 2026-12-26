@@ -39,20 +39,21 @@ public final class InChatCall extends Table {
   public io.cortexkit.alfonso.bridge.flat.InChatCallState state() { return state(new io.cortexkit.alfonso.bridge.flat.InChatCallState()); }
   public io.cortexkit.alfonso.bridge.flat.InChatCallState state(io.cortexkit.alfonso.bridge.flat.InChatCallState obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public boolean failed() { int o = __offset(16); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public boolean dropped() { int o = __offset(18); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean unanswered() { int o = __offset(18); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean dropped() { int o = __offset(20); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public io.cortexkit.alfonso.bridge.flat.InWordsWritten body() { return body(new io.cortexkit.alfonso.bridge.flat.InWordsWritten()); }
-  public io.cortexkit.alfonso.bridge.flat.InWordsWritten body(io.cortexkit.alfonso.bridge.flat.InWordsWritten obj) { int o = __offset(20); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public String took() { int o = __offset(22); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer tookAsByteBuffer() { return __vector_as_bytebuffer(22, 1); }
-  public ByteBuffer tookInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 22, 1); }
-  public long began() { int o = __offset(24); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public io.cortexkit.alfonso.bridge.flat.InWordsWritten body(io.cortexkit.alfonso.bridge.flat.InWordsWritten obj) { int o = __offset(22); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public String took() { int o = __offset(24); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer tookAsByteBuffer() { return __vector_as_bytebuffer(24, 1); }
+  public ByteBuffer tookInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 24, 1); }
+  public long began() { int o = __offset(26); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
   public io.cortexkit.alfonso.bridge.flat.InDisplayForm form() { return form(new io.cortexkit.alfonso.bridge.flat.InDisplayForm()); }
-  public io.cortexkit.alfonso.bridge.flat.InDisplayForm form(io.cortexkit.alfonso.bridge.flat.InDisplayForm obj) { int o = __offset(26); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InDisplayForm form(io.cortexkit.alfonso.bridge.flat.InDisplayForm obj) { int o = __offset(28); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InDisplayRowCard card() { return card(new io.cortexkit.alfonso.bridge.flat.InDisplayRowCard()); }
-  public io.cortexkit.alfonso.bridge.flat.InDisplayRowCard card(io.cortexkit.alfonso.bridge.flat.InDisplayRowCard obj) { int o = __offset(28); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public String call() { int o = __offset(30); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer callAsByteBuffer() { return __vector_as_bytebuffer(30, 1); }
-  public ByteBuffer callInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 30, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InDisplayRowCard card(io.cortexkit.alfonso.bridge.flat.InDisplayRowCard obj) { int o = __offset(30); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public String call() { int o = __offset(32); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer callAsByteBuffer() { return __vector_as_bytebuffer(32, 1); }
+  public ByteBuffer callInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 32, 1); }
 
   public static int createInChatCall(FlatBufferBuilder builder,
       int sign,
@@ -62,6 +63,7 @@ public final class InChatCall extends Table {
       boolean cutMiddle,
       int stateOffset,
       boolean failed,
+      boolean unanswered,
       boolean dropped,
       int bodyOffset,
       int tookOffset,
@@ -69,7 +71,7 @@ public final class InChatCall extends Table {
       int formOffset,
       int cardOffset,
       int callOffset) {
-    builder.startTable(14);
+    builder.startTable(15);
     InChatCall.addBegan(builder, began);
     InChatCall.addCall(builder, callOffset);
     InChatCall.addCard(builder, cardOffset);
@@ -80,6 +82,7 @@ public final class InChatCall extends Table {
     InChatCall.addDetail(builder, detailOffset);
     InChatCall.addTitle(builder, titleOffset);
     InChatCall.addDropped(builder, dropped);
+    InChatCall.addUnanswered(builder, unanswered);
     InChatCall.addFailed(builder, failed);
     InChatCall.addCutMiddle(builder, cutMiddle);
     InChatCall.addCode(builder, code);
@@ -87,7 +90,7 @@ public final class InChatCall extends Table {
     return InChatCall.endInChatCall(builder);
   }
 
-  public static void startInChatCall(FlatBufferBuilder builder) { builder.startTable(14); }
+  public static void startInChatCall(FlatBufferBuilder builder) { builder.startTable(15); }
   public static void addSign(FlatBufferBuilder builder, int sign) { builder.addByte(0, (byte) sign, (byte) 0); }
   public static void addTitle(FlatBufferBuilder builder, int titleOffset) { builder.addOffset(1, titleOffset, 0); }
   public static void addDetail(FlatBufferBuilder builder, int detailOffset) { builder.addOffset(2, detailOffset, 0); }
@@ -95,20 +98,21 @@ public final class InChatCall extends Table {
   public static void addCutMiddle(FlatBufferBuilder builder, boolean cutMiddle) { builder.addBoolean(4, cutMiddle, false); }
   public static void addState(FlatBufferBuilder builder, int stateOffset) { builder.addOffset(5, stateOffset, 0); }
   public static void addFailed(FlatBufferBuilder builder, boolean failed) { builder.addBoolean(6, failed, false); }
-  public static void addDropped(FlatBufferBuilder builder, boolean dropped) { builder.addBoolean(7, dropped, false); }
-  public static void addBody(FlatBufferBuilder builder, int bodyOffset) { builder.addOffset(8, bodyOffset, 0); }
-  public static void addTook(FlatBufferBuilder builder, int tookOffset) { builder.addOffset(9, tookOffset, 0); }
-  public static void addBegan(FlatBufferBuilder builder, long began) { builder.addLong(10, began, 0L); }
-  public static void addForm(FlatBufferBuilder builder, int formOffset) { builder.addOffset(11, formOffset, 0); }
-  public static void addCard(FlatBufferBuilder builder, int cardOffset) { builder.addOffset(12, cardOffset, 0); }
-  public static void addCall(FlatBufferBuilder builder, int callOffset) { builder.addOffset(13, callOffset, 0); }
+  public static void addUnanswered(FlatBufferBuilder builder, boolean unanswered) { builder.addBoolean(7, unanswered, false); }
+  public static void addDropped(FlatBufferBuilder builder, boolean dropped) { builder.addBoolean(8, dropped, false); }
+  public static void addBody(FlatBufferBuilder builder, int bodyOffset) { builder.addOffset(9, bodyOffset, 0); }
+  public static void addTook(FlatBufferBuilder builder, int tookOffset) { builder.addOffset(10, tookOffset, 0); }
+  public static void addBegan(FlatBufferBuilder builder, long began) { builder.addLong(11, began, 0L); }
+  public static void addForm(FlatBufferBuilder builder, int formOffset) { builder.addOffset(12, formOffset, 0); }
+  public static void addCard(FlatBufferBuilder builder, int cardOffset) { builder.addOffset(13, cardOffset, 0); }
+  public static void addCall(FlatBufferBuilder builder, int callOffset) { builder.addOffset(14, callOffset, 0); }
   public static int endInChatCall(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 6);  // title
     builder.required(o, 8);  // detail
     builder.required(o, 14);  // state
-    builder.required(o, 22);  // took
-    builder.required(o, 26);  // form
+    builder.required(o, 24);  // took
+    builder.required(o, 28);  // form
     return o;
   }
 

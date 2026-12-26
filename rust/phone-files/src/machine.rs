@@ -1320,10 +1320,16 @@ fn refused(
         }),
         UploadRefusal::DiskFloor => Halt::Stop(FileTrouble::NoSpace),
         UploadRefusal::MediaUnsupported => Halt::Stop(FileTrouble::NotTaken),
+        // It's about the chat and not about the file: without its folder no message gets through either.
+        UploadRefusal::DestinationUnsafe if refused.cause == Some(FolderRefusal::FolderGone) => {
+            Halt::NotAboutIt
+        }
         UploadRefusal::DestinationUnsafe => Halt::Stop(match refused.cause {
             Some(FolderRefusal::NotPermitted) => FileTrouble::NotPermitted,
             Some(FolderRefusal::FolderChanged) => FileTrouble::FolderChanged,
-            Some(FolderRefusal::Other(_)) | None => FileTrouble::FolderUnsafe,
+            Some(FolderRefusal::FolderGone | FolderRefusal::Other(_)) | None => {
+                FileTrouble::FolderUnsafe
+            }
         }),
         UploadRefusal::ProviderUnavailable => {
             load.way.pause.pauses(now);

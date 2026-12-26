@@ -35,14 +35,11 @@ pub fn so_far(began: i64, now: i64) -> Option<String> {
     })
 }
 
-/// How long until [`so_far`] says something else. None when it never does, and
-/// for a call that begins later than now: its computer's clock is another one,
-/// and an app looks again soon enough.
+/// How long until [`so_far`] says something else. None when it never does. For
+/// a call that begins later than now, because its computer's clock is ahead,
+/// that is when the first number comes.
 pub fn changes_in(began: i64, now: i64) -> Option<Duration> {
     let ms = now.checked_sub(began).filter(|_| began > 0)?;
-    if ms < 0 {
-        return None;
-    }
     let left = if ms < FROM_MS {
         FROM_MS - ms
     } else if ms < HOUR {
@@ -83,14 +80,14 @@ mod tests {
         }
         assert_eq!(so_far(0, BEGAN), None, "nobody knows when it began");
         assert_eq!(changes_in(0, BEGAN), None);
-        assert_eq!(changes_in(BEGAN, BEGAN - 1), None, "another clock");
     }
 
     /// Waiting that long brings other words, and any shorter wait doesn't.
     #[test]
     fn it_says_when_its_words_change() {
         for ms in [
-            0, 2_999, 3_000, 12_345, 59_999, 61_001, 3_599_500, 3_600_000, 3_723_456,
+            // The first is on a computer whose clock is ahead.
+            -1_500, 0, 2_999, 3_000, 12_345, 59_999, 61_001, 3_599_500, 3_600_000, 3_723_456,
         ] {
             let wait = changes_in(BEGAN, BEGAN + ms).unwrap().as_millis() as i64;
             assert_ne!(after(ms), after(ms + wait), "{wait} ms after {ms}");

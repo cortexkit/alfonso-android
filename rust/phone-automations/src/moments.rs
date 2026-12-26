@@ -2,6 +2,8 @@
 
 use phone_merge::Millis;
 
+use crate::rows::Weekday;
+
 /// The end of the year 9999. What is outside of 1970 to there is no moment but a mistake, and Kotlin couldn't write it.
 const LAST: Millis = 253_402_300_799_999;
 
@@ -89,23 +91,60 @@ fn days_since_1970(year: i64, month: i64, day: i64) -> i64 {
     before + (month * 153 + 2) / 5 + day - 1 - 719_468
 }
 
-/// A daily time such as `30 9 * * 1-5`: whether it's only on weekdays, the hour and the minute. Any other cron expression has
-/// no form that a person reads at once.
-pub(crate) fn read_daily(cron: &str) -> Option<(bool, u8, u8)> {
+/// A cron expression that a person reads at once.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Cron {
+    /// So often, in seconds. It's the same in every zone.
+    Every(u64),
+    /// At one time of these days, the hour first and then the minute.
+    At(Days, u8, u8),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Days {
+    All,
+    Weekdays,
+    One(Weekday),
+}
+
+/// Reads `*/15 * * * *`, `0 * * * *`, `0 */6 * * *`, `30 9 * * *`, `30 9 * * 1-5` and `30 9 * * 1`: the forms that the app for
+/// computers has words for, so both say the same of an automation. Any other expression stays one.
+pub(crate) fn read_cron(cron: &str) -> Option<Cron> {
     let fields: Vec<&str> = cron.split_whitespace().collect();
     let [minute, hour, "*", "*", days] = fields[..] else {
         return None;
     };
-    let on_weekdays = match days {
-        "*" => false,
-        "1-5" => true,
-        _ => return None,
-    };
-    let up_to = |digits: &str, end: i64| {
+    let below = |digits: &str, end: i64| {
         let number = number(digits).filter(|number| *number < end)?;
         u8::try_from(number).ok()
     };
-    Some((on_weekdays, up_to(hour, 24)?, up_to(minute, 60)?))
+    let step = |field: &str, end| {
+        let step = below(field.strip_prefix("*/")?, end)?;
+        (step > 0).then(|| u64::from(step))
+    };
+    let (minutes, hours) = (60, 60 * 60);
+    if days == "*" {
+        match (minute, hour) {
+            ("*", "*") => return Some(Cron::Every(minutes)),
+            (minute, "*") => {
+                let each_hour = || below(minute, 60).map(|_| hours);
+                let seconds = step(minute, 60).map(|step| step * minutes);
+                return seconds.or_else(each_hour).map(Cron::Every);
+            }
+            (minute, hour) => {
+                if let Some(step) = step(hour, 24) {
+                    return below(minute, 60).map(|_| Cron::Every(step * hours));
+                }
+            }
+        }
+    }
+    let days = match days {
+        "*" => Days::All,
+        "1-5" => Days::Weekdays,
+        // Sunday is both 0 and 7.
+        day => Days::One(Weekday::ALL[usize::from(below(day, 8)? + 6) % 7]),
+    };
+    Some(Cron::At(days, below(hour, 24)?, below(minute, 60)?))
 }
 
 /// An interval of one unit, such as `5m`, in seconds.
@@ -155,16 +194,39 @@ mod tests {
 
     #[test]
     fn only_plain_schedules_are_understood() {
-        assert_eq!(read_daily("30 9 * * 1-5"), Some((true, 9, 30)));
-        assert_eq!(read_daily("0 0 * * *"), Some((false, 0, 0)));
+        let at = |days, hour, minute| Cron::At(days, hour, minute);
+        for (cron, read) in [
+            ("30 9 * * 1-5", at(Days::Weekdays, 9, 30)),
+            ("0 0 * * *", at(Days::All, 0, 0)),
+            ("0 9 * * 1", at(Days::One(Weekday::Monday), 9, 0)),
+            ("0 9 * * 6", at(Days::One(Weekday::Saturday), 9, 0)),
+            ("0 9 * * 0", at(Days::One(Weekday::Sunday), 9, 0)),
+            ("0 9 * * 7", at(Days::One(Weekday::Sunday), 9, 0)),
+            ("* * * * *", Cron::Every(60)),
+            ("*/15 * * * *", Cron::Every(900)),
+            ("0 * * * *", Cron::Every(3_600)),
+            ("15 * * * *", Cron::Every(3_600)),
+            ("0 */6 * * *", Cron::Every(21_600)),
+        ] {
+            assert_eq!(read_cron(cron), Some(read), "{cron}");
+        }
         for cron in [
-            "*/5 * * * *",
             "0 24 * * *",
+            "60 8 * * *",
             "0 9 1 * *",
             "0 9 * *",
             "0 9 * * 1,3",
+            "0 9 * * 1-6",
+            "0 9 * * 8",
+            "0 9 * * MON",
+            "0 8,20 * * *",
+            "*/0 * * * *",
+            "*/60 * * * *",
+            "*/15 9 * * *",
+            "*/15 * * * 1",
+            "* 9 * * *",
         ] {
-            assert_eq!(read_daily(cron), None, "{cron}");
+            assert_eq!(read_cron(cron), None, "{cron}");
         }
         assert_eq!(read_interval("90s"), Some(90));
         assert_eq!(read_interval("6h"), Some(21_600));

@@ -178,19 +178,7 @@ pub enum AccountTrouble {
     Proxy(ProxyTrouble),
 }
 
-/// What is wrong with the proxy of the network.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum ProxyTrouble {
-    /// It can't be reached or says nothing, or it can't be trusted itself.
-    NoAnswer,
-    /// It answers, and doesn't let the phone through to the account's service.
-    Refuses,
-    /// It wants a name and a password, and has none or not the right ones.
-    WantsSignIn,
-    /// What is set as the proxy is of no use: an address that can't be understood, a kind that isn't supported, or something that
-    /// doesn't answer as a proxy does.
-    CannotBeUsed,
-}
+pub use phone_join::ProxyTrouble;
 
 /// How a change has ended.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -362,9 +350,9 @@ pub enum Order {
         /// After this time the answer isn't needed any more.
         time: Millis,
     },
-    /// The same for a link, a small picture or a piece of a document. It ends as a [`Look`](Self::Look) does, and it's given up like
-    /// one, but it waits for its turn: what the person has opened in line with the calls of an open chat, and everything else
-    /// behind the lists.
+    /// The same for a link, a small picture, a piece of a document, or a button that depends on it. It ends as a [`Look`](Self::Look)
+    /// does, and it's given up like one, but it waits for its turn: what the person has opened in line with the calls of an open chat, and
+    /// everything else behind the lists.
     Fetch {
         /// Its number, out of the same row as those of the looks.
         look: LookNumber,

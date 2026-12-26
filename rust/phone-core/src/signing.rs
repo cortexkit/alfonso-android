@@ -882,7 +882,7 @@ fn at_the_vault(session: &mut InSession, end: &ChangeEnd, now: Millis) -> Refuse
                 part.is_known();
                 return None;
             }
-            Ok(VaultReply::Refused(VaultRefusal { code, class })) => (code, class),
+            Ok(VaultReply::Refused(VaultRefusal { code, class, .. })) => (code, class),
             Err(_) => {
                 part.stops(NotHere::VaultRefusesThisPhone, Again::WithACard);
                 return Some(("unreadable".to_owned(), None));

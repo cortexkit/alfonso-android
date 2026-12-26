@@ -6,9 +6,11 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
-use phone_feature::{Call, Failure, Millis};
+use phone_feature::{Call, Facts, Failure, Millis, Offer, Session};
 use phone_hiring::{Ask, read_model_names};
-use phone_panel::WhyEmpty;
+use phone_programs::{ModelsWhy, Program, ProgramStatus};
+use phone_views::ComputerKey;
+use phone_wire::WhyEmpty;
 use phone_wire::services::STRIATUM;
 use serde_json::{Value, json};
 
@@ -52,6 +54,11 @@ pub(crate) fn choices(module: &str, harness: &str) -> Call {
 
 /// The same for a service that hasn't said which harness it is, because it has no choice.
 pub(crate) fn choices_of(module: &str, harness: Option<&str>) -> Call {
+    let module = if harness_name(module, harness) == "pi" {
+        "thalamus-pi"
+    } else {
+        module
+    };
     let mut params = json!({ "runner_module": module });
     if let Some(harness) = harness.filter(|harness| *harness != MODEL_RUNNER) {
         params["harness"] = harness.into();
@@ -61,6 +68,15 @@ pub(crate) fn choices_of(module: &str, harness: Option<&str>) -> Call {
         operation: "route.head_choices",
         params: params.to_string(),
     }
+}
+
+/// A runner on `thalamus-pi` need not name its harness. An `agent.switch_targets` reply may still put Pi under `thalamus-harness`.
+pub(crate) fn harness_name<'a>(module: &'a str, harness: Option<&'a str>) -> &'a str {
+    harness.unwrap_or(if module == "thalamus-pi" {
+        "pi"
+    } else {
+        module
+    })
 }
 
 /// A model that can be chosen, and how the list of them is read. The page on which it's chosen needs the most of it, so its rules
@@ -75,6 +91,78 @@ pub(crate) fn read_empty(bytes: &[u8]) -> Option<WhyEmpty> {
         return None;
     }
     WhyEmpty::of(body.get("empty")?.get("reason")?.as_str()?)
+}
+
+/// A runner may not find newly usable credentials as soon as the program becomes ready.
+const LOGIN_GRACE: Millis = 330_000;
+
+pub(crate) fn status_call() -> Call {
+    let its = phone_programs::Call::status();
+    Call {
+        service: its.service,
+        operation: its.operation,
+        params: its.params,
+    }
+}
+
+pub(crate) fn status_on(facts: &Facts, computer: &ComputerKey) -> Option<(Session, Call)> {
+    let computer = facts.computer_with_key(computer)?;
+    let call = status_call();
+    (computer.offers.of(call.service, call.operation) == Offer::Yes)
+        .then_some((computer.session?, call))
+}
+
+/// The last observed installation for each computer and program. A failed status reading is not a transition.
+#[derive(Debug, Default)]
+pub(crate) struct Installations(BTreeMap<(ComputerKey, Program), Installation>);
+
+#[derive(Clone, Copy, Debug)]
+enum Installation {
+    NeedsProgram,
+    ReadyUntil(Millis),
+}
+
+impl Installations {
+    pub(crate) fn reason(
+        &mut self,
+        computer: ComputerKey,
+        harness: &str,
+        why: Option<WhyEmpty>,
+        status: Option<&[u8]>,
+        facts: &Facts,
+        now: Millis,
+    ) -> Option<ModelsWhy> {
+        let program = Program::named(harness);
+        let availability = status.and_then(|body| {
+            let offers = facts
+                .computer_with_key(&computer)
+                .and_then(crate::programs::offers_on);
+            phone_programs::status_line(body, computer.clone(), &program, offers)
+        });
+        let key = (computer, program);
+        match availability {
+            Some(ProgramStatus::Needs(line)) => {
+                self.0.insert(key, Installation::NeedsProgram);
+                return Some(ModelsWhy::Program(Box::new(line)));
+            }
+            Some(ProgramStatus::Ready)
+                if matches!(self.0.get(&key), Some(Installation::NeedsProgram)) =>
+            {
+                self.0.insert(
+                    key.clone(),
+                    Installation::ReadyUntil(now.saturating_add(LOGIN_GRACE)),
+                );
+            }
+            _ => {}
+        }
+        if why == Some(WhyEmpty::NoLoginFits)
+            && matches!(self.0.get(&key), Some(Installation::ReadyUntil(until)) if now < *until)
+        {
+            Some(ModelsWhy::Pending)
+        } else {
+            why.map(Into::into)
+        }
+    }
 }
 
 /// The body of an answer, out of its `{"result": ...}` if it stands in one.

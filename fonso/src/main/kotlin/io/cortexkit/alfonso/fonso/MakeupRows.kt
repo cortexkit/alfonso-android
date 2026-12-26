@@ -336,7 +336,9 @@ private fun OfSkill(row: SkillRow, id: String, cantSave: CantSave?, persona: Str
 @Composable
 private fun OfPlugin(row: PluginRow, cantSave: CantSave?, words: MakeupWords, canChange: Boolean, changes: (Tap) -> Unit) {
     val tone = when (row.note) {
-        is PluginNote.NotSaved, PluginNote.StillOn, PluginNote.CantConfirm -> Tone.Brick
+        is PluginNote.NotSaved, PluginNote.StillOn, PluginNote.CantConfirm,
+        PluginNote.CannotRevokeAll, PluginNote.UnclearRevokeTarget,
+        -> Tone.Brick
         PluginNote.TurningOff -> Tone.Soft
         is PluginNote.NotOffYet, PluginNote.NotKnown, PluginNote.HasChanged, PluginNote.OnlyHereNow, null -> Tone.Amber
     }

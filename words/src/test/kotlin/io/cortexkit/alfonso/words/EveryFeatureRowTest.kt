@@ -83,7 +83,7 @@ class EveryFeatureRowTest {
             is Filling.Name, is Filling.Quoted, is Filling.Plain -> Filling.Name("‹…›")
             is Filling.Pieces -> Filling.Name("‹…›")
             is Filling.Words -> Filling.Words(readable(filling.sentence))
-            is Filling.Number, is Filling.Decimal, is Filling.Amount, is Filling.Time -> filling
+            is Filling.Number, is Filling.Decimal, is Filling.Amount, is Filling.Time, is Filling.Language -> filling
         }
 
         fun problems() = wrong.values.joinToString("\n")
@@ -205,7 +205,7 @@ class EveryFeatureRowTest {
             "flow_current_version", "flow_version_label", "flow_what_changed", "flow_what_it_does", "flow_recent_runs", "flow_installs", "flow_manifest",
             "flow_key_needed", "template_asks_for", "template_newest",
             // The examples have no names of services and events that exist, no zones and few round spans. FeatureWordsTest has these.
-            "flow_on_feedback", "flow_on_proposal", "flow_on_review", "flow_daily", "flow_weekdays", "flow_in_zone", "flow_every_minute", "flow_every_minutes",
+            "flow_on_feedback", "flow_on_proposal", "flow_on_review", "flow_daily", "flow_weekdays", "flow_weekly", "flow_in_zone", "flow_every_minute", "flow_every_minutes",
             "flow_every_hour", "flow_every_hours", "flow_every_day", "flow_every_days", "flow_every_second",
         ),
     )
@@ -558,7 +558,7 @@ class EveryFeatureRowTest {
         labels = setOf(
             "secrets_search", "secret_kind_ssh", "secret_on_others", "secret_only_elsewhere", "secret_flow", "secret_add", "secret_save", "secret_kind",
             "secret_name", "secret_name_hint", "secret_used_heading", "secret_path_hint", "secret_add_host", "secret_remove", "secret_place_heading",
-            "secret_sites", "secret_add_site", "secret_start_over", "secret_service_get",
+            "secret_sites", "secret_add_site", "secret_start_over", "secret_service_get", "secret_service_media_choice",
         ),
         others = setOf("secret_never_seen", "secrets_never_seen", "secret_sent_only", "secret_signs_in", "secret_sudo_on"),
     )
@@ -645,7 +645,9 @@ class EveryFeatureRowTest {
         fun rare() {
             val words = JourneyWords("Juniper")
             val from = ComputerName("studio", null)
-            for (why in listOf(Refusal.Busy(Busy.Writing), Refusal.StillArrives("wernicke"))) ours(words.start(Start(from, ComputerName("home-pc", null), StartState.Refused(why))))
+            for (why in listOf(Refusal.Busy(Busy.Writing), Refusal.Busy(Busy.CannotTell), Refusal.StillArrives("wernicke"))) {
+                ours(words.start(Start(from, ComputerName("home-pc", null), StartState.Refused(why))))
+            }
             words.costs(Target("m", null, Says.CannotTakeIt, Costs(false, null, listOf("wernicke", "magic-context")))).forEach(::ours)
         }
 

@@ -117,4 +117,10 @@ sealed interface OnDetails {
 
     /** Open the card of this work, or close it with `null`. */
     data class Card(val work: WorkKey?) : OnDetails
+
+    /**
+     * Open the card of the work with this id. It's for whoever comes from the page of a call, which knows nothing more
+     * of the work. The card opens as soon as the work is there, unless the person opens another one before.
+     */
+    data class Work(val id: String) : OnDetails
 }

@@ -25,7 +25,7 @@ object JoinWords {
     fun page(page: Page): Heading? = when (page) {
         is Page.SignIn -> Heading(say(R.string.sign_in_title), say(R.string.sign_in_text))
         is Page.EmailCode -> Heading(say(R.string.code_title), sentTo(page.address))
-        is Page.Joining -> Heading(say(R.string.joining_title), if (page.noConnection) say(R.string.joining_no_connection) else null)
+        is Page.Joining -> Heading(say(R.string.joining_title), page.trouble?.let(::trouble))
         is Page.WaitingForApproval -> Heading(say(R.string.waiting_title), say(R.string.waiting_text))
         // It has just come into the account although the person had changed their mind, so that's what they have to read.
         is Page.NoComputer -> if (page.afterAll) Heading(say(R.string.after_all_title), say(R.string.after_all_text))
@@ -66,6 +66,7 @@ object JoinWords {
         }
         Trouble.DidntWork -> say(R.string.trouble_didnt_work)
         Trouble.NoConnection -> say(R.string.joining_no_connection)
+        is Trouble.Proxy -> AppWords.proxy(trouble.why)
         Trouble.MaybeAccepted -> say(R.string.trouble_maybe_accepted)
         Trouble.Interrupted -> say(R.string.trouble_interrupted)
         Trouble.AppTooOld -> say(R.string.app_too_old)

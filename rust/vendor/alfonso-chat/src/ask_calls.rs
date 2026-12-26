@@ -7,10 +7,73 @@
 use serde::Deserialize;
 use serde_json::{Map, Value};
 
+/// Another Fonso that a question went to instead of the person: the one that the
+/// asking Fonso reports to. Either part is absent when the service didn't say it.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Recipient {
+    pub agent: Option<String>,
+    /// The name it has in the fleet, or else the one in the ask's record.
+    pub name: Option<String>,
+}
+
+impl Recipient {
+    /// The Fonso with id `agent`, before anybody has said its name.
+    pub fn of(agent: &str) -> Self {
+        Self {
+            agent: Some(agent.to_owned()),
+            name: None,
+        }
+    }
+
+    /// The same Fonso by the name that `fleet` has for its id, because the name
+    /// in the ask's record can be from before a person changed it.
+    pub fn named(&self, fleet: impl Fn(&str) -> Option<String>) -> Self {
+        let now = self.agent.as_deref().and_then(fleet);
+        Self {
+            agent: self.agent.clone(),
+            name: now.or_else(|| self.name.clone()),
+        }
+    }
+
+    fn known(&self) -> Option<&str> {
+        self.name.as_deref().filter(|name| !name.trim().is_empty())
+    }
+
+    /// Over the question, once it was asked.
+    pub fn asked(&self) -> String {
+        format!("Asked {}", self.known().unwrap_or("another Fonso"))
+    }
+
+    /// Under the question, while the Fonso hasn't answered.
+    pub fn waits(&self) -> String {
+        match self.known() {
+            Some(name) => format!("Waits for {name}"),
+            None => "Waits for its answer".into(),
+        }
+    }
+
+    /// That the Fonso answered.
+    pub fn answered(&self) -> String {
+        format!("{} answered", self.known().unwrap_or("It"))
+    }
+
+    /// The line in the opened question that stands where the person would answer
+    /// their own. `asker` is the Fonso that asked.
+    pub fn not_yours(&self, asker: &str) -> String {
+        match self.known() {
+            Some(name) => format!("{asker} asked {name}, not you. {name} answers it."),
+            None => format!("{asker} asked another Fonso, not you. That Fonso answers it."),
+        }
+    }
+}
+
 /// How an ask that no longer waits on the person ended, as prefrontal's
 /// `ask.get` records it, each with when.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Closing {
+    /// It hasn't ended, but another Fonso has it (the ask's [`Recipient`]), so the
+    /// person can only read it.
+    WithFonso,
     /// The person answered. `delivered` stays false until prefrontal has
     /// handed the answer to the agent.
     Answered { at: i64, delivered: bool },
@@ -34,12 +97,17 @@ pub struct ClosedAsk {
     pub question: String,
     /// Prefrontal's word for how it ended, `answered`, `dismissed` or
     /// `expired`; a word this app doesn't know is shown as Prefrontal sent it.
+    /// Or [`WITH_FONSO`], which is the app's own word.
     pub outcome: String,
     /// Present only when the person answered and Prefrontal stored the answer's
     /// text: the option chosen, their own words, or a form's answers.
     pub answer: Option<String>,
     pub closed_at: i64,
 }
+
+/// Stands in [`ClosedAsk::outcome`] for a question that another Fonso has and that
+/// hasn't ended. Prefrontal's list of closed asks never says it.
+pub const WITH_FONSO: &str = "with_fonso";
 
 /// How an ask a card names ended, as `ask.get` read it.
 #[derive(Clone, Debug, PartialEq)]
@@ -52,6 +120,8 @@ pub enum Ended {
         /// The ask's option labels, to tell an option chosen from words.
         options: Vec<String>,
         form: bool,
+        /// The Fonso that had the ask when it ended. None when it was the person.
+        recipient: Option<Recipient>,
     },
     /// Prefrontal no longer keeps the ask.
     Pruned,
@@ -65,6 +135,8 @@ pub enum Standing {
     /// The call failed, or its record names no ask: there is nothing to open.
     NotFiled,
     Open,
+    /// It waits for the answer of another Fonso, and not for the person.
+    With(Recipient),
     Ended(Ended),
 }
 
@@ -105,19 +177,28 @@ impl Standing {
             Self::Checking => "Checking\u{2026}".into(),
             Self::NotFiled => "This ask wasn\u{2019}t filed.".into(),
             Self::Open => return ("Waiting for your answer".into(), true),
+            Self::With(fonso) => fonso.waits(),
             Self::Ended(Ended::Pruned) => "Closed".into(),
             Self::Ended(Ended::Closed {
                 closing,
                 answer,
                 options,
                 form,
+                recipient,
             }) => match closing {
-                Closing::Answered { .. } => match answer {
-                    Some(label) if !form && options.contains(label) => {
-                        format!("You answered \u{b7} {label}")
+                Closing::Answered { .. } => {
+                    let who = match recipient {
+                        Some(fonso) => fonso.answered(),
+                        None => "You answered".into(),
+                    };
+                    match answer {
+                        Some(label) if !form && options.contains(label) => {
+                            format!("{who} \u{b7} {label}")
+                        }
+                        _ => who,
                     }
-                    _ => "You answered".into(),
-                },
+                }
+                Closing::WithFonso => recipient.clone().unwrap_or_default().waits(),
                 Closing::Dismissed { .. } => "Dismissed".into(),
                 Closing::Cancelled { .. } => "Cancelled".into(),
                 Closing::Proceeded { with, .. } => match (form, with) {
@@ -130,12 +211,39 @@ impl Standing {
         (words, false)
     }
 
+    /// The Fonso that has the ask, or had it when it ended. None when that is the
+    /// person, or while it isn't known.
+    pub fn recipient(&self) -> Option<&Recipient> {
+        match self {
+            Self::With(fonso) => Some(fonso),
+            Self::Ended(Ended::Closed { recipient, .. }) => recipient.as_ref(),
+            _ => None,
+        }
+    }
+
+    /// The same with the name that `fleet` has for that Fonso now.
+    pub fn named(mut self, fleet: impl Fn(&str) -> Option<String>) -> Self {
+        match &mut self {
+            Self::With(fonso)
+            | Self::Ended(Ended::Closed {
+                recipient: Some(fonso),
+                ..
+            }) => *fonso = fonso.named(fleet),
+            _ => {}
+        }
+        self
+    }
+
     /// Whether a press on the card opens its ask: one that waits on the
-    /// person, or one whose ending was read ([`Ended::Closed`]). Before the
+    /// person or on another Fonso, or one whose ending was read
+    /// ([`Ended::Closed`]). Before the
     /// standing is known, when the call filed nothing, and when the ask is
     /// gone ([`Ended::Pruned`]), the card is words, as on the phone.
     pub fn opens(&self) -> bool {
-        matches!(self, Self::Open | Self::Ended(Ended::Closed { .. }))
+        matches!(
+            self,
+            Self::Open | Self::With(_) | Self::Ended(Ended::Closed { .. })
+        )
     }
 
     /// The row a closed ask opens from, read only, while the model's list of
@@ -157,7 +265,9 @@ impl Standing {
                     ("dismissed", None, *at)
                 }
                 Closing::Proceeded { at, .. } => ("expired", None, *at),
+                Closing::WithFonso => (WITH_FONSO, None, 0),
             },
+            Self::With(_) => (WITH_FONSO, None, 0),
             _ => ("answered", None, 0),
         };
         ClosedAsk {
@@ -302,6 +412,7 @@ mod tests {
             answer: answer.map(str::to_string),
             options: Vec::new(),
             form: false,
+            recipient: None,
         })
     }
 
@@ -318,6 +429,37 @@ mod tests {
         assert!(!Standing::Checking.opens());
         assert!(!Standing::NotFiled.opens());
         assert!(!Standing::Ended(Ended::Pruned).opens());
+    }
+
+    /// Whom a question went to, by the name that is known, and without one in words
+    /// that name nobody.
+    #[test]
+    fn a_question_with_another_fonso_names_it_where_it_can() {
+        let ada = Recipient {
+            agent: Some("agent_b".into()),
+            name: Some("Ada".into()),
+        };
+        let nobody = Recipient::default();
+        let says = |fonso: &Recipient| [fonso.asked(), fonso.waits(), fonso.answered()];
+        assert_eq!(says(&ada), ["Asked Ada", "Waits for Ada", "Ada answered"]);
+        assert_eq!(
+            says(&nobody),
+            ["Asked another Fonso", "Waits for its answer", "It answered"]
+        );
+        assert_eq!(
+            ada.not_yours("Birch"),
+            "Birch asked Ada, not you. Ada answers it."
+        );
+        assert_eq!(
+            nobody.not_yours("Birch"),
+            "Birch asked another Fonso, not you. That Fonso answers it."
+        );
+        let fleet = |id: &str| (id == "agent_b").then(|| "Adele".to_owned());
+        assert_eq!(ada.named(fleet).name.as_deref(), Some("Adele"));
+        assert_eq!(ada.named(|_| None), ada);
+        assert!(Standing::With(ada.clone()).opens());
+        // The accent marks what waits for the person, which this doesn't.
+        assert_eq!(Standing::With(ada).words(), ("Waits for Ada".into(), false));
     }
 
     /// The row carries the ask's own id and how it ended, with its time. An

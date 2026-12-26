@@ -54,12 +54,26 @@ impl Sources<'_> {
         self.held?.entry(source?)?.at_ms
     }
 
+    pub fn unanswered(&self, source: Option<&str>) -> bool {
+        let entry = source.and_then(|source| self.held?.entry(source));
+        entry.is_some_and(|entry| entry.state == State::Unanswered)
+    }
+
     /// Whether the list has only the beginning of a message that the person has sent.
     pub fn is_cut(&self, row: &SharedRow) -> bool {
         if !matches!(&row.what, What::Item(item) if matches!(&**item, Item::User(_))) {
             return false;
         }
         self.first_entry(row).is_some_and(is_cut)
+    }
+
+    /// The id of an undelivered message of which the list has only the beginning.
+    pub fn cut_and_undelivered(&self, row: &SharedRow) -> Option<String> {
+        if !matches!(&row.what, What::Item(item) if matches!(&**item, Item::User(_))) {
+            return None;
+        }
+        let entry = self.first_entry(row)?;
+        crate::rest::is_wanted(entry).then(|| entry.id.clone())
     }
 
     /// The recorded destination of a sent card. A reply can have no recipient in its input, and a name is not an id.
@@ -74,18 +88,16 @@ impl Sources<'_> {
         peer_record(entry.content.get("record")?)
     }
 
-    /// The question of this card, if it went to another Fonso and not to the person.
-    ///
-    /// The chat rules that this app shares with the computer's (`alfonso_chat`) don't read `recipientAgent` yet. They find the question in no
-    /// list, so their card opens nothing. As soon as they read it, the card says itself what it opens, and all of this goes.
-    pub fn asked_another(&self, row: &SharedRow) -> Option<String> {
+    /// The question of this card. The card names it only when a tap opens it, and that isn't known before its record was read.
+    pub fn question(&self, row: &SharedRow) -> Option<String> {
         if !matches!(&row.what, What::Item(item) if matches!(&**item, Item::Ask(_))) {
             return None;
         }
-        let record = self.first_entry(row)?.content.get("record")?;
-        let word = |key| record.get(key)?.as_str().filter(|word| !word.is_empty());
-        word("recipientAgent")?;
-        word("askId").map(str::to_owned)
+        let content = &self.first_entry(row)?.content;
+        let recorded = content.get("record").and_then(|its| its.get("askId"));
+        let named = [recorded, content.get("ask")].into_iter().flatten();
+        let mut named = named.filter_map(|id| id.as_str().filter(|id| !id.is_empty()));
+        named.next().map(str::to_owned)
     }
 }
 

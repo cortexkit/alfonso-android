@@ -39,28 +39,33 @@ public final class InOutboxAwaits extends Table {
   public long deadline() { int o = __offset(10); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
   public boolean hasNext() { return 0 != __offset(12); }
   public long next() { int o = __offset(12); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public io.cortexkit.alfonso.bridge.flat.InOutboxWithoutEnd withoutEnd() { return withoutEnd(new io.cortexkit.alfonso.bridge.flat.InOutboxWithoutEnd()); }
+  public io.cortexkit.alfonso.bridge.flat.InOutboxWithoutEnd withoutEnd(io.cortexkit.alfonso.bridge.flat.InOutboxWithoutEnd obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInOutboxAwaits(FlatBufferBuilder builder,
       int partyOffset,
       int reasonOffset,
       long since,
       long deadline,
-      long next) {
-    builder.startTable(5);
+      long next,
+      int withoutEndOffset) {
+    builder.startTable(6);
     InOutboxAwaits.addNext(builder, next);
     InOutboxAwaits.addDeadline(builder, deadline);
     InOutboxAwaits.addSince(builder, since);
+    InOutboxAwaits.addWithoutEnd(builder, withoutEndOffset);
     InOutboxAwaits.addReason(builder, reasonOffset);
     InOutboxAwaits.addParty(builder, partyOffset);
     return InOutboxAwaits.endInOutboxAwaits(builder);
   }
 
-  public static void startInOutboxAwaits(FlatBufferBuilder builder) { builder.startTable(5); }
+  public static void startInOutboxAwaits(FlatBufferBuilder builder) { builder.startTable(6); }
   public static void addParty(FlatBufferBuilder builder, int partyOffset) { builder.addOffset(0, partyOffset, 0); }
   public static void addReason(FlatBufferBuilder builder, int reasonOffset) { builder.addOffset(1, reasonOffset, 0); }
   public static void addSince(FlatBufferBuilder builder, long since) { builder.addLong(2, since, 0L); }
   public static void addDeadline(FlatBufferBuilder builder, long deadline) { builder.addLong(3, deadline, 0L); }
   public static void addNext(FlatBufferBuilder builder, long next) { builder.addLong(4, next, 0L); }
+  public static void addWithoutEnd(FlatBufferBuilder builder, int withoutEndOffset) { builder.addOffset(5, withoutEndOffset, 0); }
   public static int endInOutboxAwaits(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // party

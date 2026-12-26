@@ -507,6 +507,11 @@ pub enum NotDone {
     ChooseVersionFirst,
     /// The computer doesn't share keys with the others yet.
     SyncNotReady,
+    /// Sharing is switched off. Say the vault's plain text, if it gave one, and don't offer to try again.
+    SyncDisabled {
+        /// The vault's sentence, without control characters or markup interpretation.
+        message: Option<Arc<str>>,
+    },
     /// A newer CortexKit on another computer has changed the key in a way that this computer can't read. It needs an update.
     ComputerTooOld,
     /// The computers never share something of this kind, so it can't be kept on one of them or shared again.

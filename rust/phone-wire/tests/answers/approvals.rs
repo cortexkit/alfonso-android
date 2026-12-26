@@ -60,6 +60,12 @@ fn an_automation_stands_with_the_fonso_that_wrote_it() {
         asks("flow_install", program.clone(), &of_a_fonso).as_deref(),
         Some("ag_vector_sample")
     );
+    // Nobody has asked for one that came with a move, and it stands with its Fonso all the same.
+    let moved = author(sample!("basal-flow-install-cards-v1.13/moved.json"));
+    assert_eq!(
+        asks("flow_install", program.clone(), &moved).as_deref(),
+        Some("ag_vector_sample")
+    );
     let lark = value!({"agentId": "agent-lark", "headAgentId": "agent-lark"});
     assert_eq!(
         asks("flow_install", lark, &of_a_fonso).as_deref(),

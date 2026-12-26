@@ -387,6 +387,31 @@ impl Half {
     }
 }
 
+impl HalfWritten {
+    /// Whether there is still a draft besides the last answer, when its request has gone out.
+    /// Unreadable records are counted because they might still hold the person's only copy.
+    pub fn has_draft_after_dispatch(&self) -> bool {
+        let Ok(mut half) = serde_json::from_slice::<Half>(self.bytes()) else {
+            return true;
+        };
+        if half.version != VERSION {
+            return true;
+        }
+        let Some(sent) = half.sent.pop() else {
+            return true;
+        };
+        half.was_recorded(&sent);
+        half.chosen.is_some()
+            || !half.words.trim().is_empty()
+            || !half.reply.trim().is_empty()
+            || !half.touched.is_empty()
+            || !half.back.trim().is_empty()
+            || !half.note.trim().is_empty()
+            || !half.answer_photos.is_empty()
+            || !half.back_photos.is_empty()
+    }
+}
+
 /// Which fields the page has.
 #[derive(Clone, Copy)]
 pub(crate) struct Fields<'a> {

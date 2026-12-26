@@ -154,8 +154,14 @@ fun LazyListScope.writtenWords(key: String, words: Laid, on: WordsOnPage, sides:
     items(pieces.size, { "$key ${pieces[it].key}" }, { "words" }) { OnePiece(words, pieces[it], on, beside, sides, does) }
 }
 
+/**
+ * One piece of a text by itself, for a list that keeps its own count of its rows, or for a text of which only the beginning is seen.
+ *
+ * @param words from [rememberLaid], and [piece] is one of its pieces.
+ * @param on from [rememberWordsOnPage], the same for all pieces of the text.
+ */
 @Composable
-internal fun OnePiece(words: Laid, piece: Piece, on: WordsOnPage, beside: (@Composable (key: Any) -> Unit)? = null, sides: Sides = Sides(), does: (OnWords) -> Unit) {
+fun OnePiece(words: Laid, piece: Piece, on: WordsOnPage, beside: (@Composable (key: Any) -> Unit)? = null, sides: Sides = Sides(), does: (OnWords) -> Unit) {
     // Before anything of it is drawn, and once for each text.
     val laid = remember(words, on) { words.also(on::shows) }
     val block = laid.blocks[piece.at]

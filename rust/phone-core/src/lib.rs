@@ -150,8 +150,8 @@ pub use notes::{
 };
 pub use pages::{
     InField, MayHaveRun, OnAccount, OnApproval, OnCard, OnChat, OnDeleting, OnMessage, OnQuestion,
-    OpenChat, OpenPage, OpenStep, PageInput, PageNumber, Post, RoomsFacts, ToFonso, Unarrived,
-    Waits,
+    OpenChat, OpenPage, OpenStep, OpenTranscript, PageInput, PageNumber, Post, RoomsFacts, ToFonso,
+    Unarrived, Waits,
 };
 pub use permissions::{
     OnPermissions, PermissionsFacts, PermissionsForm, PermissionsFound, PermissionsNote,

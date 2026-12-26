@@ -158,6 +158,10 @@ impl Outside for Noting<'_> {
         standing
     }
 
+    fn over(&self, ask: &str) {
+        self.outside.over(ask);
+    }
+
     fn mark(&self, message: &str) -> Option<&MessageState> {
         let state = self.outside.mark(message);
         self.note(About::Mark, message, Answer::Mark(state.cloned()));

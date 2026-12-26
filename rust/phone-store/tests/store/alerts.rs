@@ -69,6 +69,38 @@ fn named<'a>(
 }
 
 #[test]
+fn removed_sender_ids_keep_only_the_two_hundred_newest() {
+    let folder = Folder::new();
+    let store = alerts(&folder);
+    let computer = studio();
+    let ids = (0_u64..201).map(u64::to_be_bytes);
+    let keys: Vec<NamedKey> = ids
+        .map(|id| {
+            let mut public = [0; 32];
+            public[..8].copy_from_slice(&id);
+            (id, public)
+        })
+        .collect();
+    assert!(
+        store
+            .put_sender_keys(&named(&computer, None, &keys[..1]))
+            .unwrap()
+    );
+    store.forget(&computer, 1).unwrap();
+    let laptop = "laptop".into();
+    assert!(
+        store
+            .put_sender_keys(&named(&laptop, None, &keys[1..]))
+            .unwrap()
+    );
+    store.forget(&laptop, 1).unwrap();
+    assert!(!store.sender_was_removed(keys[0].0).unwrap());
+    for (id, _) in &keys[1..] {
+        assert!(store.sender_was_removed(*id).unwrap());
+    }
+}
+
+#[test]
 fn it_needs_no_fsync_and_lies_beside_the_open_store() {
     let folder = Folder::new();
     let _store = folder.open();

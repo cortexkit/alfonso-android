@@ -82,8 +82,6 @@ mod tests {
 
     use super::*;
 
-    /// The details here are made by hand after the runner's description of
-    /// them; there is no recording of either end yet.
     #[test]
     fn each_code_has_its_words_and_names_its_model_only_when_both_ids_came() {
         let detail = json!({"provider": "openai-platform", "model": "gpt-6-luna"});
@@ -99,6 +97,41 @@ mod tests {
         for end in [ModelEnd::NotSignedIn, ModelEnd::Unknown] {
             let words = format!("{}.", crate::phrases::capitalized(end.why()));
             assert_eq!(end.sentence(), words);
+        }
+    }
+
+    /// Model Runner's own replies: a message refused at once, and the end of
+    /// one that waited behind an answer.
+    #[test]
+    fn both_recorded_ends_are_read_with_their_model() {
+        let ends = [
+            (
+                ModelEnd::NotSignedIn,
+                "resume-drift",
+                fixture!(
+                    "broca-model-refused-v1-pretag/provider_not_signed_in.session.send.reply.json"
+                ),
+                fixture!(
+                    "broca-model-refused-v1-pretag/provider_not_signed_in.run.status.reply.json"
+                ),
+            ),
+            (
+                ModelEnd::Unknown,
+                "example-missing-model",
+                fixture!("broca-model-refused-v1-pretag/model_unknown.session.send.reply.json"),
+                fixture!("broca-model-refused-v1-pretag/model_unknown.run.status.reply.json"),
+            ),
+        ];
+        for (end, model, refused, waited) in ends {
+            let refused: Value = serde_json::from_str(refused).unwrap();
+            let refused = ModelGone::of(refused["code"].as_str(), refused.get("detail")).unwrap();
+            assert_eq!(refused.end, end);
+            assert!(refused.is_about("example-gateway", model));
+
+            let waited: Value = serde_json::from_str(waited).unwrap();
+            let error = &waited["result"]["error"];
+            let waited = ModelGone::of(error["provider_code"].as_str(), error.get("detail"));
+            assert_eq!(waited, Some(refused));
         }
     }
 }

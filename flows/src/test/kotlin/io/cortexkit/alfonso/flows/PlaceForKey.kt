@@ -20,7 +20,7 @@ internal val placeForKey = SecretsPage(
     null, "",
     Sheet.Service(
         ServicePage(
-            id, At(pc, "home-pc"), About("Tide Tables", "https://tides.example/keys", "Tide Tables keeps what you ask for 30 days."), null,
+            id, At(pc, "home-pc"), About("Tide Tables", "https://tides.example/keys", "Tide Tables keeps what you ask for 30 days.", false), null,
             listOf(SealedField(Field.Part(FieldName("api_key", 200)), false, null, "API key", false)), false, Saving.Editing(null), null, false,
         ),
     ),

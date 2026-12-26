@@ -44,6 +44,7 @@ import io.cortexkit.alfonso.bridge.OpenDocument
 import io.cortexkit.alfonso.bridge.OpenNotes
 import io.cortexkit.alfonso.bridge.OpenPage
 import io.cortexkit.alfonso.bridge.OpenStep
+import io.cortexkit.alfonso.bridge.OpenTranscript
 import io.cortexkit.alfonso.bridge.Opening
 import io.cortexkit.alfonso.bridge.PageInput
 import io.cortexkit.alfonso.bridge.PasskeyGave
@@ -506,6 +507,7 @@ import io.cortexkit.alfonso.bridge.flat.OpenNotesVariant as FlatOpenNotesVariant
 import io.cortexkit.alfonso.bridge.flat.OpenPage as FlatOpenPage
 import io.cortexkit.alfonso.bridge.flat.OpenPageVariant as FlatOpenPageVariant
 import io.cortexkit.alfonso.bridge.flat.OpenStep as FlatOpenStep
+import io.cortexkit.alfonso.bridge.flat.OpenTranscript as FlatOpenTranscript
 import io.cortexkit.alfonso.bridge.flat.Opening as FlatOpening
 import io.cortexkit.alfonso.bridge.flat.PageInput as FlatPageInput
 import io.cortexkit.alfonso.bridge.flat.PageInputVariant as FlatPageInputVariant
@@ -945,6 +947,11 @@ internal class UpWriter(to: FlatBufferBuilder) : Writing(to) {
         VaultCode.PhoneAccessOff -> {
             FlatVaultCode.startVaultCode(to)
             FlatVaultCode.addVariant(to, FlatVaultCodeVariant.PhoneAccessOff)
+            FlatVaultCode.endVaultCode(to)
+        }
+        VaultCode.SyncNotReady -> {
+            FlatVaultCode.startVaultCode(to)
+            FlatVaultCode.addVariant(to, FlatVaultCodeVariant.SyncNotReady)
             FlatVaultCode.endVaultCode(to)
         }
         VaultCode.LocalProgramsDisabled -> {
@@ -2973,6 +2980,13 @@ internal class UpWriter(to: FlatBufferBuilder) : Writing(to) {
             FlatOpenPage.addChat(to, chat)
             FlatOpenPage.endOpenPage(to)
         }
+        is OpenPage.Transcript -> {
+            val transcript = openTranscript(from.transcript)
+            FlatOpenPage.startOpenPage(to)
+            FlatOpenPage.addVariant(to, FlatOpenPageVariant.Transcript)
+            FlatOpenPage.addTranscript(to, transcript)
+            FlatOpenPage.endOpenPage(to)
+        }
         is OpenPage.Step -> {
             val step = openStep(from.step)
             FlatOpenPage.startOpenPage(to)
@@ -3090,6 +3104,16 @@ internal class UpWriter(to: FlatBufferBuilder) : Writing(to) {
             FlatOpenDocument.addWithin(to, within)
             FlatOpenDocument.endOpenDocument(to)
         }
+        is OpenDocument.SentWhole -> {
+            val command = text(from.command.text)
+            val within = smallNumbers(from.within)
+            FlatOpenDocument.startOpenDocument(to)
+            FlatOpenDocument.addVariant(to, FlatOpenDocumentVariant.SentWhole)
+            FlatOpenDocument.addCommand(to, command)
+            FlatOpenDocument.addBlock(to, from.block)
+            FlatOpenDocument.addWithin(to, within)
+            FlatOpenDocument.endOpenDocument(to)
+        }
         is OpenDocument.ThreadWhole -> {
             val message = text(from.message)
             val within = smallNumbers(from.within)
@@ -3200,6 +3224,21 @@ internal class UpWriter(to: FlatBufferBuilder) : Writing(to) {
             FlatInChatGoal.addKey(to, key)
             FlatInChatGoal.endInChatGoal(to)
         }
+    }
+
+    fun openTranscript(from: OpenTranscript): Int {
+        val computer = text(from.computer.text)
+        val harness = text(from.harness)
+        val session = text(from.session)
+        val title = text(from.title)
+        val fonso = text(from.fonso.text)
+        FlatOpenTranscript.startOpenTranscript(to)
+        FlatOpenTranscript.addComputer(to, computer)
+        FlatOpenTranscript.addHarness(to, harness)
+        FlatOpenTranscript.addSession(to, session)
+        FlatOpenTranscript.addTitle(to, title)
+        FlatOpenTranscript.addFonso(to, fonso)
+        return FlatOpenTranscript.endOpenTranscript(to)
     }
 
     fun openStep(from: OpenStep): Int {
@@ -4377,6 +4416,13 @@ internal class UpWriter(to: FlatBufferBuilder) : Writing(to) {
             FlatOnDetails.startOnDetails(to)
             FlatOnDetails.addVariant(to, FlatOnDetailsVariant.Card)
             FlatOnDetails.addWork(to, work)
+            FlatOnDetails.endOnDetails(to)
+        }
+        is OnDetails.Work -> {
+            val id = text(from.id)
+            FlatOnDetails.startOnDetails(to)
+            FlatOnDetails.addVariant(to, FlatOnDetailsVariant.Work)
+            FlatOnDetails.addId(to, id)
             FlatOnDetails.endOnDetails(to)
         }
     }

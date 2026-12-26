@@ -44,11 +44,13 @@ public final class OpenPage extends Table {
   public io.cortexkit.alfonso.bridge.flat.InDevicesCardId card(io.cortexkit.alfonso.bridge.flat.InDevicesCardId obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.OpenChat chat() { return chat(new io.cortexkit.alfonso.bridge.flat.OpenChat()); }
   public io.cortexkit.alfonso.bridge.flat.OpenChat chat(io.cortexkit.alfonso.bridge.flat.OpenChat obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.OpenTranscript transcript() { return transcript(new io.cortexkit.alfonso.bridge.flat.OpenTranscript()); }
+  public io.cortexkit.alfonso.bridge.flat.OpenTranscript transcript(io.cortexkit.alfonso.bridge.flat.OpenTranscript obj) { int o = __offset(20); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.OpenStep step() { return step(new io.cortexkit.alfonso.bridge.flat.OpenStep()); }
-  public io.cortexkit.alfonso.bridge.flat.OpenStep step(io.cortexkit.alfonso.bridge.flat.OpenStep obj) { int o = __offset(20); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public long searchChat() { int o = __offset(22); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public io.cortexkit.alfonso.bridge.flat.OpenStep step(io.cortexkit.alfonso.bridge.flat.OpenStep obj) { int o = __offset(22); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public long searchChat() { int o = __offset(24); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
   public io.cortexkit.alfonso.bridge.flat.PermissionsForm form() { return form(new io.cortexkit.alfonso.bridge.flat.PermissionsForm()); }
-  public io.cortexkit.alfonso.bridge.flat.PermissionsForm form(io.cortexkit.alfonso.bridge.flat.PermissionsForm obj) { int o = __offset(24); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.PermissionsForm form(io.cortexkit.alfonso.bridge.flat.PermissionsForm obj) { int o = __offset(26); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createOpenPage(FlatBufferBuilder builder,
       int variant,
@@ -59,13 +61,15 @@ public final class OpenPage extends Table {
       int documentOffset,
       int cardOffset,
       int chatOffset,
+      int transcriptOffset,
       int stepOffset,
       long searchChat,
       int formOffset) {
-    builder.startTable(11);
+    builder.startTable(12);
     OpenPage.addSearchChat(builder, searchChat);
     OpenPage.addForm(builder, formOffset);
     OpenPage.addStep(builder, stepOffset);
+    OpenPage.addTranscript(builder, transcriptOffset);
     OpenPage.addChat(builder, chatOffset);
     OpenPage.addCard(builder, cardOffset);
     OpenPage.addDocument(builder, documentOffset);
@@ -77,7 +81,7 @@ public final class OpenPage extends Table {
     return OpenPage.endOpenPage(builder);
   }
 
-  public static void startOpenPage(FlatBufferBuilder builder) { builder.startTable(11); }
+  public static void startOpenPage(FlatBufferBuilder builder) { builder.startTable(12); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addQuestion(FlatBufferBuilder builder, int questionOffset) { builder.addOffset(1, questionOffset, 0); }
   public static void addSender(FlatBufferBuilder builder, int senderOffset) { builder.addOffset(2, senderOffset, 0); }
@@ -86,9 +90,10 @@ public final class OpenPage extends Table {
   public static void addDocument(FlatBufferBuilder builder, int documentOffset) { builder.addOffset(5, documentOffset, 0); }
   public static void addCard(FlatBufferBuilder builder, int cardOffset) { builder.addOffset(6, cardOffset, 0); }
   public static void addChat(FlatBufferBuilder builder, int chatOffset) { builder.addOffset(7, chatOffset, 0); }
-  public static void addStep(FlatBufferBuilder builder, int stepOffset) { builder.addOffset(8, stepOffset, 0); }
-  public static void addSearchChat(FlatBufferBuilder builder, long searchChat) { builder.addLong(9, searchChat, 0L); }
-  public static void addForm(FlatBufferBuilder builder, int formOffset) { builder.addOffset(10, formOffset, 0); }
+  public static void addTranscript(FlatBufferBuilder builder, int transcriptOffset) { builder.addOffset(8, transcriptOffset, 0); }
+  public static void addStep(FlatBufferBuilder builder, int stepOffset) { builder.addOffset(9, stepOffset, 0); }
+  public static void addSearchChat(FlatBufferBuilder builder, long searchChat) { builder.addLong(10, searchChat, 0L); }
+  public static void addForm(FlatBufferBuilder builder, int formOffset) { builder.addOffset(11, formOffset, 0); }
   public static int endOpenPage(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

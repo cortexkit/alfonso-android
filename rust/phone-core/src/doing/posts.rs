@@ -204,6 +204,7 @@ impl Doing {
             OnMessage::Edit => (Command::Edit, Event::Edit(post.clone())),
             OnMessage::Delete => (Command::Delete, Event::Delete(post.clone())),
             OnMessage::SendAgain => {
+                self.may_send_again(post.clone(), now);
                 let event = Event::SendAgain {
                     id: post.clone(),
                     // The command's own number, so that the same command twice is one post.
@@ -310,6 +311,14 @@ impl Doing {
             To::Fonso { .. } | To::Chat { .. } => None,
         });
         unsent.collect()
+    }
+
+    pub fn sent_post(&self, id: &MessageId) -> Option<(&Room, &str)> {
+        let message = self.posts.message(id)?;
+        let To::Room { room, .. } = &message.to else {
+            return None;
+        };
+        Some((room, &message.text))
     }
 
     /// How many bytes the words have of all messages and posts that haven't arrived for sure.
@@ -539,6 +548,9 @@ impl Doing {
             Door::Room(room) => Order::room(&room.room),
             Door::Chat(chat) => Order::chat(&chat.session),
         };
+        if let Some(message) = request.first_try.clone() {
+            self.wake_for_first_try(&message, &computer);
+        }
         self.sends_a_ticket(ticket, computer, sequence, call, None, POST);
     }
 

@@ -172,6 +172,11 @@ impl Behind {
         }
     }
 
+    /// Whether the page of the open step names a work that nobody has told of.
+    pub fn wants_the_works(&mut self) -> bool {
+        (self.step.as_mut()).is_some_and(Steps::wants_the_works)
+    }
+
     pub fn is_told_names(&mut self, known: &Known) {
         if let Some(step) = &mut self.step {
             step.is_told_names(known);

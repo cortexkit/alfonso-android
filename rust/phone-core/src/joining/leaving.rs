@@ -22,7 +22,7 @@
 use phone_devices::{Private, PromptFor, SignerError};
 use phone_notes::{Document, Record};
 use phone_store::{Error, Field, Words, WrittenWords};
-use phone_views::{ComputerKey, Millis, Whereabouts};
+use phone_views::{ComputerKey, Millis, QuestionId, Whereabouts};
 
 use super::said::{
     Beginning, Leaves, LeavingFacts, LeavingStep, LostAnswer, LostChange, LostDraft, LostNotes,
@@ -81,12 +81,14 @@ pub(crate) struct Ending {
 }
 
 /// What was open at the end, as far as only the core knows it. The storage knows the rest.
-#[derive(Clone, Copy, Debug, Default)]
+#[derive(Clone, Debug, Default)]
 pub(crate) struct StillOpen {
     /// Posts and messages that surely haven't arrived.
     pub posts: u32,
     /// Posts, messages and approvals of which nobody knows whether they have.
     pub unsure: u32,
+    /// Questions whose answer and unfinished command can still be matched by this core.
+    pub answers: Vec<(QuestionId, CommandId)>,
     /// Voice messages that aren't text yet.
     pub recordings: u32,
 }
@@ -145,7 +147,7 @@ impl Work {
             // The storage is asked next what isn't sent. What was typed a moment ago has to be there by then.
             self.doing(|doing| doing.notes_are_written_now(now.now()));
             self.carry(now);
-            self.job(Job::LookAtTheRest);
+            self.looks_at_the_rest();
             return false;
         }
         let is_it = |its: &mut LeavingNow| its.facts.what == *what;
@@ -168,7 +170,7 @@ impl Work {
         }
         leaving.looks = Some(Looks::ToGo { anyway });
         leaving.reply = reply;
-        self.job(Job::LookAtTheRest);
+        self.looks_at_the_rest();
         reply.is_some()
     }
 
@@ -258,7 +260,7 @@ impl Work {
             && std::mem::take(&mut leaving.waits_for_the_key)
         {
             leaving.looks = Some(Looks::ToGo { anyway: false });
-            self.job(Job::LookAtTheRest);
+            self.looks_at_the_rest();
         }
     }
 
@@ -485,6 +487,7 @@ impl Work {
             ..StillOpen::default()
         };
         if let Some(doing) = &self.doing {
+            open.answers = doing.answers_on_their_way();
             let posts = doing.unsent_posts().into_iter();
             let messages = doing.unsent_messages().into_iter();
             let (unsure, lost): (Vec<bool>, Vec<bool>) = (posts.map(|its| its.may_have_arrived))
@@ -494,6 +497,14 @@ impl Work {
             open.unsure = count(unsure.len() + doing.yeses_on_their_way(|_| true));
         }
         open
+    }
+
+    fn looks_at_the_rest(&self) {
+        let answers = self
+            .doing
+            .as_ref()
+            .map_or_else(Vec::new, crate::doing::Doing::answers_on_their_way);
+        self.job(Job::LookAtTheRest(answers));
     }
 
     /// The driver is gone. That's an accident unless it was dropped.
@@ -538,14 +549,22 @@ pub(crate) fn signed_out(why: WhySignedOut, open: StillOpen, rest: &Rest) -> Sig
     let notes = (rest.words.iter()).filter(|it| matches!(it.words, Words::Notes { .. }));
     let documents = notes.clone().count();
     let notes = notes.filter_map(|it| Record::new(it.notes.clone()?).unsent());
-    let notes = notes.map(|unsent| unsent.drafts.notes + unsent.on_their_way.notes);
+    let (draft_notes, traveling) = notes.fold((0, 0), |(drafts, traveling), unsent| {
+        let on = unsent.on_their_way;
+        (
+            drafts + unsent.drafts.notes,
+            traveling + on.notes + on.answers + on.marks,
+        )
+    });
     SignedOut {
         why,
         posts: open.posts,
-        changes: count(rest.changes.len()).saturating_add(open.unsure),
+        changes: count(rest.changes.len())
+            .saturating_add(open.unsure)
+            .saturating_add(count(traveling)),
         answers: count(answers),
         drafts: count(rest.words.len() - answers - documents),
-        notes: count(notes.sum()),
+        notes: count(draft_notes),
         recordings: open.recordings,
     }
 }

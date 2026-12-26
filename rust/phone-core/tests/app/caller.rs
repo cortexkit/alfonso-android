@@ -63,6 +63,8 @@ pub struct Line {
 pub struct Caller {
     /// The computers offer calls.
     pub offers: bool,
+    /// They can't turn speech into text, which shows only where they say what they offer.
+    pub hears_no_speech: bool,
     /// The person has Google's voices.
     pub is_google: bool,
     pub board: Switchboard,
@@ -201,9 +203,11 @@ impl World {
         if !self.caller.offers {
             return;
         }
-        let known = NEEDED.into_iter().chain(NEEDED_FOR_GOOGLE);
+        let speech = phone_core::phone_voice::NEEDED;
+        let speech = speech.iter().filter(|_| !self.caller.hears_no_speech);
+        let known = NEEDED.iter().chain(&NEEDED_FOR_GOOGLE).chain(speech);
         let announced = Announced {
-            offers: Offers::new(known, true),
+            offers: Offers::new(known.copied(), true),
             reviews_presence: false,
             marks_presence: false,
             is_quantum_safe: false,

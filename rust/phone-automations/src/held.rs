@@ -8,7 +8,7 @@ use serde_json::{Value, value::RawValue};
 use crate::{
     json::{Member, Members},
     limits,
-    moments::{is_moment, read_daily, read_interval, read_moment},
+    moments::{Cron, Days, is_moment, read_cron, read_interval, read_moment},
     rows::{
         Decline, Fires, FiresOn, Hold, KeptBy, KeyNeeded, LastRun, Maker, Name, NamePart, Offer,
         Outcome, PersonaName, Reaches, TheirWords, Update,
@@ -57,10 +57,12 @@ pub(crate) struct Held {
 }
 
 /// Why an automation is [off](State::Disabled).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Off {
     /// It has moved here with its Fonso, and nobody has approved it here yet.
     Moved,
+    /// The move has turned it off for another reason. The computer says why, and what helps.
+    AfterMove { says: TheirWords },
     /// Its owner has paused it.
     ByOwner,
     /// Anything else.
@@ -255,11 +257,19 @@ pub(crate) fn read_decline(reason: &str) -> Decline {
     }
 }
 
-/// The reason comes first: after a move the computer names the owner, although no Fonso has paused anything.
+/// This reason comes first: after a move an older computer names the owner, although no Fonso has paused anything.
 fn off(row: &Members<'_>) -> Off {
-    match row.object("disabled") {
-        Some(why) if is(&why, "reason", "moved_pending_approval") => Off::Moved,
-        Some(why) if is(&why, "by", "owner") => Off::ByOwner,
+    let Some(why) = row.object("disabled") else {
+        return Off::Other;
+    };
+    if is(&why, "reason", "moved_pending_approval") {
+        return Off::Moved;
+    }
+    match why.text("by").as_deref() {
+        Some("move") => {
+            line(&why, "reason", limits::TEXT).map_or(Off::Other, |says| Off::AfterMove { says })
+        }
+        Some("owner") => Off::ByOwner,
         _ => Off::Other,
     }
 }
@@ -405,16 +415,27 @@ fn fires(row: &Members<'_>) -> (Fires, Option<Option<Millis>>) {
                 at.map(|at| FiresOn::Once { at })
             }
             (None, Some(cron), None) if when.is_true("repeats") => {
-                let (on_weekdays, hour, minute) = read_daily(&cron)?;
+                let (days, hour, minute) = match read_cron(&cron)? {
+                    Cron::Every(seconds) => return Some(FiresOn::Every { seconds }),
+                    Cron::At(days, hour, minute) => (days, hour, minute),
+                };
                 let zone = match schedule.get("tz") {
                     Member::Absent | Member::Null => "UTC".into(),
                     _ => schedule.id("tz")?,
                 };
-                Some(FiresOn::Daily {
-                    on_weekdays,
-                    hour,
-                    minute,
-                    zone,
+                Some(match days {
+                    Days::One(day) => FiresOn::Weekly {
+                        day,
+                        hour,
+                        minute,
+                        zone,
+                    },
+                    Days::All | Days::Weekdays => FiresOn::Daily {
+                        on_weekdays: days == Days::Weekdays,
+                        hour,
+                        minute,
+                        zone,
+                    },
                 })
             }
             (None, None, Some(interval)) if when.is_true("repeats") && !schedule.has("tz") => {

@@ -148,6 +148,7 @@ class QuotaWords(private val computer: (ComputerKey) -> ComputerName?, private v
         WhyNoReading.NoQuota -> say(R.string.quota_why_no_quota)
         WhyNoReading.SignInRefused -> say(R.string.quota_why_refused)
         WhyNoReading.SignInBroken -> say(R.string.quota_why_broken)
+        is WhyNoReading.Says -> reported(why.text)
         is WhyNoReading.Other -> null
     }
 

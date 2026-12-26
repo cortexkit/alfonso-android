@@ -29,6 +29,8 @@ pub struct Computer {
     pub calls: BTreeMap<String, usize>,
     pub tools: Tools,
     pub makers: Makers,
+    /// The service that keeps the questions is busy, and refuses to read one.
+    pub refuses_questions: bool,
 }
 
 pub enum Sent {
@@ -74,6 +76,10 @@ pub struct Chat {
     pub gives_back: bool,
     /// The records of calls, by their keys.
     pub records: HashMap<String, Value>,
+    /// What its Fonso has asked, by the ids of the questions, each as `ask.get` gives it.
+    pub questions: BTreeMap<String, Value>,
+    /// How the background work of calls ended, by their keys. A question to another Fonso is such work.
+    pub completions: HashMap<String, Value>,
     /// What the makers of its tools have kept for the pages of calls, by the calls' keys.
     pub details: HashMap<String, Value>,
     /// Every second command that has ended has a detail, too.
@@ -111,6 +117,8 @@ impl Chat {
             sends: Sends::default(),
             gives_back: false,
             records: HashMap::new(),
+            questions: BTreeMap::new(),
+            completions: HashMap::new(),
             details: HashMap::new(),
             keeps_details: false,
             has_cards: false,
@@ -137,6 +145,8 @@ impl Chat {
             renames: self.renames,
             next: self.next,
             records: self.records.clone(),
+            questions: self.questions.clone(),
+            completions: self.completions.clone(),
             details: self.details.clone(),
             keeps_details: self.keeps_details,
             has_cards: self.has_cards,
@@ -242,6 +252,10 @@ impl Computer {
     pub fn call(&mut self, operation: &str, params: &Value) -> Result<Value, Failure> {
         *self.calls.entry(operation.into()).or_default() += 1;
         match operation {
+            "session.chat_read" if params["text"].is_string() => {
+                let words = self.of(params)?.words_from(params);
+                words.ok_or_else(|| refused("message_unknown", "no such words", None))
+            }
             "session.chat_read" => {
                 self.tell(&key_of(params));
                 Ok(self.list_of(params)?.log.reads(params))
@@ -262,6 +276,9 @@ impl Computer {
                     .exact(ordinal.expect("only one message is read"))
             }
             "session.enqueue_user_message" => {
+                if let Some(detail) = self.of(params)?.sends.runner_refuses.clone() {
+                    return Err(refused("runner_refused", "no", Some(detail)));
+                }
                 let took = self.of(params)?.takes(params);
                 self.tell(&key_of(params));
                 match took {
@@ -279,6 +296,17 @@ impl Computer {
                 let mut answer = params.clone();
                 answer["runner"] = runner.as_str().into();
                 Ok(answer)
+            }
+            "ask.get" => {
+                // Without it, the computer would say that there's no question that went to another Fonso.
+                assert_eq!(params["with_recipient"], true);
+                if self.refuses_questions {
+                    return Err(refused("store_busy", "not now", None));
+                }
+                let id = params["requestID"].as_str().expect("one question");
+                let mut chats = self.chats.values();
+                let question = chats.find_map(|chat| chat.questions.get(id));
+                Ok(question.cloned().unwrap_or_default())
             }
             "context.search" => self.search(params),
             "display.views" | "display.template" => self.draws(operation, params),

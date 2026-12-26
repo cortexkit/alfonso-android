@@ -479,6 +479,20 @@ impl Views {
         (self.histories).newest(fonso, computer, &self.merged.fonsos, now)
     }
 
+    /// The pieces of work of this Fonso that the page of its history could show a card of, by their ids, as far as they were read. It's the
+    /// same piece as long as they are the same. `None` when nothing is held of that history.
+    pub fn works_of(&self, fonso: &FonsoId) -> Option<&std::sync::Arc<BTreeSet<String>>> {
+        self.histories.works(fonso)
+    }
+
+    /// The question for the newest page of this history, because somebody needs [`works_of`](Self::works_of) while the page isn't shown. It's
+    /// the page's own question, so the page has its answer, too. `None` when nobody has the Fonso, and for a minute
+    /// after the last reading, also when that one failed.
+    pub fn ask_for_the_works(&mut self, fonso: &FonsoId, now: Now) -> Option<HistoryAsk> {
+        let computer = self.computer_of(fonso)?;
+        (self.histories).for_the_works(fonso, &computer, &self.merged.fonsos, now)
+    }
+
     /// All rooms that have to be read and watched: the one that is shown, and those that were left a moment ago.
     pub fn open_rooms(&self) -> impl Iterator<Item = &RoomId> {
         self.open_rooms.open()
@@ -638,6 +652,18 @@ impl Views {
         seq: u64,
     ) -> Option<(&PostRow, HashMap<String, Named>)> {
         self.open_rooms.post_for_copy(room, seq, |fonso| {
+            let row = self.merged.fonsos.iter().find(|row| row.fonso == *fonso)?;
+            row.name.who.name.clone()
+        })
+    }
+
+    /// The preview of a local post, with the room's names at the time of the tap.
+    pub fn sent_for_copy(
+        &self,
+        room: &RoomId,
+        command: &chat_outbox::MessageId,
+    ) -> Option<(&phone_words::Written, HashMap<String, Named>)> {
+        self.open_rooms.sent_for_copy(room, command, |fonso| {
             let row = self.merged.fonsos.iter().find(|row| row.fonso == *fonso)?;
             row.name.who.name.clone()
         })
@@ -1025,11 +1051,14 @@ impl Views {
                 let shown = self.details.as_ref().map(|page| &page.fonso);
                 let (said, beside) = self.histories.hears(&computer, asked, news, shown, now);
                 output.history = Some(said);
+                output.asks.extend(beside);
                 if let Some(page) = &mut self.details {
                     page.is_stale = true;
                     effect.details = true;
+                    output
+                        .asks
+                        .extend(page.opens_the_awaited(&mut self.histories, now));
                 }
-                output.asks.extend(beside);
             }
             Input::Answer {
                 computer,

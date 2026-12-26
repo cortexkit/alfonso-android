@@ -107,7 +107,7 @@ use crate::storing::{Found, Job};
 pub(crate) use ends::outcome_for_the_outbox;
 pub(crate) use facts::{
     Fact, Number, Seen, SeenApprovals, SeenChat, SeenComputer, SeenNames, SeenNotes, SeenQuestion,
-    SettledThing, Wants,
+    SettledThing, Sleep, Wants,
 };
 pub(crate) use features::FeatureTap;
 pub(crate) use ids::Ids;
@@ -175,6 +175,8 @@ pub(crate) enum Do {
     RunIsInDoubt(CommandId, bool),
     /// Tell them what the computer has said about this chat, or that it has said nothing.
     DetailsCame(chat_outbox::Address, Option<phone_changes::Answer>),
+    /// Find out what became of a wake whose answer was lost.
+    ReadFleetAfterWake(Number),
     /// The page of an approval shows a card that has a page of its own, for this kind of card. It's said once for each opening.
     HasItsOwnPage(&'static str, phone_views::ApprovalKey),
     /// Tell a feature what became of its tap. Each has one end.
@@ -442,6 +444,7 @@ impl Doing {
         let Some(key) = self.key_of(number) else {
             return;
         };
+        self.sleep_list_is_old(&key);
         self.stands(&key, chat_outbox::Standing::Away, now);
         self.notes_hear_of(&key, false, now);
         if was_for_all {

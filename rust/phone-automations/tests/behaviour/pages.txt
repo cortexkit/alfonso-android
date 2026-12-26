@@ -1427,6 +1427,41 @@ SHEET
     needs KeyNeeded { provider: "openai", connection: TheirWords("openai"), until: Some(120000) }
     details: Reading
 
+== flows-phone-v1-moved/overview-expired.json
+removed: ["studio: 1 of Some(1), No", "phone-template_1232fc72ba51bed7"]
+
+== flows-phone-v1-moved/overview-moved.json
+  * flow-phone-moved-declined (flow-phone-moved-declined) | - | A test flow.
+    AfterMove { says: TheirWords("It came along when its Fonso moved here and doesn't run yet, because the person declined its approval card. If they want it after all, its Fonso has to install a new version of it.") }, reaches Fonso("agent_phone_owner"), version None
+    Offer { pause: false, resume: false, uninstall: true }
+  * Synthetic flow (flow-phone-moved-card) | - | A test flow.
+    WaitsAfterMove, reaches Fonso("agent_phone_owner"), version None
+    Offer { pause: false, resume: false, uninstall: true }
+  * Synthetic flow (flow-phone-moved-key) | - | A test flow.
+    WaitsForKey, reaches Fonso("agent_phone_owner"), version None
+    Offer { pause: false, resume: false, uninstall: true }
+SHEET
+  * Synthetic flow (flow-phone-moved-card) | - | A test flow.
+    WaitsAfterMove, reaches Fonso("agent_phone_owner"), version None
+    Offer { pause: false, resume: false, uninstall: true }
+    came from Installed { by: "agent_phone_owner", approved_at: None }
+    runs Event { module: "plexus", name: "pull_request_review" }, Some("on plexus pull_request_review")
+    details: Reading
+SHEET
+  * flow-phone-moved-declined (flow-phone-moved-declined) | - | A test flow.
+    AfterMove { says: TheirWords("It came along when its Fonso moved here and doesn't run yet, because the person declined its approval card. If they want it after all, its Fonso has to install a new version of it.") }, reaches Fonso("agent_phone_owner"), version None
+    Offer { pause: false, resume: false, uninstall: true }
+    came from Installed { by: "agent_phone_owner", approved_at: None }
+    runs Event { module: "plexus", name: "pull_request_review" }, Some("on plexus pull_request_review")
+    details: Reading
+SHEET
+  * Synthetic flow (flow-phone-moved-key) | - | A test flow.
+    WaitsForKey, reaches Fonso("agent_phone_owner"), version None
+    Offer { pause: false, resume: false, uninstall: true }
+    came from Installed { by: "agent_phone_owner", approved_at: None }
+    runs Event { module: "plexus", name: "pull_request_review" }, Some("on plexus pull_request_review")
+    details: Reading
+
 == flows-overview-watch-v2/changes.json
   * Synthetic watch flow (flow-a) | - | A test flow.
     Running, reaches EveryFonso, version Some(1)

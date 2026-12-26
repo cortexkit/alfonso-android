@@ -2169,7 +2169,10 @@ pub(crate) fn text_app_facts(out: &mut String, from: &phone_core::AppFacts) {
 pub(crate) fn make_stage(random: &mut Random) -> phone_core::Stage {
     match random.variant("phone_core::Stage", 5) {
         0 => phone_core::Stage::Starting,
-        1 => phone_core::Stage::CantOpen(make_closed(random)),
+        1 => phone_core::Stage::CantOpen {
+            why: make_closed(random),
+            leaves: random.maybe(|random| make_why_signed_out(random)),
+        },
         2 => phone_core::Stage::SignedOut,
         3 => phone_core::Stage::NoComputer,
         _ => phone_core::Stage::Ready,
@@ -2181,10 +2184,20 @@ pub(crate) fn text_stage(out: &mut String, from: &phone_core::Stage) {
         phone_core::Stage::Starting => {
             out.push_str("Starting");
         }
-        phone_core::Stage::CantOpen(its_why) => {
+        phone_core::Stage::CantOpen {
+            why: its_why,
+            leaves: its_leaves,
+        } => {
             out.push_str("CantOpen(");
             out.push_str("why=");
             text_closed(out, its_why);
+            out.push_str(", leaves=");
+            match its_leaves {
+                Some(it) => {
+                    text_why_signed_out(out, it);
+                }
+                _ => out.push_str("null"),
+            }
             out.push(')');
         }
         phone_core::Stage::SignedOut => {
@@ -2225,6 +2238,32 @@ pub(crate) fn text_closed(out: &mut String, from: &phone_core::Closed) {
         }
         phone_core::Closed::System => {
             out.push_str("System");
+        }
+    }
+}
+
+pub(crate) fn make_why_signed_out(random: &mut Random) -> phone_core::WhySignedOut {
+    match random.variant("phone_core::WhySignedOut", 4) {
+        0 => phone_core::WhySignedOut::ByThePerson,
+        1 => phone_core::WhySignedOut::StillListed,
+        2 => phone_core::WhySignedOut::DeviceRemoved,
+        _ => phone_core::WhySignedOut::AccountDeleted,
+    }
+}
+
+pub(crate) fn text_why_signed_out(out: &mut String, from: &phone_core::WhySignedOut) {
+    match from {
+        phone_core::WhySignedOut::ByThePerson => {
+            out.push_str("ByThePerson");
+        }
+        phone_core::WhySignedOut::StillListed => {
+            out.push_str("StillListed");
+        }
+        phone_core::WhySignedOut::DeviceRemoved => {
+            out.push_str("DeviceRemoved");
+        }
+        phone_core::WhySignedOut::AccountDeleted => {
+            out.push_str("AccountDeleted");
         }
     }
 }
@@ -2591,7 +2630,7 @@ pub(crate) fn make_in_join_page(random: &mut Random) -> phone_join::Page {
             trouble: random.maybe(|random| make_in_join_trouble(random)),
         },
         2 => phone_join::Page::Joining {
-            no_connection: random.yes(),
+            trouble: random.maybe(|random| make_in_join_trouble(random)),
         },
         3 => phone_join::Page::WaitingForApproval {
             code: random.text(),
@@ -2695,11 +2734,16 @@ pub(crate) fn text_in_join_page(out: &mut String, from: &phone_join::Page) {
             out.push(')');
         }
         phone_join::Page::Joining {
-            no_connection: its_no_connection,
+            trouble: its_trouble,
         } => {
             out.push_str("Joining(");
-            out.push_str("noConnection=");
-            let _ = write!(out, "{}", its_no_connection);
+            out.push_str("trouble=");
+            match its_trouble {
+                Some(it) => {
+                    text_in_join_trouble(out, it);
+                }
+                _ => out.push_str("null"),
+            }
             out.push(')');
         }
         phone_join::Page::WaitingForApproval {
@@ -2860,7 +2904,7 @@ pub(crate) fn text_in_join_address(out: &mut String, from: &phone_join::Address)
 }
 
 pub(crate) fn make_in_join_trouble(random: &mut Random) -> phone_join::Trouble {
-    match random.variant("phone_join::Trouble", 14) {
+    match random.variant("phone_join::Trouble", 15) {
         0 => phone_join::Trouble::WrongCode,
         1 => phone_join::Trouble::TooManyTries,
         2 => phone_join::Trouble::Expired,
@@ -2871,11 +2915,12 @@ pub(crate) fn make_in_join_trouble(random: &mut Random) -> phone_join::Trouble {
         5 => phone_join::Trouble::WayNotThere(make_in_join_way(random)),
         6 => phone_join::Trouble::DidntWork,
         7 => phone_join::Trouble::NoConnection,
-        8 => phone_join::Trouble::MaybeAccepted,
-        9 => phone_join::Trouble::Interrupted,
-        10 => phone_join::Trouble::NoMailReachesIt,
-        11 => phone_join::Trouble::AddressHasAccount(make_in_join_account_ways(random)),
-        12 => phone_join::Trouble::Refused(make_in_join_refusal(random)),
+        8 => phone_join::Trouble::Proxy(make_in_join_proxy_trouble(random)),
+        9 => phone_join::Trouble::MaybeAccepted,
+        10 => phone_join::Trouble::Interrupted,
+        11 => phone_join::Trouble::NoMailReachesIt,
+        12 => phone_join::Trouble::AddressHasAccount(make_in_join_account_ways(random)),
+        13 => phone_join::Trouble::Refused(make_in_join_refusal(random)),
         _ => phone_join::Trouble::AppTooOld,
     }
 }
@@ -2914,6 +2959,12 @@ pub(crate) fn text_in_join_trouble(out: &mut String, from: &phone_join::Trouble)
         phone_join::Trouble::NoConnection => {
             out.push_str("NoConnection");
         }
+        phone_join::Trouble::Proxy(its_why) => {
+            out.push_str("Proxy(");
+            out.push_str("why=");
+            text_in_join_proxy_trouble(out, its_why);
+            out.push(')');
+        }
         phone_join::Trouble::MaybeAccepted => {
             out.push_str("MaybeAccepted");
         }
@@ -2937,6 +2988,32 @@ pub(crate) fn text_in_join_trouble(out: &mut String, from: &phone_join::Trouble)
         }
         phone_join::Trouble::AppTooOld => {
             out.push_str("AppTooOld");
+        }
+    }
+}
+
+pub(crate) fn make_in_join_proxy_trouble(random: &mut Random) -> phone_join::ProxyTrouble {
+    match random.variant("phone_join::ProxyTrouble", 4) {
+        0 => phone_join::ProxyTrouble::NoAnswer,
+        1 => phone_join::ProxyTrouble::Refuses,
+        2 => phone_join::ProxyTrouble::WantsSignIn,
+        _ => phone_join::ProxyTrouble::CannotBeUsed,
+    }
+}
+
+pub(crate) fn text_in_join_proxy_trouble(out: &mut String, from: &phone_join::ProxyTrouble) {
+    match from {
+        phone_join::ProxyTrouble::NoAnswer => {
+            out.push_str("NoAnswer");
+        }
+        phone_join::ProxyTrouble::Refuses => {
+            out.push_str("Refuses");
+        }
+        phone_join::ProxyTrouble::WantsSignIn => {
+            out.push_str("WantsSignIn");
+        }
+        phone_join::ProxyTrouble::CannotBeUsed => {
+            out.push_str("CannotBeUsed");
         }
     }
 }
@@ -4124,7 +4201,7 @@ pub(crate) fn make_account_trouble(random: &mut Random) -> phone_core::AccountTr
         1 => phone_core::AccountTrouble::NotActive,
         2 => phone_core::AccountTrouble::OtherKey,
         3 => phone_core::AccountTrouble::NoCommonVersion(make_older(random)),
-        _ => phone_core::AccountTrouble::Proxy(make_proxy_trouble(random)),
+        _ => phone_core::AccountTrouble::Proxy(make_in_join_proxy_trouble(random)),
     }
 }
 
@@ -4148,34 +4225,8 @@ pub(crate) fn text_account_trouble(out: &mut String, from: &phone_core::AccountT
         phone_core::AccountTrouble::Proxy(its_why) => {
             out.push_str("Proxy(");
             out.push_str("why=");
-            text_proxy_trouble(out, its_why);
+            text_in_join_proxy_trouble(out, its_why);
             out.push(')');
-        }
-    }
-}
-
-pub(crate) fn make_proxy_trouble(random: &mut Random) -> phone_core::ProxyTrouble {
-    match random.variant("phone_core::ProxyTrouble", 4) {
-        0 => phone_core::ProxyTrouble::NoAnswer,
-        1 => phone_core::ProxyTrouble::Refuses,
-        2 => phone_core::ProxyTrouble::WantsSignIn,
-        _ => phone_core::ProxyTrouble::CannotBeUsed,
-    }
-}
-
-pub(crate) fn text_proxy_trouble(out: &mut String, from: &phone_core::ProxyTrouble) {
-    match from {
-        phone_core::ProxyTrouble::NoAnswer => {
-            out.push_str("NoAnswer");
-        }
-        phone_core::ProxyTrouble::Refuses => {
-            out.push_str("Refuses");
-        }
-        phone_core::ProxyTrouble::WantsSignIn => {
-            out.push_str("WantsSignIn");
-        }
-        phone_core::ProxyTrouble::CannotBeUsed => {
-            out.push_str("CannotBeUsed");
         }
     }
 }
@@ -4218,32 +4269,6 @@ pub(crate) fn text_signed_out(out: &mut String, from: &phone_core::SignedOut) {
     out.push_str(", recordings=");
     let _ = write!(out, "{}", its_recordings);
     out.push(')');
-}
-
-pub(crate) fn make_why_signed_out(random: &mut Random) -> phone_core::WhySignedOut {
-    match random.variant("phone_core::WhySignedOut", 4) {
-        0 => phone_core::WhySignedOut::ByThePerson,
-        1 => phone_core::WhySignedOut::StillListed,
-        2 => phone_core::WhySignedOut::DeviceRemoved,
-        _ => phone_core::WhySignedOut::AccountDeleted,
-    }
-}
-
-pub(crate) fn text_why_signed_out(out: &mut String, from: &phone_core::WhySignedOut) {
-    match from {
-        phone_core::WhySignedOut::ByThePerson => {
-            out.push_str("ByThePerson");
-        }
-        phone_core::WhySignedOut::StillListed => {
-            out.push_str("StillListed");
-        }
-        phone_core::WhySignedOut::DeviceRemoved => {
-            out.push_str("DeviceRemoved");
-        }
-        phone_core::WhySignedOut::AccountDeleted => {
-            out.push_str("AccountDeleted");
-        }
-    }
 }
 
 pub(crate) fn make_may_have_run(random: &mut Random) -> phone_core::MayHaveRun {
@@ -4604,7 +4629,7 @@ pub(crate) fn text_in_changes_not_granted(out: &mut String, from: &phone_changes
 }
 
 pub(crate) fn make_vault_code(random: &mut Random) -> phone_wire::VaultCode {
-    match random.variant("phone_wire::VaultCode", 26) {
+    match random.variant("phone_wire::VaultCode", 27) {
         0 => phone_wire::VaultCode::ApprovalInvalid,
         1 => phone_wire::VaultCode::PhoneNotRegistered,
         2 => phone_wire::VaultCode::PhoneNotAttested,
@@ -4614,22 +4639,23 @@ pub(crate) fn make_vault_code(random: &mut Random) -> phone_wire::VaultCode {
         6 => phone_wire::VaultCode::StoreError,
         7 => phone_wire::VaultCode::NotFound,
         8 => phone_wire::VaultCode::PhoneAccessOff,
-        9 => phone_wire::VaultCode::LocalProgramsDisabled,
-        10 => phone_wire::VaultCode::HomeElsewhere,
-        11 => phone_wire::VaultCode::SetupIncomplete,
-        12 => phone_wire::VaultCode::RemoteSetupIncomplete,
-        13 => phone_wire::VaultCode::AlreadyDecided,
-        14 => phone_wire::VaultCode::Expired,
-        15 => phone_wire::VaultCode::StatementChanged,
-        16 => phone_wire::VaultCode::PrincipalNotEnrolled,
-        17 => phone_wire::VaultCode::EnrollmentNameInUse,
-        18 => phone_wire::VaultCode::EnrollmentNameHasGrants,
-        19 => phone_wire::VaultCode::GrantConflict,
-        20 => phone_wire::VaultCode::CredentialReplaced,
-        21 => phone_wire::VaultCode::GrantRevocationsPending,
-        22 => phone_wire::VaultCode::LimitExceeded,
-        23 => phone_wire::VaultCode::InvalidParams,
-        24 => phone_wire::VaultCode::UnknownMethod,
+        9 => phone_wire::VaultCode::SyncNotReady,
+        10 => phone_wire::VaultCode::LocalProgramsDisabled,
+        11 => phone_wire::VaultCode::HomeElsewhere,
+        12 => phone_wire::VaultCode::SetupIncomplete,
+        13 => phone_wire::VaultCode::RemoteSetupIncomplete,
+        14 => phone_wire::VaultCode::AlreadyDecided,
+        15 => phone_wire::VaultCode::Expired,
+        16 => phone_wire::VaultCode::StatementChanged,
+        17 => phone_wire::VaultCode::PrincipalNotEnrolled,
+        18 => phone_wire::VaultCode::EnrollmentNameInUse,
+        19 => phone_wire::VaultCode::EnrollmentNameHasGrants,
+        20 => phone_wire::VaultCode::GrantConflict,
+        21 => phone_wire::VaultCode::CredentialReplaced,
+        22 => phone_wire::VaultCode::GrantRevocationsPending,
+        23 => phone_wire::VaultCode::LimitExceeded,
+        24 => phone_wire::VaultCode::InvalidParams,
+        25 => phone_wire::VaultCode::UnknownMethod,
         _ => phone_wire::VaultCode::Other(random.text()),
     }
 }
@@ -4662,6 +4688,9 @@ pub(crate) fn text_vault_code(out: &mut String, from: &phone_wire::VaultCode) {
         }
         phone_wire::VaultCode::PhoneAccessOff => {
             out.push_str("PhoneAccessOff");
+        }
+        phone_wire::VaultCode::SyncNotReady => {
+            out.push_str("SyncNotReady");
         }
         phone_wire::VaultCode::LocalProgramsDisabled => {
             out.push_str("LocalProgramsDisabled");
@@ -8889,11 +8918,17 @@ pub(crate) fn text_in_outbox_waits_for(out: &mut String, from: &chat_outbox::Wai
 }
 
 pub(crate) fn make_in_outbox_for_now(random: &mut Random) -> chat_outbox::ForNow {
-    match random.variant("chat_outbox::ForNow", 5) {
+    match random.variant("chat_outbox::ForNow", 8) {
         0 => chat_outbox::ForNow::AccountLimit,
         1 => chat_outbox::ForNow::NoAccountNow,
         2 => chat_outbox::ForNow::AccountBusy,
         3 => chat_outbox::ForNow::ModelList(make_in_outbox_model_list(random)),
+        4 => chat_outbox::ForNow::VaultNotOpen,
+        5 => chat_outbox::ForNow::Restoring {
+            reason: make_in_outbox_not_back(random),
+            path: random.maybe(|random| random.text()),
+        },
+        6 => chat_outbox::ForNow::ReplyPaused(make_in_outbox_paused_by(random)),
         _ => chat_outbox::ForNow::Busy,
     }
 }
@@ -8913,6 +8948,31 @@ pub(crate) fn text_in_outbox_for_now(out: &mut String, from: &chat_outbox::ForNo
             out.push_str("ModelList(");
             out.push_str("modelList=");
             text_in_outbox_model_list(out, its_model_list);
+            out.push(')');
+        }
+        chat_outbox::ForNow::VaultNotOpen => {
+            out.push_str("VaultNotOpen");
+        }
+        chat_outbox::ForNow::Restoring {
+            reason: its_reason,
+            path: its_path,
+        } => {
+            out.push_str("Restoring(");
+            out.push_str("reason=");
+            text_in_outbox_not_back(out, its_reason);
+            out.push_str(", path=");
+            match its_path {
+                Some(it) => {
+                    out.push_str(it);
+                }
+                _ => out.push_str("null"),
+            }
+            out.push(')');
+        }
+        chat_outbox::ForNow::ReplyPaused(its_by) => {
+            out.push_str("ReplyPaused(");
+            out.push_str("by=");
+            text_in_outbox_paused_by(out, its_by);
             out.push(')');
         }
         chat_outbox::ForNow::Busy => {
@@ -8947,6 +9007,78 @@ pub(crate) fn text_in_outbox_model_list(out: &mut String, from: &chat_outbox::Mo
     }
 }
 
+pub(crate) fn make_in_outbox_not_back(random: &mut Random) -> chat_outbox::NotBack {
+    match random.variant("chat_outbox::NotBack", 5) {
+        0 => chat_outbox::NotBack::Underway,
+        1 => chat_outbox::NotBack::NeedsFolder,
+        2 => chat_outbox::NotBack::StillUsed,
+        3 => chat_outbox::NotBack::Failing,
+        _ => chat_outbox::NotBack::NeedsOwner,
+    }
+}
+
+pub(crate) fn text_in_outbox_not_back(out: &mut String, from: &chat_outbox::NotBack) {
+    match from {
+        chat_outbox::NotBack::Underway => {
+            out.push_str("Underway");
+        }
+        chat_outbox::NotBack::NeedsFolder => {
+            out.push_str("NeedsFolder");
+        }
+        chat_outbox::NotBack::StillUsed => {
+            out.push_str("StillUsed");
+        }
+        chat_outbox::NotBack::Failing => {
+            out.push_str("Failing");
+        }
+        chat_outbox::NotBack::NeedsOwner => {
+            out.push_str("NeedsOwner");
+        }
+    }
+}
+
+pub(crate) fn make_in_outbox_paused_by(random: &mut Random) -> chat_outbox::PausedBy {
+    match random.variant("chat_outbox::PausedBy", 6) {
+        0 => chat_outbox::PausedBy::SignIn,
+        1 => chat_outbox::PausedBy::AccountLimit,
+        2 => chat_outbox::PausedBy::SpendLimit,
+        3 => chat_outbox::PausedBy::HeldTool,
+        4 => chat_outbox::PausedBy::Restart,
+        _ => chat_outbox::PausedBy::Other(random.maybe(|random| random.text())),
+    }
+}
+
+pub(crate) fn text_in_outbox_paused_by(out: &mut String, from: &chat_outbox::PausedBy) {
+    match from {
+        chat_outbox::PausedBy::SignIn => {
+            out.push_str("SignIn");
+        }
+        chat_outbox::PausedBy::AccountLimit => {
+            out.push_str("AccountLimit");
+        }
+        chat_outbox::PausedBy::SpendLimit => {
+            out.push_str("SpendLimit");
+        }
+        chat_outbox::PausedBy::HeldTool => {
+            out.push_str("HeldTool");
+        }
+        chat_outbox::PausedBy::Restart => {
+            out.push_str("Restart");
+        }
+        chat_outbox::PausedBy::Other(its_word) => {
+            out.push_str("Other(");
+            out.push_str("word=");
+            match its_word {
+                Some(it) => {
+                    out.push_str(it);
+                }
+                _ => out.push_str("null"),
+            }
+            out.push(')');
+        }
+    }
+}
+
 pub(crate) fn make_in_outbox_awaits(random: &mut Random) -> chat_outbox::Awaits {
     chat_outbox::Awaits {
         party: random.text(),
@@ -8954,6 +9086,7 @@ pub(crate) fn make_in_outbox_awaits(random: &mut Random) -> chat_outbox::Awaits 
         since: random.maybe(|random| random.number()),
         deadline: random.maybe(|random| random.number()),
         next: random.maybe(|random| random.number()),
+        without_end: random.maybe(|random| make_in_outbox_without_end(random)),
     }
 }
 
@@ -8964,6 +9097,7 @@ pub(crate) fn text_in_outbox_awaits(out: &mut String, from: &chat_outbox::Awaits
         since: its_since,
         deadline: its_deadline,
         next: its_next,
+        without_end: its_without_end,
     } = from;
     out.push_str("Awaits(");
     out.push_str("party=");
@@ -8991,11 +9125,39 @@ pub(crate) fn text_in_outbox_awaits(out: &mut String, from: &chat_outbox::Awaits
         }
         _ => out.push_str("null"),
     }
+    out.push_str(", withoutEnd=");
+    match its_without_end {
+        Some(it) => {
+            text_in_outbox_without_end(out, it);
+        }
+        _ => out.push_str("null"),
+    }
     out.push(')');
 }
 
+pub(crate) fn make_in_outbox_without_end(random: &mut Random) -> chat_outbox::WithoutEnd {
+    match random.variant("chat_outbox::WithoutEnd", 2) {
+        0 => chat_outbox::WithoutEnd::Asleep,
+        _ => chat_outbox::WithoutEnd::Refusal(make_in_outbox_for_now(random)),
+    }
+}
+
+pub(crate) fn text_in_outbox_without_end(out: &mut String, from: &chat_outbox::WithoutEnd) {
+    match from {
+        chat_outbox::WithoutEnd::Asleep => {
+            out.push_str("Asleep");
+        }
+        chat_outbox::WithoutEnd::Refusal(its_by) => {
+            out.push_str("Refusal(");
+            out.push_str("by=");
+            text_in_outbox_for_now(out, its_by);
+            out.push(')');
+        }
+    }
+}
+
 pub(crate) fn make_in_outbox_why(random: &mut Random) -> chat_outbox::Why {
-    match random.variant("chat_outbox::Why", 27) {
+    match random.variant("chat_outbox::Why", 30) {
         0 => chat_outbox::Why::MayHaveArrived,
         1 => chat_outbox::Why::Refused {
             by: make_in_outbox_for_now(random),
@@ -9015,27 +9177,33 @@ pub(crate) fn make_in_outbox_why(random: &mut Random) -> chat_outbox::Why {
         10 => chat_outbox::Why::NoFolder {
             path: random.maybe(|random| random.text()),
         },
-        11 => chat_outbox::Why::ModelGone {
+        11 => chat_outbox::Why::NotRestored {
+            reason: make_in_outbox_not_back(random),
+            path: random.maybe(|random| random.text()),
+        },
+        12 => chat_outbox::Why::NotBackedUp,
+        13 => chat_outbox::Why::WasMoving,
+        14 => chat_outbox::Why::ModelGone {
             end: make_in_outbox_model_end(random),
             provider: random.maybe(|random| random.text()),
             model: random.maybe(|random| random.text()),
         },
-        12 => chat_outbox::Why::NotDelivered(random.maybe(|random| random.text())),
-        13 => chat_outbox::Why::HostRefused(random.maybe(|random| random.text())),
-        14 => chat_outbox::Why::Archived,
-        15 => chat_outbox::Why::Released {
+        15 => chat_outbox::Why::NotDelivered(random.maybe(|random| random.text())),
+        16 => chat_outbox::Why::HostRefused(random.maybe(|random| random.text())),
+        17 => chat_outbox::Why::Archived,
+        18 => chat_outbox::Why::Released {
             deleted_at: random.maybe(|random| random.number()),
         },
-        16 => chat_outbox::Why::NotAllowed,
-        17 => chat_outbox::Why::RunnerRefused,
-        18 => chat_outbox::Why::Invalid,
-        19 => chat_outbox::Why::TooLarge,
-        20 => chat_outbox::Why::RequestTooLong(make_in_outbox_request_too_long(random)),
-        21 => chat_outbox::Why::IdConflict,
-        22 => chat_outbox::Why::Files,
-        23 => chat_outbox::Why::File(make_in_outbox_file_trouble(random)),
-        24 => chat_outbox::Why::RoomEnded,
-        25 => chat_outbox::Why::NotInRoom,
+        19 => chat_outbox::Why::NotAllowed,
+        20 => chat_outbox::Why::RunnerRefused,
+        21 => chat_outbox::Why::Invalid,
+        22 => chat_outbox::Why::TooLarge,
+        23 => chat_outbox::Why::RequestTooLong(make_in_outbox_request_too_long(random)),
+        24 => chat_outbox::Why::IdConflict,
+        25 => chat_outbox::Why::Files,
+        26 => chat_outbox::Why::File(make_in_outbox_file_trouble(random)),
+        27 => chat_outbox::Why::RoomEnded,
+        28 => chat_outbox::Why::NotInRoom,
         _ => chat_outbox::Why::Unknown,
     }
 }
@@ -9108,6 +9276,28 @@ pub(crate) fn text_in_outbox_why(out: &mut String, from: &chat_outbox::Why) {
                 _ => out.push_str("null"),
             }
             out.push(')');
+        }
+        chat_outbox::Why::NotRestored {
+            reason: its_reason,
+            path: its_path,
+        } => {
+            out.push_str("NotRestored(");
+            out.push_str("reason=");
+            text_in_outbox_not_back(out, its_reason);
+            out.push_str(", path=");
+            match its_path {
+                Some(it) => {
+                    out.push_str(it);
+                }
+                _ => out.push_str("null"),
+            }
+            out.push(')');
+        }
+        chat_outbox::Why::NotBackedUp => {
+            out.push_str("NotBackedUp");
+        }
+        chat_outbox::Why::WasMoving => {
+            out.push_str("WasMoving");
         }
         chat_outbox::Why::ModelGone {
             end: its_end,
@@ -12371,7 +12561,7 @@ pub(crate) fn text_in_question_option_row(out: &mut String, from: &phone_questio
 pub(crate) fn make_in_question_leaves(random: &mut Random) -> phone_question::Leaves {
     phone_question::Leaves {
         text: random.yes(),
-        notes: (random.count() as u32),
+        notes: make_in_notes_count(random),
     }
 }
 
@@ -12384,7 +12574,7 @@ pub(crate) fn text_in_question_leaves(out: &mut String, from: &phone_question::L
     out.push_str("text=");
     let _ = write!(out, "{}", its_text);
     out.push_str(", notes=");
-    let _ = write!(out, "{}", its_notes);
+    text_in_notes_count(out, its_notes);
     out.push(')');
 }
 
@@ -23769,6 +23959,7 @@ pub(crate) fn make_in_chat_call(random: &mut Random) -> phone_chat::Call {
         cut_middle: random.yes(),
         state: make_in_chat_call_state(random),
         failed: random.yes(),
+        unanswered: random.yes(),
         dropped: random.yes(),
         body: random.maybe(|random| make_in_words_written(random)),
         took: random.text(),
@@ -23788,6 +23979,7 @@ pub(crate) fn text_in_chat_call(out: &mut String, from: &phone_chat::Call) {
         cut_middle: its_cut_middle,
         state: its_state,
         failed: its_failed,
+        unanswered: its_unanswered,
         dropped: its_dropped,
         body: its_body,
         took: its_took,
@@ -23811,6 +24003,8 @@ pub(crate) fn text_in_chat_call(out: &mut String, from: &phone_chat::Call) {
     text_in_chat_call_state(out, its_state);
     out.push_str(", failed=");
     let _ = write!(out, "{}", its_failed);
+    out.push_str(", unanswered=");
+    let _ = write!(out, "{}", its_unanswered);
     out.push_str(", dropped=");
     let _ = write!(out, "{}", its_dropped);
     out.push_str(", body=");
@@ -24983,6 +25177,7 @@ pub(crate) fn text_in_display_text(out: &mut String, from: &phone_display::Text)
 pub(crate) fn make_in_display_source(random: &mut Random) -> phone_display::Source {
     phone_display::Source {
         text: random.text(),
+        written: random.maybe(|random| (make_in_words_written(random)).into()),
         kind: make_in_display_source_kind(random),
         folds: random.yes(),
         left_out: (random.count() as u32),
@@ -24992,6 +25187,7 @@ pub(crate) fn make_in_display_source(random: &mut Random) -> phone_display::Sour
 pub(crate) fn text_in_display_source(out: &mut String, from: &phone_display::Source) {
     let phone_display::Source {
         text: its_text,
+        written: its_written,
         kind: its_kind,
         folds: its_folds,
         left_out: its_left_out,
@@ -24999,6 +25195,13 @@ pub(crate) fn text_in_display_source(out: &mut String, from: &phone_display::Sou
     out.push_str("Source(");
     out.push_str("text=");
     out.push_str(its_text);
+    out.push_str(", written=");
+    match its_written {
+        Some(it) => {
+            text_in_words_written(out, (&**it));
+        }
+        _ => out.push_str("null"),
+    }
     out.push_str(", kind=");
     text_in_display_source_kind(out, its_kind);
     out.push_str(", folds=");
@@ -25249,41 +25452,41 @@ pub(crate) fn text_in_display_look(out: &mut String, from: &phone_display::Look)
 
 pub(crate) fn make_in_display_opens(random: &mut Random) -> phone_display::Opens {
     match random.variant("phone_display::Opens", 5) {
-        0 => phone_display::Opens::Question { id: random.text() },
-        1 => phone_display::Opens::Artifact { id: random.text() },
-        2 => phone_display::Opens::Work { id: random.text() },
-        3 => phone_display::Opens::Fonso { id: random.text() },
-        _ => phone_display::Opens::Shell { id: random.text() },
+        0 => phone_display::Opens::Question(random.text()),
+        1 => phone_display::Opens::Artifact(random.text()),
+        2 => phone_display::Opens::Work(random.text()),
+        3 => phone_display::Opens::Fonso(random.text()),
+        _ => phone_display::Opens::Shell(random.text()),
     }
 }
 
 pub(crate) fn text_in_display_opens(out: &mut String, from: &phone_display::Opens) {
     match from {
-        phone_display::Opens::Question { id: its_id } => {
+        phone_display::Opens::Question(its_id) => {
             out.push_str("Question(");
             out.push_str("id=");
             out.push_str(its_id);
             out.push(')');
         }
-        phone_display::Opens::Artifact { id: its_id } => {
+        phone_display::Opens::Artifact(its_id) => {
             out.push_str("Artifact(");
             out.push_str("id=");
             out.push_str(its_id);
             out.push(')');
         }
-        phone_display::Opens::Work { id: its_id } => {
+        phone_display::Opens::Work(its_id) => {
             out.push_str("Work(");
             out.push_str("id=");
             out.push_str(its_id);
             out.push(')');
         }
-        phone_display::Opens::Fonso { id: its_id } => {
+        phone_display::Opens::Fonso(its_id) => {
             out.push_str("Fonso(");
             out.push_str("id=");
             out.push_str(its_id);
             out.push(')');
         }
-        phone_display::Opens::Shell { id: its_id } => {
+        phone_display::Opens::Shell(its_id) => {
             out.push_str("Shell(");
             out.push_str("id=");
             out.push_str(its_id);
@@ -26367,6 +26570,7 @@ pub(crate) fn text_in_chat_voice_call(out: &mut String, from: &phone_chat::Voice
 pub(crate) fn make_in_chat_question(random: &mut Random) -> phone_chat::Question {
     phone_chat::Question {
         id: random.maybe(|random| random.text()),
+        heading: random.text(),
         question: random.text(),
         is_earlier: random.yes(),
         count: random.maybe(|random| random.text()),
@@ -26379,6 +26583,7 @@ pub(crate) fn make_in_chat_question(random: &mut Random) -> phone_chat::Question
 pub(crate) fn text_in_chat_question(out: &mut String, from: &phone_chat::Question) {
     let phone_chat::Question {
         id: its_id,
+        heading: its_heading,
         question: its_question,
         is_earlier: its_is_earlier,
         count: its_count,
@@ -26394,6 +26599,8 @@ pub(crate) fn text_in_chat_question(out: &mut String, from: &phone_chat::Questio
         }
         _ => out.push_str("null"),
     }
+    out.push_str(", heading=");
+    out.push_str(its_heading);
     out.push_str(", question=");
     out.push_str(its_question);
     out.push_str(", isEarlier=");
@@ -26840,6 +27047,7 @@ pub(crate) fn text_in_words_adds(out: &mut String, from: &phone_words::Adds) {
 
 pub(crate) fn make_in_chat_facts(random: &mut Random) -> phone_chat::Facts {
     phone_chat::Facts {
+        whose: make_in_chat_whose(random),
         level: make_in_chat_level(random),
         shows: make_in_chat_shows(random),
         not_answering: random.yes(),
@@ -26849,6 +27057,7 @@ pub(crate) fn make_in_chat_facts(random: &mut Random) -> phone_chat::Facts {
         below: make_in_chat_edge(random),
         works: random.yes(),
         thinks: random.yes(),
+        still_asleep: random.yes(),
         stops: random.maybe(|random| make_in_chat_stops(random)),
         is_current: random.yes(),
         looking: make_in_chat_looking(random),
@@ -26858,6 +27067,7 @@ pub(crate) fn make_in_chat_facts(random: &mut Random) -> phone_chat::Facts {
 
 pub(crate) fn text_in_chat_facts(out: &mut String, from: &phone_chat::Facts) {
     let phone_chat::Facts {
+        whose: its_whose,
         level: its_level,
         shows: its_shows,
         not_answering: its_not_answering,
@@ -26867,13 +27077,16 @@ pub(crate) fn text_in_chat_facts(out: &mut String, from: &phone_chat::Facts) {
         below: its_below,
         works: its_works,
         thinks: its_thinks,
+        still_asleep: its_still_asleep,
         stops: its_stops,
         is_current: its_is_current,
         looking: its_looking,
         fonsos: its_fonsos,
     } = from;
     out.push_str("Facts(");
-    out.push_str("level=");
+    out.push_str("whose=");
+    text_in_chat_whose(out, its_whose);
+    out.push_str(", level=");
     text_in_chat_level(out, its_level);
     out.push_str(", shows=");
     text_in_chat_shows(out, its_shows);
@@ -26891,6 +27104,8 @@ pub(crate) fn text_in_chat_facts(out: &mut String, from: &phone_chat::Facts) {
     let _ = write!(out, "{}", its_works);
     out.push_str(", thinks=");
     let _ = write!(out, "{}", its_thinks);
+    out.push_str(", stillAsleep=");
+    let _ = write!(out, "{}", its_still_asleep);
     out.push_str(", stops=");
     match its_stops {
         Some(it) => {
@@ -26907,6 +27122,26 @@ pub(crate) fn text_in_chat_facts(out: &mut String, from: &phone_chat::Facts) {
         text_in_chat_named_fonso(out, it);
     });
     out.push(')');
+}
+
+pub(crate) fn make_in_chat_whose(random: &mut Random) -> phone_chat::Whose {
+    match random.variant("phone_chat::Whose", 2) {
+        0 => phone_chat::Whose::Fonso,
+        _ => phone_chat::Whose::Work {
+            title: random.text(),
+        },
+    }
+}
+
+pub(crate) fn text_in_chat_whose(out: &mut String, from: &phone_chat::Whose) {
+    match from {
+        phone_chat::Whose::Fonso => {
+            out.push_str("Fonso");
+        }
+        phone_chat::Whose::Work { title: its_title } => {
+            out.push_str("Work(..)");
+        }
+    }
 }
 
 pub(crate) fn make_in_chat_level(random: &mut Random) -> phone_chat::Level {
@@ -26972,24 +27207,30 @@ pub(crate) fn text_in_chat_shows(out: &mut String, from: &phone_chat::Shows) {
 }
 
 pub(crate) fn make_in_chat_why(random: &mut Random) -> phone_chat::Why {
-    match random.variant("phone_chat::Why", 12) {
-        0 => phone_chat::Why::Private,
-        1 => phone_chat::Why::Archived,
-        2 => phone_chat::Why::LivesElsewhere,
-        3 => phone_chat::Why::TooOld,
-        4 => phone_chat::Why::Unlocking,
-        5 => phone_chat::Why::NoLongerKept,
-        6 => phone_chat::Why::NotAllowed,
-        7 => phone_chat::Why::ProgramIsOff(random.text()),
-        8 => phone_chat::Why::Busy,
-        9 => phone_chat::Why::NotRunning,
-        10 => phone_chat::Why::Unreachable,
+    match random.variant("phone_chat::Why", 15) {
+        0 => phone_chat::Why::NotPaired,
+        1 => phone_chat::Why::Private,
+        2 => phone_chat::Why::Archived,
+        3 => phone_chat::Why::LivesElsewhere,
+        4 => phone_chat::Why::TooOld,
+        5 => phone_chat::Why::Unlocking,
+        6 => phone_chat::Why::Restoring(random.text()),
+        7 => phone_chat::Why::NotBackedUp,
+        8 => phone_chat::Why::NoLongerKept,
+        9 => phone_chat::Why::NotAllowed,
+        10 => phone_chat::Why::ProgramIsOff(random.text()),
+        11 => phone_chat::Why::Busy,
+        12 => phone_chat::Why::NotRunning,
+        13 => phone_chat::Why::Unreachable,
         _ => phone_chat::Why::Failed,
     }
 }
 
 pub(crate) fn text_in_chat_why(out: &mut String, from: &phone_chat::Why) {
     match from {
+        phone_chat::Why::NotPaired => {
+            out.push_str("NotPaired");
+        }
         phone_chat::Why::Private => {
             out.push_str("Private");
         }
@@ -27004,6 +27245,15 @@ pub(crate) fn text_in_chat_why(out: &mut String, from: &phone_chat::Why) {
         }
         phone_chat::Why::Unlocking => {
             out.push_str("Unlocking");
+        }
+        phone_chat::Why::Restoring(its_text) => {
+            out.push_str("Restoring(");
+            out.push_str("text=");
+            out.push_str(its_text);
+            out.push(')');
+        }
+        phone_chat::Why::NotBackedUp => {
+            out.push_str("NotBackedUp");
         }
         phone_chat::Why::NoLongerKept => {
             out.push_str("NoLongerKept");
@@ -31591,7 +31841,7 @@ pub(crate) fn text_in_voice_failure(out: &mut String, from: &phone_voice::Failur
 }
 
 pub(crate) fn make_in_voice_why(random: &mut Random) -> phone_voice::Why {
-    match random.variant("phone_voice::Why", 19) {
+    match random.variant("phone_voice::Why", 20) {
         0 => phone_voice::Why::NothingSaid,
         1 => phone_voice::Why::SpendingLimit {
             card: random.maybe(|random| random.text()),
@@ -31603,15 +31853,18 @@ pub(crate) fn make_in_voice_why(random: &mut Random) -> phone_voice::Why {
         6 => phone_voice::Why::WordListRefused,
         7 => phone_voice::Why::NoEngine,
         8 => phone_voice::Why::NoEngineForThis,
-        9 => phone_voice::Why::NotAnswering,
-        10 => phone_voice::Why::NotPaired,
-        11 => phone_voice::Why::NotOffered,
-        12 => phone_voice::Why::TakesLong,
-        13 => phone_voice::Why::TooLarge,
-        14 => phone_voice::Why::Damaged,
-        15 => phone_voice::Why::FileGone,
-        16 => phone_voice::Why::Ended,
-        17 => phone_voice::Why::Unreadable,
+        9 => phone_voice::Why::LanguageNotSupported {
+            language: random.maybe(|random| random.text()),
+        },
+        10 => phone_voice::Why::NotAnswering,
+        11 => phone_voice::Why::NotPaired,
+        12 => phone_voice::Why::NotOffered,
+        13 => phone_voice::Why::TakesLong,
+        14 => phone_voice::Why::TooLarge,
+        15 => phone_voice::Why::Damaged,
+        16 => phone_voice::Why::FileGone,
+        17 => phone_voice::Why::Ended,
+        18 => phone_voice::Why::Unreadable,
         _ => phone_voice::Why::Refused,
     }
 }
@@ -31652,6 +31905,19 @@ pub(crate) fn text_in_voice_why(out: &mut String, from: &phone_voice::Why) {
         }
         phone_voice::Why::NoEngineForThis => {
             out.push_str("NoEngineForThis");
+        }
+        phone_voice::Why::LanguageNotSupported {
+            language: its_language,
+        } => {
+            out.push_str("LanguageNotSupported(");
+            out.push_str("language=");
+            match its_language {
+                Some(it) => {
+                    out.push_str(it);
+                }
+                _ => out.push_str("null"),
+            }
+            out.push(')');
         }
         phone_voice::Why::NotAnswering => {
             out.push_str("NotAnswering");
@@ -37121,7 +37387,7 @@ pub(crate) fn text_in_signins_change_state(out: &mut String, from: &phone_signin
 }
 
 pub(crate) fn make_in_signins_not_done(random: &mut Random) -> phone_signins::NotDone {
-    match random.variant("phone_signins::NotDone", 21) {
+    match random.variant("phone_signins::NotDone", 22) {
         0 => phone_signins::NotDone::Declined,
         1 => phone_signins::NotDone::NotAnswered,
         2 => phone_signins::NotDone::RowChanged,
@@ -37129,19 +37395,22 @@ pub(crate) fn make_in_signins_not_done(random: &mut Random) -> phone_signins::No
         4 => phone_signins::NotDone::HomeElsewhere(make_in_signins_home(random)),
         5 => phone_signins::NotDone::ChooseVersionFirst,
         6 => phone_signins::NotDone::SyncNotReady,
-        7 => phone_signins::NotDone::ComputerTooOld,
-        8 => phone_signins::NotDone::NeverShared,
-        9 => phone_signins::NotDone::PairingNotRead,
-        10 => phone_signins::NotDone::PhoneNotListed,
-        11 => phone_signins::NotDone::PhoneNotAccepted,
-        12 => phone_signins::NotDone::PhoneAccessOff,
-        13 => phone_signins::NotDone::NotAccepted,
-        14 => phone_signins::NotDone::StoreFailed,
-        15 => phone_signins::NotDone::SignInFirst,
-        16 => phone_signins::NotDone::NotReached,
-        17 => phone_signins::NotDone::PricesChanged,
-        18 => phone_signins::NotDone::PricesNotChecked,
-        19 => phone_signins::NotDone::PricesWithdrawn,
+        7 => phone_signins::NotDone::SyncDisabled {
+            message: random.maybe(|random| random.text()),
+        },
+        8 => phone_signins::NotDone::ComputerTooOld,
+        9 => phone_signins::NotDone::NeverShared,
+        10 => phone_signins::NotDone::PairingNotRead,
+        11 => phone_signins::NotDone::PhoneNotListed,
+        12 => phone_signins::NotDone::PhoneNotAccepted,
+        13 => phone_signins::NotDone::PhoneAccessOff,
+        14 => phone_signins::NotDone::NotAccepted,
+        15 => phone_signins::NotDone::StoreFailed,
+        16 => phone_signins::NotDone::SignInFirst,
+        17 => phone_signins::NotDone::NotReached,
+        18 => phone_signins::NotDone::PricesChanged,
+        19 => phone_signins::NotDone::PricesNotChecked,
+        20 => phone_signins::NotDone::PricesWithdrawn,
         _ => phone_signins::NotDone::Refused {
             code: random.maybe(|random| random.text()),
         },
@@ -37173,6 +37442,19 @@ pub(crate) fn text_in_signins_not_done(out: &mut String, from: &phone_signins::N
         }
         phone_signins::NotDone::SyncNotReady => {
             out.push_str("SyncNotReady");
+        }
+        phone_signins::NotDone::SyncDisabled {
+            message: its_message,
+        } => {
+            out.push_str("SyncDisabled(");
+            out.push_str("message=");
+            match its_message {
+                Some(it) => {
+                    out.push_str(it);
+                }
+                _ => out.push_str("null"),
+            }
+            out.push(')');
         }
         phone_signins::NotDone::ComputerTooOld => {
             out.push_str("ComputerTooOld");
@@ -38684,7 +38966,7 @@ pub(crate) fn text_in_secrets_saving_id(out: &mut String, from: &phone_secrets::
 }
 
 pub(crate) fn make_in_secrets_why(random: &mut Random) -> phone_secrets::Why {
-    match random.variant("phone_secrets::Why", 29) {
+    match random.variant("phone_secrets::Why", 30) {
         0 => phone_secrets::Why::NoAnswer,
         1 => phone_secrets::Why::NotReached,
         2 => phone_secrets::Why::NotNow,
@@ -38710,11 +38992,14 @@ pub(crate) fn make_in_secrets_why(random: &mut Random) -> phone_secrets::Why {
         20 => phone_secrets::Why::Declined,
         21 => phone_secrets::Why::NotAnswered,
         22 => phone_secrets::Why::SyncOff,
-        23 => phone_secrets::Why::ComputerTooOld,
-        24 => phone_secrets::Why::NeverShared,
-        25 => phone_secrets::Why::PhoneNotListed,
-        26 => phone_secrets::Why::KeyExists,
-        27 => phone_secrets::Why::NoSuchService,
+        23 => phone_secrets::Why::SyncDisabled {
+            message: random.maybe(|random| random.text()),
+        },
+        24 => phone_secrets::Why::ComputerTooOld,
+        25 => phone_secrets::Why::NeverShared,
+        26 => phone_secrets::Why::PhoneNotListed,
+        27 => phone_secrets::Why::KeyExists,
+        28 => phone_secrets::Why::NoSuchService,
         _ => phone_secrets::Why::Other(random.maybe(|random| random.text())),
     }
 }
@@ -38800,6 +39085,19 @@ pub(crate) fn text_in_secrets_why(out: &mut String, from: &phone_secrets::Why) {
         }
         phone_secrets::Why::SyncOff => {
             out.push_str("SyncOff");
+        }
+        phone_secrets::Why::SyncDisabled {
+            message: its_message,
+        } => {
+            out.push_str("SyncDisabled(");
+            out.push_str("message=");
+            match its_message {
+                Some(it) => {
+                    out.push_str(it);
+                }
+                _ => out.push_str("null"),
+            }
+            out.push(')');
         }
         phone_secrets::Why::ComputerTooOld => {
             out.push_str("ComputerTooOld");
@@ -40893,6 +41191,7 @@ pub(crate) fn make_in_secrets_about(random: &mut Random) -> phone_secrets::About
         name: random.text(),
         key_page: random.maybe(|random| random.text()),
         note: random.maybe(|random| random.text()),
+        media_choice: random.yes(),
     }
 }
 
@@ -40901,6 +41200,7 @@ pub(crate) fn text_in_secrets_about(out: &mut String, from: &phone_secrets::Abou
         name: its_name,
         key_page: its_key_page,
         note: its_note,
+        media_choice: its_media_choice,
     } = from;
     out.push_str("About(");
     out.push_str("name=");
@@ -40919,6 +41219,8 @@ pub(crate) fn text_in_secrets_about(out: &mut String, from: &phone_secrets::Abou
         }
         _ => out.push_str("null"),
     }
+    out.push_str(", mediaChoice=");
+    let _ = write!(out, "{}", its_media_choice);
     out.push(')');
 }
 
@@ -45292,7 +45594,7 @@ pub(crate) fn make_in_hiring_form_page(random: &mut Random) -> phone_hiring::For
         reports_to: random.maybe(|random| make_in_hiring_reports_to(random)),
         runners: random.some(|random| make_in_hiring_runner_row(random)),
         models: random.some(|random| make_in_hiring_model_row(random)),
-        models_empty: random.maybe(|random| make_why_empty(random)),
+        models_empty: random.maybe(|random| make_in_programs_models_why(random)),
         model: random.maybe(|random| random.text()),
         creature: random.text(),
         has_picture: random.yes(),
@@ -45403,7 +45705,7 @@ pub(crate) fn text_in_hiring_form_page(out: &mut String, from: &phone_hiring::Fo
     out.push_str(", modelsEmpty=");
     match its_models_empty {
         Some(it) => {
-            text_why_empty(out, it);
+            text_in_programs_models_why(out, it);
         }
         _ => out.push_str("null"),
     }
@@ -45843,23 +46145,30 @@ pub(crate) fn text_in_hiring_model(out: &mut String, from: &phone_hiring::Model)
     out.push(')');
 }
 
-pub(crate) fn make_why_empty(random: &mut Random) -> phone_wire::WhyEmpty {
-    match random.variant("phone_wire::WhyEmpty", 3) {
-        0 => phone_wire::WhyEmpty::Pending,
-        1 => phone_wire::WhyEmpty::NoLoginFits,
-        _ => phone_wire::WhyEmpty::SwitchedOff,
+pub(crate) fn make_in_programs_models_why(random: &mut Random) -> phone_programs::ModelsWhy {
+    match random.variant("phone_programs::ModelsWhy", 4) {
+        0 => phone_programs::ModelsWhy::Program((make_in_programs_line(random)).into()),
+        1 => phone_programs::ModelsWhy::Pending,
+        2 => phone_programs::ModelsWhy::NoLoginFits,
+        _ => phone_programs::ModelsWhy::SwitchedOff,
     }
 }
 
-pub(crate) fn text_why_empty(out: &mut String, from: &phone_wire::WhyEmpty) {
+pub(crate) fn text_in_programs_models_why(out: &mut String, from: &phone_programs::ModelsWhy) {
     match from {
-        phone_wire::WhyEmpty::Pending => {
+        phone_programs::ModelsWhy::Program(its_line) => {
+            out.push_str("Program(");
+            out.push_str("line=");
+            text_in_programs_line(out, (&**its_line));
+            out.push(')');
+        }
+        phone_programs::ModelsWhy::Pending => {
             out.push_str("Pending");
         }
-        phone_wire::WhyEmpty::NoLoginFits => {
+        phone_programs::ModelsWhy::NoLoginFits => {
             out.push_str("NoLoginFits");
         }
-        phone_wire::WhyEmpty::SwitchedOff => {
+        phone_programs::ModelsWhy::SwitchedOff => {
             out.push_str("SwitchedOff");
         }
     }
@@ -48090,7 +48399,7 @@ pub(crate) fn make_in_setup_model_list(random: &mut Random) -> phone_setup::Mode
         0 => phone_setup::ModelList::Models {
             models: random.some(|random| make_in_setup_model(random)),
         },
-        1 => phone_setup::ModelList::NothingToChoose(make_why_empty(random)),
+        1 => phone_setup::ModelList::NothingToChoose(make_in_programs_models_why(random)),
         _ => phone_setup::ModelList::Failed,
     }
 }
@@ -48108,7 +48417,7 @@ pub(crate) fn text_in_setup_model_list(out: &mut String, from: &phone_setup::Mod
         phone_setup::ModelList::NothingToChoose(its_why) => {
             out.push_str("NothingToChoose(");
             out.push_str("why=");
-            text_why_empty(out, its_why);
+            text_in_programs_models_why(out, its_why);
             out.push(')');
         }
         phone_setup::ModelList::Failed => {
@@ -50221,7 +50530,7 @@ pub(crate) fn text_in_automations_reaches(out: &mut String, from: &phone_automat
 }
 
 pub(crate) fn make_in_automations_standing(random: &mut Random) -> phone_automations::Standing {
-    match random.variant("phone_automations::Standing", 12) {
+    match random.variant("phone_automations::Standing", 13) {
         0 => phone_automations::Standing::Removed,
         1 => phone_automations::Standing::TurnedOff {
             fonso: random.maybe(|random| make_fonso_id(random)),
@@ -50230,13 +50539,16 @@ pub(crate) fn make_in_automations_standing(random: &mut Random) -> phone_automat
             by: random.maybe(|random| make_fonso_id(random)),
         },
         3 => phone_automations::Standing::WaitsAfterMove,
-        4 => phone_automations::Standing::NotInstalled(make_in_automations_decline(random)),
-        5 => phone_automations::Standing::WaitsForKey,
-        6 => phone_automations::Standing::WaitsForApproval,
-        7 => phone_automations::Standing::LastRunFailed,
-        8 => phone_automations::Standing::Waiting,
-        9 => phone_automations::Standing::Running,
-        10 => phone_automations::Standing::NeedsReconciling,
+        4 => phone_automations::Standing::AfterMove {
+            says: make_in_automations_their_words(random),
+        },
+        5 => phone_automations::Standing::NotInstalled(make_in_automations_decline(random)),
+        6 => phone_automations::Standing::WaitsForKey,
+        7 => phone_automations::Standing::WaitsForApproval,
+        8 => phone_automations::Standing::LastRunFailed,
+        9 => phone_automations::Standing::Waiting,
+        10 => phone_automations::Standing::Running,
+        11 => phone_automations::Standing::NeedsReconciling,
         _ => phone_automations::Standing::Other {
             word: random.maybe(|random| random.text()),
         },
@@ -50272,6 +50584,12 @@ pub(crate) fn text_in_automations_standing(out: &mut String, from: &phone_automa
         }
         phone_automations::Standing::WaitsAfterMove => {
             out.push_str("WaitsAfterMove");
+        }
+        phone_automations::Standing::AfterMove { says: its_says } => {
+            out.push_str("AfterMove(");
+            out.push_str("says=");
+            text_in_automations_their_words(out, its_says);
+            out.push(')');
         }
         phone_automations::Standing::NotInstalled(its_decline) => {
             out.push_str("NotInstalled(");
@@ -51592,7 +51910,7 @@ pub(crate) fn text_in_automations_fires(out: &mut String, from: &phone_automatio
 }
 
 pub(crate) fn make_in_automations_fires_on(random: &mut Random) -> phone_automations::FiresOn {
-    match random.variant("phone_automations::FiresOn", 5) {
+    match random.variant("phone_automations::FiresOn", 6) {
         0 => phone_automations::FiresOn::Once {
             at: random.number(),
         },
@@ -51602,10 +51920,16 @@ pub(crate) fn make_in_automations_fires_on(random: &mut Random) -> phone_automat
             minute: (random.count() as u8),
             zone: random.text(),
         },
-        2 => phone_automations::FiresOn::Every {
+        2 => phone_automations::FiresOn::Weekly {
+            day: make_in_automations_weekday(random),
+            hour: (random.count() as u8),
+            minute: (random.count() as u8),
+            zone: random.text(),
+        },
+        3 => phone_automations::FiresOn::Every {
             seconds: (random.number() as u64),
         },
-        3 => phone_automations::FiresOn::Event {
+        4 => phone_automations::FiresOn::Event {
             module: random.text(),
             name: random.text(),
         },
@@ -51638,6 +51962,23 @@ pub(crate) fn text_in_automations_fires_on(out: &mut String, from: &phone_automa
             out.push_str(its_zone);
             out.push(')');
         }
+        phone_automations::FiresOn::Weekly {
+            day: its_day,
+            hour: its_hour,
+            minute: its_minute,
+            zone: its_zone,
+        } => {
+            out.push_str("Weekly(");
+            out.push_str("day=");
+            text_in_automations_weekday(out, its_day);
+            out.push_str(", hour=");
+            let _ = write!(out, "{}", its_hour);
+            out.push_str(", minute=");
+            let _ = write!(out, "{}", its_minute);
+            out.push_str(", zone=");
+            out.push_str(its_zone);
+            out.push(')');
+        }
         phone_automations::FiresOn::Every {
             seconds: its_seconds,
         } => {
@@ -51659,6 +52000,44 @@ pub(crate) fn text_in_automations_fires_on(out: &mut String, from: &phone_automa
         }
         phone_automations::FiresOn::AsItSays => {
             out.push_str("AsItSays");
+        }
+    }
+}
+
+pub(crate) fn make_in_automations_weekday(random: &mut Random) -> phone_automations::Weekday {
+    match random.variant("phone_automations::Weekday", 7) {
+        0 => phone_automations::Weekday::Monday,
+        1 => phone_automations::Weekday::Tuesday,
+        2 => phone_automations::Weekday::Wednesday,
+        3 => phone_automations::Weekday::Thursday,
+        4 => phone_automations::Weekday::Friday,
+        5 => phone_automations::Weekday::Saturday,
+        _ => phone_automations::Weekday::Sunday,
+    }
+}
+
+pub(crate) fn text_in_automations_weekday(out: &mut String, from: &phone_automations::Weekday) {
+    match from {
+        phone_automations::Weekday::Monday => {
+            out.push_str("Monday");
+        }
+        phone_automations::Weekday::Tuesday => {
+            out.push_str("Tuesday");
+        }
+        phone_automations::Weekday::Wednesday => {
+            out.push_str("Wednesday");
+        }
+        phone_automations::Weekday::Thursday => {
+            out.push_str("Thursday");
+        }
+        phone_automations::Weekday::Friday => {
+            out.push_str("Friday");
+        }
+        phone_automations::Weekday::Saturday => {
+            out.push_str("Saturday");
+        }
+        phone_automations::Weekday::Sunday => {
+            out.push_str("Sunday");
         }
     }
 }
@@ -56006,7 +56385,7 @@ pub(crate) fn text_in_makeup_plugin_problem(out: &mut String, from: &phone_makeu
 }
 
 pub(crate) fn make_in_makeup_plugin_note(random: &mut Random) -> phone_makeup::PluginNote {
-    match random.variant("phone_makeup::PluginNote", 8) {
+    match random.variant("phone_makeup::PluginNote", 10) {
         0 => phone_makeup::PluginNote::NotSaved(make_in_makeup_not_saved(random)),
         1 => phone_makeup::PluginNote::TurningOff,
         2 => phone_makeup::PluginNote::NotOffYet {
@@ -56016,7 +56395,9 @@ pub(crate) fn make_in_makeup_plugin_note(random: &mut Random) -> phone_makeup::P
         4 => phone_makeup::PluginNote::NotKnown,
         5 => phone_makeup::PluginNote::HasChanged,
         6 => phone_makeup::PluginNote::OnlyHereNow,
-        _ => phone_makeup::PluginNote::CantConfirm,
+        7 => phone_makeup::PluginNote::CantConfirm,
+        8 => phone_makeup::PluginNote::CannotRevokeAll,
+        _ => phone_makeup::PluginNote::UnclearRevokeTarget,
     }
 }
 
@@ -56058,6 +56439,12 @@ pub(crate) fn text_in_makeup_plugin_note(out: &mut String, from: &phone_makeup::
         }
         phone_makeup::PluginNote::CantConfirm => {
             out.push_str("CantConfirm");
+        }
+        phone_makeup::PluginNote::CannotRevokeAll => {
+            out.push_str("CannotRevokeAll");
+        }
+        phone_makeup::PluginNote::UnclearRevokeTarget => {
+            out.push_str("UnclearRevokeTarget");
         }
     }
 }
@@ -59617,11 +60004,12 @@ pub(crate) fn text_in_quotas_why_stale(out: &mut String, from: &phone_quotas::Wh
 }
 
 pub(crate) fn make_in_quotas_why_no_reading(random: &mut Random) -> phone_quotas::WhyNoReading {
-    match random.variant("phone_quotas::WhyNoReading", 5) {
+    match random.variant("phone_quotas::WhyNoReading", 6) {
         0 => phone_quotas::WhyNoReading::NoSignIn,
         1 => phone_quotas::WhyNoReading::NoQuota,
         2 => phone_quotas::WhyNoReading::SignInRefused,
         3 => phone_quotas::WhyNoReading::SignInBroken,
+        4 => phone_quotas::WhyNoReading::Says(random.text()),
         _ => phone_quotas::WhyNoReading::Other(random.text()),
     }
 }
@@ -59639,6 +60027,12 @@ pub(crate) fn text_in_quotas_why_no_reading(out: &mut String, from: &phone_quota
         }
         phone_quotas::WhyNoReading::SignInBroken => {
             out.push_str("SignInBroken");
+        }
+        phone_quotas::WhyNoReading::Says(its_text) => {
+            out.push_str("Says(");
+            out.push_str("text=");
+            out.push_str(its_text);
+            out.push(')');
         }
         phone_quotas::WhyNoReading::Other(its_word) => {
             out.push_str("Other(");
@@ -60888,7 +61282,7 @@ pub(crate) fn text_in_panel_list_is(out: &mut String, from: &phone_panel::ListIs
 
 pub(crate) fn make_in_panel_empty(random: &mut Random) -> phone_panel::Empty {
     phone_panel::Empty {
-        why: make_why_empty(random),
+        why: make_in_programs_models_why(random),
         program: random.text(),
     }
 }
@@ -60900,7 +61294,7 @@ pub(crate) fn text_in_panel_empty(out: &mut String, from: &phone_panel::Empty) {
     } = from;
     out.push_str("Empty(");
     out.push_str("why=");
-    text_why_empty(out, its_why);
+    text_in_programs_models_why(out, its_why);
     out.push_str(", program=");
     out.push_str(its_program);
     out.push(')');
@@ -72742,7 +73136,7 @@ pub(crate) fn text_sizes(out: &mut String, from: &phone_pictures::Sizes) {
 }
 
 pub(crate) fn make_open_page(random: &mut Random) -> phone_core::OpenPage {
-    match random.variant("phone_core::OpenPage", 9) {
+    match random.variant("phone_core::OpenPage", 10) {
         0 => phone_core::OpenPage::Question {
             question: make_question_id(random),
             sender: random.maybe(|random| make_computer_key(random)),
@@ -72752,8 +73146,9 @@ pub(crate) fn make_open_page(random: &mut Random) -> phone_core::OpenPage {
         3 => phone_core::OpenPage::Document(make_open_document(random)),
         4 => phone_core::OpenPage::Card(make_in_devices_card_id(random)),
         5 => phone_core::OpenPage::Chat(make_open_chat(random)),
-        6 => phone_core::OpenPage::Step(make_open_step(random)),
-        7 => phone_core::OpenPage::Search((random.number() as u64)),
+        6 => phone_core::OpenPage::Transcript(make_open_transcript(random)),
+        7 => phone_core::OpenPage::Step(make_open_step(random)),
+        8 => phone_core::OpenPage::Search((random.number() as u64)),
         _ => phone_core::OpenPage::Permissions(make_permissions_form(random)),
     }
 }
@@ -72780,6 +73175,9 @@ pub(crate) fn text_open_page(out: &mut String, from: &phone_core::OpenPage) {
         }
         phone_core::OpenPage::Chat(its_chat) => {
             out.push_str("Chat(..)");
+        }
+        phone_core::OpenPage::Transcript(its_transcript) => {
+            out.push_str("Transcript(..)");
         }
         phone_core::OpenPage::Step(its_step) => {
             out.push_str("Step(..)");
@@ -72831,7 +73229,7 @@ pub(crate) fn text_open_notes(out: &mut String, from: &phone_core::OpenNotes) {
 }
 
 pub(crate) fn make_open_document(random: &mut Random) -> phone_core::OpenDocument {
-    match random.variant("phone_core::OpenDocument", 10) {
+    match random.variant("phone_core::OpenDocument", 11) {
         0 => phone_core::OpenDocument::Named((make_in_documents_opening(random)).into()),
         1 => phone_core::OpenDocument::Linked {
             from: make_link_in(random),
@@ -72867,7 +73265,12 @@ pub(crate) fn make_open_document(random: &mut Random) -> phone_core::OpenDocumen
             block: (random.count() as u32),
             within: random.some(|random| (random.count() as u32)),
         },
-        8 => phone_core::OpenDocument::ThreadWhole {
+        8 => phone_core::OpenDocument::SentWhole {
+            command: make_in_outbox_message_id(random),
+            block: (random.count() as u32),
+            within: random.some(|random| (random.count() as u32)),
+        },
+        9 => phone_core::OpenDocument::ThreadWhole {
             page: (random.number() as u64),
             message: random.text(),
             block: (random.count() as u32),
@@ -72929,6 +73332,13 @@ pub(crate) fn text_open_document(out: &mut String, from: &phone_core::OpenDocume
             within: its_within,
         } => {
             out.push_str("RoomWhole(..)");
+        }
+        phone_core::OpenDocument::SentWhole {
+            command: its_command,
+            block: its_block,
+            within: its_within,
+        } => {
+            out.push_str("SentWhole(..)");
         }
         phone_core::OpenDocument::ThreadWhole {
             page: its_page,
@@ -73095,6 +73505,27 @@ pub(crate) fn text_in_chat_goal(out: &mut String, from: &phone_chat::Goal) {
             out.push(')');
         }
     }
+}
+
+pub(crate) fn make_open_transcript(random: &mut Random) -> phone_core::OpenTranscript {
+    phone_core::OpenTranscript {
+        computer: make_computer_key(random),
+        harness: random.text(),
+        session: random.text(),
+        title: random.text(),
+        fonso: make_fonso_id(random),
+    }
+}
+
+pub(crate) fn text_open_transcript(out: &mut String, from: &phone_core::OpenTranscript) {
+    let phone_core::OpenTranscript {
+        computer: its_computer,
+        harness: its_harness,
+        session: its_session,
+        title: its_title,
+        fonso: its_fonso,
+    } = from;
+    out.push_str("OpenTranscript(..)");
 }
 
 pub(crate) fn make_open_step(random: &mut Random) -> phone_core::OpenStep {
@@ -74496,13 +74927,14 @@ pub(crate) fn text_on_permissions(out: &mut String, from: &phone_core::OnPermiss
 }
 
 pub(crate) fn make_on_details(random: &mut Random) -> phone_views::OnDetails {
-    match random.variant("phone_views::OnDetails", 4) {
+    match random.variant("phone_views::OnDetails", 5) {
         0 => phone_views::OnDetails::ReadAnew,
         1 => phone_views::OnDetails::Older(make_in_details_tab(random)),
         2 => {
             phone_views::OnDetails::Choose(random.maybe(|random| make_in_details_work_kind(random)))
         }
-        _ => phone_views::OnDetails::Card(random.maybe(|random| make_in_details_work_key(random))),
+        3 => phone_views::OnDetails::Card(random.maybe(|random| make_in_details_work_key(random))),
+        _ => phone_views::OnDetails::Work(random.text()),
     }
 }
 
@@ -74537,6 +74969,12 @@ pub(crate) fn text_on_details(out: &mut String, from: &phone_views::OnDetails) {
                 }
                 _ => out.push_str("null"),
             }
+            out.push(')');
+        }
+        phone_views::OnDetails::Work(its_id) => {
+            out.push_str("Work(");
+            out.push_str("id=");
+            out.push_str(its_id);
             out.push(')');
         }
     }

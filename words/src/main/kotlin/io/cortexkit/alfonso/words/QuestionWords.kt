@@ -165,7 +165,7 @@ object QuestionWords {
      * the second tap, because they may have written it for this answer.
      */
     fun armed(leaves: Leaves?): Sentence {
-        val notes = leaves?.let { NoteWords.counted(Count(it.notes, 0, 0)) }
+        val notes = leaves?.let { NoteWords.counted(it.notes) }
         val leavesText = leaves?.text == true
         return when {
             notes == null -> say(if (leavesText) R.string.ask_armed_without_text else R.string.ask_armed_option)

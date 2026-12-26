@@ -4,20 +4,23 @@ button “Needs you”, 3  252,38 48x44
 button “Chat detail”  300,38 48x44
 button “Juniper, Voice call, Juniper”  77.3,38 109x44
     91.3,50.7 55x19 Juniper
-button “What should the first page of the handout show?”  16,191 328x48
-    46,206 292x18 What should the first page of the handout show?
-button “May the ramp get its own picture?, Yes, a small one., You answered”  16,251 328x124.3
-    31,265 257.7x23.3 May the ramp get its own picture?
-    212.3,306.3 103.7x20 Yes, a small one.
-    47,345.3 258x18 You answered
-text “Which paper should the sign be printed on?, Dismissed”  16,385.3 328x99.3
-    31,399.3 298x46.3 in 2 lines Which paper should the sign be printed on?
-    47,454.7 282x18 Dismissed
-button “Juniper, What should the first page of the handout show?, The page has room for one picture only.”  16,496.7 328x111
-    53,507.7 44.3x18 Juniper
-    30,529.7 300x42 in 2 lines What should the first page of the handout show?
-    30,575.7 245.7x20 The page has room for one picture only.
-button “What should the first page of the handout show?, Waiting for your answer”  16,619.7 328x94.3
+button “Asked you, May the ramp get its own picture?, You answered · Yes, a small one.”  16,88 328x134
+    31,90.7 60.7x18 Asked you
+    31,113.7 257.7x23.3 May the ramp get its own picture?
+    114.7,155 201.3x20 You answered · Yes, a small one.
+text “Asked you, Which paper should the sign be printed on?, Dismissed”  16,232 328x122.3
+    31,246 60.7x18 Asked you
+    31,269 298x46.3 in 2 lines Which paper should the sign be printed on?
+    47,324.3 282x18 Dismissed
+button “Asked Tally, Which printer is open on Monday?”  16,364.3 328x97.3
+    31,378.3 65x18 Asked Tally
+    31,401.3 263.3x23.3 Which printer is open on Monday?
+button “Juniper, What should the first page of the handout show?, The page has room for one picture only.”  16,473.7 328x111
+    53,484.7 44.3x18 Juniper
+    30,506.7 300x42 in 2 lines What should the first page of the handout show?
+    30,552.7 245.7x20 The page has room for one picture only.
+button “Asks you, What should the first page of the handout show?, Waiting for your answer”  16,596.7 328x117.3
+    30,609.7 51.7x18 Asks you
     30,632.7 300x46.3 in 2 lines What should the first page of the handout show?
     30,684 139x18 Waiting for your answer
 button “More for Juniper”  24,746 44x44

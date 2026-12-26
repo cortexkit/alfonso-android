@@ -58,8 +58,10 @@ pub struct Computer {
     pub knows_the_key: bool,
     /// Which version of each plugin is installed. It stands in the line that the person reads.
     pub versions: BTreeMap<&'static str, u32>,
-    /// The plugins that are on by a permission for all computers.
-    pub shared: BTreeSet<&'static str>,
+    /// The shared grants applied here, by plugin.
+    shared: BTreeMap<&'static str, String>,
+    /// The plugins whose shared permissions are still applied on the other computer.
+    pub elsewhere: BTreeSet<&'static str>,
     records: u32,
     /// Records that count here already or were ended by turning the plugin off. A second time they do nothing.
     settled: BTreeSet<String>,
@@ -136,6 +138,10 @@ fn tools_of(tag: &str, service: &str) -> Vec<String> {
     }
 }
 
+fn fleet_row_key(name: &str) -> String {
+    format!("computer|connection:@example/{name}|*")
+}
+
 fn joined<'a>(names: impl IntoIterator<Item = &'a String>) -> String {
     let names: Vec<&str> = names.into_iter().map(|name| &**name).collect();
     names.join(",")
@@ -194,7 +200,8 @@ impl Computer {
             has_others: true,
             knows_the_key: true,
             versions: PLUGINS.map(|name| (name, 1)).into(),
-            shared: BTreeSet::new(),
+            shared: BTreeMap::new(),
+            elsewhere: BTreeSet::new(),
             records: 0,
             settled: BTreeSet::new(),
             wrong: BTreeSet::new(),
@@ -240,11 +247,17 @@ impl Computer {
         self.permissions += 1;
         let permission = format!("plx_{}", self.permissions);
         *self.plugins.get_mut(name).expect("a plugin") = Some(permission);
-        self.shared.retain(|its| *its != name);
+        self.shared.remove(name);
+        self.elsewhere.remove(name);
     }
 
-    /// Ends every record for it, too, also those that are only on their way.
+    /// Ends the permission on both computers, also if its record is still on the way.
     pub fn turn_off_plugin(&mut self, name: &'static str) {
+        self.elsewhere.remove(name);
+        self.turn_off_plugin_here(name);
+    }
+
+    fn turn_off_plugin_here(&mut self, name: &'static str) {
         self.plugins.insert(name, None);
         self.shared.remove(name);
         let is_its = |container: &String| record(container).name == name;
@@ -255,7 +268,7 @@ impl Computer {
     /// Another version is installed. What was signed for the old one doesn't count any more.
     pub fn update_plugin(&mut self, name: &'static str) {
         *self.versions.get_mut(name).expect("a plugin") += 1;
-        if self.shared.contains(name) {
+        if self.shared.contains_key(name) {
             self.turn_off_plugin(name);
         }
     }
@@ -279,7 +292,8 @@ impl Computer {
             return Err("grant_changed");
         }
         self.turn_on_plugin(its.name);
-        self.shared.insert(its.name);
+        self.shared.insert(its.name, its.id.clone());
+        self.elsewhere.insert(its.name);
         self.published.remove(&its.id);
         self.settled.insert(its.id);
         self.done
@@ -307,6 +321,48 @@ impl Computer {
         says(on_both(&id, of, &self.label(name), self.now))
     }
 
+    fn revoke_plugin(&mut self, params: &Value, mut pends: bool) -> Served {
+        let all = params["scope"] == "all_computers";
+        let target = if all { &params["targets"][0] } else { params };
+        assert_eq!(target["module"], "plexus");
+        let id = target["id"].as_str().expect("an id");
+        let answer = |outcome| {
+            if all {
+                says(json!({"results": [{"module": "plexus", "id": id, "outcome": outcome}]}))
+            } else {
+                says(json!({"outcome": outcome}))
+            }
+        };
+        let its = self
+            .plugins
+            .iter()
+            .find(|(_, it)| it.as_deref() == Some(id));
+        let Some((&name, _)) = its else {
+            return answer("already_gone");
+        };
+        if all {
+            let grant = self.shared.get(name);
+            if grant.map(String::as_str) != target["grant_id"].as_str()
+                || target["row_key"] != fleet_row_key(name)
+            {
+                return answer("row_changed");
+            }
+        } else if self.shared.contains_key(name) {
+            // A local revoke leaves the other computer's grant in place.
+            pends = false;
+        }
+        self.done.push((format!("plugin {name}"), "false".into()));
+        if pends {
+            return answer("pending");
+        }
+        if all {
+            self.turn_off_plugin(name);
+        } else {
+            self.turn_off_plugin_here(name);
+        }
+        answer("revoked")
+    }
+
     /// Which service an operation belongs to.
     pub fn service(operation: &str) -> &'static str {
         match operation {
@@ -332,7 +388,7 @@ impl Computer {
             "plugin_access.list" => {
                 let rows = self.plugins.iter().map(|(name, it)| {
                     let mut row = plugin(name, it.as_deref());
-                    if self.shared.contains(name) {
+                    if self.shared.contains_key(name) {
                         row["shared"] = true.into();
                     }
                     row
@@ -340,6 +396,16 @@ impl Computer {
                 says(json!({"plugins": rows.collect::<Vec<_>>()}))
             }
             "plugin_access.prepare" => self.prepare(&params),
+            "permissions.list_all" => {
+                assert_eq!(params, json!({}));
+                let grants: Vec<Value> = self.shared.iter().map(|(name, grant_id)| json!({
+                    "id": self.plugins[name], "module": "plexus", "scope": "plugin_access",
+                    "scope_label": name, "subject_label": name, "agent_id": "agent_1",
+                    "holder": {"agent_id": "agent_1", "kind": "agent"},
+                    "fleet": {"grant_id": grant_id, "row_key": fleet_row_key(name), "revoke_all": true}
+                })).collect();
+                says(json!({"modules": [{"module": "plexus", "status": "ok", "grants": grants}]}))
+            }
             "fleet.record_publish" => {
                 let containers = params["containers_b64url"].as_array().expect("a list");
                 let rows = containers.iter().map(|container| {
@@ -373,23 +439,7 @@ impl Computer {
                 self.done.push((format!("plugin {name}"), "true".into()));
                 says(json!({"state": "granted"}))
             }
-            "permissions.revoke" => {
-                assert_eq!(params["module"], "plexus");
-                let id = params["id"].as_str().expect("an id").to_owned();
-                let its = self
-                    .plugins
-                    .iter()
-                    .find(|(_, it)| it.as_deref() == Some(&*id));
-                let Some((&name, _)) = its else {
-                    return says(json!({"outcome": "already_gone"}));
-                };
-                self.done.push((format!("plugin {name}"), "false".into()));
-                if pends {
-                    return says(json!({"outcome": "pending"}));
-                }
-                self.turn_off_plugin(name);
-                says(json!({"outcome": "revoked"}))
-            }
+            "permissions.revoke" => self.revoke_plugin(&params, pends),
             "ability_access.list" => {
                 let rows = self
                     .abilities

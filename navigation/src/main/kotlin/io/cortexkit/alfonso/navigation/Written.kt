@@ -52,7 +52,7 @@ private val OpenDocument.canBeKept
         is OpenDocument.Linked -> (link as? Opens.Document)?.source.let { it is Source.File || it is Source.Artifact }
         // An artifact from a Fonso's list can be opened by its id alone. A picture of a chat comes in the same form, and belongs to its row.
         is OpenDocument.Named -> opening.source is Source.Artifact && opening.within == Within.Elsewhere
-        is OpenDocument.OnBoard, is OpenDocument.Attached, is OpenDocument.InChat, is OpenDocument.Whole, is OpenDocument.QuestionWhole, is OpenDocument.RoomWhole, is OpenDocument.ThreadWhole -> false
+        is OpenDocument.OnBoard, is OpenDocument.Attached, is OpenDocument.InChat, is OpenDocument.Whole, is OpenDocument.QuestionWhole, is OpenDocument.RoomWhole, is OpenDocument.SentWhole, is OpenDocument.ThreadWhole -> false
     }
 
 /**
@@ -278,7 +278,7 @@ internal data class Written(val at: Long, val where: Where, val used: List<Strin
                 val source = opening.source as Source.Artifact
                 listOf("named", source.computer.text, source.id, opening.name, opening.mime, opening.line?.toString(), opening.artifactIsPage?.toString())
             }
-            is OpenDocument.OnBoard, is OpenDocument.Attached, is OpenDocument.InChat, is OpenDocument.Whole, is OpenDocument.QuestionWhole, is OpenDocument.RoomWhole, is OpenDocument.ThreadWhole -> throw IllegalArgumentException("it isn't kept")
+            is OpenDocument.OnBoard, is OpenDocument.Attached, is OpenDocument.InChat, is OpenDocument.Whole, is OpenDocument.QuestionWhole, is OpenDocument.RoomWhole, is OpenDocument.SentWhole, is OpenDocument.ThreadWhole -> throw IllegalArgumentException("it isn't kept")
         }
 
         private fun file(parts: List<String?>): OpenDocument {

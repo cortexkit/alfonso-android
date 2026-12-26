@@ -358,6 +358,10 @@ object HiringWords {
         ReadNow.Away -> say(R.string.hire_models_away, computer.first())
     }
 
+    /** Why the chosen runner has no model on this computer. Null when it has some, or when nobody knows. */
+    fun noModels(form: FormPage): Sentence? =
+        form.modelsEmpty?.let { why -> SetupWords.noModels(why, form.runners.firstOrNull { it.isChosen }?.runner?.name, form.computer) }
+
     /** The name of a model in the choice. */
     fun modelTitle(model: Model): Sentence = nameOrQuoted(model.name)
 

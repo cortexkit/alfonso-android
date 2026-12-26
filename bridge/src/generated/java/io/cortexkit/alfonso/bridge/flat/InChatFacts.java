@@ -27,27 +27,31 @@ public final class InChatFacts extends Table {
   public void __init(int _i, ByteBuffer _bb) { __reset(_i, _bb); }
   public InChatFacts __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
-  public int level() { int o = __offset(4); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InChatWhose whose() { return whose(new io.cortexkit.alfonso.bridge.flat.InChatWhose()); }
+  public io.cortexkit.alfonso.bridge.flat.InChatWhose whose(io.cortexkit.alfonso.bridge.flat.InChatWhose obj) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public int level() { int o = __offset(6); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
   public io.cortexkit.alfonso.bridge.flat.InChatShows shows() { return shows(new io.cortexkit.alfonso.bridge.flat.InChatShows()); }
-  public io.cortexkit.alfonso.bridge.flat.InChatShows shows(io.cortexkit.alfonso.bridge.flat.InChatShows obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public boolean notAnswering() { int o = __offset(8); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public boolean takingIn() { int o = __offset(10); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public boolean hostUnknown() { int o = __offset(12); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public int above() { int o = __offset(14); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public int below() { int o = __offset(16); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public boolean works() { int o = __offset(18); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public boolean thinks() { int o = __offset(20); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InChatShows shows(io.cortexkit.alfonso.bridge.flat.InChatShows obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean notAnswering() { int o = __offset(10); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean takingIn() { int o = __offset(12); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean hostUnknown() { int o = __offset(14); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public int above() { int o = __offset(16); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public int below() { int o = __offset(18); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public boolean works() { int o = __offset(20); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean thinks() { int o = __offset(22); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean stillAsleep() { int o = __offset(24); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public io.cortexkit.alfonso.bridge.flat.InChatStops stops() { return stops(new io.cortexkit.alfonso.bridge.flat.InChatStops()); }
-  public io.cortexkit.alfonso.bridge.flat.InChatStops stops(io.cortexkit.alfonso.bridge.flat.InChatStops obj) { int o = __offset(22); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public boolean isCurrent() { int o = __offset(24); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public int looking() { int o = __offset(26); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InChatStops stops(io.cortexkit.alfonso.bridge.flat.InChatStops obj) { int o = __offset(26); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean isCurrent() { int o = __offset(28); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public int looking() { int o = __offset(30); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
   public io.cortexkit.alfonso.bridge.flat.InChatNamedFonso fonsos(int j) { return fonsos(new io.cortexkit.alfonso.bridge.flat.InChatNamedFonso(), j); }
-  public io.cortexkit.alfonso.bridge.flat.InChatNamedFonso fonsos(io.cortexkit.alfonso.bridge.flat.InChatNamedFonso obj, int j) { int o = __offset(28); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
-  public int fonsosLength() { int o = __offset(28); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InChatNamedFonso fonsos(io.cortexkit.alfonso.bridge.flat.InChatNamedFonso obj, int j) { int o = __offset(32); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int fonsosLength() { int o = __offset(32); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InChatNamedFonso.Vector fonsosVector() { return fonsosVector(new io.cortexkit.alfonso.bridge.flat.InChatNamedFonso.Vector()); }
-  public io.cortexkit.alfonso.bridge.flat.InChatNamedFonso.Vector fonsosVector(io.cortexkit.alfonso.bridge.flat.InChatNamedFonso.Vector obj) { int o = __offset(28); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InChatNamedFonso.Vector fonsosVector(io.cortexkit.alfonso.bridge.flat.InChatNamedFonso.Vector obj) { int o = __offset(32); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createInChatFacts(FlatBufferBuilder builder,
+      int whoseOffset,
       int level,
       int showsOffset,
       boolean notAnswering,
@@ -57,16 +61,19 @@ public final class InChatFacts extends Table {
       int below,
       boolean works,
       boolean thinks,
+      boolean stillAsleep,
       int stopsOffset,
       boolean isCurrent,
       int looking,
       int fonsosOffset) {
-    builder.startTable(13);
+    builder.startTable(15);
     InChatFacts.addFonsos(builder, fonsosOffset);
     InChatFacts.addStops(builder, stopsOffset);
     InChatFacts.addShows(builder, showsOffset);
+    InChatFacts.addWhose(builder, whoseOffset);
     InChatFacts.addLooking(builder, looking);
     InChatFacts.addIsCurrent(builder, isCurrent);
+    InChatFacts.addStillAsleep(builder, stillAsleep);
     InChatFacts.addThinks(builder, thinks);
     InChatFacts.addWorks(builder, works);
     InChatFacts.addBelow(builder, below);
@@ -78,25 +85,28 @@ public final class InChatFacts extends Table {
     return InChatFacts.endInChatFacts(builder);
   }
 
-  public static void startInChatFacts(FlatBufferBuilder builder) { builder.startTable(13); }
-  public static void addLevel(FlatBufferBuilder builder, int level) { builder.addByte(0, (byte) level, (byte) 0); }
-  public static void addShows(FlatBufferBuilder builder, int showsOffset) { builder.addOffset(1, showsOffset, 0); }
-  public static void addNotAnswering(FlatBufferBuilder builder, boolean notAnswering) { builder.addBoolean(2, notAnswering, false); }
-  public static void addTakingIn(FlatBufferBuilder builder, boolean takingIn) { builder.addBoolean(3, takingIn, false); }
-  public static void addHostUnknown(FlatBufferBuilder builder, boolean hostUnknown) { builder.addBoolean(4, hostUnknown, false); }
-  public static void addAbove(FlatBufferBuilder builder, int above) { builder.addByte(5, (byte) above, (byte) 0); }
-  public static void addBelow(FlatBufferBuilder builder, int below) { builder.addByte(6, (byte) below, (byte) 0); }
-  public static void addWorks(FlatBufferBuilder builder, boolean works) { builder.addBoolean(7, works, false); }
-  public static void addThinks(FlatBufferBuilder builder, boolean thinks) { builder.addBoolean(8, thinks, false); }
-  public static void addStops(FlatBufferBuilder builder, int stopsOffset) { builder.addOffset(9, stopsOffset, 0); }
-  public static void addIsCurrent(FlatBufferBuilder builder, boolean isCurrent) { builder.addBoolean(10, isCurrent, false); }
-  public static void addLooking(FlatBufferBuilder builder, int looking) { builder.addByte(11, (byte) looking, (byte) 0); }
-  public static void addFonsos(FlatBufferBuilder builder, int fonsosOffset) { builder.addOffset(12, fonsosOffset, 0); }
+  public static void startInChatFacts(FlatBufferBuilder builder) { builder.startTable(15); }
+  public static void addWhose(FlatBufferBuilder builder, int whoseOffset) { builder.addOffset(0, whoseOffset, 0); }
+  public static void addLevel(FlatBufferBuilder builder, int level) { builder.addByte(1, (byte) level, (byte) 0); }
+  public static void addShows(FlatBufferBuilder builder, int showsOffset) { builder.addOffset(2, showsOffset, 0); }
+  public static void addNotAnswering(FlatBufferBuilder builder, boolean notAnswering) { builder.addBoolean(3, notAnswering, false); }
+  public static void addTakingIn(FlatBufferBuilder builder, boolean takingIn) { builder.addBoolean(4, takingIn, false); }
+  public static void addHostUnknown(FlatBufferBuilder builder, boolean hostUnknown) { builder.addBoolean(5, hostUnknown, false); }
+  public static void addAbove(FlatBufferBuilder builder, int above) { builder.addByte(6, (byte) above, (byte) 0); }
+  public static void addBelow(FlatBufferBuilder builder, int below) { builder.addByte(7, (byte) below, (byte) 0); }
+  public static void addWorks(FlatBufferBuilder builder, boolean works) { builder.addBoolean(8, works, false); }
+  public static void addThinks(FlatBufferBuilder builder, boolean thinks) { builder.addBoolean(9, thinks, false); }
+  public static void addStillAsleep(FlatBufferBuilder builder, boolean stillAsleep) { builder.addBoolean(10, stillAsleep, false); }
+  public static void addStops(FlatBufferBuilder builder, int stopsOffset) { builder.addOffset(11, stopsOffset, 0); }
+  public static void addIsCurrent(FlatBufferBuilder builder, boolean isCurrent) { builder.addBoolean(12, isCurrent, false); }
+  public static void addLooking(FlatBufferBuilder builder, int looking) { builder.addByte(13, (byte) looking, (byte) 0); }
+  public static void addFonsos(FlatBufferBuilder builder, int fonsosOffset) { builder.addOffset(14, fonsosOffset, 0); }
   public static int createFonsosVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startFonsosVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endInChatFacts(FlatBufferBuilder builder) {
     int o = builder.endTable();
-    builder.required(o, 6);  // shows
+    builder.required(o, 4);  // whose
+    builder.required(o, 8);  // shows
     return o;
   }
 

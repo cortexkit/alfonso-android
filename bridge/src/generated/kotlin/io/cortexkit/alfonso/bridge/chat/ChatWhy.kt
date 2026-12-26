@@ -8,6 +8,12 @@ package io.cortexkit.alfonso.bridge.chat
  * tell the same things apart.
  */
 sealed interface Why {
+    /**
+     * The computer that has the transcript isn't paired with the phone any more. Only the [transcript of a
+     * work][Whose.Work] says so: a Fonso's chat goes on elsewhere, and its page shows what was kept of it.
+     */
+    data object NotPaired : Why
+
     /** Its owner lets no app read it. */
     data object Private : Why
 
@@ -22,6 +28,19 @@ sealed interface Why {
 
     /** The chat is still locked after a restart. That ends by itself. */
     data object Unlocking : Why
+
+    /**
+     * The chat isn't back from the backup yet on this computer. This is a finished sentence for the person that says
+     * what it waits for, from the rules that all apps share (`alfonso_chat::transcript::Restoring`). The chat comes
+     * back by itself, or once the person did what the sentence names.
+     */
+    data class Restoring(val text: String) : Why
+
+    /**
+     * The chat's messages are missing on this computer, and the backup doesn't hold them. It's asked for again only
+     * when it's opened. What this phone has kept of it stays.
+     */
+    data object NotBackedUp : Why
 
     /** The chat isn't kept any more. */
     data object NoLongerKept : Why

@@ -45,7 +45,7 @@ fn the_second_tap_must_see_whether_the_option_leaves_text() {
             leaves(&phone),
             Some(Leaves {
                 text: !before.is_empty(),
-                notes: 0,
+                notes: Default::default(),
             })
         );
         let stale = phone.page().number;
@@ -56,7 +56,7 @@ fn the_second_tap_must_see_whether_the_option_leaves_text() {
             leaves(&phone),
             Some(Leaves {
                 text: !after.trim().is_empty(),
-                notes: 0,
+                notes: Default::default(),
             })
         );
         phone.does(Event::Send { page: stale });

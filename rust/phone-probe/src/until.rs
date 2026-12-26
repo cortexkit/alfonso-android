@@ -204,7 +204,7 @@ pub fn phone_stands(pages: &Pages) -> Option<PhoneStands> {
         (Stage::SignedOut, Some(_)) => Some(PhoneStands::New),
         // The driver hasn't said yet how the phone stands with its account, or nothing can be opened.
         (Stage::NoComputer | Stage::SignedOut, None)
-        | (Stage::Starting | Stage::CantOpen(_), _) => None,
+        | (Stage::Starting | Stage::CantOpen { .. }, _) => None,
     }
 }
 

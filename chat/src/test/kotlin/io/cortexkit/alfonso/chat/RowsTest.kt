@@ -90,10 +90,10 @@ class RowsTest : ScreenTest() {
     private fun call(
         key: String, title: String, detail: String = "", sign: Sign = Sign.Terminal, state: CallState = CallState.Over, took: String = "", failed: Boolean = false, dropped: Boolean = false, body: String? = null,
         form: Form = Form(if (body == null) Below.Nothing else Below.Lines(1)), card: RowCard? = null, above: Above = Above.SameBlock, code: Boolean = false, under: String? = null, began: Long = 0,
-    ) = row(key, Says.Call(Call(sign, title, detail, code, cutMiddle = false, state, failed, dropped, body?.let { written(it) }, took, began, form, card, "call_$key")), above, under)
+    ) = row(key, Says.Call(Call(sign, title, detail, code, cutMiddle = false, state, failed, unanswered = false, dropped, body?.let { written(it) }, took, began, form, card, "call_$key")), above, under)
 
     private fun badge(text: String, tone: MakersTone) = RowEnd(Width.Own, listOf(Part(null, Width.Own, Shows.Badge(text, tone))))
-    private fun code(text: String) = listOf(Part(null, Width.Whole, Shows.Text(MakersText(Source(text, SourceKind.Plain, folds = false, leftOut = 0), Font.Mono, Size.Small, MakersTone.Quiet, null))))
+    private fun code(text: String) = listOf(Part(null, Width.Whole, Shows.Text(MakersText(Source(text, written = null, SourceKind.Plain, folds = false, leftOut = 0), Font.Mono, Size.Small, MakersTone.Quiet, null))))
     private fun card(sign: ToolSign, title: String, detail: String, end: RowEnd?, below: String? = null, failed: Boolean = false) = RowCard(sign, title, detail, cutMiddle = false, failed, end, below?.let(::code))
 
     private val change = changed("−The walk takes an hour.\n+The upper path takes 35 minutes.")
@@ -210,15 +210,17 @@ class RowsTest : ScreenTest() {
         before = { onNodeWithText("Details").performTouchInput { click() } },
     )
 
-    private val asks = row("q1", Says.Question(Question("ask_1", "What should the first page of the handout show?", isEarlier = false, count = null, answers = emptyList(), waits = true, stands = "Waiting for your answer")))
+    private val asks = row("q1", Says.Question(Question("ask_1", "Asks you", "What should the first page of the handout show?", isEarlier = false, count = null, answers = emptyList(), waits = true, stands = "Waiting for your answer")))
 
     @Test
     fun `questions`() = looks(
         "04-questions",
         listOf(
-            row("q0", Says.Question(Question("ask_1", "What should the first page of the handout show?", isEarlier = true, count = null, answers = emptyList(), waits = true, stands = ""))),
-            row("q2", Says.Question(Question("ask_2", "May the ramp get its own picture?", isEarlier = false, count = null, answers = listOf(null to "Yes, a small one."), waits = false, stands = "You answered"))),
-            row("q3", Says.Question(Question(null, "Which paper should the sign be printed on?", isEarlier = false, count = null, answers = emptyList(), waits = false, stands = "Dismissed"))),
+            row("q0", Says.Question(Question("ask_1", "Asks you: What should the first page of the handout show?", "What should the first page of the handout show?", isEarlier = true, count = null, answers = emptyList(), waits = true, stands = ""))),
+            row("q2", Says.Question(Question("ask_2", "Asked you", "May the ramp get its own picture?", isEarlier = false, count = null, answers = listOf(null to "You answered · Yes, a small one."), waits = false, stands = ""))),
+            row("q3", Says.Question(Question(null, "Asked you", "Which paper should the sign be printed on?", isEarlier = false, count = null, answers = emptyList(), waits = false, stands = "Dismissed"))),
+            // One that went to another Fonso, of which nothing more is known: its heading says all.
+            row("q4", Says.Question(Question("ask_4", "Asked Tally", "Which printer is open on Monday?", isEarlier = false, count = null, answers = emptyList(), waits = false, stands = ""))),
             row("x1", Says.Answer(Answer("ask_1", written("The page has room for one picture only."), "What should the first page of the handout show?"))), asks,
         ),
     )
@@ -311,7 +313,7 @@ class RowsTest : ScreenTest() {
     fun `how a message can stand`() = looks(
         "208-stands",
         listOf(
-            mine("o1", "One.", State.OnItsWay), mine("o2", "Two.", State.Taken(Awaits("runner", "runner_restart", null, null, null))), mine("o3", "Three.", State.Taken(null)),
+            mine("o1", "One.", State.OnItsWay), mine("o2", "Two.", State.Taken(Awaits("runner", "runner_restart", null, null, null, withoutEnd = null))), mine("o3", "Three.", State.Taken(null)),
             mine("o4", "Four.", State.Taken(null), takingBack = TakingBack.Edit), me("p1", "Five.", stands = Stands.Waiting, says = "Waiting for the Fonso", showsStands = true), me("p2", "Six.", stands = Stands.Waiting, isTakenBack = true),
             me("p3", "Seven.", stands = Stands.Waiting, stays = Stays.HasArrived), me("p4", "Eight.", stands = Stands.Failed, says = "Couldn’t be sent"), me("p5", "Nine.", stands = Stands.Unknown),
         ),
@@ -417,7 +419,7 @@ class RowsTest : ScreenTest() {
 
     @Test
     fun `a question that went to another Fonso opens its page`() {
-        val question = row("q9", Says.Question(Question("ask_9", "Which lamp is broken?", isEarlier = false, count = null, answers = emptyList(), waits = null, stands = "Asked")))
+        val question = row("q9", Says.Question(Question("ask_9", "Asked you", "Which lamp is broken?", isEarlier = false, count = null, answers = emptyList(), waits = null, stands = "Asked")))
         assertEquals(listOf(ToChat.Question(QuestionId("ask_9"))), taps(listOf(question)) {
             onNodeWithText("Asked", substring = true).assertExists()
             onNodeWithText("Waiting for your answer").assertDoesNotExist()

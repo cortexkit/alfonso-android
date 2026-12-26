@@ -189,7 +189,12 @@ sealed interface Stage {
     data object Starting : Stage
 
     /** What the phone has kept can't be opened. "Try again" is [Kind.KeysAgain]. */
-    data class CantOpen(val why: Closed) : Stage
+    data class CantOpen(
+        /** Why the store can't be opened or replaced. */
+        val why: Closed,
+        /** Why the phone is signing out, if it was trying to replace the store. */
+        val leaves: WhySignedOut?,
+    ) : Stage
 
     /** The phone belongs to no account. */
     data object SignedOut : Stage

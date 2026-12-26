@@ -218,6 +218,7 @@ pub(crate) fn vault_code(from: flat::VaultCode<'_>) -> Result<phone_wire::VaultC
         flat::VaultCodeVariant::StoreError => phone_wire::VaultCode::StoreError,
         flat::VaultCodeVariant::NotFound => phone_wire::VaultCode::NotFound,
         flat::VaultCodeVariant::PhoneAccessOff => phone_wire::VaultCode::PhoneAccessOff,
+        flat::VaultCodeVariant::SyncNotReady => phone_wire::VaultCode::SyncNotReady,
         flat::VaultCodeVariant::LocalProgramsDisabled => {
             phone_wire::VaultCode::LocalProgramsDisabled
         }
@@ -2177,6 +2178,9 @@ pub(crate) fn open_page(from: flat::OpenPage<'_>) -> Result<phone_core::OpenPage
         flat::OpenPageVariant::Chat => {
             phone_core::OpenPage::Chat(open_chat(from.chat().ok_or(Malformed)?)?)
         }
+        flat::OpenPageVariant::Transcript => {
+            phone_core::OpenPage::Transcript(open_transcript(from.transcript().ok_or(Malformed)?)?)
+        }
         flat::OpenPageVariant::Step => {
             phone_core::OpenPage::Step(open_step(from.step().ok_or(Malformed)?)?)
         }
@@ -2248,6 +2252,17 @@ pub(crate) fn open_document(
         flat::OpenDocumentVariant::RoomWhole => phone_core::OpenDocument::RoomWhole {
             room: from.room().ok_or(Malformed)?.into(),
             seq: from.seq(),
+            block: from.block(),
+            within: match from.within() {
+                Some(it) => it
+                    .iter()
+                    .map(|it| Ok(it))
+                    .collect::<Result<_, Malformed>>()?,
+                None => Default::default(),
+            },
+        },
+        flat::OpenDocumentVariant::SentWhole => phone_core::OpenDocument::SentWhole {
+            command: chat_outbox::MessageId::new(from.command().ok_or(Malformed)?),
             block: from.block(),
             within: match from.within() {
                 Some(it) => it
@@ -2339,6 +2354,18 @@ pub(crate) fn in_chat_goal(from: flat::InChatGoal<'_>) -> Result<phone_chat::Goa
             key: from.key().ok_or(Malformed)?.into(),
         },
         _ => return Err(Malformed),
+    })
+}
+
+pub(crate) fn open_transcript(
+    from: flat::OpenTranscript<'_>,
+) -> Result<phone_core::OpenTranscript, Malformed> {
+    Ok(phone_core::OpenTranscript {
+        computer: from.computer().into(),
+        harness: from.harness().into(),
+        session: from.session().into(),
+        title: from.title().into(),
+        fonso: from.fonso().into(),
     })
 }
 
@@ -3049,6 +3076,9 @@ pub(crate) fn on_details(from: flat::OnDetails<'_>) -> Result<phone_views::OnDet
             Some(it) => Some(in_details_work_key(it)?),
             None => None,
         }),
+        flat::OnDetailsVariant::Work => {
+            phone_views::OnDetails::Work(from.id().ok_or(Malformed)?.into())
+        }
         _ => return Err(Malformed),
     })
 }

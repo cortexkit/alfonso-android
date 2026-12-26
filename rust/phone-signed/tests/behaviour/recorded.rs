@@ -150,6 +150,29 @@ fn every_choice_of_how_long_is_answered_as_recorded() {
     assert_eq!(signed(&again["fresh_get"]["reply"]["result"]).only_no(), []);
 }
 
+/// The vault's own hour begins with the yes, and a signed one with the card. Side by side both would read "For an hour".
+#[test]
+fn an_hour_from_the_yes_stands_beside_no_other_hour() {
+    let hour = sample("secret-hour-v1/main-agent-card.json");
+    let filed = &hour["paired-phone"]["file"]["params"]["grant"];
+    let good = signed(&alternatives_card(filed));
+    assert_eq!(good.only_no(), []);
+    let with = |choices: Value| {
+        let mut filed = filed.clone();
+        filed["local_choices"] = choices;
+        signed(&alternatives_card(&filed)).only_no().to_vec()
+    };
+    let unreadable = [OnlyNo::Unreadable("local_choices")];
+    assert_eq!(with(json!(["hour", "hour"])), unreadable);
+    assert_eq!(with(json!(["once", "permanent"])), unreadable);
+    assert_eq!(with(json!([])), unreadable);
+    assert_eq!(with(json!(["hour"])), []);
+    // What the service refuses to take as a card is refused here, too.
+    let both = &sample("secret-hour-v1/refusal.json")["params"]["grant"];
+    let both = signed(&alternatives_card(both));
+    assert_eq!(both.only_no(), [OnlyNo::Contradiction("local_choices")]);
+}
+
 #[test]
 fn a_card_with_a_choice_says_the_thing_once_and_each_choice_by_itself() {
     let sample = sample("grant-card-alternatives-v1/cases.json");

@@ -24,7 +24,9 @@ pub fn page_call(input: Value) -> PageCall {
         can_open: Arc::new(CanOpen {
             fonsos: ["agent_1".to_owned()].into(),
             shells: ["bash-1".to_owned()].into(),
+            works: Works::new(Arc::new(["wi_1".to_owned(), "wi_7".to_owned()].into())),
         }),
+        words: None,
         rest: Rest::Nothing,
         tool: None,
     }
@@ -72,23 +74,14 @@ fn a_link_in_words_is_only_its_words() {
 #[test]
 fn a_tap_opens_only_the_apps_own_pages() {
     let cases = [
-        ("ask_1", Some(Opens::Question { id: "ask_1".into() })),
+        ("ask_1", Some(Opens::Question("ask_1".into()))),
         ("https://example.com", None),
-        (
-            "peer:agent_1",
-            Some(Opens::Fonso {
-                id: "agent_1".into(),
-            }),
-        ),
+        ("peer:agent_1", Some(Opens::Fonso("agent_1".into()))),
         ("peer:agent_2", None),
-        (
-            "shell:bash-1",
-            Some(Opens::Shell {
-                id: "bash-1".into(),
-            }),
-        ),
+        ("shell:bash-1", Some(Opens::Shell("bash-1".into()))),
         ("shell:bash-2", None),
-        ("wi_7", Some(Opens::Work { id: "wi_7".into() })),
+        ("wi_7", Some(Opens::Work("wi_7".into()))),
+        ("wi_8", None),
         ("tel:123", None),
     ];
     for (id, expected) in cases {
@@ -105,10 +98,7 @@ fn a_tap_opens_only_the_apps_own_pages() {
 fn a_page_that_is_the_apps_own_is_opened_only_if_it_can_be() {
     let source = "<AppPage id={input.id} />";
     let opened = |id: &str| page(source, page_call(json!({ "id": id })));
-    assert_eq!(
-        opened("art_1"),
-        Page::Goes(Opens::Artifact { id: "art_1".into() })
-    );
+    assert_eq!(opened("art_1"), Page::Goes(Opens::Artifact("art_1".into())));
     for id in ["", "peer:agent_2", "https://example.com"] {
         assert_eq!(opened(id), Page::Plain, "{id}");
     }

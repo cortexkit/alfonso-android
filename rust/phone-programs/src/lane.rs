@@ -11,7 +11,7 @@ use crate::{
     events::{Came, End, InstallId, Millis, Offers, ReadId},
     limits::WHILE_INSTALLING,
     names::Program,
-    show::{InstallKind, Line, NoInstall, OpenWith, Page, Refusal, Says},
+    show::{InstallKind, Line, NoInstall, OpenWith, Page, ProgramStatus, Refusal, Says},
     wire::{self, Heard, NOT_FOR_PHONES, State, Target, Unexpected},
 };
 
@@ -110,6 +110,23 @@ impl Lane {
             owed: None,
             reading: None,
             asked_at: None,
+        }
+    }
+
+    pub fn status_line(
+        computer: ComputerKey,
+        program: &Program,
+        body: &[u8],
+        offers: Option<Offers>,
+    ) -> Option<ProgramStatus> {
+        let mut lane = Self::new(computer);
+        lane.offers = offers;
+        lane.take(wire::read_status(body).ok()?, ReadId(1), 1, None);
+        match lane.line(program, None)? {
+            Line {
+                says: Says::Ready, ..
+            } => Some(ProgramStatus::Ready),
+            line => Some(ProgramStatus::Needs(line)),
         }
     }
 

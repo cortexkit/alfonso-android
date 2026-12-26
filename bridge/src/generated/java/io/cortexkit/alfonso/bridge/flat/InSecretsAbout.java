@@ -36,22 +36,26 @@ public final class InSecretsAbout extends Table {
   public String note() { int o = __offset(8); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer noteAsByteBuffer() { return __vector_as_bytebuffer(8, 1); }
   public ByteBuffer noteInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 8, 1); }
+  public boolean mediaChoice() { int o = __offset(10); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createInSecretsAbout(FlatBufferBuilder builder,
       int nameOffset,
       int keyPageOffset,
-      int noteOffset) {
-    builder.startTable(3);
+      int noteOffset,
+      boolean mediaChoice) {
+    builder.startTable(4);
     InSecretsAbout.addNote(builder, noteOffset);
     InSecretsAbout.addKeyPage(builder, keyPageOffset);
     InSecretsAbout.addName(builder, nameOffset);
+    InSecretsAbout.addMediaChoice(builder, mediaChoice);
     return InSecretsAbout.endInSecretsAbout(builder);
   }
 
-  public static void startInSecretsAbout(FlatBufferBuilder builder) { builder.startTable(3); }
+  public static void startInSecretsAbout(FlatBufferBuilder builder) { builder.startTable(4); }
   public static void addName(FlatBufferBuilder builder, int nameOffset) { builder.addOffset(0, nameOffset, 0); }
   public static void addKeyPage(FlatBufferBuilder builder, int keyPageOffset) { builder.addOffset(1, keyPageOffset, 0); }
   public static void addNote(FlatBufferBuilder builder, int noteOffset) { builder.addOffset(2, noteOffset, 0); }
+  public static void addMediaChoice(FlatBufferBuilder builder, boolean mediaChoice) { builder.addBoolean(3, mediaChoice, false); }
   public static int endInSecretsAbout(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // name

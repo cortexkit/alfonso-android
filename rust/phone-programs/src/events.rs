@@ -172,7 +172,8 @@ pub struct Call {
 }
 
 impl Call {
-    pub(crate) fn status() -> Self {
+    /// Reads the programs on a computer without changing them.
+    pub fn status() -> Self {
         Self {
             service: THALAMUS,
             operation: "harness.status",

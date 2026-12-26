@@ -191,6 +191,20 @@ fn a_refusal_stands_in_the_record_once_and_ends_it_for_this_session() {
     assert_eq!(told[0].heard, Some(HereHeard::Taken));
 }
 
+/// The computer takes the notices of a Fonso for read when its chat is in front.
+#[test]
+fn whoever_reads_the_transcript_of_a_work_is_not_in_the_chat_of_its_fonso() {
+    let (mut world, ids) = talking(1, 1, 1);
+    world.listens();
+    world.opens_the_chat(&ids[0]);
+    world.run(SECOND);
+    world.heard();
+    let work = world.gives_work(&ids[0]);
+    world.opens_the_work(&work);
+    world.run(SECOND);
+    assert_eq!(world.heard(), ["active"]);
+}
+
 /// A service that has just started anew has forgotten everything, and until then nothing goes there.
 #[test]
 fn a_service_that_comes_back_in_the_same_session_hears_it_at_once() {

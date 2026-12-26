@@ -110,7 +110,8 @@ pub use machine::{Account, Found, Joining};
 pub use name::GivenNames;
 pub use page::{
     AccountWays, Again, ConfirmAgain, ConfirmEnd, ConfirmPhase, OfferRow, OfferSheet, OfferStep,
-    Page, PairingEnd, Phase, PhoneClock, Proof, ProofReason, Refusal, Stopping, Trouble, Way,
+    Page, PairingEnd, Phase, PhoneClock, Proof, ProofReason, ProxyTrouble, Refusal, Stopping,
+    Trouble, Way,
 };
 pub use record::Record;
 pub use secret::{Address, RandomBytes, Secret};

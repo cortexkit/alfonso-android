@@ -223,12 +223,14 @@ internal fun VoiceCallOf(call: VoiceCall, known: InPieces) = CallCard(own(call.t
 internal fun QuestionOf(question: Question, known: InPieces) {
     val opens = question.id?.let { id -> { known.goes(ToChat.Question(QuestionId(id))) } }
     val words = own(question.question)
-    if (question.isEarlier) return EarlierLine(Sign.Question, words, opens)
+    // Of one that stands further down once more, the heading is the whole line, with the question.
+    if (question.isEarlier) return EarlierLine(Sign.Question, own(question.heading), opens)
+    val heading = question.heading.takeIf { it.isNotBlank() }?.let(::own)
     val marks = listOfNotNull(question.count?.let { CardMark(own(it)) })
     val stands = question.stands.takeIf { it.isNotBlank() }?.let(::own)
-    if (question.waits == true) return InTalk { AskCard(words, opens, marks = marks, end = stands) }
+    if (question.waits == true) return InTalk { AskCard(words, opens, marks = marks, by = heading, end = stands) }
     val answers = question.answers.joinToString("\n") { (of, answer) -> if (of == null) answer else "$of\n$answer" }.takeIf { it.isNotBlank() }
-    InTalk { ClosedAskCard(words, answers?.let(::own), stands ?: say(if (answers == null) R.string.closed_other else R.string.closed_you_answered), isAnswered = answers != null, opens) }
+    InTalk { ClosedAskCard(words, answers?.let(::own), stands, isAnswered = answers != null, opens, heading) }
 }
 
 @Composable

@@ -79,9 +79,18 @@ pub(crate) enum Step {
     PluginOff {
         package: Arc<str>,
         permission: Arc<str>,
+        scope: OffScope,
     },
     Abilities(Vec<(Arc<str>, Grant)>),
     AbilityOff(Arc<str>),
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) enum OffScope {
+    Here,
+    /// The fleet identifiers must come from a fresh read before a revoke leaves.
+    Shared,
+    All(String),
 }
 
 /// Signed permissions on their way to Approvals.
@@ -249,6 +258,35 @@ impl Save {
         }
     }
 
+    /// Which permission needs to be looked up before the next step can go.
+    pub fn to_locate(&self) -> Option<&str> {
+        if self.out.is_some() {
+            return None;
+        }
+        match self.steps.front()? {
+            Step::PluginOff {
+                permission,
+                scope: OffScope::Shared,
+                ..
+            } => Some(permission),
+            _ => None,
+        }
+    }
+
+    /// Makes the next step ready, or skips just that step if the permission couldn't be located.
+    pub fn located(&mut self, params: Option<String>) -> Option<Arc<str>> {
+        let Step::PluginOff { package, scope, .. } = self.steps.front_mut()? else {
+            return None;
+        };
+        let package = package.clone();
+        if let Some(params) = params {
+            *scope = OffScope::All(params);
+        } else {
+            self.steps.pop_front();
+        }
+        Some(package)
+    }
+
     /// The next step, if none is out. `id` is its number.
     pub fn next(&mut self, id: StepId) -> Option<(Do, &Went)> {
         if self.out.is_some() {
@@ -320,8 +358,14 @@ impl Save {
                 }
             }
             // A person can have chosen that their computer asks before it ends a permission, too.
-            Step::PluginOff { permission, .. } => {
-                let params = revoke_params(PLEXUS, permission);
+            Step::PluginOff {
+                permission, scope, ..
+            } => {
+                let params = match scope {
+                    OffScope::Here => revoke_params(PLEXUS, permission),
+                    OffScope::All(params) => params.clone(),
+                    OffScope::Shared => unreachable!("shared permissions are read before sending"),
+                };
                 permissions(CINGULATE, "permissions.revoke", params)
             }
             Step::Abilities(grants) => {

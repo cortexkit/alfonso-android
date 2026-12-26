@@ -37,6 +37,10 @@ pub(crate) fn open(
         _ => return Err(NotOpened::OtherEnvelope),
     };
     let key_id = header.key_id.ok_or(NotOpened::OtherEnvelope)?;
+    // This needs only the public ID, so a locked phone can still drop an alert from a removed sender.
+    if store.sender_was_removed(key_id).unwrap_or(false) {
+        return Err(NotOpened::RemovedSender);
+    }
     let key = key.ok_or(NotOpened::NoKey)?;
     let phone_keys = store.phone_keys(key).map_err(|error| match error {
         Error::SealBroken => NotOpened::NoKey,

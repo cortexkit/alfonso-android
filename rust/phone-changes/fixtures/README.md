@@ -18,11 +18,8 @@ Every folder here is an unchanged copy, with its own README and, where it came w
 | `plan-change-view-v1` | `prefrontal` | the same | `test-vectors/` |
 | `harness-switch-app-v1` | `prefrontal` | the same | `test-vectors/` |
 | `harness-switch-app-v2` | `prefrontal` | the same | `test-vectors/` |
-| `phone-commands-v1` | `occipital` | `f243e478dc7214c0636106e3dca0c268704ad309` | `crates/occipital-app-reader/test-vectors/` |
-| `phone-commands-v2` | `occipital` | the same | `crates/occipital-app-reader/test-vectors/` |
-| `phone-commands-v3` | `occipital` | the same | `crates/occipital-app-reader/test-vectors/` |
-| `phone-reader-stop-v1`, the same samples with neutral texts and ids | `alfonso-desktop` | `3a3b486bf7615559427b40a8d3df5639e7f9e899` | `fixtures/` |
-| `phone-reader-stop-held-v1` | `occipital` | the same | `crates/occipital-app-reader/test-vectors/` |
+| `phone-commands-v4` | `occipital` | taken **before its tag**, with the sums that its own list names | `crates/occipital-app-reader/test-vectors/` |
+| `stop-answers` | none | made here after answers of Chat Views, see its README | |
 | `cingulate-presence-v1` | `cingulate` | none told, Cingulate 0.15.0 | `crates/cingulate-vectors/presence-v2` |
 
 `desktop-operator-v1` and `fed-app-reads-v1` hold only a part of the original folder.

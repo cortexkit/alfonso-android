@@ -8,6 +8,7 @@ What Automations, the service `basal`, answers to a phone. On the wire an automa
 | `flows-phone-v1.13` | recorded: the same folder there at the tag `flows-phone-v1.13` | the same with `allowed_actions` in each row, and answers to pausing and resuming |
 | `flows-phone-v1-key-wait-pretag` | recorded: the folder of the same name there, at the tag `flows-phone-v1.13` | installs and updates that wait for access to a key, and what becomes of them |
 | `flows-phone-v1-connect-needed-pretag` | recorded: the folder of the same name there, at the tag `flows-phone-v1.13` | the keys that somebody has to add for them |
+| `flows-phone-v1-moved` | the folder `flows-phone-v1-moved-pretag` there, taken **before its tag** | automations that came with their Fonso from another computer, and one whose time is up |
 | `flows-overview-watch-v2` | recorded: the folder of the same name there, at the tag of the same name | three frames of one watch with `changes`, a page of `only_removed`, and refusals |
 | `made-up` | **made up here** after the description in the README of `flows-overview-watch-v2` | a `hint`, with the list that is read after it |
 

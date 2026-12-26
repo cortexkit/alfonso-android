@@ -179,6 +179,17 @@ pub(crate) struct SeenChat {
     pub place_was_read: bool,
     /// The paired computer that has the Fonso, also when nobody can say yet where on it its chat is.
     pub on: Option<ComputerKey>,
+    /// Whether the Fonso is asleep, from the fleet list of this connection, not a kept copy.
+    pub sleep: Sleep,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) enum Sleep {
+    #[default]
+    Unknown,
+    No,
+    Person,
+    Restart,
 }
 
 /// Where the notes on a document go.

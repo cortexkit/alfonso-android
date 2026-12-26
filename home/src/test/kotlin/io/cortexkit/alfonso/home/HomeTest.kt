@@ -56,7 +56,6 @@ import io.cortexkit.alfonso.bridge.HeldBack
 import io.cortexkit.alfonso.bridge.Lanes
 import io.cortexkit.alfonso.bridge.Meta
 import io.cortexkit.alfonso.bridge.NeedsKey
-import io.cortexkit.alfonso.bridge.ProxyTrouble
 import io.cortexkit.alfonso.bridge.QuestionId
 import io.cortexkit.alfonso.bridge.Quiet
 import io.cortexkit.alfonso.bridge.RowPart
@@ -70,6 +69,7 @@ import io.cortexkit.alfonso.bridge.Words
 import io.cortexkit.alfonso.bridge.WorkKind
 import io.cortexkit.alfonso.bridge.artifacts.Phase
 import io.cortexkit.alfonso.bridge.features.OnArtifacts
+import io.cortexkit.alfonso.bridge.join.ProxyTrouble
 import io.cortexkit.alfonso.bridge.words.Target as LinkTarget
 import io.cortexkit.alfonso.navigation.Pane
 import io.cortexkit.alfonso.ui.Card

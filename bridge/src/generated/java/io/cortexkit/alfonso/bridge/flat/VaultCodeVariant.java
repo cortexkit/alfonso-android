@@ -14,25 +14,26 @@ public final class VaultCodeVariant {
   public static final int StoreError = 6;
   public static final int NotFound = 7;
   public static final int PhoneAccessOff = 8;
-  public static final int LocalProgramsDisabled = 9;
-  public static final int HomeElsewhere = 10;
-  public static final int SetupIncomplete = 11;
-  public static final int RemoteSetupIncomplete = 12;
-  public static final int AlreadyDecided = 13;
-  public static final int Expired = 14;
-  public static final int StatementChanged = 15;
-  public static final int PrincipalNotEnrolled = 16;
-  public static final int EnrollmentNameInUse = 17;
-  public static final int EnrollmentNameHasGrants = 18;
-  public static final int GrantConflict = 19;
-  public static final int CredentialReplaced = 20;
-  public static final int GrantRevocationsPending = 21;
-  public static final int LimitExceeded = 22;
-  public static final int InvalidParams = 23;
-  public static final int UnknownMethod = 24;
-  public static final int Other = 25;
+  public static final int SyncNotReady = 9;
+  public static final int LocalProgramsDisabled = 10;
+  public static final int HomeElsewhere = 11;
+  public static final int SetupIncomplete = 12;
+  public static final int RemoteSetupIncomplete = 13;
+  public static final int AlreadyDecided = 14;
+  public static final int Expired = 15;
+  public static final int StatementChanged = 16;
+  public static final int PrincipalNotEnrolled = 17;
+  public static final int EnrollmentNameInUse = 18;
+  public static final int EnrollmentNameHasGrants = 19;
+  public static final int GrantConflict = 20;
+  public static final int CredentialReplaced = 21;
+  public static final int GrantRevocationsPending = 22;
+  public static final int LimitExceeded = 23;
+  public static final int InvalidParams = 24;
+  public static final int UnknownMethod = 25;
+  public static final int Other = 26;
 
-  public static final String[] names = { "ApprovalInvalid", "PhoneNotRegistered", "PhoneNotAttested", "PhoneKeyConflict", "ApprovalKeyUnproven", "PairingUnavailable", "StoreError", "NotFound", "PhoneAccessOff", "LocalProgramsDisabled", "HomeElsewhere", "SetupIncomplete", "RemoteSetupIncomplete", "AlreadyDecided", "Expired", "StatementChanged", "PrincipalNotEnrolled", "EnrollmentNameInUse", "EnrollmentNameHasGrants", "GrantConflict", "CredentialReplaced", "GrantRevocationsPending", "LimitExceeded", "InvalidParams", "UnknownMethod", "Other", };
+  public static final String[] names = { "ApprovalInvalid", "PhoneNotRegistered", "PhoneNotAttested", "PhoneKeyConflict", "ApprovalKeyUnproven", "PairingUnavailable", "StoreError", "NotFound", "PhoneAccessOff", "SyncNotReady", "LocalProgramsDisabled", "HomeElsewhere", "SetupIncomplete", "RemoteSetupIncomplete", "AlreadyDecided", "Expired", "StatementChanged", "PrincipalNotEnrolled", "EnrollmentNameInUse", "EnrollmentNameHasGrants", "GrantConflict", "CredentialReplaced", "GrantRevocationsPending", "LimitExceeded", "InvalidParams", "UnknownMethod", "Other", };
 
   public static String name(int e) { return names[e]; }
 }

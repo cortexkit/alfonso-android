@@ -1050,6 +1050,15 @@ fn whoever_looks_at_the_chat_needs_no_alert_about_it() {
     assert_eq!(world.alerting.own, [""; 0]);
 }
 
+#[test]
+fn whoever_reads_the_transcript_of_a_work_hears_of_the_message_to_its_fonso() {
+    let (mut world, fonso) = with_a_message_that_stops(false);
+    let work = world.gives_work(&fonso);
+    world.opens_the_work(&work);
+    world.run(WEEK);
+    assert_eq!(world.alerting.own.len(), 1);
+}
+
 /// A second message to the same Fonso has the same notification.
 #[test]
 fn an_alert_that_the_end_of_the_app_has_swallowed_comes_with_the_next_start() {

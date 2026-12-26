@@ -9,6 +9,7 @@ publish.workspace = true
 phone-merge = { path = "../phone-merge" }
 # For the rows of the list of Fonsos and the words in them.
 phone-wire = { path = "../phone-wire" }
+phone-programs = { path = "../phone-programs" }
 # For the one way to clean a sentence of a computer before it stands on the screen.
 phone-words = { path = "../phone-words" }
 serde = { workspace = true, features = ["rc"] }

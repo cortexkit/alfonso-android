@@ -24,10 +24,12 @@ use chat_outbox::{
 use phone_store::Field;
 use phone_views::{ChatOf, ComputerKey, FonsoId, Millis, Now};
 
-use super::facts::SeenChat;
+use super::facts::{SeenChat, Sleep};
 use super::pages::Text;
+use super::taps::Out;
 use super::{Do, Doing};
 use crate::chatting::RefusedElsewhere;
+use crate::driver::{ChangeEnd, ChangeNumber, Order};
 use crate::joining::{Beginning, LostMessage};
 use crate::kotlin::{CommandId, End, Refused};
 use crate::pages::{OnMessage, ToFonso, Unarrived};
@@ -56,6 +58,14 @@ pub(super) struct Messages {
     spoken: BTreeSet<MessageId>,
     /// The messages that were sent from a field since the start, by the ids under which the person has sent them.
     new: BTreeSet<MessageId>,
+    /// Messages that went out before a list from their connection could say whether to wake the Fonso.
+    wakes_waiting: BTreeMap<FonsoId, Vec<(ComputerKey, Millis)>>,
+    /// The phone's own latest Sleep wins over a message written before it.
+    slept_at: BTreeMap<FonsoId, Millis>,
+    /// Picks up "Send again"'s own moment even when the protocol requires retaining the message ID.
+    again_at: BTreeMap<MessageId, Millis>,
+    /// What became of the last wake attempt, while the list still has the person's hold.
+    wakes: BTreeMap<FonsoId, (ComputerKey, ChangeNumber, bool)>,
 }
 
 impl Messages {
@@ -103,6 +113,134 @@ fn fonso_in(to: &To) -> Option<FonsoId> {
 }
 
 impl Doing {
+    pub(super) fn sleep_tapped(&mut self, tap: &phone_changes::Tap, now: Now) {
+        if let phone_changes::Tap::SetDnd(phone_changes::SetDnd {
+            whom: phone_changes::Whom::Asleep(fonso),
+            ..
+        }) = tap
+        {
+            self.messages
+                .slept_at
+                .insert(fonso.as_str().into(), now.real);
+        }
+    }
+
+    pub(super) fn sleep_list_is_old(&mut self, key: &ComputerKey) {
+        for chat in self
+            .messages
+            .chats
+            .values_mut()
+            .filter(|chat| chat.on.as_ref() == Some(key))
+        {
+            chat.sleep = Sleep::Unknown;
+        }
+        self.messages.wakes_waiting.retain(|_, waiting| {
+            waiting.retain(|(computer, _)| computer != key);
+            !waiting.is_empty()
+        });
+    }
+
+    pub(super) fn wake_for_first_try(&mut self, id: &MessageId, computer: &ComputerKey) {
+        let Some(message) = self.posts.message(id) else {
+            return;
+        };
+        let Some(fonso) = fonso_in(&message.to) else {
+            return;
+        };
+        let written = self
+            .messages
+            .again_at
+            .remove(id)
+            .or_else(|| self.messages.again_at.remove(&message.first_id))
+            .unwrap_or(message.written);
+        let list = self
+            .messages
+            .chats
+            .get(&fonso)
+            .filter(|chat| chat.on.as_ref() == Some(computer));
+        match list.map_or(Sleep::Unknown, |chat| chat.sleep) {
+            Sleep::Unknown => self
+                .messages
+                .wakes_waiting
+                .entry(fonso)
+                .or_default()
+                .push((computer.clone(), written)),
+            Sleep::Person | Sleep::Restart => self.wake_for_message(&fonso, computer, written),
+            Sleep::No => {}
+        }
+    }
+
+    pub(super) fn may_send_again(&mut self, id: MessageId, now: Now) {
+        if self.posts.message(&id).is_some_and(|message| {
+            matches!(message.to, To::Fonso { .. }) && message.offers.send_again
+        }) {
+            self.messages.again_at.insert(id, now.real);
+        }
+    }
+
+    fn wake_for_message(&mut self, fonso: &FonsoId, computer: &ComputerKey, written: Millis) {
+        if self
+            .messages
+            .slept_at
+            .get(fonso)
+            .is_some_and(|at| *at > written)
+        {
+            return;
+        }
+        let clear = phone_changes::ClearDnd {
+            whom: phone_changes::Whom::Asleep(fonso.to_string()),
+        };
+        let call = clear.beside_message();
+        let number = self.next_change();
+        self.taps.out.insert(number, Out::Wake(fonso.clone()));
+        self.messages
+            .wakes
+            .insert(fonso.clone(), (computer.clone(), number, false));
+        self.has_news_of_messages(fonso.clone());
+        self.act(Do::Order(Order::Change {
+            change: number,
+            computer: computer.clone(),
+            sequence: phone_changes::Order::DO_NOT_DISTURB,
+            call: crate::calls::Call {
+                service: call.service,
+                operation: call.operation,
+                params: call.params,
+            },
+            time: 10_000,
+            piece: None,
+        }));
+    }
+
+    pub(super) fn wake_ended(&mut self, fonso: FonsoId, change: ChangeNumber, end: ChangeEnd) {
+        let Some((computer, _, failed)) = self
+            .messages
+            .wakes
+            .get_mut(&fonso)
+            .filter(|(_, its, _)| *its == change)
+        else {
+            return;
+        };
+        *failed = !matches!(&end, ChangeEnd::Ran(answer) if phone_changes::ClearDnd::woke_beside_message(answer));
+        let computer = computer.clone();
+        if matches!(end, ChangeEnd::Unknown(_))
+            && let Some(number) = self.number_of(&computer)
+        {
+            // A fresh list, not a second clear, decides what a lost answer did.
+            self.act(Do::ReadFleetAfterWake(number));
+        }
+        self.has_news_of_messages(fonso);
+    }
+
+    pub(crate) fn still_asleep(&self, fonso: &FonsoId) -> bool {
+        let Some((computer, _, true)) = self.messages.wakes.get(fonso) else {
+            return false;
+        };
+        self.messages
+            .chats
+            .get(fonso)
+            .is_some_and(|chat| chat.on.as_ref() == Some(computer) && chat.sleep == Sleep::Person)
+    }
+
     // The person
 
     /// What a plain chat message takes and what its computer takes. The id on a draft has the same length as the one on a send.
@@ -194,6 +332,9 @@ impl Doing {
         let Some(chat) = its.chat else {
             return self.reply(id, End::Refused(Refused::NotNow));
         };
+        if let Some(new_id) = &new_id {
+            self.messages.again_at.insert(new_id.clone(), now.real);
+        }
         self.is_for(&its.id, &its.fonso);
         let command = match new_id {
             Some(_) => {
@@ -297,6 +438,8 @@ impl Doing {
             .collect();
         let waiting = self.posts.fonsos().into_iter();
         fonsos.extend(waiting.map(|fonso| fonso.as_str().into()));
+        fonsos.extend(self.messages.wakes_waiting.keys().cloned());
+        fonsos.extend(self.messages.wakes.keys().cloned());
         fonsos
     }
 
@@ -324,8 +467,29 @@ impl Doing {
             return;
         }
         let place_was_read = chat.place_was_read;
+        let fonso = chat.fonso.clone();
+        let sleep = chat.sleep;
+        let on = chat.on.clone();
+        let was_still_asleep = self.still_asleep(&fonso);
         let event = Event::Fonso(Whose::new(chat.fonso.as_str()), place_of(&chat.chat));
         self.messages.chats.insert(chat.fonso.clone(), chat);
+        if sleep != Sleep::Unknown {
+            if sleep != Sleep::Person {
+                self.messages.wakes.remove(&fonso);
+            }
+            if let Some(waiting) = self.messages.wakes_waiting.remove(&fonso)
+                && matches!(sleep, Sleep::Person | Sleep::Restart)
+            {
+                for (computer, written) in waiting {
+                    if Some(&computer) == on.as_ref() {
+                        self.wake_for_message(&fonso, &computer, written);
+                    }
+                }
+            }
+        }
+        if was_still_asleep != self.still_asleep(&fonso) {
+            self.has_news_of_messages(fonso);
+        }
         if place_was_read {
             self.tell_outbox(event, now);
         }
@@ -359,6 +523,13 @@ impl Doing {
         } else {
             self.messages.steers.remove(fonso);
         }
+    }
+
+    /// The open chat of this Fonso says with which model it answers next. **Nobody else does:** the lists of the computers name none, and
+    /// about a chat that isn't open nothing is heard until somebody opens it. The outbox compares it with the one that it knew before.
+    pub fn chat_answers_with(&mut self, fonso: &FonsoId, model: String, now: Now) {
+        let fonso = Whose::new(fonso.as_str());
+        self.tell_outbox(Event::AnswersWith { fonso, model }, now);
     }
 
     /// What the chat says of the messages that went there.

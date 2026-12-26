@@ -91,7 +91,7 @@ enum class Which {
     /** [Standing.Running]. */
     Running,
 
-    /** [Standing.Paused] or [Standing.TurnedOff]. */
+    /** [Standing.Paused], [Standing.TurnedOff] or [Standing.AfterMove]. */
     Paused,
 
     /** [Standing.LastRunFailed] or [Standing.NeedsReconciling]. */
@@ -140,6 +140,12 @@ sealed interface Standing {
 
     /** It came here from another computer with its Fonso, and waits until the person approves it on this one. */
     data object WaitsAfterMove : Standing
+
+    /** It has moved here with its Fonso, and is off for another reason. */
+    data class AfterMove(
+        /** Why, and what helps: a finished sentence of the computer for the person. */
+        val says: TheirWords,
+    ) : Standing
 
     /** The first install was declined. */
     data class NotInstalled(val decline: Decline) : Standing
@@ -789,6 +795,30 @@ data class Fires(
     val line: TheirWords?,
 )
 
+/** A day of the week. */
+enum class Weekday {
+    /** The first one. */
+    Monday,
+
+    /** The second one. */
+    Tuesday,
+
+    /** The third one. */
+    Wednesday,
+
+    /** The fourth one. */
+    Thursday,
+
+    /** The fifth one. */
+    Friday,
+
+    /** The sixth one. */
+    Saturday,
+
+    /** The last one. */
+    Sunday,
+}
+
 /** When or on what an automation runs, in a form that the screen can write. */
 sealed interface FiresOn {
     /** Once, at this moment. */
@@ -812,7 +842,19 @@ sealed interface FiresOn {
         val zone: String,
     ) : FiresOn
 
-    /** Every so many seconds. */
+    /** Every week on this day at this time **in this zone**, where it stays like [a daily one][FiresOn.Daily]. */
+    data class Weekly(
+        /** The day. */
+        val day: Weekday,
+        /** The hour. */
+        val hour: Long,
+        /** The minute. */
+        val minute: Long,
+        /** The name of the zone, as `Europe/Madrid`. */
+        val zone: String,
+    ) : FiresOn
+
+    /** Every so many seconds. Also for a schedule such as "every 15 minutes", "every hour" or "every 6 hours". */
     data class Every(
         /** So many. */
         val seconds: Long,

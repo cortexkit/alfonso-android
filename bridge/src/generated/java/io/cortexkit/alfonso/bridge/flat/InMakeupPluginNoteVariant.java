@@ -13,8 +13,10 @@ public final class InMakeupPluginNoteVariant {
   public static final int HasChanged = 5;
   public static final int OnlyHereNow = 6;
   public static final int CantConfirm = 7;
+  public static final int CannotRevokeAll = 8;
+  public static final int UnclearRevokeTarget = 9;
 
-  public static final String[] names = { "NotSaved", "TurningOff", "NotOffYet", "StillOn", "NotKnown", "HasChanged", "OnlyHereNow", "CantConfirm", };
+  public static final String[] names = { "NotSaved", "TurningOff", "NotOffYet", "StillOn", "NotKnown", "HasChanged", "OnlyHereNow", "CantConfirm", "CannotRevokeAll", "UnclearRevokeTarget", };
 
   public static String name(int e) { return names[e]; }
 }

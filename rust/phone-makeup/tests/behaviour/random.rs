@@ -197,6 +197,14 @@ fn they_agree(world: &mut World) {
                 is_same || is_gone,
                 "{name} is {value} and not marked, {its}{story}"
             );
+            if value == "false"
+                && let Some(plugin) = name.strip_prefix("plugin ")
+            {
+                assert!(
+                    !world.computer.elsewhere.contains(plugin),
+                    "{name} is off on the page but still on at another computer{story}"
+                );
+            }
             continue;
         }
         // A tool has four things on one row.
@@ -353,6 +361,7 @@ fn whatever_happens_the_promises_hold() {
         "signer_unknown",
         "grant_changed",
         "permissions.revoke",
+        "a revoke for all computers",
         "ability_access.grant",
         "ability_access.revoke",
         "end Answered",

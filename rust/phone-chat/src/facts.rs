@@ -1,5 +1,6 @@
 //! What a page says beside its rows.
 
+use std::fmt;
 use std::sync::Arc;
 
 pub use alfonso_chat::list::shown::Edge;
@@ -9,6 +10,8 @@ use crate::why::Why;
 /// The few things that the page shows beside its rows. They always come whole.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Facts {
+    /// Whose chat it is, and so whether anybody can write in it.
+    pub whose: Whose,
     /// How much of the Fonso's work the chat shows.
     pub level: crate::Level,
     /// What there is to see.
@@ -36,8 +39,13 @@ pub struct Facts {
     ///
     /// It can be true together with [`works`](Self::works) for a moment, because the first words come later than the work begins.
     pub thinks: bool,
-    /// The reply that a "Stop" would end. None when there's nothing to stop, when this phone isn't allowed to, and while nobody
-    /// knows how the Fonso is. [`works`](Self::works) can be true without it: the last words may still be about to appear.
+    /// The last wake could not be confirmed, and the fleet list still shows the person's sleep hold.
+    /// The screen can offer the same Wake tap as Setup.
+    pub still_asleep: bool,
+    /// The reply that a "Stop" would end. That can also be one that is paused, for example until the person signs in, until there is room
+    /// under a spending limit, or until an account is free: without a stop, the chat would stand until then. None when there's nothing to
+    /// stop, when this phone isn't allowed to, in the transcript of a work, and while nobody knows how the Fonso is.
+    /// [`works`](Self::works) can be true without it: the last words may still be about to appear.
     ///
     /// A stop names its reply. So one that comes late never ends the next one.
     pub stops: Option<Stops>,
@@ -57,6 +65,30 @@ pub struct Facts {
     /// who stands in the card of a tool. Each is drawn with its creature. A row that goes takes its Fonso along when no other row
     /// names it.
     pub fonsos: Arc<[NamedFonso]>,
+}
+
+/// Whose chat a page shows.
+#[derive(Clone, Default, PartialEq, Eq)]
+pub enum Whose {
+    /// The chat of a Fonso, in which the person writes.
+    #[default]
+    Fonso,
+    /// The transcript of a piece of work that a Fonso has given away. **It can only be read:** there's no message field, no search and
+    /// nothing to stop, and no row of it offers anything to send, to edit or to delete.
+    Work {
+        /// What the work is called, for the head of the page.
+        title: String,
+    },
+}
+
+/// Without the title, which is somebody's own words.
+impl fmt::Debug for Whose {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            Self::Fonso => "Fonso",
+            Self::Work { .. } => "Work(..)",
+        })
+    }
 }
 
 /// A Fonso that something on a page names.
@@ -94,7 +126,7 @@ pub enum Shows {
     /// In a chat that is open it can also be the program that runs it ([`Why::ProgramIsOff`]). That is said once it has lasted for ten
     /// seconds, so a restart shows nothing, and it's gone as soon as the program is back.
     Trouble(Why),
-    /// No app may read it, and trying again changes nothing. The rows that are there stay.
+    /// It can't be read, and trying again changes nothing. The rows that are there stay. It's asked for once more when it's opened anew.
     Closed(Why),
 }
 

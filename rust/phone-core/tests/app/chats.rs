@@ -608,6 +608,34 @@ fn the_home_page_says_that_a_message_has_not_left() {
     assert_eq!(says(&world), None, "the computer has it");
 }
 
+/// The account of the old model is free again in three hours, and the one of the new model may be free now.
+#[test]
+fn a_message_that_waits_for_an_account_goes_when_the_open_chat_says_another_model() {
+    let (mut world, ids) = talking(1, 1, 5);
+    let ada = ids[0].as_str();
+    let answers_with = |world: &mut World, model: &str| {
+        world.in_the_chat(ada, |chat| {
+            let its = json!({"provider": "openai", "model": model});
+            chat.says.insert("model".to_owned(), its);
+        });
+    };
+    answers_with(&mut world, "luna");
+    world.opens_the_chat(ada);
+    world.run(2 * SECOND);
+    let at_limit = json!({
+        "class": "transient", "runnerCode": "account_limit_exhausted", "retryAfterMs": 10_800_000,
+    });
+    world.in_the_chat(ada, |chat| chat.sends.runner_refuses = Some(at_limit));
+    world.says(ada);
+    world.run(SECOND);
+    world.in_the_chat(ada, |chat| chat.sends.runner_refuses = None);
+    world.run(MINUTE);
+    world.in_the_chat(ada, |chat| assert!(chat.sends.waiting.is_empty()));
+    answers_with(&mut world, "sol");
+    world.run(2 * SECOND);
+    world.in_the_chat(ada, |chat| assert_eq!(chat.sends.waiting.len(), 1));
+}
+
 #[test]
 fn a_kept_chat_is_there_at_once_without_any_computer() {
     let (mut world, ids) = talking(1, 1, 4);
@@ -675,13 +703,13 @@ fn a_computer_that_goes_takes_its_chats_along() {
     assert_eq!(kept.expect("the files are free").chats, []);
 }
 
-#[test]
-fn a_question_in_a_chat_waits_as_long_as_the_list_has_it() {
-    let (mut world, ids) = talking(1, 1, 6);
-    let ada = ids[0].as_str();
+/// A Fonso has asked the person something, and its chat is open.
+fn ada_asks(seed: u64) -> (World, String, String) {
+    let (mut world, ids) = talking(1, 1, seed);
+    let ada = ids[0].clone();
     let mut question = String::new();
-    world.change_truth(|truth| question = truth.ask(ada));
-    world.in_the_chat(ada, |chat| {
+    world.change_truth(|truth| question = truth.ask(&ada));
+    world.in_the_chat(&ada, |chat| {
         chat.records
             .insert("ck1".into(), json!({"askId": question}));
         let asks = json!({"action": "create", "question": "w3"});
@@ -694,36 +722,103 @@ fn a_question_in_a_chat_waits_as_long_as_the_list_has_it() {
             }]),
         );
     });
-    world.opens_the_chat(ada);
+    world.opens_the_chat(&ada);
     world.run(3 * SECOND);
-    let waits = |world: &World| {
-        let page = world.screens.chat.as_ref().expect("the page");
-        let mut asked = page.rows.iter().filter_map(|row| match &row.says {
-            Says::Question(question) => {
-                Some((question.waits, question.id.clone(), question.stands.clone()))
-            }
-            _ => None,
-        });
-        asked.next().expect("the question is there")
-    };
-    let (open, id, _) = waits(&world);
-    assert_eq!((open, id.as_ref()), (Some(true), Some(&question)));
-    // The entry has the record of the call with it.
+    (world, ada, question)
+}
+
+fn asked_in_the_chat(world: &World) -> phone_chat::Question {
+    let page = world.screens.chat.as_ref().expect("the page");
+    let mut asked = page.rows.iter().filter_map(|row| match &row.says {
+        Says::Question(question) => Some(question.clone()),
+        _ => None,
+    });
+    asked.next().expect("the question is there")
+}
+
+fn readings_of_questions(world: &World) -> usize {
+    let asked = world.talks.asked.iter();
+    asked.filter(|(_, its)| *its == "ask.get").count()
+}
+
+#[test]
+fn a_question_that_is_answered_on_the_computer_says_so_in_the_open_chat() {
+    use phone_core::phone_question::{Settled, State};
+    let (mut world, _, question) = ada_asks(6);
+    let card = asked_in_the_chat(&world);
+    assert_eq!(
+        (card.waits, card.id.as_ref()),
+        (Some(true), Some(&question))
+    );
+    assert_eq!(card.heading, "Asks you");
+    // The entry has the record of the call with it, and the list says that it waits.
     let mut asked = world.talks.asked.iter().map(|(_, its)| *its);
     assert!(asked.all(|its| its == "session.chat_watch"));
-    world.change_truth(|truth| {
-        truth
-            .fonsos
-            .get_mut(ada)
-            .expect("it's there")
-            .questions
-            .clear();
+
+    let answer = crate::asked::How::Answered("Staging".into());
+    world.change_truth(|truth| truth.end_question(&question, answer));
+    world.run(3 * SECOND);
+    let card = asked_in_the_chat(&world);
+    assert_eq!(
+        (card.waits, card.id.as_ref()),
+        (Some(false), Some(&question))
+    );
+    assert_eq!(card.heading, "Asked you");
+    assert_eq!(card.stands, "You answered \u{b7} Staging");
+    assert_eq!(card.answers, [(None, "Staging".to_owned())]);
+    world.run(5 * MINUTE);
+    assert_eq!(readings_of_questions(&world), 1);
+
+    world.open_page(OpenPage::Question {
+        question: question.as_str().into(),
+        sender: None,
     });
     world.run(3 * SECOND);
-    let (open, _, stands) = waits(&world);
-    assert_eq!(open, None, "nobody has said how it ended");
-    // Nobody has said how the question ended, so the row says only that it was asked.
-    assert_eq!(stands, "Asked");
+    let state = &world.question().state;
+    assert!(
+        matches!(state, State::Settled(Settled::Answered { .. })),
+        "{state:?}"
+    );
+}
+
+/// The computer takes the question out of its list before the phone knows that its answer has arrived. Nobody asks how it ended until then.
+#[test]
+fn a_question_that_is_answered_here_is_read_when_the_answer_has_arrived() {
+    let (mut world, ada, question) = ada_asks(46);
+    world.open_page(OpenPage::Question {
+        question: question.as_str().into(),
+        sender: None,
+    });
+    world.run(3 * SECOND);
+    let words = world.type_answer();
+    world.run(SECOND);
+    world.send_the_answer();
+    world.opens_the_chat(&ada);
+    let has_arrived = |world: &World| {
+        world
+            .truth
+            .asked
+            .answers
+            .iter()
+            .any(|its| its.0 == question)
+    };
+    let mut stood = Vec::new();
+    for _ in 0..300 {
+        world.run(20);
+        let stands = asked_in_the_chat(&world).stands;
+        if stood.last() != Some(&stands) {
+            stood.push(stands);
+        }
+        assert!(readings_of_questions(&world) == 0 || has_arrived(&world));
+    }
+    assert!(has_arrived(&world), "{words}");
+    assert_eq!(
+        stood.first().map(String::as_str),
+        Some("Waiting for your answer")
+    );
+    assert_eq!(stood.last().map(String::as_str), Some("You answered"));
+    assert_eq!(asked_in_the_chat(&world).answers, [(None, words)]);
+    assert_eq!(readings_of_questions(&world), 1);
 }
 
 #[test]
@@ -1233,7 +1328,7 @@ pub fn ends_well(world: &mut World, ids: &[String]) {
     });
     world.is_well();
     world.run(5 * MINUTE);
-    if let Stage::CantOpen(_) = world.stage() {
+    if let Stage::CantOpen { .. } = world.stage() {
         // A slow app hasn't opened the keys in time, and the page offers to try it again.
         world.command(Kind::KeysAgain);
         world.run(5 * MINUTE);
@@ -1520,7 +1615,14 @@ fn birch_asks_ada(seed: u64) -> (World, String, String) {
     });
     let asked = asked.expect("the question is there");
     assert_eq!(asked.id.as_ref(), Some(&question));
-    assert_ne!(asked.waits, Some(true), "it doesn't wait for the person");
+    assert_eq!(asked.waits, Some(false), "it doesn't wait for the person");
+    // The name that the phone knows, and not the one in the record.
+    let name = asked.heading.strip_prefix("Asked ").expect("a name");
+    assert!(
+        name != "another Fonso" && name != "Ada as she was",
+        "{name}"
+    );
+    assert_eq!(asked.stands, format!("Waits for {name}"));
     world.open_page(OpenPage::Question {
         question: question.as_str().into(),
         sender: None,

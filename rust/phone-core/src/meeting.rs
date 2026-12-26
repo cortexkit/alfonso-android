@@ -62,8 +62,8 @@ use crate::app::PairedRow;
 use crate::calls::{self, Call};
 use crate::core::Record;
 use crate::doing::{
-    Fact, Seen, SeenApprovals, SeenChat, SeenComputer, SeenNames, SeenQuestion, SharePlace, Wants,
-    vault_of,
+    Fact, Seen, SeenApprovals, SeenChat, SeenComputer, SeenNames, SeenQuestion, SharePlace, Sleep,
+    Wants, vault_of,
 };
 use crate::driver::{Driver, LookNumber, Order, Report, SessionId};
 use crate::kotlin::{Membership, Note, View};
@@ -119,6 +119,7 @@ struct Computer {
     asked: HashMap<Part, Millis>,
     /// The session in which it has said where the Fonsos are, as long as no later question for it has failed.
     places_from: Option<SessionId>,
+    fleet_from: Option<SessionId>,
     /// When it has last said something about its questions.
     questions_came: Millis,
     /// The last moment at which each list was surely right. See [`is_right_until`](Meeting::is_right_until).
@@ -434,6 +435,7 @@ impl Meeting {
                     vault: vault_of(&paired.key).map(Into::into),
                     asked: HashMap::new(),
                     places_from: None,
+                    fleet_from: None,
                     questions_came: Millis::MIN,
                     right_at: HashMap::new(),
                     approvals_from: 0,
@@ -936,6 +938,12 @@ impl Meeting {
             Event::UnreadableNotice(id)
         } else {
             self.is_right_until(&key, part, opened, now);
+            if part == Part::Fleet
+                && self.views.fleet_watch_has_list(&key)
+                && let Some(its) = self.computers.iter_mut().find(|its| its.key == key)
+            {
+                its.fleet_from = its.session;
+            }
             Event::Notice(id)
         };
         self.tell(event, now);
@@ -1049,6 +1057,9 @@ impl Meeting {
                         }
                         if part == Part::Places {
                             its.places_from = Some(session);
+                        }
+                        if part == Part::Fleet {
+                            its.fleet_from = Some(session);
                         }
                     }
                     Event::Answered(id)
@@ -1774,10 +1785,25 @@ impl Meeting {
     /// Where the chat of this Fonso is.
     pub fn chat_of(&self, fonso: &FonsoId) -> SeenChat {
         let chat = self.views.chat_of(fonso);
+        let on = self.views.computer_of(fonso);
+        let sleep = on
+            .as_ref()
+            .and_then(|on| {
+                let its = self.find(on)?;
+                (its.session.is_some() && its.session == its.fleet_from).then(|| {
+                    match self.views.sleep_of(on, fonso) {
+                        Some(phone_views::Quiet::Asleep) => Sleep::Person,
+                        Some(phone_views::Quiet::AsleepForRestart) => Sleep::Restart,
+                        _ => Sleep::No,
+                    }
+                })
+            })
+            .unwrap_or_default();
         SeenChat {
             place_was_read: chat != ChatOf::Unknown || self.views.has_read_chat_place(fonso),
             chat,
-            on: self.views.computer_of(fonso),
+            on,
+            sleep,
             fonso: fonso.clone(),
         }
     }

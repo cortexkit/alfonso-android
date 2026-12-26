@@ -27,7 +27,7 @@ internal object Samples {
     const val NOW = 1_798_034_760_000L
 
     fun row(title: String, detail: String = "", state: CallState = CallState.Over, took: String = "", began: Long = NOW - 60_000, failed: Boolean = false, sign: Sign = Sign.Terminal) =
-        Call(sign, title, detail, false, false, state, failed, false, null, took, began, Form(Below.Nothing), null, "call")
+        Call(sign, title, detail, false, false, state, failed, unanswered = false, false, null, took, began, Form(Below.Nothing), null, "call")
 
     /** A text with these lines, by its number on the page. */
     class Its(val text: Text, val lines: List<StepLine>)

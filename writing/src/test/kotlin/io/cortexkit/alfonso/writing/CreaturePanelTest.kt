@@ -14,7 +14,6 @@ import androidx.compose.ui.test.performTouchInput
 import io.cortexkit.alfonso.bridge.Face
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.Rgb
-import io.cortexkit.alfonso.bridge.WhyEmpty
 import io.cortexkit.alfonso.bridge.context.Bar
 import io.cortexkit.alfonso.bridge.context.PanelFills
 import io.cortexkit.alfonso.bridge.context.Part
@@ -37,6 +36,7 @@ import io.cortexkit.alfonso.bridge.panel.Shown
 import io.cortexkit.alfonso.bridge.panel.Speed
 import io.cortexkit.alfonso.bridge.panel.SpeedChip
 import io.cortexkit.alfonso.bridge.panel.StandsIn
+import io.cortexkit.alfonso.bridge.programs.ModelsWhy
 import io.cortexkit.alfonso.bridge.setup.PlanRow
 import io.cortexkit.alfonso.ui.checks.Display
 import io.cortexkit.alfonso.ui.checks.ScreenTest
@@ -122,9 +122,9 @@ class CreaturePanelTest : ScreenTest() {
         looks("models-reading") { Shows(listed(ListIs.Reading)) }
         looks("models-failed") { Shows(listed(ListIs.Failed)) }
         looks("models-none") { Shows(listed(ListIs.NothingToChoose(null))) }
-        looks("models-pending") { Shows(listed(ListIs.NothingToChoose(Empty(WhyEmpty.Pending, "OpenCode 2")))) }
-        looks("models-no-login") { Shows(listed(ListIs.NothingToChoose(Empty(WhyEmpty.NoLoginFits, "OpenCode 2")))) }
-        looks("models-switched-off") { Shows(listed(ListIs.NothingToChoose(Empty(WhyEmpty.SwitchedOff, "OpenCode 2")))) }
+        looks("models-pending") { Shows(listed(ListIs.NothingToChoose(Empty(ModelsWhy.Pending, "OpenCode 2")))) }
+        looks("models-no-login") { Shows(listed(ListIs.NothingToChoose(Empty(ModelsWhy.NoLoginFits, "OpenCode 2")))) }
+        looks("models-switched-off") { Shows(listed(ListIs.NothingToChoose(Empty(ModelsWhy.SwitchedOff, "OpenCode 2")))) }
         looks("models-nothing-found", before = { onNode(hasSetTextAction() and hasText("Search models")).performTextReplacement("opuss") }) { Shows(listed(ListIs.NothingFound("opuss"))) }
     }
 

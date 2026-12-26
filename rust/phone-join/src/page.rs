@@ -41,8 +41,8 @@ pub enum Page {
     },
     /// The sign-in is done, and the phone joins the account.
     Joining {
-        /// The account couldn't be reached. The person can try again, or go back.
-        no_connection: bool,
+        /// Why the account couldn't be reached. The person can try again, or go back.
+        trouble: Option<Trouble>,
     },
     /// Another device of the account has to approve this phone.
     WaitingForApproval {
@@ -297,6 +297,8 @@ pub enum Trouble {
     DidntWork,
     /// The account couldn't be reached.
     NoConnection,
+    /// The proxy prevented the phone from reaching the account.
+    Proxy(ProxyTrouble),
     /// The answer about the code from the mail was lost, and the second try found the code used up or too old. So it may have been
     /// right, and nobody knows. Only a new one helps.
     MaybeAccepted,
@@ -314,6 +316,19 @@ pub enum Trouble {
     Refused(Refusal),
     /// The service takes no calls from an app this old any more: "This version of Alfonso is too old. Please update it."
     AppTooOld,
+}
+
+/// What is wrong with the proxy of the network.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ProxyTrouble {
+    /// It can't be reached or says nothing, or it can't be trusted itself.
+    NoAnswer,
+    /// It answers, and doesn't let the phone through to the account's service.
+    Refuses,
+    /// It wants a name and a password, and has none or not the right ones.
+    WantsSignIn,
+    /// The proxy address or protocol can't be used.
+    CannotBeUsed,
 }
 
 /// Why the account doesn't take this phone, or doesn't keep it.

@@ -49,6 +49,8 @@ pub struct Writer {
     /// Whom the person writes to. The chat of each has the same place in `views`.
     pub fonsos: Vec<String>,
     pub views: ChatViews,
+    /// The order in which the core gives wakes and messages to the driver.
+    pub handoffs: Vec<&'static str>,
     last: u64,
     letters: Vec<Letter>,
     /// The letter of each id that a message has had.
@@ -71,6 +73,7 @@ impl Default for Writer {
         Self {
             fonsos: Vec::new(),
             views: ChatViews::new(Vec::new()),
+            handoffs: Vec::new(),
             last: 0,
             letters: Vec::new(),
             ids: BTreeMap::new(),

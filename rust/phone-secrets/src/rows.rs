@@ -793,4 +793,6 @@ pub struct About {
     pub key_page: Option<Arc<str>>,
     /// The vault's own sentence for the place above the field, whole and word for word.
     pub note: Option<Arc<str>>,
+    /// Voice and media can't use this key until the person allows it on the computer.
+    pub media_choice: bool,
 }

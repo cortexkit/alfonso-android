@@ -13,7 +13,7 @@ use phone_feature::{
     HireFacts, HireNow, HireRequest, Offer, OpenHire, Order, Portrait, PortraitSize, QuestionId,
     Random, Stage, Standing, Whose,
 };
-use phone_hiring::WhyEmpty;
+use phone_hiring::ModelsWhy;
 use phone_hiring::{
     Around, ComputerThere, Field, FormPage, Mark, Member, NotYet, PlaceKind, PlaceRow, Saved,
     places, read_elsewhere, read_inventory,
@@ -819,9 +819,23 @@ fn serves(phone: &mut Phone<Hiring>, orders: Vec<Order<OpenHiring, HiringPage>>)
     }
 }
 
+fn without_program_status() -> phone_feature::Computer {
+    let mut studio = computer(1, "studio", Some(5));
+    // The form tests without a status reply use a computer that doesn't offer that reading.
+    studio.offers = phone_feature::Offers::new(
+        phone_wire::operations::OPERATIONS
+            .iter()
+            .filter_map(|(service, operation, _)| {
+                (*operation != "harness.status").then_some((*service, *operation))
+            }),
+        true,
+    );
+    studio
+}
+
 /// The form for a new Fonso under Juniper, filled in.
 fn filled(hires: Option<Arc<[OpenHire]>>) -> Phone<Hiring> {
-    let studio = computer(1, "studio", Some(5));
+    let studio = without_program_status();
     let juniper = phone_feature::Fonso {
         row: Some(row(0)),
         ..fonso("fonso-0", "Juniper", Some(ComputerId(1)))
@@ -1029,14 +1043,165 @@ fn pending_reply() -> Vec<u8> {
         .into_bytes()
 }
 
+fn with_program_status() -> Phone<Hiring> {
+    let mut phone = filled(Some(Arc::new([])));
+    let mut facts = (*phone.facts).clone();
+    Arc::make_mut(&mut facts.computers)[0].offers = phone_feature::Offers::new(
+        [
+            ("striatum", "route.head_choices"),
+            ("thalamus-harness", "harness.status"),
+            ("thalamus-harness", "harness.install"),
+        ],
+        true,
+    );
+    phone.learns(facts);
+    phone
+}
+
+fn no_login() -> Vec<u8> {
+    empty_samples()["no-login-fits"]["reply"]
+        .to_string()
+        .into_bytes()
+}
+
+fn status_of(orders: &[Order<OpenHiring, HiringPage>]) -> phone_feature::Number {
+    let asked: Vec<_> = orders
+        .iter()
+        .filter_map(|order| match order {
+            Order::Ask {
+                number,
+                session,
+                call,
+                ..
+            } if call.operation == "harness.status" => {
+                assert_eq!(
+                    (*session, call.service, call.params.as_str()),
+                    (5, "thalamus-harness", "{}")
+                );
+                Some(*number)
+            }
+            _ => None,
+        })
+        .collect();
+    let [status] = asked.as_slice() else {
+        panic!("one status check: {orders:?}");
+    };
+    *status
+}
+
+#[test]
+fn hiring_checks_empty_models_until_the_program_is_ready_and_gives_it_time_to_find_logins() {
+    let mut phone = with_program_status();
+    let (first, at) = asks_opencode2(&mut phone);
+    let status = status_of(&phone.hears(Event::Answered(first, Ok(no_login()))));
+    assert_eq!(models_progress(&phone), ReadNow::NotYet);
+    assert_eq!(form(&phone).models_empty, None);
+    phone.hears(Event::Answered(
+        status,
+        Ok(answers::program_reply("opencode-in-progress")),
+    ));
+    assert!(
+        matches!(&form(&phone).models_empty, Some(ModelsWhy::Program(line))
+        if matches!(line.says, phone_programs::Says::Installing(_)))
+    );
+    assert_eq!(phone.feature.wake_at(), Some(at + 10_000));
+
+    let ready = include_bytes!(
+        "../../../phone-programs/fixtures/thalamus-harness-install-v1.5/opencode-own-ready.reply.json"
+    );
+    for (after, expected) in [
+        (10_000, ModelsWhy::Pending),
+        (329_999, ModelsWhy::Pending),
+        (10_000, ModelsWhy::NoLoginFits),
+    ] {
+        advance(&mut phone, after);
+        let orders = phone.hears(Event::Wakes);
+        let [(ask, _)] = model_asks(&orders)[..] else {
+            panic!("poll: {orders:?}");
+        };
+        let status = status_of(&phone.hears(Event::Answered(ask, Ok(no_login()))));
+        phone.hears(Event::Answered(status, Ok(ready.to_vec())));
+        assert_eq!(form(&phone).models_empty, Some(expected));
+    }
+    assert_eq!(phone.feature.wake_at(), None);
+}
+
+#[test]
+fn hiring_shows_each_program_line_ahead_of_the_routing_reason() {
+    for (reply, state, button) in answers::program_rows() {
+        let mut phone = with_program_status();
+        let (models, _) = asks_opencode2(&mut phone);
+        let status = status_of(&phone.hears(Event::Answered(models, Ok(no_login()))));
+        phone.hears(Event::Answered(status, Ok(reply)));
+        let Some(ModelsWhy::Program(line)) = &form(&phone).models_empty else {
+            panic!("expected a program line for {state}");
+        };
+        assert_eq!(answers::says(line), state);
+        assert_eq!(line.program, phone_programs::Program::OpenCode);
+        assert_eq!(line.computer, phone.facts.computers[0].key);
+        assert_eq!(line.button, button, "{state}");
+    }
+}
+
+#[test]
+fn hiring_updates_install_bytes_without_touching_the_form() {
+    let mut phone = with_program_status();
+    let (first, _) = asks_opencode2(&mut phone);
+    let status = status_of(&phone.hears(Event::Answered(first, Ok(no_login()))));
+    let body = answers::program_reply("opencode-in-progress");
+    phone.hears(Event::Answered(status, Ok(body.clone())));
+    for (field, number, text) in [
+        (
+            Field::Purpose,
+            form(&phone).purpose.number,
+            "Count seal pups.",
+        ),
+        (Field::Name, form(&phone).name.number, "Nereid"),
+    ] {
+        phone.hears(Event::Input(
+            PAGE,
+            OnHiring::Typed {
+                field,
+                number,
+                text: text.to_owned().into(),
+            },
+        ));
+    }
+    let mut before = form(&phone).clone();
+    let Some(ModelsWhy::Program(line)) = before.models_empty.take() else {
+        panic!("installing line");
+    };
+    assert!(matches!(
+        line.says,
+        phone_programs::Says::Installing(phone_programs::Bar::Loading { received: 4196, .. })
+    ));
+    advance(&mut phone, 10_000);
+    let models = model_asks(&phone.hears(Event::Wakes))[0].0;
+    let status = status_of(&phone.hears(Event::Answered(models, Ok(no_login()))));
+    let mut later: Value = serde_json::from_slice(&body).unwrap();
+    later["result"]["harnesses"][2]["received_bytes"] = json!(8200);
+    phone.hears(Event::Answered(status, Ok(later.to_string().into_bytes())));
+    let mut after = form(&phone).clone();
+    let Some(ModelsWhy::Program(line)) = after.models_empty.take() else {
+        panic!("updated installing line");
+    };
+    assert!(matches!(
+        line.says,
+        phone_programs::Says::Installing(phone_programs::Bar::Loading { received: 8200, .. })
+    ));
+    assert!(after.number > before.number);
+    after.number = before.number;
+    assert_eq!(after, before);
+}
+
 #[test]
 fn hiring_says_why_the_four_recorded_lists_are_empty() {
     let samples = empty_samples();
     assert_eq!(samples.as_object().map(|it| it.len()), Some(4));
     for (name, expected) in [
-        ("list-pending", Some(WhyEmpty::Pending)),
-        ("no-login-fits", Some(WhyEmpty::NoLoginFits)),
-        ("switched-off", Some(WhyEmpty::SwitchedOff)),
+        ("list-pending", Some(ModelsWhy::Pending)),
+        ("no-login-fits", Some(ModelsWhy::NoLoginFits)),
+        ("switched-off", Some(ModelsWhy::SwitchedOff)),
         ("unknown-runner", None),
     ] {
         let mut phone = filled(Some(Arc::new([])));
@@ -1053,7 +1218,7 @@ fn hiring_says_why_the_four_recorded_lists_are_empty() {
             .find(|row| row.is_chosen)
             .map(|row| row.runner.name.as_ref());
         assert_eq!(chosen, Some("OpenCode 2"));
-        if expected == Some(WhyEmpty::Pending) {
+        if expected == Some(ModelsWhy::Pending) {
             assert_eq!(phone.feature.wake_at(), Some(at + 10_000));
         } else {
             // Only a program that is still starting is read again by itself.
@@ -1089,7 +1254,7 @@ fn hiring_asks_a_starting_program_every_ten_seconds_and_keeps_choices() {
     let mut phone = filled(Some(Arc::new([])));
     let (first, t0) = asks_opencode2(&mut phone);
     phone.hears(Event::Answered(first, Ok(pending_reply())));
-    assert_eq!(form(&phone).models_empty, Some(WhyEmpty::Pending));
+    assert_eq!(form(&phone).models_empty, Some(ModelsWhy::Pending));
     assert_eq!(phone.feature.wake_at(), Some(t0 + 10_000));
 
     // While it waits, the person writes the form.
@@ -1118,7 +1283,7 @@ fn hiring_asks_a_starting_program_every_ten_seconds_and_keeps_choices() {
     assert_eq!(asks.len(), 1, "{orders:?}");
     let second = asks[0].0;
     // During the repeat the old list and reason stay, and `ReadNow` stays Yes.
-    assert_eq!(form(&phone).models_empty, Some(WhyEmpty::Pending));
+    assert_eq!(form(&phone).models_empty, Some(ModelsWhy::Pending));
     assert_eq!(models_progress(&phone), ReadNow::Yes);
 
     // No second question while the repeat is still out.
@@ -1129,7 +1294,7 @@ fn hiring_asks_a_starting_program_every_ten_seconds_and_keeps_choices() {
     // The second answer is still starting: next question ten seconds after the last question left.
     advance(&mut phone, 1_000);
     phone.hears(Event::Answered(second, Ok(pending_reply())));
-    assert_eq!(form(&phone).models_empty, Some(WhyEmpty::Pending));
+    assert_eq!(form(&phone).models_empty, Some(ModelsWhy::Pending));
     assert_eq!(phone.feature.wake_at(), Some(t0 + 20_000));
 
     advance(&mut phone, 8_000);
@@ -1169,7 +1334,7 @@ fn hiring_keeps_the_pending_reason_when_a_repeat_fails_and_waits_ten_seconds() {
 
     advance(&mut phone, 1_000);
     phone.hears(Event::Answered(second, Err(phone_feature::Failure::Lost)));
-    assert_eq!(form(&phone).models_empty, Some(WhyEmpty::Pending));
+    assert_eq!(form(&phone).models_empty, Some(ModelsWhy::Pending));
     assert_eq!(models_progress(&phone), ReadNow::Yes);
     // Not the five-second failure pause: the next try is at the next ten-second mark.
     assert_eq!(phone.feature.wake_at(), Some(t0 + 20_000));
@@ -1186,7 +1351,7 @@ fn hiring_keeps_the_pending_reason_when_a_repeat_fails_and_waits_ten_seconds() {
     // An answer that can't be read at all is a failed repeat too.
     advance(&mut phone, 1_000);
     phone.hears(Event::Answered(third, Ok(b"not json".to_vec())));
-    assert_eq!(form(&phone).models_empty, Some(WhyEmpty::Pending));
+    assert_eq!(form(&phone).models_empty, Some(ModelsWhy::Pending));
     assert_eq!(models_progress(&phone), ReadNow::Yes);
     assert_eq!(phone.feature.wake_at(), Some(t0 + 30_000));
 }
@@ -1277,7 +1442,7 @@ fn hiring_paused_while_the_hires_status_lies_over_the_form() {
     let asks = model_asks(&orders);
     assert_eq!(asks.len(), 1, "{orders:?}");
     phone.hears(Event::Answered(asks[0].0, Ok(pending_reply())));
-    assert_eq!(form(&phone).models_empty, Some(WhyEmpty::Pending));
+    assert_eq!(form(&phone).models_empty, Some(ModelsWhy::Pending));
 
     advance(&mut phone, 30_000);
     let orders = phone.hears(Event::Wakes);
@@ -1313,7 +1478,7 @@ fn hiring_counts_no_old_answer_when_chosen_left_and_chosen_again() {
     assert!(form(&phone).models.is_empty());
     assert_eq!(form(&phone).models_empty, None);
     phone.hears(Event::Answered(current, Ok(pending_reply())));
-    assert_eq!(form(&phone).models_empty, Some(WhyEmpty::Pending));
+    assert_eq!(form(&phone).models_empty, Some(ModelsWhy::Pending));
 
     // Leaving the form also stops its model timer.
     let orders = phone.hears(Event::Input(PAGE, OnHiring::ToPlaces));
@@ -1326,7 +1491,7 @@ fn hiring_counts_no_old_answer_when_chosen_left_and_chosen_again() {
 #[test]
 fn hiring_reads_a_starting_program_even_without_a_name_for_it() {
     // A proposal's runner that isn't among the named ones has no name for people on the page.
-    let studio = computer(1, "studio", Some(5));
+    let studio = without_program_status();
     let juniper = Asker {
         fonso: "fonso-0".into(),
         name: Some("Juniper".into()),

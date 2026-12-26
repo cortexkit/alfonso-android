@@ -70,6 +70,8 @@ fn the_recorded_refusals_have_a_code_and_a_class() {
         let refusal = VaultRefusal {
             code,
             class: Some(RefusalClass::Permanent),
+            reason: None,
+            message: None,
         };
         // On its way it stands in a `result`, as the text above the samples says.
         for answer in [recorded.to_owned(), format!(r#"{{"result":{recorded}}}"#)] {
@@ -88,6 +90,22 @@ fn the_recorded_refusals_have_a_code_and_a_class() {
             );
         }
     }
+}
+
+/// No vault 0.7.0 recording with the new refusal fields is available yet.
+#[test]
+fn the_vault_refusal_keeps_the_reason_and_bounded_plain_text() {
+    let answer = json!({"error": {"code": "sync_not_ready", "class": "permanent",
+        "reason": "member_mapping_off", "message": format!("  Turn\n on\u{202e} {}  ", "x".repeat(500))}});
+    let read = read_phone_keys_registered(&bytes(&answer));
+    let Ok(VaultReply::Refused(refusal)) = read else {
+        panic!("{read:?}")
+    };
+    assert_eq!(refusal.code, VaultCode::SyncNotReady);
+    assert_eq!(refusal.reason.as_deref(), Some("member_mapping_off"));
+    let message = refusal.message.as_deref().unwrap();
+    assert_eq!(message, format!("Turn  on  {}…", "x".repeat(490)));
+    assert!(!format!("{refusal:?}").contains("Turn"));
 }
 
 /// The form is the one in the contract's text. It has no recorded sample of it.

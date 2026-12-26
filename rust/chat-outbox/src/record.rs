@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::events::{Millis, Now};
 use crate::files::Files;
-use crate::message::{Live, Stand, Step};
+use crate::message::{Live, Stand, Step, Trying};
 use crate::names::{ComputerId, MessageId, To};
 use crate::turn::Ending;
 
@@ -66,7 +66,13 @@ struct Words<'a> {
     /// The id under which the person has sent it, if it has another one by now.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     first_id: Option<Cow<'a, MessageId>>,
+    #[serde(default, skip_serializing_if = "is_false")]
+    has_tried: bool,
     step: Cow<'a, Step>,
+}
+
+fn is_false(value: &bool) -> bool {
+    !value
 }
 
 fn has_none(files: &Files) -> bool {
@@ -84,6 +90,8 @@ pub(crate) fn write(stand: &Stand) -> Option<Record> {
             place: live.place,
             home: Cow::Borrowed(&live.home),
             first_id: live.first_id.as_ref().map(Cow::Borrowed),
+            // Write the first-try boundary along with "may have left", before anything can go out.
+            has_tried: live.has_tried || matches!(live.trying, Trying::Writing(_)),
             step: Cow::Borrowed(&live.step),
         })),
         Stand::Gone { until } => Wire::Gone { until: *until },
@@ -104,6 +112,8 @@ pub(crate) fn read(record: &Record, now: Now) -> Option<(Stand, bool)> {
             live.files = words.files.into_owned();
             live.home = words.home.into_owned();
             live.first_id = words.first_id.map(Cow::into_owned);
+            live.has_tried = words.has_tried
+                || matches!(words.step.as_ref(), Step::Waiting(waiting) if waiting.left.is_some());
             live.step = words.step.into_owned();
             Stand::Live(Box::new(live))
         }

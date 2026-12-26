@@ -34,19 +34,24 @@ public final class InAutomationsStanding extends Table {
   public String by() { int o = __offset(8); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer byAsByteBuffer() { return __vector_as_bytebuffer(8, 1); }
   public ByteBuffer byInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 8, 1); }
-  public int decline() { int o = __offset(10); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public String word() { int o = __offset(12); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer wordAsByteBuffer() { return __vector_as_bytebuffer(12, 1); }
-  public ByteBuffer wordInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 12, 1); }
+  public String says() { int o = __offset(10); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer saysAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
+  public ByteBuffer saysInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
+  public int decline() { int o = __offset(12); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public String word() { int o = __offset(14); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer wordAsByteBuffer() { return __vector_as_bytebuffer(14, 1); }
+  public ByteBuffer wordInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 14, 1); }
 
   public static int createInAutomationsStanding(FlatBufferBuilder builder,
       int variant,
       int fonsoOffset,
       int byOffset,
+      int saysOffset,
       int decline,
       int wordOffset) {
-    builder.startTable(5);
+    builder.startTable(6);
     InAutomationsStanding.addWord(builder, wordOffset);
+    InAutomationsStanding.addSays(builder, saysOffset);
     InAutomationsStanding.addBy(builder, byOffset);
     InAutomationsStanding.addFonso(builder, fonsoOffset);
     InAutomationsStanding.addDecline(builder, decline);
@@ -54,12 +59,13 @@ public final class InAutomationsStanding extends Table {
     return InAutomationsStanding.endInAutomationsStanding(builder);
   }
 
-  public static void startInAutomationsStanding(FlatBufferBuilder builder) { builder.startTable(5); }
+  public static void startInAutomationsStanding(FlatBufferBuilder builder) { builder.startTable(6); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addFonso(FlatBufferBuilder builder, int fonsoOffset) { builder.addOffset(1, fonsoOffset, 0); }
   public static void addBy(FlatBufferBuilder builder, int byOffset) { builder.addOffset(2, byOffset, 0); }
-  public static void addDecline(FlatBufferBuilder builder, int decline) { builder.addByte(3, (byte) decline, (byte) 0); }
-  public static void addWord(FlatBufferBuilder builder, int wordOffset) { builder.addOffset(4, wordOffset, 0); }
+  public static void addSays(FlatBufferBuilder builder, int saysOffset) { builder.addOffset(3, saysOffset, 0); }
+  public static void addDecline(FlatBufferBuilder builder, int decline) { builder.addByte(4, (byte) decline, (byte) 0); }
+  public static void addWord(FlatBufferBuilder builder, int wordOffset) { builder.addOffset(5, wordOffset, 0); }
   public static int endInAutomationsStanding(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

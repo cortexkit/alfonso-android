@@ -38,6 +38,7 @@ Only the files that the tests of this crate read are here.
 | `shared-rooms-replies-v1/room-repair-v1` | prefrontal | none | `4f897d7620ac434483b5cd7c8858ec9f2dda92f3` | `rooms.list_for_user` |
 | `consent-phone-v1` | cingulate | `consent-plain-names-v1` | `4647a01bad585dbe5b04955dd2308223466bc2c5` | `consent.list_pending` |
 | `basal-flow-install-cards-v1.10` | basal | `basal-flow-install-cards-v1.10` | `b6bad26b098c72537fa9af06d2e9c49e598b66ab` | what Automations files, with the author of an automation |
+| `basal-flow-install-cards-v1.13` | basal | `basal-flow-install-cards-v1.13-pretag` | taken **before its tag** | what Automations files for one that came with its Fonso from another computer: the author without a scope |
 | `consent-watch-pending-v1` | cingulate | `consent-plain-names-v1` | `4647a01bad585dbe5b04955dd2308223466bc2c5` | `consent.watch_pending` |
 | `flow-decision-phone-v1` | cingulate | `consent-plain-names-v1` | `4647a01bad585dbe5b04955dd2308223466bc2c5` | `consent.list_pending` |
 | `session-cards-v1` | cingulate | `session-cards-v1` | `b31c671bd0c12deacd62fa3a83b76c9af66b5b0d` | `consent.list_pending`, `consent.watch_pending` |

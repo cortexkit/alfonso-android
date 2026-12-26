@@ -211,6 +211,45 @@ pub struct Line {
     pub no_install: Option<NoInstall>,
 }
 
+/// What a status answer establishes about a program for a model picker.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum ProgramStatus {
+    /// There is a program line to show instead of the model routing reason.
+    Needs(Line),
+    /// The program is ready and needs no line.
+    Ready,
+}
+
+/// Why a model picker has no choices, including the program's installation state.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum ModelsWhy {
+    /// The same program line as below a sign-in that needs it.
+    Program(Box<Line>),
+    /// The program hasn't said yet which models it has.
+    Pending,
+    /// No sign-in or key on the computer works with this program.
+    NoLoginFits,
+    /// The person's own settings leave no model for it.
+    SwitchedOff,
+}
+
+impl ModelsWhy {
+    /// Whether a picker should look again while it is visible.
+    pub fn looks_again(&self) -> bool {
+        matches!(self, Self::Pending | Self::Program(_))
+    }
+}
+
+impl From<phone_wire::WhyEmpty> for ModelsWhy {
+    fn from(why: phone_wire::WhyEmpty) -> Self {
+        match why {
+            phone_wire::WhyEmpty::Pending => Self::Pending,
+            phone_wire::WhyEmpty::NoLoginFits => Self::NoLoginFits,
+            phone_wire::WhyEmpty::SwitchedOff => Self::SwitchedOff,
+        }
+    }
+}
+
 /// What a sign-in needs on one computer.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Needs {

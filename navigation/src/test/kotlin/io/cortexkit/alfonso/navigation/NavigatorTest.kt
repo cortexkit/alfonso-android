@@ -138,7 +138,7 @@ class NavigatorTest {
     fun `an alert waits until pages can be shown, whatever stands before them`() {
         val lost = WouldBeLost(emptyList(), emptyList(), emptyList(), approvals = 0, emptyList(), emptyList(), emptyList(), recordings = 0)
         val notYet = listOf(
-            null, app(Stage.Starting), app(Stage.CantOpen(Closed.Keys)), app(Stage.SignedOut), app(Stage.NoComputer),
+            null, app(Stage.Starting), app(Stage.CantOpen(Closed.Keys, leaves = null)), app(Stage.SignedOut), app(Stage.NoComputer),
             app(joining = JoinPage.NoComputer(afterAll = false)), app(leaving = LeavingFacts(Leaves.Phone, lost, LeavingStep.Asks)),
         )
         navigator.fromOutside("1", Target.Page(question))

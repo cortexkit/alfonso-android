@@ -185,6 +185,7 @@ struct Wire {
     saved_resets: Option<Resets>,
     stale: Option<Old>,
     error_class: Option<String>,
+    error: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -301,6 +302,13 @@ impl From<Wire> for Entry {
         let organisation = info.org_name.as_deref().and_then(names::text);
         let plan = info.plan_type.as_deref().and_then(names::text);
         let is_connected = wire.usage.is_some();
+        let error = wire.error_class.map(WhyNoReading::of);
+        // With a sign-in, this text is one for the log. Whoever has nothing to see still isn't on the page.
+        let has_no_sign_in = account.is_none() && wire.credential_ref.is_none();
+        let has_nothing = matches!(error, Some(WhyNoReading::NoSignIn | WhyNoReading::NoQuota));
+        let says = (wire.error).filter(|_| has_no_sign_in && !has_nothing && !is_connected);
+        let says = says.as_deref().and_then(names::text);
+        let says = says.map(|says| WhyNoReading::Says(names::cut(says, limits::EXPLAINED)));
         let (limits, unmetered) = wire.usage.map(Usage::into_parts).unwrap_or_default();
         Self {
             provider: wire.provider,
@@ -320,7 +328,7 @@ impl From<Wire> for Entry {
                 since: moment(stale.since),
                 why: stale.class.map(WhyStale::of),
             }),
-            error: wire.error_class.map(WhyNoReading::of),
+            error: says.or(error),
         }
     }
 }

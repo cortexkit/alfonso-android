@@ -269,6 +269,8 @@ open_words! {
         NotPermitted => "not_permitted",
         /// The project has another folder than when the upload began.
         FolderChanged => "project_folder_changed",
+        /// The project's folder isn't there any more.
+        FolderGone => "project_folder_missing",
     }
 }
 

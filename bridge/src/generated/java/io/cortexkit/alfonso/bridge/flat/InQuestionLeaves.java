@@ -28,22 +28,24 @@ public final class InQuestionLeaves extends Table {
   public InQuestionLeaves __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
   public boolean text() { int o = __offset(4); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public long notes() { int o = __offset(6); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
+  public io.cortexkit.alfonso.bridge.flat.InNotesCount notes() { return notes(new io.cortexkit.alfonso.bridge.flat.InNotesCount()); }
+  public io.cortexkit.alfonso.bridge.flat.InNotesCount notes(io.cortexkit.alfonso.bridge.flat.InNotesCount obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInQuestionLeaves(FlatBufferBuilder builder,
       boolean text,
-      long notes) {
+      int notesOffset) {
     builder.startTable(2);
-    InQuestionLeaves.addNotes(builder, notes);
+    InQuestionLeaves.addNotes(builder, notesOffset);
     InQuestionLeaves.addText(builder, text);
     return InQuestionLeaves.endInQuestionLeaves(builder);
   }
 
   public static void startInQuestionLeaves(FlatBufferBuilder builder) { builder.startTable(2); }
   public static void addText(FlatBufferBuilder builder, boolean text) { builder.addBoolean(0, text, false); }
-  public static void addNotes(FlatBufferBuilder builder, long notes) { builder.addInt(1, (int) notes, (int) 0L); }
+  public static void addNotes(FlatBufferBuilder builder, int notesOffset) { builder.addOffset(1, notesOffset, 0); }
   public static int endInQuestionLeaves(FlatBufferBuilder builder) {
     int o = builder.endTable();
+    builder.required(o, 6);  // notes
     return o;
   }
 

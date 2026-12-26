@@ -21,7 +21,10 @@ pub(crate) fn ask(id: &MessageId, live: &mut Live, door: &Door, turn: &mut Turn)
         until: turn.after(ANSWER),
         is_first,
     };
-    let request = request::request(number, door, id, &live.to, &live.text, &live.files.given);
+    let mut request = request::request(number, door, id, &live.to, &live.text, &live.files.given);
+    if !std::mem::replace(&mut live.has_tried, true) {
+        request.first_try = Some(id.clone());
+    }
     turn.act(Action::Send(request));
 }
 
@@ -209,7 +212,11 @@ impl Outbox {
                 }
             }
             Verdict::Refused(passing) => {
-                refuse(live, passing, door, in_doubt, &self.turn);
+                let model = match &live.to {
+                    To::Fonso { fonso, .. } => self.world.model_of(fonso),
+                    To::Chat { .. } | To::Room { .. } => None,
+                };
+                refuse(live, passing, door, in_doubt, model, &self.turn);
                 dirt = Dirt::Now;
             }
             Verdict::DidNotRun { is_there } => {
@@ -337,7 +344,14 @@ fn no_way(code: String) -> Stop {
     }
 }
 
-fn refuse(live: &mut Live, passing: Passing, door: Door, in_doubt: bool, turn: &Turn) {
+fn refuse(
+    live: &mut Live,
+    passing: Passing,
+    door: Door,
+    in_doubt: bool,
+    model: Option<&str>,
+    turn: &Turn,
+) {
     let now = turn.now;
     let Some(waiting) = live.waiting_mut() else {
         return;
@@ -350,9 +364,11 @@ fn refuse(live: &mut Live, passing: Passing, door: Door, in_doubt: bool, turn: &
         _ => Refused::first(passing, door, now),
     };
     refused.is_old = false;
-    let is_too_far = refused.next.steady >= waiting.until.steady;
-    let is_enough = refused.ends.is_over(now);
-    let (by, code) = (refused.by, refused.code.clone());
+    refused.model = (model.filter(|_| refused.by.is_about_an_account())).map(str::to_owned);
+    // What has no end of its own is asked again long before the message's own time is over.
+    let is_too_far = refused.ends.is_some() && refused.next.steady >= waiting.until.steady;
+    let is_enough = refused.ends.is_some_and(|ends| ends.is_over(now));
+    let (by, code) = (refused.by.clone(), refused.code.clone());
     let until = refused.is_named.then_some(refused.next.real);
     waiting.refused = Some(refused);
     // One that may have arrived goes on for as long as the computer recognizes it. "It wasn't sent" could be wrong.

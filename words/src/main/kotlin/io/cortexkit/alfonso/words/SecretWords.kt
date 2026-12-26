@@ -623,6 +623,7 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
         Why.Declined -> say(R.string.sign_in_why_declined)
         Why.NotAnswered -> say(R.string.sign_in_why_timed_out)
         Why.SyncOff -> say(R.string.sign_in_why_sync, on.first())
+        is Why.SyncDisabled -> reported(why.message) ?: say(R.string.sign_in_why_other)
         Why.ComputerTooOld -> say(R.string.programs_too_old, on.inside())
         Why.NeverShared -> say(R.string.sign_in_why_other)
         Why.PhoneNotListed -> say(R.string.sign_in_why_not_listed, on.first())

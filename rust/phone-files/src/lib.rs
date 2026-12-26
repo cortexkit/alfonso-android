@@ -130,7 +130,7 @@
 //! | `chunk_mismatch`, `checksum_mismatch` | anew, twice at most, then [`Damaged`](chat_outbox::FileTrouble::Damaged) |
 //! | `provider_unavailable`, no connection, no answer | again after five seconds, and after a minute of that every half minute |
 //! | `upload_too_large`, `disk_floor`, `media_unsupported`, `destination_unsafe` | it stops, with the reason |
-//! | anything else, for example `session_moving` | it isn't about the file, so the owner hears it as it was said |
+//! | anything else, for example `session_moving`, or `destination_unsafe` because the project's folder is gone | it isn't about the file, so the owner hears it as it was said |
 //! | `attachment_unknown`, `attachment_expired` | the photo begins anew |
 //! | `attachment_digest_mismatch` | the computer has forgotten all pieces, and they go once more: twice at most, then [`Damaged`](chat_outbox::FileTrouble::Damaged) |
 //! | `invalid_request` for a piece | another device may have brought the same photo, so it's asked how it stands |

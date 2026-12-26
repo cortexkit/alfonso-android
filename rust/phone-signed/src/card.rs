@@ -360,6 +360,8 @@ pub struct SignedCard {
     pub(crate) id: String,
     pub(crate) decline: Option<String>,
     pub(crate) ends_at_ms: Option<i64>,
+    /// When the card was made, if it says so in a form that can be read and by the same clock as the end of the request. It isn't signed.
+    pub(crate) made_at_ms: Option<i64>,
     pub(crate) facts: Option<Facts>,
     pub(crate) offers: Vec<Offer>,
     pub(crate) only_no: Vec<OnlyNo>,
@@ -490,7 +492,7 @@ impl SignedCard {
         let requests = requests::end(&on).or_else(|| {
             let whole = |offer: &Offer| match &offer.what {
                 What::Vault { .. } => None,
-                what => Window::of(what.statements()),
+                what => Window::of(what.statements(), None),
             };
             Some(self.offers.first().and_then(whole)?.until_ms)
         });
@@ -578,7 +580,8 @@ impl SignedCard {
             })
         };
         let requests = |statements: &[Statement]| {
-            Window::of(statements).map_or(TimeState::Open, |window| window.state(now.ms))
+            Window::of(statements, self.made_at_ms)
+                .map_or(TimeState::Open, |window| window.state(now.ms))
         };
         let state = match &offer.what {
             What::Single(entry) | What::Chosen(entry) => TimeState::of_record(&entry.facts, now.ms),
@@ -776,6 +779,7 @@ impl<'a> Frame<'a> {
         let nothing_on =
             (offers.is_empty() && !usable.is_empty()).then_some(NothingOn::NoLengthInCommon);
         Reading::Here(Box::new(SignedCard {
+            made_at_ms: moment(&self.members, "createdAtMs").ok().flatten(),
             id: self.id,
             decline,
             ends_at_ms: self.ends_at_ms,
@@ -822,6 +826,16 @@ pub fn read(card: &RawValue, place: &Place) -> Reading {
         && !card.may_name_its_vaults(place)
     {
         card.only_no.push(OnlyNo::OtherVault);
+    }
+    // A forwarded request belongs to the vault of another computer, and ends by that one's clock. When the card was made is said by the
+    // clock of the computer that has sent it. The two can be hours apart, so one says nothing about the other.
+    if let Reading::Here(card) = &mut reading {
+        let asked = card.first_statement().and_then(vault);
+        if let (Some(asked), Some(own)) = (asked, &place.this_vault)
+            && asked != own
+        {
+            card.made_at_ms = None;
+        }
     }
     reading
 }

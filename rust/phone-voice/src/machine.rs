@@ -12,14 +12,16 @@ use crate::events::{
     Action, Call, CallId, Change, Event, Field, Found, Gone, NotBegun, RecordingId, Stopped, Strip,
     Write, WriteId,
 };
-use crate::failure::{Failure, Why, is_not_offered};
+use crate::failure::{Failure, Why, is_about_the_file, is_not_offered};
 use crate::limits::{
     GOES_ON, JOB, KEPT, LARGEST_PIECE, LONGEST, LOOK_AGAIN, PATIENCE, PIECE_AS_TEXT, SHORTEST,
     length_of,
 };
 use crate::lists::{Key, Lists};
-use crate::recording::{Choice, Job, Kept, Recording, Step, Upload, read};
-use crate::wire::{self, JobIs, Privacy, Refusal, Sound};
+use crate::recording::{Alternatives, Choice, Job, JobEngine, Kept, Recording, Step, Upload, read};
+use crate::wire::{self, JobIs, Order, Privacy, Refusal, Sound};
+
+const OTHER_COMPUTERS: Millis = 5_000;
 
 /// The voice messages of the app. See the [crate] for how it's used.
 #[derive(Debug)]
@@ -108,6 +110,7 @@ enum What {
     Select {
         under: Privacy,
     },
+    SelectElsewhere,
     Begin,
     Piece {
         upload: String,
@@ -388,7 +391,8 @@ impl Voice {
         let recordings = self.recordings.values().map(|its| &its.kept);
         let homes = recordings.flat_map(|its| {
             let job = its.job.as_ref().map(Job::computer);
-            job.into_iter().chain([&its.home])
+            let upload = its.upload.as_ref().map(|upload| &upload.computer);
+            job.into_iter().chain(upload).chain([&its.home])
         });
         homes.chain(self.lists.computers()).cloned().collect()
     }
@@ -438,6 +442,7 @@ impl Voice {
             upload: None,
             job: None,
             ended_jobs: 0,
+            retries: Default::default(),
         };
         let mut its = Recording::new(kept, self.clock.now.steady);
         its.is_changed = true;
@@ -495,8 +500,8 @@ impl Voice {
         }
         its.kept.step = Step::Working;
         its.is_changed = true;
-        its.begins_a_try();
-        if its.kept.job.is_none() {
+        its.taps_to_go_on();
+        if !its.kept.job.as_ref().is_some_and(Job::may_run) {
             let key = (its.kept.home.clone(), its.kept.fonso.clone());
             self.lists.read_again(key);
         }
@@ -567,13 +572,26 @@ impl Voice {
                 self.lists.new_session(&computer);
                 for its in self.recordings.values_mut() {
                     let job = its.kept.job.as_ref();
-                    if *job.map_or(&its.kept.home, Job::computer) == computer {
+                    let chosen = its.choice.as_ref().map(|choice| &choice.computer);
+                    if *job.map_or(chosen.unwrap_or(&its.kept.home), Job::computer) == computer {
                         its.goes_well();
                     }
                 }
             }
             Standing::Away => {}
             Standing::NotPaired => self.lists.is_unpaired(&computer),
+        }
+        if standing != Standing::Here {
+            for its in self.recordings.values_mut() {
+                if its.kept.home != computer && its.is_working() {
+                    if let Some(alternatives) = &mut its.alternatives {
+                        alternatives
+                            .calls
+                            .retain(|_, candidate| *candidate != computer);
+                    }
+                    leaves_before_the_job(its, &computer);
+                }
+            }
         }
     }
 
@@ -583,9 +601,9 @@ impl Voice {
             if kept.fonso == *fonso && kept.home != *computer && its.gone.is_none() {
                 kept.home = computer.clone();
                 // A job stays where it is. Everything before it begins on the new computer.
-                its.choice = None;
                 its.is_changed = true;
                 if its.kept.job.is_none() {
+                    its.chooses_anew();
                     its.goes_well();
                 }
             }
@@ -611,6 +629,11 @@ impl Voice {
                 let Some(its) = self.recordings.get_mut(&id) else {
                     return;
                 };
+                if matches!(what, What::SelectElsewhere) {
+                    let standing = self.computers.get(&flight.computer).map(|its| its.standing);
+                    has_answered_elsewhere(its, number, flight.computer, standing, outcome, now);
+                    return;
+                }
                 let is_about_the_upload = what.is_about_the_upload();
                 let awaited = if is_about_the_upload {
                     &mut its.upload_call
@@ -648,12 +671,22 @@ impl Voice {
                     What::Select { .. } if its.kept.home != flight.computer => {
                         // The Fonso has moved, and what its last computer chooses is worth nothing.
                     }
-                    What::Select { under } => has_chosen(its, under, outcome, now),
+                    What::Select { under } => {
+                        let key = (its.kept.home.clone(), its.kept.fonso.clone());
+                        if let Some(list) = self.lists.list(&key)
+                            && its.privacy(list.privacy) == under
+                        {
+                            let others_may_be_asked =
+                                under == Privacy::LocalOnly || list.order == Order::LocalFirst;
+                            has_chosen(its, under, others_may_be_asked, outcome, now);
+                        }
+                    }
                     What::Status | What::Result => {
                         let is_result = matches!(what, What::Result);
                         about_the_job(its, is_result, outcome, now);
                     }
                     What::Begin
+                    | What::SelectElsewhere
                     | What::Piece { .. }
                     | What::UploadStatus { .. }
                     | What::Commit { .. } => {}
@@ -835,7 +868,10 @@ impl Voice {
         let Some(its) = self.recordings.get_mut(id) else {
             return;
         };
-        let Some(Job::Taken { computer, id: job }) = its.kept.job.clone() else {
+        let Some(Job::Taken {
+            computer, id: job, ..
+        }) = its.kept.job.clone()
+        else {
             // The answer that names the job is still on its way.
             if its.other_call.is_none() {
                 its.is_over = true;
@@ -881,11 +917,25 @@ impl Voice {
             return;
         };
         let job = its.kept.job.as_ref();
-        if job.is_some_and(|job| !job.may_run() && *job.computer() != its.kept.home) {
+        let old_home = match job {
+            Some(Job::Asked { home, computer, .. }) => {
+                home.as_ref().unwrap_or(computer) != &its.kept.home
+            }
+            _ => false,
+        };
+        let unasked_elsewhere = job.is_some_and(|job| {
+            *job.computer() != its.kept.home
+                && self
+                    .computers
+                    .get(job.computer())
+                    .is_some_and(|computer| computer.standing != Standing::Here)
+        });
+        if (old_home || unasked_elsewhere) && has_not_asked(its) {
             // The Fonso has moved before the computer could take the job, so it's made for the next one.
             if let Some(its) = self.recordings.get_mut(id) {
                 its.kept.job = None;
                 its.is_changed = true;
+                its.chooses_anew();
             }
             return;
         }
@@ -966,17 +1016,22 @@ impl Voice {
         if its.other_call.is_some() || !self.clock.is_free(its.pause) {
             return;
         }
-        if !may_run {
-            // It surely doesn't run, so it can still be another one. That it may run from now on is written down before it goes.
+        if has_not_asked(its) {
+            // Before the first call, a stricter setting can still make it another job. After a lost answer it can't.
             let key = (its.kept.home.clone(), its.kept.fonso.clone());
-            let list = self.lists.list(&key);
-            let is_stricter = list.is_some_and(|list| list.privacy < under);
-            its.kept.job = (!is_stricter).then_some(Job::Asked {
-                computer,
-                params,
-                under,
-                may_run: true,
-            });
+            if self
+                .lists
+                .list(&key)
+                .is_some_and(|list| its.privacy(list.privacy) < under)
+            {
+                its.kept.job = None;
+                its.is_changed = true;
+                return;
+            }
+        }
+        if !may_run && let Some(Job::Asked { may_run, .. }) = &mut its.kept.job {
+            // That it may run from now on is written down before it goes.
+            *may_run = true;
             its.is_changed = true;
             return;
         }
@@ -1000,12 +1055,44 @@ impl Voice {
             }
             return;
         };
-        let privacy = its.kept.policy.unwrap_or(list.privacy).min(list.privacy);
+        let privacy = its.privacy(list.privacy);
         if its.kept.policy.is_none() {
             its.kept.policy = Some(list.privacy);
             its.is_changed = true;
             return;
         }
+        let others_may_be_asked = privacy == Privacy::LocalOnly || list.order == Order::LocalFirst;
+        if its
+            .choice
+            .as_ref()
+            .is_some_and(|choice| choice.under != privacy)
+            || its
+                .alternatives
+                .as_ref()
+                .is_some_and(|others| others.under != privacy)
+        {
+            its.chooses_anew();
+        }
+        let has_terms =
+            !list.terms.is_empty() && (list.terms_may_leave || privacy == Privacy::LocalOnly);
+        self.chooses(
+            id,
+            &computer,
+            privacy,
+            others_may_be_asked,
+            length_of(sound.bytes),
+            has_terms,
+        );
+        let Some(its) = self.recordings.get_mut(id) else {
+            return;
+        };
+        if !its.is_working() || its.is_changed || (others_may_be_asked && its.choice.is_none()) {
+            return;
+        }
+        let computer = its
+            .choice
+            .as_ref()
+            .map_or(computer, |choice| choice.computer.clone());
         if its
             .kept
             .upload
@@ -1013,30 +1100,12 @@ impl Voice {
             .is_some_and(|its| its.computer != computer)
         {
             its.kept.upload = None;
+            its.upload_call = None;
             its.way.is_let_go();
             its.is_committed = false;
             its.is_changed = true;
             return;
         }
-        its.choice.take_if(|choice| choice.under != privacy);
-        let is_local = its.choice.as_ref().is_some_and(|its| its.engine.is_local);
-        let terms_may_go = |is_local| list.terms_may_leave || is_local;
-
-        if its.choice.is_none() && its.other_call.is_none() && self.clock.is_free(its.pause) {
-            let length = length_of(sound.bytes);
-            let has_terms = !list.terms.is_empty() && terms_may_go(privacy == Privacy::LocalOnly);
-            let params = wire::select(privacy, length, has_terms);
-            let what = What::Select { under: privacy };
-            self.call(id, computer.clone(), what, params, None);
-        }
-        // Speech that has to stay on the person's devices may go to their computer, but only when an engine runs there. Otherwise
-        // it would lie there for nothing.
-        if privacy == Privacy::LocalOnly && !is_local {
-            return;
-        }
-        let Some(its) = self.recordings.get_mut(id) else {
-            return;
-        };
         if !its.is_committed {
             if its.upload_call.is_none() && self.clock.is_free(its.way.pause) {
                 self.uploads(id, computer, &sound);
@@ -1046,7 +1115,7 @@ impl Voice {
         let (Some(choice), Some(upload)) = (&its.choice, &its.kept.upload) else {
             return;
         };
-        let terms = if terms_may_go(is_local) {
+        let terms = if list.terms_may_leave || choice.engine.is_local {
             &list.terms[..]
         } else {
             &[]
@@ -1061,12 +1130,101 @@ impl Voice {
         };
         its.kept.job = Some(Job::Asked {
             computer,
+            home: Some(its.kept.home.clone()),
             params: job.params(),
             under: privacy,
             may_run: true,
+            engine: choice.engine.name().map(|name| JobEngine {
+                name,
+                is_local: choice.engine.is_local,
+                under: privacy,
+            }),
         });
         its.waits_since = Some(now);
         its.is_changed = true;
+    }
+
+    fn chooses(
+        &mut self,
+        id: &RecordingId,
+        home: &ComputerId,
+        under: Privacy,
+        others_may_be_asked: bool,
+        length: Millis,
+        has_terms: bool,
+    ) {
+        let Some(its) = self.recordings.get_mut(id) else {
+            return;
+        };
+        if its.choice.is_some() {
+            return;
+        }
+        if let Some(others) = &its.alternatives {
+            if !others_may_be_asked
+                || match others.until {
+                    Some(until) => others.calls.is_empty() || self.clock.has_come(until),
+                    None => false,
+                }
+            {
+                if let Some(others) = its.alternatives.take() {
+                    match others.home {
+                        Ok(choice) => its.choice = Some(choice),
+                        Err(failure) => its.no_choice(failure),
+                    }
+                }
+                return;
+            }
+            if others.until.is_some() {
+                return;
+            }
+            let calls: Vec<_> = self
+                .computers
+                .iter()
+                .filter(|(computer, there)| *computer != home && there.standing == Standing::Here)
+                .map(|(computer, _)| {
+                    let params =
+                        wire::select(under, length, has_terms, its.kept.retries.exclude(computer));
+                    (computer.clone(), params)
+                })
+                .collect();
+            if calls.is_empty() {
+                if let Some(others) = its.alternatives.take() {
+                    match others.home {
+                        Ok(choice) => its.choice = Some(choice),
+                        Err(failure) => its.no_choice(failure),
+                    }
+                }
+                return;
+            }
+            let mut numbers = BTreeMap::new();
+            for (computer, params) in calls {
+                let about = About::Recording(id.clone(), What::SelectElsewhere);
+                let number = self.send(
+                    computer.clone(),
+                    (STRIATUM, wire::SELECT),
+                    params,
+                    None,
+                    about,
+                );
+                numbers.insert(number, computer);
+            }
+            if let Some(others) = self
+                .recordings
+                .get_mut(id)
+                .and_then(|its| its.alternatives.as_mut())
+            {
+                others.until = Some(self.clock.now.steady.saturating_add(OTHER_COMPUTERS));
+                others.calls = numbers;
+            }
+        } else if its.other_call.is_none()
+            && its.select_at.is_none_or(|at| self.clock.has_come(at))
+            && self.clock.is_free(its.pause)
+        {
+            its.select_at = None;
+            let params = wire::select(under, length, has_terms, its.kept.retries.exclude(home));
+            let what = What::Select { under };
+            self.call(id, home.clone(), what, params, None);
+        }
     }
 
     fn uploads(&mut self, id: &RecordingId, computer: ComputerId, sound: &Sound) {
@@ -1131,7 +1289,7 @@ impl Voice {
     ) {
         let is_about_the_upload = what.is_about_the_upload();
         let operation = match what {
-            What::Select { .. } => (STRIATUM, wire::SELECT),
+            What::Select { .. } | What::SelectElsewhere => (STRIATUM, wire::SELECT),
             What::Begin => (COLLICULUS, wire::BEGIN),
             What::Piece { .. } => (COLLICULUS, wire::APPEND),
             What::UploadStatus { .. } => (COLLICULUS, wire::UPLOAD_STATUS),
@@ -1163,9 +1321,14 @@ impl Voice {
         self.last_number += 1;
         let number = CallId(self.last_number);
         let now = self.clock.now.steady;
+        let wait = if matches!(about, About::Recording(_, What::SelectElsewhere)) {
+            OTHER_COMPUTERS
+        } else {
+            ANSWER
+        };
         let flight = Flight {
             computer: computer.clone(),
-            until: now.saturating_add(ANSWER),
+            until: now.saturating_add(wait),
             since: now,
             about,
         };
@@ -1219,6 +1382,7 @@ fn nothing() -> Kept {
         upload: None,
         job: None,
         ended_jobs: 0,
+        retries: Default::default(),
     }
 }
 
@@ -1230,6 +1394,7 @@ fn drop_it(its: &mut Recording, why: Gone, is_asked: bool) {
     its.kept.upload = None;
     its.kept.sound = None;
     its.choice = None;
+    its.alternatives = None;
     its.pause.goes_well();
     let is_taken = matches!(its.kept.job, Some(Job::Taken { .. }));
     // A job whose answer was lost isn't asked for once more only to be ended: that could begin it.
@@ -1241,35 +1406,144 @@ fn drop_it(its: &mut Recording, why: Gone, is_asked: bool) {
     its.is_changed = true;
 }
 
-fn has_chosen(its: &mut Recording, under: Privacy, outcome: &Outcome, now: Millis) {
-    let engine = match heard(outcome) {
-        Heard::Answer(body) => wire::read_engine(body),
-        Heard::Refused(refusal) => {
-            let mut failure = Failure::of(&refusal);
-            if failure.why == Why::NoEngine && under == Privacy::LocalOnly {
-                failure.why = Why::StaysOnDevices;
+fn has_not_asked(its: &Recording) -> bool {
+    matches!(its.kept.job, Some(Job::Asked { .. })) && its.other_call.is_none() && !its.is_unsure
+}
+
+fn leaves_before_the_job(its: &mut Recording, computer: &ComputerId) {
+    if has_not_asked(its)
+        && its
+            .kept
+            .job
+            .as_ref()
+            .is_some_and(|job| job.computer() == computer)
+    {
+        its.kept.job = None;
+        its.is_changed = true;
+        its.chooses_anew();
+        its.goes_well();
+    } else if its.kept.job.is_none()
+        && its
+            .choice
+            .as_ref()
+            .is_some_and(|choice| &choice.computer == computer)
+    {
+        its.chooses_anew();
+        its.goes_well();
+    }
+}
+
+fn has_chosen(
+    its: &mut Recording,
+    under: Privacy,
+    others_may_be_asked: bool,
+    outcome: &Outcome,
+    now: Millis,
+) {
+    let no_engine = if under == Privacy::LocalOnly {
+        Why::StaysOnDevices
+    } else {
+        Why::NoEngine
+    };
+    let computer = its.kept.home.clone();
+    let home = match heard(outcome) {
+        Heard::Answer(body) => match wire::read_engine(body) {
+            Ok(Some(engine))
+                if !engine.is_of_the_phone
+                    && (under != Privacy::LocalOnly || engine.is_local)
+                    && !engine.name().is_some_and(|name| {
+                        its.kept
+                            .retries
+                            .exclude(&computer)
+                            .is_some_and(|names| names.contains(&name))
+                    }) =>
+            {
+                Ok(Choice {
+                    computer,
+                    engine,
+                    under,
+                })
             }
-            return its.fails(failure);
+            Ok(_) => Err(no_engine.into()),
+            Err(_) => Err(Why::Unreadable.into()),
+        },
+        Heard::Refused(refusal) => {
+            if let Some(delay) = refusal.route_retry_delay
+                && its.route_retries < phone_wire::ROUTE_RETRIES
+            {
+                its.route_retries += 1;
+                its.select_at = Some(now.saturating_add(delay));
+                its.silent_since = None;
+                return;
+            }
+            let mut failure = Failure::of(&refusal);
+            if failure.why == Why::NoEngine {
+                failure.why = no_engine;
+            }
+            Err(failure)
         }
-        Heard::NotOffered => return its.fails(Why::NotOffered),
+        Heard::NotOffered => Err(Why::NotOffered.into()),
         // Another choice does no harm: it's only a decision that nobody uses.
         Heard::DidNotRun | Heard::Lost => {
             its.pause.pauses(now);
             return its.is_silent(now);
         }
-        Heard::TooLarge | Heard::LeftOut => Err(wire::Unreadable),
+        Heard::TooLarge | Heard::LeftOut => Err(Why::Unreadable.into()),
     };
-    match engine {
-        // This phone has offered no engine of its own.
-        Ok(engine) if engine.is_of_the_phone => its.fails(Why::NoEngine),
-        Ok(engine) if under == Privacy::LocalOnly && !engine.is_local => {
-            its.fails(Why::StaysOnDevices);
-        }
-        Ok(engine) => {
+    match home {
+        Ok(choice) if choice.engine.is_local || !others_may_be_asked => {
             its.goes_well();
-            its.choice = Some(Choice { engine, under });
+            its.choice = Some(choice);
         }
-        Err(_) => its.fails(Why::Unreadable),
+        home if others_may_be_asked => {
+            its.goes_well();
+            its.alternatives = Some(Alternatives {
+                home,
+                under,
+                until: None,
+                calls: BTreeMap::new(),
+            });
+        }
+        Err(failure) => its.no_choice(failure),
+        Ok(choice) => its.choice = Some(choice),
+    }
+}
+
+fn has_answered_elsewhere(
+    its: &mut Recording,
+    number: CallId,
+    computer: ComputerId,
+    standing: Option<Standing>,
+    outcome: &Outcome,
+    now: Millis,
+) {
+    let Some(others) = &mut its.alternatives else {
+        return;
+    };
+    if others.calls.remove(&number).is_none()
+        || others.until.is_none_or(|until| now >= until)
+        || standing != Some(Standing::Here)
+    {
+        return;
+    }
+    if let Heard::Answer(body) = heard(outcome)
+        && let Ok(Some(engine)) = wire::read_engine(body)
+        && engine.is_local
+        && !engine.is_of_the_phone
+        && !engine.name().is_some_and(|name| {
+            its.kept
+                .retries
+                .exclude(&computer)
+                .is_some_and(|names| names.contains(&name))
+        })
+    {
+        its.choice = Some(Choice {
+            computer,
+            engine,
+            under: others.under,
+        });
+        its.alternatives = None;
+        its.goes_well();
     }
 }
 
@@ -1289,7 +1563,11 @@ fn about_the_upload(
         What::UploadStatus { upload } | What::Commit { upload } => (Some(&upload[..]), None),
         _ => (None, None),
     };
-    if known != named || (named.is_none() && its.kept.home != *computer) {
+    let target = its
+        .choice
+        .as_ref()
+        .map_or(&its.kept.home, |choice| &choice.computer);
+    if known != named || target != computer {
         // It belongs to an upload that nobody uses any more.
         return;
     }
@@ -1404,7 +1682,12 @@ fn has_submitted(
             match wire::read_job(body) {
                 Ok(id) => {
                     let computer = computer.clone();
-                    its.kept.job = Some(Job::Taken { computer, id });
+                    let engine = its.kept.job.as_ref().and_then(Job::engine).cloned();
+                    its.kept.job = Some(Job::Taken {
+                        computer,
+                        id,
+                        engine,
+                    });
                     its.waits_since = Some(now);
                     its.look_at = now.saturating_add(LOOK_AGAIN);
                     its.is_changed = true;
@@ -1451,7 +1734,6 @@ fn has_submitted(
     // recording's own.
     its.is_changed = true;
     let failure = Failure::of(&refusal);
-    let is_a_known_one = failure.why != Why::Refused;
     let has_expired = refusal.routing_code.as_deref() == Some("unknown_decision");
     if its.is_working() && has_expired && !its.is_remade {
         its.is_remade = true;
@@ -1461,7 +1743,8 @@ fn has_submitted(
         its.choice = None;
         return None;
     }
-    if its.is_working() && its.is_repeat && !is_a_known_one {
+    let job = its.kept.job.clone();
+    if its.is_working() && its.is_repeat && is_about_the_file(&refusal.code) {
         // It was made in an earlier try, and what it names may be gone by now. So everything is looked at once more.
         its.is_repeat = false;
         its.is_unsure = false;
@@ -1471,7 +1754,10 @@ fn has_submitted(
         its.way.there = None;
         return None;
     }
-    if refusal.is_transient {
+    if !has_expired && its.engine_failed(job.as_ref(), &failure) {
+        return None;
+    }
+    if refusal.is_transient && its.kept.job.is_some() {
         // The same request can go once more, for example when its approval was given.
         its.surely_has_no_job();
         its.is_unsure = false;
@@ -1499,7 +1785,7 @@ fn about_the_job(its: &mut Recording, is_result: bool, outcome: &Outcome, now: M
                         its.kept.job = None;
                         its.is_changed = true;
                     }
-                    Ok(None) => its.job_has_ended(Why::NothingSaid),
+                    Ok(None) => its.job_has_ended(Why::NothingSaid, true),
                     Err(_) => its.fails(Why::Unreadable),
                 }
                 return;
@@ -1507,8 +1793,8 @@ fn about_the_job(its: &mut Recording, is_result: bool, outcome: &Outcome, now: M
             match wire::read_job_status(body) {
                 Ok(JobIs::Running) => its.look_at = now.saturating_add(LOOK_AGAIN),
                 Ok(JobIs::Done) => its.is_done = true,
-                Ok(JobIs::Failed(refusal)) => its.job_has_ended(Failure::of(&refusal)),
-                Ok(JobIs::Cancelled) => its.job_has_ended(Why::Ended),
+                Ok(JobIs::Failed(refusal)) => its.job_has_ended(Failure::of(&refusal), true),
+                Ok(JobIs::Cancelled) => its.job_has_ended(Why::Ended, false),
                 Err(_) => its.fails(Why::Unreadable),
             }
             return;
@@ -1534,7 +1820,8 @@ fn about_the_job(its: &mut Recording, is_result: bool, outcome: &Outcome, now: M
         its.trouble = Some(failure);
     } else if refusal.is_permanent && !is_not_offered(&refusal.code) {
         // The computer doesn't know the job any more, and there will never be a text of it.
-        its.job_has_ended(failure);
+        let is_job_failure = refusal.code != "unknown_job";
+        its.job_has_ended(failure, is_job_failure);
     } else {
         its.fails(failure);
     }

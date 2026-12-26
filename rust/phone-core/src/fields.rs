@@ -46,8 +46,9 @@ pub struct FieldFacts {
     pub strip: Option<Strip>,
     /// For a strip that has failed: what the person can do beside "Discard".
     pub offers: Option<Offers>,
-    /// There's a button to say something into this field. Without one there's no Fonso whose computer could turn it into text, or the
-    /// words of the field are just on their way. There's none while a call with a Fonso is there, because it has the microphone.
+    /// There's a button to say something into this field. Without one there's no Fonso whose computer could turn it into text, that
+    /// computer doesn't do it, or the words of the field are just on their way. There's none while a call with a Fonso is there,
+    /// because it has the microphone.
     pub has_button: bool,
     /// For the field of a room.
     pub in_room: Option<FieldInRoom>,

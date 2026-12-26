@@ -80,6 +80,7 @@ class FourthSupport {
         sentence.with.forEach { filling ->
             when (filling) {
                 is Filling.Words -> takeForms(filling.sentence)
+                is Filling.Language -> takeForms(filling.fallback)
                 is Filling.Pieces -> filling.pieces.forEach { piece ->
                     if (piece is Filling.Words) takeForms(piece.sentence)
                 }

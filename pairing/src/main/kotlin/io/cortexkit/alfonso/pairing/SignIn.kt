@@ -144,7 +144,7 @@ internal fun EmailCodePage(page: Page.EmailCode, begun: String = "", does: (OnJo
 @Composable
 internal fun JoiningPage(page: Page.Joining, does: (OnJoining) -> Unit) {
     // Without a connection it goes on by itself for some seconds, so until then there's nothing to press.
-    if (!page.noConnection) return FullPage(null) { Waiting(say(R.string.joining_title)) }
+    val trouble = page.trouble ?: return FullPage(null) { Waiting(say(R.string.joining_title)) }
     Back(does)
     FullPage(
         say(R.string.joining_title),
@@ -152,7 +152,7 @@ internal fun JoiningPage(page: Page.Joining, does: (OnJoining) -> Unit) {
             MainButton(say(R.string.try_again), { does(OnJoining.TryAgain) })
             MainButton(say(R.string.cancel), { does(OnJoining.Close) }, look = ButtonLook.Plain)
         },
-    ) { FullWords(say(R.string.joining_no_connection)) }
+    ) { FullWords(say(JoinWords.trouble(trouble))) }
 }
 
 @Composable

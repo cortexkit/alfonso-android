@@ -215,6 +215,12 @@ sealed interface WhyNoReading {
     /** The sign-in is broken. */
     data object SignInBroken : WhyNoReading
 
+    /**
+     * The computer's own sentences for the person. They come when nobody can say which sign-in it's about: "Two keys
+     * are stored for this provider. Keep one: …". They are shown as they stand.
+     */
+    data class Says(val text: String) : WhyNoReading
+
     /** Another reason, in the computer's word. */
     data class Other(val word: String) : WhyNoReading
 }

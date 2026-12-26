@@ -59,10 +59,54 @@ impl Chat {
             "outputBytes": 2,
         });
         self.store(&id, "assistant", vec![part]);
-        let record =
-            json!({"action": "create", "askId": format!("ask_{key}"), "outcome": "success"});
+        let ask = format!("ask_{key}");
+        let record = json!({"action": "create", "askId": ask, "outcome": "success"});
         self.records.insert(key.clone(), record);
+        let record = json!({
+            "requestID": ask, "question": question, "answerKind": "single", "purpose": "general",
+            "options": [{"label": "Staging"}, {"label": "Production"}],
+        });
+        self.questions.insert(ask, record);
         key
+    }
+
+    /// The same, but the question goes to the Fonso that this one reports to.
+    pub fn asks_another(&mut self, question: &str, fonso: &str) -> String {
+        let key = self.asks(question);
+        let recipient = json!({"kind": "agent", "agentId": fonso, "name": "Ada"});
+        self.questions.get_mut(&format!("ask_{key}")).unwrap()["recipient"] = recipient;
+        self.records.get_mut(&key).unwrap()["recipientAgent"] = fonso.into();
+        key
+    }
+
+    /// Whether the question of this call waits for the person, and not for another Fonso.
+    pub fn waits_for_the_person(&self, key: &str) -> bool {
+        let question = self.questions.get(&format!("ask_{key}"));
+        question.is_some_and(|its| is_open(its) && its.get("recipient").is_none())
+    }
+
+    /// The question of this call ends. Its record has these members from now on. Does nothing when it has ended already or was deleted, and
+    /// says so.
+    pub fn question_ends(&mut self, key: &str, how: &Value) -> bool {
+        let question = self.questions.get_mut(&format!("ask_{key}"));
+        let Some(question) = question.filter(|its| is_open(its)) else {
+            return false;
+        };
+        let members = how.as_object().expect("the members of a record").clone();
+        question.as_object_mut().unwrap().extend(members);
+        if self.records[key].get("recipientAgent").is_some() {
+            let completion = json!({"outcome": "completed", "atMs": BEGAN + 9});
+            self.completions.insert(key.into(), completion);
+        }
+        true
+    }
+
+    /// The Fonso that has the question of this call passes it on to the person.
+    pub fn question_is_passed_on(&mut self, key: &str) {
+        let question = self.questions.get_mut(&format!("ask_{key}"));
+        if let Some(question) = question.filter(|its| is_open(its)) {
+            question.as_object_mut().unwrap().remove("recipient");
+        }
     }
 
     /// The Fonso writes some more words of a reply, or begins one.
@@ -225,6 +269,12 @@ impl Chat {
             }
         }
     }
+}
+
+/// Whether a question has no end yet.
+fn is_open(question: &Value) -> bool {
+    let ends = ["answeredAt", "canceledAt", "autoProceededAt"];
+    ends.iter().all(|end| question.get(end).is_none())
 }
 
 pub(super) fn text_part(at: usize, text: &str) -> Value {

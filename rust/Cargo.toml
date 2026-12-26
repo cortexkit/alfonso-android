@@ -248,8 +248,6 @@ opt-level = "z"
 opt-level = "z"
 [profile.release.package.phone-context]
 opt-level = "z"
-[profile.release.package.phone-email]
-opt-level = "z"
 [profile.release.package.phone-folders]
 opt-level = "z"
 [profile.release.package.phone-hiring]

@@ -6,12 +6,12 @@ use std::sync::Arc;
 use chat_outbox::State;
 use phone_chat::{FallbackRound, File, FileKey, FileOpens, NextModel, OwnMessage, Zone};
 use phone_store::{KeptCards, KeptChat};
-use phone_views::{FonsoId, Input, Unsent};
+use phone_views::{FonsoId, Input, QuestionId, Unsent};
 
-use super::{ChatJob, ChatReport, ChatStored, Chatting, Followed, Renamed, ToDo};
+use super::{ChatJob, ChatReport, ChatStored, Chatting, Followed, Renamed, ToDo, Whose};
 use crate::clock::Time;
 use crate::kotlin::{Batch, Content, Note, View};
-use crate::pages::{OnChat, OpenChat, PageNumber, Unarrived};
+use crate::pages::{OnChat, OpenChat, OpenTranscript, PageNumber, Unarrived};
 use crate::storing::Job;
 use crate::work::Work;
 
@@ -24,6 +24,8 @@ pub(crate) struct Chatroom {
     unsent: HashMap<FonsoId, Unsent>,
     /// The model of the next message in the open chat, as the features were told last.
     next_model: Option<(FonsoId, Arc<phone_feature::NextModel>)>,
+    /// The questions that were being answered from here when the chats were last told what waits for the person.
+    answering: BTreeSet<QuestionId>,
     /// Of the last batch of a chat, a step or a search.
     pub(crate) revision: u64,
     /// The Fonsos whose messages were shown anew. For the tests.
@@ -155,6 +157,8 @@ impl Work {
             .chatting
             .as_ref()
             .and_then(Chatting::whose_is_open)
+            // Who reads what a worker has done hasn't seen that the turn of its Fonso has failed.
+            .and_then(Whose::fonso)
         else {
             return;
         };
@@ -180,7 +184,24 @@ impl Work {
             return;
         };
         let chat = meeting.chat_of(&page.fonso).chat;
+        let fonso = page.fonso.clone();
+        let still_asleep = self
+            .doing
+            .as_ref()
+            .is_some_and(|doing| doing.still_asleep(&fonso));
         chatting.opens(page, number, &chat, messages, now);
+        chatting.reports_sleep(&fonso, still_asleep, now);
+    }
+
+    /// Opens the transcript of a work. The lists say nothing of it, and nobody has written messages to it.
+    pub(crate) fn opens_a_transcript(
+        &mut self,
+        work: OpenTranscript,
+        number: PageNumber,
+        now: Time,
+    ) {
+        self.look_at_chats(now);
+        self.chatting(|chatting| chatting.opens_a_work(work, number, now));
     }
 
     /// The storage has these chats, and these cards for the calls in them.
@@ -293,13 +314,17 @@ impl Work {
         else {
             return;
         };
-        if !meeting.chats_may_differ() && !chatting.wants_a_look() {
+        let answering = self.doing.as_ref().map(|doing| doing.answering());
+        let answering = answering.unwrap_or_default();
+        let is_answering_others = answering != self.chats.answering;
+        if !meeting.chats_may_differ() && !chatting.wants_a_look() && !is_answering_others {
             return;
         }
         let chats: Vec<Followed> = (chatting.followed().into_iter())
             .map(|fonso| Followed {
                 chat: meeting.chat_of(&fonso).chat,
                 repository: meeting.repository_of(&fonso),
+                works: meeting.works_of(&fonso),
                 fonso,
             })
             .collect();
@@ -309,7 +334,11 @@ impl Work {
             all: meeting.all_fonsos(),
         };
         chatting.sees(meeting.computers_for_chats(), &chats, names, now);
-        chatting.compares_the_questions(|id| meeting.lists_question(id), now);
+        // The computer takes a question out of its list while its reply to our answer is still travelling. As long as nobody knows here that
+        // the answer has arrived, the question counts as waiting, or its row would read how it ended before the page knows it.
+        let waits = |id: &str| answering.contains(&id.into()) || meeting.lists_question(id);
+        chatting.compares_the_questions(waits, meeting.computers_with_questions(), now);
+        self.chats.answering = answering;
     }
 
     fn has_other_messages(&mut self, fonso: &FonsoId, now: Time) {
@@ -323,7 +352,14 @@ impl Work {
             };
             self.input(Input::Unsent(self.chats.unsent.clone()), now);
         }
-        self.chatting(|chatting| chatting.has_messages(fonso, messages, now));
+        let still_asleep = self
+            .doing
+            .as_ref()
+            .is_some_and(|doing| doing.still_asleep(fonso));
+        self.chatting(|chatting| {
+            chatting.has_messages(fonso, messages, now);
+            chatting.reports_sleep(fonso, still_asleep, now);
+        });
     }
 
     fn does_for_a_chat(&mut self, to_do: ToDo, now: Time) {
@@ -341,7 +377,15 @@ impl Work {
                 self.doing(|doing| doing.chat_gives_back(chat, is_offered, now.now()));
             }
             ToDo::Takes(fonso, steer) => self.doing(|doing| doing.chat_takes(&fonso, steer)),
+            ToDo::AnswersWith(fonso, model) => {
+                self.doing(|doing| doing.chat_answers_with(&fonso, model, now.now()));
+            }
             ToDo::Write(text) => self.writes_a_text(text, now),
+            ToDo::ReadWorks(fonso) => {
+                if let Some(meeting) = &mut self.meeting {
+                    meeting.reads_the_works_of(&fonso, now.now());
+                }
+            }
         }
     }
 

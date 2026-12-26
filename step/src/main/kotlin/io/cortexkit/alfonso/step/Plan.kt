@@ -11,6 +11,7 @@ import io.cortexkit.alfonso.bridge.display.PageCard
 import io.cortexkit.alfonso.bridge.display.Shows
 import io.cortexkit.alfonso.bridge.display.Source
 import io.cortexkit.alfonso.bridge.display.SourceKind
+import io.cortexkit.alfonso.bridge.words.Written
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -34,6 +35,14 @@ internal sealed interface Root {
      */
     data class OfWords(override val at: Int, val beginning: String?, val pieces: List<String>, val isCode: Boolean, val leftOut: Long) : Root
 
+    /**
+     * Words that the core has finished: paragraphs, lists and tables.
+     *
+     * @property folds only their beginning is seen until somebody wants all.
+     * @property isLong they're measured on another thread before they're shown, and stand there in pieces.
+     */
+    data class OfWritten(override val at: Int, val written: Written, val folds: Boolean, val isLong: Boolean, val leftOut: Long) : Root
+
     /** Rows of a card. @property leftOut so many more aren't here. There can be such a number without any row. */
     data class OfRows(override val at: Int, val count: Int, val leftOut: Long) : Root
 
@@ -47,11 +56,18 @@ internal sealed interface Root {
 @Immutable
 internal class Plan(val tree: Tree, val roots: List<Root>) {
     val codes: List<Root.OfLines> = roots.flatMap(::codesIn)
+    val longWords: List<Root.OfWritten> = roots.flatMap(::wordsIn)
+
+    private fun wordsIn(root: Root): List<Root.OfWritten> = when (root) {
+        is Root.OfWritten -> if (root.isLong) listOf(root) else emptyList()
+        is Root.OfPrinting -> root.inner.flatMap(::wordsIn)
+        is Root.OfLines, is Root.OfWords, is Root.OfRows, is Root.Whole -> emptyList()
+    }
 
     private fun codesIn(root: Root): List<Root.OfLines> = when (root) {
         is Root.OfLines -> listOf(root)
         is Root.OfPrinting -> root.inner.flatMap(::codesIn)
-        is Root.OfWords, is Root.OfRows, is Root.Whole -> emptyList()
+        is Root.OfWords, is Root.OfWritten, is Root.OfRows, is Root.Whole -> emptyList()
     }
 
     companion object {
@@ -72,6 +88,7 @@ internal class Plan(val tree: Tree, val roots: List<Root>) {
 
         private fun source(at: Int, source: Source): Root {
             val begins = if (source.folds) beginning(source.text) else null
+            source.written?.let { return Root.OfWritten(at, it, folds = begins != null, isLong = begins != null || source.text.length > IN_PIECE, source.leftOut) }
             val code = codeOf(Shows.Source(source)) ?: return Root.OfWords(at, begins, inPieces(source.text), isCode = false, source.leftOut)
             if (begins == null || source.kind is SourceKind.File) return Root.OfLines(at, code, null)
             // It can be long because of its many lines, or because somebody has written a long sentence into one of them, such as why a call has failed. Nobody

@@ -482,9 +482,8 @@ fn methods(row: &Members<'_>) -> Option<Vec<Arc<str>>> {
     list.into_iter().map(one).collect()
 }
 
-/// `None` if it can't be read. A refusal is then shown and not offered, and a permission is one of this computer alone.
-fn shared(fleet: &Members<'_>, effect: Effect) -> Option<Shared> {
-    let refuses = effect == Effect::Refused;
+/// The immutable identifiers that a revoke sends back to Approvals.
+pub(crate) fn grant(fleet: &Members<'_>, refuses: bool) -> Option<Grant> {
     let (own, other) = match refuses {
         true => ("deny_id", "grant_id"),
         false => ("grant_id", "deny_id"),
@@ -492,11 +491,17 @@ fn shared(fleet: &Members<'_>, effect: Effect) -> Option<Shared> {
     if fleet.has(other) {
         return None;
     }
-    let grant = Grant {
+    Some(Grant {
         id: fleet.id(own).filter(|id| is_hex(id, 32))?,
         row_key: fleet.id("row_key")?,
         refuses,
-    };
+    })
+}
+
+/// If the fleet details can't be read, a denial is shown without a revoke option, and an allow is treated as local.
+fn shared(fleet: &Members<'_>, effect: Effect) -> Option<Shared> {
+    let refuses = effect == Effect::Refused;
+    let grant = grant(fleet, refuses)?;
     let record = fleet.id("record_digest").filter(|id| is_hex(id, 64));
     if refuses && record.is_none() {
         return None;

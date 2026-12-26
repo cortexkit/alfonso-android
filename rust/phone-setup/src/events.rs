@@ -4,7 +4,8 @@ use std::fmt;
 use std::sync::Arc;
 
 use phone_merge::{ComputerKey, FonsoId, Millis};
-use phone_wire::{FleetRow, WhyEmpty};
+use phone_programs::ModelsWhy;
+use phone_wire::FleetRow;
 use serde::Deserialize;
 
 use crate::json::Unexpected;
@@ -228,7 +229,7 @@ pub enum ModelList {
     },
     /// The computer has no models for the chosen program and says why. The sentence stands on the screen, which also has the
     /// program's name (on the sheet) and the computer's name (on the page).
-    NothingToChoose(WhyEmpty),
+    NothingToChoose(ModelsWhy),
     /// "The models could not be read yet."
     Failed,
 }

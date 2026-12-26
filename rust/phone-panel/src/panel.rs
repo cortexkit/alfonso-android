@@ -10,7 +10,7 @@ use crate::details::read_details;
 use crate::events::{AskId, ChangeId, End, Event, Offered, OnPanel, Order, Stands};
 use crate::held::{Change, Held};
 use crate::limits::{APART, FONSOS, LISTS, LONGEST_PAUSE, PAUSE, PENDING};
-use crate::models::{Empty, Listed, Models, WhyEmpty};
+use crate::models::{Empty, Listed, Models};
 use crate::page::{Below, Line, List, ListIs, Page, StandsIn};
 use crate::rows::{Names, found, id, rows};
 
@@ -389,7 +389,7 @@ impl Panel {
     fn pending_at(&self) -> Option<Millis> {
         let (open, held) = (self.open.as_ref()?, self.shown()?);
         let list = self.list_of(held).and_then(|of| self.list(&of))?;
-        let is_pending = (list.empty.as_ref()).is_some_and(|its| its.why == WhyEmpty::Pending);
+        let is_pending = (list.empty.as_ref()).is_some_and(|its| its.why.looks_again());
         let has_ended = matches!(open.list, ListReading::Came | ListReading::Failed);
         let can_ask = held.stands.session.is_some() && held.stands.models == Offered::Yes;
         let is_seen = open.is_list_open && self.is_in_front;

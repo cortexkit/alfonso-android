@@ -50,6 +50,7 @@ import io.cortexkit.alfonso.bridge.OpenDocument
 import io.cortexkit.alfonso.bridge.OpenNotes
 import io.cortexkit.alfonso.bridge.OpenPage
 import io.cortexkit.alfonso.bridge.OpenStep
+import io.cortexkit.alfonso.bridge.OpenTranscript
 import io.cortexkit.alfonso.bridge.Opening
 import io.cortexkit.alfonso.bridge.PageInput
 import io.cortexkit.alfonso.bridge.PasskeyGave
@@ -561,6 +562,7 @@ import io.cortexkit.alfonso.bridge.flat.OpenNotesVariant as FlatOpenNotesVariant
 import io.cortexkit.alfonso.bridge.flat.OpenPage as FlatOpenPage
 import io.cortexkit.alfonso.bridge.flat.OpenPageVariant as FlatOpenPageVariant
 import io.cortexkit.alfonso.bridge.flat.OpenStep as FlatOpenStep
+import io.cortexkit.alfonso.bridge.flat.OpenTranscript as FlatOpenTranscript
 import io.cortexkit.alfonso.bridge.flat.Opening as FlatOpening
 import io.cortexkit.alfonso.bridge.flat.PageInput as FlatPageInput
 import io.cortexkit.alfonso.bridge.flat.PageInputVariant as FlatPageInputVariant
@@ -993,6 +995,7 @@ internal class UpReader {
     private val openPageNotesNotes = FlatOpenNotes()
     private val openPagePermissionsForm = FlatPermissionsForm()
     private val openPageStepStep = FlatOpenStep()
+    private val openPageTranscriptTranscript = FlatOpenTranscript()
     private val openingConfig = FlatConfig()
     private val pageInputApprovalApprovalWhat = FlatOnApproval()
     private val pageInputCardCardWhat = FlatOnCard()
@@ -1134,6 +1137,7 @@ internal class UpReader {
         FlatVaultCodeVariant.StoreError -> VaultCode.StoreError
         FlatVaultCodeVariant.NotFound -> VaultCode.NotFound
         FlatVaultCodeVariant.PhoneAccessOff -> VaultCode.PhoneAccessOff
+        FlatVaultCodeVariant.SyncNotReady -> VaultCode.SyncNotReady
         FlatVaultCodeVariant.LocalProgramsDisabled -> VaultCode.LocalProgramsDisabled
         FlatVaultCodeVariant.HomeElsewhere -> VaultCode.HomeElsewhere
         FlatVaultCodeVariant.SetupIncomplete -> VaultCode.SetupIncomplete
@@ -2028,6 +2032,9 @@ internal class UpReader {
         FlatOpenPageVariant.Document -> OpenPage.Document(document = openDocument(from.document(openPageDocumentDocument)))
         FlatOpenPageVariant.Card -> OpenPage.Card(card = inDevicesCardId(from.card(openPageCardCard)))
         FlatOpenPageVariant.Chat -> OpenPage.Chat(chat = openChat(from.chat(openPageChatChat)))
+        FlatOpenPageVariant.Transcript -> OpenPage.Transcript(
+            transcript = openTranscript(from.transcript(openPageTranscriptTranscript)),
+        )
         FlatOpenPageVariant.Step -> OpenPage.Step(step = openStep(from.step(openPageStepStep)))
         FlatOpenPageVariant.Search -> OpenPage.Search(chat = from.searchChat())
         FlatOpenPageVariant.Permissions -> OpenPage.Permissions(form = permissionsForm(from.form(openPagePermissionsForm)))
@@ -2079,6 +2086,11 @@ internal class UpReader {
             block = from.block(),
             within = list(from.withinLength()) { from.within(it) },
         )
+        FlatOpenDocumentVariant.SentWhole -> OpenDocument.SentWhole(
+            command = MessageIdOfOutbox(from.command()),
+            block = from.block(),
+            within = list(from.withinLength()) { from.within(it) },
+        )
         FlatOpenDocumentVariant.ThreadWhole -> OpenDocument.ThreadWhole(
             page = from.page(),
             message = from.message(),
@@ -2127,6 +2139,14 @@ internal class UpReader {
         FlatInChatGoalVariant.Call -> GoalOfChat.Call(key = from.key())
         else -> throw BadBytes("GoalOfChat $variant")
     }
+
+    fun openTranscript(from: FlatOpenTranscript): OpenTranscript = OpenTranscript(
+        computer = ComputerKey(from.computer()),
+        harness = from.harness(),
+        session = from.session(),
+        title = from.title(),
+        fonso = FonsoId(from.fonso()),
+    )
 
     fun openStep(from: FlatOpenStep): OpenStep = OpenStep(
         chat = from.chat(),
@@ -2512,6 +2532,7 @@ internal class UpReader {
         FlatOnDetailsVariant.Older -> OnDetails.Older(tab = inDetailsTab(from.tab()))
         FlatOnDetailsVariant.Choose -> OnDetails.Choose(kind = from.kind(onDetailsChooseKind)?.let { inDetailsWorkKind(it) })
         FlatOnDetailsVariant.Card -> OnDetails.Card(work = from.work(onDetailsCardWork)?.let { inDetailsWorkKey(it) })
+        FlatOnDetailsVariant.Work -> OnDetails.Work(id = from.id())
         else -> throw BadBytes("OnDetails $variant")
     }
 

@@ -124,6 +124,7 @@
 //! `events` and `page` are what goes in and out. `record` reads the question, `form` has the rules of a form, `half` what is
 //! typed and not sent. `machine` has the events, `taps` what is sent and how it ends, `look` the search for the question,
 //! `notes` and `photos` what goes along with an answer, `hiring` the yes and the no to a proposal, and `show` builds the page. `wire` writes the requests and reads the replies.
+//! `outcome` is for others: how a question stands, for a row that only names it.
 
 mod answer;
 mod events;
@@ -134,6 +135,7 @@ mod limits;
 mod look;
 mod machine;
 mod notes;
+mod outcome;
 mod page;
 mod photos;
 mod record;
@@ -150,6 +152,7 @@ pub use events::{
     Recorded, TapEnd, TapId,
 };
 pub use machine::{Output, Question};
+pub use outcome::{NotARecord, Outcome, OutcomeRecipient, OutcomeStands};
 pub use page::{
     About, Along, AnsweredBy, Answering, Armed, AskedBy, Attachment, AttachmentKind, Can, Canceled,
     CannotAnswer, ChosenBy, DocumentNotes, EarlierNotes, Entry, FormField, FormOption, FormRow,

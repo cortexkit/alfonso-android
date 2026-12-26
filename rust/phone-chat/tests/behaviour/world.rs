@@ -1,7 +1,7 @@
 //! Phone and computers with a network between them, in simulated time.
 
 use std::cmp::Reverse;
-use std::collections::{BTreeMap, BinaryHeap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, BinaryHeap, HashMap};
 
 use phone_chat::{Aim, ComputerId, Event, Failure, Number, Order, Request, Service};
 use serde_json::{Value, json};
@@ -72,6 +72,8 @@ pub struct World {
     pub unsure_until: i64,
     /// The questions about cards that are on their way.
     pub cards_open: Questions,
+    /// The questions of Fonsos that are being read.
+    questions_open: BTreeSet<u64>,
 }
 
 /// A quiet watch says so often that it still stands.
@@ -97,6 +99,7 @@ impl World {
             loses_notices: 0,
             unsure_until: 0,
             cards_open: Questions::default(),
+            questions_open: BTreeSet::new(),
         };
         world.add(STUDIO, computer);
         world
@@ -327,11 +330,18 @@ impl World {
                     let right = match request.operation {
                         "context.search" => Service::MagicContext,
                         "agent.session_for_harness" => Service::Entorhinal,
+                        "ask.get" => Service::Prefrontal,
                         _ => Service::Occipital,
                     };
                     assert_eq!(request.service, right);
                     self.asked
                         .push((request.operation.into(), request.params.clone()));
+                    if request.operation == "ask.get" {
+                        self.questions_open.insert(number.0);
+                        self.questions_open
+                            .retain(|its| self.open.contains_key(its));
+                        assert!(self.questions_open.len() <= 4, "too many at the same time");
+                    }
                     let (open, links) = (&self.open, &self.links);
                     self.cards_open.asks(number.0, &request, |number| {
                         let session = open.get(&number).copied();

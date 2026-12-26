@@ -68,7 +68,7 @@
   "cortexkit-avatar-wild-plus 0.4.0",
   "cortexkit-fed-client 0.21.0",
   "cortexkit-fed-core 0.17.0",
-  "cortexkit-fleet-records 0.2.6",
+  "cortexkit-fleet-records 0.2.7",
   "cortexkit-lease 0.1.13",
   "cortexkit-occipital-blocks 0.1.0",
   "cortexkit-occipital-lang 0.1.31",
@@ -390,7 +390,7 @@
   "zlib-rs 0.6.10",
   "zmij 1.0.23"
  ],
- "sums of the crates": "9ad78bca14f904ca13d5ed0d3280071aa0fcfc38dd9c516fe94fcf5003a68849",
+ "sums of the crates": "62be10c8605aeaf82da6cc4a1b07687f5da4243eb838b86b11853c84533a1a5e",
  "Android's libraries": [
   "androidx.activity:activity:1.13.1",
   "androidx.activity:activity-compose:1.13.1",
@@ -588,7 +588,7 @@
   "design/licenses/Lucide-ISC.txt": "3c57143f22dac950efebf84002e360bba5458c7b90fe583b0667aaaef1a7256e",
   "design/licenses/models.dev-MIT.txt": "dc2dc41c9fea2fd3c41c21c6f484844cab367800b88ff24781f980ad3a9d160a"
  },
- "page": "12228ab4146a8da042dfe01c0dffdd1cfdea7bb48b3e94e0501ee13e0cf3c9ce",
+ "page": "c8f36d31aeced021a0f7075fa87be3fbc46f847c17e196eff21e6d396421a112",
  "parts": {
   "io.github.webrtc-sdk:android": "bf8ecc1743437161a291d5dfc44c97dfa8740335c263e358c9031f41fad88603"
  }

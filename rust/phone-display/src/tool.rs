@@ -113,7 +113,22 @@ pub(crate) fn shown(call: &PageCall, tool: &ToolCall, maker_comes: bool, now: Mi
 }
 
 /// Makes the page.
-pub(crate) fn page(call: &PageCall, tool: &ToolCall, maker_comes: bool, now: Millis) -> Drawn {
+pub(crate) fn page(
+    call: &PageCall,
+    tool: &ToolCall,
+    maker_comes: bool,
+    now: Millis,
+    before: Option<&PageCard>,
+) -> Drawn {
+    let mut drawn = raw_page(call, tool, maker_comes, now);
+    if let Drawn::Page(card, _) | Drawn::Fields(card, _) = &mut drawn {
+        crate::written::finish(&mut card.parts, call.words.as_ref(), before);
+    }
+    drawn
+}
+
+/// Makes the page before any source Markdown is laid out.
+pub(crate) fn raw_page(call: &PageCall, tool: &ToolCall, maker_comes: bool, now: Millis) -> Drawn {
     match shown(call, tool, maker_comes, now) {
         Shown::Reading => Drawn::Comes,
         Shown::Built { mut view } => {

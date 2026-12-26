@@ -5,7 +5,7 @@ use std::sync::Arc;
 use serde::Serialize;
 
 use crate::{
-    held::Held,
+    held::{Grant, Held},
     json::{Members, Unexpected},
     limits,
     rows::{NotRevoked, TheirWords},
@@ -50,21 +50,25 @@ impl Target {
         let Some(grant) = self.row.grant() else {
             return params_for(module, id);
         };
-        let params = serde_json::to_string(&Several {
-            targets: [One {
-                module,
-                id,
-                row_key: &grant.row_key,
-                grant_id: &grant.id,
-            }],
-            scope: if self.row.is_repeatable() {
-                "all_computers"
-            } else {
-                "this_computer"
-            },
-        });
-        params.expect("texts can always be written")
+        shared_params(module, id, grant, self.row.is_repeatable())
     }
+}
+
+pub(crate) fn shared_params(module: &str, id: &str, grant: &Grant, all_computers: bool) -> String {
+    serde_json::to_string(&Several {
+        targets: [One {
+            module,
+            id,
+            row_key: &grant.row_key,
+            grant_id: &grant.id,
+        }],
+        scope: if all_computers {
+            "all_computers"
+        } else {
+            "this_computer"
+        },
+    })
+    .expect("texts can always be written")
 }
 
 /// The parameters for a permission of this computer alone.

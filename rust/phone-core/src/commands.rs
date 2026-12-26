@@ -17,7 +17,7 @@ use crate::kotlin::{
     Answer, Command, CommandId, End, FileField, Kind, Note, QuestionNumber, Refused, Reply, View,
 };
 use crate::meeting::TappedRow;
-use crate::pages::{OnAccount, OpenChat, OpenPage, PageInput, Post};
+use crate::pages::{OnAccount, OpenPage, PageInput, Post};
 use crate::permissions::PermissionsForm;
 use crate::storing::{Job, Wish};
 use crate::voicing::OnVoice;
@@ -98,7 +98,7 @@ impl Work {
             || needs_the_account && !self.entrance.is_there();
         if is_early {
             match self.page.change().stage {
-                Stage::CantOpen(why) if !has_to_survive(&command) => self.refuse(id, why),
+                Stage::CantOpen { why, .. } if !has_to_survive(&command) => self.refuse(id, why),
                 _ => self.waiting.push((command, given)),
             }
             return;
@@ -427,7 +427,7 @@ impl Work {
             Kind::Feature(on) => return self.on_a_feature(id, on, command.again),
             Kind::KeysAgain => {
                 // It's the same tap for the store and for the keys: the page says "Try again" for both.
-                if let Stage::CantOpen(_) = self.page.change().stage {
+                if let Stage::CantOpen { .. } = self.page.change().stage {
                     self.page.change().stage = match self.meeting {
                         Some(_) => stage_of(&self.membership),
                         None => Stage::Starting,
@@ -555,7 +555,7 @@ impl Work {
             OpenPage::Notes(_) => (View::Notes, None, None),
             OpenPage::Document(_) => (View::Document, None, None),
             OpenPage::Card(id) => (View::Account, Some(id.clone()), None),
-            OpenPage::Chat(chat) => return self.opens_the_chat(chat.clone(), now),
+            OpenPage::Chat(_) | OpenPage::Transcript(_) => return self.opens_the_chat(page, now),
             OpenPage::Step(_) | OpenPage::Search(_) => return Err(Refused::Malformed),
             OpenPage::Permissions(form) => (View::Permissions, None, Some(form.clone())),
         };
@@ -574,18 +574,23 @@ impl Work {
         Ok(())
     }
 
-    fn opens_the_chat(&mut self, chat: OpenChat, now: Time) -> Result<(), Refused> {
+    /// The chat of a Fonso, or the transcript of a work.
+    fn opens_the_chat(&mut self, page: OpenPage, now: Time) -> Result<(), Refused> {
         let Some(doing) = &mut self.doing else {
             return Ok(());
         };
-        doing.opens(OpenPage::Chat(chat.clone()), now.now())?;
+        doing.opens(page.clone(), now.now())?;
         let number = doing.number_for_a_page();
         self.looks_at(View::Chat, now);
         for view in [View::Chat, View::Commands, View::Step, View::Search] {
             // It's of the chat that was open before.
             self.shared.forget(&view);
         }
-        self.opens_a_chat(chat, number, now);
+        match page {
+            OpenPage::Chat(chat) => self.opens_a_chat(chat, number, now),
+            OpenPage::Transcript(work) => self.opens_a_transcript(work, number, now),
+            _ => return Err(Refused::Malformed),
+        }
         Ok(())
     }
 

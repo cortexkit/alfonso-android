@@ -4,6 +4,7 @@ mod answers;
 mod brought;
 mod commands;
 mod files;
+mod lasting;
 mod moves;
 mod random;
 mod refusals;

@@ -46,6 +46,7 @@ import io.cortexkit.alfonso.bridge.automations.Update
 import io.cortexkit.alfonso.bridge.automations.View
 import io.cortexkit.alfonso.bridge.automations.Which
 import java.time.DateTimeException
+import java.time.DayOfWeek
 import java.time.ZoneId
 import io.cortexkit.alfonso.bridge.ComputerName as PairedName
 import io.cortexkit.alfonso.bridge.automations.Heading as GroupHeading
@@ -107,6 +108,7 @@ class FlowWords(private val fonso: (FonsoId) -> String?, private val computer: (
         Standing.Removed -> say(R.string.flow_removed)
         is Standing.TurnedOff -> standing.fonso?.let { say(R.string.flow_turned_off_for, called(it)) } ?: say(R.string.flow_turned_off)
         is Standing.Paused -> standing.by?.let { say(R.string.flow_paused_by, called(it)) } ?: say(R.string.flow_paused)
+        is Standing.AfterMove -> reported(standing.says.text) ?: say(R.string.flow_paused)
         Standing.WaitsAfterMove, Standing.WaitsForApproval -> say(R.string.flow_waits_approval)
         is Standing.NotInstalled -> say(
             when (standing.decline) {
@@ -424,6 +426,7 @@ class FlowWords(private val fonso: (FonsoId) -> String?, private val computer: (
     fun fires(fires: Fires, now: Long): Timed? = when (val on = fires.on) {
         is FiresOn.Once -> clock.dayAndTime(on.at, now)
         is FiresOn.Daily -> daily(on)?.always()
+        is FiresOn.Weekly -> weekly(on)?.always()
         is FiresOn.Every -> every(on.seconds)?.always()
         is FiresOn.Event -> event(on)?.always() ?: if (fires.line == null) say(R.string.flow_on_event, part(on.module)).always() else null
         FiresOn.AsItSays -> null
@@ -434,6 +437,14 @@ class FlowWords(private val fonso: (FonsoId) -> String?, private val computer: (
         val zone = try { ZoneId.of(daily.zone) } catch (_: DateTimeException) { return null }
         val time = clock.hour(daily.hour, daily.minute) ?: return null
         val words = say(if (daily.onWeekdays) R.string.flow_weekdays else R.string.flow_daily, time)
+        return if (zone == clock.zone) words else say(R.string.flow_in_zone, Filling.Words(words), Filling.Time(zone.id.replace('_', ' ')))
+    }
+
+    private fun weekly(weekly: FiresOn.Weekly): Sentence? {
+        val zone = try { ZoneId.of(weekly.zone) } catch (_: DateTimeException) { return null }
+        val time = clock.hour(weekly.hour, weekly.minute) ?: return null
+        val day = clock.weekday(DayOfWeek.valueOf(weekly.day.name.uppercase()))
+        val words = say(R.string.flow_weekly, day, time)
         return if (zone == clock.zone) words else say(R.string.flow_in_zone, Filling.Words(words), Filling.Time(zone.id.replace('_', ' ')))
     }
 

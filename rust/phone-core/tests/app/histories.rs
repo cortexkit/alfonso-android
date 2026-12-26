@@ -53,13 +53,21 @@ fn kind(work: u64) -> &'static str {
     }
 }
 
-fn id_of(fonso: &str, work: u64) -> String {
-    format!("{fonso}:{work}")
+pub fn id_of(fonso: &str, work: u64) -> String {
+    // The page of a call takes only such an id for a work: `wi_` and hexadecimal digits.
+    let fonso = fonso.strip_prefix("agent_").expect("the id of a Fonso");
+    format!("wi_{fonso}{work:08}")
 }
 
 fn number_of(row: &WorkRow) -> u64 {
-    let number = row.key.id.rsplit(':').next();
-    number.and_then(|it| it.parse().ok()).expect("a number")
+    split(&row.key.id).1
+}
+
+/// The Fonso and the number in the id of a work.
+fn split(id: &str) -> (String, u64) {
+    let id = id.strip_prefix("wi_").expect("one of ours");
+    let (fonso, number) = id.split_at(id.len() - 8);
+    (format!("agent_{fonso}"), number.parse().expect("a number"))
 }
 
 /// Those that stand so, the last one first.
@@ -110,12 +118,11 @@ impl Computer {
         if call.operation == "work.row" {
             let params = params(call, &["id"]);
             let id = params["id"].as_str().expect("a text");
-            let (fonso, number) = id.rsplit_once(':').expect("one of ours");
-            let Some(its) = its_own(self.at, fonso, truth) else {
+            let (fonso, number) = split(id);
+            let Some(its) = its_own(self.at, &fonso, truth) else {
                 return refused("not_found");
             };
-            let number = number.parse().expect("a number");
-            return bare(work(fonso, number, its.steps, true));
+            return bare(work(&fonso, number, its.steps, true));
         }
         let known = [
             "agentId",
@@ -252,7 +259,7 @@ impl World {
         let (running, paused) = (rows(WorkPart::Running), rows(WorkPart::Paused));
         let others = rows(WorkPart::Other);
         for line in &page.work.rows {
-            assert!(line.row.key.id.starts_with(id), "the work of another Fonso");
+            assert!(split(&line.row.key.id).0 == id, "the work of another Fonso");
         }
         let Some(known) = self.steps_of.get(id) else {
             return assert!(page.work.rows.is_empty());
@@ -373,7 +380,7 @@ pub fn top_of(page: &DetailsPage) -> (Vec<WorkRow>, Vec<String>, DetailsFacts) {
 }
 
 /// How often the history was read by the keeper, and how often by a finger, since the last look.
-fn asked(world: &mut World) -> (u32, u32) {
+pub fn asked(world: &mut World) -> (u32, u32) {
     let readings = world.tally.readings.get(&Service::Details).copied();
     let looks = world.tally.looks.get("agent.details").copied();
     let rows = world.tally.looks.get("work.row").copied();

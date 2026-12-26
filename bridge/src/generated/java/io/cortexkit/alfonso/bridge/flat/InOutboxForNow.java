@@ -29,19 +29,34 @@ public final class InOutboxForNow extends Table {
 
   public int variant() { int o = __offset(4); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
   public int modelList() { int o = __offset(6); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public int reason() { int o = __offset(8); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public String path() { int o = __offset(10); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer pathAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
+  public ByteBuffer pathInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InOutboxPausedBy by() { return by(new io.cortexkit.alfonso.bridge.flat.InOutboxPausedBy()); }
+  public io.cortexkit.alfonso.bridge.flat.InOutboxPausedBy by(io.cortexkit.alfonso.bridge.flat.InOutboxPausedBy obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInOutboxForNow(FlatBufferBuilder builder,
       int variant,
-      int modelList) {
-    builder.startTable(2);
+      int modelList,
+      int reason,
+      int pathOffset,
+      int byOffset) {
+    builder.startTable(5);
+    InOutboxForNow.addBy(builder, byOffset);
+    InOutboxForNow.addPath(builder, pathOffset);
+    InOutboxForNow.addReason(builder, reason);
     InOutboxForNow.addModelList(builder, modelList);
     InOutboxForNow.addVariant(builder, variant);
     return InOutboxForNow.endInOutboxForNow(builder);
   }
 
-  public static void startInOutboxForNow(FlatBufferBuilder builder) { builder.startTable(2); }
+  public static void startInOutboxForNow(FlatBufferBuilder builder) { builder.startTable(5); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addModelList(FlatBufferBuilder builder, int modelList) { builder.addByte(1, (byte) modelList, (byte) 0); }
+  public static void addReason(FlatBufferBuilder builder, int reason) { builder.addByte(2, (byte) reason, (byte) 0); }
+  public static void addPath(FlatBufferBuilder builder, int pathOffset) { builder.addOffset(3, pathOffset, 0); }
+  public static void addBy(FlatBufferBuilder builder, int byOffset) { builder.addOffset(4, byOffset, 0); }
   public static int endInOutboxForNow(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

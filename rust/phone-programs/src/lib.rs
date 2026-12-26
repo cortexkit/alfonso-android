@@ -97,10 +97,21 @@ pub use events::{Call, Came, CardId, End, Event, InstallId, Millis, Offers, Orde
 pub use machine::Programs;
 pub use names::Program;
 pub use show::{
-    Bar, Broken, Button, Card, FailedWhy, InstallKind, Line, Needs, NoInstall, OpenWith, Page,
-    PageId, Refusal, Says, Sheet, TheirWords,
+    Bar, Broken, Button, Card, FailedWhy, InstallKind, Line, ModelsWhy, Needs, NoInstall, OpenWith,
+    Page, PageId, ProgramStatus, Refusal, Says, Sheet, TheirWords,
 };
 pub use wire::Unexpected;
 
 /// What a computer is, as in the crate below.
 pub use phone_merge::ComputerKey;
+
+/// Reads the chosen program from a `harness.status` answer with the same line rules as [`Programs::needs`].
+/// `None` means the answer didn't identify a known state for the program. A local install press isn't in the answer.
+pub fn status_line(
+    body: &[u8],
+    computer: ComputerKey,
+    program: &Program,
+    offers: Option<Offers>,
+) -> Option<ProgramStatus> {
+    lane::Lane::status_line(computer, program, body, offers)
+}

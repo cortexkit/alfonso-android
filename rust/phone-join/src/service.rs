@@ -15,7 +15,7 @@ use zeroize::Zeroizing;
 
 use crate::events::{Millis, RequestId};
 use crate::limits::{LIMIT, LONGEST_SIGN_IN, LONGEST_WAIT, MINUTE, SECOND, SIGN_IN_LIFE};
-use crate::page::{AccountWays, Trouble, Way};
+use crate::page::{AccountWays, ProxyTrouble, Trouble, Way};
 use crate::secret::{Address, RandomBytes, Secret, secret_body};
 
 /// Where the browser returns to. The app claims this address, but any app can open it with anything behind it.
@@ -126,6 +126,7 @@ pub(crate) enum Reply {
     DidntWork,
     /// Nothing came that says anything, so it may have worked.
     Unanswered,
+    Proxy(ProxyTrouble),
 }
 
 /// What the first request of a way brings.
@@ -353,6 +354,7 @@ impl Reply {
             Self::Undeliverable => Trouble::NoMailReachesIt,
             Self::AppTooOld => Trouble::AppTooOld,
             Self::Unanswered => Trouble::NoConnection,
+            Self::Proxy(why) => Trouble::Proxy(*why),
             // The good ones are here for the case that one comes where it makes no sense.
             Self::Invalid
             | Self::ProviderRefused

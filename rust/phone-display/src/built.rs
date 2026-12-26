@@ -328,6 +328,7 @@ impl Maker<'_> {
         }
         self.put(Shows::Source(Source {
             text: shown,
+            written: None,
             kind,
             folds,
             left_out: small(split(text).count() - held),

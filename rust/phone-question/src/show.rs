@@ -257,12 +257,12 @@ impl Question {
             Asks::Plain(options) => {
                 let chosen = self.half.chosen(options).map(|option| &option.label);
                 let notes = match document.map(|document| &document.along) {
-                    Some(Along::Go(count) | Along::NotSent { count, .. }) => count.notes,
-                    _ => 0,
+                    Some(Along::Go(count)) => *count,
+                    _ => Default::default(),
                 };
                 let leaves = Leaves {
                     text: !self.half.words.trim().is_empty(),
-                    notes: u32::try_from(notes).unwrap_or(u32::MAX),
+                    notes,
                 };
                 let options = options.iter().map(|option| OptionRow {
                     label: option.label.clone(),

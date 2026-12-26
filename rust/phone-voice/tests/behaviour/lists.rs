@@ -118,6 +118,48 @@ fn an_engine_on_the_computer_gets_what_stays_on_the_devices() {
 }
 
 #[test]
+fn a_foreign_transcription_engine_counts_as_no_route() {
+    for (privacy, why) in [
+        ("local_only", Why::StaysOnDevices),
+        ("remote_allowed", Why::NoEngine),
+    ] {
+        let mut bench = Bench::ready();
+        bench.opens();
+        bench.answers(LIST, words("v2", privacy, false));
+        bench.says("r1", SECOND);
+        let asked = bench.answers("route.select", json!({
+            "decision_id": "d1",
+            "engine": {"module": "synapse", "provider": "local", "model": "parakeet-tdt-0.6b-v3", "local": true},
+        }));
+        assert_eq!(asked["privacy"], privacy);
+        bench.has_failed(why);
+        if privacy == "local_only" {
+            assert_eq!(bench.how_often("media.upload_begin"), 0);
+        } else {
+            // With remote speech allowed the upload can already be in flight, but nothing else is sent.
+            bench.answers("media.upload_begin", json!({"upload_id": "u1"}));
+        }
+        assert!(!bench.is_out("media.upload_append"));
+        assert_eq!(bench.how_often("media.submit"), 0);
+    }
+}
+
+#[test]
+fn a_voice_route_without_a_module_still_works() {
+    let mut bench = Bench::ready();
+    bench.opens();
+    bench.answers(LIST, words("v2", "local_only", false));
+    bench.says("r1", SECOND);
+    assert!(!bench.is_out("media.upload_begin"));
+    let mut selected = engine("d1", true);
+    selected["engine"].as_object_mut().unwrap().remove("module");
+    bench.answers("route.select", selected);
+    bench.takes_the_file("u1");
+    let job = bench.answers("media.submit", json!({"job_id": "j1"}));
+    assert_eq!(job["decision_id"], "d1");
+}
+
+#[test]
 fn words_that_may_not_leave_go_to_no_engine_elsewhere() {
     let mut bench = Bench::ready();
     bench.opens();
@@ -165,6 +207,63 @@ fn a_setting_that_is_loosened_later_does_not_count_for_what_was_said_before() {
     }
     bench.has_failed(Why::StaysOnDevices);
     assert_eq!(bench.how_often("media.upload_begin"), 0);
+}
+
+#[test]
+fn routing_not_ready_retries_a_voice_route_without_starting_over() {
+    let mut bench = Bench::ready();
+    bench.says("r1", SECOND);
+    let mut sent = bench.call("route.select");
+    // Replace these hand-written refusals with a recording from the routing service when it is available.
+    for (delay, detail) in [
+        (5_000, json!({"retryable": true, "retry_after_ms": 5_000})),
+        (1_000, json!({"retryable": true, "retry_after_ms": -1})),
+        (250, json!({"retryable": true, "retry_after_ms": 250})),
+    ] {
+        bench.does(Event::Ended(
+            sent.number,
+            chat_outbox::Outcome::Refused {
+                code: "routing_not_ready".into(),
+                detail: Some(detail.to_string()),
+            },
+        ));
+        assert!(bench.is_working());
+        bench.waits(delay - 1);
+        assert!(!bench.is_out("route.select"));
+        bench.waits(1);
+        let next = bench.call("route.select");
+        assert_ne!(sent.number, next.number);
+        assert_eq!(sent.params, next.params);
+        sent = next;
+    }
+    bench.does(Event::Ended(
+        sent.number,
+        chat_outbox::Outcome::Refused {
+            code: "routing_not_ready".into(),
+            detail: Some(json!({"retryable": true}).to_string()),
+        },
+    ));
+    bench.has_failed(Why::Refused);
+    assert!(bench.failure().offers().try_again);
+    assert_eq!(bench.failure().code.as_deref(), Some("routing_not_ready"));
+    bench.waits(10_000);
+    assert_eq!(bench.how_often("route.select"), 4);
+}
+
+#[test]
+fn routing_not_ready_voice_retries_stop_when_the_recording_is_discarded() {
+    let mut bench = Bench::ready();
+    bench.says("r1", SECOND);
+    // Replace this hand-written refusal with a recording from the routing service when it is available.
+    bench.refuses(
+        "route.select",
+        "routing_not_ready",
+        json!({"retryable": true, "retry_after_ms": 1001}),
+    );
+    assert!(bench.is_working());
+    bench.does(Event::Discard(id("r1")));
+    bench.waits(10_000);
+    assert_eq!(bench.how_often("route.select"), 1);
 }
 
 #[test]

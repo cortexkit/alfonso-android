@@ -1,7 +1,7 @@
-sheet “move”  0,64 360x756
+sheet “Move daily.rs”  0,64 360x756
 button “Close”  18,92 44x44
-heading “move”  77,99 55.3x30
-    77,99 55.3x30 move
+heading “Move daily.rs”  77,99 133.3x30
+    77,99 133.3x30 Move daily.rs
 text “2:05 PM · Took 1.2 s”  22,146 226.7x34.7
     22,146 226.7x34.7 2:05 PM · Took 1.2 s
 text “From”  30,215.7 60x37.3

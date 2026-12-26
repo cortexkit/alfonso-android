@@ -305,7 +305,7 @@ pub enum Event {
     /// Whether the call's page is on the screen. It isn't when the phone is locked, when another app is in front, and when the
     /// person has gone to another page of this app. Until it's said, it isn't.
     Seen(bool),
-    /// The person has closed the page of a call that is over.
+    /// The person has closed the page of a call that is over or still retrying its route.
     Close(CallNumber),
 
     /// Android has the call, the service in the foreground runs, and the microphone is allowed. It answers [`Action::Prepare`].

@@ -6,7 +6,6 @@ use serde_json::{Value, json};
 use crate::support::*;
 use crate::system::runs_faster;
 
-const ELSEWHERE: &str = "\nAnswer this on another device";
 const ASK: &str = "Should the operator approve the launch?";
 
 /// Name, title, text, public text and group of each recorded alert. The texts were written down from the iPhone's rules
@@ -20,12 +19,12 @@ const EXPECTED: [(&str, &str, &str, &str, Group); 35] = [
     ("ask-delivery-question-over-budget", "Alfonso", "A decision needs you", DECISION, Group::Asks),
     ("ask-delivery-unresolved", "Alfonso", ASK, DECISION, Group::Asks),
     ("ask-thread-update", "Ada", "On “Should the operator approve the launch?”: The launch is ready. Checks passed.", "An ask has an update", Group::Asks),
-    ("elicitation-delivery", "Grace", "A decision needs you\nAnswer this on another device", DECISION, Group::Approvals),
-    ("card-consent-delivery", "Grace", "Approval needed\nGrace in project CortexKit\nAnswer this on another device", DECISION, Group::Approvals),
-    ("card-secret-use-delivery", "Grace", "Approve secret use\nGrace in project CortexKit\nAnswer this on another device", DECISION, Group::Approvals),
-    ("card-quiet-delivery", "Grace", "Approve secret use\nGrace in project CortexKit\nAnswer this on another device", DECISION, Group::Approvals),
-    ("card-sandbox-escape-worker-delivery", "Grace", "A worker of Grace asks to run a command outside its sandbox\nAnswer this on another device", DECISION, Group::Approvals),
-    ("card-sandbox-escape-head-delivery", "Grace", "Grace asks to run a command outside its sandbox\nAnswer this on another device", DECISION, Group::Approvals),
+    ("elicitation-delivery", "Grace", "A decision needs you", DECISION, Group::Approvals),
+    ("card-consent-delivery", "Grace", "Approve on this phone\nGrace in project CortexKit", DECISION, Group::Approvals),
+    ("card-secret-use-delivery", "Grace", "Approve secret use\nGrace in project CortexKit", DECISION, Group::Approvals),
+    ("card-quiet-delivery", "Grace", "Approve secret use\nGrace in project CortexKit", DECISION, Group::Approvals),
+    ("card-sandbox-escape-worker-delivery", "Grace", "A worker of Grace asks to run a command outside its sandbox", DECISION, Group::Approvals),
+    ("card-sandbox-escape-head-delivery", "Grace", "Grace asks to run a command outside its sandbox", DECISION, Group::Approvals),
     ("card-round-0-delivery", "Alfonso", SETTINGS, DECISION, Group::Approvals),
     ("card-round-1-delivery", "Alfonso", SETTINGS, DECISION, Group::Approvals),
     ("review-reply-one-note", "Ada", "Replied to your note on plan.md", NOTICE, Group::Notices),
@@ -55,7 +54,7 @@ const MORE: [(&str, &str, &str, &str, Group); 2] = [
     ("attention_summary", "Alfonso", "2 notices from head-a.", "You have new notices", Group::Notices),
     ("confirmation send", "Alfonso", "A confirmation is waiting", "A confirmation is waiting", Group::Approvals),
 ];
-const SETTINGS: &str = "Approve a settings change\nAnswer this on another device";
+const SETTINGS: &str = "Approve a settings change";
 const DECISION: &str = "A decision needs you";
 const NOTICE: &str = "You have a new notice";
 const MENTION: &str = "You were mentioned in a room";
@@ -251,8 +250,7 @@ fn read(outer: &str, id: &str, text: &Value) -> (String, String) {
 fn card(more: Value) -> (String, String) {
     let text =
         json!({"kind": "elicitation", "elicitationId": "el_1", "eventAtMs": 5, "agentName": "Ada"});
-    let (title, text) = read("delivery", "el_1", &with(&text, more));
-    (title, text.strip_suffix(ELSEWHERE).unwrap().to_owned())
+    read("delivery", "el_1", &with(&text, more))
 }
 
 #[test]
@@ -277,7 +275,7 @@ fn a_locked_phone_never_says_what_a_card_would_do() {
     for (kind, first) in [
         ("secret_use", "Approve secret use"),
         ("flow_install", "Approve a flow install"),
-        ("consent", "Approval needed"),
+        ("consent", "Approve on this phone"),
         ("rich_ui", "Approve a view"),
         ("something_new", "Approval needed"),
     ] {
@@ -322,7 +320,7 @@ fn a_card_names_who_asks_without_tricks() {
     assert_eq!(card(not_quite).1, format!("Ada {sandbox}"));
     let long = "ß".repeat(201);
     let cut = card(json!({"cardKind": "consent", "subject": long})).1;
-    assert_eq!(cut, format!("Approval needed\n{}…", "ß".repeat(199)));
+    assert_eq!(cut, format!("Approve on this phone\n{}…", "ß".repeat(199)));
 }
 
 #[test]

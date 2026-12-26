@@ -38,6 +38,13 @@ CREATE TABLE sender_keys (
     PRIMARY KEY (computer, key)
 ) STRICT, WITHOUT ROWID;
 
+-- A removed computer may still send alerts. Remember only its key IDs, not the keys that could open them.
+CREATE TABLE removed_senders (
+    number INTEGER PRIMARY KEY,
+    key_id BLOB NOT NULL UNIQUE CHECK (length(key_id) = 8),
+    computer TEXT NOT NULL
+) STRICT;
+
 -- Until when `unnamed_for` and each `over_for` are counted, on the clock that begins anew with each start of the phone. At most one line.
 CREATE TABLE counted (
     id INTEGER PRIMARY KEY CHECK (id = 1),

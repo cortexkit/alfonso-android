@@ -7,7 +7,7 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::Arc;
 
-use alfonso_chat::list::shared::Held;
+use alfonso_chat::list::shared::{Held, State};
 use alfonso_chat::rows::steps::{Change as SharedChange, Parts, Row as SharedRow};
 use phone_display::Row as Drawn;
 
@@ -62,10 +62,9 @@ struct Told {
 struct Entry {
     row: Line,
     at: Option<Millis>,
+    unanswered: bool,
     moment_source: Option<Key>,
     peer: Option<super::PeerThread>,
-    /// See [`Sources::asked_another`].
-    asked: Option<String>,
     /// The list has only the beginning of its words.
     is_cut: bool,
     grows: bool,
@@ -116,6 +115,8 @@ pub(crate) struct Near {
 
 #[derive(Debug)]
 pub(crate) struct List {
+    /// The person can do nothing about the messages in it.
+    pub is_only_read: bool,
     rows: BTreeMap<Place, Entry>,
     places: HashMap<Key, Place>,
     /// An entry can get its time after its words are complete, without the shared view replacing the row.
@@ -160,6 +161,12 @@ pub(crate) struct List {
     without_row: Vec<Key>,
     /// One of the rows that can have a card came, went or says something else.
     pub is_new_to_cards: bool,
+    /// The questions of those rows that are one, by their ids.
+    questions: BTreeMap<Place, String>,
+    /// The undelivered messages of which the list has only the beginning, by their ids.
+    cut: BTreeMap<Place, String>,
+    /// Those of them whose other words were read apart from the list.
+    whole: BTreeSet<Key>,
     /// Who is named in the rows.
     fonsos: Fonsos,
     pub work: Work,
@@ -168,6 +175,7 @@ pub(crate) struct List {
 impl List {
     pub fn new() -> Self {
         Self {
+            is_only_read: false,
             rows: BTreeMap::new(),
             places: HashMap::new(),
             by_moment: HashMap::new(),
@@ -192,6 +200,9 @@ impl List {
             cards: HashMap::new(),
             without_row: Vec::new(),
             is_new_to_cards: false,
+            questions: BTreeMap::new(),
+            cut: BTreeMap::new(),
+            whole: BTreeSet::new(),
             fonsos: Fonsos::default(),
             work: Work::default(),
         }
@@ -263,15 +274,23 @@ impl List {
             let Some(keys) = self.by_moment.get(source) else {
                 continue;
             };
-            let at = held.entry(source).and_then(|entry| entry.at_ms);
+            let entry = held.entry(source);
+            let at = entry.and_then(|entry| entry.at_ms);
+            let unanswered = entry.is_some_and(|entry| entry.state == State::Unanswered);
             for key in keys {
                 let Some(place) = self.places.get(key) else {
                     continue;
                 };
                 if let Some(entry) = self.rows.get_mut(place)
-                    && entry.at != at
+                    && (entry.at != at || entry.unanswered != unanswered)
                 {
                     entry.at = at;
+                    if entry.unanswered != unanswered
+                        && let Some(told) = &mut entry.told
+                    {
+                        told.is_stale = true;
+                    }
+                    entry.unanswered = unanswered;
                     owed.push(*place);
                 }
             }
@@ -397,9 +416,11 @@ impl List {
     ) {
         let grows = grows(from.parts, &row.key);
         let peer = from.sent_peer(&row);
-        let asked = from.asked_another(&row);
+        let question = from.question(&row);
+        let cut = from.cut_and_undelivered(&row);
         let source = from.moment_source(&row);
         let at = from.moment(source);
+        let unanswered = from.unanswered(source);
         let is_cut = from.is_cut(&row);
         let row = self.line(row);
         let key = row.key().clone();
@@ -413,9 +434,9 @@ impl List {
         let entry = Entry {
             row,
             at,
+            unanswered,
             moment_source: source.map(Arc::from),
             peer,
-            asked,
             is_cut,
             grows,
             told: None,
@@ -428,6 +449,8 @@ impl List {
             self.can_have.insert(place);
             self.is_new_to_cards = true;
         }
+        self.questions.extend(question.map(|its| (place, its)));
+        self.cut.extend(cut.map(|its| (place, its)));
         self.fonsos.are_in(&key, NamedIn::Letters, entry.fonsos());
         if self.has_row(&entry.row) {
             self.owed.insert(place);
@@ -535,10 +558,12 @@ impl List {
     #[cfg(feature = "counts")]
     pub fn like(other: &Self) -> Self {
         Self {
+            is_only_read: other.is_only_read,
             doing: other.doing.clone(),
             own: other.own.clone(),
             given_up: other.given_up.clone(),
             deletes: other.deletes.clone(),
+            whole: other.whole.clone(),
             names: Names::like(&other.names),
             released: other.released.clone(),
             unclosed: other.unclosed.clone(),
@@ -582,6 +607,7 @@ impl List {
         let mut owed = BTreeSet::new();
         let mut in_place = BTreeSet::new();
         let mut can_have = BTreeSet::new();
+        let (mut questions, mut cut) = (BTreeMap::new(), BTreeMap::new());
         for ((old, entry), nth) in rows.into_iter().zip(1..) {
             let place = nth * APART;
             for (from, to) in [
@@ -594,9 +620,16 @@ impl List {
                     to.insert(place);
                 }
             }
+            if let Some(question) = self.questions.remove(&old) {
+                questions.insert(place, question);
+            }
+            if let Some(its) = self.cut.remove(&old) {
+                cut.insert(place, its);
+            }
             self.places.insert(entry.row.key().clone(), place);
             self.rows.insert(place, entry);
         }
+        (self.questions, self.cut) = (questions, cut);
         (self.told, self.owed) = (told, owed);
         (self.in_place, self.can_have) = (in_place, can_have);
     }
@@ -627,6 +660,8 @@ impl List {
         self.owed.remove(&place);
         self.in_place.remove(&place);
         self.is_new_to_cards |= self.can_have.remove(&place);
+        self.questions.remove(&place);
+        self.cut.remove(&place);
         self.fonsos.are_in(key, NamedIn::Letters, BTreeSet::new());
         if self.cards.contains_key(key) {
             self.without_row.push(key.clone());
@@ -679,9 +714,17 @@ impl List {
         };
         let grows = grows(from.parts, &row.key);
         let peer = from.sent_peer(&row);
-        let asked = from.asked_another(&row);
+        match from.question(&row) {
+            Some(question) => _ = self.questions.insert(place, question),
+            None => _ = self.questions.remove(&place),
+        }
+        match from.cut_and_undelivered(&row) {
+            Some(cut) => _ = self.cut.insert(place, cut),
+            None => _ = self.cut.remove(&place),
+        }
         let source = from.moment_source(&row);
         let at = from.moment(source);
+        let unanswered = from.unanswered(source);
         let is_cut = from.is_cut(&row);
         let row = self.line(row);
         let Some(entry) = self.rows.get_mut(&place) else {
@@ -714,12 +757,13 @@ impl List {
         });
         // A send's record can make its conversation available without changing the displayed words.
         // The rest of a text can come without changing them, too.
-        if (entry.peer != peer || entry.asked != asked || entry.is_cut != is_cut)
+        if (entry.peer != peer || entry.is_cut != is_cut || entry.unanswered != unanswered)
             && let Some(told) = &mut entry.told
         {
             told.is_stale = true;
         }
-        (entry.peer, entry.asked, entry.is_cut) = (peer, asked, is_cut);
+        (entry.peer, entry.is_cut) = (peer, is_cut);
+        entry.unanswered = unanswered;
         entry.grows = grows;
         let key = entry.row.key().clone();
         let can = made::can_have_a_card(&entry.row);
@@ -802,6 +846,49 @@ impl List {
             })
         });
         near.collect()
+    }
+
+    /// The questions of the rows on the screen, the last one first, because new rows come at the end. `is_at_end` and `opens` are as for
+    /// [`near`](Self::near).
+    pub fn questions_in_sight(
+        &self,
+        is_at_end: Option<bool>,
+        opens: Option<&Key>,
+    ) -> impl Iterator<Item = &str> + use<'_> {
+        let sight = (!self.questions.is_empty()).then(|| self.in_sight(is_at_end, opens));
+        let sight = sight.filter(|(first, last)| first <= last);
+        let rows = sight.map(|(first, last)| self.questions.range(first..=last).rev());
+        rows.into_iter().flatten().map(|(_, question)| &**question)
+    }
+
+    /// The undelivered messages on the screen of which the list has only the beginning, in the same way.
+    pub fn cut_in_sight(
+        &self,
+        is_at_end: Option<bool>,
+        opens: Option<&Key>,
+    ) -> impl Iterator<Item = &str> + use<'_> {
+        let sight = (!self.cut.is_empty()).then(|| self.in_sight(is_at_end, opens));
+        let sight = sight.filter(|(first, last)| first <= last);
+        let rows = sight.map(|(first, last)| self.cut.range(first..=last).rev());
+        rows.into_iter().flatten().map(|(_, id)| &**id)
+    }
+
+    /// All words of these messages are there, although the list has only their beginning.
+    pub fn set_whole(&mut self, whole: BTreeSet<Key>) {
+        if self.whole == whole {
+            return;
+        }
+        let old = std::mem::replace(&mut self.whole, whole);
+        let differ: Vec<Key> = self.whole.symmetric_difference(&old).cloned().collect();
+        for key in differ {
+            let Some(place) = self.places.get(&key).copied() else {
+                continue;
+            };
+            if let Some(told) = (self.rows.get_mut(&place)).and_then(|it| it.told.as_mut()) {
+                told.is_stale = true;
+            }
+            self.owe(place);
+        }
     }
 
     fn in_sight(&self, is_at_end: Option<bool>, opens: Option<&Key>) -> (Place, Place) {
@@ -1075,6 +1162,7 @@ impl List {
             typed: to,
             ..Long::default()
         };
+        let rest_was_read = self.whole.contains(entry.row.key());
         let beside = Beside {
             at: entry.at,
             grows: entry.grows,
@@ -1082,8 +1170,10 @@ impl List {
             around: &around,
             card: entry.card.as_deref(),
             peer: entry.peer.as_ref(),
-            asked: entry.asked.as_deref(),
-            is_cut: entry.is_cut,
+            is_cut: entry.is_cut && !rest_was_read,
+            rest_was_read,
+            unanswered: entry.unanswered,
+            is_only_read: self.is_only_read,
         };
         self.names.asks_anew(entry.row.key());
         let Some(row) = made::row(&entry.row, long, beside) else {
@@ -1121,8 +1211,10 @@ impl List {
             around: &around,
             card: None,
             peer: None,
-            asked: None,
             is_cut: false,
+            rest_was_read: false,
+            unanswered: false,
+            is_only_read: self.is_only_read,
         };
         let since = entry.since;
         let flow = |from: u32| Flow {
@@ -1287,6 +1379,10 @@ impl List {
         }
     }
 
+    pub fn word_context(&self) -> phone_display::WordContext {
+        self.names.word_context()
+    }
+
     /// The Fonso works in this repository, so "PR 12" leads somewhere.
     pub fn works_on(&mut self, repository: Option<Repository>) {
         if self.names.works_on(repository) {
@@ -1392,6 +1488,7 @@ impl List {
         rows.filter_map(|entry| {
             let key = entry.row.key();
             let around = self.names.for_row(key);
+            let rest_was_read = self.whole.contains(key);
             let beside = Beside {
                 at: entry.at,
                 grows: entry.grows,
@@ -1399,8 +1496,10 @@ impl List {
                 around: &around,
                 card: entry.card.as_deref(),
                 peer: entry.peer.as_ref(),
-                asked: entry.asked.as_deref(),
-                is_cut: entry.is_cut,
+                is_cut: entry.is_cut && !rest_was_read,
+                rest_was_read,
+                unanswered: entry.unanswered,
+                is_only_read: self.is_only_read,
             };
             let released = self.released.get(key).copied().unwrap_or(0);
             let long = Long {

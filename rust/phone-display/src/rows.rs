@@ -6,7 +6,7 @@ use std::sync::Arc;
 use phone_merge::Millis;
 use serde_json::Value;
 
-use crate::card::{Form, Page, Row, RowCard};
+use crate::card::{Form, Page, PageCard, Row, RowCard};
 use crate::events::{Action, CallName, ChatId, Pin, Want};
 use crate::facts::{Call, Needs, PageCall, Rest, Seen};
 use crate::limits::AROUND;
@@ -245,6 +245,8 @@ pub(crate) struct OpenPage {
     /// that comes.
     has_asked: bool,
     said: Option<Page>,
+    /// What names meant in the last card, so a change of context never reuses old links.
+    word_context: Option<crate::WordContext>,
     /// What stands there, once something does.
     stands: Option<Stands>,
     /// When this page was made, nobody knew yet whether the maker has drawn one.
@@ -267,6 +269,7 @@ impl OpenPage {
             needs: Needs::default(),
             has_asked: false,
             said: None,
+            word_context: None,
             has_changed: true,
             until,
         }
@@ -336,7 +339,11 @@ impl OpenPage {
         let page = design.as_ref().and_then(|design| {
             portion.made += 1;
             let seen = Seen::of_page(&self.call, &design.needs.reads, turn.now.real)?;
-            Some(page::page(&design.tree(seen)?, &self.call))
+            Some(page::page(
+                &design.tree(seen)?,
+                &self.call,
+                self.previous_card(),
+            ))
         });
         let page = page.unwrap_or(Page::Plain);
         if self.design.is_none() {
@@ -363,7 +370,13 @@ impl OpenPage {
             return self.say(chat, self.stands, Page::Plain, BTreeMap::new(), turn);
         }
         portion.made += 1;
-        let drawn = tool::page(&self.call, tool, maker_comes, turn.now.real);
+        let drawn = tool::page(
+            &self.call,
+            tool,
+            maker_comes,
+            turn.now.real,
+            self.previous_card(),
+        );
         let stands = self.stands == Some(Stands::Tool);
         let (stands, page, names) = match drawn {
             Drawn::Page(card, names) => (Some(Stands::Tool), Page::Card(card.into()), names),
@@ -380,6 +393,13 @@ impl OpenPage {
         self.say(chat, stands, page, names, turn);
     }
 
+    fn previous_card(&self) -> Option<&PageCard> {
+        match self.said.as_ref()? {
+            Page::Card(card) if self.word_context == self.call.words => Some(card),
+            _ => None,
+        }
+    }
+
     fn say(
         &mut self,
         chat: &ChatId,
@@ -389,6 +409,9 @@ impl OpenPage {
         turn: &mut Turn,
     ) {
         self.stands = stands;
+        if matches!(page, Page::Card(_)) {
+            self.word_context.clone_from(&self.call.words);
+        }
         if self.said.as_ref() != Some(&page) {
             self.said = Some(page.clone());
             turn.act(Action::ShowPage {

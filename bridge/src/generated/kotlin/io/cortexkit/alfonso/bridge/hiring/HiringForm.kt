@@ -6,7 +6,7 @@ import io.cortexkit.alfonso.bridge.Asker
 import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.PersonaInfo
-import io.cortexkit.alfonso.bridge.WhyEmpty
+import io.cortexkit.alfonso.bridge.programs.ModelsWhy
 
 /** A runner that can be chosen. */
 data class Runner(
@@ -97,13 +97,11 @@ data class FormPage(
     /** The models of the runner. Empty until they're known. */
     val models: List<ModelRow>,
     /**
-     * Why the chosen runner has no models to choose from: still starting, no sign-in fits, or switched off. `null` when
-     * the computer gives no reason this version knows, and then the page says what it says for any empty list. It's
-     * `Some` only while `models` is empty and the chosen runner has a name in `runners`. The sentence stands on the
-     * screen; the computer's name is [FormPage.computer] and the program's name is the chosen `RunnerRow.runner`'s
-     * name.
+     * Why the chosen runner has no models to choose from. A program line uses the same words and button as a sign-in
+     * that needs it. For other reasons, the screen uses the name of the selected runner. `null` means there is no
+     * specific explanation.
      */
-    val modelsEmpty: WhyEmpty?,
+    val modelsEmpty: ModelsWhy?,
     /** The model that is chosen: its name, or the word for it. It can be one that isn't in the list. */
     val model: String?,
     /** The creature. */

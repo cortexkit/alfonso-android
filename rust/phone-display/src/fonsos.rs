@@ -2,6 +2,8 @@
 
 use std::collections::BTreeSet;
 
+use phone_words::{Named, Style};
+
 use crate::card::{Part, Piece, Shows};
 use crate::opens::Opens;
 
@@ -15,6 +17,16 @@ pub fn fonsos_in<'a>(parts: impl IntoIterator<Item = &'a Part>) -> BTreeSet<Stri
         }
     };
     for part in parts {
+        if let Some(written) =
+            crate::written::source_of(part).and_then(|source| source.written.as_ref())
+        {
+            let texts = written.blocks.iter().flat_map(|one| one.block.texts());
+            for style in texts.flat_map(|text| &text.styles) {
+                if let Style::Mention(Named::Fonso(id)) = &style.style {
+                    names(id);
+                }
+            }
+        }
         match &part.shows {
             Shows::Fonso { id } => names(id),
             Shows::Parties { from, to, .. } => {
@@ -52,7 +64,7 @@ fn pieces(pieces: &[Piece], names: &mut impl FnMut(&str)) {
 
 /// What a tap leads to can be another Fonso, and then its creature stands there, too.
 fn opened(opens: Option<&Opens>, names: &mut impl FnMut(&str)) {
-    if let Some(Opens::Fonso { id }) = opens {
+    if let Some(Opens::Fonso(id)) = opens {
         names(id);
     }
 }

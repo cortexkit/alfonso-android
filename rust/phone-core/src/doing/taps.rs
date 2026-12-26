@@ -91,6 +91,7 @@ pub(super) enum Out {
     Chat(phone_chat::Number),
     /// A call about a voice message.
     Voice(phone_voice::CallId),
+    Wake(FonsoId),
 }
 
 pub(super) struct Taps {
@@ -144,6 +145,15 @@ impl Taps {
         self.changes.resets()
     }
 
+    /// The questions that end with a tap that is under way.
+    pub fn settling(&self) -> impl Iterator<Item = &QuestionId> {
+        let settled = self.open.values().filter_map(|tap| tap.settles.as_ref());
+        settled.filter_map(|(key, _)| match key {
+            NeedsKey::Question(question) => Some(question),
+            NeedsKey::Approval(_) | NeedsKey::Feature(_) => None,
+        })
+    }
+
     /// The computers for which somebody waits.
     pub fn under_way(&self) -> impl Iterator<Item = Number> {
         self.open.values().map(|tap| tap.computer)
@@ -158,6 +168,22 @@ fn of_changes(now: Now) -> phone_changes::Now {
 }
 
 impl Doing {
+    /// The questions with an answer that may have arrived, by the command that carries it.
+    pub fn answers_on_their_way(&self) -> Vec<(QuestionId, CommandId)> {
+        self.taps
+            .open
+            .iter()
+            .filter_map(|(id, tap)| match (&tap.owner, &tap.settles) {
+                (Owner::Question(_, _), Some((NeedsKey::Question(question), _)))
+                    if tap.has_been_out =>
+                {
+                    Some((question.clone(), *id))
+                }
+                _ => None,
+            })
+            .collect()
+    }
+
     /// A tap of the app itself. `fonso` is the one that it's about, if there's one.
     pub fn tap(
         &mut self,
@@ -176,6 +202,7 @@ impl Doing {
         let Some(computer) = self.number_of(computer) else {
             return self.act(Do::Reply(id, End::Refused(Refused::NotPaired)));
         };
+        self.sleep_tapped(&tap, now);
         self.begins(id, Owner::App, computer, fonso, None);
         self.gives(id, computer, tap, Given::First, None, now);
     }
@@ -211,6 +238,7 @@ impl Doing {
 
     /// A tap of an open page.
     pub(super) fn page_taps(&mut self, tap: PageTap, now: Now) {
+        self.sleep_tapped(&tap.tap, now);
         self.begins(tap.id, tap.owner, tap.computer, tap.fonso, tap.settles);
         if let Some(open) = self.taps.open.get_mut(&tap.id) {
             open.photos = match tap.tap {
@@ -549,6 +577,7 @@ impl Doing {
         match self.taps.out.remove(&change) {
             None => {}
             Some(Out::Ticket(ticket)) => self.ticket_ended(ticket, end, now),
+            Some(Out::Wake(fonso)) => self.wake_ended(fonso, change, end),
             Some(Out::Voice(call)) => self.act(Do::TellVoice(VoiceNews::Ended(call, end))),
             Some(Out::Chat(number)) => self.act(Do::TellTheChat(end_of_change(number, end))),
             Some(Out::Signed(change)) => {

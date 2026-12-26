@@ -537,6 +537,9 @@ pub(crate) fn settled_by_the_list(
         // It has ended there. The person wanted that, whatever the reason.
         Shows::Refused(_) | Shows::NeverSeen | Shows::Unknown if !wants_words => {
             comes_true(held, id, now);
+            if *shows != Shows::NeverSeen {
+                held.stays_listed(now);
+            }
         }
         Shows::NeverSeen => {
             stops(held, Why::NotDelivered(None), now);

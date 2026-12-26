@@ -30,6 +30,9 @@ sealed interface VaultCode {
     /** The person has switched off that phones may use the vault. */
     data object PhoneAccessOff : VaultCode
 
+    /** The vault isn't ready to share keys or sign-ins. */
+    data object SyncNotReady : VaultCode
+
     /** Using saved passwords for programs is switched off. */
     data object LocalProgramsDisabled : VaultCode
 

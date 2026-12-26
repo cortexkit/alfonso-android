@@ -42,10 +42,14 @@ pub(crate) struct Beside<'a> {
     pub card: Option<&'a Drawn>,
     /// Peer routing metadata from the sent message's record.
     pub peer: Option<&'a PeerThread>,
-    /// The question of a card that went to another Fonso.
-    pub asked: Option<&'a str>,
     /// The list has only the beginning of a message of the person.
     pub is_cut: bool,
+    /// All its words were fetched separately from the list.
+    pub rest_was_read: bool,
+    /// The entry ended without the tool returning a result.
+    pub unanswered: bool,
+    /// The person can do nothing about a message in it.
+    pub is_only_read: bool,
 }
 
 /// The words of a row, of which it has one kind at most.
@@ -201,7 +205,7 @@ pub(crate) fn row(line: &Line, long: Long, beside: Beside) -> Option<Row> {
                 ..with_offers(
                     user,
                     &row.key,
-                    beside.is_cut,
+                    beside,
                     person(user, own, typed(), row.show_standing),
                 )
             }),
@@ -235,7 +239,7 @@ pub(crate) fn row(line: &Line, long: Long, beside: Beside) -> Option<Row> {
             Item::Message(arrival) => {
                 Says::BetweenFonsos(Box::new(letter(arrival, around, beside.peer)))
             }
-            Item::Ask(card) => Says::Question(question(card, beside.asked)),
+            Item::Ask(card) => Says::Question(question(card)),
             Item::AskReply(reply) => Says::Answer(Answer {
                 question: reply.ask.clone(),
                 words: reply
@@ -291,7 +295,7 @@ pub(crate) fn row(line: &Line, long: Long, beside: Beside) -> Option<Row> {
         },
         What::Entry(entry) => match &**entry {
             Entry::Call(one) => {
-                let mut call = call(one, around);
+                let mut call = call(one, around, beside.unanswered);
                 if let Some(drawn) = beside.card {
                     call.form = drawn.form;
                     call.card = card_beside(&call.state, drawn.card.as_ref());
@@ -374,7 +378,11 @@ fn person(user: &User, own: Option<&OwnRow>, text: String, shows_stands: bool) -
 
 /// The same with what can be done about a message of another device that couldn't be sent. The shared rules say what there is and in which
 /// order. They don't know what this phone lacks: the end of a long text, and the files.
-fn with_offers(user: &User, key: &str, is_cut: bool, person: Person) -> Person {
+fn with_offers(user: &User, key: &str, beside: Beside, person: Person) -> Person {
+    if beside.is_only_read {
+        return person;
+    }
+    let is_cut = beside.is_cut;
     let actions = user.sending.iter().flat_map(|sending| &sending.actions);
     let offers = actions.filter_map(|action| match action.does.as_ref()? {
         items::Does::TryAgain => (!is_cut && user.files.is_empty()).then_some(OnRefused::SendAgain),
@@ -383,7 +391,18 @@ fn with_offers(user: &User, key: &str, is_cut: bool, person: Person) -> Person {
         items::Does::Delete => Some(OnRefused::Delete),
         _ => None,
     });
-    let offers: Vec<_> = offers.collect();
+    let mut offers: Vec<_> = offers.collect();
+    // The shared renderer sees only the prefix in the entry. Once the rest has been read,
+    // Android can offer the actions that keep the words, if the message can be taken back.
+    if beside.rest_was_read
+        && !offers.contains(&OnRefused::Edit)
+        && let Some(before) = offers.iter().position(|offer| *offer == OnRefused::Delete)
+    {
+        offers.insert(before, OnRefused::Edit);
+        if user.files.is_empty() {
+            offers.insert(0, OnRefused::SendAgain);
+        }
+    }
     let id = entry_of(key, Kind::Person).filter(|_| !offers.is_empty());
     Person {
         id: id.map(MessageId::new),
@@ -496,6 +515,7 @@ pub(crate) fn call_of_input(
         cut_middle: own.cut_middle,
         state,
         failed,
+        unanswered: false,
         dropped: false,
         form: Form::plain(own.body.as_ref().map_or(0, |body| lines_of(&body.text))),
         card: None,
@@ -506,7 +526,7 @@ pub(crate) fn call_of_input(
     }
 }
 
-pub(crate) fn call(call: &SharedCall, around: &dyn Around) -> Call {
+pub(crate) fn call(call: &SharedCall, around: &dyn Around, unanswered: bool) -> Call {
     Call {
         sign: call.icon,
         title: call.title.clone(),
@@ -515,6 +535,7 @@ pub(crate) fn call(call: &SharedCall, around: &dyn Around) -> Call {
         cut_middle: call.cut_middle,
         state: state(call.trailing.as_ref()),
         failed: call.failed,
+        unanswered,
         dropped: call.dropped || call.stamped,
         form: Form::plain(below_a_call(call)),
         card: None,
@@ -575,12 +596,20 @@ fn letter(arrival: &Arrival, around: &dyn Around, sent: Option<&PeerThread>) -> 
     }
 }
 
-fn question(card: &AskCard, asked: Option<&str>) -> Question {
+fn question(card: &AskCard) -> Question {
+    let question = one_line(&card.question, Tags::None, &[]).text;
+    let heading = match card.stub {
+        true => AskCard {
+            question: question.clone(),
+            ..card.clone()
+        }
+        .stub_line(),
+        false => card.heading(),
+    };
     Question {
-        id: (card.opens.as_ref())
-            .map(|opens| opens.ask.clone())
-            .or_else(|| asked.map(str::to_owned)),
-        question: one_line(&card.question, Tags::None, &[]).text,
+        id: card.opens.as_ref().map(|opens| opens.ask.clone()),
+        heading,
+        question,
         is_earlier: card.stub,
         count: card.count.clone(),
         answers: card.answers.clone(),
@@ -616,5 +645,46 @@ fn picture(sent: &Sent) -> Picture {
             })
         }),
         note: sent.note.clone(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use alfonso_chat::ask_calls::Recipient;
+
+    use super::*;
+
+    /// All words are those of the rules that this app shares with the computer's (`alfonso_chat`).
+    #[test]
+    fn a_question_says_whom_the_fonso_asked() {
+        let card = |recipient: Option<Recipient>, open, stub| AskCard {
+            id: "call".into(),
+            opens: None,
+            wake_words: None,
+            recipient,
+            question: "Which **build**\nshall I take?".into(),
+            stub,
+            count: None,
+            answers: Vec::new(),
+            open,
+            stands: String::new(),
+        };
+        let ada = Recipient {
+            agent: Some("ada".into()),
+            name: Some("Ada".into()),
+        };
+        let heading = |card: &AskCard| question(card).heading;
+        assert_eq!(heading(&card(None, Some(true), false)), "Asks you");
+        assert_eq!(heading(&card(None, None, false)), "Asks you");
+        assert_eq!(heading(&card(None, Some(false), false)), "Asked you");
+        assert_eq!(
+            heading(&card(Some(ada.clone()), Some(false), false)),
+            "Asked Ada"
+        );
+        let earlier = question(&card(Some(ada), Some(false), true));
+        assert_eq!(earlier.question, "Which build shall I take?");
+        assert_eq!(earlier.heading, "Asked Ada: Which build shall I take?");
+        let earlier = question(&card(None, None, true));
+        assert_eq!(earlier.heading, "Asked you: Which build shall I take?");
     }
 }

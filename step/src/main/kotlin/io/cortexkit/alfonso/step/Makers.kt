@@ -15,7 +15,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.OnStep
 import io.cortexkit.alfonso.bridge.chat.CallState
 import io.cortexkit.alfonso.bridge.chat.DetailState
@@ -25,6 +29,7 @@ import io.cortexkit.alfonso.bridge.chat.Whole
 import io.cortexkit.alfonso.bridge.display.Opens
 import io.cortexkit.alfonso.bridge.display.PageCard
 import io.cortexkit.alfonso.bridge.display.Shows
+import io.cortexkit.alfonso.bridge.words.Target
 import io.cortexkit.alfonso.ui.CardPiece
 import io.cortexkit.alfonso.ui.End
 import io.cortexkit.alfonso.ui.Ground
@@ -44,7 +49,19 @@ import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.words.R
 import io.cortexkit.alfonso.words.StepWords
 import io.cortexkit.alfonso.written.BeforeLine
+import io.cortexkit.alfonso.written.Laid
 import io.cortexkit.alfonso.written.LineInCard
+import io.cortexkit.alfonso.written.OnWords
+import io.cortexkit.alfonso.written.OnePiece
+import io.cortexkit.alfonso.written.OpensWhat
+import io.cortexkit.alfonso.written.PeopleOf
+import io.cortexkit.alfonso.written.Piece
+import io.cortexkit.alfonso.written.Sides
+import io.cortexkit.alfonso.written.WordsLook
+import io.cortexkit.alfonso.written.WordsOnPage
+import io.cortexkit.alfonso.written.WrittenWords
+import io.cortexkit.alfonso.written.rememberLaid
+import io.cortexkit.alfonso.written.rememberWordsOnPage
 
 // The page that the maker of a tool has drawn, or that all of our apps have for a tool whose maker hasn't. Anybody can be a maker, so what stands here is shown and
 // does nothing: no address opens, nothing can be typed or sent, and a tap only copies, or leads to a page of the app that the app itself has offered. Its cards
@@ -69,17 +86,22 @@ internal class OfMaker(val step: ShownStep, val tree: Tree, val around: AroundSt
 /**
  * The page that a tool has for its calls, drawn by its maker or the same in all of our apps.
  *
+ * @param width how wide the sheet is. Null until that is known.
  * @param onDetails to the page that the app draws itself, with everything that went into the call and came out of it.
- * @return null while a very long page is still taken apart.
+ * @return null while a very long page is still taken apart, or its long texts are measured.
  */
 @Composable
 internal fun makersPage(
-    step: ShownStep, card: PageCard, about: String, page: PageState, around: AroundStep, does: (OnStep) -> Unit, goes: (ToStep) -> Unit, onDetails: () -> Unit,
+    step: ShownStep, card: PageCard, width: Dp?, about: String, page: PageState, around: AroundStep, does: (OnStep) -> Unit, goes: (ToStep) -> Unit, onDetails: () -> Unit,
 ): Pieces? {
     val plan = rememberPlan(card) ?: return null
     val tree = plan.tree
     val of = remember(step, tree, around, goes) { OfMaker(step, tree, around, goes) }
     val codes = remember(plan, about) { plan.codes.associate { it.at to ComingCode("$about ${it.at}", it.code) } }
+    val taps = remember(of) { tapsIn(of) }
+    val texts = HashMap<Int, LongWords>()
+    for (its in plan.longWords) key(its.at) { rememberLongWords(its, width, of)?.let { texts[its.at] = it } }
+    if (texts.size < plan.longWords.size) return null
     // Which of the folded texts somebody has opened, by what stands in them: their places can be others when the page of a running call goes on.
     var open by rememberSaveable(about) { mutableStateOf(emptyList<Int>()) }
     val pieces = Pieces()
@@ -93,6 +115,10 @@ internal fun makersPage(
             is Root.OfWords -> {
                 val name = nameOf(tree, root)
                 pieces.words(root, isOpen = root.beginning == null || name in open) { open = open + name }
+            }
+            is Root.OfWritten -> {
+                val name = nameOf(tree, root)
+                pieces.written(root, texts[root.at], of, isOpen = !root.folds || name in open, taps) { open = open + name }
             }
             is Root.OfRows -> pieces.rows(of, root)
             is Root.OfPrinting -> root.inner.forEach(::put)
@@ -165,7 +191,6 @@ private fun Pieces.lines(its: ComingCode, of: OfMaker, until: Int?, onOpen: () -
 
 private fun Pieces.words(its: Root.OfWords, isOpen: Boolean, onOpen: () -> Unit) {
     val pieces = if (isOpen) its.pieces else listOf(its.beginning.orEmpty())
-    // Markdown stands here as it was written: only the core can make blocks of it, and it gives none for a card.
     many(pieces.size, { "words ${its.at} $it" }, if (its.isCode) "code words" else "words") { nth ->
         val (isFirst, isLast) = (nth == 0) to (nth == pieces.lastIndex)
         if (its.isCode) CardPiece(isFirst, isLast, Ground.Plain) {
@@ -174,6 +199,58 @@ private fun Pieces.words(its: Root.OfWords, isOpen: Boolean, onOpen: () -> Unit)
     }
     if (!isOpen) showAll("words ${its.at} all", onOpen)
     StepWords.moreLines(its.leftOut)?.let { one("words ${its.at} more") { Note(say(it)) } }
+}
+
+/** A long text, measured. @property short so many of its pieces are its beginning. */
+private class LongWords(val laid: Laid, val on: WordsOnPage, val short: Int)
+
+/** Null until it's measured. When it becomes another text, the one before stays until then. */
+@Composable
+private fun rememberLongWords(its: Root.OfWritten, width: Dp?, of: OfMaker): LongWords? {
+    val on = rememberWordsOnPage(people = remember(of) { PeopleOf { of.face(it) } })
+    val laid = if (width == null) null else rememberLaid(its.written, width - BESIDE * 2, edge = BESIDE)
+    val high = with(LocalDensity.current) { SHORT.roundToPx() }
+    return remember(laid, on, high) { laid?.let { LongWords(it, on, beginning(it.pieces, high)) } }
+}
+
+/** So many of these pieces, from the first one on, are at least this high. */
+internal fun beginning(pieces: List<Piece>, high: Int): Int {
+    var seen = 0
+    val last = pieces.indexOfFirst { piece ->
+        seen += piece.above + piece.height
+        seen >= high
+    }
+    return if (last < 0) pieces.size else last + 1
+}
+
+/** The room at each side of words that stand on the page itself. */
+private val BESIDE = 20.dp
+
+/** About as high as [FOLDED] lines, and it grows with the letters. A piece ends only between two lines, so the beginning is a few lines longer. */
+private val SHORT = 170.sp
+
+/** @param long null for a text that is short enough to be measured where it's drawn. */
+private fun Pieces.written(its: Root.OfWritten, long: LongWords?, of: OfMaker, isOpen: Boolean, taps: (OnWords) -> Unit, onOpen: () -> Unit) {
+    if (long == null) one("words ${its.at}") {
+        Box(Modifier.padding(start = BESIDE, end = BESIDE, bottom = 12.dp)) { WrittenWords(its.written, WordsLook.Body, OpensWhat.WebOnly, remember(of) { PeopleOf { of.face(it) } }, does = taps) }
+    } else {
+        val pieces = long.laid.pieces
+        val seen = if (isOpen) pieces.size else long.short
+        many(seen, { "words ${its.at} ${pieces[it].key}" }, "written") { nth ->
+            Box(Modifier.padding(bottom = if (nth == seen - 1) 12.dp else 0.dp)) { OnePiece(long.laid, pieces[nth], long.on, sides = Sides(BESIDE, BESIDE), does = taps) }
+        }
+        if (seen < pieces.size) showAll("words ${its.at} all", onOpen)
+    }
+    StepWords.moreLines(its.leftOut)?.let { one("words ${its.at} more") { Note(say(it)) } }
+}
+
+/** What a tap in finished words does. A block is always whole here, and the core has no page for a diagram of a tool, so those two lead nowhere. */
+internal fun tapsIn(of: OfMaker): (OnWords) -> Unit = { what ->
+    when (what) {
+        is OnWords.Opens -> (what.target as? Target.Web)?.let { of.goes(ToStep.Web(it.address)) }
+        is OnWords.Fonso -> of.goes(ToStep.Fonso(FonsoId(what.id)))
+        is OnWords.ShowsAll, is OnWords.Diagram -> Unit
+    }
 }
 
 private fun Pieces.showAll(key: String, onOpen: () -> Unit) = one(key) { Box(Modifier.padding(start = 20.dp, bottom = 6.dp)) { TextLink(say(R.string.history_show_all), onOpen) } }

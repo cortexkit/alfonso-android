@@ -7,7 +7,7 @@ use std::sync::{Arc, OnceLock};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use phone_core::Report;
-use phone_join::{Answer, Event, Millis, Request, Secret};
+use phone_join::{Answer, Event, Millis, ProxyTrouble, Request, Secret};
 use reqwest::header::{
     ACCEPT, CONTENT_TYPE, DATE, HeaderMap, HeaderName, HeaderValue, RETRY_AFTER,
 };
@@ -113,24 +113,41 @@ impl Requests {
     }
 
     /// The answer, or `None` when there is none, when it's too long, or when it's no text.
-    async fn ask(&self, request: &Request) -> Option<Answer> {
-        let address = self.address(request.route.path())?;
+    async fn ask(&self, request: &Request) -> Result<Option<Answer>, ProxyTrouble> {
+        let (Some(client), Some(address)) = (self.client(), self.address(request.route.path()))
+        else {
+            return Ok(None);
+        };
+        if proxy::unusable_for(&address) {
+            return Err(proxy::trouble_for(
+                cortexkit_fed_client::control::Fault::Other,
+            ));
+        }
         let body = Bytes::from_owner(Wiped(request.body.clone()));
-        let response = (self.client()?.post(address))
+        let response = client
+            .post(address)
             .header(CONTENT_TYPE, "application/json")
             .header(ACCEPT, "application/json")
             .body(body)
             .send()
-            .await
-            .ok()?;
+            .await;
+        let response = match response {
+            Ok(response) => response,
+            Err(error) => {
+                return proxy::fault_of(&error)
+                    .map_or(Ok(None), |fault| Err(proxy::trouble_for(fault)));
+            }
+        };
         // At once: the body may take its time, and the service has looked at its clock before that.
         let clock_ahead = clock_ahead(response.headers(), SystemTime::now());
-        Some(Answer {
-            status: response.status().as_u16(),
-            retry_after: text(response.headers(), RETRY_AFTER).map(str::to_owned),
+        let status = response.status().as_u16();
+        let retry_after = text(response.headers(), RETRY_AFTER).map(str::to_owned);
+        Ok(read(response).await.map(|body| Answer {
+            status,
+            retry_after,
             clock_ahead,
-            body: read(response).await?,
-        })
+            body,
+        }))
     }
 }
 
@@ -159,9 +176,10 @@ pub(crate) fn begin(shared: &Arc<Shared>, request: Request) {
     shared.tasks.spawn(async move {
         let number = request.number;
         its.outlet
-            .tell(Report::Joining(match its.sends(&request).await {
-                Some(answer) => Event::Answered(number, answer),
-                None => Event::NotAnswered(number),
+            .tell(Report::Joining(match its.sends_sign_in(&request).await {
+                Ok(Some(answer)) => Event::Answered(number, answer),
+                Ok(None) => Event::NotAnswered(number),
+                Err(why) => Event::BlockedByProxy(number, why),
             }));
     });
 }
@@ -169,8 +187,16 @@ pub(crate) fn begin(shared: &Arc<Shared>, request: Request) {
 impl Shared {
     /// Sends a request of a sign-in, whichever one it is, and notes that.
     pub async fn sends(&self, request: &Request) -> Option<Answer> {
+        self.sends_sign_in(request).await.ok().flatten()
+    }
+
+    async fn sends_sign_in(&self, request: &Request) -> Result<Option<Answer>, ProxyTrouble> {
         let answer = self.requests.ask(request).await;
-        let status = answer.as_ref().map(|answer| answer.status);
+        let status = answer
+            .as_ref()
+            .ok()
+            .and_then(Option::as_ref)
+            .map(|answer| answer.status);
         let line = JoiningLine::Asked(request.route.path(), status);
         self.note(Line::Joining(line));
         answer

@@ -4,7 +4,7 @@ e7ff00fa85f46b1f66c54ca269dd001cf9ecf1a472c9564af3984362765fa002  key-deposit-v1
 b00ab46ec3cdb12311ee9401f1bc8c569e210221f0c7df05234fa92c773fd0c9  key-deposit-v1/openai.json
 cb07ad4038fe8f0eb440b2f164262916c26debc1ca92e08c922d76853247e8df  login-provider-note-v1/login-providers.json
 abf632d8c62182b7492b0fd0a8c27b7ec195eea6d184208b81f8ec5277d47395  made-up/waiting-and-reason-v1.json
-6ff5b3426f1c213390cddfc5931b6ba87526c30bba9d3e275e2edf5e98a564f7  manage-this-computer-only-v1/samples.json
+c7796670ca38823e09ae1bc4f296df46ff7f7fe9c8e71a5f2f28c96bace0c8ae  manage-this-computer-only-v1/samples.json
 c5fb1d13ba3f3aeb83d1073662c0cf79e5a79c32787f2dd4b33ec4a9d2682cd4  multi-host/secret-deposit-v2.json
 dd88a8891f753b97816a51e282603e1e5bc7725ac534708bfae18e7e33559357  multi-host/secret-list-v2.json
 b3f1654c562518ab86a775a1a123049827cb6db7027114db47b5db7b65e06a21  multi-host/secret-scope-match-v1.json

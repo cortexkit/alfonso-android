@@ -1,6 +1,6 @@
 //! What stands in the list.
 
-use phone_panel::{Event, ListIs, Listed, Name, OnPanel, Speed, WhyEmpty, read_models};
+use phone_panel::{Event, ListIs, Listed, ModelsWhy, Name, OnPanel, Speed, read_models};
 
 use crate::phone::{Phone, choice, models};
 
@@ -189,12 +189,12 @@ fn a_list_that_is_still_to_come_is_read_every_ten_seconds_while_its_open() {
     let mut phone = Phone::new();
     phone.opens(crate::phone::MOSS, 1);
     phone.says_details(&choice("sol", None, None));
-    phone.says_none(WhyEmpty::Pending);
+    phone.says_none(ModelsWhy::Pending);
     let why = |phone: &Phone| match phone.page().list.is {
         ListIs::NothingToChoose(its) => its.map(|its| (its.why, its.program.to_string())),
         is => panic!("{is:?}"),
     };
-    let pending = Some((WhyEmpty::Pending, "OpenCode 2".to_owned()));
+    let pending = Some((ModelsWhy::Pending, "OpenCode 2".to_owned()));
     assert_eq!(
         (why(&phone), phone.panel.wake_at()),
         (pending.clone(), None)
@@ -211,15 +211,15 @@ fn a_list_that_is_still_to_come_is_read_every_ten_seconds_while_its_open() {
     assert_eq!(why(&phone), pending);
     phone.now += 10_000;
     phone.hears(Event::Tick);
-    phone.says_none(WhyEmpty::Pending);
+    phone.says_none(ModelsWhy::Pending);
     phone.hears(Event::InFront(false));
     assert_eq!(phone.panel.wake_at(), None);
     phone.hears(Event::InFront(true));
     phone.now += 10_000;
     phone.hears(Event::Tick);
     // Now waiting doesn't help any more.
-    phone.says_none(WhyEmpty::NoLoginFits);
-    let no_login = Some((WhyEmpty::NoLoginFits, "OpenCode 2".to_owned()));
+    phone.says_none(ModelsWhy::NoLoginFits);
+    let no_login = Some((ModelsWhy::NoLoginFits, "OpenCode 2".to_owned()));
     assert_eq!((why(&phone), phone.panel.wake_at()), (no_login, None));
     phone.now += 100_000;
     phone.hears(Event::Tick);

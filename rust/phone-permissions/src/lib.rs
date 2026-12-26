@@ -141,7 +141,7 @@ pub use join::names;
 pub use json::Unexpected;
 pub use list::{ListedMailRules, listed_mail_rules};
 pub use mail::{HeldMailRule, MailAccount, MailTerms, is_mail_address, saved_mail_rules};
-pub use ordered::{Became, revoke_became, revoke_params};
+pub use ordered::{Became, CannotRevokeAll, revoke_all_params, revoke_became, revoke_params};
 pub use permissions::{Ask, AskId, Call, CallId, Came, Computer, Fonso, Permissions, Taken};
 pub use rows::*;
 pub use sheet::{

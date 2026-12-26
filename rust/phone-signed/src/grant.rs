@@ -10,6 +10,7 @@ use crate::{
     hidden::hides,
     json::Json,
     permission::{Holder, Permission, SubjectKind, VaultRequest},
+    statement,
     vault::{self, PART, Shown},
 };
 
@@ -196,7 +197,7 @@ fn note_hidden_characters(frame: &mut Frame<'_>) {
     }
 }
 
-/// One permission in up to three lengths, and perhaps the vault's own two.
+/// One permission in up to three lengths, and perhaps those that only the vault itself gives.
 ///
 /// The page shows the thing once for all choices. So they have to agree in everything but the length, the times, the ids and
 /// whether workers may, too.
@@ -277,16 +278,17 @@ fn alternatives(frame: &mut Frame<'_>, grant: &Json, place: &Place) -> Read {
             .map(|record| record.issued_at_ms)
             .max()
             .unwrap_or(0);
+        // Two hours that begin at different moments would read the same.
+        let is_hour = |offer: &Offer| matches!(offer.choice.lasts, Some(Lasts::Hour { .. }));
+        if durations.contains(&Duration::Hour) && offers.iter().any(is_hour) {
+            return Err(OnlyNo::Contradiction("local_choices"));
+        }
         for duration in durations {
             all_offers.push(Offer {
                 option: duration.as_str().to_owned(),
                 choice: Choice {
                     id: duration.as_str().to_owned(),
-                    lasts: Some(if duration == Duration::Once {
-                        Lasts::Once
-                    } else {
-                        Lasts::Day
-                    }),
+                    lasts: statement::lasts(duration),
                     workers: Some(false),
                     reach: Reach::OnlyVault {
                         vault: request.vault.clone(),
@@ -353,21 +355,25 @@ fn take_workers(permission: &mut Permission) -> Option<bool> {
 
 type Local = Option<(VaultRequest, Vec<Duration>, StatementSet)>;
 
-/// The vault's own two lengths, if the card offers them.
+/// The lengths that the vault gives by itself, if the card offers any: once, an hour and a day, each from the yes on.
 fn local(grant: &Json, entries: &[(Entry, Served)]) -> Result<Local, OnlyNo> {
     let (choices, statement) = match (grant.member("local_choices"), grant.member(PART)) {
         (None, None) => return Ok(None),
         (Some(choices), Some(statement)) => (choices, statement),
         _ => return Err(OnlyNo::Contradiction("local_choices")),
     };
-    let durations: Option<Vec<Duration>> = (choices.list().unwrap_or_default().iter())
+    let named: Option<Vec<Duration>> = (choices.list().unwrap_or_default().iter())
         .map(|word| vault::length(word.text()?))
         .collect();
-    let mut durations = durations.ok_or(OnlyNo::Unreadable("local_choices"))?;
-    if !matches!(durations.as_slice(), [_] | [_, _]) || durations.first() == durations.get(1) {
+    let named = named.ok_or(OnlyNo::Unreadable("local_choices"))?;
+    // The narrowest first, whatever the card's order is.
+    let durations: Vec<Duration> = vault::LENGTHS
+        .into_iter()
+        .filter(|duration| named.contains(duration))
+        .collect();
+    if durations.is_empty() || durations.len() != named.len() {
         return Err(OnlyNo::Unreadable("local_choices"));
     }
-    durations.sort_by_key(|duration| *duration != Duration::Once);
     let encoded = statement.text().ok_or(OnlyNo::Unreadable(PART))?;
     // The request names one secret. A card with several can't mean them all.
     let [row] = entries[0].0.payload.rows() else {

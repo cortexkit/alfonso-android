@@ -211,6 +211,26 @@ fn shown(page: &Page) -> String {
 
 // The key at the computers
 
+#[test]
+fn a_saved_key_can_be_allowed_five_hours_after_it_was_requested() {
+    let mut world = computers(1);
+    let fonso = world.truth.hire(0);
+    world.truth.guards.real = world.real();
+    let id =
+        world
+            .truth
+            .file_signed_with_wait(0, 0, &fonso, Sort::SavedKeys(1), Some(24 * 60 * MINUTE));
+    world.tell_truth();
+    world.run(5 * 60 * MINUTE);
+    world.open_approval(0, &id);
+    world.run(5 * SECOND);
+    world.allows_and_signs();
+    assert!(world.is_allowed_by_us());
+    let envelope = world.truth.guards.only_vault_envelope(0);
+    let issued = envelope["issued_at_ms"].as_i64().unwrap();
+    assert_eq!(envelope["grant_expires_at_ms"], issued + 10 * MINUTE);
+}
+
 /// Nobody is asked for anything: the phone makes its key and tells each computer and its vault once.
 #[test]
 fn the_key_is_made_and_registered_by_itself() {

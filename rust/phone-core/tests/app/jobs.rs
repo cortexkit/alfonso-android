@@ -20,10 +20,12 @@ use crate::writing::{ends_well, moves, writing};
 const KIB: u64 = 1024;
 
 /// Everything that a job may change on a computer.
-const LEAVES: [&str; 12] = [
+const LEAVES: [&str; 13] = [
     // A message and its files, and taking one back that waits there.
     "session.enqueue_user_message",
     "session.chat_take_back",
+    // A wake belongs to the message, not to a tap that might get repeated.
+    "dnd.clear",
     "upload.begin",
     "upload.chunk",
     "upload.finish",
@@ -147,6 +149,31 @@ fn wrote_in_the_subway(computers: usize, case: u64) -> World {
     world.is_swiped_away();
     world.change_network(0);
     world
+}
+
+#[test]
+fn a_message_wakes_a_fonso_from_the_closed_app() {
+    let mut world = writing(1, 1, 13);
+    let key = (0, world.writer.fonsos[0].clone());
+    world.lose_network();
+    world.run(SECOND);
+    world.sends(0, "I'm late".into(), Vec::new());
+    world.run(SECOND);
+    assert!(world.writer.handoffs.is_empty());
+    world.is_swiped_away();
+    world.change_truth(|truth| {
+        truth.asked.asleep.insert(key.clone(), vec!["person"]);
+    });
+    world.change_network(0);
+    world.a_job(None);
+    assert_eq!(world.arrived(), 1);
+    assert!(
+        world.truth.asked.asleep[&key].is_empty(),
+        "{:?}; {:?}",
+        world.writer.handoffs,
+        world.read_in
+    );
+    assert_eq!(world.tally.operations.get("dnd.clear"), Some(&1));
 }
 
 /// Whoever is in a hurry swipes the app away at once, and then nobody is there who could tell what waits when the half minute is over.
@@ -474,7 +501,7 @@ fn where_nothing_can_leave_a_job_is_over_at_once() {
     let took = world.a_job(None);
     assert!(took < 5 * SECOND, "{took} ms");
     let stage = world.screens.app.as_ref().map(|app| app.stage.clone());
-    assert!(matches!(stage, Some(Stage::CantOpen(_))));
+    assert!(matches!(stage, Some(Stage::CantOpen { .. })));
     assert_eq!(world.arrived(), 0);
 }
 

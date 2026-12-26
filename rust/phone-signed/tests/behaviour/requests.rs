@@ -2,7 +2,7 @@
 
 use phone_signed::{
     ApprovalKey, CantSign, Choice, Facts, Lasts, Named, NoAnswer, NothingOn, OnlyNo, Pairing, Part,
-    Reach, SecretUse, SignedCard, SignsAs, TimeState, Vault, VaultCall, VaultFirst,
+    PublicKey, Reach, SecretUse, SignedCard, SignsAs, TimeState, Vault, VaultCall, VaultFirst,
 };
 use serde_json::{Value, json};
 
@@ -263,6 +263,48 @@ fn cards_of_a_new_computer_are_answered_as_recorded() {
     let card = signed(&sample("secret-use-fleet-statements-v1/v4-get.json")["reply"]["result"]);
     let params = &no.pointer("/answer/params").unwrap_or(&no["params"]);
     assert_eq!(card.decline().unwrap(), without_features(params));
+}
+
+/// The vault asks and waits for a whole day. The yes counts from its own moment and not from the card's.
+#[test]
+fn a_yes_hours_after_the_card_is_what_the_vault_has_recorded() {
+    let recorded = sample("secret-card-day-v1/cases.json");
+    let cases = recorded["cases"].as_array().unwrap();
+    assert_eq!(cases.len(), 3);
+    for case in cases {
+        let name = &case["case"];
+        let filed = &case["filing"];
+        let asks = &filed["params"]["secret_use"]["items"];
+        let mut card = use_card(asks.as_array().unwrap());
+        card["createdAtMs"] = filed["at_ms"].clone();
+        let card = signed(&card);
+        assert_eq!(card.only_no(), [], "{name}");
+        let ends = case["statement"]["request_expires_at_ms"].as_i64().unwrap();
+        assert_eq!(card.ends_at_ms(), Some(ends), "{name}");
+        let answer = &case["answer"];
+        let envelope = &answer["envelope"];
+        let key = PublicKey::new(&decode(&answer["approval_public_key_b64url"])).unwrap();
+        let length = envelope["duration"].as_str().unwrap();
+        let yes = answer["at_ms"].as_i64().unwrap();
+        let made = card.prepare(length, bare(key.fingerprint()), at(yes));
+        let made = made.unwrap_or_else(|why| panic!("{name}: {why:?}"));
+        assert_eq!(
+            made.bytes(),
+            decode(&answer["envelope_b64url"]),
+            "{name}: {envelope}"
+        );
+        let sent = made.answer(&decode(&answer["signature_b64url"]), &key);
+        assert_eq!(
+            sent.unwrap()["envelope_b64url"],
+            answer["envelope_b64url"],
+            "{name}"
+        );
+        let late = card.prepare(length, bare(key.fingerprint()), at(ends));
+        assert!(
+            matches!(late, Err(CantSign::Time(TimeState::RequestOver))),
+            "{name}"
+        );
+    }
 }
 
 /// The vault's name belongs to the id beside it. Another id contradicts what is signed, and none only leaves the vault without a name.
@@ -768,20 +810,56 @@ fn a_yes_names_a_time_that_the_vault_takes() {
     let key = Phone::new(7).key();
     let [first, login, _] = three();
     let hour = 60 * MINUTE;
-    let access = signed(&card_of_statement(&statement(&says("vault-access-grant"))));
-    let install = |name: &str| signed(&card_of_statement(&statement(&says(name))));
+    let access = card_of_statement(&statement(&says("vault-access-grant")));
+    let install = |name: &str| card_of_statement(&statement(&says(name)));
+    let asks = |all: &[Value]| {
+        let items: Vec<Value> = all.iter().map(|one| item(&statement(one))).collect();
+        use_card(&items)
+    };
+    let made = |mut card: Value, at: Value| {
+        card["createdAtMs"] = at;
+        card
+    };
+    let at_once = |card: Value| made(card, ISSUED.into());
     let end = ISSUED + 10 * MINUTE;
-    // The card, the yes, the first moment that the vault takes and the end.
+    let one = || asks(std::slice::from_ref(&first));
+    let for_a_day = with(
+        &says("use-v4-api-key"),
+        &[("request_expires_at_ms", (ISSUED + 24 * hour).into())],
+    );
+    // The card, the yes, the first moment that is taken for the request's beginning, and the end.
     for (card, choice, from, until) in [
-        (card(std::slice::from_ref(&first)), "once", ISSUED, end),
-        (card(&[says("use-v4-api-key")]), "once", ISSUED, end),
-        (card(&[says("local-v1-sudo")]), "once", ISSUED, end),
-        (install("flow-v1-api-key"), "allow", end - 24 * hour, end),
+        (at_once(one()), "once", ISSUED, end),
+        (
+            at_once(asks(&[says("use-v4-api-key")])),
+            "once",
+            ISSUED,
+            end,
+        ),
+        (at_once(asks(&[says("local-v1-sudo")])), "once", ISSUED, end),
+        (at_once(install("flow-v1-api-key")), "allow", ISSUED, end),
+        (at_once(access), "allow", ISSUED, ISSUED + hour),
+        // A request can wait for a whole day.
+        (
+            at_once(asks(std::slice::from_ref(&for_a_day))),
+            "once",
+            ISSUED,
+            ISSUED + 24 * hour,
+        ),
+        // Without a word of the card, or with one that can't be right, it can be as old as a day.
         (install("flow-connect-v2"), "allow", end - 24 * hour, end),
-        (access, "allow", ISSUED, ISSUED + hour),
-        // Two of different age: from the younger one's start to the older one's end.
-        (card(&[first, login]), "once", ISSUED, ISSUED + 5 * MINUTE),
+        (one(), "once", end - 24 * hour, end),
+        (made(one(), "soon".into()), "once", end - 24 * hour, end),
+        (made(one(), 0.into()), "once", end - 24 * hour, end),
+        // Two of different age end with the older one.
+        (
+            at_once(asks(&[first.clone(), login])),
+            "once",
+            ISSUED,
+            ISSUED + 5 * MINUTE,
+        ),
     ] {
+        let card = signed(&card);
         let state = |ms: i64| card.timing(choice, at(ms)).unwrap().state;
         let issued = |ms: i64| {
             let made = card.prepare(choice, by(&key), at(ms))?;

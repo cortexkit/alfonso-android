@@ -86,6 +86,16 @@ pub(crate) fn read_answer(body: &[u8]) -> Result<Answer, Unexpected> {
     if members.is_true("unchanged") {
         return Ok(Answer::Unchanged { version });
     }
+    let modules = modules(&members)?
+        .into_iter()
+        .map(|(name, entry)| module(&entry, name))
+        .collect();
+    Ok(Answer::Whole { version, modules })
+}
+
+type Modules<'a> = Vec<(Arc<str>, Members<'a>)>;
+
+fn modules<'a>(members: &Members<'a>) -> Result<Modules<'a>, Unexpected> {
     let sent = (members.list("modules"))
         .ok_or_else(|| Unexpected::new("the list `modules` is missing or not a list"))?;
     if sent.len() > limits::MODULES {
@@ -102,9 +112,32 @@ pub(crate) fn read_answer(body: &[u8]) -> Result<Answer, Unexpected> {
         if !names.insert(name.clone()) {
             return Err(Unexpected::new("`modules` names a module twice"));
         }
-        modules.push(module(&entry, name));
+        modules.push((name, entry));
     }
-    Ok(Answer::Whole { version, modules })
+    Ok(modules)
+}
+
+/// A fresh, complete list of a module's grants, before the screen parser folds rows with the same id together.
+pub(crate) fn listed_grants<'a>(body: &'a [u8], name: &str) -> Option<Vec<&'a RawValue>> {
+    let members = Members::of_answer(body).ok()?;
+    if members.is_true("unchanged") {
+        return None;
+    }
+    let entry = modules(&members)
+        .ok()?
+        .into_iter()
+        .find(|(id, _)| **id == *name);
+    let Some((_, entry)) = entry else {
+        return Some(Vec::new());
+    };
+    if entry.text("status").as_deref() != Some("ok")
+        || (entry.has("incomplete") && !entry.is_false("incomplete"))
+    {
+        return None;
+    }
+    entry
+        .list("grants")
+        .filter(|rows| rows.len() <= limits::ROWS)
 }
 
 fn module(entry: &Members<'_>, id: Arc<str>) -> Sent {

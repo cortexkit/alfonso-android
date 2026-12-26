@@ -258,8 +258,18 @@ class WordsTest {
         )
         assertEquals("Didn’t reach Juniper | Juniper was restarting and didn’t come back in time.", post(State.Stopped(Why.NotDelivered("runner_unavailable"), null, 0), fonso))
         val chat = To.Chat(io.cortexkit.alfonso.bridge.outbox.Address(ComputerKey("k"), "broca", "s"), null)
-        val vault = Awaits("runner", "credential_vault_unavailable", now, now + 5 * MINUTE, null)
+        val vault = Awaits("runner", "credential_vault_unavailable", now, now + 5 * MINUTE, null, null)
         assertEquals("The Credential Vault on studio can’t be reached right now. Your message will start when it’s back.", post(State.Taken(vault), chat))
+        assertEquals(
+            "This waits until Juniper wakes up.",
+            post(State.Taken(vault.copy(withoutEnd = io.cortexkit.alfonso.bridge.outbox.WithoutEnd.Asleep)), fonso),
+        )
+        val restoring = ForNow.Restoring(io.cortexkit.alfonso.bridge.outbox.NotBack.NeedsFolder, "/work/handout")
+        val held = vault.copy(withoutEnd = io.cortexkit.alfonso.bridge.outbox.WithoutEnd.Refusal(restoring))
+        assertEquals(
+            "Waiting for this chat to come back | This chat comes back once its folder is chosen on this computer. It was “/work/handout”.",
+            post(State.Taken(held), fonso),
+        )
         assertEquals(
             "Didn’t reach the Fonso | The Credential Vault on studio couldn’t be reached in time. Nothing ran. Send again sends the same words as a new message.",
             post(State.Stopped(Why.NotDelivered("credential_vault_unavailable"), null, 0), chat),

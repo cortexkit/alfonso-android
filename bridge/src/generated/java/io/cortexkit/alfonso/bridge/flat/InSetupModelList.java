@@ -34,16 +34,17 @@ public final class InSetupModelList extends Table {
   public io.cortexkit.alfonso.bridge.flat.InSetupModel.Vector modelsVector() { return modelsVector(new io.cortexkit.alfonso.bridge.flat.InSetupModel.Vector()); }
   public io.cortexkit.alfonso.bridge.flat.InSetupModel.Vector modelsVector(io.cortexkit.alfonso.bridge.flat.InSetupModel.Vector obj) { int o = __offset(6); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public boolean modelsSame() { int o = __offset(8); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public int why() { int o = __offset(10); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InProgramsModelsWhy why() { return why(new io.cortexkit.alfonso.bridge.flat.InProgramsModelsWhy()); }
+  public io.cortexkit.alfonso.bridge.flat.InProgramsModelsWhy why(io.cortexkit.alfonso.bridge.flat.InProgramsModelsWhy obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInSetupModelList(FlatBufferBuilder builder,
       int variant,
       int modelsOffset,
       boolean modelsSame,
-      int why) {
+      int whyOffset) {
     builder.startTable(4);
+    InSetupModelList.addWhy(builder, whyOffset);
     InSetupModelList.addModels(builder, modelsOffset);
-    InSetupModelList.addWhy(builder, why);
     InSetupModelList.addModelsSame(builder, modelsSame);
     InSetupModelList.addVariant(builder, variant);
     return InSetupModelList.endInSetupModelList(builder);
@@ -55,7 +56,7 @@ public final class InSetupModelList extends Table {
   public static int createModelsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startModelsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addModelsSame(FlatBufferBuilder builder, boolean modelsSame) { builder.addBoolean(2, modelsSame, false); }
-  public static void addWhy(FlatBufferBuilder builder, int why) { builder.addByte(3, (byte) why, (byte) 0); }
+  public static void addWhy(FlatBufferBuilder builder, int whyOffset) { builder.addOffset(3, whyOffset, 0); }
   public static int endInSetupModelList(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

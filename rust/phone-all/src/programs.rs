@@ -7,7 +7,7 @@
 use std::sync::Arc;
 
 use phone_feature::{
-    Call, Change, ComputerId, ComputerKey, ComputerName, Event, Facts, Failure, Feature,
+    Call, Change, Computer, ComputerId, ComputerKey, ComputerName, Event, Facts, Failure, Feature,
     LONGEST_CHECK, Lane, Millis, Now, Numbers, Offer, Order, PageNumber, Random, Session, Tap,
     TapEnd,
 };
@@ -19,6 +19,15 @@ use phone_wire::services::THALAMUS;
 
 const STATUS: &str = "harness.status";
 const INSTALL: &str = "harness.install";
+
+pub(crate) fn offers_on(its: &Computer) -> Option<Offers> {
+    let [status, install] = [STATUS, INSTALL].map(|operation| its.offers.of(THALAMUS, operation));
+    // As long as one of them isn't known, the rules would take it for a no.
+    (status != Offer::NotKnownYet && install != Offer::NotKnownYet).then_some(Offers {
+        status: status == Offer::Yes,
+        install: install == Offer::Yes,
+    })
+}
 
 type Orders = Vec<Order<OpenPrograms, ProgramsPage>>;
 
@@ -231,15 +240,8 @@ impl Programs {
                 });
                 (known.session, known.offers) = (its.session, None);
             }
-            let [status, install] =
-                [STATUS, INSTALL].map(|operation| its.offers.of(THALAMUS, operation));
-            // As long as one of them isn't known, the rules would take it for a no.
-            if status == Offer::NotKnownYet || install == Offer::NotKnownYet {
+            let Some(offers) = offers_on(its) else {
                 continue;
-            }
-            let offers = Offers {
-                status: status == Offer::Yes,
-                install: install == Offer::Yes,
             };
             if its.session.is_some() && known.offers != Some(offers) {
                 news.push(Its::Offers(known.key.clone(), offers));

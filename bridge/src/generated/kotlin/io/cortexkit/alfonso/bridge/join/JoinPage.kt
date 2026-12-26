@@ -42,8 +42,8 @@ sealed interface Page {
 
     /** The sign-in is done, and the phone joins the account. */
     data class Joining(
-        /** The account couldn't be reached. The person can try again, or go back. */
-        val noConnection: Boolean,
+        /** Why the account couldn't be reached. The person can try again, or go back. */
+        val trouble: Trouble?,
     ) : Page
 
     /** Another device of the account has to approve this phone. */
@@ -332,6 +332,9 @@ sealed interface Trouble {
     /** The account couldn't be reached. */
     data object NoConnection : Trouble
 
+    /** The proxy prevented the phone from reaching the account. */
+    data class Proxy(val why: ProxyTrouble) : Trouble
+
     /**
      * The answer about the code from the mail was lost, and the second try found the code used up or too old. So it may
      * have been right, and nobody knows. Only a new one helps.
@@ -364,6 +367,21 @@ sealed interface Trouble {
      * The service takes no calls from an app this old any more: "This version of Alfonso is too old. Please update it."
      */
     data object AppTooOld : Trouble
+}
+
+/** What is wrong with the proxy of the network. */
+enum class ProxyTrouble {
+    /** It can't be reached or says nothing, or it can't be trusted itself. */
+    NoAnswer,
+
+    /** It answers, and doesn't let the phone through to the account's service. */
+    Refuses,
+
+    /** It wants a name and a password, and has none or not the right ones. */
+    WantsSignIn,
+
+    /** The proxy address or protocol can't be used. */
+    CannotBeUsed,
 }
 
 /** Why the account doesn't take this phone, or doesn't keep it. */

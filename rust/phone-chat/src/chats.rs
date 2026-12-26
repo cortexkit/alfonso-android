@@ -22,7 +22,6 @@ use alfonso_chat::list::wire;
 use alfonso_chat::list::words::{is_forbidden, is_gone, trouble};
 use alfonso_chat::rows::ending::run_ending;
 use alfonso_chat::rows::items::{Item, Party};
-use alfonso_chat::rows::tools::AskTo;
 use alfonso_chat::transcript::{FallbackRound, Key as ChatKey, NextModel, computer_label};
 use chat_outbox::{MessageId, TakingBack};
 use serde_json::Value;
@@ -31,8 +30,8 @@ use crate::behind::Behind;
 use crate::cards::{Drawing, News};
 use crate::carrier::{Came, Carrier};
 use crate::events::{
-    Address, Aim, ComputerId, Event, Goal, Kept, Level, Life, Millis, Now, Number, Order, Output,
-    OwnMessage, PageId, RefusedElsewhere, Shown, ToColor, Unknown,
+    Address, Aim, ComputerId, Event, Goal, Kept, Level, Life, Millis, Now, Number, OfAWork, Order,
+    Output, OwnMessage, PageId, RefusedElsewhere, Shown, ToColor, Unknown,
 };
 use crate::facts::{Edge, Facts, Looking, Shows, Stops};
 use crate::known::Known;
@@ -140,6 +139,15 @@ pub struct Chats {
     drawn: Option<Millis>,
 }
 
+/// A page that the person opens.
+struct Opening {
+    page: PageId,
+    work: Option<OfAWork>,
+    at: Option<Address>,
+    level: Level,
+    aim: Aim,
+}
+
 /// What the shared rules want to know of a page beside its list.
 struct Around<'a> {
     setting: Setting,
@@ -175,6 +183,10 @@ impl Outside for Around<'_> {
 
     fn standing(&self, ask: &str) -> alfonso_chat::ask_calls::Standing {
         self.known.standing(ask)
+    }
+
+    fn over(&self, ask: &str) {
+        self.known.over(ask);
     }
 
     fn mark(&self, message: &str) -> Option<&alfonso_chat::context::MessageState> {
@@ -276,7 +288,32 @@ impl Chats {
                 at,
                 level,
                 aim,
-            } => self.open(page, at, level, aim, now, out),
+            } => {
+                let opening = Opening {
+                    page,
+                    work: None,
+                    at,
+                    level,
+                    aim,
+                };
+                self.open(opening, now, out);
+            }
+            Event::OpenWork {
+                page,
+                work,
+                at,
+                level,
+                aim,
+            } => {
+                let opening = Opening {
+                    page,
+                    work: Some(work),
+                    at: Some(at),
+                    level,
+                    aim,
+                };
+                self.open(opening, now, out);
+            }
             Event::Covered(is_covered) => self.is_covered = is_covered,
             Event::Left => {
                 self.is_covered = false;
@@ -304,6 +341,9 @@ impl Chats {
                 if let Some(news) = self.drawing.answer(number, &result, &mut turn) {
                     return self.takes_cards(news);
                 }
+                if let Some(others) = (self.known.questions).answer(number, &result, &mut turn) {
+                    return self.questions_stand_otherwise(&others, now);
+                }
                 for page in &mut self.pages {
                     if page.mine.answer(number, &result, &mut turn) {
                         return self.draw_soon(now);
@@ -320,6 +360,9 @@ impl Chats {
                 }
                 if let Some(news) = self.drawing.too_slow(number, &mut turn) {
                     return self.takes_cards(news);
+                }
+                if let Some(others) = self.known.questions.too_slow(number, &mut turn) {
+                    return self.questions_stand_otherwise(&others, now);
                 }
                 for page in &mut self.pages {
                     if page.mine.too_slow(number, &mut turn) {
@@ -401,7 +444,7 @@ impl Chats {
             Event::TakesBack { page, key } => {
                 let Self { pages, lists, .. } = self;
                 let page = pages.iter_mut().find(|its| *its.id == *page);
-                if let Some(page) = page
+                if let Some(page) = page.filter(|its| its.work.is_none())
                     && let Some(held) = held(lists, page.sheet.as_ref())
                     && let Some(id) = entry_of(&key, Kind::Person)
                 {
@@ -425,13 +468,10 @@ impl Chats {
                 }
                 self.behind.is_told_names(&self.known);
             }
-            Event::Asks(asks) => {
-                let asks = asks.into_iter().filter_map(|(ask, standing)| {
-                    let is_new = self.known.ask(ask.clone(), standing);
-                    is_new.then_some(ask)
-                });
-                let new: Vec<String> = asks.collect();
-                self.heard(About::Standing, &new);
+            Event::Waiting(waiting) => {
+                let mut turn = turn!(self, now, out);
+                let others = self.known.questions.wait(waiting, &mut turn);
+                self.heard(About::Standing, &others);
             }
             Event::Called(names) => {
                 for (name, fonso) in names {
@@ -447,6 +487,16 @@ impl Chats {
             Event::WorksOn { page, repository } => {
                 if let Some(page) = self.page(&page) {
                     page.list.works_on(repository);
+                }
+            }
+            Event::Works { page, works } => {
+                if let Some(page) = self.page(&page) {
+                    page.known_works = works;
+                }
+            }
+            Event::StillAsleep { page, still_asleep } => {
+                if let Some(page) = self.page(&page) {
+                    page.facts.still_asleep = still_asleep;
                 }
             }
             Event::CardsFound(found) => self.drawing.begins(found, &mut turn!(self, now, out)),
@@ -472,8 +522,9 @@ impl Chats {
                 }
             }
             Event::Search(act) => {
-                if let Some(page) = &self.shown {
-                    self.behind.search(act, page, &mut turn!(self, now, out));
+                let page = shown(&self.pages, self.shown.as_ref());
+                if let Some(page) = page.filter(|page| page.work.is_none()) {
+                    (self.behind).search(act, &page.id, &mut turn!(self, now, out));
                 }
             }
             Event::Lost(page) => {
@@ -498,6 +549,7 @@ impl Chats {
                 // What is open over the chat closes its calls while the computer is still known.
                 self.look_behind(now, out);
                 (self.drawing).session(computer, false, &mut turn!(self, now, out));
+                self.known.questions.session(computer);
                 self.computers.remove(&computer);
             }
             Event::Tick => self.tick(now, out),
@@ -526,6 +578,7 @@ impl Chats {
         self.look_at_the_link(now, out);
         self.look_after_own(now, out);
         self.look_after_cards(now, out);
+        self.look_after_questions(now, out);
         self.look_behind(now, out);
         let missing = self.known.take_missing();
         if let Some(page) = &self.shown {
@@ -535,6 +588,10 @@ impl Chats {
                 if self.asked_outside.insert(unknown.clone()) {
                     out.unknown.push((page.clone(), unknown));
                 }
+            }
+            let is_of_a_fonso = self.shown_page().is_some_and(|page| page.work.is_none());
+            if self.behind.wants_the_works() && is_of_a_fonso {
+                out.unknown.push((page.clone(), Unknown::Works));
             }
         }
         let lists = &self.lists;
@@ -576,9 +633,11 @@ impl Chats {
             if output.draw {
                 if let Some(page) = page {
                     page.revision_of_list += 1;
+                    if page.work.is_none() {
+                        let at = now.display + KEPT_EVERY;
+                        self.keep_at.entry(chat.clone()).or_insert(at);
+                    }
                 }
-                let at = now.display + KEPT_EVERY;
-                self.keep_at.entry(chat.clone()).or_insert(at);
                 self.draw_soon(now);
             }
             found.extend(output.found.map(|found| (chat, found)));
@@ -651,15 +710,14 @@ impl Chats {
         self.pages.iter_mut().find(|its| *its.id == *page)
     }
 
-    fn open(
-        &mut self,
-        page: PageId,
-        at: Option<Address>,
-        level: Level,
-        aim: Aim,
-        now: Now,
-        out: &mut Output,
-    ) {
+    fn open(&mut self, opening: Opening, now: Now, out: &mut Output) {
+        let Opening {
+            page,
+            work,
+            at,
+            level,
+            aim,
+        } = opening;
         self.is_covered = false;
         self.behind.close(&mut turn!(self, now, out));
         if let Some(before) = self.shown.replace(page.clone())
@@ -674,6 +732,14 @@ impl Chats {
         {
             self.let_go(oldest, now, out);
         }
+        // A work can have been done in the very session of its Fonso. What comes for a session goes to one page, so there's only one of it.
+        if let (Some(_), Some(at)) = (&work, &at) {
+            let chat = key_of(at);
+            let is_other = |its: &Page| its.id != page && its.has(&chat);
+            if let Some(other) = self.pages.iter().position(is_other) {
+                self.ends(other, now, out);
+            }
+        }
         let held = self.pages.iter().position(|its| its.id == page);
         if let Some(held) = held {
             // The shown one is the last.
@@ -683,7 +749,7 @@ impl Chats {
         } else {
             let left = self.left.remove(&page);
             let left = left.filter(|left| now.display.saturating_sub(left.since) < PLACE_STAYS);
-            let mut its = Page::new(page.clone(), level, aim, left);
+            let mut its = Page::new(page.clone(), work, level, aim, left);
             for (name, fonso) in &self.called {
                 its.list.is_called(name, fonso.clone());
             }
@@ -713,7 +779,9 @@ impl Chats {
         if let Some(chat) = closes {
             self.drawing.closes(chat, &mut turn!(self, now, out));
         }
+        self.known.questions.rest(&mut turn!(self, now, out));
         let Some(page) = self.page(page) else { return };
+        let id = page.id.clone();
         page.leave(now.display);
         page.may_be_back();
         let sheets: Vec<Sheet> = page.sheets().cloned().collect();
@@ -722,6 +790,29 @@ impl Chats {
             self.keep(&sheet.key, out);
             self.puts_away(&sheet, now, out);
         }
+        self.ends_a_transcript(&id, now, out);
+    }
+
+    /// A transcript that nobody looks at any more has no watch and takes no room. The chats of Fonsos stay followed for a while, but each of them
+    /// has hundreds of works.
+    fn ends_a_transcript(&mut self, page: &PageId, now: Now, out: &mut Output) {
+        let is_it = |its: &Page| its.id == *page && its.work.is_some();
+        if let Some(place) = self.pages.iter().position(is_it) {
+            self.ends(place, now, out);
+        }
+    }
+
+    /// Lets go of the page at this place of the list, and of everything that is held and open for it.
+    fn ends(&mut self, place: usize, now: Now, out: &mut Output) {
+        let sheets = self.pages[place].sheets();
+        let chats: Vec<ChatKey> = sheets.map(|sheet| sheet.key.clone()).collect();
+        for chat in chats {
+            // The lists forget without a word, so whatever is open for this one is closed first.
+            let did = self.tells_of_the_way(&chat, false, now);
+            self.does(did, now, out);
+            self.lists.forget(&chat);
+        }
+        self.let_go(place, now, out);
     }
 
     /// Nobody draws this any more. What it shows stays as it is.
@@ -784,6 +875,11 @@ impl Chats {
                 its.coming = None;
                 its.begin();
             }
+        } else if is_shown && its.work.is_some() {
+            // Nothing of a transcript is ever kept, so there's nothing to wait for.
+            let number = turn.number();
+            its.loading = Some(number);
+            self.loaded(number, None, now, out);
         } else if is_shown {
             let number = turn.number();
             its.loading = Some(number);
@@ -1106,6 +1202,7 @@ impl Chats {
         let mut turn = turn!(self, now, out);
         self.behind.session(computer, at.as_ref(), &mut turn);
         let news = self.drawing.session(computer, session.is_some(), &mut turn);
+        self.known.questions.session(computer);
         let mut chats = Vec::new();
         for page in &mut self.pages {
             if page.at.as_ref().and_then(|at| at.computer) == Some(computer) {
@@ -1149,6 +1246,7 @@ impl Chats {
         }
         self.behind.back(&mut turn!(self, now, out));
         self.drawing.back(&mut turn!(self, now, out));
+        self.known.questions.rest(&mut turn!(self, now, out));
         if !std::mem::replace(&mut self.is_in_front, false) {
             return;
         }
@@ -1174,6 +1272,7 @@ impl Chats {
             return;
         }
         let page = self.pages.iter().find(|page| page.has(chat));
+        let page = page.filter(|page| page.work.is_none());
         let Some((page, at)) = page.and_then(|page| Some((page, page.at.clone()?))) else {
             return;
         };
@@ -1246,6 +1345,38 @@ impl Chats {
         }
     }
 
+    /* ------------------------------------------------------- the questions */
+
+    /// Reads how the questions stand that the rows on the screen name, as far as nobody has said it.
+    fn look_after_questions(&mut self, now: Now, out: &mut Output) {
+        if !self.is_in_front || self.is_covered {
+            return;
+        }
+        let Some(page) = shown(&self.pages, self.shown.as_ref()) else {
+            return;
+        };
+        // For a moment a page can still draw the chat that its Fonso has left. Its questions are kept where that one was.
+        let sheet = page.sheet.as_ref();
+        let at = page.at.as_ref();
+        let at = at.filter(|at| sheet.is_some_and(|sheet| sheet.key == key_of(at)));
+        if let Some(at) = at
+            && let Some(computer) = at.computer
+            && self.known.questions.can_read(computer)
+        {
+            let on_screen = page.questions_in_sight();
+            let mut turn = turn!(self, now, out);
+            self.known.questions.read(on_screen, at, &mut turn);
+        }
+    }
+
+    /// The rows that name these questions are made anew, at the pace of the page.
+    fn questions_stand_otherwise(&mut self, questions: &[String], now: Now) {
+        if !questions.is_empty() {
+            self.heard(About::Standing, questions);
+            self.draw_soon(now);
+        }
+    }
+
     /* ---------------------------------------------------- after each event */
 
     fn heard(&mut self, about: About, of: &[String]) {
@@ -1296,19 +1427,26 @@ impl Chats {
             let mut anew = others.contains(&page.id);
             let Some(sheet) = page.sheet.clone() else {
                 page.facts = Facts {
+                    whose: page.facts.whose.clone(),
                     level: page.facts.level,
                     looking: page.looking,
+                    still_asleep: page.facts.still_asleep,
                     ..Facts::default()
                 };
                 continue;
             };
             let drawn = screens.of(sheet.screen);
-            let hidden = page
-                .mine
-                .hidden(held(lists, Some(&sheet)), settled, page.is_sure);
-            page.list.set_given_up(hidden);
-            let deletes = page.mine.deletes(held(lists, Some(&sheet)), page.is_sure);
-            page.list.set_deletes(deletes);
+            if page.work.is_none() {
+                let hidden = page
+                    .mine
+                    .hidden(held(lists, Some(&sheet)), settled, page.is_sure);
+                page.list.set_given_up(hidden);
+                let deletes = page.mine.deletes(held(lists, Some(&sheet)), page.is_sure);
+                page.list.set_deletes(deletes);
+                let whole = held(lists, Some(&sheet)).map(|held| page.mine.rest.whole_ones(held));
+                let whole = whole.into_iter().flatten().map(|id| own::key_of(&id));
+                page.list.set_whole(whole.collect());
+            }
             if let Some(drawn) = drawn {
                 anew |= passed.moved.contains(&sheet.screen);
                 // A stretch around an entry can have grown together with the chat's end, or its entry has gone and another one
@@ -1364,14 +1502,18 @@ impl Chats {
             );
             let facts = Facts {
                 thinks,
-                shows: shows(has_rows, drawn, why.or(program)),
+                still_asleep: page.facts.still_asleep,
+                shows: match page.is_out_of_reach() {
+                    true => Shows::Closed(Why::NotPaired),
+                    false => shows(has_rows, drawn, why.or(program)),
+                },
                 not_answering,
                 taking_in: stands.is_some_and(|stands| stands.intake),
                 host_unknown: stands.is_some_and(|stands| stands.host_unknown),
                 above: drawn.map(|drawn| drawn.shown().above()).unwrap_or_default(),
                 below: drawn.map(|drawn| drawn.shown().below()).unwrap_or_default(),
                 works,
-                stops: (stands.filter(|_| is_known))
+                stops: (stands.filter(|_| is_known && page.work.is_none()))
                     .and_then(Stands::stoppable)
                     .map(|run| Stops {
                         harness: sheet.key.0.clone(),
@@ -1384,7 +1526,8 @@ impl Chats {
             };
             let draft = draft(lists, screens, Some(&sheet));
             page.set_facts(facts, stands, draft, now);
-            let steers = stands.filter(|_| page.is_sure).map(Stands::takes_steer);
+            let steers = stands.filter(|_| page.is_sure && page.work.is_none());
+            let steers = steers.map(Stands::takes_steer);
             if let Some(steers) = steers
                 && page.steers != Some(steers)
             {
@@ -1435,18 +1578,21 @@ impl Chats {
         for page in pages.iter().filter(|page| page.is_shown()) {
             for sheet in page.sheets() {
                 let speaker = known.speaker(&page.id).to_owned();
+                let is_of_a_fonso = page.work.is_none();
                 let beside = Around {
                     setting: Setting {
                         addressee: Party::Alfonso {
                             name: speaker.clone(),
-                            id: Some(page.id.to_string()),
+                            // The page of a transcript has an id that means nothing to anybody else.
+                            id: is_of_a_fonso.then(|| page.id.to_string()),
                         },
                         waits_for: speaker.clone(),
                         // This is about the messages of other devices. Those of this phone say what its outbox says.
-                        takes_back: true,
+                        takes_back: is_of_a_fonso,
                         speaker,
-                        ask_to: AskTo::Person,
-                        ask_cards: true,
+                        ask_to: known.ask_to(page.work.as_ref()),
+                        // A question that a worker has asked its Fonso can't be answered by the person.
+                        ask_cards: is_of_a_fonso,
                         call_cards: true,
                         names_commands: true,
                         prompts: false,
@@ -1519,8 +1665,10 @@ impl Chats {
     /// Tells the outbox what the chats say of its messages, and asks for those of which they say nothing.
     fn look_after_own(&mut self, now: Now, out: &mut Output) {
         let mut has_lost_one = false;
+        let is_seen = self.is_in_front && !self.is_covered;
         let mut turn = turn!(self, now, out);
-        for page in self.pages.iter_mut().filter(|page| page.is_sure) {
+        let of_fonsos = self.pages.iter_mut().filter(|page| page.work.is_none());
+        for page in of_fonsos.filter(|page| page.is_sure) {
             let Some(at) = &page.at else { continue };
             let chat = key_of(at);
             let Some(held) = self.lists.of(&chat).map(Follow::held) else {
@@ -1541,6 +1689,14 @@ impl Chats {
             }
             let is_whole = own::is_whole(held);
             page.mine.ask(held, is_whole, &self.settled, at, &mut turn);
+            if is_seen && page.is_shown() {
+                // The outbox has all words of its own messages.
+                let is_own = |id: &str| page.mine.messages().any(|its| its.id.as_str() == id);
+                let cut = page.cut_in_sight().into_iter();
+                let cut: Vec<String> = cut.filter(|id| !is_own(id)).map(str::to_owned).collect();
+                let cut: Vec<&str> = cut.iter().map(String::as_str).collect();
+                page.mine.rest.read(&cut, held, at, &mut turn);
+            }
         }
         if has_lost_one {
             self.draw_soon(now);
@@ -1592,10 +1748,20 @@ impl Chats {
             self.behind.has_no_cards();
             return false;
         };
+        let words = page
+            .filter(|_| self.behind.step.is_some())
+            .map(|page| page.list.word_context());
+        // What two Fonsos have written to each other is a page of these two, and somebody who only works for one has none.
+        let nobody = Arc::default();
+        let is_of_a_fonso = page.is_some_and(|page| page.work.is_none());
+        let fonsos = if is_of_a_fonso { &self.fonsos } else { &nobody };
+        let no_works = Arc::default();
         let around = AroundAStep {
             chat: &chat,
-            fonsos: &self.fonsos,
+            fonsos,
+            works: page.map_or(&no_works, |page| &page.known_works),
             names: self.known.names(),
+            words: words.as_ref(),
             zone: self.zone,
         };
         let events = self.behind.tells_of_card(around, source, zone_name);
@@ -1654,6 +1820,7 @@ impl Chats {
         }
         let mut turn = turn!(self, now, out);
         self.behind.tick(&mut turn);
+        self.known.questions.tick(&mut turn);
         let news = self.drawing.tick(&mut turn);
         self.takes_cards(news);
         let mut turn = turn!(self, now, out);
@@ -1698,6 +1865,7 @@ impl Chats {
             .chain(self.carrier.wake_at())
             .chain(self.behind.wake_at())
             .chain(self.drawing.wake_at())
+            .chain(shown.and_then(|_| self.known.questions.wake_at()))
             .chain(self.stands_still_at().map(|(_, at)| at))
             .min()
     }
@@ -1808,9 +1976,17 @@ impl Chats {
     /// The model that the next message in the shown chat would use, and the one that answers for it at the moment, if another one does.
     /// `None` as long as the chat hasn't said it.
     pub fn next_model(&self) -> Option<(&NextModel, Option<&FallbackRound>)> {
-        let sheet = self.shown_page()?.sheet.as_ref()?;
+        let page = self.shown_page().filter(|page| page.work.is_none())?;
+        let sheet = page.sheet.as_ref()?;
         let stands = self.screens.now(&sheet.key)?;
         Some((stands.model.as_ref()?, stands.fallback.as_ref()))
+    }
+
+    /// The model that the Fonso of the shown page answers with next, as its computer says it now. A kept copy can be from yesterday, and
+    /// says nothing here.
+    pub fn answers_with(&self) -> Option<&NextModel> {
+        self.shown_page().filter(|page| page.facts.is_current)?;
+        self.next_model().map(|(model, _)| model)
     }
 
     /// Whether the search is open. While a chat has nothing yet, not even its place, none can be opened over it.
@@ -1829,23 +2005,24 @@ impl Chats {
     }
 
     /// A message of another device that couldn't be sent, as the shown page has it, for what the person wants to do about it. `None` when
-    /// it isn't one like that, or when the page has only the beginning of its words.
+    /// it isn't one like that, or as long as only the beginning of its words is here. The rest comes by itself while its row is on the screen.
     pub fn refused_elsewhere(&self, id: &MessageId) -> Option<RefusedElsewhere> {
-        let page = self.shown_page()?;
+        let page = self.shown_page().filter(|page| page.work.is_none())?;
         if page.mine.messages().any(|own| own.id == *id) {
             return None;
         }
         let sheet = page.sheet.as_ref()?;
         let entry = held(&self.lists, Some(sheet))?.entry(id.as_str())?;
-        if entry.kind != Kind::Person || entry.state != State::Refused || is_cut(entry) {
+        if entry.kind != Kind::Person || entry.state != State::Refused {
             return None;
         }
+        let text = match is_cut(entry) {
+            true => page.mine.rest.whole(entry),
+            false => entry.text(),
+        };
         let parts = entry.content.get("parts").and_then(Value::as_array);
         Some(RefusedElsewhere {
-            text: entry
-                .text()
-                .filter(|text| !text.trim().is_empty())?
-                .to_owned(),
+            text: text.filter(|text| !text.trim().is_empty())?.to_owned(),
             has_files: parts.is_some_and(|parts| parts.iter().any(|part| part["type"] == "file")),
             written: entry.at_ms,
             at: page.at.clone().filter(|at| key_of(at) == sheet.key),
@@ -2016,6 +2193,8 @@ fn source<'a>(
         parts: drawn.map(|drawn| drawn.shown().making().parts()),
         at: page.at.as_ref(),
         speaker: known.speaker(&page.id),
+        work: page.work.as_ref(),
+        known,
         now,
         zone,
     })

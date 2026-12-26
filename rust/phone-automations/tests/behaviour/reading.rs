@@ -33,6 +33,17 @@ fn how_it_stands_is_the_first_that_fits() {
     let waits = |more: Value| with(with(flow("a"), json!({"state": "pending_approval"})), more);
     let by_owner = json!({"disabled": {"by": "owner", "reason": "Paused by agent"}});
     let moved = json!({"disabled": {"by": "owner", "reason": "moved_pending_approval"}});
+    // Recorded ones stand in `flows-phone-v1-moved`. They have the state of one that was never approved.
+    let by_move = |reason: Value| {
+        with(
+            paused("a"),
+            json!({"disabled": {"by": "move", "reason": reason}}),
+        )
+    };
+    let sentence = "Its tool isn\u{2019}t on this computer yet. Install it, then turn this on.";
+    let after_move = |says: &str| Standing::AfterMove {
+        says: TheirWords(says.into()),
+    };
     let juniper = || Some(FonsoId::from("juniper"));
     for (row, standing) in [
         (
@@ -47,6 +58,28 @@ fn how_it_stands_is_the_first_that_fits() {
         (
             with(with(paused("a"), moved), failed()),
             Standing::WaitsAfterMove,
+        ),
+        (
+            by_move(json!("moved_pending_approval")),
+            Standing::WaitsAfterMove,
+        ),
+        (by_move(json!(sentence)), after_move(sentence)),
+        (
+            by_move(json!(format!("a\u{202e}b\n{}", "x".repeat(3_000)))),
+            after_move(&format!("a b {}…", "x".repeat(1_996))),
+        ),
+        (by_move(Value::Null), Standing::Paused { by: None }),
+        (
+            waits(json!({"disabled": {"by": "move", "reason": "moved_pending_approval"}})),
+            Standing::WaitsAfterMove,
+        ),
+        (
+            waits(json!({"disabled": {"by": "move", "reason": sentence}})),
+            after_move(sentence),
+        ),
+        (
+            waits(json!({"waiting_on": "keys", "disabled": {"by": "move", "reason": sentence}})),
+            Standing::WaitsForKey,
         ),
         (waits(failed()), Standing::WaitsForApproval),
         (waits(json!({"waiting_on": "keys"})), Standing::WaitsForKey),
@@ -240,7 +273,20 @@ fn a_schedule_is_told_only_when_all_of_it_is_understood() {
             FiresOn::AsItSays,
         ),
         (
-            json!({"repeats": true, "schedule": {"cron": "*/5 * * * *"}}),
+            json!({"repeats": true, "schedule": {"cron": "0 9 * * 1", "tz": "Europe/Madrid"}}),
+            FiresOn::Weekly {
+                day: Weekday::Monday,
+                hour: 9,
+                minute: 0,
+                zone: text("Europe/Madrid"),
+            },
+        ),
+        (
+            json!({"repeats": true, "schedule": {"cron": "*/15 * * * *", "tz": "Europe/Madrid"}}),
+            FiresOn::Every { seconds: 900 },
+        ),
+        (
+            json!({"repeats": true, "schedule": {"cron": "0 9 * * 1,3"}}),
             FiresOn::AsItSays,
         ),
         (

@@ -455,7 +455,15 @@ impl Chat {
                 "unsent" => "refused",
                 other => other,
             };
-            let mut content = json!({"text": its.text, "parts": its.parts, "acceptedAtMs": BEGAN});
+            let shown = self
+                .sends
+                .shows_at_most
+                .filter(|most| *most < its.text.len());
+            let text = &its.text[..shown.unwrap_or(its.text.len())];
+            let mut content = json!({"text": text, "parts": its.parts, "acceptedAtMs": BEGAN});
+            if shown.is_some() {
+                content["length"] = its.text.len().into();
+            }
             if its.state == "unsent" {
                 content["reason"] = "runner_unavailable".into();
                 content["endedAtMs"] = (BEGAN + 1_000).into();
@@ -508,6 +516,11 @@ impl Chat {
                 let key = part["callKey"].as_str().unwrap_or_default();
                 if self.has_cards {
                     self.names_its_card(&mut entry.content);
+                }
+                if let Some(completion) = self.completions.get(key) {
+                    entry
+                        .content
+                        .insert("completion".into(), completion.clone());
                 }
                 if let Some(record) = self.records.get(key) {
                     entry.content.insert("record".into(), record.clone());

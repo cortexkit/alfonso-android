@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use serde_json::Value;
 
-pub use phone_wire::WhyEmpty;
+pub use phone_programs::ModelsWhy;
 
 /// A model that can be chosen, in the words of the computer.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -29,7 +29,7 @@ pub struct Listed {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Empty {
     /// Why.
-    pub why: WhyEmpty,
+    pub why: ModelsWhy,
     /// What people call the program that runs the Fonso.
     pub program: Arc<str>,
 }

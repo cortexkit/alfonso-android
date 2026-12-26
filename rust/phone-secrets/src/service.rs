@@ -185,6 +185,7 @@ fn read(raw: &RawValue, provider: &str) -> Option<Described> {
         mode: String,
         key_url: Option<String>,
         note: Option<String>,
+        media_choice: Option<serde_json::Value>,
         fields: Option<Vec<FieldWire>>,
     }
     #[derive(Deserialize)]
@@ -237,6 +238,11 @@ fn read(raw: &RawValue, provider: &str) -> Option<Described> {
                 .map(Into::into),
             // It's never cut: half a sentence about what happens to somebody's data can say the opposite.
             note: one.note.and_then(|note| text(&note, usize::MAX)),
+            media_choice: one
+                .media_choice
+                .as_ref()
+                .and_then(serde_json::Value::as_bool)
+                == Some(true),
         },
         fields,
     })

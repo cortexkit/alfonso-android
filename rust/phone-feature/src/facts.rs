@@ -361,6 +361,23 @@ impl Offers {
         }
     }
 
+    /// The computer has said everything. What isn't in the list it doesn't offer.
+    pub fn is_settled(&self) -> bool {
+        self.is_settled
+    }
+
+    /// Whether it offers all of these. One that it surely doesn't is enough for [`Offer::No`].
+    pub fn all_of(&self, needed: &[(&str, &str)]) -> Offer {
+        let each = || (needed.iter()).map(|(service, operation)| self.of(service, operation));
+        if each().any(|its| its == Offer::No) {
+            Offer::No
+        } else if each().all(|its| its == Offer::Yes) {
+            Offer::Yes
+        } else {
+            Offer::NotKnownYet
+        }
+    }
+
     /// Only a whole list can establish that a way into the app is unavailable.
     pub fn missing_parts(&self) -> Vec<Part> {
         if !self.is_settled {

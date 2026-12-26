@@ -85,7 +85,7 @@ class WorkTest : ScreenTest() {
     }
 
     private fun call(state: CallState, took: String = "") =
-        row("c1", Says.Call(Call(Sign.Terminal, "Check the page size", "", code = false, cutMiddle = false, state, failed = false, dropped = false, null, took, 0, Form(Below.Nothing), null, "call_1")))
+        row("c1", Says.Call(Call(Sign.Terminal, "Check the page size", "", code = false, cutMiddle = false, state, failed = false, unanswered = false, dropped = false, null, took, 0, Form(Below.Nothing), null, "call_1")))
 
     @Test
     fun `a new message composes and measures itself, and nothing else`() {
@@ -125,7 +125,7 @@ class WorkTest : ScreenTest() {
             mainClock.advanceTimeBy(1_050)
             waitForIdle()
         }
-        val running = Says.Call(Call(Sign.Terminal, "Check the page size", "", code = false, cutMiddle = false, CallState.Runs, failed = false, dropped = false, null, "", now - 1_500, Form(Below.Nothing), null, "call_1"))
+        val running = Says.Call(Call(Sign.Terminal, "Check the page size", "", code = false, cutMiddle = false, CallState.Runs, failed = false, unanswered = false, dropped = false, null, "", now - 1_500, Form(Below.Nothing), null, "call_1"))
         Counts.now = counts
         runs(many(6) + row("c1", running)) {
             fun shows(time: String) = onNodeWithText(time, useUnmergedTree = true).assertExists(time)
@@ -181,7 +181,7 @@ class WorkTest : ScreenTest() {
     fun `a stretch that is opened stays below the finger`() {
         fun line(open: Boolean) = row("s1", Says.Stretch(Stretch(listOf("Read 3 files"), 0, "", null, null, open)))
         val below = many(3, first = 200)
-        val calls = List(6) { row("c$it", Says.Call(Call(Sign.FileText, "File $it", "", code = false, cutMiddle = false, CallState.Over, failed = false, dropped = false, null, "", 0, Form(Below.Nothing), null, "call_$it")), if (it == 0) Above.UnderLine else Above.SameBlock, "s1") }
+        val calls = List(6) { row("c$it", Says.Call(Call(Sign.FileText, "File $it", "", code = false, cutMiddle = false, CallState.Over, failed = false, unanswered = false, dropped = false, null, "", 0, Form(Below.Nothing), null, "call_$it")), if (it == 0) Above.UnderLine else Above.SameBlock, "s1") }
         var page by mutableStateOf(Shown(many(20) + line(open = false) + below))
         screen({ Chat(page, does = { if (it is OnChatPage.Chat && it.what is OnChat.Folds) page = Shown(many(20) + line(open = true) + calls + below) }) }) {
             val before = onNodeWithText("Read 3 files").fetchSemanticsNode().positionInRoot.y

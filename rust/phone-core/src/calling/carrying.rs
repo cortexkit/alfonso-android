@@ -1,7 +1,7 @@
 //! The loop's part: what the person, Android, the storage and the driver say goes to [`Calling`], and what it wants done goes out.
 
 use phone_call::{NEEDED, NEEDED_FOR_GOOGLE, Now};
-use phone_feature::{Offer, Offers};
+use phone_feature::Offer;
 use phone_store::{Error, KeptCallEnd};
 use phone_views::{ComputerKey, Runs};
 
@@ -36,19 +36,6 @@ fn now_of(time: Time) -> Now {
         steady: time.steady,
         real: time.real,
     }
-}
-
-/// Whether a computer offers all of these, if anybody can say it yet.
-fn offers_all(offers: &Offers, needed: &[(&str, &str)]) -> Option<bool> {
-    let all = || {
-        needed
-            .iter()
-            .map(|(service, name)| offers.of(service, name))
-    };
-    if all().any(|its| its == Offer::No) {
-        return Some(false);
-    }
-    all().all(|its| its == Offer::Yes).then_some(true)
 }
 
 impl Work {
@@ -162,8 +149,12 @@ impl Work {
                 let session = its.session.map(|session| session.0);
                 let offers = self.features.offered_in(session).offers;
                 Offered {
-                    calls: offers_all(&offers, &NEEDED) == Some(true),
-                    google: offers_all(&offers, &NEEDED_FOR_GOOGLE),
+                    calls: offers.all_of(&NEEDED) == Offer::Yes,
+                    google: match offers.all_of(&NEEDED_FOR_GOOGLE) {
+                        Offer::Yes => Some(true),
+                        Offer::No => Some(false),
+                        Offer::NotKnownYet => None,
+                    },
                 }
             };
             SeenComputer {

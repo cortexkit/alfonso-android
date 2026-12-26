@@ -99,12 +99,12 @@ fn fill(phone: &mut Phone) {
     let removed = phone.hear("retraction", "c1", &ended);
     assert!(matches!(removed, Action::Remove { .. }));
 
-    phone.pair(LAPTOP, Some(OTHER_MACHINE), &[SECOND]);
+    phone.pair(LAPTOP, Some(OTHER_MACHINE), &[LAPTOP_SIGNER]);
     let text = with(
         &question("of the laptop", 5, "Where?"),
         json!({"machineId": OTHER_MACHINE}),
     );
-    shown(phone.get(&signed(SECOND, "delivery", "of the laptop", &text)));
+    shown(phone.get(&signed(LAPTOP_SIGNER, "delivery", "of the laptop", &text)));
     (phone.alerts.forget_computer(&computer(LAPTOP), PAIRING)).unwrap();
 }
 
@@ -219,8 +219,8 @@ fn a_file_of_version_1_opens_with_everything_in_it() {
     assert_eq!(left.len(), 1);
     // The pairing with the other computer is over, and nothing from it comes in any more.
     let key = SenderKey {
-        id: &SECOND.id(),
-        public_key: SECOND.public,
+        id: &LAPTOP_SIGNER.id(),
+        public_key: LAPTOP_SIGNER.public,
     };
     let late = put(alerts, LAPTOP, None, &[key]);
     assert_eq!(late, Err(KeysRefused::OldPairing));

@@ -16,6 +16,9 @@ use crate::{
     statement::{ends_at_ms, unreadable},
 };
 
+/// What the vault gives by itself beside a permission, the narrowest first. The lasting one is a signed permission there.
+pub(crate) const LENGTHS: [Duration; 3] = [Duration::Once, Duration::Hour, Duration::Session];
+
 /// What the one row of the card says, in its signed words.
 pub(crate) struct Shown<'a> {
     pub agent_id: &'a str,
@@ -87,9 +90,9 @@ fn written(destination: &Destination) -> Value {
     }
 }
 
-/// The two lengths that such a card can offer. The longer ones are permissions of their own.
+/// One of the lengths that such a card can offer. The lasting ones are permissions of their own.
 pub(crate) fn length(word: &str) -> Option<Duration> {
-    [Duration::Once, Duration::Session]
+    LENGTHS
         .into_iter()
         .find(|duration| duration.as_str() == word)
 }

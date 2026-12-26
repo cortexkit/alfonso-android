@@ -152,6 +152,7 @@ impl One<'_> {
                 body,
                 origin: words::LinkOrigin::default(),
             })),
+            recipient: None,
             question: question.to_owned(),
             stub: false,
             count: None,

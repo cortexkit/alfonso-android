@@ -1,7 +1,7 @@
-sheet “submit_result”  0,64 360x756
+sheet “Submitted the result”  0,64 360x756
 button “Close”  18,92 44x44
-heading “submit_result”  77,99 137.3x30
-    77,99 137.3x30 submit_result
+heading “Submitted the result”  77,99 205.7x30
+    77,99 205.7x30 Submitted the result
 text “2:05 PM · Took 1.2 s”  22,146 226.7x34.7
     22,146 226.7x34.7 2:05 PM · Took 1.2 s
 text “Completed”  20,205.7 121.7x34.7
@@ -11,8 +11,7 @@ text “Confidence 95 · Commit: ae245ba9”  20,252.3 320x69.3
 heading “Notes, NOTES, 1 note”  22,349.7 168x35.3
     22,349.7 92.3x35.3 NOTES
     120.3,349.7 69.7x35.3 1 note
-text “Only the **coast** was checked.”  20,393 320x80.7
-    20,393 320x80.7 in 2 lines Only the **coast** was checked.
+text “Only the coast was checked.”  20,393 320x80.7
 heading “Changed files, CHANGED FILES”  22,501.7 224x35.3
     22,501.7 224x35.3 CHANGED FILES
 text “station.rs, src”  16,545 328x89

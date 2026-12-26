@@ -2,7 +2,7 @@
 
 use serde_json::{Value, json};
 
-use crate::desk::Desk;
+use crate::desk::{BIRCH, Desk};
 use crate::phone::{PAGE, line, settled};
 use phone_chat::{CallState, Event, Level, PeerThread, Row, Says, Tone, Window};
 
@@ -19,6 +19,10 @@ fn plays(answers: &[Value]) -> Vec<Row> {
 }
 
 fn plays_at(answers: &[Value], level: Level) -> Vec<Row> {
+    play_on_desk(answers, level).chats.rows()
+}
+
+fn play_on_desk(answers: &[Value], level: Level) -> Desk {
     let mut desk = Desk::before_the_opening("ses", "one");
     if level != Level::Everything {
         desk.give(Event::Shows {
@@ -26,6 +30,10 @@ fn plays_at(answers: &[Value], level: Level) -> Vec<Row> {
             level,
         });
     }
+    play_on(desk, answers)
+}
+
+fn play_on(mut desk: Desk, answers: &[Value]) -> Desk {
     let (number, _) = desk.take("session.chat_watch");
     for (nth, answer) in answers.iter().enumerate() {
         // The first answer of a watch stands in a member of its own, and a notice doesn't.
@@ -37,7 +45,7 @@ fn plays_at(answers: &[Value], level: Level) -> Vec<Row> {
     let (whole, current) = desk.chats.rows_from_the_top().expect("a page");
     assert!(current);
     assert_eq!(settled(&desk.chats.rows()), settled(&whole));
-    desk.chats.rows()
+    desk
 }
 
 #[test]
@@ -360,6 +368,10 @@ fn recorded_unanswered_calls_never_add_to_the_failed_count() {
             calls().filter(|call| call.failed).count(),
             expected_failed as usize
         );
+        assert_eq!(
+            calls().filter(|call| call.unanswered).count(),
+            expected_unanswered
+        );
         assert_eq!(calls().filter(|call| {
             matches!(&call.state, CallState::Ended(remark)
                 if remark.tone == Tone::Quiet && matches!(remark.text.as_str(), "Not run" | "Stopped"))
@@ -372,14 +384,138 @@ fn recorded_unanswered_calls_never_add_to_the_failed_count() {
         .iter()
         .find(|entry| entry["state"] == "unanswered")
         .unwrap();
-    for (reason, word) in [("denied", "Refused"), ("interrupted", "Stopped")] {
+    for (reason, word) in [
+        ("denied", "Refused"),
+        ("interrupted", "Stopped"),
+        ("cancelled", "Stopped"),
+        ("not_executed", "Not run"),
+    ] {
         let mut call = call.clone();
         call["content"]["unanswered"] = reason.into();
-        let rows = plays(&[whole(&json!([call]))]);
+        let mut desk = play_on_desk(&[whole(&json!([call]))], Level::Everything);
+        let rows = desk.chats.rows();
         assert!(rows.iter().any(|row| matches!(&row.says, Says::Call(call)
-            if !call.failed && matches!(&call.state, CallState::Ended(remark)
+            if call.unanswered && !call.failed && matches!(&call.state, CallState::Ended(remark)
                 if remark.tone == Tone::Quiet && remark.text == word))));
+        desk.tap(0);
+        assert!(desk.step().row.unanswered, "{reason}");
+        assert!(!desk.step().row.failed, "{reason}");
     }
+}
+
+/// The rows without the questions, and without what the person could do about a message.
+fn read_only(rows: Vec<Row>) -> Vec<Row> {
+    let is_a_question = |row: &Row| match &row.says {
+        Says::Question(_) | Says::Answer(_) => true,
+        Says::Call(call) => call.title.starts_with("Asked "),
+        _ => false,
+    };
+    let mut is_after_one = false;
+    let rows = rows.into_iter().filter_map(|mut row| {
+        // A card stands apart from the calls around it.
+        if std::mem::replace(&mut is_after_one, is_a_question(&row)) {
+            row.above = phone_chat::Above::Apart;
+        }
+        (!is_after_one).then_some(row)
+    });
+    rows.map(|mut row| {
+        if let Says::Person(person) = &mut row.says {
+            person.offers_delete = false;
+            person.offers.clear();
+            person.id = None;
+        }
+        row
+    })
+    .collect()
+}
+
+#[test]
+fn a_transcript_has_the_rows_of_a_chat_but_for_questions_and_buttons() {
+    let mut chats: Vec<(String, Vec<Value>)> = Vec::new();
+    for (name, chat) in [
+        ("anthropic", recorded!("chat-list-draft-1/anthropic")),
+        ("antigravity", recorded!("chat-list-draft-1/antigravity")),
+        ("claude-code", recorded!("chat-list-draft-1/claude-code")),
+        ("gemini", recorded!("chat-list-draft-1/gemini")),
+        ("openai-chat", recorded!("chat-list-draft-1/openai-chat")),
+        (
+            "openai-responses",
+            recorded!("chat-list-draft-1/openai-responses"),
+        ),
+        ("opencode2", recorded!("chat-list-draft-1/opencode2")),
+        ("pi", recorded!("chat-list-draft-1/pi")),
+        (
+            "stopped, claude-code",
+            recorded!("chat-list-stopped-call-v2/claude-code"),
+        ),
+        (
+            "stopped, model-runner",
+            recorded!("chat-list-stopped-call-v2/model-runner"),
+        ),
+    ] {
+        let mut answers = vec![chat["opened"].clone()];
+        answers.extend(chat["notices"].as_array().unwrap().iter().cloned());
+        chats.push((name.to_owned(), answers));
+    }
+    chats.push((
+        "every kind".to_owned(),
+        vec![recorded!("chat-list-draft-3/every-kind")],
+    ));
+    for name in ["waiting", "refused"] {
+        let chat = recorded!("chat-list-vault-wait-v1/vault-wait");
+        chats.push((name.to_owned(), vec![chat[name].clone()]));
+    }
+    for chat in [
+        recorded!("chat-list-switched-v2/1-before"),
+        recorded!("chat-list-switched-v2/3-back"),
+    ] {
+        let reads = chat["full"].as_array().unwrap().iter();
+        let answers = reads.map(|read| vec![read["answer"].clone()]);
+        chats.extend(answers.map(|answers| ("switched".to_owned(), answers)));
+    }
+    for (name, answers) in chats {
+        let chat = plays(&answers);
+        let desk = play_on(Desk::of_a_work("ses", "one"), &answers);
+        let transcript = desk.chats.rows();
+        assert_eq!(chat.len(), transcript.len(), "{name}");
+        assert_eq!(read_only(chat), read_only(transcript.clone()), "{name}");
+        for row in &transcript {
+            assert!(!matches!(row.says, Says::Question(_)), "{name}: {row:?}");
+            if let Says::Person(person) = &row.says {
+                assert!(!person.offers_delete && person.offers.is_empty(), "{name}");
+            }
+        }
+        assert!(desk.shown.is_empty(), "{name}");
+        assert_eq!((desk.copies, desk.said_of_the_chat), (0, 0), "{name}");
+    }
+}
+
+/// The person can't answer there, so no card asks them for it.
+#[test]
+fn whoever_works_for_a_fonso_asks_that_fonso() {
+    let answers = [recorded!("chat-list-draft-3/every-kind")];
+    let asked = |desk: &Desk| {
+        let rows = desk.chats.rows().into_iter();
+        let rows = rows.filter_map(|row| match row.says {
+            Says::Call(call) if call.title.starts_with("Asked ") => Some(call.title),
+            _ => None,
+        });
+        rows.collect::<Vec<_>>()
+    };
+    let is_a_question = |row: &Row| matches!(row.says, Says::Question(_));
+    let mut desk = play_on(Desk::of_a_work("ses", "one"), &answers);
+    assert!(plays(&answers).iter().any(is_a_question));
+    assert!(!desk.chats.rows().iter().any(is_a_question));
+    assert_eq!(asked(&desk), ["Asked its Fonso"]);
+    desk.give(Event::Names(vec![(BIRCH.into(), Some("Birch".into()))]));
+    desk.wait(100);
+    assert_eq!(asked(&desk), ["Asked Birch"]);
+    // The page of the call says the same.
+    desk.give(Event::Step(phone_chat::StepAct::Open {
+        call: "m6#ccall_ask".into(),
+    }));
+    desk.wait(5_000);
+    assert_eq!(desk.step().row.title, "Asked Birch");
 }
 
 #[test]

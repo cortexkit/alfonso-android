@@ -189,6 +189,21 @@ data class Line(
     val noInstall: NoInstall?,
 )
 
+/** Why a model picker has no choices, including the program's installation state. */
+sealed interface ModelsWhy {
+    /** The same program line as below a sign-in that needs it. */
+    data class Program(val line: Line) : ModelsWhy
+
+    /** The program hasn't said yet which models it has. */
+    data object Pending : ModelsWhy
+
+    /** No sign-in or key on the computer works with this program. */
+    data object NoLoginFits : ModelsWhy
+
+    /** The person's own settings leave no model for it. */
+    data object SwitchedOff : ModelsWhy
+}
+
 /** What a sign-in needs on one computer. */
 data class Needs(
     /** Every program that it needs and that isn't ready there. Empty as long as the computer hasn't said anything. */

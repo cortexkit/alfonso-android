@@ -54,6 +54,7 @@ name = "alfonso-chat"
 version = "0.1.0"
 dependencies = [
  "chrono",
+ "cortexkit-occipital-call-view",
  "cortexkit-occipital-chat-list",
  "cortexkit-occipital-lang",
  "cortexkit-occipital-registry",
@@ -656,9 +657,9 @@ dependencies = [
 
 [[package]]
 name = "cortexkit-fleet-records"
-version = "0.2.6"
+version = "0.2.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6693534acd0c25d0218a38735cbfabc65f51000d62de77959b4ddcbdf0f0f18d"
+checksum = "4ba779fba5e20d2fd109450a38801614a64520b346183290c666d68a430aeeb4"
 dependencies = [
  "base64 0.22.1",
  "ed25519-dalek",
@@ -2284,7 +2285,9 @@ dependencies = [
  "phone-display",
  "phone-documents",
  "phone-link",
+ "phone-question",
  "phone-shells",
+ "phone-wire",
  "phone-words",
  "serde",
  "serde_json",
@@ -2455,6 +2458,7 @@ dependencies = [
  "phone-signed",
  "phone-views",
  "phone-wire",
+ "phone-words",
  "serde",
  "serde_json",
 ]
@@ -2531,6 +2535,7 @@ version = "0.1.0"
 dependencies = [
  "phone-merge",
  "phone-pictures",
+ "phone-programs",
  "phone-signed",
  "phone-views",
  "phone-wire",
@@ -2715,6 +2720,7 @@ name = "phone-panel"
 version = "0.1.0"
 dependencies = [
  "phone-merge",
+ "phone-programs",
  "phone-wire",
  "serde",
  "serde_json",
@@ -2908,6 +2914,7 @@ version = "0.1.0"
 dependencies = [
  "phone-changes",
  "phone-merge",
+ "phone-programs",
  "phone-wire",
  "phone-words",
  "serde",

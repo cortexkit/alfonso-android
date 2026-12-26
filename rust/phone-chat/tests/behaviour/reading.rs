@@ -2,7 +2,7 @@
 
 use alfonso_chat::chat_levels::Level;
 use phone_chat::{Aim, Change, Edge, Event, Life, Says, Shows, StepAct, Why, Window, refused};
-use serde_json::json;
+use serde_json::{Value, json};
 
 use crate::phone::{PAGE, Phone, STUDIO, WORKSHOP, address, settled};
 use crate::world::World;
@@ -700,6 +700,84 @@ fn the_page_names_the_reply_that_a_stop_would_end() {
     });
     world.phone.fetch();
     assert_eq!(stops(&world), None);
+}
+
+/// Such a chat would stand until the person has signed in or an account is free, although they may want something else by now.
+#[test]
+fn a_reply_that_is_paused_for_the_person_or_an_account_can_be_stopped() {
+    for (reason, can_be_stopped) in [
+        ("auth_required", true),
+        ("spend_limit", true),
+        ("account_limit", true),
+        ("concurrency_full", true),
+        ("tool_held", true),
+        ("a_later_one", false),
+    ] {
+        let mut world = with(2);
+        world.write(|chat| {
+            let run = json!({"runId": "r9", "state": "paused", "reason": reason});
+            chat.says.insert("lastRun".into(), run);
+        });
+        world.open(Aim::Usual);
+        world.run(1_000);
+        let stops = world.phone.screen.facts.stops.as_ref();
+        let run = stops.map(|its| &*its.run);
+        assert_eq!(run, can_be_stopped.then_some("r9"), "{reason}");
+    }
+}
+
+fn recorded_refusal(raw: &str) -> phone_chat::Failure {
+    let reply: Value = serde_json::from_str(raw).unwrap();
+    refused(
+        reply["code"].as_str().unwrap(),
+        reply["message"].as_str().unwrap(),
+        reply.get("detail").cloned(),
+    )
+}
+
+#[test]
+fn a_chat_that_comes_back_from_the_backup_says_what_it_waits_for_and_is_there_by_itself() {
+    let mut world = with(6);
+    let why = recorded_refusal(include_str!(
+        "../../../chat-outbox/fixtures/chat-list-restoring-v1/read-needs-folder.json"
+    ));
+    world.studio().chat().is_closed = Some(why);
+    world.open(Aim::Usual);
+    world.run(5_000);
+    let sentence = "This chat comes back once its folder is chosen on this computer. It was \
+                    /home/mara/meadow.";
+    let shows = |world: &World| world.phone.screen.facts.shows.clone();
+    let restoring = Shows::Trouble(Why::Restoring(sentence.into()));
+    assert_eq!(shows(&world), restoring);
+    world.studio().chat().is_closed = None;
+    world.run(60_000);
+    assert_eq!(shows(&world), Shows::Chat);
+    assert_eq!(world.phone.text().len(), 6);
+}
+
+#[test]
+fn a_chat_that_is_in_no_backup_is_asked_for_again_only_when_it_is_opened() {
+    let mut world = with(6);
+    world.open(Aim::Usual);
+    world.run(35_000);
+    let missing = recorded_refusal(include_str!(
+        "../../../chat-outbox/fixtures/chat-list-restoring-v1/read-not-backed-up.json"
+    ));
+    world.studio().chat().is_closed = Some(missing);
+    world.studio().restart(false);
+    world.send_notices(STUDIO);
+    world.run(5_000);
+    let shows = |world: &World| world.phone.screen.facts.shows.clone();
+    assert_eq!(shows(&world), Shows::Closed(Why::NotBackedUp));
+    asked(&mut world);
+    world.run(600_000);
+    assert_eq!(asked(&mut world), [""; 0]);
+    world.give(Event::Left);
+    assert_eq!(world.phone.kept.len(), 1, "this copy may be the last one");
+    world.studio().chat().is_closed = None;
+    world.open(Aim::Usual);
+    world.run(5_000);
+    assert_eq!(shows(&world), Shows::Chat);
 }
 
 /// A kept copy looks like a finished page, and the Fonso may be in the middle of something.

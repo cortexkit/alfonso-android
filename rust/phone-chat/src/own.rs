@@ -34,6 +34,7 @@ use crate::asking::Calls;
 use crate::back::Back;
 use crate::events::{Address, Failure, Millis, Now, Number, OwnMessage, Service};
 use crate::names;
+use crate::rest::Rest;
 use crate::rows::{Deletes, Key, Own, OwnRow};
 use crate::turn::{Pause, Turn};
 
@@ -101,6 +102,8 @@ pub(crate) struct Mine {
     without_entry: BTreeSet<String>,
     /// The messages of other devices that the person deletes while they wait.
     back: Back,
+    /// The words of those that couldn't be delivered and of which the list has only the beginning.
+    pub rest: Rest,
     calls: Calls<For>,
     /// After a failure, not before this moment.
     again_at: Option<Millis>,
@@ -436,6 +439,7 @@ impl Mine {
         self.said.clear();
         self.let_go.clear();
         self.back.forget_the_chat(turn);
+        self.rest.forget_the_chat(turn);
         self.is_opened();
     }
 
@@ -525,6 +529,9 @@ impl Mine {
             self.let_go.extend(gone);
             return true;
         }
+        if self.rest.answer(number, result, turn) {
+            return true;
+        }
         let Some(what) = self.calls.answered(number, turn) else {
             return false;
         };
@@ -559,7 +566,7 @@ impl Mine {
     }
 
     pub fn too_slow(&mut self, number: Number, turn: &mut Turn) -> bool {
-        if self.back.too_slow(number, turn) {
+        if self.back.too_slow(number, turn) || self.rest.too_slow(number, turn) {
             return true;
         }
         let what = self.calls.too_slow(number, turn);
@@ -568,7 +575,7 @@ impl Mine {
     }
 
     pub fn did_not_run(&mut self, number: Number, turn: &mut Turn) -> bool {
-        if self.back.did_not_run(number, turn) {
+        if self.back.did_not_run(number, turn) || self.rest.did_not_run(number, turn) {
             return true;
         }
         let what = self.calls.did_not_run(number);
@@ -596,6 +603,7 @@ impl Mine {
     /// The session with the chat's computer is over, or there is a new one.
     pub fn session(&mut self, turn: &mut Turn) {
         self.back.session(turn);
+        self.rest.session(turn);
         for what in self.calls.give_up(turn) {
             if let For::Asks(ids) = what {
                 ids.iter().for_each(|id| _ = self.asked.remove(id));
@@ -605,7 +613,9 @@ impl Mine {
     }
 
     pub fn wake_at(&self) -> Option<Millis> {
-        let calls = self.calls.wake_at().into_iter().chain(self.back.wake_at());
+        let others = [self.back.wake_at(), self.rest.wake_at()];
+        let others = others.into_iter().flatten();
+        let calls = self.calls.wake_at().into_iter().chain(others);
         self.again_at.into_iter().chain(calls).min()
     }
 
@@ -613,6 +623,7 @@ impl Mine {
     pub fn tick(&mut self, turn: &mut Turn) -> bool {
         self.calls.tick(turn);
         self.again_at.take_if(|at| turn.now.display >= *at);
+        self.rest.tick(turn);
         self.back.tick(turn)
     }
 }

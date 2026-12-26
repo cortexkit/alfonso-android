@@ -73,6 +73,7 @@ impl Doing {
             // here.
             OpenPage::Card(_)
             | OpenPage::Chat(_)
+            | OpenPage::Transcript(_)
             | OpenPage::Document(_)
             | OpenPage::Step(_)
             | OpenPage::Search(_)

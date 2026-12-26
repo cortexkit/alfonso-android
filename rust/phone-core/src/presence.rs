@@ -284,7 +284,8 @@ impl Work {
             let is_read = self.view == View::Chat && !self.features.hides_the_chat();
             let fonso = chatting
                 .filter(|_| is_read)
-                .and_then(|chatting| chatting.whose_is_open());
+                // The notices of a Fonso are read in its chat, and not in what somebody has written who works for it.
+                .and_then(|chatting| chatting.whose_is_open()?.fonso());
             PersonIs::InFront {
                 chat_of: fonso.map(|fonso| fonso.as_str().to_owned()),
             }

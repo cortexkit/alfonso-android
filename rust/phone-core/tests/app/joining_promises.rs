@@ -338,7 +338,7 @@ pub fn without_a_connection_everything_ends_too<S: JoiningStage>() {
                 trouble: Some(_),
                 ..
             } | Page::Joining {
-                no_connection: true
+                trouble: Some(phone_join::Trouble::NoConnection)
             }
         )
     };

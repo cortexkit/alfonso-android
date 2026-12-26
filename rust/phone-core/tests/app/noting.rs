@@ -1547,6 +1547,33 @@ fn notes_that_went_with_their_computer_arent_counted_when_it_comes_back() {
 // Unpairing
 
 #[test]
+fn the_leaving_screen_does_not_call_a_note_on_its_way_lost() {
+    let (mut world, _) = at_a_document();
+    world.writes_a_note(Writes::Comment, ON_LINE_3());
+    world.manners.insert(0, Manner::Slow(20 * SECOND));
+    world.sends_the_notes();
+    world.run(SECOND);
+    world.writes_a_note(Writes::Comment, Selected::Whole);
+    world.command(Kind::Leave(OnLeaving::Ask));
+    world.settle();
+    let app = world.screens.app.as_ref().unwrap();
+    let [notes] = app.leaving.as_ref().unwrap().lost.notes.as_slice() else {
+        panic!("one document");
+    };
+    assert_eq!(
+        (notes.drafts, notes.on_their_way),
+        (count(1, 0), count(1, 0))
+    );
+
+    world.report(phone_core::Report::AccountEnded(
+        phone_core::AccountEnd::DeviceRemoved,
+    ));
+    world.run(5 * SECOND);
+    let signed_out = world.screens.app.as_ref().unwrap().signed_out.unwrap();
+    assert_eq!((signed_out.notes, signed_out.changes), (1, 1));
+}
+
+#[test]
 fn before_a_computer_goes_its_unsent_notes_are_named_and_then_they_are_gone() {
     let (mut world, fonso) = at_a_document();
     world.writes_a_note(Writes::Comment, ON_LINE_3());

@@ -8,6 +8,7 @@ import io.cortexkit.alfonso.bridge.voice.RecordingId
 import io.cortexkit.alfonso.bridge.voice.Stopped
 import io.cortexkit.alfonso.bridge.voice.Strip
 import io.cortexkit.alfonso.bridge.voice.Why
+import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -16,6 +17,16 @@ class VoiceWordsTest {
     private val id = RecordingId("rec-1")
     private val now = 1_795_000_000_000L
     private val studio = ComputerName("studio", null)
+
+    @Test
+    fun `an unsupported speech language uses its local name or the unnamed fallback`() {
+        fun failure(tag: String?) = Failure(Why.LanguageNotSupported(tag), null)
+        assertEquals("The speech model doesn’t know Turkish.", Finished.text(VoiceWords.failure(failure("tr-TR"))))
+        assertEquals("The speech model doesn’t know this language.", Finished.text(VoiceWords.failure(failure("zz"))))
+        assertEquals("The speech model doesn’t know this language.", Finished.text(VoiceWords.failureSpoken(failure(null))))
+        assertEquals("turc", languageName("tr-TR", Locale.FRENCH))
+        assertNull(languageName("?", Locale.UK))
+    }
 
     @Test
     fun `every strip and failure gets its words and every plural is said`() {
@@ -89,6 +100,8 @@ class VoiceWordsTest {
             Why.WordListRefused,
             Why.NoEngine,
             Why.NoEngineForThis,
+            Why.LanguageNotSupported("tr"),
+            Why.LanguageNotSupported(null),
             Why.NotAnswering,
             Why.NotPaired,
             Why.NotOffered,

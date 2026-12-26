@@ -20,10 +20,8 @@ use crate::{
 /// The member that holds a statement, on each card that has one.
 pub(crate) const PART: &str = "statement_b64url";
 
-/// The vault keeps a Fonso's request for so long, and takes no yes from before it.
-const FONSO_WAITS_MS: i64 = 10 * 60 * 1_000;
-/// The same for what an automation asks for when it's installed.
-const INSTALL_WAITS_MS: i64 = 24 * 60 * 60 * 1_000;
+/// No vault keeps a request longer than this. Some end that of a Fonso after ten minutes.
+const LONGEST_WAIT_MS: i64 = 24 * 60 * 60 * 1_000;
 
 /// Which of the two fingerprints an envelope names. They sound alike, and a yes with the wrong one is refused without a
 /// word that anybody understands.
@@ -130,13 +128,19 @@ pub(crate) struct Window {
 
 impl Window {
     /// `None` if there's no statement.
-    pub fn of(statements: &[Statement]) -> Option<Self> {
+    ///
+    /// Most statements only say when the request ends, and the vault takes no yes from before it was filed. `card_made_at` is when the card
+    /// for it was made. That's a moment later, so it serves as the beginning. It isn't signed, so it only counts between the earliest
+    /// possible beginning and the end.
+    pub fn of(statements: &[Statement], card_made_at: Option<i64>) -> Option<Self> {
         let one = |statement: &Statement| {
             let until_ms = ends_at_ms(statement);
             let from_ms = match statement.body() {
                 Body::VaultAccess(asked) => milliseconds(asked.issued_at_ms),
-                Body::AgentSecret(_) | Body::LocalProgram(_) => until_ms - FONSO_WAITS_MS,
-                _ => until_ms - INSTALL_WAITS_MS,
+                _ => {
+                    let earliest = until_ms - LONGEST_WAIT_MS;
+                    card_made_at.map_or(earliest, |made| made.clamp(earliest, until_ms))
+                }
             };
             Self { from_ms, until_ms }
         };

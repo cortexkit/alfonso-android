@@ -8,9 +8,9 @@ use std::collections::{BTreeMap, VecDeque};
 use std::sync::Arc;
 
 use phone_feature::{
-    Call, Change, ComputerName, Event, Face, Facts, Failure, Feature, FleetRow, FonsoId, Lane,
-    Millis, Now, Number, Numbers, Offer, Order, PageNumber, Patience, Portrait, PortraitSize,
-    Random, Tap, TapEnd, Whose,
+    Call, Change, ComputerKey, ComputerName, Event, Face, Facts, Failure, Feature, FleetRow,
+    FonsoId, Lane, Millis, Now, Number, Numbers, Offer, Order, PageNumber, Patience, Portrait,
+    PortraitSize, Random, Tap, TapEnd, Whose,
 };
 use phone_panel::{
     AskId, ChangeId, Choice, Empty, End, Event as Its, Models, Name, NextModel, Offered, OnPanel,
@@ -88,6 +88,9 @@ pub struct Panel {
     patience: [Patience; 3],
     /// What people call the program whose models were asked for last. `None` for one that has no such name here.
     program: Option<Arc<str>>,
+    model_read: Option<(AskId, ComputerKey, Arc<str>)>,
+    status_read: Option<(AskId, Option<phone_wire::WhyEmpty>)>,
+    installations: models::Installations,
     /// The rules have heard something since the page was made from them.
     is_new: bool,
     its: Option<Arc<Page>>,
@@ -178,12 +181,26 @@ impl Panel {
                 harness,
             } => {
                 // Only one list is out at a time.
-                let program = harness.as_deref().unwrap_or(&module);
+                let program = models::harness_name(&module, harness.as_deref());
                 self.program = phone_setup::name_of(program).map(Into::into);
+                self.status_read = None;
+                self.model_read = facts
+                    .computers
+                    .iter()
+                    .find(|its| its.session == Some(session))
+                    .map(|computer| (id, computer.key.clone(), program.into()));
                 let call = models::choices_of(&module, harness.as_deref());
                 self.asks(Ordered::Models(id), session, call, now)
             }
             Wants::Forget(id) => {
+                if self
+                    .model_read
+                    .as_ref()
+                    .is_some_and(|(asked, ..)| *asked == id)
+                {
+                    self.model_read = None;
+                    self.status_read = None;
+                }
                 let mut numbers = [Ordered::Details(id), Ordered::Models(id)].into_iter();
                 let number = numbers.find_map(|its| self.numbers.take_its(&its));
                 self.asked.retain(|asked| Some(asked.number) != number);
@@ -378,14 +395,50 @@ impl Panel {
         let its = match what {
             Ordered::Details(id) => Its::Read(id, result.ok()),
             Ordered::Models(id) => {
+                let fallback = |models, why: Option<phone_programs::ModelsWhy>| Models {
+                    models,
+                    empty: (why.zip(self.program.clone()))
+                        .map(|(why, program)| Empty { why, program }),
+                };
+                if let Some((_, original)) = self.status_read.take()
+                    && let Some((_, computer, harness)) = self.model_read.take()
+                {
+                    let why = self.installations.reason(
+                        computer,
+                        &harness,
+                        original,
+                        result.as_deref().ok(),
+                        facts,
+                        now.steady,
+                    );
+                    return self.tells(
+                        Its::Models(id, Some(fallback(Vec::new(), why))),
+                        facts,
+                        now,
+                    );
+                }
                 let list = result.ok().and_then(|body| {
-                    let why = models::read_empty(&body);
-                    Some(Models {
-                        models: models::read_choices(&body)?,
-                        empty: (why.zip(self.program.clone()))
-                            .map(|(why, program)| Empty { why, program }),
-                    })
+                    Some((models::read_choices(&body)?, models::read_empty(&body)))
                 });
+                let list = if let Some((choices, original)) = list {
+                    let why = if let Some((_, computer, harness)) = self.model_read.take() {
+                        if choices.is_empty()
+                            && let Some((session, call)) = models::status_on(facts, &computer)
+                        {
+                            self.model_read = Some((id, computer, harness));
+                            self.status_read = Some((id, original));
+                            return vec![self.asks(Ordered::Models(id), session, call, now)];
+                        }
+                        self.installations
+                            .reason(computer, &harness, original, None, facts, now.steady)
+                    } else {
+                        original.map(Into::into)
+                    };
+                    Some(fallback(choices, why))
+                } else {
+                    self.model_read = None;
+                    None
+                };
                 Its::Models(id, list)
             }
             Ordered::Names => {

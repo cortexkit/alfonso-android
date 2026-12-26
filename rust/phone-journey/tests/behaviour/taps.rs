@@ -28,6 +28,19 @@ fn a_tap_leaves_once() {
     assert!(phone.kept.is_empty(), "it has its end");
 }
 
+/// Only the list has the name of a computer that isn't paired, and the list goes with the sheet. The card has it from its first moment.
+#[test]
+fn a_move_to_a_computer_that_is_not_paired_has_its_name_at_once() {
+    let mut phone = Phone::with(vec![computer("studio", A)]);
+    phone.at_the_sheet(&both());
+    phone.starts();
+    phone.ends(begun(CUT));
+    let to = |phone: &Phone| phone.page().card.expect("a card").to.clone();
+    assert_eq!(to(&phone), Some(name("Computer B")));
+    phone.is_said(&record(CUT, "exported", &json!({})));
+    assert!(to(&phone).is_some(), "also when its record doesn't say it");
+}
+
 /// The answer is lost, and the request may still arrive: the computer is asking the person. For all that time nothing leaves a second time.
 #[test]
 fn a_start_whose_answer_is_lost_is_looked_for_and_never_repeated() {

@@ -395,7 +395,7 @@ fn timeout() -> Refusal {
 }
 
 fn cant_open(stage: &Stage) -> Option<Refusal> {
-    let Stage::CantOpen(why) = stage else {
+    let Stage::CantOpen { why, .. } = stage else {
         return None;
     };
     let message = "the app can't open what it has kept in this folder";
@@ -476,11 +476,9 @@ impl Joining {
                         *told = Some(code.clone());
                         None
                     }
-                    Page::Joining {
-                        no_connection: true,
-                    } => {
+                    Page::Joining { trouble: Some(trouble) } => {
                         let message = "the account's service couldn't be reached";
-                        Some(Err(Refusal::new("no_connection", message)))
+                        Some(Err(Refusal::new(trouble_code(trouble), message)))
                     }
                     Page::SignIn {
                         under_way: None,
@@ -1393,7 +1391,7 @@ impl Leaving {
                 }
                 return None;
             }
-            Stage::Starting | Stage::CantOpen(_) => return None,
+            Stage::Starting | Stage::CantOpen { .. } => return None,
             Stage::SignedOut => {}
         }
         match facts.joining? {
@@ -1401,9 +1399,7 @@ impl Leaving {
                 stopping: Stopping::UnderWay,
                 ..
             }
-            | Page::Joining {
-                no_connection: false,
-            }
+            | Page::Joining { trouble: None }
             | Page::SignIn {
                 under_way: Some(_), ..
             } => None,
@@ -1418,9 +1414,7 @@ impl Leaving {
                 None
             }
             // It has the token still. If the phone joins now, it can leave.
-            Page::Joining {
-                no_connection: true,
-            } => {
+            Page::Joining { trouble: Some(_) } => {
                 does(Kind::Joining(OnJoining::TryAgain), STEP_AGAIN);
                 None
             }

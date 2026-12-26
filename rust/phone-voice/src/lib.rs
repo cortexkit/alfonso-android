@@ -109,9 +109,10 @@
 //!
 //! 1. **The word list** of the Fonso, `context.for_agent`. It's read when a chat opens and kept by its version. It says where speech
 //!    may go. Without one, a finished recording asks for it first. The microphone never waits for it.
-//! 2. **The upload,** `media.upload_*`, and meanwhile **the engine,** `route.select`. When speech has to stay on the person's
-//!    devices, the engine is asked for first, and nothing is uploaded unless it runs on the computer itself.
-//! 3. **The job,** `media.submit`, with the model and the decision that the choice has named.
+//! 2. **The engine,** `route.select`, at the Fonso's computer. When speech has to stay on the person's devices or they prefer a
+//!    local model, other connected computers can offer one too, and the choice comes before **the upload,** `media.upload_*`.
+//!    Otherwise choice and upload go together. Only the Fonso's computer may offer an online engine for the job.
+//! 3. **The job,** `media.submit`, at the computer that chose the engine, which also gets the file.
 //! 4. **The words,** `media.status` once a second and `media.result`.
 //!
 //! **Where speech may go** is decided by the stricter of two: what was set when it was recorded, and what is set now. Whatever a
@@ -127,6 +128,9 @@
 //!
 //! **A decision that has expired** is made anew once, under the same id. Only the computer says that it has: its clock isn't the
 //! phone's.
+//!
+//! **A local engine that couldn't do the job** can be replaced once without asking the person. The next choice leaves it out on
+//! that computer. The recording keeps track of that choice and the first reason, so ending the app doesn't give it more tries.
 //!
 //! # What the caller has to do
 //!
@@ -165,3 +169,4 @@ pub use failure::{Failure, Offers, Why};
 pub use machine::{Recorded, Voice};
 pub use phone_pieces::{Piece, PieceForm};
 pub use spoken::{Insertion, Spoken};
+pub use wire::NEEDED;

@@ -1,11 +1,13 @@
 //! Every part of the catalog, and what a screen gets for it.
 
 use phone_display::*;
+use phone_words::{Block, Named, Style, Target, plain};
 use serde_json::json;
 
-use crate::phone::makers;
+use crate::iphone::PIN;
+use crate::phone::{Phone, chat, makers};
 use crate::stranger::{page, page_call, parts, row};
-use crate::support::{command, picture, words};
+use crate::support::{command, picture, template, view, words};
 
 fn words_in(text: &str, look: Look) -> Piece {
     Piece::Words {
@@ -161,17 +163,29 @@ fn texts_come_as_they_were_written_with_what_they_are() {
         ("<Fold text={input.text} />", SourceKind::Plain, true),
     ];
     for (part, kind, folds) in kinds {
-        let source = Source {
-            text: "# One\n\n**two**".into(),
-            kind,
-            folds,
-            left_out: 0,
+        let shows = parts(part, input.clone());
+        let [Shows::Source(source)] = &shows[..] else {
+            panic!("{part}: {shows:?}")
         };
         assert_eq!(
-            parts(part, input.clone()),
-            [Shows::Source(source)],
+            (&source.kind, source.folds, source.left_out),
+            (&kind, folds, 0),
             "{part}"
         );
+        assert_eq!(source.text, "# One\n\n**two**");
+        if kind == SourceKind::Markdown {
+            let written = source.written.as_ref().expect("finished Markdown");
+            assert!(matches!(
+                written.blocks[0].block,
+                Block::Heading { level: 1, .. }
+            ));
+            assert_eq!(
+                plain(written.blocks.iter().map(|one| &one.block)),
+                "One\n\ntwo"
+            );
+        } else {
+            assert!(source.written.is_none());
+        }
     }
     let shows = parts("<ToolText text={input.text} markdown={true} />", input);
     let [Shows::Text(text)] = &shows[..] else {
@@ -180,6 +194,150 @@ fn texts_come_as_they_were_written_with_what_they_are() {
     assert_eq!(
         (&text.source.kind, text.most_lines),
         (&SourceKind::Inline, None)
+    );
+    assert!(
+        text.source.written.is_none(),
+        "a heading and another block are not inline"
+    );
+
+    let shows = parts(
+        "<ToolText text={input.text} markdown={true} />",
+        json!({"text": "**Wet** `now`"}),
+    );
+    let [Shows::Text(text)] = &shows[..] else {
+        panic!("{shows:?}")
+    };
+    let written = text
+        .source
+        .written
+        .as_ref()
+        .expect("inline marks in a single paragraph");
+    let [one] = &written.blocks[..] else {
+        panic!("{written:?}")
+    };
+    let Block::Paragraph(words) = &one.block else {
+        panic!("{one:?}")
+    };
+    assert_eq!(words.text, "Wet now");
+    assert_eq!(
+        words
+            .styles
+            .iter()
+            .map(|span| &span.style)
+            .collect::<Vec<_>>(),
+        [&Style::Strong, &Style::Code]
+    );
+}
+
+#[test]
+fn tool_markdown_keeps_all_the_code_within_the_page_limit() {
+    let text = format!("```\n{}```", "one line\n".repeat(2_001));
+    let shows = parts(
+        "<Fold text={input.text} markdown={true} />",
+        json!({"text": text}),
+    );
+    let [Shows::Source(source)] = &shows[..] else {
+        panic!("{shows:?}")
+    };
+    assert!(source.folds);
+    assert_eq!(source.left_out, 3);
+    assert_eq!(source.text.lines().count(), 2_000);
+    let written = source.written.as_ref().unwrap();
+    assert_eq!(written.of, None);
+    let [one] = &written.blocks[..] else {
+        panic!("{written:?}")
+    };
+    let Block::Code { text, of, .. } = &one.block else {
+        panic!("{one:?}")
+    };
+    assert_eq!(*of, None);
+    assert_eq!(text.text.lines().count(), 1_999);
+    assert_eq!(text.text, source.text.strip_prefix("```\n").unwrap());
+}
+
+#[test]
+fn tool_markdown_has_the_chat_context_but_only_question_tags() {
+    let text = "@Wren @unknown [weather](/work/weather.md:9) [unsafe](file:///private.txt) <Badge text=\"Rain\" />";
+    let mut call = page_call(json!({"text": text}));
+    call.words = Some(WordContext {
+        names: [("wren".into(), Some("agent_1".into()))]
+            .into_iter()
+            .collect::<std::collections::HashMap<_, _>>()
+            .into(),
+        ..WordContext::default()
+    });
+    let Page::Card(card) = page("<Fold text={input.text} markdown={true} />", call) else {
+        panic!("no card")
+    };
+    let Shows::Source(source) = &card.parts[0].shows else {
+        panic!("no source")
+    };
+    assert_eq!(source.text, text);
+    let written = source.written.as_ref().unwrap();
+    let Block::Paragraph(words) = &written.blocks[0].block else {
+        panic!("{written:?}")
+    };
+    assert_eq!(
+        words.text,
+        "@Wren @unknown weather unsafe <Badge text=\"Rain\" />"
+    );
+    let styles: Vec<_> = words.styles.iter().map(|span| &span.style).collect();
+    assert_eq!(
+        styles,
+        [
+            &Style::Mention(Named::Fonso("agent_1".into())),
+            &Style::Link {
+                target: Target::File {
+                    path: "/work/weather.md".into(),
+                    line: Some(9)
+                },
+                bare: false
+            },
+        ]
+    );
+    assert_eq!(fonsos_in(&card.parts), ["agent_1".into()].into());
+}
+
+#[test]
+fn tool_markdown_reuses_unchanged_words_but_not_an_old_name() {
+    let template = template(
+        "tool_page",
+        "<Fold text={input.text} markdown={true} />\n\n<TextContent text={view.output} />",
+    );
+    let views = [(PIN.to_owned(), view(1, None, Some(&template.0)))].into();
+    let mut phone = Phone::with(views, [template].into());
+    phone.opens(&[PIN]);
+    phone.comes_to_rest();
+    let mut call = page_call(json!({"text": "**See** @Wren"}));
+    let mut send = |call: &PageCall| {
+        phone.event(Event::Page(chat(), Some(call.clone().into())));
+        phone.comes_to_rest();
+        let Some(Page::Card(card)) = &phone.screen().page else {
+            panic!("no card")
+        };
+        let Shows::Source(source) = &card.parts[0].shows else {
+            panic!("no source")
+        };
+        source.written.clone().unwrap()
+    };
+    call.output = Some("first".into());
+    let first = send(&call);
+    call.output = Some("second".into());
+    let second = send(&call);
+    assert!(std::sync::Arc::ptr_eq(&first, &second));
+    call.words = Some(WordContext {
+        names: std::sync::Arc::new([("wren".into(), Some("agent_1".into()))].into()),
+        ..WordContext::default()
+    });
+    let third = send(&call);
+    let Block::Paragraph(words) = &third.blocks[0].block else {
+        panic!("{third:?}")
+    };
+    assert!(
+        words
+            .styles
+            .iter()
+            .any(|span| span.style == Style::Mention(Named::Fonso("agent_1".into())))
     );
 }
 
@@ -355,7 +513,7 @@ fn a_page_can_say_who_wrote_to_whom_and_show_a_picture() {
         (output.exit, output.streams[0].missing_lines),
         (Some(1), Some(24))
     );
-    assert_eq!(rows[0].opens, Some(Opens::Work { id: "wi_1".into() }));
+    assert_eq!(rows[0].opens, Some(Opens::Work("wi_1".into())));
     assert_eq!(rows[0].state.as_ref().unwrap().kind, StateKind::Failed);
     // The catalog says so: only the words of a state whose kind isn't known.
     assert_eq!(rows[1].state.as_ref().unwrap().kind, StateKind::Info);

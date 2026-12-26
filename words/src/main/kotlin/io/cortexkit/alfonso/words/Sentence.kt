@@ -2,6 +2,8 @@ package io.cortexkit.alfonso.words
 
 import java.math.BigDecimal
 import java.text.Bidi
+import java.util.IllformedLocaleException
+import java.util.Locale
 
 /**
  * A sentence of the app that isn't a text yet: which one it is, and what goes into it. Two that say the same are equal, so a
@@ -56,6 +58,9 @@ sealed interface Filling {
     /** A moment or a day, written by a [Clock] already. */
     data class Time(val text: String) : Filling
 
+    /** A language named by its tag, to be written in the language of the sentence. */
+    data class Language(val tag: String?, val fallback: Sentence) : Filling
+
     /** Some words of the app itself. */
     data class Words(val sentence: Sentence) : Filling
 }
@@ -80,6 +85,9 @@ internal fun say(resource: Int, vararg with: Filling) = Sentence(resource, null,
 internal fun count(resource: Int, count: Long, vararg with: Filling) = Sentence(resource, count, with.asList())
 internal fun words(resource: Int, vararg with: Filling) = Filling.Words(say(resource, *with))
 internal fun number(number: Long) = Filling.Number(number)
+
+/** A finished line from the computer, kept on one line so it can't change the layout of the words around it. */
+internal fun reported(text: String?): Sentence? = nameOf(text)?.let { say(R.string.name_alone, it) }
 
 /** Two short sentences in one line, as in "Connected · 2 Fonsos". */
 fun Sentence.then(next: Sentence?): Sentence =
@@ -143,6 +151,8 @@ abstract class Texts {
     /** How an amount is written, with a mark between the thousands and exactly as many digits behind the point as it has. */
     protected abstract fun amount(amount: BigDecimal): String
 
+    protected open val languageLocale: Locale get() = Locale.ENGLISH
+
     /** The finished text. */
     fun write(sentence: Sentence): String {
         val count = sentence.count
@@ -166,6 +176,7 @@ abstract class Texts {
         is Filling.Amount -> amount(filling.amount)
         is Filling.Pieces -> filling.pieces.joinToString("", transform = ::write)
         is Filling.Time -> filling.text
+        is Filling.Language -> languageName(filling.tag, languageLocale)?.let(::apart) ?: write(filling.fallback)
         is Filling.Words -> write(filling.sentence)
     }
 
@@ -180,4 +191,10 @@ abstract class Texts {
         /** A place in a string of the resources, such as `%1$s` or `%2$d`. */
         val PLACE = Regex("%(\\d+)\\$[sd]")
     }
+}
+
+internal fun languageName(tag: String?, inLanguage: Locale): String? {
+    if (tag.isNullOrBlank()) return null
+    val locale = try { Locale.Builder().setLanguageTag(tag).build() } catch (_: IllformedLocaleException) { return null }
+    return locale.getDisplayLanguage(inLanguage).takeUnless { it.isBlank() || it.equals(locale.language, ignoreCase = true) }
 }

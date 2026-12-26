@@ -818,6 +818,14 @@ class CoreTest {
     }
 
     @Test
+    fun `the transcript under a step comes back but the step ends with its core`() {
+        val work = OpenPage.Transcript(OpenTranscript(ComputerKey("a"), "claude-code", "session-1", "Handout", FonsoId("a")))
+        assertTrue("the title doesn't go in the restart note", Kind.Open(work).isSecret)
+        assertFalse("the title doesn't go in the record", work.toString().contains("Handout"))
+        assertEquals((View.Chat to work) to emptyList<Kind>(), next(Kind.Open(work), Kind.Open(step)))
+    }
+
+    @Test
     fun `a chat that was shown again is opened again`() {
         assertEquals((View.Chat to chat) to emptyList<Kind>(), next(Kind.Open(chat), Kind.Open(document), Kind.Show(View.Chat)))
     }

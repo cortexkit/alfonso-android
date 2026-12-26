@@ -14,14 +14,13 @@ heading “Question, QUESTION”  22,388 144.7x35.3
     22,388 144.7x35.3 QUESTION
 button “Copy · Question, Copy”  278.7,377.7 59.3x48
     278.7,382.3 59.3x37.3 Copy
-text “Which gauge should we clean first? /  / 1. West / 2. East”  20,431.3 320x201.7
-    20,431.3 320x201.7 in 5 lines Which gauge should we clean first? /  / 1. West / 2. East
-heading “Why it matters, WHY IT MATTERS”  22,661 239.7x35.3
-    22,661 239.7x35.3 WHY IT MATTERS
-button “Copy · Why it matters, Copy”  278.7,650.7 59.3x48
-    278.7,655.3 59.3x37.3 Copy
-text “The filters differ.”  20,704.3 202.3x23.7
-    20,704.3 202.3x40.3 The filters differ.
+text “Which gauge should we clean first?”  20,431.3 320x80.7
+text “1. West / 2. East”  20,524 320x84.7
+heading “Why it matters, WHY IT MATTERS”  22,636.7 239.7x35.3
+    22,636.7 239.7x35.3 WHY IT MATTERS
+button “Copy · Why it matters, Copy”  278.7,626.3 59.3x48
+    278.7,631 59.3x37.3 Copy
+text “The filters differ.”  20,680 320x40.3
 button “Previous call”  16,740 44x44
 text “12 of 14”  70,744.7 220x34.7
     70,744.7 220x34.7 12 of 14

@@ -138,7 +138,7 @@ fn stands_so(card: &Card, which: Which) -> bool {
         Which::Running => *standing == Standing::Running,
         Which::Paused => matches!(
             standing,
-            Standing::Paused { .. } | Standing::TurnedOff { .. }
+            Standing::Paused { .. } | Standing::TurnedOff { .. } | Standing::AfterMove { .. }
         ),
         Which::Failed => card.has_failed,
     }

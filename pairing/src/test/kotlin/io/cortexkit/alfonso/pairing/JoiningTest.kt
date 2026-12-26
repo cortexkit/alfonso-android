@@ -34,6 +34,7 @@ import io.cortexkit.alfonso.bridge.join.Phase
 import io.cortexkit.alfonso.bridge.join.PhoneClock
 import io.cortexkit.alfonso.bridge.join.Proof
 import io.cortexkit.alfonso.bridge.join.ProofReason
+import io.cortexkit.alfonso.bridge.join.ProxyTrouble
 import io.cortexkit.alfonso.bridge.join.Refusal
 import io.cortexkit.alfonso.bridge.join.Secret
 import io.cortexkit.alfonso.bridge.join.SignInWith
@@ -98,8 +99,8 @@ class JoiningTest : ScreenTest() {
 
     @Test
     fun joining() {
-        looks("03b-joining", Display.all) { Joining(Page.Joining(false)) }
-        looks("03b-no-connection") { Joining(Page.Joining(true)) }
+        looks("03b-joining", Display.all) { Joining(Page.Joining(null)) }
+        looks("03b-no-connection") { Joining(Page.Joining(Trouble.NoConnection)) }
     }
 
     @Test
@@ -282,8 +283,14 @@ class JoiningTest : ScreenTest() {
     }
 
     @Test
+    fun `a proxy that lets nobody through is named while joining`() = screen({ Joining(Page.Joining(Trouble.Proxy(ProxyTrouble.WantsSignIn))) }) {
+        onNodeWithText("The proxy of this phone’s network wants a sign-in", substring = true).assertExists()
+        onNodeWithText("Try again").assertExists()
+    }
+
+    @Test
     fun `each button of the other pages`() {
-        taps(Page.Joining(true), "Try again" to OnJoining.TryAgain, "Cancel" to OnJoining.Close)
+        taps(Page.Joining(Trouble.NoConnection), "Try again" to OnJoining.TryAgain, "Cancel" to OnJoining.Close)
         taps(Page.WaitingForApproval("4071 9385", now, Stopping.No), "Cancel request" to OnJoining.StopWaiting)
         taps(noComputer, "Share the link" to ToJoining.ShareLink, "Copy the link" to ToJoining.CopyLink, "Sign out" to ToJoining.SignOut)
         taps(Page.NoComputer(true), "Remove this phone" to ToJoining.SignOut, "Add a computer" to OnJoining.Close)

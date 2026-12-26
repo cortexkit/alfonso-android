@@ -14,6 +14,7 @@ import java.util.Locale
 /** The texts in the language of these resources. To be made anew when the person changes the language. */
 fun textsOf(resources: Resources): Texts = object : Texts() {
     private val locale = resources.configuration.locales[0]
+    override val languageLocale get() = locale
 
     override fun string(resource: Int) = resources.getString(resource)
     override fun plural(resource: Int, count: Int) = resources.getQuantityString(resource, count)

@@ -12,7 +12,7 @@ use phone_feature::{
     Call, ComputerKey, Event, Facts, Feature, FleetRow, FonsoId, NextModel, Offers, Order, Random,
     StandIn, TapEnd,
 };
-use phone_panel::{Below, Choice, Line, ListIs, NotChanged, OnPanel, Page, WhyEmpty};
+use phone_panel::{Below, Choice, Line, ListIs, ModelsWhy, NotChanged, OnPanel, Page};
 use serde_json::{Value, json};
 
 use crate::answers;
@@ -528,7 +528,7 @@ fn a_change_goes_its_whole_way_and_the_names_come_with_their_providers() {
 }
 
 /// `None` when the list says nothing about why it's empty.
-fn why_empty(harness: &str) -> Option<(WhyEmpty, String)> {
+fn why_empty(harness: &str) -> Option<(ModelsWhy, String)> {
     let mut phone = Phone::new(Panel::new(Random::system()), moss(None));
     let open = OpenPanel {
         fonso: "moss".into(),
@@ -544,16 +544,86 @@ fn why_empty(harness: &str) -> Option<(WhyEmpty, String)> {
         &samples["no-login-fits"]["reply"],
     );
     match &page(&phone).list.is {
-        ListIs::NothingToChoose(empty) => {
-            empty.as_ref().map(|its| (its.why, its.program.to_string()))
-        }
+        ListIs::NothingToChoose(empty) => empty
+            .as_ref()
+            .map(|its| (its.why.clone(), its.program.to_string())),
         is => panic!("{is:?}"),
     }
 }
 
 #[test]
 fn an_empty_list_says_why_only_for_a_program_that_has_a_name() {
-    let named = Some((WhyEmpty::NoLoginFits, "OpenCode 2".to_owned()));
+    let named = Some((ModelsWhy::NoLoginFits, "OpenCode 2".to_owned()));
     assert_eq!(why_empty("opencode2"), named);
     assert_eq!(why_empty("something-new"), None);
+}
+
+fn reads_program_status(details: &Value) -> (Phone<Panel>, phone_feature::Number) {
+    let mut facts = moss(None);
+    Arc::make_mut(&mut facts.computers)[0].offers = Offers::new(
+        [
+            ("prefrontal", "agent.details"),
+            ("striatum", "route.head_choices"),
+            ("thalamus-harness", "harness.status"),
+            ("thalamus-harness", "harness.install"),
+        ],
+        true,
+    );
+    let mut phone = Phone::new(Panel::new(Random::system()), facts);
+    let opened = phone.hears(Event::Opened(
+        PAGE,
+        OpenPanel {
+            fonso: "moss".into(),
+        },
+    ));
+    let orders = says(&mut phone, asked(&opened)[0].1, details);
+    let orders = says(&mut phone, asked(&orders)[0].1, &json!({"models": []}));
+    let [(call, status)] = &asked(&orders)[..] else {
+        panic!("a status check: {orders:?}");
+    };
+    assert_eq!(*call, "harness.status");
+    assert_eq!(page(&phone).list.is, ListIs::Reading);
+    (phone, *status)
+}
+
+#[test]
+fn the_model_picker_checks_pi_on_the_same_computer_before_explaining_the_empty_list() {
+    let details = json!({"runnerHeadModel": {"provider": "example", "model": "small"},
+        "runnerModule": "thalamus-pi"});
+    let (mut phone, status) = reads_program_status(&details);
+    let status_reply: Value = serde_json::from_str(include_str!(
+        "../../../phone-programs/fixtures/thalamus-harness-install-v1.5/pi-found.reply.json"
+    ))
+    .unwrap();
+    says(&mut phone, status, &status_reply);
+    let ListIs::NothingToChoose(Some(empty)) = &page(&phone).list.is else {
+        panic!("an empty list with a reason");
+    };
+    assert_eq!(empty.program.as_ref(), "Pi");
+    let ModelsWhy::Program(line) = &empty.why else {
+        panic!("a program line");
+    };
+    assert_eq!(line.program, phone_programs::Program::Pi);
+    assert_eq!(line.says, phone_programs::Says::Found);
+    assert_eq!(line.button, Some(phone_programs::OpenWith::SetUp));
+}
+
+#[test]
+fn the_model_picker_shows_each_program_line_even_without_a_routing_reason() {
+    let details = json!({"runnerHeadModel": {"provider": "example", "model": "small"},
+        "runnerModule": "thalamus-harness", "runnerHarness": "opencode2"});
+    for (reply, state, button) in answers::program_rows() {
+        let (mut phone, status) = reads_program_status(&details);
+        phone.hears(Event::Answered(status, Ok(reply)));
+        let ListIs::NothingToChoose(Some(empty)) = &page(&phone).list.is else {
+            panic!("expected an empty list with a reason for {state}");
+        };
+        let ModelsWhy::Program(line) = &empty.why else {
+            panic!("expected a program line for {state}");
+        };
+        assert_eq!(answers::says(line), state);
+        assert_eq!(line.program, phone_programs::Program::OpenCode);
+        assert_eq!(line.computer, phone.facts.computers[0].key);
+        assert_eq!(line.button, button, "{state}");
+    }
 }

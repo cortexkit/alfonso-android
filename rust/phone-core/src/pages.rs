@@ -40,6 +40,12 @@ pub enum OpenPage {
     Card(CardId),
     /// The chat of a Fonso.
     Chat(OpenChat),
+    /// The transcript of a piece of work that a Fonso has given away. It's a chat that can only be read, on
+    /// [`View::Chat`](crate::View::Chat) like every other one, and [`Facts::whose`](phone_chat::Facts::whose) says that it is. Steps and
+    /// documents open from it as from a chat. It has no [search](Self::Search) and no commands, and whatever is said about a message in it does
+    /// nothing. When its computer isn't paired any more, the page is opened all the same and
+    /// [says so](phone_chat::Why::NotPaired).
+    Transcript(OpenTranscript),
     /// One step of the work in the chat that is open, over the chat. It's [`Refused::Gone`](crate::Refused::Gone) when the chat isn't
     /// open any more or doesn't have the call. Its page is [`View::Step`](crate::View::Step).
     ///
@@ -60,6 +66,38 @@ pub struct OpenChat {
     pub fonso: FonsoId,
     /// Where it opens: where the person left it, at the message of an alert, or at the end.
     pub aim: Aim,
+}
+
+/// Which transcript is opened: what the row of a work, its card, one of its sessions or a step of a run names as its transcript.
+#[derive(Clone, PartialEq, Eq)]
+pub struct OpenTranscript {
+    /// The computer of the page that it's opened from.
+    pub computer: ComputerKey,
+    /// The program under whose name the session is known.
+    pub harness: String,
+    /// The session.
+    pub session: String,
+    /// What the work is called on that page. It's the title of this one.
+    pub title: String,
+    /// Who has given the work away. The way back leads there, and it's whom the worker asks.
+    pub fonso: FonsoId,
+}
+
+/// Without the title, which is somebody's own words.
+impl fmt::Debug for OpenTranscript {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let Self {
+            computer,
+            harness,
+            session,
+            fonso,
+            ..
+        } = self;
+        write!(
+            f,
+            "OpenTranscript({harness} {session} at {computer}, of {fonso})"
+        )
+    }
 }
 
 /// Which step of the work is opened.
@@ -84,6 +122,7 @@ impl fmt::Debug for OpenPage {
             Self::Document(document) => f.debug_tuple("Document").field(document).finish(),
             Self::Card(card) => f.debug_tuple("Card").field(card).finish(),
             Self::Chat(chat) => f.debug_tuple("Chat").field(chat).finish(),
+            Self::Transcript(work) => f.debug_tuple("Transcript").field(work).finish(),
             Self::Step(step) => f.debug_tuple("Step").field(step).finish(),
             Self::Search(chat) => f.debug_tuple("Search").field(chat).finish(),
             Self::Permissions(form) => f.debug_tuple("Permissions").field(form).finish(),
@@ -145,7 +184,7 @@ pub enum OnChat {
         /// Whether it's open now.
         open: bool,
     },
-    /// They want to see more or less of the Fonso's work.
+    /// They want to see more or less of the Fonso's work. It's kept for this Fonso, and on a transcript for all transcripts together.
     Shows(Level),
     /// They want to go to this place: a hit of the search, an alert, a link. The page shows the stretch of the chat around it.
     /// [`Batch::opens`](phone_chat::Batch::opens) says where it is, and [`Facts::looking`](phone_chat::Facts::looking) how the

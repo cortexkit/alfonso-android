@@ -33,6 +33,10 @@ pub struct Studio {
     pub jobs: BTreeMap<String, Job>,
     /// It has no engine of its own, and speech may not leave it.
     pub is_strict: bool,
+    pub has_local_model: bool,
+    pub prefers_local: bool,
+    pub word_lists: u32,
+    pub choices: u32,
     /// Every job fails.
     pub fails: bool,
     /// So long a job takes.
@@ -79,22 +83,28 @@ impl Studio {
         let number = self.last;
         let answer = match call.operation {
             "context.for_agent" => {
+                self.word_lists += 1;
                 let media = if self.is_strict {
                     "local_only"
                 } else {
                     "remote_allowed"
                 };
-                json!({
+                let mut answer = json!({
                     "version": format!("{}", self.is_strict),
                     "terms": [{ "text": "Mila", "weight": 1 }],
                     "privacy": { "transcribe": { "media": media, "bias_remote": true } },
-                })
-            }
-            "route.select" if params["privacy"] == "local_only" => {
-                return refused("no_route", &json!({ "reason": "no_available_model" }));
+                });
+                if self.prefers_local {
+                    answer["privacy"]["transcribe"]["order"] = json!("local_first");
+                }
+                answer
             }
             "route.select" => {
-                json!({ "decision_id": format!("d{number}"), "engine": { "model": "m" } })
+                self.choices += 1;
+                if params["privacy"] == "local_only" && !self.has_local_model {
+                    return refused("no_route", &json!({ "reason": "no_available_model" }));
+                }
+                json!({ "decision_id": format!("d{number}"), "engine": { "model": "m", "local": self.has_local_model } })
             }
             "media.upload_begin" => {
                 let id = format!("u{number}");

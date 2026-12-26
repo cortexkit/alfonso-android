@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.bridge.CanAdd
 import io.cortexkit.alfonso.bridge.OnQuestion
+import io.cortexkit.alfonso.bridge.notes.Count
 import io.cortexkit.alfonso.bridge.question.Along
 import io.cortexkit.alfonso.bridge.question.Answering
 import io.cortexkit.alfonso.bridge.question.Armed
@@ -100,7 +101,7 @@ private fun sendWords(page: Page, isForm: Boolean): Sentence {
     if (page.armed != Armed.Answer) return QuestionWords.send(page.document?.along, isForm)
     // With an armed option this button sends that option, too, and not the text that stands above the button.
     val leaves = (page.answering as? Answering.Plain)?.options?.firstNotNullOfOrNull { it.leaves }
-    return if (leaves != null && (leaves.text || leaves.notes > 0)) QuestionWords.armed(leaves) else QuestionWords.armed(Armed.Answer)
+    return if (leaves != null && (leaves.text || leaves.notes != Count(0, 0, 0))) QuestionWords.armed(leaves) else QuestionWords.armed(Armed.Answer)
 }
 
 @Composable
@@ -140,7 +141,7 @@ private fun ChoosesOption(on: OnQuestionPage, option: OptionRow) {
         if (page.sending != null || page.state == State.Unsure) Press.UnderWay else Press.Yes,
         if (isArmed) say(QuestionWords.armed(option.leaves)) else null,
         // The field is below the options. The words change with its first letter, and it must not move away from whoever writes there.
-        if (isArmed) say(QuestionWords.armed(Leaves(text = true, option.leaves?.notes ?: 0))) else null,
+        if (isArmed) say(QuestionWords.armed(Leaves(text = true, option.leaves?.notes ?: Count(0, 0, 0)))) else null,
     )
 }
 

@@ -820,7 +820,7 @@ fn app_lacks_only_what_the_paired_sessions_rule_out() {
     scene.says(Report::Membership(member_of([1])));
     assert!(lacks(&scene).is_empty());
 
-    // A replacement session knows nothing, even when the previous session had announced everything.
+    // A new session says nothing yet, and what the last one has said still holds.
     scene.driver().is_quiet = true;
     scene.driver().has_a_session(&key_of(1).into());
     scene.settle();
@@ -841,8 +841,15 @@ fn app_lacks_only_what_the_paired_sessions_rule_out() {
         .chain([("entorhinal", "project.get_pack")]);
     offers(&mut scene, 1, Offers::new(full_project, true));
     assert!(!lacks(&scene)[0].parts.contains(&Project));
+    // The menu doesn't change because the connection has gone or a new one hasn't said anything yet.
+    let last = lacks(&scene);
     scene.says(Report::SessionDown(scene.link(1)));
-    assert!(lacks(&scene).is_empty());
+    assert_eq!(lacks(&scene), last);
+    scene.driver().has_a_session(&key_of(1).into());
+    scene.settle();
+    assert_eq!(lacks(&scene), last);
+    offers(&mut scene, 1, Offers::new(partial, false));
+    assert_eq!(lacks(&scene), last);
     scene.says(Report::Membership(member_of([])));
     assert!(lacks(&scene).is_empty());
 }

@@ -1,6 +1,6 @@
 //! What the core of the app puts in and takes out.
 
-use phone_alerts::{Alerts, KeysRefused, NotOpened, SenderKey, SenderKeys};
+use phone_alerts::{Alerts, KeysRefused, NotOpened, SenderKey, SenderKeys, Why};
 
 use crate::support::*;
 
@@ -150,8 +150,8 @@ fn a_computer_that_isnt_paired_any_more_is_forgotten_and_its_notifications_are_n
     };
     let late = put(&phone.alerts, LAPTOP, None, &[late]);
     assert_eq!(late, Err(KeysRefused::OldPairing));
-    let show = shown(phone.get(&of_laptop("c")));
-    assert_eq!(show.not_opened, Some(NotOpened::UnknownSender));
+    let dropped = phone.get(&of_laptop("c"));
+    assert_eq!(nothing(dropped), Why::NotOpened(NotOpened::RemovedSender));
     // The other one is as it was. And paired again, the first one begins anew.
     assert_eq!(shown(phone.hear("delivery", "d", &ask("d"))).text, "Which?");
     let again = SenderKeys {
@@ -217,6 +217,11 @@ fn whoever_isnt_paired_at_the_start_is_forgotten() {
     assert_eq!(still(&["a", "x"]), Ok(gone));
     assert_eq!(still(&["x"]), Ok(Vec::new()));
     assert_eq!(phone.alerts.tap(&ticket.unwrap().to_hex()), None);
+    let dropped = phone.hear("delivery", "b", &question("b", 6, "Which?"));
+    assert_eq!(nothing(dropped), Why::NotOpened(NotOpened::RemovedSender));
+    // The new pairing counts even before this phone has read its sender keys.
+    let again = [(computer(LAPTOP), PAIRING), (computer(STUDIO), PAIRING + 1)];
+    assert_eq!(phone.alerts.forget_others(&again), Ok(Vec::new()));
     let show = shown(phone.hear("delivery", "b", &question("b", 6, "Which?")));
     assert_eq!(show.not_opened, Some(NotOpened::UnknownSender));
     // Another one with the same name isn't meant.
@@ -233,6 +238,45 @@ fn whoever_isnt_paired_at_the_start_is_forgotten() {
     // Once is enough.
     let again = phone.alerts.forget_others(&paired(&[LAPTOP]));
     assert_eq!(again, Ok(Vec::new()));
+}
+
+#[test]
+fn a_removed_sender_is_quiet_without_the_phone_key_unless_its_key_is_shared() {
+    let mut phone = Phone::new();
+    let sender = computer(STUDIO);
+    phone.pair(LAPTOP, Some(OTHER_MACHINE), &[FIRST, SECOND]);
+    phone.alerts.forget_computer(&sender, PAIRING).unwrap();
+    let id = "shared";
+    let text = with(
+        &question(id, 5, "Which?"),
+        serde_json::json!({"machineId": OTHER_MACHINE}),
+    );
+    assert_eq!(
+        shown(phone.get(&signed(FIRST, "delivery", id, &text))).text,
+        "Which?"
+    );
+
+    phone
+        .alerts
+        .forget_computer(&computer(LAPTOP), PAIRING)
+        .unwrap();
+    let sealed = FIRST.seal_with(PHONE, [0x77; 32], text.to_string().as_bytes());
+    for message in [
+        signed(FIRST, "delivery", id, &text),
+        envelope("delivery", id, &base64(&sealed)),
+    ] {
+        let answer = phone.alerts.alert(&message, None, &[] as &[&str], THEN);
+        assert_eq!(
+            nothing(answer.action),
+            Why::NotOpened(NotOpened::RemovedSender)
+        );
+        assert!(answer.tells.is_none());
+        phone.alerts.done(answer.receipt).unwrap();
+    }
+    phone.alerts.delete_everything().unwrap();
+    phone.screen.clear();
+    let show = shown(phone.get(&signed(FIRST, "delivery", id, &text)));
+    assert_eq!(show.not_opened, Some(NotOpened::NoKey));
 }
 
 /// The numbers of a new `sent.db` begin at 1 again. This file would refuse every answer for good.

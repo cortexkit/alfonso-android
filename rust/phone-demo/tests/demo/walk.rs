@@ -952,6 +952,7 @@ fn page_name(page: &OpenPage) -> &'static str {
         OpenPage::Document(_) => "Document",
         OpenPage::Card(_) => "Card",
         OpenPage::Chat(_) => "Chat",
+        OpenPage::Transcript(_) => "Transcript",
         OpenPage::Step(_) => "Step",
         OpenPage::Search(_) => "Search",
         OpenPage::Permissions(_) => "Permissions",

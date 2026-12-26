@@ -28,14 +28,15 @@ public final class InSecretsWhyVariant {
   public static final int Declined = 20;
   public static final int NotAnswered = 21;
   public static final int SyncOff = 22;
-  public static final int ComputerTooOld = 23;
-  public static final int NeverShared = 24;
-  public static final int PhoneNotListed = 25;
-  public static final int KeyExists = 26;
-  public static final int NoSuchService = 27;
-  public static final int Other = 28;
+  public static final int SyncDisabled = 23;
+  public static final int ComputerTooOld = 24;
+  public static final int NeverShared = 25;
+  public static final int PhoneNotListed = 26;
+  public static final int KeyExists = 27;
+  public static final int NoSuchService = 28;
+  public static final int Other = 29;
 
-  public static final String[] names = { "NoAnswer", "NotReached", "NotNow", "NotReady", "NoChanges", "NotRegistered", "KeptElsewhere", "NameTaken", "Unusable", "NoSeveral", "NoSignIn", "NoSudo", "Refused", "TooLong", "SealNotOpened", "DeletedSince", "NoKeyToSeal", "NotWritten", "DifferentVersions", "AlreadyConnected", "Declined", "NotAnswered", "SyncOff", "ComputerTooOld", "NeverShared", "PhoneNotListed", "KeyExists", "NoSuchService", "Other", };
+  public static final String[] names = { "NoAnswer", "NotReached", "NotNow", "NotReady", "NoChanges", "NotRegistered", "KeptElsewhere", "NameTaken", "Unusable", "NoSeveral", "NoSignIn", "NoSudo", "Refused", "TooLong", "SealNotOpened", "DeletedSince", "NoKeyToSeal", "NotWritten", "DifferentVersions", "AlreadyConnected", "Declined", "NotAnswered", "SyncOff", "SyncDisabled", "ComputerTooOld", "NeverShared", "PhoneNotListed", "KeyExists", "NoSuchService", "Other", };
 
   public static String name(int e) { return names[e]; }
 }

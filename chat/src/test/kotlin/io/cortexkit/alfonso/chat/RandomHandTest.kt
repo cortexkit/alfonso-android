@@ -81,7 +81,7 @@ class RandomHandTest : ScreenTest() {
         private fun calls(line: Row) = List(random.nextInt(1, 5)) {
             val title = "${line.key.uppercase()}C$it"
             row(
-                "${line.key}.$it", Says.Call(Call(Sign.Terminal, title, "$title ${words(1, 3)}", code = false, cutMiddle = false, CallState.Over, failed = false, dropped = false, null, "1 s", 0, Form(Below.Nothing), null, title)),
+                "${line.key}.$it", Says.Call(Call(Sign.Terminal, title, "$title ${words(1, 3)}", code = false, cutMiddle = false, CallState.Over, failed = false, unanswered = false, dropped = false, null, "1 s", 0, Form(Below.Nothing), null, title)),
                 if (it == 0) Above.UnderLine else Above.SameBlock, under = line.key,
             ) at checkNotNull(line.at) + it * 5 * 3_600_000L
         }

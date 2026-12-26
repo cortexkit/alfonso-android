@@ -372,7 +372,7 @@ impl Heard {
             Ok(VaultReply::Done(results)) => {
                 Self::one_for_each(&yes.requests, results).map_or(Self::Unreadable, Self::Results)
             }
-            Ok(VaultReply::Refused(VaultRefusal { code, class })) => Self::refused(code, class),
+            Ok(VaultReply::Refused(VaultRefusal { code, class, .. })) => Self::refused(code, class),
             Err(_) => Self::Unreadable,
         }
     }

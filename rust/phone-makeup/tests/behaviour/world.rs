@@ -577,6 +577,10 @@ impl World {
         self.are_what_was_read(self.presses.len() - 1, &what);
         self.saw(what.operation);
         let tap = if what.operation == "permissions.revoke" {
+            let body: Value = serde_json::from_str(&what.params).expect("it's JSON");
+            if body["scope"] == "all_computers" {
+                self.saw("a revoke for all computers");
+            }
             let params: Box<serde_json::value::RawValue> =
                 serde_json::from_str(&what.params).expect("it's JSON");
             RealTap::Revoke(Revoke {

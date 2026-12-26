@@ -15,6 +15,8 @@ and devices in them are invented.
 | `keep-permissions-v1` | `plexus` | taken **before its tag**: the cards of Service Connections, made at `ad8715dc5` or shortly before it, without the answers and the lists |
 | `flow-install-grants-v2` | `cingulate` | the tag `flow-install-grants-v2.3`, the same |
 | `secret-approve-digests-v1` | `claustrum` | taken **before its tag**. Its own `SHA256SUMS` begins with `88aab5a4` |
+| `secret-card-day-v1` | `claustrum` | taken **before its tag**, whole. Its own `SHA256SUMS` has a SHA-256 that begins with `28523321` |
+| `secret-hour-v1` | `cingulate` | taken **before its tag**, made with Approvals 0.87.0, whole |
 | `option-grant-v1` | `cingulate` | `20c59d5babc4f2f2eb3ccdc9e07652d890853299`, with the stories of a tap. Its own `SHA256SUMS` has a SHA-256 that begins with `d9f99f20` |
 | `secret-rule-port-v1` | `cingulate` | the tag of the same name. Its own `SHA256SUMS` has a SHA-256 that begins with `4fd447fc` |
 | `grant-project-folders-v1` | `cingulate` | made at `cb2a8b5e`, the commit of `cingulate-grant` 0.6.1, and taken before the tag of the same name. Its own `SHA256SUMS` has a SHA-256 that begins with `8bcd099f` |
@@ -26,7 +28,7 @@ and devices in them are invented.
 `vault-wire-contract-v1` has the block `golden:approve.request` of the vault's contract, `docs/wire-contract-v1.md`. The
 contract had the SHA-256 `5fa8357ab947be18c3d6a8cdcf7bc9008a014f0f4f064afbf509e9cbd0a57d8c` when it was taken out.
 
-Only the files that the tests read are here, except for `option-grant-v1`, which is whole. `SHA256SUMS` has their checksums: `shasum -a 256 -c SHA256SUMS` in this folder.
+Only the files that the tests read are here, except for `option-grant-v1`, `secret-card-day-v1` and `secret-hour-v1`, which are whole. `SHA256SUMS` has their checksums: `shasum -a 256 -c SHA256SUMS` in this folder.
 
 When a service records new ones, copy the files anew and make `SHA256SUMS` anew. `tests/behaviour/recorded.rs` answers each
 card as it was answered there, with the signature that was recorded, and compares the answers word for word.

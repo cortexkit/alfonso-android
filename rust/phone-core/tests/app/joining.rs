@@ -118,7 +118,7 @@ impl World {
             } => self.does(OnJoining::EnterCode(Secret::new(MAILED))),
             Page::EmailCode { .. } => {}
             Page::Joining {
-                no_connection: true,
+                trouble: Some(phone_join::Trouble::NoConnection),
             } => self.does(OnJoining::TryAgain),
             Page::Joining { .. } => {}
             Page::WaitingForApproval { .. } => self.approves(),
@@ -392,7 +392,13 @@ fn the_return_from_the_browser_waits_until_everything_is_open() {
     let returned = world.command(Kind::Joining(OnJoining::Returned(address)));
     let other = world.command(Kind::Joining(OnJoining::SendAgain));
     world.run(MINUTE);
-    assert_eq!(world.stage(), Stage::CantOpen(Closed::Keys));
+    assert_eq!(
+        world.stage(),
+        Stage::CantOpen {
+            why: Closed::Keys,
+            leaves: None
+        }
+    );
     assert_eq!(world.screens.ends.get(&returned), None);
     let refused = End::Refused(phone_core::Refused::Storage);
     assert_eq!(world.screens.ends.get(&other), Some(&refused));

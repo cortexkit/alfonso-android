@@ -22,6 +22,7 @@ fn at(computer: &str) -> SeenChat {
         },
         place_was_read: true,
         on: Some(computer.into()),
+        sleep: crate::doing::Sleep::Unknown,
     }
 }
 
@@ -31,6 +32,7 @@ fn without_address(chat: ChatOf, on: Option<&str>) -> SeenChat {
         chat,
         place_was_read: true,
         on: on.map(Into::into),
+        sleep: crate::doing::Sleep::Unknown,
     }
 }
 
@@ -128,6 +130,41 @@ fn a_message_goes_to_the_chat_of_its_fonso_once_it_is_stored() {
     bench.does(|doing, now| doing.chat_shows(shows, now));
     assert!(stands(&bench).is_empty());
     assert_eq!(bench.doing.take_news_of_messages(), ["ada".into()].into());
+}
+
+#[test]
+fn a_message_wake_uses_the_first_fleet_list_even_after_the_message_has_arrived() {
+    let mut bench = Bench::new();
+    let mut chat = at(STUDIO);
+    sends(&mut bench, 1, &chat);
+    assert_eq!(bench.changes.len(), 1);
+    assert_eq!(bench.changes[0].1, "session.enqueue_user_message");
+    bench.change_ends(ran(&json!({"ok": true})));
+    bench.does(|doing, now| {
+        doing.chat_shows(
+            ChatShows {
+                chat: Address {
+                    computer: chat_outbox::ComputerId::new(STUDIO),
+                    harness: "opencode".into(),
+                    session: "ses-studio".into(),
+                },
+                messages: vec![(MessageId::new(text_of(1)), Shows::Arrived)],
+            },
+            now,
+        )
+    });
+    assert!(stands(&bench).is_empty());
+
+    chat.sleep = crate::doing::Sleep::Person;
+    is_at(&mut bench, chat.clone());
+    assert_eq!(bench.changes.len(), 1);
+    assert_eq!(bench.changes[0].1, "dnd.clear");
+    assert_eq!(
+        bench.changes[0].2,
+        json!({"scope": {"kind": "agent_move", "agent_id": "ada"}})
+    );
+    is_at(&mut bench, chat);
+    assert_eq!(bench.changes.len(), 1);
 }
 
 #[test]
@@ -288,4 +325,45 @@ fn a_job_follows_a_fonso_three_times_and_asks_nobody_twice() {
         bench.does(Doing::sends_no_longer);
         assert!(bench.app().waits.is_some(), "the next job begins anew");
     }
+}
+
+fn runner_refuses(bench: &mut Bench, detail: serde_json::Value) {
+    bench.change_ends(ChangeEnd::Ran(Answer::Refused {
+        code: "runner_refused".into(),
+        detail: Some(detail.to_string().into_bytes()),
+        message: None,
+    }));
+    assert!(bench.changes.is_empty());
+}
+
+/// Somebody may have opened the Credential Vault while the person was away, and the session with the computer has stayed.
+#[test]
+fn a_message_that_waits_for_a_vault_is_tried_when_the_person_comes_back() {
+    let mut bench = Bench::new();
+    sends(&mut bench, 1, &at(STUDIO));
+    let locked = json!({"class": "transient", "cause": "key_unavailable", "retryAfterMs": 300_000});
+    runner_refuses(&mut bench, locked);
+    bench.does(|doing, now| drop(doing.back(now)));
+    bench.waits(7 * SECOND);
+    assert!(bench.changes.is_empty());
+    bench.does(|doing, now| doing.front(now));
+    assert_eq!(bench.changes.len(), 1, "it goes at once");
+}
+
+#[test]
+fn a_message_that_waits_for_an_account_is_tried_when_its_chat_says_another_model() {
+    let mut bench = Bench::new();
+    let says = |bench: &mut Bench, model: &str| {
+        bench.does(|doing, now| doing.chat_answers_with(&"ada".into(), model.into(), now));
+    };
+    says(&mut bench, "openai/luna");
+    sends(&mut bench, 1, &at(STUDIO));
+    let at_limit = json!({
+        "class": "transient", "runnerCode": "account_limit_exhausted", "retryAfterMs": 10_800_000,
+    });
+    runner_refuses(&mut bench, at_limit);
+    says(&mut bench, "openai/luna");
+    assert!(bench.changes.is_empty());
+    says(&mut bench, "openai/sol");
+    assert_eq!(bench.changes.len(), 1);
 }

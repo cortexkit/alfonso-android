@@ -365,8 +365,8 @@ data class OptionRow(
 data class Leaves(
     /** Their text stays on the phone and isn't sent with the option. */
     val text: Boolean,
-    /** This many notes go with the answer. */
-    val notes: Long,
+    /** Notes, answers to notes and marks that go with the answer. */
+    val notes: Count,
 )
 
 /** One question of a form. */

@@ -39,25 +39,26 @@ public final class InOutboxWhy extends Table {
   public String path() { int o = __offset(14); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer pathAsByteBuffer() { return __vector_as_bytebuffer(14, 1); }
   public ByteBuffer pathInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 14, 1); }
-  public int end() { int o = __offset(16); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public String provider() { int o = __offset(18); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer providerAsByteBuffer() { return __vector_as_bytebuffer(18, 1); }
-  public ByteBuffer providerInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 18, 1); }
-  public String model() { int o = __offset(20); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer modelAsByteBuffer() { return __vector_as_bytebuffer(20, 1); }
-  public ByteBuffer modelInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 20, 1); }
-  public String reason() { int o = __offset(22); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer reasonAsByteBuffer() { return __vector_as_bytebuffer(22, 1); }
-  public ByteBuffer reasonInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 22, 1); }
-  public String cause() { int o = __offset(24); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer causeAsByteBuffer() { return __vector_as_bytebuffer(24, 1); }
-  public ByteBuffer causeInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 24, 1); }
-  public boolean hasDeletedAt() { return 0 != __offset(26); }
-  public long deletedAt() { int o = __offset(26); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public int reason() { int o = __offset(16); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public int end() { int o = __offset(18); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public String provider() { int o = __offset(20); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer providerAsByteBuffer() { return __vector_as_bytebuffer(20, 1); }
+  public ByteBuffer providerInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 20, 1); }
+  public String model() { int o = __offset(22); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer modelAsByteBuffer() { return __vector_as_bytebuffer(22, 1); }
+  public ByteBuffer modelInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 22, 1); }
+  public String notDeliveredReason() { int o = __offset(24); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer notDeliveredReasonAsByteBuffer() { return __vector_as_bytebuffer(24, 1); }
+  public ByteBuffer notDeliveredReasonInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 24, 1); }
+  public String cause() { int o = __offset(26); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer causeAsByteBuffer() { return __vector_as_bytebuffer(26, 1); }
+  public ByteBuffer causeInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 26, 1); }
+  public boolean hasDeletedAt() { return 0 != __offset(28); }
+  public long deletedAt() { int o = __offset(28); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
   public io.cortexkit.alfonso.bridge.flat.InOutboxRequestTooLong size() { return size(new io.cortexkit.alfonso.bridge.flat.InOutboxRequestTooLong()); }
-  public io.cortexkit.alfonso.bridge.flat.InOutboxRequestTooLong size(io.cortexkit.alfonso.bridge.flat.InOutboxRequestTooLong obj) { int o = __offset(28); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InOutboxRequestTooLong size(io.cortexkit.alfonso.bridge.flat.InOutboxRequestTooLong obj) { int o = __offset(30); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InOutboxFileTrouble why() { return why(new io.cortexkit.alfonso.bridge.flat.InOutboxFileTrouble()); }
-  public io.cortexkit.alfonso.bridge.flat.InOutboxFileTrouble why(io.cortexkit.alfonso.bridge.flat.InOutboxFileTrouble obj) { int o = __offset(30); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InOutboxFileTrouble why(io.cortexkit.alfonso.bridge.flat.InOutboxFileTrouble obj) { int o = __offset(32); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInOutboxWhy(FlatBufferBuilder builder,
       int variant,
@@ -66,47 +67,50 @@ public final class InOutboxWhy extends Table {
       int harnessOffset,
       boolean isBroken,
       int pathOffset,
+      int reason,
       int end,
       int providerOffset,
       int modelOffset,
-      int reasonOffset,
+      int notDeliveredReasonOffset,
       int causeOffset,
       long deletedAt,
       int sizeOffset,
       int whyOffset) {
-    builder.startTable(14);
+    builder.startTable(15);
     InOutboxWhy.addDeletedAt(builder, deletedAt);
     InOutboxWhy.addUntil(builder, until);
     InOutboxWhy.addWhy(builder, whyOffset);
     InOutboxWhy.addSize(builder, sizeOffset);
     InOutboxWhy.addCause(builder, causeOffset);
-    InOutboxWhy.addReason(builder, reasonOffset);
+    InOutboxWhy.addNotDeliveredReason(builder, notDeliveredReasonOffset);
     InOutboxWhy.addModel(builder, modelOffset);
     InOutboxWhy.addProvider(builder, providerOffset);
     InOutboxWhy.addPath(builder, pathOffset);
     InOutboxWhy.addHarness(builder, harnessOffset);
     InOutboxWhy.addBy(builder, byOffset);
     InOutboxWhy.addEnd(builder, end);
+    InOutboxWhy.addReason(builder, reason);
     InOutboxWhy.addIsBroken(builder, isBroken);
     InOutboxWhy.addVariant(builder, variant);
     return InOutboxWhy.endInOutboxWhy(builder);
   }
 
-  public static void startInOutboxWhy(FlatBufferBuilder builder) { builder.startTable(14); }
+  public static void startInOutboxWhy(FlatBufferBuilder builder) { builder.startTable(15); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addBy(FlatBufferBuilder builder, int byOffset) { builder.addOffset(1, byOffset, 0); }
   public static void addUntil(FlatBufferBuilder builder, long until) { builder.addLong(2, until, 0L); }
   public static void addHarness(FlatBufferBuilder builder, int harnessOffset) { builder.addOffset(3, harnessOffset, 0); }
   public static void addIsBroken(FlatBufferBuilder builder, boolean isBroken) { builder.addBoolean(4, isBroken, false); }
   public static void addPath(FlatBufferBuilder builder, int pathOffset) { builder.addOffset(5, pathOffset, 0); }
-  public static void addEnd(FlatBufferBuilder builder, int end) { builder.addByte(6, (byte) end, (byte) 0); }
-  public static void addProvider(FlatBufferBuilder builder, int providerOffset) { builder.addOffset(7, providerOffset, 0); }
-  public static void addModel(FlatBufferBuilder builder, int modelOffset) { builder.addOffset(8, modelOffset, 0); }
-  public static void addReason(FlatBufferBuilder builder, int reasonOffset) { builder.addOffset(9, reasonOffset, 0); }
-  public static void addCause(FlatBufferBuilder builder, int causeOffset) { builder.addOffset(10, causeOffset, 0); }
-  public static void addDeletedAt(FlatBufferBuilder builder, long deletedAt) { builder.addLong(11, deletedAt, 0L); }
-  public static void addSize(FlatBufferBuilder builder, int sizeOffset) { builder.addOffset(12, sizeOffset, 0); }
-  public static void addWhy(FlatBufferBuilder builder, int whyOffset) { builder.addOffset(13, whyOffset, 0); }
+  public static void addReason(FlatBufferBuilder builder, int reason) { builder.addByte(6, (byte) reason, (byte) 0); }
+  public static void addEnd(FlatBufferBuilder builder, int end) { builder.addByte(7, (byte) end, (byte) 0); }
+  public static void addProvider(FlatBufferBuilder builder, int providerOffset) { builder.addOffset(8, providerOffset, 0); }
+  public static void addModel(FlatBufferBuilder builder, int modelOffset) { builder.addOffset(9, modelOffset, 0); }
+  public static void addNotDeliveredReason(FlatBufferBuilder builder, int notDeliveredReasonOffset) { builder.addOffset(10, notDeliveredReasonOffset, 0); }
+  public static void addCause(FlatBufferBuilder builder, int causeOffset) { builder.addOffset(11, causeOffset, 0); }
+  public static void addDeletedAt(FlatBufferBuilder builder, long deletedAt) { builder.addLong(12, deletedAt, 0L); }
+  public static void addSize(FlatBufferBuilder builder, int sizeOffset) { builder.addOffset(13, sizeOffset, 0); }
+  public static void addWhy(FlatBufferBuilder builder, int whyOffset) { builder.addOffset(14, whyOffset, 0); }
   public static int endInOutboxWhy(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

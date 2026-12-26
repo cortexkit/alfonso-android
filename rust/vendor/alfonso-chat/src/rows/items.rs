@@ -337,6 +337,8 @@ pub struct AskCard {
     /// prefrontal no longer keeps the ask.
     pub opens: Option<Opens>,
     pub wake_words: Option<Arc<crate::words::Page>>,
+    /// The Fonso that was asked instead of the person.
+    pub recipient: Option<crate::ask_calls::Recipient>,
     pub question: String,
     /// The card stands in full once, where the newest thing about its ask
     /// happened. Where it was asked earlier it is one quiet line.
@@ -349,8 +351,28 @@ pub struct AskCard {
     /// that is known to wait says so in the colour of what waits on the
     /// person; one known to be closed reads "Asked you" even unanswered.
     pub open: Option<bool>,
-    /// How it stands, in words, when it has no answer.
+    /// How it stands, in words, when it has no answer, and that another Fonso
+    /// answered.
     pub stands: String,
+}
+
+impl AskCard {
+    /// Whom the Fonso asked, over the question.
+    pub fn heading(&self) -> String {
+        match &self.recipient {
+            Some(fonso) => fonso.asked(),
+            None if !self.answers.is_empty() || self.open == Some(false) => "Asked you".into(),
+            None => "Asks you".into(),
+        }
+    }
+
+    /// The line that a card is where the ask was answered further down.
+    pub fn stub_line(&self) -> String {
+        match &self.recipient {
+            Some(fonso) => format!("{}: {}", fonso.asked(), self.question),
+            None => format!("Asked you: {}", self.question),
+        }
+    }
 }
 
 /// A voice call that ended, as its card.

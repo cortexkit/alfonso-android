@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasScrollToIndexAction
@@ -14,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTouchInput
+import io.cortexkit.alfonso.bridge.Span
 import io.cortexkit.alfonso.bridge.chat.CallState
 import io.cortexkit.alfonso.bridge.chat.Remark
 import io.cortexkit.alfonso.bridge.chat.Tone as ToneOfRemark
@@ -25,11 +27,19 @@ import io.cortexkit.alfonso.bridge.display.SourceKind
 import io.cortexkit.alfonso.bridge.display.State
 import io.cortexkit.alfonso.bridge.display.StateKind
 import io.cortexkit.alfonso.bridge.display.StateRow
+import io.cortexkit.alfonso.bridge.words.Block
+import io.cortexkit.alfonso.bridge.words.Numbered
+import io.cortexkit.alfonso.bridge.words.Style
+import io.cortexkit.alfonso.bridge.words.Styled
+import io.cortexkit.alfonso.bridge.words.StyledText
+import io.cortexkit.alfonso.bridge.words.Target
+import io.cortexkit.alfonso.bridge.words.Written
 import io.cortexkit.alfonso.ui.Page
 import io.cortexkit.alfonso.ui.checks.Display
 import io.cortexkit.alfonso.ui.checks.ScreenTest
 import io.cortexkit.alfonso.ui.own
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -77,11 +87,11 @@ class ToolsTest : ScreenTest() {
             Shows.Facts(listOf(Fact("Room", "#harbour", ""))),
             Shows.Rows(listOf(), 214),
             Shows.Caption("Output", listOf("2,480 lines"), Copies.Below),
-            Shows.Source(Source((1..40).joinToString("\n") { "low water $it" }, SourceKind.Code(null), true, 480)),
+            Shows.Source(Source((1..40).joinToString("\n") { "low water $it" }, written = null, SourceKind.Code(null), true, 480)),
             Shows.Caption("Posts", emptyList(), null),
             Shows.Rows(listOf(StateRow("Tally · post #801", "The west gauge is dry.\nI’ll look at it once more at noon.\n\nThe others are fine.", null, null), StateRow("quay", "", State(StateKind.Runs, "Read", false), null)), 12),
             Shows.Caption("Answer", emptyList(), Copies.Below),
-            Shows.Source(Source("The gauge stands in the water, so nothing that it says about the rain can be right. ".repeat(12).trim(), SourceKind.Code(null), true, 0)),
+            Shows.Source(Source("The gauge stands in the water, so nothing that it says about the rain can be right. ".repeat(12).trim(), written = null, SourceKind.Code(null), true, 0)),
         ).map(PagesOfTools::part),
     )
 
@@ -127,6 +137,39 @@ class ToolsTest : ScreenTest() {
         }
     }
 
+    /** A source with these paragraphs, the way the core sends it: as it was written, and finished. */
+    private fun markdown(paragraphs: List<StyledText>, folds: Boolean) = Shows.Source(
+        Source(paragraphs.joinToString("\n\n") { "**${it.text}**" }, Written(paragraphs.mapIndexed { at, it -> Numbered(at + 1L, Block.Paragraph(it)) }, null), SourceKind.Markdown, folds, 0),
+    )
+
+    @Test
+    fun `finished words stand there without their marks, and their links open`() {
+        val heard = ArrayList<ToStep>()
+        val link = StyledText("tides.example", listOf(Styled(Span(0, 13), Style.Link(Target.Web("https://tides.example"), bare = true))))
+        val step = PagesOfTools.step("Look something up", listOf(Shows.Caption("Answer", emptyList(), Copies.Below), markdown(listOf(link), folds = false)).map(PagesOfTools::part))
+        screen({ Shown(step) { heard += it } }) {
+            onNodeWithText("*", substring = true).assertDoesNotExist()
+            onNodeWithText("tides.example", substring = true).performTouchInput { click(Offset(20f, centerY)) }
+            onNodeWithContentDescription("Copy · Answer").performTouchInput { click() }
+            waitForIdle()
+            assertEquals(listOf(ToStep.Web("https://tides.example"), ToStep.Copies("**tides.example**")), heard)
+        }
+    }
+
+    @Test
+    fun `long finished words are measured in pieces, and fold`() {
+        val step = PagesOfTools.step("Research", listOf(PagesOfTools.part(markdown((1..60).map { StyledText("Low water number $it", emptyList()) }, folds = true))))
+        screen({ Shown(step) }, Display.Long) {
+            fun isThere(at: Int) = onAllNodesWithText("Low water number $at", substring = true).fetchSemanticsNodes().isNotEmpty()
+            // Another thread measures them, and nothing else says when that's done.
+            waitUntil(timeoutMillis = 30_000) { isThere(1) }
+            assertFalse(isThere(40))
+            onNodeWithText("Show all").performTouchInput { click() }
+            waitUntil(timeoutMillis = 30_000) { isThere(40) }
+            onNodeWithText("Show all").assertDoesNotExist()
+        }
+    }
+
     @Test
     fun `the page takes the place of the wheel`() {
         var step by mutableStateOf(States.comes)
@@ -153,8 +196,8 @@ class ToolsTest : ScreenTest() {
         "Read a long room",
         (0..<166).flatMap { nth ->
             listOf(
-                Shows.Caption("Part $nth", listOf("10 lines"), Copies.Below), Shows.Source(Source((1..10).joinToString("\n") { "part $nth line $it" }, SourceKind.Code(null), false, 0)),
-                Shows.Source(Source("Words of part $nth", SourceKind.Markdown, false, 0)),
+                Shows.Caption("Part $nth", listOf("10 lines"), Copies.Below), Shows.Source(Source((1..10).joinToString("\n") { "part $nth line $it" }, written = null, SourceKind.Code(null), false, 0)),
+                Shows.Source(Source("Words of part $nth", written = null, SourceKind.Markdown, false, 0)),
             )
         }.map(PagesOfTools::part) + PagesOfTools.part(Shows.Rows((1..340).map { StateRow("row $it", "", null, null) }, 0)),
     )

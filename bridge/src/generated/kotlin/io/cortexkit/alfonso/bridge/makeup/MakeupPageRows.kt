@@ -392,6 +392,12 @@ sealed interface PluginNote {
      * version of Alfonso can't confirm this. Do it on a computer." It's still marked.
      */
     data object CantConfirm : PluginNote
+
+    /** The computer can't revoke this permission on all computers. The plugin stays on. */
+    data object CannotRevokeAll : PluginNote
+
+    /** The permission couldn't be identified, so nothing was revoked and the plugin stays on. */
+    data object UnclearRevokeTarget : PluginNote
 }
 
 /** An ability. */

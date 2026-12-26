@@ -37,6 +37,7 @@ fn chat() -> SeenChat {
         },
         place_was_read: true,
         on: Some(STUDIO.into()),
+        sleep: crate::doing::Sleep::Unknown,
     }
 }
 

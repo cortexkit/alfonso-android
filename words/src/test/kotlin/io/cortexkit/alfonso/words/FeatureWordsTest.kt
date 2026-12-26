@@ -205,6 +205,9 @@ class FeatureWordsTest {
         // Finished.text refuses a sentence with a "/", because that is how a code looks. The name of a zone has one, so this takes write.
         val daily = FiresOn.Daily(onWeekdays = true, 9, 0, "Europe/Madrid")
         assertEquals("Weekdays at 09:00 (Europe/Madrid)", Finished.write(flows.fires(Fires(daily, null), now)!!.words))
+        val weekly = FiresOn.Weekly(io.cortexkit.alfonso.bridge.automations.Weekday.Monday, 9, 0, "Europe/Madrid")
+        assertEquals("Every Monday at 09:00 (Europe/Madrid)", Finished.write(flows.fires(Fires(weekly, null), now)!!.words))
+        assertEquals("Every Monday at 09:00", fires(weekly.copy(zone = "Z")))
         assertEquals("the phone's own zone needs no name", "Daily at 09:05", fires(daily.copy(onWeekdays = false, minute = 5, zone = "Z")))
         assertNull("the computer's own line says it", fires(daily.copy(zone = "Mars"), "every day on Mars"))
         assertEquals("It isn’t known when it runs", fires(daily.copy(zone = "Mars")))

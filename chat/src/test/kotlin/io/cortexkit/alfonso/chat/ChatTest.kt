@@ -97,7 +97,7 @@ class ChatTest : ScreenTest() {
     fun `each day has its line`() {
         fun at(time: String) = java.time.Instant.parse("2026-12-${time}:00Z").toEpochMilli()
         fun call(key: String, title: String, above: Above) =
-            row(key, Says.Call(Call(Sign.Terminal, title, "", code = false, cutMiddle = false, CallState.Over, failed = false, dropped = false, null, "1.2 s", 0, Form(Below.Nothing), null, key)), above, "s1")
+            row(key, Says.Call(Call(Sign.Terminal, title, "", code = false, cutMiddle = false, CallState.Over, failed = false, unanswered = false, dropped = false, null, "1.2 s", 0, Form(Below.Nothing), null, key)), above, "s1")
         looks(
             "04-days",
             listOf(

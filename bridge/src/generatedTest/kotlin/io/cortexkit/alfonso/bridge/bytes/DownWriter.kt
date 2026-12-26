@@ -421,6 +421,7 @@ import io.cortexkit.alfonso.bridge.chat.Stops as StopsOfChat
 import io.cortexkit.alfonso.bridge.chat.Stretch as StretchOfChat
 import io.cortexkit.alfonso.bridge.chat.VoiceCall as VoiceCallOfChat
 import io.cortexkit.alfonso.bridge.chat.Who as WhoOfChat
+import io.cortexkit.alfonso.bridge.chat.Whose as WhoseOfChat
 import io.cortexkit.alfonso.bridge.chat.Why as WhyOfChat
 import io.cortexkit.alfonso.bridge.chat.Words as WordsOfChat
 import io.cortexkit.alfonso.bridge.commands.Card as CardOfCommands
@@ -1116,6 +1117,8 @@ import io.cortexkit.alfonso.bridge.flat.InChatStretch as FlatInChatStretch
 import io.cortexkit.alfonso.bridge.flat.InChatVoiceCall as FlatInChatVoiceCall
 import io.cortexkit.alfonso.bridge.flat.InChatWho as FlatInChatWho
 import io.cortexkit.alfonso.bridge.flat.InChatWhoVariant as FlatInChatWhoVariant
+import io.cortexkit.alfonso.bridge.flat.InChatWhose as FlatInChatWhose
+import io.cortexkit.alfonso.bridge.flat.InChatWhoseVariant as FlatInChatWhoseVariant
 import io.cortexkit.alfonso.bridge.flat.InChatWhy as FlatInChatWhy
 import io.cortexkit.alfonso.bridge.flat.InChatWhyVariant as FlatInChatWhyVariant
 import io.cortexkit.alfonso.bridge.flat.InChatWords as FlatInChatWords
@@ -1855,6 +1858,8 @@ import io.cortexkit.alfonso.bridge.flat.InOutboxForNow as FlatInOutboxForNow
 import io.cortexkit.alfonso.bridge.flat.InOutboxForNowVariant as FlatInOutboxForNowVariant
 import io.cortexkit.alfonso.bridge.flat.InOutboxMessage as FlatInOutboxMessage
 import io.cortexkit.alfonso.bridge.flat.InOutboxOffers as FlatInOutboxOffers
+import io.cortexkit.alfonso.bridge.flat.InOutboxPausedBy as FlatInOutboxPausedBy
+import io.cortexkit.alfonso.bridge.flat.InOutboxPausedByVariant as FlatInOutboxPausedByVariant
 import io.cortexkit.alfonso.bridge.flat.InOutboxRequestTooLong as FlatInOutboxRequestTooLong
 import io.cortexkit.alfonso.bridge.flat.InOutboxRoom as FlatInOutboxRoom
 import io.cortexkit.alfonso.bridge.flat.InOutboxState as FlatInOutboxState
@@ -1865,6 +1870,8 @@ import io.cortexkit.alfonso.bridge.flat.InOutboxWaitsFor as FlatInOutboxWaitsFor
 import io.cortexkit.alfonso.bridge.flat.InOutboxWaitsForVariant as FlatInOutboxWaitsForVariant
 import io.cortexkit.alfonso.bridge.flat.InOutboxWhy as FlatInOutboxWhy
 import io.cortexkit.alfonso.bridge.flat.InOutboxWhyVariant as FlatInOutboxWhyVariant
+import io.cortexkit.alfonso.bridge.flat.InOutboxWithoutEnd as FlatInOutboxWithoutEnd
+import io.cortexkit.alfonso.bridge.flat.InOutboxWithoutEndVariant as FlatInOutboxWithoutEndVariant
 import io.cortexkit.alfonso.bridge.flat.InPanelApart as FlatInPanelApart
 import io.cortexkit.alfonso.bridge.flat.InPanelBelow as FlatInPanelBelow
 import io.cortexkit.alfonso.bridge.flat.InPanelBelowVariant as FlatInPanelBelowVariant
@@ -1962,6 +1969,8 @@ import io.cortexkit.alfonso.bridge.flat.InProgramsCard as FlatInProgramsCard
 import io.cortexkit.alfonso.bridge.flat.InProgramsInstallKind as FlatInProgramsInstallKind
 import io.cortexkit.alfonso.bridge.flat.InProgramsInstallKindVariant as FlatInProgramsInstallKindVariant
 import io.cortexkit.alfonso.bridge.flat.InProgramsLine as FlatInProgramsLine
+import io.cortexkit.alfonso.bridge.flat.InProgramsModelsWhy as FlatInProgramsModelsWhy
+import io.cortexkit.alfonso.bridge.flat.InProgramsModelsWhyVariant as FlatInProgramsModelsWhyVariant
 import io.cortexkit.alfonso.bridge.flat.InProgramsNeeds as FlatInProgramsNeeds
 import io.cortexkit.alfonso.bridge.flat.InProgramsNoInstall as FlatInProgramsNoInstall
 import io.cortexkit.alfonso.bridge.flat.InProgramsNoInstallVariant as FlatInProgramsNoInstallVariant
@@ -2959,12 +2968,14 @@ import io.cortexkit.alfonso.bridge.outbox.FileTrouble as FileTroubleOfOutbox
 import io.cortexkit.alfonso.bridge.outbox.ForNow as ForNowOfOutbox
 import io.cortexkit.alfonso.bridge.outbox.Message as MessageOfOutbox
 import io.cortexkit.alfonso.bridge.outbox.Offers as OffersOfOutbox
+import io.cortexkit.alfonso.bridge.outbox.PausedBy as PausedByOfOutbox
 import io.cortexkit.alfonso.bridge.outbox.RequestTooLong as RequestTooLongOfOutbox
 import io.cortexkit.alfonso.bridge.outbox.Room as RoomOfOutbox
 import io.cortexkit.alfonso.bridge.outbox.State as StateOfOutbox
 import io.cortexkit.alfonso.bridge.outbox.To as ToOfOutbox
 import io.cortexkit.alfonso.bridge.outbox.WaitsFor as WaitsForOfOutbox
 import io.cortexkit.alfonso.bridge.outbox.Why as WhyOfOutbox
+import io.cortexkit.alfonso.bridge.outbox.WithoutEnd as WithoutEndOfOutbox
 import io.cortexkit.alfonso.bridge.panel.Apart as ApartOfPanel
 import io.cortexkit.alfonso.bridge.panel.Below as BelowOfPanel
 import io.cortexkit.alfonso.bridge.panel.EffortChip as EffortChipOfPanel
@@ -3035,6 +3046,7 @@ import io.cortexkit.alfonso.bridge.programs.Broken as BrokenOfPrograms
 import io.cortexkit.alfonso.bridge.programs.Card as CardOfPrograms
 import io.cortexkit.alfonso.bridge.programs.InstallKind as InstallKindOfPrograms
 import io.cortexkit.alfonso.bridge.programs.Line as LineOfPrograms
+import io.cortexkit.alfonso.bridge.programs.ModelsWhy as ModelsWhyOfPrograms
 import io.cortexkit.alfonso.bridge.programs.Needs as NeedsOfPrograms
 import io.cortexkit.alfonso.bridge.programs.NoInstall as NoInstallOfPrograms
 import io.cortexkit.alfonso.bridge.programs.Page as PageOfPrograms
@@ -4738,6 +4750,7 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
             FlatStage.startStage(to)
             FlatStage.addVariant(to, FlatStageVariant.CantOpen)
             FlatStage.addWhy(to, from.why.ordinal)
+            from.leaves?.let { present { FlatStage.addLeaves(to, it.ordinal) } }
             FlatStage.endStage(to)
         }
         Stage.SignedOut -> {
@@ -4865,9 +4878,10 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
             FlatInJoinPage.endInJoinPage(to)
         }
         is PageOfJoin.Joining -> {
+            val trouble = from.trouble?.let { inJoinTrouble(it) } ?: 0
             FlatInJoinPage.startInJoinPage(to)
             FlatInJoinPage.addVariant(to, FlatInJoinPageVariant.Joining)
-            FlatInJoinPage.addNoConnection(to, from.noConnection)
+            FlatInJoinPage.addTrouble(to, trouble)
             FlatInJoinPage.endInJoinPage(to)
         }
         is PageOfJoin.WaitingForApproval -> {
@@ -4989,6 +5003,12 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
             FlatInJoinTrouble.addVariant(to, FlatInJoinTroubleVariant.NoConnection)
             FlatInJoinTrouble.endInJoinTrouble(to)
         }
+        is TroubleOfJoin.Proxy -> {
+            FlatInJoinTrouble.startInJoinTrouble(to)
+            FlatInJoinTrouble.addVariant(to, FlatInJoinTroubleVariant.Proxy)
+            FlatInJoinTrouble.addWhy(to, from.why.ordinal)
+            FlatInJoinTrouble.endInJoinTrouble(to)
+        }
         TroubleOfJoin.MaybeAccepted -> {
             FlatInJoinTrouble.startInJoinTrouble(to)
             FlatInJoinTrouble.addVariant(to, FlatInJoinTroubleVariant.MaybeAccepted)
@@ -5012,10 +5032,10 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
             FlatInJoinTrouble.endInJoinTrouble(to)
         }
         is TroubleOfJoin.Refused -> {
-            val why = inJoinRefusal(from.why)
+            val refusedWhy = inJoinRefusal(from.why)
             FlatInJoinTrouble.startInJoinTrouble(to)
             FlatInJoinTrouble.addVariant(to, FlatInJoinTroubleVariant.Refused)
-            FlatInJoinTrouble.addWhy(to, why)
+            FlatInJoinTrouble.addRefusedWhy(to, refusedWhy)
             FlatInJoinTrouble.endInJoinTrouble(to)
         }
         TroubleOfJoin.AppTooOld -> {
@@ -5772,6 +5792,11 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         VaultCode.PhoneAccessOff -> {
             FlatVaultCode.startVaultCode(to)
             FlatVaultCode.addVariant(to, FlatVaultCodeVariant.PhoneAccessOff)
+            FlatVaultCode.endVaultCode(to)
+        }
+        VaultCode.SyncNotReady -> {
+            FlatVaultCode.startVaultCode(to)
+            FlatVaultCode.addVariant(to, FlatVaultCodeVariant.SyncNotReady)
             FlatVaultCode.endVaultCode(to)
         }
         VaultCode.LocalProgramsDisabled -> {
@@ -7499,6 +7524,26 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
             FlatInOutboxForNow.addModelList(to, from.modelList.ordinal)
             FlatInOutboxForNow.endInOutboxForNow(to)
         }
+        ForNowOfOutbox.VaultNotOpen -> {
+            FlatInOutboxForNow.startInOutboxForNow(to)
+            FlatInOutboxForNow.addVariant(to, FlatInOutboxForNowVariant.VaultNotOpen)
+            FlatInOutboxForNow.endInOutboxForNow(to)
+        }
+        is ForNowOfOutbox.Restoring -> {
+            val path = from.path?.let { text(it) } ?: 0
+            FlatInOutboxForNow.startInOutboxForNow(to)
+            FlatInOutboxForNow.addVariant(to, FlatInOutboxForNowVariant.Restoring)
+            FlatInOutboxForNow.addReason(to, from.reason.ordinal)
+            FlatInOutboxForNow.addPath(to, path)
+            FlatInOutboxForNow.endInOutboxForNow(to)
+        }
+        is ForNowOfOutbox.ReplyPaused -> {
+            val by = inOutboxPausedBy(from.by)
+            FlatInOutboxForNow.startInOutboxForNow(to)
+            FlatInOutboxForNow.addVariant(to, FlatInOutboxForNowVariant.ReplyPaused)
+            FlatInOutboxForNow.addBy(to, by)
+            FlatInOutboxForNow.endInOutboxForNow(to)
+        }
         ForNowOfOutbox.Busy -> {
             FlatInOutboxForNow.startInOutboxForNow(to)
             FlatInOutboxForNow.addVariant(to, FlatInOutboxForNowVariant.Busy)
@@ -7506,16 +7551,68 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         }
     }
 
+    fun inOutboxPausedBy(from: PausedByOfOutbox): Int = when (from) {
+        PausedByOfOutbox.SignIn -> {
+            FlatInOutboxPausedBy.startInOutboxPausedBy(to)
+            FlatInOutboxPausedBy.addVariant(to, FlatInOutboxPausedByVariant.SignIn)
+            FlatInOutboxPausedBy.endInOutboxPausedBy(to)
+        }
+        PausedByOfOutbox.AccountLimit -> {
+            FlatInOutboxPausedBy.startInOutboxPausedBy(to)
+            FlatInOutboxPausedBy.addVariant(to, FlatInOutboxPausedByVariant.AccountLimit)
+            FlatInOutboxPausedBy.endInOutboxPausedBy(to)
+        }
+        PausedByOfOutbox.SpendLimit -> {
+            FlatInOutboxPausedBy.startInOutboxPausedBy(to)
+            FlatInOutboxPausedBy.addVariant(to, FlatInOutboxPausedByVariant.SpendLimit)
+            FlatInOutboxPausedBy.endInOutboxPausedBy(to)
+        }
+        PausedByOfOutbox.HeldTool -> {
+            FlatInOutboxPausedBy.startInOutboxPausedBy(to)
+            FlatInOutboxPausedBy.addVariant(to, FlatInOutboxPausedByVariant.HeldTool)
+            FlatInOutboxPausedBy.endInOutboxPausedBy(to)
+        }
+        PausedByOfOutbox.Restart -> {
+            FlatInOutboxPausedBy.startInOutboxPausedBy(to)
+            FlatInOutboxPausedBy.addVariant(to, FlatInOutboxPausedByVariant.Restart)
+            FlatInOutboxPausedBy.endInOutboxPausedBy(to)
+        }
+        is PausedByOfOutbox.Other -> {
+            val word = from.word?.let { text(it) } ?: 0
+            FlatInOutboxPausedBy.startInOutboxPausedBy(to)
+            FlatInOutboxPausedBy.addVariant(to, FlatInOutboxPausedByVariant.Other)
+            FlatInOutboxPausedBy.addWord(to, word)
+            FlatInOutboxPausedBy.endInOutboxPausedBy(to)
+        }
+    }
+
     fun inOutboxAwaits(from: AwaitsOfOutbox): Int {
         val party = text(from.party)
         val reason = text(from.reason)
+        val withoutEnd = from.withoutEnd?.let { inOutboxWithoutEnd(it) } ?: 0
         FlatInOutboxAwaits.startInOutboxAwaits(to)
         FlatInOutboxAwaits.addParty(to, party)
         FlatInOutboxAwaits.addReason(to, reason)
         from.since?.let { present { FlatInOutboxAwaits.addSince(to, it) } }
         from.deadline?.let { present { FlatInOutboxAwaits.addDeadline(to, it) } }
         from.next?.let { present { FlatInOutboxAwaits.addNext(to, it) } }
+        FlatInOutboxAwaits.addWithoutEnd(to, withoutEnd)
         return FlatInOutboxAwaits.endInOutboxAwaits(to)
+    }
+
+    fun inOutboxWithoutEnd(from: WithoutEndOfOutbox): Int = when (from) {
+        WithoutEndOfOutbox.Asleep -> {
+            FlatInOutboxWithoutEnd.startInOutboxWithoutEnd(to)
+            FlatInOutboxWithoutEnd.addVariant(to, FlatInOutboxWithoutEndVariant.Asleep)
+            FlatInOutboxWithoutEnd.endInOutboxWithoutEnd(to)
+        }
+        is WithoutEndOfOutbox.Refusal -> {
+            val by = inOutboxForNow(from.by)
+            FlatInOutboxWithoutEnd.startInOutboxWithoutEnd(to)
+            FlatInOutboxWithoutEnd.addVariant(to, FlatInOutboxWithoutEndVariant.Refusal)
+            FlatInOutboxWithoutEnd.addBy(to, by)
+            FlatInOutboxWithoutEnd.endInOutboxWithoutEnd(to)
+        }
     }
 
     fun inOutboxWhy(from: WhyOfOutbox): Int = when (from) {
@@ -7582,6 +7679,24 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
             FlatInOutboxWhy.addPath(to, path)
             FlatInOutboxWhy.endInOutboxWhy(to)
         }
+        is WhyOfOutbox.NotRestored -> {
+            val path = from.path?.let { text(it) } ?: 0
+            FlatInOutboxWhy.startInOutboxWhy(to)
+            FlatInOutboxWhy.addVariant(to, FlatInOutboxWhyVariant.NotRestored)
+            FlatInOutboxWhy.addReason(to, from.reason.ordinal)
+            FlatInOutboxWhy.addPath(to, path)
+            FlatInOutboxWhy.endInOutboxWhy(to)
+        }
+        WhyOfOutbox.NotBackedUp -> {
+            FlatInOutboxWhy.startInOutboxWhy(to)
+            FlatInOutboxWhy.addVariant(to, FlatInOutboxWhyVariant.NotBackedUp)
+            FlatInOutboxWhy.endInOutboxWhy(to)
+        }
+        WhyOfOutbox.WasMoving -> {
+            FlatInOutboxWhy.startInOutboxWhy(to)
+            FlatInOutboxWhy.addVariant(to, FlatInOutboxWhyVariant.WasMoving)
+            FlatInOutboxWhy.endInOutboxWhy(to)
+        }
         is WhyOfOutbox.ModelGone -> {
             val provider = from.provider?.let { text(it) } ?: 0
             val model = from.model?.let { text(it) } ?: 0
@@ -7593,10 +7708,10 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
             FlatInOutboxWhy.endInOutboxWhy(to)
         }
         is WhyOfOutbox.NotDelivered -> {
-            val reason = from.reason?.let { text(it) } ?: 0
+            val notDeliveredReason = from.reason?.let { text(it) } ?: 0
             FlatInOutboxWhy.startInOutboxWhy(to)
             FlatInOutboxWhy.addVariant(to, FlatInOutboxWhyVariant.NotDelivered)
-            FlatInOutboxWhy.addReason(to, reason)
+            FlatInOutboxWhy.addNotDeliveredReason(to, notDeliveredReason)
             FlatInOutboxWhy.endInOutboxWhy(to)
         }
         is WhyOfOutbox.HostRefused -> {
@@ -8913,9 +9028,10 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
     }
 
     fun inQuestionLeaves(from: LeavesOfQuestion): Int {
+        val notes = inNotesCount(from.notes)
         FlatInQuestionLeaves.startInQuestionLeaves(to)
         FlatInQuestionLeaves.addText(to, from.text)
-        FlatInQuestionLeaves.addNotes(to, from.notes)
+        FlatInQuestionLeaves.addNotes(to, notes)
         return FlatInQuestionLeaves.endInQuestionLeaves(to)
     }
 
@@ -13787,6 +13903,7 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         FlatInChatCall.addCutMiddle(to, from.cutMiddle)
         FlatInChatCall.addState(to, state)
         FlatInChatCall.addFailed(to, from.failed)
+        FlatInChatCall.addUnanswered(to, from.unanswered)
         FlatInChatCall.addDropped(to, from.dropped)
         FlatInChatCall.addBody(to, body)
         FlatInChatCall.addTook(to, took)
@@ -14239,9 +14356,11 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
 
     fun inDisplaySource(from: SourceOfDisplay): Int {
         val text = text(from.text)
+        val written = from.written?.let { inWordsWritten(it) } ?: 0
         val kind = inDisplaySourceKind(from.kind)
         FlatInDisplaySource.startInDisplaySource(to)
         FlatInDisplaySource.addText(to, text)
+        FlatInDisplaySource.addWritten(to, written)
         FlatInDisplaySource.addKind(to, kind)
         FlatInDisplaySource.addFolds(to, from.folds)
         FlatInDisplaySource.addLeftOut(to, from.leftOut)
@@ -14756,12 +14875,14 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
 
     fun inChatQuestion(from: QuestionOfChat): Int {
         val id = from.id?.let { text(it) } ?: 0
+        val heading = text(from.heading)
         val question = text(from.question)
         val count = from.count?.let { text(it) } ?: 0
         val answers = places(from.answers) { pairOfMaybeTextPlainAndText(it) }
         val stands = text(from.stands)
         FlatInChatQuestion.startInChatQuestion(to)
         FlatInChatQuestion.addId(to, id)
+        FlatInChatQuestion.addHeading(to, heading)
         FlatInChatQuestion.addQuestion(to, question)
         FlatInChatQuestion.addIsEarlier(to, from.isEarlier)
         FlatInChatQuestion.addCount(to, count)
@@ -14930,10 +15051,12 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
     }
 
     fun inChatFacts(from: FactsOfChat): Int {
+        val whose = inChatWhose(from.whose)
         val shows = inChatShows(from.shows)
         val stops = from.stops?.let { inChatStops(it) } ?: 0
         val fonsos = places(from.fonsos) { inChatNamedFonso(it) }
         FlatInChatFacts.startInChatFacts(to)
+        FlatInChatFacts.addWhose(to, whose)
         FlatInChatFacts.addLevel(to, from.level.ordinal)
         FlatInChatFacts.addShows(to, shows)
         FlatInChatFacts.addNotAnswering(to, from.notAnswering)
@@ -14943,11 +15066,27 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         FlatInChatFacts.addBelow(to, from.below.ordinal)
         FlatInChatFacts.addWorks(to, from.works)
         FlatInChatFacts.addThinks(to, from.thinks)
+        FlatInChatFacts.addStillAsleep(to, from.stillAsleep)
         FlatInChatFacts.addStops(to, stops)
         FlatInChatFacts.addIsCurrent(to, from.isCurrent)
         FlatInChatFacts.addLooking(to, from.looking.ordinal)
         FlatInChatFacts.addFonsos(to, fonsos)
         return FlatInChatFacts.endInChatFacts(to)
+    }
+
+    fun inChatWhose(from: WhoseOfChat): Int = when (from) {
+        WhoseOfChat.Fonso -> {
+            FlatInChatWhose.startInChatWhose(to)
+            FlatInChatWhose.addVariant(to, FlatInChatWhoseVariant.Fonso)
+            FlatInChatWhose.endInChatWhose(to)
+        }
+        is WhoseOfChat.Work -> {
+            val title = text(from.title)
+            FlatInChatWhose.startInChatWhose(to)
+            FlatInChatWhose.addVariant(to, FlatInChatWhoseVariant.Work)
+            FlatInChatWhose.addTitle(to, title)
+            FlatInChatWhose.endInChatWhose(to)
+        }
     }
 
     fun inChatShows(from: ShowsOfChat): Int = when (from) {
@@ -14983,6 +15122,11 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
     }
 
     fun inChatWhy(from: WhyOfChat): Int = when (from) {
+        WhyOfChat.NotPaired -> {
+            FlatInChatWhy.startInChatWhy(to)
+            FlatInChatWhy.addVariant(to, FlatInChatWhyVariant.NotPaired)
+            FlatInChatWhy.endInChatWhy(to)
+        }
         WhyOfChat.Private -> {
             FlatInChatWhy.startInChatWhy(to)
             FlatInChatWhy.addVariant(to, FlatInChatWhyVariant.Private)
@@ -15006,6 +15150,18 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         WhyOfChat.Unlocking -> {
             FlatInChatWhy.startInChatWhy(to)
             FlatInChatWhy.addVariant(to, FlatInChatWhyVariant.Unlocking)
+            FlatInChatWhy.endInChatWhy(to)
+        }
+        is WhyOfChat.Restoring -> {
+            val text = text(from.text)
+            FlatInChatWhy.startInChatWhy(to)
+            FlatInChatWhy.addVariant(to, FlatInChatWhyVariant.Restoring)
+            FlatInChatWhy.addText(to, text)
+            FlatInChatWhy.endInChatWhy(to)
+        }
+        WhyOfChat.NotBackedUp -> {
+            FlatInChatWhy.startInChatWhy(to)
+            FlatInChatWhy.addVariant(to, FlatInChatWhyVariant.NotBackedUp)
             FlatInChatWhy.endInChatWhy(to)
         }
         WhyOfChat.NoLongerKept -> {
@@ -17228,6 +17384,13 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         WhyOfVoice.NoEngineForThis -> {
             FlatInVoiceWhy.startInVoiceWhy(to)
             FlatInVoiceWhy.addVariant(to, FlatInVoiceWhyVariant.NoEngineForThis)
+            FlatInVoiceWhy.endInVoiceWhy(to)
+        }
+        is WhyOfVoice.LanguageNotSupported -> {
+            val language = from.language?.let { text(it) } ?: 0
+            FlatInVoiceWhy.startInVoiceWhy(to)
+            FlatInVoiceWhy.addVariant(to, FlatInVoiceWhyVariant.LanguageNotSupported)
+            FlatInVoiceWhy.addLanguage(to, language)
             FlatInVoiceWhy.endInVoiceWhy(to)
         }
         WhyOfVoice.NotAnswering -> {
@@ -19728,6 +19891,13 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
             FlatInSigninsNotDone.addVariant(to, FlatInSigninsNotDoneVariant.SyncNotReady)
             FlatInSigninsNotDone.endInSigninsNotDone(to)
         }
+        is NotDoneOfSignins.SyncDisabled -> {
+            val message = from.message?.let { text(it) } ?: 0
+            FlatInSigninsNotDone.startInSigninsNotDone(to)
+            FlatInSigninsNotDone.addVariant(to, FlatInSigninsNotDoneVariant.SyncDisabled)
+            FlatInSigninsNotDone.addMessage(to, message)
+            FlatInSigninsNotDone.endInSigninsNotDone(to)
+        }
         NotDoneOfSignins.ComputerTooOld -> {
             FlatInSigninsNotDone.startInSigninsNotDone(to)
             FlatInSigninsNotDone.addVariant(to, FlatInSigninsNotDoneVariant.ComputerTooOld)
@@ -20420,6 +20590,13 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         WhyOfSecrets.SyncOff -> {
             FlatInSecretsWhy.startInSecretsWhy(to)
             FlatInSecretsWhy.addVariant(to, FlatInSecretsWhyVariant.SyncOff)
+            FlatInSecretsWhy.endInSecretsWhy(to)
+        }
+        is WhyOfSecrets.SyncDisabled -> {
+            val message = from.message?.let { text(it) } ?: 0
+            FlatInSecretsWhy.startInSecretsWhy(to)
+            FlatInSecretsWhy.addVariant(to, FlatInSecretsWhyVariant.SyncDisabled)
+            FlatInSecretsWhy.addMessage(to, message)
             FlatInSecretsWhy.endInSecretsWhy(to)
         }
         WhyOfSecrets.ComputerTooOld -> {
@@ -21495,6 +21672,7 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         FlatInSecretsAbout.addName(to, name)
         FlatInSecretsAbout.addKeyPage(to, keyPage)
         FlatInSecretsAbout.addNote(to, note)
+        FlatInSecretsAbout.addMediaChoice(to, from.mediaChoice)
         return FlatInSecretsAbout.endInSecretsAbout(to)
     }
 
@@ -23035,6 +23213,7 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         val reportsTo = from.reportsTo?.let { inHiringReportsTo(it) } ?: 0
         val runners = places(from.runners) { inHiringRunnerRow(it) }
         val models = places(from.models) { inHiringModelRow(it) }
+        val modelsEmpty = from.modelsEmpty?.let { inProgramsModelsWhy(it) } ?: 0
         val model = from.model?.let { text(it) } ?: 0
         val creature = text(from.creature)
         val folders = places(from.folders) { text(it) }
@@ -23056,7 +23235,7 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         FlatInHiringFormPage.addReportsTo(to, reportsTo)
         FlatInHiringFormPage.addRunners(to, runners)
         FlatInHiringFormPage.addModels(to, models)
-        from.modelsEmpty?.let { present { FlatInHiringFormPage.addModelsEmpty(to, it.ordinal) } }
+        FlatInHiringFormPage.addModelsEmpty(to, modelsEmpty)
         FlatInHiringFormPage.addModel(to, model)
         FlatInHiringFormPage.addCreature(to, creature)
         FlatInHiringFormPage.addHasPicture(to, from.hasPicture)
@@ -23220,6 +23399,31 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         FlatInHiringModel.addNote(to, note)
         FlatInHiringModel.addOnlyByHand(to, from.onlyByHand)
         return FlatInHiringModel.endInHiringModel(to)
+    }
+
+    fun inProgramsModelsWhy(from: ModelsWhyOfPrograms): Int = when (from) {
+        is ModelsWhyOfPrograms.Program -> {
+            val line = inProgramsLine(from.line)
+            FlatInProgramsModelsWhy.startInProgramsModelsWhy(to)
+            FlatInProgramsModelsWhy.addVariant(to, FlatInProgramsModelsWhyVariant.Program)
+            FlatInProgramsModelsWhy.addLine(to, line)
+            FlatInProgramsModelsWhy.endInProgramsModelsWhy(to)
+        }
+        ModelsWhyOfPrograms.Pending -> {
+            FlatInProgramsModelsWhy.startInProgramsModelsWhy(to)
+            FlatInProgramsModelsWhy.addVariant(to, FlatInProgramsModelsWhyVariant.Pending)
+            FlatInProgramsModelsWhy.endInProgramsModelsWhy(to)
+        }
+        ModelsWhyOfPrograms.NoLoginFits -> {
+            FlatInProgramsModelsWhy.startInProgramsModelsWhy(to)
+            FlatInProgramsModelsWhy.addVariant(to, FlatInProgramsModelsWhyVariant.NoLoginFits)
+            FlatInProgramsModelsWhy.endInProgramsModelsWhy(to)
+        }
+        ModelsWhyOfPrograms.SwitchedOff -> {
+            FlatInProgramsModelsWhy.startInProgramsModelsWhy(to)
+            FlatInProgramsModelsWhy.addVariant(to, FlatInProgramsModelsWhyVariant.SwitchedOff)
+            FlatInProgramsModelsWhy.endInProgramsModelsWhy(to)
+        }
     }
 
     fun inHiringHirePage(from: HirePageOfHiring): Int {
@@ -23984,9 +24188,10 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
             FlatInSetupModelList.endInSetupModelList(to)
         }
         is ModelListOfSetup.NothingToChoose -> {
+            val why = inProgramsModelsWhy(from.why)
             FlatInSetupModelList.startInSetupModelList(to)
             FlatInSetupModelList.addVariant(to, FlatInSetupModelListVariant.NothingToChoose)
-            FlatInSetupModelList.addWhy(to, from.why.ordinal)
+            FlatInSetupModelList.addWhy(to, why)
             FlatInSetupModelList.endInSetupModelList(to)
         }
         ModelListOfSetup.Failed -> {
@@ -24865,6 +25070,13 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
             FlatInAutomationsStanding.addVariant(to, FlatInAutomationsStandingVariant.WaitsAfterMove)
             FlatInAutomationsStanding.endInAutomationsStanding(to)
         }
+        is StandingOfAutomations.AfterMove -> {
+            val says = text(from.says.text)
+            FlatInAutomationsStanding.startInAutomationsStanding(to)
+            FlatInAutomationsStanding.addVariant(to, FlatInAutomationsStandingVariant.AfterMove)
+            FlatInAutomationsStanding.addSays(to, says)
+            FlatInAutomationsStanding.endInAutomationsStanding(to)
+        }
         is StandingOfAutomations.NotInstalled -> {
             FlatInAutomationsStanding.startInAutomationsStanding(to)
             FlatInAutomationsStanding.addVariant(to, FlatInAutomationsStandingVariant.NotInstalled)
@@ -25403,6 +25615,16 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
             FlatInAutomationsFiresOn.startInAutomationsFiresOn(to)
             FlatInAutomationsFiresOn.addVariant(to, FlatInAutomationsFiresOnVariant.Daily)
             FlatInAutomationsFiresOn.addOnWeekdays(to, from.onWeekdays)
+            FlatInAutomationsFiresOn.addHour(to, from.hour)
+            FlatInAutomationsFiresOn.addMinute(to, from.minute)
+            FlatInAutomationsFiresOn.addZone(to, zone)
+            FlatInAutomationsFiresOn.endInAutomationsFiresOn(to)
+        }
+        is FiresOnOfAutomations.Weekly -> {
+            val zone = text(from.zone)
+            FlatInAutomationsFiresOn.startInAutomationsFiresOn(to)
+            FlatInAutomationsFiresOn.addVariant(to, FlatInAutomationsFiresOnVariant.Weekly)
+            FlatInAutomationsFiresOn.addDay(to, from.day.ordinal)
             FlatInAutomationsFiresOn.addHour(to, from.hour)
             FlatInAutomationsFiresOn.addMinute(to, from.minute)
             FlatInAutomationsFiresOn.addZone(to, zone)
@@ -27347,6 +27569,16 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
             FlatInMakeupPluginNote.addVariant(to, FlatInMakeupPluginNoteVariant.CantConfirm)
             FlatInMakeupPluginNote.endInMakeupPluginNote(to)
         }
+        PluginNoteOfMakeup.CannotRevokeAll -> {
+            FlatInMakeupPluginNote.startInMakeupPluginNote(to)
+            FlatInMakeupPluginNote.addVariant(to, FlatInMakeupPluginNoteVariant.CannotRevokeAll)
+            FlatInMakeupPluginNote.endInMakeupPluginNote(to)
+        }
+        PluginNoteOfMakeup.UnclearRevokeTarget -> {
+            FlatInMakeupPluginNote.startInMakeupPluginNote(to)
+            FlatInMakeupPluginNote.addVariant(to, FlatInMakeupPluginNoteVariant.UnclearRevokeTarget)
+            FlatInMakeupPluginNote.endInMakeupPluginNote(to)
+        }
     }
 
     fun inMakeupAbilityRow(from: AbilityRowOfMakeup): Int {
@@ -28835,6 +29067,13 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
             FlatInQuotasWhyNoReading.addVariant(to, FlatInQuotasWhyNoReadingVariant.SignInBroken)
             FlatInQuotasWhyNoReading.endInQuotasWhyNoReading(to)
         }
+        is WhyNoReadingOfQuotas.Says -> {
+            val text = text(from.text)
+            FlatInQuotasWhyNoReading.startInQuotasWhyNoReading(to)
+            FlatInQuotasWhyNoReading.addVariant(to, FlatInQuotasWhyNoReadingVariant.Says)
+            FlatInQuotasWhyNoReading.addText(to, text)
+            FlatInQuotasWhyNoReading.endInQuotasWhyNoReading(to)
+        }
         is WhyNoReadingOfQuotas.Other -> {
             val word = text(from.word)
             FlatInQuotasWhyNoReading.startInQuotasWhyNoReading(to)
@@ -29398,9 +29637,10 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
     }
 
     fun inPanelEmpty(from: EmptyOfPanel): Int {
+        val why = inProgramsModelsWhy(from.why)
         val program = text(from.program)
         FlatInPanelEmpty.startInPanelEmpty(to)
-        FlatInPanelEmpty.addWhy(to, from.why.ordinal)
+        FlatInPanelEmpty.addWhy(to, why)
         FlatInPanelEmpty.addProgram(to, program)
         return FlatInPanelEmpty.endInPanelEmpty(to)
     }

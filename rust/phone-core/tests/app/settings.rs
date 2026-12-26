@@ -202,7 +202,13 @@ fn the_record_can_be_read_while_nothing_else_opens() {
     world.open();
     world.core().storage_fails(Some(Error::System("no".into())));
     world.run(MINUTE);
-    assert_eq!(world.stage(), Stage::CantOpen(Closed::System));
+    assert_eq!(
+        world.stage(),
+        Stage::CantOpen {
+            why: Closed::System,
+            leaves: None
+        }
+    );
     shows_the_record(&mut world);
     let text = reads_the_record(&mut world);
     assert!(text.contains("the app begins"), "{text}");

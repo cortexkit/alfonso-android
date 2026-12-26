@@ -17,7 +17,7 @@ use crate::seen;
 use crate::template::Side;
 
 /// The page that the maker's tree says. Whatever is strange in it makes it the plain one.
-pub(crate) fn page(tree: &Tree, call: &PageCall) -> Page {
+pub(crate) fn page(tree: &Tree, call: &PageCall, before: Option<&PageCard>) -> Page {
     if let [TreeNode::Component { name, props, .. }] = tree.blocks.as_slice()
         && name.as_str() == "AppPage"
     {
@@ -35,7 +35,8 @@ pub(crate) fn page(tree: &Tree, call: &PageCall) -> Page {
     };
     match maker.blocks(&tree.blocks, None) {
         Ok(()) if !maker.parts.is_empty() => {
-            let parts = maker.parts;
+            let mut parts = maker.parts;
+            crate::written::finish(&mut parts, call.words.as_ref(), before);
             Page::Card(PageCard { parts }.into())
         }
         _ => Page::Plain,

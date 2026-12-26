@@ -44,7 +44,7 @@
 //!   always ends with a report,** if need be with [`Event::TooSlow`]: the shared rules wait for it and ask nothing twice.
 //! - **[`Order::Load`]** is for the thread that reads the disk: it hands the bytes to [`Recipe::read`], which reads them there.
 //! - **[`Output::unknown`]** names what rows want to know from other services, each once. The caller looks it up and hands
-//!   it in with [`Event::Names`] or [`Event::Asks`], now or whenever it learns it.
+//!   it in with [`Event::Names`] or [`Event::Waiting`], now or whenever it learns it.
 //! - **The person's own messages** that wait in the outbox come with [`Event::Own`], whole, each time that they change, and
 //!   before [`Event::Open`] for a page that is opened. They stand below everything, in the order of sending. What the chat says
 //!   of them goes back to the outbox with [`Output::shown`].
@@ -73,12 +73,26 @@
 //!
 //! [`Facts::fonsos`] names all Fonsos that the rows show, so that whoever has their pictures knows which are needed.
 //!
+//! # Questions
+//!
+//! A row that names a question says how that stands. Whether it waits for the person is known by the caller, from the list of all
+//! computers ([`Event::Waiting`]). How it ended, or that another Fonso has it, is read here with one call for each question, and only for the
+//! rows that [`Event::Sees`] names, four at a time. A computer that isn't there is asked for nothing, and the row says only that it
+//! was asked.
+//!
 //! # Leaving, and what isn't leaving
 //!
 //! The shown chat and the one that was shown before it keep their watch, so going back and forth between two chats changes nothing
 //! in them, and the first frame is what stood there. In the back of the app ([`Event::Back`]) nothing is watched, and what is held
 //! stays. **A page that only covers the chat isn't leaving it:** a picture, a file or a step that was opened from a row, or the
 //! search. [`Event::Covered`] says so, and all that follows is that the chat is drawn less often.
+//!
+//! # The transcript of a work
+//!
+//! [`Event::OpenWork`] opens what somebody has written who works for a Fonso. It has the same rows, and the same words grow in it, but it can
+//! only be read ([`Facts::whose`]). Nothing of it is kept on the phone, so no [`Order::Load`] and no [`Order::Keep`] comes for it, and
+//! nothing is said about messages. **When it's left, it's gone:** its watch is closed, and the chat that was shown before it keeps its own.
+//! Only the place where the person has left it is remembered, like that of a chat.
 //!
 //! # What the person opens over the chat
 //!
@@ -115,7 +129,9 @@
 //! `chats` holds the pages and joins the shared parts: the lists, and what each page draws of them. `carrier` brings their questions
 //! to the network and the answers back. `page` is one page, `rows` has its rows, what the screen has of them, and the batches.
 //! `own` has the person's messages that are still in the outbox, `back` deletes those of other devices that wait (one that was refused goes
-//! into the outbox, too, before it's edited or sent again: [`Chats::refused_elsewhere`]), `known` answers what rows ask about other services, `why` says
+//! into the outbox, too, before it's edited or sent again: [`Chats::refused_elsewhere`]; `rest` reads the end of its words where the list
+//! has only their beginning), `known` answers what rows ask about other services, `questions` reads how a
+//! question ended that a row on the screen names, `why` says
 //! why nothing new comes, `cards` joins the calls to the cards of their makers, and `open` reads what was kept.
 //!
 //! `behind` holds the pages over the chat and hands events on to them: `step` and `search`, and `runner` finds out who runs the
@@ -137,6 +153,8 @@ mod names;
 mod open;
 mod own;
 mod page;
+mod questions;
+mod rest;
 mod rows;
 mod runner;
 mod search;
@@ -150,7 +168,7 @@ pub use alfonso_chat::transcript::{FallbackRound, NextModel};
 pub use cards::CardJob;
 pub use chats::Chats;
 pub use events::*;
-pub use facts::{Edge, Facts, Looking, NamedFonso, Shows, Stops};
+pub use facts::{Edge, Facts, Looking, NamedFonso, Shows, Stops, Whose};
 pub use names::NOT_ANSWERING;
 pub use open::{Ready, Recipe};
 pub use page::Batch;

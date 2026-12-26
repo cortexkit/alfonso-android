@@ -7,7 +7,7 @@ use alfonso_chat::list::shared::Entry;
 use alfonso_chat::list::words::{is_forbidden, is_gone, trouble};
 use alfonso_chat::module_names::{made_of_id, plain};
 use alfonso_chat::refusal::{Refusal, moved_away, not_offered};
-use alfonso_chat::transcript::{Unlocking, archived_chat_id};
+use alfonso_chat::transcript::{NOT_BACKED_UP, Restoring, Unlocking, archived_chat_id};
 use subc_protocol::ErrorBody;
 
 /// Why a chat can't be read.
@@ -16,6 +16,9 @@ use subc_protocol::ErrorBody;
 /// same things apart.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Why {
+    /// The computer that has the transcript isn't paired with the phone any more. Only the [transcript of a work](crate::Whose::Work) says
+    /// so: a Fonso's chat goes on elsewhere, and its page shows what was kept of it.
+    NotPaired,
     /// Its owner lets no app read it.
     Private,
     /// The Fonso is in the archive.
@@ -26,6 +29,13 @@ pub enum Why {
     TooOld,
     /// The chat is still locked after a restart. That ends by itself.
     Unlocking,
+    /// The chat isn't back from the backup yet on this computer. This is a finished sentence for the person that says what it waits
+    /// for, from the rules that all apps share (`alfonso_chat::transcript::Restoring`). The chat comes back by itself, or once the
+    /// person did what the sentence names.
+    Restoring(Arc<str>),
+    /// The chat's messages are missing on this computer, and the backup doesn't hold them. It's asked for again only when it's opened.
+    /// What this phone has kept of it stays.
+    NotBackedUp,
     /// The chat isn't kept any more.
     NoLongerKept,
     /// The computer doesn't let this app read it.
@@ -65,8 +75,14 @@ impl Why {
         if is_forbidden(failure) {
             return Self::Private;
         }
+        if code == NOT_BACKED_UP {
+            return Self::NotBackedUp;
+        }
         if Unlocking::from_refusal(&refusal).is_some() {
             return Self::Unlocking;
+        }
+        if let Some(restoring) = Restoring::from_refusal(&refusal) {
+            return Self::Restoring(restoring.words().into());
         }
         if let Some(program) = program_that_is_off(&refusal) {
             return Self::ProgramIsOff(program);
@@ -108,6 +124,9 @@ impl Why {
         let refusal = trouble(chat)?;
         if Unlocking::from_refusal(&refusal).is_some() {
             return Some(Self::Unlocking);
+        }
+        if let Some(restoring) = Restoring::from_refusal(&refusal) {
+            return Some(Self::Restoring(restoring.words().into()));
         }
         program_that_is_off(&refusal).map(Self::ProgramIsOff)
     }
@@ -165,6 +184,7 @@ mod tests {
             "store_busy",
             "store_error",
             "observation_unstable",
+            "session_not_backed_up",
         ];
         let mut failures: Vec<Failure> = codes.map(|code| refused(code, "no", None)).into();
         let archive = || Some(json!({"archive": "arc_1"}));
@@ -180,6 +200,17 @@ mod tests {
             json!({"cause": "runner_away"}),
             json!({"cause": "something_new", "runner": "broca"}),
             json!({"runner": "broca"}),
+        ] {
+            failures.push(refused("provider_unavailable", "no", Some(detail)));
+        }
+        // These details are written by hand, as the README of `chat-list-restoring-v1` in Chat Views' repository describes them. When
+        // the answers that are recorded there are copied to our fixtures, they replace them.
+        for detail in [
+            json!({"cause": "session_restoring"}),
+            json!({"cause": "session_restoring", "reason": "a_later_one"}),
+            json!({"cause": "session_restoring", "reason": "needs_folder", "path": "/home/mara/meadow"}),
+            json!({"cause": "session_restoring", "reason": "still_used"}),
+            json!({"cause": "session_restoring", "reason": "failing"}),
         ] {
             failures.push(refused("provider_unavailable", "no", Some(detail)));
         }

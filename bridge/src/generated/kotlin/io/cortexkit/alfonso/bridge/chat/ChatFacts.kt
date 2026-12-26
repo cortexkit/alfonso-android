@@ -3,6 +3,8 @@ package io.cortexkit.alfonso.bridge.chat
 
 /** The few things that the page shows beside its rows. They always come whole. */
 data class Facts(
+    /** Whose chat it is, and so whether anybody can write in it. */
+    val whose: Whose,
     /** How much of the Fonso's work the chat shows. */
     val level: Level,
     /** What there is to see. */
@@ -36,8 +38,16 @@ data class Facts(
      */
     val thinks: Boolean,
     /**
-     * The reply that a "Stop" would end. None when there's nothing to stop, when this phone isn't allowed to, and while
-     * nobody knows how the Fonso is. [Facts.works] can be true without it: the last words may still be about to appear.
+     * The last wake could not be confirmed, and the fleet list still shows the person's sleep hold. The screen can
+     * offer the same Wake tap as Setup.
+     */
+    val stillAsleep: Boolean,
+    /**
+     * The reply that a "Stop" would end. That can also be one that is paused, for example until the person signs in,
+     * until there is room under a spending limit, or until an account is free: without a stop, the chat would stand
+     * until then. None when there's nothing to stop, when this phone isn't allowed to, in the transcript of a work, and
+     * while nobody knows how the Fonso is. [Facts.works] can be true without it: the last words may still be about to
+     * appear.
      *
      * A stop names its reply. So one that comes late never ends the next one.
      */
@@ -64,6 +74,27 @@ data class Facts(
      */
     val fonsos: List<NamedFonso>,
 )
+
+/**
+ * Whose chat a page shows.
+ *
+ * Its text says nothing about what it holds, because that belongs into no record.
+ */
+sealed interface Whose {
+    /** The chat of a Fonso, in which the person writes. */
+    data object Fonso : Whose
+
+    /**
+     * The transcript of a piece of work that a Fonso has given away. **It can only be read:** there's no message field,
+     * no search and nothing to stop, and no row of it offers anything to send, to edit or to delete.
+     */
+    data class Work(
+        /** What the work is called, for the head of the page. */
+        val title: String,
+    ) : Whose {
+        override fun toString() = "Work(..)"
+    }
+}
 
 /** A Fonso that something on a page names. */
 data class NamedFonso(
@@ -102,7 +133,10 @@ sealed interface Shows {
      */
     data class Trouble(val why: Why) : Shows
 
-    /** No app may read it, and trying again changes nothing. The rows that are there stay. */
+    /**
+     * It can't be read, and trying again changes nothing. The rows that are there stay. It's asked for once more when
+     * it's opened anew.
+     */
     data class Closed(val why: Why) : Shows
 }
 

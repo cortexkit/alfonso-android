@@ -49,6 +49,8 @@ pub(crate) struct Fonso {
     pub place: Option<Place>,
     /// This address has said that the Fonso doesn't live there any more, so the app's list is old.
     pub refused: Option<Address>,
+    /// What it answers with, as [`Event::AnswersWith`] has said it last.
+    pub model: Option<String>,
 }
 
 /// What the app finds when it starts.
@@ -94,6 +96,10 @@ impl World {
 
     pub fn place(&self, fonso: &FonsoId) -> Option<&Place> {
         self.fonsos.get(fonso)?.place.as_ref()
+    }
+
+    pub fn model_of(&self, fonso: &FonsoId) -> Option<&str> {
+        self.fonsos.get(fonso)?.model.as_deref()
     }
 
     pub fn place_of(&self, to: &To) -> Option<&Place> {
@@ -216,6 +222,8 @@ impl Outbox {
             Event::NotStored(number) => self.not_stored(number),
             Event::Files { id, to, says } => self.files_say(&id, &to, says),
             Event::Fonso(fonso, place) => self.fonso(fonso, place),
+            Event::AnswersWith { fonso, model } => self.answers_with(fonso, model),
+            Event::Opened => self.is_opened(),
             Event::Computer(computer, standing) => self.computer(computer, standing),
             Event::ChatShows(shows) => self.chat_shows(&shows),
             Event::RoomShows(shows) => self.room_shows(&shows),
@@ -389,12 +397,49 @@ impl Outbox {
         }
     }
 
+    /// The time that a refusal has named belongs to the accounts of the model that it was about.
+    fn answers_with(&mut self, fonso: FonsoId, model: String) {
+        let line = Line::Fonso(fonso.clone());
+        for held in self.held.values_mut() {
+            let Some(waiting) =
+                (held.free().filter(|live| live.line == line)).and_then(Live::waiting_mut)
+            else {
+                continue;
+            };
+            let refused = waiting.refused.as_mut();
+            let Some(refused) = refused.filter(|its| its.by.is_about_an_account()) else {
+                continue;
+            };
+            match &refused.model {
+                Some(before) if *before == model => continue,
+                // Nobody has said until now which one it was, so this one counts as that.
+                None => refused.model = Some(model.clone()),
+                // It goes at once. If it's refused again, that's the first refusal of the new one.
+                Some(_) => waiting.refused = None,
+            }
+            held.has_to_write(Dirt::Lazy);
+        }
+        self.world.fonsos.entry(fonso).or_default().model = Some(model);
+    }
+
+    fn is_opened(&mut self) {
+        let now = self.turn.now;
+        for held in self.held.values_mut() {
+            let waiting = held.free().and_then(Live::waiting_mut);
+            if let Some(refused) = waiting.and_then(|waiting| waiting.refused.as_mut()) {
+                refused.may_be_over(now);
+            }
+        }
+    }
+
     fn computer(&mut self, computer: ComputerId, standing: Standing) {
         self.world.computers.insert(computer.clone(), standing);
         if standing != Standing::Here {
             return;
         }
-        // A new session is the best moment for another try. Only a refusal keeps its pause.
+        // A new session is the best moment for another try. Only a refusal keeps its pause, unless it lasts until somebody does
+        // something: that can have happened meanwhile.
+        let now = self.turn.now;
         for held in self.held.values_mut() {
             let Stand::Live(live) = &mut held.stand else {
                 continue;
@@ -409,6 +454,10 @@ impl Outbox {
                 && *door.computer() == computer
             {
                 live.tries_afresh();
+                let refused = live.waiting_mut().and_then(|it| it.refused.as_mut());
+                if let Some(refused) = refused {
+                    refused.may_be_over(now);
+                }
             }
         }
     }

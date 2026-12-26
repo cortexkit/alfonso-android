@@ -27,6 +27,8 @@ pub(crate) struct Refusal {
     pub passes: bool,
     /// The vault's word for what is wrong with a key.
     pub reason: Option<String>,
+    pub sync_is_off: bool,
+    pub message: Option<String>,
     pub min_length: Option<usize>,
 }
 
@@ -36,6 +38,8 @@ impl Refusal {
             code: code.to_owned(),
             passes: matches!(code, "store_error" | "pairing_unavailable"),
             reason: None,
+            sync_is_off: false,
+            message: None,
             min_length: None,
         }
     }
@@ -63,6 +67,7 @@ pub(crate) fn reply(bytes: &[u8]) -> Result<Reply<'_>, Unexpected> {
         code: String,
         class: Option<String>,
         reason: Option<String>,
+        message: Option<serde_json::Value>,
         min_length: Option<usize>,
     }
     if bytes.len() > limits::ANSWER {
@@ -81,8 +86,18 @@ pub(crate) fn reply(bytes: &[u8]) -> Result<Reply<'_>, Unexpected> {
         serde_json::from_str(error.get()).map_err(|_| Unexpected("a refusal without a code"))?;
     Ok(Reply::Refused(Refusal {
         passes: wire.class.as_deref() == Some("transient") || Refusal::of(&wire.code).passes,
+        sync_is_off: phone_wire::vault_sync_is_off(
+            &wire.code,
+            wire.class.as_deref(),
+            wire.reason.as_deref(),
+        ),
         code: wire.code,
         reason: wire.reason,
+        message: wire
+            .message
+            .as_ref()
+            .and_then(serde_json::Value::as_str)
+            .and_then(phone_wire::vault_sentence),
         min_length: wire.min_length,
     }))
 }

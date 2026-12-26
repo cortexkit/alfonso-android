@@ -24,7 +24,6 @@ import io.cortexkit.alfonso.bridge.AccountTrouble
 import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.OnJoining
-import io.cortexkit.alfonso.bridge.ProxyTrouble
 import io.cortexkit.alfonso.bridge.join.AccountWays
 import io.cortexkit.alfonso.bridge.join.Address
 import io.cortexkit.alfonso.bridge.join.Again
@@ -39,6 +38,7 @@ import io.cortexkit.alfonso.bridge.join.OfferState
 import io.cortexkit.alfonso.bridge.join.OfferStep
 import io.cortexkit.alfonso.bridge.join.Page
 import io.cortexkit.alfonso.bridge.join.PairingEnd
+import io.cortexkit.alfonso.bridge.join.ProxyTrouble
 import io.cortexkit.alfonso.bridge.join.SignInWith
 import io.cortexkit.alfonso.bridge.join.Trouble
 import io.cortexkit.alfonso.bridge.join.Unfinished

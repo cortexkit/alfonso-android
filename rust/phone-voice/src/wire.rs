@@ -3,7 +3,10 @@
 //! The parameters are made here and nowhere else, so the tests can hold them against the services' own samples. An answer is read
 //! with what is needed of it and nothing more.
 
+use std::collections::BTreeSet;
+
 use phone_wire::Unexpected;
+use phone_wire::services::{COLLICULUS, STRIATUM};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Number, Value, json};
 
@@ -27,6 +30,18 @@ pub(crate) const STATUS: &str = "media.status";
 pub(crate) const RESULT: &str = "media.result";
 /// Ends a job.
 pub(crate) const CANCEL: &str = "media.cancel";
+
+/// What a computer has to offer, or nothing that's said for one of its Fonsos can become text. Whoever shows a button to speak leaves
+/// it out where one of these is missing for sure. The Fonso's word list isn't among them: a message goes without it, too.
+pub const NEEDED: [(&str, &str); 7] = [
+    (COLLICULUS, APPEND),
+    (COLLICULUS, BEGIN),
+    (COLLICULUS, COMMIT),
+    (COLLICULUS, RESULT),
+    (COLLICULUS, STATUS),
+    (COLLICULUS, SUBMIT),
+    (STRIATUM, SELECT),
+];
 
 /// The member of the parameters of [`APPEND`] for the bytes as base64.
 pub(crate) const PIECE_MEMBER: &str = "data";
@@ -55,6 +70,14 @@ impl Privacy {
     }
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum Order {
+    LocalFirst,
+    #[default]
+    OnlineFirst,
+}
+
 /// A word that the engine should know how to write.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) struct Term {
@@ -69,6 +92,8 @@ pub(crate) struct WordList {
     pub version: String,
     pub terms: Vec<Term>,
     pub privacy: Privacy,
+    #[serde(default)]
+    pub order: Order,
     /// The words themselves may go to a provider, too.
     pub terms_may_leave: bool,
 }
@@ -85,10 +110,17 @@ pub(crate) struct Sound {
 pub(crate) struct Engine {
     pub decision: String,
     pub model: String,
+    pub provider: Option<String>,
     /// It runs on the computer itself.
     pub is_local: bool,
     /// It runs on a phone. This app never offers such an engine.
     pub is_of_the_phone: bool,
+}
+
+impl Engine {
+    pub fn name(&self) -> Option<String> {
+        Some(format!("{}/{}", self.provider.as_ref()?, self.model))
+    }
 }
 
 pub(crate) fn words(fonso: &str, version: Option<&str>) -> String {
@@ -100,18 +132,26 @@ pub(crate) fn words(fonso: &str, version: Option<&str>) -> String {
 }
 
 /// The language isn't said: the phone's own language isn't the one that somebody has spoken, and nobody has chosen one.
-pub(crate) fn select(privacy: Privacy, length: i64, has_terms: bool) -> String {
-    let mut requirements = json!({ "duration_ms": length, "format": MIME });
+pub(crate) fn select(
+    privacy: Privacy,
+    length: i64,
+    has_terms: bool,
+    exclude: Option<&BTreeSet<String>>,
+) -> String {
+    let mut requirements = json!({});
     if has_terms {
         requirements["bias"] = true.into();
     }
-    json!({
-        "consumer": CONSUMER,
-        "kind": KIND,
-        "privacy": privacy.as_str(),
-        "requirements": requirements,
-    })
-    .to_string()
+    requirements["duration_ms"] = length.into();
+    requirements["format"] = MIME.into();
+    let mut params = json!({ "consumer": CONSUMER });
+    if let Some(exclude) = exclude.filter(|names| !names.is_empty()) {
+        params["exclude"] = json!(exclude);
+    }
+    params["kind"] = KIND.into();
+    params["privacy"] = privacy.as_str().into();
+    params["requirements"] = requirements;
+    params.to_string()
 }
 
 pub(crate) fn begin(sound: &Sound) -> String {
@@ -227,22 +267,36 @@ pub(crate) fn read_words(body: &str) -> Read<Option<WordList>> {
         } else {
             Privacy::LocalOnly
         },
+        order: if its("order").and_then(Value::as_str) == Some("local_first") {
+            Order::LocalFirst
+        } else {
+            Order::OnlineFirst
+        },
         terms_may_leave: its("bias_remote") == Some(&Value::Bool(true)),
     }))
 }
 
-pub(crate) fn read_engine(body: &str) -> Read<Engine> {
+/// A choice that belongs to another service can't be used by `media.submit`.
+pub(crate) fn read_engine(body: &str) -> Read<Option<Engine>> {
     let object = object(body)?;
     let engine = object.get("engine").and_then(Value::as_object);
     let engine = engine.ok_or(Unreadable)?;
+    // Older routers didn't name the service. Only a choice known to belong elsewhere is rejected.
+    if engine
+        .get("module")
+        .is_some_and(|module| module.as_str() != Some(COLLICULUS))
+    {
+        return Ok(None);
+    }
     // An engine that doesn't say that it's local may be anywhere.
     let is = |name| engine.get(name) == Some(&Value::Bool(true));
-    Ok(Engine {
+    Ok(Some(Engine {
         decision: text(&object, "decision_id")?,
         model: text(engine, "model")?,
+        provider: text(engine, "provider").ok(),
         is_local: is("local"),
         is_of_the_phone: is("caller_local"),
-    })
+    }))
 }
 
 pub(crate) fn read_begun(body: &str) -> Read<String> {
@@ -332,8 +386,10 @@ pub(crate) struct Refusal {
     /// The service has said that it stays like this.
     pub is_permanent: bool,
     pub reason: Option<String>,
+    pub language: Option<String>,
     /// What the service that chooses engines has said, when the other one asks it.
     pub routing_code: Option<String>,
+    pub route_retry_delay: Option<i64>,
     /// The approval that would lift a spending limit.
     pub card: Option<String>,
 }
@@ -352,7 +408,14 @@ impl Refusal {
             is_transient: class.as_deref() == Some("transient"),
             is_permanent: class.as_deref() == Some("permanent"),
             reason: its("reason"),
+            language: its("language").filter(|tag| {
+                tag.len() <= 35
+                    && tag.split('-').all(|part| {
+                        !part.is_empty() && part.bytes().all(|byte| byte.is_ascii_alphanumeric())
+                    })
+            }),
             routing_code: its("routing_code"),
+            route_retry_delay: phone_wire::route_retry_delay(code, detail),
             card: its("card_id"),
         }
     }

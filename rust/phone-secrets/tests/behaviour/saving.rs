@@ -217,6 +217,39 @@ fn a_refusal_for_good_leaves_everything_but_the_value() {
     }
 }
 
+/// No vault 0.7.0 recording of `secret.deposit` refusing because sharing is switched off is available yet.
+#[test]
+fn a_permanent_sync_setting_refusal_does_not_keep_bytes_to_try_again() {
+    let (mut all, _, id, call) = begun();
+    let no = answer(
+        json!({"error": {"code": "sync_not_ready", "class": "permanent",
+        "reason": "secrets_sync_off", "message": "Turn on secret sharing."}}),
+    );
+    ends(&mut all, &call, &no);
+    assert_eq!(
+        form(&all).saving,
+        Saving::Editing(Some(Why::SyncDisabled {
+            message: Some("Turn on secret sharing.".into()),
+        }))
+    );
+    assert!(all.orders().contains(&Order::Forget(id.clone())));
+    all.try_again(&id, NOW);
+    assert!(calls(&all.orders(), "secret.deposit").is_empty());
+
+    let (mut all, _, id, call) = begun();
+    let no = answer(
+        json!({"error": {"code": "sync_not_ready", "class": "transient",
+        "reason": "secrets_sync_off", "message": "Turn on secret sharing."}}),
+    );
+    ends(&mut all, &call, &no);
+    assert_eq!(form(&all).saving, Saving::Waits(Why::SyncOff));
+    all.try_again(&id, NOW);
+    assert_eq!(
+        only_call(&all.orders(), "secret.deposit").params,
+        call.params
+    );
+}
+
 #[test]
 fn the_name_that_was_taken_meanwhile_can_be_changed() {
     let (mut all, sheet, _, call) = begun();
@@ -420,4 +453,30 @@ fn a_service_belongs_to_its_computer() {
         &answer(json!({"id": "apikey:openai", "incarnation": incarnation(3)})),
     );
     assert!(service(&all).is_saved);
+}
+
+/// No vault 0.7.0 recording of `connect.describe` with `media_choice` is available yet.
+#[test]
+fn the_service_form_warns_about_media_only_when_the_vault_says_so() {
+    for (choice, expected) in [
+        (Some(json!(true)), true),
+        (Some(json!(false)), false),
+        (Some(json!("true")), false),
+        (Some(json!(null)), false),
+        (None, false),
+    ] {
+        let mut all = opened(1, &github(&[], &[]));
+        all.open_service(&key(0), "openai", "install:one").unwrap();
+        let call = only_call(&all.orders(), "connect.describe");
+        let mut row = json!({"mode": "key", "display_name": "OpenAI"});
+        if let Some(choice) = choice {
+            row["media_choice"] = choice;
+        }
+        ends(
+            &mut all,
+            &call,
+            &answer(json!({"providers": {"openai": row}})),
+        );
+        assert_eq!(service(&all).about.unwrap().media_choice, expected, "{row}");
+    }
 }

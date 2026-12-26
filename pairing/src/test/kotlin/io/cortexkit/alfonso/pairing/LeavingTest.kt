@@ -135,7 +135,7 @@ class LeavingTest : ScreenTest() {
     fun stages() {
         looks("00-starting") { StageScreen(Stage.Starting, false, {}, {}) }
         looks("00-starting-restart") { StageScreen(Stage.Starting, true, {}, {}) }
-        looks("00-cant-open", Display.all) { StageScreen(Stage.CantOpen(Closed.Full), false, {}, {}) }
+        looks("00-cant-open", Display.all) { StageScreen(Stage.CantOpen(Closed.Full, leaves = null), false, {}, {}) }
         looks("15b-not-confirmed", Display.all) { NotConfirmedScreen(Proof.NotAccepted(ProofReason.Unlocked), ComputerName("home-pc", null)) {} }
     }
 
@@ -212,10 +212,21 @@ class LeavingTest : ScreenTest() {
             onNodeWithText("Later").performTouchInput { click() }
             assertEquals(listOf(OnAccount.SetUp, "later"), heard)
         }
-        screen({ StageScreen(Stage.CantOpen(Closed.Keys), true, { heard += "again" }, { heard += "restart" }) }) {
+        screen({ StageScreen(Stage.CantOpen(Closed.Keys, leaves = null), true, { heard += "again" }, { heard += "restart" }) }) {
             onNodeWithText("Try again").performTouchInput { click() }
             onNodeWithText("Restart").performTouchInput { click() }
             assertEquals(listOf("again", "restart"), heard.drop(2))
+        }
+    }
+
+    @Test
+    fun `a phone that has left and couldn't delete everything says that it has left`() {
+        val heard = ArrayList<Any>()
+        screen({ StageScreen(Stage.CantOpen(Closed.Full, WhySignedOut.ByThePerson), false, { heard += "again" }, {}) }) {
+            onNodeWithText("This phone was removed from your account.").assertExists()
+            onNodeWithText("Alfonso can’t open what it saved on this phone").assertDoesNotExist()
+            onNodeWithText("Try again").performTouchInput { click() }
+            assertEquals(listOf("again"), heard)
         }
     }
 }

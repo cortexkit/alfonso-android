@@ -16,6 +16,11 @@ import io.cortexkit.alfonso.bridge.hiring.Field
 import io.cortexkit.alfonso.bridge.hiring.NotYet
 import io.cortexkit.alfonso.bridge.hiring.ReportsTo
 import io.cortexkit.alfonso.bridge.hiring.Words
+import io.cortexkit.alfonso.bridge.programs.InstallKind
+import io.cortexkit.alfonso.bridge.programs.Line
+import io.cortexkit.alfonso.bridge.programs.ModelsWhy
+import io.cortexkit.alfonso.bridge.programs.Program
+import io.cortexkit.alfonso.bridge.programs.Says
 import io.cortexkit.alfonso.ui.checks.ScreenTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -48,6 +53,13 @@ class HiringFormStatesTest : ScreenTest() {
                 HiringForm(form.copy(form = blocked, models = read), 19, emptyList(), {}, {}, {})
             }
         }
+    }
+
+    @Test
+    fun `a program that isn't there is why there's no model`() {
+        val needs = ModelsWhy.Program(Line(studio, Program.ClaudeCode, Says.Missing, InstallKind.Install, null, null))
+        val blocked = form.form.copy(can = Allowed.No(NotYet.ModelMissing), model = null, models = emptyList(), modelsEmpty = needs)
+        looks("135-models-program", before = { onNode(hasScrollToIndexAction()).performScrollToIndex(9) }) { HiringForm(form.copy(form = blocked), 19, emptyList(), {}, {}, {}) }
     }
 
     @Test

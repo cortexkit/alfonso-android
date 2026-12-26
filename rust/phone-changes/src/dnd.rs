@@ -148,6 +148,44 @@ impl SetDnd {
 }
 
 impl ClearDnd {
+    /// The one clear that accompanies a message. The outbox has already saved its first-try boundary.
+    pub fn beside_message(&self) -> crate::Call {
+        crate::Call {
+            service: phone_wire::services::PREFRONTAL,
+            operation: "dnd.clear",
+            params: json!({"scope": self.whom.scope()}).to_string(),
+        }
+    }
+
+    /// Whether the person no longer holds the Fonso. A move or restart can still finish on its own.
+    pub fn woke_beside_message(answer: &Answer) -> bool {
+        #[derive(serde::Deserialize)]
+        struct Wake {
+            cleared: Option<bool>,
+            held: Option<bool>,
+            held_by: Option<Vec<Claim>>,
+        }
+        #[derive(serde::Deserialize)]
+        struct Claim {
+            claim: String,
+        }
+        let Answer::Body(bytes) = answer else {
+            return false;
+        };
+        let Some(wake) = crate::reading::body(bytes).and_then(object::<Wake>) else {
+            return false;
+        };
+        wake.cleared == Some(true)
+            || wake.held == Some(false)
+            || (wake.held == Some(true)
+                && wake.held_by.is_some_and(|claims| {
+                    !claims.is_empty()
+                        && claims
+                            .iter()
+                            .all(|who| matches!(who.claim.as_str(), "move" | "restart"))
+                }))
+    }
+
     pub(crate) fn params(&self, _: &Stamp) -> Value {
         json!({ "scope": self.whom.scope() })
     }
@@ -162,5 +200,53 @@ impl ClearDnd {
 
     pub(crate) fn see(&self, _: &Stamp, bytes: &[u8]) -> Seen {
         self.whom.see(bytes, Set::No)
+    }
+}
+
+#[cfg(test)]
+mod message_tests {
+    use super::*;
+
+    #[test]
+    fn a_wake_beside_a_message_uses_the_person_scope_and_checks_what_is_left() {
+        let clear = ClearDnd {
+            whom: Whom::Asleep("agent_*".into()),
+        };
+        let call = clear.beside_message();
+        for raw in [
+            include_str!("../fixtures/agent-dnd-v1/person-clear.json"),
+            include_str!("../fixtures/agent-dnd-v1/person-wake-move-remains.json"),
+        ] {
+            let sample: Value = serde_json::from_str(raw).unwrap();
+            let params: Value = serde_json::from_str(&call.params).unwrap();
+            assert_eq!(
+                sample["request"],
+                json!({"method": call.operation, "params": params})
+            );
+            assert!(ClearDnd::woke_beside_message(&Answer::Body(
+                sample["result"].to_string().into_bytes()
+            )));
+        }
+        for (raw, success) in [
+            (
+                r#"{"cleared":false,"held":true,"held_by":[{"claim":"restart"},{"claim":"move"}]}"#,
+                true,
+            ),
+            (
+                r#"{"cleared":false,"held":true,"held_by":[{"claim":"person"}]}"#,
+                false,
+            ),
+            (
+                r#"{"cleared":false,"held":true,"held_by":[{"claim":"future"}]}"#,
+                false,
+            ),
+            (r#"{"ok":true}"#, false),
+        ] {
+            assert_eq!(
+                ClearDnd::woke_beside_message(&Answer::Body(raw.as_bytes().to_vec())),
+                success,
+                "{raw}"
+            );
+        }
     }
 }

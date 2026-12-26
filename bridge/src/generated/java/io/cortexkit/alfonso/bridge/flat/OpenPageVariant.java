@@ -11,11 +11,12 @@ public final class OpenPageVariant {
   public static final int Document = 3;
   public static final int Card = 4;
   public static final int Chat = 5;
-  public static final int Step = 6;
-  public static final int Search = 7;
-  public static final int Permissions = 8;
+  public static final int Transcript = 6;
+  public static final int Step = 7;
+  public static final int Search = 8;
+  public static final int Permissions = 9;
 
-  public static final String[] names = { "Question", "Approval", "Notes", "Document", "Card", "Chat", "Step", "Search", "Permissions", };
+  public static final String[] names = { "Question", "Approval", "Notes", "Document", "Card", "Chat", "Transcript", "Step", "Search", "Permissions", };
 
   public static String name(int e) { return names[e]; }
 }

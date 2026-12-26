@@ -73,7 +73,8 @@ private const val STEP = "step"
 
 @Composable
 private fun AtStep(place: Destination.Step, core: Core, navigator: Navigator, home: HomePage?) {
-    val application = LocalContext.current.applicationContext as AlfonsoApplication
+    val context = LocalContext.current
+    val application = context.applicationContext as AlfonsoApplication
     val newest by core.pages.step.collectAsStateWithLifecycle()
     // The page of the step before this one stays until the core has made this one.
     val before = rememberSaveable { core.pages.step.value?.named().orEmpty() }
@@ -178,6 +179,12 @@ private fun AtStep(place: Destination.Step, core: Core, navigator: Navigator, ho
             ToStep.Close -> navigator.back()
             is ToStep.Document -> navigator.open(Destination.Document(to.document))
             is ToStep.Thing -> opens(to.opens)
+            // Words can name one that the person's own computers don't have. The step is a sheet over the chat, so it closes first.
+            is ToStep.Fonso -> if (home?.rows?.any { it.fonso == to.fonso } == true) {
+                navigator.back()
+                navigator.showFonso(to.fonso)
+            }
+            is ToStep.Web -> application.exchange.follow(context, to.address)
             is ToStep.Copies -> said = if (application.exchange.copy(to.text)) DocumentWords.copied(Copied.Text(to.text, 0)) else DocumentWords.notCopied(to.text.length.toLong())
         }
     }

@@ -13,6 +13,7 @@ use alfonso_chat::rows::items::{CallCard, Item};
 use alfonso_chat::rows::steps::Thing;
 use phone_display::{
     CanOpen, ChatId, Form, Media, Needs, Opens, Page, PageCall, PageCard, Rest, ToolCall,
+    WordContext,
 };
 use serde_json::{Value, json};
 
@@ -99,6 +100,7 @@ pub(super) struct Told {
     is_whole: bool,
     fonsos: Arc<BTreeSet<String>>,
     shells: BTreeSet<String>,
+    works: Arc<BTreeSet<String>>,
     /// How what the page reads beside the call stands, and how often its command has printed something.
     beside: u64,
     rest: Rest,
@@ -108,6 +110,7 @@ pub(super) struct Told {
     comes: bool,
     has_arguments: bool,
     names: Arc<HashMap<String, String>>,
+    words: Option<WordContext>,
     speaker: String,
 }
 
@@ -117,8 +120,11 @@ pub(crate) struct Around<'a> {
     pub chat: &'a ChatId,
     /// All Fonsos whose page the app can open.
     pub fonsos: &'a Arc<BTreeSet<String>>,
+    /// The pieces of work that the app can show of the chat's Fonso.
+    pub works: &'a Arc<BTreeSet<String>>,
     /// What the phone calls all Fonsos that it knows.
     pub names: &'a Arc<HashMap<String, String>>,
+    pub words: Option<&'a WordContext>,
     pub zone: Zone,
 }
 
@@ -152,6 +158,7 @@ fn line(entry: &str, title: String, detail: String) -> Call {
         cut_middle: false,
         state: CallState::Over,
         failed: false,
+        unanswered: false,
         dropped: false,
         body: None,
         took: String::new(),
@@ -372,18 +379,21 @@ impl Steps {
             is_whole: shown.exact.is_some(),
             fonsos: around.fonsos.clone(),
             shells: self.shells.all().map(|shell| shell.task.clone()).collect(),
+            works: around.works.clone(),
             beside: shown.beside.version,
             rest,
             live: shown.prints_for_the_page(),
             comes,
             has_arguments: shown.arguments.is_some(),
             names: around.names.clone(),
+            words: around.words.cloned(),
             speaker: source.speaker.to_owned(),
         };
         if shown.told.as_ref() == Some(&told) {
             return None;
         }
         let known = facts_of(entry, 0)?;
+        shown.works = shown.works.with(told.works.clone());
         let mut call = known.call;
         let is_a_call = shown.other.is_none();
         let tool = is_a_call.then(|| {
@@ -399,7 +409,11 @@ impl Steps {
                 comes: comes || is_half,
                 status: shown.exact.as_ref().and_then(|exact| exact.status.clone()),
                 head: (shown.row.title.clone(), shown.row.detail.clone()),
-                fonso: (self.page.to_string(), source.speaker.to_owned()),
+                // Somebody who works for a Fonso has no id that anything leads to.
+                fonso: match &self.work {
+                    Some(_) => (String::new(), source.speaker.to_owned()),
+                    None => (self.page.to_string(), source.speaker.to_owned()),
+                },
                 names: around.names.clone(),
                 minutes_east: (
                     minutes_east(around.zone, source.now),
@@ -424,7 +438,9 @@ impl Steps {
             can_open: Arc::new(CanOpen {
                 fonsos: (*told.fonsos).clone(),
                 shells: told.shells.clone(),
+                works: shown.works.clone(),
             }),
+            words: told.words.clone(),
             rest: told.rest,
             tool,
         };
@@ -454,7 +470,7 @@ impl Steps {
         let shown = &mut self.shown;
         let fonsos = match &page {
             Page::Card(card) => phone_display::fonsos_in(&card.parts),
-            Page::Goes(Opens::Fonso { id }) => [id.clone()].into(),
+            Page::Goes(Opens::Fonso(id)) => [id.clone()].into(),
             _ => BTreeSet::new(),
         };
         shown.names = names;

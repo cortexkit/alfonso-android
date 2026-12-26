@@ -71,8 +71,8 @@ public final class InHiringFormPage extends Table {
   public int modelsLength() { int o = __offset(34); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InHiringModelRow.Vector modelsVector() { return modelsVector(new io.cortexkit.alfonso.bridge.flat.InHiringModelRow.Vector()); }
   public io.cortexkit.alfonso.bridge.flat.InHiringModelRow.Vector modelsVector(io.cortexkit.alfonso.bridge.flat.InHiringModelRow.Vector obj) { int o = __offset(34); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
-  public boolean hasModelsEmpty() { return 0 != __offset(36); }
-  public int modelsEmpty() { int o = __offset(36); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InProgramsModelsWhy modelsEmpty() { return modelsEmpty(new io.cortexkit.alfonso.bridge.flat.InProgramsModelsWhy()); }
+  public io.cortexkit.alfonso.bridge.flat.InProgramsModelsWhy modelsEmpty(io.cortexkit.alfonso.bridge.flat.InProgramsModelsWhy obj) { int o = __offset(36); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public String model() { int o = __offset(38); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer modelAsByteBuffer() { return __vector_as_bytebuffer(38, 1); }
   public ByteBuffer modelInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 38, 1); }
@@ -107,7 +107,7 @@ public final class InHiringFormPage extends Table {
       int reportsToOffset,
       int runnersOffset,
       int modelsOffset,
-      int modelsEmpty,
+      int modelsEmptyOffset,
       int modelOffset,
       int creatureOffset,
       boolean hasPicture,
@@ -121,6 +121,7 @@ public final class InHiringFormPage extends Table {
     InHiringFormPage.addFolders(builder, foldersOffset);
     InHiringFormPage.addCreature(builder, creatureOffset);
     InHiringFormPage.addModel(builder, modelOffset);
+    InHiringFormPage.addModelsEmpty(builder, modelsEmptyOffset);
     InHiringFormPage.addModels(builder, modelsOffset);
     InHiringFormPage.addRunners(builder, runnersOffset);
     InHiringFormPage.addReportsTo(builder, reportsToOffset);
@@ -138,7 +139,6 @@ public final class InHiringFormPage extends Table {
     InHiringFormPage.addCan(builder, can);
     InHiringFormPage.addIsProposed(builder, isProposed);
     InHiringFormPage.addHasPicture(builder, hasPicture);
-    InHiringFormPage.addModelsEmpty(builder, modelsEmpty);
     InHiringFormPage.addNeedsPurpose(builder, needsPurpose);
     return InHiringFormPage.endInHiringFormPage(builder);
   }
@@ -168,7 +168,7 @@ public final class InHiringFormPage extends Table {
   public static void addModels(FlatBufferBuilder builder, int modelsOffset) { builder.addOffset(15, modelsOffset, 0); }
   public static int createModelsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startModelsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addModelsEmpty(FlatBufferBuilder builder, int modelsEmpty) { builder.addByte(16, (byte) modelsEmpty, (byte) 0); }
+  public static void addModelsEmpty(FlatBufferBuilder builder, int modelsEmptyOffset) { builder.addOffset(16, modelsEmptyOffset, 0); }
   public static void addModel(FlatBufferBuilder builder, int modelOffset) { builder.addOffset(17, modelOffset, 0); }
   public static void addCreature(FlatBufferBuilder builder, int creatureOffset) { builder.addOffset(18, creatureOffset, 0); }
   public static void addHasPicture(FlatBufferBuilder builder, boolean hasPicture) { builder.addBoolean(19, hasPicture, false); }

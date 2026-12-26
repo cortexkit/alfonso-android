@@ -57,6 +57,9 @@ pub trait Outside {
     fn name(&self, agent: &str) -> Option<String>;
     /// How the ask with this id stands.
     fn standing(&self, ask: &str) -> Standing;
+    /// The call that filed this ask says that the ask has ended. What the app read
+    /// of it before, while another Fonso had it, isn't how it stands any more.
+    fn over(&self, _ask: &str) {}
     /// What Magic Context last said of a stored message.
     fn mark(&self, message: &str) -> Option<&MessageState>;
     /// The `summary` of the view with this pin, which the maker of a tool
@@ -301,11 +304,24 @@ pub fn thing(entry: &Entry, words: Option<&str>, setting: &Setting, outside: &dy
         (_, Kind::Unreadable) => one.line(CANT_READ),
         _ => one.call_card().unwrap_or_else(|| one.line(CANT_SHOW)),
     };
-    let length = entry.content.get("length").and_then(Value::as_u64);
-    let holds = entry.text().map_or(0, str::len) as u64;
-    made.whole = length.filter(|length| *length > holds);
+    made.whole = length_if_cut(entry);
     made.ties.stopped = entry.state == State::Stopped && !made.things.is_empty();
     made
+}
+
+/// How long an entry's text is when the list holds only its beginning.
+fn length_if_cut(entry: &Entry) -> Option<u64> {
+    let length = entry.content.get("length").and_then(Value::as_u64);
+    let holds = entry.text().map_or(0, str::len) as u64;
+    length.filter(|length| *length > holds)
+}
+
+/// The words of a message that can go once more or be edited. None when there
+/// are none, or when the list holds only their beginning: the refused message
+/// is taken back with the same press, and the rest would be gone.
+pub fn whole_words(entry: &Entry) -> Option<&str> {
+    let words = entry.text().filter(|text| !text.trim().is_empty())?;
+    length_if_cut(entry).is_none().then_some(words)
 }
 
 /// An entry on its way to become a thing.
@@ -518,7 +534,9 @@ impl One<'_> {
             State::Waiting => {
                 let send = self.send("queued");
                 let send = send.as_ref();
-                let text = if send.is_some_and(QueuedSend::held) {
+                let text = if let Some(words) = send.and_then(|send| send.sleep_words(whose)) {
+                    words
+                } else if send.is_some_and(QueuedSend::held) {
                     "Sending\u{2026}".into()
                 } else if let Some(words) = send.and_then(QueuedSend::wait_words) {
                     words.into()
@@ -556,10 +574,7 @@ impl One<'_> {
         // Its words can be sent once more, too. Its files were only on the device
         // that sent it. One that couldn't be deleted may stand here because its
         // words went again already.
-        let has_words = self
-            .entry
-            .text()
-            .is_some_and(|text| !text.trim().is_empty());
+        let has_words = whole_words(self.entry).is_some();
         let goes_again =
             self.entry.state == State::Refused && here.not_deleted.is_none() && has_words;
         let mut offer = |label: &str, does| {

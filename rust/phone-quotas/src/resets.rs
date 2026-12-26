@@ -344,8 +344,5 @@ impl ResetOutcome {
 }
 
 fn cut(text: &str) -> Arc<str> {
-    match text.char_indices().nth(SAID) {
-        Some((end, _)) => format!("{}…", &text[..end]).into(),
-        None => text.into(),
-    }
+    crate::names::cut(text, SAID)
 }

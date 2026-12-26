@@ -19,6 +19,7 @@ use phone_hiring::{
     Model, Names, NotYet, Opening, Place, PlaceKind, PlaceRow, Proposal, Proposed, RUNNERS, Runner,
     Saved, Words, places, read_elsewhere, read_inventory, read_personas,
 };
+use phone_programs::ModelsWhy;
 use phone_views::Asker;
 use phone_wire::WhyEmpty;
 use phone_wire::ask_get;
@@ -231,6 +232,7 @@ enum What {
     Elsewhere,
     Personas,
     Models(Arc<str>),
+    ModelStatus(Arc<str>, Option<WhyEmpty>),
     MadeOf(Arc<str>),
     Question(QuestionId),
 }
@@ -295,9 +297,8 @@ struct FormHere {
     has_picture: bool,
     /// The models of the runner that was asked for last, without their names.
     choices: Option<(Arc<str>, Vec<Choice>)>,
-    /// Why the last answer for `choices` had no models. `Some(WhyEmpty::Pending)` is what the ten-second reading follows, also for
-    /// a program that has no name for people.
-    models_why: Option<WhyEmpty>,
+    /// Why the last answer for `choices` had no models, even for programs the form cannot name.
+    models_why: Option<ModelsWhy>,
     /// When the last models question for this runner left, on the steady clock.
     models_asked_at: Option<Millis>,
     /// The hires as the form has heard of them last. `None` until it has heard of all that were there at the start.
@@ -325,6 +326,7 @@ pub struct Hiring {
     sessions: BTreeMap<ComputerKey, Session>,
     was_in_front: bool,
     names: models::Names,
+    installations: models::Installations,
     portraits: Vec<Portrait>,
     shown: Option<HiringPage>,
     /// When the open form asks for models that are still starting once more. Computed from the facts on every event, for
@@ -397,6 +399,7 @@ impl What {
             Self::Elsewhere => (ENTORHINAL, "project.computers", json!({})),
             Self::Personas => (PREFRONTAL, "agent.persona_choices", json!({})),
             Self::Models(harness) => return models::choices(module_of(harness), harness),
+            Self::ModelStatus(..) => return models::status_call(),
             Self::MadeOf(persona) => {
                 return Call {
                     service: PREFRONTAL,
@@ -488,7 +491,9 @@ impl Hiring {
                 continue;
             };
             let call = reading.what.call();
-            if computer.offers.of(call.service, call.operation) != Offer::Yes {
+            if computer.offers.of(call.service, call.operation) != Offer::Yes
+                && !matches!(reading.what, What::ModelStatus(..))
+            {
                 continue;
             }
             let its = Ordered::Reading(reading.what.clone(), reading.computer.clone());
@@ -576,24 +581,44 @@ impl Hiring {
         if !self.readings.iter().any(&is_it) {
             return Vec::new();
         }
+        if let What::ModelStatus(harness, original) = what {
+            self.readings.retain(|its| !is_it(its));
+            let why = self.installations.reason(
+                computer,
+                &harness,
+                original,
+                result.as_deref().ok(),
+                facts,
+                now.steady,
+            );
+            return self.takes_models(harness, Vec::new(), why, facts, now);
+        }
         if let What::Models(harness) = &what {
             let is_repeat = matches!(&self.at, At::Form(here)
-                if here.models_why == Some(WhyEmpty::Pending)
+                if here.models_why.as_ref().is_some_and(ModelsWhy::looks_again)
                     && here.choices.as_ref().is_some_and(|(held, _)| held == harness));
+            if let Some((choices, why)) = result
+                .as_ref()
+                .ok()
+                .and_then(|body| Some((models::read_choices(body)?, models::read_empty(body))))
+            {
+                self.readings.retain(|its| !is_it(its));
+                if choices.is_empty() {
+                    let call = models::status_call();
+                    if facts.computer_with_key(&computer).is_some_and(|its| {
+                        its.session.is_some()
+                            && its.offers.of(call.service, call.operation) == Offer::Yes
+                    }) {
+                        return self.wants(What::ModelStatus(harness.clone(), why), &computer);
+                    }
+                }
+                let why = self
+                    .installations
+                    .reason(computer, harness, why, None, facts, now.steady);
+                return self.takes_models(harness.clone(), choices, why, facts, now);
+            }
             if is_repeat {
                 self.readings.retain(|its| !is_it(its));
-                let parsed = result.ok().and_then(|body| {
-                    let choices = models::read_choices(&body)?;
-                    let why = models::read_empty(&body);
-                    Some((choices, why))
-                });
-                if let Some((choices, why)) = parsed {
-                    if let At::Form(here) = &mut self.at {
-                        here.choices = Some((harness.clone(), choices));
-                        here.models_why = why;
-                    }
-                    return self.tells_of_the_models(facts, now);
-                }
                 // A repeat that couldn't be read keeps what the form shows, and is tried again at the next ten seconds.
                 return Vec::new();
             }
@@ -645,14 +670,7 @@ impl Hiring {
                 read_personas(&body)?;
                 self.form_hears(Its::Personas(Some(body)), facts, now)
             }
-            What::Models(harness) => {
-                let choices = models::read_choices(&body)?;
-                if let At::Form(here) = &mut self.at {
-                    here.choices = Some((harness.clone(), choices));
-                    here.models_why = models::read_empty(&body);
-                }
-                self.tells_of_the_models(facts, now)
-            }
+            What::Models(_) | What::ModelStatus(..) => return None,
             What::MadeOf(persona) => {
                 let made_of = match read_made_of(persona, &body) {
                     Ok(summary) => Some(summary),
@@ -695,7 +713,7 @@ impl Hiring {
         let call = what.call();
         let is_pending_repeat = matches!(what, What::Models(harness)
             if matches!(&self.at, At::Form(here)
-                if here.models_why == Some(WhyEmpty::Pending)
+                if here.models_why.as_ref().is_some_and(ModelsWhy::looks_again)
                     && here.choices.as_ref().is_some_and(|(held, _)| held == harness)));
         match computer.offers.of(call.service, call.operation) {
             Offer::No => ReadNow::NotOffered,
@@ -730,6 +748,14 @@ impl Hiring {
                     here.choices = None;
                     here.models_why = None;
                     here.models_asked_at = None;
+                    if let Some(at) = self
+                        .readings
+                        .iter()
+                        .position(|its| matches!(its.what, What::ModelStatus(..)))
+                    {
+                        let old = self.readings.remove(at);
+                        orders.extend(self.lets_go_of(&old));
+                    }
                     orders.extend(self.wants(What::Models(harness), &computer));
                 }
                 Action::ReadMadeOf { persona } => {
@@ -754,6 +780,21 @@ impl Hiring {
         orders
     }
 
+    fn takes_models(
+        &mut self,
+        harness: Arc<str>,
+        choices: Vec<Choice>,
+        why: Option<ModelsWhy>,
+        facts: &Facts,
+        now: Now,
+    ) -> Orders {
+        if let At::Form(here) = &mut self.at {
+            here.choices = Some((harness, choices));
+            here.models_why = why;
+        }
+        self.tells_of_the_models(facts, now)
+    }
+
     /// The names of models can come after the models, and then the same models come once more.
     fn tells_of_the_models(&mut self, facts: &Facts, now: Now) -> Orders {
         let At::Form(here) = &self.at else {
@@ -775,7 +816,7 @@ impl Hiring {
         let event = Its::Models {
             harness: harness.clone(),
             models: Some(choices.iter().map(model).collect()),
-            why: here.models_why,
+            why: here.models_why.clone(),
         };
         self.form_hears(event, facts, now)
     }
@@ -791,13 +832,15 @@ impl Hiring {
         let At::Form(here) = &self.at else {
             return None;
         };
-        if here.form.page().hire.is_some() || here.models_why != Some(WhyEmpty::Pending) {
+        if here.form.page().hire.is_some()
+            || !here.models_why.as_ref().is_some_and(ModelsWhy::looks_again)
+        {
             return None;
         }
         if self
             .readings
             .iter()
-            .any(|its| matches!(its.what, What::Models(_)))
+            .any(|its| matches!(its.what, What::Models(_) | What::ModelStatus(..)))
         {
             return None;
         }
@@ -1235,7 +1278,16 @@ impl Hiring {
                     fonsos.push(head.fonso.clone());
                 }
                 let harness = here.choices.as_ref().map(|(harness, _)| harness.clone());
-                let models = What::Models(harness.unwrap_or_default());
+                let models = self
+                    .readings
+                    .iter()
+                    .find(|its| {
+                        its.computer == here.computer && matches!(its.what, What::ModelStatus(..))
+                    })
+                    .map_or_else(
+                        || What::Models(harness.unwrap_or_default()),
+                        |its| its.what.clone(),
+                    );
                 let there = facts.computer_with_key(&here.computer);
                 HiringAt::Form {
                     form: Arc::new(form),
@@ -1379,6 +1431,7 @@ impl Feature for Hiring {
             sessions: BTreeMap::new(),
             was_in_front: false,
             names: models::Names::default(),
+            installations: models::Installations::default(),
             portraits: Vec::new(),
             shown: None,
             models_wake: None,

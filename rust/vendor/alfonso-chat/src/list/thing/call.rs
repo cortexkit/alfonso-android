@@ -2,7 +2,7 @@
 
 use super::super::commands;
 use super::*;
-use crate::ask_calls::{self, Closing, Ended};
+use crate::ask_calls::{self, Closing, Ended, Recipient};
 use crate::context::{CallMark, CallName};
 use crate::opens;
 use crate::resumed;
@@ -95,6 +95,24 @@ impl One<'_> {
         if standing == Standing::NotFiled {
             return None;
         }
+        let standing = standing.named(|agent| self.outside.name(agent));
+        if let Standing::With(_) = &standing
+            && let Some(ask) = ask
+            && self
+                .content()
+                .get("completion")
+                .is_some_and(Value::is_object)
+        {
+            self.outside.over(ask);
+        }
+        // The record says whom the call asked first, and the ask itself who has it
+        // now: the Fonso can have passed it on to the person since.
+        let first = Some(self.in_record("recipientAgent"));
+        let first = first.filter(|agent| standing == Standing::Checking && !agent.is_empty());
+        let recipient = standing.recipient().cloned().or_else(|| {
+            let fonso = Recipient::of(first?);
+            Some(fonso.named(|agent| self.outside.name(agent)))
+        });
         let question = [word(input, "question"), word(input, "title")]
             .into_iter()
             .find(|question| !question.is_empty())
@@ -114,16 +132,19 @@ impl One<'_> {
             opens,
             wake_words: None,
             question,
+            recipient: recipient.clone(),
             stub: false,
             count: (questions > 1).then(|| format!("{questions} questions")),
             answers: answers(&standing),
             open: match standing {
                 Standing::Open => Some(true),
-                Standing::Ended(_) => Some(false),
+                Standing::With(_) | Standing::Ended(_) => Some(false),
                 _ => None,
             },
             stands: match standing {
-                // Until more is known, only that the Fonso asked.
+                // Until more is known, only that the Fonso asked. Where the record
+                // says whom, the heading has said so already.
+                Standing::Checking if recipient.is_some() => String::new(),
                 Standing::Checking => "Asked".into(),
                 standing => standing.words().0,
             },
@@ -240,7 +261,8 @@ impl One<'_> {
         let id = self.entry.content.get("callId").and_then(Value::as_str);
         let part = self.entry.part.as_deref();
         let mark: Option<CallMark> = state.and_then(|state| state.call_mark(CallName { part, id }));
-        let row = tools::row(tool, input, &self.setting.ask_to);
+        let name_of = |id: &str| self.outside.name(id);
+        let row = tools::row(tool, input, &self.setting.ask_to, &name_of);
         let sum = tools::sum(tool, input);
         let call_key = self.call_key();
         let pin = Some(self.word("schemaPin")).filter(|pin| !pin.is_empty());
@@ -344,12 +366,14 @@ pub(super) fn opened(standing: &Standing, ask: &str, question: &str) -> Opens {
     }
 }
 
-/// The person's answers, as the ask itself holds them.
+/// The answers, as the ask itself holds them. One answer of another Fonso has that
+/// Fonso's name before it, as the card has no line of its own for who answered.
 fn answers(standing: &Standing) -> Vec<(Option<String>, String)> {
     let Standing::Ended(Ended::Closed {
         closing: Closing::Answered { .. },
         answer: Some(answer),
         form,
+        recipient,
         ..
     }) = standing
     else {
@@ -361,7 +385,10 @@ fn answers(standing: &Standing) -> Vec<(Option<String>, String)> {
             let pairs = pairs.into_iter();
             pairs.map(|(asked, said)| (Some(asked), said)).collect()
         }
-        None => vec![(None, answer.clone())],
+        None => match recipient {
+            Some(fonso) => vec![(None, format!("{} \u{b7} {answer}", fonso.answered()))],
+            None => vec![(None, answer.clone())],
+        },
     }
 }
 

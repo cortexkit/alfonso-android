@@ -284,8 +284,10 @@ impl Turned {
         });
         Refused {
             next: Ending::since(self.first_at, named, now),
-            ends: Ending::since(self.first_at, named.saturating_add(REFUSALS), now),
-            is_named: self.not_before.is_some(),
+            ends: (!self.by.has_no_end())
+                .then(|| Ending::since(self.first_at, named.saturating_add(REFUSALS), now)),
+            model: None,
+            is_named: self.not_before.is_some() && !self.by.has_no_end(),
             by: self.by,
             code: self.code,
             door: self.door,

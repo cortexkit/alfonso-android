@@ -9,10 +9,13 @@ import io.cortexkit.alfonso.bridge.outbox.ForNow
 import io.cortexkit.alfonso.bridge.outbox.Message
 import io.cortexkit.alfonso.bridge.outbox.ModelEnd
 import io.cortexkit.alfonso.bridge.outbox.ModelList
+import io.cortexkit.alfonso.bridge.outbox.NotBack
+import io.cortexkit.alfonso.bridge.outbox.PausedBy
 import io.cortexkit.alfonso.bridge.outbox.State
 import io.cortexkit.alfonso.bridge.outbox.To
 import io.cortexkit.alfonso.bridge.outbox.WaitsFor
 import io.cortexkit.alfonso.bridge.outbox.Why
+import io.cortexkit.alfonso.bridge.outbox.WithoutEnd
 
 /** The Fonso's computer can't open its keys now, and no model hears a message without one. */
 private const val VAULT_IS_AWAY = "credential_vault_unavailable"
@@ -74,11 +77,7 @@ class PostWords(
     /** The computer has refused it for now: why, and when it goes again or until when the app goes on trying. */
     private fun refusal(what: WaitsFor.Refusal, to: To, now: Long): Heading {
         val computer = computerOf(to)
-        val title = when (what.by) {
-            ForNow.AccountLimit, ForNow.NoAccountNow, ForNow.AccountBusy -> say(R.string.post_waiting_account)
-            is ForNow.ModelList -> say(R.string.post_waiting_models)
-            ForNow.Busy -> say(R.string.post_not_ready, computer.first())
-        }
+        val title = waitingTitle(what.by, computer)
         val why = Filling.Words(now(what.by, computer))
         val (next, until) = what.next to what.until
         // A time that is named for the next try is what the person wants to know. The end counts only when it comes first.
@@ -91,6 +90,15 @@ class PostWords(
         return Heading(title, say(sentence, why, time.filling), time.changesAt)
     }
 
+    private fun waitingTitle(by: ForNow, computer: ComputerName?): Sentence = when (by) {
+        ForNow.AccountLimit, ForNow.NoAccountNow, ForNow.AccountBusy -> say(R.string.post_waiting_account)
+        is ForNow.ModelList -> say(R.string.post_waiting_models)
+        ForNow.VaultNotOpen -> say(R.string.post_waiting_vault)
+        is ForNow.Restoring -> say(R.string.post_waiting_restore)
+        is ForNow.ReplyPaused -> say(R.string.details_paused)
+        ForNow.Busy -> say(R.string.post_not_ready, computer.first())
+    }
+
     private fun now(by: ForNow, computer: ComputerName?): Sentence = when (by) {
         ForNow.AccountLimit -> say(R.string.post_limit)
         ForNow.NoAccountNow -> say(R.string.post_no_account_now)
@@ -101,11 +109,18 @@ class PostWords(
             ModelList.Replaced -> say(R.string.post_models_changed)
             ModelList.Other -> say(R.string.post_models_other)
         }
+        ForNow.VaultNotOpen -> say(R.string.post_vault, computer.inside())
+        is ForNow.Restoring -> notBack(by.reason, by.path)
+        is ForNow.ReplyPaused -> paused(by.by)
         ForNow.Busy -> say(R.string.post_busy, computer.inside())
     }
 
     /** The computer has the message, and it waits there. All of its words can be new ones. */
     private fun taken(awaits: Awaits, to: To): Heading = when {
+        awaits.withoutEnd == WithoutEnd.Asleep -> Heading(say(R.string.post_waiting_asleep, inside(to)))
+        awaits.withoutEnd is WithoutEnd.Refusal -> (awaits.withoutEnd as WithoutEnd.Refusal).by.let { by ->
+            Heading(waitingTitle(by, computerOf(to)), now(by, computerOf(to)))
+        }
         awaits.party == "runner" && awaits.reason == "runner_restart" -> Heading(say(R.string.post_restarting))
         awaits.party == "runner" && awaits.reason == VAULT_IS_AWAY -> Heading(say(R.string.post_vault, computerOf(to).inside()))
         awaits.party == "rooms_hub" -> Heading(say(R.string.post_hub))
@@ -129,6 +144,9 @@ class PostWords(
             Why.TakenBack -> Heading(say(R.string.stop_taken_back), say(R.string.stop_taken_back_text, inside(to)))
             Why.TooLong -> Heading(title, say(R.string.stop_too_long))
             is Why.NoFolder -> Heading(title, nameOf(why.path)?.let { say(R.string.stop_no_folder_at, it) } ?: say(R.string.stop_no_folder))
+            is Why.NotRestored -> Heading(title, notBack(why.reason, why.path))
+            Why.NotBackedUp -> Heading(title, say(R.string.chat_not_backed_up))
+            Why.WasMoving -> Heading(title, say(R.string.stop_was_moving))
             is Why.ModelGone -> Heading(
                 title,
                 when (why.end) {
@@ -194,7 +212,26 @@ class PostWords(
             ModelList.Replaced -> say(R.string.stop_models_changed)
             ModelList.Other -> say(R.string.post_models_other)
         }
+        ForNow.VaultNotOpen -> say(R.string.stop_vault, computer.inside())
+        is ForNow.Restoring -> notBack(by.reason, by.path)
+        is ForNow.ReplyPaused -> paused(by.by)
         ForNow.Busy -> say(R.string.stop_busy, computer.inside())
+    }
+
+    private fun notBack(reason: NotBack, path: String?): Sentence = when (reason) {
+        NotBack.Underway -> say(R.string.chat_restore_underway)
+        NotBack.NeedsFolder -> quoted(path)?.let { say(R.string.chat_restore_needs_folder_at, it) } ?: say(R.string.chat_restore_needs_folder)
+        NotBack.StillUsed -> say(R.string.chat_restore_still_used)
+        NotBack.Failing -> say(R.string.chat_restore_failing)
+        NotBack.NeedsOwner -> say(R.string.chat_restore_needs_owner)
+    }
+
+    private fun paused(by: PausedBy): Sentence = when (by) {
+        PausedBy.SignIn -> say(R.string.sign_in_why_sign_in)
+        PausedBy.AccountLimit -> say(R.string.post_limit)
+        PausedBy.SpendLimit -> say(R.string.voice_spending_limit)
+        PausedBy.HeldTool -> say(R.string.standing_waits_permission)
+        PausedBy.Restart, is PausedBy.Other -> say(R.string.details_paused)
     }
 
     /** The program that a Fonso runs in has said no. New causes can come at any time. */

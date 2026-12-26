@@ -85,6 +85,32 @@ fn has_a_button_to_speak(world: &World) -> bool {
 }
 
 #[test]
+fn there_is_no_button_to_speak_where_the_computer_turns_no_speech_into_text() {
+    let (mut world, _) = with_calls(1, 1, false, 7);
+    assert!(has_a_button_to_speak(&world));
+    world.caller.hears_no_speech = true;
+    world.break_sessions(0);
+    goes_on(&mut world, 5);
+    assert!(!has_a_button_to_speak(&world));
+    // It would come and go each time somebody opens the app, if a new session began without what the last one has said.
+    world.lose_network();
+    for _ in 0..20 {
+        goes_on(&mut world, 1);
+        assert!(!has_a_button_to_speak(&world));
+    }
+    world.change_network(0);
+    for _ in 0..20 {
+        goes_on(&mut world, 1);
+        assert!(!has_a_button_to_speak(&world));
+    }
+    // Somebody installs Voice and Media, and the computer says so in the next session.
+    world.caller.hears_no_speech = false;
+    world.break_sessions(0);
+    goes_on(&mut world, 5);
+    assert!(has_a_button_to_speak(&world));
+}
+
+#[test]
 fn a_call_goes_from_the_tap_to_the_end_that_the_computer_has_taken() {
     for is_google in [false, true] {
         let (mut world, ids) = with_calls(1, 2, is_google, 1);

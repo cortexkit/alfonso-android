@@ -384,6 +384,8 @@ class Clock(val zone: ZoneId, private val locale: Locale, private val pattern: (
     }
 
     /** A time that is always the same, in whatever zone: "09:00". Null for one that no clock shows. */
+    internal fun weekday(day: java.time.DayOfWeek): Filling = Filling.Time(day.getDisplayName(TextStyle.FULL, locale))
+
     internal fun hour(hour: Long, minute: Long): Filling? {
         if (hour !in 0..23 || minute !in 0..59) return null
         val time = LocalTime.of(hour.toInt(), minute.toInt())

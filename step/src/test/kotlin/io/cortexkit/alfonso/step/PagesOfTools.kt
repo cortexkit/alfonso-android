@@ -41,6 +41,11 @@ import io.cortexkit.alfonso.bridge.documents.Small
 import io.cortexkit.alfonso.bridge.documents.Source as From
 import io.cortexkit.alfonso.bridge.documents.Stored
 import io.cortexkit.alfonso.bridge.documents.Within
+import io.cortexkit.alfonso.bridge.words.Block
+import io.cortexkit.alfonso.bridge.words.ListItem
+import io.cortexkit.alfonso.bridge.words.Numbered
+import io.cortexkit.alfonso.bridge.words.StyledText
+import io.cortexkit.alfonso.bridge.words.Written
 import java.io.File
 
 /**
@@ -107,7 +112,21 @@ internal object PagesOfTools {
 
     private fun shows(head: String, body: List<String>): Shows {
         fun its() = body.joinToString("\n") { it.drop(4) }
-        fun source(kind: SourceKind) = Shows.Source(Source(its(), kind, head.endsWith(", folded"), 0))
+        fun source(kind: SourceKind): Shows {
+            // Below a text of finished words stands what they say, each paragraph on a line. What was an item of a list can be seen in the text itself.
+            val drawn = body.lastOrNull()?.trim()?.takeIf { it.startsWith("Drawn: ") }?.removePrefix("Drawn: ")?.replace("\\\"", "\"")?.replace("\\'", "'")?.split("\\n")
+            val words = if (drawn == null) body else body.dropLast(1)
+            val blocks = ArrayList<Block>()
+            for (line in drawn.orEmpty()) {
+                val paragraph = Block.Paragraph(StyledText(line, emptyList()))
+                val sign = words.firstNotNullOfOrNull { Regex("(\\d+)\\. (.*)|- (.*)").matchEntire(it.trim())?.takeIf { found -> line.isNotEmpty() && line in found.groupValues.drop(2) } }
+                val last = blocks.lastOrNull()
+                if (sign == null) blocks += paragraph
+                else if (last is Block.List) blocks[blocks.lastIndex] = last.copy(items = last.items + ListItem(null, listOf(paragraph)))
+                else blocks += Block.List(sign.groupValues[1].toLongOrNull(), listOf(ListItem(null, listOf(paragraph))))
+            }
+            return Shows.Source(Source(words.joinToString("\n") { it.drop(4) }, if (drawn == null) null else Written(blocks.mapIndexed { nth, it -> Numbered(nth + 1L, it) }, null), kind, head.endsWith(", folded"), 0))
+        }
         return when (head.substringBefore(',').substringBefore(' ')) {
             "CAPTION" -> {
                 val copies = head.substringAfter("   [Copy", "").removeSuffix("]")

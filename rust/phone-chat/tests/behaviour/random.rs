@@ -19,7 +19,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use alfonso_chat::chat_levels::Level;
 use phone_chat::{
     Aim, ComputerId, DetailState, Edge, Event, Finding, Goal, Looking, OnRefused, Row, Says,
-    SearchAct, Standing, Stands, StepAct, Whole, refused,
+    SearchAct, Stands, StepAct, Unknown, Waiting, Whole, refused,
 };
 use serde_json::json;
 
@@ -182,8 +182,10 @@ struct Life {
     steps: Vec<String>,
     /// What other services have told.
     names: BTreeMap<String, Option<String>>,
+    /// The calls with which a Fonso has asked something.
     asks: Vec<String>,
-    told: Vec<(String, Standing)>,
+    /// How many of the questions that the rows name were looked up in the list.
+    told: usize,
     /// How many messages the person has sent to the first Fonso.
     sent: usize,
     /// What was kept on the disk at some time before.
@@ -268,7 +270,7 @@ impl Life {
             steps: Vec::new(),
             names: Default::default(),
             asks: Vec::new(),
-            told: Vec::new(),
+            told: 0,
             sent: 0,
             old: None,
             compared: 0,
@@ -324,7 +326,7 @@ impl Life {
         let page = self.shown.unwrap_or(0);
         let (computer, key) = self.at[page].clone();
         let printed = format!("p{} ñ\n", self.over.next());
-        match self.over.below(12) {
+        match self.over.below(14) {
             0..=5 => {
                 let half = printed[..printed.len() / 2].to_owned();
                 self.world
@@ -344,7 +346,9 @@ impl Life {
                 self.world.link(computer).computer.restart_tools();
                 self.world.send_notices(computer);
             }
-            _ => {}
+            9..=10 => self.a_question_goes_on(),
+            11..=12 => self.somebody_asks(computer, &key),
+            _ => self.tells_the_list(),
         }
         if self.shown.is_none() {
             return;
@@ -405,6 +409,136 @@ impl Life {
         }
         self.steps.push(format!("{act:?}"));
         self.world.give(act);
+    }
+
+    /// The Fonso of this chat asks the person, or the one that it reports to.
+    fn somebody_asks(&mut self, computer: ComputerId, key: &Key) {
+        let question = self.words.next();
+        let goes_to = self.over.one_in(3).then_some("agent_1");
+        let call = self.world.write_at(computer, key, |chat| {
+            chat.live.is_none().then(|| match goes_to {
+                Some(fonso) => chat.asks_another(&question, fonso),
+                None => chat.asks(&question),
+            })
+        });
+        self.asks.extend(call);
+    }
+
+    /// A question ends, or another Fonso passes it on. The list of what waits for the person hears of it later, or at once.
+    fn a_question_goes_on(&mut self) {
+        let count = self.asks.len() as u64;
+        if count == 0 {
+            return;
+        }
+        let call = self.asks[self.over.below(count) as usize].clone();
+        let how = [
+            json!({"answer": "Staging", "answeredAt": 5, "resolution": "answered_delivered"}),
+            json!({"answer": "Neither of them", "answeredAt": 5}),
+            json!({"answer": "Not now", "canceledAt": 5, "resolution": "dismissed"}),
+            json!({"canceledAt": 5}),
+            json!({"autoProceededAt": 5, "defaultDecision": "Production"}),
+        ];
+        let which = self.over.below(8) as usize;
+        for (id, key) in self.at.clone() {
+            self.world.write_at(id, &key, |chat| {
+                let is_its = chat.questions.contains_key(&format!("ask_{call}"));
+                match which {
+                    _ if !is_its => {}
+                    0..=4 => _ = chat.question_ends(&call, &how[which]),
+                    // It ended long ago, and nobody has read it before it was deleted.
+                    5 if chat.question_ends(&call, &how[3]) => {
+                        chat.questions.remove(&format!("ask_{call}"));
+                    }
+                    5 => {}
+                    _ => chat.question_is_passed_on(&call),
+                }
+            });
+        }
+        if self.over.one_in(2) {
+            self.tells_the_list();
+        }
+    }
+
+    /// The questions that the rows have named since the app was started.
+    fn named(&self) -> BTreeSet<String> {
+        let unknown = self.world.phone.unknown.iter();
+        let named = unknown.filter_map(|its| match its {
+            Unknown::Ask(ask) => Some(ask.clone()),
+            _ => None,
+        });
+        named.collect()
+    }
+
+    fn waits_for_the_person(&self, ask: &str) -> bool {
+        let call = ask.strip_prefix("ask_").expect("a question of this world");
+        self.at.iter().any(|(id, key)| {
+            let chat = &self.world.links[id].computer.chats[key];
+            chat.waits_for_the_person(call)
+        })
+    }
+
+    /// The core looks up in the list what the rows have named. A list that is just being read anew says nothing of the others.
+    fn tells_the_list(&mut self) {
+        let named = self.named();
+        self.told = named.len();
+        let questions = named.into_iter();
+        let questions = questions.map(|ask| (ask.clone(), self.waits_for_the_person(&ask)));
+        let questions = questions.collect();
+        let lists = [STUDIO, WORKSHOP].into_iter();
+        let lists = lists.filter(|_| !self.over.one_in(6)).collect();
+        self.world
+            .give(Event::Waiting(Waiting { questions, lists }));
+    }
+
+    /// All is well, and every row was on the screen: each question says how it stands.
+    fn check_the_questions(&self) {
+        for row in &self.world.phone.screen.rows {
+            let Says::Question(card) = &row.says else {
+                continue;
+            };
+            let text = card.question.trim();
+            let questions = self.at.iter().flat_map(|(id, key)| {
+                let chat = &self.world.links[id].computer.chats[key];
+                chat.questions.values()
+            });
+            let its = |record: &&serde_json::Value| {
+                record["question"]
+                    .as_str()
+                    .is_some_and(|its| its.trim() == text)
+            };
+            let mut records = questions.filter(its);
+            let record = records.next();
+            let fonso = record.is_some_and(|record| record.get("recipient").is_some());
+            let has = |name| record.is_some_and(|record| record.get(name).is_some());
+            let expected = match record {
+                None => "Closed",
+                Some(record) if has("answeredAt") => {
+                    let answer = record["answer"].as_str().expect("an answer");
+                    assert!(
+                        card.answers.iter().any(|(_, its)| its.ends_with(answer)),
+                        "{card:#?}\n{record:#?}"
+                    );
+                    match record["answer"].as_str() {
+                        Some("Staging") => "answered \u{b7} Staging",
+                        _ => "answered",
+                    }
+                }
+                Some(record) if has("canceledAt") => match record.get("resolution") {
+                    Some(_) => "Dismissed",
+                    None => "Cancelled",
+                },
+                Some(_) if has("autoProceededAt") => "No answer \u{b7} went ahead with Production",
+                Some(_) if fonso => "Waits for ",
+                Some(_) => "Waiting for your answer",
+            };
+            assert!(card.stands.contains(expected), "{card:#?}\n{record:#?}");
+            let how = ENDS.iter().position(|end| *end == expected);
+            CHECKED[how.expect("one of them")].fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+            assert_eq!(card.id.is_some(), record.is_some(), "{card:#?}");
+            assert_eq!(card.waits, Some(expected == "Waiting for your answer"));
+            let to_the_person = ["Asks you", "Asked you"].contains(&card.heading.as_str());
+            assert_eq!(to_the_person, !fonso, "{card:#?}");
+        }
     }
 
     /// Whatever stands on a sheet is what the computer has.
@@ -747,11 +881,7 @@ impl Life {
                 "another Fonso writes"
             }
             95 => {
-                let question = word(self);
-                let call = self.world.write_at(computer, &key, |chat| {
-                    chat.live.is_none().then(|| chat.asks(&question))
-                });
-                self.asks.extend(call);
+                self.somebody_asks(computer, &key);
                 "a question"
             }
             96 => {
@@ -763,14 +893,8 @@ impl Life {
                 "a name"
             }
             97 => {
-                if !self.asks.is_empty() {
-                    let call =
-                        self.asks[self.chance.below(self.asks.len() as u64) as usize].clone();
-                    let ask = (format!("ask_{call}"), Standing::Open);
-                    self.told.push(ask.clone());
-                    self.world.give(Event::Asks(vec![ask]));
-                }
-                "a question is known"
+                self.tells_the_list();
+                "the list is read"
             }
             100..=109 => {
                 self.sent += 1;
@@ -888,6 +1012,14 @@ impl Life {
         }
         let ms = [0, 5, 50, 300][self.chance.below(4) as usize];
         self.world.run(ms);
+        self.looks_up_what_is_named();
+    }
+
+    /// The core answers at once when a row names another question.
+    fn looks_up_what_is_named(&mut self) {
+        if self.named().len() != self.told {
+            self.tells_the_list();
+        }
     }
 
     /// The person takes back a message on another device, or here one that was written there.
@@ -1123,7 +1255,7 @@ impl Life {
         }
         let names = self.names.clone().into_iter().collect();
         self.world.give(Event::Names(names));
-        self.world.give(Event::Asks(self.told.clone()));
+        self.told = 0;
     }
 
     fn check(&self) {
@@ -1214,6 +1346,18 @@ impl Life {
         self.world.run(20_000);
     }
 
+    /// The lists of both computers have come, and say what is true.
+    fn has_the_lists(&mut self) {
+        let named = self.named();
+        self.told = named.len();
+        let named = named.into_iter();
+        let questions = named.map(|ask| (ask.clone(), self.waits_for_the_person(&ask)));
+        let questions = questions.collect();
+        let lists = [STUDIO, WORKSHOP].into();
+        self.world
+            .give(Event::Waiting(Waiting { questions, lists }));
+    }
+
     /// Scrolls up until there is nothing older, and then down past every row. What the phone has kept from an earlier time stands above
     /// the newest entries as it was, and is read again when somebody comes near it.
     fn read_all(&mut self) {
@@ -1224,7 +1368,9 @@ impl Life {
                     let end = self.world.phone.screen.rows.len() - 1;
                     let last = (first + 5).min(end);
                     self.world.sees(first, last, last == end);
-                    self.world.run(5_000);
+                    self.world.run(1_000);
+                    self.has_the_lists();
+                    self.world.run(4_000);
                     first += 5;
                 }
                 return;
@@ -1239,6 +1385,22 @@ impl Life {
         );
     }
 }
+
+/// What a card can say of its question.
+const ENDS: [&str; 8] = [
+    "Closed",
+    "answered \u{b7} Staging",
+    "answered",
+    "Dismissed",
+    "Cancelled",
+    "No answer \u{b7} went ahead with Production",
+    "Waits for ",
+    "Waiting for your answer",
+];
+
+/// How often each of them was on a card and right, in all lives.
+static CHECKED: [std::sync::atomic::AtomicUsize; 8] =
+    [const { std::sync::atomic::AtomicUsize::new(0) }; 8];
 
 /// How often a page was compared with its computer, in all lives.
 static COMPARED: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
@@ -1293,6 +1455,7 @@ fn live(seed: u64, steps: usize) {
         if life.has_cards {
             life.has_its_cards();
         }
+        life.check_the_questions();
         let truth = life.truth(0);
         let (computer, key) = &life.at[0];
         let sources = life.world.links[computer].computer.chats[key].entries();
@@ -1325,6 +1488,7 @@ fn live(seed: u64, steps: usize) {
         life.world.run(400_000);
         life.read_all();
         life.world.phone.fetch_after_rest();
+        life.check_the_questions();
         assert_eq!(old, lines(&life), "the page isn't that of a new phone");
     });
     let result = std::panic::catch_unwind(story);
@@ -1351,5 +1515,12 @@ fn whatever_happens_the_page_is_right() {
     assert!(
         count < 20 || compared > count * 5,
         "nobody has looked: {compared}"
+    );
+    let checked = CHECKED.each_ref();
+    let checked = checked.map(|its| its.load(std::sync::atomic::Ordering::Relaxed));
+    println!("cards of questions: {checked:?}");
+    assert!(
+        count < 60 || checked.iter().all(|count| *count > 0),
+        "some cards were never there: {checked:?}"
     );
 }

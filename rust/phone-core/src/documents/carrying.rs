@@ -16,6 +16,7 @@ use super::joined::{Whole, computer_of};
 use super::{
     Bench, Documenting, LinkIn, OnDocument, OpenDocument, RowShows, RowsNews, ShownVersion,
 };
+use crate::chatting::Whose;
 use crate::clock::Time;
 use crate::coloring;
 use crate::driver::LookNumber;
@@ -127,6 +128,21 @@ impl Work {
                         .ok_or(Refused::Gone)?;
                 return self.opens_whole(whole_block(computer, copy), now);
             }
+            OpenDocument::SentWhole {
+                command,
+                block,
+                within,
+            } => {
+                let doing = self.doing.as_ref().ok_or(Refused::Gone)?;
+                let (room, source) = doing.sent_post(&command).ok_or(Refused::Gone)?;
+                let meeting = self.meeting.as_ref().ok_or(Refused::Gone)?;
+                let (written, names) = meeting
+                    .sent_for_copy(&room.room.as_str().into(), &command)
+                    .ok_or(Refused::Gone)?;
+                let copy = RowCopy::from_room(source, written, block, &within, names)
+                    .ok_or(Refused::Gone)?;
+                return self.opens_whole(whole_block(room.computer.as_str().into(), copy), now);
+            }
             OpenDocument::ThreadWhole {
                 page,
                 message,
@@ -176,13 +192,15 @@ impl Work {
     /// What a row of the open chat has now. `None` when the page or the row has gone, or when nothing of it is left out.
     fn whole_of(&self, page: PageNumber, row: &str, what: &AllOf) -> Option<Whole> {
         let chatting = self.chats.chatting.as_ref()?;
-        let (fonso, copy) = chatting.whole(page, row, what)?;
+        let (whose, copy) = chatting.whole(page, row, what)?;
         let computer = chatting.chat_with_files(page)?.computer;
         match what {
             AllOf::Reply => {
-                let asked = BTreeMap::from([(fonso.to_string(), None)]);
-                let names = self.meeting.as_ref()?.names_of(&asked);
-                let name = names.into_iter().find_map(|(_, name)| name);
+                let name = match whose {
+                    Whose::Fonso(fonso) => self.meeting.as_ref()?.fonso_is_called(fonso),
+                    // Nobody has a name there, so the page is called what the transcript is called.
+                    Whose::Work(work) => Some(work.title.clone()),
+                };
                 Some(Whole {
                     name: name.map(Into::into),
                     computer,
@@ -325,6 +343,7 @@ impl Work {
             OpenDocument::Whole { .. }
             | OpenDocument::QuestionWhole { .. }
             | OpenDocument::RoomWhole { .. }
+            | OpenDocument::SentWhole { .. }
             | OpenDocument::ThreadWhole { .. } => {
                 return Err(Refused::Malformed);
             }

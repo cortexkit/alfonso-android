@@ -12,22 +12,23 @@ public final class InSigninsNotDoneVariant {
   public static final int HomeElsewhere = 4;
   public static final int ChooseVersionFirst = 5;
   public static final int SyncNotReady = 6;
-  public static final int ComputerTooOld = 7;
-  public static final int NeverShared = 8;
-  public static final int PairingNotRead = 9;
-  public static final int PhoneNotListed = 10;
-  public static final int PhoneNotAccepted = 11;
-  public static final int PhoneAccessOff = 12;
-  public static final int NotAccepted = 13;
-  public static final int StoreFailed = 14;
-  public static final int SignInFirst = 15;
-  public static final int NotReached = 16;
-  public static final int PricesChanged = 17;
-  public static final int PricesNotChecked = 18;
-  public static final int PricesWithdrawn = 19;
-  public static final int Refused = 20;
+  public static final int SyncDisabled = 7;
+  public static final int ComputerTooOld = 8;
+  public static final int NeverShared = 9;
+  public static final int PairingNotRead = 10;
+  public static final int PhoneNotListed = 11;
+  public static final int PhoneNotAccepted = 12;
+  public static final int PhoneAccessOff = 13;
+  public static final int NotAccepted = 14;
+  public static final int StoreFailed = 15;
+  public static final int SignInFirst = 16;
+  public static final int NotReached = 17;
+  public static final int PricesChanged = 18;
+  public static final int PricesNotChecked = 19;
+  public static final int PricesWithdrawn = 20;
+  public static final int Refused = 21;
 
-  public static final String[] names = { "Declined", "NotAnswered", "RowChanged", "Gone", "HomeElsewhere", "ChooseVersionFirst", "SyncNotReady", "ComputerTooOld", "NeverShared", "PairingNotRead", "PhoneNotListed", "PhoneNotAccepted", "PhoneAccessOff", "NotAccepted", "StoreFailed", "SignInFirst", "NotReached", "PricesChanged", "PricesNotChecked", "PricesWithdrawn", "Refused", };
+  public static final String[] names = { "Declined", "NotAnswered", "RowChanged", "Gone", "HomeElsewhere", "ChooseVersionFirst", "SyncNotReady", "SyncDisabled", "ComputerTooOld", "NeverShared", "PairingNotRead", "PhoneNotListed", "PhoneNotAccepted", "PhoneAccessOff", "NotAccepted", "StoreFailed", "SignInFirst", "NotReached", "PricesChanged", "PricesNotChecked", "PricesWithdrawn", "Refused", };
 
   public static String name(int e) { return names[e]; }
 }

@@ -275,6 +275,7 @@ class SignInWords(private val clock: Clock) {
             why.home.computer?.let { say(R.string.sign_in_why_elsewhere, inside(it)) } ?: say(R.string.sign_in_why_elsewhere_unknown)
         NotDone.ChooseVersionFirst -> say(R.string.sign_in_why_conflict)
         NotDone.SyncNotReady -> say(R.string.sign_in_why_sync, on.first())
+        is NotDone.SyncDisabled -> reported(why.message) ?: say(R.string.sign_in_why_other)
         NotDone.ComputerTooOld -> say(R.string.programs_too_old, on.inside())
         NotDone.PairingNotRead -> say(R.string.sign_in_why_pairing, on.first())
         NotDone.PhoneNotListed -> say(R.string.sign_in_why_not_listed, on.first())

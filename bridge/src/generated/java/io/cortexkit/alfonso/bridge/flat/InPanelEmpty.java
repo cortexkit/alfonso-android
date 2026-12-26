@@ -27,25 +27,27 @@ public final class InPanelEmpty extends Table {
   public void __init(int _i, ByteBuffer _bb) { __reset(_i, _bb); }
   public InPanelEmpty __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
-  public int why() { int o = __offset(4); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InProgramsModelsWhy why() { return why(new io.cortexkit.alfonso.bridge.flat.InProgramsModelsWhy()); }
+  public io.cortexkit.alfonso.bridge.flat.InProgramsModelsWhy why(io.cortexkit.alfonso.bridge.flat.InProgramsModelsWhy obj) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public String program() { int o = __offset(6); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer programAsByteBuffer() { return __vector_as_bytebuffer(6, 1); }
   public ByteBuffer programInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 6, 1); }
 
   public static int createInPanelEmpty(FlatBufferBuilder builder,
-      int why,
+      int whyOffset,
       int programOffset) {
     builder.startTable(2);
     InPanelEmpty.addProgram(builder, programOffset);
-    InPanelEmpty.addWhy(builder, why);
+    InPanelEmpty.addWhy(builder, whyOffset);
     return InPanelEmpty.endInPanelEmpty(builder);
   }
 
   public static void startInPanelEmpty(FlatBufferBuilder builder) { builder.startTable(2); }
-  public static void addWhy(FlatBufferBuilder builder, int why) { builder.addByte(0, (byte) why, (byte) 0); }
+  public static void addWhy(FlatBufferBuilder builder, int whyOffset) { builder.addOffset(0, whyOffset, 0); }
   public static void addProgram(FlatBufferBuilder builder, int programOffset) { builder.addOffset(1, programOffset, 0); }
   public static int endInPanelEmpty(FlatBufferBuilder builder) {
     int o = builder.endTable();
+    builder.required(o, 4);  // why
     builder.required(o, 6);  // program
     return o;
   }

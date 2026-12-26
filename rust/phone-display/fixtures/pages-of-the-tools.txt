@@ -3,10 +3,8 @@ What our page shows for each sample call of the shared crate. Written by the tes
 
 
 ===== aft_callgraph
-(Our head: callgraph | trace_data)
+(Our head: wind | where a value goes)
 (The crate's, not shown: wind | where a value goes | Done)
-HINT
-    wind
 HINT
     Trace a value · src/observations.rs · Levels: 3
 FACTS
@@ -19,7 +17,7 @@ AS IT STANDS
 
 
 ===== aft_conflicts
-(Our head: conflicts | /work/stations)
+(Our head: Check merge conflicts | )
 (The crate's, not shown: Check merge conflicts | Done)
 FACTS
     Folder: /work/stations
@@ -29,7 +27,7 @@ AS IT STANDS
 
 
 ===== aft_delete
-(Our head: delete | )
+(Our head: Delete 2 paths | )
 (The crate's, not shown: Delete 2 paths | Done)
 FACTS
     Paths: old-reading.csv, archive/2025.csv
@@ -39,7 +37,7 @@ AS IT STANDS
 
 
 ===== aft_import
-(Our head: aft_import | add)
+(Our head: Add an import to weather.rs | )
 (The crate's, not shown: Add an import to weather.rs | Done)
 FACTS
     Operation: add
@@ -53,7 +51,7 @@ AS IT STANDS
 
 
 ===== aft_inspect
-(Our head: inspect | src/weather)
+(Our head: Health of src/weather | )
 (The crate's, not shown: Health of src/weather | Done)
 FACTS
     Checked: src/weather
@@ -66,7 +64,7 @@ AS IT STANDS
 
 
 ===== aft_move
-(Our head: move | src/daily.rs)
+(Our head: Move daily.rs | )
 (The crate's, not shown: Move daily.rs | Done)
 FACTS
     From: src/daily.rs
@@ -87,7 +85,7 @@ LINES of src/station.rs, with gaps
 
 
 ===== aft_safety
-(Our head: safety | checkpoint)
+(Our head: Save an edit checkpoint | )
 (The crate's, not shown: Save an edit checkpoint | Done)
 FACTS
     Operation: checkpoint
@@ -147,16 +145,19 @@ MARKDOWN
     
     1. West
     2. East
+    Drawn: Which gauge should we clean first?\nWest\nEast
 CAPTION Why it matters   [Copy]
 MARKDOWN
     The filters differ.
+    Drawn: The filters differ.
 CAPTION Attached · 1 file   [Copy]
 MARKDOWN
     coast.png: Where the gauges stand
+    Drawn: coast.png: Where the gauges stand
 
 
 ===== ast_grep_replace
-(Our head: ast_replace | read_gauge($A))
+(Our head: Replace a pattern in code | )
 (The crate's, not shown: Replace a pattern in code | Done)
 FACTS
     Language: rust
@@ -175,7 +176,7 @@ AS IT STANDS
 
 
 ===== ast_grep_search
-(Our head: ast_search | struct $STATION { $$$ })
+(Our head: struct $STATION { $$$ } | )
 (The crate's, not shown: struct $STATION { $$$ } | Done)
 CAPTION Searched for   [Copy: struct $STATION { $$$ }]
 HINT
@@ -199,12 +200,13 @@ FACTS
 CAPTION Asked   [Copy]
 MARKDOWN
     What do the winds of last week say about the coast?
+    Drawn: What do the winds of last week say about the coast?
 STATE, Runs
     The panel is gathering evidence.
 
 
 ===== athena_view
-(Our head: athena_view | forecast-panel)
+(Our head: Read a panel’s answer | )
 (The crate's, not shown: Read a panel’s answer | Done)
 FACTS
     Reference: forecast-panel
@@ -274,7 +276,7 @@ AS IT STANDS
 
 
 ===== bash_write
-(Our head: bash_write | bash-0123456789abcdef)
+(Our head: Write to a running program | )
 (The crate's, not shown: Write to a running program | Done)
 FACTS
     Task: bash-0123456789abcdef
@@ -300,10 +302,8 @@ ROWS
 
 
 ===== browser_use
-(Our head: browser_use | snapshot)
+(Our head: Read the page | https://weather.example)
 (The crate's, not shown: Read the page | https://weather.example | Done)
-HINT
-    https://weather.example
 FACTS
     Did: Read what is on the page
     Ended: Done, after 1.2 s
@@ -368,6 +368,7 @@ CAPTION What it got back · 2 messages · about 20 tokens   [Copy]
 MARKDOWN
     [31] U: Is it raining?
     [32] A: Yes, since noon.
+    Drawn: [31] U: Is it raining? [32] A: Yes, since noon.
 
 
 ===== ctx_memory
@@ -378,6 +379,7 @@ HINT
 CAPTION The memory   [Copy]
 MARKDOWN
     Record the station clock first.
+    Drawn: Record the station clock first.
 
 
 ===== ctx_note
@@ -390,6 +392,7 @@ HINT
 CAPTION The note   [Copy]
 MARKDOWN
     Review both station exports.
+    Drawn: Review both station exports.
 
 
 ===== ctx_reduce
@@ -462,7 +465,7 @@ MATCHES
 
 
 ===== hire
-(Our head: hire | propose)
+(Our head: Propose to hire Tern | )
 (The crate's, not shown: Propose to hire Tern | Done)
 FACTS
     Tag: TERN
@@ -473,21 +476,24 @@ FACTS
 CAPTION What it is for   [Copy]
 MARKDOWN
     Reads the coastal gauges every morning and writes down what changed.
+    Drawn: Reads the coastal gauges every morning and writes down what changed.
 CAPTION Why   [Copy]
 MARKDOWN
     The gauges need somebody **each day**, and WREN has the forecasts.
+    Drawn: The gauges need somebody each day, and WREN has the forecasts.
 CAPTION The new persona   [Copy]
 MARKDOWN
     Read each gauge twice.
     
     Write down a difference above 2 mm.
+    Drawn: Read each gauge twice.\nWrite down a difference above 2 mm.
 CAPTION Answer   [Copy]
 AS IT STANDS
     Proposed. The person decides in ask_1234567890abcdef.
 
 
 ===== inbox
-(Our head: inbox | list)
+(Our head: Read the inbox | )
 (The crate's, not shown: Read the inbox | Done)
 FACTS
     Action: list
@@ -630,6 +636,7 @@ PARTIES
     agent_f1f1f1f1f1f1f1f1 → agent_a1a1a1a1a1a1a1a1
 MARKDOWN, folded
     The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. 
+    Drawn: The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts.
 
 
 ===== more/peer-send-running
@@ -641,6 +648,7 @@ PARTIES
     agent_f1f1f1f1f1f1f1f1 → WREN
 MARKDOWN
     Is the gauge dry?
+    Drawn: Is the gauge dry?
 
 
 ===== more/plain-fields
@@ -739,6 +747,7 @@ HINT
 CAPTION Notes · 1 note
 MARKDOWN
     See `station.rs`.
+    Drawn: See station.rs.
 CAPTION Output   [Copy]
 AS IT STANDS
     The station report was recorded.
@@ -762,6 +771,7 @@ MARKDOWN
     Snow at the coast
     
     Cover the northern gauge.
+    Drawn: Snow at the coast\nCover the northern gauge.
 
 
 ===== peer_inbox
@@ -800,6 +810,7 @@ FACTS
     In reply to: pm_2234567890abcdef
 MARKDOWN
     Storm coming. Is the **northern** gauge dry?
+    Drawn: Storm coming. Is the northern gauge dry?
 
 
 ===== read
@@ -815,13 +826,14 @@ LINES of src/station.rs
 
 
 ===== review
-(Our head: review | weather.md)
+(Our head: Use the observed time, not the reported one. | )
 (The crate's, not shown: Use the observed time, not the reported one. | Done)
 FACTS
     Document: weather.md
 CAPTION Reply to the note   [Copy]
 MARKDOWN
     Use the observed time, not the reported one.
+    Drawn: Use the observed time, not the reported one.
 CAPTION Receipt   [Copy]
 AS IT STANDS
     The reply was added to the note.
@@ -835,6 +847,7 @@ PARTIES
     answers #801
 MARKDOWN
     The batteries are fresh.
+    Drawn: The batteries are fresh.
 
 
 ===== room_wait
@@ -858,9 +871,11 @@ HINT
 CAPTION Answers   [Copy]
 MARKDOWN
     Is the west gauge done?
+    Drawn: Is the west gauge done?
 CAPTION The message   [Copy]
 MARKDOWN
     The **west gauge** is clean again. Its readings start at noon.
+    Drawn: The west gauge is clean again. Its readings start at noon.
 CAPTION Attached · 2 files
 ROWS
     West gauge
@@ -883,6 +898,7 @@ MARKDOWN
        Repository: /work/stations
     
     2. Explore: How is snow counted?
+    Drawn: Review: rain.md\nRepository: /work/stations\nExplore: How is snow counted?
 CAPTION Answer   [Copy]
 MARKDOWN
     ## 1. review
@@ -892,10 +908,11 @@ MARKDOWN
     ## 2. explore
     
     Snow is melted first and counted as rain (`src/snow.rs:14`).
+    Drawn: 1. review\nThe text reads well.\n2. explore\nSnow is melted first and counted as rain (src/snow.rs:14).
 
 
 ===== submit_result
-(Our head: submit_result | completed)
+(Our head: Submitted the result | )
 (The crate's, not shown: Submitted the result | Completed)
 STATE, Info
     Completed
@@ -904,6 +921,7 @@ HINT
 CAPTION Notes · 1 note
 MARKDOWN
     Only the **coast** was checked.
+    Drawn: Only the coast was checked.
 CAPTION Changed files
 ROWS
     station.rs
@@ -914,6 +932,7 @@ MARKDOWN
     src/station.rs · read_gauge
     
     The lid can be open.
+    Drawn: src/station.rs · read_gauge\nThe lid can be open.
 CAPTION Mutation evidence
 FACTS
     control: Use the wrong clock
@@ -921,6 +940,7 @@ FACTS
 CAPTION Verified
 MARKDOWN
     `cargo test` passed.
+    Drawn: cargo test passed.
 CAPTION Output   [Copy]
 AS IT STANDS
     The station report was recorded.
@@ -952,3 +972,4 @@ MARKDOWN
     Compare observed and reported rain for the three coastal stations.
     
     Write down each difference above 2 mm, with its hour.
+    Drawn: Compare observed and reported rain for the three coastal stations.\nWrite down each difference above 2 mm, with its hour.

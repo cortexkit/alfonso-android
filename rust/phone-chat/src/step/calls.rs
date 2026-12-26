@@ -55,9 +55,25 @@ pub(crate) fn size_of(part: &Part) -> Option<u64> {
     }
 }
 
+pub(crate) fn is_unanswered(call: &Told) -> bool {
+    !call.runs
+        && matches!(
+            call.part,
+            Part::Tool {
+                unanswered: Some(_),
+                ..
+            }
+        )
+}
+
 /// What the row of a call says that the chat doesn't show as work, such as a question to the person, or that the level leaves
-/// out.
-pub(crate) fn own_row(call: Told) -> Call {
+/// out. `name_of` is the name of a Fonso by its id.
+/// `ask_to` is whom the questions of the chat go to.
+pub(crate) fn own_row(
+    call: Told,
+    ask_to: &AskTo,
+    name_of: &dyn Fn(&str) -> Option<String>,
+) -> Call {
     let arguments = arguments_of(call.part, call.runs);
     let json = arguments.json.filter(|_| !arguments.is_cut);
     let read = || json.and_then(|json| serde_json::from_str::<Input>(json).ok());
@@ -80,12 +96,13 @@ pub(crate) fn own_row(call: Told) -> Call {
     let took = (began.zip(ended)).and_then(|(began, ended)| ended.checked_sub(began));
     let took = took.and_then(|took| i64::try_from(took).ok());
     let mut row = call_of_input(
-        row(tool_of(call.part), &input, &AskTo::Person),
+        row(tool_of(call.part), &input, ask_to, name_of),
         state,
         has_failed,
         took.map(fold::lasted).unwrap_or_default(),
         (began.and_then(|began| i64::try_from(began).ok())).unwrap_or(0),
     );
+    row.unanswered = is_unanswered(&call);
     row.call = Some(call.entry.to_owned());
     row
 }

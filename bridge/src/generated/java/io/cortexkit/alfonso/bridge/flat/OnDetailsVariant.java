@@ -9,8 +9,9 @@ public final class OnDetailsVariant {
   public static final int Older = 1;
   public static final int Choose = 2;
   public static final int Card = 3;
+  public static final int Work = 4;
 
-  public static final String[] names = { "ReadAnew", "Older", "Choose", "Card", };
+  public static final String[] names = { "ReadAnew", "Older", "Choose", "Card", "Work", };
 
   public static String name(int e) { return names[e]; }
 }

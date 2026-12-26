@@ -16,4 +16,15 @@ data class Awaits(
     val deadline: Long?,
     /** When the computer tries again, in Unix milliseconds. */
     val next: Long?,
+    /** A wait that lasts until somebody does something, not until the `held` time. */
+    val withoutEnd: WithoutEnd?,
 )
+
+/** A chat's reason to keep a message without a countdown. */
+sealed interface WithoutEnd {
+    /** The person has put the Fonso to sleep. */
+    data object Asleep : WithoutEnd
+
+    /** The same wait can happen before the computer has taken the message. */
+    data class Refusal(val by: ForNow) : WithoutEnd
+}

@@ -29,5 +29,8 @@ pub(crate) const SHELLS: &str = "shells.watch";
 /// What one of them prints.
 pub(crate) const SHELL_OUTPUT: &str = "shells.output";
 
+/// One question, whole, at Prefrontal.
+pub(crate) const QUESTION: &str = "ask.get";
+
 /// Finds messages by their words, at Magic Context.
 pub(crate) const SEARCH: &str = "context.search";

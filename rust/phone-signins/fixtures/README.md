@@ -4,8 +4,8 @@ Unchanged copies of what the real services answer. Their names, ids and times ar
 password in it.
 
 The vault's are from the repository `claustrum`, commit `b81d0ee59beb5a44ee2245bc1311f24a6b05bee2`. The names of the folders are
-those of its tags, and its own folders have a README that says how each file is recorded. `manage-this-computer-only-v1` is newer, from
-its commit `75fa06f2`.
+those of its tags, and its own folders have a README that says how each file is recorded. `manage-phone-v1` and
+`manage-this-computer-only-v1` are newer: `manage-phone-v1.2` and `manage-this-computer-only-v1.1` there, taken **before their tags**.
 
 | Folder | What is in it |
 |---|---|

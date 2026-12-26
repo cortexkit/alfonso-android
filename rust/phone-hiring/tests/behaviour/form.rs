@@ -591,20 +591,20 @@ fn the_page_of_a_hire_says_when_nothing_more_happens() {
 /// A reason from the computer counts only while there are no models and the program has a name for people.
 #[test]
 fn an_empty_list_carries_its_reason_only_for_a_named_program_without_models() {
-    use phone_hiring::{Runner, WhyEmpty};
+    use phone_hiring::{ModelsWhy, Runner};
 
     let mut phone = Phone::opens(opening(project()));
     assert_eq!(phone.hiring.page().models_empty, None);
     for (why, expected) in [
-        (Some(WhyEmpty::Pending), Some(WhyEmpty::Pending)),
-        (Some(WhyEmpty::NoLoginFits), Some(WhyEmpty::NoLoginFits)),
-        (Some(WhyEmpty::SwitchedOff), Some(WhyEmpty::SwitchedOff)),
+        (Some(ModelsWhy::Pending), Some(ModelsWhy::Pending)),
+        (Some(ModelsWhy::NoLoginFits), Some(ModelsWhy::NoLoginFits)),
+        (Some(ModelsWhy::SwitchedOff), Some(ModelsWhy::SwitchedOff)),
         (None, None),
     ] {
         phone.does(Event::Models {
             harness: "opencode2".into(),
             models: Some(Vec::new()),
-            why,
+            why: why.clone(),
         });
         assert_eq!(phone.hiring.page().models_empty, expected, "{why:?}");
         assert!(phone.hiring.page().models.is_empty());
@@ -614,7 +614,7 @@ fn an_empty_list_carries_its_reason_only_for_a_named_program_without_models() {
     phone.does(Event::Models {
         harness: "opencode2".into(),
         models: Some(vec![model("small")]),
-        why: Some(WhyEmpty::Pending),
+        why: Some(ModelsWhy::Pending),
     });
     assert_eq!(phone.hiring.page().models_empty, None);
     assert_eq!(phone.hiring.page().models.len(), 1);
@@ -629,7 +629,7 @@ fn an_empty_list_carries_its_reason_only_for_a_named_program_without_models() {
     unnamed_phone.does(Event::Models {
         harness: "mystery".into(),
         models: Some(Vec::new()),
-        why: Some(WhyEmpty::Pending),
+        why: Some(ModelsWhy::Pending),
     });
     assert_eq!(unnamed_phone.hiring.page().models_empty, None);
 
@@ -639,7 +639,7 @@ fn an_empty_list_carries_its_reason_only_for_a_named_program_without_models() {
     phone.does(Event::Models {
         harness: "opencode2".into(),
         models: Some(Vec::new()),
-        why: Some(WhyEmpty::NoLoginFits),
+        why: Some(ModelsWhy::NoLoginFits),
     });
     assert_eq!(phone.hiring.page().models_empty, None);
 }
@@ -647,15 +647,15 @@ fn an_empty_list_carries_its_reason_only_for_a_named_program_without_models() {
 /// When the models come after `list_pending`, what the person wrote and chose stands as it was.
 #[test]
 fn models_that_come_after_pending_keep_the_persons_choices() {
-    use phone_hiring::WhyEmpty;
+    use phone_hiring::ModelsWhy;
 
     let mut phone = Phone::opens(opening(project()));
     phone.does(Event::Models {
         harness: "opencode2".into(),
         models: Some(Vec::new()),
-        why: Some(WhyEmpty::Pending),
+        why: Some(ModelsWhy::Pending),
     });
-    assert_eq!(phone.hiring.page().models_empty, Some(WhyEmpty::Pending));
+    assert_eq!(phone.hiring.page().models_empty, Some(ModelsWhy::Pending));
     phone.types(Field::Purpose, "Count the harbour seals.");
     phone.types(Field::Name, "Nereid");
 
@@ -681,7 +681,7 @@ fn models_that_come_after_pending_keep_the_persons_choices() {
     phone.does(Event::Models {
         harness: "opencode2".into(),
         models: Some(vec![model("small")]),
-        why: Some(WhyEmpty::Pending),
+        why: Some(ModelsWhy::Pending),
     });
     let page = phone.hiring.page();
     assert_eq!(page.models_empty, None);

@@ -102,6 +102,7 @@ fn look(case: &Case<'_>, tells: &mut Option<Tells>) -> Answer {
     // Only a paired computer's key opens it, and that key says which computer it was.
     let (text, senders) = match open(store, message.envelope(), case.key) {
         Ok(opened) => opened,
+        Err(NotOpened::RemovedSender) => return nothing(Why::NotOpened(NotOpened::RemovedSender)),
         Err(why) => return case.refuse(None, why),
     };
     let kind = Kind::of(&text);

@@ -105,10 +105,10 @@ pub fn all() -> Vec<Sample> {
                 }
                 None => continue,
             };
-            let file = [format!("{stem}.json"), format!("{stem}.refusal.json")];
-            let file = file.iter().find(|file| names.contains(file));
-            let file = file.expect("each request has an answer");
-            keep(file.clone(), &method, &params, &json(file), &mut samples);
+            let file = format!("{stem}.json");
+            assert!(names.contains(&file), "each request has an answer");
+            let answer = json(&file);
+            keep(file, &method, &params, &answer, &mut samples);
         } else {
             exchanges(name, &whole, &mut samples);
         }

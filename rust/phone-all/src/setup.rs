@@ -149,9 +149,19 @@ pub struct Setup {
     /// For the models and for their names.
     patience: [Patience; 2],
     /// When each list of models was asked for.
-    models_asked: BTreeMap<Number, Millis>,
+    models_asked: BTreeMap<Number, ModelRead>,
+    installations: models::Installations,
     portraits: Vec<Portrait>,
     shown: Option<SetupPage>,
+}
+
+#[derive(Debug)]
+struct ModelRead {
+    since: Millis,
+    computer: ComputerKey,
+    harness: Arc<str>,
+    /// Outer `Some` while a program status request is outstanding, even if the empty model list came without a reason.
+    status: Option<Option<phone_wire::WhyEmpty>>,
 }
 
 /// The session, and which operations the computer lacks in it. `None` without a session, and as long as its services are starting: what
@@ -372,8 +382,16 @@ impl Setup {
                 let Some(session) = session_of(&computer) else {
                     return Err(Its::Models(id, ModelList::Failed));
                 };
-                let number = self.gives(Ordered::Models(id), computer);
-                self.models_asked.insert(number, now.steady);
+                let number = self.gives(Ordered::Models(id), computer.clone());
+                self.models_asked.insert(
+                    number,
+                    ModelRead {
+                        since: now.steady,
+                        computer,
+                        harness: runner.harness.clone(),
+                        status: None,
+                    },
+                );
                 Order::Ask {
                     number,
                     session,
@@ -586,9 +604,30 @@ impl Setup {
         let its = match self.numbers.take(number) {
             Some(Ordered::Reading(id)) => Its::Read(id, result.map_or(Came::Nothing, Came::Answer)),
             Some(Ordered::Models(id)) => {
-                let since = self.models_asked.remove(&number).unwrap_or(now.steady);
-                learns(&mut self.patience[0], since);
+                let Some(mut read) = self.models_asked.remove(&number) else {
+                    return Vec::new();
+                };
+                learns(&mut self.patience[0], read.since);
                 let body = result.ok();
+                let empty = |why: Option<phone_programs::ModelsWhy>| {
+                    why.map_or_else(
+                        || ModelList::Models {
+                            models: Vec::new().into(),
+                        },
+                        ModelList::NothingToChoose,
+                    )
+                };
+                if let Some(original) = read.status {
+                    let why = self.installations.reason(
+                        read.computer,
+                        &read.harness,
+                        original,
+                        body.as_deref(),
+                        facts,
+                        now.steady,
+                    );
+                    return self.tells(Its::Models(id, empty(why)), facts, now);
+                }
                 let choices = body.as_deref().and_then(models::read_choices);
                 let model = |its: models::Choice| Model {
                     provider: its.provider,
@@ -600,12 +639,27 @@ impl Setup {
                 let list = match choices {
                     None => ModelList::Failed,
                     Some(choices) if choices.is_empty() => {
-                        match body.as_deref().and_then(models::read_empty) {
-                            Some(why) => ModelList::NothingToChoose(why),
-                            None => ModelList::Models {
-                                models: Vec::new().into(),
-                            },
+                        let original = body.as_deref().and_then(models::read_empty);
+                        if let Some((session, call)) = models::status_on(facts, &read.computer) {
+                            let number = self.gives(Ordered::Models(id), read.computer.clone());
+                            read.since = now.steady;
+                            read.status = Some(original);
+                            self.models_asked.insert(number, read);
+                            return vec![Order::Ask {
+                                number,
+                                session,
+                                call,
+                                patience: self.patience[0].millis(),
+                            }];
                         }
+                        empty(self.installations.reason(
+                            read.computer,
+                            &read.harness,
+                            original,
+                            None,
+                            facts,
+                            now.steady,
+                        ))
                     }
                     Some(choices) => ModelList::Models {
                         models: choices.into_iter().map(model).collect(),

@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 use std::sync::Mutex;
 
 use phone_core::chat_outbox::{State, WaitsFor};
-use phone_core::{Error, NotRun, OnMessage, View};
+use phone_core::{Error, Kind, NotRun, OnMessage, View};
 
 use crate::changing::Manner;
 use crate::support::{HOUR, MINUTE, Random, SECOND, cases};
@@ -322,6 +322,189 @@ fn a_message_waits_for_a_move_even_when_the_phone_restarts_offline() {
     let arrived = &world.writer.views.arrived;
     assert_eq!(arrived.len(), 1);
     assert_eq!(arrived[0].id, message.as_str());
+}
+
+#[test]
+fn a_photo_without_words_wakes_a_sleeping_fonso_before_it_is_sent() {
+    let mut world = writing(1, 1, 1);
+    let id = world.writer.fonsos[0].clone();
+    let key = (0, id.clone());
+    world.change_truth(|truth| {
+        truth.asked.asleep.insert(key.clone(), vec!["person"]);
+    });
+    let photo = world.attaches(0, 5 * KIB, true);
+    world.run(SECOND);
+    world.sends(0, String::new(), vec![photo]);
+    world.run(30 * SECOND);
+    assert_eq!(world.writer.views.arrived.len(), 1);
+    assert_eq!(
+        world.writer.handoffs,
+        ["dnd.clear", "session.enqueue_user_message"]
+    );
+    assert!(world.truth.asked.asleep[&key].is_empty());
+    let clears: Vec<_> = world
+        .truth
+        .asked
+        .done
+        .iter()
+        .filter(|(_, op, _)| *op == "dnd.clear")
+        .collect();
+    assert_eq!(clears.len(), 1);
+    assert_eq!(
+        clears[0].2["scope"],
+        serde_json::json!({"kind": "agent_move", "agent_id": id})
+    );
+}
+
+#[test]
+fn a_message_wakes_a_fonso_that_sleeps_for_a_restart() {
+    let mut world = writing(1, 1, 1);
+    let key = (0, world.writer.fonsos[0].clone());
+    world.change_truth(|truth| {
+        truth
+            .asked
+            .asleep
+            .insert(key.clone(), vec!["restart", "move"]);
+    });
+    world.run(SECOND);
+    world.sends(0, "Hello".into(), Vec::new());
+    world.run(30 * SECOND);
+    assert_eq!(world.writer.views.arrived.len(), 1);
+    assert_eq!(world.truth.asked.asleep[&key], ["move"]);
+}
+
+#[test]
+fn a_message_wakes_only_once_even_when_its_answer_is_lost_and_the_core_restarts() {
+    let mut world = writing(1, 1, 1);
+    let key = (0, world.writer.fonsos[0].clone());
+    world.change_truth(|truth| {
+        truth.asked.asleep.insert(key.clone(), vec!["person"]);
+    });
+    world.run(SECOND);
+    world.manners.insert(0, Manner::LosesTheAnswer);
+    world.sends(0, "Hello".into(), Vec::new());
+    world.run(3 * SECOND);
+    assert_eq!(world.tally.operations.get("dnd.clear"), Some(&1));
+    world.end_core();
+    world.go_front_unopened();
+    world.manners.clear();
+    world.open();
+    world.run(MINUTE);
+    assert_eq!(world.tally.operations.get("dnd.clear"), Some(&1));
+    assert_eq!(world.writer.views.arrived.len(), 1);
+    assert!(world.truth.asked.asleep[&key].is_empty());
+}
+
+#[test]
+fn a_message_wakes_on_an_explicit_send_again() {
+    let (mut world, fonsos) = crate::chats::talking(1, 1, 1);
+    let fonso = &fonsos[0];
+    let key = (0, fonso.clone());
+    world.in_the_chat(fonso, |chat| chat.sends.refuses_next = true);
+    world.says(fonso);
+    world.run(30 * SECOND);
+    let message = world.core().messages_of(&fonso.as_str().into())[0]
+        .message
+        .clone();
+    assert!(message.offers.send_again);
+    assert_eq!(world.tally.operations.get("dnd.clear"), None);
+
+    world.change_truth(|truth| {
+        truth.asked.asleep.insert(key.clone(), vec!["person"]);
+    });
+    world.run(SECOND);
+    world.does_with_own(&message.id, OnMessage::SendAgain);
+    world.run(30 * SECOND);
+    assert_eq!(
+        world.writer.handoffs,
+        [
+            "session.enqueue_user_message",
+            "dnd.clear",
+            "session.enqueue_user_message"
+        ]
+    );
+    assert!(world.truth.asked.asleep[&key].is_empty());
+}
+
+#[test]
+fn a_message_wake_does_not_override_a_newer_sleep_tap() {
+    use phone_core::phone_changes::{SetDnd, Tap, Whom};
+    let mut world = writing(1, 1, 1);
+    let key = (0, world.writer.fonsos[0].clone());
+    world.change_truth(|truth| {
+        truth.asked.asleep.insert(key.clone(), vec!["person"]);
+    });
+    world.run(SECOND);
+    world.lose_network();
+    world.run(SECOND);
+    world.sends(0, "Hello".into(), Vec::new());
+    world.run(SECOND);
+    let whom = Whom::Asleep(key.1.clone());
+    world.command_at(0, Kind::Tap(Tap::SetDnd(SetDnd { whom, until: None })));
+    world.run(SECOND);
+    assert!(world.writer.handoffs.is_empty());
+    world.change_network(0);
+    world.run(MINUTE);
+    assert_eq!(world.writer.views.arrived.len(), 1);
+    assert_eq!(world.tally.operations.get("dnd.clear"), None);
+    assert_eq!(world.truth.asked.asleep[&key], ["person"]);
+}
+
+#[test]
+fn a_message_wake_failure_only_shows_while_the_list_says_the_person_holds_it() {
+    let (mut world, fonsos) = crate::chats::talking(1, 1, 1);
+    let key = (0, fonsos[0].clone());
+    world.change_truth(|truth| {
+        truth.asked.asleep.insert(key.clone(), vec!["person"]);
+        truth.asked.refuse_wake = true;
+    });
+    world.opens_the_chat(&key.1);
+    world.run(SECOND);
+    world.says(&key.1);
+    world.run(30 * SECOND);
+    let still = |world: &World| world.screens.chat.as_ref().unwrap().facts.still_asleep;
+    assert_eq!(world.speaker.arrived.len(), 1);
+    assert!(still(&world));
+    world.change_truth(|truth| {
+        truth.asked.asleep.insert(key.clone(), Vec::new());
+    });
+    world.run(5 * SECOND);
+    assert!(!still(&world));
+}
+
+#[test]
+fn a_message_wake_matches_the_world_even_if_a_clear_fails_or_sleep_is_set_again() {
+    cases("a_message_wake_matches_the_world", 24, |case| {
+        let mut world = writing(1, 1, case);
+        let key = (0, world.writer.fonsos[0].clone());
+        let fails = world.random.once_in(4);
+        let sleeps_again = world.random.once_in(3);
+        let from_restart = world.random.once_in(2);
+        let claim = if from_restart { "restart" } else { "person" };
+        world.change_truth(|truth| {
+            truth.asked.asleep.insert(key.clone(), vec![claim]);
+            truth.asked.refuse_wake = fails;
+        });
+        world.delay = world.random.between(20, SECOND);
+        world.run(5 * SECOND);
+        let copies = world.random.below(3) + 1;
+        for nth in 0..copies {
+            world.sends(0, format!("Message {nth}"), Vec::new());
+            world.run(10 * SECOND);
+        }
+        assert_eq!(world.writer.views.arrived.len(), copies);
+        assert_eq!(world.truth.asked.asleep[&key].is_empty(), !fails);
+        if sleeps_again {
+            world.change_truth(|truth| {
+                truth.asked.asleep.insert(key.clone(), vec!["person"]);
+            });
+            world.run(10 * SECOND);
+        }
+        assert_eq!(
+            !world.truth.asked.asleep[&key].is_empty(),
+            fails || sleeps_again
+        );
+    });
 }
 
 /// A photo of two megabytes from the tap to the message, counted at the edges of the core.

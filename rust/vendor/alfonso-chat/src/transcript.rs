@@ -1050,6 +1050,9 @@ pub struct RunSpendLimit {
     pub limit_nanos: u64,
     pub spent_nanos: u64,
     pub resets_at_ms: i64,
+    /// Why, when it isn't that the limit is reached.
+    #[serde(default)]
+    pub reason: Option<String>,
     /// The person's approval card for this pause, while it is open.
     #[serde(default)]
     pub card_id: Option<String>,
@@ -1065,6 +1068,7 @@ impl RunSpendLimit {
             limit_nanos: self.limit_nanos,
             spent_nanos: self.spent_nanos,
             resets_at_ms: self.resets_at_ms,
+            reason: self.reason.clone(),
         }
     }
 }
@@ -1281,6 +1285,72 @@ impl Unlocking {
         "This chat is still unlocking after a restart. It tries again by itself."
     }
 }
+
+/// A chat that isn't back from the backup yet on this computer, as the refusal
+/// of a read or of a message says it. It comes back by itself, or once the
+/// person did what the words name.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Restoring {
+    /// Why it isn't back: an open set. The first version that says this names
+    /// none.
+    reason: Option<String>,
+    /// The folder it worked in where the backup is from.
+    path: Option<String>,
+}
+
+impl Restoring {
+    const CODE: &str = "session_restoring";
+
+    pub fn from_refusal(refusal: &subc_protocol::ErrorBody) -> Option<Self> {
+        let detail = refusal.detail.as_ref()?;
+        let said = |member: &str| detail.get(member)?.as_str();
+        // The refusal of a message has the runner's code in `runnerCode` and
+        // the reason in `cause`. The refusal of a read has the code in `cause`
+        // and the reason in `reason`.
+        let reason = if said("runnerCode") == Some(Self::CODE) {
+            "cause"
+        } else if said("cause") == Some(Self::CODE) {
+            "reason"
+        } else {
+            return None;
+        };
+        Some(Self {
+            reason: said(reason).map(str::to_owned),
+            path: said("path").map(str::to_owned),
+        })
+    }
+
+    /// The sentences agreed with the phones.
+    pub fn words(&self) -> String {
+        match (self.reason.as_deref(), self.path.as_deref()) {
+            (Some("needs_folder"), Some(path)) => format!(
+                "This chat comes back once its folder is chosen on this computer. It was {path}."
+            ),
+            (Some("needs_folder"), None) => {
+                "This chat comes back once its folder is chosen on this computer.".into()
+            }
+            (Some("still_used"), _) => {
+                "The computer that the backup is from still uses this chat. It comes back here a \
+                 few minutes after CortexKit stops there."
+                    .into()
+            }
+            (Some("failing"), _) => "This chat couldn\u{2019}t be brought back from the backup \
+                                     yet. CortexKit keeps trying."
+                .into(),
+            // Only for a message: the chat itself is there to read.
+            (Some("needs_owner"), _) => "This chat can be read here, but nobody on this computer \
+                                         answers for its account yet."
+                .into(),
+            _ => "This chat is being brought back from the backup.".into(),
+        }
+    }
+}
+
+/// The refusal of a chat whose messages are neither here nor in the backup.
+/// It never changes by itself.
+pub const NOT_BACKED_UP: &str = "session_not_backed_up";
+pub const NOT_BACKED_UP_WORDS: &str = "This chat\u{2019}s messages are missing on this computer, \
+                                       and the backup doesn\u{2019}t hold them.";
 
 /// Why a chat read failed. `NotReadable` is the one refusal that is final:
 /// the chat's owner lets no app read it, so the app stops reading that chat.

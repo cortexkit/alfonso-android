@@ -76,6 +76,9 @@ pub struct Asked {
     pub kept: BTreeMap<String, Millis>,
     /// Do not disturb: a computer, a Fonso or nothing for all, and its end.
     pub quiet: BTreeMap<(At, String), Option<Millis>>,
+    /// The claims keeping a Fonso asleep are separate from ordinary Do Not Disturb.
+    pub asleep: BTreeMap<(At, String), Vec<&'static str>>,
+    pub refuse_wake: bool,
     /// What each `sendId` was answered.
     receipts: BTreeMap<(At, String), Value>,
     /// The posts that a room has: computer, room, id and words.
@@ -239,6 +242,13 @@ impl Asked {
                 Some(None) => layers.push(json!({ "layer": layer })),
                 None => {}
             }
+        }
+        if let Some(claims) = self.asleep.get(&(at, fonso.to_owned())) {
+            if !claims.is_empty() {
+                layers.push(json!({"layer": "move_hold", "held_by": claims.iter().map(|claim| json!({"claim": claim})).collect::<Vec<_>>()}));
+            }
+            // Omitting the field would leave the last reported hold in place. Send an empty list to clear it.
+            return Some(layers.into());
         }
         (!layers.is_empty()).then(|| layers.into())
     }
@@ -573,6 +583,22 @@ impl Truth {
                 let params = params(call, &["scope", "until_ms"]);
                 let whom = params["scope"]["agent_id"].as_str().unwrap_or_default();
                 let key = (at, whom.to_owned());
+                if params["scope"]["kind"] == "agent_move" {
+                    if call.operation == "dnd.clear" && self.asked.refuse_wake {
+                        return refused("operator_required");
+                    }
+                    let claims = self.asked.asleep.entry(key).or_default();
+                    let before = claims.len();
+                    if call.operation == "dnd.set" {
+                        if !claims.contains(&"person") {
+                            claims.push("person");
+                        }
+                    } else {
+                        claims.retain(|claim| *claim == "move");
+                    }
+                    return answered(json!({"ok": true, "cleared": claims.len() < before,
+                        "held": !claims.is_empty(), "held_by": claims.iter().map(|claim| json!({"claim": claim})).collect::<Vec<_>>()}));
+                }
                 if call.operation == "dnd.set" {
                     let until = params.get("until_ms").and_then(Value::as_i64);
                     self.asked.quiet.insert(key, until);

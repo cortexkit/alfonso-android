@@ -71,6 +71,7 @@ fn every_recorded_answer_shows_its_page() {
         "flows-phone-v1.13",
         "flows-phone-v1-key-wait-pretag",
         "flows-phone-v1-connect-needed-pretag",
+        "flows-phone-v1-moved",
         WATCH,
         "made-up",
     ] {

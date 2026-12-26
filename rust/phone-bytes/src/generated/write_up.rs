@@ -174,6 +174,10 @@ pub(crate) fn open_page<'a>(
             args.variant = flat::OpenPageVariant::Chat;
             args.chat = Some(open_chat(to, its_chat));
         }
+        phone_core::OpenPage::Transcript(its_transcript) => {
+            args.variant = flat::OpenPageVariant::Transcript;
+            args.transcript = Some(open_transcript(to, its_transcript));
+        }
         phone_core::OpenPage::Step(its_step) => {
             args.variant = flat::OpenPageVariant::Step;
             args.step = Some(open_step(to, its_step));
@@ -297,6 +301,23 @@ pub(crate) fn open_document<'a>(
             args.variant = flat::OpenDocumentVariant::RoomWhole;
             args.room = Some(to.create_string(its_room.as_str()));
             args.seq = *its_seq;
+            args.block = *its_block;
+            args.within = if its_within.is_empty() {
+                None
+            } else {
+                Some({
+                    let them: Vec<_> = its_within.iter().map(|it| *it).collect();
+                    to.create_vector(&them)
+                })
+            };
+        }
+        phone_core::OpenDocument::SentWhole {
+            command: its_command,
+            block: its_block,
+            within: its_within,
+        } => {
+            args.variant = flat::OpenDocumentVariant::SentWhole;
+            args.command = Some(to.create_string(its_command.as_str()));
             args.block = *its_block;
             args.within = if its_within.is_empty() {
                 None
@@ -445,6 +466,27 @@ pub(crate) fn in_chat_goal<'a>(
         }
     }
     flat::InChatGoal::create(to, &args)
+}
+
+pub(crate) fn open_transcript<'a>(
+    to: &mut To<'a>,
+    from: &phone_core::OpenTranscript,
+) -> WIPOffset<flat::OpenTranscript<'a>> {
+    let phone_core::OpenTranscript {
+        computer: its_computer,
+        harness: its_harness,
+        session: its_session,
+        title: its_title,
+        fonso: its_fonso,
+    } = from;
+    let args = flat::OpenTranscriptArgs {
+        computer: Some(to.create_string(its_computer.as_str())),
+        harness: Some(to.create_string(its_harness)),
+        session: Some(to.create_string(its_session)),
+        title: Some(to.create_string(its_title)),
+        fonso: Some(to.create_string(its_fonso.as_str())),
+    };
+    flat::OpenTranscript::create(to, &args)
 }
 
 pub(crate) fn open_step<'a>(
@@ -1608,6 +1650,10 @@ pub(crate) fn on_details<'a>(
                 Some(it) => Some(in_details_work_key(to, it)),
                 None => None,
             };
+        }
+        phone_views::OnDetails::Work(its_id) => {
+            args.variant = flat::OnDetailsVariant::Work;
+            args.id = Some(to.create_string(its_id));
         }
     }
     flat::OnDetails::create(to, &args)

@@ -160,8 +160,8 @@ pub(crate) enum Job {
     AccountAddress,
     /// Keep the name that the person has given the phone.
     KeepPhoneName(String),
-    /// Keep a Fonso's chosen chat level for this account.
-    KeepChatLevel(FonsoId, &'static str),
+    /// Keep how much a chat shows, for this account. It names the Fonso, or all transcripts of works together.
+    KeepChatLevel(String, &'static str),
     KeepSeenFailure(FonsoId, Millis),
     /// A computer has seen the pairing code with this digest, so it's used up.
     UseCode([u8; 32], Millis),
@@ -264,7 +264,7 @@ pub(crate) enum Job {
     /// Android doesn't have this key any more.
     KeyIsDeleted(String),
     /// Say what isn't finished: before a computer is removed, and before the phone signs out.
-    LookAtTheRest,
+    LookAtTheRest(Vec<(QuestionId, CommandId)>),
     /// End the pairing with this computer. The words for what is on another paired one stay.
     Unpair(ComputerKey, Whereabouts),
     /// Put a new, empty store in the place of this one. Everybody else who uses it has to be gone. With the reason and what was
@@ -1107,10 +1107,8 @@ impl Storing {
                 let kept = self.sent().and_then(|sent| sent.keep_phone_name(&name));
                 return kept.err().map(|error| Stored::Written(Err(error)));
             }
-            Job::KeepChatLevel(fonso, level) => {
-                let kept = self
-                    .sent()
-                    .and_then(|sent| sent.keep_chat_level(fonso.as_str(), level));
+            Job::KeepChatLevel(of, level) => {
+                let kept = (self.sent()).and_then(|sent| sent.keep_chat_level(&of, level));
                 return kept.err().map(|error| Stored::Written(Err(error)));
             }
             Job::KeepSeenFailure(fonso, at) => {
@@ -1316,7 +1314,7 @@ impl Storing {
                 let _ = (self.library()).and_then(|its| its.proof_key_is_deleted(&name));
                 return None;
             }
-            Job::LookAtTheRest => Stored::RestRead(self.rest()),
+            Job::LookAtTheRest(answers) => Stored::RestRead(self.rest(&answers)),
             Job::Unpair(computer, whereabouts) => {
                 Stored::Unpaired(self.unpair(&computer, &whereabouts))
             }
@@ -1451,7 +1449,7 @@ impl Storing {
         over.map(|key| key.name).collect()
     }
 
-    fn rest(&self) -> Result<Rest, Error> {
+    fn rest(&self, answers: &[(QuestionId, CommandId)]) -> Result<Rest, Error> {
         let sent = self.sent()?;
         let mut files = HashMap::new();
         for kept in sent.files()? {
@@ -1459,9 +1457,22 @@ impl Storing {
                 *files.entry(field).or_default() += 1;
             }
         }
+        let changes = sent.unfinished_commands()?;
+        let mut words = sent.written_words()?;
+        for (question, id) in answers {
+            let id = text_of(*id);
+            if changes
+                .iter()
+                .any(|change| change.id == id && change.kind == phone_changes::Kind::Answer.word())
+                && let Ok(Some(half)) = sent.answer(question)
+                && !HalfWritten::new(half.content.as_slice()).has_draft_after_dispatch()
+            {
+                words.retain(|line| !matches!(&line.words, Words::Answer(its) if its == question));
+            }
+        }
         Ok(Rest {
-            changes: sent.unfinished_commands()?,
-            words: sent.written_words()?,
+            changes,
+            words,
             files,
         })
     }
@@ -1771,7 +1782,7 @@ impl Storing {
                 return Ok(Vec::new());
             }
         }
-        let rest = self.rest()?;
+        let rest = self.rest(&open.answers)?;
         let note = signed_out(why, open, &rest).note();
         // Without the pairings all of them are over. They are named by the old file, so this is the last chance to know them.
         let library = self.library()?;

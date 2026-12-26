@@ -186,6 +186,11 @@ impl Said {
         self.slot_of(Part::Fleet).answered()
     }
 
+    /// A complete list that the watch is still keeping up to date.
+    pub(crate) fn fleet_watch_has_list(&self) -> bool {
+        self.fleet_is_new() && self.fleet.follows && self.fleet.list.is_read()
+    }
+
     /// How many notices to the person are unread there, as far as the list is held that says it.
     pub(crate) fn unread_notices(&self) -> u64 {
         let list = Some(&self.fleet.list).filter(|list| list.is_read());

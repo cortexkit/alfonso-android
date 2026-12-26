@@ -16,24 +16,27 @@ public final class InOutboxWhyVariant {
   public static final int NoAccount = 8;
   public static final int NoProgram = 9;
   public static final int NoFolder = 10;
-  public static final int ModelGone = 11;
-  public static final int NotDelivered = 12;
-  public static final int HostRefused = 13;
-  public static final int Archived = 14;
-  public static final int Released = 15;
-  public static final int NotAllowed = 16;
-  public static final int RunnerRefused = 17;
-  public static final int Invalid = 18;
-  public static final int TooLarge = 19;
-  public static final int RequestTooLong = 20;
-  public static final int IdConflict = 21;
-  public static final int Files = 22;
-  public static final int File = 23;
-  public static final int RoomEnded = 24;
-  public static final int NotInRoom = 25;
-  public static final int Unknown = 26;
+  public static final int NotRestored = 11;
+  public static final int NotBackedUp = 12;
+  public static final int WasMoving = 13;
+  public static final int ModelGone = 14;
+  public static final int NotDelivered = 15;
+  public static final int HostRefused = 16;
+  public static final int Archived = 17;
+  public static final int Released = 18;
+  public static final int NotAllowed = 19;
+  public static final int RunnerRefused = 20;
+  public static final int Invalid = 21;
+  public static final int TooLarge = 22;
+  public static final int RequestTooLong = 23;
+  public static final int IdConflict = 24;
+  public static final int Files = 25;
+  public static final int File = 26;
+  public static final int RoomEnded = 27;
+  public static final int NotInRoom = 28;
+  public static final int Unknown = 29;
 
-  public static final String[] names = { "MayHaveArrived", "Refused", "TakenBack", "TooLong", "Moved", "NotPaired", "ChatNotRunning", "Paused", "NoAccount", "NoProgram", "NoFolder", "ModelGone", "NotDelivered", "HostRefused", "Archived", "Released", "NotAllowed", "RunnerRefused", "Invalid", "TooLarge", "RequestTooLong", "IdConflict", "Files", "File", "RoomEnded", "NotInRoom", "Unknown", };
+  public static final String[] names = { "MayHaveArrived", "Refused", "TakenBack", "TooLong", "Moved", "NotPaired", "ChatNotRunning", "Paused", "NoAccount", "NoProgram", "NoFolder", "NotRestored", "NotBackedUp", "WasMoving", "ModelGone", "NotDelivered", "HostRefused", "Archived", "Released", "NotAllowed", "RunnerRefused", "Invalid", "TooLarge", "RequestTooLong", "IdConflict", "Files", "File", "RoomEnded", "NotInRoom", "Unknown", };
 
   public static String name(int e) { return names[e]; }
 }

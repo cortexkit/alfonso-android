@@ -506,6 +506,7 @@ object SignedWords {
         VaultCode.StoreError -> say(R.string.code_store)
         VaultCode.NotFound -> say(R.string.code_not_found)
         VaultCode.PhoneAccessOff -> say(R.string.here_no_phones, vault.inside())
+        VaultCode.SyncNotReady -> say(R.string.sign_in_why_sync, vault.first())
         VaultCode.LocalProgramsDisabled -> say(R.string.code_no_programs, vault.first())
         VaultCode.HomeElsewhere -> say(R.string.code_home_elsewhere)
         VaultCode.SetupIncomplete -> say(R.string.code_setup)

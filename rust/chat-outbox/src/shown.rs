@@ -90,7 +90,7 @@ pub enum WaitsFor {
         /// When it goes again, if the computer has named a time. In Unix milliseconds.
         next: Option<Millis>,
         /// Until when the app goes on trying, in Unix milliseconds. `None` when that isn't sure, because a try may
-        /// have arrived.
+        /// have arrived, and when it goes on until the [reason](ForNow) is over.
         until: Option<Millis>,
     },
     /// Its files are on their way to the computer. How far they are is known to whoever brings them.
@@ -100,7 +100,11 @@ pub enum WaitsFor {
 }
 
 /// Why a computer has refused a message for now.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+///
+/// Mostly the app tries for ten minutes. Some reasons last until somebody does something, which can take hours, and ten
+/// minutes of tries never help there: a locked vault, a chat that comes back from the backup, and most of what
+/// [pauses](PausedBy) a reply. For those the app goes on until it's over.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ForNow {
     /// The Fonso's account is at its limit.
@@ -111,8 +115,111 @@ pub enum ForNow {
     AccountBusy,
     /// Something is wrong with the list of models.
     ModelList(ModelList),
+    /// The computer's Credential Vault is locked or still starting, and without its key the chat can't be opened.
+    VaultNotOpen,
+    /// The chat isn't back from the backup yet on this computer.
+    Restoring {
+        /// What it waits for.
+        reason: NotBack,
+        /// The folder that it worked in where the backup is from, when the computer names it. For
+        /// [`NotBack::NeedsFolder`].
+        path: Option<String>,
+    },
+    /// The Fonso's last reply is paused, and as long as it is, the chat takes no message. Another model or account of the
+    /// Fonso changes nothing about it: a paused reply keeps its own.
+    ReplyPaused(PausedBy),
     /// Something on the computer is starting or busy.
     Busy,
+}
+
+impl ForNow {
+    /// Whether the app goes on trying until it's over, without counting the ten minutes. **This is the only place that says
+    /// it.**
+    pub(crate) fn has_no_end(&self) -> bool {
+        match self {
+            Self::VaultNotOpen | Self::Restoring { .. } => true,
+            Self::ReplyPaused(by) => matches!(
+                by,
+                PausedBy::SignIn
+                    | PausedBy::AccountLimit
+                    | PausedBy::SpendLimit
+                    | PausedBy::HeldTool
+            ),
+            Self::AccountLimit
+            | Self::NoAccountNow
+            | Self::AccountBusy
+            | Self::ModelList(_)
+            | Self::Busy => false,
+        }
+    }
+
+    /// Whether it's about the accounts of the Fonso's model, so that it can be over as soon as the Fonso has another one.
+    pub(crate) fn is_about_an_account(&self) -> bool {
+        matches!(
+            self,
+            Self::AccountLimit | Self::NoAccountNow | Self::AccountBusy
+        )
+    }
+}
+
+/// What a chat waits for that isn't back from the backup yet.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum NotBack {
+    /// It's being brought back, or waits for its turn. Also when the computer names no reason, or one that this version
+    /// doesn't know.
+    Underway,
+    /// The person has to choose its folder on this computer.
+    NeedsFolder,
+    /// The computer that the backup is from still uses it.
+    StillUsed,
+    /// It couldn't be brought back yet, and the computer keeps trying.
+    Failing,
+    /// It can be read here, but nobody on this computer answers for its account.
+    NeedsOwner,
+}
+
+impl NotBack {
+    pub(crate) fn of(reason: Option<&str>) -> Self {
+        match reason {
+            Some("needs_folder") => Self::NeedsFolder,
+            Some("still_used") => Self::StillUsed,
+            Some("failing") => Self::Failing,
+            Some("needs_owner") => Self::NeedsOwner,
+            _ => Self::Underway,
+        }
+    }
+}
+
+/// What a paused reply waits for.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PausedBy {
+    /// The person has to sign in to the model's provider.
+    SignIn,
+    /// The account that it runs on is at its limit.
+    AccountLimit,
+    /// A spending limit holds it.
+    SpendLimit,
+    /// A tool waits for the person's yes.
+    HeldTool,
+    /// The program that runs the Fonso restarts.
+    Restart,
+    /// The computer's word for a cause that this version doesn't know, or none.
+    Other(Option<String>),
+}
+
+impl PausedBy {
+    pub(crate) fn of(cause: Option<String>) -> Self {
+        match cause.as_deref() {
+            Some("auth_required") => Self::SignIn,
+            Some("account_limit") => Self::AccountLimit,
+            Some("spend_limit") => Self::SpendLimit,
+            Some("tool_held") => Self::HeldTool,
+            Some("restart") => Self::Restart,
+            _ => Self::Other(cause),
+        }
+    }
 }
 
 /// What is wrong with the list of models.
@@ -177,6 +284,19 @@ pub enum Why {
         /// The folder, when the refusal names it. A message that the computer had kept for a while comes back without it.
         path: Option<String>,
     },
+    /// The chat isn't back from the backup on this computer, and trying again by itself doesn't help. The computer has recorded
+    /// nothing, so the same message goes through once that is settled.
+    NotRestored {
+        /// What the chat waits for. Mostly [`NotBack::NeedsOwner`].
+        reason: NotBack,
+        /// The folder that it worked in where the backup is from, when the computer names it.
+        path: Option<String>,
+    },
+    /// The messages of the chat are missing on this computer, and the backup doesn't hold them. That never changes by itself.
+    NotBackedUp,
+    /// The Fonso was moving to another computer or another program for as long as its computer had kept the message. It surely
+    /// never reached the Fonso.
+    WasMoving,
     /// The model that the Fonso is set to can't answer any more. The person can choose another one, and then send the message
     /// again.
     ModelGone {

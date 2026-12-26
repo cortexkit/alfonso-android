@@ -39,7 +39,7 @@ internal fun wordsOf(says: Says): String? {
         is Says.Arrivals -> says.rows.flatMap(::of)
         is Says.BetweenFonsos -> of(says.letter)
         is Says.Notice -> of(says.notice.letter)
-        is Says.Question -> listOf(says.question.question) + says.question.answers.flatMap { (of, answer) -> listOf(of.orEmpty(), answer) }
+        is Says.Question -> if (says.question.isEarlier) listOf(says.question.heading) else listOf(says.question.heading, says.question.question) + says.question.answers.flatMap { (of, answer) -> listOf(of.orEmpty(), answer) }
         is Says.Answer -> listOf(says.answer.words?.plain().orEmpty())
         else -> emptyList()
     }

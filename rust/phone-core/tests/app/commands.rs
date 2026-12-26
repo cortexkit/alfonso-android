@@ -165,7 +165,13 @@ fn commands_wait_for_the_store_and_are_refused_when_it_cant_be_opened() {
     assert_eq!(world.stage(), Stage::Starting, "it may be over in a second");
     assert_eq!(end_of(&world, waits), None);
     world.run(2 * SECOND);
-    assert_eq!(world.stage(), Stage::CantOpen(Closed::System));
+    assert_eq!(
+        world.stage(),
+        Stage::CantOpen {
+            why: Closed::System,
+            leaves: None
+        }
+    );
     let late = draft(&mut world, "late");
     world.settle();
     for id in [waits, late] {
@@ -189,7 +195,13 @@ fn a_full_phone_is_told_at_once_when_the_store_cant_be_opened() {
         world.open();
         world.core().storage_fails(Some(error));
         world.settle();
-        assert_eq!(world.stage(), Stage::CantOpen(closed));
+        assert_eq!(
+            world.stage(),
+            Stage::CantOpen {
+                why: closed,
+                leaves: None
+            }
+        );
         assert_eq!(world.core().wake_at(), None, "nothing changes by itself");
     }
 }
@@ -223,7 +235,13 @@ fn keys_that_dont_open_are_tried_three_times_and_then_by_the_person() {
     world.run(1_900);
     assert_eq!(world.stage(), Stage::Ready, "the pages are there meanwhile");
     world.run(SECOND);
-    assert_eq!(world.stage(), Stage::CantOpen(Closed::Keys));
+    assert_eq!(
+        world.stage(),
+        Stage::CantOpen {
+            why: Closed::Keys,
+            leaves: None
+        }
+    );
     assert!(!world.has_driver());
     assert_eq!(world.core().wake_at(), None, "only the person tries again");
 
@@ -241,7 +259,13 @@ fn a_first_key_that_android_doesnt_wrap_is_told_and_can_be_tried_again() {
     world.screens.keystore = Keystore::Fails;
     world.open();
     world.run(MINUTE);
-    assert_eq!(world.stage(), Stage::CantOpen(Closed::Keys));
+    assert_eq!(
+        world.stage(),
+        Stage::CantOpen {
+            why: Closed::Keys,
+            leaves: None
+        }
+    );
     world.screens.keystore = Keystore::Works;
     world.command(Kind::KeysAgain);
     world.run(MINUTE);

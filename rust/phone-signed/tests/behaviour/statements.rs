@@ -96,7 +96,10 @@ fn the_envelopes_are_those_of_the_owner() {
         let [item] = case["items"].as_array().unwrap().as_slice() else {
             continue;
         };
-        let card = card_of(&item["statement_b64url"]);
+        let encoded = &item["statement_b64url"];
+        let mut card = card_for(encoded, &parts(encoded));
+        card["createdAtMs"] = ISSUED.into();
+        let card = signed(&card);
         if !card.only_no().is_empty() {
             continue;
         }
@@ -110,7 +113,7 @@ fn the_envelopes_are_those_of_the_owner() {
             "{}",
             case["name"]
         );
-        // A phone that is a second behind signs with the first moment that the vault takes, here, too.
+        // A phone that is a second behind signs with the moment at which the card was made, here, too.
         let behind = card
             .prepare(
                 case["duration"].as_str().unwrap(),

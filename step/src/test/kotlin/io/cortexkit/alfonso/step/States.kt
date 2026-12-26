@@ -147,7 +147,7 @@ internal object States {
     val pictures = reads("a map", "a photo", "a map", parts = arrayOf(part(Shows.Picture("a photo")), saysPicture))
 
     private fun line(inside: Long) = part(Shows.Group(Group(false, true, Gap.Usual, Place.Center, Place.Spread, false)), inside)
-    private fun strong(text: String, inside: Long, tone: MakersTone = MakersTone.Plain) = part(Shows.Text(TextOfMaker(Source(text, SourceKind.Plain, false, 0), Font.Body, Size.Usual, tone, null)), inside, Width.Own)
+    private fun strong(text: String, inside: Long, tone: MakersTone = MakersTone.Plain) = part(Shows.Text(TextOfMaker(Source(text, written = null, SourceKind.Plain, false, 0), Font.Body, Size.Usual, tone, null)), inside, Width.Own)
 
     /** The page of a worker's job. */
     val job = card(
@@ -177,7 +177,7 @@ internal object States {
         part(Shows.Stat("tides", "56", "in four weeks", MakersTone.Plain)),
         part(Shows.Slot(2, true, Holds.Comes)), part(Shows.Slot(1, false, Holds.NotKept)), part(Shows.Slot(1, false, Holds.Parts)),
         part(Shows.Bullets), part(Shows.Bullet(null, true), 12), part(Shows.Words(Words(null, listOf(words("Read "), words("tides.csv", code = true), words(" twice", bold = true)))), 13),
-        part(Shows.Source(Source((1..20).joinToString("\n") { "Line $it of a long text" }, SourceKind.Plain, true, 0))),
+        part(Shows.Source(Source((1..20).joinToString("\n") { "Line $it of a long text" }, written = null, SourceKind.Plain, true, 0))),
         part(
             Shows.Changes(
                 Changes(

@@ -1,5 +1,6 @@
-//! Two small rules for words in a sentence, for every page and app: how
-//! several names read one after the other, and a capital first letter.
+//! Small rules for words in a sentence, for every page and app: how several
+//! names read one after the other, a capital first letter, and several short
+//! texts read out as sentences.
 
 /// `names` as a sentence lists them: "A", "A and B", "A, B and C". Nothing
 /// when there are none.
@@ -36,9 +37,40 @@ pub fn capitalized(words: &str) -> String {
     })
 }
 
+/// Several short texts of a row, read out one after the other.
+pub trait Sentences {
+    /// The texts as sentences: "Weekly digest. Lists what was done. 3 Fonsos".
+    /// One that ends with a stop of its own gets no second one, which some
+    /// screen readers say aloud.
+    fn sentences(&self) -> String;
+}
+
+impl<T: AsRef<str>> Sentences for [T] {
+    fn sentences(&self) -> String {
+        let mut said = String::new();
+        for words in self.iter().map(AsRef::as_ref).filter(|w| !w.is_empty()) {
+            if !said.is_empty() {
+                let stopped = said.ends_with(['.', '!', '?', '\u{2026}', ':']);
+                said.push_str(if stopped { " " } else { ". " });
+            }
+            said.push_str(words);
+        }
+        said
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn sentences_get_one_stop_each() {
+        assert_eq!(Vec::<&str>::new().sentences(), "");
+        assert_eq!(
+            ["Digest", "Lists what was done.", "", "Ready?", "3 Fonsos"].sentences(),
+            "Digest. Lists what was done. Ready? 3 Fonsos"
+        );
+    }
 
     #[test]
     fn names_read_as_a_sentence_lists_them() {

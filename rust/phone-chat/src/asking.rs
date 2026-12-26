@@ -97,6 +97,10 @@ impl<T> Calls<T> {
         self.open.is_empty()
     }
 
+    pub fn count(&self) -> usize {
+        self.open.len()
+    }
+
     /// Whether a call is open for which `is` says yes.
     pub fn has(&self, is: impl Fn(&T) -> bool) -> bool {
         self.open.values().any(|call| is(&call.what))
@@ -131,7 +135,12 @@ impl<T> Calls<T> {
 
     /// Nobody waits for any of them any more. Gives what they were for.
     pub fn give_up(&mut self, turn: &mut Turn) -> Vec<T> {
-        let open = std::mem::take(&mut self.open).into_iter();
+        self.give_up_those(|_| true, turn)
+    }
+
+    /// The same for the calls for which `is` says yes.
+    pub fn give_up_those(&mut self, is: impl Fn(&T) -> bool, turn: &mut Turn) -> Vec<T> {
+        let open = self.open.extract_if(.., |_, call| is(&call.what));
         let given_up = open.map(|(number, call)| {
             // Without its session a call is over already.
             if stands(call.computer, call.session, turn) {

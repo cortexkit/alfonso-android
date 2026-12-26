@@ -64,7 +64,7 @@ impl Work {
         if self.counts_as_front() || self.is_a_demo() || self.is_leaving() {
             return CanWork::No;
         }
-        if let Stage::CantOpen(_) = self.page.change().stage {
+        if let Stage::CantOpen { .. } = self.page.change().stage {
             return CanWork::No;
         }
         if self.meeting.is_none() {

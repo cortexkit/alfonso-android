@@ -1047,7 +1047,7 @@ impl World {
                 ..
             } => Event::EnterCode(Secret::new(MAILED)),
             Page::Joining {
-                no_connection: true,
+                trouble: Some(phone_join::Trouble::NoConnection),
             } => Event::TryAgain,
             Page::WaitingForApproval { .. } if self.member == Member::Asks => {
                 self.member = Member::Approved;

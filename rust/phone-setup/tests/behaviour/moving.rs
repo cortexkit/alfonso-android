@@ -649,17 +649,17 @@ fn at_models_sheet() -> Phone {
 
 #[test]
 fn a_list_that_is_still_starting_is_asked_every_ten_seconds_until_it_has_models() {
-    use phone_setup::WhyEmpty;
+    use phone_setup::ModelsWhy;
 
     let mut phone = at_models_sheet();
     let first = models_read_id(&phone);
     phone.event(Event::Models(
         first,
-        ModelList::NothingToChoose(WhyEmpty::Pending),
+        ModelList::NothingToChoose(ModelsWhy::Pending),
     ));
     assert_eq!(
         sheet_models(&phone),
-        Some(ModelList::NothingToChoose(WhyEmpty::Pending))
+        Some(ModelList::NothingToChoose(ModelsWhy::Pending))
     );
 
     let said = phone.wait(9 * SECOND + 999);
@@ -674,12 +674,12 @@ fn a_list_that_is_still_starting_is_asked_every_ten_seconds_until_it_has_models(
     assert!(models_ids(&said).is_empty(), "{said:?}");
     assert_eq!(
         sheet_models(&phone),
-        Some(ModelList::NothingToChoose(WhyEmpty::Pending))
+        Some(ModelList::NothingToChoose(ModelsWhy::Pending))
     );
 
     phone.event(Event::Models(
         second,
-        ModelList::NothingToChoose(WhyEmpty::Pending),
+        ModelList::NothingToChoose(ModelsWhy::Pending),
     ));
     assert!(models_ids(&phone.said).is_empty());
     let said = phone.wait(999);
@@ -707,13 +707,13 @@ fn a_list_that_is_still_starting_is_asked_every_ten_seconds_until_it_has_models(
 
 #[test]
 fn a_repeat_that_fails_keeps_the_reason_and_tries_at_the_next_ten_seconds() {
-    use phone_setup::WhyEmpty;
+    use phone_setup::ModelsWhy;
 
     let mut phone = at_models_sheet();
     let first = models_read_id(&phone);
     phone.event(Event::Models(
         first,
-        ModelList::NothingToChoose(WhyEmpty::Pending),
+        ModelList::NothingToChoose(ModelsWhy::Pending),
     ));
     let said = phone.wait(10 * SECOND);
     let ids = models_ids(&said);
@@ -723,7 +723,7 @@ fn a_repeat_that_fails_keeps_the_reason_and_tries_at_the_next_ten_seconds() {
     phone.event(Event::Models(second, ModelList::Failed));
     assert_eq!(
         sheet_models(&phone),
-        Some(ModelList::NothingToChoose(WhyEmpty::Pending))
+        Some(ModelList::NothingToChoose(ModelsWhy::Pending))
     );
     // No five-second failure pause here: the next try belongs to the next ten seconds.
     let said = phone.wait(5 * SECOND);
@@ -735,11 +735,11 @@ fn a_repeat_that_fails_keeps_the_reason_and_tries_at_the_next_ten_seconds() {
     // A later answer with a reason that doesn't pass by itself stops the polling.
     phone.event(Event::Models(
         ids[0],
-        ModelList::NothingToChoose(WhyEmpty::NoLoginFits),
+        ModelList::NothingToChoose(ModelsWhy::NoLoginFits),
     ));
     assert_eq!(
         sheet_models(&phone),
-        Some(ModelList::NothingToChoose(WhyEmpty::NoLoginFits))
+        Some(ModelList::NothingToChoose(ModelsWhy::NoLoginFits))
     );
     let said = phone.wait(MINUTE);
     assert!(models_ids(&said).is_empty());
@@ -747,7 +747,7 @@ fn a_repeat_that_fails_keeps_the_reason_and_tries_at_the_next_ten_seconds() {
 
 #[test]
 fn an_unnamed_program_is_still_read_again_on_list_pending() {
-    use phone_setup::WhyEmpty;
+    use phone_setup::ModelsWhy;
 
     let mut phone = at_setup(&json!({"title": ""}), &never());
     phone.event(Event::OpenMove);
@@ -755,7 +755,7 @@ fn an_unnamed_program_is_still_read_again_on_list_pending() {
     let id = models_read_id(&phone);
     phone.event(Event::Models(
         id,
-        ModelList::NothingToChoose(WhyEmpty::Pending),
+        ModelList::NothingToChoose(ModelsWhy::Pending),
     ));
     // No name for people, so no reason on the sheet, and yet the list is read again.
     assert_eq!(
@@ -770,7 +770,7 @@ fn an_unnamed_program_is_still_read_again_on_list_pending() {
 
 #[test]
 fn chosen_left_and_chosen_again_counts_no_old_answer_and_closed_stops_asking() {
-    use phone_setup::WhyEmpty;
+    use phone_setup::ModelsWhy;
 
     let mut phone = at_models_sheet();
     let old = models_read_id(&phone);
@@ -789,11 +789,11 @@ fn chosen_left_and_chosen_again_counts_no_old_answer_and_closed_stops_asking() {
     assert_eq!(sheet_models(&phone), None, "an old answer counted");
     phone.event(Event::Models(
         current,
-        ModelList::NothingToChoose(WhyEmpty::Pending),
+        ModelList::NothingToChoose(ModelsWhy::Pending),
     ));
     assert_eq!(
         sheet_models(&phone),
-        Some(ModelList::NothingToChoose(WhyEmpty::Pending))
+        Some(ModelList::NothingToChoose(ModelsWhy::Pending))
     );
 
     // Closed while the ten-second timer waits: nothing is asked any more.
@@ -808,7 +808,7 @@ fn chosen_left_and_chosen_again_counts_no_old_answer_and_closed_stops_asking() {
     let before_close = models_read_id(&phone);
     phone.event(Event::Models(
         before_close,
-        ModelList::NothingToChoose(WhyEmpty::Pending),
+        ModelList::NothingToChoose(ModelsWhy::Pending),
     ));
     let said = phone.wait(10 * SECOND);
     let ids = models_ids(&said);

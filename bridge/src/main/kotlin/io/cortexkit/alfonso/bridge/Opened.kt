@@ -13,8 +13,8 @@ internal data class Opened(val view: View = View.App, val pages: List<OpenPage> 
     fun after(view: View, page: OpenPage?): Opened {
         // As the core says at `View.Chat` and `View.Document`: some pages only cover others.
         val under = when (view) {
-            View.Chat, View.Step, View.Search -> pages.filter { it is OpenPage.Chat }
-            View.Document, View.Notes, View.Version -> pages.filter { it is OpenPage.Chat || it is OpenPage.Document || it is OpenPage.Notes }
+            View.Chat, View.Step, View.Search -> pages.filter { it.view == View.Chat }
+            View.Document, View.Notes, View.Version -> pages.filter { it.view == View.Chat || it is OpenPage.Document || it is OpenPage.Notes }
             View.App, View.Home, View.Filter, View.Bell, View.Rooms, is View.Room, is View.Fonso, is View.Details, View.Question, View.Approval,
             View.Account, View.Permissions, is View.Share, View.Record, View.Storage,
             // Nobody ever shows these. What is open of the features, `OpenFeatures` knows.
@@ -55,8 +55,8 @@ internal val OpenPage.endsWithItsCore: Boolean
         is OpenPage.Document -> when (document) {
             is OpenDocument.InChat, is OpenDocument.Whole, is OpenDocument.QuestionWhole, is OpenDocument.ThreadWhole -> true
             // It names no page. But a core opens it only for a post that it has read, and one that has just been started has read no room yet.
-            is OpenDocument.RoomWhole -> true
+            is OpenDocument.RoomWhole, is OpenDocument.SentWhole -> true
             is OpenDocument.Named, is OpenDocument.Linked, is OpenDocument.OnBoard, is OpenDocument.Attached, is OpenDocument.Noted -> false
         }
-        is OpenPage.Question, is OpenPage.Approval, is OpenPage.Notes, is OpenPage.Card, is OpenPage.Chat, is OpenPage.Permissions -> false
+        is OpenPage.Question, is OpenPage.Approval, is OpenPage.Notes, is OpenPage.Card, is OpenPage.Chat, is OpenPage.Transcript, is OpenPage.Permissions -> false
     }

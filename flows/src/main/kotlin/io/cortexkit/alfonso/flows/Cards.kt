@@ -107,7 +107,7 @@ internal fun standsOf(standing: Standing): Stands = when (standing) {
     Standing.Running -> Stands.Well
     Standing.Waiting, Standing.WaitsAfterMove, Standing.WaitsForKey, Standing.WaitsForApproval -> Stands.Waits
     Standing.LastRunFailed, Standing.NeedsReconciling -> Stands.Wrong
-    is Standing.Paused, is Standing.TurnedOff -> Stands.Idle
+    is Standing.Paused, is Standing.AfterMove, is Standing.TurnedOff -> Stands.Idle
     Standing.Removed, is Standing.NotInstalled, is Standing.Other -> Stands.Off
 }
 

@@ -108,6 +108,20 @@ pub enum Event {
     /// Where a Fonso is now. To be said for each of [`Outbox::fonsos`](crate::Outbox::fonsos), and again when it
     /// changes. Say [`Place::Unknown`] only after hearing from the computers, not while still waiting for the first news.
     Fonso(FonsoId, Place),
+    /// What the Fonso would answer with next: its model, with its provider, and the account if that is known. In whatever words,
+    /// as they are only compared. To be said when somebody hears it from the computer, also if it's the same as before.
+    ///
+    /// When a message waits because of the accounts of one model, and the Fonso has another one by now, the message tries once,
+    /// whatever time the computer has named.
+    AnswersWith {
+        /// The Fonso.
+        fonso: FonsoId,
+        /// Its model.
+        model: String,
+    },
+    /// The person has opened the app, or has come back to it. What waits until somebody does something, such as opening a
+    /// Credential Vault, tries at once.
+    Opened,
     /// Whether a computer can be reached. [`Standing::Here`] is to be said for each new session, also when there was one
     /// before. A computer that was never mentioned counts as [`Standing::Away`].
     Computer(ComputerId, Standing),
@@ -385,6 +399,8 @@ pub struct Request {
     pub operation: &'static str,
     /// The parameters as JSON.
     pub params: String,
+    /// The message ID only on its first try. It isn't part of the call to the computer.
+    pub first_try: Option<MessageId>,
 }
 
 /// One record as the app finds it when it starts.

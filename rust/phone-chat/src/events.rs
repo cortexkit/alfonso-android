@@ -1,9 +1,9 @@
 //! What goes in and what comes out.
 
 use std::collections::BTreeSet;
+use std::fmt;
 use std::sync::Arc;
 
-pub use alfonso_chat::ask_calls::{Closing, Ended, Standing};
 pub use alfonso_chat::chat_levels::{Level, View as Detail};
 pub use alfonso_chat::list::follow::Failure;
 use chat_outbox::{Message, MessageId};
@@ -151,6 +151,23 @@ pub struct Shown {
     pub messages: Vec<(MessageId, chat_outbox::Shows)>,
 }
 
+/// The work whose transcript a page shows.
+#[derive(Clone, PartialEq, Eq)]
+pub struct OfAWork {
+    /// What it's called.
+    pub title: String,
+    /// The Fonso that has given it away, by its id. It's whom the worker asks, and among the commands of this Fonso's workers the
+    /// computer lists those of the work.
+    pub fonso: String,
+}
+
+/// Without the title, which is somebody's own words.
+impl fmt::Debug for OfAWork {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "OfAWork(of {})", self.fonso)
+    }
+}
+
 /// Something that has happened.
 #[derive(Debug)]
 pub enum Event {
@@ -161,6 +178,20 @@ pub enum Event {
         /// Where its chat is. None while not even its session is known.
         at: Option<Address>,
         /// How much of the Fonso's work it shows.
+        level: Level,
+        /// Where it should open.
+        aim: Aim,
+    },
+    /// The person opens the transcript of a work. Another page that is open is left. Where a transcript is never changes, but its computer
+    /// can be paired or not: [`Moved`](Self::Moved) says that, too.
+    OpenWork {
+        /// The page. No Fonso has this id.
+        page: PageId,
+        /// What it's the transcript of.
+        work: OfAWork,
+        /// Where it is.
+        at: Address,
+        /// How much of the work it shows.
         level: Level,
         /// Where it should open.
         aim: Aim,
@@ -302,8 +333,9 @@ pub enum Event {
     },
     /// Names of Fonsos, by their ids. None takes a name back.
     Names(Vec<(String, Option<String>)>),
-    /// How asks stand, by their ids.
-    Asks(Vec<(String, Standing)>),
+    /// What waits for the person has changed, or was looked up for the questions that rows name. All of it comes at once, because a list
+    /// that is there counts only with the questions that are in it.
+    Waiting(Waiting),
     /// Which Fonso is called like this, for the names behind an `@`. None says that nobody is.
     Called(Vec<(String, Option<String>)>),
     /// The repository of the project that the page's Fonso works in, if there is one. With it, "PR 12" is a link.
@@ -312,6 +344,22 @@ pub enum Event {
         page: PageId,
         /// The repository.
         repository: Option<Repository>,
+    },
+    /// Whether this Fonso still has the person's sleep hold after the last wake attempt. The screen can offer the same
+    /// Wake tap as the page where the person sets up the Fonso.
+    StillAsleep {
+        /// The chat of the Fonso this wake was for.
+        page: PageId,
+        /// Whether to show the wake failure.
+        still_asleep: bool,
+    },
+    /// The pieces of work that the app can show of the page's Fonso, by their ids. On the page of a call only these have a button. To be said
+    /// whenever they change; [`Unknown::Work`] asks for them.
+    Works {
+        /// The page.
+        page: PageId,
+        /// The works.
+        works: Arc<BTreeSet<String>>,
     },
     /// What `cache.db` has of the cards that the makers of the tools have drawn. To be said once, before the first page is opened.
     CardsFound(Found),
@@ -335,6 +383,16 @@ pub enum Event {
     Unpaired(ComputerId),
     /// The moment that [`Chats::wake_at`](crate::Chats::wake_at) has named has come.
     Tick,
+}
+
+/// The list of what waits for the person, as far as rows name questions.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Waiting {
+    /// Questions by their ids, and whether each is in the list. One whose answer is on its way from this phone counts as being in it: its
+    /// computer can take it out of the list before the phone hears that the answer has arrived.
+    pub questions: Vec<(String, bool)>,
+    /// The computers whose whole list has come in this session and isn't just being read anew. For chats of others no question is read.
+    pub lists: BTreeSet<ComputerId>,
 }
 
 /// What the person sees of a page.
@@ -422,6 +480,8 @@ pub enum Service {
     Occipital,
     /// It runs the commands of the Fonsos (`aft`). In front of the person it's called "Code Tools".
     CodeTools,
+    /// It keeps the questions of the Fonsos.
+    Prefrontal,
     /// It finds messages by their words. In front of the person it's called "Magic Context".
     MagicContext,
 }
@@ -458,15 +518,18 @@ pub struct ToColor {
     pub text: String,
 }
 
-/// Something that a row names and that nobody has told yet. Each is said once.
+/// Something that a row or the page of a call names and that nobody has told yet. What rows name is said once.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Unknown {
     /// The name of the Fonso with this id.
     Name(String),
-    /// How the ask with this id stands.
+    /// Whether the question with this id waits for the person. Whoever is asked goes on telling it, with [`Event::Waiting`].
     Ask(String),
     /// Which Fonso is called like this, in small letters.
     Called(String),
+    /// The pieces of work of the page's Fonso: the page of an open call names one that isn't among the [known ones](Event::Works). It's said
+    /// once for each opening of such a page, and until somebody answers, the page has no button for the work.
+    Works,
 }
 
 /// A repository of a project.

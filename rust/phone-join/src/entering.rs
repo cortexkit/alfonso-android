@@ -7,7 +7,7 @@ use crate::limits::{
     CONTEXT_LIFE, JOIN_AGAIN, JOIN_TRIES, LEAST_WAIT, LIBRARY, SECOND, TOKEN_LIFE, UNFINISHED,
 };
 use crate::machine::{State, World};
-use crate::page::{Page, Refusal, Stopping, Trouble};
+use crate::page::{Page, ProxyTrouble, Refusal, Stopping, Trouble};
 use crate::pairing::Pairing;
 use crate::record::Kept;
 use crate::secret::Address;
@@ -93,7 +93,7 @@ enum Next {
     Result,
     Try(Millis),
     /// The person decides.
-    Person,
+    Person(Option<ProxyTrouble>),
 }
 
 impl Entering {
@@ -120,7 +120,11 @@ impl Entering {
 
     pub fn page(&self) -> Page {
         Page::Joining {
-            no_connection: matches!(self.next, Next::Person),
+            trouble: match self.next {
+                Next::Person(Some(why)) => Some(Trouble::Proxy(why)),
+                Next::Person(None) => Some(Trouble::NoConnection),
+                _ => None,
+            },
         }
     }
 
@@ -130,7 +134,7 @@ impl Entering {
 
     /// The person wants another try.
     pub fn try_again(&mut self, turn: &Turn) {
-        if let Next::Person = self.next {
+        if let Next::Person(_) = self.next {
             self.began = turn.now.steady;
             self.tries = 0;
             self.next = Next::Try(turn.now.steady);
@@ -140,7 +144,7 @@ impl Entering {
     /// The person goes back. Not while a try is under way: it ends soon, and may have worked.
     pub fn close(self) -> State {
         match self.next {
-            Next::Person => SignIn::default().into(),
+            Next::Person(_) => SignIn::default().into(),
             _ => self.into(),
         }
     }
@@ -150,7 +154,7 @@ impl Entering {
             .get(self.tries.saturating_sub(1))
             .map(|wait| now.saturating_add(*wait))
             .filter(|at| self.may_try(*at));
-        self.next = at.map_or(Next::Person, Next::Try);
+        self.next = at.map_or(Next::Person(None), Next::Try);
     }
 
     fn may_try(&self, at: Millis) -> bool {
@@ -176,7 +180,7 @@ impl Entering {
             let now = world.turn.now.steady;
             if !self.may_try(now) {
                 // Android had stopped the app. Nobody expects a try now that nobody has asked for.
-                self.next = Next::Person;
+                self.next = Next::Person(None);
                 return (self.into(), true);
             }
             self.tries += 1;
@@ -355,6 +359,10 @@ fn entering_failed(
         JoinFailure::Refused(_) => {}
         // The page has long gone on without it.
         _ if is_late => return entering.into(),
+        JoinFailure::Proxy(why) => {
+            entering.next = Next::Person(Some(why));
+            return entering.into();
+        }
         JoinFailure::NoConnection => {
             entering.failed(turn.now.steady);
             return entering.into();
@@ -368,6 +376,7 @@ fn entering_failed(
 pub(crate) fn trouble(failure: JoinFailure) -> Trouble {
     match failure {
         JoinFailure::NoConnection => Trouble::NoConnection,
+        JoinFailure::Proxy(why) => Trouble::Proxy(why),
         JoinFailure::AppTooOld => Trouble::AppTooOld,
         JoinFailure::Refused(refusal) => Trouble::Refused(refusal),
         // The second one comes only after a request that has waited, and that one has a page of its own.
@@ -414,7 +423,10 @@ fn waiting_failed(
             SignIn::because(Trouble::DidntWork).into()
         }
         // An app that is too old goes on waiting, too. The bar above every page says why nothing happens.
-        JoinFailure::Broken | JoinFailure::NoConnection | JoinFailure::AppTooOld => {
+        JoinFailure::Broken
+        | JoinFailure::NoConnection
+        | JoinFailure::Proxy(_)
+        | JoinFailure::AppTooOld => {
             waiting.failed(kind, turn);
             waiting.into()
         }

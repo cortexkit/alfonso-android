@@ -164,6 +164,7 @@ fn word(what: &Do) -> Option<String> {
         Do::RunEnded(id, end) => format!("run {id} has ended: {end:?}"),
         Do::RunIsInDoubt(id, is) => format!("run {id} is in doubt: {is}"),
         Do::DetailsCame(_, answer) => format!("details came: {}", answer.is_some()),
+        Do::ReadFleetAfterWake(computer) => format!("read fleet {computer} after wake"),
         Do::PermissionsSigner(signer) => match signer {
             Some(signer) => format!("may sign permissions: {}", signer.key.is_ok()),
             None => "signs no permissions".into(),

@@ -5,20 +5,23 @@ package io.cortexkit.alfonso.bridge.flat;
 @SuppressWarnings("unused")
 public final class InChatWhyVariant {
   private InChatWhyVariant() { }
-  public static final int Private = 0;
-  public static final int Archived = 1;
-  public static final int LivesElsewhere = 2;
-  public static final int TooOld = 3;
-  public static final int Unlocking = 4;
-  public static final int NoLongerKept = 5;
-  public static final int NotAllowed = 6;
-  public static final int ProgramIsOff = 7;
-  public static final int Busy = 8;
-  public static final int NotRunning = 9;
-  public static final int Unreachable = 10;
-  public static final int Failed = 11;
+  public static final int NotPaired = 0;
+  public static final int Private = 1;
+  public static final int Archived = 2;
+  public static final int LivesElsewhere = 3;
+  public static final int TooOld = 4;
+  public static final int Unlocking = 5;
+  public static final int Restoring = 6;
+  public static final int NotBackedUp = 7;
+  public static final int NoLongerKept = 8;
+  public static final int NotAllowed = 9;
+  public static final int ProgramIsOff = 10;
+  public static final int Busy = 11;
+  public static final int NotRunning = 12;
+  public static final int Unreachable = 13;
+  public static final int Failed = 14;
 
-  public static final String[] names = { "Private", "Archived", "LivesElsewhere", "TooOld", "Unlocking", "NoLongerKept", "NotAllowed", "ProgramIsOff", "Busy", "NotRunning", "Unreachable", "Failed", };
+  public static final String[] names = { "NotPaired", "Private", "Archived", "LivesElsewhere", "TooOld", "Unlocking", "Restoring", "NotBackedUp", "NoLongerKept", "NotAllowed", "ProgramIsOff", "Busy", "NotRunning", "Unreachable", "Failed", };
 
   public static String name(int e) { return names[e]; }
 }

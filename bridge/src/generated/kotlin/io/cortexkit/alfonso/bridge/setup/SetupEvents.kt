@@ -1,7 +1,7 @@
 // Made by rust/phone-mirror from rust/phone-setup/src/events.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.setup
 
-import io.cortexkit.alfonso.bridge.WhyEmpty
+import io.cortexkit.alfonso.bridge.programs.ModelsWhy
 
 /**
  * The question "Move Juniper to Claude Code?" as it stood on the screen. When its words change, or when it was
@@ -61,7 +61,7 @@ sealed interface ModelList {
      * The computer has no models for the chosen program and says why. The sentence stands on the screen, which also has
      * the program's name (on the sheet) and the computer's name (on the page).
      */
-    data class NothingToChoose(val why: WhyEmpty) : ModelList
+    data class NothingToChoose(val why: ModelsWhy) : ModelList
 
     /** "The models could not be read yet." */
     data object Failed : ModelList

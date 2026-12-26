@@ -209,7 +209,12 @@ fn joining(page: &Page) -> Value {
             "under_way": under_way.is_some(),
             "trouble": trouble.as_ref().map(trouble_code),
         }),
-        Page::Joining { no_connection } => json!({"step": step, "no_connection": no_connection}),
+        Page::Joining {
+            trouble: Some(trouble @ Trouble::Proxy(_)),
+        } => {
+            json!({"step": step, "no_connection": false, "trouble": trouble_code(trouble)})
+        }
+        Page::Joining { trouble } => json!({"step": step, "no_connection": trouble.is_some()}),
         Page::WaitingForApproval {
             since, stopping, ..
         } => {

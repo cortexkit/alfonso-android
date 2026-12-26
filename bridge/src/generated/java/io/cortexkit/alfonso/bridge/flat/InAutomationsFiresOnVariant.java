@@ -7,11 +7,12 @@ public final class InAutomationsFiresOnVariant {
   private InAutomationsFiresOnVariant() { }
   public static final int Once = 0;
   public static final int Daily = 1;
-  public static final int Every = 2;
-  public static final int Event = 3;
-  public static final int AsItSays = 4;
+  public static final int Weekly = 2;
+  public static final int Every = 3;
+  public static final int Event = 4;
+  public static final int AsItSays = 5;
 
-  public static final String[] names = { "Once", "Daily", "Every", "Event", "AsItSays", };
+  public static final String[] names = { "Once", "Daily", "Weekly", "Every", "Event", "AsItSays", };
 
   public static String name(int e) { return names[e]; }
 }

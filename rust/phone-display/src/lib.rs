@@ -191,6 +191,7 @@ mod strange;
 mod template;
 mod tool;
 mod turn;
+mod written;
 
 pub use card::*;
 pub use events::{
@@ -201,7 +202,8 @@ pub use facts::{Answer, Call, End, Media, Needs, PageCall, Rest, ToolCall};
 pub use fonsos::fonsos_in;
 pub use machine::Cards;
 // They are in what goes in and out here, so whoever uses this crate needs them.
-pub use opens::{CanOpen, Opens};
+pub use opens::{CanOpen, Opens, Works};
 pub use phone_merge::ComputerKey;
 pub use phone_views::Now;
 pub use shelf::{Found, FoundView};
+pub use written::WordContext;

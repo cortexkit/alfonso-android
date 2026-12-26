@@ -22,11 +22,12 @@ use alfonso_chat::files::{chat_file_name, is_picture};
 use alfonso_chat::list::messages::{Call as Told, Messages};
 use alfonso_chat::list::shared::Held;
 use alfonso_chat::list::shown::Place;
+use alfonso_chat::list::thing::Outside as _;
 use alfonso_chat::rows::ending::stored_failed;
 use alfonso_chat::rows::items::Entry;
 use alfonso_chat::rows::steps::{Parts, Thing};
 use alfonso_chat::transcript::{Part, ToolFile, exact_message, exact_params};
-use phone_display::Media;
+use phone_display::{Media, Works};
 use phone_documents::{Picture, PictureKey};
 use phone_shells::{Body, Printed, Shell, Shells, as_lines};
 pub use phone_shells::{
@@ -41,8 +42,9 @@ pub(crate) use self::drawn::Around;
 pub use self::drawn::{Conversation, PassedOn, SpokenLine, StepPage};
 pub use self::first::{Change as FileChange, Field, First};
 use crate::asking::{self, Refused, Watch};
-use crate::events::{Address, Failure, Millis, Number, PageId, Service};
+use crate::events::{Address, Failure, Millis, Number, OfAWork, PageId, Service};
 use crate::facts::NamedFonso;
+use crate::known::Known;
 use crate::names;
 use crate::rows::{Call, CallState, File, FileOpens, call_of};
 use crate::turn::{Pause, Turn};
@@ -222,6 +224,10 @@ pub(crate) struct Source<'a> {
     pub at: Option<&'a Address>,
     /// What the Fonso of the chat is called.
     pub speaker: &'a str,
+    /// The work whose transcript the chat is, if it's one.
+    pub work: Option<&'a OfAWork>,
+    /// The names of the others.
+    pub known: &'a Known,
     /// The time of day, and in which zone it's written.
     pub now: i64,
     pub zone: Zone,
@@ -233,12 +239,14 @@ impl Source<'_> {
         let key =
             alfonso_chat::list::thing::key(call.entry, alfonso_chat::list::shared::Kind::Call);
         let part = self.parts.and_then(|parts| parts.get(&key));
+        let name_of = |fonso: &str| self.known.name(fonso);
+        let ask_to = self.known.ask_to(self.work);
         match part.map(|part| &part.what) {
             Some(Thing::Entry(entry)) => match &**entry {
-                Entry::Call(call) => call_of(call, &phone_words::Alone),
-                _ => own_row(call),
+                Entry::Call(row) => call_of(row, &phone_words::Alone, calls::is_unanswered(&call)),
+                _ => own_row(call, &ask_to, &name_of),
             },
-            _ => own_row(call),
+            _ => own_row(call, &ask_to, &name_of),
         }
     }
 }
@@ -314,6 +322,10 @@ struct Shown {
     names: BTreeMap<String, String>,
     /// What the cards know of it.
     told: Option<drawn::Told>,
+    /// The pieces of work that its page was made with. It remembers which others the page has named.
+    works: Works,
+    /// Somebody was asked already for those that nobody knows.
+    has_asked_for_works: bool,
     /// The page isn't given out before the cards have said how it looks.
     waits: bool,
     /// What the maker's page reads beside the call.
@@ -390,6 +402,8 @@ impl Shown {
             fonsos: Arc::default(),
             names: BTreeMap::new(),
             told: None,
+            works: Works::default(),
+            has_asked_for_works: false,
             waits: false,
             beside: Beside::default(),
             prints: 0,
@@ -534,6 +548,8 @@ impl Shown {
 /// The open page of a step, and what it goes through the network for.
 pub(crate) struct Steps {
     pub page: PageId,
+    /// The work whose transcript the page's chat is, if it's one.
+    work: Option<OfAWork>,
     at: Option<Address>,
     /// The chat, told by its messages and their calls.
     messages: Messages,
@@ -564,6 +580,7 @@ impl Steps {
         let shown = Shown::of(call, &messages, source)?;
         Some(Self {
             page,
+            work: source.work.cloned(),
             at: source.at.cloned(),
             count: 0,
             shown,
@@ -803,7 +820,11 @@ impl Steps {
             && self.shells_again_at.is_none_or(|at| now >= at)
         {
             let what = (Service::CodeTools, names::SHELLS);
-            let params = json!({ "agent_ids": [&*self.page], "include_workers": false });
+            // A worker has no list of its own. Its commands are among those of the Fonso for whom it works, and each names its session.
+            let params = match &self.work {
+                Some(work) => json!({ "agent_ids": [&work.fonso], "include_workers": true }),
+                None => json!({ "agent_ids": [&*self.page], "include_workers": false }),
+            };
             self.shells_watch = Watch::open(self.at.as_ref(), what, params, turn);
             self.shells_again_at = None;
         }
@@ -874,6 +895,15 @@ impl Steps {
             Whole::NotStored | Whole::Failed => true,
         };
         is_needed.then_some(shell)
+    }
+
+    /// Whether the page names a work that nobody has told of. It's said once for each call that is opened.
+    pub fn wants_the_works(&mut self) -> bool {
+        let shown = &mut self.shown;
+        !shown.has_asked_for_works && {
+            shown.has_asked_for_works = shown.works.has_missed_one();
+            shown.has_asked_for_works
+        }
     }
 
     /* --------------------------------------------------------------- answers */

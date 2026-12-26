@@ -5,8 +5,8 @@ use std::sync::Arc;
 
 use phone_merge::{ComputerKey, FonsoId, QuestionId};
 use phone_pictures::Creature;
+use phone_programs::ModelsWhy;
 use phone_views::{Asker, ComputerName};
-use phone_wire::WhyEmpty;
 use serde_json::{Value, json};
 
 use crate::answer::Heard;
@@ -50,7 +50,7 @@ pub struct Hiring {
     personas: Vec<PersonaChoice>,
     models: Vec<Model>,
     /// Why the last list of models for the chosen runner was empty, for the page to say.
-    models_empty: Option<WhyEmpty>,
+    models_empty: Option<ModelsWhy>,
     made_of: Option<MadeOf>,
 
     pub(crate) last: Option<Last>,
@@ -382,7 +382,9 @@ impl Hiring {
                     let is_named = self.runners.iter().any(|runner| {
                         runner.harness == self.harness && !runner.name.trim().is_empty()
                     });
-                    self.models_empty = why.filter(|_| self.models.is_empty() && is_named);
+                    self.models_empty = why.filter(|why| {
+                        self.models.is_empty() && (is_named || matches!(why, ModelsWhy::Program(_)))
+                    });
                     let mut models = self.models.iter();
                     if self.model.is_none()
                         && !self.is_hiring
@@ -905,7 +907,7 @@ impl Hiring {
                 .collect(),
             model: named.or_else(word),
             models,
-            models_empty: self.models_empty,
+            models_empty: self.models_empty.clone(),
             creature: self.creature.fingerprint(),
             has_picture: self.has_picture,
             folders: match proposed.and_then(Proposal::starts_in) {

@@ -102,6 +102,11 @@ impl Meeting {
         self.views.repository_of(fonso).cloned()
     }
 
+    /// The pieces of work of this Fonso whose card the page of its history could show, by their ids, as far as they are known.
+    pub fn works_of(&self, fonso: &FonsoId) -> Arc<BTreeSet<String>> {
+        self.views.works_of(fonso).cloned().unwrap_or_default()
+    }
+
     /// What this Fonso is called now, if a list says it.
     pub fn fonso_is_called(&self, fonso: &FonsoId) -> Option<String> {
         let mut names = self.views.fonso_names();
@@ -112,6 +117,13 @@ impl Meeting {
     /// Whether this question is in the list of what waits for the person.
     pub fn lists_question(&self, id: &str) -> bool {
         self.views.listed_question(&id.into()).is_some()
+    }
+
+    /// The computers whose questions are all known, so that one of theirs which isn't listed doesn't wait for the person.
+    pub fn computers_with_questions(&self) -> BTreeSet<ComputerId> {
+        let there = self.computers.iter();
+        let there = there.filter(|its| self.views.questions_are_here(&its.key));
+        there.map(|its| its.id).collect()
     }
 
     /// A chat or a feature has heard something from a computer, or has waited in vain.

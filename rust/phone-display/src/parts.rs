@@ -372,6 +372,7 @@ impl<'a> Maker<'a> {
         let source = if is_row {
             Source {
                 text: seen::lines(&text, crate::limits::BELOW),
+                written: None,
                 kind,
                 folds: false,
                 left_out: 0,
@@ -831,6 +832,7 @@ pub(crate) fn source(text: &str, kind: SourceKind, most: usize) -> Source {
     Source {
         left_out: u32::try_from(all.len() - shown.len()).unwrap_or(u32::MAX),
         text: shown.join("\n"),
+        written: None,
         kind,
         folds: false,
     }

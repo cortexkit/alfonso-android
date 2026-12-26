@@ -270,6 +270,11 @@ impl SignInAgain {
             Event::NotAnswered(number) if self.open().is_some_and(|its| its.number == number) => {
                 return self.answered(Reply::Unanswered);
             }
+            Event::BlockedByProxy(number, why)
+                if self.open().is_some_and(|its| its.number == number) =>
+            {
+                return self.answered(Reply::Proxy(why));
+            }
             _ => {}
         }
         None

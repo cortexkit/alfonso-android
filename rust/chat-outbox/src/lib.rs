@@ -88,6 +88,8 @@
 //!   them as a part of the message, they go into the project, the text names them, and it's a message with a new id. The new id
 //!   is on the storage before anything leaves under it, and a message that may have arrived never gets one. So an app that is
 //!   ended at any moment knows every id under which its words can be in a chat.
+//! - **Refused is not over.** A refusal that passes is tried again for ten minutes. One that lasts until somebody does
+//!   something is tried for as long as the message has: see [`ForNow`].
 //! - **Nothing waits without a moment at which it ends.** `limits` has every span.
 //!
 //! # The states, and what leads out of each
@@ -97,17 +99,17 @@
 //! | [`OnItsWay`](State::OnItsWay), [`Waiting`](State::Waiting): the same, but the second shows after six seconds | the computer has it, or its list says that it waits: `Taken`; the Fonso has it, or it was taken back on another device: gone | a final refusal, ten minutes of refusals, 30 minutes waiting for a move without confirmation, seven days without having left, 47 hours in doubt, a doubt from before the clock was set back, a Fonso out of reach or in the archive, a computer that isn't paired any more: `Stopped`; "Edit", "Delete": gone |
 //! | [`Taken`](State::Taken) | the Fonso has it; it was taken back on another device; the computer has never seen it; 30 days: gone | the list says that it never arrived, or that nobody knows; its Fonso has moved, and the new place has never seen it; its computer has let go of it for "Edit": `Stopped`; the same for "Delete": gone |
 //! | [`Stopped`](State::Stopped) | "Send again": `OnItsWay`, at the end of the line | "Edit", "Delete": gone; the list says that it waits after all: `Taken`; the Fonso has it: gone; its computer has let go of it after "Edit": `TakenBack` |
-//! | gone | the bare id stays for 48 hours | |
+//! | gone | the bare id stays for 48 hours, and for 60 days when the chat can list the message as undelivered | |
 //!
 //! [`Why`] a message has stopped decides what is offered:
 //!
 //! | | "Send again" | "Edit" | "Delete" |
 //! |---|---|---|---|
 //! | [`MayHaveArrived`](Why::MayHaveArrived), until the computer says that it has [never seen](Shows::NeverSeen) it | no | no | yes |
-//! | `Refused`, `NoAccount`, `NoFolder` or `NotDelivered` by the chat's list or a `terminal` answer | with a new id, for an account after its pause | yes | yes |
+//! | `Refused`, `NoAccount`, `NoFolder`, `NotRestored`, `WasMoving` or `NotDelivered` by the chat's list or a `terminal` answer | with a new id, for an account after its pause | yes | yes |
 //! | `ModelGone` | with a new id: the computer has refused it for good. The page also leads to the list of models | yes | yes |
 //! | `NotDelivered`, because the computer has never seen it | under the same id | yes | yes |
-//! | `Refused`, `NoAccount`, `NoProgram`, `NoFolder`, `TooLong`, `NotPaired`, `ChatNotRunning`, `Paused`, `Moved` | under the same id | yes | yes |
+//! | `Refused`, `NoAccount`, `NoProgram`, `NoFolder`, `NotRestored`, `TooLong`, `NotPaired`, `ChatNotRunning`, `Paused`, `Moved` | under the same id | yes | yes |
 //! | [`File`](Why::File): too little space, damaged, lost, or the project's folder isn't allowed | under the same id | yes | yes |
 //! | [`TakenBack`](Why::TakenBack) | with a new id | yes, and the page gives it by itself | yes |
 //! | `Moved` for a chat with a fixed address, and all others | no | yes | yes |
@@ -162,7 +164,7 @@
 //! | `Keep` after somebody has set the clock | the times on the records are right again |
 //! | [`Bare`](Change::Bare) | the words and the files aren't needed any more |
 //! | [`HandBack`](Change::HandBack) | the words are in the field again, and only there |
-//! | [`Forget`](Change::Forget) | the 48 hours of a bare id or the 30 days of a taken message are over |
+//! | [`Forget`](Change::Forget) | the time of a bare id or the 30 days of a taken message are over |
 //!
 //! With a connection, a message costs one write before it goes and one after. That its words aren't needed any more waits
 //! up to five minutes for another write to join. A repeat in doubt costs none, because the record says already that it
@@ -180,7 +182,9 @@
 //! - **Say which chats give messages back,** with [`Event::ChatTakesBack`].
 //! - **Give "Edit" once more** for a message that has stopped as [`TakenBack`](Why::TakenBack): after the first one is answered with
 //!   [`Answer::Done`], and when its chat is opened.
-//! - **Say with each new session that a computer is there,** and when it isn't any more.
+//! - **Say with each new session that a computer is there,** and when it isn't any more. And say when the person
+//!   [opens the app](Event::Opened).
+//! - **Say what a Fonso answers with,** with [`Event::AnswersWith`], whenever its computer says it.
 //! - **Hand on what chats and rooms show,** from the computer and not from the device's own storage. [`Shows::read`] and
 //!   [`WaitingPosts::read`] read it as the services write it.
 //! - **Ask a chat for what its list doesn't show.** A message that [went to](Message::went_to) this chat and has no entry in a
@@ -244,6 +248,7 @@ pub use events::{
 pub use files::{FileOrder, FilesSay, Part, Wanted};
 pub use lists::{
     Awaits, ChatShows, PostState, ROOMS_HUB, RoomShows, Shows, Unsent, WaitingPost, WaitingPosts,
+    WithoutEnd,
 };
 pub use machine::{Found, LeftToSend, Outbox};
 pub use names::{
@@ -255,5 +260,6 @@ pub use request::{
     message_body_bytes, request_body_bytes,
 };
 pub use shown::{
-    FileTrouble, ForNow, Message, ModelEnd, ModelList, Offers, State, TakingBack, WaitsFor, Why,
+    FileTrouble, ForNow, Message, ModelEnd, ModelList, NotBack, Offers, PausedBy, State,
+    TakingBack, WaitsFor, Why,
 };

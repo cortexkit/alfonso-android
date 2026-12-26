@@ -30,25 +30,31 @@ public final class InSigninsNotDone extends Table {
   public int variant() { int o = __offset(4); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
   public io.cortexkit.alfonso.bridge.flat.InSigninsHome home() { return home(new io.cortexkit.alfonso.bridge.flat.InSigninsHome()); }
   public io.cortexkit.alfonso.bridge.flat.InSigninsHome home(io.cortexkit.alfonso.bridge.flat.InSigninsHome obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public String code() { int o = __offset(8); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer codeAsByteBuffer() { return __vector_as_bytebuffer(8, 1); }
-  public ByteBuffer codeInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 8, 1); }
+  public String message() { int o = __offset(8); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer messageAsByteBuffer() { return __vector_as_bytebuffer(8, 1); }
+  public ByteBuffer messageInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 8, 1); }
+  public String code() { int o = __offset(10); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer codeAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
+  public ByteBuffer codeInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
 
   public static int createInSigninsNotDone(FlatBufferBuilder builder,
       int variant,
       int homeOffset,
+      int messageOffset,
       int codeOffset) {
-    builder.startTable(3);
+    builder.startTable(4);
     InSigninsNotDone.addCode(builder, codeOffset);
+    InSigninsNotDone.addMessage(builder, messageOffset);
     InSigninsNotDone.addHome(builder, homeOffset);
     InSigninsNotDone.addVariant(builder, variant);
     return InSigninsNotDone.endInSigninsNotDone(builder);
   }
 
-  public static void startInSigninsNotDone(FlatBufferBuilder builder) { builder.startTable(3); }
+  public static void startInSigninsNotDone(FlatBufferBuilder builder) { builder.startTable(4); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addHome(FlatBufferBuilder builder, int homeOffset) { builder.addOffset(1, homeOffset, 0); }
-  public static void addCode(FlatBufferBuilder builder, int codeOffset) { builder.addOffset(2, codeOffset, 0); }
+  public static void addMessage(FlatBufferBuilder builder, int messageOffset) { builder.addOffset(2, messageOffset, 0); }
+  public static void addCode(FlatBufferBuilder builder, int codeOffset) { builder.addOffset(3, codeOffset, 0); }
   public static int endInSigninsNotDone(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

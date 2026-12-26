@@ -355,6 +355,8 @@ pub struct Call {
     pub state: CallState,
     /// It failed.
     pub failed: bool,
+    /// It ended without a result, rather than returning an error.
+    pub unanswered: bool,
     /// Its result has left what the Fonso keeps in mind, or is about to.
     pub dropped: bool,
     /// What it has to say under its line: the question that it asked, the post that it wrote.
@@ -513,23 +515,27 @@ pub enum Who {
     Other(&'static str, Option<String>),
 }
 
-/// A question of the Fonso to the person.
+/// A question of the Fonso, to the person or to the Fonso that it reports to.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Question {
-    /// Its id, with which its page is opened. None while it isn't known, or when there is no page any more. One that went to another Fonso
-    /// always has it: its page is there to read.
+    /// Its id, with which its page is opened, also to read one that has ended or that went to another Fonso. `None` while nobody has said
+    /// how it stands, or when its computer doesn't keep it any more: then a tap opens nothing.
     pub id: Option<String>,
+    /// Whom the Fonso asks or has asked, over the question: "Asks you", "Asked you", "Asked Ada". An [earlier](Self::is_earlier) card is
+    /// one line, and this is all of it, with the question: "Asked Ada: Which build?".
+    pub heading: String,
     /// The question on one line, without the marks of its Markdown.
     pub question: String,
-    /// The newer card of the same question stands further down, so this one is a quiet line.
+    /// The newer card of the same question stands further down, so this one is a quiet line, with the words of the
+    /// [`heading`](Self::heading).
     pub is_earlier: bool,
     /// How many questions it holds, in words, when it's more than one.
     pub count: Option<String>,
     /// The answers, each with its own question for a form.
     pub answers: Vec<(Option<String>, String)>,
-    /// Whether it waits for the person, when that is known.
+    /// Whether it waits for the person, when that is known. One that waits for another Fonso doesn't.
     pub waits: Option<bool>,
-    /// How it stands, in words, when it has no answer.
+    /// How it stands, in words, when it has no answer. Empty when the heading has said all that is known.
     pub stands: String,
 }
 
@@ -713,7 +719,7 @@ impl Row {
                 Says::Question(question) => {
                     let answers = question.answers.iter();
                     let answers = answers.map(|(asked, answer)| some(asked) + answer.len() + 8);
-                    question.question.len() + answers.sum::<usize>()
+                    question.heading.len() + question.question.len() + answers.sum::<usize>()
                 }
                 Says::Answer(answer) => {
                     answer.words.as_ref().map_or(0, of_words) + some(&answer.earlier)

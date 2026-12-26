@@ -501,6 +501,8 @@ pub enum Size {
 pub struct Source {
     /// The text.
     pub text: String,
+    /// Finished Markdown, made from the visible text. Copy still takes [`Self::text`].
+    pub written: Option<Arc<phone_words::Written>>,
     /// What it is.
     pub kind: SourceKind,
     /// It's shown with its beginning only, until the person asks for all of it.

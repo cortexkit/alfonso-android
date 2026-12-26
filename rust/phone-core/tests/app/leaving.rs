@@ -873,20 +873,31 @@ fn a_yes_that_is_given_to_the_next_core_asks_again() {
 }
 
 #[test]
-fn a_store_that_cant_be_replaced_is_told_and_can_be_tried_again() {
+fn the_leaving_screen_explains_a_failed_store_replacement_and_retries() {
     let (mut world, _) = with_words();
     world.leaves(OnLeaving::Ask);
     world.leaves(OnLeaving::Yes);
     assert_eq!(world.step(), Some(LeavingStep::UnderWay));
     world.core().storage_fails(Some(Error::Full));
     world.run(SECOND);
-    assert_eq!(world.stage(), Stage::CantOpen(Closed::Full));
+    assert_eq!(
+        world.stage(),
+        Stage::CantOpen {
+            why: Closed::Full,
+            leaves: Some(WhySignedOut::ByThePerson),
+        }
+    );
     assert_eq!(world.started_over, 0);
     world.core().storage_fails(None);
     world.command(Kind::KeysAgain);
     world.run(SECOND);
     assert_eq!(world.started_over, 1);
     assert_eq!(world.stage(), Stage::SignedOut);
+    let lost = world
+        .signed_out()
+        .expect("what was lost survives the retry");
+    assert_eq!(lost.why, WhySignedOut::ByThePerson);
+    assert_eq!((lost.posts, lost.answers, lost.drafts), (1, 1, 1));
 }
 
 /// Somebody still works with the store. The loop can't wait for ever, and the next core begins again with what is true then.

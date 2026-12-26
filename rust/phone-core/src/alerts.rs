@@ -403,7 +403,8 @@ impl Work {
 
     // The keys
 
-    /// The file forgets everybody who isn't paired any more.
+    /// Membership comes from a successfully read roster, not from connections or the online status of a computer.
+    /// Only that roster can say that the account removed a computer, or that it was paired again.
     fn tells_who_is_paired(&mut self) {
         let computers = &self.membership.computers;
         let pairings = &self.membership.pairings;
@@ -885,7 +886,8 @@ impl Work {
         };
         // Under another page nobody sees the chat. It's looked at again as soon as it's back.
         let chatting = self.chats.chatting.as_ref();
-        let in_front = chatting.and_then(|chatting| chatting.whose_is_open());
+        // Who reads the transcript of a work hasn't seen what has become of a message to its Fonso.
+        let in_front = chatting.and_then(|chatting| chatting.whose_is_open()?.fonso());
         let in_front = in_front.filter(|_| self.view == View::Chat && self.counts_as_front());
         let at = Some((doing.changes_of_messages(), in_front.cloned()));
         let looked = &self.alerting.stopped;

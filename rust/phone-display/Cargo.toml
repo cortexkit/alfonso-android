@@ -16,6 +16,7 @@ phone-merge = { path = "../phone-merge" }
 phone-signed = { path = "../phone-signed" }
 phone-views = { path = "../phone-views" }
 phone-wire = { path = "../phone-wire" }
+phone-words = { path = "../phone-words" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["raw_value"] }
 

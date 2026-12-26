@@ -297,7 +297,7 @@ pub(crate) fn offers(on: &[&Usable]) -> (Vec<Offer>, Option<NothingOn>) {
 /// The end of the requests that are on.
 pub(crate) fn end(on: &[&Usable]) -> Option<i64> {
     (on.iter())
-        .filter_map(|one| Window::of(std::slice::from_ref(&one.statement)))
+        .filter_map(|one| Window::of(std::slice::from_ref(&one.statement), None))
         .map(|window| window.until_ms)
         .min()
 }

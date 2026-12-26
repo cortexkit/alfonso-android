@@ -357,6 +357,10 @@ pub enum PluginNote {
     /// What the computer has prepared for all computers isn't clear to this app, so the person can't sign it here: "This version of
     /// Alfonso can't confirm this. Do it on a computer." It's still marked.
     CantConfirm,
+    /// The computer can't revoke this permission on all computers. The plugin stays on.
+    CannotRevokeAll,
+    /// The permission couldn't be identified, so nothing was revoked and the plugin stays on.
+    UnclearRevokeTarget,
 }
 
 /// An ability.

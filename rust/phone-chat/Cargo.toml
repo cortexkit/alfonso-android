@@ -14,8 +14,11 @@ phone-documents = { path = "../phone-documents" }
 # The cards that the makers of the tools have drawn for their calls.
 phone-display = { path = "../phone-display" }
 phone-link = { path = "../phone-link" }
+# How a question ended, from the same record as its page.
+phone-question = { path = "../phone-question" }
 # A command of a Fonso, and what it prints: a step of the chat shows one, too.
 phone-shells = { path = "../phone-shells" }
+phone-wire = { path = "../phone-wire" }
 phone-words = { path = "../phone-words" }
 # The name of the person's time zone, for the times on a page of a tool's maker. `chrono` uses the same one.
 iana-time-zone = { workspace = true }

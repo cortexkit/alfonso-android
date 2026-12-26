@@ -44,8 +44,8 @@ class LeavesTest : ScreenTest() {
 
     /** The first option is armed, as the core shows it with this text in the field and these notes on the document. */
     private fun armed(text: String, notes: Long = 0): Page {
-        val leaves = Leaves(text.isNotBlank(), notes)
-        val count = Count(notes, 0, 0)
+        val leaves = Leaves(text.isNotBlank(), Count(notes, 0, 0))
+        val count = leaves.notes
         return page(Answering.Plain(options.mapIndexed { at, it -> if (at == 0) it.copy(isChosen = true, leaves = leaves) else it }, field(text))).run {
             copy(
                 armed = Armed.Answer, can = can.copy(send = Allowed.Yes),

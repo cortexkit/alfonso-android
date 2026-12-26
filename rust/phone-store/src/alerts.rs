@@ -541,6 +541,7 @@ impl AlertStore {
                  ON CONFLICT DO UPDATE SET machine = coalesce(excluded.machine, machine)",
                 params![computer, named.machine, named.pairing],
             )?;
+            transaction.execute("DELETE FROM removed_senders WHERE computer = ?1", [computer])?;
             count_the_time(transaction, named.steady)?;
             // Whoever has once taken a key from the phone goes on counting by it, see `alerts-1.sql`.
             transaction.execute(
@@ -563,6 +564,7 @@ impl AlertStore {
                      ON CONFLICT DO UPDATE SET unnamed_for = NULL",
                     params![computer, key, id],
                 )?;
+                transaction.execute("DELETE FROM removed_senders WHERE key_id = ?1", [id])?;
             }
             Ok(true)
         })
@@ -1002,6 +1004,22 @@ impl AlertStore {
             let mut statement = transaction.prepare(query)?;
             let shown = statement.query_map([computer], |row| Ok((row.get(0)?, row.get(1)?)))?;
             let shown = shown.collect::<Result<_, _>>()?;
+            // A restored computer can share the key. It still needs its alerts while it is paired.
+            transaction.execute(
+                "INSERT OR IGNORE INTO removed_senders (key_id, computer)
+                 SELECT DISTINCT own.key_id, own.computer FROM sender_keys AS own
+                 WHERE own.computer = ?1 AND NOT EXISTS (
+                     SELECT 1 FROM sender_keys AS other JOIN computers USING (computer)
+                     WHERE other.key_id = own.key_id AND other.computer <> own.computer AND is_over = 0
+                 ) ORDER BY own.key_id",
+                [computer],
+            )?;
+            transaction.execute(
+                "DELETE FROM removed_senders WHERE number IN (
+                     SELECT number FROM removed_senders ORDER BY number DESC LIMIT -1 OFFSET 200
+                 )",
+                [],
+            )?;
             let tables = [
                 "computers",
                 "sender_keys",
@@ -1022,6 +1040,32 @@ impl AlertStore {
                 params![computer, pairing],
             )?;
             Ok(shown)
+        })
+    }
+
+    /// The ID can be read even when the phone's own keys are still locked.
+    pub fn sender_was_removed(&self, id: [u8; 8]) -> Result<bool, Error> {
+        self.read(|connection| {
+            Ok(connection.query_row(
+                "SELECT EXISTS (SELECT 1 FROM removed_senders WHERE key_id = ?1)",
+                [id],
+                |row| row.get(0),
+            )?)
+        })
+    }
+
+    /// A computer can send in its new pairing before the phone has read its keys again.
+    pub fn clear_removed_senders(&self, paired: &[(ComputerKey, i64)]) -> Result<(), Error> {
+        self.write(|transaction| {
+            for (computer, pairing) in paired {
+                transaction.execute(
+                    "DELETE FROM removed_senders WHERE computer = ?1 AND EXISTS (
+                         SELECT 1 FROM computers WHERE computer = ?1 AND pairing < ?2
+                     )",
+                    params![computer.as_str(), pairing],
+                )?;
+            }
+            Ok(())
         })
     }
 
@@ -1077,11 +1121,12 @@ impl fmt::Debug for AlertStore {
 }
 
 /// Reads every column of every table but `made_by`, which is read whenever a file is opened.
-const EVERY_COLUMN: [&str; 13] = [
+const EVERY_COLUMN: [&str; 14] = [
     "SELECT wrapped FROM wrapped_key",
     "SELECT name, public, sealed FROM phone_keys",
     "SELECT computer, machine, pairing, is_over FROM computers",
     "SELECT computer, key, key_id, unnamed_for FROM sender_keys",
+    "SELECT number, key_id, computer FROM removed_senders",
     "SELECT until FROM counted",
     "SELECT computer, item, event, seen FROM newest",
     "SELECT computer, item, expires, ended, seen FROM confirmations",

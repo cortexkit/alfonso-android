@@ -383,6 +383,38 @@ fn every_refusal_has_its_own_code() {
     );
 }
 
+/// No vault 0.7.0 recording of a sign-in change refused because sharing is switched off is available yet.
+#[test]
+fn only_a_known_permanent_sync_refusal_gives_the_page_the_vaults_sentence() {
+    for (class, reason, disabled) in [
+        ("permanent", Some("secrets_sync_off"), true),
+        ("permanent", Some("login_sharing_off"), true),
+        ("permanent", Some("member_mapping_off"), true),
+        ("permanent", Some("a_later_reason"), false),
+        ("permanent", None, false),
+        ("transient", Some("secrets_sync_off"), false),
+    ] {
+        let mut all = one_with(&[api_key("x")]);
+        let call = taps(&mut all, "x", &Action::Delete);
+        let body = json!({"error": {"code": "sync_not_ready", "class": class, "reason": reason,
+            "message": "Turn on sharing.\u{202e}"}})
+        .to_string();
+        let _ = all.ended(call.id, End::Answer(body.as_bytes()));
+        let why = if disabled {
+            NotDone::SyncDisabled {
+                message: Some("Turn on sharing. ".into()),
+            }
+        } else {
+            NotDone::SyncNotReady
+        };
+        assert_eq!(
+            change(&all, &place(0, "x")),
+            Some(ChangeState::NotDone(why)),
+            "{body}"
+        );
+    }
+}
+
 #[test]
 fn a_refusal_names_the_home_by_its_paired_name() {
     let mut all = with_lists(&[&[api_key("x")], &[]]);

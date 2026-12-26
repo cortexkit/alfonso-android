@@ -12,7 +12,9 @@ use crate::support::{
 const LOST: JoinFailure = JoinFailure::NoConnection;
 
 fn joining(no_connection: bool) -> Page {
-    Page::Joining { no_connection }
+    Page::Joining {
+        trouble: no_connection.then_some(Trouble::NoConnection),
+    }
 }
 
 fn waiting(stopping: Stopping) -> Page {
@@ -64,6 +66,29 @@ fn it_tries_three_times_and_then_asks_the_person() {
     let fourth = joins(&phone.does(Event::TryAgain));
     assert_eq!(phone.page(), joining(false));
     phone.does(Event::Joined(fourth));
+    assert_eq!(phone.page(), NO_COMPUTER);
+}
+
+#[test]
+fn a_join_proxy_fault_is_shown_and_the_same_token_can_be_retried() {
+    use phone_join::ProxyTrouble;
+
+    let mut phone = Phone::new();
+    let first = phone.signs_in();
+    let why = ProxyTrouble::WantsSignIn;
+    assert_eq!(
+        phone.does(Event::NotJoined(first, JoinFailure::Proxy(why))),
+        []
+    );
+    assert_eq!(
+        phone.page(),
+        Page::Joining {
+            trouble: Some(Trouble::Proxy(why))
+        }
+    );
+    let again = joins(&phone.does(Event::TryAgain));
+    assert_eq!(phone.page(), joining(false));
+    phone.does(Event::Joined(again));
     assert_eq!(phone.page(), NO_COMPUTER);
 }
 

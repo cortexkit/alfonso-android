@@ -32,6 +32,7 @@ import io.cortexkit.alfonso.bridge.secrets.ServicePage
 import io.cortexkit.alfonso.bridge.secrets.Sheet
 import io.cortexkit.alfonso.bridge.secrets.SheetId
 import io.cortexkit.alfonso.bridge.secrets.TextField
+import io.cortexkit.alfonso.bridge.secrets.Why
 import io.cortexkit.alfonso.ui.Button44
 import io.cortexkit.alfonso.ui.ButtonLook
 import io.cortexkit.alfonso.ui.Card
@@ -320,7 +321,7 @@ private fun ServiceSheet(page: ServicePage, words: SecretWords, does: (OnSecrets
     if (page.isSaved || about == null) return Sheet(
         closes, say(heading.title), text,
         foot = {
-            if (page.trouble != null) MainButton(say(R.string.try_again), { does(OnSecrets.AskAgain(page.id)) })
+            if (page.trouble != null && page.trouble !is Why.SyncDisabled) MainButton(say(R.string.try_again), { does(OnSecrets.AskAgain(page.id)) })
             MainButton(say(if (page.isSaved) R.string.done else R.string.cancel), closes, look = if (page.isSaved) ButtonLook.Dark else ButtonLook.Plain)
         },
     )
@@ -330,6 +331,7 @@ private fun ServiceSheet(page: ServicePage, words: SecretWords, does: (OnSecrets
     ) {
         // The vault's own sentence, whole and word for word, before anything is typed.
         about.note?.let { Column(Modifier.padding(start = 22.dp, end = 22.dp, bottom = 12.dp)) { Paragraph(own(it), tone = Tone.Ink) } }
+        if (about.mediaChoice) Column(Modifier.padding(start = 22.dp, end = 22.dp, bottom = 12.dp)) { Paragraph(say(R.string.secret_service_media_choice), tone = Tone.Ink) }
         if (about.keyPage != null) More(R.string.secret_service_get, Press.Yes) { does(OnSecrets.GetKey(page.id)) }
         Sealed(page.sealed, page.id, say(words.sealed(page.computer)), words, press, saving !is Saving.Editing, does)
     }

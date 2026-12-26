@@ -3,6 +3,9 @@
 //! What the chat holds and which of its entries show is decided by the shared rules. The page folds what shows into rows by its
 //! level of detail, puts them into batches, and remembers what the person has done with it.
 
+use std::collections::BTreeSet;
+use std::sync::Arc;
+
 use alfonso_chat::chat_levels::Kind;
 use alfonso_chat::list::follow::{Screen, Sees, Target};
 use alfonso_chat::list::now::Now as Stands;
@@ -14,9 +17,9 @@ use alfonso_chat::transcript::{Key as ChatKey, NoFacts, moving_words};
 
 use crate::cards::{Near, Seen};
 use crate::events::{
-    Address, Aim, Detail, Level, Millis, Now, Number, Opens, PageId, Place, Window,
+    Address, Aim, Detail, Level, Millis, Now, Number, OfAWork, Opens, PageId, Place, Window,
 };
-use crate::facts::{Edge, Facts, Looking, Shows};
+use crate::facts::{Edge, Facts, Looking, Shows, Whose};
 use crate::known::Known;
 use crate::own::{self, Mine};
 use crate::rows::{Change, Key, List, Sources};
@@ -110,6 +113,11 @@ pub(crate) struct Off {
 
 pub(crate) struct Page {
     pub id: PageId,
+    /// The work whose transcript it is, if it's one. Such a page is only read: it has none of the person's messages, nothing of it is kept,
+    /// and it ends when it's left.
+    pub work: Option<OfAWork>,
+    /// The pieces of work that the app can show of its Fonso.
+    pub known_works: Arc<BTreeSet<String>>,
     detail: Detail,
     /// Where the chat is now.
     pub at: Option<Address>,
@@ -171,11 +179,25 @@ pub(crate) struct Page {
 }
 
 impl Page {
-    pub fn new(id: PageId, level: Level, aim: Aim, was_left: Option<LeftAs>) -> Self {
+    pub fn new(
+        id: PageId,
+        work: Option<OfAWork>,
+        level: Level,
+        aim: Aim,
+        was_left: Option<LeftAs>,
+    ) -> Self {
+        let whose = match &work {
+            Some(work) => Whose::Work {
+                title: work.title.clone(),
+            },
+            None => Whose::Fonso,
+        };
         let detail = level.view();
         let folds = was_left.as_ref().map(|left| left.folds.clone());
         let mut page = Self {
             id,
+            work,
+            known_works: Arc::default(),
             view: View::new(detail.clone()),
             takes_level: false,
             detail,
@@ -207,6 +229,7 @@ impl Page {
             at_end: false,
             has_opened: false,
             facts: Facts {
+                whose,
                 level,
                 ..Facts::default()
             },
@@ -214,6 +237,7 @@ impl Page {
             revision: 0,
             steers: None,
         };
+        page.list.is_only_read = page.work.is_some();
         page.fold_all(folds.unwrap_or_default());
         page
     }
@@ -231,6 +255,12 @@ impl Page {
 
     pub fn has(&self, chat: &ChatKey) -> bool {
         self.sheets().any(|sheet| sheet.key == *chat)
+    }
+
+    /// Whether it's a transcript whose computer isn't paired.
+    pub fn is_out_of_reach(&self) -> bool {
+        let is_paired = self.at.as_ref().is_some_and(|at| at.computer.is_some());
+        self.work.is_some() && !is_paired
     }
 
     /// The computer has said that nothing comes from the chat's program, and why, if it knows that.
@@ -383,6 +413,7 @@ impl Page {
             stands.map(|stands| moving_words(stands.running(), &stands.call_facts(&NoFacts)));
         self.list.set_doing(doing.unwrap_or_default());
         self.facts = Facts {
+            whose: self.facts.whose.clone(),
             level: self.facts.level,
             fonsos: self.facts.fonsos.clone(),
             ..facts
@@ -584,10 +615,7 @@ impl Page {
         let Some(sheet) = self.sheet.as_ref().filter(|sheet| !sheet.is_nowhere()) else {
             return Vec::new();
         };
-        let opens = match self.opens_now().map(|opens| opens.at) {
-            Some(Place::Row { key, .. }) => Some(key),
-            _ => self.opened_at.clone(),
-        };
+        let opens = self.first_row();
         let seen = Seen {
             page: &self.id,
             chat: &sheet.key,
@@ -600,6 +628,29 @@ impl Page {
         };
         self.near.looks_at(held);
         self.near.tells(seen, held, &mut self.list)
+    }
+
+    /// The row at the top of the page as long as the screen hasn't said what it shows. `None` for one that opens at its end.
+    fn first_row(&self) -> Option<Key> {
+        match self.opens_now().map(|opens| opens.at) {
+            Some(Place::Row { key, .. }) => Some(key),
+            _ => self.opened_at.clone(),
+        }
+    }
+
+    /// The questions that the rows on the screen name, those that are read first at the beginning.
+    pub fn questions_in_sight(&self) -> Vec<&str> {
+        let is_at_end = self.window.as_ref().map(|window| window.is_at_end);
+        let first_row = self.first_row();
+        let in_sight = (self.list).questions_in_sight(is_at_end, first_row.as_ref());
+        in_sight.collect()
+    }
+
+    /// The undelivered messages on the screen of which the list has only the beginning.
+    pub fn cut_in_sight(&self) -> Vec<&str> {
+        let is_at_end = self.window.as_ref().map(|window| window.is_at_end);
+        let first_row = self.first_row();
+        (self.list.cut_in_sight(is_at_end, first_row.as_ref())).collect()
     }
 
     /// Says who is named in the rows, if that has changed.

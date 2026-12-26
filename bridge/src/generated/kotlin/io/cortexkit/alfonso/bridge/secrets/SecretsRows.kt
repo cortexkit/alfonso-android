@@ -862,4 +862,6 @@ data class About(
     val keyPage: String?,
     /** The vault's own sentence for the place above the field, whole and word for word. */
     val note: String?,
+    /** Voice and media can't use this key until the person allows it on the computer. */
+    val mediaChoice: Boolean,
 )

@@ -389,13 +389,7 @@ fn each_recorded_answer_leads_to_its_step() {
                 continue;
             }
             A::Joins => {
-                assert_eq!(
-                    page,
-                    Page::Joining {
-                        no_connection: false
-                    },
-                    "{name}"
-                );
+                assert_eq!(page, Page::Joining { trouble: None }, "{name}");
                 joins(&actions);
                 continue;
             }

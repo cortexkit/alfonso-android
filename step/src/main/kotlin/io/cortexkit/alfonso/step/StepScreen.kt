@@ -1,5 +1,7 @@
 package io.cortexkit.alfonso.step
 
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -11,6 +13,9 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import io.cortexkit.alfonso.bridge.OnStep
 import io.cortexkit.alfonso.bridge.chat.CallState
 import io.cortexkit.alfonso.bridge.chat.Step
@@ -53,6 +58,9 @@ fun StepScreen(step: ShownStep?, around: AroundStep, does: (OnStep) -> Unit, goe
     // Each call begins at its beginning. The one that is running begins at its end, see `Following`.
     val about = "${step?.opening} ${its?.call}"
     val page = rememberPage(about)
+    // Long words are measured before they're shown, and for that somebody has to know how wide the sheet is.
+    var width by remember { mutableStateOf<Int?>(null) }
+    val wide = width?.let { with(LocalDensity.current) { it.toDp() } }
     val card = (its?.page as? DrawnPage.Card)?.pageCard
     var hasDetails by rememberSaveable(about) { mutableStateOf(false) }
     val isBehind = card != null && hasDetails
@@ -66,7 +74,7 @@ fun StepScreen(step: ShownStep?, around: AroundStep, does: (OnStep) -> Unit, goe
         step == null || comes -> null
         card == null || hasDetails -> key("plain") { plainPage(step, "$about plain", page, around, does, goes) }
         else -> key("card") {
-            makersPage(step, card, "$about card", page, around, does, goes) {
+            makersPage(step, card, wide, "$about card", page, around, does, goes) {
                 page.beginsAnew()
                 hasDetails = true
             }
@@ -74,6 +82,7 @@ fun StepScreen(step: ShownStep?, around: AroundStep, does: (OnStep) -> Unit, goe
     }
     ListSheet(
         { goes(ToStep.Close) }, if (its == null) say(R.string.details) else own(its.row.title), state = page,
+        above = { Spacer(Modifier.fillMaxWidth().onSizeChanged { width = it.width }) },
         top = { Top(its, if (isBehind) back else null) { goes(ToStep.Close) } },
         foot = { if (its != null) Arrows(its, does) },
         onBack = if (isBehind) back else null,

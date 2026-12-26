@@ -1354,8 +1354,8 @@ impl World {
             assert!(has_ended, "{message:?}\n{}", self.story());
         }
         assert_eq!(self.outbox.left_to_send(), None);
-        // Nothing is left of what has arrived.
-        self.run(40 * DAY);
+        // Nothing is left of what has arrived. The outbox keeps the bare id of a message that its chat lists as undelivered for 60 days.
+        self.run(70 * DAY);
         assert_eq!(self.outbox.wake_at(), None, "{}", self.story());
         assert_eq!(self.files.wake_at(), None, "{}", self.story());
         self.starts();

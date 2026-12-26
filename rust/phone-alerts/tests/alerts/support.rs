@@ -49,6 +49,10 @@ pub const SECOND: Signer = Signer {
     private: [0x33; 32],
     public: "7b0d47d93427f8311160781c7c733fd89f88970aef490d8aa0ee19a4cb8a1b14",
 };
+pub const LAPTOP_SIGNER: Signer = Signer {
+    private: PHONE_KEY,
+    public: PHONE,
+};
 
 impl Signer {
     pub fn id(&self) -> String {

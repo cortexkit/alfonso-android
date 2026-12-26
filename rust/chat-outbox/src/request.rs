@@ -121,6 +121,7 @@ pub(crate) fn take_back(number: RequestId, chat: &Address, id: &MessageId) -> Re
         service: "occipital",
         operation: "session.chat_take_back",
         params: params.to_string(),
+        first_try: None,
     }
 }
 
@@ -184,6 +185,7 @@ pub(crate) fn request(
         service,
         operation,
         params: Value::Object(params).to_string(),
+        first_try: None,
     }
 }
 

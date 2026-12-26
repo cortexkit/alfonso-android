@@ -8,7 +8,7 @@ use phone_chat::{Event, Failure, Number, Order, Service, refused};
 use phone_link::ComputerId;
 use phone_views::{ComputerKey, Millis};
 use phone_wire::operations::{self, Kind};
-use phone_wire::services::{AFT, ENTORHINAL, MAGIC_CONTEXT, OCCIPITAL};
+use phone_wire::services::{AFT, ENTORHINAL, MAGIC_CONTEXT, OCCIPITAL, PREFRONTAL};
 use serde_json::Value;
 
 use super::{ChatOrder, ChatRefusal, ChatReport};
@@ -146,6 +146,7 @@ fn call(service: Service, operation: &'static str, params: &Value) -> Call {
             Service::Occipital => OCCIPITAL,
             Service::CodeTools => AFT,
             Service::MagicContext => MAGIC_CONTEXT,
+            Service::Prefrontal => PREFRONTAL,
         },
         operation,
         params: params.to_string(),

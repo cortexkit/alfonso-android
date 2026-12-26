@@ -61,7 +61,7 @@ private val command = Text(TextId.Command, 1, 1, 1, 24, "tides count --each-day"
 private fun line(number: Long) = StepLine(number, "day $number: high water at ${number % 24}:${(number * 7 % 60).toString().padStart(2, '0')}, station old-harbour", 0, What.Plain)
 
 private fun step(title: String, state: CallState, first: First, output: Printing?, page: StepPage = StepPage.Plain, sign: Sign = Sign.Terminal, detail: String = "") = Step(
-    title, 12L to 14L, true, true, "bash", Call(sign, title, detail, false, false, state, false, false, null, if (state == CallState.Runs) "" else "0.2 s", System.currentTimeMillis() - 12_000, Form(Below.Nothing), null, title),
+    title, 12L to 14L, true, true, "bash", Call(sign, title, detail, false, false, state, false, unanswered = false, false, null, if (state == CallState.Runs) "" else "0.2 s", System.currentTimeMillis() - 12_000, Form(Below.Nothing), null, title),
     if (output?.from == Origin.Running) Whole.NotStored else Whole.Here, first, false, output, null, null, emptyList(), emptyList(), page, DetailState.None, emptyList<NamedFonso>(),
 )
 

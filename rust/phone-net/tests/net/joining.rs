@@ -717,7 +717,7 @@ fn a_long_silence_after_the_request_never_makes_a_second_one() {
         matches!(
             page,
             Page::Joining {
-                no_connection: true
+                trouble: Some(phone_join::Trouble::NoConnection)
             }
         )
     });

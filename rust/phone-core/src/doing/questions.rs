@@ -1,6 +1,6 @@
 //! The pages of questions. One is open at a time, but a page that was left lives on until everything of it has ended.
 
-use std::collections::{BTreeMap, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 use phone_question::{
     Action, Around, Computer, DecimalMark, Event, HalfWritten, KeptPhotos, Listed, NotSent, Offers,
@@ -640,6 +640,11 @@ impl Doing {
                 self.tell_question(id, Event::Around(around), now);
             }
         }
+    }
+
+    /// The questions that the person has just answered or dismissed here, as long as nobody knows what has come of it.
+    pub fn answering(&self) -> BTreeSet<QuestionId> {
+        self.taps.settling().cloned().collect()
     }
 
     /// The computer that has this question, by its page. For one that is over, no list says it any more.

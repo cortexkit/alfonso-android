@@ -6,13 +6,16 @@ use std::{
     sync::Arc,
 };
 
+use phone_permissions::{CannotRevokeAll, revoke_all_params};
+use phone_wire::services::{CINGULATE, PLEXUS};
+
 use crate::{
     draft::{AbilityWish, Change, Choosing, Draft, Fallen, Grant, Item, PluginWish, unticked_of},
-    events::{Came, Chat, Event, Fonso, InProject, Millis, Order, Place, Signs, Tab, Tap},
+    events::{Came, Chat, Event, Fonso, InProject, Millis, Order, Place, Read, Signs, Tab, Tap},
     facts::*,
     page::{AbilityNote, NotSaved, PluginNote, Said, Shown, Update},
-    reading::{AskId, News, Reading, What},
-    save::{Became, Detail, End, Request, Save, Step, StepId, Went},
+    reading::{A_LIST, AskId, News, Reading, What},
+    save::{Became, Detail, End, OffScope, Request, Save, Step, StepId, Went},
     sharing::{Sharing, SheetNames, SignSheet, Turned},
 };
 
@@ -74,6 +77,8 @@ pub(crate) struct Saving {
     is_reading_back: bool,
     /// The plugins that are to be turned on, until the person has answered the sheet for them. No step goes before that.
     sharing: Option<Sharing>,
+    /// The permissions list needed by the next step before revoking a shared permission.
+    revoke_read: Option<AskId>,
     /// `None` as soon as a step has gone.
     before: Option<Before>,
     /// Plugins that were updated after they were signed for. They are prepared anew when all other steps have ended.
@@ -498,6 +503,11 @@ impl Makeup {
     }
 
     fn heard(&mut self, id: AskId, came: &Came<'_>, now: Millis) {
+        if let Some(saving) = &mut self.saving
+            && saving.revoke_read.take_if(|asked| *asked == id).is_some()
+        {
+            return self.heard_for_revoke(came);
+        }
         if let Some(sharing) = self.sharing()
             && sharing.heard(id, came)
         {
@@ -1089,6 +1099,9 @@ impl Makeup {
             return self.goes_on();
         }
         saving.save.stop();
+        if saving.revoke_read.take().is_some() {
+            self.goes_on();
+        }
     }
 
     /// The app has left the front. A sheet can wait there, but a check of the person can't, and steps never begin unseen.
@@ -1216,6 +1229,38 @@ impl Makeup {
         }
     }
 
+    /// Sends the all-computers revoke or skips it without affecting later steps of the save.
+    fn heard_for_revoke(&mut self, came: &Came<'_>) {
+        let Some(saving) = &mut self.saving else {
+            return;
+        };
+        let Some(permission) = saving.save.to_locate() else {
+            return;
+        };
+        let found = match came {
+            Came::Answer(body) => revoke_all_params(PLEXUS, permission, body),
+            Came::NoAnswer | Came::Refused { .. } => Err(CannotRevokeAll::NotListed),
+        };
+        let error = found.as_ref().err().copied();
+        let Some(package) = saving.save.located(found.ok()) else {
+            return;
+        };
+        if let Some(error) = error {
+            saving.has_failed = true;
+            let note = match error {
+                CannotRevokeAll::NotListed => {
+                    self.plugin_ended(&package, false, Became::NotSent);
+                    return self.goes_on();
+                }
+                CannotRevokeAll::NotOffered => PluginNote::CannotRevokeAll,
+                CannotRevokeAll::UnclearTarget => PluginNote::UnclearRevokeTarget,
+            };
+            self.draft.plugins.remove(&package);
+            self.plugin_notes.insert(package, note);
+        }
+        self.goes_on();
+    }
+
     /// Two refusals of a signed permission aren't its end. Says whether this was one of them.
     fn has_a_way_on(&mut self, went: &Went, became: &Became) -> bool {
         let (Went::Other(step), Became::Refused { code, detail }) = (went, became) else {
@@ -1320,6 +1365,7 @@ impl Makeup {
             touched: BTreeSet::new(),
             is_reading_back: false,
             sharing: None,
+            revoke_read: None,
             before: Some(before),
             changed: Vec::new(),
             tries: 0,
@@ -1380,6 +1426,11 @@ impl Makeup {
             Some(Step::PluginOff {
                 package: wish.row.package.clone(),
                 permission: wish.row.permission.clone()?,
+                scope: if wish.row.is_shared {
+                    OffScope::Shared
+                } else {
+                    OffScope::Here
+                },
             })
         }));
 
@@ -1410,7 +1461,19 @@ impl Makeup {
         let Some(saving) = &mut self.saving else {
             return;
         };
-        if saving.sharing.is_some() || saving.is_waiting {
+        if saving.sharing.is_some() || saving.is_waiting || saving.revoke_read.is_some() {
+            return;
+        }
+        if saving.save.to_locate().is_some() {
+            let id = self.reading.lanes().number();
+            saving.revoke_read = Some(id);
+            self.orders.push(Order::Read(Read {
+                id,
+                service: CINGULATE,
+                operation: "permissions.list_all",
+                params: "{}".into(),
+                time: A_LIST,
+            }));
             return;
         }
         let id = StepId(self.last_step + 1);

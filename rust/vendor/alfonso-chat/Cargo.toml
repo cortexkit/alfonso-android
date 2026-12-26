@@ -8,6 +8,7 @@ publish = false
 
 [dependencies]
 chrono = { version = "0.4", default-features = false, features = ["clock"] }
+cortexkit-occipital-call-view = { path = "../occipital-call-view" }
 cortexkit-occipital-chat-list = { path = "../occipital-chat-list" }
 cortexkit-occipital-lang = { version = "=0.1.31" }
 cortexkit-occipital-registry = { version = "=0.1.11" }

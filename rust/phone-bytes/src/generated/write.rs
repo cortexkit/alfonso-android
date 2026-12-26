@@ -1382,9 +1382,13 @@ pub(crate) fn stage<'a>(to: &mut To<'a>, from: &phone_core::Stage) -> WIPOffset<
         phone_core::Stage::Starting => {
             args.variant = flat::StageVariant::Starting;
         }
-        phone_core::Stage::CantOpen(its_why) => {
+        phone_core::Stage::CantOpen {
+            why: its_why,
+            leaves: its_leaves,
+        } => {
             args.variant = flat::StageVariant::CantOpen;
             args.why = closed(its_why);
+            args.leaves = its_leaves.as_ref().map(|it| why_signed_out(it));
         }
         phone_core::Stage::SignedOut => {
             args.variant = flat::StageVariant::SignedOut;
@@ -1406,6 +1410,15 @@ pub(crate) fn closed(from: &phone_core::Closed) -> flat::Closed {
         phone_core::Closed::Full => flat::Closed::Full,
         phone_core::Closed::NewerApp => flat::Closed::NewerApp,
         phone_core::Closed::System => flat::Closed::System,
+    }
+}
+
+pub(crate) fn why_signed_out(from: &phone_core::WhySignedOut) -> flat::WhySignedOut {
+    match from {
+        phone_core::WhySignedOut::ByThePerson => flat::WhySignedOut::ByThePerson,
+        phone_core::WhySignedOut::StillListed => flat::WhySignedOut::StillListed,
+        phone_core::WhySignedOut::DeviceRemoved => flat::WhySignedOut::DeviceRemoved,
+        phone_core::WhySignedOut::AccountDeleted => flat::WhySignedOut::AccountDeleted,
     }
 }
 
@@ -1606,10 +1619,13 @@ pub(crate) fn in_join_page<'a>(
             };
         }
         phone_join::Page::Joining {
-            no_connection: its_no_connection,
+            trouble: its_trouble,
         } => {
             args.variant = flat::InJoinPageVariant::Joining;
-            args.no_connection = *its_no_connection;
+            args.trouble = match its_trouble {
+                Some(it) => Some(in_join_trouble(to, it)),
+                None => None,
+            };
         }
         phone_join::Page::WaitingForApproval {
             code: its_code,
@@ -1741,6 +1757,10 @@ pub(crate) fn in_join_trouble<'a>(
         phone_join::Trouble::NoConnection => {
             args.variant = flat::InJoinTroubleVariant::NoConnection;
         }
+        phone_join::Trouble::Proxy(its_why) => {
+            args.variant = flat::InJoinTroubleVariant::Proxy;
+            args.why = in_join_proxy_trouble(its_why);
+        }
         phone_join::Trouble::MaybeAccepted => {
             args.variant = flat::InJoinTroubleVariant::MaybeAccepted;
         }
@@ -1759,13 +1779,22 @@ pub(crate) fn in_join_trouble<'a>(
         }
         phone_join::Trouble::Refused(its_why) => {
             args.variant = flat::InJoinTroubleVariant::Refused;
-            args.why = Some(in_join_refusal(to, its_why));
+            args.refused_why = Some(in_join_refusal(to, its_why));
         }
         phone_join::Trouble::AppTooOld => {
             args.variant = flat::InJoinTroubleVariant::AppTooOld;
         }
     }
     flat::InJoinTrouble::create(to, &args)
+}
+
+pub(crate) fn in_join_proxy_trouble(from: &phone_join::ProxyTrouble) -> flat::InJoinProxyTrouble {
+    match from {
+        phone_join::ProxyTrouble::NoAnswer => flat::InJoinProxyTrouble::NoAnswer,
+        phone_join::ProxyTrouble::Refuses => flat::InJoinProxyTrouble::Refuses,
+        phone_join::ProxyTrouble::WantsSignIn => flat::InJoinProxyTrouble::WantsSignIn,
+        phone_join::ProxyTrouble::CannotBeUsed => flat::InJoinProxyTrouble::CannotBeUsed,
+    }
 }
 
 pub(crate) fn in_join_refusal<'a>(
@@ -2515,19 +2544,10 @@ pub(crate) fn account_trouble<'a>(
         }
         phone_core::AccountTrouble::Proxy(its_why) => {
             args.variant = flat::AccountTroubleVariant::Proxy;
-            args.why = proxy_trouble(its_why);
+            args.why = in_join_proxy_trouble(its_why);
         }
     }
     flat::AccountTrouble::create(to, &args)
-}
-
-pub(crate) fn proxy_trouble(from: &phone_core::ProxyTrouble) -> flat::ProxyTrouble {
-    match from {
-        phone_core::ProxyTrouble::NoAnswer => flat::ProxyTrouble::NoAnswer,
-        phone_core::ProxyTrouble::Refuses => flat::ProxyTrouble::Refuses,
-        phone_core::ProxyTrouble::WantsSignIn => flat::ProxyTrouble::WantsSignIn,
-        phone_core::ProxyTrouble::CannotBeUsed => flat::ProxyTrouble::CannotBeUsed,
-    }
 }
 
 pub(crate) fn signed_out<'a>(
@@ -2553,15 +2573,6 @@ pub(crate) fn signed_out<'a>(
         recordings: *its_recordings,
     };
     flat::SignedOut::create(to, &args)
-}
-
-pub(crate) fn why_signed_out(from: &phone_core::WhySignedOut) -> flat::WhySignedOut {
-    match from {
-        phone_core::WhySignedOut::ByThePerson => flat::WhySignedOut::ByThePerson,
-        phone_core::WhySignedOut::StillListed => flat::WhySignedOut::StillListed,
-        phone_core::WhySignedOut::DeviceRemoved => flat::WhySignedOut::DeviceRemoved,
-        phone_core::WhySignedOut::AccountDeleted => flat::WhySignedOut::AccountDeleted,
-    }
 }
 
 pub(crate) fn may_have_run<'a>(
@@ -2811,6 +2822,9 @@ pub(crate) fn vault_code<'a>(
         }
         phone_wire::VaultCode::PhoneAccessOff => {
             args.variant = flat::VaultCodeVariant::PhoneAccessOff;
+        }
+        phone_wire::VaultCode::SyncNotReady => {
+            args.variant = flat::VaultCodeVariant::SyncNotReady;
         }
         phone_wire::VaultCode::LocalProgramsDisabled => {
             args.variant = flat::VaultCodeVariant::LocalProgramsDisabled;
@@ -5279,6 +5293,24 @@ pub(crate) fn in_outbox_for_now<'a>(
             args.variant = flat::InOutboxForNowVariant::ModelList;
             args.model_list = in_outbox_model_list(its_model_list);
         }
+        chat_outbox::ForNow::VaultNotOpen => {
+            args.variant = flat::InOutboxForNowVariant::VaultNotOpen;
+        }
+        chat_outbox::ForNow::Restoring {
+            reason: its_reason,
+            path: its_path,
+        } => {
+            args.variant = flat::InOutboxForNowVariant::Restoring;
+            args.reason = in_outbox_not_back(its_reason);
+            args.path = match its_path {
+                Some(it) => Some(to.create_string(it)),
+                None => None,
+            };
+        }
+        chat_outbox::ForNow::ReplyPaused(its_by) => {
+            args.variant = flat::InOutboxForNowVariant::ReplyPaused;
+            args.by = Some(in_outbox_paused_by(to, its_by));
+        }
         chat_outbox::ForNow::Busy => {
             args.variant = flat::InOutboxForNowVariant::Busy;
         }
@@ -5295,6 +5327,48 @@ pub(crate) fn in_outbox_model_list(from: &chat_outbox::ModelList) -> flat::InOut
     }
 }
 
+pub(crate) fn in_outbox_not_back(from: &chat_outbox::NotBack) -> flat::InOutboxNotBack {
+    match from {
+        chat_outbox::NotBack::Underway => flat::InOutboxNotBack::Underway,
+        chat_outbox::NotBack::NeedsFolder => flat::InOutboxNotBack::NeedsFolder,
+        chat_outbox::NotBack::StillUsed => flat::InOutboxNotBack::StillUsed,
+        chat_outbox::NotBack::Failing => flat::InOutboxNotBack::Failing,
+        chat_outbox::NotBack::NeedsOwner => flat::InOutboxNotBack::NeedsOwner,
+    }
+}
+
+pub(crate) fn in_outbox_paused_by<'a>(
+    to: &mut To<'a>,
+    from: &chat_outbox::PausedBy,
+) -> WIPOffset<flat::InOutboxPausedBy<'a>> {
+    let mut args = flat::InOutboxPausedByArgs::default();
+    match from {
+        chat_outbox::PausedBy::SignIn => {
+            args.variant = flat::InOutboxPausedByVariant::SignIn;
+        }
+        chat_outbox::PausedBy::AccountLimit => {
+            args.variant = flat::InOutboxPausedByVariant::AccountLimit;
+        }
+        chat_outbox::PausedBy::SpendLimit => {
+            args.variant = flat::InOutboxPausedByVariant::SpendLimit;
+        }
+        chat_outbox::PausedBy::HeldTool => {
+            args.variant = flat::InOutboxPausedByVariant::HeldTool;
+        }
+        chat_outbox::PausedBy::Restart => {
+            args.variant = flat::InOutboxPausedByVariant::Restart;
+        }
+        chat_outbox::PausedBy::Other(its_word) => {
+            args.variant = flat::InOutboxPausedByVariant::Other;
+            args.word = match its_word {
+                Some(it) => Some(to.create_string(it)),
+                None => None,
+            };
+        }
+    }
+    flat::InOutboxPausedBy::create(to, &args)
+}
+
 pub(crate) fn in_outbox_awaits<'a>(
     to: &mut To<'a>,
     from: &chat_outbox::Awaits,
@@ -5305,6 +5379,7 @@ pub(crate) fn in_outbox_awaits<'a>(
         since: its_since,
         deadline: its_deadline,
         next: its_next,
+        without_end: its_without_end,
     } = from;
     let args = flat::InOutboxAwaitsArgs {
         party: Some(to.create_string(its_party)),
@@ -5312,8 +5387,29 @@ pub(crate) fn in_outbox_awaits<'a>(
         since: its_since.as_ref().map(|it| *it),
         deadline: its_deadline.as_ref().map(|it| *it),
         next: its_next.as_ref().map(|it| *it),
+        without_end: match its_without_end {
+            Some(it) => Some(in_outbox_without_end(to, it)),
+            None => None,
+        },
     };
     flat::InOutboxAwaits::create(to, &args)
+}
+
+pub(crate) fn in_outbox_without_end<'a>(
+    to: &mut To<'a>,
+    from: &chat_outbox::WithoutEnd,
+) -> WIPOffset<flat::InOutboxWithoutEnd<'a>> {
+    let mut args = flat::InOutboxWithoutEndArgs::default();
+    match from {
+        chat_outbox::WithoutEnd::Asleep => {
+            args.variant = flat::InOutboxWithoutEndVariant::Asleep;
+        }
+        chat_outbox::WithoutEnd::Refusal(its_by) => {
+            args.variant = flat::InOutboxWithoutEndVariant::Refusal;
+            args.by = Some(in_outbox_for_now(to, its_by));
+        }
+    }
+    flat::InOutboxWithoutEnd::create(to, &args)
 }
 
 pub(crate) fn in_outbox_why<'a>(
@@ -5372,6 +5468,23 @@ pub(crate) fn in_outbox_why<'a>(
                 None => None,
             };
         }
+        chat_outbox::Why::NotRestored {
+            reason: its_reason,
+            path: its_path,
+        } => {
+            args.variant = flat::InOutboxWhyVariant::NotRestored;
+            args.reason = in_outbox_not_back(its_reason);
+            args.path = match its_path {
+                Some(it) => Some(to.create_string(it)),
+                None => None,
+            };
+        }
+        chat_outbox::Why::NotBackedUp => {
+            args.variant = flat::InOutboxWhyVariant::NotBackedUp;
+        }
+        chat_outbox::Why::WasMoving => {
+            args.variant = flat::InOutboxWhyVariant::WasMoving;
+        }
         chat_outbox::Why::ModelGone {
             end: its_end,
             provider: its_provider,
@@ -5390,7 +5503,7 @@ pub(crate) fn in_outbox_why<'a>(
         }
         chat_outbox::Why::NotDelivered(its_reason) => {
             args.variant = flat::InOutboxWhyVariant::NotDelivered;
-            args.reason = match its_reason {
+            args.not_delivered_reason = match its_reason {
                 Some(it) => Some(to.create_string(it)),
                 None => None,
             };
@@ -7433,7 +7546,7 @@ pub(crate) fn in_question_leaves<'a>(
     } = from;
     let args = flat::InQuestionLeavesArgs {
         text: *its_text,
-        notes: *its_notes,
+        notes: Some(in_notes_count(to, its_notes)),
     };
     flat::InQuestionLeaves::create(to, &args)
 }
@@ -14682,6 +14795,7 @@ pub(crate) fn in_chat_call<'a>(
         cut_middle: its_cut_middle,
         state: its_state,
         failed: its_failed,
+        unanswered: its_unanswered,
         dropped: its_dropped,
         body: its_body,
         took: its_took,
@@ -14698,6 +14812,7 @@ pub(crate) fn in_chat_call<'a>(
         cut_middle: *its_cut_middle,
         state: Some(in_chat_call_state(to, its_state)),
         failed: *its_failed,
+        unanswered: *its_unanswered,
         dropped: *its_dropped,
         body: match its_body {
             Some(it) => Some(in_words_written(to, it)),
@@ -15324,12 +15439,17 @@ pub(crate) fn in_display_source<'a>(
 ) -> WIPOffset<flat::InDisplaySource<'a>> {
     let phone_display::Source {
         text: its_text,
+        written: its_written,
         kind: its_kind,
         folds: its_folds,
         left_out: its_left_out,
     } = from;
     let args = flat::InDisplaySourceArgs {
         text: Some(to.create_string(its_text)),
+        written: match its_written {
+            Some(it) => Some(in_words_written(to, (&**it))),
+            None => None,
+        },
         kind: Some(in_display_source_kind(to, its_kind)),
         folds: *its_folds,
         left_out: *its_left_out,
@@ -15483,23 +15603,23 @@ pub(crate) fn in_display_opens<'a>(
 ) -> WIPOffset<flat::InDisplayOpens<'a>> {
     let mut args = flat::InDisplayOpensArgs::default();
     match from {
-        phone_display::Opens::Question { id: its_id } => {
+        phone_display::Opens::Question(its_id) => {
             args.variant = flat::InDisplayOpensVariant::Question;
             args.id = Some(to.create_string(its_id));
         }
-        phone_display::Opens::Artifact { id: its_id } => {
+        phone_display::Opens::Artifact(its_id) => {
             args.variant = flat::InDisplayOpensVariant::Artifact;
             args.id = Some(to.create_string(its_id));
         }
-        phone_display::Opens::Work { id: its_id } => {
+        phone_display::Opens::Work(its_id) => {
             args.variant = flat::InDisplayOpensVariant::Work;
             args.id = Some(to.create_string(its_id));
         }
-        phone_display::Opens::Fonso { id: its_id } => {
+        phone_display::Opens::Fonso(its_id) => {
             args.variant = flat::InDisplayOpensVariant::Fonso;
             args.id = Some(to.create_string(its_id));
         }
-        phone_display::Opens::Shell { id: its_id } => {
+        phone_display::Opens::Shell(its_id) => {
             args.variant = flat::InDisplayOpensVariant::Shell;
             args.id = Some(to.create_string(its_id));
         }
@@ -16197,6 +16317,7 @@ pub(crate) fn in_chat_question<'a>(
 ) -> WIPOffset<flat::InChatQuestion<'a>> {
     let phone_chat::Question {
         id: its_id,
+        heading: its_heading,
         question: its_question,
         is_earlier: its_is_earlier,
         count: its_count,
@@ -16209,6 +16330,7 @@ pub(crate) fn in_chat_question<'a>(
             Some(it) => Some(to.create_string(it)),
             None => None,
         },
+        heading: Some(to.create_string(its_heading)),
         question: Some(to.create_string(its_question)),
         is_earlier: *its_is_earlier,
         count: match its_count {
@@ -16514,6 +16636,7 @@ pub(crate) fn in_chat_facts<'a>(
     from: &phone_chat::Facts,
 ) -> WIPOffset<flat::InChatFacts<'a>> {
     let phone_chat::Facts {
+        whose: its_whose,
         level: its_level,
         shows: its_shows,
         not_answering: its_not_answering,
@@ -16523,12 +16646,14 @@ pub(crate) fn in_chat_facts<'a>(
         below: its_below,
         works: its_works,
         thinks: its_thinks,
+        still_asleep: its_still_asleep,
         stops: its_stops,
         is_current: its_is_current,
         looking: its_looking,
         fonsos: its_fonsos,
     } = from;
     let args = flat::InChatFactsArgs {
+        whose: Some(in_chat_whose(to, its_whose)),
         level: in_chat_level(its_level),
         shows: Some(in_chat_shows(to, its_shows)),
         not_answering: *its_not_answering,
@@ -16538,6 +16663,7 @@ pub(crate) fn in_chat_facts<'a>(
         below: in_chat_edge(its_below),
         works: *its_works,
         thinks: *its_thinks,
+        still_asleep: *its_still_asleep,
         stops: match its_stops {
             Some(it) => Some(in_chat_stops(to, it)),
             None => None,
@@ -16553,6 +16679,23 @@ pub(crate) fn in_chat_facts<'a>(
         },
     };
     flat::InChatFacts::create(to, &args)
+}
+
+pub(crate) fn in_chat_whose<'a>(
+    to: &mut To<'a>,
+    from: &phone_chat::Whose,
+) -> WIPOffset<flat::InChatWhose<'a>> {
+    let mut args = flat::InChatWhoseArgs::default();
+    match from {
+        phone_chat::Whose::Fonso => {
+            args.variant = flat::InChatWhoseVariant::Fonso;
+        }
+        phone_chat::Whose::Work { title: its_title } => {
+            args.variant = flat::InChatWhoseVariant::Work;
+            args.title = Some(to.create_string(its_title));
+        }
+    }
+    flat::InChatWhose::create(to, &args)
 }
 
 pub(crate) fn in_chat_level(from: &phone_chat::Level) -> flat::InChatLevel {
@@ -16597,6 +16740,9 @@ pub(crate) fn in_chat_why<'a>(
 ) -> WIPOffset<flat::InChatWhy<'a>> {
     let mut args = flat::InChatWhyArgs::default();
     match from {
+        phone_chat::Why::NotPaired => {
+            args.variant = flat::InChatWhyVariant::NotPaired;
+        }
         phone_chat::Why::Private => {
             args.variant = flat::InChatWhyVariant::Private;
         }
@@ -16611,6 +16757,13 @@ pub(crate) fn in_chat_why<'a>(
         }
         phone_chat::Why::Unlocking => {
             args.variant = flat::InChatWhyVariant::Unlocking;
+        }
+        phone_chat::Why::Restoring(its_text) => {
+            args.variant = flat::InChatWhyVariant::Restoring;
+            args.text = Some(to.create_string(its_text));
+        }
+        phone_chat::Why::NotBackedUp => {
+            args.variant = flat::InChatWhyVariant::NotBackedUp;
         }
         phone_chat::Why::NoLongerKept => {
             args.variant = flat::InChatWhyVariant::NoLongerKept;
@@ -20016,6 +20169,15 @@ pub(crate) fn in_voice_why<'a>(
         }
         phone_voice::Why::NoEngineForThis => {
             args.variant = flat::InVoiceWhyVariant::NoEngineForThis;
+        }
+        phone_voice::Why::LanguageNotSupported {
+            language: its_language,
+        } => {
+            args.variant = flat::InVoiceWhyVariant::LanguageNotSupported;
+            args.language = match its_language {
+                Some(it) => Some(to.create_string(it)),
+                None => None,
+            };
         }
         phone_voice::Why::NotAnswering => {
             args.variant = flat::InVoiceWhyVariant::NotAnswering;
@@ -23670,6 +23832,15 @@ pub(crate) fn in_signins_not_done<'a>(
         phone_signins::NotDone::SyncNotReady => {
             args.variant = flat::InSigninsNotDoneVariant::SyncNotReady;
         }
+        phone_signins::NotDone::SyncDisabled {
+            message: its_message,
+        } => {
+            args.variant = flat::InSigninsNotDoneVariant::SyncDisabled;
+            args.message = match its_message {
+                Some(it) => Some(to.create_string(it)),
+                None => None,
+            };
+        }
         phone_signins::NotDone::ComputerTooOld => {
             args.variant = flat::InSigninsNotDoneVariant::ComputerTooOld;
         }
@@ -24730,6 +24901,15 @@ pub(crate) fn in_secrets_why<'a>(
         }
         phone_secrets::Why::SyncOff => {
             args.variant = flat::InSecretsWhyVariant::SyncOff;
+        }
+        phone_secrets::Why::SyncDisabled {
+            message: its_message,
+        } => {
+            args.variant = flat::InSecretsWhyVariant::SyncDisabled;
+            args.message = match its_message {
+                Some(it) => Some(to.create_string(it)),
+                None => None,
+            };
         }
         phone_secrets::Why::ComputerTooOld => {
             args.variant = flat::InSecretsWhyVariant::ComputerTooOld;
@@ -26132,6 +26312,7 @@ pub(crate) fn in_secrets_about<'a>(
         name: its_name,
         key_page: its_key_page,
         note: its_note,
+        media_choice: its_media_choice,
     } = from;
     let args = flat::InSecretsAboutArgs {
         name: Some(to.create_string(its_name)),
@@ -26143,6 +26324,7 @@ pub(crate) fn in_secrets_about<'a>(
             Some(it) => Some(to.create_string(it)),
             None => None,
         },
+        media_choice: *its_media_choice,
     };
     flat::InSecretsAbout::create(to, &args)
 }
@@ -29069,7 +29251,10 @@ pub(crate) fn in_hiring_form_page<'a>(
                 in_hiring_model_row(to, it)
             }))
         },
-        models_empty: its_models_empty.as_ref().map(|it| why_empty(it)),
+        models_empty: match its_models_empty {
+            Some(it) => Some(in_programs_models_why(to, it)),
+            None => None,
+        },
         model: match its_model {
             Some(it) => Some(to.create_string(it)),
             None => None,
@@ -29370,12 +29555,27 @@ pub(crate) fn in_hiring_model<'a>(
     flat::InHiringModel::create(to, &args)
 }
 
-pub(crate) fn why_empty(from: &phone_wire::WhyEmpty) -> flat::WhyEmpty {
+pub(crate) fn in_programs_models_why<'a>(
+    to: &mut To<'a>,
+    from: &phone_programs::ModelsWhy,
+) -> WIPOffset<flat::InProgramsModelsWhy<'a>> {
+    let mut args = flat::InProgramsModelsWhyArgs::default();
     match from {
-        phone_wire::WhyEmpty::Pending => flat::WhyEmpty::Pending,
-        phone_wire::WhyEmpty::NoLoginFits => flat::WhyEmpty::NoLoginFits,
-        phone_wire::WhyEmpty::SwitchedOff => flat::WhyEmpty::SwitchedOff,
+        phone_programs::ModelsWhy::Program(its_line) => {
+            args.variant = flat::InProgramsModelsWhyVariant::Program;
+            args.line = Some(in_programs_line(to, (&**its_line)));
+        }
+        phone_programs::ModelsWhy::Pending => {
+            args.variant = flat::InProgramsModelsWhyVariant::Pending;
+        }
+        phone_programs::ModelsWhy::NoLoginFits => {
+            args.variant = flat::InProgramsModelsWhyVariant::NoLoginFits;
+        }
+        phone_programs::ModelsWhy::SwitchedOff => {
+            args.variant = flat::InProgramsModelsWhyVariant::SwitchedOff;
+        }
     }
+    flat::InProgramsModelsWhy::create(to, &args)
 }
 
 pub(crate) fn in_hiring_not_yet(from: &phone_hiring::NotYet) -> flat::InHiringNotYet {
@@ -30772,7 +30972,7 @@ pub(crate) fn in_setup_model_list<'a>(
         }
         phone_setup::ModelList::NothingToChoose(its_why) => {
             args.variant = flat::InSetupModelListVariant::NothingToChoose;
-            args.why = why_empty(its_why);
+            args.why = Some(in_programs_models_why(to, its_why));
         }
         phone_setup::ModelList::Failed => {
             args.variant = flat::InSetupModelListVariant::Failed;
@@ -32149,6 +32349,10 @@ pub(crate) fn in_automations_standing<'a>(
         phone_automations::Standing::WaitsAfterMove => {
             args.variant = flat::InAutomationsStandingVariant::WaitsAfterMove;
         }
+        phone_automations::Standing::AfterMove { says: its_says } => {
+            args.variant = flat::InAutomationsStandingVariant::AfterMove;
+            args.says = Some(to.create_string((&its_says.0)));
+        }
         phone_automations::Standing::NotInstalled(its_decline) => {
             args.variant = flat::InAutomationsStandingVariant::NotInstalled;
             args.decline = in_automations_decline(its_decline);
@@ -33010,6 +33214,18 @@ pub(crate) fn in_automations_fires_on<'a>(
             args.minute = u32::from(*its_minute);
             args.zone = Some(to.create_string(its_zone));
         }
+        phone_automations::FiresOn::Weekly {
+            day: its_day,
+            hour: its_hour,
+            minute: its_minute,
+            zone: its_zone,
+        } => {
+            args.variant = flat::InAutomationsFiresOnVariant::Weekly;
+            args.day = in_automations_weekday(its_day);
+            args.hour = u32::from(*its_hour);
+            args.minute = u32::from(*its_minute);
+            args.zone = Some(to.create_string(its_zone));
+        }
         phone_automations::FiresOn::Every {
             seconds: its_seconds,
         } => {
@@ -33029,6 +33245,20 @@ pub(crate) fn in_automations_fires_on<'a>(
         }
     }
     flat::InAutomationsFiresOn::create(to, &args)
+}
+
+pub(crate) fn in_automations_weekday(
+    from: &phone_automations::Weekday,
+) -> flat::InAutomationsWeekday {
+    match from {
+        phone_automations::Weekday::Monday => flat::InAutomationsWeekday::Monday,
+        phone_automations::Weekday::Tuesday => flat::InAutomationsWeekday::Tuesday,
+        phone_automations::Weekday::Wednesday => flat::InAutomationsWeekday::Wednesday,
+        phone_automations::Weekday::Thursday => flat::InAutomationsWeekday::Thursday,
+        phone_automations::Weekday::Friday => flat::InAutomationsWeekday::Friday,
+        phone_automations::Weekday::Saturday => flat::InAutomationsWeekday::Saturday,
+        phone_automations::Weekday::Sunday => flat::InAutomationsWeekday::Sunday,
+    }
 }
 
 pub(crate) fn in_automations_key_needed<'a>(
@@ -35836,6 +36066,12 @@ pub(crate) fn in_makeup_plugin_note<'a>(
         phone_makeup::PluginNote::CantConfirm => {
             args.variant = flat::InMakeupPluginNoteVariant::CantConfirm;
         }
+        phone_makeup::PluginNote::CannotRevokeAll => {
+            args.variant = flat::InMakeupPluginNoteVariant::CannotRevokeAll;
+        }
+        phone_makeup::PluginNote::UnclearRevokeTarget => {
+            args.variant = flat::InMakeupPluginNoteVariant::UnclearRevokeTarget;
+        }
     }
     flat::InMakeupPluginNote::create(to, &args)
 }
@@ -38277,6 +38513,10 @@ pub(crate) fn in_quotas_why_no_reading<'a>(
         phone_quotas::WhyNoReading::SignInBroken => {
             args.variant = flat::InQuotasWhyNoReadingVariant::SignInBroken;
         }
+        phone_quotas::WhyNoReading::Says(its_text) => {
+            args.variant = flat::InQuotasWhyNoReadingVariant::Says;
+            args.text = Some(to.create_string(its_text));
+        }
         phone_quotas::WhyNoReading::Other(its_word) => {
             args.variant = flat::InQuotasWhyNoReadingVariant::Other;
             args.word = Some(to.create_string(its_word));
@@ -39086,7 +39326,7 @@ pub(crate) fn in_panel_empty<'a>(
         program: its_program,
     } = from;
     let args = flat::InPanelEmptyArgs {
-        why: why_empty(its_why),
+        why: Some(in_programs_models_why(to, its_why)),
         program: Some(to.create_string(its_program)),
     };
     flat::InPanelEmpty::create(to, &args)

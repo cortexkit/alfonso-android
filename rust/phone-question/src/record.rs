@@ -164,12 +164,7 @@ impl Record {
                 fonso: head.or_else(|| id("askerAgentID")),
                 session: text(&whole, "askerSessionID"),
             },
-            recipient: (whole.get("recipient"))
-                .filter(|its| its.is_object())
-                .map(|its| Recipient {
-                    fonso: text(its, "agentId").map(|id| id.as_str().into()),
-                    name: text(its, "name").map(Into::into),
-                }),
+            recipient: recipient(&whole),
             about: Arc::new(about(&whole, &asks)),
             proceeds_at: silence
                 .filter(is_waiting)
@@ -480,11 +475,51 @@ pub(crate) fn kept(mark: &Value) -> Option<Kept> {
     })
 }
 
-fn closed(whole: &Value, rounds: &[Round]) -> Option<Closed> {
-    let is_set = |names: &[&str]| {
-        let mut values = names.iter().filter_map(|name| whole.get(name));
-        values.any(|value| !value.is_null())
+/// The Fonso that has the question in the person's place.
+pub(crate) fn recipient(whole: &Value) -> Option<Recipient> {
+    let its = whole.get("recipient").filter(|its| its.is_object())?;
+    Some(Recipient {
+        fonso: text(its, "agentId").map(|id| id.as_str().into()),
+        name: text(its, "name").map(Into::into),
+    })
+}
+
+/// How a question ended, each with the moment. It's 0 when that can't be read.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) enum Ending {
+    Answered { at: Millis, is_delivered: bool },
+    Dismissed { at: Millis },
+    Canceled { at: Millis, why: Option<String> },
+    WentAhead { at: Millis },
+}
+
+/// `None` while the question is open.
+pub(crate) fn ending(whole: &Value) -> Option<Ending> {
+    let at = |names: &[&str]| {
+        let is_set = |name: &&&str| whole.get(**name).is_some_and(|value| !value.is_null());
+        let mut set = names.iter().filter(is_set).peekable();
+        set.peek()?;
+        Some(set.find_map(|name| self::whole(whole, name)).unwrap_or(0))
     };
+    let resolution = text(whole, "resolution");
+    let canceled = at(&["canceledAt"]);
+    // In this order: a question that has an answer was answered, whatever happened to it later.
+    if let Some(at) = at(&["answeredAt", "answeredAtMs"]) {
+        return Some(Ending::Answered {
+            at,
+            is_delivered: resolution.is_some() || canceled.is_some(),
+        });
+    }
+    if let Some(at) = canceled {
+        return Some(match resolution {
+            Some(word) if word == "dismissed" => Ending::Dismissed { at },
+            why => Ending::Canceled { at, why },
+        });
+    }
+    at(&["autoProceededAt"]).map(|at| Ending::WentAhead { at })
+}
+
+fn closed(whole: &Value, rounds: &[Round]) -> Option<Closed> {
     let answer = || text(whole, "answer").map(Arc::from);
     let recorded = || {
         if rounds.is_empty() {
@@ -493,24 +528,20 @@ fn closed(whole: &Value, rounds: &[Round]) -> Option<Closed> {
             Some(RecordedWhole::Rounds(rounds.into()))
         }
     };
-    let resolution = text(whole, "resolution");
-    // In this order: a question that has an answer was answered, whatever happened to it later.
-    if is_set(&["answeredAt", "answeredAtMs"]) {
-        return Some(Closed::Answered {
+    Some(match ending(whole)? {
+        Ending::Answered { is_delivered, .. } => Closed::Answered {
             whole: recorded(),
-            is_delivered: resolution.is_some() || is_set(&["canceledAt"]),
-        });
-    }
-    if is_set(&["canceledAt"]) {
-        return Some(match resolution.as_deref() {
-            // The service writes the note of a dismissal where an answer would stand.
-            Some("dismissed") => Closed::Dismissed { note: answer() },
-            Some("execution_completed") => Closed::Canceled(Canceled::WorkEnded),
-            None => Closed::Canceled(Canceled::Unsaid),
-            Some(other) => Closed::Canceled(Canceled::Other(other.into())),
-        });
-    }
-    is_set(&["autoProceededAt"]).then(|| Closed::WentAhead { whole: recorded() })
+            is_delivered,
+        },
+        // The service writes the note of a dismissal where an answer would stand.
+        Ending::Dismissed { .. } => Closed::Dismissed { note: answer() },
+        Ending::Canceled { why, .. } => Closed::Canceled(match why.as_deref() {
+            Some("execution_completed") => Canceled::WorkEnded,
+            None => Canceled::Unsaid,
+            Some(other) => Canceled::Other(other.into()),
+        }),
+        Ending::WentAhead { .. } => Closed::WentAhead { whole: recorded() },
+    })
 }
 
 /// The items of a member that is a list, or none.
@@ -541,8 +572,8 @@ pub(crate) fn whole(from: &Value, name: &str) -> Option<i64> {
     })
 }
 
-/// The whole record for a reading: `Ok(None)` if the computer says that there is no such question.
-pub(crate) fn read_answer(body: &[u8], mark: DecimalMark) -> Result<Option<Record>, ()> {
+/// The record in the answer to a reading, as it came: `Ok(None)` if the computer says that there is no such question.
+pub(crate) fn in_answer(body: &[u8]) -> Result<Option<&RawValue>, ()> {
     #[derive(serde::Deserialize)]
     struct Envelope<'a> {
         #[serde(borrow, default, deserialize_with = "present")]
@@ -558,9 +589,14 @@ pub(crate) fn read_answer(body: &[u8], mark: DecimalMark) -> Result<Option<Recor
     let raw = envelope
         .and_then(|envelope| envelope.result)
         .unwrap_or(whole);
-    if raw.get() == "null" {
+    Ok(Some(raw).filter(|raw| raw.get() != "null"))
+}
+
+/// The same with the whole record read.
+pub(crate) fn read_answer(body: &[u8], mark: DecimalMark) -> Result<Option<Record>, ()> {
+    let Some(raw) = in_answer(body)? else {
         return Ok(None);
-    }
+    };
     // Any object that names a question is one, however little else of it can be read. An error isn't.
     let record = Record::read(raw, mark).ok_or(())?;
     if record.id.is_none() {

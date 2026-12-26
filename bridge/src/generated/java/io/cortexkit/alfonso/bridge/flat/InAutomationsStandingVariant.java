@@ -9,16 +9,17 @@ public final class InAutomationsStandingVariant {
   public static final int TurnedOff = 1;
   public static final int Paused = 2;
   public static final int WaitsAfterMove = 3;
-  public static final int NotInstalled = 4;
-  public static final int WaitsForKey = 5;
-  public static final int WaitsForApproval = 6;
-  public static final int LastRunFailed = 7;
-  public static final int Waiting = 8;
-  public static final int Running = 9;
-  public static final int NeedsReconciling = 10;
-  public static final int Other = 11;
+  public static final int AfterMove = 4;
+  public static final int NotInstalled = 5;
+  public static final int WaitsForKey = 6;
+  public static final int WaitsForApproval = 7;
+  public static final int LastRunFailed = 8;
+  public static final int Waiting = 9;
+  public static final int Running = 10;
+  public static final int NeedsReconciling = 11;
+  public static final int Other = 12;
 
-  public static final String[] names = { "Removed", "TurnedOff", "Paused", "WaitsAfterMove", "NotInstalled", "WaitsForKey", "WaitsForApproval", "LastRunFailed", "Waiting", "Running", "NeedsReconciling", "Other", };
+  public static final String[] names = { "Removed", "TurnedOff", "Paused", "WaitsAfterMove", "AfterMove", "NotInstalled", "WaitsForKey", "WaitsForApproval", "LastRunFailed", "Waiting", "Running", "NeedsReconciling", "Other", };
 
   public static String name(int e) { return names[e]; }
 }

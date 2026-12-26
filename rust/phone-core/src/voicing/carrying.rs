@@ -3,6 +3,7 @@
 use std::collections::BTreeSet;
 
 use chat_outbox::{ComputerId, FonsoId, Now};
+use phone_feature::Offer;
 use phone_notes::Record as NotesRecord;
 use phone_store::{Draft, Error, Field, KeptNotes};
 use phone_views::ComputerKey;
@@ -303,7 +304,7 @@ impl Work {
             }
             _ => {
                 let chatting = self.chats.chatting.as_ref();
-                let fonso = chatting.and_then(|chatting| chatting.whose_is_open());
+                let fonso = chatting.and_then(|chatting| chatting.whose_is_open()?.fonso());
                 let field =
                     fonso.map(|its| OpenField::of(Field::Fonso(its.clone()), Some(its.clone())));
                 field.into_iter().collect()
@@ -335,9 +336,19 @@ impl Work {
             edition: open
                 .edition
                 .unwrap_or_else(|| self.fields.edition(&open.place)),
-            has_button: open.is_free && open.speaker().is_some() && !self.has_a_call(),
+            has_button: open.is_free
+                && open.speaker().is_some()
+                && !self.has_a_call()
+                && self.takes_speech(open.computer.as_ref()),
             strip,
         }
+    }
+
+    /// Whether what's said for a Fonso on this computer can become text, as far as anybody can say. Otherwise a button to speak would ask
+    /// Android for the microphone for nothing.
+    fn takes_speech(&self, computer: Option<&ComputerKey>) -> bool {
+        let offers = computer.and_then(|its| self.settled_offers.get(its));
+        offers.is_none_or(|its| its.all_of(&phone_voice::NEEDED) != Offer::No)
     }
 
     /// The recordings that aren't text yet and that go with this computer, or all of them.

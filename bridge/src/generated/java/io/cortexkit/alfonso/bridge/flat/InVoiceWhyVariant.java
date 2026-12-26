@@ -14,18 +14,19 @@ public final class InVoiceWhyVariant {
   public static final int WordListRefused = 6;
   public static final int NoEngine = 7;
   public static final int NoEngineForThis = 8;
-  public static final int NotAnswering = 9;
-  public static final int NotPaired = 10;
-  public static final int NotOffered = 11;
-  public static final int TakesLong = 12;
-  public static final int TooLarge = 13;
-  public static final int Damaged = 14;
-  public static final int FileGone = 15;
-  public static final int Ended = 16;
-  public static final int Unreadable = 17;
-  public static final int Refused = 18;
+  public static final int LanguageNotSupported = 9;
+  public static final int NotAnswering = 10;
+  public static final int NotPaired = 11;
+  public static final int NotOffered = 12;
+  public static final int TakesLong = 13;
+  public static final int TooLarge = 14;
+  public static final int Damaged = 15;
+  public static final int FileGone = 16;
+  public static final int Ended = 17;
+  public static final int Unreadable = 18;
+  public static final int Refused = 19;
 
-  public static final String[] names = { "NothingSaid", "SpendingLimit", "ModelListWithdrawn", "ModelListUnchecked", "ModelListMissing", "StaysOnDevices", "WordListRefused", "NoEngine", "NoEngineForThis", "NotAnswering", "NotPaired", "NotOffered", "TakesLong", "TooLarge", "Damaged", "FileGone", "Ended", "Unreadable", "Refused", };
+  public static final String[] names = { "NothingSaid", "SpendingLimit", "ModelListWithdrawn", "ModelListUnchecked", "ModelListMissing", "StaysOnDevices", "WordListRefused", "NoEngine", "NoEngineForThis", "LanguageNotSupported", "NotAnswering", "NotPaired", "NotOffered", "TakesLong", "TooLarge", "Damaged", "FileGone", "Ended", "Unreadable", "Refused", };
 
   public static String name(int e) { return names[e]; }
 }

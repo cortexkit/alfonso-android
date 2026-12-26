@@ -25,8 +25,8 @@ class ChunksTest {
 
     @Test
     fun `code is lines, and words aren't`() {
-        assertEquals(listOf(1L..2L), cards(codeOf(Shows.Source(Source("a\nb\n", SourceKind.Code(null), false, 0)))))
-        assertNull(codeOf(Shows.Source(Source("a\nb", SourceKind.Markdown, false, 0))))
+        assertEquals(listOf(1L..2L), cards(codeOf(Shows.Source(Source("a\nb\n", written = null, SourceKind.Code(null), false, 0)))))
+        assertNull(codeOf(Shows.Source(Source("a\nb", written = null, SourceKind.Markdown, false, 0))))
     }
 
     @Test
@@ -49,7 +49,7 @@ class ChunksTest {
 
     @Test
     fun `a text that folds because of a long sentence breaks its lines, and one with many lines doesn't`() {
-        fun root(text: String) = Plan.of(PageCard(listOf(PagesOfTools.part(Shows.Source(Source(text, SourceKind.Code(null), true, 0)))))).roots.single()
+        fun root(text: String) = Plan.of(PageCard(listOf(PagesOfTools.part(Shows.Source(Source(text, written = null, SourceKind.Code(null), true, 0)))))).roots.single()
         assertTrue(root("The gauge is wet. ".repeat(60)) is Root.OfWords)
         assertEquals(FOLDED, (root("a line\n".repeat(60)) as Root.OfLines).folded)
         assertNull("nothing to unfold", (root("a line\n".repeat(6)) as Root.OfLines).folded)
@@ -59,11 +59,11 @@ class ChunksTest {
     fun `Copy takes all of the next part, also when it's folded`() {
         val long = "a line\n".repeat(60)
         fun copied(copies: Copies?, vararg next: Shows) = Tree((listOf(Shows.Caption("Output", emptyList(), copies)) + next).map(PagesOfTools::part)).copiedBy(0)
-        val text = Shows.Source(Source(long, SourceKind.Code(null), true, 0))
-        assertEquals(long, copied(Copies.Below, text, Shows.Source(Source("other", SourceKind.Plain, false, 0))))
+        val text = Shows.Source(Source(long, written = null, SourceKind.Code(null), true, 0))
+        assertEquals(long, copied(Copies.Below, text, Shows.Source(Source("other", written = null, SourceKind.Plain, false, 0))))
         assertEquals("rain", copied(Copies.Text("rain"), text))
         assertNull(copied(null, text))
-        assertNull("nothing to take", copied(Copies.Below, Shows.Source(Source("", SourceKind.Plain, false, 9))))
+        assertNull("nothing to take", copied(Copies.Below, Shows.Source(Source("", written = null, SourceKind.Plain, false, 9))))
         assertNull(copied(Copies.Below))
     }
 

@@ -17,7 +17,7 @@ pub use when::{AskId, What};
 
 const SECOND: Millis = 1_000;
 /// Nobody waits longer for a list.
-const A_LIST: Millis = 20 * SECOND;
+pub(crate) const A_LIST: Millis = 20 * SECOND;
 /// The service may have to set up the source first, and then to list all of it. Its contract asks for so long.
 const CHOICES: Millis = 300 * SECOND;
 

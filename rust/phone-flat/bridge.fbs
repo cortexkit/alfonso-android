@@ -277,6 +277,13 @@ enum Closed : ubyte {
   System,
 }
 
+enum WhySignedOut : ubyte {
+  ByThePerson,
+  StillListed,
+  DeviceRemoved,
+  AccountDeleted,
+}
+
 enum ReachVariant : ubyte {
   Answering,
   Connecting,
@@ -367,12 +374,20 @@ enum InJoinTroubleVariant : ubyte {
   WayNotThere,
   DidntWork,
   NoConnection,
+  Proxy,
   MaybeAccepted,
   Interrupted,
   NoMailReachesIt,
   AddressHasAccount,
   Refused,
   AppTooOld,
+}
+
+enum InJoinProxyTrouble : ubyte {
+  NoAnswer,
+  Refuses,
+  WantsSignIn,
+  CannotBeUsed,
 }
 
 enum InJoinRefusalVariant : ubyte {
@@ -547,20 +562,6 @@ enum AccountTroubleVariant : ubyte {
   Proxy,
 }
 
-enum ProxyTrouble : ubyte {
-  NoAnswer,
-  Refuses,
-  WantsSignIn,
-  CannotBeUsed,
-}
-
-enum WhySignedOut : ubyte {
-  ByThePerson,
-  StillListed,
-  DeviceRemoved,
-  AccountDeleted,
-}
-
 enum NeedsKeyVariant : ubyte {
   Approval,
   Question,
@@ -599,6 +600,7 @@ enum VaultCodeVariant : ubyte {
   StoreError,
   NotFound,
   PhoneAccessOff,
+  SyncNotReady,
   LocalProgramsDisabled,
   HomeElsewhere,
   SetupIncomplete,
@@ -1013,6 +1015,9 @@ enum InOutboxForNowVariant : ubyte {
   NoAccountNow,
   AccountBusy,
   ModelList,
+  VaultNotOpen,
+  Restoring,
+  ReplyPaused,
   Busy,
 }
 
@@ -1021,6 +1026,28 @@ enum InOutboxModelList : ubyte {
   Unchecked,
   Replaced,
   Other,
+}
+
+enum InOutboxNotBack : ubyte {
+  Underway,
+  NeedsFolder,
+  StillUsed,
+  Failing,
+  NeedsOwner,
+}
+
+enum InOutboxPausedByVariant : ubyte {
+  SignIn,
+  AccountLimit,
+  SpendLimit,
+  HeldTool,
+  Restart,
+  Other,
+}
+
+enum InOutboxWithoutEndVariant : ubyte {
+  Asleep,
+  Refusal,
 }
 
 enum InOutboxWhyVariant : ubyte {
@@ -1035,6 +1062,9 @@ enum InOutboxWhyVariant : ubyte {
   NoAccount,
   NoProgram,
   NoFolder,
+  NotRestored,
+  NotBackedUp,
+  WasMoving,
   ModelGone,
   NotDelivered,
   HostRefused,
@@ -2701,6 +2731,11 @@ enum InWordsAddsVariant : ubyte {
   Rows,
 }
 
+enum InChatWhoseVariant : ubyte {
+  Fonso,
+  Work,
+}
+
 enum InChatLevel : ubyte {
   Conversation,
   Activity,
@@ -2717,11 +2752,14 @@ enum InChatShowsVariant : ubyte {
 }
 
 enum InChatWhyVariant : ubyte {
+  NotPaired,
   Private,
   Archived,
   LivesElsewhere,
   TooOld,
   Unlocking,
+  Restoring,
+  NotBackedUp,
   NoLongerKept,
   NotAllowed,
   ProgramIsOff,
@@ -3181,6 +3219,7 @@ enum InVoiceWhyVariant : ubyte {
   WordListRefused,
   NoEngine,
   NoEngineForThis,
+  LanguageNotSupported,
   NotAnswering,
   NotPaired,
   NotOffered,
@@ -3763,6 +3802,7 @@ enum InSigninsNotDoneVariant : ubyte {
   HomeElsewhere,
   ChooseVersionFirst,
   SyncNotReady,
+  SyncDisabled,
   ComputerTooOld,
   NeverShared,
   PairingNotRead,
@@ -3891,6 +3931,7 @@ enum InSecretsWhyVariant : ubyte {
   Declined,
   NotAnswered,
   SyncOff,
+  SyncDisabled,
   ComputerTooOld,
   NeverShared,
   PhoneNotListed,
@@ -4568,7 +4609,8 @@ enum PersonaSourceVariant : ubyte {
   Workspace,
 }
 
-enum WhyEmpty : ubyte {
+enum InProgramsModelsWhyVariant : ubyte {
+  Program,
   Pending,
   NoLoginFits,
   SwitchedOff,
@@ -4992,6 +5034,7 @@ enum InAutomationsStandingVariant : ubyte {
   TurnedOff,
   Paused,
   WaitsAfterMove,
+  AfterMove,
   NotInstalled,
   WaitsForKey,
   WaitsForApproval,
@@ -5110,9 +5153,20 @@ enum InAutomationsMakerVariant : ubyte {
 enum InAutomationsFiresOnVariant : ubyte {
   Once,
   Daily,
+  Weekly,
   Every,
   Event,
   AsItSays,
+}
+
+enum InAutomationsWeekday : ubyte {
+  Monday,
+  Tuesday,
+  Wednesday,
+  Thursday,
+  Friday,
+  Saturday,
+  Sunday,
 }
 
 enum InAutomationsKeptByVariant : ubyte {
@@ -5501,6 +5555,8 @@ enum InMakeupPluginNoteVariant : ubyte {
   HasChanged,
   OnlyHereNow,
   CantConfirm,
+  CannotRevokeAll,
+  UnclearRevokeTarget,
 }
 
 enum InMakeupAbilityNoteVariant : ubyte {
@@ -5776,6 +5832,7 @@ enum InQuotasWhyNoReadingVariant : ubyte {
   NoQuota,
   SignInRefused,
   SignInBroken,
+  Says,
   Other,
 }
 
@@ -6914,6 +6971,7 @@ enum OpenPageVariant : ubyte {
   Document,
   Card,
   Chat,
+  Transcript,
   Step,
   Search,
   Permissions,
@@ -6933,6 +6991,7 @@ enum OpenDocumentVariant : ubyte {
   Whole,
   QuestionWhole,
   RoomWhole,
+  SentWhole,
   ThreadWhole,
   Noted,
 }
@@ -7185,6 +7244,7 @@ enum OnDetailsVariant : ubyte {
   Older,
   Choose,
   Card,
+  Work,
 }
 
 enum InDetailsTab : ubyte {
@@ -8206,6 +8266,7 @@ table AppFacts {
 table Stage {
   variant: StageVariant;
   why: Closed;
+  leaves: WhySignedOut = null;
 }
 
 table PairedRow {
@@ -8244,7 +8305,6 @@ table InJoinPage {
   send_again_at: long;
   sending: bool;
   checking: bool;
-  no_connection: bool;
   code: string;
   since: long;
   stopping: InJoinStopping;
@@ -8270,8 +8330,9 @@ table InJoinTrouble {
   variant: InJoinTroubleVariant;
   minutes: uint;
   way: InJoinWay;
+  why: InJoinProxyTrouble;
   ways: [InJoinWay];
-  why: InJoinRefusal;
+  refused_why: InJoinRefusal;
 }
 
 table InJoinRefusal {
@@ -8431,7 +8492,7 @@ table LeavingStep {
 table AccountTrouble {
   variant: AccountTroubleVariant;
   older: Older;
-  why: ProxyTrouble;
+  why: InJoinProxyTrouble;
 }
 
 table SignedOut {
@@ -9091,6 +9152,14 @@ table InOutboxWaitsFor {
 table InOutboxForNow {
   variant: InOutboxForNowVariant;
   model_list: InOutboxModelList;
+  reason: InOutboxNotBack;
+  path: string;
+  by: InOutboxPausedBy;
+}
+
+table InOutboxPausedBy {
+  variant: InOutboxPausedByVariant;
+  word: string;
 }
 
 table InOutboxAwaits {
@@ -9099,6 +9168,12 @@ table InOutboxAwaits {
   since: long = null;
   deadline: long = null;
   next: long = null;
+  without_end: InOutboxWithoutEnd;
+}
+
+table InOutboxWithoutEnd {
+  variant: InOutboxWithoutEndVariant;
+  by: InOutboxForNow;
 }
 
 table InOutboxWhy {
@@ -9108,10 +9183,11 @@ table InOutboxWhy {
   harness: string;
   is_broken: bool;
   path: string;
+  reason: InOutboxNotBack;
   end: InOutboxModelEnd;
   provider: string;
   model: string;
-  reason: string;
+  not_delivered_reason: string;
   cause: string;
   deleted_at: long = null;
   size: InOutboxRequestTooLong;
@@ -9589,7 +9665,7 @@ table InQuestionOptionRow {
 
 table InQuestionLeaves {
   text: bool;
-  notes: uint;
+  notes: InNotesCount (required);
 }
 
 table InQuestionTextField {
@@ -11246,6 +11322,7 @@ table InChatCall {
   cut_middle: bool;
   state: InChatCallState (required);
   failed: bool;
+  unanswered: bool;
   dropped: bool;
   body: InWordsWritten;
   took: string (required);
@@ -11380,6 +11457,7 @@ table InDisplayText {
 
 table InDisplaySource {
   text: string (required);
+  written: InWordsWritten;
   kind: InDisplaySourceKind (required);
   folds: bool;
   left_out: uint;
@@ -11605,6 +11683,7 @@ table InChatVoiceCall {
 
 table InChatQuestion {
   id: string;
+  heading: string (required);
   question: string (required);
   is_earlier: bool;
   count: string;
@@ -11673,6 +11752,7 @@ table InWordsAdds {
 }
 
 table InChatFacts {
+  whose: InChatWhose (required);
   level: InChatLevel;
   shows: InChatShows (required);
   not_answering: bool;
@@ -11682,10 +11762,16 @@ table InChatFacts {
   below: InChatEdge;
   works: bool;
   thinks: bool;
+  still_asleep: bool;
   stops: InChatStops;
   is_current: bool;
   looking: InChatLooking;
   fonsos: [InChatNamedFonso];
+}
+
+table InChatWhose {
+  variant: InChatWhoseVariant;
+  title: string;
 }
 
 table InChatShows {
@@ -11695,6 +11781,7 @@ table InChatShows {
 
 table InChatWhy {
   variant: InChatWhyVariant;
+  text: string;
   name: string;
 }
 
@@ -12506,6 +12593,7 @@ table InVoiceFailure {
 table InVoiceWhy {
   variant: InVoiceWhyVariant;
   card: string;
+  language: string;
 }
 
 table InVoiceOffers {
@@ -13255,6 +13343,7 @@ table InSigninsChangeState {
 table InSigninsNotDone {
   variant: InSigninsNotDoneVariant;
   home: InSigninsHome;
+  message: string;
   code: string;
 }
 
@@ -13482,6 +13571,7 @@ table InSecretsWhy {
   variant: InSecretsWhyVariant;
   no_changes: InSecretsNoChanges;
   value_trouble: InSecretsValueTrouble;
+  message: string;
   text: string;
 }
 
@@ -13801,6 +13891,7 @@ table InSecretsAbout {
   name: string (required);
   key_page: string;
   note: string;
+  media_choice: bool;
 }
 
 table InFeaturesSecretsFonso {
@@ -14434,7 +14525,7 @@ table InHiringFormPage {
   reports_to: InHiringReportsTo;
   runners: [InHiringRunnerRow];
   models: [InHiringModelRow];
-  models_empty: WhyEmpty = null;
+  models_empty: InProgramsModelsWhy;
   model: string;
   creature: string (required);
   has_picture: bool;
@@ -14524,6 +14615,11 @@ table InHiringModel {
   name: string (required);
   note: string;
   only_by_hand: bool;
+}
+
+table InProgramsModelsWhy {
+  variant: InProgramsModelsWhyVariant;
+  line: InProgramsLine;
 }
 
 table InHiringHirePage {
@@ -14817,7 +14913,7 @@ table InSetupModelList {
   variant: InSetupModelListVariant;
   models: [InSetupModel];
   models_same: bool;
-  why: WhyEmpty;
+  why: InProgramsModelsWhy;
 }
 
 table InSetupMoveQuestion {
@@ -15112,6 +15208,7 @@ table InAutomationsStanding {
   variant: InAutomationsStandingVariant;
   fonso: string;
   by: string;
+  says: string;
   decline: InAutomationsDecline;
   word: string;
 }
@@ -15284,6 +15381,7 @@ table InAutomationsFiresOn {
   hour: uint;
   minute: uint;
   zone: string;
+  day: InAutomationsWeekday;
   seconds: ulong;
   module: string;
   name: string;
@@ -16494,6 +16592,7 @@ table InQuotasWhyStale {
 
 table InQuotasWhyNoReading {
   variant: InQuotasWhyNoReadingVariant;
+  text: string;
   word: string;
 }
 
@@ -16675,7 +16774,7 @@ table InPanelListIs {
 }
 
 table InPanelEmpty {
-  why: WhyEmpty;
+  why: InProgramsModelsWhy (required);
   program: string (required);
 }
 
@@ -18455,6 +18554,7 @@ table OpenPage {
   document: OpenDocument;
   card: InDevicesCardId;
   chat: OpenChat;
+  transcript: OpenTranscript;
   step: OpenStep;
   search_chat: ulong;
   form: PermissionsForm;
@@ -18486,6 +18586,7 @@ table OpenDocument {
   within: [uint];
   room: string;
   seq: ulong;
+  command: string;
   message: string;
   document: InNotesDocument;
 }
@@ -18516,6 +18617,14 @@ table InChatGoal {
   variant: InChatGoalVariant;
   message: string;
   key: string;
+}
+
+table OpenTranscript {
+  computer: string (required);
+  harness: string (required);
+  session: string (required);
+  title: string (required);
+  fonso: string (required);
 }
 
 table OpenStep {
@@ -18784,6 +18893,7 @@ table OnDetails {
   tab: InDetailsTab;
   kind: InDetailsWorkKind;
   work: InDetailsWorkKey;
+  id: string;
 }
 
 table OnRoom {

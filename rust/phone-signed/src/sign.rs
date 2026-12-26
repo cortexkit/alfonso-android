@@ -181,7 +181,7 @@ impl SignedCard {
                 (all.collect(), form)
             }
             What::Vault { set, duration, .. } => {
-                let (envelope, _) = secret_use(set, *duration, by, now)?;
+                let (envelope, _) = secret_use(set, *duration, by, self.made_at_ms, now)?;
                 let summary = json!({
                     "decision": "allow",
                     "duration": duration.as_str(),
@@ -197,7 +197,7 @@ impl SignedCard {
                 duration,
                 permissions,
             } => {
-                let (envelope, way) = secret_use(set, *duration, by, now)?;
+                let (envelope, way) = secret_use(set, *duration, by, self.made_at_ms, now)?;
                 let ids: Vec<String> = (set.statements().iter())
                     .map(|statement| statement.request_id().to_owned())
                     .collect();
@@ -226,7 +226,8 @@ impl SignedCard {
             }
             What::Access(statement) => {
                 let (names, way) = rules(statement).ok_or(CantSign::Form)?;
-                let window = Window::of(std::slice::from_ref(statement)).ok_or(CantSign::Form)?;
+                let window = Window::of(std::slice::from_ref(statement), self.made_at_ms)
+                    .ok_or(CantSign::Form)?;
                 let time = whole(window.time_for(now.ms))?;
                 let envelope = (Envelope::vault_access(statement, device(names, by)?, time))
                     .map_err(|_| CantSign::Form)?;
@@ -300,7 +301,7 @@ impl SignedCard {
             params,
             requests: Vec::new(),
             all_or_nothing: false,
-            window: Window::of(statements).ok_or(CantSign::Form)?,
+            window: Window::of(statements, self.made_at_ms).ok_or(CantSign::Form)?,
         })
     }
 }
@@ -363,11 +364,12 @@ fn secret_use(
     set: &StatementSet,
     duration: Duration,
     by: SignsAs<'_>,
+    card_made_at: Option<i64>,
     now: Now,
 ) -> Result<(Envelope, Way), CantSign> {
     let statements = set.statements();
     let (names, way) = rules(&statements[0]).ok_or(CantSign::Form)?;
-    let window = Window::of(statements).ok_or(CantSign::Form)?;
+    let window = Window::of(statements, card_made_at).ok_or(CantSign::Form)?;
     let time = whole(window.time_for(now.ms))?;
     let all: Vec<usize> = (0..statements.len()).collect();
     let envelope = Envelope::secret_use(set, &all, duration, device(names, by)?, time);

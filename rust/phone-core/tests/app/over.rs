@@ -132,7 +132,7 @@ impl World {
     }
 
     /// The names of the calls that the page of the chat has.
-    fn calls_on_the_page(&self) -> Vec<String> {
+    pub fn calls_on_the_page(&self) -> Vec<String> {
         let rows = self.screens.chat.iter().flat_map(|page| &page.rows);
         rows.filter_map(|row| match &row.says {
             Says::Call(call) => call.call.clone(),
@@ -141,7 +141,7 @@ impl World {
         .collect()
     }
 
-    fn opens_a_step(&mut self, call: &str) -> u64 {
+    pub fn opens_a_step(&mut self, call: &str) -> u64 {
         let step = OpenStep {
             chat: self.chat_number(),
             call: call.to_owned(),

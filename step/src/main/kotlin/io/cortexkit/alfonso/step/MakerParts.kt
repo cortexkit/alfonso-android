@@ -92,6 +92,7 @@ import io.cortexkit.alfonso.written.OpensWhat
 import io.cortexkit.alfonso.written.PeopleOf
 import io.cortexkit.alfonso.written.WordsLook
 import io.cortexkit.alfonso.written.WrittenWords
+import io.cortexkit.alfonso.written.plainWords
 
 /**
  * One part of a maker's page with all that is in it.
@@ -121,7 +122,7 @@ internal fun OfMakerPart(of: OfMaker, at: Int, isInside: Boolean) {
                 }
             }
         }
-        is Shows.Text -> OfText(shows.text)
+        is Shows.Text -> OfText(of, shows.text)
         is Shows.Words, Shows.Quote, Shows.Bullets, is Shows.Bullet -> OfWords(of, at)
         is Shows.Badge -> Badge(own(shows.text), shows.tone.shown())
         is Shows.Code -> Paragraph(own(shows.text), Letters.Code)
@@ -141,7 +142,7 @@ internal fun OfMakerPart(of: OfMaker, at: Int, isInside: Boolean) {
         is Shows.Elapsed -> elapsed(shows.began, shows.ended)?.let { Paragraph(it, Letters.Small) }
         is Shows.Table -> OfTable(of, shows.table)
         is Shows.Items -> OfItems(of, shows)
-        is Shows.Source -> OfSource(shows)
+        is Shows.Source -> OfSource(of, shows)
         is Shows.Changes, is Shows.Lines, is Shows.Matches, is Shows.Output -> codeOf(shows)?.let { CodeInside(of, "$at", it) }
         is Shows.Printing -> OfPrinting(of, inner)
         is Shows.Picture -> OfPicture(of, shows.name)
@@ -284,7 +285,7 @@ private fun ToolSign.shown(): Sign = when (this) {
 }
 
 @Composable
-private fun OfText(its: io.cortexkit.alfonso.bridge.display.Text) {
+private fun OfText(of: OfMaker, its: io.cortexkit.alfonso.bridge.display.Text) {
     val letters = when {
         its.font == Font.Mono -> Letters.Code
         its.font == Font.Serif -> Letters.Voice
@@ -294,26 +295,38 @@ private fun OfText(its: io.cortexkit.alfonso.bridge.display.Text) {
     }
     // The maker's limit counts lines of its text. A line that breaks here isn't cut in its middle.
     val most = its.mostLines
-    val words = remember(its) { if (most == null) its.source.text else its.source.text.lines().let { if (it.size > most) it.take(most.toInt()).joinToString("\n") + "…" else its.source.text } }
+    val written = its.source.written
+    // Finished words have letters of their own. Where the maker wants other ones, or only the first lines, the same words stand there without their marks.
+    if (written != null && letters == Letters.Body && its.tone == MakersTone.Plain && most == null) return Finished(of, written)
+    val words = remember(its) {
+        val all = written?.let(::plainWords) ?: its.source.text
+        if (most == null) all else all.lines().let { if (it.size > most) it.take(most.toInt()).joinToString("\n") + "…" else all }
+    }
     Paragraph(own(words), letters, its.tone.shown())
 }
 
 /** A text of which only the beginning is seen until somebody wants all of it, or some words. */
 @Composable
-private fun OfSource(shows: Shows.Source) {
+private fun OfSource(of: OfMaker, shows: Shows.Source) {
     val source = shows.source
     val short = remember(source) { if (source.folds) beginning(source.text) else null }
     var isOpen by rememberSaveable(source.text.hashCode()) { mutableStateOf(false) }
     val code = source.kind.let { it is io.cortexkit.alfonso.bridge.display.SourceKind.Code || it is io.cortexkit.alfonso.bridge.display.SourceKind.File }
     val words = if (short == null || isOpen) source.text else short
-    // Markdown stands here as it was written: only the core can make blocks of it, and it gives none for a card.
     Column {
         if (code) CardPiece(isFirst = true, isLast = true, Ground.Code, isInside = true) { Box(Modifier.padding(horizontal = 12.dp, vertical = 9.dp)) { Paragraph(own(words), Letters.Code) } }
-        else Paragraph(own(words), Letters.Body)
+        else if (source.written != null) {
+            // The beginning is plain, because it can end in the middle of a list or a table.
+            if (short == null || isOpen) Finished(of, source.written!!) else Paragraph(own(beginning(plainWords(source.written!!)) ?: words), Letters.Body)
+        } else Paragraph(own(words), Letters.Body)
         if (short != null && !isOpen) TextLink(say(R.string.history_show_all), { isOpen = true })
         StepWords.moreLines(source.leftOut)?.let { Paragraph(say(it), Letters.Small) }
     }
 }
+
+/** Words that the core has finished, inside of a card. */
+@Composable
+private fun Finished(of: OfMaker, words: Written) = WrittenWords(words, WordsLook.Body, OpensWhat.WebOnly, remember(of) { PeopleOf { of.face(it) } }, does = remember(of) { tapsIn(of) })
 
 /** Lines of code inside of a card. Their number is small there, or only their beginning is shown. */
 @Composable
@@ -374,7 +387,7 @@ private fun OfMaker.nameOf(id: String, unnamed: String): String {
     return fonso.name ?: unnamed
 }
 
-private fun OfMaker.face(id: String): FaceOf? = step.news.faces.find { (fonso, _) -> fonso.text == id }?.second?.shown()
+internal fun OfMaker.face(id: String): FaceOf? = step.news.faces.find { (fonso, _) -> fonso.text == id }?.second?.shown()
 
 /** What the next parts are, as above the output on the app's own page. */
 @Composable

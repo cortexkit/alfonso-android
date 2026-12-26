@@ -110,6 +110,11 @@ impl Details {
         })
     }
 
+    /// Everything that has a [card](Self::card) now, in no order.
+    pub fn works(&self) -> impl Iterator<Item = &WorkKey> {
+        self.top.keys().chain(self.copies.keys())
+    }
+
     /// One closed question, with its whole text and answer, or `None` if it isn't here any more.
     pub fn closed_ask(&self, id: &QuestionId) -> Option<Arc<ClosedAsk>> {
         self.asks.rows().find(|ask| ask.id == *id).cloned()

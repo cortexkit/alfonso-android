@@ -2,6 +2,7 @@
 package io.cortexkit.alfonso.bridge.display
 
 import io.cortexkit.alfonso.bridge.CardRow
+import io.cortexkit.alfonso.bridge.words.Written
 
 /** How high a row is: one line, and what is below it. It's known before the content is there. */
 data class Form(
@@ -514,6 +515,8 @@ enum class Size {
 data class Source(
     /** The text. */
     val text: String,
+    /** Finished Markdown, made from the visible text. Copy still takes [Source.text]. */
+    val written: Written?,
     /** What it is. */
     val kind: SourceKind,
     /** It's shown with its beginning only, until the person asks for all of it. */

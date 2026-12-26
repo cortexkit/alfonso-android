@@ -5,8 +5,8 @@ use std::sync::Arc;
 
 use phone_merge::{ComputerKey, FonsoId, QuestionId};
 use phone_pictures::{Creature, Fingerprint};
+use phone_programs::ModelsWhy;
 use phone_views::{Asker, ComputerName};
-use phone_wire::WhyEmpty;
 use zeroize::Zeroizing;
 
 use crate::hire::{HireFacts, HireNow, HirePage, HireRequest};
@@ -134,7 +134,7 @@ pub enum Event {
         /// Its models.
         models: Option<Vec<Model>>,
         /// Why the computer has none, if it said a reason this version knows. It counts only with an empty `models`.
-        why: Option<WhyEmpty>,
+        why: Option<ModelsWhy>,
     },
     /// The answer to [`Action::ReadMadeOf`]. `None` if there's none.
     MadeOf {
@@ -236,11 +236,9 @@ pub struct FormPage {
     pub runners: Vec<RunnerRow>,
     /// The models of the runner. Empty until they're known.
     pub models: Vec<ModelRow>,
-    /// Why the chosen runner has no models to choose from: still starting, no sign-in fits, or switched off. `None` when the
-    /// computer gives no reason this version knows, and then the page says what it says for any empty list. It's `Some` only while
-    /// `models` is empty and the chosen runner has a name in `runners`. The sentence stands on the screen; the computer's name is
-    /// [`computer`](Self::computer) and the program's name is the chosen `RunnerRow.runner`'s name.
-    pub models_empty: Option<WhyEmpty>,
+    /// Why the chosen runner has no models to choose from. A program line uses the same words and button as a sign-in that needs
+    /// it. For other reasons, the screen uses the name of the selected runner. `None` means there is no specific explanation.
+    pub models_empty: Option<ModelsWhy>,
     /// The model that is chosen: its name, or the word for it. It can be one that isn't in the list.
     pub model: Option<Arc<str>>,
     /// The creature.

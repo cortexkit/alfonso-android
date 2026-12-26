@@ -87,24 +87,26 @@ fun ApprovalCard(
  * An ask that is closed: what was asked, and the answer in a bubble at the side of the person.
  *
  * @param isAnswered a full green dot in place of an empty one. [outcome] says the same in words.
- * @param outcome "You answered · Yesterday 17:20".
+ * @param outcome "You answered · Yesterday 17:20". Null when the words above the question or the answer say it already.
+ * @param by who was asked, when it isn't clear: "Asked Ada".
  */
 @Composable
-fun ClosedAskCard(question: Words, answer: Words?, outcome: Words, isAnswered: Boolean, onTap: (() -> Unit)?) {
+fun ClosedAskCard(question: Words, answer: Words?, outcome: Words?, isAnswered: Boolean, onTap: (() -> Unit)?, by: Words? = null) {
     val look = LocalLook.current
     Column(
         Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp).fillMaxWidth().cardBack(look).opens(onTap)
             .padding(start = 15.dp, end = 15.dp, top = 14.dp, bottom = 12.dp),
     ) {
+        if (by != null) Text(by, TextLook.meta, look.colors.soft, Modifier.padding(bottom = 5.dp))
         Text(question, TextLook.questionInList, look.colors.ink)
         if (answer != null) {
             Box(Modifier.align(Alignment.End).padding(start = 36.dp, top = 10.dp, bottom = 2.dp).box(look.colors.chosen, 16.dp).padding(horizontal = 13.dp, vertical = 8.dp)) {
                 Text(answer, TextLook.second, look.colors.ink)
             }
         }
-        Row(Modifier.padding(top = 9.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-            Dot(if (isAnswered) Stands.Well else Stands.Off)
-            Text(outcome, TextLook.toolDetail, look.colors.soft, Modifier.weight(1f))
+        if (outcome != null || onTap != null) Row(Modifier.padding(top = 9.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+            if (outcome != null) Dot(if (isAnswered) Stands.Well else Stands.Off)
+            if (outcome != null) Text(outcome, TextLook.toolDetail, look.colors.soft, Modifier.weight(1f)) else Spacer(Modifier.weight(1f))
             if (onTap != null) Drawn(Sign.Arrow, 16.dp, look.colors.faint)
         }
     }

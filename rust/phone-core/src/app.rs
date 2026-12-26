@@ -10,7 +10,7 @@ use phone_views::{ComputerKey, ComputerName, NeedsKey, Reach};
 use phone_wire::parts::Part;
 
 use crate::driver::AccountTrouble;
-use crate::joining::{LeavingFacts, SignedOut};
+use crate::joining::{LeavingFacts, SignedOut, WhySignedOut};
 use crate::kotlin::{Batch, Computers, Content, Membership, View};
 use crate::pages::{MayHaveRun, Waits};
 
@@ -148,7 +148,12 @@ pub enum Stage {
     /// The store isn't open yet, so no page can say anything. After an update of the app this can take a minute.
     Starting,
     /// What the phone has kept can't be opened. "Try again" is [`Kind::KeysAgain`](crate::Kind::KeysAgain).
-    CantOpen(Closed),
+    CantOpen {
+        /// Why the store can't be opened or replaced.
+        why: Closed,
+        /// Why the phone is signing out, if it was trying to replace the store.
+        leaves: Option<WhySignedOut>,
+    },
     /// The phone belongs to no account.
     SignedOut,
     /// It belongs to an account and is paired with no computer.

@@ -346,6 +346,19 @@ pub(crate) fn read_answer(
             (members.object("error")).ok_or_else(|| Unexpected::new("`error` isn't an object"))?;
         let code =
             (error.text("code")).ok_or_else(|| Unexpected::new("an error without a code"))?;
+        if phone_wire::vault_sync_is_off(
+            &code,
+            error.text("class").as_deref(),
+            error.text("reason").as_deref(),
+        ) {
+            let message = error
+                .text("message")
+                .as_deref()
+                .and_then(phone_wire::vault_sentence);
+            return Ok(Said::No(NotDone::SyncDisabled {
+                message: message.map(Into::into),
+            }));
+        }
         let detail = error.object("detail");
         let member = detail.and_then(|detail| detail.id("home_computer"));
         let member = member.as_deref().filter(|member| is_member(member));

@@ -75,6 +75,11 @@ pub enum Why {
     NotAnswered,
     /// The computer doesn't share its secrets with the others at the moment.
     SyncOff,
+    /// Sharing is switched off. Say the vault's plain text, if it gave one, and don't offer to try again.
+    SyncDisabled {
+        /// The vault's sentence, without control characters or markup interpretation.
+        message: Option<Arc<str>>,
+    },
     /// A newer CortexKit on another computer has changed the secret in a way that this one can't read. It needs an update.
     ComputerTooOld,
     /// The computers never share something of this kind, so it can't be kept on one of them or shared again.
@@ -117,6 +122,9 @@ impl Why {
             "sync_conflict_unresolved" => Self::DifferentVersions,
             "approval_declined" => Self::Declined,
             "approval_unavailable" => Self::NotAnswered,
+            "sync_not_ready" if refusal.sync_is_off => Self::SyncDisabled {
+                message: refusal.message.as_deref().map(Into::into),
+            },
             "sync_not_ready" => Self::SyncOff,
             "sync_update_needed" => Self::ComputerTooOld,
             "this_computer_only_not_applicable" => Self::NeverShared,

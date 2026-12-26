@@ -295,48 +295,16 @@ const ANSWERS: &[(&str, &str)] = &[
     ("notice-app-v1/notice-app.json#samples#16", "gone: done"),
     ("notice-app-v1/notice-app.json#samples#17", "gone: done"),
     (
-        "phone-commands-v1/08-run-flush-stale.json",
+        "phone-commands-v4/08-run-flush-stale.json",
         "refused: preview_stale",
     ),
     (
-        "phone-commands-v1/11-run-flush-scheduled.json",
+        "phone-commands-v4/11-run-flush-scheduled.json",
         "done: Ran(Scheduled)",
     ),
     (
-        "phone-commands-v1/12-run-flush-repeat.json",
+        "phone-commands-v4/12-run-flush-repeat.json",
         "done: Ran(Scheduled)",
-    ),
-    (
-        "phone-commands-v2/08-run-flush-stale.json",
-        "refused: preview_stale",
-    ),
-    (
-        "phone-commands-v2/11-run-flush-scheduled.json",
-        "done: Ran(Scheduled)",
-    ),
-    (
-        "phone-commands-v2/12-run-flush-repeat.json",
-        "done: Ran(Scheduled)",
-    ),
-    (
-        "phone-reader-stop-held-v1/61-held-stop.json",
-        "done: Stopped(was_running: true)",
-    ),
-    (
-        "phone-reader-stop-v1/53-stop.json",
-        "done: Stopped(was_running: true)",
-    ),
-    (
-        "phone-reader-stop-v1/54-stop-repeat.json",
-        "done: Stopped(was_running: true)",
-    ),
-    (
-        "phone-reader-stop-v1/55-stop-unknown-run.json",
-        "done: Stopped(was_running: false)",
-    ),
-    (
-        "phone-reader-stop-v1/56-stop-broca.refusal.json",
-        "refused: unsupported",
     ),
     (
         "push-auth-v1/sender-key-ack-unknown.json",
@@ -641,6 +609,23 @@ const ANSWERS: &[(&str, &str)] = &[
         "refused: runner_head_not_runner_head",
     ),
     ("runner-head-flush-v1/unchanged.json", "done"),
+    (
+        "stop-answers/1-stop.json",
+        "done: Stopped(was_running: true)",
+    ),
+    (
+        "stop-answers/2-stop-repeat.json",
+        "done: Stopped(was_running: true)",
+    ),
+    (
+        "stop-answers/3-stop-unknown-run.json",
+        "done: Stopped(was_running: false)",
+    ),
+    ("stop-answers/4-stop-refused.json", "refused: unsupported"),
+    (
+        "stop-answers/5-stop-held.json",
+        "done: Stopped(was_running: true)",
+    ),
 ];
 
 /// What a tap finds in the answer to its look, after its first send was lost.

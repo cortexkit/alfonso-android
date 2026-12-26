@@ -8,6 +8,7 @@ import io.cortexkit.alfonso.bridge.documents.Page
 import io.cortexkit.alfonso.bridge.documents.Small
 import io.cortexkit.alfonso.bridge.documents.Window
 import io.cortexkit.alfonso.bridge.notes.Document
+import io.cortexkit.alfonso.bridge.outbox.MessageId
 import io.cortexkit.alfonso.bridge.question.Attachment
 import io.cortexkit.alfonso.bridge.question.QuestionText
 import io.cortexkit.alfonso.bridge.shells.Copied
@@ -137,6 +138,18 @@ sealed interface OpenDocument {
         val within: List<Long>,
     ) : OpenDocument {
         override fun toString() = "RoomWhole(..)"
+    }
+
+    /** A long block or a diagram from a post still in the outbox. The open copy survives its arrival. */
+    data class SentWhole(
+        /** The command that sent the post, as the waiting row names it. */
+        val command: MessageId,
+        /** The number of the block. */
+        val block: Long,
+        /** The way to a nested block, as in [Change][io.cortexkit.alfonso.bridge.words.Change]. */
+        val within: List<Long>,
+    ) : OpenDocument {
+        override fun toString() = "SentWhole(..)"
     }
 
     /** A long block or a diagram from a message still on the conversation page. */

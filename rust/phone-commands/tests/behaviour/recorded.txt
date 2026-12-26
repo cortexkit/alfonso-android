@@ -1,127 +1,20 @@
-== phone-commands-v1/01-details-broca.json
+== phone-commands-v4/01-details-broca.json
 asks for the list of "broca"
 
-== phone-commands-v1/02-details-opencode2.json
+== phone-commands-v4/02-details-opencode2.json
 asks for the list of "thalamus-harness"
 
-== phone-commands-v1/03-details-pi.json
+== phone-commands-v4/03-details-pi.json
 asks for the list of "thalamus-harness"
 
-== phone-commands-v1/04-details-opencode1.json
+== phone-commands-v4/04-details-opencode1.json
 no commands
 
-== phone-commands-v1/05-list-opencode2.json
+== phone-commands-v4/05-list-opencode2.json
 list: Flush context [magic-context/flush]
 list: Context status [magic-context/status]
 
-== phone-commands-v1/06-preview-flush.json
-card: Flush context
-  preview: IsThere
-  can't run: Some("queued_in_recent_tail")
-  run: HowPressed { is_held: true, is_checked: false }, on: false
-
-== phone-commands-v1/07-preview-status.json
-card: Context status
-  preview: IsThere
-  effect: Summaries are idle
-  Context share: 32%
-  Rebuild threshold: 75%
-  Queued drops: 0 parts
-  Unsummarized: 96 messages
-  table: Value
-    Context now: about 280k tokens
-    Queued tokens: none
-    Held in recent tail: 94 parts
-    History: 440 summaries
-    Summaries: Ready (Success)
-    Applied view: 28 views
-    Project memories: 475 memories
-  no run
-
-== phone-commands-v1/08-run-flush-stale.json
-card: Flush context
-  preview: Reads
-  run: HowPressed { is_held: true, is_checked: false }, on: false
-  notice: NothingRan(Stale)
-
-== phone-commands-v1/09-unknown-module.json
-card: Flush context
-  preview: Failed
-  run: HowPressed { is_held: true, is_checked: false }, on: false
-
-== phone-commands-v1/10-preview-flush-available.json
-card: Flush context
-  preview: IsThere
-  effect: Lands queued drops and cleanup in one rebuild
-  Queued drops: 125 parts
-  Drops remove: about 115k tokens
-  Cleanup removes: about 6.7k tokens
-  Rewrites once: about 194k tokens
-  figure: Context after: 28%, was Some("42%")
-  run: HowPressed { is_held: true, is_checked: false }, on: true
-
-== phone-commands-v1/11-run-flush-scheduled.json
-end: Scheduled of Flush context
-  Parts dropped: 125 parts
-  Tokens removed: about 121k tokens
-  Prompt after: about 246k tokens
-  View: 26 views
-
-== phone-commands-v1/12-run-flush-repeat.json
-end: Scheduled of Flush context
-  Parts dropped: 125 parts
-  Tokens removed: about 121k tokens
-  Prompt after: about 246k tokens
-  View: 26 views
-
-== phone-commands-v1/phone-01-details.json
-asks for the list of "thalamus-harness"
-
-== phone-commands-v1/phone-02-list.json
-list: Flush context [magic-context/flush]
-list: Context status [magic-context/status]
-
-== phone-commands-v1/phone-03-preview-flush.json
-card: Flush context
-  preview: IsThere
-  can't run: Some("queued_in_recent_tail")
-  run: HowPressed { is_held: true, is_checked: false }, on: false
-
-== phone-commands-v1/phone-04-preview-status.json
-card: Context status
-  preview: IsThere
-  effect: Summaries are idle
-  Context share: 32%
-  Rebuild threshold: 75%
-  Queued drops: 0 parts
-  Unsummarized: 96 messages
-  table: Value
-    Context now: about 280k tokens
-    Queued tokens: none
-    Held in recent tail: 94 parts
-    History: 440 summaries
-    Summaries: Ready (Success)
-    Applied view: 28 views
-    Project memories: 475 memories
-  no run
-
-== phone-commands-v2/01-details-broca.json
-asks for the list of "broca"
-
-== phone-commands-v2/02-details-opencode2.json
-asks for the list of "thalamus-harness"
-
-== phone-commands-v2/03-details-pi.json
-asks for the list of "thalamus-harness"
-
-== phone-commands-v2/04-details-opencode1.json
-no commands
-
-== phone-commands-v2/05-list-opencode2.json
-list: Flush context [magic-context/flush]
-list: Context status [magic-context/status]
-
-== phone-commands-v2/06-preview-flush.json
+== phone-commands-v4/06-preview-flush.json
 card: Flush context
   preview: IsThere
   effect: Lands queued drops and cleanup in one rebuild
@@ -132,7 +25,7 @@ card: Flush context
   figure: Context after: 35%, was Some("46%")
   run: HowPressed { is_held: true, is_checked: false }, on: true
 
-== phone-commands-v2/07-preview-status.json
+== phone-commands-v4/07-preview-status.json
 card: Context status
   preview: IsThere
   effect: Summaries are idle
@@ -150,18 +43,18 @@ card: Context status
     Project memories: 475 memories
   no run
 
-== phone-commands-v2/08-run-flush-stale.json
+== phone-commands-v4/08-run-flush-stale.json
 card: Flush context
   preview: Reads
   run: HowPressed { is_held: true, is_checked: false }, on: false
   notice: NothingRan(Stale)
 
-== phone-commands-v2/09-unknown-module.json
+== phone-commands-v4/09-unknown-module.json
 card: Flush context
   preview: Failed
   run: HowPressed { is_held: true, is_checked: false }, on: false
 
-== phone-commands-v2/10-preview-flush-available.json
+== phone-commands-v4/10-preview-flush-available.json
 card: Flush context
   preview: IsThere
   effect: Lands queued drops and cleanup in one rebuild
@@ -172,31 +65,37 @@ card: Flush context
   figure: Context after: 27%, was Some("35%")
   run: HowPressed { is_held: true, is_checked: false }, on: true
 
-== phone-commands-v2/11-run-flush-scheduled.json
+== phone-commands-v4/11-run-flush-scheduled.json
 end: Scheduled of Flush context
   Parts dropped: 97 parts
   Tokens removed: about 72k tokens
   Prompt after: about 234k tokens
 
-== phone-commands-v2/12-run-flush-repeat.json
+== phone-commands-v4/12-run-flush-repeat.json
 end: Scheduled of Flush context
   Parts dropped: 97 parts
   Tokens removed: about 72k tokens
   Prompt after: about 234k tokens
 
-== phone-commands-v3/01-list-opencode2.json
+== phone-commands-v4/13-preview-flush-unavailable.json
+card: Flush context
+  preview: IsThere
+  can't run: Some("queued_in_recent_tail")
+  run: HowPressed { is_held: true, is_checked: false }, on: false
+
+== phone-commands-v4/14-list-opencode2.json
 list: AFT status [aft/status]
 list: Flush context [magic-context/flush]
 list: Context status [magic-context/status]
 list: Summarize history [magic-context/wrapup]
 
-== phone-commands-v3/02-list-broca.json
+== phone-commands-v4/15-list-broca.json
 list: AFT status [aft/status]
 list: Flush context [magic-context/flush]
 list: Context status [magic-context/status]
 list: Summarize history [magic-context/wrapup]
 
-== phone-commands-v3/03-preview-aft-status-opencode2.json
+== phone-commands-v4/16-preview-aft-status-opencode2.json
 card: AFT status
   preview: IsThere
   effect: Search ready; code map ready
@@ -211,7 +110,7 @@ card: AFT status
     Meaning search: Off | Unavailable
   no run
 
-== phone-commands-v3/04-preview-aft-status-broca.json
+== phone-commands-v4/17-preview-aft-status-broca.json
 card: AFT status
   preview: IsThere
   effect: Search ready; code map ready
@@ -226,13 +125,13 @@ card: AFT status
     Meaning search: Off | Unavailable
   no run
 
-== phone-commands-v3/05-preview-aft-status-not-bound.json
+== phone-commands-v4/18-preview-aft-status-not-bound.json
 card: AFT status
   preview: IsThere
   can't run: Some("not_bound")
   no run
 
-== phone-commands-v3/06-preview-wrapup-opencode2.json
+== phone-commands-v4/19-preview-wrapup-opencode2.json
 card: Summarize history
   value Keep the newest N messages: Number("20")
   preview: IsThere
@@ -243,7 +142,7 @@ card: Summarize history
   Summarizer: Ready (Success)
   run: HowPressed { is_held: true, is_checked: false }, on: true
 
-== phone-commands-v3/07-preview-wrapup-not-managed.json
+== phone-commands-v4/20-preview-wrapup-not-managed.json
 card: Summarize history
   value Keep the newest N messages: Number("20")
   preview: IsThere

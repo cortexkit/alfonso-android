@@ -208,6 +208,8 @@ pub enum NotOpened {
     File(Error),
     /// No paired computer has the key that it names.
     UnknownSender,
+    /// The key ID belonged to a computer that was removed.
+    RemovedSender,
     /// It's sealed with a secret that this phone doesn't have. The computer hears of that with the next acknowledgement, and seals
     /// without one until the two have met again.
     NoSecret,
@@ -709,7 +711,8 @@ impl Alerts {
     /// Forgets every computer that isn't among these, as [`forget_computer`](Self::forget_computer) does. To be said at each start:
     /// the app may have ended between the end of a pairing and this file.
     ///
-    /// `paired` has all computers that are paired, each with the number of its pairing. When this file knows a higher number of one
+    /// `paired` has all computers that are paired, each with the number of its pairing. Use only a successfully read membership,
+    /// never a list of reachable computers. When this file knows a higher number of one
     /// of them, it belongs to an earlier `sent.db`, and is deleted. See [`delete_everything`](Self::delete_everything) for why.
     pub fn forget_others(&self, paired: &[(ComputerKey, i64)]) -> Result<Vec<Gone>, Error> {
         let known = self.store.pairings()?;
@@ -725,6 +728,7 @@ impl Alerts {
             self.delete_everything()?;
             return Ok(Vec::new());
         }
+        self.store.clear_removed_senders(paired)?;
         let mut gone = Vec::new();
         for (computer, pairing, is_over) in known {
             if !is_over && now(&computer).is_none() {

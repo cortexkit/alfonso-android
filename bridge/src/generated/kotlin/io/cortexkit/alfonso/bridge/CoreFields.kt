@@ -29,8 +29,8 @@ data class FieldFacts(
     val offers: io.cortexkit.alfonso.bridge.voice.Offers?,
     /**
      * There's a button to say something into this field. Without one there's no Fonso whose computer could turn it into
-     * text, or the words of the field are just on their way. There's none while a call with a Fonso is there, because
-     * it has the microphone.
+     * text, that computer doesn't do it, or the words of the field are just on their way. There's none while a call
+     * with a Fonso is there, because it has the microphone.
      */
     val hasButton: Boolean,
     /** For the field of a room. */

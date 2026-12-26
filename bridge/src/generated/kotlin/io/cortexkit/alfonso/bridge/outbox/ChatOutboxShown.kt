@@ -103,7 +103,7 @@ sealed interface WaitsFor {
         val next: Long?,
         /**
          * Until when the app goes on trying, in Unix milliseconds. `null` when that isn't sure, because a try may have
-         * arrived.
+         * arrived, and when it goes on until the [reason][ForNow] is over.
          */
         val until: Long?,
     ) : WaitsFor
@@ -115,7 +115,13 @@ sealed interface WaitsFor {
     data object Storage : WaitsFor
 }
 
-/** Why a computer has refused a message for now. */
+/**
+ * Why a computer has refused a message for now.
+ *
+ * Mostly the app tries for ten minutes. Some reasons last until somebody does something, which can take hours, and ten
+ * minutes of tries never help there: a locked vault, a chat that comes back from the backup, and most of what
+ * [pauses][PausedBy] a reply. For those the app goes on until it's over.
+ */
 sealed interface ForNow {
     /** The Fonso's account is at its limit. */
     data object AccountLimit : ForNow
@@ -129,8 +135,69 @@ sealed interface ForNow {
     /** Something is wrong with the list of models. */
     data class ModelList(val modelList: io.cortexkit.alfonso.bridge.outbox.ModelList) : ForNow
 
+    /** The computer's Credential Vault is locked or still starting, and without its key the chat can't be opened. */
+    data object VaultNotOpen : ForNow
+
+    /** The chat isn't back from the backup yet on this computer. */
+    data class Restoring(
+        /** What it waits for. */
+        val reason: NotBack,
+        /**
+         * The folder that it worked in where the backup is from, when the computer names it. For [NotBack.NeedsFolder].
+         */
+        val path: String?,
+    ) : ForNow
+
+    /**
+     * The Fonso's last reply is paused, and as long as it is, the chat takes no message. Another model or account of
+     * the Fonso changes nothing about it: a paused reply keeps its own.
+     */
+    data class ReplyPaused(val by: PausedBy) : ForNow
+
     /** Something on the computer is starting or busy. */
     data object Busy : ForNow
+}
+
+/** What a chat waits for that isn't back from the backup yet. */
+enum class NotBack {
+    /**
+     * It's being brought back, or waits for its turn. Also when the computer names no reason, or one that this version
+     * doesn't know.
+     */
+    Underway,
+
+    /** The person has to choose its folder on this computer. */
+    NeedsFolder,
+
+    /** The computer that the backup is from still uses it. */
+    StillUsed,
+
+    /** It couldn't be brought back yet, and the computer keeps trying. */
+    Failing,
+
+    /** It can be read here, but nobody on this computer answers for its account. */
+    NeedsOwner,
+}
+
+/** What a paused reply waits for. */
+sealed interface PausedBy {
+    /** The person has to sign in to the model's provider. */
+    data object SignIn : PausedBy
+
+    /** The account that it runs on is at its limit. */
+    data object AccountLimit : PausedBy
+
+    /** A spending limit holds it. */
+    data object SpendLimit : PausedBy
+
+    /** A tool waits for the person's yes. */
+    data object HeldTool : PausedBy
+
+    /** The program that runs the Fonso restarts. */
+    data object Restart : PausedBy
+
+    /** The computer's word for a cause that this version doesn't know, or none. */
+    data class Other(val word: String?) : PausedBy
 }
 
 /** What is wrong with the list of models. */
@@ -221,6 +288,29 @@ sealed interface Why {
          */
         val path: String?,
     ) : Why
+
+    /**
+     * The chat isn't back from the backup on this computer, and trying again by itself doesn't help. The computer has
+     * recorded nothing, so the same message goes through once that is settled.
+     */
+    data class NotRestored(
+        /** What the chat waits for. Mostly [NotBack.NeedsOwner]. */
+        val reason: NotBack,
+        /** The folder that it worked in where the backup is from, when the computer names it. */
+        val path: String?,
+    ) : Why
+
+    /**
+     * The messages of the chat are missing on this computer, and the backup doesn't hold them. That never changes by
+     * itself.
+     */
+    data object NotBackedUp : Why
+
+    /**
+     * The Fonso was moving to another computer or another program for as long as its computer had kept the message. It
+     * surely never reached the Fonso.
+     */
+    data object WasMoving : Why
 
     /**
      * The model that the Fonso is set to can't answer any more. The person can choose another one, and then send the

@@ -3,7 +3,10 @@
 
 use crate::{
     asking::End,
-    revoke::{Outcome, outcome_for, params_for, refusal},
+    held::grant,
+    json::{Member, Members},
+    list::listed_grants,
+    revoke::{Outcome, outcome_for, params_for, refusal, shared_params},
     rows::{NotRevoked, TheirWords},
 };
 
@@ -34,6 +37,38 @@ pub enum Became {
 /// The parameters of `permissions.revoke` for a permission of the computer that the call goes to.
 pub fn revoke_params(module: &str, id: &str) -> String {
     params_for(module, id)
+}
+
+/// Why a permission cannot be revoked on all computers using this reading.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CannotRevokeAll {
+    /// There is no fresh list to use.
+    NotListed,
+    /// There isn't exactly one matching permission with readable fleet identifiers.
+    UnclearTarget,
+    /// The computer does not offer to end this permission on all computers.
+    NotOffered,
+}
+
+/// The parameters of `permissions.revoke` for all computers, from a fresh `permissions.list_all` answer.
+pub fn revoke_all_params(module: &str, id: &str, body: &[u8]) -> Result<String, CannotRevokeAll> {
+    use CannotRevokeAll::{NotListed, NotOffered, UnclearTarget};
+    let rows = listed_grants(body, module).ok_or(NotListed)?;
+    let mut matching = rows.into_iter().filter_map(Members::of).filter(|row| {
+        row.id("id").as_deref() == Some(id)
+            && row.text("module").as_deref() == Some(module)
+            && row.text("effect").as_deref() != Some("deny")
+    });
+    let row = matching.next().ok_or(UnclearTarget)?;
+    if matching.next().is_some() || matches!(row.get("effect"), Member::Unclear) {
+        return Err(UnclearTarget);
+    }
+    let fleet = row.object("fleet").ok_or(UnclearTarget)?;
+    let grant = grant(&fleet, false).ok_or(UnclearTarget)?;
+    if !fleet.is_true("revoke_all") {
+        return Err(NotOffered);
+    }
+    Ok(shared_params(module, id, &grant, true))
 }
 
 /// What the end of such a call means. An answer that can't be read, or that is about another permission, says nothing.

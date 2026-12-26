@@ -40,13 +40,28 @@ pub struct Sends {
     pub seen: BTreeSet<String>,
     /// The next one is refused.
     pub refuses_next: bool,
+    /// The runner refuses each one with this `detail`.
+    pub runner_refuses: Option<Value>,
     /// What somebody has taken back. Nothing comes under these ids any more.
     pub taken_back: BTreeSet<String>,
     /// The answers to the next wishes for a message that waits. Without one, it's given back.
     pub to_wishes: VecDeque<ToAWish>,
+    /// So many bytes of a message stand in its entry. The others have to be read by `text`.
+    pub shows_at_most: Option<usize>,
+    /// So many bytes such a reading gives at once.
+    pub piece: Option<usize>,
 }
 
 impl Chat {
+    /// Words of a message that waits or was refused, from the byte `from` on. Without such a message there is no answer.
+    pub(super) fn words_from(&self, params: &Value) -> Option<Value> {
+        let its = (self.sends.waiting.iter()).find(|its| params["text"] == *its.id)?;
+        let from = params["from"].as_u64().unwrap_or_default() as usize;
+        let rest = its.text.get(from..)?;
+        let piece = &rest[..rest.len().min(self.sends.piece.unwrap_or(usize::MAX))];
+        Some(json!({"id": its.id, "from": from, "text": piece, "length": its.text.len()}))
+    }
+
     /// An app sends a message. A repeat changes nothing.
     pub fn takes(&mut self, params: &Value) -> Took {
         let text = |name: &str| params[name].as_str().expect("a text").to_owned();

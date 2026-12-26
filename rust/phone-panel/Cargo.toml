@@ -9,6 +9,7 @@ publish.workspace = true
 phone-merge = { path = "../phone-merge" }
 # For what a refusal says about a Fonso that moves.
 phone-wire = { path = "../phone-wire" }
+phone-programs = { path = "../phone-programs" }
 serde = { workspace = true, features = ["rc"] }
 serde_json = { workspace = true, features = ["raw_value"] }
 

@@ -679,7 +679,7 @@ impl World {
             OpenPage::Notes(_) => View::Notes,
             OpenPage::Document(_) => View::Document,
             OpenPage::Card(_) => View::Account,
-            OpenPage::Chat(_) => View::Chat,
+            OpenPage::Chat(_) | OpenPage::Transcript(_) => View::Chat,
             OpenPage::Step(_) | OpenPage::Search(_) => panic!("see `over`"),
             OpenPage::Permissions(_) => View::Permissions,
         };
@@ -1927,6 +1927,18 @@ impl World {
                     call,
                     time,
                 } => {
+                    let at = self.at_named(&computer);
+                    self.look_begins(look, at, call, time);
+                }
+                Order::Fetch {
+                    look,
+                    computer,
+                    call,
+                    time,
+                    rank,
+                } if call.operation == "agent.details" => {
+                    // Only a button waits for it, so everything else goes first.
+                    assert_eq!(rank, phone_core::phone_documents::Rank::Small);
                     let at = self.at_named(&computer);
                     self.look_begins(look, at, call, time);
                 }

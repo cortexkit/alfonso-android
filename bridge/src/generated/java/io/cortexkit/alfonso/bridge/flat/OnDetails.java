@@ -33,13 +33,18 @@ public final class OnDetails extends Table {
   public io.cortexkit.alfonso.bridge.flat.InDetailsWorkKind kind(io.cortexkit.alfonso.bridge.flat.InDetailsWorkKind obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InDetailsWorkKey work() { return work(new io.cortexkit.alfonso.bridge.flat.InDetailsWorkKey()); }
   public io.cortexkit.alfonso.bridge.flat.InDetailsWorkKey work(io.cortexkit.alfonso.bridge.flat.InDetailsWorkKey obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public String id() { int o = __offset(12); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer idAsByteBuffer() { return __vector_as_bytebuffer(12, 1); }
+  public ByteBuffer idInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 12, 1); }
 
   public static int createOnDetails(FlatBufferBuilder builder,
       int variant,
       int tab,
       int kindOffset,
-      int workOffset) {
-    builder.startTable(4);
+      int workOffset,
+      int idOffset) {
+    builder.startTable(5);
+    OnDetails.addId(builder, idOffset);
     OnDetails.addWork(builder, workOffset);
     OnDetails.addKind(builder, kindOffset);
     OnDetails.addTab(builder, tab);
@@ -47,11 +52,12 @@ public final class OnDetails extends Table {
     return OnDetails.endOnDetails(builder);
   }
 
-  public static void startOnDetails(FlatBufferBuilder builder) { builder.startTable(4); }
+  public static void startOnDetails(FlatBufferBuilder builder) { builder.startTable(5); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addTab(FlatBufferBuilder builder, int tab) { builder.addByte(1, (byte) tab, (byte) 0); }
   public static void addKind(FlatBufferBuilder builder, int kindOffset) { builder.addOffset(2, kindOffset, 0); }
   public static void addWork(FlatBufferBuilder builder, int workOffset) { builder.addOffset(3, workOffset, 0); }
+  public static void addId(FlatBufferBuilder builder, int idOffset) { builder.addOffset(4, idOffset, 0); }
   public static int endOnDetails(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

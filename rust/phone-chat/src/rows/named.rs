@@ -5,6 +5,7 @@
 
 use std::cell::{Cell, RefCell};
 use std::collections::{BTreeSet, HashMap};
+use std::sync::Arc;
 
 use phone_words::{Around, Named, Styled};
 
@@ -16,7 +17,7 @@ use crate::events::Repository;
 #[derive(Debug, Default)]
 pub(crate) struct Names {
     /// The Fonsos by what they are called, in small letters. `None` for a name that is nobody's.
-    known: HashMap<String, Option<String>>,
+    known: Arc<HashMap<String, Option<String>>>,
     repository: Option<Repository>,
     asked: RefCell<HashMap<String, BTreeSet<Key>>>,
     /// Names that nobody has said anything about, and that have to be asked for.
@@ -55,7 +56,10 @@ impl Names {
         let rows = self.asked.get_mut().get(&name);
         let rows = rows.map(|rows| rows.iter().cloned().collect());
         self.is_new.set(true);
-        let before = self.known.insert(name, fonso.clone());
+        if self.known.get(&name) == Some(&fonso) {
+            return Vec::new();
+        }
+        let before = Arc::make_mut(&mut self.known).insert(name, fonso.clone());
         match before.flatten() == fonso {
             true => Vec::new(),
             false => rows.unwrap_or_default(),
@@ -78,6 +82,18 @@ impl Names {
             names: names.collect(),
             repository: self.repository.clone(),
             links_ids: false,
+        }
+    }
+
+    /// What a tool page can resolve without asking for more names.
+    pub fn word_context(&self) -> phone_display::WordContext {
+        let repository = self
+            .repository
+            .as_ref()
+            .map(|its| (its.host.clone(), its.owner.clone(), its.name.clone()));
+        phone_display::WordContext {
+            names: self.known.clone(),
+            repository,
         }
     }
 

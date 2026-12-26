@@ -9,7 +9,7 @@ use std::collections::BTreeSet;
 use phone_core::phone_changes::{AgreeToPost, Answer, Tap};
 use phone_core::phone_documents::{Chat, Opens, Source, State as DocumentState, Stored, Target};
 use phone_core::phone_rooms::{Count, RowKey, Shown, Way, Who};
-use phone_core::phone_words::{Named, Style};
+use phone_core::phone_words::{Alone, Growing, Named, Style, Tags};
 use phone_core::{
     BoardTrouble, Call, ComputerKey, End, Kind, LinkIn, Millis, OnMessage, OnRoom, OpenDocument,
     OpenPage, OwnAgreement, PostLinks, Reach, Refused, RoomEntry, RoomPageFacts, RoomPageRow,
@@ -427,7 +427,9 @@ impl World {
                 } => {
                     has_waiting = true;
                     assert_eq!(*key, RowKey::Sent(post.id.as_str().into()));
-                    assert_eq!(written.plain(), post.text.trim());
+                    // Pending posts are Markdown too. Compare their rendered words, not the table or code delimiters in the source.
+                    let expected = Growing::stored(&post.text, Tags::None, &Alone).into_written();
+                    assert_eq!(written.plain(), expected.plain());
                     let phone_core::chat_outbox::To::Room { room: its, .. } = &post.to else {
                         panic!("a message stands in a room");
                     };
@@ -812,6 +814,69 @@ fn a_whole_room_table_keeps_mentions_and_does_not_read_from_the_computer() {
     let command = world.command(Kind::Open(OpenPage::Document(missing)));
     world.run(SECOND);
     assert_eq!(world.screens.ends[&command], End::Refused(Refused::Gone));
+}
+
+#[test]
+fn the_document_screen_keeps_a_whole_outbox_post_after_the_room_gets_it() {
+    let mut world = with_a_room(&[38]);
+    world.show_room(ROOM);
+    world.run(SECOND);
+    world.lose_network();
+    world.settle();
+    let id = world.command_at(
+        0,
+        Kind::Post(phone_core::Post {
+            edition: 0,
+            room: ROOM.into(),
+            urgent: false,
+            answers: None,
+            text: format!(
+                "| Name | Mark |\n|---|---|\n{}",
+                "| @all | yes |\n".repeat(450)
+            ),
+        }),
+    );
+    world.run(SECOND);
+    let (command, block) = world
+        .room()
+        .rows
+        .rows
+        .iter()
+        .find_map(|line| match line {
+            RoomPageRow::Waits { post, written, .. } => {
+                Some((post.id.clone(), written.blocks[0].number))
+            }
+            _ => None,
+        })
+        .expect("the outbox has a row while the phone is offline");
+    let open = world.open_page(OpenPage::Document(OpenDocument::SentWhole {
+        command,
+        block,
+        within: Vec::new(),
+    }));
+    world.run(SECOND);
+    assert_eq!(
+        world.screens.ends[&open],
+        End::Done,
+        "the waiting post can open"
+    );
+    let before = world.document().news.text.as_ref().unwrap().is.clone();
+    assert!(matches!(before, TextStands::Table { count: 450, .. }));
+    let state = world.document().state().clone();
+    assert!(matches!(
+        state,
+        DocumentState::Ready {
+            file: Stored::Memory,
+            ..
+        }
+    ));
+    assert!(world.truth.own(ROOM, 39).is_none());
+    world.change_network(0);
+    world.run(30 * SECOND);
+    assert_eq!(world.screens.ends[&id], End::Done);
+    assert!(matches!(world.truth.own(ROOM, 39), Some(Own::Post { .. })));
+    assert_eq!(world.document().state(), &state);
+    assert_eq!(world.document().news.text.as_ref().unwrap().is, before);
 }
 
 /// Two Fonsos on two computers name a file by the same path, and each means its own. Somebody who is no Fonso names it, too, and nobody

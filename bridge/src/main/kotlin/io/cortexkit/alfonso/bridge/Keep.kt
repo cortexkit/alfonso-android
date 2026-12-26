@@ -64,7 +64,9 @@ internal val Kind.isSecret: Boolean
         is Kind.Answer -> true
         // The same, for a sign-in to delete the account.
         is Kind.Account -> what is OnAccount.Delete
-        is Kind.Show, is Kind.Open, is Kind.Draft, is Kind.Tap, is Kind.Owe, is Kind.Told, is Kind.Post, is Kind.Send,
+        // The title of a work is somebody's own words, even while the command to open it is waiting.
+        is Kind.Open -> page is OpenPage.Transcript
+        is Kind.Show, is Kind.Draft, is Kind.Tap, is Kind.Owe, is Kind.Told, is Kind.Post, is Kind.Send,
         is Kind.OnMessage, is Kind.AddFile, is Kind.RemoveFile, is Kind.ReadDraft, is Kind.Dock, is Kind.BellOrder,
         is Kind.OnDetails, is Kind.OnRoom, is Kind.Stage, is Kind.Unstage, is Kind.ReadStaged, is Kind.Share,
         Kind.ForgetLost, is Kind.Leave, is Kind.Unpair, Kind.KeysAgain, is Kind.OnPage, is Kind.Feature, is Kind.Voice, is Kind.Call, Kind.SendWhatWaits, is Kind.AlertsOf, is Kind.Clear,
@@ -80,7 +82,7 @@ internal val OpenPage.view: View
         is OpenPage.Notes -> View.Notes
         is OpenPage.Document -> View.Document
         is OpenPage.Card -> View.Account
-        is OpenPage.Chat -> View.Chat
+        is OpenPage.Chat, is OpenPage.Transcript -> View.Chat
         is OpenPage.Step -> View.Step
         is OpenPage.Search -> View.Search
         is OpenPage.Permissions -> View.Permissions

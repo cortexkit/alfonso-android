@@ -4,18 +4,20 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use chat_outbox::Standing;
+use chat_outbox::{Outcome, Standing};
 use phone_voice::{Event, Why};
 use phone_wire::operations::{Kind, OPERATIONS, kind_of};
 use phone_wire::services::{COLLICULUS, STRIATUM};
 use serde_json::{Value, json};
 use sha2::{Digest as _, Sha256};
 
-use crate::bench::{Bench, SECOND, engine, id, studio};
+use crate::bench::{Bench, SECOND, engine, id, laptop, studio, words};
 
 const VOICE: &str = "phone-voice-message";
 const MONEY: &str = "spend-limit-v1";
 const TRUST: &str = "catalog-trust-v1";
+const PREFERRED: &str = "route-select-media-preferred-v1";
+const LOCAL: &str = "local-speech-v1";
 /// The choice of an engine, and the same for a message with words that the engine should know.
 const ROUTES: [&str; 2] = ["route-select-media-v1", "route-select-media-v1.5"];
 
@@ -533,6 +535,135 @@ fn an_engine_is_asked_for_as_in_the_samples() {
         let requirements = its["requirements"].as_object_mut().unwrap();
         requirements.remove("language");
         assert_eq!(asked, wanted, "{name}");
+    }
+}
+
+fn preferred_reply(bench: &mut Bench, name: &str, computer: &chat_outbox::ComputerId) {
+    let its = sample(PREFERRED, name);
+    let mut expected = its["request"]["params"].clone();
+    expected
+        .as_object_mut()
+        .unwrap()
+        .shift_remove("caller_local");
+    let call = bench.call("route.select");
+    assert_eq!(&call.computer, computer, "{name}");
+    assert_eq!(call.params, expected.to_string(), "{name}");
+    let reply = &its["reply"];
+    let outcome = match reply["code"].as_str() {
+        Some(code) => Outcome::Refused {
+            code: code.to_owned(),
+            detail: Some(reply["detail"].to_string()),
+        },
+        None => Outcome::Answered(reply.to_string()),
+    };
+    bench.does(Event::Ended(call.number, outcome));
+}
+
+#[test]
+fn local_choices_and_exclusions_match_the_recorded_requests_byte_for_byte() {
+    let mut bench = Bench::ready();
+    bench.says("r1", 30 * SECOND);
+    preferred_reply(&mut bench, "on-this-computer-first", &studio());
+    bench.takes_the_file("u1");
+    let first = bench.refuses(
+        "media.submit",
+        "engine_failed",
+        json!({"class":"permanent"}),
+    );
+    preferred_reply(&mut bench, "again-without-it", &studio());
+    bench.answers("media.upload_status", json!({"state":"committed"}));
+    let next = bench.answers("media.submit", json!({"job_id":"j1"}));
+    assert_eq!(first["client_job_id"], next["client_job_id"]);
+    assert_eq!(next["model"], "example-transcribe");
+
+    let mut bench = Bench::ready();
+    bench.opens();
+    bench.answers("context.for_agent", words("strict", "local_only", false));
+    bench.says("r1", 30 * SECOND);
+    preferred_reply(&mut bench, "keep-on-my-devices", &studio());
+    bench.takes_the_file("u1");
+    bench.refuses(
+        "media.submit",
+        "engine_failed",
+        json!({"class":"permanent"}),
+    );
+    preferred_reply(&mut bench, "keep-on-my-devices-nothing-left", &studio());
+    bench.has_failed(Why::Refused);
+
+    let mut bench = Bench::new();
+    bench.does(Event::Computer(studio(), Standing::Here));
+    bench.does(Event::Computer(laptop(), Standing::Here));
+    bench.opens();
+    let list = sample(LOCAL, "context_for_agent_local_first");
+    bench.answers("context.for_agent", list["answer"].clone());
+    bench.says("r1", 30 * SECOND);
+    assert!(!bench.is_out("media.upload_begin"));
+    bench.answers("route.select", engine("home", false));
+    preferred_reply(
+        &mut bench,
+        "another-computer-that-prefers-online",
+        &laptop(),
+    );
+    assert_eq!(bench.call("media.upload_begin").computer, studio());
+}
+
+#[test]
+fn the_recorded_order_survives_a_restart_and_can_change() {
+    let mut bench = Bench::new();
+    bench.does(Event::Computer(studio(), Standing::Here));
+    bench.opens();
+    let local = sample(LOCAL, "context_for_agent_local_first");
+    let asked = bench.answers("context.for_agent", local["answer"].clone());
+    assert_eq!(as_in_the_sample(&asked), local["request"]["params"]);
+    bench.ends_and_starts(SECOND);
+    bench.does(Event::Computer(studio(), Standing::Here));
+    bench.does(Event::Computer(laptop(), Standing::Here));
+    bench.says("r1", SECOND);
+    bench.answers("route.select", engine("home", false));
+    assert_eq!(bench.call("route.select").computer, laptop());
+    assert!(!bench.is_out("media.upload_begin"));
+    bench.does(Event::Discard(id("r1")));
+    bench.opens();
+    let online = sample(LOCAL, "context_for_agent_online_first");
+    let asked = bench.answers("context.for_agent", online["answer"].clone());
+    assert_eq!(as_in_the_sample(&asked), online["request"]["params"]);
+    bench.says("r2", SECOND);
+    assert!(bench.is_out("media.upload_begin"));
+    bench.answers("route.select", engine("home", false));
+    assert!(!bench.is_out("route.select"));
+}
+
+#[test]
+fn recorded_local_jobs_explain_when_they_fail_and_keep_the_words_when_they_succeed() {
+    for (name, why) in [
+        (
+            "status_language_not_supported",
+            Some(Why::LanguageNotSupported {
+                language: Some("tr".to_owned()),
+            }),
+        ),
+        ("status_model_not_installed", Some(Why::NoEngine)),
+        ("result_done", None),
+        ("result_no_speech", Some(Why::NothingSaid)),
+    ] {
+        let mut bench = Bench::ready();
+        let its = sample(LOCAL, name);
+        let operation = its["request"]["method"].as_str().unwrap();
+        bench.says("r1", SECOND);
+        bench.answers("route.select", engine("local", true));
+        bench.takes_the_file("u1");
+        bench.answers("media.submit", its["request"]["params"].clone());
+        bench.waits(SECOND);
+        if operation == "media.result" {
+            bench.answers("media.status", json!({"status":"done"}));
+        }
+        let asked = bench.answers(operation, its["answer"].clone());
+        assert_eq!(asked, its["request"]["params"], "{name}");
+        if let Some(why) = why {
+            bench.has_failed(why);
+        } else {
+            assert_eq!(bench.words[0].2, "Please open the example project.");
+        }
     }
 }
 

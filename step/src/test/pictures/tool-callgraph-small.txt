@@ -1,27 +1,25 @@
-sheet “callgraph”  0,64 320x576
+sheet “wind”  0,64 320x576
 button “Close”  18,92 44x44
-heading “callgraph”  77,101.3 80x25
-    77,101.3 80x25 callgraph
+heading “wind”  77,101.3 40.3x25
+    77,101.3 40.3x25 wind
 text “2:05 PM · Took 1.2 s”  22,146 118x18
     22,146 118x18 2:05 PM · Took 1.2 s
-text “wind”  20,189 27.3x18
-    20,189 27.3x18 wind
-text “Trace a value · src/observations.rs · Levels: 3”  20,219 258.7x18
-    20,219 258.7x18 Trace a value · src/observations.rs · Levels: 3
-text “Value”  30,259 35x20
-    30,259 35x20 Value
-text “speed”  251.3,260.7 38.7x16.3
-    251.3,260.7 38.7x16.3 speed
-heading “Output, OUTPUT, 3 lines”  22,323 98.3x18
-    22,323 56x18 OUTPUT
-    84,323 36.3x18 3 lines
-button “Copy · Output, Copy”  265.7,301 32.3x48
-    265.7,323 32.3x20 Copy
-text “src/observations.rs”  16,349 288x30
-text “wind (line 12)”  16,379 288x19
-text “average (line 30)”  16,398 288x30
-button “Details”  16,440 288x50
-    32,454.7 50x21 Details
+text “Trace a value · src/observations.rs · Levels: 3”  20,189 258.7x18
+    20,189 258.7x18 Trace a value · src/observations.rs · Levels: 3
+text “Value”  30,229 35x20
+    30,229 35x20 Value
+text “speed”  251.3,230.7 38.7x16.3
+    251.3,230.7 38.7x16.3 speed
+heading “Output, OUTPUT, 3 lines”  22,293 98.3x18
+    22,293 56x18 OUTPUT
+    84,293 36.3x18 3 lines
+button “Copy · Output, Copy”  265.7,271 32.3x48
+    265.7,293 32.3x20 Copy
+text “src/observations.rs”  16,319 288x30
+text “wind (line 12)”  16,349 288x19
+text “average (line 30)”  16,368 288x30
+button “Details”  16,410 288x50
+    32,424.7 50x21 Details
 button “Previous call”  16,536 44x44
 text “12 of 14”  70,549 180x18
     70,549 180x18 12 of 14

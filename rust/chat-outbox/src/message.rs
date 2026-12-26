@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 use crate::answer::{self, Stop};
 use crate::events::{Command, Millis, Now, RequestId, WriteId};
 use crate::files::Files;
-use crate::limits::{BARE_ID, LATER_TRY, NEXT_TRY, QUICK_TRIES, QUIET, TAKEN, UNSENT};
+use crate::limits::{BARE_ID, LATER_TRY, LISTED_ID, NEXT_TRY, QUICK_TRIES, QUIET, TAKEN, UNSENT};
 use crate::lists::Awaits;
 use crate::names::{ComputerId, Door, Line, MessageId, To};
 use crate::refused::Refused;
@@ -92,6 +92,8 @@ pub(crate) struct Live {
     pub home: Option<ComputerId>,
     /// See [`Message::first_id`]. `None` while it has that one.
     pub first_id: Option<MessageId>,
+    /// An owner may have done other work beside the first try, even if the message was later refused.
+    pub has_tried: bool,
     pub step: Step,
 
     // From here on nothing is kept.
@@ -320,6 +322,13 @@ impl Held {
         self.has_to_write(dirt);
     }
 
+    /// It's gone, and its chat still lists it as undelivered. See [`LISTED_ID`].
+    pub fn stays_listed(&mut self, now: Now) {
+        if let Stand::Gone { until } = &mut self.stand {
+            *until = Ending::after(LISTED_ID, now);
+        }
+    }
+
     /// Notes that the files have to be let go as soon as the end of the message is stored.
     pub fn frees_files(&mut self, may_be_used: bool) {
         if self.with_files().is_some() {
@@ -375,6 +384,7 @@ impl Live {
             place,
             home: None,
             first_id: None,
+            has_tried: false,
             step: Step::Waiting(Waiting {
                 until: Ending::default(),
                 left: None,
@@ -487,6 +497,23 @@ impl Live {
         // On the page it stays where it is.
         anew.first_id = self.first_id.take();
         *self = anew;
+    }
+
+    /// Only its id is left from now on.
+    pub fn is_gone(&self, now: Now) -> Stand {
+        let is_listed = match &self.step {
+            Step::Stopped(stopped) => {
+                matches!(stopped.left, Some(Door::Chat(_))) && stopped.why != Why::TakenBack
+            }
+            Step::Waiting(waiting) => {
+                (waiting.left.as_ref()).is_some_and(|left| matches!(left.door, Door::Chat(_)))
+            }
+            Step::Taken(_) => false,
+        };
+        let stays = if is_listed { LISTED_ID } else { BARE_ID };
+        Stand::Gone {
+            until: Ending::after(stays, now),
+        }
     }
 
     pub fn waiting(&self) -> Option<&Waiting> {

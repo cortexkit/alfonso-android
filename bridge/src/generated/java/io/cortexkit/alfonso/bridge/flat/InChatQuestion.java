@@ -30,57 +30,64 @@ public final class InChatQuestion extends Table {
   public String id() { int o = __offset(4); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer idAsByteBuffer() { return __vector_as_bytebuffer(4, 1); }
   public ByteBuffer idInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 4, 1); }
-  public String question() { int o = __offset(6); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer questionAsByteBuffer() { return __vector_as_bytebuffer(6, 1); }
-  public ByteBuffer questionInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 6, 1); }
-  public boolean isEarlier() { int o = __offset(8); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public String count() { int o = __offset(10); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer countAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
-  public ByteBuffer countInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
+  public String heading() { int o = __offset(6); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer headingAsByteBuffer() { return __vector_as_bytebuffer(6, 1); }
+  public ByteBuffer headingInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 6, 1); }
+  public String question() { int o = __offset(8); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer questionAsByteBuffer() { return __vector_as_bytebuffer(8, 1); }
+  public ByteBuffer questionInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 8, 1); }
+  public boolean isEarlier() { int o = __offset(10); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public String count() { int o = __offset(12); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer countAsByteBuffer() { return __vector_as_bytebuffer(12, 1); }
+  public ByteBuffer countInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 12, 1); }
   public io.cortexkit.alfonso.bridge.flat.PairOfMaybeTextPlainAndText answers(int j) { return answers(new io.cortexkit.alfonso.bridge.flat.PairOfMaybeTextPlainAndText(), j); }
-  public io.cortexkit.alfonso.bridge.flat.PairOfMaybeTextPlainAndText answers(io.cortexkit.alfonso.bridge.flat.PairOfMaybeTextPlainAndText obj, int j) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
-  public int answersLength() { int o = __offset(12); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.PairOfMaybeTextPlainAndText answers(io.cortexkit.alfonso.bridge.flat.PairOfMaybeTextPlainAndText obj, int j) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int answersLength() { int o = __offset(14); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.PairOfMaybeTextPlainAndText.Vector answersVector() { return answersVector(new io.cortexkit.alfonso.bridge.flat.PairOfMaybeTextPlainAndText.Vector()); }
-  public io.cortexkit.alfonso.bridge.flat.PairOfMaybeTextPlainAndText.Vector answersVector(io.cortexkit.alfonso.bridge.flat.PairOfMaybeTextPlainAndText.Vector obj) { int o = __offset(12); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
-  public boolean hasWaits() { return 0 != __offset(14); }
-  public boolean waits() { int o = __offset(14); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public String stands() { int o = __offset(16); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer standsAsByteBuffer() { return __vector_as_bytebuffer(16, 1); }
-  public ByteBuffer standsInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 16, 1); }
+  public io.cortexkit.alfonso.bridge.flat.PairOfMaybeTextPlainAndText.Vector answersVector(io.cortexkit.alfonso.bridge.flat.PairOfMaybeTextPlainAndText.Vector obj) { int o = __offset(14); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public boolean hasWaits() { return 0 != __offset(16); }
+  public boolean waits() { int o = __offset(16); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public String stands() { int o = __offset(18); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer standsAsByteBuffer() { return __vector_as_bytebuffer(18, 1); }
+  public ByteBuffer standsInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 18, 1); }
 
   public static int createInChatQuestion(FlatBufferBuilder builder,
       int idOffset,
+      int headingOffset,
       int questionOffset,
       boolean isEarlier,
       int countOffset,
       int answersOffset,
       boolean waits,
       int standsOffset) {
-    builder.startTable(7);
+    builder.startTable(8);
     InChatQuestion.addStands(builder, standsOffset);
     InChatQuestion.addAnswers(builder, answersOffset);
     InChatQuestion.addCount(builder, countOffset);
     InChatQuestion.addQuestion(builder, questionOffset);
+    InChatQuestion.addHeading(builder, headingOffset);
     InChatQuestion.addId(builder, idOffset);
     InChatQuestion.addWaits(builder, waits);
     InChatQuestion.addIsEarlier(builder, isEarlier);
     return InChatQuestion.endInChatQuestion(builder);
   }
 
-  public static void startInChatQuestion(FlatBufferBuilder builder) { builder.startTable(7); }
+  public static void startInChatQuestion(FlatBufferBuilder builder) { builder.startTable(8); }
   public static void addId(FlatBufferBuilder builder, int idOffset) { builder.addOffset(0, idOffset, 0); }
-  public static void addQuestion(FlatBufferBuilder builder, int questionOffset) { builder.addOffset(1, questionOffset, 0); }
-  public static void addIsEarlier(FlatBufferBuilder builder, boolean isEarlier) { builder.addBoolean(2, isEarlier, false); }
-  public static void addCount(FlatBufferBuilder builder, int countOffset) { builder.addOffset(3, countOffset, 0); }
-  public static void addAnswers(FlatBufferBuilder builder, int answersOffset) { builder.addOffset(4, answersOffset, 0); }
+  public static void addHeading(FlatBufferBuilder builder, int headingOffset) { builder.addOffset(1, headingOffset, 0); }
+  public static void addQuestion(FlatBufferBuilder builder, int questionOffset) { builder.addOffset(2, questionOffset, 0); }
+  public static void addIsEarlier(FlatBufferBuilder builder, boolean isEarlier) { builder.addBoolean(3, isEarlier, false); }
+  public static void addCount(FlatBufferBuilder builder, int countOffset) { builder.addOffset(4, countOffset, 0); }
+  public static void addAnswers(FlatBufferBuilder builder, int answersOffset) { builder.addOffset(5, answersOffset, 0); }
   public static int createAnswersVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startAnswersVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addWaits(FlatBufferBuilder builder, boolean waits) { builder.addBoolean(5, waits, false); }
-  public static void addStands(FlatBufferBuilder builder, int standsOffset) { builder.addOffset(6, standsOffset, 0); }
+  public static void addWaits(FlatBufferBuilder builder, boolean waits) { builder.addBoolean(6, waits, false); }
+  public static void addStands(FlatBufferBuilder builder, int standsOffset) { builder.addOffset(7, standsOffset, 0); }
   public static int endInChatQuestion(FlatBufferBuilder builder) {
     int o = builder.endTable();
-    builder.required(o, 6);  // question
-    builder.required(o, 16);  // stands
+    builder.required(o, 6);  // heading
+    builder.required(o, 8);  // question
+    builder.required(o, 18);  // stands
     return o;
   }
 

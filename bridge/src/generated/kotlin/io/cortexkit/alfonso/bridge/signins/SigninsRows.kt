@@ -480,6 +480,12 @@ sealed interface NotDone {
     /** The computer doesn't share keys with the others yet. */
     data object SyncNotReady : NotDone
 
+    /** Sharing is switched off. Say the vault's plain text, if it gave one, and don't offer to try again. */
+    data class SyncDisabled(
+        /** The vault's sentence, without control characters or markup interpretation. */
+        val message: String?,
+    ) : NotDone
+
     /**
      * A newer CortexKit on another computer has changed the key in a way that this computer can't read. It needs an
      * update.

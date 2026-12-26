@@ -83,6 +83,8 @@ pub struct PageCall {
     pub zone: String,
     /// What the app can open.
     pub can_open: Arc<CanOpen>,
+    /// What names and project links mean in the chat's replies, if known to the caller.
+    pub words: Option<crate::WordContext>,
     /// How everything stands that isn't in here.
     pub rest: Rest,
     /// What the page needs beside that if the tool's maker has drawn none. `None` for a message of a module, which is no call of a tool.

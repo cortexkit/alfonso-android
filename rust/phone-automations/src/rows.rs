@@ -95,7 +95,7 @@ pub enum Which {
     All,
     /// [`Standing::Running`].
     Running,
-    /// [`Standing::Paused`] or [`Standing::TurnedOff`].
+    /// [`Standing::Paused`], [`Standing::TurnedOff`] or [`Standing::AfterMove`].
     Paused,
     /// [`Standing::LastRunFailed`] or [`Standing::NeedsReconciling`].
     Failed,
@@ -140,6 +140,11 @@ pub enum Standing {
     },
     /// It came here from another computer with its Fonso, and waits until the person approves it on this one.
     WaitsAfterMove,
+    /// It has moved here with its Fonso, and is off for another reason.
+    AfterMove {
+        /// Why, and what helps: a finished sentence of the computer for the person.
+        says: TheirWords,
+    },
     /// The first install was declined.
     NotInstalled(Decline),
     /// The first install waits for access to a key.
@@ -772,6 +777,37 @@ pub struct Fires {
     pub line: Option<TheirWords>,
 }
 
+/// A day of the week.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Weekday {
+    /// The first one.
+    Monday,
+    /// The second one.
+    Tuesday,
+    /// The third one.
+    Wednesday,
+    /// The fourth one.
+    Thursday,
+    /// The fifth one.
+    Friday,
+    /// The sixth one.
+    Saturday,
+    /// The last one.
+    Sunday,
+}
+
+impl Weekday {
+    pub(crate) const ALL: [Self; 7] = [
+        Self::Monday,
+        Self::Tuesday,
+        Self::Wednesday,
+        Self::Thursday,
+        Self::Friday,
+        Self::Saturday,
+        Self::Sunday,
+    ];
+}
+
 /// When or on what an automation runs, in a form that the screen can write.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum FiresOn {
@@ -792,7 +828,18 @@ pub enum FiresOn {
         /// The name of the zone, as `Europe/Madrid`.
         zone: Arc<str>,
     },
-    /// Every so many seconds.
+    /// Every week on this day at this time **in this zone**, where it stays like [a daily one](Self::Daily).
+    Weekly {
+        /// The day.
+        day: Weekday,
+        /// The hour.
+        hour: u8,
+        /// The minute.
+        minute: u8,
+        /// The name of the zone, as `Europe/Madrid`.
+        zone: Arc<str>,
+    },
+    /// Every so many seconds. Also for a schedule such as "every 15 minutes", "every hour" or "every 6 hours".
     Every {
         /// So many.
         seconds: u64,

@@ -29,7 +29,9 @@ sealed interface Why {
     /** There is no list of models just now. */
     data object ModelListMissing : Why
 
-    /** A setting keeps speech on the person's own devices, and the computer has no engine of its own. */
+    /**
+     * A setting keeps speech on the person's own devices, and none of their computers has offered an engine of its own.
+     */
     data object StaysOnDevices : Why
 
     /** The computer has said that it doesn't give the word list, so nobody knows where the speech may go. */
@@ -40,6 +42,12 @@ sealed interface Why {
 
     /** There are engines, and none of them takes this recording. */
     data object NoEngineForThis : Why
+
+    /** The speech model doesn't know the language that was spoken. */
+    data class LanguageNotSupported(
+        /** A language tag, if the computer has given one the app can use. */
+        val language: String?,
+    ) : Why
 
     /** The computer isn't there, or it doesn't answer. */
     data object NotAnswering : Why

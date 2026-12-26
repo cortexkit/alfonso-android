@@ -192,6 +192,9 @@ impl Calls {
                 }
             }
             Event::Close(call) => {
+                self.ends(call, |call, _| {
+                    call.awaits_route_retry().then_some(Why::HungUp)
+                });
                 self.over.take_if(|over| over.page.call == call);
             }
 

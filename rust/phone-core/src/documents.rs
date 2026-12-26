@@ -137,6 +137,15 @@ pub enum OpenDocument {
         /// The way to a nested block, as in [`phone_words::Change`].
         within: Vec<u32>,
     },
+    /// A long block or a diagram from a post still in the outbox. The open copy survives its arrival.
+    SentWhole {
+        /// The command that sent the post, as the waiting row names it.
+        command: chat_outbox::MessageId,
+        /// The number of the block.
+        block: u32,
+        /// The way to a nested block, as in [`phone_words::Change`].
+        within: Vec<u32>,
+    },
     /// A long block or a diagram from a message still on the conversation page.
     ThreadWhole {
         /// The number of the conversation page.
@@ -164,6 +173,7 @@ impl fmt::Debug for OpenDocument {
             Self::Whole { .. } => "Whole(..)",
             Self::QuestionWhole { .. } => "QuestionWhole(..)",
             Self::RoomWhole { .. } => "RoomWhole(..)",
+            Self::SentWhole { .. } => "SentWhole(..)",
             Self::ThreadWhole { .. } => "ThreadWhole(..)",
             Self::Noted(_) => "Noted(..)",
         })

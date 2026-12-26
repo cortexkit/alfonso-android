@@ -126,6 +126,15 @@ impl QueuedSend {
         self.state == "queued" && self.held.is_none()
     }
 
+    /// What a message says that stays until its Fonso, called `whose`, wakes from
+    /// a sleep that the person chose. Its hold has an end that moves on for as
+    /// long as the sleep lasts, so no time is said.
+    pub fn sleep_words(&self, whose: &str) -> Option<String> {
+        let wait = self.awaits.as_ref().filter(|_| self.state == "queued")?;
+        (wait.reason.as_deref() == Some("agent_asleep"))
+            .then(|| format!("This waits until {whose} wakes up."))
+    }
+
     /// What the runner waits for before it begins with the message, where that
     /// is something else than the turn before it.
     pub fn wait_words(&self) -> Option<&'static str> {

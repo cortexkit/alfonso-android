@@ -197,6 +197,37 @@ fn who_has_nothing_to_see_is_left_out_and_a_refused_sign_in_stays() {
     );
 }
 
+/// The entry is written by hand, as the owner of Usage Limits describes it. The next recorded version of `quota-wire` replaces it.
+#[test]
+fn an_entry_that_names_no_sign_in_says_what_the_computer_has_written_for_people() {
+    const SAYS: &str =
+        "Two keys are stored for this provider. Keep one: remove the other in Settings.";
+    let broken = |more: serde_json::Value| {
+        let mut entry =
+            json!({"provider": "claude", "errorClass": "credential_unusable", "error": SAYS});
+        entry
+            .as_object_mut()
+            .unwrap()
+            .extend(more.as_object().unwrap().clone());
+        let phone = Phone::that_has_read(&[usage(&[entry])]);
+        phone.rows().first().map(|row| row.age.clone())
+    };
+    let says = |text: &str| Some(Age::NoReading(WhyNoReading::Says(text.into())));
+    assert_eq!(broken(json!({})), says(SAYS));
+    assert_eq!(broken(json!({"errorClass": null})), says(SAYS));
+    assert_eq!(
+        broken(json!({"error": "x".repeat(2_001)})),
+        says(&format!("{}…", "x".repeat(2_000)))
+    );
+    // With one of the two the text is for the log.
+    let is_broken = Some(Age::NoReading(WhyNoReading::SignInBroken));
+    assert_eq!(broken(json!({"account": "a"})), is_broken);
+    assert_eq!(broken(json!({"credentialRef": "key-1"})), is_broken);
+    assert_eq!(broken(json!({"error": " "})), is_broken);
+    // Whoever has never signed in there still has nothing to see.
+    assert_eq!(broken(json!({"errorClass": "credential_absent"})), None);
+}
+
 #[test]
 fn a_page_without_any_account_says_why() {
     let nothing = usage(&[json!({"provider": "x", "errorClass": "no_quota_reported"})]);

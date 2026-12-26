@@ -7,9 +7,9 @@
 //! On Android nothing says which proxy a network has until the app does. "None" is a word, too, and before the first one no request goes out.
 //! On a computer the library finds the proxy in the variables of the process, and what is said here changes nothing.
 
-use cortexkit_fed_client::{ProvidedProxy, provide_proxy};
+use cortexkit_fed_client::{ProvidedProxy, control::Fault, provide_proxy};
 use cortexkit_tls::proxy;
-use phone_core::PhoneProxy;
+use phone_core::{PhoneProxy, ProxyTrouble};
 use reqwest::{ClientBuilder, Url};
 
 use crate::account::AccountOrder;
@@ -31,9 +31,51 @@ pub(crate) fn is_known() -> bool {
 /// Whoever sends one looks at [`is_known`] first. Here it would be too late to fail at once.
 pub(crate) fn over_it(client: ClientBuilder) -> ClientBuilder {
     client.proxy(reqwest::Proxy::custom(|url| {
-        let found = proxy::for_target(url.scheme(), url.host_str()?, url.port_or_known_default()?);
-        next_stop(is_known(), found.map(|proxy| proxy.url()))
+        next_stop(is_known(), address_for(url))
     }))
+}
+
+fn address_for(url: &Url) -> Option<String> {
+    proxy::for_target(url.scheme(), url.host_str()?, url.port_or_known_default()?)
+        .map(|its| its.url())
+}
+
+/// A selected proxy that this HTTPS client can't address. No request should go around it.
+pub(crate) fn unusable_for(url: &Url) -> bool {
+    address_for(url).is_some_and(|address| {
+        Url::parse(&address).is_err() || reqwest::Proxy::all(address.as_str()).is_err()
+    })
+}
+
+/// What a fault that belongs to the proxy means, whether it came from control or sign-in.
+pub(crate) fn trouble_for(fault: Fault) -> ProxyTrouble {
+    match fault {
+        Fault::ProxyUnreachable => ProxyTrouble::NoAnswer,
+        Fault::ProxyRefused => ProxyTrouble::Refuses,
+        Fault::ProxyWantsSignIn => ProxyTrouble::WantsSignIn,
+        _ => ProxyTrouble::CannotBeUsed,
+    }
+}
+
+/// Only the tunnel's own diagnostics identify the proxy. The outer connect error can also
+/// come from the destination, including after a tunnel has already been established.
+pub(crate) fn fault_of(error: &reqwest::Error) -> Option<Fault> {
+    let mut source = std::error::Error::source(error);
+    while let Some(error) = source {
+        let fault = match error.to_string().as_str() {
+            "tunnel error: proxy authorization required" => Some(Fault::ProxyWantsSignIn),
+            "tunnel error: failed to create underlying connection"
+            | "tunnel error: unexpected end of file" => Some(Fault::ProxyUnreachable),
+            "tunnel error: proxy response headers too long" => Some(Fault::Other),
+            // An unsuccessful tunnel also covers malformed responses. It does not expose a status.
+            _ => None,
+        };
+        if fault.is_some() {
+            return fault;
+        }
+        source = error.source();
+    }
+    None
 }
 
 /// The proxy to ask, or `None` for the way without one.
@@ -78,6 +120,45 @@ impl Shared {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn a_connect_407_is_a_proxy_fault_before_enrollment() {
+        use std::io::{BufRead as _, BufReader, Write as _};
+        use std::net::TcpListener;
+
+        let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
+        let proxy = TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = format!("http://{}", proxy.local_addr().unwrap());
+        let server = std::thread::spawn(move || {
+            let (mut socket, _) = proxy.accept().unwrap();
+            let mut reader = BufReader::new(&mut socket);
+            let mut line = String::new();
+            reader.read_line(&mut line).unwrap();
+            assert_eq!(line, "CONNECT account.example:443 HTTP/1.1\r\n");
+            loop {
+                line.clear();
+                if reader.read_line(&mut line).unwrap() == 0 || line == "\r\n" {
+                    break;
+                }
+            }
+            socket.write_all(b"HTTP/1.1 407 Proxy Authentication Required\r\nProxy-Authenticate: Basic realm=\"example\"\r\n\r\n").unwrap();
+        });
+        let client = reqwest::Client::builder()
+            .proxy(reqwest::Proxy::all(address.as_str()).unwrap())
+            .timeout(std::time::Duration::from_secs(5))
+            .build()
+            .unwrap();
+        let error = client
+            .post("https://account.example")
+            .send()
+            .await
+            .unwrap_err();
+        assert_eq!(
+            fault_of(&error).map(trouble_for),
+            Some(ProxyTrouble::WantsSignIn)
+        );
+        server.join().unwrap();
+    }
 
     #[test]
     fn nobody_gets_past_a_proxy_that_isnt_known_or_cant_be_read() {

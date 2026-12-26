@@ -505,7 +505,7 @@ impl Refusal {
                     Why::NotThisMoment
                 }
                 ("front_unavailable" | "voice_front_unavailable", _)
-                | ("no_route" | "protocol_unsupported", _) => Why::NotNow,
+                | ("no_route" | "routing_not_ready" | "protocol_unsupported", _) => Why::NotNow,
                 ("head_reader_head_moving", _) => Why::Moving,
                 _ => Why::CouldNotStart,
             })

@@ -14,8 +14,7 @@ text “In reply to”  30,277 60.7x20
     30,277 60.7x20 In reply to
 text “pm_2234567890abcdef”  140,278.7 150x16.3
     140,278.7 150x16.3 pm_2234567890abcdef
-text “Storm coming. Is the **northern** gauge dry?”  20,319 280x46
-    20,319 280x46 in 2 lines Storm coming. Is the **northern** gauge dry?
+text “Storm coming. Is the northern gauge dry?”  20,319 280x46
 button “Details”  16,377 288x50
     32,391.7 50x21 Details
 button “Previous call”  16,536 44x44

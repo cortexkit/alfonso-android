@@ -4,7 +4,8 @@
 //! Some modules publish them with their tool, as some already publish a
 //! row's template. For the others this app has its own words for the tools
 //! it knows (`fixtures/rune-chat/README.md` shows every form). A tool not
-//! listed here shows by its name. In a
+//! listed here takes the words at the head of the page behind its row
+//! ([`heads`]), or shows by its name where nobody has words for it. In a
 //! stretch's line, a call whose view serves a `summary` is worded by the
 //! shared chat library instead ([`summarised`]).
 //!
@@ -26,6 +27,8 @@ use crate::transcript::CallFacts;
 
 use super::items::{Body, Call, Note, Sign, Sum, Tone, Trailing};
 use crate::chat_levels::Kind;
+
+mod heads;
 
 /// A call's input, as its tool was given it.
 pub type Input = Map<String, Value>;
@@ -305,8 +308,13 @@ impl AskTo {
 }
 
 /// The row of a call of `tool` with `input`, in a chat whose asks go to
-/// `ask_to`.
-pub fn row(tool: &str, input: &Input, ask_to: &AskTo) -> Row {
+/// `ask_to`. `name_of` is a Fonso's name by its id.
+pub fn row(
+    tool: &str,
+    input: &Input,
+    ask_to: &AskTo,
+    name_of: &dyn Fn(&str) -> Option<String>,
+) -> Row {
     let action = word(input, "action");
     let row = match view_key(tool) {
         "bash" => {
@@ -598,11 +606,13 @@ pub fn row(tool: &str, input: &Input, ask_to: &AskTo) -> Row {
                 .working(working)
                 .subtitle(first_line(word(input, "prompt")))
         }
-        // A tool this app has no words for: its name, and the first thing
-        // it was given that is words.
-        _ => Row::new(Sign::Wrench, tool).subtitle(first_line(
-            input.values().find_map(Value::as_str).unwrap_or_default(),
-        )),
+        // The words of the page behind the row, or for a tool that nobody has
+        // words for its name and the first thing it was given that is words.
+        _ => heads::row(tool, input, name_of).unwrap_or_else(|| {
+            Row::new(Sign::Wrench, tool).subtitle(first_line(
+                input.values().find_map(Value::as_str).unwrap_or_default(),
+            ))
+        }),
     };
     // No row is without a title.
     if row.title.is_empty() {
@@ -1172,6 +1182,11 @@ mod tests {
         serde_json::from_str(json).unwrap()
     }
 
+    /// A call's row where no Fonso's name is known.
+    fn row(tool: &str, input: &Input, ask_to: &AskTo) -> Row {
+        super::row(tool, input, ask_to, &|_| None)
+    }
+
     #[test]
     fn renamed_calls_keep_their_rows_and_detail_settings() {
         let args = input(r#"{"target":"src/weather.rs","query":"wind","repo":"coast/station"}"#);
@@ -1285,14 +1300,14 @@ mod tests {
     #[test]
     fn a_row_that_already_names_its_verb_reads_in_the_present_once() {
         let asking = input(r#"{"question": "Which name?"}"#);
-        let row = super::row("ask", &asking, &AskTo::Person);
+        let row = self::row("ask", &asking, &AskTo::Person);
         assert_eq!(row.title, "Asked you");
         assert_eq!(doing("ask", &row, &sum("ask", &asking)), "Asking you");
         let closing = input(r#"{"action": "dismiss", "id": "ask_1"}"#);
-        let row = super::row("ask", &closing, &AskTo::Person);
+        let row = self::row("ask", &closing, &AskTo::Person);
         assert_eq!(doing("ask", &row, &sum("ask", &closing)), "Closing the ask");
         let room = input(r#"{"room_id": "rm_1"}"#);
-        let row = super::row("room_wait", &room, &AskTo::Person);
+        let row = self::row("room_wait", &room, &AskTo::Person);
         assert_eq!(
             doing("room_wait", &row, &sum("room_wait", &room)),
             "Reading a room"
@@ -1535,14 +1550,14 @@ mod tests {
     #[test]
     fn a_command_is_named_by_what_it_is_for_or_else_by_its_first_line() {
         let described = input(r#"{"command": "cargo test\n", "description": "Run the tests"}"#);
-        let row = super::row("bash", &described, &AskTo::Person);
+        let row = self::row("bash", &described, &AskTo::Person);
         assert_eq!((row.title.as_str(), row.mono), ("Run the tests", false));
         assert_eq!(
             doing("bash", &row, &sum("bash", &described)),
             "Run the tests"
         );
         let bare = input(r#"{"command": "\ncargo test --locked\nls"}"#);
-        let row = super::row("bash", &bare, &AskTo::Person);
+        let row = self::row("bash", &bare, &AskTo::Person);
         assert_eq!(
             (row.title.as_str(), row.mono),
             ("cargo test --locked", true)
@@ -1699,7 +1714,7 @@ mod tests {
         let two = input(
             r#"{"patchText": "*** Begin Patch\n*** Update File: src/app/one.rs\n@@\n-a\n+b\n*** Add File: src/app/two.rs\n+c\n*** Update File: src/app/one.rs\n@@\n-d\n+e\n*** End Patch"}"#,
         );
-        let row = super::row("patch", &two, &AskTo::Person);
+        let row = self::row("patch", &two, &AskTo::Person);
         assert_eq!(
             (row.title.as_str(), row.subtitle.as_str()),
             ("2 files", "src/app")
@@ -1707,9 +1722,9 @@ mod tests {
         let apart = input(
             r#"{"input": "*** Begin Patch\n*** Delete File: docs/a.md\n*** Update File: src/b.rs\n@@\n-x\n+y\n*** End Patch"}"#,
         );
-        let row = super::row("apply_patch", &apart, &AskTo::Person);
+        let row = self::row("apply_patch", &apart, &AskTo::Person);
         assert_eq!((row.title.as_str(), row.subtitle.as_str()), ("2 files", ""));
-        let unread = super::row(
+        let unread = self::row(
             "patch",
             &input(r#"{"patchText": "not a patch"}"#),
             &AskTo::Person,

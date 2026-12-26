@@ -105,8 +105,9 @@ fun HiringForm(
                     model?.let(HiringWords::modelNote)?.let { say(it) }) { picker = Choice.Model }
             }
         }
-        HiringWords.modelsNote(page.models, form.computer)?.let { note(say(it)) }
-        if (why == NotYet.ModelMissing && HiringWords.modelsNote(page.models, form.computer) == null) {
+        val noModels = HiringWords.modelsNote(page.models, form.computer) ?: HiringWords.noModels(form)
+        if (noModels != null) note(say(noModels))
+        if (why == NotYet.ModelMissing && noModels == null) {
             note(say(HiringWords.cannotYet(why, form.name.most)))
         }
         HiringWords.runnerNote(form)?.let { note(say(it)) }

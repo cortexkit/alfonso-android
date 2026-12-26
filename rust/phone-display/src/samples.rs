@@ -15,7 +15,7 @@ use serde_json::{Value, json};
 use crate::card::{Copies, NumberedLine, PageCard, Part, Shows, Source, SourceKind};
 use crate::facts::{Call, End, Media, PageCall, Rest, ToolCall};
 use crate::limits::{TOOL_LINES, TOOL_PARTS, TOOL_TEXT};
-use crate::opens::{CanOpen, Opens};
+use crate::opens::{CanOpen, Opens, Works};
 use crate::tool::{Drawn, is_drawn_here, page, shown};
 
 const FIXTURES: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/fixtures");
@@ -42,8 +42,10 @@ fn call(tool: &str, arguments: &str, output: Option<&str>) -> PageCall {
         reads: BTreeMap::new(),
         title: Some(tool.into()),
         zone: "UTC".into(),
+        words: None,
         can_open: Arc::new(CanOpen {
             fonsos: [FINCH.to_owned(), WREN.to_owned()].into(),
+            works: Works::new(Arc::new(["wi_1234567890abcdef".to_owned()].into())),
             ..CanOpen::default()
         }),
         rest: Rest::Nothing,
@@ -97,7 +99,7 @@ fn call_of(sample: &Value) -> PageCall {
     let input = arguments
         .as_deref()
         .and_then(|text| serde_json::from_str(text).ok());
-    let row = row(tool, &input.unwrap_or_default(), &AskTo::Person);
+    let row = row(tool, &input.unwrap_or_default(), &AskTo::Person, &|_| None);
     let its = Arc::make_mut(made.tool.as_mut().unwrap());
     its.head = (row.title, row.subtitle);
     its.arguments = arguments.map(Arc::from);
@@ -177,6 +179,7 @@ fn written(part: &Part) -> String {
         }
         Shows::Source(Source {
             text,
+            written,
             kind,
             folds,
             left_out,
@@ -189,7 +192,19 @@ fn written(part: &Part) -> String {
                 other => format!("{other:?}").to_uppercase(),
             };
             let folds = if *folds { ", folded" } else { "" };
-            format!("{kind}{folds}\n{}{}", indented(text), more(*left_out))
+            let drawn = written.as_ref().map_or_else(String::new, |written| {
+                let words = written.blocks.iter().flat_map(|one| one.block.texts());
+                let lines = words
+                    .map(|words| words.text.as_str())
+                    .collect::<Vec<_>>()
+                    .join("\n");
+                format!("    Drawn: {}\n", lines.escape_debug())
+            });
+            format!(
+                "{kind}{folds}\n{}{}{drawn}",
+                indented(text),
+                more(*left_out)
+            )
         }
         Shows::Hint(text) => format!("HINT\n{}", indented(text)),
         Shows::Facts { facts } => {
@@ -356,7 +371,7 @@ fn pages_of_the_tools() {
             )
             .unwrap();
         }
-        match page(&call, &tool, false, NOW) {
+        match page(&call, &tool, false, NOW, None) {
             Drawn::Page(card, names) | Drawn::Fields(card, names) => {
                 let text = written_out(&card);
                 assert!(names.get(WREN).is_none_or(|its| its == "WREN"), "{name}");
@@ -396,7 +411,7 @@ fn names_of(card: &PageCard) -> String {
 }
 
 fn made(call: &PageCall) -> PageCard {
-    match page(call, call.tool.as_deref().unwrap(), false, NOW) {
+    match page(call, call.tool.as_deref().unwrap(), false, NOW, None) {
         Drawn::Page(card, _) => card,
         other => panic!("{other:?}"),
     }
@@ -427,6 +442,119 @@ fn weight(card: &PageCard) -> (usize, usize) {
         }
     }
     weight
+}
+
+#[test]
+fn recorded_markdown_has_no_markup_in_the_drawn_words() {
+    let cases = [
+        ("ask", "1. West", "West"),
+        (
+            "hire",
+            "**each day**",
+            "The gauges need somebody each day, and WREN has the forecasts.",
+        ),
+        (
+            "more/work-shows-a-message",
+            "`station.rs`",
+            "See station.rs.",
+        ),
+        (
+            "peer_send",
+            "**northern**",
+            "Storm coming. Is the northern gauge dry?",
+        ),
+        (
+            "say",
+            "**west gauge**",
+            "The west gauge is clean again. Its readings start at noon.",
+        ),
+        ("sidekick", "## 1. review", "1. review"),
+        ("submit_result", "`cargo test`", "cargo test passed."),
+    ];
+    let samples = samples();
+    for (name, mark, expected) in cases {
+        let call = call_of(&samples[name]["call"]);
+        let card = match page(&call, call.tool.as_deref().unwrap(), false, NOW, None) {
+            Drawn::Page(card, _) | Drawn::Fields(card, _) => card,
+            other => panic!("{name}: {other:?}"),
+        };
+        let source = card
+            .parts
+            .iter()
+            .filter_map(crate::written::source_of)
+            .find(|source| source.text.contains(mark))
+            .expect(name);
+        let written = source.written.as_ref().expect(name);
+        let texts = written.blocks.iter().flat_map(|one| one.block.texts());
+        assert!(
+            texts.clone().any(|text| text.text == expected),
+            "{name}: {written:?}"
+        );
+        assert!(
+            texts.into_iter().all(|text| !text.text.contains(mark)),
+            "{name}: {written:?}"
+        );
+    }
+}
+
+#[test]
+#[ignore = "manual release measurement; no timing threshold"]
+fn measure_recorded_page() {
+    use std::{hint::black_box, time::Instant};
+
+    let mut pages = Vec::new();
+    for (name, sample) in samples() {
+        let call = call_of(&sample["call"]);
+        let tool = call.tool.as_deref().unwrap();
+        let (Drawn::Page(card, _) | Drawn::Fields(card, _)) = page(&call, tool, false, NOW, None)
+        else {
+            continue;
+        };
+        pages.push((name, call, card));
+    }
+    let has_words = |card: &PageCard| {
+        card.parts
+            .iter()
+            .filter_map(crate::written::source_of)
+            .any(|source| source.written.is_some())
+    };
+    for markdown in [false, true] {
+        let (name, call, card) = pages
+            .iter()
+            .filter(|(_, _, card)| !markdown || has_words(card))
+            .max_by_key(|(_, _, card)| weight(card).0)
+            .unwrap();
+        let tool = call.tool.as_deref().unwrap();
+        println!(
+            "{name}: {:?} (text bytes, lines), {} parts",
+            weight(card),
+            card.parts.len()
+        );
+        let mut times = [[0f64; 3]; 7];
+        const REPS: u32 = 300;
+        for batch in &mut times {
+            for (mode, time) in batch.iter_mut().enumerate() {
+                let start = Instant::now();
+                for _ in 0..REPS {
+                    let drawn = match mode {
+                        0 => crate::tool::raw_page(black_box(call), tool, false, NOW),
+                        1 => page(black_box(call), tool, false, NOW, None),
+                        _ => page(black_box(call), tool, false, NOW, Some(card)),
+                    };
+                    black_box(drawn);
+                }
+                *time = start.elapsed().as_secs_f64() * 1_000_000.0 / f64::from(REPS);
+            }
+        }
+        for (nth, mode) in ["before", "after (cold)", "after (same source)"]
+            .into_iter()
+            .enumerate()
+        {
+            let mut samples = times.map(|batch| batch[nth]);
+            samples.sort_by(f64::total_cmp);
+            println!("{mode}: {:.2} us/page", samples[3]);
+        }
+    }
 }
 
 /// The crate's texts are ranges of the one that we hold, and only what the page shows is copied from there.
@@ -539,7 +667,8 @@ fn a_fonso_has_the_name_of_the_phone_and_then_that_of_the_call() {
         &arguments,
         Some("queued pmid=pm_1234567890abcdef"),
     );
-    let names = |call: &PageCall| match page(call, call.tool.as_deref().unwrap(), false, NOW) {
+    let names = |call: &PageCall| match page(call, call.tool.as_deref().unwrap(), false, NOW, None)
+    {
         Drawn::Page(card, names) => (crate::fonsos_in(&card.parts), names),
         other => panic!("{other:?}"),
     };

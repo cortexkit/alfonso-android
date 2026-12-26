@@ -9,9 +9,10 @@ public final class InQuotasWhyNoReadingVariant {
   public static final int NoQuota = 1;
   public static final int SignInRefused = 2;
   public static final int SignInBroken = 3;
-  public static final int Other = 4;
+  public static final int Says = 4;
+  public static final int Other = 5;
 
-  public static final String[] names = { "NoSignIn", "NoQuota", "SignInRefused", "SignInBroken", "Other", };
+  public static final String[] names = { "NoSignIn", "NoQuota", "SignInRefused", "SignInBroken", "Says", "Other", };
 
   public static String name(int e) { return names[e]; }
 }

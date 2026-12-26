@@ -347,7 +347,7 @@ impl Test {
 
     pub fn cant_open(&self) -> bool {
         let app = self.screens.app.as_ref();
-        app.is_some_and(|facts| matches!(facts.stage, Stage::CantOpen(_)))
+        app.is_some_and(|facts| matches!(facts.stage, Stage::CantOpen { .. }))
     }
 
     /// Lets the time pass until there is something for the app, and takes it.
@@ -539,7 +539,12 @@ fn a_hanging_loop_holds_up_nobody_and_shows_by_its_time() {
     loop {
         test.take_later(next);
         let stage = test.screens.app.as_ref().map(|facts| facts.stage.clone());
-        if stage == Some(Stage::CantOpen(phone_core::Closed::InUse)) {
+        if stage
+            == Some(Stage::CantOpen {
+                why: phone_core::Closed::InUse,
+                leaves: None,
+            })
+        {
             break;
         }
     }

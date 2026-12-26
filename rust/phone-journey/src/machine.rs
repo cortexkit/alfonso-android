@@ -674,7 +674,11 @@ impl Journey {
                         What::Stop { .. } => None,
                     };
                     let session = self.session(&start.computer);
-                    let begun = Follow::begun(start.computer.clone(), session, cut, to, far);
+                    // The list with the names goes with the sheet, and the first record of the move is still to be read.
+                    let open = self.open.as_ref().filter(|open| open.id == *fonso);
+                    let name = open.and_then(|open| self.told_name(open, to.as_deref()?));
+                    let mut begun = Follow::begun(start.computer.clone(), session, cut, to, far);
+                    begun.to_name = name;
                     return self.has_begun(fonso, begun);
                 }
                 Err(_) => {

@@ -52,6 +52,12 @@ pub(crate) const TAKEN: Millis = 30 * DAY;
 /// time.
 pub(crate) const BARE_ID: Millis = 48 * HOUR;
 
+/// **Rule.** The same for a message that its chat can list as undelivered. The computer never drops such an entry because of its
+/// age: it stands there on all devices until somebody takes it back, and whoever shows the chat does that by this id. Without
+/// the id, a message that was sent again long ago would be offered for sending once more. The chat is taken to be opened within
+/// this time.
+pub(crate) const LISTED_ID: Millis = LONGEST;
+
 /// **Rule.** So long the app tries to ask for a message that waits at its computer, if no call has surely run. Then the person
 /// hears that it didn't work, and can try again.
 pub(crate) const TAKE_BACK: Millis = 30 * SECOND;

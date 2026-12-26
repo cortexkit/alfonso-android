@@ -24,6 +24,39 @@ pub fn choices(harness: &str) -> Vec<(String, bool)> {
 
 pub const PROVIDER: &str = "anthropic";
 
+/// Recorded OpenCode rows for each status that gives a program line, with the expected sentence and button codes.
+pub fn program_rows() -> [(Vec<u8>, &'static str, Option<phone_programs::OpenWith>); 5] {
+    use phone_programs::OpenWith;
+    let rows = [
+        ("opencode-before", "missing", Some(OpenWith::Install)),
+        ("opencode-own-found", "found", Some(OpenWith::SetUp)),
+        ("opencode-1-only", "broken", Some(OpenWith::Install)),
+        ("opencode-in-progress", "installing", None),
+        ("opencode-failed", "failed", Some(OpenWith::TryAgain)),
+    ];
+    rows.map(|(fixture, state, button)| (program_reply(fixture), state, button))
+}
+
+pub fn program_reply(fixture: &str) -> Vec<u8> {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../phone-programs/fixtures/thalamus-harness-install-v1.5")
+        .join(format!("{fixture}.reply.json"));
+    std::fs::read(path).expect("recorded status answer")
+}
+
+pub fn says(line: &phone_programs::Line) -> &'static str {
+    use phone_programs::Says;
+    match line.says {
+        Says::Missing => "missing",
+        Says::Found => "found",
+        Says::Broken { .. } => "broken",
+        Says::Installing(_) => "installing",
+        Says::Failed(_) => "failed",
+        Says::Asked => "asked",
+        Says::Ready => "ready",
+    }
+}
+
 /// What this computer calls a model of [`choices`].
 pub fn name(id: &str) -> Option<String> {
     let model = id.strip_prefix("anthropic/")?;
@@ -43,6 +76,7 @@ pub fn answer(call: &Call) -> Option<Result<Said, String>> {
             let harness = params["harness"].as_str().unwrap_or(module);
             let is_right = match harness {
                 "broca" => module == "broca" && params.get("harness").is_none(),
+                "pi" | "thalamus-pi" => module == "thalamus-pi",
                 _ => module == "thalamus-harness",
             };
             if !is_right {

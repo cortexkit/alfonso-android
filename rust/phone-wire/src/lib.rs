@@ -91,6 +91,7 @@ mod places;
 mod presence;
 mod push_secrets;
 mod rooms;
+mod routing;
 mod saved_resets;
 mod sender_keys;
 mod served;
@@ -146,6 +147,7 @@ pub use rooms::{
     PendingRoom, PendingRoomState, RoomList, RoomNotice, RoomRow, Rooms, read_room,
     read_room_notice, read_rooms,
 };
+pub use routing::{ROUTE_RETRIES, route_retry_delay};
 pub use saved_resets::{SavedReset, SavedResetReply, Settles, USE_SAVED_RESET};
 pub use sender_keys::{
     NamedSenderKeys, SENDER_KEY_ACK, SENDER_KEYS, SenderKey, SenderKeyRefusal, SenderKeyState,
@@ -164,7 +166,7 @@ pub use uploads::{
 pub use vault::{
     ACCESS_APPROVE, PHONE_KEYS_REGISTER, PhoneKeysStatus, RefusalClass, RequestResult,
     SECRET_APPROVE, VaultCode, VaultRefusal, VaultReply, phone_keys, read_access_approval,
-    read_phone_keys_registered, read_secret_approval,
+    read_phone_keys_registered, read_secret_approval, vault_sentence, vault_sync_is_off,
 };
 pub use watched_list::{NoticeKind, WatchNotice, WatchedList};
 

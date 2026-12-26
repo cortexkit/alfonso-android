@@ -7,7 +7,10 @@
 use super::follow::Failure;
 use crate::module_names::{made_of_id, plain};
 use crate::refusal::{CHAT_NO_LONGER_KEPT, Refusal, moved_away, not_offered, read_refusal};
-use crate::transcript::{NotReadable, Unlocking, archived_chat_id, archived_words};
+use crate::transcript::{
+    NOT_BACKED_UP, NOT_BACKED_UP_WORDS, NotReadable, Restoring, Unlocking, archived_chat_id,
+    archived_words,
+};
 use occipital_chat_list::Entry;
 use subc_protocol::ErrorBody;
 
@@ -47,8 +50,14 @@ pub fn words(failure: &Failure, names: Names<'_>) -> String {
     if code == NotReadable::CODE {
         return NotReadable::WORDS.into();
     }
+    if code == NOT_BACKED_UP {
+        return NOT_BACKED_UP_WORDS.into();
+    }
     if let Some(unlocking) = Unlocking::from_refusal(&refusal) {
         return unlocking.words().into();
+    }
+    if let Some(restoring) = Restoring::from_refusal(&refusal) {
+        return restoring.words();
     }
     if let Some(program) = away(&refusal) {
         return not_running(program);
@@ -86,7 +95,9 @@ fn away(refusal: &ErrorBody) -> Option<&str> {
 pub fn over_rows(chat: Option<&Entry>, failure: Option<&Failure>) -> String {
     let said = |refusal: ErrorBody| {
         let unlocking = Unlocking::from_refusal(&refusal).map(|it| it.words().to_owned());
-        unlocking.or_else(|| away(&refusal).map(not_running))
+        unlocking
+            .or_else(|| Restoring::from_refusal(&refusal).map(|it| it.words()))
+            .or_else(|| away(&refusal).map(not_running))
     };
     chat.and_then(trouble)
         .and_then(said)
@@ -212,6 +223,29 @@ mod tests {
                     Some(json!({"cause": "key_unavailable"})),
                 ),
                 "This chat is still unlocking after a restart. It tries again by itself.",
+            ),
+            (
+                refused(
+                    "provider_unavailable",
+                    Some(json!({"cause": "session_restoring"})),
+                ),
+                "This chat is being brought back from the backup.",
+            ),
+            (
+                refused(
+                    "provider_unavailable",
+                    Some(
+                        json!({"cause": "session_restoring", "reason": "needs_folder",
+                                "path": "/home/robin/bakehouse"}),
+                    ),
+                ),
+                "This chat comes back once its folder is chosen on this computer. It was \
+                 /home/robin/bakehouse.",
+            ),
+            (
+                refused("session_not_backed_up", None),
+                "This chat’s messages are missing on this computer, and the backup doesn’t hold \
+                 them.",
             ),
             (
                 refused("provider_unavailable", None),

@@ -31,19 +31,25 @@ public final class InVoiceWhy extends Table {
   public String card() { int o = __offset(6); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer cardAsByteBuffer() { return __vector_as_bytebuffer(6, 1); }
   public ByteBuffer cardInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 6, 1); }
+  public String language() { int o = __offset(8); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer languageAsByteBuffer() { return __vector_as_bytebuffer(8, 1); }
+  public ByteBuffer languageInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 8, 1); }
 
   public static int createInVoiceWhy(FlatBufferBuilder builder,
       int variant,
-      int cardOffset) {
-    builder.startTable(2);
+      int cardOffset,
+      int languageOffset) {
+    builder.startTable(3);
+    InVoiceWhy.addLanguage(builder, languageOffset);
     InVoiceWhy.addCard(builder, cardOffset);
     InVoiceWhy.addVariant(builder, variant);
     return InVoiceWhy.endInVoiceWhy(builder);
   }
 
-  public static void startInVoiceWhy(FlatBufferBuilder builder) { builder.startTable(2); }
+  public static void startInVoiceWhy(FlatBufferBuilder builder) { builder.startTable(3); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addCard(FlatBufferBuilder builder, int cardOffset) { builder.addOffset(1, cardOffset, 0); }
+  public static void addLanguage(FlatBufferBuilder builder, int languageOffset) { builder.addOffset(2, languageOffset, 0); }
   public static int endInVoiceWhy(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

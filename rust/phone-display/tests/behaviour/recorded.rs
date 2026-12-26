@@ -216,6 +216,7 @@ fn page_call(set: &Set, key: &str, pin: Option<&str>, call: &Call) -> PageCall {
         title: None,
         zone: "Europe/Madrid".into(),
         can_open: Arc::default(),
+        words: None,
         rest: Rest::Nothing,
         tool: None,
     }

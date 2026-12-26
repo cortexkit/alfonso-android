@@ -8,7 +8,7 @@ use crate::limits::AFTER_REFUSAL;
 use crate::lists::{Unsent, model, number, object, text};
 use crate::names::{Door, MessageId};
 use crate::refused::Passing;
-use crate::shown::{FileTrouble, ForNow, ModelEnd, ModelList, Why};
+use crate::shown::{FileTrouble, ForNow, ModelEnd, ModelList, NotBack, PausedBy, Why};
 
 /// What an answer means for the message.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -240,6 +240,9 @@ fn refusal(code: &str, detail: &Map<String, Value>, door: &Door) -> Verdict {
     let passes = class.as_deref() == Some("transient");
     let named = number(detail, "retryAfterMs").or_else(|| number(detail, "retry_after_ms"));
 
+    if !is_room && let Some(verdict) = chat_is_closed(code, detail, named) {
+        return verdict;
+    }
     match code {
         "invalid_request" if !is_room => {
             if let Some(size) = crate::RequestTooLong::from_refusal(code, detail) {
@@ -270,19 +273,15 @@ fn refusal(code: &str, detail: &Map<String, Value>, door: &Door) -> Verdict {
                 };
                 return stop(why, Some(&runner_code), Again::SameId);
             }
-            if text(detail, "cause").as_deref() == Some(FOLDER_GONE) {
-                let path = text(detail, "path").filter(|path| !path.trim().is_empty());
-                return stop(Why::NoFolder { path }, Some(FOLDER_GONE), Again::SameId);
-            }
             if let Some(why) = model_gone(&runner_code, model(detail)) {
                 return stop(why, Some(&runner_code), NEW_ID);
             }
             let account = account(&runner_code);
             if passes || account.is_some() {
-                let by = if runner_code == "catalog_withdrawn" {
-                    ForNow::ModelList(model_list(detail.get("cause")))
-                } else {
-                    account.unwrap_or(ForNow::Busy)
+                let by = match &*runner_code {
+                    "catalog_withdrawn" => ForNow::ModelList(model_list(detail.get("cause"))),
+                    RUN_PAUSED => ForNow::ReplyPaused(PausedBy::of(text(detail, "cause"))),
+                    _ => account.unwrap_or(ForNow::Busy),
                 };
                 let code = if runner_code.is_empty() {
                     code.to_owned()
@@ -324,8 +323,67 @@ fn refusal(code: &str, detail: &Map<String, Value>, door: &Door) -> Verdict {
     stop(why, Some(code), again)
 }
 
-/// The cause that a runner names when the folder of its chat isn't there.
-const FOLDER_GONE: &str = "workdir_missing";
+/// What is said when a chat can't be opened, whoever says it: its key, its messages or its folder isn't there. `None` when this
+/// refusal is about something else.
+fn chat_is_closed(
+    code: &str,
+    detail: &Map<String, Value>,
+    named: Option<Millis>,
+) -> Option<Verdict> {
+    let (runner_code, cause) = (text(detail, "runnerCode"), text(detail, "cause"));
+    let says = |word| {
+        [&runner_code, &cause]
+            .iter()
+            .any(|its| its.as_deref() == Some(word))
+    };
+    let path = || text(detail, "path").filter(|path| !path.trim().is_empty());
+    let refused = |by, code: &str| {
+        let code = code.to_owned();
+        Verdict::Refused(Passing { by, code, named })
+    };
+    if says(KEY_UNAVAILABLE) {
+        return Some(refused(ForNow::VaultNotOpen, KEY_UNAVAILABLE));
+    }
+    if code == NOT_BACKED_UP || says(NOT_BACKED_UP) {
+        return Some(stop(Why::NotBackedUp, Some(NOT_BACKED_UP), Again::No));
+    }
+    if says(RESTORING) {
+        let reason = why_not_back(text(detail, "reason"), cause.clone());
+        let path = path();
+        // An answer without a class is one to a question for the chat, and says with its code that it passes.
+        let passes = match text(detail, "class") {
+            Some(class) => class == "transient",
+            None => code == "provider_unavailable",
+        };
+        return Some(if passes && reason != NotBack::NeedsOwner {
+            refused(ForNow::Restoring { reason, path }, RESTORING)
+        } else {
+            let why = Why::NotRestored { reason, path };
+            stop(why, Some(RESTORING), Again::SameId)
+        });
+    }
+    let folder = cause.filter(|cause| is_folder_gone(cause));
+    folder.map(|cause| stop(Why::NoFolder { path: path() }, Some(&cause), Again::SameId))
+}
+
+/// The chat can't be opened without its key, and the Credential Vault has that one.
+const KEY_UNAVAILABLE: &str = "key_unavailable";
+const RESTORING: &str = "session_restoring";
+const NOT_BACKED_UP: &str = "session_not_backed_up";
+const RUN_PAUSED: &str = "run_paused";
+
+/// Whether this cause says that the folder of the chat isn't there. The runner calls it like the first one, and Chat Views, when
+/// a file should go there, like the second one.
+fn is_folder_gone(cause: &str) -> bool {
+    matches!(cause, "workdir_missing" | "project_folder_missing")
+}
+
+/// What a chat waits for that isn't back from the backup. The answer to a question for the chat says it as `reason`, and the
+/// refusal of a message as `cause`.
+fn why_not_back(reason: Option<String>, cause: Option<String>) -> NotBack {
+    let cause = cause.filter(|cause| cause != RESTORING);
+    NotBack::of(reason.or(cause).as_deref())
+}
 
 /// What this code of a runner says when the Fonso's model can't answer any more. `None` for every other code.
 fn model_gone(code: &str, named: Option<(String, String)>) -> Option<Why> {
@@ -393,6 +451,8 @@ fn room_refusal(code: &str, detail: &Map<String, Value>) -> (Why, Again) {
 pub(crate) fn unsent(unsent: &Unsent) -> Stop {
     let runner_code = unsent.runner_code.as_deref();
     let account = runner_code.and_then(account);
+    let says = |word| [runner_code, unsent.cause.as_deref()].contains(&Some(word));
+    let passing = |by| (Why::Refused { by, until: None }, NEW_ID);
     let (why, again) = if unsent.reason.as_deref() == Some("host_refused") {
         (Why::HostRefused(unsent.cause.clone()), Again::No)
     } else if let Some(by) = account {
@@ -403,9 +463,22 @@ pub(crate) fn unsent(unsent: &Unsent) -> Stop {
         (Why::Refused { by, until }, Again::NewId { pause })
     } else if runner_code == Some("catalog_withdrawn") {
         let cause = unsent.cause.as_deref().map(Value::from);
-        let by = ForNow::ModelList(model_list(cause.as_ref()));
-        (Why::Refused { by, until: None }, NEW_ID)
-    } else if unsent.cause.as_deref() == Some(FOLDER_GONE) {
+        passing(ForNow::ModelList(model_list(cause.as_ref())))
+    } else if says(KEY_UNAVAILABLE) {
+        passing(ForNow::VaultNotOpen)
+    } else if says(NOT_BACKED_UP) || unsent.reason.as_deref() == Some(NOT_BACKED_UP) {
+        (Why::NotBackedUp, Again::No)
+    } else if says(RESTORING) {
+        match why_not_back(None, unsent.cause.clone()) {
+            reason @ NotBack::NeedsOwner => (Why::NotRestored { reason, path: None }, NEW_ID),
+            reason => passing(ForNow::Restoring { reason, path: None }),
+        }
+    } else if runner_code == Some(RUN_PAUSED) {
+        let by = PausedBy::of(unsent.cause.clone());
+        passing(ForNow::ReplyPaused(by))
+    } else if unsent.reason.as_deref() == Some("session_moving") {
+        (Why::WasMoving, NEW_ID)
+    } else if unsent.cause.as_deref().is_some_and(is_folder_gone) {
         (Why::NoFolder { path: None }, NEW_ID)
     } else if let Some(why) = runner_code.and_then(|code| model_gone(code, unsent.model.clone())) {
         (why, NEW_ID)

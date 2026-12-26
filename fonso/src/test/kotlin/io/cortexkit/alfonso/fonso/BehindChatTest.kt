@@ -30,13 +30,13 @@ import io.cortexkit.alfonso.bridge.Lacks
 import io.cortexkit.alfonso.bridge.PersonaInfo
 import io.cortexkit.alfonso.bridge.PersonaSource
 import io.cortexkit.alfonso.bridge.Rgb
-import io.cortexkit.alfonso.bridge.WhyEmpty
 import io.cortexkit.alfonso.bridge.features.FaceOf
 import io.cortexkit.alfonso.bridge.features.JourneyPage
 import io.cortexkit.alfonso.bridge.features.NameOfModel
 import io.cortexkit.alfonso.bridge.features.OnSetup
 import io.cortexkit.alfonso.bridge.features.SetupPage
 import io.cortexkit.alfonso.bridge.makeup.Summary
+import io.cortexkit.alfonso.bridge.programs.ModelsWhy
 import io.cortexkit.alfonso.bridge.setup.Also
 import io.cortexkit.alfonso.bridge.setup.ApplyButton
 import io.cortexkit.alfonso.bridge.setup.Begins
@@ -189,7 +189,7 @@ class BehindChatTest : ScreenTest() {
         )
         looks("119-harnesses", content = shows(with(tab.copy(moveSheet = MoveSheet.Harnesses(harnesses)))))
         looks("119-models", content = shows(with(tab.copy(moveSheet = MoveSheet.Models(claudeCode, ModelList.Models(listOf(opus, Model("anthropic", "claude-sonnet-5", null, null))))))))
-        looks("119-models-none", content = shows(with(tab.copy(moveSheet = MoveSheet.Models(claudeCode, ModelList.NothingToChoose(WhyEmpty.NoLoginFits))))))
+        looks("119-models-none", content = shows(with(tab.copy(moveSheet = MoveSheet.Models(claudeCode, ModelList.NothingToChoose(ModelsWhy.NoLoginFits))))))
         looks("119-models-reading", content = shows(with(tab.copy(moveSheet = MoveSheet.Models(claudeCode, null)))))
         looks("119-move-notice", content = asks(question.copy(notice = LONG, canConfirm = false, hasChanged = true)))
     }
