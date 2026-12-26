@@ -4,6 +4,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/native/start",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 404,
@@ -18,6 +19,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/native/start",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 429,
@@ -33,6 +35,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/native/complete",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 404,
@@ -47,6 +50,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/native/complete",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 429,
@@ -62,6 +66,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/app/start",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 404,
@@ -76,6 +81,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/app/start",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 429,
@@ -91,6 +97,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/google/native/start",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 404,
@@ -105,6 +112,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/google/native/start",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 429,
@@ -120,6 +128,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/google/native/complete",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 404,
@@ -134,6 +143,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/google/native/complete",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 429,
@@ -149,6 +159,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/github/app/start",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 404,
@@ -163,6 +174,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/github/app/start",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 429,
@@ -178,6 +190,7 @@
     "request": {
       "method": "GET",
       "path": "/v1/login/github/app/callback",
+      "accept": "application/json",
       "body": null
     },
     "status": 404,
@@ -192,6 +205,7 @@
     "request": {
       "method": "GET",
       "path": "/v1/login/github/app/callback",
+      "accept": "application/json",
       "body": null
     },
     "status": 429,
@@ -207,6 +221,7 @@
     "request": {
       "method": "GET",
       "path": "/v1/login/app-return",
+      "accept": "application/json",
       "body": null
     },
     "status": 404,
@@ -221,6 +236,7 @@
     "request": {
       "method": "GET",
       "path": "/v1/login/app-return",
+      "accept": "application/json",
       "body": null
     },
     "status": 429,
@@ -236,6 +252,7 @@
     "request": {
       "method": "GET",
       "path": "/.well-known/apple-app-site-association",
+      "accept": "application/json",
       "body": null
     },
     "status": 404,
@@ -250,6 +267,7 @@
     "request": {
       "method": "GET",
       "path": "/.well-known/assetlinks.json",
+      "accept": "application/json",
       "body": null
     },
     "status": 404,
@@ -264,6 +282,7 @@
     "request": {
       "method": "GET",
       "path": "/.well-known/apple-app-site-association",
+      "accept": "application/json",
       "body": null
     },
     "status": 200,
@@ -277,6 +296,7 @@
     "request": {
       "method": "GET",
       "path": "/.well-known/assetlinks.json",
+      "accept": "application/json",
       "body": null
     },
     "status": 200,
@@ -290,21 +310,23 @@
     "request": {
       "method": "GET",
       "path": "/v1/login/app-return?login_handle=not-echoed&code=not-echoed",
+      "accept": "application/json",
       "body": null
     },
     "status": 200,
     "headers": {
-      "content-type": "text/plain; charset=utf-8",
+      "content-type": "text/html; charset=utf-8",
       "cache-control": "no-store",
       "referrer-policy": "no-referrer"
     },
-    "body": "Return to the Alfonso app on the device where you started."
+    "body": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><meta name=\"color-scheme\" content=\"light dark\"><title>Back to Alfonso · CortexKit</title><style>:root{color-scheme:light dark;--page:#f4f5f7;--card:#fff;--line:#dfe2e6;--rule:#eceef1;--text:#1d2125;--brand:#2b3036;--lede:#4b535c;--muted:#626a73;--surface:#f6f7f9;--field:#fff;--field-line:#c9ced4;--hover:#f4f5f7;--accent:#1f5fd6;--accent-hover:#1a52ba;--focus:#2f6fdb;--warn-text:#5c4813;--warn-bg:#fdf8ec;--warn-line:#f0d9a7;--shadow:rgba(16,24,40,.05)}\n@media (prefers-color-scheme:dark){:root{--page:#0f1115;--card:#171a20;--line:#2a2f37;--rule:#242830;--text:#e6e8eb;--brand:#d5d9de;--lede:#b4bac2;--muted:#959ca6;--surface:#1e2229;--field:#12151a;--field-line:#3a404a;--hover:#22262d;--accent:#336fd6;--accent-hover:#3f7be0;--focus:#6b9cf0;--warn-text:#f0d58c;--warn-bg:#2a2414;--warn-line:#5a4a1f;--shadow:rgba(0,0,0,.3)}}\n*{box-sizing:border-box}\nhtml{background:var(--page)}\nbody{margin:0;padding:56px 16px 48px;color:var(--text);font:16px/1.55 -apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,\"Helvetica Neue\",Arial,sans-serif;-webkit-font-smoothing:antialiased}\n.wordmark{max-width:32rem;margin:0 auto 16px;font-weight:650;font-size:15px;letter-spacing:-.01em;color:var(--brand)}\nmain{max-width:32rem;margin:0 auto;padding:36px 32px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 2px var(--shadow),0 4px 12px var(--shadow)}\nh1{margin:0 0 12px;font-size:22px;line-height:1.3;font-weight:650;letter-spacing:-.01em}\np{margin:0 0 16px}\n.lede{color:var(--lede)}\n.muted{color:var(--muted);font-size:14px}\n.phrase{margin:24px 0 8px;padding:18px 12px;text-align:center;font:600 26px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,\"Liberation Mono\",monospace;letter-spacing:.08em;background:var(--surface);border:1px solid var(--line);border-radius:8px}\n.phrase+p{text-align:center}\ndl{display:grid;grid-template-columns:max-content 1fr;gap:10px 20px;margin:24px 0;font-size:14px}\ndt{color:var(--muted)}\ndd{margin:0;overflow-wrap:anywhere}\ndetails{margin:20px 0}\nsummary{display:flex;align-items:center;gap:8px;width:max-content;max-width:100%;color:var(--muted);font-size:14px;cursor:pointer;list-style:none;text-decoration:underline;text-underline-offset:3px}\nsummary::-webkit-details-marker{display:none}\nsummary::before{content:\"\";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg)}\ndetails[open]>summary::before{transform:rotate(45deg)}\nsummary:hover{color:var(--text)}\ndetails dl{grid-template-columns:max-content minmax(0,1fr);margin:16px 0 0}\ndetails dd{min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,\"Liberation Mono\",monospace}\n.warn{padding:12px 14px;font-size:14px;color:var(--warn-text);background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:8px}\nlabel{display:block;margin:20px 0 6px;font-size:14px;font-weight:600}\ninput[type=text],input[type=email]{width:100%;padding:10px 12px;font:inherit;color:inherit;background:var(--field);border:1px solid var(--field-line);border-radius:8px}\ninput:focus,button:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}\n.check{display:flex;gap:10px;align-items:flex-start;font-weight:400}\n.check input{margin-top:4px}\n.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}\nbutton{padding:10px 20px;font:inherit;font-weight:600;color:var(--text);background:var(--card);border:1px solid var(--field-line);border-radius:8px;cursor:pointer}\nbutton:hover{background:var(--hover)}\nbutton.primary{color:#fff;background:var(--accent);border-color:var(--accent)}\nbutton.primary:hover{background:var(--accent-hover)}\ncode{display:block;margin:20px 0;padding:16px;font:600 17px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,\"Liberation Mono\",monospace;background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow-wrap:anywhere;user-select:all}\nkbd{padding:1px 6px;font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,\"Liberation Mono\",monospace;background:var(--surface);border:1px solid var(--line);border-radius:4px}\nform+form{margin-top:24px;padding-top:4px;border-top:1px solid var(--rule)}\nfooter{display:flex;gap:20px;max-width:32rem;margin:16px auto 0;font-size:13px}\nfooter a{color:var(--muted);text-underline-offset:3px}\nfooter a:hover{color:var(--text)}\nfooter a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}\n.actions a{padding:10px 20px;font-weight:600;color:#fff;background:var(--accent);border:1px solid var(--accent);border-radius:8px;text-decoration:none}\n.actions a:hover{background:var(--accent-hover)}\n.actions a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}\n</style></head><body><div class=\"wordmark\">CortexKit</div><main><h1>Back to Alfonso</h1><p class=\"lede\">If the app doesn't open by itself, open it. If you started on another device, go back to it.</p></main><footer><a href=\"https://cortexkit.io/privacy\" target=\"_blank\" rel=\"noopener noreferrer\">Privacy</a><a href=\"https://cortexkit.io/terms\" target=\"_blank\" rel=\"noopener noreferrer\">Terms</a></footer></body></html>"
   },
   {
     "name": "Apple unsupported intent machine_enroll",
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/native/start",
+      "accept": "application/json",
       "body": "{\"intent\":\"machine_enroll\"}"
     },
     "status": 400,
@@ -319,6 +341,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/native/start",
+      "accept": "application/json",
       "body": "{\"intent\":\"link\"}"
     },
     "status": 400,
@@ -333,6 +356,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/native/start",
+      "accept": "application/json",
       "body": "{\"intent\":\"unknown\"}"
     },
     "status": 400,
@@ -347,6 +371,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/native/start",
+      "accept": "application/json",
       "body": "{\"intent\":null}"
     },
     "status": 400,
@@ -361,6 +386,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/native/complete",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 400,
@@ -375,6 +401,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/native/start",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 200,
@@ -389,6 +416,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/native/complete",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"identity_token\":\"<identity_token>\",\"authorization_code\":\"apple-fixture-authorization\"}"
     },
     "status": 401,
@@ -403,6 +431,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/native/start",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 200,
@@ -417,6 +446,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/native/complete",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"identity_token\":\"<identity_token>\",\"authorization_code\":\"apple-fixture-authorization\"}"
     },
     "status": 401,
@@ -431,6 +461,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/native/start",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 200,
@@ -445,6 +476,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/native/complete",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"identity_token\":\"<identity_token>\",\"authorization_code\":\"apple-fixture-authorization\"}"
     },
     "status": 401,
@@ -459,6 +491,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/native/start",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 200,
@@ -473,6 +506,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/native/complete",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"identity_token\":\"<identity_token>\",\"authorization_code\":\"apple-fixture-authorization\"}"
     },
     "status": 401,
@@ -487,6 +521,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/native/start",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 200,
@@ -501,6 +536,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/native/complete",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"identity_token\":\"<identity_token>\",\"authorization_code\":\"apple-fixture-authorization\"}"
     },
     "status": 401,
@@ -515,6 +551,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/native/start",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 200,
@@ -529,6 +566,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/native/complete",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"identity_token\":\"<identity_token>\",\"authorization_code\":\"apple-fixture-authorization\"}"
     },
     "status": 401,
@@ -543,6 +581,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/native/start",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 200,
@@ -557,6 +596,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/native/complete",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"identity_token\":\"<identity_token>\",\"authorization_code\":\"apple-fixture-authorization\"}"
     },
     "status": 503,
@@ -571,6 +611,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/native/start",
+      "accept": "application/json",
       "body": "{\"intent\":\"account_delete\"}"
     },
     "status": 200,
@@ -585,6 +626,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/native/complete",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"identity_token\":\"<identity_token>\",\"authorization_code\":\"apple-fixture-authorization\"}"
     },
     "status": 503,
@@ -599,6 +641,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/native/start",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 200,
@@ -613,6 +656,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/native/complete",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"identity_token\":\"<identity_token>\",\"authorization_code\":\"apple-fixture-authorization\"}"
     },
     "status": 400,
@@ -627,6 +671,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/native/start",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 200,
@@ -641,6 +686,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/native/complete",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"identity_token\":\"<identity_token>\",\"authorization_code\":\"apple-fixture-authorization\"}"
     },
     "status": 200,
@@ -655,6 +701,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/native/start",
+      "accept": "application/json",
       "body": "{\"intent\":\"account_delete\"}"
     },
     "status": 200,
@@ -669,6 +716,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/native/complete",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"identity_token\":\"<identity_token>\",\"authorization_code\":\"apple-fixture-authorization\"}"
     },
     "status": 200,
@@ -683,6 +731,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/native/start",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 200,
@@ -697,6 +746,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/native/complete",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"identity_token\":\"<identity_token>\",\"authorization_code\":\"apple-fixture-authorization\"}"
     },
     "status": 400,
@@ -711,6 +761,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/google/native/start",
+      "accept": "application/json",
       "body": "{\"intent\":\"link_primary\"}"
     },
     "status": 400,
@@ -725,6 +776,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/google/native/complete",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 400,
@@ -739,6 +791,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/google/native/start",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 200,
@@ -753,6 +806,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/google/native/complete",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"id_token\":\"<id_token>\"}"
     },
     "status": 401,
@@ -767,6 +821,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/google/native/start",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 200,
@@ -781,6 +836,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/google/native/complete",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"id_token\":\"<id_token>\"}"
     },
     "status": 401,
@@ -795,6 +851,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/google/native/start",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 200,
@@ -809,6 +866,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/google/native/complete",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"id_token\":\"<id_token>\"}"
     },
     "status": 401,
@@ -823,6 +881,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/google/native/start",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 200,
@@ -837,6 +896,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/google/native/complete",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"id_token\":\"<id_token>\"}"
     },
     "status": 401,
@@ -851,6 +911,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/google/native/start",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 200,
@@ -865,6 +926,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/google/native/complete",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"id_token\":\"<id_token>\"}"
     },
     "status": 200,
@@ -879,6 +941,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/google/native/complete",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"id_token\":\"<id_token>\"}"
     },
     "status": 400,
@@ -893,6 +956,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/google/native/start",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 200,
@@ -907,6 +971,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/google/native/complete",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"id_token\":\"<id_token>\"}"
     },
     "status": 200,
@@ -921,6 +986,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/google/native/start",
+      "accept": "application/json",
       "body": "{\"intent\":\"account_delete\"}"
     },
     "status": 200,
@@ -935,6 +1001,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/google/native/complete",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"id_token\":\"<id_token>\"}"
     },
     "status": 200,
@@ -949,6 +1016,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/google/native/start",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 200,
@@ -963,6 +1031,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/google/native/complete",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"id_token\":\"<id_token>\"}"
     },
     "status": 400,
@@ -977,6 +1046,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/google/native/start",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 200,
@@ -991,6 +1061,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/google/native/complete",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"id_token\":\"<id_token>\"}"
     },
     "status": 401,
@@ -1005,6 +1076,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/google/native/start",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 200,
@@ -1019,6 +1091,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/google/native/complete",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"id_token\":\"<id_token>\"}"
     },
     "status": 401,
@@ -1033,6 +1106,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/google/native/start",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 200,
@@ -1047,6 +1121,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/google/native/complete",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"id_token\":\"<id_token>\"}"
     },
     "status": 401,
@@ -1061,6 +1136,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/google/native/start",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 200,
@@ -1075,6 +1151,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/google/native/complete",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"id_token\":\"<id_token>\"}"
     },
     "status": 401,
@@ -1089,6 +1166,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/google/native/start",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 200,
@@ -1103,6 +1181,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/google/native/complete",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"id_token\":\"<id_token>\"}"
     },
     "status": 401,
@@ -1117,6 +1196,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/google/native/start",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 200,
@@ -1131,6 +1211,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/google/native/complete",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"id_token\":\"<id_token>\"}"
     },
     "status": 401,
@@ -1145,6 +1226,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/google/native/start",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 200,
@@ -1159,6 +1241,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/google/native/complete",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"id_token\":\"<id_token>\"}"
     },
     "status": 401,
@@ -1173,6 +1256,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/google/native/start",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 200,
@@ -1187,6 +1271,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/google/native/complete",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"id_token\":\"<id_token>\"}"
     },
     "status": 401,
@@ -1201,6 +1286,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/google/native/start",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 200,
@@ -1215,6 +1301,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/google/native/complete",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"id_token\":\"<id_token>\"}"
     },
     "status": 401,
@@ -1229,6 +1316,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/google/native/start",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 200,
@@ -1243,6 +1331,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/google/native/complete",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"id_token\":\"<id_token>\"}"
     },
     "status": 401,
@@ -1257,6 +1346,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/google/native/start",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 200,
@@ -1271,6 +1361,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/google/native/complete",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"id_token\":\"<id_token>\"}"
     },
     "status": 200,
@@ -1285,6 +1376,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/google/native/complete",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"id_token\":\"<id_token>\"}"
     },
     "status": 400,
@@ -1299,6 +1391,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/google/native/start",
+      "accept": "application/json",
       "body": "{\"intent\":\"account_delete\"}"
     },
     "status": 200,
@@ -1313,6 +1406,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/google/native/complete",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"id_token\":\"<id_token>\"}"
     },
     "status": 200,
@@ -1327,6 +1421,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/github/app/start",
+      "accept": "application/json",
       "body": "{\"code_challenge\":\"not-a-challenge\"}"
     },
     "status": 400,
@@ -1341,6 +1436,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/github/app/start",
+      "accept": "application/json",
       "body": "{\"code_challenge\":\"079nc5FDNF809aI3OtS_VFdMrV_UEBploRWjSkP1ibQ\",\"intent\":\"engram_enable\"}"
     },
     "status": 400,
@@ -1355,6 +1451,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/github/app/start",
+      "accept": "application/json",
       "body": "{\"code_challenge\":\"079nc5FDNF809aI3OtS_VFdMrV_UEBploRWjSkP1ibQ\"}"
     },
     "status": 200,
@@ -1369,6 +1466,7 @@
     "request": {
       "method": "GET",
       "path": "/v1/login/github/app/callback?state=<login_handle>&error=access_denied",
+      "accept": "application/json",
       "body": null
     },
     "status": 302,
@@ -1384,6 +1482,7 @@
     "request": {
       "method": "GET",
       "path": "/v1/login/github/app/callback?state=<login_handle>&code=<github_authorization_code>",
+      "accept": "application/json",
       "body": null
     },
     "status": 302,
@@ -1399,6 +1498,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/github/app/start",
+      "accept": "application/json",
       "body": "{\"code_challenge\":\"079nc5FDNF809aI3OtS_VFdMrV_UEBploRWjSkP1ibQ\"}"
     },
     "status": 200,
@@ -1413,6 +1513,7 @@
     "request": {
       "method": "GET",
       "path": "/v1/login/github/app/callback?state=<login_handle>&code=<github_authorization_code>",
+      "accept": "application/json",
       "body": null
     },
     "status": 302,
@@ -1428,6 +1529,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/github/app/start",
+      "accept": "application/json",
       "body": "{\"code_challenge\":\"079nc5FDNF809aI3OtS_VFdMrV_UEBploRWjSkP1ibQ\"}"
     },
     "status": 200,
@@ -1442,6 +1544,7 @@
     "request": {
       "method": "GET",
       "path": "/v1/login/github/app/callback?state=<login_handle>&",
+      "accept": "application/json",
       "body": null
     },
     "status": 302,
@@ -1457,6 +1560,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/github/app/start",
+      "accept": "application/json",
       "body": "{\"code_challenge\":\"079nc5FDNF809aI3OtS_VFdMrV_UEBploRWjSkP1ibQ\"}"
     },
     "status": 200,
@@ -1471,6 +1575,7 @@
     "request": {
       "method": "GET",
       "path": "/v1/login/github/app/callback?state=<login_handle>&code=<github_authorization_code>",
+      "accept": "application/json",
       "body": null
     },
     "status": 302,
@@ -1486,6 +1591,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/github/app/start",
+      "accept": "application/json",
       "body": "{\"code_challenge\":\"079nc5FDNF809aI3OtS_VFdMrV_UEBploRWjSkP1ibQ\"}"
     },
     "status": 200,
@@ -1500,6 +1606,7 @@
     "request": {
       "method": "GET",
       "path": "/v1/login/github/app/callback?state=<login_handle>&code=<github_authorization_code>",
+      "accept": "application/json",
       "body": null
     },
     "status": 302,
@@ -1515,6 +1622,7 @@
     "request": {
       "method": "GET",
       "path": "/v1/login/github/app/callback?state=<login_handle>&code=<github_authorization_code>",
+      "accept": "application/json",
       "body": null
     },
     "status": 302,
@@ -1530,6 +1638,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/verify",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"code\":\"<code>\"}"
     },
     "status": 200,
@@ -1544,6 +1653,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/verify",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"code\":\"<code>\",\"code_verifier\":\"<code_verifier>\"}"
     },
     "status": 200,
@@ -1558,6 +1668,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/verify",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"code\":\"<code>\",\"code_verifier\":\"<code_verifier>\"}"
     },
     "status": 200,
@@ -1572,6 +1683,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/verify",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"code\":\"<code>\",\"code_verifier\":\"<code_verifier>\"}"
     },
     "status": 200,
@@ -1586,6 +1698,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/verify",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"code\":\"<code>\",\"code_verifier\":\"<code_verifier>\"}"
     },
     "status": 200,
@@ -1600,6 +1713,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/github/app/start",
+      "accept": "application/json",
       "body": "{\"intent\":\"account_delete\",\"code_challenge\":\"079nc5FDNF809aI3OtS_VFdMrV_UEBploRWjSkP1ibQ\"}"
     },
     "status": 200,
@@ -1614,6 +1728,7 @@
     "request": {
       "method": "GET",
       "path": "/v1/login/github/app/callback?state=<login_handle>&code=<github_authorization_code>",
+      "accept": "application/json",
       "body": null
     },
     "status": 302,
@@ -1629,6 +1744,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/verify",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"code\":\"<code>\",\"code_verifier\":\"<code_verifier>\"}"
     },
     "status": 200,
@@ -1643,6 +1759,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/github/app/start",
+      "accept": "application/json",
       "body": "{\"code_challenge\":\"079nc5FDNF809aI3OtS_VFdMrV_UEBploRWjSkP1ibQ\"}"
     },
     "status": 200,
@@ -1657,6 +1774,7 @@
     "request": {
       "method": "GET",
       "path": "/v1/login/github/app/callback?state=<login_handle>&code=<github_authorization_code>",
+      "accept": "application/json",
       "body": null
     },
     "status": 302,
@@ -1672,6 +1790,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/verify",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"code\":\"<code>\",\"code_verifier\":\"<code_verifier>\"}"
     },
     "status": 200,
@@ -1686,6 +1805,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/github/app/start",
+      "accept": "application/json",
       "body": "{\"code_challenge\":\"079nc5FDNF809aI3OtS_VFdMrV_UEBploRWjSkP1ibQ\"}"
     },
     "status": 200,
@@ -1700,6 +1820,7 @@
     "request": {
       "method": "GET",
       "path": "/v1/login/github/app/callback?state=<login_handle>&code=<github_authorization_code>",
+      "accept": "application/json",
       "body": null
     },
     "status": 302,
@@ -1715,6 +1836,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/verify",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"code\":\"<code>\",\"code_verifier\":\"<code_verifier>\"}"
     },
     "status": 200,
@@ -1729,6 +1851,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/verify",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"code\":\"<code>\",\"code_verifier\":\"<code_verifier>\"}"
     },
     "status": 200,
@@ -1743,6 +1866,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/app/start",
+      "accept": "application/json",
       "body": "{\"code_challenge\":\"not-a-challenge\"}"
     },
     "status": 400,
@@ -1757,6 +1881,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/app/start",
+      "accept": "application/json",
       "body": "{\"code_challenge\":\"zjPHfi6TPhOP1dihJ1qCWanLbVhsAysTTx-sCdYFebk\",\"intent\":\"machine_enroll\"}"
     },
     "status": 400,
@@ -1771,6 +1896,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/app/start",
+      "accept": "application/json",
       "body": "{\"code_challenge\":\"zjPHfi6TPhOP1dihJ1qCWanLbVhsAysTTx-sCdYFebk\",\"intent\":\"link_primary\"}"
     },
     "status": 400,
@@ -1785,6 +1911,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/app/start",
+      "accept": "application/json",
       "body": "{\"code_challenge\":\"zjPHfi6TPhOP1dihJ1qCWanLbVhsAysTTx-sCdYFebk\"}"
     },
     "status": 200,
@@ -1799,6 +1926,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/callback",
+      "accept": "application/json",
       "body": "state=app.<login_handle>&error=user_cancelled_authorize"
     },
     "status": 303,
@@ -1814,6 +1942,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/callback",
+      "accept": "application/json",
       "body": "state=app.<login_handle>&id_token=<id_token>"
     },
     "status": 303,
@@ -1829,6 +1958,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/app/start",
+      "accept": "application/json",
       "body": "{\"code_challenge\":\"zjPHfi6TPhOP1dihJ1qCWanLbVhsAysTTx-sCdYFebk\"}"
     },
     "status": 200,
@@ -1843,6 +1973,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/callback",
+      "accept": "application/json",
       "body": "state=app.<login_handle>&code=<apple_authorization_code>&id_token=<id_token>"
     },
     "status": 303,
@@ -1858,6 +1989,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/app/start",
+      "accept": "application/json",
       "body": "{\"code_challenge\":\"zjPHfi6TPhOP1dihJ1qCWanLbVhsAysTTx-sCdYFebk\"}"
     },
     "status": 200,
@@ -1872,6 +2004,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/callback",
+      "accept": "application/json",
       "body": "state=app.<login_handle>&error=server_error"
     },
     "status": 303,
@@ -1887,6 +2020,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/app/start",
+      "accept": "application/json",
       "body": "{\"code_challenge\":\"zjPHfi6TPhOP1dihJ1qCWanLbVhsAysTTx-sCdYFebk\"}"
     },
     "status": 200,
@@ -1901,6 +2035,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/callback",
+      "accept": "application/json",
       "body": "state=app.<login_handle>&code=<apple_authorization_code>"
     },
     "status": 303,
@@ -1916,6 +2051,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/app/start",
+      "accept": "application/json",
       "body": "{\"code_challenge\":\"zjPHfi6TPhOP1dihJ1qCWanLbVhsAysTTx-sCdYFebk\"}"
     },
     "status": 200,
@@ -1930,6 +2066,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/callback",
+      "accept": "application/json",
       "body": "state=app.<login_handle>&code=<apple_authorization_code>&id_token=<id_token>"
     },
     "status": 303,
@@ -1945,6 +2082,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/app/start",
+      "accept": "application/json",
       "body": "{\"code_challenge\":\"zjPHfi6TPhOP1dihJ1qCWanLbVhsAysTTx-sCdYFebk\"}"
     },
     "status": 200,
@@ -1959,6 +2097,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/callback",
+      "accept": "application/json",
       "body": "state=app.<login_handle>&id_token=<id_token>"
     },
     "status": 303,
@@ -1974,6 +2113,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/app/start",
+      "accept": "application/json",
       "body": "{\"code_challenge\":\"zjPHfi6TPhOP1dihJ1qCWanLbVhsAysTTx-sCdYFebk\"}"
     },
     "status": 200,
@@ -1988,6 +2128,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/callback",
+      "accept": "application/json",
       "body": "state=app.<login_handle>&code=<apple_authorization_code>&id_token=<id_token>"
     },
     "status": 303,
@@ -2003,6 +2144,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/app/start",
+      "accept": "application/json",
       "body": "{\"code_challenge\":\"zjPHfi6TPhOP1dihJ1qCWanLbVhsAysTTx-sCdYFebk\"}"
     },
     "status": 200,
@@ -2017,6 +2159,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/callback",
+      "accept": "application/json",
       "body": "state=app.<login_handle>&code=<apple_authorization_code>&id_token=<id_token>"
     },
     "status": 303,
@@ -2032,6 +2175,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/app/start",
+      "accept": "application/json",
       "body": "{\"code_challenge\":\"zjPHfi6TPhOP1dihJ1qCWanLbVhsAysTTx-sCdYFebk\"}"
     },
     "status": 200,
@@ -2046,6 +2190,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/callback",
+      "accept": "application/json",
       "body": "state=app.<login_handle>&code=<apple_authorization_code>&id_token=<id_token>"
     },
     "status": 303,
@@ -2061,6 +2206,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/callback",
+      "accept": "application/json",
       "body": "state=app.<login_handle>&code=<apple_authorization_code>&id_token=<id_token>"
     },
     "status": 303,
@@ -2076,6 +2222,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/callback",
+      "accept": "application/json",
       "body": "state=app.<login_handle>&code=<apple_authorization_code>&id_token=<id_token>"
     },
     "status": 303,
@@ -2091,6 +2238,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/verify",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"code\":\"<code>\"}"
     },
     "status": 200,
@@ -2105,6 +2253,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/verify",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"code\":\"<code>\",\"code_verifier\":\"<code_verifier>\"}"
     },
     "status": 200,
@@ -2119,6 +2268,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/verify",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"code\":\"<code>\",\"code_verifier\":\"<code_verifier>\"}"
     },
     "status": 200,
@@ -2133,6 +2283,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/verify",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"code\":\"<code>\",\"code_verifier\":\"<code_verifier>\"}"
     },
     "status": 200,
@@ -2147,6 +2298,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/app/start",
+      "accept": "application/json",
       "body": "{\"code_challenge\":\"zjPHfi6TPhOP1dihJ1qCWanLbVhsAysTTx-sCdYFebk\"}"
     },
     "status": 200,
@@ -2161,6 +2313,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/callback",
+      "accept": "application/json",
       "body": "state=app.<login_handle>&code=<apple_authorization_code>&id_token=<id_token>"
     },
     "status": 303,
@@ -2176,6 +2329,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/verify",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"code\":\"<code>\",\"code_verifier\":\"<code_verifier>\"}"
     },
     "status": 200,
@@ -2190,6 +2344,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/app/start",
+      "accept": "application/json",
       "body": "{\"code_challenge\":\"zjPHfi6TPhOP1dihJ1qCWanLbVhsAysTTx-sCdYFebk\"}"
     },
     "status": 200,
@@ -2204,6 +2359,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/callback",
+      "accept": "application/json",
       "body": "state=app.<login_handle>&code=<apple_authorization_code>&id_token=<id_token>&user=%7B%22email%22%3A%22unsigned%40example.test%22%7D"
     },
     "status": 303,
@@ -2219,6 +2375,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/verify",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"code\":\"<code>\",\"code_verifier\":\"<code_verifier>\"}"
     },
     "status": 200,
@@ -2233,6 +2390,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/app/start",
+      "accept": "application/json",
       "body": "{\"intent\":\"account_delete\",\"code_challenge\":\"zjPHfi6TPhOP1dihJ1qCWanLbVhsAysTTx-sCdYFebk\"}"
     },
     "status": 200,
@@ -2247,6 +2405,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/callback",
+      "accept": "application/json",
       "body": "state=app.<login_handle>&id_token=<id_token>"
     },
     "status": 303,
@@ -2262,6 +2421,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/app/start",
+      "accept": "application/json",
       "body": "{\"intent\":\"account_delete\",\"code_challenge\":\"zjPHfi6TPhOP1dihJ1qCWanLbVhsAysTTx-sCdYFebk\"}"
     },
     "status": 200,
@@ -2276,6 +2436,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/callback",
+      "accept": "application/json",
       "body": "state=app.<login_handle>&code=<apple_authorization_code>&id_token=<id_token>"
     },
     "status": 303,
@@ -2291,6 +2452,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/app/start",
+      "accept": "application/json",
       "body": "{\"intent\":\"account_delete\",\"code_challenge\":\"zjPHfi6TPhOP1dihJ1qCWanLbVhsAysTTx-sCdYFebk\"}"
     },
     "status": 200,
@@ -2305,6 +2467,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/callback",
+      "accept": "application/json",
       "body": "state=app.<login_handle>&error=user_cancelled_authorize"
     },
     "status": 303,
@@ -2320,6 +2483,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/app/start",
+      "accept": "application/json",
       "body": "{\"intent\":\"account_delete\",\"code_challenge\":\"zjPHfi6TPhOP1dihJ1qCWanLbVhsAysTTx-sCdYFebk\"}"
     },
     "status": 200,
@@ -2334,6 +2498,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/callback",
+      "accept": "application/json",
       "body": "state=app.<login_handle>&code=<apple_authorization_code>&id_token=<id_token>"
     },
     "status": 303,
@@ -2349,6 +2514,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/app/start",
+      "accept": "application/json",
       "body": "{\"intent\":\"account_delete\",\"code_challenge\":\"zjPHfi6TPhOP1dihJ1qCWanLbVhsAysTTx-sCdYFebk\"}"
     },
     "status": 200,
@@ -2363,6 +2529,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/callback",
+      "accept": "application/json",
       "body": "state=app.<login_handle>&code=<apple_authorization_code>&id_token=<id_token>"
     },
     "status": 303,
@@ -2378,6 +2545,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/verify",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"code\":\"<code>\",\"code_verifier\":\"<code_verifier>\"}"
     },
     "status": 200,
@@ -2392,6 +2560,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/callback",
+      "accept": "application/json",
       "body": "state=app.<login_handle>&id_token=<id_token>"
     },
     "status": 303,
@@ -2407,6 +2576,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/passkey/start",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 200,
@@ -2421,6 +2591,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/passkey/callback",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"response\":{\"id\":\"<credential_id>\",\"rawId\":\"<credential_id>\",\"type\":\"public-key\",\"clientExtensionResults\":{},\"response\":{\"clientDataJSON\":\"<clientDataJSON>\",\"authenticatorData\":\"<authenticatorData>\",\"signature\":\"<signature>\"}}}"
     },
     "status": 401,
@@ -2435,6 +2606,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/passkey/start",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 200,
@@ -2449,6 +2621,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/passkey/callback",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"response\":{\"id\":\"<credential_id>\",\"rawId\":\"<credential_id>\",\"type\":\"public-key\",\"clientExtensionResults\":{},\"response\":{\"clientDataJSON\":\"<clientDataJSON>\",\"authenticatorData\":\"<authenticatorData>\",\"signature\":\"<signature>\"}}}"
     },
     "status": 401,
@@ -2463,6 +2636,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/passkey/start",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 200,
@@ -2477,6 +2651,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/passkey/callback",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"response\":{\"id\":\"<credential_id>\",\"rawId\":\"<credential_id>\",\"type\":\"public-key\",\"clientExtensionResults\":{},\"response\":{\"clientDataJSON\":\"<clientDataJSON>\",\"authenticatorData\":\"<authenticatorData>\",\"signature\":\"<signature>\"}}}"
     },
     "status": 200,
@@ -2491,6 +2666,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/passkey/callback",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"response\":{\"id\":\"<credential_id>\",\"rawId\":\"<credential_id>\",\"type\":\"public-key\",\"clientExtensionResults\":{},\"response\":{\"clientDataJSON\":\"<clientDataJSON>\",\"authenticatorData\":\"<authenticatorData>\",\"signature\":\"<signature>\"}}}"
     },
     "status": 400,
@@ -2505,6 +2681,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/verify",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"code\":\"<code>\",\"code_verifier\":\"<code_verifier>\"}"
     },
     "status": 400,
@@ -2519,6 +2696,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/verify",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"code\":\"<code>\"}"
     },
     "status": 200,
@@ -2533,6 +2711,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/verify",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"code\":\"<code>\"}"
     },
     "status": 200,
@@ -2543,10 +2722,41 @@
     "body": "{\"status\":\"expired\"}"
   },
   {
+    "name": "Passkey start before a callback without an Accept header",
+    "request": {
+      "method": "POST",
+      "path": "/v1/login/passkey/start",
+      "accept": "application/json",
+      "body": "{}"
+    },
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "cache-control": "no-store"
+    },
+    "body": "{\"login_handle\":\"<login_handle>\",\"mode\":\"authenticate\",\"options\":{\"rpId\":\"cortexkit.io\",\"challenge\":\"<webauthn_challenge>\",\"timeout\":60000,\"userVerification\":\"required\"}}"
+  },
+  {
+    "name": "Passkey phone callback without an Accept header",
+    "request": {
+      "method": "POST",
+      "path": "/v1/login/passkey/callback",
+      "accept": null,
+      "body": "{\"login_handle\":\"<login_handle>\",\"response\":{\"id\":\"<credential_id>\",\"rawId\":\"<credential_id>\",\"type\":\"public-key\",\"clientExtensionResults\":{},\"response\":{\"clientDataJSON\":\"<clientDataJSON>\",\"authenticatorData\":\"<authenticatorData>\",\"signature\":\"<signature>\"}}}"
+    },
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "cache-control": "no-store"
+    },
+    "body": "{\"status\":\"code_ready\",\"login_handle\":\"<login_handle>\",\"code\":\"<code>\"}"
+  },
+  {
     "name": "Passkey deletion start",
     "request": {
       "method": "POST",
       "path": "/v1/login/passkey/start",
+      "accept": "application/json",
       "body": "{\"intent\":\"account_delete\"}"
     },
     "status": 200,
@@ -2561,6 +2771,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/passkey/callback",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"response\":{\"id\":\"<credential_id>\",\"rawId\":\"<credential_id>\",\"type\":\"public-key\",\"clientExtensionResults\":{},\"response\":{\"clientDataJSON\":\"<clientDataJSON>\",\"authenticatorData\":\"<authenticatorData>\",\"signature\":\"<signature>\"}}}"
     },
     "status": 200,
@@ -2575,6 +2786,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/verify",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"code\":\"<code>\"}"
     },
     "status": 200,
@@ -2589,6 +2801,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/passkey/start",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 200,
@@ -2603,6 +2816,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/passkey/callback",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"response\":{\"id\":\"<credential_id>\",\"rawId\":\"<credential_id>\",\"type\":\"public-key\",\"clientExtensionResults\":{},\"response\":{\"clientDataJSON\":\"<clientDataJSON>\",\"authenticatorData\":\"<authenticatorData>\",\"signature\":\"<signature>\"}}}"
     },
     "status": 401,
@@ -2617,6 +2831,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/passkey/start",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 200,
@@ -2631,6 +2846,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/passkey/callback",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"response\":{\"id\":\"<credential_id>\",\"rawId\":\"<credential_id>\",\"type\":\"public-key\",\"clientExtensionResults\":{},\"response\":{\"clientDataJSON\":\"<clientDataJSON>\",\"authenticatorData\":\"<authenticatorData>\",\"signature\":\"<signature>\"}}}"
     },
     "status": 401,
@@ -2645,6 +2861,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/passkey/start",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 200,
@@ -2659,6 +2876,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/passkey/callback",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"response\":{\"id\":\"<credential_id>\",\"rawId\":\"<credential_id>\",\"type\":\"public-key\",\"clientExtensionResults\":{},\"response\":{\"clientDataJSON\":\"<clientDataJSON>\",\"authenticatorData\":\"<authenticatorData>\",\"signature\":\"<signature>\"}}}"
     },
     "status": 401,
@@ -2673,6 +2891,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/passkey/start",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 200,
@@ -2687,6 +2906,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/passkey/callback",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"response\":{\"id\":\"<credential_id>\",\"rawId\":\"<credential_id>\",\"type\":\"public-key\",\"clientExtensionResults\":{},\"response\":{\"clientDataJSON\":\"<clientDataJSON>\",\"authenticatorData\":\"<authenticatorData>\",\"signature\":\"<signature>\"}}}"
     },
     "status": 200,
@@ -2701,6 +2921,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/verify",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"code\":\"<code>\"}"
     },
     "status": 200,
@@ -2715,6 +2936,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/passkey/start",
+      "accept": "application/json",
       "body": "{\"intent\":\"account_delete\"}"
     },
     "status": 200,
@@ -2729,6 +2951,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/passkey/callback",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"response\":{\"id\":\"<credential_id>\",\"rawId\":\"<credential_id>\",\"type\":\"public-key\",\"clientExtensionResults\":{},\"response\":{\"clientDataJSON\":\"<clientDataJSON>\",\"authenticatorData\":\"<authenticatorData>\",\"signature\":\"<signature>\"}}}"
     },
     "status": 200,
@@ -2743,6 +2966,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/verify",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"code\":\"<code>\"}"
     },
     "status": 200,
@@ -2757,6 +2981,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/passkey/callback",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"response\":{\"id\":\"<credential_id>\",\"rawId\":\"<credential_id>\",\"type\":\"public-key\",\"clientExtensionResults\":{},\"response\":{\"clientDataJSON\":\"<clientDataJSON>\",\"authenticatorData\":\"<authenticatorData>\",\"signature\":\"<signature>\"}}}"
     },
     "status": 401,
@@ -2771,6 +2996,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/passkey/callback",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"response\":{\"id\":\"<credential_id>\",\"rawId\":\"<credential_id>\",\"type\":\"public-key\",\"clientExtensionResults\":{},\"response\":{\"clientDataJSON\":\"<clientDataJSON>\",\"authenticatorData\":\"<authenticatorData>\",\"signature\":\"<signature>\"}}}"
     },
     "status": 200,
@@ -2785,6 +3011,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/passkey/start",
+      "accept": "application/json",
       "body": "{}"
     },
     "status": 200,
@@ -2799,6 +3026,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/passkey/callback",
+      "accept": "application/json",
       "body": "{\"login_handle\":\"<login_handle>\",\"response\":{\"id\":\"<credential_id>\",\"rawId\":\"<credential_id>\",\"type\":\"public-key\",\"clientExtensionResults\":{},\"response\":{\"clientDataJSON\":\"<clientDataJSON>\",\"authenticatorData\":\"<authenticatorData>\",\"signature\":\"<signature>\"}}}"
     },
     "status": 401,
