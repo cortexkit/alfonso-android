@@ -14,10 +14,11 @@ box “Juniper”, on  16,431.7 328x62
     82,444.3 95.3x37 Juniper
 box “Wren”, on  16,493.7 328x62
     82,506.3 65.3x37 Wren
-box “Ember”, off  16,555.7 328x30
+box “Ember”, off  16,555.7 328x17.7
     82,568.3 81x37 Ember
-button “Install, Verify it’s you to approve”  16,587.7 328x130.3
-    143,598.7 77.3x37 Install
-    64,637.7 235x69.3 in 2 lines Verify it’s you to approve
+text “Scroll to the end to see what you allow.”  24,575.3 312x82.7
+    51,579.3 285x74.7 in 2 lines Scroll to the end to see what you allow.
+button “Scroll down to allow”  16,666 328x52
+    46,673.7 253x37 Scroll down to allow
 button “Not now”  16,728 328x52
     128,735.7 104.3x37 Not now
