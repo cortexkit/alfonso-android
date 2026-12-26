@@ -6,14 +6,13 @@
 //! it. Out of here goes nothing but the sealed form.
 
 use std::collections::BTreeMap;
-use std::fmt;
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::Arc;
 
 use phone_feature::{
     Call, Change, ComputerId, ComputerKey, ComputerName, DepositSecret, Event, Face, Facts,
     Failure, Feature, FonsoId, GoTo, Key, Lane, Millis, NotHere, Now, Number, Numbers, Offer,
     Order, PageNumber, Portrait, PortraitSize, Random, Sentence, Session, SignEnd, SigningHere,
-    Tap, TapEnd, Whose,
+    Tap, TapEnd, Typed, Whose,
 };
 use phone_secrets::seal::{self, CantSeal, DepositKey, Sealed, ToSeal, Values};
 use phone_secrets::{
@@ -59,33 +58,6 @@ pub enum OpenSecrets {
         /// The connection of the automation that waits, as the computer calls it.
         connection: String,
     },
-}
-
-/// What the person has typed into a sealed field, as bytes.
-///
-/// It lies in one place in memory, also when the input that carries it is copied, and that place overwrites itself. After the page has
-/// taken it, every copy of the input is empty.
-#[derive(Clone)]
-pub struct Typed(Arc<Mutex<Zeroizing<Vec<u8>>>>);
-
-impl Typed {
-    /// Takes the bytes over. A copy that the caller still has, the caller has to overwrite.
-    pub fn new(bytes: Vec<u8>) -> Self {
-        Self(Arc::new(Mutex::new(Zeroizing::new(bytes))))
-    }
-
-    fn take(&self) -> Zeroizing<Vec<u8>> {
-        // Half a value can't be in there: it's only ever moved.
-        let mut its = self.0.lock().unwrap_or_else(PoisonError::into_inner);
-        std::mem::take(&mut *its)
-    }
-}
-
-/// Without a word of it, not even its length.
-impl fmt::Debug for Typed {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str("Typed(..)")
-    }
 }
 
 /// What the person does on the page.

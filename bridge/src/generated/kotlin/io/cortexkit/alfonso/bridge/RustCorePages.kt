@@ -449,6 +449,21 @@ sealed interface OnApproval {
         override fun toString() = "Tap(..)"
     }
 
+    /** What size the editor holds, without its value. */
+    data class FieldChanged(
+        /** The version shown on the field, not the page version. */
+        val version: io.cortexkit.alfonso.bridge.approval.Version,
+        /** The editor's UTF-8 byte count. */
+        val bytes: Long,
+    ) : OnApproval {
+        override fun toString() = "FieldChanged(..)"
+    }
+
+    /** The person submits the sealed field. The carrier is emptied as soon as the event is handled. */
+    data class Send(val tap: io.cortexkit.alfonso.bridge.approval.Tap, val typed: TypedSecret) : OnApproval {
+        override fun toString() = "Send(..)"
+    }
+
     /** They choose a thing, or take it back. */
     data class Pick(
         /** The version of the page on which it was done. */

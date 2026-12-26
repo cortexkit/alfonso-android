@@ -39,6 +39,9 @@ public final class InConnectionsUseRow extends Table {
   public int verdict() { int o = __offset(14); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
   public boolean hasBecause() { return 0 != __offset(16); }
   public int because() { int o = __offset(16); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public String reason() { int o = __offset(18); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer reasonAsByteBuffer() { return __vector_as_bytebuffer(18, 1); }
+  public ByteBuffer reasonInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 18, 1); }
 
   public static int createInConnectionsUseRow(FlatBufferBuilder builder,
       long id,
@@ -47,10 +50,12 @@ public final class InConnectionsUseRow extends Table {
       int whoOffset,
       long at,
       int verdict,
-      int because) {
-    builder.startTable(7);
+      int because,
+      int reasonOffset) {
+    builder.startTable(8);
     InConnectionsUseRow.addAt(builder, at);
     InConnectionsUseRow.addId(builder, id);
+    InConnectionsUseRow.addReason(builder, reasonOffset);
     InConnectionsUseRow.addWho(builder, whoOffset);
     InConnectionsUseRow.addReached(builder, reachedOffset);
     InConnectionsUseRow.addAction(builder, actionOffset);
@@ -59,7 +64,7 @@ public final class InConnectionsUseRow extends Table {
     return InConnectionsUseRow.endInConnectionsUseRow(builder);
   }
 
-  public static void startInConnectionsUseRow(FlatBufferBuilder builder) { builder.startTable(7); }
+  public static void startInConnectionsUseRow(FlatBufferBuilder builder) { builder.startTable(8); }
   public static void addId(FlatBufferBuilder builder, long id) { builder.addLong(0, id, 0L); }
   public static void addAction(FlatBufferBuilder builder, int actionOffset) { builder.addOffset(1, actionOffset, 0); }
   public static void addReached(FlatBufferBuilder builder, int reachedOffset) { builder.addOffset(2, reachedOffset, 0); }
@@ -67,6 +72,7 @@ public final class InConnectionsUseRow extends Table {
   public static void addAt(FlatBufferBuilder builder, long at) { builder.addLong(4, at, 0L); }
   public static void addVerdict(FlatBufferBuilder builder, int verdict) { builder.addByte(5, (byte) verdict, (byte) 0); }
   public static void addBecause(FlatBufferBuilder builder, int because) { builder.addByte(6, (byte) because, (byte) 0); }
+  public static void addReason(FlatBufferBuilder builder, int reasonOffset) { builder.addOffset(7, reasonOffset, 0); }
   public static int endInConnectionsUseRow(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 6);  // action

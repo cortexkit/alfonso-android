@@ -476,7 +476,18 @@ impl OpenCard {
             self.stage,
             Stage::Open | Stage::Checking { .. } | Stage::Sending { .. }
         )
-        .then(|| field.shown(self.field_version, self.field_state, self.field_cleared))
+        .then(|| {
+            let requester = self
+                .held
+                .as_ref()
+                .and_then(|held| held.card.requester_name.as_deref());
+            field.shown(
+                self.field_version,
+                self.field_state,
+                self.field_cleared,
+                requester,
+            )
+        })
     }
 
     pub fn field_changed(&mut self, version: Version, bytes: usize) {

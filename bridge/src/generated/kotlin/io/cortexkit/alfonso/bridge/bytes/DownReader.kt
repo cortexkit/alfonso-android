@@ -113,6 +113,7 @@ import io.cortexkit.alfonso.bridge.LostMessage
 import io.cortexkit.alfonso.bridge.LostNotes
 import io.cortexkit.alfonso.bridge.LostPost
 import io.cortexkit.alfonso.bridge.MayHaveRun
+import io.cortexkit.alfonso.bridge.MemberComputer
 import io.cortexkit.alfonso.bridge.Meta
 import io.cortexkit.alfonso.bridge.Mood
 import io.cortexkit.alfonso.bridge.NameInRoom
@@ -241,6 +242,7 @@ import io.cortexkit.alfonso.bridge.alerts.Ticket as TicketOfAlerts
 import io.cortexkit.alfonso.bridge.approval.AtVault as AtVaultOfApproval
 import io.cortexkit.alfonso.bridge.approval.By as ByOfApproval
 import io.cortexkit.alfonso.bridge.approval.CardText as CardTextOfApproval
+import io.cortexkit.alfonso.bridge.approval.Change as ChangeOfApproval
 import io.cortexkit.alfonso.bridge.approval.ChangeRow as ChangeRowOfApproval
 import io.cortexkit.alfonso.bridge.approval.ChangeWords as ChangeWordsOfApproval
 import io.cortexkit.alfonso.bridge.approval.Check as CheckOfApproval
@@ -248,10 +250,14 @@ import io.cortexkit.alfonso.bridge.approval.CheckAbout as CheckAboutOfApproval
 import io.cortexkit.alfonso.bridge.approval.ChoicesVersion as ChoicesVersionOfApproval
 import io.cortexkit.alfonso.bridge.approval.Choosing as ChoosingOfApproval
 import io.cortexkit.alfonso.bridge.approval.Command as CommandOfApproval
+import io.cortexkit.alfonso.bridge.approval.Comparison as ComparisonOfApproval
+import io.cortexkit.alfonso.bridge.approval.Difference as DifferenceOfApproval
 import io.cortexkit.alfonso.bridge.approval.DryRun as DryRunOfApproval
 import io.cortexkit.alfonso.bridge.approval.End as EndOfApproval
 import io.cortexkit.alfonso.bridge.approval.Ending as EndingOfApproval
 import io.cortexkit.alfonso.bridge.approval.Fact as FactOfApproval
+import io.cortexkit.alfonso.bridge.approval.Field as FieldOfApproval
+import io.cortexkit.alfonso.bridge.approval.FieldState as FieldStateOfApproval
 import io.cortexkit.alfonso.bridge.approval.Fonso as FonsoOfApproval
 import io.cortexkit.alfonso.bridge.approval.ForGood as ForGoodOfApproval
 import io.cortexkit.alfonso.bridge.approval.Gone as GoneOfApproval
@@ -996,19 +1002,24 @@ import io.cortexkit.alfonso.bridge.flat.InAlertsTarget as FlatInAlertsTarget
 import io.cortexkit.alfonso.bridge.flat.InAlertsTargetVariant as FlatInAlertsTargetVariant
 import io.cortexkit.alfonso.bridge.flat.InAlertsTells as FlatInAlertsTells
 import io.cortexkit.alfonso.bridge.flat.InAlertsTellsVariant as FlatInAlertsTellsVariant
+import io.cortexkit.alfonso.bridge.flat.InApprovalChange as FlatInApprovalChange
 import io.cortexkit.alfonso.bridge.flat.InApprovalChangeRow as FlatInApprovalChangeRow
+import io.cortexkit.alfonso.bridge.flat.InApprovalChangeVariant as FlatInApprovalChangeVariant
 import io.cortexkit.alfonso.bridge.flat.InApprovalChangeWords as FlatInApprovalChangeWords
 import io.cortexkit.alfonso.bridge.flat.InApprovalCheck as FlatInApprovalCheck
 import io.cortexkit.alfonso.bridge.flat.InApprovalCheckAbout as FlatInApprovalCheckAbout
 import io.cortexkit.alfonso.bridge.flat.InApprovalCheckAboutVariant as FlatInApprovalCheckAboutVariant
 import io.cortexkit.alfonso.bridge.flat.InApprovalChoosing as FlatInApprovalChoosing
 import io.cortexkit.alfonso.bridge.flat.InApprovalCommand as FlatInApprovalCommand
+import io.cortexkit.alfonso.bridge.flat.InApprovalComparison as FlatInApprovalComparison
+import io.cortexkit.alfonso.bridge.flat.InApprovalDifference as FlatInApprovalDifference
 import io.cortexkit.alfonso.bridge.flat.InApprovalDryRun as FlatInApprovalDryRun
 import io.cortexkit.alfonso.bridge.flat.InApprovalEnd as FlatInApprovalEnd
 import io.cortexkit.alfonso.bridge.flat.InApprovalEndVariant as FlatInApprovalEndVariant
 import io.cortexkit.alfonso.bridge.flat.InApprovalEnding as FlatInApprovalEnding
 import io.cortexkit.alfonso.bridge.flat.InApprovalEndingVariant as FlatInApprovalEndingVariant
 import io.cortexkit.alfonso.bridge.flat.InApprovalFact as FlatInApprovalFact
+import io.cortexkit.alfonso.bridge.flat.InApprovalField as FlatInApprovalField
 import io.cortexkit.alfonso.bridge.flat.InApprovalFonso as FlatInApprovalFonso
 import io.cortexkit.alfonso.bridge.flat.InApprovalForGood as FlatInApprovalForGood
 import io.cortexkit.alfonso.bridge.flat.InApprovalKind as FlatInApprovalKind
@@ -2427,6 +2438,7 @@ import io.cortexkit.alfonso.bridge.flat.InSecretsPlaceTrouble as FlatInSecretsPl
 import io.cortexkit.alfonso.bridge.flat.InSecretsPlaceTroubleVariant as FlatInSecretsPlaceTroubleVariant
 import io.cortexkit.alfonso.bridge.flat.InSecretsPlaceVariant as FlatInSecretsPlaceVariant
 import io.cortexkit.alfonso.bridge.flat.InSecretsProgram as FlatInSecretsProgram
+import io.cortexkit.alfonso.bridge.flat.InSecretsProgramElsewhere as FlatInSecretsProgramElsewhere
 import io.cortexkit.alfonso.bridge.flat.InSecretsProgramVariant as FlatInSecretsProgramVariant
 import io.cortexkit.alfonso.bridge.flat.InSecretsRevokeQuestion as FlatInSecretsRevokeQuestion
 import io.cortexkit.alfonso.bridge.flat.InSecretsRow as FlatInSecretsRow
@@ -2713,6 +2725,7 @@ import io.cortexkit.alfonso.bridge.flat.LostMessage as FlatLostMessage
 import io.cortexkit.alfonso.bridge.flat.LostNotes as FlatLostNotes
 import io.cortexkit.alfonso.bridge.flat.LostPost as FlatLostPost
 import io.cortexkit.alfonso.bridge.flat.MayHaveRun as FlatMayHaveRun
+import io.cortexkit.alfonso.bridge.flat.MemberComputer as FlatMemberComputer
 import io.cortexkit.alfonso.bridge.flat.Meta as FlatMeta
 import io.cortexkit.alfonso.bridge.flat.MetaVariant as FlatMetaVariant
 import io.cortexkit.alfonso.bridge.flat.NameInRoom as FlatNameInRoom
@@ -3547,6 +3560,7 @@ import io.cortexkit.alfonso.bridge.secrets.Place as PlaceOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.PlaceKind as PlaceKindOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.PlaceTrouble as PlaceTroubleOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.Program as ProgramOfSecrets
+import io.cortexkit.alfonso.bridge.secrets.ProgramElsewhere as ProgramElsewhereOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.RevokeQuestion as RevokeQuestionOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.Row as RowOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.RowKey as RowKeyOfSecrets
@@ -4011,6 +4025,8 @@ internal class DownReader {
     private val inApprovalCheckPlace = FlatInApprovalPlace()
     private val inApprovalCheckWho = FlatInApprovalWho()
     private val inApprovalChoosingSection = FlatInApprovalSection()
+    private val inApprovalComparisonRows = FlatInApprovalDifference()
+    private val inApprovalDifferenceChange = FlatInApprovalChange()
     private val inApprovalForGoodLasts = FlatInSignedLasts()
     private val inApprovalForGoodLines = FlatInSignedPermissionLine()
     private val inApprovalForGoodPermission = FlatInSignedPermission()
@@ -4039,7 +4055,9 @@ internal class DownReader {
     private val inApprovalParagraphParts = FlatInApprovalPart()
     private val inApprovalPathStepParts = FlatInApprovalPart()
     private val inApprovalProgramsWorktrees = FlatInApprovalWorktrees()
+    private val inApprovalSaysItselfCapabilities = FlatInApprovalFact()
     private val inApprovalSaysItselfChanges = FlatInApprovalLabeled()
+    private val inApprovalSaysItselfComparison = FlatInApprovalComparison()
     private val inApprovalSaysItselfDryRun = FlatInApprovalDryRun()
     private val inApprovalSaysItselfExplanation = FlatInApprovalLabeled()
     private val inApprovalSaysItselfFacts = FlatInApprovalFact()
@@ -4070,11 +4088,14 @@ internal class DownReader {
     private val inApprovalTicksAllowCannotBeSignedWhy = FlatInSignedOnlyNo()
     private val inApprovalTicksAllowThesePermissions = FlatInApprovalForGood()
     private val inApprovalToReadIsIt = FlatInApprovalTextIs()
+    private val inApprovalWhatCapabilities = FlatInApprovalFact()
     private val inApprovalWhatChanges = FlatInApprovalLabeled()
     private val inApprovalWhatCommand = FlatInApprovalCommand()
+    private val inApprovalWhatComparison = FlatInApprovalComparison()
     private val inApprovalWhatDryRun = FlatInApprovalDryRun()
     private val inApprovalWhatExplanation = FlatInApprovalLabeled()
     private val inApprovalWhatFacts = FlatInApprovalFact()
+    private val inApprovalWhatField = FlatInApprovalField()
     private val inApprovalWhatKind = FlatInApprovalKind()
     private val inApprovalWhatPreview = FlatInApprovalLabeled()
     private val inApprovalWhatSource = FlatInApprovalSource()
@@ -5620,6 +5641,8 @@ internal class DownReader {
     private val inSecretsPageSaving = FlatInSecretsStillSaving()
     private val inSecretsPageSilent = FlatInSecretsAt()
     private val inSecretsPageTrouble = FlatInSecretsListTrouble()
+    private val inSecretsProgramElsewhereComputer = FlatMemberComputer()
+    private val inSecretsProgramElsewhereTargets = FlatInSecretsProgram()
     private val inSecretsRevokeQuestionComputer = FlatInSecretsAt()
     private val inSecretsRevokeQuestionHolder = FlatInSecretsHolder()
     private val inSecretsRowHolder = FlatInSecretsHolder()
@@ -5645,6 +5668,7 @@ internal class DownReader {
     private val inSecretsSheetServiceServicePage = FlatInSecretsServicePage()
     private val inSecretsShownCards = FlatInSecretsCard()
     private val inSecretsShownElsewhere = FlatInSecretsElsewhere()
+    private val inSecretsShownProgramsElsewhere = FlatInSecretsProgramElsewhere()
     private val inSecretsShownSshKeys = FlatInSecretsSshKey()
     private val inSecretsSshKeyRows = FlatInSecretsRow()
     private val inSecretsStillSavingComputer = FlatInSecretsAt()
@@ -5843,6 +5867,7 @@ internal class DownReader {
     private val inSigninsSignInPageNotes = FlatInSigninsNote()
     private val inSigninsSignInPagePlace = FlatInSigninsPlace()
     private val inSigninsSignInPageShows = FlatInSigninsShows()
+    private val inSigninsStandingMovingTo = FlatMemberComputer()
     private val inSigninsVersionChoiceComputer = FlatInSigninsComputerName()
     private val inSigninsWhatCopyHome = FlatInSigninsHome()
     private val inThreadsGroupMessages = FlatInThreadsMessage()
@@ -8776,9 +8801,13 @@ internal class DownReader {
         facts = list(from.factsLength()) { inApprovalFact(from.facts(inApprovalWhatFacts, it)) },
         explanation = from.explanation(inApprovalWhatExplanation)?.let { inApprovalLabeled(it) },
         changes = from.changes(inApprovalWhatChanges)?.let { inApprovalLabeled(it) },
+        warnings = list(from.warningsLength()) { CardTextOfApproval(from.warnings(it)) },
+        comparison = from.comparison(inApprovalWhatComparison)?.let { inApprovalComparison(it) },
+        capabilities = list(from.capabilitiesLength()) { inApprovalFact(from.capabilities(inApprovalWhatCapabilities, it)) },
         preview = from.preview(inApprovalWhatPreview)?.let { inApprovalLabeled(it) },
         source = from.source(inApprovalWhatSource)?.let { inApprovalSource(it) },
         dryRun = from.dryRun(inApprovalWhatDryRun)?.let { inApprovalDryRun(it) },
+        field = from.field(inApprovalWhatField)?.let { inApprovalField(it) },
         hasSignIn = from.hasSignIn(),
     )
 
@@ -8810,6 +8839,7 @@ internal class DownReader {
         level = from.level(),
         keepsRunning = from.keepsRunning(),
         reason = CardTextOfApproval(from.reason()),
+        note = from.note()?.let { CardTextOfApproval(it) },
     )
 
     fun inApprovalTool(from: FlatInApprovalTool): ToolOfApproval = ToolOfApproval(
@@ -8828,6 +8858,28 @@ internal class DownReader {
         text = CardTextOfApproval(from.text()),
     )
 
+    fun inApprovalComparison(from: FlatInApprovalComparison): ComparisonOfApproval = ComparisonOfApproval(
+        against = CardTextOfApproval(from.against()),
+        note = from.note()?.let { CardTextOfApproval(it) },
+        rows = list(from.rowsLength()) { inApprovalDifference(from.rows(inApprovalComparisonRows, it)) },
+    )
+
+    fun inApprovalDifference(from: FlatInApprovalDifference): DifferenceOfApproval = DifferenceOfApproval(
+        label = CardTextOfApproval(from.label()),
+        change = inApprovalChange(from.change(inApprovalDifferenceChange)),
+    )
+
+    fun inApprovalChange(from: FlatInApprovalChange): ChangeOfApproval = when (val variant = from.variant()) {
+        FlatInApprovalChangeVariant.Changed -> ChangeOfApproval.Changed(
+            before = from.before()?.let { CardTextOfApproval(it) },
+            after = CardTextOfApproval(from.after()),
+        )
+        FlatInApprovalChangeVariant.Added -> ChangeOfApproval.Added(text = CardTextOfApproval(from.text()))
+        FlatInApprovalChangeVariant.Removed -> ChangeOfApproval.Removed(text = CardTextOfApproval(from.text()))
+        FlatInApprovalChangeVariant.Other -> ChangeOfApproval.Other(list = list(from.listLength()) { CardTextOfApproval(from.list(it)) })
+        else -> throw BadBytes("ChangeOfApproval $variant")
+    }
+
     fun inApprovalSource(from: FlatInApprovalSource): SourceOfApproval = SourceOfApproval(
         language = from.language(),
         text = CardTextOfApproval(from.text()),
@@ -8838,6 +8890,17 @@ internal class DownReader {
         would = list(from.wouldLength()) { CardTextOfApproval(from.would(it)) },
         problems = list(from.problemsLength()) { CardTextOfApproval(from.problems(it)) },
     )
+
+    fun inApprovalField(from: FlatInApprovalField): FieldOfApproval = FieldOfApproval(
+        version = VersionOfApproval(from.version()),
+        label = CardTextOfApproval(from.label()),
+        requester = from.requester()?.let { CardTextOfApproval(it) },
+        maxBytes = from.maxBytes(),
+        state = inApprovalFieldState(from.state()),
+        cleared = from.cleared(),
+    )
+
+    private fun inApprovalFieldState(number: Int) = FieldStateOfApproval.entries[number]
 
     fun inApprovalEnd(from: FlatInApprovalEnd): EndOfApproval = when (val variant = from.variant()) {
         FlatInApprovalEndVariant.Never -> EndOfApproval.Never
@@ -9497,6 +9560,9 @@ internal class DownReader {
         title = from.title()?.let { CardTextOfApproval(it) },
         explanation = from.explanation(inApprovalSaysItselfExplanation)?.let { inApprovalLabeled(it) },
         changes = from.changes(inApprovalSaysItselfChanges)?.let { inApprovalLabeled(it) },
+        warnings = list(from.warningsLength()) { CardTextOfApproval(from.warnings(it)) },
+        comparison = from.comparison(inApprovalSaysItselfComparison)?.let { inApprovalComparison(it) },
+        capabilities = list(from.capabilitiesLength()) { inApprovalFact(from.capabilities(inApprovalSaysItselfCapabilities, it)) },
         preview = from.preview(inApprovalSaysItselfPreview)?.let { inApprovalLabeled(it) },
         source = from.source(inApprovalSaysItselfSource)?.let { inApprovalSource(it) },
         dryRun = from.dryRun(inApprovalSaysItselfDryRun)?.let { inApprovalDryRun(it) },
@@ -13231,6 +13297,10 @@ internal class DownReader {
     )
 
     fun inSigninsStanding(from: FlatInSigninsStanding): StandingOfSignins = when (val variant = from.variant()) {
+        FlatInSigninsStandingVariant.Moving -> StandingOfSignins.Moving(
+            to = from.to(inSigninsStandingMovingTo)?.let { memberComputer(it) },
+            sinceMs = if (from.hasSinceMs()) from.sinceMs() else null,
+        )
         FlatInSigninsStandingVariant.Works -> StandingOfSignins.Works
         FlatInSigninsStandingVariant.SignedOut -> StandingOfSignins.SignedOut
         FlatInSigninsStandingVariant.Condition -> StandingOfSignins.Condition(
@@ -13243,6 +13313,12 @@ internal class DownReader {
         FlatInSigninsStandingVariant.Damaged -> StandingOfSignins.Damaged
         else -> throw BadBytes("StandingOfSignins $variant")
     }
+
+    fun memberComputer(from: FlatMemberComputer): MemberComputer = MemberComputer(
+        id = from.id(),
+        paired = from.paired()?.let { ComputerKey(it) },
+        name = from.name(),
+    )
 
     private fun inSigninsConditionReason(number: Int) = ConditionReasonOfSignins.entries[number]
 
@@ -13660,6 +13736,7 @@ internal class DownReader {
         cards = list(from.cardsLength()) { inSecretsCard(from.cards(inSecretsShownCards, it)) },
         sshKeys = list(from.sshKeysLength()) { inSecretsSshKey(from.sshKeys(inSecretsShownSshKeys, it)) },
         elsewhere = list(from.elsewhereLength()) { inSecretsElsewhere(from.elsewhere(inSecretsShownElsewhere, it)) },
+        programsElsewhere = list(from.programsElsewhereLength()) { inSecretsProgramElsewhere(from.programsElsewhere(inSecretsShownProgramsElsewhere, it)) },
         unreadable = from.unreadable(),
         isEmpty = from.isEmpty(),
     )
@@ -13717,6 +13794,7 @@ internal class DownReader {
     fun inSecretsBroken(from: FlatInSecretsBroken): BrokenOfSecrets = when (val variant = from.variant()) {
         FlatInSecretsBrokenVariant.CantRead -> BrokenOfSecrets.CantRead
         FlatInSecretsBrokenVariant.AddressRefused -> BrokenOfSecrets.AddressRefused
+        FlatInSecretsBrokenVariant.OtherComputer -> BrokenOfSecrets.OtherComputer
         FlatInSecretsBrokenVariant.Because -> BrokenOfSecrets.Because(text = from.text())
         else -> throw BadBytes("BrokenOfSecrets $variant")
     }
@@ -13735,6 +13813,7 @@ internal class DownReader {
         hasEnded = from.hasEnded(),
         usedAt = if (from.hasUsedAt()) from.usedAt() else null,
         methods = list(from.methodsLength()) { from.methods(it) },
+        signIn = from.signIn(),
         program = from.program(inSecretsRowProgram)?.let { inSecretsProgram(it) },
         state = inSecretsRowState(from.state(inSecretsRowState)),
         canRevoke = from.canRevoke(),
@@ -13846,6 +13925,12 @@ internal class DownReader {
     fun inSecretsElsewhere(from: FlatInSecretsElsewhere): ElsewhereOfSecrets = ElsewhereOfSecrets(
         name = from.name(),
         others = list(from.othersLength()) { inSecretsOnOther(from.others(inSecretsElsewhereOthers, it)) },
+    )
+
+    fun inSecretsProgramElsewhere(from: FlatInSecretsProgramElsewhere): ProgramElsewhereOfSecrets = ProgramElsewhereOfSecrets(
+        computer = memberComputer(from.computer(inSecretsProgramElsewhereComputer)),
+        name = from.name(),
+        targets = list(from.targetsLength()) { inSecretsProgram(from.targets(inSecretsProgramElsewhereTargets, it)) },
     )
 
     fun inSecretsListTrouble(from: FlatInSecretsListTrouble): ListTroubleOfSecrets = when (val variant = from.variant()) {
@@ -19031,6 +19116,7 @@ internal class DownReader {
         at = from.at(),
         verdict = inConnectionsVerdict(from.verdict()),
         because = if (from.hasBecause()) inConnectionsRefusedBecause(from.because()) else null,
+        reason = from.reason()?.let { TheirWordsOfConnections(it) },
     )
 
     fun inConnectionsReached(from: FlatInConnectionsReached): ReachedOfConnections = when (val variant = from.variant()) {

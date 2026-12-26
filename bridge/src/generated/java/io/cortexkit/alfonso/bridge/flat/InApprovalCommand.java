@@ -43,6 +43,9 @@ public final class InApprovalCommand extends Table {
   public String reason() { int o = __offset(14); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer reasonAsByteBuffer() { return __vector_as_bytebuffer(14, 1); }
   public ByteBuffer reasonInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 14, 1); }
+  public String note() { int o = __offset(16); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer noteAsByteBuffer() { return __vector_as_bytebuffer(16, 1); }
+  public ByteBuffer noteInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 16, 1); }
 
   public static int createInApprovalCommand(FlatBufferBuilder builder,
       int textOffset,
@@ -50,8 +53,10 @@ public final class InApprovalCommand extends Table {
       int shellOffset,
       int levelOffset,
       boolean keepsRunning,
-      int reasonOffset) {
-    builder.startTable(6);
+      int reasonOffset,
+      int noteOffset) {
+    builder.startTable(7);
+    InApprovalCommand.addNote(builder, noteOffset);
     InApprovalCommand.addReason(builder, reasonOffset);
     InApprovalCommand.addLevel(builder, levelOffset);
     InApprovalCommand.addShell(builder, shellOffset);
@@ -61,13 +66,14 @@ public final class InApprovalCommand extends Table {
     return InApprovalCommand.endInApprovalCommand(builder);
   }
 
-  public static void startInApprovalCommand(FlatBufferBuilder builder) { builder.startTable(6); }
+  public static void startInApprovalCommand(FlatBufferBuilder builder) { builder.startTable(7); }
   public static void addText(FlatBufferBuilder builder, int textOffset) { builder.addOffset(0, textOffset, 0); }
   public static void addFolder(FlatBufferBuilder builder, int folderOffset) { builder.addOffset(1, folderOffset, 0); }
   public static void addShell(FlatBufferBuilder builder, int shellOffset) { builder.addOffset(2, shellOffset, 0); }
   public static void addLevel(FlatBufferBuilder builder, int levelOffset) { builder.addOffset(3, levelOffset, 0); }
   public static void addKeepsRunning(FlatBufferBuilder builder, boolean keepsRunning) { builder.addBoolean(4, keepsRunning, false); }
   public static void addReason(FlatBufferBuilder builder, int reasonOffset) { builder.addOffset(5, reasonOffset, 0); }
+  public static void addNote(FlatBufferBuilder builder, int noteOffset) { builder.addOffset(6, noteOffset, 0); }
   public static int endInApprovalCommand(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // text

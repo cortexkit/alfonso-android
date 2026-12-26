@@ -328,7 +328,7 @@ pub enum OnApproval {
         bytes: usize,
     },
     /// The person submits the sealed field. The carrier is emptied as soon as the event is handled.
-    Send(ApprovalTap, phone_sealed::Submission),
+    Send(ApprovalTap, phone_feature::Typed),
     /// They choose a thing, or take it back.
     Pick {
         /// The version of the page on which it was done.

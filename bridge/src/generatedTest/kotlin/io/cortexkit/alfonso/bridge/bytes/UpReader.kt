@@ -953,6 +953,7 @@ internal class UpReader {
     private val onAccountCancelDeletionDeletion = FlatInDevicesCardId()
     private val onAccountDeleteWhat = FlatOnDeleting()
     private val onApprovalAllowAllow = FlatInApprovalAllow()
+    private val onApprovalSendTap = FlatInApprovalTap()
     private val onApprovalTapTap = FlatInApprovalTap()
     private val onCardTapTap = FlatInDevicesTap()
     private val onChatLookForGoal = FlatInChatGoal()
@@ -2314,6 +2315,11 @@ internal class UpReader {
 
     fun onApproval(from: FlatOnApproval): OnApproval = when (val variant = from.variant()) {
         FlatOnApprovalVariant.Tap -> OnApproval.Tap(tap = inApprovalTap(from.tap(onApprovalTapTap)))
+        FlatOnApprovalVariant.FieldChanged -> OnApproval.FieldChanged(version = VersionOfApproval(from.version()), bytes = from.bytes())
+        FlatOnApprovalVariant.Send -> OnApproval.Send(
+            tap = inApprovalTap(from.tap(onApprovalSendTap)),
+            typed = TypedSecret(bytes(from.typedAsByteBuffer())),
+        )
         FlatOnApprovalVariant.Pick -> OnApproval.Pick(
             version = VersionOfApproval(from.version()),
             section = from.section(),

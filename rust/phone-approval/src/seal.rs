@@ -91,10 +91,17 @@ impl Definition {
         }
     }
 
-    pub fn shown(&self, version: Version, state: FieldState, cleared: bool) -> Field {
+    pub fn shown(
+        &self,
+        version: Version,
+        state: FieldState,
+        cleared: bool,
+        requester: Option<&str>,
+    ) -> Field {
         Field {
             version,
             label: self.label.clone(),
+            requester: requester.map(|name| CardText(name.to_owned())),
             max_bytes: self.max_bytes,
             state,
             cleared,

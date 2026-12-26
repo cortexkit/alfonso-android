@@ -213,6 +213,14 @@ pub const CROSS_AS: &[CrossAs] = &[
         back: Some("phone_bytes::shown::typed({})"),
         example: "crate::shown::typed(crate::TypedSecret(phone_core::Zeroizing::new(random.bytes())))",
     },
+    CrossAs {
+        member: "phone_core::OnApproval::Send::1",
+        ty: "TypedSecret",
+        seen_from: &["phone_bytes"],
+        how: "phone_bytes::examples::typed_secret({})",
+        back: Some("phone_bytes::shown::typed({})"),
+        example: "crate::shown::typed(crate::TypedSecret(phone_core::Zeroizing::new(random.bytes())))",
+    },
     // The members of these types are private in Rust, so that nobody copies them without a thought. Kotlin gets each as a type that
     // says in its text only what it is, and that can be wiped.
     CrossAs {
@@ -526,6 +534,8 @@ const NAMES: &[(&str, &str)] = &[
     ("phone_all::shells::OnShells::Open::0", "command"),
     ("phone_automations::GroupKey::Template::0", "template"),
     ("phone_all::OnSecrets::Types::2", "typed"),
+    ("phone_core::OnApproval::Send::0", "tap"),
+    ("phone_core::OnApproval::Send::1", "typed"),
     ("phone_makeup::Key::Tool::0", "tag"),
     ("phone_makeup::Key::Running::0", "id"),
     ("phone_makeup::Key::Flow::0", "id"),

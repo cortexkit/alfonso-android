@@ -102,7 +102,7 @@ fn a_sealed_field_repeats_in_memory_and_ends_every_waiting_line() {
         Deserializable, Kem, OpModeR, aead::ChaCha20Poly1305, kdf::HkdfSha256,
         kem::X25519HkdfSha256, single_shot_open,
     };
-    use phone_sealed::{Submission, Typed};
+    use phone_feature::Typed;
     use std::{collections::BTreeSet, sync::Mutex};
 
     let word = "never-a-draft-7skk7";
@@ -148,12 +148,11 @@ fn a_sealed_field_repeats_in_memory_and_ends_every_waiting_line() {
         choices: page.choices,
         option: "allow".into(),
     };
-    let input = PageInput::Approval(OnApproval::Send(
-        tap,
-        Submission::new(Typed::new(word.as_bytes().to_vec()), [51; 32]),
-    ));
+    let typed = Typed::new(word.as_bytes().to_vec());
+    let input = PageInput::Approval(OnApproval::Send(tap, typed.clone()));
     assert!(!format!("{input:?}").contains(word));
     bench.does(|doing, now| doing.on_page(number, input, now));
+    assert!(typed.take().is_empty());
 
     let mut waiting = BTreeSet::new();
     let mut kept = Vec::new();

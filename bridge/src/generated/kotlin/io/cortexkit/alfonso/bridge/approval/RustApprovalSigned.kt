@@ -53,8 +53,17 @@ data class SaysItself(
     val title: CardText?,
     /** What it does. */
     val explanation: Labeled?,
-    /** What is new. */
+    /**
+     * The author's account of what is new. It isn't here beside a [SaysItself.comparison], which says the same more
+     * exactly.
+     */
     val changes: Labeled?,
+    /** What is odd about it, each in a sentence of the service. */
+    val warnings: List<CardText>,
+    /** "What changed": the version that the person has allowed, beside this one. */
+    val comparison: Comparison?,
+    /** "What it can do". */
+    val capabilities: List<Fact>,
     /** What it would show or send. */
     val preview: Labeled?,
     /** Its program. */

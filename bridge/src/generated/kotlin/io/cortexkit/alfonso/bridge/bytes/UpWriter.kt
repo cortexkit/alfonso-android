@@ -3774,6 +3774,22 @@ internal class UpWriter(to: FlatBufferBuilder) : Writing(to) {
             FlatOnApproval.addTap(to, tap)
             FlatOnApproval.endOnApproval(to)
         }
+        is OnApproval.FieldChanged -> {
+            FlatOnApproval.startOnApproval(to)
+            FlatOnApproval.addVariant(to, FlatOnApprovalVariant.FieldChanged)
+            FlatOnApproval.addVersion(to, from.version.number)
+            FlatOnApproval.addBytes(to, from.bytes)
+            FlatOnApproval.endOnApproval(to)
+        }
+        is OnApproval.Send -> {
+            val tap = inApprovalTap(from.tap)
+            val typed = bytes(from.typed.bytes)
+            FlatOnApproval.startOnApproval(to)
+            FlatOnApproval.addVariant(to, FlatOnApprovalVariant.Send)
+            FlatOnApproval.addTap(to, tap)
+            FlatOnApproval.addTyped(to, typed)
+            FlatOnApproval.endOnApproval(to)
+        }
         is OnApproval.Pick -> {
             val section = text(from.section)
             val thing = text(from.thing)

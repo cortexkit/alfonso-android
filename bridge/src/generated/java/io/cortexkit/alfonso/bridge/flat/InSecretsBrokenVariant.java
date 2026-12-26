@@ -7,9 +7,10 @@ public final class InSecretsBrokenVariant {
   private InSecretsBrokenVariant() { }
   public static final int CantRead = 0;
   public static final int AddressRefused = 1;
-  public static final int Because = 2;
+  public static final int OtherComputer = 2;
+  public static final int Because = 3;
 
-  public static final String[] names = { "CantRead", "AddressRefused", "Because", };
+  public static final String[] names = { "CantRead", "AddressRefused", "OtherComputer", "Because", };
 
   public static String name(int e) { return names[e]; }
 }

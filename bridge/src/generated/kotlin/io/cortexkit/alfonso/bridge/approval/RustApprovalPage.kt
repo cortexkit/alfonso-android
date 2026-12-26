@@ -464,7 +464,7 @@ enum class OnlyDecline {
     /** There are characters in it that can't be seen, so it may be something else than it looks like. */
     HiddenCharacters,
 
-    /** Something would have to be typed in. */
+    /** The card asks for a form this version doesn't understand. */
     Input,
 
     /** The card has no way to say no, so it isn't what it should be. */
@@ -550,20 +550,58 @@ data class What(
     val facts: List<Fact>,
     /** The author's account of what it does. */
     val explanation: Labeled?,
-    /** The author's account of what is new. */
+    /**
+     * The author's account of what is new. It isn't here beside a [What.comparison], which says the same more exactly.
+     */
     val changes: Labeled?,
+    /** What is odd about it, each in a sentence of the service. They stand right below the question. */
+    val warnings: List<CardText>,
+    /** "What changed": what an automation could do until now, and what it can do with its new version. */
+    val comparison: Comparison?,
+    /** "What it can do": when it runs, what it reads, whom it writes to. */
+    val capabilities: List<Fact>,
     /** For example the page that would be read. */
     val preview: Labeled?,
     /** The program that would be installed. */
     val source: Source?,
     /** What a trial has shown. */
     val dryRun: DryRun?,
+    /** The sealed field of an open card. It never contains what the person typed. */
+    val field: Field?,
     /**
      * The computer has a button beside this card with which somebody signs in at a service again. "Sign in on studio".
      * It's no answer to the card, and this page has no such button.
      */
     val hasSignIn: Boolean,
 )
+
+/** What the page can say about a field for a secret. */
+data class Field(
+    /** Which text belongs to this editor. A different version means the old text must be emptied. */
+    val version: Version,
+    /** The card's label. */
+    val label: CardText,
+    /** The service that filed the card and holds the key, not the Fonso on whose behalf it asks. */
+    val requester: CardText?,
+    /** The maximum UTF-8 byte count. */
+    val maxBytes: Long,
+    /** Whether a value would fit. */
+    val state: FieldState,
+    /** The editor must empty its text if it still has any. When open again, ask the person to type it anew. */
+    val cleared: Boolean,
+)
+
+/** The only information about the editor's value that the page needs. */
+enum class FieldState {
+    /** Nothing has been typed. */
+    Empty,
+
+    /** The value fits in the field. */
+    Ready,
+
+    /** The value has more UTF-8 bytes than the field takes. */
+    TooLong,
+}
 
 /** The sort of a request. */
 sealed interface Kind {
@@ -582,7 +620,10 @@ sealed interface Kind {
      */
     data object SandboxEscape : Kind
 
-    /** An automation is to be installed. It can be an ordinary card or a signed one. */
+    /**
+     * An automation is to be installed, or a form of one from which Fonsos then make their own. It can be an ordinary
+     * card or a signed one.
+     */
     data object Install : Kind
 
     /** A permission is to be given, with a signature. */
@@ -631,6 +672,8 @@ data class Command(
     val keepsRunning: Boolean,
     /** "Fonso's words": why it's needed. */
     val reason: CardText,
+    /** The service's own sentence right below the command, for one of which it couldn't read every part. */
+    val note: CardText?,
 )
 
 /** What a tool wants to do. */
@@ -658,6 +701,44 @@ data class Labeled(
     /** The text. */
     val text: CardText,
 )
+
+/** An automation beside the version that the person has allowed. All words in it are the service's own. */
+data class Comparison(
+    /** With what it's compared, for "Everything else is the same as version 2, which you approved." */
+    val against: CardText,
+    /** The author's account of what is new. */
+    val note: CardText?,
+    /** What is different, one thing each. */
+    val rows: List<Difference>,
+)
+
+/** One thing that is different in a new version. */
+data class Difference(
+    /** What it's about, such as "Runs". */
+    val label: CardText,
+    /** What was, and what is. */
+    val change: Change,
+)
+
+/** What was, and what is. */
+sealed interface Change {
+    /** It's another one now. */
+    data class Changed(
+        /** What it was, if the service says it. */
+        val before: CardText?,
+        /** What it is. */
+        val after: CardText,
+    ) : Change
+
+    /** It's new. */
+    data class Added(val text: CardText) : Change
+
+    /** It's gone. */
+    data class Removed(val text: CardText) : Change
+
+    /** A word for a change that this version doesn't know. The texts stand there as they are, one after the other. */
+    data class Other(val list: List<CardText>) : Change
+}
 
 /** The text of a program. */
 data class Source(

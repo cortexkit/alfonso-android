@@ -147,7 +147,7 @@ impl Doing {
             PageInput::Notes(input) if self.notes_number() == Some(page) => {
                 self.on_notes(input, now);
             }
-            PageInput::Approval(OnApproval::Send(_, value)) => value.discard(),
+            PageInput::Approval(OnApproval::Send(_, value)) => drop(value.take()),
             // A card of the account belongs to no computer, see `devices`, a chat is in `chatting`, its commands in `commanding`, and a document in
             // `documents`.
             // The permissions are in the other half of the loop.

@@ -41,11 +41,12 @@ public final class InSecretsRow extends Table {
   public int methodsLength() { int o = __offset(16); return o != 0 ? __vector_len(o) : 0; }
   public StringVector methodsVector() { return methodsVector(new StringVector()); }
   public StringVector methodsVector(StringVector obj) { int o = __offset(16); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public boolean signIn() { int o = __offset(18); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public io.cortexkit.alfonso.bridge.flat.InSecretsProgram program() { return program(new io.cortexkit.alfonso.bridge.flat.InSecretsProgram()); }
-  public io.cortexkit.alfonso.bridge.flat.InSecretsProgram program(io.cortexkit.alfonso.bridge.flat.InSecretsProgram obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSecretsProgram program(io.cortexkit.alfonso.bridge.flat.InSecretsProgram obj) { int o = __offset(20); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InSecretsRowState state() { return state(new io.cortexkit.alfonso.bridge.flat.InSecretsRowState()); }
-  public io.cortexkit.alfonso.bridge.flat.InSecretsRowState state(io.cortexkit.alfonso.bridge.flat.InSecretsRowState obj) { int o = __offset(20); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public boolean canRevoke() { int o = __offset(22); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InSecretsRowState state(io.cortexkit.alfonso.bridge.flat.InSecretsRowState obj) { int o = __offset(22); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean canRevoke() { int o = __offset(24); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createInSecretsRow(FlatBufferBuilder builder,
       int keyOffset,
@@ -55,10 +56,11 @@ public final class InSecretsRow extends Table {
       boolean hasEnded,
       long usedAt,
       int methodsOffset,
+      boolean signIn,
       int programOffset,
       int stateOffset,
       boolean canRevoke) {
-    builder.startTable(10);
+    builder.startTable(11);
     InSecretsRow.addUsedAt(builder, usedAt);
     InSecretsRow.addEndsAt(builder, endsAt);
     InSecretsRow.addState(builder, stateOffset);
@@ -67,12 +69,13 @@ public final class InSecretsRow extends Table {
     InSecretsRow.addHolder(builder, holderOffset);
     InSecretsRow.addKey(builder, keyOffset);
     InSecretsRow.addCanRevoke(builder, canRevoke);
+    InSecretsRow.addSignIn(builder, signIn);
     InSecretsRow.addHasEnded(builder, hasEnded);
     InSecretsRow.addLasts(builder, lasts);
     return InSecretsRow.endInSecretsRow(builder);
   }
 
-  public static void startInSecretsRow(FlatBufferBuilder builder) { builder.startTable(10); }
+  public static void startInSecretsRow(FlatBufferBuilder builder) { builder.startTable(11); }
   public static void addKey(FlatBufferBuilder builder, int keyOffset) { builder.addOffset(0, keyOffset, 0); }
   public static void addHolder(FlatBufferBuilder builder, int holderOffset) { builder.addOffset(1, holderOffset, 0); }
   public static void addLasts(FlatBufferBuilder builder, int lasts) { builder.addByte(2, (byte) lasts, (byte) 0); }
@@ -82,14 +85,15 @@ public final class InSecretsRow extends Table {
   public static void addMethods(FlatBufferBuilder builder, int methodsOffset) { builder.addOffset(6, methodsOffset, 0); }
   public static int createMethodsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startMethodsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addProgram(FlatBufferBuilder builder, int programOffset) { builder.addOffset(7, programOffset, 0); }
-  public static void addState(FlatBufferBuilder builder, int stateOffset) { builder.addOffset(8, stateOffset, 0); }
-  public static void addCanRevoke(FlatBufferBuilder builder, boolean canRevoke) { builder.addBoolean(9, canRevoke, false); }
+  public static void addSignIn(FlatBufferBuilder builder, boolean signIn) { builder.addBoolean(7, signIn, false); }
+  public static void addProgram(FlatBufferBuilder builder, int programOffset) { builder.addOffset(8, programOffset, 0); }
+  public static void addState(FlatBufferBuilder builder, int stateOffset) { builder.addOffset(9, stateOffset, 0); }
+  public static void addCanRevoke(FlatBufferBuilder builder, boolean canRevoke) { builder.addBoolean(10, canRevoke, false); }
   public static int endInSecretsRow(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // key
     builder.required(o, 6);  // holder
-    builder.required(o, 20);  // state
+    builder.required(o, 22);  // state
     return o;
   }
 
