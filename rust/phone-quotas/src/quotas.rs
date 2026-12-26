@@ -6,9 +6,9 @@ use phone_changes::{Now, OpenResets, ResetState, SavedReset, UseSavedReset};
 use phone_merge::{ComputerKey, Millis};
 
 use crate::events::{Came, Computer, Event, HoldEnd, HoldId, Order};
-use crate::join::{Account, Group, join};
+use crate::join::{Account, Group, join, keys};
 use crate::lane::{Lane, Turn};
-use crate::read::read;
+use crate::read::{Entry, read};
 use crate::resets::{Hold, OutOfDate, Told, kind_of};
 use crate::rows::{AccountKey, Button, ResetKind, ResetOutcome};
 
@@ -303,9 +303,40 @@ impl Quotas {
         let Some((key, last)) = &mut self.open else {
             return;
         };
-        let mut accounts = self.groups.iter().flat_map(|group| &group.accounts);
-        if let Some(account) = accounts.find(|account| account.key == *key) {
-            *last = Some(account.clone());
+        let find = |key: &AccountKey| {
+            let mut accounts = self.groups.iter().flat_map(|group| &group.accounts);
+            accounts.find(|account| account.key == *key).cloned()
+        };
+        if let Some(account) = find(key) {
+            *last = Some(account);
+            return;
+        }
+        // A stored key gets its id when a second computer has it, too, and another one when it's replaced. It's still the same row of the
+        // same computer.
+        let Some(before) = last
+            .as_ref()
+            .filter(|it| it.entry.account.is_none() && it.entry.sign_in.is_some())
+        else {
+            return;
+        };
+        let lane = self
+            .lanes
+            .iter()
+            .find(|lane| lane.computer.key == before.from);
+        let Some(reading) = lane.and_then(|lane| lane.reading.as_ref()) else {
+            return;
+        };
+        let is_it = |entry: &Entry| {
+            entry.account.is_none()
+                && entry.provider == before.entry.provider
+                && entry.sign_in == before.entry.sign_in
+        };
+        let keys = keys(&before.from, &reading.entries);
+        let mut rows = keys.into_iter().zip(&reading.entries);
+        let new = rows.find(|(_, entry)| is_it(entry)).map(|(key, _)| key);
+        if let Some((new, account)) = new.and_then(|new| find(&new).map(|account| (new, account))) {
+            *key = new;
+            *last = Some(account);
         }
     }
 

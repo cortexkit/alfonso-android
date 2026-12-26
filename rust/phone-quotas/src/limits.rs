@@ -47,3 +47,6 @@ pub(crate) const SAID: usize = 300;
 
 /// **Guard.** The computer's sentences about an account that it can't read, in characters. They also say what helps, so they get more.
 pub(crate) const EXPLAINED: usize = 2_000;
+
+/// **Guard.** What a person calls a stored key, in characters.
+pub(crate) const LABEL: usize = 60;

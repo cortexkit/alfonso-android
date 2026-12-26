@@ -198,16 +198,25 @@ impl Lane {
             return;
         };
         let is_told = |entry: &Entry| {
+            let is_its = |new: &&Arc<Entry>| {
+                let is_of_nobody = new.account.is_none() && new.sign_in.is_none();
+                new.provider == entry.provider
+                    && match entry.account {
+                        Some(_) => new.account == entry.account,
+                        // The key can have got another id since. And one row that names no key at all is about all of them.
+                        None => new.sign_in == entry.sign_in || is_of_nobody,
+                    }
+            };
             reading.complete.contains(&*entry.provider)
-                || (reading.entries.iter())
-                    .any(|new| new.provider == entry.provider && new.account == entry.account)
+                || reading.entries.iter().any(|it| is_its(&it))
         };
         let before = keys(&self.computer.key, &before.entries)
             .into_iter()
             .zip(&before.entries);
         // Without a name there's nothing to go by: what the computer says about that provider now takes its place.
+        let has_name = |entry: &Entry| entry.account.is_some() || entry.same_key.is_some();
         let stay: Vec<_> = before
-            .filter(|(_, entry)| entry.account.is_some() && !entry.is_hidden() && !is_told(entry))
+            .filter(|(_, entry)| has_name(entry) && !entry.is_hidden() && !is_told(entry))
             .map(|(key, entry)| (key, Arc::clone(entry)))
             .collect();
         for (key, entry) in stay {

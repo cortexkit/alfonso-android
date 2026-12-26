@@ -79,8 +79,12 @@ pub struct Card {
     pub name: Arc<str>,
     /// What several accounts have together.
     pub together: Vec<Together>,
-    /// The accounts, as the computers list them.
+    /// The accounts and keys, as the computers list them.
     pub accounts: Vec<AccountRow>,
+    /// How many of them are accounts that are known.
+    pub known: u32,
+    /// How many are stored keys. Two of them can belong to one account, so nobody counts them as accounts.
+    pub keys: u32,
 }
 
 /// The same limit of several accounts, added up.
@@ -103,7 +107,7 @@ pub struct Together {
 pub struct AccountRow {
     /// For [`Event::Open`](crate::Event::Open).
     pub key: AccountKey,
-    /// Its name. Without one, the provider's stands for it.
+    /// Its name. Without one, the provider's stands for it. A key that the person has given a name has both: "DeepSeek · server".
     pub name: Option<Arc<str>>,
     /// Who it is, when several accounts of this card have the same name.
     pub person: Option<Person>,
@@ -134,6 +138,13 @@ pub enum AccountKey {
         account: Arc<str>,
         /// The person, if the account has several.
         person: Option<Arc<str>>,
+    },
+    /// A stored key. Nobody can say whose account it is, but it's the same key on every computer that has it.
+    SameKey {
+        /// The provider's id.
+        provider: Arc<str>,
+        /// The key's id, which says nothing about the key.
+        key: Arc<str>,
     },
     /// One that nobody can compare with those of another computer.
     Own {

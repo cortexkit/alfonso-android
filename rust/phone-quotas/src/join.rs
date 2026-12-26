@@ -4,7 +4,9 @@
 //!
 //! - Two rows are one account only if provider, account and person are the same, byte by byte. Names, addresses and sign-ins say
 //!   nothing.
-//! - A row without an account is never joined: two computers can use the same name for different keys.
+//! - A row without an account is joined only by the id of its key, which is the same on every computer that holds it. Without one it
+//!   isn't: two computers can use the same name for different keys.
+//! - **What rows without an account have left is never added up,** because two keys can belong to one account.
 //! - A ChatGPT row without a person is never joined, because it can be several people of a workspace in one.
 //! - Of one account the newest reading counts, always whole. **Nothing is put together from two.**
 
@@ -30,6 +32,9 @@ pub(crate) struct Account {
     pub from: ComputerKey,
     /// All computers that have the account, in the order of pairing.
     pub on: Vec<ComputerKey>,
+    /// What the person calls its key, by the first of them that has a word for it. So it stays the same when another computer has read
+    /// the provider last.
+    pub label: Option<Arc<str>>,
 }
 
 /// One provider with its accounts.
@@ -49,6 +54,12 @@ pub(crate) fn keys(computer: &ComputerKey, entries: &[Arc<Entry>]) -> Vec<Accoun
                 provider: entry.provider.clone(),
                 account,
                 person: entry.person.clone(),
+            };
+        }
+        if let Some(key) = entry.same_key.clone() {
+            return AccountKey::SameKey {
+                provider: entry.provider.clone(),
+                key,
             };
         }
         let own = |number| AccountKey::Own {
@@ -90,6 +101,7 @@ pub(crate) fn join<'a>(
     let mut groups: Vec<Group> = Vec::new();
     for (key, copies) in found {
         let (from, entry) = copies[which_counts(&copies)].clone();
+        let label = copies.iter().find_map(|(_, entry)| entry.label.clone());
         let mut on: Vec<ComputerKey> = Vec::new();
         for (computer, _) in copies {
             if !on.contains(&computer) {
@@ -102,6 +114,7 @@ pub(crate) fn join<'a>(
             entry,
             from,
             on,
+            label,
         };
         match groups.iter_mut().find(|group| group.provider == provider) {
             Some(group) => group.accounts.push(account),
@@ -166,10 +179,10 @@ impl Together {
 }
 
 /// Each limit that at least two accounts report, in the order in which they first come. An account counts once in each, with the fuller
-/// one if it has two of the same length.
+/// one if it has two of the same length. A key whose account nobody knows doesn't count.
 pub(crate) fn together(group: &Group) -> Vec<Together> {
     let mut sums: Vec<(&Sum, crate::LimitName, Vec<f64>)> = Vec::new();
-    for account in &group.accounts {
+    for account in (group.accounts.iter()).filter(|account| account.entry.account.is_some()) {
         let mut mine: HashSet<&Sum> = HashSet::new();
         for held in &account.entry.limits {
             let used = used_part(held.limit.used_percent);

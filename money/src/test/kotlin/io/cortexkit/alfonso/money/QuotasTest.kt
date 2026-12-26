@@ -29,6 +29,8 @@ class QuotasTest : ScreenTest() {
 
     @Test fun quotas() = looks("141-quotas", Display.all) { QuotasScreen(sample.ready, {}, {}) }
 
+    @Test fun keys() = looks("quotas-keys", Display.all) { QuotasScreen(sample.withKeys, {}, {}) }
+
     @Test fun account() = looks("142-account", Display.all) { QuotasScreen(sample.withAccount(), {}, {}) }
 
     @Test fun `a quota's own reason stands on card and sheet without broken sign-in or sign in again`() {

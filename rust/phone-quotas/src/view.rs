@@ -6,6 +6,7 @@ use std::sync::Arc;
 use crate::join::{Account, Group, shows, together};
 use crate::names;
 use crate::quotas::Quotas;
+use crate::read::Entry;
 use crate::rows::{
     AccountKey, AccountPage, AccountRow, Age, Card, Page, PageState, Person, Standing, Tile,
 };
@@ -15,6 +16,10 @@ impl Quotas {
     pub fn page(&self) -> Page {
         let now = self.now.steady;
         let name = |group: &Group| -> Arc<str> { names::of_provider(&group.provider).into() };
+        let count = |group: &Group, is_it: fn(&Entry) -> bool| {
+            let those = group.accounts.iter().filter(|account| is_it(&account.entry));
+            u32::try_from(those.count()).unwrap_or(u32::MAX)
+        };
         Page {
             state: self.state(),
             tiles: (self.groups.iter())
@@ -30,6 +35,8 @@ impl Quotas {
                     name: name(group),
                     together: together(group),
                     accounts: self.rows(group),
+                    known: count(group, |entry| entry.account.is_some()),
+                    keys: count(group, Entry::is_key),
                 })
                 .collect(),
             refresh_failed: (self.lanes.iter()).any(|lane| lane.has_failed || lane.is_away(now)),
@@ -132,7 +139,10 @@ impl Quotas {
         let entry = &account.entry;
         AccountRow {
             key: account.key.clone(),
-            name: entry.name.clone(),
+            name: entry.name.clone().or_else(|| {
+                let label = account.label.as_deref()?;
+                Some(format!("{} · {label}", names::of_provider(&entry.provider)).into())
+            }),
             person,
             plan: entry.plan.clone(),
             point: entry.is_connected.then(|| entry.tone()),

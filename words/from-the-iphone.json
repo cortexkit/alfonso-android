@@ -3224,6 +3224,8 @@
   {"key": "quota_no_reading", "file": null, "iphone": null, "same": false, "why": "from our design page about quotas and budgets"},
   {"key": "quota_accounts", "quantity": "one", "file": null, "iphone": null, "same": false, "why": "from our approved picture 141, for one"},
   {"key": "quota_accounts", "quantity": "other", "file": "Alfonso/Quotas/QuotasRows.swift", "iphone": "{count} accounts", "same": true},
+  {"key": "quota_keys", "quantity": "one", "file": null, "iphone": null, "same": false, "why": "a row for each stored key is newer than what is public of the iPhone's app; agreed with it, 2026-12-26"},
+  {"key": "quota_keys", "quantity": "other", "file": null, "iphone": null, "same": false, "why": "a row for each stored key is newer than what is public of the iPhone's app; agreed with it, 2026-12-26"},
   {"key": "quota_of_left", "file": "Alfonso/Quotas/QuotasRows.swift", "iphone": "{left} of {accounts} left", "same": true},
   {"key": "quota_person", "file": "Alfonso/Quotas/QuotasPresentation.swift", "iphone": "Person ID: {id}", "same": true},
   {"key": "quota_person_unknown", "file": "Alfonso/Quotas/QuotasPresentation.swift", "iphone": "Person not known yet", "same": true},
