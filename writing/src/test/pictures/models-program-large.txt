@@ -1,0 +1,8 @@
+sheet “Model”  10,572 340x214
+button “Back”  12,574 48x48
+heading “Model”  60,579 76x38
+    60,579 76x38 Model
+text “Needs OpenCode 2, which isn’t on home-pc.”  26,622 178.3x164
+    26,634 178.3x140 in 4 lines Needs OpenCode 2, which isn’t on home-pc.
+button “Install…, Needs OpenCode 2, which isn’t on home-pc., Install…”  216.3,682.7 117.7x42.3
+    229.3,688.7 91.7x30.3 Install…

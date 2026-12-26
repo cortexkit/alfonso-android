@@ -12,6 +12,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.AndroidComposeUiTest
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
@@ -163,6 +164,54 @@ class SecretsTest : ScreenTest() {
         }
     }
 
+    @Test
+    fun `a service key form says media can't use the key on its computer, above the field and never after saving`() {
+        val media = service.copy(computer = atStudio.copy(name = "Studio"), about = service.about!!.copy(mediaChoice = true))
+        val sentence = "Voice and media can’t use this key until you allow it on the computer."
+        screen({ ServiceKeySheet(secrets(null, sheet = Sheet.Service(media)), {}, {}) }) {
+            onNodeWithText(sentence).assertExists()
+            val sentenceBox = onNodeWithText(sentence).fetchSemanticsNode().boundsInRoot
+            val noteBox = onNodeWithText(media.about!!.note!!).fetchSemanticsNode().boundsInRoot
+            val linkBox = onNodeWithText("Get a key").fetchSemanticsNode().boundsInRoot
+            val fieldBox = onAllNodes(hasSetTextAction())[0].fetchSemanticsNode().boundsInRoot
+            assertTrue("note=$noteBox sentence=$sentenceBox link=$linkBox field=$fieldBox", sentenceBox.top > noteBox.top)
+            assertTrue("note=$noteBox sentence=$sentenceBox link=$linkBox field=$fieldBox", sentenceBox.bottom <= linkBox.top && linkBox.top < fieldBox.top)
+        }
+        // With no vault note it still stands above the field.
+        val noNote = media.copy(about = media.about!!.copy(note = null))
+        screen({ ServiceKeySheet(secrets(null, sheet = Sheet.Service(noNote)), {}, {}) }) {
+            onNodeWithText(sentence).assertExists()
+        }
+        // Once saved, or when the vault didn't ask, nothing is said.
+        screen({ ServiceKeySheet(secrets(null, sheet = Sheet.Service(media.copy(isSaved = true))), {}, {}) }) {
+            onAllNodes(hasText(sentence, substring = true)).assertCountEquals(0)
+        }
+        screen({ ServiceKeySheet(secrets(null, sheet = Sheet.Service(service)), {}, {}) }) {
+            onAllNodes(hasText(sentence, substring = true)).assertCountEquals(0)
+        }
+    }
+
+    @Test
+    fun `when sharing is switched off the vault's sentence stands without try again`() {
+        val text = "Turn on secret sharing on Studio."
+        val off = service.copy(about = null, trouble = Why.SyncDisabled(text))
+        screen({ ServiceKeySheet(secrets(null, sheet = Sheet.Service(off)), {}, {}) }) {
+            onNodeWithText(text).assertExists()
+            onNodeWithText("Try again").assertDoesNotExist()
+        }
+        // A refusal that can pass still offers trying again.
+        screen({ ServiceKeySheet(secrets(null, sheet = Sheet.Service(service.copy(about = null, trouble = Why.NoAnswer))), {}, {}) }) {
+            onNodeWithText("Try again").assertExists()
+        }
+        // The line at the top for a secret that is still being saved offers no "Try again" for a switched-off sync either.
+        val waiting = StillSaving(savingId("c"), "map-api", atStudio, Why.SyncDisabled(text))
+        val page = secrets(list(all.shown).copy(saving = listOf(waiting), said = emptyList()))
+        screen({ SecretsScreen(page, Means.Fingerprint, {}, {}) }) {
+            onNodeWithText(text).assertExists()
+            onNodeWithText("Try again").assertDoesNotExist()
+        }
+    }
+
     // ---- The two questions ----
 
     private val revoke = Sheet.Revoke(RevokeQuestion(sheetId(1), "printer-api", Holder.Fonso(fonsos[0].id, true), atStudio, false, 2))
@@ -304,6 +353,7 @@ class SecretsTest : ScreenTest() {
         service("107-service-asking", service.copy(about = null))
         service("107-service-no-answer", service.copy(about = null, trouble = Why.NoAnswer))
         service("107-service-saved", service.copy(isSaved = true))
+        service("107-service-media", service.copy(about = service.about!!.copy(mediaChoice = true)), Display.all)
         service("107-service-gone", null)
         val heard = ArrayList<OnSecrets>()
         var closed = 0

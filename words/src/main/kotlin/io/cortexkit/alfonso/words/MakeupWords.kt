@@ -403,8 +403,9 @@ class MakeupWords(private val fonso: String?, private val computer: ComputerName
                 add(Line.Ours(say(R.string.makeup_plugin_not_off)))
                 own(note.message)?.let(::add)
             }
-            PluginNote.StillOn, PluginNote.UnclearRevokeTarget -> add(Line.Ours(say(R.string.makeup_plugin_still_on, marked(row.name))))
-            PluginNote.CannotRevokeAll -> add(Line.Ours(say(R.string.makeup_plugin_still_on, marked(row.name)).then(say(R.string.perm_on_computer))))
+            PluginNote.StillOn -> add(Line.Ours(say(R.string.makeup_plugin_still_on, marked(row.name))))
+            PluginNote.CannotRevokeAll -> add(Line.Ours(say(R.string.makeup_plugin_cannot_revoke_all, computer.first())))
+            PluginNote.UnclearRevokeTarget -> add(Line.Ours(say(R.string.makeup_plugin_unclear_revoke_target, computer.first())))
             PluginNote.NotKnown -> add(Line.Ours(say(R.string.makeup_not_known)))
             PluginNote.HasChanged -> add(Line.Ours(say(R.string.makeup_plugin_changed)))
             PluginNote.OnlyHereNow -> add(Line.Ours(say(R.string.makeup_plugin_only_here, marked(row.name), computer.inside())))

@@ -348,7 +348,10 @@ object SetupWords {
 
     /** "Reading models…", "The models could not be read yet.", or why there are none. Null once models are listed. */
     fun modelsNote(models: ModelList?, program: Harness? = null, computer: ComputerName? = null): Sentence? = when (models) {
-        is ModelList.NothingToChoose -> noModels(models.why, program?.let(::harnessFilling), computer)
+        // OpenCode's program has "2" in its name, also when the computer calls the harness only "OpenCode".
+        is ModelList.NothingToChoose -> noModels(
+            models.why, program?.let { if (it.id == "opencode2") words(R.string.program_opencode) else harnessFilling(it) }, computer,
+        )
         null -> say(R.string.setup_models_reading)
         ModelList.Failed -> say(R.string.setup_models_failed)
         is ModelList.Models -> null

@@ -7,8 +7,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.features.OnSetup
 import io.cortexkit.alfonso.bridge.features.SetupPage
+import io.cortexkit.alfonso.bridge.programs.ModelsWhy
+import io.cortexkit.alfonso.bridge.programs.Program
 import io.cortexkit.alfonso.bridge.setup.ModelList
 import io.cortexkit.alfonso.bridge.setup.MoveQuestion
 import io.cortexkit.alfonso.bridge.setup.MoveSheet as OpenMove
@@ -31,13 +34,14 @@ import io.cortexkit.alfonso.ui.Tone
 import io.cortexkit.alfonso.ui.Wash
 import io.cortexkit.alfonso.ui.rememberSheet
 import io.cortexkit.alfonso.ui.say
+import io.cortexkit.alfonso.ui.things.ProgramModelLine
 import io.cortexkit.alfonso.words.R
 import io.cortexkit.alfonso.words.SetupWords
 import kotlinx.coroutines.launch
 
 /** Moving to another harness: where to, with which model, and the question before it. */
 @Composable
-internal fun MoveSheet(sheet: OpenMove, page: SetupPage, its: Page, does: (OnSetup) -> Unit) {
+internal fun MoveSheet(sheet: OpenMove, page: SetupPage, its: Page, does: (OnSetup) -> Unit, opensProgram: (ComputerKey, Program) -> Unit = { _, _ -> }) {
     val closes = { does(OnSetup.CloseMove) }
     val title = say(SetupWords.moveSheetTitle(sheet, page.name))
     when (sheet) {
@@ -56,9 +60,13 @@ internal fun MoveSheet(sheet: OpenMove, page: SetupPage, its: Page, does: (OnSet
                 },
             ) {
                 val models = (sheet.models as? ModelList.Models)?.models.orEmpty()
-                val note = SetupWords.moveSheetLine(sheet, page.on)
+                val programLine = (sheet.models as? ModelList.NothingToChoose)?.why as? ModelsWhy.Program
+                val note = if (programLine != null) null else SetupWords.moveSheetLine(sheet, page.on)
                 if (sheet.models == null && note != null) item("reading") { RowsCard { Row(say(note), start = Start.AWheel) } }
                 else if (note != null) note(say(note))
+                if (programLine != null) item("program") {
+                    RowsCard { ProgramModelLine(programLine.line, page.on, opensProgram) }
+                }
                 rowsCard(models, { "${it.provider}/${it.model}/${it.variant}/${it.serviceTier}" }) { model ->
                     SetupWords.model(model, page.models)?.let { Row(say(it), end = End.Arrow, onTap = { does(OnSetup.ChooseModel(model)) }) }
                 }

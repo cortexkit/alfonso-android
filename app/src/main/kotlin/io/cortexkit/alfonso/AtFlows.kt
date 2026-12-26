@@ -2,6 +2,7 @@ package io.cortexkit.alfonso
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import io.cortexkit.alfonso.bridge.AppFacts
 import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.ComputerName
@@ -16,7 +17,9 @@ import io.cortexkit.alfonso.keys.ServiceKeySheet
 import io.cortexkit.alfonso.navigation.Destination
 import io.cortexkit.alfonso.navigation.FlowKey
 import io.cortexkit.alfonso.navigation.Navigator
+import io.cortexkit.alfonso.words.Line as WordsLine
 import io.cortexkit.alfonso.words.nameOf
+import io.cortexkit.alfonso.words.textsOf
 
 /** The list of the flows, a group, a template, or what was removed: whichever [place] says, and over it the place for a key that a flow waits for. */
 @Composable
@@ -43,12 +46,23 @@ internal fun AtFlows(core: Core, navigator: Navigator, open: OpenPages, facts: A
 @Composable
 internal fun AtRun(core: Core, navigator: Navigator, open: OpenPages, run: Destination.Run) {
     val its = remember(run) { runOf(run) }
+    val context = LocalContext.current
+    val texts = remember(context.resources) { textsOf(context.resources) }
     AtFeature(core, open, its, core.pages.run) { page, does ->
         RunScreen(page?.page, { does(Input.Run(it)) }) {
             when (it) {
                 ToRun.Back -> navigator.back()
-                // Nobody has built the page of a transcript yet. It belongs to the chat.
-                is ToRun.Chat -> Unit
+                // The run's page names the Fonso that started it; Destination.Run has it too.
+                is ToRun.Chat -> {
+                    val owner = page?.page?.by?.id ?: run.fonso
+                    if (owner != null) {
+                        val title = when (val t = it.title) {
+                            is WordsLine.Own -> t.text
+                            is WordsLine.Ours -> texts.write(t.sentence)
+                        }
+                        openWorkTranscript(navigator, run.computer, it.transcript, title, owner)
+                    }
+                }
             }
         }
     }

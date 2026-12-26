@@ -25,6 +25,7 @@ import io.cortexkit.alfonso.bridge.features.OnJourney
 import io.cortexkit.alfonso.bridge.features.OnSetup
 import io.cortexkit.alfonso.bridge.features.SetupPage
 import io.cortexkit.alfonso.bridge.makeup.Summary
+import io.cortexkit.alfonso.bridge.programs.Program
 import io.cortexkit.alfonso.bridge.setup.Place
 import io.cortexkit.alfonso.bridge.setup.QuietKind
 import io.cortexkit.alfonso.ui.Letters
@@ -80,6 +81,7 @@ private val tabs = listOf(Place.Team, Place.Setup, Place.Context)
 fun BehindChatScreen(
     page: SetupPage?, madeOf: Summary?, context: ContextPage?, journey: JourneyPage?, does: (OnSetup) -> Unit, doesContext: (OnContext) -> Unit,
     doesJourney: (OnJourney) -> Unit, goes: (ToBehind) -> Unit, computer: ComputerKey? = null,
+    opensProgram: (ComputerKey, Program) -> Unit = { _, _ -> },
 ) {
     // Each tab keeps its place while another one is in front.
     val states = tabs.map { key(it) { rememberPage() } }
@@ -119,7 +121,7 @@ fun BehindChatScreen(
     }
     if (page == null || its == null || page.place != Place.Setup) return
     its.setup.planSheet?.let { PlanSheet(it, page, does) }
-    its.setup.moveSheet?.let { MoveSheet(it, page, its, does) }
+    its.setup.moveSheet?.let { MoveSheet(it, page, its, does, opensProgram) }
     if (journey != null) JourneySheet(journey, doesJourney)
     its.setup.quiet.find { it.kind == quiet }?.let { QuietSheet(it, page, does) { quiet = null } }
 }

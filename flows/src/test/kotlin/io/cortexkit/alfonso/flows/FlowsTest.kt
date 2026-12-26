@@ -131,6 +131,8 @@ class FlowsTest : ScreenTest() {
         )
         val lines = all.mapIndexed { at, one -> line(flow("s$at", named("Flow $at"), one, if (at % 2 == 0) "Juniper" else null, update = if (at == 1) Update.WaitsForApproval(3) else null)) }
         looks("standings") { Area(page(View.Group(files.key), lines, Head.Group(files))) }
+        val afterMove = listOf(line(flow("after-move", named("Flow after move"), Standing.AfterMove(io.cortexkit.alfonso.bridge.automations.TheirWords("Allow its key on Studio to let it run.")), null)))
+        looks("standings-after-move", Display.all) { Area(page(View.Group(files.key), afterMove, Head.Group(files))) }
     }
 
     @Test

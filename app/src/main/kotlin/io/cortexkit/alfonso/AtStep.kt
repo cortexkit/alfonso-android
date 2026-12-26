@@ -132,6 +132,7 @@ private fun AtStep(place: Destination.Step, core: Core, navigator: Navigator, ho
         is Opens.Fonso -> (core.pages.chat.value?.chat?.computer ?: row?.on)?.let { Destination.Thread(OpenThread(place.fonso, FonsoId(what.id), it, null)) }
         // Not a page of its own: it's behind the Fonso, below.
         is Opens.Shell -> null
+        // Opened on the Fonso's details as a card, rather than as a page of its own.
         is Opens.Work -> null
     }
 

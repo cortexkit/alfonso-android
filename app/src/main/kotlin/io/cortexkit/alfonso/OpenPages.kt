@@ -15,6 +15,7 @@ import io.cortexkit.alfonso.bridge.Kind
 import io.cortexkit.alfonso.bridge.OnDetails
 import io.cortexkit.alfonso.bridge.OnFeature
 import io.cortexkit.alfonso.bridge.OpenPage
+import io.cortexkit.alfonso.bridge.OpenTranscript
 import io.cortexkit.alfonso.bridge.View
 import io.cortexkit.alfonso.bridge.features.Input
 import io.cortexkit.alfonso.bridge.features.Open
@@ -65,6 +66,9 @@ internal sealed interface Needs {
 
     /** The search in the chat whose page has this number, over that chat. */
     data class OfSearch(val chat: Long) : Needs
+
+    /** The read-only transcript of a work: a page of the core on `View.Chat`, reopened after a page that only covers it. */
+    data class OfTranscript(val open: OpenTranscript) : Needs
 }
 
 /** `Core.command`, as far as [OpenPages] needs it. It gives the number of the command. */
@@ -201,6 +205,12 @@ internal class OpenPages(
                 openSearch = now
                 core.send(Kind.Open(OpenPage.Search(now.chat)))
             }
+            is Needs.OfTranscript -> {
+                // A transcript takes the chat's place. Forgetting which Fonso's chat was open means "back" opens it anew instead of only showing View.Chat.
+                openChat = null
+                openSearch = null
+                core.send(Kind.Open(OpenPage.Transcript(now.open)))
+            }
             is Needs.OfFeature -> error("a feature has a page of its own")
         }
     }
@@ -306,6 +316,9 @@ internal class OpenPages(
         val wanted = LinkedHashMap<Class<out Open>, Needs.OfFeature>()
         val ofBell = if (where.hasBell) inBell(where.notices) else emptyList()
         for (page in pages + listOf(ofBell)) for (one in page) if (one is Needs.OfFeature) wanted[one.open.javaClass] = one
+        // The sheet about a program lies over every other feature, and nobody uses the computer's page of programs while it is open.
+        val programNeed = where.program?.let(::programSheetNeed)
+        if (programNeed != null) wanted[programNeed.open.javaClass] = programNeed
         for ((feature, one) in open.toMap()) if (wanted[feature]?.about != one.about) {
             open -= feature
             core.send(Kind.Feature(OnFeature.Close(one.opening)))
@@ -321,7 +334,8 @@ internal class OpenPages(
             Sheet.Menu, Sheet.Creature, null -> null
         }
         // The computers hear what the person looks at, so a wrong word here would send their alerts to the wrong place.
-        val top = pages.last().lastOrNull { it is Needs.OfFeature && !it.isPart }?.let(::openingOf).takeIf { sheet == null }
+        val topFeature = programNeed ?: pages.last().lastOrNull { it is Needs.OfFeature && !it.isPart }
+        val top = topFeature?.let(::openingOf).takeIf { sheet == null }
         if (top != onTop) {
             onTop = top
             if (!isLent) core.send(Kind.Feature(OnFeature.OnTop(top)))

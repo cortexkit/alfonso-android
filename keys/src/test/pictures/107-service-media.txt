@@ -1,0 +1,21 @@
+sheet “Add a key for Tide Tables”  0,64 360x756
+button “Cancel”  16,115.3 61x21
+    22,115.3 49x21 Cancel
+button “Save”, can't be pressed  275,92 69x44
+    293,104 33x20 Save
+text “Something is still missing.”  187.3,144 150.7x18
+    187.3,144 150.7x18 Something is still missing.
+heading “Add a key for Tide Tables”  22,170 215.7x25
+    22,170 215.7x25 Add a key for Tide Tables
+text “Tide Tables keeps what you ask for 30 days.”  22,209 273.7x20
+    22,209 273.7x20 Tide Tables keeps what you ask for 30 days.
+text “Voice and media can’t use this key until you allow it on the computer.”  22,241 316x40
+    22,241 316x40 in 2 lines Voice and media can’t use this key until you allow it on the computer.
+button “Get a key”  22,307 58.3x20
+    22,307 58.3x20 Get a key
+field “API key, ”  16,341 328x71
+    16,341 113.3x21 
+    22,341 44.7x18 API key
+button “Show”  310,378 20x20
+text “Sealed on this phone. Only studio can open it, and Fonsos never see it.”  24,424 312x36
+    24,424 312x36 in 2 lines Sealed on this phone. Only studio can open it, and Fonsos never see it.

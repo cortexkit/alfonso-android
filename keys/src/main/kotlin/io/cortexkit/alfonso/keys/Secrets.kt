@@ -38,6 +38,7 @@ import io.cortexkit.alfonso.bridge.secrets.Shown
 import io.cortexkit.alfonso.bridge.secrets.SshKey
 import io.cortexkit.alfonso.bridge.secrets.StillSaving
 import io.cortexkit.alfonso.bridge.secrets.Used
+import io.cortexkit.alfonso.bridge.secrets.Why
 import io.cortexkit.alfonso.ui.Action
 import io.cortexkit.alfonso.ui.ActionRow
 import io.cortexkit.alfonso.ui.Badge
@@ -161,7 +162,7 @@ private fun StillOnItsWay(saving: StillSaving, words: SecretWords, does: (OnSecr
     Card(Tone.Brick) {
         Paragraph(say(heading.title), Letters.Title)
         heading.text?.let { Paragraph(say(it)) }
-        AgainOrOver({ does(OnSecrets.TryAgain(saving.id)) }, { does(OnSecrets.StartOver(saving.id)) })
+        if (saving.why !is Why.SyncDisabled) AgainOrOver({ does(OnSecrets.TryAgain(saving.id)) }, { does(OnSecrets.StartOver(saving.id)) })
     }
 }
 

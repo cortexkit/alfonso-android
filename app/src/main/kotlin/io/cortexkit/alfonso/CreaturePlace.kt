@@ -28,6 +28,7 @@ import io.cortexkit.alfonso.bridge.panel.OnPanel
 import io.cortexkit.alfonso.bridge.setup.Place
 import io.cortexkit.alfonso.navigation.Destination
 import io.cortexkit.alfonso.navigation.Navigator
+import io.cortexkit.alfonso.navigation.ProgramPlace
 import io.cortexkit.alfonso.navigation.Sheet
 import io.cortexkit.alfonso.ui.Covered
 import io.cortexkit.alfonso.writing.CreaturePage
@@ -84,6 +85,7 @@ internal fun WithBarOf(fonso: FonsoId, written: Written, core: Core, navigator: 
                             is OnCreature.WithModel -> tells(Input.Panel(it.what))
                             OnCreature.GoesToPlan -> navigator.open(Destination.Behind(fonso, Place.Setup))
                             OnCreature.GoesToContext -> navigator.open(Destination.Behind(fonso, Place.Context))
+                            is OnCreature.OpensProgram -> navigator.openProgram(ProgramPlace(it.computer, it.program))
                         }
                     },
                     note = note,

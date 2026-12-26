@@ -37,6 +37,11 @@ import io.cortexkit.alfonso.bridge.features.OnSetup
 import io.cortexkit.alfonso.bridge.features.SetupPage
 import io.cortexkit.alfonso.bridge.makeup.Summary
 import io.cortexkit.alfonso.bridge.programs.ModelsWhy
+import io.cortexkit.alfonso.bridge.programs.InstallKind
+import io.cortexkit.alfonso.bridge.programs.Line as ProgramLine
+import io.cortexkit.alfonso.bridge.programs.OpenWith
+import io.cortexkit.alfonso.bridge.programs.Program
+import io.cortexkit.alfonso.bridge.programs.Says
 import io.cortexkit.alfonso.bridge.setup.Also
 import io.cortexkit.alfonso.bridge.setup.ApplyButton
 import io.cortexkit.alfonso.bridge.setup.Begins
@@ -190,8 +195,37 @@ class BehindChatTest : ScreenTest() {
         looks("119-harnesses", content = shows(with(tab.copy(moveSheet = MoveSheet.Harnesses(harnesses)))))
         looks("119-models", content = shows(with(tab.copy(moveSheet = MoveSheet.Models(claudeCode, ModelList.Models(listOf(opus, Model("anthropic", "claude-sonnet-5", null, null))))))))
         looks("119-models-none", content = shows(with(tab.copy(moveSheet = MoveSheet.Models(claudeCode, ModelList.NothingToChoose(ModelsWhy.NoLoginFits))))))
+        val openCodeLine = ProgramLine(ComputerKey("studio"), Program.OpenCode, Says.Found, InstallKind.SetUp("1.2"), OpenWith.SetUp, null)
+        looks(
+            "119-models-program", Display.all,
+            content = shows(with(tab.copy(moveSheet = MoveSheet.Models(Harness("opencode2", "OpenCode 2"), ModelList.NothingToChoose(ModelsWhy.Program(openCodeLine)))))),
+        )
         looks("119-models-reading", content = shows(with(tab.copy(moveSheet = MoveSheet.Models(claudeCode, null)))))
         looks("119-move-notice", content = asks(question.copy(notice = LONG, canConfirm = false, hasChanged = true)))
+    }
+
+    @Test
+    fun `a move sheet for a missing program opens the sheet over it and keeps the move open`() {
+        val line = ProgramLine(ComputerKey("studio"), Program.OpenCode, Says.Found, InstallKind.SetUp("1.2"), OpenWith.SetUp, null)
+        val harness = Harness("opencode2", "OpenCode 2")
+        var moveSheet by mutableStateOf<MoveSheet>(MoveSheet.Models(harness, ModelList.NothingToChoose(ModelsWhy.Program(line))))
+        val opened = ArrayList<Pair<ComputerKey, Program>>()
+        val heard = ArrayList<Any>()
+        screen({
+            BehindChatScreen(
+                with(tab.copy(moveSheet = moveSheet)), madeOf, null, null, { heard += it }, { heard += it }, { heard += it }, { heard += it }, null,
+                opensProgram = { computer, program -> opened += computer to program },
+            )
+        }) {
+            onAllNodesWithText("Needs OpenCode 2, and yours on", substring = true).assertCountEquals(1)
+            onNodeWithText("Set up…").performTouchInput { click() }
+            assertEquals(listOf(ComputerKey("studio") to Program.OpenCode), opened)
+            // Opening the program's sheet sent no command to the move itself, and once the program is there the model rows are back.
+            assertEquals(emptyList<Any>(), heard)
+            moveSheet = MoveSheet.Models(harness, ModelList.Models(listOf(opus)))
+            mainClock.advanceTimeBy(1_000)
+            onAllNodesWithText("Set up…").assertCountEquals(0)
+        }
     }
 
     @Test

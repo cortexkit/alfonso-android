@@ -187,7 +187,7 @@ private val FormPage.hasChanges get() =
 @Composable
 private fun Save(saving: Saving, id: SavingId?, canSave: Boolean, why: Words, sheet: SheetId, does: (OnSecrets) -> Unit) {
     val press = if (saving != Saving.Under && saving != Saving.StartingOver) null else Press.UnderWay
-    if (saving is Saving.Waits && id != null) Button44(say(R.string.try_again), { does(OnSecrets.TryAgain(id)) }, look = ButtonLook.Dark, isAtEnd = true)
+    if (saving is Saving.Waits && id != null && saving.why !is Why.SyncDisabled) Button44(say(R.string.try_again), { does(OnSecrets.TryAgain(id)) }, look = ButtonLook.Dark, isAtEnd = true)
     else Button44(say(R.string.secret_save), { does(OnSecrets.Save(sheet)) }, press ?: if (canSave) Press.Yes else Press.Not(why), ButtonLook.Dark, isAtEnd = true)
 }
 
@@ -205,7 +205,7 @@ private fun HowFar(heading: Heading?, saving: Saving, id: SavingId?, does: (OnSe
                 SignOf(Sign.Warning, 19.dp, Tone.Brick)
                 Paragraph(say(heading.title), Letters.Title)
             }
-            if (saving is Saving.Waits && id != null) AgainOrOver({ does(OnSecrets.TryAgain(id)) }, { does(OnSecrets.StartOver(id)) })
+            if (saving is Saving.Waits && id != null && saving.why !is Why.SyncDisabled) AgainOrOver({ does(OnSecrets.TryAgain(id)) }, { does(OnSecrets.StartOver(id)) })
             heading.text?.let { Paragraph(say(it), Letters.Small) }
         }
     }
@@ -331,6 +331,7 @@ private fun ServiceSheet(page: ServicePage, words: SecretWords, does: (OnSecrets
     ) {
         // The vault's own sentence, whole and word for word, before anything is typed.
         about.note?.let { Column(Modifier.padding(start = 22.dp, end = 22.dp, bottom = 12.dp)) { Paragraph(own(it), tone = Tone.Ink) } }
+        // Below the vault's note and above the field: voice and media can't use this key yet, in the approved sentence.
         if (about.mediaChoice) Column(Modifier.padding(start = 22.dp, end = 22.dp, bottom = 12.dp)) { Paragraph(say(R.string.secret_service_media_choice), tone = Tone.Ink) }
         if (about.keyPage != null) More(R.string.secret_service_get, Press.Yes) { does(OnSecrets.GetKey(page.id)) }
         Sealed(page.sealed, page.id, say(words.sealed(page.computer)), words, press, saving !is Saving.Editing, does)

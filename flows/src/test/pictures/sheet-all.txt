@@ -4,8 +4,8 @@ heading “harbour-walk #14”  22,100 270x25
 button “Close”  302,92 44x44
 text “github-watch_1d40e2f9a7b3”  22,142 183.3x19
     22,142 183.3x19 github-watch_1d40e2f9a7b3
-text “Waiting for approval”  22,169 134.3x18
-    38,169 118.3x18 Waiting for approval
+text “Waits for your approval”  22,169 151.7x18
+    38,169 135.7x18 Waits for your approval
 text “It moved here with Juniper. Approve it on home-pc to let it run again.”  22,195 316x40
     22,195 316x40 in 2 lines It moved here with Juniper. Approve it on home-pc to let it run again.
 text “Wakes Juniper when somebody comments on the pull request or its checks end.”  22,243 316x40

@@ -3,10 +3,15 @@
 package io.cortexkit.alfonso.writing
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTextReplacement
@@ -37,6 +42,11 @@ import io.cortexkit.alfonso.bridge.panel.Speed
 import io.cortexkit.alfonso.bridge.panel.SpeedChip
 import io.cortexkit.alfonso.bridge.panel.StandsIn
 import io.cortexkit.alfonso.bridge.programs.ModelsWhy
+import io.cortexkit.alfonso.bridge.programs.InstallKind
+import io.cortexkit.alfonso.bridge.programs.Line as ProgramLine
+import io.cortexkit.alfonso.bridge.programs.OpenWith
+import io.cortexkit.alfonso.bridge.programs.Program
+import io.cortexkit.alfonso.bridge.programs.Says
 import io.cortexkit.alfonso.bridge.setup.PlanRow
 import io.cortexkit.alfonso.ui.checks.Display
 import io.cortexkit.alfonso.ui.checks.ScreenTest
@@ -125,6 +135,8 @@ class CreaturePanelTest : ScreenTest() {
         looks("models-pending") { Shows(listed(ListIs.NothingToChoose(Empty(ModelsWhy.Pending, "OpenCode 2")))) }
         looks("models-no-login") { Shows(listed(ListIs.NothingToChoose(Empty(ModelsWhy.NoLoginFits, "OpenCode 2")))) }
         looks("models-switched-off") { Shows(listed(ListIs.NothingToChoose(Empty(ModelsWhy.SwitchedOff, "OpenCode 2")))) }
+        val needs = ProgramLine(io.cortexkit.alfonso.bridge.ComputerKey("studio"), Program.OpenCode, Says.Missing, InstallKind.Install, OpenWith.Install, null)
+        looks("models-program", Display.all) { Shows(listed(ListIs.NothingToChoose(Empty(ModelsWhy.Program(needs), "OpenCode 2")))) }
         looks("models-nothing-found", before = { onNode(hasSetTextAction() and hasText("Search models")).performTextReplacement("opuss") }) { Shows(listed(ListIs.NothingFound("opuss"))) }
     }
 
@@ -156,6 +168,27 @@ class CreaturePanelTest : ScreenTest() {
             onNode(hasSetTextAction() and hasText("Search models")).performTextReplacement("gpt")
             waitForIdle()
             assertEquals(listOf(OnCreature.WithModel(OnPanel.Searches("gpt"))), heard)
+        }
+    }
+
+    @Test
+    fun `a program that isn't ready stands in the panel and opens its sheet over it`() {
+        val studio = io.cortexkit.alfonso.bridge.ComputerKey("studio")
+        val needs = ProgramLine(studio, Program.OpenCode, Says.Missing, InstallKind.Install, OpenWith.Install, null)
+        val heard = ArrayList<Any>()
+        var panelList by mutableStateOf(io.cortexkit.alfonso.bridge.panel.List(isOpen = true, ListIs.NothingToChoose(Empty(ModelsWhy.Program(needs), "OpenCode 2")), emptyList()))
+        screen({
+            Shows(with(its.copy(list = panelList)), ways = emptyList()) { heard += it }
+        }) {
+            onNodeWithText("Needs OpenCode 2, which isn’t on ", substring = true).assertExists()
+            onAllNodesWithText("Search models", substring = true).assertCountEquals(0)
+            onNodeWithText("Install…").performTouchInput { click() }
+            assertEquals(listOf(OnCreature.OpensProgram(studio, Program.OpenCode)), heard)
+            // Once the program is ready, the ordinary model rows and the search field are back in the panel.
+            panelList = panelList.copy(`is` = ListIs.Here, rows = rows)
+            mainClock.advanceTimeBy(1_000)
+            onAllNodesWithText("Install…").assertCountEquals(0)
+            onNodeWithText("Search models", substring = true).assertExists()
         }
     }
 }

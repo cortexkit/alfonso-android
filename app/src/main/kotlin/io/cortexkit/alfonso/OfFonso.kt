@@ -15,6 +15,7 @@ import io.cortexkit.alfonso.bridge.Bytes
 import io.cortexkit.alfonso.bridge.Core
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.Kind
+import io.cortexkit.alfonso.bridge.OnDetails
 import io.cortexkit.alfonso.bridge.OnFeature
 import io.cortexkit.alfonso.bridge.automations.Filter
 import io.cortexkit.alfonso.bridge.automations.View
@@ -50,6 +51,7 @@ import io.cortexkit.alfonso.fonso.shown
 import io.cortexkit.alfonso.home.InFrame
 import io.cortexkit.alfonso.navigation.Destination
 import io.cortexkit.alfonso.navigation.Navigator
+import io.cortexkit.alfonso.navigation.ProgramPlace
 import io.cortexkit.alfonso.ui.Said
 import io.cortexkit.alfonso.ui.Seen
 import io.cortexkit.alfonso.ui.clock
@@ -111,6 +113,7 @@ internal fun BehindChatOf(
                         }
                     },
                     computer = computer,
+                    opensProgram = { key, program -> navigator.openProgram(ProgramPlace(key, program)) },
                 )
             }
         }
@@ -199,8 +202,15 @@ internal fun DetailsOf(frame: InFrame, core: Core, navigator: Navigator, open: O
                         is ToDetails.Question -> navigator.open(Destination.Question(it.question, null))
                         is ToDetails.Approval -> navigator.open(Destination.Approval(it.approval.computer, it.approval.id))
                         is ToDetails.Waiting -> core.command(Kind.Feature(OnFeature.Waits(it.waits)))
-                        // What was said during a work is a chat that can only be read. Its button comes with that page.
-                        is ToDetails.Read -> Unit
+                        // What was said during a work opens over the details, which stay below it.
+                        is ToDetails.Read -> row?.on?.let { computer ->
+                            val details = newest?.shown()?.takeIf { it.of == fonso }
+                            val title = details?.facts?.card?.sessions?.firstOrNull { s -> s.transcript == it.transcript }?.name?.text
+                                ?: details?.work?.firstOrNull { w -> w.row.transcript == it.transcript }?.row?.title?.text
+                                ?: details?.facts?.card?.row?.title?.text
+                                ?: row.name.orEmpty()
+                            openWorkTranscript(navigator, computer, it.transcript, title, fonso)
+                        }
                         is ToDetails.Run -> row?.on?.let { computer -> navigator.open(Destination.Run(computer, it.run, fonso)) }
                     }
                 },

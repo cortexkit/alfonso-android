@@ -101,6 +101,21 @@ class SignInsTest : ScreenTest() {
     private fun one(name: String, one: SignInPage, on: List<Display> = listOf(Display.Light)) = looks(name, on) { SignInScreen(page(one), {}, {}) }
 
     @Test
+    fun `a sign-in change refused for switched-off sharing shows the sentence without try again`() {
+        val text = "Turn on key sharing on Studio first."
+        val off = one(claude, change = Changing(ChangeKind.Delete, ChangeState.NotDone(NotDone.SyncDisabled(text))))
+        screen({ SignInScreen(page(off), {}, {}) }) {
+            onNodeWithText(text).assertExists()
+            onNodeWithText("Try again").assertDoesNotExist()
+        }
+        val noMessage = one(claude, change = Changing(ChangeKind.Delete, ChangeState.NotDone(NotDone.SyncDisabled(null))))
+        screen({ SignInScreen(page(noMessage), {}, {}) }) {
+            onNodeWithText("The vault refused this.").assertExists()
+            onNodeWithText("Try again").assertDoesNotExist()
+        }
+    }
+
+    @Test
     fun `one of them`() {
         one("102-one", one(claude), Display.all)
         one("103-held", one(held, studio), Display.all)

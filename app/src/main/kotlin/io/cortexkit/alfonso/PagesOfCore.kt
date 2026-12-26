@@ -39,6 +39,7 @@ import io.cortexkit.alfonso.navigation.AtNotices
 import io.cortexkit.alfonso.navigation.Destination
 import io.cortexkit.alfonso.navigation.FlowKey
 import io.cortexkit.alfonso.navigation.Pane
+import io.cortexkit.alfonso.navigation.ProgramPlace
 import io.cortexkit.alfonso.navigation.SettingsPage
 import io.cortexkit.alfonso.navigation.Sheet
 import kotlin.math.roundToInt
@@ -91,6 +92,7 @@ internal fun needs(page: Destination): List<Needs> = when (page) {
     Destination.Computers, Destination.AddComputer, Destination.ScanCode -> emptyList()
     is Destination.SearchInChat -> listOf(Needs.OfSearch(page.chat))
     is Destination.FoundInChat -> listOf(Needs.OfChat(page.fonso, page.message))
+    is Destination.WorkTranscript -> listOf(Needs.OfTranscript(page.open))
     is Destination.Document -> listOf(Needs.OfCore(Kind.Open(OpenPage.Document(page.file)), page.notes?.let { Kind.Open(OpenPage.Notes(it)) }))
     is Destination.Step -> listOf(Needs.OfCore(Kind.Open(OpenPage.Step(OpenStep(page.chat, page.call))), again = Kind.Show(View.Step)))
     is Destination.Notes -> listOf(Needs.OfCore(Kind.Open(OpenPage.Notes(page.open))))
@@ -140,6 +142,12 @@ internal val budgetsNeed = Needs.OfFeature(Destination.Budgets, Open.Budgets)
 internal val quotasNeed = Needs.OfFeature(Destination.Quotas, Open.Quotas(OpenQuotas(null)))
 /** The programs that can be installed on a computer: the sheet about one of them opens on the computer's page. */
 internal fun programsOn(page: Destination.Computer) = Needs.OfFeature(page, Open.Programs(OpenPrograms(emptyList(), emptyList(), null)))
+
+internal const val PROGRAM_SHEET_ABOUT = "program sheet over a page"
+
+/** The feature of programs while its sheet lies over another page or panel. `OpenPrograms.sheet` opens it at once with that sheet. */
+internal fun programSheetNeed(program: ProgramPlace) =
+    Needs.OfFeature(PROGRAM_SHEET_ABOUT, Open.Programs(OpenPrograms(emptyList(), emptyList(), program.computer to program.program)))
 internal fun foldersOf(page: Destination.Folders) = Needs.OfFeature(page, Open.Folders(page.computer))
 internal fun reachOf(page: Destination.Reach) = Needs.OfFeature(page, Open.Reach(OpenReach(page.computer, ReachAt.Services)))
 
