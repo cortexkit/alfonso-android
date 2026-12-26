@@ -39,6 +39,7 @@ import io.cortexkit.alfonso.bridge.chat.Stands
 import io.cortexkit.alfonso.bridge.chat.Stays
 import io.cortexkit.alfonso.bridge.chat.Words
 import io.cortexkit.alfonso.bridge.documents.Stored
+import io.cortexkit.alfonso.bridge.outbox.Address
 import io.cortexkit.alfonso.bridge.outbox.FileId
 import io.cortexkit.alfonso.bridge.outbox.MessageId
 import io.cortexkit.alfonso.bridge.outbox.Offers
@@ -144,8 +145,8 @@ internal val nothing = Offers(tryNow = false, sendAgain = false, edit = false, d
 
 internal fun mine(
     key: String, text: String, state: State, offers: Offers = nothing, showsState: Boolean = true, takingBack: TakingBack? = null, files: List<File> = emptyList(), quote: String? = null,
-    offersModels: Boolean = false,
-) = row(key, Says.Own(Own(MessageId(key), text, quote, files, state, takingBack, showsState, offers, offersModels, "14:05")))
+    offersModels: Boolean = false, refusedBy: Address? = null,
+) = row(key, Says.Own(Own(MessageId(key), text, quote, files, state, refusedBy, takingBack, showsState, offers, offersModels, "14:05")))
 
 internal fun said(key: String, words: Written, bubble: Boolean = true, time: String = "14:02", flow: Flow = still, quote: String? = null, about: String? = null, isStopped: Boolean = false, above: Above = Above.Apart) =
     row(key, Says.Words(Words(words, bubble, quote, about, time, flow)), above, isStopped = isStopped)

@@ -187,10 +187,11 @@ impl Outbox {
                 } else {
                     let is_kept_there = stop.is_final;
                     live.stops(stop, now);
-                    if let Step::Stopped(stopped) = &mut live.step
-                        && is_kept_there
-                    {
-                        stopped.left = Some(door);
+                    if let Step::Stopped(stopped) = &mut live.step {
+                        if is_kept_there {
+                            stopped.left = Some(door.clone());
+                        }
+                        stopped.refused_by = Some(door);
                     }
                 }
                 dirt = Dirt::Now;

@@ -1,9 +1,10 @@
 //! Refusals that pass: the ten minutes, the times that a computer names, and what isn't offered meanwhile.
 
-use chat_outbox::{ComputerId, Event, ForNow, NotRun, Request, State, WaitsFor, Why};
+use chat_outbox::{ComputerId, Event, ForNow, NotRun, Place, Request, Shows, State, WaitsFor, Why};
 
 use crate::support::{
-    App, AsId, DAY, HOUR, MINUTE, Random, SECOND, busy, done, replied, sent, to_the_room,
+    App, AsId, DAY, HOUR, MINUTE, Random, SECOND, busy, done, laptop, replied, sent, studio,
+    to_the_room,
 };
 
 const LIMIT: &str = "account_limit_exhausted";
@@ -305,4 +306,40 @@ fn a_message_that_is_always_refused_stops() {
         }
         assert!(app.now.steady - start <= 7 * DAY);
     });
+}
+
+/// What is missing is missing on the computer that has refused the message, and the button that installs it has to go there.
+#[test]
+fn a_refused_message_names_the_chat_that_refused_it_also_after_a_move() {
+    let missing = r#"{"runnerCode":"harness_not_installed","subject":{"harness":"claude-code"}}"#;
+    let mut app = App::at_studio();
+    let request = app.sends("m1");
+    assert_eq!(app.message("m1").refused_by, None);
+    app.refuses(&request, "runner_refused", missing);
+    assert_eq!(app.message("m1").went_to, None, "it surely never ran");
+    assert_eq!(app.message("m1").refused_by, Some(studio()));
+    app.mila(Place::At(laptop()));
+    assert_eq!(app.message("m1").refused_by, Some(studio()));
+    app.starts_again(MINUTE);
+    assert_eq!(app.message("m1").refused_by, Some(studio()));
+    app.is_here("laptop");
+    app.wants_again("m1", "n1");
+    let refused_by = |id| app.is_there(id).then(|| app.message(id).refused_by.clone());
+    assert_eq!(refused_by("m1").or(refused_by("n1")), Some(None));
+
+    // Its chat had taken it, and then says that it couldn't begin.
+    let mut app = App::at_studio();
+    app.has_taken("m1");
+    let entry = serde_json::json!({"reason": "start_refused", "runnerCode": "model_unknown"});
+    let ended = Shows::read("refused", entry.as_object().unwrap());
+    app.shows(&[("m1", ended)]);
+    assert_eq!(app.message("m1").refused_by, Some(studio()));
+
+    // Nobody has refused a message that may have arrived.
+    let mut app = App::at_studio();
+    let request = app.sends("m1");
+    app.loses_the_answer(&request);
+    app.refuses(&request, "runner_refused", missing);
+    app.passes(DAY);
+    assert_eq!(app.message("m1").refused_by, None);
 }

@@ -192,6 +192,10 @@ pub(crate) struct Stopped {
     /// elsewhere by now, and nobody knows there what the old computer was given.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub left: Option<Door>,
+    /// The door behind which somebody has refused it. Unlike `left` it says nothing about where the message may be, only whose
+    /// program or model is missing. Records from before this was kept don't have it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub refused_by: Option<Door>,
     /// The person has asked for the words while the computer had the message. So when its entry is withdrawn, that may be the
     /// answer to them, and the words stay here. Otherwise it's somebody else who has deleted it.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -632,6 +636,7 @@ impl Live {
         };
         self.step = Step::Stopped(Stopped {
             left,
+            refused_by: None,
             is_wanted_back,
             why: stop.why,
             code: stop.code,

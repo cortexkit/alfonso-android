@@ -488,9 +488,8 @@ pub(crate) fn unsent(unsent: &Unsent) -> Stop {
         (Why::WasMoving, NEW_ID)
     } else if unsent.cause.as_deref().is_some_and(is_folder_gone) {
         (Why::NoFolder { path: None }, NEW_ID)
-    } else if runner_code == Some("harness_broken")
-        && unsent.cause.as_deref() == Some("switched_off")
-    {
+    } else if unsent.cause.as_deref() == Some("switched_off") {
+        // The code beside it is another one when the message was already accepted (`provider_error`) than when it's refused at once.
         (Why::ProgramSwitchedOff { harness: None }, NEW_ID)
     } else if let Some(why) = runner_code.and_then(|code| model_gone(code, unsent.model.clone())) {
         (why, NEW_ID)

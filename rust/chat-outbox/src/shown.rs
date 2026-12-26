@@ -22,6 +22,10 @@ pub struct Message {
     /// after that. Only this one can be asked for it by its id: that another computer has never seen it proves nothing. `None`
     /// while it's on its way, and for one that surely never left.
     pub went_to: Option<Address>,
+    /// The chat that has refused it, for a message that has [`Stopped`](State::Stopped) because of that. What is missing, such as a
+    /// program, is missing on this computer, also when the Fonso lives on another one by now. `None` when nobody has refused it,
+    /// and for one that was refused before this was kept.
+    pub refused_by: Option<Address>,
     /// The words. They can always be copied.
     pub text: Arc<str>,
     /// Its files, in their order.

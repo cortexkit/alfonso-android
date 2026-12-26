@@ -333,6 +333,7 @@ impl Mine {
                     quote,
                     files: files.clone(),
                     state: message.state.clone(),
+                    refused_by: message.refused_by.clone(),
                     taking_back: message.taking_back,
                     shows_state: !waits_alike,
                     offers: message.offers,
