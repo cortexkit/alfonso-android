@@ -5,19 +5,20 @@ package io.cortexkit.alfonso.bridge.flat;
 @SuppressWarnings("unused")
 public final class InProgramsPageVariant {
   private InProgramsPageVariant() { }
-  public static final int Looking = 0;
-  public static final int NotReached = 1;
-  public static final int Asks = 2;
-  public static final int Asked = 3;
-  public static final int Runs = 4;
-  public static final int Ready = 5;
-  public static final int Failed = 6;
-  public static final int Refused = 7;
-  public static final int NotSent = 8;
-  public static final int NotConfirmed = 9;
-  public static final int NoInstall = 10;
+  public static final int SwitchedOff = 0;
+  public static final int Looking = 1;
+  public static final int NotReached = 2;
+  public static final int Asks = 3;
+  public static final int Asked = 4;
+  public static final int Runs = 5;
+  public static final int Ready = 6;
+  public static final int Failed = 7;
+  public static final int Refused = 8;
+  public static final int NotSent = 9;
+  public static final int NotConfirmed = 10;
+  public static final int NoInstall = 11;
 
-  public static final String[] names = { "Looking", "NotReached", "Asks", "Asked", "Runs", "Ready", "Failed", "Refused", "NotSent", "NotConfirmed", "NoInstall", };
+  public static final String[] names = { "SwitchedOff", "Looking", "NotReached", "Asks", "Asked", "Runs", "Ready", "Failed", "Refused", "NotSent", "NotConfirmed", "NoInstall", };
 
   public static String name(int e) { return names[e]; }
 }

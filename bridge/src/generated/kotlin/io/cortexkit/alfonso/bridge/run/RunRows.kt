@@ -121,6 +121,8 @@ data class Card(
     val time: WorkTime,
     /** Why it's paused, in the words of whoever did it. */
     val pausedReason: OwnWords?,
+    /** What the computer says went wrong, only for a failed step. */
+    val failure: OwnWords?,
     /** The short word at the end. A paused step has none. */
     val detail: Detail?,
     /** The chat that a tap opens, with [Card.name] as its title. Without one, the card can't be tapped. */

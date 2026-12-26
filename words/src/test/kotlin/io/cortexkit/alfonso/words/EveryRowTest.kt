@@ -398,7 +398,7 @@ class EveryRowTest : RowChecks(seed = 1) {
 
         private fun work(row: WorkRow) {
             ours(DetailsWords.kind(row.key.kind))
-            ours { DetailsWords.doing(row.doing, it, utc) }
+            ours { DetailsWords.doing(row, it, utc) }
             ours { DetailsWords.time(row.time, it) }
             (row.time as? WorkTime.Took)?.let { took -> ours { now -> DetailsWords.tookFromTo(took, now, utc) } }
             ours(DetailsWords.showRun(row))
@@ -997,6 +997,8 @@ class EveryRowTest : RowChecks(seed = 1) {
         override fun makeup(page: MakeupPage) = on("makeup") {
             for (words in listOf(MakeupWords(page.fonso.name, page.computer?.name), MakeupWords(null, null))) {
                 ours(words.title())
+                ours(words.persona(page.persona))
+                ours(words.personaChange(page.personaChange))
                 ours(words.available())
                 ours(words.howItGetsIt())
                 ours(words.noTool())
@@ -1250,6 +1252,7 @@ class EveryRowTest : RowChecks(seed = 1) {
                     ours(RunWords.name(card))
                     ours(RunWords.model(card))
                     ours { RunWords.status(card, it) }
+                    ours { RunWords.spokenStatus(card, it) }
                     ours(RunWords.detail(card))
                     ours(RunWords.why(card))
                     ours(RunWords.after(card, shown.picture))

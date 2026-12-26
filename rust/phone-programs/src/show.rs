@@ -6,13 +6,21 @@ use phone_merge::ComputerKey;
 
 use crate::{limits, names::Program};
 
-/// Words of a computer, as it sent them. They're shown as they are, in quiet type below a sentence of the app.
+/// Words of a computer, limited to a single line.
 #[derive(Clone, PartialEq, Eq)]
 pub struct TheirWords(Arc<str>);
 
 impl TheirWords {
     /// `None` if there is nothing to read. A cut text says so with its last character.
     pub(crate) fn of(words: &str) -> Option<Self> {
+        Self::limited(words, limits::REASON, false)
+    }
+
+    pub(crate) fn sentence(words: &str) -> Option<Self> {
+        Self::limited(words, 600, true)
+    }
+
+    fn limited(words: &str, limit: usize, ellipsis_counts: bool) -> Option<Self> {
         let words = words.trim();
         // A line break or a mark that turns the direction around could make another sentence of it.
         let misleads = |one: char| {
@@ -20,8 +28,12 @@ impl TheirWords {
                 || matches!(one, '\u{61c}' | '\u{200e}' | '\u{200f}' | '\u{2028}'..='\u{202e}' | '\u{2066}'..='\u{2069}')
         };
         let clean = |one| if misleads(one) { ' ' } else { one };
-        let mut clean: String = words.chars().take(limits::REASON).map(clean).collect();
-        if words.chars().nth(limits::REASON).is_some() {
+        let mut chars = words.chars();
+        let mut clean: String = chars.by_ref().take(limit).map(clean).collect();
+        if chars.next().is_some() {
+            if ellipsis_counts {
+                clean.pop();
+            }
             clean.push('…');
         }
         (!clean.trim().is_empty()).then(|| Self(clean.into()))
@@ -63,10 +75,16 @@ pub enum Bar {
 }
 
 /// Why an install has failed.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum FailedWhy {
     /// The computer couldn't download it.
     Download,
+    /// What stopped the computer from connecting for the download.
+    Connection(DownloadConnection),
+    /// The program started and didn't answer in time.
+    TookTooLong,
+    /// The computer sent the sentence to show instead of a reason code.
+    Message(TheirWords),
     /// What it downloaded isn't what the list of tested versions names.
     WrongFile,
     /// The computer's disk is full.
@@ -79,6 +97,23 @@ pub enum FailedWhy {
     Other,
 }
 
+/// A connection problem reported by a failed download.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DownloadConnection {
+    /// The proxy couldn't be reached or didn't answer.
+    ProxyUnreachable,
+    /// The proxy didn't let the download through.
+    ProxyRefused,
+    /// The proxy requires credentials.
+    ProxyWantsSignIn,
+    /// The computer doesn't trust the server's certificate.
+    TlsUntrusted,
+    /// The certificate is expired or isn't valid yet.
+    TlsExpired,
+    /// The certificate belongs to another address.
+    TlsWrongHost,
+}
+
 /// Why the computer hasn't begun an install.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Refusal {
@@ -88,6 +123,14 @@ pub enum Refusal {
     NotListed,
     /// The program is in use, or something is just being done with it.
     Busy,
+    /// The same install is already waiting for an answer on the computer.
+    AlreadyAsking,
+    /// Too many other questions are waiting for an answer.
+    TooManyQuestions,
+    /// Nobody answered the computer's question in time.
+    NobodyAnswered,
+    /// The computer sent the sentence to show for an expired list or a wrong clock.
+    Message(TheirWords),
     /// The listed version needs a newer CortexKit on this computer.
     UpdateRequired,
     /// There is none for this kind of computer.
@@ -122,6 +165,10 @@ impl Refusal {
             Self::NoList
             | Self::NotListed
             | Self::Busy
+            | Self::AlreadyAsking
+            | Self::TooManyQuestions
+            | Self::NobodyAnswered
+            | Self::Message(_)
             | Self::NotManaged
             | Self::Invalid
             | Self::NotVerified
@@ -162,6 +209,11 @@ pub enum NoInstall {
 /// What a line about a program says.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Says {
+    /// The person switched the program off on the computer. An ongoing install can still be shown.
+    SwitchedOff {
+        /// Progress of an install already running.
+        progress: Option<Bar>,
+    },
     /// The computer doesn't have it.
     Missing,
     /// The person's own copy is there, but CortexKit doesn't use it yet.
@@ -299,6 +351,11 @@ pub struct Sheet {
 /// A page of the sheet.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Page {
+    /// The person switched the program off on the computer.
+    SwitchedOff {
+        /// Progress of an install already running.
+        progress: Option<Bar>,
+    },
     /// The computer hasn't said yet how the program stands.
     Looking,
     /// It couldn't be read. "Try again" reads once more, and installs nothing.
@@ -390,6 +447,7 @@ impl Page {
             Self::Refused(refusal) if can_install && refusal.can_change() => AGAIN,
             Self::Failed { why, .. } if can_install && why.can_change() => AGAIN,
             Self::Looking
+            | Self::SwitchedOff { .. }
             | Self::Asked
             | Self::Runs(_)
             | Self::NotConfirmed
@@ -403,7 +461,7 @@ impl Page {
 
 impl FailedWhy {
     /// Whether trying again can bring something else.
-    pub(crate) fn can_change(self) -> bool {
-        self != Self::UnsafePath
+    pub(crate) fn can_change(&self) -> bool {
+        *self != Self::UnsafePath
     }
 }

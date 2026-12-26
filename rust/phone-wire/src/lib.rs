@@ -139,7 +139,7 @@ pub use pages::{
     ManifestFile, OmissionReason, PAGE_BUNDLE, PageBundle, PageBundleReply, PageManifest,
     PageNetwork, PageOmission, PageRefusal, PageTarget, read_page_bundle, read_page_manifest,
 };
-pub use persona::{PersonaInfo, PersonaSource};
+pub use persona::{PersonaIdentity, PersonaInfo, PersonaSource};
 pub use places::{Place, PlaceStatus, read_where_many};
 pub use presence::{PERSON_HOLDS, PRESENCE_REPORT, PersonIs, person_is};
 pub use push_secrets::{PushSecret, SECRETS_READ, read_push_secrets};

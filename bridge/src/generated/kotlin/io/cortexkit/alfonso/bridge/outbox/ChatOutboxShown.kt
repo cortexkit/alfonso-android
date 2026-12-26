@@ -278,6 +278,15 @@ sealed interface Why {
     ) : Why
 
     /**
+     * The program is switched off in the computer's settings. Turning it back on, not installing it, makes retry
+     * possible.
+     */
+    data class ProgramSwitchedOff(
+        /** The computer's name for the program, if it named one. */
+        val harness: String?,
+    ) : Why
+
+    /**
      * The folder that the chat works in isn't there any more. The computer has recorded nothing, so the same message
      * goes through once the folder is back.
      */

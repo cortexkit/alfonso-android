@@ -33,21 +33,31 @@ public final class AllTold extends Table {
   public int asksLength() { int o = __offset(6); return o != 0 ? __vector_len(o) : 0; }
   public StringVector asksVector() { return asksVector(new StringVector()); }
   public StringVector asksVector(StringVector obj) { int o = __offset(6); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.PersonaDetails personas(int j) { return personas(new io.cortexkit.alfonso.bridge.flat.PersonaDetails(), j); }
+  public io.cortexkit.alfonso.bridge.flat.PersonaDetails personas(io.cortexkit.alfonso.bridge.flat.PersonaDetails obj, int j) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int personasLength() { int o = __offset(8); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.PersonaDetails.Vector personasVector() { return personasVector(new io.cortexkit.alfonso.bridge.flat.PersonaDetails.Vector()); }
+  public io.cortexkit.alfonso.bridge.flat.PersonaDetails.Vector personasVector(io.cortexkit.alfonso.bridge.flat.PersonaDetails.Vector obj) { int o = __offset(8); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createAllTold(FlatBufferBuilder builder,
       int technical,
-      int asksOffset) {
-    builder.startTable(2);
+      int asksOffset,
+      int personasOffset) {
+    builder.startTable(3);
+    AllTold.addPersonas(builder, personasOffset);
     AllTold.addAsks(builder, asksOffset);
     AllTold.addTechnical(builder, technical);
     return AllTold.endAllTold(builder);
   }
 
-  public static void startAllTold(FlatBufferBuilder builder) { builder.startTable(2); }
+  public static void startAllTold(FlatBufferBuilder builder) { builder.startTable(3); }
   public static void addTechnical(FlatBufferBuilder builder, int technical) { builder.addByte(0, (byte) technical, (byte) 0); }
   public static void addAsks(FlatBufferBuilder builder, int asksOffset) { builder.addOffset(1, asksOffset, 0); }
   public static int createAsksVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startAsksVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addPersonas(FlatBufferBuilder builder, int personasOffset) { builder.addOffset(2, personasOffset, 0); }
+  public static int createPersonasVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startPersonasVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endAllTold(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

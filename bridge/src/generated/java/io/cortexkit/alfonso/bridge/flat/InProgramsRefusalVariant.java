@@ -8,19 +8,23 @@ public final class InProgramsRefusalVariant {
   public static final int NoList = 0;
   public static final int NotListed = 1;
   public static final int Busy = 2;
-  public static final int UpdateRequired = 3;
-  public static final int UnsupportedPlatform = 4;
-  public static final int NamedInSettings = 5;
-  public static final int ListDamaged = 6;
-  public static final int StateDamaged = 7;
-  public static final int UnsafePath = 8;
-  public static final int NotManaged = 9;
-  public static final int NotInstalled = 10;
-  public static final int Invalid = 11;
-  public static final int NotVerified = 12;
-  public static final int Other = 13;
+  public static final int AlreadyAsking = 3;
+  public static final int TooManyQuestions = 4;
+  public static final int NobodyAnswered = 5;
+  public static final int Message = 6;
+  public static final int UpdateRequired = 7;
+  public static final int UnsupportedPlatform = 8;
+  public static final int NamedInSettings = 9;
+  public static final int ListDamaged = 10;
+  public static final int StateDamaged = 11;
+  public static final int UnsafePath = 12;
+  public static final int NotManaged = 13;
+  public static final int NotInstalled = 14;
+  public static final int Invalid = 15;
+  public static final int NotVerified = 16;
+  public static final int Other = 17;
 
-  public static final String[] names = { "NoList", "NotListed", "Busy", "UpdateRequired", "UnsupportedPlatform", "NamedInSettings", "ListDamaged", "StateDamaged", "UnsafePath", "NotManaged", "NotInstalled", "Invalid", "NotVerified", "Other", };
+  public static final String[] names = { "NoList", "NotListed", "Busy", "AlreadyAsking", "TooManyQuestions", "NobodyAnswered", "Message", "UpdateRequired", "UnsupportedPlatform", "NamedInSettings", "ListDamaged", "StateDamaged", "UnsafePath", "NotManaged", "NotInstalled", "Invalid", "NotVerified", "Other", };
 
   public static String name(int e) { return names[e]; }
 }

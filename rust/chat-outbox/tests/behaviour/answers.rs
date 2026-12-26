@@ -667,6 +667,51 @@ fn a_folder_or_a_model_that_is_gone_is_said_by_its_own_name() {
     }
 }
 
+#[test]
+fn a_switched_off_program_is_not_a_broken_copy() {
+    let mut app = App::at_studio();
+    let request = app.sends("m1");
+    app.refuses(&request, "runner_refused", r#"{"runnerCode":"harness_broken","cause":"switched_off","subject":{"harness":"claude-code"}}"#);
+    let why = Why::ProgramSwitchedOff {
+        harness: Some("claude-code".into()),
+    };
+    assert_eq!(app.why("m1"), why);
+    app.starts_again(MINUTE);
+    assert_eq!(app.why("m1"), why);
+    app.mila(chat_outbox::Place::At(studio()));
+    app.is_here("studio");
+    assert_eq!(then(&mut app, "m1"), Stops(why, SameId));
+    let legacy: Why =
+        serde_json::from_str(r#"{"no_program":{"harness":"claude-code","is_broken":true}}"#)
+            .unwrap();
+    assert_eq!(
+        legacy,
+        Why::NoProgram {
+            harness: Some("claude-code".into()),
+            is_broken: true
+        }
+    );
+}
+
+#[test]
+fn the_recorded_missing_chat_folder_uses_the_folder_refusal() {
+    let recording: Value = serde_json::from_str(include_str!(
+        "../../fixtures/chat-list-folder-gone-v1/send-folder-gone.json"
+    ))
+    .unwrap();
+    let mut app = App::at_studio();
+    let request = app.sends("m1");
+    app.refuses(
+        &request,
+        recording["code"].as_str().unwrap(),
+        &recording["detail"].to_string(),
+    );
+    assert_eq!(
+        then(&mut app, "m1"),
+        Stops(no_folder(Some("/tmp/project")), SameId)
+    );
+}
+
 /// These say that this try surely didn't run, whatever way they come.
 #[test]
 fn what_surely_did_not_run_goes_again_after_five_seconds() {

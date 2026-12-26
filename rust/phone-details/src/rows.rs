@@ -126,6 +126,8 @@ pub struct WorkRow {
     pub title: Option<OwnWords>,
     /// How it stands.
     pub doing: Doing,
+    /// What the computer says went wrong, only for failed work.
+    pub failure: Option<OwnWords>,
     /// The one time that is said about it.
     pub time: WorkTime,
     /// The model that does it.

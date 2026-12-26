@@ -4,7 +4,7 @@ package io.cortexkit.alfonso.bridge.programs
 import io.cortexkit.alfonso.bridge.ComputerKey
 
 /**
- * Words of a computer, as it sent them. They're shown as they are, in quiet type below a sentence of the app.
+ * Words of a computer, limited to a single line.
  *
  * Its text says nothing about what it holds, because that belongs into no record.
  */
@@ -31,24 +31,54 @@ sealed interface Bar {
 }
 
 /** Why an install has failed. */
-enum class FailedWhy {
+sealed interface FailedWhy {
     /** The computer couldn't download it. */
-    Download,
+    data object Download : FailedWhy
+
+    /** What stopped the computer from connecting for the download. */
+    data class Connection(val downloadConnection: DownloadConnection) : FailedWhy
+
+    /** The program started and didn't answer in time. */
+    data object TookTooLong : FailedWhy
+
+    /** The computer sent the sentence to show instead of a reason code. */
+    data class Message(val theirWords: TheirWords) : FailedWhy
 
     /** What it downloaded isn't what the list of tested versions names. */
-    WrongFile,
+    data object WrongFile : FailedWhy
 
     /** The computer's disk is full. */
-    DiskFull,
+    data object DiskFull : FailedWhy
 
     /** What is recorded as installed there isn't an ordinary file. Trying again changes nothing. */
-    UnsafePath,
+    data object UnsafePath : FailedWhy
 
     /** Something in CortexKit went wrong. */
-    Internal,
+    data object Internal : FailedWhy
 
     /** Another reason, or none. */
-    Other,
+    data object Other : FailedWhy
+}
+
+/** A connection problem reported by a failed download. */
+enum class DownloadConnection {
+    /** The proxy couldn't be reached or didn't answer. */
+    ProxyUnreachable,
+
+    /** The proxy didn't let the download through. */
+    ProxyRefused,
+
+    /** The proxy requires credentials. */
+    ProxyWantsSignIn,
+
+    /** The computer doesn't trust the server's certificate. */
+    TlsUntrusted,
+
+    /** The certificate is expired or isn't valid yet. */
+    TlsExpired,
+
+    /** The certificate belongs to another address. */
+    TlsWrongHost,
 }
 
 /** Why the computer hasn't begun an install. */
@@ -61,6 +91,18 @@ sealed interface Refusal {
 
     /** The program is in use, or something is just being done with it. */
     data object Busy : Refusal
+
+    /** The same install is already waiting for an answer on the computer. */
+    data object AlreadyAsking : Refusal
+
+    /** Too many other questions are waiting for an answer. */
+    data object TooManyQuestions : Refusal
+
+    /** Nobody answered the computer's question in time. */
+    data object NobodyAnswered : Refusal
+
+    /** The computer sent the sentence to show for an expired list or a wrong clock. */
+    data class Message(val theirWords: TheirWords) : Refusal
 
     /** The listed version needs a newer CortexKit on this computer. */
     data object UpdateRequired : Refusal
@@ -131,6 +173,12 @@ sealed interface NoInstall {
 
 /** What a line about a program says. */
 sealed interface Says {
+    /** The person switched the program off on the computer. An ongoing install can still be shown. */
+    data class SwitchedOff(
+        /** Progress of an install already running. */
+        val progress: Bar?,
+    ) : Says
+
     /** The computer doesn't have it. */
     data object Missing : Says
 
@@ -254,6 +302,12 @@ data class Sheet(
 
 /** A page of the sheet. */
 sealed interface Page {
+    /** The person switched the program off on the computer. */
+    data class SwitchedOff(
+        /** Progress of an install already running. */
+        val progress: Bar?,
+    ) : Page
+
     /** The computer hasn't said yet how the program stands. */
     data object Looking : Page
 

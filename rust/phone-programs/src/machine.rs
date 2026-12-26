@@ -146,11 +146,12 @@ impl Programs {
         let send_again = match line.says {
             Says::Ready => true,
             Says::Missing | Says::Found | Says::Broken { .. } => lane.cannot_say(&refused.program),
-            Says::Asked | Says::Installing(_) | Says::Failed(_) => false,
+            Says::SwitchedOff { .. } | Says::Asked | Says::Installing(_) | Says::Failed(_) => false,
         };
         Some(Card {
+            could_not_be_read: !matches!(line.says, Says::SwitchedOff { .. })
+                && lane.could_not_be_read(&refused.program),
             line,
-            could_not_be_read: lane.could_not_be_read(&refused.program),
             send_again,
         })
     }

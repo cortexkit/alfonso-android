@@ -124,6 +124,8 @@ import io.cortexkit.alfonso.bridge.PermissionsFacts
 import io.cortexkit.alfonso.bridge.PermissionsFound
 import io.cortexkit.alfonso.bridge.PermissionsShown
 import io.cortexkit.alfonso.bridge.PersonIs
+import io.cortexkit.alfonso.bridge.PersonaDetails
+import io.cortexkit.alfonso.bridge.PersonaIdentity
 import io.cortexkit.alfonso.bridge.PersonaInfo
 import io.cortexkit.alfonso.bridge.PersonaSource
 import io.cortexkit.alfonso.bridge.PictureShows
@@ -1752,6 +1754,8 @@ import io.cortexkit.alfonso.bridge.flat.InMakeupNeed as FlatInMakeupNeed
 import io.cortexkit.alfonso.bridge.flat.InMakeupNeedVariant as FlatInMakeupNeedVariant
 import io.cortexkit.alfonso.bridge.flat.InMakeupNotSaved as FlatInMakeupNotSaved
 import io.cortexkit.alfonso.bridge.flat.InMakeupPage as FlatInMakeupPage
+import io.cortexkit.alfonso.bridge.flat.InMakeupPersonaChange as FlatInMakeupPersonaChange
+import io.cortexkit.alfonso.bridge.flat.InMakeupPersonaChangeVariant as FlatInMakeupPersonaChangeVariant
 import io.cortexkit.alfonso.bridge.flat.InMakeupPluginNote as FlatInMakeupPluginNote
 import io.cortexkit.alfonso.bridge.flat.InMakeupPluginNoteVariant as FlatInMakeupPluginNoteVariant
 import io.cortexkit.alfonso.bridge.flat.InMakeupPluginRow as FlatInMakeupPluginRow
@@ -1976,6 +1980,8 @@ import io.cortexkit.alfonso.bridge.flat.InProgramsBar as FlatInProgramsBar
 import io.cortexkit.alfonso.bridge.flat.InProgramsBarVariant as FlatInProgramsBarVariant
 import io.cortexkit.alfonso.bridge.flat.InProgramsBroken as FlatInProgramsBroken
 import io.cortexkit.alfonso.bridge.flat.InProgramsCard as FlatInProgramsCard
+import io.cortexkit.alfonso.bridge.flat.InProgramsFailedWhy as FlatInProgramsFailedWhy
+import io.cortexkit.alfonso.bridge.flat.InProgramsFailedWhyVariant as FlatInProgramsFailedWhyVariant
 import io.cortexkit.alfonso.bridge.flat.InProgramsInstallKind as FlatInProgramsInstallKind
 import io.cortexkit.alfonso.bridge.flat.InProgramsInstallKindVariant as FlatInProgramsInstallKindVariant
 import io.cortexkit.alfonso.bridge.flat.InProgramsLine as FlatInProgramsLine
@@ -2606,6 +2612,8 @@ import io.cortexkit.alfonso.bridge.flat.PermissionsShown as FlatPermissionsShown
 import io.cortexkit.alfonso.bridge.flat.PermissionsShownVariant as FlatPermissionsShownVariant
 import io.cortexkit.alfonso.bridge.flat.PersonIs as FlatPersonIs
 import io.cortexkit.alfonso.bridge.flat.PersonIsVariant as FlatPersonIsVariant
+import io.cortexkit.alfonso.bridge.flat.PersonaDetails as FlatPersonaDetails
+import io.cortexkit.alfonso.bridge.flat.PersonaIdentity as FlatPersonaIdentity
 import io.cortexkit.alfonso.bridge.flat.PersonaInfo as FlatPersonaInfo
 import io.cortexkit.alfonso.bridge.flat.PersonaSource as FlatPersonaSource
 import io.cortexkit.alfonso.bridge.flat.PersonaSourceVariant as FlatPersonaSourceVariant
@@ -2894,6 +2902,7 @@ import io.cortexkit.alfonso.bridge.makeup.Missing as MissingOfMakeup
 import io.cortexkit.alfonso.bridge.makeup.Need as NeedOfMakeup
 import io.cortexkit.alfonso.bridge.makeup.NotSaved as NotSavedOfMakeup
 import io.cortexkit.alfonso.bridge.makeup.Page as PageOfMakeup
+import io.cortexkit.alfonso.bridge.makeup.PersonaChange as PersonaChangeOfMakeup
 import io.cortexkit.alfonso.bridge.makeup.PluginNote as PluginNoteOfMakeup
 import io.cortexkit.alfonso.bridge.makeup.PluginRow as PluginRowOfMakeup
 import io.cortexkit.alfonso.bridge.makeup.Remark as RemarkOfMakeup
@@ -3056,6 +3065,7 @@ import io.cortexkit.alfonso.bridge.profile.What as WhatOfProfile
 import io.cortexkit.alfonso.bridge.programs.Bar as BarOfPrograms
 import io.cortexkit.alfonso.bridge.programs.Broken as BrokenOfPrograms
 import io.cortexkit.alfonso.bridge.programs.Card as CardOfPrograms
+import io.cortexkit.alfonso.bridge.programs.FailedWhy as FailedWhyOfPrograms
 import io.cortexkit.alfonso.bridge.programs.InstallKind as InstallKindOfPrograms
 import io.cortexkit.alfonso.bridge.programs.Line as LineOfPrograms
 import io.cortexkit.alfonso.bridge.programs.ModelsWhy as ModelsWhyOfPrograms
@@ -5923,10 +5933,36 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
 
     fun allTold(from: AllTold): Int {
         val asks = places(from.asks) { text(it.text) }
+        val personas = places(from.personas) { personaDetails(it) }
         FlatAllTold.startAllTold(to)
         from.technical?.let { present { FlatAllTold.addTechnical(to, it.ordinal) } }
         FlatAllTold.addAsks(to, asks)
+        FlatAllTold.addPersonas(to, personas)
         return FlatAllTold.endAllTold(to)
+    }
+
+    fun personaDetails(from: PersonaDetails): Int {
+        val fonso = text(from.fonso.text)
+        val computer = text(from.computer.text)
+        val active = from.active?.let { personaIdentity(it) } ?: 0
+        val pending = from.pending?.let { personaIdentity(it) } ?: 0
+        FlatPersonaDetails.startPersonaDetails(to)
+        FlatPersonaDetails.addFonso(to, fonso)
+        FlatPersonaDetails.addComputer(to, computer)
+        FlatPersonaDetails.addActive(to, active)
+        FlatPersonaDetails.addPending(to, pending)
+        return FlatPersonaDetails.endPersonaDetails(to)
+    }
+
+    fun personaIdentity(from: PersonaIdentity): Int {
+        val id = text(from.id)
+        val version = from.version?.let { text(it) } ?: 0
+        val title = from.title?.let { text(it) } ?: 0
+        FlatPersonaIdentity.startPersonaIdentity(to)
+        FlatPersonaIdentity.addId(to, id)
+        FlatPersonaIdentity.addVersion(to, version)
+        FlatPersonaIdentity.addTitle(to, title)
+        return FlatPersonaIdentity.endPersonaIdentity(to)
     }
 
     fun homeRow(from: HomeRow): Int {
@@ -6785,6 +6821,7 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         val key = inDetailsWorkKey(from.key)
         val title = from.title?.let { text(it.text) } ?: 0
         val doing = inDetailsDoing(from.doing)
+        val failure = from.failure?.let { text(it.text) } ?: 0
         val time = inDetailsWorkTime(from.time)
         val model = from.model?.let { inDetailsModelName(it) } ?: 0
         val score = from.score?.let { inDetailsScore(it) } ?: 0
@@ -6794,6 +6831,7 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         FlatInDetailsWorkRow.addKey(to, key)
         FlatInDetailsWorkRow.addTitle(to, title)
         FlatInDetailsWorkRow.addDoing(to, doing)
+        FlatInDetailsWorkRow.addFailure(to, failure)
         FlatInDetailsWorkRow.addTime(to, time)
         FlatInDetailsWorkRow.addModel(to, model)
         FlatInDetailsWorkRow.addScore(to, score)
@@ -7683,6 +7721,13 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
             FlatInOutboxWhy.addVariant(to, FlatInOutboxWhyVariant.NoProgram)
             FlatInOutboxWhy.addHarness(to, harness)
             FlatInOutboxWhy.addIsBroken(to, from.isBroken)
+            FlatInOutboxWhy.endInOutboxWhy(to)
+        }
+        is WhyOfOutbox.ProgramSwitchedOff -> {
+            val harness = from.harness?.let { text(it) } ?: 0
+            FlatInOutboxWhy.startInOutboxWhy(to)
+            FlatInOutboxWhy.addVariant(to, FlatInOutboxWhyVariant.ProgramSwitchedOff)
+            FlatInOutboxWhy.addHarness(to, harness)
             FlatInOutboxWhy.endInOutboxWhy(to)
         }
         is WhyOfOutbox.NoFolder -> {
@@ -18459,6 +18504,13 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
     }
 
     fun inProgramsSays(from: SaysOfPrograms): Int = when (from) {
+        is SaysOfPrograms.SwitchedOff -> {
+            val progress = from.progress?.let { inProgramsBar(it) } ?: 0
+            FlatInProgramsSays.startInProgramsSays(to)
+            FlatInProgramsSays.addVariant(to, FlatInProgramsSaysVariant.SwitchedOff)
+            FlatInProgramsSays.addProgress(to, progress)
+            FlatInProgramsSays.endInProgramsSays(to)
+        }
         SaysOfPrograms.Missing -> {
             FlatInProgramsSays.startInProgramsSays(to)
             FlatInProgramsSays.addVariant(to, FlatInProgramsSaysVariant.Missing)
@@ -18491,9 +18543,10 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
             FlatInProgramsSays.endInProgramsSays(to)
         }
         is SaysOfPrograms.Failed -> {
+            val failedWhy = inProgramsFailedWhy(from.failedWhy)
             FlatInProgramsSays.startInProgramsSays(to)
             FlatInProgramsSays.addVariant(to, FlatInProgramsSaysVariant.Failed)
-            FlatInProgramsSays.addFailedWhy(to, from.failedWhy.ordinal)
+            FlatInProgramsSays.addFailedWhy(to, failedWhy)
             FlatInProgramsSays.endInProgramsSays(to)
         }
         SaysOfPrograms.Ready -> {
@@ -18520,6 +18573,57 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
             FlatInProgramsBar.startInProgramsBar(to)
             FlatInProgramsBar.addVariant(to, FlatInProgramsBarVariant.Checking)
             FlatInProgramsBar.endInProgramsBar(to)
+        }
+    }
+
+    fun inProgramsFailedWhy(from: FailedWhyOfPrograms): Int = when (from) {
+        FailedWhyOfPrograms.Download -> {
+            FlatInProgramsFailedWhy.startInProgramsFailedWhy(to)
+            FlatInProgramsFailedWhy.addVariant(to, FlatInProgramsFailedWhyVariant.Download)
+            FlatInProgramsFailedWhy.endInProgramsFailedWhy(to)
+        }
+        is FailedWhyOfPrograms.Connection -> {
+            FlatInProgramsFailedWhy.startInProgramsFailedWhy(to)
+            FlatInProgramsFailedWhy.addVariant(to, FlatInProgramsFailedWhyVariant.Connection)
+            FlatInProgramsFailedWhy.addDownloadConnection(to, from.downloadConnection.ordinal)
+            FlatInProgramsFailedWhy.endInProgramsFailedWhy(to)
+        }
+        FailedWhyOfPrograms.TookTooLong -> {
+            FlatInProgramsFailedWhy.startInProgramsFailedWhy(to)
+            FlatInProgramsFailedWhy.addVariant(to, FlatInProgramsFailedWhyVariant.TookTooLong)
+            FlatInProgramsFailedWhy.endInProgramsFailedWhy(to)
+        }
+        is FailedWhyOfPrograms.Message -> {
+            val theirWords = text(from.theirWords.text)
+            FlatInProgramsFailedWhy.startInProgramsFailedWhy(to)
+            FlatInProgramsFailedWhy.addVariant(to, FlatInProgramsFailedWhyVariant.Message)
+            FlatInProgramsFailedWhy.addTheirWords(to, theirWords)
+            FlatInProgramsFailedWhy.endInProgramsFailedWhy(to)
+        }
+        FailedWhyOfPrograms.WrongFile -> {
+            FlatInProgramsFailedWhy.startInProgramsFailedWhy(to)
+            FlatInProgramsFailedWhy.addVariant(to, FlatInProgramsFailedWhyVariant.WrongFile)
+            FlatInProgramsFailedWhy.endInProgramsFailedWhy(to)
+        }
+        FailedWhyOfPrograms.DiskFull -> {
+            FlatInProgramsFailedWhy.startInProgramsFailedWhy(to)
+            FlatInProgramsFailedWhy.addVariant(to, FlatInProgramsFailedWhyVariant.DiskFull)
+            FlatInProgramsFailedWhy.endInProgramsFailedWhy(to)
+        }
+        FailedWhyOfPrograms.UnsafePath -> {
+            FlatInProgramsFailedWhy.startInProgramsFailedWhy(to)
+            FlatInProgramsFailedWhy.addVariant(to, FlatInProgramsFailedWhyVariant.UnsafePath)
+            FlatInProgramsFailedWhy.endInProgramsFailedWhy(to)
+        }
+        FailedWhyOfPrograms.Internal -> {
+            FlatInProgramsFailedWhy.startInProgramsFailedWhy(to)
+            FlatInProgramsFailedWhy.addVariant(to, FlatInProgramsFailedWhyVariant.Internal)
+            FlatInProgramsFailedWhy.endInProgramsFailedWhy(to)
+        }
+        FailedWhyOfPrograms.Other -> {
+            FlatInProgramsFailedWhy.startInProgramsFailedWhy(to)
+            FlatInProgramsFailedWhy.addVariant(to, FlatInProgramsFailedWhyVariant.Other)
+            FlatInProgramsFailedWhy.endInProgramsFailedWhy(to)
         }
     }
 
@@ -18642,6 +18746,13 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
     }
 
     fun inProgramsPage(from: PageOfPrograms): Int = when (from) {
+        is PageOfPrograms.SwitchedOff -> {
+            val progress = from.progress?.let { inProgramsBar(it) } ?: 0
+            FlatInProgramsPage.startInProgramsPage(to)
+            FlatInProgramsPage.addVariant(to, FlatInProgramsPageVariant.SwitchedOff)
+            FlatInProgramsPage.addProgress(to, progress)
+            FlatInProgramsPage.endInProgramsPage(to)
+        }
         PageOfPrograms.Looking -> {
             FlatInProgramsPage.startInProgramsPage(to)
             FlatInProgramsPage.addVariant(to, FlatInProgramsPageVariant.Looking)
@@ -18676,10 +18787,11 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
             FlatInProgramsPage.endInProgramsPage(to)
         }
         is PageOfPrograms.Failed -> {
+            val why = inProgramsFailedWhy(from.why)
             val reason = from.reason?.let { text(it.text) } ?: 0
             FlatInProgramsPage.startInProgramsPage(to)
             FlatInProgramsPage.addVariant(to, FlatInProgramsPageVariant.Failed)
-            FlatInProgramsPage.addWhy(to, from.why.ordinal)
+            FlatInProgramsPage.addWhy(to, why)
             FlatInProgramsPage.addReason(to, reason)
             FlatInProgramsPage.endInProgramsPage(to)
         }
@@ -18723,6 +18835,28 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         RefusalOfPrograms.Busy -> {
             FlatInProgramsRefusal.startInProgramsRefusal(to)
             FlatInProgramsRefusal.addVariant(to, FlatInProgramsRefusalVariant.Busy)
+            FlatInProgramsRefusal.endInProgramsRefusal(to)
+        }
+        RefusalOfPrograms.AlreadyAsking -> {
+            FlatInProgramsRefusal.startInProgramsRefusal(to)
+            FlatInProgramsRefusal.addVariant(to, FlatInProgramsRefusalVariant.AlreadyAsking)
+            FlatInProgramsRefusal.endInProgramsRefusal(to)
+        }
+        RefusalOfPrograms.TooManyQuestions -> {
+            FlatInProgramsRefusal.startInProgramsRefusal(to)
+            FlatInProgramsRefusal.addVariant(to, FlatInProgramsRefusalVariant.TooManyQuestions)
+            FlatInProgramsRefusal.endInProgramsRefusal(to)
+        }
+        RefusalOfPrograms.NobodyAnswered -> {
+            FlatInProgramsRefusal.startInProgramsRefusal(to)
+            FlatInProgramsRefusal.addVariant(to, FlatInProgramsRefusalVariant.NobodyAnswered)
+            FlatInProgramsRefusal.endInProgramsRefusal(to)
+        }
+        is RefusalOfPrograms.Message -> {
+            val theirWords = text(from.theirWords.text)
+            FlatInProgramsRefusal.startInProgramsRefusal(to)
+            FlatInProgramsRefusal.addVariant(to, FlatInProgramsRefusalVariant.Message)
+            FlatInProgramsRefusal.addTheirWords(to, theirWords)
             FlatInProgramsRefusal.endInProgramsRefusal(to)
         }
         RefusalOfPrograms.UpdateRequired -> {
@@ -18907,6 +19041,7 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         val effort = from.effort?.let { text(it) } ?: 0
         val time = inDetailsWorkTime(from.time)
         val pausedReason = from.pausedReason?.let { text(it.text) } ?: 0
+        val failure = from.failure?.let { text(it.text) } ?: 0
         val detail = from.detail?.let { inRunDetail(it) } ?: 0
         val opens = from.opens?.let { inDetailsTranscript(it) } ?: 0
         val after = smallNumbers(from.after)
@@ -18920,6 +19055,7 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         FlatInRunCard.addState(to, from.state.ordinal)
         FlatInRunCard.addTime(to, time)
         FlatInRunCard.addPausedReason(to, pausedReason)
+        FlatInRunCard.addFailure(to, failure)
         FlatInRunCard.addDetail(to, detail)
         FlatInRunCard.addOpens(to, opens)
         FlatInRunCard.addAfter(to, after)
@@ -27008,6 +27144,7 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
     fun inFeaturesMakeupPage(from: MakeupPageOfFeatures): Int {
         val fonso = inFeaturesWhom(from.fonso)
         val persona = from.persona?.let { personaInfo(it) } ?: 0
+        val personaChange = from.personaChange?.let { inMakeupPersonaChange(it) } ?: 0
         val computer = from.computer?.let { inFeaturesMadeOn(it) } ?: 0
         val summary = from.summary?.let { inMakeupSummary(it) } ?: 0
         val frame = from.frame?.let { inMakeupFrame(it) } ?: 0
@@ -27022,6 +27159,7 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         FlatInFeaturesMakeupPage.startInFeaturesMakeupPage(to)
         FlatInFeaturesMakeupPage.addFonso(to, fonso)
         FlatInFeaturesMakeupPage.addPersona(to, persona)
+        FlatInFeaturesMakeupPage.addPersonaChange(to, personaChange)
         FlatInFeaturesMakeupPage.addComputer(to, computer)
         FlatInFeaturesMakeupPage.addSummary(to, summary)
         FlatInFeaturesMakeupPage.addFrame(to, frame)
@@ -27045,6 +27183,32 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         FlatInFeaturesWhom.addName(to, name)
         FlatInFeaturesWhom.addFace(to, face)
         return FlatInFeaturesWhom.endInFeaturesWhom(to)
+    }
+
+    fun inMakeupPersonaChange(from: PersonaChangeOfMakeup): Int = when (from) {
+        is PersonaChangeOfMakeup.Named -> {
+            val current = text(from.current)
+            val next = text(from.next)
+            FlatInMakeupPersonaChange.startInMakeupPersonaChange(to)
+            FlatInMakeupPersonaChange.addVariant(to, FlatInMakeupPersonaChangeVariant.Named)
+            FlatInMakeupPersonaChange.addCurrent(to, current)
+            FlatInMakeupPersonaChange.addNext(to, next)
+            FlatInMakeupPersonaChange.endInMakeupPersonaChange(to)
+        }
+        is PersonaChangeOfMakeup.Unnamed -> {
+            val current = text(from.current)
+            FlatInMakeupPersonaChange.startInMakeupPersonaChange(to)
+            FlatInMakeupPersonaChange.addVariant(to, FlatInMakeupPersonaChangeVariant.Unnamed)
+            FlatInMakeupPersonaChange.addCurrent(to, current)
+            FlatInMakeupPersonaChange.endInMakeupPersonaChange(to)
+        }
+        is PersonaChangeOfMakeup.Version -> {
+            val current = text(from.current)
+            FlatInMakeupPersonaChange.startInMakeupPersonaChange(to)
+            FlatInMakeupPersonaChange.addVariant(to, FlatInMakeupPersonaChangeVariant.Version)
+            FlatInMakeupPersonaChange.addCurrent(to, current)
+            FlatInMakeupPersonaChange.endInMakeupPersonaChange(to)
+        }
     }
 
     fun inFeaturesMadeOn(from: MadeOnOfFeatures): Int {

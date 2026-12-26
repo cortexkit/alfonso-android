@@ -260,6 +260,11 @@ class WordsTest {
         )
         assertEquals("Didn’t reach Juniper | Juniper was restarting and didn’t come back in time.", post(State.Stopped(Why.NotDelivered("runner_unavailable"), null, 0), fonso))
         val chat = To.Chat(io.cortexkit.alfonso.bridge.outbox.Address(ComputerKey("k"), "broca", "s"), null)
+        assertEquals(
+            "Couldn’t be sent | This chat needs Claude Code, and it’s switched off on studio. Switch it on in Alfonso there, in the settings under Third-Party Harnesses, then send again. Your message stays here.",
+            post(State.Stopped(Why.ProgramSwitchedOff("claude-code"), "harness_broken", 0), chat),
+        )
+        assertEquals("Couldn’t be sent | This chat works in /tmp/project, and that folder isn’t there any more. Put it back, then send again.", post(State.Stopped(Why.NoFolder("/tmp/project"), null, 0), chat))
         val vault = Awaits("runner", "credential_vault_unavailable", now, now + 5 * MINUTE, null, null)
         assertEquals("The Credential Vault on studio can’t be reached right now. Your message will start when it’s back.", post(State.Taken(vault), chat))
         assertEquals(

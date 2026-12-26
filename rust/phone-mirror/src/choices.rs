@@ -480,6 +480,12 @@ const NAMES: &[(&str, &str)] = &[
     ("phone_display::Opens::Work::0", "id"),
     ("phone_display::Copies::Text::0", "text"),
     ("phone_programs::ModelsWhy::Program::0", "line"),
+    (
+        "phone_programs::FailedWhy::Connection::0",
+        "download_connection",
+    ),
+    ("phone_programs::FailedWhy::Message::0", "their_words"),
+    ("phone_programs::Refusal::Message::0", "their_words"),
     ("phone_core::Content::RoomLinks::0", "links"),
     ("phone_makeup::WhyNotSaved::ProviderDown::0", "name"),
     ("phone_question::QuestionText::Thread::0", "index"),

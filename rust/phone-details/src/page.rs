@@ -14,8 +14,8 @@ use crate::{
     joined::{Joined, Key, Slot},
     reply::Counts,
     rows::{
-        AsksPage, Card, ClosedAsk, Doing, First, KindChoice, Older, TimelinePage, WholeRequest,
-        WorkKey, WorkKind, WorkPage, WorkRow,
+        AsksPage, Card, ClosedAsk, Doing, First, How, KindChoice, Older, TimelinePage,
+        WholeRequest, WorkKey, WorkKind, WorkPage, WorkRow,
     },
     tree::{self, Placed},
     work::{Listed, Work},
@@ -249,6 +249,10 @@ fn row(work: &Work, doing: Doing, below: u8, of: Option<OwnWords>) -> WorkRow {
         key: work.key.clone(),
         title: work.title.clone(),
         time: work.time(&doing),
+        failure: match doing {
+            Doing::Ended(How::Failed) => work.failure.clone(),
+            _ => None,
+        },
         doing,
         model: work.worker.model.clone(),
         score: work.score,

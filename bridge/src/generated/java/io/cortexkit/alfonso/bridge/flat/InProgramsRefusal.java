@@ -28,22 +28,28 @@ public final class InProgramsRefusal extends Table {
   public InProgramsRefusal __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
   public int variant() { int o = __offset(4); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public String reason() { int o = __offset(6); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer reasonAsByteBuffer() { return __vector_as_bytebuffer(6, 1); }
-  public ByteBuffer reasonInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 6, 1); }
+  public String theirWords() { int o = __offset(6); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer theirWordsAsByteBuffer() { return __vector_as_bytebuffer(6, 1); }
+  public ByteBuffer theirWordsInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 6, 1); }
+  public String reason() { int o = __offset(8); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer reasonAsByteBuffer() { return __vector_as_bytebuffer(8, 1); }
+  public ByteBuffer reasonInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 8, 1); }
 
   public static int createInProgramsRefusal(FlatBufferBuilder builder,
       int variant,
+      int theirWordsOffset,
       int reasonOffset) {
-    builder.startTable(2);
+    builder.startTable(3);
     InProgramsRefusal.addReason(builder, reasonOffset);
+    InProgramsRefusal.addTheirWords(builder, theirWordsOffset);
     InProgramsRefusal.addVariant(builder, variant);
     return InProgramsRefusal.endInProgramsRefusal(builder);
   }
 
-  public static void startInProgramsRefusal(FlatBufferBuilder builder) { builder.startTable(2); }
+  public static void startInProgramsRefusal(FlatBufferBuilder builder) { builder.startTable(3); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
-  public static void addReason(FlatBufferBuilder builder, int reasonOffset) { builder.addOffset(1, reasonOffset, 0); }
+  public static void addTheirWords(FlatBufferBuilder builder, int theirWordsOffset) { builder.addOffset(1, theirWordsOffset, 0); }
+  public static void addReason(FlatBufferBuilder builder, int reasonOffset) { builder.addOffset(2, reasonOffset, 0); }
   public static int endInProgramsRefusal(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

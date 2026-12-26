@@ -9,6 +9,16 @@ data class PersonaInfo(
     val source: PersonaSource?,
 )
 
+/** A persona named by a configuration or details reply, with the revision and title it can establish. */
+data class PersonaIdentity(
+    /** What identifies it across the two replies. Never shown in place of a title. */
+    val id: String,
+    /** A catalog version or private persona digest, when reported. */
+    val version: String?,
+    /** What the computer calls it, when reported. */
+    val title: String?,
+)
+
 /** Where a persona comes from. */
 sealed interface PersonaSource {
     /** The computer includes the persona. */

@@ -49,6 +49,7 @@ pub(crate) fn configuration_of(answer: &Members<'_>) -> Option<Configuration> {
             .read("persona")
             .as_ref()
             .and_then(phone_wire::PersonaInfo::read),
+        persona_pair: persona_pair(answer),
         tools,
         other_tools,
         flows,
@@ -56,6 +57,13 @@ pub(crate) fn configuration_of(answer: &Members<'_>) -> Option<Configuration> {
         unreadable_tools,
         unreadable_flows,
     })
+}
+
+fn persona_pair(
+    answer: &Members<'_>,
+) -> Option<(phone_wire::PersonaIdentity, phone_wire::PersonaIdentity)> {
+    let read = |key| phone_wire::PersonaIdentity::read(&answer.read(key)?);
+    Some((read("persona_in_effect")?, read("persona")?))
 }
 
 /// Reads the rows of a list, each once. Gives those that could be read, and how many couldn't.

@@ -13,6 +13,32 @@ pub struct PersonaInfo {
     pub source: Option<PersonaSource>,
 }
 
+/// A persona named by a configuration or details reply, with the revision and title it can establish.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PersonaIdentity {
+    /// What identifies it across the two replies. Never shown in place of a title.
+    pub id: Arc<str>,
+    /// A catalog version or private persona digest, when reported.
+    pub version: Option<Arc<str>>,
+    /// What the computer calls it, when reported.
+    pub title: Option<Arc<str>>,
+}
+
+impl PersonaIdentity {
+    /// Reads the flat configuration form or the details form with a nested source.
+    pub fn read(value: &Value) -> Option<Self> {
+        let version = text(value, "version").or_else(|| {
+            let source = value.get("source")?;
+            text(source, "version").or_else(|| text(source, "digest"))
+        });
+        Some(Self {
+            id: text(value, "id")?,
+            version,
+            title: text(value, "title"),
+        })
+    }
+}
+
 /// Where a persona comes from.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum PersonaSource {

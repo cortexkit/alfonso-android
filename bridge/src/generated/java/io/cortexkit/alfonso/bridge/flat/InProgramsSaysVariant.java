@@ -5,15 +5,16 @@ package io.cortexkit.alfonso.bridge.flat;
 @SuppressWarnings("unused")
 public final class InProgramsSaysVariant {
   private InProgramsSaysVariant() { }
-  public static final int Missing = 0;
-  public static final int Found = 1;
-  public static final int Broken = 2;
-  public static final int Asked = 3;
-  public static final int Installing = 4;
-  public static final int Failed = 5;
-  public static final int Ready = 6;
+  public static final int SwitchedOff = 0;
+  public static final int Missing = 1;
+  public static final int Found = 2;
+  public static final int Broken = 3;
+  public static final int Asked = 4;
+  public static final int Installing = 5;
+  public static final int Failed = 6;
+  public static final int Ready = 7;
 
-  public static final String[] names = { "Missing", "Found", "Broken", "Asked", "Installing", "Failed", "Ready", };
+  public static final String[] names = { "SwitchedOff", "Missing", "Found", "Broken", "Asked", "Installing", "Failed", "Ready", };
 
   public static String name(int e) { return names[e]; }
 }

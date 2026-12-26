@@ -100,6 +100,7 @@ fun MakeupScreen(page: MakeupPage?, means: Means, does: (OnMakeup) -> Unit, goes
             above = {
                 if (page != null && frame != null) {
                     words.persona(page.persona)?.let { Persona(say(it)) }
+                    words.personaChange(page.personaChange)?.let { Persona(say(it)) }
                     Tabs(frame.tabs.map { say(words.tab(it)) }, frame.tabs.indexOf(tab), { does(OnMakeup.Shows(frame.tabs[it])) }, quietly(page.fonso.face))
                 }
             },

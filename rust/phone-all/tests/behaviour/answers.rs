@@ -54,6 +54,7 @@ pub fn says(line: &phone_programs::Line) -> &'static str {
         Says::Failed(_) => "failed",
         Says::Asked => "asked",
         Says::Ready => "ready",
+        Says::SwitchedOff { .. } => "switched off",
     }
 }
 
