@@ -65,7 +65,7 @@ object Finished : Texts() {
     private fun withoutForeignWords(sentence: Sentence): Sentence = sentence.copy(with = sentence.with.map(::withoutForeignWords))
 
     private fun withoutForeignWords(filling: Filling): Filling = when (filling) {
-        is Filling.Quoted, is Filling.Plain -> Filling.Quoted("…")
+        is Filling.Quoted, is Filling.Plain, is Filling.Folder -> Filling.Quoted("…")
         is Filling.Words -> Filling.Words(withoutForeignWords(filling.sentence))
         is Filling.Pieces -> Filling.Pieces(filling.pieces.map(::withoutForeignWords))
         is Filling.Name, is Filling.Number, is Filling.Decimal, is Filling.Amount, is Filling.Time, is Filling.Language -> filling
@@ -87,7 +87,7 @@ object Finished : Texts() {
             is Filling.Plain -> assertFalse("${filling.text} isn't plain", filling.text.any(Char::isWhitespace))
             is Filling.Words -> marksForeignWords(filling.sentence)
             is Filling.Pieces -> filling.pieces.forEach { marksForeignWords(sentence, place, it) }
-            is Filling.Name, is Filling.Number, is Filling.Decimal, is Filling.Amount, is Filling.Time, is Filling.Language -> {}
+            is Filling.Name, is Filling.Folder, is Filling.Number, is Filling.Decimal, is Filling.Amount, is Filling.Time, is Filling.Language -> {}
         }
     }
 

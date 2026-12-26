@@ -45,7 +45,7 @@ object ChatWords {
     private fun why(why: Why, fonso: String?, computer: ComputerName?): Sentence = when (why) {
         Why.NotPaired -> say(R.string.chat_transcript_not_paired)
         is Why.Restoring -> reported(why.text) ?: say(R.string.chat_restore_underway)
-        Why.NotBackedUp -> say(R.string.chat_not_backed_up)
+        Why.NotBackedUp -> notBackedUp(computer)
         Why.Private -> say(R.string.chat_private)
         Why.Archived -> say(R.string.chat_archived)
         Why.LivesElsewhere -> say(R.string.stop_moved, theFonsoFirst(fonso))
@@ -59,6 +59,10 @@ object ChatWords {
         Why.Failed -> say(R.string.chat_failed, computer.inside())
         is Why.ProgramIsOff -> say(R.string.chat_program_off, nameOf(why.name) ?: words(R.string.chat_program_first))
     }
+
+    fun notBackedUp(computer: ComputerName?): Sentence = say(R.string.chat_not_backed_up, computer.inside())
+
+    fun stillAsleep(fonso: String?): Sentence = say(R.string.chat_still_asleep, theFonsoFirst(fonso))
 
     /** One quiet line about the chat, although its rows are there: what may be missing or old. Null when there's nothing to say. */
     fun note(facts: Facts, fonso: String?, computer: ComputerName?): Sentence? = when {

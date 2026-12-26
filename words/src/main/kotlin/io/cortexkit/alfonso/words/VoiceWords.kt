@@ -27,7 +27,7 @@ object VoiceWords {
         null, is Strip.Recording -> null
         is Strip.Working -> say(R.string.voice_working)
         is Strip.Stopped -> stoppedText(strip.why)
-        is Strip.Failed -> stripFailure(strip.failure.why, computer)
+        is Strip.Failed -> failure(strip.failure, computer)
     }
 
     /** What TalkBack says about the strip: with the timer while recording, and the longer explanation on a failure. */
@@ -38,7 +38,7 @@ object VoiceWords {
         }
         is Strip.Working -> say(R.string.voice_working).always()
         is Strip.Stopped -> stoppedText(strip.why).always()
-        is Strip.Failed -> spokenFailure(strip.failure.why, computer).always()
+        is Strip.Failed -> failureSpoken(strip.failure, computer).always()
     }
 
     /** The quiet way out beside the strip: "Cancel" while it works, "Discard" when it waits or failed. */
@@ -74,11 +74,14 @@ object VoiceWords {
 
     /** The sentence in the strip for a failure. */
     fun failure(failure: Failure, computer: ComputerName? = null): Sentence =
-        stripFailure(failure.why, computer)
+        routingFailure(failure) ?: stripFailure(failure.why, computer)
 
     /** What TalkBack says for a failure (the longer sentence where there is one). */
     fun failureSpoken(failure: Failure, computer: ComputerName? = null): Sentence =
-        spokenFailure(failure.why, computer)
+        routingFailure(failure) ?: spokenFailure(failure.why, computer)
+
+    private fun routingFailure(failure: Failure): Sentence? =
+        if (failure.code == "routing_not_ready") say(R.string.voice_routing_not_ready) else null
 
     private fun stoppedText(why: Stopped): Sentence = when (why) {
         Stopped.CutOff, Stopped.AppEnded -> say(R.string.voice_stopped)

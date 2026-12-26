@@ -798,6 +798,18 @@
     <string name="post_waiting_vault">Waiting for the Credential Vault</string>
     <string name="post_waiting_restore">Waiting for this chat to come back</string>
     <string name="post_waiting_asleep">This waits until %1$s wakes up.</string>
+    <string name="post_vault_wait_phone">Waiting for the Credential Vault. It’s locked or still starting on %1$s. This message goes out after that, at once if Alfonso is open.</string>
+    <string name="post_vault_wait_computer">Waiting for the Credential Vault. It’s locked or still starting on %1$s. Your message goes out when the vault is ready.</string>
+    <string name="post_restore_wait_phone">%1$s Your message goes out when the chat is back, at once if Alfonso is open.</string>
+    <string name="post_restore_wait_computer">%1$s Your message goes out when the chat is back.</string>
+    <string name="post_reply_wait_phone">%1$s Your message goes out when the reply goes on, at once if Alfonso is open.</string>
+    <string name="post_reply_wait_computer">%1$s Your message goes out when the reply goes on.</string>
+    <string name="post_reply_sign_in">%1$s’s last reply is paused until you sign in again.</string>
+    <string name="post_reply_account_limit">%1$s’s last reply is paused until a model account has room.</string>
+    <string name="post_reply_spend_limit">A spending limit pauses %1$s’s last reply.</string>
+    <string name="post_reply_approval">%1$s’s last reply waits for an approval.</string>
+    <string name="post_reply_restart">%1$s’s last reply goes on after a restart.</string>
+    <string name="post_reply_paused">%1$s’s last reply is paused.</string>
     <string name="post_hub">Waiting for the hub</string>
     <string name="post_taken_waits">%1$s has it and gives it to %2$s as soon as it can.</string>
 
@@ -875,13 +887,14 @@
     <string name="chat_archived">This Fonso is archived, so its chat can’t be read here.</string>
     <string name="chat_too_old">Update CortexKit on %1$s to read this chat.</string>
     <string name="chat_unlocking">This chat is still unlocking after a restart. It tries again by itself.</string>
-    <string name="chat_not_backed_up">This chat’s messages are missing on this computer, and the backup doesn’t hold them.</string>
+    <string name="chat_not_backed_up">This chat’s messages are missing on %1$s, and the backup doesn’t hold them.</string>
     <string name="chat_restore_underway">This chat is being brought back from the backup.</string>
-    <string name="chat_restore_needs_folder">This chat comes back once its folder is chosen on this computer.</string>
-    <string name="chat_restore_needs_folder_at">This chat comes back once its folder is chosen on this computer. It was “%1$s”.</string>
+    <string name="chat_restore_needs_folder">This chat comes back once its folder is chosen on %1$s.</string>
+    <string name="chat_restore_needs_folder_at">This chat comes back once its folder is chosen on %1$s. It was %2$s.</string>
     <string name="chat_restore_still_used">The computer that the backup is from still uses this chat. It comes back here a few minutes after CortexKit stops there.</string>
     <string name="chat_restore_failing">This chat couldn’t be brought back from the backup yet. CortexKit keeps trying.</string>
-    <string name="chat_restore_needs_owner">This chat can be read here, but nobody on this computer answers for its account yet.</string>
+    <string name="chat_restore_needs_owner">This chat can be read here, but nobody on %1$s answers for its account yet.</string>
+    <string name="chat_still_asleep">%1$s is still asleep for everything else.</string>
     <string name="chat_transcript_not_paired">This transcript can’t be opened from this phone.</string>
     <string name="chat_not_kept">This chat isn’t available on %1$s.</string>
     <string name="chat_not_allowed">%1$s doesn’t let this phone read this chat.</string>
@@ -5226,6 +5239,7 @@
     <string name="voice_working">Turning it into text…</string>
     <string name="voice_stopped">The recording stopped.</string>
     <string name="voice_generic">Couldn’t turn the recording into text.</string>
+    <string name="voice_routing_not_ready">Your computer isn’t ready yet. Try again in a moment.</string>
     <string name="voice_spending_limit">Spending limit reached.</string>
     <string name="voice_model_list_withdrawn">AI model list no longer trusted.</string>
     <string name="voice_model_list_unchecked">Couldn’t check the AI model list.</string>
@@ -5894,8 +5908,10 @@
     <string name="ask_another_cancelled">It was cancelled before %1$s answered.</string>
     <string name="stop_no_folder_at">This chat works in %1$s, and that folder isn’t there any more. Put it back, then send again.</string>
     <string name="stop_no_folder">This chat’s folder isn’t there any more. Put it back, then send again.</string>
-    <string name="stop_model_no_sign_in">No key or sign-in is left for this Fonso’s model.</string>
-    <string name="stop_model_gone">This Fonso’s model isn’t available any more.</string>
+    <string name="stop_model_no_sign_in">No key or sign-in is left for this Fonso’s model. Add one on %1$s or choose another model, then send again.</string>
+    <string name="stop_model_provider_no_sign_in">No key or sign-in for %1$s is left on %2$s. Add one there or choose another model, then send again.</string>
+    <string name="stop_named_model_gone">%1$s isn’t available on %2$s any more. Choose another model, then send again.</string>
+    <string name="stop_model_gone">This Fonso’s model isn’t available any more. Choose another model, then send again.</string>
     <string name="offer_choose_model">Choose a model…</string>
 
     <!-- How long a step runs by now, a message that has more than its computer takes, and a chat whose program nobody can name -->

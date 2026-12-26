@@ -40,6 +40,10 @@ sealed interface Filling {
     @ConsistentCopyVisibility
     data class Plain internal constructor(val text: String) : Filling
 
+    /** A folder shown as an address, not quoted as part of the surrounding sentence. */
+    @ConsistentCopyVisibility
+    data class Folder internal constructor(val text: String) : Filling
+
     /** A whole number. */
     data class Number(val number: Long) : Filling
 
@@ -100,6 +104,8 @@ fun Sentence.then(next: Sentence?): Sentence =
  * of writing would turn everything behind it, too. So they are taken out.
  */
 internal fun nameOf(text: String?): Filling.Name? = visible(text)?.let(Filling::Name)
+
+internal fun folderOf(text: String?): Filling.Folder? = visible(text)?.let(Filling::Folder)
 
 /** Somebody's own words for a place between quotation marks, or null when nothing of them can be seen. */
 internal fun quoted(text: String?): Filling.Quoted? = visible(text)?.let(Filling::Quoted)
@@ -171,6 +177,7 @@ abstract class Texts {
         is Filling.Name -> apart(filling.text)
         is Filling.Quoted -> apart(filling.text)
         is Filling.Plain -> filling.text
+        is Filling.Folder -> apart(filling.text)
         is Filling.Number -> filling.number.toString()
         is Filling.Decimal -> decimal(filling.number)
         is Filling.Amount -> amount(filling.amount)
