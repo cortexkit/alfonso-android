@@ -1,0 +1,9 @@
+sheet “OpenCode 2”  0,64 320x576
+button “Back”  212,96 44x44
+button “Close”  262,96 44x44
+heading “OpenCode 2”  108,108 94x19.7
+    108,108 94x19.7 OpenCode 2
+text “Needs OpenCode 2, and yours on studio isn’t set up for CortexKit yet.”  32,150 167.3x81
+    32,162 167.3x57 in 3 lines Needs OpenCode 2, and yours on studio isn’t set up for CortexKit yet.
+button “Set up…, Needs OpenCode 2, and yours on studio isn’t set up for CortexKit yet., Set up…”  211.3,173.3 76.7x34
+    224.3,182.3 50.7x16.3 Set up…
