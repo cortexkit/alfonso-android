@@ -1,0 +1,40 @@
+button “Menu”  14,38 44x44
+button “All Fonsos”  14,92 44x44
+button “Needs you”, 3  14,668 44x44
+button “Settings”  14,722 44x44
+heading “Juniper asks, home-pc”  392,40.7 522x39
+    440,40.7 93x21 Juniper asks
+    459,61.7 50.3x18 home-pc
+button “Close”  916,38 44x44
+text “What should the first page of the handout show?”  406,104 540x29
+text “12m”  923,138 23x18
+    923,138 23x18 12m
+heading “Context, CONTEXT”  398,196 65.3x18
+    398,196 65.3x18 CONTEXT
+text “The page has room for one picture. Most visitors look only at this page.”  408,236 536x20
+heading “Your answer, YOUR ANSWER”  398,298 103x18
+    398,298 103x18 YOUR ANSWER
+one of several “The map with the upper path, Everybody finds the way without turning the page.”, chosen  392,324 568x66
+    406,336 191x21 The map with the upper path
+    406,358 307.3x20 Everybody finds the way without turning the page.
+one of several “The photo of the lighthouse, Nicer to look at, and the map moves to page 2.”, not chosen  392,399 568x66
+    406,411 184.3x21 The photo of the lighthouse
+    406,433 287.7x20 Nicer to look at, and the map moves to page 2.
+heading “Or answer in your own words, OR ANSWER IN YOUR OWN WORDS”  398,490 242.7x18
+    398,490 242.7x18 OR ANSWER IN YOUR OWN WORDS
+field “Or answer in your own words, Type an answer, ”  392,516 568x48
+    392,516 113.3x21 
+    408,529 111.7x23 Type an answer
+button “Send answer”, can't be pressed  840.3,571 107.7x34
+    853.3,580 81.7x16.3 Send answer
+text “Choose an answer first.”  808,618 136x18
+    808,618 136x18 Choose an answer first.
+heading “Ask Juniper a question, ASK JUNIPER A QUESTION”  398,678 182.7x18
+    398,678 182.7x18 ASK JUNIPER A QUESTION
+field “Ask Juniper a question, Ask for clarification, ”  392,704 568x48
+    392,704 113.3x21 
+    408,717 138.3x23 Ask for clarification
+text “This asks for more information without sending an answer or closing the question.”  408,752 475x18
+    408,752 475x18 This asks for more information without sending an answer or closing the question.
+button “Send question”, can't be pressed  831,781 117x19
+    844,790 91x16.3 Send question
