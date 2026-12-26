@@ -73,7 +73,7 @@ fn no_program(harness: &str, is_broken: bool) -> Why {
 macro_rules! queued {
     ($name:literal) => {
         include_str!(concat!(
-            "../../fixtures/chat-list-queued-refusals/",
+            "../../fixtures/chat-list-queued-refusals-v1/",
             $name,
             ".json"
         ))

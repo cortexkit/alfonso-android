@@ -10,7 +10,7 @@ A file without a line fails a test there.
 | `phone-reader-queued-sends-v1`, the same samples with neutral texts and ids | `alfonso-desktop` | `3a3b486bf7615559427b40a8d3df5639e7f9e899` | `fixtures/<folder>` |
 | `phone-reader-harness-not-installed-v1` | `occipital` | `0c8e6496ceb7d0cddd31abfadee8542f77ec17c4` | the same |
 | `phone-reader-send-runner-moving-v2` | `occipital` | `e8c75ced65139560f3a4d11313de971b0439e1b5` | the same |
-| `chat-list-queued-refusals` | `occipital` | before its release, so without a commit; the `README.md` is ours | |
+| `chat-list-queued-refusals-v1` | `occipital` | `bbdb2302f2a5489bd273d55af45284ed759a26de` | `crates/occipital-app-reader/test-vectors/<folder>` |
 | `phone-chat-take-back-v1` | `occipital` | before its release, so without a commit | the same |
 | `desktop-operator-v1` | `prefrontal` | `33d0b7c77afe5455d72416996e06467e50ae1a9d` | `test-vectors/desktop-operator-v1` |
 | `rooms-operator-v1`, `rooms-operator-hub-v1` | `prefrontal` | `33d0b7c77afe5455d72416996e06467e50ae1a9d` | `test-vectors/<folder>` |
