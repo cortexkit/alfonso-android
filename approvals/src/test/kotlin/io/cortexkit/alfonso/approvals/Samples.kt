@@ -128,6 +128,17 @@ internal fun mail(how: TextIs): Page {
 internal val mailRead = mail(TextIs.Here(TextId(7), wasRead = true))
 internal val mailUnread = mail(TextIs.Here(TextId(7), wasRead = false))
 
+// ---- A command that is longer than the screen ----
+
+/** What matters stands at its end. */
+internal fun longCommand(end: String = "rm -r /home/mira/garden") = (1..40).joinToString("\n") { "echo step $it of the plan" } + "\n$end"
+
+internal fun commandOf(text: String) = page(
+    fonso("Tally"), "home-pc",
+    what(title = "Run this command?", command = Command(CardText(text), CardText("/home/mira/garden"), CardText("/bin/zsh"), "standard", keepsRunning = false, CardText(""), note = null)),
+    listOf(offer("once", "Run it once"), offer("no", "Don’t run it", allows = false)),
+)
+
 // ---- 84, 85: a command outside the sandbox ----
 
 internal fun escape(isTicked: Boolean = false, isArmed: Boolean = false, are: ProgramsAre = ProgramsAre.Offered): Page {
@@ -249,8 +260,8 @@ private fun several(vararg requests: Request, on: Int = requests.size, length: S
     )
 }
 
-internal fun sudo(state: State = State.Open(null)): Page {
-    val wants = Wants.Sudo("login", "1", "root", "apt-get install ghostscript", "/home/mila/print", "The printer’s driver needs it to read PDF files.", "", Undoable.Yes)
+internal fun sudo(state: State = State.Open(null), command: String = "apt-get install ghostscript"): Page {
+    val wants = Wants.Sudo("login", "1", "root", command, "/home/mila/print", "The printer’s driver needs it to read PDF files.", "", Undoable.Yes)
     val request = Request("r1", Use(wants, signsIn = false, asks("Tally"), workers = false, Vault(VAULT, "home-pc"), null, listOf(Lasts.Once), STEADY), null)
     val isOpen = state is State.Open
     return page(

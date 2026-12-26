@@ -61,12 +61,14 @@ import io.cortexkit.alfonso.words.SignedWords
  * **What was pressed stays where it was.** The buttons stand on the lower edge, so whatever comes above them, such as what has just happened, moves
  * none of them. After a yes they go away, because nobody may press it twice, and a no beside an answer that is on its way would be a lie.
  *
+ * @param wasSeen everything that a yes allows was on the screen, down to its end. The foot stands before the end of a long page, so without this
+ *   somebody could allow a command of which they have seen the beginning. A no never waits.
  * @param goesOn scrolls one screen further.
  * @param opensRows shows everything that a yes with this option allows, before it can be given.
  */
 @Immutable
 internal class Foot(
-    private val page: Page, private val means: Means, private val taps: Taps, private val goes: (ToApproval) -> Unit, private val goesOn: () -> Unit,
+    private val page: Page, private val means: Means, private val taps: Taps, private val goes: (ToApproval) -> Unit, private val wasSeen: Boolean, private val goesOn: () -> Unit,
     private val opensRows: (String) -> Unit, private val answers: (String) -> Unit,
 ) {
     /** While a newer card is on its way the page stands as it was, and the core does nothing with what is pressed. */
@@ -99,13 +101,14 @@ internal class Foot(
         }
         // What they allow stands further down on the page. When there are too many rows for the page, the button opens a sheet with them, and the
         // yes on that sheet waits until its last row was seen. So only options whose rows stand on this page wait here.
-        val (unread, others) = yeses.partition { it.waitsForTheEnd && it.signs?.rows?.onASheet == false }
-        if (unread.isNotEmpty()) {
+        val (unread, others) = yeses.partition { !wasSeen || it.waitsForTheEnd && it.signs?.rows?.onASheet == false }
+        val signsLater = !wasSeen && signed?.yes != null
+        if (unread.isNotEmpty() || signsLater) {
             Noted(Sign.Down, say(R.string.ticks_to_the_end), Tone.Soft)
             GoesOn()
         }
         others.forEachIndexed { at, one -> key(one.id) { Yes(one, isFirst = at == 0 && unread.isEmpty()) } }
-        if (signed != null) Signs(signed)
+        if (signed != null && !signsLater) Signs(signed)
     }
 
     /** Never out of sight, whatever the size of the letters. */

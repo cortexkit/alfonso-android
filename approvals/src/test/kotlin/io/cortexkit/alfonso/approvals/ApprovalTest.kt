@@ -11,6 +11,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -56,7 +57,8 @@ class ApprovalTest : AllowingTest() {
     private fun Shown(page: Page, text: OpenedText? = null, does: (OnApproval) -> Unit = {}, goes: (ToApproval) -> Unit = {}) =
         ApprovalScreen(page, text, juniperFace, Means.Fingerprint, faces, does, goes)
 
-    private fun looks(name: String, page: Page, text: OpenedText? = null, on: List<Display> = listOf(Display.Light)) = looks(name, on) { Shown(page, text) }
+    /** Drawn once before, because only then the page knows whether its end is in sight, and what stands at its foot. */
+    private fun looks(name: String, page: Page, text: OpenedText? = null, on: List<Display> = listOf(Display.Light)) = looks(name, on, before = { draw() }) { Shown(page, text) }
 
     private fun androidx.compose.ui.test.AndroidComposeUiTest<androidx.activity.ComponentActivity>.toTheEnd() = repeat(3) {
         onRoot().performTouchInput { swipeUp(startY = height * 0.55f, endY = height * 0.15f) }
@@ -244,6 +246,70 @@ class ApprovalTest : AllowingTest() {
                 assertEquals(2, heard.size)
             }
         }
+    }
+
+    @Test
+    fun `a long command can only be allowed after its end was on the screen, and declined before`() {
+        val heard = ArrayList<OnApproval>()
+        var page by mutableStateOf(commandOf(longCommand()))
+        for (display in listOf(Display.Light, Display.Large)) {
+            heard.clear()
+            page = commandOf(longCommand())
+            screen({ Shown(page, does = { heard += it }) }, display) {
+                draw()
+                onNodeWithText("Run it once").assertDoesNotExist()
+                onNodeWithText("Don’t run it").performTouchInput { click() }
+                assertEquals(listOf<OnApproval>(OnApproval.Tap(Tap(page.version, page.choices, "no"))), heard)
+                scrollsToAllow()
+                onNodeWithText("Run it once").performTouchInput { click() }
+                assertEquals(OnApproval.Tap(Tap(page.version, page.choices, "once")), heard.last())
+                // Another command under the same card, and its end wasn't seen.
+                page = commandOf(longCommand("rm -r /home/mira") + "\necho one\necho two\necho three\necho four\necho five\necho six\necho seven\necho eight\necho nine\necho ten")
+                waitForIdle()
+                draw()
+                onNodeWithText("Run it once").assertDoesNotExist()
+            }
+        }
+    }
+
+    @Test
+    fun `a signature waits for the end of the command as well`() {
+        val heard = ArrayList<OnApproval>()
+        screen({ Shown(sudo(command = longCommand()), does = { heard += it }) }) {
+            draw()
+            onNodeWithText("fingerprint", substring = true).assertDoesNotExist()
+            onNodeWithText("Decline").assertIsDisplayed()
+            scrollsToAllow()
+            onNodeWithText("fingerprint", substring = true).performTouchInput { click() }
+            assertEquals(listOf<OnApproval>(OnApproval.Allow(Allow(Version(1), "once", listOf("r1")))), heard)
+        }
+    }
+
+    @Test
+    fun `what fits on the screen can be allowed at once, also after a look away`() {
+        val heard = ArrayList<OnApproval>()
+        var page by mutableStateOf(commandOf("make report"))
+        screen({ Shown(page, does = { heard += it }) }) {
+            draw()
+            onNodeWithText("Scroll down to allow").assertDoesNotExist()
+            page = page.copy(version = Version(2), line = Line.Changed)
+            waitForIdle()
+            draw()
+            onNodeWithText("Run it once").performTouchInput { click() }
+            assertEquals(listOf<OnApproval>(OnApproval.Tap(Tap(Version(2), page.choices, "once"))), heard)
+        }
+    }
+
+    private fun androidx.compose.ui.test.AndroidComposeUiTest<androidx.activity.ComponentActivity>.scrollsToAllow() {
+        var presses = 0
+        while (onAllNodesWithText("Scroll down to allow").fetchSemanticsNodes().isNotEmpty() && presses < 40) {
+            onNodeWithText("Scroll down to allow").performTouchInput { click() }
+            mainClock.advanceTimeBy(1_000)
+            draw()
+            waitForIdle()
+            presses++
+        }
+        assertEquals("it needs scrolling", true, presses in 1..39)
     }
 
     @Test

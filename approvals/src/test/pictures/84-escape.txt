@@ -18,15 +18,15 @@ text “Why, in Tally’s words”  32,411 117x18
     32,411 117x18 Why, in Tally’s words
 text “The report needs a font that only your own folder has.”  32,433 296x46.3
     32,433 296x46.3 in 2 lines The report needs a font that only your own folder has.
-heading “From now on, FROM NOW ON”  22,521.3 105x18
-    22,521.3 105x18 FROM NOW ON
-text “/Users/mila/garden, Project”  16,547.3 328x50
-    32,562 51.3x21 Project
-    205.3,563 122.7x19 /Users/mila/garden
-text “/usr/bin/make, /opt/tools/bin/pandoc, Programs”  16,597.3 328x55.7
-    32,609.3 69.3x23 Programs
-    32,632.3 95.3x19 /usr/bin/make
-    32,651.3 154x19 /opt/tools/bin/pandoc
+heading “From now on, FROM NOW ON”  22,522.3 105x18
+    22,522.3 105x18 FROM NOW ON
+text “/Users/mila/garden, Project”  16,548.3 328x50
+    32,563 51.3x21 Project
+    205.3,564 122.7x19 /Users/mila/garden
+text “/usr/bin/make, /opt/tools/bin/pandoc, Programs”  16,598.3 328x54.7
+    32,610.3 69.3x23 Programs
+    32,633.3 95.3x19 /usr/bin/make
+    32,652.3 154x19 /opt/tools/bin/pandoc
 button “Run once, Verify it’s you to approve”  16,655 328x63
     160.7,666 67.3x21 Run once
     123.7,689 141x18 Verify it’s you to approve
