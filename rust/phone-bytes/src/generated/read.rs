@@ -2582,6 +2582,9 @@ pub(crate) fn kind(from: flat::Kind<'_>) -> Result<phone_core::Kind, Malformed> 
             phone_core::Kind::Answer(from.question(), answer(from.answer().ok_or(Malformed)?)?)
         }
         flat::KindVariant::Malformed => phone_core::Kind::Malformed,
+        flat::KindVariant::Layout => {
+            phone_core::Kind::Layout(layout(from.layout().ok_or(Malformed)?)?)
+        }
         _ => return Err(Malformed),
     })
 }
@@ -5036,6 +5039,16 @@ pub(crate) fn passkey_gave(
         }
         flat::PasskeyGaveVariant::Nothing => phone_feature::PasskeyGave::Nothing,
         flat::PasskeyGaveVariant::CannotLock => phone_feature::PasskeyGave::CannotLock,
+        _ => return Err(Malformed),
+    })
+}
+
+pub(crate) fn layout(from: flat::Layout<'_>) -> Result<phone_core::Layout, Malformed> {
+    Ok(match from.variant() {
+        flat::LayoutVariant::One => phone_core::Layout::One,
+        flat::LayoutVariant::Desk => phone_core::Layout::Desk {
+            at_chat: from.at_chat(),
+        },
         _ => return Err(Malformed),
     })
 }

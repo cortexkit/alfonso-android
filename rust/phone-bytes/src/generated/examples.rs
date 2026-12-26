@@ -74069,7 +74069,7 @@ pub(crate) fn text_command(out: &mut String, from: &phone_core::Command) {
 }
 
 pub(crate) fn make_kind(random: &mut Random) -> phone_core::Kind {
-    match random.variant("phone_core::Kind", 36) {
+    match random.variant("phone_core::Kind", 37) {
         0 => phone_core::Kind::Show(make_view(random)),
         1 => phone_core::Kind::Open(make_open_page(random)),
         2 => phone_core::Kind::OnPage((random.number() as u64), make_page_input(random)),
@@ -74129,7 +74129,8 @@ pub(crate) fn make_kind(random: &mut Random) -> phone_core::Kind {
         32 => phone_core::Kind::KeysAgain,
         33 => phone_core::Kind::SendWhatWaits,
         34 => phone_core::Kind::Answer((random.number() as u64), make_answer(random)),
-        _ => phone_core::Kind::Malformed,
+        35 => phone_core::Kind::Malformed,
+        _ => phone_core::Kind::Layout(make_layout(random)),
     }
 }
 
@@ -74258,6 +74259,9 @@ pub(crate) fn text_kind(out: &mut String, from: &phone_core::Kind) {
         }
         phone_core::Kind::Malformed => {
             out.push_str("Malformed");
+        }
+        phone_core::Kind::Layout(its_layout) => {
+            out.push_str("Layout(..)");
         }
     }
 }
@@ -79608,6 +79612,31 @@ pub(crate) fn text_passkey_gave(out: &mut String, from: &phone_feature::PasskeyG
         }
         phone_feature::PasskeyGave::CannotLock => {
             out.push_str("CannotLock");
+        }
+    }
+}
+
+pub(crate) fn make_layout(random: &mut Random) -> phone_core::Layout {
+    match random.variant("phone_core::Layout", 2) {
+        0 => phone_core::Layout::One,
+        _ => phone_core::Layout::Desk {
+            at_chat: random.yes(),
+        },
+    }
+}
+
+pub(crate) fn text_layout(out: &mut String, from: &phone_core::Layout) {
+    match from {
+        phone_core::Layout::One => {
+            out.push_str("One");
+        }
+        phone_core::Layout::Desk {
+            at_chat: its_at_chat,
+        } => {
+            out.push_str("Desk(");
+            out.push_str("atChat=");
+            let _ = write!(out, "{}", its_at_chat);
+            out.push(')');
         }
     }
 }

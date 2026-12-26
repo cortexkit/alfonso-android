@@ -31,7 +31,7 @@ use phone_wire::services::CINGULATE;
 use crate::clock::Time;
 use crate::doing::Number;
 use crate::driver::SessionId;
-use crate::kotlin::{Note, View};
+use crate::kotlin::{Layout, Note, View};
 use crate::work::Work;
 
 /// A new page or chat is told when nothing has changed for this long.
@@ -280,12 +280,9 @@ impl Work {
         if self.is_locked {
             PersonIs::Locked
         } else if self.is_in_front() || is_android_over_it {
-            let chatting = self.chats.chatting.as_ref();
-            let is_read = self.view == View::Chat && !self.features.hides_the_chat();
-            let fonso = chatting
-                .filter(|_| is_read)
-                // The notices of a Fonso are read in its chat, and not in what somebody has written who works for it.
-                .and_then(|chatting| chatting.whose_is_open()?.fonso());
+            let is_at_chat = !matches!(self.layout, Layout::Desk { at_chat: false });
+            let is_read = is_at_chat && self.view == View::Chat && !self.features.hides_the_chat();
+            let fonso = is_read.then(|| self.chat_fonso()).flatten();
             PersonIs::InFront {
                 chat_of: fonso.map(|fonso| fonso.as_str().to_owned()),
             }

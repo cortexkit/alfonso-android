@@ -23,7 +23,7 @@ use super::covering::{Stays, stays_under};
 use super::{Chatting, ToDo};
 use crate::clock::Time;
 use crate::documents::{CopyIs, IsOver, PictureShows, RowsFrom, TextNumber, WriteText};
-use crate::kotlin::{Batch, Content, Refused, View};
+use crate::kotlin::{Batch, Content, Layout, Refused, View};
 use crate::meeting::Meeting;
 use crate::pages::{OpenStep, PageNumber};
 use crate::work::Work;
@@ -202,11 +202,15 @@ impl Chatting {
     }
 
     /// The person looks at this page now. Gives the views of what is closed by it.
-    pub fn shows(&mut self, view: &View, now: Time) -> Vec<View> {
+    pub fn shows(&mut self, view: &View, layout: Layout, now: Time) -> Vec<View> {
         if self.open.is_none() {
             return Vec::new();
         }
-        let Stays { chat, search, step } = stays_under(view, self.is_at_a_hit());
+        let fonso = layout
+            .is_desk()
+            .then(|| self.whose_is_open()?.fonso())
+            .flatten();
+        let Stays { chat, search, step } = stays_under(view, layout, fonso, self.is_at_a_hit());
         if !chat {
             self.leaves(now);
             return vec![View::Chat, View::Step, View::Search];

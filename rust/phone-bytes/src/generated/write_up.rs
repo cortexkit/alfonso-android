@@ -826,6 +826,10 @@ pub(crate) fn kind<'a>(to: &mut To<'a>, from: &phone_core::Kind) -> WIPOffset<fl
         phone_core::Kind::Malformed => {
             args.variant = flat::KindVariant::Malformed;
         }
+        phone_core::Kind::Layout(its_layout) => {
+            args.variant = flat::KindVariant::Layout;
+            args.layout = Some(layout(to, its_layout));
+        }
     }
     flat::Kind::create(to, &args)
 }
@@ -4580,6 +4584,25 @@ pub(crate) fn passkey_gave<'a>(
         }
     }
     flat::PasskeyGave::create(to, &args)
+}
+
+pub(crate) fn layout<'a>(
+    to: &mut To<'a>,
+    from: &phone_core::Layout,
+) -> WIPOffset<flat::Layout<'a>> {
+    let mut args = flat::LayoutArgs::default();
+    match from {
+        phone_core::Layout::One => {
+            args.variant = flat::LayoutVariant::One;
+        }
+        phone_core::Layout::Desk {
+            at_chat: its_at_chat,
+        } => {
+            args.variant = flat::LayoutVariant::Desk;
+            args.at_chat = *its_at_chat;
+        }
+    }
+    flat::Layout::create(to, &args)
 }
 
 pub(crate) fn signal<'a>(
