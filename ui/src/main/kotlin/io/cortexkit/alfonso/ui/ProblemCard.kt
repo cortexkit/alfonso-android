@@ -16,11 +16,15 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -52,7 +56,9 @@ fun ProblemMark(name: Words, at: MenuPlace, onPress: () -> Unit) = Box(
 
 /** Something that can be done about it. */
 @Immutable
-class ProblemButton(val words: Words, val look: ButtonLook = ButtonLook.Plain, val onPress: () -> Unit)
+class ProblemButton(val words: Words, val look: ButtonLook, val staysOpen: Boolean, val onPress: () -> Unit) {
+    constructor(words: Words, look: ButtonLook = ButtonLook.Plain, onPress: () -> Unit) : this(words, look, false, onPress)
+}
 
 /**
  * Why a message hasn't gone out, and what can be done. It floats over the page, above the message if there's room.
@@ -61,11 +67,20 @@ class ProblemButton(val words: Words, val look: ButtonLook = ButtonLook.Plain, v
  * @param detail what a computer has said about it, for somebody who wants to know exactly. It's folded behind [details].
  */
 @Composable
-fun ProblemCard(title: Words, words: Words?, buttons: List<ProblemButton>, at: MenuPlace, onClose: () -> Unit, note: Words? = null, detail: Words? = null, details: Words? = null) {
+fun ProblemCard(
+    title: Words, words: Words?, buttons: List<ProblemButton>, at: MenuPlace, onClose: () -> Unit, note: Words? = null, detail: Words? = null,
+    details: Words? = null, onSight: ((Boolean) -> Unit)? = null, progress: Float? = null,
+) {
     BackHandler(onBack = onClose)
+    val overlays = LocalOverlays.current
     LiesOver(Over.Kind.Card, onClose) { over ->
+        if (onSight != null) {
+            val tells by rememberUpdatedState(onSight)
+            LaunchedEffect(over) { snapshotFlow { overlays.isSeen(over) && !over.isLeaving }.collect { tells(it) } }
+            DisposableEffect(over) { onDispose { tells(false) } }
+        }
         Layout(
-            { Inside(title, words, buttons, onClose, note, detail, details) }, Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing),
+            { Inside(title, words, buttons, onClose, note, detail, details, progress) }, Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing),
         ) { (card), constraints ->
             val side = TALK_SIDE.roundToPx()
             val placed = card.measure(constraints.copy(minWidth = 0, minHeight = 0, maxWidth = minOf(300.dp.roundToPx() * fontScale.coerceAtMost(1.4f), (constraints.maxWidth - 2 * side).toFloat()).toInt()))
@@ -84,7 +99,7 @@ fun ProblemCard(title: Words, words: Words?, buttons: List<ProblemButton>, at: M
 }
 
 @Composable
-private fun Inside(title: Words, words: Words?, buttons: List<ProblemButton>, onClose: () -> Unit, note: Words?, detail: Words?, details: Words?) {
+private fun Inside(title: Words, words: Words?, buttons: List<ProblemButton>, onClose: () -> Unit, note: Words?, detail: Words?, details: Words?, progress: Float?) {
     var isOpen by remember { mutableStateOf(false) }
     val look = colors
     Column(
@@ -96,11 +111,12 @@ private fun Inside(title: Words, words: Words?, buttons: List<ProblemButton>, on
             Text(title, TextLook.cardTitle, look.ink, Modifier.weight(1f, fill = false))
         }
         if (words != null) Text(words, TextLook.second, look.ink, Modifier.padding(top = 6.dp))
+        if (progress != null) Box(Modifier.padding(top = 6.dp)) { Meter(progress, Tone.Ink) }
         if (note != null) Text(note, TextLook.toolDetail, look.soft, Modifier.padding(top = 8.dp))
         Box(Modifier.padding(top = 3.dp)) {
             InLine {
                 for (button in buttons) SmallButton(button.words, {
-                    onClose()
+                    if (!button.staysOpen) onClose()
                     button.onPress()
                 }, look = button.look)
             }

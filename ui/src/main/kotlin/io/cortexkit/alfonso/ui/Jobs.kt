@@ -38,11 +38,12 @@ internal fun Circled(sign: Sign) = Box(Modifier.size(34.dp).box(colors.chosen, 1
  * @param over whose work it is, when that isn't the row above.
  * @param isOver it's over, and stands back behind what still goes on.
  * @param below how far it's moved in below the one that started it: 0, 1 or 2.
+ * @param standingLines a list can show a short preview when the status explanation is on the work's card.
  */
 @Composable
 fun JobRow(
     of: Sign, title: Words, stands: Standing?, onTap: (() -> Unit)?, code: Words? = null, aside: Words? = null, badge: Words? = null, over: Words? = null, value: Words? = null,
-    isOver: Boolean = false, below: Int = 0,
+    isOver: Boolean = false, below: Int = 0, standingLines: Int = Int.MAX_VALUE,
 ) {
     val look = colors
     val touch = if (onTap == null) Modifier.semantics(mergeDescendants = true) {} else Modifier.pressed(Press.Yes, 13.dp, inside = 4.dp, onPress = onTap)
@@ -66,7 +67,8 @@ fun JobRow(
                         Stands.Wrong -> look.brick
                         Stands.Well, Stands.Idle, Stands.Off -> look.soft
                     }
-                    Text(stands.words, TextLook.meta, tone)
+                    val preview = if (standingLines < Int.MAX_VALUE && onTap != null) Modifier.semantics { beginning = true } else Modifier
+                    Text(stands.words, TextLook.meta, tone, preview, lines = standingLines)
                 }
                 if (badge != null) Badge(badge)
                 if (aside != null) Text(aside, TextLook.meta, look.soft)

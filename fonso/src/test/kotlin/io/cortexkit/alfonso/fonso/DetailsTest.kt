@@ -7,14 +7,18 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.AndroidComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.bridge.AppPart
 import io.cortexkit.alfonso.bridge.Asker
@@ -106,6 +110,7 @@ import io.cortexkit.alfonso.ui.things.Offers
 import io.cortexkit.alfonso.ui.things.named
 import io.cortexkit.alfonso.words.R
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** What a Fonso has done, and the commands that run for it. */
@@ -209,6 +214,24 @@ class DetailsTest : ScreenTest() {
     )
 
     private fun with(card: Card) = details.copy(facts = facts.copy(card = card))
+
+    @Test
+    fun `a failure is cut in the list and whole on its card`() {
+        val reason = "The map service could not open the saved chart.\nThe other charts were not changed."
+        val failed = works[4].let { it.copy(row = it.row.copy(failure = OwnWords(reason))) }
+        val list = shows(details.copy(work = listOf(failed)))
+        val sheet = shows(with(card.copy(row = failed.row, transcript = null, effort = null, request = WholeRequest.Nothing)))
+        looks("work-failure-row", Display.all + Display.LargeDark, content = list)
+        looks("work-failure-card", Display.all + Display.LargeDark, content = sheet)
+        screen(list) {
+            val laid = mutableListOf<TextLayoutResult>()
+            onNodeWithText("The map service could not open", substring = true, useUnmergedTree = true)
+                .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(laid) }
+            assertEquals(1, laid.single().lineCount)
+            assertTrue(laid.single().isLineEllipsized(0))
+        }
+        screen(sheet) { onNodeWithText(reason).assertIsDisplayed() }
+    }
 
     @Test
     fun oneWork() {

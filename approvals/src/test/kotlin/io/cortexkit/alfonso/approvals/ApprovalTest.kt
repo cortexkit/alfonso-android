@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
@@ -16,9 +17,12 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.style.TextDecoration
 import io.cortexkit.alfonso.bridge.Face
 import io.cortexkit.alfonso.bridge.OnApproval
 import io.cortexkit.alfonso.bridge.approval.Allow
@@ -34,6 +38,8 @@ import io.cortexkit.alfonso.bridge.approval.NotHere
 import io.cortexkit.alfonso.bridge.approval.OpenedText
 import io.cortexkit.alfonso.bridge.approval.Outcome
 import io.cortexkit.alfonso.bridge.approval.Page
+import io.cortexkit.alfonso.bridge.approval.Paragraph
+import io.cortexkit.alfonso.bridge.approval.Part
 import io.cortexkit.alfonso.bridge.approval.Pale
 import io.cortexkit.alfonso.bridge.approval.ProgramsAre
 import io.cortexkit.alfonso.bridge.approval.RowsId
@@ -73,6 +79,42 @@ class ApprovalTest : AllowingTest() {
     @Test fun `mail failed`() = looks("83-mail-failed", mail(TextIs.Failed))
     @Test fun `mail with a sign that nobody sees`() = looks("mail-trick", mailRead, trickText)
     @Test fun `a command outside`() = looks("84-escape", escape(), on = listOf(Display.Light, Display.Large, Display.Small))
+
+    @Test fun `the command card explains marked characters and names the choices on it`() {
+        fun marked() = escape().let { page ->
+            val what = checkNotNull(page.what)
+            val command = checkNotNull(what.command)
+            fun path(before: String, after: String) = Paragraph(listOf(Part.Words(before), Part.Lookalike("а"), Part.Words(after)))
+            val marks = command.marked.copy(lines = listOf(path("m", "ke report")), folder = path("/Users/mila/g", "rden"), shell = path("/bin/b", "sh"))
+            val programs = checkNotNull(page.programs)
+            page.copy(hasLookalikes = true, what = what.copy(command = command.copy(marked = marks)), programs = programs.copy(
+                markedProject = marks.folder, markedPrograms = listOf(path("/usr/bin/m", "ke")),
+                worktrees = programs.worktrees?.copy(markedFolders = listOf(path("/Users/mila/g", "rden-spring"))),
+            ))
+        }
+        val page = marked()
+        val warning = "Underlined characters can look like other characters."
+        looks("escape-lookalikes", page, on = Display.all + Display.LargeDark)
+        screen({ Shown(page) }, Display.Long) {
+            onNodeWithText("$warning Check them before you tap Run once or Always allow.").assertIsDisplayed()
+            onNodeWithContentDescription("mаke report").assertIsDisplayed()
+            onNodeWithText("Run once").assertIsDisplayed()
+            for (text in listOf("mаke report", "/bin/bаsh", "/usr/bin/mаke", "/Users/mila/gаrden-spring")) {
+                val layout = mutableListOf<TextLayoutResult>()
+                onNodeWithContentDescription(text, useUnmergedTree = true).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layout) }
+                val marked = layout.single().layoutInput.text
+                val underlined = marked.spanStyles.filter { it.item.textDecoration == TextDecoration.Underline }
+                assertEquals(listOf("а"), underlined.map { marked.text.substring(it.start, it.end) })
+            }
+        }
+        screen({ Shown(page.copy(options = page.options.filterNot { it.isDangerous })) }, Display.Long) {
+            onNodeWithText("$warning Check them before you tap Run once.").assertIsDisplayed()
+        }
+        screen({ Shown(page.copy(options = page.options.filterNot { it.allows })) }, Display.Long) {
+            onNodeWithText(warning).assertIsDisplayed()
+            onNodeWithText("Run once").assertDoesNotExist()
+        }
+    }
 
     @Test fun `a field to type into`() = looks("typed-empty", typed(FieldState.Empty))
     @Test fun `a field emptied after a send`() = looks("typed-cleared", typed(FieldState.Empty, cleared = true))
@@ -347,7 +389,7 @@ class ApprovalTest : AllowingTest() {
         screen({ Shown(escape(), does = { heard += it }) }, Display.Long) {
             onNodeWithText("Also in this project’s other worktrees").performTouchInput { click() }
             onNodeWithText("Always allow these programs for this project").performTouchInput { click() }
-            assertEquals(listOf(OnApproval.Worktrees(Version(1), true), OnApproval.Tap(Tap(Version(1), escape().choices, "always"))), heard)
+            assertEquals(listOf(OnApproval.Worktrees(Version(1), true), OnApproval.Tap(Tap(Version(1), escape().choices, "always_programs"))), heard)
         }
     }
 

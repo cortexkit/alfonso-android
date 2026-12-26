@@ -192,10 +192,10 @@ internal fun InBar(typed: String = "", works: Boolean = false, note: (@Composabl
 internal fun Chat(
     page: ChatShown?, around: AroundChat = io.cortexkit.alfonso.chat.around, offered: OfferedInChat = io.cortexkit.alfonso.chat.offered, remark: Sentence? = null, typed: String = "",
     does: (OnChatPage) -> Unit = {}, goes: (ToChat) -> Unit = {}, onNewest: (Boolean) -> Unit = {},
-    note: (@Composable () -> Unit)? = null,
+    note: (@Composable () -> Unit)? = null, programs: ChatPrograms? = null,
 ) = CompositionLocalProvider(LocalMeasuring provides EmptyCoroutineContext) {
     InBar(typed, page?.facts?.works == true, note) { covered ->
-        ChatScreen(page, around, offered, remark, covered, SamplePictures, does, goes, onNewest = onNewest) { RoundButton(Sign.Menu, own("Menu"), {}) }
+        ChatScreen(page, around, offered, remark, covered, SamplePictures, does, goes, onNewest = onNewest, programs = programs) { RoundButton(Sign.Menu, own("Menu"), {}) }
     }
 }
 

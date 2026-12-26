@@ -479,6 +479,24 @@ fun CodeBox(text: String, copy: Words? = null, isWhole: Boolean = false, onCopy:
     }
 }
 
+/** A command shown in full, including escaped characters and underlined lookalikes. */
+@Composable
+fun CodeBox(lines: List<Revealed>) {
+    val look = colors
+    val set = remember(lines, look.amber) {
+        buildAnnotatedString {
+            for (line in lines) withStyle(ParagraphStyle(textIndent = TextIndent(restLine = 18.sp))) {
+                val marked = line.text(look.amber)
+                if (marked.isEmpty()) append(' ') else append(marked)
+            }
+        }
+    }
+    val said = remember(lines) { lines.joinToString("\n") { line -> line.parts.joinToString("") { it.text } } }
+    Box(Modifier.fillMaxWidth().box(look.reply, 8.dp)) {
+        BasicText(set, Modifier.semantics { contentDescription = said }.padding(10.dp), LocalLook.current.style(TextLook.code).merge(color = look.ink))
+    }
+}
+
 @Composable
 private fun Whole(text: String) {
     val set = remember(text) {

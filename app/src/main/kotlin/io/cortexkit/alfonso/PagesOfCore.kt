@@ -30,6 +30,7 @@ import io.cortexkit.alfonso.bridge.features.OpenReach
 import io.cortexkit.alfonso.bridge.features.OpenRun
 import io.cortexkit.alfonso.bridge.features.OpenSecrets
 import io.cortexkit.alfonso.bridge.features.ReachAt
+import io.cortexkit.alfonso.bridge.features.RefusedMessage
 import io.cortexkit.alfonso.bridge.features.SignInsAt
 import io.cortexkit.alfonso.bridge.members.Draft
 import io.cortexkit.alfonso.bridge.members.Joins
@@ -60,7 +61,9 @@ internal fun needs(page: Destination): List<Needs> = when (page) {
     is Destination.Connections -> listOf(itsConnections)
     is Destination.Project -> listOf(projectOf(page))
     // The secrets are only asked for once somebody wants to see them. The last one is the one in front.
-    is Destination.SignIns -> signInsOf(page).let { its -> if (!page.hasLooked) listOf(its) else if (page.isSecrets) listOf(its, secrets) else listOf(secrets, its) }
+    is Destination.SignIns -> signInsOf(page).let { its ->
+        if (!page.hasLooked) listOf(programsOfSignIns, its) else if (page.isSecrets) listOf(programsOfSignIns, its, secrets) else listOf(programsOfSignIns, secrets, its)
+    }
     is Destination.Recovery -> listOf(recoveryOf(page))
     is Destination.Behind -> behindChatOf(page)
     is Destination.MadeOf -> listOf(madeOf(page))
@@ -91,7 +94,7 @@ internal fun needs(page: Destination): List<Needs> = when (page) {
     }
     Destination.Computers, Destination.AddComputer, Destination.ScanCode -> emptyList()
     is Destination.SearchInChat -> listOf(Needs.OfSearch(page.chat))
-    is Destination.FoundInChat -> listOf(Needs.OfChat(page.fonso, page.message))
+    is Destination.FoundInChat -> listOf(Needs.OfChat(page.fonso, page.message), programsOfChat(page.fonso))
     is Destination.WorkTranscript -> listOf(Needs.OfTranscript(page.open))
     is Destination.Document -> listOf(Needs.OfCore(Kind.Open(OpenPage.Document(page.file)), page.notes?.let { Kind.Open(OpenPage.Notes(it)) }))
     is Destination.Step -> listOf(Needs.OfCore(Kind.Open(OpenPage.Step(OpenStep(page.chat, page.call))), again = Kind.Show(View.Step)))
@@ -143,6 +146,13 @@ internal val quotasNeed = Needs.OfFeature(Destination.Quotas, Open.Quotas(OpenQu
 /** The programs that can be installed on a computer: the sheet about one of them opens on the computer's page. */
 internal fun programsOn(page: Destination.Computer) = Needs.OfFeature(page, Open.Programs(OpenPrograms(emptyList(), emptyList(), null)))
 
+internal data class ProgramsOfChat(val fonso: FonsoId)
+
+internal fun programsOfChat(fonso: FonsoId, refused: List<RefusedMessage> = emptyList()) =
+    Needs.OfFeature(ProgramsOfChat(fonso), Open.Programs(OpenPrograms(refused, emptyList(), null)), isPart = true)
+
+internal val programsOfSignIns = Needs.OfFeature("programs of sign-ins", Open.Programs(OpenPrograms(emptyList(), emptyList(), null)), isPart = true)
+
 internal const val PROGRAM_SHEET_ABOUT = "program sheet over a page"
 
 /** The feature of programs while its sheet lies over another page or panel. `OpenPrograms.sheet` opens it at once with that sheet. */
@@ -161,6 +171,7 @@ internal fun needsAtHome(pane: Pane, fonso: FonsoId?, sheet: Sheet?): List<Needs
     pane == Pane.Details -> listOf(Needs.OfCore(Kind.Show(View.Details(fonso))), shellsOf(fonso))
     else -> buildList {
         add(if (pane == Pane.Chat) Needs.OfChat(fonso) else Needs.OfCore(Kind.Show(View.Fonso(fonso))))
+        if (pane == Pane.Chat) add(programsOfChat(fonso))
         if (pane == Pane.Board) add(artifactsOf(fonso))
         if (sheet == Sheet.Creature) addAll(panelOf(fonso))
     }

@@ -162,6 +162,7 @@ internal class Foot(
 
     @Composable
     private fun titleOf(one: Offer): Words {
+        if (ApprovalWords.isRunOnce(page, one)) return say(R.string.escape_run_once)
         val lasting = one.signs?.choice ?: return own(one.label.text)
         val clock = clock()
         return timed { ApprovalWords.forGood(lasting, it, clock) } ?: say(R.string.choice_always)

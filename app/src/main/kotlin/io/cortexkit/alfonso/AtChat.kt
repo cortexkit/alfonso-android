@@ -238,8 +238,10 @@ internal fun AtChat(fonso: FonsoId, core: Core, navigator: Navigator, open: Open
     if (isDesk) DisposableEffect(app, fonso) { onDispose { app.screens.chatFocus(fonso, false) } }
     Box(Modifier.fillMaxSize().then(touches)) {
         WithBarOf(fonso, written, core, navigator, open, note = wake, onCursor = { if (isDesk) app.screens.chatFocus(fonso, it) }) { covered ->
-            ChatScreen(shown, chat.around, chat.offered, chat.remark, covered, app.screens.chats.pictures, chat.does, chat.goes,
-                onNewest = onNewest, onDetails = details, retainedPlace = reading, isLive = chat.page != null, start = menu)
+            ChatProgramsPlace(fonso, chat.page, core, open, navigator) { programs ->
+                ChatScreen(shown, chat.around, chat.offered, chat.remark, covered, app.screens.chats.pictures, chat.does, chat.goes,
+                    onNewest = onNewest, onDetails = details, retainedPlace = reading, isLive = chat.page != null, programs = programs, start = menu)
+            }
         }
     }
 }
@@ -278,14 +280,16 @@ internal fun AtSearch(page: Destination.SearchInChat, core: Core, navigator: Nav
 
 /** The chat at a message that was found. */
 @Composable
-internal fun AtFound(page: Destination.FoundInChat, core: Core, navigator: Navigator) {
+internal fun AtFound(page: Destination.FoundInChat, core: Core, navigator: Navigator, open: OpenPages) {
     val app = LocalActivity.current?.application as? AlfonsoApplication ?: return
     val chat = chatWith(page.fonso, core, navigator)
-    ChatAtMessage(
-        remember(chat.page) { chat.page?.shown() }, chat.around, chat.offered, app.screens.chats.pictures, chat.does, chat.goes, onBack = { navigator.back() },
-        onNewest = {
-            chat.does(OnChatPage.Chat(OnChat.ToEnd))
-            navigator.show(Pane.Chat)
-        },
-    )
+    ChatProgramsPlace(page.fonso, chat.page, core, open, navigator, at = page) { programs ->
+        ChatAtMessage(
+            remember(chat.page) { chat.page?.shown() }, chat.around, chat.offered, app.screens.chats.pictures, chat.does, chat.goes, onBack = { navigator.back() },
+            onNewest = {
+                chat.does(OnChatPage.Chat(OnChat.ToEnd))
+                navigator.show(Pane.Chat)
+            }, programs = programs,
+        )
+    }
 }
