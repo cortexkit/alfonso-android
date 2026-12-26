@@ -153,7 +153,7 @@ internal val homePc = Computer("bb".repeat(16), "bbbb", "home-pc", "this phone",
 
 internal fun forGood(line: String, subject: Subject, on: List<Computer> = listOf(studio, homePc), section: String? = null) = ForGood(
     section, listOf(PermissionLine(line, emptyList())),
-    Permission("reserved", Decision.Use, listOf(Row(Holder.Fonso(named("Juniper"), null), subject, null, emptyList(), emptyList())), on, emptyList(), emptyList(), null), Lasts.UntilRevoked,
+    Permission("reserved", Decision.Use, listOf(Row(Holder.Fonso(named("Juniper"), null), subject, null, emptyList(), signsIn = false, emptyList())), on, emptyList(), emptyList(), null), Lasts.UntilRevoked,
 )
 
 private fun named(name: String) = Named("agent_${name.lowercase()}", name, "this phone", needsId = false)
