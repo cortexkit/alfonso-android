@@ -1,6 +1,82 @@
-# thalamus-harness-install-v1.5
+# thalamus-harness-install-v1.6
 
-## What changed since v1.3
+## What changed since v1.5
+
+`thalamus-harness-install-v1.5` stays as it was, and all its cases are here unchanged. A
+reader of v1.5 can read these bodies.
+
+### New: `connection`
+
+A `failed` row whose `reason_code` is `download_failed` can have one more member,
+`connection`: why the download found no connection. Its words are the ones that
+`provider_code` of a run's error has for the same causes, so an app can use the sentences it
+already has.
+
+| `connection` | What stopped the download | What helps |
+|---|---|---|
+| `proxy_unreachable` | The proxy that is set on the computer can't be reached or doesn't answer. | Check its address. |
+| `proxy_refused` | The proxy doesn't let CortexKit reach the publisher. | Check its address, or ask whoever manages the network. |
+| `proxy_wants_sign_in` | The proxy wants a name and password. | Ask whoever manages the network. |
+| `tls_untrusted` | The certificate is signed by nobody the computer trusts, as with an antivirus program or a company network that looks into connections. | Put that certificate on the computer's own list. |
+| `tls_expired` | The certificate has expired or isn't valid yet. | Check the computer's clock. |
+| `tls_wrong_host` | The certificate belongs to another address. | A Wi-Fi may want a sign-in in the browser first. |
+
+Without the member nothing more is known: keep the sentence about the internet connection.
+More words can follow, so treat an unknown one like a missing one. `reason` says it for logs,
+now for certificates, too. It is no contract.
+
+New cases: all `failed-tls-` and `failed-proxy-` ones.
+
+### `reason_code` can be missing on a failed row of Pi
+
+CortexKit downloads no Pi. When the person's own can't be used, or was changed while
+CortexKit copied it, nothing was downloaded that doesn't start, so the row no longer has
+`reason_code: "doesnt_start"`. It has none, and `reason` is a sentence for the person that
+says what is wrong. Show it. `doesnt_start` keeps its meaning for the other programs, and
+for a Pi that the computer's `config.json` names.
+
+New cases: `pi-changed-while-copied` and `pi-needs-newer-node`.
+
+### A download can stand still for longer
+
+A company's gateway can read the whole file before it passes on the first byte. The module
+now waits up to five minutes for that, and not 30 seconds. The row is `installing` meanwhile,
+as in `download-before-headers`, without a change for minutes.
+
+### `harness.remove` for Pi
+
+The refusal `busy` now means that a chat is working in Pi or that Pi is being set up. A Pi
+that does nothing is stopped for the removal, and the reply can take some seconds longer.
+
+### Updates by themselves, and a list that ran out
+
+- **`newer_version`** on a row: the version that the list advises, when it is newer than
+  `version`. A person's own Pi has it too, though it never has `update_available`.
+- **`waits_for_idle: true`** on the `opencode` row: CortexKit installed `version` by itself, and
+  the running OpenCode goes on in the version before it until none of its chats is working. No
+  case here has it, since these samples run no OpenCode.
+- **Updates by themselves.** CortexKit now keeps its own copies up to date. A row can be
+  `installing` without anybody having asked, with the counts of any install. An install of the
+  same program joins that job. An update that fails leaves no `failed` row.
+- **A list that ran out keeps its judgements.** Up to v1.5, every version was
+  `not_verified_yet` from the list's end on, and an install was refused with `no_list`. Now
+  `label` and `state` go on following the last list. An install works for 90 days more, then it
+  is refused with `list_expired`. Case: `status-list-expired`.
+- **New refusals** of `harness.install`: `list_expired` and `clock_wrong`. Show their `message`
+  as it is: it is written for the person and names the date. `no_list` is left for a computer
+  that never got a list. Cases: `refusal-list-expired`, `refusal-clock-wrong`, and
+  `refusal-no-list` and `status-no-list`, which now are of such a computer.
+- **New `reason_code`** of a `failed` row: `took_too_long`. The program was started and didn't
+  answer in time. Closing other programs and trying again can help. Case:
+  `failed-took-too-long`.
+- **A `detail.reason` where the confirmation is the matter.** `busy` with `already_asking`: the
+  same install waits for the person's answer already (case `refusal-already-asking`).
+  `busy` with `too_many_questions`: four other questions are open.
+  `operator_presence_unavailable` with `not_answered_in_time`: the question was shown, and
+  nobody answered it for 290 seconds. The last two have no case here.
+- An OpenCode or a Pi of a later main version runs and is `not_verified_yet`.
+
+## What changed from v1.3 to v1.5
 
 `thalamus-harness-install-v1.3` stays as it was, and all its cases are here unchanged. The
 number 1.4 is left out: earlier unreleased builds had a set of that name with other contents.
@@ -90,7 +166,8 @@ live signing key is used.
 |---|---|---|
 | `status-not-installed` | `harness.status` | No candidate for any of the four harnesses. |
 | `status-ready` | `harness.status` | Ready private Claude Code, personal Antigravity, and a Pi that is configured without a program for the module to start. |
-| `status-no-list` | `harness.status` | The version list has expired: nothing can be installed. |
+| `status-no-list` | `harness.status` | There never was a version list: nothing can be installed. |
+| `status-list-expired` | `harness.status` | The version list ran out 90 days ago: nothing can be installed, and its labels still count. |
 | `explicit-missing` | `harness.status` | The configured Claude Code executable does not exist. |
 | `explicit-not-a-file` | `harness.status` | The configured executable path is a directory. |
 | `explicit-probe-failed` | `harness.status` | The configured executable exists but its version probe fails. |
@@ -136,7 +213,7 @@ with newer plugins.
 | `opencode-update-available` | `harness.status` | A newer list has the same version with newer plugins. |
 | `opencode-update` | `harness.install` | Starts the update. The installed copy stays usable. |
 | `opencode-remove` | `harness.remove` | Removes the new copy and the one before it. |
-| `opencode-refusal-update-required` | `harness.install` | The list names only an OpenCode this build doesn't know. |
+| `opencode-refusal-update-required` | `harness.install` | The list names only an OpenCode that needs a newer CortexKit. |
 | `opencode-too-new` | `harness.status` | The same list: OpenCode has `can_install: false`, the others don't. |
 
 ## A person's own OpenCode
@@ -171,14 +248,21 @@ after 100 bytes and then goes on with a wrong file. The second run ends well.
 | `pi-install-kept` | `harness.install` | It is set up already, so its row is the answer. |
 | `pi-remove` | `harness.remove` | CortexKit's copy is gone, the person's own is named again. |
 | `pi-too-old` | `harness.status` | The person's own is Pi 1.5.2: `needs_update` with the reason. |
+| `pi-changed-while-copied` | `harness.status` | The last set-up ended because the person's Pi was changed meanwhile: `failed` without `reason_code`. The test sets that outcome. |
+| `pi-needs-newer-node` | `harness.status` | The person's own Pi 1.11.0 finds no Node that is new enough: `failed` without `reason_code`. |
 
 ## Failed rows
 
 | Case | Method | Reply |
 |---|---|---|
 | `failed-disk-full` | `harness.status` | The last job ended with a full disk. The test sets the job's outcome to the error a real download into `/dev/full` returned. |
+| `failed-took-too-long` | `harness.status` | A downloaded program didn't answer within two minutes. The test sets the job's outcome. |
 | `failed-unsafe-path` | `harness.status` | A recorded executable is a symlink. |
 | `failed-internal` | `harness.status` | The private install state is unreadable. |
+| `failed-tls-untrusted-start` | `harness.install` | Starts a download from a server whose certificate is signed by nobody. |
+| `failed-tls-untrusted` | `harness.status` | That download failed: `download_failed` with `connection: "tls_untrusted"`. |
+| `failed-tls-expired`, `failed-tls-wrong-host` | `harness.status` | The other two words for a certificate. The test sets the job's outcome to the error that such a download ends with. |
+| `failed-proxy-unreachable`, `failed-proxy-refused`, `failed-proxy-wants-sign-in` | `harness.status` | The three words for a proxy, set in the same way. |
 
 ## Refusals and remove
 
@@ -190,7 +274,10 @@ after 100 bytes and then goes on with a wrong file. The second run ends well.
 | `refusal-list-damaged` | `harness.install` | The on-disk record of the highest accepted list sequence is unreadable. |
 | `refusal-install-state-damaged` | `harness.install` | The private install state is unreadable. |
 | `refusal-unsafe-path` | `harness.install` | A recorded executable is a symlink. |
-| `refusal-no-list` | `harness.install` | The synthetic list has expired. |
+| `refusal-no-list` | `harness.install` | There never was a version list. |
+| `refusal-list-expired` | `harness.install` | The synthetic list ran out 90 days ago. |
+| `refusal-clock-wrong` | `harness.install` | The computer's clock is 26 days behind the list's `issued_at`. |
+| `refusal-already-asking` | `harness.install` | The same install waits for the person's confirmation. |
 | `refusal-not-listed` | `harness.install` | The current list omits the requested harness. |
 | `refusal-update-required` | `harness.install` | The default requires a newer reader. |
 | `refusal-unsupported-platform` | `harness.install` | The default has no artifact for Linux x86-64. |
@@ -205,7 +292,7 @@ with the pinned samples and check the checksums:
 
 ```sh
 cargo test --locked -p thalamus-harness-module --features test-support --lib harness_management_install_vectors_match_recorded_wire_bodies
-(cd crates/thalamus-harness-module/test-vectors/thalamus-harness-install-v1.5 && sha256sum -c SHA256SUMS)
+(cd crates/thalamus-harness-module/test-vectors/thalamus-harness-install-v1.6 && sha256sum -c SHA256SUMS)
 ```
 
 To capture again, point the same test at a new scratch directory (its parent must

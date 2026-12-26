@@ -1,17 +1,16 @@
 {
   "result": {
     "can_install": true,
-    "download_bytes": 4,
     "harness": "claude-code",
-    "label": "known_broken",
+    "label": "verified",
     "path": "/fixture/bin/claude.exe",
-    "received_bytes": 0,
     "sign_ins": [
       "oauth:anthropic"
     ],
     "source": "person",
-    "state": "installing",
-    "update_available": true,
-    "version": "2.1.9"
+    "state": "ready",
+    "switched_off": true,
+    "update_available": false,
+    "version": "2.1.10"
   }
 }

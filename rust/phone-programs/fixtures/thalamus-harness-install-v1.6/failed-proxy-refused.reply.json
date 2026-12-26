@@ -3,18 +3,16 @@
     "harnesses": [
       {
         "can_install": true,
+        "connection": "proxy_refused",
         "download_bytes": 4,
         "harness": "claude-code",
-        "label": "known_broken",
-        "path": "/fixture/explicit/known-broken",
-        "reason": "Stalls before the first reply",
+        "reason": "artifact request failed: The proxy http://proxy.example:3128 from the environment variables refused the connection to this server (403).",
+        "reason_code": "download_failed",
+        "received_bytes": 0,
         "sign_ins": [
           "oauth:anthropic"
         ],
-        "source": "config",
-        "state": "needs_update",
-        "update_available": true,
-        "version": "2.1.9"
+        "state": "failed"
       },
       {
         "can_install": true,

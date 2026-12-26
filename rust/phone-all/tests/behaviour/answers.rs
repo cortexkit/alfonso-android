@@ -39,7 +39,7 @@ pub fn program_rows() -> [(Vec<u8>, &'static str, Option<phone_programs::OpenWit
 
 pub fn program_reply(fixture: &str) -> Vec<u8> {
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../phone-programs/fixtures/thalamus-harness-install-v1.5")
+        .join("../phone-programs/fixtures/thalamus-harness-install-v1.6")
         .join(format!("{fixture}.reply.json"));
     std::fs::read(path).expect("recorded status answer")
 }

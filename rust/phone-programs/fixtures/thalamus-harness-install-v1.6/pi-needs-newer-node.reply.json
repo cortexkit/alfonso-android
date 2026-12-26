@@ -27,13 +27,11 @@
       {
         "can_install": false,
         "harness": "pi",
-        "label": "known_broken",
         "path": "/fixture/npm/bin/pi",
-        "reason": "Pi 1.5.2 is too old for CortexKit. It needs Pi 1.6.0 or newer.",
+        "reason": "Pi 1.11.0 needs Node.js 99.0.0 or newer, and this computer has Node.js 24.1.0.",
         "sign_ins": [],
         "source": "person",
-        "state": "needs_update",
-        "version": "1.5.2"
+        "state": "failed"
       }
     ]
   }

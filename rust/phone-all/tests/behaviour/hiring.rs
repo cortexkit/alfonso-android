@@ -1107,7 +1107,7 @@ fn hiring_checks_empty_models_until_the_program_is_ready_and_gives_it_time_to_fi
     assert_eq!(phone.feature.wake_at(), Some(at + 10_000));
 
     let ready = include_bytes!(
-        "../../../phone-programs/fixtures/thalamus-harness-install-v1.5/opencode-own-ready.reply.json"
+        "../../../phone-programs/fixtures/thalamus-harness-install-v1.6/opencode-own-ready.reply.json"
     );
     for (after, expected) in [
         (10_000, ModelsWhy::Pending),

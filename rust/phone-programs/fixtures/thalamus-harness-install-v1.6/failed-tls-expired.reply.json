@@ -3,12 +3,16 @@
     "harnesses": [
       {
         "can_install": true,
+        "connection": "tls_expired",
         "download_bytes": 4,
         "harness": "claude-code",
+        "reason": "artifact request failed: the server's certificate has expired or isn't valid yet",
+        "reason_code": "download_failed",
+        "received_bytes": 0,
         "sign_ins": [
           "oauth:anthropic"
         ],
-        "state": "not_installed"
+        "state": "failed"
       },
       {
         "can_install": true,
@@ -19,17 +23,10 @@
         "state": "not_installed"
       },
       {
-        "can_install": true,
-        "download_bytes": 145000000,
+        "can_install": false,
         "harness": "opencode",
-        "label": "known_broken",
-        "path": "/fixture/bin/opencode.exe",
-        "reason": "OpenCode 1.19.5 is too old for CortexKit. It needs OpenCode 2.",
         "sign_ins": [],
-        "source": "person",
-        "state": "needs_update",
-        "update_available": true,
-        "version": "1.19.5"
+        "state": "not_installed"
       },
       {
         "can_install": false,

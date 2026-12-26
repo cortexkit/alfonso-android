@@ -4,8 +4,9 @@ use std::{collections::BTreeSet, fs, path::Path};
 
 use crate::support::*;
 
-const INSTALL: &str = "thalamus-harness-install-v1.5";
+const INSTALL: &str = "thalamus-harness-install-v1.6";
 const PHONE: &str = "thalamus-harness-install-phone-v1.1";
+const SWITCHED_OFF: &str = "thalamus-harness-switched-off-v1";
 const NOT_INSTALLED: &str = "thalamus-harness-not-installed-v1.1/";
 
 fn sample(file: &str) -> Vec<u8> {
@@ -101,6 +102,7 @@ const STATUS: &[(&str, Program, &str)] = {
         ("status-ready", ClaudeCode, "Ready"),
         ("status-ready", Antigravity, "Ready"),
         ("status-no-list", ClaudeCode, "no install: NoList"),
+        ("status-list-expired", ClaudeCode, "no install: NoList"),
         (
             "explicit-missing",
             ClaudeCode,
@@ -182,10 +184,48 @@ const STATUS: &[(&str, Program, &str)] = {
             Pi,
             "broken 1.5.2: Pi 1.5.2 is too old for CortexKit. It needs Pi 1.6.0 or newer.",
         ),
+        (
+            "pi-changed-while-copied",
+            Pi,
+            "set up: failed Other: Pi was changed while CortexKit copied it, which an update does. Try again. | again",
+        ),
+        (
+            "pi-needs-newer-node",
+            Pi,
+            "set up: failed Other: Pi 1.11.0 needs Node.js 99.0.0 or newer, and this computer has Node.js 24.1.0. | again",
+        ),
     ]
 };
 
-const FAILED: [(&str, &str); 3] = [
+const FAILED: [(&str, &str); 10] = [
+    (
+        "failed-took-too-long",
+        "failed Other: --version did not finish within 120 seconds | again",
+    ),
+    (
+        "failed-tls-untrusted",
+        "failed Download: artifact request failed: this computer doesn't trust the server's certificate | again",
+    ),
+    (
+        "failed-tls-expired",
+        "failed Download: artifact request failed: the server's certificate has expired or isn't valid yet | again",
+    ),
+    (
+        "failed-tls-wrong-host",
+        "failed Download: artifact request failed: the server's certificate belongs to another address | again",
+    ),
+    (
+        "failed-proxy-unreachable",
+        "failed Download: artifact request failed: The proxy http://proxy.example:3128 from the environment variables didn't answer. | again",
+    ),
+    (
+        "failed-proxy-refused",
+        "failed Download: artifact request failed: The proxy http://proxy.example:3128 from the environment variables refused the connection to this server (403). | again",
+    ),
+    (
+        "failed-proxy-wants-sign-in",
+        "failed Download: artifact request failed: The proxy http://proxy.example:3128 from the environment variables wants a name and password. | again",
+    ),
     (
         "failed-disk-full",
         "failed DiskFull: cannot rewind artifact: No space left on device (os error 28) | again",
@@ -202,7 +242,8 @@ const FAILED: [(&str, &str); 3] = [
 
 /// What the computer has answered to a request for a program. The last three are answers to `harness.remove`: such a row
 /// doesn't say that anything has begun, so a reading has to decide.
-const ROWS: [(&str, &str); 13] = [
+const ROWS: [(&str, &str); 14] = [
+    ("failed-tls-untrusted-start", "runs, Starting"),
     ("download-start", "runs, Starting"),
     ("download-joined", "runs, Starting"),
     ("download-retry", "runs, Starting"),
@@ -218,7 +259,10 @@ const ROWS: [(&str, &str); 13] = [
     ("pi-install-kept", "set up: Ready"),
 ];
 
-const REFUSALS: [(&str, &str); 12] = [
+const REFUSALS: [(&str, &str); 15] = [
+    ("refusal-list-expired", "refused Other | again"),
+    ("refusal-clock-wrong", "refused Other | again"),
+    ("refusal-already-asking", "refused Busy | again"),
     ("opencode-refusal-update-required", "refused UpdateRequired"),
     ("refusal-busy", "refused Busy | again"),
     (
@@ -356,6 +400,36 @@ fn recorded_replies(folder: &str) -> BTreeSet<String> {
         .filter(|file| file.starts_with(folder))
         .filter_map(|file| Some(file.strip_suffix(".reply.json")?.to_owned()))
         .collect()
+}
+
+/// A program that the person has switched off in the computer's settings. Its row is read like any other one.
+#[test]
+fn a_program_that_is_switched_off_has_a_row_like_the_others() {
+    let folder = SWITCHED_OFF;
+    let mut seen = BTreeSet::new();
+    for (file, says) in [
+        ("ready", "Ready"),
+        ("installing", "runs, Starting"),
+        ("install", "runs, Starting"),
+        ("install-ready", "Ready"),
+        ("remove", "Asked"),
+        ("remove-ready", "Ready"),
+    ] {
+        let name = format!("{folder}/{file}");
+        let body = sample(&format!("{name}.reply.json"));
+        let params: Value =
+            serde_json::from_slice(&sample(&format!("{name}.params.json"))).unwrap();
+        let told = if params == json!({}) {
+            read(&body, Program::ClaudeCode)
+        } else {
+            let mut phone = pressed(Program::ClaudeCode, false);
+            phone.ended(answer(&body));
+            told(phone.sheet())
+        };
+        assert_eq!(told, says, "{file}");
+        seen.insert(name);
+    }
+    assert_eq!(seen, recorded_replies(folder));
 }
 
 /// The same handlers, asked by a phone. A phone gets what a program on the computer gets, and the ends of the check beside it.
