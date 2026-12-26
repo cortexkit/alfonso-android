@@ -1,0 +1,6 @@
+button “Back”  14,38 44x44
+heading “Check the harbour trail, Studio”  73.7,35.7 212.7x48.3
+    73.7,35.7 212.7x24.3 Check the harbour trail
+    156,60 48.3x24 Studio
+heading “This transcript can’t be opened from this phone.”  24,264 312x139.3
+    24,264 312x139.3 in 3 lines This transcript can’t be opened from this phone.

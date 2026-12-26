@@ -41,6 +41,8 @@ import io.cortexkit.alfonso.bridge.documents.Shape
 import io.cortexkit.alfonso.bridge.documents.Shows
 import io.cortexkit.alfonso.bridge.documents.Stored
 import io.cortexkit.alfonso.bridge.outbox.State
+import io.cortexkit.alfonso.bridge.outbox.ForNow
+import io.cortexkit.alfonso.bridge.outbox.WaitsFor
 import io.cortexkit.alfonso.bridge.outbox.To
 import io.cortexkit.alfonso.bridge.outbox.Why
 import io.cortexkit.alfonso.bridge.words.Written
@@ -63,6 +65,7 @@ import io.cortexkit.alfonso.ui.MenuItem
 import io.cortexkit.alfonso.ui.ProblemButton
 import io.cortexkit.alfonso.ui.ProblemCard
 import io.cortexkit.alfonso.ui.ProblemMark
+import io.cortexkit.alfonso.ui.TalkWait
 import io.cortexkit.alfonso.ui.Sender
 import io.cortexkit.alfonso.ui.Sign
 import io.cortexkit.alfonso.ui.Tone
@@ -123,20 +126,23 @@ internal fun CallOf(call: Call, isFirst: Boolean, known: InPieces) {
     val opens = call.call?.let { name -> { known.goes(ToChat.Step(name)) } }
     val dropped = if (call.dropped) say(R.string.chat_dropped) else null
     val card = call.card
-    if (card != null) return CardOf(card, call.form, isFirst, plainEnd(call), call.body, dropped, opens)
+    if (card != null) return CardOf(card, call.form, isFirst, plainEnd(call), call.body, dropped, opens, call.unanswered)
     WorkLine(
-        call.sign.shown(), if (call.code) exact(call.title) else own(call.title), call.detail.takeIf { it.isNotEmpty() }?.let(::own), plainEnd(call), hasLine = false, call.failed, call.code, call.cutMiddle, dropped,
+        call.sign.shown(), if (call.code) exact(call.title) else own(call.title), call.detail.takeIf { it.isNotEmpty() }?.let(::own), plainEnd(call), hasLine = false, call.failed && !call.unanswered, call.code, call.cutMiddle, dropped,
         belowOf(call.form, call.body?.plain()?.let(::own)), opens,
     )
 }
 
 /** What the end of the line says when the tool's maker leaves it to the app. */
 @Composable
-private fun plainEnd(call: Call): WorkEnd? = when (val state = call.state) {
-    CallState.Over -> call.took.takeIf { it.isNotEmpty() }?.let { WorkEnd.Said(own(it)) }
-    CallState.Runs, CallState.RunsBehind -> WorkEnd.Runs(say(StepWords.state(state) ?: return null), call.began)
-    is CallState.Changed -> WorkEnd.Lines(say(ChatWords.added(state.added)), say(ChatWords.removed(state.removed)))
-    is CallState.Ended -> WorkEnd.Said(own(state.remark.text), state.remark.tone.shown())
+private fun plainEnd(call: Call): WorkEnd? {
+    StepWords.unanswered(call)?.let { return WorkEnd.Said(say(it), Tone.Soft) }
+    return when (val state = call.state) {
+        CallState.Over -> call.took.takeIf { it.isNotEmpty() }?.let { WorkEnd.Said(own(it)) }
+        CallState.Runs, CallState.RunsBehind -> WorkEnd.Runs(say(StepWords.state(state) ?: return null), call.began)
+        is CallState.Changed -> WorkEnd.Lines(say(ChatWords.added(state.added)), say(ChatWords.removed(state.removed)))
+        is CallState.Ended -> WorkEnd.Said(own(state.remark.text), state.remark.tone.shown())
+    }
 }
 
 private fun belowOf(form: Form, words: Words?, isCode: Boolean = false): WorkBelow? = when (val below = form.below) {
@@ -147,8 +153,9 @@ private fun belowOf(form: Form, words: Words?, isCode: Boolean = false): WorkBel
 
 /** The row as the maker of the tool draws it, in the height that it has already. */
 @Composable
-private fun CardOf(card: RowCard, form: Form, isFirst: Boolean, plain: WorkEnd?, body: Written?, dropped: Words?, opens: (() -> Unit)?) = WorkLine(
-    card.sign.shown(), own(card.title), card.detail.takeIf { it.isNotEmpty() }?.let(::own), card.end?.let { endOf(it.parts) } ?: plain, hasLine = !isFirst, card.failed, cutsMiddle = card.cutMiddle, dropped = dropped,
+private fun CardOf(card: RowCard, form: Form, isFirst: Boolean, plain: WorkEnd?, body: Written?, dropped: Words?, opens: (() -> Unit)?, unanswered: Boolean) = WorkLine(
+    card.sign.shown(), own(card.title), card.detail.takeIf { it.isNotEmpty() }?.let(::own), card.end?.takeUnless { unanswered }?.let { endOf(it.parts) } ?: plain,
+    hasLine = !isFirst, card.failed && !unanswered, cutsMiddle = card.cutMiddle, dropped = dropped,
     below = belowOf(form, card.below?.let { parts -> linesOf(parts).takeIf { it.isNotEmpty() }?.joinToString("\n")?.let(::own) } ?: body?.plain()?.let(::own), card.below?.any(::isCode) == true), onTap = opens,
 )
 
@@ -224,13 +231,13 @@ internal fun QuestionOf(question: Question, known: InPieces) {
     val opens = question.id?.let { id -> { known.goes(ToChat.Question(QuestionId(id))) } }
     val words = own(question.question)
     // Of one that stands further down once more, the heading is the whole line, with the question.
-    if (question.isEarlier) return EarlierLine(Sign.Question, own(question.heading), opens)
+    if (question.isEarlier) return EarlierLine(Sign.Question, own(question.heading), opens, oneLine = true)
     val heading = question.heading.takeIf { it.isNotBlank() }?.let(::own)
     val marks = listOfNotNull(question.count?.let { CardMark(own(it)) })
     val stands = question.stands.takeIf { it.isNotBlank() }?.let(::own)
     if (question.waits == true) return InTalk { AskCard(words, opens, marks = marks, by = heading, end = stands) }
     val answers = question.answers.joinToString("\n") { (of, answer) -> if (of == null) answer else "$of\n$answer" }.takeIf { it.isNotBlank() }
-    InTalk { ClosedAskCard(words, answers?.let(::own), stands, isAnswered = answers != null, opens, heading) }
+    InTalk { ClosedAskCard(words, answers?.let(::own), stands, isAnswered = answers != null, opens, heading, quiet = true) }
 }
 
 @Composable
@@ -325,13 +332,22 @@ private fun inGrid(file: OneFile, looks: PictureShows?, known: InPieces): InGrid
 
 /** It waits for something and has done so for a while, or it has stopped. */
 internal fun hasProblem(says: Says): Boolean = when (says) {
-    is Says.Own -> says.own.takingBack == null && (says.own.state is State.Waiting || says.own.state is State.Stopped)
+    is Says.Own -> says.own.takingBack == null && !says.own.state.hasWaitStrip() && (says.own.state is State.Waiting || says.own.state is State.Stopped)
     is Says.Person -> !says.person.isTakenBack && (says.person.stands == Stands.Failed || says.person.stands == Stands.Unknown)
     else -> false
 }
 
+internal fun State.hasWaitStrip() = when (this) {
+    is State.Waiting -> when ((what as? WaitsFor.Refusal)?.by) {
+        ForNow.VaultNotOpen, is ForNow.Restoring, is ForNow.ReplyPaused -> true
+        else -> false
+    }
+    is State.Taken -> awaits?.withoutEnd != null
+    else -> false
+}
+
 @Composable
-internal fun ProblemOf(row: Row, known: InPieces) {
+internal fun ProblemOf(row: Row, known: InPieces, inStrip: Boolean = false) {
     val place = rememberMenuPlace()
     var isOpen by remember { mutableStateOf(false) }
     when (val says = row.says) {
@@ -339,7 +355,7 @@ internal fun ProblemOf(row: Row, known: InPieces) {
             val own = says.own
             val title = timed { now -> known.posts.state(own.state, toTheFonso, now)?.let { Timed(it.title, it.changesAt) } } ?: return
             val words = timed { now -> known.posts.state(own.state, toTheFonso, now)?.let { its -> its.text?.let { Timed(it, its.changesAt) } } }
-            ProblemMark(title, place) { isOpen = true }
+            if (inStrip) TalkWait(words ?: title, place) { isOpen = true } else ProblemMark(title, place) { isOpen = true }
             if (!isOpen) return
             val stopped = own.state as? State.Stopped
             fun does(what: OnMessage) = { known.does(OnChatPage.Message(own.id, what)) }
@@ -348,8 +364,8 @@ internal fun ProblemOf(row: Row, known: InPieces) {
                 if (offers.tryNow) ProblemButton(say(R.string.try_now), ButtonLook.Dark, does(OnMessage.TryNow)) else null,
                 if (offers.sendAgain) ProblemButton(say(R.string.offer_send_again), if (offers.tryNow) ButtonLook.Plain else ButtonLook.Dark, does(OnMessage.SendAgain)) else null,
                 if (own.offersModels) ProblemButton(say(R.string.offer_choose_model), ButtonLook.Plain) { known.goes(ToChat.Models) } else null,
-                if (offers.edit) ProblemButton(say(R.string.offer_edit), ButtonLook.Plain, does(OnMessage.Edit)) else null,
-                if (offers.delete) ProblemButton(say(R.string.delete), ButtonLook.DangerPlain, does(OnMessage.Delete)) else null,
+                if (offers.edit && (own.state !is State.Taken || known.offered.takesBackWaiting)) ProblemButton(say(R.string.offer_edit), ButtonLook.Plain, does(OnMessage.Edit)) else null,
+                if (offers.delete && (own.state !is State.Taken || known.offered.takesBackWaiting)) ProblemButton(say(R.string.delete), ButtonLook.DangerPlain, does(OnMessage.Delete)) else null,
             )
             ProblemCard(
                 title, words, buttons, place, { isOpen = false }, note = if (stopped?.why == Why.MayHaveArrived && offers.sendAgain) say(ChatWords.twoCopies(known.around.name)) else null,

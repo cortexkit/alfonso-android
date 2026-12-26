@@ -1,0 +1,17 @@
+button “Menu”  14,38 44x44
+button “Search”  204,38 48x44
+button “Needs you”, 3  252,38 48x44
+button “Chat detail”  300,38 48x44
+button “Juniper, Voice call, Juniper”  70.7,38 122.7x44
+    84.7,48.3 68.7x23.7 Juniper
+text “bullet, Length: 1.9 km, about 35 minutes with a pram / bullet, Ramp: 8 m at the lookout, with a rail”  30,88 300x5.3
+text “I’d mention the lower loop as an option for clear weather.”  30,105.3 300x121
+text “Good. Put it on the first page.”, You · 14:01  82.7,262.3 247.3x80.7
+text “Done. The first page shows the upper path, the ramp and the walking time.”, Juniper · 14:02  30,377 300x161.3
+text “Juniper is still asleep for everything else.”  16,556.3 328x99.3
+    16,556.3 328x99.3 in 2 lines Juniper is still asleep for everything else.
+button “Wake Juniper”  158.7,658.3 185.3x42.3
+    171.7,664.3 159.3x30.3 Wake Juniper
+button “More for Juniper”  12,746 44x44
+field “Message Juniper, ”  64,729.7 284x60.3
+    64,729.7 200x40.3 
