@@ -67,7 +67,7 @@ import io.cortexkit.alfonso.words.then
  * The page of a card whose yes is a signature. **Nothing on it comes from the card's own words,** because nobody has signed them: the sentences are
  * made of what is signed. Only what an automation says about itself stands here as well, apart from all else and under a heading of its own.
  */
-internal fun PageScope.signed(page: Page, signed: Signed, isExact: Boolean, turnsExact: () -> Unit, taps: Taps) {
+internal fun PageScope.signed(page: Page, signed: Signed, isExact: Boolean, turnsExact: () -> Unit, taps: Taps, end: String) {
     val facts = signed.facts
     item("question") { Question(page, signed, facts) }
     when (facts) {
@@ -80,6 +80,7 @@ internal fun PageScope.signed(page: Page, signed: Signed, isExact: Boolean, turn
         null -> Unit
     }
     if (facts != null) lengths(page, signed, facts, taps)
+    endsHere(end)
     signed.saysItself?.let { saysItself(it) }
 }
 

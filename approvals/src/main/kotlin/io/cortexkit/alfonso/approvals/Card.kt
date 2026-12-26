@@ -2,7 +2,9 @@ package io.cortexkit.alfonso.approvals
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -65,14 +67,17 @@ import io.cortexkit.alfonso.words.Line as Said
 /**
  * The page above its foot: the question, what it's about, what there is to choose and to read, and last what goes further than what was asked.
  *
+ * @param end the key of the last piece of what a yes allows. What goes further, and has a button of its own, comes after it.
+ *
  * Whatever a yes allows stands here unfolded. A part that isn't seen because it's closed would be one that nobody has allowed.
  */
 internal fun PageScope.approval(
     page: Page, text: OpenedText?, lines: List<Revealed>?, isExact: Boolean, turnsExact: () -> Unit, faces: (String) -> Face?, foot: Foot, taps: Taps,
+    end: String,
 ) {
     val what = page.what ?: return
     val signed = page.signed
-    if (signed != null) signed(page, signed, isExact, turnsExact, taps)
+    if (signed != null) signed(page, signed, isExact, turnsExact, taps, end)
     else {
         item("question") { Question(page, what) }
         what.command?.let { item("command") { ACommand(it) } }
@@ -90,10 +95,14 @@ internal fun PageScope.approval(
         labeled("preview", what.preview)
         what.dryRun?.let { trial(it) }
         what.source?.let { source(it) }
+        endsHere(end)
         page.programs?.let { programs(it, page, foot, taps) }
         dangerous(page, foot)
     }
 }
+
+/** Everything that a yes allows stands above this. */
+internal fun PageScope.endsHere(end: String) = item(end) { Spacer(Modifier.height(1.dp)) }
 
 internal val CardText.isSeen get() = text.isNotBlank()
 
