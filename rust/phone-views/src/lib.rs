@@ -131,6 +131,7 @@ pub use phone_board::{
     Bead, ChainEnd, ChainTarget, Item, Lane as BoardLane, Meta, OwnWords, Parked, Running, Target,
     WhichFonso, WorkKind,
 };
+pub use phone_details::{Card as WorkCard, Doing, WorkKey};
 pub use phone_merge::{
     ApprovalId, ApprovalKey, Badge, BoxId, Change, ComputerKey, FonsoId, Keyed, Millis, QuestionId,
     RoomId, SavedMemory,

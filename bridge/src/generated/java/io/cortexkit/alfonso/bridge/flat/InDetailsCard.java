@@ -41,23 +41,31 @@ public final class InDetailsCard extends Table {
   public int sessionsLength() { int o = __offset(12); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InDetailsSession.Vector sessionsVector() { return sessionsVector(new io.cortexkit.alfonso.bridge.flat.InDetailsSession.Vector()); }
   public io.cortexkit.alfonso.bridge.flat.InDetailsSession.Vector sessionsVector(io.cortexkit.alfonso.bridge.flat.InDetailsSession.Vector obj) { int o = __offset(12); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public String execution() { int o = __offset(14); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer executionAsByteBuffer() { return __vector_as_bytebuffer(14, 1); }
+  public ByteBuffer executionInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 14, 1); }
+  public boolean campaignStep() { int o = __offset(16); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createInDetailsCard(FlatBufferBuilder builder,
       int rowOffset,
       int requestOffset,
       int effortOffset,
       int transcriptOffset,
-      int sessionsOffset) {
-    builder.startTable(5);
+      int sessionsOffset,
+      int executionOffset,
+      boolean campaignStep) {
+    builder.startTable(7);
+    InDetailsCard.addExecution(builder, executionOffset);
     InDetailsCard.addSessions(builder, sessionsOffset);
     InDetailsCard.addTranscript(builder, transcriptOffset);
     InDetailsCard.addEffort(builder, effortOffset);
     InDetailsCard.addRequest(builder, requestOffset);
     InDetailsCard.addRow(builder, rowOffset);
+    InDetailsCard.addCampaignStep(builder, campaignStep);
     return InDetailsCard.endInDetailsCard(builder);
   }
 
-  public static void startInDetailsCard(FlatBufferBuilder builder) { builder.startTable(5); }
+  public static void startInDetailsCard(FlatBufferBuilder builder) { builder.startTable(7); }
   public static void addRow(FlatBufferBuilder builder, int rowOffset) { builder.addOffset(0, rowOffset, 0); }
   public static void addRequest(FlatBufferBuilder builder, int requestOffset) { builder.addOffset(1, requestOffset, 0); }
   public static void addEffort(FlatBufferBuilder builder, int effortOffset) { builder.addOffset(2, effortOffset, 0); }
@@ -65,6 +73,8 @@ public final class InDetailsCard extends Table {
   public static void addSessions(FlatBufferBuilder builder, int sessionsOffset) { builder.addOffset(4, sessionsOffset, 0); }
   public static int createSessionsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startSessionsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addExecution(FlatBufferBuilder builder, int executionOffset) { builder.addOffset(5, executionOffset, 0); }
+  public static void addCampaignStep(FlatBufferBuilder builder, boolean campaignStep) { builder.addBoolean(6, campaignStep, false); }
   public static int endInDetailsCard(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // row

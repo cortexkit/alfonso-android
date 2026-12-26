@@ -84,6 +84,10 @@ pub(crate) struct Page<R: Keyed, F> {
 }
 
 impl<R: Row, F: Clone + PartialEq> Page<R, F> {
+    pub(crate) fn facts(&self) -> &F {
+        &self.facts
+    }
+
     pub(crate) fn new(facts: F) -> Self {
         Self {
             now: Vec::new(),

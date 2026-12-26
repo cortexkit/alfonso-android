@@ -515,6 +515,20 @@ impl Views {
         self.open_rooms.whole()
     }
 
+    /// The work whose card is shown in this Fonso's details.
+    pub fn open_work(&self, fonso: &FonsoId) -> Option<&crate::WorkCard> {
+        self.details
+            .as_ref()
+            .filter(|page| &page.fonso == fonso)?
+            .open_work()
+    }
+
+    /// Where the current work card was read. A move can leave the old words on screen while the new computer is being asked.
+    pub fn computer_of_open_work(&self, fonso: &FonsoId) -> Option<ComputerKey> {
+        self.computer_of(fonso)
+            .filter(|computer| self.histories.still_reads_from(fonso, computer))
+    }
+
     /// Whether an open room needs another watch than the one it has, and whether it has a question.
     pub fn room_needs(&self, room: &RoomId) -> (bool, bool) {
         self.open_rooms.needs(room)

@@ -84,6 +84,8 @@ public final class InFeaturesPage extends Table {
   public io.cortexkit.alfonso.bridge.flat.InArtifactsPage page(io.cortexkit.alfonso.bridge.flat.InArtifactsPage obj) { int o = __offset(58); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InFeaturesMembersPage membersPage() { return membersPage(new io.cortexkit.alfonso.bridge.flat.InFeaturesMembersPage()); }
   public io.cortexkit.alfonso.bridge.flat.InFeaturesMembersPage membersPage(io.cortexkit.alfonso.bridge.flat.InFeaturesMembersPage obj) { int o = __offset(60); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesWorkerPage workerPage() { return workerPage(new io.cortexkit.alfonso.bridge.flat.InFeaturesWorkerPage()); }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesWorkerPage workerPage(io.cortexkit.alfonso.bridge.flat.InFeaturesWorkerPage obj) { int o = __offset(62); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInFeaturesPage(FlatBufferBuilder builder,
       int variant,
@@ -114,8 +116,10 @@ public final class InFeaturesPage extends Table {
       int recoveryPageOffset,
       int threadsPageOffset,
       int pageOffset,
-      int membersPageOffset) {
-    builder.startTable(29);
+      int membersPageOffset,
+      int workerPageOffset) {
+    builder.startTable(30);
+    InFeaturesPage.addWorkerPage(builder, workerPageOffset);
     InFeaturesPage.addMembersPage(builder, membersPageOffset);
     InFeaturesPage.addPage(builder, pageOffset);
     InFeaturesPage.addThreadsPage(builder, threadsPageOffset);
@@ -148,7 +152,7 @@ public final class InFeaturesPage extends Table {
     return InFeaturesPage.endInFeaturesPage(builder);
   }
 
-  public static void startInFeaturesPage(FlatBufferBuilder builder) { builder.startTable(29); }
+  public static void startInFeaturesPage(FlatBufferBuilder builder) { builder.startTable(30); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addProgramsPage(FlatBufferBuilder builder, int programsPageOffset) { builder.addOffset(1, programsPageOffset, 0); }
   public static void addRunPage(FlatBufferBuilder builder, int runPageOffset) { builder.addOffset(2, runPageOffset, 0); }
@@ -178,6 +182,7 @@ public final class InFeaturesPage extends Table {
   public static void addThreadsPage(FlatBufferBuilder builder, int threadsPageOffset) { builder.addOffset(26, threadsPageOffset, 0); }
   public static void addPage(FlatBufferBuilder builder, int pageOffset) { builder.addOffset(27, pageOffset, 0); }
   public static void addMembersPage(FlatBufferBuilder builder, int membersPageOffset) { builder.addOffset(28, membersPageOffset, 0); }
+  public static void addWorkerPage(FlatBufferBuilder builder, int workerPageOffset) { builder.addOffset(29, workerPageOffset, 0); }
   public static int endInFeaturesPage(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

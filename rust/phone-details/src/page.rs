@@ -106,6 +106,11 @@ impl Details {
             effort: work.worker.effort.clone(),
             transcript: row.transcript.clone(),
             sessions: work.sessions.clone(),
+            execution: work.controls_execution(),
+            campaign_step: work
+                .parent
+                .as_ref()
+                .is_some_and(|(key, _)| key.kind == WorkKind::Campaign),
             row,
         })
     }

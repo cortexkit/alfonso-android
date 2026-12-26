@@ -64,6 +64,16 @@ pub const WAKES_SLEEPING: &str = "wakes-sleeping/v1";
 /// Agent Coordination records when the person wrote the message.
 pub const PERSON_WROTE: &str = "person-wrote/v1";
 
+/// Agent Coordination offers controls for a worker's execution.
+pub const WORKER_CONTROL: &str = "worker-control/v1";
+
+/// Whether this session advertises worker control on the service that implements it.
+pub fn worker_control(words: &ServiceWords) -> bool {
+    words
+        .get(PREFRONTAL)
+        .is_some_and(|its| its.contains(WORKER_CONTROL))
+}
+
 /// Both services have to support waking from a message on this computer.
 pub fn wakes_sleeping(words: &ServiceWords) -> bool {
     let has = |service, word| words.get(service).is_some_and(|its| its.contains(word));

@@ -690,6 +690,10 @@ impl<T: Toy> World<T> {
                 None => Reach::Silent { last_answer: None },
             },
             offers: its.offers.clone(),
+            worker_control: its
+                .offers
+                .of(phone_wire::services::PREFRONTAL, "worker.control_state")
+                == crate::Offer::Yes,
             // It comes with the first word about what the computer offers, and so after the session itself.
             reviews_presence: its.offers != Offers::default()
                 && its.session.is_some_and(|session| session % 3 != 0),
@@ -761,6 +765,7 @@ impl<T: Toy> World<T> {
             told: self.told.clone(),
             service_rules: self.rules_now().map(Arc::new),
             open_room: self.toy.open_room(),
+            open_work: self.toy.open_work(),
         }
     }
 
@@ -1422,6 +1427,7 @@ impl<T: Toy> World<T> {
                 self.notes(format!("wants {room:?} read again: {mark}"));
                 self.toy.reads_the_room(&room, mark);
             }
+            Order::ReadsWork(fonso, work) => self.toy.reads_the_work(&fonso, &work),
             Order::GoTo(_)
             | Order::ResetIsRead(_)
             | Order::PermissionsMayDiffer(_)

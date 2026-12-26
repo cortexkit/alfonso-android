@@ -25,6 +25,8 @@ pub(crate) struct Work {
     pub worker: Worker,
     /// By what else its workers are known: their sessions and executions, also those that can't be opened.
     pub worker_names: Vec<Arc<str>>,
+    /// The last execution that worker controls can address, before checking whether the work has ended.
+    pub execution: Option<Arc<str>>,
     status: Option<Arc<str>>,
 }
 
@@ -74,6 +76,7 @@ impl Work {
             sessions,
             worker,
             worker_names: worker_names(from),
+            execution: last_execution(from),
             status: status.map(Into::into),
         })
     }
@@ -161,6 +164,13 @@ impl Work {
 
     pub(crate) fn can_open(&self) -> bool {
         self.worker.transcript.is_some() || self.sessions.iter().any(|one| one.transcript.is_some())
+    }
+
+    pub(crate) fn controls_execution(&self) -> Option<Arc<str>> {
+        if self.worker.ended.is_some() || self.status.as_deref().and_then(end_word).is_some() {
+            return None;
+        }
+        self.execution.clone()
     }
 }
 
@@ -274,4 +284,14 @@ fn worker_names(from: &Members<'_>) -> Vec<Arc<str>> {
         .flat_map(|run| ["executionId", "rawSession", "session"].map(|name| run.text(name)));
     let names = own.into_iter().chain(runs.flatten());
     names.map(Into::into).collect()
+}
+
+fn last_execution(from: &Members<'_>) -> Option<Arc<str>> {
+    let runs = from.list("executions")?;
+    runs.into_iter()
+        .rev()
+        .filter_map(Members::of)
+        .find_map(|run| run.text("executionId"))
+        .filter(|id| id.starts_with("bg_") && id.len() > 3)
+        .map(Into::into)
 }

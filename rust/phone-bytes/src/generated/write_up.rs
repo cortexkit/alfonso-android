@@ -2846,6 +2846,10 @@ pub(crate) fn in_features_input<'a>(
             args.variant = flat::InFeaturesInputVariant::Members;
             args.did = Some(in_members_did(to, its_did));
         }
+        phone_all::Input::Worker(its_on_worker) => {
+            args.variant = flat::InFeaturesInputVariant::Worker;
+            args.on_worker = Some(in_features_on_worker(to, its_on_worker));
+        }
         #[allow(unreachable_patterns)]
         _ => unreachable!("a feature that isn't in the app"),
     }
@@ -4370,6 +4374,38 @@ pub(crate) fn in_members_did<'a>(
         }
     }
     flat::InMembersDid::create(to, &args)
+}
+
+pub(crate) fn in_features_on_worker<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::worker::OnWorker,
+) -> WIPOffset<flat::InFeaturesOnWorker<'a>> {
+    let mut args = flat::InFeaturesOnWorkerArgs::default();
+    match from {
+        phone_all::worker::OnWorker::Press {
+            action: its_action,
+            mark: its_mark,
+        } => {
+            args.variant = flat::InFeaturesOnWorkerVariant::Press;
+            args.action = in_worker_action(its_action);
+            args.mark = *its_mark;
+        }
+        phone_all::worker::OnWorker::Dismiss => {
+            args.variant = flat::InFeaturesOnWorkerVariant::Dismiss;
+        }
+        phone_all::worker::OnWorker::Confirm {
+            mark: its_mark,
+            loss: its_loss,
+        } => {
+            args.variant = flat::InFeaturesOnWorkerVariant::Confirm;
+            args.mark = *its_mark;
+            args.loss = match its_loss {
+                Some(it) => Some(in_worker_loss(to, it)),
+                None => None,
+            };
+        }
+    }
+    flat::InFeaturesOnWorker::create(to, &args)
 }
 
 pub(crate) fn answer<'a>(

@@ -149,6 +149,7 @@ internal class OpenPages(
     private var openSearch: Needs.OfSearch? = null
     private var workToOpen: Pair<FonsoId, String>? = null
     private var wakeSetup: Pair<FonsoId, Needs.OfFeature>? = null
+    private var workerControls: Pair<FonsoId, Needs.OfFeature>? = null
 
     fun showsWork(fonso: FonsoId, id: String) {
         workToOpen = fonso to id
@@ -160,6 +161,19 @@ internal class OpenPages(
         val now = setup?.let { fonso to it }
         if (now == wakeSetup) return
         wakeSetup = now
+        last?.let { (where, chosen) -> brings(where, asked ?: chosen) }
+    }
+
+    /** The worker's page belongs to its work card, not to the details list under the card. */
+    fun holdsWorker(fonso: FonsoId, needs: Needs.OfFeature, isOpen: Boolean) {
+        val here = fonso to needs
+        if (isOpen) {
+            if (workerControls == here) return
+            workerControls = here
+        } else {
+            if (workerControls != here) return
+            workerControls = null
+        }
         last?.let { (where, chosen) -> brings(where, asked ?: chosen) }
     }
 
@@ -359,7 +373,8 @@ internal class OpenPages(
         val wake = wakeSetup?.takeIf { !isAll && it.first == fonso && pane == Pane.Chat && where.sheet == null && where.above.isEmpty() }?.second
         val home = atHome(pane, fonso.takeUnless { isAll }, where.sheet)
         val board = if (isDesk && !isAll && fonso != null) atHome(Pane.Board, fonso, null).filterIsInstance<Needs.OfFeature>() else emptyList()
-        val pages = listOf(home + board + listOfNotNull(wake)) + where.above.map(above)
+        val worker = workerControls?.takeIf { !isAll && it.first == fonso && pane == Pane.Details }?.second
+        val pages = listOf(home + board + listOfNotNull(wake, worker)) + where.above.map(above)
         val wanted = LinkedHashMap<Class<out Open>, Needs.OfFeature>()
         val ofBell = if (where.hasBell) inBell(where.notices) else emptyList()
         for (page in pages + listOf(ofBell)) for (one in page) if (one is Needs.OfFeature) wanted[one.open.javaClass] = one

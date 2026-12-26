@@ -208,6 +208,10 @@ data class Card(
     val transcript: Transcript?,
     /** The sessions that have worked on it, in the order of the computer. */
     val sessions: List<Session>,
+    /** The last execution that can be asked about, if this work has not ended. */
+    val execution: String?,
+    /** Whether this work is a step of a campaign. */
+    val campaignStep: Boolean,
 )
 
 /** The whole text with which a piece of work was given away. */

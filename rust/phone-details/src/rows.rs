@@ -238,6 +238,10 @@ pub struct Card {
     pub transcript: Option<Transcript>,
     /// The sessions that have worked on it, in the order of the computer.
     pub sessions: Vec<Session>,
+    /// The last execution that can be asked about, if this work has not ended.
+    pub execution: Option<Arc<str>>,
+    /// Whether this work is a step of a campaign.
+    pub campaign_step: bool,
 }
 
 /// The whole text with which a piece of work was given away.

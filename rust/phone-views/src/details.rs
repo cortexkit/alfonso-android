@@ -386,6 +386,14 @@ pub(crate) struct Histories {
 }
 
 impl Histories {
+    pub(crate) fn still_reads_from(&self, fonso: &FonsoId, computer: &ComputerKey) -> bool {
+        self.all.iter().any(|history| {
+            history.details.fonso() == fonso
+                && !history.has_moved
+                && history.from.as_ref() == Some(computer)
+        })
+    }
+
     fn find(&mut self, fonso: &FonsoId) -> Option<&mut History> {
         let mut all = self.all.iter_mut();
         all.find(|history| history.details.fonso() == fonso)
@@ -647,6 +655,10 @@ impl DetailsPage {
         self.work
             .change_facts(|facts| facts.shells_offered = offered);
         true
+    }
+
+    pub(crate) fn open_work(&self) -> Option<&Card> {
+        self.work.facts().card.as_deref()
     }
 
     /// Does what the person wants on the page. Gives what has to be asked for it.

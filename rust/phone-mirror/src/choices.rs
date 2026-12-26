@@ -546,6 +546,7 @@ const NAMES: &[(&str, &str)] = &[
     ("phone_all::OnRun::TextSize::0", "percent"),
     ("phone_all::SignInsAt::Access::1", "grant"),
     ("phone_all::shells::OnShells::Open::0", "command"),
+    ("phone_worker::Notice::Refused::0", "code"),
     ("phone_automations::GroupKey::Template::0", "template"),
     ("phone_all::OnSecrets::Types::2", "typed"),
     ("phone_core::OnApproval::Send::0", "tap"),

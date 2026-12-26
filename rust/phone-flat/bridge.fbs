@@ -3456,6 +3456,7 @@ enum InFeaturesPageVariant : ubyte {
   Threads,
   Artifacts,
   Members,
+  Worker,
 }
 
 enum InProgramsProgramVariant : ubyte {
@@ -6947,6 +6948,35 @@ enum InMembersRepairEndVariant : ubyte {
   NotKnown,
 }
 
+enum InWorkerState : ubyte {
+  Running,
+  Paused,
+  PausedByYou,
+  PausedByFonso,
+  WaitsForAccount,
+  Resuming,
+  Ended,
+  Unknown,
+}
+
+enum InWorkerAction : ubyte {
+  Pause,
+  Resume,
+  Cancel,
+}
+
+enum InWorkerNoticeVariant : ubyte {
+  Busy,
+  OnlyFonso,
+  PauseUnsupported,
+  NotFound,
+  OnlyLooks,
+  Campaign,
+  CampaignPaused,
+  Refused,
+  NoAnswer,
+}
+
 enum InFeaturesOpenVariant : ubyte {
   Programs,
   Run,
@@ -6976,6 +7006,7 @@ enum InFeaturesOpenVariant : ubyte {
   Threads,
   Artifacts,
   Members,
+  Worker,
 }
 
 enum InProgramsShownVariant : ubyte {
@@ -7543,6 +7574,7 @@ enum InFeaturesInputVariant : ubyte {
   Threads,
   Artifacts,
   Members,
+  Worker,
 }
 
 enum InFeaturesOnProgramsVariant : ubyte {
@@ -7921,6 +7953,12 @@ enum InMembersDidVariant : ubyte {
   End,
   Repair,
   Dismiss,
+}
+
+enum InFeaturesOnWorkerVariant : ubyte {
+  Press,
+  Dismiss,
+  Confirm,
 }
 
 enum AnswerVariant : ubyte {
@@ -9168,6 +9206,8 @@ table InDetailsCard {
   effort: string;
   transcript: InDetailsTranscript;
   sessions: [InDetailsSession];
+  execution: string;
+  campaign_step: bool;
 }
 
 table InDetailsWholeRequest {
@@ -13000,6 +13040,7 @@ table InFeaturesPage {
   threads_page: InFeaturesThreadsPage;
   page: InArtifactsPage;
   members_page: InFeaturesMembersPage;
+  worker_page: InFeaturesWorkerPage;
 }
 
 table InFeaturesProgramsPage {
@@ -18532,6 +18573,43 @@ table InFeaturesMembersComputer {
   reach: Reach (required);
 }
 
+table InFeaturesWorkerPage {
+  about: InFeaturesOpenWorker (required);
+  computer: ComputerName;
+  controls: InWorkerView (required);
+}
+
+table InFeaturesOpenWorker {
+  fonso: string (required);
+  work: InDetailsWorkKey (required);
+}
+
+table InWorkerView {
+  mark: ulong;
+  reserves: bool;
+  state: InWorkerState = null;
+  actions: [InWorkerAction];
+  sending: InWorkerAction = null;
+  question: InWorkerQuestion;
+  notice: InWorkerNotice;
+}
+
+table InWorkerQuestion {
+  loss: InWorkerLoss;
+  ready: bool;
+  mark: ulong;
+}
+
+table InWorkerLoss {
+  commits: uint;
+  uncommitted: bool;
+}
+
+table InWorkerNotice {
+  variant: InWorkerNoticeVariant;
+  code: string;
+}
+
 table InFeaturesOpen {
   variant: InFeaturesOpenVariant;
   open_programs: InFeaturesOpenPrograms;
@@ -18561,6 +18639,7 @@ table InFeaturesOpen {
   open_thread: InFeaturesOpenThread;
   open_artifacts: InFeaturesOpenArtifacts;
   open: InMembersOpen;
+  open_worker: InFeaturesOpenWorker;
 }
 
 table InFeaturesOpenPrograms {
@@ -19420,6 +19499,7 @@ table InFeaturesInput {
   on_thread: InThreadsOnThread;
   on_artifacts: InFeaturesOnArtifacts;
   did: InMembersDid;
+  on_worker: InFeaturesOnWorker;
 }
 
 table InFeaturesOnPrograms {
@@ -19722,6 +19802,13 @@ table InMembersDid {
   computer: string;
   look: InMembersLook;
   send_id: string;
+}
+
+table InFeaturesOnWorker {
+  variant: InFeaturesOnWorkerVariant;
+  action: InWorkerAction;
+  mark: ulong;
+  loss: InWorkerLoss;
 }
 
 table Answer {

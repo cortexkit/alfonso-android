@@ -31,6 +31,7 @@ mod player;
 #[cfg(feature = "test-world")]
 mod test_world;
 mod track;
+mod worker;
 mod world;
 
 pub use computer::NoAnswer;

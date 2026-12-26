@@ -40135,10 +40135,10 @@ impl flatbuffers::SimpleToVerifyInSlice for OfFeatureVariant {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_IN_FEATURES_PAGE_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_IN_FEATURES_PAGE_VARIANT: u8 = 27;
+pub const ENUM_MAX_IN_FEATURES_PAGE_VARIANT: u8 = 28;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_IN_FEATURES_PAGE_VARIANT: [InFeaturesPageVariant; 28] = [
+pub const ENUM_VALUES_IN_FEATURES_PAGE_VARIANT: [InFeaturesPageVariant; 29] = [
   InFeaturesPageVariant::Programs,
   InFeaturesPageVariant::Run,
   InFeaturesPageVariant::Budgets,
@@ -40167,6 +40167,7 @@ pub const ENUM_VALUES_IN_FEATURES_PAGE_VARIANT: [InFeaturesPageVariant; 28] = [
   InFeaturesPageVariant::Threads,
   InFeaturesPageVariant::Artifacts,
   InFeaturesPageVariant::Members,
+  InFeaturesPageVariant::Worker,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -40202,9 +40203,10 @@ impl InFeaturesPageVariant {
   pub const Threads: Self = Self(25);
   pub const Artifacts: Self = Self(26);
   pub const Members: Self = Self(27);
+  pub const Worker: Self = Self(28);
 
   pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 27;
+  pub const ENUM_MAX: u8 = 28;
   pub const ENUM_VALUES: &'static [Self] = &[
     Self::Programs,
     Self::Run,
@@ -40234,6 +40236,7 @@ impl InFeaturesPageVariant {
     Self::Threads,
     Self::Artifacts,
     Self::Members,
+    Self::Worker,
   ];
   /// Returns the variant's name or "" if unknown.
   pub fn variant_name(self) -> Option<&'static str> {
@@ -40266,6 +40269,7 @@ impl InFeaturesPageVariant {
       Self::Threads => Some("Threads"),
       Self::Artifacts => Some("Artifacts"),
       Self::Members => Some("Members"),
+      Self::Worker => Some("Worker"),
       _ => None,
     }
   }
@@ -82488,12 +82492,323 @@ impl<'a> flatbuffers::Verifiable for InMembersRepairEndVariant {
 
 impl flatbuffers::SimpleToVerifyInSlice for InMembersRepairEndVariant {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MIN_IN_FEATURES_OPEN_VARIANT: u8 = 0;
+pub const ENUM_MIN_IN_WORKER_STATE: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_IN_FEATURES_OPEN_VARIANT: u8 = 27;
+pub const ENUM_MAX_IN_WORKER_STATE: u8 = 7;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_IN_FEATURES_OPEN_VARIANT: [InFeaturesOpenVariant; 28] = [
+pub const ENUM_VALUES_IN_WORKER_STATE: [InWorkerState; 8] = [
+  InWorkerState::Running,
+  InWorkerState::Paused,
+  InWorkerState::PausedByYou,
+  InWorkerState::PausedByFonso,
+  InWorkerState::WaitsForAccount,
+  InWorkerState::Resuming,
+  InWorkerState::Ended,
+  InWorkerState::Unknown,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct InWorkerState(pub u8);
+#[allow(non_upper_case_globals)]
+impl InWorkerState {
+  pub const Running: Self = Self(0);
+  pub const Paused: Self = Self(1);
+  pub const PausedByYou: Self = Self(2);
+  pub const PausedByFonso: Self = Self(3);
+  pub const WaitsForAccount: Self = Self(4);
+  pub const Resuming: Self = Self(5);
+  pub const Ended: Self = Self(6);
+  pub const Unknown: Self = Self(7);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 7;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::Running,
+    Self::Paused,
+    Self::PausedByYou,
+    Self::PausedByFonso,
+    Self::WaitsForAccount,
+    Self::Resuming,
+    Self::Ended,
+    Self::Unknown,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::Running => Some("Running"),
+      Self::Paused => Some("Paused"),
+      Self::PausedByYou => Some("PausedByYou"),
+      Self::PausedByFonso => Some("PausedByFonso"),
+      Self::WaitsForAccount => Some("WaitsForAccount"),
+      Self::Resuming => Some("Resuming"),
+      Self::Ended => Some("Ended"),
+      Self::Unknown => Some("Unknown"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for InWorkerState {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for InWorkerState {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for InWorkerState {
+    type Output = InWorkerState;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for InWorkerState {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for InWorkerState {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for InWorkerState {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_IN_WORKER_ACTION: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_IN_WORKER_ACTION: u8 = 2;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_IN_WORKER_ACTION: [InWorkerAction; 3] = [
+  InWorkerAction::Pause,
+  InWorkerAction::Resume,
+  InWorkerAction::Cancel,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct InWorkerAction(pub u8);
+#[allow(non_upper_case_globals)]
+impl InWorkerAction {
+  pub const Pause: Self = Self(0);
+  pub const Resume: Self = Self(1);
+  pub const Cancel: Self = Self(2);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 2;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::Pause,
+    Self::Resume,
+    Self::Cancel,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::Pause => Some("Pause"),
+      Self::Resume => Some("Resume"),
+      Self::Cancel => Some("Cancel"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for InWorkerAction {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for InWorkerAction {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for InWorkerAction {
+    type Output = InWorkerAction;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for InWorkerAction {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for InWorkerAction {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for InWorkerAction {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_IN_WORKER_NOTICE_VARIANT: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_IN_WORKER_NOTICE_VARIANT: u8 = 8;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_IN_WORKER_NOTICE_VARIANT: [InWorkerNoticeVariant; 9] = [
+  InWorkerNoticeVariant::Busy,
+  InWorkerNoticeVariant::OnlyFonso,
+  InWorkerNoticeVariant::PauseUnsupported,
+  InWorkerNoticeVariant::NotFound,
+  InWorkerNoticeVariant::OnlyLooks,
+  InWorkerNoticeVariant::Campaign,
+  InWorkerNoticeVariant::CampaignPaused,
+  InWorkerNoticeVariant::Refused,
+  InWorkerNoticeVariant::NoAnswer,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct InWorkerNoticeVariant(pub u8);
+#[allow(non_upper_case_globals)]
+impl InWorkerNoticeVariant {
+  pub const Busy: Self = Self(0);
+  pub const OnlyFonso: Self = Self(1);
+  pub const PauseUnsupported: Self = Self(2);
+  pub const NotFound: Self = Self(3);
+  pub const OnlyLooks: Self = Self(4);
+  pub const Campaign: Self = Self(5);
+  pub const CampaignPaused: Self = Self(6);
+  pub const Refused: Self = Self(7);
+  pub const NoAnswer: Self = Self(8);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 8;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::Busy,
+    Self::OnlyFonso,
+    Self::PauseUnsupported,
+    Self::NotFound,
+    Self::OnlyLooks,
+    Self::Campaign,
+    Self::CampaignPaused,
+    Self::Refused,
+    Self::NoAnswer,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::Busy => Some("Busy"),
+      Self::OnlyFonso => Some("OnlyFonso"),
+      Self::PauseUnsupported => Some("PauseUnsupported"),
+      Self::NotFound => Some("NotFound"),
+      Self::OnlyLooks => Some("OnlyLooks"),
+      Self::Campaign => Some("Campaign"),
+      Self::CampaignPaused => Some("CampaignPaused"),
+      Self::Refused => Some("Refused"),
+      Self::NoAnswer => Some("NoAnswer"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for InWorkerNoticeVariant {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for InWorkerNoticeVariant {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for InWorkerNoticeVariant {
+    type Output = InWorkerNoticeVariant;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for InWorkerNoticeVariant {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for InWorkerNoticeVariant {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for InWorkerNoticeVariant {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_IN_FEATURES_OPEN_VARIANT: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_IN_FEATURES_OPEN_VARIANT: u8 = 28;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_IN_FEATURES_OPEN_VARIANT: [InFeaturesOpenVariant; 29] = [
   InFeaturesOpenVariant::Programs,
   InFeaturesOpenVariant::Run,
   InFeaturesOpenVariant::Budgets,
@@ -82522,6 +82837,7 @@ pub const ENUM_VALUES_IN_FEATURES_OPEN_VARIANT: [InFeaturesOpenVariant; 28] = [
   InFeaturesOpenVariant::Threads,
   InFeaturesOpenVariant::Artifacts,
   InFeaturesOpenVariant::Members,
+  InFeaturesOpenVariant::Worker,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -82557,9 +82873,10 @@ impl InFeaturesOpenVariant {
   pub const Threads: Self = Self(25);
   pub const Artifacts: Self = Self(26);
   pub const Members: Self = Self(27);
+  pub const Worker: Self = Self(28);
 
   pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 27;
+  pub const ENUM_MAX: u8 = 28;
   pub const ENUM_VALUES: &'static [Self] = &[
     Self::Programs,
     Self::Run,
@@ -82589,6 +82906,7 @@ impl InFeaturesOpenVariant {
     Self::Threads,
     Self::Artifacts,
     Self::Members,
+    Self::Worker,
   ];
   /// Returns the variant's name or "" if unknown.
   pub fn variant_name(self) -> Option<&'static str> {
@@ -82621,6 +82939,7 @@ impl InFeaturesOpenVariant {
       Self::Threads => Some("Threads"),
       Self::Artifacts => Some("Artifacts"),
       Self::Members => Some("Members"),
+      Self::Worker => Some("Worker"),
       _ => None,
     }
   }
@@ -88918,10 +89237,10 @@ impl flatbuffers::SimpleToVerifyInSlice for OnFeatureVariant {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_IN_FEATURES_INPUT_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_IN_FEATURES_INPUT_VARIANT: u8 = 27;
+pub const ENUM_MAX_IN_FEATURES_INPUT_VARIANT: u8 = 28;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_IN_FEATURES_INPUT_VARIANT: [InFeaturesInputVariant; 28] = [
+pub const ENUM_VALUES_IN_FEATURES_INPUT_VARIANT: [InFeaturesInputVariant; 29] = [
   InFeaturesInputVariant::Programs,
   InFeaturesInputVariant::Run,
   InFeaturesInputVariant::Budgets,
@@ -88950,6 +89269,7 @@ pub const ENUM_VALUES_IN_FEATURES_INPUT_VARIANT: [InFeaturesInputVariant; 28] = 
   InFeaturesInputVariant::Threads,
   InFeaturesInputVariant::Artifacts,
   InFeaturesInputVariant::Members,
+  InFeaturesInputVariant::Worker,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -88985,9 +89305,10 @@ impl InFeaturesInputVariant {
   pub const Threads: Self = Self(25);
   pub const Artifacts: Self = Self(26);
   pub const Members: Self = Self(27);
+  pub const Worker: Self = Self(28);
 
   pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 27;
+  pub const ENUM_MAX: u8 = 28;
   pub const ENUM_VALUES: &'static [Self] = &[
     Self::Programs,
     Self::Run,
@@ -89017,6 +89338,7 @@ impl InFeaturesInputVariant {
     Self::Threads,
     Self::Artifacts,
     Self::Members,
+    Self::Worker,
   ];
   /// Returns the variant's name or "" if unknown.
   pub fn variant_name(self) -> Option<&'static str> {
@@ -89049,6 +89371,7 @@ impl InFeaturesInputVariant {
       Self::Threads => Some("Threads"),
       Self::Artifacts => Some("Artifacts"),
       Self::Members => Some("Members"),
+      Self::Worker => Some("Worker"),
       _ => None,
     }
   }
@@ -92956,6 +93279,95 @@ impl<'a> flatbuffers::Verifiable for InMembersDidVariant {
 }
 
 impl flatbuffers::SimpleToVerifyInSlice for InMembersDidVariant {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_IN_FEATURES_ON_WORKER_VARIANT: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_IN_FEATURES_ON_WORKER_VARIANT: u8 = 2;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_IN_FEATURES_ON_WORKER_VARIANT: [InFeaturesOnWorkerVariant; 3] = [
+  InFeaturesOnWorkerVariant::Press,
+  InFeaturesOnWorkerVariant::Dismiss,
+  InFeaturesOnWorkerVariant::Confirm,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct InFeaturesOnWorkerVariant(pub u8);
+#[allow(non_upper_case_globals)]
+impl InFeaturesOnWorkerVariant {
+  pub const Press: Self = Self(0);
+  pub const Dismiss: Self = Self(1);
+  pub const Confirm: Self = Self(2);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 2;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::Press,
+    Self::Dismiss,
+    Self::Confirm,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::Press => Some("Press"),
+      Self::Dismiss => Some("Dismiss"),
+      Self::Confirm => Some("Confirm"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for InFeaturesOnWorkerVariant {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for InFeaturesOnWorkerVariant {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for InFeaturesOnWorkerVariant {
+    type Output = InFeaturesOnWorkerVariant;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for InFeaturesOnWorkerVariant {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for InFeaturesOnWorkerVariant {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for InFeaturesOnWorkerVariant {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_ANSWER_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
@@ -117792,6 +118204,8 @@ impl<'a> InDetailsCard<'a> {
   pub const VT_EFFORT: flatbuffers::VOffsetT = 8;
   pub const VT_TRANSCRIPT: flatbuffers::VOffsetT = 10;
   pub const VT_SESSIONS: flatbuffers::VOffsetT = 12;
+  pub const VT_EXECUTION: flatbuffers::VOffsetT = 14;
+  pub const VT_CAMPAIGN_STEP: flatbuffers::VOffsetT = 16;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -117803,11 +118217,13 @@ impl<'a> InDetailsCard<'a> {
     args: &'args InDetailsCardArgs<'args>
   ) -> flatbuffers::WIPOffset<InDetailsCard<'bldr>> {
     let mut builder = InDetailsCardBuilder::new(_fbb);
+    if let Some(x) = args.execution { builder.add_execution(x); }
     if let Some(x) = args.sessions { builder.add_sessions(x); }
     if let Some(x) = args.transcript { builder.add_transcript(x); }
     if let Some(x) = args.effort { builder.add_effort(x); }
     if let Some(x) = args.request { builder.add_request(x); }
     if let Some(x) = args.row { builder.add_row(x); }
+    builder.add_campaign_step(args.campaign_step);
     builder.finish()
   }
 
@@ -117847,6 +118263,20 @@ impl<'a> InDetailsCard<'a> {
     // which contains a valid value in this slot
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InDetailsSession>>>>(InDetailsCard::VT_SESSIONS, None)}
   }
+  #[inline]
+  pub fn execution(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InDetailsCard::VT_EXECUTION, None)}
+  }
+  #[inline]
+  pub fn campaign_step(&self) -> bool {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(InDetailsCard::VT_CAMPAIGN_STEP, Some(false)).unwrap()}
+  }
 }
 
 impl flatbuffers::Verifiable for InDetailsCard<'_> {
@@ -117861,6 +118291,8 @@ impl flatbuffers::Verifiable for InDetailsCard<'_> {
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("effort", Self::VT_EFFORT, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InDetailsTranscript>>("transcript", Self::VT_TRANSCRIPT, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InDetailsSession>>>>("sessions", Self::VT_SESSIONS, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("execution", Self::VT_EXECUTION, false)?
+     .visit_field::<bool>("campaign_step", Self::VT_CAMPAIGN_STEP, false)?
      .finish();
     Ok(())
   }
@@ -117871,6 +118303,8 @@ pub struct InDetailsCardArgs<'a> {
     pub effort: Option<flatbuffers::WIPOffset<&'a str>>,
     pub transcript: Option<flatbuffers::WIPOffset<InDetailsTranscript<'a>>>,
     pub sessions: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InDetailsSession<'a>>>>>,
+    pub execution: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub campaign_step: bool,
 }
 impl<'a> Default for InDetailsCardArgs<'a> {
   #[inline]
@@ -117881,6 +118315,8 @@ impl<'a> Default for InDetailsCardArgs<'a> {
       effort: None,
       transcript: None,
       sessions: None,
+      execution: None,
+      campaign_step: false,
     }
   }
 }
@@ -117911,6 +118347,14 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InDetailsCardBuilder<'a, 'b, A>
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InDetailsCard::VT_SESSIONS, sessions);
   }
   #[inline]
+  pub fn add_execution(&mut self, execution: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InDetailsCard::VT_EXECUTION, execution);
+  }
+  #[inline]
+  pub fn add_campaign_step(&mut self, campaign_step: bool) {
+    self.fbb_.push_slot::<bool>(InDetailsCard::VT_CAMPAIGN_STEP, campaign_step, false);
+  }
+  #[inline]
   pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InDetailsCardBuilder<'a, 'b, A> {
     let start = _fbb.start_table();
     InDetailsCardBuilder {
@@ -117935,6 +118379,8 @@ impl core::fmt::Debug for InDetailsCard<'_> {
       ds.field("effort", &self.effort());
       ds.field("transcript", &self.transcript());
       ds.field("sessions", &self.sessions());
+      ds.field("execution", &self.execution());
+      ds.field("campaign_step", &self.campaign_step());
       ds.finish()
   }
 }
@@ -197392,6 +197838,7 @@ impl<'a> InFeaturesPage<'a> {
   pub const VT_THREADS_PAGE: flatbuffers::VOffsetT = 56;
   pub const VT_PAGE: flatbuffers::VOffsetT = 58;
   pub const VT_MEMBERS_PAGE: flatbuffers::VOffsetT = 60;
+  pub const VT_WORKER_PAGE: flatbuffers::VOffsetT = 62;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -197403,6 +197850,7 @@ impl<'a> InFeaturesPage<'a> {
     args: &'args InFeaturesPageArgs<'args>
   ) -> flatbuffers::WIPOffset<InFeaturesPage<'bldr>> {
     let mut builder = InFeaturesPageBuilder::new(_fbb);
+    if let Some(x) = args.worker_page { builder.add_worker_page(x); }
     if let Some(x) = args.members_page { builder.add_members_page(x); }
     if let Some(x) = args.page { builder.add_page(x); }
     if let Some(x) = args.threads_page { builder.add_threads_page(x); }
@@ -197639,6 +198087,13 @@ impl<'a> InFeaturesPage<'a> {
     // which contains a valid value in this slot
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InFeaturesMembersPage>>(InFeaturesPage::VT_MEMBERS_PAGE, None)}
   }
+  #[inline]
+  pub fn worker_page(&self) -> Option<InFeaturesWorkerPage<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InFeaturesWorkerPage>>(InFeaturesPage::VT_WORKER_PAGE, None)}
+  }
 }
 
 impl flatbuffers::Verifiable for InFeaturesPage<'_> {
@@ -197677,6 +198132,7 @@ impl flatbuffers::Verifiable for InFeaturesPage<'_> {
      .visit_field::<flatbuffers::ForwardsUOffset<InFeaturesThreadsPage>>("threads_page", Self::VT_THREADS_PAGE, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InArtifactsPage>>("page", Self::VT_PAGE, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InFeaturesMembersPage>>("members_page", Self::VT_MEMBERS_PAGE, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InFeaturesWorkerPage>>("worker_page", Self::VT_WORKER_PAGE, false)?
      .finish();
     Ok(())
   }
@@ -197711,6 +198167,7 @@ pub struct InFeaturesPageArgs<'a> {
     pub threads_page: Option<flatbuffers::WIPOffset<InFeaturesThreadsPage<'a>>>,
     pub page: Option<flatbuffers::WIPOffset<InArtifactsPage<'a>>>,
     pub members_page: Option<flatbuffers::WIPOffset<InFeaturesMembersPage<'a>>>,
+    pub worker_page: Option<flatbuffers::WIPOffset<InFeaturesWorkerPage<'a>>>,
 }
 impl<'a> Default for InFeaturesPageArgs<'a> {
   #[inline]
@@ -197745,6 +198202,7 @@ impl<'a> Default for InFeaturesPageArgs<'a> {
       threads_page: None,
       page: None,
       members_page: None,
+      worker_page: None,
     }
   }
 }
@@ -197871,6 +198329,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InFeaturesPageBuilder<'a, 'b, A
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InFeaturesMembersPage>>(InFeaturesPage::VT_MEMBERS_PAGE, members_page);
   }
   #[inline]
+  pub fn add_worker_page(&mut self, worker_page: flatbuffers::WIPOffset<InFeaturesWorkerPage<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InFeaturesWorkerPage>>(InFeaturesPage::VT_WORKER_PAGE, worker_page);
+  }
+  #[inline]
   pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InFeaturesPageBuilder<'a, 'b, A> {
     let start = _fbb.start_table();
     InFeaturesPageBuilder {
@@ -197917,6 +198379,7 @@ impl core::fmt::Debug for InFeaturesPage<'_> {
       ds.field("threads_page", &self.threads_page());
       ds.field("page", &self.page());
       ds.field("members_page", &self.members_page());
+      ds.field("worker_page", &self.worker_page());
       ds.finish()
   }
 }
@@ -314496,6 +314959,813 @@ impl core::fmt::Debug for InFeaturesMembersComputer<'_> {
       ds.finish()
   }
 }
+pub enum InFeaturesWorkerPageOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InFeaturesWorkerPage<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InFeaturesWorkerPage<'a> {
+  type Inner = InFeaturesWorkerPage<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InFeaturesWorkerPage<'a> {
+  pub const VT_ABOUT: flatbuffers::VOffsetT = 4;
+  pub const VT_COMPUTER: flatbuffers::VOffsetT = 6;
+  pub const VT_CONTROLS: flatbuffers::VOffsetT = 8;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InFeaturesWorkerPage { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InFeaturesWorkerPageArgs<'args>
+  ) -> flatbuffers::WIPOffset<InFeaturesWorkerPage<'bldr>> {
+    let mut builder = InFeaturesWorkerPageBuilder::new(_fbb);
+    if let Some(x) = args.controls { builder.add_controls(x); }
+    if let Some(x) = args.computer { builder.add_computer(x); }
+    if let Some(x) = args.about { builder.add_about(x); }
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn about(&self) -> InFeaturesOpenWorker<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InFeaturesOpenWorker>>(InFeaturesWorkerPage::VT_ABOUT, None).unwrap()}
+  }
+  #[inline]
+  pub fn computer(&self) -> Option<ComputerName<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<ComputerName>>(InFeaturesWorkerPage::VT_COMPUTER, None)}
+  }
+  #[inline]
+  pub fn controls(&self) -> InWorkerView<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InWorkerView>>(InFeaturesWorkerPage::VT_CONTROLS, None).unwrap()}
+  }
+}
+
+impl flatbuffers::Verifiable for InFeaturesWorkerPage<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InFeaturesOpenWorker>>("about", Self::VT_ABOUT, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<ComputerName>>("computer", Self::VT_COMPUTER, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InWorkerView>>("controls", Self::VT_CONTROLS, true)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InFeaturesWorkerPageArgs<'a> {
+    pub about: Option<flatbuffers::WIPOffset<InFeaturesOpenWorker<'a>>>,
+    pub computer: Option<flatbuffers::WIPOffset<ComputerName<'a>>>,
+    pub controls: Option<flatbuffers::WIPOffset<InWorkerView<'a>>>,
+}
+impl<'a> Default for InFeaturesWorkerPageArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InFeaturesWorkerPageArgs {
+      about: None, // required field
+      computer: None,
+      controls: None, // required field
+    }
+  }
+}
+
+pub struct InFeaturesWorkerPageBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InFeaturesWorkerPageBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_about(&mut self, about: flatbuffers::WIPOffset<InFeaturesOpenWorker<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InFeaturesOpenWorker>>(InFeaturesWorkerPage::VT_ABOUT, about);
+  }
+  #[inline]
+  pub fn add_computer(&mut self, computer: flatbuffers::WIPOffset<ComputerName<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<ComputerName>>(InFeaturesWorkerPage::VT_COMPUTER, computer);
+  }
+  #[inline]
+  pub fn add_controls(&mut self, controls: flatbuffers::WIPOffset<InWorkerView<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InWorkerView>>(InFeaturesWorkerPage::VT_CONTROLS, controls);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InFeaturesWorkerPageBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InFeaturesWorkerPageBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InFeaturesWorkerPage<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, InFeaturesWorkerPage::VT_ABOUT,"about");
+    self.fbb_.required(o, InFeaturesWorkerPage::VT_CONTROLS,"controls");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InFeaturesWorkerPage<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InFeaturesWorkerPage");
+      ds.field("about", &self.about());
+      ds.field("computer", &self.computer());
+      ds.field("controls", &self.controls());
+      ds.finish()
+  }
+}
+pub enum InFeaturesOpenWorkerOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InFeaturesOpenWorker<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InFeaturesOpenWorker<'a> {
+  type Inner = InFeaturesOpenWorker<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InFeaturesOpenWorker<'a> {
+  pub const VT_FONSO: flatbuffers::VOffsetT = 4;
+  pub const VT_WORK: flatbuffers::VOffsetT = 6;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InFeaturesOpenWorker { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InFeaturesOpenWorkerArgs<'args>
+  ) -> flatbuffers::WIPOffset<InFeaturesOpenWorker<'bldr>> {
+    let mut builder = InFeaturesOpenWorkerBuilder::new(_fbb);
+    if let Some(x) = args.work { builder.add_work(x); }
+    if let Some(x) = args.fonso { builder.add_fonso(x); }
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn fonso(&self) -> &'a str {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InFeaturesOpenWorker::VT_FONSO, None).unwrap()}
+  }
+  #[inline]
+  pub fn work(&self) -> InDetailsWorkKey<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InDetailsWorkKey>>(InFeaturesOpenWorker::VT_WORK, None).unwrap()}
+  }
+}
+
+impl flatbuffers::Verifiable for InFeaturesOpenWorker<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("fonso", Self::VT_FONSO, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InDetailsWorkKey>>("work", Self::VT_WORK, true)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InFeaturesOpenWorkerArgs<'a> {
+    pub fonso: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub work: Option<flatbuffers::WIPOffset<InDetailsWorkKey<'a>>>,
+}
+impl<'a> Default for InFeaturesOpenWorkerArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InFeaturesOpenWorkerArgs {
+      fonso: None, // required field
+      work: None, // required field
+    }
+  }
+}
+
+pub struct InFeaturesOpenWorkerBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InFeaturesOpenWorkerBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_fonso(&mut self, fonso: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InFeaturesOpenWorker::VT_FONSO, fonso);
+  }
+  #[inline]
+  pub fn add_work(&mut self, work: flatbuffers::WIPOffset<InDetailsWorkKey<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InDetailsWorkKey>>(InFeaturesOpenWorker::VT_WORK, work);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InFeaturesOpenWorkerBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InFeaturesOpenWorkerBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InFeaturesOpenWorker<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, InFeaturesOpenWorker::VT_FONSO,"fonso");
+    self.fbb_.required(o, InFeaturesOpenWorker::VT_WORK,"work");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InFeaturesOpenWorker<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InFeaturesOpenWorker");
+      ds.field("fonso", &self.fonso());
+      ds.field("work", &self.work());
+      ds.finish()
+  }
+}
+pub enum InWorkerViewOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InWorkerView<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InWorkerView<'a> {
+  type Inner = InWorkerView<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InWorkerView<'a> {
+  pub const VT_MARK: flatbuffers::VOffsetT = 4;
+  pub const VT_RESERVES: flatbuffers::VOffsetT = 6;
+  pub const VT_STATE: flatbuffers::VOffsetT = 8;
+  pub const VT_ACTIONS: flatbuffers::VOffsetT = 10;
+  pub const VT_SENDING: flatbuffers::VOffsetT = 12;
+  pub const VT_QUESTION: flatbuffers::VOffsetT = 14;
+  pub const VT_NOTICE: flatbuffers::VOffsetT = 16;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InWorkerView { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InWorkerViewArgs<'args>
+  ) -> flatbuffers::WIPOffset<InWorkerView<'bldr>> {
+    let mut builder = InWorkerViewBuilder::new(_fbb);
+    builder.add_mark(args.mark);
+    if let Some(x) = args.notice { builder.add_notice(x); }
+    if let Some(x) = args.question { builder.add_question(x); }
+    if let Some(x) = args.actions { builder.add_actions(x); }
+    if let Some(x) = args.sending { builder.add_sending(x); }
+    if let Some(x) = args.state { builder.add_state(x); }
+    builder.add_reserves(args.reserves);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn mark(&self) -> u64 {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<u64>(InWorkerView::VT_MARK, Some(0)).unwrap()}
+  }
+  #[inline]
+  pub fn reserves(&self) -> bool {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(InWorkerView::VT_RESERVES, Some(false)).unwrap()}
+  }
+  #[inline]
+  pub fn state(&self) -> Option<InWorkerState> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InWorkerState>(InWorkerView::VT_STATE, None)}
+  }
+  #[inline]
+  pub fn actions(&self) -> Option<flatbuffers::Vector<'a, InWorkerAction>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, InWorkerAction>>>(InWorkerView::VT_ACTIONS, None)}
+  }
+  #[inline]
+  pub fn sending(&self) -> Option<InWorkerAction> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InWorkerAction>(InWorkerView::VT_SENDING, None)}
+  }
+  #[inline]
+  pub fn question(&self) -> Option<InWorkerQuestion<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InWorkerQuestion>>(InWorkerView::VT_QUESTION, None)}
+  }
+  #[inline]
+  pub fn notice(&self) -> Option<InWorkerNotice<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InWorkerNotice>>(InWorkerView::VT_NOTICE, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InWorkerView<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<u64>("mark", Self::VT_MARK, false)?
+     .visit_field::<bool>("reserves", Self::VT_RESERVES, false)?
+     .visit_field::<InWorkerState>("state", Self::VT_STATE, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, InWorkerAction>>>("actions", Self::VT_ACTIONS, false)?
+     .visit_field::<InWorkerAction>("sending", Self::VT_SENDING, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InWorkerQuestion>>("question", Self::VT_QUESTION, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InWorkerNotice>>("notice", Self::VT_NOTICE, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InWorkerViewArgs<'a> {
+    pub mark: u64,
+    pub reserves: bool,
+    pub state: Option<InWorkerState>,
+    pub actions: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, InWorkerAction>>>,
+    pub sending: Option<InWorkerAction>,
+    pub question: Option<flatbuffers::WIPOffset<InWorkerQuestion<'a>>>,
+    pub notice: Option<flatbuffers::WIPOffset<InWorkerNotice<'a>>>,
+}
+impl<'a> Default for InWorkerViewArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InWorkerViewArgs {
+      mark: 0,
+      reserves: false,
+      state: None,
+      actions: None,
+      sending: None,
+      question: None,
+      notice: None,
+    }
+  }
+}
+
+pub struct InWorkerViewBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InWorkerViewBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_mark(&mut self, mark: u64) {
+    self.fbb_.push_slot::<u64>(InWorkerView::VT_MARK, mark, 0);
+  }
+  #[inline]
+  pub fn add_reserves(&mut self, reserves: bool) {
+    self.fbb_.push_slot::<bool>(InWorkerView::VT_RESERVES, reserves, false);
+  }
+  #[inline]
+  pub fn add_state(&mut self, state: InWorkerState) {
+    self.fbb_.push_slot_always::<InWorkerState>(InWorkerView::VT_STATE, state);
+  }
+  #[inline]
+  pub fn add_actions(&mut self, actions: flatbuffers::WIPOffset<flatbuffers::Vector<'b , InWorkerAction>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InWorkerView::VT_ACTIONS, actions);
+  }
+  #[inline]
+  pub fn add_sending(&mut self, sending: InWorkerAction) {
+    self.fbb_.push_slot_always::<InWorkerAction>(InWorkerView::VT_SENDING, sending);
+  }
+  #[inline]
+  pub fn add_question(&mut self, question: flatbuffers::WIPOffset<InWorkerQuestion<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InWorkerQuestion>>(InWorkerView::VT_QUESTION, question);
+  }
+  #[inline]
+  pub fn add_notice(&mut self, notice: flatbuffers::WIPOffset<InWorkerNotice<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InWorkerNotice>>(InWorkerView::VT_NOTICE, notice);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InWorkerViewBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InWorkerViewBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InWorkerView<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InWorkerView<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InWorkerView");
+      ds.field("mark", &self.mark());
+      ds.field("reserves", &self.reserves());
+      ds.field("state", &self.state());
+      ds.field("actions", &self.actions());
+      ds.field("sending", &self.sending());
+      ds.field("question", &self.question());
+      ds.field("notice", &self.notice());
+      ds.finish()
+  }
+}
+pub enum InWorkerQuestionOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InWorkerQuestion<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InWorkerQuestion<'a> {
+  type Inner = InWorkerQuestion<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InWorkerQuestion<'a> {
+  pub const VT_LOSS: flatbuffers::VOffsetT = 4;
+  pub const VT_READY: flatbuffers::VOffsetT = 6;
+  pub const VT_MARK: flatbuffers::VOffsetT = 8;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InWorkerQuestion { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InWorkerQuestionArgs<'args>
+  ) -> flatbuffers::WIPOffset<InWorkerQuestion<'bldr>> {
+    let mut builder = InWorkerQuestionBuilder::new(_fbb);
+    builder.add_mark(args.mark);
+    if let Some(x) = args.loss { builder.add_loss(x); }
+    builder.add_ready(args.ready);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn loss(&self) -> Option<InWorkerLoss<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InWorkerLoss>>(InWorkerQuestion::VT_LOSS, None)}
+  }
+  #[inline]
+  pub fn ready(&self) -> bool {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(InWorkerQuestion::VT_READY, Some(false)).unwrap()}
+  }
+  #[inline]
+  pub fn mark(&self) -> u64 {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<u64>(InWorkerQuestion::VT_MARK, Some(0)).unwrap()}
+  }
+}
+
+impl flatbuffers::Verifiable for InWorkerQuestion<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InWorkerLoss>>("loss", Self::VT_LOSS, false)?
+     .visit_field::<bool>("ready", Self::VT_READY, false)?
+     .visit_field::<u64>("mark", Self::VT_MARK, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InWorkerQuestionArgs<'a> {
+    pub loss: Option<flatbuffers::WIPOffset<InWorkerLoss<'a>>>,
+    pub ready: bool,
+    pub mark: u64,
+}
+impl<'a> Default for InWorkerQuestionArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InWorkerQuestionArgs {
+      loss: None,
+      ready: false,
+      mark: 0,
+    }
+  }
+}
+
+pub struct InWorkerQuestionBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InWorkerQuestionBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_loss(&mut self, loss: flatbuffers::WIPOffset<InWorkerLoss<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InWorkerLoss>>(InWorkerQuestion::VT_LOSS, loss);
+  }
+  #[inline]
+  pub fn add_ready(&mut self, ready: bool) {
+    self.fbb_.push_slot::<bool>(InWorkerQuestion::VT_READY, ready, false);
+  }
+  #[inline]
+  pub fn add_mark(&mut self, mark: u64) {
+    self.fbb_.push_slot::<u64>(InWorkerQuestion::VT_MARK, mark, 0);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InWorkerQuestionBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InWorkerQuestionBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InWorkerQuestion<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InWorkerQuestion<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InWorkerQuestion");
+      ds.field("loss", &self.loss());
+      ds.field("ready", &self.ready());
+      ds.field("mark", &self.mark());
+      ds.finish()
+  }
+}
+pub enum InWorkerLossOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InWorkerLoss<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InWorkerLoss<'a> {
+  type Inner = InWorkerLoss<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InWorkerLoss<'a> {
+  pub const VT_COMMITS: flatbuffers::VOffsetT = 4;
+  pub const VT_UNCOMMITTED: flatbuffers::VOffsetT = 6;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InWorkerLoss { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InWorkerLossArgs
+  ) -> flatbuffers::WIPOffset<InWorkerLoss<'bldr>> {
+    let mut builder = InWorkerLossBuilder::new(_fbb);
+    builder.add_commits(args.commits);
+    builder.add_uncommitted(args.uncommitted);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn commits(&self) -> u32 {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<u32>(InWorkerLoss::VT_COMMITS, Some(0)).unwrap()}
+  }
+  #[inline]
+  pub fn uncommitted(&self) -> bool {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(InWorkerLoss::VT_UNCOMMITTED, Some(false)).unwrap()}
+  }
+}
+
+impl flatbuffers::Verifiable for InWorkerLoss<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<u32>("commits", Self::VT_COMMITS, false)?
+     .visit_field::<bool>("uncommitted", Self::VT_UNCOMMITTED, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InWorkerLossArgs {
+    pub commits: u32,
+    pub uncommitted: bool,
+}
+impl<'a> Default for InWorkerLossArgs {
+  #[inline]
+  fn default() -> Self {
+    InWorkerLossArgs {
+      commits: 0,
+      uncommitted: false,
+    }
+  }
+}
+
+pub struct InWorkerLossBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InWorkerLossBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_commits(&mut self, commits: u32) {
+    self.fbb_.push_slot::<u32>(InWorkerLoss::VT_COMMITS, commits, 0);
+  }
+  #[inline]
+  pub fn add_uncommitted(&mut self, uncommitted: bool) {
+    self.fbb_.push_slot::<bool>(InWorkerLoss::VT_UNCOMMITTED, uncommitted, false);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InWorkerLossBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InWorkerLossBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InWorkerLoss<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InWorkerLoss<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InWorkerLoss");
+      ds.field("commits", &self.commits());
+      ds.field("uncommitted", &self.uncommitted());
+      ds.finish()
+  }
+}
+pub enum InWorkerNoticeOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InWorkerNotice<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InWorkerNotice<'a> {
+  type Inner = InWorkerNotice<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InWorkerNotice<'a> {
+  pub const VT_VARIANT: flatbuffers::VOffsetT = 4;
+  pub const VT_CODE: flatbuffers::VOffsetT = 6;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InWorkerNotice { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InWorkerNoticeArgs<'args>
+  ) -> flatbuffers::WIPOffset<InWorkerNotice<'bldr>> {
+    let mut builder = InWorkerNoticeBuilder::new(_fbb);
+    if let Some(x) = args.code { builder.add_code(x); }
+    builder.add_variant(args.variant);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn variant(&self) -> InWorkerNoticeVariant {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InWorkerNoticeVariant>(InWorkerNotice::VT_VARIANT, Some(InWorkerNoticeVariant::Busy)).unwrap()}
+  }
+  #[inline]
+  pub fn code(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InWorkerNotice::VT_CODE, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InWorkerNotice<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<InWorkerNoticeVariant>("variant", Self::VT_VARIANT, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("code", Self::VT_CODE, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InWorkerNoticeArgs<'a> {
+    pub variant: InWorkerNoticeVariant,
+    pub code: Option<flatbuffers::WIPOffset<&'a str>>,
+}
+impl<'a> Default for InWorkerNoticeArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InWorkerNoticeArgs {
+      variant: InWorkerNoticeVariant::Busy,
+      code: None,
+    }
+  }
+}
+
+pub struct InWorkerNoticeBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InWorkerNoticeBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_variant(&mut self, variant: InWorkerNoticeVariant) {
+    self.fbb_.push_slot::<InWorkerNoticeVariant>(InWorkerNotice::VT_VARIANT, variant, InWorkerNoticeVariant::Busy);
+  }
+  #[inline]
+  pub fn add_code(&mut self, code: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InWorkerNotice::VT_CODE, code);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InWorkerNoticeBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InWorkerNoticeBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InWorkerNotice<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InWorkerNotice<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InWorkerNotice");
+      ds.field("variant", &self.variant());
+      ds.field("code", &self.code());
+      ds.finish()
+  }
+}
 pub enum InFeaturesOpenOffset {}
 #[derive(Copy, Clone, PartialEq)]
 
@@ -314540,6 +315810,7 @@ impl<'a> InFeaturesOpen<'a> {
   pub const VT_OPEN_THREAD: flatbuffers::VOffsetT = 54;
   pub const VT_OPEN_ARTIFACTS: flatbuffers::VOffsetT = 56;
   pub const VT_OPEN: flatbuffers::VOffsetT = 58;
+  pub const VT_OPEN_WORKER: flatbuffers::VOffsetT = 60;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -314551,6 +315822,7 @@ impl<'a> InFeaturesOpen<'a> {
     args: &'args InFeaturesOpenArgs<'args>
   ) -> flatbuffers::WIPOffset<InFeaturesOpen<'bldr>> {
     let mut builder = InFeaturesOpenBuilder::new(_fbb);
+    if let Some(x) = args.open_worker { builder.add_open_worker(x); }
     if let Some(x) = args.open { builder.add_open(x); }
     if let Some(x) = args.open_artifacts { builder.add_open_artifacts(x); }
     if let Some(x) = args.open_thread { builder.add_open_thread(x); }
@@ -314779,6 +316051,13 @@ impl<'a> InFeaturesOpen<'a> {
     // which contains a valid value in this slot
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMembersOpen>>(InFeaturesOpen::VT_OPEN, None)}
   }
+  #[inline]
+  pub fn open_worker(&self) -> Option<InFeaturesOpenWorker<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InFeaturesOpenWorker>>(InFeaturesOpen::VT_OPEN_WORKER, None)}
+  }
 }
 
 impl flatbuffers::Verifiable for InFeaturesOpen<'_> {
@@ -314816,6 +316095,7 @@ impl flatbuffers::Verifiable for InFeaturesOpen<'_> {
      .visit_field::<flatbuffers::ForwardsUOffset<InFeaturesOpenThread>>("open_thread", Self::VT_OPEN_THREAD, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InFeaturesOpenArtifacts>>("open_artifacts", Self::VT_OPEN_ARTIFACTS, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InMembersOpen>>("open", Self::VT_OPEN, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InFeaturesOpenWorker>>("open_worker", Self::VT_OPEN_WORKER, false)?
      .finish();
     Ok(())
   }
@@ -314849,6 +316129,7 @@ pub struct InFeaturesOpenArgs<'a> {
     pub open_thread: Option<flatbuffers::WIPOffset<InFeaturesOpenThread<'a>>>,
     pub open_artifacts: Option<flatbuffers::WIPOffset<InFeaturesOpenArtifacts<'a>>>,
     pub open: Option<flatbuffers::WIPOffset<InMembersOpen<'a>>>,
+    pub open_worker: Option<flatbuffers::WIPOffset<InFeaturesOpenWorker<'a>>>,
 }
 impl<'a> Default for InFeaturesOpenArgs<'a> {
   #[inline]
@@ -314882,6 +316163,7 @@ impl<'a> Default for InFeaturesOpenArgs<'a> {
       open_thread: None,
       open_artifacts: None,
       open: None,
+      open_worker: None,
     }
   }
 }
@@ -315004,6 +316286,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InFeaturesOpenBuilder<'a, 'b, A
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMembersOpen>>(InFeaturesOpen::VT_OPEN, open);
   }
   #[inline]
+  pub fn add_open_worker(&mut self, open_worker: flatbuffers::WIPOffset<InFeaturesOpenWorker<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InFeaturesOpenWorker>>(InFeaturesOpen::VT_OPEN_WORKER, open_worker);
+  }
+  #[inline]
   pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InFeaturesOpenBuilder<'a, 'b, A> {
     let start = _fbb.start_table();
     InFeaturesOpenBuilder {
@@ -315049,6 +316335,7 @@ impl core::fmt::Debug for InFeaturesOpen<'_> {
       ds.field("open_thread", &self.open_thread());
       ds.field("open_artifacts", &self.open_artifacts());
       ds.field("open", &self.open());
+      ds.field("open_worker", &self.open_worker());
       ds.finish()
   }
 }
@@ -332460,6 +333747,7 @@ impl<'a> InFeaturesInput<'a> {
   pub const VT_ON_THREAD: flatbuffers::VOffsetT = 56;
   pub const VT_ON_ARTIFACTS: flatbuffers::VOffsetT = 58;
   pub const VT_DID: flatbuffers::VOffsetT = 60;
+  pub const VT_ON_WORKER: flatbuffers::VOffsetT = 62;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -332471,6 +333759,7 @@ impl<'a> InFeaturesInput<'a> {
     args: &'args InFeaturesInputArgs<'args>
   ) -> flatbuffers::WIPOffset<InFeaturesInput<'bldr>> {
     let mut builder = InFeaturesInputBuilder::new(_fbb);
+    if let Some(x) = args.on_worker { builder.add_on_worker(x); }
     if let Some(x) = args.did { builder.add_did(x); }
     if let Some(x) = args.on_artifacts { builder.add_on_artifacts(x); }
     if let Some(x) = args.on_thread { builder.add_on_thread(x); }
@@ -332707,6 +333996,13 @@ impl<'a> InFeaturesInput<'a> {
     // which contains a valid value in this slot
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMembersDid>>(InFeaturesInput::VT_DID, None)}
   }
+  #[inline]
+  pub fn on_worker(&self) -> Option<InFeaturesOnWorker<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InFeaturesOnWorker>>(InFeaturesInput::VT_ON_WORKER, None)}
+  }
 }
 
 impl flatbuffers::Verifiable for InFeaturesInput<'_> {
@@ -332745,6 +334041,7 @@ impl flatbuffers::Verifiable for InFeaturesInput<'_> {
      .visit_field::<flatbuffers::ForwardsUOffset<InThreadsOnThread>>("on_thread", Self::VT_ON_THREAD, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InFeaturesOnArtifacts>>("on_artifacts", Self::VT_ON_ARTIFACTS, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InMembersDid>>("did", Self::VT_DID, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InFeaturesOnWorker>>("on_worker", Self::VT_ON_WORKER, false)?
      .finish();
     Ok(())
   }
@@ -332779,6 +334076,7 @@ pub struct InFeaturesInputArgs<'a> {
     pub on_thread: Option<flatbuffers::WIPOffset<InThreadsOnThread<'a>>>,
     pub on_artifacts: Option<flatbuffers::WIPOffset<InFeaturesOnArtifacts<'a>>>,
     pub did: Option<flatbuffers::WIPOffset<InMembersDid<'a>>>,
+    pub on_worker: Option<flatbuffers::WIPOffset<InFeaturesOnWorker<'a>>>,
 }
 impl<'a> Default for InFeaturesInputArgs<'a> {
   #[inline]
@@ -332813,6 +334111,7 @@ impl<'a> Default for InFeaturesInputArgs<'a> {
       on_thread: None,
       on_artifacts: None,
       did: None,
+      on_worker: None,
     }
   }
 }
@@ -332939,6 +334238,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InFeaturesInputBuilder<'a, 'b, 
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMembersDid>>(InFeaturesInput::VT_DID, did);
   }
   #[inline]
+  pub fn add_on_worker(&mut self, on_worker: flatbuffers::WIPOffset<InFeaturesOnWorker<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InFeaturesOnWorker>>(InFeaturesInput::VT_ON_WORKER, on_worker);
+  }
+  #[inline]
   pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InFeaturesInputBuilder<'a, 'b, A> {
     let start = _fbb.start_table();
     InFeaturesInputBuilder {
@@ -332985,6 +334288,7 @@ impl core::fmt::Debug for InFeaturesInput<'_> {
       ds.field("on_thread", &self.on_thread());
       ds.field("on_artifacts", &self.on_artifacts());
       ds.field("did", &self.did());
+      ds.field("on_worker", &self.on_worker());
       ds.finish()
   }
 }
@@ -339078,6 +340382,154 @@ impl core::fmt::Debug for InMembersDid<'_> {
       ds.field("computer", &self.computer());
       ds.field("look", &self.look());
       ds.field("send_id", &self.send_id());
+      ds.finish()
+  }
+}
+pub enum InFeaturesOnWorkerOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InFeaturesOnWorker<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InFeaturesOnWorker<'a> {
+  type Inner = InFeaturesOnWorker<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InFeaturesOnWorker<'a> {
+  pub const VT_VARIANT: flatbuffers::VOffsetT = 4;
+  pub const VT_ACTION: flatbuffers::VOffsetT = 6;
+  pub const VT_MARK: flatbuffers::VOffsetT = 8;
+  pub const VT_LOSS: flatbuffers::VOffsetT = 10;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InFeaturesOnWorker { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InFeaturesOnWorkerArgs<'args>
+  ) -> flatbuffers::WIPOffset<InFeaturesOnWorker<'bldr>> {
+    let mut builder = InFeaturesOnWorkerBuilder::new(_fbb);
+    builder.add_mark(args.mark);
+    if let Some(x) = args.loss { builder.add_loss(x); }
+    builder.add_action(args.action);
+    builder.add_variant(args.variant);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn variant(&self) -> InFeaturesOnWorkerVariant {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InFeaturesOnWorkerVariant>(InFeaturesOnWorker::VT_VARIANT, Some(InFeaturesOnWorkerVariant::Press)).unwrap()}
+  }
+  #[inline]
+  pub fn action(&self) -> InWorkerAction {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InWorkerAction>(InFeaturesOnWorker::VT_ACTION, Some(InWorkerAction::Pause)).unwrap()}
+  }
+  #[inline]
+  pub fn mark(&self) -> u64 {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<u64>(InFeaturesOnWorker::VT_MARK, Some(0)).unwrap()}
+  }
+  #[inline]
+  pub fn loss(&self) -> Option<InWorkerLoss<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InWorkerLoss>>(InFeaturesOnWorker::VT_LOSS, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InFeaturesOnWorker<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<InFeaturesOnWorkerVariant>("variant", Self::VT_VARIANT, false)?
+     .visit_field::<InWorkerAction>("action", Self::VT_ACTION, false)?
+     .visit_field::<u64>("mark", Self::VT_MARK, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InWorkerLoss>>("loss", Self::VT_LOSS, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InFeaturesOnWorkerArgs<'a> {
+    pub variant: InFeaturesOnWorkerVariant,
+    pub action: InWorkerAction,
+    pub mark: u64,
+    pub loss: Option<flatbuffers::WIPOffset<InWorkerLoss<'a>>>,
+}
+impl<'a> Default for InFeaturesOnWorkerArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InFeaturesOnWorkerArgs {
+      variant: InFeaturesOnWorkerVariant::Press,
+      action: InWorkerAction::Pause,
+      mark: 0,
+      loss: None,
+    }
+  }
+}
+
+pub struct InFeaturesOnWorkerBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InFeaturesOnWorkerBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_variant(&mut self, variant: InFeaturesOnWorkerVariant) {
+    self.fbb_.push_slot::<InFeaturesOnWorkerVariant>(InFeaturesOnWorker::VT_VARIANT, variant, InFeaturesOnWorkerVariant::Press);
+  }
+  #[inline]
+  pub fn add_action(&mut self, action: InWorkerAction) {
+    self.fbb_.push_slot::<InWorkerAction>(InFeaturesOnWorker::VT_ACTION, action, InWorkerAction::Pause);
+  }
+  #[inline]
+  pub fn add_mark(&mut self, mark: u64) {
+    self.fbb_.push_slot::<u64>(InFeaturesOnWorker::VT_MARK, mark, 0);
+  }
+  #[inline]
+  pub fn add_loss(&mut self, loss: flatbuffers::WIPOffset<InWorkerLoss<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InWorkerLoss>>(InFeaturesOnWorker::VT_LOSS, loss);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InFeaturesOnWorkerBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InFeaturesOnWorkerBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InFeaturesOnWorker<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InFeaturesOnWorker<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InFeaturesOnWorker");
+      ds.field("variant", &self.variant());
+      ds.field("action", &self.action());
+      ds.field("mark", &self.mark());
+      ds.field("loss", &self.loss());
       ds.finish()
   }
 }

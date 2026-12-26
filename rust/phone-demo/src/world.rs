@@ -295,6 +295,7 @@ pub(crate) struct Change {
 /// A world that can be played: every file that its index names is there and can be read.
 #[derive(Debug)]
 pub struct World {
+    pub(crate) has_worker: bool,
     /// The present moment at which the story begins, in Unix milliseconds.
     pub began: Millis,
     /// The moment of the story that a still picture shows.
@@ -327,7 +328,10 @@ impl World {
     pub fn demo(now: Millis) -> Self {
         let bytes = inflate_demo();
         let files = unpack(&bytes);
-        Self::read(&files, crate::DEMO_MARK, now).unwrap_or_else(|mistake| panic!("{mistake}"))
+        let mut world =
+            Self::read(&files, crate::DEMO_MARK, now).unwrap_or_else(|mistake| panic!("{mistake}"));
+        world.has_worker = true;
+        world
     }
 
     /// The test world, which has a time of its own.
@@ -380,6 +384,7 @@ impl World {
             place(&post.computer)?;
         }
         let mut world = Self {
+            has_worker: false,
             began,
             still_at: index.still_at,
             delay: index.delay,
@@ -474,8 +479,13 @@ impl World {
         let names: BTreeSet<&str> = calls.filter_map(|call| call.split(' ').next()).collect();
         let known = OPERATIONS.iter();
         let known = known.filter(|(_, operation, _)| names.contains(operation));
+        let worker = crate::worker::OPERATIONS
+            .into_iter()
+            .filter(|_| self.has_worker && computer == 0);
         Offers::new(
-            known.map(|(service, operation, _)| (*service, *operation)),
+            known
+                .map(|(service, operation, _)| (*service, *operation))
+                .chain(worker),
             true,
         )
     }
