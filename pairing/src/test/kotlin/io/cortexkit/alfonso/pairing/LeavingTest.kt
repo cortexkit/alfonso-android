@@ -140,6 +140,33 @@ class LeavingTest : ScreenTest() {
     }
 
     @Test
+    fun `a phone that was removed can retry emptying its store`() = looks("00-removed-try-again", Display.all) {
+        StageScreen(Stage.CantOpen(Closed.Full, WhySignedOut.ByThePerson), false, {}, {})
+    }
+
+    @Test
+    fun `what was lost is shown only once the store has been emptied`() {
+        val page = Page.SignIn(null, null, null, phoneName = "Pixel 9", nameIsEmpty = false)
+        val signedOut = SignedOut(WhySignedOut.ByThePerson, posts = 0, changes = 2, answers = 0, drafts = 0, notes = 1, recordings = 0)
+        var stage by mutableStateOf<Stage>(Stage.CantOpen(Closed.Full, signedOut.why))
+        var tries = 0
+        screen({
+            if (stage == Stage.SignedOut) SignInPage(page, signedOut, null, false, {}, {}, {})
+            else StageScreen(stage, false, { tries++ }, {})
+        }) {
+            onNodeWithText("This phone was removed from your account.").assertIsDisplayed()
+            onNodeWithText("Alfonso can’t open", substring = true).assertDoesNotExist()
+            onNodeWithText("Not sent, and now lost", substring = true).assertDoesNotExist()
+            onNodeWithText("Try again").performTouchInput { click() }
+            assertEquals(1, tries)
+
+            stage = Stage.SignedOut
+            onNodeWithText("Not sent, and now lost: 1 note.", substring = true).assertIsDisplayed()
+            onNodeWithText("It isn’t known whether 2 other things you asked for were done.", substring = true).assertIsDisplayed()
+        }
+    }
+
+    @Test
     fun `restart stands below a page, and the page keeps what was typed`() {
         val page = Page.EmailCode(Address("ada@harbour.example"), steady, sending = false, checking = false, trouble = null)
         looks("00-page-restart", Display.all) { WithRestart(true, {}) { EmailCodePage(page) {} } }
