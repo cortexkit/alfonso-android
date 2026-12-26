@@ -57,7 +57,8 @@ class ApprovalTest : AllowingTest() {
     private fun Shown(page: Page, text: OpenedText? = null, does: (OnApproval) -> Unit = {}, goes: (ToApproval) -> Unit = {}) =
         ApprovalScreen(page, text, juniperFace, Means.Fingerprint, faces, does, goes)
 
-    private fun looks(name: String, page: Page, text: OpenedText? = null, on: List<Display> = listOf(Display.Light)) = looks(name, on) { Shown(page, text) }
+    /** Drawn once before, because only then the page knows whether its end is in sight, and what stands at its foot. */
+    private fun looks(name: String, page: Page, text: OpenedText? = null, on: List<Display> = listOf(Display.Light)) = looks(name, on, before = { draw() }) { Shown(page, text) }
 
     private fun androidx.compose.ui.test.AndroidComposeUiTest<androidx.activity.ComponentActivity>.toTheEnd() = repeat(3) {
         onRoot().performTouchInput { swipeUp(startY = height * 0.55f, endY = height * 0.15f) }
