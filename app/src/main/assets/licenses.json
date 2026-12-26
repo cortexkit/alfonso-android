@@ -1295,7 +1295,7 @@
   },
   {
    "name": "cingulate-grant",
-   "version": "0.6.5",
+   "version": "0.6.6",
    "license": "MIT",
    "texts": [
     287
@@ -1303,7 +1303,7 @@
   },
   {
    "name": "cingulate-statements",
-   "version": "0.2.0",
+   "version": "0.3.0",
    "license": "MIT",
    "texts": [
     287
@@ -3110,7 +3110,7 @@
   },
   {
    "name": "phone-signed",
-   "version": "0.1.0",
+   "version": "0.2.0",
    "license": "MIT",
    "texts": [
     286
