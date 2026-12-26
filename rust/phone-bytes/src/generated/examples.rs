@@ -14940,6 +14940,7 @@ pub(crate) fn text_in_approval_gone(out: &mut String, from: &phone_approval::Gon
 pub(crate) fn make_in_approval_what(random: &mut Random) -> phone_approval::What {
     phone_approval::What {
         kind: make_in_approval_kind(random),
+        media: random.maybe(|random| (make_in_approval_media(random)).into()),
         title: random.maybe(|random| make_in_approval_card_text(random)),
         prompt: random.maybe(|random| make_in_approval_card_text(random)),
         target: random.maybe(|random| make_in_approval_target(random)),
@@ -14963,6 +14964,7 @@ pub(crate) fn make_in_approval_what(random: &mut Random) -> phone_approval::What
 pub(crate) fn text_in_approval_what(out: &mut String, from: &phone_approval::What) {
     let phone_approval::What {
         kind: its_kind,
+        media: its_media,
         title: its_title,
         prompt: its_prompt,
         target: its_target,
@@ -14984,6 +14986,13 @@ pub(crate) fn text_in_approval_what(out: &mut String, from: &phone_approval::Wha
     out.push_str("What(");
     out.push_str("kind=");
     text_in_approval_kind(out, its_kind);
+    out.push_str(", media=");
+    match its_media {
+        Some(it) => {
+            text_in_approval_media(out, (&**it));
+        }
+        _ => out.push_str("null"),
+    }
     out.push_str(", title=");
     match its_title {
         Some(it) => {
@@ -15147,6 +15156,266 @@ pub(crate) fn text_in_approval_kind(out: &mut String, from: &phone_approval::Kin
             out.push(')');
         }
     }
+}
+
+pub(crate) fn make_in_approval_media(random: &mut Random) -> phone_approval::Media {
+    phone_approval::Media {
+        agent_id: random.text(),
+        project_id: random.maybe(|random| random.text()),
+        workspace_id: random.maybe(|random| random.text()),
+        request_id: random.maybe(|random| random.text()),
+        kind: make_in_approval_media_kind(random),
+        output: make_in_approval_card_text(random),
+        provider: make_in_approval_card_text(random),
+        model: make_in_approval_card_text(random),
+        estimate_nanos: (random.number() as u64),
+        maximum_nanos: random.maybe(|random| (random.number() as u64)),
+        reason: make_in_approval_media_reason(random),
+        rule: random.maybe(|random| make_in_approval_media_rule(random)),
+        allowances: random.some(|random| make_in_approval_media_rule(random)),
+        limits: random.some(|random| make_in_approval_media_limit(random)),
+    }
+}
+
+pub(crate) fn text_in_approval_media(out: &mut String, from: &phone_approval::Media) {
+    let phone_approval::Media {
+        agent_id: its_agent_id,
+        project_id: its_project_id,
+        workspace_id: its_workspace_id,
+        request_id: its_request_id,
+        kind: its_kind,
+        output: its_output,
+        provider: its_provider,
+        model: its_model,
+        estimate_nanos: its_estimate_nanos,
+        maximum_nanos: its_maximum_nanos,
+        reason: its_reason,
+        rule: its_rule,
+        allowances: its_allowances,
+        limits: its_limits,
+    } = from;
+    out.push_str("Media(");
+    out.push_str("agentId=");
+    out.push_str(its_agent_id);
+    out.push_str(", projectId=");
+    match its_project_id {
+        Some(it) => {
+            out.push_str(it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", workspaceId=");
+    match its_workspace_id {
+        Some(it) => {
+            out.push_str(it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", requestId=");
+    match its_request_id {
+        Some(it) => {
+            out.push_str(it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", kind=");
+    text_in_approval_media_kind(out, its_kind);
+    out.push_str(", output=");
+    text_in_approval_card_text(out, its_output);
+    out.push_str(", provider=");
+    text_in_approval_card_text(out, its_provider);
+    out.push_str(", model=");
+    text_in_approval_card_text(out, its_model);
+    out.push_str(", estimateNanos=");
+    let _ = write!(out, "{}", *its_estimate_nanos as i64);
+    out.push_str(", maximumNanos=");
+    match its_maximum_nanos {
+        Some(it) => {
+            let _ = write!(out, "{}", *it as i64);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", reason=");
+    text_in_approval_media_reason(out, its_reason);
+    out.push_str(", rule=");
+    match its_rule {
+        Some(it) => {
+            text_in_approval_media_rule(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", allowances=");
+    crate::examples::list(out, its_allowances.iter(), |out, it| {
+        text_in_approval_media_rule(out, it);
+    });
+    out.push_str(", limits=");
+    crate::examples::list(out, its_limits.iter(), |out, it| {
+        text_in_approval_media_limit(out, it);
+    });
+    out.push(')');
+}
+
+pub(crate) fn make_in_approval_media_reason(random: &mut Random) -> phone_approval::MediaReason {
+    match random.variant("phone_approval::MediaReason", 4) {
+        0 => phone_approval::MediaReason::DefaultAsk,
+        1 => phone_approval::MediaReason::RuleAsk,
+        2 => phone_approval::MediaReason::Allowance,
+        _ => phone_approval::MediaReason::Limit,
+    }
+}
+
+pub(crate) fn text_in_approval_media_reason(out: &mut String, from: &phone_approval::MediaReason) {
+    match from {
+        phone_approval::MediaReason::DefaultAsk => {
+            out.push_str("DefaultAsk");
+        }
+        phone_approval::MediaReason::RuleAsk => {
+            out.push_str("RuleAsk");
+        }
+        phone_approval::MediaReason::Allowance => {
+            out.push_str("Allowance");
+        }
+        phone_approval::MediaReason::Limit => {
+            out.push_str("Limit");
+        }
+    }
+}
+
+pub(crate) fn make_in_approval_media_rule(random: &mut Random) -> phone_approval::MediaRule {
+    phone_approval::MediaRule {
+        rule_id: random.text(),
+        scope: random.text(),
+        id: random.maybe(|random| random.text()),
+        covers: random.text(),
+        mode: random.text(),
+        period: random.maybe(|random| random.text()),
+        limit_nanos: random.maybe(|random| (random.number() as u64)),
+        spent_nanos: random.maybe(|random| (random.number() as u64)),
+        remaining_nanos: random.maybe(|random| (random.number() as u64)),
+    }
+}
+
+pub(crate) fn text_in_approval_media_rule(out: &mut String, from: &phone_approval::MediaRule) {
+    let phone_approval::MediaRule {
+        rule_id: its_rule_id,
+        scope: its_scope,
+        id: its_id,
+        covers: its_covers,
+        mode: its_mode,
+        period: its_period,
+        limit_nanos: its_limit_nanos,
+        spent_nanos: its_spent_nanos,
+        remaining_nanos: its_remaining_nanos,
+    } = from;
+    out.push_str("MediaRule(");
+    out.push_str("ruleId=");
+    out.push_str(its_rule_id);
+    out.push_str(", scope=");
+    out.push_str(its_scope);
+    out.push_str(", id=");
+    match its_id {
+        Some(it) => {
+            out.push_str(it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", covers=");
+    out.push_str(its_covers);
+    out.push_str(", mode=");
+    out.push_str(its_mode);
+    out.push_str(", period=");
+    match its_period {
+        Some(it) => {
+            out.push_str(it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", limitNanos=");
+    match its_limit_nanos {
+        Some(it) => {
+            let _ = write!(out, "{}", *it as i64);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", spentNanos=");
+    match its_spent_nanos {
+        Some(it) => {
+            let _ = write!(out, "{}", *it as i64);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", remainingNanos=");
+    match its_remaining_nanos {
+        Some(it) => {
+            let _ = write!(out, "{}", *it as i64);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_approval_media_limit(random: &mut Random) -> phone_approval::MediaLimit {
+    phone_approval::MediaLimit {
+        scope: random.text(),
+        id: random.maybe(|random| random.text()),
+        period: random.text(),
+        limit_nanos: (random.number() as u64),
+        spent_nanos: random.maybe(|random| (random.number() as u64)),
+        remaining_nanos: (random.number() as u64),
+        resets_at_ms: random.maybe(|random| (random.number() as u64)),
+        extensions: random.maybe(|random| random.text()),
+    }
+}
+
+pub(crate) fn text_in_approval_media_limit(out: &mut String, from: &phone_approval::MediaLimit) {
+    let phone_approval::MediaLimit {
+        scope: its_scope,
+        id: its_id,
+        period: its_period,
+        limit_nanos: its_limit_nanos,
+        spent_nanos: its_spent_nanos,
+        remaining_nanos: its_remaining_nanos,
+        resets_at_ms: its_resets_at_ms,
+        extensions: its_extensions,
+    } = from;
+    out.push_str("MediaLimit(");
+    out.push_str("scope=");
+    out.push_str(its_scope);
+    out.push_str(", id=");
+    match its_id {
+        Some(it) => {
+            out.push_str(it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", period=");
+    out.push_str(its_period);
+    out.push_str(", limitNanos=");
+    let _ = write!(out, "{}", *its_limit_nanos as i64);
+    out.push_str(", spentNanos=");
+    match its_spent_nanos {
+        Some(it) => {
+            let _ = write!(out, "{}", *it as i64);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", remainingNanos=");
+    let _ = write!(out, "{}", *its_remaining_nanos as i64);
+    out.push_str(", resetsAtMs=");
+    match its_resets_at_ms {
+        Some(it) => {
+            let _ = write!(out, "{}", *it as i64);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", extensions=");
+    match its_extensions {
+        Some(it) => {
+            out.push_str(it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
 }
 
 pub(crate) fn make_in_approval_target(random: &mut Random) -> phone_approval::Target {

@@ -8,7 +8,7 @@ use syn::parse::{Parse, ParseStream};
 use syn::{Attribute, Fields, Item, Path as RustPath, UseTree, Visibility};
 
 use crate::Trouble;
-use crate::choices::{FOREIGN, SHOWN_BY, SHOWN_SOURCE};
+use crate::choices::{FOREIGN, SHOWN_BY};
 use crate::crates::Crates;
 
 /// A module by its crate and its own name in it, for example `["phone_core", "joining", "said"]`.
@@ -241,10 +241,6 @@ impl Sources {
     /// each computer, so it goes by the name of the crate.
     fn shown(&self, file: &Path) -> PathBuf {
         if let Ok(below) = file.strip_prefix(&self.root) {
-            let below = SHOWN_SOURCE
-                .iter()
-                .find(|(source, _)| below == Path::new(source))
-                .map_or(below, |(_, shown)| Path::new(shown));
             return Path::new("rust").join(below);
         }
         let its = |(name, folder): (&String, &PathBuf)| {

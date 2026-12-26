@@ -230,6 +230,9 @@ import io.cortexkit.alfonso.bridge.approval.Kind as KindOfApproval
 import io.cortexkit.alfonso.bridge.approval.Labeled as LabeledOfApproval
 import io.cortexkit.alfonso.bridge.approval.LeftOut as LeftOutOfApproval
 import io.cortexkit.alfonso.bridge.approval.Line as LineOfApproval
+import io.cortexkit.alfonso.bridge.approval.Media as MediaOfApproval
+import io.cortexkit.alfonso.bridge.approval.MediaLimit as MediaLimitOfApproval
+import io.cortexkit.alfonso.bridge.approval.MediaRule as MediaRuleOfApproval
 import io.cortexkit.alfonso.bridge.approval.NoYes as NoYesOfApproval
 import io.cortexkit.alfonso.bridge.approval.NotHere as NotHereOfApproval
 import io.cortexkit.alfonso.bridge.approval.Offer as OfferOfApproval
@@ -862,6 +865,9 @@ import io.cortexkit.alfonso.bridge.flat.InApprovalLabeled as FlatInApprovalLabel
 import io.cortexkit.alfonso.bridge.flat.InApprovalLeftOut as FlatInApprovalLeftOut
 import io.cortexkit.alfonso.bridge.flat.InApprovalLine as FlatInApprovalLine
 import io.cortexkit.alfonso.bridge.flat.InApprovalLineVariant as FlatInApprovalLineVariant
+import io.cortexkit.alfonso.bridge.flat.InApprovalMedia as FlatInApprovalMedia
+import io.cortexkit.alfonso.bridge.flat.InApprovalMediaLimit as FlatInApprovalMediaLimit
+import io.cortexkit.alfonso.bridge.flat.InApprovalMediaRule as FlatInApprovalMediaRule
 import io.cortexkit.alfonso.bridge.flat.InApprovalNoYes as FlatInApprovalNoYes
 import io.cortexkit.alfonso.bridge.flat.InApprovalNoYesVariant as FlatInApprovalNoYesVariant
 import io.cortexkit.alfonso.bridge.flat.InApprovalNotHere as FlatInApprovalNotHere
@@ -10160,6 +10166,7 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
 
     fun inApprovalWhat(from: WhatOfApproval): Int {
         val kind = inApprovalKind(from.kind)
+        val media = from.media?.let { inApprovalMedia(it) } ?: 0
         val title = from.title?.let { text(it.text) } ?: 0
         val prompt = from.prompt?.let { text(it.text) } ?: 0
         val target = from.target?.let { inApprovalTarget(it) } ?: 0
@@ -10178,6 +10185,7 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         val field = from.field?.let { inApprovalField(it) } ?: 0
         FlatInApprovalWhat.startInApprovalWhat(to)
         FlatInApprovalWhat.addKind(to, kind)
+        FlatInApprovalWhat.addMedia(to, media)
         FlatInApprovalWhat.addTitle(to, title)
         FlatInApprovalWhat.addPrompt(to, prompt)
         FlatInApprovalWhat.addTarget(to, target)
@@ -10256,6 +10264,72 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
             FlatInApprovalKind.addWord(to, word)
             FlatInApprovalKind.endInApprovalKind(to)
         }
+    }
+
+    fun inApprovalMedia(from: MediaOfApproval): Int {
+        val agentId = text(from.agentId)
+        val projectId = from.projectId?.let { text(it) } ?: 0
+        val workspaceId = from.workspaceId?.let { text(it) } ?: 0
+        val requestId = from.requestId?.let { text(it) } ?: 0
+        val output = text(from.output.text)
+        val provider = text(from.provider.text)
+        val model = text(from.model.text)
+        val rule = from.rule?.let { inApprovalMediaRule(it) } ?: 0
+        val allowances = places(from.allowances) { inApprovalMediaRule(it) }
+        val limits = places(from.limits) { inApprovalMediaLimit(it) }
+        FlatInApprovalMedia.startInApprovalMedia(to)
+        FlatInApprovalMedia.addAgentId(to, agentId)
+        FlatInApprovalMedia.addProjectId(to, projectId)
+        FlatInApprovalMedia.addWorkspaceId(to, workspaceId)
+        FlatInApprovalMedia.addRequestId(to, requestId)
+        FlatInApprovalMedia.addKind(to, from.kind.ordinal)
+        FlatInApprovalMedia.addOutput(to, output)
+        FlatInApprovalMedia.addProvider(to, provider)
+        FlatInApprovalMedia.addModel(to, model)
+        FlatInApprovalMedia.addEstimateNanos(to, from.estimateNanos)
+        from.maximumNanos?.let { present { FlatInApprovalMedia.addMaximumNanos(to, it) } }
+        FlatInApprovalMedia.addReason(to, from.reason.ordinal)
+        FlatInApprovalMedia.addRule(to, rule)
+        FlatInApprovalMedia.addAllowances(to, allowances)
+        FlatInApprovalMedia.addLimits(to, limits)
+        return FlatInApprovalMedia.endInApprovalMedia(to)
+    }
+
+    fun inApprovalMediaRule(from: MediaRuleOfApproval): Int {
+        val ruleId = text(from.ruleId)
+        val scope = text(from.scope)
+        val id = from.id?.let { text(it) } ?: 0
+        val covers = text(from.covers)
+        val mode = text(from.mode)
+        val period = from.period?.let { text(it) } ?: 0
+        FlatInApprovalMediaRule.startInApprovalMediaRule(to)
+        FlatInApprovalMediaRule.addRuleId(to, ruleId)
+        FlatInApprovalMediaRule.addScope(to, scope)
+        FlatInApprovalMediaRule.addId(to, id)
+        FlatInApprovalMediaRule.addCovers(to, covers)
+        FlatInApprovalMediaRule.addMode(to, mode)
+        FlatInApprovalMediaRule.addPeriod(to, period)
+        from.limitNanos?.let { present { FlatInApprovalMediaRule.addLimitNanos(to, it) } }
+        from.spentNanos?.let { present { FlatInApprovalMediaRule.addSpentNanos(to, it) } }
+        from.remainingNanos?.let { present { FlatInApprovalMediaRule.addRemainingNanos(to, it) } }
+        return FlatInApprovalMediaRule.endInApprovalMediaRule(to)
+    }
+
+    fun inApprovalMediaLimit(from: MediaLimitOfApproval): Int {
+        val scope = text(from.scope)
+        val id = from.id?.let { text(it) } ?: 0
+        val period = text(from.period)
+        val extensions = from.extensions?.let { text(it) } ?: 0
+        FlatInApprovalMediaLimit.startInApprovalMediaLimit(to)
+        FlatInApprovalMediaLimit.addScope(to, scope)
+        FlatInApprovalMediaLimit.addId(to, id)
+        FlatInApprovalMediaLimit.addPeriod(to, period)
+        FlatInApprovalMediaLimit.addLimitNanos(to, from.limitNanos)
+        from.spentNanos?.let { present { FlatInApprovalMediaLimit.addSpentNanos(to, it) } }
+        FlatInApprovalMediaLimit.addRemainingNanos(to, from.remainingNanos)
+        from.resetsAtMs?.let { present { FlatInApprovalMediaLimit.addResetsAtMs(to, it) } }
+        FlatInApprovalMediaLimit.addExtensions(to, extensions)
+        return FlatInApprovalMediaLimit.endInApprovalMediaLimit(to)
     }
 
     fun inApprovalTarget(from: TargetOfApproval): Int {

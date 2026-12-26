@@ -11,7 +11,7 @@ publish.workspace = true
 avatar = { package = "cortexkit-avatar", version = "=0.4.1" }
 chat-outbox = { path = "../chat-outbox" }
 phone-alerts = { path = "../phone-alerts" }
-phone-approval = { path = "../phone-approval" }
+phone-approval.workspace = true
 phone-sealed = { path = "../phone-sealed" }
 phone-call = { path = "../phone-call" }
 phone-changes = { path = "../phone-changes" }

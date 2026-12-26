@@ -12,7 +12,6 @@
 # phone-link    decides what is watched, read and connected, without connection, clock, thread or file
 # phone-join    signing in, joining the account and pairing a computer, without connection, clock or files
 # phone-changes taps, owed small things and one queue for each computer, without connection, clock, thread or file
-# signed-answers sends signed approvals and records from storage to their computers, without connection, clock, thread or file
 # phone-views   finished rows for the screens, and only what has changed in them
 # phone-board   the meaning of a Fonso's board: finished rows, without connection, clock, thread or file
 # phone-details the history of a Fonso: its work, closed questions and timeline, joined from pages into finished rows, without
@@ -33,7 +32,6 @@
 # phone-question  the page of one question: reading, answering, asking back, without connection, clock or files
 # phone-notes   a person's notes on one document, from the first letter to the Fonso's answer, and finding each passage again,
 #               without connection, clock, thread or file
-# phone-approval  the page of one approval and what a tap on it sends, without connection, clock, thread or file
 # phone-sealed  a text that a person types and only one computer can open, without connection, clock, thread or file
 # phone-verify  "Verify it's you", when a computer asks: which request is shown, what is signed and what is sent, without
 #               connection, clock, thread or file
@@ -117,11 +115,15 @@
 # phone-signed  approvals that the phone answers with a signature: what they say, the bytes to sign and the answer, without
 #               state, connection, clock, thread or file
 # phone-signed-fakes  only for tests: a computer that prepares permissions and takes the signed ones, and the recorded cards
+# phone-approval  the page of one approval and what a tap on it sends, without connection, clock, thread or file
+# phone-approval-fakes  only for tests: a pretend phone with a clock, and invented cards
+# service-answers  what the answers of several services have in common
+# signed-answers  brings signed approvals and records from the storage to their computers, without connection, clock, thread or file
 #
 # All but phone-jni are ordinary Rust. They build and are tested on any computer, without Android.
 [workspace]
 resolver = "3"
-members = ["chat-outbox", "phone-*", "service-answers", "signed-answers"]
+members = ["chat-outbox", "phone-*"]
 # The chat rules that the three apps share, a copy of one commit. scripts/take-chat-rules.sh says why. The library for recovery files is a
 # copy, too: see its line below.
 exclude = ["vendor"]
@@ -153,8 +155,12 @@ jni = "=0.22.5"
 libc = "0.2"
 # The rules that the three apps share have a repository of their own. All crates from there name one commit: with two, one type would
 # be two. scripts/rules-from-disk.sh tries a change before it's there.
-phone-signed = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "5b5aee0241b1f89e0c0f5f390e10bf6b207d434f" }
-phone-signed-fakes = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "5b5aee0241b1f89e0c0f5f390e10bf6b207d434f" }
+phone-approval = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "0ee274a43b6d129f3b9b0c4cdbcdd418f6b81261" }
+phone-approval-fakes = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "0ee274a43b6d129f3b9b0c4cdbcdd418f6b81261" }
+phone-signed = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "0ee274a43b6d129f3b9b0c4cdbcdd418f6b81261" }
+phone-signed-fakes = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "0ee274a43b6d129f3b9b0c4cdbcdd418f6b81261" }
+service-answers = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "0ee274a43b6d129f3b9b0c4cdbcdd418f6b81261" }
+signed-answers = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "0ee274a43b6d129f3b9b0c4cdbcdd418f6b81261" }
 # Reads code in 80 languages. It's no crate on crates.io. The commit is the one that the diagrams are drawn with, too
 # (diagram/rust/Cargo.toml), so that nobody has to look after two.
 rune-highlights = { git = "https://github.com/cortexkit/rune.git", rev = "dd427b5145a846a42d254faba550c169150fe6b4" }
@@ -164,7 +170,6 @@ serde = { version = "1", features = ["derive"] }
 # With the order of an object's members kept: the shared chat rules need it, and Cargo joins the features of the whole
 # app. Switched on here, every crate is tested the way it ships.
 serde_json = { version = "1", features = ["preserve_order"] }
-service-answers = { path = "service-answers" }
 
 [workspace.lints.rust]
 # Only the crate that talks to Java will need it, and then says so itself.

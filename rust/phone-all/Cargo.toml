@@ -70,7 +70,7 @@ phone-all = { path = ".", features = ["small"] }
 # With this a vault of the tests opens what the phone has sealed. The version is the one in phone-secrets.
 hpke = { version = "0.14.1", default-features = false, features = ["alloc", "chacha", "x25519"] }
 # For the facts that a test makes by hand.
-phone-approval = { path = "../phone-approval" }
+phone-approval.workspace = true
 phone-feature = { path = "../phone-feature", features = ["world"] }
 # For the rooms of a test.
 phone-rooms = { path = "../phone-rooms" }

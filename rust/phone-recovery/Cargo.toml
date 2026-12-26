@@ -9,7 +9,7 @@ publish.workspace = true
 base64 = "0.22"
 # Every byte of a statement, an answer, a file and the words is this library's.
 cortexkit-recovery-file.workspace = true
-phone-approval = { path = "../phone-approval" }
+phone-approval.workspace = true
 phone-wire = { path = "../phone-wire" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["raw_value"] }

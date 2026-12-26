@@ -15,13 +15,16 @@ import hashlib
 import itertools
 import json
 import shutil
+import subprocess
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 WORLD = HERE / "world"
 SAMPLES = HERE.parent / "phone-wire/fixtures"
 QUESTIONS = HERE.parent / "phone-question/fixtures"
-APPROVALS = HERE.parent / "phone-approval/fixtures"
+# This crate comes from the repository of the shared rules, and only Cargo knows where it has put it.
+CRATE_FOLDER = HERE.parent.parent / "scripts/crate-folder.sh"
+APPROVALS = Path(subprocess.check_output([CRATE_FOLDER, "phone-approval"], text=True).strip()) / "fixtures"
 BOARDS = HERE.parent / "phone-board/fixtures"
 POSTS = HERE.parent / "chat-outbox/fixtures"
 

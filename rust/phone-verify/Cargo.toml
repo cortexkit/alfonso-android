@@ -9,7 +9,7 @@ publish.workspace = true
 base64 = "0.22"
 # Its canonical JSON (RFC 8785) is what everything else that this phone signs is written with.
 cingulate-grant = "0.6.5"
-phone-approval = { path = "../phone-approval" }
+phone-approval.workspace = true
 phone-wire = { path = "../phone-wire" }
 serde.workspace = true
 serde_json.workspace = true

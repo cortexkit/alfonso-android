@@ -3109,8 +3109,16 @@
    ]
   },
   {
+   "name": "phone-approval",
+   "version": "0.3.0",
+   "license": "MIT",
+   "texts": [
+    286
+   ]
+  },
+  {
    "name": "phone-signed",
-   "version": "0.2.0",
+   "version": "0.3.0",
    "license": "MIT",
    "texts": [
     286
@@ -3563,6 +3571,14 @@
    ]
   },
   {
+   "name": "service-answers",
+   "version": "0.3.0",
+   "license": "MIT",
+   "texts": [
+    286
+   ]
+  },
+  {
    "name": "sha1",
    "version": "0.10.7",
    "license": "MIT",
@@ -3592,6 +3608,14 @@
    "license": "MIT",
    "texts": [
     182
+   ]
+  },
+  {
+   "name": "signed-answers",
+   "version": "0.3.0",
+   "license": "MIT",
+   "texts": [
+    286
    ]
   },
   {

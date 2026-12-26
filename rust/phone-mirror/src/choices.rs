@@ -13,10 +13,6 @@ pub const SHOWN_BY: &[(&str, &str)] = &[
     ("signed_answers", "phone_changes"),
 ];
 
-/// Keep generated file names when types move but still cross through their original crate.
-pub const SHOWN_SOURCE: &[(&str, &str)] =
-    &[("signed-answers/src/vault.rs", "phone-changes/src/vault.rs")];
-
 /// Words from crates that aren't ours, which this tool doesn't read. When such a crate gets another word, the code that is written here
 /// doesn't compile any more.
 pub const FOREIGN: &[Foreign] = &[

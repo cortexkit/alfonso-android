@@ -5,8 +5,8 @@ use hpke::{
     Deserializable, Kem, OpModeR, aead::ChaCha20Poly1305, kdf::HkdfSha256, kem::X25519HkdfSha256,
     single_shot_open,
 };
+use phone_approval_fakes::sample;
 use phone_sealed::{Submission, ToSeal, Typed};
-use serde_json::Value;
 
 fn hex(text: &str) -> [u8; 32] {
     assert_eq!(text.len(), 64);
@@ -17,14 +17,8 @@ fn hex(text: &str) -> [u8; 32] {
 fn recorded_hpke_envelope_opens_only_for_its_card_field_and_round() {
     const TEXT: &[u8] = b"invented-sudo-password";
     const INFO: &[u8] = br#"{"card":"el_1","field":"password","round":0,"v":"ck-sealed-text/v1"}"#;
-    let request: Value = serde_json::from_str(include_str!(
-        "../../phone-approval/fixtures/sealed-text-v1.2/approve-request.json"
-    ))
-    .unwrap();
-    let card: Value = serde_json::from_str(include_str!(
-        "../../phone-approval/fixtures/sealed-text-v1.2/phone-card-reply.json"
-    ))
-    .unwrap();
+    let request = sample("sealed-text-v1.2/approve-request.json");
+    let card = sample("sealed-text-v1.2/phone-card-reply.json");
     let field = &card["result"]["inputs"][0];
     let what = ToSeal {
         version: phone_approval::Version(1),

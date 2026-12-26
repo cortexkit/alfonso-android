@@ -1,4 +1,4 @@
-// Made by rust/phone-mirror from rust/phone-approval/src/text.rs. To change it, change the type there and run scripts/mirror.sh.
+// Made by rust/phone-mirror from alfonso-rules/crates/phone-approval/src/text.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.approval
 
 /** One opening of the text, and what came of it. It names what is on the screen, too. */

@@ -8978,6 +8978,7 @@ pub(crate) fn in_approval_what<'a>(
 ) -> WIPOffset<flat::InApprovalWhat<'a>> {
     let phone_approval::What {
         kind: its_kind,
+        media: its_media,
         title: its_title,
         prompt: its_prompt,
         target: its_target,
@@ -8998,6 +8999,10 @@ pub(crate) fn in_approval_what<'a>(
     } = from;
     let args = flat::InApprovalWhatArgs {
         kind: Some(in_approval_kind(to, its_kind)),
+        media: match its_media {
+            Some(it) => Some(in_approval_media(to, (&**it))),
+            None => None,
+        },
         title: match its_title {
             Some(it) => Some(to.create_string((&it.0))),
             None => None,
@@ -9118,6 +9123,148 @@ pub(crate) fn in_approval_kind<'a>(
         }
     }
     flat::InApprovalKind::create(to, &args)
+}
+
+pub(crate) fn in_approval_media<'a>(
+    to: &mut To<'a>,
+    from: &phone_approval::Media,
+) -> WIPOffset<flat::InApprovalMedia<'a>> {
+    let phone_approval::Media {
+        agent_id: its_agent_id,
+        project_id: its_project_id,
+        workspace_id: its_workspace_id,
+        request_id: its_request_id,
+        kind: its_kind,
+        output: its_output,
+        provider: its_provider,
+        model: its_model,
+        estimate_nanos: its_estimate_nanos,
+        maximum_nanos: its_maximum_nanos,
+        reason: its_reason,
+        rule: its_rule,
+        allowances: its_allowances,
+        limits: its_limits,
+    } = from;
+    let args = flat::InApprovalMediaArgs {
+        agent_id: Some(to.create_string(its_agent_id)),
+        project_id: match its_project_id {
+            Some(it) => Some(to.create_string(it)),
+            None => None,
+        },
+        workspace_id: match its_workspace_id {
+            Some(it) => Some(to.create_string(it)),
+            None => None,
+        },
+        request_id: match its_request_id {
+            Some(it) => Some(to.create_string(it)),
+            None => None,
+        },
+        kind: in_approval_media_kind(its_kind),
+        output: Some(to.create_string((&its_output.0))),
+        provider: Some(to.create_string((&its_provider.0))),
+        model: Some(to.create_string((&its_model.0))),
+        estimate_nanos: *its_estimate_nanos,
+        maximum_nanos: its_maximum_nanos.as_ref().map(|it| *it),
+        reason: in_approval_media_reason(its_reason),
+        rule: match its_rule {
+            Some(it) => Some(in_approval_media_rule(to, it)),
+            None => None,
+        },
+        allowances: if its_allowances.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_allowances.iter(), |to, it| {
+                in_approval_media_rule(to, it)
+            }))
+        },
+        limits: if its_limits.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_limits.iter(), |to, it| {
+                in_approval_media_limit(to, it)
+            }))
+        },
+    };
+    flat::InApprovalMedia::create(to, &args)
+}
+
+pub(crate) fn in_approval_media_reason(
+    from: &phone_approval::MediaReason,
+) -> flat::InApprovalMediaReason {
+    match from {
+        phone_approval::MediaReason::DefaultAsk => flat::InApprovalMediaReason::DefaultAsk,
+        phone_approval::MediaReason::RuleAsk => flat::InApprovalMediaReason::RuleAsk,
+        phone_approval::MediaReason::Allowance => flat::InApprovalMediaReason::Allowance,
+        phone_approval::MediaReason::Limit => flat::InApprovalMediaReason::Limit,
+    }
+}
+
+pub(crate) fn in_approval_media_rule<'a>(
+    to: &mut To<'a>,
+    from: &phone_approval::MediaRule,
+) -> WIPOffset<flat::InApprovalMediaRule<'a>> {
+    let phone_approval::MediaRule {
+        rule_id: its_rule_id,
+        scope: its_scope,
+        id: its_id,
+        covers: its_covers,
+        mode: its_mode,
+        period: its_period,
+        limit_nanos: its_limit_nanos,
+        spent_nanos: its_spent_nanos,
+        remaining_nanos: its_remaining_nanos,
+    } = from;
+    let args = flat::InApprovalMediaRuleArgs {
+        rule_id: Some(to.create_string(its_rule_id)),
+        scope: Some(to.create_string(its_scope)),
+        id: match its_id {
+            Some(it) => Some(to.create_string(it)),
+            None => None,
+        },
+        covers: Some(to.create_string(its_covers)),
+        mode: Some(to.create_string(its_mode)),
+        period: match its_period {
+            Some(it) => Some(to.create_string(it)),
+            None => None,
+        },
+        limit_nanos: its_limit_nanos.as_ref().map(|it| *it),
+        spent_nanos: its_spent_nanos.as_ref().map(|it| *it),
+        remaining_nanos: its_remaining_nanos.as_ref().map(|it| *it),
+    };
+    flat::InApprovalMediaRule::create(to, &args)
+}
+
+pub(crate) fn in_approval_media_limit<'a>(
+    to: &mut To<'a>,
+    from: &phone_approval::MediaLimit,
+) -> WIPOffset<flat::InApprovalMediaLimit<'a>> {
+    let phone_approval::MediaLimit {
+        scope: its_scope,
+        id: its_id,
+        period: its_period,
+        limit_nanos: its_limit_nanos,
+        spent_nanos: its_spent_nanos,
+        remaining_nanos: its_remaining_nanos,
+        resets_at_ms: its_resets_at_ms,
+        extensions: its_extensions,
+    } = from;
+    let args = flat::InApprovalMediaLimitArgs {
+        scope: Some(to.create_string(its_scope)),
+        id: match its_id {
+            Some(it) => Some(to.create_string(it)),
+            None => None,
+        },
+        period: Some(to.create_string(its_period)),
+        limit_nanos: *its_limit_nanos,
+        spent_nanos: its_spent_nanos.as_ref().map(|it| *it),
+        remaining_nanos: *its_remaining_nanos,
+        resets_at_ms: its_resets_at_ms.as_ref().map(|it| *it),
+        extensions: match its_extensions {
+            Some(it) => Some(to.create_string(it)),
+            None => None,
+        },
+    };
+    flat::InApprovalMediaLimit::create(to, &args)
 }
 
 pub(crate) fn in_approval_target<'a>(

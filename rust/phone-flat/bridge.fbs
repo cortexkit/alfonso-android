@@ -1607,6 +1607,13 @@ enum InApprovalKindVariant : ubyte {
   Other,
 }
 
+enum InApprovalMediaReason : ubyte {
+  DefaultAsk,
+  RuleAsk,
+  Allowance,
+  Limit,
+}
+
 enum InApprovalPartVariant : ubyte {
   Words,
   Code,
@@ -10077,6 +10084,7 @@ table InApprovalOutcome {
 
 table InApprovalWhat {
   kind: InApprovalKind (required);
+  media: InApprovalMedia;
   title: string;
   prompt: string;
   target: InApprovalTarget;
@@ -10099,6 +10107,46 @@ table InApprovalWhat {
 table InApprovalKind {
   variant: InApprovalKindVariant;
   word: string;
+}
+
+table InApprovalMedia {
+  agent_id: string (required);
+  project_id: string;
+  workspace_id: string;
+  request_id: string;
+  kind: InApprovalMediaKind;
+  output: string (required);
+  provider: string (required);
+  model: string (required);
+  estimate_nanos: ulong;
+  maximum_nanos: ulong = null;
+  reason: InApprovalMediaReason;
+  rule: InApprovalMediaRule;
+  allowances: [InApprovalMediaRule];
+  limits: [InApprovalMediaLimit];
+}
+
+table InApprovalMediaRule {
+  rule_id: string (required);
+  scope: string (required);
+  id: string;
+  covers: string (required);
+  mode: string (required);
+  period: string;
+  limit_nanos: ulong = null;
+  spent_nanos: ulong = null;
+  remaining_nanos: ulong = null;
+}
+
+table InApprovalMediaLimit {
+  scope: string (required);
+  id: string;
+  period: string (required);
+  limit_nanos: ulong;
+  spent_nanos: ulong = null;
+  remaining_nanos: ulong;
+  resets_at_ms: ulong = null;
+  extensions: string;
 }
 
 table InApprovalTarget {

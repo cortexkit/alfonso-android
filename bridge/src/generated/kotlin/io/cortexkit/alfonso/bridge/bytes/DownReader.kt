@@ -271,7 +271,11 @@ import io.cortexkit.alfonso.bridge.approval.Kind as KindOfApproval
 import io.cortexkit.alfonso.bridge.approval.Labeled as LabeledOfApproval
 import io.cortexkit.alfonso.bridge.approval.LeftOut as LeftOutOfApproval
 import io.cortexkit.alfonso.bridge.approval.Line as LineOfApproval
+import io.cortexkit.alfonso.bridge.approval.Media as MediaOfApproval
 import io.cortexkit.alfonso.bridge.approval.MediaKind as MediaKindOfApproval
+import io.cortexkit.alfonso.bridge.approval.MediaLimit as MediaLimitOfApproval
+import io.cortexkit.alfonso.bridge.approval.MediaReason as MediaReasonOfApproval
+import io.cortexkit.alfonso.bridge.approval.MediaRule as MediaRuleOfApproval
 import io.cortexkit.alfonso.bridge.approval.NoCheck as NoCheckOfApproval
 import io.cortexkit.alfonso.bridge.approval.NoYes as NoYesOfApproval
 import io.cortexkit.alfonso.bridge.approval.NotHere as NotHereOfApproval
@@ -1041,6 +1045,9 @@ import io.cortexkit.alfonso.bridge.flat.InApprovalLabeled as FlatInApprovalLabel
 import io.cortexkit.alfonso.bridge.flat.InApprovalLeftOut as FlatInApprovalLeftOut
 import io.cortexkit.alfonso.bridge.flat.InApprovalLine as FlatInApprovalLine
 import io.cortexkit.alfonso.bridge.flat.InApprovalLineVariant as FlatInApprovalLineVariant
+import io.cortexkit.alfonso.bridge.flat.InApprovalMedia as FlatInApprovalMedia
+import io.cortexkit.alfonso.bridge.flat.InApprovalMediaLimit as FlatInApprovalMediaLimit
+import io.cortexkit.alfonso.bridge.flat.InApprovalMediaRule as FlatInApprovalMediaRule
 import io.cortexkit.alfonso.bridge.flat.InApprovalNoYes as FlatInApprovalNoYes
 import io.cortexkit.alfonso.bridge.flat.InApprovalNoYesVariant as FlatInApprovalNoYesVariant
 import io.cortexkit.alfonso.bridge.flat.InApprovalNotHere as FlatInApprovalNotHere
@@ -4063,6 +4070,9 @@ internal class DownReader {
     private val inApprovalGlanceLineVaultAccessWho = FlatInSignedWho()
     private val inApprovalLeftOutCode = FlatVaultCode()
     private val inApprovalLineSignedLine = FlatInApprovalSignedLine()
+    private val inApprovalMediaAllowances = FlatInApprovalMediaRule()
+    private val inApprovalMediaLimits = FlatInApprovalMediaLimit()
+    private val inApprovalMediaRule = FlatInApprovalMediaRule()
     private val inApprovalNoYesNotHereWhy = FlatInApprovalNotHere()
     private val inApprovalNoYesVaultRefusedCode = FlatVaultCode()
     private val inApprovalOfferPale = FlatInApprovalPale()
@@ -4130,6 +4140,7 @@ internal class DownReader {
     private val inApprovalWhatFacts = FlatInApprovalFact()
     private val inApprovalWhatField = FlatInApprovalField()
     private val inApprovalWhatKind = FlatInApprovalKind()
+    private val inApprovalWhatMedia = FlatInApprovalMedia()
     private val inApprovalWhatPreview = FlatInApprovalLabeled()
     private val inApprovalWhatSource = FlatInApprovalSource()
     private val inApprovalWhatTarget = FlatInApprovalTarget()
@@ -8921,6 +8932,7 @@ internal class DownReader {
 
     fun inApprovalWhat(from: FlatInApprovalWhat): WhatOfApproval = WhatOfApproval(
         kind = inApprovalKind(from.kind(inApprovalWhatKind)),
+        media = from.media(inApprovalWhatMedia)?.let { inApprovalMedia(it) },
         title = from.title()?.let { CardTextOfApproval(it) },
         prompt = from.prompt()?.let { CardTextOfApproval(it) },
         target = from.target(inApprovalWhatTarget)?.let { inApprovalTarget(it) },
@@ -8954,6 +8966,48 @@ internal class DownReader {
         FlatInApprovalKindVariant.Other -> KindOfApproval.Other(word = from.word())
         else -> throw BadBytes("KindOfApproval $variant")
     }
+
+    fun inApprovalMedia(from: FlatInApprovalMedia): MediaOfApproval = MediaOfApproval(
+        agentId = from.agentId(),
+        projectId = from.projectId(),
+        workspaceId = from.workspaceId(),
+        requestId = from.requestId(),
+        kind = inApprovalMediaKind(from.kind()),
+        output = CardTextOfApproval(from.output()),
+        provider = CardTextOfApproval(from.provider()),
+        model = CardTextOfApproval(from.model()),
+        estimateNanos = from.estimateNanos(),
+        maximumNanos = if (from.hasMaximumNanos()) from.maximumNanos() else null,
+        reason = inApprovalMediaReason(from.reason()),
+        rule = from.rule(inApprovalMediaRule)?.let { inApprovalMediaRule(it) },
+        allowances = list(from.allowancesLength()) { inApprovalMediaRule(from.allowances(inApprovalMediaAllowances, it)) },
+        limits = list(from.limitsLength()) { inApprovalMediaLimit(from.limits(inApprovalMediaLimits, it)) },
+    )
+
+    private fun inApprovalMediaReason(number: Int) = MediaReasonOfApproval.entries[number]
+
+    fun inApprovalMediaRule(from: FlatInApprovalMediaRule): MediaRuleOfApproval = MediaRuleOfApproval(
+        ruleId = from.ruleId(),
+        scope = from.scope(),
+        id = from.id(),
+        covers = from.covers(),
+        mode = from.mode(),
+        period = from.period(),
+        limitNanos = if (from.hasLimitNanos()) from.limitNanos() else null,
+        spentNanos = if (from.hasSpentNanos()) from.spentNanos() else null,
+        remainingNanos = if (from.hasRemainingNanos()) from.remainingNanos() else null,
+    )
+
+    fun inApprovalMediaLimit(from: FlatInApprovalMediaLimit): MediaLimitOfApproval = MediaLimitOfApproval(
+        scope = from.scope(),
+        id = from.id(),
+        period = from.period(),
+        limitNanos = from.limitNanos(),
+        spentNanos = if (from.hasSpentNanos()) from.spentNanos() else null,
+        remainingNanos = from.remainingNanos(),
+        resetsAtMs = if (from.hasResetsAtMs()) from.resetsAtMs() else null,
+        extensions = from.extensions(),
+    )
 
     fun inApprovalTarget(from: FlatInApprovalTarget): TargetOfApproval = TargetOfApproval(
         kind = from.kind(),

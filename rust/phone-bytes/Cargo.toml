@@ -16,7 +16,7 @@ serde_json = { workspace = true, features = ["raw_value"] }
 chat-outbox = { path = "../chat-outbox" }
 phone-alerts = { path = "../phone-alerts" }
 phone-all = { path = "../phone-all" }
-phone-approval = { path = "../phone-approval" }
+phone-approval.workspace = true
 phone-artifacts = { path = "../phone-artifacts" }
 phone-automations = { path = "../phone-automations" }
 phone-board = { path = "../phone-board" }

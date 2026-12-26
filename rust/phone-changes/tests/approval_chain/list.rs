@@ -1,9 +1,10 @@
 use phone_approval::{Line, State};
+use phone_approval_fakes::sample;
 use phone_signed::Facts;
 use serde_json::{Value, json};
 
 use crate::signed_support::recorded;
-use crate::support::{Phone, sample, with};
+use crate::support::{Phone, with};
 
 /// Which cards are answered with a signature is told in two places: by the page, and by the row in the list, which mustn't
 /// show the title of such a card.

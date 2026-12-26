@@ -1,4 +1,4 @@
-// Made by rust/phone-mirror from rust/phone-approval/src/glance.rs. To change it, change the type there and run scripts/mirror.sh.
+// Made by rust/phone-mirror from alfonso-rules/crates/phone-approval/src/glance.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.approval
 
 import io.cortexkit.alfonso.bridge.signed.Decision
@@ -35,7 +35,10 @@ sealed interface GlanceLine {
     /** “Spending limit reached.” This request lacks a typed amount. */
     data object Spending : GlanceLine
 
-    /** A media spending request, described by the Spending Tracker's typed facts, not the card's text. */
+    /**
+     * A media spending request, described by the Spending Tracker's typed facts, not the card's text. Only a marked
+     * media card that passes every strict rule has this line; one that doesn't fit has [GlanceLine.Unreadable].
+     */
     data class Media(
         /** What it makes. */
         val kind: MediaKind,
@@ -49,7 +52,11 @@ sealed interface GlanceLine {
 
     /** The question for allowing, retaining or installing permissions, with the number for a batch. */
     data class Permission(
-        /** What a yes does. */
+        /**
+         * What a yes does. When `count` is above one all the permissions share it: `phone-signed` only builds
+         * `Facts::Permissions` in `several` (`crates/phone-signed/src/grant.rs`), which refuses a batch whose
+         * permissions don't all have the same `decision` with `OnlyNo::Contradiction("records")`.
+         */
         val decision: Decision,
         /** The number of permissions it covers. */
         val count: Long,
@@ -80,24 +87,6 @@ sealed interface GlanceLine {
 
     /** “This version of Alfonso can’t read this request.” */
     data object Unreadable : GlanceLine
-}
-
-/** The media kinds that the Spending Tracker can name. */
-enum class MediaKind {
-    /** A still image. */
-    Image,
-
-    /** A video. */
-    Video,
-
-    /** Text spoken aloud. */
-    Speech,
-
-    /** Speech written as text. */
-    Transcription,
-
-    /** Music. */
-    Music,
 }
 
 /** The facts that give a signed secret request the same heading as its page. */

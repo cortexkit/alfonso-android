@@ -18293,6 +18293,99 @@ impl<'a> flatbuffers::Verifiable for InApprovalKindVariant {
 
 impl flatbuffers::SimpleToVerifyInSlice for InApprovalKindVariant {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_IN_APPROVAL_MEDIA_REASON: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_IN_APPROVAL_MEDIA_REASON: u8 = 3;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_IN_APPROVAL_MEDIA_REASON: [InApprovalMediaReason; 4] = [
+  InApprovalMediaReason::DefaultAsk,
+  InApprovalMediaReason::RuleAsk,
+  InApprovalMediaReason::Allowance,
+  InApprovalMediaReason::Limit,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct InApprovalMediaReason(pub u8);
+#[allow(non_upper_case_globals)]
+impl InApprovalMediaReason {
+  pub const DefaultAsk: Self = Self(0);
+  pub const RuleAsk: Self = Self(1);
+  pub const Allowance: Self = Self(2);
+  pub const Limit: Self = Self(3);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 3;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::DefaultAsk,
+    Self::RuleAsk,
+    Self::Allowance,
+    Self::Limit,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::DefaultAsk => Some("DefaultAsk"),
+      Self::RuleAsk => Some("RuleAsk"),
+      Self::Allowance => Some("Allowance"),
+      Self::Limit => Some("Limit"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for InApprovalMediaReason {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for InApprovalMediaReason {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for InApprovalMediaReason {
+    type Output = InApprovalMediaReason;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for InApprovalMediaReason {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for InApprovalMediaReason {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for InApprovalMediaReason {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_IN_APPROVAL_PART_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MAX_IN_APPROVAL_PART_VARIANT: u8 = 2;
@@ -136671,23 +136764,24 @@ impl<'a> flatbuffers::Follow<'a> for InApprovalWhat<'a> {
 
 impl<'a> InApprovalWhat<'a> {
   pub const VT_KIND: flatbuffers::VOffsetT = 4;
-  pub const VT_TITLE: flatbuffers::VOffsetT = 6;
-  pub const VT_PROMPT: flatbuffers::VOffsetT = 8;
-  pub const VT_TARGET: flatbuffers::VOffsetT = 10;
-  pub const VT_COMMAND: flatbuffers::VOffsetT = 12;
-  pub const VT_TOOL: flatbuffers::VOffsetT = 14;
-  pub const VT_NOTE: flatbuffers::VOffsetT = 16;
-  pub const VT_FACTS: flatbuffers::VOffsetT = 18;
-  pub const VT_EXPLANATION: flatbuffers::VOffsetT = 20;
-  pub const VT_CHANGES: flatbuffers::VOffsetT = 22;
-  pub const VT_WARNINGS: flatbuffers::VOffsetT = 24;
-  pub const VT_COMPARISON: flatbuffers::VOffsetT = 26;
-  pub const VT_CAPABILITIES: flatbuffers::VOffsetT = 28;
-  pub const VT_PREVIEW: flatbuffers::VOffsetT = 30;
-  pub const VT_SOURCE: flatbuffers::VOffsetT = 32;
-  pub const VT_DRY_RUN: flatbuffers::VOffsetT = 34;
-  pub const VT_FIELD: flatbuffers::VOffsetT = 36;
-  pub const VT_HAS_SIGN_IN: flatbuffers::VOffsetT = 38;
+  pub const VT_MEDIA: flatbuffers::VOffsetT = 6;
+  pub const VT_TITLE: flatbuffers::VOffsetT = 8;
+  pub const VT_PROMPT: flatbuffers::VOffsetT = 10;
+  pub const VT_TARGET: flatbuffers::VOffsetT = 12;
+  pub const VT_COMMAND: flatbuffers::VOffsetT = 14;
+  pub const VT_TOOL: flatbuffers::VOffsetT = 16;
+  pub const VT_NOTE: flatbuffers::VOffsetT = 18;
+  pub const VT_FACTS: flatbuffers::VOffsetT = 20;
+  pub const VT_EXPLANATION: flatbuffers::VOffsetT = 22;
+  pub const VT_CHANGES: flatbuffers::VOffsetT = 24;
+  pub const VT_WARNINGS: flatbuffers::VOffsetT = 26;
+  pub const VT_COMPARISON: flatbuffers::VOffsetT = 28;
+  pub const VT_CAPABILITIES: flatbuffers::VOffsetT = 30;
+  pub const VT_PREVIEW: flatbuffers::VOffsetT = 32;
+  pub const VT_SOURCE: flatbuffers::VOffsetT = 34;
+  pub const VT_DRY_RUN: flatbuffers::VOffsetT = 36;
+  pub const VT_FIELD: flatbuffers::VOffsetT = 38;
+  pub const VT_HAS_SIGN_IN: flatbuffers::VOffsetT = 40;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -136715,6 +136809,7 @@ impl<'a> InApprovalWhat<'a> {
     if let Some(x) = args.target { builder.add_target(x); }
     if let Some(x) = args.prompt { builder.add_prompt(x); }
     if let Some(x) = args.title { builder.add_title(x); }
+    if let Some(x) = args.media { builder.add_media(x); }
     if let Some(x) = args.kind { builder.add_kind(x); }
     builder.add_has_sign_in(args.has_sign_in);
     builder.finish()
@@ -136727,6 +136822,13 @@ impl<'a> InApprovalWhat<'a> {
     // Created from valid Table for this object
     // which contains a valid value in this slot
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalKind>>(InApprovalWhat::VT_KIND, None).unwrap()}
+  }
+  #[inline]
+  pub fn media(&self) -> Option<InApprovalMedia<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalMedia>>(InApprovalWhat::VT_MEDIA, None)}
   }
   #[inline]
   pub fn title(&self) -> Option<&'a str> {
@@ -136857,6 +136959,7 @@ impl flatbuffers::Verifiable for InApprovalWhat<'_> {
     use self::flatbuffers::Verifiable;
     v.visit_table(pos)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalKind>>("kind", Self::VT_KIND, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalMedia>>("media", Self::VT_MEDIA, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("title", Self::VT_TITLE, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("prompt", Self::VT_PROMPT, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalTarget>>("target", Self::VT_TARGET, false)?
@@ -136880,6 +136983,7 @@ impl flatbuffers::Verifiable for InApprovalWhat<'_> {
 }
 pub struct InApprovalWhatArgs<'a> {
     pub kind: Option<flatbuffers::WIPOffset<InApprovalKind<'a>>>,
+    pub media: Option<flatbuffers::WIPOffset<InApprovalMedia<'a>>>,
     pub title: Option<flatbuffers::WIPOffset<&'a str>>,
     pub prompt: Option<flatbuffers::WIPOffset<&'a str>>,
     pub target: Option<flatbuffers::WIPOffset<InApprovalTarget<'a>>>,
@@ -136903,6 +137007,7 @@ impl<'a> Default for InApprovalWhatArgs<'a> {
   fn default() -> Self {
     InApprovalWhatArgs {
       kind: None, // required field
+      media: None,
       title: None,
       prompt: None,
       target: None,
@@ -136932,6 +137037,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalWhatBuilder<'a, 'b, A
   #[inline]
   pub fn add_kind(&mut self, kind: flatbuffers::WIPOffset<InApprovalKind<'b >>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalKind>>(InApprovalWhat::VT_KIND, kind);
+  }
+  #[inline]
+  pub fn add_media(&mut self, media: flatbuffers::WIPOffset<InApprovalMedia<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalMedia>>(InApprovalWhat::VT_MEDIA, media);
   }
   #[inline]
   pub fn add_title(&mut self, title: flatbuffers::WIPOffset<&'b  str>) {
@@ -137021,6 +137130,7 @@ impl core::fmt::Debug for InApprovalWhat<'_> {
   fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
     let mut ds = f.debug_struct("InApprovalWhat");
       ds.field("kind", &self.kind());
+      ds.field("media", &self.media());
       ds.field("title", &self.title());
       ds.field("prompt", &self.prompt());
       ds.field("target", &self.target());
@@ -137152,6 +137262,783 @@ impl core::fmt::Debug for InApprovalKind<'_> {
     let mut ds = f.debug_struct("InApprovalKind");
       ds.field("variant", &self.variant());
       ds.field("word", &self.word());
+      ds.finish()
+  }
+}
+pub enum InApprovalMediaOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InApprovalMedia<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InApprovalMedia<'a> {
+  type Inner = InApprovalMedia<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InApprovalMedia<'a> {
+  pub const VT_AGENT_ID: flatbuffers::VOffsetT = 4;
+  pub const VT_PROJECT_ID: flatbuffers::VOffsetT = 6;
+  pub const VT_WORKSPACE_ID: flatbuffers::VOffsetT = 8;
+  pub const VT_REQUEST_ID: flatbuffers::VOffsetT = 10;
+  pub const VT_KIND: flatbuffers::VOffsetT = 12;
+  pub const VT_OUTPUT: flatbuffers::VOffsetT = 14;
+  pub const VT_PROVIDER: flatbuffers::VOffsetT = 16;
+  pub const VT_MODEL: flatbuffers::VOffsetT = 18;
+  pub const VT_ESTIMATE_NANOS: flatbuffers::VOffsetT = 20;
+  pub const VT_MAXIMUM_NANOS: flatbuffers::VOffsetT = 22;
+  pub const VT_REASON: flatbuffers::VOffsetT = 24;
+  pub const VT_RULE: flatbuffers::VOffsetT = 26;
+  pub const VT_ALLOWANCES: flatbuffers::VOffsetT = 28;
+  pub const VT_LIMITS: flatbuffers::VOffsetT = 30;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InApprovalMedia { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InApprovalMediaArgs<'args>
+  ) -> flatbuffers::WIPOffset<InApprovalMedia<'bldr>> {
+    let mut builder = InApprovalMediaBuilder::new(_fbb);
+    if let Some(x) = args.maximum_nanos { builder.add_maximum_nanos(x); }
+    builder.add_estimate_nanos(args.estimate_nanos);
+    if let Some(x) = args.limits { builder.add_limits(x); }
+    if let Some(x) = args.allowances { builder.add_allowances(x); }
+    if let Some(x) = args.rule { builder.add_rule(x); }
+    if let Some(x) = args.model { builder.add_model(x); }
+    if let Some(x) = args.provider { builder.add_provider(x); }
+    if let Some(x) = args.output { builder.add_output(x); }
+    if let Some(x) = args.request_id { builder.add_request_id(x); }
+    if let Some(x) = args.workspace_id { builder.add_workspace_id(x); }
+    if let Some(x) = args.project_id { builder.add_project_id(x); }
+    if let Some(x) = args.agent_id { builder.add_agent_id(x); }
+    builder.add_reason(args.reason);
+    builder.add_kind(args.kind);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn agent_id(&self) -> &'a str {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalMedia::VT_AGENT_ID, None).unwrap()}
+  }
+  #[inline]
+  pub fn project_id(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalMedia::VT_PROJECT_ID, None)}
+  }
+  #[inline]
+  pub fn workspace_id(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalMedia::VT_WORKSPACE_ID, None)}
+  }
+  #[inline]
+  pub fn request_id(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalMedia::VT_REQUEST_ID, None)}
+  }
+  #[inline]
+  pub fn kind(&self) -> InApprovalMediaKind {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InApprovalMediaKind>(InApprovalMedia::VT_KIND, Some(InApprovalMediaKind::Image)).unwrap()}
+  }
+  #[inline]
+  pub fn output(&self) -> &'a str {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalMedia::VT_OUTPUT, None).unwrap()}
+  }
+  #[inline]
+  pub fn provider(&self) -> &'a str {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalMedia::VT_PROVIDER, None).unwrap()}
+  }
+  #[inline]
+  pub fn model(&self) -> &'a str {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalMedia::VT_MODEL, None).unwrap()}
+  }
+  #[inline]
+  pub fn estimate_nanos(&self) -> u64 {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<u64>(InApprovalMedia::VT_ESTIMATE_NANOS, Some(0)).unwrap()}
+  }
+  #[inline]
+  pub fn maximum_nanos(&self) -> Option<u64> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<u64>(InApprovalMedia::VT_MAXIMUM_NANOS, None)}
+  }
+  #[inline]
+  pub fn reason(&self) -> InApprovalMediaReason {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InApprovalMediaReason>(InApprovalMedia::VT_REASON, Some(InApprovalMediaReason::DefaultAsk)).unwrap()}
+  }
+  #[inline]
+  pub fn rule(&self) -> Option<InApprovalMediaRule<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalMediaRule>>(InApprovalMedia::VT_RULE, None)}
+  }
+  #[inline]
+  pub fn allowances(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalMediaRule<'a>>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalMediaRule>>>>(InApprovalMedia::VT_ALLOWANCES, None)}
+  }
+  #[inline]
+  pub fn limits(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalMediaLimit<'a>>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalMediaLimit>>>>(InApprovalMedia::VT_LIMITS, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InApprovalMedia<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("agent_id", Self::VT_AGENT_ID, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("project_id", Self::VT_PROJECT_ID, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("workspace_id", Self::VT_WORKSPACE_ID, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("request_id", Self::VT_REQUEST_ID, false)?
+     .visit_field::<InApprovalMediaKind>("kind", Self::VT_KIND, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("output", Self::VT_OUTPUT, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("provider", Self::VT_PROVIDER, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("model", Self::VT_MODEL, true)?
+     .visit_field::<u64>("estimate_nanos", Self::VT_ESTIMATE_NANOS, false)?
+     .visit_field::<u64>("maximum_nanos", Self::VT_MAXIMUM_NANOS, false)?
+     .visit_field::<InApprovalMediaReason>("reason", Self::VT_REASON, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalMediaRule>>("rule", Self::VT_RULE, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InApprovalMediaRule>>>>("allowances", Self::VT_ALLOWANCES, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InApprovalMediaLimit>>>>("limits", Self::VT_LIMITS, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InApprovalMediaArgs<'a> {
+    pub agent_id: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub project_id: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub workspace_id: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub request_id: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub kind: InApprovalMediaKind,
+    pub output: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub provider: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub model: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub estimate_nanos: u64,
+    pub maximum_nanos: Option<u64>,
+    pub reason: InApprovalMediaReason,
+    pub rule: Option<flatbuffers::WIPOffset<InApprovalMediaRule<'a>>>,
+    pub allowances: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalMediaRule<'a>>>>>,
+    pub limits: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalMediaLimit<'a>>>>>,
+}
+impl<'a> Default for InApprovalMediaArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InApprovalMediaArgs {
+      agent_id: None, // required field
+      project_id: None,
+      workspace_id: None,
+      request_id: None,
+      kind: InApprovalMediaKind::Image,
+      output: None, // required field
+      provider: None, // required field
+      model: None, // required field
+      estimate_nanos: 0,
+      maximum_nanos: None,
+      reason: InApprovalMediaReason::DefaultAsk,
+      rule: None,
+      allowances: None,
+      limits: None,
+    }
+  }
+}
+
+pub struct InApprovalMediaBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalMediaBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_agent_id(&mut self, agent_id: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalMedia::VT_AGENT_ID, agent_id);
+  }
+  #[inline]
+  pub fn add_project_id(&mut self, project_id: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalMedia::VT_PROJECT_ID, project_id);
+  }
+  #[inline]
+  pub fn add_workspace_id(&mut self, workspace_id: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalMedia::VT_WORKSPACE_ID, workspace_id);
+  }
+  #[inline]
+  pub fn add_request_id(&mut self, request_id: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalMedia::VT_REQUEST_ID, request_id);
+  }
+  #[inline]
+  pub fn add_kind(&mut self, kind: InApprovalMediaKind) {
+    self.fbb_.push_slot::<InApprovalMediaKind>(InApprovalMedia::VT_KIND, kind, InApprovalMediaKind::Image);
+  }
+  #[inline]
+  pub fn add_output(&mut self, output: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalMedia::VT_OUTPUT, output);
+  }
+  #[inline]
+  pub fn add_provider(&mut self, provider: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalMedia::VT_PROVIDER, provider);
+  }
+  #[inline]
+  pub fn add_model(&mut self, model: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalMedia::VT_MODEL, model);
+  }
+  #[inline]
+  pub fn add_estimate_nanos(&mut self, estimate_nanos: u64) {
+    self.fbb_.push_slot::<u64>(InApprovalMedia::VT_ESTIMATE_NANOS, estimate_nanos, 0);
+  }
+  #[inline]
+  pub fn add_maximum_nanos(&mut self, maximum_nanos: u64) {
+    self.fbb_.push_slot_always::<u64>(InApprovalMedia::VT_MAXIMUM_NANOS, maximum_nanos);
+  }
+  #[inline]
+  pub fn add_reason(&mut self, reason: InApprovalMediaReason) {
+    self.fbb_.push_slot::<InApprovalMediaReason>(InApprovalMedia::VT_REASON, reason, InApprovalMediaReason::DefaultAsk);
+  }
+  #[inline]
+  pub fn add_rule(&mut self, rule: flatbuffers::WIPOffset<InApprovalMediaRule<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalMediaRule>>(InApprovalMedia::VT_RULE, rule);
+  }
+  #[inline]
+  pub fn add_allowances(&mut self, allowances: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InApprovalMediaRule<'b >>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalMedia::VT_ALLOWANCES, allowances);
+  }
+  #[inline]
+  pub fn add_limits(&mut self, limits: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InApprovalMediaLimit<'b >>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalMedia::VT_LIMITS, limits);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InApprovalMediaBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InApprovalMediaBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InApprovalMedia<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, InApprovalMedia::VT_AGENT_ID,"agent_id");
+    self.fbb_.required(o, InApprovalMedia::VT_OUTPUT,"output");
+    self.fbb_.required(o, InApprovalMedia::VT_PROVIDER,"provider");
+    self.fbb_.required(o, InApprovalMedia::VT_MODEL,"model");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InApprovalMedia<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InApprovalMedia");
+      ds.field("agent_id", &self.agent_id());
+      ds.field("project_id", &self.project_id());
+      ds.field("workspace_id", &self.workspace_id());
+      ds.field("request_id", &self.request_id());
+      ds.field("kind", &self.kind());
+      ds.field("output", &self.output());
+      ds.field("provider", &self.provider());
+      ds.field("model", &self.model());
+      ds.field("estimate_nanos", &self.estimate_nanos());
+      ds.field("maximum_nanos", &self.maximum_nanos());
+      ds.field("reason", &self.reason());
+      ds.field("rule", &self.rule());
+      ds.field("allowances", &self.allowances());
+      ds.field("limits", &self.limits());
+      ds.finish()
+  }
+}
+pub enum InApprovalMediaRuleOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InApprovalMediaRule<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InApprovalMediaRule<'a> {
+  type Inner = InApprovalMediaRule<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InApprovalMediaRule<'a> {
+  pub const VT_RULE_ID: flatbuffers::VOffsetT = 4;
+  pub const VT_SCOPE: flatbuffers::VOffsetT = 6;
+  pub const VT_ID: flatbuffers::VOffsetT = 8;
+  pub const VT_COVERS: flatbuffers::VOffsetT = 10;
+  pub const VT_MODE: flatbuffers::VOffsetT = 12;
+  pub const VT_PERIOD: flatbuffers::VOffsetT = 14;
+  pub const VT_LIMIT_NANOS: flatbuffers::VOffsetT = 16;
+  pub const VT_SPENT_NANOS: flatbuffers::VOffsetT = 18;
+  pub const VT_REMAINING_NANOS: flatbuffers::VOffsetT = 20;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InApprovalMediaRule { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InApprovalMediaRuleArgs<'args>
+  ) -> flatbuffers::WIPOffset<InApprovalMediaRule<'bldr>> {
+    let mut builder = InApprovalMediaRuleBuilder::new(_fbb);
+    if let Some(x) = args.remaining_nanos { builder.add_remaining_nanos(x); }
+    if let Some(x) = args.spent_nanos { builder.add_spent_nanos(x); }
+    if let Some(x) = args.limit_nanos { builder.add_limit_nanos(x); }
+    if let Some(x) = args.period { builder.add_period(x); }
+    if let Some(x) = args.mode { builder.add_mode(x); }
+    if let Some(x) = args.covers { builder.add_covers(x); }
+    if let Some(x) = args.id { builder.add_id(x); }
+    if let Some(x) = args.scope { builder.add_scope(x); }
+    if let Some(x) = args.rule_id { builder.add_rule_id(x); }
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn rule_id(&self) -> &'a str {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalMediaRule::VT_RULE_ID, None).unwrap()}
+  }
+  #[inline]
+  pub fn scope(&self) -> &'a str {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalMediaRule::VT_SCOPE, None).unwrap()}
+  }
+  #[inline]
+  pub fn id(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalMediaRule::VT_ID, None)}
+  }
+  #[inline]
+  pub fn covers(&self) -> &'a str {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalMediaRule::VT_COVERS, None).unwrap()}
+  }
+  #[inline]
+  pub fn mode(&self) -> &'a str {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalMediaRule::VT_MODE, None).unwrap()}
+  }
+  #[inline]
+  pub fn period(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalMediaRule::VT_PERIOD, None)}
+  }
+  #[inline]
+  pub fn limit_nanos(&self) -> Option<u64> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<u64>(InApprovalMediaRule::VT_LIMIT_NANOS, None)}
+  }
+  #[inline]
+  pub fn spent_nanos(&self) -> Option<u64> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<u64>(InApprovalMediaRule::VT_SPENT_NANOS, None)}
+  }
+  #[inline]
+  pub fn remaining_nanos(&self) -> Option<u64> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<u64>(InApprovalMediaRule::VT_REMAINING_NANOS, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InApprovalMediaRule<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("rule_id", Self::VT_RULE_ID, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("scope", Self::VT_SCOPE, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("id", Self::VT_ID, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("covers", Self::VT_COVERS, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("mode", Self::VT_MODE, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("period", Self::VT_PERIOD, false)?
+     .visit_field::<u64>("limit_nanos", Self::VT_LIMIT_NANOS, false)?
+     .visit_field::<u64>("spent_nanos", Self::VT_SPENT_NANOS, false)?
+     .visit_field::<u64>("remaining_nanos", Self::VT_REMAINING_NANOS, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InApprovalMediaRuleArgs<'a> {
+    pub rule_id: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub scope: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub id: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub covers: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub mode: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub period: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub limit_nanos: Option<u64>,
+    pub spent_nanos: Option<u64>,
+    pub remaining_nanos: Option<u64>,
+}
+impl<'a> Default for InApprovalMediaRuleArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InApprovalMediaRuleArgs {
+      rule_id: None, // required field
+      scope: None, // required field
+      id: None,
+      covers: None, // required field
+      mode: None, // required field
+      period: None,
+      limit_nanos: None,
+      spent_nanos: None,
+      remaining_nanos: None,
+    }
+  }
+}
+
+pub struct InApprovalMediaRuleBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalMediaRuleBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_rule_id(&mut self, rule_id: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalMediaRule::VT_RULE_ID, rule_id);
+  }
+  #[inline]
+  pub fn add_scope(&mut self, scope: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalMediaRule::VT_SCOPE, scope);
+  }
+  #[inline]
+  pub fn add_id(&mut self, id: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalMediaRule::VT_ID, id);
+  }
+  #[inline]
+  pub fn add_covers(&mut self, covers: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalMediaRule::VT_COVERS, covers);
+  }
+  #[inline]
+  pub fn add_mode(&mut self, mode: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalMediaRule::VT_MODE, mode);
+  }
+  #[inline]
+  pub fn add_period(&mut self, period: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalMediaRule::VT_PERIOD, period);
+  }
+  #[inline]
+  pub fn add_limit_nanos(&mut self, limit_nanos: u64) {
+    self.fbb_.push_slot_always::<u64>(InApprovalMediaRule::VT_LIMIT_NANOS, limit_nanos);
+  }
+  #[inline]
+  pub fn add_spent_nanos(&mut self, spent_nanos: u64) {
+    self.fbb_.push_slot_always::<u64>(InApprovalMediaRule::VT_SPENT_NANOS, spent_nanos);
+  }
+  #[inline]
+  pub fn add_remaining_nanos(&mut self, remaining_nanos: u64) {
+    self.fbb_.push_slot_always::<u64>(InApprovalMediaRule::VT_REMAINING_NANOS, remaining_nanos);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InApprovalMediaRuleBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InApprovalMediaRuleBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InApprovalMediaRule<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, InApprovalMediaRule::VT_RULE_ID,"rule_id");
+    self.fbb_.required(o, InApprovalMediaRule::VT_SCOPE,"scope");
+    self.fbb_.required(o, InApprovalMediaRule::VT_COVERS,"covers");
+    self.fbb_.required(o, InApprovalMediaRule::VT_MODE,"mode");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InApprovalMediaRule<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InApprovalMediaRule");
+      ds.field("rule_id", &self.rule_id());
+      ds.field("scope", &self.scope());
+      ds.field("id", &self.id());
+      ds.field("covers", &self.covers());
+      ds.field("mode", &self.mode());
+      ds.field("period", &self.period());
+      ds.field("limit_nanos", &self.limit_nanos());
+      ds.field("spent_nanos", &self.spent_nanos());
+      ds.field("remaining_nanos", &self.remaining_nanos());
+      ds.finish()
+  }
+}
+pub enum InApprovalMediaLimitOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InApprovalMediaLimit<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InApprovalMediaLimit<'a> {
+  type Inner = InApprovalMediaLimit<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InApprovalMediaLimit<'a> {
+  pub const VT_SCOPE: flatbuffers::VOffsetT = 4;
+  pub const VT_ID: flatbuffers::VOffsetT = 6;
+  pub const VT_PERIOD: flatbuffers::VOffsetT = 8;
+  pub const VT_LIMIT_NANOS: flatbuffers::VOffsetT = 10;
+  pub const VT_SPENT_NANOS: flatbuffers::VOffsetT = 12;
+  pub const VT_REMAINING_NANOS: flatbuffers::VOffsetT = 14;
+  pub const VT_RESETS_AT_MS: flatbuffers::VOffsetT = 16;
+  pub const VT_EXTENSIONS: flatbuffers::VOffsetT = 18;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InApprovalMediaLimit { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InApprovalMediaLimitArgs<'args>
+  ) -> flatbuffers::WIPOffset<InApprovalMediaLimit<'bldr>> {
+    let mut builder = InApprovalMediaLimitBuilder::new(_fbb);
+    if let Some(x) = args.resets_at_ms { builder.add_resets_at_ms(x); }
+    builder.add_remaining_nanos(args.remaining_nanos);
+    if let Some(x) = args.spent_nanos { builder.add_spent_nanos(x); }
+    builder.add_limit_nanos(args.limit_nanos);
+    if let Some(x) = args.extensions { builder.add_extensions(x); }
+    if let Some(x) = args.period { builder.add_period(x); }
+    if let Some(x) = args.id { builder.add_id(x); }
+    if let Some(x) = args.scope { builder.add_scope(x); }
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn scope(&self) -> &'a str {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalMediaLimit::VT_SCOPE, None).unwrap()}
+  }
+  #[inline]
+  pub fn id(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalMediaLimit::VT_ID, None)}
+  }
+  #[inline]
+  pub fn period(&self) -> &'a str {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalMediaLimit::VT_PERIOD, None).unwrap()}
+  }
+  #[inline]
+  pub fn limit_nanos(&self) -> u64 {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<u64>(InApprovalMediaLimit::VT_LIMIT_NANOS, Some(0)).unwrap()}
+  }
+  #[inline]
+  pub fn spent_nanos(&self) -> Option<u64> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<u64>(InApprovalMediaLimit::VT_SPENT_NANOS, None)}
+  }
+  #[inline]
+  pub fn remaining_nanos(&self) -> u64 {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<u64>(InApprovalMediaLimit::VT_REMAINING_NANOS, Some(0)).unwrap()}
+  }
+  #[inline]
+  pub fn resets_at_ms(&self) -> Option<u64> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<u64>(InApprovalMediaLimit::VT_RESETS_AT_MS, None)}
+  }
+  #[inline]
+  pub fn extensions(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalMediaLimit::VT_EXTENSIONS, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InApprovalMediaLimit<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("scope", Self::VT_SCOPE, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("id", Self::VT_ID, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("period", Self::VT_PERIOD, true)?
+     .visit_field::<u64>("limit_nanos", Self::VT_LIMIT_NANOS, false)?
+     .visit_field::<u64>("spent_nanos", Self::VT_SPENT_NANOS, false)?
+     .visit_field::<u64>("remaining_nanos", Self::VT_REMAINING_NANOS, false)?
+     .visit_field::<u64>("resets_at_ms", Self::VT_RESETS_AT_MS, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("extensions", Self::VT_EXTENSIONS, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InApprovalMediaLimitArgs<'a> {
+    pub scope: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub id: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub period: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub limit_nanos: u64,
+    pub spent_nanos: Option<u64>,
+    pub remaining_nanos: u64,
+    pub resets_at_ms: Option<u64>,
+    pub extensions: Option<flatbuffers::WIPOffset<&'a str>>,
+}
+impl<'a> Default for InApprovalMediaLimitArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InApprovalMediaLimitArgs {
+      scope: None, // required field
+      id: None,
+      period: None, // required field
+      limit_nanos: 0,
+      spent_nanos: None,
+      remaining_nanos: 0,
+      resets_at_ms: None,
+      extensions: None,
+    }
+  }
+}
+
+pub struct InApprovalMediaLimitBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalMediaLimitBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_scope(&mut self, scope: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalMediaLimit::VT_SCOPE, scope);
+  }
+  #[inline]
+  pub fn add_id(&mut self, id: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalMediaLimit::VT_ID, id);
+  }
+  #[inline]
+  pub fn add_period(&mut self, period: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalMediaLimit::VT_PERIOD, period);
+  }
+  #[inline]
+  pub fn add_limit_nanos(&mut self, limit_nanos: u64) {
+    self.fbb_.push_slot::<u64>(InApprovalMediaLimit::VT_LIMIT_NANOS, limit_nanos, 0);
+  }
+  #[inline]
+  pub fn add_spent_nanos(&mut self, spent_nanos: u64) {
+    self.fbb_.push_slot_always::<u64>(InApprovalMediaLimit::VT_SPENT_NANOS, spent_nanos);
+  }
+  #[inline]
+  pub fn add_remaining_nanos(&mut self, remaining_nanos: u64) {
+    self.fbb_.push_slot::<u64>(InApprovalMediaLimit::VT_REMAINING_NANOS, remaining_nanos, 0);
+  }
+  #[inline]
+  pub fn add_resets_at_ms(&mut self, resets_at_ms: u64) {
+    self.fbb_.push_slot_always::<u64>(InApprovalMediaLimit::VT_RESETS_AT_MS, resets_at_ms);
+  }
+  #[inline]
+  pub fn add_extensions(&mut self, extensions: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalMediaLimit::VT_EXTENSIONS, extensions);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InApprovalMediaLimitBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InApprovalMediaLimitBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InApprovalMediaLimit<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, InApprovalMediaLimit::VT_SCOPE,"scope");
+    self.fbb_.required(o, InApprovalMediaLimit::VT_PERIOD,"period");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InApprovalMediaLimit<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InApprovalMediaLimit");
+      ds.field("scope", &self.scope());
+      ds.field("id", &self.id());
+      ds.field("period", &self.period());
+      ds.field("limit_nanos", &self.limit_nanos());
+      ds.field("spent_nanos", &self.spent_nanos());
+      ds.field("remaining_nanos", &self.remaining_nanos());
+      ds.field("resets_at_ms", &self.resets_at_ms());
+      ds.field("extensions", &self.extensions());
       ds.finish()
   }
 }

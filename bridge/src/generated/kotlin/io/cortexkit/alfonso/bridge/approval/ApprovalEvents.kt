@@ -1,4 +1,4 @@
-// Made by rust/phone-mirror from rust/phone-approval/src/events.rs. To change it, change the type there and run scripts/mirror.sh.
+// Made by rust/phone-mirror from alfonso-rules/crates/phone-approval/src/events.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.approval
 
 /** A tap on an option. */
@@ -25,13 +25,16 @@ internal sealed interface Checked {
 
 /** What the device’s check is for, with the words that stand on it. */
 data class Check(
-    /** The card's question. */
+    /**
+     * The card's question. Empty on a readable media card: the app writes the check's own words from `Media` facts
+     * then.
+     */
     val question: CardText,
     /** Who asks. */
     val who: Who,
     /** Where it counts. */
     val place: Place,
-    /** What stands on the option that was tapped. */
+    /** What stands on the option that was tapped. Empty on a readable media card, like its [Offer.label]. */
     val option: CardText,
     /** What the yes is about, for the title. */
     val about: CheckAbout,
