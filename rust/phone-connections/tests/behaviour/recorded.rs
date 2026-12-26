@@ -396,8 +396,8 @@ fn changed(exchange: &Value) -> Option<String> {
 /// The recorded watch of a phone: it begins with the digest of the list, and a notice reads the list anew.
 #[test]
 fn the_recorded_watch_of_a_phone() {
-    let watch = sample("connections-app-v1.23/phone-watch.json");
-    let list = sample("connections-app-v1.23/phone-overview.json");
+    let watch = sample("connections-app-v1.24/phone-watch.json");
+    let list = sample("connections-app-v1.24/phone-overview.json");
     let mut bench = Bench::new(1);
     bench.does(Event::Front(Some(Front::List)));
     bench.hears("connections.overview", &list["reply"]["body"]);
@@ -465,7 +465,7 @@ fn the_recorded_questions_are_ours() {
         count += 1;
     };
     for file in ["tools", "phone-tools-held", "phone-tools-pinned"] {
-        look(&sample(&format!("connections-app-v1.23/{file}.json")));
+        look(&sample(&format!("connections-app-v1.24/{file}.json")));
     }
     for (file, name) in [
         ("app-ops", "policies_list"),
@@ -473,7 +473,7 @@ fn the_recorded_questions_are_ours() {
         ("wildcard-action-rule", "policies_list"),
         ("rule-id-join", "policies_list_before"),
     ] {
-        look(&sample(&format!("person-action-rules-v1.10/{file}.json"))[name]);
+        look(&sample(&format!("person-action-rules-v1.11/{file}.json"))[name]);
     }
     assert_eq!(count, 7);
 }
@@ -481,7 +481,7 @@ fn the_recorded_questions_are_ours() {
 /// The id of a rule is the same in the list of the permissions, so removing it there removes it here.
 #[test]
 fn a_recorded_rule_is_removed_under_its_own_id() {
-    let sample = sample("person-action-rules-v1.10/rule-id-join.json");
+    let sample = sample("person-action-rules-v1.11/rule-id-join.json");
     let its = row("shared");
     let mut bench = Bench::opened(&its, &sample["policies_list_before"]["reply"]["body"]);
     let rules = bench.policies().rules;
