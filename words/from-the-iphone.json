@@ -5135,7 +5135,7 @@
   {"key": "desk_filter_fonsos", "file": "Alfonso/Home/PadAgentGrid.swift", "iphone": "Filter Fonsos", "same": true},
   {"key": "desk_search_fonsos", "file": "Alfonso/Home/PadAgentGrid.swift", "iphone": "Search Fonsos", "same": true},
   {"key": "desk_needs_you", "file": "Alfonso/Home/PadAgentGrid.swift", "iphone": "Needs you", "same": true},
-  {"key": "desk_waiting_count", "file": "Alfonso/Home/PadAgentGrid.swift", "iphone": "\\(waiting) waiting", "same": true},
+  {"key": "desk_waiting_count", "file": "Alfonso/Home/PadAgentGrid.swift", "iphone": "{waiting} waiting", "same": true},
   {"key": "secret_delete_other", "file": null, "iphone": null, "same": false, "why": "new: the iPhone has no sentence for this"},
   {"key": "secret_not_all", "file": null, "iphone": null, "same": false, "why": "new: the iPhone has no sentence for this"},
   {"key": "secret_not_right", "file": null, "iphone": null, "same": false, "why": "new: the iPhone has no sentence for this"},
