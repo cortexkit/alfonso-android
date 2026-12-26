@@ -1150,6 +1150,13 @@ refused: persona_not_found
   Fixture notes (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
   Fixture skill (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
 
+== agent-persona-v1/configuration-persona-in-effect
+  Remark(Nothing)
+# count None, on None
+  Remark(Reading)
+# count Some(0), on None
+  Source(SilentSource { kind: "plugin_package", reason_code: Some("source_unavailable"), reason: Some("Some plugin skills couldn't be loaded from Service Connections, so they may be missing.") })
+
 == memory-pack-v1/cutover#2
 # count None, on None
   Memory(Pack { name: "@example/project-memory", version: Some("1.0.0") })
@@ -1168,15 +1175,15 @@ refused: persona_not_found
 
 == plugin-access-v1/list-partial-grant
 # count Some(1), on Some(0)
-  [ ] plugin-notion | None
+  [ ] Notion workspace | None
 
 == plugin-access-v1/list-two-grants#list_after
 # count Some(1), on Some(0)
-  [ ] plugin-notion | None
+  [ ] Notion workspace | None
 
 == plugin-access-v1/list-two-grants#list_before
 # count Some(1), on Some(1)
-  [x] plugin-notion | None
+  [x] Notion workspace | None
 
 == plugin-access-v1/list#empty
 # count Some(0), on Some(0)
@@ -1184,8 +1191,8 @@ refused: persona_not_found
 
 == plugin-access-v1/list#granted
 # count Some(2), on Some(1)
-  [ ] plugin-drive | None
-  [x] plugin-notion | None
+  [ ] Drive files | None
+  [x] Notion workspace | None
 
 == plugin-access-v1/list#refusal
 # count None, on None
@@ -1197,7 +1204,7 @@ refused: persona_not_found
 
 == shared-permissions-writing-v1/access-list
 # count Some(1), on Some(1)
-  [x] plugin-notes | None, on all computers
+  [x] Notes | None, on all computers
 
 == worker-roles-v1/before-first-read
 # count Some(3), on None

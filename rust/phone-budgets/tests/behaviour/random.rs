@@ -497,7 +497,8 @@ impl World {
         }
         self.is_front = true;
         self.phone.on(Event::Front(true));
-        for _ in 0..12 {
+        // Long enough for the reply that counts to grow old, so that the others say what they have.
+        for _ in 0..40 {
             self.takes_off();
             while !self.flying.is_empty() {
                 self.lands(0);

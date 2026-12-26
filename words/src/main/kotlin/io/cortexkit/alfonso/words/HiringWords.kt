@@ -212,6 +212,7 @@ object HiringWords {
         "persona_not_head_persona" -> say(R.string.hire_why_not_head)
         "placement_taken" -> say(R.string.hire_why_taken)
         "project_has_no_head" -> say(R.string.hire_why_no_head)
+        "project_unknown" -> say(R.string.hire_why_project_unknown, computer.inside())
         "proposal_not_open" -> say(R.string.hire_why_not_open)
         "purpose_required" -> say(R.string.hire_why_purpose)
         "request_key_conflict", "request_key_reserved" -> say(R.string.hire_why_again)

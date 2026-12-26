@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use phone_merge::{ComputerKey, FonsoId, Millis};
+use phone_merge::{ComputerKey, FonsoId, MemberComputer, Millis};
 
 pub use crate::{
     address::{AddressTrouble, PathTrouble},
@@ -108,10 +108,23 @@ pub struct Shown {
     pub ssh_keys: Vec<SshKey>,
     /// Secrets that only other computers have.
     pub elsewhere: Vec<Elsewhere>,
+    /// Passwords reported by other computers when their own lists aren't known.
+    pub programs_elsewhere: Vec<ProgramElsewhere>,
     /// So many rows can't be shown.
     pub unreadable: u32,
     /// There's no secret at all, whatever is searched for.
     pub is_empty: bool,
+}
+
+/// A read-only password row, identified by both computer and name.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ProgramElsewhere {
+    /// The computer where the password works.
+    pub computer: MemberComputer,
+    /// The name on that computer's list.
+    pub name: Arc<str>,
+    /// The program and users for which it can be used.
+    pub targets: Vec<Program>,
 }
 
 /// One secret.
@@ -252,6 +265,8 @@ pub enum Broken {
     CantRead,
     /// It doesn't send a key to such an address any more. It has to be deleted and saved again, too.
     AddressRefused,
+    /// The password was restored on a computer where it can't be used.
+    OtherComputer,
     /// It says why, in a word that this version doesn't know. For the record.
     Because(Arc<str>),
 }
@@ -309,6 +324,8 @@ pub struct Row {
     pub used_at: Option<Millis>,
     /// The HTTP methods that an automation is limited to.
     pub methods: Vec<Arc<str>>,
+    /// The permission covers signing in, not only filling the login.
+    pub sign_in: bool,
     /// The program that it's for.
     pub program: Option<Program>,
     /// How it stands.

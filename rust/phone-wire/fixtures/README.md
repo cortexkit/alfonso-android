@@ -16,7 +16,7 @@ Only the files that the tests of this crate read are here.
 | `agent-sessions-v1` | entorhinal | `agent-sessions-v1.18` | `d81923a090525c80c98721bfb69e578ce7866221` | `agent.where_many`, `agent.where` |
 | `agent-archive-v1` | entorhinal | `agent-archive-v1.3` | `bb6cab3f115844ef749189e0690635e2549e897f` | `agent.where` of an archived Fonso |
 | `fleet-status-v1` | prefrontal | `fleet-status-vectors-v1.5` | `8c1e9ca1d2b945c5e558780f4ab25d6f25a1f479` | `fleet.status` |
-| `fleet-status-v1`, `response.last-turn-*.json` | prefrontal, on its branch for the next version | none yet | shared on 26 December 2026 | `fleet.status` of a Fonso whose last turn failed |
+| `fleet-status-v1`, those that have no tag | prefrontal 0.1.1 | none yet | `e4355ad1bd` | `fleet.status` with a failed turn, a waiting service, a failed start |
 | `held-for-module-v1` | prefrontal, on its branch for the next version | none yet | `bae85d4eb3` | `fleet.status` and `agent.details` of a Fonso that waits for a permission |
 | `fleet-two-call-v3` | prefrontal | `fleet-two-call-v3.2` | `f1504c96627c7226105fdb49f261cfdf26d00394` | `fleet.status` |
 | `agent-dnd-v1` | prefrontal | `agent-dnd-v1.5` | `a1bce574356ccc1f3f4e1708be38a43142536784` | `fleet.status` with holds |
@@ -38,14 +38,13 @@ Only the files that the tests of this crate read are here.
 | `shared-rooms-replies-v1/room-repair-v1` | prefrontal | none | `4f897d7620ac434483b5cd7c8858ec9f2dda92f3` | `rooms.list_for_user` |
 | `consent-phone-v1` | cingulate | `consent-plain-names-v1` | `4647a01bad585dbe5b04955dd2308223466bc2c5` | `consent.list_pending` |
 | `basal-flow-install-cards-v1.10` | basal | `basal-flow-install-cards-v1.10` | `b6bad26b098c72537fa9af06d2e9c49e598b66ab` | what Automations files, with the author of an automation |
-| `basal-flow-install-cards-v1.13` | basal | `basal-flow-install-cards-v1.13-pretag` | taken **before its tag** | what Automations files for one that came with its Fonso from another computer: the author without a scope |
+| `basal-flow-install-cards-v1.13` | basal | `basal-flow-install-cards-v1.13` | `85a8c02321b4c69cfe156a81c9b6002022bcd1a1` | what Automations files for one that came with its Fonso from another computer: the author without a scope |
 | `consent-watch-pending-v1` | cingulate | `consent-plain-names-v1` | `4647a01bad585dbe5b04955dd2308223466bc2c5` | `consent.watch_pending` |
 | `flow-decision-phone-v1` | cingulate | `consent-plain-names-v1` | `4647a01bad585dbe5b04955dd2308223466bc2c5` | `consent.list_pending` |
 | `session-cards-v1` | cingulate | `session-cards-v1` | `b31c671bd0c12deacd62fa3a83b76c9af66b5b0d` | `consent.list_pending`, `consent.watch_pending` |
 | `cingulate-presence-v1` | cingulate, `presence-v2` | none told, Cingulate 0.15.0 | see its `SHA256SUMS` | `presence.report` |
 | `android-approval-key-v1` | callosum | the folder's name | see its `SHA256SUMS` | `callosum.consent_key_status`, `callosum.consent_key_register` |
 | `android-proof-v1.1` | callosum | `android-proof-vectors-v1.1` | `7c9d10f716717bffd964b4e40bd498e4d44b3dd6` | `callosum.own_proof_read` |
-| `tap-key-v1` | callosum | `tap-key-vectors-v1.0` | `04621f309b2718e4810211c44a8e07902524a862` | `callosum.tap_key_status`, `callosum.tap_key_register` |
 | `push-auth-v1` | prefrontal | none yet | `33d0b7c77afe5455d72416996e06467e50ae1a9d` | `push.sender_keys`, `push.sender_key_ack` |
 | `push-sender-keys-v2` | prefrontal | none yet, recorded as `push-sender-keys-v2-pretag` | see its `SHA256SUMS` | `push.sender_keys` with `ack_members`, `push.sender_key_ack` with the phone's own key |
 | `push-sender-keys-v3` | prefrontal | `push-sender-keys-v3-pretag` of 25 December 2026, tagged under that name without `-pretag` | see its `SHA256SUMS` | `push.sender_keys` and `push.sender_key_ack` of a computer whose vault has secrets for this phone |

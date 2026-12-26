@@ -2,30 +2,30 @@ heading “Juniper asks, On home-pc”  16,40.7 282x39
     64,40.7 93x21 Juniper asks
     83,61.7 70x18 On home-pc
 button “Close”  300,38 44x44
-text “Cc: mila@example.com”  32,88 146.7x2
-    32,71 146.7x19 Cc: mila@example.com
-text “Subject: Handout for the harbour walk”  32,90 271.3x19
-    32,90 271.3x19 Subject: Handout for the harbour walk
-text “Hello,”  32,128 44x19
-    32,128 44x19 Hello,
-text “the handout for the harbour walk is ready to print. The file is attached.”  32,166 296x38
-    32,166 296x38 in 2 lines the handout for the harbour walk is ready to print. The file is attached.
-text “  Copies:  400”  32,223 102.7x19
-    32,223 102.7x19   Copies:  400
-text “  Paper:   A5, folded once, 120 g”  32,242 242x19
-    32,242 242x19   Paper:   A5, folded once, 120 g
-text “  Colors:  both sides”  32,261 154x19
-    32,261 154x19   Colors:  both sides
-text “Please send us a first copy by Tuesday, so that we can check the map. The upper path has to be readable in the evening light.”  32,299 296x76
-    32,299 296x76 in 4 lines Please send us a first copy by Tuesday, so that we can check the map. The upper path has to be readable in the evening light.
-text “The invoice goes to the harbour office, as last time. The number of the order is HW-0417.”  32,394 296x57
-    32,394 296x57 in 3 lines The invoice goes to the harbour office, as last time. The number of the order is HW-0417.
-text “If the 120 g paper is out of stock, 135 g is fine, too. Please don’t go below 120 g: the wind takes everything lighter.”  32,470 296x76
-    32,470 296x76 in 4 lines If the 120 g paper is out of stock, 135 g is fine, too. Please don’t go below 120 g: the wind takes everything lighter.
-text “Kind regards,”  32,565 95.3x19
-    32,565 95.3x19 Kind regards,
-text “Mila”  32,584 29.3x19
-    32,584 29.3x19 Mila
+text “Cc: mila@example.com”  32,88 146.7x1
+    32,70 146.7x19 Cc: mila@example.com
+text “Subject: Handout for the harbour walk”  32,89 271.3x19
+    32,89 271.3x19 Subject: Handout for the harbour walk
+text “Hello,”  32,127 44x19
+    32,127 44x19 Hello,
+text “the handout for the harbour walk is ready to print. The file is attached.”  32,165 296x38
+    32,165 296x38 in 2 lines the handout for the harbour walk is ready to print. The file is attached.
+text “  Copies:  400”  32,222 102.7x19
+    32,222 102.7x19   Copies:  400
+text “  Paper:   A5, folded once, 120 g”  32,241 242x19
+    32,241 242x19   Paper:   A5, folded once, 120 g
+text “  Colors:  both sides”  32,260 154x19
+    32,260 154x19   Colors:  both sides
+text “Please send us a first copy by Tuesday, so that we can check the map. The upper path has to be readable in the evening light.”  32,298 296x76
+    32,298 296x76 in 4 lines Please send us a first copy by Tuesday, so that we can check the map. The upper path has to be readable in the evening light.
+text “The invoice goes to the harbour office, as last time. The number of the order is HW-0417.”  32,393 296x57
+    32,393 296x57 in 3 lines The invoice goes to the harbour office, as last time. The number of the order is HW-0417.
+text “If the 120 g paper is out of stock, 135 g is fine, too. Please don’t go below 120 g: the wind takes everything lighter.”  32,469 296x76
+    32,469 296x76 in 4 lines If the 120 g paper is out of stock, 135 g is fine, too. Please don’t go below 120 g: the wind takes everything lighter.
+text “Kind regards,”  32,564 95.3x19
+    32,564 95.3x19 Kind regards,
+text “Mila”  32,583 29.3x19
+    32,583 29.3x19 Mila
 button “Send it, Verify it’s you to approve”  16,655 328x63
     169,666 50.3x21 Send it
     123.7,689 141x18 Verify it’s you to approve

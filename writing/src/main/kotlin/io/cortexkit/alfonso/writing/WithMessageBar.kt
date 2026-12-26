@@ -3,6 +3,7 @@ package io.cortexkit.alfonso.writing
 import android.os.SystemClock
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
@@ -84,11 +85,13 @@ data class InRoom(val names: List<NameInRoom>, val offersAll: Boolean, val answe
  * A chat or a room with the bar at its foot, and everything that opens from it.
  *
  * @param onCreature what the person does with the panel of the Fonso. It's open when [CreaturePage.isOpen] says so.
+ * @param note a notice that belongs above the field and counts as part of the room the bar takes.
  * @param page the list. It keeps its last line above what [Covered] says.
  */
 @Composable
 fun WithMessageBar(
-    core: Core, writings: Writings, exchange: Exchange, written: Written, goes: (ToWriting) -> Unit, onCreature: (OnCreature) -> Unit = {}, page: @Composable (Covered) -> Unit,
+    core: Core, writings: Writings, exchange: Exchange, written: Written, goes: (ToWriting) -> Unit, onCreature: (OnCreature) -> Unit = {},
+    note: (@Composable () -> Unit)? = null, onCursor: (Boolean) -> Unit = {}, page: @Composable (Covered) -> Unit,
 ) {
     val place = remember(writings, written.field) { writings.of(written.field) }
     val writing = place.writing
@@ -163,14 +166,17 @@ fun WithMessageBar(
         if (number != null) writing.does(number, what)
     }
     val shown by rememberUpdatedState(over)
-    val hasCursor by rememberUpdatedState<(Boolean) -> Unit> { isWriting = it }
+    val hasCursor by rememberUpdatedState(onCursor)
+    val reportsWriting by rememberUpdatedState<(Boolean) -> Unit> { isWriting = it }
     // The words have just gone out, but the core still says how many bytes too long they are.
     val tooManyBytes = facts?.tooManyBytes?.takeIf { !writing.isSending }
     val canSend by rememberUpdatedState(facts?.strip == null && tooManyBytes == null && speaking.state !is HoldState.Recording && its.none { it.state == Added.State.Coming })
     val onField = remember(writing) {
         object : OnBarField {
+            override fun focuses(hasFocus: Boolean) = hasCursor(hasFocus)
+
             override fun writes(isWriting: Boolean) {
-                hasCursor(isWriting)
+                reportsWriting(isWriting)
                 writing.writes(isWriting)
             }
 
@@ -243,8 +249,7 @@ fun WithMessageBar(
         asks = writing.asks,
         tooManyBytes = tooManyBytes,
     )
-    WithBar(
-        bar = {
+    val message: @Composable () -> Unit = {
             MessageBar(
                 bar, writing.text, speaking.levels, speaking, names, onField, writings.previews,
                 does = { what ->
@@ -284,7 +289,9 @@ fun WithMessageBar(
                 },
                 onPictures = if (takesFiles) ({ exchange.intoFields.add(FileField.Draft(written.field), written.computer, it) }) else null,
             )
-        },
+    }
+    WithBar(
+        bar = if (note == null) message else ({ Column { note(); message() } }),
         over = if (isOpen && written.to is To.AFonso) ({
             CreaturePanel(
                 written.creature,

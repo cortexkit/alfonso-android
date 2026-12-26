@@ -41,7 +41,7 @@ mod said;
 mod seals;
 mod web;
 
-use std::collections::{BTreeMap, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::sync::Arc;
 
 use phone_approval::{Checked, SignEnd};
@@ -192,6 +192,7 @@ pub(crate) struct Features {
     portraits: Vec<Portrait>,
     /// What the computers let the phone do, by their sessions.
     offers: BTreeMap<Session, Announced>,
+    wakes_sleeping: BTreeSet<Session>,
     /// Rises with each word about them, so that nobody has to compare whole lists.
     offers_revision: u64,
     /// The person is signing out.
@@ -225,6 +226,7 @@ impl Features {
             on_top: None,
             portraits: Vec::new(),
             offers: BTreeMap::new(),
+            wakes_sleeping: BTreeSet::new(),
             offers_revision: 0,
             is_held: false,
             heard: 0,
@@ -415,10 +417,29 @@ impl Features {
         its.cloned().unwrap_or_default()
     }
 
+    pub fn service_words(
+        &mut self,
+        session: Session,
+        words: &phone_wire::services::ServiceWords,
+    ) -> bool {
+        let wakes_sleeping = phone_wire::services::wakes_sleeping(words);
+        if wakes_sleeping {
+            self.wakes_sleeping.insert(session);
+        } else {
+            self.wakes_sleeping.remove(&session);
+        }
+        wakes_sleeping
+    }
+
+    pub fn wakes_sleeping(&self, session: Session) -> bool {
+        self.wakes_sleeping.contains(&session)
+    }
+
     /// Keep offers while a paired session exists, even if a feature must temporarily wait to use it.
     /// The driver uses new numbers for new sessions, so an earlier number can't come back.
     pub fn forget_offers_before(&mut self, oldest: Session) {
         self.offers.retain(|session, _| *session >= oldest);
+        self.wakes_sleeping.retain(|session| *session >= oldest);
     }
 
     pub fn listed_artifact_is_page(&self, computer: &ComputerKey, id: &str) -> Option<bool> {

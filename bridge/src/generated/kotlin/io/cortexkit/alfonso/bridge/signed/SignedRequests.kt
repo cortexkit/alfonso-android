@@ -1,4 +1,4 @@
-// Made by rust/phone-mirror from rust/phone-signed/src/requests.rs. To change it, change the type there and run scripts/mirror.sh.
+// Made by rust/phone-mirror from alfonso-rules/crates/phone-signed/src/requests.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.signed
 
 /** What a Fonso asks for. */
@@ -21,6 +21,12 @@ data class Request(
 data class Use(
     /** What is used, and for what. */
     val wants: Wants,
+    /**
+     * A yes to this request also presses the sign-in button. Show "Sign in with this login" instead of "Use this
+     * secret". The Fonso never sees the password. The computer types it into the sign-in form and presses the sign-in
+     * button.
+     */
+    val signsIn: Boolean,
     /** Who asks. */
     val asks: Asker,
     /** A yes also covers every worker of the Fonso, those of tomorrow included. */

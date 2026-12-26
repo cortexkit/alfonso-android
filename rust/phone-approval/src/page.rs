@@ -40,6 +40,9 @@ pub struct Page {
     /// Who asks. `None` until the card is there, and on a card whose yes is a signature when nothing that is signed names
     /// somebody. For a change of settings it's the computer itself, and for access to the vault the facts say it.
     pub who: Option<Who>,
+    /// “The request calls itself ‹name›.” The card's own label, when it differs from the device's name for the same Fonso.
+    /// Nobody signed this label. Show it as a separate warning, never instead of the known name.
+    pub request_calls_itself: Option<CardText>,
     /// What a yes would allow. `None` until the card is there.
     pub what: Option<Arc<What>>,
     /// When the request is over.
@@ -57,6 +60,8 @@ pub struct Page {
     pub text: Option<ToRead>,
     /// The programs that a yes can allow for good, on the card of a command.
     pub programs: Option<Programs>,
+    /// “Underlined characters can look like other characters. Check them before you tap Run once.” This hint does not limit the yes.
+    pub has_lookalikes: bool,
     /// The answers that are offered here, in the card's order, except that the yes for programs always stands behind "Run once".
     /// They are there while the request is open, and they stand still while an answer
     /// is on its way and in [`State::GivesWay`].
@@ -89,14 +94,14 @@ pub enum State {
     /// The card is being read. Nothing can be said yet.
     Looking,
     /// The card couldn't be read, nearly always because the computer doesn't answer. It's read again as soon as that is back.
-    /// With [`Line::PhoneNotAccepted`] the computer has answered, and doesn't let this phone read it.
+    /// With [`Line::PhoneNotAccepted`] the computer has answered, and doesn't let this device read it.
     Away,
     /// It waits for an answer. Without [`options`](Page::options) see [`Without`].
     Open {
         /// Why there's nothing to tap, if there isn't.
         without: Option<Without>,
     },
-    /// Android checks that it's the person.
+    /// the device checks that it's the person.
     Checking {
         /// The option that it's for.
         option: String,
@@ -106,7 +111,7 @@ pub enum State {
         /// The option that was sent.
         option: String,
     },
-    /// The phone signs. Android asks for the person once, whatever the card asks for. For a yes that takes only a tap, Android asks
+    /// The device signs and checks the person once, whatever the card asks for. For a yes that takes only a tap, the device asks
     /// nothing, and this passes at once.
     Signing {
         /// The length that was tapped: the id of a [`Choice`](phone_signed::Choice). On an ordinary card it's the id of the
@@ -213,7 +218,7 @@ pub enum Ending {
 /// Who has ended a request.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum By {
-    /// The person, on this phone. The only one that may be shown as "you".
+    /// The person, on this device. The only one that may be shown as "you".
     ThisPhone,
     /// The person, on another device.
     AnotherDevice,
@@ -280,7 +285,7 @@ pub struct Fonso {
     pub id: String,
     /// This phone's own name for it, or else the card's. `None` if nobody knows it.
     pub name: Option<String>,
-    /// **The page has to show the id,** because this phone doesn't know this Fonso by itself, or knows two that are called so. The name
+    /// **The page has to show the id,** because this device doesn't know this Fonso by itself, or knows two that are called so. The name
     /// is then no more than the word of the computer that has sent the card.
     pub needs_id: bool,
 }
@@ -302,7 +307,7 @@ pub enum End {
     Never,
     /// At this moment on the steady clock.
     At(Millis),
-    /// At a moment that can't be told: by the phone's clock it's over, and the computer says that it isn't.
+    /// At a moment that can't be told: by the device's clock it's over, and the computer says that it isn't.
     NotKnown,
 }
 
@@ -349,7 +354,7 @@ pub struct Offer {
     pub takes_two_taps: bool,
     /// The first of the two taps was made. The button says "Tap again to allow".
     pub is_armed: bool,
-    /// Android asks for the person before it goes out. The button's words can say it. It can change while the button stands there,
+    /// the device asks for the person before it goes out. The button's words can say it. It can change while the button stands there,
     /// because the person has a setting for the check. The button is no new one then: a tap on it still means the same.
     pub needs_check: bool,
     /// "From then on a tap is enough for everyday permissions like this one." It stands below an option that asks for the finger, and says that this
@@ -380,12 +385,14 @@ pub enum OnlyDecline {
     NotReadable,
     /// There are characters in it that can't be seen, so it may be something else than it looks like.
     HiddenCharacters,
-    /// Something would have to be typed in.
+    /// The card asks for a form this version doesn't understand.
     Input,
     /// The card has no way to say no, so it isn't what it should be.
     NoDecline,
     /// The caller hasn't given the computer's name, so nobody could see where a yes would count.
     NoComputerName,
+    /// “This device can’t prove that it runs the official Alfonso app, so it can’t approve running this command. You can still decline.”
+    AppNotProven,
 }
 
 /// What just happened. The newest one wins.
@@ -393,6 +400,13 @@ pub enum OnlyDecline {
 pub enum Line {
     /// "The request changed. Review it again."
     Changed,
+    /// “This request changed while you were choosing. ‹Mail› is gone; your other choices are kept.”
+    ChoicesGone {
+        /// Names of up to three previously chosen items, in the order they were offered.
+        names: Vec<CardText>,
+        /// How many more choices disappeared.
+        more: usize,
+    },
     /// "This request changed while you had it open. Please look again." The page is about another card now, see
     /// [`Page::id`].
     Replaced,
@@ -405,7 +419,9 @@ pub enum Line {
     },
     /// "Nothing was approved.": the check was cancelled, or the computer wants one.
     NothingApproved,
-    /// The check can't be done on this phone.
+    /// “Nothing was approved. This request now needs your confirmation.”
+    ConfirmationNowNeeded,
+    /// The check can't be done on this device.
     NoCheck(NoCheck),
     /// The computer doesn't offer this option any more. Nothing was allowed.
     NotOffered,
@@ -452,14 +468,22 @@ pub struct What {
     pub facts: Vec<Fact>,
     /// The author's account of what it does.
     pub explanation: Option<Labeled>,
-    /// The author's account of what is new.
+    /// The author's account of what is new. It isn't here beside a [`comparison`](Self::comparison), which says the same more exactly.
     pub changes: Option<Labeled>,
+    /// What is odd about it, each in a sentence of the service. They stand right below the question.
+    pub warnings: Vec<CardText>,
+    /// "What changed": what an automation could do until now, and what it can do with its new version.
+    pub comparison: Option<Comparison>,
+    /// "What it can do": when it runs, what it reads, whom it writes to.
+    pub capabilities: Vec<Fact>,
     /// For example the page that would be read.
     pub preview: Option<Labeled>,
     /// The program that would be installed.
     pub source: Option<Source>,
     /// What a trial has shown.
     pub dry_run: Option<DryRun>,
+    /// The sealed field of an open card. It never contains what the person typed.
+    pub field: Option<Field>,
     /// The computer has a button beside this card with which somebody signs in at a service again. "Sign in on studio". It's no
     /// answer to the card, and this page has no such button.
     pub has_sign_in: bool,
@@ -479,12 +503,45 @@ impl What {
             facts: Vec::new(),
             explanation: None,
             changes: None,
+            warnings: Vec::new(),
+            comparison: None,
+            capabilities: Vec::new(),
             preview: None,
             source: None,
             dry_run: None,
+            field: None,
             has_sign_in: false,
         }
     }
+}
+
+/// What the page can say about a field for a secret.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Field {
+    /// Which text belongs to this editor. A different version means the old text must be emptied.
+    pub version: Version,
+    /// The card's label.
+    pub label: CardText,
+    /// The service that filed the card and holds the key, not the Fonso on whose behalf it asks.
+    pub requester: Option<CardText>,
+    /// The maximum UTF-8 byte count.
+    pub max_bytes: usize,
+    /// Whether a value would fit.
+    pub state: FieldState,
+    /// The editor must empty its text if it still has any. When open again, ask the person to type it anew.
+    pub cleared: bool,
+}
+
+/// The only information about the editor's value that the page needs.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum FieldState {
+    /// Nothing has been typed.
+    #[default]
+    Empty,
+    /// The value fits in the field.
+    Ready,
+    /// The value has more UTF-8 bytes than the field takes.
+    TooLong,
 }
 
 /// The sort of a request.
@@ -498,7 +555,8 @@ pub enum Kind {
     MacosPermission,
     /// A command wants to run outside the sandbox. "Runs outside the sandbox, with full access to your logins and files."
     SandboxEscape,
-    /// An automation is to be installed. It can be an ordinary card or a signed one.
+    /// An automation is to be installed, or a form of one from which Fonsos then make their own. It can be an ordinary card or a signed
+    /// one.
     Install,
     /// A permission is to be given, with a signature.
     Permission,
@@ -532,7 +590,8 @@ impl From<String> for Kind {
             "tool_permission" => Self::ToolPermission,
             "macos_permission" => Self::MacosPermission,
             "sandbox_escape" => Self::SandboxEscape,
-            "flow_install" => Self::Install,
+            // An automation, or a form of one that several Fonsos then use.
+            "flow_install" | "package" => Self::Install,
             "grant" => Self::Permission,
             "config_plan" => Self::Settings,
             "secret_use" => Self::SecretUse,
@@ -563,12 +622,36 @@ pub struct Command {
     pub folder: CardText,
     /// The shell it runs in.
     pub shell: CardText,
+    /// The same command, folder and shell, with lookalikes marked for display only.
+    pub marked: CommandParts,
     /// The sandbox that it leaves: `credentials`, `standard` or `strict`. New words can come.
     pub level: String,
     /// "Keeps running after you answer."
     pub keeps_running: bool,
     /// "Fonso's words": why it's needed.
     pub reason: CardText,
+    /// The service's own sentence right below the command, for one of which it couldn't read every part.
+    pub note: Option<CardText>,
+}
+
+/// The pieces of a sandbox command and its paths, with lookalikes distinguished from characters that cannot be drawn.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CommandParts {
+    /// One paragraph per command line, including empty lines.
+    pub lines: Vec<crate::Paragraph>,
+    /// The folder it runs in.
+    pub folder: crate::Paragraph,
+    /// The shell it runs in.
+    pub shell: crate::Paragraph,
+}
+
+impl CommandParts {
+    pub(crate) fn has_lookalikes(&self) -> bool {
+        self.lines
+            .iter()
+            .chain([&self.folder, &self.shell])
+            .any(crate::lookalikes::has_marks)
+    }
 }
 
 /// What a tool wants to do.
@@ -598,6 +681,44 @@ pub struct Labeled {
     pub label: CardText,
     /// The text.
     pub text: CardText,
+}
+
+/// An automation beside the version that the person has allowed. All words in it are the service's own.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Comparison {
+    /// With what it's compared, for "Everything else is the same as version 2, which you approved."
+    pub against: CardText,
+    /// The author's account of what is new.
+    pub note: Option<CardText>,
+    /// What is different, one thing each.
+    pub rows: Vec<Difference>,
+}
+
+/// One thing that is different in a new version.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Difference {
+    /// What it's about, such as "Runs".
+    pub label: CardText,
+    /// What was, and what is.
+    pub change: Change,
+}
+
+/// What was, and what is.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Change {
+    /// It's another one now.
+    Changed {
+        /// What it was, if the service says it.
+        before: Option<CardText>,
+        /// What it is.
+        after: CardText,
+    },
+    /// It's new.
+    Added(CardText),
+    /// It's gone.
+    Removed(CardText),
+    /// A word for a change that this version doesn't know. The texts stand there as they are, one after the other.
+    Other(Vec<CardText>),
 }
 
 /// The text of a program.

@@ -189,6 +189,8 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
     /** "Only on studio". Null for one that all computers share. */
     fun onlyOn(card: Card): Sentence? = card.onlyOn?.let { say(R.string.perm_only_on, inside(it)) }
 
+    fun reportedOn(computer: io.cortexkit.alfonso.bridge.MemberComputer): Sentence = say(R.string.approval_on, memberName(computer))
+
     /**
      * What has to be said about a card besides: that its computer doesn't answer or isn't up to date, that it can't be used, or isn't on all
      * computers yet. The computer is the one whose list the card comes from, which needn't be the page's.
@@ -202,6 +204,7 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
             null -> {}
             Broken.CantRead -> add(say(R.string.secret_cant_read, at.first()))
             Broken.AddressRefused -> add(say(R.string.secret_address_refused))
+            Broken.OtherComputer -> add(say(R.string.secret_restored_elsewhere))
             is Broken.Because -> add(say(R.string.secret_cant_use, at.first()))
         }
         listed(card.waiting.map(::inside))?.let { add(say(R.string.secret_not_on_yet, it)) }
@@ -267,11 +270,15 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
     }
 
     /** What a permission for a program lets it do. Null for all others. */
-    fun program(row: Row): Sentence? = when (val program = row.program) {
+    fun program(program: Program?): Sentence? = when (program) {
         null -> null
         is Program.Sudo -> say(R.string.secret_runs_sudo, plainOrMarked(program.user))
         is Program.Ssh -> say(R.string.secret_logs_in, plainAddressOrMarked("${program.user}@${program.address}"))
     }
+
+    fun canSignIn(used: Used?): Sentence = (used as? Used.Login)?.let { login ->
+        listed(login.list.map(::plainAddressOrMarked))?.let { say(R.string.secret_can_sign_in_to, it) }
+    } ?: say(R.string.secret_can_sign_in)
 
     /**
      * How a permission stands. Null when it simply counts here.
@@ -573,7 +580,7 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
 
     /**
      * How far a saving is. Null while nothing has gone wrong and the person can write. Below [Saving.Waits] stand "Try again" and "Start
-     * over", and what the two mean.
+     * over", and what the two mean. A vault whose sharing is switched off says its own sentence instead, without offering another try.
      */
     fun saving(saving: Saving, at: At, kind: SecretKind?): Heading? = when (saving) {
         // The vault has refused it, or it never left. What was typed is gone then.
@@ -583,7 +590,7 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
         Saving.Under -> Heading(say(R.string.secret_saving_on, inside(at)))
         is Saving.Waits -> Heading(
             if (saving.why == Why.NoAnswer) say(R.string.secret_why_no_answer_again, first(at)) else why(saving.why, at, kind, waits = true),
-            say(if (kind.isNoKey) R.string.secret_try_again_text_no_key else R.string.secret_try_again_text),
+            if (saving.why is Why.SyncDisabled) null else say(if (kind.isNoKey) R.string.secret_try_again_text_no_key else R.string.secret_try_again_text),
         )
         Saving.StartingOver -> Heading(say(R.string.secret_starting_over))
     }

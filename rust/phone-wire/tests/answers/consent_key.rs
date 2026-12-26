@@ -21,10 +21,9 @@ pub fn decoded(text: &str) -> Vec<u8> {
 
 #[test]
 fn every_recorded_operation_is_understood() {
-    let recorded =
-        include_str!("../../../phone-signed/fixtures/config-consent-v3/key-operations.json");
+    let recorded = phone_signed_fakes::sample("config-consent-v3/key-operations.json");
     let mut states = Vec::new();
-    for case in read(recorded)["cases"].as_array().unwrap() {
+    for case in recorded["cases"].as_array().unwrap() {
         let (request, reply) = (&case["request"], &case["reply"]);
         let its = read_consent_key(&bytes(&json!({ "result": reply }))).unwrap();
         assert_eq!(json!(its.computer), reply["computer"]);

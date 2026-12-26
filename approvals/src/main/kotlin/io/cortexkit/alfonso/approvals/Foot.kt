@@ -14,7 +14,9 @@ import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.bridge.AppPart
 import io.cortexkit.alfonso.bridge.approval.AtVault
 import io.cortexkit.alfonso.bridge.approval.Ending
+import io.cortexkit.alfonso.bridge.approval.FieldState
 import io.cortexkit.alfonso.bridge.approval.Kind
+import io.cortexkit.alfonso.bridge.approval.Line
 import io.cortexkit.alfonso.bridge.approval.NoYes
 import io.cortexkit.alfonso.bridge.approval.NotHere
 import io.cortexkit.alfonso.bridge.approval.Offer
@@ -59,13 +61,15 @@ import io.cortexkit.alfonso.words.SignedWords
  * **What was pressed stays where it was.** The buttons stand on the lower edge, so whatever comes above them, such as what has just happened, moves
  * none of them. After a yes they go away, because nobody may press it twice, and a no beside an answer that is on its way would be a lie.
  *
+ * @param wasSeen everything that a yes allows was on the screen, down to its end. The foot stands before the end of a long page, so without this
+ *   somebody could allow a command of which they have seen the beginning. A no never waits.
  * @param goesOn scrolls one screen further.
  * @param opensRows shows everything that a yes with this option allows, before it can be given.
  */
 @Immutable
 internal class Foot(
-    private val page: Page, private val means: Means, private val taps: Taps, private val goes: (ToApproval) -> Unit, private val goesOn: () -> Unit,
-    private val opensRows: (String) -> Unit,
+    private val page: Page, private val means: Means, private val taps: Taps, private val goes: (ToApproval) -> Unit, private val wasSeen: Boolean, private val goesOn: () -> Unit,
+    private val opensRows: (String) -> Unit, private val answers: (String) -> Unit,
 ) {
     /** While a newer card is on its way the page stands as it was, and the core does nothing with what is pressed. */
     private val isOpen = page.state is State.Open || page.state == State.GivesWay
@@ -83,7 +87,8 @@ internal class Foot(
 
     @Composable
     fun Answers() {
-        val line = page.line?.let { ApprovalWords.line(it, page) }?.takeIf { it != heading?.title }
+        val line = page.line?.takeUnless { it == Line.NotSent && page.what?.field?.cleared == true }
+            ?.let { ApprovalWords.line(it, page) }?.takeIf { it != heading?.title }
         if (line != null) News { Noted(Sign.Warning, say(line), Tone.Amber) }
         if (heading != null) return Stands(heading)
         page.onlyDecline?.takeUnless { page.saysNothing }?.let { why -> Because(say(ApprovalWords.onlyDecline(why, page.who))) }
@@ -96,13 +101,14 @@ internal class Foot(
         }
         // What they allow stands further down on the page. When there are too many rows for the page, the button opens a sheet with them, and the
         // yes on that sheet waits until its last row was seen. So only options whose rows stand on this page wait here.
-        val (unread, others) = yeses.partition { it.waitsForTheEnd && it.signs?.rows?.onASheet == false }
-        if (unread.isNotEmpty()) {
+        val (unread, others) = yeses.partition { !wasSeen || it.waitsForTheEnd && it.signs?.rows?.onASheet == false }
+        val signsLater = !wasSeen && signed?.yes != null
+        if (unread.isNotEmpty() || signsLater) {
             Noted(Sign.Down, say(R.string.ticks_to_the_end), Tone.Soft)
             GoesOn()
         }
         others.forEachIndexed { at, one -> key(one.id) { Yes(one, isFirst = at == 0 && unread.isEmpty()) } }
-        if (signed != null) Signs(signed)
+        if (signed != null && !signsLater) Signs(signed)
     }
 
     /** Never out of sight, whatever the size of the letters. */
@@ -119,8 +125,15 @@ internal class Foot(
 
     @Composable
     private fun Yes(one: Offer, isFirst: Boolean) {
+        val press = press(one)
+        val look = when {
+            one.isArmed -> ButtonLook.Armed
+            isFirst && press is Press.Not && press.isSaidElsewhere -> ButtonLook.Quiet
+            isFirst -> ButtonLook.Dark
+            else -> ButtonLook.Plain
+        }
         MainButton(
-            titleOf(one), { if (one.opensRows) opensRows(one.id) else taps.option(one.id) }, press(one), if (one.isArmed) ButtonLook.Armed else if (isFirst) ButtonLook.Dark else ButtonLook.Plain,
+            titleOf(one), { if (one.opensRows) opensRows(one.id) else answers(one.id) }, press, look,
             if (one.needsCheck) Sign.Finger else null, below = belowOf(one),
         )
         if ((one.pale as? Pale.NotHere)?.why == NotHere.NoScreenLock) SetsUpLock()
@@ -129,7 +142,7 @@ internal class Foot(
     /** The yes itself, on the sheet with everything that it allows. */
     @Composable
     fun YesOnSheet(one: Offer) = key(one.id) {
-        MainButton(titleOf(one), { taps.option(one.id) }, if (one.isReady) Press.Yes else press(one), if (one.isArmed) ButtonLook.Armed else ButtonLook.Dark, if (one.needsCheck) Sign.Finger else null, below = listOfNotNull(hintOf(one), ApprovalWords.thenATap(one)?.let { say(it) }))
+        MainButton(titleOf(one), { answers(one.id) }, if (one.isReady) Press.Yes else press(one), if (one.isArmed) ButtonLook.Armed else ButtonLook.Dark, if (one.needsCheck) Sign.Finger else null, below = listOfNotNull(hintOf(one), ApprovalWords.thenATap(one)?.let { say(it) }))
     }
 
     /** One that stands apart. The first press only arms it, and then its words say what the next one does. */
@@ -137,7 +150,7 @@ internal class Foot(
     fun Dangerous(one: Offer) = key(one.id) {
         Column {
             MainButton(
-                titleOf(one), { if (one.opensRows) opensRows(one.id) else taps.option(one.id) }, press(one), if (one.isArmed) ButtonLook.Armed else if (one.allows) ButtonLook.DangerPlain else ButtonLook.Plain,
+                titleOf(one), { if (one.opensRows) opensRows(one.id) else answers(one.id) }, press(one), if (one.isArmed) ButtonLook.Armed else if (one.allows) ButtonLook.DangerPlain else ButtonLook.Plain,
                 if (one.needsCheck) Sign.Finger else null, below = listOfNotNull(one.detail?.text?.let(::own)) + allowedBy(one),
             )
             // Below the button and not on it: so nothing moves under a finger that is about to press again.
@@ -191,6 +204,8 @@ internal class Foot(
             unread != null -> Press.Not(say(unread))
             // It opens the sheet with everything that it allows, and the yes stands there.
             one.opensRows -> Press.Yes
+            page.what?.field?.state == FieldState.Empty -> Press.Not(say(R.string.approval_type_first), isSaidElsewhere = true)
+            page.what?.field?.state == FieldState.TooLong -> Press.Not(say(R.string.approval_field_too_long), isSaidElsewhere = true)
             else -> Press.UnderWay
         }
     }
@@ -269,6 +284,11 @@ internal class Foot(
         is State.Open -> Start.ASign(Sign.Devices, Tone.Soft)
         is State.Gone, State.HasItsOwnPage, State.Unreadable -> Start.ASign(Sign.Devices, Tone.Soft)
     }
+}
+
+@Composable
+internal fun SealedNotSent() = Box(Modifier.padding(horizontal = 22.dp)) {
+    Paragraph(say(R.string.approval_sealed_not_sent), Letters.Second, Tone.Brick)
 }
 
 /** TalkBack says it by itself when it comes or changes. */

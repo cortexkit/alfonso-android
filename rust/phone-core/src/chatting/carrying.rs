@@ -8,7 +8,7 @@ use phone_chat::{FallbackRound, File, FileKey, FileOpens, NextModel, OwnMessage,
 use phone_store::{KeptCards, KeptChat};
 use phone_views::{FonsoId, Input, QuestionId, Unsent};
 
-use super::{ChatJob, ChatReport, ChatStored, Chatting, Followed, Renamed, ToDo, Whose};
+use super::{ChatJob, ChatReport, ChatStored, Chatting, Followed, Renamed, ToDo};
 use crate::clock::Time;
 use crate::kotlin::{Batch, Content, Note, View};
 use crate::pages::{OnChat, OpenChat, OpenTranscript, PageNumber, Unarrived};
@@ -147,19 +147,31 @@ fn unsent(messages: &[OwnMessage]) -> Option<Unsent> {
 }
 
 impl Work {
+    /// Whose chat is open, including under a sheet. A work transcript is not the owner's chat.
+    pub(crate) fn chat_fonso(&self) -> Option<&FonsoId> {
+        self.chats.chatting.as_ref()?.whose_is_open()?.fonso()
+    }
+
+    /// A covered chat stays up to date, but its failures and stopped messages haven't been seen.
+    pub(crate) fn seen_chat(&self) -> Option<&FonsoId> {
+        if self.view == View::Chat && self.counts_as_front() {
+            self.chat_fonso()
+        } else {
+            None
+        }
+    }
+
+    pub(crate) fn board_beside_chat(&self, view: &View) -> Option<&FonsoId> {
+        if self.layout.is_desk() {
+            super::covering::board_beside_chat(view, self.layout, self.chat_fonso())
+        } else {
+            None
+        }
+    }
+
     /// Only a chat in front of the person clears its failure; an open board or step doesn't.
     pub(crate) fn look_at_the_failure_in_chat(&mut self, now: Time) {
-        if self.view != View::Chat || !self.counts_as_front() {
-            return;
-        }
-        let Some(fonso) = self
-            .chats
-            .chatting
-            .as_ref()
-            .and_then(Chatting::whose_is_open)
-            // Who reads what a worker has done hasn't seen that the turn of its Fonso has failed.
-            .and_then(Whose::fonso)
-        else {
+        let Some(fonso) = self.seen_chat() else {
             return;
         };
         let Some(at) = self

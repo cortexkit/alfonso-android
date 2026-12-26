@@ -1,4 +1,4 @@
-// Made by rust/phone-mirror from rust/phone-signed/src/settings.rs. To change it, change the type there and run scripts/mirror.sh.
+// Made by rust/phone-mirror from alfonso-rules/crates/phone-signed/src/settings.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.signed
 
 /** A change of the computer's settings. "This computer's settings" asks for it, never a Fonso. */

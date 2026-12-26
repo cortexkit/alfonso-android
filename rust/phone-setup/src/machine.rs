@@ -80,6 +80,28 @@ impl Setup {
         Some(held.page(&self.fonsos, self.zone.as_ref(), &self.desk))
     }
 
+    /// Persona identities from details already read and still in memory, keyed by their Fonso and computer.
+    pub fn persona_details(
+        &self,
+    ) -> impl Iterator<
+        Item = (
+            &FonsoId,
+            &ComputerKey,
+            Option<&phone_wire::PersonaIdentity>,
+            Option<&phone_wire::PersonaIdentity>,
+        ),
+    > {
+        self.held.iter().filter_map(|held| {
+            let (computer, details) = held.persona_details()?;
+            Some((
+                &held.fonso,
+                computer,
+                details.persona_active.as_ref(),
+                details.persona_pending.as_ref(),
+            ))
+        })
+    }
+
     fn takes(&mut self, event: Event) {
         match event {
             Event::Computer(key, standing) => self.stands(key, standing),

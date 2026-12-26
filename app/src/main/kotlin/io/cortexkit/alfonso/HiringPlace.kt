@@ -16,6 +16,7 @@ import io.cortexkit.alfonso.hiring.HiringResultOf
 import io.cortexkit.alfonso.hiring.HiringWork
 import io.cortexkit.alfonso.navigation.Destination
 import io.cortexkit.alfonso.navigation.Navigator
+import io.cortexkit.alfonso.navigation.ProgramPlace
 import io.cortexkit.alfonso.navigation.Where
 import io.cortexkit.alfonso.ui.Page
 import io.cortexkit.alfonso.ui.Sheet
@@ -41,7 +42,7 @@ internal fun HiringPlace(place: Destination.Hiring, isTop: Boolean, asSheet: Boo
                 val opensPersona = if (preview == null) null else ({ navigator.open(Destination.Persona(at.computer, preview)) })
                 HiringWork(
                     at, page.opening, facts.faces, does, navigator::showChat, back, closes, showsResult = isTop, opensPersona,
-                    handlesBack = FormBack,
+                    handlesBack = FormBack, opensProgram = { computer, program -> navigator.openProgram(ProgramPlace(computer, program)) },
                 )
             }
             is HiringAt.Proposal -> if (!asSheet) HiringProposal(at.proposal, closes)

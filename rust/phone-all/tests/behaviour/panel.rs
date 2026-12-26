@@ -592,7 +592,7 @@ fn the_model_picker_checks_pi_on_the_same_computer_before_explaining_the_empty_l
         "runnerModule": "thalamus-pi"});
     let (mut phone, status) = reads_program_status(&details);
     let status_reply: Value = serde_json::from_str(include_str!(
-        "../../../phone-programs/fixtures/thalamus-harness-install-v1.5/pi-found.reply.json"
+        "../../../phone-programs/fixtures/thalamus-harness-install-v1.6/pi-found.reply.json"
     ))
     .unwrap();
     says(&mut phone, status, &status_reply);

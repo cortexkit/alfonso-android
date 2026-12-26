@@ -153,6 +153,9 @@ impl Doing {
             .remove(id)
             .or_else(|| self.messages.again_at.remove(&message.first_id))
             .unwrap_or(message.written);
+        if self.server_wakes_sleeping(computer) {
+            return;
+        }
         let list = self
             .messages
             .chats
@@ -179,11 +182,12 @@ impl Doing {
     }
 
     fn wake_for_message(&mut self, fonso: &FonsoId, computer: &ComputerKey, written: Millis) {
-        if self
-            .messages
-            .slept_at
-            .get(fonso)
-            .is_some_and(|at| *at > written)
+        if self.server_wakes_sleeping(computer)
+            || self
+                .messages
+                .slept_at
+                .get(fonso)
+                .is_some_and(|at| *at > written)
         {
             return;
         }

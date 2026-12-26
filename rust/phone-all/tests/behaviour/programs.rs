@@ -66,15 +66,15 @@ static ROWS: LazyLock<BTreeMap<(usize, Stands), Value>> = LazyLock::new(|| {
     BTreeMap::from([
         ((0, Missing), row(STATUS_OF_ALL.clone(), 0)),
         ((0, Begins), begins(sample!("phone-v1.1/install"))),
-        ((0, IsHalfway), row(sample!("v1.5/download-in-progress"), 0)),
-        ((0, IsReady), row(sample!("v1.5/status-ready"), 0)),
-        ((0, HasFailed), row(sample!("v1.5/download-failed"), 0)),
-        ((0, IsBroken), row(sample!("v1.5/explicit-known-broken"), 0)),
-        ((1, Missing), row(sample!("v1.5/opencode-before"), 2)),
-        ((1, Begins), begins(sample!("v1.5/opencode-install"))),
-        ((1, IsHalfway), row(sample!("v1.5/opencode-in-progress"), 2)),
-        ((1, IsReady), row(sample!("v1.5/opencode-ready"), 2)),
-        ((1, HasFailed), row(sample!("v1.5/opencode-failed"), 2)),
+        ((0, IsHalfway), row(sample!("v1.6/download-in-progress"), 0)),
+        ((0, IsReady), row(sample!("v1.6/status-ready"), 0)),
+        ((0, HasFailed), row(sample!("v1.6/download-failed"), 0)),
+        ((0, IsBroken), row(sample!("v1.6/explicit-known-broken"), 0)),
+        ((1, Missing), row(sample!("v1.6/opencode-before"), 2)),
+        ((1, Begins), begins(sample!("v1.6/opencode-install"))),
+        ((1, IsHalfway), row(sample!("v1.6/opencode-in-progress"), 2)),
+        ((1, IsReady), row(sample!("v1.6/opencode-ready"), 2)),
+        ((1, HasFailed), row(sample!("v1.6/opencode-failed"), 2)),
     ])
 });
 
@@ -352,7 +352,7 @@ impl Toy for Computers {
         let there = self.there.get_mut(computer).expect("one of the three");
         let stands = &mut there[program];
         match *stands {
-            IsBroken => return refuses("harness_broken", &sample!("v1.5/refusal-harness-broken")),
+            IsBroken => return refuses("harness_broken", &sample!("v1.6/refusal-harness-broken")),
             Missing | HasFailed => *stands = Begins,
             IsReady => {
                 let mut told = self.told.borrow_mut();
@@ -638,7 +638,7 @@ fn an_install_has_time_for_the_check_and_its_refusal_keeps_the_reason() {
     assert_eq!(call.params, r#"{"harness":"claude-code"}"#);
     assert!(matches!(lane, Lane::InTurn(_)));
 
-    let sample = sample!("v1.5/refusal-harness-broken");
+    let sample = sample!("v1.6/refusal-harness-broken");
     let text = |member: &str| sample[member].as_str().expect("a text").to_owned();
     let end = refused(&text("code"), &text("message"));
     phone.hears(Event::Tapped(tap.number, end), &there);
@@ -671,7 +671,7 @@ fn a_found_pi_reaches_the_card_and_sheet_as_a_set_up_not_an_install() {
     );
     let number = phone.reading();
     phone.hears(
-        Event::Answered(number, Ok(sample!("v1.5/pi-found").to_string().into())),
+        Event::Answered(number, Ok(sample!("v1.6/pi-found").to_string().into())),
         &there,
     );
     let page = phone.page.as_ref().unwrap();

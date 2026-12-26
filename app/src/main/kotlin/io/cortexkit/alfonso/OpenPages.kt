@@ -12,8 +12,11 @@ import io.cortexkit.alfonso.bridge.DockCommand
 import io.cortexkit.alfonso.bridge.FeaturePage
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.Kind
+import io.cortexkit.alfonso.bridge.Layout
+import io.cortexkit.alfonso.bridge.OnDetails
 import io.cortexkit.alfonso.bridge.OnFeature
 import io.cortexkit.alfonso.bridge.OpenPage
+import io.cortexkit.alfonso.bridge.OpenTranscript
 import io.cortexkit.alfonso.bridge.View
 import io.cortexkit.alfonso.bridge.features.Input
 import io.cortexkit.alfonso.bridge.features.Open
@@ -64,6 +67,9 @@ internal sealed interface Needs {
 
     /** The search in the chat whose page has this number, over that chat. */
     data class OfSearch(val chat: Long) : Needs
+
+    /** The read-only transcript of a work: a page of the core on `View.Chat`, reopened after a page that only covers it. */
+    data class OfTranscript(val open: OpenTranscript) : Needs
 }
 
 /** `Core.command`, as far as [OpenPages] needs it. It gives the number of the command. */
@@ -71,6 +77,11 @@ internal fun interface Sends {
     @IgnorableReturnValue
     fun send(kind: Kind): Long
 }
+
+/** What the core needs to know about simultaneous panes, not about window dimensions. */
+internal data class DeskLayout(val atChat: Boolean)
+
+private fun layoutOf(desk: DeskLayout?) = Kind.Layout(if (desk == null) Layout.One else Layout.Desk(desk.atChat))
 
 /**
  * Tells the core which pages are open, and which one lies on top. **It's the only one that opens, closes and shows pages of the core,** except for
@@ -91,6 +102,29 @@ internal class OpenPages(
     private val above: (Destination) -> List<Needs>,
     private val inBell: (AtNotices?) -> List<Needs> = { emptyList() },
 ) {
+    private var desk: DeskLayout? = null
+    private var hasToldLayout = false
+
+    /** Layout precedes the pages whose visibility depends on it. */
+    fun followsWindow(where: Where, fonso: FonsoId?, layout: DeskLayout?) {
+        val before = desk
+        reportsLayout(layout)
+        if (before != null && desk == null && (shown as? Needs.OfCore)?.coversDeskChat == true) chatEnds()
+        if (before != layout && last == (where to fonso)) brings(where, asked ?: fonso) else follows(where, fonso)
+    }
+
+    /** The next Fonso must not inherit the previous chat's presence while its page opens. */
+    fun preparesDeskPick() {
+        if (desk?.atChat == true) reportsLayout(DeskLayout(false))
+    }
+
+    private fun reportsLayout(layout: DeskLayout?) {
+        if (hasToldLayout && desk == layout) return
+        hasToldLayout = true
+        desk = layout
+        core.send(layoutOf(layout))
+    }
+
     /** @property isAgain it was opened with a form of [goesOnWith]. */
     private class One(val about: Any, val opening: Long, val isAgain: Boolean) {
         /** What [keptWith] keeps. */
@@ -109,6 +143,21 @@ internal class OpenPages(
     /** The chat that is open with the core, seen or covered, and the search that is open in it. */
     private var openChat: FonsoId? = null
     private var openSearch: Needs.OfSearch? = null
+    private var workToOpen: Pair<FonsoId, String>? = null
+    private var wakeSetup: Pair<FonsoId, Needs.OfFeature>? = null
+
+    fun showsWork(fonso: FonsoId, id: String) {
+        workToOpen = fonso to id
+    }
+
+    /** Keep Setup behind the chat only while the person can ask to wake its sleeping Fonso. */
+    fun offersWake(fonso: FonsoId, setup: Needs.OfFeature?) {
+        if (setup == null && wakeSetup?.first != fonso) return
+        val now = setup?.let { fonso to it }
+        if (now == wakeSetup) return
+        wakeSetup = now
+        last?.let { (where, chosen) -> brings(where, asked ?: chosen) }
+    }
 
     /** The page that is still open with the core, seen or below another one that only covers it. See [Needs.OfCore.again]. */
     private var covered: Needs.OfCore? = null
@@ -124,7 +173,9 @@ internal class OpenPages(
      * Whom the phone has asked for last, as long as the core hasn't chosen them yet. **Showing somebody's page also chooses them,** so a page that is
      * shown for whom the core has named last would take back what the person has just wanted.
      */
-    private var asked: FonsoId? = null
+    private var asked: FonsoId? by mutableStateOf(null)
+
+    val requestedFonso get() = asked
 
     /** All whom the phone has asked for since then. When the core names one of them who isn't [asked], that's an old word. */
     private val askedBefore = HashSet<FonsoId>()
@@ -161,9 +212,15 @@ internal class OpenPages(
         if (now !is Needs.OfCore) covered = null
         when (now) {
             is Needs.OfCore -> {
-                if (!now.coversChat) chatEnds()
+                if (!now.coversChat && !(desk != null && now.coversDeskChat)) chatEnds()
                 core.send(now.again?.takeIf { now == covered } ?: now.command)
                 now.over?.let(core::send)
+                val details = (now.command as? Kind.Show)?.view as? View.Details
+                if (details != null) {
+                    val wanted = workToOpen
+                    workToOpen = null
+                    if (wanted != null && wanted.first == details.fonso) core.send(Kind.OnDetails(details.fonso, OnDetails.Work(wanted.second)))
+                }
                 covered = if (now.again != null) now else covered?.takeIf { now.coversStep }
             }
             is Needs.OfChat -> {
@@ -179,6 +236,12 @@ internal class OpenPages(
                 openSearch = now
                 core.send(Kind.Open(OpenPage.Search(now.chat)))
             }
+            is Needs.OfTranscript -> {
+                // A transcript takes the chat's place. Forgetting which Fonso's chat was open means "back" opens it anew instead of only showing View.Chat.
+                openChat = null
+                openSearch = null
+                core.send(Kind.Open(OpenPage.Transcript(now.open)))
+            }
             is Needs.OfFeature -> error("a feature has a page of its own")
         }
     }
@@ -187,6 +250,13 @@ internal class OpenPages(
         openChat = null
         openSearch = null
     }
+
+    private val Needs.OfCore.coversDeskChat: Boolean
+        get() = when (val view = (command as? Kind.Show)?.view) {
+            View.Bell, View.Filter -> true
+            is View.Details -> view.fonso == openChat
+            else -> false
+        }
 
     /**
      * What the person had filled in when Android ended the app, see [Form]: the feature is opened with this in the place of what [needs] says, once.
@@ -227,6 +297,8 @@ internal class OpenPages(
     /** The phone has left its account. */
     fun forget() {
         again.clear()
+        workToOpen = null
+        wakeSetup = null
         settles()
     }
 
@@ -277,10 +349,19 @@ internal class OpenPages(
 
     private fun brings(where: Where, fonso: FonsoId?) {
         // The home page lies below all others.
-        val pages = listOf(atHome(where.pane, fonso, where.sheet)) + where.above.map(above)
+        val isDesk = desk != null
+        val isAll = isDesk && where.isAll
+        val pane = if (isDesk && where.pane == Pane.Board) Pane.Chat else where.pane
+        val wake = wakeSetup?.takeIf { !isAll && it.first == fonso && pane == Pane.Chat && where.sheet == null && where.above.isEmpty() }?.second
+        val home = atHome(pane, fonso.takeUnless { isAll }, where.sheet)
+        val board = if (isDesk && !isAll && fonso != null) atHome(Pane.Board, fonso, null).filterIsInstance<Needs.OfFeature>() else emptyList()
+        val pages = listOf(home + board + listOfNotNull(wake)) + where.above.map(above)
         val wanted = LinkedHashMap<Class<out Open>, Needs.OfFeature>()
         val ofBell = if (where.hasBell) inBell(where.notices) else emptyList()
         for (page in pages + listOf(ofBell)) for (one in page) if (one is Needs.OfFeature) wanted[one.open.javaClass] = one
+        // The sheet about a program lies over every other feature, and nobody uses the computer's page of programs while it is open.
+        val programNeed = where.program?.let(::programSheetNeed)
+        if (programNeed != null) wanted[programNeed.open.javaClass] = programNeed
         for ((feature, one) in open.toMap()) if (wanted[feature]?.about != one.about) {
             open -= feature
             core.send(Kind.Feature(OnFeature.Close(one.opening)))
@@ -296,13 +377,21 @@ internal class OpenPages(
             Sheet.Menu, Sheet.Creature, null -> null
         }
         // The computers hear what the person looks at, so a wrong word here would send their alerts to the wrong place.
-        val top = pages.last().lastOrNull { it is Needs.OfFeature && !it.isPart }?.let(::openingOf).takeIf { sheet == null }
+        val topFeature = programNeed ?: pages.last().lastOrNull { it is Needs.OfFeature && !it.isPart }
+        val top = topFeature?.let(::openingOf).takeIf { sheet == null }
         if (top != onTop) {
             onTop = top
             if (!isLent) core.send(Kind.Feature(OnFeature.OnTop(top)))
         }
         // The core keeps its own page below one that needs only a feature, or nothing.
         val now = if (sheet != null) Needs.OfCore(Kind.Show(sheet)) else pages.asReversed().firstNotNullOfOrNull { page -> page.firstOrNull { it !is Needs.OfFeature } }
+        val needsChatBelow = isDesk && !isAll && fonso != null && openChat != fonso && where.above.isEmpty() &&
+            (sheet != null || pane == Pane.Details)
+        if (needsChatBelow && !isLent) {
+            // A sheet may already be open when the window becomes wide. Set up the chat before showing the sheet again.
+            shown = Needs.OfChat(fonso)
+            shows()
+        }
         if (now != null && now != shown) {
             shown = now
             if (!isLent) shows()

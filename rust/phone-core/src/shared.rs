@@ -9,7 +9,7 @@ use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 use phone_alerts::{Gone, Show};
 use phone_devices::Place;
 use phone_feature::{GoTo, Parcel};
-use phone_views::{ApprovalKey, Millis};
+use phone_views::{ApprovalKey, FonsoId, Millis};
 
 use crate::calling::CallOrder;
 use crate::clock::{Alarm, Clock, Moment, Time};
@@ -154,8 +154,13 @@ impl Shared {
         });
     }
 
-    pub fn show(&self, view: View) {
-        self.change(|state| state.outgoing.show(view));
+    pub fn show(&self, view: View, beside: Option<FonsoId>, closed: &[View]) {
+        self.change(|state| {
+            state.outgoing.show(view, beside);
+            for view in closed {
+                state.outgoing.forget(view);
+            }
+        });
     }
 
     /// What waits of this page isn't needed any more, because the page is closed.

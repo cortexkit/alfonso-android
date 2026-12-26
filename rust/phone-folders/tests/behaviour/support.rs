@@ -59,6 +59,7 @@ pub fn words(parts: &[Part]) -> String {
     let one = |part: &Part| match part {
         Part::Words(words) => words.clone(),
         Part::Code(code) => format!("[{code}]"),
+        Part::Lookalike(text) => text.clone(),
     };
     parts.iter().map(one).collect()
 }

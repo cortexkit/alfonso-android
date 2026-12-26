@@ -30,6 +30,7 @@ import io.cortexkit.alfonso.bridge.features.OpenThread
 import io.cortexkit.alfonso.bridge.features.SignInsAt
 import io.cortexkit.alfonso.bridge.makeup.Tab
 import io.cortexkit.alfonso.bridge.notes.ReviewId
+import io.cortexkit.alfonso.bridge.programs.Program
 import io.cortexkit.alfonso.bridge.permissions.HolderKey
 import io.cortexkit.alfonso.bridge.setup.Place
 import io.cortexkit.alfonso.bridge.notes.Document as Notable
@@ -40,6 +41,8 @@ private fun List<Destination>.kept() = takeWhile {
         is Destination.Document -> it.file.canBeKept
         // These belong to one opening of their chat, and the next process opens the chat anew.
         is Destination.SearchInChat, is Destination.FoundInChat, is Destination.Step -> false
+        // Its title is somebody's own words, and the next process doesn't open a transcript by itself.
+        is Destination.WorkTranscript -> false
         is Destination.Persona -> false
         else -> true
     }
@@ -66,7 +69,14 @@ private val OpenDocument.canBeKept
 internal data class Written(val at: Long, val where: Where, val used: List<String>) {
     fun write(): String = buildList {
         val above = where.above.kept()
-        add(listOf(at.toString(), where.pane.name, where.sheet?.name, where.underBell?.takeIf { it < above.size || above.size == where.above.size }?.toString()))
+        val program = where.program
+        add(
+            listOf(
+                at.toString(), where.pane.name, where.sheet?.name, where.underBell?.takeIf { it < above.size || above.size == where.above.size }?.toString(),
+                where.isAll.toString(),
+                program?.computer?.text, program?.program?.let(::keyOfProgram), (program?.program as? Program.Other)?.word,
+            ),
+        )
         add(used)
         above.forEach { add(parts(it)) }
     }.joinToString("\n") { line -> line.joinToString("\t", transform = ::sealed) }
@@ -75,10 +85,14 @@ internal data class Written(val at: Long, val where: Where, val used: List<Strin
         /** Null when the text is damaged or was cut off. */
         fun read(text: String): Written? = try {
             val lines = text.split("\n").map { line -> if (line.isEmpty()) emptyList() else line.split("\t").map(::unsealed) }
-            val (at, pane, sheet, underBell) = lines[0]
+            val fields = lines[0]
+            val (at, pane, sheet, underBell) = fields
             Written(
                 at!!.toLong(),
-                Where(Pane.valueOf(pane!!), lines.drop(2).map(::destination), sheet?.let(Sheet::valueOf), underBell?.toInt()),
+                Where(
+                    Pane.valueOf(pane!!), lines.drop(2).map(::destination), sheet?.let(Sheet::valueOf), underBell?.toInt(),
+                    isAll = fields[4]!!.toBooleanStrict(), program = programOf(fields.drop(5)),
+                ),
                 lines[1].map { it!! },
             )
         } catch (_: RuntimeException) {
@@ -123,7 +137,7 @@ internal data class Written(val at: Long, val where: Where, val used: List<Strin
             is Destination.Removal -> listOf("removal", page.computer.text, page.module, page.id)
             is Destination.Step -> throw IllegalArgumentException("it isn't kept")
             is Destination.Notes -> listOf("notes", page.review.text, page.computer?.text)
-            is Destination.SearchInChat, is Destination.FoundInChat -> throw IllegalArgumentException("it isn't kept")
+            is Destination.SearchInChat, is Destination.FoundInChat, is Destination.WorkTranscript -> throw IllegalArgumentException("it isn't kept")
             is Destination.Document -> listOf("document", if (page.isLastCopy) "copy" else null) + parts(page.notes) + parts(page.file)
         }
 
@@ -185,6 +199,27 @@ internal data class Written(val at: Long, val where: Where, val used: List<Strin
             "project" -> HolderKey.Project(parts[2]!!)
             "installed" -> HolderKey.Installed(parts[2]!!)
             else -> GROUPS.entries.first { it.value == parts[1] }.key
+        }
+
+        private fun keyOfProgram(program: Program): String = when (program) {
+            Program.ClaudeCode -> "claude"
+            Program.Antigravity -> "google"
+            Program.OpenCode -> "opencode"
+            Program.Pi -> "pi"
+            is Program.Other -> "other"
+        }
+
+        private fun programOf(parts: List<String?>): ProgramPlace? {
+            val computer = parts.getOrNull(0) ?: return null
+            val program = when (parts.getOrNull(1)) {
+                "claude" -> Program.ClaudeCode
+                "google" -> Program.Antigravity
+                "opencode" -> Program.OpenCode
+                "pi" -> Program.Pi
+                "other" -> Program.Other(parts.getOrNull(2) ?: throw IllegalArgumentException("an unnamed program"))
+                else -> throw IllegalArgumentException("no such program")
+            }
+            return ProgramPlace(ComputerKey(computer), program)
         }
 
         private val GROUPS = mapOf(

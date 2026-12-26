@@ -100,6 +100,7 @@ import io.cortexkit.alfonso.bridge.LostMessage
 import io.cortexkit.alfonso.bridge.LostNotes
 import io.cortexkit.alfonso.bridge.LostPost
 import io.cortexkit.alfonso.bridge.MayHaveRun
+import io.cortexkit.alfonso.bridge.MemberComputer
 import io.cortexkit.alfonso.bridge.Meta
 import io.cortexkit.alfonso.bridge.NameInRoom
 import io.cortexkit.alfonso.bridge.NeedsKey
@@ -123,6 +124,8 @@ import io.cortexkit.alfonso.bridge.PermissionsFacts
 import io.cortexkit.alfonso.bridge.PermissionsFound
 import io.cortexkit.alfonso.bridge.PermissionsShown
 import io.cortexkit.alfonso.bridge.PersonIs
+import io.cortexkit.alfonso.bridge.PersonaDetails
+import io.cortexkit.alfonso.bridge.PersonaIdentity
 import io.cortexkit.alfonso.bridge.PersonaInfo
 import io.cortexkit.alfonso.bridge.PersonaSource
 import io.cortexkit.alfonso.bridge.PictureShows
@@ -204,18 +207,25 @@ import io.cortexkit.alfonso.bridge.alerts.Gone as GoneOfAlerts
 import io.cortexkit.alfonso.bridge.alerts.Show as ShowOfAlerts
 import io.cortexkit.alfonso.bridge.alerts.Target as TargetOfAlerts
 import io.cortexkit.alfonso.bridge.alerts.Tells as TellsOfAlerts
+import io.cortexkit.alfonso.bridge.approval.Change as ChangeOfApproval
 import io.cortexkit.alfonso.bridge.approval.ChangeRow as ChangeRowOfApproval
 import io.cortexkit.alfonso.bridge.approval.ChangeWords as ChangeWordsOfApproval
 import io.cortexkit.alfonso.bridge.approval.Check as CheckOfApproval
 import io.cortexkit.alfonso.bridge.approval.CheckAbout as CheckAboutOfApproval
 import io.cortexkit.alfonso.bridge.approval.Choosing as ChoosingOfApproval
 import io.cortexkit.alfonso.bridge.approval.Command as CommandOfApproval
+import io.cortexkit.alfonso.bridge.approval.CommandParts as CommandPartsOfApproval
+import io.cortexkit.alfonso.bridge.approval.Comparison as ComparisonOfApproval
+import io.cortexkit.alfonso.bridge.approval.Difference as DifferenceOfApproval
 import io.cortexkit.alfonso.bridge.approval.DryRun as DryRunOfApproval
 import io.cortexkit.alfonso.bridge.approval.End as EndOfApproval
 import io.cortexkit.alfonso.bridge.approval.Ending as EndingOfApproval
 import io.cortexkit.alfonso.bridge.approval.Fact as FactOfApproval
+import io.cortexkit.alfonso.bridge.approval.Field as FieldOfApproval
 import io.cortexkit.alfonso.bridge.approval.Fonso as FonsoOfApproval
 import io.cortexkit.alfonso.bridge.approval.ForGood as ForGoodOfApproval
+import io.cortexkit.alfonso.bridge.approval.GlanceAsker as GlanceAskerOfApproval
+import io.cortexkit.alfonso.bridge.approval.GlanceLine as GlanceLineOfApproval
 import io.cortexkit.alfonso.bridge.approval.Kind as KindOfApproval
 import io.cortexkit.alfonso.bridge.approval.Labeled as LabeledOfApproval
 import io.cortexkit.alfonso.bridge.approval.LeftOut as LeftOutOfApproval
@@ -234,6 +244,7 @@ import io.cortexkit.alfonso.bridge.approval.Place as PlaceOfApproval
 import io.cortexkit.alfonso.bridge.approval.Programs as ProgramsOfApproval
 import io.cortexkit.alfonso.bridge.approval.Rows as RowsOfApproval
 import io.cortexkit.alfonso.bridge.approval.SaysItself as SaysItselfOfApproval
+import io.cortexkit.alfonso.bridge.approval.SecretGlance as SecretGlanceOfApproval
 import io.cortexkit.alfonso.bridge.approval.Section as SectionOfApproval
 import io.cortexkit.alfonso.bridge.approval.Settled as SettledOfApproval
 import io.cortexkit.alfonso.bridge.approval.Signed as SignedOfApproval
@@ -820,21 +831,31 @@ import io.cortexkit.alfonso.bridge.flat.InAlertsTarget as FlatInAlertsTarget
 import io.cortexkit.alfonso.bridge.flat.InAlertsTargetVariant as FlatInAlertsTargetVariant
 import io.cortexkit.alfonso.bridge.flat.InAlertsTells as FlatInAlertsTells
 import io.cortexkit.alfonso.bridge.flat.InAlertsTellsVariant as FlatInAlertsTellsVariant
+import io.cortexkit.alfonso.bridge.flat.InApprovalChange as FlatInApprovalChange
 import io.cortexkit.alfonso.bridge.flat.InApprovalChangeRow as FlatInApprovalChangeRow
+import io.cortexkit.alfonso.bridge.flat.InApprovalChangeVariant as FlatInApprovalChangeVariant
 import io.cortexkit.alfonso.bridge.flat.InApprovalChangeWords as FlatInApprovalChangeWords
 import io.cortexkit.alfonso.bridge.flat.InApprovalCheck as FlatInApprovalCheck
 import io.cortexkit.alfonso.bridge.flat.InApprovalCheckAbout as FlatInApprovalCheckAbout
 import io.cortexkit.alfonso.bridge.flat.InApprovalCheckAboutVariant as FlatInApprovalCheckAboutVariant
 import io.cortexkit.alfonso.bridge.flat.InApprovalChoosing as FlatInApprovalChoosing
 import io.cortexkit.alfonso.bridge.flat.InApprovalCommand as FlatInApprovalCommand
+import io.cortexkit.alfonso.bridge.flat.InApprovalCommandParts as FlatInApprovalCommandParts
+import io.cortexkit.alfonso.bridge.flat.InApprovalComparison as FlatInApprovalComparison
+import io.cortexkit.alfonso.bridge.flat.InApprovalDifference as FlatInApprovalDifference
 import io.cortexkit.alfonso.bridge.flat.InApprovalDryRun as FlatInApprovalDryRun
 import io.cortexkit.alfonso.bridge.flat.InApprovalEnd as FlatInApprovalEnd
 import io.cortexkit.alfonso.bridge.flat.InApprovalEndVariant as FlatInApprovalEndVariant
 import io.cortexkit.alfonso.bridge.flat.InApprovalEnding as FlatInApprovalEnding
 import io.cortexkit.alfonso.bridge.flat.InApprovalEndingVariant as FlatInApprovalEndingVariant
 import io.cortexkit.alfonso.bridge.flat.InApprovalFact as FlatInApprovalFact
+import io.cortexkit.alfonso.bridge.flat.InApprovalField as FlatInApprovalField
 import io.cortexkit.alfonso.bridge.flat.InApprovalFonso as FlatInApprovalFonso
 import io.cortexkit.alfonso.bridge.flat.InApprovalForGood as FlatInApprovalForGood
+import io.cortexkit.alfonso.bridge.flat.InApprovalGlanceAsker as FlatInApprovalGlanceAsker
+import io.cortexkit.alfonso.bridge.flat.InApprovalGlanceAskerVariant as FlatInApprovalGlanceAskerVariant
+import io.cortexkit.alfonso.bridge.flat.InApprovalGlanceLine as FlatInApprovalGlanceLine
+import io.cortexkit.alfonso.bridge.flat.InApprovalGlanceLineVariant as FlatInApprovalGlanceLineVariant
 import io.cortexkit.alfonso.bridge.flat.InApprovalKind as FlatInApprovalKind
 import io.cortexkit.alfonso.bridge.flat.InApprovalKindVariant as FlatInApprovalKindVariant
 import io.cortexkit.alfonso.bridge.flat.InApprovalLabeled as FlatInApprovalLabeled
@@ -861,6 +882,8 @@ import io.cortexkit.alfonso.bridge.flat.InApprovalPlaceVariant as FlatInApproval
 import io.cortexkit.alfonso.bridge.flat.InApprovalPrograms as FlatInApprovalPrograms
 import io.cortexkit.alfonso.bridge.flat.InApprovalRows as FlatInApprovalRows
 import io.cortexkit.alfonso.bridge.flat.InApprovalSaysItself as FlatInApprovalSaysItself
+import io.cortexkit.alfonso.bridge.flat.InApprovalSecretGlance as FlatInApprovalSecretGlance
+import io.cortexkit.alfonso.bridge.flat.InApprovalSecretGlanceVariant as FlatInApprovalSecretGlanceVariant
 import io.cortexkit.alfonso.bridge.flat.InApprovalSection as FlatInApprovalSection
 import io.cortexkit.alfonso.bridge.flat.InApprovalSettled as FlatInApprovalSettled
 import io.cortexkit.alfonso.bridge.flat.InApprovalSigned as FlatInApprovalSigned
@@ -1742,6 +1765,8 @@ import io.cortexkit.alfonso.bridge.flat.InMakeupNeed as FlatInMakeupNeed
 import io.cortexkit.alfonso.bridge.flat.InMakeupNeedVariant as FlatInMakeupNeedVariant
 import io.cortexkit.alfonso.bridge.flat.InMakeupNotSaved as FlatInMakeupNotSaved
 import io.cortexkit.alfonso.bridge.flat.InMakeupPage as FlatInMakeupPage
+import io.cortexkit.alfonso.bridge.flat.InMakeupPersonaChange as FlatInMakeupPersonaChange
+import io.cortexkit.alfonso.bridge.flat.InMakeupPersonaChangeVariant as FlatInMakeupPersonaChangeVariant
 import io.cortexkit.alfonso.bridge.flat.InMakeupPluginNote as FlatInMakeupPluginNote
 import io.cortexkit.alfonso.bridge.flat.InMakeupPluginNoteVariant as FlatInMakeupPluginNoteVariant
 import io.cortexkit.alfonso.bridge.flat.InMakeupPluginRow as FlatInMakeupPluginRow
@@ -1966,6 +1991,8 @@ import io.cortexkit.alfonso.bridge.flat.InProgramsBar as FlatInProgramsBar
 import io.cortexkit.alfonso.bridge.flat.InProgramsBarVariant as FlatInProgramsBarVariant
 import io.cortexkit.alfonso.bridge.flat.InProgramsBroken as FlatInProgramsBroken
 import io.cortexkit.alfonso.bridge.flat.InProgramsCard as FlatInProgramsCard
+import io.cortexkit.alfonso.bridge.flat.InProgramsFailedWhy as FlatInProgramsFailedWhy
+import io.cortexkit.alfonso.bridge.flat.InProgramsFailedWhyVariant as FlatInProgramsFailedWhyVariant
 import io.cortexkit.alfonso.bridge.flat.InProgramsInstallKind as FlatInProgramsInstallKind
 import io.cortexkit.alfonso.bridge.flat.InProgramsInstallKindVariant as FlatInProgramsInstallKindVariant
 import io.cortexkit.alfonso.bridge.flat.InProgramsLine as FlatInProgramsLine
@@ -2251,6 +2278,7 @@ import io.cortexkit.alfonso.bridge.flat.InSecretsPlaceTrouble as FlatInSecretsPl
 import io.cortexkit.alfonso.bridge.flat.InSecretsPlaceTroubleVariant as FlatInSecretsPlaceTroubleVariant
 import io.cortexkit.alfonso.bridge.flat.InSecretsPlaceVariant as FlatInSecretsPlaceVariant
 import io.cortexkit.alfonso.bridge.flat.InSecretsProgram as FlatInSecretsProgram
+import io.cortexkit.alfonso.bridge.flat.InSecretsProgramElsewhere as FlatInSecretsProgramElsewhere
 import io.cortexkit.alfonso.bridge.flat.InSecretsProgramVariant as FlatInSecretsProgramVariant
 import io.cortexkit.alfonso.bridge.flat.InSecretsRevokeQuestion as FlatInSecretsRevokeQuestion
 import io.cortexkit.alfonso.bridge.flat.InSecretsRow as FlatInSecretsRow
@@ -2537,6 +2565,7 @@ import io.cortexkit.alfonso.bridge.flat.LostMessage as FlatLostMessage
 import io.cortexkit.alfonso.bridge.flat.LostNotes as FlatLostNotes
 import io.cortexkit.alfonso.bridge.flat.LostPost as FlatLostPost
 import io.cortexkit.alfonso.bridge.flat.MayHaveRun as FlatMayHaveRun
+import io.cortexkit.alfonso.bridge.flat.MemberComputer as FlatMemberComputer
 import io.cortexkit.alfonso.bridge.flat.Meta as FlatMeta
 import io.cortexkit.alfonso.bridge.flat.MetaVariant as FlatMetaVariant
 import io.cortexkit.alfonso.bridge.flat.NameInRoom as FlatNameInRoom
@@ -2594,6 +2623,8 @@ import io.cortexkit.alfonso.bridge.flat.PermissionsShown as FlatPermissionsShown
 import io.cortexkit.alfonso.bridge.flat.PermissionsShownVariant as FlatPermissionsShownVariant
 import io.cortexkit.alfonso.bridge.flat.PersonIs as FlatPersonIs
 import io.cortexkit.alfonso.bridge.flat.PersonIsVariant as FlatPersonIsVariant
+import io.cortexkit.alfonso.bridge.flat.PersonaDetails as FlatPersonaDetails
+import io.cortexkit.alfonso.bridge.flat.PersonaIdentity as FlatPersonaIdentity
 import io.cortexkit.alfonso.bridge.flat.PersonaInfo as FlatPersonaInfo
 import io.cortexkit.alfonso.bridge.flat.PersonaSource as FlatPersonaSource
 import io.cortexkit.alfonso.bridge.flat.PersonaSourceVariant as FlatPersonaSourceVariant
@@ -2882,6 +2913,7 @@ import io.cortexkit.alfonso.bridge.makeup.Missing as MissingOfMakeup
 import io.cortexkit.alfonso.bridge.makeup.Need as NeedOfMakeup
 import io.cortexkit.alfonso.bridge.makeup.NotSaved as NotSavedOfMakeup
 import io.cortexkit.alfonso.bridge.makeup.Page as PageOfMakeup
+import io.cortexkit.alfonso.bridge.makeup.PersonaChange as PersonaChangeOfMakeup
 import io.cortexkit.alfonso.bridge.makeup.PluginNote as PluginNoteOfMakeup
 import io.cortexkit.alfonso.bridge.makeup.PluginRow as PluginRowOfMakeup
 import io.cortexkit.alfonso.bridge.makeup.Remark as RemarkOfMakeup
@@ -3044,6 +3076,7 @@ import io.cortexkit.alfonso.bridge.profile.What as WhatOfProfile
 import io.cortexkit.alfonso.bridge.programs.Bar as BarOfPrograms
 import io.cortexkit.alfonso.bridge.programs.Broken as BrokenOfPrograms
 import io.cortexkit.alfonso.bridge.programs.Card as CardOfPrograms
+import io.cortexkit.alfonso.bridge.programs.FailedWhy as FailedWhyOfPrograms
 import io.cortexkit.alfonso.bridge.programs.InstallKind as InstallKindOfPrograms
 import io.cortexkit.alfonso.bridge.programs.Line as LineOfPrograms
 import io.cortexkit.alfonso.bridge.programs.ModelsWhy as ModelsWhyOfPrograms
@@ -3234,6 +3267,7 @@ import io.cortexkit.alfonso.bridge.secrets.Page as PageOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.Place as PlaceOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.PlaceTrouble as PlaceTroubleOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.Program as ProgramOfSecrets
+import io.cortexkit.alfonso.bridge.secrets.ProgramElsewhere as ProgramElsewhereOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.RevokeQuestion as RevokeQuestionOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.Row as RowOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.RowKey as RowKeyOfSecrets
@@ -5910,10 +5944,36 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
 
     fun allTold(from: AllTold): Int {
         val asks = places(from.asks) { text(it.text) }
+        val personas = places(from.personas) { personaDetails(it) }
         FlatAllTold.startAllTold(to)
         from.technical?.let { present { FlatAllTold.addTechnical(to, it.ordinal) } }
         FlatAllTold.addAsks(to, asks)
+        FlatAllTold.addPersonas(to, personas)
         return FlatAllTold.endAllTold(to)
+    }
+
+    fun personaDetails(from: PersonaDetails): Int {
+        val fonso = text(from.fonso.text)
+        val computer = text(from.computer.text)
+        val active = from.active?.let { personaIdentity(it) } ?: 0
+        val pending = from.pending?.let { personaIdentity(it) } ?: 0
+        FlatPersonaDetails.startPersonaDetails(to)
+        FlatPersonaDetails.addFonso(to, fonso)
+        FlatPersonaDetails.addComputer(to, computer)
+        FlatPersonaDetails.addActive(to, active)
+        FlatPersonaDetails.addPending(to, pending)
+        return FlatPersonaDetails.endPersonaDetails(to)
+    }
+
+    fun personaIdentity(from: PersonaIdentity): Int {
+        val id = text(from.id)
+        val version = from.version?.let { text(it) } ?: 0
+        val title = from.title?.let { text(it) } ?: 0
+        FlatPersonaIdentity.startPersonaIdentity(to)
+        FlatPersonaIdentity.addId(to, id)
+        FlatPersonaIdentity.addVersion(to, version)
+        FlatPersonaIdentity.addTitle(to, title)
+        return FlatPersonaIdentity.endPersonaIdentity(to)
     }
 
     fun homeRow(from: HomeRow): Int {
@@ -6371,15 +6431,169 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
             FlatWords.addText(to, text)
             FlatWords.endWords(to)
         }
-        Words.Signed -> {
+        is Words.Approval -> {
+            val line = inApprovalGlanceLine(from.line)
+            val asker = inApprovalGlanceAsker(from.asker)
             FlatWords.startWords(to)
-            FlatWords.addVariant(to, FlatWordsVariant.Signed)
+            FlatWords.addVariant(to, FlatWordsVariant.Approval)
+            FlatWords.addLine(to, line)
+            FlatWords.addAsker(to, asker)
             FlatWords.endWords(to)
         }
         Words.Missing -> {
             FlatWords.startWords(to)
             FlatWords.addVariant(to, FlatWordsVariant.Missing)
             FlatWords.endWords(to)
+        }
+    }
+
+    fun inApprovalGlanceLine(from: GlanceLineOfApproval): Int = when (from) {
+        is GlanceLineOfApproval.Question -> {
+            val question = text(from.question.text)
+            FlatInApprovalGlanceLine.startInApprovalGlanceLine(to)
+            FlatInApprovalGlanceLine.addVariant(to, FlatInApprovalGlanceLineVariant.Question)
+            FlatInApprovalGlanceLine.addQuestion(to, question)
+            FlatInApprovalGlanceLine.endInApprovalGlanceLine(to)
+        }
+        GlanceLineOfApproval.Sandbox -> {
+            FlatInApprovalGlanceLine.startInApprovalGlanceLine(to)
+            FlatInApprovalGlanceLine.addVariant(to, FlatInApprovalGlanceLineVariant.Sandbox)
+            FlatInApprovalGlanceLine.endInApprovalGlanceLine(to)
+        }
+        GlanceLineOfApproval.Spending -> {
+            FlatInApprovalGlanceLine.startInApprovalGlanceLine(to)
+            FlatInApprovalGlanceLine.addVariant(to, FlatInApprovalGlanceLineVariant.Spending)
+            FlatInApprovalGlanceLine.endInApprovalGlanceLine(to)
+        }
+        is GlanceLineOfApproval.Media -> {
+            val output = text(from.output.text)
+            FlatInApprovalGlanceLine.startInApprovalGlanceLine(to)
+            FlatInApprovalGlanceLine.addVariant(to, FlatInApprovalGlanceLineVariant.Media)
+            FlatInApprovalGlanceLine.addKind(to, from.kind.ordinal)
+            FlatInApprovalGlanceLine.addOutput(to, output)
+            FlatInApprovalGlanceLine.addEstimateNanos(to, from.estimateNanos)
+            from.reservationNanos?.let { present { FlatInApprovalGlanceLine.addReservationNanos(to, it) } }
+            FlatInApprovalGlanceLine.endInApprovalGlanceLine(to)
+        }
+        is GlanceLineOfApproval.Permission -> {
+            FlatInApprovalGlanceLine.startInApprovalGlanceLine(to)
+            FlatInApprovalGlanceLine.addVariant(to, FlatInApprovalGlanceLineVariant.Permission)
+            FlatInApprovalGlanceLine.addDecision(to, from.decision.ordinal)
+            FlatInApprovalGlanceLine.addCount(to, from.count)
+            FlatInApprovalGlanceLine.endInApprovalGlanceLine(to)
+        }
+        is GlanceLineOfApproval.Secret -> {
+            val secret = inApprovalSecretGlance(from.secret)
+            FlatInApprovalGlanceLine.startInApprovalGlanceLine(to)
+            FlatInApprovalGlanceLine.addVariant(to, FlatInApprovalGlanceLineVariant.Secret)
+            FlatInApprovalGlanceLine.addSecret(to, secret)
+            FlatInApprovalGlanceLine.endInApprovalGlanceLine(to)
+        }
+        GlanceLineOfApproval.Settings -> {
+            FlatInApprovalGlanceLine.startInApprovalGlanceLine(to)
+            FlatInApprovalGlanceLine.addVariant(to, FlatInApprovalGlanceLineVariant.Settings)
+            FlatInApprovalGlanceLine.endInApprovalGlanceLine(to)
+        }
+        is GlanceLineOfApproval.Install -> {
+            val flow = text(from.flow)
+            FlatInApprovalGlanceLine.startInApprovalGlanceLine(to)
+            FlatInApprovalGlanceLine.addVariant(to, FlatInApprovalGlanceLineVariant.Install)
+            FlatInApprovalGlanceLine.addFlow(to, flow)
+            FlatInApprovalGlanceLine.endInApprovalGlanceLine(to)
+        }
+        is GlanceLineOfApproval.VaultAccess -> {
+            val who = inSignedWho(from.who)
+            FlatInApprovalGlanceLine.startInApprovalGlanceLine(to)
+            FlatInApprovalGlanceLine.addVariant(to, FlatInApprovalGlanceLineVariant.VaultAccess)
+            FlatInApprovalGlanceLine.addWho(to, who)
+            FlatInApprovalGlanceLine.addNewPlugin(to, from.newPlugin)
+            FlatInApprovalGlanceLine.endInApprovalGlanceLine(to)
+        }
+        GlanceLineOfApproval.RecoveryFile -> {
+            FlatInApprovalGlanceLine.startInApprovalGlanceLine(to)
+            FlatInApprovalGlanceLine.addVariant(to, FlatInApprovalGlanceLineVariant.RecoveryFile)
+            FlatInApprovalGlanceLine.endInApprovalGlanceLine(to)
+        }
+        GlanceLineOfApproval.Unreadable -> {
+            FlatInApprovalGlanceLine.startInApprovalGlanceLine(to)
+            FlatInApprovalGlanceLine.addVariant(to, FlatInApprovalGlanceLineVariant.Unreadable)
+            FlatInApprovalGlanceLine.endInApprovalGlanceLine(to)
+        }
+    }
+
+    fun inApprovalSecretGlance(from: SecretGlanceOfApproval): Int = when (from) {
+        is SecretGlanceOfApproval.Use -> {
+            FlatInApprovalSecretGlance.startInApprovalSecretGlance(to)
+            FlatInApprovalSecretGlance.addVariant(to, FlatInApprovalSecretGlanceVariant.Use)
+            FlatInApprovalSecretGlance.addCount(to, from.count)
+            FlatInApprovalSecretGlance.endInApprovalSecretGlance(to)
+        }
+        is SecretGlanceOfApproval.Login -> {
+            val name = text(from.name)
+            val origins = places(from.origins) { text(it) }
+            FlatInApprovalSecretGlance.startInApprovalSecretGlance(to)
+            FlatInApprovalSecretGlance.addVariant(to, FlatInApprovalSecretGlanceVariant.Login)
+            FlatInApprovalSecretGlance.addName(to, name)
+            FlatInApprovalSecretGlance.addOrigins(to, origins)
+            FlatInApprovalSecretGlance.endInApprovalSecretGlance(to)
+        }
+        is SecretGlanceOfApproval.Sudo -> {
+            val user = text(from.user)
+            FlatInApprovalSecretGlance.startInApprovalSecretGlance(to)
+            FlatInApprovalSecretGlance.addVariant(to, FlatInApprovalSecretGlanceVariant.Sudo)
+            FlatInApprovalSecretGlance.addUser(to, user)
+            FlatInApprovalSecretGlance.endInApprovalSecretGlance(to)
+        }
+        is SecretGlanceOfApproval.Ssh -> {
+            val host = text(from.host)
+            FlatInApprovalSecretGlance.startInApprovalSecretGlance(to)
+            FlatInApprovalSecretGlance.addVariant(to, FlatInApprovalSecretGlanceVariant.Ssh)
+            FlatInApprovalSecretGlance.addHost(to, host)
+            FlatInApprovalSecretGlance.endInApprovalSecretGlance(to)
+        }
+    }
+
+    fun inSignedWho(from: WhoOfSigned): Int = when (from) {
+        is WhoOfSigned.Plugin -> {
+            val name = text(from.name)
+            FlatInSignedWho.startInSignedWho(to)
+            FlatInSignedWho.addVariant(to, FlatInSignedWhoVariant.Plugin)
+            FlatInSignedWho.addName(to, name)
+            FlatInSignedWho.endInSignedWho(to)
+        }
+        is WhoOfSigned.Module -> {
+            val name = text(from.name)
+            FlatInSignedWho.startInSignedWho(to)
+            FlatInSignedWho.addVariant(to, FlatInSignedWhoVariant.Module)
+            FlatInSignedWho.addName(to, name)
+            FlatInSignedWho.endInSignedWho(to)
+        }
+    }
+
+    fun inApprovalGlanceAsker(from: GlanceAskerOfApproval): Int = when (from) {
+        is GlanceAskerOfApproval.Person -> {
+            val person = inApprovalWho(from.person)
+            FlatInApprovalGlanceAsker.startInApprovalGlanceAsker(to)
+            FlatInApprovalGlanceAsker.addVariant(to, FlatInApprovalGlanceAskerVariant.Person)
+            FlatInApprovalGlanceAsker.addPerson(to, person)
+            FlatInApprovalGlanceAsker.endInApprovalGlanceAsker(to)
+        }
+        is GlanceAskerOfApproval.Issuer -> {
+            val module = text(from.module)
+            FlatInApprovalGlanceAsker.startInApprovalGlanceAsker(to)
+            FlatInApprovalGlanceAsker.addVariant(to, FlatInApprovalGlanceAskerVariant.Issuer)
+            FlatInApprovalGlanceAsker.addModule(to, module)
+            FlatInApprovalGlanceAsker.endInApprovalGlanceAsker(to)
+        }
+        GlanceAskerOfApproval.Computer -> {
+            FlatInApprovalGlanceAsker.startInApprovalGlanceAsker(to)
+            FlatInApprovalGlanceAsker.addVariant(to, FlatInApprovalGlanceAskerVariant.Computer)
+            FlatInApprovalGlanceAsker.endInApprovalGlanceAsker(to)
+        }
+        GlanceAskerOfApproval.ApprovalNeeded -> {
+            FlatInApprovalGlanceAsker.startInApprovalGlanceAsker(to)
+            FlatInApprovalGlanceAsker.addVariant(to, FlatInApprovalGlanceAskerVariant.ApprovalNeeded)
+            FlatInApprovalGlanceAsker.endInApprovalGlanceAsker(to)
         }
     }
 
@@ -6772,6 +6986,7 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         val key = inDetailsWorkKey(from.key)
         val title = from.title?.let { text(it.text) } ?: 0
         val doing = inDetailsDoing(from.doing)
+        val failure = from.failure?.let { text(it.text) } ?: 0
         val time = inDetailsWorkTime(from.time)
         val model = from.model?.let { inDetailsModelName(it) } ?: 0
         val score = from.score?.let { inDetailsScore(it) } ?: 0
@@ -6781,6 +6996,7 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         FlatInDetailsWorkRow.addKey(to, key)
         FlatInDetailsWorkRow.addTitle(to, title)
         FlatInDetailsWorkRow.addDoing(to, doing)
+        FlatInDetailsWorkRow.addFailure(to, failure)
         FlatInDetailsWorkRow.addTime(to, time)
         FlatInDetailsWorkRow.addModel(to, model)
         FlatInDetailsWorkRow.addScore(to, score)
@@ -7670,6 +7886,13 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
             FlatInOutboxWhy.addVariant(to, FlatInOutboxWhyVariant.NoProgram)
             FlatInOutboxWhy.addHarness(to, harness)
             FlatInOutboxWhy.addIsBroken(to, from.isBroken)
+            FlatInOutboxWhy.endInOutboxWhy(to)
+        }
+        is WhyOfOutbox.ProgramSwitchedOff -> {
+            val harness = from.harness?.let { text(it) } ?: 0
+            FlatInOutboxWhy.startInOutboxWhy(to)
+            FlatInOutboxWhy.addVariant(to, FlatInOutboxWhyVariant.ProgramSwitchedOff)
+            FlatInOutboxWhy.addHarness(to, harness)
             FlatInOutboxWhy.endInOutboxWhy(to)
         }
         is WhyOfOutbox.NoFolder -> {
@@ -9712,6 +9935,7 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         val state = inApprovalState(from.state)
         val place = inApprovalPlace(from.place)
         val who = from.who?.let { inApprovalWho(it) } ?: 0
+        val requestCallsItself = from.requestCallsItself?.let { text(it.text) } ?: 0
         val what = from.what?.let { inApprovalWhat(it) } ?: 0
         val end = inApprovalEnd(from.end)
         val silence = inApprovalSilence(from.silence)
@@ -9729,6 +9953,7 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         FlatInApprovalPage.addState(to, state)
         FlatInApprovalPage.addPlace(to, place)
         FlatInApprovalPage.addWho(to, who)
+        FlatInApprovalPage.addRequestCallsItself(to, requestCallsItself)
         FlatInApprovalPage.addWhat(to, what)
         FlatInApprovalPage.addEnd(to, end)
         from.continueUntil?.let { present { FlatInApprovalPage.addContinueUntil(to, it) } }
@@ -9737,6 +9962,7 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         FlatInApprovalPage.addTicksAllow(to, ticksAllow)
         FlatInApprovalPage.addText(to, text)
         FlatInApprovalPage.addPrograms(to, programs)
+        FlatInApprovalPage.addHasLookalikes(to, from.hasLookalikes)
         FlatInApprovalPage.addOptions(to, options)
         from.onlyDecline?.let { present { FlatInApprovalPage.addOnlyDecline(to, it.ordinal) } }
         FlatInApprovalPage.addSigned(to, signed)
@@ -9934,9 +10160,13 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         val facts = places(from.facts) { inApprovalFact(it) }
         val explanation = from.explanation?.let { inApprovalLabeled(it) } ?: 0
         val changes = from.changes?.let { inApprovalLabeled(it) } ?: 0
+        val warnings = places(from.warnings) { text(it.text) }
+        val comparison = from.comparison?.let { inApprovalComparison(it) } ?: 0
+        val capabilities = places(from.capabilities) { inApprovalFact(it) }
         val preview = from.preview?.let { inApprovalLabeled(it) } ?: 0
         val source = from.source?.let { inApprovalSource(it) } ?: 0
         val dryRun = from.dryRun?.let { inApprovalDryRun(it) } ?: 0
+        val field = from.field?.let { inApprovalField(it) } ?: 0
         FlatInApprovalWhat.startInApprovalWhat(to)
         FlatInApprovalWhat.addKind(to, kind)
         FlatInApprovalWhat.addTitle(to, title)
@@ -9948,9 +10178,13 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         FlatInApprovalWhat.addFacts(to, facts)
         FlatInApprovalWhat.addExplanation(to, explanation)
         FlatInApprovalWhat.addChanges(to, changes)
+        FlatInApprovalWhat.addWarnings(to, warnings)
+        FlatInApprovalWhat.addComparison(to, comparison)
+        FlatInApprovalWhat.addCapabilities(to, capabilities)
         FlatInApprovalWhat.addPreview(to, preview)
         FlatInApprovalWhat.addSource(to, source)
         FlatInApprovalWhat.addDryRun(to, dryRun)
+        FlatInApprovalWhat.addField(to, field)
         FlatInApprovalWhat.addHasSignIn(to, from.hasSignIn)
         return FlatInApprovalWhat.endInApprovalWhat(to)
     }
@@ -10030,16 +10264,62 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         val text = text(from.text.text)
         val folder = text(from.folder.text)
         val shell = text(from.shell.text)
+        val marked = inApprovalCommandParts(from.marked)
         val level = text(from.level)
         val reason = text(from.reason.text)
+        val note = from.note?.let { text(it.text) } ?: 0
         FlatInApprovalCommand.startInApprovalCommand(to)
         FlatInApprovalCommand.addText(to, text)
         FlatInApprovalCommand.addFolder(to, folder)
         FlatInApprovalCommand.addShell(to, shell)
+        FlatInApprovalCommand.addMarked(to, marked)
         FlatInApprovalCommand.addLevel(to, level)
         FlatInApprovalCommand.addKeepsRunning(to, from.keepsRunning)
         FlatInApprovalCommand.addReason(to, reason)
+        FlatInApprovalCommand.addNote(to, note)
         return FlatInApprovalCommand.endInApprovalCommand(to)
+    }
+
+    fun inApprovalCommandParts(from: CommandPartsOfApproval): Int {
+        val lines = places(from.lines) { inApprovalParagraph(it) }
+        val folder = inApprovalParagraph(from.folder)
+        val shell = inApprovalParagraph(from.shell)
+        FlatInApprovalCommandParts.startInApprovalCommandParts(to)
+        FlatInApprovalCommandParts.addLines(to, lines)
+        FlatInApprovalCommandParts.addFolder(to, folder)
+        FlatInApprovalCommandParts.addShell(to, shell)
+        return FlatInApprovalCommandParts.endInApprovalCommandParts(to)
+    }
+
+    fun inApprovalParagraph(from: ParagraphOfApproval): Int {
+        val parts = places(from.parts) { inApprovalPart(it) }
+        FlatInApprovalParagraph.startInApprovalParagraph(to)
+        FlatInApprovalParagraph.addParts(to, parts)
+        return FlatInApprovalParagraph.endInApprovalParagraph(to)
+    }
+
+    fun inApprovalPart(from: PartOfApproval): Int = when (from) {
+        is PartOfApproval.Words -> {
+            val text = text(from.text)
+            FlatInApprovalPart.startInApprovalPart(to)
+            FlatInApprovalPart.addVariant(to, FlatInApprovalPartVariant.Words)
+            FlatInApprovalPart.addText(to, text)
+            FlatInApprovalPart.endInApprovalPart(to)
+        }
+        is PartOfApproval.Code -> {
+            val text = text(from.text)
+            FlatInApprovalPart.startInApprovalPart(to)
+            FlatInApprovalPart.addVariant(to, FlatInApprovalPartVariant.Code)
+            FlatInApprovalPart.addText(to, text)
+            FlatInApprovalPart.endInApprovalPart(to)
+        }
+        is PartOfApproval.Lookalike -> {
+            val text = text(from.text)
+            FlatInApprovalPart.startInApprovalPart(to)
+            FlatInApprovalPart.addVariant(to, FlatInApprovalPartVariant.Lookalike)
+            FlatInApprovalPart.addText(to, text)
+            FlatInApprovalPart.endInApprovalPart(to)
+        }
     }
 
     fun inApprovalTool(from: ToolOfApproval): Int {
@@ -10071,6 +10351,59 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         return FlatInApprovalLabeled.endInApprovalLabeled(to)
     }
 
+    fun inApprovalComparison(from: ComparisonOfApproval): Int {
+        val against = text(from.against.text)
+        val note = from.note?.let { text(it.text) } ?: 0
+        val rows = places(from.rows) { inApprovalDifference(it) }
+        FlatInApprovalComparison.startInApprovalComparison(to)
+        FlatInApprovalComparison.addAgainst(to, against)
+        FlatInApprovalComparison.addNote(to, note)
+        FlatInApprovalComparison.addRows(to, rows)
+        return FlatInApprovalComparison.endInApprovalComparison(to)
+    }
+
+    fun inApprovalDifference(from: DifferenceOfApproval): Int {
+        val label = text(from.label.text)
+        val change = inApprovalChange(from.change)
+        FlatInApprovalDifference.startInApprovalDifference(to)
+        FlatInApprovalDifference.addLabel(to, label)
+        FlatInApprovalDifference.addChange(to, change)
+        return FlatInApprovalDifference.endInApprovalDifference(to)
+    }
+
+    fun inApprovalChange(from: ChangeOfApproval): Int = when (from) {
+        is ChangeOfApproval.Changed -> {
+            val before = from.before?.let { text(it.text) } ?: 0
+            val after = text(from.after.text)
+            FlatInApprovalChange.startInApprovalChange(to)
+            FlatInApprovalChange.addVariant(to, FlatInApprovalChangeVariant.Changed)
+            FlatInApprovalChange.addBefore(to, before)
+            FlatInApprovalChange.addAfter(to, after)
+            FlatInApprovalChange.endInApprovalChange(to)
+        }
+        is ChangeOfApproval.Added -> {
+            val text = text(from.text.text)
+            FlatInApprovalChange.startInApprovalChange(to)
+            FlatInApprovalChange.addVariant(to, FlatInApprovalChangeVariant.Added)
+            FlatInApprovalChange.addText(to, text)
+            FlatInApprovalChange.endInApprovalChange(to)
+        }
+        is ChangeOfApproval.Removed -> {
+            val text = text(from.text.text)
+            FlatInApprovalChange.startInApprovalChange(to)
+            FlatInApprovalChange.addVariant(to, FlatInApprovalChangeVariant.Removed)
+            FlatInApprovalChange.addText(to, text)
+            FlatInApprovalChange.endInApprovalChange(to)
+        }
+        is ChangeOfApproval.Other -> {
+            val list = places(from.list) { text(it.text) }
+            FlatInApprovalChange.startInApprovalChange(to)
+            FlatInApprovalChange.addVariant(to, FlatInApprovalChangeVariant.Other)
+            FlatInApprovalChange.addList(to, list)
+            FlatInApprovalChange.endInApprovalChange(to)
+        }
+    }
+
     fun inApprovalSource(from: SourceOfApproval): Int {
         val language = text(from.language)
         val text = text(from.text.text)
@@ -10089,6 +10422,19 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         FlatInApprovalDryRun.addWould(to, would)
         FlatInApprovalDryRun.addProblems(to, problems)
         return FlatInApprovalDryRun.endInApprovalDryRun(to)
+    }
+
+    fun inApprovalField(from: FieldOfApproval): Int {
+        val label = text(from.label.text)
+        val requester = from.requester?.let { text(it.text) } ?: 0
+        FlatInApprovalField.startInApprovalField(to)
+        FlatInApprovalField.addVersion(to, from.version.number)
+        FlatInApprovalField.addLabel(to, label)
+        FlatInApprovalField.addRequester(to, requester)
+        FlatInApprovalField.addMaxBytes(to, from.maxBytes)
+        FlatInApprovalField.addState(to, from.state.ordinal)
+        FlatInApprovalField.addCleared(to, from.cleared)
+        return FlatInApprovalField.endInApprovalField(to)
     }
 
     fun inApprovalEnd(from: EndOfApproval): Int = when (from) {
@@ -10236,6 +10582,7 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         FlatInSignedRow.addSubject(to, subject)
         FlatInSignedRow.addResource(to, resource)
         FlatInSignedRow.addAbilities(to, abilities)
+        FlatInSignedRow.addSignsIn(to, from.signsIn)
         FlatInSignedRow.addMethods(to, methods)
         return FlatInSignedRow.endInSignedRow(to)
     }
@@ -10572,11 +10919,15 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
 
     fun inApprovalPrograms(from: ProgramsOfApproval): Int {
         val project = text(from.project.text)
+        val markedProject = inApprovalParagraph(from.markedProject)
         val programs = places(from.programs) { text(it.text) }
+        val markedPrograms = places(from.markedPrograms) { inApprovalParagraph(it) }
         val worktrees = from.worktrees?.let { inApprovalWorktrees(it) } ?: 0
         FlatInApprovalPrograms.startInApprovalPrograms(to)
         FlatInApprovalPrograms.addProject(to, project)
+        FlatInApprovalPrograms.addMarkedProject(to, markedProject)
         FlatInApprovalPrograms.addPrograms(to, programs)
+        FlatInApprovalPrograms.addMarkedPrograms(to, markedPrograms)
         FlatInApprovalPrograms.addWorktrees(to, worktrees)
         FlatInApprovalPrograms.addAre(to, from.are.ordinal)
         return FlatInApprovalPrograms.endInApprovalPrograms(to)
@@ -10584,8 +10935,10 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
 
     fun inApprovalWorktrees(from: WorktreesOfApproval): Int {
         val folders = places(from.folders) { text(it.text) }
+        val markedFolders = places(from.markedFolders) { inApprovalParagraph(it) }
         FlatInApprovalWorktrees.startInApprovalWorktrees(to)
         FlatInApprovalWorktrees.addFolders(to, folders)
+        FlatInApprovalWorktrees.addMarkedFolders(to, markedFolders)
         FlatInApprovalWorktrees.addIsTicked(to, from.isTicked)
         return FlatInApprovalWorktrees.endInApprovalWorktrees(to)
     }
@@ -11298,6 +11651,7 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         val lengths = places(from.lengths) { inSignedLasts(it) }
         FlatInSignedUse.startInSignedUse(to)
         FlatInSignedUse.addWants(to, wants)
+        FlatInSignedUse.addSignsIn(to, from.signsIn)
         FlatInSignedUse.addAsks(to, asks)
         FlatInSignedUse.addWorkers(to, from.workers)
         FlatInSignedUse.addVault(to, vault)
@@ -11421,23 +11775,6 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         return FlatInSignedVaultAccess.endInSignedVaultAccess(to)
     }
 
-    fun inSignedWho(from: WhoOfSigned): Int = when (from) {
-        is WhoOfSigned.Plugin -> {
-            val name = text(from.name)
-            FlatInSignedWho.startInSignedWho(to)
-            FlatInSignedWho.addVariant(to, FlatInSignedWhoVariant.Plugin)
-            FlatInSignedWho.addName(to, name)
-            FlatInSignedWho.endInSignedWho(to)
-        }
-        is WhoOfSigned.Module -> {
-            val name = text(from.name)
-            FlatInSignedWho.startInSignedWho(to)
-            FlatInSignedWho.addVariant(to, FlatInSignedWhoVariant.Module)
-            FlatInSignedWho.addName(to, name)
-            FlatInSignedWho.endInSignedWho(to)
-        }
-    }
-
     fun inSignedVaultChange(from: VaultChangeOfSigned): Int = when (from) {
         is VaultChangeOfSigned.TakesIn -> {
             val askedName = text(from.askedName)
@@ -11488,6 +11825,9 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         val title = from.title?.let { text(it.text) } ?: 0
         val explanation = from.explanation?.let { inApprovalLabeled(it) } ?: 0
         val changes = from.changes?.let { inApprovalLabeled(it) } ?: 0
+        val warnings = places(from.warnings) { text(it.text) }
+        val comparison = from.comparison?.let { inApprovalComparison(it) } ?: 0
+        val capabilities = places(from.capabilities) { inApprovalFact(it) }
         val preview = from.preview?.let { inApprovalLabeled(it) } ?: 0
         val source = from.source?.let { inApprovalSource(it) } ?: 0
         val dryRun = from.dryRun?.let { inApprovalDryRun(it) } ?: 0
@@ -11496,6 +11836,9 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         FlatInApprovalSaysItself.addTitle(to, title)
         FlatInApprovalSaysItself.addExplanation(to, explanation)
         FlatInApprovalSaysItself.addChanges(to, changes)
+        FlatInApprovalSaysItself.addWarnings(to, warnings)
+        FlatInApprovalSaysItself.addComparison(to, comparison)
+        FlatInApprovalSaysItself.addCapabilities(to, capabilities)
         FlatInApprovalSaysItself.addPreview(to, preview)
         FlatInApprovalSaysItself.addSource(to, source)
         FlatInApprovalSaysItself.addDryRun(to, dryRun)
@@ -11523,23 +11866,6 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         FlatInApprovalChangeWords.addFrom(to, itsFrom)
         FlatInApprovalChangeWords.addTo(to, itsTo)
         return FlatInApprovalChangeWords.endInApprovalChangeWords(to)
-    }
-
-    fun inApprovalPart(from: PartOfApproval): Int = when (from) {
-        is PartOfApproval.Words -> {
-            val text = text(from.text)
-            FlatInApprovalPart.startInApprovalPart(to)
-            FlatInApprovalPart.addVariant(to, FlatInApprovalPartVariant.Words)
-            FlatInApprovalPart.addText(to, text)
-            FlatInApprovalPart.endInApprovalPart(to)
-        }
-        is PartOfApproval.Code -> {
-            val text = text(from.text)
-            FlatInApprovalPart.startInApprovalPart(to)
-            FlatInApprovalPart.addVariant(to, FlatInApprovalPartVariant.Code)
-            FlatInApprovalPart.addText(to, text)
-            FlatInApprovalPart.endInApprovalPart(to)
-        }
     }
 
     fun inApprovalSwitch(from: SwitchOfApproval): Int {
@@ -11687,6 +12013,14 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
             FlatInApprovalLine.addVariant(to, FlatInApprovalLineVariant.Changed)
             FlatInApprovalLine.endInApprovalLine(to)
         }
+        is LineOfApproval.ChoicesGone -> {
+            val names = places(from.names) { text(it.text) }
+            FlatInApprovalLine.startInApprovalLine(to)
+            FlatInApprovalLine.addVariant(to, FlatInApprovalLineVariant.ChoicesGone)
+            FlatInApprovalLine.addNames(to, names)
+            FlatInApprovalLine.addMore(to, from.more)
+            FlatInApprovalLine.endInApprovalLine(to)
+        }
         LineOfApproval.Replaced -> {
             FlatInApprovalLine.startInApprovalLine(to)
             FlatInApprovalLine.addVariant(to, FlatInApprovalLineVariant.Replaced)
@@ -11707,6 +12041,11 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         LineOfApproval.NothingApproved -> {
             FlatInApprovalLine.startInApprovalLine(to)
             FlatInApprovalLine.addVariant(to, FlatInApprovalLineVariant.NothingApproved)
+            FlatInApprovalLine.endInApprovalLine(to)
+        }
+        LineOfApproval.ConfirmationNowNeeded -> {
+            FlatInApprovalLine.startInApprovalLine(to)
+            FlatInApprovalLine.addVariant(to, FlatInApprovalLineVariant.ConfirmationNowNeeded)
             FlatInApprovalLine.endInApprovalLine(to)
         }
         is LineOfApproval.NoCheck -> {
@@ -11822,13 +12161,6 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         FlatInApprovalOpenedText.addNumber(to, from.number.number)
         FlatInApprovalOpenedText.addParagraphs(to, paragraphs)
         return FlatInApprovalOpenedText.endInApprovalOpenedText(to)
-    }
-
-    fun inApprovalParagraph(from: ParagraphOfApproval): Int {
-        val parts = places(from.parts) { inApprovalPart(it) }
-        FlatInApprovalParagraph.startInApprovalParagraph(to)
-        FlatInApprovalParagraph.addParts(to, parts)
-        return FlatInApprovalParagraph.endInApprovalParagraph(to)
     }
 
     fun notesNews(from: NotesNews): Int {
@@ -18362,6 +18694,13 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
     }
 
     fun inProgramsSays(from: SaysOfPrograms): Int = when (from) {
+        is SaysOfPrograms.SwitchedOff -> {
+            val progress = from.progress?.let { inProgramsBar(it) } ?: 0
+            FlatInProgramsSays.startInProgramsSays(to)
+            FlatInProgramsSays.addVariant(to, FlatInProgramsSaysVariant.SwitchedOff)
+            FlatInProgramsSays.addProgress(to, progress)
+            FlatInProgramsSays.endInProgramsSays(to)
+        }
         SaysOfPrograms.Missing -> {
             FlatInProgramsSays.startInProgramsSays(to)
             FlatInProgramsSays.addVariant(to, FlatInProgramsSaysVariant.Missing)
@@ -18394,9 +18733,10 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
             FlatInProgramsSays.endInProgramsSays(to)
         }
         is SaysOfPrograms.Failed -> {
+            val failedWhy = inProgramsFailedWhy(from.failedWhy)
             FlatInProgramsSays.startInProgramsSays(to)
             FlatInProgramsSays.addVariant(to, FlatInProgramsSaysVariant.Failed)
-            FlatInProgramsSays.addFailedWhy(to, from.failedWhy.ordinal)
+            FlatInProgramsSays.addFailedWhy(to, failedWhy)
             FlatInProgramsSays.endInProgramsSays(to)
         }
         SaysOfPrograms.Ready -> {
@@ -18423,6 +18763,57 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
             FlatInProgramsBar.startInProgramsBar(to)
             FlatInProgramsBar.addVariant(to, FlatInProgramsBarVariant.Checking)
             FlatInProgramsBar.endInProgramsBar(to)
+        }
+    }
+
+    fun inProgramsFailedWhy(from: FailedWhyOfPrograms): Int = when (from) {
+        FailedWhyOfPrograms.Download -> {
+            FlatInProgramsFailedWhy.startInProgramsFailedWhy(to)
+            FlatInProgramsFailedWhy.addVariant(to, FlatInProgramsFailedWhyVariant.Download)
+            FlatInProgramsFailedWhy.endInProgramsFailedWhy(to)
+        }
+        is FailedWhyOfPrograms.Connection -> {
+            FlatInProgramsFailedWhy.startInProgramsFailedWhy(to)
+            FlatInProgramsFailedWhy.addVariant(to, FlatInProgramsFailedWhyVariant.Connection)
+            FlatInProgramsFailedWhy.addDownloadConnection(to, from.downloadConnection.ordinal)
+            FlatInProgramsFailedWhy.endInProgramsFailedWhy(to)
+        }
+        FailedWhyOfPrograms.TookTooLong -> {
+            FlatInProgramsFailedWhy.startInProgramsFailedWhy(to)
+            FlatInProgramsFailedWhy.addVariant(to, FlatInProgramsFailedWhyVariant.TookTooLong)
+            FlatInProgramsFailedWhy.endInProgramsFailedWhy(to)
+        }
+        is FailedWhyOfPrograms.Message -> {
+            val theirWords = text(from.theirWords.text)
+            FlatInProgramsFailedWhy.startInProgramsFailedWhy(to)
+            FlatInProgramsFailedWhy.addVariant(to, FlatInProgramsFailedWhyVariant.Message)
+            FlatInProgramsFailedWhy.addTheirWords(to, theirWords)
+            FlatInProgramsFailedWhy.endInProgramsFailedWhy(to)
+        }
+        FailedWhyOfPrograms.WrongFile -> {
+            FlatInProgramsFailedWhy.startInProgramsFailedWhy(to)
+            FlatInProgramsFailedWhy.addVariant(to, FlatInProgramsFailedWhyVariant.WrongFile)
+            FlatInProgramsFailedWhy.endInProgramsFailedWhy(to)
+        }
+        FailedWhyOfPrograms.DiskFull -> {
+            FlatInProgramsFailedWhy.startInProgramsFailedWhy(to)
+            FlatInProgramsFailedWhy.addVariant(to, FlatInProgramsFailedWhyVariant.DiskFull)
+            FlatInProgramsFailedWhy.endInProgramsFailedWhy(to)
+        }
+        FailedWhyOfPrograms.UnsafePath -> {
+            FlatInProgramsFailedWhy.startInProgramsFailedWhy(to)
+            FlatInProgramsFailedWhy.addVariant(to, FlatInProgramsFailedWhyVariant.UnsafePath)
+            FlatInProgramsFailedWhy.endInProgramsFailedWhy(to)
+        }
+        FailedWhyOfPrograms.Internal -> {
+            FlatInProgramsFailedWhy.startInProgramsFailedWhy(to)
+            FlatInProgramsFailedWhy.addVariant(to, FlatInProgramsFailedWhyVariant.Internal)
+            FlatInProgramsFailedWhy.endInProgramsFailedWhy(to)
+        }
+        FailedWhyOfPrograms.Other -> {
+            FlatInProgramsFailedWhy.startInProgramsFailedWhy(to)
+            FlatInProgramsFailedWhy.addVariant(to, FlatInProgramsFailedWhyVariant.Other)
+            FlatInProgramsFailedWhy.endInProgramsFailedWhy(to)
         }
     }
 
@@ -18545,6 +18936,13 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
     }
 
     fun inProgramsPage(from: PageOfPrograms): Int = when (from) {
+        is PageOfPrograms.SwitchedOff -> {
+            val progress = from.progress?.let { inProgramsBar(it) } ?: 0
+            FlatInProgramsPage.startInProgramsPage(to)
+            FlatInProgramsPage.addVariant(to, FlatInProgramsPageVariant.SwitchedOff)
+            FlatInProgramsPage.addProgress(to, progress)
+            FlatInProgramsPage.endInProgramsPage(to)
+        }
         PageOfPrograms.Looking -> {
             FlatInProgramsPage.startInProgramsPage(to)
             FlatInProgramsPage.addVariant(to, FlatInProgramsPageVariant.Looking)
@@ -18579,10 +18977,11 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
             FlatInProgramsPage.endInProgramsPage(to)
         }
         is PageOfPrograms.Failed -> {
+            val why = inProgramsFailedWhy(from.why)
             val reason = from.reason?.let { text(it.text) } ?: 0
             FlatInProgramsPage.startInProgramsPage(to)
             FlatInProgramsPage.addVariant(to, FlatInProgramsPageVariant.Failed)
-            FlatInProgramsPage.addWhy(to, from.why.ordinal)
+            FlatInProgramsPage.addWhy(to, why)
             FlatInProgramsPage.addReason(to, reason)
             FlatInProgramsPage.endInProgramsPage(to)
         }
@@ -18626,6 +19025,28 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         RefusalOfPrograms.Busy -> {
             FlatInProgramsRefusal.startInProgramsRefusal(to)
             FlatInProgramsRefusal.addVariant(to, FlatInProgramsRefusalVariant.Busy)
+            FlatInProgramsRefusal.endInProgramsRefusal(to)
+        }
+        RefusalOfPrograms.AlreadyAsking -> {
+            FlatInProgramsRefusal.startInProgramsRefusal(to)
+            FlatInProgramsRefusal.addVariant(to, FlatInProgramsRefusalVariant.AlreadyAsking)
+            FlatInProgramsRefusal.endInProgramsRefusal(to)
+        }
+        RefusalOfPrograms.TooManyQuestions -> {
+            FlatInProgramsRefusal.startInProgramsRefusal(to)
+            FlatInProgramsRefusal.addVariant(to, FlatInProgramsRefusalVariant.TooManyQuestions)
+            FlatInProgramsRefusal.endInProgramsRefusal(to)
+        }
+        RefusalOfPrograms.NobodyAnswered -> {
+            FlatInProgramsRefusal.startInProgramsRefusal(to)
+            FlatInProgramsRefusal.addVariant(to, FlatInProgramsRefusalVariant.NobodyAnswered)
+            FlatInProgramsRefusal.endInProgramsRefusal(to)
+        }
+        is RefusalOfPrograms.Message -> {
+            val theirWords = text(from.theirWords.text)
+            FlatInProgramsRefusal.startInProgramsRefusal(to)
+            FlatInProgramsRefusal.addVariant(to, FlatInProgramsRefusalVariant.Message)
+            FlatInProgramsRefusal.addTheirWords(to, theirWords)
             FlatInProgramsRefusal.endInProgramsRefusal(to)
         }
         RefusalOfPrograms.UpdateRequired -> {
@@ -18810,6 +19231,7 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         val effort = from.effort?.let { text(it) } ?: 0
         val time = inDetailsWorkTime(from.time)
         val pausedReason = from.pausedReason?.let { text(it.text) } ?: 0
+        val failure = from.failure?.let { text(it.text) } ?: 0
         val detail = from.detail?.let { inRunDetail(it) } ?: 0
         val opens = from.opens?.let { inDetailsTranscript(it) } ?: 0
         val after = smallNumbers(from.after)
@@ -18823,6 +19245,7 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         FlatInRunCard.addState(to, from.state.ordinal)
         FlatInRunCard.addTime(to, time)
         FlatInRunCard.addPausedReason(to, pausedReason)
+        FlatInRunCard.addFailure(to, failure)
         FlatInRunCard.addDetail(to, detail)
         FlatInRunCard.addOpens(to, opens)
         FlatInRunCard.addAfter(to, after)
@@ -19684,6 +20107,14 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
     }
 
     fun inSigninsStanding(from: StandingOfSignins): Int = when (from) {
+        is StandingOfSignins.Moving -> {
+            val itsTo = from.to?.let { memberComputer(it) } ?: 0
+            FlatInSigninsStanding.startInSigninsStanding(to)
+            FlatInSigninsStanding.addVariant(to, FlatInSigninsStandingVariant.Moving)
+            FlatInSigninsStanding.addTo(to, itsTo)
+            from.sinceMs?.let { present { FlatInSigninsStanding.addSinceMs(to, it) } }
+            FlatInSigninsStanding.endInSigninsStanding(to)
+        }
         StandingOfSignins.Works -> {
             FlatInSigninsStanding.startInSigninsStanding(to)
             FlatInSigninsStanding.addVariant(to, FlatInSigninsStandingVariant.Works)
@@ -19722,6 +20153,17 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
             FlatInSigninsStanding.addVariant(to, FlatInSigninsStandingVariant.Damaged)
             FlatInSigninsStanding.endInSigninsStanding(to)
         }
+    }
+
+    fun memberComputer(from: MemberComputer): Int {
+        val id = text(from.id)
+        val paired = from.paired?.let { text(it.text) } ?: 0
+        val name = from.name?.let { text(it) } ?: 0
+        FlatMemberComputer.startMemberComputer(to)
+        FlatMemberComputer.addId(to, id)
+        FlatMemberComputer.addPaired(to, paired)
+        FlatMemberComputer.addName(to, name)
+        return FlatMemberComputer.endMemberComputer(to)
     }
 
     fun inSigninsPlan(from: PlanOfSignins): Int {
@@ -20673,12 +21115,14 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         val cards = places(from.cards) { inSecretsCard(it) }
         val sshKeys = places(from.sshKeys) { inSecretsSshKey(it) }
         val elsewhere = places(from.elsewhere) { inSecretsElsewhere(it) }
+        val programsElsewhere = places(from.programsElsewhere) { inSecretsProgramElsewhere(it) }
         FlatInSecretsShown.startInSecretsShown(to)
         FlatInSecretsShown.addCheckedAt(to, from.checkedAt)
         FlatInSecretsShown.addIsCatchingUp(to, from.isCatchingUp)
         FlatInSecretsShown.addCards(to, cards)
         FlatInSecretsShown.addSshKeys(to, sshKeys)
         FlatInSecretsShown.addElsewhere(to, elsewhere)
+        FlatInSecretsShown.addProgramsElsewhere(to, programsElsewhere)
         FlatInSecretsShown.addUnreadable(to, from.unreadable)
         FlatInSecretsShown.addIsEmpty(to, from.isEmpty)
         return FlatInSecretsShown.endInSecretsShown(to)
@@ -20811,6 +21255,11 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
             FlatInSecretsBroken.addVariant(to, FlatInSecretsBrokenVariant.AddressRefused)
             FlatInSecretsBroken.endInSecretsBroken(to)
         }
+        BrokenOfSecrets.OtherComputer -> {
+            FlatInSecretsBroken.startInSecretsBroken(to)
+            FlatInSecretsBroken.addVariant(to, FlatInSecretsBrokenVariant.OtherComputer)
+            FlatInSecretsBroken.endInSecretsBroken(to)
+        }
         is BrokenOfSecrets.Because -> {
             val text = text(from.text)
             FlatInSecretsBroken.startInSecretsBroken(to)
@@ -20849,6 +21298,7 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         FlatInSecretsRow.addHasEnded(to, from.hasEnded)
         from.usedAt?.let { present { FlatInSecretsRow.addUsedAt(to, it) } }
         FlatInSecretsRow.addMethods(to, methods)
+        FlatInSecretsRow.addSignIn(to, from.signIn)
         FlatInSecretsRow.addProgram(to, program)
         FlatInSecretsRow.addState(to, state)
         FlatInSecretsRow.addCanRevoke(to, from.canRevoke)
@@ -21162,6 +21612,17 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         FlatInSecretsElsewhere.addName(to, name)
         FlatInSecretsElsewhere.addOthers(to, others)
         return FlatInSecretsElsewhere.endInSecretsElsewhere(to)
+    }
+
+    fun inSecretsProgramElsewhere(from: ProgramElsewhereOfSecrets): Int {
+        val computer = memberComputer(from.computer)
+        val name = text(from.name)
+        val targets = places(from.targets) { inSecretsProgram(it) }
+        FlatInSecretsProgramElsewhere.startInSecretsProgramElsewhere(to)
+        FlatInSecretsProgramElsewhere.addComputer(to, computer)
+        FlatInSecretsProgramElsewhere.addName(to, name)
+        FlatInSecretsProgramElsewhere.addTargets(to, targets)
+        return FlatInSecretsProgramElsewhere.endInSecretsProgramElsewhere(to)
     }
 
     fun inSecretsListTrouble(from: ListTroubleOfSecrets): Int = when (from) {
@@ -26873,6 +27334,7 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
     fun inFeaturesMakeupPage(from: MakeupPageOfFeatures): Int {
         val fonso = inFeaturesWhom(from.fonso)
         val persona = from.persona?.let { personaInfo(it) } ?: 0
+        val personaChange = from.personaChange?.let { inMakeupPersonaChange(it) } ?: 0
         val computer = from.computer?.let { inFeaturesMadeOn(it) } ?: 0
         val summary = from.summary?.let { inMakeupSummary(it) } ?: 0
         val frame = from.frame?.let { inMakeupFrame(it) } ?: 0
@@ -26887,6 +27349,7 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         FlatInFeaturesMakeupPage.startInFeaturesMakeupPage(to)
         FlatInFeaturesMakeupPage.addFonso(to, fonso)
         FlatInFeaturesMakeupPage.addPersona(to, persona)
+        FlatInFeaturesMakeupPage.addPersonaChange(to, personaChange)
         FlatInFeaturesMakeupPage.addComputer(to, computer)
         FlatInFeaturesMakeupPage.addSummary(to, summary)
         FlatInFeaturesMakeupPage.addFrame(to, frame)
@@ -26910,6 +27373,32 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         FlatInFeaturesWhom.addName(to, name)
         FlatInFeaturesWhom.addFace(to, face)
         return FlatInFeaturesWhom.endInFeaturesWhom(to)
+    }
+
+    fun inMakeupPersonaChange(from: PersonaChangeOfMakeup): Int = when (from) {
+        is PersonaChangeOfMakeup.Named -> {
+            val current = text(from.current)
+            val next = text(from.next)
+            FlatInMakeupPersonaChange.startInMakeupPersonaChange(to)
+            FlatInMakeupPersonaChange.addVariant(to, FlatInMakeupPersonaChangeVariant.Named)
+            FlatInMakeupPersonaChange.addCurrent(to, current)
+            FlatInMakeupPersonaChange.addNext(to, next)
+            FlatInMakeupPersonaChange.endInMakeupPersonaChange(to)
+        }
+        is PersonaChangeOfMakeup.Unnamed -> {
+            val current = text(from.current)
+            FlatInMakeupPersonaChange.startInMakeupPersonaChange(to)
+            FlatInMakeupPersonaChange.addVariant(to, FlatInMakeupPersonaChangeVariant.Unnamed)
+            FlatInMakeupPersonaChange.addCurrent(to, current)
+            FlatInMakeupPersonaChange.endInMakeupPersonaChange(to)
+        }
+        is PersonaChangeOfMakeup.Version -> {
+            val current = text(from.current)
+            FlatInMakeupPersonaChange.startInMakeupPersonaChange(to)
+            FlatInMakeupPersonaChange.addVariant(to, FlatInMakeupPersonaChangeVariant.Version)
+            FlatInMakeupPersonaChange.addCurrent(to, current)
+            FlatInMakeupPersonaChange.endInMakeupPersonaChange(to)
+        }
     }
 
     fun inFeaturesMadeOn(from: MadeOnOfFeatures): Int {
@@ -32731,6 +33220,7 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         val action = text(from.action.text)
         val reached = inConnectionsReached(from.reached)
         val who = inConnectionsWho(from.who)
+        val reason = from.reason?.let { text(it.text) } ?: 0
         FlatInConnectionsUseRow.startInConnectionsUseRow(to)
         FlatInConnectionsUseRow.addId(to, from.id.number)
         FlatInConnectionsUseRow.addAction(to, action)
@@ -32739,6 +33229,7 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         FlatInConnectionsUseRow.addAt(to, from.at)
         FlatInConnectionsUseRow.addVerdict(to, from.verdict.ordinal)
         from.because?.let { present { FlatInConnectionsUseRow.addBecause(to, it.ordinal) } }
+        FlatInConnectionsUseRow.addReason(to, reason)
         return FlatInConnectionsUseRow.endInConnectionsUseRow(to)
     }
 

@@ -3,6 +3,7 @@
 //! An account of which anything can't be read is left out as a whole and counted. With only a part of its limits it could look as if
 //! there were more left than there is.
 
+use std::collections::HashSet;
 use std::sync::Arc;
 
 use phone_merge::Millis;
@@ -13,7 +14,7 @@ use serde_json::value::RawValue;
 use crate::limits;
 use crate::names;
 use crate::rows::{
-    Amount, Charge, CreditPool, Funding, Limit, LimitName, ResetKind, ResetUse, Tone,
+    AccountKey, Amount, Charge, CreditPool, Funding, Limit, LimitName, ResetKind, ResetUse, Tone,
     UnmeteredPool, WhyNoReading, WhyStale,
 };
 
@@ -26,6 +27,11 @@ pub(crate) struct Reading {
     pub uses: Vec<(String, ResetUse)>,
     /// How many accounts can't be read.
     pub unreadable: u32,
+    /// The providers of which these are surely all accounts. Of any other one, an account that isn't here may still be signed in: the
+    /// computer couldn't look, for example because its vault hasn't answered yet.
+    pub complete: HashSet<String>,
+    /// Those of the entries that this answer doesn't have, from an earlier one. See [`Lane::has_read`](crate::lane::Lane::has_read).
+    pub kept: HashSet<AccountKey>,
 }
 
 /// One account on one computer.
@@ -128,23 +134,29 @@ pub(crate) fn read(bytes: &[u8]) -> Option<Reading> {
         result: &'a RawValue,
         #[serde(borrow, default)]
         saved_reset_use: Option<&'a RawValue>,
+        #[serde(borrow, default)]
+        complete_providers: Option<&'a RawValue>,
     }
     if bytes.len() > limits::ANSWER {
         return None;
     }
     let mut raw: &RawValue = serde_json::from_slice(bytes).ok()?;
-    let mut uses = None;
+    let (mut uses, mut complete) = (None, None);
     // The answer can stand inside a `result` of its own, and the list inside another one.
     for _ in 0..2 {
         if raw.get().starts_with('{') {
             let whole: Whole<'_> = serde_json::from_str(raw.get()).ok()?;
             raw = whole.result;
             uses = uses.or(whole.saved_reset_use);
+            complete = complete.or(whole.complete_providers);
         }
     }
     let list: Vec<&RawValue> = serde_json::from_str(raw.get()).ok()?;
     let mut reading = Reading {
         uses: uses.map(read_uses).unwrap_or_default(),
+        // Whatever isn't a list of names allows nobody to leave an account out.
+        complete: (complete.and_then(|raw| serde_json::from_str(raw.get()).ok()))
+            .unwrap_or_default(),
         ..Reading::default()
     };
     for (at, raw) in list.into_iter().enumerate() {

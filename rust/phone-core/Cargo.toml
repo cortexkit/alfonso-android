@@ -12,6 +12,7 @@ avatar = { package = "cortexkit-avatar", version = "=0.4.1" }
 chat-outbox = { path = "../chat-outbox" }
 phone-alerts = { path = "../phone-alerts" }
 phone-approval = { path = "../phone-approval" }
+phone-sealed = { path = "../phone-sealed" }
 phone-call = { path = "../phone-call" }
 phone-changes = { path = "../phone-changes" }
 phone-chat = { path = "../phone-chat" }
@@ -52,6 +53,9 @@ rustix = { version = "1.1", default-features = false, features = ["fs", "process
 
 # The tests compare a page with what the board says at that moment.
 [dev-dependencies]
+hpke = { version = "0.14.1", default-features = false, features = ["alloc", "chacha", "x25519"] }
+# The computer that prepares and takes signed permissions, and the recorded cards.
+phone-signed-fakes.workspace = true
 # The computers of the tests check real signatures, over texts in the form that the real ones make.
 base64 = "0.22"
 cingulate-grant = "0.6.5"

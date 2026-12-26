@@ -71,6 +71,7 @@ fun ChatPage.shown(): ChatShown = OfCore(this)
 data class AroundChat(
     val fonso: FonsoId, val name: String?, val face: FaceOf, val computer: ComputerName?, val computers: (ComputerKey) -> ComputerName?, val isOffline: Boolean,
     val waiting: Long, val looksFor: String? = null, val on: ComputerKey? = null,
+    val modelName: (provider: String, model: String) -> String? = { _, _ -> null },
 )
 
 /**

@@ -29,9 +29,9 @@ pub enum PageState {
         /// Which ones.
         computers: Vec<ComputerKey>,
     },
-    /// No computer could be read.
+    /// There is a computer that couldn't be read, or that doesn't know yet who is signed in there.
     NotRead,
-    /// The computers have answered, and there is no account with a limit on any of them.
+    /// All computers have answered, and there is no account with a limit on any of them.
     Nothing,
     /// There are cards.
     Ready,
@@ -175,7 +175,7 @@ pub enum Age {
         /// Why.
         why: Option<WhyStale>,
     },
-    /// The computer that has read them is away, so nobody knows what has changed since.
+    /// Nobody knows what has changed since: the computer that has read them is away, or doesn't know its accounts just now.
     Old {
         /// When they were read last.
         read_at: Option<Millis>,

@@ -192,7 +192,7 @@ internal fun UseSheet(use: UsePage, faces: List<FaceOf>, onClose: () -> Unit) {
                 listOf(target.value?.let { exact(it.text) } ?: say(ConnectionWords.targetLine(target))) + ConnectionWords.byRuleLines(target.byRule).map { say(it) },
             )
             use.byRule?.let { by -> MayRow(say(ConnectionWords.ruleHeading()), ConnectionWords.byRuleLines(by).map { say(it) }) }
-            Row(say(ConnectionWords.useVerdict(use.row)), ConnectionWords.refusedBecause(use.row.because)?.let { say(it) }, note = say(ConnectionWords.useEnding(use)), noteTone = Tone.Soft)
+            Row(say(ConnectionWords.useVerdict(use.row)), ConnectionWords.useReason(use.row)?.let { say(it) }, note = say(ConnectionWords.useEnding(use)), noteTone = Tone.Soft)
             use.code?.let { MayRow(say(ConnectionWords.refusalCodeLabel()), listOf(exact(it.text))) }
         }
         Note(say(ConnectionWords.usesFooter()))

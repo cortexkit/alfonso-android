@@ -41,8 +41,8 @@
   "ciborium 0.2.2",
   "ciborium-io 0.2.2",
   "ciborium-ll 0.2.2",
-  "cingulate-grant 0.6.5",
-  "cingulate-statements 0.2.0",
+  "cingulate-grant 0.6.6",
+  "cingulate-statements 0.3.0",
   "cipher 0.4.4",
   "cipher 0.5.3",
   "cmake 0.1.58",
@@ -201,6 +201,8 @@
   "p384 0.13.1",
   "pem-rfc7468 0.7.0",
   "percent-encoding 2.3.2",
+  "phone-signed 0.2.0",
+  "phone-signed-fakes 0.2.0",
   "pico-args 0.5.0",
   "pin-project-lite 0.2.19",
   "pkcs8 0.10.2",
@@ -390,7 +392,7 @@
   "zlib-rs 0.6.10",
   "zmij 1.0.23"
  ],
- "sums of the crates": "62be10c8605aeaf82da6cc4a1b07687f5da4243eb838b86b11853c84533a1a5e",
+ "sums of the crates": "43427dff5dd794885b12a1c07005c47b2151091b3ac11be3d5a8c16264c9aeba",
  "Android's libraries": [
   "androidx.activity:activity:1.13.1",
   "androidx.activity:activity-compose:1.13.1",
@@ -588,7 +590,7 @@
   "design/licenses/Lucide-ISC.txt": "3c57143f22dac950efebf84002e360bba5458c7b90fe583b0667aaaef1a7256e",
   "design/licenses/models.dev-MIT.txt": "dc2dc41c9fea2fd3c41c21c6f484844cab367800b88ff24781f980ad3a9d160a"
  },
- "page": "c8f36d31aeced021a0f7075fa87be3fbc46f847c17e196eff21e6d396421a112",
+ "page": "948134ca32fe40c82cc3e27fae6d58d75cf78b9ed0ba84818dda9db1eda605c8",
  "parts": {
   "io.github.webrtc-sdk:android": "bf8ecc1743437161a291d5dfc44c97dfa8740335c263e358c9031f41fad88603"
  }

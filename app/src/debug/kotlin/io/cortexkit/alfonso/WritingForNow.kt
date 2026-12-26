@@ -81,7 +81,7 @@ internal fun WritingForNow(core: Core, navigator: Navigator, home: HomePage?) {
             item { Spacer(Modifier.layout { own, constraints -> own.measure(constraints).run { layout(width, covered.pixels) {} } }) }
         }
     }
-    if (one != null) WithBarOf(one.fonso, written, core, navigator, app.screens.open, page)
+    if (one != null) WithBarOf(one.fonso, written, core, navigator, app.screens.open, page = page)
     else WithMessageBar(core, app.screens.writings, app.exchange, written, goes = { Log.i("Writing", "leads to $it") }, page = page)
 }
 

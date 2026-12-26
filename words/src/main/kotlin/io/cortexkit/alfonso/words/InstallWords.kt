@@ -517,6 +517,7 @@ object InstallWords {
     private fun partText(part: ApprovalPart): String = when (part) {
         is ApprovalPart.Words -> part.text
         is ApprovalPart.Code -> part.text
+        is ApprovalPart.Lookalike -> part.text
     }
 
     /** "Nothing" or the lines that a flow can read or change. */

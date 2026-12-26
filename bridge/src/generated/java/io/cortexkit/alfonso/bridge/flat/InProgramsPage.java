@@ -28,46 +28,52 @@ public final class InProgramsPage extends Table {
   public InProgramsPage __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
   public int variant() { int o = __offset(4); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public boolean hasSize() { return 0 != __offset(6); }
-  public long size() { int o = __offset(6); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public io.cortexkit.alfonso.bridge.flat.InProgramsBar progress() { return progress(new io.cortexkit.alfonso.bridge.flat.InProgramsBar()); }
+  public io.cortexkit.alfonso.bridge.flat.InProgramsBar progress(io.cortexkit.alfonso.bridge.flat.InProgramsBar obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean hasSize() { return 0 != __offset(8); }
+  public long size() { int o = __offset(8); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
   public io.cortexkit.alfonso.bridge.flat.InProgramsBar bar() { return bar(new io.cortexkit.alfonso.bridge.flat.InProgramsBar()); }
-  public io.cortexkit.alfonso.bridge.flat.InProgramsBar bar(io.cortexkit.alfonso.bridge.flat.InProgramsBar obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public int why() { int o = __offset(10); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public String reason() { int o = __offset(12); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer reasonAsByteBuffer() { return __vector_as_bytebuffer(12, 1); }
-  public ByteBuffer reasonInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 12, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InProgramsBar bar(io.cortexkit.alfonso.bridge.flat.InProgramsBar obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InProgramsFailedWhy why() { return why(new io.cortexkit.alfonso.bridge.flat.InProgramsFailedWhy()); }
+  public io.cortexkit.alfonso.bridge.flat.InProgramsFailedWhy why(io.cortexkit.alfonso.bridge.flat.InProgramsFailedWhy obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public String reason() { int o = __offset(14); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer reasonAsByteBuffer() { return __vector_as_bytebuffer(14, 1); }
+  public ByteBuffer reasonInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 14, 1); }
   public io.cortexkit.alfonso.bridge.flat.InProgramsRefusal refusal() { return refusal(new io.cortexkit.alfonso.bridge.flat.InProgramsRefusal()); }
-  public io.cortexkit.alfonso.bridge.flat.InProgramsRefusal refusal(io.cortexkit.alfonso.bridge.flat.InProgramsRefusal obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InProgramsRefusal refusal(io.cortexkit.alfonso.bridge.flat.InProgramsRefusal obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InProgramsNoInstall noInstall() { return noInstall(new io.cortexkit.alfonso.bridge.flat.InProgramsNoInstall()); }
-  public io.cortexkit.alfonso.bridge.flat.InProgramsNoInstall noInstall(io.cortexkit.alfonso.bridge.flat.InProgramsNoInstall obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InProgramsNoInstall noInstall(io.cortexkit.alfonso.bridge.flat.InProgramsNoInstall obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInProgramsPage(FlatBufferBuilder builder,
       int variant,
+      int progressOffset,
       long size,
       int barOffset,
-      int why,
+      int whyOffset,
       int reasonOffset,
       int refusalOffset,
       int noInstallOffset) {
-    builder.startTable(7);
+    builder.startTable(8);
     InProgramsPage.addSize(builder, size);
     InProgramsPage.addNoInstall(builder, noInstallOffset);
     InProgramsPage.addRefusal(builder, refusalOffset);
     InProgramsPage.addReason(builder, reasonOffset);
+    InProgramsPage.addWhy(builder, whyOffset);
     InProgramsPage.addBar(builder, barOffset);
-    InProgramsPage.addWhy(builder, why);
+    InProgramsPage.addProgress(builder, progressOffset);
     InProgramsPage.addVariant(builder, variant);
     return InProgramsPage.endInProgramsPage(builder);
   }
 
-  public static void startInProgramsPage(FlatBufferBuilder builder) { builder.startTable(7); }
+  public static void startInProgramsPage(FlatBufferBuilder builder) { builder.startTable(8); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
-  public static void addSize(FlatBufferBuilder builder, long size) { builder.addLong(1, size, 0L); }
-  public static void addBar(FlatBufferBuilder builder, int barOffset) { builder.addOffset(2, barOffset, 0); }
-  public static void addWhy(FlatBufferBuilder builder, int why) { builder.addByte(3, (byte) why, (byte) 0); }
-  public static void addReason(FlatBufferBuilder builder, int reasonOffset) { builder.addOffset(4, reasonOffset, 0); }
-  public static void addRefusal(FlatBufferBuilder builder, int refusalOffset) { builder.addOffset(5, refusalOffset, 0); }
-  public static void addNoInstall(FlatBufferBuilder builder, int noInstallOffset) { builder.addOffset(6, noInstallOffset, 0); }
+  public static void addProgress(FlatBufferBuilder builder, int progressOffset) { builder.addOffset(1, progressOffset, 0); }
+  public static void addSize(FlatBufferBuilder builder, long size) { builder.addLong(2, size, 0L); }
+  public static void addBar(FlatBufferBuilder builder, int barOffset) { builder.addOffset(3, barOffset, 0); }
+  public static void addWhy(FlatBufferBuilder builder, int whyOffset) { builder.addOffset(4, whyOffset, 0); }
+  public static void addReason(FlatBufferBuilder builder, int reasonOffset) { builder.addOffset(5, reasonOffset, 0); }
+  public static void addRefusal(FlatBufferBuilder builder, int refusalOffset) { builder.addOffset(6, refusalOffset, 0); }
+  public static void addNoInstall(FlatBufferBuilder builder, int noInstallOffset) { builder.addOffset(7, noInstallOffset, 0); }
   public static int endInProgramsPage(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

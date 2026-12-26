@@ -41,8 +41,9 @@ public final class KindVariant {
   public static final int SendWhatWaits = 33;
   public static final int Answer = 34;
   public static final int Malformed = 35;
+  public static final int Layout = 36;
 
-  public static final String[] names = { "Show", "Open", "OnPage", "OnDetails", "OnRoom", "Tap", "Owe", "Account", "Told", "Post", "Send", "OnMessage", "Dock", "BellOrder", "Clear", "OnRecord", "AlertsOf", "Draft", "AddFile", "RemoveFile", "Stage", "Unstage", "ReadStaged", "Share", "ReadDraft", "Voice", "Call", "ForgetLost", "Joining", "Leave", "Unpair", "Feature", "KeysAgain", "SendWhatWaits", "Answer", "Malformed", };
+  public static final String[] names = { "Show", "Open", "OnPage", "OnDetails", "OnRoom", "Tap", "Owe", "Account", "Told", "Post", "Send", "OnMessage", "Dock", "BellOrder", "Clear", "OnRecord", "AlertsOf", "Draft", "AddFile", "RemoveFile", "Stage", "Unstage", "ReadStaged", "Share", "ReadDraft", "Voice", "Call", "ForgetLost", "Joining", "Leave", "Unpair", "Feature", "KeysAgain", "SendWhatWaits", "Answer", "Malformed", "Layout", };
 
   public static String name(int e) { return names[e]; }
 }

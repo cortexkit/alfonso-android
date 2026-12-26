@@ -6,10 +6,10 @@ package io.cortexkit.alfonso.bridge.flat;
 public final class WordsVariant {
   private WordsVariant() { }
   public static final int Text = 0;
-  public static final int Signed = 1;
+  public static final int Approval = 1;
   public static final int Missing = 2;
 
-  public static final String[] names = { "Text", "Signed", "Missing", };
+  public static final String[] names = { "Text", "Approval", "Missing", };
 
   public static String name(int e) { return names[e]; }
 }

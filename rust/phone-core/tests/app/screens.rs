@@ -353,12 +353,12 @@ impl Screens {
     }
 
     pub fn keeps(&mut self, command: &Command) {
-        // What is typed on a page gets no reply, and no other core gets it.
-        let is_typed = matches!(
+        // Page inputs and layout get no reply, and no other core gets them.
+        let has_no_reply = matches!(
             command.kind,
-            Kind::OnPage(..) | Kind::Feature(phone_core::OnFeature::Input(..))
+            Kind::Layout(_) | Kind::OnPage(..) | Kind::Feature(phone_core::OnFeature::Input(..))
         );
-        if !is_typed {
+        if !has_no_reply {
             self.open.insert(command.id, command.clone());
         }
     }

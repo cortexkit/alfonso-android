@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import io.cortexkit.alfonso.bridge.chat.Whose
 import io.cortexkit.alfonso.bridge.ChatPage
 import io.cortexkit.alfonso.bridge.Core
 import io.cortexkit.alfonso.bridge.FonsoId
@@ -21,8 +22,11 @@ import io.cortexkit.alfonso.bridge.chat.Goal
 import io.cortexkit.alfonso.bridge.documents.Stored
 import io.cortexkit.alfonso.bridge.outbox.FileId
 import io.cortexkit.alfonso.chat.ChatPicturesFrom
+import io.cortexkit.alfonso.chat.ChatShown
+import io.cortexkit.alfonso.chat.shown
 import io.cortexkit.alfonso.chat.LastChat
 import io.cortexkit.alfonso.navigation.Navigator
+import io.cortexkit.alfonso.ui.TalkPlace
 import java.io.File
 import java.util.concurrent.Executor
 import kotlinx.coroutines.CoroutineScope
@@ -36,6 +40,21 @@ import kotlinx.coroutines.launch
  * @param reads runs the reading of small pictures.
  */
 internal class ChatPlaces(private val core: Core, private val navigator: Navigator, reads: Executor, main: Executor) {
+    private val reading = LruCache<FonsoId, TalkPlace>(40)
+
+    fun reading(fonso: FonsoId): TalkPlace = reading[fonso] ?: TalkPlace().also { reading.put(fonso, it) }
+
+    private class LastShown(val page: ChatPage, val shown: ChatShown)
+    private val lastShown = LruCache<FonsoId, LastShown>(3)
+
+    /** A recent chat can be drawn while the core switches to it. Only a current page receives commands. */
+    fun shown(fonso: FonsoId, page: ChatPage?, keepsPrevious: Boolean): ChatShown? {
+        val before = lastShown[fonso]
+        if (page == null) return before?.shown.takeIf { keepsPrevious }
+        if (before?.page === page) return before.shown
+        return page.shown().also { lastShown.put(fonso, LastShown(page, it)) }
+    }
+
     /** @property before the page that was there before this opening. It belongs to the chat that was open then. */
     private class Opened(val fonso: FonsoId, val before: Pair<Int, Long>?)
 
@@ -69,7 +88,9 @@ internal class ChatPlaces(private val core: Core, private val navigator: Navigat
     }
 
     /** Whether this page is that of the chat with this Fonso. */
-    fun isOf(page: ChatPage, fonso: FonsoId) = opened?.let { it.fonso == fonso && it.before != page.core to page.number } == true
+    fun isOf(page: ChatPage, fonso: FonsoId) =
+        // The transcript of a work takes the chat's place in the core while it's open.
+        page.batch.facts.whose !is Whose.Work && opened?.let { it.fonso == fonso && it.before != page.core to page.number } == true
 
     /** The person goes to a message that the search has found. */
     fun goesTo(message: String) {
@@ -108,6 +129,8 @@ internal class ChatPlaces(private val core: Core, private val navigator: Navigat
 
     /** The phone has left its account. */
     fun forget() {
+        reading.evictAll()
+        lastShown.evictAll()
         opened = null
         looksFor = null
         wantsModels = null

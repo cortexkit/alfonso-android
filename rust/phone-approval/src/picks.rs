@@ -3,7 +3,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::hidden::is_blank;
-use crate::page::CardText;
+use crate::page::{CardText, Line};
 use crate::raw::{Object, whole};
 
 /// One list of things to choose from.
@@ -126,6 +126,41 @@ pub(crate) fn read(picks: &mut Object<'_>) -> Option<Vec<Section>> {
 pub(crate) struct Chosen(BTreeMap<String, BTreeSet<String>>);
 
 impl Chosen {
+    /// Names previously chosen items that no longer exist. A changed label or heading requires another review, not a note
+    /// about items going away: a retained id doesn't mean the person chose what it now describes.
+    pub fn gone(&self, from: &[Section], to: &[Section]) -> Option<Line> {
+        let mut names = Vec::new();
+        let mut more: usize = 0;
+        for before in from {
+            let after = to.iter().find(|after| after.key == before.key);
+            if after.is_some_and(|after| {
+                after.label != before.label || after.signs_grants != before.signs_grants
+            }) {
+                return None;
+            }
+            for old in &before.options {
+                if let Some(new) =
+                    after.and_then(|after| after.options.iter().find(|it| it.id == old.id))
+                {
+                    if new != old {
+                        return None;
+                    }
+                } else if self
+                    .0
+                    .get(&before.key)
+                    .is_some_and(|ids| ids.contains(&old.id))
+                {
+                    if names.len() < 3 {
+                        names.push(old.label.clone());
+                    } else {
+                        more = more.saturating_add(1);
+                    }
+                }
+            }
+        }
+        (!names.is_empty()).then_some(Line::ChoicesGone { names, more })
+    }
+
     /// What stays chosen when these sections take the place of others: every choice that still exists. Only a section that
     /// wasn't there before begins with what the card says.
     pub fn carried(&self, to: &[Section]) -> Self {

@@ -64,7 +64,7 @@ object SignedWords {
         is Facts.VaultAccess -> access(facts.vaultAccess)
     }
 
-    private fun decision(decision: Decision): Sentence = when (decision) {
+    internal fun decision(decision: Decision): Sentence = when (decision) {
         Decision.Install -> say(R.string.permission_install)
         Decision.Use -> say(R.string.permission_use)
         Decision.InstallAndUse -> say(R.string.permission_install_use)
@@ -98,6 +98,10 @@ object SignedWords {
      */
     private fun signsIn(name: String?, goesTo: Destination?): Sentence? {
         val origins = (goesTo as? Destination.Login)?.origins ?: return null
+        return login(name, origins)
+    }
+
+    internal fun login(name: String?, origins: List<String>): Sentence? {
         val login = quoted(name) ?: return null
         // Several stand below the title.
         val site = origins.singleOrNull() ?: return say(R.string.wants_login_several, login)
@@ -121,7 +125,7 @@ object SignedWords {
 
     /** What a yes does, below the title. Null when the title says it all. */
     fun explanation(facts: Facts): Sentence? = when (facts) {
-        is Facts.SecretUse -> neverSeen(facts.secretUse.requests.map { it.says?.wants })
+        is Facts.SecretUse -> neverSeen(facts.secretUse.requests.map { it.says })
         is Facts.Install -> say(R.string.install_text)
         is Facts.VaultAccess -> when (val change = facts.vaultAccess.change) {
             is VaultChange.TakesIn -> say(if (change.gets.isEmpty()) R.string.access_nothing else R.string.access_can)
@@ -132,23 +136,28 @@ object SignedWords {
 
     /**
      * How what the Fonso wants gets to where it's needed without the Fonso. The computer doesn't add a login to a request as it does a key: it types it
-     * into a page.
+     * into a page, and for a card that says so it presses the button there, too.
      *
-     * @param wants null for one that the app can't read.
+     * @param uses null for one that the app can't read.
      * @return null as soon as a program on the computer takes one of them. The title says what that program does.
      */
-    private fun neverSeen(wants: List<Wants?>): Sentence? {
+    private fun neverSeen(uses: List<Use?>): Sentence? {
+        val wants = uses.map { it?.wants }
         if (wants.any { it != null && it !is Wants.Secret }) return null
         val places = wants.map { (it as? Wants.Secret)?.goesTo }
         return say(
             when {
-                places.all { it is Destination.Login } -> R.string.login_never_seen
+                places.all { it is Destination.Login } -> if (uses.all { it?.signsIn == true }) R.string.login_pressed else R.string.login_never_seen
                 !places.all { it is Destination.Key } -> R.string.neither_never_seen
                 places.size > 1 -> R.string.secrets_never_seen
                 else -> R.string.secret_never_seen
             },
         )
     }
+
+    /** What a yes to this one login of several does, when it isn't the same for all of them. Null when the sentence below the title says it. */
+    fun presses(use: Use, all: SecretUse): Sentence? =
+        if (use.signsIn && all.requests.any { it.says?.signsIn != true }) say(R.string.login_presses) else null
 
     /** That earlier permissions end with this one. Null when none does. */
     fun replaces(permission: Permission): Sentence? =
@@ -363,11 +372,13 @@ object SignedWords {
 
     private fun access(access: VaultAccess): Sentence = when (access.change) {
         is VaultChange.TakesIn -> say(R.string.access_add, quoted(nameIn(access.who)) ?: Filling.Quoted("…"))
-        is VaultChange.Gives -> when (val who = access.who) {
+        is VaultChange.Gives -> moreAccess(access.who)
+    }
+
+    internal fun moreAccess(who: Who): Sentence = when (who) {
             is Who.Plugin -> say(R.string.access_give, quoted(who.name) ?: Filling.Quoted("…"))
             is Who.Module -> knownPart(who.name)?.let { say(R.string.access_give_part, it) }
                 ?: say(R.string.access_give_unknown, quoted(who.name) ?: Filling.Quoted("…"))
-        }
     }
 
     private fun nameIn(who: Who): String = when (who) {

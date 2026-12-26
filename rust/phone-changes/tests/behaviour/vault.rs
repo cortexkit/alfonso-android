@@ -216,12 +216,7 @@ fn the_recorded_yes_goes_out_as_it_is_and_its_recorded_answer_is_understood() {
 /// nothing was allowed, and nothing goes once more.
 #[test]
 fn each_recorded_answer_to_a_list_ends_as_the_vault_means_it() {
-    let recorded = concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../phone-signed/fixtures/secret-approve-digests-v1/cases.json"
-    );
-    let recorded: serde_json::Value =
-        serde_json::from_slice(&std::fs::read(recorded).unwrap()).unwrap();
+    let recorded = phone_signed_fakes::sample("secret-approve-digests-v1/cases.json");
     let mut seen = std::collections::BTreeMap::new();
     for case in recorded["cases"].as_array().unwrap() {
         let name = case["case"].as_str().unwrap();

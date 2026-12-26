@@ -87,6 +87,13 @@ impl World {
         ) {
             self.writer.handoffs.push(call.operation);
         }
+        if call.operation == "session.enqueue_user_message" {
+            let body = params_of(&call);
+            let id = body["clientMessageId"].as_str().expect("an id");
+            self.writer
+                .enqueue_handoffs
+                .push((id.to_owned(), body["ageMs"].as_i64()));
+        }
         self.watch_what_leaves(at, &call);
         self.a_run_leaves(number, at, &call);
         // The phone tells each new session by itself which key signs for it. That's nothing that the person has done.

@@ -412,8 +412,8 @@ pub type QuestionNumber = u64;
 
 /// Something that the person has done, or an answer of Android.
 ///
-/// Each command gets exactly one [`Reply`], except [`Kind::OnPage`]. A command without one, because its core has ended, is given to the next core
-/// with `again` set.
+/// A command gets one [`Reply`] unless its kind says otherwise. A command still waiting for a reply when its core ends is
+/// given to the next core with `again` set.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Command {
     /// Its number.
@@ -621,6 +621,27 @@ pub enum Kind {
     /// It couldn't be read. Whoever turns bytes into commands sends this with the id that could still be read, so that
     /// even such a command is refused by name.
     Malformed,
+    /// How the open pages fit in the window. Send at the start of each core and whenever it changes. It is not saved and gets no reply.
+    Layout(Layout),
+}
+
+/// How many pages the window can show together.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Layout {
+    /// One page at a time.
+    #[default]
+    One,
+    /// The board and chat can stand beside each other.
+    Desk {
+        /// The chat field has the cursor, or the person touched or scrolled the chat in the last two minutes.
+        at_chat: bool,
+    },
+}
+
+impl Layout {
+    pub(crate) fn is_desk(self) -> bool {
+        matches!(self, Self::Desk { .. })
+    }
 }
 
 /// A field that a file stands beside.
@@ -685,6 +706,7 @@ impl fmt::Debug for Kind {
             Self::SendWhatWaits => f.write_str("SendWhatWaits"),
             Self::Answer(number, answer) => write!(f, "Answer({number}, {answer:?})"),
             Self::Malformed => f.write_str("Malformed"),
+            Self::Layout(layout) => write!(f, "Layout({layout:?})"),
         }
     }
 }

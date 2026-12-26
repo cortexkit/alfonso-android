@@ -15,7 +15,17 @@ const KIB: u64 = 1024;
 
 /// The person has the app open and writes to so many Fonsos on the first computer.
 pub fn writing(computers: usize, fonsos: usize, case: u64) -> World {
+    writing_with(computers, fonsos, case, |_| {})
+}
+
+fn writing_with(
+    computers: usize,
+    fonsos: usize,
+    case: u64,
+    before: impl FnOnce(&mut World),
+) -> World {
     let mut world = World::new(computers, case);
+    before(&mut world);
     world.carries = Some(1024 * KIB);
     world.change_truth(|truth| {
         for _ in 0..fonsos {
@@ -29,6 +39,72 @@ pub fn writing(computers: usize, fonsos: usize, case: u64) -> World {
     world.open();
     world.run(10 * SECOND);
     world
+}
+
+#[test]
+fn server_wake_needs_both_service_words_and_only_queued_messages_have_an_age() {
+    use phone_wire::services::{OCCIPITAL, PERSON_WROTE, PREFRONTAL, ServiceWords, WAKES_SLEEPING};
+
+    for seed in 0..12 {
+        let occipital = seed & 1 != 0;
+        let prefrontal = seed & 2 != 0;
+        let both = occipital && prefrontal;
+        let mut words = ServiceWords::new();
+        for (service, word, offered) in [
+            (OCCIPITAL, WAKES_SLEEPING, occipital),
+            (PREFRONTAL, PERSON_WROTE, prefrontal),
+        ] {
+            if offered {
+                words.entry(service.into()).or_default().insert(word.into());
+            }
+        }
+        let mut world = writing_with(1, 1, seed, |world| {
+            world.truth.service_words.insert(0, words);
+        });
+        let key = (0, world.writer.fonsos[0].clone());
+        world.change_truth(|truth| {
+            truth.asked.asleep.insert(key.clone(), vec!["person"]);
+        });
+        world.run(SECOND);
+        world.sends(0, "Now".into(), Vec::new());
+        world.run(30 * SECOND);
+        assert_eq!(world.writer.enqueue_handoffs.len(), 1, "seed {seed}");
+        assert_eq!(
+            world.writer.enqueue_handoffs[0].1, None,
+            "immediate seed {seed}"
+        );
+        assert_eq!(
+            world.writer.handoffs.contains(&"dnd.clear"),
+            !both,
+            "seed {seed}"
+        );
+
+        world.lose_network();
+        world.run(SECOND);
+        world.sends(0, "After a wait".into(), Vec::new());
+        world.run(5 * SECOND);
+        world.manners.insert(0, Manner::Vanishes);
+        world.change_network(0);
+        world.run(3 * SECOND);
+        world.manners.clear();
+        world.run(2 * MINUTE);
+        let tries = &world.writer.enqueue_handoffs[1..];
+        assert!(tries.len() >= 2, "queued seed {seed}: {tries:?}");
+        assert!(
+            tries
+                .iter()
+                .all(|(id, age)| id == &tries[0].0 && age.is_some() == both),
+            "seed {seed}: {tries:?}"
+        );
+        if both {
+            assert!(tries[0].1.unwrap() >= 5 * SECOND, "seed {seed}: {tries:?}");
+            assert!(
+                tries.windows(2).all(|pair| pair[0].1 < pair[1].1),
+                "seed {seed}: {tries:?}"
+            );
+            assert!(!world.writer.handoffs.contains(&"dnd.clear"), "seed {seed}");
+        }
+    }
 }
 
 /// The chats have shown everything that they have, and the phone has read them.

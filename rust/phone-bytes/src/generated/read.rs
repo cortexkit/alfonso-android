@@ -2582,6 +2582,9 @@ pub(crate) fn kind(from: flat::Kind<'_>) -> Result<phone_core::Kind, Malformed> 
             phone_core::Kind::Answer(from.question(), answer(from.answer().ok_or(Malformed)?)?)
         }
         flat::KindVariant::Malformed => phone_core::Kind::Malformed,
+        flat::KindVariant::Layout => {
+            phone_core::Kind::Layout(layout(from.layout().ok_or(Malformed)?)?)
+        }
         _ => return Err(Malformed),
     })
 }
@@ -2674,6 +2677,16 @@ pub(crate) fn on_approval(from: flat::OnApproval<'_>) -> Result<phone_core::OnAp
         flat::OnApprovalVariant::Tap => {
             phone_core::OnApproval::Tap(in_approval_tap(from.tap().ok_or(Malformed)?)?)
         }
+        flat::OnApprovalVariant::FieldChanged => phone_core::OnApproval::FieldChanged {
+            version: phone_approval::Version(from.version()),
+            bytes: usize::try_from(from.bytes()).map_err(|_| Malformed)?,
+        },
+        flat::OnApprovalVariant::Send => phone_core::OnApproval::Send(
+            in_approval_tap(from.tap().ok_or(Malformed)?)?,
+            crate::shown::typed(crate::TypedSecret(phone_core::Zeroizing::new(
+                from.typed().ok_or(Malformed)?.bytes().to_vec(),
+            ))),
+        ),
         flat::OnApprovalVariant::Pick => phone_core::OnApproval::Pick {
             version: phone_approval::Version(from.version()),
             section: from.section().ok_or(Malformed)?.into(),
@@ -5026,6 +5039,16 @@ pub(crate) fn passkey_gave(
         }
         flat::PasskeyGaveVariant::Nothing => phone_feature::PasskeyGave::Nothing,
         flat::PasskeyGaveVariant::CannotLock => phone_feature::PasskeyGave::CannotLock,
+        _ => return Err(Malformed),
+    })
+}
+
+pub(crate) fn layout(from: flat::Layout<'_>) -> Result<phone_core::Layout, Malformed> {
+    Ok(match from.variant() {
+        flat::LayoutVariant::One => phone_core::Layout::One,
+        flat::LayoutVariant::Desk => phone_core::Layout::Desk {
+            at_chat: from.at_chat(),
+        },
         _ => return Err(Malformed),
     })
 }

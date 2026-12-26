@@ -54,6 +54,7 @@ import io.cortexkit.alfonso.bridge.details.Doing
 import io.cortexkit.alfonso.bridge.details.Event
 import io.cortexkit.alfonso.bridge.details.First
 import io.cortexkit.alfonso.bridge.details.Happened
+import io.cortexkit.alfonso.bridge.details.Session
 import io.cortexkit.alfonso.bridge.details.How
 import io.cortexkit.alfonso.bridge.details.ItemChange
 import io.cortexkit.alfonso.bridge.details.KindChoice
@@ -122,7 +123,7 @@ class DetailsTest : ScreenTest() {
         id: String, title: String?, doing: Doing, time: WorkTime, kind: WorkKind = WorkKind.Mason, part: WorkPart = WorkPart.Other, model: String? = null, score: Long? = null, below: Long = 0,
         of: String? = null, day: Long? = now,
     ) = WorkLine(
-        part, WorkRow(WorkKey(kind, id), title?.let(::OwnWords), doing, time, model?.let { ModelName("Anthropic", it) }, score?.let(::Score), below, of?.let(::OwnWords), null, true, if (part == WorkPart.Other) day else null),
+        part, WorkRow(WorkKey(kind, id), title?.let(::OwnWords), doing, null, time, model?.let { ModelName("Anthropic", it) }, score?.let(::Score), below, of?.let(::OwnWords), null, true, if (part == WorkPart.Other) day else null),
     )
 
     private val works = listOf(
@@ -163,13 +164,13 @@ class DetailsTest : ScreenTest() {
 
     /** In the frame of the home page, with its two buttons, its head, and an empty place for the dock. */
     private fun shows(
-        details: Details?, shells: ShellsPage? = null, heard: MutableList<Any> = ArrayList(), canRead: Boolean = false, fonso: FonsoId = juniper, on: ComputerKey = ComputerKey("studio"),
+        details: Details?, shells: ShellsPage? = null, heard: MutableList<Any> = ArrayList(), fonso: FonsoId = juniper, on: ComputerKey = ComputerKey("studio"),
         wantsShells: Boolean = false,
     ): @Composable () -> Unit = {
         val named = row.named()
         FrameOfFonso(say(named.name), named.face.color, { RoundButton(Sign.Menu, say(R.string.menu), {}) }, { RoundButton(Sign.Filter, say(R.string.home_filter), {}) }, {}, 80.dp) { room ->
             val head = @Composable { StandsRow(named.face, "juniper", Shown(Stands.Well, own("Working")), own("Harbour walk · studio")) }
-            DetailsScreen(fonso, "Juniper", details, shells, room, head, { heard += it }, { heard += it }, { heard += it }, {}, canRead, computer = on, wantsShells = wantsShells)
+            DetailsScreen(fonso, "Juniper", details, shells, room, head, { heard += it }, { heard += it }, { heard += it }, {}, computer = on, wantsShells = wantsShells)
         }
     }
 
@@ -178,7 +179,7 @@ class DetailsTest : ScreenTest() {
     @Test
     fun work() {
         looks("32-work", Display.all, content = shows(details))
-        looks("32-work-live-transcript", content = shows(details.copy(work = listOf(live) + works.drop(1)), canRead = true))
+        looks("32-work-live-transcript", content = shows(details.copy(work = listOf(live) + works.drop(1))))
         looks("32-work-no-shells") { CompositionLocalProvider(LocalOffers provides offers(AppPart.Shells)) { shows(details)() } }
         looks("32-work-older", content = shows(details.copy(work = works.take(4), facts = facts.copy(work = facts.work.copy(list = ListFacts(First.Read, Older.Reading, 2))))))
         looks("32-work-nothing", content = shows(details.copy(work = emptyList(), facts = facts.copy(work = WorkFacts(list, emptyList(), null, 0, 0, 0)))))
@@ -211,13 +212,13 @@ class DetailsTest : ScreenTest() {
 
     @Test
     fun oneWork() {
-        looks("35-one-work", Display.all, content = shows(with(card), canRead = true))
-        looks("35-one-work-no-transcript", content = shows(with(card)))
-        looks("35-one-work-runs", content = shows(with(card.copy(row = works[0].row, request = WholeRequest.Reading, effort = null)), canRead = true))
+        looks("35-one-work", Display.all, content = shows(with(card)))
+        looks("35-one-work-no-transcript", content = shows(with(card.copy(transcript = null))))
+        looks("35-one-work-runs", content = shows(with(card.copy(row = works[0].row, request = WholeRequest.Reading, effort = null))))
         looks("35-one-work-of-several", content = shows(with(card.copy(row = works[4].row, transcript = null, effort = null))))
         val overnight = WorkTime.Took(6 * hour, began = now - 20 * hour, ended = now - 9 * hour)
-        looks("35-one-work-overnight", content = shows(with(card.copy(row = card.row.copy(time = overnight)))))
-        looks("35-one-work-paused", content = shows(with(card.copy(row = works[0].row.copy(doing = Doing.Paused(OwnWords("Until the tide is out")), time = WorkTime.InState(now - hour)), request = WholeRequest.Nothing))))
+        looks("35-one-work-overnight", content = shows(with(card.copy(transcript = null, row = card.row.copy(time = overnight)))))
+        looks("35-one-work-paused", content = shows(with(card.copy(transcript = null, row = works[0].row.copy(doing = Doing.Paused(OwnWords("Until the tide is out")), time = WorkTime.InState(now - hour)), request = WholeRequest.Nothing))))
     }
 
     @Test
@@ -233,7 +234,7 @@ class DetailsTest : ScreenTest() {
     @Test
     fun `a running work leads to what is said in it, and a consult to its picture`() {
         val heard = ArrayList<Any>()
-        screen(shows(details.copy(work = listOf(live)), heard = heard, canRead = true)) {
+        screen(shows(details.copy(work = listOf(live)), heard = heard)) {
             onNodeWithText("Live transcript").performTouchInput { click() }
             assertEquals(listOf<Any>(ToDetails.Read(Transcript("broca", "opencode2", "ses_2"))), heard)
         }
@@ -242,6 +243,34 @@ class DetailsTest : ScreenTest() {
             mainClock.advanceTimeBy(1_000)
             onNodeWithText("Show how it ran").performTouchInput { click() }
             assertEquals(listOf<Any>(ToDetails.Run("w5")), heard)
+        }
+    }
+
+    @Test
+    fun `the card of a finished work and its sessions lead to their transcripts wherever the core has one`() {
+        val oneSession = Session(OwnWords("First session"), null, null, Transcript("broca", "opencode2", "ses_a"))
+        val otherSession = Session(OwnWords("Second session"), null, null, Transcript("broca", "opencode2", "ses_b"))
+        val withoutSession = Session(OwnWords("No session kept"), null, null, null)
+        val withSessions = card.copy(sessions = listOf(oneSession, otherSession, withoutSession))
+        val heard = ArrayList<Any>()
+        screen(shows(with(withSessions), heard = heard)) {
+            mainClock.advanceTimeBy(1_000)
+            onNodeWithText("Transcript").performTouchInput { click() }
+            onNodeWithText("First session").performTouchInput { click() }
+            onNodeWithText("Second session").performTouchInput { click() }
+            onNodeWithText("No session kept").performTouchInput { click() }
+            assertEquals(
+                listOf<Any>(ToDetails.Read(Transcript("broca", "opencode2", "ses_1")), ToDetails.Read(oneSession.transcript!!), ToDetails.Read(otherSession.transcript!!)),
+                heard,
+            )
+        }
+        // While the work runs, the card's row says so; a session that nobody can read has no arrow and no tap.
+        val running = withSessions.copy(row = withSessions.row.copy(doing = Doing.Running))
+        val heardRunning = ArrayList<Any>()
+        screen(shows(with(running), heard = heardRunning)) {
+            mainClock.advanceTimeBy(1_000)
+            onNodeWithText("Live transcript").performTouchInput { click() }
+            assertEquals(listOf<Any>(ToDetails.Read(card.transcript!!)), heardRunning)
         }
     }
 

@@ -2,14 +2,24 @@ package io.cortexkit.alfonso.ui
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -103,6 +113,30 @@ private fun CalledName(name: Words, onCall: (() -> Unit)?, call: Words) {
     }
 }
 
+/** Details and calls are separate targets; opening one mustn't perform the other. */
+@Composable
+fun DeskChatBar(name: Words?, details: () -> Unit, onCall: (() -> Unit)?, call: Words, end: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalDensity provides barDensity()) {
+        val look = LocalLook.current
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (name != null) Row(
+                Modifier.weight(1f, fill = false).padding(end = 8.dp).cardBack(look, 22.dp), verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    Modifier.weight(1f, fill = false).heightIn(min = 48.dp).pressed(Press.Yes, 22.dp, onPress = details)
+                        .semantics(mergeDescendants = true) { heading() }.padding(horizontal = 14.dp),
+                    Alignment.CenterStart,
+                ) { Text(name, TextLook.name, look.colors.ink, lines = 2) }
+                if (onCall != null) GroupButton(Sign.Call, call, onCall)
+            } else Spacer(Modifier.weight(1f))
+            end()
+        }
+    }
+}
+
 /** Several [GroupButton]s on one ground. */
 @Composable
 fun BarGroup(content: @Composable () -> Unit) = Box(contentAlignment = Alignment.Center) {
@@ -117,17 +151,18 @@ fun BarGroup(content: @Composable () -> Unit) = Box(contentAlignment = Alignment
  * @param at the place at which a menu opens.
  */
 @Composable
-fun GroupButton(sign: Sign, name: Words, onPress: () -> Unit, count: Long = 0, tone: Tone = Tone.Amber, at: MenuPlace? = null) = Box(
+fun GroupButton(sign: Sign, name: Words, onPress: () -> Unit, count: Long = 0, tone: Tone = Tone.Amber, at: MenuPlace? = null, dot: Dotted? = null) = Box(
     if (at == null) Modifier else Modifier.isPlace(at), Alignment.Center,
 ) {
     Box(
         Modifier.roomForFinger().semantics {
             contentDescription = name.said
-            if (count > 0) stateDescription = count.toString()
+            if (count > 0) stateDescription = count.toString() else if (dot != null) stateDescription = dot.means.said
         }.pressed(Press.Yes, 22.dp, inside = 2.dp, onPress = onPress).size(48.dp, 44.dp),
         Alignment.Center,
     ) { Drawn(sign, 21.dp, colors.ink) }
     if (count > 0) Box(Modifier.align(Alignment.TopCenter).padding(start = 20.dp, top = 5.dp).clearAndSetSemantics {}) { Number(count, tone) }
+    else if (dot != null) Dot(dot.stands, 11, Modifier.align(Alignment.TopEnd).padding(top = 3.dp, end = 3.dp), ring = colors.card)
 }
 
 /** On what the words of a chat stand. */
@@ -236,6 +271,30 @@ fun TalkStands(words: Words, isUnderWay: Boolean = false, tone: Tone = Tone.Soft
 ) {
     if (isUnderWay) Wheel(12.dp)
     Text(words, TextLook.meta, tone.color(colors), Modifier.weight(1f, fill = false), TextAlign.End)
+}
+
+/** Changing the reason must not move nearby messages. A tap opens the full text and its actions. */
+@Composable
+fun TalkWait(words: Words, place: MenuPlace, onPress: () -> Unit) = Box(
+    Modifier.fillMaxWidth().padding(start = 46.dp, end = TALK_SIDE + 4.dp, top = 4.dp)
+        .isPlace(place).folds(false, onPress).pressed(Press.Yes, 8.dp, onPress = onPress),
+    contentAlignment = Alignment.CenterEnd,
+) {
+    Text(words, TextLook.meta, colors.soft, align = TextAlign.End, lines = 3, minLines = 3)
+}
+
+/** A notice above the field. Its space stays the same when the action is refused. */
+@Composable
+fun ChatFieldNote(words: Words, action: Words, press: Press, onPress: () -> Unit) {
+    val width = Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+        .wrapContentWidth().widthIn(max = 600.dp).fillMaxWidth().background(colors.paper).padding(horizontal = TALK_SIDE)
+    if (areLettersLarge) Column(width, horizontalAlignment = Alignment.End) {
+        Text(words, TextLook.meta, colors.soft, Modifier.fillMaxWidth(), lines = 3, minLines = 3)
+        SmallButton(action, onPress, press)
+    } else Row(width, Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+        Text(words, TextLook.meta, colors.soft, Modifier.weight(1f), lines = 3, minLines = 3)
+        SmallButton(action, onPress, press)
+    }
 }
 
 /** For so many milliseconds a light crosses the words of a [NowLine], and so long is it from one to the next. */

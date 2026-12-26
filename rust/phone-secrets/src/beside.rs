@@ -182,7 +182,7 @@ impl Secrets {
             Err(why) => self.keeps_werent_told(computer, call.0, &why),
             Ok(list) => {
                 self.settle(computer, &list, call.0);
-                let held = list.is_shared.then(|| Held {
+                let held = Some(Held {
                     list: list.only_here(),
                     checked_at: now,
                 });

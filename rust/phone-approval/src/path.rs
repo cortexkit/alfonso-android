@@ -3,7 +3,7 @@
 //! The pages that approve folders use this, too, so that the same path never looks like two.
 
 use phone_signed::is_hidden;
-use phone_wire::paths::{slashes_around, steps};
+use service_answers::paths::{slashes_around, steps};
 
 use crate::unseen::{Part, code, paragraphs};
 
@@ -24,8 +24,12 @@ pub struct PathStep {
 pub fn path_steps(path: &str) -> Vec<PathStep> {
     let step = |step: &str| {
         let (before, after) = slashes_around(path, step);
-        let name = &step[before..step.len() - after];
-        let begins = name.len() - name.trim_start_matches(' ').len();
+        let name = step
+            .get(before..step.len().saturating_sub(after))
+            .unwrap_or_default();
+        let begins = name
+            .len()
+            .saturating_sub(name.trim_start_matches(' ').len());
         let ends = name.trim_end_matches(' ').len();
         let mut parts = Vec::new();
         let mut words = String::new();
@@ -85,7 +89,7 @@ mod tests {
     /// The steps with a bar after each, and the codes in brackets.
     fn shown(path: &str) -> String {
         let of = |part: &Part| match part {
-            Part::Words(words) => words.clone(),
+            Part::Words(words) | Part::Lookalike(words) => words.clone(),
             Part::Code(code) => format!("[{code}]"),
         };
         let steps = path_steps(path);

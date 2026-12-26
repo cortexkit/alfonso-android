@@ -42,6 +42,7 @@ use phone_join::{
     Account, Action, AskId, ConfirmResult, Event, Found, Joining, Looked, Page, PairingId,
     PairingResult, Record,
 };
+use phone_merge::AccountMembers;
 use phone_views::{ComputerKey, Millis, names_among};
 use phone_wire::{ProofState, read_own_proof};
 
@@ -79,6 +80,7 @@ pub(crate) struct Entrance {
     is_kept_from_home: bool,
     /// The computers of the account that aren't paired. `None` until the account has sent its list.
     account: Option<Vec<AccountComputer>>,
+    pub(crate) account_members: AccountMembers,
     /// The whole fingerprint by which the computers name this phone.
     fingerprint: Option<String>,
     /// The computers of the account, the fingerprint or the paired computers have changed since the page got its rows.
@@ -140,6 +142,17 @@ impl Entrance {
 
     /// The account has these computers that aren't paired.
     pub fn has_in_its_account(&mut self, computers: Vec<AccountComputer>) {
+        let members = computers.iter().filter_map(|its| {
+            Some((
+                crate::doing::vault_of(&its.key)?.into(),
+                its.name.as_str().into(),
+            ))
+        });
+        let mut members: Vec<_> = members.collect();
+        members.sort_unstable();
+        if members.as_slice() != self.account_members.as_ref() {
+            self.account_members = members.into();
+        }
         self.account = Some(computers);
         self.account_is_new = true;
     }

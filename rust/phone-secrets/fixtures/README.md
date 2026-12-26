@@ -8,6 +8,8 @@ values in them are invented there and public. **Never use one of the keys.**
 
 | Folder or file | What is in it | How far it is |
 |---|---|---|
+| `secret-list-other-computers-v1` | `secret.list` with programs on other computers, before and after the switch to fleet permissions | recorded |
+| `secret-sign-in-release-v1` | `fleet_grants` that cover signing in or only filling a login | recorded |
 | `secret-approval-v1.json` | one deposit with fixed keys and fixed randomness, down to the last byte | recorded |
 | `multi-host` | deposits for several addresses, lists with them, and which addresses are taken | recorded |
 | `secret-basic-auth-vectors-v1` | a deposit for "Sign in with this token" | recorded |

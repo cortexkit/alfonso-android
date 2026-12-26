@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use phone_wire::{ApprovalState, Json};
+use service_answers::{ApprovalState, Json};
 
 use crate::calls::{self, Beside};
 use crate::card::{self, Card, Newer, Sibling};
@@ -16,10 +16,14 @@ use crate::limits::{ARMED, FOR_THE_NEWER, LOOK_AGAIN, NEW, NO_END, READING, SEND
 use crate::newer::NewerCards;
 use crate::offer::{is_for_programs, offers};
 use crate::own::Own;
-use crate::page::{By, ChoicesVersion, End, Gone, Kind, Line, Offer, OnlyDecline, State, Version};
+use crate::page::{
+    By, ChoicesVersion, End, Field, FieldState, Gone, Kind, Line, Offer, OnlyDecline, State,
+    Version,
+};
 use crate::picks::Chosen;
 use crate::raw::Object;
 use crate::reply::{self, Meaning};
+use crate::seal::{Definition, Sealed};
 use crate::signed::SignedLine;
 use crate::signing::{Ceremony, Signing};
 use crate::text::{Marker, Opened, Text, TextEnd, TextId, ToRead};
@@ -37,6 +41,8 @@ pub(crate) struct Sent {
     /// The filing of the card that it's for.
     pub round: u64,
     pub option: String,
+    /// An ordinary yes, rather than a decline.
+    allows: bool,
     /// What was chosen, if there was something to choose.
     pub selections: Option<BTreeMap<String, Vec<String>>>,
     /// Whether programs were allowed in the project's other worktrees, too.
@@ -47,6 +53,10 @@ pub(crate) struct Sent {
     pub is_signed: bool,
     /// That signature is one of the second key.
     pub is_tapped: bool,
+    /// The original call may have arrived even when this repeat didn't leave.
+    pub is_repeat: bool,
+    /// What was on the page for a sealed answer waiting to leave.
+    pub sealed_reading: Option<u64>,
 }
 
 /// The card as it was read last.
@@ -67,6 +77,7 @@ pub(crate) enum Stage {
     Checking {
         check: CheckId,
         option: String,
+        sealed: Option<Sealed>,
     },
     Sending {
         answer: AnswerId,
@@ -90,7 +101,7 @@ pub(crate) enum Stage {
     /// A yes is with the vault, or the vault has had the last word. Until its end is there, no end of the card counts: only
     /// the vault can say whether something was allowed.
     AtTheVault(VaultStage),
-    /// The end has come, by this phone's reckoning.
+    /// The end has come, by this device's reckoning.
     Over,
     Unreadable,
     Gone(Gone, Millis),
@@ -138,10 +149,28 @@ struct Face {
 }
 
 #[derive(Debug)]
+struct RepeatField {
+    number: AnswerId,
+    call: Call,
+    reading: u64,
+    until: Millis,
+    verified: Option<Millis>,
+}
+
+#[derive(Debug)]
+struct Sealing {
+    bytes: usize,
+    offer: Offer,
+}
+
+#[derive(Debug)]
 pub(crate) struct OpenCard {
     pub computer: String,
     pub id: String,
     pub names: Names,
+    app_proof: crate::AppProof,
+    /// A refusal can arrive before the list or a read reflects the stricter setting.
+    presence_required_in: Option<u64>,
     own_device: Option<String>,
     pub held: Option<Held>,
     /// Goes up when the card held says something else than the one before.
@@ -151,21 +180,27 @@ pub(crate) struct OpenCard {
     pub has_worktrees: bool,
     /// How it stands with the text that has to be read first. Without a card that has one, it's `Wanted`.
     text: Text,
+    field_state: FieldState,
+    field_version: Version,
+    field_bytes: usize,
+    field_cleared: bool,
+    sealing: Option<Sealing>,
+    repeat_field: Option<RepeatField>,
     pub is_in_back: bool,
-    /// The computer hasn't taken a tap for this card, or Android hasn't signed one in time. From then on the first key signs here,
+    /// The computer hasn't taken a tap for this card, or the device hasn't signed one in time. From then on the first key signs here,
     /// whatever the card says. Otherwise somebody could tap in vain again and again.
     pub takes_no_tap: bool,
     /// What can be signed on an ordinary card, and how it stands with it.
     pub lasting: Lasting,
     /// What the person has chosen on a card whose yes is a signature. It's there whenever the card held is one.
     pub own: Option<Own>,
-    /// Whether this phone may sign for this card.
+    /// Whether this device may sign for this card.
     pub signing: Option<Signing>,
     /// The clock of the computer that checks the signature, for what the page shows. It follows the exact one only when the
     /// two differ by more than the network's doing.
     pub shown_clock: Option<Millis>,
     /// The vault has refused a yes for a reason that another try doesn't change.
-    pub vault_refused: Option<phone_wire::VaultCode>,
+    pub vault_refused: Option<service_answers::VaultCode>,
     /// The computer has answered for the card since the page was opened.
     pub is_read: bool,
     /// Whether the card's computer takes one signature for several things, as the last reading of the card said it. `None` until
@@ -178,7 +213,7 @@ pub(crate) struct OpenCard {
     reading: Option<Underway>,
     /// The event since which a reading is needed that begins at it or later.
     wanted: Option<u64>,
-    /// The computer doesn't let this phone read the card. The page says so until something from it can be read.
+    /// The computer doesn't let this device read the card. The page says so until something from it can be read.
     pub is_refused: bool,
     /// The last reading came to nothing. The next one waits for [`Event::LookAgain`](crate::Event::LookAgain).
     pub has_failed: bool,
@@ -186,7 +221,7 @@ pub(crate) struct OpenCard {
     /// While an answer was on its way, something has come from which the card held isn't right any more.
     is_spoiled: bool,
     /// The card has changed at a moment when nobody could be told.
-    has_changed: bool,
+    change_line: Option<Line>,
     /// See [`time::end`].
     disproved: Option<i64>,
 
@@ -229,12 +264,20 @@ impl OpenCard {
             computer: opening.computer,
             id: opening.id,
             names: opening.names,
+            app_proof: crate::AppProof::NotKnown,
+            presence_required_in: None,
             own_device: opening.own_device,
             held: None,
             reading_number: 0,
             chosen: Chosen::default(),
             has_worktrees: false,
             text: Text::Wanted,
+            field_state: FieldState::Empty,
+            field_version: Version(0),
+            field_bytes: 0,
+            field_cleared: false,
+            sealing: None,
+            repeat_field: None,
             is_in_back: false,
             takes_no_tap: false,
             lasting: Lasting::default(),
@@ -253,14 +296,18 @@ impl OpenCard {
             has_failed: false,
             look_again_at: None,
             is_spoiled: false,
-            has_changed: false,
+            change_line: None,
             disproved: None,
             listed: None,
             siblings: Vec::new(),
             newer: NewerCards::default(),
             read_because_of: None,
             was_shown: false,
-            sent: unfinished,
+            sent: unfinished.map(|mut sent| {
+                // A new opening can learn the end of an old send, but can't let its sealed bytes leave again.
+                sent.sealed_reading = None;
+                sent
+            }),
             is_ours: false,
             version: Version(turn.number()),
             choices: ChoicesVersion(turn.number()),
@@ -317,6 +364,7 @@ impl OpenCard {
             own_device: self.own_device,
         };
         let mut open = Self::new(opening, unfinished, turn);
+        open.app_proof = self.app_proof;
         open.newer = self.newer;
         open.newer.go_over(self.id, &id);
         open.siblings = self.siblings;
@@ -335,11 +383,12 @@ impl OpenCard {
     /// Whether the person can have seen what this version shows.
     pub fn was_seen(&self, version: Version, turn: &Turn) -> bool {
         // The time alone can have opened the page again just now, before this very tap is looked at. The finger was then on a
-        // page that said something else, for example that the phone signs.
+        // page that said something else, for example that the device signs.
         let was_open =
             (self.face.as_ref()).is_some_and(|face| matches!(face.state, State::Open { .. }));
         matches!(self.stage, Stage::Open)
             && was_open
+            && self.sealing.is_none()
             && self.version == version
             && turn.now.steady >= self.since.saturating_add(NEW)
     }
@@ -389,6 +438,22 @@ impl OpenCard {
     }
 
     pub fn tap(&mut self, tap: &Tap, turn: &mut Turn) -> Option<Sent> {
+        let offer = self.tapped(tap, turn)?;
+        if offer.allows && self.field().is_some() {
+            // The final tap for a field has to carry the value, not just its size.
+            return None;
+        }
+        if offer.signs.is_some() {
+            return self.signs_a_choice(&offer, turn);
+        }
+        if offer.needs_check {
+            self.check(offer, None, turn);
+            return None;
+        }
+        self.send(&offer, None, None, turn)
+    }
+
+    fn tapped(&mut self, tap: &Tap, turn: &Turn) -> Option<Offer> {
         let is_as_chosen = self.choices == tap.choices || self.is_no_beside_ticks(&tap.option);
         if !self.was_seen(tap.version, turn) || !is_as_chosen {
             return None;
@@ -403,14 +468,105 @@ impl OpenCard {
             self.arm(offer.id, turn);
             return None;
         }
-        if offer.signs.is_some() {
-            return self.signs_a_choice(&offer, turn);
+        Some(offer)
+    }
+
+    fn field(&self) -> Option<&Definition> {
+        let card = &self.held.as_ref()?.card;
+        (card.is_pending() && self.only_decline(card).is_none())
+            .then_some(card.terms.field.as_ref())
+            .flatten()
+    }
+
+    pub fn field_shown(&self) -> Option<Field> {
+        let field = self.field()?;
+        matches!(
+            self.stage,
+            Stage::Open | Stage::Checking { .. } | Stage::Sending { .. }
+        )
+        .then(|| {
+            let requester = self
+                .held
+                .as_ref()
+                .and_then(|held| held.card.requester_name.as_deref());
+            field.shown(
+                self.field_version,
+                self.field_state,
+                self.field_cleared,
+                requester,
+            )
+        })
+    }
+
+    pub fn field_changed(&mut self, version: Version, bytes: usize) {
+        if version == self.field_version
+            && !self.is_in_back
+            && matches!(self.stage, Stage::Open)
+            && self.sealing.is_none()
+            && let Some(field) = self.field()
+        {
+            self.field_state = field.state(bytes);
+            self.field_bytes = bytes;
+            self.field_cleared = false;
+            if self.field_state != FieldState::Ready {
+                self.armed = None;
+            }
         }
-        if offer.needs_check {
-            self.check(offer, turn);
+    }
+
+    pub fn clear_field(&mut self, turn: &mut Turn) {
+        self.field_version = Version(turn.number());
+        self.field_cleared |= self.field_state != FieldState::Empty;
+        self.field_state = FieldState::Empty;
+        self.field_bytes = 0;
+        self.sealing = None;
+    }
+
+    pub fn submit(&mut self, tap: &Tap, turn: &mut Turn) -> Option<()> {
+        if self.is_in_back || self.field().is_none() {
             return None;
         }
-        self.send(&offer, None, None, turn)
+        let offer = self.tapped(tap, turn)?;
+        if !offer.allows || offer.signs.is_some() {
+            return None;
+        }
+        let round = self.held.as_ref()?.card.round;
+        let what = self.field()?.request(&self.id, round, self.field_version)?;
+        self.sealing = Some(Sealing {
+            bytes: self.field_bytes,
+            offer,
+        });
+        turn.act(Action::Seal(what));
+        Some(())
+    }
+
+    pub fn sealed(
+        &mut self,
+        version: Version,
+        sealed: Option<Sealed>,
+        turn: &mut Turn,
+    ) -> Option<Sent> {
+        if version != self.field_version {
+            return None;
+        }
+        let Sealing { bytes, offer } = self.sealing.take()?;
+        let still_offered = self.offer(&offer.id);
+        self.clear_field(turn);
+        if !matches!(self.stage, Stage::Open) || self.field().is_none() {
+            return None;
+        }
+        let mut current = still_offered?;
+        current.needs_check |= offer.needs_check;
+        let Some(sealed) = sealed.filter(|sealed| sealed.fits(bytes)) else {
+            self.line = Some(Line::NotSent);
+            return None;
+        };
+        if current.needs_check {
+            self.check(current, Some(sealed), turn);
+            None
+        } else {
+            self.send_with_field(&current, None, None, Some(sealed), turn)
+        }
     }
 
     /// The offer for this option, if it can be tapped.
@@ -434,6 +590,7 @@ impl OpenCard {
                 let mut offers = offers(card, self.only_decline(card), &self.chosen, armed);
                 for offer in &mut offers {
                     self.adds_what_it_signs(card, offer, with_ticks);
+                    offer.needs_check |= offer.allows && self.presence_required_for(card);
                 }
                 offers
             })
@@ -448,6 +605,14 @@ impl OpenCard {
                 offer.is_ready = false;
                 // The text comes first, and the page has a sentence of its own for it.
                 offer.waits_for_the_end = false;
+            }
+        }
+        if matches!(self.stage, Stage::Open)
+            && self.field().is_some()
+            && self.field_state != FieldState::Ready
+        {
+            for offer in offers.iter_mut().filter(|offer| offer.allows) {
+                offer.is_ready = false;
             }
         }
         offers
@@ -538,7 +703,7 @@ impl OpenCard {
 
     /// Opens the text when somebody can read it, and drops it when nobody is there or it's of no use any more.
     fn text_goes_on(&mut self, turn: &mut Turn) {
-        // Android's page for the check stands before the app, and right after it the yes needs the challenge.
+        // the device’s prompt for the check stands before the app, and right after it the yes needs the challenge.
         let is_away =
             self.is_in_back && !matches!(self.stage, Stage::Checking { .. } | Stage::Signing(_));
         if self.to_read().is_none() || is_away {
@@ -566,14 +731,39 @@ impl OpenCard {
 
     /// Why there's no yes to this card, if there is none.
     pub fn only_decline(&self, card: &Card) -> Option<OnlyDecline> {
+        if self.app_proof == crate::AppProof::NotProven
+            && card.terms.what.kind == Kind::SandboxEscape
+        {
+            return Some(OnlyDecline::AppNotProven);
+        }
         // Without the computer's name the page can't say where a yes would count.
         let is_nameless = is_blank(&self.names.computer);
         (card.terms.only_decline).or(is_nameless.then_some(OnlyDecline::NoComputerName))
     }
 
+    pub fn proof_from(&mut self, computer: &str, proof: crate::AppProof, turn: &mut Turn) {
+        if self.computer != computer || self.app_proof == proof {
+            return;
+        }
+        self.app_proof = proof;
+        if proof == crate::AppProof::NotProven
+            && self
+                .held
+                .as_ref()
+                .is_some_and(|held| held.card.terms.what.kind == Kind::SandboxEscape)
+        {
+            self.armed = None;
+            self.end_prompt(turn);
+        }
+    }
+
+    pub fn presence_required_for(&self, card: &Card) -> bool {
+        self.presence_required_in == Some(card.round)
+    }
+
     // ---- The check ----
 
-    fn check(&mut self, offer: Offer, turn: &mut Turn) {
+    fn check(&mut self, offer: Offer, sealed: Option<Sealed>, turn: &mut Turn) {
         let Some(question) = self.question() else {
             return;
         };
@@ -599,10 +789,11 @@ impl OpenCard {
         self.stage = Stage::Checking {
             check: number,
             option: offer.id,
+            sealed,
         };
     }
 
-    /// Closes Android's page, because what it was opened for isn't there any more. Signatures that were given already are
+    /// Closes the device’s prompt, because what it was opened for isn't there any more. Signatures that were given already are
     /// thrown away.
     pub fn end_prompt(&mut self, turn: &mut Turn) {
         match &self.stage {
@@ -637,7 +828,7 @@ impl OpenCard {
         (self.armed.as_ref()).is_some_and(|armed| armed.option == option)
     }
 
-    /// Android's check has ended, at this moment.
+    /// the device’s check has ended, at this moment.
     pub fn checked(
         &mut self,
         number: CheckId,
@@ -645,7 +836,7 @@ impl OpenCard {
         at: Millis,
         turn: &mut Turn,
     ) -> Option<Sent> {
-        let Stage::Checking { check, option } = &self.stage else {
+        let Stage::Checking { check, option, .. } = &self.stage else {
             return None;
         };
         if *check != number {
@@ -653,10 +844,21 @@ impl OpenCard {
         }
         // A changed card would have ended the check. So this is still the option that the person tapped.
         let offer = self.offer(option);
-        self.stage = Stage::Open;
+        let Stage::Checking { sealed, .. } = std::mem::replace(&mut self.stage, Stage::Open) else {
+            return None;
+        };
+        if sealed.is_some() {
+            self.clear_field(turn);
+        }
         self.line = match end {
             Checked::Verified if turn.now.steady < at.saturating_add(VERIFIED) => {
-                return self.send(&offer.filter(|offer| offer.allows)?, Some(at), None, turn);
+                return self.send_with_field(
+                    &offer.filter(|offer| offer.allows)?,
+                    Some(at),
+                    None,
+                    sealed,
+                    turn,
+                );
             }
             // The person's word is too old by now, and they can give it again.
             Checked::Verified | Checked::Cancelled => Some(Line::NothingApproved),
@@ -667,13 +869,24 @@ impl OpenCard {
 
     // ---- The answer ----
 
-    /// Sends an answer to an ordinary card, or the no to one whose yes is a signature. `verified` is the moment at which Android
+    /// Sends an answer to an ordinary card, or the no to one whose yes is a signature. `verified` is the moment at which the device
     /// has checked the person for it. `signature` is the one that a choice takes, and without it such a choice doesn't go out.
     pub fn send(
         &mut self,
         offer: &Offer,
         verified: Option<Millis>,
         signature: Option<Signature>,
+        turn: &mut Turn,
+    ) -> Option<Sent> {
+        self.send_with_field(offer, verified, signature, None, turn)
+    }
+
+    fn send_with_field(
+        &mut self,
+        offer: &Offer,
+        verified: Option<Millis>,
+        signature: Option<Signature>,
+        sealed: Option<Sealed>,
         turn: &mut Turn,
     ) -> Option<Sent> {
         if offer.pale.is_some() || offer.signs.is_some() != signature.is_some() {
@@ -689,17 +902,21 @@ impl OpenCard {
             return self.goes_out(call, &offer.id, None, None, end, turn);
         }
         let option = held.card.option(&offer.id)?;
+        if (offer.allows && held.card.terms.field.is_some()) != sealed.is_some() {
+            return None;
+        }
         if offer.needs_check && verified.is_none() {
             return None;
         }
         let terms = &held.card.terms;
         let selections = (offer.allows && !terms.sections.is_empty())
             .then(|| self.chosen.selections(&terms.sections));
-        let asks = held.card.asks_for_presence(option);
+        let asks = held.card.asks_for_presence(option)
+            || (offer.allows && self.presence_required_for(&held.card));
         let end = held.end;
         let is_signed = signature.is_some();
         let is_tapped = signature.as_ref().is_some_and(|its| its.is_tapped);
-        // The computer checks the signature in place of the phone's word.
+        // The computer checks the signature in place of the device's word.
         let is_verified = verified.is_some() && asks && !is_signed;
         let picks = selections.clone().zip(terms.digest.clone());
         let worktrees = self.worktrees_for(&offer.id);
@@ -714,18 +931,41 @@ impl OpenCard {
             worktrees,
             challenge,
             signature: signature.map(|its| its.members),
+            sealed: sealed
+                .zip(terms.field.as_ref())
+                .map(|(sealed, field)| (held.card.round, field.id.clone(), sealed)),
         };
+        let has_input = beside.sealed.is_some();
         let call = calls::answer(&self.computer, &self.id, &offer.id, beside);
-        let mut sent = self.goes_out(call, &offer.id, selections, verified, end, turn)?;
-        sent.is_verified = is_verified;
+        let repeat = has_input.then(|| call.clone());
+        let mut sent = self.goes_out_with(
+            (call, has_input),
+            &offer.id,
+            selections,
+            verified,
+            end,
+            turn,
+        )?;
+        sent.allows = offer.allows;
+        sent.is_verified = verified.is_some();
         sent.is_signed = is_signed;
         sent.is_tapped = is_tapped;
         sent.with_worktrees = worktrees.unwrap_or(false);
         self.sent = Some(sent.clone());
+        if let Some(call) = repeat {
+            let until = self.answer_deadline(verified, end, turn);
+            self.repeat_field = Some(RepeatField {
+                number: sent.number,
+                call,
+                reading: self.reading_number,
+                until,
+                verified,
+            });
+        }
         Some(sent)
     }
 
-    /// The one place from which an answer goes to the card's computer. `verified` is the moment at which Android has checked
+    /// The one place from which an answer goes to the card's computer. `verified` is the moment at which the device has checked
     /// the person, for this answer or for its signature. Such an answer waits only shortly for the computer, and none waits
     /// longer than until `end`.
     pub fn goes_out(
@@ -737,6 +977,10 @@ impl OpenCard {
         end: End,
         turn: &mut Turn,
     ) -> Option<Sent> {
+        self.goes_out_with((call, false), option, selections, verified, end, turn)
+    }
+
+    fn answer_deadline(&self, verified: Option<Millis>, end: End, turn: &Turn) -> Millis {
         let mut until = match verified {
             Some(at) => at.saturating_add(VERIFIED).min(turn.after(VERIFIED)),
             None => turn.after(SENDING),
@@ -744,14 +988,44 @@ impl OpenCard {
         if let End::At(end) = end {
             until = until.min(end);
         }
+        until
+    }
+
+    fn goes_out_with(
+        &mut self,
+        (call, sealed): (Call, bool),
+        option: &str,
+        selections: Option<BTreeMap<String, Vec<String>>>,
+        verified: Option<Millis>,
+        end: End,
+        turn: &mut Turn,
+    ) -> Option<Sent> {
+        let until = self.answer_deadline(verified, end, turn);
+        self.answer_until((call, sealed), option, selections, verified, until, turn)
+    }
+
+    fn answer_until(
+        &mut self,
+        (call, sealed): (Call, bool),
+        option: &str,
+        selections: Option<BTreeMap<String, Vec<String>>>,
+        verified: Option<Millis>,
+        until: Millis,
+        turn: &mut Turn,
+    ) -> Option<Sent> {
         if until <= turn.now.steady {
             return None;
+        }
+        if !sealed && self.field().is_some() {
+            self.clear_field(turn);
         }
         let number = AnswerId(turn.number());
         turn.act(Action::Answer {
             number,
             call,
             until,
+            sealed,
+            sealed_after_check: sealed && verified.is_some(),
         });
         self.stage = Stage::Sending {
             answer: number,
@@ -765,14 +1039,55 @@ impl OpenCard {
             id: self.id.clone(),
             round: self.held.as_ref()?.card.round,
             option: option.to_owned(),
+            allows: false,
             selections,
             with_worktrees: false,
             is_verified: verified.is_some(),
             is_signed: false,
             is_tapped: false,
+            is_repeat: false,
+            sealed_reading: sealed.then_some(self.reading_number),
         };
         self.sent = Some(sent.clone());
         Some(sent)
+    }
+
+    pub fn sealed_may_leave(&self, number: AnswerId) -> bool {
+        self.sent.as_ref().is_some_and(|sent| {
+            sent.number == number
+                && self.is_sending(sent)
+                && sent.sealed_reading == Some(self.reading_number)
+                && self.field().is_some()
+                && !self.is_spoiled
+        })
+    }
+
+    pub fn repeat_field(&mut self, sent: &Sent, end: &Answered, turn: &mut Turn) -> Option<Sent> {
+        let repeat = self
+            .repeat_field
+            .take_if(|repeat| repeat.number == sent.number)?;
+        if !matches!(end, Answered::NotKnown(None))
+            || !self.sealed_may_leave(sent.number)
+            || self.reading_number != repeat.reading
+        {
+            return None;
+        }
+        let end = self.held.as_ref()?.end;
+        let until = self
+            .answer_deadline(repeat.verified, end, turn)
+            .min(repeat.until);
+        let mut next = self.answer_until(
+            (repeat.call, true),
+            &sent.option,
+            sent.selections.clone(),
+            repeat.verified,
+            until,
+            turn,
+        )?;
+        next.is_repeat = true;
+        next.allows = sent.allows;
+        self.sent = Some(next.clone());
+        Some(next)
     }
 
     /// The end of an answer that was sent for this card.
@@ -788,7 +1103,11 @@ impl OpenCard {
             }
             Answered::NotSent => {
                 self.lasting.forgets_the_signature();
-                self.reopen(sent, Line::NotSent, turn);
+                if sent.is_repeat {
+                    self.doubt(sent, turn);
+                } else {
+                    self.reopen(sent, Line::NotSent, turn);
+                }
                 return;
             }
             Answered::NotKnown(came) => {
@@ -831,14 +1150,17 @@ impl OpenCard {
                 self.refused(sent, card, age, line, turn);
             }
             Meaning::NoPresence(card) => {
-                // The computer says the same when nobody has checked who it is and when the phone can't prove that it runs
-                // the genuine app. After a check it can only be the phone, and another try would end the same way.
+                // The computer says the same when nobody has checked who it is and when the device can't prove that it runs
+                // the genuine app. After a check it can only be the device, and another try would end the same way.
                 let line = if sent.is_tapped {
                     Line::NothingApproved
                 } else if sent.is_signed {
                     Line::Signed(SignedLine::NotVerified)
                 } else if sent.is_verified {
                     Line::PhoneNotAccepted
+                } else if sent.allows && self.is_sending(sent) {
+                    self.presence_required_in = Some(sent.round);
+                    Line::ConfirmationNowNeeded
                 } else {
                     Line::NothingApproved
                 };
@@ -907,10 +1229,13 @@ impl OpenCard {
     /// didn't arrive, and less than why the computer didn't take it.
     pub fn open_with(&mut self, line: Option<Line>) {
         self.stage = Stage::Open;
-        let has_changed = std::mem::take(&mut self.has_changed);
-        let gives_way = matches!(line, None | Some(Line::NotSent | Line::NotAnswered));
-        self.line = if has_changed && gives_way {
-            Some(Line::Changed)
+        let change = self.change_line.take();
+        let gives_way = matches!(
+            line,
+            None | Some(Line::Changed | Line::NotSent | Line::NotAnswered)
+        );
+        self.line = if change.is_some() && gives_way {
+            change
         } else {
             line
         };
@@ -1147,8 +1472,18 @@ impl OpenCard {
         let mut continue_until = time::waits_until(card.times.block_until, served, age, turn.now);
         let mut has_changed = false;
         let mut is_told = true;
+        let mut change = Line::Changed;
         if let Some(held) = &self.held {
             has_changed = !held.card.is_same(&card);
+            if has_changed
+                && card.is_pending()
+                && held.card.is_same_beside_picks(&card)
+                && let Some(lost) = self
+                    .chosen
+                    .gone(&held.card.terms.sections, &card.terms.sections)
+            {
+                change = lost;
+            }
             // The new text of a card about a sign-in simply takes the place of the old one.
             is_told = !(held.card.changes_in_place() && card.changes_in_place());
             if let (End::At(shown), End::At(new)) = (held.end, end)
@@ -1163,9 +1498,17 @@ impl OpenCard {
         if card.is_pending() {
             self.chosen = self.chosen.carried(&card.terms.sections);
         }
+        // Once the card has caught up with the refusal, its own setting can be trusted to change again.
+        if card.require_presence || is_new_round {
+            self.presence_required_in = None;
+        }
         let is_pending = card.is_pending();
+        if has_changed || !is_pending {
+            self.clear_field(turn);
+            self.repeat_field = None;
+        }
         if has_changed || self.held.is_none() {
-            self.reading_number += 1;
+            self.reading_number = self.reading_number.wrapping_add(1);
             self.vault_refused = None;
             // It was ticked for other programs or other folders.
             self.has_worktrees = false;
@@ -1198,7 +1541,7 @@ impl OpenCard {
         self.is_spoiled = false;
         if is_new_round {
             self.armed = None;
-            self.has_changed = false;
+            self.change_line = None;
             if !was_signing {
                 self.line = Some(if self.is_unverified() {
                     Line::Signed(SignedLine::NotVerified)
@@ -1219,10 +1562,10 @@ impl OpenCard {
         if has_changed && is_told {
             if matches!(self.stage, Stage::Open | Stage::Over) {
                 if !was_signing {
-                    self.line = Some(Line::Changed);
+                    self.line = Some(change);
                 }
             } else {
-                self.has_changed = true;
+                self.change_line = Some(change);
             }
         }
         let opens = match &self.stage {
@@ -1455,6 +1798,12 @@ impl OpenCard {
 
     /// Begins a reading if one is needed, and gives the page a new version if something on it is new.
     pub fn finish(&mut self, turn: &mut Turn) {
+        if self.field_version == Version(0) && self.field().is_some() {
+            self.field_version = Version(turn.number());
+        }
+        if self.field_shown().is_none() && (self.field_bytes != 0 || self.sealing.is_some()) {
+            self.clear_field(turn);
+        }
         self.was_shown |= self.held.is_some();
         self.asks_whether_it_still_counts(turn);
         if self.wanted.is_none() && self.has_no_yes_before_a_reading() {
@@ -1480,7 +1829,7 @@ impl OpenCard {
             // That changes with the choices, which are the person's own doing and have a version of their own.
             offer.is_ready = true;
             // The person can switch the check on and off for all cards while one is open. What a yes means stays the same, so a tap
-            // counts as if nothing had happened, and whether Android asks is looked up when it comes.
+            // counts as if nothing had happened, and whether the device asks is looked up when it comes.
             offer.needs_check = false;
             offer.then_a_tap_is_enough = false;
         }
@@ -1562,7 +1911,7 @@ impl OpenCard {
         held.card = card;
         if has_changed {
             // What stands on the page is another text now, so nothing that was made for the last one may leave.
-            self.reading_number += 1;
+            self.reading_number = self.reading_number.wrapping_add(1);
             self.armed = None;
             self.end_prompt(turn);
         }
@@ -1612,7 +1961,7 @@ impl OpenCard {
             (Some(device), Some(own)) if device != own => By::AnotherDevice,
             _ if answer.surface.is_some() => By::AnotherDevice,
             // Permission cards never name a device. But when the computer has said that our call was the one that it
-            // recorded, it was this phone.
+            // recorded, it was this device.
             _ if is_ours && !has_other_choices => By::ThisPhone,
             _ => By::Somebody,
         }

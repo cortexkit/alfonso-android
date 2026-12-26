@@ -26,6 +26,41 @@ fn answered(body: &Value) -> SignIns {
     all
 }
 
+#[test]
+fn vault_next_a_moving_sign_in_cannot_be_changed() {
+    let vectors = sample("login-move-v1/vectors.json");
+    let moving = &vectors["connectors_list_row"];
+    let mut all = one_with(std::slice::from_ref(moving));
+    let hub = place(0, "oauth:work");
+    let destination = |all: &SignIns| {
+        let row = details(all, &hub);
+        assert!(!row.can_change && row.actions.is_empty());
+        assert!(!row.plan_opens && !row.cost_opens && !row.versions_open);
+        let Standing::Moving {
+            to: Some(to),
+            since_ms: Some(1_800_000_000_000),
+        } = row.standing
+        else {
+            panic!("{:?}", row.standing);
+        };
+        assert_eq!(to.id.as_ref(), vault(1));
+        to
+    };
+    let unknown = destination(&all);
+    assert_eq!((unknown.paired, unknown.name), (None, None));
+    all.set_account_members([(vault(1).into(), "from account".into())].into());
+    assert_eq!(destination(&all).name.as_deref(), Some("from account"));
+    let _ = all.set_computers(vec![computer(0), computer(1)]);
+    let paired = destination(&all);
+    assert_eq!(paired.paired, Some(key(1)));
+    assert_eq!(paired.name.as_deref(), Some(NAMES[1]));
+    let row = details(&all, &hub);
+    assert!(all.tap(&row.seen, &Action::Delete).calls.is_empty());
+    assert!(all.open_plans(&row.seen).asks.is_empty());
+    all.open_cost(&row.seen);
+    assert!(all.sheet().is_none());
+}
+
 /// Each row as a line, with its group.
 fn lines(all: &SignIns) -> Vec<String> {
     let mut lines = Vec::new();

@@ -1,4 +1,4 @@
-// Made by rust/phone-mirror from rust/phone-signed/src/permission.rs. To change it, change the type there and run scripts/mirror.sh.
+// Made by rust/phone-mirror from alfonso-rules/crates/phone-signed/src/permission.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.signed
 
 /**
@@ -23,7 +23,7 @@ data class Permission(
     val replaces: List<String>,
     /** The signed frame around it: one, or one for each lasting choice of a card with a choice. */
     val records: List<Record>,
-    /** What "once" and "for a day" are about, on a card that offers them. */
+    /** What "once", "an hour from the signature" and "for a day" are about, on a card that offers them. */
     val request: VaultRequest?,
 )
 
@@ -51,6 +51,11 @@ data class Row(
     val resource: Resource?,
     /** What may be done, sets of actions first. */
     val abilities: List<Ability>,
+    /**
+     * A yes to this row also presses the sign-in button. Show "Sign in with this login" instead of "Use this secret".
+     * The Fonso never sees the password. The computer types it into the sign-in form and presses the sign-in button.
+     */
+    val signsIn: Boolean,
     /** The HTTP methods an automation may use with a key. Empty where it isn't about that. */
     val methods: List<String>,
 )
@@ -214,7 +219,7 @@ data class Computer(
     val needsId: Boolean,
 )
 
-/** The vault's request behind "once" and "for a day". All of it is signed. */
+/** The vault's request behind "once", "an hour from the signature" and "for a day". All of it is signed. */
 data class VaultRequest(
     /** Its id. */
     val requestId: String,

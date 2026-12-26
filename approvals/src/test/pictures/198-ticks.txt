@@ -26,10 +26,9 @@ text “Wren may use Notion.”  32,582 156.3x23
     32,582 156.3x23 Wren may use Notion.
 text “@cortexkit/plugin-notion”  32,605 176x19
     32,605 176x19 @cortexkit/plugin-notion
-text “On studio and home-pc”  32,630 296x23
-    59,634 269x20 On studio and home-pc
-button “Install, Verify it’s you to approve”  16,655 328x63
-    172,666 44.7x21 Install
-    123.7,689 141x18 Verify it’s you to approve
+text “Scroll to the end to see what you allow.”  24,630 312x28
+    51,634 285x20 Scroll to the end to see what you allow.
+button “Scroll down to allow”  16,666 328x52
+    107.7,681.7 144.7x21 Scroll down to allow
 button “Not now”  16,728 328x52
     150.3,743.7 59.3x21 Not now

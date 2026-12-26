@@ -52,6 +52,8 @@ struct Server {
     seen: BTreeMap<usize, Seen>,
     /// It doesn't know the people of the workspace.
     is_merged: bool,
+    /// Its vault doesn't answer, so it can't say who is signed in there.
+    is_locked: bool,
     /// What it remembers of an earlier day, for a start after which it has nothing newer.
     older: BTreeMap<usize, Seen>,
     /// The end of each request, by its id.
@@ -269,6 +271,7 @@ impl World {
             offers: ALL,
             seen: BTreeMap::new(),
             is_merged: self.random.once_in(3),
+            is_locked: self.random.once_in(6),
             older: BTreeMap::new(),
             journal: BTreeMap::new(),
             tried_with: BTreeMap::new(),
@@ -397,6 +400,13 @@ impl World {
                 .seen
                 .insert(account, self.truth[account].seen(self.now));
         }
+        self.notice(place);
+    }
+
+    /// Its vault is locked or opened. Meanwhile it tells only what it knows without the vault.
+    pub fn is_locked_or_opened(&mut self, place: usize) {
+        let server = &mut self.servers[place];
+        server.is_locked = !server.is_locked;
         self.notice(place);
     }
 
@@ -1018,7 +1028,15 @@ impl World {
 
     fn usage(&self, place: usize) -> Value {
         let server = &self.servers[place];
-        let mut accounts = Vec::new();
+        // What can't be compared with anything.
+        let read_at = moment(REAL);
+        let mut accounts = vec![
+            json!({"provider": "openrouter", "credentialRef": "key", "fetchedAt": read_at,
+            "usage": {"primary": {"usedPercent": 10 + place, "windowMinutes": 1_440}}}),
+        ];
+        if server.is_locked {
+            return json!({"completeProviders": [], "result": accounts});
+        }
         for (account, seen) in &server.seen {
             let (provider, id, person) = ACCOUNTS[*account];
             let mut person = person;
@@ -1031,18 +1049,15 @@ impl World {
             }
             accounts.push(seen.json(provider, id, person));
         }
-        // What can't be compared with anything, what isn't shown, and what has no number.
-        let read_at = moment(REAL);
-        accounts.push(
-            json!({"provider": "openrouter", "credentialRef": "key", "fetchedAt": read_at,
-            "usage": {"primary": {"usedPercent": 10 + place, "windowMinutes": 1_440}}}),
-        );
+        // What isn't shown, and what has no number.
         accounts.push(json!({"provider": "jetbrains", "errorClass": "no_quota_reported"}));
         accounts.push(
             json!({"provider": "antigravity", "account": "m@example.com", "fetchedAt": read_at,
             "usage": {"unmeteredPools": [{"id": "g", "charge": "included"}]}}),
         );
-        json!({"completeProviders": [], "result": accounts})
+        // A key without a name is never among them.
+        let complete = ["codex", "claude", "jetbrains", "antigravity"];
+        json!({"completeProviders": complete, "result": accounts})
     }
 
     fn uses_a_reset(&mut self, place: usize, params: &Value, fate: Fate) -> Answer {
@@ -1276,6 +1291,7 @@ impl World {
         self.touch(false);
         for place in self.paired() {
             self.servers[place].mood = Mood::Good;
+            self.servers[place].is_locked = false;
             self.comes_back(place);
             // Everybody is signed in everywhere, because what became of a request can only be asked from the page of its account.
             for account in 0..ACCOUNTS.len() {

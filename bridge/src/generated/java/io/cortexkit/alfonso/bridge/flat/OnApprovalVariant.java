@@ -6,16 +6,18 @@ package io.cortexkit.alfonso.bridge.flat;
 public final class OnApprovalVariant {
   private OnApprovalVariant() { }
   public static final int Tap = 0;
-  public static final int Pick = 1;
-  public static final int Allow = 2;
-  public static final int Switch = 3;
-  public static final int Length = 4;
-  public static final int Worktrees = 5;
-  public static final int TextWasRead = 6;
-  public static final int RowsWereRead = 7;
-  public static final int LookAgain = 8;
+  public static final int FieldChanged = 1;
+  public static final int Send = 2;
+  public static final int Pick = 3;
+  public static final int Allow = 4;
+  public static final int Switch = 5;
+  public static final int Length = 6;
+  public static final int Worktrees = 7;
+  public static final int TextWasRead = 8;
+  public static final int RowsWereRead = 9;
+  public static final int LookAgain = 10;
 
-  public static final String[] names = { "Tap", "Pick", "Allow", "Switch", "Length", "Worktrees", "TextWasRead", "RowsWereRead", "LookAgain", };
+  public static final String[] names = { "Tap", "FieldChanged", "Send", "Pick", "Allow", "Switch", "Length", "Worktrees", "TextWasRead", "RowsWereRead", "LookAgain", };
 
   public static String name(int e) { return names[e]; }
 }

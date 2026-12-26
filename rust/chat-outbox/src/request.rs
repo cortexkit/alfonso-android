@@ -125,22 +125,26 @@ pub(crate) fn take_back(number: RequestId, chat: &Address, id: &MessageId) -> Re
     }
 }
 
-/// The same message through the same door always gives the same bytes. That's what makes a repeat a repeat.
+/// A repeat keeps the client message id and contents, even when its age is newer.
 pub(crate) fn request(
     number: RequestId,
     door: &Door,
     id: &MessageId,
-    to: &To,
-    text: &str,
-    parts: &[Part],
+    live: &crate::message::Live,
+    age: Option<crate::Millis>,
 ) -> Request {
+    let (to, text, parts) = (&live.to, &live.text, &live.files.given);
     let mut params = match door {
         Door::Chat(chat) => {
             let mode = match to {
                 To::Fonso { mode, .. } | To::Chat { mode, .. } => *mode,
                 _ => None,
             };
-            chat_params(id, &chat.harness, &chat.session, mode)
+            let mut params = chat_params(id, &chat.harness, &chat.session, mode);
+            if let Some(age) = age {
+                params.insert("ageMs".into(), age.into());
+            }
+            params
         }
         Door::Room(room) => {
             let mut params = Map::new();

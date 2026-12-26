@@ -1,0 +1,20 @@
+sheet “Check the gauges”  0,64 360x756
+button “Close”  18,92 44x44
+heading “Check the gauges”  77,99 180x30
+    77,99 180x30 Check the gauges
+text “2:05 PM · Took 1.2 s”  22,146 226.7x34.7
+    22,146 226.7x34.7 2:05 PM · Took 1.2 s
+heading “Report, REPORT”  22,221.7 110x35.3
+    22,221.7 110x35.3 REPORT
+button “Copy · Report, Copy”  278.7,211.3 59.3x48
+    278.7,216 59.3x37.3 Copy
+text “Code, text, 2 lines, west: ready / east: ready”  20,265 320x135.7
+text “Gauge: West, Level: 2.1 m”  20,412.7 320x110
+button “Show all”  20,540 98.7x37.3
+    20,540 98.7x37.3 Show all
+button “Details”  16,588.7 328x61
+    32,600.7 86.7x37 Details
+button “Previous call”  16,740 44x44
+text “12 of 14”  70,744.7 220x34.7
+    70,744.7 220x34.7 12 of 14
+button “Next call”  300,740 44x44

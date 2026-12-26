@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use phone_merge::{ComputerKey, Millis};
+use phone_merge::{ComputerKey, MemberComputer, Millis};
 
 use crate::{
     ChangeKind,
@@ -156,11 +156,25 @@ impl SignIns {
             computer: lane.name.clone(),
             only_here: held.this_computer_only,
             what: self.what(lane, held),
-            standing: standing(lane, held),
+            standing: self.standing(lane, held),
             fix: fix(held),
             plan: plan(held).filter(|_| held.copy.is_none()),
             change: self.changing(lane, &TapKey::Row(place.clone())),
             place,
+        }
+    }
+
+    fn standing(&self, lane: &Lane, row: &Held) -> Standing {
+        let Some(moving) = &row.moving else {
+            return standing(lane, row);
+        };
+        Standing::Moving {
+            to: moving.to.as_ref().map(|id| {
+                let pairing = self.lanes.iter().find(|lane| lane.vault() == Some(id));
+                let pairing = pairing.map(|lane| (lane.name.key.clone(), lane.name.name.clone()));
+                MemberComputer::resolve(id.clone(), pairing, &self.account_members)
+            }),
+            since_ms: moving.since_ms,
         }
     }
 
@@ -215,14 +229,15 @@ impl SignIns {
         let place = place(lane, row);
         let held = &row.held;
         let own = held.copy.is_none();
-        let lets = |kind| own && lane.lets_change(kind);
+        let can_edit = own && held.moving.is_none();
+        let lets = |kind| can_edit && lane.lets_change(kind);
         let withdrawn = is_withdrawn(held, lane);
         let provider = held.provider.as_deref();
         let has_plans = provider.is_some_and(|provider| lane.book.draft(provider).is_some());
         let has_prices = lane.computer.offers.as_ref().is_some_and(|its| its.prices);
         let versions = held.choices().len();
         let is_busy = self.is_busy(&TapKey::Row(place.clone()), &place);
-        let can_change = own && lane.is_fresh() && !row.is_doubled && !is_busy;
+        let can_change = can_edit && lane.is_fresh() && !row.is_doubled && !is_busy;
         let condition = held.open_condition();
         let kept_on = self.kept_on(&place.computer, held);
         let ends_a_copy = |kind| matches!(kind, ChangeKind::Delete | ChangeKind::KeepOnlyHere);
@@ -239,7 +254,7 @@ impl SignIns {
             account: held.account.clone(),
             signed_in_as: account.flatten(),
             only_here: held.this_computer_only,
-            standing: standing(lane, held),
+            standing: self.standing(lane, held),
             fix: fix(held),
             link: condition.filter(|_| own).and_then(|one| one.link.clone()),
             plan: plan(held).filter(|_| own),
@@ -382,7 +397,7 @@ fn standing(lane: &Lane, row: &Held) -> Standing {
 
 fn fix(row: &Held) -> Option<Fix> {
     match row.state {
-        _ if row.copy.is_some() => None,
+        _ if row.copy.is_some() || row.moving.is_some() => None,
         State::NeedsSignIn => Some(Fix::SignInAgain),
         State::KeyRefused => Some(Fix::ReplaceKey),
         _ => None,

@@ -452,8 +452,7 @@ impl Model {
             Ok(shape) => self.types[id].shape = shape,
             Err(trouble) => {
                 let file = found.file.display();
-                self.troubles
-                    .push(format!("{path} in rust/{file}: {trouble}"));
+                self.troubles.push(format!("{path} in {file}: {trouble}"));
             }
         }
         Ok(id)
@@ -480,7 +479,7 @@ impl Model {
                 let field = &fields.unnamed[0];
                 if !is_public(&field.vis) {
                     return Err(format!(
-                        "what it holds is hidden. A number needs `pub` in front of it in rust/{}. A text needs `pub fn as_str(&self) -> &str` \
+                        "what it holds is hidden. A number needs `pub` in front of it in {}. A text needs `pub fn as_str(&self) -> &str` \
                          and, if it comes up, `impl From<&str>`. Anything else needs a line in the choices",
                         found.file.display()
                     ));
@@ -642,7 +641,7 @@ impl Model {
                 Err(trouble) => {
                     let file = found.file.display();
                     self.troubles
-                        .push(format!("{its_path} in rust/{file}: {trouble}"));
+                        .push(format!("{its_path} in {file}: {trouble}"));
                     continue;
                 }
             };

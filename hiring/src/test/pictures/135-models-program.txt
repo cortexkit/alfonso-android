@@ -1,23 +1,23 @@
 button “Back”  14,38 44x44
 heading “Hire a Fonso”  131.3,50 97x19.7
     131.3,50 97x19.7 Hire a Fonso
-heading “Persona”  22,88 48.3x9
-    22,79 48.3x18 Persona
-button “SWE head, Built in.”  16,102 328x63
-    32,114 72.3x21 SWE head
-    32,135 42.7x18 Built in.
-text “Made of, 24 capabilities, 3 flows, 2 skills”  16,165 328x63
-    32,177 59x21 Made of
-    32,198 176.7x18 24 capabilities, 3 flows, 2 skills
-heading “Runs on”  22,240 47.7x18
-    22,240 47.7x18 Runs on
-button “Runner, Model Runner”  16,263 328x63
-    32,275 41.3x18 Runner
-    32,293 101x21 Model Runner
-text “Model”  16,326 328x50
-    32,340.7 45x21 Model
-text “Needs Claude Code, which isn’t on studio.”  24,388 241x18
-    24,388 241x18 Needs Claude Code, which isn’t on studio.
+heading “Persona”  22,99 48.3x18
+    22,99 48.3x18 Persona
+button “SWE head, Built in.”  16,122 328x63
+    32,134 72.3x21 SWE head
+    32,155 42.7x18 Built in.
+text “Made of, 24 capabilities, 3 flows, 2 skills”  16,185 328x63
+    32,197 59x21 Made of
+    32,218 176.7x18 24 capabilities, 3 flows, 2 skills
+heading “Runs on”  22,260 47.7x18
+    22,260 47.7x18 Runs on
+button “Runner, Model Runner”  16,283 328x63
+    32,295 41.3x18 Runner
+    32,313 101x21 Model Runner
+text “Needs OpenCode 2, which isn’t on studio.”  32,346 208.7x62
+    32,358 208.7x38 in 2 lines Needs OpenCode 2, which isn’t on studio.
+button “Install…, Needs OpenCode 2, which isn’t on studio., Install…”  252.7,360 75.3x34
+    265.7,369 49.3x16.3 Install…
 text “Only models Model Runner can run are listed.”  24,420 261.7x18
     24,420 261.7x18 Only models Model Runner can run are listed.
 heading “Avatar”  22,452 38x18

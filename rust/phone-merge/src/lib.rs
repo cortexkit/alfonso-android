@@ -25,6 +25,7 @@ mod changes;
 mod dock;
 mod ids;
 mod known;
+mod member;
 mod memory;
 mod merge;
 mod place;
@@ -43,6 +44,7 @@ pub use known::{
     Approval, BoardState, Carried, Computer, Directory, Known, Millis, NameRow, Now, Place,
     PlaceStatus, Question, Read, Room, RunRow,
 };
+pub use member::{AccountMembers, MemberComputer};
 pub use memory::{Memory, SavedHolder, SavedMemory, SavedQuestionsRead, SavedRoom};
 #[doc(hidden)]
 pub use merge::merge_counting_work;

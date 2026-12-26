@@ -103,6 +103,11 @@ object DetailsWords {
     }
 
     /** How a piece of work stands. */
+    fun doing(row: WorkRow, now: Long, clock: Clock): Timed =
+        failure(row.failure?.text)?.always() ?: doing(row.doing, now, clock)
+
+    internal fun failure(reason: String?): Sentence? = quoted(reason)?.let { say(R.string.how_failed_with_reason, it) }
+
     fun doing(doing: Doing, now: Long, clock: Clock): Timed = when (doing) {
         Doing.Running -> say(R.string.details_running).always()
         Doing.WaitsForAnswer -> say(R.string.doing_waits_answer).always()

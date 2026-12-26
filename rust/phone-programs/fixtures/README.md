@@ -1,13 +1,14 @@
 # Recorded answers about programs
 
-Unchanged copies of three sets of Third-Party Harnesses (the repository `thalamus` at `8eeef9cb5e`, folder
+Unchanged copies of four sets of Third-Party Harnesses (the repository `thalamus` at `8eeef9cb5e`, folder
 `crates/thalamus-harness-module/test-vectors/`), under the same names. The service has made them with its real handlers. The
 programs, paths and sign-ins in them are the recorder's own, and no real person's computer is in them. The README in each folder
 says what every file is about, and is a part of the contract.
 
 | Folder | What is in it |
 |---|---|
-| `thalamus-harness-install-v1.5` | status, installs and refusals, including the person's own Pi or OpenCode 2 and a computer with only OpenCode 1 |
+| `thalamus-harness-install-v1.6` | status, installs and refusals, including the person's own Pi or OpenCode 2, a computer with only OpenCode 1, and what stops a download |
+| `thalamus-harness-switched-off-v1` | the rows of a program that the person has switched off in the computer's settings |
 | `thalamus-harness-install-phone-v1.1` | the same as a paired phone gets it, with the person's no and a check that couldn't be done |
 | `thalamus-harness-not-installed-v1.1` | what is refused while a program is missing or broken, and which name the refusal has for it |
 

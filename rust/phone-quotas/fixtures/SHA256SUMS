@@ -17,6 +17,8 @@ ae0647c65194dfc93afb4599e44d2c4fa406c5dcaa67d7d1e01f94a3470299d3  quota-wire-v4/
 c8657482a5c4937c9cc8d0cf232eae3768a46f2584f27d9de55a909f3efa3866  quota-wire-v5/README.md
 cf9ede61d5997b7ec18dd7baadaf7606a57fb420a0642a2e995df615ace1353d  quota-wire-v5/usage-get-unknown-charge.json
 60afd9136491f09ad4d5e750c228d0c2d00a9331b3252cdd09002c0a6471a34e  quota-wire-v5/usage-get-unmetered.json
+b1391ce284b7c5fd494ed24e5b1de9578048b12b6f63684b1df9d190e8e1a634  quota-wire-v6/README.md
+d903a4027f2eaa534e976540e8c3cb52c888a21087883f039fb03405906dfb5e  quota-wire-v6/usage-get-two-keys.json
 eb0affb787221a67ce89c99fde692c2acf1e2c3c2097e20cb5fc4b3de16fdf2a  saved-reset-v1/README.md
 ad32cae3f72b9102ed5e533f5712bc9732a25dbe6ee13cda8404cf6446dbdbca  saved-reset-v1/usage-get-by-hand.json
 7319691fd6c540032e58b892f7b11903fba1d9729e35da5db70092f290ebd1c1  saved-reset-v1/usage-get-each-its-own.json

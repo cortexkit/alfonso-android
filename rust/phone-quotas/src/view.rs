@@ -52,7 +52,9 @@ impl Quotas {
             PageState::NotOffered {
                 computers: computers.collect(),
             }
-        } else if (lanes.iter()).any(|lane| lane.reading.is_none() && !lane.offers_nothing()) {
+        } else if (lanes.iter()).any(|lane| {
+            (lane.reading.is_none() && !lane.offers_nothing()) || lane.knows_nothing_yet()
+        }) {
             PageState::NotRead
         } else {
             PageState::Nothing
@@ -156,8 +158,9 @@ impl Quotas {
             return Age::NoReading(why);
         }
         let now = self.now.steady;
-        let is_read =
-            (self.lane(&account.from)).is_some_and(|lane| !lane.has_failed && !lane.is_away(now));
+        let is_read = (self.lane(&account.from)).is_some_and(|lane| {
+            !lane.has_failed && !lane.is_away(now) && !lane.has_kept(&account.key)
+        });
         match is_read {
             true => Age::Fresh,
             false => Age::Old { read_at },

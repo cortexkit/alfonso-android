@@ -229,7 +229,7 @@ pub fn files(model: &Model) -> BTreeMap<String, String> {
         let folder = package
             .map(|package| format!("{package}/"))
             .unwrap_or_default();
-        let mut text = crate::MADE_BY.replace("{from}", &format!("rust/{file}"));
+        let mut text = crate::MADE_BY.replace("{from}", &file);
         let _ = write!(text, "package {}\n\n", package_name(package));
         for import in &scope.imports {
             let _ = writeln!(text, "import {import}");
@@ -247,15 +247,15 @@ pub fn files(model: &Model) -> BTreeMap<String, String> {
     files
 }
 
-/// `phone-views/src/home.rs` becomes `ViewsHome`.
+/// `rust/phone-views/src/home.rs` becomes `ViewsHome`. What stands before the crate's own folder doesn't count, so the file keeps its name when
+/// the crate moves into another repository.
 fn file_name(file: &str) -> String {
-    let parts: Vec<&str> = file
-        .trim_end_matches(".rs")
-        .split('/')
-        .filter(|part| *part != "src" && *part != "lib" && *part != "mod")
-        .collect();
-    let words = parts
+    let parts: Vec<&str> = file.trim_end_matches(".rs").split('/').collect();
+    let source = parts.iter().position(|part| *part == "src");
+    let from = source.map_or(0, |at| at.saturating_sub(1));
+    let words = parts[from..]
         .iter()
+        .filter(|part| !["src", "lib", "mod"].contains(part))
         .flat_map(|part| part.split(['-', '_']))
         .filter(|word| *word != "phone");
     words.map(crate::schema::large).collect()

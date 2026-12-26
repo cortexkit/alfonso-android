@@ -173,7 +173,7 @@ pub fn bring(there: &[Kept], brought: Vec<Brought>, now: Now) -> Vec<Kept> {
         let can_go = keeps_its_id && message.can_go();
         let stand = Stand::Live(Box::new(message.into_live(can_go, place, now)));
         place = place.saturating_add(1);
-        new.extend(record::write(&stand).map(|record| Kept { id, record }));
+        new.extend(record::write(&stand, now).map(|record| Kept { id, record }));
     }
     new
 }

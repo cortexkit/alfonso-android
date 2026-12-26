@@ -40,7 +40,7 @@ impl Turn {
 
     /// Whether something that is waited for hasn't come in time.
     ///
-    /// Android can stop the app for a minute, and then the answer is in the queue together with the return of the person. So
+    /// the device can stop the app for a minute, and then the answer is in the queue together with the return of the person. So
     /// only a [`Tick`](crate::Event::Tick), which comes last, ends the wait for an answer.
     pub fn is_overdue(&mut self, until: Millis) -> bool {
         if !self.has_come(until) {
@@ -69,7 +69,7 @@ impl Turn {
     /// A number that was never used before. Readings, checks, signatures, answers and versions all count together, so two of them never
     /// have the same number, and a mix-up shows.
     pub fn number(&mut self) -> u64 {
-        self.last_number += 1;
+        self.last_number = self.last_number.wrapping_add(1);
         self.last_number
     }
 }

@@ -92,7 +92,7 @@ class RoomInFrame internal constructor(private val bar: IntState, internal val t
 @Composable
 fun FrameOfFonso(
     name: Words?, color: Int?, start: @Composable () -> Unit, end: @Composable () -> Unit, foot: (@Composable () -> Unit)?, footHeight: Dp,
-    isAway: () -> Float = STAYS, content: @Composable (RoomInFrame) -> Unit,
+    isAway: () -> Float = STAYS, hasBar: Boolean = true, content: @Composable (RoomInFrame) -> Unit,
 ) {
     val look = LocalLook.current
     val paper = look.colors.paper
@@ -125,7 +125,7 @@ fun FrameOfFonso(
                     isTraversalGroup = true
                     traversalIndex = -1f
                 }.then(leaves).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top)).then(beside),
-            ) { CompositionLocalProvider(LocalDensity provides barDensity()) { InBar(start, { if (name != null) Pill(name) }, end) } }
+            ) { if (hasBar) CompositionLocalProvider(LocalDensity provides barDensity()) { InBar(start, { if (name != null) Pill(name) }, end) } }
             Box(Modifier.semantics { isTraversalGroup = true }) { content(room) }
             Box(
                 Modifier.semantics {

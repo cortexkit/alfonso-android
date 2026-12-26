@@ -25,15 +25,15 @@ import org.junit.Test
 class SavedLoginTest {
     private val tally = Named("agent_tally", "Tally", "this phone", needsId = false)
 
-    private fun request(to: Destination, name: String) = Request(
-        "r1", Use(Wants.Secret(name, "1", to), Asker(tally, Part.Itself, "chats", "H", 1), workers = false, Vault("fed-computer:1", "studio"), null, emptyList(), 1), null,
+    private fun request(to: Destination, name: String, signsIn: Boolean = false) = Request(
+        "r1", Use(Wants.Secret(name, "1", to), signsIn, Asker(tally, Part.Itself, "chats", "H", 1), workers = false, Vault("fed-computer:1", "studio"), null, emptyList(), 1), null,
     )
 
     private fun title(facts: Facts) = Finished.text(SignedWords.title(facts, ComputerName("studio", null)))
     private fun asked(vararg sites: String, name: String = "harbour") = title(Facts.SecretUse(SecretUse(listOf(request(Destination.Login(sites.asList()), name)))))
 
     private fun permission(to: Destination?, decision: Decision = Decision.Use, kind: SubjectKind = SubjectKind.Secret, count: Int = 1): String {
-        val row = Row(Holder.Fonso(tally, null), Subject(kind, Named("s1", "harbour", "vault", needsId = false), to), null, emptyList(), emptyList())
+        val row = Row(Holder.Fonso(tally, null), Subject(kind, Named("s1", "harbour", "vault", needsId = false), to), null, emptyList(), signsIn = false, emptyList())
         val permission = Permission("claustrum", decision, List(count) { row }, emptyList(), emptyList(), emptyList(), null)
         return title(Facts.Permission(permission))
     }
@@ -62,6 +62,14 @@ class SavedLoginTest {
         val typed = "The Fonso never sees the password. The computer types it into the sign-in form."
         assertEquals(typed, below(login))
         assertEquals(typed, below(login, login))
+        val pressing = request(Destination.Login(listOf("https://example.com")), "harbour", signsIn = true)
+        val pressed = "The Fonso never sees the password. The computer types it into the sign-in form and presses the sign-in button."
+        assertEquals(pressed, below(pressing))
+        assertEquals(pressed, below(pressing, pressing))
+        assertEquals("one of two, which says so itself", typed, below(pressing, login))
+        val both = SecretUse(listOf(pressing, login))
+        assertEquals(listOf("Also presses the sign-in button", null), both.requests.map { one -> SignedWords.presses(one.says!!, both)?.let(Finished::text) })
+        assertEquals(null, SignedWords.presses(pressing.says!!, SecretUse(listOf(pressing))))
         assertEquals("The Fonso never sees the secret. The computer adds it to the Fonso’s requests.", below(key))
         assertEquals("The Fonso never sees them. The computer adds them to the Fonso’s requests.", below(key, key))
         assertEquals("The Fonso never sees these secrets.", below(login, key))

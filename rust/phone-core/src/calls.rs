@@ -24,12 +24,12 @@ pub struct Call {
     pub params: String,
 }
 
-/// Without the parameters if they have a signature or the challenge of a text in them: with it they are a permission. Those of a call with
-/// a Fonso hold what was said, and addresses.
+/// Without the parameters of sealed answers, signatures or text challenges. Those of a call with a Fonso hold what was said, and addresses.
 impl std::fmt::Debug for Call {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         let secrets = ["signature_b64url", "previewChallenge"];
         let is_secret = self.operation.starts_with("realtime.")
+            || self.operation == "consent.answer" && self.params.contains("\"inputs\":")
             || secrets.iter().any(|name| self.params.contains(name));
         let params = if is_secret { "secret" } else { &self.params };
         f.debug_struct("Call")

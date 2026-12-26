@@ -1,6 +1,8 @@
 // Made by rust/phone-mirror from rust/phone-views/src/facts.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge
 
+import io.cortexkit.alfonso.bridge.approval.GlanceAsker
+import io.cortexkit.alfonso.bridge.approval.GlanceLine
 import io.cortexkit.alfonso.bridge.words.StyledText
 
 /** What a Fonso waits for that takes no turns. */
@@ -100,8 +102,13 @@ sealed interface Words {
     /** The question, or the title of an approval. */
     data class Text(val text: String) : Words
 
-    /** The approval is signed, and only the signed text may say what it's about. It isn't read here. */
-    data object Signed : Words
+    /** A typed approval headline, with its own source for the byline. */
+    data class Approval(
+        /** The main line. Nothing drawn from an unsigned part of a signed card can get here. */
+        val line: GlanceLine,
+        /** Who asks, as the card can safely say. */
+        val asker: GlanceAsker,
+    ) : Words
 
     /** It came without words, or this version of the app can't read it. */
     data object Missing : Words

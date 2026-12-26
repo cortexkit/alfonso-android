@@ -76,7 +76,7 @@ class CatalogWordsTest {
             PackageId("plugin", "@samira-k/tide-tables"), Kind.Plugin, null, io.cortexkit.alfonso.bridge.catalog.Title("Tide tables", null), null, null, null, Used.NotInstalled, null, 2, null, false,
         )
         assertEquals("Plugin · Reads 2 · Not installed", out.show("Row of a plugin", CatalogWords.rowDetail(plugin)))
-        assertEquals("Plugin · Reads 2 · Changes 0 · Not installed", Finished.text(CatalogWords.rowDetail(plugin.copy(changes = 0))!!))
+        assertEquals("Plugin · Reads 2 · Changes 0 · Not installed", out.show("Row of a plugin", CatalogWords.rowDetail(plugin.copy(changes = 0))))
 
         for (trouble in listOf<PublicTrouble?>(null, PublicTrouble.NoAnswer, PublicTrouble.Refused(503), PublicTrouble.Unreadable, PublicTrouble.Endless)) {
             for (partial in listOf(false, true)) {

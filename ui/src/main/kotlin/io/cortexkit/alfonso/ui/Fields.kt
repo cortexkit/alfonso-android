@@ -342,16 +342,17 @@ private fun Written(line: FieldLine, wrong: Words?, press: Press, isKept: Boolea
 fun SecretField(
     label: Words, onType: (typed: ByteArray) -> Unit, note: Words? = null, wrong: Words? = null, press: Press = Press.Yes, isFilled: Boolean? = null,
     isShown: Boolean = false, isKept: Boolean = false, onDone: (() -> Unit)? = null,
+    editor: SecretEditor? = null, hint: Words? = null,
 ) {
     NoScreenshots()
     // Another one for each text that was let go of, because a field remembers what stood in it to undo a change. Not saved, on purpose: Android writes
     // what is saved to the storage.
     var emptied by remember { mutableIntStateOf(0) }
-    val state = remember(emptied) { TextFieldState() }
+    val state = editor?.state ?: remember(emptied) { TextFieldState() }
     var isOpen by remember { mutableStateOf(isShown) }
     val touches = remember { MutableInteractionSource() }
     val isWriting by touches.collectIsFocusedAsState()
-    TellsBytes(state, isFilled, onType) { emptied++ }
+    TellsBytes(state, if (editor == null) isFilled else null, onType) { emptied++ }
     val unkept = LocalUnkept.current
     if (unkept != null) {
         val key = remember { Any() }
@@ -377,7 +378,7 @@ fun SecretField(
         // Whether the last letter is seen for a moment is one of Android's own settings.
         textObfuscationMode = if (isOpen) TextObfuscationMode.Visible else TextObfuscationMode.System,
         decorator = { inner ->
-            Around(label, note, wrong, null, isWriting, end = {
+            Around(label, note, wrong, hint?.takeIf { state.text.isEmpty() }, isWriting, end = {
                 val name = say(if (isOpen) R.string.field_hide else R.string.field_show)
                 Box(Modifier.semantics { contentDescription = name.said }.roomForFinger().pressed(Press.Yes, 12.dp) { isOpen = !isOpen }, Alignment.Center) {
                     Drawn(if (isOpen) Sign.EyeOff else Sign.Eye, 20.dp, look.soft)
@@ -385,6 +386,23 @@ fun SecretField(
             }, inner)
         },
     )
+}
+
+/** An editor owned by one open field. It can supply bytes for one press without keeping a second copy of the value. */
+class SecretEditor {
+    internal val state = TextFieldState()
+
+    val isEmpty: Boolean get() = state.text.isEmpty()
+
+    /** The caller must pass the bytes on synchronously, because they're wiped before this returns. */
+    fun withBytes(use: (ByteArray) -> Unit) {
+        val bytes = utf8(state.text)
+        try {
+            use(bytes)
+        } finally {
+            bytes.fill(0)
+        }
+    }
 }
 
 /**
@@ -514,9 +532,9 @@ fun DigitsField(
  * @param beside another choice for the same list: a high [Picker]. It stands below the field when it would leave too little of it.
  */
 @Composable
-fun SearchField(hint: Words, text: String, onType: (String) -> Unit, longest: Int = Int.MAX_VALUE, beside: (@Composable () -> Unit)? = null) {
-    if (beside == null) return Box(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp)) { Searching(hint, text, onType, longest) }
-    Layout({ Box { Searching(hint, text, onType, longest) }; Box { beside() } }, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp).fillMaxWidth()) { (field, choice), constraints ->
+fun SearchField(hint: Words, text: String, onType: (String) -> Unit, longest: Int = Int.MAX_VALUE, isFirst: Boolean = false, beside: (@Composable () -> Unit)? = null) {
+    if (beside == null) return Box(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp)) { Searching(hint, text, onType, longest, isFirst) }
+    Layout({ Box { Searching(hint, text, onType, longest, isFirst) }; Box { beside() } }, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp).fillMaxWidth()) { (field, choice), constraints ->
         val whole = constraints.maxWidth
         val gap = 8.dp.roundToPx()
         val loose = Constraints(maxWidth = whole)
@@ -533,15 +551,16 @@ fun SearchField(hint: Words, text: String, onType: (String) -> Unit, longest: In
 }
 
 @Composable
-internal fun Searching(hint: Words, text: String, onType: (String) -> Unit, longest: Int) {
+internal fun Searching(hint: Words, text: String, onType: (String) -> Unit, longest: Int, isFirst: Boolean = false) {
     val state = rememberTextFieldState(text)
     val touches = remember { MutableInteractionSource() }
     val isWriting by touches.collectIsFocusedAsState()
     Follows(state, text, isWriting, onType)
     val look = colors
+    val first = if (isFirst) Modifier.comesFirst(true) else Modifier
     BasicTextField(
         state,
-        Modifier.fillMaxWidth(),
+        Modifier.fillMaxWidth().then(first),
         inputTransformation = if (longest == Int.MAX_VALUE) null else InputTransformation {
             val typed = asCharSequence()
             if (typed.length > longest && Character.codePointCount(typed, 0, typed.length) > longest) replace(Character.offsetByCodePoints(typed, 0, longest), typed.length, "")

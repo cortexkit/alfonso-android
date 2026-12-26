@@ -6,8 +6,8 @@ use phone_approval::{
     Offer, Opening, Page, ReadId, Reading, RowsId, SecondKey, State, Tap,
 };
 use phone_signed::OwnFonso;
-use phone_wire::Json;
 use serde_json::{Value, json};
+use service_answers::Json;
 
 use crate::signed_support::HERE;
 
@@ -32,7 +32,7 @@ pub fn bytes(value: &Value) -> Vec<u8> {
 
 /// A recorded file.
 pub fn sample(path: &str) -> Value {
-    let path = format!("{}/fixtures/{path}", env!("CARGO_MANIFEST_DIR"));
+    let path = format!("{}/{path}", crate::APPROVAL_FIXTURES);
     let text = std::fs::read(&path).unwrap_or_else(|error| panic!("{path}: {error}"));
     serde_json::from_slice(&text).expect("a sample is JSON")
 }

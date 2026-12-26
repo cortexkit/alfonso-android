@@ -1,4 +1,4 @@
-// Made by rust/phone-mirror from rust/phone-core/src/lib.rs. To change it, change the type there and run scripts/mirror.sh.
+// Made by rust/phone-mirror from phone-core/src/lib.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge
 
 /** From where to where, in letters. */

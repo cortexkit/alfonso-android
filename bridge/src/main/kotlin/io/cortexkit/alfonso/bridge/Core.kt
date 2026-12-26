@@ -261,6 +261,9 @@ class Core internal constructor(
 
     /** What was said about alerts since the last core has begun to open. It's newer than what that one asked for. */
     private var alertsMeanwhile: AlertsAre? = null
+
+    /** How the pages fit into the window, as the app has said it last. The window stays when a core ends, so the next one has to hear it from here. */
+    private var layout: Kind.Layout? = null
     private val kept = KeptCommands()
 
     /** How often the screens have given a command. */
@@ -320,6 +323,7 @@ class Core internal constructor(
         val replaced = synchronized(lock) {
             val forCore = if (kind is Kind.Feature) Kind.Feature(features.forCore(id, kind.what, pages::leave)) else kind
             val sent = Sent(Command(id, again = false, computer, seen?.revision, forCore), then)
+            if (kind is Kind.Layout) layout = kind
             if (kind is Kind.Show) isShown(kind.view, null)
             if (kind is Kind.Open) isShown(kind.page.view, kind.page)
             // The core shows the page of the Fonso that comes into the middle of the dock.
@@ -764,7 +768,8 @@ class Core internal constructor(
             (alertsMeanwhile ?: display.alerts)?.let { tell(Signal.Alerts(it)) }
             signalsMeanwhile.forEach(::pass)
             signalsMeanwhile.clear()
-            for (kind in atOpening.commandsAfterTheFirst()) give(Sent(Command(newId(), again = false, null, null, kind)) {})
+            // Before the pages, because it decides which of them are up to date together.
+            for (kind in listOfNotNull(layout) + atOpening.commandsAfterTheFirst()) give(Sent(Command(newId(), again = false, null, null, kind)) {})
             for ((id, what) in features.forTheNextCore(::newId)) give(Sent(Command(id, again = false, null, null, Kind.Feature(what))) {})
             val toldAnew = kept.endWhatIsToldAnew()
             val refused = if (core > 1) kept.endWithTheirCore() else emptyList()

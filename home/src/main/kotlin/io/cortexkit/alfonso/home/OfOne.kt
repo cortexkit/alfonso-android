@@ -23,6 +23,7 @@ import io.cortexkit.alfonso.bridge.artifacts.Page
 import io.cortexkit.alfonso.ui.Note
 import io.cortexkit.alfonso.ui.PageScope
 import io.cortexkit.alfonso.ui.Says
+import io.cortexkit.alfonso.ui.LocalWindowLayout
 import io.cortexkit.alfonso.ui.SaysNote
 import io.cortexkit.alfonso.ui.Sign
 import io.cortexkit.alfonso.ui.SignedNote
@@ -30,6 +31,7 @@ import io.cortexkit.alfonso.ui.Standing
 import io.cortexkit.alfonso.ui.Stands
 import io.cortexkit.alfonso.ui.StandsRow
 import io.cortexkit.alfonso.ui.Tabs
+import io.cortexkit.alfonso.ui.WindowLayout
 import io.cortexkit.alfonso.ui.TextLink
 import io.cortexkit.alfonso.ui.Told
 import io.cortexkit.alfonso.ui.Tone
@@ -82,7 +84,7 @@ private fun TheTabs(lanes: Int?, beside: TabBeside) {
     Column(Modifier.padding(top = 10.dp, bottom = if (beside.isOn) 0.dp else 8.dp)) {
         Tabs(
             names.zip(figures) { name, figure -> if (figure == null) name else name.saidAs(name + figure) }, if (beside.isOn) 1 else 0, { beside.turns(it == 1) },
-            figures = figures,
+            figures = figures, headingAt = 0.takeIf { LocalWindowLayout.current is WindowLayout.Desk },
         )
     }
 }
@@ -127,7 +129,7 @@ internal fun LowHead(row: HomeRow) {
 }
 
 /** The color of the dot before the words that say where a Fonso stands. */
-private val Stand.dot: Stands get() = when (this) {
+internal val Stand.dot: Stands get() = when (this) {
     Stand.Working -> Stands.Well
     is Stand.Idle, Stand.Blocked, is Stand.SwitchingTo, is Stand.MovingTo -> Stands.Idle
     is Stand.Held -> when (why) {

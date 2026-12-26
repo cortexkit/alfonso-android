@@ -248,3 +248,13 @@ fn what_the_card_chooses_is_chosen_at_first() {
     let phone = Phone::with(&wrong);
     assert_eq!(phone.page().only_decline, Some(OnlyDecline::NotReadable));
 }
+
+#[test]
+fn everything_that_the_reader_of_signed_cards_knows_is_declared() {
+    for feature in phone_signed::SIGNED_CARD_FEATURES {
+        assert!(
+            phone_approval::CLIENT_FEATURES.contains(feature),
+            "{feature}"
+        );
+    }
+}

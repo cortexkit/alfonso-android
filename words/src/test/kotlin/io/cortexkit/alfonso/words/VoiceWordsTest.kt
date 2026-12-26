@@ -60,6 +60,7 @@ class VoiceWordsTest {
             Strip.Stopped(id, Stopped.CutOff),
             Strip.Stopped(id, Stopped.AppEnded),
             Strip.Failed(id, Failure(Why.NothingSaid, null)),
+            Strip.Failed(id, Failure(Why.Refused, "routing_not_ready")),
         )
         strips.forEach { strip ->
             out.show("Strip text $strip", VoiceWords.stripText(strip, studio))
@@ -129,5 +130,14 @@ class VoiceWordsTest {
         assertEquals("2 voice messages that aren’t text yet", Finished.text(AppWords.lostRecordings(2)!!))
 
         out.write("voice-story", "voice_", "leave_recordings")
+    }
+
+    @Test
+    fun `a voice routing refusal gives the same retry explanation on screen and in TalkBack`() {
+        val strip = Strip.Failed(id, Failure(Why.Refused, "routing_not_ready"))
+        val explanation = "Your computer isn’t ready yet. Try again in a moment."
+        assertEquals(explanation, Finished.text(VoiceWords.stripText(strip)!!))
+        assertEquals(explanation, Finished.text(VoiceWords.stripSpoken(strip, now)!!.words))
+        assertEquals("Try again", Finished.text(VoiceWords.primaryButton(strip, Offers(true, null))!!))
     }
 }

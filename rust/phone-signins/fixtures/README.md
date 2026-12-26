@@ -9,6 +9,7 @@ those of its tags, and its own folders have a README that says how each file is 
 
 | Folder | What is in it |
 |---|---|
+| `login-move-v1` | the next vault's `connectors.list` row for a sign-in on its way to another computer |
 | `manage-phone-v1` | the list as a phone gets it, and each of eight changes with every answer that there is |
 | `manage-this-computer-only-v1` | keeping a key on one computer and sharing it again, with every answer that there is. The other half of the file is the same for a secret, and `phone-secrets` has it |
 | `connectors-v2.1` | two lists: all kinds of keys and accounts, and keys in several groups |

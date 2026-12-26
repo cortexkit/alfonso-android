@@ -23,7 +23,9 @@ dependencies {
 tasks.withType<Test>().configureEach {
     val library: FileCollection = files(rustFolder)
     val crates = rootProject.layout.projectDirectory.dir("rust")
-    val cards = listOf("phone-approval/fixtures", "phone-signed/fixtures", "phone-demo/world").map { crates.dir(it) }
+    // This crate comes from the repository of the shared rules, and only Cargo knows where it has put it.
+    val signed = providers.exec { commandLine(rootProject.file("scripts/crate-folder.sh").path, "phone-signed") }.standardOutput.asText
+    val cards = files(crates.dir("phone-approval/fixtures"), signed.map { "${it.trim()}/fixtures" }, crates.dir("phone-demo/world"))
     inputs.files(library).withPropertyName("rust").withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.files(cards).withPropertyName("cards").withPathSensitivity(PathSensitivity.RELATIVE)
     jvmArgumentProviders.add { listOf("-Djava.library.path=${library.singleFile}", "-Dalfonso.cards=${cards.joinToString(File.pathSeparator)}") }

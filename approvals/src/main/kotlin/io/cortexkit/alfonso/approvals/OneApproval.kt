@@ -35,11 +35,16 @@ fun OneApproval(
     val page = last[0]
     val now by rememberUpdatedState(newest)
     if (page == null) Page(null, { goes(ToApproval.Close) }, say(R.string.page_close), isOver = true, hasCome = false) {}
-    else ApprovalScreen(
-        page.page, page.text, page.face, means, faces,
-        // What was only kept takes no tap. A new core counts its pages from the beginning, so the number of this one can be that of another card there.
-        { what -> if (now?.isSameAs(page) == true) does(page.number, what) }, goes,
-    )
+    else key(page.number, page.core) {
+        val what = page.page.what
+        // A cached card can stand behind another screen, but its editor belongs only to the current opening.
+        val shown = if (what?.field != null && newest?.isSameAs(page) != true) page.page.copy(what = what.copy(field = null)) else page.page
+        ApprovalScreen(
+            shown, page.text, page.face, means, faces,
+            // A cached card takes no taps. When page numbering starts over, a different card can have the same number.
+            { input -> if (now?.isSameAs(page) == true) does(page.number, input) }, goes,
+        )
+    }
 }
 
 /** Whether both are from the same opening of the same card. */

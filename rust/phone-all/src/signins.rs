@@ -309,8 +309,16 @@ impl SignIns {
             }
         };
         let computers: Vec<Computer> = facts.computers.iter().map(computer).collect();
-        let mut is_new = computers != self.computers;
-        if is_new {
+        let computers_changed = computers != self.computers;
+        let members_changed = before
+            .as_ref()
+            .is_none_or(|before| before.account_members != facts.account_members);
+        if members_changed {
+            self.rules
+                .set_account_members(facts.account_members.clone());
+        }
+        let mut is_new = computers_changed || members_changed;
+        if computers_changed {
             self.computers.clone_from(&computers);
             let wanted = self.rules.set_computers(computers);
             orders.extend(self.does(wanted, facts, now));

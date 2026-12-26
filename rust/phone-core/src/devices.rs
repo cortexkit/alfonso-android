@@ -743,8 +743,7 @@ mod tests {
         let digits: String = challenge.iter().map(|byte| format!("{byte:02x}")).collect();
         assert_eq!(recorded["challenge"], digits);
         // The second key's stands in the recording of its own calls.
-        let recorded = include_str!("../../phone-wire/fixtures/tap-key-v1/cases.json");
-        let recorded: Value = serde_json::from_str(recorded).unwrap();
+        let recorded = phone_signed_fakes::sample("tap-key-v1/cases.json");
         let key = recorded["phone_static_key_hex"].as_str().unwrap();
         let challenge = tap_challenge_of(key).unwrap();
         let digits: String = challenge.iter().map(|byte| format!("{byte:02x}")).collect();

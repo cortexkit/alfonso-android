@@ -18,6 +18,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.context.PanelFills
 import io.cortexkit.alfonso.bridge.features.PanelPage
@@ -27,6 +28,8 @@ import io.cortexkit.alfonso.bridge.panel.ListIs
 import io.cortexkit.alfonso.bridge.panel.NotChanged
 import io.cortexkit.alfonso.bridge.panel.OnPanel
 import io.cortexkit.alfonso.bridge.panel.Row
+import io.cortexkit.alfonso.bridge.programs.ModelsWhy
+import io.cortexkit.alfonso.bridge.programs.Program
 import io.cortexkit.alfonso.bridge.setup.PlanRow
 import io.cortexkit.alfonso.ui.ButtonLook
 import io.cortexkit.alfonso.ui.FootPanel
@@ -46,6 +49,7 @@ import io.cortexkit.alfonso.ui.SmallChoice
 import io.cortexkit.alfonso.ui.Tone
 import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.say
+import io.cortexkit.alfonso.ui.things.ProgramModelLine
 import io.cortexkit.alfonso.ui.things.shown
 import io.cortexkit.alfonso.words.ContextWords
 import io.cortexkit.alfonso.words.PanelWords
@@ -74,6 +78,9 @@ sealed interface OnCreature {
 
     /** To everything that fills the context. */
     data object GoesToContext : OnCreature
+
+    /** Opens the sheet about installing or setting up a program on one computer, over the panel. */
+    data class OpensProgram(val computer: ComputerKey, val program: Program) : OnCreature
 }
 
 /** Its list of models is open. */
@@ -89,7 +96,7 @@ internal val CreaturePage.isList get() = model?.its?.list?.isOpen == true
 fun CreaturePanel(page: CreaturePage, ways: List<Way>, most: Long, to: To.AFonso, adds: (Way) -> Unit, does: (OnCreature) -> Unit) =
     FootPanel(if (page.isList) say(R.string.model_label) else say(fonsoName(to.name))) {
         val model = page.model
-        if (model != null && page.isList) Models(model.its.list, model.on) { does(OnCreature.WithModel(it)) }
+        if (model != null && page.isList) Models(model.its.list, model.on, { does(OnCreature.WithModel(it)) }) { computer, program -> does(OnCreature.OpensProgram(computer, program)) }
         else FootPanelPage {
             Head(model, to, does)
             page.plan?.let { PanelRow(Sign.Timer, say(R.string.setup_new_plan), say(SetupWords.planRow(it))) { does(OnCreature.GoesToPlan) } }
@@ -132,7 +139,7 @@ private fun Filled(fills: PanelFills, onTap: () -> Unit) {
 // ---- The list of models ----
 
 @Composable
-private fun ColumnScope.Models(list: io.cortexkit.alfonso.bridge.panel.List, computer: ComputerName?, does: (OnPanel) -> Unit) {
+private fun ColumnScope.Models(list: io.cortexkit.alfonso.bridge.panel.List, computer: ComputerName?, does: (OnPanel) -> Unit, opensProgram: (ComputerKey, Program) -> Unit) {
     var search by rememberSaveable { mutableStateOf("") }
     Column(Modifier.heightIn(max = HIGHEST)) {
         PanelTop(say(R.string.model_label), say(R.string.hire_back)) { does(OnPanel.ClosesList) }
@@ -140,16 +147,19 @@ private fun ColumnScope.Models(list: io.cortexkit.alfonso.bridge.panel.List, com
         val rows = list.rows
         val state = remember(rows.isEmpty()) { LazyListState(if (search.isBlank()) rows.indexOfFirst { it.isCurrent }.coerceAtLeast(0) else 0) }
         LaunchedEffect(search) { if (search.isNotBlank()) state.scrollToItem(0) }
-        val words = PanelWords.list(list.`is`, computer)
-        // With a search the panel keeps its height, whatever that finds: the field would move away from under the finger.
-        if (words == null) LazyColumn(Modifier.weight(1f, fill = search.isNotEmpty()), state) {
+        val programLine = ((list.`is` as? ListIs.NothingToChoose)?.empty?.why as? ModelsWhy.Program)?.line
+        val words = if (programLine != null) null else PanelWords.list(list.`is`, computer)
+        if (programLine != null) {
+            // Where the models would stand. The program's sheet opens over the panel, and once it is ready the list fills in here.
+            ProgramModelLine(programLine, computer, opensProgram)
+        } else if (words == null) LazyColumn(Modifier.weight(1f, fill = search.isNotEmpty()), state) {
             items(rows, { "${it.provider}/${it.model}" }) { Model(it, does) }
         } else Column(Modifier.weight(1f, fill = search.isNotEmpty()).padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 16.dp)) {
             Paragraph(say(words))
             if (list.`is` == ListIs.Failed) SmallButton(say(R.string.try_again), { does(OnPanel.TriesAgain) }, look = ButtonLook.Plain)
         }
         // Without a list there's nothing to search in.
-        if (words == null || list.`is` is ListIs.NothingFound) Box(Modifier.padding(top = 6.dp)) {
+        if (programLine == null && (words == null || list.`is` is ListIs.NothingFound)) Box(Modifier.padding(top = 6.dp)) {
             SearchField(say(R.string.panel_search), search, {
                 search = it
                 does(OnPanel.Searches(it))

@@ -52,5 +52,6 @@ internal fun Above(
     Destination.Arrived -> ArrivedPlace(core, navigator, facts?.accountAddress)
     is Destination.SearchInChat -> AtSearch(page, core, navigator)
     is Destination.FoundInChat -> AtFound(page, core, navigator)
+    is Destination.WorkTranscript -> AtWorkTranscript(page, core, navigator)
     is Destination.Document, is Destination.Notes -> AtDocument(page, core, navigator, facts, home, isGone = open.isGone(page))
 }

@@ -18,20 +18,20 @@ text “Why, in Tally’s words”  32,411 117x18
     32,411 117x18 Why, in Tally’s words
 text “The report needs a font that only your own folder has.”  32,433 296x46.3
     32,433 296x46.3 in 2 lines The report needs a font that only your own folder has.
-heading “From now on, FROM NOW ON”  22,521.3 105x18
-    22,521.3 105x18 FROM NOW ON
-text “/Users/mila/garden, Project”  16,547.3 328x50
-    32,562 51.3x21 Project
-    205.3,563 122.7x19 /Users/mila/garden
-text “/usr/bin/make, /opt/tools/bin/pandoc, Programs”  16,597.3 328x85
-    32,609.3 69.3x23 Programs
-    32,632.3 95.3x19 /usr/bin/make
-    32,651.3 154x19 /opt/tools/bin/pandoc
-text “/Users/mila/garden-spring, Also in this project’s other worktrees”  16,682.3 328x63
-    32,694.3 263.7x21 Also in this project’s other worktrees
-    32,715.3 153.3x18 /Users/mila/garden-spring
-text “These programs or folders have characters the phone can’t show, so they can’t be allowed from here.”  32,771.3 296x68
-    59,775.3 269x60 in 3 lines These programs or folders have characters the phone can’t show, so they can’t be allowed from here.
+heading “From now on, FROM NOW ON”  22,522.3 105x18
+    22,522.3 105x18 FROM NOW ON
+text “/Users/mila/garden, Project”  16,548.3 328x50
+    32,563 51.3x21 Project
+    205.3,564 122.7x19 /Users/mila/garden
+text “/usr/bin/make, /opt/tools/bin/pandoc, Programs”  16,598.3 328x85
+    32,610.3 69.3x23 Programs
+    32,633.3 95.3x19 /usr/bin/make
+    32,652.3 154x19 /opt/tools/bin/pandoc
+text “/Users/mila/garden-spring, Also in this project’s other worktrees”  16,683.3 328x63
+    32,695.3 263.7x21 Also in this project’s other worktrees
+    32,716.3 153.3x18 /Users/mila/garden-spring
+text “These programs or folders have characters the phone can’t show, so they can’t be allowed from here.”  32,772.3 296x68
+    59,776.3 269x60 in 3 lines These programs or folders have characters the phone can’t show, so they can’t be allowed from here.
 button “Run once, Verify it’s you to approve”  16,5835 328x63
     160.7,5846 67.3x21 Run once
     123.7,5869 141x18 Verify it’s you to approve

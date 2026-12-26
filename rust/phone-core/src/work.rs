@@ -34,7 +34,7 @@ use crate::features::Features;
 use crate::fields::Fields;
 use crate::joining::{AskedFor, Ending, Entrance, LeavingNow, SignedOut};
 use crate::kotlin::{
-    Answer, Ask, Batch, Command, Computers, Config, Content, End, Kind, Membership, Note,
+    Answer, Ask, Batch, Command, Computers, Config, Content, End, Kind, Layout, Membership, Note,
     PhoneNetwork, Question, QuestionNumber, Refused, Signal, View,
 };
 use crate::meeting::{Meeting, ToDo};
@@ -164,6 +164,7 @@ pub(crate) struct Work {
     /// Android calls the network metered, or hasn't said anything about it.
     is_metered: bool,
     pub(crate) view: View,
+    pub(crate) layout: Layout,
     /// Who has come into the middle of the dock since the last turn, and whether others went by before. Only the newest counts, and its
     /// page is made once, when nothing more waits to be read or when something else depends on it.
     pub(crate) in_the_middle: Option<(FonsoId, bool)>,
@@ -277,6 +278,7 @@ impl Work {
             network: config.network,
             is_metered: true,
             view: config.view,
+            layout: Layout::One,
             in_the_middle: None,
             open: config.open,
             page: AppPage::new(),
@@ -332,6 +334,12 @@ impl Work {
 
     /// Takes one message.
     pub fn take(&mut self, message: Message, now: Time) {
+        if let Message::Command(command, _) = &message
+            && let Kind::Layout(layout) = command.kind
+            && layout == self.layout
+        {
+            return;
+        }
         self.runs(now);
         if let Message::Command(command, _) = &message
             && let Kind::Dock(DockCommand::Passes(_)) = command.kind
@@ -586,6 +594,16 @@ impl Work {
                 self.features.are_offered(session.0, announced);
                 self.asks_late_for_secrets(session);
             }
+            Report::ServiceWords(session, words) => {
+                let wakes = self.features.service_words(session.0, &words);
+                if let (Some(meeting), Some(doing)) = (&self.meeting, &mut self.doing)
+                    && let Some((computer, _)) = meeting
+                        .paired_sessions()
+                        .find(|(_, known)| *known == Some(session))
+                {
+                    doing.knows_server_wake(computer, wakes, now.now());
+                }
+            }
             Report::Secrets(session, answer) => self.secrets_were_answered(session, answer, now),
             Report::Web(number, end) => self.features.has_fetched(number, end),
             // Only a call with Google's voices has something to send.
@@ -618,6 +636,15 @@ impl Work {
     pub(crate) fn carry(&mut self, now: Time) {
         while let (Some(meeting), Some(doing)) = (&mut self.meeting, &mut self.doing) {
             for fact in meeting.take_facts() {
+                if let crate::doing::Fact::SessionUp(number) = &fact
+                    && let Some(session) = meeting.session_of(*number)
+                {
+                    doing.knows_server_wake_on(
+                        *number,
+                        self.features.wakes_sleeping(session.0),
+                        now.now(),
+                    );
+                }
                 doing.hear(fact, now.now());
             }
             let wants = doing.wants();
@@ -967,7 +994,12 @@ impl Work {
             )
         };
         let shown = shown.filter(is_of_one);
-        ([ViewId::Home, ViewId::NeedsYou].into_iter().chain(shown)).collect()
+        let beside = self.meeting.as_ref().and_then(Meeting::board_beside_chat);
+        [ViewId::Home, ViewId::NeedsYou]
+            .into_iter()
+            .chain(shown)
+            .chain(beside.cloned().map(ViewId::Fonso))
+            .collect()
     }
 
     /// For tests.
@@ -1563,6 +1595,9 @@ impl Work {
                 self.outside.record.clone(),
                 now.now(),
             );
+            if self.layout.is_desk() {
+                meeting.changes_layout(true, None, now.now());
+            }
             if self.network.is_none() {
                 meeting.network(false, now.now());
             }

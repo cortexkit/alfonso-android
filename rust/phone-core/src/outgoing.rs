@@ -5,6 +5,7 @@ use std::collections::{BTreeSet, VecDeque};
 use phone_alerts::{Gone, Show};
 use phone_devices::Place;
 use phone_feature::{GoTo, Parcel};
+use phone_views::FonsoId;
 
 use crate::calling::CallOrder;
 use crate::kotlin::{Batch, Given, Question, QuestionNumber, Reply, View};
@@ -42,6 +43,7 @@ pub(crate) struct Outgoing {
     /// The app has lost these pages, so it can use nothing but a whole one.
     lost: BTreeSet<View>,
     shown: View,
+    beside_chat: Option<View>,
     /// The page of a feature that lies over it.
     on_top: Option<View>,
     last: Option<Rank>,
@@ -60,6 +62,7 @@ impl Outgoing {
             more: BTreeSet::new(),
             lost: BTreeSet::new(),
             shown,
+            beside_chat: None,
             on_top: None,
             last: None,
             in_a_row: 0,
@@ -70,7 +73,8 @@ impl Outgoing {
     /// The person looks at this page now. What waits of the filter, of another Fonso's page or of another room isn't needed any more: that page
     /// begins anew when it's shown again. Whoever sweeps past ten Fonsos on a slow phone would otherwise get ten pages to draw
     /// first, and whoever types a name into the search of the share sheet one for each letter.
-    pub fn show(&mut self, view: View) {
+    pub fn show(&mut self, view: View, beside: Option<FonsoId>) {
+        let beside = beside.map(View::Fonso);
         let is_of_one = |its: &View| {
             matches!(
                 its,
@@ -81,11 +85,13 @@ impl Outgoing {
                     | View::Share { .. }
             )
         };
-        let is_needed = |its: &View| !is_of_one(its) || *its == view;
+        let is_needed =
+            |its: &View| !is_of_one(its) || *its == view || beside.as_ref() == Some(its);
         self.batches.retain(|batch| is_needed(&batch.view));
         self.more.retain(is_needed);
         self.lost.retain(is_needed);
         self.shown = view;
+        self.beside_chat = beside;
     }
 
     /// This page of a feature lies uppermost now, or none does.
@@ -258,6 +264,8 @@ impl Outgoing {
             View::Bell | View::Account => Rank::NeedsPerson,
             View::App => Rank::InFront,
             view if *view == self.shown || self.on_top.as_ref() == Some(view) => Rank::InFront,
+            view if self.beside_chat.as_ref() == Some(view) => Rank::InFront,
+            View::Chat if self.beside_chat.is_some() => Rank::InFront,
             // They stand in the chat's message field.
             View::Commands if self.shown == View::Chat => Rank::InFront,
             // It lies over the page of the notes, and the document under it.
@@ -358,10 +366,32 @@ mod tests {
         queue.add(page(View::Bell));
         assert_eq!(order(&mut queue, |_| {}, 9), "ARFO");
         // The same two pages when the person looks at the other one.
-        queue.show(View::Rooms);
+        queue.show(View::Rooms, None);
         queue.add(page(View::Home));
         queue.add(page(View::Rooms));
         assert_eq!(order(&mut queue, |_| {}, 9), "OF");
+    }
+
+    #[test]
+    fn desk_board_and_chat_keep_their_rank_under_a_sheet() {
+        let id = FonsoId::from("ada");
+        let board = View::Fonso(id.clone());
+        let mut queue = Outgoing::new(board.clone());
+        queue.add(page(View::Home));
+        queue.add(page(board.clone()));
+        queue.show(View::Chat, Some(id.clone()));
+        queue.add(page(View::Chat));
+        queue.show(View::Bell, Some(id));
+        queue.add(page(View::Bell));
+        for expected in [View::Bell, board.clone(), View::Chat, View::Home] {
+            let Some((Given::Batch(batch), _)) = queue.take() else {
+                panic!("a queued page")
+            };
+            assert_eq!(batch.view, expected);
+        }
+        queue.add(page(board));
+        queue.show(View::Bell, None);
+        assert!(queue.is_empty());
     }
 
     #[test]
@@ -392,13 +422,13 @@ mod tests {
         queue.add(page(View::Home));
         queue.add(page(one("ada")));
         queue.lose(one("bo"));
-        queue.show(one("bo"));
+        queue.show(one("bo"), None);
         assert_eq!(queue.batches_waiting(), [View::Home]);
         queue.add(page(one("bo")));
         assert_eq!(queue.batches_waiting(), [View::Home], "it was lost");
         // Shown again, it begins anew, so nothing of before counts.
-        queue.show(View::Home);
-        queue.show(one("bo"));
+        queue.show(View::Home, None);
+        queue.show(one("bo"), None);
         queue.add(page(one("bo")));
         assert_eq!(queue.batches_waiting(), [View::Home, one("bo")]);
     }

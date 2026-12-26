@@ -121,6 +121,7 @@ class SignInWords(private val clock: Clock) {
 
     /** How it stands. In the pictures only a green point says that it works; the words are for somebody who listens. */
     fun standing(standing: Standing, name: String?): Sentence = when (standing) {
+        is Standing.Moving -> moving(standing)
         Standing.Works -> say(R.string.sign_in_works)
         Standing.SignedOut -> say(R.string.sign_in_signed_out)
         is Standing.Condition -> when (standing.reason) {
@@ -135,6 +136,8 @@ class SignInWords(private val clock: Clock) {
     }
 
     private fun called(name: String?): Filling = nameOf(name) ?: Filling.Name("…")
+
+    private fun moving(standing: Standing.Moving) = say(R.string.standing_moving, memberName(standing.to))
 
     // ---- One sign-in or key on its computer ----
 
@@ -154,6 +157,7 @@ class SignInWords(private val clock: Clock) {
 
     /** What its state means. Null when it works. */
     fun explained(details: Details): Sentence? = when (val standing = details.standing) {
+        is Standing.Moving -> moving(standing)
         Standing.Works -> null
         Standing.SignedOut -> say(R.string.sign_in_signed_out_note)
         is Standing.Condition -> when (standing.reason) {

@@ -196,6 +196,10 @@ impl Bench {
 
     /// The same after a start on which this was found, still without a session.
     pub fn with(found: Found) -> Self {
+        Self::with_record(found, Arc::new(|_| {}))
+    }
+
+    fn with_record(found: Found, record: crate::core::Record) -> Self {
         let now = Now {
             steady: 1_000_000,
             real: 1_800_000_000_000,
@@ -206,7 +210,7 @@ impl Bench {
             decimal_mark: DecimalMark::Point,
             files_folder: "/outgoing".into(),
             seed: 7,
-            record: Arc::new(|_| {}),
+            record,
             in_back: false,
         };
         let mut seen = Seen::default();

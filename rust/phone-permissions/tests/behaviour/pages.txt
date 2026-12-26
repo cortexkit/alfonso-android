@@ -28,6 +28,8 @@ Installed("key-guard") Some("Key Guard"): 2
     AllowAgain by prefrontal, Refused
     on studio:  Allowed
 
+== secret-sign-in-release-v1/samples.json
+
 == module-hooks-permission-v1/permissions-list-problem.json
 -- /reply
 Installed("key-guard") None: 1

@@ -1,0 +1,7 @@
+button “Juniper”  24,542 44x44
+text “Your computer isn’t ready yet. Try again in a moment.”, is said when it changes  92,498 188x40
+    92,498 188x40 in 2 lines Your computer isn’t ready yet. Try again in a moment.
+button “Discard”  137.3,552 67.7x20
+    147.3,552 47.7x20 Discard
+button “Try again”  205,545 85x34
+    218,554 59x16.3 Try again

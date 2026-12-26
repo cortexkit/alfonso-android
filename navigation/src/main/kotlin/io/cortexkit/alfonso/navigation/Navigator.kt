@@ -32,6 +32,7 @@ class Navigator(private val choose: (FonsoId) -> Unit) {
 
     /** Whether a page was opened since the start. Then the page from before the start comes too late. */
     private var hasMoved = false
+    private var desk: Boolean? = null
 
     /** How many alerts have led to the notices, see [AtNotices.visit]. */
     private var visits = 0
@@ -42,6 +43,19 @@ class Navigator(private val choose: (FonsoId) -> Unit) {
 
     /** One of the three pages of the home page. Everything above it closes. */
     fun show(pane: Pane) = goes(Where(pane))
+
+    /** The desk's home, without forgetting which page of the Fonso the phone showed. */
+    fun showAll() {
+        messageNow.value = null
+        goes(Where(pane = where.value.pane, isAll = true))
+    }
+
+    /** Called after restoring the previous place. Resizing changes back, not which page is open. */
+    fun laysOut(isDesk: Boolean) {
+        val isFirst = desk == null
+        desk = isDesk
+        if (isFirst && isDesk && !hasMoved) showAll()
+    }
 
     /** Opens the chosen Fonso's chat at the end, not at a message from a previous alert. */
     fun showChat(fonso: FonsoId) {
@@ -56,6 +70,11 @@ class Navigator(private val choose: (FonsoId) -> Unit) {
         show(Pane.Board)
     }
 
+    fun showDetails(fonso: FonsoId) {
+        choose(fonso)
+        show(Pane.Details)
+    }
+
     /**
      * Opens a page on top of what is there. A page that's open further below comes to the top by closing the ones above it, also when it has
      * another tab in front then: no two of the open pages have the same name. When it was opened
@@ -66,7 +85,7 @@ class Navigator(private val choose: (FonsoId) -> Unit) {
         val place = now.above.indexOfFirst { it.name == page.name }
         val above = (if (place >= 0) now.above.take(place) else now.above) + page
         val isFromBell = now.sheet == Sheet.Bell && place < 0
-        goes(now.copy(above = above, sheet = null, underBell = if (isFromBell) now.above.size else now.underBell?.takeIf { it < above.size }))
+        goes(now.copy(above = above, sheet = null, program = null, underBell = if (isFromBell) now.above.size else now.underBell?.takeIf { it < above.size }))
     }
 
     /**
@@ -77,11 +96,19 @@ class Navigator(private val choose: (FonsoId) -> Unit) {
         val now = where.value
         if (now.above.isEmpty()) return open(page)
         val below = now.above.dropLast(1)
-        goes(now.copy(above = below.takeWhile { it.name != page.name } + page))
+        goes(now.copy(above = below.takeWhile { it.name != page.name } + page, program = null))
     }
 
     /** Opens a sheet. There is never more than one. */
-    fun open(sheet: Sheet) = goes(where.value.copy(sheet = sheet, notices = null))
+    fun open(sheet: Sheet) = goes(where.value.copy(sheet = sheet, notices = null, program = null))
+
+    /** Opens the sheet about a program over whatever is there now, also over the panel of a creature. */
+    fun openProgram(program: ProgramPlace) = goes(where.value.copy(program = program))
+
+    /** Closes the sheet about a program, leaving the form or panel below it as it was. */
+    fun closeProgram() {
+        if (where.value.program != null) goes(where.value.copy(program = null))
+    }
 
     /** Does nothing when none is open, so a sheet that was dragged away can say it as well. */
     fun closeSheet() {
@@ -94,7 +121,7 @@ class Navigator(private val choose: (FonsoId) -> Unit) {
      * @return false when there's nothing to go back to. Then Android closes the app, with its own preview.
      */
     fun back(): Boolean {
-        val behind = where.value.back() ?: return false
+        val behind = where.value.back(desk == true) ?: return false
         goes(behind)
         return true
     }
@@ -191,7 +218,7 @@ class Navigator(private val choose: (FonsoId) -> Unit) {
     fun startsOver() {
         waiting = null
         messageNow.value = null
-        whereNow.value = Where()
+        whereNow.value = Where(isAll = desk == true)
     }
 
     private companion object {

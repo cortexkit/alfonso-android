@@ -344,9 +344,9 @@ dependencies = [
 
 [[package]]
 name = "cingulate-grant"
-version = "0.6.5"
+version = "0.6.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2258c8480eb4a8e9044cd5f1358424709b502d59f858ebab23f824221de9d2e9"
+checksum = "dbdc3f032c2141205135a730358709b7cbf7997a895c84fe940d9cc8f813c03f"
 dependencies = [
  "aft-secret-rules",
  "cortexkit-fleet-records",
@@ -359,9 +359,9 @@ dependencies = [
 
 [[package]]
 name = "cingulate-statements"
-version = "0.2.0"
+version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8df60ac437be78207d40bec7b17bc5a663b718ac5414f1852e715c5864b95af8"
+checksum = "5910cc079104bdf8c19b40a5b7491f91c2a1a26abb06196cb609d0d9465cba22"
 dependencies = [
  "base64 0.22.1",
  "cingulate-grant",
@@ -2101,6 +2101,7 @@ dependencies = [
  "phone-setup",
  "phone-shells",
  "phone-signed",
+ "phone-signed-fakes",
  "phone-signins",
  "phone-small",
  "phone-threads",
@@ -2119,11 +2120,11 @@ dependencies = [
  "base64 0.22.1",
  "cingulate-grant",
  "p256 0.13.2",
- "phone-changes",
  "phone-signed",
- "phone-wire",
+ "phone-signed-fakes",
  "serde",
  "serde_json",
+ "service-answers",
  "sha2 0.10.9",
 ]
 
@@ -2267,11 +2268,19 @@ dependencies = [
 name = "phone-changes"
 version = "0.1.0"
 dependencies = [
+ "base64 0.22.1",
+ "cingulate-grant",
+ "p256 0.13.2",
+ "phone-approval",
  "phone-hiring",
+ "phone-signed",
+ "phone-signed-fakes",
  "phone-views",
  "phone-wire",
  "serde",
  "serde_json",
+ "service-answers",
+ "sha2 0.10.9",
 ]
 
 [[package]]
@@ -2348,6 +2357,7 @@ dependencies = [
  "cortexkit-fed-core",
  "cortexkit-fleet-records",
  "cortexkit-push-seal",
+ "hpke",
  "p256 0.13.2",
  "phone-alerts",
  "phone-all",
@@ -2375,7 +2385,9 @@ dependencies = [
  "phone-question",
  "phone-record",
  "phone-rooms",
+ "phone-sealed",
  "phone-setup",
+ "phone-signed-fakes",
  "phone-store",
  "phone-views",
  "phone-voice",
@@ -2566,6 +2578,7 @@ dependencies = [
  "cortexkit-fleet-records",
  "p256 0.13.2",
  "phone-approval",
+ "phone-signed-fakes",
  "phone-wire",
  "serde",
  "serde_json",
@@ -2626,6 +2639,7 @@ dependencies = [
  "p256 0.13.2",
  "phone-changes",
  "phone-permissions",
+ "phone-signed-fakes",
  "phone-wire",
  "serde",
  "serde_json",
@@ -2654,6 +2668,7 @@ version = "0.1.0"
 dependencies = [
  "proc-macro2",
  "quote",
+ "serde_json",
  "syn 2.0.119",
 ]
 
@@ -2737,6 +2752,7 @@ dependencies = [
  "p256 0.13.2",
  "phone-merge",
  "phone-signed",
+ "phone-signed-fakes",
  "phone-wire",
  "serde",
  "serde_json",
@@ -2890,6 +2906,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "phone-sealed"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "hpke",
+ "phone-approval",
+ "serde_json",
+ "zeroize",
+]
+
+[[package]]
 name = "phone-secrets"
 version = "0.1.0"
 dependencies = [
@@ -2935,7 +2962,8 @@ dependencies = [
 
 [[package]]
 name = "phone-signed"
-version = "0.1.0"
+version = "0.2.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=5b5aee0241b1f89e0c0f5f390e10bf6b207d434f#5b5aee0241b1f89e0c0f5f390e10bf6b207d434f"
 dependencies = [
  "base64 0.22.1",
  "cingulate-grant",
@@ -2943,6 +2971,19 @@ dependencies = [
  "cortexkit-fleet-records",
  "p256 0.13.2",
  "serde",
+ "serde_json",
+ "sha2 0.10.9",
+]
+
+[[package]]
+name = "phone-signed-fakes"
+version = "0.2.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=5b5aee0241b1f89e0c0f5f390e10bf6b207d434f#5b5aee0241b1f89e0c0f5f390e10bf6b207d434f"
+dependencies = [
+ "base64 0.22.1",
+ "cingulate-grant",
+ "cortexkit-fleet-records",
+ "p256 0.13.2",
  "serde_json",
  "sha2 0.10.9",
 ]
@@ -3014,6 +3055,7 @@ name = "phone-views"
 version = "0.1.0"
 dependencies = [
  "chat-outbox",
+ "phone-approval",
  "phone-board",
  "phone-details",
  "phone-merge",
@@ -3040,8 +3082,10 @@ name = "phone-wire"
 version = "0.1.0"
 dependencies = [
  "cortexkit-agent-identity",
+ "phone-signed-fakes",
  "serde",
  "serde_json",
+ "service-answers",
  "zeroize",
 ]
 
@@ -3672,6 +3716,14 @@ checksum = "66cf8fedced2fcf12406bcb34223dffb92eaf34908ede12fed414c82b7f00b3e"
 dependencies = [
  "base16ct 1.0.0",
  "serde",
+]
+
+[[package]]
+name = "service-answers"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

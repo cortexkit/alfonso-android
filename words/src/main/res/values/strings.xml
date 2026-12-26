@@ -161,10 +161,16 @@
     <string name="bell_computer_shows_last">Its Fonsos show what it last sent.</string>
     <string name="bell_unreadable_ask">An ask this app can’t read</string>
     <string name="bell_unreadable_approval">An approval this app can’t read</string>
+    <string name="bell_settings_changed">A setting was changed in CortexKit’s files</string>
+    <string name="bell_request_unreadable">This version of Alfonso can’t read this request.</string>
+    <string name="bell_approval_from">From %1$s</string>
+    <string name="bell_approval_issuer">%1$s asks</string>
+    <string name="bell_quick_session">Quick chat</string>
+    <string name="bell_media_cost">Cost: %1$s · %2$s: “%3$s”</string>
+    <string name="bell_media_estimate">Estimate: %1$s · To reserve: %2$s · %3$s: “%4$s”</string>
     <string name="bell_unreadable_do">This version of Alfonso can’t show the details.</string>
     <string name="bell_recovery_unsaved">Your recovery file isn’t saved yet</string>
     <string name="bell_recovery_unfinished">Your recovery file isn’t finished yet</string>
-    <string name="bell_signed">Open it to see what it asks for</string>
     <string name="bell_worker">One of %1$s’s workers</string>
     <string name="bell_blocking">Blocking</string>
     <string name="bell_hard_to_undo">Hard to undo</string>
@@ -488,6 +494,12 @@
     <string name="line_replaced">This request changed while you had it open. Please look again.</string>
     <string name="line_wrong_choices">This choice couldn’t be sent. Check the card and choose again.</string>
     <string name="line_nothing_approved">Nothing was approved. Verifying it’s you didn’t complete.</string>
+    <string name="line_confirmation_now_needed">Nothing was approved. This request now needs your confirmation.</string>
+    <string name="line_choice_gone">This request changed while you were choosing. “%1$s” is gone; your other choices are kept.</string>
+    <string name="line_choices_gone">This request changed while you were choosing. These choices are gone: %1$s. Your other choices are kept.</string>
+    <string name="line_choices_more">%1$d more choices are gone.</string>
+    <string name="request_calls_itself">The request calls itself “%1$s”.</string>
+    <string name="only_app_not_proven">This device can’t prove that it runs the official Alfonso app, so it can’t approve running this command. You can still decline.</string>
     <string name="line_no_screen_lock">This phone has no screen lock, so it can’t verify it’s you. Set one up in Android’s settings.</string>
     <string name="line_key_gone">Android has deleted this phone’s approval key, for example because the screen lock was changed. Set up approvals again.</string>
     <string name="line_no_check">This phone couldn’t verify it’s you. Try again.</string>
@@ -495,7 +507,17 @@
     <string name="line_phone_not_accepted">This phone can’t answer approvals on %1$s.</string>
     <string name="line_not_answered">The request wasn’t answered. Try again.</string>
     <string name="line_not_sent">Nothing was sent. %1$s couldn’t be reached.</string>
+    <string name="approval_type_here">Type it here</string>
+    <string name="approval_sealed_for">Sealed on this phone. Only %1$s on %2$s can open it.</string>
+    <string name="approval_sealed_on">Sealed on this phone. Only %1$s can open it.</string>
+    <string name="approval_field_too_long">Too long for this request.</string>
+    <string name="approval_field_cleared">What you typed was cleared from this screen, so type it again.</string>
+    <string name="approval_type_first">Type it first.</string>
+    <string name="approval_sealed_not_sent">Couldn’t send. Nothing was answered.</string>
+    <string name="approval_capabilities">What it can do</string>
+    <string name="approval_compared_with">Everything else is the same as %1$s.</string>
     <string name="escape_title">Run one command outside the sandbox?</string>
+    <string name="escape_lookalikes">Underlined characters can look like other characters. Check them before you tap Run once.</string>
     <string name="escape_warning">Runs outside the sandbox, with full access to your logins and files.</string>
     <string name="escape_command">Command</string>
     <string name="escape_folder">Folder</string>
@@ -530,6 +552,8 @@
     <string name="sign_in_passkey">Use a passkey</string>
     <string name="sign_in_email">Sign in with email</string>
     <string name="sign_in_new">New to CortexKit? Your first sign-in creates an account.</string>
+    <string name="legal_privacy">Privacy policy</string>
+    <string name="legal_terms">Terms</string>
     <string name="code_title">Check your email</string>
     <string name="code_text">Enter the 8-digit code we sent to %1$s.</string>
     <string name="code_sign_in">Sign in</string>
@@ -798,6 +822,18 @@
     <string name="post_waiting_vault">Waiting for the Credential Vault</string>
     <string name="post_waiting_restore">Waiting for this chat to come back</string>
     <string name="post_waiting_asleep">This waits until %1$s wakes up.</string>
+    <string name="post_vault_wait_phone">Waiting for the Credential Vault. It’s locked or still starting on %1$s. This message goes out after that, at once if Alfonso is open.</string>
+    <string name="post_vault_wait_computer">Waiting for the Credential Vault. It’s locked or still starting on %1$s. Your message goes out when the vault is ready.</string>
+    <string name="post_restore_wait_phone">%1$s Your message goes out when the chat is back, at once if Alfonso is open.</string>
+    <string name="post_restore_wait_computer">%1$s Your message goes out when the chat is back.</string>
+    <string name="post_reply_wait_phone">%1$s Your message goes out when the reply goes on, at once if Alfonso is open.</string>
+    <string name="post_reply_wait_computer">%1$s Your message goes out when the reply goes on.</string>
+    <string name="post_reply_sign_in">%1$s’s last reply is paused until you sign in again.</string>
+    <string name="post_reply_account_limit">%1$s’s last reply is paused until a model account has room.</string>
+    <string name="post_reply_spend_limit">A spending limit pauses %1$s’s last reply.</string>
+    <string name="post_reply_approval">%1$s’s last reply waits for an approval.</string>
+    <string name="post_reply_restart">%1$s’s last reply goes on after a restart.</string>
+    <string name="post_reply_paused">%1$s’s last reply is paused.</string>
     <string name="post_hub">Waiting for the hub</string>
     <string name="post_taken_waits">%1$s has it and gives it to %2$s as soon as it can.</string>
 
@@ -875,13 +911,14 @@
     <string name="chat_archived">This Fonso is archived, so its chat can’t be read here.</string>
     <string name="chat_too_old">Update CortexKit on %1$s to read this chat.</string>
     <string name="chat_unlocking">This chat is still unlocking after a restart. It tries again by itself.</string>
-    <string name="chat_not_backed_up">This chat’s messages are missing on this computer, and the backup doesn’t hold them.</string>
+    <string name="chat_not_backed_up">This chat’s messages are missing on %1$s, and the backup doesn’t hold them.</string>
     <string name="chat_restore_underway">This chat is being brought back from the backup.</string>
-    <string name="chat_restore_needs_folder">This chat comes back once its folder is chosen on this computer.</string>
-    <string name="chat_restore_needs_folder_at">This chat comes back once its folder is chosen on this computer. It was “%1$s”.</string>
+    <string name="chat_restore_needs_folder">This chat comes back once its folder is chosen on %1$s.</string>
+    <string name="chat_restore_needs_folder_at">This chat comes back once its folder is chosen on %1$s. It was %2$s.</string>
     <string name="chat_restore_still_used">The computer that the backup is from still uses this chat. It comes back here a few minutes after CortexKit stops there.</string>
     <string name="chat_restore_failing">This chat couldn’t be brought back from the backup yet. CortexKit keeps trying.</string>
-    <string name="chat_restore_needs_owner">This chat can be read here, but nobody on this computer answers for its account yet.</string>
+    <string name="chat_restore_needs_owner">This chat can be read here, but nobody on %1$s answers for its account yet.</string>
+    <string name="chat_still_asleep">%1$s is still asleep for everything else.</string>
     <string name="chat_transcript_not_paired">This transcript can’t be opened from this phone.</string>
     <string name="chat_not_kept">This chat isn’t available on %1$s.</string>
     <string name="chat_not_allowed">%1$s doesn’t let this phone read this chat.</string>
@@ -1386,6 +1423,7 @@
     <string name="hire_why_not_head">That persona can’t be used for a Fonso. Pick another persona.</string>
     <string name="hire_why_taken">That place already has a Fonso in it.</string>
     <string name="hire_why_no_head">The project has no head for it to report to. Hire the head first.</string>
+    <string name="hire_why_project_unknown">This project isn’t known on %1$s yet. If you’ve just made it, try again in a moment.</string>
     <string name="hire_why_not_open">The proposal is no longer open, so this hire can’t answer it.</string>
     <string name="hire_why_purpose">Say what it is in charge of.</string>
     <string name="hire_why_again">This hire can’t be sent as it is. Close this and start the hire again.</string>
@@ -1483,6 +1521,9 @@
     <string name="secret_never_seen">The Fonso never sees the secret. The computer adds it to the Fonso’s requests.</string>
     <string name="secrets_never_seen">The Fonso never sees them. The computer adds them to the Fonso’s requests.</string>
     <string name="login_never_seen">The Fonso never sees the password. The computer types it into the sign-in form.</string>
+    <string name="login_pressed">The Fonso never sees the password. The computer types it into the sign-in form and presses the sign-in button.</string>
+    <!-- Below one login of several on a card, when the button isn't pressed for all of them. -->
+    <string name="login_presses">Also presses the sign-in button</string>
     <!-- For a card with both, or with a use that the app can't name. -->
     <string name="neither_never_seen">The Fonso never sees these secrets.</string>
     <string name="secret_sent_only">Sent only to</string>
@@ -1530,6 +1571,9 @@
     <string name="permission_install_use">Install and allow this access?</string>
     <string name="permission_keep">Keep these permissions?</string>
     <string name="permission_many">%1$s %2$d permissions.</string>
+    <string name="bell_permissions_allow">Allow these %1$d permissions?</string>
+    <string name="bell_permissions_keep">Keep these %1$d permissions?</string>
+    <string name="bell_permissions_install">Install this and allow %1$d permissions?</string>
     <plurals name="permission_replaces">
         <item quantity="one">Replaces an earlier permission</item>
         <item quantity="other">Replaces %1$d earlier permissions</item>
@@ -2212,6 +2256,7 @@
     <string name="doing_waits_money_until">has used up its budget, goes on at %1$s</string>
     <string name="doing_waiting">waiting</string>
     <string name="how_failed">Failed</string>
+    <string name="how_failed_with_reason">Failed: “%1$s”</string>
     <string name="how_stopped">Stopped</string>
     <string name="doing_unknown">It isn’t known how this stands</string>
     <string name="work_in">in “%1$s”</string>
@@ -2311,6 +2356,7 @@
     <string name="stop_taken_back">Taken back</string>
     <string name="stop_taken_back_text">It won’t reach %1$s. The words and files are still here.</string>
     <string name="stop_no_program">This chat needs %1$s, and %2$s doesn’t have it. Install it there, then send again.</string>
+    <string name="stop_program_switched_off">This chat needs %1$s, and it’s switched off on %2$s. Switch it on in Alfonso there, in the settings under Third-Party Harnesses, then send again. Your message stays here.</string>
     <string name="stop_program_broken">This chat needs %1$s, and it doesn’t run on %2$s. Repair it there, then send again.</string>
     <string name="program_its">its harness</string>
     <string name="refused_moving">%1$s is moving to another computer, so nothing was sent. Try again once it’s there.</string>
@@ -2486,6 +2532,8 @@
     <string name="makeup_plugin_leaving">Turning off…</string>
     <string name="makeup_plugin_not_off">It isn’t off yet.</string>
     <string name="makeup_plugin_still_on">“%1$s” is still on.</string>
+    <string name="makeup_plugin_cannot_revoke_all">%1$s can’t revoke this on all computers. Revoke it on each computer instead.</string>
+    <string name="makeup_plugin_unclear_revoke_target">%1$s couldn’t tell which permission was meant, so nothing was revoked.</string>
     <string name="makeup_not_known">It isn’t known whether this was saved.</string>
     <string name="makeup_plugin_changed">This permission changed. Review it again.</string>
     <string name="makeup_plugin_only_here">“%1$s” would only count on %2$s now, so it stays off. Save again if you want that.</string>
@@ -3063,6 +3111,8 @@
     <string name="programs_other_first">Another program</string>
     <string name="programs_unknown">program</string>
     <string name="programs_not_installed">%1$s isn’t installed</string>
+    <string name="programs_switched_off">%1$s is switched off on %2$s</string>
+    <string name="programs_switch_on">Switch it on in Alfonso on %1$s, in the settings under Third-Party Harnesses.</string>
     <string name="programs_chat_needs">This chat needs %1$s, and %2$s doesn’t have it. Your message stays here.</string>
     <string name="programs_broken">%1$s doesn’t work</string>
     <string name="programs_chat_broken">This chat needs %1$s, and the copy on %2$s doesn’t work. Your message stays here.</string>
@@ -3070,6 +3120,7 @@
     <string name="programs_chat_ready">%1$s has it now. Your message can go out.</string>
     <string name="programs_not_read">Couldn’t check whether %1$s is on %2$s.</string>
     <string name="programs_needs">Needs %1$s, which isn’t on %2$s.</string>
+    <string name="programs_needs_setup">Needs %1$s, and yours on %2$s isn’t set up for CortexKit yet.</string>
     <string name="programs_needs_broken">Needs %1$s, and the copy on %2$s doesn’t work.</string>
     <string name="programs_installing_so_far">Installing %1$s, %2$s</string>
     <string name="programs_installing">Installing %1$s…</string>
@@ -3120,11 +3171,21 @@
     <string name="programs_ready_google">Your Google models can be used now.</string>
     <string name="programs_ready_opencode">Your OpenCode models can be used now.</string>
     <string name="programs_no_download">%1$s couldn’t download it.</string>
+    <string name="programs_proxy_unreachable">The download stopped: the proxy on %1$s doesn’t answer. Check the network or proxy settings there.</string>
+    <string name="programs_proxy_refused">The download stopped: the proxy on %1$s doesn’t let it reach the publisher. Whoever runs that network can allow it.</string>
+    <string name="programs_proxy_wants_sign_in">The download stopped: the proxy on %1$s wants a sign-in. Add it to the proxy settings there.</string>
+    <string name="programs_tls_untrusted">The download stopped: %1$s doesn’t trust the connection to the publisher. A company network or an antivirus program may be inspecting it.</string>
+    <string name="programs_tls_expired">The download stopped: the publisher’s certificate has expired or isn’t valid yet. Check the date and time on %1$s.</string>
+    <string name="programs_tls_wrong_host">The download stopped: something else answered in place of the publisher. Check the network on %1$s, for example for a sign-in page.</string>
+    <string name="programs_took_too_long">%1$s was started on %2$s and didn’t answer in time. Closing other programs there can help.</string>
     <string name="programs_wrong_file">The download wasn’t what CortexKit has signed, so %1$s threw it away.</string>
     <string name="programs_disk_full">There’s no room left on %1$s.</string>
     <string name="programs_internal">Something in CortexKit went wrong on %1$s.</string>
     <string name="programs_list_missing">%1$s doesn’t have CortexKit’s list of tested versions yet. Check its internet connection, then try again.</string>
     <string name="programs_busy">%1$s is in use on %2$s right now. Try again in a moment.</string>
+    <string name="programs_already_asking">%1$s already asks for this. Answer the question there first.</string>
+    <string name="programs_too_many_questions">Other questions wait for an answer on %1$s. Answer them first.</string>
+    <string name="programs_nobody_answered">Nobody answered on %1$s, so nothing was installed.</string>
     <string name="programs_too_old">This needs a newer CortexKit on %1$s.</string>
     <string name="programs_no_platform">There is no %1$s for this kind of computer.</string>
     <string name="programs_unsafe">CortexKit can’t use the copy of %1$s that it has recorded on %2$s.</string>
@@ -3184,6 +3245,7 @@
     <string name="flow_paused_by">Paused by %1$s</string>
     <string name="flow_paused">Paused</string>
     <string name="flow_waits_approval">Waiting for approval</string>
+    <string name="flow_waits_after_move">Waits for your approval</string>
     <string name="flow_waits_key">Waiting for key access</string>
     <string name="flow_not_installed">Not installed</string>
     <string name="flow_not_installed_key">Not installed. Access to a required key ended or was refused.</string>
@@ -3193,6 +3255,7 @@
     <string name="flow_waiting">Waiting</string>
     <string name="flow_running">Running</string>
     <string name="flow_moved_here">It moved here with %1$s. Approve it on %2$s to let it run again.</string>
+    <string name="flow_doesnt_run_here">Doesn’t run here</string>
     <string name="flow_its_fonso">its Fonso</string>
     <string name="flow_every_fonso">Every Fonso</string>
     <string name="flow_a_workspace">A workspace</string>
@@ -3245,6 +3308,9 @@
     <string name="flow_refused_other">%1$s refused the request.</string>
     <string name="flow_template">Template</string>
     <string name="flow_persona">%1$s persona</string>
+    <string name="makeup_next_persona">%1$s now, %2$s from the next refresh on.</string>
+    <string name="makeup_next_persona_unnamed">%1$s now, another one from the next refresh on.</string>
+    <string name="makeup_next_persona_version">Another version of %1$s from the next refresh on.</string>
     <string name="flow_a_persona">Persona</string>
     <string name="flows_failed">%1$d failed</string>
     <string name="flows_failed_of">%1$d of %2$d failed</string>
@@ -3869,9 +3935,13 @@
     <string name="secret_used_everywhere">Used on %1$s, every path</string>
     <string name="secret_any_below">Covers any one name directly under %1$s.</string>
     <string name="secret_login_at">Signs in at %1$s</string>
+    <string name="secret_can_sign_in_to">Can sign in to %1$s</string>
+    <string name="secret_can_sign_in">Can sign in</string>
+    <string name="another_computer_with_id">another computer (%1$s)</string>
     <string name="secret_for_sudo">For sudo as %1$s</string>
     <string name="secret_used_unknown">This app can’t show where it’s used.</string>
     <string name="secret_cant_read">%1$s can’t read this secret. Delete it and save it again.</string>
+    <string name="secret_restored_elsewhere">This password was restored onto another computer.</string>
     <string name="secret_address_refused">This key can’t be used: its address isn’t allowed anymore. Delete it and save it again.</string>
     <string name="secret_cant_use">%1$s can’t use this secret.</string>
     <string name="secret_not_on_yet">Not on %1$s yet, because CortexKit there is too old.</string>
@@ -5180,6 +5250,8 @@
     <string name="conn_because_rule">A rule says no</string>
     <string name="conn_because_setting">Blocked by the setting</string>
     <string name="conn_because_person">You declined</string>
+    <string name="conn_because_consent_expired">The approval expired</string>
+    <string name="conn_because_consent_withdrawn">The approval was withdrawn</string>
     <string name="conn_ending_completed">Completed</string>
     <string name="conn_ending_failed">Failed</string>
     <string name="conn_ending_not_sent">Not sent</string>
@@ -5226,6 +5298,7 @@
     <string name="voice_working">Turning it into text…</string>
     <string name="voice_stopped">The recording stopped.</string>
     <string name="voice_generic">Couldn’t turn the recording into text.</string>
+    <string name="voice_routing_not_ready">Your computer isn’t ready yet. Try again in a moment.</string>
     <string name="voice_spending_limit">Spending limit reached.</string>
     <string name="voice_model_list_withdrawn">AI model list no longer trusted.</string>
     <string name="voice_model_list_unchecked">Couldn’t check the AI model list.</string>
@@ -5459,6 +5532,10 @@
     <string name="menu_permissions">Permissions</string>
     <string name="menu_settings">Settings</string>
     <string name="home_filter">Filter</string>
+    <string name="desk_filter_fonsos">Filter Fonsos</string>
+    <string name="desk_search_fonsos">Search Fonsos</string>
+    <string name="desk_needs_you">Needs you</string>
+    <string name="desk_waiting_count">%1$d waiting</string>
 
     <!-- Secrets: why one can't be deleted or saved just now -->
     <string name="secret_delete_other">Another secret is being deleted.</string>
@@ -5868,6 +5945,8 @@
     <string name="way_other">something else you asked for</string>
     <string name="way_many">%1$s (%2$d)</string>
     <string name="signed_out_elsewhere">This phone was removed from your account on another device.</string>
+    <!-- The phone has left its account, and emptying it has failed. Below one of the sentences above, with "Try again". -->
+    <string name="signed_out_not_deleted">What it kept from your account couldn’t be deleted yet.</string>
     <plurals name="lost_recordings">
         <item quantity="one">%1$d voice message</item>
         <item quantity="other">%1$d voice messages</item>
@@ -5894,8 +5973,10 @@
     <string name="ask_another_cancelled">It was cancelled before %1$s answered.</string>
     <string name="stop_no_folder_at">This chat works in %1$s, and that folder isn’t there any more. Put it back, then send again.</string>
     <string name="stop_no_folder">This chat’s folder isn’t there any more. Put it back, then send again.</string>
-    <string name="stop_model_no_sign_in">No key or sign-in is left for this Fonso’s model.</string>
-    <string name="stop_model_gone">This Fonso’s model isn’t available any more.</string>
+    <string name="stop_model_no_sign_in">No key or sign-in is left for this Fonso’s model. Add one on %1$s or choose another model, then send again.</string>
+    <string name="stop_model_provider_no_sign_in">No key or sign-in for %1$s is left on %2$s. Add one there or choose another model, then send again.</string>
+    <string name="stop_named_model_gone">%1$s isn’t available on %2$s any more. Choose another model, then send again.</string>
+    <string name="stop_model_gone">This Fonso’s model isn’t available any more. Choose another model, then send again.</string>
     <string name="offer_choose_model">Choose a model…</string>
 
     <!-- How long a step runs by now, a message that has more than its computer takes, and a chat whose program nobody can name -->

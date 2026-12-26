@@ -104,6 +104,7 @@ pub use members::{Members, MembersComputer, MembersPage};
 pub use models::NameOfModel;
 pub use notices::{Notices, NoticesPage, OpenNotices};
 pub use panel::{OpenPanel, Panel, PanelPage};
+pub use phone_feature::Typed;
 pub use phone_threads::{Phase as ThreadPhase, Side as ThreadSide, Urgency as ThreadUrgency};
 pub use profile::{OnProfile, OpenProfile, Profile, ProfilePage};
 pub use programs::{
@@ -117,7 +118,7 @@ pub use recovery::{
     UnfinishedFile,
 };
 pub use run::{OnRun, OpenRun, Run, RunPage, RunsOn, StartedBy};
-pub use secrets::{OnSecrets, OpenSecrets, Secrets, SecretsFonso, SecretsPage, Typed};
+pub use secrets::{OnSecrets, OpenSecrets, Secrets, SecretsFonso, SecretsPage};
 pub use setup::{OnSetup, OpenSetup, Setup, SetupPage};
 pub use signins::{LinkedServices, OnSignIns, SignIns, SignInsAt, SignInsPage};
 pub use threads::{OnThread, OpenThread, Threads, ThreadsPage};

@@ -51,7 +51,6 @@ import io.cortexkit.alfonso.bridge.setup.Until
 import io.cortexkit.alfonso.bridge.setup.WaitsFor
 import io.cortexkit.alfonso.bridge.setup.WayBack
 import io.cortexkit.alfonso.bridge.setup.WhyNot
-import java.util.Locale
 
 /**
  * The words for the page behind a chat: the tabs "Team" and "Setup", the sheet of a new plan, a move to another harness,
@@ -349,7 +348,10 @@ object SetupWords {
 
     /** "Reading models…", "The models could not be read yet.", or why there are none. Null once models are listed. */
     fun modelsNote(models: ModelList?, program: Harness? = null, computer: ComputerName? = null): Sentence? = when (models) {
-        is ModelList.NothingToChoose -> noModels(models.why, program?.let(::harnessFilling), computer)
+        // OpenCode's program has "2" in its name, also when the computer calls the harness only "OpenCode".
+        is ModelList.NothingToChoose -> noModels(
+            models.why, program?.let { if (it.id == "opencode2") words(R.string.program_opencode) else harnessFilling(it) }, computer,
+        )
         null -> say(R.string.setup_models_reading)
         ModelList.Failed -> say(R.string.setup_models_failed)
         is ModelList.Models -> null
@@ -699,11 +701,7 @@ object SetupWords {
         return nameFilling(known ?: model.model)
     }
 
-    private fun providerFilling(provider: String): Filling = when (provider.lowercase(Locale.ROOT)) {
-        "anthropic" -> Filling.Name("Anthropic")
-        "openai" -> Filling.Name("OpenAI")
-        else -> nameFilling(provider)
-    }
+    private fun providerFilling(provider: String): Filling = knownProviderName(provider) ?: nameFilling(provider)
 
     private fun nameFilling(text: String?): Filling = nameOf(text?.takeIf { '/' !in it }) ?: Filling.Name("…")
 }

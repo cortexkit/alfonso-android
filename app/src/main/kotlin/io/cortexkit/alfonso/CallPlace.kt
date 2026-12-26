@@ -10,6 +10,7 @@ import io.cortexkit.alfonso.bridge.End
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.OnCall
 import io.cortexkit.alfonso.bridge.call.State
+import io.cortexkit.alfonso.navigation.Where
 import java.security.SecureRandom
 
 /**
@@ -78,6 +79,11 @@ internal class CallPlace(
     fun opens() {
         isOpen = true
         tellsAndroid()
+    }
+
+    /** An alert can open a page under the call; setting up the desk's home shouldn't take its place. */
+    fun navigationChanged(where: Where) {
+        if (!where.isAll || where.above.isNotEmpty() || where.sheet != null) closes()
     }
 
     fun closes() {

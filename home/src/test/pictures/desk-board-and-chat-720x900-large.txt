@@ -1,0 +1,48 @@
+button “Menu”  14,38 44x44
+button “All Fonsos”, not chosen  14,92 44x44
+button “Harbour”, not chosen, Idle · active 10m ago · 2 waiting for you  10,150 52x52
+    50.3,150 7.7x21 2
+button “Tally”, not chosen, Working · 1 waiting for you  10,209 52x52
+    51.3,209 5.7x21 1
+button “Juniper”, chosen, Working  10,268 52x52
+button “Ember”, not chosen, Working  10,327 52x52
+button “Moss”, not chosen, Idle · active 3m ago  10,386 52x52
+button “Wren”, not chosen, Idle · active now  10,445 52x52
+button “Plum”, not chosen, Idle · active now  10,504 52x52
+button “Fern”, not chosen, Idle · active now  10,563 52x52
+button “Needs you”, 3  14,768 44x44
+button “Settings”  14,822 44x44
+text “The map is drawn. I’m checking the walking times now.”  204,57 176x220
+    204,57 176x220 in 5 lines The map is drawn. I’m checking the walking times now.
+text “Working”  188,290 120x45.7
+    206,299 102x36.7 Working
+tab “Board 2, Board”, chosen  88,349.7 154x48
+    120.7,358.7 69.3x30.3 Board
+tab “Artifacts”, not chosen  242,349.7 154x46.3
+    268,357.7 102.3x30.3 Artifacts
+button “Handout for the harbour walk, 4m, The map is drawn.”, 3 open, unfolded  88,405.7 308x125.3
+    104,419.7 208.7x74 in 2 lines Handout for the harbour walk
+    322.7,419.7 37.3x35.3 4m
+    104,493.7 211.7x37.3 The map is drawn.
+button “2 finished”, folded  98,541 288x38.3
+    126,542 112x37.3 2 finished
+text “Check the walking times against the tide table”, In progress  98,589.3 288x113
+    126,590.3 254x112 in 3 lines Check the walking times against the tide table
+button “Choose what the first page shows, Your answer · 12m”, Waits for you  98,712.3 288x123.3
+    126,713.3 254x74.7 in 2 lines Choose what the first page shows
+    135,796 216.3x36.7 Your answer · 12m
+text “Send the handout to the printer”, Not started  98,845.7 288x54.3
+    126,846.7 254x74.7 in 2 lines Send the handout to the printer
+button “Juniper”  428,38 96.7x48
+    442,50.3 68.7x23.7 Juniper
+button “Call Juniper”  524.7,40 48x44
+button “Search”  608,40 48x44
+button “Chat detail”  656,40 48x44
+text “The upper path. It’s level apart from one short ramp, and it stays dry at the tide. /  / Length: 1.9 km, about 18 minutes with a pram. / Ramp: 8 m at the lookout, with a rail. /  / I’ll mention the lower loop as an option for careful walkers.”  442,92 231.3x540.7
+    442,-53 231.3x685.7 in 17 lines The upper path. It’s level apart from one short ramp, and it stays dry at the tide. /  / Length: 1.9 km, about 18 minutes with a pram. / Ramp: 8 m at the lookout, with a rail. /  / I’ll mention the lower loop as an option for careful walkers.
+text “Good. Put it on the first page.”  486,666.7 204x80.7
+    486,666.7 204x80.7 in 2 lines Good. Put it on the first page.
+button “Juniper”  424,826 44x44
+text “Message Juniper”  492,789.3 174x80.7
+    492,789.3 174x80.7 in 2 lines Message Juniper
+button “Stop”  666,807.7 42x44

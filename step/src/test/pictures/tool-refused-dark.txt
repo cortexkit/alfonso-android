@@ -1,0 +1,18 @@
+sheet “click”  0,64 360x756
+button “Close”  18,92 44x44
+heading “click”  77,101.3 40x25
+    77,101.3 40x25 click
+text “2:05 PM · No result · Took 1.2 s”  22,146 180.3x18
+    22,146 180.3x18 2:05 PM · No result · Took 1.2 s
+text “Refused: the screen is locked.”  30,200 190.3x16.3
+    30,200 190.3x16.3 Refused: the screen is locked.
+text “Ended”  30,249.3 39x20
+    30,249.3 39x20 Ended
+text “Refused, after 1.2 s”  206.7,251 123.3x16.3
+    206.7,251 123.3x16.3 Refused, after 1.2 s
+button “Details”  16,291.3 328x50
+    32,306 50x21 Details
+button “Previous call”  16,740 44x44
+text “12 of 14”  70,753 220x18
+    70,753 220x18 12 of 14
+button “Next call”  300,740 44x44

@@ -38,34 +38,38 @@ public final class InSignedRow extends Table {
   public int abilitiesLength() { int o = __offset(10); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InSignedAbility.Vector abilitiesVector() { return abilitiesVector(new io.cortexkit.alfonso.bridge.flat.InSignedAbility.Vector()); }
   public io.cortexkit.alfonso.bridge.flat.InSignedAbility.Vector abilitiesVector(io.cortexkit.alfonso.bridge.flat.InSignedAbility.Vector obj) { int o = __offset(10); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
-  public String methods(int j) { int o = __offset(12); return o != 0 ? __string(__vector(o) + j * 4) : null; }
-  public int methodsLength() { int o = __offset(12); return o != 0 ? __vector_len(o) : 0; }
+  public boolean signsIn() { int o = __offset(12); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public String methods(int j) { int o = __offset(14); return o != 0 ? __string(__vector(o) + j * 4) : null; }
+  public int methodsLength() { int o = __offset(14); return o != 0 ? __vector_len(o) : 0; }
   public StringVector methodsVector() { return methodsVector(new StringVector()); }
-  public StringVector methodsVector(StringVector obj) { int o = __offset(12); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public StringVector methodsVector(StringVector obj) { int o = __offset(14); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createInSignedRow(FlatBufferBuilder builder,
       int holderOffset,
       int subjectOffset,
       int resourceOffset,
       int abilitiesOffset,
+      boolean signsIn,
       int methodsOffset) {
-    builder.startTable(5);
+    builder.startTable(6);
     InSignedRow.addMethods(builder, methodsOffset);
     InSignedRow.addAbilities(builder, abilitiesOffset);
     InSignedRow.addResource(builder, resourceOffset);
     InSignedRow.addSubject(builder, subjectOffset);
     InSignedRow.addHolder(builder, holderOffset);
+    InSignedRow.addSignsIn(builder, signsIn);
     return InSignedRow.endInSignedRow(builder);
   }
 
-  public static void startInSignedRow(FlatBufferBuilder builder) { builder.startTable(5); }
+  public static void startInSignedRow(FlatBufferBuilder builder) { builder.startTable(6); }
   public static void addHolder(FlatBufferBuilder builder, int holderOffset) { builder.addOffset(0, holderOffset, 0); }
   public static void addSubject(FlatBufferBuilder builder, int subjectOffset) { builder.addOffset(1, subjectOffset, 0); }
   public static void addResource(FlatBufferBuilder builder, int resourceOffset) { builder.addOffset(2, resourceOffset, 0); }
   public static void addAbilities(FlatBufferBuilder builder, int abilitiesOffset) { builder.addOffset(3, abilitiesOffset, 0); }
   public static int createAbilitiesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startAbilitiesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addMethods(FlatBufferBuilder builder, int methodsOffset) { builder.addOffset(4, methodsOffset, 0); }
+  public static void addSignsIn(FlatBufferBuilder builder, boolean signsIn) { builder.addBoolean(4, signsIn, false); }
+  public static void addMethods(FlatBufferBuilder builder, int methodsOffset) { builder.addOffset(5, methodsOffset, 0); }
   public static int createMethodsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startMethodsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endInSignedRow(FlatBufferBuilder builder) {

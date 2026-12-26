@@ -7,7 +7,7 @@ use std::{collections::BTreeMap, sync::Arc};
 use serde::{Deserialize, Serialize};
 
 use super::{AbilityWish, Change, Changed, Draft, Grant, Item, PluginWish, ToolChange};
-use crate::facts::{Access, Picks, Plugin, SkillWish, Use, Way};
+use crate::facts::{Access, Picks, Plugin, PluginFleet, SkillWish, Use, Way};
 
 /// It's raised whenever the bytes mean something else.
 const VERSION: u32 = 1;
@@ -50,6 +50,8 @@ struct KeptPlugin {
     permission: Option<Arc<str>>,
     #[serde(default, skip_serializing_if = "is_false")]
     is_shared: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    fleet: Option<PluginFleet>,
     /// What the person wants. The row said the opposite.
     on: bool,
 }
@@ -113,6 +115,7 @@ impl Draft {
                 title: wish.row.title.clone(),
                 permission: wish.row.permission.clone(),
                 is_shared: wish.row.is_shared,
+                fleet: wish.row.fleet.clone(),
                 on: wish.on,
             });
         }
@@ -180,6 +183,7 @@ impl Draft {
             title,
             permission,
             is_shared,
+            fleet,
             on,
         } in kept.plugins
         {
@@ -189,6 +193,7 @@ impl Draft {
                 access: if on { Access::Off } else { Access::On },
                 permission,
                 is_shared,
+                fleet,
                 problem: None,
             };
             let is_first = draft

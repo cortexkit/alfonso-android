@@ -144,6 +144,7 @@ private fun List<Part>.written(): String = joinToString("") {
     when (it) {
         is Part.Words -> it.text
         is Part.Code -> it.text
+        is Part.Lookalike -> it.text
     }
 }
 

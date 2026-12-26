@@ -1,5 +1,7 @@
 //! A call names the service that it's for. One to any other name reaches nobody.
 
+use std::collections::{BTreeMap, BTreeSet};
+
 /// Code Tools: the commands that the Fonsos run.
 pub const AFT: &str = "aft";
 
@@ -53,3 +55,35 @@ pub const BASAL: &str = "basal";
 
 /// Usage Limits: how much of each subscription is used, and its saved resets.
 pub const INSULA: &str = "insula";
+
+/// Words in `capabilities.provides`, by service, for one computer's session.
+pub type ServiceWords = BTreeMap<String, BTreeSet<String>>;
+
+/// Chat Views ends the right sleep hold when a message arrives.
+pub const WAKES_SLEEPING: &str = "wakes-sleeping/v1";
+/// Agent Coordination records when the person wrote the message.
+pub const PERSON_WROTE: &str = "person-wrote/v1";
+
+/// Both services have to support waking from a message on this computer.
+pub fn wakes_sleeping(words: &ServiceWords) -> bool {
+    let has = |service, word| words.get(service).is_some_and(|its| its.contains(word));
+    has(OCCIPITAL, WAKES_SLEEPING) && has(PREFRONTAL, PERSON_WROTE)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn waking_needs_both_words_from_their_own_services() {
+        let mut words = ServiceWords::from([(
+            PREFRONTAL.into(),
+            [WAKES_SLEEPING.into(), PERSON_WROTE.into()].into(),
+        )]);
+        assert!(!wakes_sleeping(&words));
+        words.insert(OCCIPITAL.into(), [WAKES_SLEEPING.into()].into());
+        assert!(wakes_sleeping(&words));
+        words.remove(PREFRONTAL);
+        assert!(!wakes_sleeping(&words));
+    }
+}

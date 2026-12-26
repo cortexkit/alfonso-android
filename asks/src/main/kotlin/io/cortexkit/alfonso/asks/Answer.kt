@@ -12,6 +12,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.bridge.CanAdd
 import io.cortexkit.alfonso.bridge.OnQuestion
@@ -100,9 +102,12 @@ internal fun PageScope.toRead(on: OnQuestionPage) {
 private fun sendWords(page: Page, isForm: Boolean): Sentence {
     if (page.armed != Armed.Answer) return QuestionWords.send(page.document?.along, isForm)
     // With an armed option this button sends that option, too, and not the text that stands above the button.
-    val leaves = (page.answering as? Answering.Plain)?.options?.firstNotNullOfOrNull { it.leaves }
+    val leaves = armedOption(page)
     return if (leaves != null && (leaves.text || leaves.notes != Count(0, 0, 0))) QuestionWords.armed(leaves) else QuestionWords.armed(Armed.Answer)
 }
+
+private fun armedOption(page: Page): Leaves? =
+    if (page.armed == Armed.Answer) (page.answering as? Answering.Plain)?.options?.firstNotNullOfOrNull { it.leaves } else null
 
 @Composable
 internal fun pressToSend(on: OnQuestionPage, what: What, of: PhotosOf): Press {
@@ -119,7 +124,7 @@ private fun PageScope.plain(on: OnQuestionPage, plain: Answering.Plain) {
     section(say(R.string.ask_your_answer))
     for ((at, option) in plain.options.withIndex()) item("option $at") { ChoosesOption(on, option) }
     if (hasOptions) section(say(R.string.ask_own_words))
-    along(on)
+    along(on, armedOption(page))
     item("own words") {
         val photos = page.answerPhotos
         WritingCard(
@@ -153,17 +158,33 @@ private fun AnOption(option: OptionRow, isOn: Boolean, onChoose: (() -> Unit)?, 
 )
 
 /** What becomes of the notes on a document with this answer. It's said before anything is sent. */
-private fun PageScope.along(on: OnQuestionPage) {
-    val along = on.page.document?.along ?: return
-    val words = QuestionWords.along(along) ?: return
+private fun PageScope.along(on: OnQuestionPage, option: Leaves? = null) {
+    val along = on.page.document?.along ?: Along.Nothing
+    val usual = QuestionWords.along(along)
+    val words = if (option != null && (along == Along.Nothing || along is Along.Go)) QuestionWords.along(Along.Go(option.notes)) else usual
+    if (words == null && usual == null) return
     item("along") {
-        if (along !is Along.NotSent) return@item Note(say(words))
-        Wash(null) {
-            Paragraph(say(words), tone = Tone.Ink)
-            QuestionWords.alongProblem(along, on.page.computer)?.let { Paragraph(say(it), tone = Tone.Ink) }
-            SmallButton(say(R.string.along_without), { on.does(OnQuestion.WithoutNotes) })
+        when {
+            along is Along.NotSent && words != null -> Wash(null) {
+                Paragraph(say(words), tone = Tone.Ink)
+                QuestionWords.alongProblem(along, on.page.computer)?.let { Paragraph(say(it), tone = Tone.Ink) }
+                SmallButton(say(R.string.along_without), { on.does(OnQuestion.WithoutNotes) })
+            }
+            usual != null && usual != words -> NoteInRoomOf(words, usual)
+            words != null -> Note(say(words))
         }
     }
+}
+
+/** Reserve the usual note's space so the field stays put, without drawing or reading that note aloud. */
+@Composable
+private fun NoteInRoomOf(words: Sentence?, usual: Sentence) = Layout({
+    Box(Modifier.clearAndSetSemantics {}) { Note(say(usual)) }
+    words?.let { Note(say(it)) }
+}) { lines, constraints ->
+    val room = lines[0].measure(constraints)
+    val note = lines.getOrNull(1)?.measure(constraints)
+    layout(maxOf(room.width, note?.width ?: 0), maxOf(room.height, note?.height ?: 0)) { note?.place(0, 0) }
 }
 
 // ---- A form ----

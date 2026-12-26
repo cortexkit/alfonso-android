@@ -5,6 +5,28 @@
 
 use std::{collections::BTreeMap, sync::Arc};
 
+/// A pending persona change that has a name for the persona in effect.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum PersonaChange {
+    /// A different persona with a title.
+    Named {
+        /// The title of the persona in effect.
+        current: Arc<str>,
+        /// The title of the chosen persona.
+        next: Arc<str>,
+    },
+    /// A different persona whose title is not known.
+    Unnamed {
+        /// The title of the persona in effect.
+        current: Arc<str>,
+    },
+    /// A different version of the same persona.
+    Version {
+        /// The title of the persona in effect.
+        current: Arc<str>,
+    },
+}
+
 /// How important a persona finds something.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Need {
@@ -460,6 +482,8 @@ pub struct Configuration {
     pub persona: Arc<str>,
     /// The persona title and origin, if reported by the computer.
     pub persona_info: Option<phone_wire::PersonaInfo>,
+    /// The chosen persona and the one still applied, when the computer names both.
+    pub(crate) persona_pair: Option<(phone_wire::PersonaIdentity, phone_wire::PersonaIdentity)>,
     /// The tools of the persona.
     pub tools: Vec<Arc<Tool>>,
     /// Tools of the computer that the persona doesn't list.
@@ -538,8 +562,16 @@ pub struct Plugin {
     pub permission: Option<Arc<str>>,
     /// The permission counts on all computers that it names, and turning it off ends it on all of them. Otherwise it's for this one.
     pub is_shared: bool,
+    /// The fleet row that was shown, if the access list already identifies it.
+    pub(crate) fleet: Option<PluginFleet>,
     /// Why it can't be switched.
     pub problem: Option<PluginProblem>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct PluginFleet {
+    pub grant_id: Arc<str>,
+    pub row_key: Arc<str>,
 }
 
 impl Plugin {

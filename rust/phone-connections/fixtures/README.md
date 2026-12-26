@@ -10,7 +10,7 @@ here has the name and the version that it has there, where a README says what ea
 | `connections-local-mcp-v1` | servers that run on the computer itself: one that nobody has added, one that doesn't start, and one whose program has changed |
 | `connections-local-mcp-v1.5` | such a server whose changed program the person accepts on the computer: before, while its tools are read, and after it, and every refusal. The phone doesn't accept one, so it only shows the rows |
 | `connections-missing-scopes-v1` | a sign-in without all permissions of its plugin, and the notice after the person has added them |
-| `person-action-rules-v1.10` | settings, rules, uses, every refusal, a rule that another one stops, actions that are switched off, and how a rule is removed under its own id |
+| `person-action-rules-v1.10` | settings, rules, uses, every refusal, a rule that another one stops, actions that are switched off, and how a rule is removed under its own id. `app-ops.json` is newer, recorded at `652f4214f` before its tag: requests that ran out or were withdrawn stand in the history, too |
 | `plugin-more-access-v1.1` | a sign-in that lacks a permission while its request is open and when it isn't, and the switch for being asked |
 
 Only the files that this crate reads are here, and not those about adding and removing servers, limits for searching, cards, the

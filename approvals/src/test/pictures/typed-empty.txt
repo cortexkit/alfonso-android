@@ -1,0 +1,26 @@
+heading “Tally asks, On home-pc”  16,40.7 282x39
+    64,40.7 72.3x21 Tally asks
+    83,61.7 70x18 On home-pc
+button “Close”  300,38 44x44
+heading “Type the passphrase to sign in?”  30,104 269.3x25
+    30,104 269.3x25 Type the passphrase to sign in?
+text “The program unlocks the key once.”  30,134 216x20
+    30,134 216x20 The program unlocks the key once.
+text “Expires in 9 min”  30,159 300x28
+    57,163 273x20 Expires in 9 min
+text “ssh mira@host.example”  32,225 174x39
+    32,225 154x19 ssh mira@host.example
+text “The command is shown as filed.”  32,264 200.3x20
+    32,264 200.3x20 The command is shown as filed.
+text “/home/mira/garden”  32,290 296x28
+    59,294 269x20 /home/mira/garden
+field “Passphrase for key garden, Type it here, Sealed on this phone. Only Code Tools on home-pc can open it., ”  16,345 328x113
+    16,345 113.3x21 
+    22,345 156.3x18 Passphrase for key garden
+    30,380.7 82x23 Type it here
+    22,422 316x36 in 2 lines Sealed on this phone. Only Code Tools on home-pc can open it.
+button “Show”  310,382 20x20
+button “Send”, Type it first., can't be pressed  16,666 328x52
+    161.7,681.7 36.7x21 Send
+button “Decline”  16,728 328x52
+    153.3,743.7 53.7x21 Decline

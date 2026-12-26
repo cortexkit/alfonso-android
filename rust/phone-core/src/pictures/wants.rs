@@ -7,6 +7,8 @@ use crate::kotlin::View;
 
 /// So many Fonsos on each side of the chosen one get their pictures before the dock comes near them.
 const BESIDE: usize = 30;
+/// Home on a desk has many cards in reach, starting from the beginning of the rail.
+const HOME_CARDS: usize = 40;
 
 /// All rows that show a face.
 ///
@@ -20,17 +22,44 @@ pub(crate) fn wants(
     call: Option<Want>,
     of_features: &[Want],
     view: &View,
+    is_desk: bool,
+    chat_has_board: bool,
 ) -> Vec<Want> {
     let bell = || (portraits.bell.iter()).filter_map(|its| want(its, Use::List, Effort::Make));
     let mut wants = Vec::with_capacity(portraits.dock.len() + 2 * portraits.bell.len() + 1);
     wants.extend(asker.and_then(|its| want(its, Use::Sheet, Effort::Make)));
     wants.extend(call);
     wants.extend(of_features.iter().cloned());
+    if is_desk && *view == View::Home {
+        let (cards, more) = portraits
+            .dock
+            .split_at(portraits.dock.len().min(HOME_CARDS));
+        wants.extend(
+            cards
+                .iter()
+                .filter_map(|its| want(its, Use::Dock, Effort::Make)),
+        );
+        wants.extend(bell());
+        wants.extend(
+            more.iter()
+                .filter_map(|its| want(its, Use::Dock, Effort::IfThere)),
+        );
+        return wants;
+    }
+    let page = || {
+        portraits
+            .page
+            .iter()
+            .filter_map(|its| want(its, Use::Dock, Effort::Make))
+    };
     match view {
+        _ if chat_has_board => {
+            wants.extend(page());
+            wants.extend(bell());
+        }
         View::Fonso(fonso) | View::Details(fonso) => {
             // The row on its page is the one of the home page, with the same face.
-            let page = portraits.page.iter();
-            wants.extend(page.filter_map(|its| want(its, Use::Dock, Effort::Make)));
+            wants.extend(page());
             wants.extend(bell().filter(|its| its.fonso == *fonso));
         }
         View::Bell => wants.extend(bell()),
@@ -71,7 +100,9 @@ pub(crate) fn wants(
     let far = near.split_off(near.partition_point(|(distance, _)| *distance <= BESIDE));
     let in_dock = |effort| move |(_, its): (usize, &Portrayed)| want(its, Use::Dock, effort);
     wants.extend(near.into_iter().filter_map(in_dock(Effort::Make)));
-    wants.extend(bell());
+    if !chat_has_board {
+        wants.extend(bell());
+    }
     wants.extend(far.into_iter().filter_map(in_dock(Effort::IfThere)));
     // One that is named twice counts where it stands first.
     wants
@@ -121,7 +152,7 @@ mod tests {
 
     /// The first ones that are made, as numbers, with a star for the size of the bell.
     fn first(portraits: &Portraits, view: &View, count: usize) -> String {
-        let wants = wants(portraits, None, None, &[], view)
+        let wants = wants(portraits, None, None, &[], view, false, false)
             .into_iter()
             .take(count);
         let names = wants.map(|want| {
@@ -140,7 +171,15 @@ mod tests {
         all.page = Some(portrayed(3));
         let page = View::Fonso("3".into());
         assert_eq!(first(&all, &page, 5), "3 3* 50 49 51");
-        let question = wants(&all, Some(&portrayed(9)), None, &[], &View::Question);
+        let question = wants(
+            &all,
+            Some(&portrayed(9)),
+            None,
+            &[],
+            &View::Question,
+            false,
+            false,
+        );
         assert_eq!(
             (question[0].fonso.as_str(), question[0].place),
             ("9", Use::Sheet)
@@ -152,7 +191,7 @@ mod tests {
 
     #[test]
     fn thirty_on_each_side_and_the_bell_are_made_and_the_rest_is_shown_if_its_there() {
-        let wants = wants(&portraits(), None, None, &[], &View::Home);
+        let wants = wants(&portraits(), None, None, &[], &View::Home, false, false);
         let made: Vec<_> = (wants.iter())
             .filter(|want| want.effort == Effort::Make)
             .collect();
@@ -167,10 +206,58 @@ mod tests {
     }
 
     #[test]
+    fn desk_home_makes_the_first_forty_cards_in_order_not_those_nearest_the_choice() {
+        let wants = wants(&portraits(), None, None, &[], &View::Home, true, false);
+        let cards = wants.iter().filter(|want| want.place == Use::Dock);
+        let made: Vec<_> = cards
+            .filter(|want| want.effort == Effort::Make)
+            .map(|want| want.fonso.as_str().parse::<usize>().unwrap())
+            .collect();
+        assert_eq!(
+            made,
+            (0..40).filter(|number| number % 7 != 6).collect::<Vec<_>>()
+        );
+        assert!(wants.iter().any(|want| want.fonso.as_str() == "50"
+            && want.place == Use::Dock
+            && want.effort == Effort::IfThere));
+    }
+
+    #[test]
+    fn desk_chat_makes_its_board_picture_before_the_bell_and_rail() {
+        let mut shown = portraits();
+        shown.page = Some(portrayed(35));
+        let wants = wants(&shown, None, None, &[], &View::Chat, true, true);
+        let order: Vec<_> = wants
+            .iter()
+            .take(6)
+            .map(|want| (want.fonso.as_str(), want.place, want.effort))
+            .collect();
+        assert_eq!(
+            order,
+            [
+                ("35", Use::Dock, Effort::Make),
+                ("70", Use::List, Effort::Make),
+                ("3", Use::List, Effort::Make),
+                ("50", Use::List, Effort::Make),
+                ("50", Use::Dock, Effort::Make),
+                ("49", Use::Dock, Effort::Make),
+            ]
+        );
+    }
+
+    #[test]
     fn the_call_page_has_its_own_size_only_while_it_wants_one() {
         let mut creature = want(&portrayed(7), Use::Call, Effort::Make).unwrap();
         creature.mood = Mood::Working;
-        let with_call = wants(&portraits(), None, Some(creature), &[], &View::Chat);
+        let with_call = wants(
+            &portraits(),
+            None,
+            Some(creature),
+            &[],
+            &View::Chat,
+            false,
+            false,
+        );
         assert_eq!(
             (
                 with_call[0].fonso.as_str(),
@@ -189,7 +276,7 @@ mod tests {
             "only the one Fonso on the call page gets the large size"
         );
 
-        let without = wants(&portraits(), None, None, &[], &View::Chat);
+        let without = wants(&portraits(), None, None, &[], &View::Chat, false, false);
         assert!(!without.iter().any(|want| want.place == Use::Call));
     }
 }

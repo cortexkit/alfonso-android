@@ -3,11 +3,88 @@
 use std::{fmt::Write, fs, path::Path};
 
 use phone_details::{
-    Card, ClosedAsk, Details, Doing, Event, Habits, Next, Tab, Transcript, WholeRequest, WorkRow,
-    WorkTime,
+    Card, ClosedAsk, Details, Doing, Event, Habits, How, Next, Tab, Transcript, WholeRequest,
+    WorkRow, WorkTime,
 };
 
 use crate::support::*;
+
+#[test]
+fn recorded_failed_work_carries_its_failure_in_the_list_and_card() {
+    let read = |file| serde_json::from_str::<Value>(file).expect("recorded answer");
+    let page = read(include_str!(
+        "../../fixtures/agent-details-v2/failed-work.json"
+    ));
+    let phone = Phone::with(&page["reply"]);
+    let rows = phone.details.work().others;
+    let row = rows
+        .iter()
+        .find(|row| {
+            row.failure
+                .as_ref()
+                .is_some_and(|it| it.as_str().contains("delivered nothing"))
+        })
+        .expect("recorded explanation");
+    assert_eq!(row.doing, Doing::Ended(How::Failed));
+    assert_eq!(
+        row.failure.as_ref().map(|it| it.as_str()),
+        Some("It ended with an error and delivered nothing.")
+    );
+
+    let sample = read(include_str!(
+        "../../fixtures/work-row-v1/worker-failed.json"
+    ));
+    let mut listed = sample["reply"]["result"].clone();
+    listed.as_object_mut().unwrap().remove("failure");
+    listed["prompt"] = Value::Null;
+    let mut phone = Phone::with(&newest(&[listed], None, &[], &[]));
+    let id = sample["reply"]["result"]["id"].as_str().unwrap();
+    let row = phone
+        .details
+        .work()
+        .others
+        .into_iter()
+        .find(|row| row.key.id.as_ref() == id)
+        .unwrap();
+    assert_eq!(row.failure, None);
+    let request = phone
+        .details
+        .whole_request(&row.key)
+        .expect("work.row request");
+    phone.is_answered(&request, &sample["reply"]);
+    let card = phone.details.card(&row.key).expect("work card");
+    assert_eq!(
+        card.row.failure.as_ref().map(|it| it.as_str()),
+        Some(
+            "The model's provider refused the request under its usage rules. provider openai: cyber_policy"
+        )
+    );
+}
+
+#[test]
+fn recorded_work_failure_is_guarded_and_never_used_for_work_in_progress() {
+    let mut running = runs("active", 5);
+    running["failure"] = json!("This must not appear.");
+    let mut failed = done("failed", 5);
+    failed["status"] = json!("failed");
+    failed["failure"] = json!(format!("One\nline\u{202e} {}", "ü".repeat(700)));
+    let mut phone = Phone::new();
+    phone.reads(&newest(&[running.clone(), failed], None, &[running], &[]));
+    let page = phone.details.work();
+    assert_eq!(page.running[0].failure, None);
+    let explanation = page
+        .others
+        .iter()
+        .find(|row| row.key.id.as_ref() == "failed")
+        .unwrap()
+        .failure
+        .as_ref()
+        .unwrap()
+        .as_str();
+    assert!(explanation.starts_with("One line  "));
+    assert!(explanation.ends_with('…'));
+    assert_eq!(explanation.chars().count(), 600);
+}
 
 #[test]
 fn recorded_running_work_carries_its_direct_transcript_target() {

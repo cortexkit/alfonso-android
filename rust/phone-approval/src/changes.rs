@@ -97,7 +97,7 @@ pub(crate) fn rows(
         })
         .collect();
 
-    let module_of = |row: &ChangeRow| &changes[row.change].module_id;
+    let module_of = |row: &ChangeRow| changes.get(row.change).map(|change| &change.module_id);
     // Where each module with a loosened protection begins. All others stay behind them, in the order of the plan.
     let begins: Vec<Option<usize>> = (rows.iter())
         .map(|row| {
@@ -109,7 +109,7 @@ pub(crate) fn rows(
         })
         .collect();
     rows.sort_by_key(|row| {
-        let begins = begins[row.change];
+        let begins = begins.get(row.change).copied().flatten();
         (begins.is_none(), begins, !row.loosens, row.change)
     });
     rows

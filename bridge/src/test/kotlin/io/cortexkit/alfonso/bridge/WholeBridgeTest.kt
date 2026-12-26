@@ -49,8 +49,16 @@ class WholeBridgeTest {
         /** The questions that Android has got. */
         val asked: MutableList<Question> = Collections.synchronizedList(ArrayList())
 
+        /** Since when no time goes by for the app. */
+        @Volatile private var stands: Long? = null
+
         /** The same clock that Rust reads, on Linux and on macOS. */
-        override fun awake() = System.nanoTime() / 1_000_000 + ahead
+        override fun awake() = stands ?: (System.nanoTime() / 1_000_000 + ahead)
+
+        /** For a test about what the app does without having waited in vain. On a busy machine the threads of a core need longer than the app gives them. */
+        fun standsStill() {
+            stands = awake()
+        }
         override fun steady() = awake()
         override fun timeOfDay() = System.currentTimeMillis()
         override fun starts() = 1
@@ -338,6 +346,7 @@ class WholeBridgeTest {
         core = start()
         theFonsosAreThere()
         val before = core.pages.home.value!!
+        phone.standsStill()
         TestHooks.plant(library.handle, TestHooks.PANICS)
         val ends = List(5) { CompletableFuture<End>() }
         for (end in ends) core.command(Kind.KeysAgain) { end.complete(it) }

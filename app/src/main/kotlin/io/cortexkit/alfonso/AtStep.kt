@@ -132,11 +132,11 @@ private fun AtStep(place: Destination.Step, core: Core, navigator: Navigator, ho
         is Opens.Fonso -> (core.pages.chat.value?.chat?.computer ?: row?.on)?.let { Destination.Thread(OpenThread(place.fonso, FonsoId(what.id), it, null)) }
         // Not a page of its own: it's behind the Fonso, below.
         is Opens.Shell -> null
-        // A chat that can only be read. Nobody has built its page yet.
+        // Opened on the Fonso's details as a card, rather than as a page of its own.
         is Opens.Work -> null
     }
 
-    fun canOpen(what: Opens) = what is Opens.Shell || destinationOf(what) != null
+    fun canOpen(what: Opens) = what is Opens.Shell || what is Opens.Work || destinationOf(what) != null
 
     /** A document only covers the step. Every other page ends the chat for the core, and the step with it, so that one closes first. */
     fun opens(what: Destination) {
@@ -148,6 +148,9 @@ private fun AtStep(place: Destination.Step, core: Core, navigator: Navigator, ho
         if (what is Opens.Shell) {
             application.screens.chats.showsCommand(place.fonso, what.id)
             navigator.show(Pane.Details)
+        } else if (what is Opens.Work) {
+            application.screens.open.showsWork(place.fonso, what.id)
+            navigator.showDetails(place.fonso)
         } else {
             destinationOf(what)?.let(::opens)
         }

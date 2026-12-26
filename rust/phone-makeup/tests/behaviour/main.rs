@@ -2,8 +2,6 @@
 
 mod abilities;
 mod answers;
-#[path = "../../../phone-signed/tests/computer/mod.rs"]
-mod computer;
 mod corrected;
 mod disk;
 mod draft;
@@ -15,3 +13,5 @@ mod sharing;
 mod support;
 mod when;
 mod world;
+
+use phone_signed_fakes::computer;

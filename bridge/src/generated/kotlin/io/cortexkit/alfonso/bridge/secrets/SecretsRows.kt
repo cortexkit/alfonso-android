@@ -4,6 +4,7 @@ package io.cortexkit.alfonso.bridge.secrets
 import io.cortexkit.alfonso.bridge.Allowed
 import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.FonsoId
+import io.cortexkit.alfonso.bridge.MemberComputer
 import io.cortexkit.alfonso.bridge.WaitingOn
 
 /** A computer that is paired with this phone. */
@@ -113,10 +114,22 @@ data class Shown(
     val sshKeys: List<SshKey>,
     /** Secrets that only other computers have. */
     val elsewhere: List<Elsewhere>,
+    /** Passwords reported by other computers when their own lists aren't known. */
+    val programsElsewhere: List<ProgramElsewhere>,
     /** So many rows can't be shown. */
     val unreadable: Long,
     /** There's no secret at all, whatever is searched for. */
     val isEmpty: Boolean,
+)
+
+/** A read-only password row, identified by both computer and name. */
+data class ProgramElsewhere(
+    /** The computer where the password works. */
+    val computer: MemberComputer,
+    /** The name on that computer's list. */
+    val name: String,
+    /** The program and users for which it can be used. */
+    val targets: List<Program>,
 )
 
 /** One secret. */
@@ -270,6 +283,9 @@ sealed interface Broken {
     /** It doesn't send a key to such an address any more. It has to be deleted and saved again, too. */
     data object AddressRefused : Broken
 
+    /** The password was restored on a computer where it can't be used. */
+    data object OtherComputer : Broken
+
     /** It says why, in a word that this version doesn't know. For the record. */
     data class Because(val text: String) : Broken
 }
@@ -325,6 +341,8 @@ data class Row(
     val usedAt: Long?,
     /** The HTTP methods that an automation is limited to. */
     val methods: List<String>,
+    /** The permission covers signing in, not only filling the login. */
+    val signIn: Boolean,
     /** The program that it's for. */
     val program: Program?,
     /** How it stands. */

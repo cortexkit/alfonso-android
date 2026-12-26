@@ -268,7 +268,11 @@ impl SignIns {
     /// Whether the computer can make such a change there now, as far as it's known.
     pub(crate) fn lets_change(&self, place: &Place, kind: crate::ChangeKind) -> bool {
         self.find(place).is_some_and(|(lane, row)| {
-            lane.is_fresh() && lane.has_a_list() && !row.is_doubled && lane.lets_change(kind)
+            row.held.moving.is_none()
+                && lane.is_fresh()
+                && lane.has_a_list()
+                && !row.is_doubled
+                && lane.lets_change(kind)
         })
     }
 

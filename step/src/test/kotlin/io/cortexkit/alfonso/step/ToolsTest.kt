@@ -21,6 +21,7 @@ import io.cortexkit.alfonso.bridge.chat.Remark
 import io.cortexkit.alfonso.bridge.chat.Tone as ToneOfRemark
 import io.cortexkit.alfonso.bridge.display.Copies
 import io.cortexkit.alfonso.bridge.display.Fact
+import io.cortexkit.alfonso.bridge.display.Opens
 import io.cortexkit.alfonso.bridge.display.Shows
 import io.cortexkit.alfonso.bridge.display.Source
 import io.cortexkit.alfonso.bridge.display.SourceKind
@@ -28,10 +29,13 @@ import io.cortexkit.alfonso.bridge.display.State
 import io.cortexkit.alfonso.bridge.display.StateKind
 import io.cortexkit.alfonso.bridge.display.StateRow
 import io.cortexkit.alfonso.bridge.words.Block
+import io.cortexkit.alfonso.bridge.words.Align
+import io.cortexkit.alfonso.bridge.words.ListItem
 import io.cortexkit.alfonso.bridge.words.Numbered
 import io.cortexkit.alfonso.bridge.words.Style
 import io.cortexkit.alfonso.bridge.words.Styled
 import io.cortexkit.alfonso.bridge.words.StyledText
+import io.cortexkit.alfonso.bridge.words.TableRow
 import io.cortexkit.alfonso.bridge.words.Target
 import io.cortexkit.alfonso.bridge.words.Written
 import io.cortexkit.alfonso.ui.Page
@@ -151,8 +155,8 @@ class ToolsTest : ScreenTest() {
             onNodeWithText("*", substring = true).assertDoesNotExist()
             onNodeWithText("tides.example", substring = true).performTouchInput { click(Offset(20f, centerY)) }
             onNodeWithContentDescription("Copy · Answer").performTouchInput { click() }
-            waitForIdle()
-            assertEquals(listOf(ToStep.Web("https://tides.example"), ToStep.Copies("**tides.example**")), heard)
+            waitUntil(timeoutMillis = 30_000) { heard.size == 2 }
+            assertEquals(listOf(ToStep.Web("https://tides.example"), ToStep.Copies("tides.example")), heard)
         }
     }
 
@@ -171,6 +175,48 @@ class ToolsTest : ScreenTest() {
     }
 
     @Test
+    fun `finished code table and a long list stay readable with or without the fold`() {
+        fun text(value: String) = StyledText(value, emptyList())
+        val items = (1..45).map { "Tide gauge $it at the harbour" }
+        val blocks = listOf(
+            Block.Code("text", text("west: ready\neast: ready"), null),
+            Block.Table(listOf(Align.Left, Align.Right), listOf(text("Gauge"), text("Level")), listOf(TableRow(listOf(text("West"), text("2.1 m")))), null),
+            Block.List(null, items.map { ListItem(null, listOf(Block.Paragraph(text(it)))) }),
+        )
+        val markdown = "```text\nwest: ready\neast: ready\n```\n\n| Gauge | Level |\n| :--- | ---: |\n| West | 2.1 m |\n\n" + items.joinToString("\n") { "- $it" }
+        val plain = "west: ready\neast: ready\n\nGauge\tLevel\nWest\t2.1 m\n\n" + items.joinToString("\n") { "• $it" }
+        val source = Source(markdown, Written(blocks.mapIndexed { i, block -> Numbered(i + 1L, block) }, null), SourceKind.Markdown, true, 0)
+        fun page(folds: Boolean) = PagesOfTools.step("Check the gauges", listOf(Shows.Caption("Report", emptyList(), Copies.Below), Shows.Source(source.copy(folds = folds))).map(PagesOfTools::part))
+        for (folds in listOf(false, true)) {
+            looks(if (folds) "tool-finished-report-folded" else "tool-finished-report", Display.all + Display.LargeDark, before = {
+                waitUntil(timeoutMillis = 30_000) { onAllNodesWithText("west: ready", substring = true).fetchSemanticsNodes().isNotEmpty() }
+            }) { Shown(page(folds)) }
+        }
+        val gets = mutableListOf<ToStep>()
+        screen({ Shown(page(true)) { gets += it } }, Display.Long) {
+            waitUntil(timeoutMillis = 30_000) { onAllNodesWithText("Show all").fetchSemanticsNodes().isNotEmpty() }
+            onNodeWithText("Show all").performTouchInput { click() }
+            waitUntil(timeoutMillis = 30_000) { onAllNodesWithText(items.last(), substring = true).fetchSemanticsNodes().isNotEmpty() }
+            onNodeWithText("Show all").assertDoesNotExist()
+            onNodeWithContentDescription("Copy · Report").performTouchInput { click() }
+            waitUntil(timeoutMillis = 30_000) { gets.isNotEmpty() }
+            assertEquals(listOf(ToStep.Copies(plain)), gets)
+        }
+    }
+
+    @Test
+    fun `a call only offers a work that can be opened`() {
+        val work = Opens.Work("wi_123")
+        val step = PagesOfTools.step("Check the harbour", listOf(PagesOfTools.part(Shows.Opens(work, "Open the work"))))
+        val gets = mutableListOf<ToStep>()
+        for (offered in listOf(false, true)) screen({ StepScreen(step, AroundStep(opens = { offered }), {}, { gets += it }) }) {
+            val button = onNodeWithText("Open the work")
+            if (offered) button.performTouchInput { click() } else button.assertDoesNotExist()
+        }
+        assertEquals(listOf(ToStep.Thing(work)), gets)
+    }
+
+    @Test
     fun `the page takes the place of the wheel`() {
         var step by mutableStateOf(States.comes)
         screen({ Shown(step) }) {
@@ -184,9 +230,9 @@ class ToolsTest : ScreenTest() {
     }
 
     @Test
-    fun `what the head says quietly isn't said in red below it`() {
-        val refused = PagesOfTools.step(PagesOfTools.all.first { it.name == "more/computer-refused" }, CallState.Ended(Remark("Refused", ToneOfRemark.Quiet)))
-        looks("tool-refused") { Shown(refused) }
+    fun `an unanswered call is quiet even when the head and the page use different words`() {
+        val refused = PagesOfTools.step(PagesOfTools.all.first { it.name == "more/computer-refused" }, CallState.Ended(Remark("No result", ToneOfRemark.Quiet)), unanswered = true)
+        looks("tool-refused", Display.all + Display.LargeDark) { Shown(refused) }
     }
 
     // ---- A very long page ----

@@ -12,6 +12,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.AndroidComposeUiTest
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
@@ -25,6 +26,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import io.cortexkit.alfonso.bridge.Allowed
+import io.cortexkit.alfonso.bridge.MemberComputer
 import io.cortexkit.alfonso.bridge.approval.NotHere
 import io.cortexkit.alfonso.bridge.features.OnSecrets
 import io.cortexkit.alfonso.bridge.features.SecretsPage
@@ -58,6 +60,7 @@ import io.cortexkit.alfonso.bridge.secrets.NoChanges
 import io.cortexkit.alfonso.bridge.secrets.NotTheSame
 import io.cortexkit.alfonso.bridge.secrets.PlaceKind
 import io.cortexkit.alfonso.bridge.secrets.Program
+import io.cortexkit.alfonso.bridge.secrets.ProgramElsewhere
 import io.cortexkit.alfonso.bridge.secrets.RevokeQuestion
 import io.cortexkit.alfonso.bridge.secrets.RowState
 import io.cortexkit.alfonso.bridge.secrets.Said
@@ -97,6 +100,22 @@ class SecretsTest : ScreenTest() {
         looks("106-other-computers", secrets(list(all.everywhere)), Display.all)
         looks("106-other-computers-end", secrets(list(all.everywhere)), before = scrolled)
         looks("105-secrets-not-yet", null)
+    }
+
+    @Test
+    fun `a password reported elsewhere opens only its read-only details`() {
+        val report = ProgramElsewhere(MemberComputer("fed-computer:0123456789", atStudio.key, "studio"), "garden password", listOf(Program.Sudo("mira")))
+        val listWithoutReport = all.shown.copy(cards = emptyList())
+        var page by mutableStateOf(secrets(list(listWithoutReport.copy(programsElsewhere = listOf(report)))))
+        val heard = ArrayList<OnSecrets>()
+        screen({ SecretsScreen(page, Means.Fingerprint, { heard += it }, {}) }) {
+            onNodeWithText("garden password").performTouchInput { click() }
+            onNodeWithText("Run sudo as mira").assertExists()
+            onNodeWithText("Delete", substring = true).assertDoesNotExist()
+            assertEquals(emptyList<OnSecrets>(), heard)
+            runOnIdle { page = secrets(list(listWithoutReport)) }
+            onNodeWithText("garden password").assertDoesNotExist()
+        }
     }
 
     @Test
@@ -142,6 +161,54 @@ class SecretsTest : ScreenTest() {
             onNodeWithText("Start over").performTouchInput { click() }
             onNode(hasContentDescription("Done", substring = true) and hasContentDescription("github", substring = true)).performTouchInput { click() }
             assertEquals(listOf(OnSecrets.TryAgain(savingId("b")), OnSecrets.StartOver(savingId("b")), OnSecrets.PutAway(1)), heard)
+        }
+    }
+
+    @Test
+    fun `a service key form says media can't use the key on its computer, above the field and never after saving`() {
+        val media = service.copy(computer = atStudio.copy(name = "Studio"), about = service.about!!.copy(mediaChoice = true))
+        val sentence = "Voice and media can’t use this key until you allow it on the computer."
+        screen({ ServiceKeySheet(secrets(null, sheet = Sheet.Service(media)), {}, {}) }) {
+            onNodeWithText(sentence).assertExists()
+            val sentenceBox = onNodeWithText(sentence).fetchSemanticsNode().boundsInRoot
+            val noteBox = onNodeWithText(media.about!!.note!!).fetchSemanticsNode().boundsInRoot
+            val linkBox = onNodeWithText("Get a key").fetchSemanticsNode().boundsInRoot
+            val fieldBox = onAllNodes(hasSetTextAction())[0].fetchSemanticsNode().boundsInRoot
+            assertTrue("note=$noteBox sentence=$sentenceBox link=$linkBox field=$fieldBox", sentenceBox.top > noteBox.top)
+            assertTrue("note=$noteBox sentence=$sentenceBox link=$linkBox field=$fieldBox", sentenceBox.bottom <= linkBox.top && linkBox.top < fieldBox.top)
+        }
+        // With no vault note it still stands above the field.
+        val noNote = media.copy(about = media.about!!.copy(note = null))
+        screen({ ServiceKeySheet(secrets(null, sheet = Sheet.Service(noNote)), {}, {}) }) {
+            onNodeWithText(sentence).assertExists()
+        }
+        // Once saved, or when the vault didn't ask, nothing is said.
+        screen({ ServiceKeySheet(secrets(null, sheet = Sheet.Service(media.copy(isSaved = true))), {}, {}) }) {
+            onAllNodes(hasText(sentence, substring = true)).assertCountEquals(0)
+        }
+        screen({ ServiceKeySheet(secrets(null, sheet = Sheet.Service(service)), {}, {}) }) {
+            onAllNodes(hasText(sentence, substring = true)).assertCountEquals(0)
+        }
+    }
+
+    @Test
+    fun `when sharing is switched off the vault's sentence stands without try again`() {
+        val text = "Turn on secret sharing on Studio."
+        val off = service.copy(about = null, trouble = Why.SyncDisabled(text))
+        screen({ ServiceKeySheet(secrets(null, sheet = Sheet.Service(off)), {}, {}) }) {
+            onNodeWithText(text).assertExists()
+            onNodeWithText("Try again").assertDoesNotExist()
+        }
+        // A refusal that can pass still offers trying again.
+        screen({ ServiceKeySheet(secrets(null, sheet = Sheet.Service(service.copy(about = null, trouble = Why.NoAnswer))), {}, {}) }) {
+            onNodeWithText("Try again").assertExists()
+        }
+        // The line at the top for a secret that is still being saved offers no "Try again" for a switched-off sync either.
+        val waiting = StillSaving(savingId("c"), "map-api", atStudio, Why.SyncDisabled(text))
+        val page = secrets(list(all.shown).copy(saving = listOf(waiting), said = emptyList()))
+        screen({ SecretsScreen(page, Means.Fingerprint, {}, {}) }) {
+            onNodeWithText(text).assertExists()
+            onNodeWithText("Try again").assertDoesNotExist()
         }
     }
 
@@ -286,6 +353,7 @@ class SecretsTest : ScreenTest() {
         service("107-service-asking", service.copy(about = null))
         service("107-service-no-answer", service.copy(about = null, trouble = Why.NoAnswer))
         service("107-service-saved", service.copy(isSaved = true))
+        service("107-service-media", service.copy(about = service.about!!.copy(mediaChoice = true)), Display.all)
         service("107-service-gone", null)
         val heard = ArrayList<OnSecrets>()
         var closed = 0

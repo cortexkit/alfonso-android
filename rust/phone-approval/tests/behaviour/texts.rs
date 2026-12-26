@@ -59,7 +59,7 @@ fn joined(paragraphs: &[Paragraph]) -> String {
     let lines = paragraphs.iter().map(|paragraph| {
         let parts = paragraph.parts.iter();
         parts
-            .map(|(Part::Words(part) | Part::Code(part))| part.as_str())
+            .map(|(Part::Words(part) | Part::Code(part) | Part::Lookalike(part))| part.as_str())
             .collect::<String>()
     });
     lines.collect::<Vec<_>>().join("\n")
@@ -218,6 +218,77 @@ fn the_recorded_ways() {
         without_features(&params),
         without_features(&decline["params"])
     );
+}
+
+#[test]
+fn recorded_gmail_send_offers_the_body_and_checks_the_wider_yes() {
+    let folder = "gmail-send-card-served-v2";
+    for (name, get, open) in [
+        ("phone-answer", "phone-get", "phone-preview-open"),
+        (
+            "always-allow-phone-answer-send",
+            "always-allow-phone-get",
+            "always-allow-phone-preview-open",
+        ),
+        (
+            "always-allow-phone-answer",
+            "always-allow-phone-get",
+            "always-allow-phone-preview-open",
+        ),
+    ] {
+        let card = sample(&format!("{folder}/{get}.json"))["reply"]["result"].clone();
+        let opened = sample(&format!("{folder}/{open}.json"));
+        let expected = sample(&format!("{folder}/{name}.json"));
+        let option = expected["params"]["choiceId"].as_str().unwrap();
+        let mut phone = Phone::new();
+        phone.now.real = card["createdAtMs"].as_i64().unwrap();
+        phone.opens(None, "el_1");
+        let (text, params) = opening_of(&phone.reads(&card)).unwrap();
+        assert_eq!(
+            without_features(&params),
+            without_features(&opened["params"])
+        );
+        let actions = phone.does(Event::TextCame(
+            text,
+            TextEnd::Answered(bytes(&opened["reply"])),
+        ));
+        assert_eq!(
+            joined(&shown_in(&actions).unwrap().paragraphs),
+            opened["reply"]["result"]["text"]
+        );
+        phone.waits(SECOND);
+        assert!(phone.taps(option).is_empty());
+        is_read(&mut phone, text);
+        let mut actions = phone.taps(option);
+        if phone.offer(option).is_armed {
+            assert!(actions.is_empty());
+            phone.waits(SECOND);
+            actions = phone.taps(option);
+        }
+        let check = check_of(&actions);
+        assert_eq!(
+            check.is_some(),
+            expected["params"]["userPresence"] == "verified"
+        );
+        if let Some(check) = check {
+            let refusal = sample(&format!(
+                "{folder}/always-allow-phone-answer-unverified.json"
+            ));
+            assert_eq!(
+                refusal["reply"]["result"]["code"],
+                "elicitation_presence_required"
+            );
+            actions = phone.is_checked(check, Checked::Verified);
+        }
+        let (answer, params) = answer_of(&actions).unwrap();
+        assert_eq!(
+            without_features(&params),
+            without_features(&expected["params"])
+        );
+        phone.is_answered(answer, bytes(&expected["reply"]));
+        assert!(matches!(phone.state(), State::Settled(_)));
+        assert!(phone.page().text.is_none());
+    }
 }
 
 /// The two reasons why the button can't be tapped yet are told apart, and a button that has just come can't be tapped at once.

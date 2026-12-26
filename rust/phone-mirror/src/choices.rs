@@ -7,7 +7,10 @@ use crate::model::{LeftOut, Model, Shape};
 
 /// Crates that `phone-bytes` doesn't use itself, and the one that shows what of them crosses. Kotlin has their types in the package of
 /// that one.
-pub const SHOWN_BY: &[(&str, &str)] = &[("alfonso_chat", "phone_chat")];
+pub const SHOWN_BY: &[(&str, &str)] = &[
+    ("alfonso_chat", "phone_chat"),
+    ("service_answers", "phone_wire"),
+];
 
 /// Words from crates that aren't ours, which this tool doesn't read. When such a crate gets another word, the code that is written here
 /// doesn't compile any more.
@@ -207,6 +210,14 @@ pub const CROSS_AS: &[CrossAs] = &[
     // It can only be taken out once, by the page. So the tests remember what was in it.
     CrossAs {
         member: "phone_all::OnSecrets::Types::2",
+        ty: "TypedSecret",
+        seen_from: &["phone_bytes"],
+        how: "phone_bytes::examples::typed_secret({})",
+        back: Some("phone_bytes::shown::typed({})"),
+        example: "crate::shown::typed(crate::TypedSecret(phone_core::Zeroizing::new(random.bytes())))",
+    },
+    CrossAs {
+        member: "phone_core::OnApproval::Send::1",
         ty: "TypedSecret",
         seen_from: &["phone_bytes"],
         how: "phone_bytes::examples::typed_secret({})",
@@ -472,6 +483,12 @@ const NAMES: &[(&str, &str)] = &[
     ("phone_display::Opens::Work::0", "id"),
     ("phone_display::Copies::Text::0", "text"),
     ("phone_programs::ModelsWhy::Program::0", "line"),
+    (
+        "phone_programs::FailedWhy::Connection::0",
+        "download_connection",
+    ),
+    ("phone_programs::FailedWhy::Message::0", "their_words"),
+    ("phone_programs::Refusal::Message::0", "their_words"),
     ("phone_core::Content::RoomLinks::0", "links"),
     ("phone_makeup::WhyNotSaved::ProviderDown::0", "name"),
     ("phone_question::QuestionText::Thread::0", "index"),
@@ -526,6 +543,8 @@ const NAMES: &[(&str, &str)] = &[
     ("phone_all::shells::OnShells::Open::0", "command"),
     ("phone_automations::GroupKey::Template::0", "template"),
     ("phone_all::OnSecrets::Types::2", "typed"),
+    ("phone_core::OnApproval::Send::0", "tap"),
+    ("phone_core::OnApproval::Send::1", "typed"),
     ("phone_makeup::Key::Tool::0", "tag"),
     ("phone_makeup::Key::Running::0", "id"),
     ("phone_makeup::Key::Flow::0", "id"),
@@ -632,6 +651,9 @@ const NAMES: &[(&str, &str)] = &[
     ("chat_outbox::WithoutEnd::Refusal::0", "by"),
     ("phone_quotas::WhyNoReading::Says::0", "text"),
     ("phone_approval::End::At::0", "at"),
+    ("phone_approval::GlanceLine::Question::0", "question"),
+    ("phone_approval::GlanceLine::Secret::0", "secret"),
+    ("phone_approval::Part::Lookalike::0", "text"),
     ("phone_approval::Outcome::NotDone::0", "reason"),
     ("phone_approval::Place::On::0", "computer"),
     ("phone_approval::TicksAllow::These::0", "permissions"),
@@ -658,6 +680,7 @@ const NAMES: &[(&str, &str)] = &[
     ("phone_core::Given::TakeBack::0", "question"),
     ("phone_core::Kind::Answer::0", "question"),
     ("phone_core::Kind::Answer::1", "answer"),
+    ("phone_core::Kind::Layout::0", "layout"),
     ("phone_core::Kind::OnPage::0", "page"),
     ("phone_core::Kind::OnPage::1", "input"),
     ("phone_core::Kind::OnMessage::0", "message"),

@@ -826,6 +826,10 @@ pub(crate) fn kind<'a>(to: &mut To<'a>, from: &phone_core::Kind) -> WIPOffset<fl
         phone_core::Kind::Malformed => {
             args.variant = flat::KindVariant::Malformed;
         }
+        phone_core::Kind::Layout(its_layout) => {
+            args.variant = flat::KindVariant::Layout;
+            args.layout = Some(layout(to, its_layout));
+        }
     }
     flat::Kind::create(to, &args)
 }
@@ -988,6 +992,22 @@ pub(crate) fn on_approval<'a>(
         phone_core::OnApproval::Tap(its_tap) => {
             args.variant = flat::OnApprovalVariant::Tap;
             args.tap = Some(in_approval_tap(to, its_tap));
+        }
+        phone_core::OnApproval::FieldChanged {
+            version: its_version,
+            bytes: its_bytes,
+        } => {
+            args.variant = flat::OnApprovalVariant::FieldChanged;
+            args.version = *(&its_version.0);
+            args.bytes = (*its_bytes as u64);
+        }
+        phone_core::OnApproval::Send(its_tap, its_typed) => {
+            args.variant = flat::OnApprovalVariant::Send;
+            args.tap = Some(in_approval_tap(to, its_tap));
+            args.typed = {
+                let crossing = crate::examples::typed_secret(its_typed);
+                Some(to.create_vector(&(&(&crossing).0)[..]))
+            };
         }
         phone_core::OnApproval::Pick {
             version: its_version,
@@ -4564,6 +4584,25 @@ pub(crate) fn passkey_gave<'a>(
         }
     }
     flat::PasskeyGave::create(to, &args)
+}
+
+pub(crate) fn layout<'a>(
+    to: &mut To<'a>,
+    from: &phone_core::Layout,
+) -> WIPOffset<flat::Layout<'a>> {
+    let mut args = flat::LayoutArgs::default();
+    match from {
+        phone_core::Layout::One => {
+            args.variant = flat::LayoutVariant::One;
+        }
+        phone_core::Layout::Desk {
+            at_chat: its_at_chat,
+        } => {
+            args.variant = flat::LayoutVariant::Desk;
+            args.at_chat = *its_at_chat;
+        }
+    }
+    flat::Layout::create(to, &args)
 }
 
 pub(crate) fn signal<'a>(

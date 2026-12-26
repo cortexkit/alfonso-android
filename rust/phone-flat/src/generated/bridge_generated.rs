@@ -7965,7 +7965,7 @@ pub const ENUM_MAX_WORDS_VARIANT: u8 = 2;
 #[allow(non_camel_case_types)]
 pub const ENUM_VALUES_WORDS_VARIANT: [WordsVariant; 3] = [
   WordsVariant::Text,
-  WordsVariant::Signed,
+  WordsVariant::Approval,
   WordsVariant::Missing,
 ];
 
@@ -7975,21 +7975,21 @@ pub struct WordsVariant(pub u8);
 #[allow(non_upper_case_globals)]
 impl WordsVariant {
   pub const Text: Self = Self(0);
-  pub const Signed: Self = Self(1);
+  pub const Approval: Self = Self(1);
   pub const Missing: Self = Self(2);
 
   pub const ENUM_MIN: u8 = 0;
   pub const ENUM_MAX: u8 = 2;
   pub const ENUM_VALUES: &'static [Self] = &[
     Self::Text,
-    Self::Signed,
+    Self::Approval,
     Self::Missing,
   ];
   /// Returns the variant's name or "" if unknown.
   pub fn variant_name(self) -> Option<&'static str> {
     match self {
       Self::Text => Some("Text"),
-      Self::Signed => Some("Signed"),
+      Self::Approval => Some("Approval"),
       Self::Missing => Some("Missing"),
       _ => None,
     }
@@ -8046,6 +8046,588 @@ impl<'a> flatbuffers::Verifiable for WordsVariant {
 }
 
 impl flatbuffers::SimpleToVerifyInSlice for WordsVariant {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_IN_APPROVAL_GLANCE_LINE_VARIANT: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_IN_APPROVAL_GLANCE_LINE_VARIANT: u8 = 10;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_IN_APPROVAL_GLANCE_LINE_VARIANT: [InApprovalGlanceLineVariant; 11] = [
+  InApprovalGlanceLineVariant::Question,
+  InApprovalGlanceLineVariant::Sandbox,
+  InApprovalGlanceLineVariant::Spending,
+  InApprovalGlanceLineVariant::Media,
+  InApprovalGlanceLineVariant::Permission,
+  InApprovalGlanceLineVariant::Secret,
+  InApprovalGlanceLineVariant::Settings,
+  InApprovalGlanceLineVariant::Install,
+  InApprovalGlanceLineVariant::VaultAccess,
+  InApprovalGlanceLineVariant::RecoveryFile,
+  InApprovalGlanceLineVariant::Unreadable,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct InApprovalGlanceLineVariant(pub u8);
+#[allow(non_upper_case_globals)]
+impl InApprovalGlanceLineVariant {
+  pub const Question: Self = Self(0);
+  pub const Sandbox: Self = Self(1);
+  pub const Spending: Self = Self(2);
+  pub const Media: Self = Self(3);
+  pub const Permission: Self = Self(4);
+  pub const Secret: Self = Self(5);
+  pub const Settings: Self = Self(6);
+  pub const Install: Self = Self(7);
+  pub const VaultAccess: Self = Self(8);
+  pub const RecoveryFile: Self = Self(9);
+  pub const Unreadable: Self = Self(10);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 10;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::Question,
+    Self::Sandbox,
+    Self::Spending,
+    Self::Media,
+    Self::Permission,
+    Self::Secret,
+    Self::Settings,
+    Self::Install,
+    Self::VaultAccess,
+    Self::RecoveryFile,
+    Self::Unreadable,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::Question => Some("Question"),
+      Self::Sandbox => Some("Sandbox"),
+      Self::Spending => Some("Spending"),
+      Self::Media => Some("Media"),
+      Self::Permission => Some("Permission"),
+      Self::Secret => Some("Secret"),
+      Self::Settings => Some("Settings"),
+      Self::Install => Some("Install"),
+      Self::VaultAccess => Some("VaultAccess"),
+      Self::RecoveryFile => Some("RecoveryFile"),
+      Self::Unreadable => Some("Unreadable"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for InApprovalGlanceLineVariant {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for InApprovalGlanceLineVariant {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for InApprovalGlanceLineVariant {
+    type Output = InApprovalGlanceLineVariant;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for InApprovalGlanceLineVariant {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for InApprovalGlanceLineVariant {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for InApprovalGlanceLineVariant {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_IN_APPROVAL_MEDIA_KIND: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_IN_APPROVAL_MEDIA_KIND: u8 = 4;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_IN_APPROVAL_MEDIA_KIND: [InApprovalMediaKind; 5] = [
+  InApprovalMediaKind::Image,
+  InApprovalMediaKind::Video,
+  InApprovalMediaKind::Speech,
+  InApprovalMediaKind::Transcription,
+  InApprovalMediaKind::Music,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct InApprovalMediaKind(pub u8);
+#[allow(non_upper_case_globals)]
+impl InApprovalMediaKind {
+  pub const Image: Self = Self(0);
+  pub const Video: Self = Self(1);
+  pub const Speech: Self = Self(2);
+  pub const Transcription: Self = Self(3);
+  pub const Music: Self = Self(4);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 4;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::Image,
+    Self::Video,
+    Self::Speech,
+    Self::Transcription,
+    Self::Music,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::Image => Some("Image"),
+      Self::Video => Some("Video"),
+      Self::Speech => Some("Speech"),
+      Self::Transcription => Some("Transcription"),
+      Self::Music => Some("Music"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for InApprovalMediaKind {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for InApprovalMediaKind {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for InApprovalMediaKind {
+    type Output = InApprovalMediaKind;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for InApprovalMediaKind {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for InApprovalMediaKind {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for InApprovalMediaKind {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_IN_SIGNED_DECISION: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_IN_SIGNED_DECISION: u8 = 3;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_IN_SIGNED_DECISION: [InSignedDecision; 4] = [
+  InSignedDecision::Install,
+  InSignedDecision::Use,
+  InSignedDecision::InstallAndUse,
+  InSignedDecision::KeepExisting,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct InSignedDecision(pub u8);
+#[allow(non_upper_case_globals)]
+impl InSignedDecision {
+  pub const Install: Self = Self(0);
+  pub const Use: Self = Self(1);
+  pub const InstallAndUse: Self = Self(2);
+  pub const KeepExisting: Self = Self(3);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 3;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::Install,
+    Self::Use,
+    Self::InstallAndUse,
+    Self::KeepExisting,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::Install => Some("Install"),
+      Self::Use => Some("Use"),
+      Self::InstallAndUse => Some("InstallAndUse"),
+      Self::KeepExisting => Some("KeepExisting"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for InSignedDecision {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for InSignedDecision {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for InSignedDecision {
+    type Output = InSignedDecision;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for InSignedDecision {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for InSignedDecision {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for InSignedDecision {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_IN_APPROVAL_SECRET_GLANCE_VARIANT: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_IN_APPROVAL_SECRET_GLANCE_VARIANT: u8 = 3;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_IN_APPROVAL_SECRET_GLANCE_VARIANT: [InApprovalSecretGlanceVariant; 4] = [
+  InApprovalSecretGlanceVariant::Use,
+  InApprovalSecretGlanceVariant::Login,
+  InApprovalSecretGlanceVariant::Sudo,
+  InApprovalSecretGlanceVariant::Ssh,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct InApprovalSecretGlanceVariant(pub u8);
+#[allow(non_upper_case_globals)]
+impl InApprovalSecretGlanceVariant {
+  pub const Use: Self = Self(0);
+  pub const Login: Self = Self(1);
+  pub const Sudo: Self = Self(2);
+  pub const Ssh: Self = Self(3);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 3;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::Use,
+    Self::Login,
+    Self::Sudo,
+    Self::Ssh,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::Use => Some("Use"),
+      Self::Login => Some("Login"),
+      Self::Sudo => Some("Sudo"),
+      Self::Ssh => Some("Ssh"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for InApprovalSecretGlanceVariant {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for InApprovalSecretGlanceVariant {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for InApprovalSecretGlanceVariant {
+    type Output = InApprovalSecretGlanceVariant;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for InApprovalSecretGlanceVariant {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for InApprovalSecretGlanceVariant {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for InApprovalSecretGlanceVariant {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_IN_SIGNED_WHO_VARIANT: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_IN_SIGNED_WHO_VARIANT: u8 = 1;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_IN_SIGNED_WHO_VARIANT: [InSignedWhoVariant; 2] = [
+  InSignedWhoVariant::Plugin,
+  InSignedWhoVariant::Module,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct InSignedWhoVariant(pub u8);
+#[allow(non_upper_case_globals)]
+impl InSignedWhoVariant {
+  pub const Plugin: Self = Self(0);
+  pub const Module: Self = Self(1);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 1;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::Plugin,
+    Self::Module,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::Plugin => Some("Plugin"),
+      Self::Module => Some("Module"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for InSignedWhoVariant {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for InSignedWhoVariant {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for InSignedWhoVariant {
+    type Output = InSignedWhoVariant;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for InSignedWhoVariant {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for InSignedWhoVariant {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for InSignedWhoVariant {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_IN_APPROVAL_GLANCE_ASKER_VARIANT: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_IN_APPROVAL_GLANCE_ASKER_VARIANT: u8 = 3;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_IN_APPROVAL_GLANCE_ASKER_VARIANT: [InApprovalGlanceAskerVariant; 4] = [
+  InApprovalGlanceAskerVariant::Person,
+  InApprovalGlanceAskerVariant::Issuer,
+  InApprovalGlanceAskerVariant::Computer,
+  InApprovalGlanceAskerVariant::ApprovalNeeded,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct InApprovalGlanceAskerVariant(pub u8);
+#[allow(non_upper_case_globals)]
+impl InApprovalGlanceAskerVariant {
+  pub const Person: Self = Self(0);
+  pub const Issuer: Self = Self(1);
+  pub const Computer: Self = Self(2);
+  pub const ApprovalNeeded: Self = Self(3);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 3;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::Person,
+    Self::Issuer,
+    Self::Computer,
+    Self::ApprovalNeeded,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::Person => Some("Person"),
+      Self::Issuer => Some("Issuer"),
+      Self::Computer => Some("Computer"),
+      Self::ApprovalNeeded => Some("ApprovalNeeded"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for InApprovalGlanceAskerVariant {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for InApprovalGlanceAskerVariant {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for InApprovalGlanceAskerVariant {
+    type Output = InApprovalGlanceAskerVariant;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for InApprovalGlanceAskerVariant {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for InApprovalGlanceAskerVariant {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for InApprovalGlanceAskerVariant {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_BELL_ORDER: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
@@ -11647,10 +12229,10 @@ impl flatbuffers::SimpleToVerifyInSlice for InOutboxWithoutEndVariant {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_IN_OUTBOX_WHY_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_IN_OUTBOX_WHY_VARIANT: u8 = 29;
+pub const ENUM_MAX_IN_OUTBOX_WHY_VARIANT: u8 = 30;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_IN_OUTBOX_WHY_VARIANT: [InOutboxWhyVariant; 30] = [
+pub const ENUM_VALUES_IN_OUTBOX_WHY_VARIANT: [InOutboxWhyVariant; 31] = [
   InOutboxWhyVariant::MayHaveArrived,
   InOutboxWhyVariant::Refused,
   InOutboxWhyVariant::TakenBack,
@@ -11661,6 +12243,7 @@ pub const ENUM_VALUES_IN_OUTBOX_WHY_VARIANT: [InOutboxWhyVariant; 30] = [
   InOutboxWhyVariant::Paused,
   InOutboxWhyVariant::NoAccount,
   InOutboxWhyVariant::NoProgram,
+  InOutboxWhyVariant::ProgramSwitchedOff,
   InOutboxWhyVariant::NoFolder,
   InOutboxWhyVariant::NotRestored,
   InOutboxWhyVariant::NotBackedUp,
@@ -11698,29 +12281,30 @@ impl InOutboxWhyVariant {
   pub const Paused: Self = Self(7);
   pub const NoAccount: Self = Self(8);
   pub const NoProgram: Self = Self(9);
-  pub const NoFolder: Self = Self(10);
-  pub const NotRestored: Self = Self(11);
-  pub const NotBackedUp: Self = Self(12);
-  pub const WasMoving: Self = Self(13);
-  pub const ModelGone: Self = Self(14);
-  pub const NotDelivered: Self = Self(15);
-  pub const HostRefused: Self = Self(16);
-  pub const Archived: Self = Self(17);
-  pub const Released: Self = Self(18);
-  pub const NotAllowed: Self = Self(19);
-  pub const RunnerRefused: Self = Self(20);
-  pub const Invalid: Self = Self(21);
-  pub const TooLarge: Self = Self(22);
-  pub const RequestTooLong: Self = Self(23);
-  pub const IdConflict: Self = Self(24);
-  pub const Files: Self = Self(25);
-  pub const File: Self = Self(26);
-  pub const RoomEnded: Self = Self(27);
-  pub const NotInRoom: Self = Self(28);
-  pub const Unknown: Self = Self(29);
+  pub const ProgramSwitchedOff: Self = Self(10);
+  pub const NoFolder: Self = Self(11);
+  pub const NotRestored: Self = Self(12);
+  pub const NotBackedUp: Self = Self(13);
+  pub const WasMoving: Self = Self(14);
+  pub const ModelGone: Self = Self(15);
+  pub const NotDelivered: Self = Self(16);
+  pub const HostRefused: Self = Self(17);
+  pub const Archived: Self = Self(18);
+  pub const Released: Self = Self(19);
+  pub const NotAllowed: Self = Self(20);
+  pub const RunnerRefused: Self = Self(21);
+  pub const Invalid: Self = Self(22);
+  pub const TooLarge: Self = Self(23);
+  pub const RequestTooLong: Self = Self(24);
+  pub const IdConflict: Self = Self(25);
+  pub const Files: Self = Self(26);
+  pub const File: Self = Self(27);
+  pub const RoomEnded: Self = Self(28);
+  pub const NotInRoom: Self = Self(29);
+  pub const Unknown: Self = Self(30);
 
   pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 29;
+  pub const ENUM_MAX: u8 = 30;
   pub const ENUM_VALUES: &'static [Self] = &[
     Self::MayHaveArrived,
     Self::Refused,
@@ -11732,6 +12316,7 @@ impl InOutboxWhyVariant {
     Self::Paused,
     Self::NoAccount,
     Self::NoProgram,
+    Self::ProgramSwitchedOff,
     Self::NoFolder,
     Self::NotRestored,
     Self::NotBackedUp,
@@ -11766,6 +12351,7 @@ impl InOutboxWhyVariant {
       Self::Paused => Some("Paused"),
       Self::NoAccount => Some("NoAccount"),
       Self::NoProgram => Some("NoProgram"),
+      Self::ProgramSwitchedOff => Some("ProgramSwitchedOff"),
       Self::NoFolder => Some("NoFolder"),
       Self::NotRestored => Some("NotRestored"),
       Self::NotBackedUp => Some("NotBackedUp"),
@@ -17598,6 +18184,277 @@ impl<'a> flatbuffers::Verifiable for InApprovalKindVariant {
 
 impl flatbuffers::SimpleToVerifyInSlice for InApprovalKindVariant {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_IN_APPROVAL_PART_VARIANT: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_IN_APPROVAL_PART_VARIANT: u8 = 2;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_IN_APPROVAL_PART_VARIANT: [InApprovalPartVariant; 3] = [
+  InApprovalPartVariant::Words,
+  InApprovalPartVariant::Code,
+  InApprovalPartVariant::Lookalike,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct InApprovalPartVariant(pub u8);
+#[allow(non_upper_case_globals)]
+impl InApprovalPartVariant {
+  pub const Words: Self = Self(0);
+  pub const Code: Self = Self(1);
+  pub const Lookalike: Self = Self(2);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 2;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::Words,
+    Self::Code,
+    Self::Lookalike,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::Words => Some("Words"),
+      Self::Code => Some("Code"),
+      Self::Lookalike => Some("Lookalike"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for InApprovalPartVariant {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for InApprovalPartVariant {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for InApprovalPartVariant {
+    type Output = InApprovalPartVariant;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for InApprovalPartVariant {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for InApprovalPartVariant {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for InApprovalPartVariant {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_IN_APPROVAL_CHANGE_VARIANT: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_IN_APPROVAL_CHANGE_VARIANT: u8 = 3;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_IN_APPROVAL_CHANGE_VARIANT: [InApprovalChangeVariant; 4] = [
+  InApprovalChangeVariant::Changed,
+  InApprovalChangeVariant::Added,
+  InApprovalChangeVariant::Removed,
+  InApprovalChangeVariant::Other,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct InApprovalChangeVariant(pub u8);
+#[allow(non_upper_case_globals)]
+impl InApprovalChangeVariant {
+  pub const Changed: Self = Self(0);
+  pub const Added: Self = Self(1);
+  pub const Removed: Self = Self(2);
+  pub const Other: Self = Self(3);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 3;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::Changed,
+    Self::Added,
+    Self::Removed,
+    Self::Other,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::Changed => Some("Changed"),
+      Self::Added => Some("Added"),
+      Self::Removed => Some("Removed"),
+      Self::Other => Some("Other"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for InApprovalChangeVariant {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for InApprovalChangeVariant {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for InApprovalChangeVariant {
+    type Output = InApprovalChangeVariant;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for InApprovalChangeVariant {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for InApprovalChangeVariant {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for InApprovalChangeVariant {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_IN_APPROVAL_FIELD_STATE: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_IN_APPROVAL_FIELD_STATE: u8 = 2;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_IN_APPROVAL_FIELD_STATE: [InApprovalFieldState; 3] = [
+  InApprovalFieldState::Empty,
+  InApprovalFieldState::Ready,
+  InApprovalFieldState::TooLong,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct InApprovalFieldState(pub u8);
+#[allow(non_upper_case_globals)]
+impl InApprovalFieldState {
+  pub const Empty: Self = Self(0);
+  pub const Ready: Self = Self(1);
+  pub const TooLong: Self = Self(2);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 2;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::Empty,
+    Self::Ready,
+    Self::TooLong,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::Empty => Some("Empty"),
+      Self::Ready => Some("Ready"),
+      Self::TooLong => Some("TooLong"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for InApprovalFieldState {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for InApprovalFieldState {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for InApprovalFieldState {
+    type Output = InApprovalFieldState;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for InApprovalFieldState {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for InApprovalFieldState {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for InApprovalFieldState {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_IN_APPROVAL_END_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MAX_IN_APPROVAL_END_VARIANT: u8 = 2;
@@ -17868,99 +18725,6 @@ impl<'a> flatbuffers::Verifiable for InApprovalTicksAllowVariant {
 }
 
 impl flatbuffers::SimpleToVerifyInSlice for InApprovalTicksAllowVariant {}
-#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MIN_IN_SIGNED_DECISION: u8 = 0;
-#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_IN_SIGNED_DECISION: u8 = 3;
-#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-#[allow(non_camel_case_types)]
-pub const ENUM_VALUES_IN_SIGNED_DECISION: [InSignedDecision; 4] = [
-  InSignedDecision::Install,
-  InSignedDecision::Use,
-  InSignedDecision::InstallAndUse,
-  InSignedDecision::KeepExisting,
-];
-
-#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
-#[repr(transparent)]
-pub struct InSignedDecision(pub u8);
-#[allow(non_upper_case_globals)]
-impl InSignedDecision {
-  pub const Install: Self = Self(0);
-  pub const Use: Self = Self(1);
-  pub const InstallAndUse: Self = Self(2);
-  pub const KeepExisting: Self = Self(3);
-
-  pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 3;
-  pub const ENUM_VALUES: &'static [Self] = &[
-    Self::Install,
-    Self::Use,
-    Self::InstallAndUse,
-    Self::KeepExisting,
-  ];
-  /// Returns the variant's name or "" if unknown.
-  pub fn variant_name(self) -> Option<&'static str> {
-    match self {
-      Self::Install => Some("Install"),
-      Self::Use => Some("Use"),
-      Self::InstallAndUse => Some("InstallAndUse"),
-      Self::KeepExisting => Some("KeepExisting"),
-      _ => None,
-    }
-  }
-}
-impl core::fmt::Debug for InSignedDecision {
-  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-    if let Some(name) = self.variant_name() {
-      f.write_str(name)
-    } else {
-      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
-    }
-  }
-}
-impl<'a> flatbuffers::Follow<'a> for InSignedDecision {
-  type Inner = Self;
-  #[inline]
-  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
-    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
-    Self(b)
-  }
-}
-
-impl flatbuffers::Push for InSignedDecision {
-    type Output = InSignedDecision;
-    #[inline]
-    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
-        flatbuffers::emplace_scalar::<u8>(dst, self.0);
-    }
-}
-
-impl flatbuffers::EndianScalar for InSignedDecision {
-  type Scalar = u8;
-  #[inline]
-  fn to_little_endian(self) -> u8 {
-    self.0.to_le()
-  }
-  #[inline]
-  #[allow(clippy::wrong_self_convention)]
-  fn from_little_endian(v: u8) -> Self {
-    let b = u8::from_le(v);
-    Self(b)
-  }
-}
-
-impl<'a> flatbuffers::Verifiable for InSignedDecision {
-  #[inline]
-  fn run_verifier(
-    v: &mut flatbuffers::Verifier, pos: usize
-  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
-    use self::flatbuffers::Verifiable;
-    u8::run_verifier(v, pos)
-  }
-}
-
-impl flatbuffers::SimpleToVerifyInSlice for InSignedDecision {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_IN_SIGNED_HOLDER_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
@@ -19075,10 +19839,10 @@ impl flatbuffers::SimpleToVerifyInSlice for InApprovalNotHereVariant {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_IN_APPROVAL_ONLY_DECLINE: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_IN_APPROVAL_ONLY_DECLINE: u8 = 7;
+pub const ENUM_MAX_IN_APPROVAL_ONLY_DECLINE: u8 = 8;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_IN_APPROVAL_ONLY_DECLINE: [InApprovalOnlyDecline; 8] = [
+pub const ENUM_VALUES_IN_APPROVAL_ONLY_DECLINE: [InApprovalOnlyDecline; 9] = [
   InApprovalOnlyDecline::NotBuilt,
   InApprovalOnlyDecline::UnknownKind,
   InApprovalOnlyDecline::UnknownChoice,
@@ -19087,6 +19851,7 @@ pub const ENUM_VALUES_IN_APPROVAL_ONLY_DECLINE: [InApprovalOnlyDecline; 8] = [
   InApprovalOnlyDecline::Input,
   InApprovalOnlyDecline::NoDecline,
   InApprovalOnlyDecline::NoComputerName,
+  InApprovalOnlyDecline::AppNotProven,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -19102,9 +19867,10 @@ impl InApprovalOnlyDecline {
   pub const Input: Self = Self(5);
   pub const NoDecline: Self = Self(6);
   pub const NoComputerName: Self = Self(7);
+  pub const AppNotProven: Self = Self(8);
 
   pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 7;
+  pub const ENUM_MAX: u8 = 8;
   pub const ENUM_VALUES: &'static [Self] = &[
     Self::NotBuilt,
     Self::UnknownKind,
@@ -19114,6 +19880,7 @@ impl InApprovalOnlyDecline {
     Self::Input,
     Self::NoDecline,
     Self::NoComputerName,
+    Self::AppNotProven,
   ];
   /// Returns the variant's name or "" if unknown.
   pub fn variant_name(self) -> Option<&'static str> {
@@ -19126,6 +19893,7 @@ impl InApprovalOnlyDecline {
       Self::Input => Some("Input"),
       Self::NoDecline => Some("NoDecline"),
       Self::NoComputerName => Some("NoComputerName"),
+      Self::AppNotProven => Some("AppNotProven"),
       _ => None,
     }
   }
@@ -20852,91 +21620,6 @@ impl<'a> flatbuffers::Verifiable for InSignedPartVariant {
 
 impl flatbuffers::SimpleToVerifyInSlice for InSignedPartVariant {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MIN_IN_SIGNED_WHO_VARIANT: u8 = 0;
-#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_IN_SIGNED_WHO_VARIANT: u8 = 1;
-#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-#[allow(non_camel_case_types)]
-pub const ENUM_VALUES_IN_SIGNED_WHO_VARIANT: [InSignedWhoVariant; 2] = [
-  InSignedWhoVariant::Plugin,
-  InSignedWhoVariant::Module,
-];
-
-#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
-#[repr(transparent)]
-pub struct InSignedWhoVariant(pub u8);
-#[allow(non_upper_case_globals)]
-impl InSignedWhoVariant {
-  pub const Plugin: Self = Self(0);
-  pub const Module: Self = Self(1);
-
-  pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 1;
-  pub const ENUM_VALUES: &'static [Self] = &[
-    Self::Plugin,
-    Self::Module,
-  ];
-  /// Returns the variant's name or "" if unknown.
-  pub fn variant_name(self) -> Option<&'static str> {
-    match self {
-      Self::Plugin => Some("Plugin"),
-      Self::Module => Some("Module"),
-      _ => None,
-    }
-  }
-}
-impl core::fmt::Debug for InSignedWhoVariant {
-  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-    if let Some(name) = self.variant_name() {
-      f.write_str(name)
-    } else {
-      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
-    }
-  }
-}
-impl<'a> flatbuffers::Follow<'a> for InSignedWhoVariant {
-  type Inner = Self;
-  #[inline]
-  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
-    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
-    Self(b)
-  }
-}
-
-impl flatbuffers::Push for InSignedWhoVariant {
-    type Output = InSignedWhoVariant;
-    #[inline]
-    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
-        flatbuffers::emplace_scalar::<u8>(dst, self.0);
-    }
-}
-
-impl flatbuffers::EndianScalar for InSignedWhoVariant {
-  type Scalar = u8;
-  #[inline]
-  fn to_little_endian(self) -> u8 {
-    self.0.to_le()
-  }
-  #[inline]
-  #[allow(clippy::wrong_self_convention)]
-  fn from_little_endian(v: u8) -> Self {
-    let b = u8::from_le(v);
-    Self(b)
-  }
-}
-
-impl<'a> flatbuffers::Verifiable for InSignedWhoVariant {
-  #[inline]
-  fn run_verifier(
-    v: &mut flatbuffers::Verifier, pos: usize
-  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
-    use self::flatbuffers::Verifiable;
-    u8::run_verifier(v, pos)
-  }
-}
-
-impl flatbuffers::SimpleToVerifyInSlice for InSignedWhoVariant {}
-#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_IN_SIGNED_VAULT_CHANGE_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MAX_IN_SIGNED_VAULT_CHANGE_VARIANT: u8 = 1;
@@ -21191,91 +21874,6 @@ impl<'a> flatbuffers::Verifiable for InSignedVaultRight {
 }
 
 impl flatbuffers::SimpleToVerifyInSlice for InSignedVaultRight {}
-#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MIN_IN_APPROVAL_PART_VARIANT: u8 = 0;
-#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_IN_APPROVAL_PART_VARIANT: u8 = 1;
-#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-#[allow(non_camel_case_types)]
-pub const ENUM_VALUES_IN_APPROVAL_PART_VARIANT: [InApprovalPartVariant; 2] = [
-  InApprovalPartVariant::Words,
-  InApprovalPartVariant::Code,
-];
-
-#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
-#[repr(transparent)]
-pub struct InApprovalPartVariant(pub u8);
-#[allow(non_upper_case_globals)]
-impl InApprovalPartVariant {
-  pub const Words: Self = Self(0);
-  pub const Code: Self = Self(1);
-
-  pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 1;
-  pub const ENUM_VALUES: &'static [Self] = &[
-    Self::Words,
-    Self::Code,
-  ];
-  /// Returns the variant's name or "" if unknown.
-  pub fn variant_name(self) -> Option<&'static str> {
-    match self {
-      Self::Words => Some("Words"),
-      Self::Code => Some("Code"),
-      _ => None,
-    }
-  }
-}
-impl core::fmt::Debug for InApprovalPartVariant {
-  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-    if let Some(name) = self.variant_name() {
-      f.write_str(name)
-    } else {
-      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
-    }
-  }
-}
-impl<'a> flatbuffers::Follow<'a> for InApprovalPartVariant {
-  type Inner = Self;
-  #[inline]
-  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
-    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
-    Self(b)
-  }
-}
-
-impl flatbuffers::Push for InApprovalPartVariant {
-    type Output = InApprovalPartVariant;
-    #[inline]
-    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
-        flatbuffers::emplace_scalar::<u8>(dst, self.0);
-    }
-}
-
-impl flatbuffers::EndianScalar for InApprovalPartVariant {
-  type Scalar = u8;
-  #[inline]
-  fn to_little_endian(self) -> u8 {
-    self.0.to_le()
-  }
-  #[inline]
-  #[allow(clippy::wrong_self_convention)]
-  fn from_little_endian(v: u8) -> Self {
-    let b = u8::from_le(v);
-    Self(b)
-  }
-}
-
-impl<'a> flatbuffers::Verifiable for InApprovalPartVariant {
-  #[inline]
-  fn run_verifier(
-    v: &mut flatbuffers::Verifier, pos: usize
-  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
-    use self::flatbuffers::Verifiable;
-    u8::run_verifier(v, pos)
-  }
-}
-
-impl flatbuffers::SimpleToVerifyInSlice for InApprovalPartVariant {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_IN_APPROVAL_STAYS_OFF_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
@@ -21659,15 +22257,17 @@ impl flatbuffers::SimpleToVerifyInSlice for InSignedNothingOn {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_IN_APPROVAL_LINE_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_IN_APPROVAL_LINE_VARIANT: u8 = 10;
+pub const ENUM_MAX_IN_APPROVAL_LINE_VARIANT: u8 = 12;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_IN_APPROVAL_LINE_VARIANT: [InApprovalLineVariant; 11] = [
+pub const ENUM_VALUES_IN_APPROVAL_LINE_VARIANT: [InApprovalLineVariant; 13] = [
   InApprovalLineVariant::Changed,
+  InApprovalLineVariant::ChoicesGone,
   InApprovalLineVariant::Replaced,
   InApprovalLineVariant::TextChanged,
   InApprovalLineVariant::WrongChoices,
   InApprovalLineVariant::NothingApproved,
+  InApprovalLineVariant::ConfirmationNowNeeded,
   InApprovalLineVariant::NoCheck,
   InApprovalLineVariant::NotOffered,
   InApprovalLineVariant::PhoneNotAccepted,
@@ -21682,25 +22282,29 @@ pub struct InApprovalLineVariant(pub u8);
 #[allow(non_upper_case_globals)]
 impl InApprovalLineVariant {
   pub const Changed: Self = Self(0);
-  pub const Replaced: Self = Self(1);
-  pub const TextChanged: Self = Self(2);
-  pub const WrongChoices: Self = Self(3);
-  pub const NothingApproved: Self = Self(4);
-  pub const NoCheck: Self = Self(5);
-  pub const NotOffered: Self = Self(6);
-  pub const PhoneNotAccepted: Self = Self(7);
-  pub const NotAnswered: Self = Self(8);
-  pub const NotSent: Self = Self(9);
-  pub const Signed: Self = Self(10);
+  pub const ChoicesGone: Self = Self(1);
+  pub const Replaced: Self = Self(2);
+  pub const TextChanged: Self = Self(3);
+  pub const WrongChoices: Self = Self(4);
+  pub const NothingApproved: Self = Self(5);
+  pub const ConfirmationNowNeeded: Self = Self(6);
+  pub const NoCheck: Self = Self(7);
+  pub const NotOffered: Self = Self(8);
+  pub const PhoneNotAccepted: Self = Self(9);
+  pub const NotAnswered: Self = Self(10);
+  pub const NotSent: Self = Self(11);
+  pub const Signed: Self = Self(12);
 
   pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 10;
+  pub const ENUM_MAX: u8 = 12;
   pub const ENUM_VALUES: &'static [Self] = &[
     Self::Changed,
+    Self::ChoicesGone,
     Self::Replaced,
     Self::TextChanged,
     Self::WrongChoices,
     Self::NothingApproved,
+    Self::ConfirmationNowNeeded,
     Self::NoCheck,
     Self::NotOffered,
     Self::PhoneNotAccepted,
@@ -21712,10 +22316,12 @@ impl InApprovalLineVariant {
   pub fn variant_name(self) -> Option<&'static str> {
     match self {
       Self::Changed => Some("Changed"),
+      Self::ChoicesGone => Some("ChoicesGone"),
       Self::Replaced => Some("Replaced"),
       Self::TextChanged => Some("TextChanged"),
       Self::WrongChoices => Some("WrongChoices"),
       Self::NothingApproved => Some("NothingApproved"),
+      Self::ConfirmationNowNeeded => Some("ConfirmationNowNeeded"),
       Self::NoCheck => Some("NoCheck"),
       Self::NotOffered => Some("NotOffered"),
       Self::PhoneNotAccepted => Some("PhoneNotAccepted"),
@@ -39815,10 +40421,11 @@ impl flatbuffers::SimpleToVerifyInSlice for InProgramsProgramVariant {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_IN_PROGRAMS_SAYS_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_IN_PROGRAMS_SAYS_VARIANT: u8 = 6;
+pub const ENUM_MAX_IN_PROGRAMS_SAYS_VARIANT: u8 = 7;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_IN_PROGRAMS_SAYS_VARIANT: [InProgramsSaysVariant; 7] = [
+pub const ENUM_VALUES_IN_PROGRAMS_SAYS_VARIANT: [InProgramsSaysVariant; 8] = [
+  InProgramsSaysVariant::SwitchedOff,
   InProgramsSaysVariant::Missing,
   InProgramsSaysVariant::Found,
   InProgramsSaysVariant::Broken,
@@ -39833,17 +40440,19 @@ pub const ENUM_VALUES_IN_PROGRAMS_SAYS_VARIANT: [InProgramsSaysVariant; 7] = [
 pub struct InProgramsSaysVariant(pub u8);
 #[allow(non_upper_case_globals)]
 impl InProgramsSaysVariant {
-  pub const Missing: Self = Self(0);
-  pub const Found: Self = Self(1);
-  pub const Broken: Self = Self(2);
-  pub const Asked: Self = Self(3);
-  pub const Installing: Self = Self(4);
-  pub const Failed: Self = Self(5);
-  pub const Ready: Self = Self(6);
+  pub const SwitchedOff: Self = Self(0);
+  pub const Missing: Self = Self(1);
+  pub const Found: Self = Self(2);
+  pub const Broken: Self = Self(3);
+  pub const Asked: Self = Self(4);
+  pub const Installing: Self = Self(5);
+  pub const Failed: Self = Self(6);
+  pub const Ready: Self = Self(7);
 
   pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 6;
+  pub const ENUM_MAX: u8 = 7;
   pub const ENUM_VALUES: &'static [Self] = &[
+    Self::SwitchedOff,
     Self::Missing,
     Self::Found,
     Self::Broken,
@@ -39855,6 +40464,7 @@ impl InProgramsSaysVariant {
   /// Returns the variant's name or "" if unknown.
   pub fn variant_name(self) -> Option<&'static str> {
     match self {
+      Self::SwitchedOff => Some("SwitchedOff"),
       Self::Missing => Some("Missing"),
       Self::Found => Some("Found"),
       Self::Broken => Some("Broken"),
@@ -40007,36 +40617,45 @@ impl<'a> flatbuffers::Verifiable for InProgramsBarVariant {
 
 impl flatbuffers::SimpleToVerifyInSlice for InProgramsBarVariant {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MIN_IN_PROGRAMS_FAILED_WHY: u8 = 0;
+pub const ENUM_MIN_IN_PROGRAMS_FAILED_WHY_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_IN_PROGRAMS_FAILED_WHY: u8 = 5;
+pub const ENUM_MAX_IN_PROGRAMS_FAILED_WHY_VARIANT: u8 = 8;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_IN_PROGRAMS_FAILED_WHY: [InProgramsFailedWhy; 6] = [
-  InProgramsFailedWhy::Download,
-  InProgramsFailedWhy::WrongFile,
-  InProgramsFailedWhy::DiskFull,
-  InProgramsFailedWhy::UnsafePath,
-  InProgramsFailedWhy::Internal,
-  InProgramsFailedWhy::Other,
+pub const ENUM_VALUES_IN_PROGRAMS_FAILED_WHY_VARIANT: [InProgramsFailedWhyVariant; 9] = [
+  InProgramsFailedWhyVariant::Download,
+  InProgramsFailedWhyVariant::Connection,
+  InProgramsFailedWhyVariant::TookTooLong,
+  InProgramsFailedWhyVariant::Message,
+  InProgramsFailedWhyVariant::WrongFile,
+  InProgramsFailedWhyVariant::DiskFull,
+  InProgramsFailedWhyVariant::UnsafePath,
+  InProgramsFailedWhyVariant::Internal,
+  InProgramsFailedWhyVariant::Other,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
 #[repr(transparent)]
-pub struct InProgramsFailedWhy(pub u8);
+pub struct InProgramsFailedWhyVariant(pub u8);
 #[allow(non_upper_case_globals)]
-impl InProgramsFailedWhy {
+impl InProgramsFailedWhyVariant {
   pub const Download: Self = Self(0);
-  pub const WrongFile: Self = Self(1);
-  pub const DiskFull: Self = Self(2);
-  pub const UnsafePath: Self = Self(3);
-  pub const Internal: Self = Self(4);
-  pub const Other: Self = Self(5);
+  pub const Connection: Self = Self(1);
+  pub const TookTooLong: Self = Self(2);
+  pub const Message: Self = Self(3);
+  pub const WrongFile: Self = Self(4);
+  pub const DiskFull: Self = Self(5);
+  pub const UnsafePath: Self = Self(6);
+  pub const Internal: Self = Self(7);
+  pub const Other: Self = Self(8);
 
   pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 5;
+  pub const ENUM_MAX: u8 = 8;
   pub const ENUM_VALUES: &'static [Self] = &[
     Self::Download,
+    Self::Connection,
+    Self::TookTooLong,
+    Self::Message,
     Self::WrongFile,
     Self::DiskFull,
     Self::UnsafePath,
@@ -40047,6 +40666,9 @@ impl InProgramsFailedWhy {
   pub fn variant_name(self) -> Option<&'static str> {
     match self {
       Self::Download => Some("Download"),
+      Self::Connection => Some("Connection"),
+      Self::TookTooLong => Some("TookTooLong"),
+      Self::Message => Some("Message"),
       Self::WrongFile => Some("WrongFile"),
       Self::DiskFull => Some("DiskFull"),
       Self::UnsafePath => Some("UnsafePath"),
@@ -40056,7 +40678,7 @@ impl InProgramsFailedWhy {
     }
   }
 }
-impl core::fmt::Debug for InProgramsFailedWhy {
+impl core::fmt::Debug for InProgramsFailedWhyVariant {
   fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
     if let Some(name) = self.variant_name() {
       f.write_str(name)
@@ -40065,7 +40687,7 @@ impl core::fmt::Debug for InProgramsFailedWhy {
     }
   }
 }
-impl<'a> flatbuffers::Follow<'a> for InProgramsFailedWhy {
+impl<'a> flatbuffers::Follow<'a> for InProgramsFailedWhyVariant {
   type Inner = Self;
   #[inline]
   unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
@@ -40074,15 +40696,15 @@ impl<'a> flatbuffers::Follow<'a> for InProgramsFailedWhy {
   }
 }
 
-impl flatbuffers::Push for InProgramsFailedWhy {
-    type Output = InProgramsFailedWhy;
+impl flatbuffers::Push for InProgramsFailedWhyVariant {
+    type Output = InProgramsFailedWhyVariant;
     #[inline]
     unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
         flatbuffers::emplace_scalar::<u8>(dst, self.0);
     }
 }
 
-impl flatbuffers::EndianScalar for InProgramsFailedWhy {
+impl flatbuffers::EndianScalar for InProgramsFailedWhyVariant {
   type Scalar = u8;
   #[inline]
   fn to_little_endian(self) -> u8 {
@@ -40096,7 +40718,7 @@ impl flatbuffers::EndianScalar for InProgramsFailedWhy {
   }
 }
 
-impl<'a> flatbuffers::Verifiable for InProgramsFailedWhy {
+impl<'a> flatbuffers::Verifiable for InProgramsFailedWhyVariant {
   #[inline]
   fn run_verifier(
     v: &mut flatbuffers::Verifier, pos: usize
@@ -40106,7 +40728,108 @@ impl<'a> flatbuffers::Verifiable for InProgramsFailedWhy {
   }
 }
 
-impl flatbuffers::SimpleToVerifyInSlice for InProgramsFailedWhy {}
+impl flatbuffers::SimpleToVerifyInSlice for InProgramsFailedWhyVariant {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_IN_PROGRAMS_DOWNLOAD_CONNECTION: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_IN_PROGRAMS_DOWNLOAD_CONNECTION: u8 = 5;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_IN_PROGRAMS_DOWNLOAD_CONNECTION: [InProgramsDownloadConnection; 6] = [
+  InProgramsDownloadConnection::ProxyUnreachable,
+  InProgramsDownloadConnection::ProxyRefused,
+  InProgramsDownloadConnection::ProxyWantsSignIn,
+  InProgramsDownloadConnection::TlsUntrusted,
+  InProgramsDownloadConnection::TlsExpired,
+  InProgramsDownloadConnection::TlsWrongHost,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct InProgramsDownloadConnection(pub u8);
+#[allow(non_upper_case_globals)]
+impl InProgramsDownloadConnection {
+  pub const ProxyUnreachable: Self = Self(0);
+  pub const ProxyRefused: Self = Self(1);
+  pub const ProxyWantsSignIn: Self = Self(2);
+  pub const TlsUntrusted: Self = Self(3);
+  pub const TlsExpired: Self = Self(4);
+  pub const TlsWrongHost: Self = Self(5);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 5;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::ProxyUnreachable,
+    Self::ProxyRefused,
+    Self::ProxyWantsSignIn,
+    Self::TlsUntrusted,
+    Self::TlsExpired,
+    Self::TlsWrongHost,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::ProxyUnreachable => Some("ProxyUnreachable"),
+      Self::ProxyRefused => Some("ProxyRefused"),
+      Self::ProxyWantsSignIn => Some("ProxyWantsSignIn"),
+      Self::TlsUntrusted => Some("TlsUntrusted"),
+      Self::TlsExpired => Some("TlsExpired"),
+      Self::TlsWrongHost => Some("TlsWrongHost"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for InProgramsDownloadConnection {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for InProgramsDownloadConnection {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for InProgramsDownloadConnection {
+    type Output = InProgramsDownloadConnection;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for InProgramsDownloadConnection {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for InProgramsDownloadConnection {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for InProgramsDownloadConnection {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_IN_PROGRAMS_INSTALL_KIND_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
@@ -40397,10 +41120,11 @@ impl flatbuffers::SimpleToVerifyInSlice for InProgramsNoInstallVariant {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_IN_PROGRAMS_PAGE_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_IN_PROGRAMS_PAGE_VARIANT: u8 = 10;
+pub const ENUM_MAX_IN_PROGRAMS_PAGE_VARIANT: u8 = 11;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_IN_PROGRAMS_PAGE_VARIANT: [InProgramsPageVariant; 11] = [
+pub const ENUM_VALUES_IN_PROGRAMS_PAGE_VARIANT: [InProgramsPageVariant; 12] = [
+  InProgramsPageVariant::SwitchedOff,
   InProgramsPageVariant::Looking,
   InProgramsPageVariant::NotReached,
   InProgramsPageVariant::Asks,
@@ -40419,21 +41143,23 @@ pub const ENUM_VALUES_IN_PROGRAMS_PAGE_VARIANT: [InProgramsPageVariant; 11] = [
 pub struct InProgramsPageVariant(pub u8);
 #[allow(non_upper_case_globals)]
 impl InProgramsPageVariant {
-  pub const Looking: Self = Self(0);
-  pub const NotReached: Self = Self(1);
-  pub const Asks: Self = Self(2);
-  pub const Asked: Self = Self(3);
-  pub const Runs: Self = Self(4);
-  pub const Ready: Self = Self(5);
-  pub const Failed: Self = Self(6);
-  pub const Refused: Self = Self(7);
-  pub const NotSent: Self = Self(8);
-  pub const NotConfirmed: Self = Self(9);
-  pub const NoInstall: Self = Self(10);
+  pub const SwitchedOff: Self = Self(0);
+  pub const Looking: Self = Self(1);
+  pub const NotReached: Self = Self(2);
+  pub const Asks: Self = Self(3);
+  pub const Asked: Self = Self(4);
+  pub const Runs: Self = Self(5);
+  pub const Ready: Self = Self(6);
+  pub const Failed: Self = Self(7);
+  pub const Refused: Self = Self(8);
+  pub const NotSent: Self = Self(9);
+  pub const NotConfirmed: Self = Self(10);
+  pub const NoInstall: Self = Self(11);
 
   pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 10;
+  pub const ENUM_MAX: u8 = 11;
   pub const ENUM_VALUES: &'static [Self] = &[
+    Self::SwitchedOff,
     Self::Looking,
     Self::NotReached,
     Self::Asks,
@@ -40449,6 +41175,7 @@ impl InProgramsPageVariant {
   /// Returns the variant's name or "" if unknown.
   pub fn variant_name(self) -> Option<&'static str> {
     match self {
+      Self::SwitchedOff => Some("SwitchedOff"),
       Self::Looking => Some("Looking"),
       Self::NotReached => Some("NotReached"),
       Self::Asks => Some("Asks"),
@@ -40518,13 +41245,17 @@ impl flatbuffers::SimpleToVerifyInSlice for InProgramsPageVariant {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_IN_PROGRAMS_REFUSAL_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_IN_PROGRAMS_REFUSAL_VARIANT: u8 = 13;
+pub const ENUM_MAX_IN_PROGRAMS_REFUSAL_VARIANT: u8 = 17;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_IN_PROGRAMS_REFUSAL_VARIANT: [InProgramsRefusalVariant; 14] = [
+pub const ENUM_VALUES_IN_PROGRAMS_REFUSAL_VARIANT: [InProgramsRefusalVariant; 18] = [
   InProgramsRefusalVariant::NoList,
   InProgramsRefusalVariant::NotListed,
   InProgramsRefusalVariant::Busy,
+  InProgramsRefusalVariant::AlreadyAsking,
+  InProgramsRefusalVariant::TooManyQuestions,
+  InProgramsRefusalVariant::NobodyAnswered,
+  InProgramsRefusalVariant::Message,
   InProgramsRefusalVariant::UpdateRequired,
   InProgramsRefusalVariant::UnsupportedPlatform,
   InProgramsRefusalVariant::NamedInSettings,
@@ -40546,24 +41277,32 @@ impl InProgramsRefusalVariant {
   pub const NoList: Self = Self(0);
   pub const NotListed: Self = Self(1);
   pub const Busy: Self = Self(2);
-  pub const UpdateRequired: Self = Self(3);
-  pub const UnsupportedPlatform: Self = Self(4);
-  pub const NamedInSettings: Self = Self(5);
-  pub const ListDamaged: Self = Self(6);
-  pub const StateDamaged: Self = Self(7);
-  pub const UnsafePath: Self = Self(8);
-  pub const NotManaged: Self = Self(9);
-  pub const NotInstalled: Self = Self(10);
-  pub const Invalid: Self = Self(11);
-  pub const NotVerified: Self = Self(12);
-  pub const Other: Self = Self(13);
+  pub const AlreadyAsking: Self = Self(3);
+  pub const TooManyQuestions: Self = Self(4);
+  pub const NobodyAnswered: Self = Self(5);
+  pub const Message: Self = Self(6);
+  pub const UpdateRequired: Self = Self(7);
+  pub const UnsupportedPlatform: Self = Self(8);
+  pub const NamedInSettings: Self = Self(9);
+  pub const ListDamaged: Self = Self(10);
+  pub const StateDamaged: Self = Self(11);
+  pub const UnsafePath: Self = Self(12);
+  pub const NotManaged: Self = Self(13);
+  pub const NotInstalled: Self = Self(14);
+  pub const Invalid: Self = Self(15);
+  pub const NotVerified: Self = Self(16);
+  pub const Other: Self = Self(17);
 
   pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 13;
+  pub const ENUM_MAX: u8 = 17;
   pub const ENUM_VALUES: &'static [Self] = &[
     Self::NoList,
     Self::NotListed,
     Self::Busy,
+    Self::AlreadyAsking,
+    Self::TooManyQuestions,
+    Self::NobodyAnswered,
+    Self::Message,
     Self::UpdateRequired,
     Self::UnsupportedPlatform,
     Self::NamedInSettings,
@@ -40582,6 +41321,10 @@ impl InProgramsRefusalVariant {
       Self::NoList => Some("NoList"),
       Self::NotListed => Some("NotListed"),
       Self::Busy => Some("Busy"),
+      Self::AlreadyAsking => Some("AlreadyAsking"),
+      Self::TooManyQuestions => Some("TooManyQuestions"),
+      Self::NobodyAnswered => Some("NobodyAnswered"),
+      Self::Message => Some("Message"),
       Self::UpdateRequired => Some("UpdateRequired"),
       Self::UnsupportedPlatform => Some("UnsupportedPlatform"),
       Self::NamedInSettings => Some("NamedInSettings"),
@@ -43585,10 +44328,11 @@ impl flatbuffers::SimpleToVerifyInSlice for InSigninsGroupKind {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_IN_SIGNINS_STANDING_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_IN_SIGNINS_STANDING_VARIANT: u8 = 6;
+pub const ENUM_MAX_IN_SIGNINS_STANDING_VARIANT: u8 = 7;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_IN_SIGNINS_STANDING_VARIANT: [InSigninsStandingVariant; 7] = [
+pub const ENUM_VALUES_IN_SIGNINS_STANDING_VARIANT: [InSigninsStandingVariant; 8] = [
+  InSigninsStandingVariant::Moving,
   InSigninsStandingVariant::Works,
   InSigninsStandingVariant::SignedOut,
   InSigninsStandingVariant::Condition,
@@ -43603,17 +44347,19 @@ pub const ENUM_VALUES_IN_SIGNINS_STANDING_VARIANT: [InSigninsStandingVariant; 7]
 pub struct InSigninsStandingVariant(pub u8);
 #[allow(non_upper_case_globals)]
 impl InSigninsStandingVariant {
-  pub const Works: Self = Self(0);
-  pub const SignedOut: Self = Self(1);
-  pub const Condition: Self = Self(2);
-  pub const Unknown: Self = Self(3);
-  pub const KeyRefused: Self = Self(4);
-  pub const NeedsSignIn: Self = Self(5);
-  pub const Damaged: Self = Self(6);
+  pub const Moving: Self = Self(0);
+  pub const Works: Self = Self(1);
+  pub const SignedOut: Self = Self(2);
+  pub const Condition: Self = Self(3);
+  pub const Unknown: Self = Self(4);
+  pub const KeyRefused: Self = Self(5);
+  pub const NeedsSignIn: Self = Self(6);
+  pub const Damaged: Self = Self(7);
 
   pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 6;
+  pub const ENUM_MAX: u8 = 7;
   pub const ENUM_VALUES: &'static [Self] = &[
+    Self::Moving,
     Self::Works,
     Self::SignedOut,
     Self::Condition,
@@ -43625,6 +44371,7 @@ impl InSigninsStandingVariant {
   /// Returns the variant's name or "" if unknown.
   pub fn variant_name(self) -> Option<&'static str> {
     match self {
+      Self::Moving => Some("Moving"),
       Self::Works => Some("Works"),
       Self::SignedOut => Some("SignedOut"),
       Self::Condition => Some("Condition"),
@@ -46255,12 +47002,13 @@ impl flatbuffers::SimpleToVerifyInSlice for InSecretsPlaceVariant {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_IN_SECRETS_BROKEN_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_IN_SECRETS_BROKEN_VARIANT: u8 = 2;
+pub const ENUM_MAX_IN_SECRETS_BROKEN_VARIANT: u8 = 3;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_IN_SECRETS_BROKEN_VARIANT: [InSecretsBrokenVariant; 3] = [
+pub const ENUM_VALUES_IN_SECRETS_BROKEN_VARIANT: [InSecretsBrokenVariant; 4] = [
   InSecretsBrokenVariant::CantRead,
   InSecretsBrokenVariant::AddressRefused,
+  InSecretsBrokenVariant::OtherComputer,
   InSecretsBrokenVariant::Because,
 ];
 
@@ -46271,13 +47019,15 @@ pub struct InSecretsBrokenVariant(pub u8);
 impl InSecretsBrokenVariant {
   pub const CantRead: Self = Self(0);
   pub const AddressRefused: Self = Self(1);
-  pub const Because: Self = Self(2);
+  pub const OtherComputer: Self = Self(2);
+  pub const Because: Self = Self(3);
 
   pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 2;
+  pub const ENUM_MAX: u8 = 3;
   pub const ENUM_VALUES: &'static [Self] = &[
     Self::CantRead,
     Self::AddressRefused,
+    Self::OtherComputer,
     Self::Because,
   ];
   /// Returns the variant's name or "" if unknown.
@@ -46285,6 +47035,7 @@ impl InSecretsBrokenVariant {
     match self {
       Self::CantRead => Some("CantRead"),
       Self::AddressRefused => Some("AddressRefused"),
+      Self::OtherComputer => Some("OtherComputer"),
       Self::Because => Some("Because"),
       _ => None,
     }
@@ -64340,6 +65091,95 @@ impl<'a> flatbuffers::Verifiable for InProjectRefusal {
 
 impl flatbuffers::SimpleToVerifyInSlice for InProjectRefusal {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_IN_MAKEUP_PERSONA_CHANGE_VARIANT: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_IN_MAKEUP_PERSONA_CHANGE_VARIANT: u8 = 2;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_IN_MAKEUP_PERSONA_CHANGE_VARIANT: [InMakeupPersonaChangeVariant; 3] = [
+  InMakeupPersonaChangeVariant::Named,
+  InMakeupPersonaChangeVariant::Unnamed,
+  InMakeupPersonaChangeVariant::Version,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct InMakeupPersonaChangeVariant(pub u8);
+#[allow(non_upper_case_globals)]
+impl InMakeupPersonaChangeVariant {
+  pub const Named: Self = Self(0);
+  pub const Unnamed: Self = Self(1);
+  pub const Version: Self = Self(2);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 2;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::Named,
+    Self::Unnamed,
+    Self::Version,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::Named => Some("Named"),
+      Self::Unnamed => Some("Unnamed"),
+      Self::Version => Some("Version"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for InMakeupPersonaChangeVariant {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for InMakeupPersonaChangeVariant {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for InMakeupPersonaChangeVariant {
+    type Output = InMakeupPersonaChangeVariant;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for InMakeupPersonaChangeVariant {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for InMakeupPersonaChangeVariant {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for InMakeupPersonaChangeVariant {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_IN_MAKEUP_TAB: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MAX_IN_MAKEUP_TAB: u8 = 6;
@@ -77357,13 +78197,15 @@ impl flatbuffers::SimpleToVerifyInSlice for InConnectionsVerdict {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_IN_CONNECTIONS_REFUSED_BECAUSE: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_IN_CONNECTIONS_REFUSED_BECAUSE: u8 = 3;
+pub const ENUM_MAX_IN_CONNECTIONS_REFUSED_BECAUSE: u8 = 5;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_IN_CONNECTIONS_REFUSED_BECAUSE: [InConnectionsRefusedBecause; 4] = [
+pub const ENUM_VALUES_IN_CONNECTIONS_REFUSED_BECAUSE: [InConnectionsRefusedBecause; 6] = [
   InConnectionsRefusedBecause::Rule,
   InConnectionsRefusedBecause::Setting,
   InConnectionsRefusedBecause::Person,
+  InConnectionsRefusedBecause::ConsentExpired,
+  InConnectionsRefusedBecause::ConsentWithdrawn,
   InConnectionsRefusedBecause::Other,
 ];
 
@@ -77375,14 +78217,18 @@ impl InConnectionsRefusedBecause {
   pub const Rule: Self = Self(0);
   pub const Setting: Self = Self(1);
   pub const Person: Self = Self(2);
-  pub const Other: Self = Self(3);
+  pub const ConsentExpired: Self = Self(3);
+  pub const ConsentWithdrawn: Self = Self(4);
+  pub const Other: Self = Self(5);
 
   pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 3;
+  pub const ENUM_MAX: u8 = 5;
   pub const ENUM_VALUES: &'static [Self] = &[
     Self::Rule,
     Self::Setting,
     Self::Person,
+    Self::ConsentExpired,
+    Self::ConsentWithdrawn,
     Self::Other,
   ];
   /// Returns the variant's name or "" if unknown.
@@ -77391,6 +78237,8 @@ impl InConnectionsRefusedBecause {
       Self::Rule => Some("Rule"),
       Self::Setting => Some("Setting"),
       Self::Person => Some("Person"),
+      Self::ConsentExpired => Some("ConsentExpired"),
+      Self::ConsentWithdrawn => Some("ConsentWithdrawn"),
       Self::Other => Some("Other"),
       _ => None,
     }
@@ -83740,10 +84588,10 @@ impl flatbuffers::SimpleToVerifyInSlice for InQuestionDecimalMark {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_KIND_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_KIND_VARIANT: u8 = 35;
+pub const ENUM_MAX_KIND_VARIANT: u8 = 36;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_KIND_VARIANT: [KindVariant; 36] = [
+pub const ENUM_VALUES_KIND_VARIANT: [KindVariant; 37] = [
   KindVariant::Show,
   KindVariant::Open,
   KindVariant::OnPage,
@@ -83780,6 +84628,7 @@ pub const ENUM_VALUES_KIND_VARIANT: [KindVariant; 36] = [
   KindVariant::SendWhatWaits,
   KindVariant::Answer,
   KindVariant::Malformed,
+  KindVariant::Layout,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -83823,9 +84672,10 @@ impl KindVariant {
   pub const SendWhatWaits: Self = Self(33);
   pub const Answer: Self = Self(34);
   pub const Malformed: Self = Self(35);
+  pub const Layout: Self = Self(36);
 
   pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 35;
+  pub const ENUM_MAX: u8 = 36;
   pub const ENUM_VALUES: &'static [Self] = &[
     Self::Show,
     Self::Open,
@@ -83863,6 +84713,7 @@ impl KindVariant {
     Self::SendWhatWaits,
     Self::Answer,
     Self::Malformed,
+    Self::Layout,
   ];
   /// Returns the variant's name or "" if unknown.
   pub fn variant_name(self) -> Option<&'static str> {
@@ -83903,6 +84754,7 @@ impl KindVariant {
       Self::SendWhatWaits => Some("SendWhatWaits"),
       Self::Answer => Some("Answer"),
       Self::Malformed => Some("Malformed"),
+      Self::Layout => Some("Layout"),
       _ => None,
     }
   }
@@ -84219,11 +85071,13 @@ impl flatbuffers::SimpleToVerifyInSlice for OnQuestionVariant {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_ON_APPROVAL_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_ON_APPROVAL_VARIANT: u8 = 8;
+pub const ENUM_MAX_ON_APPROVAL_VARIANT: u8 = 10;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_ON_APPROVAL_VARIANT: [OnApprovalVariant; 9] = [
+pub const ENUM_VALUES_ON_APPROVAL_VARIANT: [OnApprovalVariant; 11] = [
   OnApprovalVariant::Tap,
+  OnApprovalVariant::FieldChanged,
+  OnApprovalVariant::Send,
   OnApprovalVariant::Pick,
   OnApprovalVariant::Allow,
   OnApprovalVariant::Switch,
@@ -84240,19 +85094,23 @@ pub struct OnApprovalVariant(pub u8);
 #[allow(non_upper_case_globals)]
 impl OnApprovalVariant {
   pub const Tap: Self = Self(0);
-  pub const Pick: Self = Self(1);
-  pub const Allow: Self = Self(2);
-  pub const Switch: Self = Self(3);
-  pub const Length: Self = Self(4);
-  pub const Worktrees: Self = Self(5);
-  pub const TextWasRead: Self = Self(6);
-  pub const RowsWereRead: Self = Self(7);
-  pub const LookAgain: Self = Self(8);
+  pub const FieldChanged: Self = Self(1);
+  pub const Send: Self = Self(2);
+  pub const Pick: Self = Self(3);
+  pub const Allow: Self = Self(4);
+  pub const Switch: Self = Self(5);
+  pub const Length: Self = Self(6);
+  pub const Worktrees: Self = Self(7);
+  pub const TextWasRead: Self = Self(8);
+  pub const RowsWereRead: Self = Self(9);
+  pub const LookAgain: Self = Self(10);
 
   pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 8;
+  pub const ENUM_MAX: u8 = 10;
   pub const ENUM_VALUES: &'static [Self] = &[
     Self::Tap,
+    Self::FieldChanged,
+    Self::Send,
     Self::Pick,
     Self::Allow,
     Self::Switch,
@@ -84266,6 +85124,8 @@ impl OnApprovalVariant {
   pub fn variant_name(self) -> Option<&'static str> {
     match self {
       Self::Tap => Some("Tap"),
+      Self::FieldChanged => Some("FieldChanged"),
+      Self::Send => Some("Send"),
       Self::Pick => Some("Pick"),
       Self::Allow => Some("Allow"),
       Self::Switch => Some("Switch"),
@@ -92771,6 +93631,91 @@ impl<'a> flatbuffers::Verifiable for PasskeyGaveVariant {
 }
 
 impl flatbuffers::SimpleToVerifyInSlice for PasskeyGaveVariant {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_LAYOUT_VARIANT: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_LAYOUT_VARIANT: u8 = 1;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_LAYOUT_VARIANT: [LayoutVariant; 2] = [
+  LayoutVariant::One,
+  LayoutVariant::Desk,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct LayoutVariant(pub u8);
+#[allow(non_upper_case_globals)]
+impl LayoutVariant {
+  pub const One: Self = Self(0);
+  pub const Desk: Self = Self(1);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 1;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::One,
+    Self::Desk,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::One => Some("One"),
+      Self::Desk => Some("Desk"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for LayoutVariant {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for LayoutVariant {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for LayoutVariant {
+    type Output = LayoutVariant;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for LayoutVariant {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for LayoutVariant {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for LayoutVariant {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_SIGNAL_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
@@ -106284,6 +107229,7 @@ impl<'a> flatbuffers::Follow<'a> for AllTold<'a> {
 impl<'a> AllTold<'a> {
   pub const VT_TECHNICAL: flatbuffers::VOffsetT = 4;
   pub const VT_ASKS: flatbuffers::VOffsetT = 6;
+  pub const VT_PERSONAS: flatbuffers::VOffsetT = 8;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -106295,6 +107241,7 @@ impl<'a> AllTold<'a> {
     args: &'args AllToldArgs<'args>
   ) -> flatbuffers::WIPOffset<AllTold<'bldr>> {
     let mut builder = AllToldBuilder::new(_fbb);
+    if let Some(x) = args.personas { builder.add_personas(x); }
     if let Some(x) = args.asks { builder.add_asks(x); }
     if let Some(x) = args.technical { builder.add_technical(x); }
     builder.finish()
@@ -106315,6 +107262,13 @@ impl<'a> AllTold<'a> {
     // which contains a valid value in this slot
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>>(AllTold::VT_ASKS, None)}
   }
+  #[inline]
+  pub fn personas(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<PersonaDetails<'a>>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<PersonaDetails>>>>(AllTold::VT_PERSONAS, None)}
+  }
 }
 
 impl flatbuffers::Verifiable for AllTold<'_> {
@@ -106326,6 +107280,7 @@ impl flatbuffers::Verifiable for AllTold<'_> {
     v.visit_table(pos)?
      .visit_field::<Technical>("technical", Self::VT_TECHNICAL, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<&'_ str>>>>("asks", Self::VT_ASKS, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<PersonaDetails>>>>("personas", Self::VT_PERSONAS, false)?
      .finish();
     Ok(())
   }
@@ -106333,6 +107288,7 @@ impl flatbuffers::Verifiable for AllTold<'_> {
 pub struct AllToldArgs<'a> {
     pub technical: Option<Technical>,
     pub asks: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub personas: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<PersonaDetails<'a>>>>>,
 }
 impl<'a> Default for AllToldArgs<'a> {
   #[inline]
@@ -106340,6 +107296,7 @@ impl<'a> Default for AllToldArgs<'a> {
     AllToldArgs {
       technical: None,
       asks: None,
+      personas: None,
     }
   }
 }
@@ -106356,6 +107313,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> AllToldBuilder<'a, 'b, A> {
   #[inline]
   pub fn add_asks(&mut self, asks: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<&'b  str>>>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(AllTold::VT_ASKS, asks);
+  }
+  #[inline]
+  pub fn add_personas(&mut self, personas: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<PersonaDetails<'b >>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(AllTold::VT_PERSONAS, personas);
   }
   #[inline]
   pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> AllToldBuilder<'a, 'b, A> {
@@ -106377,6 +107338,289 @@ impl core::fmt::Debug for AllTold<'_> {
     let mut ds = f.debug_struct("AllTold");
       ds.field("technical", &self.technical());
       ds.field("asks", &self.asks());
+      ds.field("personas", &self.personas());
+      ds.finish()
+  }
+}
+pub enum PersonaDetailsOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct PersonaDetails<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for PersonaDetails<'a> {
+  type Inner = PersonaDetails<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> PersonaDetails<'a> {
+  pub const VT_FONSO: flatbuffers::VOffsetT = 4;
+  pub const VT_COMPUTER: flatbuffers::VOffsetT = 6;
+  pub const VT_ACTIVE: flatbuffers::VOffsetT = 8;
+  pub const VT_PENDING: flatbuffers::VOffsetT = 10;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    PersonaDetails { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args PersonaDetailsArgs<'args>
+  ) -> flatbuffers::WIPOffset<PersonaDetails<'bldr>> {
+    let mut builder = PersonaDetailsBuilder::new(_fbb);
+    if let Some(x) = args.pending { builder.add_pending(x); }
+    if let Some(x) = args.active { builder.add_active(x); }
+    if let Some(x) = args.computer { builder.add_computer(x); }
+    if let Some(x) = args.fonso { builder.add_fonso(x); }
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn fonso(&self) -> &'a str {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(PersonaDetails::VT_FONSO, None).unwrap()}
+  }
+  #[inline]
+  pub fn computer(&self) -> &'a str {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(PersonaDetails::VT_COMPUTER, None).unwrap()}
+  }
+  #[inline]
+  pub fn active(&self) -> Option<PersonaIdentity<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<PersonaIdentity>>(PersonaDetails::VT_ACTIVE, None)}
+  }
+  #[inline]
+  pub fn pending(&self) -> Option<PersonaIdentity<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<PersonaIdentity>>(PersonaDetails::VT_PENDING, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for PersonaDetails<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("fonso", Self::VT_FONSO, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("computer", Self::VT_COMPUTER, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<PersonaIdentity>>("active", Self::VT_ACTIVE, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<PersonaIdentity>>("pending", Self::VT_PENDING, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct PersonaDetailsArgs<'a> {
+    pub fonso: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub computer: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub active: Option<flatbuffers::WIPOffset<PersonaIdentity<'a>>>,
+    pub pending: Option<flatbuffers::WIPOffset<PersonaIdentity<'a>>>,
+}
+impl<'a> Default for PersonaDetailsArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    PersonaDetailsArgs {
+      fonso: None, // required field
+      computer: None, // required field
+      active: None,
+      pending: None,
+    }
+  }
+}
+
+pub struct PersonaDetailsBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> PersonaDetailsBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_fonso(&mut self, fonso: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(PersonaDetails::VT_FONSO, fonso);
+  }
+  #[inline]
+  pub fn add_computer(&mut self, computer: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(PersonaDetails::VT_COMPUTER, computer);
+  }
+  #[inline]
+  pub fn add_active(&mut self, active: flatbuffers::WIPOffset<PersonaIdentity<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<PersonaIdentity>>(PersonaDetails::VT_ACTIVE, active);
+  }
+  #[inline]
+  pub fn add_pending(&mut self, pending: flatbuffers::WIPOffset<PersonaIdentity<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<PersonaIdentity>>(PersonaDetails::VT_PENDING, pending);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> PersonaDetailsBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    PersonaDetailsBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<PersonaDetails<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, PersonaDetails::VT_FONSO,"fonso");
+    self.fbb_.required(o, PersonaDetails::VT_COMPUTER,"computer");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for PersonaDetails<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("PersonaDetails");
+      ds.field("fonso", &self.fonso());
+      ds.field("computer", &self.computer());
+      ds.field("active", &self.active());
+      ds.field("pending", &self.pending());
+      ds.finish()
+  }
+}
+pub enum PersonaIdentityOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct PersonaIdentity<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for PersonaIdentity<'a> {
+  type Inner = PersonaIdentity<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> PersonaIdentity<'a> {
+  pub const VT_ID: flatbuffers::VOffsetT = 4;
+  pub const VT_VERSION: flatbuffers::VOffsetT = 6;
+  pub const VT_TITLE: flatbuffers::VOffsetT = 8;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    PersonaIdentity { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args PersonaIdentityArgs<'args>
+  ) -> flatbuffers::WIPOffset<PersonaIdentity<'bldr>> {
+    let mut builder = PersonaIdentityBuilder::new(_fbb);
+    if let Some(x) = args.title { builder.add_title(x); }
+    if let Some(x) = args.version { builder.add_version(x); }
+    if let Some(x) = args.id { builder.add_id(x); }
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn id(&self) -> &'a str {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(PersonaIdentity::VT_ID, None).unwrap()}
+  }
+  #[inline]
+  pub fn version(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(PersonaIdentity::VT_VERSION, None)}
+  }
+  #[inline]
+  pub fn title(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(PersonaIdentity::VT_TITLE, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for PersonaIdentity<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("id", Self::VT_ID, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("version", Self::VT_VERSION, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("title", Self::VT_TITLE, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct PersonaIdentityArgs<'a> {
+    pub id: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub version: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub title: Option<flatbuffers::WIPOffset<&'a str>>,
+}
+impl<'a> Default for PersonaIdentityArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    PersonaIdentityArgs {
+      id: None, // required field
+      version: None,
+      title: None,
+    }
+  }
+}
+
+pub struct PersonaIdentityBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> PersonaIdentityBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_id(&mut self, id: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(PersonaIdentity::VT_ID, id);
+  }
+  #[inline]
+  pub fn add_version(&mut self, version: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(PersonaIdentity::VT_VERSION, version);
+  }
+  #[inline]
+  pub fn add_title(&mut self, title: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(PersonaIdentity::VT_TITLE, title);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> PersonaIdentityBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    PersonaIdentityBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<PersonaIdentity<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, PersonaIdentity::VT_ID,"id");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for PersonaIdentity<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("PersonaIdentity");
+      ds.field("id", &self.id());
+      ds.field("version", &self.version());
+      ds.field("title", &self.title());
       ds.finish()
   }
 }
@@ -109310,6 +110554,8 @@ impl<'a> flatbuffers::Follow<'a> for Words<'a> {
 impl<'a> Words<'a> {
   pub const VT_VARIANT: flatbuffers::VOffsetT = 4;
   pub const VT_TEXT: flatbuffers::VOffsetT = 6;
+  pub const VT_LINE: flatbuffers::VOffsetT = 8;
+  pub const VT_ASKER: flatbuffers::VOffsetT = 10;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -109321,6 +110567,8 @@ impl<'a> Words<'a> {
     args: &'args WordsArgs<'args>
   ) -> flatbuffers::WIPOffset<Words<'bldr>> {
     let mut builder = WordsBuilder::new(_fbb);
+    if let Some(x) = args.asker { builder.add_asker(x); }
+    if let Some(x) = args.line { builder.add_line(x); }
     if let Some(x) = args.text { builder.add_text(x); }
     builder.add_variant(args.variant);
     builder.finish()
@@ -109341,6 +110589,20 @@ impl<'a> Words<'a> {
     // which contains a valid value in this slot
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(Words::VT_TEXT, None)}
   }
+  #[inline]
+  pub fn line(&self) -> Option<InApprovalGlanceLine<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalGlanceLine>>(Words::VT_LINE, None)}
+  }
+  #[inline]
+  pub fn asker(&self) -> Option<InApprovalGlanceAsker<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalGlanceAsker>>(Words::VT_ASKER, None)}
+  }
 }
 
 impl flatbuffers::Verifiable for Words<'_> {
@@ -109352,6 +110614,8 @@ impl flatbuffers::Verifiable for Words<'_> {
     v.visit_table(pos)?
      .visit_field::<WordsVariant>("variant", Self::VT_VARIANT, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("text", Self::VT_TEXT, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalGlanceLine>>("line", Self::VT_LINE, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalGlanceAsker>>("asker", Self::VT_ASKER, false)?
      .finish();
     Ok(())
   }
@@ -109359,6 +110623,8 @@ impl flatbuffers::Verifiable for Words<'_> {
 pub struct WordsArgs<'a> {
     pub variant: WordsVariant,
     pub text: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub line: Option<flatbuffers::WIPOffset<InApprovalGlanceLine<'a>>>,
+    pub asker: Option<flatbuffers::WIPOffset<InApprovalGlanceAsker<'a>>>,
 }
 impl<'a> Default for WordsArgs<'a> {
   #[inline]
@@ -109366,6 +110632,8 @@ impl<'a> Default for WordsArgs<'a> {
     WordsArgs {
       variant: WordsVariant::Text,
       text: None,
+      line: None,
+      asker: None,
     }
   }
 }
@@ -109382,6 +110650,14 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> WordsBuilder<'a, 'b, A> {
   #[inline]
   pub fn add_text(&mut self, text: flatbuffers::WIPOffset<&'b  str>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(Words::VT_TEXT, text);
+  }
+  #[inline]
+  pub fn add_line(&mut self, line: flatbuffers::WIPOffset<InApprovalGlanceLine<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalGlanceLine>>(Words::VT_LINE, line);
+  }
+  #[inline]
+  pub fn add_asker(&mut self, asker: flatbuffers::WIPOffset<InApprovalGlanceAsker<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalGlanceAsker>>(Words::VT_ASKER, asker);
   }
   #[inline]
   pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> WordsBuilder<'a, 'b, A> {
@@ -109403,6 +110679,719 @@ impl core::fmt::Debug for Words<'_> {
     let mut ds = f.debug_struct("Words");
       ds.field("variant", &self.variant());
       ds.field("text", &self.text());
+      ds.field("line", &self.line());
+      ds.field("asker", &self.asker());
+      ds.finish()
+  }
+}
+pub enum InApprovalGlanceLineOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InApprovalGlanceLine<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InApprovalGlanceLine<'a> {
+  type Inner = InApprovalGlanceLine<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InApprovalGlanceLine<'a> {
+  pub const VT_VARIANT: flatbuffers::VOffsetT = 4;
+  pub const VT_QUESTION: flatbuffers::VOffsetT = 6;
+  pub const VT_KIND: flatbuffers::VOffsetT = 8;
+  pub const VT_OUTPUT: flatbuffers::VOffsetT = 10;
+  pub const VT_ESTIMATE_NANOS: flatbuffers::VOffsetT = 12;
+  pub const VT_RESERVATION_NANOS: flatbuffers::VOffsetT = 14;
+  pub const VT_DECISION: flatbuffers::VOffsetT = 16;
+  pub const VT_COUNT: flatbuffers::VOffsetT = 18;
+  pub const VT_SECRET: flatbuffers::VOffsetT = 20;
+  pub const VT_FLOW: flatbuffers::VOffsetT = 22;
+  pub const VT_WHO: flatbuffers::VOffsetT = 24;
+  pub const VT_NEW_PLUGIN: flatbuffers::VOffsetT = 26;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InApprovalGlanceLine { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InApprovalGlanceLineArgs<'args>
+  ) -> flatbuffers::WIPOffset<InApprovalGlanceLine<'bldr>> {
+    let mut builder = InApprovalGlanceLineBuilder::new(_fbb);
+    builder.add_count(args.count);
+    if let Some(x) = args.reservation_nanos { builder.add_reservation_nanos(x); }
+    builder.add_estimate_nanos(args.estimate_nanos);
+    if let Some(x) = args.who { builder.add_who(x); }
+    if let Some(x) = args.flow { builder.add_flow(x); }
+    if let Some(x) = args.secret { builder.add_secret(x); }
+    if let Some(x) = args.output { builder.add_output(x); }
+    if let Some(x) = args.question { builder.add_question(x); }
+    builder.add_new_plugin(args.new_plugin);
+    builder.add_decision(args.decision);
+    builder.add_kind(args.kind);
+    builder.add_variant(args.variant);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn variant(&self) -> InApprovalGlanceLineVariant {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InApprovalGlanceLineVariant>(InApprovalGlanceLine::VT_VARIANT, Some(InApprovalGlanceLineVariant::Question)).unwrap()}
+  }
+  #[inline]
+  pub fn question(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalGlanceLine::VT_QUESTION, None)}
+  }
+  #[inline]
+  pub fn kind(&self) -> InApprovalMediaKind {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InApprovalMediaKind>(InApprovalGlanceLine::VT_KIND, Some(InApprovalMediaKind::Image)).unwrap()}
+  }
+  #[inline]
+  pub fn output(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalGlanceLine::VT_OUTPUT, None)}
+  }
+  #[inline]
+  pub fn estimate_nanos(&self) -> u64 {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<u64>(InApprovalGlanceLine::VT_ESTIMATE_NANOS, Some(0)).unwrap()}
+  }
+  #[inline]
+  pub fn reservation_nanos(&self) -> Option<u64> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<u64>(InApprovalGlanceLine::VT_RESERVATION_NANOS, None)}
+  }
+  #[inline]
+  pub fn decision(&self) -> InSignedDecision {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InSignedDecision>(InApprovalGlanceLine::VT_DECISION, Some(InSignedDecision::Install)).unwrap()}
+  }
+  #[inline]
+  pub fn count(&self) -> u64 {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<u64>(InApprovalGlanceLine::VT_COUNT, Some(0)).unwrap()}
+  }
+  #[inline]
+  pub fn secret(&self) -> Option<InApprovalSecretGlance<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalSecretGlance>>(InApprovalGlanceLine::VT_SECRET, None)}
+  }
+  #[inline]
+  pub fn flow(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalGlanceLine::VT_FLOW, None)}
+  }
+  #[inline]
+  pub fn who(&self) -> Option<InSignedWho<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSignedWho>>(InApprovalGlanceLine::VT_WHO, None)}
+  }
+  #[inline]
+  pub fn new_plugin(&self) -> bool {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(InApprovalGlanceLine::VT_NEW_PLUGIN, Some(false)).unwrap()}
+  }
+}
+
+impl flatbuffers::Verifiable for InApprovalGlanceLine<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<InApprovalGlanceLineVariant>("variant", Self::VT_VARIANT, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("question", Self::VT_QUESTION, false)?
+     .visit_field::<InApprovalMediaKind>("kind", Self::VT_KIND, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("output", Self::VT_OUTPUT, false)?
+     .visit_field::<u64>("estimate_nanos", Self::VT_ESTIMATE_NANOS, false)?
+     .visit_field::<u64>("reservation_nanos", Self::VT_RESERVATION_NANOS, false)?
+     .visit_field::<InSignedDecision>("decision", Self::VT_DECISION, false)?
+     .visit_field::<u64>("count", Self::VT_COUNT, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalSecretGlance>>("secret", Self::VT_SECRET, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("flow", Self::VT_FLOW, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InSignedWho>>("who", Self::VT_WHO, false)?
+     .visit_field::<bool>("new_plugin", Self::VT_NEW_PLUGIN, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InApprovalGlanceLineArgs<'a> {
+    pub variant: InApprovalGlanceLineVariant,
+    pub question: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub kind: InApprovalMediaKind,
+    pub output: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub estimate_nanos: u64,
+    pub reservation_nanos: Option<u64>,
+    pub decision: InSignedDecision,
+    pub count: u64,
+    pub secret: Option<flatbuffers::WIPOffset<InApprovalSecretGlance<'a>>>,
+    pub flow: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub who: Option<flatbuffers::WIPOffset<InSignedWho<'a>>>,
+    pub new_plugin: bool,
+}
+impl<'a> Default for InApprovalGlanceLineArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InApprovalGlanceLineArgs {
+      variant: InApprovalGlanceLineVariant::Question,
+      question: None,
+      kind: InApprovalMediaKind::Image,
+      output: None,
+      estimate_nanos: 0,
+      reservation_nanos: None,
+      decision: InSignedDecision::Install,
+      count: 0,
+      secret: None,
+      flow: None,
+      who: None,
+      new_plugin: false,
+    }
+  }
+}
+
+pub struct InApprovalGlanceLineBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalGlanceLineBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_variant(&mut self, variant: InApprovalGlanceLineVariant) {
+    self.fbb_.push_slot::<InApprovalGlanceLineVariant>(InApprovalGlanceLine::VT_VARIANT, variant, InApprovalGlanceLineVariant::Question);
+  }
+  #[inline]
+  pub fn add_question(&mut self, question: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalGlanceLine::VT_QUESTION, question);
+  }
+  #[inline]
+  pub fn add_kind(&mut self, kind: InApprovalMediaKind) {
+    self.fbb_.push_slot::<InApprovalMediaKind>(InApprovalGlanceLine::VT_KIND, kind, InApprovalMediaKind::Image);
+  }
+  #[inline]
+  pub fn add_output(&mut self, output: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalGlanceLine::VT_OUTPUT, output);
+  }
+  #[inline]
+  pub fn add_estimate_nanos(&mut self, estimate_nanos: u64) {
+    self.fbb_.push_slot::<u64>(InApprovalGlanceLine::VT_ESTIMATE_NANOS, estimate_nanos, 0);
+  }
+  #[inline]
+  pub fn add_reservation_nanos(&mut self, reservation_nanos: u64) {
+    self.fbb_.push_slot_always::<u64>(InApprovalGlanceLine::VT_RESERVATION_NANOS, reservation_nanos);
+  }
+  #[inline]
+  pub fn add_decision(&mut self, decision: InSignedDecision) {
+    self.fbb_.push_slot::<InSignedDecision>(InApprovalGlanceLine::VT_DECISION, decision, InSignedDecision::Install);
+  }
+  #[inline]
+  pub fn add_count(&mut self, count: u64) {
+    self.fbb_.push_slot::<u64>(InApprovalGlanceLine::VT_COUNT, count, 0);
+  }
+  #[inline]
+  pub fn add_secret(&mut self, secret: flatbuffers::WIPOffset<InApprovalSecretGlance<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalSecretGlance>>(InApprovalGlanceLine::VT_SECRET, secret);
+  }
+  #[inline]
+  pub fn add_flow(&mut self, flow: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalGlanceLine::VT_FLOW, flow);
+  }
+  #[inline]
+  pub fn add_who(&mut self, who: flatbuffers::WIPOffset<InSignedWho<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSignedWho>>(InApprovalGlanceLine::VT_WHO, who);
+  }
+  #[inline]
+  pub fn add_new_plugin(&mut self, new_plugin: bool) {
+    self.fbb_.push_slot::<bool>(InApprovalGlanceLine::VT_NEW_PLUGIN, new_plugin, false);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InApprovalGlanceLineBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InApprovalGlanceLineBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InApprovalGlanceLine<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InApprovalGlanceLine<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InApprovalGlanceLine");
+      ds.field("variant", &self.variant());
+      ds.field("question", &self.question());
+      ds.field("kind", &self.kind());
+      ds.field("output", &self.output());
+      ds.field("estimate_nanos", &self.estimate_nanos());
+      ds.field("reservation_nanos", &self.reservation_nanos());
+      ds.field("decision", &self.decision());
+      ds.field("count", &self.count());
+      ds.field("secret", &self.secret());
+      ds.field("flow", &self.flow());
+      ds.field("who", &self.who());
+      ds.field("new_plugin", &self.new_plugin());
+      ds.finish()
+  }
+}
+pub enum InApprovalSecretGlanceOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InApprovalSecretGlance<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InApprovalSecretGlance<'a> {
+  type Inner = InApprovalSecretGlance<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InApprovalSecretGlance<'a> {
+  pub const VT_VARIANT: flatbuffers::VOffsetT = 4;
+  pub const VT_COUNT: flatbuffers::VOffsetT = 6;
+  pub const VT_NAME: flatbuffers::VOffsetT = 8;
+  pub const VT_ORIGINS: flatbuffers::VOffsetT = 10;
+  pub const VT_USER: flatbuffers::VOffsetT = 12;
+  pub const VT_HOST: flatbuffers::VOffsetT = 14;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InApprovalSecretGlance { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InApprovalSecretGlanceArgs<'args>
+  ) -> flatbuffers::WIPOffset<InApprovalSecretGlance<'bldr>> {
+    let mut builder = InApprovalSecretGlanceBuilder::new(_fbb);
+    builder.add_count(args.count);
+    if let Some(x) = args.host { builder.add_host(x); }
+    if let Some(x) = args.user { builder.add_user(x); }
+    if let Some(x) = args.origins { builder.add_origins(x); }
+    if let Some(x) = args.name { builder.add_name(x); }
+    builder.add_variant(args.variant);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn variant(&self) -> InApprovalSecretGlanceVariant {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InApprovalSecretGlanceVariant>(InApprovalSecretGlance::VT_VARIANT, Some(InApprovalSecretGlanceVariant::Use)).unwrap()}
+  }
+  #[inline]
+  pub fn count(&self) -> u64 {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<u64>(InApprovalSecretGlance::VT_COUNT, Some(0)).unwrap()}
+  }
+  #[inline]
+  pub fn name(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalSecretGlance::VT_NAME, None)}
+  }
+  #[inline]
+  pub fn origins(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>>(InApprovalSecretGlance::VT_ORIGINS, None)}
+  }
+  #[inline]
+  pub fn user(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalSecretGlance::VT_USER, None)}
+  }
+  #[inline]
+  pub fn host(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalSecretGlance::VT_HOST, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InApprovalSecretGlance<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<InApprovalSecretGlanceVariant>("variant", Self::VT_VARIANT, false)?
+     .visit_field::<u64>("count", Self::VT_COUNT, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("name", Self::VT_NAME, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<&'_ str>>>>("origins", Self::VT_ORIGINS, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("user", Self::VT_USER, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("host", Self::VT_HOST, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InApprovalSecretGlanceArgs<'a> {
+    pub variant: InApprovalSecretGlanceVariant,
+    pub count: u64,
+    pub name: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub origins: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub user: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub host: Option<flatbuffers::WIPOffset<&'a str>>,
+}
+impl<'a> Default for InApprovalSecretGlanceArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InApprovalSecretGlanceArgs {
+      variant: InApprovalSecretGlanceVariant::Use,
+      count: 0,
+      name: None,
+      origins: None,
+      user: None,
+      host: None,
+    }
+  }
+}
+
+pub struct InApprovalSecretGlanceBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalSecretGlanceBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_variant(&mut self, variant: InApprovalSecretGlanceVariant) {
+    self.fbb_.push_slot::<InApprovalSecretGlanceVariant>(InApprovalSecretGlance::VT_VARIANT, variant, InApprovalSecretGlanceVariant::Use);
+  }
+  #[inline]
+  pub fn add_count(&mut self, count: u64) {
+    self.fbb_.push_slot::<u64>(InApprovalSecretGlance::VT_COUNT, count, 0);
+  }
+  #[inline]
+  pub fn add_name(&mut self, name: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalSecretGlance::VT_NAME, name);
+  }
+  #[inline]
+  pub fn add_origins(&mut self, origins: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<&'b  str>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalSecretGlance::VT_ORIGINS, origins);
+  }
+  #[inline]
+  pub fn add_user(&mut self, user: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalSecretGlance::VT_USER, user);
+  }
+  #[inline]
+  pub fn add_host(&mut self, host: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalSecretGlance::VT_HOST, host);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InApprovalSecretGlanceBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InApprovalSecretGlanceBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InApprovalSecretGlance<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InApprovalSecretGlance<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InApprovalSecretGlance");
+      ds.field("variant", &self.variant());
+      ds.field("count", &self.count());
+      ds.field("name", &self.name());
+      ds.field("origins", &self.origins());
+      ds.field("user", &self.user());
+      ds.field("host", &self.host());
+      ds.finish()
+  }
+}
+pub enum InSignedWhoOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InSignedWho<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InSignedWho<'a> {
+  type Inner = InSignedWho<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InSignedWho<'a> {
+  pub const VT_VARIANT: flatbuffers::VOffsetT = 4;
+  pub const VT_NAME: flatbuffers::VOffsetT = 6;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InSignedWho { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InSignedWhoArgs<'args>
+  ) -> flatbuffers::WIPOffset<InSignedWho<'bldr>> {
+    let mut builder = InSignedWhoBuilder::new(_fbb);
+    if let Some(x) = args.name { builder.add_name(x); }
+    builder.add_variant(args.variant);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn variant(&self) -> InSignedWhoVariant {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InSignedWhoVariant>(InSignedWho::VT_VARIANT, Some(InSignedWhoVariant::Plugin)).unwrap()}
+  }
+  #[inline]
+  pub fn name(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InSignedWho::VT_NAME, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InSignedWho<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<InSignedWhoVariant>("variant", Self::VT_VARIANT, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("name", Self::VT_NAME, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InSignedWhoArgs<'a> {
+    pub variant: InSignedWhoVariant,
+    pub name: Option<flatbuffers::WIPOffset<&'a str>>,
+}
+impl<'a> Default for InSignedWhoArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InSignedWhoArgs {
+      variant: InSignedWhoVariant::Plugin,
+      name: None,
+    }
+  }
+}
+
+pub struct InSignedWhoBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InSignedWhoBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_variant(&mut self, variant: InSignedWhoVariant) {
+    self.fbb_.push_slot::<InSignedWhoVariant>(InSignedWho::VT_VARIANT, variant, InSignedWhoVariant::Plugin);
+  }
+  #[inline]
+  pub fn add_name(&mut self, name: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InSignedWho::VT_NAME, name);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InSignedWhoBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InSignedWhoBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InSignedWho<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InSignedWho<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InSignedWho");
+      ds.field("variant", &self.variant());
+      ds.field("name", &self.name());
+      ds.finish()
+  }
+}
+pub enum InApprovalGlanceAskerOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InApprovalGlanceAsker<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InApprovalGlanceAsker<'a> {
+  type Inner = InApprovalGlanceAsker<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InApprovalGlanceAsker<'a> {
+  pub const VT_VARIANT: flatbuffers::VOffsetT = 4;
+  pub const VT_PERSON: flatbuffers::VOffsetT = 6;
+  pub const VT_MODULE: flatbuffers::VOffsetT = 8;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InApprovalGlanceAsker { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InApprovalGlanceAskerArgs<'args>
+  ) -> flatbuffers::WIPOffset<InApprovalGlanceAsker<'bldr>> {
+    let mut builder = InApprovalGlanceAskerBuilder::new(_fbb);
+    if let Some(x) = args.module { builder.add_module(x); }
+    if let Some(x) = args.person { builder.add_person(x); }
+    builder.add_variant(args.variant);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn variant(&self) -> InApprovalGlanceAskerVariant {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InApprovalGlanceAskerVariant>(InApprovalGlanceAsker::VT_VARIANT, Some(InApprovalGlanceAskerVariant::Person)).unwrap()}
+  }
+  #[inline]
+  pub fn person(&self) -> Option<InApprovalWho<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalWho>>(InApprovalGlanceAsker::VT_PERSON, None)}
+  }
+  #[inline]
+  pub fn module(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalGlanceAsker::VT_MODULE, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InApprovalGlanceAsker<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<InApprovalGlanceAskerVariant>("variant", Self::VT_VARIANT, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalWho>>("person", Self::VT_PERSON, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("module", Self::VT_MODULE, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InApprovalGlanceAskerArgs<'a> {
+    pub variant: InApprovalGlanceAskerVariant,
+    pub person: Option<flatbuffers::WIPOffset<InApprovalWho<'a>>>,
+    pub module: Option<flatbuffers::WIPOffset<&'a str>>,
+}
+impl<'a> Default for InApprovalGlanceAskerArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InApprovalGlanceAskerArgs {
+      variant: InApprovalGlanceAskerVariant::Person,
+      person: None,
+      module: None,
+    }
+  }
+}
+
+pub struct InApprovalGlanceAskerBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalGlanceAskerBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_variant(&mut self, variant: InApprovalGlanceAskerVariant) {
+    self.fbb_.push_slot::<InApprovalGlanceAskerVariant>(InApprovalGlanceAsker::VT_VARIANT, variant, InApprovalGlanceAskerVariant::Person);
+  }
+  #[inline]
+  pub fn add_person(&mut self, person: flatbuffers::WIPOffset<InApprovalWho<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalWho>>(InApprovalGlanceAsker::VT_PERSON, person);
+  }
+  #[inline]
+  pub fn add_module(&mut self, module: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalGlanceAsker::VT_MODULE, module);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InApprovalGlanceAskerBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InApprovalGlanceAskerBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InApprovalGlanceAsker<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InApprovalGlanceAsker<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InApprovalGlanceAsker");
+      ds.field("variant", &self.variant());
+      ds.field("person", &self.person());
+      ds.field("module", &self.module());
       ds.finish()
   }
 }
@@ -112854,14 +114843,15 @@ impl<'a> InDetailsWorkRow<'a> {
   pub const VT_KEY: flatbuffers::VOffsetT = 4;
   pub const VT_TITLE: flatbuffers::VOffsetT = 6;
   pub const VT_DOING: flatbuffers::VOffsetT = 8;
-  pub const VT_TIME: flatbuffers::VOffsetT = 10;
-  pub const VT_MODEL: flatbuffers::VOffsetT = 12;
-  pub const VT_SCORE: flatbuffers::VOffsetT = 14;
-  pub const VT_BELOW: flatbuffers::VOffsetT = 16;
-  pub const VT_OF: flatbuffers::VOffsetT = 18;
-  pub const VT_TRANSCRIPT: flatbuffers::VOffsetT = 20;
-  pub const VT_CAN_OPEN: flatbuffers::VOffsetT = 22;
-  pub const VT_DAY: flatbuffers::VOffsetT = 24;
+  pub const VT_FAILURE: flatbuffers::VOffsetT = 10;
+  pub const VT_TIME: flatbuffers::VOffsetT = 12;
+  pub const VT_MODEL: flatbuffers::VOffsetT = 14;
+  pub const VT_SCORE: flatbuffers::VOffsetT = 16;
+  pub const VT_BELOW: flatbuffers::VOffsetT = 18;
+  pub const VT_OF: flatbuffers::VOffsetT = 20;
+  pub const VT_TRANSCRIPT: flatbuffers::VOffsetT = 22;
+  pub const VT_CAN_OPEN: flatbuffers::VOffsetT = 24;
+  pub const VT_DAY: flatbuffers::VOffsetT = 26;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -112880,6 +114870,7 @@ impl<'a> InDetailsWorkRow<'a> {
     if let Some(x) = args.score { builder.add_score(x); }
     if let Some(x) = args.model { builder.add_model(x); }
     if let Some(x) = args.time { builder.add_time(x); }
+    if let Some(x) = args.failure { builder.add_failure(x); }
     if let Some(x) = args.doing { builder.add_doing(x); }
     if let Some(x) = args.title { builder.add_title(x); }
     if let Some(x) = args.key { builder.add_key(x); }
@@ -112908,6 +114899,13 @@ impl<'a> InDetailsWorkRow<'a> {
     // Created from valid Table for this object
     // which contains a valid value in this slot
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InDetailsDoing>>(InDetailsWorkRow::VT_DOING, None).unwrap()}
+  }
+  #[inline]
+  pub fn failure(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InDetailsWorkRow::VT_FAILURE, None)}
   }
   #[inline]
   pub fn time(&self) -> InDetailsWorkTime<'a> {
@@ -112977,6 +114975,7 @@ impl flatbuffers::Verifiable for InDetailsWorkRow<'_> {
      .visit_field::<flatbuffers::ForwardsUOffset<InDetailsWorkKey>>("key", Self::VT_KEY, true)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("title", Self::VT_TITLE, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InDetailsDoing>>("doing", Self::VT_DOING, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("failure", Self::VT_FAILURE, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InDetailsWorkTime>>("time", Self::VT_TIME, true)?
      .visit_field::<flatbuffers::ForwardsUOffset<InDetailsModelName>>("model", Self::VT_MODEL, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InDetailsScore>>("score", Self::VT_SCORE, false)?
@@ -112993,6 +114992,7 @@ pub struct InDetailsWorkRowArgs<'a> {
     pub key: Option<flatbuffers::WIPOffset<InDetailsWorkKey<'a>>>,
     pub title: Option<flatbuffers::WIPOffset<&'a str>>,
     pub doing: Option<flatbuffers::WIPOffset<InDetailsDoing<'a>>>,
+    pub failure: Option<flatbuffers::WIPOffset<&'a str>>,
     pub time: Option<flatbuffers::WIPOffset<InDetailsWorkTime<'a>>>,
     pub model: Option<flatbuffers::WIPOffset<InDetailsModelName<'a>>>,
     pub score: Option<flatbuffers::WIPOffset<InDetailsScore<'a>>>,
@@ -113009,6 +115009,7 @@ impl<'a> Default for InDetailsWorkRowArgs<'a> {
       key: None, // required field
       title: None,
       doing: None, // required field
+      failure: None,
       time: None, // required field
       model: None,
       score: None,
@@ -113037,6 +115038,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InDetailsWorkRowBuilder<'a, 'b,
   #[inline]
   pub fn add_doing(&mut self, doing: flatbuffers::WIPOffset<InDetailsDoing<'b >>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InDetailsDoing>>(InDetailsWorkRow::VT_DOING, doing);
+  }
+  #[inline]
+  pub fn add_failure(&mut self, failure: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InDetailsWorkRow::VT_FAILURE, failure);
   }
   #[inline]
   pub fn add_time(&mut self, time: flatbuffers::WIPOffset<InDetailsWorkTime<'b >>) {
@@ -113094,6 +115099,7 @@ impl core::fmt::Debug for InDetailsWorkRow<'_> {
       ds.field("key", &self.key());
       ds.field("title", &self.title());
       ds.field("doing", &self.doing());
+      ds.field("failure", &self.failure());
       ds.field("time", &self.time());
       ds.field("model", &self.model());
       ds.field("score", &self.score());
@@ -133348,18 +135354,20 @@ impl<'a> InApprovalPage<'a> {
   pub const VT_STATE: flatbuffers::VOffsetT = 10;
   pub const VT_PLACE: flatbuffers::VOffsetT = 12;
   pub const VT_WHO: flatbuffers::VOffsetT = 14;
-  pub const VT_WHAT: flatbuffers::VOffsetT = 16;
-  pub const VT_END: flatbuffers::VOffsetT = 18;
-  pub const VT_CONTINUE_UNTIL: flatbuffers::VOffsetT = 20;
-  pub const VT_SILENCE: flatbuffers::VOffsetT = 22;
-  pub const VT_SECTIONS: flatbuffers::VOffsetT = 24;
-  pub const VT_TICKS_ALLOW: flatbuffers::VOffsetT = 26;
-  pub const VT_TEXT: flatbuffers::VOffsetT = 28;
-  pub const VT_PROGRAMS: flatbuffers::VOffsetT = 30;
-  pub const VT_OPTIONS: flatbuffers::VOffsetT = 32;
-  pub const VT_ONLY_DECLINE: flatbuffers::VOffsetT = 34;
-  pub const VT_SIGNED: flatbuffers::VOffsetT = 36;
-  pub const VT_LINE: flatbuffers::VOffsetT = 38;
+  pub const VT_REQUEST_CALLS_ITSELF: flatbuffers::VOffsetT = 16;
+  pub const VT_WHAT: flatbuffers::VOffsetT = 18;
+  pub const VT_END: flatbuffers::VOffsetT = 20;
+  pub const VT_CONTINUE_UNTIL: flatbuffers::VOffsetT = 22;
+  pub const VT_SILENCE: flatbuffers::VOffsetT = 24;
+  pub const VT_SECTIONS: flatbuffers::VOffsetT = 26;
+  pub const VT_TICKS_ALLOW: flatbuffers::VOffsetT = 28;
+  pub const VT_TEXT: flatbuffers::VOffsetT = 30;
+  pub const VT_PROGRAMS: flatbuffers::VOffsetT = 32;
+  pub const VT_HAS_LOOKALIKES: flatbuffers::VOffsetT = 34;
+  pub const VT_OPTIONS: flatbuffers::VOffsetT = 36;
+  pub const VT_ONLY_DECLINE: flatbuffers::VOffsetT = 38;
+  pub const VT_SIGNED: flatbuffers::VOffsetT = 40;
+  pub const VT_LINE: flatbuffers::VOffsetT = 42;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -133384,11 +135392,13 @@ impl<'a> InApprovalPage<'a> {
     if let Some(x) = args.silence { builder.add_silence(x); }
     if let Some(x) = args.end { builder.add_end(x); }
     if let Some(x) = args.what { builder.add_what(x); }
+    if let Some(x) = args.request_calls_itself { builder.add_request_calls_itself(x); }
     if let Some(x) = args.who { builder.add_who(x); }
     if let Some(x) = args.place { builder.add_place(x); }
     if let Some(x) = args.state { builder.add_state(x); }
     if let Some(x) = args.id { builder.add_id(x); }
     if let Some(x) = args.only_decline { builder.add_only_decline(x); }
+    builder.add_has_lookalikes(args.has_lookalikes);
     builder.finish()
   }
 
@@ -133434,6 +135444,13 @@ impl<'a> InApprovalPage<'a> {
     // Created from valid Table for this object
     // which contains a valid value in this slot
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalWho>>(InApprovalPage::VT_WHO, None)}
+  }
+  #[inline]
+  pub fn request_calls_itself(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalPage::VT_REQUEST_CALLS_ITSELF, None)}
   }
   #[inline]
   pub fn what(&self) -> Option<InApprovalWhat<'a>> {
@@ -133492,6 +135509,13 @@ impl<'a> InApprovalPage<'a> {
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalPrograms>>(InApprovalPage::VT_PROGRAMS, None)}
   }
   #[inline]
+  pub fn has_lookalikes(&self) -> bool {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(InApprovalPage::VT_HAS_LOOKALIKES, Some(false)).unwrap()}
+  }
+  #[inline]
   pub fn options(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalOffer<'a>>>> {
     // Safety:
     // Created from valid Table for this object
@@ -133534,6 +135558,7 @@ impl flatbuffers::Verifiable for InApprovalPage<'_> {
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalState>>("state", Self::VT_STATE, true)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalPlace>>("place", Self::VT_PLACE, true)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalWho>>("who", Self::VT_WHO, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("request_calls_itself", Self::VT_REQUEST_CALLS_ITSELF, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalWhat>>("what", Self::VT_WHAT, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalEnd>>("end", Self::VT_END, true)?
      .visit_field::<i64>("continue_until", Self::VT_CONTINUE_UNTIL, false)?
@@ -133542,6 +135567,7 @@ impl flatbuffers::Verifiable for InApprovalPage<'_> {
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalTicksAllow>>("ticks_allow", Self::VT_TICKS_ALLOW, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalToRead>>("text", Self::VT_TEXT, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalPrograms>>("programs", Self::VT_PROGRAMS, false)?
+     .visit_field::<bool>("has_lookalikes", Self::VT_HAS_LOOKALIKES, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InApprovalOffer>>>>("options", Self::VT_OPTIONS, false)?
      .visit_field::<InApprovalOnlyDecline>("only_decline", Self::VT_ONLY_DECLINE, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalSigned>>("signed", Self::VT_SIGNED, false)?
@@ -133557,6 +135583,7 @@ pub struct InApprovalPageArgs<'a> {
     pub state: Option<flatbuffers::WIPOffset<InApprovalState<'a>>>,
     pub place: Option<flatbuffers::WIPOffset<InApprovalPlace<'a>>>,
     pub who: Option<flatbuffers::WIPOffset<InApprovalWho<'a>>>,
+    pub request_calls_itself: Option<flatbuffers::WIPOffset<&'a str>>,
     pub what: Option<flatbuffers::WIPOffset<InApprovalWhat<'a>>>,
     pub end: Option<flatbuffers::WIPOffset<InApprovalEnd<'a>>>,
     pub continue_until: Option<i64>,
@@ -133565,6 +135592,7 @@ pub struct InApprovalPageArgs<'a> {
     pub ticks_allow: Option<flatbuffers::WIPOffset<InApprovalTicksAllow<'a>>>,
     pub text: Option<flatbuffers::WIPOffset<InApprovalToRead<'a>>>,
     pub programs: Option<flatbuffers::WIPOffset<InApprovalPrograms<'a>>>,
+    pub has_lookalikes: bool,
     pub options: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalOffer<'a>>>>>,
     pub only_decline: Option<InApprovalOnlyDecline>,
     pub signed: Option<flatbuffers::WIPOffset<InApprovalSigned<'a>>>,
@@ -133580,6 +135608,7 @@ impl<'a> Default for InApprovalPageArgs<'a> {
       state: None, // required field
       place: None, // required field
       who: None,
+      request_calls_itself: None,
       what: None,
       end: None, // required field
       continue_until: None,
@@ -133588,6 +135617,7 @@ impl<'a> Default for InApprovalPageArgs<'a> {
       ticks_allow: None,
       text: None,
       programs: None,
+      has_lookalikes: false,
       options: None,
       only_decline: None,
       signed: None,
@@ -133626,6 +135656,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalPageBuilder<'a, 'b, A
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalWho>>(InApprovalPage::VT_WHO, who);
   }
   #[inline]
+  pub fn add_request_calls_itself(&mut self, request_calls_itself: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalPage::VT_REQUEST_CALLS_ITSELF, request_calls_itself);
+  }
+  #[inline]
   pub fn add_what(&mut self, what: flatbuffers::WIPOffset<InApprovalWhat<'b >>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalWhat>>(InApprovalPage::VT_WHAT, what);
   }
@@ -133656,6 +135690,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalPageBuilder<'a, 'b, A
   #[inline]
   pub fn add_programs(&mut self, programs: flatbuffers::WIPOffset<InApprovalPrograms<'b >>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalPrograms>>(InApprovalPage::VT_PROGRAMS, programs);
+  }
+  #[inline]
+  pub fn add_has_lookalikes(&mut self, has_lookalikes: bool) {
+    self.fbb_.push_slot::<bool>(InApprovalPage::VT_HAS_LOOKALIKES, has_lookalikes, false);
   }
   #[inline]
   pub fn add_options(&mut self, options: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InApprovalOffer<'b >>>>) {
@@ -133702,6 +135740,7 @@ impl core::fmt::Debug for InApprovalPage<'_> {
       ds.field("state", &self.state());
       ds.field("place", &self.place());
       ds.field("who", &self.who());
+      ds.field("request_calls_itself", &self.request_calls_itself());
       ds.field("what", &self.what());
       ds.field("end", &self.end());
       ds.field("continue_until", &self.continue_until());
@@ -133710,6 +135749,7 @@ impl core::fmt::Debug for InApprovalPage<'_> {
       ds.field("ticks_allow", &self.ticks_allow());
       ds.field("text", &self.text());
       ds.field("programs", &self.programs());
+      ds.field("has_lookalikes", &self.has_lookalikes());
       ds.field("options", &self.options());
       ds.field("only_decline", &self.only_decline());
       ds.field("signed", &self.signed());
@@ -134485,10 +136525,14 @@ impl<'a> InApprovalWhat<'a> {
   pub const VT_FACTS: flatbuffers::VOffsetT = 18;
   pub const VT_EXPLANATION: flatbuffers::VOffsetT = 20;
   pub const VT_CHANGES: flatbuffers::VOffsetT = 22;
-  pub const VT_PREVIEW: flatbuffers::VOffsetT = 24;
-  pub const VT_SOURCE: flatbuffers::VOffsetT = 26;
-  pub const VT_DRY_RUN: flatbuffers::VOffsetT = 28;
-  pub const VT_HAS_SIGN_IN: flatbuffers::VOffsetT = 30;
+  pub const VT_WARNINGS: flatbuffers::VOffsetT = 24;
+  pub const VT_COMPARISON: flatbuffers::VOffsetT = 26;
+  pub const VT_CAPABILITIES: flatbuffers::VOffsetT = 28;
+  pub const VT_PREVIEW: flatbuffers::VOffsetT = 30;
+  pub const VT_SOURCE: flatbuffers::VOffsetT = 32;
+  pub const VT_DRY_RUN: flatbuffers::VOffsetT = 34;
+  pub const VT_FIELD: flatbuffers::VOffsetT = 36;
+  pub const VT_HAS_SIGN_IN: flatbuffers::VOffsetT = 38;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -134500,9 +136544,13 @@ impl<'a> InApprovalWhat<'a> {
     args: &'args InApprovalWhatArgs<'args>
   ) -> flatbuffers::WIPOffset<InApprovalWhat<'bldr>> {
     let mut builder = InApprovalWhatBuilder::new(_fbb);
+    if let Some(x) = args.field { builder.add_field(x); }
     if let Some(x) = args.dry_run { builder.add_dry_run(x); }
     if let Some(x) = args.source { builder.add_source(x); }
     if let Some(x) = args.preview { builder.add_preview(x); }
+    if let Some(x) = args.capabilities { builder.add_capabilities(x); }
+    if let Some(x) = args.comparison { builder.add_comparison(x); }
+    if let Some(x) = args.warnings { builder.add_warnings(x); }
     if let Some(x) = args.changes { builder.add_changes(x); }
     if let Some(x) = args.explanation { builder.add_explanation(x); }
     if let Some(x) = args.facts { builder.add_facts(x); }
@@ -134589,6 +136637,27 @@ impl<'a> InApprovalWhat<'a> {
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalLabeled>>(InApprovalWhat::VT_CHANGES, None)}
   }
   #[inline]
+  pub fn warnings(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>>(InApprovalWhat::VT_WARNINGS, None)}
+  }
+  #[inline]
+  pub fn comparison(&self) -> Option<InApprovalComparison<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalComparison>>(InApprovalWhat::VT_COMPARISON, None)}
+  }
+  #[inline]
+  pub fn capabilities(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalFact<'a>>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalFact>>>>(InApprovalWhat::VT_CAPABILITIES, None)}
+  }
+  #[inline]
   pub fn preview(&self) -> Option<InApprovalLabeled<'a>> {
     // Safety:
     // Created from valid Table for this object
@@ -134608,6 +136677,13 @@ impl<'a> InApprovalWhat<'a> {
     // Created from valid Table for this object
     // which contains a valid value in this slot
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalDryRun>>(InApprovalWhat::VT_DRY_RUN, None)}
+  }
+  #[inline]
+  pub fn field(&self) -> Option<InApprovalField<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalField>>(InApprovalWhat::VT_FIELD, None)}
   }
   #[inline]
   pub fn has_sign_in(&self) -> bool {
@@ -134635,9 +136711,13 @@ impl flatbuffers::Verifiable for InApprovalWhat<'_> {
      .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InApprovalFact>>>>("facts", Self::VT_FACTS, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalLabeled>>("explanation", Self::VT_EXPLANATION, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalLabeled>>("changes", Self::VT_CHANGES, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<&'_ str>>>>("warnings", Self::VT_WARNINGS, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalComparison>>("comparison", Self::VT_COMPARISON, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InApprovalFact>>>>("capabilities", Self::VT_CAPABILITIES, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalLabeled>>("preview", Self::VT_PREVIEW, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalSource>>("source", Self::VT_SOURCE, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalDryRun>>("dry_run", Self::VT_DRY_RUN, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalField>>("field", Self::VT_FIELD, false)?
      .visit_field::<bool>("has_sign_in", Self::VT_HAS_SIGN_IN, false)?
      .finish();
     Ok(())
@@ -134654,9 +136734,13 @@ pub struct InApprovalWhatArgs<'a> {
     pub facts: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalFact<'a>>>>>,
     pub explanation: Option<flatbuffers::WIPOffset<InApprovalLabeled<'a>>>,
     pub changes: Option<flatbuffers::WIPOffset<InApprovalLabeled<'a>>>,
+    pub warnings: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub comparison: Option<flatbuffers::WIPOffset<InApprovalComparison<'a>>>,
+    pub capabilities: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalFact<'a>>>>>,
     pub preview: Option<flatbuffers::WIPOffset<InApprovalLabeled<'a>>>,
     pub source: Option<flatbuffers::WIPOffset<InApprovalSource<'a>>>,
     pub dry_run: Option<flatbuffers::WIPOffset<InApprovalDryRun<'a>>>,
+    pub field: Option<flatbuffers::WIPOffset<InApprovalField<'a>>>,
     pub has_sign_in: bool,
 }
 impl<'a> Default for InApprovalWhatArgs<'a> {
@@ -134673,9 +136757,13 @@ impl<'a> Default for InApprovalWhatArgs<'a> {
       facts: None,
       explanation: None,
       changes: None,
+      warnings: None,
+      comparison: None,
+      capabilities: None,
       preview: None,
       source: None,
       dry_run: None,
+      field: None,
       has_sign_in: false,
     }
   }
@@ -134727,6 +136815,18 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalWhatBuilder<'a, 'b, A
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalLabeled>>(InApprovalWhat::VT_CHANGES, changes);
   }
   #[inline]
+  pub fn add_warnings(&mut self, warnings: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<&'b  str>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalWhat::VT_WARNINGS, warnings);
+  }
+  #[inline]
+  pub fn add_comparison(&mut self, comparison: flatbuffers::WIPOffset<InApprovalComparison<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalComparison>>(InApprovalWhat::VT_COMPARISON, comparison);
+  }
+  #[inline]
+  pub fn add_capabilities(&mut self, capabilities: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InApprovalFact<'b >>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalWhat::VT_CAPABILITIES, capabilities);
+  }
+  #[inline]
   pub fn add_preview(&mut self, preview: flatbuffers::WIPOffset<InApprovalLabeled<'b >>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalLabeled>>(InApprovalWhat::VT_PREVIEW, preview);
   }
@@ -134737,6 +136837,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalWhatBuilder<'a, 'b, A
   #[inline]
   pub fn add_dry_run(&mut self, dry_run: flatbuffers::WIPOffset<InApprovalDryRun<'b >>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalDryRun>>(InApprovalWhat::VT_DRY_RUN, dry_run);
+  }
+  #[inline]
+  pub fn add_field(&mut self, field: flatbuffers::WIPOffset<InApprovalField<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalField>>(InApprovalWhat::VT_FIELD, field);
   }
   #[inline]
   pub fn add_has_sign_in(&mut self, has_sign_in: bool) {
@@ -134771,9 +136875,13 @@ impl core::fmt::Debug for InApprovalWhat<'_> {
       ds.field("facts", &self.facts());
       ds.field("explanation", &self.explanation());
       ds.field("changes", &self.changes());
+      ds.field("warnings", &self.warnings());
+      ds.field("comparison", &self.comparison());
+      ds.field("capabilities", &self.capabilities());
       ds.field("preview", &self.preview());
       ds.field("source", &self.source());
       ds.field("dry_run", &self.dry_run());
+      ds.field("field", &self.field());
       ds.field("has_sign_in", &self.has_sign_in());
       ds.finish()
   }
@@ -135044,9 +137152,11 @@ impl<'a> InApprovalCommand<'a> {
   pub const VT_TEXT: flatbuffers::VOffsetT = 4;
   pub const VT_FOLDER: flatbuffers::VOffsetT = 6;
   pub const VT_SHELL: flatbuffers::VOffsetT = 8;
-  pub const VT_LEVEL: flatbuffers::VOffsetT = 10;
-  pub const VT_KEEPS_RUNNING: flatbuffers::VOffsetT = 12;
-  pub const VT_REASON: flatbuffers::VOffsetT = 14;
+  pub const VT_MARKED: flatbuffers::VOffsetT = 10;
+  pub const VT_LEVEL: flatbuffers::VOffsetT = 12;
+  pub const VT_KEEPS_RUNNING: flatbuffers::VOffsetT = 14;
+  pub const VT_REASON: flatbuffers::VOffsetT = 16;
+  pub const VT_NOTE: flatbuffers::VOffsetT = 18;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -135058,8 +137168,10 @@ impl<'a> InApprovalCommand<'a> {
     args: &'args InApprovalCommandArgs<'args>
   ) -> flatbuffers::WIPOffset<InApprovalCommand<'bldr>> {
     let mut builder = InApprovalCommandBuilder::new(_fbb);
+    if let Some(x) = args.note { builder.add_note(x); }
     if let Some(x) = args.reason { builder.add_reason(x); }
     if let Some(x) = args.level { builder.add_level(x); }
+    if let Some(x) = args.marked { builder.add_marked(x); }
     if let Some(x) = args.shell { builder.add_shell(x); }
     if let Some(x) = args.folder { builder.add_folder(x); }
     if let Some(x) = args.text { builder.add_text(x); }
@@ -135090,6 +137202,13 @@ impl<'a> InApprovalCommand<'a> {
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalCommand::VT_SHELL, None).unwrap()}
   }
   #[inline]
+  pub fn marked(&self) -> InApprovalCommandParts<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCommandParts>>(InApprovalCommand::VT_MARKED, None).unwrap()}
+  }
+  #[inline]
   pub fn level(&self) -> &'a str {
     // Safety:
     // Created from valid Table for this object
@@ -135110,6 +137229,13 @@ impl<'a> InApprovalCommand<'a> {
     // which contains a valid value in this slot
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalCommand::VT_REASON, None).unwrap()}
   }
+  #[inline]
+  pub fn note(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalCommand::VT_NOTE, None)}
+  }
 }
 
 impl flatbuffers::Verifiable for InApprovalCommand<'_> {
@@ -135122,9 +137248,11 @@ impl flatbuffers::Verifiable for InApprovalCommand<'_> {
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("text", Self::VT_TEXT, true)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("folder", Self::VT_FOLDER, true)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("shell", Self::VT_SHELL, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCommandParts>>("marked", Self::VT_MARKED, true)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("level", Self::VT_LEVEL, true)?
      .visit_field::<bool>("keeps_running", Self::VT_KEEPS_RUNNING, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("reason", Self::VT_REASON, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("note", Self::VT_NOTE, false)?
      .finish();
     Ok(())
   }
@@ -135133,9 +137261,11 @@ pub struct InApprovalCommandArgs<'a> {
     pub text: Option<flatbuffers::WIPOffset<&'a str>>,
     pub folder: Option<flatbuffers::WIPOffset<&'a str>>,
     pub shell: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub marked: Option<flatbuffers::WIPOffset<InApprovalCommandParts<'a>>>,
     pub level: Option<flatbuffers::WIPOffset<&'a str>>,
     pub keeps_running: bool,
     pub reason: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub note: Option<flatbuffers::WIPOffset<&'a str>>,
 }
 impl<'a> Default for InApprovalCommandArgs<'a> {
   #[inline]
@@ -135144,9 +137274,11 @@ impl<'a> Default for InApprovalCommandArgs<'a> {
       text: None, // required field
       folder: None, // required field
       shell: None, // required field
+      marked: None, // required field
       level: None, // required field
       keeps_running: false,
       reason: None, // required field
+      note: None,
     }
   }
 }
@@ -135169,6 +137301,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalCommandBuilder<'a, 'b
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalCommand::VT_SHELL, shell);
   }
   #[inline]
+  pub fn add_marked(&mut self, marked: flatbuffers::WIPOffset<InApprovalCommandParts<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCommandParts>>(InApprovalCommand::VT_MARKED, marked);
+  }
+  #[inline]
   pub fn add_level(&mut self, level: flatbuffers::WIPOffset<&'b  str>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalCommand::VT_LEVEL, level);
   }
@@ -135179,6 +137315,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalCommandBuilder<'a, 'b
   #[inline]
   pub fn add_reason(&mut self, reason: flatbuffers::WIPOffset<&'b  str>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalCommand::VT_REASON, reason);
+  }
+  #[inline]
+  pub fn add_note(&mut self, note: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalCommand::VT_NOTE, note);
   }
   #[inline]
   pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InApprovalCommandBuilder<'a, 'b, A> {
@@ -135194,6 +137334,7 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalCommandBuilder<'a, 'b
     self.fbb_.required(o, InApprovalCommand::VT_TEXT,"text");
     self.fbb_.required(o, InApprovalCommand::VT_FOLDER,"folder");
     self.fbb_.required(o, InApprovalCommand::VT_SHELL,"shell");
+    self.fbb_.required(o, InApprovalCommand::VT_MARKED,"marked");
     self.fbb_.required(o, InApprovalCommand::VT_LEVEL,"level");
     self.fbb_.required(o, InApprovalCommand::VT_REASON,"reason");
     flatbuffers::WIPOffset::new(o.value())
@@ -135206,9 +137347,355 @@ impl core::fmt::Debug for InApprovalCommand<'_> {
       ds.field("text", &self.text());
       ds.field("folder", &self.folder());
       ds.field("shell", &self.shell());
+      ds.field("marked", &self.marked());
       ds.field("level", &self.level());
       ds.field("keeps_running", &self.keeps_running());
       ds.field("reason", &self.reason());
+      ds.field("note", &self.note());
+      ds.finish()
+  }
+}
+pub enum InApprovalCommandPartsOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InApprovalCommandParts<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InApprovalCommandParts<'a> {
+  type Inner = InApprovalCommandParts<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InApprovalCommandParts<'a> {
+  pub const VT_LINES: flatbuffers::VOffsetT = 4;
+  pub const VT_FOLDER: flatbuffers::VOffsetT = 6;
+  pub const VT_SHELL: flatbuffers::VOffsetT = 8;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InApprovalCommandParts { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InApprovalCommandPartsArgs<'args>
+  ) -> flatbuffers::WIPOffset<InApprovalCommandParts<'bldr>> {
+    let mut builder = InApprovalCommandPartsBuilder::new(_fbb);
+    if let Some(x) = args.shell { builder.add_shell(x); }
+    if let Some(x) = args.folder { builder.add_folder(x); }
+    if let Some(x) = args.lines { builder.add_lines(x); }
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn lines(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalParagraph<'a>>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalParagraph>>>>(InApprovalCommandParts::VT_LINES, None)}
+  }
+  #[inline]
+  pub fn folder(&self) -> InApprovalParagraph<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalParagraph>>(InApprovalCommandParts::VT_FOLDER, None).unwrap()}
+  }
+  #[inline]
+  pub fn shell(&self) -> InApprovalParagraph<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalParagraph>>(InApprovalCommandParts::VT_SHELL, None).unwrap()}
+  }
+}
+
+impl flatbuffers::Verifiable for InApprovalCommandParts<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InApprovalParagraph>>>>("lines", Self::VT_LINES, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalParagraph>>("folder", Self::VT_FOLDER, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalParagraph>>("shell", Self::VT_SHELL, true)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InApprovalCommandPartsArgs<'a> {
+    pub lines: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalParagraph<'a>>>>>,
+    pub folder: Option<flatbuffers::WIPOffset<InApprovalParagraph<'a>>>,
+    pub shell: Option<flatbuffers::WIPOffset<InApprovalParagraph<'a>>>,
+}
+impl<'a> Default for InApprovalCommandPartsArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InApprovalCommandPartsArgs {
+      lines: None,
+      folder: None, // required field
+      shell: None, // required field
+    }
+  }
+}
+
+pub struct InApprovalCommandPartsBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalCommandPartsBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_lines(&mut self, lines: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InApprovalParagraph<'b >>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalCommandParts::VT_LINES, lines);
+  }
+  #[inline]
+  pub fn add_folder(&mut self, folder: flatbuffers::WIPOffset<InApprovalParagraph<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalParagraph>>(InApprovalCommandParts::VT_FOLDER, folder);
+  }
+  #[inline]
+  pub fn add_shell(&mut self, shell: flatbuffers::WIPOffset<InApprovalParagraph<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalParagraph>>(InApprovalCommandParts::VT_SHELL, shell);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InApprovalCommandPartsBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InApprovalCommandPartsBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InApprovalCommandParts<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, InApprovalCommandParts::VT_FOLDER,"folder");
+    self.fbb_.required(o, InApprovalCommandParts::VT_SHELL,"shell");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InApprovalCommandParts<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InApprovalCommandParts");
+      ds.field("lines", &self.lines());
+      ds.field("folder", &self.folder());
+      ds.field("shell", &self.shell());
+      ds.finish()
+  }
+}
+pub enum InApprovalParagraphOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InApprovalParagraph<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InApprovalParagraph<'a> {
+  type Inner = InApprovalParagraph<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InApprovalParagraph<'a> {
+  pub const VT_PARTS: flatbuffers::VOffsetT = 4;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InApprovalParagraph { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InApprovalParagraphArgs<'args>
+  ) -> flatbuffers::WIPOffset<InApprovalParagraph<'bldr>> {
+    let mut builder = InApprovalParagraphBuilder::new(_fbb);
+    if let Some(x) = args.parts { builder.add_parts(x); }
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn parts(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalPart<'a>>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalPart>>>>(InApprovalParagraph::VT_PARTS, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InApprovalParagraph<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InApprovalPart>>>>("parts", Self::VT_PARTS, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InApprovalParagraphArgs<'a> {
+    pub parts: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalPart<'a>>>>>,
+}
+impl<'a> Default for InApprovalParagraphArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InApprovalParagraphArgs {
+      parts: None,
+    }
+  }
+}
+
+pub struct InApprovalParagraphBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalParagraphBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_parts(&mut self, parts: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InApprovalPart<'b >>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalParagraph::VT_PARTS, parts);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InApprovalParagraphBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InApprovalParagraphBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InApprovalParagraph<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InApprovalParagraph<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InApprovalParagraph");
+      ds.field("parts", &self.parts());
+      ds.finish()
+  }
+}
+pub enum InApprovalPartOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InApprovalPart<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InApprovalPart<'a> {
+  type Inner = InApprovalPart<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InApprovalPart<'a> {
+  pub const VT_VARIANT: flatbuffers::VOffsetT = 4;
+  pub const VT_TEXT: flatbuffers::VOffsetT = 6;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InApprovalPart { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InApprovalPartArgs<'args>
+  ) -> flatbuffers::WIPOffset<InApprovalPart<'bldr>> {
+    let mut builder = InApprovalPartBuilder::new(_fbb);
+    if let Some(x) = args.text { builder.add_text(x); }
+    builder.add_variant(args.variant);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn variant(&self) -> InApprovalPartVariant {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InApprovalPartVariant>(InApprovalPart::VT_VARIANT, Some(InApprovalPartVariant::Words)).unwrap()}
+  }
+  #[inline]
+  pub fn text(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalPart::VT_TEXT, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InApprovalPart<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<InApprovalPartVariant>("variant", Self::VT_VARIANT, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("text", Self::VT_TEXT, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InApprovalPartArgs<'a> {
+    pub variant: InApprovalPartVariant,
+    pub text: Option<flatbuffers::WIPOffset<&'a str>>,
+}
+impl<'a> Default for InApprovalPartArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InApprovalPartArgs {
+      variant: InApprovalPartVariant::Words,
+      text: None,
+    }
+  }
+}
+
+pub struct InApprovalPartBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalPartBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_variant(&mut self, variant: InApprovalPartVariant) {
+    self.fbb_.push_slot::<InApprovalPartVariant>(InApprovalPart::VT_VARIANT, variant, InApprovalPartVariant::Words);
+  }
+  #[inline]
+  pub fn add_text(&mut self, text: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalPart::VT_TEXT, text);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InApprovalPartBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InApprovalPartBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InApprovalPart<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InApprovalPart<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InApprovalPart");
+      ds.field("variant", &self.variant());
+      ds.field("text", &self.text());
       ds.finish()
   }
 }
@@ -135575,6 +138062,419 @@ impl core::fmt::Debug for InApprovalLabeled<'_> {
       ds.finish()
   }
 }
+pub enum InApprovalComparisonOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InApprovalComparison<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InApprovalComparison<'a> {
+  type Inner = InApprovalComparison<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InApprovalComparison<'a> {
+  pub const VT_AGAINST: flatbuffers::VOffsetT = 4;
+  pub const VT_NOTE: flatbuffers::VOffsetT = 6;
+  pub const VT_ROWS: flatbuffers::VOffsetT = 8;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InApprovalComparison { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InApprovalComparisonArgs<'args>
+  ) -> flatbuffers::WIPOffset<InApprovalComparison<'bldr>> {
+    let mut builder = InApprovalComparisonBuilder::new(_fbb);
+    if let Some(x) = args.rows { builder.add_rows(x); }
+    if let Some(x) = args.note { builder.add_note(x); }
+    if let Some(x) = args.against { builder.add_against(x); }
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn against(&self) -> &'a str {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalComparison::VT_AGAINST, None).unwrap()}
+  }
+  #[inline]
+  pub fn note(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalComparison::VT_NOTE, None)}
+  }
+  #[inline]
+  pub fn rows(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalDifference<'a>>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalDifference>>>>(InApprovalComparison::VT_ROWS, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InApprovalComparison<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("against", Self::VT_AGAINST, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("note", Self::VT_NOTE, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InApprovalDifference>>>>("rows", Self::VT_ROWS, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InApprovalComparisonArgs<'a> {
+    pub against: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub note: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub rows: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalDifference<'a>>>>>,
+}
+impl<'a> Default for InApprovalComparisonArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InApprovalComparisonArgs {
+      against: None, // required field
+      note: None,
+      rows: None,
+    }
+  }
+}
+
+pub struct InApprovalComparisonBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalComparisonBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_against(&mut self, against: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalComparison::VT_AGAINST, against);
+  }
+  #[inline]
+  pub fn add_note(&mut self, note: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalComparison::VT_NOTE, note);
+  }
+  #[inline]
+  pub fn add_rows(&mut self, rows: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InApprovalDifference<'b >>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalComparison::VT_ROWS, rows);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InApprovalComparisonBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InApprovalComparisonBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InApprovalComparison<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, InApprovalComparison::VT_AGAINST,"against");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InApprovalComparison<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InApprovalComparison");
+      ds.field("against", &self.against());
+      ds.field("note", &self.note());
+      ds.field("rows", &self.rows());
+      ds.finish()
+  }
+}
+pub enum InApprovalDifferenceOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InApprovalDifference<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InApprovalDifference<'a> {
+  type Inner = InApprovalDifference<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InApprovalDifference<'a> {
+  pub const VT_LABEL: flatbuffers::VOffsetT = 4;
+  pub const VT_CHANGE: flatbuffers::VOffsetT = 6;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InApprovalDifference { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InApprovalDifferenceArgs<'args>
+  ) -> flatbuffers::WIPOffset<InApprovalDifference<'bldr>> {
+    let mut builder = InApprovalDifferenceBuilder::new(_fbb);
+    if let Some(x) = args.change { builder.add_change(x); }
+    if let Some(x) = args.label { builder.add_label(x); }
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn label(&self) -> &'a str {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalDifference::VT_LABEL, None).unwrap()}
+  }
+  #[inline]
+  pub fn change(&self) -> InApprovalChange<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalChange>>(InApprovalDifference::VT_CHANGE, None).unwrap()}
+  }
+}
+
+impl flatbuffers::Verifiable for InApprovalDifference<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("label", Self::VT_LABEL, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalChange>>("change", Self::VT_CHANGE, true)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InApprovalDifferenceArgs<'a> {
+    pub label: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub change: Option<flatbuffers::WIPOffset<InApprovalChange<'a>>>,
+}
+impl<'a> Default for InApprovalDifferenceArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InApprovalDifferenceArgs {
+      label: None, // required field
+      change: None, // required field
+    }
+  }
+}
+
+pub struct InApprovalDifferenceBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalDifferenceBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_label(&mut self, label: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalDifference::VT_LABEL, label);
+  }
+  #[inline]
+  pub fn add_change(&mut self, change: flatbuffers::WIPOffset<InApprovalChange<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalChange>>(InApprovalDifference::VT_CHANGE, change);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InApprovalDifferenceBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InApprovalDifferenceBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InApprovalDifference<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, InApprovalDifference::VT_LABEL,"label");
+    self.fbb_.required(o, InApprovalDifference::VT_CHANGE,"change");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InApprovalDifference<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InApprovalDifference");
+      ds.field("label", &self.label());
+      ds.field("change", &self.change());
+      ds.finish()
+  }
+}
+pub enum InApprovalChangeOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InApprovalChange<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InApprovalChange<'a> {
+  type Inner = InApprovalChange<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InApprovalChange<'a> {
+  pub const VT_VARIANT: flatbuffers::VOffsetT = 4;
+  pub const VT_BEFORE: flatbuffers::VOffsetT = 6;
+  pub const VT_AFTER: flatbuffers::VOffsetT = 8;
+  pub const VT_TEXT: flatbuffers::VOffsetT = 10;
+  pub const VT_LIST: flatbuffers::VOffsetT = 12;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InApprovalChange { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InApprovalChangeArgs<'args>
+  ) -> flatbuffers::WIPOffset<InApprovalChange<'bldr>> {
+    let mut builder = InApprovalChangeBuilder::new(_fbb);
+    if let Some(x) = args.list { builder.add_list(x); }
+    if let Some(x) = args.text { builder.add_text(x); }
+    if let Some(x) = args.after { builder.add_after(x); }
+    if let Some(x) = args.before { builder.add_before(x); }
+    builder.add_variant(args.variant);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn variant(&self) -> InApprovalChangeVariant {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InApprovalChangeVariant>(InApprovalChange::VT_VARIANT, Some(InApprovalChangeVariant::Changed)).unwrap()}
+  }
+  #[inline]
+  pub fn before(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalChange::VT_BEFORE, None)}
+  }
+  #[inline]
+  pub fn after(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalChange::VT_AFTER, None)}
+  }
+  #[inline]
+  pub fn text(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalChange::VT_TEXT, None)}
+  }
+  #[inline]
+  pub fn list(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>>(InApprovalChange::VT_LIST, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InApprovalChange<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<InApprovalChangeVariant>("variant", Self::VT_VARIANT, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("before", Self::VT_BEFORE, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("after", Self::VT_AFTER, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("text", Self::VT_TEXT, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<&'_ str>>>>("list", Self::VT_LIST, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InApprovalChangeArgs<'a> {
+    pub variant: InApprovalChangeVariant,
+    pub before: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub after: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub text: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub list: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>>,
+}
+impl<'a> Default for InApprovalChangeArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InApprovalChangeArgs {
+      variant: InApprovalChangeVariant::Changed,
+      before: None,
+      after: None,
+      text: None,
+      list: None,
+    }
+  }
+}
+
+pub struct InApprovalChangeBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalChangeBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_variant(&mut self, variant: InApprovalChangeVariant) {
+    self.fbb_.push_slot::<InApprovalChangeVariant>(InApprovalChange::VT_VARIANT, variant, InApprovalChangeVariant::Changed);
+  }
+  #[inline]
+  pub fn add_before(&mut self, before: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalChange::VT_BEFORE, before);
+  }
+  #[inline]
+  pub fn add_after(&mut self, after: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalChange::VT_AFTER, after);
+  }
+  #[inline]
+  pub fn add_text(&mut self, text: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalChange::VT_TEXT, text);
+  }
+  #[inline]
+  pub fn add_list(&mut self, list: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<&'b  str>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalChange::VT_LIST, list);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InApprovalChangeBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InApprovalChangeBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InApprovalChange<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InApprovalChange<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InApprovalChange");
+      ds.field("variant", &self.variant());
+      ds.field("before", &self.before());
+      ds.field("after", &self.after());
+      ds.field("text", &self.text());
+      ds.field("list", &self.list());
+      ds.finish()
+  }
+}
 pub enum InApprovalSourceOffset {}
 #[derive(Copy, Clone, PartialEq)]
 
@@ -135820,6 +138720,189 @@ impl core::fmt::Debug for InApprovalDryRun<'_> {
       ds.field("summary", &self.summary());
       ds.field("would", &self.would());
       ds.field("problems", &self.problems());
+      ds.finish()
+  }
+}
+pub enum InApprovalFieldOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InApprovalField<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InApprovalField<'a> {
+  type Inner = InApprovalField<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InApprovalField<'a> {
+  pub const VT_VERSION: flatbuffers::VOffsetT = 4;
+  pub const VT_LABEL: flatbuffers::VOffsetT = 6;
+  pub const VT_REQUESTER: flatbuffers::VOffsetT = 8;
+  pub const VT_MAX_BYTES: flatbuffers::VOffsetT = 10;
+  pub const VT_STATE: flatbuffers::VOffsetT = 12;
+  pub const VT_CLEARED: flatbuffers::VOffsetT = 14;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InApprovalField { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InApprovalFieldArgs<'args>
+  ) -> flatbuffers::WIPOffset<InApprovalField<'bldr>> {
+    let mut builder = InApprovalFieldBuilder::new(_fbb);
+    builder.add_max_bytes(args.max_bytes);
+    builder.add_version(args.version);
+    if let Some(x) = args.requester { builder.add_requester(x); }
+    if let Some(x) = args.label { builder.add_label(x); }
+    builder.add_cleared(args.cleared);
+    builder.add_state(args.state);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn version(&self) -> u64 {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<u64>(InApprovalField::VT_VERSION, Some(0)).unwrap()}
+  }
+  #[inline]
+  pub fn label(&self) -> &'a str {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalField::VT_LABEL, None).unwrap()}
+  }
+  #[inline]
+  pub fn requester(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalField::VT_REQUESTER, None)}
+  }
+  #[inline]
+  pub fn max_bytes(&self) -> u64 {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<u64>(InApprovalField::VT_MAX_BYTES, Some(0)).unwrap()}
+  }
+  #[inline]
+  pub fn state(&self) -> InApprovalFieldState {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InApprovalFieldState>(InApprovalField::VT_STATE, Some(InApprovalFieldState::Empty)).unwrap()}
+  }
+  #[inline]
+  pub fn cleared(&self) -> bool {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(InApprovalField::VT_CLEARED, Some(false)).unwrap()}
+  }
+}
+
+impl flatbuffers::Verifiable for InApprovalField<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<u64>("version", Self::VT_VERSION, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("label", Self::VT_LABEL, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("requester", Self::VT_REQUESTER, false)?
+     .visit_field::<u64>("max_bytes", Self::VT_MAX_BYTES, false)?
+     .visit_field::<InApprovalFieldState>("state", Self::VT_STATE, false)?
+     .visit_field::<bool>("cleared", Self::VT_CLEARED, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InApprovalFieldArgs<'a> {
+    pub version: u64,
+    pub label: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub requester: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub max_bytes: u64,
+    pub state: InApprovalFieldState,
+    pub cleared: bool,
+}
+impl<'a> Default for InApprovalFieldArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InApprovalFieldArgs {
+      version: 0,
+      label: None, // required field
+      requester: None,
+      max_bytes: 0,
+      state: InApprovalFieldState::Empty,
+      cleared: false,
+    }
+  }
+}
+
+pub struct InApprovalFieldBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalFieldBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_version(&mut self, version: u64) {
+    self.fbb_.push_slot::<u64>(InApprovalField::VT_VERSION, version, 0);
+  }
+  #[inline]
+  pub fn add_label(&mut self, label: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalField::VT_LABEL, label);
+  }
+  #[inline]
+  pub fn add_requester(&mut self, requester: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalField::VT_REQUESTER, requester);
+  }
+  #[inline]
+  pub fn add_max_bytes(&mut self, max_bytes: u64) {
+    self.fbb_.push_slot::<u64>(InApprovalField::VT_MAX_BYTES, max_bytes, 0);
+  }
+  #[inline]
+  pub fn add_state(&mut self, state: InApprovalFieldState) {
+    self.fbb_.push_slot::<InApprovalFieldState>(InApprovalField::VT_STATE, state, InApprovalFieldState::Empty);
+  }
+  #[inline]
+  pub fn add_cleared(&mut self, cleared: bool) {
+    self.fbb_.push_slot::<bool>(InApprovalField::VT_CLEARED, cleared, false);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InApprovalFieldBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InApprovalFieldBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InApprovalField<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, InApprovalField::VT_LABEL,"label");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InApprovalField<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InApprovalField");
+      ds.field("version", &self.version());
+      ds.field("label", &self.label());
+      ds.field("requester", &self.requester());
+      ds.field("max_bytes", &self.max_bytes());
+      ds.field("state", &self.state());
+      ds.field("cleared", &self.cleared());
       ds.finish()
   }
 }
@@ -137018,7 +140101,8 @@ impl<'a> InSignedRow<'a> {
   pub const VT_SUBJECT: flatbuffers::VOffsetT = 6;
   pub const VT_RESOURCE: flatbuffers::VOffsetT = 8;
   pub const VT_ABILITIES: flatbuffers::VOffsetT = 10;
-  pub const VT_METHODS: flatbuffers::VOffsetT = 12;
+  pub const VT_SIGNS_IN: flatbuffers::VOffsetT = 12;
+  pub const VT_METHODS: flatbuffers::VOffsetT = 14;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -137035,6 +140119,7 @@ impl<'a> InSignedRow<'a> {
     if let Some(x) = args.resource { builder.add_resource(x); }
     if let Some(x) = args.subject { builder.add_subject(x); }
     if let Some(x) = args.holder { builder.add_holder(x); }
+    builder.add_signs_in(args.signs_in);
     builder.finish()
   }
 
@@ -137068,6 +140153,13 @@ impl<'a> InSignedRow<'a> {
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSignedAbility>>>>(InSignedRow::VT_ABILITIES, None)}
   }
   #[inline]
+  pub fn signs_in(&self) -> bool {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(InSignedRow::VT_SIGNS_IN, Some(false)).unwrap()}
+  }
+  #[inline]
   pub fn methods(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>> {
     // Safety:
     // Created from valid Table for this object
@@ -137087,6 +140179,7 @@ impl flatbuffers::Verifiable for InSignedRow<'_> {
      .visit_field::<flatbuffers::ForwardsUOffset<InSignedSubject>>("subject", Self::VT_SUBJECT, true)?
      .visit_field::<flatbuffers::ForwardsUOffset<InSignedResource>>("resource", Self::VT_RESOURCE, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InSignedAbility>>>>("abilities", Self::VT_ABILITIES, false)?
+     .visit_field::<bool>("signs_in", Self::VT_SIGNS_IN, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<&'_ str>>>>("methods", Self::VT_METHODS, false)?
      .finish();
     Ok(())
@@ -137097,6 +140190,7 @@ pub struct InSignedRowArgs<'a> {
     pub subject: Option<flatbuffers::WIPOffset<InSignedSubject<'a>>>,
     pub resource: Option<flatbuffers::WIPOffset<InSignedResource<'a>>>,
     pub abilities: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSignedAbility<'a>>>>>,
+    pub signs_in: bool,
     pub methods: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>>,
 }
 impl<'a> Default for InSignedRowArgs<'a> {
@@ -137107,6 +140201,7 @@ impl<'a> Default for InSignedRowArgs<'a> {
       subject: None, // required field
       resource: None,
       abilities: None,
+      signs_in: false,
       methods: None,
     }
   }
@@ -137132,6 +140227,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InSignedRowBuilder<'a, 'b, A> {
   #[inline]
   pub fn add_abilities(&mut self, abilities: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InSignedAbility<'b >>>>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InSignedRow::VT_ABILITIES, abilities);
+  }
+  #[inline]
+  pub fn add_signs_in(&mut self, signs_in: bool) {
+    self.fbb_.push_slot::<bool>(InSignedRow::VT_SIGNS_IN, signs_in, false);
   }
   #[inline]
   pub fn add_methods(&mut self, methods: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<&'b  str>>>) {
@@ -137161,6 +140260,7 @@ impl core::fmt::Debug for InSignedRow<'_> {
       ds.field("subject", &self.subject());
       ds.field("resource", &self.resource());
       ds.field("abilities", &self.abilities());
+      ds.field("signs_in", &self.signs_in());
       ds.field("methods", &self.methods());
       ds.finish()
   }
@@ -139513,9 +142613,11 @@ impl<'a> flatbuffers::Follow<'a> for InApprovalPrograms<'a> {
 
 impl<'a> InApprovalPrograms<'a> {
   pub const VT_PROJECT: flatbuffers::VOffsetT = 4;
-  pub const VT_PROGRAMS: flatbuffers::VOffsetT = 6;
-  pub const VT_WORKTREES: flatbuffers::VOffsetT = 8;
-  pub const VT_ARE: flatbuffers::VOffsetT = 10;
+  pub const VT_MARKED_PROJECT: flatbuffers::VOffsetT = 6;
+  pub const VT_PROGRAMS: flatbuffers::VOffsetT = 8;
+  pub const VT_MARKED_PROGRAMS: flatbuffers::VOffsetT = 10;
+  pub const VT_WORKTREES: flatbuffers::VOffsetT = 12;
+  pub const VT_ARE: flatbuffers::VOffsetT = 14;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -139528,7 +142630,9 @@ impl<'a> InApprovalPrograms<'a> {
   ) -> flatbuffers::WIPOffset<InApprovalPrograms<'bldr>> {
     let mut builder = InApprovalProgramsBuilder::new(_fbb);
     if let Some(x) = args.worktrees { builder.add_worktrees(x); }
+    if let Some(x) = args.marked_programs { builder.add_marked_programs(x); }
     if let Some(x) = args.programs { builder.add_programs(x); }
+    if let Some(x) = args.marked_project { builder.add_marked_project(x); }
     if let Some(x) = args.project { builder.add_project(x); }
     builder.add_are(args.are);
     builder.finish()
@@ -139543,11 +142647,25 @@ impl<'a> InApprovalPrograms<'a> {
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalPrograms::VT_PROJECT, None).unwrap()}
   }
   #[inline]
+  pub fn marked_project(&self) -> InApprovalParagraph<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalParagraph>>(InApprovalPrograms::VT_MARKED_PROJECT, None).unwrap()}
+  }
+  #[inline]
   pub fn programs(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>>(InApprovalPrograms::VT_PROGRAMS, None)}
+  }
+  #[inline]
+  pub fn marked_programs(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalParagraph<'a>>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalParagraph>>>>(InApprovalPrograms::VT_MARKED_PROGRAMS, None)}
   }
   #[inline]
   pub fn worktrees(&self) -> Option<InApprovalWorktrees<'a>> {
@@ -139573,7 +142691,9 @@ impl flatbuffers::Verifiable for InApprovalPrograms<'_> {
     use self::flatbuffers::Verifiable;
     v.visit_table(pos)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("project", Self::VT_PROJECT, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalParagraph>>("marked_project", Self::VT_MARKED_PROJECT, true)?
      .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<&'_ str>>>>("programs", Self::VT_PROGRAMS, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InApprovalParagraph>>>>("marked_programs", Self::VT_MARKED_PROGRAMS, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalWorktrees>>("worktrees", Self::VT_WORKTREES, false)?
      .visit_field::<InApprovalProgramsAre>("are", Self::VT_ARE, false)?
      .finish();
@@ -139582,7 +142702,9 @@ impl flatbuffers::Verifiable for InApprovalPrograms<'_> {
 }
 pub struct InApprovalProgramsArgs<'a> {
     pub project: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub marked_project: Option<flatbuffers::WIPOffset<InApprovalParagraph<'a>>>,
     pub programs: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub marked_programs: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalParagraph<'a>>>>>,
     pub worktrees: Option<flatbuffers::WIPOffset<InApprovalWorktrees<'a>>>,
     pub are: InApprovalProgramsAre,
 }
@@ -139591,7 +142713,9 @@ impl<'a> Default for InApprovalProgramsArgs<'a> {
   fn default() -> Self {
     InApprovalProgramsArgs {
       project: None, // required field
+      marked_project: None, // required field
       programs: None,
+      marked_programs: None,
       worktrees: None,
       are: InApprovalProgramsAre::Offered,
     }
@@ -139608,8 +142732,16 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalProgramsBuilder<'a, '
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalPrograms::VT_PROJECT, project);
   }
   #[inline]
+  pub fn add_marked_project(&mut self, marked_project: flatbuffers::WIPOffset<InApprovalParagraph<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalParagraph>>(InApprovalPrograms::VT_MARKED_PROJECT, marked_project);
+  }
+  #[inline]
   pub fn add_programs(&mut self, programs: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<&'b  str>>>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalPrograms::VT_PROGRAMS, programs);
+  }
+  #[inline]
+  pub fn add_marked_programs(&mut self, marked_programs: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InApprovalParagraph<'b >>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalPrograms::VT_MARKED_PROGRAMS, marked_programs);
   }
   #[inline]
   pub fn add_worktrees(&mut self, worktrees: flatbuffers::WIPOffset<InApprovalWorktrees<'b >>) {
@@ -139631,6 +142763,7 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalProgramsBuilder<'a, '
   pub fn finish(self) -> flatbuffers::WIPOffset<InApprovalPrograms<'a>> {
     let o = self.fbb_.end_table(self.start_);
     self.fbb_.required(o, InApprovalPrograms::VT_PROJECT,"project");
+    self.fbb_.required(o, InApprovalPrograms::VT_MARKED_PROJECT,"marked_project");
     flatbuffers::WIPOffset::new(o.value())
   }
 }
@@ -139639,7 +142772,9 @@ impl core::fmt::Debug for InApprovalPrograms<'_> {
   fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
     let mut ds = f.debug_struct("InApprovalPrograms");
       ds.field("project", &self.project());
+      ds.field("marked_project", &self.marked_project());
       ds.field("programs", &self.programs());
+      ds.field("marked_programs", &self.marked_programs());
       ds.field("worktrees", &self.worktrees());
       ds.field("are", &self.are());
       ds.finish()
@@ -139662,7 +142797,8 @@ impl<'a> flatbuffers::Follow<'a> for InApprovalWorktrees<'a> {
 
 impl<'a> InApprovalWorktrees<'a> {
   pub const VT_FOLDERS: flatbuffers::VOffsetT = 4;
-  pub const VT_IS_TICKED: flatbuffers::VOffsetT = 6;
+  pub const VT_MARKED_FOLDERS: flatbuffers::VOffsetT = 6;
+  pub const VT_IS_TICKED: flatbuffers::VOffsetT = 8;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -139674,6 +142810,7 @@ impl<'a> InApprovalWorktrees<'a> {
     args: &'args InApprovalWorktreesArgs<'args>
   ) -> flatbuffers::WIPOffset<InApprovalWorktrees<'bldr>> {
     let mut builder = InApprovalWorktreesBuilder::new(_fbb);
+    if let Some(x) = args.marked_folders { builder.add_marked_folders(x); }
     if let Some(x) = args.folders { builder.add_folders(x); }
     builder.add_is_ticked(args.is_ticked);
     builder.finish()
@@ -139686,6 +142823,13 @@ impl<'a> InApprovalWorktrees<'a> {
     // Created from valid Table for this object
     // which contains a valid value in this slot
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>>(InApprovalWorktrees::VT_FOLDERS, None)}
+  }
+  #[inline]
+  pub fn marked_folders(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalParagraph<'a>>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalParagraph>>>>(InApprovalWorktrees::VT_MARKED_FOLDERS, None)}
   }
   #[inline]
   pub fn is_ticked(&self) -> bool {
@@ -139704,6 +142848,7 @@ impl flatbuffers::Verifiable for InApprovalWorktrees<'_> {
     use self::flatbuffers::Verifiable;
     v.visit_table(pos)?
      .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<&'_ str>>>>("folders", Self::VT_FOLDERS, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InApprovalParagraph>>>>("marked_folders", Self::VT_MARKED_FOLDERS, false)?
      .visit_field::<bool>("is_ticked", Self::VT_IS_TICKED, false)?
      .finish();
     Ok(())
@@ -139711,6 +142856,7 @@ impl flatbuffers::Verifiable for InApprovalWorktrees<'_> {
 }
 pub struct InApprovalWorktreesArgs<'a> {
     pub folders: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub marked_folders: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalParagraph<'a>>>>>,
     pub is_ticked: bool,
 }
 impl<'a> Default for InApprovalWorktreesArgs<'a> {
@@ -139718,6 +142864,7 @@ impl<'a> Default for InApprovalWorktreesArgs<'a> {
   fn default() -> Self {
     InApprovalWorktreesArgs {
       folders: None,
+      marked_folders: None,
       is_ticked: false,
     }
   }
@@ -139731,6 +142878,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalWorktreesBuilder<'a, 
   #[inline]
   pub fn add_folders(&mut self, folders: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<&'b  str>>>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalWorktrees::VT_FOLDERS, folders);
+  }
+  #[inline]
+  pub fn add_marked_folders(&mut self, marked_folders: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InApprovalParagraph<'b >>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalWorktrees::VT_MARKED_FOLDERS, marked_folders);
   }
   #[inline]
   pub fn add_is_ticked(&mut self, is_ticked: bool) {
@@ -139755,6 +142906,7 @@ impl core::fmt::Debug for InApprovalWorktrees<'_> {
   fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
     let mut ds = f.debug_struct("InApprovalWorktrees");
       ds.field("folders", &self.folders());
+      ds.field("marked_folders", &self.marked_folders());
       ds.field("is_ticked", &self.is_ticked());
       ds.finish()
   }
@@ -145108,12 +148260,13 @@ impl<'a> flatbuffers::Follow<'a> for InSignedUse<'a> {
 
 impl<'a> InSignedUse<'a> {
   pub const VT_WANTS: flatbuffers::VOffsetT = 4;
-  pub const VT_ASKS: flatbuffers::VOffsetT = 6;
-  pub const VT_WORKERS: flatbuffers::VOffsetT = 8;
-  pub const VT_VAULT: flatbuffers::VOffsetT = 10;
-  pub const VT_ASKED_FROM: flatbuffers::VOffsetT = 12;
-  pub const VT_LENGTHS: flatbuffers::VOffsetT = 14;
-  pub const VT_ENDS_AT_MS: flatbuffers::VOffsetT = 16;
+  pub const VT_SIGNS_IN: flatbuffers::VOffsetT = 6;
+  pub const VT_ASKS: flatbuffers::VOffsetT = 8;
+  pub const VT_WORKERS: flatbuffers::VOffsetT = 10;
+  pub const VT_VAULT: flatbuffers::VOffsetT = 12;
+  pub const VT_ASKED_FROM: flatbuffers::VOffsetT = 14;
+  pub const VT_LENGTHS: flatbuffers::VOffsetT = 16;
+  pub const VT_ENDS_AT_MS: flatbuffers::VOffsetT = 18;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -145132,6 +148285,7 @@ impl<'a> InSignedUse<'a> {
     if let Some(x) = args.asks { builder.add_asks(x); }
     if let Some(x) = args.wants { builder.add_wants(x); }
     builder.add_workers(args.workers);
+    builder.add_signs_in(args.signs_in);
     builder.finish()
   }
 
@@ -145142,6 +148296,13 @@ impl<'a> InSignedUse<'a> {
     // Created from valid Table for this object
     // which contains a valid value in this slot
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSignedWants>>(InSignedUse::VT_WANTS, None).unwrap()}
+  }
+  #[inline]
+  pub fn signs_in(&self) -> bool {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(InSignedUse::VT_SIGNS_IN, Some(false)).unwrap()}
   }
   #[inline]
   pub fn asks(&self) -> InSignedAsker<'a> {
@@ -145195,6 +148356,7 @@ impl flatbuffers::Verifiable for InSignedUse<'_> {
     use self::flatbuffers::Verifiable;
     v.visit_table(pos)?
      .visit_field::<flatbuffers::ForwardsUOffset<InSignedWants>>("wants", Self::VT_WANTS, true)?
+     .visit_field::<bool>("signs_in", Self::VT_SIGNS_IN, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InSignedAsker>>("asks", Self::VT_ASKS, true)?
      .visit_field::<bool>("workers", Self::VT_WORKERS, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InSignedVault>>("vault", Self::VT_VAULT, true)?
@@ -145207,6 +148369,7 @@ impl flatbuffers::Verifiable for InSignedUse<'_> {
 }
 pub struct InSignedUseArgs<'a> {
     pub wants: Option<flatbuffers::WIPOffset<InSignedWants<'a>>>,
+    pub signs_in: bool,
     pub asks: Option<flatbuffers::WIPOffset<InSignedAsker<'a>>>,
     pub workers: bool,
     pub vault: Option<flatbuffers::WIPOffset<InSignedVault<'a>>>,
@@ -145219,6 +148382,7 @@ impl<'a> Default for InSignedUseArgs<'a> {
   fn default() -> Self {
     InSignedUseArgs {
       wants: None, // required field
+      signs_in: false,
       asks: None, // required field
       workers: false,
       vault: None, // required field
@@ -145237,6 +148401,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InSignedUseBuilder<'a, 'b, A> {
   #[inline]
   pub fn add_wants(&mut self, wants: flatbuffers::WIPOffset<InSignedWants<'b >>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSignedWants>>(InSignedUse::VT_WANTS, wants);
+  }
+  #[inline]
+  pub fn add_signs_in(&mut self, signs_in: bool) {
+    self.fbb_.push_slot::<bool>(InSignedUse::VT_SIGNS_IN, signs_in, false);
   }
   #[inline]
   pub fn add_asks(&mut self, asks: flatbuffers::WIPOffset<InSignedAsker<'b >>) {
@@ -145284,6 +148452,7 @@ impl core::fmt::Debug for InSignedUse<'_> {
   fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
     let mut ds = f.debug_struct("InSignedUse");
       ds.field("wants", &self.wants());
+      ds.field("signs_in", &self.signs_in());
       ds.field("asks", &self.asks());
       ds.field("workers", &self.workers());
       ds.field("vault", &self.vault());
@@ -146228,120 +149397,6 @@ impl core::fmt::Debug for InSignedVaultAccess<'_> {
       ds.finish()
   }
 }
-pub enum InSignedWhoOffset {}
-#[derive(Copy, Clone, PartialEq)]
-
-pub struct InSignedWho<'a> {
-  pub _tab: flatbuffers::Table<'a>,
-}
-
-impl<'a> flatbuffers::Follow<'a> for InSignedWho<'a> {
-  type Inner = InSignedWho<'a>;
-  #[inline]
-  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
-    Self { _tab: flatbuffers::Table::new(buf, loc) }
-  }
-}
-
-impl<'a> InSignedWho<'a> {
-  pub const VT_VARIANT: flatbuffers::VOffsetT = 4;
-  pub const VT_NAME: flatbuffers::VOffsetT = 6;
-
-  #[inline]
-  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
-    InSignedWho { _tab: table }
-  }
-  #[allow(unused_mut)]
-  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
-    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
-    args: &'args InSignedWhoArgs<'args>
-  ) -> flatbuffers::WIPOffset<InSignedWho<'bldr>> {
-    let mut builder = InSignedWhoBuilder::new(_fbb);
-    if let Some(x) = args.name { builder.add_name(x); }
-    builder.add_variant(args.variant);
-    builder.finish()
-  }
-
-
-  #[inline]
-  pub fn variant(&self) -> InSignedWhoVariant {
-    // Safety:
-    // Created from valid Table for this object
-    // which contains a valid value in this slot
-    unsafe { self._tab.get::<InSignedWhoVariant>(InSignedWho::VT_VARIANT, Some(InSignedWhoVariant::Plugin)).unwrap()}
-  }
-  #[inline]
-  pub fn name(&self) -> Option<&'a str> {
-    // Safety:
-    // Created from valid Table for this object
-    // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InSignedWho::VT_NAME, None)}
-  }
-}
-
-impl flatbuffers::Verifiable for InSignedWho<'_> {
-  #[inline]
-  fn run_verifier(
-    v: &mut flatbuffers::Verifier, pos: usize
-  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
-    use self::flatbuffers::Verifiable;
-    v.visit_table(pos)?
-     .visit_field::<InSignedWhoVariant>("variant", Self::VT_VARIANT, false)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("name", Self::VT_NAME, false)?
-     .finish();
-    Ok(())
-  }
-}
-pub struct InSignedWhoArgs<'a> {
-    pub variant: InSignedWhoVariant,
-    pub name: Option<flatbuffers::WIPOffset<&'a str>>,
-}
-impl<'a> Default for InSignedWhoArgs<'a> {
-  #[inline]
-  fn default() -> Self {
-    InSignedWhoArgs {
-      variant: InSignedWhoVariant::Plugin,
-      name: None,
-    }
-  }
-}
-
-pub struct InSignedWhoBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
-  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
-  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
-}
-impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InSignedWhoBuilder<'a, 'b, A> {
-  #[inline]
-  pub fn add_variant(&mut self, variant: InSignedWhoVariant) {
-    self.fbb_.push_slot::<InSignedWhoVariant>(InSignedWho::VT_VARIANT, variant, InSignedWhoVariant::Plugin);
-  }
-  #[inline]
-  pub fn add_name(&mut self, name: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InSignedWho::VT_NAME, name);
-  }
-  #[inline]
-  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InSignedWhoBuilder<'a, 'b, A> {
-    let start = _fbb.start_table();
-    InSignedWhoBuilder {
-      fbb_: _fbb,
-      start_: start,
-    }
-  }
-  #[inline]
-  pub fn finish(self) -> flatbuffers::WIPOffset<InSignedWho<'a>> {
-    let o = self.fbb_.end_table(self.start_);
-    flatbuffers::WIPOffset::new(o.value())
-  }
-}
-
-impl core::fmt::Debug for InSignedWho<'_> {
-  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-    let mut ds = f.debug_struct("InSignedWho");
-      ds.field("variant", &self.variant());
-      ds.field("name", &self.name());
-      ds.finish()
-  }
-}
 pub enum InSignedVaultChangeOffset {}
 #[derive(Copy, Clone, PartialEq)]
 
@@ -146772,10 +149827,13 @@ impl<'a> InApprovalSaysItself<'a> {
   pub const VT_TITLE: flatbuffers::VOffsetT = 4;
   pub const VT_EXPLANATION: flatbuffers::VOffsetT = 6;
   pub const VT_CHANGES: flatbuffers::VOffsetT = 8;
-  pub const VT_PREVIEW: flatbuffers::VOffsetT = 10;
-  pub const VT_SOURCE: flatbuffers::VOffsetT = 12;
-  pub const VT_DRY_RUN: flatbuffers::VOffsetT = 14;
-  pub const VT_FACTS: flatbuffers::VOffsetT = 16;
+  pub const VT_WARNINGS: flatbuffers::VOffsetT = 10;
+  pub const VT_COMPARISON: flatbuffers::VOffsetT = 12;
+  pub const VT_CAPABILITIES: flatbuffers::VOffsetT = 14;
+  pub const VT_PREVIEW: flatbuffers::VOffsetT = 16;
+  pub const VT_SOURCE: flatbuffers::VOffsetT = 18;
+  pub const VT_DRY_RUN: flatbuffers::VOffsetT = 20;
+  pub const VT_FACTS: flatbuffers::VOffsetT = 22;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -146791,6 +149849,9 @@ impl<'a> InApprovalSaysItself<'a> {
     if let Some(x) = args.dry_run { builder.add_dry_run(x); }
     if let Some(x) = args.source { builder.add_source(x); }
     if let Some(x) = args.preview { builder.add_preview(x); }
+    if let Some(x) = args.capabilities { builder.add_capabilities(x); }
+    if let Some(x) = args.comparison { builder.add_comparison(x); }
+    if let Some(x) = args.warnings { builder.add_warnings(x); }
     if let Some(x) = args.changes { builder.add_changes(x); }
     if let Some(x) = args.explanation { builder.add_explanation(x); }
     if let Some(x) = args.title { builder.add_title(x); }
@@ -146818,6 +149879,27 @@ impl<'a> InApprovalSaysItself<'a> {
     // Created from valid Table for this object
     // which contains a valid value in this slot
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalLabeled>>(InApprovalSaysItself::VT_CHANGES, None)}
+  }
+  #[inline]
+  pub fn warnings(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>>(InApprovalSaysItself::VT_WARNINGS, None)}
+  }
+  #[inline]
+  pub fn comparison(&self) -> Option<InApprovalComparison<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalComparison>>(InApprovalSaysItself::VT_COMPARISON, None)}
+  }
+  #[inline]
+  pub fn capabilities(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalFact<'a>>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalFact>>>>(InApprovalSaysItself::VT_CAPABILITIES, None)}
   }
   #[inline]
   pub fn preview(&self) -> Option<InApprovalLabeled<'a>> {
@@ -146859,6 +149941,9 @@ impl flatbuffers::Verifiable for InApprovalSaysItself<'_> {
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("title", Self::VT_TITLE, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalLabeled>>("explanation", Self::VT_EXPLANATION, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalLabeled>>("changes", Self::VT_CHANGES, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<&'_ str>>>>("warnings", Self::VT_WARNINGS, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalComparison>>("comparison", Self::VT_COMPARISON, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InApprovalFact>>>>("capabilities", Self::VT_CAPABILITIES, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalLabeled>>("preview", Self::VT_PREVIEW, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalSource>>("source", Self::VT_SOURCE, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalDryRun>>("dry_run", Self::VT_DRY_RUN, false)?
@@ -146871,6 +149956,9 @@ pub struct InApprovalSaysItselfArgs<'a> {
     pub title: Option<flatbuffers::WIPOffset<&'a str>>,
     pub explanation: Option<flatbuffers::WIPOffset<InApprovalLabeled<'a>>>,
     pub changes: Option<flatbuffers::WIPOffset<InApprovalLabeled<'a>>>,
+    pub warnings: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub comparison: Option<flatbuffers::WIPOffset<InApprovalComparison<'a>>>,
+    pub capabilities: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalFact<'a>>>>>,
     pub preview: Option<flatbuffers::WIPOffset<InApprovalLabeled<'a>>>,
     pub source: Option<flatbuffers::WIPOffset<InApprovalSource<'a>>>,
     pub dry_run: Option<flatbuffers::WIPOffset<InApprovalDryRun<'a>>>,
@@ -146883,6 +149971,9 @@ impl<'a> Default for InApprovalSaysItselfArgs<'a> {
       title: None,
       explanation: None,
       changes: None,
+      warnings: None,
+      comparison: None,
+      capabilities: None,
       preview: None,
       source: None,
       dry_run: None,
@@ -146907,6 +149998,18 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalSaysItselfBuilder<'a,
   #[inline]
   pub fn add_changes(&mut self, changes: flatbuffers::WIPOffset<InApprovalLabeled<'b >>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalLabeled>>(InApprovalSaysItself::VT_CHANGES, changes);
+  }
+  #[inline]
+  pub fn add_warnings(&mut self, warnings: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<&'b  str>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalSaysItself::VT_WARNINGS, warnings);
+  }
+  #[inline]
+  pub fn add_comparison(&mut self, comparison: flatbuffers::WIPOffset<InApprovalComparison<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalComparison>>(InApprovalSaysItself::VT_COMPARISON, comparison);
+  }
+  #[inline]
+  pub fn add_capabilities(&mut self, capabilities: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InApprovalFact<'b >>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalSaysItself::VT_CAPABILITIES, capabilities);
   }
   #[inline]
   pub fn add_preview(&mut self, preview: flatbuffers::WIPOffset<InApprovalLabeled<'b >>) {
@@ -146945,6 +150048,9 @@ impl core::fmt::Debug for InApprovalSaysItself<'_> {
       ds.field("title", &self.title());
       ds.field("explanation", &self.explanation());
       ds.field("changes", &self.changes());
+      ds.field("warnings", &self.warnings());
+      ds.field("comparison", &self.comparison());
+      ds.field("capabilities", &self.capabilities());
       ds.field("preview", &self.preview());
       ds.field("source", &self.source());
       ds.field("dry_run", &self.dry_run());
@@ -147228,120 +150334,6 @@ impl core::fmt::Debug for InApprovalChangeWords<'_> {
       ds.field("title", &self.title());
       ds.field("from", &self.from());
       ds.field("to", &self.to());
-      ds.finish()
-  }
-}
-pub enum InApprovalPartOffset {}
-#[derive(Copy, Clone, PartialEq)]
-
-pub struct InApprovalPart<'a> {
-  pub _tab: flatbuffers::Table<'a>,
-}
-
-impl<'a> flatbuffers::Follow<'a> for InApprovalPart<'a> {
-  type Inner = InApprovalPart<'a>;
-  #[inline]
-  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
-    Self { _tab: flatbuffers::Table::new(buf, loc) }
-  }
-}
-
-impl<'a> InApprovalPart<'a> {
-  pub const VT_VARIANT: flatbuffers::VOffsetT = 4;
-  pub const VT_TEXT: flatbuffers::VOffsetT = 6;
-
-  #[inline]
-  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
-    InApprovalPart { _tab: table }
-  }
-  #[allow(unused_mut)]
-  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
-    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
-    args: &'args InApprovalPartArgs<'args>
-  ) -> flatbuffers::WIPOffset<InApprovalPart<'bldr>> {
-    let mut builder = InApprovalPartBuilder::new(_fbb);
-    if let Some(x) = args.text { builder.add_text(x); }
-    builder.add_variant(args.variant);
-    builder.finish()
-  }
-
-
-  #[inline]
-  pub fn variant(&self) -> InApprovalPartVariant {
-    // Safety:
-    // Created from valid Table for this object
-    // which contains a valid value in this slot
-    unsafe { self._tab.get::<InApprovalPartVariant>(InApprovalPart::VT_VARIANT, Some(InApprovalPartVariant::Words)).unwrap()}
-  }
-  #[inline]
-  pub fn text(&self) -> Option<&'a str> {
-    // Safety:
-    // Created from valid Table for this object
-    // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalPart::VT_TEXT, None)}
-  }
-}
-
-impl flatbuffers::Verifiable for InApprovalPart<'_> {
-  #[inline]
-  fn run_verifier(
-    v: &mut flatbuffers::Verifier, pos: usize
-  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
-    use self::flatbuffers::Verifiable;
-    v.visit_table(pos)?
-     .visit_field::<InApprovalPartVariant>("variant", Self::VT_VARIANT, false)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("text", Self::VT_TEXT, false)?
-     .finish();
-    Ok(())
-  }
-}
-pub struct InApprovalPartArgs<'a> {
-    pub variant: InApprovalPartVariant,
-    pub text: Option<flatbuffers::WIPOffset<&'a str>>,
-}
-impl<'a> Default for InApprovalPartArgs<'a> {
-  #[inline]
-  fn default() -> Self {
-    InApprovalPartArgs {
-      variant: InApprovalPartVariant::Words,
-      text: None,
-    }
-  }
-}
-
-pub struct InApprovalPartBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
-  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
-  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
-}
-impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalPartBuilder<'a, 'b, A> {
-  #[inline]
-  pub fn add_variant(&mut self, variant: InApprovalPartVariant) {
-    self.fbb_.push_slot::<InApprovalPartVariant>(InApprovalPart::VT_VARIANT, variant, InApprovalPartVariant::Words);
-  }
-  #[inline]
-  pub fn add_text(&mut self, text: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalPart::VT_TEXT, text);
-  }
-  #[inline]
-  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InApprovalPartBuilder<'a, 'b, A> {
-    let start = _fbb.start_table();
-    InApprovalPartBuilder {
-      fbb_: _fbb,
-      start_: start,
-    }
-  }
-  #[inline]
-  pub fn finish(self) -> flatbuffers::WIPOffset<InApprovalPart<'a>> {
-    let o = self.fbb_.end_table(self.start_);
-    flatbuffers::WIPOffset::new(o.value())
-  }
-}
-
-impl core::fmt::Debug for InApprovalPart<'_> {
-  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-    let mut ds = f.debug_struct("InApprovalPart");
-      ds.field("variant", &self.variant());
-      ds.field("text", &self.text());
       ds.finish()
   }
 }
@@ -148316,9 +151308,11 @@ impl<'a> flatbuffers::Follow<'a> for InApprovalLine<'a> {
 
 impl<'a> InApprovalLine<'a> {
   pub const VT_VARIANT: flatbuffers::VOffsetT = 4;
-  pub const VT_SECTION: flatbuffers::VOffsetT = 6;
-  pub const VT_WHY: flatbuffers::VOffsetT = 8;
-  pub const VT_LINE: flatbuffers::VOffsetT = 10;
+  pub const VT_NAMES: flatbuffers::VOffsetT = 6;
+  pub const VT_MORE: flatbuffers::VOffsetT = 8;
+  pub const VT_SECTION: flatbuffers::VOffsetT = 10;
+  pub const VT_WHY: flatbuffers::VOffsetT = 12;
+  pub const VT_LINE: flatbuffers::VOffsetT = 14;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -148330,8 +151324,10 @@ impl<'a> InApprovalLine<'a> {
     args: &'args InApprovalLineArgs<'args>
   ) -> flatbuffers::WIPOffset<InApprovalLine<'bldr>> {
     let mut builder = InApprovalLineBuilder::new(_fbb);
+    builder.add_more(args.more);
     if let Some(x) = args.line { builder.add_line(x); }
     if let Some(x) = args.section { builder.add_section(x); }
+    if let Some(x) = args.names { builder.add_names(x); }
     builder.add_why(args.why);
     builder.add_variant(args.variant);
     builder.finish()
@@ -148344,6 +151340,20 @@ impl<'a> InApprovalLine<'a> {
     // Created from valid Table for this object
     // which contains a valid value in this slot
     unsafe { self._tab.get::<InApprovalLineVariant>(InApprovalLine::VT_VARIANT, Some(InApprovalLineVariant::Changed)).unwrap()}
+  }
+  #[inline]
+  pub fn names(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>>(InApprovalLine::VT_NAMES, None)}
+  }
+  #[inline]
+  pub fn more(&self) -> u64 {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<u64>(InApprovalLine::VT_MORE, Some(0)).unwrap()}
   }
   #[inline]
   pub fn section(&self) -> Option<&'a str> {
@@ -148376,6 +151386,8 @@ impl flatbuffers::Verifiable for InApprovalLine<'_> {
     use self::flatbuffers::Verifiable;
     v.visit_table(pos)?
      .visit_field::<InApprovalLineVariant>("variant", Self::VT_VARIANT, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<&'_ str>>>>("names", Self::VT_NAMES, false)?
+     .visit_field::<u64>("more", Self::VT_MORE, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("section", Self::VT_SECTION, false)?
      .visit_field::<InApprovalNoCheck>("why", Self::VT_WHY, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalSignedLine>>("line", Self::VT_LINE, false)?
@@ -148385,6 +151397,8 @@ impl flatbuffers::Verifiable for InApprovalLine<'_> {
 }
 pub struct InApprovalLineArgs<'a> {
     pub variant: InApprovalLineVariant,
+    pub names: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub more: u64,
     pub section: Option<flatbuffers::WIPOffset<&'a str>>,
     pub why: InApprovalNoCheck,
     pub line: Option<flatbuffers::WIPOffset<InApprovalSignedLine<'a>>>,
@@ -148394,6 +151408,8 @@ impl<'a> Default for InApprovalLineArgs<'a> {
   fn default() -> Self {
     InApprovalLineArgs {
       variant: InApprovalLineVariant::Changed,
+      names: None,
+      more: 0,
       section: None,
       why: InApprovalNoCheck::NoScreenLock,
       line: None,
@@ -148409,6 +151425,14 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalLineBuilder<'a, 'b, A
   #[inline]
   pub fn add_variant(&mut self, variant: InApprovalLineVariant) {
     self.fbb_.push_slot::<InApprovalLineVariant>(InApprovalLine::VT_VARIANT, variant, InApprovalLineVariant::Changed);
+  }
+  #[inline]
+  pub fn add_names(&mut self, names: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<&'b  str>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalLine::VT_NAMES, names);
+  }
+  #[inline]
+  pub fn add_more(&mut self, more: u64) {
+    self.fbb_.push_slot::<u64>(InApprovalLine::VT_MORE, more, 0);
   }
   #[inline]
   pub fn add_section(&mut self, section: flatbuffers::WIPOffset<&'b  str>) {
@@ -148441,6 +151465,8 @@ impl core::fmt::Debug for InApprovalLine<'_> {
   fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
     let mut ds = f.debug_struct("InApprovalLine");
       ds.field("variant", &self.variant());
+      ds.field("names", &self.names());
+      ds.field("more", &self.more());
       ds.field("section", &self.section());
       ds.field("why", &self.why());
       ds.field("line", &self.line());
@@ -148953,103 +151979,6 @@ impl core::fmt::Debug for InApprovalOpenedText<'_> {
     let mut ds = f.debug_struct("InApprovalOpenedText");
       ds.field("number", &self.number());
       ds.field("paragraphs", &self.paragraphs());
-      ds.finish()
-  }
-}
-pub enum InApprovalParagraphOffset {}
-#[derive(Copy, Clone, PartialEq)]
-
-pub struct InApprovalParagraph<'a> {
-  pub _tab: flatbuffers::Table<'a>,
-}
-
-impl<'a> flatbuffers::Follow<'a> for InApprovalParagraph<'a> {
-  type Inner = InApprovalParagraph<'a>;
-  #[inline]
-  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
-    Self { _tab: flatbuffers::Table::new(buf, loc) }
-  }
-}
-
-impl<'a> InApprovalParagraph<'a> {
-  pub const VT_PARTS: flatbuffers::VOffsetT = 4;
-
-  #[inline]
-  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
-    InApprovalParagraph { _tab: table }
-  }
-  #[allow(unused_mut)]
-  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
-    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
-    args: &'args InApprovalParagraphArgs<'args>
-  ) -> flatbuffers::WIPOffset<InApprovalParagraph<'bldr>> {
-    let mut builder = InApprovalParagraphBuilder::new(_fbb);
-    if let Some(x) = args.parts { builder.add_parts(x); }
-    builder.finish()
-  }
-
-
-  #[inline]
-  pub fn parts(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalPart<'a>>>> {
-    // Safety:
-    // Created from valid Table for this object
-    // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalPart>>>>(InApprovalParagraph::VT_PARTS, None)}
-  }
-}
-
-impl flatbuffers::Verifiable for InApprovalParagraph<'_> {
-  #[inline]
-  fn run_verifier(
-    v: &mut flatbuffers::Verifier, pos: usize
-  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
-    use self::flatbuffers::Verifiable;
-    v.visit_table(pos)?
-     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InApprovalPart>>>>("parts", Self::VT_PARTS, false)?
-     .finish();
-    Ok(())
-  }
-}
-pub struct InApprovalParagraphArgs<'a> {
-    pub parts: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalPart<'a>>>>>,
-}
-impl<'a> Default for InApprovalParagraphArgs<'a> {
-  #[inline]
-  fn default() -> Self {
-    InApprovalParagraphArgs {
-      parts: None,
-    }
-  }
-}
-
-pub struct InApprovalParagraphBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
-  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
-  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
-}
-impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalParagraphBuilder<'a, 'b, A> {
-  #[inline]
-  pub fn add_parts(&mut self, parts: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InApprovalPart<'b >>>>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalParagraph::VT_PARTS, parts);
-  }
-  #[inline]
-  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InApprovalParagraphBuilder<'a, 'b, A> {
-    let start = _fbb.start_table();
-    InApprovalParagraphBuilder {
-      fbb_: _fbb,
-      start_: start,
-    }
-  }
-  #[inline]
-  pub fn finish(self) -> flatbuffers::WIPOffset<InApprovalParagraph<'a>> {
-    let o = self.fbb_.end_table(self.start_);
-    flatbuffers::WIPOffset::new(o.value())
-  }
-}
-
-impl core::fmt::Debug for InApprovalParagraph<'_> {
-  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-    let mut ds = f.debug_struct("InApprovalParagraph");
-      ds.field("parts", &self.parts());
       ds.finish()
   }
 }
@@ -195721,10 +198650,11 @@ impl<'a> flatbuffers::Follow<'a> for InProgramsSays<'a> {
 
 impl<'a> InProgramsSays<'a> {
   pub const VT_VARIANT: flatbuffers::VOffsetT = 4;
-  pub const VT_VERSION: flatbuffers::VOffsetT = 6;
-  pub const VT_REASON: flatbuffers::VOffsetT = 8;
-  pub const VT_BAR: flatbuffers::VOffsetT = 10;
-  pub const VT_FAILED_WHY: flatbuffers::VOffsetT = 12;
+  pub const VT_PROGRESS: flatbuffers::VOffsetT = 6;
+  pub const VT_VERSION: flatbuffers::VOffsetT = 8;
+  pub const VT_REASON: flatbuffers::VOffsetT = 10;
+  pub const VT_BAR: flatbuffers::VOffsetT = 12;
+  pub const VT_FAILED_WHY: flatbuffers::VOffsetT = 14;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -195736,10 +198666,11 @@ impl<'a> InProgramsSays<'a> {
     args: &'args InProgramsSaysArgs<'args>
   ) -> flatbuffers::WIPOffset<InProgramsSays<'bldr>> {
     let mut builder = InProgramsSaysBuilder::new(_fbb);
+    if let Some(x) = args.failed_why { builder.add_failed_why(x); }
     if let Some(x) = args.bar { builder.add_bar(x); }
     if let Some(x) = args.reason { builder.add_reason(x); }
     if let Some(x) = args.version { builder.add_version(x); }
-    builder.add_failed_why(args.failed_why);
+    if let Some(x) = args.progress { builder.add_progress(x); }
     builder.add_variant(args.variant);
     builder.finish()
   }
@@ -195750,7 +198681,14 @@ impl<'a> InProgramsSays<'a> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<InProgramsSaysVariant>(InProgramsSays::VT_VARIANT, Some(InProgramsSaysVariant::Missing)).unwrap()}
+    unsafe { self._tab.get::<InProgramsSaysVariant>(InProgramsSays::VT_VARIANT, Some(InProgramsSaysVariant::SwitchedOff)).unwrap()}
+  }
+  #[inline]
+  pub fn progress(&self) -> Option<InProgramsBar<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InProgramsBar>>(InProgramsSays::VT_PROGRESS, None)}
   }
   #[inline]
   pub fn version(&self) -> Option<&'a str> {
@@ -195774,11 +198712,11 @@ impl<'a> InProgramsSays<'a> {
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InProgramsBar>>(InProgramsSays::VT_BAR, None)}
   }
   #[inline]
-  pub fn failed_why(&self) -> InProgramsFailedWhy {
+  pub fn failed_why(&self) -> Option<InProgramsFailedWhy<'a>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<InProgramsFailedWhy>(InProgramsSays::VT_FAILED_WHY, Some(InProgramsFailedWhy::Download)).unwrap()}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InProgramsFailedWhy>>(InProgramsSays::VT_FAILED_WHY, None)}
   }
 }
 
@@ -195790,30 +198728,33 @@ impl flatbuffers::Verifiable for InProgramsSays<'_> {
     use self::flatbuffers::Verifiable;
     v.visit_table(pos)?
      .visit_field::<InProgramsSaysVariant>("variant", Self::VT_VARIANT, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InProgramsBar>>("progress", Self::VT_PROGRESS, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("version", Self::VT_VERSION, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("reason", Self::VT_REASON, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InProgramsBar>>("bar", Self::VT_BAR, false)?
-     .visit_field::<InProgramsFailedWhy>("failed_why", Self::VT_FAILED_WHY, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InProgramsFailedWhy>>("failed_why", Self::VT_FAILED_WHY, false)?
      .finish();
     Ok(())
   }
 }
 pub struct InProgramsSaysArgs<'a> {
     pub variant: InProgramsSaysVariant,
+    pub progress: Option<flatbuffers::WIPOffset<InProgramsBar<'a>>>,
     pub version: Option<flatbuffers::WIPOffset<&'a str>>,
     pub reason: Option<flatbuffers::WIPOffset<&'a str>>,
     pub bar: Option<flatbuffers::WIPOffset<InProgramsBar<'a>>>,
-    pub failed_why: InProgramsFailedWhy,
+    pub failed_why: Option<flatbuffers::WIPOffset<InProgramsFailedWhy<'a>>>,
 }
 impl<'a> Default for InProgramsSaysArgs<'a> {
   #[inline]
   fn default() -> Self {
     InProgramsSaysArgs {
-      variant: InProgramsSaysVariant::Missing,
+      variant: InProgramsSaysVariant::SwitchedOff,
+      progress: None,
       version: None,
       reason: None,
       bar: None,
-      failed_why: InProgramsFailedWhy::Download,
+      failed_why: None,
     }
   }
 }
@@ -195825,7 +198766,11 @@ pub struct InProgramsSaysBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
 impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InProgramsSaysBuilder<'a, 'b, A> {
   #[inline]
   pub fn add_variant(&mut self, variant: InProgramsSaysVariant) {
-    self.fbb_.push_slot::<InProgramsSaysVariant>(InProgramsSays::VT_VARIANT, variant, InProgramsSaysVariant::Missing);
+    self.fbb_.push_slot::<InProgramsSaysVariant>(InProgramsSays::VT_VARIANT, variant, InProgramsSaysVariant::SwitchedOff);
+  }
+  #[inline]
+  pub fn add_progress(&mut self, progress: flatbuffers::WIPOffset<InProgramsBar<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InProgramsBar>>(InProgramsSays::VT_PROGRESS, progress);
   }
   #[inline]
   pub fn add_version(&mut self, version: flatbuffers::WIPOffset<&'b  str>) {
@@ -195840,8 +198785,8 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InProgramsSaysBuilder<'a, 'b, A
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InProgramsBar>>(InProgramsSays::VT_BAR, bar);
   }
   #[inline]
-  pub fn add_failed_why(&mut self, failed_why: InProgramsFailedWhy) {
-    self.fbb_.push_slot::<InProgramsFailedWhy>(InProgramsSays::VT_FAILED_WHY, failed_why, InProgramsFailedWhy::Download);
+  pub fn add_failed_why(&mut self, failed_why: flatbuffers::WIPOffset<InProgramsFailedWhy<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InProgramsFailedWhy>>(InProgramsSays::VT_FAILED_WHY, failed_why);
   }
   #[inline]
   pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InProgramsSaysBuilder<'a, 'b, A> {
@@ -195862,6 +198807,7 @@ impl core::fmt::Debug for InProgramsSays<'_> {
   fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
     let mut ds = f.debug_struct("InProgramsSays");
       ds.field("variant", &self.variant());
+      ds.field("progress", &self.progress());
       ds.field("version", &self.version());
       ds.field("reason", &self.reason());
       ds.field("bar", &self.bar());
@@ -195997,6 +198943,137 @@ impl core::fmt::Debug for InProgramsBar<'_> {
       ds.field("variant", &self.variant());
       ds.field("received", &self.received());
       ds.field("total", &self.total());
+      ds.finish()
+  }
+}
+pub enum InProgramsFailedWhyOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InProgramsFailedWhy<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InProgramsFailedWhy<'a> {
+  type Inner = InProgramsFailedWhy<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InProgramsFailedWhy<'a> {
+  pub const VT_VARIANT: flatbuffers::VOffsetT = 4;
+  pub const VT_DOWNLOAD_CONNECTION: flatbuffers::VOffsetT = 6;
+  pub const VT_THEIR_WORDS: flatbuffers::VOffsetT = 8;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InProgramsFailedWhy { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InProgramsFailedWhyArgs<'args>
+  ) -> flatbuffers::WIPOffset<InProgramsFailedWhy<'bldr>> {
+    let mut builder = InProgramsFailedWhyBuilder::new(_fbb);
+    if let Some(x) = args.their_words { builder.add_their_words(x); }
+    builder.add_download_connection(args.download_connection);
+    builder.add_variant(args.variant);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn variant(&self) -> InProgramsFailedWhyVariant {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InProgramsFailedWhyVariant>(InProgramsFailedWhy::VT_VARIANT, Some(InProgramsFailedWhyVariant::Download)).unwrap()}
+  }
+  #[inline]
+  pub fn download_connection(&self) -> InProgramsDownloadConnection {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InProgramsDownloadConnection>(InProgramsFailedWhy::VT_DOWNLOAD_CONNECTION, Some(InProgramsDownloadConnection::ProxyUnreachable)).unwrap()}
+  }
+  #[inline]
+  pub fn their_words(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InProgramsFailedWhy::VT_THEIR_WORDS, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InProgramsFailedWhy<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<InProgramsFailedWhyVariant>("variant", Self::VT_VARIANT, false)?
+     .visit_field::<InProgramsDownloadConnection>("download_connection", Self::VT_DOWNLOAD_CONNECTION, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("their_words", Self::VT_THEIR_WORDS, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InProgramsFailedWhyArgs<'a> {
+    pub variant: InProgramsFailedWhyVariant,
+    pub download_connection: InProgramsDownloadConnection,
+    pub their_words: Option<flatbuffers::WIPOffset<&'a str>>,
+}
+impl<'a> Default for InProgramsFailedWhyArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InProgramsFailedWhyArgs {
+      variant: InProgramsFailedWhyVariant::Download,
+      download_connection: InProgramsDownloadConnection::ProxyUnreachable,
+      their_words: None,
+    }
+  }
+}
+
+pub struct InProgramsFailedWhyBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InProgramsFailedWhyBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_variant(&mut self, variant: InProgramsFailedWhyVariant) {
+    self.fbb_.push_slot::<InProgramsFailedWhyVariant>(InProgramsFailedWhy::VT_VARIANT, variant, InProgramsFailedWhyVariant::Download);
+  }
+  #[inline]
+  pub fn add_download_connection(&mut self, download_connection: InProgramsDownloadConnection) {
+    self.fbb_.push_slot::<InProgramsDownloadConnection>(InProgramsFailedWhy::VT_DOWNLOAD_CONNECTION, download_connection, InProgramsDownloadConnection::ProxyUnreachable);
+  }
+  #[inline]
+  pub fn add_their_words(&mut self, their_words: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InProgramsFailedWhy::VT_THEIR_WORDS, their_words);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InProgramsFailedWhyBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InProgramsFailedWhyBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InProgramsFailedWhy<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InProgramsFailedWhy<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InProgramsFailedWhy");
+      ds.field("variant", &self.variant());
+      ds.field("download_connection", &self.download_connection());
+      ds.field("their_words", &self.their_words());
       ds.finish()
   }
 }
@@ -196861,12 +199938,13 @@ impl<'a> flatbuffers::Follow<'a> for InProgramsPage<'a> {
 
 impl<'a> InProgramsPage<'a> {
   pub const VT_VARIANT: flatbuffers::VOffsetT = 4;
-  pub const VT_SIZE: flatbuffers::VOffsetT = 6;
-  pub const VT_BAR: flatbuffers::VOffsetT = 8;
-  pub const VT_WHY: flatbuffers::VOffsetT = 10;
-  pub const VT_REASON: flatbuffers::VOffsetT = 12;
-  pub const VT_REFUSAL: flatbuffers::VOffsetT = 14;
-  pub const VT_NO_INSTALL: flatbuffers::VOffsetT = 16;
+  pub const VT_PROGRESS: flatbuffers::VOffsetT = 6;
+  pub const VT_SIZE: flatbuffers::VOffsetT = 8;
+  pub const VT_BAR: flatbuffers::VOffsetT = 10;
+  pub const VT_WHY: flatbuffers::VOffsetT = 12;
+  pub const VT_REASON: flatbuffers::VOffsetT = 14;
+  pub const VT_REFUSAL: flatbuffers::VOffsetT = 16;
+  pub const VT_NO_INSTALL: flatbuffers::VOffsetT = 18;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -196882,8 +199960,9 @@ impl<'a> InProgramsPage<'a> {
     if let Some(x) = args.no_install { builder.add_no_install(x); }
     if let Some(x) = args.refusal { builder.add_refusal(x); }
     if let Some(x) = args.reason { builder.add_reason(x); }
+    if let Some(x) = args.why { builder.add_why(x); }
     if let Some(x) = args.bar { builder.add_bar(x); }
-    builder.add_why(args.why);
+    if let Some(x) = args.progress { builder.add_progress(x); }
     builder.add_variant(args.variant);
     builder.finish()
   }
@@ -196894,7 +199973,14 @@ impl<'a> InProgramsPage<'a> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<InProgramsPageVariant>(InProgramsPage::VT_VARIANT, Some(InProgramsPageVariant::Looking)).unwrap()}
+    unsafe { self._tab.get::<InProgramsPageVariant>(InProgramsPage::VT_VARIANT, Some(InProgramsPageVariant::SwitchedOff)).unwrap()}
+  }
+  #[inline]
+  pub fn progress(&self) -> Option<InProgramsBar<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InProgramsBar>>(InProgramsPage::VT_PROGRESS, None)}
   }
   #[inline]
   pub fn size(&self) -> Option<u64> {
@@ -196911,11 +199997,11 @@ impl<'a> InProgramsPage<'a> {
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InProgramsBar>>(InProgramsPage::VT_BAR, None)}
   }
   #[inline]
-  pub fn why(&self) -> InProgramsFailedWhy {
+  pub fn why(&self) -> Option<InProgramsFailedWhy<'a>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<InProgramsFailedWhy>(InProgramsPage::VT_WHY, Some(InProgramsFailedWhy::Download)).unwrap()}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InProgramsFailedWhy>>(InProgramsPage::VT_WHY, None)}
   }
   #[inline]
   pub fn reason(&self) -> Option<&'a str> {
@@ -196948,9 +200034,10 @@ impl flatbuffers::Verifiable for InProgramsPage<'_> {
     use self::flatbuffers::Verifiable;
     v.visit_table(pos)?
      .visit_field::<InProgramsPageVariant>("variant", Self::VT_VARIANT, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InProgramsBar>>("progress", Self::VT_PROGRESS, false)?
      .visit_field::<u64>("size", Self::VT_SIZE, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InProgramsBar>>("bar", Self::VT_BAR, false)?
-     .visit_field::<InProgramsFailedWhy>("why", Self::VT_WHY, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InProgramsFailedWhy>>("why", Self::VT_WHY, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("reason", Self::VT_REASON, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InProgramsRefusal>>("refusal", Self::VT_REFUSAL, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InProgramsNoInstall>>("no_install", Self::VT_NO_INSTALL, false)?
@@ -196960,9 +200047,10 @@ impl flatbuffers::Verifiable for InProgramsPage<'_> {
 }
 pub struct InProgramsPageArgs<'a> {
     pub variant: InProgramsPageVariant,
+    pub progress: Option<flatbuffers::WIPOffset<InProgramsBar<'a>>>,
     pub size: Option<u64>,
     pub bar: Option<flatbuffers::WIPOffset<InProgramsBar<'a>>>,
-    pub why: InProgramsFailedWhy,
+    pub why: Option<flatbuffers::WIPOffset<InProgramsFailedWhy<'a>>>,
     pub reason: Option<flatbuffers::WIPOffset<&'a str>>,
     pub refusal: Option<flatbuffers::WIPOffset<InProgramsRefusal<'a>>>,
     pub no_install: Option<flatbuffers::WIPOffset<InProgramsNoInstall<'a>>>,
@@ -196971,10 +200059,11 @@ impl<'a> Default for InProgramsPageArgs<'a> {
   #[inline]
   fn default() -> Self {
     InProgramsPageArgs {
-      variant: InProgramsPageVariant::Looking,
+      variant: InProgramsPageVariant::SwitchedOff,
+      progress: None,
       size: None,
       bar: None,
-      why: InProgramsFailedWhy::Download,
+      why: None,
       reason: None,
       refusal: None,
       no_install: None,
@@ -196989,7 +200078,11 @@ pub struct InProgramsPageBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
 impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InProgramsPageBuilder<'a, 'b, A> {
   #[inline]
   pub fn add_variant(&mut self, variant: InProgramsPageVariant) {
-    self.fbb_.push_slot::<InProgramsPageVariant>(InProgramsPage::VT_VARIANT, variant, InProgramsPageVariant::Looking);
+    self.fbb_.push_slot::<InProgramsPageVariant>(InProgramsPage::VT_VARIANT, variant, InProgramsPageVariant::SwitchedOff);
+  }
+  #[inline]
+  pub fn add_progress(&mut self, progress: flatbuffers::WIPOffset<InProgramsBar<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InProgramsBar>>(InProgramsPage::VT_PROGRESS, progress);
   }
   #[inline]
   pub fn add_size(&mut self, size: u64) {
@@ -197000,8 +200093,8 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InProgramsPageBuilder<'a, 'b, A
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InProgramsBar>>(InProgramsPage::VT_BAR, bar);
   }
   #[inline]
-  pub fn add_why(&mut self, why: InProgramsFailedWhy) {
-    self.fbb_.push_slot::<InProgramsFailedWhy>(InProgramsPage::VT_WHY, why, InProgramsFailedWhy::Download);
+  pub fn add_why(&mut self, why: flatbuffers::WIPOffset<InProgramsFailedWhy<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InProgramsFailedWhy>>(InProgramsPage::VT_WHY, why);
   }
   #[inline]
   pub fn add_reason(&mut self, reason: flatbuffers::WIPOffset<&'b  str>) {
@@ -197034,6 +200127,7 @@ impl core::fmt::Debug for InProgramsPage<'_> {
   fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
     let mut ds = f.debug_struct("InProgramsPage");
       ds.field("variant", &self.variant());
+      ds.field("progress", &self.progress());
       ds.field("size", &self.size());
       ds.field("bar", &self.bar());
       ds.field("why", &self.why());
@@ -197060,7 +200154,8 @@ impl<'a> flatbuffers::Follow<'a> for InProgramsRefusal<'a> {
 
 impl<'a> InProgramsRefusal<'a> {
   pub const VT_VARIANT: flatbuffers::VOffsetT = 4;
-  pub const VT_REASON: flatbuffers::VOffsetT = 6;
+  pub const VT_THEIR_WORDS: flatbuffers::VOffsetT = 6;
+  pub const VT_REASON: flatbuffers::VOffsetT = 8;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -197073,6 +200168,7 @@ impl<'a> InProgramsRefusal<'a> {
   ) -> flatbuffers::WIPOffset<InProgramsRefusal<'bldr>> {
     let mut builder = InProgramsRefusalBuilder::new(_fbb);
     if let Some(x) = args.reason { builder.add_reason(x); }
+    if let Some(x) = args.their_words { builder.add_their_words(x); }
     builder.add_variant(args.variant);
     builder.finish()
   }
@@ -197084,6 +200180,13 @@ impl<'a> InProgramsRefusal<'a> {
     // Created from valid Table for this object
     // which contains a valid value in this slot
     unsafe { self._tab.get::<InProgramsRefusalVariant>(InProgramsRefusal::VT_VARIANT, Some(InProgramsRefusalVariant::NoList)).unwrap()}
+  }
+  #[inline]
+  pub fn their_words(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InProgramsRefusal::VT_THEIR_WORDS, None)}
   }
   #[inline]
   pub fn reason(&self) -> Option<&'a str> {
@@ -197102,6 +200205,7 @@ impl flatbuffers::Verifiable for InProgramsRefusal<'_> {
     use self::flatbuffers::Verifiable;
     v.visit_table(pos)?
      .visit_field::<InProgramsRefusalVariant>("variant", Self::VT_VARIANT, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("their_words", Self::VT_THEIR_WORDS, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("reason", Self::VT_REASON, false)?
      .finish();
     Ok(())
@@ -197109,6 +200213,7 @@ impl flatbuffers::Verifiable for InProgramsRefusal<'_> {
 }
 pub struct InProgramsRefusalArgs<'a> {
     pub variant: InProgramsRefusalVariant,
+    pub their_words: Option<flatbuffers::WIPOffset<&'a str>>,
     pub reason: Option<flatbuffers::WIPOffset<&'a str>>,
 }
 impl<'a> Default for InProgramsRefusalArgs<'a> {
@@ -197116,6 +200221,7 @@ impl<'a> Default for InProgramsRefusalArgs<'a> {
   fn default() -> Self {
     InProgramsRefusalArgs {
       variant: InProgramsRefusalVariant::NoList,
+      their_words: None,
       reason: None,
     }
   }
@@ -197129,6 +200235,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InProgramsRefusalBuilder<'a, 'b
   #[inline]
   pub fn add_variant(&mut self, variant: InProgramsRefusalVariant) {
     self.fbb_.push_slot::<InProgramsRefusalVariant>(InProgramsRefusal::VT_VARIANT, variant, InProgramsRefusalVariant::NoList);
+  }
+  #[inline]
+  pub fn add_their_words(&mut self, their_words: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InProgramsRefusal::VT_THEIR_WORDS, their_words);
   }
   #[inline]
   pub fn add_reason(&mut self, reason: flatbuffers::WIPOffset<&'b  str>) {
@@ -197153,6 +200263,7 @@ impl core::fmt::Debug for InProgramsRefusal<'_> {
   fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
     let mut ds = f.debug_struct("InProgramsRefusal");
       ds.field("variant", &self.variant());
+      ds.field("their_words", &self.their_words());
       ds.field("reason", &self.reason());
       ds.finish()
   }
@@ -198376,11 +201487,12 @@ impl<'a> InRunCard<'a> {
   pub const VT_STATE: flatbuffers::VOffsetT = 14;
   pub const VT_TIME: flatbuffers::VOffsetT = 16;
   pub const VT_PAUSED_REASON: flatbuffers::VOffsetT = 18;
-  pub const VT_DETAIL: flatbuffers::VOffsetT = 20;
-  pub const VT_OPENS: flatbuffers::VOffsetT = 22;
-  pub const VT_AFTER: flatbuffers::VOffsetT = 24;
-  pub const VT_GROUND: flatbuffers::VOffsetT = 26;
-  pub const VT_PLACE: flatbuffers::VOffsetT = 28;
+  pub const VT_FAILURE: flatbuffers::VOffsetT = 20;
+  pub const VT_DETAIL: flatbuffers::VOffsetT = 22;
+  pub const VT_OPENS: flatbuffers::VOffsetT = 24;
+  pub const VT_AFTER: flatbuffers::VOffsetT = 26;
+  pub const VT_GROUND: flatbuffers::VOffsetT = 28;
+  pub const VT_PLACE: flatbuffers::VOffsetT = 30;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -198397,6 +201509,7 @@ impl<'a> InRunCard<'a> {
     if let Some(x) = args.after { builder.add_after(x); }
     if let Some(x) = args.opens { builder.add_opens(x); }
     if let Some(x) = args.detail { builder.add_detail(x); }
+    if let Some(x) = args.failure { builder.add_failure(x); }
     if let Some(x) = args.paused_reason { builder.add_paused_reason(x); }
     if let Some(x) = args.time { builder.add_time(x); }
     if let Some(x) = args.effort { builder.add_effort(x); }
@@ -198466,6 +201579,13 @@ impl<'a> InRunCard<'a> {
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InRunCard::VT_PAUSED_REASON, None)}
   }
   #[inline]
+  pub fn failure(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InRunCard::VT_FAILURE, None)}
+  }
+  #[inline]
   pub fn detail(&self) -> Option<InRunDetail<'a>> {
     // Safety:
     // Created from valid Table for this object
@@ -198517,6 +201637,7 @@ impl flatbuffers::Verifiable for InRunCard<'_> {
      .visit_field::<InRunState>("state", Self::VT_STATE, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InDetailsWorkTime>>("time", Self::VT_TIME, true)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("paused_reason", Self::VT_PAUSED_REASON, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("failure", Self::VT_FAILURE, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InRunDetail>>("detail", Self::VT_DETAIL, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InDetailsTranscript>>("opens", Self::VT_OPENS, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, u32>>>("after", Self::VT_AFTER, false)?
@@ -198535,6 +201656,7 @@ pub struct InRunCardArgs<'a> {
     pub state: InRunState,
     pub time: Option<flatbuffers::WIPOffset<InDetailsWorkTime<'a>>>,
     pub paused_reason: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub failure: Option<flatbuffers::WIPOffset<&'a str>>,
     pub detail: Option<flatbuffers::WIPOffset<InRunDetail<'a>>>,
     pub opens: Option<flatbuffers::WIPOffset<InDetailsTranscript<'a>>>,
     pub after: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, u32>>>,
@@ -198553,6 +201675,7 @@ impl<'a> Default for InRunCardArgs<'a> {
       state: InRunState::NotStarted,
       time: None, // required field
       paused_reason: None,
+      failure: None,
       detail: None,
       opens: None,
       after: None,
@@ -198598,6 +201721,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InRunCardBuilder<'a, 'b, A> {
   #[inline]
   pub fn add_paused_reason(&mut self, paused_reason: flatbuffers::WIPOffset<&'b  str>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InRunCard::VT_PAUSED_REASON, paused_reason);
+  }
+  #[inline]
+  pub fn add_failure(&mut self, failure: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InRunCard::VT_FAILURE, failure);
   }
   #[inline]
   pub fn add_detail(&mut self, detail: flatbuffers::WIPOffset<InRunDetail<'b >>) {
@@ -198650,6 +201777,7 @@ impl core::fmt::Debug for InRunCard<'_> {
       ds.field("state", &self.state());
       ds.field("time", &self.time());
       ds.field("paused_reason", &self.paused_reason());
+      ds.field("failure", &self.failure());
       ds.field("detail", &self.detail());
       ds.field("opens", &self.opens());
       ds.field("after", &self.after());
@@ -204996,8 +208124,10 @@ impl<'a> flatbuffers::Follow<'a> for InSigninsStanding<'a> {
 
 impl<'a> InSigninsStanding<'a> {
   pub const VT_VARIANT: flatbuffers::VOffsetT = 4;
-  pub const VT_REASON: flatbuffers::VOffsetT = 6;
-  pub const VT_PROVIDER: flatbuffers::VOffsetT = 8;
+  pub const VT_TO: flatbuffers::VOffsetT = 6;
+  pub const VT_SINCE_MS: flatbuffers::VOffsetT = 8;
+  pub const VT_REASON: flatbuffers::VOffsetT = 10;
+  pub const VT_PROVIDER: flatbuffers::VOffsetT = 12;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -205009,7 +208139,9 @@ impl<'a> InSigninsStanding<'a> {
     args: &'args InSigninsStandingArgs<'args>
   ) -> flatbuffers::WIPOffset<InSigninsStanding<'bldr>> {
     let mut builder = InSigninsStandingBuilder::new(_fbb);
+    if let Some(x) = args.since_ms { builder.add_since_ms(x); }
     if let Some(x) = args.provider { builder.add_provider(x); }
+    if let Some(x) = args.to { builder.add_to(x); }
     builder.add_reason(args.reason);
     builder.add_variant(args.variant);
     builder.finish()
@@ -205021,7 +208153,21 @@ impl<'a> InSigninsStanding<'a> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<InSigninsStandingVariant>(InSigninsStanding::VT_VARIANT, Some(InSigninsStandingVariant::Works)).unwrap()}
+    unsafe { self._tab.get::<InSigninsStandingVariant>(InSigninsStanding::VT_VARIANT, Some(InSigninsStandingVariant::Moving)).unwrap()}
+  }
+  #[inline]
+  pub fn to(&self) -> Option<MemberComputer<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<MemberComputer>>(InSigninsStanding::VT_TO, None)}
+  }
+  #[inline]
+  pub fn since_ms(&self) -> Option<i64> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<i64>(InSigninsStanding::VT_SINCE_MS, None)}
   }
   #[inline]
   pub fn reason(&self) -> InSigninsConditionReason {
@@ -205047,6 +208193,8 @@ impl flatbuffers::Verifiable for InSigninsStanding<'_> {
     use self::flatbuffers::Verifiable;
     v.visit_table(pos)?
      .visit_field::<InSigninsStandingVariant>("variant", Self::VT_VARIANT, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<MemberComputer>>("to", Self::VT_TO, false)?
+     .visit_field::<i64>("since_ms", Self::VT_SINCE_MS, false)?
      .visit_field::<InSigninsConditionReason>("reason", Self::VT_REASON, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("provider", Self::VT_PROVIDER, false)?
      .finish();
@@ -205055,6 +208203,8 @@ impl flatbuffers::Verifiable for InSigninsStanding<'_> {
 }
 pub struct InSigninsStandingArgs<'a> {
     pub variant: InSigninsStandingVariant,
+    pub to: Option<flatbuffers::WIPOffset<MemberComputer<'a>>>,
+    pub since_ms: Option<i64>,
     pub reason: InSigninsConditionReason,
     pub provider: Option<flatbuffers::WIPOffset<&'a str>>,
 }
@@ -205062,7 +208212,9 @@ impl<'a> Default for InSigninsStandingArgs<'a> {
   #[inline]
   fn default() -> Self {
     InSigninsStandingArgs {
-      variant: InSigninsStandingVariant::Works,
+      variant: InSigninsStandingVariant::Moving,
+      to: None,
+      since_ms: None,
       reason: InSigninsConditionReason::Verification,
       provider: None,
     }
@@ -205076,7 +208228,15 @@ pub struct InSigninsStandingBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> 
 impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InSigninsStandingBuilder<'a, 'b, A> {
   #[inline]
   pub fn add_variant(&mut self, variant: InSigninsStandingVariant) {
-    self.fbb_.push_slot::<InSigninsStandingVariant>(InSigninsStanding::VT_VARIANT, variant, InSigninsStandingVariant::Works);
+    self.fbb_.push_slot::<InSigninsStandingVariant>(InSigninsStanding::VT_VARIANT, variant, InSigninsStandingVariant::Moving);
+  }
+  #[inline]
+  pub fn add_to(&mut self, to: flatbuffers::WIPOffset<MemberComputer<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<MemberComputer>>(InSigninsStanding::VT_TO, to);
+  }
+  #[inline]
+  pub fn add_since_ms(&mut self, since_ms: i64) {
+    self.fbb_.push_slot_always::<i64>(InSigninsStanding::VT_SINCE_MS, since_ms);
   }
   #[inline]
   pub fn add_reason(&mut self, reason: InSigninsConditionReason) {
@@ -205105,8 +208265,142 @@ impl core::fmt::Debug for InSigninsStanding<'_> {
   fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
     let mut ds = f.debug_struct("InSigninsStanding");
       ds.field("variant", &self.variant());
+      ds.field("to", &self.to());
+      ds.field("since_ms", &self.since_ms());
       ds.field("reason", &self.reason());
       ds.field("provider", &self.provider());
+      ds.finish()
+  }
+}
+pub enum MemberComputerOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct MemberComputer<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for MemberComputer<'a> {
+  type Inner = MemberComputer<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> MemberComputer<'a> {
+  pub const VT_ID: flatbuffers::VOffsetT = 4;
+  pub const VT_PAIRED: flatbuffers::VOffsetT = 6;
+  pub const VT_NAME: flatbuffers::VOffsetT = 8;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    MemberComputer { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args MemberComputerArgs<'args>
+  ) -> flatbuffers::WIPOffset<MemberComputer<'bldr>> {
+    let mut builder = MemberComputerBuilder::new(_fbb);
+    if let Some(x) = args.name { builder.add_name(x); }
+    if let Some(x) = args.paired { builder.add_paired(x); }
+    if let Some(x) = args.id { builder.add_id(x); }
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn id(&self) -> &'a str {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(MemberComputer::VT_ID, None).unwrap()}
+  }
+  #[inline]
+  pub fn paired(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(MemberComputer::VT_PAIRED, None)}
+  }
+  #[inline]
+  pub fn name(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(MemberComputer::VT_NAME, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for MemberComputer<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("id", Self::VT_ID, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("paired", Self::VT_PAIRED, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("name", Self::VT_NAME, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct MemberComputerArgs<'a> {
+    pub id: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub paired: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub name: Option<flatbuffers::WIPOffset<&'a str>>,
+}
+impl<'a> Default for MemberComputerArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    MemberComputerArgs {
+      id: None, // required field
+      paired: None,
+      name: None,
+    }
+  }
+}
+
+pub struct MemberComputerBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> MemberComputerBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_id(&mut self, id: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(MemberComputer::VT_ID, id);
+  }
+  #[inline]
+  pub fn add_paired(&mut self, paired: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(MemberComputer::VT_PAIRED, paired);
+  }
+  #[inline]
+  pub fn add_name(&mut self, name: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(MemberComputer::VT_NAME, name);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> MemberComputerBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    MemberComputerBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<MemberComputer<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, MemberComputer::VT_ID,"id");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for MemberComputer<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("MemberComputer");
+      ds.field("id", &self.id());
+      ds.field("paired", &self.paired());
+      ds.field("name", &self.name());
       ds.finish()
   }
 }
@@ -211173,8 +214467,9 @@ impl<'a> InSecretsShown<'a> {
   pub const VT_CARDS: flatbuffers::VOffsetT = 8;
   pub const VT_SSH_KEYS: flatbuffers::VOffsetT = 10;
   pub const VT_ELSEWHERE: flatbuffers::VOffsetT = 12;
-  pub const VT_UNREADABLE: flatbuffers::VOffsetT = 14;
-  pub const VT_IS_EMPTY: flatbuffers::VOffsetT = 16;
+  pub const VT_PROGRAMS_ELSEWHERE: flatbuffers::VOffsetT = 14;
+  pub const VT_UNREADABLE: flatbuffers::VOffsetT = 16;
+  pub const VT_IS_EMPTY: flatbuffers::VOffsetT = 18;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -211188,6 +214483,7 @@ impl<'a> InSecretsShown<'a> {
     let mut builder = InSecretsShownBuilder::new(_fbb);
     builder.add_checked_at(args.checked_at);
     builder.add_unreadable(args.unreadable);
+    if let Some(x) = args.programs_elsewhere { builder.add_programs_elsewhere(x); }
     if let Some(x) = args.elsewhere { builder.add_elsewhere(x); }
     if let Some(x) = args.ssh_keys { builder.add_ssh_keys(x); }
     if let Some(x) = args.cards { builder.add_cards(x); }
@@ -211233,6 +214529,13 @@ impl<'a> InSecretsShown<'a> {
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSecretsElsewhere>>>>(InSecretsShown::VT_ELSEWHERE, None)}
   }
   #[inline]
+  pub fn programs_elsewhere(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSecretsProgramElsewhere<'a>>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSecretsProgramElsewhere>>>>(InSecretsShown::VT_PROGRAMS_ELSEWHERE, None)}
+  }
+  #[inline]
   pub fn unreadable(&self) -> u32 {
     // Safety:
     // Created from valid Table for this object
@@ -211260,6 +214563,7 @@ impl flatbuffers::Verifiable for InSecretsShown<'_> {
      .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InSecretsCard>>>>("cards", Self::VT_CARDS, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InSecretsSshKey>>>>("ssh_keys", Self::VT_SSH_KEYS, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InSecretsElsewhere>>>>("elsewhere", Self::VT_ELSEWHERE, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InSecretsProgramElsewhere>>>>("programs_elsewhere", Self::VT_PROGRAMS_ELSEWHERE, false)?
      .visit_field::<u32>("unreadable", Self::VT_UNREADABLE, false)?
      .visit_field::<bool>("is_empty", Self::VT_IS_EMPTY, false)?
      .finish();
@@ -211272,6 +214576,7 @@ pub struct InSecretsShownArgs<'a> {
     pub cards: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSecretsCard<'a>>>>>,
     pub ssh_keys: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSecretsSshKey<'a>>>>>,
     pub elsewhere: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSecretsElsewhere<'a>>>>>,
+    pub programs_elsewhere: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSecretsProgramElsewhere<'a>>>>>,
     pub unreadable: u32,
     pub is_empty: bool,
 }
@@ -211284,6 +214589,7 @@ impl<'a> Default for InSecretsShownArgs<'a> {
       cards: None,
       ssh_keys: None,
       elsewhere: None,
+      programs_elsewhere: None,
       unreadable: 0,
       is_empty: false,
     }
@@ -211316,6 +214622,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InSecretsShownBuilder<'a, 'b, A
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InSecretsShown::VT_ELSEWHERE, elsewhere);
   }
   #[inline]
+  pub fn add_programs_elsewhere(&mut self, programs_elsewhere: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InSecretsProgramElsewhere<'b >>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InSecretsShown::VT_PROGRAMS_ELSEWHERE, programs_elsewhere);
+  }
+  #[inline]
   pub fn add_unreadable(&mut self, unreadable: u32) {
     self.fbb_.push_slot::<u32>(InSecretsShown::VT_UNREADABLE, unreadable, 0);
   }
@@ -211346,6 +214656,7 @@ impl core::fmt::Debug for InSecretsShown<'_> {
       ds.field("cards", &self.cards());
       ds.field("ssh_keys", &self.ssh_keys());
       ds.field("elsewhere", &self.elsewhere());
+      ds.field("programs_elsewhere", &self.programs_elsewhere());
       ds.field("unreadable", &self.unreadable());
       ds.field("is_empty", &self.is_empty());
       ds.finish()
@@ -212435,9 +215746,10 @@ impl<'a> InSecretsRow<'a> {
   pub const VT_HAS_ENDED: flatbuffers::VOffsetT = 12;
   pub const VT_USED_AT: flatbuffers::VOffsetT = 14;
   pub const VT_METHODS: flatbuffers::VOffsetT = 16;
-  pub const VT_PROGRAM: flatbuffers::VOffsetT = 18;
-  pub const VT_STATE: flatbuffers::VOffsetT = 20;
-  pub const VT_CAN_REVOKE: flatbuffers::VOffsetT = 22;
+  pub const VT_SIGN_IN: flatbuffers::VOffsetT = 18;
+  pub const VT_PROGRAM: flatbuffers::VOffsetT = 20;
+  pub const VT_STATE: flatbuffers::VOffsetT = 22;
+  pub const VT_CAN_REVOKE: flatbuffers::VOffsetT = 24;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -212457,6 +215769,7 @@ impl<'a> InSecretsRow<'a> {
     if let Some(x) = args.holder { builder.add_holder(x); }
     if let Some(x) = args.key { builder.add_key(x); }
     builder.add_can_revoke(args.can_revoke);
+    builder.add_sign_in(args.sign_in);
     builder.add_has_ended(args.has_ended);
     builder.add_lasts(args.lasts);
     builder.finish()
@@ -212513,6 +215826,13 @@ impl<'a> InSecretsRow<'a> {
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>>(InSecretsRow::VT_METHODS, None)}
   }
   #[inline]
+  pub fn sign_in(&self) -> bool {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(InSecretsRow::VT_SIGN_IN, Some(false)).unwrap()}
+  }
+  #[inline]
   pub fn program(&self) -> Option<InSecretsProgram<'a>> {
     // Safety:
     // Created from valid Table for this object
@@ -212549,6 +215869,7 @@ impl flatbuffers::Verifiable for InSecretsRow<'_> {
      .visit_field::<bool>("has_ended", Self::VT_HAS_ENDED, false)?
      .visit_field::<i64>("used_at", Self::VT_USED_AT, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<&'_ str>>>>("methods", Self::VT_METHODS, false)?
+     .visit_field::<bool>("sign_in", Self::VT_SIGN_IN, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InSecretsProgram>>("program", Self::VT_PROGRAM, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InSecretsRowState>>("state", Self::VT_STATE, true)?
      .visit_field::<bool>("can_revoke", Self::VT_CAN_REVOKE, false)?
@@ -212564,6 +215885,7 @@ pub struct InSecretsRowArgs<'a> {
     pub has_ended: bool,
     pub used_at: Option<i64>,
     pub methods: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub sign_in: bool,
     pub program: Option<flatbuffers::WIPOffset<InSecretsProgram<'a>>>,
     pub state: Option<flatbuffers::WIPOffset<InSecretsRowState<'a>>>,
     pub can_revoke: bool,
@@ -212579,6 +215901,7 @@ impl<'a> Default for InSecretsRowArgs<'a> {
       has_ended: false,
       used_at: None,
       methods: None,
+      sign_in: false,
       program: None,
       state: None, // required field
       can_revoke: false,
@@ -212620,6 +215943,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InSecretsRowBuilder<'a, 'b, A> 
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InSecretsRow::VT_METHODS, methods);
   }
   #[inline]
+  pub fn add_sign_in(&mut self, sign_in: bool) {
+    self.fbb_.push_slot::<bool>(InSecretsRow::VT_SIGN_IN, sign_in, false);
+  }
+  #[inline]
   pub fn add_program(&mut self, program: flatbuffers::WIPOffset<InSecretsProgram<'b >>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSecretsProgram>>(InSecretsRow::VT_PROGRAM, program);
   }
@@ -212659,6 +215986,7 @@ impl core::fmt::Debug for InSecretsRow<'_> {
       ds.field("has_ended", &self.has_ended());
       ds.field("used_at", &self.used_at());
       ds.field("methods", &self.methods());
+      ds.field("sign_in", &self.sign_in());
       ds.field("program", &self.program());
       ds.field("state", &self.state());
       ds.field("can_revoke", &self.can_revoke());
@@ -214374,6 +217702,139 @@ impl core::fmt::Debug for InSecretsElsewhere<'_> {
     let mut ds = f.debug_struct("InSecretsElsewhere");
       ds.field("name", &self.name());
       ds.field("others", &self.others());
+      ds.finish()
+  }
+}
+pub enum InSecretsProgramElsewhereOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InSecretsProgramElsewhere<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InSecretsProgramElsewhere<'a> {
+  type Inner = InSecretsProgramElsewhere<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InSecretsProgramElsewhere<'a> {
+  pub const VT_COMPUTER: flatbuffers::VOffsetT = 4;
+  pub const VT_NAME: flatbuffers::VOffsetT = 6;
+  pub const VT_TARGETS: flatbuffers::VOffsetT = 8;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InSecretsProgramElsewhere { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InSecretsProgramElsewhereArgs<'args>
+  ) -> flatbuffers::WIPOffset<InSecretsProgramElsewhere<'bldr>> {
+    let mut builder = InSecretsProgramElsewhereBuilder::new(_fbb);
+    if let Some(x) = args.targets { builder.add_targets(x); }
+    if let Some(x) = args.name { builder.add_name(x); }
+    if let Some(x) = args.computer { builder.add_computer(x); }
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn computer(&self) -> MemberComputer<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<MemberComputer>>(InSecretsProgramElsewhere::VT_COMPUTER, None).unwrap()}
+  }
+  #[inline]
+  pub fn name(&self) -> &'a str {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InSecretsProgramElsewhere::VT_NAME, None).unwrap()}
+  }
+  #[inline]
+  pub fn targets(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSecretsProgram<'a>>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSecretsProgram>>>>(InSecretsProgramElsewhere::VT_TARGETS, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InSecretsProgramElsewhere<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<MemberComputer>>("computer", Self::VT_COMPUTER, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("name", Self::VT_NAME, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InSecretsProgram>>>>("targets", Self::VT_TARGETS, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InSecretsProgramElsewhereArgs<'a> {
+    pub computer: Option<flatbuffers::WIPOffset<MemberComputer<'a>>>,
+    pub name: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub targets: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSecretsProgram<'a>>>>>,
+}
+impl<'a> Default for InSecretsProgramElsewhereArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InSecretsProgramElsewhereArgs {
+      computer: None, // required field
+      name: None, // required field
+      targets: None,
+    }
+  }
+}
+
+pub struct InSecretsProgramElsewhereBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InSecretsProgramElsewhereBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_computer(&mut self, computer: flatbuffers::WIPOffset<MemberComputer<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<MemberComputer>>(InSecretsProgramElsewhere::VT_COMPUTER, computer);
+  }
+  #[inline]
+  pub fn add_name(&mut self, name: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InSecretsProgramElsewhere::VT_NAME, name);
+  }
+  #[inline]
+  pub fn add_targets(&mut self, targets: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InSecretsProgram<'b >>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InSecretsProgramElsewhere::VT_TARGETS, targets);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InSecretsProgramElsewhereBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InSecretsProgramElsewhereBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InSecretsProgramElsewhere<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, InSecretsProgramElsewhere::VT_COMPUTER,"computer");
+    self.fbb_.required(o, InSecretsProgramElsewhere::VT_NAME,"name");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InSecretsProgramElsewhere<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InSecretsProgramElsewhere");
+      ds.field("computer", &self.computer());
+      ds.field("name", &self.name());
+      ds.field("targets", &self.targets());
       ds.finish()
   }
 }
@@ -258837,23 +262298,24 @@ impl<'a> flatbuffers::Follow<'a> for InFeaturesMakeupPage<'a> {
 impl<'a> InFeaturesMakeupPage<'a> {
   pub const VT_FONSO: flatbuffers::VOffsetT = 4;
   pub const VT_PERSONA: flatbuffers::VOffsetT = 6;
-  pub const VT_COMPUTER: flatbuffers::VOffsetT = 8;
-  pub const VT_SUMMARY: flatbuffers::VOffsetT = 10;
-  pub const VT_FRAME: flatbuffers::VOffsetT = 12;
-  pub const VT_FRAME_SAME: flatbuffers::VOffsetT = 14;
-  pub const VT_ROWS: flatbuffers::VOffsetT = 16;
-  pub const VT_ROWS_SAME: flatbuffers::VOffsetT = 18;
-  pub const VT_TOOL: flatbuffers::VOffsetT = 20;
-  pub const VT_BAR: flatbuffers::VOffsetT = 22;
-  pub const VT_BAR_SAME: flatbuffers::VOffsetT = 24;
-  pub const VT_SHEET: flatbuffers::VOffsetT = 26;
-  pub const VT_SHEET_SAME: flatbuffers::VOffsetT = 28;
-  pub const VT_CANNOT_SIGN: flatbuffers::VOffsetT = 30;
-  pub const VT_RUNNING: flatbuffers::VOffsetT = 32;
-  pub const VT_RUNNING_SAME: flatbuffers::VOffsetT = 34;
-  pub const VT_OWNERS: flatbuffers::VOffsetT = 36;
-  pub const VT_OWNERS_SAME: flatbuffers::VOffsetT = 38;
-  pub const VT_DRAFT: flatbuffers::VOffsetT = 40;
+  pub const VT_PERSONA_CHANGE: flatbuffers::VOffsetT = 8;
+  pub const VT_COMPUTER: flatbuffers::VOffsetT = 10;
+  pub const VT_SUMMARY: flatbuffers::VOffsetT = 12;
+  pub const VT_FRAME: flatbuffers::VOffsetT = 14;
+  pub const VT_FRAME_SAME: flatbuffers::VOffsetT = 16;
+  pub const VT_ROWS: flatbuffers::VOffsetT = 18;
+  pub const VT_ROWS_SAME: flatbuffers::VOffsetT = 20;
+  pub const VT_TOOL: flatbuffers::VOffsetT = 22;
+  pub const VT_BAR: flatbuffers::VOffsetT = 24;
+  pub const VT_BAR_SAME: flatbuffers::VOffsetT = 26;
+  pub const VT_SHEET: flatbuffers::VOffsetT = 28;
+  pub const VT_SHEET_SAME: flatbuffers::VOffsetT = 30;
+  pub const VT_CANNOT_SIGN: flatbuffers::VOffsetT = 32;
+  pub const VT_RUNNING: flatbuffers::VOffsetT = 34;
+  pub const VT_RUNNING_SAME: flatbuffers::VOffsetT = 36;
+  pub const VT_OWNERS: flatbuffers::VOffsetT = 38;
+  pub const VT_OWNERS_SAME: flatbuffers::VOffsetT = 40;
+  pub const VT_DRAFT: flatbuffers::VOffsetT = 42;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -258876,6 +262338,7 @@ impl<'a> InFeaturesMakeupPage<'a> {
     if let Some(x) = args.frame { builder.add_frame(x); }
     if let Some(x) = args.summary { builder.add_summary(x); }
     if let Some(x) = args.computer { builder.add_computer(x); }
+    if let Some(x) = args.persona_change { builder.add_persona_change(x); }
     if let Some(x) = args.persona { builder.add_persona(x); }
     if let Some(x) = args.fonso { builder.add_fonso(x); }
     builder.add_owners_same(args.owners_same);
@@ -258901,6 +262364,13 @@ impl<'a> InFeaturesMakeupPage<'a> {
     // Created from valid Table for this object
     // which contains a valid value in this slot
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<PersonaInfo>>(InFeaturesMakeupPage::VT_PERSONA, None)}
+  }
+  #[inline]
+  pub fn persona_change(&self) -> Option<InMakeupPersonaChange<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMakeupPersonaChange>>(InFeaturesMakeupPage::VT_PERSONA_CHANGE, None)}
   }
   #[inline]
   pub fn computer(&self) -> Option<InFeaturesMadeOn<'a>> {
@@ -259032,6 +262502,7 @@ impl flatbuffers::Verifiable for InFeaturesMakeupPage<'_> {
     v.visit_table(pos)?
      .visit_field::<flatbuffers::ForwardsUOffset<InFeaturesWhom>>("fonso", Self::VT_FONSO, true)?
      .visit_field::<flatbuffers::ForwardsUOffset<PersonaInfo>>("persona", Self::VT_PERSONA, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMakeupPersonaChange>>("persona_change", Self::VT_PERSONA_CHANGE, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InFeaturesMadeOn>>("computer", Self::VT_COMPUTER, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InMakeupSummary>>("summary", Self::VT_SUMMARY, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InMakeupFrame>>("frame", Self::VT_FRAME, false)?
@@ -259056,6 +262527,7 @@ impl flatbuffers::Verifiable for InFeaturesMakeupPage<'_> {
 pub struct InFeaturesMakeupPageArgs<'a> {
     pub fonso: Option<flatbuffers::WIPOffset<InFeaturesWhom<'a>>>,
     pub persona: Option<flatbuffers::WIPOffset<PersonaInfo<'a>>>,
+    pub persona_change: Option<flatbuffers::WIPOffset<InMakeupPersonaChange<'a>>>,
     pub computer: Option<flatbuffers::WIPOffset<InFeaturesMadeOn<'a>>>,
     pub summary: Option<flatbuffers::WIPOffset<InMakeupSummary<'a>>>,
     pub frame: Option<flatbuffers::WIPOffset<InMakeupFrame<'a>>>,
@@ -259080,6 +262552,7 @@ impl<'a> Default for InFeaturesMakeupPageArgs<'a> {
     InFeaturesMakeupPageArgs {
       fonso: None, // required field
       persona: None,
+      persona_change: None,
       computer: None,
       summary: None,
       frame: None,
@@ -259113,6 +262586,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InFeaturesMakeupPageBuilder<'a,
   #[inline]
   pub fn add_persona(&mut self, persona: flatbuffers::WIPOffset<PersonaInfo<'b >>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<PersonaInfo>>(InFeaturesMakeupPage::VT_PERSONA, persona);
+  }
+  #[inline]
+  pub fn add_persona_change(&mut self, persona_change: flatbuffers::WIPOffset<InMakeupPersonaChange<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMakeupPersonaChange>>(InFeaturesMakeupPage::VT_PERSONA_CHANGE, persona_change);
   }
   #[inline]
   pub fn add_computer(&mut self, computer: flatbuffers::WIPOffset<InFeaturesMadeOn<'b >>) {
@@ -259203,6 +262680,7 @@ impl core::fmt::Debug for InFeaturesMakeupPage<'_> {
     let mut ds = f.debug_struct("InFeaturesMakeupPage");
       ds.field("fonso", &self.fonso());
       ds.field("persona", &self.persona());
+      ds.field("persona_change", &self.persona_change());
       ds.field("computer", &self.computer());
       ds.field("summary", &self.summary());
       ds.field("frame", &self.frame());
@@ -259353,6 +262831,137 @@ impl core::fmt::Debug for InFeaturesWhom<'_> {
       ds.field("id", &self.id());
       ds.field("name", &self.name());
       ds.field("face", &self.face());
+      ds.finish()
+  }
+}
+pub enum InMakeupPersonaChangeOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InMakeupPersonaChange<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InMakeupPersonaChange<'a> {
+  type Inner = InMakeupPersonaChange<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InMakeupPersonaChange<'a> {
+  pub const VT_VARIANT: flatbuffers::VOffsetT = 4;
+  pub const VT_CURRENT: flatbuffers::VOffsetT = 6;
+  pub const VT_NEXT: flatbuffers::VOffsetT = 8;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InMakeupPersonaChange { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InMakeupPersonaChangeArgs<'args>
+  ) -> flatbuffers::WIPOffset<InMakeupPersonaChange<'bldr>> {
+    let mut builder = InMakeupPersonaChangeBuilder::new(_fbb);
+    if let Some(x) = args.next { builder.add_next(x); }
+    if let Some(x) = args.current { builder.add_current(x); }
+    builder.add_variant(args.variant);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn variant(&self) -> InMakeupPersonaChangeVariant {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InMakeupPersonaChangeVariant>(InMakeupPersonaChange::VT_VARIANT, Some(InMakeupPersonaChangeVariant::Named)).unwrap()}
+  }
+  #[inline]
+  pub fn current(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InMakeupPersonaChange::VT_CURRENT, None)}
+  }
+  #[inline]
+  pub fn next(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InMakeupPersonaChange::VT_NEXT, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InMakeupPersonaChange<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<InMakeupPersonaChangeVariant>("variant", Self::VT_VARIANT, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("current", Self::VT_CURRENT, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("next", Self::VT_NEXT, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InMakeupPersonaChangeArgs<'a> {
+    pub variant: InMakeupPersonaChangeVariant,
+    pub current: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub next: Option<flatbuffers::WIPOffset<&'a str>>,
+}
+impl<'a> Default for InMakeupPersonaChangeArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InMakeupPersonaChangeArgs {
+      variant: InMakeupPersonaChangeVariant::Named,
+      current: None,
+      next: None,
+    }
+  }
+}
+
+pub struct InMakeupPersonaChangeBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InMakeupPersonaChangeBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_variant(&mut self, variant: InMakeupPersonaChangeVariant) {
+    self.fbb_.push_slot::<InMakeupPersonaChangeVariant>(InMakeupPersonaChange::VT_VARIANT, variant, InMakeupPersonaChangeVariant::Named);
+  }
+  #[inline]
+  pub fn add_current(&mut self, current: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMakeupPersonaChange::VT_CURRENT, current);
+  }
+  #[inline]
+  pub fn add_next(&mut self, next: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMakeupPersonaChange::VT_NEXT, next);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InMakeupPersonaChangeBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InMakeupPersonaChangeBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InMakeupPersonaChange<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InMakeupPersonaChange<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InMakeupPersonaChange");
+      ds.field("variant", &self.variant());
+      ds.field("current", &self.current());
+      ds.field("next", &self.next());
       ds.finish()
   }
 }
@@ -300737,6 +304346,7 @@ impl<'a> InConnectionsUseRow<'a> {
   pub const VT_AT: flatbuffers::VOffsetT = 12;
   pub const VT_VERDICT: flatbuffers::VOffsetT = 14;
   pub const VT_BECAUSE: flatbuffers::VOffsetT = 16;
+  pub const VT_REASON: flatbuffers::VOffsetT = 18;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -300750,6 +304360,7 @@ impl<'a> InConnectionsUseRow<'a> {
     let mut builder = InConnectionsUseRowBuilder::new(_fbb);
     builder.add_at(args.at);
     builder.add_id(args.id);
+    if let Some(x) = args.reason { builder.add_reason(x); }
     if let Some(x) = args.who { builder.add_who(x); }
     if let Some(x) = args.reached { builder.add_reached(x); }
     if let Some(x) = args.action { builder.add_action(x); }
@@ -300808,6 +304419,13 @@ impl<'a> InConnectionsUseRow<'a> {
     // which contains a valid value in this slot
     unsafe { self._tab.get::<InConnectionsRefusedBecause>(InConnectionsUseRow::VT_BECAUSE, None)}
   }
+  #[inline]
+  pub fn reason(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InConnectionsUseRow::VT_REASON, None)}
+  }
 }
 
 impl flatbuffers::Verifiable for InConnectionsUseRow<'_> {
@@ -300824,6 +304442,7 @@ impl flatbuffers::Verifiable for InConnectionsUseRow<'_> {
      .visit_field::<i64>("at", Self::VT_AT, false)?
      .visit_field::<InConnectionsVerdict>("verdict", Self::VT_VERDICT, false)?
      .visit_field::<InConnectionsRefusedBecause>("because", Self::VT_BECAUSE, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("reason", Self::VT_REASON, false)?
      .finish();
     Ok(())
   }
@@ -300836,6 +304455,7 @@ pub struct InConnectionsUseRowArgs<'a> {
     pub at: i64,
     pub verdict: InConnectionsVerdict,
     pub because: Option<InConnectionsRefusedBecause>,
+    pub reason: Option<flatbuffers::WIPOffset<&'a str>>,
 }
 impl<'a> Default for InConnectionsUseRowArgs<'a> {
   #[inline]
@@ -300848,6 +304468,7 @@ impl<'a> Default for InConnectionsUseRowArgs<'a> {
       at: 0,
       verdict: InConnectionsVerdict::Allowed,
       because: None,
+      reason: None,
     }
   }
 }
@@ -300886,6 +304507,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InConnectionsUseRowBuilder<'a, 
     self.fbb_.push_slot_always::<InConnectionsRefusedBecause>(InConnectionsUseRow::VT_BECAUSE, because);
   }
   #[inline]
+  pub fn add_reason(&mut self, reason: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InConnectionsUseRow::VT_REASON, reason);
+  }
+  #[inline]
   pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InConnectionsUseRowBuilder<'a, 'b, A> {
     let start = _fbb.start_table();
     InConnectionsUseRowBuilder {
@@ -300913,6 +304538,7 @@ impl core::fmt::Debug for InConnectionsUseRow<'_> {
       ds.field("at", &self.at());
       ds.field("verdict", &self.verdict());
       ds.field("because", &self.because());
+      ds.field("reason", &self.reason());
       ds.finish()
   }
 }
@@ -318493,6 +322119,7 @@ impl<'a> Kind<'a> {
   pub const VT_FEATURE_WHAT: flatbuffers::VOffsetT = 84;
   pub const VT_QUESTION: flatbuffers::VOffsetT = 86;
   pub const VT_ANSWER: flatbuffers::VOffsetT = 88;
+  pub const VT_LAYOUT: flatbuffers::VOffsetT = 90;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -318510,6 +322137,7 @@ impl<'a> Kind<'a> {
     builder.add_on_record_page(args.on_record_page);
     builder.add_command(args.command);
     builder.add_on_page_page(args.on_page_page);
+    if let Some(x) = args.layout { builder.add_layout(x); }
     if let Some(x) = args.answer { builder.add_answer(x); }
     if let Some(x) = args.feature_what { builder.add_feature_what(x); }
     if let Some(x) = args.joining_what { builder.add_joining_what(x); }
@@ -318852,6 +322480,13 @@ impl<'a> Kind<'a> {
     // which contains a valid value in this slot
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<Answer>>(Kind::VT_ANSWER, None)}
   }
+  #[inline]
+  pub fn layout(&self) -> Option<Layout<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<Layout>>(Kind::VT_LAYOUT, None)}
+  }
 }
 
 impl flatbuffers::Verifiable for Kind<'_> {
@@ -318904,6 +322539,7 @@ impl flatbuffers::Verifiable for Kind<'_> {
      .visit_field::<flatbuffers::ForwardsUOffset<OnFeature>>("feature_what", Self::VT_FEATURE_WHAT, false)?
      .visit_field::<u64>("question", Self::VT_QUESTION, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<Answer>>("answer", Self::VT_ANSWER, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<Layout>>("layout", Self::VT_LAYOUT, false)?
      .finish();
     Ok(())
   }
@@ -318952,6 +322588,7 @@ pub struct KindArgs<'a> {
     pub feature_what: Option<flatbuffers::WIPOffset<OnFeature<'a>>>,
     pub question: u64,
     pub answer: Option<flatbuffers::WIPOffset<Answer<'a>>>,
+    pub layout: Option<flatbuffers::WIPOffset<Layout<'a>>>,
 }
 impl<'a> Default for KindArgs<'a> {
   #[inline]
@@ -319000,6 +322637,7 @@ impl<'a> Default for KindArgs<'a> {
       feature_what: None,
       question: 0,
       answer: None,
+      layout: None,
     }
   }
 }
@@ -319182,6 +322820,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> KindBuilder<'a, 'b, A> {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<Answer>>(Kind::VT_ANSWER, answer);
   }
   #[inline]
+  pub fn add_layout(&mut self, layout: flatbuffers::WIPOffset<Layout<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<Layout>>(Kind::VT_LAYOUT, layout);
+  }
+  #[inline]
   pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> KindBuilder<'a, 'b, A> {
     let start = _fbb.start_table();
     KindBuilder {
@@ -319242,6 +322884,7 @@ impl core::fmt::Debug for Kind<'_> {
       ds.field("feature_what", &self.feature_what());
       ds.field("question", &self.question());
       ds.field("answer", &self.answer());
+      ds.field("layout", &self.layout());
       ds.finish()
   }
 }
@@ -319798,13 +323441,15 @@ impl<'a> OnApproval<'a> {
   pub const VT_VARIANT: flatbuffers::VOffsetT = 4;
   pub const VT_TAP: flatbuffers::VOffsetT = 6;
   pub const VT_VERSION: flatbuffers::VOffsetT = 8;
-  pub const VT_SECTION: flatbuffers::VOffsetT = 10;
-  pub const VT_THING: flatbuffers::VOffsetT = 12;
-  pub const VT_ON: flatbuffers::VOffsetT = 14;
-  pub const VT_ALLOW: flatbuffers::VOffsetT = 16;
-  pub const VT_LENGTH: flatbuffers::VOffsetT = 18;
-  pub const VT_TEXT: flatbuffers::VOffsetT = 20;
-  pub const VT_ROWS: flatbuffers::VOffsetT = 22;
+  pub const VT_BYTES: flatbuffers::VOffsetT = 10;
+  pub const VT_TYPED: flatbuffers::VOffsetT = 12;
+  pub const VT_SECTION: flatbuffers::VOffsetT = 14;
+  pub const VT_THING: flatbuffers::VOffsetT = 16;
+  pub const VT_ON: flatbuffers::VOffsetT = 18;
+  pub const VT_ALLOW: flatbuffers::VOffsetT = 20;
+  pub const VT_LENGTH: flatbuffers::VOffsetT = 22;
+  pub const VT_TEXT: flatbuffers::VOffsetT = 24;
+  pub const VT_ROWS: flatbuffers::VOffsetT = 26;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -319818,11 +323463,13 @@ impl<'a> OnApproval<'a> {
     let mut builder = OnApprovalBuilder::new(_fbb);
     builder.add_rows(args.rows);
     builder.add_text(args.text);
+    builder.add_bytes(args.bytes);
     builder.add_version(args.version);
     if let Some(x) = args.length { builder.add_length(x); }
     if let Some(x) = args.allow { builder.add_allow(x); }
     if let Some(x) = args.thing { builder.add_thing(x); }
     if let Some(x) = args.section { builder.add_section(x); }
+    if let Some(x) = args.typed { builder.add_typed(x); }
     if let Some(x) = args.tap { builder.add_tap(x); }
     builder.add_on(args.on);
     builder.add_variant(args.variant);
@@ -319850,6 +323497,20 @@ impl<'a> OnApproval<'a> {
     // Created from valid Table for this object
     // which contains a valid value in this slot
     unsafe { self._tab.get::<u64>(OnApproval::VT_VERSION, Some(0)).unwrap()}
+  }
+  #[inline]
+  pub fn bytes(&self) -> u64 {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<u64>(OnApproval::VT_BYTES, Some(0)).unwrap()}
+  }
+  #[inline]
+  pub fn typed(&self) -> Option<flatbuffers::Vector<'a, u8>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, u8>>>(OnApproval::VT_TYPED, None)}
   }
   #[inline]
   pub fn section(&self) -> Option<&'a str> {
@@ -319912,6 +323573,8 @@ impl flatbuffers::Verifiable for OnApproval<'_> {
      .visit_field::<OnApprovalVariant>("variant", Self::VT_VARIANT, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalTap>>("tap", Self::VT_TAP, false)?
      .visit_field::<u64>("version", Self::VT_VERSION, false)?
+     .visit_field::<u64>("bytes", Self::VT_BYTES, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, u8>>>("typed", Self::VT_TYPED, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("section", Self::VT_SECTION, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("thing", Self::VT_THING, false)?
      .visit_field::<bool>("on", Self::VT_ON, false)?
@@ -319927,6 +323590,8 @@ pub struct OnApprovalArgs<'a> {
     pub variant: OnApprovalVariant,
     pub tap: Option<flatbuffers::WIPOffset<InApprovalTap<'a>>>,
     pub version: u64,
+    pub bytes: u64,
+    pub typed: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, u8>>>,
     pub section: Option<flatbuffers::WIPOffset<&'a str>>,
     pub thing: Option<flatbuffers::WIPOffset<&'a str>>,
     pub on: bool,
@@ -319942,6 +323607,8 @@ impl<'a> Default for OnApprovalArgs<'a> {
       variant: OnApprovalVariant::Tap,
       tap: None,
       version: 0,
+      bytes: 0,
+      typed: None,
       section: None,
       thing: None,
       on: false,
@@ -319969,6 +323636,14 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> OnApprovalBuilder<'a, 'b, A> {
   #[inline]
   pub fn add_version(&mut self, version: u64) {
     self.fbb_.push_slot::<u64>(OnApproval::VT_VERSION, version, 0);
+  }
+  #[inline]
+  pub fn add_bytes(&mut self, bytes: u64) {
+    self.fbb_.push_slot::<u64>(OnApproval::VT_BYTES, bytes, 0);
+  }
+  #[inline]
+  pub fn add_typed(&mut self, typed: flatbuffers::WIPOffset<flatbuffers::Vector<'b , u8>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(OnApproval::VT_TYPED, typed);
   }
   #[inline]
   pub fn add_section(&mut self, section: flatbuffers::WIPOffset<&'b  str>) {
@@ -320019,6 +323694,8 @@ impl core::fmt::Debug for OnApproval<'_> {
       ds.field("variant", &self.variant());
       ds.field("tap", &self.tap());
       ds.field("version", &self.version());
+      ds.field("bytes", &self.bytes());
+      ds.field("typed", &self.typed());
       ds.field("section", &self.section());
       ds.field("thing", &self.thing());
       ds.field("on", &self.on());
@@ -336369,6 +340046,120 @@ impl core::fmt::Debug for PasskeyGave<'_> {
     let mut ds = f.debug_struct("PasskeyGave");
       ds.field("variant", &self.variant());
       ds.field("bytes", &self.bytes());
+      ds.finish()
+  }
+}
+pub enum LayoutOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct Layout<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for Layout<'a> {
+  type Inner = Layout<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> Layout<'a> {
+  pub const VT_VARIANT: flatbuffers::VOffsetT = 4;
+  pub const VT_AT_CHAT: flatbuffers::VOffsetT = 6;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    Layout { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args LayoutArgs
+  ) -> flatbuffers::WIPOffset<Layout<'bldr>> {
+    let mut builder = LayoutBuilder::new(_fbb);
+    builder.add_at_chat(args.at_chat);
+    builder.add_variant(args.variant);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn variant(&self) -> LayoutVariant {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<LayoutVariant>(Layout::VT_VARIANT, Some(LayoutVariant::One)).unwrap()}
+  }
+  #[inline]
+  pub fn at_chat(&self) -> bool {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(Layout::VT_AT_CHAT, Some(false)).unwrap()}
+  }
+}
+
+impl flatbuffers::Verifiable for Layout<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<LayoutVariant>("variant", Self::VT_VARIANT, false)?
+     .visit_field::<bool>("at_chat", Self::VT_AT_CHAT, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct LayoutArgs {
+    pub variant: LayoutVariant,
+    pub at_chat: bool,
+}
+impl<'a> Default for LayoutArgs {
+  #[inline]
+  fn default() -> Self {
+    LayoutArgs {
+      variant: LayoutVariant::One,
+      at_chat: false,
+    }
+  }
+}
+
+pub struct LayoutBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> LayoutBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_variant(&mut self, variant: LayoutVariant) {
+    self.fbb_.push_slot::<LayoutVariant>(Layout::VT_VARIANT, variant, LayoutVariant::One);
+  }
+  #[inline]
+  pub fn add_at_chat(&mut self, at_chat: bool) {
+    self.fbb_.push_slot::<bool>(Layout::VT_AT_CHAT, at_chat, false);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> LayoutBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    LayoutBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<Layout<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for Layout<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("Layout");
+      ds.field("variant", &self.variant());
+      ds.field("at_chat", &self.at_chat());
       ds.finish()
   }
 }

@@ -21,7 +21,7 @@ use crate::{
     details::{DetailsPage, Histories, HistoryAsk},
     disk::Pace,
     faces::{Face, FaceIn, Faces, Portraits, Portrayed},
-    facts::Facts,
+    facts::{self, Facts},
     filter::{Filter, FilterFacts, FilterNews, FilterRow, FilterValue},
     fonso::{FonsoPage, Phone},
     home::{self, HomeFacts, HomeRow},
@@ -223,8 +223,13 @@ impl Views {
         let leaving = input == Input::Leaving;
         let mut effect = self.take_in(input, now, &mut output);
         if !self.clock.holds(now.real) {
-            for (said, merge) in self.said.iter().zip(&mut self.known.computers) {
-                effect.merge |= said.show_approvals(merge, now.real);
+            for merge in &mut self.known.computers {
+                // A ticking clock can change whether a row counts, not what the card safely says.
+                for approval in merge.approvals.iter_mut().flatten() {
+                    let counts = !facts::has_ended(&approval.carry, now.real);
+                    effect.merge |= approval.counts != counts;
+                    approval.counts = counts;
+                }
             }
             effect.pages = true;
         }

@@ -24,8 +24,6 @@ mod programs;
 mod project;
 mod quotas;
 mod reach;
-#[path = "../../../phone-signed/tests/computer/mod.rs"]
-mod records;
 mod recovery;
 #[allow(dead_code, reason = "only its vaults and its passkeys are needed here")]
 #[path = "../../../phone-recovery/tests/behaviour/support.rs"]
@@ -38,3 +36,5 @@ mod signins;
 mod small;
 mod threads;
 mod verify;
+
+use phone_signed_fakes::computer as records;

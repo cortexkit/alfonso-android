@@ -365,7 +365,10 @@ impl Doing {
         match fact {
             Fact::Paired(paired) => self.are_paired(paired, now),
             Fact::SessionUp(number) => self.session_is_there(number, now),
-            Fact::SessionDown(number) => self.session_is_gone(number, now),
+            Fact::SessionDown(number) => {
+                self.approval_app_proof(number, phone_approval::AppProof::NotKnown, now);
+                self.session_is_gone(number, now);
+            }
             Fact::WereFound(number, is_known) => self.were_found(number, is_known),
             Fact::Carries(number, carries) => {
                 if let Some(key) = self.key_of(number) {
@@ -382,6 +385,7 @@ impl Doing {
             }
             Fact::Came(computer, card) => self.card_came(&computer, card, now),
             Fact::Proved(number, is_proven) => self.proof_is(number, is_proven, now),
+            Fact::AppProof(number, proof) => self.approval_app_proof(number, proof, now),
             Fact::OffersOthers(number) => self.offers_others(number, now),
             Fact::TimeIs {
                 number,
@@ -492,6 +496,7 @@ impl Doing {
             }
             is_one_gone = true;
             self.has_no_session(*number);
+            self.forget_approval_app_proof(key);
             self.updating.retain(|its| its != number);
             self.signs_nothing_for(*number);
             let gone = phone_changes::Event::Unpaired(ComputerId(*number));

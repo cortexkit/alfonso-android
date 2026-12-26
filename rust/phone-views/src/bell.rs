@@ -57,7 +57,7 @@ pub struct NeedsRow {
     pub words: Words,
     /// Whoever asks stands still until it's answered.
     pub stops: bool,
-    /// The answer can hardly be taken back, or a wrong one does damage. Always `false` for [`Words::Signed`], because
+    /// The answer can hardly be taken back, or a wrong one does damage. Always `false` for a signed approval, because
     /// the warning stands outside of the signed text.
     pub hard_to_undo: bool,
     /// What the draft is called that comes with an approval. The draft itself is never in a row.
@@ -218,7 +218,10 @@ pub(crate) fn rows(
         .collect();
     rows.sort_by_cached_key(|row| place_in_order(row, order));
     let mut approvals: Vec<NeedsRow> = (merged.approvals.iter())
-        .map(|row| approval(row, asker(row.fonso.as_ref()), computers, real))
+        .map(|row| {
+            let shown = row.fonso.as_ref().filter(|_| row.carry.shows_fonso);
+            approval(row, asker(shown), computers, real)
+        })
         .collect();
     approvals.sort_by_cached_key(|row| place_in_order(row, order));
     rows.append(&mut approvals);

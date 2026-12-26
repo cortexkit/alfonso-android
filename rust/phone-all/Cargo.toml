@@ -28,7 +28,7 @@ phone-quotas = { path = "../phone-quotas" }
 phone-run = { path = "../phone-run" }
 phone-secrets = { path = "../phone-secrets" }
 # For the statement of a delete, which the vault makes and the person signs.
-phone-signed = { path = "../phone-signed" }
+phone-signed.workspace = true
 phone-signins = { path = "../phone-signins" }
 phone-setup = { path = "../phone-setup" }
 phone-shells = { path = "../phone-shells" }
@@ -56,6 +56,8 @@ serde_json = { workspace = true, features = ["raw_value"] }
 sha2 = "0.10"
 
 [dev-dependencies]
+# The computer that prepares and takes signed permissions, and the recorded cards.
+phone-signed-fakes.workspace = true
 # These two and sha2 stand for the key of the phone in the tests of phone-verify, and the versions are the ones there.
 base64 = "0.22"
 p256 = { version = "0.13", default-features = false, features = ["ecdsa", "std"] }

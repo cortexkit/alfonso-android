@@ -97,8 +97,8 @@ pub use events::{Call, Came, CardId, End, Event, InstallId, Millis, Offers, Orde
 pub use machine::Programs;
 pub use names::Program;
 pub use show::{
-    Bar, Broken, Button, Card, FailedWhy, InstallKind, Line, ModelsWhy, Needs, NoInstall, OpenWith,
-    Page, PageId, ProgramStatus, Refusal, Says, Sheet, TheirWords,
+    Bar, Broken, Button, Card, DownloadConnection, FailedWhy, InstallKind, Line, ModelsWhy, Needs,
+    NoInstall, OpenWith, Page, PageId, ProgramStatus, Refusal, Says, Sheet, TheirWords,
 };
 pub use wire::Unexpected;
 

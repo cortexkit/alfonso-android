@@ -1,0 +1,19 @@
+button “Menu”  14,38 44x44
+button “Search”  204,38 48x44
+button “Needs you”, 3  252,38 48x44
+button “Chat detail”  300,38 48x44
+button “Juniper, Voice call, Juniper”  70.7,38 122.7x44
+    84.7,48.3 68.7x23.7 Juniper
+button “Asked Tally, Which printer is open on Monday?”  16,88 328x75.3
+    31,72.3 274x79 in 2 lines Which printer is open on Monday?
+button “Juniper, What should the first page of the handout show?, The page has room for one picture only.”  16,175.3 328x254.3
+    53,186.3 85.3x34.7 Juniper
+    30,225 300x114 in 3 lines What should the first page of the handout show?
+    30,343 300x74.7 in 2 lines The page has room for one picture only.
+button “Asks you, What should the first page of the handout show?, Waiting for your answer”  16,441.7 328x256
+    30,454.7 103x35.3 Asks you
+    30,495 300x118.3 in 3 lines What should the first page of the handout show?
+    30,618.3 277x67.3 in 2 lines Waiting for your answer
+button “More for Juniper”  12,746 44x44
+field “Message Juniper, ”  64,729.7 284x60.3
+    64,729.7 200x40.3 

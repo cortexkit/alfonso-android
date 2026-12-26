@@ -38,7 +38,12 @@ fun ProgramSheet(sheet: Sheet, words: ProgramWords, presses: (Button) -> Unit, o
 ) {
     val page = sheet.page
     Column(Modifier.padding(start = 22.dp, end = 22.dp, bottom = 16.dp), Arrangement.spacedBy(10.dp)) {
-        if (page is Page.Runs) page.bar.part()?.let { Meter(it, Tone.Ink) }
+        val progress = when (page) {
+            is Page.Runs -> page.bar
+            is Page.SwitchedOff -> page.progress
+            else -> null
+        }
+        progress?.part()?.let { Meter(it, Tone.Ink) }
         for (sentence in words.text(sheet)) Paragraph(say(sentence))
         words.reason(sheet)?.let { Paragraph(say(it), io.cortexkit.alfonso.ui.Letters.Small) }
         val terms = words.termsApply(sheet.program)

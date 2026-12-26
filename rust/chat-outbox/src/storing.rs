@@ -86,6 +86,7 @@ impl Outbox {
                 && live.trying == Trying::Writing(None)
             {
                 live.trying = Trying::Writing(Some(number));
+                live.prepared_age = Some(live.age(self.turn.now));
             }
             if let Stand::Live(live) = &mut held.stand
                 && let Step::Taken(taken) = &mut live.step
@@ -99,7 +100,8 @@ impl Outbox {
             let words = hands_back.map(|open| (open.undo.to.clone(), open.undo.text.clone()));
             // Then its files belong to that message, which begins in the same write.
             let goes_on = held.command.as_ref().is_some_and(|open| open.new_id != id);
-            changes.push(match (record::write(&held.stand), words, &held.begins) {
+            let record = record::write(&held.stand, self.turn.now);
+            changes.push(match (record, words, &held.begins) {
                 (None, ..) => Change::Forget { id },
                 (Some(record), Some((to, text)), _) => Change::HandBack {
                     id,
@@ -291,6 +293,8 @@ impl Outbox {
             && live.trying == Trying::Writing(Some(number))
         {
             live.trying = Trying::Rest;
+            live.immediate = false;
+            live.prepared_age = None;
             if let Some(waiting) = live.waiting_mut() {
                 waiting.left = None;
             }
@@ -321,11 +325,14 @@ impl Outbox {
             && !self.world.is_refused_by(&live.to, &door)
             && self.world.needs_agreement(live).is_none();
         if is_here && is_the_door && !is_over {
-            tries::ask(id, live, &door, &mut self.turn);
+            let wakes = self.world.wakes_sleeping.contains(door.computer());
+            tries::ask(id, live, &door, wakes, &mut self.turn);
             return;
         }
         // While it was being written, the Fonso has moved or the computer has gone. Nothing has left.
         live.trying = Trying::Rest;
+        live.immediate = false;
+        live.prepared_age = None;
         if let Some(waiting) = live.waiting_mut() {
             waiting.left = None;
         }

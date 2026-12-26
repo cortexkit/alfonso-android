@@ -33,12 +33,20 @@ sealed interface Filling {
     @ConsistentCopyVisibility
     data class Quoted internal constructor(val text: String) : Filling
 
+    /** A complete sentence supplied by the computer. It stands on its own, without quotation marks. */
+    @ConsistentCopyVisibility
+    data class Reported internal constructor(val text: String) : Filling
+
     /**
      * Somebody else's own words that can't be taken for something that the app says, so they need no quotation marks. Only [plainOrMarked] and
      * [plainAddressOrMarked] make one of a text that comes from elsewhere.
      */
     @ConsistentCopyVisibility
     data class Plain internal constructor(val text: String) : Filling
+
+    /** A folder shown as an address, not quoted as part of the surrounding sentence. */
+    @ConsistentCopyVisibility
+    data class Folder internal constructor(val text: String) : Filling
 
     /** A whole number. */
     data class Number(val number: Long) : Filling
@@ -87,7 +95,7 @@ internal fun words(resource: Int, vararg with: Filling) = Filling.Words(say(reso
 internal fun number(number: Long) = Filling.Number(number)
 
 /** A finished line from the computer, kept on one line so it can't change the layout of the words around it. */
-internal fun reported(text: String?): Sentence? = nameOf(text)?.let { say(R.string.name_alone, it) }
+internal fun reported(text: String?): Sentence? = visible(text)?.let { say(R.string.name_alone, Filling.Reported(it)) }
 
 /** Two short sentences in one line, as in "Connected · 2 Fonsos". */
 fun Sentence.then(next: Sentence?): Sentence =
@@ -100,6 +108,14 @@ fun Sentence.then(next: Sentence?): Sentence =
  * of writing would turn everything behind it, too. So they are taken out.
  */
 internal fun nameOf(text: String?): Filling.Name? = visible(text)?.let(Filling::Name)
+
+/** A vault reported by another member may not have a name, but it still has to be distinguishable. */
+internal fun memberName(member: io.cortexkit.alfonso.bridge.MemberComputer?): Filling =
+    nameOf(member?.name) ?: member?.id?.removePrefix("fed-computer:")?.takeLast(8)?.let(::nameOf)?.let {
+        words(R.string.another_computer_with_id, it)
+    } ?: words(R.string.another_computer)
+
+internal fun folderOf(text: String?): Filling.Folder? = visible(text)?.let(Filling::Folder)
 
 /** Somebody's own words for a place between quotation marks, or null when nothing of them can be seen. */
 internal fun quoted(text: String?): Filling.Quoted? = visible(text)?.let(Filling::Quoted)
@@ -170,7 +186,9 @@ abstract class Texts {
     private fun write(filling: Filling): String = when (filling) {
         is Filling.Name -> apart(filling.text)
         is Filling.Quoted -> apart(filling.text)
+        is Filling.Reported -> apart(filling.text)
         is Filling.Plain -> filling.text
+        is Filling.Folder -> apart(filling.text)
         is Filling.Number -> filling.number.toString()
         is Filling.Decimal -> decimal(filling.number)
         is Filling.Amount -> amount(filling.amount)

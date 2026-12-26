@@ -764,8 +764,56 @@ enum DockFilter : ubyte {
 
 enum WordsVariant : ubyte {
   Text,
-  Signed,
+  Approval,
   Missing,
+}
+
+enum InApprovalGlanceLineVariant : ubyte {
+  Question,
+  Sandbox,
+  Spending,
+  Media,
+  Permission,
+  Secret,
+  Settings,
+  Install,
+  VaultAccess,
+  RecoveryFile,
+  Unreadable,
+}
+
+enum InApprovalMediaKind : ubyte {
+  Image,
+  Video,
+  Speech,
+  Transcription,
+  Music,
+}
+
+enum InSignedDecision : ubyte {
+  Install,
+  Use,
+  InstallAndUse,
+  KeepExisting,
+}
+
+enum InApprovalSecretGlanceVariant : ubyte {
+  Use,
+  Login,
+  Sudo,
+  Ssh,
+}
+
+enum InSignedWhoVariant : ubyte {
+  Plugin,
+  Module,
+}
+
+enum InApprovalGlanceAskerVariant : ubyte {
+  Person,
+  Issuer,
+  Computer,
+  ApprovalNeeded,
 }
 
 enum BellOrder : ubyte {
@@ -1061,6 +1109,7 @@ enum InOutboxWhyVariant : ubyte {
   Paused,
   NoAccount,
   NoProgram,
+  ProgramSwitchedOff,
   NoFolder,
   NotRestored,
   NotBackedUp,
@@ -1547,6 +1596,25 @@ enum InApprovalKindVariant : ubyte {
   Other,
 }
 
+enum InApprovalPartVariant : ubyte {
+  Words,
+  Code,
+  Lookalike,
+}
+
+enum InApprovalChangeVariant : ubyte {
+  Changed,
+  Added,
+  Removed,
+  Other,
+}
+
+enum InApprovalFieldState : ubyte {
+  Empty,
+  Ready,
+  TooLong,
+}
+
 enum InApprovalEndVariant : ubyte {
   Never,
   At,
@@ -1564,13 +1632,6 @@ enum InApprovalTicksAllowVariant : ubyte {
   These,
   NotRead,
   CannotBeSigned,
-}
-
-enum InSignedDecision : ubyte {
-  Install,
-  Use,
-  InstallAndUse,
-  KeepExisting,
 }
 
 enum InSignedHolderVariant : ubyte {
@@ -1681,6 +1742,7 @@ enum InApprovalOnlyDecline : ubyte {
   Input,
   NoDecline,
   NoComputerName,
+  AppNotProven,
 }
 
 enum InSignedFactsVariant : ubyte {
@@ -1808,11 +1870,6 @@ enum InSignedPartVariant : ubyte {
   Other,
 }
 
-enum InSignedWhoVariant : ubyte {
-  Plugin,
-  Module,
-}
-
 enum InSignedVaultChangeVariant : ubyte {
   TakesIn,
   Gives,
@@ -1826,11 +1883,6 @@ enum InSignedVaultEntriesVariant : ubyte {
 enum InSignedVaultRight : ubyte {
   Read,
   List,
-}
-
-enum InApprovalPartVariant : ubyte {
-  Words,
-  Code,
 }
 
 enum InApprovalStaysOffVariant : ubyte {
@@ -1865,10 +1917,12 @@ enum InSignedNothingOn : ubyte {
 
 enum InApprovalLineVariant : ubyte {
   Changed,
+  ChoicesGone,
   Replaced,
   TextChanged,
   WrongChoices,
   NothingApproved,
+  ConfirmationNowNeeded,
   NoCheck,
   NotOffered,
   PhoneNotAccepted,
@@ -3413,6 +3467,7 @@ enum InProgramsProgramVariant : ubyte {
 }
 
 enum InProgramsSaysVariant : ubyte {
+  SwitchedOff,
   Missing,
   Found,
   Broken,
@@ -3428,13 +3483,25 @@ enum InProgramsBarVariant : ubyte {
   Checking,
 }
 
-enum InProgramsFailedWhy : ubyte {
+enum InProgramsFailedWhyVariant : ubyte {
   Download,
+  Connection,
+  TookTooLong,
+  Message,
   WrongFile,
   DiskFull,
   UnsafePath,
   Internal,
   Other,
+}
+
+enum InProgramsDownloadConnection : ubyte {
+  ProxyUnreachable,
+  ProxyRefused,
+  ProxyWantsSignIn,
+  TlsUntrusted,
+  TlsExpired,
+  TlsWrongHost,
 }
 
 enum InProgramsInstallKindVariant : ubyte {
@@ -3461,6 +3528,7 @@ enum InProgramsNoInstallVariant : ubyte {
 }
 
 enum InProgramsPageVariant : ubyte {
+  SwitchedOff,
   Looking,
   NotReached,
   Asks,
@@ -3478,6 +3546,10 @@ enum InProgramsRefusalVariant : ubyte {
   NoList,
   NotListed,
   Busy,
+  AlreadyAsking,
+  TooManyQuestions,
+  NobodyAnswered,
+  Message,
   UpdateRequired,
   UnsupportedPlatform,
   NamedInSettings,
@@ -3738,6 +3810,7 @@ enum InSigninsGroupKind : ubyte {
 }
 
 enum InSigninsStandingVariant : ubyte {
+  Moving,
   Works,
   SignedOut,
   Condition,
@@ -3985,6 +4058,7 @@ enum InSecretsPlaceVariant : ubyte {
 enum InSecretsBrokenVariant : ubyte {
   CantRead,
   AddressRefused,
+  OtherComputer,
   Because,
 }
 
@@ -5400,6 +5474,12 @@ enum InProjectRefusal : ubyte {
   Other,
 }
 
+enum InMakeupPersonaChangeVariant : ubyte {
+  Named,
+  Unnamed,
+  Version,
+}
+
 enum InMakeupTab : ubyte {
   Tools,
   Flows,
@@ -6529,6 +6609,8 @@ enum InConnectionsRefusedBecause : ubyte {
   Rule,
   Setting,
   Person,
+  ConsentExpired,
+  ConsentWithdrawn,
   Other,
 }
 
@@ -7069,6 +7151,7 @@ enum KindVariant : ubyte {
   SendWhatWaits,
   Answer,
   Malformed,
+  Layout,
 }
 
 enum PageInputVariant : ubyte {
@@ -7105,6 +7188,8 @@ enum OnQuestionVariant : ubyte {
 
 enum OnApprovalVariant : ubyte {
   Tap,
+  FieldChanged,
+  Send,
   Pick,
   Allow,
   Switch,
@@ -7893,6 +7978,11 @@ enum PasskeyGaveVariant : ubyte {
   CannotLock,
 }
 
+enum LayoutVariant : ubyte {
+  One,
+  Desk,
+}
+
 enum SignalVariant : ubyte {
   Front,
   Back,
@@ -8572,6 +8662,20 @@ table PersonIs {
 table AllTold {
   technical: Technical = null;
   asks: [string];
+  personas: [PersonaDetails];
+}
+
+table PersonaDetails {
+  fonso: string (required);
+  computer: string (required);
+  active: PersonaIdentity;
+  pending: PersonaIdentity;
+}
+
+table PersonaIdentity {
+  id: string (required);
+  version: string;
+  title: string;
 }
 
 table HomeRow {
@@ -8720,6 +8824,43 @@ table Asker {
 table Words {
   variant: WordsVariant;
   text: string;
+  line: InApprovalGlanceLine;
+  asker: InApprovalGlanceAsker;
+}
+
+table InApprovalGlanceLine {
+  variant: InApprovalGlanceLineVariant;
+  question: string;
+  kind: InApprovalMediaKind;
+  output: string;
+  estimate_nanos: ulong;
+  reservation_nanos: ulong = null;
+  decision: InSignedDecision;
+  count: ulong;
+  secret: InApprovalSecretGlance;
+  flow: string;
+  who: InSignedWho;
+  new_plugin: bool;
+}
+
+table InApprovalSecretGlance {
+  variant: InApprovalSecretGlanceVariant;
+  count: ulong;
+  name: string;
+  origins: [string];
+  user: string;
+  host: string;
+}
+
+table InSignedWho {
+  variant: InSignedWhoVariant;
+  name: string;
+}
+
+table InApprovalGlanceAsker {
+  variant: InApprovalGlanceAskerVariant;
+  person: InApprovalWho;
+  module: string;
 }
 
 table BellFacts {
@@ -8887,6 +9028,7 @@ table InDetailsWorkRow {
   key: InDetailsWorkKey (required);
   title: string;
   doing: InDetailsDoing (required);
+  failure: string;
   time: InDetailsWorkTime (required);
   model: InDetailsModelName;
   score: InDetailsScore;
@@ -9866,6 +10008,7 @@ table InApprovalPage {
   state: InApprovalState (required);
   place: InApprovalPlace (required);
   who: InApprovalWho;
+  request_calls_itself: string;
   what: InApprovalWhat;
   end: InApprovalEnd (required);
   continue_until: long = null;
@@ -9874,6 +10017,7 @@ table InApprovalPage {
   ticks_allow: InApprovalTicksAllow;
   text: InApprovalToRead;
   programs: InApprovalPrograms;
+  has_lookalikes: bool;
   options: [InApprovalOffer];
   only_decline: InApprovalOnlyDecline = null;
   signed: InApprovalSigned;
@@ -9926,9 +10070,13 @@ table InApprovalWhat {
   facts: [InApprovalFact];
   explanation: InApprovalLabeled;
   changes: InApprovalLabeled;
+  warnings: [string];
+  comparison: InApprovalComparison;
+  capabilities: [InApprovalFact];
   preview: InApprovalLabeled;
   source: InApprovalSource;
   dry_run: InApprovalDryRun;
+  field: InApprovalField;
   has_sign_in: bool;
 }
 
@@ -9947,9 +10095,26 @@ table InApprovalCommand {
   text: string (required);
   folder: string (required);
   shell: string (required);
+  marked: InApprovalCommandParts (required);
   level: string (required);
   keeps_running: bool;
   reason: string (required);
+  note: string;
+}
+
+table InApprovalCommandParts {
+  lines: [InApprovalParagraph];
+  folder: InApprovalParagraph (required);
+  shell: InApprovalParagraph (required);
+}
+
+table InApprovalParagraph {
+  parts: [InApprovalPart];
+}
+
+table InApprovalPart {
+  variant: InApprovalPartVariant;
+  text: string;
 }
 
 table InApprovalTool {
@@ -9968,6 +10133,25 @@ table InApprovalLabeled {
   text: string (required);
 }
 
+table InApprovalComparison {
+  against: string (required);
+  note: string;
+  rows: [InApprovalDifference];
+}
+
+table InApprovalDifference {
+  label: string (required);
+  change: InApprovalChange (required);
+}
+
+table InApprovalChange {
+  variant: InApprovalChangeVariant;
+  before: string;
+  after: string;
+  text: string;
+  list: [string];
+}
+
 table InApprovalSource {
   language: string (required);
   text: string (required);
@@ -9977,6 +10161,15 @@ table InApprovalDryRun {
   summary: string (required);
   would: [string];
   problems: [string];
+}
+
+table InApprovalField {
+  version: ulong;
+  label: string (required);
+  requester: string;
+  max_bytes: ulong;
+  state: InApprovalFieldState;
+  cleared: bool;
 }
 
 table InApprovalEnd {
@@ -10039,6 +10232,7 @@ table InSignedRow {
   subject: InSignedSubject (required);
   resource: InSignedResource;
   abilities: [InSignedAbility];
+  signs_in: bool;
   methods: [string];
 }
 
@@ -10154,13 +10348,16 @@ table InApprovalTextIs {
 
 table InApprovalPrograms {
   project: string (required);
+  marked_project: InApprovalParagraph (required);
   programs: [string];
+  marked_programs: [InApprovalParagraph];
   worktrees: InApprovalWorktrees;
   are: InApprovalProgramsAre;
 }
 
 table InApprovalWorktrees {
   folders: [string];
+  marked_folders: [InApprovalParagraph];
   is_ticked: bool;
 }
 
@@ -10423,6 +10620,7 @@ table InSignedRequest {
 
 table InSignedUse {
   wants: InSignedWants (required);
+  signs_in: bool;
   asks: InSignedAsker (required);
   workers: bool;
   vault: InSignedVault (required);
@@ -10477,11 +10675,6 @@ table InSignedVaultAccess {
   ends_at_ms: long;
 }
 
-table InSignedWho {
-  variant: InSignedWhoVariant;
-  name: string;
-}
-
 table InSignedVaultChange {
   variant: InSignedVaultChangeVariant;
   asked_name: string;
@@ -10505,6 +10698,9 @@ table InApprovalSaysItself {
   title: string;
   explanation: InApprovalLabeled;
   changes: InApprovalLabeled;
+  warnings: [string];
+  comparison: InApprovalComparison;
+  capabilities: [InApprovalFact];
   preview: InApprovalLabeled;
   source: InApprovalSource;
   dry_run: InApprovalDryRun;
@@ -10522,11 +10718,6 @@ table InApprovalChangeWords {
   title: [InApprovalPart];
   from: [InApprovalPart];
   to: [InApprovalPart];
-}
-
-table InApprovalPart {
-  variant: InApprovalPartVariant;
-  text: string;
 }
 
 table InApprovalSwitch {
@@ -10575,6 +10766,8 @@ table InApprovalVaultPlace {
 
 table InApprovalLine {
   variant: InApprovalLineVariant;
+  names: [string];
+  more: ulong;
   section: string;
   why: InApprovalNoCheck;
   line: InApprovalSignedLine;
@@ -10601,10 +10794,6 @@ table InApprovalLeftOut {
 table InApprovalOpenedText {
   number: ulong;
   paragraphs: [InApprovalParagraph];
-}
-
-table InApprovalParagraph {
-  parts: [InApprovalPart];
 }
 
 table NotesNews {
@@ -12848,6 +13037,7 @@ table InProgramsProgram {
 
 table InProgramsSays {
   variant: InProgramsSaysVariant;
+  progress: InProgramsBar;
   version: string;
   reason: string;
   bar: InProgramsBar;
@@ -12858,6 +13048,12 @@ table InProgramsBar {
   variant: InProgramsBarVariant;
   received: ulong;
   total: ulong = null;
+}
+
+table InProgramsFailedWhy {
+  variant: InProgramsFailedWhyVariant;
+  download_connection: InProgramsDownloadConnection;
+  their_words: string;
 }
 
 table InProgramsInstallKind {
@@ -12901,6 +13097,7 @@ table InProgramsSheet {
 
 table InProgramsPage {
   variant: InProgramsPageVariant;
+  progress: InProgramsBar;
   size: ulong = null;
   bar: InProgramsBar;
   why: InProgramsFailedWhy;
@@ -12911,6 +13108,7 @@ table InProgramsPage {
 
 table InProgramsRefusal {
   variant: InProgramsRefusalVariant;
+  their_words: string;
   reason: string;
 }
 
@@ -12979,6 +13177,7 @@ table InRunCard {
   state: InRunState;
   time: InDetailsWorkTime (required);
   paused_reason: string;
+  failure: string;
   detail: InRunDetail;
   opens: InDetailsTranscript;
   after: [uint];
@@ -13290,8 +13489,16 @@ table InSigninsRow {
 
 table InSigninsStanding {
   variant: InSigninsStandingVariant;
+  to: MemberComputer;
+  since_ms: long = null;
   reason: InSigninsConditionReason;
   provider: string;
+}
+
+table MemberComputer {
+  id: string (required);
+  paired: string;
+  name: string;
 }
 
 table InSigninsPlan {
@@ -13588,6 +13795,7 @@ table InSecretsShown {
   cards: [InSecretsCard];
   ssh_keys: [InSecretsSshKey];
   elsewhere: [InSecretsElsewhere];
+  programs_elsewhere: [InSecretsProgramElsewhere];
   unreadable: uint;
   is_empty: bool;
 }
@@ -13650,6 +13858,7 @@ table InSecretsRow {
   has_ended: bool;
   used_at: long = null;
   methods: [string];
+  sign_in: bool;
   program: InSecretsProgram;
   state: InSecretsRowState (required);
   can_revoke: bool;
@@ -13731,6 +13940,12 @@ table InSecretsSshKey {
 table InSecretsElsewhere {
   name: string (required);
   others: [InSecretsOnOther];
+}
+
+table InSecretsProgramElsewhere {
+  computer: MemberComputer (required);
+  name: string (required);
+  targets: [InSecretsProgram];
 }
 
 table InSecretsListTrouble {
@@ -15834,6 +16049,7 @@ table InProjectEnding {
 table InFeaturesMakeupPage {
   fonso: InFeaturesWhom (required);
   persona: PersonaInfo;
+  persona_change: InMakeupPersonaChange;
   computer: InFeaturesMadeOn;
   summary: InMakeupSummary;
   frame: InMakeupFrame;
@@ -15857,6 +16073,12 @@ table InFeaturesWhom {
   id: string (required);
   name: string;
   face: Face (required);
+}
+
+table InMakeupPersonaChange {
+  variant: InMakeupPersonaChangeVariant;
+  current: string;
+  next: string;
 }
 
 table InFeaturesMadeOn {
@@ -17834,6 +18056,7 @@ table InConnectionsUseRow {
   at: long;
   verdict: InConnectionsVerdict;
   because: InConnectionsRefusedBecause = null;
+  reason: string;
 }
 
 table InConnectionsReached {
@@ -18710,6 +18933,7 @@ table Kind {
   feature_what: OnFeature;
   question: ulong;
   answer: Answer;
+  layout: Layout;
 }
 
 table PageInput {
@@ -18744,6 +18968,8 @@ table OnApproval {
   variant: OnApprovalVariant;
   tap: InApprovalTap;
   version: ulong;
+  bytes: ulong;
+  typed: [ubyte];
   section: string;
   thing: string;
   on: bool;
@@ -19541,6 +19767,11 @@ table AndroidEnd {
 table PasskeyGave {
   variant: PasskeyGaveVariant;
   bytes: [ubyte];
+}
+
+table Layout {
+  variant: LayoutVariant;
+  at_chat: bool;
 }
 
 table Signal {

@@ -5,6 +5,7 @@ import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.OpenDocument
 import io.cortexkit.alfonso.bridge.OpenNotes
+import io.cortexkit.alfonso.bridge.OpenTranscript
 import io.cortexkit.alfonso.bridge.QuestionId
 import io.cortexkit.alfonso.bridge.RoomId
 import io.cortexkit.alfonso.bridge.automations.View
@@ -21,6 +22,7 @@ import io.cortexkit.alfonso.bridge.notes.ReviewId
 import io.cortexkit.alfonso.bridge.notices.NoticeKey
 import io.cortexkit.alfonso.bridge.permissions.HolderKey
 import io.cortexkit.alfonso.bridge.permissions.RowKey
+import io.cortexkit.alfonso.bridge.programs.Program
 import io.cortexkit.alfonso.bridge.setup.Place
 
 /**
@@ -35,18 +37,25 @@ import io.cortexkit.alfonso.bridge.setup.Place
  *   again, because often more than one thing waits there. Null when no page was opened from the bell.
  * @property notices why the bell begins at its notices. It stays as long as the bell [is there][hasBell], so that whoever comes back to the bell finds
  *   what they had open. Null when the bell was opened by its own button.
+ * @property isAll the desk's list of all Fonsos is open instead of the chosen Fonso. The phone still shows [pane].
  */
 data class Where(
     val pane: Pane = Pane.Board, val above: List<Destination> = emptyList(), val sheet: Sheet? = null, val underBell: Int? = null, val notices: AtNotices? = null,
+    /** A sheet about installing or setting up a program, which can lie over any page or over the creature's panel. */
+    val program: ProgramPlace? = null,
+    val isAll: Boolean = false,
 ) {
     /** The bell is open, or "back" leads to it again from a page that was opened from it. */
     val hasBell: Boolean get() = sheet == Sheet.Bell || underBell != null
 
     /** Where "back" leads, also for the preview while a finger drags. Null when it leads out of the app. */
-    fun back(): Where? = when {
+    fun back(isDesk: Boolean = false): Where? = when {
+        program != null -> copy(program = null)
         sheet != null -> copy(sheet = null)
         underBell == above.lastIndex && above.isNotEmpty() -> copy(above = above.dropLast(1), sheet = Sheet.Bell, underBell = null)
         above.isNotEmpty() -> copy(above = above.dropLast(1))
+        isDesk && !isAll && pane == Pane.Details -> copy(pane = Pane.Chat)
+        isDesk -> if (isAll) null else copy(isAll = true)
         pane != Pane.Board -> copy(pane = Pane.Board)
         else -> null
     }
@@ -175,6 +184,15 @@ sealed interface Destination {
     }
 
     /**
+     * The transcript of a piece of a Fonso's work, only to read. It lies over whatever page opened it, so "back" returns there.
+     * Its title is somebody's own words, so it never goes into the note that a next process reads.
+     */
+    data class WorkTranscript(val open: OpenTranscript) : Destination {
+        override val name get() = "work transcript ${open.hashCode()}"
+        override fun toString() = "WorkTranscript(${hashCode()})"
+    }
+
+    /**
      * The sign-ins and keys of all computers, and the secrets beside them.
      *
      * @property isSecrets the secrets are in front.
@@ -271,6 +289,9 @@ sealed interface Destination {
  * @property provider the service, and [connection] the flow's connection to it, both as [computer] calls them.
  */
 data class FlowKey(val computer: ComputerKey, val provider: String, val connection: String)
+
+/** Which program's sheet lies over the page, on which computer. Ids only, so it can be kept for a next process. */
+data class ProgramPlace(val computer: ComputerKey, val program: Program)
 
 /** The settings, and the pages behind their rows. */
 enum class SettingsPage { All, Personalization, LookAndFeel, Notifications, Storage, Diagnostics, Licenses, DeleteAccount }

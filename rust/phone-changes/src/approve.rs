@@ -1,7 +1,8 @@
 //! The answer to an approval.
 //!
 //! What it says and what the computer's reply means is known to the page of the approval alone. Here it only goes its way
-//! like every other tap: with a line, and once.
+//! like every other tap: a storage order records that the answer is waiting, never its parameters. If a sealed answer is
+//! repeated after a doubt, the approval page still owns the original envelope and gives it back here.
 
 use std::fmt;
 

@@ -1,4 +1,4 @@
-//! What goes in and out while the phone signs, and what is remembered of a yes until its signature is there.
+//! What goes in and out while the device signs, and what is remembered of a yes until its signature is there.
 
 use std::fmt;
 use std::sync::Arc;
@@ -26,7 +26,7 @@ pub struct Allow {
     pub things: Vec<String>,
 }
 
-/// Whose word counts for a signature on the open card. The caller finds out whether this phone may sign there.
+/// Whose word counts for a signature on the open card. The caller finds out whether this device may sign there.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SignsFor {
     /// The computer that has the card.
@@ -35,12 +35,12 @@ pub struct SignsFor {
     /// pairing with it count. Otherwise the card's computer does.
     pub vault: Option<VaultFirst>,
     /// The yes goes to a vault first, and the card's computer checks signatures of it, too: those of an automation's
-    /// permissions. Then this phone may sign only when both know its key. Otherwise the vault would allow its part and the
+    /// permissions. Then this device may sign only when both know its key. Otherwise the vault would allow its part and the
     /// card's computer refuse the rest, and the automation would be left half allowed.
     pub card_checks_too: bool,
 }
 
-/// Whether this phone may sign for the open card.
+/// Whether this device may sign for the open card.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Signing {
     /// What it's about. If it isn't what the page needs, it isn't used: a session with another computer or its clock would
@@ -50,27 +50,27 @@ pub struct Signing {
     pub here: SigningHere,
     /// The time of day of the computer that checks the signature, less [`Now::steady`](crate::Now::steady) at the same
     /// moment. It's learned from the times that this computer sends, and never from another one. `None` if it hasn't said any
-    /// yet. Then the phone's own time stands in what is signed.
+    /// yet. Then the device's own time stands in what is signed.
     pub clock: Option<Millis>,
-    /// How it stands with the phone's second key at the card's computer.
+    /// How it stands with the device's second key at the card's computer.
     pub second: SecondKey,
 }
 
 /// The phone's second key, which asks nobody. A single everyday permission is signed with it.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub enum SecondKey {
-    /// There's nothing with it here, so the first key signs everything: this computer doesn't take one or hasn't taken it yet, or Android
+    /// There's nothing with it here, so the first key signs everything: this computer doesn't take one or hasn't taken it yet, or the device
     /// couldn't make one.
     #[default]
     Not,
-    /// Android has made this one, and the first key hasn't introduced it yet. This computer would take it. So the finger for the next
+    /// the device has made this one, and the first key hasn't introduced it yet. This computer would take it. So the finger for the next
     /// everyday permission introduces it, and then it signs that permission.
     New(PublicKey),
     /// This computer knows it.
     Known(PublicKey),
 }
 
-/// Whether this phone may sign.
+/// Whether this device may sign.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum SigningHere {
     /// It may, with this.
@@ -79,12 +79,12 @@ pub enum SigningHere {
     Not(NotHere),
 }
 
-/// With what the phone signs.
+/// With what the device signs.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Signer {
     /// The public half of the approval key.
     pub key: PublicKey,
-    /// The pairing with the computer whose vault it is, for the older ones of the vault's statements. `None` if this phone
+    /// The pairing with the computer whose vault it is, for the older ones of the vault's statements. `None` if this device
     /// isn't paired with it.
     pub pairing: Option<Pairing>,
     /// The session with the card's computer, for a change of settings. `None` until that computer has said it in this
@@ -106,7 +106,7 @@ impl Signer {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct SignId(pub(crate) u64);
 
-/// Bytes to be signed, and what stands on Android's page meanwhile.
+/// Bytes to be signed, and what stands on the device’s prompt meanwhile.
 #[derive(Clone, PartialEq, Eq)]
 pub struct Sign {
     /// Its number.
@@ -126,7 +126,7 @@ impl fmt::Debug for Sign {
     }
 }
 
-/// What Android's page for a signature says, all of it from what is signed and from the phone's own names.
+/// What the device’s prompt for a signature says, all of it from what is signed and from the device's own names.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SignWords {
     /// What the card says.
@@ -141,7 +141,7 @@ pub struct SignWords {
     pub choice: Choice,
 }
 
-/// A single everyday permission to be signed with the phone's second key, without asking anybody.
+/// A single everyday permission to be signed with the device's second key, without asking anybody.
 #[derive(Clone, PartialEq, Eq)]
 pub struct SignByTap {
     /// Its number.
@@ -196,11 +196,11 @@ pub enum Introduced {
 /// [`Cancelled`](Self::Cancelled) says that the second key couldn't sign, and nothing about the first one.
 #[derive(Clone, PartialEq, Eq)]
 pub enum SignEnd {
-    /// It was the person, and this is the signature in DER, as Android gives it.
+    /// The person confirmed. The device returns the signature as a DER-encoded byte sequence.
     Signature(Vec<u8>),
     /// The person has cancelled it, or it was closed.
     Cancelled,
-    /// It can't be done on this phone.
+    /// It can't be done on this device.
     NotPossible(NoCheck),
     /// The approval key is gone, for example after a change of the screen lock. The page forgets the key, and says "Preparing"
     /// until [`Event::Signing`](crate::Event::Signing) comes again. **It has to come after this, whatever it says.**
@@ -244,7 +244,7 @@ pub struct ToTheVault {
     pub answer: String,
     /// The moment on the steady clock whose time stands in what was signed.
     pub tapped: Millis,
-    /// When the requests end, by this phone's time of day.
+    /// When the requests end, by this device's time of day.
     pub until: Millis,
 }
 
@@ -297,9 +297,9 @@ pub(crate) struct Ceremony {
 
 /// How far a yes is.
 pub(crate) enum Step {
-    /// Android asks for the finger, and the first key signs what is allowed.
+    /// the device asks for the finger, and the first key signs what is allowed.
     Finger,
-    /// Android asks for the finger, and the first key signs this. What is allowed is signed by the second key afterwards.
+    /// the device asks for the finger, and the first key signs this. What is allowed is signed by the second key afterwards.
     Introducing(Introduction),
     /// The finger was given for the introduction. The second key signs as soon as the computer has taken it and the app is in front.
     Waiting { is_taken: bool },

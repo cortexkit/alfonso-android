@@ -115,7 +115,7 @@ fn an_amount_is_the_sum_of_its_three_parts_and_no_size_is_too_large() {
 }
 
 #[test]
-fn the_bar_is_amber_from_four_fifths_and_red_only_by_the_computers_word() {
+fn the_bar_is_amber_from_four_fifths_and_red_while_the_amount_fills_the_limit() {
     let bar = |day| overall(day).bar.map(|bar| (bar.filled, bar.tone));
     assert_eq!(bar(limited(79, 100)), Some((790, Tone::Green)));
     assert_eq!(bar(limited(80, 100)), Some((800, Tone::Amber)));
@@ -123,12 +123,16 @@ fn the_bar_is_amber_from_four_fifths_and_red_only_by_the_computers_word() {
         bar(limited(799_999_999, 1_000_000_000)),
         Some((799, Tone::Green))
     );
-    assert_eq!(bar(limited(120, 100)), Some((1_000, Tone::Amber)));
-    let reached = with(limited(1, 100), json!({"reached": true}));
-    assert_eq!(bar(reached.clone()), Some((10, Tone::Red)));
+    assert_eq!(bar(limited(99, 100)), Some((990, Tone::Amber)));
+    let reached = limited(100, 100);
+    assert_eq!(bar(reached.clone()), Some((1_000, Tone::Red)));
+    assert_eq!(bar(limited(120, 100)), Some((1_000, Tone::Red)));
+    // Something was refused earlier today, and there is room again.
+    let earlier = with(limited(20, 500), json!({"reached": true}));
+    assert_eq!(bar(earlier.clone()), Some((40, Tone::Green)));
     assert_eq!(bar(period(1_000)), None);
-    assert_eq!(bar(limited(1, 0)), Some((1_000, Tone::Amber)));
-    assert_eq!(bar(limited(0, 0)), Some((0, Tone::Amber)));
+    assert_eq!(bar(limited(1, 0)), Some((1_000, Tone::Red)));
+    assert_eq!(bar(limited(0, 0)), Some((0, Tone::Red)));
 
     for (word, mark) in [
         ("refuse", AtLimit::Refuses),
@@ -146,6 +150,13 @@ fn the_bar_is_amber_from_four_fifths_and_red_only_by_the_computers_word() {
             (phone.rows(Section::AtLimit).iter()).any(|row| matches!(row.what, What::AtLimit(_)));
         assert_eq!(says_it, word != "barter");
     }
+
+    let status = with(
+        status(Some(1), 0, 0),
+        json!({"overall": {"day": earlier, "month": period(0)}}),
+    );
+    let phone = Phone::with(&status);
+    assert_eq!(only(&phone, Section::Overall).amounts.unwrap().mark, None);
 }
 
 #[test]

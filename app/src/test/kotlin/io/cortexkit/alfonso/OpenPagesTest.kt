@@ -5,6 +5,8 @@ import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.DockCommand
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.Kind
+import io.cortexkit.alfonso.bridge.Layout
+import io.cortexkit.alfonso.bridge.OnDetails
 import io.cortexkit.alfonso.bridge.OnFeature
 import io.cortexkit.alfonso.bridge.OpenChat
 import io.cortexkit.alfonso.bridge.OpenDocument
@@ -19,9 +21,11 @@ import io.cortexkit.alfonso.bridge.features.OpenHiring
 import io.cortexkit.alfonso.bridge.features.OpenNotices
 import io.cortexkit.alfonso.bridge.features.OpenQuotas
 import io.cortexkit.alfonso.bridge.features.OpenSecrets
+import io.cortexkit.alfonso.bridge.features.OpenSetup
 import io.cortexkit.alfonso.bridge.features.OpenShells
 import io.cortexkit.alfonso.bridge.notes.Document
 import io.cortexkit.alfonso.bridge.notices.NoticeKey
+import io.cortexkit.alfonso.bridge.setup.Place
 import io.cortexkit.alfonso.flows.allFlows
 import io.cortexkit.alfonso.navigation.AtNotices
 import io.cortexkit.alfonso.navigation.Destination
@@ -97,6 +101,64 @@ class OpenPagesTest {
     private fun begins() = assertEquals(listOf(View.Fonso(juniper)), goes())
 
     @Test
+    fun `desk layout is sent before pages and presence alone opens nothing`() {
+        val pages = atDesk()
+        val chat = Where(pane = Pane.Chat)
+        pages.followsWindow(chat, juniper, null)
+        assertEquals(listOf(one, this.chat(Needs.OfChat(juniper))), sent.corePages())
+        sent.clear()
+
+        pages.followsWindow(chat, juniper, DeskLayout(false))
+        pages.followsWindow(chat, juniper, DeskLayout(false))
+        pages.followsWindow(chat, juniper, DeskLayout(true))
+        assertEquals(listOf(desk(atChat = false), desk(atChat = true)), sent.corePages())
+        sent.clear()
+
+        pages.followsWindow(chat, juniper, null)
+        assertEquals(listOf(one), sent.corePages())
+    }
+
+    @Test
+    fun `picking another Fonso drops the previous chat presence before choosing`() {
+        val pages = atDesk()
+        val chat = Where(pane = Pane.Chat)
+        pages.followsWindow(chat, juniper, DeskLayout(true))
+        sent.clear()
+
+        pages.preparesDeskPick()
+        pages.chooses(moss)
+        pages.followsWindow(chat, moss, DeskLayout(false))
+        assertEquals(listOf(desk(atChat = false), Kind.Dock(DockCommand.Chosen(moss)), this.chat(Needs.OfChat(moss))), sent.corePages())
+    }
+
+    @Test
+    fun `the bell filter and details cover the desk chat without reopening it`() {
+        val pages = atDesk()
+        val at = DeskLayout(false)
+        val chat = Where()
+        pages.followsWindow(chat, juniper, at)
+        assertEquals(listOf(desk(atChat = false), this.chat(Needs.OfChat(juniper))), sent.corePages())
+        sent.clear()
+
+        pages.followsWindow(chat.copy(sheet = Sheet.Bell), juniper, at)
+        pages.followsWindow(chat.copy(sheet = Sheet.Filter), juniper, at)
+        pages.followsWindow(chat.copy(pane = Pane.Details), juniper, at)
+        pages.followsWindow(chat, juniper, at)
+        assertEquals(listOf(View.Bell, View.Filter, View.Details(juniper), View.Chat).map(Kind::Show), sent.corePages())
+
+        sent.clear()
+        pages.followsWindow(chat.copy(isAll = true), juniper, at)
+        pages.followsWindow(chat, moss, at)
+        assertEquals(listOf(Kind.Show(View.Home), this.chat(Needs.OfChat(moss))), sent.corePages())
+    }
+
+    private val one = Kind.Layout(Layout.One)
+    private fun desk(atChat: Boolean) = Kind.Layout(Layout.Desk(atChat))
+    private fun List<Kind>.corePages() = filterNot { it is Kind.Feature }
+
+    private fun atDesk() = OpenPages({ sent += it; ++number }, ::chat, ::needsAtHome, ::needsHere)
+
+    @Test
     fun `the notes are opened over their document, both once, and again when the person comes back`() {
         val file = Document.File(juniper, "/walk.md")
         val document = Destination.Document(OpenDocument.Noted(file), OpenNotes.On(file))
@@ -120,6 +182,28 @@ class OpenPagesTest {
         assertEquals(listOf(View.Fonso(juniper)), goes())
         assertEquals(listOf("Chat"), goes(pane = Pane.Chat))
         assertEquals("the chat of another Fonso", listOf("Chat"), goes(pane = Pane.Chat, fonso = moss))
+    }
+
+    @Test
+    fun `the details are shown before opening the work from a call`() {
+        goes(Destination.Step(juniper, 7, "call_1"), pane = Pane.Chat)
+        sent.clear()
+        pages.showsWork(juniper, "wi_123")
+        pages.follows(Where(Pane.Details), juniper)
+        assertEquals(listOf(Kind.Show(View.Details(juniper)), Kind.OnDetails(juniper, OnDetails.Work("wi_123"))), sent.filterNot { it is Kind.Feature })
+    }
+
+    @Test
+    fun `the offer to wake a Fonso keeps Setup behind only that chat`() {
+        val setup = Needs.OfFeature(juniper, Open.Setup(OpenSetup(juniper, Place.Chat, zoneNow())), isPart = true)
+        goes(pane = Pane.Chat)
+        assertEquals(listOf("Setup"), hears { pages.offersWake(juniper, setup) })
+        val opening = checkNotNull(pages.openingOf(setup))
+        assertEquals(listOf("close $opening"), hears { pages.offersWake(juniper, null) })
+        assertNull(pages.openingOf(setup))
+        hears { pages.offersWake(juniper, setup) }
+        goes(rooms, pane = Pane.Chat)
+        assertNull(pages.openingOf(setup))
     }
 
     @Test

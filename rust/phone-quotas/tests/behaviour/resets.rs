@@ -536,3 +536,14 @@ fn an_offer_to_ask_again_says_so_to_the_sender() {
     let (_, _, again) = hold(&mut phone, &key, None);
     assert_eq!(again, UseSavedReset::again(tap.reset, Some(REAL)));
 }
+
+/// Nobody knows whether the account is still signed in there.
+#[test]
+fn an_account_that_the_computer_does_not_know_just_now_has_no_button() {
+    let (mut phone, _) = opened(&[usage(&[codex(1, 0)])]);
+    assert_eq!(row(&phone, None).button, Some(Button::Hold));
+    phone.event(Event::Refresh);
+    phone.answers(phone.read(), &usage(&[]));
+    assert_eq!(phone.rows()[0].saved_resets, 1, "the row stays");
+    assert_eq!(row(&phone, None).button, None);
+}

@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -42,10 +43,13 @@ data class CardMark(val words: Words, val tone: Tone = Tone.Soft)
  * @param why it can't be opened. Then the card leads nowhere.
  */
 @Composable
-fun AskCard(question: Words, onTap: (() -> Unit)?, age: Words? = null, marks: List<CardMark> = emptyList(), by: Words? = null, end: Words? = null, why: Words? = null) {
+fun AskCard(
+    question: Words, onTap: (() -> Unit)?, age: Words? = null, marks: List<CardMark> = emptyList(), by: Words? = null, end: Words? = null, why: Words? = null,
+    margin: PaddingValues = WAIT_CARD_MARGIN,
+) {
     val look = LocalLook.current
     Column(
-        Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp).fillMaxWidth()
+        Modifier.padding(margin).fillMaxWidth()
             .cardBack(look, fill = look.colors.wash, line = look.colors.washLine).opens(onTap).padding(start = 14.dp, end = 14.dp, top = 13.dp, bottom = 12.dp),
         Arrangement.spacedBy(5.dp),
     ) {
@@ -66,10 +70,11 @@ fun AskCard(question: Words, onTap: (() -> Unit)?, age: Words? = null, marks: Li
 @Composable
 fun ApprovalCard(
     by: Words?, question: Words, onTap: (() -> Unit)?, end: Words? = null, age: Words? = null, marks: List<CardMark> = emptyList(), why: Words? = null, sign: Sign = Sign.Shield,
+    margin: PaddingValues = WAIT_CARD_MARGIN,
 ) {
     val look = LocalLook.current
     Row(
-        Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp).fillMaxWidth()
+        Modifier.padding(margin).fillMaxWidth()
             .cardBack(look, line = look.colors.washLine).stripe(look).opens(onTap).padding(start = 18.dp, end = 14.dp, top = 13.dp, bottom = 12.dp),
     ) {
         Drawn(sign, 21.dp, look.colors.amber, Modifier.padding(top = 1.dp))
@@ -83,29 +88,37 @@ fun ApprovalCard(
     }
 }
 
+val WAIT_CARD_MARGIN = PaddingValues(start = 16.dp, end = 16.dp, bottom = 12.dp)
+
 /**
  * An ask that is closed: what was asked, and the answer in a bubble at the side of the person.
  *
  * @param isAnswered a full green dot in place of an empty one. [outcome] says the same in words.
  * @param outcome "You answered · Yesterday 17:20". Null when the words above the question or the answer say it already.
  * @param by who was asked, when it isn't clear: "Asked Ada".
+ * @param quiet in chat history, where the outcome already has words and only a waiting question uses a status color.
  */
 @Composable
-fun ClosedAskCard(question: Words, answer: Words?, outcome: Words?, isAnswered: Boolean, onTap: (() -> Unit)?, by: Words? = null) {
+fun ClosedAskCard(question: Words, answer: Words?, outcome: Words?, isAnswered: Boolean, onTap: (() -> Unit)?, by: Words? = null, quiet: Boolean = false) {
     val look = LocalLook.current
     Column(
         Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp).fillMaxWidth().cardBack(look).opens(onTap)
             .padding(start = 15.dp, end = 15.dp, top = 14.dp, bottom = 12.dp),
     ) {
         if (by != null) Text(by, TextLook.meta, look.colors.soft, Modifier.padding(bottom = 5.dp))
-        Text(question, TextLook.questionInList, look.colors.ink)
+        if (quiet && outcome == null && onTap != null) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(question, TextLook.questionInList, look.colors.ink, Modifier.weight(1f))
+                Drawn(Sign.Arrow, 16.dp, look.colors.faint)
+            }
+        } else Text(question, TextLook.questionInList, look.colors.ink)
         if (answer != null) {
-            Box(Modifier.align(Alignment.End).padding(start = 36.dp, top = 10.dp, bottom = 2.dp).box(look.colors.chosen, 16.dp).padding(horizontal = 13.dp, vertical = 8.dp)) {
+            Box(Modifier.align(Alignment.End).padding(start = 36.dp, top = 10.dp, bottom = 2.dp).box(if (quiet) look.colors.paper else look.colors.chosen, 16.dp).padding(horizontal = 13.dp, vertical = 8.dp)) {
                 Text(answer, TextLook.second, look.colors.ink)
             }
         }
-        if (outcome != null || onTap != null) Row(Modifier.padding(top = 9.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-            if (outcome != null) Dot(if (isAnswered) Stands.Well else Stands.Off)
+        if (outcome != null || onTap != null && !quiet) Row(Modifier.padding(top = 9.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+            if (outcome != null && !quiet) Dot(if (isAnswered) Stands.Well else Stands.Off)
             if (outcome != null) Text(outcome, TextLook.toolDetail, look.colors.soft, Modifier.weight(1f)) else Spacer(Modifier.weight(1f))
             if (onTap != null) Drawn(Sign.Arrow, 16.dp, look.colors.faint)
         }

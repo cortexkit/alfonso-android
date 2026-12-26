@@ -159,3 +159,51 @@ fn a_notice_that_cannot_be_read_may_mean_anything() {
     phone.on(Event::Notice(watch, b"later".to_vec()));
     assert!(phone.asked(0, STATUS).is_some());
 }
+
+/// Two computers of which the first one's reply counts, and both have a watch.
+fn two_with_watches() -> Phone {
+    let mut phone = Phone::front(2);
+    phone.says(0, &status(Some(NOW), 1, 1));
+    phone.says(1, &status(Some(NOW - 1), 2, 2));
+    phone.ends(0, EVENTS, answer(&json!({"rows": [], "through": "c0"})));
+    phone.notice(0, NOW);
+    phone.notice(1, NOW - 1);
+    phone
+}
+
+#[test]
+fn a_computer_whose_reply_does_not_count_is_read_when_the_other_one_has_not_synced_for_a_while() {
+    let mut phone = two_with_watches();
+    let count = phone.count;
+    for revision in 0..59 {
+        phone.waits(5 * SECOND);
+        phone.notice(1, NOW + revision);
+    }
+    phone.waits(5 * SECOND - 1);
+    assert_eq!(phone.count, count, "59 times something was new");
+    phone.waits(1);
+    assert!(phone.asked(1, STATUS).is_some() && phone.asked(0, STATUS).is_none());
+    phone.says(1, &status(Some(NOW + 58), 3, 3));
+    assert_eq!(phone.today(), Some(3));
+
+    // Now it's the other way round, and nothing new is nothing to read.
+    phone.ends(1, EVENTS, answer(&json!({"rows": [], "through": "c0"})));
+    phone.waits(60 * MINUTE);
+    assert!(phone.open.is_empty() && phone.budgets.wake_at().is_none());
+}
+
+#[test]
+fn a_computer_whose_reply_does_not_count_is_read_when_the_other_one_does_not_answer() {
+    let mut phone = two_with_watches();
+    phone.waits(MINUTE);
+    phone.notice(1, NOW + 7);
+    assert!(phone.asked(1, STATUS).is_none());
+    let watch = phone.watch_of(0);
+    phone.on(Event::WatchEnded(watch));
+    assert!(
+        phone.asked(1, STATUS).is_none(),
+        "the first one may still answer"
+    );
+    phone.is_silent(0);
+    assert!(phone.asked(1, STATUS).is_some());
+}

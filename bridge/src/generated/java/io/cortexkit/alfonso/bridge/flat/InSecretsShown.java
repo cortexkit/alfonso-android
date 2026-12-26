@@ -44,8 +44,13 @@ public final class InSecretsShown extends Table {
   public int elsewhereLength() { int o = __offset(12); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InSecretsElsewhere.Vector elsewhereVector() { return elsewhereVector(new io.cortexkit.alfonso.bridge.flat.InSecretsElsewhere.Vector()); }
   public io.cortexkit.alfonso.bridge.flat.InSecretsElsewhere.Vector elsewhereVector(io.cortexkit.alfonso.bridge.flat.InSecretsElsewhere.Vector obj) { int o = __offset(12); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
-  public long unreadable() { int o = __offset(14); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
-  public boolean isEmpty() { int o = __offset(16); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InSecretsProgramElsewhere programsElsewhere(int j) { return programsElsewhere(new io.cortexkit.alfonso.bridge.flat.InSecretsProgramElsewhere(), j); }
+  public io.cortexkit.alfonso.bridge.flat.InSecretsProgramElsewhere programsElsewhere(io.cortexkit.alfonso.bridge.flat.InSecretsProgramElsewhere obj, int j) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int programsElsewhereLength() { int o = __offset(14); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InSecretsProgramElsewhere.Vector programsElsewhereVector() { return programsElsewhereVector(new io.cortexkit.alfonso.bridge.flat.InSecretsProgramElsewhere.Vector()); }
+  public io.cortexkit.alfonso.bridge.flat.InSecretsProgramElsewhere.Vector programsElsewhereVector(io.cortexkit.alfonso.bridge.flat.InSecretsProgramElsewhere.Vector obj) { int o = __offset(14); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public long unreadable() { int o = __offset(16); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
+  public boolean isEmpty() { int o = __offset(18); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createInSecretsShown(FlatBufferBuilder builder,
       long checkedAt,
@@ -53,11 +58,13 @@ public final class InSecretsShown extends Table {
       int cardsOffset,
       int sshKeysOffset,
       int elsewhereOffset,
+      int programsElsewhereOffset,
       long unreadable,
       boolean isEmpty) {
-    builder.startTable(7);
+    builder.startTable(8);
     InSecretsShown.addCheckedAt(builder, checkedAt);
     InSecretsShown.addUnreadable(builder, unreadable);
+    InSecretsShown.addProgramsElsewhere(builder, programsElsewhereOffset);
     InSecretsShown.addElsewhere(builder, elsewhereOffset);
     InSecretsShown.addSshKeys(builder, sshKeysOffset);
     InSecretsShown.addCards(builder, cardsOffset);
@@ -66,7 +73,7 @@ public final class InSecretsShown extends Table {
     return InSecretsShown.endInSecretsShown(builder);
   }
 
-  public static void startInSecretsShown(FlatBufferBuilder builder) { builder.startTable(7); }
+  public static void startInSecretsShown(FlatBufferBuilder builder) { builder.startTable(8); }
   public static void addCheckedAt(FlatBufferBuilder builder, long checkedAt) { builder.addLong(0, checkedAt, 0L); }
   public static void addIsCatchingUp(FlatBufferBuilder builder, boolean isCatchingUp) { builder.addBoolean(1, isCatchingUp, false); }
   public static void addCards(FlatBufferBuilder builder, int cardsOffset) { builder.addOffset(2, cardsOffset, 0); }
@@ -78,8 +85,11 @@ public final class InSecretsShown extends Table {
   public static void addElsewhere(FlatBufferBuilder builder, int elsewhereOffset) { builder.addOffset(4, elsewhereOffset, 0); }
   public static int createElsewhereVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startElsewhereVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addUnreadable(FlatBufferBuilder builder, long unreadable) { builder.addInt(5, (int) unreadable, (int) 0L); }
-  public static void addIsEmpty(FlatBufferBuilder builder, boolean isEmpty) { builder.addBoolean(6, isEmpty, false); }
+  public static void addProgramsElsewhere(FlatBufferBuilder builder, int programsElsewhereOffset) { builder.addOffset(5, programsElsewhereOffset, 0); }
+  public static int createProgramsElsewhereVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startProgramsElsewhereVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addUnreadable(FlatBufferBuilder builder, long unreadable) { builder.addInt(6, (int) unreadable, (int) 0L); }
+  public static void addIsEmpty(FlatBufferBuilder builder, boolean isEmpty) { builder.addBoolean(7, isEmpty, false); }
   public static int endInSecretsShown(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

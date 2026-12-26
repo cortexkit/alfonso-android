@@ -8,6 +8,7 @@ README says what each file is about. All accounts, addresses and ids in them are
 |---|---|
 | `quota-wire-v4` | two people in one ChatGPT workspace, the same workspace as one row, and using a saved reset for one of the two |
 | `quota-wire-v5` | pools that nobody measures, also with a word for their price that no reader knows |
+| `quota-wire-v6` | two stored keys of one provider that doesn't say whose they are, so that neither is read. From the tag of that name |
 | `quota-phone-v3.1` | the kinds of saved resets of Claude, using one, a repeat, and three refusals |
 | `saved-reset-v1` | when a computer uses saved resets by itself |
 

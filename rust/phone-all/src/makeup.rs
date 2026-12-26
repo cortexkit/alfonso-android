@@ -127,6 +127,8 @@ pub struct MakeupPage {
     pub fonso: Whom,
     /// What the computer says about this Fonso's persona.
     pub persona: Option<phone_wire::PersonaInfo>,
+    /// The persona change that is waiting for the next refresh, when the computer has reported it.
+    pub persona_change: Option<phone_makeup::PersonaChange>,
     /// The computer that has said everything here. `None` while nobody knows where the Fonso is, and when that computer isn't paired any
     /// more.
     pub computer: Option<MadeOn>,
@@ -1365,9 +1367,21 @@ impl Makeup {
         let mut whom = page.portraits.iter().filter_map(whom);
         let Some(fonso) = whom.next() else { return };
         let computer = made.and_then(|made| facts.computer_with_key(&made.computer));
+        let persona_change = made.and_then(|made| {
+            let details = facts
+                .told
+                .personas
+                .iter()
+                .find(|details| details.fonso == fonso.id && details.computer == made.computer);
+            made.rules.persona_change(
+                details.and_then(|it| it.active.as_ref()),
+                details.and_then(|it| it.pending.as_ref()),
+            )
+        });
         let new = MakeupPage {
             fonso,
             persona: made.and_then(|made| made.rules.persona_info()).cloned(),
+            persona_change,
             computer: computer.map(|its| MadeOn {
                 name: its.name.clone(),
                 reach: its.reach,

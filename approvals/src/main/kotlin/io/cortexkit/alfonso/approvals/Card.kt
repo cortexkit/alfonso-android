@@ -2,7 +2,9 @@ package io.cortexkit.alfonso.approvals
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -12,8 +14,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.bridge.Face
 import io.cortexkit.alfonso.bridge.approval.CardText
+import io.cortexkit.alfonso.bridge.approval.Change
 import io.cortexkit.alfonso.bridge.approval.Choosing
 import io.cortexkit.alfonso.bridge.approval.Command
+import io.cortexkit.alfonso.bridge.approval.Comparison
 import io.cortexkit.alfonso.bridge.approval.DryRun
 import io.cortexkit.alfonso.bridge.approval.Fact
 import io.cortexkit.alfonso.bridge.approval.Labeled
@@ -63,14 +67,17 @@ import io.cortexkit.alfonso.words.Line as Said
 /**
  * The page above its foot: the question, what it's about, what there is to choose and to read, and last what goes further than what was asked.
  *
+ * @param end the key of the last piece of what a yes allows. What goes further, and has a button of its own, comes after it.
+ *
  * Whatever a yes allows stands here unfolded. A part that isn't seen because it's closed would be one that nobody has allowed.
  */
 internal fun PageScope.approval(
     page: Page, text: OpenedText?, lines: List<Revealed>?, isExact: Boolean, turnsExact: () -> Unit, faces: (String) -> Face?, foot: Foot, taps: Taps,
+    end: String,
 ) {
     val what = page.what ?: return
     val signed = page.signed
-    if (signed != null) signed(page, signed, isExact, turnsExact, taps)
+    if (signed != null) signed(page, signed, isExact, turnsExact, taps, end)
     else {
         item("question") { Question(page, what) }
         what.command?.let { item("command") { ACommand(it) } }
@@ -83,13 +90,19 @@ internal fun PageScope.approval(
         ticksAllow(page, taps)
         labeled("explanation", what.explanation)
         labeled("changes", what.changes)
+        what.comparison?.let { comparison(it) }
+        capabilities(what.capabilities)
         labeled("preview", what.preview)
         what.dryRun?.let { trial(it) }
         what.source?.let { source(it) }
+        endsHere(end)
         page.programs?.let { programs(it, page, foot, taps) }
         dangerous(page, foot)
     }
 }
+
+/** Everything that a yes allows stands above this. */
+internal fun PageScope.endsHere(end: String) = item(end) { Spacer(Modifier.height(1.dp)) }
 
 internal val CardText.isSeen get() = text.isNotBlank()
 
@@ -113,8 +126,34 @@ private fun Question(page: Page, what: What) {
         if (title != null) Box(Modifier.semantics(mergeDescendants = true) { heading() }) { Paragraph(say(title), Letters.Large) }
         // Some services write the same into both.
         if (meaning != null && meaning != title) Paragraph(say(meaning), if (title == null) Letters.Body else Letters.Second, if (title == null) Tone.Ink else Tone.Soft)
+        for (warning in what.warnings) Paragraph(own(warning.text), Letters.Second, Tone.Amber)
         Times(page)
     }
+}
+
+internal fun PageScope.capabilities(facts: List<Fact>) {
+    if (facts.isEmpty()) return
+    section(say(R.string.approval_capabilities))
+    item("capabilities") { RowsCard { for (fact in facts) Line(own(fact.label.text), own(fact.value.text)) } }
+}
+
+internal fun PageScope.comparison(comparison: Comparison) {
+    section(say(R.string.flow_what_changed))
+    comparison.note?.let { note -> textCard("comparison note", revealed(note.text), Letters.Second) }
+    item("comparison") {
+        RowsCard {
+            for (row in comparison.rows) {
+                val texts = when (val change = row.change) {
+                    is Change.Changed -> listOfNotNull(change.before?.let { say(R.string.pkg_before) + own(it.text) }, say(R.string.pkg_after) + own(change.after.text))
+                    is Change.Added -> listOf(say(R.string.pkg_change_added) + own(change.text.text))
+                    is Change.Removed -> listOf(say(R.string.pkg_change_removed) + own(change.text.text))
+                    is Change.Other -> change.list.map { own(it.text) }
+                }
+                Line(own(row.label.text), io.cortexkit.alfonso.ui.dotted(texts))
+            }
+        }
+    }
+    note(say(ApprovalWords.comparedWith(comparison.against.text)))
 }
 
 /** A card of which this version can say nothing but that it's there, and why it can only be declined. */
@@ -142,8 +181,9 @@ internal fun Times(page: Page) {
 private fun ACommand(command: Command) = Card {
     // All of it at once, because the end of a command that somebody allows mustn't stand out of sight.
     CodeBox(command.text.text, isWhole = true)
-    Box(Modifier.padding(top = 6.dp)) { FactLine(Sign.Folder, exact(command.folder.text)) }
-    FactLine(Sign.Terminal, exact(command.shell.text))
+    command.note?.let { Paragraph(own(it.text), Letters.Second, Tone.Soft) }
+    if (command.folder.isSeen) Box(Modifier.padding(top = 6.dp)) { FactLine(Sign.Folder, exact(command.folder.text)) }
+    if (command.shell.isSeen) FactLine(Sign.Terminal, exact(command.shell.text))
     ApprovalWords.keepsRunning(command)?.let { FactLine(Sign.Again, say(it)) }
 }
 

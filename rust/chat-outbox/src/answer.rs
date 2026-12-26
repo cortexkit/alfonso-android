@@ -267,9 +267,17 @@ fn refusal(code: &str, detail: &Map<String, Value>, door: &Door) -> Verdict {
                 return stop(Why::NoAccount, Some(&runner_code), Again::SameId);
             }
             if matches!(&*runner_code, "harness_not_installed" | "harness_broken") {
-                let why = Why::NoProgram {
-                    harness: text(detail, "harness"),
-                    is_broken: runner_code == "harness_broken",
+                let why = if runner_code == "harness_broken"
+                    && detail.get("cause").and_then(Value::as_str) == Some("switched_off")
+                {
+                    let harness = text(detail, "harness")
+                        .or_else(|| text(detail.get("subject")?.as_object()?, "harness"));
+                    Why::ProgramSwitchedOff { harness }
+                } else {
+                    Why::NoProgram {
+                        harness: text(detail, "harness"),
+                        is_broken: runner_code == "harness_broken",
+                    }
                 };
                 return stop(why, Some(&runner_code), Again::SameId);
             }
@@ -480,6 +488,10 @@ pub(crate) fn unsent(unsent: &Unsent) -> Stop {
         (Why::WasMoving, NEW_ID)
     } else if unsent.cause.as_deref().is_some_and(is_folder_gone) {
         (Why::NoFolder { path: None }, NEW_ID)
+    } else if runner_code == Some("harness_broken")
+        && unsent.cause.as_deref() == Some("switched_off")
+    {
+        (Why::ProgramSwitchedOff { harness: None }, NEW_ID)
     } else if let Some(why) = runner_code.and_then(|code| model_gone(code, unsent.model.clone())) {
         (why, NEW_ID)
     } else if runner_code == Some("account_selection_final") {

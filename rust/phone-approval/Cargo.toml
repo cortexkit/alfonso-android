@@ -6,17 +6,18 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-phone-signed = { path = "../phone-signed" }
-phone-wire = { path = "../phone-wire" }
+phone-signed.workspace = true
 serde.workspace = true
 serde_json = { workspace = true, features = ["raw_value"] }
+service-answers.workspace = true
 
-# For the tests, which file cards of their own, sign them, and bring them to a vault through the real chain.
+# For the tests, which file cards of their own and sign them.
 [dev-dependencies]
 base64 = "0.22"
+# The computer that prepares and takes signed permissions, and the recorded cards.
+phone-signed-fakes.workspace = true
 cingulate-grant = "0.6.5"
 p256 = { version = "0.13", default-features = false, features = ["ecdsa", "std"] }
-phone-changes = { path = "../phone-changes" }
 sha2 = "0.10"
 
 [lints]

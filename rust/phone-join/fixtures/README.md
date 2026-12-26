@@ -1,17 +1,17 @@
 # Recorded answers of the account service
 
 `replies.json` and `phone-replies.json` are unchanged copies from CortexKit's account service, recorded with made-up accounts (its tag
-`account-phone-login-vectors-v2`).
+`account-login-vectors-v4`).
 There they are made by the real routes of the account service in its test pool. All identities in them are invented, and
 every secret is a placeholder such as `<login_handle>`. The tests put invented values in the places of the placeholders.
 
 | File | SHA-256 |
 |---|---|
-| `phone-replies.json` | `2614b1a2a52d7f93858ce0aeb59109d01bdc4fb113bb614cf6683a8b07f4275f` |
-| `replies.json` | `5f70367e422902f0eb61c537899b767cfd0e89834b469a423e773e94acc3c8a0` |
+| `phone-replies.json` | `31836589953a165c89f5e08e7c474a4e5acc8a6d1012523aad36aa5e9b315950` |
+| `replies.json` | `3d4115bfcd459958a29f485aee49503dbf763042f771193a0098f53b15ee55bc` |
 
-`address-has-account.json` is `test-vectors/account-login/address-has-account.json` of the same service, tag
-`account-login-vectors-v3`, SHA-256 `c99f00d0edc0f6a3cc48c9c8fea0b6d437385c1b2fb743fa30405e95879e469d`. It has the answer to a sign-in that would open another
+`address-has-account.json` is `test-vectors/account-login/address-has-account.json` of the same service, the same
+tag, SHA-256 `c2da4a8ff6781aadef27cc0e32c38b4eb5f860ab8d44c27782626a63fa4dbc46`. It has the answer to a sign-in that would open another
 account although the address has one, for each call that can finish a sign-in. This app makes only two of those calls, `verify` and Google's.
 `tests/behaviour/second.rs` reads them.
 

@@ -211,6 +211,7 @@ pub(crate) struct PriceAsk {
 /// There's one for the whole life of the app. See the [crate](crate) for how it's used.
 #[derive(Debug, Default)]
 pub struct SignIns {
+    pub(crate) account_members: phone_merge::AccountMembers,
     pub(crate) lanes: Vec<Lane>,
     pub(crate) entries: Vec<Entry>,
     pub(crate) taps: HashMap<TapKey, Tap>,
@@ -228,6 +229,11 @@ pub struct SignIns {
 }
 
 impl SignIns {
+    /// Names for move destinations that no current pairing can name.
+    pub fn set_account_members(&mut self, members: phone_merge::AccountMembers) {
+        self.account_members = members;
+    }
+
     /// One without computers.
     pub fn new() -> Self {
         Self::default()
@@ -546,7 +552,7 @@ impl SignIns {
         let has_prices = lane.computer.offers.as_ref().is_some_and(|its| its.prices);
         let provider = row.held.provider.as_ref();
         provider
-            .filter(|_| has_prices && row.held.copy.is_none())
+            .filter(|_| has_prices && row.held.copy.is_none() && row.held.moving.is_none())
             .cloned()
     }
 

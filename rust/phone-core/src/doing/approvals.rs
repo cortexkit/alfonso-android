@@ -17,6 +17,7 @@ use serde_json::Value;
 use serde_json::value::RawValue;
 
 use super::ends::{age, end_for_an_approval, signed};
+use super::facts::Number;
 use super::taps::{Owner, PageTap};
 use super::{Do, Doing, SeenApprovals, SeenComputer, SignFor};
 use crate::calls::Call;
@@ -33,6 +34,7 @@ pub(super) struct Approvals {
     /// here can be shown as answered on another device.
     own_device: Option<String>,
     open: Option<OpenCard>,
+    app_proofs: std::collections::BTreeMap<ComputerKey, phone_approval::AppProof>,
     /// Android checks the person for this.
     check: Option<CheckId>,
     /// The answers without an end.
@@ -69,6 +71,7 @@ struct SentAnswer {
     key: ApprovalKey,
     /// Android has checked the person for it.
     is_behind_a_check: bool,
+    is_sealed: bool,
     /// Notices that the card has ended. It's just being answered from here, and they are told after the end.
     news: Vec<phone_approval::Came>,
 }
@@ -79,6 +82,7 @@ impl Approvals {
             machine: Approval::new(of_approval(now)),
             own_device: None,
             open: None,
+            app_proofs: std::collections::BTreeMap::new(),
             check: None,
             answers: Vec::new(),
             page: None,
@@ -273,6 +277,15 @@ impl Doing {
             own_device: self.approvals.own_device.clone(),
         };
         self.tell_approval(Event::Open(opening), now);
+        if let Some(&proof) = self.approvals.app_proofs.get(&key.computer) {
+            self.tell_approval(
+                Event::AppProof {
+                    computer: key.computer.to_string(),
+                    proof,
+                },
+                now,
+            );
+        }
         self.approvals_were_seen(now);
         Ok(())
     }
@@ -281,6 +294,37 @@ impl Doing {
         if self.approvals.open.take().is_some() {
             self.tell_approval(Event::Close, now);
         }
+    }
+
+    pub(super) fn approval_app_proof(
+        &mut self,
+        number: Number,
+        proof: phone_approval::AppProof,
+        now: Now,
+    ) {
+        let Some(computer) = self.key_of(number) else {
+            return;
+        };
+        let before = if proof == phone_approval::AppProof::NotKnown {
+            self.approvals.app_proofs.remove(&computer)
+        } else {
+            self.approvals.app_proofs.insert(computer.clone(), proof)
+        };
+        if before.unwrap_or_default() != proof
+            && self.approvals.wanted().as_ref() == Some(&computer)
+        {
+            self.tell_approval(
+                Event::AppProof {
+                    computer: computer.to_string(),
+                    proof,
+                },
+                now,
+            );
+        }
+    }
+
+    pub(super) fn forget_approval_app_proof(&mut self, computer: &ComputerKey) {
+        self.approvals.app_proofs.remove(computer);
     }
 
     // What the machine hears and says
@@ -293,9 +337,49 @@ impl Doing {
     /// this event is behind that check.
     pub(super) fn tell_approval_after(&mut self, event: Event, is_verified: bool, now: Now) {
         let actions = self.approvals.machine.handle(event, of_approval(now));
+        self.acts_on_approval(actions, is_verified, now);
+    }
+
+    pub(super) fn submit_approval(
+        &mut self,
+        tap: phone_approval::Tap,
+        value: phone_feature::Typed,
+        now: Now,
+    ) {
+        let mut bytes = value.take();
+        let actions = self
+            .approvals
+            .machine
+            .handle(Event::Send(tap), of_approval(now));
+        let mut actions = actions.into_iter();
+        match actions.next() {
+            Some(Action::Seal(what)) => {
+                let value = phone_sealed::Typed::new(std::mem::take(&mut *bytes));
+                let random = phone_feature::Random::system().bytes();
+                let sealed = phone_sealed::Submission::new(value, random).seal(&what);
+                self.acts_on_approval(actions, false, now);
+                self.tell_approval(
+                    Event::Sealed {
+                        version: what.version,
+                        sealed,
+                    },
+                    now,
+                );
+            }
+            first => self.acts_on_approval(first.into_iter().chain(actions), false, now),
+        }
+    }
+
+    fn acts_on_approval(
+        &mut self,
+        actions: impl IntoIterator<Item = Action>,
+        is_verified: bool,
+        now: Now,
+    ) {
         self.approvals.follows_the_page();
         for action in actions {
             match action {
+                Action::Seal(_) => (),
                 Action::Read(id, call) => {
                     let computer = ComputerKey::from(call.computer.as_str());
                     self.look_for_an_approval(id, computer, call_of(call), READING, now);
@@ -321,7 +405,16 @@ impl Doing {
                     number,
                     call,
                     until,
-                } => self.answers(number, call, until, is_verified, now),
+                    sealed,
+                    sealed_after_check,
+                } => self.answers(
+                    number,
+                    call,
+                    until,
+                    is_verified || sealed_after_check,
+                    sealed,
+                    now,
+                ),
                 Action::Sign(sign) => self.asks_for_the_yes(*sign),
                 Action::EndSign(number) => self.needs_no_signature(SignFor::Card(number)),
                 Action::SignByTap(sign) => self.signs_by_tap(*sign),
@@ -361,6 +454,7 @@ impl Doing {
         call: phone_approval::Call,
         until: Millis,
         is_verified: bool,
+        is_sealed: bool,
         now: Now,
     ) {
         let Some(open) = &self.approvals.open else {
@@ -371,6 +465,7 @@ impl Doing {
             number,
             key: key.clone(),
             is_behind_a_check: is_verified,
+            is_sealed,
             news: Vec::new(),
         });
         let params = RawValue::from_string(call.params).ok().map(Json::from);
@@ -446,10 +541,29 @@ impl Doing {
             return;
         };
         let answer = self.approvals.answers.remove(place);
+        if answer.is_sealed && matches!(end, Answered::NotKnown(None)) {
+            // An ending notice that arrived during the send must veto a repeat. On a confirmed answer, the
+            // reply still comes first so the page can say who allowed it.
+            for came in answer.news {
+                self.tell_approval(Event::Came(came), now);
+            }
+            return self.tell_approval(Event::Answered(number, end), now);
+        }
         self.tell_approval(Event::Answered(number, end), now);
         for came in answer.news {
             self.tell_approval(Event::Came(came), now);
         }
+    }
+
+    pub(super) fn answer_can_leave(&self, number: AnswerId) -> bool {
+        self.approvals
+            .answers
+            .iter()
+            .find(|answer| answer.number == number)
+            .is_none_or(|answer| {
+                !answer.is_sealed
+                    || (answer.news.is_empty() && self.approvals.machine.sealed_may_leave(number))
+            })
     }
 
     pub(super) fn approval_was_read(

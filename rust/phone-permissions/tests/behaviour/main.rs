@@ -17,8 +17,8 @@ mod rules;
 mod search;
 mod shared;
 mod signing;
-#[path = "../../../phone-signed/tests/computer/mod.rs"]
-mod signing_computer;
 mod signing_random;
 mod stopped;
 mod support;
+
+use phone_signed_fakes::computer as signing_computer;

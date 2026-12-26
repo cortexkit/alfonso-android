@@ -2,6 +2,7 @@ package io.cortexkit.alfonso
 
 import android.os.Bundle
 import android.os.SystemClock
+import android.util.LruCache
 import io.cortexkit.alfonso.bridge.Core
 import io.cortexkit.alfonso.bridge.End
 import io.cortexkit.alfonso.bridge.FonsoId
@@ -10,11 +11,13 @@ import io.cortexkit.alfonso.bridge.Kind
 import io.cortexkit.alfonso.bridge.Lead
 import io.cortexkit.alfonso.bridge.ScreenNote
 import io.cortexkit.alfonso.bridge.voice.RecordingId
+import io.cortexkit.alfonso.home.Board
 import io.cortexkit.alfonso.navigation.Destination
 import io.cortexkit.alfonso.navigation.Navigator
 import io.cortexkit.alfonso.navigation.Pane
 import io.cortexkit.alfonso.ui.Moments
 import io.cortexkit.alfonso.ui.Typefaces
+import io.cortexkit.alfonso.ui.WindowLayout
 import io.cortexkit.alfonso.ui.things.facesOf
 import io.cortexkit.alfonso.voice.RecordingEnd
 import io.cortexkit.alfonso.writing.Writings
@@ -23,7 +26,9 @@ import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -38,6 +43,7 @@ internal class Screens(private val application: AlfonsoApplication, private val 
     private val worker = ThreadPoolExecutor(1, 1, 10, TimeUnit.SECONDS, LinkedBlockingQueue()) { work -> Thread(work, "screens") }
         .apply { allowCoreThreadTimeOut(true) }
     private val main = application.mainExecutor
+    private val scope = CoroutineScope(main.asCoroutineDispatcher())
 
     val moments = Moments(core::timeOfDay, SystemClock::elapsedRealtime)
     val faces = facesOf(application.resources, core::picturesFolder, worker, core::pictureIsGone)
@@ -52,6 +58,8 @@ internal class Screens(private val application: AlfonsoApplication, private val 
 
     /** Whose chat stands at its newest message. Its page may be hidden all the same, see [isInFront]. */
     @Volatile private var readsNewest: FonsoId? = null
+    @Volatile private var deskPicked: FonsoId? = null
+    @Volatile private var atDesk = false
 
     /** The app's own window is on the screen, and not only the one for sharing or none. */
     @Volatile var isUp = false
@@ -61,13 +69,59 @@ internal class Screens(private val application: AlfonsoApplication, private val 
         if (isThere) readsNewest = fonso else if (readsNewest == fonso) readsNewest = null
     }
     val chats: ChatPlaces = ChatPlaces(core, navigator, worker, main)
+    private val boards = LruCache<FonsoId, Board>(3)
+
+    /** The last board of this Fonso can be shown while the core switches to it. */
+    fun boardFor(fonso: FonsoId, now: Board?): Board? {
+        if (now != null) boards.put(now.of, now)
+        return boards[fonso]
+    }
     val open: OpenPages = OpenPages({ kind -> core.command(kind) { if (it is End.Refused) refused(kind) } }, chats::opens, ::needsAtHome, ::needs, ::needsInBell)
 
     private fun refused(kind: Kind) = open.refused(kind)
 
     /** A finger moves the board aside, and the chat comes into sight. It's opened then, so that something stands there when the finger lets go. */
     val nearsChat = MutableStateFlow(false)
+    private val layout = MutableStateFlow<WindowLayout?>(null)
     private var hasActivity = false
+
+    fun laysOut(window: WindowLayout) {
+        atDesk = window is WindowLayout.Desk
+        layout.value = window
+    }
+
+    fun picksAtDesk(fonso: FonsoId) {
+        if (fonso != (open.requestedFonso ?: core.pages.home.value?.facts?.chosen)) {
+            focusedChat = null
+            touchedChat = null
+            attentionEnds?.cancel()
+            chatAttention.value = null
+            open.preparesDeskPick()
+        }
+        deskPicked = fonso
+        navigator.showChat(fonso)
+    }
+
+    private val chatAttention = MutableStateFlow<FonsoId?>(null)
+    private var focusedChat: FonsoId? = null
+    private var touchedChat: FonsoId? = null
+    private var attentionEnds: Job? = null
+
+    fun chatFocus(fonso: FonsoId, hasFocus: Boolean) {
+        if (hasFocus) focusedChat = fonso else if (focusedChat == fonso) focusedChat = null
+        chatAttention.value = focusedChat ?: touchedChat
+    }
+
+    fun chatTouch(fonso: FonsoId) {
+        touchedChat = fonso
+        chatAttention.value = focusedChat ?: touchedChat
+        attentionEnds?.cancel()
+        attentionEnds = scope.launch {
+            delay(120_000L)
+            touchedChat = null
+            chatAttention.value = focusedChat
+        }
+    }
 
     /** The words in all fields for messages. */
     val writings = Writings.of(application, core, application.exchange, worker)
@@ -85,14 +139,24 @@ internal class Screens(private val application: AlfonsoApplication, private val 
         // Finishes what was cut off when the icon last got another color.
         worker.execute { application.icon.putRight() }
         listens()
-        CoroutineScope(main.asCoroutineDispatcher()).apply {
+        scope.apply {
             launch {
                 val before = core.before.filterNotNull().first()
                 navigator.goesOn(before.screen?.page, core.timeOfDay(), before.endedItself)
+                combine(layout.filterNotNull(), navigator.where, core.pages.home, nearsChat, chatAttention) { room, where, home, nears, attention ->
+                    val fonso = home?.facts?.chosen
+                    val seesChat = !where.isAll && where.above.isEmpty() && where.sheet == null && where.pane != Pane.Details
+                    val desk = if (room is WindowLayout.Desk) DeskLayout(seesChat && fonso != null && attention == fonso) else null
+                    Triple(if (desk == null && nears && where.pane == Pane.Board) where.copy(pane = Pane.Chat) else where, fonso, desk)
+                }.distinctUntilChanged().collect { (where, fonso, desk) ->
+                    val beforeLayout = navigator.where.value
+                    navigator.laysOut(desk != null)
+                    // The initial desk can open All Fonsos before the first page is sent to the core.
+                    val here = navigator.where.value.takeIf { it != beforeLayout } ?: where
+                    open.followsWindow(here, fonso, desk)
+                }
             }
-            launch { combine(navigator.where, core.pages.home, nearsChat) { where, home, nears -> (if (nears && where.pane == Pane.Board) where.copy(pane = Pane.Chat) else where) to home?.facts?.chosen }.distinctUntilChanged().collect { (where, fonso) -> open.follows(where, fonso) } }
-            // Below the page of a call nobody can open a page, so this one comes from outside, such as a tapped alert, and has to be seen.
-            launch { navigator.where.drop(1).collect { callPlace.closes() } }
+            launch { navigator.where.drop(1).collect { callPlace.navigationChanged(it) } }
             // Not from the screen, which hears of nothing while the app is in the back.
             launch { combine(core.pages.calls, core.pages.app) { calls, app -> calls?.facts?.call to (app?.facts?.leaving != null) }.collect { (call, isLeaving) -> callPlace.stands(call, isLeaving) } }
             launch { core.leads.collect { leads -> leads.forEach(::follow) } }
@@ -105,9 +169,15 @@ internal class Screens(private val application: AlfonsoApplication, private val 
             launch {
                 core.leftAccounts.drop(1).collect {
                     navigator.startsOver()
+                    deskPicked = null
+                    focusedChat = null
+                    touchedChat = null
+                    chatAttention.value = null
+                    attentionEnds?.cancel()
                     open.forget()
                     faces.forget()
                     chats.forget()
+                    boards.evictAll()
                     LastLaid.forget()
                     putOff.forget()
                     lastTime.forget()
@@ -153,7 +223,10 @@ internal class Screens(private val application: AlfonsoApplication, private val 
     private fun listens() {
         application.alerts.open = { navigator.goesTo(it) { kind -> core.command(kind) } }
         // The page of a call lies over the chat, and the navigator knows nothing of it.
-        application.alerts.isSeen = { isInFront(it, navigator.where.value, seenPosts, readsNewest.takeIf { isUp && !callPlace.isShown }) }
+        application.alerts.isSeen = { alert ->
+            val reads = readsNewest.takeIf { isUp && !callPlace.isShown && (!atDesk || chatAttention.value == it) }
+            isInFront(alert, navigator.where.value, seenPosts, reads, atDesk, deskPicked)
+        }
         // Until the fields have what the last process has left, null, and then the old note counts.
         core.onScreen = { if (writings.hasBegun) ScreenNote(navigator.note(core.timeOfDay()), place = "", words = writings.words()) else null }
     }

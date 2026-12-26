@@ -21,7 +21,7 @@ pub struct Found {
     pub name: String,
     /// The crate of ours that shows it. That's its own one, except for a word list of a foreign crate.
     pub home: String,
-    /// Below the folder of all crates.
+    /// As the code that is made from it names it, see [`Sources::shown`].
     pub file: PathBuf,
     pub docs: String,
     /// It hides something from logs: its `Debug` was written by hand, or it has none.
@@ -95,6 +95,8 @@ impl Module {
 #[derive(Default)]
 pub struct Sources {
     root: PathBuf,
+    /// Each crate with its folder.
+    crates: BTreeMap<String, PathBuf>,
     modules: BTreeMap<ModuleName, Module>,
     list: Vec<Line>,
     ways: BTreeMap<(ModuleName, String), Ways>,
@@ -107,6 +109,7 @@ impl Sources {
     pub fn read(root: &Path, crates: &Crates) -> Result<Self, Trouble> {
         let mut sources = Self {
             root: root.to_owned(),
+            crates: crates.all.clone(),
             ..Self::default()
         };
         for (name, folder) in &crates.all {
@@ -174,12 +177,13 @@ impl Sources {
                 _ => "The page of a feature, always whole.",
             };
             let module = vec!["phone_all".to_owned()];
+            let file = self.shown(&self.root.join("phone-all/src/lib.rs"));
             let list = (self.modules.get_mut(&module)).ok_or("phone_all isn't read")?;
             list.add(Found {
                 module,
                 name: name.to_owned(),
                 home: "phone_all".to_owned(),
-                file: Path::new("phone-all/src/lib.rs").to_owned(),
+                file,
                 docs: docs.to_owned(),
                 is_quiet: false,
                 parameters: Vec::new(),
@@ -218,17 +222,39 @@ impl Sources {
             };
             let variants = it.words.iter().map(|name| word(quoted(name)));
             let module = vec![of.to_owned()];
+            let its = self.crates.get(it.shown_by).unwrap_or(&self.root);
+            let file = self.shown(&its.join("src/lib.rs"));
             self.modules.entry(module.clone()).or_default().add(Found {
                 module,
                 name: name.to_owned(),
                 home: it.shown_by.to_owned(),
-                file: Path::new(&it.shown_by.replace('_', "-")).join("src/lib.rs"),
+                file,
                 docs: it.docs.to_owned(),
                 is_quiet: false,
                 parameters: Vec::new(),
                 body: Body::Enum(variants.collect()),
             });
         }
+    }
+
+    /// What a file is called in the code that is made from it. The folder of a crate from the repository `alfonso-rules` is another one on
+    /// each computer, so it goes by the name of the crate.
+    fn shown(&self, file: &Path) -> PathBuf {
+        if let Ok(below) = file.strip_prefix(&self.root) {
+            return Path::new("rust").join(below);
+        }
+        let its = |(name, folder): (&String, &PathBuf)| {
+            let crates = Path::new("alfonso-rules/crates");
+            Some(
+                crates
+                    .join(name.replace('_', "-"))
+                    .join(file.strip_prefix(folder).ok()?),
+            )
+        };
+        self.crates
+            .iter()
+            .find_map(its)
+            .unwrap_or_else(|| file.to_owned())
     }
 
     fn file(&mut self, file: &Path, folder: &Path, name: ModuleName) -> Result<(), Trouble> {
@@ -247,12 +273,12 @@ impl Sources {
         name: ModuleName,
     ) -> Result<(), Trouble> {
         let mut module = Module::default();
-        let below_root = file.strip_prefix(&self.root).unwrap_or(file).to_owned();
+        let shown = self.shown(file);
         let found = |ident: &syn::Ident, attrs: &[Attribute], body| Found {
             module: name.clone(),
             name: ident.to_string(),
             home: shown_by(&name[0]),
-            file: below_root.clone(),
+            file: shown.clone(),
             docs: docs(attrs),
             is_quiet: !derives_debug(attrs),
             parameters: Vec::new(),
@@ -346,7 +372,7 @@ impl Sources {
                         // one with the names alone.
                         let table = syn::parse2::<Table>(it.mac.tokens)
                             .map_err(|error| format!("{}: the table: {error}", file.display()))?;
-                        for of in table.types(&name, &below_root) {
+                        for of in table.types(&name, &shown) {
                             module.add(of);
                         }
                     }

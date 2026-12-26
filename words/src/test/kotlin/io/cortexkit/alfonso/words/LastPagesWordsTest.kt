@@ -192,7 +192,9 @@ class LastPagesWordsTest : RowChecks(seed = 9) {
             io.cortexkit.alfonso.bridge.setup.QuestionId(1), Harness("claude-code", "Claude Code"),
             Model("anthropic", "m", null, null), History.StaysBehind, null, false, true,
         ))).length <= 32)
-        assertTrue(formText(LastPageSamples.formTemplate()).length <= 32)
+        // The sample has any name, and a long one ends in "…" on the button.
+        val form = LastPageSamples.formTemplate()
+        assertTrue(formText(form.copy(name = form.name.copy(text = io.cortexkit.alfonso.bridge.hiring.Words("Juniper of the harbour")))).length <= 32)
         for (touch in Touch.entries) assertTrue(Finished.text(RecoveryWords.button(touch)).length <= 32)
         for (stage in listOf(Stage.Passkey, Stage.Approval, Stage.Sealing)) {
             for (step in RecoveryWords.steps(stage, studio)) assertTrue(Finished.text(step.text).length <= 32)

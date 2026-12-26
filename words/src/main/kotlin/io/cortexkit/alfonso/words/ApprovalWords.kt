@@ -74,6 +74,14 @@ object ApprovalWords {
         is Place.EveryComputer -> say(R.string.approval_asked_on, inside(place.askedOn))
     }
 
+    fun sealedFor(requester: String?, place: Place): Sentence {
+        val computer = inside(computerOf(place))
+        return nameOf(requester)?.let { say(R.string.approval_sealed_for, it, computer) }
+            ?: say(R.string.approval_sealed_on, computer)
+    }
+
+    fun comparedWith(against: String): Sentence = say(R.string.approval_compared_with, plainOrMarked(against))
+
     /**
      * What stands on the page when nothing can be tapped: that the card is being read, checked or sent, or how it has ended. Null
      * while it waits for an answer, and in the moment in which a newer card or the card's own page takes its place.
@@ -234,22 +242,37 @@ object ApprovalWords {
         OnlyDecline.Input -> say(R.string.only_input)
         OnlyDecline.NoDecline -> say(R.string.approval_elsewhere)
         OnlyDecline.NoComputerName -> say(R.string.only_no_computer)
+        OnlyDecline.AppNotProven -> say(R.string.only_app_not_proven)
     }
 
     /** What has just happened. */
     fun line(line: CardLine, page: Page): Sentence = when (line) {
         CardLine.Changed -> say(R.string.line_changed)
+        is CardLine.ChoicesGone -> {
+            val names = line.names.mapNotNull { quoted(it.text) }
+            if (names.size == 1 && line.more == 0L) say(R.string.line_choice_gone, names.single())
+            else if (names.isEmpty()) say(R.string.line_changed)
+            else say(R.string.line_choices_gone, Filling.Words(names.map { say(R.string.quoted, it) }.reduce(Sentence::then)))
+                .then(if (line.more > 0) say(R.string.line_choices_more, number(line.more)) else null)
+        }
         CardLine.Replaced -> say(R.string.line_replaced)
         CardLine.TextChanged -> say(R.string.text_changed)
         is CardLine.Signed -> SignedWords.line(line.line, ComputerName(computerOf(page.place), null), vaultOf(page))
         is CardLine.WrongChoices -> say(R.string.line_wrong_choices)
         CardLine.NothingApproved -> say(R.string.line_nothing_approved)
+        CardLine.ConfirmationNowNeeded -> say(R.string.line_confirmation_now_needed)
         is CardLine.NoCheck -> noCheck(line.why)
         CardLine.NotOffered -> say(R.string.line_not_offered)
         CardLine.PhoneNotAccepted -> say(R.string.line_phone_not_accepted, inside(computerOf(page.place)))
         CardLine.NotAnswered -> say(R.string.line_not_answered)
-        CardLine.NotSent -> say(R.string.line_not_sent, first(computerOf(page.place)))
+        CardLine.NotSent -> if (page.what?.field?.cleared == true) say(R.string.approval_sealed_not_sent)
+            else say(R.string.line_not_sent, first(computerOf(page.place)))
     }
+
+    /** Extra facts that can stand beside the body without changing what is offered. */
+    fun lookalikes(page: Page): Sentence? = if (page.hasLookalikes) say(R.string.escape_lookalikes) else null
+
+    fun requestName(page: Page): Sentence? = quoted(page.requestCallsItself?.text)?.let { say(R.string.request_calls_itself, it) }
 
     /** Why Android can't check that it's the person. */
     internal fun noCheck(why: NoCheck): Sentence = when (why) {

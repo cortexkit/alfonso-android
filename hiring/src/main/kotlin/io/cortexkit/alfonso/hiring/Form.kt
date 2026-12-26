@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import io.cortexkit.alfonso.bridge.Allowed
+import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.Face
 import io.cortexkit.alfonso.bridge.features.FaceOf
 import io.cortexkit.alfonso.bridge.features.HiringAt
@@ -15,6 +16,8 @@ import io.cortexkit.alfonso.bridge.hiring.FormPage
 import io.cortexkit.alfonso.bridge.hiring.NotYet
 import io.cortexkit.alfonso.bridge.hiring.TextField
 import io.cortexkit.alfonso.bridge.hiring.Words as Written
+import io.cortexkit.alfonso.bridge.programs.ModelsWhy
+import io.cortexkit.alfonso.bridge.programs.Program
 import io.cortexkit.alfonso.ui.Button44
 import io.cortexkit.alfonso.ui.ButtonLook
 import io.cortexkit.alfonso.ui.End
@@ -34,6 +37,7 @@ import io.cortexkit.alfonso.ui.Typed
 import io.cortexkit.alfonso.ui.Words
 import io.cortexkit.alfonso.ui.exact
 import io.cortexkit.alfonso.ui.say
+import io.cortexkit.alfonso.ui.things.ProgramModelLine
 import io.cortexkit.alfonso.ui.things.shown
 import io.cortexkit.alfonso.words.HiringWords
 import io.cortexkit.alfonso.words.R
@@ -46,6 +50,7 @@ import io.cortexkit.alfonso.words.R
 fun HiringForm(
     page: HiringAt.Form, number: Long, faces: List<FaceOf>, does: (OnHiring) -> Unit, back: () -> Unit, closes: () -> Unit,
     refusedName: String? = null, opensPersona: (() -> Unit)? = null,
+    opensProgram: (ComputerKey, Program) -> Unit = { _, _ -> },
 ) {
     val form = page.form
     val why = (form.can as? Allowed.No)?.why
@@ -97,17 +102,22 @@ fun HiringForm(
             }
         }
         item("runtime-label") { FormLabel(say(R.string.hire_runs_on)) }
+        val programLine = (form.modelsEmpty as? ModelsWhy.Program)?.takeIf { form.models.isEmpty() && HiringWords.modelsNote(page.models, form.computer) == null }
         item("runtime") {
             RowsCard {
                 FormChoice(say(R.string.hire_runner_label), HiringWords.chosenRunner(form)?.let { say(it) }, form.runners.isNotEmpty()) { picker = Choice.Runner }
-                val model = form.models.firstOrNull { it.isChosen }?.model
-                FormChoice(say(R.string.model_label), HiringWords.chosenModel(form)?.let { say(it) }, form.models.isNotEmpty(),
-                    model?.let(HiringWords::modelNote)?.let { say(it) }) { picker = Choice.Model }
+                if (programLine != null) {
+                    // In the model's own place, under the same key on the card, so an install that finishes doesn't move the page.
+                    ProgramModelLine(programLine.line, form.computer, opensProgram)
+                } else {
+                    val model = form.models.firstOrNull { it.isChosen }?.model
+                    FormChoice(say(R.string.model_label), HiringWords.chosenModel(form)?.let { say(it) }, form.models.isNotEmpty(), model?.let(HiringWords::modelNote)?.let { say(it) }) { picker = Choice.Model }
+                }
             }
         }
-        val noModels = HiringWords.modelsNote(page.models, form.computer) ?: HiringWords.noModels(form)
+        val noModels = if (programLine != null) null else HiringWords.modelsNote(page.models, form.computer) ?: HiringWords.noModels(form)
         if (noModels != null) note(say(noModels))
-        if (why == NotYet.ModelMissing && noModels == null) {
+        if (why == NotYet.ModelMissing && noModels == null && programLine == null) {
             note(say(HiringWords.cannotYet(why, form.name.most)))
         }
         HiringWords.runnerNote(form)?.let { note(say(it)) }

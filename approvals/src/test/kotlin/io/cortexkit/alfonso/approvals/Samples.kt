@@ -65,13 +65,29 @@ internal fun offer(id: String, label: String, allows: Boolean = true, check: Boo
     Offer(id, CardText(label), null, allows, isDangerous = false, takesTwoTaps = false, isArmed = false, needsCheck = check, signs = null, pale = null, isReady = true, thenATapIsEnough = false, waitsForTheEnd = false)
 
 internal fun what(kind: Kind = Kind.Consent, title: String? = null, prompt: String? = null, facts: List<Fact> = emptyList(), target: Target? = null, command: Command? = null) = What(
-    kind, title?.let(::CardText), prompt?.let(::CardText), target, command, null, null, facts, null, null, null, null, null, hasSignIn = false,
+    kind, title?.let(::CardText), prompt?.let(::CardText), target, command, null, null, facts,
+    explanation = null, changes = null, warnings = emptyList(), comparison = null, capabilities = emptyList(), preview = null, source = null,
+    dryRun = null, field = null, hasSignIn = false,
 )
 
 internal fun page(who: Who?, computer: String, what: What?, options: List<Offer> = emptyList(), state: State = State.Open(null), signed: Signed? = null) = Page(
-    "el_1", Version(1), ChoicesVersion(1), state, Place.On(computer), who, what, End.At(STEADY + 9 * MINUTE), null, Silence.NotSaid, emptyList(), null, null, null,
-    options, null, signed, null,
+    "el_1", Version(1), ChoicesVersion(1), state, Place.On(computer), who, null, what, End.At(STEADY + 9 * MINUTE), null, Silence.NotSaid, emptyList(), null, null, null,
+    false, options, null, signed, null,
 )
+
+private fun sampleParagraph(text: String) = Paragraph(listOf(Part.Words(text)))
+
+private fun commandParts(command: String, folder: String, shell: String) =
+    CommandParts(listOf(sampleParagraph(command)), sampleParagraph(folder), sampleParagraph(shell))
+
+internal fun typed(state: io.cortexkit.alfonso.bridge.approval.FieldState, cleared: Boolean = false): Page {
+    val field = io.cortexkit.alfonso.bridge.approval.Field(Version(2), words("Passphrase for key garden"), words("Code Tools"), 16, state, cleared)
+    val command = Command(words("ssh mira@host.example"), words("/home/mira/garden"), words(""), commandParts("ssh mira@host.example", "/home/mira/garden", ""), "credentials", false,
+        words(""), words("The command is shown as filed."))
+    return page(fonso("Tally"), "home-pc", what(title = "Type the passphrase to sign in?", prompt = "The program unlocks the key once.", command = command).copy(field = field),
+        listOf(offer("send", "Send").copy(isReady = state == io.cortexkit.alfonso.bridge.approval.FieldState.Ready), offer("decline", "Decline", allows = false)))
+        .copy(line = if (cleared) Line.NotSent else null)
+}
 
 // ---- 80 to 83: an email ----
 
@@ -117,6 +133,17 @@ internal fun mail(how: TextIs): Page {
 internal val mailRead = mail(TextIs.Here(TextId(7), wasRead = true))
 internal val mailUnread = mail(TextIs.Here(TextId(7), wasRead = false))
 
+// ---- A command that is longer than the screen ----
+
+/** What matters stands at its end. */
+internal fun longCommand(end: String = "rm -r /home/mira/garden") = (1..40).joinToString("\n") { "echo step $it of the plan" } + "\n$end"
+
+internal fun commandOf(text: String) = page(
+    fonso("Tally"), "home-pc",
+    what(title = "Run this command?", command = Command(CardText(text), CardText("/home/mira/garden"), CardText("/bin/zsh"), commandParts(text, "/home/mira/garden", "/bin/zsh"), "standard", keepsRunning = false, CardText(""), note = null)),
+    listOf(offer("once", "Run it once"), offer("no", "Don’t run it", allows = false)),
+)
+
 // ---- 84, 85: a command outside the sandbox ----
 
 internal fun escape(isTicked: Boolean = false, isArmed: Boolean = false, are: ProgramsAre = ProgramsAre.Offered): Page {
@@ -125,12 +152,14 @@ internal fun escape(isTicked: Boolean = false, isArmed: Boolean = false, are: Pr
         fonso("Tally"), "home-pc",
         what(
             Kind.SandboxEscape, "Run outside the sandbox", "Run this command with your full access?",
-            command = Command(CardText("make report"), CardText("/Users/mila/garden"), CardText("/bin/zsh"), "standard", keepsRunning = false, CardText("The report needs a font that only your own folder has.")),
+            command = Command(CardText("make report"), CardText("/Users/mila/garden"), CardText("/bin/zsh"), commandParts("make report", "/Users/mila/garden", "/bin/zsh"), "standard", keepsRunning = false, CardText("The report needs a font that only your own folder has."), note = null),
         ),
         listOfNotNull(offer("once", "Run once", check = true), always.takeIf { are == ProgramsAre.Offered }, offer("no", "Don’t run", allows = false)),
     ).copy(
         programs = Programs(
-            CardText("/Users/mila/garden"), listOf(CardText("/usr/bin/make"), CardText("/opt/tools/bin/pandoc")), Worktrees(listOf(CardText("/Users/mila/garden-spring")), isTicked), are,
+            CardText("/Users/mila/garden"), sampleParagraph("/Users/mila/garden"),
+            listOf(CardText("/usr/bin/make"), CardText("/opt/tools/bin/pandoc")), listOf(sampleParagraph("/usr/bin/make"), sampleParagraph("/opt/tools/bin/pandoc")),
+            Worktrees(listOf(CardText("/Users/mila/garden-spring")), listOf(sampleParagraph("/Users/mila/garden-spring")), isTicked), are,
         ),
     )
 }
@@ -142,7 +171,7 @@ internal val homePc = Computer("bb".repeat(16), "bbbb", "home-pc", "this phone",
 
 internal fun forGood(line: String, subject: Subject, on: List<Computer> = listOf(studio, homePc), section: String? = null) = ForGood(
     section, listOf(PermissionLine(line, emptyList())),
-    Permission("reserved", Decision.Use, listOf(Row(Holder.Fonso(named("Juniper"), null), subject, null, emptyList(), emptyList())), on, emptyList(), emptyList(), null), Lasts.UntilRevoked,
+    Permission("reserved", Decision.Use, listOf(Row(Holder.Fonso(named("Juniper"), null), subject, null, emptyList(), signsIn = false, emptyList())), on, emptyList(), emptyList(), null), Lasts.UntilRevoked,
 )
 
 private fun named(name: String) = Named("agent_${name.lowercase()}", name, "this phone", needsId = false)
@@ -203,8 +232,8 @@ private fun asks(name: String) = Asker(named(name), AskingPart.Itself, "reserved
 private fun key(host: String, path: String = "", port: Long? = null) =
     Destination.Key(listOf(Rule(host, port, path, host + (port?.let { ":$it" } ?: "") + path)), "authorization_bearer")
 
-private fun wantsSecret(id: String, name: String, to: Destination) =
-    Request(id, Use(Wants.Secret(name, "1", to), asks("Juniper"), workers = false, Vault(VAULT, "studio"), null, listOf(Lasts.Once), STEADY), null)
+private fun wantsSecret(id: String, name: String, to: Destination, signsIn: Boolean = false) =
+    Request(id, Use(Wants.Secret(name, "1", to), signsIn, asks("Juniper"), workers = false, Vault(VAULT, "studio"), null, listOf(Lasts.Once), STEADY), null)
 
 private fun length(id: String, lasts: Lasts, far: Boolean = false) = Choice(id, lasts, null, Reach.ThisComputer, far, null)
 private val lengths = listOf(length("once", Lasts.Once), length("hour", Lasts.HourFromNow), length("day", Lasts.Day), length("permanent", Lasts.UntilRevoked, far = true))
@@ -215,23 +244,32 @@ private fun signed(facts: Facts, things: List<Switch> = emptyList(), lengths: Li
 private val signedNo = listOf(offer("decline", "", allows = false))
 
 internal fun secret(): Page {
-    val request = Request("r1", Use(Wants.Secret("Printer’s website", "1", key("api.printer.example")), asks("Tally"), workers = false, Vault(VAULT, "home-pc"), null, listOf(Lasts.Once), STEADY), null)
+    val request = Request("r1", Use(Wants.Secret("Printer’s website", "1", key("api.printer.example")), signsIn = false, asks("Tally"), workers = false, Vault(VAULT, "home-pc"), null, listOf(Lasts.Once), STEADY), null)
     return page(fonso("Tally"), "home-pc", what(Kind.SecretUse), signedNo, signed = signed(Facts.SecretUse(SecretUse(listOf(request))), listOf(Switch("r1", true, null, null)), lengths, "once", Yes(lengths[0], listOf("r1"), false)))
 }
 
 /** @param on how many of the two are switched on. */
-internal fun secrets(on: Int = 2, length: String = "once", isArmed: Boolean = false): Page {
-    val requests = listOf(wantsSecret("r1", "printer-site", key("api.printer.example")), wantsSecret("r2", "tide-table", key("tides.example", "/v2", 8443)))
+internal fun secrets(on: Int = 2, length: String = "once", isArmed: Boolean = false) =
+    several(wantsSecret("r1", "printer-site", key("api.printer.example")), wantsSecret("r2", "tide-table", key("tides.example", "/v2", 8443)), on = on, length = length, isArmed = isArmed)
+
+/** Two logins. A yes presses the button of the page for one of them only. */
+internal val logins
+    get() = several(
+        wantsSecret("r1", "harbour", Destination.Login(listOf("https://harbour.example")), signsIn = true),
+        wantsSecret("r2", "print-shop", Destination.Login(listOf("https://print.example", "https://login.print.example"))),
+    )
+
+private fun several(vararg requests: Request, on: Int = requests.size, length: String = "once", isArmed: Boolean = false): Page {
     val yes = Yes(lengths.first { it.id == length }, requests.take(on).map { it.id!! }, isArmed)
     return page(
         fonso("Juniper"), "studio", what(Kind.SecretUse), signedNo,
-        signed = signed(Facts.SecretUse(SecretUse(requests)), requests.mapIndexed { at, one -> Switch(one.id, at < on, null, null) }, lengths, length, yes),
+        signed = signed(Facts.SecretUse(SecretUse(requests.asList())), requests.mapIndexed { at, one -> Switch(one.id, at < on, null, null) }, lengths, length, yes),
     )
 }
 
-internal fun sudo(state: State = State.Open(null)): Page {
-    val wants = Wants.Sudo("login", "1", "root", "apt-get install ghostscript", "/home/mila/print", "The printer’s driver needs it to read PDF files.", "", Undoable.Yes)
-    val request = Request("r1", Use(wants, asks("Tally"), workers = false, Vault(VAULT, "home-pc"), null, listOf(Lasts.Once), STEADY), null)
+internal fun sudo(state: State = State.Open(null), command: String = "apt-get install ghostscript"): Page {
+    val wants = Wants.Sudo("login", "1", "root", command, "/home/mila/print", "The printer’s driver needs it to read PDF files.", "", Undoable.Yes)
+    val request = Request("r1", Use(wants, signsIn = false, asks("Tally"), workers = false, Vault(VAULT, "home-pc"), null, listOf(Lasts.Once), STEADY), null)
     val isOpen = state is State.Open
     return page(
         fonso("Tally"), "home-pc", what(Kind.SecretUse), if (isOpen) signedNo else emptyList(), state,
@@ -241,7 +279,7 @@ internal fun sudo(state: State = State.Open(null)): Page {
 
 internal fun ssh(): Page {
     val wants = Wants.Ssh("k1", "1", "SHA256:q1w2e3r4t5y6u7i8o9p0a1s2d3f4g5h6j7k8l9z0x1c", "mila", "print.harbour.example", 2222, "git push origin main", "/home/mila/print")
-    val requests = listOf(Request("r1", Use(wants, asks("Tally"), workers = true, Vault(VAULT, "home-pc"), "fed-computer:${"3".repeat(32)}", listOf(Lasts.Once), STEADY), null))
+    val requests = listOf(Request("r1", Use(wants, signsIn = false, asks("Tally"), workers = true, Vault(VAULT, "home-pc"), "fed-computer:${"3".repeat(32)}", listOf(Lasts.Once), STEADY), null))
     return page(fonso("Tally"), "home-pc", what(Kind.SecretUse), signedNo, signed = signed(Facts.SecretUse(SecretUse(requests)), listOf(Switch("r1", true, null, null)), lengths.take(2), "once", Yes(lengths[0], listOf("r1"), false)))
 }
 
@@ -249,7 +287,7 @@ internal fun ssh(): Page {
 
 private val toRepository = Row(
     Holder.Fonso(named("Juniper"), null), Subject(SubjectKind.Connection, Named("conn_1", "GitHub of Mila", "guard", false), null), Resource(ResourceKind.Repository, "harbour/handout", "harbour/handout"),
-    listOf(Ability(Effect.Read, "Read files and issues", "read", "d1", true), Ability(Effect.Change, "Open and change pull requests", "pulls", "d2", false)), emptyList(),
+    listOf(Ability(Effect.Read, "Read files and issues", "read", "d1", true), Ability(Effect.Change, "Open and change pull requests", "pulls", "d2", false)), signsIn = false, emptyList(),
 )
 
 private fun permission(vararg rows: Row, replaces: List<String> = emptyList()) =
@@ -266,13 +304,14 @@ internal val grant = page(
 internal val flow: Page
     get() {
         val automation = Automation("tide-report", "install-A", 7, "ab".repeat(32), null)
-        val byFlow = Row(Holder.Automation(automation), Subject(SubjectKind.Connection, Named("conn_2", "Mail of Mila", "guard", false), null), null, listOf(Ability(Effect.Send, "Send email", "send", "d3", false)), emptyList())
+        val byFlow = Row(Holder.Automation(automation), Subject(SubjectKind.Connection, Named("conn_2", "Mail of Mila", "guard", false), null), null, listOf(Ability(Effect.Send, "Send email", "send", "d3", false)), signsIn = false, emptyList())
         val request = InstallRequest("r1", InstallWants.Secret("tide-table", "1"), key("tides.example", "/v2"), listOf("GET", "HEAD"), Lasts.WhileInstalled, STEADY)
         val choice = Choice("allow", null, null, Reach.EachPart, false, null)
         val says = SaysItself(
-            CardText("Tide report"), Labeled(CardText("What it does"), CardText("Reads the tides each morning and sends you a mail with the best hours for the walk.")), null, null,
-            Source("typescript", CardText("const tides = await read(\"tides.example\")\n\nif (tides.low < 0.4) {\n\tawait mail(\"mila@example.com\", best(tides))\n}")),
-            DryRun(CardText("One mail would go out."), listOf(CardText("Send 1 email to mila@example.com")), listOf(CardText("The table for Sunday was empty."))), emptyList(),
+            CardText("Tide report"), Labeled(CardText("What it does"), CardText("Reads the tides each morning and sends you a mail with the best hours for the walk.")),
+            changes = null, warnings = emptyList(), comparison = null, capabilities = emptyList(), preview = null,
+            source = Source("typescript", CardText("const tides = await read(\"tides.example\")\n\nif (tides.low < 0.4) {\n\tawait mail(\"mila@example.com\", best(tides))\n}")),
+            dryRun = DryRun(CardText("One mail would go out."), listOf(CardText("Send 1 email to mila@example.com")), listOf(CardText("The table for Sunday was empty."))), facts = emptyList(),
         )
         return page(null, "studio", what(Kind.Install), signedNo, signed = signed(
             Facts.Install(Install(automation, RunsOn.ThisComputer, listOf(InstallPermission("p1", permission(byFlow))), listOf(request), VAULT)), lengths = listOf(choice), length = "allow", yes = Yes(choice, emptyList(), false),

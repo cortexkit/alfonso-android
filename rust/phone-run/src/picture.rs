@@ -110,6 +110,7 @@ impl Picture {
                     state: step.state,
                     time: step.time,
                     paused_reason: step.paused_reason.clone(),
+                    failure: step.failure.clone(),
                     detail: step.detail.clone(),
                     opens: step.opens.clone(),
                     after: Vec::new(),

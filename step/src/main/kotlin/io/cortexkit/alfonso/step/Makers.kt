@@ -21,10 +21,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.OnStep
-import io.cortexkit.alfonso.bridge.chat.CallState
 import io.cortexkit.alfonso.bridge.chat.DetailState
 import io.cortexkit.alfonso.bridge.chat.Origin
-import io.cortexkit.alfonso.bridge.chat.Tone as ToneOfRemark
 import io.cortexkit.alfonso.bridge.chat.Whole
 import io.cortexkit.alfonso.bridge.display.Opens
 import io.cortexkit.alfonso.bridge.display.PageCard
@@ -73,14 +71,8 @@ internal class OfMaker(val step: ShownStep, val tree: Tree, val around: AroundSt
     /** Null for what this app has no page for. */
     fun opens(what: Opens?): (() -> Unit)? = what?.takeIf(around.opens)?.let { { goes(ToStep.Thing(it)) } }
 
-    /**
-     * The head of the page says this already, and says it quietly: a call that was stopped, was refused or never ran hasn't failed. So what the page repeats of it
-     * doesn't stand there in red either.
-     */
-    fun isSaidQuietly(words: String): Boolean {
-        val remark = (step.step.row.state as? CallState.Ended)?.remark ?: return false
-        return !step.step.row.failed && remark.tone == ToneOfRemark.Quiet && words.startsWith(remark.text)
-    }
+    /** A call that didn't answer has not returned an error. */
+    val unanswered get() = step.step.row.unanswered
 }
 
 /**

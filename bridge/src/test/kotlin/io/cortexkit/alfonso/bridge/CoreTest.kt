@@ -279,11 +279,36 @@ class CoreTest {
 
     @Test
     fun `what is tapped before the first core is open waits for it, and isn't called a second time`() {
+        process.end()
+        // The first tap begins the opening by itself, and another thread does it. It mustn't be done before the third one.
+        val mayOpen = java.util.concurrent.CountDownLatch(1)
+        process = Process(object : Library by library {
+            override fun open(opening: ByteArray): Long {
+                mayOpen.await()
+                return library.open(opening)
+            }
+        })
         val taps = List(3) { tap() }
         assertEquals("nobody can have answered", 0, ends.size)
+        mayOpen.countDown()
         start()
         everyCommandHasItsEnd()
         assertEquals(taps.map { it to false }, library.look { last.commands.map { it.id to it.again } })
+    }
+
+    @Test
+    fun `every new core hears how the pages fit, before the pages`() {
+        val desk = Kind.Layout(Layout.Desk(atChat = false))
+        core.command(desk)
+        start()
+        eventually("the first core knows it") { desk in library.look { last.commands.map { it.kind } } }
+        core.command(Kind.Layout(Layout.Desk(atChat = true)))
+        library.change { panicsAt = Moment.BeforeItIsRead }
+        tap()
+        isOpen(2)
+        val heard = library.look { last.commands.map { it.kind } }.filterIsInstance<Kind.Layout>()
+        assertEquals("only the last one", listOf(Kind.Layout(Layout.Desk(atChat = true))), heard)
+        everyCommandHasItsEnd()
     }
 
     @Test

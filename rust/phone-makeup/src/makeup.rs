@@ -347,6 +347,34 @@ impl Makeup {
         self.reading.configuration.as_ref()?.persona_info.as_ref()
     }
 
+    /// What will change at the next refresh. An existing details reply can supply titles but not decide whether a change is pending.
+    pub fn persona_change(
+        &self,
+        active: Option<&phone_wire::PersonaIdentity>,
+        pending: Option<&phone_wire::PersonaIdentity>,
+    ) -> Option<crate::PersonaChange> {
+        let (now, next) = self.reading.configuration.as_ref()?.persona_pair.as_ref()?;
+        let title = |from: &phone_wire::PersonaIdentity,
+                     other: Option<&phone_wire::PersonaIdentity>| {
+            from.title.clone().or_else(|| {
+                let other =
+                    other.filter(|other| other.id == from.id && other.version == from.version)?;
+                other.title.clone()
+            })
+        };
+        let current = title(now, active)?;
+        if now.id == next.id {
+            return (now.version.is_some()
+                && next.version.is_some()
+                && now.version != next.version)
+                .then_some(crate::PersonaChange::Version { current });
+        }
+        Some(match title(next, pending) {
+            Some(next) => crate::PersonaChange::Named { current, next },
+            None => crate::PersonaChange::Unnamed { current },
+        })
+    }
+
     /// The draft for Android's saved state, bounded in its length. `None` if there's nothing to keep.
     ///
     /// What is out isn't in it: when the app ends, that is settled without the page, and a second time would be one too many. What
@@ -1423,14 +1451,17 @@ impl Makeup {
             signed: None,
         }));
         steps.extend(switched.iter().filter(|wish| !wish.on).filter_map(|wish| {
+            let permission = wish.row.permission.clone()?;
             Some(Step::PluginOff {
                 package: wish.row.package.clone(),
-                permission: wish.row.permission.clone()?,
-                scope: if wish.row.is_shared {
+                scope: if let Some(fleet) = &wish.row.fleet {
+                    OffScope::all_computers(&permission, fleet)
+                } else if wish.row.is_shared {
                     OffScope::Shared
                 } else {
                     OffScope::Here
                 },
+                permission,
             })
         }));
 

@@ -1,4 +1,9 @@
 d03a0c3481bb5a576a41bf492c1f375b1214e8deef0071045ce58e21d2197c41  connect-flow-v1.7/connect-describe.json
+41f6cb79979ee27f73ae67ce14a762d13fde2bb7b865d155f00c5e14ce596140  secret-list-other-computers-v1/README.md
+ff099365de3175a8832b2ba8d0b0f0077b8c43321ded997e51c7ceab46806294  secret-list-other-computers-v1/samples.json
+03f2c45852753f2d2a1cc5a7899bb8185253bffd2a859012a807f9fb7ff12065  secret-sign-in-release-v1/README.md
+de83c2f0439e3abd23aad7b35ac39c99c80cf6eaf9499212cc951362663d6008  secret-sign-in-release-v1/SHA256SUMS
+4c4b014ddcdc9fba1fa35d9673a08a7fab0b7c0d1b76c412465dbb30b3537e87  secret-sign-in-release-v1/samples.json
 ae217b105f8df2fd9b382d95fea87eb0647a8bfedc1eda29c7bb22c6709c8f1c  connect-ref-bound-v1/phone.json
 e7ff00fa85f46b1f66c54ca269dd001cf9ecf1a472c9564af3984362765fa002  key-deposit-v1/appstoreconnect.json
 b00ab46ec3cdb12311ee9401f1bc8c569e210221f0c7df05234fa92c773fd0c9  key-deposit-v1/openai.json

@@ -64,6 +64,7 @@ import io.cortexkit.alfonso.bridge.makeup.Key as MakeupKey
 import io.cortexkit.alfonso.bridge.makeup.Missing
 import io.cortexkit.alfonso.bridge.makeup.Need
 import io.cortexkit.alfonso.bridge.makeup.NotSaved
+import io.cortexkit.alfonso.bridge.makeup.PersonaChange
 import io.cortexkit.alfonso.bridge.makeup.PluginNote
 import io.cortexkit.alfonso.bridge.makeup.PluginRow
 import io.cortexkit.alfonso.bridge.makeup.Remark
@@ -97,6 +98,7 @@ import io.cortexkit.alfonso.bridge.profile.What
 import io.cortexkit.alfonso.bridge.programs.Bar as Install
 import io.cortexkit.alfonso.bridge.programs.Broken
 import io.cortexkit.alfonso.bridge.programs.Card as ProgramCard
+import io.cortexkit.alfonso.bridge.programs.DownloadConnection
 import io.cortexkit.alfonso.bridge.programs.FailedWhy
 import io.cortexkit.alfonso.bridge.programs.InstallKind
 import io.cortexkit.alfonso.bridge.programs.Line as ProgramLine
@@ -230,6 +232,9 @@ class BesideTheCoreTest {
     fun `what a Fonso is made of`() = page("makeup") {
         val words = MakeupWords("Juniper", studio)
         says("What Juniper is made of", words.title())
+        says("SWE head now, Notes from the next refresh on.", words.personaChange(PersonaChange.Named("SWE head", "Notes")))
+        says("SWE head now, another one from the next refresh on.", words.personaChange(PersonaChange.Unnamed("SWE head")))
+        says("Another version of SWE head from the next refresh on.", words.personaChange(PersonaChange.Version("SWE head")))
         says("24 capabilities, 1 flow, 2 skills", words.summary(MadeOf(24, 1, 2)))
         says("1 capability, 0 flows", words.summary(MadeOf(1, 0, null)))
         for ((tab, name) in Tab.entries.zip(listOf("Tools", "Flows", "Skills", "Workers", "Plugins", "Abilities", "Memory"))) says(name, words.tab(tab))
@@ -279,6 +284,8 @@ class BesideTheCoreTest {
         lines(listOf("“Google Drive” stays off. Service Connections wasn’t reached."), plugin(PluginNote.NotSaved(notSaved(null))))
         lines(listOf("It isn’t off yet.", "[Two requests are still running.]"), plugin(PluginNote.NotOffYet("Two requests are still running."), on = false))
         lines(listOf("This version of Alfonso can’t confirm this. Do it on a computer."), plugin(PluginNote.CantConfirm))
+        lines(listOf("studio can’t revoke this on all computers. Revoke it on each computer instead."), plugin(PluginNote.CannotRevokeAll))
+        lines(listOf("studio couldn’t tell which permission was meant, so nothing was revoked."), plugin(PluginNote.UnclearRevokeTarget))
         part("Abilities")
         says("@cortexkit · version 1.0.0 · It can read.", words.about(ability()))
         lines(listOf("Reads: Harbour walk, Work"), words.ability(ability(reads = listOf("Harbour walk", "Work"))))
@@ -639,7 +646,7 @@ class BesideTheCoreTest {
     // ---- The picture of a run ----
 
     private fun step(name: String, state: State, time: WorkTime, detail: Detail? = null) = StepCard(
-        "s", StepKind.Seat, OwnWords(name), ModelName("Anthropic", "Claude Opus 5.6"), "high", state, time, null, detail, null, emptyList(), null, Rect(0f, 0f, 1f, 1f),
+        "s", StepKind.Seat, OwnWords(name), ModelName("Anthropic", "Claude Opus 5.6"), "high", state, time, null, null, detail, null, emptyList(), null, Rect(0f, 0f, 1f, 1f),
     )
 
     @Test
@@ -660,6 +667,7 @@ class BesideTheCoreTest {
         says("[Claude Opus 5.6 · high]", RunWords.model(classify))
         val replaced = step("Seat 2", State.Failed, WorkTime.Took(3 * MINUTE, began = 0, ended = 3 * MINUTE), Detail.Replaced(Why.HitItsTimeLimit))
         says("Failed · Replaced", RunWords.status(replaced, now))
+        says("Failed: “The model run ended with an error.” · Replaced", RunWords.spokenStatus(replaced.copy(failure = OwnWords("The model run ended with an error.")), now))
         says("This attempt hit its time limit and was stopped, so it was replaced.", RunWords.why(replaced))
         says("Waiting for an answer · 24m", RunWords.status(step("Mason", State.WaitsForAnswer, WorkTime.InState(now - 24 * MINUTE)), now))
         says("[2 of 2 seats]", RunWords.detail(step("Gather", State.Done, WorkTime.Unknown, Detail.Words(OwnWords("2 of 2 seats")))))
@@ -723,10 +731,35 @@ class BesideTheCoreTest {
         text(SheetPage.Runs(Install.Loading(84_000_000, null)), "84 MB", "It goes on when you close this.")
         text(SheetPage.Failed(FailedWhy.WrongFile, null), "The download wasn’t what CortexKit has signed, so studio threw it away.")
         title("Claude Code couldn’t be installed", SheetPage.Failed(FailedWhy.Other, null))
+        val off = program(Says.SwitchedOff(null)).copy(button = null)
+        val switchOn = "Switch it on in Alfonso on studio, in the settings under Third-Party Harnesses."
+        says("Claude Code is switched off on studio", words.line(off))
+        says(switchOn, words.lineReason(off))
+        says("Claude Code is switched off on studio | $switchOn", words.card(card(off)))
+        title("Claude Code is switched off on studio", SheetPage.SwitchedOff(loading))
+        text(SheetPage.SwitchedOff(loading), switchOn, "Installing Claude Code…", "84 of 162 MB", "It goes on when you close this.")
+        val brokenPi = SheetPage.Failed(FailedWhy.Message(TheirWords("Pi needs a newer Node.js.")), null)
+        title("Pi needs a newer Node.js.", brokenPi)
+        text(brokenPi)
+        val wrongClock = SheetPage.Refused(Refusal.Message(TheirWords("This computer’s clock seems to be wrong.")))
+        title("This computer’s clock seems to be wrong.", wrongClock)
+        text(wrongClock)
+        text(SheetPage.Failed(FailedWhy.TookTooLong, null), "Claude Code was started on studio and didn’t answer in time. Closing other programs there can help.")
+        for ((connection, expected) in listOf(
+            DownloadConnection.ProxyUnreachable to "The download stopped: the proxy on studio doesn’t answer. Check the network or proxy settings there.",
+            DownloadConnection.ProxyRefused to "The download stopped: the proxy on studio doesn’t let it reach the publisher. Whoever runs that network can allow it.",
+            DownloadConnection.ProxyWantsSignIn to "The download stopped: the proxy on studio wants a sign-in. Add it to the proxy settings there.",
+            DownloadConnection.TlsUntrusted to "The download stopped: studio doesn’t trust the connection to the publisher. A company network or an antivirus program may be inspecting it.",
+            DownloadConnection.TlsExpired to "The download stopped: the publisher’s certificate has expired or isn’t valid yet. Check the date and time on studio.",
+            DownloadConnection.TlsWrongHost to "The download stopped: something else answered in place of the publisher. Check the network on studio, for example for a sign-in page.",
+        )) text(SheetPage.Failed(FailedWhy.Connection(connection), null), expected)
         text(SheetPage.Failed(FailedWhy.UnsafePath, null), "CortexKit can’t use the copy of Claude Code that it has recorded on studio.")
         text(SheetPage.Refused(Refusal.UnsafePath), "CortexKit can’t use the copy of Claude Code that it has recorded on studio.")
         text(SheetPage.Refused(Refusal.StateDamaged), "CortexKit on studio can’t read its record of installed programs.")
         text(SheetPage.Refused(Refusal.Busy), "Claude Code is in use on studio right now. Try again in a moment.")
+        text(SheetPage.Refused(Refusal.AlreadyAsking), "studio already asks for this. Answer the question there first.")
+        text(SheetPage.Refused(Refusal.TooManyQuestions), "Other questions wait for an answer on studio. Answer them first.")
+        text(SheetPage.Refused(Refusal.NobodyAnswered), "Nobody answered on studio, so nothing was installed.")
         text(SheetPage.Refused(Refusal.NotVerified), "Nothing was installed. Verifying it’s you didn’t complete.")
         text(SheetPage.Refused(Refusal.Other), "studio refused to install Claude Code.")
         text(SheetPage.NotSent, "This didn’t reach studio. Nothing was installed.")
@@ -742,10 +775,10 @@ class BesideTheCoreTest {
         val from = example<ProgramsPage, io.cortexkit.alfonso.bridge.programs.Sheet> { it.sheet }
         fun sheet(kind: InstallKind, page: SheetPage, program: Program) = from.copy(program = program, kind = kind, page = page, isConnected = true)
         val pi = InstallKind.SetUp("0.62.1")
-        says("Pi 0.62.1 is on studio, and CortexKit doesn’t use it yet.", words.line(program(Says.Found, Program.Pi, kind = pi)))
-        says("Pi is on studio, and CortexKit doesn’t use it yet.", words.line(program(Says.Found, Program.Pi, kind = InstallKind.SetUp(null))))
+        says("Needs Pi, and yours on studio isn’t set up for CortexKit yet.", words.line(program(Says.Found, Program.Pi, kind = pi)))
+        says("Needs Pi, and yours on studio isn’t set up for CortexKit yet.", words.line(program(Says.Found, Program.Pi, kind = InstallKind.SetUp(null))))
         val newer = InstallKind.SetUp("2.5.1")
-        says("OpenCode 2.5.1 is on studio, and CortexKit doesn’t use it yet.", words.line(program(Says.Found, Program.OpenCode, kind = newer)))
+        says("Needs OpenCode 2, and yours on studio isn’t set up for CortexKit yet.", words.line(program(Says.Found, Program.OpenCode, kind = newer)))
         says("Setting up Pi, 4 of 12 MB", words.line(program(Says.Installing(Install.Loading(4_000_000, 12_000_000)), Program.Pi, kind = pi)))
         says("Setting up Pi, almost done", words.line(program(Says.Installing(Install.Checking), Program.Pi, kind = pi)))
         val asks = sheet(pi, SheetPage.Asks(12_000_000), Program.Pi)

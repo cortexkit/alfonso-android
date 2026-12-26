@@ -168,13 +168,17 @@ fn a_signed_approval_lends_nothing_from_outside_its_signed_text() {
     let more = value!({
         "title": "Harmless title", "materialDamage": true,
         "preview": {"label": "A mail", "text": "Dear all"},
+        "expiresAtMs": START + HOUR,
     });
     let open = with(card("open", "ada"), more.clone());
     let signed = with(with(card("signed", "ada"), more), value!({"kind": "grant"}));
     phone.reads("studio", Part::Approvals, &cards(&[open, signed]));
 
     let row = phone.need("open");
-    assert_eq!(row.words, Words::Text("Harmless title".into()));
+    assert!(
+        matches!(row.words, Words::Approval { line: phone_approval::GlanceLine::Question(ref text), .. } if text.0 == "Harmless title")
+    );
+    assert_eq!(row.ends_at, Some(START + HOUR));
     assert_eq!(
         (row.hard_to_undo, row.draft.as_deref()),
         (true, Some("A mail"))
@@ -182,13 +186,42 @@ fn a_signed_approval_lends_nothing_from_outside_its_signed_text() {
     let row = phone.need("signed");
     assert_eq!(
         (&row.words, row.hard_to_undo, &row.draft),
-        (&Words::Signed, false, &None)
+        (
+            &Words::Approval {
+                line: phone_approval::GlanceLine::Unreadable,
+                asker: phone_approval::GlanceAsker::ApprovalNeeded,
+            },
+            false,
+            &None
+        )
     );
+    assert!(row.fonso.is_none(), "nobody has signed whose it is");
+    assert_eq!(row.ends_at, Some(START + HOUR), "the row can go after that");
     assert!(!format!("{row:?}").contains("Harmless"));
     assert!(
         !format!("{:?}", phone.bell.rows).contains("Dear all"),
         "a draft stays out of lists"
     );
+}
+
+#[test]
+fn the_sandbox_heading_does_not_repeat_the_requesters_words() {
+    let mut phone = studio(&["ada"]);
+    let sandbox = with(
+        card("sandbox", "ada"),
+        value!({
+            "kind": "sandbox_escape", "title": "Just a minute", "prompt": "Nothing will run",
+        }),
+    );
+    phone.reads("studio", Part::Approvals, &cards(&[sandbox]));
+    let row = phone.need("sandbox");
+    assert!(matches!(
+        row.words,
+        Words::Approval {
+            line: phone_approval::GlanceLine::Sandbox,
+            ..
+        }
+    ));
 }
 
 #[test]

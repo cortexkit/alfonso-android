@@ -3,7 +3,7 @@
 //! The chain in `phone-changes` brings a yes to the vault and then to its card, and it decides what each answer means. The
 //! page only shows it. So these types say the same as the chain's, and nothing here tries, repeats or judges anything.
 
-use phone_wire::VaultCode;
+use service_answers::VaultCode;
 
 /// How a yes to a card stands with the vault.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -83,13 +83,17 @@ impl Known {
     }
 
     pub fn of(&self, computer: &str, id: &str) -> Option<&VaultNews> {
-        self.place(computer, id).map(|place| &self.0[place])
+        self.0.get(self.place(computer, id)?)
     }
 
     /// Takes the newest state over. One about an earlier round of the card is no news.
     pub fn takes(&mut self, news: &VaultNews) -> bool {
         if let Some(place) = self.place(&news.computer, &news.id) {
-            if news.round < self.0[place].round {
+            if self
+                .0
+                .get(place)
+                .is_some_and(|known| news.round < known.round)
+            {
                 return false;
             }
             self.0.remove(place);

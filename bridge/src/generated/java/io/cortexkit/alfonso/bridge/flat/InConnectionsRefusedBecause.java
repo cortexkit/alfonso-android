@@ -8,9 +8,11 @@ public final class InConnectionsRefusedBecause {
   public static final int Rule = 0;
   public static final int Setting = 1;
   public static final int Person = 2;
-  public static final int Other = 3;
+  public static final int ConsentExpired = 3;
+  public static final int ConsentWithdrawn = 4;
+  public static final int Other = 5;
 
-  public static final String[] names = { "Rule", "Setting", "Person", "Other", };
+  public static final String[] names = { "Rule", "Setting", "Person", "ConsentExpired", "ConsentWithdrawn", "Other", };
 
   public static String name(int e) { return names[e]; }
 }

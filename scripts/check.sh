@@ -35,6 +35,12 @@ for folder in rust/vendor/alfonso-chat rust/vendor/occipital-chat-list rust/vend
   )
 done
 
+# A try with rules that aren't published yet stays here (scripts/rules-from-disk.sh).
+if git grep -q '^\[patch' -- '*Cargo.toml' || [ -n "$(git ls-files -- rules-from-disk)" ]; then
+  echo "a commit can't have rules from the disk: scripts/rules-from-disk.sh off" >&2
+  exit 1
+fi
+
 # The two demo apps ship the same world (scripts/take-demo-world.sh). The generator is checked at import and stays upstream.
 shasum -a 256 --check --quiet rust/phone-demo/alfonso.sha256
 (

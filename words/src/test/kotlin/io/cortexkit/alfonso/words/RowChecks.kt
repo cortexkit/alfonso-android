@@ -16,7 +16,9 @@ abstract class RowChecks(seed: Int) {
     private inline fun looking(at: String, block: () -> Unit) = try {
         block()
     } catch (found: AssertionError) {
-        wrong.putIfAbsent(at, "$at: ${found.message}")
+        // The line of the test that has asked for the sentence: a sentence that is only a name stands on many pages.
+        val by = found.stackTrace.firstOrNull { it.fileName != "RowChecks.kt" && it.fileName != "Finished.kt" && it.className.startsWith("io.cortexkit") }
+        wrong.putIfAbsent(at, "$at: ${found.message} (${by?.fileName}:${by?.lineNumber})")
         Unit
     }
 

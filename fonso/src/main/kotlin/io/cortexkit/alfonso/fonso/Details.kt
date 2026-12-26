@@ -52,6 +52,7 @@ import io.cortexkit.alfonso.bridge.features.ShellsPage
 import io.cortexkit.alfonso.ui.Bead
 import io.cortexkit.alfonso.ui.ButtonLook
 import io.cortexkit.alfonso.ui.Chips
+import io.cortexkit.alfonso.ui.End
 import io.cortexkit.alfonso.ui.Happening
 import io.cortexkit.alfonso.ui.JobRow
 import io.cortexkit.alfonso.ui.Letters
@@ -129,14 +130,13 @@ private enum class Shows(val tab: Tab?) { Work(Tab.Work), Asks(Tab.Asks), Timeli
  * @param shells null while that tab was never opened.
  * @param opensShells hears whether the tab with the commands is in front, because they are only read then.
  * @param wantsShells somebody comes for a command, so that tab opens.
- * @param canRead the app can show what was said during a work. Without it, there's no button that leads there.
  * @param canShowRun the same for the picture of a consult or a campaign.
  * @param computer the one that the Fonso is on, for what is offered there. Null when nobody knows it.
  */
 @Composable
 fun DetailsScreen(
     fonso: FonsoId, name: String?, details: Details?, shells: ShellsPage?, room: RoomInFrame, head: @Composable () -> Unit, does: (OnDetails) -> Unit,
-    doesShells: (OnShells) -> Unit, goes: (ToDetails) -> Unit, opensShells: (Boolean) -> Unit, canRead: Boolean = false, canShowRun: Boolean = true, computer: ComputerKey? = null,
+    doesShells: (OnShells) -> Unit, goes: (ToDetails) -> Unit, opensShells: (Boolean) -> Unit, canShowRun: Boolean = true, computer: ComputerKey? = null,
     wantsShells: Boolean = false,
 ) {
     // It's the same one for all Fonsos: whoever compares their work wants to see the work of the next one, too.
@@ -167,14 +167,14 @@ fun DetailsScreen(
             item("note") { timed { at -> DetailsWords.note(details.facts, isUnread, at) }?.let { Note(it) } }
             // With nothing here and no computer that could bring it, that one sentence is all there is to say.
             if (!isEmpty || details.facts.silent == null) when (now) {
-                Shows.Work -> work(details, clock, if (canRead) ({ goes(ToDetails.Read(it)) }) else null, does)
+                Shows.Work -> work(details, clock, { goes(ToDetails.Read(it)) }, does)
                 Shows.Asks -> asks(details, does, goes)
                 Shows.Timeline -> timeline(details, clock, does)
                 Shows.Shells -> Unit
             }
         } else item("reading") { RowsCard { Row(say(R.string.details_reading), start = Start.AWheel) } }
     }
-    details?.facts?.card?.let { OneWork(it, name, canRead, canShowRun, does, goes) }
+    details?.facts?.card?.let { OneWork(it, name, canShowRun, does, goes) }
     shells?.shell?.let { if (now == Shows.Shells) ShellSheet(it, shells, details?.work.orEmpty(), name, doesShells) }
 }
 
@@ -275,7 +275,7 @@ private fun OfWork(row: WorkRow, reads: ((Transcript) -> Unit)?, does: (OnDetail
     val clock = clock()
     val said = timed { now ->
         val time = DetailsWords.time(row.time, now)
-        val doing = DetailsWords.doing(row.doing, now, clock)
+        val doing = DetailsWords.doing(row, now, clock)
         // It stands below "Running" already.
         if (row.doing == Doing.Running && time != null) time else Timed(doing.words.then(time?.words), earliest(doing.changesAt, time?.changesAt))
     }
@@ -305,7 +305,7 @@ private fun Doing.shown(): Stands = when (this) {
 
 /** Everything about one piece of work. */
 @Composable
-private fun OneWork(card: WorkCard, fonso: String?, canRead: Boolean, canShowRun: Boolean, does: (OnDetails) -> Unit, goes: (ToDetails) -> Unit) {
+private fun OneWork(card: WorkCard, fonso: String?, canShowRun: Boolean, does: (OnDetails) -> Unit, goes: (ToDetails) -> Unit) {
     val row = card.row
     val closes = { does(OnDetails.Card(null)) }
     val kind = say(DetailsWords.kind(row.key.kind))
@@ -315,7 +315,7 @@ private fun OneWork(card: WorkCard, fonso: String?, canRead: Boolean, canShowRun
         foot = {
             if (row.key.kind.isRun) {
                 if (canShowRun) MainButton(say(DetailsWords.showRun(row)), { goes(ToDetails.Run(row.key.id)) })
-            } else card.transcript?.takeIf { canRead }?.let { read ->
+            } else card.transcript?.let { read ->
                 DetailsWords.transcript(card)?.let { words -> MainButton(say(words), { goes(ToDetails.Read(read)) }) }
             }
             MainButton(say(R.string.done), closes, look = ButtonLook.Plain)
@@ -324,7 +324,7 @@ private fun OneWork(card: WorkCard, fonso: String?, canRead: Boolean, canShowRun
         RowsCard {
             val took = row.time as? WorkTime.Took
             timed { now ->
-                val doing = DetailsWords.doing(row.doing, now, clock)
+                val doing = DetailsWords.doing(row, now, clock)
                 val time = if (took == null) DetailsWords.time(row.time, now) else null
                 Timed(doing.words.then(time?.words), earliest(doing.changesAt, time?.changesAt))
             }?.let { Line(kind, it, tone = Tone.Ink) }
@@ -334,7 +334,13 @@ private fun OneWork(card: WorkCard, fonso: String?, canRead: Boolean, canShowRun
             row.score?.let { Line(say(R.string.work_score_label), say(DetailsWords.points(it)), tone = Tone.Ink) }
         }
         if (card.sessions.size > 1) RowsCard {
-            for (one in card.sessions) Row(one.name?.let { own(it.text) } ?: kind, DetailsWords.model(one.model, one.effort)?.let { say(it) })
+            for (one in card.sessions) {
+                val transcript = one.transcript
+                Row(
+                    one.name?.let { own(it.text) } ?: kind, DetailsWords.model(one.model, one.effort)?.let { say(it) },
+                    end = if (transcript == null) null else End.Arrow, onTap = if (transcript == null) null else ({ goes(ToDetails.Read(transcript)) }),
+                )
+            }
         }
         val request = card.request
         Paragraphs(listOf(say(DetailsWords.askedFor(fonso))), Letters.Small)

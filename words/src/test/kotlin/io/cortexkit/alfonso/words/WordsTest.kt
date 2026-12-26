@@ -175,9 +175,21 @@ class WordsTest {
     )
 
     private fun card(state: CardState) = io.cortexkit.alfonso.bridge.approval.Page(
-        "el_1", io.cortexkit.alfonso.bridge.approval.Version(1), io.cortexkit.alfonso.bridge.approval.ChoicesVersion(1), state, Place.On("home-pc"), null, null,
-        io.cortexkit.alfonso.bridge.approval.End.Never, null, io.cortexkit.alfonso.bridge.approval.Silence.NotSaid, emptyList(), null, null, null, emptyList(), null, null, null,
+        id = "el_1", version = io.cortexkit.alfonso.bridge.approval.Version(1), choices = io.cortexkit.alfonso.bridge.approval.ChoicesVersion(1),
+        state = state, place = Place.On("home-pc"), who = null, requestCallsItself = null, what = null,
+        end = io.cortexkit.alfonso.bridge.approval.End.Never, continueUntil = null, silence = io.cortexkit.alfonso.bridge.approval.Silence.NotSaid,
+        sections = emptyList(), ticksAllow = null, text = null, programs = null, hasLookalikes = false, options = emptyList(), onlyDecline = null,
+        signed = null, line = null,
     )
+
+    @Test
+    fun `new approval hints say why without changing the requester's name`() {
+        val page = card(CardState.Open(null)).copy(hasLookalikes = true, requestCallsItself = CardText("Harbour"))
+        assertEquals("Underlined characters can look like other characters. Check them before you tap Run once.", Finished.text(requireNotNull(ApprovalWords.lookalikes(page))))
+        assertEquals("The request calls itself “Harbour”.", Finished.text(requireNotNull(ApprovalWords.requestName(page))))
+        val needsConfirmation = io.cortexkit.alfonso.bridge.approval.Line.ConfirmationNowNeeded
+        assertEquals("Nothing was approved. This request now needs your confirmation.", Finished.text(ApprovalWords.line(needsConfirmation, page)))
+    }
 
     @Test
     fun `an approval`() {
@@ -188,7 +200,9 @@ class WordsTest {
         assertEquals("nobody can say that it was allowed", "Already answered: a choice this app cannot name", settled(Ending.Unclear(null), By.ThisPhone, Outcome.Done))
         assertEquals("Expired without an answer", settled(Ending.Expired, By.Nobody))
         val settings = io.cortexkit.alfonso.bridge.approval.What(
-            io.cortexkit.alfonso.bridge.approval.Kind.Settings, null, null, null, null, null, null, emptyList(), null, null, null, null, null, false,
+            io.cortexkit.alfonso.bridge.approval.Kind.Settings, null, null, null, null, null, null, emptyList(),
+            explanation = null, changes = null, warnings = emptyList(), comparison = null, capabilities = emptyList(), preview = null,
+            source = null, dryRun = null, field = null, hasSignIn = false,
         )
         val over = card(CardState.Settled(Settled(Ending.Expired, By.Nobody, null, emptyList(), null, null))).copy(what = settings)
         assertEquals(
@@ -258,6 +272,11 @@ class WordsTest {
         )
         assertEquals("Didn’t reach Juniper | Juniper was restarting and didn’t come back in time.", post(State.Stopped(Why.NotDelivered("runner_unavailable"), null, 0), fonso))
         val chat = To.Chat(io.cortexkit.alfonso.bridge.outbox.Address(ComputerKey("k"), "broca", "s"), null)
+        assertEquals(
+            "Couldn’t be sent | This chat needs Claude Code, and it’s switched off on studio. Switch it on in Alfonso there, in the settings under Third-Party Harnesses, then send again. Your message stays here.",
+            post(State.Stopped(Why.ProgramSwitchedOff("claude-code"), "harness_broken", 0), chat),
+        )
+        assertEquals("Couldn’t be sent | This chat works in /tmp/project, and that folder isn’t there any more. Put it back, then send again.", post(State.Stopped(Why.NoFolder("/tmp/project"), null, 0), chat))
         val vault = Awaits("runner", "credential_vault_unavailable", now, now + 5 * MINUTE, null, null)
         assertEquals("The Credential Vault on studio can’t be reached right now. Your message will start when it’s back.", post(State.Taken(vault), chat))
         assertEquals(
@@ -267,7 +286,7 @@ class WordsTest {
         val restoring = ForNow.Restoring(io.cortexkit.alfonso.bridge.outbox.NotBack.NeedsFolder, "/work/handout")
         val held = vault.copy(withoutEnd = io.cortexkit.alfonso.bridge.outbox.WithoutEnd.Refusal(restoring))
         assertEquals(
-            "Waiting for this chat to come back | This chat comes back once its folder is chosen on this computer. It was “/work/handout”.",
+            "Waiting for this chat to come back | This chat comes back once its folder is chosen on the computer. It was /work/handout. Your message goes out when the chat is back.",
             post(State.Taken(held), fonso),
         )
         assertEquals(

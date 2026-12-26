@@ -26,8 +26,8 @@ object AppWords {
     /** What stands in place of the pages. Null when they can be shown, and when [JoinWords] has the page. */
     fun stage(stage: Stage): Heading? = when (stage) {
         Stage.Starting -> Heading(say(R.string.app_starting), say(R.string.app_starting_long))
-        // The phone has left its account, and what it had kept isn't deleted yet. "Try again" goes on with that.
-        is Stage.CantOpen -> stage.leaves?.let { Heading(left(it)) } ?: Heading(
+        // "Try again" goes on with the deleting.
+        is Stage.CantOpen -> stage.leaves?.let { Heading(left(it), say(R.string.signed_out_not_deleted)) } ?: Heading(
             say(R.string.app_cant_open),
             when (stage.why) {
                 Closed.Keys -> say(R.string.app_cant_open_keys)

@@ -45,6 +45,8 @@ import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
@@ -376,18 +378,21 @@ private fun WithWheelAtEnd(turns: Boolean, look: ButtonColors, modifier: Modifie
 @Composable
 fun RoundButton(
     sign: Sign, name: Words, onPress: () -> Unit, press: Press = Press.Yes, count: Long = 0, tone: Tone = Tone.Amber, at: MenuPlace? = null,
-    dot: Dotted? = null, onHold: (() -> Unit)? = null,
+    dot: Dotted? = null, isSelected: Boolean? = null, isHeading: Boolean = false, onHold: (() -> Unit)? = null,
 ) {
     Box(Modifier.roomForFinger().then(if (at == null) Modifier else Modifier.isPlace(at)), Alignment.Center) {
         val says = Modifier.semantics {
             contentDescription = name.said
+            if (isHeading) heading()
+            if (isSelected != null) selected = isSelected
             if (count > 0) stateDescription = count.toString() else if (dot != null) stateDescription = dot.means.said
         }
+        val ground = if (isSelected == true) Modifier.box(colors.ink, 22.dp) else Modifier.cardBack(LocalLook.current, 22.dp)
         Box(
-            says.size(44.dp).cardBack(LocalLook.current, 22.dp).pressed(press, 22.dp, onHold = onHold, onPress = onPress).alpha(if (press.isPale) 0.35f else 1f),
+            says.size(44.dp).then(ground).pressed(press, 22.dp, onHold = onHold, onPress = onPress).alpha(if (press.isPale) 0.35f else 1f),
             Alignment.Center,
         ) {
-            if (press == Press.UnderWay) Wheel() else Drawn(sign, 22.dp, colors.ink)
+            if (press == Press.UnderWay) Wheel() else Drawn(sign, 22.dp, if (isSelected == true) colors.paper else colors.ink)
         }
         if (count > 0) Box(Modifier.align(Alignment.TopEnd).offset(x = 2.dp, y = (-1).dp).clearAndSetSemantics {}) { Number(count, tone) }
         else if (dot != null) Dot(dot.stands, 11, Modifier.align(Alignment.TopEnd).offset(x = (-3).dp, y = 3.dp), ring = colors.card)
@@ -406,6 +411,11 @@ fun TextLink(words: Words, onPress: () -> Unit, press: Press = Press.Yes, isAddr
         Linked(words, isAddress, tone = tone)
     }
 }
+
+/** Links at the foot of a page, side by side. With large letters each has a line of its own. */
+@Composable
+fun Links(links: List<Pair<Words, () -> Unit>>) =
+    FlowRow(Modifier.padding(horizontal = 24.dp), Arrangement.spacedBy(28.dp)) { for ((words, goes) in links) TextLink(words, goes) }
 
 /** Several small things in one line: badges behind a title, or "Try again" and "Start over". They go on in the next line when they don't fit. */
 @Composable

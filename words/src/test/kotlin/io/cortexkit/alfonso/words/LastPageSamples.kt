@@ -428,7 +428,7 @@ internal object LastPageSamples {
         "caller_not_admitted", "folder_missing", "folder_not_on_this_computer", "folder_not_approved", "harness_not_supported",
         "hire_catalog_pick_required", "identity_key_conflict", "identity_pending", "identity_refused", "name_conflict",
         "invalid_params", "invalid_supervisor", "model_not_offered", "persona_failed", "persona_not_head_persona",
-        "placement_taken", "project_has_no_head", "proposal_not_open", "purpose_required", "request_key_conflict",
+        "placement_taken", "project_has_no_head", "project_unknown", "proposal_not_open", "purpose_required", "request_key_conflict",
         "request_key_reserved", "runner_unsupported", "start_failed", "rootless_workspace_unavailable", "store_error",
         "note_failed", "notice_failed", "unknown_op", "placement_root_changed", "supervisor_cycle",
         "workspace_head_hierarchy_unavailable", "workspace_root_not_approved", "workspace_root_not_on_this_computer",

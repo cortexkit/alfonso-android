@@ -8,8 +8,11 @@ import androidx.compose.ui.test.AndroidComposeUiTest
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import io.cortexkit.alfonso.bridge.FonsoId
@@ -37,6 +40,7 @@ import io.cortexkit.alfonso.bridge.automations.Sheet
 import io.cortexkit.alfonso.bridge.automations.Standing
 import io.cortexkit.alfonso.bridge.automations.Tapped
 import io.cortexkit.alfonso.bridge.automations.Update
+import io.cortexkit.alfonso.bridge.automations.Weekday
 import io.cortexkit.alfonso.bridge.features.OnAutomations
 import io.cortexkit.alfonso.keys.ServiceKeySheet
 import io.cortexkit.alfonso.ui.checks.Display
@@ -68,6 +72,37 @@ class FlowSheetTest : ScreenTest() {
 
     @Test
     fun `one that runs`() = looks("sheet", Display.all) { Area(on(sheet())) }
+
+    @Test
+    fun `after a move the card says it doesn't run here and the sheet explains it in the computer's sentence`() {
+        val says = "Its key isn’t kept on Studio yet. Allow the key on Studio to let it run."
+        val after = walk.copy(standing = Standing.AfterMove(their(says)))
+        screen({ Area(on(sheet(after, Details.NotYet))) }) {
+            mainClock.advanceTimeBy(1_000)
+            onNodeWithText("Doesn’t run here").assertExists()
+            onNodeWithText(says).assertExists()
+            onAllNodesWithText(says).assertCountEquals(1)
+        }
+        looks("sheet-after-move", Display.all) { Area(on(sheet(after, Details.NotYet))) }
+    }
+
+    @Test
+    fun `a weekly flow names New York only when the phone is not there, and an interval in plain spans`() {
+        val newYork = sheet(walk.copy(hold = null, standing = Standing.Running), Details.NotYet, change = {
+            copy(fires = Fires(FiresOn.Weekly(Weekday.Monday, 9, 0, "America/New_York"), null))
+        })
+        screen({ Area(on(newYork)) }) {
+            mainClock.advanceTimeBy(1_000)
+            onNode(hasScrollToNodeAction()).performScrollToNode(hasText("(New York)", substring = true))
+            onNode(hasText("Every Monday at", substring = true) and hasText("(New York)", substring = true)).assertExists()
+        }
+        val every = sheet(walk.copy(hold = null), Details.NotYet, change = { copy(fires = Fires(FiresOn.Every(900), null)) })
+        screen({ Area(on(every)) }) {
+            mainClock.advanceTimeBy(1_000)
+            onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Every 15 minutes", substring = true))
+            onNodeWithText("Every 15 minutes", substring = true).assertExists()
+        }
+    }
 
     @Test
     fun `its end`() = looks("sheet-end", Display.all, { to("Uninstall") }) { Area(on(sheet())) }

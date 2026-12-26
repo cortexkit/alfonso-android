@@ -49,6 +49,7 @@ pub(crate) fn configuration_of(answer: &Members<'_>) -> Option<Configuration> {
             .read("persona")
             .as_ref()
             .and_then(phone_wire::PersonaInfo::read),
+        persona_pair: persona_pair(answer),
         tools,
         other_tools,
         flows,
@@ -56,6 +57,13 @@ pub(crate) fn configuration_of(answer: &Members<'_>) -> Option<Configuration> {
         unreadable_tools,
         unreadable_flows,
     })
+}
+
+fn persona_pair(
+    answer: &Members<'_>,
+) -> Option<(phone_wire::PersonaIdentity, phone_wire::PersonaIdentity)> {
+    let read = |key| phone_wire::PersonaIdentity::read(&answer.read(key)?);
+    Some((read("persona_in_effect")?, read("persona")?))
 }
 
 /// Reads the rows of a list, each once. Gives those that could be read, and how many couldn't.
@@ -264,12 +272,18 @@ fn plugin(raw: &RawValue) -> (Option<Plugin>, Option<Arc<str>>) {
     };
     let state = row.text("state");
     let is_broken = is_broken || package.is_empty() || state.is_none();
+    let fleet = row.get::<PluginFleet>("fleet");
+    let is_shared = !matches!(&fleet, Member::Absent) || row.read("shared") == Some(true);
+    let fleet = fleet
+        .if_readable()
+        .filter(|fleet| !fleet.grant_id.trim().is_empty() && !fleet.row_key.trim().is_empty());
     let plugin = Plugin {
         package,
         title: row.words("title"),
         access: Access::of(state.unwrap_or_default()),
         permission: permission.clone().filter(|_| !is_broken),
-        is_shared: row.read("shared") == Some(true),
+        is_shared,
+        fleet,
         problem: is_broken.then_some(PluginProblem::Unreadable),
     };
     (Some(plugin), permission)

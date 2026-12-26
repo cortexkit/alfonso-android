@@ -17,6 +17,7 @@ import io.cortexkit.alfonso.bridge.makeup.Job
 import io.cortexkit.alfonso.bridge.makeup.Memory
 import io.cortexkit.alfonso.bridge.makeup.Need
 import io.cortexkit.alfonso.bridge.makeup.NotSaved
+import io.cortexkit.alfonso.bridge.makeup.PersonaChange
 import io.cortexkit.alfonso.bridge.makeup.Place
 import io.cortexkit.alfonso.bridge.makeup.PluginNote
 import io.cortexkit.alfonso.bridge.makeup.PluginProblem
@@ -54,6 +55,16 @@ class MakeupWords(private val fonso: String?, private val computer: ComputerName
 
     /** "SWE head persona", below the title. Null when the computer gives it no name. */
     fun persona(persona: PersonaInfo?): Sentence? = nameOf(persona?.title)?.let { say(R.string.flow_persona, it) }
+
+    fun personaChange(change: PersonaChange?): Sentence? = when (change) {
+        null -> null
+        is PersonaChange.Named -> nameOf(change.current)?.let { current ->
+            nameOf(change.next)?.let { say(R.string.makeup_next_persona, current, it) }
+                ?: say(R.string.makeup_next_persona_unnamed, current)
+        }
+        is PersonaChange.Unnamed -> nameOf(change.current)?.let { say(R.string.makeup_next_persona_unnamed, it) }
+        is PersonaChange.Version -> nameOf(change.current)?.let { say(R.string.makeup_next_persona_version, it) }
+    }
 
     /** Why the page of a persona has no rows. Null when it has some. */
     fun preview(state: PreviewState): Sentence? = when (state) {
@@ -403,8 +414,9 @@ class MakeupWords(private val fonso: String?, private val computer: ComputerName
                 add(Line.Ours(say(R.string.makeup_plugin_not_off)))
                 own(note.message)?.let(::add)
             }
-            PluginNote.StillOn, PluginNote.UnclearRevokeTarget -> add(Line.Ours(say(R.string.makeup_plugin_still_on, marked(row.name))))
-            PluginNote.CannotRevokeAll -> add(Line.Ours(say(R.string.makeup_plugin_still_on, marked(row.name)).then(say(R.string.perm_on_computer))))
+            PluginNote.StillOn -> add(Line.Ours(say(R.string.makeup_plugin_still_on, marked(row.name))))
+            PluginNote.CannotRevokeAll -> add(Line.Ours(say(R.string.makeup_plugin_cannot_revoke_all, computer.first())))
+            PluginNote.UnclearRevokeTarget -> add(Line.Ours(say(R.string.makeup_plugin_unclear_revoke_target, computer.first())))
             PluginNote.NotKnown -> add(Line.Ours(say(R.string.makeup_not_known)))
             PluginNote.HasChanged -> add(Line.Ours(say(R.string.makeup_plugin_changed)))
             PluginNote.OnlyHereNow -> add(Line.Ours(say(R.string.makeup_plugin_only_here, marked(row.name), computer.inside())))

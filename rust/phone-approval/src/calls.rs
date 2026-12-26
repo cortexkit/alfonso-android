@@ -17,7 +17,7 @@ use crate::text::Challenge;
 /// A feature is added here only when its page is built. From the second group on they are the approvals that are answered with a
 /// signature. **Their yes needs the loop, too:** as long as the caller never says [`Event::Signing`](crate::Event::Signing),
 /// such a card shows its facts, "Preparing" and only the no.
-pub const CLIENT_FEATURES: [&str; 23] = [
+pub const CLIENT_FEATURES: [&str; 25] = [
     "option-group",
     "sandbox-escape-approval",
     "sandbox-escape-always",
@@ -43,6 +43,9 @@ pub const CLIENT_FEATURES: [&str; 23] = [
     // Saved keys, `sudo` and SSH. Without the second one no new computer shows any of them.
     "secret-use-approval",
     "secret-use-envelope",
+    // An hour that counts from the yes, and a yes to a saved login that also presses the button on the page.
+    "secret-hour",
+    "secret-sign-in",
     // Automations that ask for something to sign.
     "flow-install-grants",
     "flow-install-entry-statements",
@@ -100,7 +103,7 @@ pub(crate) fn picked_grants(
 pub(crate) struct Beside {
     /// What was chosen, and the digest that came with it, exactly as it came. Never for a no: the service refuses that.
     pub picks: Option<(BTreeMap<String, Vec<String>>, String)>,
-    /// Android has checked the person, and the card asks for that.
+    /// the device has checked the person, and the card asks for that.
     pub is_verified: bool,
     /// Whether programs are allowed in the project's other worktrees, too. Only for that yes, and only if the card has some: the
     /// service refuses it on every other answer, and that yes without it.
@@ -110,6 +113,7 @@ pub(crate) struct Beside {
     /// The members that a signature adds. Beside one there's never `userPresence`: the signature itself says that it was the
     /// person.
     pub signature: Option<Map<String, Value>>,
+    pub sealed: Option<(u64, String, crate::Sealed)>,
 }
 
 pub(crate) fn answer(computer: &str, id: &str, option: &str, beside: Beside) -> Call {
@@ -126,6 +130,13 @@ pub(crate) fn answer(computer: &str, id: &str, option: &str, beside: Beside) -> 
     }
     if let Some(challenge) = beside.challenge {
         params.insert("previewChallenge".into(), challenge.into_text().into());
+    }
+    if let Some((round, id, sealed)) = beside.sealed {
+        params.insert("expectedRound".into(), round.into());
+        params.insert(
+            "inputs".into(),
+            json!([{"id": id, "enc": sealed.enc, "ciphertext": sealed.ciphertext}]),
+        );
     }
     if let Some(signature) = beside.signature {
         params.extend(signature);

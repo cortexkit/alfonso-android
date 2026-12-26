@@ -2593,9 +2593,9 @@
             },
             "status": {
               "code": "folder_missing",
-              "retrying": false,
+              "retrying": true,
               "state": "failed",
-              "text": "Couldn't start its chat: the start folder no longer exists. Retire this Fonso and hire it again."
+              "text": "Couldn't start its chat: the start folder no longer exists. CortexKit tries again by itself."
             },
             "supervisorAgentId": "agent_00000002",
             "unreadNoticeCount": 0,
@@ -2628,9 +2628,9 @@
             },
             "status": {
               "code": "folder_not_approved",
-              "retrying": false,
+              "retrying": true,
               "state": "failed",
-              "text": "Couldn't start its chat: the start folder isn't approved for this project. Retire this Fonso and hire it again."
+              "text": "Couldn't start its chat: the start folder isn't approved for this project. CortexKit tries again by itself."
             },
             "supervisorAgentId": "agent_00000002",
             "unreadNoticeCount": 0,
@@ -2663,9 +2663,9 @@
             },
             "status": {
               "code": "placement_root_changed",
-              "retrying": false,
+              "retrying": true,
               "state": "failed",
-              "text": "Couldn't start its chat: the start folder no longer belongs to the project. Retire this Fonso and hire it again."
+              "text": "Couldn't start its chat: the start folder no longer belongs to the project. CortexKit tries again by itself."
             },
             "supervisorAgentId": "agent_00000002",
             "unreadNoticeCount": 0,
@@ -2698,9 +2698,9 @@
             },
             "status": {
               "code": "model_not_offered",
-              "retrying": false,
+              "retrying": true,
               "state": "failed",
-              "text": "Couldn't start its chat: the model isn't offered on this computer any more. Retire this Fonso and hire it again."
+              "text": "Couldn't start its chat: the model isn't offered on this computer any more. CortexKit tries again by itself. If the model is gone for good, retire this Fonso and hire it with another one."
             },
             "supervisorAgentId": "agent_00000002",
             "unreadNoticeCount": 0,
@@ -2726,9 +2726,9 @@
             "seat": "workspace_head",
             "status": {
               "code": "workspace_root_unset",
-              "retrying": false,
+              "retrying": true,
               "state": "failed",
-              "text": "Couldn't start its chat: the workspace has no folder yet. Retire this Fonso and hire it again."
+              "text": "Couldn't start its chat: the workspace has no folder yet. CortexKit tries again by itself."
             },
             "unreadNoticeCount": 0,
             "waitingModulesKnown": false,
@@ -2757,9 +2757,9 @@
             "seat": "workspace_head",
             "status": {
               "code": "workspace_root_not_approved",
-              "retrying": false,
+              "retrying": true,
               "state": "failed",
-              "text": "Couldn't start its chat: the workspace's folder isn't approved yet. Retire this Fonso and hire it again."
+              "text": "Couldn't start its chat: the workspace's folder isn't approved yet. CortexKit tries again by itself."
             },
             "unreadNoticeCount": 0,
             "waitingModulesKnown": false,
@@ -2788,9 +2788,9 @@
             "seat": "workspace_head",
             "status": {
               "code": "workspace_root_not_on_this_computer",
-              "retrying": false,
+              "retrying": true,
               "state": "failed",
-              "text": "Couldn't start its chat: the workspace's folder isn't on this computer. Retire this Fonso and hire it again."
+              "text": "Couldn't start its chat: the workspace's folder isn't on this computer. CortexKit tries again by itself."
             },
             "unreadNoticeCount": 0,
             "waitingModulesKnown": false,
@@ -3353,7 +3353,7 @@
         "name": "missing",
         "persona": "@cortexkit/persona-swe-head",
         "placement": {
-          "project_id": "absent"
+          "project_id": "project-sandbar"
         },
         "purpose": "Triage new GitHub issues for this project.",
         "request_key": "missing",
@@ -3775,6 +3775,33 @@
       }
     }
   },
+  "hire-project-unknown": {
+    "reply": {
+      "result": {
+        "code": "project_unknown",
+        "detail": "This computer doesn't know the project of this hire yet. If you have just made it, try again in a moment.",
+        "state": "refused"
+      }
+    },
+    "request": {
+      "method": "agent.hire",
+      "params": {
+        "harness": "opencode2",
+        "model": {
+          "model": "claude-opus-4-7",
+          "provider": "anthropic"
+        },
+        "name": "unknown",
+        "persona": "@cortexkit/persona-swe-head",
+        "placement": {
+          "project_id": "absent"
+        },
+        "purpose": "Triage new GitHub issues for this project.",
+        "request_key": "unknown",
+        "tag": "unknown"
+      }
+    }
+  },
   "hire-project-without-local-folders": {
     "reply": {
       "result": {
@@ -3966,6 +3993,33 @@
       }
     }
   },
+  "hire-rootless-project-hiree": {
+    "reply": {
+      "result": {
+        "agent_id": "agent_00000004",
+        "state": "started"
+      }
+    },
+    "request": {
+      "method": "agent.hire",
+      "params": {
+        "harness": "opencode2",
+        "model": {
+          "model": "claude-opus-4-7",
+          "provider": "anthropic"
+        },
+        "name": "rootless-hiree",
+        "persona": "@cortexkit/persona-swe-head",
+        "placement": {
+          "hire": true,
+          "project_id": "project-cove"
+        },
+        "purpose": "Triage new GitHub issues for this project.",
+        "request_key": "rootless-hiree",
+        "tag": "rootless-hiree"
+      }
+    }
+  },
   "hire-rootless-workspace-unavailable": {
     "reply": {
       "result": {
@@ -4057,7 +4111,7 @@
       "result": {
         "agent_id": "agent_00000002",
         "code": "start_failed",
-        "detail": "A capability this Fonso's persona requires isn't served by any module on this computer, so its plan can't be built. The team-rules module offers it but doesn't answer right now.",
+        "detail": "It needs team-rules, which isn't answering right now.",
         "state": "failed",
         "step": "d"
       }

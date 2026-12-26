@@ -118,6 +118,9 @@ sealed interface ToRoom {
 
     /** A diagram or a long table or piece of code, to see all of it. @property block the number of its block in the post's words. */
     data class Whole(val seq: Long, val block: Long, val within: List<Long>) : ToRoom
+
+    /** The same for a post that the room hasn't received. Its command identifies the copy the phone still has. */
+    data class SentWhole(val command: MessageId, val block: Long, val within: List<Long>) : ToRoom
 }
 
 /**

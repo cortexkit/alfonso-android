@@ -1,7 +1,7 @@
 //! The rules of a yes that is a signature: from the switches to the signature, and what the vault makes of it.
 //!
 //! **What is signed is what was on the screen at the tap.** So the bytes are made at that moment, from the card that is held.
-//! Everything that makes this card another one ends the whole, and so does every change of what the phone signs with. Before
+//! Everything that makes this card another one ends the whole, and so does every change of what the device signs with. Before
 //! anything leaves, all of it is looked at once more.
 //!
 //! A card takes one check of the person and one signature, however many things it asks for.
@@ -9,7 +9,7 @@
 use std::collections::BTreeSet;
 
 use phone_signed::{Choice, Clock, Facts, Holder, Needs, Now, Part};
-use phone_wire::VaultCode;
+use service_answers::VaultCode;
 
 use crate::calls::{self, CLIENT_FEATURES};
 use crate::card::Card;
@@ -53,7 +53,7 @@ impl OpenCard {
 
     // ---- Why there's no yes ----
 
-    /// For whom a signature would be, if this phone could give one.
+    /// For whom a signature would be, if this device could give one.
     pub fn signs_for(&self) -> Option<SignsFor> {
         let Some(own) = &self.own else {
             return self.signs_choices_for();
@@ -71,7 +71,7 @@ impl OpenCard {
         })
     }
 
-    /// With what this phone signs, or why it can't. The page says it before anybody presses.
+    /// With what this device signs, or why it can't. The page says it before anybody presses.
     pub fn signer(&self) -> Result<&Signer, NotHere> {
         let signing = self.signing.as_ref().ok_or(NotHere::Preparing)?;
         let signer = match &signing.here {
@@ -80,7 +80,7 @@ impl OpenCard {
         };
         match self.own.as_ref().map(|own| own.card.needs()) {
             Some(Needs::Session) if signer.session.is_none() => Err(NotHere::Preparing),
-            // Waiting doesn't help: this phone and that computer don't know each other.
+            // Waiting doesn't help: this device and that computer don't know each other.
             Some(Needs::Pairing) if signer.pairing.is_none() => Err(NotHere::VaultIsElsewhere),
             _ => Ok(signer),
         }
@@ -90,7 +90,7 @@ impl OpenCard {
     fn no_yes(&self) -> Option<NoYes> {
         let own = self.own.as_ref()?;
         let signed = self.card()?.signed.as_ref()?;
-        if !own.card.only_no().is_empty() {
+        if !own.card.only_no().is_empty() || self.card()?.terms.only_decline.is_some() {
             Some(NoYes::OnlyNo)
         } else if signed.words_are_broken {
             Some(NoYes::WordsNotReadable)
@@ -222,7 +222,7 @@ impl OpenCard {
         }));
     }
 
-    /// The time by the clock of the computer that checks the signature. If it hasn't said its time yet, the phone's own is
+    /// The time by the clock of the computer that checks the signature. If it hasn't said its time yet, the device's own is
     /// the best there is. Another computer's would only look right.
     pub fn checks_at(&self, turn: &Turn) -> Now {
         match self.signing.as_ref().and_then(|signing| signing.clock) {
@@ -237,7 +237,7 @@ impl OpenCard {
         }
     }
 
-    // ---- What Android says ----
+    // ---- What the device says ----
 
     /// A signature has ended.
     pub fn signed(&mut self, id: SignId, end: SignEnd, turn: &mut Turn) -> Option<Leaves> {
@@ -265,7 +265,7 @@ impl OpenCard {
                 return None;
             }
             SignEnd::KeyGone | SignEnd::NotPossible(NoCheck::KeyGone) => {
-                // Until the caller has another one, this phone can't sign.
+                // Until the caller has another one, this device can't sign.
                 self.signing = None;
                 self.line = Some(Line::NoCheck(NoCheck::KeyGone));
                 return None;
@@ -495,7 +495,7 @@ impl OpenCard {
         self.comes_back(Line::Signed(line), reads, turn);
     }
 
-    /// The yes was never handed on. Nobody but this phone has heard of it.
+    /// The yes was never handed on. Nobody but this device has heard of it.
     pub fn was_not_handed(&mut self, turn: &mut Turn) {
         if !matches!(&self.stage, Stage::AtTheVault(stage) if stage.is_under_way()) {
             return;
@@ -644,15 +644,9 @@ impl OpenCard {
             Facts::Settings(_) | Facts::Install(_) | Facts::VaultAccess(_) => None,
         }
     }
-
-    /// Whether this phone has a name of its own for a Fonso.
-    pub fn knows(&self, fonso: &str) -> bool {
-        let mut known = self.names.computers.own_fonsos.iter();
-        known.any(|known| known.agent_id == fonso)
-    }
 }
 
-/// Codes after which the card is read again, because they say something about the request and not about this phone or the
+/// Codes after which the card is read again, because they say something about the request and not about this device or the
 /// vault. After every other one there's only the no.
 fn is_about_the_card(code: &VaultCode) -> bool {
     matches!(

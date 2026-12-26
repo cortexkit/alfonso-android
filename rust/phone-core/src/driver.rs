@@ -565,6 +565,9 @@ pub enum Report {
     /// else. **At first the services of a computer may still be starting,** and then what is missing may still come; a later report says
     /// that the list is settled.
     Offers(SessionId, Announced),
+    /// What each service provides. The first one comes before the `SessionUp` of its session, so that a message that has waited can go
+    /// by it. Without one, no service of that session provides anything that this app knows. Told again whenever it's something else.
+    ServiceWords(SessionId, phone_wire::services::ServiceWords),
     /// The end of an [`Order::Web`]: any answer of the web, or why there is none. Only [`Failure::TooSlow`] and [`Failure::Lost`] come.
     Web(WebNumber, Result<Fetched, Failure>),
     /// The end of an [`Order::Post`]: the body of an answer with a status from 200 to 299 and 65,536 bytes at most, as it came, or

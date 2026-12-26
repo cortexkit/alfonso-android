@@ -85,6 +85,51 @@ fn a_shared_plugin_is_looked_up_then_revoked_on_all_computers() {
 }
 
 #[test]
+fn a_shared_plugin_with_a_fleet_row_is_revoked_without_a_lookup() {
+    let recorded: Value = serde_json::from_str(include_str!(
+        "../../fixtures/shared-permissions-writing-v1/access-list.json"
+    ))
+    .unwrap();
+    let answers = Answers {
+        plugins: recorded["reply"]["result"].clone(),
+        ..Answers::default()
+    };
+    let mut phone = Phone::opens(answers, Tab::Plugins);
+    let package = "plugin-notes";
+    assert_eq!(phone.plugin(package).name.as_ref(), "Notes");
+    phone.tap(switch(package, false));
+    phone.save();
+    assert!(phone.reads.is_empty());
+    let (_, call) = phone.step();
+    assert_eq!(
+        (call.service, call.operation),
+        ("cingulate", "permissions.revoke")
+    );
+    assert_eq!(
+        serde_json::from_str::<Value>(&call.params).unwrap(),
+        json!({
+            "scope": "all_computers",
+            "targets": [{
+                "module": "plexus", "id": "plx_13b3dc60d49db635439ed49a",
+                "grant_id": "00000000000000000000000000000001",
+                "row_key": "agent:agent_0000000000000001|package:@example/plugin-notes|*"
+            }]
+        })
+    );
+}
+
+#[test]
+fn a_broken_fleet_identity_is_looked_up_instead_of_revoked_here() {
+    let mut answers = shared();
+    answers.plugins["plugins"][1]["shared"] = false.into();
+    answers.plugins["plugins"][1]["fleet"] = json!({"grant_id": "", "row_key": "a-row"});
+    let mut phone = Phone::opens(answers, Tab::Plugins);
+    phone.tap(switch("notion", false));
+    phone.save();
+    lookup(&mut phone);
+}
+
+#[test]
 fn a_plugin_stays_on_when_the_shared_target_cannot_be_revoked() {
     let reply = &recorded()["read"]["reply"];
     for (field, expected) in [

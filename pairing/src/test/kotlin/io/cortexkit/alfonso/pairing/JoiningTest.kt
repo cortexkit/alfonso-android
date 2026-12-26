@@ -104,6 +104,11 @@ class JoiningTest : ScreenTest() {
     }
 
     @Test
+    fun `joining behind a proxy`() = looks("03b-joining-proxy", Display.all) {
+        Joining(Page.Joining(Trouble.Proxy(ProxyTrouble.CannotBeUsed)))
+    }
+
+    @Test
     fun waiting() {
         val page = Page.WaitingForApproval("4071 9385", now - 60_000, Stopping.No)
         looks("03c-waiting", Display.all) { Joining(page) }
@@ -182,6 +187,11 @@ class JoiningTest : ScreenTest() {
         signIn.copy(address = ada),
         "Sign in with Google" to OnJoining.SignIn(SignInWith.Google), "Sign in with GitHub" to OnJoining.SignIn(SignInWith.GitHub),
         "Use a passkey" to OnJoining.SignIn(SignInWith.Passkey), "Sign in with Apple" to OnJoining.SignIn(SignInWith.Apple),
+    )
+
+    @Test
+    fun `what CortexKit keeps and its terms can be read before signing in`() = taps(
+        signIn.copy(address = ada), "Privacy policy" to ToJoining.Privacy, "Terms" to ToJoining.Terms,
     )
 
     @Test
@@ -283,9 +293,27 @@ class JoiningTest : ScreenTest() {
     }
 
     @Test
-    fun `a proxy that lets nobody through is named while joining`() = screen({ Joining(Page.Joining(Trouble.Proxy(ProxyTrouble.WantsSignIn))) }) {
-        onNodeWithText("The proxy of this phone’s network wants a sign-in", substring = true).assertExists()
-        onNodeWithText("Try again").assertExists()
+    fun `joining explains each proxy trouble without moving the actions`() {
+        var trouble by mutableStateOf<Trouble>(Trouble.NoConnection)
+        val heard = ArrayList<Any>()
+        screen({ Joining(Page.Joining(trouble), heard = heard) }, Display.Small) {
+            fun buttons() = listOf("Try again", "Cancel").map { onNodeWithText(it).getUnclippedBoundsInRoot() }
+            val before = buttons()
+            for ((why, words) in listOf(
+                ProxyTrouble.NoAnswer to "The proxy of this phone’s network doesn’t answer",
+                ProxyTrouble.Refuses to "The proxy of this phone’s network doesn’t let Alfonso reach your account",
+                ProxyTrouble.WantsSignIn to "The proxy of this phone’s network wants a sign-in",
+                ProxyTrouble.CannotBeUsed to "The proxy that’s set for this phone’s network can’t be used",
+            )) {
+                trouble = Trouble.Proxy(why)
+                onNodeWithText(words, substring = true).assertExists()
+                onNodeWithText("Couldn’t reach your account. Try again.").assertDoesNotExist()
+                assertEquals(before, buttons())
+            }
+            onNodeWithText("Try again").performTouchInput { click() }
+            onNodeWithText("Cancel").performTouchInput { click() }
+            assertEquals(listOf(OnJoining.TryAgain, OnJoining.Close), heard)
+        }
     }
 
     @Test

@@ -15,7 +15,7 @@ phone-merge = { path = "../phone-merge" }
 # For the rule how long a "Revoke" is remembered, and for texts.
 phone-permissions = { path = "../phone-permissions" }
 # For the statement of a delete.
-phone-signed = { path = "../phone-signed" }
+phone-signed.workspace = true
 phone-wire = { path = "../phone-wire" }
 serde = { workspace = true, features = ["rc"] }
 serde_json = { workspace = true, features = ["raw_value"] }

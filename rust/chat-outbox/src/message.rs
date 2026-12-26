@@ -97,6 +97,12 @@ pub(crate) struct Live {
     pub step: Step,
 
     // From here on nothing is kept.
+    /// A steady-clock anchor, restored from the last durable age and the wall clock.
+    pub age_anchor: Option<(Millis, Millis)>,
+    /// The send was ready on arrival, apart from the write every send requires.
+    pub immediate: bool,
+    /// The age in the write that has to land before this attempt can leave.
+    pub prepared_age: Option<Millis>,
     pub trying: Trying,
     /// With a session, the next try isn't before this.
     pub again_at: Option<Millis>,
@@ -385,6 +391,9 @@ impl Live {
             home: None,
             first_id: None,
             has_tried: false,
+            age_anchor: None,
+            immediate: false,
+            prepared_age: None,
             step: Step::Waiting(Waiting {
                 until: Ending::default(),
                 left: None,
@@ -401,6 +410,17 @@ impl Live {
             mark: None,
             can_try: false,
         }
+    }
+
+    pub fn age(&self, now: Now) -> Millis {
+        self.age_anchor.map_or_else(
+            || now.real.saturating_sub(self.written).max(0),
+            |(at, age)| age.saturating_add(now.steady.saturating_sub(at).max(0)),
+        )
+    }
+
+    pub fn anchor_age(&mut self, now: Now, age: Millis) {
+        self.age_anchor = Some((now.steady, age.max(0)));
     }
 
     /// The moments that have passed and that a page shows.

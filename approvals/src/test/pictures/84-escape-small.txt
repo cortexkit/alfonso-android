@@ -16,10 +16,9 @@ text “/bin/zsh”  32,335 256x28
     59,339 229x20 /bin/zsh
 text “Why, in Tally’s words”  32,403 117x18
     32,403 117x18 Why, in Tally’s words
-text “The report needs a font that only your own folder has.”  32,425 256x24
-    32,425 256x46.3 in 2 lines The report needs a font that only your own folder has.
-button “Run once, Verify it’s you to approve”  16,451 288x63
-    140.7,462 67.3x21 Run once
-    103.7,485 141x18 Verify it’s you to approve
+text “Scroll to the end to see what you allow.”  24,426 272x28
+    51,430 245x20 Scroll to the end to see what you allow.
+button “Scroll down to allow”  16,462 288x52
+    87.7,477.7 144.7x21 Scroll down to allow
 button “Don’t run”  16,524 288x52
     127.7,539.7 64.7x21 Don’t run

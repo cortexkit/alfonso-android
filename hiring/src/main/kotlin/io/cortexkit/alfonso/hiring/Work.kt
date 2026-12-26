@@ -6,10 +6,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import io.cortexkit.alfonso.bridge.FonsoId
+import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.features.FaceOf
 import io.cortexkit.alfonso.bridge.features.HiringAt
 import io.cortexkit.alfonso.bridge.features.OnHiring
 import io.cortexkit.alfonso.bridge.hiring.Field
+import io.cortexkit.alfonso.bridge.programs.Program
 import io.cortexkit.alfonso.ui.DiscardChanges
 import io.cortexkit.alfonso.words.HiringWords
 
@@ -19,6 +21,7 @@ fun HiringWork(
     page: HiringAt.Form, number: Long, faces: List<FaceOf>, does: (OnHiring) -> Unit, openChat: (FonsoId) -> Unit,
     back: () -> Unit, closes: () -> Unit, showsResult: Boolean, opensPersona: (() -> Unit)? = null,
     handlesBack: HiringBack? = null,
+    opensProgram: (ComputerKey, Program) -> Unit = { _, _ -> },
 ) {
     val form = page.form
     val firstName = rememberSaveable { form.name.text.text }
@@ -64,7 +67,7 @@ fun HiringWork(
             else -> Unit
         }
         does(what)
-    }, goesBack, { leaves(Leave.Hire) }, refusedName, opensPersona)
+    }, goesBack, { leaves(Leave.Hire) }, refusedName, opensPersona, opensProgram)
     val result = form.hire
     if (showsResult && result != null) HiringResult(result, form.computer, does, openChat, closes) {
         if (HiringWords.nameWasTaken(result)) refusedName = form.name.text.text

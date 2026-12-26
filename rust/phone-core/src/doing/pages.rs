@@ -102,6 +102,12 @@ impl Doing {
             }
             PageInput::Approval(input) if self.approvals.number() == Some(page) => match input {
                 OnApproval::Tap(tap) => self.tell_approval(phone_approval::Event::Tap(tap), now),
+                OnApproval::FieldChanged { version, bytes } => {
+                    self.tell_approval(phone_approval::Event::FieldChanged { version, bytes }, now);
+                }
+                OnApproval::Send(tap, value) => {
+                    self.submit_approval(tap, value, now);
+                }
                 OnApproval::Pick {
                     version,
                     section,
@@ -141,6 +147,7 @@ impl Doing {
             PageInput::Notes(input) if self.notes_number() == Some(page) => {
                 self.on_notes(input, now);
             }
+            PageInput::Approval(OnApproval::Send(_, value)) => drop(value.take()),
             // A card of the account belongs to no computer, see `devices`, a chat is in `chatting`, its commands in `commanding`, and a document in
             // `documents`.
             // The permissions are in the other half of the loop.

@@ -10,8 +10,8 @@ use std::sync::Arc;
 use phone_changes::{ApplyPlan, ClearDnd, EarlierMove, SetDnd, StartMove, StopMove, Whom};
 use phone_feature::{
     Call, Change, Computer, ComputerKey, ComputerName, Event, Face, Facts, Failure, Feature,
-    FonsoId, Millis, Now, Number, Numbers, Offer, Order, PageNumber, Patience, Portrait,
-    PortraitSize, Random, Session, Tap, TapEnd, Whose,
+    FonsoId, Millis, Now, Number, Numbers, Offer, Order, PageNumber, Patience, PersonaDetails,
+    Portrait, PortraitSize, Random, Session, Tap, TapEnd, Told, ToldKind, Whose,
 };
 use phone_setup::{
     ApplyButton, Came, End, Event as Its, Fonso, Front, Model, ModelList, MoveSheet, OPERATIONS,
@@ -153,6 +153,7 @@ pub struct Setup {
     installations: models::Installations,
     portraits: Vec<Portrait>,
     shown: Option<SetupPage>,
+    personas: Arc<[PersonaDetails]>,
 }
 
 #[derive(Debug)]
@@ -715,6 +716,7 @@ impl Feature for Setup {
     const CHANGES: &'static [(&'static str, &'static str)] = &[];
     // The rules hold the last three Fonsos in memory, and an old plan or move from before the start would only look like a new one.
     const KEEPS: usize = 0;
+    const TELLS: &'static [ToldKind] = &[ToldKind::Personas];
     type Open = OpenSetup;
     type Input = OnSetup;
     type Page = SetupPage;
@@ -788,6 +790,22 @@ impl Feature for Setup {
             && self.its.as_deref() != Some(&page)
         {
             self.its = Some(Arc::new(page));
+        }
+        let mut personas: Vec<_> = self
+            .rules
+            .persona_details()
+            .filter(|(_, _, active, pending)| active.is_some() || pending.is_some())
+            .map(|(fonso, computer, active, pending)| PersonaDetails {
+                fonso: fonso.clone(),
+                computer: computer.clone(),
+                active: active.cloned(),
+                pending: pending.cloned(),
+            })
+            .collect();
+        personas.sort_by(|a, b| (&a.fonso, &a.computer).cmp(&(&b.fonso, &b.computer)));
+        if personas.as_slice() != &*self.personas {
+            self.personas = personas.into();
+            orders.push(Order::Tells(Told::Personas(self.personas.clone())));
         }
         orders.extend(self.asks_for_names(facts, now));
         self.with_the_page(orders, facts)

@@ -34,6 +34,7 @@ class PostWords(
     private val isOffline: Boolean,
     private val clock: Clock,
     private val fonsoIsOn: ComputerName? = null,
+    private val modelName: (provider: String, model: String) -> String? = { _, _ -> null },
 ) {
     /** How a message stands. Null when the computer has it and there's nothing more to say. */
     fun state(message: Message, now: Long): Heading? = state(message.state, message.to, now)
@@ -49,7 +50,7 @@ class PostWords(
     private fun waiting(state: State.Waiting, to: To, now: Long): Heading {
         val what = state.what
         // What an earlier try has left open is said first: it's why the person must not send the words again.
-        if (state.mayHaveArrived && (what is WaitsFor.Computer || what is WaitsFor.Service)) return dropped(to)
+        if (state.mayHaveArrived && (what is WaitsFor.Computer || what is WaitsFor.Service || what is WaitsFor.Refusal)) return dropped(to)
         return when (what) {
             is WaitsFor.Computer -> if (isOffline) Heading(say(R.string.post_offline), say(R.string.post_offline_text))
             else name(what.computer).inside().let { Heading(say(R.string.cant_reach, it), say(R.string.post_cant_reach_text, it)) }
@@ -78,13 +79,14 @@ class PostWords(
     private fun refusal(what: WaitsFor.Refusal, to: To, now: Long): Heading {
         val computer = computerOf(to)
         val title = waitingTitle(what.by, computer)
-        val why = Filling.Words(now(what.by, computer))
+        val held = waitsForSomething(what.by, to, atComputer = false)
+        val why = Filling.Words(held ?: now(what.by, to))
         val (next, until) = what.next to what.until
         // A time that is named for the next try is what the person wants to know. The end counts only when it comes first.
         val (sentence, at) = when {
             next != null && (until == null || next < until) -> R.string.post_sends_at to next
             until != null -> R.string.post_keeps_trying to until
-            else -> return Heading(title, say(R.string.post_sends_later, why))
+            else -> return Heading(title, held ?: say(R.string.post_sends_later, why))
         }
         val time = clock.exactly(at, now)
         return Heading(title, say(sentence, why, time.filling), time.changesAt)
@@ -99,32 +101,48 @@ class PostWords(
         ForNow.Busy -> say(R.string.post_not_ready, computer.first())
     }
 
-    private fun now(by: ForNow, computer: ComputerName?): Sentence = when (by) {
+    private fun now(by: ForNow, to: To): Sentence = when (by) {
         ForNow.AccountLimit -> say(R.string.post_limit)
         ForNow.NoAccountNow -> say(R.string.post_no_account_now)
         ForNow.AccountBusy -> say(R.string.post_busy_account)
         is ForNow.ModelList -> when (by.modelList) {
             ModelList.Withdrawn -> say(R.string.post_models_withdrawn)
-            ModelList.Unchecked -> say(R.string.post_models_unchecked, computer.first())
+            ModelList.Unchecked -> say(R.string.post_models_unchecked, computerOf(to).first())
             ModelList.Replaced -> say(R.string.post_models_changed)
             ModelList.Other -> say(R.string.post_models_other)
         }
-        ForNow.VaultNotOpen -> say(R.string.post_vault, computer.inside())
-        is ForNow.Restoring -> notBack(by.reason, by.path)
-        is ForNow.ReplyPaused -> paused(by.by)
-        ForNow.Busy -> say(R.string.post_busy, computer.inside())
+        ForNow.VaultNotOpen, is ForNow.Restoring, is ForNow.ReplyPaused -> checkNotNull(waitsForSomething(by, to, atComputer = false))
+        ForNow.Busy -> say(R.string.post_busy, computerOf(to).inside())
     }
 
     /** The computer has the message, and it waits there. All of its words can be new ones. */
-    private fun taken(awaits: Awaits, to: To): Heading = when {
-        awaits.withoutEnd == WithoutEnd.Asleep -> Heading(say(R.string.post_waiting_asleep, inside(to)))
-        awaits.withoutEnd is WithoutEnd.Refusal -> (awaits.withoutEnd as WithoutEnd.Refusal).by.let { by ->
-            Heading(waitingTitle(by, computerOf(to)), now(by, computerOf(to)))
+    private fun taken(awaits: Awaits, to: To): Heading = when (val held = awaits.withoutEnd) {
+        WithoutEnd.Asleep -> Heading(say(R.string.post_waiting_asleep, inside(to)))
+        is WithoutEnd.Refusal -> held.by.let { by ->
+            Heading(waitingTitle(by, computerOf(to)), waitsForSomething(by, to, atComputer = true) ?: now(by, to))
         }
-        awaits.party == "runner" && awaits.reason == "runner_restart" -> Heading(say(R.string.post_restarting))
-        awaits.party == "runner" && awaits.reason == VAULT_IS_AWAY -> Heading(say(R.string.post_vault, computerOf(to).inside()))
-        awaits.party == "rooms_hub" -> Heading(say(R.string.post_hub))
-        else -> Heading(say(R.string.post_taken_waits, computerOf(to).first(), inside(to)))
+        null -> when {
+            awaits.party == "runner" && awaits.reason == "runner_restart" -> Heading(say(R.string.post_restarting))
+            awaits.party == "runner" && awaits.reason == VAULT_IS_AWAY -> Heading(say(R.string.post_vault, computerOf(to).inside()))
+            awaits.party == "rooms_hub" -> Heading(say(R.string.post_hub))
+            else -> Heading(say(R.string.post_taken_waits, computerOf(to).first(), inside(to)))
+        }
+    }
+
+    private fun waitsForSomething(by: ForNow, to: To, atComputer: Boolean): Sentence? {
+        val computer = computerOf(to)
+        return when (by) {
+            ForNow.VaultNotOpen -> say(if (atComputer) R.string.post_vault_wait_computer else R.string.post_vault_wait_phone, computer.inside())
+            is ForNow.Restoring -> say(
+                if (atComputer) R.string.post_restore_wait_computer else R.string.post_restore_wait_phone,
+                Filling.Words(notBack(by.reason, by.path, computer)),
+            )
+            is ForNow.ReplyPaused -> say(
+                if (atComputer) R.string.post_reply_wait_computer else R.string.post_reply_wait_phone,
+                Filling.Words(paused(by.by, fonsoOf(to))),
+            )
+            else -> null
+        }
     }
 
     private fun stopped(why: Why, to: To, now: Long): Heading {
@@ -133,7 +151,7 @@ class PostWords(
         return when (why) {
             Why.MayHaveArrived -> Heading(say(R.string.stop_maybe), say(R.string.stop_maybe_text, computer.inside()))
             is Why.Refused -> {
-                val reason = then(why.by, computer)
+                val reason = then(why.by, computer, fonsoOf(to))
                 val until = why.until?.let { clock.exactly(it, now) }
                 Heading(
                     say(R.string.stop_not_reached, inside(to)),
@@ -143,17 +161,11 @@ class PostWords(
             }
             Why.TakenBack -> Heading(say(R.string.stop_taken_back), say(R.string.stop_taken_back_text, inside(to)))
             Why.TooLong -> Heading(title, say(R.string.stop_too_long))
-            is Why.NoFolder -> Heading(title, nameOf(why.path)?.let { say(R.string.stop_no_folder_at, it) } ?: say(R.string.stop_no_folder))
-            is Why.NotRestored -> Heading(title, notBack(why.reason, why.path))
-            Why.NotBackedUp -> Heading(title, say(R.string.chat_not_backed_up))
+            is Why.NoFolder -> Heading(title, folderOf(why.path)?.let { say(R.string.stop_no_folder_at, it) } ?: say(R.string.stop_no_folder))
+            is Why.NotRestored -> Heading(title, notBack(why.reason, why.path, computer))
+            Why.NotBackedUp -> Heading(title, ChatWords.notBackedUp(computer))
             Why.WasMoving -> Heading(title, say(R.string.stop_was_moving))
-            is Why.ModelGone -> Heading(
-                title,
-                when (why.end) {
-                    ModelEnd.NotSignedIn -> say(R.string.stop_model_no_sign_in)
-                    ModelEnd.Unknown -> say(R.string.stop_model_gone)
-                },
-            )
+            is Why.ModelGone -> Heading(title, modelGone(why, computer))
             is Why.RequestTooLong -> Heading(title, TapWords.tooLong(why.size))
             Why.Moved -> Heading(title, say(R.string.stop_moved, first(to)))
             Why.NotPaired -> Heading(say(R.string.stop_not_paired), say(R.string.stop_not_paired_text))
@@ -167,6 +179,10 @@ class PostWords(
                     why.harness?.let(HomeWords::program) ?: words(R.string.program_its),
                     computer.inside(),
                 ),
+            )
+            is Why.ProgramSwitchedOff -> Heading(
+                title,
+                say(R.string.stop_program_switched_off, why.harness?.let(HomeWords::program) ?: words(R.string.program_its), computer.inside()),
             )
             is Why.NotDelivered -> Heading(
                 say(R.string.stop_not_reached, inside(to)),
@@ -202,7 +218,7 @@ class PostWords(
     }
 
     /** The same reasons as in [now], when the app has stopped trying. */
-    private fun then(by: ForNow, computer: ComputerName?): Sentence = when (by) {
+    private fun then(by: ForNow, computer: ComputerName?, fonso: String?): Sentence = when (by) {
         ForNow.AccountLimit -> say(R.string.stop_limit)
         ForNow.NoAccountNow -> say(R.string.stop_no_account_now)
         ForNow.AccountBusy -> say(R.string.stop_busy_account)
@@ -213,25 +229,38 @@ class PostWords(
             ModelList.Other -> say(R.string.post_models_other)
         }
         ForNow.VaultNotOpen -> say(R.string.stop_vault, computer.inside())
-        is ForNow.Restoring -> notBack(by.reason, by.path)
-        is ForNow.ReplyPaused -> paused(by.by)
+        is ForNow.Restoring -> notBack(by.reason, by.path, computer)
+        is ForNow.ReplyPaused -> paused(by.by, fonso)
         ForNow.Busy -> say(R.string.stop_busy, computer.inside())
     }
 
-    private fun notBack(reason: NotBack, path: String?): Sentence = when (reason) {
+    private fun notBack(reason: NotBack, path: String?, computer: ComputerName?): Sentence = when (reason) {
         NotBack.Underway -> say(R.string.chat_restore_underway)
-        NotBack.NeedsFolder -> quoted(path)?.let { say(R.string.chat_restore_needs_folder_at, it) } ?: say(R.string.chat_restore_needs_folder)
+        NotBack.NeedsFolder -> folderOf(path)?.let { say(R.string.chat_restore_needs_folder_at, computer.inside(), it) }
+            ?: say(R.string.chat_restore_needs_folder, computer.inside())
         NotBack.StillUsed -> say(R.string.chat_restore_still_used)
         NotBack.Failing -> say(R.string.chat_restore_failing)
-        NotBack.NeedsOwner -> say(R.string.chat_restore_needs_owner)
+        NotBack.NeedsOwner -> say(R.string.chat_restore_needs_owner, computer.inside())
     }
 
-    private fun paused(by: PausedBy): Sentence = when (by) {
-        PausedBy.SignIn -> say(R.string.sign_in_why_sign_in)
-        PausedBy.AccountLimit -> say(R.string.post_limit)
-        PausedBy.SpendLimit -> say(R.string.voice_spending_limit)
-        PausedBy.HeldTool -> say(R.string.standing_waits_permission)
-        PausedBy.Restart, is PausedBy.Other -> say(R.string.details_paused)
+    private fun paused(by: PausedBy, fonso: String?): Sentence = when (by) {
+        PausedBy.SignIn -> say(R.string.post_reply_sign_in, theFonsoFirst(fonso))
+        PausedBy.AccountLimit -> say(R.string.post_reply_account_limit, theFonsoFirst(fonso))
+        PausedBy.SpendLimit -> say(R.string.post_reply_spend_limit, theFonso(fonso))
+        PausedBy.HeldTool -> say(R.string.post_reply_approval, theFonsoFirst(fonso))
+        PausedBy.Restart -> say(R.string.post_reply_restart, theFonsoFirst(fonso))
+        is PausedBy.Other -> say(R.string.post_reply_paused, theFonsoFirst(fonso))
+    }
+
+    private fun modelGone(why: Why.ModelGone, computer: ComputerName?): Sentence = when (why.end) {
+        ModelEnd.NotSignedIn -> knownProviderName(why.provider)?.let { say(R.string.stop_model_provider_no_sign_in, it, computer.inside()) }
+            ?: say(R.string.stop_model_no_sign_in, computer.inside())
+        ModelEnd.Unknown -> {
+            val provider = why.provider
+            val model = why.model
+            val name = if (provider != null && model != null) nameOf(modelName(provider, model)?.takeUnless { it == model || it == "$provider/$model" }) else null
+            name?.let { say(R.string.stop_named_model_gone, it, computer.inside()) } ?: say(R.string.stop_model_gone)
+        }
     }
 
     /** The program that a Fonso runs in has said no. New causes can come at any time. */

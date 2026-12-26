@@ -28,6 +28,7 @@ pub(crate) struct List {
     pub secrets: Vec<Secret>,
     pub ssh_keys: Vec<HeldKey>,
     pub others: Vec<Other>,
+    pub programs_elsewhere: Vec<OtherProgram>,
     /// The computer's vault takes an address with a port, and one that is a number. Older versions don't, and nothing but this list
     /// says whether this one does.
     pub takes_ports: bool,
@@ -72,6 +73,7 @@ pub(crate) struct Grant {
     pub ends_at: Option<Millis>,
     pub used_at: Option<Millis>,
     pub methods: Vec<Arc<str>>,
+    pub sign_in: bool,
     pub program: Option<Program>,
     pub state: GrantState,
     /// The vault says itself that it's being removed.
@@ -104,6 +106,13 @@ pub(crate) struct Other {
     pub grants: Grants,
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct OtherProgram {
+    pub computer: Arc<str>,
+    pub name: Arc<str>,
+    pub targets: Vec<Program>,
+}
+
 impl Secret {
     pub fn secret_kind(&self) -> SecretKind {
         match &*self.kind {
@@ -122,6 +131,7 @@ impl Grant {
             == (&other.id, &other.digest, &other.holder, &other.lasts)
             && (self.ends_at, &self.methods, &self.program)
                 == (other.ends_at, &other.methods, &other.program)
+            && self.sign_in == other.sign_in
     }
 
     /// Whether `secret.revoke_grant` is offered for it at all. An automation loses its permission with its version.
@@ -144,6 +154,8 @@ impl List {
             ssh_keys: Option<Vec<&'a RawValue>>,
             #[serde(borrow)]
             other_computers: Option<Vec<&'a RawValue>>,
+            #[serde(borrow)]
+            programs_elsewhere: Option<&'a RawValue>,
             // Whatever it says in another form, it doesn't say yes.
             #[serde(borrow)]
             rule_ports: Option<&'a RawValue>,
@@ -196,12 +208,16 @@ impl List {
                 _ => unreadable += 1,
             }
         }
+        let programs_elsewhere = wire
+            .programs_elsewhere
+            .map_or_else(Vec::new, |raw| programs_elsewhere(raw, &mut unreadable));
         Ok(Self {
             is_shared,
             is_catching_up,
             secrets,
             ssh_keys,
             others,
+            programs_elsewhere,
             takes_ports: wire.rule_ports.is_some_and(|raw| raw.get() == "true"),
             unreadable,
             unreadable_only_here,
@@ -210,7 +226,8 @@ impl List {
 
     /// Only the secrets that are kept on this computer alone. Everything else stands on the page from the list of its own vault.
     pub fn only_here(mut self) -> Self {
-        self.secrets.retain(|one| one.only_here);
+        self.secrets
+            .retain(|one| (self.is_shared && one.only_here) || &*one.kind == "local_program");
         self.ssh_keys.clear();
         self.others.clear();
         self.unreadable = self.unreadable_only_here;
@@ -323,6 +340,7 @@ fn secret(raw: &RawValue, is_shared: bool) -> Option<Secret> {
         kind: text(&wire.kind)?,
         broken: (wire.state != "active").then(|| match wire.unusable_reason.as_deref() {
             Some("address_refused") => Broken::AddressRefused,
+            Some("other_computer") => Broken::OtherComputer,
             reason => (reason.and_then(text)).map_or(Broken::CantRead, Broken::Because),
         }),
         only_here: wire.this_computer_only,
@@ -488,14 +506,18 @@ fn program(sent: Option<LocalUse>) -> Option<Option<Program>> {
     let Some(sent) = sent else {
         return Some(None);
     };
-    let user = text(&sent.target.user)?;
-    Some(Some(match (sent.program.as_str(), sent.target.host) {
+    Some(Some(program_target(&sent.program, sent.target)?))
+}
+
+fn program_target(program: &str, target: Target) -> Option<Program> {
+    let user = text(&target.user)?;
+    Some(match (program, target.host) {
         ("sudo", None) => Program::Sudo { user },
         ("ssh", Some(host)) => {
             let rule = Rule {
                 host,
                 path: String::new(),
-                port: sent.target.port.filter(|port| *port != 22),
+                port: target.port.filter(|port| *port != 22),
             };
             Program::Ssh {
                 user,
@@ -503,7 +525,7 @@ fn program(sent: Option<LocalUse>) -> Option<Option<Program>> {
             }
         }
         _ => return None,
-    }))
+    })
 }
 
 /// A permission as vaults send it that share theirs.
@@ -516,6 +538,8 @@ fn shared_grant(raw: &RawValue) -> Option<Grant> {
         expires_at_ms: Option<Millis>,
         record_digest: Option<String>,
         methods: Option<Vec<String>>,
+        #[serde(default)]
+        sign_in: bool,
         local_use: Option<LocalUse>,
         last_use_ms: Option<Millis>,
         state: String,
@@ -557,6 +581,7 @@ fn shared_grant(raw: &RawValue) -> Option<Grant> {
         ends_at: wire.expires_at_ms,
         used_at: wire.last_use_ms,
         methods: methods(wire.methods)?,
+        sign_in: wire.sign_in,
         program: program(wire.local_use)?,
         state: match wire.state.as_str() {
             "live" => GrantState::Live,
@@ -615,6 +640,7 @@ fn older_grant(raw: &RawValue) -> Option<Grant> {
         ends_at: wire.expires_at_ms,
         used_at: wire.last_use_ms,
         methods: Vec::new(),
+        sign_in: false,
         program: program(wire.local_use)?,
         state: GrantState::Live,
         is_removing: false,
@@ -648,6 +674,7 @@ fn automation(raw: &RawValue) -> Option<Grant> {
         ends_at: None,
         used_at: wire.last_use_ms,
         methods: methods(wire.methods)?,
+        sign_in: false,
         program: None,
         state: GrantState::Live,
         is_removing: false,
@@ -716,4 +743,54 @@ fn other(raw: &RawValue, unreadable: &mut u32) -> Option<Vec<Other>> {
         });
     }
     Some(all)
+}
+
+fn programs_elsewhere(raw: &RawValue, unreadable: &mut u32) -> Vec<OtherProgram> {
+    #[derive(Deserialize)]
+    struct Group<'a> {
+        computer: String,
+        #[serde(borrow)]
+        secrets: Vec<&'a RawValue>,
+    }
+    #[derive(Deserialize)]
+    struct Wire {
+        name: String,
+        kind: String,
+        program: String,
+        targets: Vec<Target>,
+    }
+    let Ok(groups) = object::<Vec<&RawValue>>(raw, "passwords of other computers") else {
+        *unreadable += 1;
+        return Vec::new();
+    };
+    let mut all = Vec::new();
+    for raw in groups {
+        let group: Option<Group<'_>> = object(raw, "another computer").ok();
+        let Some(group) = group.filter(|group| is_member(&group.computer)) else {
+            *unreadable += 1;
+            continue;
+        };
+        let computer: Arc<str> = group.computer.into();
+        for raw in group.secrets {
+            let one = || {
+                let wire: Wire = object(raw, "another computer's password").ok()?;
+                if wire.kind != "local_program" || !is_name(&wire.name) {
+                    return None;
+                }
+                let targets = wire.targets.into_iter().take(limits::ROWS);
+                let targets = targets.map(|target| program_target(&wire.program, target));
+                let targets = targets.collect::<Option<Vec<_>>>()?;
+                (!targets.is_empty()).then_some(OtherProgram {
+                    computer: computer.clone(),
+                    name: wire.name.into(),
+                    targets,
+                })
+            };
+            match one() {
+                Some(one) if all.len() < limits::ROWS => all.push(one),
+                _ => *unreadable += 1,
+            }
+        }
+    }
+    all
 }

@@ -7,6 +7,30 @@ use crate::support::{
     Phone, answer_of, card, choosing, dangerous, ended, id, json_of, sample, with,
 };
 
+#[test]
+fn a_signed_part_cannot_fall_back_to_an_ordinary_yes() {
+    let data = with(card(), |card| {
+        card["configPlan"] = json!({"unreadable": true})
+    });
+    only_no(&data, OnlyDecline::NotBuilt);
+}
+
+#[test]
+fn a_signed_kind_without_its_own_part_cannot_offer_a_yes() {
+    for wrong_part in [false, true] {
+        let data = with(card(), |card| {
+            card["kind"] = json!("config_plan");
+            if wrong_part {
+                card["secretUse"] = json!({"items": []});
+            }
+        });
+        let mut phone = Phone::with(&data);
+        assert_eq!(phone.offered(), ["deny"]);
+        assert!(answer_of(&phone.taps("allow")).is_none());
+        assert!(answer_of(&phone.taps("deny")).is_some());
+    }
+}
+
 fn only_no(card: &Value, why: OnlyDecline) {
     let mut phone = Phone::with(card);
     assert_eq!(phone.page().only_decline, Some(why), "{card}");
@@ -48,9 +72,6 @@ fn unknown_kinds_and_choices() {
 /// A signature or a key that this version doesn't have. The no needs neither.
 #[test]
 fn cards_that_need_a_signature_nobody_can_give_here() {
-    let signed = with(card(), |card| card["kind"] = json!("manifest_binding"));
-    only_no(&signed, OnlyDecline::NotBuilt);
-    // One of the two marks is enough.
     let marked = with(card(), |card| card["grant"] = json!({}));
     only_no(&marked, OnlyDecline::NotBuilt);
 }
@@ -109,7 +130,7 @@ fn signed_cards_without_what_is_signed() {
 
 #[test]
 fn broken_members() {
-    let members: [(&str, Value); 24] = [
+    let members: [(&str, Value); 23] = [
         ("title", json!(1)),
         ("prompt", json!(null)),
         ("prompt", json!("")),
@@ -132,7 +153,6 @@ fn broken_members() {
         ("requirePresence", json!(null)),
         ("appliesTo", json!(["every_computer"])),
         ("expiresAtMs", json!("soon")),
-        ("inputs", json!({})),
         ("subject", json!("Lark")),
         ("requesterName", json!(5)),
         ("cardPicks", json!(null)),
@@ -144,11 +164,15 @@ fn broken_members() {
             OnlyDecline::NotReadable,
         );
     }
-    let input = json!([{"kind": "sealed_text", "id": "password", "label": "Password"}]);
-    only_no(
-        &with(card(), |card| card["inputs"] = input),
-        OnlyDecline::Input,
-    );
+    for input in [
+        json!({}),
+        json!([{"kind": "sealed_text", "id": "password", "label": "Password"}]),
+    ] {
+        only_no(
+            &with(card(), |card| card["inputs"] = input),
+            OnlyDecline::Input,
+        );
+    }
     assert_eq!(
         Phone::with(&with(card(), |card| card["inputs"] = json!([]))).offered(),
         ["allow", "deny"]

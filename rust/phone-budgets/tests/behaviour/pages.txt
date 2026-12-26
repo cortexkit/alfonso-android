@@ -474,9 +474,8 @@ About
   About { time_zone: "UTC", no_limits: false, differ: [] }
 Overall
   Overall
-    today $9.000000000 of $11.000000000, Red 818, reached
+    today $9.000000000 of $11.000000000, Amber 818
     month $9.000000000 of $30.000000000, Green 300
-    AsksFirst
     HeldToday { nano_usd: 9000000000 }
 Computers
   Computer { computer: WhichComputer { paired: Some(ComputerName { key: "key-of-studio", name: "studio" }), reported: None }, report: Nothing, differs: [] }
@@ -579,9 +578,8 @@ About
   About { time_zone: "UTC", no_limits: false, differ: [] }
 Overall
   Overall
-    today $9.000000000 of $11.000000000, Red 818, reached
+    today $9.000000000 of $11.000000000, Amber 818
     month $9.000000000 of $30.000000000, Green 300
-    AsksFirst
     HeldToday { nano_usd: 9000000000 }
 Computers
   Computer { computer: WhichComputer { paired: Some(ComputerName { key: "key-of-studio", name: "studio" }), reported: None }, report: Nothing, differs: [] }

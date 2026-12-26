@@ -10,6 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import io.cortexkit.alfonso.bridge.chat.Opens
+import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.written.Laid
 import io.cortexkit.alfonso.written.diagrams
 import kotlin.coroutines.CoroutineContext
@@ -90,8 +91,18 @@ internal class KeptChat(val setting: Setting, private val pieces: Pieces) {
  */
 object LastChat {
     private var kept: KeptChat? = null
+    private var work: KeptChat? = null
+    private val desk = LinkedHashMap<FonsoId, KeptChat>(2, 0.75f, true)
 
-    internal fun of(setting: Setting, new: () -> KeptChat): KeptChat = kept?.takeIf { it.setting == setting } ?: new().also { kept = it }
+    internal fun of(setting: Setting, isWork: Boolean, atDesk: FonsoId? = null, new: () -> KeptChat): KeptChat {
+        if (atDesk != null) return desk[atDesk]?.takeIf { it.setting == setting } ?: new().also {
+            desk[atDesk] = it
+            if (desk.size > 2) desk.remove(desk.keys.first())
+        }
+        // The Fonso's chat may still be drawn below a transcript during navigation.
+        val before = if (isWork) work else kept
+        return before?.takeIf { it.setting == setting } ?: new().also { if (isWork) work = it else kept = it }
+    }
 
     /** For the tests. */
     internal fun shown(): ChatList? = kept?.list
@@ -99,15 +110,17 @@ object LastChat {
     /** The phone has left its account, and nobody's words may stay. */
     fun forget() {
         kept = null
+        work = null
+        desk.clear()
     }
 }
 
 /** The chat as the list shows it. Its list is null until the first screen of words is measured. */
 @Composable
-internal fun rememberChat(page: ChatShown?, setting: Setting): KeptChat {
+internal fun rememberChat(page: ChatShown?, setting: Setting, isWork: Boolean, atDesk: FonsoId? = null): KeptChat {
     val diagrams = diagrams
     val on = LocalMeasuring.current
-    val kept = remember(setting) { LastChat.of(setting) { KeptChat(setting, Pieces(setting, diagrams)) } }
+    val kept = remember(setting, isWork, atDesk) { LastChat.of(setting, isWork, atDesk) { KeptChat(setting, Pieces(setting, diagrams)) } }
     val newest by rememberUpdatedState(page)
     LaunchedEffect(kept, on) { kept.follows(on) { newest } }
     return kept
