@@ -94,6 +94,7 @@ fn answers() -> Vec<(&'static str, Then)> {
         refusal(ForNow::Restoring { reason, path }, None)
     };
     vec![
+        ("chat-list-folder-gone-v1/send-folder-gone.json", Stops(no_folder(Some("/tmp/project")), SameId)),
         ("chat-list-restoring-v1/send-failing.json", restoring(NotBack::Failing, None)),
         ("chat-list-restoring-v1/send-needs-folder.json", restoring(NotBack::NeedsFolder, Some("/home/mara/meadow"))),
         ("chat-list-restoring-v1/send-needs-owner.json", Stops(Why::NotRestored { reason: NotBack::NeedsOwner, path: None }, SameId)),
@@ -690,25 +691,6 @@ fn a_switched_off_program_is_not_a_broken_copy() {
             harness: Some("claude-code".into()),
             is_broken: true
         }
-    );
-}
-
-#[test]
-fn the_recorded_missing_chat_folder_uses_the_folder_refusal() {
-    let recording: Value = serde_json::from_str(include_str!(
-        "../../fixtures/chat-list-folder-gone-v1/send-folder-gone.json"
-    ))
-    .unwrap();
-    let mut app = App::at_studio();
-    let request = app.sends("m1");
-    app.refuses(
-        &request,
-        recording["code"].as_str().unwrap(),
-        &recording["detail"].to_string(),
-    );
-    assert_eq!(
-        then(&mut app, "m1"),
-        Stops(no_folder(Some("/tmp/project")), SameId)
     );
 }
 
