@@ -4363,6 +4363,7 @@ internal class DownReader {
     private val inChatOpensAt = FlatInChatPlace()
     private val inChatOwnFiles = FlatInChatFile()
     private val inChatOwnOffers = FlatInOutboxOffers()
+    private val inChatOwnRefusedBy = FlatInOutboxAddress()
     private val inChatOwnState = FlatInOutboxState()
     private val inChatPersonFiles = FlatInChatFile()
     private val inChatPictureOpens = FlatInChatFileOpens()
@@ -5267,6 +5268,7 @@ internal class DownReader {
     private val inOutboxAwaitsWithoutEnd = FlatInOutboxWithoutEnd()
     private val inOutboxForNowReplyPausedBy = FlatInOutboxPausedBy()
     private val inOutboxMessageOffers = FlatInOutboxOffers()
+    private val inOutboxMessageRefusedBy = FlatInOutboxAddress()
     private val inOutboxMessageState = FlatInOutboxState()
     private val inOutboxMessageTo = FlatInOutboxTo()
     private val inOutboxMessageWentTo = FlatInOutboxAddress()
@@ -7788,6 +7790,7 @@ internal class DownReader {
         firstId = MessageIdOfOutbox(from.firstId()),
         to = inOutboxTo(from.to(inOutboxMessageTo)),
         wentTo = from.wentTo(inOutboxMessageWentTo)?.let { inOutboxAddress(it) },
+        refusedBy = from.refusedBy(inOutboxMessageRefusedBy)?.let { inOutboxAddress(it) },
         text = from.text(),
         files = list(from.filesLength()) { FileIdOfOutbox(from.files(it)) },
         written = from.written(),
@@ -10748,6 +10751,7 @@ internal class DownReader {
         quote = from.quote(),
         files = list(from.filesLength()) { inChatFile(from.files(inChatOwnFiles, it)) },
         state = inOutboxState(from.state(inChatOwnState)),
+        refusedBy = from.refusedBy(inChatOwnRefusedBy)?.let { inOutboxAddress(it) },
         takingBack = if (from.hasTakingBack()) inOutboxTakingBack(from.takingBack()) else null,
         showsState = from.showsState(),
         offers = inOutboxOffers(from.offers(inChatOwnOffers)),

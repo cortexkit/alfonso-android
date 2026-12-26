@@ -7558,6 +7558,7 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         val firstId = text(from.firstId.text)
         val itsTo = inOutboxTo(from.to)
         val wentTo = from.wentTo?.let { inOutboxAddress(it) } ?: 0
+        val refusedBy = from.refusedBy?.let { inOutboxAddress(it) } ?: 0
         val text = text(from.text)
         val files = places(from.files) { text(it.text) }
         val state = inOutboxState(from.state)
@@ -7567,6 +7568,7 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         FlatInOutboxMessage.addFirstId(to, firstId)
         FlatInOutboxMessage.addTo(to, itsTo)
         FlatInOutboxMessage.addWentTo(to, wentTo)
+        FlatInOutboxMessage.addRefusedBy(to, refusedBy)
         FlatInOutboxMessage.addText(to, text)
         FlatInOutboxMessage.addFiles(to, files)
         FlatInOutboxMessage.addWritten(to, from.written)
@@ -14157,6 +14159,7 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         val quote = from.quote?.let { text(it) } ?: 0
         val files = places(from.files) { inChatFile(it) }
         val state = inOutboxState(from.state)
+        val refusedBy = from.refusedBy?.let { inOutboxAddress(it) } ?: 0
         val offers = inOutboxOffers(from.offers)
         val time = text(from.time)
         FlatInChatOwn.startInChatOwn(to)
@@ -14165,6 +14168,7 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         FlatInChatOwn.addQuote(to, quote)
         FlatInChatOwn.addFiles(to, files)
         FlatInChatOwn.addState(to, state)
+        FlatInChatOwn.addRefusedBy(to, refusedBy)
         from.takingBack?.let { present { FlatInChatOwn.addTakingBack(to, it.ordinal) } }
         FlatInChatOwn.addShowsState(to, from.showsState)
         FlatInChatOwn.addOffers(to, offers)

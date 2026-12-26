@@ -5307,6 +5307,7 @@ pub(crate) fn in_outbox_message<'a>(
         first_id: its_first_id,
         to: its_to,
         went_to: its_went_to,
+        refused_by: its_refused_by,
         text: its_text,
         files: its_files,
         written: its_written,
@@ -5319,6 +5320,10 @@ pub(crate) fn in_outbox_message<'a>(
         first_id: Some(to.create_string(its_first_id.as_str())),
         to: Some(in_outbox_to(to, its_to)),
         went_to: match its_went_to {
+            Some(it) => Some(in_outbox_address(to, it)),
+            None => None,
+        },
+        refused_by: match its_refused_by {
             Some(it) => Some(in_outbox_address(to, it)),
             None => None,
         },
@@ -15119,6 +15124,7 @@ pub(crate) fn in_chat_own<'a>(
         quote: its_quote,
         files: its_files,
         state: its_state,
+        refused_by: its_refused_by,
         taking_back: its_taking_back,
         shows_state: its_shows_state,
         offers: its_offers,
@@ -15138,6 +15144,10 @@ pub(crate) fn in_chat_own<'a>(
             Some(vector(to, its_files.iter(), |to, it| in_chat_file(to, it)))
         },
         state: Some(in_outbox_state(to, its_state)),
+        refused_by: match its_refused_by {
+            Some(it) => Some(in_outbox_address(to, it)),
+            None => None,
+        },
         taking_back: its_taking_back.as_ref().map(|it| in_outbox_taking_back(it)),
         shows_state: *its_shows_state,
         offers: Some(in_outbox_offers(to, its_offers)),

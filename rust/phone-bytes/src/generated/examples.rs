@@ -8927,6 +8927,7 @@ pub(crate) fn make_in_outbox_message(random: &mut Random) -> chat_outbox::Messag
         first_id: make_in_outbox_message_id(random),
         to: make_in_outbox_to(random),
         went_to: random.maybe(|random| make_in_outbox_address(random)),
+        refused_by: random.maybe(|random| make_in_outbox_address(random)),
         text: random.text(),
         files: random.some(|random| make_in_outbox_file_id(random)),
         written: random.number(),
@@ -8942,6 +8943,7 @@ pub(crate) fn text_in_outbox_message(out: &mut String, from: &chat_outbox::Messa
         first_id: its_first_id,
         to: its_to,
         went_to: its_went_to,
+        refused_by: its_refused_by,
         text: its_text,
         files: its_files,
         written: its_written,
@@ -8958,6 +8960,13 @@ pub(crate) fn text_in_outbox_message(out: &mut String, from: &chat_outbox::Messa
     text_in_outbox_to(out, its_to);
     out.push_str(", wentTo=");
     match its_went_to {
+        Some(it) => {
+            text_in_outbox_address(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", refusedBy=");
+    match its_refused_by {
         Some(it) => {
             text_in_outbox_address(out, it);
         }
@@ -24426,6 +24435,7 @@ pub(crate) fn make_in_chat_own(random: &mut Random) -> phone_chat::Own {
         quote: random.maybe(|random| random.text()),
         files: random.some(|random| make_in_chat_file(random)),
         state: make_in_outbox_state(random),
+        refused_by: random.maybe(|random| make_in_outbox_address(random)),
         taking_back: random.maybe(|random| make_in_outbox_taking_back(random)),
         shows_state: random.yes(),
         offers: make_in_outbox_offers(random),
@@ -24441,6 +24451,7 @@ pub(crate) fn text_in_chat_own(out: &mut String, from: &phone_chat::Own) {
         quote: its_quote,
         files: its_files,
         state: its_state,
+        refused_by: its_refused_by,
         taking_back: its_taking_back,
         shows_state: its_shows_state,
         offers: its_offers,
@@ -24465,6 +24476,13 @@ pub(crate) fn text_in_chat_own(out: &mut String, from: &phone_chat::Own) {
     });
     out.push_str(", state=");
     text_in_outbox_state(out, its_state);
+    out.push_str(", refusedBy=");
+    match its_refused_by {
+        Some(it) => {
+            text_in_outbox_address(out, it);
+        }
+        _ => out.push_str("null"),
+    }
     out.push_str(", takingBack=");
     match its_taking_back {
         Some(it) => {

@@ -1,4 +1,4 @@
-e22356888be7b99b160ade36c10f0359037443d4484305ec866c2fe493250b5f  rust/phone-flat/bridge.fbs
+1d25ed938aa0b35cc0a83f64ab802e4b8e09a313e76b0638f39fdbc01a1f3e33  rust/phone-flat/bridge.fbs
 558a4e6a9ed4b670ac46eb94d58265e76e18f705abe65b5008302d69ad81fe2b  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/AccountComputers.java
 f13ea4b1a2de62fd0fc66b10e1334ceab7c4cc49e504ea3740bed7dba23b3800  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/AccountFacts.java
 d4cf2be476515de78822065f1431c8324337e9628601cd33bbf7e2658e09ea45  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/AccountRow.java
@@ -515,7 +515,7 @@ d141a85569f7334109dad7d130a0ac78972369675b8359a66659c14c25827ca1  bridge/src/gen
 5b0b186992e4358d54434f627aa40746f22f7cfae1362848517b967452991851  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/InChatOnRefused.java
 4a3d9e197a598c91e5d96994fa9e1638b161c2eeade842718d33569d3a47bbd1  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/InChatOpens.java
 d3af23fb24c105301b2c0de53054c8ba1dbdaab0661af8e67d967d0b5693d8a9  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/InChatOrigin.java
-cbc2e989046f7e8078263d3ed4c721200c5d03184d50ebb201d66a627ba09faf  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/InChatOwn.java
+8040b3fe6b4e1827c0cebebdbcebd87a367e85eb6ef31670befb504a0cc8bbdb  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/InChatOwn.java
 e7b8c0ecc43ab255d84365a01d40f48fac8b4bfae00530f8a4889d620f56d810  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/InChatPassedOn.java
 ce78705e59ff0e4a141e3b0d308974ef47364794206225c95ff88814b6362464  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/InChatPeerThread.java
 64bbbd1773b43c45176f9e137c728741ce8af89ec1f4218d3109e011faee4009  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/InChatPerson.java
@@ -1483,7 +1483,7 @@ c3a656f0d7afeeb4711a54e95daf34541528d78502cb8525acdc8a54f9b39312  bridge/src/gen
 3a3ac53635bde080603c487aeab66052dcdd55a8a3c7228bdf7e2c61c9902e28  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/InOutboxFileTroubleVariant.java
 2401379dd10a35b41f4c40f2ddce52d2680964ddb7d886c66771a02b11388705  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/InOutboxForNow.java
 5f83bc9ce1a805afd0a949b322d00f4bc02a6893a75a2d247da3ce43cf4488cf  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/InOutboxForNowVariant.java
-91b7d156dfe52c7b3980ebc851d517fe6ea2eeb1f62baffee075f418f499e49d  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/InOutboxMessage.java
+11a881f22ba8dc0b504e13f94ca485d0822ecbb93ff92c7113f0a1a0f364d3af  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/InOutboxMessage.java
 88fc6478ce5531c2abccf70d2ab712a5622c1cc98e58429584dbd46a7e75d377  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/InOutboxMode.java
 05656ec165774b93772bbb7aef471519cfba229579d6456a82bfb3571f4295da  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/InOutboxModelEnd.java
 252e65b9de12d9680f1a7be1dcf1d06c1c8273500d1ef94c3542dd454f67ed60  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/InOutboxModelList.java
@@ -2554,4 +2554,4 @@ b0cd52f095c34c101c3296219ea6112cd95db09d81ca06f9513ea40b6f2bd63d  bridge/src/gen
 f21b3cb48e385b0963f29c3b78c450982cda101f32825ea441e23b25967abc9a  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/WouldBeLost.java
 afcc4539045f3982affb2c0dcd75a56f252dfb22e86075997434f809aa8671f1  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/WritingField.java
 e1b65ae06c34af93f8276a5d601325ac8149dcd01198f95e902e2a331c4441da  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/WritingFieldVariant.java
-246b10c9bd2287ea44b82cc5295a21060bd76e57eed9061272f015986149d4af  rust/phone-flat/src/generated/bridge_generated.rs
+4da155f60f183a60a41b3985953ead6ee174c5a0017e3415908db31640f65c4a  rust/phone-flat/src/generated/bridge_generated.rs

@@ -37,38 +37,42 @@ public final class InOutboxMessage extends Table {
   public io.cortexkit.alfonso.bridge.flat.InOutboxTo to(io.cortexkit.alfonso.bridge.flat.InOutboxTo obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InOutboxAddress wentTo() { return wentTo(new io.cortexkit.alfonso.bridge.flat.InOutboxAddress()); }
   public io.cortexkit.alfonso.bridge.flat.InOutboxAddress wentTo(io.cortexkit.alfonso.bridge.flat.InOutboxAddress obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public String text() { int o = __offset(12); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer textAsByteBuffer() { return __vector_as_bytebuffer(12, 1); }
-  public ByteBuffer textInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 12, 1); }
-  public String files(int j) { int o = __offset(14); return o != 0 ? __string(__vector(o) + j * 4) : null; }
-  public int filesLength() { int o = __offset(14); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InOutboxAddress refusedBy() { return refusedBy(new io.cortexkit.alfonso.bridge.flat.InOutboxAddress()); }
+  public io.cortexkit.alfonso.bridge.flat.InOutboxAddress refusedBy(io.cortexkit.alfonso.bridge.flat.InOutboxAddress obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public String text() { int o = __offset(14); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer textAsByteBuffer() { return __vector_as_bytebuffer(14, 1); }
+  public ByteBuffer textInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 14, 1); }
+  public String files(int j) { int o = __offset(16); return o != 0 ? __string(__vector(o) + j * 4) : null; }
+  public int filesLength() { int o = __offset(16); return o != 0 ? __vector_len(o) : 0; }
   public StringVector filesVector() { return filesVector(new StringVector()); }
-  public StringVector filesVector(StringVector obj) { int o = __offset(14); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
-  public long written() { int o = __offset(16); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public StringVector filesVector(StringVector obj) { int o = __offset(16); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public long written() { int o = __offset(18); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
   public io.cortexkit.alfonso.bridge.flat.InOutboxState state() { return state(new io.cortexkit.alfonso.bridge.flat.InOutboxState()); }
-  public io.cortexkit.alfonso.bridge.flat.InOutboxState state(io.cortexkit.alfonso.bridge.flat.InOutboxState obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public boolean hasTakingBack() { return 0 != __offset(20); }
-  public int takingBack() { int o = __offset(20); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InOutboxState state(io.cortexkit.alfonso.bridge.flat.InOutboxState obj) { int o = __offset(20); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean hasTakingBack() { return 0 != __offset(22); }
+  public int takingBack() { int o = __offset(22); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
   public io.cortexkit.alfonso.bridge.flat.InOutboxOffers offers() { return offers(new io.cortexkit.alfonso.bridge.flat.InOutboxOffers()); }
-  public io.cortexkit.alfonso.bridge.flat.InOutboxOffers offers(io.cortexkit.alfonso.bridge.flat.InOutboxOffers obj) { int o = __offset(22); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InOutboxOffers offers(io.cortexkit.alfonso.bridge.flat.InOutboxOffers obj) { int o = __offset(24); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInOutboxMessage(FlatBufferBuilder builder,
       int idOffset,
       int firstIdOffset,
       int toOffset,
       int wentToOffset,
+      int refusedByOffset,
       int textOffset,
       int filesOffset,
       long written,
       int stateOffset,
       int takingBack,
       int offersOffset) {
-    builder.startTable(10);
+    builder.startTable(11);
     InOutboxMessage.addWritten(builder, written);
     InOutboxMessage.addOffers(builder, offersOffset);
     InOutboxMessage.addState(builder, stateOffset);
     InOutboxMessage.addFiles(builder, filesOffset);
     InOutboxMessage.addText(builder, textOffset);
+    InOutboxMessage.addRefusedBy(builder, refusedByOffset);
     InOutboxMessage.addWentTo(builder, wentToOffset);
     InOutboxMessage.addTo(builder, toOffset);
     InOutboxMessage.addFirstId(builder, firstIdOffset);
@@ -77,27 +81,28 @@ public final class InOutboxMessage extends Table {
     return InOutboxMessage.endInOutboxMessage(builder);
   }
 
-  public static void startInOutboxMessage(FlatBufferBuilder builder) { builder.startTable(10); }
+  public static void startInOutboxMessage(FlatBufferBuilder builder) { builder.startTable(11); }
   public static void addId(FlatBufferBuilder builder, int idOffset) { builder.addOffset(0, idOffset, 0); }
   public static void addFirstId(FlatBufferBuilder builder, int firstIdOffset) { builder.addOffset(1, firstIdOffset, 0); }
   public static void addTo(FlatBufferBuilder builder, int toOffset) { builder.addOffset(2, toOffset, 0); }
   public static void addWentTo(FlatBufferBuilder builder, int wentToOffset) { builder.addOffset(3, wentToOffset, 0); }
-  public static void addText(FlatBufferBuilder builder, int textOffset) { builder.addOffset(4, textOffset, 0); }
-  public static void addFiles(FlatBufferBuilder builder, int filesOffset) { builder.addOffset(5, filesOffset, 0); }
+  public static void addRefusedBy(FlatBufferBuilder builder, int refusedByOffset) { builder.addOffset(4, refusedByOffset, 0); }
+  public static void addText(FlatBufferBuilder builder, int textOffset) { builder.addOffset(5, textOffset, 0); }
+  public static void addFiles(FlatBufferBuilder builder, int filesOffset) { builder.addOffset(6, filesOffset, 0); }
   public static int createFilesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startFilesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addWritten(FlatBufferBuilder builder, long written) { builder.addLong(6, written, 0L); }
-  public static void addState(FlatBufferBuilder builder, int stateOffset) { builder.addOffset(7, stateOffset, 0); }
-  public static void addTakingBack(FlatBufferBuilder builder, int takingBack) { builder.addByte(8, (byte) takingBack, (byte) 0); }
-  public static void addOffers(FlatBufferBuilder builder, int offersOffset) { builder.addOffset(9, offersOffset, 0); }
+  public static void addWritten(FlatBufferBuilder builder, long written) { builder.addLong(7, written, 0L); }
+  public static void addState(FlatBufferBuilder builder, int stateOffset) { builder.addOffset(8, stateOffset, 0); }
+  public static void addTakingBack(FlatBufferBuilder builder, int takingBack) { builder.addByte(9, (byte) takingBack, (byte) 0); }
+  public static void addOffers(FlatBufferBuilder builder, int offersOffset) { builder.addOffset(10, offersOffset, 0); }
   public static int endInOutboxMessage(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // id
     builder.required(o, 6);  // first_id
     builder.required(o, 8);  // to
-    builder.required(o, 12);  // text
-    builder.required(o, 18);  // state
-    builder.required(o, 22);  // offers
+    builder.required(o, 14);  // text
+    builder.required(o, 20);  // state
+    builder.required(o, 24);  // offers
     return o;
   }
 
