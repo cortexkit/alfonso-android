@@ -231,7 +231,11 @@ fn a_computer_says_when_it_uses_saved_resets_by_itself() {
     for (file, claude, codex) in uses {
         let mut answer = json_of(&format!("saved-reset-v1/usage-get-{file}.json"));
         let phone = Phone::that_has_read(std::slice::from_ref(&answer));
-        assert_eq!(phone.page().state, PageState::Nothing, "it has no accounts");
+        assert_eq!(
+            phone.page().state,
+            PageState::NotRead,
+            "it names no provider"
+        );
 
         let saved = json!({"savedResets": {"availableCount": 1}, "personId": "p"});
         answer["result"] = json!([

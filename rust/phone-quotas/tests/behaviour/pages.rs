@@ -387,7 +387,8 @@ fn an_open_page_follows_its_account_and_not_its_place() {
     assert_eq!(page.standing, Standing::ChooseAgain);
 
     phone.event(Event::Refresh);
-    phone.answers(phone.read(), &usage(&[]));
+    let nobody = with(usage(&[]), json!({"completeProviders": ["codex"]}));
+    phone.answers(phone.read(), &nobody);
     let page = phone.quotas.account().expect("it's open");
     assert_eq!((page.standing, page.resets), (Standing::Gone, None));
     phone.event(Event::Close);
