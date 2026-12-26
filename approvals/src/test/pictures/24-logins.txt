@@ -34,9 +34,9 @@ one of several “For a day”, not chosen  189,540 84x34
     202,547.3 58x19.3 For a day
 one of several “Until you revoke it”, not chosen  16,588 139.7x34
     29,595.3 113.7x19.3 Until you revoke it
-text “Covers only this Fonso, not its workers.”  20,637 320x27
-    47,641 293x20 Covers only this Fonso, not its workers.
-button “Allow both with your fingerprint”  16,666 328x52
-    72.3,681.7 226.7x21 Allow both with your fingerprint
+text “Scroll to the end to see what you allow.”  24,630 312x28
+    51,634 285x20 Scroll to the end to see what you allow.
+button “Scroll down to allow”  16,666 328x52
+    107.7,681.7 144.7x21 Scroll down to allow
 button “Decline”  16,728 328x52
     153.3,743.7 53.7x21 Decline

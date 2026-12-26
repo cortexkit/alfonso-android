@@ -22,10 +22,9 @@ heading “What you allow, WHAT YOU ALLOW”  22,519 128.3x18
     22,519 128.3x18 WHAT YOU ALLOW
 text “Reading what this allows…”  16,545 328x50
     62,559.7 191x21 Reading what this allows…
-button “Install, Verify it’s you to approve”, can't be pressed  16,627 328x63
-    172,638 44.7x21 Install
-    123.7,661 141x18 Verify it’s you to approve
-text “Reading what this allows…”  46,696 151.3x18
-    46,696 151.3x18 Reading what this allows…
+text “Scroll to the end to see what you allow.”  24,630 312x28
+    51,634 285x20 Scroll to the end to see what you allow.
+button “Scroll down to allow”  16,666 328x52
+    107.7,681.7 144.7x21 Scroll down to allow
 button “Not now”  16,728 328x52
     150.3,743.7 59.3x21 Not now
