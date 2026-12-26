@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -284,6 +285,7 @@ private fun OfWork(row: WorkRow, reads: ((Transcript) -> Unit)?, does: (OnDetail
         row.key.kind.sign, row.title?.let { own(it.text) } ?: say(DetailsWords.kind(row.key.kind)), if (isDone || said == null) null else Standing(row.doing.shown(), said),
         { does(OnDetails.Card(row.key)) }, aside = if (isDone) said else null, badge = if (row.doing is Doing.Ended) null else row.model?.let { own(it.name) },
         over = DetailsWords.of(row)?.let { say(it) }, value = row.score?.let { say(DetailsWords.points(it)) }, below = row.below.toInt(),
+        standingLines = if (row.failure == null) Int.MAX_VALUE else 1,
     )
     val live = row.transcript?.takeIf { row.doing == Doing.Running }
     if (live != null && reads != null) Box(Modifier.padding(start = (62 + 20 * row.below.toInt()).dp, end = 16.dp, bottom = 10.dp)) {
@@ -324,10 +326,13 @@ private fun OneWork(card: WorkCard, fonso: String?, canShowRun: Boolean, does: (
         RowsCard {
             val took = row.time as? WorkTime.Took
             timed { now ->
-                val doing = DetailsWords.doing(row, now, clock)
+                val doing = DetailsWords.doing(row.doing, now, clock)
                 val time = if (took == null) DetailsWords.time(row.time, now) else null
                 Timed(doing.words.then(time?.words), earliest(doing.changesAt, time?.changesAt))
             }?.let { Line(kind, it, tone = Tone.Ink) }
+            row.failure?.text?.takeIf { it.isNotBlank() }?.let { reason ->
+                SelectionContainer { Row(own(reason), tone = Tone.Soft) }
+            }
             (row.doing as? Doing.Paused)?.reason?.let { Row(own(it.text), tone = Tone.Soft) }
             if (took != null) timed { now -> DetailsWords.tookFromTo(took, now, clock) }?.let { Line(say(R.string.work_took), it, tone = Tone.Ink) }
             DetailsWords.model(row.model, card.effort)?.let { Line(say(R.string.model_label), say(it), tone = Tone.Ink) }
