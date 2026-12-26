@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import io.cortexkit.alfonso.bridge.chat.Whose
 import io.cortexkit.alfonso.bridge.ChatPage
 import io.cortexkit.alfonso.bridge.Core
 import io.cortexkit.alfonso.bridge.FonsoId
@@ -69,7 +70,9 @@ internal class ChatPlaces(private val core: Core, private val navigator: Navigat
     }
 
     /** Whether this page is that of the chat with this Fonso. */
-    fun isOf(page: ChatPage, fonso: FonsoId) = opened?.let { it.fonso == fonso && it.before != page.core to page.number } == true
+    fun isOf(page: ChatPage, fonso: FonsoId) =
+        // The transcript of a work takes the chat's place in the core while it's open.
+        page.batch.facts.whose !is Whose.Work && opened?.let { it.fonso == fonso && it.before != page.core to page.number } == true
 
     /** The person goes to a message that the search has found. */
     fun goesTo(message: String) {
