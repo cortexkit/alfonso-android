@@ -1119,6 +1119,7 @@ enum InOutboxWhyVariant : ubyte {
   ChatNotRunning,
   Paused,
   NoAccount,
+  SpendingPlacementChanged,
   NoProgram,
   ProgramSwitchedOff,
   NoFolder,

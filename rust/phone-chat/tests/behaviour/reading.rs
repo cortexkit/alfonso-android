@@ -736,6 +736,33 @@ fn recorded_refusal(raw: &str) -> phone_chat::Failure {
 }
 
 #[test]
+fn the_chat_reader_preserves_the_spending_placement_cause_at_the_end_of_a_turn() {
+    use alfonso_chat::list::now::Now;
+    use alfonso_chat::list::shared::{Answer, Held, Taken};
+
+    let facts: Value = serde_json::from_str(include_str!(
+        "../../../chat-outbox/fixtures/chat-list-spending-placement-v1/resumed.json"
+    ))
+    .unwrap();
+    let opening: Answer = serde_json::from_value(json!({
+        "log": "chat", "asOf": 1,
+        "entries": [{"id": "chat", "kind": "chat", "place": "~~", "rev": 1, "content": facts}],
+    }))
+    .unwrap();
+    let mut held = Held::new();
+    assert_eq!(held.opened(&opening), Taken::Done);
+
+    let mut now = Now::new();
+    assert!(now.take(&held, &[], None));
+    let error = now.last_run.as_ref().unwrap().error.as_ref().unwrap();
+    assert_eq!(
+        error.provider_code.as_deref(),
+        Some("account_selection_final")
+    );
+    assert_eq!(error.cause.as_deref(), Some("spending_placement_changed"));
+}
+
+#[test]
 fn a_chat_that_comes_back_from_the_backup_says_what_it_waits_for_and_is_there_by_itself() {
     let mut world = with(6);
     let why = recorded_refusal(include_str!(

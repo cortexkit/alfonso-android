@@ -263,8 +263,12 @@ fn refusal(code: &str, detail: &Map<String, Value>, door: &Door) -> Verdict {
         }
         "runner_refused" => {
             let runner_code = runner_code.unwrap_or_default();
-            if runner_code == "account_selection_final" {
-                return stop(Why::NoAccount, Some(&runner_code), Again::SameId);
+            if let Some((why, again)) = final_account(
+                &runner_code,
+                detail.get("cause").and_then(Value::as_str),
+                Again::SameId,
+            ) {
+                return stop(why, Some(&runner_code), again);
             }
             if matches!(&*runner_code, "harness_not_installed" | "harness_broken") {
                 let why = if runner_code == "harness_broken"
@@ -493,8 +497,10 @@ pub(crate) fn unsent(unsent: &Unsent) -> Stop {
         (Why::ProgramSwitchedOff { harness: None }, NEW_ID)
     } else if let Some(why) = runner_code.and_then(|code| model_gone(code, unsent.model.clone())) {
         (why, NEW_ID)
-    } else if runner_code == Some("account_selection_final") {
-        (Why::NoAccount, NEW_ID)
+    } else if let Some(answer) =
+        runner_code.and_then(|code| final_account(code, unsent.cause.as_deref(), NEW_ID))
+    {
+        answer
     } else {
         (Why::NotDelivered(unsent.reason.clone()), NEW_ID)
     };
@@ -504,6 +510,17 @@ pub(crate) fn unsent(unsent: &Unsent) -> Stop {
         again,
         is_final: true,
     }
+}
+
+fn final_account(code: &str, cause: Option<&str>, otherwise: Again) -> Option<(Why, Again)> {
+    if code != "account_selection_final" {
+        return None;
+    }
+    Some(if cause == Some("spending_placement_changed") {
+        (Why::SpendingPlacementChanged, NEW_ID)
+    } else {
+        (Why::NoAccount, otherwise)
+    })
 }
 
 fn account(runner_code: &str) -> Option<ForNow> {

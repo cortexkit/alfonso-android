@@ -9606,7 +9606,7 @@ pub(crate) fn text_in_outbox_without_end(out: &mut String, from: &chat_outbox::W
 }
 
 pub(crate) fn make_in_outbox_why(random: &mut Random) -> chat_outbox::Why {
-    match random.variant("chat_outbox::Why", 31) {
+    match random.variant("chat_outbox::Why", 32) {
         0 => chat_outbox::Why::MayHaveArrived,
         1 => chat_outbox::Why::Refused {
             by: make_in_outbox_for_now(random),
@@ -9619,43 +9619,44 @@ pub(crate) fn make_in_outbox_why(random: &mut Random) -> chat_outbox::Why {
         6 => chat_outbox::Why::ChatNotRunning,
         7 => chat_outbox::Why::Paused,
         8 => chat_outbox::Why::NoAccount,
-        9 => chat_outbox::Why::NoProgram {
+        9 => chat_outbox::Why::SpendingPlacementChanged,
+        10 => chat_outbox::Why::NoProgram {
             harness: random.maybe(|random| random.text()),
             is_broken: random.yes(),
         },
-        10 => chat_outbox::Why::ProgramSwitchedOff {
+        11 => chat_outbox::Why::ProgramSwitchedOff {
             harness: random.maybe(|random| random.text()),
         },
-        11 => chat_outbox::Why::NoFolder {
+        12 => chat_outbox::Why::NoFolder {
             path: random.maybe(|random| random.text()),
         },
-        12 => chat_outbox::Why::NotRestored {
+        13 => chat_outbox::Why::NotRestored {
             reason: make_in_outbox_not_back(random),
             path: random.maybe(|random| random.text()),
         },
-        13 => chat_outbox::Why::NotBackedUp,
-        14 => chat_outbox::Why::WasMoving,
-        15 => chat_outbox::Why::ModelGone {
+        14 => chat_outbox::Why::NotBackedUp,
+        15 => chat_outbox::Why::WasMoving,
+        16 => chat_outbox::Why::ModelGone {
             end: make_in_outbox_model_end(random),
             provider: random.maybe(|random| random.text()),
             model: random.maybe(|random| random.text()),
         },
-        16 => chat_outbox::Why::NotDelivered(random.maybe(|random| random.text())),
-        17 => chat_outbox::Why::HostRefused(random.maybe(|random| random.text())),
-        18 => chat_outbox::Why::Archived,
-        19 => chat_outbox::Why::Released {
+        17 => chat_outbox::Why::NotDelivered(random.maybe(|random| random.text())),
+        18 => chat_outbox::Why::HostRefused(random.maybe(|random| random.text())),
+        19 => chat_outbox::Why::Archived,
+        20 => chat_outbox::Why::Released {
             deleted_at: random.maybe(|random| random.number()),
         },
-        20 => chat_outbox::Why::NotAllowed,
-        21 => chat_outbox::Why::RunnerRefused,
-        22 => chat_outbox::Why::Invalid,
-        23 => chat_outbox::Why::TooLarge,
-        24 => chat_outbox::Why::RequestTooLong(make_in_outbox_request_too_long(random)),
-        25 => chat_outbox::Why::IdConflict,
-        26 => chat_outbox::Why::Files,
-        27 => chat_outbox::Why::File(make_in_outbox_file_trouble(random)),
-        28 => chat_outbox::Why::RoomEnded,
-        29 => chat_outbox::Why::NotInRoom,
+        21 => chat_outbox::Why::NotAllowed,
+        22 => chat_outbox::Why::RunnerRefused,
+        23 => chat_outbox::Why::Invalid,
+        24 => chat_outbox::Why::TooLarge,
+        25 => chat_outbox::Why::RequestTooLong(make_in_outbox_request_too_long(random)),
+        26 => chat_outbox::Why::IdConflict,
+        27 => chat_outbox::Why::Files,
+        28 => chat_outbox::Why::File(make_in_outbox_file_trouble(random)),
+        29 => chat_outbox::Why::RoomEnded,
+        30 => chat_outbox::Why::NotInRoom,
         _ => chat_outbox::Why::Unknown,
     }
 }
@@ -9701,6 +9702,9 @@ pub(crate) fn text_in_outbox_why(out: &mut String, from: &chat_outbox::Why) {
         }
         chat_outbox::Why::NoAccount => {
             out.push_str("NoAccount");
+        }
+        chat_outbox::Why::SpendingPlacementChanged => {
+            out.push_str("SpendingPlacementChanged");
         }
         chat_outbox::Why::NoProgram {
             harness: its_harness,

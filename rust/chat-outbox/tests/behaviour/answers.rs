@@ -69,17 +69,6 @@ fn no_program(harness: &str, is_broken: bool) -> Why {
     }
 }
 
-/// The recorded end of a message that was accepted and then couldn't begin.
-macro_rules! queued {
-    ($name:literal) => {
-        include_str!(concat!(
-            "../../fixtures/chat-list-queued-refusals-v1/",
-            $name,
-            ".json"
-        ))
-    };
-}
-
 fn model_gone(end: ModelEnd, named: Option<(&str, &str)>) -> Why {
     let (provider, model) = named.unzip();
     Why::ModelGone {
@@ -113,6 +102,7 @@ fn answers() -> Vec<(&'static str, Then)> {
         ("chat-list-restoring-v1/send-not-backed-up.json", Stops(Why::NotBackedUp, No)),
         ("chat-list-restoring-v1/send-restoring.json", restoring(NotBack::Underway, None)),
         ("chat-list-restoring-v1/send-still-used.json", restoring(NotBack::StillUsed, None)),
+        ("chat-list-spending-placement-v1/direct.json", Stops(Why::SpendingPlacementChanged, NewId)),
         // It never arrives, but it has ended for good, too: somebody has deleted it on another device.
         ("phone-chat-take-back-v1/04-its-send-comes-late.json", Arrived),
         ("phone-message-idempotency-v1/attachment-conflict.json", Stops(Why::IdConflict, No)),
@@ -195,6 +185,10 @@ fn lists() -> Lines {
     let unsent = |reason| Stops(not_delivered(reason), NewId);
     let unreadable = Some("attachment_unreadable".to_owned());
     vec![
+        ("chat-list-queued-refusals-v1/model-unknown.json", vec![("q1", Stops(model_gone(ModelEnd::Unknown, None), NewId))]),
+        ("chat-list-queued-refusals-v1/off.json", vec![("q1", Stops(Why::ProgramSwitchedOff { harness: None }, NewId))]),
+        ("chat-list-queued-refusals-v1/provider-not-signed-in.json", vec![("q1", Stops(model_gone(ModelEnd::NotSignedIn, None), NewId))]),
+        ("chat-list-spending-placement-v1/queued.json", vec![("q1", Stops(Why::SpendingPlacementChanged, NewId))]),
         ("phone-message-idempotency-v1/transcript-page.json", vec![("81da9e96-3e61-4e48-92d4-fbf1d7075710", Arrived)]),
         ("phone-reader-account-wait-v2/05-queued-limit.json", vec![("q1", account(ForNow::AccountLimit, 120))]),
         ("phone-reader-account-wait-v2/06-queued-selection.json", vec![("q1", account(ForNow::NoAccountNow, 30))]),
@@ -303,6 +297,15 @@ fn kind(name: &str, file: &Value) -> Kind {
 /// entries in the one list of a chat have the same members, and other words for how they stand. The later says more: a message
 /// can stand in both lists.
 fn shows(answer: &Value) -> Vec<(MessageId, Shows)> {
+    if answer.get("kind").and_then(Value::as_str) == Some("person")
+        && let (Some(id), Some(state), Some(content)) = (
+            answer.get("id").and_then(Value::as_str),
+            answer.get("state").and_then(Value::as_str),
+            answer.get("content").and_then(Value::as_object),
+        )
+    {
+        return vec![(id.as_id(), Shows::read(state, content))];
+    }
     let list = |name| inside(answer).get(name).and_then(Value::as_array);
     let named = |one: &Value| Some(one.get("clientMessageId")?.as_str()?.as_id());
     let waiting = list("queuedSends").into_iter().flatten().filter_map(|one| {
@@ -668,16 +671,11 @@ fn a_folder_or_a_model_that_is_gone_is_said_by_its_own_name() {
         (r#"{"reason":"runner_refused","runnerCode":"invalid_params","cause":"workdir_missing","endedAtMs":5}"#, no_folder(None)),
         (r#"{"reason":"error","runnerCode":"provider_not_signed_in","detail":{"provider":"openai-platform","model":"gpt-6-luna"}}"#, model_gone(NotSignedIn, luna)),
         (r#"{"reason":"error","runnerCode":"model_unknown"}"#, model_gone(Unknown, None)),
-        (queued!("model-unknown"), model_gone(Unknown, None)),
-        (queued!("provider-not-signed-in"), model_gone(NotSignedIn, None)),
-        (queued!("off"), Why::ProgramSwitchedOff { harness: None }),
     ];
     for (entry, why) in entries {
         let mut app = App::at_studio();
         app.has_taken("m1");
         let entry: Value = serde_json::from_str(entry).expect("JSON");
-        // A recorded one is the whole entry, and the others are only what it says.
-        let entry = entry.get("content").unwrap_or(&entry);
         app.shows(&[("m1", Shows::read("refused", entry.as_object().expect("an entry")))]);
         // The computer keeps this end under the message's id.
         assert_eq!(then(&mut app, "m1"), Stops(why, NewId), "{entry}");

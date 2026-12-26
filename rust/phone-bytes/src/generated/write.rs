@@ -5705,6 +5705,9 @@ pub(crate) fn in_outbox_why<'a>(
         chat_outbox::Why::NoAccount => {
             args.variant = flat::InOutboxWhyVariant::NoAccount;
         }
+        chat_outbox::Why::SpendingPlacementChanged => {
+            args.variant = flat::InOutboxWhyVariant::SpendingPlacementChanged;
+        }
         chat_outbox::Why::NoProgram {
             harness: its_harness,
             is_broken: its_is_broken,

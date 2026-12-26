@@ -7889,6 +7889,11 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
             FlatInOutboxWhy.addVariant(to, FlatInOutboxWhyVariant.NoAccount)
             FlatInOutboxWhy.endInOutboxWhy(to)
         }
+        WhyOfOutbox.SpendingPlacementChanged -> {
+            FlatInOutboxWhy.startInOutboxWhy(to)
+            FlatInOutboxWhy.addVariant(to, FlatInOutboxWhyVariant.SpendingPlacementChanged)
+            FlatInOutboxWhy.endInOutboxWhy(to)
+        }
         is WhyOfOutbox.NoProgram -> {
             val harness = from.harness?.let { text(it) } ?: 0
             FlatInOutboxWhy.startInOutboxWhy(to)

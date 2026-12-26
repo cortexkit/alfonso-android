@@ -805,6 +805,7 @@
   {"key": "stop_not_running", "file": null, "iphone": null, "same": false, "why": "from our approved picture 60"},
   {"key": "stop_paused", "file": null, "iphone": null, "same": false, "why": "new: the iPhone has no sentence for this"},
   {"key": "stop_no_account", "file": null, "iphone": null, "same": false, "why": "new: the iPhone has no sentence for this"},
+  {"key": "stop_spending_placement_changed", "file": null, "iphone": null, "same": false, "why": "the iPhone will add this sentence"},
   {"key": "stop_restarted", "file": "Alfonso/Chat/TranscriptQueuedSends.swift", "iphone": "{name} was restarting and didn't come back in time.", "same": true},
   {"key": "stop_was_moving", "file": null, "iphone": null, "same": false, "why": "new: approved core handoff wording"},
   {"key": "stop_host_file", "file": "Alfonso/Chat/SendProblem.swift", "iphone": "The Fonso's host can't read a file in this message.", "same": true},

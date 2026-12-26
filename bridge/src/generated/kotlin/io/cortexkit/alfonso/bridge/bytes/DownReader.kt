@@ -7925,6 +7925,7 @@ internal class DownReader {
         FlatInOutboxWhyVariant.ChatNotRunning -> WhyOfOutbox.ChatNotRunning
         FlatInOutboxWhyVariant.Paused -> WhyOfOutbox.Paused
         FlatInOutboxWhyVariant.NoAccount -> WhyOfOutbox.NoAccount
+        FlatInOutboxWhyVariant.SpendingPlacementChanged -> WhyOfOutbox.SpendingPlacementChanged
         FlatInOutboxWhyVariant.NoProgram -> WhyOfOutbox.NoProgram(harness = from.harness(), isBroken = from.isBroken())
         FlatInOutboxWhyVariant.ProgramSwitchedOff -> WhyOfOutbox.ProgramSwitchedOff(harness = from.harness())
         FlatInOutboxWhyVariant.NoFolder -> WhyOfOutbox.NoFolder(path = from.path())

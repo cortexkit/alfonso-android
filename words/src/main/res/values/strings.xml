@@ -868,6 +868,7 @@
     <string name="stop_not_running">%1$s isn’t running anymore.</string>
     <string name="stop_paused">%1$s is paused.</string>
     <string name="stop_no_account">No AI account may be used for this Fonso.</string>
+    <string name="stop_spending_placement_changed">The spending check was for a different key or cost. Send it again to check the current cost.</string>
     <string name="stop_vault">The Credential Vault on %1$s couldn’t be reached in time. Nothing ran. Send again sends the same words as a new message.</string>
     <string name="stop_restarted">%1$s was restarting and didn’t come back in time.</string>
     <string name="stop_was_moving">The Fonso was moving, so this wasn’t sent.</string>

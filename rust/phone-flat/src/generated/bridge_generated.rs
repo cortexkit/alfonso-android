@@ -12338,10 +12338,10 @@ impl flatbuffers::SimpleToVerifyInSlice for InOutboxWithoutEndVariant {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_IN_OUTBOX_WHY_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_IN_OUTBOX_WHY_VARIANT: u8 = 30;
+pub const ENUM_MAX_IN_OUTBOX_WHY_VARIANT: u8 = 31;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_IN_OUTBOX_WHY_VARIANT: [InOutboxWhyVariant; 31] = [
+pub const ENUM_VALUES_IN_OUTBOX_WHY_VARIANT: [InOutboxWhyVariant; 32] = [
   InOutboxWhyVariant::MayHaveArrived,
   InOutboxWhyVariant::Refused,
   InOutboxWhyVariant::TakenBack,
@@ -12351,6 +12351,7 @@ pub const ENUM_VALUES_IN_OUTBOX_WHY_VARIANT: [InOutboxWhyVariant; 31] = [
   InOutboxWhyVariant::ChatNotRunning,
   InOutboxWhyVariant::Paused,
   InOutboxWhyVariant::NoAccount,
+  InOutboxWhyVariant::SpendingPlacementChanged,
   InOutboxWhyVariant::NoProgram,
   InOutboxWhyVariant::ProgramSwitchedOff,
   InOutboxWhyVariant::NoFolder,
@@ -12389,31 +12390,32 @@ impl InOutboxWhyVariant {
   pub const ChatNotRunning: Self = Self(6);
   pub const Paused: Self = Self(7);
   pub const NoAccount: Self = Self(8);
-  pub const NoProgram: Self = Self(9);
-  pub const ProgramSwitchedOff: Self = Self(10);
-  pub const NoFolder: Self = Self(11);
-  pub const NotRestored: Self = Self(12);
-  pub const NotBackedUp: Self = Self(13);
-  pub const WasMoving: Self = Self(14);
-  pub const ModelGone: Self = Self(15);
-  pub const NotDelivered: Self = Self(16);
-  pub const HostRefused: Self = Self(17);
-  pub const Archived: Self = Self(18);
-  pub const Released: Self = Self(19);
-  pub const NotAllowed: Self = Self(20);
-  pub const RunnerRefused: Self = Self(21);
-  pub const Invalid: Self = Self(22);
-  pub const TooLarge: Self = Self(23);
-  pub const RequestTooLong: Self = Self(24);
-  pub const IdConflict: Self = Self(25);
-  pub const Files: Self = Self(26);
-  pub const File: Self = Self(27);
-  pub const RoomEnded: Self = Self(28);
-  pub const NotInRoom: Self = Self(29);
-  pub const Unknown: Self = Self(30);
+  pub const SpendingPlacementChanged: Self = Self(9);
+  pub const NoProgram: Self = Self(10);
+  pub const ProgramSwitchedOff: Self = Self(11);
+  pub const NoFolder: Self = Self(12);
+  pub const NotRestored: Self = Self(13);
+  pub const NotBackedUp: Self = Self(14);
+  pub const WasMoving: Self = Self(15);
+  pub const ModelGone: Self = Self(16);
+  pub const NotDelivered: Self = Self(17);
+  pub const HostRefused: Self = Self(18);
+  pub const Archived: Self = Self(19);
+  pub const Released: Self = Self(20);
+  pub const NotAllowed: Self = Self(21);
+  pub const RunnerRefused: Self = Self(22);
+  pub const Invalid: Self = Self(23);
+  pub const TooLarge: Self = Self(24);
+  pub const RequestTooLong: Self = Self(25);
+  pub const IdConflict: Self = Self(26);
+  pub const Files: Self = Self(27);
+  pub const File: Self = Self(28);
+  pub const RoomEnded: Self = Self(29);
+  pub const NotInRoom: Self = Self(30);
+  pub const Unknown: Self = Self(31);
 
   pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 30;
+  pub const ENUM_MAX: u8 = 31;
   pub const ENUM_VALUES: &'static [Self] = &[
     Self::MayHaveArrived,
     Self::Refused,
@@ -12424,6 +12426,7 @@ impl InOutboxWhyVariant {
     Self::ChatNotRunning,
     Self::Paused,
     Self::NoAccount,
+    Self::SpendingPlacementChanged,
     Self::NoProgram,
     Self::ProgramSwitchedOff,
     Self::NoFolder,
@@ -12459,6 +12462,7 @@ impl InOutboxWhyVariant {
       Self::ChatNotRunning => Some("ChatNotRunning"),
       Self::Paused => Some("Paused"),
       Self::NoAccount => Some("NoAccount"),
+      Self::SpendingPlacementChanged => Some("SpendingPlacementChanged"),
       Self::NoProgram => Some("NoProgram"),
       Self::ProgramSwitchedOff => Some("ProgramSwitchedOff"),
       Self::NoFolder => Some("NoFolder"),
