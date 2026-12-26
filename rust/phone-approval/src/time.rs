@@ -23,7 +23,7 @@ fn steady(moment: i64, served: Option<i64>, age: Age, now: Now) -> Millis {
 
 /// The end of a card that ends at `expires` by its computer's clock.
 ///
-/// `disproved` is such an end that the phone's time of day has reached and the computer hasn't. Then the phone's clock is
+/// `disproved` is such an end that the device's time of day has reached and the computer hasn't. Then the device's clock is
 /// wrong and can't say anything about it.
 pub(crate) fn end(
     expires: Option<i64>,

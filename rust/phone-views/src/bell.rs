@@ -57,7 +57,7 @@ pub struct NeedsRow {
     pub words: Words,
     /// Whoever asks stands still until it's answered.
     pub stops: bool,
-    /// The answer can hardly be taken back, or a wrong one does damage. Always `false` for [`Words::Signed`], because
+    /// The answer can hardly be taken back, or a wrong one does damage. Always `false` for a signed approval, because
     /// the warning stands outside of the signed text.
     pub hard_to_undo: bool,
     /// What the draft is called that comes with an approval. The draft itself is never in a row.

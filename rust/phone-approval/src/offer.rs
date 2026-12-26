@@ -109,7 +109,7 @@ pub(crate) fn is_for_programs(card: &Card, option: &Choice) -> bool {
     card.terms.what.kind == Kind::SandboxEscape && option.id == ALWAYS
 }
 
-/// Whether Android checks the person before this yes goes out. The card says it, and nothing here asks for more, not even for a
+/// Whether the device checks the person before this yes goes out. The card says it, and nothing here asks for more, not even for a
 /// command: the person has a setting of their own for that on the computer, and it counts on all their devices.
 fn needs_check(card: &Card, option: &Choice) -> bool {
     card.asks_for_presence(option)

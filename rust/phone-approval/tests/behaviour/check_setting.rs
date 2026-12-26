@@ -91,7 +91,7 @@ fn a_tap_that_needs_the_check_by_now() {
     assert_eq!(answer_of(&actions), None);
     assert_eq!(
         (phone.state(), phone.page().line),
-        (OPEN, Some(Line::NothingApproved))
+        (OPEN, Some(Line::ConfirmationNowNeeded))
     );
     let later = phone.waits(60_000);
     assert_eq!((answer_of(&later), check_of(&later)), (None, None));
@@ -116,6 +116,30 @@ fn a_tap_that_needs_the_check_by_now() {
     phone.reads(&under("tap_and_check"));
     phone.waits(NEW_BUTTONS_WAIT);
     assert!(check_of(&phone.taps("allow")).is_some());
+}
+
+#[test]
+fn after_a_presence_refusal_a_stale_card_still_requires_the_check() {
+    let mut phone = Phone::with(&under("tap"));
+    let (number, _) = answer_of(&phone.taps("allow")).unwrap();
+    phone.is_answered(
+        number,
+        crate::support::no("elicitation_presence_required", Some(&under("tap"))),
+    );
+    assert_eq!(phone.page().line, Some(Line::ConfirmationNowNeeded));
+    phone.waits(NEW_BUTTONS_WAIT);
+    let check = check_of(&phone.taps("allow")).unwrap();
+    let (number, verified) = answer_of(&phone.is_checked(check, Checked::Verified)).unwrap();
+    assert_eq!(verified["userPresence"], checked_member());
+    phone.is_answered(
+        number,
+        crate::support::no("elicitation_presence_required", Some(&under("tap"))),
+    );
+    assert_eq!(phone.page().line, Some(Line::PhoneNotAccepted));
+}
+
+fn checked_member() -> Value {
+    answers()[1].0["userPresence"].clone()
 }
 
 /// The setting goes to "only a tap" while Android's page is open. The person has just shown who they are, so that counts.

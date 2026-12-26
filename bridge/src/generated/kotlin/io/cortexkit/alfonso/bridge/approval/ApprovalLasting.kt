@@ -82,7 +82,7 @@ sealed interface Pale {
 
     /**
      * This phone can't sign for the card's computer, or not yet. **It's only about that one:** another computer of the
-     * permission that doesn't know the phone's key says so by itself, on the Permissions page.
+     * permission that doesn't know the device's key says so by itself, on the Permissions page.
      */
     data class NotHere(val why: io.cortexkit.alfonso.bridge.approval.NotHere) : Pale
 }
@@ -98,6 +98,6 @@ sealed interface TicksAllow {
     /** "Couldn't read what this allows. Try again." The latter is `Event::LookAgain`, and another tick does it, too. */
     data object NotRead : TicksAllow
 
-    /** The computer has said something that this phone can't sign. No yes can be tapped with these ticks. */
+    /** The computer has said something that this device can't sign. No yes can be tapped with these ticks. */
     data class CannotBeSigned(val why: OnlyNo) : TicksAllow
 }

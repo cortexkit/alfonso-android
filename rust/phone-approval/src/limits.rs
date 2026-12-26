@@ -34,12 +34,12 @@ pub const VERIFIED: Millis = 10 * SECOND;
 /// whoever checks an older one refuses it anyway.
 pub const SIGNING: Millis = 180 * SECOND;
 
-/// **Rule.** After the finger that introduces the phone's second key, the computer has so long to take that key, and the app to be in
+/// **Rule.** After the finger that introduces the device's second key, the computer has so long to take that key, and the app to be in
 /// front again. Then the page says that it couldn't be set up. No answer leaves behind an older
 /// finger, see [`VERIFIED`].
 pub(crate) const INTRODUCED: Millis = VERIFIED;
 
-/// **Guard.** The second key asks nobody, so Android signs with it in no time.
+/// **Guard.** The second key asks nobody, so the device signs with it in no time.
 pub(crate) const BY_TAP: Millis = 10 * SECOND;
 
 /// **Rule.** The computer's own clock says that the card is over, and yet the card still waits. That can only be a matter

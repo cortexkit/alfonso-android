@@ -19,11 +19,11 @@ internal sealed interface Checked {
     /** The person has cancelled it, or it was closed. */
     data object Cancelled : Checked
 
-    /** It can't be done on this phone. */
+    /** It can't be done on this device. */
     data class NotPossible(val why: NoCheck) : Checked
 }
 
-/** What Android's check is for, with the words that stand on it. */
+/** What the device’s check is for, with the words that stand on it. */
 data class Check(
     /** The card's question. */
     val question: CardText,

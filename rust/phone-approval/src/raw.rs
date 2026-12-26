@@ -56,6 +56,14 @@ impl<'a> Object<'a> {
         self.members.iter().any(|(member, _)| member == name)
     }
 
+    /// Reads an object for display without changing whether the containing card can be approved.
+    pub fn object(&self, name: &str) -> Option<Self> {
+        match self.member(name) {
+            Member::One(raw) => Self::read(raw),
+            Member::Absent | Member::Twice => None,
+        }
+    }
+
     /// The names of the members, as they came.
     pub fn names(&self) -> impl Iterator<Item = &str> {
         self.members.iter().map(|(name, _)| name.as_str())

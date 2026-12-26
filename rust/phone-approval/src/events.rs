@@ -3,7 +3,7 @@
 use std::fmt;
 
 use phone_signed::Place as Computers;
-use phone_wire::Json;
+use service_answers::Json;
 
 use crate::lasting::RowsId;
 use crate::page::{CardText, ChoicesVersion, NoCheck, Place, Version, Who};
@@ -130,19 +130,26 @@ pub enum Event {
     /// The last one of these rows was on the screen, on the page or on a sheet of their own. Until it's said, the yes that signs them can't
     /// be tapped. See [`Rows`](crate::Rows).
     RowsWereRead(RowsId),
-    /// Whether the app is in front. In the back no text stays, and none is opened. Without a word it is. A page of Android's over the
-    /// app, such as the one of a check, isn't the back.
+    /// Whether the app is in front. In the back no text stays, and none is opened. Without a word it is in front. A system
+    /// prompt over the app, such as the check of the person, doesn't count as going to the back.
     InFront(bool),
     /// The connection to the open card's computer has ended. The text goes with it.
     ConnectionEnded,
     /// The names of the open page's computer and of its Fonso.
     Names(Names),
+    /// What this computer currently says of the app's proof. An update from another computer does not count.
+    AppProof {
+        /// Identifies the computer, not its display name.
+        computer: String,
+        /// What it knows about the official app.
+        proof: AppProof,
+    },
 
-    /// Whether this phone may sign for the open card, and with what. To be said for what
+    /// Whether this device may sign for the open card, and with what. To be said for what
     /// [`Approval::signs_for`](crate::Approval::signs_for) names, whenever that or the answer changes. Until then the page
     /// says "Preparing".
     Signing(Signing),
-    /// Android's page for a signature has ended. **Every [`Action::Sign`] needs an end** as long as it isn't ended by
+    /// The device's prompt for a signature has ended. **Every [`Action::Sign`] needs an end** as long as it isn't ended by
     /// [`Action::EndSign`].
     Signed(SignId, SignEnd),
     /// What has come of an [`Action::Introduce`]. If it isn't said within ten seconds, the page doesn't wait for it any longer. An
@@ -156,11 +163,11 @@ pub enum Event {
     /// that: until then the page doesn't know that there's a doubt, and offers the no.
     Vault(VaultNews),
 
-    /// Android's check has ended. **Every [`Action::Check`] needs an end** as long as it isn't ended by
+    /// The device's check has ended. **Every [`Action::Check`] needs an end** as long as it isn't ended by
     /// [`Action::EndCheck`]: it goes at the person's pace, so nothing here ends the wait for it.
     ///
-    /// The moment is that at which Android has said it, on the steady clock. The event can come much later: Android may stop
-    /// the whole app right after the check, and whoever has the phone by then hasn't been checked.
+    /// The moment is that at which the device has said it, on the steady clock. The event can come much later: the device may stop
+    /// the whole app right after the check, and whoever has the device by then hasn't been checked.
     Checked(CheckId, Checked, Millis),
     /// An answer has ended. **Every [`Action::Answer`] needs exactly one end,** also when the page was closed meanwhile,
     /// and also one that comes late.
@@ -169,6 +176,18 @@ pub enum Event {
     /// Nothing but the time. To be sent when [`Approval::wake_at`](crate::Approval::wake_at) has come, and only when no other
     /// event waits: it ends the wait for an answer.
     Tick,
+}
+
+/// Whether the computer accepts this app as the official one.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum AppProof {
+    /// The computer has accepted the current session's proof.
+    Proven,
+    /// The computer has said there is no valid proof.
+    NotProven,
+    /// The computer hasn't said whether the app can prove it, or doesn't support the question.
+    #[default]
+    NotKnown,
 }
 
 /// A card to be opened.
@@ -194,12 +213,12 @@ pub struct Names {
     pub computer: String,
     /// The paired computers, by the ids that their vaults have.
     pub vaults: Vec<VaultName>,
-    /// The paired computers, by the ids that signed permissions name, which of them has the card, and this phone's own names for all
+    /// The paired computers, by the ids that signed permissions name, which of them has the card, and this device's own names for all
     /// Fonsos. Those are for every card, also for one that nobody signs.
     pub computers: Computers,
 }
 
-/// What this phone calls the computer of a vault.
+/// What this device calls the computer of a vault.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct VaultName {
     /// `fed-computer:` and the first 32 hex digits of the SHA-256 of the computer's public key.
@@ -238,7 +257,7 @@ pub struct Age {
     /// What was asked for later is never replaced by what was asked for earlier. And the time a reply needs on its way never
     /// makes a card look longer valid than it is.
     pub asked: Millis,
-    /// By how much the right time is ahead of the phone's time of day, if anything has said it, for example the answers of
+    /// By how much the right time is ahead of the device's time of day, if anything has said it, for example the answers of
     /// the account service. It's only used for a card without a time of its own.
     pub clock_ahead: Option<Millis>,
 }
@@ -272,7 +291,7 @@ pub enum Checked {
     Verified,
     /// The person has cancelled it, or it was closed.
     Cancelled,
-    /// It can't be done on this phone.
+    /// It can't be done on this device.
     NotPossible(NoCheck),
 }
 
@@ -306,12 +325,12 @@ pub enum Action {
     OpenText(TextId, Call),
     /// Hand this text to the screen. The page names its number as long as it's to be shown.
     ShowText(Box<OpenedText>),
-    /// Ask Android whether it's the person. Answered with [`Event::Checked`]. Android's page takes the app out of the
+    /// Ask the device to check the person. Answered with [`Event::Checked`]. The device's prompt takes the app out of the
     /// front, and yet its sessions have to stay.
     Check(Check),
-    /// Close Android's page. What it was asked for is over.
+    /// Close the device’s prompt. What it was asked for is over.
     EndCheck(CheckId),
-    /// Have these bytes signed with the approval key, for which Android asks whether it's the person. Answered with
+    /// Have these bytes signed with the approval key, for which the device asks whether it's the person. Answered with
     /// [`Event::Signed`]. A yes takes one of them, whatever the card asks for, and as with a check the sessions have to stay.
     Sign(Box<Sign>),
     /// Have this signed with the second key, which asks nobody. Answered with [`Event::Signed`]. **It's only ever one permission, and
@@ -321,7 +340,7 @@ pub enum Action {
     /// [`Event::Introduced`] what has come of it. Meanwhile the sessions have to stay as during a check. It stays true when the yes ends
     /// before that.
     Introduce(Box<Introduce>),
-    /// Close Android's page for a signature. What was to be signed isn't wanted any more. It can also name one of the second key, or one
+    /// Close the device’s prompt for a signature. What was to be signed isn't wanted any more. It can also name one of the second key, or one
     /// that waits for its [`Event::Introduced`].
     EndSign(SignId),
     /// Hand a signed yes to the chain that brings it to a vault and then to its card. Answered with [`Event::Handed`], and
@@ -341,7 +360,7 @@ pub enum Action {
         until: Millis,
         /// A sealed field is carried in memory only, even when the answer has a waiting marker on storage.
         sealed: bool,
-        /// Whether Android checked the person for this sealed answer.
+        /// Whether the device checked the person for this sealed answer.
         sealed_after_check: bool,
     },
 }
@@ -384,7 +403,7 @@ impl fmt::Debug for Call {
     }
 }
 
-/// What Android's check is for, with the words that stand on it.
+/// What the device’s check is for, with the words that stand on it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Check {
     /// Its number.

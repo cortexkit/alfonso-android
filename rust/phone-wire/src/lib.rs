@@ -85,7 +85,6 @@ pub mod operations;
 mod own_proof;
 mod pages;
 pub mod parts;
-pub mod paths;
 mod persona;
 mod places;
 mod presence;
@@ -103,9 +102,9 @@ mod uploads;
 mod vault;
 mod watched_list;
 
-pub use answer::{Conditional, Json, Listed, Unexpected, Unreadable};
+pub use answer::{Conditional, Listed, Unexpected, Unreadable};
 pub use approval_list::{ApprovalList, ApprovalNotice, ApprovalNoticeKind, read_approval_notice};
-pub use approvals::{ApprovalPage, ApprovalRow, ApprovalState, read_approval, read_approvals};
+pub use approvals::{ApprovalPage, ApprovalRow, read_approval, read_approvals};
 pub use asks::{
     ASK_FEATURES, AskList, AskNotice, AskRow, SilenceMode, SilencePolicy, ask_get, read_ask,
     read_ask_notice, read_asks,
@@ -154,6 +153,7 @@ pub use sender_keys::{
     acknowledged_keys, is_key_id, is_seal_key, read_sender_key_ack, read_sender_keys,
 };
 pub use served::read_served_time;
+pub use service_answers::{ApprovalState, Json, VaultCode, paths};
 pub use shown::{ListChanges, ReadMark};
 pub use tap_key::{TAP_KEY_REGISTER, TAP_KEY_STATUS, TapKeyReason, TapKeyRefusal, tap_key};
 pub use uploads::{
@@ -165,7 +165,7 @@ pub use uploads::{
 };
 pub use vault::{
     ACCESS_APPROVE, PHONE_KEYS_REGISTER, PhoneKeysStatus, RefusalClass, RequestResult,
-    SECRET_APPROVE, VaultCode, VaultRefusal, VaultReply, phone_keys, read_access_approval,
+    SECRET_APPROVE, VaultRefusal, VaultReply, phone_keys, read_access_approval,
     read_phone_keys_registered, read_secret_approval, vault_sentence, vault_sync_is_off,
 };
 pub use watched_list::{NoticeKind, WatchNotice, WatchedList};

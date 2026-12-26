@@ -11,19 +11,7 @@ use crate::answer::{
 /// hold the number exactly, also one that keeps numbers as 64-bit floats.
 const MAX_ROUND: u64 = (1 << 53) - 1;
 
-open_words! {
-    /// How an approval stands.
-    ApprovalState {
-        /// It waits for the person.
-        Pending => "pending",
-        /// The person has answered it.
-        Answered => "answered",
-        /// Its time ran out.
-        Expired => "expired",
-        /// Whoever asked has taken it back.
-        Withdrawn => "withdrawn",
-    }
-}
+pub(crate) use service_answers::ApprovalState;
 
 /// One approval, with what a list shows of it.
 ///

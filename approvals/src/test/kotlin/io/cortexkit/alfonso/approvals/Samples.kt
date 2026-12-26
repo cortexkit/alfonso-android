@@ -71,13 +71,18 @@ internal fun what(kind: Kind = Kind.Consent, title: String? = null, prompt: Stri
 )
 
 internal fun page(who: Who?, computer: String, what: What?, options: List<Offer> = emptyList(), state: State = State.Open(null), signed: Signed? = null) = Page(
-    "el_1", Version(1), ChoicesVersion(1), state, Place.On(computer), who, what, End.At(STEADY + 9 * MINUTE), null, Silence.NotSaid, emptyList(), null, null, null,
-    options, null, signed, null,
+    "el_1", Version(1), ChoicesVersion(1), state, Place.On(computer), who, null, what, End.At(STEADY + 9 * MINUTE), null, Silence.NotSaid, emptyList(), null, null, null,
+    false, options, null, signed, null,
 )
+
+private fun sampleParagraph(text: String) = Paragraph(listOf(Part.Words(text)))
+
+private fun commandParts(command: String, folder: String, shell: String) =
+    CommandParts(listOf(sampleParagraph(command)), sampleParagraph(folder), sampleParagraph(shell))
 
 internal fun typed(state: io.cortexkit.alfonso.bridge.approval.FieldState, cleared: Boolean = false): Page {
     val field = io.cortexkit.alfonso.bridge.approval.Field(Version(2), words("Passphrase for key garden"), words("Code Tools"), 16, state, cleared)
-    val command = Command(words("ssh mira@host.example"), words("/home/mira/garden"), words(""), "credentials", false,
+    val command = Command(words("ssh mira@host.example"), words("/home/mira/garden"), words(""), commandParts("ssh mira@host.example", "/home/mira/garden", ""), "credentials", false,
         words(""), words("The command is shown as filed."))
     return page(fonso("Tally"), "home-pc", what(title = "Type the passphrase to sign in?", prompt = "The program unlocks the key once.", command = command).copy(field = field),
         listOf(offer("send", "Send").copy(isReady = state == io.cortexkit.alfonso.bridge.approval.FieldState.Ready), offer("decline", "Decline", allows = false)))
@@ -147,12 +152,14 @@ internal fun escape(isTicked: Boolean = false, isArmed: Boolean = false, are: Pr
         fonso("Tally"), "home-pc",
         what(
             Kind.SandboxEscape, "Run outside the sandbox", "Run this command with your full access?",
-            command = Command(CardText("make report"), CardText("/Users/mila/garden"), CardText("/bin/zsh"), "standard", keepsRunning = false, CardText("The report needs a font that only your own folder has."), note = null),
+            command = Command(CardText("make report"), CardText("/Users/mila/garden"), CardText("/bin/zsh"), commandParts("make report", "/Users/mila/garden", "/bin/zsh"), "standard", keepsRunning = false, CardText("The report needs a font that only your own folder has."), note = null),
         ),
         listOfNotNull(offer("once", "Run once", check = true), always.takeIf { are == ProgramsAre.Offered }, offer("no", "Don’t run", allows = false)),
     ).copy(
         programs = Programs(
-            CardText("/Users/mila/garden"), listOf(CardText("/usr/bin/make"), CardText("/opt/tools/bin/pandoc")), Worktrees(listOf(CardText("/Users/mila/garden-spring")), isTicked), are,
+            CardText("/Users/mila/garden"), sampleParagraph("/Users/mila/garden"),
+            listOf(CardText("/usr/bin/make"), CardText("/opt/tools/bin/pandoc")), listOf(sampleParagraph("/usr/bin/make"), sampleParagraph("/opt/tools/bin/pandoc")),
+            Worktrees(listOf(CardText("/Users/mila/garden-spring")), listOf(sampleParagraph("/Users/mila/garden-spring")), isTicked), are,
         ),
     )
 }

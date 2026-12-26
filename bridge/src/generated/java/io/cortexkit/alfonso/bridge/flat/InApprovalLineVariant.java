@@ -6,18 +6,20 @@ package io.cortexkit.alfonso.bridge.flat;
 public final class InApprovalLineVariant {
   private InApprovalLineVariant() { }
   public static final int Changed = 0;
-  public static final int Replaced = 1;
-  public static final int TextChanged = 2;
-  public static final int WrongChoices = 3;
-  public static final int NothingApproved = 4;
-  public static final int NoCheck = 5;
-  public static final int NotOffered = 6;
-  public static final int PhoneNotAccepted = 7;
-  public static final int NotAnswered = 8;
-  public static final int NotSent = 9;
-  public static final int Signed = 10;
+  public static final int ChoicesGone = 1;
+  public static final int Replaced = 2;
+  public static final int TextChanged = 3;
+  public static final int WrongChoices = 4;
+  public static final int NothingApproved = 5;
+  public static final int ConfirmationNowNeeded = 6;
+  public static final int NoCheck = 7;
+  public static final int NotOffered = 8;
+  public static final int PhoneNotAccepted = 9;
+  public static final int NotAnswered = 10;
+  public static final int NotSent = 11;
+  public static final int Signed = 12;
 
-  public static final String[] names = { "Changed", "Replaced", "TextChanged", "WrongChoices", "NothingApproved", "NoCheck", "NotOffered", "PhoneNotAccepted", "NotAnswered", "NotSent", "Signed", };
+  public static final String[] names = { "Changed", "ChoicesGone", "Replaced", "TextChanged", "WrongChoices", "NothingApproved", "ConfirmationNowNeeded", "NoCheck", "NotOffered", "PhoneNotAccepted", "NotAnswered", "NotSent", "Signed", };
 
   public static String name(int e) { return names[e]; }
 }

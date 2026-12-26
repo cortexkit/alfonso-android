@@ -175,9 +175,21 @@ class WordsTest {
     )
 
     private fun card(state: CardState) = io.cortexkit.alfonso.bridge.approval.Page(
-        "el_1", io.cortexkit.alfonso.bridge.approval.Version(1), io.cortexkit.alfonso.bridge.approval.ChoicesVersion(1), state, Place.On("home-pc"), null, null,
-        io.cortexkit.alfonso.bridge.approval.End.Never, null, io.cortexkit.alfonso.bridge.approval.Silence.NotSaid, emptyList(), null, null, null, emptyList(), null, null, null,
+        id = "el_1", version = io.cortexkit.alfonso.bridge.approval.Version(1), choices = io.cortexkit.alfonso.bridge.approval.ChoicesVersion(1),
+        state = state, place = Place.On("home-pc"), who = null, requestCallsItself = null, what = null,
+        end = io.cortexkit.alfonso.bridge.approval.End.Never, continueUntil = null, silence = io.cortexkit.alfonso.bridge.approval.Silence.NotSaid,
+        sections = emptyList(), ticksAllow = null, text = null, programs = null, hasLookalikes = false, options = emptyList(), onlyDecline = null,
+        signed = null, line = null,
     )
+
+    @Test
+    fun `new approval hints say why without changing the requester's name`() {
+        val page = card(CardState.Open(null)).copy(hasLookalikes = true, requestCallsItself = CardText("Harbour"))
+        assertEquals("Underlined characters can look like other characters. Check them before you tap Run once.", Finished.text(requireNotNull(ApprovalWords.lookalikes(page))))
+        assertEquals("The request calls itself “Harbour”.", Finished.text(requireNotNull(ApprovalWords.requestName(page))))
+        val needsConfirmation = io.cortexkit.alfonso.bridge.approval.Line.ConfirmationNowNeeded
+        assertEquals("Nothing was approved. This request now needs your confirmation.", Finished.text(ApprovalWords.line(needsConfirmation, page)))
+    }
 
     @Test
     fun `an approval`() {

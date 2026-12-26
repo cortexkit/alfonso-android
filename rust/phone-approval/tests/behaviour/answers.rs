@@ -134,9 +134,9 @@ fn every_refusal() {
         (
             "elicitation_presence_required",
             OPEN,
-            Some(Line::NothingApproved),
+            Some(Line::ConfirmationNowNeeded),
             looking.clone(),
-            Some(Line::NothingApproved),
+            Some(Line::ConfirmationNowNeeded),
         ),
         (
             "elicitation_option_group_required",

@@ -38,7 +38,10 @@ impl fmt::Debug for Sealed {
 
 impl Sealed {
     pub(crate) fn fits(&self, bytes: usize) -> bool {
-        base64url(&self.enc, 32).is_some() && base64url(&self.ciphertext, bytes + 16).is_some()
+        base64url(&self.enc, 32).is_some()
+            && bytes
+                .checked_add(16)
+                .is_some_and(|size| base64url(&self.ciphertext, size).is_some())
     }
 }
 
@@ -134,7 +137,7 @@ impl Definition {
 }
 
 fn base64url(text: &str, bytes: usize) -> Option<Vec<u8>> {
-    if text.len() != (bytes * 8).div_ceil(6) {
+    if text.len() != bytes.checked_mul(8)?.div_ceil(6) {
         return None;
     }
     let mut out = Vec::with_capacity(bytes);

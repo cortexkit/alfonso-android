@@ -30,37 +30,53 @@ public final class InApprovalPrograms extends Table {
   public String project() { int o = __offset(4); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer projectAsByteBuffer() { return __vector_as_bytebuffer(4, 1); }
   public ByteBuffer projectInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 4, 1); }
-  public String programs(int j) { int o = __offset(6); return o != 0 ? __string(__vector(o) + j * 4) : null; }
-  public int programsLength() { int o = __offset(6); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalParagraph markedProject() { return markedProject(new io.cortexkit.alfonso.bridge.flat.InApprovalParagraph()); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalParagraph markedProject(io.cortexkit.alfonso.bridge.flat.InApprovalParagraph obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public String programs(int j) { int o = __offset(8); return o != 0 ? __string(__vector(o) + j * 4) : null; }
+  public int programsLength() { int o = __offset(8); return o != 0 ? __vector_len(o) : 0; }
   public StringVector programsVector() { return programsVector(new StringVector()); }
-  public StringVector programsVector(StringVector obj) { int o = __offset(6); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public StringVector programsVector(StringVector obj) { int o = __offset(8); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalParagraph markedPrograms(int j) { return markedPrograms(new io.cortexkit.alfonso.bridge.flat.InApprovalParagraph(), j); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalParagraph markedPrograms(io.cortexkit.alfonso.bridge.flat.InApprovalParagraph obj, int j) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int markedProgramsLength() { int o = __offset(10); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalParagraph.Vector markedProgramsVector() { return markedProgramsVector(new io.cortexkit.alfonso.bridge.flat.InApprovalParagraph.Vector()); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalParagraph.Vector markedProgramsVector(io.cortexkit.alfonso.bridge.flat.InApprovalParagraph.Vector obj) { int o = __offset(10); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalWorktrees worktrees() { return worktrees(new io.cortexkit.alfonso.bridge.flat.InApprovalWorktrees()); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalWorktrees worktrees(io.cortexkit.alfonso.bridge.flat.InApprovalWorktrees obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public int are() { int o = __offset(10); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalWorktrees worktrees(io.cortexkit.alfonso.bridge.flat.InApprovalWorktrees obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public int are() { int o = __offset(14); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
 
   public static int createInApprovalPrograms(FlatBufferBuilder builder,
       int projectOffset,
+      int markedProjectOffset,
       int programsOffset,
+      int markedProgramsOffset,
       int worktreesOffset,
       int are) {
-    builder.startTable(4);
+    builder.startTable(6);
     InApprovalPrograms.addWorktrees(builder, worktreesOffset);
+    InApprovalPrograms.addMarkedPrograms(builder, markedProgramsOffset);
     InApprovalPrograms.addPrograms(builder, programsOffset);
+    InApprovalPrograms.addMarkedProject(builder, markedProjectOffset);
     InApprovalPrograms.addProject(builder, projectOffset);
     InApprovalPrograms.addAre(builder, are);
     return InApprovalPrograms.endInApprovalPrograms(builder);
   }
 
-  public static void startInApprovalPrograms(FlatBufferBuilder builder) { builder.startTable(4); }
+  public static void startInApprovalPrograms(FlatBufferBuilder builder) { builder.startTable(6); }
   public static void addProject(FlatBufferBuilder builder, int projectOffset) { builder.addOffset(0, projectOffset, 0); }
-  public static void addPrograms(FlatBufferBuilder builder, int programsOffset) { builder.addOffset(1, programsOffset, 0); }
+  public static void addMarkedProject(FlatBufferBuilder builder, int markedProjectOffset) { builder.addOffset(1, markedProjectOffset, 0); }
+  public static void addPrograms(FlatBufferBuilder builder, int programsOffset) { builder.addOffset(2, programsOffset, 0); }
   public static int createProgramsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startProgramsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addWorktrees(FlatBufferBuilder builder, int worktreesOffset) { builder.addOffset(2, worktreesOffset, 0); }
-  public static void addAre(FlatBufferBuilder builder, int are) { builder.addByte(3, (byte) are, (byte) 0); }
+  public static void addMarkedPrograms(FlatBufferBuilder builder, int markedProgramsOffset) { builder.addOffset(3, markedProgramsOffset, 0); }
+  public static int createMarkedProgramsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startMarkedProgramsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addWorktrees(FlatBufferBuilder builder, int worktreesOffset) { builder.addOffset(4, worktreesOffset, 0); }
+  public static void addAre(FlatBufferBuilder builder, int are) { builder.addByte(5, (byte) are, (byte) 0); }
   public static int endInApprovalPrograms(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // project
+    builder.required(o, 6);  // marked_project
     return o;
   }
 

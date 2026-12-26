@@ -28,4 +28,9 @@ sealed interface Part {
     data class Code(val text: String) : Part {
         override fun toString() = "Code(..)"
     }
+
+    /** Text that can look like other characters. It is underlined, not replaced. */
+    data class Lookalike(val text: String) : Part {
+        override fun toString() = "Lookalike(..)"
+    }
 }

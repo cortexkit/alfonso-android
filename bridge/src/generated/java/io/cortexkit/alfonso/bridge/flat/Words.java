@@ -31,19 +31,29 @@ public final class Words extends Table {
   public String text() { int o = __offset(6); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer textAsByteBuffer() { return __vector_as_bytebuffer(6, 1); }
   public ByteBuffer textInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 6, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalGlanceLine line() { return line(new io.cortexkit.alfonso.bridge.flat.InApprovalGlanceLine()); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalGlanceLine line(io.cortexkit.alfonso.bridge.flat.InApprovalGlanceLine obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalGlanceAsker asker() { return asker(new io.cortexkit.alfonso.bridge.flat.InApprovalGlanceAsker()); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalGlanceAsker asker(io.cortexkit.alfonso.bridge.flat.InApprovalGlanceAsker obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createWords(FlatBufferBuilder builder,
       int variant,
-      int textOffset) {
-    builder.startTable(2);
+      int textOffset,
+      int lineOffset,
+      int askerOffset) {
+    builder.startTable(4);
+    Words.addAsker(builder, askerOffset);
+    Words.addLine(builder, lineOffset);
     Words.addText(builder, textOffset);
     Words.addVariant(builder, variant);
     return Words.endWords(builder);
   }
 
-  public static void startWords(FlatBufferBuilder builder) { builder.startTable(2); }
+  public static void startWords(FlatBufferBuilder builder) { builder.startTable(4); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addText(FlatBufferBuilder builder, int textOffset) { builder.addOffset(1, textOffset, 0); }
+  public static void addLine(FlatBufferBuilder builder, int lineOffset) { builder.addOffset(2, lineOffset, 0); }
+  public static void addAsker(FlatBufferBuilder builder, int askerOffset) { builder.addOffset(3, askerOffset, 0); }
   public static int endWords(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

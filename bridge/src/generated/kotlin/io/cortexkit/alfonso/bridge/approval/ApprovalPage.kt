@@ -44,6 +44,11 @@ data class Page(
      * names somebody. For a change of settings it's the computer itself, and for access to the vault the facts say it.
      */
     val who: Who?,
+    /**
+     * “The request calls itself ‹name›.” The card's own label, when it differs from the device's name for the same
+     * Fonso. Nobody signed this label. Show it as a separate warning, never instead of the known name.
+     */
+    val requestCallsItself: CardText?,
     /** What a yes would allow. `null` until the card is there. */
     val what: What?,
     /** When the request is over. */
@@ -63,6 +68,11 @@ data class Page(
     val text: ToRead?,
     /** The programs that a yes can allow for good, on the card of a command. */
     val programs: Programs?,
+    /**
+     * “Underlined characters can look like other characters. Check them before you tap Run once.” This hint does not
+     * limit the yes.
+     */
+    val hasLookalikes: Boolean,
     /**
      * The answers that are offered here, in the card's order, except that the yes for programs always stands behind
      * "Run once". They are there while the request is open, and they stand still while an answer is on its way and in
@@ -99,7 +109,7 @@ sealed interface State {
 
     /**
      * The card couldn't be read, nearly always because the computer doesn't answer. It's read again as soon as that is
-     * back. With [Line.PhoneNotAccepted] the computer has answered, and doesn't let this phone read it.
+     * back. With [Line.PhoneNotAccepted] the computer has answered, and doesn't let this device read it.
      */
     data object Away : State
 
@@ -109,7 +119,7 @@ sealed interface State {
         val without: Without?,
     ) : State
 
-    /** Android checks that it's the person. */
+    /** the device checks that it's the person. */
     data class Checking(
         /** The option that it's for. */
         val option: String,
@@ -122,8 +132,8 @@ sealed interface State {
     ) : State
 
     /**
-     * The phone signs. Android asks for the person once, whatever the card asks for. For a yes that takes only a tap,
-     * Android asks nothing, and this passes at once.
+     * The device signs and checks the person once, whatever the card asks for. For a yes that takes only a tap, the
+     * device asks nothing, and this passes at once.
      */
     data class Signing(
         /**
@@ -271,7 +281,7 @@ sealed interface Ending {
 
 /** Who has ended a request. */
 enum class By {
-    /** The person, on this phone. The only one that may be shown as "you". */
+    /** The person, on this device. The only one that may be shown as "you". */
     ThisPhone,
 
     /** The person, on another device. */
@@ -350,7 +360,7 @@ data class Fonso(
     /** This phone's own name for it, or else the card's. `null` if nobody knows it. */
     val name: String?,
     /**
-     * **The page has to show the id,** because this phone doesn't know this Fonso by itself, or knows two that are
+     * **The page has to show the id,** because this device doesn't know this Fonso by itself, or knows two that are
      * called so. The name is then no more than the word of the computer that has sent the card.
      */
     val needsId: Boolean,
@@ -364,7 +374,7 @@ sealed interface End {
     /** At this moment on the steady clock. */
     data class At(val at: Long) : End
 
-    /** At a moment that can't be told: by the phone's clock it's over, and the computer says that it isn't. */
+    /** At a moment that can't be told: by the device's clock it's over, and the computer says that it isn't. */
     data object NotKnown : End
 }
 
@@ -417,7 +427,7 @@ data class Offer(
     /** The first of the two taps was made. The button says "Tap again to allow". */
     val isArmed: Boolean,
     /**
-     * Android asks for the person before it goes out. The button's words can say it. It can change while the button
+     * the device asks for the person before it goes out. The button's words can say it. It can change while the button
      * stands there, because the person has a setting for the check. The button is no new one then: a tap on it still
      * means the same.
      */
@@ -472,12 +482,26 @@ enum class OnlyDecline {
 
     /** The caller hasn't given the computer's name, so nobody could see where a yes would count. */
     NoComputerName,
+
+    /**
+     * “This device can’t prove that it runs the official Alfonso app, so it can’t approve running this command. You can
+     * still decline.”
+     */
+    AppNotProven,
 }
 
 /** What just happened. The newest one wins. */
 sealed interface Line {
     /** "The request changed. Review it again." */
     data object Changed : Line
+
+    /** “This request changed while you were choosing. ‹Mail› is gone; your other choices are kept.” */
+    data class ChoicesGone(
+        /** Names of up to three previously chosen items, in the order they were offered. */
+        val names: List<CardText>,
+        /** How many more choices disappeared. */
+        val more: Long,
+    ) : Line
 
     /**
      * "This request changed while you had it open. Please look again." The page is about another card now, see
@@ -497,7 +521,10 @@ sealed interface Line {
     /** "Nothing was approved.": the check was cancelled, or the computer wants one. */
     data object NothingApproved : Line
 
-    /** The check can't be done on this phone. */
+    /** “Nothing was approved. This request now needs your confirmation.” */
+    data object ConfirmationNowNeeded : Line
+
+    /** The check can't be done on this device. */
     data class NoCheck(val why: io.cortexkit.alfonso.bridge.approval.NoCheck) : Line
 
     /** The computer doesn't offer this option any more. Nothing was allowed. */
@@ -666,6 +693,8 @@ data class Command(
     val folder: CardText,
     /** The shell it runs in. */
     val shell: CardText,
+    /** The same command, folder and shell, with lookalikes marked for display only. */
+    val marked: CommandParts,
     /** The sandbox that it leaves: `credentials`, `standard` or `strict`. New words can come. */
     val level: String,
     /** "Keeps running after you answer." */
@@ -674,6 +703,18 @@ data class Command(
     val reason: CardText,
     /** The service's own sentence right below the command, for one of which it couldn't read every part. */
     val note: CardText?,
+)
+
+/**
+ * The pieces of a sandbox command and its paths, with lookalikes distinguished from characters that cannot be drawn.
+ */
+data class CommandParts(
+    /** One paragraph per command line, including empty lines. */
+    val lines: List<Paragraph>,
+    /** The folder it runs in. */
+    val folder: Paragraph,
+    /** The shell it runs in. */
+    val shell: Paragraph,
 )
 
 /** What a tool wants to do. */

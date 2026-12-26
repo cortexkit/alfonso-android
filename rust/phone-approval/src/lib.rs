@@ -19,7 +19,7 @@
 //!
 //! There is one [`Approval`] for the whole life of the app. The caller gives it each [`Event`] with the time, does the
 //! [`Action`]s in their order, and shows [`Approval::page`] when it differs from the last one. It waits for the next event at
-//! most until [`Approval::wake_at`], and then sends [`Event::Tick`]. When Android has stopped the app for a while, everything
+//! most until [`Approval::wake_at`], and then sends [`Event::Tick`]. When the device has stopped the app for a while, everything
 //! that waits is handled first and the `Tick` last.
 //!
 //! ```
@@ -73,7 +73,7 @@
 //! | `Sending` | recorded, or something else was before: `Settled` | refused or surely not sent: `Open`, or `Looking` if the refusal came without the card; not there, or a Fonso decides: `Gone`; its time is over: `Over`; nobody knows, or no end after 90 seconds: `Unsure` |
 //! | `Unsure` | the card is read: `Settled`, or `Open` if it still waits | it can't be read, or isn't kept any more: `NotKnown` |
 //! | `NotKnown` | [`Event::LookAgain`]: `Unsure` | the card comes by itself, and has ended: `Settled` |
-//! | `Over` | the card is read: `Settled` | it still waits, because its end was moved or the phone's clock is wrong: `Open` |
+//! | `Over` | the card is read: `Settled` | it still waits, because its end was moved or the device's clock is wrong: `Open` |
 //! | `Unreadable` | a readable card comes: `Open` or `Settled` | |
 //! | `Gone` | the card comes, asked for later: `Open` or `Settled` | |
 //! | `Settled` | nothing. Only what became of it can still come | a change of settings that is filed again, with a higher round: `Open` |
@@ -131,7 +131,7 @@
 //! carries the challenge of that opening, once. The no needs nothing of this.
 //!
 //! The text is dropped when the app goes to the back, the connection ends, the card changes or ends, or a yes has carried the
-//! challenge away and the card still waits. Then it's opened anew, and has to be read anew. Only while Android checks the
+//! challenge away and the card still waits. Then it's opened anew, and has to be read anew. Only while the device checks the
 //! person it stays, because the yes needs its challenge right after.
 //!
 //! # Cards whose yes is a signature
@@ -148,8 +148,8 @@
 //!   signed plan row by row.
 //! - [`Signed::yes`] is the one button. Without it, [`Signed::no_yes`] says why.
 //!
-//! A tap on it makes the bytes, and then Android checks the person once and gives one signature, however much the card asks for.
-//! Whether this phone may sign
+//! A tap on it makes the bytes, and then the device checks the person once and gives one signature, however much the card asks for.
+//! Whether this device may sign
 //! there, and with what, is the caller's to find out, see [`SignsFor`]. The page shows it before anybody presses.
 //!
 //! A card with several signed things says whether its computer takes one signature for all of them. If it doesn't, there's no yes,
@@ -179,7 +179,7 @@
 //! signature again, without another prompt: the computer takes that as the same answer, and another signature as a contradiction.
 //!
 //! **For a single everyday permission a tap can be enough.** Then [`Offer::needs_check`] is false, and an [`Action::SignByTap`] has it signed
-//! with the phone's second key, which asks nobody. As long as nobody has introduced that key, [`Offer::then_a_tap_is_enough`] says that
+//! with the device's second key, which asks nobody. As long as nobody has introduced that key, [`Offer::then_a_tap_is_enough`] says that
 //! this finger will be the last one: it signs the introduction, [`Action::Introduce`] brings that to the computer, and with
 //! [`Introduced::Taken`] the second key signs the permission and the answer leaves. If that comes to nothing, nothing was allowed, and
 //! [`SignedLine::TapNotSetUp`] says so. All the time the page is in [`State::Signing`].
@@ -196,20 +196,20 @@
 //! - **Never send an answer twice by itself.**
 //! - **Send [`Event::LookAgain`]** when the computer is there again and when the app comes to the front.
 //! - **Say with [`Event::InFront`] and [`Event::ConnectionEnded`]** when the app goes to the back and comes again, and when the
-//!   connection to the open card's computer ends. Android's page for a check isn't the back.
+//!   connection to the open card's computer ends. The prompt for a check doesn't count as going to the back.
 //! - **Give each [`Action::OpenText`] one end,** and never write down what comes of it.
-//! - **Keep the sessions during a check.** Android's page takes the app out of the front.
+//! - **Keep the sessions during a check.** The system prompt can take the app out of the front.
 //! - **Answer [`Approval::signs_for`]** with [`Event::Signing`] whenever it changes, and whenever the answer does: another key,
 //!   another session, another clock of the computer that checks the signature. What was said before doesn't count for a card
 //!   that needs another computer, and it's forgotten when the card has ended.
-//! - **Have Android make the second key** when [`Approval::could_take_a_tap`] says that it would be of use, and say with
+//! - **Have the device make the second key** when [`Approval::could_take_a_tap`] says that it would be of use, and say with
 //!   [`Signing::second`](SecondKey) how it stands.
 //! - **Give each [`Action::Sign`] one end,** unless [`Action::EndSign`] has closed it. Keep the sessions meanwhile.
 //! - **Give each [`Action::ToTheVault`] to the chain, and its reply back** with [`Event::Handed`]. Then pass on every state of the
 //!   chain with [`Event::Vault`], also for a card that isn't open. The states that it has from before the app's start come
 //!   before the first card is opened. Until then the page offers a no, because it knows of no doubt.
 //! - **Look at [`Action::Answer`]'s `until` once more right before the bytes go,** and end an answer behind a check with
-//!   [`Answered::NotSent`] when the phone was locked meanwhile.
+//!   [`Answered::NotSent`] when the device was locked meanwhile.
 //! - **Store nothing of it and write nothing of it into a log.** Cards, pages and calls hold private words, and their `Debug`
 //!   shows them. Only signatures and the bytes to sign aren't in any `Debug`, because together they are a permission.
 //!   [`Approval::unknown`] and [`Action::Note`] are made for the record.
@@ -229,14 +229,30 @@
 //! For a yes that is a signature, `signed` has what the page shows, `changes` the words for changed settings, `signing` what goes in and out, and `vault` the states of
 //! the chain. `own` remembers what the person has chosen, and `yes` has the rules from the tap to the signature.
 
+#![cfg_attr(
+    not(test),
+    deny(
+        clippy::expect_used,
+        clippy::indexing_slicing,
+        clippy::panic,
+        clippy::todo,
+        clippy::unimplemented,
+        clippy::unreachable,
+        clippy::unwrap_used
+    )
+)]
+
 mod calls;
 mod card;
 mod changes;
 mod events;
+mod glance;
 pub mod hidden;
 mod lasting;
 mod limits;
+mod lookalikes;
 mod machine;
+mod mark_ranges;
 mod newer;
 mod offer;
 mod open;
@@ -261,9 +277,10 @@ mod yes;
 pub use calls::CLIENT_FEATURES;
 pub use changes::{ChangeRow, ChangeWords};
 pub use events::{
-    Action, Age, AnswerId, Answered, Call, Came, Check, CheckAbout, CheckId, Checked, Event,
-    Listed, Millis, Names, Note, Now, Opening, ReadId, Reading, Tap, VaultName,
+    Action, Age, AnswerId, Answered, AppProof, Call, Came, Check, CheckAbout, CheckId, Checked,
+    Event, Listed, Millis, Names, Note, Now, Opening, ReadId, Reading, Tap, VaultName,
 };
+pub use glance::{Glance, GlanceAsker, GlanceLine, MediaKind, SecretGlance, glance};
 pub use lasting::{ForGood, Pale, Rows, RowsId, Signs, TicksAllow};
 /// The review of an installation has the same rules, and mustn't differ in any of these.
 pub use limits::{
@@ -272,10 +289,10 @@ pub use limits::{
 };
 pub use machine::Approval;
 pub use page::{
-    AtVault, By, CardText, Change, ChoicesVersion, Choosing, Command, Comparison, Difference,
-    DryRun, End, Ending, Fact, Field, FieldState, Fonso, Gone, Kind, Labeled, Line, NoCheck, Offer,
-    OnlyDecline, Outcome, Page, Place, Settled, Silence, Source, State, Target, Tool, Version,
-    What, Who, Without,
+    AtVault, By, CardText, Change, ChoicesVersion, Choosing, Command, CommandParts, Comparison,
+    Difference, DryRun, End, Ending, Fact, Field, FieldState, Fonso, Gone, Kind, Labeled, Line,
+    NoCheck, Offer, OnlyDecline, Outcome, Page, Place, Settled, Silence, Source, State, Target,
+    Tool, Version, What, Who, Without,
 };
 pub use path::{PathStep, is_plain_to_see, one_line, path_steps};
 /// The facts of a signed card, the lengths and the keys are its types.
