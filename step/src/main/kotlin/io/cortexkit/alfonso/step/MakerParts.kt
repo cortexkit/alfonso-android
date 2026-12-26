@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -93,6 +94,9 @@ import io.cortexkit.alfonso.written.PeopleOf
 import io.cortexkit.alfonso.written.WordsLook
 import io.cortexkit.alfonso.written.WrittenWords
 import io.cortexkit.alfonso.written.plainWords
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * One part of a maker's page with all that is in it.
@@ -115,7 +119,7 @@ internal fun OfMakerPart(of: OfMaker, at: Int, isInside: Boolean) {
         is Shows.Callout -> CardPiece(isFirst = true, isLast = true, Ground.Code, isInside = true) {
             Box(Modifier.padding(horizontal = 14.dp, vertical = 11.dp)) {
                 Below(Gap.Small) {
-                    val tone = if (shows.tone == MakersTone.Bad && of.isSaidQuietly(shows.title.ifEmpty { shows.text })) MakersTone.Quiet else shows.tone
+                    val tone = if (shows.tone == MakersTone.Bad && of.unanswered) MakersTone.Quiet else shows.tone
                     if (shows.title.isNotEmpty()) Paragraph(own(shows.title), Letters.RowName, tone.shown())
                     if (shows.text.isNotEmpty()) Paragraph(own(shows.text), Letters.Second, Tone.Ink)
                     All(of, inner)
@@ -150,7 +154,7 @@ internal fun OfMakerPart(of: OfMaker, at: Int, isInside: Boolean) {
         is Shows.Facts -> CardPiece(isFirst = true, isLast = true, Ground.Plain, isInside = true) {
             for (nth in shows.facts.indices) RowOfPart(of, shows, nth)
         }
-        is Shows.State -> OfState(shows.state, isQuiet = of.isSaidQuietly(shows.state.text))
+        is Shows.State -> OfState(shows.state, isQuiet = of.unanswered)
         is Shows.Hint -> Paragraph(own(shows.text), Letters.Small)
         is Shows.Caption -> OfCaption(of, shows, of.tree.copiedBy(at))
         is Shows.Rows -> Column {
@@ -391,12 +395,22 @@ internal fun OfMaker.face(id: String): FaceOf? = step.news.faces.find { (fonso, 
 
 /** What the next parts are, as above the output on the app's own page. */
 @Composable
-private fun OfCaption(of: OfMaker, shows: Shows.Caption, copied: String?) {
+private fun OfCaption(of: OfMaker, shows: Shows.Caption, copied: CopyFrom?) {
     val label = own(shows.label)
     val facts = shows.facts.takeIf { it.isNotEmpty() }?.let { own(it.joinToString(" · ")) }
     val copy = say(R.string.copy)
+    val scope = rememberCoroutineScope()
     // A page can have several of them, and TalkBack says of each what it takes.
-    Section(label, figure = facts, action = copied?.let { SectionAction(copy.saidAs(dotted(listOf(copy, label)))) { of.goes(ToStep.Copies(it)) } })
+    Section(label, figure = facts, action = copied?.let { from -> SectionAction(copy.saidAs(dotted(listOf(copy, label)))) {
+        when (from) {
+            is CopyFrom.Text -> of.goes(ToStep.Copies(from.words))
+            is CopyFrom.Written -> scope.launch {
+                // A report may be long even when only its beginning is drawn.
+                val plain = withContext(Dispatchers.Default) { plainWords(from.words) }
+                if (plain.isNotEmpty()) of.goes(ToStep.Copies(plain))
+            }
+        }
+    } })
 }
 
 @Composable
@@ -405,7 +419,7 @@ private fun elapsed(began: Long, ended: Long?): Words? = if (ended != null) say(
 /** How high a line of small words is. */
 private val LINE = 18.sp
 
-/** @param isQuiet the head of the page has said it in quiet words, see [OfMaker.isSaidQuietly]. */
+/** @param isQuiet the call did not return an error because it did not answer. */
 @Composable
 private fun OfState(state: State, isQuiet: Boolean) = Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
     val done = if (state.delivery) Sign.Box else Sign.Good

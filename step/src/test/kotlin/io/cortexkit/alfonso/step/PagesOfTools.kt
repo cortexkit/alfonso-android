@@ -62,11 +62,13 @@ internal object PagesOfTools {
 
     fun step(name: String) = step(all.first { it.name == name })
 
-    fun step(sample: Sample, state: CallState = if (sample.parts.any { it.runs }) CallState.Runs else CallState.Over): ShownStep = step(sample.title, sample.parts, state)
+    fun step(sample: Sample, state: CallState = if (sample.parts.any { it.runs }) CallState.Runs else CallState.Over, unanswered: Boolean = false): ShownStep =
+        step(sample.title, sample.parts, state, unanswered)
 
-    fun step(title: String, parts: List<Part>, state: CallState = CallState.Over): ShownStep {
+    fun step(title: String, parts: List<Part>, state: CallState = CallState.Over, unanswered: Boolean = false): ShownStep {
         val names = parts.mapNotNull { (it.shows as? Shows.Picture)?.name }
-        val made = Samples.step(Samples.row(title, took = if (state == CallState.Runs) "" else "1.2 s", state = state, sign = Sign.Wrench), First.Nothing, page = StepPage.Card(PageCard(parts)))
+        val row = Samples.row(title, took = if (state == CallState.Runs) "" else "1.2 s", state = state, sign = Sign.Wrench).copy(unanswered = unanswered)
+        val made = Samples.step(row, First.Nothing, page = StepPage.Card(PageCard(parts)))
             .copy(pictures = names.map { Picture(PictureKey.Checksum(it), 1280L to 800L, 212_000, false) }, fonsos = KNOWN.map { (id, name) -> NamedFonso(id, name) })
         val faces = listOf(FonsoId(FINCH) to Face("juniper.png", null), FonsoId(WREN) to Face("tally.png", null))
         return ShownStep("1 1", StepNews(1, true, made, names.map(::small), faces, emptyList(), null, CopyIs.None)) { emptyList() }
