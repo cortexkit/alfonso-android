@@ -26,10 +26,16 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import io.cortexkit.alfonso.bridge.Allowed
+import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.MemberComputer
 import io.cortexkit.alfonso.bridge.approval.NotHere
 import io.cortexkit.alfonso.bridge.features.OnSecrets
 import io.cortexkit.alfonso.bridge.features.SecretsPage
+import io.cortexkit.alfonso.bridge.programs.InstallKind
+import io.cortexkit.alfonso.bridge.programs.Line as ProgramLine
+import io.cortexkit.alfonso.bridge.programs.OpenWith
+import io.cortexkit.alfonso.bridge.programs.Program as NeededProgram
+import io.cortexkit.alfonso.bridge.programs.Says as ProgramSays
 import io.cortexkit.alfonso.bridge.secrets.About
 import io.cortexkit.alfonso.bridge.secrets.AddressField
 import io.cortexkit.alfonso.bridge.secrets.AddressTrouble
@@ -188,6 +194,20 @@ class SecretsTest : ScreenTest() {
         }
         screen({ ServiceKeySheet(secrets(null, sheet = Sheet.Service(service)), {}, {}) }) {
             onAllNodes(hasText(sentence, substring = true)).assertCountEquals(0)
+        }
+    }
+
+    @Test
+    fun `the saved key sheet opens the existing install sheet for the needed program`() {
+        val needed = ProgramLine(atStudio.key, NeededProgram.ClaudeCode, ProgramSays.Missing, InstallKind.Install, OpenWith.Install, null)
+        val saved = secrets(null, sheet = Sheet.Service(service.copy(computer = atStudio, isSaved = true)))
+            .copy(savedPrograms = listOf(needed))
+        val opened = mutableListOf<Pair<ComputerKey, NeededProgram>>()
+        screen({ ServiceKeySheet(saved, {}, {}, { computer, program -> opened += computer to program }) }) {
+            onNodeWithText("You need Claude Code to use this sign-in.").assertExists()
+            onNodeWithText("Done").assertExists()
+            onNodeWithText("Install…").performTouchInput { click() }
+            assertEquals(listOf(atStudio.key to NeededProgram.ClaudeCode), opened)
         }
     }
 
@@ -464,7 +484,7 @@ class SecretsTest : ScreenTest() {
                 if (event is OnSecrets.Types) {
                     current = current.copy(sealed = current.sealed.map { it.copy(isFilled = event.typed.bytes.array.isNotEmpty()) })
                 } else heard += event
-            }) { closed++ }
+            }, onClose = { closed++ })
         }) {
             mainClock.advanceTimeBy(1_000)
             fun tap(words: String) {

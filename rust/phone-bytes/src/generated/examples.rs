@@ -39551,6 +39551,7 @@ pub(crate) fn make_in_features_secrets_page(random: &mut Random) -> phone_all::S
         cant_sign: random.maybe(|random| make_in_approval_not_here(random)),
         cant_sign_beside: random
             .some(|random| (make_computer_key(random), make_in_approval_not_here(random))),
+        saved_programs: random.some(|random| make_in_programs_line(random)),
     }
 }
 
@@ -39563,6 +39564,7 @@ pub(crate) fn text_in_features_secrets_page(out: &mut String, from: &phone_all::
         computers: its_computers,
         cant_sign: its_cant_sign,
         cant_sign_beside: its_cant_sign_beside,
+        saved_programs: its_saved_programs,
     } = from;
     out.push_str("SecretsPage(");
     out.push_str("list=");
@@ -39608,6 +39610,10 @@ pub(crate) fn text_in_features_secrets_page(out: &mut String, from: &phone_all::
         text_in_approval_not_here(out, (&it.1));
         out.push(')');
     });
+    out.push_str(", savedPrograms=");
+    crate::examples::list(out, its_saved_programs.iter(), |out, it| {
+        text_in_programs_line(out, it);
+    });
     out.push(')');
 }
 
@@ -39624,6 +39630,7 @@ pub(crate) fn keep_in_features_secrets_page(
                 fonsos: new_fonsos,
                 computers: new_computers,
                 cant_sign_beside: new_cant_sign_beside,
+                saved_programs: new_saved_programs,
                 ..
             },
             phone_all::SecretsPage {
@@ -39632,6 +39639,7 @@ pub(crate) fn keep_in_features_secrets_page(
                 fonsos: last_fonsos,
                 computers: last_computers,
                 cant_sign_beside: last_cant_sign_beside,
+                saved_programs: last_saved_programs,
                 ..
             },
         ) => {
@@ -39653,6 +39661,10 @@ pub(crate) fn keep_in_features_secrets_page(
             }
             if random.yes() {
                 *new_cant_sign_beside = last_cant_sign_beside.clone();
+            } else {
+            }
+            if random.yes() {
+                *new_saved_programs = last_saved_programs.clone();
             } else {
             }
         }

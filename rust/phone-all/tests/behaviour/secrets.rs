@@ -1645,6 +1645,9 @@ impl ByHand {
         while let Some(event) = events.pop_front() {
             for order in self.phone.hears(event) {
                 match order {
+                    Order::Ask { ref call, .. } if call.operation == "harness.status" => {
+                        self.others.push(order);
+                    }
                     Order::Ask { number, call, .. } => {
                         let Said::Body(body) = self.vaults.answers(&key(1), &call) else {
                             panic!("it answers");
@@ -1734,6 +1737,126 @@ impl ByHand {
         self.does(OnSecrets::Confirm(question.id));
         self.signs.pop().expect("a signature is wanted")
     }
+}
+
+#[test]
+fn a_saved_service_key_looks_for_its_programs_on_the_saving_computer_for_five_seconds() {
+    use phone_programs::{NoInstall, OpenWith, Program};
+    use phone_wire::services::THALAMUS;
+
+    let mut hand = ByHand::new();
+    let mut studio = studio(Some(5));
+    studio.offers = Offers::new(
+        [(THALAMUS, "harness.status"), (THALAMUS, "harness.install")],
+        true,
+    );
+    hand.learns(&[computer(2, "attic", Some(6)), studio]);
+    hand.hears(Event::Opened(
+        crate::by_hand::PAGE,
+        OpenSecrets::Service {
+            computer: key(1),
+            provider: "openai".into(),
+            connection: "install:openai".into(),
+        },
+    ));
+    let Some(Sheet::Service(form)) = hand.phone.page().sheet.as_deref() else {
+        panic!("the form")
+    };
+    let sheet = form.id;
+    let field = form.sealed[0].field.clone();
+    hand.does(OnSecrets::Types(
+        sheet,
+        field,
+        Typed::new(b"invented-key".to_vec()),
+    ));
+    assert!(hand.others.iter().all(
+        |order| !matches!(order, Order::Ask { call, .. } if call.operation == "harness.status")
+    ));
+    hand.does(OnSecrets::Save(sheet));
+    let tap = hand.taps.pop().expect("send the key");
+    hand.hears(Event::Tapped(
+        tap.number,
+        TapEnd::Done(br#"{"result":{"id":"apikey:openai:work"}}"#.to_vec()),
+    ));
+    assert!(
+        matches!(hand.phone.page().sheet.as_deref(), Some(Sheet::Service(form)) if form.is_saved)
+    );
+
+    let ask = |hand: &mut ByHand, patience| {
+        let at = hand.others.iter().position(
+            |order| matches!(order, Order::Ask { call, .. } if call.operation == "harness.status"),
+        );
+        let at = at.unwrap_or_else(|| panic!("read status with {patience} ms left"));
+        let Order::Ask {
+            number,
+            session,
+            patience: left,
+            call,
+        } = hand.others.remove(at)
+        else {
+            unreachable!()
+        };
+        assert_eq!((session, left, call.params.as_str()), (5, patience, "{}"));
+        number
+    };
+    let empty = || br#"{"result":{"harnesses":[]}}"#.to_vec();
+    let first = ask(&mut hand, 5_000);
+    hand.hears(Event::Answered(first, Ok(empty())));
+    assert!(hand.phone.page().saved_programs.is_empty());
+
+    hand.phone.now = later(1_000);
+    hand.hears(Event::Wakes);
+    let second = ask(&mut hand, 4_000);
+    let programs = json!({"result":{"harnesses":[
+        {"harness":"claude-code", "state":"not_installed", "can_install":true, "sign_ins":["apikey:openai"]},
+        {"harness":"opencode", "state":"not_installed", "can_install":false, "sign_ins":["apikey:openai:work"]},
+        {"harness":"antigravity", "state":"not_installed", "can_install":true, "sign_ins":["apikey:open"]},
+    ]}});
+    hand.hears(Event::Answered(
+        second,
+        Ok(programs.to_string().into_bytes()),
+    ));
+    let kept = hand.phone.page().saved_programs.clone();
+    assert_eq!(kept.len(), 2);
+    assert!(kept.iter().all(|line| line.computer == key(1)));
+    assert_eq!(
+        kept.iter()
+            .find(|line| line.program == Program::ClaudeCode)
+            .unwrap()
+            .button,
+        Some(OpenWith::Install)
+    );
+    assert_eq!(
+        kept.iter()
+            .find(|line| line.program == Program::OpenCode)
+            .unwrap()
+            .no_install,
+        Some(NoInstall::NoVersion)
+    );
+
+    hand.phone.now = later(2_000);
+    hand.hears(Event::Wakes);
+    let last = ask(&mut hand, 3_000);
+    hand.phone.now = later(5_000);
+    hand.hears(Event::Wakes);
+    assert!(
+        hand.others
+            .iter()
+            .any(|order| matches!(order, Order::Forget(number) if *number == last))
+    );
+    hand.hears(Event::Answered(last, Ok(empty())));
+    hand.phone.now = later(6_000);
+    hand.hears(Event::Wakes);
+    assert!(hand.others.iter().all(
+        |order| !matches!(order, Order::Ask { call, .. } if call.operation == "harness.status")
+    ));
+    assert_eq!(hand.phone.page().saved_programs, kept);
+    assert!(
+        hand.phone
+            .feature
+            .wake_at()
+            .is_none_or(|at| at > hand.phone.now.steady)
+    );
 }
 
 #[test]

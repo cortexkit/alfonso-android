@@ -2879,6 +2879,7 @@
   {"key": "programs_chat_ready", "file": null, "iphone": null, "same": false, "why": "from our approved picture 213"},
   {"key": "programs_not_read", "file": null, "iphone": null, "same": false, "why": "new: the iPhone has no sentence for this"},
   {"key": "programs_needs", "file": null, "iphone": null, "same": false, "why": "from our design page about installing a program"},
+  {"key": "programs_saved_sign_in_needs", "file": null, "iphone": null, "same": false, "why": "the iPhone will add this sentence"},
   {"key": "programs_needs_setup", "file": "Alfonso/Programs/ProgramWords.swift", "iphone": "Needs {name}, and yours on {computer} isn’t set up for CortexKit yet.", "same": true},
   {"key": "programs_needs_broken", "file": null, "iphone": null, "same": false, "why": "from our design page about installing a program"},
   {"key": "programs_installing_so_far", "file": null, "iphone": null, "same": false, "why": "from our design page about installing a program"},

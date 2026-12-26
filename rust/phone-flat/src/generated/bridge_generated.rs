@@ -213309,6 +213309,8 @@ impl<'a> InFeaturesSecretsPage<'a> {
   pub const VT_CANT_SIGN: flatbuffers::VOffsetT = 22;
   pub const VT_CANT_SIGN_BESIDE: flatbuffers::VOffsetT = 24;
   pub const VT_CANT_SIGN_BESIDE_SAME: flatbuffers::VOffsetT = 26;
+  pub const VT_SAVED_PROGRAMS: flatbuffers::VOffsetT = 28;
+  pub const VT_SAVED_PROGRAMS_SAME: flatbuffers::VOffsetT = 30;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -213320,6 +213322,7 @@ impl<'a> InFeaturesSecretsPage<'a> {
     args: &'args InFeaturesSecretsPageArgs<'args>
   ) -> flatbuffers::WIPOffset<InFeaturesSecretsPage<'bldr>> {
     let mut builder = InFeaturesSecretsPageBuilder::new(_fbb);
+    if let Some(x) = args.saved_programs { builder.add_saved_programs(x); }
     if let Some(x) = args.cant_sign_beside { builder.add_cant_sign_beside(x); }
     if let Some(x) = args.cant_sign { builder.add_cant_sign(x); }
     if let Some(x) = args.computers { builder.add_computers(x); }
@@ -213327,6 +213330,7 @@ impl<'a> InFeaturesSecretsPage<'a> {
     if let Some(x) = args.sheet { builder.add_sheet(x); }
     if let Some(x) = args.search { builder.add_search(x); }
     if let Some(x) = args.list { builder.add_list(x); }
+    builder.add_saved_programs_same(args.saved_programs_same);
     builder.add_cant_sign_beside_same(args.cant_sign_beside_same);
     builder.add_computers_same(args.computers_same);
     builder.add_fonsos_same(args.fonsos_same);
@@ -213420,6 +213424,20 @@ impl<'a> InFeaturesSecretsPage<'a> {
     // which contains a valid value in this slot
     unsafe { self._tab.get::<bool>(InFeaturesSecretsPage::VT_CANT_SIGN_BESIDE_SAME, Some(false)).unwrap()}
   }
+  #[inline]
+  pub fn saved_programs(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InProgramsLine<'a>>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InProgramsLine>>>>(InFeaturesSecretsPage::VT_SAVED_PROGRAMS, None)}
+  }
+  #[inline]
+  pub fn saved_programs_same(&self) -> bool {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(InFeaturesSecretsPage::VT_SAVED_PROGRAMS_SAME, Some(false)).unwrap()}
+  }
 }
 
 impl flatbuffers::Verifiable for InFeaturesSecretsPage<'_> {
@@ -213441,6 +213459,8 @@ impl flatbuffers::Verifiable for InFeaturesSecretsPage<'_> {
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalNotHere>>("cant_sign", Self::VT_CANT_SIGN, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<PairOfComputerKeyAndInApprovalNotHere>>>>("cant_sign_beside", Self::VT_CANT_SIGN_BESIDE, false)?
      .visit_field::<bool>("cant_sign_beside_same", Self::VT_CANT_SIGN_BESIDE_SAME, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InProgramsLine>>>>("saved_programs", Self::VT_SAVED_PROGRAMS, false)?
+     .visit_field::<bool>("saved_programs_same", Self::VT_SAVED_PROGRAMS_SAME, false)?
      .finish();
     Ok(())
   }
@@ -213458,6 +213478,8 @@ pub struct InFeaturesSecretsPageArgs<'a> {
     pub cant_sign: Option<flatbuffers::WIPOffset<InApprovalNotHere<'a>>>,
     pub cant_sign_beside: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<PairOfComputerKeyAndInApprovalNotHere<'a>>>>>,
     pub cant_sign_beside_same: bool,
+    pub saved_programs: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InProgramsLine<'a>>>>>,
+    pub saved_programs_same: bool,
 }
 impl<'a> Default for InFeaturesSecretsPageArgs<'a> {
   #[inline]
@@ -213475,6 +213497,8 @@ impl<'a> Default for InFeaturesSecretsPageArgs<'a> {
       cant_sign: None,
       cant_sign_beside: None,
       cant_sign_beside_same: false,
+      saved_programs: None,
+      saved_programs_same: false,
     }
   }
 }
@@ -213533,6 +213557,14 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InFeaturesSecretsPageBuilder<'a
     self.fbb_.push_slot::<bool>(InFeaturesSecretsPage::VT_CANT_SIGN_BESIDE_SAME, cant_sign_beside_same, false);
   }
   #[inline]
+  pub fn add_saved_programs(&mut self, saved_programs: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InProgramsLine<'b >>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InFeaturesSecretsPage::VT_SAVED_PROGRAMS, saved_programs);
+  }
+  #[inline]
+  pub fn add_saved_programs_same(&mut self, saved_programs_same: bool) {
+    self.fbb_.push_slot::<bool>(InFeaturesSecretsPage::VT_SAVED_PROGRAMS_SAME, saved_programs_same, false);
+  }
+  #[inline]
   pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InFeaturesSecretsPageBuilder<'a, 'b, A> {
     let start = _fbb.start_table();
     InFeaturesSecretsPageBuilder {
@@ -213563,6 +213595,8 @@ impl core::fmt::Debug for InFeaturesSecretsPage<'_> {
       ds.field("cant_sign", &self.cant_sign());
       ds.field("cant_sign_beside", &self.cant_sign_beside());
       ds.field("cant_sign_beside_same", &self.cant_sign_beside_same());
+      ds.field("saved_programs", &self.saved_programs());
+      ds.field("saved_programs_same", &self.saved_programs_same());
       ds.finish()
   }
 }

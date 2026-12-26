@@ -38,6 +38,10 @@ const KEEPS: &str = "manage.secret_set_this_computer_only";
 const SAVES_A_SECRET: &str = "secret.deposit";
 const SAVES_FOR_A_SERVICE: &str = "key.deposit";
 
+/// A new sign-in can take a moment to appear under the programs that need it.
+const PROGRAM_WINDOW: Millis = 5_000;
+const BETWEEN_PROGRAM_READS: Millis = 1_000;
+
 /// Room for what lasts, names included. One sealed secret takes up to 16 KB, in the form in which it's written down twice as much, and
 /// it's only there until its computer has answered.
 const ROOM: usize = 128 * 1_024;
@@ -138,6 +142,8 @@ pub struct SecretsPage {
     pub cant_sign: Option<NotHere>,
     /// The same for the other computers from which a card comes, each that has a reason.
     pub cant_sign_beside: Arc<[(ComputerKey, NotHere)]>,
+    /// What the newly saved sign-in needs on its computer, as on the sign-ins page.
+    pub saved_programs: Arc<[phone_programs::Line]>,
 }
 
 /// What was ordered from the core under a [`Number`].
@@ -147,6 +153,7 @@ enum Ordered {
     Change(CallId),
     Register(ComputerKey),
     Sign(SheetId),
+    SavedPrograms,
     /// The key for this seal.
     Seal(SavingId, Box<ToSeal>),
 }
@@ -167,6 +174,14 @@ struct Signing {
     key: PublicKey,
     /// When the vault forgets that it was asked, on the steady clock.
     until: Millis,
+}
+
+struct SavedPrograms {
+    sheet: SheetId,
+    until: Millis,
+    next: Millis,
+    reading: Option<(Number, Session)>,
+    lines: Arc<[phone_programs::Line]>,
 }
 
 /// What was read from the storage at the start.
@@ -200,6 +215,7 @@ pub struct Secrets {
     memory: usize,
     typed: TypedFields,
     readings: Vec<Reading>,
+    saved_programs: Option<SavedPrograms>,
     signing: Option<Signing>,
     /// The parameters of the delete that was signed just now, until it has left.
     signed: Option<String>,
@@ -852,6 +868,98 @@ impl Secrets {
         self.rules.signed(sheet, params);
     }
 
+    /// Ask only on the computer that saved the key, and never keep polling after the window or after the sheet closes.
+    fn reads_for_saved_service(&mut self, facts: &Facts, now: Now, orders: &mut Orders) {
+        let saved = self.rules.saved_service();
+        let sheet = saved.map(|(sheet, ..)| sheet);
+        if self.saved_programs.as_ref().map(|read| read.sheet) != sheet {
+            if let Some((number, _)) = self.saved_programs.take().and_then(|read| read.reading) {
+                self.numbers.take(number);
+                orders.push(Order::Forget(number));
+            }
+            self.saved_programs = sheet.map(|sheet| SavedPrograms {
+                sheet,
+                until: now.steady.saturating_add(PROGRAM_WINDOW),
+                next: now.steady,
+                reading: None,
+                lines: Arc::default(),
+            });
+        }
+        let Some(((_, computer, _), read)) = saved.zip(self.saved_programs.as_mut()) else {
+            return;
+        };
+        let status = phone_programs::Call::status();
+        let session = facts
+            .computer_with_key(computer)
+            .filter(|its| {
+                facts.in_front && its.offers.of(status.service, status.operation) == Offer::Yes
+            })
+            .and_then(|its| its.session);
+        if let Some((number, _)) = read
+            .reading
+            .take_if(|(_, asked)| Some(*asked) != session || now.steady >= read.until)
+        {
+            self.numbers.take(number);
+            orders.push(Order::Forget(number));
+        }
+        if now.steady >= read.until {
+            read.next = read.until;
+            return;
+        }
+        if read.reading.is_none() && read.next <= now.steady && facts.in_front {
+            read.next = now.steady.saturating_add(BETWEEN_PROGRAM_READS);
+            if let Some(session) = session {
+                let number = self.numbers.give(Ordered::SavedPrograms);
+                read.reading = Some((number, session));
+                orders.push(Order::Ask {
+                    number,
+                    session,
+                    call: Call {
+                        service: status.service,
+                        operation: status.operation,
+                        params: status.params,
+                    },
+                    patience: read.until - now.steady,
+                });
+            }
+        }
+    }
+
+    fn heard_saved_programs(&mut self, number: Number, body: Option<&[u8]>, now: Now) {
+        let Some(read) = self.saved_programs.as_mut() else {
+            return;
+        };
+        let Some((_, session)) = read.reading.take_if(|(asked, _)| *asked == number) else {
+            return;
+        };
+        if now.steady >= read.until {
+            return;
+        }
+        let Some((sheet, computer, sign_in)) = self.rules.saved_service() else {
+            return;
+        };
+        let Some(its) = self
+            .facts
+            .as_ref()
+            .and_then(|facts| facts.computer_with_key(computer))
+        else {
+            return;
+        };
+        if sheet == read.sheet
+            && its.session == Some(session)
+            && let Some(needs) = body.and_then(|body| {
+                phone_programs::status_needs(
+                    computer.clone(),
+                    sign_in,
+                    body,
+                    crate::programs::offers_on(its),
+                )
+            })
+        {
+            read.lines = needs.lines.into();
+        }
+    }
+
     // What the page shows
 
     fn shows(&mut self, facts: &Facts, now: Now, orders: &mut Orders) {
@@ -905,6 +1013,10 @@ impl Secrets {
                 SigningHere::Not(why) => Some(why.clone()),
             }),
             cant_sign_beside: beside.into(),
+            saved_programs: self
+                .saved_programs
+                .as_ref()
+                .map_or_else(Arc::default, |read| read.lines.clone()),
         };
         if self.portraits != portraits {
             self.portraits.clone_from(&portraits);
@@ -955,6 +1067,9 @@ impl Secrets {
                 self.rules.registered(&computer, end.copied(), now.real);
             }
             (Ordered::Sign(sheet), Ended::Signed(end)) => self.was_signed(sheet, end),
+            (Ordered::SavedPrograms, Ended::Answered(result)) => {
+                self.heard_saved_programs(number, result.as_deref().ok(), now);
+            }
             (Ordered::Seal(saving, to_seal), Ended::DepositKey(key)) => {
                 let sealed = self.seals(&saving, &to_seal, key);
                 self.rules.sealed(&saving, sealed, now.real);
@@ -1009,6 +1124,7 @@ impl Feature for Secrets {
             memory: 0,
             typed: TypedFields::default(),
             readings: Vec::new(),
+            saved_programs: None,
             signing: None,
             signed: None,
             ahead: 0,
@@ -1090,6 +1206,7 @@ impl Feature for Secrets {
             | Event::Android(..) => {}
         }
         self.does(facts, now, &mut orders);
+        self.reads_for_saved_service(facts, now, &mut orders);
         self.shows(facts, now, &mut orders);
         orders
     }
@@ -1101,6 +1218,17 @@ impl Feature for Secrets {
         let changes = self.changes_at.filter(|_| is_in_front);
         let times = self.rules.wake_at().into_iter().chain(changes);
         let times = times.map(|at| self.steady(at));
-        waiting.map(|its| its.until).chain(times).min()
+        let saved = self
+            .saved_programs
+            .as_ref()
+            .filter(|_| is_in_front)
+            .and_then(|read| {
+                if read.reading.is_some() {
+                    Some(read.until)
+                } else {
+                    (read.next < read.until).then_some(read.next)
+                }
+            });
+        waiting.map(|its| its.until).chain(times).chain(saved).min()
     }
 }

@@ -25187,14 +25187,23 @@ pub(crate) fn in_features_secrets_page<'a>(
         computers: its_computers,
         cant_sign: its_cant_sign,
         cant_sign_beside: its_cant_sign_beside,
+        saved_programs: its_saved_programs,
     } = from;
-    let (last_list, last_sheet, last_fonsos, last_computers, last_cant_sign_beside) = match last {
+    let (
+        last_list,
+        last_sheet,
+        last_fonsos,
+        last_computers,
+        last_cant_sign_beside,
+        last_saved_programs,
+    ) = match last {
         Some(phone_all::SecretsPage {
             list: last_list,
             sheet: last_sheet,
             fonsos: last_fonsos,
             computers: last_computers,
             cant_sign_beside: last_cant_sign_beside,
+            saved_programs: last_saved_programs,
             ..
         }) => (
             Some(last_list),
@@ -25202,8 +25211,9 @@ pub(crate) fn in_features_secrets_page<'a>(
             Some(last_fonsos),
             Some(last_computers),
             Some(last_cant_sign_beside),
+            Some(last_saved_programs),
         ),
-        _ => (None, None, None, None, None),
+        _ => (None, None, None, None, None, None),
     };
     let args = flat::InFeaturesSecretsPageArgs {
         list: if matches!((its_list, last_list), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other))
@@ -25272,6 +25282,21 @@ pub(crate) fn in_features_secrets_page<'a>(
         },
         cant_sign_beside_same: last_cant_sign_beside
             .is_some_and(|last| std::sync::Arc::ptr_eq(its_cant_sign_beside, last)),
+        saved_programs: if last_saved_programs
+            .is_some_and(|last| std::sync::Arc::ptr_eq(its_saved_programs, last))
+        {
+            None
+        } else {
+            if its_saved_programs.is_empty() {
+                None
+            } else {
+                Some(vector(to, its_saved_programs.iter(), |to, it| {
+                    in_programs_line(to, it)
+                }))
+            }
+        },
+        saved_programs_same: last_saved_programs
+            .is_some_and(|last| std::sync::Arc::ptr_eq(its_saved_programs, last)),
     };
     flat::InFeaturesSecretsPage::create(to, &args)
 }

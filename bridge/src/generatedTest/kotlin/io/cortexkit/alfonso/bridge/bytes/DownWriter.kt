@@ -20822,6 +20822,7 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         val computers = places(from.computers) { pairOfComputerKeyAndComputerName(it) }
         val cantSign = from.cantSign?.let { inApprovalNotHere(it) } ?: 0
         val cantSignBeside = places(from.cantSignBeside) { pairOfComputerKeyAndInApprovalNotHere(it) }
+        val savedPrograms = places(from.savedPrograms) { inProgramsLine(it) }
         FlatInFeaturesSecretsPage.startInFeaturesSecretsPage(to)
         FlatInFeaturesSecretsPage.addList(to, list)
         FlatInFeaturesSecretsPage.addSearch(to, search)
@@ -20830,6 +20831,7 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         FlatInFeaturesSecretsPage.addComputers(to, computers)
         FlatInFeaturesSecretsPage.addCantSign(to, cantSign)
         FlatInFeaturesSecretsPage.addCantSignBeside(to, cantSignBeside)
+        FlatInFeaturesSecretsPage.addSavedPrograms(to, savedPrograms)
         return FlatInFeaturesSecretsPage.endInFeaturesSecretsPage(to)
     }
 

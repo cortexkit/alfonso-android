@@ -4858,6 +4858,7 @@ internal class DownReader {
     private val inFeaturesSecretsPageComputers = FlatPairOfComputerKeyAndComputerName()
     private val inFeaturesSecretsPageFonsos = FlatInFeaturesSecretsFonso()
     private val inFeaturesSecretsPageList = FlatInSecretsPage()
+    private val inFeaturesSecretsPageSavedPrograms = FlatInProgramsLine()
     private val inFeaturesSecretsPageSheet = FlatInSecretsSheet()
     private val inFeaturesSetupPageFace = FlatFace()
     private val inFeaturesSetupPageFaces = FlatInFeaturesFaceOf()
@@ -13806,6 +13807,7 @@ internal class DownReader {
         computers = if (from.computersSame()) before(last).computers else list(from.computersLength()) { pairOfComputerKeyAndComputerName(from.computers(inFeaturesSecretsPageComputers, it)) },
         cantSign = from.cantSign(inFeaturesSecretsPageCantSign)?.let { inApprovalNotHere(it) },
         cantSignBeside = if (from.cantSignBesideSame()) before(last).cantSignBeside else list(from.cantSignBesideLength()) { pairOfComputerKeyAndInApprovalNotHere(from.cantSignBeside(inFeaturesSecretsPageCantSignBeside, it)) },
+        savedPrograms = if (from.savedProgramsSame()) before(last).savedPrograms else list(from.savedProgramsLength()) { inProgramsLine(from.savedPrograms(inFeaturesSecretsPageSavedPrograms, it)) },
     )
 
     fun inSecretsPage(from: FlatInSecretsPage): PageOfSecrets = PageOfSecrets(

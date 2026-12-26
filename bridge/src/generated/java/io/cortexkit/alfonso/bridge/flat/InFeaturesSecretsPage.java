@@ -56,6 +56,12 @@ public final class InFeaturesSecretsPage extends Table {
   public io.cortexkit.alfonso.bridge.flat.PairOfComputerKeyAndInApprovalNotHere.Vector cantSignBesideVector() { return cantSignBesideVector(new io.cortexkit.alfonso.bridge.flat.PairOfComputerKeyAndInApprovalNotHere.Vector()); }
   public io.cortexkit.alfonso.bridge.flat.PairOfComputerKeyAndInApprovalNotHere.Vector cantSignBesideVector(io.cortexkit.alfonso.bridge.flat.PairOfComputerKeyAndInApprovalNotHere.Vector obj) { int o = __offset(24); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public boolean cantSignBesideSame() { int o = __offset(26); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InProgramsLine savedPrograms(int j) { return savedPrograms(new io.cortexkit.alfonso.bridge.flat.InProgramsLine(), j); }
+  public io.cortexkit.alfonso.bridge.flat.InProgramsLine savedPrograms(io.cortexkit.alfonso.bridge.flat.InProgramsLine obj, int j) { int o = __offset(28); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int savedProgramsLength() { int o = __offset(28); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InProgramsLine.Vector savedProgramsVector() { return savedProgramsVector(new io.cortexkit.alfonso.bridge.flat.InProgramsLine.Vector()); }
+  public io.cortexkit.alfonso.bridge.flat.InProgramsLine.Vector savedProgramsVector(io.cortexkit.alfonso.bridge.flat.InProgramsLine.Vector obj) { int o = __offset(28); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public boolean savedProgramsSame() { int o = __offset(30); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createInFeaturesSecretsPage(FlatBufferBuilder builder,
       int listOffset,
@@ -69,8 +75,11 @@ public final class InFeaturesSecretsPage extends Table {
       boolean computersSame,
       int cantSignOffset,
       int cantSignBesideOffset,
-      boolean cantSignBesideSame) {
-    builder.startTable(12);
+      boolean cantSignBesideSame,
+      int savedProgramsOffset,
+      boolean savedProgramsSame) {
+    builder.startTable(14);
+    InFeaturesSecretsPage.addSavedPrograms(builder, savedProgramsOffset);
     InFeaturesSecretsPage.addCantSignBeside(builder, cantSignBesideOffset);
     InFeaturesSecretsPage.addCantSign(builder, cantSignOffset);
     InFeaturesSecretsPage.addComputers(builder, computersOffset);
@@ -78,6 +87,7 @@ public final class InFeaturesSecretsPage extends Table {
     InFeaturesSecretsPage.addSheet(builder, sheetOffset);
     InFeaturesSecretsPage.addSearch(builder, searchOffset);
     InFeaturesSecretsPage.addList(builder, listOffset);
+    InFeaturesSecretsPage.addSavedProgramsSame(builder, savedProgramsSame);
     InFeaturesSecretsPage.addCantSignBesideSame(builder, cantSignBesideSame);
     InFeaturesSecretsPage.addComputersSame(builder, computersSame);
     InFeaturesSecretsPage.addFonsosSame(builder, fonsosSame);
@@ -86,7 +96,7 @@ public final class InFeaturesSecretsPage extends Table {
     return InFeaturesSecretsPage.endInFeaturesSecretsPage(builder);
   }
 
-  public static void startInFeaturesSecretsPage(FlatBufferBuilder builder) { builder.startTable(12); }
+  public static void startInFeaturesSecretsPage(FlatBufferBuilder builder) { builder.startTable(14); }
   public static void addList(FlatBufferBuilder builder, int listOffset) { builder.addOffset(0, listOffset, 0); }
   public static void addListSame(FlatBufferBuilder builder, boolean listSame) { builder.addBoolean(1, listSame, false); }
   public static void addSearch(FlatBufferBuilder builder, int searchOffset) { builder.addOffset(2, searchOffset, 0); }
@@ -105,6 +115,10 @@ public final class InFeaturesSecretsPage extends Table {
   public static int createCantSignBesideVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startCantSignBesideVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addCantSignBesideSame(FlatBufferBuilder builder, boolean cantSignBesideSame) { builder.addBoolean(11, cantSignBesideSame, false); }
+  public static void addSavedPrograms(FlatBufferBuilder builder, int savedProgramsOffset) { builder.addOffset(12, savedProgramsOffset, 0); }
+  public static int createSavedProgramsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startSavedProgramsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addSavedProgramsSame(FlatBufferBuilder builder, boolean savedProgramsSame) { builder.addBoolean(13, savedProgramsSame, false); }
   public static int endInFeaturesSecretsPage(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 8);  // search

@@ -13756,6 +13756,8 @@ table InFeaturesSecretsPage {
   cant_sign: InApprovalNotHere;
   cant_sign_beside: [PairOfComputerKeyAndInApprovalNotHere];
   cant_sign_beside_same: bool;
+  saved_programs: [InProgramsLine];
+  saved_programs_same: bool;
 }
 
 table InSecretsPage {

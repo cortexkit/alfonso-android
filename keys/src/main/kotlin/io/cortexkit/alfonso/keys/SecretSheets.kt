@@ -11,9 +11,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.bridge.Bytes
+import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.TypedSecret
 import io.cortexkit.alfonso.bridge.features.OnSecrets
 import io.cortexkit.alfonso.bridge.features.SecretsPage
+import io.cortexkit.alfonso.bridge.programs.Line
+import io.cortexkit.alfonso.bridge.programs.Program
 import io.cortexkit.alfonso.bridge.secrets.AddressField
 import io.cortexkit.alfonso.bridge.secrets.ChoiceState
 import io.cortexkit.alfonso.bridge.secrets.DeleteQuestion
@@ -64,6 +67,7 @@ import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.words.Heading
 import io.cortexkit.alfonso.words.Means
+import io.cortexkit.alfonso.words.ProgramWords
 import io.cortexkit.alfonso.words.R
 import io.cortexkit.alfonso.words.SecretWords
 import io.cortexkit.alfonso.words.Sentence
@@ -299,15 +303,23 @@ private fun Sealed(fields: List<SealedField>, sheet: SheetId, sealed: Words, wor
  * @param page null while the core has said nothing.
  */
 @Composable
-fun ServiceKeySheet(page: SecretsPage?, does: (OnSecrets) -> Unit, onClose: () -> Unit) {
+fun ServiceKeySheet(
+    page: SecretsPage?, does: (OnSecrets) -> Unit, onClose: () -> Unit, opensProgram: (ComputerKey, Program) -> Unit = { _, _ -> },
+) {
     val sheet = (page ?: return).sheet
     val words = secretWords(page)
-    if (sheet is Sheet.Service) return key(sheet.servicePage.id.number) { ServiceSheet(sheet.servicePage, words, does, onClose) }
+    if (sheet is Sheet.Service) return key(sheet.servicePage.id.number) {
+        val computer = page.computers.firstOrNull { it.first == sheet.servicePage.computer.key }?.second
+        ServiceSheet(sheet.servicePage, words, does, onClose, page.savedPrograms, ProgramWords(computer), opensProgram)
+    }
     Sheet(onClose, say(R.string.refused_not_paired), foot = { MainButton(say(R.string.done), onClose) })
 }
 
 @Composable
-private fun ServiceSheet(page: ServicePage, words: SecretWords, does: (OnSecrets) -> Unit, onClose: () -> Unit = {}) {
+private fun ServiceSheet(
+    page: ServicePage, words: SecretWords, does: (OnSecrets) -> Unit, onClose: () -> Unit = {},
+    programs: List<Line> = emptyList(), programWords: ProgramWords = ProgramWords(null), opensProgram: (ComputerKey, Program) -> Unit = { _, _ -> },
+) {
     NoScreenshots()
     val saving = page.saving
     val heading = words.service(page)
@@ -324,7 +336,9 @@ private fun ServiceSheet(page: ServicePage, words: SecretWords, does: (OnSecrets
             if (page.trouble != null && page.trouble !is Why.SyncDisabled) MainButton(say(R.string.try_again), { does(OnSecrets.AskAgain(page.id)) })
             MainButton(say(if (page.isSaved) R.string.done else R.string.cancel), closes, look = if (page.isSaved) ButtonLook.Dark else ButtonLook.Plain)
         },
-    )
+    ) {
+        if (page.isSaved) for (line in programs) ProgramNeeded(line, programWords, opensProgram, saved = true)
+    }
     FullSheet(
         closes, say(heading.title), say(R.string.cancel), { Save(saving, page.savingId, page.canSave, say(words.cantSave(page)), page.id, does) }, isHeld = saving.isHeld,
         foot = { HowFar(words.saving(saving, page.computer, null), saving, page.savingId, does) },

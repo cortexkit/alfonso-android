@@ -17,6 +17,7 @@ import io.cortexkit.alfonso.keys.ServiceKeySheet
 import io.cortexkit.alfonso.navigation.Destination
 import io.cortexkit.alfonso.navigation.FlowKey
 import io.cortexkit.alfonso.navigation.Navigator
+import io.cortexkit.alfonso.navigation.ProgramPlace
 import io.cortexkit.alfonso.words.Line as WordsLine
 import io.cortexkit.alfonso.words.nameOf
 import io.cortexkit.alfonso.words.textsOf
@@ -38,7 +39,12 @@ internal fun AtFlows(core: Core, navigator: Navigator, open: OpenPages, facts: A
     val key = place.key ?: return
     val its = remember(key) { keyOf(key) }
     AtFeature(core, open, its, core.pages.secrets) { page, does ->
-        ServiceKeySheet(page?.page, { does(Input.Secrets(it)) }) { navigator.turnsInto(place.copy(key = null)) }
+        ServiceKeySheet(
+            page?.page,
+            { does(Input.Secrets(it)) },
+            { navigator.turnsInto(place.copy(key = null)) },
+            { computer, program -> navigator.openProgram(ProgramPlace(computer, program)) },
+        )
     }
 }
 
