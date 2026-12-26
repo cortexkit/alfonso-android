@@ -101,6 +101,7 @@ internal class OpenPages(
     private val core: Sends, private val chat: (Needs.OfChat) -> Kind, private val atHome: (Pane, FonsoId?, Sheet?) -> List<Needs>,
     private val above: (Destination) -> List<Needs>,
     private val inBell: (AtNotices?) -> List<Needs> = { emptyList() },
+    private val prepares: (Needs.OfFeature) -> Open = { it.open },
 ) {
     private var desk: DeskLayout? = null
     private var hasToldLayout = false
@@ -126,13 +127,16 @@ internal class OpenPages(
     }
 
     /** @property isAgain it was opened with a form of [goesOnWith]. */
-    private class One(val about: Any, val opening: Long, val isAgain: Boolean) {
+    private class One(val about: Any, val opening: Long, val isAgain: Boolean, val form: Open) {
         /** What [keptWith] keeps. */
         var kept: Any? = null
     }
 
     /** The features that are open. Compose reads it, too. */
     private val open = mutableStateMapOf<Class<out Open>, One>()
+
+    var programsOver: Needs.OfFeature? by mutableStateOf(null)
+        private set
 
     /** The opening of the feature that lies on top, as the core knows it. */
     private var onTop: Long? = null
@@ -359,8 +363,13 @@ internal class OpenPages(
         val wanted = LinkedHashMap<Class<out Open>, Needs.OfFeature>()
         val ofBell = if (where.hasBell) inBell(where.notices) else emptyList()
         for (page in pages + listOf(ofBell)) for (one in page) if (one is Needs.OfFeature) wanted[one.open.javaClass] = one
-        // The sheet about a program lies over every other feature, and nobody uses the computer's page of programs while it is open.
-        val programNeed = where.program?.let(::programSheetNeed)
+        // A chat or sign-ins sheet uses the page already open for its rows, so covering the row doesn't forget what the computer just said.
+        val programNeed = where.program?.let { program ->
+            val retained = wanted[Open.Programs::class.java]?.takeIf { it.isPart }
+            val form = retained?.open as? Open.Programs
+            if (retained == null || form == null) programSheetNeed(program)
+            else retained.copy(open = Open.Programs(form.openPrograms.copy(sheet = program.computer to program.program)))
+        }
         if (programNeed != null) wanted[programNeed.open.javaClass] = programNeed
         for ((feature, one) in open.toMap()) if (wanted[feature]?.about != one.about) {
             open -= feature
@@ -368,8 +377,10 @@ internal class OpenPages(
         }
         for ((feature, its) in wanted) if (feature !in open) {
             val form = again.remove(its.about)
-            open[feature] = One(its.about, core.send(Kind.Feature(OnFeature.Open(form ?: its.open))), form != null)
+            val opens = form ?: prepares(its)
+            open[feature] = One(its.about, core.send(Kind.Feature(OnFeature.Open(opens))), form != null, opens)
         }
+        programsOver = programNeed
 
         val sheet = when (where.sheet) {
             Sheet.Bell -> View.Bell
@@ -407,6 +418,8 @@ internal class OpenPages(
 
     /** The number with which this feature was opened, or null when another page has it or none. */
     fun openingOf(its: Needs): Long? = (its as? Needs.OfFeature)?.let { open[it.open.javaClass]?.takeIf { one -> one.about == it.about }?.opening }
+
+    fun formOf(its: Needs.OfFeature): Open? = open[its.open.javaClass]?.takeIf { it.about == its.about }?.form
 }
 
 /**

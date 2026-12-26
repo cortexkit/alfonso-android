@@ -7,9 +7,22 @@ import io.cortexkit.alfonso.bridge.OnFeature
 import io.cortexkit.alfonso.bridge.OpenChat
 import io.cortexkit.alfonso.bridge.OpenPage
 import io.cortexkit.alfonso.bridge.OpenTranscript
+import io.cortexkit.alfonso.bridge.chat.Above
 import io.cortexkit.alfonso.bridge.chat.Aim
+import io.cortexkit.alfonso.bridge.chat.Own
+import io.cortexkit.alfonso.bridge.chat.Row
+import io.cortexkit.alfonso.bridge.chat.Says
+import io.cortexkit.alfonso.bridge.features.OnPrograms
 import io.cortexkit.alfonso.bridge.features.Open
+import io.cortexkit.alfonso.bridge.features.RefusedMessage
+import io.cortexkit.alfonso.bridge.outbox.Address
+import io.cortexkit.alfonso.bridge.outbox.MessageId
+import io.cortexkit.alfonso.bridge.outbox.Offers
+import io.cortexkit.alfonso.bridge.outbox.State
+import io.cortexkit.alfonso.bridge.outbox.Why
+import io.cortexkit.alfonso.bridge.programs.CardId
 import io.cortexkit.alfonso.bridge.programs.Program
+import io.cortexkit.alfonso.bridge.programs.Shown
 import io.cortexkit.alfonso.navigation.Destination
 import io.cortexkit.alfonso.navigation.Pane
 import io.cortexkit.alfonso.navigation.ProgramPlace
@@ -24,14 +37,14 @@ class WorkAndProgramPagesTest {
     private val juniper = FonsoId("agent_juniper")
 
     /** Records each command that OpenPages sends, with the number its `Sends` gave back for it. */
-    private inner class Recorder {
+    private inner class Recorder(refused: List<RefusedMessage> = emptyList()) {
         val calls = ArrayList<Pair<Kind, Long>>()
         private var next = 0L
         val pages = OpenPages(
             { kind -> val id = ++next; calls += kind to id; id },
             { its -> Kind.Open(OpenPage.Chat(OpenChat(its.fonso, Aim.Usual))) },
             { p, f, s -> needsAtHome(p, f, s) }, { d -> needs(d) }, { a -> needsInBell(a) },
-        )
+        ) { need -> if (need.about == ProgramsOfChat(juniper)) programsOfChat(juniper, refused).open else need.open }
 
         fun go(
             above: List<Destination> = emptyList(), pane: Pane = Pane.Chat, sheet: Sheet? = null, program: ProgramPlace? = null, fonso: FonsoId? = juniper,
@@ -96,5 +109,68 @@ class WorkAndProgramPagesTest {
         assertTrue(opened.none { it is Kind.Open || it is Kind.Show })
         val closed = r.go(pane = Pane.Chat, sheet = Sheet.Creature, program = null).map { it.first }
         assertTrue(closed.none { it is Kind.Open || it is Kind.Show })
+    }
+
+    @Test
+    fun `chat and sign-in program sheets leave their program page open underneath`() {
+        for (stack in listOf(emptyList(), listOf(Destination.SignIns()))) {
+            val r = Recorder()
+            val need = if (stack.isEmpty()) programsOfChat(juniper) else programsOfSignIns
+            r.go(stack)
+            val opening = r.pages.openingOf(need)
+            assertTrue(opening != null)
+            val opened = r.go(stack, program = ProgramPlace(ComputerKey("studio"), Program.ClaudeCode)).map { it.first }
+            assertEquals(opening, r.pages.openingOf(need))
+            assertEquals(opening, r.pages.programsOver?.let(r.pages::openingOf))
+            assertTrue(Kind.Feature(OnFeature.OnTop(opening)) in opened)
+            val closed = r.go(stack).map { it.first }
+            assertEquals(opening, r.pages.openingOf(need))
+            assertTrue(Kind.Feature(OnFeature.Close(checkNotNull(opening))) !in closed)
+        }
+    }
+
+    @Test
+    fun `opening refusals are not sent twice, but later refusals and gone cards are reported`() {
+        val first = RefusedMessage(CardId("m1"), ComputerKey("studio"), "claude-code", false)
+        val second = RefusedMessage(CardId("m2"), ComputerKey("cedar"), "opencode2", true)
+        val r = Recorder(listOf(first))
+        val opened = r.go().mapNotNull { ((it.first as? Kind.Feature)?.what as? OnFeature.Open)?.page as? Open.Programs }.single().openPrograms
+        assertEquals(listOf(first), opened.refused)
+        assertEquals(emptyList<Shown>(), opened.inSight)
+        val states = ProgramRefusals(opened.refused)
+        assertEquals(listOf(OnPrograms.Refused(second)), states.updates(listOf(ProgramRefusal(first, 1), ProgramRefusal(second, 2))))
+        assertEquals(listOf(OnPrograms.CardGone(first.card), OnPrograms.Refused(second)), states.updates(listOf(ProgramRefusal(second, 3))))
+        assertEquals(listOf(OnPrograms.CardGone(second.card)), states.updates(emptyList()))
+    }
+
+    @Test
+    fun `only program refusals with a known refusing chat become install cards`() {
+        val cedar = Address(ComputerKey("cedar"), "opencode2", "harbour")
+        fun message(id: String, why: Why, address: Address?) = Row(id, null, Above.Apart, null, false, Says.Own(Own(
+            id = MessageId(id), text = "Please check the map.", quote = null, files = emptyList(), state = State.Stopped(why, "runner_refused", 1),
+            takingBack = null, showsState = true, offers = Offers(false, true, true, true, false), offersModels = false, time = "14:05", refusedBy = address,
+        )))
+        val rows = listOf(
+            message("m1", Why.NoProgram(null, false), cedar),
+            message("m2", Why.NoProgram("claude-code", true), cedar),
+            message("m3", Why.NoProgram("claude-code", false), null),
+            message("m4", Why.ProgramSwitchedOff("claude-code"), cedar),
+        )
+        assertEquals(listOf(RefusedMessage(CardId("m1"), cedar.computer, "opencode2", false), RefusedMessage(CardId("m2"), cedar.computer, "claude-code", true)),
+            rows.programRefusals().map { it.message })
+    }
+
+    @Test
+    fun `a covered chat names none of its open cards`() {
+        val sight = ProgramCardSight()
+        val first = CardId("m1")
+        val second = CardId("m2")
+        assertTrue(sight.list(isCovered = false).isEmpty())
+        sight.sees(first, true)
+        sight.sees(second, true)
+        assertEquals(listOf(Shown.Card(first), Shown.Card(second)), sight.list(isCovered = false))
+        assertTrue(sight.list(isCovered = true).isEmpty())
+        sight.sees(first, false)
+        assertEquals(listOf(Shown.Card(second)), sight.list(isCovered = false))
     }
 }
