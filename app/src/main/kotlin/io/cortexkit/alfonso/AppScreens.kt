@@ -139,6 +139,8 @@ private fun rememberErrands(core: Core, putOff: PutOff): (ToJoining) -> Unit {
                 ToJoining.Settings -> activity.opensOwnSettings()
                 ToJoining.SignOut -> core.command(Kind.Leave(OnLeaving.Ask))
                 ToJoining.HasRead -> core.command(Kind.ForgetLost)
+                ToJoining.Privacy -> activity.opensInBrowser(PRIVACY)
+                ToJoining.Terms -> activity.opensInBrowser(TERMS)
             }
         }
     }

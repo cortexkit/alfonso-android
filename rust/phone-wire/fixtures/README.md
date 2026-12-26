@@ -16,7 +16,7 @@ Only the files that the tests of this crate read are here.
 | `agent-sessions-v1` | entorhinal | `agent-sessions-v1.18` | `d81923a090525c80c98721bfb69e578ce7866221` | `agent.where_many`, `agent.where` |
 | `agent-archive-v1` | entorhinal | `agent-archive-v1.3` | `bb6cab3f115844ef749189e0690635e2549e897f` | `agent.where` of an archived Fonso |
 | `fleet-status-v1` | prefrontal | `fleet-status-vectors-v1.5` | `8c1e9ca1d2b945c5e558780f4ab25d6f25a1f479` | `fleet.status` |
-| `fleet-status-v1`, `response.last-turn-*.json` | prefrontal, on its branch for the next version | none yet | shared on 26 December 2026 | `fleet.status` of a Fonso whose last turn failed |
+| `fleet-status-v1`, those that have no tag | prefrontal 0.1.1 | none yet | `e4355ad1bd` | `fleet.status` with a failed turn, a waiting service, a failed start |
 | `held-for-module-v1` | prefrontal, on its branch for the next version | none yet | `bae85d4eb3` | `fleet.status` and `agent.details` of a Fonso that waits for a permission |
 | `fleet-two-call-v3` | prefrontal | `fleet-two-call-v3.2` | `f1504c96627c7226105fdb49f261cfdf26d00394` | `fleet.status` |
 | `agent-dnd-v1` | prefrontal | `agent-dnd-v1.5` | `a1bce574356ccc1f3f4e1708be38a43142536784` | `fleet.status` with holds |

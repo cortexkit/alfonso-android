@@ -242,7 +242,10 @@ private fun DiagnosticsAt(core: Core, activity: Activity, back: () -> Unit) {
 }
 
 /** What each service and app of CortexKit keeps and passes on. The app only opens it in the person's browser. */
-private const val PRIVACY = "https://cortexkit.io/privacy"
+internal const val PRIVACY = "https://cortexkit.io/privacy"
+
+/** What everybody agrees to who signs in. */
+internal const val TERMS = "https://cortexkit.io/terms"
 
 private fun firstPage(facts: AppFacts?, account: AccountFacts?, stored: Long?, settings: AppSettings) = SettingsFacts(
     AccountCard(facts?.accountAddress?.text, facts?.ownName, facts?.accountTrouble, account?.deletion), settings.look?.appearance ?: Appearance.System,
@@ -250,7 +253,7 @@ private fun firstPage(facts: AppFacts?, account: AccountFacts?, stored: Long?, s
     canDelete = account?.offersDeletion == true, version = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
 )
 
-private fun Activity.opensInBrowser(address: String) = try {
+internal fun Activity.opensInBrowser(address: String) = try {
     startActivity(Intent(Intent.ACTION_VIEW, address.toUri()))
 } catch (_: ActivityNotFoundException) {
     // A phone without any browser. There's nothing to open, and nothing that would help.

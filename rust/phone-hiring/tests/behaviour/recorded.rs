@@ -107,6 +107,7 @@ fn every_recorded_answer_to_a_hire_has_its_line() {
         "hire-paired-desktop",
         "hire-project-head",
         "hire-rootless-project-head",
+        "hire-rootless-project-hiree",
         "hire-supervised-resumed",
         "hire-workspace-head",
         "hire-workspace-head-under-supervisor",
@@ -147,6 +148,7 @@ fn every_recorded_answer_to_a_hire_has_its_line() {
             "hire-project-without-local-folders",
             "folder_not_on_this_computer",
         ),
+        ("hire-project-unknown", "project_unknown"),
         ("hire-proposal-not-open", "proposal_not_open"),
         ("hire-purpose-required", "purpose_required"),
         ("hire-purpose-too-long", "purpose_too_long"),
@@ -463,7 +465,7 @@ fn nothing_recorded_is_forgotten() {
         "persona-choices-before-hire",
         "persona-choices-paired-desktop",
     ];
-    assert_eq!(samples(APP).len(), 94);
+    assert_eq!(samples(APP).len(), 96);
     for (name, case) in samples(APP).iter().chain(&samples(PERSONA)) {
         let is_known = case["request"]["method"] == "agent.hire"
             || elsewhere.contains(&name.as_str())
@@ -488,6 +490,25 @@ fn the_recorded_personas_can_be_chosen() {
             persona.from, None,
             "nobody has to be told that it's from CortexKit"
         );
+    }
+}
+
+#[test]
+fn every_recorded_list_of_personas_is_read_whole() {
+    for name in [
+        "catalog",
+        "catalog-titles",
+        "default",
+        "local",
+        "private-versions",
+        "unready",
+        "without-agent",
+    ] {
+        let file = format!("agent-persona-v1/choices-{name}.json");
+        let answer = &samples(&file)["reply"];
+        let there = answer["result"]["choices"].as_array().expect("a list");
+        let personas = read_personas(&bytes(answer)).expect("a list");
+        assert_eq!(personas.len(), there.len(), "{name}");
     }
 }
 

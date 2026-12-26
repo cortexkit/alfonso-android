@@ -471,6 +471,8 @@
   {"key": "sign_in_passkey", "file": null, "iphone": null, "same": false, "why": "from our approved picture 2 of the first run"},
   {"key": "sign_in_email", "file": null, "iphone": null, "same": false, "why": "from our approved picture 2 of the first run"},
   {"key": "sign_in_new", "file": null, "iphone": null, "same": false, "why": "from our approved picture 2 of the first run"},
+  {"key": "sign_in_privacy", "file": "Alfonso/Settings/SettingsPage.swift", "iphone": "Privacy policy", "same": true},
+  {"key": "sign_in_terms", "file": "Alfonso/Settings/SettingsPage.swift", "iphone": "Terms", "same": true},
   {"key": "code_title", "file": null, "iphone": null, "same": false, "why": "from our approved picture 3 of the first run"},
   {"key": "code_text", "file": null, "iphone": null, "same": false, "why": "from our approved picture 3 of the first run"},
   {"key": "code_sign_in", "file": null, "iphone": null, "same": false, "why": "from our approved picture 3 of the first run"},
