@@ -3,6 +3,7 @@ package io.cortexkit.alfonso.money
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
@@ -29,6 +30,23 @@ class QuotasTest : ScreenTest() {
     @Test fun quotas() = looks("141-quotas", Display.all) { QuotasScreen(sample.ready, {}, {}) }
 
     @Test fun account() = looks("142-account", Display.all) { QuotasScreen(sample.withAccount(), {}, {}) }
+
+    @Test fun `a quota's own reason stands on card and sheet without broken sign-in or sign in again`() {
+        val reason = "Two keys are stored for this provider. Keep one of them."
+        val row = sample.chatRow.copy(age = Age.NoReading(WhyNoReading.Says(reason)), limits = emptyList())
+        screen({ QuotasScreen(sample.withAccount(sample.detail.copy(row = row, readAt = null, resets = null)), {}, {}) }) {
+            onAllNodesWithText(reason, substring = true)[0].assertExists()
+            onNodeWithText("the sign-in is broken", substring = true).assertDoesNotExist()
+            onNodeWithText("Sign in again", substring = true).assertDoesNotExist()
+        }
+        val card = sample.ready.list.cards.first { it.accounts.any { account -> account.key == sample.chat } }.copy(accounts = listOf(row))
+        val list = sample.ready.list.copy(cards = listOf(card))
+        screen({ QuotasScreen(sample.ready.copy(list = list, open = null), {}, {}) }) {
+            onAllNodesWithText(reason, substring = true)[0].assertExists()
+            onNodeWithText("the sign-in is broken", substring = true).assertDoesNotExist()
+            onNodeWithText("Sign in again", substring = true).assertDoesNotExist()
+        }
+    }
 
     @Test fun listStates() {
         for ((key, state) in listOf("reading" to PageState.Loading, "unreadable" to PageState.NotRead, "older" to PageState.NotOffered(listOf(studio)), "empty" to PageState.Nothing)) {
