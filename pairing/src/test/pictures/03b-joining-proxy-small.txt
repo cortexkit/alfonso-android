@@ -1,0 +1,8 @@
+heading “Joining your account…”  22,60 244x30
+    22,60 244x30 Joining your account…
+text “The proxy that’s set for this phone’s network can’t be used. Check it in Android’s settings, or use another network.”  22,104 276x92
+    22,104 276x92 in 4 lines The proxy that’s set for this phone’s network can’t be used. Check it in Android’s settings, or use another network.
+button “Try again”  16,462 288x52
+    126.3,477.7 67.3x21 Try again
+button “Cancel”  16,524 288x52
+    135.3,539.7 49.3x21 Cancel
