@@ -15,6 +15,7 @@ import io.cortexkit.alfonso.navigation.Navigator
 import io.cortexkit.alfonso.navigation.Pane
 import io.cortexkit.alfonso.ui.Moments
 import io.cortexkit.alfonso.ui.Typefaces
+import io.cortexkit.alfonso.ui.WindowLayout
 import io.cortexkit.alfonso.ui.things.facesOf
 import io.cortexkit.alfonso.voice.RecordingEnd
 import io.cortexkit.alfonso.writing.Writings
@@ -67,7 +68,10 @@ internal class Screens(private val application: AlfonsoApplication, private val 
 
     /** A finger moves the board aside, and the chat comes into sight. It's opened then, so that something stands there when the finger lets go. */
     val nearsChat = MutableStateFlow(false)
+    private val layout = MutableStateFlow<WindowLayout?>(null)
     private var hasActivity = false
+
+    fun laysOut(window: WindowLayout) { layout.value = window }
 
     /** The words in all fields for messages. */
     val writings = Writings.of(application, core, application.exchange, worker)
@@ -89,6 +93,7 @@ internal class Screens(private val application: AlfonsoApplication, private val 
             launch {
                 val before = core.before.filterNotNull().first()
                 navigator.goesOn(before.screen?.page, core.timeOfDay(), before.endedItself)
+                layout.filterNotNull().collect { navigator.laysOut(it is WindowLayout.Desk) }
             }
             launch { combine(navigator.where, core.pages.home, nearsChat) { where, home, nears -> (if (nears && where.pane == Pane.Board) where.copy(pane = Pane.Chat) else where) to home?.facts?.chosen }.distinctUntilChanged().collect { (where, fonso) -> open.follows(where, fonso) } }
             // Below the page of a call nobody can open a page, so this one comes from outside, such as a tapped alert, and has to be seen.

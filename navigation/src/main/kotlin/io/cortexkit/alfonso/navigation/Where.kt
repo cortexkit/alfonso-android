@@ -35,18 +35,22 @@ import io.cortexkit.alfonso.bridge.setup.Place
  *   again, because often more than one thing waits there. Null when no page was opened from the bell.
  * @property notices why the bell begins at its notices. It stays as long as the bell [is there][hasBell], so that whoever comes back to the bell finds
  *   what they had open. Null when the bell was opened by its own button.
+ * @property isAll the desk's list of all Fonsos is open instead of the chosen Fonso. The phone still shows [pane].
  */
 data class Where(
     val pane: Pane = Pane.Board, val above: List<Destination> = emptyList(), val sheet: Sheet? = null, val underBell: Int? = null, val notices: AtNotices? = null,
+    val isAll: Boolean = false,
 ) {
     /** The bell is open, or "back" leads to it again from a page that was opened from it. */
     val hasBell: Boolean get() = sheet == Sheet.Bell || underBell != null
 
     /** Where "back" leads, also for the preview while a finger drags. Null when it leads out of the app. */
-    fun back(): Where? = when {
+    fun back(isDesk: Boolean = false): Where? = when {
         sheet != null -> copy(sheet = null)
         underBell == above.lastIndex && above.isNotEmpty() -> copy(above = above.dropLast(1), sheet = Sheet.Bell, underBell = null)
         above.isNotEmpty() -> copy(above = above.dropLast(1))
+        isDesk && !isAll && pane == Pane.Details -> copy(pane = Pane.Chat)
+        isDesk -> if (isAll) null else copy(isAll = true)
         pane != Pane.Board -> copy(pane = Pane.Board)
         else -> null
     }

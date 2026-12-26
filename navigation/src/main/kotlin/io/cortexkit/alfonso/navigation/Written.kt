@@ -66,7 +66,8 @@ private val OpenDocument.canBeKept
 internal data class Written(val at: Long, val where: Where, val used: List<String>) {
     fun write(): String = buildList {
         val above = where.above.kept()
-        add(listOf(at.toString(), where.pane.name, where.sheet?.name, where.underBell?.takeIf { it < above.size || above.size == where.above.size }?.toString()))
+        val underBell = where.underBell?.takeIf { it < above.size || above.size == where.above.size }
+        add(listOf(at.toString(), where.pane.name, where.sheet?.name, underBell?.toString(), where.isAll.toString()))
         add(used)
         above.forEach { add(parts(it)) }
     }.joinToString("\n") { line -> line.joinToString("\t", transform = ::sealed) }
@@ -76,9 +77,10 @@ internal data class Written(val at: Long, val where: Where, val used: List<Strin
         fun read(text: String): Written? = try {
             val lines = text.split("\n").map { line -> if (line.isEmpty()) emptyList() else line.split("\t").map(::unsealed) }
             val (at, pane, sheet, underBell) = lines[0]
+            val isAll = lines[0].getOrNull(4)?.toBooleanStrict() ?: false
             Written(
                 at!!.toLong(),
-                Where(Pane.valueOf(pane!!), lines.drop(2).map(::destination), sheet?.let(Sheet::valueOf), underBell?.toInt()),
+                Where(Pane.valueOf(pane!!), lines.drop(2).map(::destination), sheet?.let(Sheet::valueOf), underBell?.toInt(), isAll = isAll),
                 lines[1].map { it!! },
             )
         } catch (_: RuntimeException) {

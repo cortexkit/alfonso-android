@@ -32,6 +32,7 @@ class Navigator(private val choose: (FonsoId) -> Unit) {
 
     /** Whether a page was opened since the start. Then the page from before the start comes too late. */
     private var hasMoved = false
+    private var desk: Boolean? = null
 
     /** How many alerts have led to the notices, see [AtNotices.visit]. */
     private var visits = 0
@@ -42,6 +43,19 @@ class Navigator(private val choose: (FonsoId) -> Unit) {
 
     /** One of the three pages of the home page. Everything above it closes. */
     fun show(pane: Pane) = goes(Where(pane))
+
+    /** The desk's home, without forgetting which page of the Fonso the phone showed. */
+    fun showAll() {
+        messageNow.value = null
+        goes(Where(pane = where.value.pane, isAll = true))
+    }
+
+    /** Called after restoring the previous place. Resizing changes back, not which page is open. */
+    fun laysOut(isDesk: Boolean) {
+        val isFirst = desk == null
+        desk = isDesk
+        if (isFirst && isDesk && !hasMoved) showAll()
+    }
 
     /** Opens the chosen Fonso's chat at the end, not at a message from a previous alert. */
     fun showChat(fonso: FonsoId) {
@@ -99,7 +113,7 @@ class Navigator(private val choose: (FonsoId) -> Unit) {
      * @return false when there's nothing to go back to. Then Android closes the app, with its own preview.
      */
     fun back(): Boolean {
-        val behind = where.value.back() ?: return false
+        val behind = where.value.back(desk == true) ?: return false
         goes(behind)
         return true
     }
@@ -196,7 +210,7 @@ class Navigator(private val choose: (FonsoId) -> Unit) {
     fun startsOver() {
         waiting = null
         messageNow.value = null
-        whereNow.value = Where()
+        whereNow.value = Where(isAll = desk == true)
     }
 
     private companion object {
