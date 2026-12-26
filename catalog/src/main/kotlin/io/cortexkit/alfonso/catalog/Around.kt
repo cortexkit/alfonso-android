@@ -31,6 +31,7 @@ import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.ui.things.fonso
 import io.cortexkit.alfonso.words.R
 import io.cortexkit.alfonso.words.Sentence
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -82,9 +83,9 @@ class Pictures {
         return now.filter { !all.getValue(it.digest).wasRead }
     }
 
-    internal suspend fun makes(waiting: List<PackagePicture>) {
+    internal suspend fun makes(waiting: List<PackagePicture>, away: CoroutineDispatcher = Dispatchers.Default) {
         for (one in waiting) {
-            val pixels = withContext(Dispatchers.Default) { pixels(one) }
+            val pixels = withContext(away) { pixels(one) }
             val its = all[one.digest] ?: continue
             its.pixels.value = pixels
             its.wasRead = true
