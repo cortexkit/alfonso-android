@@ -40,7 +40,7 @@ use phone_feature::{Removable, ServiceRules};
 use phone_link::{ComputerId, Event, Rank, ReadingId, Refusal, Thing, Wanted};
 use phone_permissions::{
     Ask, Asking, CallId, Came, Choice, Computer, End, Fonso, Permissions, PrepareId, Published,
-    QuestionId, SignEnd, SigningId, Taken, phone_signed,
+    QuestionId, SeenWentBack, SignEnd, SigningId, Taken, phone_signed,
 };
 use phone_views::{ComputerKey, Millis, Now};
 use serde::Deserialize;
@@ -110,6 +110,7 @@ pub(super) struct Allowed {
     /// The Fonsos or the computers may be called otherwise than the rules have heard.
     names_are_old: bool,
     computers: Vec<Computer>,
+    can_dismiss_went_back: Vec<ComputerKey>,
     fonsos: Vec<Fonso>,
     /// The page may be another one than the last that was made.
     is_old: bool,
@@ -141,6 +142,7 @@ impl Allowed {
             readings: HashMap::new(),
             names_are_old: true,
             computers: Vec::new(),
+            can_dismiss_went_back: Vec::new(),
             fonsos: Vec::new(),
             is_old: false,
             made: None,
@@ -416,6 +418,7 @@ impl Meeting {
         if open.is_none_or(|open| open.number != page) {
             return;
         }
+        let is_first = matches!(open.map(|open| &open.form), Some(PermissionsForm::Holders));
         self.allowed.may_differ();
         match input {
             OnPermissions::Look(form) => {
@@ -445,6 +448,16 @@ impl Meeting {
             OnPermissions::Sign(question) => self.signs_permissions(question, now),
             OnPermissions::Dismiss => self.allowed.rules.dismiss(),
             OnPermissions::PutAway(said) => self.allowed.rules.put_away(said),
+            OnPermissions::DismissWentBack(computer, noticed_at_ms) => {
+                if is_first
+                    && let Some(seen) = self
+                        .allowed
+                        .rules
+                        .dismiss_went_back(&computer, noticed_at_ms)
+                {
+                    self.facts.push(Fact::SeenWentBack(seen));
+                }
+            }
         }
     }
 
@@ -631,6 +644,23 @@ impl Meeting {
             && let Some(id) = self.find(computer).map(|its| its.id)
         {
             self.tell(Event::MustRead(id, Thing::Permissions), now);
+        }
+    }
+
+    pub fn permissions_went_back_seen(&mut self, seen: &SeenWentBack, answered: bool, now: Now) {
+        if let Some(ask) = self.allowed.rules.went_back_seen_ended(seen, answered) {
+            self.waits_for_a_list(ask, now);
+        }
+        self.allowed.may_differ();
+        self.settle(now);
+    }
+
+    pub fn offers_went_back_seen(&mut self, computers: Vec<ComputerKey>) {
+        if self.allowed.can_dismiss_went_back != computers {
+            if self.allowed.rules.can_dismiss_went_back(&computers) {
+                self.allowed.may_differ();
+            }
+            self.allowed.can_dismiss_went_back = computers;
         }
     }
 
@@ -852,6 +882,9 @@ impl Meeting {
         if allowed.computers != computers {
             allowed.computers.clone_from(&computers);
             allowed.rules.set_computers(computers);
+            let _ = allowed
+                .rules
+                .can_dismiss_went_back(&allowed.can_dismiss_went_back);
             allowed.may_differ();
         }
         if allowed.fonsos != fonsos {

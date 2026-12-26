@@ -7,11 +7,12 @@
 use std::{borrow::Cow, sync::Arc};
 
 use phone_merge::Millis;
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize};
+use serde_json::value::RawValue;
 
 use crate::{
     CLIENT_FEATURES, limits,
-    list::{Carried, HeldModule},
+    list::{Carried, HeldModule, WentBack},
 };
 
 /// The format of the bytes. Another one is no list.
@@ -28,6 +29,17 @@ struct Kept<'a> {
     checked_at: Millis,
     version: Option<Arc<str>>,
     modules: Vec<HeldModule>,
+    #[serde(
+        default,
+        deserialize_with = "read_notice",
+        skip_serializing_if = "Option::is_none"
+    )]
+    went_back: Option<WentBack>,
+}
+
+fn read_notice<'de, D: Deserializer<'de>>(from: D) -> Result<Option<WentBack>, D::Error> {
+    let raw = Option::<&RawValue>::deserialize(from)?;
+    Ok(raw.and_then(WentBack::read))
 }
 
 /// Only the first member, which every format has.
@@ -42,6 +54,7 @@ pub(crate) fn write(
     checked_at: Millis,
     version: Option<&Arc<str>>,
     modules: &[HeldModule],
+    went_back: Option<WentBack>,
 ) -> Vec<u8> {
     let mut is_whole = true;
     let modules = (modules.iter())
@@ -81,6 +94,7 @@ pub(crate) fn write(
         checked_at,
         version: version.filter(|_| is_whole).cloned(),
         modules,
+        went_back,
     };
     serde_json::to_vec(&kept).unwrap_or_default()
 }
@@ -89,6 +103,7 @@ pub(crate) struct Restored {
     pub checked_at: Millis,
     pub version: Option<Arc<str>>,
     pub modules: Vec<HeldModule>,
+    pub went_back: Option<WentBack>,
 }
 
 /// `None` if there's no list in it that this version of the app can read.
@@ -112,5 +127,6 @@ pub(crate) fn read(bytes: &[u8]) -> Option<Restored> {
         checked_at: kept.checked_at,
         version: kept.version.filter(|_| is_same),
         modules: kept.modules,
+        went_back: kept.went_back,
     })
 }

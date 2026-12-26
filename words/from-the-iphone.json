@@ -5063,6 +5063,8 @@
   {"key": "perm_title", "file": "Alfonso/Permissions/PermissionsScreen.swift", "iphone": "Permissions", "same": true},
   {"key": "perm_intro", "file": null, "iphone": null, "same": false, "why": "from our approved picture 44"},
   {"key": "perm_intro_checked", "file": null, "iphone": null, "same": false, "why": "from our approved picture 44"},
+  {"key": "perm_went_back", "file": null, "iphone": null, "same": false, "why": "the iPhone will add this sentence"},
+  {"key": "perm_went_back_dismiss", "file": null, "iphone": null, "same": false, "why": "the iPhone will add this button"},
   {"key": "perm_search", "file": "Alfonso/Permissions/PermissionsScreen.swift", "iphone": "Search permissions", "same": true},
   {"key": "perm_heading_fonsos", "file": "Alfonso/Permissions/PermissionsScreen.swift", "iphone": "Fonsos", "same": true},
   {"key": "perm_heading_other", "file": "Alfonso/Permissions/PermissionsScreen.swift", "iphone": "Other", "same": true},

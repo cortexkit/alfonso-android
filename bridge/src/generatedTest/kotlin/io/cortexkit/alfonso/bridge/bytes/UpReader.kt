@@ -2536,6 +2536,7 @@ internal class UpReader {
         FlatOnPermissionsVariant.Sign -> OnPermissions.Sign(question = QuestionIdOfPermissions(from.question()))
         FlatOnPermissionsVariant.Dismiss -> OnPermissions.Dismiss
         FlatOnPermissionsVariant.PutAway -> OnPermissions.PutAway(said = from.said())
+        FlatOnPermissionsVariant.DismissWentBack -> OnPermissions.DismissWentBack(computer = ComputerKey(from.computer()), number = from.number())
         else -> throw BadBytes("OnPermissions $variant")
     }
 

@@ -4421,6 +4421,14 @@ internal class UpWriter(to: FlatBufferBuilder) : Writing(to) {
             FlatOnPermissions.addSaid(to, from.said)
             FlatOnPermissions.endOnPermissions(to)
         }
+        is OnPermissions.DismissWentBack -> {
+            val computer = text(from.computer.text)
+            FlatOnPermissions.startOnPermissions(to)
+            FlatOnPermissions.addVariant(to, FlatOnPermissionsVariant.DismissWentBack)
+            FlatOnPermissions.addComputer(to, computer)
+            FlatOnPermissions.addNumber(to, from.number)
+            FlatOnPermissions.endOnPermissions(to)
+        }
     }
 
     fun onDetails(from: OnDetails): Int = when (from) {

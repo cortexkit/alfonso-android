@@ -19023,6 +19023,7 @@ pub(crate) fn in_permissions_page<'a>(
         checked_at: its_checked_at,
         notes: its_notes,
         said: its_said,
+        went_back: its_went_back,
     } = from;
     let args = flat::InPermissionsPageArgs {
         holders: if its_holders.is_empty() {
@@ -19046,6 +19047,13 @@ pub(crate) fn in_permissions_page<'a>(
         } else {
             Some(vector(to, its_said.iter(), |to, it| {
                 in_permissions_said(to, it)
+            }))
+        },
+        went_back: if its_went_back.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_went_back.iter(), |to, it| {
+                in_permissions_went_back_notice(to, it)
             }))
         },
     };
@@ -19248,6 +19256,25 @@ pub(crate) fn in_permissions_said<'a>(
         message: Some(to.create_string(its_message.as_str())),
     };
     flat::InPermissionsSaid::create(to, &args)
+}
+
+pub(crate) fn in_permissions_went_back_notice<'a>(
+    to: &mut To<'a>,
+    from: &phone_permissions::WentBackNotice,
+) -> WIPOffset<flat::InPermissionsWentBackNotice<'a>> {
+    let phone_permissions::WentBackNotice {
+        computer: its_computer,
+        to_ms: its_to_ms,
+        noticed_at_ms: its_noticed_at_ms,
+        can_dismiss: its_can_dismiss,
+    } = from;
+    let args = flat::InPermissionsWentBackNoticeArgs {
+        computer: Some(in_permissions_computer_name(to, (&**its_computer))),
+        to_ms: *its_to_ms,
+        noticed_at_ms: *its_noticed_at_ms,
+        can_dismiss: *its_can_dismiss,
+    };
+    flat::InPermissionsWentBackNotice::create(to, &args)
 }
 
 pub(crate) fn in_permissions_holder_page<'a>(

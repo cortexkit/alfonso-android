@@ -5455,6 +5455,8 @@
     <string name="perm_title">Permissions</string>
     <string name="perm_intro">What your Fonsos may do without asking you.</string>
     <string name="perm_intro_checked">What your Fonsos may do without asking you. %1$s.</string>
+    <string name="perm_went_back">The permissions on %1$s were restored from %2$s. Some that you removed since then may be back.</string>
+    <string name="perm_went_back_dismiss">Dismiss</string>
     <string name="perm_search">Search permissions</string>
     <string name="perm_heading_fonsos">Fonsos</string>
     <string name="perm_heading_other">Other</string>

@@ -3074,6 +3074,10 @@ pub(crate) fn on_permissions(
         }
         flat::OnPermissionsVariant::Dismiss => phone_core::OnPermissions::Dismiss,
         flat::OnPermissionsVariant::PutAway => phone_core::OnPermissions::PutAway(from.said()),
+        flat::OnPermissionsVariant::DismissWentBack => phone_core::OnPermissions::DismissWentBack(
+            from.computer().ok_or(Malformed)?.into(),
+            from.number(),
+        ),
         _ => return Err(Malformed),
     })
 }

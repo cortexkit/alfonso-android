@@ -35,6 +35,7 @@ import io.cortexkit.alfonso.bridge.permissions.SignedChange
 import io.cortexkit.alfonso.bridge.permissions.SignedState
 import io.cortexkit.alfonso.bridge.permissions.StoppedBy
 import io.cortexkit.alfonso.bridge.permissions.Waiting
+import io.cortexkit.alfonso.bridge.permissions.WentBackNotice
 import io.cortexkit.alfonso.bridge.permissions.WhichComputer
 import io.cortexkit.alfonso.bridge.permissions.WhyLeftOut
 import io.cortexkit.alfonso.bridge.ComputerName as PairedName
@@ -89,6 +90,11 @@ object PermissionWords {
     /** What the page is about, and how old it is: "What your Fonsos may do without asking you. Checked just now." */
     fun intro(checkedAt: Long?, now: Long): Timed =
         checkedAt?.let { checked(it, now) }?.let { Timed(say(R.string.perm_intro_checked, Filling.Words(it.words)), it.changesAt) } ?: say(R.string.perm_intro).always()
+
+    fun wentBack(notice: WentBackNotice, clock: Clock, now: Long): Timed {
+        val day = clock.date(notice.toMs, now, fullMonth = true)
+        return Timed(say(R.string.perm_went_back, paired(notice.computer).inside(), Filling.Time(day.text)), day.changesAt)
+    }
 
     /** What stands in place of an empty list: that nothing is allowed, if every computer has said so, or that it's being read. */
     fun empty(nothing: Boolean): Sentence = say(if (nothing) R.string.perm_nothing else R.string.perm_reading)

@@ -332,11 +332,12 @@ class Clock(val zone: ZoneId, private val locale: Locale, private val pattern: (
     }
 
     /** A day on either side of now, with the year if that is another one: "12 Jan", "12 Jan 2027". */
-    fun date(at: Long, now: Long): Written {
+    fun date(at: Long, now: Long, fullMonth: Boolean = false): Written {
         val year = dateOf(at).year
         val present = dateOf(now).year
         val changesAt = if (year < present) null else startOf(LocalDate.of(if (year > present) year else year + 1, 1, 1))
-        return Written(if (year == present) day(at) else write(at, "dMMMyyyy"), changesAt)
+        val month = if (fullMonth) "dMMMM" else "dMMM"
+        return Written(write(at, if (year == present) month else "${month}yyyy"), changesAt)
     }
 
     /** A moment at the beginning of a line: "Today at 18:00", "Tomorrow at 07:30", "Yesterday at 22:41", "27 Dec at 09:00". */

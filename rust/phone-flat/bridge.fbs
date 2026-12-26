@@ -7337,6 +7337,7 @@ enum OnPermissionsVariant : ubyte {
   Sign,
   Dismiss,
   PutAway,
+  DismissWentBack,
 }
 
 enum OnDetailsVariant : ubyte {
@@ -12438,6 +12439,7 @@ table InPermissionsPage {
   checked_at: long = null;
   notes: [InPermissionsNote];
   said: [InPermissionsSaid];
+  went_back: [InPermissionsWentBackNotice];
 }
 
 table InPermissionsHolderRow {
@@ -12479,6 +12481,13 @@ table InPermissionsSaid {
   computer: InPermissionsComputerName (required);
   subject: string (required);
   message: string (required);
+}
+
+table InPermissionsWentBackNotice {
+  computer: InPermissionsComputerName (required);
+  to_ms: long;
+  noticed_at_ms: long;
+  can_dismiss: bool;
 }
 
 table InPermissionsHolderPage {
@@ -19130,6 +19139,7 @@ table OnPermissions {
   question: ulong;
   confirm_computer: string;
   said: ulong;
+  number: long;
 }
 
 table OnDetails {

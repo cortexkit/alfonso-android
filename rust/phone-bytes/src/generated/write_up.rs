@@ -1643,6 +1643,11 @@ pub(crate) fn on_permissions<'a>(
             args.variant = flat::OnPermissionsVariant::PutAway;
             args.said = *its_said;
         }
+        phone_core::OnPermissions::DismissWentBack(its_computer, its_number) => {
+            args.variant = flat::OnPermissionsVariant::DismissWentBack;
+            args.computer = Some(to.create_string(its_computer.as_str()));
+            args.number = *its_number;
+        }
     }
     flat::OnPermissions::create(to, &args)
 }

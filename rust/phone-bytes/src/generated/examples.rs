@@ -30716,6 +30716,7 @@ pub(crate) fn make_in_permissions_page(random: &mut Random) -> phone_permissions
         checked_at: random.maybe(|random| random.number()),
         notes: random.some(|random| make_in_permissions_note(random)),
         said: random.some(|random| make_in_permissions_said(random)),
+        went_back: random.some(|random| make_in_permissions_went_back_notice(random)),
     }
 }
 
@@ -30726,6 +30727,7 @@ pub(crate) fn text_in_permissions_page(out: &mut String, from: &phone_permission
         checked_at: its_checked_at,
         notes: its_notes,
         said: its_said,
+        went_back: its_went_back,
     } = from;
     out.push_str("Page(..)");
 }
@@ -30966,6 +30968,30 @@ pub(crate) fn text_in_permissions_their_words(
     from: &phone_permissions::TheirWords,
 ) {
     out.push_str("TheirWords(..)");
+}
+
+pub(crate) fn make_in_permissions_went_back_notice(
+    random: &mut Random,
+) -> phone_permissions::WentBackNotice {
+    phone_permissions::WentBackNotice {
+        computer: (make_in_permissions_computer_name(random)).into(),
+        to_ms: random.number(),
+        noticed_at_ms: random.number(),
+        can_dismiss: random.yes(),
+    }
+}
+
+pub(crate) fn text_in_permissions_went_back_notice(
+    out: &mut String,
+    from: &phone_permissions::WentBackNotice,
+) {
+    let phone_permissions::WentBackNotice {
+        computer: its_computer,
+        to_ms: its_to_ms,
+        noticed_at_ms: its_noticed_at_ms,
+        can_dismiss: its_can_dismiss,
+    } = from;
+    out.push_str("WentBackNotice(..)");
 }
 
 pub(crate) fn make_in_permissions_holder_page(
@@ -75958,7 +75984,7 @@ pub(crate) fn text_on_search(out: &mut String, from: &phone_core::OnSearch) {
 }
 
 pub(crate) fn make_on_permissions(random: &mut Random) -> phone_core::OnPermissions {
-    match random.variant("phone_core::OnPermissions", 9) {
+    match random.variant("phone_core::OnPermissions", 10) {
         0 => phone_core::OnPermissions::Look(make_permissions_form(random)),
         1 => phone_core::OnPermissions::Press(make_in_permissions_row_key(random)),
         2 => phone_core::OnPermissions::PressConfirm(
@@ -75976,7 +76002,8 @@ pub(crate) fn make_on_permissions(random: &mut Random) -> phone_core::OnPermissi
         ),
         6 => phone_core::OnPermissions::Sign(make_in_permissions_question_id(random)),
         7 => phone_core::OnPermissions::Dismiss,
-        _ => phone_core::OnPermissions::PutAway((random.number() as u64)),
+        8 => phone_core::OnPermissions::PutAway((random.number() as u64)),
+        _ => phone_core::OnPermissions::DismissWentBack(make_computer_key(random), random.number()),
     }
 }
 
@@ -76008,6 +76035,9 @@ pub(crate) fn text_on_permissions(out: &mut String, from: &phone_core::OnPermiss
         }
         phone_core::OnPermissions::PutAway(its_said) => {
             out.push_str("PutAway(..)");
+        }
+        phone_core::OnPermissions::DismissWentBack(its_computer, its_number) => {
+            out.push_str("DismissWentBack(..)");
         }
     }
 }

@@ -1963,6 +1963,7 @@ import io.cortexkit.alfonso.bridge.flat.InPermissionsSheetState as FlatInPermiss
 import io.cortexkit.alfonso.bridge.flat.InPermissionsSheetStateVariant as FlatInPermissionsSheetStateVariant
 import io.cortexkit.alfonso.bridge.flat.InPermissionsStoppedBy as FlatInPermissionsStoppedBy
 import io.cortexkit.alfonso.bridge.flat.InPermissionsStoppedByVariant as FlatInPermissionsStoppedByVariant
+import io.cortexkit.alfonso.bridge.flat.InPermissionsWentBackNotice as FlatInPermissionsWentBackNotice
 import io.cortexkit.alfonso.bridge.flat.InPermissionsWhichComputer as FlatInPermissionsWhichComputer
 import io.cortexkit.alfonso.bridge.flat.InPermissionsWhyLeftOut as FlatInPermissionsWhyLeftOut
 import io.cortexkit.alfonso.bridge.flat.InPermissionsWhyLeftOutVariant as FlatInPermissionsWhyLeftOutVariant
@@ -3056,6 +3057,7 @@ import io.cortexkit.alfonso.bridge.permissions.Sheet as SheetOfPermissions
 import io.cortexkit.alfonso.bridge.permissions.SheetPart as SheetPartOfPermissions
 import io.cortexkit.alfonso.bridge.permissions.SheetState as SheetStateOfPermissions
 import io.cortexkit.alfonso.bridge.permissions.StoppedBy as StoppedByOfPermissions
+import io.cortexkit.alfonso.bridge.permissions.WentBackNotice as WentBackNoticeOfPermissions
 import io.cortexkit.alfonso.bridge.permissions.WhichComputer as WhichComputerOfPermissions
 import io.cortexkit.alfonso.bridge.permissions.WhyLeftOut as WhyLeftOutOfPermissions
 import io.cortexkit.alfonso.bridge.profile.Known as KnownOfProfile
@@ -16647,12 +16649,14 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         val holders = places(from.holders) { inPermissionsHolderRow(it) }
         val notes = places(from.notes) { inPermissionsNote(it) }
         val said = places(from.said) { inPermissionsSaid(it) }
+        val wentBack = places(from.wentBack) { inPermissionsWentBackNotice(it) }
         FlatInPermissionsPage.startInPermissionsPage(to)
         FlatInPermissionsPage.addHolders(to, holders)
         FlatInPermissionsPage.addNothing(to, from.nothing)
         from.checkedAt?.let { present { FlatInPermissionsPage.addCheckedAt(to, it) } }
         FlatInPermissionsPage.addNotes(to, notes)
         FlatInPermissionsPage.addSaid(to, said)
+        FlatInPermissionsPage.addWentBack(to, wentBack)
         return FlatInPermissionsPage.endInPermissionsPage(to)
     }
 
@@ -16832,6 +16836,16 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         FlatInPermissionsSaid.addSubject(to, subject)
         FlatInPermissionsSaid.addMessage(to, message)
         return FlatInPermissionsSaid.endInPermissionsSaid(to)
+    }
+
+    fun inPermissionsWentBackNotice(from: WentBackNoticeOfPermissions): Int {
+        val computer = inPermissionsComputerName(from.computer)
+        FlatInPermissionsWentBackNotice.startInPermissionsWentBackNotice(to)
+        FlatInPermissionsWentBackNotice.addComputer(to, computer)
+        FlatInPermissionsWentBackNotice.addToMs(to, from.toMs)
+        FlatInPermissionsWentBackNotice.addNoticedAtMs(to, from.noticedAtMs)
+        FlatInPermissionsWentBackNotice.addCanDismiss(to, from.canDismiss)
+        return FlatInPermissionsWentBackNotice.endInPermissionsWentBackNotice(to)
     }
 
     fun inPermissionsHolderPage(from: HolderPageOfPermissions): Int {
