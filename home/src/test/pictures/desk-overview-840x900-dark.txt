@@ -27,12 +27,10 @@ button “Filter Fonsos”  772,42 48x44
 button “Harbour, Idle · active 10m ago, 2 waiting for you, Both drafts of the walk are ready. You choose which one goes to print.”  92,96 358x136
     157,110 59x21 Harbour
     170,131 129.3x19.3 Idle · active 10m ago
-    325.3,121.3 99.7x18 2 waiting for you
     108,158.3 326x46.3 in 2 lines Both drafts of the walk are ready. You choose which one goes to print.
 button “Tally, Working, 1 waiting for you, Comparing the printer’s two prices with last year’s bill.”  462,96 358x136
     527,110 34.3x21 Tally
     540,131 53x19.3 Working
-    697.3,121.3 97.7x18 1 waiting for you
     478,158.3 326x46.3 in 2 lines Comparing the printer’s two prices with last year’s bill.
 button “Juniper, Working, The map is drawn. I’m checking the walking times now.”  92,244 358x136
     157,258 55x21 Juniper

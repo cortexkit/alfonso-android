@@ -46,12 +46,15 @@ import io.cortexkit.alfonso.bridge.DockFilter
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.HomeRow
 import io.cortexkit.alfonso.bridge.Mood
+import io.cortexkit.alfonso.bridge.NeedsKey
 import io.cortexkit.alfonso.bridge.NeedsRow
 import io.cortexkit.alfonso.bridge.Standing
 import io.cortexkit.alfonso.ui.BarGroup
 import io.cortexkit.alfonso.ui.Chips
 import io.cortexkit.alfonso.ui.DeskTile
 import io.cortexkit.alfonso.ui.Dotted
+import io.cortexkit.alfonso.ui.Face
+import io.cortexkit.alfonso.ui.FaceSize
 import io.cortexkit.alfonso.ui.GroupButton
 import io.cortexkit.alfonso.ui.Letters
 import io.cortexkit.alfonso.ui.Paragraph
@@ -60,6 +63,7 @@ import io.cortexkit.alfonso.ui.Section
 import io.cortexkit.alfonso.ui.Sign
 import io.cortexkit.alfonso.ui.Tone
 import io.cortexkit.alfonso.ui.WindowLayout
+import io.cortexkit.alfonso.ui.WAIT_CARD_MARGIN
 import io.cortexkit.alfonso.ui.colors
 import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.plus
@@ -68,6 +72,7 @@ import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.ui.things.shown
 import io.cortexkit.alfonso.ui.things.WaitsCard
 import io.cortexkit.alfonso.ui.timed
+import io.cortexkit.alfonso.words.BellWords
 import io.cortexkit.alfonso.words.HomeWords
 import io.cortexkit.alfonso.words.Line
 import io.cortexkit.alfonso.words.R
@@ -91,6 +96,28 @@ internal fun List<HomeRow>.shownInGrid(filter: GridFilter, query: String): List<
 }
 
 internal fun List<NeedsRow>.forGrid(fonsos: Set<FonsoId>): List<NeedsRow> = filter { it.fonso?.fonso?.let(fonsos::contains) == true }
+
+internal data class WaitingCard(val row: NeedsRow, val groupSize: Int = 0)
+
+/** Bell rows already come in order, with consecutive questions from the same Fonso. */
+internal fun List<NeedsRow>.withQuestionHeadings(): List<WaitingCard> = buildList(size) {
+    var at = 0
+    while (at < this@withQuestionHeadings.size) {
+        val first = this@withQuestionHeadings[at++]
+        if (first.key !is NeedsKey.Question) {
+            add(WaitingCard(first))
+            continue
+        }
+        val rest = at
+        while (at < this@withQuestionHeadings.size) {
+            val next = this@withQuestionHeadings[at]
+            if (next.key !is NeedsKey.Question || next.fonso?.fonso != first.fonso?.fonso) break
+            at++
+        }
+        add(WaitingCard(first, 1 + at - rest))
+        for (index in rest until at) add(WaitingCard(this@withQuestionHeadings[index]))
+    }
+}
 
 @Stable
 class AllFonsosPlace internal constructor(internal val list: LazyGridState, query: String = "", filter: GridFilter = GridFilter.All, searches: Boolean = false) {
@@ -135,15 +162,38 @@ private fun GridChips(place: AllFonsosPlace, counts: Map<GridFilter, Int>) {
 private fun FonsoTile(row: HomeRow, pick: () -> Unit) {
     val stands = timed { HomeWords.standing(row, it) }
     val summary = (row.standing as? Standing.Held)?.says?.let { Line.Own(it) } ?: HomeWords.speech(row.speech)
-    val waiting = HomeWords.badge(row.badge)?.takeIf { row.badge.waiting > 0L }
-    DeskTile(say(fonsoName(row.name)), row.face.shown(), stands, row.standing.dot, say(summary), waiting?.let { say(it) }, pick)
+    val waiting = HomeWords.badge(row.badge)?.takeIf { row.badge.waiting > 0L }?.let {
+        say(HomeWords.deskWaiting(row.badge.waiting)).saidAs(say(it))
+    }
+    DeskTile(say(fonsoName(row.name)), row.face.shown(), stands, row.standing.dot, say(summary), waiting, pick)
 }
 
 @Composable
 private fun WaitingHeading(count: Int) = Section(say(R.string.desk_needs_you), count.toLong(), tone = Tone.Soft)
 
 @Composable
+private fun WaitingCard(one: WaitingCard, inGrid: Boolean, open: (NeedsRow) -> Unit) {
+    Column {
+        if (one.groupSize > 0) {
+            val sides = if (inGrid) 2.dp else 18.dp
+            Row(
+                Modifier.padding(start = sides, end = sides, top = 3.dp, bottom = 7.dp).semantics(mergeDescendants = true) { heading() },
+                Arrangement.spacedBy(7.dp), Alignment.CenterVertically,
+            ) {
+                Row(Modifier.weight(1f, fill = false), Arrangement.spacedBy(9.dp), Alignment.CenterVertically) {
+                    one.row.fonso?.let { Face(it.face.shown(), FaceSize.Small) }
+                    Paragraph(say(BellWords.group(one.row)), Letters.Title)
+                }
+                Paragraph(own(one.groupSize.toString()), Letters.Meta, Tone.Faint)
+            }
+        }
+        WaitsCard(one.row, margin = if (inGrid) PaddingValues(0.dp) else WAIT_CARD_MARGIN) { open(one.row) }
+    }
+}
+
+@Composable
 private fun WaitingColumn(rows: List<NeedsRow>, open: (NeedsRow) -> Unit) {
+    val cards = remember(rows) { rows.withQuestionHeadings() }
     Box(Modifier.width(1.dp).fillMaxHeight().background(colors.hairline))
     LazyColumn(
         Modifier.width(319.dp).fillMaxHeight().background(lerp(colors.paper, colors.chosen, 0.35f))
@@ -151,7 +201,7 @@ private fun WaitingColumn(rows: List<NeedsRow>, open: (NeedsRow) -> Unit) {
         contentPadding = PaddingValues(top = 6.dp, bottom = 12.dp),
     ) {
         item("needs") { WaitingHeading(rows.size) }
-        items(rows, key = { "needs ${it.key}" }) { row -> WaitsCard(row) { open(row) } }
+        items(cards, key = { "needs ${it.row.key}" }) { WaitingCard(it, inGrid = false, open) }
     }
 }
 
@@ -176,6 +226,7 @@ fun AllFonsos(
     val folded = remember(active, rows, place.filter, desk.hasWaitingColumn) {
         if (desk.hasWaitingColumn || place.filter != GridFilter.NeedsYou) emptyList() else active.forGrid(rows.mapTo(HashSet()) { it.fonso })
     }
+    val narrowCards = remember(folded) { folded.withQuestionHeadings() }
     Row(Modifier.fillMaxSize()) {
         Column(Modifier.weight(1f).fillMaxHeight().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical))) {
             GridHeader(place, counts, home.facts.filter != DockFilter.Off, openFilter)
@@ -186,8 +237,8 @@ fun AllFonsos(
             ) {
                 if (folded.isNotEmpty()) {
                     item("needs", span = { GridItemSpan(maxLineSpan) }) { WaitingHeading(folded.size) }
-                    items(folded, key = { "needs ${it.key}" }, span = { GridItemSpan(maxLineSpan) }) { row ->
-                        WaitsCard(row) { openWaiting(row) }
+                    items(narrowCards, key = { "needs ${it.row.key}" }, span = { GridItemSpan(maxLineSpan) }) { card ->
+                        WaitingCard(card, inGrid = true, openWaiting)
                     }
                 }
                 items(rows, key = { "fonso ${it.fonso.text}" }) { row -> FonsoTile(row) { pick(row.fonso) } }

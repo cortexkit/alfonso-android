@@ -27,12 +27,10 @@ button “Filter Fonsos”  892,42 48x44
 button “Harbour, Idle · active 10m ago, 2 waiting for you, Both drafts of the walk are ready. You choose which one goes to print.”  92,96 418x136
     157,110 59x21 Harbour
     170,131 129.3x19.3 Idle · active 10m ago
-    385.3,121.3 99.7x18 2 waiting for you
     108,158.3 386x46.3 in 2 lines Both drafts of the walk are ready. You choose which one goes to print.
 button “Tally, Working, 1 waiting for you, Comparing the printer’s two prices with last year’s bill.”  522,96 418x136
     587,110 34.3x21 Tally
     600,131 53x19.3 Working
-    817.3,121.3 97.7x18 1 waiting for you
     538,158.3 386x46.3 in 2 lines Comparing the printer’s two prices with last year’s bill.
 button “Juniper, Working, The map is drawn. I’m checking the walking times now.”  92,244 418x136
     157,258 55x21 Juniper
@@ -65,10 +63,13 @@ button “Tally, Allow using the key for the printer’s website?, 12m”  977,8
     1028,93 26x18 Tally
     1028,116 222x46.3 in 2 lines Allow using the key for the printer’s website?
     1204,167.3 23x18 12m
-button “Which of the two drafts should be printed?, Blocking, 12m”  977,209.3 287x100.3
-    991,222.3 259x46.3 in 2 lines Which of the two drafts should be printed?
-    1000,276.7 52x18 Blocking
-    1204,276.7 23x18 12m
-button “May the ramp get its own picture?, 12m”  977,321.7 287x71.3
-    991,334.7 257.7x23.3 May the ramp get its own picture?
-    1204,363 23x18 12m
+heading “Harbour, 2”  979,212.3 113.7x32
+    1020,218 59x21 Harbour
+    1086,220.3 6.7x16 2
+button “Which of the two drafts should be printed?, Blocking, 12m”  977,251.3 287x100.3
+    991,264.3 259x46.3 in 2 lines Which of the two drafts should be printed?
+    1000,318.7 52x18 Blocking
+    1204,318.7 23x18 12m
+button “May the ramp get its own picture?, 12m”  977,363.7 287x71.3
+    991,376.7 257.7x23.3 May the ramp get its own picture?
+    1204,405 23x18 12m

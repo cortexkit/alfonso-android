@@ -24,37 +24,35 @@ one of several “Idle 4, Idle”, not chosen  438.3,47 62.3x34
     451.3,54.3 23x19.3 Idle
 button “Search Fonsos”  604,42 48x44
 button “Filter Fonsos”  652,42 48x44
-button “Harbour, Idle · active 10m ago, 2 waiting for you, Both drafts of the walk are ready. You choose which one goes to print.”  92,96 298x163.7
+button “Harbour, Idle · active 10m ago, 2 waiting for you, Both drafts of the walk are ready. You choose which one goes to print.”  92,96 298x145.7
     157,110 59x21 Harbour
-    170,131 75.3x37.3 in 2 lines Idle · active 10m ago
-    265.3,130.3 99.7x18 2 waiting for you
-    108,176.3 266x69.3 in 3 lines Both drafts of the walk are ready. You choose which one goes to print.
+    170,131 120.3x19.3 Idle · active 10m ago
+    108,158.3 266x69.3 in 3 lines Both drafts of the walk are ready. You choose which one goes to print.
 button “Tally, Working, 1 waiting for you, Comparing the printer’s two prices with last year’s bill.”  402,96 298x136
     467,110 34.3x21 Tally
     480,131 53x19.3 Working
-    577.3,121.3 97.7x18 1 waiting for you
     418,158.3 266x46.3 in 2 lines Comparing the printer’s two prices with last year’s bill.
-button “Juniper, Working, The map is drawn. I’m checking the walking times now.”  92,271.7 298x136
-    157,285.7 55x21 Juniper
-    170,306.7 53x19.3 Working
-    108,334 266x46.3 in 2 lines The map is drawn. I’m checking the walking times now.
-button “Ember, Working, Reading the tide tables of the last three summers.”  402,271.7 298x136
-    467,285.7 46.7x21 Ember
-    480,306.7 53x19.3 Working
-    418,334 266x46.3 in 2 lines Reading the tide tables of the last three summers.
-button “Moss, Idle · active 3m ago, I’m waiting for the printer’s answer.”  92,419.7 298x136
-    157,433.7 39.7x21 Moss
-    170,454.7 122.7x19.3 Idle · active 3m ago
-    108,482 266x46.3 in 2 lines I’m waiting for the printer’s answer.
-button “Wren, Idle · active now, The photos of the lighthouse are sorted. Fourteen are sharp enough for a poster.”  402,419.7 298x145.7
-    467,433.7 37.7x21 Wren
-    480,454.7 102x19.3 Idle · active now
-    418,482 266x69.3 in 3 lines The photos of the lighthouse are sorted. Fourteen are sharp enough for a poster.
-button “Plum, Idle · active now, The letter to the school is written.”  92,577.3 298x136
-    157,591.3 37.7x21 Plum
-    170,612.3 102x19.3 Idle · active now
-    108,639.7 257.3x23.3 The letter to the school is written.
-button “Fern, Idle · active now, Nothing to do at the moment.”  402,577.3 298x136
-    467,591.3 32.3x21 Fern
-    480,612.3 102x19.3 Idle · active now
-    418,639.7 224.3x23.3 Nothing to do at the moment.
+button “Juniper, Working, The map is drawn. I’m checking the walking times now.”  92,253.7 298x136
+    157,267.7 55x21 Juniper
+    170,288.7 53x19.3 Working
+    108,316 266x46.3 in 2 lines The map is drawn. I’m checking the walking times now.
+button “Ember, Working, Reading the tide tables of the last three summers.”  402,253.7 298x136
+    467,267.7 46.7x21 Ember
+    480,288.7 53x19.3 Working
+    418,316 266x46.3 in 2 lines Reading the tide tables of the last three summers.
+button “Moss, Idle · active 3m ago, I’m waiting for the printer’s answer.”  92,401.7 298x136
+    157,415.7 39.7x21 Moss
+    170,436.7 122.7x19.3 Idle · active 3m ago
+    108,464 266x46.3 in 2 lines I’m waiting for the printer’s answer.
+button “Wren, Idle · active now, The photos of the lighthouse are sorted. Fourteen are sharp enough for a poster.”  402,401.7 298x145.7
+    467,415.7 37.7x21 Wren
+    480,436.7 102x19.3 Idle · active now
+    418,464 266x69.3 in 3 lines The photos of the lighthouse are sorted. Fourteen are sharp enough for a poster.
+button “Plum, Idle · active now, The letter to the school is written.”  92,559.3 298x136
+    157,573.3 37.7x21 Plum
+    170,594.3 102x19.3 Idle · active now
+    108,621.7 257.3x23.3 The letter to the school is written.
+button “Fern, Idle · active now, Nothing to do at the moment.”  402,559.3 298x136
+    467,573.3 32.3x21 Fern
+    480,594.3 102x19.3 Idle · active now
+    418,621.7 224.3x23.3 Nothing to do at the moment.

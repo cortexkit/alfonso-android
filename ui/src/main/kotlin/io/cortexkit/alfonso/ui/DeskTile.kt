@@ -25,7 +25,9 @@ fun DeskTile(name: Words, face: FaceOf, state: Words?, dot: Stands, summary: Wor
     val look = LocalLook.current
     val interaction = remember { MutableInteractionSource() }
     val isHovered by interaction.collectIsHoveredAsState()
-    val putsBadgeBelow = LocalDensity.current.fontScale > 1.3f
+    val fontScale = LocalDensity.current.fontScale
+    val putsBadgeBelow = fontScale > 1.3f
+    val wrapsState = fontScale >= 1.8f
     Column(
         Modifier.fillMaxWidth().heightIn(min = 136.dp).cardBack(look, line = if (isHovered) colors.soft else colors.hairline)
             .hoverable(interaction).pressed(Press.Yes, 18.dp, onPress = opens).padding(horizontal = 16.dp, vertical = 14.dp),
@@ -36,12 +38,12 @@ fun DeskTile(name: Words, face: FaceOf, state: Words?, dot: Stands, summary: Wor
                 Text(name, TextLook.cardTitle, colors.ink)
                 if (state != null) Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
                     Dot(dot)
-                    Text(state, TextLook.state, colors.soft)
+                    Text(state, TextLook.state, colors.soft, Modifier.semantics { beginning = !wrapsState }, lines = if (wrapsState) Int.MAX_VALUE else 1)
                 }
             }
-            if (waiting != null && !putsBadgeBelow) Badge(waiting, Tone.Amber)
+            if (waiting != null && !putsBadgeBelow) BadgePill(waiting, Tone.Amber, spoken = waiting)
         }
-        if (waiting != null && putsBadgeBelow) Badge(waiting, Tone.Amber)
+        if (waiting != null && putsBadgeBelow) BadgePill(waiting, Tone.Amber, spoken = waiting)
         if (summary != null) Text(summary, TextLook.questionInList, colors.ink, Modifier.padding(top = 8.dp).semantics { beginning = true }, lines = 3)
     }
 }

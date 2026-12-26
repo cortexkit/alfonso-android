@@ -16,8 +16,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -82,6 +86,12 @@ class DeskTest : ScreenTest() {
         assertEquals(waiting.drop(1), waiting.forGrid(setOf(harbour.fonso)))
     }
 
+    @Test fun `only the first question of a Fonso names its group`() {
+        val cards = waiting.withQuestionHeadings()
+        assertEquals(waiting, cards.map { it.row })
+        assertEquals(listOf(0, 2, 0), cards.map { it.groupSize })
+    }
+
     @Test fun `the rail and cards choose the same Fonso`() {
         val picks = mutableListOf<FonsoId>()
         var chosen by mutableStateOf<FonsoId?>(null)
@@ -121,6 +131,21 @@ class DeskTest : ScreenTest() {
         "desk-needs", listOf(Display.Desk720, Display.Desk720Dark),
         before = { onNodeWithText("Needs you", substring = true).performClick() },
     ) { overview() }
+
+    @Test fun `the narrow waiting cards use the grid's edges and spacing`() {
+        screen({ overview() }, Display.Desk720) {
+            onNodeWithText("Needs you", substring = true).performClick()
+            onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading) and hasText("Harbour") and hasText("2")).assertExists()
+            val first = onNodeWithText("Allow using the key for the printer’s website?").fetchSemanticsNode().boundsInRoot
+            val question = onNodeWithText("Which of the two drafts should be printed?").fetchSemanticsNode().boundsInRoot
+            val another = onNodeWithText("May the ramp get its own picture?").fetchSemanticsNode().boundsInRoot
+            val tile = onNode(hasText("Harbour") and hasClickAction()).fetchSemanticsNode().boundsInRoot
+            assertEquals(tile.left, first.left, 1f)
+            assertEquals(first.left, question.left, 1f)
+            assertEquals(12f * Display.PIXELS, another.top - question.bottom, 1f)
+            assertEquals(12f * Display.PIXELS, tile.top - another.bottom, 1f)
+        }
+    }
 
     @Composable
     private fun overview(chosen: FonsoId? = null, choose: (FonsoId) -> Unit = {}) {

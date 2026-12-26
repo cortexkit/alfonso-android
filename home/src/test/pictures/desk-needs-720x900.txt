@@ -27,24 +27,25 @@ button “Filter Fonsos”  652,42 48x44
 heading “Needs you, NEEDS YOU, 3”  114,112 92x18
     114,112 79.3x18 NEEDS YOU
     199.3,112 6.7x16 3
-button “Tally, Allow using the key for the printer’s website?, 12m”  108,150 576x94.3
-    159,163 26x18 Tally
-    159,186 341.7x23.3 Allow using the key for the printer’s website?
-    624,214.3 23x18 12m
-button “Which of the two drafts should be printed?, Blocking, 12m”  108,268.3 576x77.3
-    122,281.3 324x23.3 Which of the two drafts should be printed?
-    131,312.7 52x18 Blocking
-    624,312.7 23x18 12m
-button “May the ramp get its own picture?, 12m”  108,369.7 576x71.3
-    122,382.7 257.7x23.3 May the ramp get its own picture?
-    624,411 23x18 12m
-button “Harbour, Idle · active 10m ago, 2 waiting for you, Both drafts of the walk are ready. You choose which one goes to print.”  92,465 298x163.7
-    157,479 59x21 Harbour
-    170,500 75.3x37.3 in 2 lines Idle · active 10m ago
-    265.3,499.3 99.7x18 2 waiting for you
-    108,545.3 266x69.3 in 3 lines Both drafts of the walk are ready. You choose which one goes to print.
-button “Tally, Working, 1 waiting for you, Comparing the printer’s two prices with last year’s bill.”  402,465 298x136
-    467,479 34.3x21 Tally
-    480,500 53x19.3 Working
-    577.3,490.3 97.7x18 1 waiting for you
-    418,527.3 266x46.3 in 2 lines Comparing the printer’s two prices with last year’s bill.
+button “Tally, Allow using the key for the printer’s website?, 12m”  92,150 608x94.3
+    143,163 26x18 Tally
+    143,186 341.7x23.3 Allow using the key for the printer’s website?
+    640,214.3 23x18 12m
+heading “Harbour, 2”  94,259.3 113.7x32
+    135,265 59x21 Harbour
+    201,267.3 6.7x16 2
+button “Which of the two drafts should be printed?, Blocking, 12m”  92,298.3 608x77.3
+    106,311.3 324x23.3 Which of the two drafts should be printed?
+    115,342.7 52x18 Blocking
+    640,342.7 23x18 12m
+button “May the ramp get its own picture?, 12m”  92,387.7 608x71.3
+    106,400.7 257.7x23.3 May the ramp get its own picture?
+    640,429 23x18 12m
+button “Harbour, Idle · active 10m ago, 2 waiting for you, Both drafts of the walk are ready. You choose which one goes to print.”  92,471 298x145.7
+    157,485 59x21 Harbour
+    170,506 120.3x19.3 Idle · active 10m ago
+    108,533.3 266x69.3 in 3 lines Both drafts of the walk are ready. You choose which one goes to print.
+button “Tally, Working, 1 waiting for you, Comparing the printer’s two prices with last year’s bill.”  402,471 298x136
+    467,485 34.3x21 Tally
+    480,506 53x19.3 Working
+    418,533.3 266x46.3 in 2 lines Comparing the printer’s two prices with last year’s bill.
