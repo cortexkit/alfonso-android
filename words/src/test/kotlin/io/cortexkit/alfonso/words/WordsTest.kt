@@ -188,7 +188,9 @@ class WordsTest {
         assertEquals("nobody can say that it was allowed", "Already answered: a choice this app cannot name", settled(Ending.Unclear(null), By.ThisPhone, Outcome.Done))
         assertEquals("Expired without an answer", settled(Ending.Expired, By.Nobody))
         val settings = io.cortexkit.alfonso.bridge.approval.What(
-            io.cortexkit.alfonso.bridge.approval.Kind.Settings, null, null, null, null, null, null, emptyList(), null, null, null, null, null, false,
+            io.cortexkit.alfonso.bridge.approval.Kind.Settings, null, null, null, null, null, null, emptyList(),
+            explanation = null, changes = null, warnings = emptyList(), comparison = null, capabilities = emptyList(), preview = null,
+            source = null, dryRun = null, field = null, hasSignIn = false,
         )
         val over = card(CardState.Settled(Settled(Ending.Expired, By.Nobody, null, emptyList(), null, null))).copy(what = settings)
         assertEquals(

@@ -25,6 +25,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import io.cortexkit.alfonso.bridge.Allowed
+import io.cortexkit.alfonso.bridge.MemberComputer
 import io.cortexkit.alfonso.bridge.approval.NotHere
 import io.cortexkit.alfonso.bridge.features.OnSecrets
 import io.cortexkit.alfonso.bridge.features.SecretsPage
@@ -58,6 +59,7 @@ import io.cortexkit.alfonso.bridge.secrets.NoChanges
 import io.cortexkit.alfonso.bridge.secrets.NotTheSame
 import io.cortexkit.alfonso.bridge.secrets.PlaceKind
 import io.cortexkit.alfonso.bridge.secrets.Program
+import io.cortexkit.alfonso.bridge.secrets.ProgramElsewhere
 import io.cortexkit.alfonso.bridge.secrets.RevokeQuestion
 import io.cortexkit.alfonso.bridge.secrets.RowState
 import io.cortexkit.alfonso.bridge.secrets.Said
@@ -97,6 +99,22 @@ class SecretsTest : ScreenTest() {
         looks("106-other-computers", secrets(list(all.everywhere)), Display.all)
         looks("106-other-computers-end", secrets(list(all.everywhere)), before = scrolled)
         looks("105-secrets-not-yet", null)
+    }
+
+    @Test
+    fun `a password reported elsewhere opens only its read-only details`() {
+        val report = ProgramElsewhere(MemberComputer("fed-computer:0123456789", atStudio.key, "studio"), "garden password", listOf(Program.Sudo("mira")))
+        val listWithoutReport = all.shown.copy(cards = emptyList())
+        var page by mutableStateOf(secrets(list(listWithoutReport.copy(programsElsewhere = listOf(report)))))
+        val heard = ArrayList<OnSecrets>()
+        screen({ SecretsScreen(page, Means.Fingerprint, { heard += it }, {}) }) {
+            onNodeWithText("garden password").performTouchInput { click() }
+            onNodeWithText("Run sudo as mira").assertExists()
+            onNodeWithText("Delete", substring = true).assertDoesNotExist()
+            assertEquals(emptyList<OnSecrets>(), heard)
+            runOnIdle { page = secrets(list(listWithoutReport)) }
+            onNodeWithText("garden password").assertDoesNotExist()
+        }
     }
 
     @Test

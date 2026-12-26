@@ -66,10 +66,11 @@ internal val Kind.isSecret: Boolean
         is Kind.Account -> what is OnAccount.Delete
         // The title of a work is somebody's own words, even while the command to open it is waiting.
         is Kind.Open -> page is OpenPage.Transcript
+        is Kind.OnPage -> (input as? PageInput.Approval)?.what is OnApproval.Send
         is Kind.Show, is Kind.Draft, is Kind.Tap, is Kind.Owe, is Kind.Told, is Kind.Post, is Kind.Send,
         is Kind.OnMessage, is Kind.AddFile, is Kind.RemoveFile, is Kind.ReadDraft, is Kind.Dock, is Kind.BellOrder,
         is Kind.OnDetails, is Kind.OnRoom, is Kind.Stage, is Kind.Unstage, is Kind.ReadStaged, is Kind.Share,
-        Kind.ForgetLost, is Kind.Leave, is Kind.Unpair, Kind.KeysAgain, is Kind.OnPage, is Kind.Feature, is Kind.Voice, is Kind.Call, Kind.SendWhatWaits, is Kind.AlertsOf, is Kind.Clear,
+        Kind.ForgetLost, is Kind.Leave, is Kind.Unpair, Kind.KeysAgain, is Kind.Feature, is Kind.Voice, is Kind.Call, Kind.SendWhatWaits, is Kind.AlertsOf, is Kind.Clear,
         is Kind.OnRecord, Kind.Malformed,
         -> false
     }

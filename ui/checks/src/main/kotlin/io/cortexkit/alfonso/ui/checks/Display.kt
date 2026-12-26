@@ -22,6 +22,9 @@ enum class Display(val suffix: String, val width: Int, val height: Int, val isDa
     /** The same with the keyboard, which leaves the least room of all. */
     Keyboard("-keyboard", 320, 640, isDark = false, fontScale = 1f, top = 24, bottom = 48, keyboard = 290),
 
+    /** The smallest phone, keyboard open, and the largest letters. */
+    KeyboardLarge("-keyboard-large", 320, 640, isDark = false, fontScale = 2f, top = 24, bottom = 48, keyboard = 290),
+
     /** Lying on its side. A page is at most half as wide as this, whether it stands alone or beside another one. */
     Tablet("-tablet", 1200, 800, isDark = false, fontScale = 1f, top = 24, bottom = 24),
 

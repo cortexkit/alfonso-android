@@ -309,13 +309,14 @@ data class Heading(val title: Words, val second: Words?, val face: FaceOf? = nul
  * @param pull for a page that nobody keeps up to date: pulled down, it's read anew.
  * @param above what stays below the bar while the page is scrolled: the [Tabs] of its parts. As little as possible, because it takes its room from
  *   the page on every phone.
+ * @param editorAtEnd give the footer room for both answers while the focused editor scrolls into the space above them.
  */
 @Composable
 fun Page(
     title: Words?, onBack: (() -> Unit)?, back: Words, about: Named? = null, isOver: Boolean = false, asks: Asking? = null,
     actions: (@Composable () -> Unit)? = null, foot: (@Composable ColumnScope.() -> Unit)? = null, last: (@Composable ColumnScope.() -> Unit)? = null,
     state: PageState = rememberPage(), watches: List<Watched> = emptyList(), hasCome: Boolean = true, pull: Pull? = null, heads: Heading? = null,
-    above: (@Composable ColumnScope.() -> Unit)? = null, content: PageScope.() -> Unit,
+    above: (@Composable ColumnScope.() -> Unit)? = null, editorAtEnd: Boolean = false, content: PageScope.() -> Unit,
 ) {
     val texts = LocalLook.current.texts
     if (state.isEndDrawn) LaunchedEffect(state) { state.endWasSeen = true }
@@ -334,6 +335,7 @@ fun Page(
         },
         foot = foot,
         last = last,
+        editorAtEnd = editorAtEnd,
         fades = { fadesOf(state.list) },
         onDrawn = if (!hasCome || state.isEndDrawn && unseen.isEmpty()) null else ({
             if (!state.isEndDrawn && state.list.isAtEnd()) state.isEndDrawn = true
@@ -573,7 +575,7 @@ internal val FADE = 24.dp
 @Composable
 internal fun Frame(
     bar: (@Composable () -> Unit)?, foot: (@Composable ColumnScope.() -> Unit)?, last: (@Composable ColumnScope.() -> Unit)?, fades: ContentDrawScope.() -> Fades,
-    onDrawn: (() -> Unit)?,
+    onDrawn: (() -> Unit)?, editorAtEnd: Boolean = false,
     content: @Composable (bottom: Dp) -> Unit,
 ) {
     val paper = colors.paper
@@ -625,7 +627,9 @@ internal fun Frame(
         val top = measurables[0].measure(loose)
         val lowest = measurables[2].measure(loose)
         val rest = (constraints.maxHeight - top.height - lowest.height).coerceAtLeast(0)
-        val end = measurables.getOrNull(3)?.measure(loose.copy(maxHeight = rest * 6 / 10))
+        // The text box needs a finger's height even when the keyboard and both answers use most of the window.
+        val footRoom = if (editorAtEnd) (rest - 56.dp.roundToPx()).coerceAtLeast(0) else rest * 6 / 10
+        val end = measurables.getOrNull(3)?.measure(loose.copy(maxHeight = footRoom))
         overlays.foot = lowest.height + (end?.height ?: 0)
         val height = rest - (end?.height ?: 0)
         val middle = measurables[1].measure(constraints.copy(minHeight = height, maxHeight = height))

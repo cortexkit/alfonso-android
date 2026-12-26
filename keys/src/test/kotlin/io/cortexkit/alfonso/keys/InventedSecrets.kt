@@ -50,9 +50,9 @@ internal val fonsos = listOf(fonso("juniper", "Juniper"), fonso("moss", "Moss"),
 internal fun may(
     fonso: String, workers: Boolean = false, lasts: Lasts = Lasts.UntilRevoked, usedAt: Long? = null, state: RowState = RowState.Active, canRevoke: Boolean = true, on: At = atHome,
     program: Program? = null, endsAt: Long? = null,
-) = Row(rowKey(fonso, on.key.text), Holder.Fonso(FonsoId(fonso), workers), lasts, endsAt, false, usedAt, emptyList(), program, state, canRevoke)
+) = Row(rowKey(fonso, on.key.text), Holder.Fonso(FonsoId(fonso), workers), lasts, endsAt, false, usedAt, emptyList(), false, program, state, canRevoke)
 
-internal val flow = Row(rowKey("daily", "home"), Holder.Automation("daily-prices", 2), Lasts.Version, null, false, null, listOf("GET"), null, RowState.Active, false)
+internal val flow = Row(rowKey("daily", "home"), Holder.Automation("daily-prices", 2), Lasts.Version, null, false, null, listOf("GET"), false, null, RowState.Active, false)
 
 /** What the card offers about where the secret is kept. The approved pictures of the list are older than that. */
 internal val nothing = Keeping(KeepOffer.Nothing, Allowed.No(ChangeBlocked.NotOffered), null)
@@ -67,7 +67,7 @@ internal class Secrets(now: Long) {
         cardKey("printer-api"), SecretKind.Key, Used.Key(listOf(Destination("api.harbour-print.example", "/v1", null)), Place.Header("X-Api-Key")), null, null, false, false, emptyList(), listOf(juniper, flow),
         emptyList(), 0, nothing, Delete.Offered,
     )
-    val shown = Shown(now, false, listOf(printer, townLogin), emptyList(), emptyList(), 0, false)
+    val shown = Shown(now, false, listOf(printer, townLogin), emptyList(), emptyList(), emptyList(), 0, false)
     private val others = listOf(
         OnOther(atStudio, false, listOf(may("moss", on = atStudio), may("tally", lasts = Lasts.Day, state = RowState.Removing, canRevoke = false, on = atStudio)), 0),
         OnOther(atLaptop, true, listOf(may("harbour", state = RowState.NotConfirmed, on = atLaptop)), 0),

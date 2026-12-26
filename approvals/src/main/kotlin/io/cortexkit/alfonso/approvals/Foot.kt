@@ -14,7 +14,9 @@ import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.bridge.AppPart
 import io.cortexkit.alfonso.bridge.approval.AtVault
 import io.cortexkit.alfonso.bridge.approval.Ending
+import io.cortexkit.alfonso.bridge.approval.FieldState
 import io.cortexkit.alfonso.bridge.approval.Kind
+import io.cortexkit.alfonso.bridge.approval.Line
 import io.cortexkit.alfonso.bridge.approval.NoYes
 import io.cortexkit.alfonso.bridge.approval.NotHere
 import io.cortexkit.alfonso.bridge.approval.Offer
@@ -65,7 +67,7 @@ import io.cortexkit.alfonso.words.SignedWords
 @Immutable
 internal class Foot(
     private val page: Page, private val means: Means, private val taps: Taps, private val goes: (ToApproval) -> Unit, private val goesOn: () -> Unit,
-    private val opensRows: (String) -> Unit,
+    private val opensRows: (String) -> Unit, private val answers: (String) -> Unit,
 ) {
     /** While a newer card is on its way the page stands as it was, and the core does nothing with what is pressed. */
     private val isOpen = page.state is State.Open || page.state == State.GivesWay
@@ -83,7 +85,8 @@ internal class Foot(
 
     @Composable
     fun Answers() {
-        val line = page.line?.let { ApprovalWords.line(it, page) }?.takeIf { it != heading?.title }
+        val line = page.line?.takeUnless { it == Line.NotSent && page.what?.field?.cleared == true }
+            ?.let { ApprovalWords.line(it, page) }?.takeIf { it != heading?.title }
         if (line != null) News { Noted(Sign.Warning, say(line), Tone.Amber) }
         if (heading != null) return Stands(heading)
         page.onlyDecline?.takeUnless { page.saysNothing }?.let { why -> Because(say(ApprovalWords.onlyDecline(why, page.who))) }
@@ -119,8 +122,15 @@ internal class Foot(
 
     @Composable
     private fun Yes(one: Offer, isFirst: Boolean) {
+        val press = press(one)
+        val look = when {
+            one.isArmed -> ButtonLook.Armed
+            isFirst && press is Press.Not && press.isSaidElsewhere -> ButtonLook.Quiet
+            isFirst -> ButtonLook.Dark
+            else -> ButtonLook.Plain
+        }
         MainButton(
-            titleOf(one), { if (one.opensRows) opensRows(one.id) else taps.option(one.id) }, press(one), if (one.isArmed) ButtonLook.Armed else if (isFirst) ButtonLook.Dark else ButtonLook.Plain,
+            titleOf(one), { if (one.opensRows) opensRows(one.id) else answers(one.id) }, press, look,
             if (one.needsCheck) Sign.Finger else null, below = belowOf(one),
         )
         if ((one.pale as? Pale.NotHere)?.why == NotHere.NoScreenLock) SetsUpLock()
@@ -129,7 +139,7 @@ internal class Foot(
     /** The yes itself, on the sheet with everything that it allows. */
     @Composable
     fun YesOnSheet(one: Offer) = key(one.id) {
-        MainButton(titleOf(one), { taps.option(one.id) }, if (one.isReady) Press.Yes else press(one), if (one.isArmed) ButtonLook.Armed else ButtonLook.Dark, if (one.needsCheck) Sign.Finger else null, below = listOfNotNull(hintOf(one), ApprovalWords.thenATap(one)?.let { say(it) }))
+        MainButton(titleOf(one), { answers(one.id) }, if (one.isReady) Press.Yes else press(one), if (one.isArmed) ButtonLook.Armed else ButtonLook.Dark, if (one.needsCheck) Sign.Finger else null, below = listOfNotNull(hintOf(one), ApprovalWords.thenATap(one)?.let { say(it) }))
     }
 
     /** One that stands apart. The first press only arms it, and then its words say what the next one does. */
@@ -137,7 +147,7 @@ internal class Foot(
     fun Dangerous(one: Offer) = key(one.id) {
         Column {
             MainButton(
-                titleOf(one), { if (one.opensRows) opensRows(one.id) else taps.option(one.id) }, press(one), if (one.isArmed) ButtonLook.Armed else if (one.allows) ButtonLook.DangerPlain else ButtonLook.Plain,
+                titleOf(one), { if (one.opensRows) opensRows(one.id) else answers(one.id) }, press(one), if (one.isArmed) ButtonLook.Armed else if (one.allows) ButtonLook.DangerPlain else ButtonLook.Plain,
                 if (one.needsCheck) Sign.Finger else null, below = listOfNotNull(one.detail?.text?.let(::own)) + allowedBy(one),
             )
             // Below the button and not on it: so nothing moves under a finger that is about to press again.
@@ -191,6 +201,8 @@ internal class Foot(
             unread != null -> Press.Not(say(unread))
             // It opens the sheet with everything that it allows, and the yes stands there.
             one.opensRows -> Press.Yes
+            page.what?.field?.state == FieldState.Empty -> Press.Not(say(R.string.approval_type_first), isSaidElsewhere = true)
+            page.what?.field?.state == FieldState.TooLong -> Press.Not(say(R.string.approval_field_too_long), isSaidElsewhere = true)
             else -> Press.UnderWay
         }
     }
@@ -269,6 +281,11 @@ internal class Foot(
         is State.Open -> Start.ASign(Sign.Devices, Tone.Soft)
         is State.Gone, State.HasItsOwnPage, State.Unreadable -> Start.ASign(Sign.Devices, Tone.Soft)
     }
+}
+
+@Composable
+internal fun SealedNotSent() = Box(Modifier.padding(horizontal = 22.dp)) {
+    Paragraph(say(R.string.approval_sealed_not_sent), Letters.Second, Tone.Brick)
 }
 
 /** TalkBack says it by itself when it comes or changes. */

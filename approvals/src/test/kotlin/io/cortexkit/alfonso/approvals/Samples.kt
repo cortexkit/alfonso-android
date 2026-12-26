@@ -65,13 +65,24 @@ internal fun offer(id: String, label: String, allows: Boolean = true, check: Boo
     Offer(id, CardText(label), null, allows, isDangerous = false, takesTwoTaps = false, isArmed = false, needsCheck = check, signs = null, pale = null, isReady = true, thenATapIsEnough = false, waitsForTheEnd = false)
 
 internal fun what(kind: Kind = Kind.Consent, title: String? = null, prompt: String? = null, facts: List<Fact> = emptyList(), target: Target? = null, command: Command? = null) = What(
-    kind, title?.let(::CardText), prompt?.let(::CardText), target, command, null, null, facts, null, null, null, null, null, hasSignIn = false,
+    kind, title?.let(::CardText), prompt?.let(::CardText), target, command, null, null, facts,
+    explanation = null, changes = null, warnings = emptyList(), comparison = null, capabilities = emptyList(), preview = null, source = null,
+    dryRun = null, field = null, hasSignIn = false,
 )
 
 internal fun page(who: Who?, computer: String, what: What?, options: List<Offer> = emptyList(), state: State = State.Open(null), signed: Signed? = null) = Page(
     "el_1", Version(1), ChoicesVersion(1), state, Place.On(computer), who, what, End.At(STEADY + 9 * MINUTE), null, Silence.NotSaid, emptyList(), null, null, null,
     options, null, signed, null,
 )
+
+internal fun typed(state: io.cortexkit.alfonso.bridge.approval.FieldState, cleared: Boolean = false): Page {
+    val field = io.cortexkit.alfonso.bridge.approval.Field(Version(2), words("Passphrase for key garden"), words("Code Tools"), 16, state, cleared)
+    val command = Command(words("ssh mira@host.example"), words("/home/mira/garden"), words(""), "credentials", false,
+        words(""), words("The command is shown as filed."))
+    return page(fonso("Tally"), "home-pc", what(title = "Type the passphrase to sign in?", prompt = "The program unlocks the key once.", command = command).copy(field = field),
+        listOf(offer("send", "Send").copy(isReady = state == io.cortexkit.alfonso.bridge.approval.FieldState.Ready), offer("decline", "Decline", allows = false)))
+        .copy(line = if (cleared) Line.NotSent else null)
+}
 
 // ---- 80 to 83: an email ----
 
@@ -125,7 +136,7 @@ internal fun escape(isTicked: Boolean = false, isArmed: Boolean = false, are: Pr
         fonso("Tally"), "home-pc",
         what(
             Kind.SandboxEscape, "Run outside the sandbox", "Run this command with your full access?",
-            command = Command(CardText("make report"), CardText("/Users/mila/garden"), CardText("/bin/zsh"), "standard", keepsRunning = false, CardText("The report needs a font that only your own folder has.")),
+            command = Command(CardText("make report"), CardText("/Users/mila/garden"), CardText("/bin/zsh"), "standard", keepsRunning = false, CardText("The report needs a font that only your own folder has."), note = null),
         ),
         listOfNotNull(offer("once", "Run once", check = true), always.takeIf { are == ProgramsAre.Offered }, offer("no", "Don’t run", allows = false)),
     ).copy(
@@ -270,9 +281,10 @@ internal val flow: Page
         val request = InstallRequest("r1", InstallWants.Secret("tide-table", "1"), key("tides.example", "/v2"), listOf("GET", "HEAD"), Lasts.WhileInstalled, STEADY)
         val choice = Choice("allow", null, null, Reach.EachPart, false, null)
         val says = SaysItself(
-            CardText("Tide report"), Labeled(CardText("What it does"), CardText("Reads the tides each morning and sends you a mail with the best hours for the walk.")), null, null,
-            Source("typescript", CardText("const tides = await read(\"tides.example\")\n\nif (tides.low < 0.4) {\n\tawait mail(\"mila@example.com\", best(tides))\n}")),
-            DryRun(CardText("One mail would go out."), listOf(CardText("Send 1 email to mila@example.com")), listOf(CardText("The table for Sunday was empty."))), emptyList(),
+            CardText("Tide report"), Labeled(CardText("What it does"), CardText("Reads the tides each morning and sends you a mail with the best hours for the walk.")),
+            changes = null, warnings = emptyList(), comparison = null, capabilities = emptyList(), preview = null,
+            source = Source("typescript", CardText("const tides = await read(\"tides.example\")\n\nif (tides.low < 0.4) {\n\tawait mail(\"mila@example.com\", best(tides))\n}")),
+            dryRun = DryRun(CardText("One mail would go out."), listOf(CardText("Send 1 email to mila@example.com")), listOf(CardText("The table for Sunday was empty."))), facts = emptyList(),
         )
         return page(null, "studio", what(Kind.Install), signedNo, signed = signed(
             Facts.Install(Install(automation, RunsOn.ThisComputer, listOf(InstallPermission("p1", permission(byFlow))), listOf(request), VAULT)), lengths = listOf(choice), length = "allow", yes = Yes(choice, emptyList(), false),

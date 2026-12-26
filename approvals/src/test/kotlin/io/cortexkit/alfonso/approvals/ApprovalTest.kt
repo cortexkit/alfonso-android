@@ -3,13 +3,20 @@ package io.cortexkit.alfonso.approvals
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.swipeUp
 import io.cortexkit.alfonso.bridge.Face
 import io.cortexkit.alfonso.bridge.OnApproval
@@ -18,6 +25,7 @@ import io.cortexkit.alfonso.bridge.approval.AtVault
 import io.cortexkit.alfonso.bridge.approval.By
 import io.cortexkit.alfonso.bridge.approval.CardText
 import io.cortexkit.alfonso.bridge.approval.Ending
+import io.cortexkit.alfonso.bridge.approval.FieldState
 import io.cortexkit.alfonso.bridge.approval.Gone
 import io.cortexkit.alfonso.bridge.approval.Line
 import io.cortexkit.alfonso.bridge.approval.NoYes
@@ -63,6 +71,65 @@ class ApprovalTest : AllowingTest() {
     @Test fun `mail failed`() = looks("83-mail-failed", mail(TextIs.Failed))
     @Test fun `mail with a sign that nobody sees`() = looks("mail-trick", mailRead, trickText)
     @Test fun `a command outside`() = looks("84-escape", escape(), on = listOf(Display.Light, Display.Large, Display.Small))
+
+    @Test fun `a field to type into`() = looks("typed-empty", typed(FieldState.Empty))
+    @Test fun `a field emptied after a send`() = looks("typed-cleared", typed(FieldState.Empty, cleared = true))
+
+    @Test fun `typing leaves the editor and both answers in reach`() {
+        var page by mutableStateOf(typed(FieldState.Empty))
+        looks("typed-writing", listOf(Display.Keyboard, Display.KeyboardLarge), before = {
+            onNode(hasScrollToIndexAction()).performScrollToIndex(2)
+            onNode(hasSetTextAction()).performTouchInput { click() }
+            onNode(hasSetTextAction()).performTextInput("invented value")
+            waitForIdle()
+            onNode(hasSetTextAction()).assertIsDisplayed()
+            onNodeWithText("Send").assertIsDisplayed()
+            onNodeWithText("Decline").assertIsDisplayed()
+        }) {
+            Shown(page, does = { if (it is OnApproval.FieldChanged && it.bytes > 0) page = typed(FieldState.Ready) })
+        }
+    }
+
+    @Test fun `the first dangerous yes does not take the text`() {
+        val state = typed(FieldState.Ready)
+        val yes = state.options.first().copy(isDangerous = true, takesTwoTaps = true)
+        var first: OnApproval? = null
+        Taps({ state.copy(options = listOf(yes)) }, { first = it }).answer(yes.id, state.what!!.field!!.version, null)
+        assertEquals(OnApproval.Tap(Tap(state.version, state.choices, yes.id)), first)
+    }
+
+    @Test fun `a field reports byte counts and hands over its value only on send`() {
+        var page by mutableStateOf(typed(FieldState.Empty))
+        val taps = ArrayList<OnApproval>()
+        var length = 0L
+        var matches = false
+        var used: ByteArray? = null
+        screen({ Shown(page, does = {
+            when (it) {
+                is OnApproval.FieldChanged -> { length = it.bytes; page = typed(if (it.bytes == 0L) FieldState.Empty else FieldState.Ready) }
+                is OnApproval.Send -> { used = it.typed.bytes.array; matches = it.typed.bytes.array.contentEquals("é".encodeToByteArray()) }
+                else -> taps += it
+            }
+        }) }) {
+            onNodeWithText("Send").assertIsNotEnabled().assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Type it first."))
+            onNode(hasSetTextAction()).performTextInput("é")
+            waitForIdle()
+            assertEquals(2L, length)
+            onNodeWithText("Decline").performTouchInput { click() }
+            assertEquals(listOf(OnApproval.Tap(Tap(page.version, page.choices, "decline"))), taps)
+            assertEquals(null, used)
+            onNodeWithText("Send").performTouchInput { click() }
+            assertEquals(true, matches)
+            assertEquals(true, used?.all { it == 0.toByte() })
+            runOnIdle {
+                val cleared = typed(FieldState.Empty, cleared = true)
+                val what = cleared.what!!
+                page = cleared.copy(what = what.copy(field = what.field!!.copy(version = Version(3))))
+            }
+            onNodeWithText("Type it here").assertIsDisplayed()
+            onNodeWithText("Send").assertIsNotEnabled()
+        }
+    }
     @Test fun `escape after the first tap`() = looks("85-escape-armed", before = { toTheEnd() }) { Shown(escape(isTicked = true, isArmed = true)) }
     @Test fun `escape with programs that nobody sees`() = looks("escape-hidden", listOf(Display.Long)) { Shown(escape(are = ProgramsAre.NotVisible)) }
     @Test fun `an everyday yes`() = looks("196-site", site)

@@ -9,7 +9,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -56,6 +59,7 @@ import io.cortexkit.alfonso.ui.RoundButton
 import io.cortexkit.alfonso.ui.Row
 import io.cortexkit.alfonso.ui.RowsCard
 import io.cortexkit.alfonso.ui.SearchField
+import io.cortexkit.alfonso.ui.Sheet as ReadSheet
 import io.cortexkit.alfonso.ui.Sign
 import io.cortexkit.alfonso.ui.SmallButton
 import io.cortexkit.alfonso.ui.Start
@@ -95,6 +99,7 @@ fun SecretsScreen(page: SecretsPage?, means: Means, does: (OnSecrets) -> Unit, g
     val list = page?.list
     val shown = list?.list
     val words = secretWords(page)
+    var report by remember { mutableStateOf<Pair<String, String>?>(null) }
     val cards = remember(shown) { shown?.let(::cardsOf).orEmpty() }
     val add = if (list?.canAdd == true) ({ does(OnSecrets.Add) }) else null
     val pull = list?.let { Pull(say(R.string.quotas_refresh), it.isReading && it.list != null) { does(OnSecrets.Read) } }
@@ -119,10 +124,26 @@ fun SecretsScreen(page: SecretsPage?, means: Means, does: (OnSecrets) -> Unit, g
         val elsewhere = cards.filter { it.isElsewhere }
         if (elsewhere.isNotEmpty()) section(say(R.string.secret_only_elsewhere))
         for (card in elsewhere) secret(card, page, list, words, does, goes)
+        if (shown.programsElsewhere.isNotEmpty()) {
+            section(say(R.string.secret_on_others))
+            rowsCard(shown.programsElsewhere, { "reported ${it.computer.id} ${it.name}" }) { one ->
+                Row(own(one.name), say(words.reportedOn(one.computer)), Start.ASign(Sign.Key), End.Arrow, { report = one.computer.id to one.name })
+            }
+        }
         words.unreadable(shown)?.let { note(say(it)) }
         words.empty(list, shown, page.search)?.let { item("empty") { Empty(say(it), if (page.search.isBlank()) Sign.Key else Sign.Search) } }
     }
     page?.sheet?.let { SecretSheet(it, page, means, does) }
+    val selectedReport = shown?.programsElsewhere?.firstOrNull { (it.computer.id to it.name) == report }
+    androidx.compose.runtime.LaunchedEffect(selectedReport) { if (selectedReport == null) report = null }
+    if (page?.sheet == null) selectedReport?.let { one ->
+        ReadSheet({ report = null }, own(one.name), closeAtStart = true) {
+            Card {
+                Paragraph(say(words.reportedOn(one.computer)), Letters.Second)
+                for (target in one.targets) words.program(target)?.let { Paragraph(say(it)) }
+            }
+        }
+    }
 }
 
 /** What has become of something that the person has done, until they have put it away, and what is still on its way. */
@@ -192,7 +213,7 @@ private fun PageScope.above(list: Page, words: SecretWords) {
  * @property isElsewhere only other computers have it, so it stands behind the others and can't be deleted here.
  */
 @Immutable
-private data class Cut(val name: String, val isElsewhere: Boolean, val pieces: List<Piece>, val card: CardKey? = null)
+private data class Cut(val name: String, val isElsewhere: Boolean, val pieces: List<Piece>, val card: CardKey? = null, val used: Used? = null)
 
 @Immutable
 private sealed interface Piece {
@@ -234,7 +255,7 @@ private fun cardsOf(shown: Shown): List<Cut> =
     shown.cards.map { card ->
         val pieces = listOf(Piece.Head(card)) + card.here.map { Piece.May(it, null, Heading.None) } + Piece.Rest(card, card.unreadable, null, Heading.None) +
             groups(card.others, hasHeading = true, isBelowOwn = true) + Piece.Last(card)
-        Cut("secret ${card.key.vault.text} ${card.key.name} ${card.key.incarnation}", false, pieces, card.key)
+        Cut("secret ${card.key.vault.text} ${card.key.name} ${card.key.incarnation}", false, pieces, card.key, card.used)
     } + shown.sshKeys.map { key ->
         Cut("ssh ${key.id}", false, listOf(Piece.OfSsh(key)) + key.rows.map { Piece.May(it, null, Heading.None) } + Piece.Rest(null, key.unreadable, null, Heading.None))
     } + shown.elsewhere.map { secret ->
@@ -273,7 +294,7 @@ private fun PageScope.secret(cut: Cut, page: SecretsPage, list: Page, words: Sec
             }
             is Piece.May -> Column {
                 Group(piece.on, piece.heading, list, cut.card, words)
-                Permission(piece.row, piece.on, page, words, does, goes)
+                Permission(piece.row, piece.on, page, cut.used, words, does, goes)
             }
             is Piece.Rest -> Column {
                 Group(piece.on, piece.heading, list, cut.card, words)
@@ -323,11 +344,11 @@ private fun Group(on: OnOther?, heading: Heading, list: Page, card: CardKey?, wo
 
 /** One permission: who has it and for how long, and how it stands. That of a flow ends with the flow's version, so it only leads there. */
 @Composable
-private fun Permission(row: Row, on: OnOther?, page: SecretsPage, words: SecretWords, does: (OnSecrets) -> Unit, goes: (ToKeys) -> Unit) {
+private fun Permission(row: Row, on: OnOther?, page: SecretsPage, used: Used?, words: SecretWords, does: (OnSecrets) -> Unit, goes: (ToKeys) -> Unit) {
     val holder = row.holder
     val title = say(words.holder(holder))
     val details = timed { now -> words.details(row, now) }
-    val program = words.program(row)?.let { say(it) }
+    val program = (if (row.signIn) words.canSignIn(used) else words.program(row.program))?.let { say(it) }
     val state = words.state(row, on)
     val note = state?.let { heading -> say(heading.title).let { title -> heading.text?.let { title + say(it) } ?: title } }
     val tone = toneOf(row.state)

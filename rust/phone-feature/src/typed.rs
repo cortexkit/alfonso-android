@@ -46,7 +46,7 @@ mod tests {
         let typed = Typed::new(bytes.to_vec());
         let copy = typed.clone();
         assert_eq!(format!("{copy:?}"), "Typed(..)");
-        assert!(&*typed.take() == bytes);
+        assert!(typed.take().as_slice() == bytes);
         assert!(copy.take().is_empty());
     }
 }

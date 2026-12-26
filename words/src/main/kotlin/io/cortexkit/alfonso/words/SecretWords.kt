@@ -189,6 +189,8 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
     /** "Only on studio". Null for one that all computers share. */
     fun onlyOn(card: Card): Sentence? = card.onlyOn?.let { say(R.string.perm_only_on, inside(it)) }
 
+    fun reportedOn(computer: io.cortexkit.alfonso.bridge.MemberComputer): Sentence = say(R.string.approval_on, memberName(computer))
+
     /**
      * What has to be said about a card besides: that its computer doesn't answer or isn't up to date, that it can't be used, or isn't on all
      * computers yet. The computer is the one whose list the card comes from, which needn't be the page's.
@@ -202,6 +204,7 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
             null -> {}
             Broken.CantRead -> add(say(R.string.secret_cant_read, at.first()))
             Broken.AddressRefused -> add(say(R.string.secret_address_refused))
+            Broken.OtherComputer -> add(say(R.string.secret_restored_elsewhere))
             is Broken.Because -> add(say(R.string.secret_cant_use, at.first()))
         }
         listed(card.waiting.map(::inside))?.let { add(say(R.string.secret_not_on_yet, it)) }
@@ -267,11 +270,15 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
     }
 
     /** What a permission for a program lets it do. Null for all others. */
-    fun program(row: Row): Sentence? = when (val program = row.program) {
+    fun program(program: Program?): Sentence? = when (program) {
         null -> null
         is Program.Sudo -> say(R.string.secret_runs_sudo, plainOrMarked(program.user))
         is Program.Ssh -> say(R.string.secret_logs_in, plainAddressOrMarked("${program.user}@${program.address}"))
     }
+
+    fun canSignIn(used: Used?): Sentence = (used as? Used.Login)?.let { login ->
+        listed(login.list.map(::plainAddressOrMarked))?.let { say(R.string.secret_can_sign_in_to, it) }
+    } ?: say(R.string.secret_can_sign_in)
 
     /**
      * How a permission stands. Null when it simply counts here.

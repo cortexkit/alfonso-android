@@ -74,6 +74,14 @@ object ApprovalWords {
         is Place.EveryComputer -> say(R.string.approval_asked_on, inside(place.askedOn))
     }
 
+    fun sealedFor(requester: String?, place: Place): Sentence {
+        val computer = inside(computerOf(place))
+        return nameOf(requester)?.let { say(R.string.approval_sealed_for, it, computer) }
+            ?: say(R.string.approval_sealed_on, computer)
+    }
+
+    fun comparedWith(against: String): Sentence = say(R.string.approval_compared_with, plainOrMarked(against))
+
     /**
      * What stands on the page when nothing can be tapped: that the card is being read, checked or sent, or how it has ended. Null
      * while it waits for an answer, and in the moment in which a newer card or the card's own page takes its place.
@@ -248,7 +256,8 @@ object ApprovalWords {
         CardLine.NotOffered -> say(R.string.line_not_offered)
         CardLine.PhoneNotAccepted -> say(R.string.line_phone_not_accepted, inside(computerOf(page.place)))
         CardLine.NotAnswered -> say(R.string.line_not_answered)
-        CardLine.NotSent -> say(R.string.line_not_sent, first(computerOf(page.place)))
+        CardLine.NotSent -> if (page.what?.field?.cleared == true) say(R.string.approval_sealed_not_sent)
+            else say(R.string.line_not_sent, first(computerOf(page.place)))
     }
 
     /** Why Android can't check that it's the person. */

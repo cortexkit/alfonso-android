@@ -342,16 +342,17 @@ private fun Written(line: FieldLine, wrong: Words?, press: Press, isKept: Boolea
 fun SecretField(
     label: Words, onType: (typed: ByteArray) -> Unit, note: Words? = null, wrong: Words? = null, press: Press = Press.Yes, isFilled: Boolean? = null,
     isShown: Boolean = false, isKept: Boolean = false, onDone: (() -> Unit)? = null,
+    editor: SecretEditor? = null, hint: Words? = null,
 ) {
     NoScreenshots()
     // Another one for each text that was let go of, because a field remembers what stood in it to undo a change. Not saved, on purpose: Android writes
     // what is saved to the storage.
     var emptied by remember { mutableIntStateOf(0) }
-    val state = remember(emptied) { TextFieldState() }
+    val state = editor?.state ?: remember(emptied) { TextFieldState() }
     var isOpen by remember { mutableStateOf(isShown) }
     val touches = remember { MutableInteractionSource() }
     val isWriting by touches.collectIsFocusedAsState()
-    TellsBytes(state, isFilled, onType) { emptied++ }
+    TellsBytes(state, if (editor == null) isFilled else null, onType) { emptied++ }
     val unkept = LocalUnkept.current
     if (unkept != null) {
         val key = remember { Any() }
@@ -377,7 +378,7 @@ fun SecretField(
         // Whether the last letter is seen for a moment is one of Android's own settings.
         textObfuscationMode = if (isOpen) TextObfuscationMode.Visible else TextObfuscationMode.System,
         decorator = { inner ->
-            Around(label, note, wrong, null, isWriting, end = {
+            Around(label, note, wrong, hint?.takeIf { state.text.isEmpty() }, isWriting, end = {
                 val name = say(if (isOpen) R.string.field_hide else R.string.field_show)
                 Box(Modifier.semantics { contentDescription = name.said }.roomForFinger().pressed(Press.Yes, 12.dp) { isOpen = !isOpen }, Alignment.Center) {
                     Drawn(if (isOpen) Sign.EyeOff else Sign.Eye, 20.dp, look.soft)
@@ -385,6 +386,23 @@ fun SecretField(
             }, inner)
         },
     )
+}
+
+/** An editor owned by one open field. It can supply bytes for one press without keeping a second copy of the value. */
+class SecretEditor {
+    internal val state = TextFieldState()
+
+    val isEmpty: Boolean get() = state.text.isEmpty()
+
+    /** The caller must pass the bytes on synchronously, because they're wiped before this returns. */
+    fun withBytes(use: (ByteArray) -> Unit) {
+        val bytes = utf8(state.text)
+        try {
+            use(bytes)
+        } finally {
+            bytes.fill(0)
+        }
+    }
 }
 
 /**
