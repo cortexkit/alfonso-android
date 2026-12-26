@@ -5,7 +5,8 @@ checksums. The services have made them with their real handlers. All names, addr
 
 | Folder | Repository | Commit | What is in it |
 |---|---|---|---|
-| `agent-configuration-v1` | `prefrontal` | `14ade0ec1313e0e1ea1044bdd6f34563c0ecef2a` | tools and flows of a Fonso, changing them, and every refusal |
+| `agent-persona-v1` | `prefrontal` | `e4355ad1bd` (0.1.1, not under a tag yet) | the persona that works now beside the one that waits |
+| `agent-configuration-v1` | `prefrontal` | `e4355ad1bd` (0.1.1, not under a tag yet) | tools and flows of a Fonso, changing them, and every refusal |
 | `agent-configuration-skills-v1` | `prefrontal` | the same | the list of the skills, choices, and a list that changes meanwhile |
 | `worker-roles-v1` | `prefrontal` | the same | whose roles the workers have |
 | `plugin-access-v1` | `plexus`, there in `crates/plexus-module/tests/fixtures` | `652f4214f`, **before its tag** | which plugins a Fonso may use, and turning one on |

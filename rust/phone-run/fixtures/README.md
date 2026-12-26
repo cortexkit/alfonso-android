@@ -5,7 +5,7 @@
 ids in them are invented there. The files are byte for byte those of the repository `prefrontal`, folder `test-vectors/`, under
 the same paths. The README of each folder there says what each file is about, and it's a part of the contract.
 
-Those of `work-graph-v1` are the ones of the commit `cf83b8c06c` there.
+Those of `work-graph-v1` are the ones of the commit `e4355ad1bd` there (version 0.1.1, not under a tag yet).
 
 `SHA256SUMS` has the checksums of the files here, and they are the same as in the two folders of `prefrontal`:
 `shasum -a 256 -c SHA256SUMS` in this folder.

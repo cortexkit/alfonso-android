@@ -56,6 +56,12 @@ sealed interface ToJoining {
     /** The person has read why they aren't signed in any more. */
     data object HasRead : ToJoining
 
+    /** What CortexKit keeps and passes on, in the person's browser. */
+    data object Privacy : ToJoining
+
+    /** What the person agrees to when they sign in, in their browser. */
+    data object Terms : ToJoining
+
     /** A command goes to the clipboard, exactly as the page shows it. */
     data class CopyCommand(val text: String) : ToJoining
 }

@@ -190,6 +190,11 @@ class JoiningTest : ScreenTest() {
     )
 
     @Test
+    fun `what CortexKit keeps and its terms can be read before signing in`() = taps(
+        signIn.copy(address = ada), "Privacy policy" to ToJoining.Privacy, "Terms" to ToJoining.Terms,
+    )
+
+    @Test
     fun `by mail, from the first page to the code and back to the address`() {
         val heard = ArrayList<Any>()
         var page by mutableStateOf<Page>(signIn)

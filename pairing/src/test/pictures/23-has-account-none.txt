@@ -18,3 +18,7 @@ button “Sign in with email”  16,484 328x52
     116,499.7 128x21 Sign in with email
 button “Open a second account anyway”  80.3,560 199.3x20
     80.3,560 199.3x20 Open a second account anyway
+button “Privacy policy”  24,608 87.7x20
+    24,608 87.7x20 Privacy policy
+button “Terms”  143.3,608 40.3x20
+    143.3,608 40.3x20 Terms

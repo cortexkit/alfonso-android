@@ -407,6 +407,11 @@ fun TextLink(words: Words, onPress: () -> Unit, press: Press = Press.Yes, isAddr
     }
 }
 
+/** Links at the foot of a page, side by side. With large letters each has a line of its own. */
+@Composable
+fun Links(links: List<Pair<Words, () -> Unit>>) =
+    FlowRow(Modifier.padding(horizontal = 24.dp), Arrangement.spacedBy(28.dp)) { for ((words, goes) in links) TextLink(words, goes) }
+
 /** Several small things in one line: badges behind a title, or "Try again" and "Start over". They go on in the next line when they don't fit. */
 @Composable
 fun InLine(content: @Composable () -> Unit) =

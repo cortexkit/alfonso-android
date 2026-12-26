@@ -20,3 +20,7 @@ button “Sign in with email”  16,583 328x52
     116,598.7 128x21 Sign in with email
 text “New to CortexKit? Your first sign-in creates an account.”  24,645 312x36
     24,645 312x36 in 2 lines New to CortexKit? Your first sign-in creates an account.
+button “Privacy policy”  24,709 87.7x20
+    24,709 87.7x20 Privacy policy
+button “Terms”  143.3,709 40.3x20
+    143.3,709 40.3x20 Terms

@@ -5,6 +5,8 @@ use phone_wire::{
 };
 use serde_json::{Value, json as value};
 
+use std::path::Path;
+
 use super::{bytes, json, sample};
 
 /// The list that a whole answer makes.
@@ -462,4 +464,24 @@ fn a_failed_turn_stays_on_the_row_until_one_ends_well() {
     // The words of a provider can be missing, and that it has failed counts all the same.
     let bare = row(value!({ "last_turn_failed": {"at_ms": 5, "in_a_row": 3} }));
     assert_eq!(bare.last_turn_failed.map(|its| its.in_a_row), Some(3));
+}
+
+#[test]
+fn every_recorded_status_is_read_whole() {
+    let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures/fleet-status-v1");
+    let mut count = 0;
+    for file in std::fs::read_dir(folder).expect("the folder") {
+        let path = file.expect("a file").path();
+        let text = std::fs::read_to_string(&path).expect("a text");
+        let recorded = json(&text);
+        let answer = recorded.get("result").unwrap_or(&recorded);
+        let list = whole(answer);
+        assert!(
+            list.unreadable().is_empty(),
+            "{path:?}: {:?}",
+            list.unreadable()
+        );
+        count += 1;
+    }
+    assert!(count >= 15, "{count}");
 }
