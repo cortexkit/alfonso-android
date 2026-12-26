@@ -9,6 +9,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.content.MediaType
 import androidx.compose.foundation.content.ReceiveContentListener
+import androidx.compose.foundation.content.TransferableContent
 import androidx.compose.foundation.content.consume
 import androidx.compose.foundation.content.contentReceiver
 import androidx.compose.foundation.content.hasMediaType
@@ -114,6 +115,8 @@ fun interface NamesIn {
 /** What the person does with a [BarField], apart from typing. */
 @Stable
 interface OnBarField {
+    fun focuses(hasCursor: Boolean) {}
+
     /** They are in the field from now on, or aren't any more. Sending the keyboard away is leaving it, too. */
     fun writes(isWriting: Boolean)
 
@@ -157,13 +160,16 @@ fun BarField(
     val isWriting = hasCursor && !isGone
     val on by rememberUpdatedState(does)
     LaunchedEffect(isWriting) { on.writes(isWriting) }
+    val isDesk = LocalWindowLayout.current is WindowLayout.Desk
+    if (isDesk) LaunchedEffect(does, hasCursor) { on.focuses(hasCursor) }
     val scroll = rememberScrollState()
     val pills = remember(look, faces, names) { Pills(names, faces, look.isDark, look.colors) }
     val takes by rememberUpdatedState(onPictures)
-    val pictures = remember(onPictures == null) {
+    val pictures = remember(onPictures == null, isDesk) {
         if (onPictures == null) null else ReceiveContentListener { content ->
             val addresses = ArrayList<Uri>()
-            val rest = if (!content.hasMediaType(MediaType.Image)) content else content.consume { item -> item.uri?.let(addresses::add) == true }
+            val isFileDrop = isDesk && content.source == TransferableContent.Source.DragAndDrop
+            val rest = if (!isFileDrop && !content.hasMediaType(MediaType.Image)) content else content.consume { item -> item.uri?.let(addresses::add) == true }
             if (addresses.isNotEmpty()) takes?.invoke(addresses)
             rest
         }
@@ -194,9 +200,13 @@ fun BarField(
                     }
                     // Some keyboards on the screen send their own key for a new line in this way, too.
                     if (event.nativeKeyEvent.flags and android.view.KeyEvent.FLAG_SOFT_KEYBOARD != 0) return@onPreviewKeyEvent false
+                    val isReturn = event.key == Key.Enter || event.key == Key.NumPadEnter
+                    if (isDesk && isReturn && event.isCtrlPressed && !event.isShiftPressed && !event.isAltPressed) {
+                        if (event.type == KeyEventType.KeyDown && event.nativeKeyEvent.repeatCount == 0) on.returns()
+                        return@onPreviewKeyEvent true
+                    }
                     val isAlone = !event.isShiftPressed && !event.isCtrlPressed && !event.isAltPressed
                     if (!isAlone) return@onPreviewKeyEvent false
-                    val isReturn = event.key == Key.Enter || event.key == Key.NumPadEnter
                     // The letting go belongs to the press. Without it the field would make a line of a Return that has sent.
                     if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent isReturn
                     on.list(key) || isReturn && on.returns()

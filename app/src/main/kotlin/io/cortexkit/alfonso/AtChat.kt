@@ -237,7 +237,7 @@ internal fun AtChat(fonso: FonsoId, core: Core, navigator: Navigator, open: Open
     }
     if (isDesk) DisposableEffect(app, fonso) { onDispose { app.screens.chatFocus(fonso, false) } }
     Box(Modifier.fillMaxSize().then(touches)) {
-        WithBarOf(fonso, written, core, navigator, open, note = wake) { covered ->
+        WithBarOf(fonso, written, core, navigator, open, note = wake, onCursor = { if (isDesk) app.screens.chatFocus(fonso, it) }) { covered ->
             ChatScreen(shown, chat.around, chat.offered, chat.remark, covered, app.screens.chats.pictures, chat.does, chat.goes,
                 onNewest = onNewest, onDetails = details, retainedPlace = reading, isLive = chat.page != null, start = menu)
         }

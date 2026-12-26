@@ -217,6 +217,7 @@ private fun Ordinary(core: Core, navigator: Navigator, open: OpenPages, facts: A
     val isHiringSheet = hiring != null && hiring == last
     val unconfirmed = facts?.computers?.singleOrNull()?.proof is Proof.NotAccepted && home?.rows?.isNotEmpty() != true
     val desk = (LocalWindowLayout.current as? WindowLayout.Desk)?.takeUnless { last?.coversDesk == true || facts?.stage == Stage.SignedOut || unconfirmed }
+    if (desk != null) DeskInput()
     UnderSheets(isCovered = where.sheet != null || isHiringSheet || last is Destination.Removal || last is Destination.Step) {
         BackHandler(enabled = desk != null && where.above.isEmpty() && !where.isAll) { navigator.back() }
         DeskFrame(desk, rail = { AtDeskRail(core, navigator, open, home, where) }) {

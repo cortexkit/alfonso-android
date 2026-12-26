@@ -8,6 +8,9 @@ import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
 import android.view.View
+import android.view.KeyEvent
+import android.view.KeyboardShortcutGroup
+import android.view.Menu
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -22,6 +25,15 @@ import io.cortexkit.alfonso.ui.windowLayout
 
 /** The only screen of the app. All pages live in it, see [AppScreens]. */
 class MainActivity : ComponentActivity() {
+    internal var deskKeys: DeskKeys? = null
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean = deskKeys?.pressed(event) == true || super.dispatchKeyEvent(event)
+
+    override fun onProvideKeyboardShortcuts(data: MutableList<KeyboardShortcutGroup>, menu: Menu?, deviceId: Int) {
+        super.onProvideKeyboardShortcuts(data, menu, deviceId)
+        deskKeys?.listed()?.let { data += it }
+    }
+
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(newBase)
         (newBase.applicationContext as AlfonsoApplication).nightMode.ofOldAndroid()?.let(::applyOverrideConfiguration)
