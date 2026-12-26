@@ -192,3 +192,24 @@ jobs:
           disable-animations: false
           # The tests of the other parts need a camera, a microphone, a screen lock or Google's services, and run by hand for now.
           script: ./gradlew --continue -Palfonso.processor=x86_64 :page:connectedDebugAndroidTest :viewer:connectedDebugAndroidTest :files:connectedDebugAndroidTest :diagram:connectedDebugAndroidTest :bridge:connectedDebugAndroidTest
+      - name: Say what has failed on the phone
+        if: failure()
+        run: |
+          python3 - <<'END'
+          import glob
+          import xml.etree.ElementTree as tree
+
+          for file in glob.glob("target/gradle/*/outputs/androidTest-results/connected/debug/*.xml"):
+              for test in tree.parse(file).getroot().iter("testcase"):
+                  for failure in (*test.findall("failure"), *test.findall("error")):
+                      print(f"{test.get('classname')}.{test.get('name')}\n{(failure.text or '')[:3000]}\n")
+          END
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: phone-${{ matrix.android }}
+          path: |
+            target/gradle/*/outputs/androidTest-results/connected/debug
+            target/gradle/*/outputs/connected_android_test_additional_output
+          if-no-files-found: ignore
+          retention-days: 7

@@ -134,7 +134,9 @@ fn a_chat_waits_for_the_message_named_by_an_earlier_alert() {
         let (mut world, ids) = talking(1, 1, 1);
         let ada = &ids[0];
         let call = "sent-the-notes";
-        let goal = Goal::Call(call.to_owned());
+        let goal = Goal::Call {
+            key: call.to_owned(),
+        };
         let sent = Some(BEGAN + 150_000);
         let opens = |world: &mut World, aim| {
             world.open_page(OpenPage::Chat(OpenChat {

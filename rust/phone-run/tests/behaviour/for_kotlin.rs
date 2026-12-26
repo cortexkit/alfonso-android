@@ -250,7 +250,7 @@ fn time(of: WorkTime) -> Value {
     match of {
         WorkTime::Since { since, paused_for } => json!({"since": since, "paused": paused_for}),
         WorkTime::InState(since) => json!({"in": since}),
-        WorkTime::Took(took) => json!({"took": took}),
+        WorkTime::Took { time, .. } => json!({"took": time}),
         WorkTime::Unknown => json!({}),
     }
 }
