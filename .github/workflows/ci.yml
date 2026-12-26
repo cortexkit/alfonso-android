@@ -191,10 +191,8 @@ jobs:
           profile: pixel_5
           disable-animations: false
           # The tests of the other parts need a camera, a microphone, a screen lock or Google's services, and run by hand for now.
-          # A phone here is slow, above all in its first minutes. "System UI isn't responding" would lie over what a test looks at.
           script: |
-            adb shell settings put global hide_error_dialogs 1
-            adb root && adb wait-for-device
+            scripts/patient-phone.sh
             ./gradlew --continue -Palfonso.processor=x86_64 :page:connectedDebugAndroidTest :viewer:connectedDebugAndroidTest :files:connectedDebugAndroidTest :diagram:connectedDebugAndroidTest :bridge:connectedDebugAndroidTest
       - name: Say what has failed on the phone
         if: failure()

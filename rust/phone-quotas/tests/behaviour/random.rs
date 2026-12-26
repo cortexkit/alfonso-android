@@ -90,7 +90,7 @@ fn step(world: &mut World) {
 #[test]
 fn whatever_happens_the_promises_hold() {
     let seen = Mutex::new((BTreeSet::new(), 0, 0));
-    cases("whatever_happens", 400, |case| {
+    cases("whatever_happens", 480, |case| {
         let mut world = World::new(1 + (case % 3) as usize, case);
         for _ in 0..150 {
             step(&mut world);
