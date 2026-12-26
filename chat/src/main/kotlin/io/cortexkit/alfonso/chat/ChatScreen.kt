@@ -96,7 +96,7 @@ internal const val LIT = 2_400
 fun ChatScreen(
     page: ChatShown?, around: AroundChat, offered: OfferedInChat, remark: Sentence?, covered: Covered?, pictures: ChatPicturesFrom, does: (OnChatPage) -> Unit, goes: (ToChat) -> Unit,
     onBack: (() -> Unit)? = null, onNewest: (Boolean) -> Unit = {}, transcriptTitle: String? = null,
-    onDetails: (() -> Unit)? = null, retainedPlace: TalkPlace? = null, isLive: Boolean = true, start: @Composable () -> Unit = {},
+    onDetails: (() -> Unit)? = null, retainedPlace: TalkPlace? = null, isLive: Boolean = true, programs: ChatPrograms? = null, start: @Composable () -> Unit = {},
 ) = BoxWithConstraints(Modifier.fillMaxSize()) {
     val density = LocalDensity.current
     val direction = LocalLayoutDirection.current
@@ -106,7 +106,7 @@ fun ChatScreen(
     val width = minOf(constraints.maxWidth - edges.getLeft(density, direction) - edges.getRight(density, direction), with(density) { widest.roundToPx() }).coerceAtLeast(1)
     val zone = clock().zone
     val setting = remember(width, density, letters, zone) { Setting(width, density.density, density.fontScale, letters, zone) }
-    InWidth(page, around, offered, remark, covered, pictures, does, goes, onBack, onNewest, start, setting, transcriptTitle, widest, onDetails, retainedPlace, isLive)
+    InWidth(page, around, offered, remark, covered, pictures, does, goes, onBack, onNewest, start, setting, transcriptTitle, widest, onDetails, retainedPlace, isLive, programs)
 }
 
 /** A work uses the chat's rows, but never opens a message field. */
@@ -125,13 +125,14 @@ private val ReadOnly = OfferedInChat(calls = false, quotes = false, takesBackWai
 @Composable
 fun ChatAtMessage(
     page: ChatShown?, around: AroundChat, offered: OfferedInChat, pictures: ChatPicturesFrom, does: (OnChatPage) -> Unit, goes: (ToChat) -> Unit, onBack: () -> Unit, onNewest: () -> Unit,
-) = WithBar({ BarButton(say(R.string.chat_to_newest), onNewest) }) { covered -> ChatScreen(page, around, offered, null, covered, pictures, does, goes, onBack) }
+    programs: ChatPrograms? = null,
+) = WithBar({ BarButton(say(R.string.chat_to_newest), onNewest) }) { covered -> ChatScreen(page, around, offered, null, covered, pictures, does, goes, onBack, programs = programs) }
 
 @Composable
 private fun InWidth(
     page: ChatShown?, around: AroundChat, offered: OfferedInChat, remark: Sentence?, covered: Covered?, pictures: ChatPicturesFrom, does: (OnChatPage) -> Unit, goes: (ToChat) -> Unit,
     onBack: (() -> Unit)?, onNewest: (Boolean) -> Unit, start: @Composable () -> Unit, setting: Setting, transcriptTitle: String?,
-    widest: Dp, onDetails: (() -> Unit)?, retainedPlace: TalkPlace?, isLive: Boolean,
+    widest: Dp, onDetails: (() -> Unit)?, retainedPlace: TalkPlace?, isLive: Boolean, programs: ChatPrograms?,
 ) {
     val facts = page?.facts
     val work = (facts?.whose as? Whose.Work)?.title ?: transcriptTitle
@@ -171,7 +172,7 @@ private fun InWidth(
     }
     val clock = clock()
     val posts = remember(around, clock) { PostWords(around.computers, { around.name }, around.isOffline, clock, around.computer, around.modelName) }
-    val known = remember(around, offered, pictures, faces, texts, slide, posts, talk, does, goes) { InPieces(around, offered, pictures, faces, texts, slide, posts, talk::keeps, does, goes) }
+    val known = remember(around, offered, pictures, faces, texts, slide, posts, talk, does, goes, programs) { InPieces(around, offered, pictures, faces, texts, slide, posts, talk::keeps, does, goes, programs) }
     // Not inside of the bar, whose letters grow less than those of the page.
     var choosesLevel by rememberSaveable { mutableStateOf(false) }
     if (choosesLevel && !noTranscript) Levels(facts?.level, around.name, does) { choosesLevel = false }
