@@ -1,0 +1,30 @@
+button “Back”  14,30 44x44
+heading “Hire a Fonso”  111.3,42 97x19.7
+    111.3,42 97x19.7 Hire a Fonso
+heading “Runs on”  22,84 47.7x18
+    22,84 47.7x18 Runs on
+button “Runner, Model Runner”  16,107 288x63
+    32,119 41.3x18 Runner
+    32,137 101x21 Model Runner
+text “Needs OpenCode 2, which isn’t on studio.”  32,170 168.7x62
+    32,182 168.7x38 in 2 lines Needs OpenCode 2, which isn’t on studio.
+button “Install…, Needs OpenCode 2, which isn’t on studio., Install…”  212.7,184 75.3x34
+    225.7,193 49.3x16.3 Install…
+text “Only models Model Runner can run are listed.”  24,244 261.7x18
+    24,244 261.7x18 Only models Model Runner can run are listed.
+heading “Avatar”  22,276 38x18
+    22,276 38x18 Avatar
+button “Another”  16,299 288x62
+    239,320.7 49x19 Another
+heading “Works in”  22,373 51x18
+    22,373 51x18 Works in
+text “/Users/mila/harbour-walk”  16,396 288x50
+    32,410.7 187.7x21 /Users/mila/harbour-walk
+text “The project’s folders. It changes code through workers, as Juniper does.”  24,458 272x36
+    24,458 272x36 in 2 lines The project’s folders. It changes code through workers, as Juniper does.
+button “Cancel”  16,508 81.7x44
+    34,520 45.7x20 Cancel
+button “Hire Harbour-letters”, can't be pressed  107.7,508 196.3x44
+    138.7,520 134.7x20 Hire Harbour-letters
+text “Choose a model first.”  113.7,560 122.7x18
+    113.7,560 122.7x18 Choose a model first.
