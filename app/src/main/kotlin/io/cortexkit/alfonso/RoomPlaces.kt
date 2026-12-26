@@ -113,6 +113,7 @@ internal fun OpenRoom(core: Core, navigator: Navigator, open: OpenPages, place: 
         }
         is ToRoom.Fonso -> navigator.showIfThere(core, to.fonso)
         is ToRoom.Whole -> navigator.open(Destination.Document(OpenDocument.RoomWhole(room, to.seq, to.block, to.within)))
+        is ToRoom.SentWhole -> navigator.open(Destination.Document(OpenDocument.SentWhole(to.command, to.block, to.within)))
     }
     // The posts are drawn anew for another function, and the page has them all.
     val hears = remember(core, room, navigator) {

@@ -264,7 +264,16 @@ private fun Waits(row: RoomPageRow.Waits, isBelowOwn: Boolean, words: PostWords,
     val copy = say(R.string.copy)
     val items = remember(row.post.text, copy, goes) { listOf(MenuItem(copy, Sign.Copy) { goes(ToRoom.Copy(row.post.text)) }) }
     PostPlace(null, isOwn = true, isFirst = !isBelowOwn, below = { HowItStands(row.post, words) { does(OnRoomPage.WithPost(OnPost(row.post.id, it))) } }) {
-        PostCard(isOwn = true, items) { WrittenWords(row.written, opens = OpensWhat.WebOnly, isNarrow = true) { if (it is OnWords.Opens) linkOf(it.target, null, null)?.let(goes) } }
+        PostCard(isOwn = true, items) {
+            WrittenWords(row.written, opens = OpensWhat.WebOnly, isNarrow = true) { what ->
+                when (what) {
+                    is OnWords.Opens -> linkOf(what.target, null, null)?.let(goes)
+                    is OnWords.ShowsAll -> goes(ToRoom.SentWhole(row.post.id, what.block, what.within))
+                    is OnWords.Diagram -> goes(ToRoom.SentWhole(row.post.id, what.block, what.within))
+                    is OnWords.Fonso -> Unit
+                }
+            }
+        }
     }
 }
 

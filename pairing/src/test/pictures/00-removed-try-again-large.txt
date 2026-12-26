@@ -1,0 +1,4 @@
+heading “This phone was removed from your account.”  22,68 316x135
+    22,68 316x135 in 3 lines This phone was removed from your account.
+button “Try again”  16,728 328x52
+    121.3,735.7 117.3x37 Try again

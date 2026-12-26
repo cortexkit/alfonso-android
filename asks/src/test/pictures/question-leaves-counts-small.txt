@@ -1,0 +1,24 @@
+heading “Juniper asks, home-pc”  16,32.7 242x39
+    64,32.7 93x21 Juniper asks
+    83,53.7 50.3x18 home-pc
+button “Close”  260,30 44x44
+one of several “The photo of the lighthouse, Nicer to look at, and the map moves to page 2.”, not chosen  16,80 288x69
+    30,75 184.3x21 The photo of the lighthouse
+    30,97 260x40 in 2 lines Nicer to look at, and the map moves to page 2.
+heading “Or answer in your own words, OR ANSWER IN YOUR OWN WORDS”  22,174 242.7x18
+    22,174 242.7x18 OR ANSWER IN YOUR OWN WORDS
+text “2 notes, 1 reply and 3 marks go with your answer”  24,200 272x36
+    24,200 272x36 in 2 lines 2 notes, 1 reply and 3 marks go with your answer
+field “Or answer in your own words, The map, but please turn it so that the harbour is at the bottom.”  16,250 288x61
+    16,250 256x42 in 2 lines The map, but please turn it so that the harbour is at the bottom.
+button “Tap again to send it with 2 notes, 1 reply and 3 marks, without your text”  32,360.7 260x44.7
+    45,366.7 234x32.7 in 2 lines Tap again to send it with 2 notes, 1 reply and 3 marks, without your text
+heading “Ask Juniper a question, ASK JUNIPER A QUESTION”  22,443 182.7x18
+    22,443 182.7x18 ASK JUNIPER A QUESTION
+field “Ask Juniper a question, Ask for clarification, ”  16,469 288x48
+    16,469 113.3x21 
+    32,482 138.3x23 Ask for clarification
+text “This asks for more information without sending an answer or closing the question.”  32,517 256x36
+    32,517 256x36 in 2 lines This asks for more information without sending an answer or closing the question.
+button “Send question”, can't be pressed  175,564 117x28
+    188,573 91x16.3 Send question

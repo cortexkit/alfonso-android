@@ -57,6 +57,8 @@ import io.cortexkit.alfonso.bridge.rooms.RowKey
 import io.cortexkit.alfonso.bridge.rooms.Shown
 import io.cortexkit.alfonso.bridge.rooms.Way
 import io.cortexkit.alfonso.bridge.rooms.Who
+import io.cortexkit.alfonso.bridge.words.Block
+import io.cortexkit.alfonso.bridge.words.Numbered
 import io.cortexkit.alfonso.ui.checks.Display
 import io.cortexkit.alfonso.ui.checks.ScreenTest
 import io.cortexkit.alfonso.words.R
@@ -517,6 +519,25 @@ class RoomTest : ScreenTest() {
         screen({ Room(RoomShown(listOf(post(5, fonso("Moss"), "log", at(13, 50), written = longCode)), harbourFacts), goes = { led += it }) }) {
             onNodeWithText("Code, log, 1240 lines", substring = true).performTouchInput { click(Offset(60.dp.toPx(), bottom - 20.dp.toPx())) }
             assertEquals(listOf<ToRoom>(ToRoom.Whole(5, 2, emptyList())), led)
+        }
+    }
+
+    private val pendingLog = waits("local-post", "The log of the gate.", State.Waiting(WaitsFor.Computer(studio), at(14, 5), false)).let { row ->
+        val (intro, code) = longCode.blocks
+        row.copy(post = row.post.copy(id = MessageId("send-log")), written = longCode.copy(blocks = listOf(Numbered(7, Block.Quote(listOf(intro.block, code.block))))))
+    }
+
+    @Test
+    fun `a long waiting post`() = looks("37-waiting-show-all", listOf(pendingLog), on = Display.all)
+
+    @Test
+    fun `show all opens the nested block by the waiting post command`() {
+        val led = ArrayList<ToRoom>()
+        screen({ Room(RoomShown(listOf(pendingLog), harbourFacts), goes = { led += it }) }) {
+            val log = onNodeWithText("Code, log, 1240 lines", substring = true)
+            val showAll = log.fetchSemanticsNode().config[SemanticsActions.CustomActions].single { it.label.startsWith("Show all") }
+            runOnIdle { showAll.action() }
+            assertEquals(listOf<ToRoom>(ToRoom.SentWhole(MessageId("send-log"), 7, listOf(1L))), led)
         }
     }
 
