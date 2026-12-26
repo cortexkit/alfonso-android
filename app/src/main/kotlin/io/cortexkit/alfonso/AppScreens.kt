@@ -211,7 +211,7 @@ private fun Ordinary(core: Core, navigator: Navigator, open: OpenPages, facts: A
     val stack = remember(where.above, hiring) { listOf<OnStack>(OnStack.Home) + where.above.filter { it.isStackPage(hiring) && it !is Destination.Removal && it !is Destination.Step }.map(OnStack::Above) }
     val last = where.above.lastOrNull()
     val isHiringSheet = hiring != null && hiring == last
-    UnderSheets(isCovered = where.sheet != null || isHiringSheet || last is Destination.Removal || last is Destination.Step) {
+    UnderSheets(isCovered = where.sheet != null || isHiringSheet || last is Destination.Removal || last is Destination.Step || where.program != null) {
         PageStack(stack, OnStack::name, { navigator.back() }) { page ->
             when (page) {
                 OnStack.Home -> AtHome(core, navigator, open, facts, home, where.pane)
@@ -224,4 +224,5 @@ private fun Ordinary(core: Core, navigator: Navigator, open: OpenPages, facts: A
     AboveStep(where, core, navigator, home)
     if (where.sheet == Sheet.Bell) OpenBell(core, navigator, open, where.notices, bell)
     if (where.sheet == Sheet.Filter) OpenFilter(core, navigator, home)
+    ProgramSheetOver(where.program, core, open, navigator)
 }
