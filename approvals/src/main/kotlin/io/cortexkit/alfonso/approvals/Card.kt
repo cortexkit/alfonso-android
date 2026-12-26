@@ -99,6 +99,7 @@ internal fun PageScope.approval(
         page.programs?.let { programs(it, page, foot, taps) }
         dangerous(page, foot)
     }
+    // The request supplies this name, so it stays separate from the facts the person can approve.
     ApprovalWords.requestName(page)?.let { note(say(it)) }
 }
 
@@ -181,11 +182,11 @@ internal fun Times(page: Page) {
 @Composable
 private fun ACommand(command: Command, page: Page) = Card {
     // All of it at once, because the end of a command that somebody allows mustn't stand out of sight.
-    CodeBox(command.marked.lines.map { it.shown() })
+    CodeBox(command.marked.lines.map { it.shown(markLookalikes = true) })
     ApprovalWords.lookalikes(page)?.let { Paragraph(say(it), Letters.Second, Tone.Soft) }
     command.note?.let { Paragraph(own(it.text), Letters.Second, Tone.Soft) }
-    if (command.folder.isSeen) Box(Modifier.padding(top = 6.dp)) { FactLine(Sign.Folder, exact(listOf(command.marked.folder.shown()))) }
-    if (command.shell.isSeen) FactLine(Sign.Terminal, exact(listOf(command.marked.shell.shown())))
+    if (command.folder.isSeen) Box(Modifier.padding(top = 6.dp)) { FactLine(Sign.Folder, exact(listOf(command.marked.folder.shown(markLookalikes = true)))) }
+    if (command.shell.isSeen) FactLine(Sign.Terminal, exact(listOf(command.marked.shell.shown(markLookalikes = true))))
     ApprovalWords.keepsRunning(command)?.let { FactLine(Sign.Again, say(it)) }
 }
 
@@ -312,10 +313,10 @@ private fun PageScope.programs(programs: Programs, page: Page, foot: Foot, taps:
     section(say(R.string.programs_from_now_on))
     item("programs") {
         RowsCard {
-            Line(say(R.string.programs_project), exact(listOf(programs.markedProject.shown())))
-            ListedWords(say(R.string.programs_programs), programs.markedPrograms.map { exact(listOf(it.shown())) })
+            Line(say(R.string.programs_project), exact(listOf(programs.markedProject.shown(markLookalikes = true))))
+            ListedWords(say(R.string.programs_programs), programs.markedPrograms.map { exact(listOf(it.shown(markLookalikes = true))) })
             programs.worktrees?.let { trees ->
-                val folders = exact(trees.markedFolders.map { it.shown() })
+                val folders = exact(trees.markedFolders.map { it.shown(markLookalikes = true) })
                 val canChange = programs.are == ProgramsAre.Offered && page.state is State.Open
                 if (canChange) Row(say(R.string.programs_worktrees), folders, Start.ACheck(trees.isTicked), onTap = { taps.worktrees(!trees.isTicked) })
                 else if (trees.isTicked || programs.are != ProgramsAre.Allowed) Row(say(R.string.programs_worktrees), folders)

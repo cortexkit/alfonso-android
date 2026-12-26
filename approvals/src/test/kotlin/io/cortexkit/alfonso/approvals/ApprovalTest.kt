@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
@@ -16,9 +17,12 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.style.TextDecoration
 import io.cortexkit.alfonso.bridge.Face
 import io.cortexkit.alfonso.bridge.OnApproval
 import io.cortexkit.alfonso.bridge.approval.Allow
@@ -95,6 +99,13 @@ class ApprovalTest : AllowingTest() {
             onNodeWithText("$warning Check them before you tap Run once or Always allow.").assertIsDisplayed()
             onNodeWithContentDescription("mаke report").assertIsDisplayed()
             onNodeWithText("Run once").assertIsDisplayed()
+            for (text in listOf("mаke report", "/bin/bаsh", "/usr/bin/mаke", "/Users/mila/gаrden-spring")) {
+                val layout = mutableListOf<TextLayoutResult>()
+                onNodeWithContentDescription(text, useUnmergedTree = true).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layout) }
+                val marked = layout.single().layoutInput.text
+                val underlined = marked.spanStyles.filter { it.item.textDecoration == TextDecoration.Underline }
+                assertEquals(listOf("а"), underlined.map { marked.text.substring(it.start, it.end) })
+            }
         }
         screen({ Shown(page.copy(options = page.options.filterNot { it.isDangerous })) }, Display.Long) {
             onNodeWithText("$warning Check them before you tap Run once.").assertIsDisplayed()
