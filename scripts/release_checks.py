@@ -103,6 +103,8 @@ def kind_of_build(manifest, number):
     application = next(manifest.all("application")).attributes
     if application.get("testOnly", "false") != "false":
         problems.append("it's made only for tests, and Google refuses it")
+    if any(element.attributes.get("shell", "false") != "false" for element in manifest.all("profileable")):
+        problems.append("it's made for measuring: the shell of adb may look at how it works")
     return problems
 
 

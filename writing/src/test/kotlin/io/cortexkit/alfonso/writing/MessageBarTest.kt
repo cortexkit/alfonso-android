@@ -2,6 +2,10 @@
 
 package io.cortexkit.alfonso.writing
 
+import android.graphics.Insets
+import android.view.ViewGroup
+import android.view.WindowInsets
+import androidx.activity.ComponentActivity
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -10,7 +14,10 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.AndroidComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.longClick
@@ -35,6 +42,7 @@ import io.cortexkit.alfonso.bridge.voice.Strip
 import io.cortexkit.alfonso.bridge.voice.Why
 import io.cortexkit.alfonso.exchange.NotThere
 import io.cortexkit.alfonso.files.Trouble
+import io.cortexkit.alfonso.ui.Covered
 import io.cortexkit.alfonso.ui.ListKey
 import io.cortexkit.alfonso.ui.NameIn
 import io.cortexkit.alfonso.ui.Touches
@@ -224,6 +232,69 @@ class MessageBarTest : ScreenTest() {
         onNode(hasSetTextAction()).performTouchInput { longClick(androidx.compose.ui.geometry.Offset(40f, centerY)) }
         waitForIdle()
         assertEquals("Hello", text.text.substring(text.selection.min, text.selection.max))
+    }
+
+    /** Gives the page a keyboard of this height, as Android says it. */
+    private fun AndroidComposeUiTest<ComponentActivity>.keyboard(high: Int) {
+        runOnUiThread {
+            val content = activity!!.findViewById<ViewGroup>(android.R.id.content)
+            val keyboard = WindowInsets.Type.ime()
+            val insets = WindowInsets.Builder().setInsets(keyboard, Insets.of(0, 0, 0, high)).setVisible(keyboard, high > 0).build()
+            content.setOnApplyWindowInsetsListener { _, _ -> insets }
+            content.requestApplyInsets()
+        }
+        // Android's own turn first. The clock of the page stands still by itself, so that a test says how long the keyboard is away.
+        waitForIdle()
+        mainClock.advanceTimeBy(100)
+    }
+
+    /** Taps the field and gives [does] what was heard of the cursor, and how high the bar is without the keyboard. */
+    private fun inField(does: AndroidComposeUiTest<ComponentActivity>.(heard: List<Boolean>, high: () -> Int) -> Unit) {
+        var page by mutableStateOf(rest)
+        var covered: Covered? = null
+        val heard = ArrayList<Boolean>()
+        val field = object : InTheField() {
+            override fun writes(isWriting: Boolean) {
+                heard += isWriting
+                page = page.copy(isWriting = isWriting)
+            }
+        }
+        screen({ Stand(page, field = field, seesCovered = { covered = it }) }) {
+            mainClock.autoAdvance = false
+            keyboard(0)
+            does(heard) { covered!!.pixels }
+        }
+    }
+
+    @Test
+    fun `without the keyboard nobody writes any more, and the page stands where it stood`() = inField { heard, high ->
+        val before = high()
+        onNode(hasSetTextAction()).performTouchInput { click() }
+        keyboard(900)
+        assertEquals(listOf(false, true), heard)
+        keyboard(0)
+        assertEquals("the bar goes back at once", listOf(false, true, false), heard)
+        assertEquals(before, high())
+        onNode(hasSetTextAction()).assertIsFocused()
+        mainClock.advanceTimeBy(1_500)
+        onNode(hasSetTextAction()).assertIsNotFocused()
+        onNode(hasSetTextAction()).performTouchInput { click() }
+        keyboard(900)
+        assertEquals("the next tap is like the first one", listOf(false, true, false, true), heard)
+    }
+
+    @Test
+    fun `who changes the keyboard keeps the cursor, and so does a real keyboard`() = inField { heard, _ ->
+        onNode(hasSetTextAction()).performTouchInput { click() }
+        mainClock.advanceTimeBy(3_000)
+        onNode(hasSetTextAction()).assertIsFocused()
+        keyboard(900)
+        keyboard(0)
+        mainClock.advanceTimeBy(500)
+        keyboard(700)
+        mainClock.advanceTimeBy(3_000)
+        onNode(hasSetTextAction()).assertIsFocused()
+        assertEquals(true, heard.last())
     }
 
     @Test

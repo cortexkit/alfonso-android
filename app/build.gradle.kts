@@ -8,6 +8,11 @@ plugins {
 // The number of a release, which only scripts/build-release.sh gives. An ordinary build has 1, and no release ever does.
 val number = providers.gradleProperty("alfonso.number").map(String::toInt).getOrElse(1)
 
+// -Palfonso.measured=true makes the release build into one for measuring how fast the app is on a phone, see scripts/measure-app.py. It's
+// compiled and shrunk in the same way and has the same start profile. But it has invented computers instead of real ones, a name of its own,
+// and app/src/measured. Without the property nobody even looks into that folder.
+val isMeasured = providers.gradleProperty("alfonso.measured").map(String::toBoolean).getOrElse(false)
+
 /** Whether Android offers the app to others that share something, and shows the Fonsos in its share sheet. */
 fun ApplicationBuildType.offersShare(yes: Boolean) {
     manifestPlaceholders["offersShare"] = yes
@@ -52,6 +57,11 @@ android {
     }
     // PDFs and videos for trying out the page for them, also broken ones.
     sourceSets.getByName("debug").assets.directories.add("../viewer/samples/files")
+    if (isMeasured) sourceSets.getByName("release") {
+        manifest.srcFile("src/measured/AndroidManifest.xml")
+        kotlin.directories.add("src/measured/kotlin")
+        res.directories.add("src/measured/res")
+    }
     buildTypes {
         debug {
             // How the test world is played: story, still, or chance: with a number. -Palfonso.world=still chooses another one, and with none
@@ -66,12 +76,21 @@ android {
             buildConfigField("String[]", "FIREBASE", firebaseOf("io.cortexkit.alfonso.debug") ?: "null")
         }
         release {
-            buildConfigField("String", "WORLD", "null")
+            buildConfigField("String", "WORLD", if (isMeasured) "\"long\"" else "null")
             // Nobody has seen the sheet over another app on a real phone yet, so Android must not offer it. Once somebody has: true.
             offersShare(false)
             // Without them nobody would notice until the first alert that doesn't come.
-            buildConfigField("String[]", "FIREBASE", firebaseOf("io.cortexkit.alfonso") ?: throw GradleException("app/google-services.json doesn't know the released app"))
-            // Left unsigned on purpose: signing is a step of its own, see signing/README.md.
+            val firebase = firebaseOf("io.cortexkit.alfonso") ?: throw GradleException("app/google-services.json doesn't know the released app")
+            // Google doesn't know the one for measuring, so no alert comes in the middle of a scene.
+            buildConfigField("String[]", "FIREBASE", if (isMeasured) "null" else firebase)
+            // Left unsigned on purpose: signing is a step of its own, see signing/README.md. The one for measuring gets the key of a debug build, which
+            // nobody takes for the app.
+            if (isMeasured) {
+                applicationIdSuffix = ".measured"
+                // The report says of which commit it speaks: -Palfonso.commit=$(git rev-parse --short=10 HEAD)
+                versionNameSuffix = "-" + providers.gradleProperty("alfonso.commit").getOrElse("unknown")
+                signingConfig = signingConfigs.getByName("debug")
+            }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only in a build with -Palfonso.measured=true, see app/build.gradle.kts. No app for people has any of it. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <!-- Lets the shell of adb look at how the app works, without making it debuggable: a debuggable app is slower. -->
+        <profileable
+            android:shell="true"
+            tools:targetApi="29" />
+
+        <!-- For scripts/measure-app.py. Only the shell of adb has this permission, and no app can get it. -->
+        <receiver
+            android:name="io.cortexkit.alfonso.measured.Signals"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+
+        <!-- Android makes it before everything else of the app, so it sees the first frame. It has no content. -->
+        <provider
+            android:name="io.cortexkit.alfonso.measured.Begins"
+            android:authorities="${applicationId}.begins"
+            android:exported="false" />
+    </application>
+</manifest>

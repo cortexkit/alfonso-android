@@ -1,5 +1,7 @@
 //! The world with a clock and a thread, as the app has it.
 
+#[cfg(feature = "test-world")]
+use std::path::PathBuf;
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 use std::thread::{self, JoinHandle};
 use std::time::Duration;
@@ -11,6 +13,8 @@ use phone_core::{
 use crate::player::Player;
 #[cfg(feature = "test-world")]
 use crate::player::Way;
+#[cfg(feature = "test-world")]
+use crate::test_world::long::Diary;
 use crate::world::World;
 
 /// One run of the world, for one core after the other.
@@ -47,6 +51,22 @@ impl Demo {
     #[cfg(feature = "test-world")]
     pub fn test_world(way: Way, clock: Arc<dyn Clock>) -> Self {
         Self::of(Player::test_world(way), clock)
+    }
+
+    /// The world for measuring. What was played in it stands in this file, and it goes on from there.
+    #[cfg(feature = "test-world")]
+    pub fn long(diary: PathBuf, clock: Arc<dyn Clock>) -> Self {
+        let now = clock.now().real;
+        Self::of(Player::long(Diary::open(diary, now), now), clock)
+    }
+
+    /// Something that is ordered from outside of the app, see [`Player::plays`].
+    #[cfg(feature = "test-world")]
+    pub fn plays(&self, name: &str) -> bool {
+        let now = self.0.now();
+        let plays = self.0.lock().player.plays(name, now);
+        self.0.changed.notify_all();
+        plays
     }
 
     fn of(player: Player, clock: Arc<dyn Clock>) -> Self {

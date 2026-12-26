@@ -37,6 +37,7 @@ import io.cortexkit.alfonso.bridge.rooms.Answered
 import io.cortexkit.alfonso.bridge.rooms.Author
 import io.cortexkit.alfonso.bridge.rooms.Who
 import io.cortexkit.alfonso.bridge.outbox.FileId
+import io.cortexkit.alfonso.ui.Covered
 import io.cortexkit.alfonso.ui.FaceOf
 import io.cortexkit.alfonso.ui.Levels
 import io.cortexkit.alfonso.ui.ListKey
@@ -95,12 +96,14 @@ internal fun levels() = Levels().apply { for (at in 0..80) add((0.18f + 0.7f * (
 @Composable
 internal fun Stand(
     page: BarPage, text: TextFieldState = TextFieldState(), over: OverPage? = null, touches: Touches = NoTouches, field: OnBarField = InTheField(),
-    names: NamesIn = NamesOf { people }, levels: Levels = levels(), onOver: (OnOver) -> Unit = {}, panel: (@Composable () -> Unit)? = null, does: (OnBar) -> Unit = {},
+    names: NamesIn = NamesOf { people }, levels: Levels = levels(), onOver: (OnOver) -> Unit = {}, panel: (@Composable () -> Unit)? = null, seesCovered: (Covered) -> Unit = {},
+    does: (OnBar) -> Unit = {},
 ) = WithBar(
     bar = { MessageBar(page, text, levels, touches, names, field, SamplePhotos, does) },
     over = panel ?: over?.let { { OverMessageBar(it, page.to, onOver) } },
     isOverBar = panel != null,
 ) { covered ->
+    seesCovered(covered)
     Box(
         Modifier.fillMaxSize().drawBehind {
             val high = 44.dp.toPx()

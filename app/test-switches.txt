@@ -13,6 +13,9 @@ TryWebPages
 alfonso-demo-world: never in a release
 phone-demo/src/test_world
 
+# The build for measuring (app/src/measured), which has invented computers.
+io.cortexkit.alfonso.measured
+
 # Planted panics and hangs: the functions of the native library, their Kotlin side, and what a planted panic says.
 TestHooks
 PlantReceiver

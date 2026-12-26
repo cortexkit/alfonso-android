@@ -40,6 +40,26 @@ The debug app has a name of its own, so it stands beside a released Alfonso. It 
 - `build-logic/`: the versions of Android, Java and the tools, for every module. A new module needs `plugins { id("alfonso.library") }`, its `namespace`, and a line in `settings.gradle.kts`.
 - `rust/`: the core, which decides what a reply means and what is sent.
 
+## How fast it is
+
+One command measures the finished app on a real phone and compares it with the limits: the start, opening a chat of 10,000 messages, scrolling it, a reply that comes in word by word, the keyboard, the dock, the memory, and a minute of rest. It needs a package of its own: in the place of real computers it has a world in memory, with thirty Fonsos who never connect to anything. It's a release build in everything else, so it takes as long. Build it on a build server, with 16 GB:
+
+```
+./gradlew :app:assembleRelease -Palfonso.measured=true -Palfonso.processor=arm64-v8a -Palfonso.commit=$(git rev-parse --short=10 HEAD)
+```
+
+`adb shell getprop ro.product.cpu.abilist` says which processor the phone has: the first name counts. Cheap phones with a 64-bit processor can have a 32-bit Android all the same, `armeabi-v7a`. Then, with the phone unlocked, on the cable and in a network, and after the Play Store has finished its updates:
+
+```
+source scripts/android-env.sh
+scripts/measure-app.py --apk target/gradle/app/outputs/apk/release/app-release.apk target/measured/poco
+```
+
+It takes a bit more than an hour, with the pauses in which the phone cools down. `target/measured/poco/report.md` has the limits, and is written anew after each scene. It can be stopped with Ctrl+C at any moment: the phone gets its settings back, and the same command goes on from there. On a simulated phone everything works, and no time means anything.
+
+- **`app/src/measured/`** records the frames and takes the orders of the script. No other build has it, and `scripts/check-app.py` refuses a release that does.
+- **`rust/phone-demo/src/test_world/long/`** is the world behind it. It's made when the app starts, and the phone keeps its copy of the chat as with real computers.
+
 ## Before a commit
 
 `scripts/check.sh` runs all checks; `scripts/check.sh rust` and `scripts/check.sh app` run one half each.

@@ -13,6 +13,8 @@ use serde_json::Value;
 
 use crate::account::{Account, Invented};
 use crate::computer::{Due, News, NoAnswer, State};
+#[cfg(feature = "test-world")]
+use crate::test_world::long::{Diary, Long};
 use crate::track::{Event, Track};
 use crate::world::World;
 
@@ -28,15 +30,20 @@ pub enum Way {
     /// The story for a phone without an account. Any address and any code signs it in, and each text that is scanned or pasted
     /// pairs the next computer. Only the test world can be played so.
     Empty,
+    /// Another world, made for measuring: thirty Fonsos, and a chat of ten thousand messages. Nothing happens in it by itself.
+    #[cfg(feature = "test-world")]
+    Long,
 }
 
 impl Way {
-    /// Reads `still`, `story`, `empty` or `chance:7`.
+    /// Reads `still`, `story`, `empty`, `long` or `chance:7`.
     pub fn read(text: &str) -> Option<Self> {
         match text {
             "still" => Some(Self::Still),
             "story" => Some(Self::Story),
             "empty" => Some(Self::Empty),
+            #[cfg(feature = "test-world")]
+            "long" => Some(Self::Long),
             _ => text.strip_prefix("chance:")?.parse().ok().map(Self::Chance),
         }
     }
@@ -55,7 +62,7 @@ struct Watch {
 
 /// Whose page something is for.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-enum Page {
+pub(crate) enum Page {
     /// An open chat.
     Chat,
     /// One of the pages that the core carries without knowing them.
@@ -73,7 +80,7 @@ impl Page {
 
 /// The keeper of the lists and the pages count their watches apart from each other.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-enum Watcher {
+pub(crate) enum Watcher {
     Keeper(WatchId),
     Page(Page, ChatNumber),
 }
@@ -116,6 +123,9 @@ pub struct Player {
     not_offered: BTreeSet<String>,
     /// When the person has posted what stands in the index. `None` when that's done.
     posts_at: Option<Millis>,
+    /// What the world for measuring has beside its files.
+    #[cfg(feature = "test-world")]
+    long: Option<Long<Watcher>>,
 }
 
 impl Player {
@@ -127,8 +137,54 @@ impl Player {
     /// The test world. It has an account's service that takes everybody.
     #[cfg(feature = "test-world")]
     pub fn test_world(way: Way) -> Self {
+        if way == Way::Long {
+            // For tests, which have no file for it and begin at a time of their own.
+            return Self::long(Diary::new(LONG_BEGINS), LONG_BEGINS);
+        }
         let account = crate::test_world::Entrance::new(way == Way::Empty);
         Self::with(World::test_world(), way, Box::new(account))
+    }
+
+    /// The world for measuring, as it was left when the app ended. `now` is the time of day.
+    #[cfg(feature = "test-world")]
+    pub fn long(diary: Diary, now: Millis) -> Self {
+        let (world, long) = Long::new(diary, now);
+        let account = crate::test_world::Entrance::new(false);
+        let mut player = Self::with(world, Way::Long, Box::new(account));
+        player.long = Some(long);
+        player
+    }
+
+    /// Something that somebody orders from outside: a reply by its name, or `stop`. `false` when it can't be done now.
+    #[cfg(feature = "test-world")]
+    pub fn plays(&mut self, name: &str, now: Millis) -> bool {
+        self.happens(now);
+        let time = self.time_of_day(now);
+        let Some(heard) = self.long.as_mut().and_then(|long| long.plays(name, time)) else {
+            return false;
+        };
+        self.are_heard(heard, now);
+        true
+    }
+
+    /// Notices for watches of the world for measuring.
+    #[cfg(feature = "test-world")]
+    fn are_heard(&mut self, heard: Vec<(Watcher, Vec<u8>)>, now: Millis) {
+        for (watcher, body) in heard {
+            if let Some(session) = self.watches.get(&watcher).map(|its| its.session) {
+                self.reply(Some(session), watcher.notice(body), now);
+            }
+        }
+    }
+
+    /// How long what a watch begins with needs to the phone. In a world as `FORMAT.md` has it it's there at once. In the one for measuring it needs as
+    /// long as a reply: otherwise a chat that is read from its computer would show as early as one that the phone has kept.
+    fn opening_takes(&self) -> Millis {
+        #[cfg(feature = "test-world")]
+        if self.long.is_some() {
+            return self.world.delay;
+        }
+        0
     }
 
     fn with(world: World, way: Way, account: Box<dyn Account>) -> Self {
@@ -150,6 +206,8 @@ impl Player {
             last_call: 0,
             not_offered: BTreeSet::new(),
             posts_at: None,
+            #[cfg(feature = "test-world")]
+            long: None,
         };
         // Everything up to here has happened before the phone has looked for the first time.
         let first = if way == Way::Still {
@@ -408,9 +466,15 @@ impl Player {
         now: Millis,
     ) -> Option<bool> {
         let computer = self.computer_in(session)?;
-        let call = self.world.asked(call).call;
         let time = self.time_of_day(now);
-        let Some(opening) = self.states[computer].opening(&self.world, &call, time) else {
+        #[cfg(feature = "test-world")]
+        let long = (self.long.as_mut()).and_then(|long| long.opens(computer, call, watcher, time));
+        #[cfg(not(feature = "test-world"))]
+        let long: Option<Vec<u8>> = None;
+        let call = self.world.asked(call).call;
+        let opening = long.map(|body| vec![body]);
+        let opening = opening.or_else(|| self.states[computer].opening(&self.world, &call, time));
+        let Some(opening) = opening else {
             self.not_offered.insert(call);
             return Some(false);
         };
@@ -418,8 +482,9 @@ impl Player {
             let stands = page.report(ChatReport::WatchStands(number));
             self.tell(Some(session), stands, now);
         }
+        let there = now + self.opening_takes();
         for body in opening {
-            self.tell(Some(session), watcher.notice(body), now);
+            self.tell(Some(session), watcher.notice(body), there);
         }
         self.watches.insert(watcher, Watch { session, call });
         Some(true)
@@ -447,6 +512,14 @@ impl Player {
     /// When [`run`](Self::run) has something to do although no order comes.
     pub fn wake_at(&self) -> Option<Millis> {
         let arrival = self.arrivals.keys().next().map(|(at, _)| *at);
+        #[cfg(feature = "test-world")]
+        let arrival = {
+            let long = self.long.as_ref().and_then(Long::due);
+            arrival
+                .into_iter()
+                .chain(long.map(|at| at - self.world.began))
+                .min()
+        };
         self.tracks
             .iter()
             .filter_map(Track::due)
@@ -478,6 +551,10 @@ impl Player {
     fn is_called(&mut self, at: usize, call: &Call, now: Millis) -> Result<Vec<u8>, NoAnswer> {
         self.last_call += 1;
         let (time, number) = (self.time_of_day(now), self.last_call);
+        #[cfg(feature = "test-world")]
+        if let Some(body) = (self.long.as_mut()).and_then(|long| long.answers(at, call, time)) {
+            return Ok(body);
+        }
         let asked = self.world.asked(call);
         let name = asked.call.clone();
         let (answer, news) = self.states[at].is_called(&self.world, asked, time, number);
@@ -538,6 +615,13 @@ impl Player {
                 }
                 _ => break,
             }
+        }
+        #[cfg(feature = "test-world")]
+        if let Some(mut long) = self.long.take() {
+            let time = self.time_of_day(now);
+            let heard = long.goes_on(time, |watcher| self.watches.contains_key(watcher));
+            self.long = Some(long);
+            self.are_heard(heard, now);
         }
     }
 
@@ -631,3 +715,6 @@ impl Player {
 const NOT_OFFERED: &str = "unknown_method";
 /// The word of a computer for a service that isn't ready.
 const NOT_READY: &str = "module_warming";
+/// When the world for measuring begins in a test, in Unix milliseconds.
+#[cfg(feature = "test-world")]
+const LONG_BEGINS: Millis = 1_806_305_400_000;

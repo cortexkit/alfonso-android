@@ -114,7 +114,7 @@ fun interface NamesIn {
 /** What the person does with a [BarField], apart from typing. */
 @Stable
 interface OnBarField {
-    /** They are in the field from now on, or aren't any more. */
+    /** They are in the field from now on, or aren't any more. Sending the keyboard away is leaving it, too. */
     fun writes(isWriting: Boolean)
 
     /** Return on a real keyboard, without another key. */
@@ -152,7 +152,9 @@ fun BarField(
     val look = LocalLook.current
     val faces = LocalFaces.current
     val touches = remember { MutableInteractionSource() }
-    val isWriting by touches.collectIsFocusedAsState()
+    val hasCursor by touches.collectIsFocusedAsState()
+    val isGone = isKeyboardGone(hasCursor)
+    val isWriting = hasCursor && !isGone
     val on by rememberUpdatedState(does)
     LaunchedEffect(isWriting) { on.writes(isWriting) }
     val scroll = rememberScrollState()

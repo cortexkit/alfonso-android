@@ -65,7 +65,7 @@ data class Held(val letGoCancels: Boolean, val hasButtons: Boolean)
  * @property canBeStopped the Fonso works, and its reply can be stopped.
  * @property card the command that stands in the field.
  * @property thinks the message was just sent, and nothing has come back yet.
- * @property isWriting the cursor is in the field.
+ * @property isWriting the cursor is in the field, and nobody has sent the keyboard away.
  * @property asks with each other number the field takes the cursor, see [Writing.asks].
  * @property tooManyBytes so much more the message has than its computer takes. Null while it fits.
  * @property choosesCommand the list of commands is open. The letters in the field only look for one, so there's nothing to send.

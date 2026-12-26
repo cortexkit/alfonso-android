@@ -116,6 +116,15 @@ impl Drivers {
         }
     }
 
+    /// For the world to measure in: a reply that is played into the open chat, or `stop`. `false` when it can't be done now.
+    #[cfg(feature = "test-world")]
+    pub fn plays(&self, name: &str) -> bool {
+        let played = lock(&self.played);
+        // The app has one core at a time, and the newest has the highest number.
+        let newest = played.iter().max_by_key(|(handle, _)| **handle);
+        newest.is_some_and(|(_, world)| world.plays(name))
+    }
+
     pub fn closed(&self, handle: Handle) {
         lock(&self.played).remove(&handle);
     }
@@ -210,6 +219,9 @@ mod test_world {
         pub fn source(&self, opening: &Opening, clock: &Arc<dyn Clock>) -> Option<Source> {
             let name = opening.world.clone()?;
             let way = Way::read(&name)?;
+            if way == Way::Long {
+                return Some(self.long(opening, name, clock));
+            }
             let mut is_new = false;
             let mut worlds = lock(&self.0);
             let key = (opening.config.folder.clone(), name);
@@ -224,6 +236,27 @@ mod test_world {
                 demo_keys: DemoKeys::default(),
                 world: Some(world.clone()),
             })
+        }
+
+        /// The world to measure in. It stays the same one when the app is started anew, so what the phone has kept of it is still right.
+        fn long(&self, opening: &Opening, name: String, clock: &Arc<dyn Clock>) -> Source {
+            let folder = opening.config.folder.clone();
+            // Beside the folder of the core, which has only files that it knows.
+            let diary = folder.with_file_name("long-world");
+            let mut worlds = lock(&self.0);
+            let world = worlds.entry((folder, name)).or_insert_with(|| {
+                if let Some(home) = diary.parent() {
+                    let _ = std::fs::create_dir_all(home);
+                }
+                Demo::long(diary, clock.clone())
+            });
+            Source {
+                driver: world.driver(),
+                clock: world.clock(),
+                is_new: false,
+                demo_keys: DemoKeys::default(),
+                world: Some(world.clone()),
+            }
         }
     }
 }

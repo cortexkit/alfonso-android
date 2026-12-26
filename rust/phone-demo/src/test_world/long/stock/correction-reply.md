@@ -1,0 +1,1 @@
+I read both notes again. **Everyone meets at the small gate beside the visitor centre, not at the wide one by the car park, and waits just inside** until the last tram has arrived. The way up to the lookout is described on [the page about the upper path, with a drawing of the ramp and the three benches](https://harbour.example/paths/upper) in full.

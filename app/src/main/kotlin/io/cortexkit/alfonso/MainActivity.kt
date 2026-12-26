@@ -24,6 +24,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         drawsBehindSystemBars()
+        if (isWeakPhone()) asksForSixtyPictures()
         val app = application as AlfonsoApplication
         val screens = app.screens
         screens.goesOn(savedInstanceState)

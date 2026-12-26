@@ -8,13 +8,16 @@ val hooks = providers.gradleProperty("alfonso.hooks").map(String::toBoolean).get
 // -Palfonso.world=none   a debug app for real computers, as app/build.gradle.kts says
 val isReal = providers.gradleProperty("alfonso.world").orNull == "none"
 
+// -Palfonso.measured=true   a release app with invented computers, as app/build.gradle.kts says
+val isMeasured = providers.gradleProperty("alfonso.measured").map(String::toBoolean).getOrElse(false)
+
 rustLibrary {
     workspace = rootProject.layout.projectDirectory.dir("rust")
     crate = "phone-jni"
     library = "phone_jni"
     cargoTarget = rootProject.layout.projectDirectory.dir("target/rust")
-    // Real computers for people, and the test world for a debug app. See rust/phone-jni/src/driver.rs.
-    releaseFeatures = listOf("net")
+    // Real computers for people, and the test world for a debug app and for measuring. See rust/phone-jni/src/driver.rs.
+    releaseFeatures = listOf(if (isMeasured) "test-world" else "net")
     debugFeatures = listOfNotNull(if (isReal) "net" else "test-world", "test-hooks".takeIf { hooks })
     testFeatures = listOf("test-world", "test-hooks")
 }

@@ -33,7 +33,7 @@ impl Track {
     pub fn new(world: &World, computer: usize, way: Way) -> Self {
         let mut chance = match way {
             Way::Chance(seed) => Some(Random::new(seed.wrapping_add(computer as u64 * 7_919))),
-            Way::Story | Way::Still | Way::Empty => None,
+            _ => None,
         };
         let mut last = (0, 0);
         let its = world.steps.iter().enumerate();

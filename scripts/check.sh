@@ -79,8 +79,8 @@ scripts/licenses.py pins
 # The icon's files are made from the brand's drawings. A change by hand would be gone after the next time.
 scripts/make-icons.py --check
 
-# The programs that say whether a release is right, and the one that makes the icon.
-for test in test_build_release test_compare_builds test_licenses test_make_icons; do
+# The programs that say whether a release is right, the one that makes the icon, and what is worked out from a measurement.
+for test in test_build_release test_compare_builds test_licenses test_make_icons test_measure_app; do
   python3 "scripts/tests/$test.py"
 done
 

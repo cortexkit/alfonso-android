@@ -177,6 +177,12 @@ impl Bridge {
         self.cores.command(handle, command);
     }
 
+    /// See [`Drivers::plays`].
+    #[cfg(feature = "test-world")]
+    pub fn world_plays(&self, name: &str) -> bool {
+        self.drivers.plays(name)
+    }
+
     /// Waits for the next thing. `again` names a page that has to come whole, or is empty.
     pub fn next_batch(&self, handle: Handle, again: &[u8]) -> Bytes {
         if self.unopened().1.contains(&handle) {

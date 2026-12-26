@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tells it apart from the released app on a phone that has both. -->
+    <string name="app_name">Alfonso measured</string>
+</resources>

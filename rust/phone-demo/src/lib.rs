@@ -8,6 +8,7 @@
 //! |---|---|
 //! | `alfonso/` | the shared world of the demo in the app |
 //! | `world/` | three computers with twenty Fonsos, only with the feature `test-world` |
+//! | `src/test_world/long/` | a world to measure in, made when it begins, also only with `test-world` |
 //! | `check/` | what a player has to make of a world, for a test. A copy, too |
 //!
 //! **How a room numbers its posts:** no mark says how long a list is, and the list of the rooms has to name the number of the last post. So
@@ -35,6 +36,8 @@ mod world;
 pub use computer::NoAnswer;
 pub use demo::Demo;
 pub use player::{Player, Way};
+#[cfg(feature = "test-world")]
+pub use test_world::long::Diary;
 pub use world::{Files, Mistake, World};
 
 /// The mark of a world that an app for people may have.

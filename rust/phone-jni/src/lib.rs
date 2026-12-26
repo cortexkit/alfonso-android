@@ -7,6 +7,7 @@
 //! | `driver` | who talks to the computers: the real driver, a demo, or the test world in its place |
 //! | `clock`, `record` | the time and the log of the phone |
 //! | `hooks` | only for the tests of `bridge/` |
+//! | `measured` | only with the test world: what `app/src/measured` orders from outside |
 //!
 //! It knows no rule of the app and no layout of the bytes. Kotlin's side is `NativeLibrary.kt` in `bridge/`.
 //!
@@ -24,6 +25,8 @@ mod hooks;
 mod java;
 #[cfg(all(test, feature = "net", target_os = "linux"))]
 mod kept_apart;
+#[cfg(feature = "test-world")]
+mod measured;
 mod record;
 
 /// The formats of the files on the phone, for `scripts/release_checks.py`, which looks for them in the finished library.

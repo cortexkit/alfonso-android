@@ -5,6 +5,7 @@ mod app;
 mod files;
 mod format;
 mod list;
+mod long;
 mod walk;
 
 use std::collections::{BTreeMap, BTreeSet};

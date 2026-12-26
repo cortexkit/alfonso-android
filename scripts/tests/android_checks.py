@@ -333,6 +333,16 @@ class Checks(SmallApp):
     def test_another_name(self):
         self.finds("its name is io.cortexkit.alfonso.debug", package=self.app(self.base(name="io.cortexkit.alfonso.debug")))
 
+    def test_the_build_for_measuring(self):
+        """Each of these alone is enough to refuse it."""
+        name = "io.cortexkit.alfonso.measured"
+        self.finds(f"its name is {name}", "is in AndroidManifest.xml", "is in resources.arsc", package=self.app(self.base(name=name)))
+        parts = PARTS + '<profileable android:shell="true" />'
+        self.finds("it's made for measuring", package=self.app(self.base(parts=parts)))
+        self.finds(f'a test switch: "{name}" is in classes.dex', package=self.app(code=self.code(f"L{name}.Signals;".replace(".", "/"))))
+        world = {f"lib/{processor}/libphone_jni.so": self.library(processor, ["x", "alfonso-demo-world: never in a release"]) for processor in PROCESSORS}
+        self.finds(*["alfonso-demo-world: never in a release"] * len(PROCESSORS), package=self.app(libraries=world))
+
     def test_an_app_that_does_not_know_its_project_at_google(self):
         self.finds(*(f"no alert can come: the {what} of its project" for what in OF_GOOGLE), package=self.app(code=self.code(google=())))
         # The number is a part of the id, so without it alone nothing is missing.
