@@ -195,8 +195,8 @@ fn a_signed_approval_lends_nothing_from_outside_its_signed_text() {
             &None
         )
     );
-    assert!(row.fonso.is_none());
-    assert_eq!(row.ends_at, None);
+    assert!(row.fonso.is_none(), "nobody has signed whose it is");
+    assert_eq!(row.ends_at, Some(START + HOUR), "the row can go after that");
     assert!(!format!("{row:?}").contains("Harmless"));
     assert!(
         !format!("{:?}", phone.bell.rows).contains("Dear all"),
