@@ -180,7 +180,7 @@ fn a_yes_goes_to_the_vault_and_then_to_its_card() {
     assert_eq!(states(&phone.said), [VaultState::Over(allowed(true))]);
     phone.wait(HOUR);
     assert_eq!(phone.said, []);
-    assert_eq!(phone.changes.wake_at(), None);
+    assert_eq!(phone.changes.wake_at(), Some(24 * HOUR + 10 * MINUTE));
 }
 
 #[test]
@@ -461,7 +461,7 @@ fn a_doubt_stays_and_the_vault_is_asked_until_the_request_is_over() {
         let end = VaultEnd::MayBeAllowed { said: None };
         assert_eq!(states(&phone.said), [VaultState::Over(end)]);
         assert_eq!(deletes(&phone.said), 0, "the doubt goes on");
-        assert_eq!(phone.changes.wake_at(), None);
+        assert_eq!(phone.changes.wake_at(), Some(24 * HOUR + 10 * MINUTE));
     }
 }
 
@@ -578,11 +578,13 @@ fn after_may_be_allowed_no_other_envelope_is_taken_for_a_day() {
     say(&mut phone, CommandId(79), later);
     assert_eq!(phone.replied(), End::NotSent);
 
-    // Nobody is woken to forget it. It goes with the next thing that happens.
-    assert_eq!(phone.changes.wake_at(), None);
-    phone.wait(2 * HOUR);
-    phone.event(Event::SessionUp(HOME));
-    assert_eq!(phone.said, [Action::DeleteVault(card())]);
+    // A quiet app forgets the line at the deadline, too.
+    let forgets = 24 * HOUR + 10 * MINUTE;
+    assert_eq!(phone.changes.wake_at(), Some(forgets));
+    assert_eq!(
+        phone.wait(forgets - phone.now),
+        [Action::DeleteVault(card())]
+    );
     is_deleted(&mut phone);
     assert_eq!(phone.changes.wake_at(), None);
 }
@@ -995,12 +997,10 @@ fn a_clock_that_was_set_back_makes_no_request_live_longer() {
     assert_eq!(states(&phone.said), []);
     phone.wait(1);
     assert_eq!(states(&phone.said).len(), 1);
-    assert_eq!(phone.changes.wake_at(), None);
+    assert_eq!(phone.changes.wake_at(), Some(23 * HOUR + 10 * MINUTE));
 
     // And it isn't remembered longer, either.
-    phone.wait(24 * HOUR);
-    phone.event(Event::SessionUp(HOME));
-    assert_eq!(phone.said, [Action::DeleteVault(card())]);
+    assert_eq!(phone.wait(24 * HOUR), [Action::DeleteVault(card())]);
 }
 
 #[test]

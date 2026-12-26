@@ -191,6 +191,37 @@ fn an_unknown_completion_leaves_a_waiting_signature_unchanged() {
 }
 
 #[test]
+fn a_quiet_app_deletes_the_old_signature_when_its_doubt_can_be_forgotten() {
+    let (mut machine, first) = asking(yes(PARAMS, "r1"));
+    machine.handle(Event::Ended(first, Outcome::Unknown), now(2));
+    let actions = machine.handle(Event::Tick, now(1_002));
+    let second = send(&actions, VAULT).0;
+    let actions = machine.handle(
+        Event::Ended(second, refused("phone_not_attested")),
+        now(1_003),
+    );
+    assert!(matches!(
+        actions.as_slice(),
+        [Action::Vault(
+            _,
+            VaultState::Over(VaultEnd::MayBeAllowed { .. })
+        )]
+    ));
+    let forgets = END + 24 * 60 * 60 * 1_000;
+    assert_eq!(machine.wake_at(), Some(forgets));
+    assert_eq!(
+        machine.handle(Event::Tick, now(forgets)),
+        [Action::Delete(Key::Vault(card()))]
+    );
+    assert!(
+        machine
+            .handle(Event::Deleted(Key::Vault(card())), now(forgets + 1))
+            .is_empty()
+    );
+    assert_eq!(machine.wake_at(), None);
+}
+
+#[test]
 fn records_can_arrive_after_a_restart_without_being_signed_again() {
     let mut machine = SignedAnswers::start(now(0));
     machine.handle(Event::RecordsFound(vec![]), now(0));

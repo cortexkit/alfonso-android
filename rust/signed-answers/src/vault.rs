@@ -848,8 +848,8 @@ impl Ask {
                 }
             }
             Stage::Closed | Stage::Granted => {
-                // Nobody has to be woken for that. It happens with the next thing that comes in.
-                if turn.now.steady >= self.forgets {
+                // A quiet app must still clear old signature lines and release the duplicate guard.
+                if turn.has_come(self.forgets) {
                     if self.line == Line::Kept {
                         self.deletes_its_line(turn);
                     }
