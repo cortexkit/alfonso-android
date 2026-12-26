@@ -1,0 +1,7 @@
+button “Juniper”  24,542 44x44
+text “The speech model doesn’t know Standard Moroccan Tamazight.”, is said when it changes  92,478 188x60
+    92,478 188x60 in 3 lines The speech model doesn’t know Standard Moroccan Tamazight.
+button “Discard”  137.3,552 67.7x20
+    147.3,552 47.7x20 Discard
+button “Try again”  205,545 85x34
+    218,554 59x16.3 Try again

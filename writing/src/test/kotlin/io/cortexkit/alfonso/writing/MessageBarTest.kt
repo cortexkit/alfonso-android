@@ -119,6 +119,10 @@ class MessageBarTest : ScreenTest() {
         looks("voice-nothing-said") { Stand(failed(Why.NothingSaid)) }
         looks("voice-limit", listOf(Display.Light, Display.Large)) { Stand(failed(Why.SpendingLimit("card"), card = "card")) }
         looks("voice-not-answering") { Stand(failed(Why.NotAnswering)) }
+        looks("voice-language-not-supported", Display.all + Display.LargeDark) { Stand(failed(Why.LanguageNotSupported("zgh"))) }
+        looks("voice-routing-not-ready", Display.all + Display.LargeDark) {
+            Stand(rest.copy(strip = Strip.Failed(id, Failure(Why.Refused, "routing_not_ready")), offers = Offers(true, null)))
+        }
         looks("voice-file-gone") { Stand(failed(Why.FileGone, tryAgain = false)) }
         looks("voice-microphone-off", listOf(Display.Light, Display.Large)) { Stand(rest.copy(isMicrophoneOff = true)) }
         looks("voice-other-field") { Stand(rest.copy(above = listOf(Above.NotSpoken(NotSpoken.Core(End.Refused(Refused.Voice(NotBegun.Records(id)))))))) }
