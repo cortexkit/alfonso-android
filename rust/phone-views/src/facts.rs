@@ -651,11 +651,6 @@ pub(crate) fn approval(row: &ApprovalRow, real: Millis) -> Option<Approval<Arc<A
     };
     let shows_fonso = !protected || glanced_fonso.is_some();
     let fonso = glanced_fonso.or(row.agent_id.as_deref()).map(Into::into);
-    // The time outside of a signed text allows nothing. It only says when the row can go.
-    let ends_at = glance
-        .expires_at_ms
-        .filter(|_| protected)
-        .or(row.expires_at_ms);
     let facts = ApprovalFacts {
         shows_fonso,
         words: approval_words(glance),
@@ -667,7 +662,9 @@ pub(crate) fn approval(row: &ApprovalRow, real: Millis) -> Option<Approval<Arc<A
             .filter(|_| !protected)
             .and_then(filled),
         asked_at: row.created_at_ms,
-        ends_at,
+        // Also of a signed one the time that the list says: it allows nothing, and only tells when the row can go. The time in the signed
+        // text is by the clock of its vault, which can be another computer than the one that has the card.
+        ends_at: row.expires_at_ms,
     };
     Some(Approval {
         id: row.id.as_str().into(),
