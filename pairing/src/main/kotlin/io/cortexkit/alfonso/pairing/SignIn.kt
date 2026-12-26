@@ -93,7 +93,7 @@ internal fun SignInPage(
         if (known == null) Note(say(R.string.sign_in_new))
         else Box(Modifier.fillMaxWidth(), Alignment.Center) { TextLink(say(R.string.second_account_anyway), { does(OnJoining.SecondAccount) }) }
         // Before somebody signs in, and not only in the settings that they reach afterwards.
-        Links(listOf(say(R.string.sign_in_privacy) to { goes(ToJoining.Privacy) }, say(R.string.sign_in_terms) to { goes(ToJoining.Terms) }))
+        Links(listOf(say(R.string.legal_privacy) to { goes(ToJoining.Privacy) }, say(R.string.legal_terms) to { goes(ToJoining.Terms) }))
     }
     if (isAddressOpen) AddressSheet(shared, { setAtAddress(false) }, { does(OnJoining.SignIn(it)) })
     // The core may find nothing to read in a name that isn't empty. Then the sheet is there again and says so.

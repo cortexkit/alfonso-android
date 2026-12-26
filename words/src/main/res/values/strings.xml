@@ -539,8 +539,8 @@
     <string name="sign_in_passkey">Use a passkey</string>
     <string name="sign_in_email">Sign in with email</string>
     <string name="sign_in_new">New to CortexKit? Your first sign-in creates an account.</string>
-    <string name="sign_in_privacy">Privacy policy</string>
-    <string name="sign_in_terms">Terms</string>
+    <string name="legal_privacy">Privacy policy</string>
+    <string name="legal_terms">Terms</string>
     <string name="code_title">Check your email</string>
     <string name="code_text">Enter the 8-digit code we sent to %1$s.</string>
     <string name="code_sign_in">Sign in</string>
