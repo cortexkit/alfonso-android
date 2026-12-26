@@ -192,6 +192,7 @@ import io.cortexkit.alfonso.bridge.ShareTo
 import io.cortexkit.alfonso.bridge.Shortcut
 import io.cortexkit.alfonso.bridge.SignedOut
 import io.cortexkit.alfonso.bridge.SilentComputer
+import io.cortexkit.alfonso.bridge.SilentReason
 import io.cortexkit.alfonso.bridge.SmallerPhoto
 import io.cortexkit.alfonso.bridge.Span
 import io.cortexkit.alfonso.bridge.Speech
@@ -6554,15 +6555,21 @@ internal class DownReader {
     fun reach(from: FlatReach): Reach = when (val variant = from.variant()) {
         FlatReachVariant.Answering -> Reach.Answering
         FlatReachVariant.Connecting -> Reach.Connecting(lastAnswer = if (from.hasLastAnswer()) from.lastAnswer() else null)
-        FlatReachVariant.Silent -> Reach.Silent(lastAnswer = if (from.hasLastAnswer()) from.lastAnswer() else null)
+        FlatReachVariant.Silent -> Reach.Silent(
+            lastAnswer = if (from.hasLastAnswer()) from.lastAnswer() else null,
+            reason = silentReason(from.reason()),
+        )
         FlatReachVariant.Updating -> Reach.Updating
         FlatReachVariant.Refused -> Reach.Refused(lastAnswer = if (from.hasLastAnswer()) from.lastAnswer() else null)
+        FlatReachVariant.NotPaired -> Reach.NotPaired(lastAnswer = if (from.hasLastAnswer()) from.lastAnswer() else null)
         FlatReachVariant.TooOld -> Reach.TooOld(
             older = older(from.older()),
             lastAnswer = if (from.hasLastAnswer()) from.lastAnswer() else null,
         )
         else -> throw BadBytes("Reach $variant")
     }
+
+    private fun silentReason(number: Int) = SilentReason.entries[number]
 
     private fun older(number: Int) = Older.entries[number]
 

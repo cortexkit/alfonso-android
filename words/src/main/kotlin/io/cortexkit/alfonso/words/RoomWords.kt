@@ -5,6 +5,7 @@ import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.OwnAgreement
 import io.cortexkit.alfonso.bridge.PostLinks
 import io.cortexkit.alfonso.bridge.Reach
+import io.cortexkit.alfonso.bridge.SilentReason
 import io.cortexkit.alfonso.bridge.RoomListFacts
 import io.cortexkit.alfonso.bridge.RoomPageFacts
 import io.cortexkit.alfonso.bridge.RoomPart
@@ -58,7 +59,7 @@ object RoomWords {
     fun about(room: ListedRoom, computer: ComputerName?, now: Long): Timed {
         val members = room.memberCount?.takeIf { room.kind == RoomKind.Meeting }?.let { count(R.plurals.member_count, it) }
         val words = kind(room.kind).then(members).then(state(room.state)).then(computer?.let(::computerName))
-        val silent = room.silentSince?.let { HomeWords.reach(Reach.Silent(it), computer, now) } ?: return words.always()
+        val silent = room.silentSince?.let { HomeWords.reach(Reach.Silent(it, SilentReason.NoAnswer), computer, now) } ?: return words.always()
         return Timed(words.then(silent.words), silent.changesAt)
     }
 

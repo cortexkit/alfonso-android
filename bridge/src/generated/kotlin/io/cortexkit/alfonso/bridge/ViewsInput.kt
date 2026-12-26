@@ -19,6 +19,8 @@ sealed interface Reach {
     data class Silent(
         /** When it has answered last, in Unix milliseconds. `null` if it never has. */
         val lastAnswer: Long?,
+        /** A more specific explanation, shown on the computer's own page. */
+        val reason: SilentReason,
     ) : Reach
 
     /**
@@ -33,6 +35,12 @@ sealed interface Reach {
         val lastAnswer: Long?,
     ) : Reach
 
+    /** The phone no longer has a pairing for this computer in this account. */
+    data class NotPaired(
+        /** When it has answered last, in Unix milliseconds. `null` if it never has. */
+        val lastAnswer: Long?,
+    ) : Reach
+
     /**
      * It and this app can't talk to each other until one of the two is updated, and then it answers by itself again.
      * What it said last stays on the page. "Update the app to use this computer", or "Update CortexKit on studio".
@@ -43,6 +51,21 @@ sealed interface Reach {
         /** When it has answered last, in Unix milliseconds. `null` if it never has. */
         val lastAnswer: Long?,
     ) : Reach
+}
+
+/** What the phone can say about a computer that isn't answering. */
+enum class SilentReason {
+    /** No more specific explanation is known. */
+    NoAnswer,
+
+    /** The phone couldn't set up a session, for example because the pairing store couldn't be read. */
+    Failed,
+
+    /** The computer's address has been closing the connection without a reply. */
+    MayBeUnpaired,
+
+    /** The account connection was down, so the phone couldn't ask for a route. */
+    AccountUnreachable,
 }
 
 /** Which of two sides that can't talk to each other is the older one, and so the one that needs an update. */

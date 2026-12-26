@@ -720,7 +720,10 @@ impl DetailsPage {
         });
         let answers = holder.is_some_and(|holder| holder.reach == Reach::Answering);
         let is_silent = holder.is_some_and(|holder| {
-            matches!(holder.reach, Reach::Silent { .. } | Reach::Refused { .. })
+            matches!(
+                holder.reach,
+                Reach::Silent { .. } | Reach::Refused { .. } | Reach::NotPaired { .. }
+            )
         });
         let fresh_until = (history.fresh_until()).filter(|until| answers && *until > now.steady);
         let fails_at =

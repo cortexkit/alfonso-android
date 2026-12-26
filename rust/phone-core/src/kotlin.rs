@@ -434,6 +434,8 @@ pub struct Command {
 pub enum Kind {
     /// The person looks at this page now. A question, an approval or a card that was open is closed with it.
     Show(View),
+    /// Ask an existing link to try reaching this computer now.
+    CheckComputer,
     /// The person opens the page of a question, an approval, a card or the permissions, and looks at it now. One that was open is
     /// closed.
     ///
@@ -684,6 +686,7 @@ impl fmt::Debug for Kind {
             Self::KeysAgain => f.write_str("KeysAgain"),
             Self::SendWhatWaits => f.write_str("SendWhatWaits"),
             Self::Answer(number, answer) => write!(f, "Answer({number}, {answer:?})"),
+            Self::CheckComputer => f.write_str("CheckComputer"),
             Self::Malformed => f.write_str("Malformed"),
         }
     }

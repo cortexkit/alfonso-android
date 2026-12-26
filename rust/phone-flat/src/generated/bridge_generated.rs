@@ -2863,15 +2863,16 @@ impl flatbuffers::SimpleToVerifyInSlice for WhySignedOut {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_REACH_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_REACH_VARIANT: u8 = 5;
+pub const ENUM_MAX_REACH_VARIANT: u8 = 6;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_REACH_VARIANT: [ReachVariant; 6] = [
+pub const ENUM_VALUES_REACH_VARIANT: [ReachVariant; 7] = [
   ReachVariant::Answering,
   ReachVariant::Connecting,
   ReachVariant::Silent,
   ReachVariant::Updating,
   ReachVariant::Refused,
+  ReachVariant::NotPaired,
   ReachVariant::TooOld,
 ];
 
@@ -2885,16 +2886,18 @@ impl ReachVariant {
   pub const Silent: Self = Self(2);
   pub const Updating: Self = Self(3);
   pub const Refused: Self = Self(4);
-  pub const TooOld: Self = Self(5);
+  pub const NotPaired: Self = Self(5);
+  pub const TooOld: Self = Self(6);
 
   pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 5;
+  pub const ENUM_MAX: u8 = 6;
   pub const ENUM_VALUES: &'static [Self] = &[
     Self::Answering,
     Self::Connecting,
     Self::Silent,
     Self::Updating,
     Self::Refused,
+    Self::NotPaired,
     Self::TooOld,
   ];
   /// Returns the variant's name or "" if unknown.
@@ -2905,6 +2908,7 @@ impl ReachVariant {
       Self::Silent => Some("Silent"),
       Self::Updating => Some("Updating"),
       Self::Refused => Some("Refused"),
+      Self::NotPaired => Some("NotPaired"),
       Self::TooOld => Some("TooOld"),
       _ => None,
     }
@@ -2961,6 +2965,99 @@ impl<'a> flatbuffers::Verifiable for ReachVariant {
 }
 
 impl flatbuffers::SimpleToVerifyInSlice for ReachVariant {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_SILENT_REASON: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_SILENT_REASON: u8 = 3;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_SILENT_REASON: [SilentReason; 4] = [
+  SilentReason::NoAnswer,
+  SilentReason::Failed,
+  SilentReason::MayBeUnpaired,
+  SilentReason::AccountUnreachable,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct SilentReason(pub u8);
+#[allow(non_upper_case_globals)]
+impl SilentReason {
+  pub const NoAnswer: Self = Self(0);
+  pub const Failed: Self = Self(1);
+  pub const MayBeUnpaired: Self = Self(2);
+  pub const AccountUnreachable: Self = Self(3);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 3;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::NoAnswer,
+    Self::Failed,
+    Self::MayBeUnpaired,
+    Self::AccountUnreachable,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::NoAnswer => Some("NoAnswer"),
+      Self::Failed => Some("Failed"),
+      Self::MayBeUnpaired => Some("MayBeUnpaired"),
+      Self::AccountUnreachable => Some("AccountUnreachable"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for SilentReason {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for SilentReason {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for SilentReason {
+    type Output = SilentReason;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for SilentReason {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for SilentReason {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for SilentReason {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_OLDER: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
@@ -3844,14 +3941,17 @@ impl flatbuffers::SimpleToVerifyInSlice for InJoinTroubleVariant {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_IN_JOIN_PROXY_TROUBLE: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_IN_JOIN_PROXY_TROUBLE: u8 = 3;
+pub const ENUM_MAX_IN_JOIN_PROXY_TROUBLE: u8 = 6;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_IN_JOIN_PROXY_TROUBLE: [InJoinProxyTrouble; 4] = [
+pub const ENUM_VALUES_IN_JOIN_PROXY_TROUBLE: [InJoinProxyTrouble; 7] = [
   InJoinProxyTrouble::NoAnswer,
   InJoinProxyTrouble::Refuses,
   InJoinProxyTrouble::WantsSignIn,
   InJoinProxyTrouble::CannotBeUsed,
+  InJoinProxyTrouble::Untrusted,
+  InJoinProxyTrouble::Expired,
+  InJoinProxyTrouble::WrongHost,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -3863,14 +3963,20 @@ impl InJoinProxyTrouble {
   pub const Refuses: Self = Self(1);
   pub const WantsSignIn: Self = Self(2);
   pub const CannotBeUsed: Self = Self(3);
+  pub const Untrusted: Self = Self(4);
+  pub const Expired: Self = Self(5);
+  pub const WrongHost: Self = Self(6);
 
   pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 3;
+  pub const ENUM_MAX: u8 = 6;
   pub const ENUM_VALUES: &'static [Self] = &[
     Self::NoAnswer,
     Self::Refuses,
     Self::WantsSignIn,
     Self::CannotBeUsed,
+    Self::Untrusted,
+    Self::Expired,
+    Self::WrongHost,
   ];
   /// Returns the variant's name or "" if unknown.
   pub fn variant_name(self) -> Option<&'static str> {
@@ -3879,6 +3985,9 @@ impl InJoinProxyTrouble {
       Self::Refuses => Some("Refuses"),
       Self::WantsSignIn => Some("WantsSignIn"),
       Self::CannotBeUsed => Some("CannotBeUsed"),
+      Self::Untrusted => Some("Untrusted"),
+      Self::Expired => Some("Expired"),
+      Self::WrongHost => Some("WrongHost"),
       _ => None,
     }
   }
@@ -83938,11 +84047,12 @@ impl flatbuffers::SimpleToVerifyInSlice for InQuestionDecimalMark {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_KIND_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_KIND_VARIANT: u8 = 35;
+pub const ENUM_MAX_KIND_VARIANT: u8 = 36;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_KIND_VARIANT: [KindVariant; 36] = [
+pub const ENUM_VALUES_KIND_VARIANT: [KindVariant; 37] = [
   KindVariant::Show,
+  KindVariant::CheckComputer,
   KindVariant::Open,
   KindVariant::OnPage,
   KindVariant::OnDetails,
@@ -83986,46 +84096,48 @@ pub struct KindVariant(pub u8);
 #[allow(non_upper_case_globals)]
 impl KindVariant {
   pub const Show: Self = Self(0);
-  pub const Open: Self = Self(1);
-  pub const OnPage: Self = Self(2);
-  pub const OnDetails: Self = Self(3);
-  pub const OnRoom: Self = Self(4);
-  pub const Tap: Self = Self(5);
-  pub const Owe: Self = Self(6);
-  pub const Account: Self = Self(7);
-  pub const Told: Self = Self(8);
-  pub const Post: Self = Self(9);
-  pub const Send: Self = Self(10);
-  pub const OnMessage: Self = Self(11);
-  pub const Dock: Self = Self(12);
-  pub const BellOrder: Self = Self(13);
-  pub const Clear: Self = Self(14);
-  pub const OnRecord: Self = Self(15);
-  pub const AlertsOf: Self = Self(16);
-  pub const Draft: Self = Self(17);
-  pub const AddFile: Self = Self(18);
-  pub const RemoveFile: Self = Self(19);
-  pub const Stage: Self = Self(20);
-  pub const Unstage: Self = Self(21);
-  pub const ReadStaged: Self = Self(22);
-  pub const Share: Self = Self(23);
-  pub const ReadDraft: Self = Self(24);
-  pub const Voice: Self = Self(25);
-  pub const Call: Self = Self(26);
-  pub const ForgetLost: Self = Self(27);
-  pub const Joining: Self = Self(28);
-  pub const Leave: Self = Self(29);
-  pub const Unpair: Self = Self(30);
-  pub const Feature: Self = Self(31);
-  pub const KeysAgain: Self = Self(32);
-  pub const SendWhatWaits: Self = Self(33);
-  pub const Answer: Self = Self(34);
-  pub const Malformed: Self = Self(35);
+  pub const CheckComputer: Self = Self(1);
+  pub const Open: Self = Self(2);
+  pub const OnPage: Self = Self(3);
+  pub const OnDetails: Self = Self(4);
+  pub const OnRoom: Self = Self(5);
+  pub const Tap: Self = Self(6);
+  pub const Owe: Self = Self(7);
+  pub const Account: Self = Self(8);
+  pub const Told: Self = Self(9);
+  pub const Post: Self = Self(10);
+  pub const Send: Self = Self(11);
+  pub const OnMessage: Self = Self(12);
+  pub const Dock: Self = Self(13);
+  pub const BellOrder: Self = Self(14);
+  pub const Clear: Self = Self(15);
+  pub const OnRecord: Self = Self(16);
+  pub const AlertsOf: Self = Self(17);
+  pub const Draft: Self = Self(18);
+  pub const AddFile: Self = Self(19);
+  pub const RemoveFile: Self = Self(20);
+  pub const Stage: Self = Self(21);
+  pub const Unstage: Self = Self(22);
+  pub const ReadStaged: Self = Self(23);
+  pub const Share: Self = Self(24);
+  pub const ReadDraft: Self = Self(25);
+  pub const Voice: Self = Self(26);
+  pub const Call: Self = Self(27);
+  pub const ForgetLost: Self = Self(28);
+  pub const Joining: Self = Self(29);
+  pub const Leave: Self = Self(30);
+  pub const Unpair: Self = Self(31);
+  pub const Feature: Self = Self(32);
+  pub const KeysAgain: Self = Self(33);
+  pub const SendWhatWaits: Self = Self(34);
+  pub const Answer: Self = Self(35);
+  pub const Malformed: Self = Self(36);
 
   pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 35;
+  pub const ENUM_MAX: u8 = 36;
   pub const ENUM_VALUES: &'static [Self] = &[
     Self::Show,
+    Self::CheckComputer,
     Self::Open,
     Self::OnPage,
     Self::OnDetails,
@@ -84066,6 +84178,7 @@ impl KindVariant {
   pub fn variant_name(self) -> Option<&'static str> {
     match self {
       Self::Show => Some("Show"),
+      Self::CheckComputer => Some("CheckComputer"),
       Self::Open => Some("Open"),
       Self::OnPage => Some("OnPage"),
       Self::OnDetails => Some("OnDetails"),
@@ -100320,7 +100433,8 @@ impl<'a> flatbuffers::Follow<'a> for Reach<'a> {
 impl<'a> Reach<'a> {
   pub const VT_VARIANT: flatbuffers::VOffsetT = 4;
   pub const VT_LAST_ANSWER: flatbuffers::VOffsetT = 6;
-  pub const VT_OLDER: flatbuffers::VOffsetT = 8;
+  pub const VT_REASON: flatbuffers::VOffsetT = 8;
+  pub const VT_OLDER: flatbuffers::VOffsetT = 10;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -100334,6 +100448,7 @@ impl<'a> Reach<'a> {
     let mut builder = ReachBuilder::new(_fbb);
     if let Some(x) = args.last_answer { builder.add_last_answer(x); }
     builder.add_older(args.older);
+    builder.add_reason(args.reason);
     builder.add_variant(args.variant);
     builder.finish()
   }
@@ -100354,6 +100469,13 @@ impl<'a> Reach<'a> {
     unsafe { self._tab.get::<i64>(Reach::VT_LAST_ANSWER, None)}
   }
   #[inline]
+  pub fn reason(&self) -> SilentReason {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<SilentReason>(Reach::VT_REASON, Some(SilentReason::NoAnswer)).unwrap()}
+  }
+  #[inline]
   pub fn older(&self) -> Older {
     // Safety:
     // Created from valid Table for this object
@@ -100371,6 +100493,7 @@ impl flatbuffers::Verifiable for Reach<'_> {
     v.visit_table(pos)?
      .visit_field::<ReachVariant>("variant", Self::VT_VARIANT, false)?
      .visit_field::<i64>("last_answer", Self::VT_LAST_ANSWER, false)?
+     .visit_field::<SilentReason>("reason", Self::VT_REASON, false)?
      .visit_field::<Older>("older", Self::VT_OLDER, false)?
      .finish();
     Ok(())
@@ -100379,6 +100502,7 @@ impl flatbuffers::Verifiable for Reach<'_> {
 pub struct ReachArgs {
     pub variant: ReachVariant,
     pub last_answer: Option<i64>,
+    pub reason: SilentReason,
     pub older: Older,
 }
 impl<'a> Default for ReachArgs {
@@ -100387,6 +100511,7 @@ impl<'a> Default for ReachArgs {
     ReachArgs {
       variant: ReachVariant::Answering,
       last_answer: None,
+      reason: SilentReason::NoAnswer,
       older: Older::ThisApp,
     }
   }
@@ -100404,6 +100529,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> ReachBuilder<'a, 'b, A> {
   #[inline]
   pub fn add_last_answer(&mut self, last_answer: i64) {
     self.fbb_.push_slot_always::<i64>(Reach::VT_LAST_ANSWER, last_answer);
+  }
+  #[inline]
+  pub fn add_reason(&mut self, reason: SilentReason) {
+    self.fbb_.push_slot::<SilentReason>(Reach::VT_REASON, reason, SilentReason::NoAnswer);
   }
   #[inline]
   pub fn add_older(&mut self, older: Older) {
@@ -100429,6 +100558,7 @@ impl core::fmt::Debug for Reach<'_> {
     let mut ds = f.debug_struct("Reach");
       ds.field("variant", &self.variant());
       ds.field("last_answer", &self.last_answer());
+      ds.field("reason", &self.reason());
       ds.field("older", &self.older());
       ds.finish()
   }

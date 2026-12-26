@@ -110,8 +110,8 @@ pub use fonso::{BoardFacts, BoardState, BoardTrouble, FonsoFacts, FonsoNews, Lan
 pub use home::{HomeFacts, HomeRow, Mood, Standing, Unsent};
 pub use input::{
     Asked, Begun, BellOrder, BoardAsked, BoardNews, BoardSaid, BoardSeen, DockCommand, Input,
-    KeptBoard, Now, Older, Output, PairedComputer, Part, Reach, Saved, StoreAction, Unread,
-    UnreadKind, ViewId, Whereabouts,
+    KeptBoard, Now, Older, Output, PairedComputer, Part, Reach, Saved, SilentReason, StoreAction,
+    Unread, UnreadKind, ViewId, Whereabouts,
 };
 pub use looks::{ChatOf, KnownFonso, ListedQuestion, Runs, WholeList};
 pub use now::{OnTheWay, WhereNow};

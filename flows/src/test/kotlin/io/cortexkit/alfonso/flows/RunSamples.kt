@@ -5,6 +5,7 @@ import io.cortexkit.alfonso.bridge.Face
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.OwnWords
 import io.cortexkit.alfonso.bridge.Reach
+import io.cortexkit.alfonso.bridge.SilentReason
 import io.cortexkit.alfonso.bridge.Rgb
 import io.cortexkit.alfonso.bridge.details.ModelName
 import io.cortexkit.alfonso.bridge.details.Transcript
@@ -94,6 +95,6 @@ internal object Runs {
 }
 
 internal fun runPage(shown: Shown?, stands: Stands = Stands.Good, color: Int? = 0x4f9c8a, isPaired: Boolean = true) = RunPage(
-    if (isPaired) RunsOn(ComputerName("studio", null), if (stands == Stands.Good) Reach.Answering else Reach.Silent(null)) else null,
+    if (isPaired) RunsOn(ComputerName("studio", null), if (stands == Stands.Good) Reach.Answering else Reach.Silent(null, SilentReason.NoAnswer)) else null,
     color?.let { StartedBy(FonsoId("Juniper"), "Juniper", Face("Juniper.png", Rgb(it))) }, stands, shown,
 )

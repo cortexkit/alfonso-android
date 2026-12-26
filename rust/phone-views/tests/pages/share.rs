@@ -73,7 +73,7 @@ fn only_a_fonso_that_takes_a_message_is_in_the_list() {
     assert_eq!(both, 2);
     // A computer that is away or being updated comes back.
     for reach in [
-        Reach::Silent { last_answer: None },
+        Reach::silent(None),
         Reach::Updating,
         Reach::Connecting { last_answer: None },
     ] {

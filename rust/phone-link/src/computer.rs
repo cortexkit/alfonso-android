@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use crate::events::{Action, ComputerId, LinkId, Millis, Older, Standing};
+use crate::events::{Action, Away, ComputerId, LinkId, Millis, Older, Standing};
 use crate::kept::{Kept, LONGEST_UPDATE, update_shows};
 use crate::things::{ALWAYS, Rank, Stays, Thing, WHERE_FONSOS_ARE, Wanted};
 use crate::turn::{SECOND, Turn};
@@ -17,6 +17,10 @@ const READINGS_BESIDE: usize = 3;
 
 /// What no screen needs any more is kept for so long.
 const KEPT_AFTER_LEAVING: Millis = 15 * SECOND;
+
+/// The first retries wait 1, 2, 4, 8 and 16 seconds between attempts. A minute of `ClosedWithoutAnswer`
+/// allows several retries, but a silent close can come from a different device at the computer's old address.
+const UNPAIR_HINT_AFTER: Millis = 60 * SECOND;
 
 /// After this time without a session a computer counts as silent. A change from Wi-Fi to mobile data takes one or two
 /// seconds and never shows.
@@ -77,6 +81,7 @@ pub(crate) struct Computer {
     session: Option<Session>,
     /// It has refused this phone for good, so there's no link any more.
     pub refused: bool,
+    away: Option<(Away, Millis)>,
     /// Without an update of one of the two there's no session. Any session ends it.
     pub too_old: Option<Older>,
     pub things: BTreeMap<Thing, Kept>,
@@ -105,6 +110,7 @@ impl Computer {
             link: None,
             session: None,
             refused: false,
+            away: None,
             too_old: None,
             things: things.into(),
             answers: Answers::NotYet(now),
@@ -131,6 +137,7 @@ impl Computer {
         if let Some(link) = self.link.take() {
             turn.act(Action::Disconnect(link));
             self.session_down(turn.now);
+            self.away = self.away.filter(|(why, _)| *why == Away::RemovedByComputer);
             // The phone has ended it, so that says nothing about the computer.
             self.unanswered = None;
             self.unanswered_elsewhere = None;
@@ -140,6 +147,7 @@ impl Computer {
     /// Ends the link, and forgets that the computer has refused this phone. The next look makes a new link where one is needed.
     pub fn begins_anew(&mut self, turn: &mut Turn) {
         self.disconnect(turn);
+        self.away = None;
         if std::mem::take(&mut self.refused) {
             // What it said before the refusal is no sign that it answers this phone now.
             self.answers = Answers::NotYet(turn.now);
@@ -155,6 +163,7 @@ impl Computer {
 
     pub fn session_up(&mut self, now: Millis) {
         self.session_down(now);
+        self.away = None;
         self.session = Some(Session {
             begun: now,
             alive: now,
@@ -182,6 +191,22 @@ impl Computer {
         self.disconnect(turn);
         self.refused = true;
         self.restart = None;
+    }
+
+    pub fn link_away(&mut self, reason: Option<Away>, now: Millis) {
+        if self.away.map(|(why, _)| why) == reason {
+            return;
+        }
+        self.away = reason.map(|why| (why, now));
+        if reason.is_some() {
+            self.too_old = None;
+        }
+    }
+
+    pub fn reset_unpair_hint(&mut self, now: Millis) {
+        if let Some((Away::ClosedWithoutAnswer, since)) = &mut self.away {
+            *since = now;
+        }
     }
 
     pub fn operations_changed(&mut self) {
@@ -449,7 +474,7 @@ impl Computer {
     ///
     /// When everything is closed, a restart stays as it was told, however long it takes: its time would be the only thing
     /// to wake up for, and nobody looks. The return finds out whether it's over.
-    pub fn tell(&mut self, is_closed: bool, turn: &mut Turn) {
+    pub fn tell(&mut self, is_closed: bool, present: Option<Millis>, turn: &mut Turn) {
         if is_closed && self.restart.is_some() {
             return;
         }
@@ -460,8 +485,27 @@ impl Computer {
         for kept in self.things.values_mut() {
             updating |= kept.is_updating(answers, turn);
         }
+        let away = self.away.and_then(|(why, since)| {
+            Some(match why {
+                Away::RemovedByComputer => Standing::Refused,
+                Away::NotPaired => Standing::NotPaired,
+                Away::AccountUnreachable => Standing::AccountUnreachable,
+                Away::Failed => Standing::LinkFailed,
+                Away::ClosedWithoutAnswer => {
+                    if present.is_some_and(|at| {
+                        turn.has_come(since.max(at).saturating_add(UNPAIR_HINT_AFTER))
+                    }) {
+                        Standing::MayBeUnpaired
+                    } else {
+                        return None;
+                    }
+                }
+            })
+        });
         let standing = if self.refused {
             Standing::Refused
+        } else if let Some(away) = away {
+            away
         } else if let Some(older) = self.too_old {
             Standing::TooOld(older)
         } else if updating {

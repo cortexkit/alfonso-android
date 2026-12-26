@@ -2197,6 +2197,7 @@ internal class UpReader {
 
     fun kind(from: FlatKind): Kind = when (val variant = from.variant()) {
         FlatKindVariant.Show -> Kind.Show(view = view(from.view(kindShowView)))
+        FlatKindVariant.CheckComputer -> Kind.CheckComputer
         FlatKindVariant.Open -> Kind.Open(page = openPage(from.page(kindOpenPage)))
         FlatKindVariant.OnPage -> Kind.OnPage(
             page = from.onPagePage(),

@@ -4814,6 +4814,7 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
             FlatReach.startReach(to)
             FlatReach.addVariant(to, FlatReachVariant.Silent)
             from.lastAnswer?.let { present { FlatReach.addLastAnswer(to, it) } }
+            FlatReach.addReason(to, from.reason.ordinal)
             FlatReach.endReach(to)
         }
         Reach.Updating -> {
@@ -4824,6 +4825,12 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         is Reach.Refused -> {
             FlatReach.startReach(to)
             FlatReach.addVariant(to, FlatReachVariant.Refused)
+            from.lastAnswer?.let { present { FlatReach.addLastAnswer(to, it) } }
+            FlatReach.endReach(to)
+        }
+        is Reach.NotPaired -> {
+            FlatReach.startReach(to)
+            FlatReach.addVariant(to, FlatReachVariant.NotPaired)
             from.lastAnswer?.let { present { FlatReach.addLastAnswer(to, it) } }
             FlatReach.endReach(to)
         }

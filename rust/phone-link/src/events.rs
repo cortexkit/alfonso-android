@@ -83,6 +83,10 @@ pub enum Event {
     LinkAlive(LinkId),
     /// The computer has refused this phone for good.
     LinkRefused(LinkId),
+    /// A reason the library knows for an open link that has no session. `None` takes back the previous reason.
+    LinkAway(LinkId, Option<Away>),
+    /// The phone slept, so the computer couldn't have been retried in that time.
+    PhoneSlept,
     /// The computer and this app have no version of their protocol in common. The link goes on trying, so it's over with the next
     /// session.
     NoCommonVersion(LinkId, Older),
@@ -230,13 +234,36 @@ pub enum Standing {
     Answering,
     /// It doesn't answer.
     Silent,
+    /// The phone couldn't set up a session.
+    LinkFailed,
+    /// Its address has been closing connections without saying why.
+    MayBeUnpaired,
+    /// The account couldn't be reached to ask for a way to the computer.
+    AccountUnreachable,
     /// One of its services, or the whole computer, is being updated and will be back within two minutes.
     Updating,
     /// It has refused this phone for good.
     Refused,
+    /// The computer isn't paired in this account any more.
+    NotPaired,
     /// It and this app can't talk to each other until this one of the two is updated. Nothing is taken away for it, and it's over
     /// by itself after the update.
     TooOld(Older),
+}
+
+/// What the driver knows about an open link that has no session.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Away {
+    /// An address closed the handshake without a reply.
+    ClosedWithoutAnswer,
+    /// The computer said that it removed the phone from this pairing.
+    RemovedByComputer,
+    /// This phone has no pairing for the computer in its account.
+    NotPaired,
+    /// Direct addresses didn't answer, and the account couldn't be asked for a relay.
+    AccountUnreachable,
+    /// The phone couldn't set up a session.
+    Failed,
 }
 
 /// Which of two sides without a common version is the older one, and so the one that needs an update.

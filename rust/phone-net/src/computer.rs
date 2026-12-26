@@ -54,9 +54,10 @@ type StoreWork = Box<dyn FnOnce(&LibraryStore) -> Box<dyn Any + Send> + Send>;
 pub(crate) struct Shared {
     pub store: Arc<LibraryStore>,
     pub service: RendezvousConfig,
-    /// What the phone is called. The computers show it, and so does the account's list. The work loop says it before it orders
-    /// anything else.
+    /// The phone's local name. Other devices use the account's copy, which has to be updated separately.
     pub device_name: Mutex<String>,
+    pub name_changed: tokio::sync::Notify,
+    pub enrollment_changed: tokio::sync::watch::Sender<()>,
     /// The version of the app that each computer hears at the beginning of a session. `None` when what the app says of it is of no use for that.
     pub app_version: Mutex<Option<AppVersion>>,
     /// What the work loop has said last about the proxy of the phone's network. `None` until its first word.
@@ -139,6 +140,8 @@ impl Shared {
             store,
             service,
             device_name: Mutex::default(),
+            name_changed: tokio::sync::Notify::new(),
+            enrollment_changed: tokio::sync::watch::Sender::new(()),
             app_version: Mutex::default(),
             proxy: Mutex::default(),
             more_addresses,

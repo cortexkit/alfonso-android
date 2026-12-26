@@ -278,7 +278,7 @@ impl Work {
                 Next::Keeper(pairing) => self.connects_anew(pairing, now),
                 Next::Name(name) => {
                     self.phone_name.clone_from(&name);
-                    self.job(Job::KeepPhoneName(name.clone()));
+                    self.job(Job::KeepPreferredPhoneName(name.clone()));
                     // Before whatever the person does next, so the account gets what stands on the page.
                     self.order(Order::Named(name));
                 }

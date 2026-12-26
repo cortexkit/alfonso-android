@@ -30,6 +30,8 @@ pub(crate) struct Roster {
 /// Where a computer is.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) struct Whereabouts {
+    pub pairing: i64,
+    pub removed_by_computer: bool,
     /// The addresses that have answered at a pairing.
     learned: Vec<String>,
     /// What the account's list says about it.
@@ -51,6 +53,8 @@ impl Roster {
                 None => None,
             };
             let whereabouts = Whereabouts {
+                pairing: computer.pairing,
+                removed_by_computer: computer.removed_by_computer,
                 learned: computer.addresses,
                 row,
             };

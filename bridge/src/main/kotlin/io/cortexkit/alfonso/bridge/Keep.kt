@@ -41,7 +41,7 @@ internal val Kind.keep: Keep
         // A hold of the button means something only to the core whose button it was, and a proof stays nowhere.
         is Kind.Account -> if (what is OnAccount.Delete) Keep.WithItsCore else Keep.Always
         // It names the page of the record by the number that it has in this core. Its end has what was asked for.
-        is Kind.OnRecord -> Keep.WithItsCore
+        is Kind.OnRecord, Kind.CheckComputer -> Keep.WithItsCore
         is Kind.Feature -> when (what) {
             is OnFeature.Input -> Keep.Never
             // A tap in the bell.
@@ -71,7 +71,7 @@ internal val Kind.isSecret: Boolean
         is Kind.OnMessage, is Kind.AddFile, is Kind.RemoveFile, is Kind.ReadDraft, is Kind.Dock, is Kind.BellOrder,
         is Kind.OnDetails, is Kind.OnRoom, is Kind.Stage, is Kind.Unstage, is Kind.ReadStaged, is Kind.Share,
         Kind.ForgetLost, is Kind.Leave, is Kind.Unpair, Kind.KeysAgain, is Kind.Feature, is Kind.Voice, is Kind.Call, Kind.SendWhatWaits, is Kind.AlertsOf, is Kind.Clear,
-        is Kind.OnRecord, Kind.Malformed,
+        is Kind.OnRecord, Kind.CheckComputer, Kind.Malformed,
         -> false
     }
 

@@ -43,7 +43,7 @@ fn a_chat_is_where_the_computer_of_its_fonso_has_it() {
     assert_eq!(chat(&phone), at("studio", "claude-code", "ses-2"));
 
     // The last word of a silent computer counts until another one knows better.
-    phone.reach("studio", Reach::Silent { last_answer: None });
+    phone.reach("studio", Reach::silent(None));
     assert_eq!(chat(&phone), at("studio", "claude-code", "ses-2"));
     phone.reads("workshop", Part::Places, &places(&[here("ada", 2)]));
     assert_eq!(chat(&phone), ChatOf::Unknown, "its new session isn't known");

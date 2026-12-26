@@ -290,7 +290,15 @@ enum ReachVariant : ubyte {
   Silent,
   Updating,
   Refused,
+  NotPaired,
   TooOld,
+}
+
+enum SilentReason : ubyte {
+  NoAnswer,
+  Failed,
+  MayBeUnpaired,
+  AccountUnreachable,
 }
 
 enum Older : ubyte {
@@ -388,6 +396,9 @@ enum InJoinProxyTrouble : ubyte {
   Refuses,
   WantsSignIn,
   CannotBeUsed,
+  Untrusted,
+  Expired,
+  WrongHost,
 }
 
 enum InJoinRefusalVariant : ubyte {
@@ -7051,6 +7062,7 @@ enum InQuestionDecimalMark : ubyte {
 
 enum KindVariant : ubyte {
   Show,
+  CheckComputer,
   Open,
   OnPage,
   OnDetails,
@@ -8300,6 +8312,7 @@ table PairedRow {
 table Reach {
   variant: ReachVariant;
   last_answer: long = null;
+  reason: SilentReason;
   older: Older;
 }
 

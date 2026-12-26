@@ -8,6 +8,7 @@ import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.Lacks
 import io.cortexkit.alfonso.bridge.PairedRow
 import io.cortexkit.alfonso.bridge.Reach
+import io.cortexkit.alfonso.bridge.SilentReason
 import io.cortexkit.alfonso.bridge.Stage
 import io.cortexkit.alfonso.bridge.join.Proof
 import io.cortexkit.alfonso.home.Around
@@ -49,7 +50,7 @@ class OfferedTest {
     @Test
     fun `other news of the app makes no other offers`() {
         val before = facts(listOf(studio), lacks = listOf(Lacks(studio, listOf(AppPart.Flows))))
-        val after = before.copy(storageFull = true, computers = before.computers.map { it.copy(reach = Reach.Silent(5), fonsos = 9) }, lacks = before.lacks.map { it.copy() })
+        val after = before.copy(storageFull = true, computers = before.computers.map { it.copy(reach = Reach.Silent(5, SilentReason.NoAnswer), fonsos = 9) }, lacks = before.lacks.map { it.copy() })
         assertTrue(offersOf(before) == offersOf(after))
     }
 }

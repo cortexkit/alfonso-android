@@ -160,6 +160,7 @@ pub(crate) enum Job {
     AccountAddress,
     /// Keep the name that the person has given the phone.
     KeepPhoneName(String),
+    KeepPreferredPhoneName(String),
     /// Keep how much a chat shows, for this account. It names the Fonso, or all transcripts of works together.
     KeepChatLevel(String, &'static str),
     KeepSeenFailure(FonsoId, Millis),
@@ -643,6 +644,7 @@ pub(crate) struct Unlocked {
     pub sign_in: Option<SignIn>,
     /// The name that the person has given the phone.
     pub phone_name: Option<String>,
+    pub preferred_phone_name: Option<String>,
     pub own_device: Option<String>,
     /// See [`AppFacts::account_address`](crate::AppFacts::account_address).
     pub account_address: Option<Address>,
@@ -1107,6 +1109,12 @@ impl Storing {
                 let kept = self.sent().and_then(|sent| sent.keep_phone_name(&name));
                 return kept.err().map(|error| Stored::Written(Err(error)));
             }
+            Job::KeepPreferredPhoneName(name) => {
+                let kept = self
+                    .sent()
+                    .and_then(|sent| sent.keep_preferred_phone_name(&name));
+                return kept.err().map(|error| Stored::Written(Err(error)));
+            }
             Job::KeepChatLevel(of, level) => {
                 let kept = (self.sent()).and_then(|sent| sent.keep_chat_level(&of, level));
                 return kept.err().map(|error| Stored::Written(Err(error)));
@@ -1414,6 +1422,7 @@ impl Storing {
             library: open.library.clone(),
             sign_in: sign_in.map(|kept| SignIn::new(kept.to_vec())),
             phone_name: self.sent()?.phone_name()?,
+            preferred_phone_name: self.sent()?.preferred_phone_name()?,
             own_device: library.own_fingerprint()?,
             account_address: self.account_address(),
             own: match library.members()?.0.signed_in {

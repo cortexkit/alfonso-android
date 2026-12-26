@@ -117,6 +117,7 @@ internal fun OneComputer(page: Destination.Computer, isTop: Boolean, core: Core,
                     is OnComputer.Program -> does(Input.Programs(OnPrograms.OpenSheet(key, what.program)))
                     is OnComputer.Press -> does(Input.Programs(OnPrograms.Press(what.page, what.button)))
                     OnComputer.Remove -> core.command(Kind.Unpair(OnLeaving.Ask), computer = key)
+                    OnComputer.Check -> core.command(Kind.CheckComputer, computer = key)
                     is OnComputer.Alerts -> core.command(Kind.AlertsOf(what.on), computer = key) { end -> failure = TapWords.end(end, computer?.name, null) }
                 }
             },

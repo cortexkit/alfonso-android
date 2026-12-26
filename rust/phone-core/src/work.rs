@@ -819,8 +819,15 @@ impl Work {
     }
 
     fn runs(&mut self, now: Time) {
+        // The clocks are read separately and rounded to milliseconds. Only a gap beyond that can be time asleep.
+        let steady = now.steady.saturating_sub(self.ran.steady);
+        let awake = now.awake.saturating_sub(self.ran.awake);
+        let slept = steady.saturating_sub(awake) > 2;
         self.ran = now;
         if let Some(meeting) = &mut self.meeting {
+            if slept {
+                meeting.phone_slept(now.now());
+            }
             meeting.runs(now.now());
         }
     }
@@ -1646,10 +1653,13 @@ impl Work {
         if !meeting.is_linked() {
             self.entrance.found(unlocked.sign_in);
             self.devices.found(unlocked.own);
-            if let Some(name) = unlocked.phone_name {
-                if self.membership.signed_in {
-                    self.page.change().own_name = Some(name.clone());
-                }
+            if self.membership.signed_in {
+                self.page.change().own_name = unlocked
+                    .phone_name
+                    .clone()
+                    .or_else(|| unlocked.preferred_phone_name.clone());
+            }
+            if let Some(name) = unlocked.preferred_phone_name.or(unlocked.phone_name) {
                 self.phone_name = name;
             }
             let reports = Reports::new(self.inbox.clone());

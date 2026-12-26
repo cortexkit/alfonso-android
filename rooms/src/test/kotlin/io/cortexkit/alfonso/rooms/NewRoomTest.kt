@@ -13,6 +13,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.Reach
+import io.cortexkit.alfonso.bridge.SilentReason
 import io.cortexkit.alfonso.bridge.changes.Words
 import io.cortexkit.alfonso.bridge.features.MembersPage
 import io.cortexkit.alfonso.bridge.members.ComputerChoice
@@ -39,7 +40,7 @@ class NewRoomTest : ScreenTest() {
     @Test
     fun `a wrong title, and a computer that is away`() = looks(
         "253-wrong", newRoom(
-            title = null, joins = Joins.Open, chosen = emptyList(), titleIs = TitleIs.Empty, reach = Reach.Silent(at(12, 6)),
+            title = null, joins = Joins.Open, chosen = emptyList(), titleIs = TitleIs.Empty, reach = Reach.Silent(at(12, 6), SilentReason.NoAnswer),
             computers = listOf(ComputerChoice(studio, answers = false, cannot = false), ComputerChoice(homePc, answers = true, cannot = false)),
         ),
     )

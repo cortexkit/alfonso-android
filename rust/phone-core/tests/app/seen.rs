@@ -15,7 +15,7 @@ fn at_rest(fonsos: usize) -> World {
 /// What the page says about the computer, which doesn't answer or just begins to be connected.
 fn last_seen(world: &World) -> Option<Millis> {
     match world.screens.home.rows[0].reach {
-        Some(Reach::Silent { last_answer } | Reach::Connecting { last_answer }) => last_answer,
+        Some(Reach::Silent { last_answer, .. } | Reach::Connecting { last_answer }) => last_answer,
         other => panic!("{other:?}"),
     }
 }

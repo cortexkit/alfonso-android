@@ -5,6 +5,7 @@ import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.Older
 import io.cortexkit.alfonso.bridge.PairedRow
 import io.cortexkit.alfonso.bridge.Reach
+import io.cortexkit.alfonso.bridge.SilentReason
 import io.cortexkit.alfonso.bridge.deletion.Apple
 import io.cortexkit.alfonso.bridge.deletion.For
 import io.cortexkit.alfonso.bridge.deletion.HoldId
@@ -23,6 +24,8 @@ import io.cortexkit.alfonso.bridge.devices.Start
 import io.cortexkit.alfonso.bridge.join.AccountWays
 import io.cortexkit.alfonso.bridge.join.AgainPage
 import io.cortexkit.alfonso.bridge.join.Proof
+import io.cortexkit.alfonso.bridge.join.ProxyTrouble
+import io.cortexkit.alfonso.bridge.join.Trouble
 import io.cortexkit.alfonso.bridge.join.Way
 import io.cortexkit.alfonso.bridge.programs.Program
 import org.junit.Assert.assertEquals
@@ -33,7 +36,7 @@ import java.time.Instant
 class PhoneWordsTest {
     private val now = Instant.parse("2026-12-23T14:06:00Z").toEpochMilli()
     private val studio = PairedRow(ComputerKey("k"), ComputerName("studio", null), Reach.Answering, 2, Proof.Accepted, alerts = true)
-    private val away = studio.copy(reach = Reach.Silent(now - 2 * 3_600_000), fonsos = 5)
+    private val away = studio.copy(reach = Reach.Silent(now - 2 * 3_600_000, SilentReason.NoAnswer), fonsos = 5)
 
     @Test
     fun `a computer in the list`() {
@@ -44,6 +47,32 @@ class PhoneWordsTest {
         assertEquals("Connected · 2 Fonsos · Alerts off", text(studio, false))
         assertEquals("Not answering · last seen 2h ago | 5 Fonsos · Alerts off", text(away, false))
         assertEquals("Update CortexKit on studio | 1 Fonso", text(studio.copy(reach = Reach.TooOld(Older.TheOther, null), fonsos = 1), true))
+    }
+
+    @Test
+    fun `computer reach explains only as much as the page needs`() {
+        val name = studio.name
+        val maybe = Reach.Silent(null, SilentReason.MayBeUnpaired)
+        val noRoute = Reach.Silent(null, SilentReason.AccountUnreachable)
+        assertEquals("Not answering", Finished.text(HomeWords.reach(maybe, name, now)))
+        assertEquals("Not answering", Finished.text(HomeWords.reach(noRoute, name, now)))
+        assertEquals("Isn’t in your account anymore", Finished.text(HomeWords.reach(Reach.NotPaired(null), name, now)))
+        assertEquals("This phone may have been unpaired there.", HomeWords.whySilent(maybe, name)?.let(Finished::text))
+        assertEquals("Couldn’t ask for the way to studio. Your account can’t be reached right now.", HomeWords.whySilent(noRoute, name)?.let(Finished::text))
+        assertNull(HomeWords.whySilent(Reach.Silent(null, SilentReason.Failed), name))
+    }
+
+    @Test
+    fun `sign in explains certificate failures with the account words`() {
+        val cases = listOf(
+            ProxyTrouble.Untrusted to "Something in this network looks into your connections, and this phone doesn’t trust it. Use another network.",
+            ProxyTrouble.Expired to "The certificate has expired or isn’t valid yet. Check this phone’s date and time.",
+            ProxyTrouble.WrongHost to "This network answered in the account’s place. A Wi-Fi may want a sign-in in the browser first.",
+        )
+        for ((why, expected) in cases) {
+            assertEquals(expected, Finished.text(JoinWords.trouble(Trouble.Proxy(why))))
+            assertEquals(expected, Finished.text(AppWords.proxy(why)))
+        }
     }
 
     @Test

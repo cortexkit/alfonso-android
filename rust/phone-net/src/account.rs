@@ -9,6 +9,7 @@ use cortexkit_fed_client::control::{
     ControlClient, ControlCredential, ControlCredentials, ControlError, ControlHooks,
     ControlStatus, RegistryStore as _, RegistryUpdate, RelayControlError, RelayGrantTicket,
 };
+use cortexkit_fed_client::device_name::{DeviceNameError, checked_device_name, update_device_name};
 use cortexkit_fed_client::renewal::{CredentialStanding, TerminalReason};
 use cortexkit_fed_client::{ClientStore as _, CredentialStore as _, OlderSide, StoreError};
 use fed_core::identity::PublicKey;
@@ -37,6 +38,17 @@ pub(crate) enum AccountOrder {
 /// may be on its way into the store.
 pub(crate) async fn run(
     shared: Arc<Shared>,
+    requests: RelayRequests,
+    orders: UnboundedReceiver<AccountOrder>,
+) {
+    tokio::select! {
+        () = connections(shared.clone(), requests, orders) => {}
+        () = sync_name(&shared) => {}
+    }
+}
+
+async fn connections(
+    shared: Arc<Shared>,
     mut requests: RelayRequests,
     mut orders: UnboundedReceiver<AccountOrder>,
 ) {
@@ -62,7 +74,7 @@ pub(crate) async fn run(
             &shared.service,
             &*keys.pair,
             &*keys.pair,
-            Arc::new(Credentials(shared.store.clone())),
+            Arc::new(Credentials(shared.clone())),
             &host,
             &stop,
         );
@@ -105,6 +117,59 @@ pub(crate) async fn run(
                     note(AccountLine::GivenUp);
                     break;
                 }
+            }
+        }
+    }
+}
+
+/// Keep one request at a time: an older name must not arrive after a newer one.
+async fn sync_name(shared: &Shared) {
+    let mut refused = None;
+    loop {
+        shared.name_changed.notified().await;
+        let wanted = lock(&shared.device_name).clone();
+        if refused.as_ref() == Some(&wanted) {
+            continue;
+        }
+        refused = None;
+        if !shared.reaches_the_account() {
+            continue;
+        }
+        let Ok(name) = checked_device_name(&wanted) else {
+            refused = Some(wanted);
+            continue;
+        };
+        let Some(Ok(Some((token, known, last_refused)))) =
+            shared.with_store(LibraryStore::for_device_rename).await
+        else {
+            continue;
+        };
+        if last_refused.as_ref() == Some(&name) {
+            refused = Some(wanted);
+            continue;
+        }
+        if last_refused.is_some() {
+            let _ = shared
+                .with_store(LibraryStore::forget_refused_device_name)
+                .await;
+        }
+        if known.as_ref() == Some(&name) {
+            continue;
+        }
+        match update_device_name(&shared.service, token.as_str(), &name).await {
+            Ok(()) => {
+                let _ = shared
+                    .with_store(move |store| store.keep_device_rename_answer(&token, &name, true))
+                    .await;
+            }
+            Err(DeviceNameError::BadRequest) => {
+                let _ = shared
+                    .with_store(move |store| store.keep_device_rename_answer(&token, &name, false))
+                    .await;
+                refused = Some(wanted);
+            }
+            Err(_) => {
+                // Until the next connection there is no reason to think another attempt would go any better.
             }
         }
     }
@@ -331,9 +396,15 @@ impl ControlHooks for Host {
     fn status(&self, status: ControlStatus) {
         self.shared.note(Line::Account(AccountLine::Is(status)));
         match status {
-            ControlStatus::AccountKeyMismatch => self.shared.account_over(AccountEnd::OtherKey),
+            ControlStatus::AccountKeyMismatch => {
+                self.shared.stands(|its| its.hears(status));
+                self.shared
+                    .outlet
+                    .tell(Report::AccountEnded(AccountEnd::OtherKey));
+            }
             ControlStatus::Connected => {
                 self.shared.stands(|its| its.hears(status));
+                self.shared.name_changed.notify_one();
                 let event = DevicesEvent::Connected;
                 self.shared.outlet.tell(Report::Devices(event));
             }
@@ -431,19 +502,19 @@ impl ControlHooks for Host {
 }
 
 /// The token of the account with the key that signs the account's lists.
-struct Credentials(Arc<LibraryStore>);
+struct Credentials(Arc<Shared>);
 
 impl ControlCredentials for Credentials {
     fn credential(&self) -> Result<ControlCredential, ControlError> {
         let read = || -> Result<_, StoreError> {
             loop {
-                let pin = self.0.account_pin()?;
+                let pin = self.0.store.account_pin()?;
                 let Some((account, account_signing_key)) = pin else {
                     return Ok(None);
                 };
-                let device_token = self.0.renewal_token()?;
+                let device_token = self.0.store.renewal_token()?;
                 // A sign-in can come in between. Then the token would stand beside the key of another account.
-                if self.0.account_pin()? == Some((account, account_signing_key.clone())) {
+                if self.0.store.account_pin()? == Some((account, account_signing_key.clone())) {
                     return Ok(Some(ControlCredential {
                         device_token,
                         account_signing_key,
@@ -456,6 +527,10 @@ impl ControlCredentials for Credentials {
             Ok(None) => Err(ControlError::NotEnrolled),
             Err(error) => Err(ControlError::LocalCredential(error.to_string())),
         }
+    }
+
+    fn enrollment_changes(&self) -> Option<tokio::sync::watch::Receiver<()>> {
+        Some(self.0.enrollment_changed.subscribe())
     }
 }
 

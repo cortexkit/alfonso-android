@@ -55,7 +55,7 @@ fn it_is_gone_everywhere_at_once_and_an_old_list_does_not_bring_it_back() {
     phone.handle(Input::Settled(settled.clone()));
     assert_eq!(phone.needs(), [""; 0]);
     assert!(phone.bell.facts.nothing_waits);
-    phone.reach("studio", Reach::Silent { last_answer: None });
+    phone.reach("studio", Reach::silent(None));
     phone.draws();
     assert!(!phone.bell.facts.nothing_waits, "nobody can know that now");
     // Whoever reads a list without these pages asks the same.

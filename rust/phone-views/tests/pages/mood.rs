@@ -78,7 +78,7 @@ fn a_busy_fonso_on_a_computer_that_doesnt_answer_doesnt_look_busy() {
     assert_eq!(phone.fonso("ada").mood, Mood::Working);
     let last_answer = Some(START);
     for reach in [
-        Reach::Silent { last_answer },
+        Reach::silent(last_answer),
         Reach::Connecting { last_answer },
         Reach::Updating,
         Reach::Refused { last_answer },

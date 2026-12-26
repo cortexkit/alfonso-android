@@ -2313,16 +2313,20 @@ pub(crate) fn text_computer_key(out: &mut String, from: &phone_merge::ComputerKe
 }
 
 pub(crate) fn make_reach(random: &mut Random) -> phone_views::Reach {
-    match random.variant("phone_views::Reach", 6) {
+    match random.variant("phone_views::Reach", 7) {
         0 => phone_views::Reach::Answering,
         1 => phone_views::Reach::Connecting {
             last_answer: random.maybe(|random| random.number()),
         },
         2 => phone_views::Reach::Silent {
             last_answer: random.maybe(|random| random.number()),
+            reason: make_silent_reason(random),
         },
         3 => phone_views::Reach::Updating,
         4 => phone_views::Reach::Refused {
+            last_answer: random.maybe(|random| random.number()),
+        },
+        5 => phone_views::Reach::NotPaired {
             last_answer: random.maybe(|random| random.number()),
         },
         _ => phone_views::Reach::TooOld {
@@ -2352,6 +2356,7 @@ pub(crate) fn text_reach(out: &mut String, from: &phone_views::Reach) {
         }
         phone_views::Reach::Silent {
             last_answer: its_last_answer,
+            reason: its_reason,
         } => {
             out.push_str("Silent(");
             out.push_str("lastAnswer=");
@@ -2361,6 +2366,8 @@ pub(crate) fn text_reach(out: &mut String, from: &phone_views::Reach) {
                 }
                 _ => out.push_str("null"),
             }
+            out.push_str(", reason=");
+            text_silent_reason(out, its_reason);
             out.push(')');
         }
         phone_views::Reach::Updating => {
@@ -2370,6 +2377,19 @@ pub(crate) fn text_reach(out: &mut String, from: &phone_views::Reach) {
             last_answer: its_last_answer,
         } => {
             out.push_str("Refused(");
+            out.push_str("lastAnswer=");
+            match its_last_answer {
+                Some(it) => {
+                    let _ = write!(out, "{}", it);
+                }
+                _ => out.push_str("null"),
+            }
+            out.push(')');
+        }
+        phone_views::Reach::NotPaired {
+            last_answer: its_last_answer,
+        } => {
+            out.push_str("NotPaired(");
             out.push_str("lastAnswer=");
             match its_last_answer {
                 Some(it) => {
@@ -2394,6 +2414,32 @@ pub(crate) fn text_reach(out: &mut String, from: &phone_views::Reach) {
                 _ => out.push_str("null"),
             }
             out.push(')');
+        }
+    }
+}
+
+pub(crate) fn make_silent_reason(random: &mut Random) -> phone_views::SilentReason {
+    match random.variant("phone_views::SilentReason", 4) {
+        0 => phone_views::SilentReason::NoAnswer,
+        1 => phone_views::SilentReason::Failed,
+        2 => phone_views::SilentReason::MayBeUnpaired,
+        _ => phone_views::SilentReason::AccountUnreachable,
+    }
+}
+
+pub(crate) fn text_silent_reason(out: &mut String, from: &phone_views::SilentReason) {
+    match from {
+        phone_views::SilentReason::NoAnswer => {
+            out.push_str("NoAnswer");
+        }
+        phone_views::SilentReason::Failed => {
+            out.push_str("Failed");
+        }
+        phone_views::SilentReason::MayBeUnpaired => {
+            out.push_str("MayBeUnpaired");
+        }
+        phone_views::SilentReason::AccountUnreachable => {
+            out.push_str("AccountUnreachable");
         }
     }
 }
@@ -2993,11 +3039,14 @@ pub(crate) fn text_in_join_trouble(out: &mut String, from: &phone_join::Trouble)
 }
 
 pub(crate) fn make_in_join_proxy_trouble(random: &mut Random) -> phone_join::ProxyTrouble {
-    match random.variant("phone_join::ProxyTrouble", 4) {
+    match random.variant("phone_join::ProxyTrouble", 7) {
         0 => phone_join::ProxyTrouble::NoAnswer,
         1 => phone_join::ProxyTrouble::Refuses,
         2 => phone_join::ProxyTrouble::WantsSignIn,
-        _ => phone_join::ProxyTrouble::CannotBeUsed,
+        3 => phone_join::ProxyTrouble::CannotBeUsed,
+        4 => phone_join::ProxyTrouble::Untrusted,
+        5 => phone_join::ProxyTrouble::Expired,
+        _ => phone_join::ProxyTrouble::WrongHost,
     }
 }
 
@@ -3014,6 +3063,15 @@ pub(crate) fn text_in_join_proxy_trouble(out: &mut String, from: &phone_join::Pr
         }
         phone_join::ProxyTrouble::CannotBeUsed => {
             out.push_str("CannotBeUsed");
+        }
+        phone_join::ProxyTrouble::Untrusted => {
+            out.push_str("Untrusted");
+        }
+        phone_join::ProxyTrouble::Expired => {
+            out.push_str("Expired");
+        }
+        phone_join::ProxyTrouble::WrongHost => {
+            out.push_str("WrongHost");
         }
     }
 }
@@ -74061,27 +74119,28 @@ pub(crate) fn text_command(out: &mut String, from: &phone_core::Command) {
 }
 
 pub(crate) fn make_kind(random: &mut Random) -> phone_core::Kind {
-    match random.variant("phone_core::Kind", 36) {
+    match random.variant("phone_core::Kind", 37) {
         0 => phone_core::Kind::Show(make_view(random)),
-        1 => phone_core::Kind::Open(make_open_page(random)),
-        2 => phone_core::Kind::OnPage((random.number() as u64), make_page_input(random)),
-        3 => phone_core::Kind::OnDetails(make_fonso_id(random), make_on_details(random)),
-        4 => phone_core::Kind::OnRoom(make_room_id(random), make_on_room(random)),
-        5 => phone_core::Kind::Tap(make_in_changes_tap(random)),
-        6 => phone_core::Kind::Owe(make_in_changes_owed(random)),
-        7 => phone_core::Kind::Account(make_on_account(random)),
-        8 => phone_core::Kind::Told((random.number() as u64)),
-        9 => phone_core::Kind::Post(make_post(random)),
-        10 => phone_core::Kind::Send(make_to_fonso(random)),
-        11 => {
+        1 => phone_core::Kind::CheckComputer,
+        2 => phone_core::Kind::Open(make_open_page(random)),
+        3 => phone_core::Kind::OnPage((random.number() as u64), make_page_input(random)),
+        4 => phone_core::Kind::OnDetails(make_fonso_id(random), make_on_details(random)),
+        5 => phone_core::Kind::OnRoom(make_room_id(random), make_on_room(random)),
+        6 => phone_core::Kind::Tap(make_in_changes_tap(random)),
+        7 => phone_core::Kind::Owe(make_in_changes_owed(random)),
+        8 => phone_core::Kind::Account(make_on_account(random)),
+        9 => phone_core::Kind::Told((random.number() as u64)),
+        10 => phone_core::Kind::Post(make_post(random)),
+        11 => phone_core::Kind::Send(make_to_fonso(random)),
+        12 => {
             phone_core::Kind::OnMessage(make_in_outbox_message_id(random), make_on_message(random))
         }
-        12 => phone_core::Kind::Dock(make_dock_command(random)),
-        13 => phone_core::Kind::BellOrder(make_bell_order(random)),
-        14 => phone_core::Kind::Clear(random.some(|random| make_storage_row(random))),
-        15 => phone_core::Kind::OnRecord((random.number() as u64), make_on_record(random)),
-        16 => phone_core::Kind::AlertsOf(random.yes()),
-        17 => phone_core::Kind::Draft {
+        13 => phone_core::Kind::Dock(make_dock_command(random)),
+        14 => phone_core::Kind::BellOrder(make_bell_order(random)),
+        15 => phone_core::Kind::Clear(random.some(|random| make_storage_row(random))),
+        16 => phone_core::Kind::OnRecord((random.number() as u64), make_on_record(random)),
+        17 => phone_core::Kind::AlertsOf(random.yes()),
+        18 => phone_core::Kind::Draft {
             field: make_field(random),
             text: random.text(),
             edition: (random.count() as u32),
@@ -74089,38 +74148,38 @@ pub(crate) fn make_kind(random: &mut Random) -> phone_core::Kind {
             answers: random.maybe(|random| (random.number() as u64)),
             urgent: random.yes(),
         },
-        18 => phone_core::Kind::AddFile {
+        19 => phone_core::Kind::AddFile {
             field: make_file_field(random),
             file: make_in_files_file(random),
         },
-        19 => phone_core::Kind::RemoveFile {
+        20 => phone_core::Kind::RemoveFile {
             field: make_file_field(random),
             file: make_in_outbox_file_id(random),
         },
-        20 => phone_core::Kind::Stage {
+        21 => phone_core::Kind::Stage {
             staged: (random.number() as u64),
             file: make_in_files_file(random),
         },
-        21 => phone_core::Kind::Unstage {
+        22 => phone_core::Kind::Unstage {
             staged: (random.number() as u64),
         },
-        22 => phone_core::Kind::ReadStaged {
+        23 => phone_core::Kind::ReadStaged {
             staged: (random.number() as u64),
         },
-        23 => phone_core::Kind::Share((make_to_share(random)).into()),
-        24 => phone_core::Kind::ReadDraft(make_field(random)),
-        25 => phone_core::Kind::Voice(make_on_voice(random)),
-        26 => phone_core::Kind::Call(make_call_number(random), make_on_call(random)),
-        27 => phone_core::Kind::ForgetLost,
-        28 => phone_core::Kind::Joining(make_on_joining(random)),
-        29 => phone_core::Kind::Leave(make_on_leaving(random)),
-        30 => phone_core::Kind::Unpair(make_on_leaving(random)),
-        31 => phone_core::Kind::Feature(
+        24 => phone_core::Kind::Share((make_to_share(random)).into()),
+        25 => phone_core::Kind::ReadDraft(make_field(random)),
+        26 => phone_core::Kind::Voice(make_on_voice(random)),
+        27 => phone_core::Kind::Call(make_call_number(random), make_on_call(random)),
+        28 => phone_core::Kind::ForgetLost,
+        29 => phone_core::Kind::Joining(make_on_joining(random)),
+        30 => phone_core::Kind::Leave(make_on_leaving(random)),
+        31 => phone_core::Kind::Unpair(make_on_leaving(random)),
+        32 => phone_core::Kind::Feature(
             crate::generated::examples::make_on_feature(random).into_core(),
         ),
-        32 => phone_core::Kind::KeysAgain,
-        33 => phone_core::Kind::SendWhatWaits,
-        34 => phone_core::Kind::Answer((random.number() as u64), make_answer(random)),
+        33 => phone_core::Kind::KeysAgain,
+        34 => phone_core::Kind::SendWhatWaits,
+        35 => phone_core::Kind::Answer((random.number() as u64), make_answer(random)),
         _ => phone_core::Kind::Malformed,
     }
 }
@@ -74129,6 +74188,9 @@ pub(crate) fn text_kind(out: &mut String, from: &phone_core::Kind) {
     match from {
         phone_core::Kind::Show(its_view) => {
             out.push_str("Show(..)");
+        }
+        phone_core::Kind::CheckComputer => {
+            out.push_str("CheckComputer");
         }
         phone_core::Kind::Open(its_page) => {
             out.push_str("Open(..)");

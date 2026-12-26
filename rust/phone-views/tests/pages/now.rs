@@ -197,7 +197,7 @@ fn where_a_fonso_is_now_follows_the_recorded_move() {
 #[test]
 fn the_computer_that_gets_the_fonso_names_both() {
     let mut phone = phone(true);
-    phone.reach("studio", Reach::Silent { last_answer: None });
+    phone.reach("studio", Reach::silent(None));
     phone.reads("home-pc", Part::Places, &places(&[at_b(2, receives())]));
     let its = now(&phone);
     assert_eq!(its.on.as_deref(), Some(B));
@@ -225,12 +225,12 @@ fn nobody_knows_where_a_fonso_is_as_soon_as_something_speaks_against_it() {
 
     let stale = with(recorded("where-before"), value!({"stale": true}));
     one.reads("studio", Part::Places, &places(&[stale]));
-    one.reach("home-pc", Reach::Silent { last_answer: None });
+    one.reach("home-pc", Reach::silent(None));
     unknown(&one, "the only one that answers isn't sure");
 
     let mut one = phone(true);
     one.reads("home-pc", Part::Places, &places(&[at_b(2, value!({}))]));
-    one.reach("home-pc", Reach::Silent { last_answer: None });
+    one.reach("home-pc", Reach::silent(None));
     unknown(&one, "a silent one has had it later");
 
     let mut one = phone(true);

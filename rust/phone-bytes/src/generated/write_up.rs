@@ -649,6 +649,9 @@ pub(crate) fn kind<'a>(to: &mut To<'a>, from: &phone_core::Kind) -> WIPOffset<fl
             args.variant = flat::KindVariant::Show;
             args.view = Some(view(to, its_view));
         }
+        phone_core::Kind::CheckComputer => {
+            args.variant = flat::KindVariant::CheckComputer;
+        }
         phone_core::Kind::Open(its_page) => {
             args.variant = flat::KindVariant::Open;
             args.page = Some(open_page(to, its_page));
