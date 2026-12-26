@@ -23,6 +23,8 @@ const WATCH: &str = "spend.limits.subscribe";
 const BETWEEN: Millis = 15_000;
 /// Without a watch nobody says that something has changed.
 const WITHOUT_A_WATCH: Millis = 60_000;
+/// How long after its last sync the reply that counts is taken for as good as that of any other computer.
+const SYNCED: Millis = 5 * 60_000;
 /// How long an answer is waited for.
 const PATIENCE: Millis = 30_000;
 
@@ -57,6 +59,8 @@ pub(crate) struct Lane {
     open: Option<Number>,
     asked_at: Millis,
     due: Option<Millis>,
+    /// The person or a new session asks for it, so it's read whether its reply counts or not.
+    is_urgent: bool,
     watch: Watch,
     /// Its events or a check didn't come, although its status did. The next status brings them, so it's read also when no notice
     /// says that it has changed.
@@ -110,6 +114,8 @@ pub struct Budgets {
     pub(crate) check: Check,
     /// The computer whose reply counts.
     pub(crate) chosen: Option<ComputerKey>,
+    /// From when on another computer may know more than that one, on [`Now::steady`].
+    is_old_at: Millis,
     is_front: bool,
     number: u64,
     output: Output,
@@ -164,7 +170,7 @@ impl Budgets {
             Event::Pulled => {
                 for lane in &mut self.lanes {
                     if lane.open.is_none() {
-                        lane.due = Some(now.steady);
+                        lane.is_urgent = true;
                     }
                 }
                 self.check.asked = None;
@@ -195,7 +201,33 @@ impl Budgets {
             return None;
         }
         let waiting = self.lanes.iter().filter(|lane| lane.open.is_none());
-        waiting.filter_map(|lane| lane.due).min()
+        waiting.filter_map(|lane| self.due(lane)).min()
+    }
+
+    /// When this computer is read. `None` if there's nothing new to expect from it.
+    ///
+    /// All are asked when the page opens, because without that nobody knows whose reply counts. From then on that one is read as soon as
+    /// it has something new. Each reply holds everything of all computers, so another one with something new can wait until the one that
+    /// counts hasn't synced for a while or doesn't answer.
+    fn due(&self, lane: &Lane) -> Option<Millis> {
+        if lane.is_urgent {
+            return Some(lane.asked_at);
+        }
+        if self.chosen.as_ref() == Some(&lane.computer.key) {
+            return lane.due;
+        }
+        let earliest = lane.asked_at.saturating_add(WITHOUT_A_WATCH);
+        lane.due.map(|at| at.max(earliest).max(self.is_old_at))
+    }
+
+    fn is_old_at(&self, now: Now) -> Millis {
+        let counts = self.chosen_lane().filter(|lane| lane.trouble.is_none());
+        let synced_at = counts.and_then(|lane| lane.reply.as_ref()?.status.synced_at);
+        // The clocks of the phone and a computer can differ. Then the others are asked a few minutes too early or too late.
+        synced_at.map_or(now.steady, |at| {
+            let left = at.saturating_add(SYNCED).saturating_sub(now.real);
+            now.steady.saturating_add(left.clamp(0, SYNCED))
+        })
     }
 
     pub(crate) fn chosen_lane(&self) -> Option<&Lane> {
@@ -258,7 +290,7 @@ impl Budgets {
         self.is_front = is_front;
         for lane in &mut self.lanes {
             if is_front {
-                lane.due = Some(now.steady);
+                lane.is_urgent = true;
                 lane.may_watch = true;
             } else {
                 lane.stops(&mut self.output);
@@ -279,7 +311,7 @@ impl Budgets {
             return;
         };
         lane.stops(&mut self.output);
-        lane.due = Some(now.steady);
+        lane.is_urgent = true;
         lane.may_watch = true;
         if self.chosen.as_ref() == Some(computer) {
             self.check.asked = None;
@@ -427,15 +459,17 @@ impl Budgets {
         if !self.is_front {
             return;
         }
+        self.is_old_at = self.is_old_at(now);
         for index in 0..self.lanes.len() {
             let lane = &self.lanes[index];
             let computer = lane.computer.key.clone();
-            if lane.open.is_none() && lane.due.is_some_and(|due| due <= now.steady) {
+            if lane.open.is_none() && self.due(lane).is_some_and(|due| due <= now.steady) {
                 let number = self.ask(computer.clone(), STATUS, "{}".to_owned());
                 let lane = &mut self.lanes[index];
                 lane.open = Some(number);
                 lane.asked_at = now.steady;
                 lane.due = None;
+                lane.is_urgent = false;
                 lane.lacks_something = false;
             }
             let lane = &self.lanes[index];
@@ -555,7 +589,8 @@ impl Lane {
             history: History::default(),
             open: None,
             asked_at: now.steady,
-            due: Some(now.steady),
+            due: None,
+            is_urgent: true,
             lacks_something: false,
             watch: Watch::None,
             may_watch: true,
@@ -601,6 +636,7 @@ impl Lane {
             output.orders.push(Order::Close(number));
         }
         self.due = None;
+        self.is_urgent = false;
         self.may_watch = false;
     }
 }
