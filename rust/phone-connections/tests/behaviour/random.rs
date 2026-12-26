@@ -433,7 +433,7 @@ impl World {
         let detail_text;
         let end = match fate {
             0 => End::NotSent,
-            1 if call.asks_the_person => End::Answer(br#"{"outcome":"declined"}"#),
+            1 if call.may_ask_the_person => End::Answer(br#"{"outcome":"declined"}"#),
             2 => End::NotKnown,
             3 => {
                 // It ran, and nobody heard of it.

@@ -137,6 +137,7 @@ impl Work {
             open_room: meeting.open_room_for_features(),
             is_asked_elsewhere,
             computers: computers.into(),
+            account_members: self.entrance.account_members.clone(),
             fonsos,
             in_front,
             on_top: self.features.on_top(),

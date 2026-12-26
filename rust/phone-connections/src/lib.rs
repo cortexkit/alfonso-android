@@ -70,7 +70,7 @@
 //!    [`Event::Front`]. Opening a connection is [`Event::Open`], with a `Front` after it.
 //! 3. Bring every [`Order::Ask`] back exactly once with [`Event::Heard`], also when nothing has come.
 //! 4. Make every [`Order::Change`] once, and never again by itself. After a doubt find out what became of it, and bring the end back
-//!    with [`Event::Ended`]. With [`Call::asks_the_person`] the answer can take 300 seconds.
+//!    with [`Event::Ended`]. With [`Call::may_ask_the_person`] the answer can take 300 seconds.
 //! 5. Hand an [`Order::Remove`] to the page of the permissions, and open the approval of an [`Order::OpenCard`].
 //! 6. Open and close the watches. A computer that doesn't list `connections.watch` for this phone needs no call: its
 //!    [`Event::WatchEnded`] is a [`WatchEnd::Refused`].

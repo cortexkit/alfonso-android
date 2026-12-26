@@ -302,6 +302,7 @@ impl Outbox {
                 None => None,
             };
             if let Some(head) = before {
+                live.immediate = false;
                 live.can_try = head.can_try && agreement.is_none();
                 if let Some(what) = agreement.or(head.waits) {
                     live.waits_for(what, &self.turn);
@@ -348,7 +349,8 @@ impl Outbox {
                 (None, Some(door)) => {
                     if in_doubt {
                         // The storage says already that it may have left, and through which door.
-                        tries::ask(&id, live, &door, &mut self.turn);
+                        let wakes = self.world.wakes_sleeping.contains(door.computer());
+                        tries::ask(&id, live, &door, wakes, &mut self.turn);
                     } else {
                         let until = Ending::after(REPEATS, self.turn.now);
                         if let Some(waiting) = live.waiting_mut() {
@@ -363,7 +365,10 @@ impl Outbox {
                         is_first: !in_doubt,
                     });
                 }
-                (what, _) => live.waits_for(what.unwrap_or(WaitsFor::Place), &self.turn),
+                (what, _) => {
+                    live.immediate = false;
+                    live.waits_for(what.unwrap_or(WaitsFor::Place), &self.turn);
+                }
             }
             let head = Head {
                 waits: live.waits.clone(),

@@ -320,6 +320,15 @@ pub enum OnQuestion {
 pub enum OnApproval {
     /// They tap an option.
     Tap(ApprovalTap),
+    /// What size the editor holds, without its value.
+    FieldChanged {
+        /// The version shown on the field, not the page version.
+        version: Version,
+        /// The editor's UTF-8 byte count.
+        bytes: usize,
+    },
+    /// The person submits the sealed field. The carrier is emptied as soon as the event is handled.
+    Send(ApprovalTap, phone_sealed::Submission),
     /// They choose a thing, or take it back.
     Pick {
         /// The version of the page on which it was done.

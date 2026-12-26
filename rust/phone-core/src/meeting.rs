@@ -889,6 +889,7 @@ impl Meeting {
             | Report::Chat(_)
             | Report::Feature(_)
             | Report::Offers(..)
+            | Report::ServiceWords(..)
             | Report::Secrets(..)
             | Report::Web(..)
             | Report::Posted(..)

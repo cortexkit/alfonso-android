@@ -987,6 +987,10 @@ pub enum RefusedBecause {
     Setting,
     /// The person has declined.
     Person,
+    /// The approval expired before it was answered.
+    ConsentExpired,
+    /// The computer withdrew the approval.
+    ConsentWithdrawn,
     /// Something else. The code of the use says what.
     Other,
 }
@@ -1054,6 +1058,8 @@ pub struct UseRow {
     pub verdict: Verdict,
     /// Why not, if it was refused.
     pub because: Option<RefusedBecause>,
+    /// The computer's sentence when it says an approval expired or was withdrawn.
+    pub reason: Option<TheirWords>,
 }
 
 /// One use whole.

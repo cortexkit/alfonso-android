@@ -538,8 +538,16 @@ pub struct Plugin {
     pub permission: Option<Arc<str>>,
     /// The permission counts on all computers that it names, and turning it off ends it on all of them. Otherwise it's for this one.
     pub is_shared: bool,
+    /// The fleet row that was shown, if the access list already identifies it.
+    pub(crate) fleet: Option<PluginFleet>,
     /// Why it can't be switched.
     pub problem: Option<PluginProblem>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct PluginFleet {
+    pub grant_id: Arc<str>,
+    pub row_key: Arc<str>,
 }
 
 impl Plugin {

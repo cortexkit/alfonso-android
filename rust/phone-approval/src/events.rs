@@ -57,6 +57,22 @@ pub enum Event {
 
     /// The person taps an option.
     Tap(Tap),
+    /// What size the editor holds now, in UTF-8 bytes, without its value.
+    FieldChanged {
+        /// The version shown on the field, not the page version.
+        version: Version,
+        /// How many UTF-8 bytes the value would take.
+        bytes: usize,
+    },
+    /// The person submits the field. A dangerous option is armed separately with [`Event::Tap`].
+    Send(Tap),
+    /// The reply to a sealing request. Nothing about the value itself enters the page.
+    Sealed {
+        /// The editor named by the request.
+        version: Version,
+        /// The sealed value, or `None` when it could not be sealed.
+        sealed: Option<crate::Sealed>,
+    },
     /// The person chooses a thing, or takes it back.
     Pick {
         /// The version of the page on which it was done.
@@ -281,6 +297,8 @@ pub enum Answered {
 /// Something to be done, in the order given.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Action {
+    /// Seal the editor's value before any check or send.
+    Seal(crate::ToSeal),
     /// Read the card with this call, or what the ticks on it allow. Answered with [`Event::Read`]. Two can be under way at once.
     Read(ReadId, Call),
     /// Open the text that belongs to the card. Answered with [`Event::TextCame`]. **What comes back is never written down.** An
@@ -311,8 +329,8 @@ pub enum Action {
     ToTheVault(Box<ToTheVault>),
     /// Something for the app's record. It holds no word of the card.
     Note(Note),
-    /// Send an answer. **A yes leaves this crate only here and in [`ToTheVault`](Self::ToTheVault).** It is sent once and never
-    /// again by itself.
+    /// Send an answer. **A yes leaves this crate only here and in [`ToTheVault`](Self::ToTheVault).** Only a sealed-input
+    /// answer can be repeated after a doubt, with the original sealed bytes.
     Answer {
         /// Its number.
         number: AnswerId,
@@ -321,6 +339,10 @@ pub enum Action {
         /// It may begin only before this moment on the steady clock. If the computer isn't there by then, the end is
         /// [`Answered::NotSent`].
         until: Millis,
+        /// A sealed field is carried in memory only, even when the answer has a waiting marker on storage.
+        sealed: bool,
+        /// Whether Android checked the person for this sealed answer.
+        sealed_after_check: bool,
     },
 }
 
@@ -350,7 +372,7 @@ pub struct Call {
 /// log.
 impl fmt::Debug for Call {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let secrets = ["signature_b64url", "previewChallenge"];
+        let secrets = ["signature_b64url", "previewChallenge", "\"inputs\":"];
         let is_secret = secrets.iter().any(|name| self.params.contains(name));
         let params: &dyn fmt::Debug = if is_secret { &"secret" } else { &self.params };
         f.debug_struct("Call")

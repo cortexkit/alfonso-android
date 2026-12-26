@@ -8,7 +8,7 @@ publish.workspace = true
 [dependencies]
 phone-merge = { path = "../phone-merge" }
 # Reads and checks what a computer has prepared for a signature, and makes the call with the signed records.
-phone-signed = { path = "../phone-signed" }
+phone-signed.workspace = true
 # For the paths of a computer.
 phone-wire = { path = "../phone-wire" }
 serde = { workspace = true, features = ["rc"] }
@@ -17,6 +17,8 @@ serde_json = { workspace = true, features = ["raw_value"] }
 unicode-normalization = "0.1.26"
 
 [dev-dependencies]
+# The computer that prepares and takes signed permissions, and the recorded cards.
+phone-signed-fakes.workspace = true
 # The libraries with which real computers make and check signed permissions. The simulated computer of the tests uses them, too.
 base64 = "0.22"
 cingulate-grant = "0.6.5"

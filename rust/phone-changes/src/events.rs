@@ -147,6 +147,9 @@ pub struct Call {
 /// Without the parameters, which can hold words of the person.
 impl std::fmt::Debug for Call {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        if self.operation == "consent.answer" && self.params.contains("\"inputs\":") {
+            return write!(f, "Call({} {}, sealed)", self.service, self.operation);
+        }
         write!(
             f,
             "Call({} {}, {} bytes)",

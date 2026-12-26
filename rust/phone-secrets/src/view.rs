@@ -1,16 +1,16 @@
 //! From what is held to what the page shows, at one moment. Nothing is read again here.
 
-use std::sync::Arc;
+use std::{collections::BTreeSet, sync::Arc};
 
-use phone_merge::Millis;
+use phone_merge::{MemberComputer, Millis};
 use phone_permissions::folded;
 
 use crate::{
     home, limits,
     list::{Grant, Grants, List, Other, Secret},
     rows::{
-        Card, CardKey, Elsewhere, Holder, Kept, OnOther, Page, Row, RowKey, Sheet, Shown, SshKey,
-        Used,
+        Card, CardKey, Elsewhere, Holder, Kept, OnOther, Page, ProgramElsewhere, Row, RowKey,
+        Sheet, Shown, SshKey, Used,
     },
     secrets::{self, Lane, Secrets},
 };
@@ -121,7 +121,9 @@ impl Secrets {
                 unreadable: key.grants.unreadable,
             })
             .collect();
-        let is_here = |name: &str| list.secrets.iter().any(|secret| *secret.name == *name);
+        // A signed permission can be for an earlier key that had a local password's name.
+        let links_permissions = |secret: &Secret| &*secret.kind != "local_program";
+        let is_here = |name: &str| list.secret(name).is_some_and(links_permissions);
         // It has a card of its own, with more on it.
         let has_a_card = |name: &str| {
             let mut its = list.others.iter().filter(|other| *other.name == *name);
@@ -129,7 +131,8 @@ impl Secrets {
             first.is_some_and(|only| {
                 more.is_none()
                     && beside().any(|(lane, list)| {
-                        lane.computer.vault == only.computer && list.secret(name).is_some()
+                        lane.computer.vault == only.computer
+                            && list.secret(name).is_some_and(links_permissions)
                     })
             })
         };
@@ -139,11 +142,38 @@ impl Secrets {
             .collect();
         names.sort_by_cached_key(|name| (folded(name), (*name).clone()));
         names.dedup();
+        // An empty own list is as conclusive as one that still contains the password.
+        let sources = || std::iter::once((lane, list)).chain(beside());
+        let read: BTreeSet<&str> = sources().map(|(lane, _)| &*lane.computer.vault).collect();
+        let mut seen = BTreeSet::new();
+        let programs = (sources().flat_map(|(_, list)| &list.programs_elsewhere)).filter(|one| {
+            !read.contains(&*one.computer) && seen.insert((&*one.computer, &*one.name))
+        });
+        let mut programs: Vec<_> = programs.collect();
+        let has_programs_elsewhere = !programs.is_empty();
+        programs.retain(|one| self.fits(&[&one.name]));
+        programs.sort_by_cached_key(|one| (folded(&one.name), &*one.name, &*one.computer));
+        let programs_elsewhere = programs
+            .into_iter()
+            .map(|one| {
+                let pairing = self.of_vault(&one.computer).map(|at| (at.key, at.name));
+                ProgramElsewhere {
+                    computer: MemberComputer::resolve(
+                        one.computer.clone(),
+                        pairing,
+                        &self.account_members,
+                    ),
+                    name: one.name.clone(),
+                    targets: one.targets.clone(),
+                }
+            })
+            .collect();
         Shown {
             checked_at,
             is_catching_up: list.is_catching_up,
             cards,
             ssh_keys,
+            programs_elsewhere,
             elsewhere: (names.into_iter())
                 .map(|name| Elsewhere {
                     name: name.clone(),
@@ -155,6 +185,7 @@ impl Secrets {
                 && list.secrets.is_empty()
                 && list.ssh_keys.is_empty()
                 && list.others.is_empty()
+                && !has_programs_elsewhere
                 && list.unreadable == 0,
         }
     }
@@ -176,7 +207,11 @@ impl Secrets {
             is_catching_up: list.is_catching_up,
             waiting: secret.waiting.iter().map(|id| self.of_vault(id)).collect(),
             here: self.rows(&secret.grants, own, lane, now),
-            others: self.others(list, &secret.name, lane, now),
+            others: if &*secret.kind == "local_program" {
+                Vec::new()
+            } else {
+                self.others(list, &secret.name, lane, now)
+            },
             unreadable: secret.grants.unreadable,
             keeping: self.keeping(lane, secret),
             delete: self.delete_offer(&key),
@@ -210,6 +245,7 @@ impl Secrets {
             has_ended: grant.ends_at.is_some_and(|at| at <= now),
             used_at: grant.used_at,
             methods: grant.methods.clone(),
+            sign_in: grant.sign_in,
             program: grant.program.clone(),
             state: self.state(grant, on, now),
             can_revoke: self.can_revoke(grant, on, &lane.computer.key, now),

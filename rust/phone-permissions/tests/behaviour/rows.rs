@@ -3,6 +3,46 @@
 use crate::support::*;
 
 #[test]
+fn vault_next_scope_labels_distinguish_signing_in_from_filling() {
+    let vectors: Value = serde_json::from_str(include_str!(
+        "../../fixtures/secret-sign-in-release-v1/samples.json"
+    ))
+    .unwrap();
+    for case in vectors.as_array().unwrap() {
+        let listed = case["steps"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|step| step["step"] == "listed")
+            .unwrap();
+        let rows = listed["rows_of_permissions_list"].as_array().unwrap();
+        let now = listed["at_ms"].as_i64().unwrap();
+        let mut all = paired(1);
+        all.set_fonsos(vec![fonso("review-agent", "Review", 0)]);
+        hears(
+            &mut all,
+            0,
+            &answer("v1", &[module("claustrum", rows)]),
+            now,
+        );
+        let holders = all.page().holders;
+        let [holder] = &holders[..] else {
+            panic!("{holders:?}");
+        };
+        let page = all.holder(&holder.key, now);
+        let [shown] = &page.rows[..] else {
+            panic!("{page:?}");
+        };
+        let expected = if case["case"] == "older_permission_for_the_use_alone" {
+            "fill review-login on https://x.test"
+        } else {
+            "sign in to https://x.test with review-login"
+        };
+        assert_eq!(shown.sentence.as_ref().unwrap().as_str(), expected);
+    }
+}
+
+#[test]
 fn a_row_has_what_a_person_reads() {
     let row = only(&one_with(&[with(
         row("a"),

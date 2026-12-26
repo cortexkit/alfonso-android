@@ -264,12 +264,18 @@ fn plugin(raw: &RawValue) -> (Option<Plugin>, Option<Arc<str>>) {
     };
     let state = row.text("state");
     let is_broken = is_broken || package.is_empty() || state.is_none();
+    let fleet = row.get::<PluginFleet>("fleet");
+    let is_shared = !matches!(&fleet, Member::Absent) || row.read("shared") == Some(true);
+    let fleet = fleet
+        .if_readable()
+        .filter(|fleet| !fleet.grant_id.trim().is_empty() && !fleet.row_key.trim().is_empty());
     let plugin = Plugin {
         package,
         title: row.words("title"),
         access: Access::of(state.unwrap_or_default()),
         permission: permission.clone().filter(|_| !is_broken),
-        is_shared: row.read("shared") == Some(true),
+        is_shared,
+        fleet,
         problem: is_broken.then_some(PluginProblem::Unreadable),
     };
     (Some(plugin), permission)

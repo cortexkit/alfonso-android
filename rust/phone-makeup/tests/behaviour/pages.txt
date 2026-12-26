@@ -1168,15 +1168,15 @@ refused: persona_not_found
 
 == plugin-access-v1/list-partial-grant
 # count Some(1), on Some(0)
-  [ ] plugin-notion | None
+  [ ] Notion workspace | None
 
 == plugin-access-v1/list-two-grants#list_after
 # count Some(1), on Some(0)
-  [ ] plugin-notion | None
+  [ ] Notion workspace | None
 
 == plugin-access-v1/list-two-grants#list_before
 # count Some(1), on Some(1)
-  [x] plugin-notion | None
+  [x] Notion workspace | None
 
 == plugin-access-v1/list#empty
 # count Some(0), on Some(0)
@@ -1184,8 +1184,8 @@ refused: persona_not_found
 
 == plugin-access-v1/list#granted
 # count Some(2), on Some(1)
-  [ ] plugin-drive | None
-  [x] plugin-notion | None
+  [ ] Drive files | None
+  [x] Notion workspace | None
 
 == plugin-access-v1/list#refusal
 # count None, on None
@@ -1197,7 +1197,7 @@ refused: persona_not_found
 
 == shared-permissions-writing-v1/access-list
 # count Some(1), on Some(1)
-  [x] plugin-notes | None, on all computers
+  [x] Notes | None, on all computers
 
 == worker-roles-v1/before-first-read
 # count Some(3), on None

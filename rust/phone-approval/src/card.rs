@@ -17,11 +17,13 @@ use crate::changes::{self, ChangeRow};
 use crate::hidden::{is_blank, is_faithful};
 use crate::lasting::ForGood;
 use crate::page::{
-    CardText, Command, DryRun, Fact, Kind, Labeled, OnlyDecline, Source, Target, Tool, What,
+    CardText, Change, Command, Comparison, Difference, DryRun, Fact, Kind, Labeled, OnlyDecline,
+    Source, Target, Tool, What,
 };
 use crate::picks::{self, Section};
 use crate::programs::Always;
 use crate::raw::{Object, whole};
+use crate::seal::Definition;
 use crate::signed::SaysItself;
 use crate::text::Marker;
 
@@ -94,6 +96,7 @@ pub(crate) struct Terms {
     pub sections: Vec<Section>,
     /// The text that has to be read first.
     pub to_read: Option<Marker>,
+    pub field: Option<Definition>,
     /// The programs of a command that can be allowed for good.
     pub always: Option<Always>,
     pub digest: Option<String>,
@@ -175,12 +178,9 @@ const ACCESS_ADDED: &str = "access_added";
 /// The option with which a change of settings is allowed.
 const SETTINGS_YES: &str = "approve";
 
-/// Cards that need a signature or a key which this version doesn't have.
-const NOT_BUILT: [&str; 1] = ["manifest_binding"];
-
 /// Every member that is read here, or that is known and isn't shown. `scope`, `duration` and `argsDigest` are the asker's own
 /// data: whatever a yes allows is in the title, the prompt, the facts and the texts of the options.
-const KNOWN: [&str; 87] = [
+const KNOWN: [&str; 91] = [
     "answerSeq",
     "answeredAtMs",
     "answeredBy",
@@ -198,6 +198,8 @@ const KNOWN: [&str; 87] = [
     "changes",
     "code",
     "command",
+    "commandNote",
+    "comparison",
     "configPlan",
     "createdAtMs",
     "dedupKey",
@@ -231,6 +233,8 @@ const KNOWN: [&str; 87] = [
     "operation",
     "options",
     "outcome",
+    // The program of an automation as it's stored. The card has it for reading in `source`.
+    "package",
     "parentSessionRef",
     "paths",
     "pattern",
@@ -267,6 +271,7 @@ const KNOWN: [&str; 87] = [
     "unverified",
     "urgency",
     "vaultAccess",
+    "warnings",
     "withdrawnReason",
 ];
 
@@ -404,9 +409,23 @@ impl Card {
             }
             None => false,
         };
-        let has_inputs = card
-            .take::<Vec<IgnoredAny>>("inputs")
-            .is_some_and(|inputs| !inputs.is_empty());
+        let inputs = card.take_with("inputs", |raw| {
+            serde_json::from_str::<Vec<&RawValue>>(raw.get()).ok()
+        });
+        let has_inputs = card.has("inputs") && !inputs.as_ref().is_some_and(Vec::is_empty);
+        let has_signed_choice = options.iter().any(|option| option.grant.is_some())
+            || sections.iter().any(|section| section.signs_grants);
+        let field = match inputs.as_deref() {
+            Some([one]) if what.kind == Kind::Consent && !has_signed_choice => {
+                Definition::read(one)
+            }
+            _ => None,
+        };
+        let round = if field.is_some() {
+            card.take::<u64>("round").unwrap_or(0)
+        } else {
+            card.glance("round").unwrap_or(0)
+        };
         let require_presence = card.take("requirePresence").unwrap_or(false);
         let asker = card.inner("subject", Asker::read).unwrap_or_default();
         let author = author_of_flow(card);
@@ -447,22 +466,19 @@ impl Card {
 
         // The first reason that fits is the one that's told, so the most general stand first.
         let is_prompted = what.prompt.as_ref().is_some_and(|text| !is_blank(&text.0));
-        let is_signed_elsewhere = NOT_BUILT.contains(&kind_word.as_str())
-            // Whatever of the signed sorts of cards isn't read above.
-            || matches!(
-                what.kind,
-                Kind::Permission | Kind::Settings | Kind::SecretUse | Kind::VaultAccess
-            )
-            || card.has("grant");
-        let only_decline = if signed.is_some() {
+        let is_signed_elsewhere = matches!(
+            what.kind,
+            Kind::Permission | Kind::Settings | Kind::SecretUse | Kind::VaultAccess
+        ) || card.has("grant");
+        let only_decline = if has_inputs && (field.is_none() || signed.is_some()) {
+            Some(OnlyDecline::Input)
+        } else if signed.is_some() {
             // Its reasons are its own.
             None
         } else if is_signed_elsewhere {
             Some(OnlyDecline::NotBuilt)
         } else if let Kind::Other(_) = what.kind {
             Some(OnlyDecline::UnknownKind)
-        } else if has_inputs {
-            Some(OnlyDecline::Input)
         } else if card.is_broken()
             || !is_prompted
             || !digest_fits
@@ -489,9 +505,7 @@ impl Card {
         };
 
         let is_signed = signed.is_some();
-        let can_be_signed = options.iter().any(|option| option.grant.is_some())
-            || sections.iter().any(|section| section.signs_grants);
-        let grants = (!is_signed && can_be_signed).then(|| Grants {
+        let grants = (!is_signed && has_signed_choice).then(|| Grants {
             takes_a_list: Some(card.glance("signatureList") == Some(true)),
             raw: raw.clone(),
         });
@@ -499,7 +513,7 @@ impl Card {
             grants,
             id,
             state,
-            round: card.glance("round").unwrap_or(0),
+            round,
             signed,
             terms: Terms {
                 from: (
@@ -512,6 +526,7 @@ impl Card {
                 options,
                 sections,
                 to_read,
+                field,
                 always,
                 digest,
                 only_decline,
@@ -589,7 +604,10 @@ impl Card {
     /// Whether another reading says the same, so that nothing on the page has to change.
     pub fn is_same(&self, other: &Self) -> bool {
         match (&self.signed, &other.signed) {
-            (None, None) => self.terms == other.terms,
+            (None, None) => {
+                self.terms == other.terms
+                    && (self.terms.field.is_none() || self.round == other.round)
+            }
             // Only `phone-signed` knows the bytes that would be signed. The rest is what is shown beside them.
             (Some(one), Some(two)) => {
                 one.card.is_same(&two.card)
@@ -598,6 +616,7 @@ impl Card {
                     && one.words_are_broken == two.words_are_broken
                     && one.changes == two.changes
                     && self.terms.every_computer == other.terms.every_computer
+                    && self.terms.only_decline == other.terms.only_decline
             }
             _ => false,
         }
@@ -647,6 +666,9 @@ fn says_itself(all: What) -> SaysItself {
         title: all.title,
         explanation: all.explanation,
         changes: all.changes,
+        warnings: all.warnings,
+        comparison: all.comparison,
+        capabilities: all.capabilities,
         preview: all.preview,
         source: all.source,
         dry_run: all.dry_run,
@@ -663,6 +685,9 @@ fn filled(text: Option<String>) -> Option<String> {
 struct OwnParts {
     explanation: Option<Labeled>,
     changes: Option<Labeled>,
+    warnings: Vec<CardText>,
+    comparison: Option<Comparison>,
+    capabilities: Vec<Fact>,
     preview: Option<Labeled>,
     source: Option<Source>,
     dry_run: Option<DryRun>,
@@ -677,9 +702,22 @@ fn own_parts(card: &mut Object<'_>) -> OwnParts {
             })
         })
     };
+    let changes = labeled(card, "changes");
+    let comparison = card.inner("comparison", comparison);
     OwnParts {
         explanation: labeled(card, "explanation"),
-        changes: labeled(card, "changes"),
+        // It's kept for apps that can't show the comparison, which says the same in its note and its rows.
+        changes: changes.filter(|_| comparison.is_none()),
+        warnings: (card
+            .take::<Vec<String>>("warnings")
+            .unwrap_or_default()
+            .into_iter())
+        .map(CardText)
+        .collect(),
+        comparison,
+        capabilities: card
+            .inner("capabilities", |its| its.list("rows", fact))
+            .unwrap_or_default(),
         preview: labeled(card, "preview"),
         source: card.inner("source", |source| {
             Some(Source {
@@ -701,13 +739,52 @@ fn own_parts(card: &mut Object<'_>) -> OwnParts {
     }
 }
 
+fn fact(raw: &RawValue) -> Option<Fact> {
+    whole(raw, |fact| {
+        Some(Fact {
+            label: CardText(fact.need("label")?),
+            value: CardText(fact.need("value")?),
+        })
+    })
+}
+
+/// A comparison counts only as a whole: what is missing in one could be the very thing that the person wouldn't have allowed.
+fn comparison(from: &mut Object<'_>) -> Option<Comparison> {
+    Some(Comparison {
+        against: CardText(from.need("against")?),
+        note: from.take("note").map(CardText),
+        rows: from.has("rows").then(|| from.list("rows", difference))??,
+    })
+}
+
+fn difference(raw: &RawValue) -> Option<Difference> {
+    whole(raw, |row| {
+        let word: String = row.need("change")?;
+        let before = row.take("before").map(CardText);
+        let after = row.take("after").map(CardText);
+        let change = match (&*word, before, after) {
+            ("changed", before, Some(after)) => Change::Changed { before, after },
+            ("added", None, Some(after)) => Change::Added(after),
+            ("removed", Some(before), None) => Change::Removed(before),
+            // A known word with texts that don't fit to it says something else than it means.
+            ("changed" | "added" | "removed", ..) | (_, None, None) => return None,
+            (_, before, after) => Change::Other([before, after].into_iter().flatten().collect()),
+        };
+        Some(Difference {
+            label: CardText(row.need("label")?),
+            change,
+        })
+    })
+}
+
 /// Everything of the card that is there to be read.
 fn what(card: &mut Object<'_>, kind: Kind) -> What {
     let text = |card: &mut Object<'_>, name| card.take::<String>(name).map(CardText);
     let own = own_parts(card);
     let command = (kind == Kind::SandboxEscape)
         .then(|| card.inner("sandboxEscape", command))
-        .flatten();
+        .flatten()
+        .and_then(|command| with_note(card, command));
     let tool = (kind == Kind::ToolPermission).then(|| Tool {
         command: text(card, "command"),
         paths: (card
@@ -732,20 +809,16 @@ fn what(card: &mut Object<'_>, kind: Kind) -> What {
         command,
         tool,
         note: text(card, "escalationNote"),
-        facts: (card.list("facts", |fact| {
-            whole(fact, |fact| {
-                Some(Fact {
-                    label: CardText(fact.need("label")?),
-                    value: CardText(fact.need("value")?),
-                })
-            })
-        }))
-        .unwrap_or_default(),
+        facts: card.list("facts", fact).unwrap_or_default(),
         explanation: own.explanation,
         changes: own.changes,
+        warnings: own.warnings,
+        comparison: own.comparison,
+        capabilities: own.capabilities,
         preview: own.preview,
         source: own.source,
         dry_run: own.dry_run,
+        field: None,
         // Its content is for the computer that has the button. One that can't be read says nothing about the card.
         has_sign_in: card.glance::<Map<String, Value>>("signIn").is_some(),
         kind,
@@ -776,6 +849,21 @@ fn command(sandbox: &mut Object<'_>) -> Option<Command> {
         level: sandbox.need("escapes_level")?,
         keeps_running: sandbox.need("background")?,
         reason: CardText(sandbox.need("reason")?),
+        note: None,
+    })
+}
+
+/// The sentence below the command says that something of it isn't shown. So a command whose sentence can't be shown as it is
+/// counts as one that can't be read, and nobody can allow it.
+fn with_note(card: &mut Object<'_>, command: Command) -> Option<Command> {
+    if !card.has("commandNote") {
+        return Some(command);
+    }
+    let note = card.take::<String>("commandNote")?;
+    let is_fine = !is_blank(&note) && note.chars().count() <= 500 && is_faithful(&note, false);
+    is_fine.then_some(Command {
+        note: Some(CardText(note)),
+        ..command
     })
 }
 

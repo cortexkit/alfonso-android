@@ -59,6 +59,8 @@ struct Words<'a> {
     #[serde(default, skip_serializing_if = "has_none")]
     files: Cow<'a, Files>,
     written: Millis,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    age: Option<Age>,
     /// Its place in the order of all messages.
     place: u64,
     /// The computer that the person had in mind.
@@ -71,6 +73,12 @@ struct Words<'a> {
     step: Cow<'a, Step>,
 }
 
+#[derive(Serialize, Deserialize)]
+struct Age {
+    at: Millis,
+    ms: Millis,
+}
+
 fn is_false(value: &bool) -> bool {
     !value
 }
@@ -80,13 +88,18 @@ fn has_none(files: &Files) -> bool {
 }
 
 /// The bytes for this message. `None` when nothing is to be kept any more.
-pub(crate) fn write(stand: &Stand) -> Option<Record> {
+pub(crate) fn write(stand: &Stand, now: Now) -> Option<Record> {
     let wire = match stand {
         Stand::Live(live) => Wire::Message(Box::new(Words {
             to: Cow::Borrowed(&live.to),
             text: Cow::Borrowed(&live.text),
             files: Cow::Borrowed(&live.files),
             written: live.written,
+            // Write the age alongside the rest of the message, never in a separate write.
+            age: (!matches!(live.to, To::Room { .. })).then(|| Age {
+                at: now.real,
+                ms: live.age(now),
+            }),
             place: live.place,
             home: Cow::Borrowed(&live.home),
             first_id: live.first_id.as_ref().map(Cow::Borrowed),
@@ -109,6 +122,14 @@ pub(crate) fn read(record: &Record, now: Now) -> Option<(Stand, bool)> {
         Wire::Message(words) => {
             let (to, text) = (words.to.into_owned(), words.text.into());
             let mut live = Live::new(to, text, words.written, words.place);
+            let age = words.age.map_or_else(
+                || now.real.saturating_sub(words.written),
+                |age| {
+                    age.ms
+                        .saturating_add(now.real.saturating_sub(age.at).max(0))
+                },
+            );
+            live.anchor_age(now, age);
             live.files = words.files.into_owned();
             live.home = words.home.into_owned();
             live.first_id = words.first_id.map(Cow::into_owned);

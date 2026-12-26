@@ -16,6 +16,8 @@ serde_json = { workspace = true, features = ["raw_value"] }
 unicode-normalization = "0.1.26"
 
 [dev-dependencies]
+# The computer that prepares and takes signed permissions, and the recorded cards.
+phone-signed-fakes.workspace = true
 # The tests let the real taps go to a toy computer.
 phone-changes = { path = "../phone-changes" }
 # The libraries with which real computers make and check signed permissions. The simulated computer of the tests uses them, too.

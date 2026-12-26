@@ -6,6 +6,7 @@ use std::sync::Arc;
 pub use phone_approval::{NotHere, SigningHere};
 use phone_changes::OpenResets;
 use phone_link::ComputerId;
+use phone_merge::AccountMembers;
 pub use phone_pictures::Creature;
 use phone_rooms::OpenRoom;
 use phone_views::{
@@ -24,6 +25,8 @@ use crate::told::AllTold;
 pub struct Facts {
     /// The paired computers, in the order of pairing.
     pub computers: Arc<[Computer]>,
+    /// The vault ids and names of unpaired computers in the account's list.
+    pub account_members: AccountMembers,
     /// Every Fonso that some computer names, in the order of the home page's list.
     pub fonsos: Arc<[Fonso]>,
     /// The app is in front. Android's own prompt over it doesn't count as the back.
@@ -80,6 +83,7 @@ impl Default for Facts {
     fn default() -> Self {
         Self {
             computers: Arc::new([]),
+            account_members: Arc::new([]),
             fonsos: Arc::new([]),
             in_front: false,
             on_top: None,

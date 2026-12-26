@@ -7,10 +7,10 @@ mod recorded;
 mod render;
 mod rules;
 mod shown;
-#[path = "../../../phone-signed/tests/computer/mod.rs"]
-mod signing_computer;
 mod stories;
 mod strange;
 mod support;
 mod texts;
 mod ticks;
+
+use phone_signed_fakes::computer as signing_computer;

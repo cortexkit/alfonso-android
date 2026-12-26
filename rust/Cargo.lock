@@ -2101,6 +2101,7 @@ dependencies = [
  "phone-setup",
  "phone-shells",
  "phone-signed",
+ "phone-signed-fakes",
  "phone-signins",
  "phone-small",
  "phone-threads",
@@ -2121,6 +2122,7 @@ dependencies = [
  "p256 0.13.2",
  "phone-changes",
  "phone-signed",
+ "phone-signed-fakes",
  "phone-wire",
  "serde",
  "serde_json",
@@ -2268,6 +2270,7 @@ name = "phone-changes"
 version = "0.1.0"
 dependencies = [
  "phone-hiring",
+ "phone-signed-fakes",
  "phone-views",
  "phone-wire",
  "serde",
@@ -2348,6 +2351,7 @@ dependencies = [
  "cortexkit-fed-core",
  "cortexkit-fleet-records",
  "cortexkit-push-seal",
+ "hpke",
  "p256 0.13.2",
  "phone-alerts",
  "phone-all",
@@ -2375,7 +2379,9 @@ dependencies = [
  "phone-question",
  "phone-record",
  "phone-rooms",
+ "phone-sealed",
  "phone-setup",
+ "phone-signed-fakes",
  "phone-store",
  "phone-views",
  "phone-voice",
@@ -2566,6 +2572,7 @@ dependencies = [
  "cortexkit-fleet-records",
  "p256 0.13.2",
  "phone-approval",
+ "phone-signed-fakes",
  "phone-wire",
  "serde",
  "serde_json",
@@ -2626,6 +2633,7 @@ dependencies = [
  "p256 0.13.2",
  "phone-changes",
  "phone-permissions",
+ "phone-signed-fakes",
  "phone-wire",
  "serde",
  "serde_json",
@@ -2654,6 +2662,7 @@ version = "0.1.0"
 dependencies = [
  "proc-macro2",
  "quote",
+ "serde_json",
  "syn 2.0.119",
 ]
 
@@ -2737,6 +2746,7 @@ dependencies = [
  "p256 0.13.2",
  "phone-merge",
  "phone-signed",
+ "phone-signed-fakes",
  "phone-wire",
  "serde",
  "serde_json",
@@ -2890,6 +2900,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "phone-sealed"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "hpke",
+ "phone-approval",
+ "serde_json",
+ "zeroize",
+]
+
+[[package]]
 name = "phone-secrets"
 version = "0.1.0"
 dependencies = [
@@ -2936,6 +2957,7 @@ dependencies = [
 [[package]]
 name = "phone-signed"
 version = "0.1.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=9c0f17388fd89fb48ca2ffe006c40a8f032f3182#9c0f17388fd89fb48ca2ffe006c40a8f032f3182"
 dependencies = [
  "base64 0.22.1",
  "cingulate-grant",
@@ -2943,6 +2965,19 @@ dependencies = [
  "cortexkit-fleet-records",
  "p256 0.13.2",
  "serde",
+ "serde_json",
+ "sha2 0.10.9",
+]
+
+[[package]]
+name = "phone-signed-fakes"
+version = "0.1.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=9c0f17388fd89fb48ca2ffe006c40a8f032f3182#9c0f17388fd89fb48ca2ffe006c40a8f032f3182"
+dependencies = [
+ "base64 0.22.1",
+ "cingulate-grant",
+ "cortexkit-fleet-records",
+ "p256 0.13.2",
  "serde_json",
  "sha2 0.10.9",
 ]
@@ -3040,6 +3075,7 @@ name = "phone-wire"
 version = "0.1.0"
 dependencies = [
  "cortexkit-agent-identity",
+ "phone-signed-fakes",
  "serde",
  "serde_json",
  "zeroize",

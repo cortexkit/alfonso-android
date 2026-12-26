@@ -12,6 +12,7 @@ mod noise;
 mod programs;
 mod random;
 mod recorded;
+mod sealed_field;
 mod second_key;
 mod second_key_recorded;
 mod sign_in;

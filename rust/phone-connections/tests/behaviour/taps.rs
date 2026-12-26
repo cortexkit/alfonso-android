@@ -15,6 +15,39 @@ const SAVING: ChangeState = ChangeState::Saving {
     asks_the_person: false,
 };
 
+/// The computer asks for the person's check whenever the Fonsos can do more afterwards, and the answer takes minutes then. The page says
+/// it only where it's sure.
+#[test]
+fn whatever_lifts_a_setting_asks_the_person() {
+    for (own, in_force, effect, says_so, waits) in [
+        (Some("block"), "block", Effect::AskFirst, true, true),
+        (None, "block", Effect::AskFirst, true, true),
+        (None, "?", Effect::AskFirst, false, true),
+        (Some("allow"), "allow", Effect::AskFirst, false, false),
+        (None, "allow", Effect::AskFirst, false, false),
+        (Some("block"), "block", Effect::Allow, true, true),
+        (Some("ask_first"), "ask_first", Effect::Block, false, false),
+    ] {
+        let list = policies(&[policy("send", own, in_force, &["email"])], &[]);
+        let mut bench = Bench::opened(&row("a"), &list);
+        let case = format!("{own:?} {in_force} {effect:?}");
+        let offered = bench.setting("send").choices;
+        let choice = offered.iter().find(|choice| choice.effect == effect);
+        assert_eq!(
+            choice.map(|its| its.asks_the_person),
+            Some(says_so),
+            "{case}"
+        );
+        bench.sets("send", effect);
+        let saving = ChangeState::Saving {
+            asks_the_person: says_so,
+        };
+        assert_eq!(bench.state(), Some(saving), "{case}");
+        let call = bench.goes_out(&row("a"));
+        assert_eq!(call.may_ask_the_person, waits, "{case}");
+    }
+}
+
 #[test]
 fn a_setting_is_saved_when_the_list_shows_it() {
     let mut bench = opened();
@@ -30,7 +63,7 @@ fn a_setting_is_saved_when_the_list_shows_it() {
     let call = bench.goes_out(&row("a"));
     assert_eq!(call.operation, Operation::SetPolicy);
     assert_eq!((&call.computer, &*call.connection), (&key(0), "a"));
-    assert!(call.asks_the_person);
+    assert!(call.may_ask_the_person);
     assert_eq!(
         call.params,
         r#"{"connection_id":"a","action":"send","effect":"allow"}"#
@@ -285,7 +318,7 @@ fn a_row_that_goes_with_its_tighter_setting_was_saved() {
         let mut bench = Bench::opened(&row("a"), &policies(&[saved.clone(), read.clone()], &[]));
         bench.sets("send", Effect::AskFirst);
         let call = bench.goes_out(&row("a"));
-        assert!(!call.asks_the_person);
+        assert!(!call.may_ask_the_person);
         bench.does(Event::Ended(call.id, end));
         let mut list = policies(std::slice::from_ref(&read), &[]);
         if let Some(omitted) = omitted {
@@ -369,7 +402,7 @@ fn asking_for_access_is_switched_and_shown_as_the_computer_has_it() {
     let call = bench.goes_out(&its(true));
     assert_eq!(call.operation, Operation::AskForAccess);
     assert_eq!(call.params, r#"{"connection_id":"a","on":false}"#);
-    assert!(!call.asks_the_person);
+    assert!(!call.may_ask_the_person);
     bench.ends(
         &call,
         &json!({"connection_id": "a", "ask_for_access": false}),

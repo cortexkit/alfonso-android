@@ -9,6 +9,8 @@ use phone_approval::{
     ToTheVault, VaultName, VaultNews, VaultStage, Yes,
 };
 use phone_signed::{Pairing, PublicKey, Session};
+/// A file that `phone-signed` keeps.
+pub use phone_signed_fakes::sample as recorded;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
@@ -21,16 +23,6 @@ pub const HERE: &str = "fed-computer:11111111111111111111111111111111";
 pub const HOME: &str = "fed-computer:22222222222222222222222222222222";
 /// How this phone is paired with every computer.
 pub const PAIRING: &str = "11111111111111111111111111111111";
-
-/// A file that `phone-signed` keeps.
-pub fn recorded(path: &str) -> Value {
-    let path = format!(
-        "{}/../phone-signed/fixtures/{path}",
-        env!("CARGO_MANIFEST_DIR")
-    );
-    let text = std::fs::read(&path).unwrap_or_else(|error| panic!("{path}: {error}"));
-    serde_json::from_slice(&text).expect("a sample is JSON")
-}
 
 pub fn decode(text: &Value) -> Vec<u8> {
     let text = text.as_str().unwrap_or_else(|| panic!("no text: {text}"));

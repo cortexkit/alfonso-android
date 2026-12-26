@@ -340,12 +340,13 @@ impl Outbox {
         }
         let new_id = |held: &mut Held| {
             let wish = held.taken()?.open_wish()?;
-            wish.new_id.clone().filter(|_| wish.has_come_true)
+            let id = wish.new_id.clone().filter(|_| wish.has_come_true)?;
+            Some((id, wish.until.steady.saturating_sub(wish.until.given)))
         };
         let ids: Vec<_> = (self.held.iter_mut())
             .filter_map(|(id, held)| Some((id.clone(), new_id(held)?)))
             .collect();
-        for (id, mut new_id) in ids {
+        for (id, (mut new_id, pressed_at)) in ids {
             while self.held.contains_key(&new_id) || self.unreadable.contains_key(&new_id) {
                 new_id = new_id.next();
             }
@@ -354,6 +355,9 @@ impl Outbox {
             };
             let mut anew = live.clone();
             self.goes_to_the_end(&mut anew);
+            // The new send includes the time spent taking it back from the other device.
+            let now = self.turn.now;
+            anew.anchor_age(now, now.steady.saturating_sub(pressed_at));
             anew.first_id.get_or_insert_with(|| id.clone());
             let gone = Stand::Gone {
                 until: Ending::after(BARE_ID, self.turn.now),

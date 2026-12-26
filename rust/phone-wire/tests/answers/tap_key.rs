@@ -1,3 +1,4 @@
+use phone_signed_fakes::sample;
 use phone_wire::{
     ConsentKeyState, TAP_KEY_REGISTER, TAP_KEY_STATUS, TapKeyReason, TapKeyRefusal,
     read_consent_key, read_refused_key, tap_key,
@@ -5,12 +6,12 @@ use phone_wire::{
 use serde_json::json;
 
 use super::consent_key::decoded;
-use super::{bytes, json as read, sample};
+use super::{bytes, json as read};
 
 /// What an Android phone sends is written byte for byte as recorded, and every answer to any phone is understood.
 #[test]
 fn every_recorded_call_of_a_second_key_is_understood() {
-    let recorded = read(sample!("tap-key-v1/cases.json"));
+    let recorded = sample("tap-key-v1/cases.json");
     let (mut written, mut states, mut refusals) = (0, Vec::new(), Vec::new());
     let (mut reasons, mut incomplete) = (Vec::new(), Vec::new());
     for case in recorded["paired"].as_array().unwrap() {
@@ -105,7 +106,7 @@ fn every_recorded_call_of_a_second_key_is_understood() {
 /// drift apart.
 #[test]
 fn the_reasons_are_the_same_for_a_computers_own_app() {
-    let recorded = read(sample!("tap-key-v1/cases.json"));
+    let recorded = sample("tap-key-v1/cases.json");
     let mut reasons = Vec::new();
     for case in recorded["local"].as_array().unwrap() {
         if case["error"]["code"] == "fed_tap_key_refused" {

@@ -63,7 +63,7 @@ phone-run = { path = "../phone-run" }
 phone-secrets = { path = "../phone-secrets" }
 phone-setup = { path = "../phone-setup" }
 phone-shells = { path = "../phone-shells" }
-phone-signed = { path = "../phone-signed" }
+phone-signed.workspace = true
 phone-signins = { path = "../phone-signins" }
 phone-store = { path = "../phone-store" }
 phone-threads = { path = "../phone-threads" }

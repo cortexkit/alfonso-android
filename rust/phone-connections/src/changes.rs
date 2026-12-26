@@ -50,6 +50,8 @@ pub(crate) enum Wish {
     Set {
         action: Arc<str>,
         effect: Effect,
+        /// The Fonsos can do more with it than before. `None` if nobody can say it.
+        lifts: Option<bool>,
         /// The action couldn't run any more, and only its saved setting kept it in the list. A tighter one doesn't, so the row
         /// goes.
         may_leave: bool,
@@ -217,13 +219,18 @@ impl Wish {
     /// Whether the computer asks the person who is there before it does this: always when the Fonsos can do more afterwards.
     pub(crate) fn asks_the_person(&self) -> bool {
         match self {
-            Self::Set { effect, .. } => *effect == Effect::Allow,
+            Self::Set { lifts, .. } => *lifts == Some(true),
             Self::Add { rule, .. } => rule.effect == RuleEffect::Allow,
             Self::Approve(_) => true,
             Self::Switch { on, .. } => *on,
             // It only lets a Fonso ask. What it asks for is given by the person, with the sign-in.
             Self::AskForAccess(_) => false,
         }
+    }
+
+    /// Whether it can ask. The answer takes as long as the person does then, so the phone has to wait for it.
+    pub(crate) fn may_ask_the_person(&self) -> bool {
+        matches!(self, Self::Set { lifts: None, .. }) || self.asks_the_person()
     }
 
     pub(crate) fn operation(&self) -> Operation {
@@ -365,6 +372,7 @@ impl Wish {
                 action,
                 effect,
                 may_leave,
+                ..
             } => match list.of(action) {
                 Some(policy) => policy.setting == Setting::Own(*effect),
                 // That it isn't there any more proves nothing by itself: the service can have lost the action, too.

@@ -1,0 +1,18 @@
+[package]
+name = "phone-sealed"
+description = "A text that a person types and only one computer can open"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+base64 = "0.22"
+hpke = { version = "0.14.1", default-features = false, features = ["alloc", "chacha", "x25519"] }
+phone-approval = { path = "../phone-approval" }
+zeroize = "1.9"
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true

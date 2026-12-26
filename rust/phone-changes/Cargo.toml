@@ -14,6 +14,8 @@ serde_json = { workspace = true, features = ["raw_value"] }
 
 # In the random world the hires come from the real form.
 [dev-dependencies]
+# The computer that prepares and takes signed permissions, and the recorded cards.
+phone-signed-fakes.workspace = true
 phone-views = { path = "../phone-views" }
 
 [lints]

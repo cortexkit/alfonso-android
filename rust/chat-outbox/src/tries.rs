@@ -13,7 +13,7 @@ use crate::shown::{FileTrouble, Why};
 use crate::turn::{Ending, Turn};
 
 /// Sends the request. Whoever calls this knows that "it may have left" is on the storage.
-pub(crate) fn ask(id: &MessageId, live: &mut Live, door: &Door, turn: &mut Turn) {
+pub(crate) fn ask(id: &MessageId, live: &mut Live, door: &Door, wakes: bool, turn: &mut Turn) {
     let is_first = !live.is_in_doubt();
     let number = turn.request_number();
     live.trying = Trying::Asked {
@@ -21,7 +21,10 @@ pub(crate) fn ask(id: &MessageId, live: &mut Live, door: &Door, turn: &mut Turn)
         until: turn.after(ANSWER),
         is_first,
     };
-    let mut request = request::request(number, door, id, &live.to, &live.text, &live.files.given);
+    let prepared = live.prepared_age.take();
+    let age = (wakes && (!live.immediate || live.has_tried))
+        .then(|| prepared.unwrap_or_else(|| live.age(turn.now)));
+    let mut request = request::request(number, door, id, live, age);
     if !std::mem::replace(&mut live.has_tried, true) {
         request.first_try = Some(id.clone());
     }

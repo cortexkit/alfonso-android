@@ -43,7 +43,14 @@ impl OpenCard {
             } else {
                 card.map(|_| self.who())
             },
-            what: terms.map(|terms| terms.what.clone()),
+            what: terms.map(|terms| match self.field_shown() {
+                None => terms.what.clone(),
+                Some(field) => {
+                    let mut what = terms.what.clone();
+                    std::sync::Arc::make_mut(&mut what).field = Some(field);
+                    what
+                }
+            }),
             end: (self.held.as_ref().filter(|_| open.is_some()))
                 .map_or(End::Never, |held| self.end_of_all(held.end)),
             continue_until: (self.held.as_ref().filter(|_| open.is_some()))
@@ -55,8 +62,8 @@ impl OpenCard {
             programs: card.and_then(|card| self.programs(card)),
             options: open.map_or_else(Vec::new, |_| self.offers()),
             only_decline: open
-                .filter(|_| !is_signed)
-                .and_then(|card| self.only_decline(card)),
+                .and_then(|card| self.only_decline(card))
+                .filter(|why| !is_signed || *why == crate::OnlyDecline::Input),
             signed: self.signed_page(open.is_some()),
             line: if self.is_refused {
                 Some(Line::PhoneNotAccepted)

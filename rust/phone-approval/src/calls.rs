@@ -17,7 +17,7 @@ use crate::text::Challenge;
 /// A feature is added here only when its page is built. From the second group on they are the approvals that are answered with a
 /// signature. **Their yes needs the loop, too:** as long as the caller never says [`Event::Signing`](crate::Event::Signing),
 /// such a card shows its facts, "Preparing" and only the no.
-pub const CLIENT_FEATURES: [&str; 24] = [
+pub const CLIENT_FEATURES: [&str; 23] = [
     "option-group",
     "sandbox-escape-approval",
     "sandbox-escape-always",
@@ -43,8 +43,6 @@ pub const CLIENT_FEATURES: [&str; 24] = [
     // Saved keys, `sudo` and SSH. Without the second one no new computer shows any of them.
     "secret-use-approval",
     "secret-use-envelope",
-    // An hour that begins with the yes. A card that offers one can only be declined by an app that doesn't know it.
-    "secret-hour",
     // Automations that ask for something to sign.
     "flow-install-grants",
     "flow-install-entry-statements",
@@ -112,6 +110,7 @@ pub(crate) struct Beside {
     /// The members that a signature adds. Beside one there's never `userPresence`: the signature itself says that it was the
     /// person.
     pub signature: Option<Map<String, Value>>,
+    pub sealed: Option<(u64, String, crate::Sealed)>,
 }
 
 pub(crate) fn answer(computer: &str, id: &str, option: &str, beside: Beside) -> Call {
@@ -128,6 +127,13 @@ pub(crate) fn answer(computer: &str, id: &str, option: &str, beside: Beside) -> 
     }
     if let Some(challenge) = beside.challenge {
         params.insert("previewChallenge".into(), challenge.into_text().into());
+    }
+    if let Some((round, id, sealed)) = beside.sealed {
+        params.insert("expectedRound".into(), round.into());
+        params.insert(
+            "inputs".into(),
+            json!([{"id": id, "enc": sealed.enc, "ciphertext": sealed.ciphertext}]),
+        );
     }
     if let Some(signature) = beside.signature {
         params.extend(signature);

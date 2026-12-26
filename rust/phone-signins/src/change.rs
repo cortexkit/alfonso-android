@@ -218,7 +218,7 @@ impl Change {
 
     /// Whether the row, as it was on the screen, offers this at all.
     pub(crate) fn fits(&self, row: &Held) -> bool {
-        if row.copy.is_some() {
+        if row.copy.is_some() || row.moving.is_some() {
             return false;
         }
         match self {

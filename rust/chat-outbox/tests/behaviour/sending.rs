@@ -110,6 +110,37 @@ fn a_repeat_has_the_same_id_words_and_mode() {
 }
 
 #[test]
+fn a_queued_message_age_uses_the_steady_clock_and_is_kept_in_the_usual_write() {
+    let mut app = App::at_studio();
+    let wakes = || Event::WakesSleeping(ComputerId::new("studio"), true);
+    let params =
+        |request: &chat_outbox::Request| serde_json::from_str::<Value>(&request.params).unwrap();
+    app.is_away("studio");
+    app.writes_to_mila("m1");
+    assert_eq!(app.writes, 1);
+    // The device slept during the wait; the person also turned its wall clock forward.
+    app.now.steady += 10 * SECOND;
+    app.now.real += 2 * HOUR;
+    app.does(wakes());
+    let before = app.writes;
+    let first = sent(&app.is_here("studio"));
+    assert_eq!(params(&first)["ageMs"], 10 * SECOND);
+    assert_eq!(app.writes, before + 1);
+    assert_eq!(app.loses_the_answer(&first), []);
+    app.now.real -= HOUR;
+    let second = sent(&app.waits(5 * SECOND));
+    assert_eq!(id_in(&second), id_in(&first));
+    let second_age = params(&second)["ageMs"].as_i64().unwrap();
+    assert!(second_age > 10 * SECOND && second_age <= 15 * SECOND);
+    // The durable checkpoint and wall fallback preserve the age when steady time starts at zero again.
+    app.starts_again(SECOND);
+    app.does(wakes());
+    let third = sent(&app.is_here("studio"));
+    assert_eq!(id_in(&third), id_in(&first));
+    assert!(params(&third)["ageMs"].as_i64().unwrap() >= second_age);
+}
+
+#[test]
 fn an_ordinary_message_costs_one_write_before_it_goes_and_one_after() {
     let mut app = App::at_studio();
     let request = app.sends("m1");

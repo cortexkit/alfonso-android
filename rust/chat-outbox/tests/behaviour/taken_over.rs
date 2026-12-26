@@ -150,6 +150,25 @@ fn it_goes_again_as_a_message_of_this_device_when_its_entry_is_gone() {
     );
 }
 
+#[test]
+fn the_age_of_a_new_send_counts_the_wait_to_take_back_the_message() {
+    let mut app = App::at_studio();
+    app.does(Event::WakesSleeping(
+        chat_outbox::ComputerId::new("studio"),
+        true,
+    ));
+    let take_back = app.asks_for_it(Some("n1"));
+    app.passes(3 * SECOND);
+    let actions = app.answers(&take_back, &gone());
+    let [Action::Send(request), reply] = &actions[..] else {
+        panic!("{actions:?}");
+    };
+    assert_eq!(*reply, sent_again(done("n1")));
+    let params: Value = serde_json::from_str(&request.params).unwrap();
+    assert_eq!(params["clientMessageId"], "n1");
+    assert_eq!(params["ageMs"], 3 * SECOND);
+}
+
 /// Whatever comes first settles it, the answer or the list.
 #[test]
 fn the_list_settles_it_too() {

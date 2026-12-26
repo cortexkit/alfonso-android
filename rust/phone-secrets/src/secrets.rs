@@ -6,7 +6,7 @@ use std::{
     sync::Arc,
 };
 
-use phone_merge::{ComputerKey, Millis};
+use phone_merge::{AccountMembers, ComputerKey, Millis};
 use phone_wire::{
     operations::{Kind, kind_of},
     services::CLAUSTRUM,
@@ -144,6 +144,7 @@ pub(crate) enum Sheet {
 /// There's one for the whole life of the app. See the [crate](crate) for how it's used.
 #[derive(Debug, Default)]
 pub struct Secrets {
+    pub(crate) account_members: AccountMembers,
     pub(crate) lanes: Vec<Lane>,
     /// The vault that the page lives from.
     pub(crate) vault: Option<ComputerKey>,
@@ -181,6 +182,10 @@ struct Memory {
 const FORMAT: u32 = 1;
 
 impl Secrets {
+    /// Names for computers that no current pairing can name.
+    pub fn set_account_members(&mut self, members: AccountMembers) {
+        self.account_members = members;
+    }
     /// One without computers.
     pub fn new() -> Self {
         Self::default()

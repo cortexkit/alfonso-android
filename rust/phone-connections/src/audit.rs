@@ -35,6 +35,7 @@ pub(crate) struct Use {
     pub rule: Option<Arc<str>>,
     pub verdict: Verdict,
     pub code: Option<Arc<str>>,
+    pub reason: Option<TheirWords>,
     pub ending: Ending,
 }
 
@@ -52,6 +53,8 @@ impl Use {
             Some("target_denied") => RefusedBecause::Rule,
             Some("policy_blocked") => RefusedBecause::Setting,
             Some("consent_denied") => RefusedBecause::Person,
+            Some("consent_expired") => RefusedBecause::ConsentExpired,
+            Some("consent_withdrawn") => RefusedBecause::ConsentWithdrawn,
             _ => RefusedBecause::Other,
         })
     }
@@ -105,6 +108,14 @@ fn one_use(raw: &RawValue) -> Option<Use> {
         Some("refused") => Verdict::Refused,
         _ => Verdict::Unknown,
     };
+    let code = row.id("reason_code");
+    let reason = (verdict == Verdict::Refused
+        && matches!(
+            code.as_deref(),
+            Some("consent_expired" | "consent_withdrawn")
+        ))
+    .then(|| TheirWords::of(&row.text("reason")?, limits::NAME))
+    .flatten();
     Some(Use {
         id: UseId(row.number("journal_id")?),
         at: millis(&row, "ts")?,
@@ -119,7 +130,8 @@ fn one_use(raw: &RawValue) -> Option<Use> {
         targets: row.list("targets")?.into_iter().map(reach).collect(),
         rule: row.id("rule_id"),
         verdict,
-        code: row.id("reason_code"),
+        code,
+        reason,
         ending: match row.get("outcome_code") {
             Member::Absent | Member::Null => Ending::NotRecorded,
             _ => match row.text("outcome_code").as_deref() {

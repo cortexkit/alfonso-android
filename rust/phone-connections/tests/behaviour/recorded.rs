@@ -251,9 +251,16 @@ fn changed(exchange: &Value) -> Option<String> {
             let action = word("action");
             // An action that is switched off can only be narrowed. The sample shows what happens to somebody who tries.
             let its = row(connection);
-            let list = policies(&[policy(&action, None, "ask_first", &[])], &[]);
+            let effect = word("effect");
+            // Nobody taps what is set already. So "Ask first" was tapped where the action was blocked.
+            let before = if effect == "ask_first" {
+                "block"
+            } else {
+                "ask_first"
+            };
+            let list = policies(&[policy(&action, Some(before), before, &[])], &[]);
             let mut bench = Bench::opened(&its, &list);
-            let effect = match &*word("effect") {
+            let effect = match &*effect {
                 "allow" => Effect::Allow,
                 "block" => Effect::Block,
                 _ => Effect::AskFirst,
@@ -363,7 +370,7 @@ fn changed(exchange: &Value) -> Option<String> {
     );
     // Where the recording has a check of the person, the phone knew that there would be one.
     if exchange.get("check").is_some() {
-        assert!(call.asks_the_person);
+        assert!(call.may_ask_the_person);
     }
     let reply = &exchange["reply"];
     // Some samples have the bare answer, without the frame around it.

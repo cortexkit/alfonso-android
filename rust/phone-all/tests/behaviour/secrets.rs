@@ -305,17 +305,29 @@ struct Secret {
     /// The members of its row that say what it is and where it's used.
     used: Value,
     grants: Vec<Grant>,
-    /// It's kept on this computer only, since this moment. The others hear of it a while later.
+    /// It's kept on this computer only, since this moment. The others hear of it a while later. A password for sudo is kept so from
+    /// the beginning, and no other computer ever has it.
     kept: Option<(usize, Millis)>,
 }
 
 impl Secret {
     fn is_at(&self, at: usize, now: Millis) -> bool {
-        (self.kept).is_none_or(|(on, since)| on == at || since + HEARS > now)
+        (self.kept).is_none_or(|(on, since)| on == at || (!self.is_local() && since + HEARS > now))
     }
 
     fn is_only_at(&self, at: usize) -> bool {
         self.kept.is_some_and(|(on, _)| on == at)
+    }
+
+    /// It belongs to one computer by its kind.
+    fn is_local(&self) -> bool {
+        self.used["kind"] == "local_program"
+    }
+
+    /// The person has decided that it's kept there only, so its row says so. A row of a local one doesn't, because there was nothing to
+    /// decide. It names its versions, and a delete names them, too: the vaults keep a copy of it for each other.
+    fn is_said_to_be_only_at(&self, at: usize) -> bool {
+        !self.is_local() && self.is_only_at(at)
     }
 }
 
@@ -562,7 +574,7 @@ impl Computers {
             let version = json!({"item_id": format!("{:032x}", secret.incarnation), "version": 1});
             row["sync"] = json!({ "items": [version] });
         }
-        if secret.is_only_at(at) {
+        if secret.is_said_to_be_only_at(at) {
             row["this_computer_only"] = true.into();
             row.as_object_mut().expect("an object").remove("sync");
         }
@@ -697,7 +709,7 @@ impl Computers {
         // The members have to stand in the order of their names, because the statement is signed as it is.
         let statement = match self
             .home
-            .or(secret.kept.map(|(on, _)| on).filter(|on| *on == at))
+            .or(Some(at).filter(|at| secret.is_said_to_be_only_at(*at)))
         {
             Some(_) => json!({
                 "member_id": vault_of(computer), "request_expires_at_ms": until, "request_id": id, "secret": its,
@@ -819,6 +831,10 @@ impl Computers {
             _ => "a password for sudo was saved",
         });
         let incarnation = self.is_saved(name, used);
+        let at = (place(computer), self.now);
+        if let Some(secret) = self.secrets.last_mut().filter(|its| its.is_local()) {
+            secret.kept = Some(at);
+        }
         let mut stored = STORED.clone();
         stored["incarnation"] = format!("{incarnation:032x}").into();
         Said::Body(stored.to_string().into())
@@ -1351,7 +1367,7 @@ impl Computers {
             return Err(format!("it shows {found:?} and not {names:?}"));
         }
         for (secret, card) in expected.iter().zip(cards) {
-            if card.only_on.is_some() != secret.is_only_at(at) {
+            if card.only_on.is_some() != secret.is_said_to_be_only_at(at) {
                 return Err(format!("{card:?} is kept somewhere else than {secret:?}"));
             }
             let kind = match secret.used["kind"].as_str() {
@@ -1397,7 +1413,7 @@ impl Computers {
         Ok(())
     }
 
-    /// A card from the list of another computer has what that one has said last, and only what is kept there.
+    /// A card from the list of another computer has what that one has said last, and only what no other computer has.
     fn is_right_beside(&self, card: &Card) -> Result<(), String> {
         let at = place(&card.key.vault);
         let served = self.served.get(&card.key.vault);
@@ -1411,7 +1427,8 @@ impl Computers {
             };
         };
         let on = card.only_on.as_ref().map(|on| &on.key);
-        if on != Some(&card.key.vault) || !card.others.is_empty() {
+        let is_said = secret.is_said_to_be_only_at(at);
+        if on != is_said.then_some(&card.key.vault) || !card.others.is_empty() {
             return Err(format!("{card:?} isn't {secret:?}"));
         }
         self.reached.is("a card of another computer was right");

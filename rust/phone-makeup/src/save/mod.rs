@@ -88,9 +88,26 @@ pub(crate) enum Step {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum OffScope {
     Here,
-    /// The fleet identifiers must come from a fresh read before a revoke leaves.
+    /// The access list hasn't given the fleet identifiers, so read them before revoking.
     Shared,
     All(String),
+}
+
+impl OffScope {
+    pub(crate) fn all_computers(permission: &str, fleet: &crate::facts::PluginFleet) -> Self {
+        Self::All(
+            json!({
+                "scope": "all_computers",
+                "targets": [{
+                    "module": PLEXUS,
+                    "id": permission,
+                    "grant_id": &fleet.grant_id,
+                    "row_key": &fleet.row_key,
+                }],
+            })
+            .to_string(),
+        )
+    }
 }
 
 /// Signed permissions on their way to Approvals.

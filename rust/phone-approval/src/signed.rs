@@ -9,7 +9,7 @@ use phone_signed::{Choice, Facts, NothingOn, OnlyNo, Timing};
 use phone_wire::VaultCode;
 
 use crate::changes::ChangeRow;
-use crate::page::{CardText, DryRun, Fact, Labeled, Source};
+use crate::page::{CardText, Comparison, DryRun, Fact, Labeled, Source};
 use crate::vault::LeftOut;
 
 /// What a card says and offers whose yes is a signature.
@@ -49,8 +49,14 @@ pub struct SaysItself {
     pub title: Option<CardText>,
     /// What it does.
     pub explanation: Option<Labeled>,
-    /// What is new.
+    /// The author's account of what is new. It isn't here beside a [`comparison`](Self::comparison), which says the same more exactly.
     pub changes: Option<Labeled>,
+    /// What is odd about it, each in a sentence of the service.
+    pub warnings: Vec<CardText>,
+    /// "What changed": the version that the person has allowed, beside this one.
+    pub comparison: Option<Comparison>,
+    /// "What it can do".
+    pub capabilities: Vec<Fact>,
     /// What it would show or send.
     pub preview: Option<Labeled>,
     /// Its program.

@@ -50,6 +50,22 @@ pub(crate) struct Policy {
     pub in_force: Option<Effect>,
 }
 
+impl Policy {
+    /// Whether the Fonsos can do more with this setting than with today's. "Ask first" is more than "Block", too. `None` if nobody can
+    /// say it: without a word of its own, "Other actions" leaves each action to the service.
+    pub(crate) fn is_lifted_by(&self, effect: Effect) -> Option<bool> {
+        let today = match self.setting {
+            Setting::Own(own) => Some(own),
+            Setting::Inherited | Setting::Unknown => self.in_force,
+        };
+        match effect {
+            Effect::Allow => Some(true),
+            Effect::AskFirst => today.map(|today| today == Effect::Block),
+            Effect::Block => Some(false),
+        }
+    }
+}
+
 /// The setting of the action itself.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub(crate) enum Setting {

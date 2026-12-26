@@ -1025,13 +1025,14 @@ impl Truth {
         let row = |action: &&str| {
             let own = self.own(action);
             let default = samples.policy(action)["default"].as_str();
-            let choices = EFFECTS.map(|its| json!([its, own == Some(its), its == "allow"]));
             let (name, now, from) = match (*action, own, self.own("*")) {
                 ("*", own, _) => ("the others", own.unwrap_or("default"), "itself"),
                 (_, Some(own), _) => (samples.title(action), own, "itself"),
                 (_, None, Some(others)) => (samples.title(action), others, "the others"),
                 (_, None, None) => (samples.title(action), default.expect("a word"), "default"),
             };
+            let lifts = |its| its == "allow" || (its == "ask_first" && now == "block");
+            let choices = EFFECTS.map(|its| json!([its, own == Some(its), lifts(its)]));
             json!({
                 "action": action, "name": name, "now": now, "from": from, "mail": false, "choices": choices,
                 "changing": false,
@@ -1479,6 +1480,95 @@ fn a_tap_leaves_also_when_the_page_is_closed_behind_it() {
     // Nothing is read behind its end, because nobody looks.
     let end = TapEnd::Done(br#"{"outcome":"set"}"#.to_vec());
     assert_eq!(phone.hears(Event::Tapped(tap.number, end)), []);
+}
+
+#[test]
+fn a_policy_that_loosens_a_block_is_still_saving_when_the_answer_comes_at_280_seconds() {
+    use phone_connections::ChangeState;
+
+    // Without a setting nobody can say whether it loosens one. Then the phone waits as long, and the page doesn't claim that the
+    // computer asks.
+    for (action, setting, effect, asks, is_certain) in [
+        ("send", Some("block"), Effect::AskFirst, true, true),
+        ("*", Some("block"), Effect::AskFirst, true, true),
+        ("send", None, Effect::AskFirst, true, false),
+        ("send", Some("allow"), Effect::AskFirst, false, false),
+    ] {
+        let (mut phone, orders) = opened(studio());
+        let mut state = truth();
+        let parts = phone.has_the_list(asked(&orders, OVERVIEW), &state);
+        let mut policies = state.policies(&Samples::new());
+        let policy = policies["policies"]
+            .as_array_mut()
+            .unwrap()
+            .iter_mut()
+            .find(|row| row["action"] == action)
+            .unwrap();
+        policy["in_force"] = json!(setting);
+        policy["setting"] = json!(setting);
+        phone.answers(asked(&parts, "policies.list"), &policies);
+        let row = phone
+            .settings()
+            .iter()
+            .find(|row| row.action.as_deref() == Some(action))
+            .unwrap();
+        let orders = phone.hears(Event::Input(
+            PAGE,
+            OnConnections::Set {
+                action: action.into(),
+                stamp: row.stamp,
+                effect,
+            },
+        ));
+        let orders = phone.has_the_list(asked(&orders, OVERVIEW), &state);
+        let [Order::Tap(tap)] = &orders[..] else {
+            panic!("{orders:?}");
+        };
+        let Change::Call { call, check, .. } = &tap.change else {
+            panic!("{tap:?}");
+        };
+        assert_eq!(call.operation, "policies.set");
+        assert_eq!(*check, asks.then_some(LONGEST_CHECK));
+        if asks {
+            phone.now = later(280_000);
+            assert!(check.unwrap() > 280_000);
+            phone.hears(Event::Wakes);
+            let saving = &phone
+                .page()
+                .one
+                .as_ref()
+                .unwrap()
+                .change
+                .as_ref()
+                .unwrap()
+                .state;
+            assert_eq!(
+                saving,
+                &ChangeState::Saving {
+                    asks_the_person: is_certain
+                }
+            );
+            state.settings.insert(action, "ask_first");
+            let orders = phone.hears(Event::Tapped(
+                tap.number,
+                TapEnd::Done(br#"{"outcome":"set"}"#.to_vec()),
+            ));
+            phone.answers(
+                asked(&orders, "policies.list"),
+                &state.policies(&Samples::new()),
+            );
+            let saved = &phone
+                .page()
+                .one
+                .as_ref()
+                .unwrap()
+                .change
+                .as_ref()
+                .unwrap()
+                .state;
+            assert_eq!(saved, &ChangeState::Saved);
+        }
+    }
 }
 
 /// Another sign-in stands under the id by now, so it's a setting for somebody else's mail.

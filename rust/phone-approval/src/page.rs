@@ -380,7 +380,7 @@ pub enum OnlyDecline {
     NotReadable,
     /// There are characters in it that can't be seen, so it may be something else than it looks like.
     HiddenCharacters,
-    /// Something would have to be typed in.
+    /// The card asks for a form this version doesn't understand.
     Input,
     /// The card has no way to say no, so it isn't what it should be.
     NoDecline,
@@ -452,14 +452,22 @@ pub struct What {
     pub facts: Vec<Fact>,
     /// The author's account of what it does.
     pub explanation: Option<Labeled>,
-    /// The author's account of what is new.
+    /// The author's account of what is new. It isn't here beside a [`comparison`](Self::comparison), which says the same more exactly.
     pub changes: Option<Labeled>,
+    /// What is odd about it, each in a sentence of the service. They stand right below the question.
+    pub warnings: Vec<CardText>,
+    /// "What changed": what an automation could do until now, and what it can do with its new version.
+    pub comparison: Option<Comparison>,
+    /// "What it can do": when it runs, what it reads, whom it writes to.
+    pub capabilities: Vec<Fact>,
     /// For example the page that would be read.
     pub preview: Option<Labeled>,
     /// The program that would be installed.
     pub source: Option<Source>,
     /// What a trial has shown.
     pub dry_run: Option<DryRun>,
+    /// The sealed field of an open card. It never contains what the person typed.
+    pub field: Option<Field>,
     /// The computer has a button beside this card with which somebody signs in at a service again. "Sign in on studio". It's no
     /// answer to the card, and this page has no such button.
     pub has_sign_in: bool,
@@ -479,12 +487,43 @@ impl What {
             facts: Vec::new(),
             explanation: None,
             changes: None,
+            warnings: Vec::new(),
+            comparison: None,
+            capabilities: Vec::new(),
             preview: None,
             source: None,
             dry_run: None,
+            field: None,
             has_sign_in: false,
         }
     }
+}
+
+/// What the page can say about a field for a secret.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Field {
+    /// Which text belongs to this editor. A different version means the old text must be emptied.
+    pub version: Version,
+    /// The card's label.
+    pub label: CardText,
+    /// The maximum UTF-8 byte count.
+    pub max_bytes: usize,
+    /// Whether a value would fit.
+    pub state: FieldState,
+    /// The editor must empty its text if it still has any. When open again, ask the person to type it anew.
+    pub cleared: bool,
+}
+
+/// The only information about the editor's value that the page needs.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum FieldState {
+    /// Nothing has been typed.
+    #[default]
+    Empty,
+    /// The value fits in the field.
+    Ready,
+    /// The value has more UTF-8 bytes than the field takes.
+    TooLong,
 }
 
 /// The sort of a request.
@@ -498,7 +537,8 @@ pub enum Kind {
     MacosPermission,
     /// A command wants to run outside the sandbox. "Runs outside the sandbox, with full access to your logins and files."
     SandboxEscape,
-    /// An automation is to be installed. It can be an ordinary card or a signed one.
+    /// An automation is to be installed, or a form of one from which Fonsos then make their own. It can be an ordinary card or a signed
+    /// one.
     Install,
     /// A permission is to be given, with a signature.
     Permission,
@@ -532,7 +572,8 @@ impl From<String> for Kind {
             "tool_permission" => Self::ToolPermission,
             "macos_permission" => Self::MacosPermission,
             "sandbox_escape" => Self::SandboxEscape,
-            "flow_install" => Self::Install,
+            // An automation, or a form of one that several Fonsos then use.
+            "flow_install" | "package" => Self::Install,
             "grant" => Self::Permission,
             "config_plan" => Self::Settings,
             "secret_use" => Self::SecretUse,
@@ -569,6 +610,8 @@ pub struct Command {
     pub keeps_running: bool,
     /// "Fonso's words": why it's needed.
     pub reason: CardText,
+    /// The service's own sentence right below the command, for one of which it couldn't read every part.
+    pub note: Option<CardText>,
 }
 
 /// What a tool wants to do.
@@ -598,6 +641,44 @@ pub struct Labeled {
     pub label: CardText,
     /// The text.
     pub text: CardText,
+}
+
+/// An automation beside the version that the person has allowed. All words in it are the service's own.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Comparison {
+    /// With what it's compared, for "Everything else is the same as version 2, which you approved."
+    pub against: CardText,
+    /// The author's account of what is new.
+    pub note: Option<CardText>,
+    /// What is different, one thing each.
+    pub rows: Vec<Difference>,
+}
+
+/// One thing that is different in a new version.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Difference {
+    /// What it's about, such as "Runs".
+    pub label: CardText,
+    /// What was, and what is.
+    pub change: Change,
+}
+
+/// What was, and what is.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Change {
+    /// It's another one now.
+    Changed {
+        /// What it was, if the service says it.
+        before: Option<CardText>,
+        /// What it is.
+        after: CardText,
+    },
+    /// It's new.
+    Added(CardText),
+    /// It's gone.
+    Removed(CardText),
+    /// A word for a change that this version doesn't know. The texts stand there as they are, one after the other.
+    Other(Vec<CardText>),
 }
 
 /// The text of a program.

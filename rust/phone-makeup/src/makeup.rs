@@ -1423,14 +1423,17 @@ impl Makeup {
             signed: None,
         }));
         steps.extend(switched.iter().filter(|wish| !wish.on).filter_map(|wish| {
+            let permission = wish.row.permission.clone()?;
             Some(Step::PluginOff {
                 package: wish.row.package.clone(),
-                permission: wish.row.permission.clone()?,
-                scope: if wish.row.is_shared {
+                scope: if let Some(fleet) = &wish.row.fleet {
+                    OffScope::all_computers(&permission, fleet)
+                } else if wish.row.is_shared {
                     OffScope::Shared
                 } else {
                     OffScope::Here
                 },
+                permission,
             })
         }));
 

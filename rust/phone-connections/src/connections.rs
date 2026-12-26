@@ -250,8 +250,8 @@ pub struct Call {
     pub connection: Arc<str>,
     /// The parameters, as JSON.
     pub params: String,
-    /// The computer asks the person who is there before it does this, so the answer can take 300 seconds.
-    pub asks_the_person: bool,
+    /// The computer can ask the person who is there before it does this, so the answer can take 300 seconds.
+    pub may_ask_the_person: bool,
 }
 
 /// Why the last reading has brought nothing.
@@ -1186,7 +1186,7 @@ impl Connections {
                     operation: change.wish.operation(),
                     connection: key.id.clone(),
                     params: change.wish.params(&key.id),
-                    asks_the_person: change.wish.asks_the_person(),
+                    may_ask_the_person: change.wish.may_ask_the_person(),
                 }));
             }
             // Nobody could say to whom it would go.
@@ -1341,6 +1341,7 @@ impl Connections {
         let wish = Wish::Set {
             action: policy.action.clone(),
             effect,
+            lifts: policy.is_lifted_by(effect),
             may_leave: !policy.is_available,
         };
         self.begins(wish);

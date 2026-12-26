@@ -74,6 +74,10 @@ fn every_recorded_list_shows_its_page() {
     let mut pages = String::new();
     let mut seen = std::collections::BTreeSet::new();
     for (_, file) in files().iter().filter(|(_, file)| file.ends_with(".json")) {
+        if file == "secret-list-other-computers-v1/samples.json" {
+            // These replies replace incarnations with placeholders; the focused test supplies real-shaped ids.
+            continue;
+        }
         let mut found = Vec::new();
         lists(&sample(file), "", &mut found);
         for (path, list) in found {
@@ -96,6 +100,126 @@ fn every_recorded_list_shows_its_page() {
     }
     let expected = fs::read_to_string(&path).unwrap_or_default();
     assert!(pages == expected, "a page is another one than in pages.txt");
+}
+
+#[test]
+fn vault_next_passwords_from_another_computer_are_replaced_by_its_own_list() {
+    let vectors = sample("secret-list-other-computers-v1/samples.json");
+    let from = "fed-computer:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+    let owner = "fed-computer:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+    for mode in [
+        "before_the_switch_to_fleet_permissions",
+        "fleet_permissions",
+    ] {
+        let mut reply = vectors["replies"][mode].clone();
+        reply["secrets"][0]["incarnation"] = incarnation(1).into();
+        // A bad entry or group doesn't cost the password after it.
+        let groups = reply["programs_elsewhere"].as_array_mut().unwrap();
+        groups[0]["secrets"]
+            .as_array_mut()
+            .unwrap()
+            .insert(0, json!({"kind": 3}));
+        groups.insert(0, json!({"computer": 3}));
+        reply["other_computers"] = json!([{
+            "computer": owner, "secrets": [{"name": "sudo", "fleet_grants": [grant('b', "live")]}],
+        }]);
+        for owner_has_password in [false, true] {
+            let mut first = computer(0);
+            first.vault = from.into();
+            let mut second = computer(1);
+            second.vault = owner.into();
+            let mut all = Secrets::new();
+            all.set_computers(vec![first.clone()], NOW);
+            all.set_account_members([(owner.into(), "Account name".into())].into());
+            all.session(&first.key, true, NOW);
+            all.open(NOW);
+            let home = only_call(&all.orders(), "secret.home");
+            ends(&mut all, &home, &shared_home());
+            has_list(&mut all, &answer(reply.clone()));
+            let page = shown(&all);
+            assert_eq!(page.unreadable, 2);
+            assert_eq!(page.cards[0].key.name.as_ref(), "sudo");
+            assert!(page.cards[0].others.is_empty());
+            assert_eq!(page.programs_elsewhere.len(), 1);
+            let other = &page.programs_elsewhere[0];
+            assert_eq!(other.name.as_ref(), "sudo");
+            assert_eq!(other.computer.id.as_ref(), owner);
+            assert_eq!(other.computer.paired, None);
+            assert_eq!(other.computer.name.as_deref(), Some("Account name"));
+            assert_eq!(
+                other.targets,
+                [Program::Sudo {
+                    user: "root".into()
+                }]
+            );
+            all.set_computers(vec![first, second.clone()], NOW);
+            let page = shown(&all);
+            assert_eq!(
+                page.programs_elsewhere[0].computer.paired,
+                Some(second.key.clone())
+            );
+            assert_eq!(
+                page.programs_elsewhere[0].computer.name.as_deref(),
+                Some("travel")
+            );
+
+            all.session(&second.key, true, NOW);
+            for call in calls(&all.orders(), "secret.home") {
+                ends(&mut all, &call, &shared_home());
+            }
+            let orders = all.orders();
+            for call in calls(&orders, "secret.list") {
+                let body = if call.computer == second.key {
+                    let mut own = reply.clone();
+                    own.as_object_mut().unwrap().remove("programs_elsewhere");
+                    own.as_object_mut().unwrap().remove("other_computers");
+                    own["secrets"][0]["state"] = "unusable".into();
+                    own["secrets"][0]["unusable_reason"] = "other_computer".into();
+                    if !owner_has_password {
+                        own["secrets"] = json!([]);
+                    }
+                    own
+                } else {
+                    reply.clone()
+                };
+                ends(&mut all, &call, &answer(body));
+            }
+            let page = shown(&all);
+            assert!(page.programs_elsewhere.is_empty());
+            assert_eq!(page.cards.len(), if owner_has_password { 2 } else { 1 });
+            if owner_has_password {
+                assert_eq!(page.cards[1].key.vault, second.key);
+                assert_eq!(page.cards[1].broken, Some(Broken::OtherComputer));
+                assert!(page.cards[1].here.is_empty() && page.cards[1].others.is_empty());
+            }
+        }
+    }
+}
+
+#[test]
+fn vault_next_fleet_grants_say_when_the_permission_covers_signing_in() {
+    let vectors = sample("secret-sign-in-release-v1/samples.json");
+    for case in vectors.as_array().unwrap() {
+        let listed = case["steps"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|step| step["step"] == "listed")
+            .unwrap();
+        let login = with(
+            secret("review-login"),
+            json!({
+                "kind": "site_login", "origin": "https://x.test", "fleet_grants": listed["rows_of_the_login"],
+            }),
+        );
+        let all = opened(1, &list(&[login], &[]));
+        let login = card(&all, "review-login");
+        assert_eq!(login.here.len(), 1);
+        assert_eq!(
+            login.here[0].sign_in,
+            case["case"] != "older_permission_for_the_use_alone"
+        );
+    }
 }
 
 /// An address stands on a card as people write it, with its port wherever that isn't the usual one.

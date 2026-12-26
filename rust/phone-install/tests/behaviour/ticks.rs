@@ -1090,14 +1090,11 @@ fn a_promise_that_does_not_fit_takes_the_yes_away() {
 /// facts about its plugin. So its list for Fonsos is put beside the facts of another recorded plugin.
 #[test]
 fn the_recorded_ticks_go_as_they_went() {
-    let folder = "../phone-signed/fixtures/catalog-option-grants-v1";
     let recorded = |file: &str, case: &str| -> (Value, Value) {
-        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join(folder)
-            .join(file);
-        let all: Vec<Value> =
-            serde_json::from_slice(&std::fs::read(path).expect("a sample")).expect("JSON");
+        let all = phone_signed_fakes::sample(&format!("catalog-option-grants-v1/{file}"));
         let its = all
+            .as_array()
+            .expect("a list")
             .iter()
             .find(|its| its["case"] == case)
             .expect("this case");

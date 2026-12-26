@@ -1,8 +1,9 @@
 //! The cards and answers that the real service has recorded.
 
 use phone_approval::{
-    By, CardText, Command, End, Ending, Event, Fact, Fonso, Gone, Kind, Labeled, Offer,
-    OnlyDecline, Outcome, Page, Place, Silence, State, Target, Tool, What, Who, Without,
+    By, CardText, Change, Command, Difference, End, Ending, Event, Fact, Fonso, Gone, Kind,
+    Labeled, Offer, OnlyDecline, Outcome, Page, Place, Silence, State, Target, Tool, What, Who,
+    Without,
 };
 use serde_json::{Value, json};
 
@@ -81,9 +82,13 @@ fn what(kind: Kind, title: &str, prompt: &str) -> What {
         facts: Vec::new(),
         explanation: None,
         changes: None,
+        warnings: Vec::new(),
+        comparison: None,
+        capabilities: Vec::new(),
         preview: None,
         source: None,
         dry_run: None,
+        field: None,
         has_sign_in: false,
     }
 }
@@ -134,6 +139,193 @@ fn a_permission_that_a_fonso_has_passed_on() {
     assert_eq!(page, expected);
 }
 
+fn differs(label: &str, change: Change) -> Difference {
+    Difference {
+        label: text(label),
+        change,
+    }
+}
+
+/// What an automation can do, what its new version changes, and what is odd about it. Whoever allows it has read that.
+#[test]
+fn an_automation_says_what_it_can_do_and_what_has_changed() {
+    let served = |file: &str| {
+        let answer = sample(file);
+        let is_bare = answer.get("result").is_some();
+        let result = if is_bare {
+            &answer["result"]
+        } else {
+            &answer["reply"]["result"]
+        };
+        result.clone()
+    };
+    // A form from which several Fonsos make automations of their own. Its yes has another name than that of an automation.
+    let new = Phone::with(&served("flow-card-structure-v1/install-phone-get.json"));
+    let what = new.page().what.expect("it can be read");
+    assert_eq!(what.kind, Kind::Install);
+    let rows: Vec<&str> = (what.capabilities.iter())
+        .map(|row| row.label.0.as_str())
+        .collect();
+    assert_eq!(
+        rows,
+        [
+            "Runs",
+            "Can read",
+            "Can change",
+            "Wakes",
+            "Can be set up for"
+        ]
+    );
+    let last = what.capabilities.last().expect("five");
+    assert_eq!(last.value, text("synapse"));
+    assert!(what.comparison.is_none() && what.warnings.is_empty());
+    assert_eq!(new.offered(), ["allow", "deny"]);
+    assert!(new.approval.unknown().is_empty());
+
+    let update = Phone::with(&served("flow-card-structure-v1/update-phone-get.json"));
+    let what = update.page().what.expect("it can be read");
+    let odd = "synapse doesn't announce findings changes yet, so for now this flow runs only on its 6-hour timer.";
+    assert_eq!(what.warnings, [text(odd)]);
+    let comparison = what.comparison.as_ref().expect("a comparison");
+    assert_eq!(comparison.against, text("version 2, which you approved"));
+    assert!(comparison.note.is_some());
+    // The card says the same twice, for apps that don't know the comparison.
+    assert_eq!(what.changes, None);
+    let every = "Every 15 minutes";
+    let runs = "When the chosen module reports new findings, and every 6 hours";
+    let old = "Health findings of prefrontal, striatum, basal, synapse, broca and aft";
+    let expected = [
+        differs(
+            "Runs",
+            Change::Changed {
+                before: Some(text(every)),
+                after: text(runs),
+            },
+        ),
+        differs("Can read", Change::Removed(text(old))),
+        differs(
+            "Can read",
+            Change::Added(text("Health findings and events of the chosen module")),
+        ),
+        differs(
+            "Can be set up for",
+            Change::Changed {
+                before: Some(text("prefrontal, striatum, basal, synapse, broca, aft")),
+                after: text("synapse"),
+            },
+        ),
+        differs(
+            "Script",
+            Change::Changed {
+                before: None,
+                after: text("New version. Source shows it."),
+            },
+        ),
+    ];
+    assert_eq!(comparison.rows, expected);
+    assert_eq!(update.offered(), ["allow", "deny"]);
+
+    // As Automations files them for a Fonso's own ones.
+    for (name, can_do, differences, yes) in [
+        ("agent-new", 4, 0, "approve"),
+        ("agent-update-v2", 0, 2, "approve"),
+        ("package-register", 4, 0, "allow"),
+    ] {
+        let file = format!("basal-flow-install-cards-served-v1.2/{name}-phone-get.json");
+        let phone = Phone::with(&served(&file));
+        let what = phone.page().what.expect("it can be read");
+        assert_eq!(what.capabilities.len(), can_do, "{name}");
+        let rows = what.comparison.as_ref().map_or(0, |its| its.rows.len());
+        assert_eq!(rows, differences, "{name}");
+        assert!(what.source.is_some(), "{name}");
+        assert!(phone.offered().contains(&yes.to_owned()), "{name}");
+        assert_eq!(phone.approval.unknown(), <Vec<String>>::new(), "{name}");
+    }
+    // One that uses saved keys is allowed with a signature. What it says of itself stands apart from what is signed, and says the same.
+    let file = "basal-flow-install-cards-served-v1.2/flow-secrets-phone-get.json";
+    let page = Phone::with(&served(file)).page();
+    let signed = page.signed.expect("its yes is a signature");
+    let own = signed.says_itself.expect("an automation says what it does");
+    assert_eq!(own.capabilities.len(), 4);
+    assert!(own.comparison.is_none() && own.warnings.is_empty() && own.source.is_some());
+}
+
+/// A part of the comparison that can't be read could be the one that the person wouldn't have allowed.
+#[test]
+fn a_comparison_counts_as_a_whole() {
+    let update = sample("flow-card-structure-v1/update-phone-get.json")["result"].clone();
+    let with_row = |row: Value| {
+        with(update.clone(), |card| {
+            card["comparison"]["rows"][0] = row.clone()
+        })
+    };
+    for row in [
+        json!({"label": "Runs", "change": "changed", "before": "Every hour"}),
+        json!({"label": "Runs", "change": "added", "before": "Every hour", "after": "Every day"}),
+        json!({"label": "Runs", "change": "removed", "after": "Every day"}),
+        json!({"label": "Runs", "change": "moved"}),
+        json!({"change": "added", "after": "Every day"}),
+        json!({"label": "Runs", "change": "added", "after": null}),
+    ] {
+        let phone = Phone::with(&with_row(row.clone()));
+        let only_decline = phone.page().only_decline;
+        assert_eq!(only_decline, Some(OnlyDecline::NotReadable), "{row}");
+        assert_eq!(phone.offered(), ["deny"], "{row}");
+    }
+    // A new word for a change hides nothing: its texts stand there.
+    let row = json!({"label": "Runs", "change": "moved", "before": "At eight", "after": "At nine"});
+    let phone = Phone::with(&with_row(row));
+    let what = phone.page().what.expect("it can be read");
+    let rows = &what.comparison.as_ref().expect("a comparison").rows;
+    let both = Change::Other(vec![text("At eight"), text("At nine")]);
+    assert_eq!(rows[0], differs("Runs", both));
+    assert_eq!(phone.offered(), ["allow", "deny"]);
+
+    for (member, wrong) in [
+        ("warnings", json!("one text")),
+        ("comparison", json!({"against": "version 2"})),
+        ("comparison", json!({"rows": []})),
+        ("capabilities", json!({"rows": [{"label": "Runs"}]})),
+    ] {
+        let phone = Phone::with(&with(update.clone(), |card| card[member] = wrong.clone()));
+        let only_decline = phone.page().only_decline;
+        assert_eq!(
+            only_decline,
+            Some(OnlyDecline::NotReadable),
+            "{member} {wrong}"
+        );
+    }
+}
+
+/// Code Tools couldn't read every part of the command, and the card says so right below it.
+#[test]
+fn a_command_of_which_something_could_not_be_read() {
+    const NOTE: &str =
+        "AFT couldn't read every part of this command, so it may use files that aren't shown here.";
+    let card = sample("sandbox-escape-v1/partly-read.json")["phone-get"]["reply"]["result"].clone();
+    let phone = Phone::with(&card);
+    let what = phone.page().what.expect("it can be read");
+    let command = what.command.as_ref().expect("a command");
+    assert_eq!(command.note, Some(text(NOTE)));
+    assert!(phone.approval.unknown().is_empty());
+    assert_eq!(phone.offered(), ["run_once", "decline"]);
+
+    for wrong in [
+        json!(""),
+        json!(7),
+        json!(null),
+        json!("Two\nlines"),
+        json!("a".repeat(501)),
+    ] {
+        let phone = Phone::with(&with(card.clone(), |card| {
+            card["commandNote"] = wrong.clone();
+        }));
+        let only_decline = phone.page().only_decline;
+        assert_eq!(only_decline, Some(OnlyDecline::NotReadable), "{wrong}");
+        assert_eq!(phone.offered(), ["decline"], "{wrong}");
+    }
+}
+
 #[test]
 fn a_command_outside_the_sandbox() {
     let card = sample("sandbox-escape-v1/cases.json")["phone-get"]["reply"]["result"].clone();
@@ -159,6 +351,7 @@ fn a_command_outside_the_sandbox() {
             level: "standard".to_owned(),
             keeps_running: true,
             reason: text("Show the inventory report in the example folder."),
+            note: None,
         }),
         ..what(
             Kind::SandboxEscape,
@@ -489,8 +682,8 @@ fn what_is_offered() {
         (
             "consent-phone-v1/package-get-pending.json",
             "",
-            &["deny"],
-            Some(OnlyDecline::UnknownKind),
+            &["allow", "deny"],
+            None,
         ),
     ];
     for (path, pointer, options, only_decline) in rows {
@@ -626,7 +819,7 @@ fn a_card_that_is_no_longer_kept() {
 #[test]
 fn recorded_ways() {
     let media = "consent-requester-astrocyte-media-v1.3";
-    let ways = [
+    let mut ways = vec![
         (
             sample_card("answer-any-device-v1/phone-get-reply.json", ""),
             sample("answer-any-device-v1/phone-answer-request.json")["params"].clone(),
@@ -661,6 +854,29 @@ fn recorded_ways() {
             sample(&format!("{media}/rule-ask-phone-answer-reply.json")),
         ),
     ];
+    for (folder, get, answer) in [
+        (
+            "consent-requester-astrocyte-card-wait-v1",
+            "search-phone-get",
+            "search-answered-phone-answer",
+        ),
+        (
+            "consent-requester-engram-v1",
+            "phone-approval-phone-get",
+            "phone-approval-phone-answer",
+        ),
+        (
+            "consent-requester-prefrontal-v1",
+            "phone-approval-phone-get",
+            "phone-approval-phone-answer",
+        ),
+    ] {
+        ways.push((
+            sample_card(&format!("{folder}/{get}-reply.json"), ""),
+            sample(&format!("{folder}/{answer}-request.json"))["params"].clone(),
+            sample(&format!("{folder}/{answer}-reply.json")),
+        ));
+    }
     for (mut card, mut request, reply) in ways {
         // Without an end, so that the phone's clock has no say here.
         if card["kind"] == "sandbox_escape" {
@@ -911,6 +1127,92 @@ fn a_target_has_the_name_of_its_package() {
     assert_eq!(target(None), mail(Some("@example/plugin-mail")));
 }
 
+#[test]
+fn the_recorded_spending_request_names_the_amount_and_requires_presence() {
+    let sample = sample("budget-card-wait-v1/search-card.json");
+    let mut card = sample["filing"]["params"].clone();
+    // Spending Tracker records the filing and the card id, not a phone read of the card.
+    card["elicitationId"] = sample["reply"]["result"]["card_id"].clone();
+    card["state"] = json!("pending");
+    card["requirePresence"] = card["require_presence"].clone();
+    card["noAnswer"] = card["no_answer"].clone();
+    let mut phone = Phone::with(&card);
+    let page = phone.page();
+    let what = page.what.unwrap();
+    assert_eq!(what.prompt.as_ref().unwrap().0, card["prompt"]);
+    assert_eq!(
+        what.facts,
+        [
+            fact("Daily limit", "$1.00"),
+            fact("Spent today", "$0.00"),
+            fact("This needs about", "$2.00")
+        ]
+    );
+    assert_eq!(
+        page.silence,
+        phone_approval::Silence::Words(text("The spend stays blocked while it exceeds the limit."))
+    );
+    assert!(check_of(&phone.taps("allow_once")).is_some());
+}
+
+#[test]
+fn recorded_config_plan_replies_show_the_recorded_end() {
+    for (name, choice) in [
+        ("local-approve", "approve"),
+        ("local-decline", "decline"),
+        ("paired-approve", "approve"),
+    ] {
+        let sample = sample(&format!("config-plan-local-v1.1/{name}.json"));
+        let card = &sample["answer"]["reply"]["result"]["elicitation"];
+        assert_eq!(card["answeredChoiceId"], choice);
+        let page = page(card);
+        assert_eq!(page.what.unwrap().kind, Kind::Settings);
+        assert!(
+            matches!(page.state, State::Settled(_)),
+            "{name}: {:?}",
+            page.state
+        );
+        assert!(page.options.is_empty());
+    }
+}
+
+#[test]
+fn recorded_non_consent_replies_never_offer_an_approval() {
+    // A grant's presence in a list, a tool card in a chat, or a vault operation's response isn't a pending `consent` card.
+    let permissions =
+        sample("permissions-credential-grants-vectors-v1/permissions-credential-grants-v1.json");
+    let vault = sample("vault-app-approval-vectors-v2.1/cases.json");
+    let replies = permissions["cases"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|one| one["reply"].clone());
+    let vault_calls = vault["cases"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|one| one["follow_up"]["body"].clone());
+    let chat = [
+        "01-page",
+        "02-views",
+        "03-records",
+        "04-template-row",
+        "05-template-page",
+    ]
+    .map(|name| sample(&format!("phone-reader-carried-cards-v1/{name}.json")));
+    for reply in replies.chain(vault_calls).chain(chat) {
+        assert!(reply.is_object());
+        let mut phone = Phone::new();
+        let read = phone.opens(None, "el_1");
+        phone.does(Event::Read(
+            read,
+            phone_approval::Reading::Answered(bytes(&reply), phone.age()),
+        ));
+        assert_eq!(phone.state(), State::Away);
+        assert!(phone.page().options.is_empty());
+    }
+}
+
 /// Every card in every sample, whatever it's about: each text that says something is on the page, letter for letter.
 #[test]
 fn nothing_is_lost() {
@@ -928,6 +1230,7 @@ fn nothing_is_lost() {
     }
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures");
     let mut seen = 0;
+    let mut missing = std::collections::BTreeSet::new();
     for folder in std::fs::read_dir(root).unwrap().map(Result::unwrap) {
         if !folder.path().is_dir() {
             continue;
@@ -958,33 +1261,204 @@ fn nothing_is_lost() {
                 assert_eq!(Some(number), phone.reading);
                 phone.reads(card);
                 let page = phone.page();
-                assert_ne!(page.state, State::Unreadable, "{name}");
-                assert!(
-                    phone.approval.unknown().is_empty() || card["kind"] != "consent",
-                    "{name}: {:?}",
-                    phone.approval.unknown()
-                );
-                let shown = format!("{:?}", page.what);
-                let mut texts = vec![
-                    &card["title"],
-                    &card["prompt"],
-                    &card["target"]["label"],
-                    &card["escalationNote"],
-                ];
+                if page.state == State::Unreadable {
+                    missing.insert(format!("{name}: unreadable card {}", id(card)));
+                }
+                if !phone.approval.unknown().is_empty() && card["kind"] == "consent" {
+                    missing.insert(format!("{name}: {:?}", phone.approval.unknown()));
+                }
+                let own = (page.signed.as_ref()).and_then(|signed| signed.says_itself.as_ref());
+                if signed_permission_words(card, &page) {
+                    continue;
+                }
+                let shown = format!("{:?} {own:?}", page.what);
+                let mut texts = vec![&card["title"], &card["escalationNote"]];
+                // On a card with a signature, what it's about and what is asked are the app's own sentences about what is signed.
+                if own.is_none() {
+                    texts.extend([&card["prompt"], &card["target"]["label"]]);
+                }
                 for fact in card["facts"].as_array().unwrap() {
                     texts.extend([&fact["label"], &fact["value"]]);
                 }
-                for part in ["preview", "explanation", "changes"] {
+                for part in ["preview", "explanation"] {
                     texts.extend([&card[part]["label"], &card[part]["text"]]);
                 }
+                // It says for older apps what the comparison says.
+                match card.get("comparison") {
+                    None => texts.extend([&card["changes"]["label"], &card["changes"]["text"]]),
+                    Some(new) => texts.extend([&new["against"], &new["note"]]),
+                }
+                let empty = Vec::new();
+                let list = |its: &'_ Value| its.as_array().unwrap_or(&empty).clone();
+                let rows = [
+                    list(&card["comparison"]["rows"]),
+                    list(&card["capabilities"]["rows"]),
+                ]
+                .concat();
+                for row in &rows {
+                    texts.extend(["label", "before", "after", "value"].map(|name| &row[name]));
+                }
+                let warnings = list(&card["warnings"]);
+                texts.extend(&warnings);
                 for member in ["command", "cwd", "shell", "reason"] {
                     texts.push(&card["sandboxEscape"][member]);
                 }
                 for text in texts.into_iter().filter_map(Value::as_str) {
-                    assert!(shown.contains(&format!("{text:?}")), "{name}: {text}");
+                    if !shown.contains(&format!("{text:?}")) {
+                        missing.insert(format!("{name}: {text:?}"));
+                    }
                 }
             }
         }
     }
     assert!(seen > 80, "{seen} cards");
+    assert!(
+        missing.is_empty(),
+        "{}",
+        missing.into_iter().collect::<Vec<_>>().join("\n")
+    );
+}
+
+/// A permission's scope is in the payload bound to the signed fleet record, not the surrounding prose.
+fn signed_permission_words(card: &Value, page: &Page) -> bool {
+    use phone_signed::{Decision, Facts, Holder};
+
+    let Some(signed) = &page.signed else {
+        return false;
+    };
+    let shown = match signed.facts.as_deref() {
+        Some(Facts::Permission(one)) => std::slice::from_ref(one),
+        Some(Facts::Permissions(many)) => many.as_slice(),
+        _ => return false,
+    };
+    let grant = &card["grant"];
+    let records = grant["records"]
+        .as_array()
+        .map_or_else(|| std::slice::from_ref(grant), Vec::as_slice);
+    if records
+        .iter()
+        .any(|record| record["payload_b64url"].as_str().is_none())
+    {
+        return false;
+    }
+    let payloads: Vec<_> = records
+        .iter()
+        .map(|one| crate::signed_support::parts(&one["payload_b64url"]))
+        .collect();
+    assert_eq!(
+        shown.len(),
+        payloads.len(),
+        "every signed permission is shown"
+    );
+    for (permission, payload) in shown.iter().zip(&payloads) {
+        assert_eq!(permission.issuer, payload["issuer"].as_str().unwrap());
+        let computers = permission
+            .computers
+            .iter()
+            .map(|one| one.machine_id.as_str())
+            .collect::<std::collections::BTreeSet<_>>();
+        let expected = payload["computers"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|one| one.as_str().unwrap())
+            .collect();
+        assert_eq!(computers, expected);
+        assert_eq!(
+            permission.decision,
+            match payload["decision"].as_str().unwrap() {
+                "use" => Decision::Use,
+                "keep_existing" => Decision::KeepExisting,
+                other => panic!("unexpected permission decision: {other}"),
+            }
+        );
+        let rows = payload["rows"].as_array().unwrap();
+        assert_eq!(permission.rows.len(), rows.len());
+        for (row, want) in permission.rows.iter().zip(rows) {
+            assert_eq!(row.subject.name.id, want["subject"]["id"].as_str().unwrap());
+            assert_eq!(
+                format!("{:?}", row.subject.kind).to_ascii_lowercase(),
+                want["subject"]["kind"]
+            );
+            match &row.holder {
+                Holder::Fonso { name, workers } => {
+                    assert_eq!(name.id, want["holder"]["agent_id"].as_str().unwrap());
+                    assert_eq!(*workers, want["holder"]["workers"].as_bool());
+                }
+                Holder::Automation(flow) => {
+                    assert_eq!(flow.flow_id, want["holder"]["flow_id"].as_str().unwrap());
+                    assert_eq!(
+                        flow.install_id,
+                        want["holder"]["install_id"].as_str().unwrap()
+                    );
+                }
+                other => panic!("a bot or saved key should name its holder: {other:?}"),
+            }
+            match &row.resource {
+                Some(resource) => {
+                    assert_eq!(resource.key, want["resource"]["key"].as_str().unwrap());
+                    assert_eq!(resource.label, want["resource"]["label"].as_str().unwrap());
+                    assert_eq!(
+                        format!("{:?}", resource.kind).to_ascii_lowercase(),
+                        want["resource"]["kind"]
+                    );
+                }
+                None => assert!(want["resource"].is_null()),
+            }
+            let abilities = ["groups", "actions"]
+                .iter()
+                .flat_map(|key| want[*key].as_array().into_iter().flatten());
+            assert_eq!(row.abilities.len(), abilities.clone().count());
+            for ability in abilities {
+                let id = ability["id"].as_str().unwrap();
+                let shown = row.abilities.iter().find(|shown| shown.id == id).unwrap();
+                assert_eq!(shown.label, ability["label"].as_str().unwrap());
+                assert_eq!(
+                    format!("{:?}", shown.effect).to_ascii_lowercase(),
+                    ability["effect"]
+                );
+            }
+        }
+        let record = permission.records.first().expect("the signed frame");
+        assert_eq!(record.grant_id, payload["grant_id"].as_str().unwrap());
+        assert_eq!(record.ends_at_ms, payload["expires_at_ms"].as_i64());
+    }
+
+    let all_words = format!("{page:?}");
+    let is_signed_word = |word: &str| {
+        payloads
+            .iter()
+            .any(|payload| payload.to_string().contains(&format!("{word:?}")))
+    };
+    let mut unsigned = vec![&card["title"], &card["prompt"], &card["target"]["label"]];
+    for fact in card["facts"].as_array().unwrap() {
+        unsigned.extend([&fact["label"], &fact["value"]]);
+    }
+    for text in unsigned
+        .into_iter()
+        .filter_map(Value::as_str)
+        .filter(|word| !is_signed_word(word))
+    {
+        assert!(
+            !all_words.contains(&format!("{text:?}")),
+            "unsigned: {text:?}"
+        );
+    }
+    if matches!(page.state, State::Open { .. }) {
+        use phone_approval::{NoYes, NotHere};
+
+        assert!(signed.yes.is_none());
+        assert_eq!(
+            signed.no_yes,
+            Some(if payloads.len() > 1 {
+                NoYes::ComputerTooOld
+            } else {
+                NoYes::NotHere(NotHere::Preparing)
+            }),
+            "{}: {:?}",
+            id(card),
+            signed.only_no
+        );
+    }
+    true
 }

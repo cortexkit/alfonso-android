@@ -493,6 +493,7 @@ impl Connections {
             at: one.at,
             verdict: one.verdict,
             because: one.because(),
+            reason: one.reason.clone(),
         }
     }
 
@@ -587,7 +588,7 @@ pub(crate) fn choices(policy: &Policy) -> Vec<SettingChoice> {
     let choice = |effect: &Effect| SettingChoice {
         effect: *effect,
         is_set: policy.setting == Setting::Own(*effect),
-        asks_the_person: *effect == Effect::Allow,
+        asks_the_person: policy.is_lifted_by(*effect) == Some(true),
     };
     effects.iter().map(choice).collect()
 }

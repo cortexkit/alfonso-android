@@ -10,7 +10,8 @@
 //!    computer does. A card that is missing, silent or over is never taken for a yes.
 //! 2. **What is allowed is what was on the screen.** A tap names the version of the page that it was made on. The tap on a yes
 //!    that is a signature names the length and the things, too.
-//! 3. **An answer goes out once.** After a doubt the card is read, and the page shows what counts.
+//! 3. **An answer goes out once.** Only a sealed-input answer can repeat, with exactly the same bytes and only until its
+//!    original deadline. After a doubt the card is read, and the page shows what counts.
 //! 4. **What this version can't show, it can't allow.** Then only the card's own no is offered.
 //! 5. **The computer is always named.** Without its name there's no yes, and a card that counts on every computer says so.
 //!
@@ -246,6 +247,7 @@ mod picks;
 mod programs;
 pub mod raw;
 mod reply;
+mod seal;
 mod show;
 mod signed;
 mod signing;
@@ -270,15 +272,17 @@ pub use limits::{
 };
 pub use machine::Approval;
 pub use page::{
-    AtVault, By, CardText, ChoicesVersion, Choosing, Command, DryRun, End, Ending, Fact, Fonso,
-    Gone, Kind, Labeled, Line, NoCheck, Offer, OnlyDecline, Outcome, Page, Place, Settled, Silence,
-    Source, State, Target, Tool, Version, What, Who, Without,
+    AtVault, By, CardText, Change, ChoicesVersion, Choosing, Command, Comparison, Difference,
+    DryRun, End, Ending, Fact, Field, FieldState, Fonso, Gone, Kind, Labeled, Line, NoCheck, Offer,
+    OnlyDecline, Outcome, Page, Place, Settled, Silence, Source, State, Target, Tool, Version,
+    What, Who, Without,
 };
 pub use path::{PathStep, is_plain_to_see, one_line, path_steps};
 /// The facts of a signed card, the lengths and the keys are its types.
 pub use phone_signed;
 pub use picks::{Section, Thing};
 pub use programs::{Programs, ProgramsAre, Worktrees};
+pub use seal::{Sealed, ToSeal};
 pub use signed::{
     NoYes, NotHere, SaysItself, Signed, SignedLine, StaysOff, Switch, VaultPlace, Yes,
 };

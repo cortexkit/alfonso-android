@@ -44,6 +44,8 @@ impl Outbox {
         let mut live = Live::new(to, text, written, 0);
         live.files = Files::new(files);
         live.waits_anew(self.new_place(), self.turn.now);
+        live.anchor_age(self.turn.now, self.turn.now.real.saturating_sub(written));
+        live.immediate = true;
         live.home = self.home(&live);
         self.begin(id, live, None);
     }
@@ -91,6 +93,7 @@ impl Outbox {
     /// It goes as if the person had written it now, so it's for the place where the Fonso is now.
     pub(crate) fn goes_to_the_end(&mut self, live: &mut Live) {
         live.waits_anew(self.new_place(), self.turn.now);
+        live.anchor_age(self.turn.now, 0);
         live.has_tried = false;
         live.home = self.home(live);
     }
@@ -314,6 +317,7 @@ impl Outbox {
             }
         }
         self.goes_to_the_end(&mut anew);
+        anew.immediate = true;
         if !takes_new_id {
             return self.open(
                 id,

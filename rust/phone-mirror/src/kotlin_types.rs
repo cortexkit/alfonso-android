@@ -229,7 +229,7 @@ pub fn files(model: &Model) -> BTreeMap<String, String> {
         let folder = package
             .map(|package| format!("{package}/"))
             .unwrap_or_default();
-        let mut text = crate::MADE_BY.replace("{from}", &format!("rust/{file}"));
+        let mut text = crate::MADE_BY.replace("{from}", &file);
         let _ = write!(text, "package {}\n\n", package_name(package));
         for import in &scope.imports {
             let _ = writeln!(text, "import {import}");

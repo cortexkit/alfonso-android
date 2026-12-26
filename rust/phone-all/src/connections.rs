@@ -503,7 +503,7 @@ impl Connections {
             change: Change::Call {
                 // Only those of one connection wait for each other. One that asks the person can take minutes.
                 lane: Lane::InTurn(format!("connection {}", call.connection)),
-                check: call.asks_the_person.then_some(LONGEST_CHECK),
+                check: call.may_ask_the_person.then_some(LONGEST_CHECK),
                 call: Call {
                     service: call.service,
                     operation: call.operation.name(),

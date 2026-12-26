@@ -13,7 +13,7 @@ use futures_util::stream::FuturesUnordered;
 use phone_core::{Announced, Carries, LinkId, Report, SessionId};
 use phone_store::LibraryStore;
 use phone_wire::operations::{Kind, OPERATIONS};
-use phone_wire::services::{COLLICULUS, OCCIPITAL, PREFRONTAL};
+use phone_wire::services::{COLLICULUS, OCCIPITAL, PREFRONTAL, ServiceWords};
 use phone_wire::{ATTACHMENT_APPEND, MEDIA_APPEND, UPLOAD_CHUNK};
 use tokio::sync::mpsc::UnboundedReceiver;
 use tokio::time::{Instant, sleep_until};
@@ -78,6 +78,7 @@ struct Offers {
     /// The number of the list. It's a new one after each restart of any service.
     generation: u64,
     names: BTreeSet<(String, String)>,
+    words: ServiceWords,
     /// What one call can bring of a file, for each kind that the computer takes.
     carries: Vec<Carries>,
     lacks: Lacks,
@@ -111,6 +112,8 @@ impl Offers {
         Self {
             generation: list.generation,
             names: names.collect(),
+            // Fill from each AppliedModule's capabilities.provides once the connection library exposes them.
+            words: ServiceWords::new(),
             carries: carries.collect(),
             lacks: lacks(list),
             settles: Some(Instant::now() + SERVICES_START),
@@ -395,8 +398,13 @@ fn take_step(
             let session = Arc::new(Session::new(shared.next_session(), wire));
             computer.begin(session.clone());
             note(LinkLine::Up);
-            shared.outlet.tell(Report::SessionUp(id, session.id));
             let offers = Offers::of(&list);
+            if !offers.words.is_empty() {
+                shared
+                    .outlet
+                    .tell(Report::ServiceWords(session.id, offers.words.clone()));
+            }
+            shared.outlet.tell(Report::SessionUp(id, session.id));
             offers::is_listed(&session, &offers.names);
             if offers.lacks != Lacks::default() {
                 note(LinkLine::Lacks(offers.lacks.clone()));
@@ -419,6 +427,11 @@ fn take_step(
         }
         (Step::OtherList(list), Stage::Up(session, before)) => {
             let offers = Offers::of(&list);
+            if offers.words != before.words {
+                shared
+                    .outlet
+                    .tell(Report::ServiceWords(session.id, offers.words.clone()));
+            }
             offers::is_listed(&session, &offers.names);
             // The list has a new number whenever any service restarts, and mostly the same operations.
             if offers.names != before.names {

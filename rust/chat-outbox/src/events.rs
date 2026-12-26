@@ -125,6 +125,9 @@ pub enum Event {
     /// Whether a computer can be reached. [`Standing::Here`] is to be said for each new session, also when there was one
     /// before. A computer that was never mentioned counts as [`Standing::Away`].
     Computer(ComputerId, Standing),
+    /// This session's chat service wakes sleeping Fonsos and accepts a queued message's age.
+    /// An end of the session forgets this fact.
+    WakesSleeping(ComputerId, bool),
     /// What the list of a chat says of messages.
     ChatShows(ChatShows),
     /// What an answer of a computer shows of a room.

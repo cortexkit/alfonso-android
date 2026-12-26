@@ -524,6 +524,8 @@ impl Secrets {
         if (self.facts.as_ref()).is_some_and(|known| Arc::ptr_eq(known, facts)) {
             return false;
         }
+        self.rules
+            .set_account_members(facts.account_members.clone());
         if !self.is_restored {
             return true;
         }
@@ -603,6 +605,7 @@ impl Secrets {
             || is_asked
             || before.is_none_or(|before| {
                 before.computers != facts.computers
+                    || before.account_members != facts.account_members
                     || before.fonsos != facts.fonsos
                     || before.portraits != facts.portraits
             })

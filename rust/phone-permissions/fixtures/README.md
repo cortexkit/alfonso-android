@@ -8,6 +8,7 @@ service that owns the calls, has made them with its real handlers. All names, ad
 
 | Folder | What is in it |
 |---|---|
+| `secret-sign-in-release-v1` | the vault's `permissions.list` scope labels for signing in and for only filling a login |
 | `permissions-v1` | the lists of all kinds of holders, modules that can't be read, and every outcome of a revoke |
 | `permissions-fleet-v1` | permissions that count on several computers, and how far their removal is |
 | `permissions-secret-fleet-served-v1` | the same for keys, with and without the workers of a Fonso |

@@ -99,7 +99,7 @@ fn the_draft_says_what_goes_out() {
         "target": {"kind": "email", "scope": "exact", "value": "Bob@X.test"}, "effect": "deny",
     });
     assert_eq!(params(&call.params), sent);
-    assert!(!call.asks_the_person);
+    assert!(!call.may_ask_the_person);
     // On its way it doesn't change any more.
     edits(&mut bench, [Edit::Text("other@x.test".into())]);
     assert_eq!(&*bench.draft().text, "  Bob@X.test ");

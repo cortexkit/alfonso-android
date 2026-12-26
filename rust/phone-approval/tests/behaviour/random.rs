@@ -1631,11 +1631,13 @@ impl World {
                 );
             }
             // Its end may be under way all the same.
+            Action::Seal(_) => panic!("this world does not submit a field"),
             Action::EndCheck(number) => assert!(self.checks.contains_key(&number)),
             Action::Answer {
                 number,
                 call,
                 until,
+                ..
             } => {
                 let key = self.open.clone().expect("a page is open");
                 let params: Value = serde_json::from_str(&call.params).expect("it's JSON");

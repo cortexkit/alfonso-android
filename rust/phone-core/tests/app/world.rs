@@ -1683,6 +1683,9 @@ impl World {
             arrivals: Arrivals::new(),
         };
         self.sessions.insert(number, session);
+        if let Some(words) = self.truth.service_words.get(&link.at) {
+            self.net.report(Report::ServiceWords(number, words.clone()));
+        }
         self.net.report(Report::SessionUp(id, number));
         self.offers_calls(number);
         let at = self.links[&id].at;

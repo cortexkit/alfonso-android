@@ -69,6 +69,7 @@ struct SentAnswer {
     key: ApprovalKey,
     /// Android has checked the person for it.
     is_behind_a_check: bool,
+    is_sealed: bool,
     /// Notices that the card has ended. It's just being answered from here, and they are told after the end.
     news: Vec<phone_approval::Came>,
 }
@@ -293,9 +294,47 @@ impl Doing {
     /// this event is behind that check.
     pub(super) fn tell_approval_after(&mut self, event: Event, is_verified: bool, now: Now) {
         let actions = self.approvals.machine.handle(event, of_approval(now));
+        self.acts_on_approval(actions, is_verified, now);
+    }
+
+    pub(super) fn submit_approval(
+        &mut self,
+        tap: phone_approval::Tap,
+        value: phone_sealed::Submission,
+        now: Now,
+    ) {
+        let actions = self
+            .approvals
+            .machine
+            .handle(Event::Send(tap), of_approval(now));
+        let mut actions = actions.into_iter();
+        match actions.next() {
+            Some(Action::Seal(what)) => {
+                let sealed = value.seal(&what);
+                self.acts_on_approval(actions, false, now);
+                self.tell_approval(
+                    Event::Sealed {
+                        version: what.version,
+                        sealed,
+                    },
+                    now,
+                );
+            }
+            first => self.acts_on_approval(first.into_iter().chain(actions), false, now),
+        }
+        value.discard();
+    }
+
+    fn acts_on_approval(
+        &mut self,
+        actions: impl IntoIterator<Item = Action>,
+        is_verified: bool,
+        now: Now,
+    ) {
         self.approvals.follows_the_page();
         for action in actions {
             match action {
+                Action::Seal(_) => (),
                 Action::Read(id, call) => {
                     let computer = ComputerKey::from(call.computer.as_str());
                     self.look_for_an_approval(id, computer, call_of(call), READING, now);
@@ -321,7 +360,16 @@ impl Doing {
                     number,
                     call,
                     until,
-                } => self.answers(number, call, until, is_verified, now),
+                    sealed,
+                    sealed_after_check,
+                } => self.answers(
+                    number,
+                    call,
+                    until,
+                    is_verified || sealed_after_check,
+                    sealed,
+                    now,
+                ),
                 Action::Sign(sign) => self.asks_for_the_yes(*sign),
                 Action::EndSign(number) => self.needs_no_signature(SignFor::Card(number)),
                 Action::SignByTap(sign) => self.signs_by_tap(*sign),
@@ -361,6 +409,7 @@ impl Doing {
         call: phone_approval::Call,
         until: Millis,
         is_verified: bool,
+        is_sealed: bool,
         now: Now,
     ) {
         let Some(open) = &self.approvals.open else {
@@ -371,6 +420,7 @@ impl Doing {
             number,
             key: key.clone(),
             is_behind_a_check: is_verified,
+            is_sealed,
             news: Vec::new(),
         });
         let params = RawValue::from_string(call.params).ok().map(Json::from);
@@ -446,10 +496,29 @@ impl Doing {
             return;
         };
         let answer = self.approvals.answers.remove(place);
+        if answer.is_sealed && matches!(end, Answered::NotKnown(None)) {
+            // An ending notice that arrived during the send must veto a repeat. On a confirmed answer, the
+            // reply still comes first so the page can say who allowed it.
+            for came in answer.news {
+                self.tell_approval(Event::Came(came), now);
+            }
+            return self.tell_approval(Event::Answered(number, end), now);
+        }
         self.tell_approval(Event::Answered(number, end), now);
         for came in answer.news {
             self.tell_approval(Event::Came(came), now);
         }
+    }
+
+    pub(super) fn answer_can_leave(&self, number: AnswerId) -> bool {
+        self.approvals
+            .answers
+            .iter()
+            .find(|answer| answer.number == number)
+            .is_none_or(|answer| {
+                !answer.is_sealed
+                    || (answer.news.is_empty() && self.approvals.machine.sealed_may_leave(number))
+            })
     }
 
     pub(super) fn approval_was_read(

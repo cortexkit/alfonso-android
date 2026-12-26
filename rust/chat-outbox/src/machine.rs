@@ -40,6 +40,7 @@ pub(crate) struct World {
     pub follows: bool,
     pub fonsos: BTreeMap<FonsoId, Fonso>,
     pub computers: BTreeMap<ComputerId, Standing>,
+    pub wakes_sleeping: BTreeSet<ComputerId>,
     /// The chats that give back a message that waits there.
     pub gives_back: BTreeSet<Address>,
 }
@@ -225,6 +226,13 @@ impl Outbox {
             Event::AnswersWith { fonso, model } => self.answers_with(fonso, model),
             Event::Opened => self.is_opened(),
             Event::Computer(computer, standing) => self.computer(computer, standing),
+            Event::WakesSleeping(computer, wakes) => {
+                if wakes {
+                    self.world.wakes_sleeping.insert(computer);
+                } else {
+                    self.world.wakes_sleeping.remove(&computer);
+                }
+            }
             Event::ChatShows(shows) => self.chat_shows(&shows),
             Event::RoomShows(shows) => self.room_shows(&shows),
             Event::ChatTakesBack { chat, is_offered } => {
@@ -435,6 +443,7 @@ impl Outbox {
     fn computer(&mut self, computer: ComputerId, standing: Standing) {
         self.world.computers.insert(computer.clone(), standing);
         if standing != Standing::Here {
+            self.world.wakes_sleeping.remove(&computer);
             return;
         }
         // A new session is the best moment for another try. Only a refusal keeps its pause, unless it lasts until somebody does

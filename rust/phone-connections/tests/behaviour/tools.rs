@@ -79,7 +79,7 @@ fn an_approval_names_each_tool_with_its_revision() {
     bench.does(Event::Approve(approve.stamp));
     let call = goes_out(&mut bench);
     assert_eq!(call.operation, Operation::ApproveTools);
-    assert!(call.asks_the_person);
+    assert!(call.may_ask_the_person);
     let sent = json!({"connection_id": "docs", "tools": [
         {"name": "b", "revision": "sha256:b7"}, {"name": "c", "revision": "sha256:c1"},
     ]});
@@ -312,7 +312,7 @@ fn a_tool_is_switched_off_at_once_and_on_after_the_check() {
         call.params,
         r#"{"connection_id":"docs","tool":"a","off":true}"#
     );
-    assert!(!call.asks_the_person);
+    assert!(!call.may_ask_the_person);
     bench.ends(&call, &json!({"outcome": "updated", "tool": "a"}));
     bench.hears(
         "connections.overview",
@@ -328,7 +328,7 @@ fn a_tool_is_switched_off_at_once_and_on_after_the_check() {
     let call = goes_out(&mut bench);
     let sent = r#"{"connection_id":"docs","tool":"b","off":false,"revision":"sha256:b2"}"#;
     assert_eq!(call.params, sent);
-    assert!(call.asks_the_person);
+    assert!(call.may_ask_the_person);
     // It's switched on, and still waits for an approval.
     bench.does(Event::Ended(call.id, End::NotKnown));
     bench.hears(

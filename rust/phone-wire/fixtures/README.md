@@ -38,14 +38,13 @@ Only the files that the tests of this crate read are here.
 | `shared-rooms-replies-v1/room-repair-v1` | prefrontal | none | `4f897d7620ac434483b5cd7c8858ec9f2dda92f3` | `rooms.list_for_user` |
 | `consent-phone-v1` | cingulate | `consent-plain-names-v1` | `4647a01bad585dbe5b04955dd2308223466bc2c5` | `consent.list_pending` |
 | `basal-flow-install-cards-v1.10` | basal | `basal-flow-install-cards-v1.10` | `b6bad26b098c72537fa9af06d2e9c49e598b66ab` | what Automations files, with the author of an automation |
-| `basal-flow-install-cards-v1.13` | basal | `basal-flow-install-cards-v1.13-pretag` | taken **before its tag** | what Automations files for one that came with its Fonso from another computer: the author without a scope |
+| `basal-flow-install-cards-v1.13` | basal | `basal-flow-install-cards-v1.13` | `85a8c02321b4c69cfe156a81c9b6002022bcd1a1` | what Automations files for one that came with its Fonso from another computer: the author without a scope |
 | `consent-watch-pending-v1` | cingulate | `consent-plain-names-v1` | `4647a01bad585dbe5b04955dd2308223466bc2c5` | `consent.watch_pending` |
 | `flow-decision-phone-v1` | cingulate | `consent-plain-names-v1` | `4647a01bad585dbe5b04955dd2308223466bc2c5` | `consent.list_pending` |
 | `session-cards-v1` | cingulate | `session-cards-v1` | `b31c671bd0c12deacd62fa3a83b76c9af66b5b0d` | `consent.list_pending`, `consent.watch_pending` |
 | `cingulate-presence-v1` | cingulate, `presence-v2` | none told, Cingulate 0.15.0 | see its `SHA256SUMS` | `presence.report` |
 | `android-approval-key-v1` | callosum | the folder's name | see its `SHA256SUMS` | `callosum.consent_key_status`, `callosum.consent_key_register` |
 | `android-proof-v1.1` | callosum | `android-proof-vectors-v1.1` | `7c9d10f716717bffd964b4e40bd498e4d44b3dd6` | `callosum.own_proof_read` |
-| `tap-key-v1` | callosum | `tap-key-vectors-v1.0` | `04621f309b2718e4810211c44a8e07902524a862` | `callosum.tap_key_status`, `callosum.tap_key_register` |
 | `push-auth-v1` | prefrontal | none yet | `33d0b7c77afe5455d72416996e06467e50ae1a9d` | `push.sender_keys`, `push.sender_key_ack` |
 | `push-sender-keys-v2` | prefrontal | none yet, recorded as `push-sender-keys-v2-pretag` | see its `SHA256SUMS` | `push.sender_keys` with `ack_members`, `push.sender_key_ack` with the phone's own key |
 | `push-sender-keys-v3` | prefrontal | `push-sender-keys-v3-pretag` of 25 December 2026, tagged under that name without `-pretag` | see its `SHA256SUMS` | `push.sender_keys` and `push.sender_key_ack` of a computer whose vault has secrets for this phone |

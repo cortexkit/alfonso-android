@@ -742,6 +742,7 @@ impl<T: Toy> World<T> {
         let on_top = self.page.as_ref().filter(|page| page.is_on_top);
         Facts {
             computers: computers.collect(),
+            account_members: Default::default(),
             fonsos: fonsos.collect(),
             in_front: self.in_front,
             on_top: on_top.map(|page| page.number),

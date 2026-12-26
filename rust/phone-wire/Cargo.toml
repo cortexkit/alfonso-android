@@ -11,5 +11,9 @@ serde.workspace = true
 serde_json = { workspace = true, features = ["raw_value"] }
 zeroize = "1.9"
 
+[dev-dependencies]
+# The recorded calls about the keys that sign.
+phone-signed-fakes.workspace = true
+
 [lints]
 workspace = true

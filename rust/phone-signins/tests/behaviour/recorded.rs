@@ -26,6 +26,41 @@ fn answered(body: &Value) -> SignIns {
     all
 }
 
+#[test]
+fn vault_next_a_moving_sign_in_cannot_be_changed() {
+    let vectors = sample("login-move-v1/vectors.json");
+    let moving = &vectors["connectors_list_row"];
+    let mut all = one_with(std::slice::from_ref(moving));
+    let hub = place(0, "oauth:work");
+    let destination = |all: &SignIns| {
+        let row = details(all, &hub);
+        assert!(!row.can_change && row.actions.is_empty());
+        assert!(!row.plan_opens && !row.cost_opens && !row.versions_open);
+        let Standing::Moving {
+            to: Some(to),
+            since_ms: Some(1_800_000_000_000),
+        } = row.standing
+        else {
+            panic!("{:?}", row.standing);
+        };
+        assert_eq!(to.id.as_ref(), vault(1));
+        to
+    };
+    let unknown = destination(&all);
+    assert_eq!((unknown.paired, unknown.name), (None, None));
+    all.set_account_members([(vault(1).into(), "from account".into())].into());
+    assert_eq!(destination(&all).name.as_deref(), Some("from account"));
+    let _ = all.set_computers(vec![computer(0), computer(1)]);
+    let paired = destination(&all);
+    assert_eq!(paired.paired, Some(key(1)));
+    assert_eq!(paired.name.as_deref(), Some(NAMES[1]));
+    let row = details(&all, &hub);
+    assert!(all.tap(&row.seen, &Action::Delete).calls.is_empty());
+    assert!(all.open_plans(&row.seen).asks.is_empty());
+    all.open_cost(&row.seen);
+    assert!(all.sheet().is_none());
+}
+
 /// Each row as a line, with its group.
 fn lines(all: &SignIns) -> Vec<String> {
     let mut lines = Vec::new();
@@ -43,6 +78,9 @@ fn lines(all: &SignIns) -> Vec<String> {
     }
     lines
 }
+
+/// The vault's own sentence.
+const SYNC_IS_OFF: &str = "Sync of saved keys is off on this computer.";
 
 #[test]
 fn the_list_of_the_phones_own_route() {
@@ -313,7 +351,9 @@ fn every_recorded_refusal_is_understood() {
                 "reviewed_set" if case.ends_with("conflict") => NotDone::ChooseVersionFirst,
                 "reviewed_set" | "row_changed" => NotDone::RowChanged,
                 "store_error" => NotDone::StoreFailed,
-                "sync_not_ready" => NotDone::SyncNotReady,
+                "sync_not_ready" => NotDone::SyncDisabled {
+                    message: Some(SYNC_IS_OFF.into()),
+                },
                 other => panic!("{other} is new"),
             };
             assert_eq!(
@@ -439,7 +479,9 @@ fn every_recorded_answer_about_one_computer_is_understood() {
             "reviewed_set" | "row_changed" | "statement_outdated" => NotDone::RowChanged,
             "store_error" => NotDone::StoreFailed,
             "sync_conflict_unresolved" => NotDone::ChooseVersionFirst,
-            "sync_not_ready" => NotDone::SyncNotReady,
+            "sync_not_ready" => NotDone::SyncDisabled {
+                message: Some(SYNC_IS_OFF.into()),
+            },
             "sync_update_needed" => NotDone::ComputerTooOld,
             "this_computer_only_not_applicable" => NotDone::NeverShared,
             other => panic!("{other} is new"),

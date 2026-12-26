@@ -95,6 +95,7 @@ pub struct Written {
 /// Everything that is so.
 #[derive(Clone, Debug, Default)]
 pub struct Truth {
+    pub service_words: BTreeMap<At, phone_wire::services::ServiceWords>,
     pub fonsos: BTreeMap<String, Fonso>,
     /// The open questions of workers.
     pub of_workers: BTreeMap<String, OfAWorker>,

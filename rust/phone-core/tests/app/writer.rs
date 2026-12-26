@@ -13,8 +13,8 @@ use phone_core::phone_changes::Answer;
 use phone_core::phone_files::File;
 use phone_core::phone_files::fakes::{Chat, ChatViews, InChat, OPERATIONS, Takes, digest};
 use phone_core::{
-    Answer as Said, Call, CommandId, End, Field, InField, Kind, OnMessage, Refused, SmallerPhoto,
-    ToFonso, Unarrived,
+    Answer as Said, Call, CommandId, End, Field, InField, Kind, Millis, OnMessage, Refused,
+    SmallerPhoto, ToFonso, Unarrived,
 };
 use serde_json::Value;
 
@@ -51,6 +51,8 @@ pub struct Writer {
     pub views: ChatViews,
     /// The order in which the core gives wakes and messages to the driver.
     pub handoffs: Vec<&'static str>,
+    /// Id and age in the requests, including attempts that don't arrive.
+    pub enqueue_handoffs: Vec<(String, Option<Millis>)>,
     last: u64,
     letters: Vec<Letter>,
     /// The letter of each id that a message has had.
@@ -74,6 +76,7 @@ impl Default for Writer {
             fonsos: Vec::new(),
             views: ChatViews::new(Vec::new()),
             handoffs: Vec::new(),
+            enqueue_handoffs: Vec::new(),
             last: 0,
             letters: Vec::new(),
             ids: BTreeMap::new(),

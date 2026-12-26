@@ -96,6 +96,131 @@ fn a_yes_whose_end_nobody_knows_is_looked_for_and_not_repeated() {
 }
 
 #[test]
+fn a_sealed_field_repeats_in_memory_and_ends_every_waiting_line() {
+    use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
+    use hpke::{
+        Deserializable, Kem, OpModeR, aead::ChaCha20Poly1305, kdf::HkdfSha256,
+        kem::X25519HkdfSha256, single_shot_open,
+    };
+    use phone_sealed::{Submission, Typed};
+    use std::{collections::BTreeSet, sync::Mutex};
+
+    let word = "never-a-draft-7skk7";
+    let logged = Arc::new(Mutex::new(Vec::new()));
+    let sink = logged.clone();
+    let mut bench = Bench::with_record(
+        Found::default(),
+        Arc::new(move |note| {
+            sink.lock().unwrap().push(format!("{note:?}"));
+        }),
+    );
+    bench.hear(Fact::SessionUp(1));
+    bench.does(|doing, now| doing.unlocked(Vec::new(), Vec::new(), Vec::new(), now));
+    let mut card = card(false);
+    card["newFixtureMember"] = "The log should contain the member name, never a secret".into();
+    card["inputs"] = json!([{
+        "id": "password", "kind": "sealed_text", "label": "Password", "max_bytes": 64,
+        "hpke": {
+            "suite": "X25519-HKDF-SHA256/HKDF-SHA256/ChaCha20-Poly1305",
+            "public_key": "0_vt24sUrJtHzJMRhKkuA7CAd628uXGRAeAQWvTGSlw"
+        }
+    }]);
+    bench.lists_cards(&[card.clone()]);
+    let number = bench.opens_card("el-1");
+    while !bench.looks.is_empty() {
+        bench.look_ends(Some(&card));
+    }
+    bench.waits(SECOND);
+    bench.stores = false;
+    let page = bench.card_page();
+    bench.does(|doing, now| {
+        doing.on_page(
+            number,
+            PageInput::Approval(OnApproval::FieldChanged {
+                version: page.what.as_ref().unwrap().field.as_ref().unwrap().version,
+                bytes: word.len(),
+            }),
+            now,
+        )
+    });
+    let tap = phone_approval::Tap {
+        version: page.version,
+        choices: page.choices,
+        option: "allow".into(),
+    };
+    let input = PageInput::Approval(OnApproval::Send(
+        tap,
+        Submission::new(Typed::new(word.as_bytes().to_vec()), [51; 32]),
+    ));
+    assert!(!format!("{input:?}").contains(word));
+    bench.does(|doing, now| doing.on_page(number, input, now));
+
+    let mut waiting = BTreeSet::new();
+    let mut kept = Vec::new();
+    let mut drain = |bench: &mut Bench| {
+        for job in &bench.jobs {
+            match job {
+                Job::StartCommand {
+                    id,
+                    kind: "consent.answer",
+                    computer,
+                    at,
+                    run,
+                } => {
+                    assert!(run.is_none());
+                    assert!(waiting.insert(*id));
+                    kept.push(format!("{id} consent.answer {computer:?} {at}"));
+                }
+                Job::EndCommand(id, reply, _) => {
+                    assert!(waiting.remove(id));
+                    kept.push(String::from_utf8_lossy(reply).into_owned());
+                }
+                Job::Tidy => {}
+                _ => panic!("the approval issued an unexpected storage order"),
+            }
+        }
+        bench.storage_says(&Ok(()));
+    };
+    assert!(bench.changes.is_empty());
+    drain(&mut bench);
+    let first = bench.changes[0].2.clone();
+    bench.change_ends(ChangeEnd::Unknown(UnknownCause::ConnectionEnded));
+    drain(&mut bench);
+    assert_eq!(bench.changes[0].2, first);
+    bench.change_ends(allowed());
+    drain(&mut bench);
+    assert!(waiting.is_empty());
+    assert!(matches!(bench.card_page().state, State::Settled(_)));
+    assert!(bench.card_page().what.unwrap().field.is_none());
+    let ciphertext = first["inputs"][0]["ciphertext"].as_str().unwrap();
+    let enc = first["inputs"][0]["enc"].as_str().unwrap();
+    type Suite = X25519HkdfSha256;
+    let hex = "005f1745058397e767449339f0e3910c1f945e96456260f688182a904313412c";
+    let key_bytes: [u8; 32] =
+        std::array::from_fn(|i| u8::from_str_radix(&hex[i * 2..i * 2 + 2], 16).unwrap());
+    let key = <Suite as Kem>::PrivateKey::from_bytes(&key_bytes).unwrap();
+    let decoded_enc =
+        <Suite as Kem>::EncappedKey::from_bytes(&URL_SAFE_NO_PAD.decode(enc).unwrap()).unwrap();
+    let decoded_ciphertext = URL_SAFE_NO_PAD.decode(ciphertext).unwrap();
+    let opened = single_shot_open::<ChaCha20Poly1305, HkdfSha256, Suite>(
+        &OpModeR::Base,
+        &key,
+        &decoded_enc,
+        br#"{"card":"el-1","field":"password","round":0,"v":"ck-sealed-text/v1"}"#,
+        &decoded_ciphertext,
+        b"",
+    )
+    .unwrap();
+    assert_eq!(opened, word.as_bytes());
+    let pages = bench.shown.iter().map(|page| format!("{page:?}"));
+    let logged = logged.lock().unwrap();
+    assert!(logged.iter().any(|text| text.contains("newFixtureMember")));
+    for text in kept.into_iter().chain(pages).chain(logged.iter().cloned()) {
+        assert!(!text.contains(word) && !text.contains(ciphertext) && !text.contains(enc));
+    }
+}
+
+#[test]
 fn only_a_verified_check_lets_a_yes_out() {
     for checked in [Checked::Cancelled, Checked::Verified] {
         let (mut bench, number) = on_a_card(true);

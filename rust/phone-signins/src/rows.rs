@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use phone_merge::{ComputerKey, Millis};
+use phone_merge::{ComputerKey, MemberComputer, Millis};
 
 use crate::change::ChangeKind;
 
@@ -203,6 +203,13 @@ pub enum HomeCheck {
 /// How a sign-in or key stands.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Standing {
+    /// The vault is moving this sign-in; nothing can be changed until the move ends.
+    Moving {
+        /// Where it's moving, if the vault's destination can be read.
+        to: Option<MemberComputer>,
+        /// When the move began, if the vault says.
+        since_ms: Option<Millis>,
+    },
     /// It works.
     Works,
     /// The person has signed it out.
@@ -235,12 +242,13 @@ impl Standing {
             Self::KeyRefused => 4,
             Self::NeedsSignIn => 5,
             Self::Damaged => 6,
+            Self::Moving { .. } => 7,
         }
     }
 
     /// Whether something is wrong. Signed out isn't: the person wanted it.
     pub fn is_problem(&self) -> bool {
-        !matches!(self, Self::Works | Self::SignedOut)
+        !matches!(self, Self::Works | Self::SignedOut | Self::Moving { .. })
     }
 }
 

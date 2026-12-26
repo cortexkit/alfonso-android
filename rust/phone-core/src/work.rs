@@ -586,6 +586,16 @@ impl Work {
                 self.features.are_offered(session.0, announced);
                 self.asks_late_for_secrets(session);
             }
+            Report::ServiceWords(session, words) => {
+                let wakes = self.features.service_words(session.0, &words);
+                if let (Some(meeting), Some(doing)) = (&self.meeting, &mut self.doing)
+                    && let Some((computer, _)) = meeting
+                        .paired_sessions()
+                        .find(|(_, known)| *known == Some(session))
+                {
+                    doing.knows_server_wake(computer, wakes, now.now());
+                }
+            }
             Report::Secrets(session, answer) => self.secrets_were_answered(session, answer, now),
             Report::Web(number, end) => self.features.has_fetched(number, end),
             // Only a call with Google's voices has something to send.
@@ -618,6 +628,15 @@ impl Work {
     pub(crate) fn carry(&mut self, now: Time) {
         while let (Some(meeting), Some(doing)) = (&mut self.meeting, &mut self.doing) {
             for fact in meeting.take_facts() {
+                if let crate::doing::Fact::SessionUp(number) = &fact
+                    && let Some(session) = meeting.session_of(*number)
+                {
+                    doing.knows_server_wake_on(
+                        *number,
+                        self.features.wakes_sleeping(session.0),
+                        now.now(),
+                    );
+                }
                 doing.hear(fact, now.now());
             }
             let wants = doing.wants();

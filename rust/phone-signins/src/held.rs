@@ -30,6 +30,7 @@ pub(crate) struct Held {
     pub condition: Option<Condition>,
     /// It's a copy of a sign-in that another computer keeps.
     pub copy: Option<Copied>,
+    pub moving: Option<Moving>,
     pub this_computer_only: bool,
     pub plan: Option<HeldPlan>,
     pub cost: Option<Basis>,
@@ -92,6 +93,12 @@ pub(crate) struct Copied {
     /// The vault that keeps the sign-in. `None` if the row says that there is one, and it can't be read which.
     pub home: Option<Arc<str>>,
     pub check: Check,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct Moving {
+    pub to: Option<Arc<str>>,
+    pub since_ms: Option<Millis>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -176,6 +183,7 @@ impl Held {
             },
             condition: condition(&row),
             copy: copied(&row),
+            moving: moving(&row),
             // What can't be read mustn't make one row out of two keys.
             this_computer_only: !matches!(
                 row.get("this_computer_only"),
@@ -207,6 +215,21 @@ impl Held {
         let all = self.conflict.as_deref().unwrap_or_default();
         if all.len() > 1 { all } else { &[] }
     }
+}
+
+fn moving(row: &Members<'_>) -> Option<Moving> {
+    if matches!(row.get("moving"), Member::Absent | Member::Null) {
+        return None;
+    }
+    // An unreadable destination still doesn't make it safe to change the sign-in.
+    let moving = row.object("moving");
+    Some(Moving {
+        to: moving
+            .as_ref()
+            .and_then(|its| its.id("to"))
+            .filter(|id| is_member(id)),
+        since_ms: moving.and_then(|its| its.number("since_ms")),
+    })
 }
 
 fn words(row: &Members<'_>, member: &str) -> Option<Arc<str>> {

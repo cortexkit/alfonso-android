@@ -90,7 +90,7 @@ impl OpenCard {
     fn no_yes(&self) -> Option<NoYes> {
         let own = self.own.as_ref()?;
         let signed = self.card()?.signed.as_ref()?;
-        if !own.card.only_no().is_empty() {
+        if !own.card.only_no().is_empty() || self.card()?.terms.only_decline.is_some() {
             Some(NoYes::OnlyNo)
         } else if signed.words_are_broken {
             Some(NoYes::WordsNotReadable)

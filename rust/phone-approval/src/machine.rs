@@ -87,6 +87,13 @@ impl Approval {
         self.open.as_ref().map(OpenCard::page)
     }
 
+    /// Whether a queued sealed answer can still leave from the page that gave it.
+    pub fn sealed_may_leave(&self, number: AnswerId) -> bool {
+        self.open
+            .as_ref()
+            .is_some_and(|open| open.sealed_may_leave(number))
+    }
+
     /// Which card the page is about, and which filing of it: its id and its round.
     ///
     /// It's the one of the last [`Event::Open`], or the newer one that has taken over since. See the top of the crate.
@@ -161,6 +168,9 @@ impl Approval {
                 self.is_in_back = !is_in_front;
                 if let Some(open) = &mut self.open {
                     open.is_in_back = self.is_in_back;
+                    if !is_in_front {
+                        open.clear_field(turn);
+                    }
                     // The second key signs only what is on the screen, and it may have waited for that.
                     open.second_key_goes_on(turn);
                 }
@@ -182,7 +192,11 @@ impl Approval {
                     && open.id == sent.id
                 {
                     open.takes_no_tap |= has_refused(&self.take_no_tap, open);
-                    open.answered(&sent, end, turn);
+                    if let Some(repeat) = open.repeat_field(&sent, &end, turn) {
+                        self.sent.push(repeat);
+                    } else {
+                        open.answered(&sent, end, turn);
+                    }
                 }
                 return;
             }
@@ -193,6 +207,13 @@ impl Approval {
         };
         match event {
             Event::Tap(tap) => self.sent.extend(open.tap(&tap, turn)),
+            Event::FieldChanged { version, bytes } => open.field_changed(version, bytes),
+            Event::Send(tap) => {
+                open.submit(&tap, turn);
+            }
+            Event::Sealed { version, sealed } => {
+                self.sent.extend(open.sealed(version, sealed, turn))
+            }
             Event::Allow(allow) => open.allow(&allow, turn),
             Event::Switch { version, thing, on } => open.switch(version, &thing, on, turn),
             Event::Length { version, length } => open.choose(version, &length, turn),

@@ -75,6 +75,8 @@ mod slash;
 mod slashing;
 mod webs;
 // The service with the reviews is the one that `phone-notes` is tested with.
+mod caller;
+mod calling;
 #[allow(dead_code)]
 #[path = "../../../phone-notes/tests/behaviour/computer.rs"]
 mod reviews;
@@ -84,12 +86,7 @@ mod settings;
 mod sharer;
 mod sharing;
 mod signed;
-// The computer that prepares and takes signed permissions is the one that `phone-signed` has for all tests.
-mod caller;
-mod calling;
 mod signers;
-#[path = "../../../phone-signed/tests/computer/mod.rs"]
-mod signing_computer;
 mod speaker;
 mod speaking;
 mod start;
@@ -107,3 +104,5 @@ mod whole;
 mod world;
 mod writer;
 mod writing;
+
+use phone_signed_fakes::computer as signing_computer;

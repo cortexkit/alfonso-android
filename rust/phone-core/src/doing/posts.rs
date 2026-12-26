@@ -42,6 +42,7 @@ pub(super) struct Posts {
     requests: BTreeMap<Ticket, Request>,
     /// The active session's last reported limits, by computer and operation.
     request_limits: BTreeMap<ComputerKey, BTreeMap<&'static str, usize>>,
+    wakes_sleeping: BTreeSet<ComputerKey>,
     /// What the person hears when the last write has failed.
     not_stored: Refused,
     pub unreadable: Vec<MessageId>,
@@ -82,6 +83,7 @@ impl Posts {
             last_ticket: 0,
             requests: BTreeMap::new(),
             request_limits: BTreeMap::new(),
+            wakes_sleeping: BTreeSet::new(),
             not_stored: Refused::Storage,
             unreadable: Vec::new(),
         };
@@ -539,7 +541,7 @@ impl Doing {
             return;
         };
         let computer = ComputerKey::from(request.computer.as_str());
-        let call = Call {
+        let mut call = Call {
             service: request.service,
             operation: request.operation,
             params: request.params.clone(),
@@ -550,6 +552,16 @@ impl Doing {
         };
         if let Some(message) = request.first_try.clone() {
             self.wake_for_first_try(&message, &computer);
+        }
+        if call.operation == chat_outbox::ENQUEUE
+            && !self.posts.wakes_sleeping.contains(&computer)
+            && call.params.contains("\"ageMs\":")
+        {
+            // The chat request can wait for a ticket while a newer catalog arrives.
+            let mut params: serde_json::Map<String, serde_json::Value> =
+                serde_json::from_str(&call.params).expect("the outbox writes a JSON object");
+            params.remove("ageMs");
+            call.params = serde_json::Value::Object(params).to_string();
         }
         self.sends_a_ticket(ticket, computer, sequence, call, None, POST);
     }
@@ -622,9 +634,36 @@ impl Doing {
     // The computers
 
     pub(super) fn stands(&mut self, computer: &ComputerKey, standing: Standing, now: Now) {
+        if standing != Standing::Here {
+            self.posts.wakes_sleeping.remove(computer);
+        }
         let computer = ComputerId::new(computer.as_str());
         self.tell_outbox(Event::Computer(computer.clone(), standing), now);
         self.tell_files(phone_files::Event::Computer(computer, standing), now);
+    }
+
+    pub fn knows_server_wake_on(&mut self, number: u32, wakes: bool, now: Now) {
+        if let Some(key) = self.key_of(number) {
+            self.knows_server_wake(&key, wakes, now);
+        }
+    }
+
+    pub fn knows_server_wake(&mut self, computer: &ComputerKey, wakes: bool, now: Now) {
+        let changed = if wakes {
+            self.posts.wakes_sleeping.insert(computer.clone())
+        } else {
+            self.posts.wakes_sleeping.remove(computer)
+        };
+        if changed {
+            self.tell_outbox(
+                Event::WakesSleeping(ComputerId::new(computer.as_str()), wakes),
+                now,
+            );
+        }
+    }
+
+    pub(super) fn server_wakes_sleeping(&self, computer: &ComputerKey) -> bool {
+        self.posts.wakes_sleeping.contains(computer)
     }
 
     /// Says which computers are paired: each of those that are, and each other one that a message or a post is for or

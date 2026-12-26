@@ -12,6 +12,7 @@ use cingulate_grant::{GrantPayload, Names, RecordFacts, render};
 use p256::ecdsa::{Signature, VerifyingKey, signature::Verifier as _};
 use phone_core::phone_changes::Answer;
 use phone_core::{Call, Millis};
+use phone_signed_fakes::sample;
 use serde_json::{Value, json};
 use sha2::{Digest as _, Sha256};
 
@@ -108,15 +109,6 @@ pub enum Sort {
     Automation(usize, usize),
     /// So many permissions together.
     Permissions(usize),
-}
-
-fn sample(path: &str) -> Value {
-    let path = format!(
-        "{}/../phone-signed/fixtures/{path}",
-        env!("CARGO_MANIFEST_DIR")
-    );
-    let text = std::fs::read(&path).unwrap_or_else(|error| panic!("{path}: {error}"));
-    serde_json::from_slice(&text).expect("a sample is JSON")
 }
 
 static PERMISSION: LazyLock<Value> = LazyLock::new(|| {
