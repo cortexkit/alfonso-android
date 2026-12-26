@@ -81,8 +81,12 @@ data class Card(
     val name: String,
     /** What several accounts have together. */
     val together: List<Together>,
-    /** The accounts, as the computers list them. */
+    /** The accounts and keys, as the computers list them. */
     val accounts: List<AccountRow>,
+    /** How many of them are accounts that are known. */
+    val known: Long,
+    /** How many are stored keys. Two of them can belong to one account, so nobody counts them as accounts. */
+    val keys: Long,
 )
 
 /** The same limit of several accounts, added up. */
@@ -103,7 +107,10 @@ data class Together(
 data class AccountRow(
     /** For `Event::Open`. */
     val key: AccountKey,
-    /** Its name. Without one, the provider's stands for it. */
+    /**
+     * Its name. Without one, the provider's stands for it. A key that the person has given a name has both: "DeepSeek ·
+     * server".
+     */
     val name: String?,
     /** Who it is, when several accounts of this card have the same name. */
     val person: Person?,
@@ -133,6 +140,14 @@ sealed interface AccountKey {
         val account: String,
         /** The person, if the account has several. */
         val person: String?,
+    ) : AccountKey
+
+    /** A stored key. Nobody can say whose account it is, but it's the same key on every computer that has it. */
+    data class SameKey(
+        /** The provider's id. */
+        val provider: String,
+        /** The key's id, which says nothing about the key. */
+        val key: String,
     ) : AccountKey
 
     /** One that nobody can compare with those of another computer. */

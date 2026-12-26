@@ -1372,6 +1372,10 @@ pub(crate) fn in_quotas_account_key(
                 None => None,
             },
         },
+        flat::InQuotasAccountKeyVariant::SameKey => phone_quotas::AccountKey::SameKey {
+            provider: from.provider().ok_or(Malformed)?.into(),
+            key: from.key().ok_or(Malformed)?.into(),
+        },
         flat::InQuotasAccountKeyVariant::Own => phone_quotas::AccountKey::Own {
             computer: from.computer().ok_or(Malformed)?.into(),
             provider: from.provider().ok_or(Malformed)?.into(),

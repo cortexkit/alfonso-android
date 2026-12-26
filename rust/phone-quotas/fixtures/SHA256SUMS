@@ -17,6 +17,11 @@ ae0647c65194dfc93afb4599e44d2c4fa406c5dcaa67d7d1e01f94a3470299d3  quota-wire-v4/
 c8657482a5c4937c9cc8d0cf232eae3768a46f2584f27d9de55a909f3efa3866  quota-wire-v5/README.md
 cf9ede61d5997b7ec18dd7baadaf7606a57fb420a0642a2e995df615ace1353d  quota-wire-v5/usage-get-unknown-charge.json
 60afd9136491f09ad4d5e750c228d0c2d00a9331b3252cdd09002c0a6471a34e  quota-wire-v5/usage-get-unmetered.json
+9ffab62c07cc947e3b08795e0a9630476bcd85efb2638912075517ac6c988805  quota-wire-v6-each-key/README.md
+cb8133193f621edf716036667f0728fabd52c5c3205bb923766cc7681489437c  quota-wire-v6-each-key/usage-get-one-failing.json
+512802aed474a39ec5b0329c2822f078e28c936d8f561e7cb99feb2090bb707e  quota-wire-v6-each-key/usage-get-other-computer.json
+d50e0a0af38c6c23aa3a64bafb527b2d2859c3321154c4d88430a25ba71d407b  quota-wire-v6-each-key/usage-get-two-keys.json
+131d87180ddc861ef3eca4e9c7a9497091348f9fd23e4b19763c36c5a79cfbd0  quota-wire-v6-each-key/usage-get-unnamed-sign-in.json
 b1391ce284b7c5fd494ed24e5b1de9578048b12b6f63684b1df9d190e8e1a634  quota-wire-v6/README.md
 d903a4027f2eaa534e976540e8c3cb52c888a21087883f039fb03405906dfb5e  quota-wire-v6/usage-get-two-keys.json
 eb0affb787221a67ce89c99fde692c2acf1e2c3c2097e20cb5fc4b3de16fdf2a  saved-reset-v1/README.md

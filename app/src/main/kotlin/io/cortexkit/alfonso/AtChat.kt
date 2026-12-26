@@ -101,8 +101,7 @@ private fun chatWith(fonso: FonsoId, core: Core, navigator: Navigator): OneChat 
     }
     val around = AroundChat(fonso, row?.name, face, row?.computer, remember(computers) { computers::get }, home?.facts?.offline == true, waiting, places.looksFor, row?.on, modelName)
     val canBeCalled = calls?.facts?.canBeCalled?.contains(fonso) == true
-    // Taking back a message that waits at its computer isn't approved.
-    val offered = OfferedInChat(calls = canBeCalled, quotes = true, takesBackWaiting = false)
+    val offered = OfferedInChat(calls = canBeCalled, quotes = true, takesBackWaiting = true)
 
     fun now() = core.pages.chat.value?.takeIf { places.isOf(it, fonso) }
     val does: (OnChatPage) -> Unit = remember(core, fonso, places) {

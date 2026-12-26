@@ -325,7 +325,7 @@ internal fun ButtonBody(
             val size = if (isWide) 19.dp else 17.dp
             when {
                 press == Press.UnderWay && !isWide -> Box(Modifier.size(size), Alignment.Center) { Wheel(16.dp, look.ring, look.words) }
-                logo != null -> Drawn(logo, 18.dp)
+                logo != null -> Drawn(logo, 18.dp, look.words)
                 sign != null -> Drawn(sign, size, look.words)
             }
             if (below.isEmpty()) Text(words, letters, look.words, Modifier.weight(1f, fill = false), TextAlign.Center)

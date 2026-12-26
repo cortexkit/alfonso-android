@@ -33,25 +33,35 @@ public final class InApprovalChoosing extends Table {
   public int chosenLength() { int o = __offset(6); return o != 0 ? __vector_len(o) : 0; }
   public StringVector chosenVector() { return chosenVector(new StringVector()); }
   public StringVector chosenVector(StringVector obj) { int o = __offset(6); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
-  public boolean fits() { int o = __offset(8); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalTicked rows(int j) { return rows(new io.cortexkit.alfonso.bridge.flat.InApprovalTicked(), j); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalTicked rows(io.cortexkit.alfonso.bridge.flat.InApprovalTicked obj, int j) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int rowsLength() { int o = __offset(8); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalTicked.Vector rowsVector() { return rowsVector(new io.cortexkit.alfonso.bridge.flat.InApprovalTicked.Vector()); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalTicked.Vector rowsVector(io.cortexkit.alfonso.bridge.flat.InApprovalTicked.Vector obj) { int o = __offset(8); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public boolean fits() { int o = __offset(10); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createInApprovalChoosing(FlatBufferBuilder builder,
       int sectionOffset,
       int chosenOffset,
+      int rowsOffset,
       boolean fits) {
-    builder.startTable(3);
+    builder.startTable(4);
+    InApprovalChoosing.addRows(builder, rowsOffset);
     InApprovalChoosing.addChosen(builder, chosenOffset);
     InApprovalChoosing.addSection(builder, sectionOffset);
     InApprovalChoosing.addFits(builder, fits);
     return InApprovalChoosing.endInApprovalChoosing(builder);
   }
 
-  public static void startInApprovalChoosing(FlatBufferBuilder builder) { builder.startTable(3); }
+  public static void startInApprovalChoosing(FlatBufferBuilder builder) { builder.startTable(4); }
   public static void addSection(FlatBufferBuilder builder, int sectionOffset) { builder.addOffset(0, sectionOffset, 0); }
   public static void addChosen(FlatBufferBuilder builder, int chosenOffset) { builder.addOffset(1, chosenOffset, 0); }
   public static int createChosenVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startChosenVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addFits(FlatBufferBuilder builder, boolean fits) { builder.addBoolean(2, fits, false); }
+  public static void addRows(FlatBufferBuilder builder, int rowsOffset) { builder.addOffset(2, rowsOffset, 0); }
+  public static int createRowsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startRowsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addFits(FlatBufferBuilder builder, boolean fits) { builder.addBoolean(3, fits, false); }
   public static int endInApprovalChoosing(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // section

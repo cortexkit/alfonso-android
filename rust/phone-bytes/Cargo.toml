@@ -73,6 +73,7 @@ phone-voice = { path = "../phone-voice" }
 phone-wire = { path = "../phone-wire" }
 phone-words = { path = "../phone-words" }
 phone-worker = { path = "../phone-worker" }
+tick-list.workspace = true
 # The end mark.
 
 [lints]

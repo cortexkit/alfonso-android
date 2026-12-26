@@ -75,7 +75,7 @@ private fun Modifier.asOne(corner: Dp, onTap: (() -> Unit)?): Modifier {
 
 /** A row of a chat that isn't a message. @param held what a long press on it offers. */
 @Composable
-fun HeldRow(held: List<MenuItem>, content: @Composable () -> Unit) = Held(held) { touch -> Box(touch) { content() } }
+fun HeldRow(held: List<MenuItem>, content: @Composable () -> Unit) = Held(held) { touch, _ -> Box(touch) { content() } }
 
 // ---- A step of the work ----
 

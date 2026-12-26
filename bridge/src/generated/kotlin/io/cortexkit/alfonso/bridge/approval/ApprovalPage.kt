@@ -264,8 +264,8 @@ sealed interface Ending {
     data class Declined(val text: CardText?) : Ending
 
     /**
-     * It was answered, and nobody here can say whether with a yes or a no. It must not be shown as allowed. With the
-     * words of the option, if the card has it.
+     * It was answered with something that is neither a plain yes nor a plain no, or nobody here can say with what. It
+     * must not be shown as allowed. With the words of the option, if the card has it.
      */
     data class Unclear(val text: CardText?) : Ending
 
@@ -396,8 +396,13 @@ sealed interface Silence {
 data class Choosing(
     /** The section. */
     val section: Section,
-    /** The ids of the things chosen, in the section's order. */
+    /**
+     * The ids of the things chosen, in the section's order. What is allowed only through the thing that it lies in
+     * isn't among them: draw the ticks from [Choosing.rows].
+     */
     val chosen: List<String>,
+    /** How each of the section's things stands, in its order. */
+    val rows: List<Ticked>,
     /** Neither too few nor too many are chosen. */
     val fits: Boolean,
 )
@@ -664,6 +669,12 @@ sealed interface Kind {
      * card or a signed one.
      */
     data object Install : Kind
+
+    /**
+     * Automations asks how an automation goes on: one that was stopped, that lost a permission, that the person
+     * removed, or whose last run may not have finished. The card says all of it, and each answer is a button.
+     */
+    data object FlowDecision : Kind
 
     /** A permission is to be given, with a signature. */
     data object Permission : Kind

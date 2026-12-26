@@ -91,8 +91,13 @@ class QuotaWords(private val computer: (ComputerKey) -> ComputerName?, private v
         LimitName.Unnamed -> say(R.string.quota_limit)
     }
 
-    /** "2 accounts". Null for a single one. */
-    fun accounts(card: Card): Sentence? = if (card.accounts.size > 1) count(R.plurals.quota_accounts, card.accounts.size.toLong()) else null
+    /** "2 accounts", "2 keys", or "2 accounts · 1 key", because two keys can belong to one account. Null for a single one. */
+    fun accounts(card: Card): Sentence? {
+        if (card.accounts.size < 2) return null
+        val accounts = if (card.known > 0) count(R.plurals.quota_accounts, card.known.toLong()) else null
+        val keys = if (card.keys > 0) count(R.plurals.quota_keys, card.keys.toLong()) else null
+        return if (accounts != null && keys != null) say(R.string.parts, Filling.Words(accounts), Filling.Words(keys)) else accounts ?: keys
+    }
 
     /** "Week together". */
     fun together(together: Together): Sentence = say(R.string.quota_together, Filling.Words(limit(together.name)))

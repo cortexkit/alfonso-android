@@ -6,9 +6,10 @@ package io.cortexkit.alfonso.bridge.flat;
 public final class InQuotasAccountKeyVariant {
   private InQuotasAccountKeyVariant() { }
   public static final int Shared = 0;
-  public static final int Own = 1;
+  public static final int SameKey = 1;
+  public static final int Own = 2;
 
-  public static final String[] names = { "Shared", "Own", };
+  public static final String[] names = { "Shared", "SameKey", "Own", };
 
   public static String name(int e) { return names[e]; }
 }

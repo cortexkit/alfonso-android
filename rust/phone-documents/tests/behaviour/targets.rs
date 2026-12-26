@@ -48,7 +48,7 @@ fn an_address_alone_says_where_it_leads() {
             file("/work/x.rs", None),
         ),
         (art, Target::Artifact(art.into())),
-        ("ask_1c9bc216", Target::Question("ask_1c9bc216".into())),
+        ("ask_1234abcd", Target::Question("ask_1234abcd".into())),
     ] {
         assert_eq!(Target::of(address), target, "{address}");
     }
@@ -92,7 +92,7 @@ fn everything_else_leads_nowhere() {
         "art_12",
         "art_XYZ12345",
         "art_12ab34cd/../x",
-        "ask_1c9bc216x",
+        "ask_1234abcdx",
         "wrk_12ab34cd",
         &long,
     ] {

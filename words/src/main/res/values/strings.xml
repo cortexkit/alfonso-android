@@ -3550,6 +3550,10 @@
         <item quantity="one">%1$d account</item>
         <item quantity="other">%1$d accounts</item>
     </plurals>
+    <plurals name="quota_keys">
+        <item quantity="one">%1$d key</item>
+        <item quantity="other">%1$d keys</item>
+    </plurals>
     <string name="quota_of_left">%1$s of %2$d left</string>
     <string name="quota_person">Person ID: %1$s</string>
     <string name="quota_person_unknown">Person not known yet</string>

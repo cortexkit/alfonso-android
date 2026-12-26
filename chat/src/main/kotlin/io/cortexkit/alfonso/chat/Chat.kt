@@ -79,7 +79,7 @@ data class AroundChat(
  *
  * @property calls the Fonso can be called just now.
  * @property quotes words can be put above the message field.
- * @property takesBackWaiting "Edit" and "Delete" for a message that has reached its computer and waits there. **Not approved yet.**
+ * @property takesBackWaiting "Edit" and "Delete" for a message that has reached its computer and waits there. Not in a chat that can only be read.
  */
 @Immutable
 data class OfferedInChat(val calls: Boolean, val quotes: Boolean, val takesBackWaiting: Boolean)

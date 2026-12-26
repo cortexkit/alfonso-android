@@ -297,7 +297,7 @@ private fun Tile(on: OnTile, dot: Stands?, isLarge: Boolean) {
         Box(Modifier.size(if (isLarge) 64.dp else 38.dp).box(look.chosen, if (isLarge) 18.dp else 12.dp), Alignment.Center) {
             when (on) {
                 is OnTile.ASign -> Drawn(on.sign, sign, look.ink)
-                is OnTile.ALogo -> Drawn(on.logo, sign)
+                is OnTile.ALogo -> Drawn(on.logo, sign, look.ink)
                 is OnTile.ALetter -> Letter(on.of, isLarge)
                 is OnTile.AFace -> Face(on.face, if (isLarge) FaceSize.Large else FaceSize.Small)
                 is OnTile.AProvider -> {

@@ -15119,17 +15119,18 @@ pub(crate) fn text_in_approval_what(out: &mut String, from: &phone_approval::Wha
 }
 
 pub(crate) fn make_in_approval_kind(random: &mut Random) -> phone_approval::Kind {
-    match random.variant("phone_approval::Kind", 11) {
+    match random.variant("phone_approval::Kind", 12) {
         0 => phone_approval::Kind::Consent,
         1 => phone_approval::Kind::ToolPermission,
         2 => phone_approval::Kind::MacosPermission,
         3 => phone_approval::Kind::SandboxEscape,
         4 => phone_approval::Kind::Install,
-        5 => phone_approval::Kind::Permission,
-        6 => phone_approval::Kind::Settings,
-        7 => phone_approval::Kind::SecretUse,
-        8 => phone_approval::Kind::VaultAccess,
-        9 => phone_approval::Kind::RecoveryFile,
+        5 => phone_approval::Kind::FlowDecision,
+        6 => phone_approval::Kind::Permission,
+        7 => phone_approval::Kind::Settings,
+        8 => phone_approval::Kind::SecretUse,
+        9 => phone_approval::Kind::VaultAccess,
+        10 => phone_approval::Kind::RecoveryFile,
         _ => phone_approval::Kind::Other(random.text()),
     }
 }
@@ -15150,6 +15151,9 @@ pub(crate) fn text_in_approval_kind(out: &mut String, from: &phone_approval::Kin
         }
         phone_approval::Kind::Install => {
             out.push_str("Install");
+        }
+        phone_approval::Kind::FlowDecision => {
+            out.push_str("FlowDecision");
         }
         phone_approval::Kind::Permission => {
             out.push_str("Permission");
@@ -15925,6 +15929,7 @@ pub(crate) fn make_in_approval_choosing(random: &mut Random) -> phone_approval::
     phone_approval::Choosing {
         section: make_in_approval_section(random),
         chosen: random.some(|random| random.text()),
+        rows: random.some(|random| make_in_approval_ticked(random)),
         fits: random.yes(),
     }
 }
@@ -15933,6 +15938,7 @@ pub(crate) fn text_in_approval_choosing(out: &mut String, from: &phone_approval:
     let phone_approval::Choosing {
         section: its_section,
         chosen: its_chosen,
+        rows: its_rows,
         fits: its_fits,
     } = from;
     out.push_str("Choosing(");
@@ -15941,6 +15947,10 @@ pub(crate) fn text_in_approval_choosing(out: &mut String, from: &phone_approval:
     out.push_str(", chosen=");
     crate::examples::list(out, its_chosen.iter(), |out, it| {
         out.push_str(it);
+    });
+    out.push_str(", rows=");
+    crate::examples::list(out, its_rows.iter(), |out, it| {
+        text_in_approval_ticked(out, it);
     });
     out.push_str(", fits=");
     let _ = write!(out, "{}", its_fits);
@@ -15998,6 +16008,11 @@ pub(crate) fn make_in_approval_thing(random: &mut Random) -> phone_approval::Thi
     phone_approval::Thing {
         id: random.text(),
         label: make_in_approval_card_text(random),
+        title: make_in_approval_card_text(random),
+        detail: random.maybe(|random| make_in_approval_card_text(random)),
+        within: random.maybe(|random| random.text()),
+        stays_out: random.yes(),
+        more: random.maybe(|random| (random.number() as u64)),
     }
 }
 
@@ -16005,13 +16020,93 @@ pub(crate) fn text_in_approval_thing(out: &mut String, from: &phone_approval::Th
     let phone_approval::Thing {
         id: its_id,
         label: its_label,
+        title: its_title,
+        detail: its_detail,
+        within: its_within,
+        stays_out: its_stays_out,
+        more: its_more,
     } = from;
     out.push_str("Thing(");
     out.push_str("id=");
     out.push_str(its_id);
     out.push_str(", label=");
     text_in_approval_card_text(out, its_label);
+    out.push_str(", title=");
+    text_in_approval_card_text(out, its_title);
+    out.push_str(", detail=");
+    match its_detail {
+        Some(it) => {
+            text_in_approval_card_text(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", within=");
+    match its_within {
+        Some(it) => {
+            out.push_str(it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", staysOut=");
+    let _ = write!(out, "{}", its_stays_out);
+    out.push_str(", more=");
+    match its_more {
+        Some(it) => {
+            let _ = write!(out, "{}", *it as i64);
+        }
+        _ => out.push_str("null"),
+    }
     out.push(')');
+}
+
+pub(crate) fn make_in_approval_ticked(random: &mut Random) -> phone_approval::Ticked {
+    phone_approval::Ticked {
+        mark: make_in_ticklist_mark(random),
+        can_change: random.yes(),
+        no_longer_follows: random.yes(),
+    }
+}
+
+pub(crate) fn text_in_approval_ticked(out: &mut String, from: &phone_approval::Ticked) {
+    let phone_approval::Ticked {
+        mark: its_mark,
+        can_change: its_can_change,
+        no_longer_follows: its_no_longer_follows,
+    } = from;
+    out.push_str("Ticked(");
+    out.push_str("mark=");
+    text_in_ticklist_mark(out, its_mark);
+    out.push_str(", canChange=");
+    let _ = write!(out, "{}", its_can_change);
+    out.push_str(", noLongerFollows=");
+    let _ = write!(out, "{}", its_no_longer_follows);
+    out.push(')');
+}
+
+pub(crate) fn make_in_ticklist_mark(random: &mut Random) -> tick_list::Mark {
+    match random.variant("tick_list::Mark", 4) {
+        0 => tick_list::Mark::Off,
+        1 => tick_list::Mark::Partly,
+        2 => tick_list::Mark::On,
+        _ => tick_list::Mark::Through,
+    }
+}
+
+pub(crate) fn text_in_ticklist_mark(out: &mut String, from: &tick_list::Mark) {
+    match from {
+        tick_list::Mark::Off => {
+            out.push_str("Off");
+        }
+        tick_list::Mark::Partly => {
+            out.push_str("Partly");
+        }
+        tick_list::Mark::On => {
+            out.push_str("On");
+        }
+        tick_list::Mark::Through => {
+            out.push_str("Through");
+        }
+    }
 }
 
 pub(crate) fn make_in_approval_ticks_allow(random: &mut Random) -> phone_approval::TicksAllow {
@@ -61025,6 +61120,8 @@ pub(crate) fn make_in_quotas_card(random: &mut Random) -> phone_quotas::Card {
         name: random.text(),
         together: random.some(|random| make_in_quotas_together(random)),
         accounts: random.some(|random| make_in_quotas_account_row(random)),
+        known: (random.count() as u32),
+        keys: (random.count() as u32),
     }
 }
 
@@ -61034,6 +61131,8 @@ pub(crate) fn text_in_quotas_card(out: &mut String, from: &phone_quotas::Card) {
         name: its_name,
         together: its_together,
         accounts: its_accounts,
+        known: its_known,
+        keys: its_keys,
     } = from;
     out.push_str("Card(");
     out.push_str("provider=");
@@ -61048,6 +61147,10 @@ pub(crate) fn text_in_quotas_card(out: &mut String, from: &phone_quotas::Card) {
     crate::examples::list(out, its_accounts.iter(), |out, it| {
         text_in_quotas_account_row(out, it);
     });
+    out.push_str(", known=");
+    let _ = write!(out, "{}", its_known);
+    out.push_str(", keys=");
+    let _ = write!(out, "{}", its_keys);
     out.push(')');
 }
 
@@ -61164,11 +61267,15 @@ pub(crate) fn text_in_quotas_account_row(out: &mut String, from: &phone_quotas::
 }
 
 pub(crate) fn make_in_quotas_account_key(random: &mut Random) -> phone_quotas::AccountKey {
-    match random.variant("phone_quotas::AccountKey", 2) {
+    match random.variant("phone_quotas::AccountKey", 3) {
         0 => phone_quotas::AccountKey::Shared {
             provider: random.text(),
             account: random.text(),
             person: random.maybe(|random| random.text()),
+        },
+        1 => phone_quotas::AccountKey::SameKey {
+            provider: random.text(),
+            key: random.text(),
         },
         _ => phone_quotas::AccountKey::Own {
             computer: make_computer_key(random),
@@ -61200,6 +61307,17 @@ pub(crate) fn text_in_quotas_account_key(out: &mut String, from: &phone_quotas::
                 }
                 _ => out.push_str("null"),
             }
+            out.push(')');
+        }
+        phone_quotas::AccountKey::SameKey {
+            provider: its_provider,
+            key: its_key,
+        } => {
+            out.push_str("SameKey(");
+            out.push_str("provider=");
+            out.push_str(its_provider);
+            out.push_str(", key=");
+            out.push_str(its_key);
             out.push(')');
         }
         phone_quotas::AccountKey::Own {

@@ -309,6 +309,7 @@ import io.cortexkit.alfonso.bridge.approval.Target as TargetOfApproval
 import io.cortexkit.alfonso.bridge.approval.TextId as TextIdOfApproval
 import io.cortexkit.alfonso.bridge.approval.TextIs as TextIsOfApproval
 import io.cortexkit.alfonso.bridge.approval.Thing as ThingOfApproval
+import io.cortexkit.alfonso.bridge.approval.Ticked as TickedOfApproval
 import io.cortexkit.alfonso.bridge.approval.TicksAllow as TicksAllowOfApproval
 import io.cortexkit.alfonso.bridge.approval.ToRead as ToReadOfApproval
 import io.cortexkit.alfonso.bridge.approval.Tool as ToolOfApproval
@@ -1090,6 +1091,7 @@ import io.cortexkit.alfonso.bridge.flat.InApprovalTarget as FlatInApprovalTarget
 import io.cortexkit.alfonso.bridge.flat.InApprovalTextIs as FlatInApprovalTextIs
 import io.cortexkit.alfonso.bridge.flat.InApprovalTextIsVariant as FlatInApprovalTextIsVariant
 import io.cortexkit.alfonso.bridge.flat.InApprovalThing as FlatInApprovalThing
+import io.cortexkit.alfonso.bridge.flat.InApprovalTicked as FlatInApprovalTicked
 import io.cortexkit.alfonso.bridge.flat.InApprovalTicksAllow as FlatInApprovalTicksAllow
 import io.cortexkit.alfonso.bridge.flat.InApprovalTicksAllowVariant as FlatInApprovalTicksAllowVariant
 import io.cortexkit.alfonso.bridge.flat.InApprovalToRead as FlatInApprovalToRead
@@ -3810,6 +3812,7 @@ import io.cortexkit.alfonso.bridge.threads.Reading as ReadingOfThreads
 import io.cortexkit.alfonso.bridge.threads.Side as SideOfThreads
 import io.cortexkit.alfonso.bridge.threads.ThreadPage as ThreadPageOfThreads
 import io.cortexkit.alfonso.bridge.threads.Urgency as UrgencyOfThreads
+import io.cortexkit.alfonso.bridge.ticklist.Mark as MarkOfTicklist
 import io.cortexkit.alfonso.bridge.verify.Approve as ApproveOfVerify
 import io.cortexkit.alfonso.bridge.verify.Asks as AsksOfVerify
 import io.cortexkit.alfonso.bridge.verify.Back as BackOfVerify
@@ -4072,6 +4075,7 @@ internal class DownReader {
     private val inApprovalCheckAbout = FlatInApprovalCheckAbout()
     private val inApprovalCheckPlace = FlatInApprovalPlace()
     private val inApprovalCheckWho = FlatInApprovalWho()
+    private val inApprovalChoosingRows = FlatInApprovalTicked()
     private val inApprovalChoosingSection = FlatInApprovalSection()
     private val inApprovalCommandMarked = FlatInApprovalCommandParts()
     private val inApprovalCommandPartsFolder = FlatInApprovalParagraph()
@@ -8990,6 +8994,7 @@ internal class DownReader {
         FlatInApprovalKindVariant.MacosPermission -> KindOfApproval.MacosPermission
         FlatInApprovalKindVariant.SandboxEscape -> KindOfApproval.SandboxEscape
         FlatInApprovalKindVariant.Install -> KindOfApproval.Install
+        FlatInApprovalKindVariant.FlowDecision -> KindOfApproval.FlowDecision
         FlatInApprovalKindVariant.Permission -> KindOfApproval.Permission
         FlatInApprovalKindVariant.Settings -> KindOfApproval.Settings
         FlatInApprovalKindVariant.SecretUse -> KindOfApproval.SecretUse
@@ -9152,6 +9157,7 @@ internal class DownReader {
     fun inApprovalChoosing(from: FlatInApprovalChoosing): ChoosingOfApproval = ChoosingOfApproval(
         section = inApprovalSection(from.section(inApprovalChoosingSection)),
         chosen = list(from.chosenLength()) { from.chosen(it) },
+        rows = list(from.rowsLength()) { inApprovalTicked(from.rows(inApprovalChoosingRows, it)) },
         fits = from.fits(),
     )
 
@@ -9168,7 +9174,20 @@ internal class DownReader {
     fun inApprovalThing(from: FlatInApprovalThing): ThingOfApproval = ThingOfApproval(
         id = from.id(),
         label = CardTextOfApproval(from.label()),
+        title = CardTextOfApproval(from.title()),
+        detail = from.detail()?.let { CardTextOfApproval(it) },
+        within = from.within(),
+        staysOut = from.staysOut(),
+        more = if (from.hasMore()) from.more() else null,
     )
+
+    fun inApprovalTicked(from: FlatInApprovalTicked): TickedOfApproval = TickedOfApproval(
+        mark = inTicklistMark(from.mark()),
+        canChange = from.canChange(),
+        noLongerFollows = from.noLongerFollows(),
+    )
+
+    private fun inTicklistMark(number: Int) = MarkOfTicklist.entries[number]
 
     fun inApprovalTicksAllow(from: FlatInApprovalTicksAllow, last: TicksAllowOfApproval? = null): TicksAllowOfApproval = when (val variant = from.variant()) {
         FlatInApprovalTicksAllowVariant.Reading -> TicksAllowOfApproval.Reading
@@ -17737,6 +17756,8 @@ internal class DownReader {
         name = from.name(),
         together = list(from.togetherLength()) { inQuotasTogether(from.together(inQuotasCardTogether, it)) },
         accounts = list(from.accountsLength()) { inQuotasAccountRow(from.accounts(inQuotasCardAccounts, it)) },
+        known = from.known(),
+        keys = from.keys(),
     )
 
     fun inQuotasTogether(from: FlatInQuotasTogether): TogetherOfQuotas = TogetherOfQuotas(
@@ -17766,6 +17787,7 @@ internal class DownReader {
             account = from.account(),
             person = from.person(),
         )
+        FlatInQuotasAccountKeyVariant.SameKey -> AccountKeyOfQuotas.SameKey(provider = from.provider(), key = from.key())
         FlatInQuotasAccountKeyVariant.Own -> AccountKeyOfQuotas.Own(
             computer = ComputerKey(from.computer()),
             provider = from.provider(),

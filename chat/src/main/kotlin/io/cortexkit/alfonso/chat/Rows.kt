@@ -432,7 +432,7 @@ internal fun furtherOffers(row: Row, known: InPieces): List<MenuItem> {
         when (val says = row.says) {
             is Says.Own -> {
                 val own = says.own
-                // It has reached its computer and waits there. Taking it back from there isn't approved yet.
+                // It has reached its computer and waits there.
                 val isThere = own.state is State.Taken
                 val offers = own.offers.takeIf { !isThere || known.offered.takesBackWaiting }
                 fun item(words: Words, sign: Sign, what: OnMessage, tone: Tone = Tone.Ink) = { isApart: Boolean -> MenuItem(words, sign, tone = tone, isApart = isApart) { known.does(OnChatPage.Message(own.id, what)) } }

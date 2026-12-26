@@ -32,6 +32,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
@@ -93,13 +94,13 @@ internal class Overlays {
         // The page that has opened it may be gone, and with it everything that its content reads. So while it leaves, only its last picture moves.
         if (one.isLeaving) {
             Box(
-                Modifier.fillMaxSize().drawBehind { drawRect(Color.Black, alpha = one.kind.dims * shown.value) }
+                Modifier.fillMaxSize().drawBehind { drawBelow(one, shown.value) }
                     .graphicsLayer { one.kind.moves(this, shown.value, one) }.drawBehind { drawLayer(picture) },
             )
             return
         }
         val touch = if (one.kind == Over.Kind.Said) Modifier else Modifier.pointerInput(one) { detectTapGestures { one.onOutside() } }
-        Box(Modifier.fillMaxSize().then(touch).drawBehind { drawRect(Color.Black, alpha = one.kind.dims * shown.value) }) {
+        Box(Modifier.fillMaxSize().then(touch).drawBehind { drawBelow(one, shown.value) }) {
             Box(
                 Modifier.fillMaxSize().graphicsLayer { one.kind.moves(this, shown.value, one) }.drawWithContent {
                     picture.record { this@drawWithContent.drawContent() }
@@ -159,12 +160,20 @@ internal class Over(val kind: Kind) {
     var isUp by mutableStateOf(false)
     var isCentered by mutableStateOf(false)
 
+    /** What stands in front of the page beside it: the message that a menu is about. */
+    var brings by mutableStateOf<Lifted?>(null)
+
     /** How high a sheet is, in pixels, and so how far it has to go. Until it's measured, further than any screen is high. */
     var height by mutableFloatStateOf(10_000f)
 
     /** Where it grows from, as a part of the screen's width and height. */
     var fromX = 0f
     var fromY = 0f
+}
+
+private fun DrawScope.drawBelow(one: Over, shown: Float) {
+    drawRect(Color.Black, alpha = one.kind.dims * shown)
+    one.brings?.pieces?.forEach { it.draw(this) }
 }
 
 private fun Over.Kind.moves(scope: GraphicsLayerScope, shown: Float, one: Over) = with(scope) {

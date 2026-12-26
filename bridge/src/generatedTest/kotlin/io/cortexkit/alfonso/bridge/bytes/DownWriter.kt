@@ -261,6 +261,7 @@ import io.cortexkit.alfonso.bridge.approval.Switch as SwitchOfApproval
 import io.cortexkit.alfonso.bridge.approval.Target as TargetOfApproval
 import io.cortexkit.alfonso.bridge.approval.TextIs as TextIsOfApproval
 import io.cortexkit.alfonso.bridge.approval.Thing as ThingOfApproval
+import io.cortexkit.alfonso.bridge.approval.Ticked as TickedOfApproval
 import io.cortexkit.alfonso.bridge.approval.TicksAllow as TicksAllowOfApproval
 import io.cortexkit.alfonso.bridge.approval.ToRead as ToReadOfApproval
 import io.cortexkit.alfonso.bridge.approval.Tool as ToolOfApproval
@@ -910,6 +911,7 @@ import io.cortexkit.alfonso.bridge.flat.InApprovalTarget as FlatInApprovalTarget
 import io.cortexkit.alfonso.bridge.flat.InApprovalTextIs as FlatInApprovalTextIs
 import io.cortexkit.alfonso.bridge.flat.InApprovalTextIsVariant as FlatInApprovalTextIsVariant
 import io.cortexkit.alfonso.bridge.flat.InApprovalThing as FlatInApprovalThing
+import io.cortexkit.alfonso.bridge.flat.InApprovalTicked as FlatInApprovalTicked
 import io.cortexkit.alfonso.bridge.flat.InApprovalTicksAllow as FlatInApprovalTicksAllow
 import io.cortexkit.alfonso.bridge.flat.InApprovalTicksAllowVariant as FlatInApprovalTicksAllowVariant
 import io.cortexkit.alfonso.bridge.flat.InApprovalToRead as FlatInApprovalToRead
@@ -10255,6 +10257,11 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
             FlatInApprovalKind.addVariant(to, FlatInApprovalKindVariant.Install)
             FlatInApprovalKind.endInApprovalKind(to)
         }
+        KindOfApproval.FlowDecision -> {
+            FlatInApprovalKind.startInApprovalKind(to)
+            FlatInApprovalKind.addVariant(to, FlatInApprovalKindVariant.FlowDecision)
+            FlatInApprovalKind.endInApprovalKind(to)
+        }
         KindOfApproval.Permission -> {
             FlatInApprovalKind.startInApprovalKind(to)
             FlatInApprovalKind.addVariant(to, FlatInApprovalKindVariant.Permission)
@@ -10587,9 +10594,11 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
     fun inApprovalChoosing(from: ChoosingOfApproval): Int {
         val section = inApprovalSection(from.section)
         val chosen = places(from.chosen) { text(it) }
+        val rows = places(from.rows) { inApprovalTicked(it) }
         FlatInApprovalChoosing.startInApprovalChoosing(to)
         FlatInApprovalChoosing.addSection(to, section)
         FlatInApprovalChoosing.addChosen(to, chosen)
+        FlatInApprovalChoosing.addRows(to, rows)
         FlatInApprovalChoosing.addFits(to, from.fits)
         return FlatInApprovalChoosing.endInApprovalChoosing(to)
     }
@@ -10613,10 +10622,26 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
     fun inApprovalThing(from: ThingOfApproval): Int {
         val id = text(from.id)
         val label = text(from.label.text)
+        val title = text(from.title.text)
+        val detail = from.detail?.let { text(it.text) } ?: 0
+        val within = from.within?.let { text(it) } ?: 0
         FlatInApprovalThing.startInApprovalThing(to)
         FlatInApprovalThing.addId(to, id)
         FlatInApprovalThing.addLabel(to, label)
+        FlatInApprovalThing.addTitle(to, title)
+        FlatInApprovalThing.addDetail(to, detail)
+        FlatInApprovalThing.addWithin(to, within)
+        FlatInApprovalThing.addStaysOut(to, from.staysOut)
+        from.more?.let { present { FlatInApprovalThing.addMore(to, it) } }
         return FlatInApprovalThing.endInApprovalThing(to)
+    }
+
+    fun inApprovalTicked(from: TickedOfApproval): Int {
+        FlatInApprovalTicked.startInApprovalTicked(to)
+        FlatInApprovalTicked.addMark(to, from.mark.ordinal)
+        FlatInApprovalTicked.addCanChange(to, from.canChange)
+        FlatInApprovalTicked.addNoLongerFollows(to, from.noLongerFollows)
+        return FlatInApprovalTicked.endInApprovalTicked(to)
     }
 
     fun inApprovalTicksAllow(from: TicksAllowOfApproval): Int = when (from) {
@@ -29536,6 +29561,8 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         FlatInQuotasCard.addName(to, name)
         FlatInQuotasCard.addTogether(to, together)
         FlatInQuotasCard.addAccounts(to, accounts)
+        FlatInQuotasCard.addKnown(to, from.known)
+        FlatInQuotasCard.addKeys(to, from.keys)
         return FlatInQuotasCard.endInQuotasCard(to)
     }
 
@@ -29584,6 +29611,15 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
             FlatInQuotasAccountKey.addProvider(to, provider)
             FlatInQuotasAccountKey.addAccount(to, account)
             FlatInQuotasAccountKey.addPerson(to, person)
+            FlatInQuotasAccountKey.endInQuotasAccountKey(to)
+        }
+        is AccountKeyOfQuotas.SameKey -> {
+            val provider = text(from.provider)
+            val key = text(from.key)
+            FlatInQuotasAccountKey.startInQuotasAccountKey(to)
+            FlatInQuotasAccountKey.addVariant(to, FlatInQuotasAccountKeyVariant.SameKey)
+            FlatInQuotasAccountKey.addProvider(to, provider)
+            FlatInQuotasAccountKey.addKey(to, key)
             FlatInQuotasAccountKey.endInQuotasAccountKey(to)
         }
         is AccountKeyOfQuotas.Own -> {

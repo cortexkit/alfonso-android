@@ -2124,6 +2124,15 @@ internal class UpWriter(to: FlatBufferBuilder) : Writing(to) {
             FlatInQuotasAccountKey.addPerson(to, person)
             FlatInQuotasAccountKey.endInQuotasAccountKey(to)
         }
+        is AccountKeyOfQuotas.SameKey -> {
+            val provider = text(from.provider)
+            val key = text(from.key)
+            FlatInQuotasAccountKey.startInQuotasAccountKey(to)
+            FlatInQuotasAccountKey.addVariant(to, FlatInQuotasAccountKeyVariant.SameKey)
+            FlatInQuotasAccountKey.addProvider(to, provider)
+            FlatInQuotasAccountKey.addKey(to, key)
+            FlatInQuotasAccountKey.endInQuotasAccountKey(to)
+        }
         is AccountKeyOfQuotas.Own -> {
             val computer = text(from.computer.text)
             val provider = text(from.provider)

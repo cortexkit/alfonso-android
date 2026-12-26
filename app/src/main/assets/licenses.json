@@ -1262,6 +1262,14 @@
    ]
   },
   {
+   "name": "chat-outbox",
+   "version": "0.6.0",
+   "license": "MIT",
+   "texts": [
+    286
+   ]
+  },
+  {
    "name": "chrono",
    "version": "0.4.46",
    "license": "MIT",
@@ -3110,7 +3118,7 @@
   },
   {
    "name": "phone-approval",
-   "version": "0.3.0",
+   "version": "0.6.0",
    "license": "MIT",
    "texts": [
     286
@@ -3118,7 +3126,7 @@
   },
   {
    "name": "phone-signed",
-   "version": "0.3.0",
+   "version": "0.6.0",
    "license": "MIT",
    "texts": [
     286
@@ -3572,7 +3580,7 @@
   },
   {
    "name": "service-answers",
-   "version": "0.3.0",
+   "version": "0.6.0",
    "license": "MIT",
    "texts": [
     286
@@ -3612,7 +3620,7 @@
   },
   {
    "name": "signed-answers",
-   "version": "0.3.0",
+   "version": "0.6.0",
    "license": "MIT",
    "texts": [
     286
@@ -3784,6 +3792,14 @@
    "license": "MIT",
    "texts": [
     294
+   ]
+  },
+  {
+   "name": "tick-list",
+   "version": "0.6.0",
+   "license": "MIT",
+   "texts": [
+    286
    ]
   },
   {

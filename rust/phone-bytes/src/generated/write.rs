@@ -9112,6 +9112,9 @@ pub(crate) fn in_approval_kind<'a>(
         phone_approval::Kind::Install => {
             args.variant = flat::InApprovalKindVariant::Install;
         }
+        phone_approval::Kind::FlowDecision => {
+            args.variant = flat::InApprovalKindVariant::FlowDecision;
+        }
         phone_approval::Kind::Permission => {
             args.variant = flat::InApprovalKindVariant::Permission;
         }
@@ -9656,6 +9659,7 @@ pub(crate) fn in_approval_choosing<'a>(
     let phone_approval::Choosing {
         section: its_section,
         chosen: its_chosen,
+        rows: its_rows,
         fits: its_fits,
     } = from;
     let args = flat::InApprovalChoosingArgs {
@@ -9664,6 +9668,13 @@ pub(crate) fn in_approval_choosing<'a>(
             None
         } else {
             Some(vector(to, its_chosen.iter(), |to, it| to.create_string(it)))
+        },
+        rows: if its_rows.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_rows.iter(), |to, it| {
+                in_approval_ticked(to, it)
+            }))
         },
         fits: *its_fits,
     };
@@ -9712,12 +9723,54 @@ pub(crate) fn in_approval_thing<'a>(
     let phone_approval::Thing {
         id: its_id,
         label: its_label,
+        title: its_title,
+        detail: its_detail,
+        within: its_within,
+        stays_out: its_stays_out,
+        more: its_more,
     } = from;
     let args = flat::InApprovalThingArgs {
         id: Some(to.create_string(its_id)),
         label: Some(to.create_string((&its_label.0))),
+        title: Some(to.create_string((&its_title.0))),
+        detail: match its_detail {
+            Some(it) => Some(to.create_string((&it.0))),
+            None => None,
+        },
+        within: match its_within {
+            Some(it) => Some(to.create_string(it)),
+            None => None,
+        },
+        stays_out: *its_stays_out,
+        more: its_more.as_ref().map(|it| *it),
     };
     flat::InApprovalThing::create(to, &args)
+}
+
+pub(crate) fn in_approval_ticked<'a>(
+    to: &mut To<'a>,
+    from: &phone_approval::Ticked,
+) -> WIPOffset<flat::InApprovalTicked<'a>> {
+    let phone_approval::Ticked {
+        mark: its_mark,
+        can_change: its_can_change,
+        no_longer_follows: its_no_longer_follows,
+    } = from;
+    let args = flat::InApprovalTickedArgs {
+        mark: in_ticklist_mark(its_mark),
+        can_change: *its_can_change,
+        no_longer_follows: *its_no_longer_follows,
+    };
+    flat::InApprovalTicked::create(to, &args)
+}
+
+pub(crate) fn in_ticklist_mark(from: &tick_list::Mark) -> flat::InTicklistMark {
+    match from {
+        tick_list::Mark::Off => flat::InTicklistMark::Off,
+        tick_list::Mark::Partly => flat::InTicklistMark::Partly,
+        tick_list::Mark::On => flat::InTicklistMark::On,
+        tick_list::Mark::Through => flat::InTicklistMark::Through,
+    }
 }
 
 pub(crate) fn in_approval_ticks_allow<'a>(
@@ -39160,6 +39213,8 @@ pub(crate) fn in_quotas_card<'a>(
         name: its_name,
         together: its_together,
         accounts: its_accounts,
+        known: its_known,
+        keys: its_keys,
     } = from;
     let args = flat::InQuotasCardArgs {
         provider: Some(to.create_string(its_provider)),
@@ -39178,6 +39233,8 @@ pub(crate) fn in_quotas_card<'a>(
                 in_quotas_account_row(to, it)
             }))
         },
+        known: *its_known,
+        keys: *its_keys,
     };
     flat::InQuotasCard::create(to, &args)
 }
@@ -39286,6 +39343,14 @@ pub(crate) fn in_quotas_account_key<'a>(
                 Some(it) => Some(to.create_string(it)),
                 None => None,
             };
+        }
+        phone_quotas::AccountKey::SameKey {
+            provider: its_provider,
+            key: its_key,
+        } => {
+            args.variant = flat::InQuotasAccountKeyVariant::SameKey;
+            args.provider = Some(to.create_string(its_provider));
+            args.key = Some(to.create_string(its_key));
         }
         phone_quotas::AccountKey::Own {
             computer: its_computer,

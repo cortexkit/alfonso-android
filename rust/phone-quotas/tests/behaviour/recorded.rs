@@ -26,7 +26,7 @@ fn json_of(file: &str) -> Value {
 }
 
 /// The files that these tests read. One that is added or missing fails [`they_are_the_recorded_ones`].
-const READ: [&str; 21] = [
+const READ: [&str; 25] = [
     "quota-phone-v3.1/error-invalid_request.json",
     "quota-phone-v3.1/error-provider_refused.json",
     "quota-phone-v3.1/error-recently_reset.json",
@@ -44,6 +44,10 @@ const READ: [&str; 21] = [
     "quota-wire-v5/usage-get-unknown-charge.json",
     "quota-wire-v5/usage-get-unmetered.json",
     "quota-wire-v6/usage-get-two-keys.json",
+    "quota-wire-v6-each-key/usage-get-one-failing.json",
+    "quota-wire-v6-each-key/usage-get-other-computer.json",
+    "quota-wire-v6-each-key/usage-get-two-keys.json",
+    "quota-wire-v6-each-key/usage-get-unnamed-sign-in.json",
     "saved-reset-v1/usage-get-by-hand.json",
     "saved-reset-v1/usage-get-each-its-own.json",
     "saved-reset-v1/usage-get-without-member.json",
@@ -62,7 +66,7 @@ fn they_are_the_recorded_ones() {
             listed.insert(file.to_owned());
         }
     }
-    let read: BTreeSet<String> = READ[..20].iter().map(|file| (*file).to_owned()).collect();
+    let read: BTreeSet<String> = READ[..24].iter().map(|file| (*file).to_owned()).collect();
     assert_eq!(listed, read, "each has a test here");
     let mut there = BTreeSet::new();
     for entry in fs::read_dir(folder()).expect("a folder").flatten() {
@@ -215,6 +219,51 @@ fn two_keys_that_nobody_can_tell_apart_are_one_row_with_the_computers_words() {
     assert_eq!((&says.limits[..], says.point), (&[][..], None));
     assert_eq!(stays.limits[0].used_percent, 12.0);
     assert_eq!(page.cards.len(), 2, "and the other provider");
+}
+
+/// Two computers. Both have the first key, each under its own word, and only one has the key of the server.
+#[test]
+fn each_recorded_key_has_a_line_of_its_own() {
+    let of = |file: &str| json_of(&format!("quota-wire-v6-each-key/usage-get-{file}.json"));
+    let mut phone = Phone::that_has_read(&[of("two-keys"), of("other-computer")]);
+    let names = |phone: &Phone| {
+        let rows = phone.rows().into_iter();
+        rows.map(|row| row.name.map(|name| name.to_string()))
+            .collect::<Vec<_>>()
+    };
+    let both = [
+        Some("Deepseek · desktop-copy".to_owned()),
+        Some("Deepseek · server".to_owned()),
+    ];
+    assert_eq!(names(&phone), both);
+    let card = phone.page().cards.remove(0);
+    assert_eq!((card.known, card.keys, card.together), (0, 2, vec![]));
+    let used: Vec<f64> = card
+        .accounts
+        .iter()
+        .map(|row| row.limits[0].used_percent)
+        .collect();
+    assert_eq!(used[1], 70.0);
+    let page = phone.open(&card.accounts[0].key);
+    assert_eq!(page.computers.len(), 2);
+
+    // One of them is refused. The other one goes on.
+    phone.event(Event::Refresh);
+    let first = phone.reads()[0].0;
+    phone.answers(first, &of("one-failing"));
+    let rows = phone.rows();
+    assert_eq!(names(&phone), both);
+    assert!(matches!(rows[1].age, Age::NoReading(_)), "{:?}", rows[1]);
+    assert_eq!(rows[0].limits.len(), 1);
+}
+
+#[test]
+fn a_recorded_sign_in_without_a_name_is_neither_an_account_nor_a_key() {
+    let file = "quota-wire-v6-each-key/usage-get-unnamed-sign-in.json";
+    let phone = Phone::that_has_read(&[json_of(file)]);
+    let page = phone.page();
+    let card = &page.cards[0];
+    assert_eq!((card.known, card.keys, card.accounts.len()), (0, 0, 1));
 }
 
 #[test]

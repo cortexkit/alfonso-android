@@ -453,7 +453,8 @@ class EveryFeatureRowTest {
                 }
                 is SecretSheet.Service -> {
                     ours(words.service(sheet.servicePage))
-                    ours(words.saving(sheet.servicePage.saving, sheet.servicePage.computer, null))
+                    // A service's own page has no kind. The others are here because a rare reason seldom meets the form of a login.
+                    for (kind in SecretKind.entries + null) ours(words.saving(sheet.servicePage.saving, sheet.servicePage.computer, kind))
                     for (field in sheet.servicePage.sealed) {
                         ours(words.field(field))
                         field.trouble?.let { ours(words.trouble(it)) }

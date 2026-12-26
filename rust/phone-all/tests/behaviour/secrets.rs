@@ -1143,6 +1143,11 @@ impl Toy for Computers {
                 all.expect("an object").retain(|name, _| name == provider);
                 Said::Body(services.to_string().into())
             }
+            // After a key for a service was saved. One of the computers doesn't manage any programs.
+            "harness.status" if at == 0 => Said::Refused("unknown_method"),
+            "harness.status" => Said::Body(
+                include_bytes!("../../../phone-programs/fixtures/thalamus-harness-install-v1.6/status-not-installed.reply.json").to_vec(),
+            ),
             other => panic!("nobody asks {other}"),
         }
     }

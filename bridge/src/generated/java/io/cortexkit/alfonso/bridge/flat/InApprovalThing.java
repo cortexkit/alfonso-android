@@ -33,23 +33,51 @@ public final class InApprovalThing extends Table {
   public String label() { int o = __offset(6); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer labelAsByteBuffer() { return __vector_as_bytebuffer(6, 1); }
   public ByteBuffer labelInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 6, 1); }
+  public String title() { int o = __offset(8); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer titleAsByteBuffer() { return __vector_as_bytebuffer(8, 1); }
+  public ByteBuffer titleInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 8, 1); }
+  public String detail() { int o = __offset(10); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer detailAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
+  public ByteBuffer detailInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
+  public String within() { int o = __offset(12); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer withinAsByteBuffer() { return __vector_as_bytebuffer(12, 1); }
+  public ByteBuffer withinInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 12, 1); }
+  public boolean staysOut() { int o = __offset(14); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean hasMore() { return 0 != __offset(16); }
+  public long more() { int o = __offset(16); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
 
   public static int createInApprovalThing(FlatBufferBuilder builder,
       int idOffset,
-      int labelOffset) {
-    builder.startTable(2);
+      int labelOffset,
+      int titleOffset,
+      int detailOffset,
+      int withinOffset,
+      boolean staysOut,
+      long more) {
+    builder.startTable(7);
+    InApprovalThing.addMore(builder, more);
+    InApprovalThing.addWithin(builder, withinOffset);
+    InApprovalThing.addDetail(builder, detailOffset);
+    InApprovalThing.addTitle(builder, titleOffset);
     InApprovalThing.addLabel(builder, labelOffset);
     InApprovalThing.addId(builder, idOffset);
+    InApprovalThing.addStaysOut(builder, staysOut);
     return InApprovalThing.endInApprovalThing(builder);
   }
 
-  public static void startInApprovalThing(FlatBufferBuilder builder) { builder.startTable(2); }
+  public static void startInApprovalThing(FlatBufferBuilder builder) { builder.startTable(7); }
   public static void addId(FlatBufferBuilder builder, int idOffset) { builder.addOffset(0, idOffset, 0); }
   public static void addLabel(FlatBufferBuilder builder, int labelOffset) { builder.addOffset(1, labelOffset, 0); }
+  public static void addTitle(FlatBufferBuilder builder, int titleOffset) { builder.addOffset(2, titleOffset, 0); }
+  public static void addDetail(FlatBufferBuilder builder, int detailOffset) { builder.addOffset(3, detailOffset, 0); }
+  public static void addWithin(FlatBufferBuilder builder, int withinOffset) { builder.addOffset(4, withinOffset, 0); }
+  public static void addStaysOut(FlatBufferBuilder builder, boolean staysOut) { builder.addBoolean(5, staysOut, false); }
+  public static void addMore(FlatBufferBuilder builder, long more) { builder.addLong(6, more, 0L); }
   public static int endInApprovalThing(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // id
     builder.required(o, 6);  // label
+    builder.required(o, 8);  // title
     return o;
   }
 

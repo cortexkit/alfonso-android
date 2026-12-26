@@ -211,11 +211,11 @@ fn an_artifact_on_the_phone_needs_no_question() {
 #[test]
 fn a_question_opens_while_the_bell_has_it() {
     let mut world = World::new(1);
-    let ask = "ask_1c9bc216";
+    let ask = "ask_1234abcd";
     world.rows(
         0,
         vec![
-            row("m1", "[a](ask_1c9bc216)", vec![]),
+            row("m1", "[a](ask_1234abcd)", vec![]),
             row("m2", "words", vec![]),
         ],
     );

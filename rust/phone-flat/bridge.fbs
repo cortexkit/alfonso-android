@@ -1600,6 +1600,7 @@ enum InApprovalKindVariant : ubyte {
   MacosPermission,
   SandboxEscape,
   Install,
+  FlowDecision,
   Permission,
   Settings,
   SecretUse,
@@ -1644,6 +1645,13 @@ enum InApprovalSilenceVariant : ubyte {
   Words,
   Option,
   NotSaid,
+}
+
+enum InTicklistMark : ubyte {
+  Off,
+  Partly,
+  On,
+  Through,
 }
 
 enum InApprovalTicksAllowVariant : ubyte {
@@ -5907,6 +5915,7 @@ enum InQuotasTone : ubyte {
 
 enum InQuotasAccountKeyVariant : ubyte {
   Shared,
+  SameKey,
   Own,
 }
 
@@ -10291,6 +10300,7 @@ table InApprovalSilence {
 table InApprovalChoosing {
   section: InApprovalSection (required);
   chosen: [string];
+  rows: [InApprovalTicked];
   fits: bool;
 }
 
@@ -10307,6 +10317,17 @@ table InApprovalSection {
 table InApprovalThing {
   id: string (required);
   label: string (required);
+  title: string (required);
+  detail: string;
+  within: string;
+  stays_out: bool;
+  more: ulong = null;
+}
+
+table InApprovalTicked {
+  mark: InTicklistMark;
+  can_change: bool;
+  no_longer_follows: bool;
 }
 
 table InApprovalTicksAllow {
@@ -16878,6 +16899,8 @@ table InQuotasCard {
   name: string (required);
   together: [InQuotasTogether];
   accounts: [InQuotasAccountRow];
+  known: uint;
+  keys: uint;
 }
 
 table InQuotasTogether {
@@ -16906,6 +16929,7 @@ table InQuotasAccountKey {
   provider: string;
   account: string;
   person: string;
+  key: string;
   computer: string;
   own_account: string;
   sign_in: string;

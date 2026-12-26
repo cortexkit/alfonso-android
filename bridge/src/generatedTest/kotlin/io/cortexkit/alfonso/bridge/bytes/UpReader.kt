@@ -1638,6 +1638,7 @@ internal class UpReader {
             account = from.account(),
             person = from.person(),
         )
+        FlatInQuotasAccountKeyVariant.SameKey -> AccountKeyOfQuotas.SameKey(provider = from.provider(), key = from.key())
         FlatInQuotasAccountKeyVariant.Own -> AccountKeyOfQuotas.Own(
             computer = ComputerKey(from.computer()),
             provider = from.provider(),
