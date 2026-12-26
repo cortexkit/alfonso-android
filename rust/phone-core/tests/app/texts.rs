@@ -96,7 +96,7 @@ fn a_card_with_a_text_waits_in_the_bell() {
     let id = world.files_a_text(false);
     assert_eq!(world.screens.bell.rows.len(), before + 1);
     let rows = format!("{:?}", world.screens.bell.rows);
-    assert!(rows.contains(&format!("Allow {id}")), "{rows}");
+    assert!(rows.contains(&format!("May I do {id}?")), "{rows}");
     assert_eq!(world.openings(), 0, "nobody has opened it");
 }
 

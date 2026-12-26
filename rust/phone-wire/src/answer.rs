@@ -1,6 +1,6 @@
 //! What every answer has in common: its envelope, its lists read row by row, and the rows left out.
 
-use std::{fmt, ops::Deref};
+use std::fmt;
 
 use serde::{
     Deserialize, Deserializer,
@@ -8,40 +8,7 @@ use serde::{
 };
 use serde_json::value::RawValue;
 
-/// JSON exactly as the computer sent it, byte for byte.
-///
-/// It derefs to [`RawValue`], whose `get` gives the text. Two are equal if their bytes are, so the same content with
-/// its fields in another order is not equal.
-#[derive(Clone, Debug)]
-pub struct Json(Box<RawValue>);
-
-impl Json {
-    pub(crate) fn copy(raw: &RawValue) -> Self {
-        Self(raw.to_owned())
-    }
-}
-
-impl From<Box<RawValue>> for Json {
-    fn from(raw: Box<RawValue>) -> Self {
-        Self(raw)
-    }
-}
-
-impl Deref for Json {
-    type Target = RawValue;
-
-    fn deref(&self) -> &RawValue {
-        &self.0
-    }
-}
-
-impl PartialEq for Json {
-    fn eq(&self, other: &Self) -> bool {
-        self.get() == other.get()
-    }
-}
-
-impl Eq for Json {}
+pub(crate) use service_answers::Json;
 
 /// Why a whole answer can't be read: it isn't JSON, or not of the shape that call answers with.
 ///

@@ -49,7 +49,7 @@ pub enum TextIs {
     },
     /// "Couldn't open the text.", with "Try again", which is [`Event::LookAgain`](crate::Event::LookAgain). Only the no is offered.
     Failed,
-    /// The computer doesn't open it for this phone. "Couldn't open the text." without another try. Only the no is offered.
+    /// The computer doesn't open it for this device. "Couldn't open the text." without another try. Only the no is offered.
     NotOnThisPhone,
 }
 

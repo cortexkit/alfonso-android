@@ -59,7 +59,7 @@ fn joined(paragraphs: &[Paragraph]) -> String {
     let lines = paragraphs.iter().map(|paragraph| {
         let parts = paragraph.parts.iter();
         parts
-            .map(|(Part::Words(part) | Part::Code(part))| part.as_str())
+            .map(|(Part::Words(part) | Part::Code(part) | Part::Lookalike(part))| part.as_str())
             .collect::<String>()
     });
     lines.collect::<Vec<_>>().join("\n")

@@ -85,6 +85,22 @@ fn what_is_no_change() {
 }
 
 #[test]
+fn the_request_cannot_rename_a_known_fonso() {
+    let mut phone = Phone::with(&card());
+    let originally = phone.page();
+    phone.hears(&with(card(), |card| {
+        card["subject"]["label"] = json!("Someone Else")
+    }));
+    let page = phone.page();
+    assert_eq!(page.who, originally.who);
+    assert_eq!(
+        page.request_calls_itself,
+        Some(phone_approval::CardText("Someone Else".into()))
+    );
+    assert_eq!(page.version, originally.version);
+}
+
+#[test]
 fn what_is_a_change() {
     let changes: [(&str, Value); 11] = [
         // Somebody else asks.
@@ -136,7 +152,31 @@ fn choices_that_still_exist_stay() {
     let page = phone.page();
     assert_eq!(page.sections.len(), 1);
     assert_eq!(page.sections[0].chosen, ["b"]);
-    assert_eq!(page.line, Some(Line::Changed));
+    assert_eq!(
+        page.line,
+        Some(Line::ChoicesGone {
+            names: ["Orchard", "Garden Club"]
+                .map(|name| phone_approval::CardText(name.into()))
+                .to_vec(),
+            more: 0,
+        })
+    );
+}
+
+#[test]
+fn a_retained_choice_with_a_changed_meaning_requires_review() {
+    let mut phone = Phone::with(&choosing());
+    phone.picks("calendars", "a", true);
+    phone.picks("calendars", "b", true);
+    phone.hears(&with(choosing(), |card| {
+        card["picksDigest"] = json!("digest two");
+        let options = card["cardPicks"]["sections"][0]["options"]
+            .as_array_mut()
+            .unwrap();
+        options.remove(0);
+        options[0]["label"] = json!("Whole calendar");
+    }));
+    assert_eq!(phone.page().line, Some(Line::Changed));
 }
 
 /// A slow list from before must never bring a card back.

@@ -454,7 +454,7 @@ internal data class PhoneAddress(
 /**
  * Something that the person has done, or an answer of Android.
  *
- * Each command gets exactly one [Reply], except [Kind.OnPage]. A command without one, because its core has ended, is
+ * A command gets one [Reply] unless its kind says otherwise. A command still waiting for a reply when its core ends is
  * given to the next core with `again` set.
  */
 internal data class Command(
@@ -825,6 +825,26 @@ sealed class Kind {
      * even such a command is refused by name.
      */
     internal data object Malformed : Kind()
+
+    /**
+     * How the open pages fit in the window. Send at the start of each core and whenever it changes. It is not saved and
+     * gets no reply.
+     */
+    data class Layout(val layout: io.cortexkit.alfonso.bridge.Layout) : Kind() {
+        override fun toString() = "Layout(..)"
+    }
+}
+
+/** How many pages the window can show together. */
+sealed interface Layout {
+    /** One page at a time. */
+    data object One : Layout
+
+    /** The board and chat can stand beside each other. */
+    data class Desk(
+        /** The chat field has the cursor, or the person touched or scrolled the chat in the last two minutes. */
+        val atChat: Boolean,
+    ) : Layout
 }
 
 /** A field that a file stands beside. */

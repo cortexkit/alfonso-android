@@ -48,7 +48,7 @@ fn kind(path: &str) -> Option<Kind> {
 /// Whether this says alone where something is, without a folder to begin from.
 ///
 /// ```
-/// use phone_wire::paths::is_absolute;
+/// use service_answers::paths::is_absolute;
 ///
 /// assert!(is_absolute("/home/ada/plan.md") && is_absolute(r"C:\Users\zoe\report.txt"));
 /// assert!(is_absolute("c:/work/app") && is_absolute(r"\\server\share\a.txt"));
@@ -62,7 +62,9 @@ pub fn is_absolute(path: &str) -> bool {
 pub fn is_root(path: &str) -> bool {
     match kind(path) {
         Some(Kind::Root) => path.trim_end_matches('/').is_empty(),
-        Some(Kind::Drive) => path[2..].trim_end_matches(is_slash).is_empty(),
+        Some(Kind::Drive) => path
+            .get(2..)
+            .is_some_and(|tail| tail.trim_end_matches(is_slash).is_empty()),
         Some(Kind::Server) => server(path)
             .is_some_and(|(_, rest)| !rest.trim_end_matches(is_slash).contains(is_slash)),
         None => false,
@@ -73,7 +75,7 @@ pub fn is_root(path: &str) -> bool {
 /// isn't absolute is read as if it began with `/`.
 ///
 /// ```
-/// use phone_wire::paths::last_part;
+/// use service_answers::paths::last_part;
 ///
 /// assert_eq!(last_part(r"C:\Users\zoe\report.txt"), "report.txt");
 /// assert_eq!(last_part(r"/home/ada/a\b.txt"), r"a\b.txt");
@@ -92,7 +94,7 @@ pub fn last_part(path: &str) -> &str {
 /// path. Each ends with its slash, and what stands before the first name stays with that name.
 ///
 /// ```
-/// use phone_wire::paths::steps;
+/// use service_answers::paths::steps;
 ///
 /// let of = |path| steps(path).collect::<Vec<_>>();
 /// assert_eq!(of("/Users/zoe/garden"), ["/Users/", "zoe/", "garden"]);
@@ -104,13 +106,10 @@ pub fn steps(path: &str) -> impl Iterator<Item = &str> {
     let is_between = between(path);
     let mut rest = path;
     std::iter::from_fn(move || {
-        let name = rest.find(|c| !is_between(c)).unwrap_or(rest.len());
-        let slash = rest[name..].find(is_between).map(|at| name + at);
-        let end = slash.map_or(rest.len(), |slash| {
-            let next = rest[slash..].find(|c| !is_between(c));
-            next.map_or(rest.len(), |next| slash + next)
-        });
-        let (step, others) = rest.split_at(end);
+        let name = rest.trim_start_matches(is_between);
+        let trailing = name.trim_start_matches(|c| !is_between(c));
+        let others = trailing.trim_start_matches(is_between);
+        let step = rest.get(..rest.len().checked_sub(others.len())?)?;
         rest = others;
         (!step.is_empty()).then_some(step)
     })
@@ -120,8 +119,12 @@ pub fn steps(path: &str) -> impl Iterator<Item = &str> {
 pub fn slashes_around(path: &str, step: &str) -> (usize, usize) {
     let is_between = between(path);
     let name = step.trim_start_matches(is_between);
-    let before = step.len() - name.len();
-    (before, name.len() - name.trim_end_matches(is_between).len())
+    let before = step.len().saturating_sub(name.len());
+    (
+        before,
+        name.len()
+            .saturating_sub(name.trim_end_matches(is_between).len()),
+    )
 }
 
 /// What stands between the parts of this path.
@@ -136,7 +139,7 @@ fn between(path: &str) -> fn(char) -> bool {
 /// module.
 ///
 /// ```
-/// use phone_wire::paths::may_be_opened;
+/// use service_answers::paths::may_be_opened;
 ///
 /// assert!(may_be_opened(r"C:\Users\zoe\report.txt"));
 /// assert!(!may_be_opened(r"\\server\share\a.txt"));
@@ -166,7 +169,7 @@ fn is_own_linux(path: &str) -> bool {
         let is_it = ["wsl$", "wsl.localhost"]
             .iter()
             .any(|own| server.eq_ignore_ascii_case(own));
-        // Nobody here knows how far back these steps go.
+        // A parent component could leave the Linux share, so don't assume this path stays local.
         is_it && !rest.split(is_slash).any(|part| part == "..")
     })
 }

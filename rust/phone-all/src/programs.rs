@@ -395,7 +395,15 @@ fn ended(id: InstallId, computer: &ComputerKey, end: TapEnd, facts: &Facts) -> I
     let end = match end {
         TapEnd::Done(body) => End::Answer(body),
         TapEnd::Refused { .. } if is_not_offered(computer, INSTALL, facts) => End::NotOffered,
-        TapEnd::Refused { code, message, .. } => End::Refused { code, message },
+        TapEnd::Refused {
+            code,
+            message,
+            detail,
+        } => End::Refused {
+            code,
+            message,
+            detail,
+        },
         TapEnd::NotSent | TapEnd::NotStored { .. } => End::NotSent,
         TapEnd::MayHaveRun => End::NotKnown,
     };

@@ -23,6 +23,17 @@ pub enum Part {
     Words(String),
     /// The code of one character that nobody could see. The screen draws it in the color of a warning.
     Code(String),
+    /// Text that can look like other characters. It is underlined, not replaced.
+    Lookalike(String),
+}
+
+impl Part {
+    /// The text that is drawn, without its styling.
+    pub fn text(&self) -> &str {
+        match self {
+            Self::Words(text) | Self::Code(text) | Self::Lookalike(text) => text,
+        }
+    }
 }
 
 /// Only the sizes: what the words say stays out of every record.
@@ -37,6 +48,7 @@ impl std::fmt::Debug for Part {
         match self {
             Self::Words(words) => write!(f, "Words({} bytes)", words.len()),
             Self::Code(code) => write!(f, "Code({} bytes)", code.len()),
+            Self::Lookalike(text) => write!(f, "Lookalike({} bytes)", text.len()),
         }
     }
 }
@@ -94,8 +106,7 @@ pub fn line(text: &str) -> String {
             shown.push(' ');
         }
         for part in paragraph.parts {
-            let (Part::Words(part) | Part::Code(part)) = part;
-            shown.push_str(&part);
+            shown.push_str(part.text());
         }
     }
     shown
@@ -160,7 +171,7 @@ mod tests {
         let lines = paragraphs(text).into_iter().map(|paragraph| {
             let parts = paragraph.parts.into_iter();
             parts
-                .map(|(Part::Words(part) | Part::Code(part))| part)
+                .map(|(Part::Words(part) | Part::Code(part) | Part::Lookalike(part))| part)
                 .collect::<String>()
         });
         lines.collect::<Vec<_>>().join("\n")

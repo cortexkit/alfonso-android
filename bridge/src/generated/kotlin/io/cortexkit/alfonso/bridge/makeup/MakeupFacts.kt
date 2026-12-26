@@ -1,6 +1,29 @@
 // Made by rust/phone-mirror from rust/phone-makeup/src/facts.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.makeup
 
+/** A pending persona change that has a name for the persona in effect. */
+sealed interface PersonaChange {
+    /** A different persona with a title. */
+    data class Named(
+        /** The title of the persona in effect. */
+        val current: String,
+        /** The title of the chosen persona. */
+        val next: String,
+    ) : PersonaChange
+
+    /** A different persona whose title is not known. */
+    data class Unnamed(
+        /** The title of the persona in effect. */
+        val current: String,
+    ) : PersonaChange
+
+    /** A different version of the same persona. */
+    data class Version(
+        /** The title of the persona in effect. */
+        val current: String,
+    ) : PersonaChange
+}
+
 /** How important a persona finds something. */
 sealed interface Need {
     /** It can't be without it. */

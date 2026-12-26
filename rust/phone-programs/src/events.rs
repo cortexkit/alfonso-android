@@ -126,6 +126,8 @@ pub enum End {
         code: String,
         /// The message beside it.
         message: Option<String>,
+        /// The computer's JSON detail, if provided.
+        detail: Option<Vec<u8>>,
     },
     /// The computer doesn't offer it to this phone, so surely nothing was sent.
     NotOffered,

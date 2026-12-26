@@ -5,6 +5,7 @@ import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.DockCommand
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.Kind
+import io.cortexkit.alfonso.bridge.Layout
 import io.cortexkit.alfonso.bridge.OnDetails
 import io.cortexkit.alfonso.bridge.OnFeature
 import io.cortexkit.alfonso.bridge.OpenChat
@@ -98,6 +99,64 @@ class OpenPagesTest {
 
     /** The home page is open, and the core knows it. */
     private fun begins() = assertEquals(listOf(View.Fonso(juniper)), goes())
+
+    @Test
+    fun `desk layout is sent before pages and presence alone opens nothing`() {
+        val pages = atDesk()
+        val chat = Where(pane = Pane.Chat)
+        pages.followsWindow(chat, juniper, null)
+        assertEquals(listOf(one, this.chat(Needs.OfChat(juniper))), sent.corePages())
+        sent.clear()
+
+        pages.followsWindow(chat, juniper, DeskLayout(false))
+        pages.followsWindow(chat, juniper, DeskLayout(false))
+        pages.followsWindow(chat, juniper, DeskLayout(true))
+        assertEquals(listOf(desk(atChat = false), desk(atChat = true)), sent.corePages())
+        sent.clear()
+
+        pages.followsWindow(chat, juniper, null)
+        assertEquals(listOf(one), sent.corePages())
+    }
+
+    @Test
+    fun `picking another Fonso drops the previous chat presence before choosing`() {
+        val pages = atDesk()
+        val chat = Where(pane = Pane.Chat)
+        pages.followsWindow(chat, juniper, DeskLayout(true))
+        sent.clear()
+
+        pages.preparesDeskPick()
+        pages.chooses(moss)
+        pages.followsWindow(chat, moss, DeskLayout(false))
+        assertEquals(listOf(desk(atChat = false), Kind.Dock(DockCommand.Chosen(moss)), this.chat(Needs.OfChat(moss))), sent.corePages())
+    }
+
+    @Test
+    fun `the bell filter and details cover the desk chat without reopening it`() {
+        val pages = atDesk()
+        val at = DeskLayout(false)
+        val chat = Where()
+        pages.followsWindow(chat, juniper, at)
+        assertEquals(listOf(desk(atChat = false), this.chat(Needs.OfChat(juniper))), sent.corePages())
+        sent.clear()
+
+        pages.followsWindow(chat.copy(sheet = Sheet.Bell), juniper, at)
+        pages.followsWindow(chat.copy(sheet = Sheet.Filter), juniper, at)
+        pages.followsWindow(chat.copy(pane = Pane.Details), juniper, at)
+        pages.followsWindow(chat, juniper, at)
+        assertEquals(listOf(View.Bell, View.Filter, View.Details(juniper), View.Chat).map(Kind::Show), sent.corePages())
+
+        sent.clear()
+        pages.followsWindow(chat.copy(isAll = true), juniper, at)
+        pages.followsWindow(chat, moss, at)
+        assertEquals(listOf(Kind.Show(View.Home), this.chat(Needs.OfChat(moss))), sent.corePages())
+    }
+
+    private val one = Kind.Layout(Layout.One)
+    private fun desk(atChat: Boolean) = Kind.Layout(Layout.Desk(atChat))
+    private fun List<Kind>.corePages() = filterNot { it is Kind.Feature }
+
+    private fun atDesk() = OpenPages({ sent += it; ++number }, ::chat, ::needsAtHome, ::needsHere)
 
     @Test
     fun `the notes are opened over their document, both once, and again when the person comes back`() {

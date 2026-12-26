@@ -275,7 +275,7 @@ private fun OfWork(row: WorkRow, reads: ((Transcript) -> Unit)?, does: (OnDetail
     val clock = clock()
     val said = timed { now ->
         val time = DetailsWords.time(row.time, now)
-        val doing = DetailsWords.doing(row.doing, now, clock)
+        val doing = DetailsWords.doing(row, now, clock)
         // It stands below "Running" already.
         if (row.doing == Doing.Running && time != null) time else Timed(doing.words.then(time?.words), earliest(doing.changesAt, time?.changesAt))
     }
@@ -324,7 +324,7 @@ private fun OneWork(card: WorkCard, fonso: String?, canShowRun: Boolean, does: (
         RowsCard {
             val took = row.time as? WorkTime.Took
             timed { now ->
-                val doing = DetailsWords.doing(row.doing, now, clock)
+                val doing = DetailsWords.doing(row, now, clock)
                 val time = if (took == null) DetailsWords.time(row.time, now) else null
                 Timed(doing.words.then(time?.words), earliest(doing.changesAt, time?.changesAt))
             }?.let { Line(kind, it, tone = Tone.Ink) }

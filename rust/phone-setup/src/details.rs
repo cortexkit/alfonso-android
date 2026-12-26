@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use phone_wire::{PersonaInfo, ReportLink, Seat, Workspace};
+use phone_wire::{PersonaIdentity, PersonaInfo, ReportLink, Seat, Workspace};
 use serde::Deserialize;
 use serde_json::value::RawValue;
 
@@ -14,6 +14,8 @@ use crate::json::{Unexpected, answer, filled, object};
 pub(crate) struct Details {
     pub purpose: Option<Arc<str>>,
     pub persona: Option<PersonaInfo>,
+    pub persona_active: Option<PersonaIdentity>,
+    pub persona_pending: Option<PersonaIdentity>,
     pub project: Option<Project>,
     pub seat: Option<Seat>,
     pub workspace: Option<Workspace>,
@@ -43,6 +45,8 @@ pub(crate) fn read(body: &[u8]) -> Result<Details, Unexpected> {
         purpose: Option<String>,
         #[serde(borrow)]
         persona: Option<&'a RawValue>,
+        #[serde(rename = "persona_pending", borrow)]
+        persona_pending: Option<&'a RawValue>,
         project: Option<Project>,
         seat: Option<Seat>,
         workspace: Option<Workspace>,
@@ -66,6 +70,12 @@ pub(crate) fn read(body: &[u8]) -> Result<Details, Unexpected> {
         persona: wire
             .persona
             .and_then(|raw| PersonaInfo::read(&object(raw).ok()?)),
+        persona_active: wire
+            .persona
+            .and_then(|raw| PersonaIdentity::read(&object(raw).ok()?)),
+        persona_pending: wire
+            .persona_pending
+            .and_then(|raw| PersonaIdentity::read(&object(raw).ok()?)),
         project: wire.project,
         seat: wire.seat,
         workspace: wire.workspace,

@@ -180,15 +180,19 @@ impl Meeting {
         let fonso = self.shown_fonso().cloned();
         self.boards.kept.clone_from(&fonso);
         let look_at = now.steady.saturating_add(LOOK_BESIDE_AFTER);
-        self.boards.look_beside_at = fonso.is_some().then_some(look_at);
+        self.boards.look_beside_at = (!self.is_desk && fonso.is_some()).then_some(look_at);
         self.show(Input::Shown(fonso), now);
     }
 
     fn shown_fonso(&self) -> Option<&FonsoId> {
         match &self.view {
             View::Fonso(fonso) => Some(fonso),
-            _ => None,
+            _ => self.board_beside_chat(),
         }
+    }
+
+    pub(super) fn shown_board_has_changed(&self) -> bool {
+        self.boards.kept.as_ref() != self.shown_fonso()
     }
 
     /// Whether the network costs the person something.
@@ -411,6 +415,10 @@ impl Meeting {
             && !self.boards.next.contains(&number)
         {
             // It was wanted a moment ago, and the network may be another one by now.
+            return self.events.push_back(Event::NothingToRead(id));
+        }
+        if self.is_desk && self.boards.kept.as_ref() != Some(fonso) {
+            // A watch can still hear a change after the board is hidden. Keep the notice so the next opening reads the board.
             return self.events.push_back(Event::NothingToRead(id));
         }
         let asked = self.views.begin_board(&key, fonso, now);

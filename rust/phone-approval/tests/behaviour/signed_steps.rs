@@ -46,6 +46,8 @@ fn what_this_version_declares() {
         "config-plan-files",
         "secret-use-approval",
         "secret-use-envelope",
+        "secret-hour",
+        "secret-sign-in",
         "flow-install-grants",
         "flow-install-entry-statements",
         "flow-install-fleet-statements",

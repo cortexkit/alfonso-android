@@ -198,6 +198,8 @@ pub struct World {
     pub caller: crate::caller::Caller,
     /// Every change that has gone out, with the name of its order.
     pub sequences: Vec<((&'static str, &'static str), phone_core::Sequence)>,
+    /// Full driver order trace, only for tests that compare two runs.
+    pub orders: Option<Vec<Order>>,
     /// What happens to the next call of this operation, and only to that one.
     pub next_one: Option<(&'static str, Manner)>,
     /// Nothing with this name gets through, as behind a call that hangs.
@@ -395,6 +397,7 @@ impl World {
             speaker: Default::default(),
             caller: Default::default(),
             sequences: Vec::new(),
+            orders: None,
             stuck: None,
             next_one: None,
             sizes: SIZES,
@@ -1758,6 +1761,9 @@ impl World {
     pub fn carry_orders(&mut self) {
         self.greets();
         while let Some(order) = self.net.next_order() {
+            if let Some(orders) = &mut self.orders {
+                orders.push(order.clone());
+            }
             match order {
                 Order::Account(open) => {
                     assert_ne!(self.account, open, "it's told twice");

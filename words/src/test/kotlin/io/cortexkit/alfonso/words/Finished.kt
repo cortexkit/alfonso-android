@@ -65,7 +65,7 @@ object Finished : Texts() {
     private fun withoutForeignWords(sentence: Sentence): Sentence = sentence.copy(with = sentence.with.map(::withoutForeignWords))
 
     private fun withoutForeignWords(filling: Filling): Filling = when (filling) {
-        is Filling.Quoted, is Filling.Plain, is Filling.Folder -> Filling.Quoted("…")
+        is Filling.Quoted, is Filling.Reported, is Filling.Plain, is Filling.Folder -> Filling.Quoted("…")
         is Filling.Words -> Filling.Words(withoutForeignWords(filling.sentence))
         is Filling.Pieces -> Filling.Pieces(filling.pieces.map(::withoutForeignWords))
         is Filling.Name, is Filling.Number, is Filling.Decimal, is Filling.Amount, is Filling.Time, is Filling.Language -> filling
@@ -83,6 +83,7 @@ object Finished : Texts() {
                 val forms = all.filterKeys { it.first == keyOf(sentence) }.values
                 assertTrue("${keyOf(sentence)} doesn't mark somebody else's words", forms.all { "“$mark”" in it || "‹$mark›" in it || "«$mark»" in it })
             }
+            is Filling.Reported -> assertTrue("${keyOf(sentence)} doesn't show the computer's sentence on its own", sentence.resource == R.string.name_alone)
             // It looks like no words of the app. Those that do bring their marks along as a sentence of their own.
             is Filling.Plain -> assertFalse("${filling.text} isn't plain", filling.text.any(Char::isWhitespace))
             is Filling.Words -> marksForeignWords(filling.sentence)

@@ -9,8 +9,12 @@ package io.cortexkit.alfonso.bridge.approval
 data class Programs(
     /** "Project": the folder that it counts for. */
     val project: CardText,
+    /** The project path, with lookalikes marked for display only. */
+    val markedProject: Paragraph,
     /** "Programs": each path whole. */
     val programs: List<CardText>,
+    /** The same program paths, with lookalikes marked for display only. */
+    val markedPrograms: List<Paragraph>,
     /**
      * "Also in this project's other worktrees", with each folder. `null` if the card has none, and then there's no box.
      */
@@ -23,6 +27,8 @@ data class Programs(
 data class Worktrees(
     /** Each path whole. */
     val folders: List<CardText>,
+    /** The same folders, with lookalikes marked for display only. */
+    val markedFolders: List<Paragraph>,
     /** The box is ticked. On a settled card: it was, when somebody gave the yes. */
     val isTicked: Boolean,
 )
@@ -35,7 +41,7 @@ enum class ProgramsAre {
      */
     Offered,
 
-    /** "These programs or folders have characters the phone can't show, so they can't be allowed from here." */
+    /** "These programs or folders have characters the device can't show, so they can't be allowed from here." */
     NotVisible,
 
     /** "These programs or folders aren't written as plain paths, so they can't be allowed from here." */

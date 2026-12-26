@@ -33,6 +33,10 @@ sealed interface Filling {
     @ConsistentCopyVisibility
     data class Quoted internal constructor(val text: String) : Filling
 
+    /** A complete sentence supplied by the computer. It stands on its own, without quotation marks. */
+    @ConsistentCopyVisibility
+    data class Reported internal constructor(val text: String) : Filling
+
     /**
      * Somebody else's own words that can't be taken for something that the app says, so they need no quotation marks. Only [plainOrMarked] and
      * [plainAddressOrMarked] make one of a text that comes from elsewhere.
@@ -91,7 +95,7 @@ internal fun words(resource: Int, vararg with: Filling) = Filling.Words(say(reso
 internal fun number(number: Long) = Filling.Number(number)
 
 /** A finished line from the computer, kept on one line so it can't change the layout of the words around it. */
-internal fun reported(text: String?): Sentence? = nameOf(text)?.let { say(R.string.name_alone, it) }
+internal fun reported(text: String?): Sentence? = visible(text)?.let { say(R.string.name_alone, Filling.Reported(it)) }
 
 /** Two short sentences in one line, as in "Connected · 2 Fonsos". */
 fun Sentence.then(next: Sentence?): Sentence =
@@ -182,6 +186,7 @@ abstract class Texts {
     private fun write(filling: Filling): String = when (filling) {
         is Filling.Name -> apart(filling.text)
         is Filling.Quoted -> apart(filling.text)
+        is Filling.Reported -> apart(filling.text)
         is Filling.Plain -> filling.text
         is Filling.Folder -> apart(filling.text)
         is Filling.Number -> filling.number.toString()

@@ -489,24 +489,26 @@ fn all_of<'a, W>(
 }
 
 fn amounts(sums: &Sums, marks: AtLimit) -> Amounts {
+    let (today, month) = (amount(&sums.day), amount(&sums.month));
     Amounts {
-        today: amount(&sums.day),
-        month: amount(&sums.month),
-        mark: (sums.day.reached || sums.month.reached).then_some(marks),
+        today,
+        month,
+        mark: (today.reached || month.reached).then_some(marks),
     }
 }
 
 fn amount(period: &Period) -> Amount {
     let spent = period.spend().whole();
     let limit = period.limit.map(Nanos::from);
+    let reached = limit.is_some_and(|limit| spent >= limit);
     Amount {
         spent: Some(spent),
         limit,
-        reached: period.reached,
+        reached,
         bar: limit.map(|limit| Bar {
             filled: filled(spent, limit),
             tone: match () {
-                () if period.reached => Tone::Red,
+                () if reached => Tone::Red,
                 () if spent * 5 >= limit * 4 => Tone::Amber,
                 () => Tone::Green,
             },

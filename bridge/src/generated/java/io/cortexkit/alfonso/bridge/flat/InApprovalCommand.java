@@ -36,29 +36,33 @@ public final class InApprovalCommand extends Table {
   public String shell() { int o = __offset(8); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer shellAsByteBuffer() { return __vector_as_bytebuffer(8, 1); }
   public ByteBuffer shellInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 8, 1); }
-  public String level() { int o = __offset(10); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer levelAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
-  public ByteBuffer levelInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
-  public boolean keepsRunning() { int o = __offset(12); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public String reason() { int o = __offset(14); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer reasonAsByteBuffer() { return __vector_as_bytebuffer(14, 1); }
-  public ByteBuffer reasonInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 14, 1); }
-  public String note() { int o = __offset(16); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer noteAsByteBuffer() { return __vector_as_bytebuffer(16, 1); }
-  public ByteBuffer noteInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 16, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCommandParts marked() { return marked(new io.cortexkit.alfonso.bridge.flat.InApprovalCommandParts()); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCommandParts marked(io.cortexkit.alfonso.bridge.flat.InApprovalCommandParts obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public String level() { int o = __offset(12); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer levelAsByteBuffer() { return __vector_as_bytebuffer(12, 1); }
+  public ByteBuffer levelInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 12, 1); }
+  public boolean keepsRunning() { int o = __offset(14); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public String reason() { int o = __offset(16); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer reasonAsByteBuffer() { return __vector_as_bytebuffer(16, 1); }
+  public ByteBuffer reasonInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 16, 1); }
+  public String note() { int o = __offset(18); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer noteAsByteBuffer() { return __vector_as_bytebuffer(18, 1); }
+  public ByteBuffer noteInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 18, 1); }
 
   public static int createInApprovalCommand(FlatBufferBuilder builder,
       int textOffset,
       int folderOffset,
       int shellOffset,
+      int markedOffset,
       int levelOffset,
       boolean keepsRunning,
       int reasonOffset,
       int noteOffset) {
-    builder.startTable(7);
+    builder.startTable(8);
     InApprovalCommand.addNote(builder, noteOffset);
     InApprovalCommand.addReason(builder, reasonOffset);
     InApprovalCommand.addLevel(builder, levelOffset);
+    InApprovalCommand.addMarked(builder, markedOffset);
     InApprovalCommand.addShell(builder, shellOffset);
     InApprovalCommand.addFolder(builder, folderOffset);
     InApprovalCommand.addText(builder, textOffset);
@@ -66,21 +70,23 @@ public final class InApprovalCommand extends Table {
     return InApprovalCommand.endInApprovalCommand(builder);
   }
 
-  public static void startInApprovalCommand(FlatBufferBuilder builder) { builder.startTable(7); }
+  public static void startInApprovalCommand(FlatBufferBuilder builder) { builder.startTable(8); }
   public static void addText(FlatBufferBuilder builder, int textOffset) { builder.addOffset(0, textOffset, 0); }
   public static void addFolder(FlatBufferBuilder builder, int folderOffset) { builder.addOffset(1, folderOffset, 0); }
   public static void addShell(FlatBufferBuilder builder, int shellOffset) { builder.addOffset(2, shellOffset, 0); }
-  public static void addLevel(FlatBufferBuilder builder, int levelOffset) { builder.addOffset(3, levelOffset, 0); }
-  public static void addKeepsRunning(FlatBufferBuilder builder, boolean keepsRunning) { builder.addBoolean(4, keepsRunning, false); }
-  public static void addReason(FlatBufferBuilder builder, int reasonOffset) { builder.addOffset(5, reasonOffset, 0); }
-  public static void addNote(FlatBufferBuilder builder, int noteOffset) { builder.addOffset(6, noteOffset, 0); }
+  public static void addMarked(FlatBufferBuilder builder, int markedOffset) { builder.addOffset(3, markedOffset, 0); }
+  public static void addLevel(FlatBufferBuilder builder, int levelOffset) { builder.addOffset(4, levelOffset, 0); }
+  public static void addKeepsRunning(FlatBufferBuilder builder, boolean keepsRunning) { builder.addBoolean(5, keepsRunning, false); }
+  public static void addReason(FlatBufferBuilder builder, int reasonOffset) { builder.addOffset(6, reasonOffset, 0); }
+  public static void addNote(FlatBufferBuilder builder, int noteOffset) { builder.addOffset(7, noteOffset, 0); }
   public static int endInApprovalCommand(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // text
     builder.required(o, 6);  // folder
     builder.required(o, 8);  // shell
-    builder.required(o, 10);  // level
-    builder.required(o, 14);  // reason
+    builder.required(o, 10);  // marked
+    builder.required(o, 12);  // level
+    builder.required(o, 16);  // reason
     return o;
   }
 

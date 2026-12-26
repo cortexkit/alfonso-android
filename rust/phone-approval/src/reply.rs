@@ -1,7 +1,7 @@
 //! What the computer's replies mean.
 
-use phone_wire::Json;
 use serde_json::value::RawValue;
+use service_answers::Json;
 
 use crate::events::Answered;
 use crate::raw::Object;
@@ -92,12 +92,12 @@ pub(crate) fn refuses_a_tap(end: &Answered) -> bool {
     )
 }
 
-/// Whether a refusal says that the computer doesn't take this phone's word.
+/// Whether a refusal says that the computer doesn't take this device's word.
 pub(crate) fn is_about_the_phone(code: &str) -> bool {
     matches!(
         code,
         "elicitation_operator_required"
-            // The same for a reading. Without the rights of the person, `consent.get` takes the phone for a program that asks
+            // The same for a reading. Without the rights of the person, `consent.get` takes the device for a program that asks
             // for its own cards.
             | "elicitation_requester_refused"
             | "elicitation_not_owner"

@@ -18,6 +18,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.bridge.AppPart
 import io.cortexkit.alfonso.bridge.FonsoId
@@ -34,6 +35,7 @@ import io.cortexkit.alfonso.ui.AboveField
 import io.cortexkit.alfonso.ui.BarButton
 import io.cortexkit.alfonso.ui.BarGroup
 import io.cortexkit.alfonso.ui.ChatBar
+import io.cortexkit.alfonso.ui.DeskChatBar
 import io.cortexkit.alfonso.ui.Covered
 import io.cortexkit.alfonso.ui.Empty
 import io.cortexkit.alfonso.ui.GroupButton
@@ -41,6 +43,7 @@ import io.cortexkit.alfonso.ui.Note
 import io.cortexkit.alfonso.ui.RoundButton
 import io.cortexkit.alfonso.ui.Sign
 import io.cortexkit.alfonso.ui.TalkPage
+import io.cortexkit.alfonso.ui.TalkPlace
 import io.cortexkit.alfonso.ui.TalkState
 import io.cortexkit.alfonso.ui.Tone
 import io.cortexkit.alfonso.ui.WithBar
@@ -92,16 +95,18 @@ internal const val LIT = 2_400
 @Composable
 fun ChatScreen(
     page: ChatShown?, around: AroundChat, offered: OfferedInChat, remark: Sentence?, covered: Covered?, pictures: ChatPicturesFrom, does: (OnChatPage) -> Unit, goes: (ToChat) -> Unit,
-    onBack: (() -> Unit)? = null, onNewest: (Boolean) -> Unit = {}, transcriptTitle: String? = null, start: @Composable () -> Unit = {},
+    onBack: (() -> Unit)? = null, onNewest: (Boolean) -> Unit = {}, transcriptTitle: String? = null,
+    onDetails: (() -> Unit)? = null, retainedPlace: TalkPlace? = null, isLive: Boolean = true, start: @Composable () -> Unit = {},
 ) = BoxWithConstraints(Modifier.fillMaxSize()) {
     val density = LocalDensity.current
     val direction = LocalLayoutDirection.current
     val edges = WindowInsets.safeDrawing
     val letters = rememberLetters()
-    val width = minOf(constraints.maxWidth - edges.getLeft(density, direction) - edges.getRight(density, direction), with(density) { WIDEST.roundToPx() })
+    val widest = if (onDetails == null) WIDEST else 720.dp
+    val width = minOf(constraints.maxWidth - edges.getLeft(density, direction) - edges.getRight(density, direction), with(density) { widest.roundToPx() }).coerceAtLeast(1)
     val zone = clock().zone
     val setting = remember(width, density, letters, zone) { Setting(width, density.density, density.fontScale, letters, zone) }
-    InWidth(page, around, offered, remark, covered, pictures, does, goes, onBack, onNewest, start, setting, transcriptTitle)
+    InWidth(page, around, offered, remark, covered, pictures, does, goes, onBack, onNewest, start, setting, transcriptTitle, widest, onDetails, retainedPlace, isLive)
 }
 
 /** A work uses the chat's rows, but never opens a message field. */
@@ -126,14 +131,15 @@ fun ChatAtMessage(
 private fun InWidth(
     page: ChatShown?, around: AroundChat, offered: OfferedInChat, remark: Sentence?, covered: Covered?, pictures: ChatPicturesFrom, does: (OnChatPage) -> Unit, goes: (ToChat) -> Unit,
     onBack: (() -> Unit)?, onNewest: (Boolean) -> Unit, start: @Composable () -> Unit, setting: Setting, transcriptTitle: String?,
+    widest: Dp, onDetails: (() -> Unit)?, retainedPlace: TalkPlace?, isLive: Boolean,
 ) {
     val facts = page?.facts
     val work = (facts?.whose as? Whose.Work)?.title ?: transcriptTitle
     val noTranscript = work != null && facts?.shows == Shows.Closed(Why.NotPaired)
-    val kept = rememberChat(page.takeUnless { noTranscript }, setting, isWork = work != null)
+    val kept = rememberChat(page.takeUnless { noTranscript }, setting, isWork = work != null, atDesk = around.fonso.takeIf { onDetails != null })
     // The rows of the chat before this one are never shown below another name.
     val list = kept.list?.takeIf { !noTranscript && page != null && it.page.number == page.number }
-    val talk = rememberTalk(around.fonso to work, isCalm = true)
+    val talk = rememberTalk(around.fonso to work, isCalm = true, retainedPlace = retainedPlace)
     val slide = rememberTalkSlide()
     val quote = remember(goes) { MarkBar(quotes = { goes(ToChat.Quote(it)) }) }
     val links = page?.links.orEmpty()
@@ -159,7 +165,7 @@ private fun InWidth(
             if (around.looksFor != null) lit = at.key
         }
     }
-    if (page != null && list != null) {
+    if (isLive && page != null && list != null) {
         Tells(talk, list, kept, page.facts, does)
         if (work == null) TellsNewest(talk, list, page.facts, onNewest)
     }
@@ -176,7 +182,7 @@ private fun InWidth(
     val atFoot = why == Why.NotBackedUp && rows.isNotEmpty()
     TalkPage(
         work?.let(::own) ?: say(fonsoName(around.name)), onBack ?: {}, say(R.string.page_back), rows, { it.key }, ::sortOf, covered, talk,
-        bar = if (onBack != null || work != null) null else ({ TopOf(around, offered, start, { choosesLevel = true }, goes) }),
+        bar = if (onBack != null || work != null) null else ({ TopOf(around, offered, start, { choosesLevel = true }, goes, onDetails) }),
         second = if (work != null && around.computer != null) say(computerName(around.computer)) else null,
         actions = if (work != null && !noTranscript) ({ GroupButton(Sign.Gear, say(R.string.chat_detail), { choosesLevel = true }) }) else null,
         under = { Under(remark, facts, around, hasRows = rows.isNotEmpty(), instead.takeUnless { atFoot }) { does(OnChatPage.HasReadRemark) } },
@@ -185,7 +191,7 @@ private fun InWidth(
         over = if (!noTranscript && (onBack == null || work != null) && (talk.isAway || facts?.below == Edge.More)) ({
             RoundButton(Sign.Down, say(R.string.chat_to_newest), { if (facts?.below == Edge.More) does(OnChatPage.Chat(OnChat.ToEnd)) else talk.toNewest() })
         }) else null,
-        heightOf = { it.height }, slide = slide, isLow = true,
+        heightOf = { it.height }, slide = slide, isLow = true, widest = widest,
     ) { _, piece -> OnePiece(piece, known, isLit = piece.row.key == lit) { lit = null } }
 }
 
@@ -202,16 +208,20 @@ private fun sortOf(piece: Piece): Any = when (piece.what) {
 }
 
 @Composable
-private fun TopOf(around: AroundChat, offered: OfferedInChat, start: @Composable () -> Unit, onLevels: () -> Unit, goes: (ToChat) -> Unit) = ChatBar(
-    start, say(fonsoName(around.name)), if (offered.calls) ({ goes(ToChat.Call) }) else null, say(R.string.call_voice_call_label),
-) {
+private fun TopOf(around: AroundChat, offered: OfferedInChat, start: @Composable () -> Unit, onLevels: () -> Unit, goes: (ToChat) -> Unit, onDetails: (() -> Unit)?) {
     // The home page holds what is offered for as long as somebody looks at the chat, so the button doesn't go away under a finger.
     val canSearch = LocalOffers.current.has(AppPart.Search, around.on)
-    BarGroup {
-        if (canSearch) GroupButton(Sign.Search, say(R.string.chat_search), { goes(ToChat.Search) })
-        GroupButton(Sign.Bell, say(R.string.bell_title), { goes(ToChat.Bell) }, count = around.waiting)
-        GroupButton(Sign.Gear, say(R.string.chat_detail), onLevels)
+    val name = say(fonsoName(around.name))
+    val call = say(R.string.call_voice_call_label)
+    val calls = if (offered.calls) ({ goes(ToChat.Call) }) else null
+    val tools: @Composable () -> Unit = {
+        BarGroup {
+            if (canSearch) GroupButton(Sign.Search, say(R.string.chat_search), { goes(ToChat.Search) })
+            if (onDetails == null) GroupButton(Sign.Bell, say(R.string.bell_title), { goes(ToChat.Bell) }, count = around.waiting)
+            GroupButton(if (onDetails == null) Sign.Gear else Sign.Sliders, say(R.string.chat_detail), onLevels)
+        }
     }
+    if (onDetails == null) ChatBar(start, name, calls, call, tools) else DeskChatBar(name, onDetails, calls, call, tools)
 }
 
 /**

@@ -2,7 +2,7 @@
 
 use phone_changes::{Kind as TapKind, Tap, Whom};
 use phone_store::{Draft, Error, Field, SentFile};
-use phone_views::{DockCommand, NeedsKey, OnRoom, ViewId};
+use phone_views::{DockCommand, FonsoId, NeedsKey, OnRoom, ViewId};
 
 use crate::app::{Closed, Stage, stage_of};
 use crate::clock::Time;
@@ -14,7 +14,8 @@ use crate::features::signed;
 use crate::fields::{FieldInRoom, StandsThere};
 use crate::joining::{AskedFor, OnJoining, OnLeaving, step_of};
 use crate::kotlin::{
-    Answer, Command, CommandId, End, FileField, Kind, Note, QuestionNumber, Refused, Reply, View,
+    Answer, Command, CommandId, End, FileField, Kind, Layout, Note, QuestionNumber, Refused, Reply,
+    View,
 };
 use crate::meeting::TappedRow;
 use crate::pages::{OnAccount, OpenPage, PageInput, Post};
@@ -27,6 +28,12 @@ impl Work {
     /// Does what the app has asked for at the moment `given`.
     pub(crate) fn command(&mut self, command: Command, given: Time, now: Time) {
         let id = command.id;
+        if let Kind::Layout(layout) = command.kind {
+            return self.changes_layout(layout, now);
+        }
+        if self.layout.is_desk() && matches!(command.kind, Kind::Dock(DockCommand::Passes(_))) {
+            return self.reply(id, End::Done);
+        }
         if !matches!(command.kind, Kind::Dock(DockCommand::Passes(_))) {
             // It may be about the page that the person sees by now.
             self.shows_the_middle(now);
@@ -262,7 +269,7 @@ impl Work {
             Kind::Dock(DockCommand::Passes(fonso)) => {
                 // What waits of the page before isn't fetched any more, although the new one isn't made yet.
                 let view = View::Fonso(fonso.clone());
-                self.shared.show(view.clone());
+                self.shared.show(view.clone(), None, &[]);
                 let others_went_by = match &self.in_the_middle {
                     Some((before, others)) => *others || *before != fonso,
                     None => self.view != view,
@@ -270,7 +277,9 @@ impl Work {
                 self.in_the_middle = Some((fonso, others_went_by));
             }
             Kind::Dock(DockCommand::Chosen(fonso)) => {
-                if let Some(meeting) = &mut self.meeting {
+                if self.layout.is_desk() {
+                    self.chooses_from_the_rail(fonso, now);
+                } else if let Some(meeting) = &mut self.meeting {
                     meeting.choose(fonso, now.now());
                 }
             }
@@ -452,6 +461,9 @@ impl Work {
             // See above.
             Kind::SendWhatWaits => return,
             Kind::Malformed => return self.malformed(id),
+            Kind::Layout(_) => {
+                unreachable!("layout is handled before commands that can be refused")
+            }
         }
         self.reply(id, End::Done);
     }
@@ -589,7 +601,9 @@ impl Work {
         };
         doing.opens(page.clone(), now.now())?;
         let number = doing.number_for_a_page();
-        self.looks_at(View::Chat, now);
+        if !self.layout.is_desk() {
+            self.looks_at(View::Chat, now);
+        }
         for view in [View::Chat, View::Commands, View::Step, View::Search] {
             // It's of the chat that was open before.
             self.shared.forget(&view);
@@ -598,6 +612,10 @@ impl Work {
             OpenPage::Chat(chat) => self.opens_a_chat(chat, number, now),
             OpenPage::Transcript(work) => self.opens_a_transcript(work, number, now),
             _ => return Err(Refused::Malformed),
+        }
+        if self.layout.is_desk() {
+            // The new opening, not the previous chat, says whose board is beside it.
+            self.looks_at(View::Chat, now);
         }
         Ok(())
     }
@@ -631,10 +649,36 @@ impl Work {
     }
 
     pub(crate) fn looks_at(&mut self, view: View, now: Time) {
-        self.turns_to(&view, now);
+        let beside = self.turns_to(&view, now);
         if let Some(meeting) = &mut self.meeting {
-            meeting.look_at(view, now.now());
+            meeting.look_at(view, beside, now.now());
         }
+    }
+
+    fn changes_layout(&mut self, layout: Layout, now: Time) {
+        if self.layout.is_desk() == layout.is_desk() {
+            self.layout = layout;
+            return;
+        }
+        // A board that came into the middle before the rail appeared is already on the screen.
+        self.shows_the_middle(now);
+        self.layout = layout;
+        let view = self.view.clone();
+        let beside = self.board_beside_chat(&view).cloned();
+        let closed = self.chat_sees_the_view(&view, now);
+        self.shared.show(view, beside.clone(), &closed);
+        if let Some(meeting) = &mut self.meeting {
+            meeting.changes_layout(layout.is_desk(), beside, now.now());
+        }
+    }
+
+    fn chooses_from_the_rail(&mut self, fonso: FonsoId, now: Time) {
+        if self.meeting.as_ref().and_then(|meeting| meeting.chosen()) == Some(&fonso) {
+            return;
+        }
+        let view = View::Fonso(fonso);
+        self.leaves_the_page_for(&view, now);
+        self.looks_at(view, now);
     }
 
     /// Shows the page of the Fonso that has come into the middle of the dock, if there is a new one. Says whether there was.
@@ -648,7 +692,7 @@ impl Work {
         if !matches!(self.view, View::Home | View::Fonso(_)) {
             self.leaves_the_page_for(&view, now);
         }
-        self.turns_to(&view, now);
+        let _ = self.turns_to(&view, now);
         if let Some(meeting) = &mut self.meeting {
             meeting.pass(fonso.clone(), now.now());
             if is_back {
@@ -660,17 +704,36 @@ impl Work {
     }
 
     /// Everybody but the pages of the lists hears which page is shown.
-    fn turns_to(&mut self, view: &View, now: Time) {
+    fn turns_to(&mut self, view: &View, now: Time) -> Option<FonsoId> {
         self.view = view.clone();
-        self.shared.show(view.clone());
+        let is_desk = self.layout.is_desk();
+        let beside = if is_desk {
+            let beside = self.board_beside_chat(view).cloned();
+            let closed = self.chat_sees_the_view(view, now);
+            // The new board and what has left its place are one change as far as the app can tell.
+            self.shared.show(view.clone(), beside.clone(), &closed);
+            beside
+        } else {
+            self.shared.show(view.clone(), None, &[]);
+            None
+        };
         self.devices_see_the_view(view, now);
         self.record_sees_the_view(view);
         self.storage_sees_the_view(view, now);
-        let chatting = self.chats.chatting.as_mut();
-        let closed = chatting.map(|chatting| chatting.shows(view, now));
-        for closed in closed.unwrap_or_default() {
-            self.shared.forget(&closed);
+        if !is_desk {
+            for closed in self.chat_sees_the_view(view, now) {
+                self.shared.forget(&closed);
+            }
         }
+        beside
+    }
+
+    fn chat_sees_the_view(&mut self, view: &View, now: Time) -> Vec<View> {
+        self.chats
+            .chatting
+            .as_mut()
+            .map(|chatting| chatting.shows(view, self.layout, now))
+            .unwrap_or_default()
     }
 
     /// Android has answered the open question about the keys.

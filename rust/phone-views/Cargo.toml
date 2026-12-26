@@ -7,6 +7,7 @@ publish.workspace = true
 
 [dependencies]
 chat-outbox = { path = "../chat-outbox" }
+phone-approval = { path = "../phone-approval" }
 phone-board = { path = "../phone-board" }
 phone-details = { path = "../phone-details" }
 phone-merge = { path = "../phone-merge" }

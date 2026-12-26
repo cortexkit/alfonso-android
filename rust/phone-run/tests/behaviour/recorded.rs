@@ -9,6 +9,57 @@ use sha2::{Digest, Sha256};
 
 use crate::support::*;
 
+#[test]
+fn recorded_graph_explains_failed_steps_only() {
+    let mut sample: Value = serde_json::from_str(include_str!(
+        "../../fixtures/work-graph-v1/campaign-slices-masons.json"
+    ))
+    .unwrap();
+    let id = sample["request"]["params"]["id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let nodes = sample["reply"]["result"]["nodes"].as_array_mut().unwrap();
+    let running = nodes
+        .iter_mut()
+        .find(|node| node["state"] == "running")
+        .unwrap();
+    running["failure"] = json!("This is not a failure.");
+    let running = running["id"].as_str().unwrap().to_owned();
+    let phone = |reply: &Value| {
+        let mut phone = Phone {
+            run: Run::new(id.as_str()),
+            now: 0,
+        };
+        phone.does(Event::SessionUp);
+        let orders = phone.does(Event::InFront(true));
+        let [Order::Watch { number, .. }] = orders.as_slice() else {
+            panic!("expected a watch");
+        };
+        let orders = phone.does(Event::WatchEnded {
+            number: *number,
+            end: phone_run::WatchEnd::NotAllowed,
+            code: None,
+        });
+        phone.is_answered(ask_of(&orders), reply);
+        phone
+    };
+    let shown = phone(&sample["reply"]).shown();
+    let card = shown
+        .picture
+        .cards
+        .iter()
+        .find(|card| card.id.as_ref() == running)
+        .unwrap();
+    assert_eq!(card.failure, None);
+    assert!(shown.picture.cards.iter().any(|card| {
+        card.failure.as_ref().is_some_and(|failure| {
+            failure.as_str()
+                == "Its model run ended with an error. provider code server_error; HTTP 500"
+        })
+    }));
+}
+
 /// `pages.txt` has the page of each recorded answer. After a change that is meant, `PHONE_RUN_PAGES=write` writes the file anew,
 /// and the difference is read like any other code.
 #[test]

@@ -103,6 +103,15 @@ class PageState internal constructor(internal val list: LazyListState) {
     /** The keys of the pieces that were seen to their end, see [Watched]. */
     internal var drawn by mutableStateOf(emptySet<Any>())
 
+    /** The page was drawn while something on it was still watched. */
+    internal var wasDrawn by mutableStateOf(false)
+
+    /**
+     * This watched piece has still to be scrolled into sight. False before the page was drawn for the first time, because nobody knows it yet and
+     * most pages are short: what stands for it at the foot would only flash there.
+     */
+    fun waitsFor(key: Any) = wasDrawn && key !in drawn
+
     /** How wide the page itself is, in pixels, without the room beside it. 0 until it was measured. */
     internal var width by mutableIntStateOf(0)
 
@@ -339,6 +348,7 @@ fun Page(
         fades = { fadesOf(state.list) },
         onDrawn = if (!hasCome || state.isEndDrawn && unseen.isEmpty()) null else ({
             if (!state.isEndDrawn && state.list.isAtEnd()) state.isEndDrawn = true
+            if (unseen.isNotEmpty() && !state.wasDrawn) state.wasDrawn = true
             for (piece in unseen) if (piece !in state.drawn && state.list.hasEndOf(piece)) state.drawn += piece
         }),
     ) { bottom ->

@@ -241,6 +241,26 @@ fn setup_exposes_the_persona_title_and_package_from_details() {
     );
 }
 
+#[test]
+fn cached_persona_titles_keep_their_answering_computer_after_a_move() {
+    let fixture = include_str!(
+        "../../../phone-details/fixtures/agent-persona-v1/details-pending-catalog.json"
+    );
+    let answer: Value = serde_json::from_str(fixture).expect("recorded details");
+    let residence = json!({"residence": {"harness": "opencode2", "state": "active"}});
+    let mut phone = phone("juniper", &residence);
+    phone.answers("agent.details", &answer["reply"]);
+    let mut moved = fonso("juniper", &residence);
+    moved.on = Some("attic".into());
+    phone.list(vec![moved]);
+
+    let (_, computer, active, pending) =
+        phone.setup.persona_details().next().expect("cached titles");
+    assert_eq!(computer, &studio());
+    assert_eq!(active.and_then(|it| it.title.as_deref()), Some("SWE head"));
+    assert_eq!(pending.and_then(|it| it.title.as_deref()), Some("Notes"));
+}
+
 fn sheet(page: &Page) -> String {
     let Some(PlanSheet::Waits(plan)) = &page.setup.plan_sheet else {
         return format!("{:?}", page.setup.plan_sheet);

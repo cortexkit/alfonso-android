@@ -1,0 +1,42 @@
+heading “Juniper asks, On studio”  16,40.7 282x39
+    64,40.7 93x21 Juniper asks
+    83,61.7 55.7x18 On studio
+button “Close”  300,38 44x44
+heading “Juniper wants to use 2 secrets”  30,104 261x25
+    30,104 261x25 Juniper wants to use 2 secrets
+text “The Fonso never sees the password. The computer types it into the sign-in form.”  30,134 300x40
+    30,134 300x40 in 2 lines The Fonso never sees the password. The computer types it into the sign-in form.
+text “Expires in 9 min”  30,179 300x28
+    57,183 273x20 Expires in 9 min
+text “harbour”  66,233.3 56.7x45
+    66,245.3 56.7x21 harbour
+switch “harbour”, on  281,242.3 46x27
+text “Signs in at https://harbour.example”  32,281 296x28
+    59,285 269x20 Signs in at https://harbour.example
+text “Also presses the sign-in button”  32,309 296x28
+    59,313 269x20 Also presses the sign-in button
+text “print-shop”  66,351.3 75.3x45
+    66,363.3 75.3x21 print-shop
+switch “print-shop”, on  281,360.3 46x27
+text “Signs in at”  32,399 296x28
+    59,403 269x20 Signs in at
+text “https://print.example”  59,427 130.7x20
+    59,427 130.7x20 https://print.example
+text “https://login.print.example”  59,447 164.7x20
+    59,447 164.7x20 https://login.print.example
+heading “How long, HOW LONG”  22,507 78.3x18
+    22,507 78.3x18 HOW LONG
+one of several “Once”, chosen  16,540 60x34
+    29,547.3 34x19.3 Once
+one of several “For an hour”, not chosen  83,540 99x34
+    96,547.3 73x19.3 For an hour
+one of several “For a day”, not chosen  189,540 84x34
+    202,547.3 58x19.3 For a day
+one of several “Until you revoke it”, not chosen  16,588 139.7x34
+    29,595.3 113.7x19.3 Until you revoke it
+text “Scroll to the end to see what you allow.”  24,630 312x28
+    51,634 285x20 Scroll to the end to see what you allow.
+button “Scroll down to allow”  16,666 328x52
+    107.7,681.7 144.7x21 Scroll down to allow
+button “Decline”  16,728 328x52
+    153.3,743.7 53.7x21 Decline

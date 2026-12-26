@@ -148,6 +148,8 @@ object HomeWords {
     }
 
     /** What waits at a Fonso, for somebody who hears the page and doesn't see the number. Null when nothing does. */
+    fun deskWaiting(count: Long): Sentence = say(R.string.desk_waiting_count, number(count))
+
     fun badge(badge: Badge): Sentence? = when {
         badge.exact -> if (badge.waiting == 0L) null else count(R.plurals.badge_waiting, badge.waiting)
         badge.waiting == 0L -> say(R.string.badge_unknown)

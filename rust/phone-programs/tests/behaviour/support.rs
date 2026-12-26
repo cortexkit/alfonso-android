@@ -192,6 +192,7 @@ pub fn runs(received: u64) -> Page {
 
 pub fn refused(code: &str) -> End {
     End::Refused {
+        detail: None,
         code: code.into(),
         message: Some("their words".into()),
     }

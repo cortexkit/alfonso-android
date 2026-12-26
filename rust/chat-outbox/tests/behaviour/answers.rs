@@ -94,6 +94,7 @@ fn answers() -> Vec<(&'static str, Then)> {
         refusal(ForNow::Restoring { reason, path }, None)
     };
     vec![
+        ("chat-list-folder-gone-v1/send-folder-gone.json", Stops(no_folder(Some("/tmp/project")), SameId)),
         ("chat-list-restoring-v1/send-failing.json", restoring(NotBack::Failing, None)),
         ("chat-list-restoring-v1/send-needs-folder.json", restoring(NotBack::NeedsFolder, Some("/home/mara/meadow"))),
         ("chat-list-restoring-v1/send-needs-owner.json", Stops(Why::NotRestored { reason: NotBack::NeedsOwner, path: None }, SameId)),
@@ -665,6 +666,32 @@ fn a_folder_or_a_model_that_is_gone_is_said_by_its_own_name() {
         // The computer keeps this end under the message's id.
         assert_eq!(then(&mut app, "m1"), Stops(why, NewId), "{entry}");
     }
+}
+
+#[test]
+fn a_switched_off_program_is_not_a_broken_copy() {
+    let mut app = App::at_studio();
+    let request = app.sends("m1");
+    app.refuses(&request, "runner_refused", r#"{"runnerCode":"harness_broken","cause":"switched_off","subject":{"harness":"claude-code"}}"#);
+    let why = Why::ProgramSwitchedOff {
+        harness: Some("claude-code".into()),
+    };
+    assert_eq!(app.why("m1"), why);
+    app.starts_again(MINUTE);
+    assert_eq!(app.why("m1"), why);
+    app.mila(chat_outbox::Place::At(studio()));
+    app.is_here("studio");
+    assert_eq!(then(&mut app, "m1"), Stops(why, SameId));
+    let legacy: Why =
+        serde_json::from_str(r#"{"no_program":{"harness":"claude-code","is_broken":true}}"#)
+            .unwrap();
+    assert_eq!(
+        legacy,
+        Why::NoProgram {
+            harness: Some("claude-code".into()),
+            is_broken: true
+        }
+    );
 }
 
 /// These say that this try surely didn't run, whatever way they come.

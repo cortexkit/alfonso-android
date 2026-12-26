@@ -275,6 +275,8 @@ const TABLE: &[(&str, Before, Sent, After)] = &[
     ("Passkey app origin not configured", B::SheetDone(Passkey), Same, A::Ways(Some(T::NoSuchPasskey))),
     ("Passkey app origin not listed", B::SheetDone(Passkey), Same, A::Ways(Some(T::NoSuchPasskey))),
     ("Passkey phone callback", B::SheetDone(Passkey), Same, A::LastCodeSent(Passkey)),
+    ("Passkey start before a callback without an Accept header", B::Chosen(Passkey), Same, A::Android(Passkey)),
+    ("Passkey phone callback without an Accept header", B::SheetDone(Passkey), Same, A::LastCodeSent(Passkey)),
     ("Passkey consumed ceremony", B::SheetDone(Passkey), Same, A::Ways(Some(T::DidntWork))),
     ("Unexpected verifier on a passkey code", B::LastCode(Passkey), Other, A::Ways(Some(T::DidntWork))),
     ("Passkey phone sign-in", B::LastCode(Passkey), Same, A::Joins),

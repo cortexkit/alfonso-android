@@ -6,7 +6,7 @@
 use std::sync::Arc;
 
 use phone_signed::{Choice, Facts, NothingOn, OnlyNo, Timing};
-use phone_wire::VaultCode;
+use service_answers::VaultCode;
 
 use crate::changes::ChangeRow;
 use crate::page::{CardText, Comparison, DryRun, Fact, Labeled, Source};
@@ -17,7 +17,7 @@ use crate::vault::LeftOut;
 pub struct Signed {
     /// What is signed, as facts. The screen makes its sentences from them. `None` if they can't be read.
     pub facts: Option<Arc<Facts>>,
-    /// Why the card can only be declined, whatever the person or the phone does.
+    /// Why the card can only be declined, whatever the person or the device does.
     pub only_no: Vec<OnlyNo>,
     /// On the card of an automation, what it says about itself. **Nobody has signed it.** It's drawn apart from all else, under
     /// "What it says about itself", and never as a reason for a yes.
@@ -33,7 +33,7 @@ pub struct Signed {
     pub lengths: Vec<Choice>,
     /// The id of the one that is chosen.
     pub length: Option<String>,
-    /// The button for the yes. It's there while the request is open, and stands still while the phone signs or the answer is
+    /// The button for the yes. It's there while the request is open, and stands still while the device signs or the answer is
     /// on its way.
     pub yes: Option<Yes>,
     /// Why there's no such button. Of several reasons it's the one that the person can do least about.
@@ -84,7 +84,7 @@ pub struct Switch {
 /// Why a request can't be switched on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum StaysOff {
-    /// Something in it can't be allowed on this phone.
+    /// Something in it can't be allowed on this device.
     CannotBeAllowed(OnlyNo),
     /// Its own time is over, by the clock of the vault's computer.
     Over,
@@ -130,24 +130,24 @@ pub enum NoYes {
     NothingOn(NothingOn),
 }
 
-/// Why this phone can't sign for a card.
+/// Why this device can't sign for a card.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum NotHere {
-    /// "Setting this phone up to approve on studio…"
+    /// "Setting this device up to approve on studio…"
     Preparing,
-    /// "To approve this, set up a screen lock on this phone."
+    /// "To approve this, set up a screen lock on this device."
     NoScreenLock,
     /// "This phone isn't set up to approve permissions on studio yet. You can still decline." It names the computer that has
     /// the card.
     NotAccepted,
-    /// The same, but it's the computer whose vault it is that doesn't know the phone's key, and that's another one than the
+    /// The same, but it's the computer whose vault it is that doesn't know the device's key, and that's another one than the
     /// card's. The sentence names that one: [`VaultPlace::name`].
     NotAcceptedAtTheVault,
     /// "Phone access is off for the vault on studio."
     VaultTakesNoPhones,
     /// "This phone can't approve for this vault. Use a computer."
     VaultRefusesThisPhone,
-    /// "Confirm this phone on home first." Somebody has to do it at the vault's computer, in its window or with a command.
+    /// "Confirm this device on home first." Somebody has to do it at the vault's computer, in its window or with a command.
     VaultWantsAWord {
         /// This phone's fingerprint, for the command.
         phone: String,
@@ -170,11 +170,11 @@ pub struct VaultPlace {
 /// What just happened to a yes that is a signature.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum SignedLine {
-    /// Something has changed while the phone signed. "The request changed. Nothing was sent."
+    /// Something has changed while the device signed. "The request changed. Nothing was sent."
     ChangedMeanwhile,
     /// "The signature didn't work. Nothing was sent."
     WrongSignature,
-    /// "This can't be approved on this phone."
+    /// "This can't be approved on this device."
     CannotBeWritten,
     /// It can't be signed at this time, by this clock.
     Time(Timing),
@@ -183,7 +183,7 @@ pub enum SignedLine {
     /// signed with. Then the card still waits as it was.
     NotVerified,
     /// "Couldn't set this up on studio. Try again." The finger was given so that a tap is enough from now on, and the computer hasn't taken
-    /// the phone's second key, or that key couldn't sign. Nothing was allowed. The next yes takes a finger again.
+    /// the device's second key, or that key couldn't sign. Nothing was allowed. The next yes takes a finger again.
     TapNotSetUp,
     /// The vault has allowed nothing, or not all that an automation needs.
     VaultNotAllowed {

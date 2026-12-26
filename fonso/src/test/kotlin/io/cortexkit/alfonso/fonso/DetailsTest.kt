@@ -123,7 +123,7 @@ class DetailsTest : ScreenTest() {
         id: String, title: String?, doing: Doing, time: WorkTime, kind: WorkKind = WorkKind.Mason, part: WorkPart = WorkPart.Other, model: String? = null, score: Long? = null, below: Long = 0,
         of: String? = null, day: Long? = now,
     ) = WorkLine(
-        part, WorkRow(WorkKey(kind, id), title?.let(::OwnWords), doing, time, model?.let { ModelName("Anthropic", it) }, score?.let(::Score), below, of?.let(::OwnWords), null, true, if (part == WorkPart.Other) day else null),
+        part, WorkRow(WorkKey(kind, id), title?.let(::OwnWords), doing, null, time, model?.let { ModelName("Anthropic", it) }, score?.let(::Score), below, of?.let(::OwnWords), null, true, if (part == WorkPart.Other) day else null),
     )
 
     private val works = listOf(

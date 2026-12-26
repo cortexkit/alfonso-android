@@ -88,6 +88,7 @@ pub use shells::{ShellLine, ShellsPage};
 pub use phone_board::{Bead, OwnWords, Target, WhichFonso};
 /// As above.
 pub use phone_merge::{FonsoId, Millis, QuestionId};
+pub use work::failure_words;
 
 fn count(number: usize) -> u32 {
     u32::try_from(number).unwrap_or(u32::MAX)

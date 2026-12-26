@@ -6,7 +6,9 @@ use std::collections::BTreeSet;
 use phone_core::phone_approval::Checked;
 use phone_core::phone_changes::{Answer, HereHeard, PersonIs};
 use phone_core::phone_feature::Offers;
-use phone_core::{Announced, Call, Millis, Note, Report, Sequence, SessionId, Signal, View};
+use phone_core::{
+    Announced, Call, Kind, Layout, Millis, Note, Report, Sequence, SessionId, Signal, View,
+};
 use phone_wire::PRESENCE_REPORT;
 use serde_json::{Value, json};
 
@@ -108,6 +110,54 @@ fn each_computer_hears_it_with_its_session_and_then_every_change_and_every_90_se
         *operation == PRESENCE_REPORT && *order != Sequence::WHERE_THE_PERSON_IS
     };
     assert!(!world.sequences.iter().any(is_its));
+}
+
+#[test]
+fn desk_presence_follows_focus_with_the_same_delay_as_changing_pages() {
+    let (mut wide, ids) = talking(1, 1, 38);
+    let (mut phone, _) = talking(1, 1, 38);
+    let id = ids[0].as_str();
+    let focus = |world: &mut World, at_chat| world.command(Kind::Layout(Layout::Desk { at_chat }));
+    for world in [&mut wide, &mut phone] {
+        world.listens();
+        assert_eq!(world.heard(), ["active"]);
+    }
+    focus(&mut wide, false);
+    wide.opens_the_chat(id);
+    wide.run(SECOND);
+    phone.run(SECOND);
+    assert!(
+        wide.heard().is_empty(),
+        "the computer must still send alerts for this chat"
+    );
+    for next in [true, false, true, false, true] {
+        focus(&mut wide, next);
+        if next {
+            phone.opens_the_chat(id);
+        } else {
+            phone.show_fonso(id);
+        }
+        wide.run(100);
+        phone.run(100);
+        assert!(wide.heard().is_empty());
+        assert!(phone.heard().is_empty());
+    }
+    wide.run(SECOND);
+    phone.run(SECOND);
+    let focused = format!("active: {id}");
+    assert_eq!(wide.heard(), [focused.as_str()]);
+    assert_eq!(phone.heard(), [focused]);
+
+    wide.show(View::Bell);
+    wide.run(SECOND);
+    assert_eq!(
+        wide.heard(),
+        ["active"],
+        "the covered chat does not take alerts"
+    );
+    wide.go_back();
+    wide.run(SECOND);
+    assert_eq!(wide.heard(), ["background"]);
 }
 
 /// A call lies over a closed lock, and the app is in front then.

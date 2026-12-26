@@ -1,0 +1,75 @@
+button “Menu”  14,38 44x44
+button “All Fonsos”, chosen  14,92 44x44
+button “Harbour”, not chosen, Idle · active 10m ago · 2 waiting for you  10,150 52x52
+    51,150 6x16 2
+button “Tally”, not chosen, Working · 1 waiting for you  10,209 52x52
+    52,209 4.3x16 1
+button “Juniper”, not chosen, Working  10,268 52x52
+button “Ember”, not chosen, Working  10,327 52x52
+button “Moss”, not chosen, Idle · active 3m ago  10,386 52x52
+button “Wren”, not chosen, Idle · active now  10,445 52x52
+button “Plum”, not chosen, Idle · active now  10,504 52x52
+button “Fern”, not chosen, Idle · active now  10,563 52x52
+button “Needs you”, 3  14,768 44x44
+button “Settings”  14,822 44x44
+heading “Fonsos”  92,51.7 61.7x25
+    92,51.7 61.7x25 Fonsos
+one of several “All 8, All”, chosen  165.7,47 55x34
+    178.7,54.3 16x19.3 All
+one of several “Needs you 2, Needs you”, not chosen  227.7,47 105x34
+    240.7,54.3 66.3x19.3 Needs you
+one of several “Working 3, Working”, not chosen  339.7,47 91.7x34
+    352.7,54.3 53x19.3 Working
+one of several “Idle 4, Idle”, not chosen  438.3,47 62.3x34
+    451.3,54.3 23x19.3 Idle
+button “Search Fonsos”  904,42 48x44
+button “Filter Fonsos”  952,42 48x44
+button “Harbour, Idle · active 10m ago, 2 waiting for you, Both drafts of the walk are ready. You choose which one goes to print.”  92,96 294.7x145.7
+    157,110 59x21 Harbour
+    170,131 117x19.3 Idle · active 10m ago
+    108,158.3 262.7x69.3 in 3 lines Both drafts of the walk are ready. You choose which one goes to print.
+button “Tally, Working, 1 waiting for you, Comparing the printer’s two prices with last year’s bill.”  398.7,96 294.7x136
+    463.7,110 34.3x21 Tally
+    476.7,131 53x19.3 Working
+    414.7,158.3 262.7x46.3 in 2 lines Comparing the printer’s two prices with last year’s bill.
+button “Juniper, Working, The map is drawn. I’m checking the walking times now.”  705.3,96 294.7x136
+    770.3,110 55x21 Juniper
+    783.3,131 53x19.3 Working
+    721.3,158.3 262.7x46.3 in 2 lines The map is drawn. I’m checking the walking times now.
+button “Ember, Working, Reading the tide tables of the last three summers.”  92,253.7 294.7x136
+    157,267.7 46.7x21 Ember
+    170,288.7 53x19.3 Working
+    108,316 262.7x46.3 in 2 lines Reading the tide tables of the last three summers.
+button “Moss, Idle · active 3m ago, I’m waiting for the printer’s answer.”  398.7,253.7 294.7x136
+    463.7,267.7 39.7x21 Moss
+    476.7,288.7 122.7x19.3 Idle · active 3m ago
+    414.7,316 262.7x46.3 in 2 lines I’m waiting for the printer’s answer.
+button “Wren, Idle · active now, The photos of the lighthouse are sorted. Fourteen are sharp enough for a poster.”  705.3,253.7 294.7x145.7
+    770.3,267.7 37.7x21 Wren
+    783.3,288.7 102x19.3 Idle · active now
+    721.3,316 262.7x69.3 in 3 lines The photos of the lighthouse are sorted. Fourteen are sharp enough for a poster.
+button “Plum, Idle · active now, The letter to the school is written.”  92,411.3 294.7x136
+    157,425.3 37.7x21 Plum
+    170,446.3 102x19.3 Idle · active now
+    108,473.7 257.3x23.3 The letter to the school is written.
+button “Fern, Idle · active now, Nothing to do at the moment.”  398.7,411.3 294.7x136
+    463.7,425.3 32.3x21 Fern
+    476.7,446.3 102x19.3 Idle · active now
+    414.7,473.7 224.3x23.3 Nothing to do at the moment.
+heading “Needs you, NEEDS YOU, 3”  1043,54 92x18
+    1043,54 79.3x18 NEEDS YOU
+    1128.3,54 6.7x16 3
+button “Tally, Allow using the key for the printer’s website?, 12m”  1037,80 287x117.3
+    1088,93 26x18 Tally
+    1088,116 222x46.3 in 2 lines Allow using the key for the printer’s website?
+    1264,167.3 23x18 12m
+heading “Harbour, 2”  1039,212.3 113.7x32
+    1080,218 59x21 Harbour
+    1146,220.3 6.7x16 2
+button “Which of the two drafts should be printed?, Blocking, 12m”  1037,251.3 287x100.3
+    1051,264.3 259x46.3 in 2 lines Which of the two drafts should be printed?
+    1060,318.7 52x18 Blocking
+    1264,318.7 23x18 12m
+button “May the ramp get its own picture?, 12m”  1037,363.7 287x71.3
+    1051,376.7 257.7x23.3 May the ramp get its own picture?
+    1264,405 23x18 12m

@@ -2,10 +2,10 @@ heading “Tally asks, On home-pc”  16,40.7 282x39
     64,40.7 72.3x21 Tally asks
     83,61.7 70x18 On home-pc
 button “Close”  300,38 44x44
-text “Why, in Tally’s words”  32,88 117x10.7
-    32,80.7 117x18 Why, in Tally’s words
-text “The report needs a font that only your own folder has.”  32,102.7 296x46.3
-    32,102.7 296x46.3 in 2 lines The report needs a font that only your own folder has.
+text “Why, in Tally’s words”  32,88 117x9.7
+    32,79.7 117x18 Why, in Tally’s words
+text “The report needs a font that only your own folder has.”  32,101.7 296x46.3
+    32,101.7 296x46.3 in 2 lines The report needs a font that only your own folder has.
 heading “From now on, FROM NOW ON”  22,191 105x18
     22,191 105x18 FROM NOW ON
 text “/Users/mila/garden, Project”  16,217 328x50

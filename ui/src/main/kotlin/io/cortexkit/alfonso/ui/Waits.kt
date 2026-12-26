@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -42,10 +43,13 @@ data class CardMark(val words: Words, val tone: Tone = Tone.Soft)
  * @param why it can't be opened. Then the card leads nowhere.
  */
 @Composable
-fun AskCard(question: Words, onTap: (() -> Unit)?, age: Words? = null, marks: List<CardMark> = emptyList(), by: Words? = null, end: Words? = null, why: Words? = null) {
+fun AskCard(
+    question: Words, onTap: (() -> Unit)?, age: Words? = null, marks: List<CardMark> = emptyList(), by: Words? = null, end: Words? = null, why: Words? = null,
+    margin: PaddingValues = WAIT_CARD_MARGIN,
+) {
     val look = LocalLook.current
     Column(
-        Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp).fillMaxWidth()
+        Modifier.padding(margin).fillMaxWidth()
             .cardBack(look, fill = look.colors.wash, line = look.colors.washLine).opens(onTap).padding(start = 14.dp, end = 14.dp, top = 13.dp, bottom = 12.dp),
         Arrangement.spacedBy(5.dp),
     ) {
@@ -66,10 +70,11 @@ fun AskCard(question: Words, onTap: (() -> Unit)?, age: Words? = null, marks: Li
 @Composable
 fun ApprovalCard(
     by: Words?, question: Words, onTap: (() -> Unit)?, end: Words? = null, age: Words? = null, marks: List<CardMark> = emptyList(), why: Words? = null, sign: Sign = Sign.Shield,
+    margin: PaddingValues = WAIT_CARD_MARGIN,
 ) {
     val look = LocalLook.current
     Row(
-        Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp).fillMaxWidth()
+        Modifier.padding(margin).fillMaxWidth()
             .cardBack(look, line = look.colors.washLine).stripe(look).opens(onTap).padding(start = 18.dp, end = 14.dp, top = 13.dp, bottom = 12.dp),
     ) {
         Drawn(sign, 21.dp, look.colors.amber, Modifier.padding(top = 1.dp))
@@ -82,6 +87,8 @@ fun ApprovalCard(
         }
     }
 }
+
+val WAIT_CARD_MARGIN = PaddingValues(start = 16.dp, end = 16.dp, bottom = 12.dp)
 
 /**
  * An ask that is closed: what was asked, and the answer in a bubble at the side of the person.

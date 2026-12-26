@@ -372,7 +372,7 @@ private fun Rising(
             if (unkept.isAny || isUnkept()) asks = true else onClose()
         }
     }
-    LiesOver(Over.Kind.Sheet, closes) { over -> Risen(over, title, isHeld, isFull, closes, unkept, follows, content) }
+    SheetOver(closes) { over -> Risen(over, title, isHeld, isFull, closes, unkept, follows, content) }
     BackHandler(onBack = onBack ?: closes)
     if (asks) DiscardChanges({ asks = false }) {
         if (asks) {
@@ -386,7 +386,7 @@ private fun Rising(
 @Composable
 fun DiscardChanges(keepsEditing: () -> Unit, discards: () -> Unit) {
     val title = say(R.string.discard_title)
-    LiesOver(Over.Kind.Sheet, keepsEditing) { over ->
+    SheetOver(keepsEditing) { over ->
         Risen(over, title, isHeld = false, isFull = false, keepsEditing, remember { Unkept() }) { _, _ ->
             Text(title, TextLook.sheetTitle, colors.ink, Modifier.padding(start = 22.dp, end = 22.dp, bottom = 16.dp).semantics { heading() })
             MainButton(say(R.string.makeup_keep_editing), keepsEditing)
@@ -394,6 +394,13 @@ fun DiscardChanges(keepsEditing: () -> Unit, discards: () -> Unit) {
         }
     }
     BackHandler(onBack = keepsEditing)
+}
+
+@Composable
+private fun SheetOver(onOutside: () -> Unit, content: @Composable (Over) -> Unit) {
+    val isCentered = LocalWindowLayout.current is WindowLayout.Desk
+    // Keep the same overlay while the window changes; the field inside can still be editing.
+    LiesOver(Over.Kind.Sheet, onOutside, prepare = { it.isCentered = isCentered }, content = content)
 }
 
 @Composable
@@ -407,10 +414,13 @@ private fun Risen(
     drag.isHeld = isHeld
     val paper = colors.paper
     val handle = colors.faint.copy(alpha = 0.6f)
+    val isCentered = LocalWindowLayout.current is WindowLayout.Desk
+    val safe = WindowInsets.safeDrawing.only(if (isCentered) WindowInsetsSides.Horizontal + WindowInsetsSides.Vertical else WindowInsetsSides.Horizontal)
+    val position = if (isCentered) Modifier.padding(horizontal = 24.dp, vertical = 24.dp).widthIn(max = 480.dp) else Modifier.padding(top = 64.dp).widthIn(max = WIDEST)
     CompositionLocalProvider(LocalUnkept provides unkept) {
-        Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)), Alignment.BottomCenter) {
+        Box(Modifier.fillMaxSize().windowInsetsPadding(safe), if (isCentered) Alignment.Center else Alignment.BottomCenter) {
             Column(
-                Modifier.padding(top = 64.dp).widthIn(max = WIDEST).fillMaxWidth().then(if (isFull && !follows) Modifier.fillMaxHeight() else Modifier)
+                position.fillMaxWidth().then(if (isFull && !follows) Modifier.fillMaxHeight() else Modifier)
                     .onSizeChanged { over.height = it.height.toFloat() }
                     .graphicsLayer { translationY = drag.down.value }
                     .semantics {
@@ -427,7 +437,7 @@ private fun Risen(
                     .drawBehind {
                         val corner = 28.dp.toPx()
                         // Goes on below the screen, so that a sheet that is pulled up a little shows no gap.
-                        drawRoundRect(paper, Offset.Zero, Size(size.width, size.height + corner), CornerRadius(corner))
+                        drawRoundRect(paper, Offset.Zero, Size(size.width, size.height + if (isCentered) 0f else corner), CornerRadius(corner))
                     }
                     .nestedScroll(drag)
                     .draggable(rememberDraggableState { drag.moves(it) }, Orientation.Vertical, onDragStopped = { drag.ends(it) })
@@ -439,7 +449,7 @@ private fun Risen(
                 }
                 content(over, close)
                 Spacer(Modifier.size(10.dp))
-                Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars.union(WindowInsets.ime)))
+                if (!isCentered) Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars.union(WindowInsets.ime)))
             }
         }
     }

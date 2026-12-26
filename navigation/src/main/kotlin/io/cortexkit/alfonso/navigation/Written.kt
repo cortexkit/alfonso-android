@@ -73,6 +73,7 @@ internal data class Written(val at: Long, val where: Where, val used: List<Strin
         add(
             listOf(
                 at.toString(), where.pane.name, where.sheet?.name, where.underBell?.takeIf { it < above.size || above.size == where.above.size }?.toString(),
+                where.isAll.toString(),
                 program?.computer?.text, program?.program?.let(::keyOfProgram), (program?.program as? Program.Other)?.word,
             ),
         )
@@ -90,7 +91,7 @@ internal data class Written(val at: Long, val where: Where, val used: List<Strin
                 at!!.toLong(),
                 Where(
                     Pane.valueOf(pane!!), lines.drop(2).map(::destination), sheet?.let(Sheet::valueOf), underBell?.toInt(),
-                    program = programOf(fields.drop(4)),
+                    isAll = fields[4]!!.toBooleanStrict(), program = programOf(fields.drop(5)),
                 ),
                 lines[1].map { it!! },
             )

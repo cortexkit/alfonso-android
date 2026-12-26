@@ -29,9 +29,11 @@ text “5, 10”  32,490 53x20
     69,490 16x20 10
 button “Exact values”  22,548 79.3x20
     22,548 79.3x20 Exact values
-text “This request changed while you had it open. Please look again.”  24,610 312x48
-    51,614 285x40 in 2 lines This request changed while you had it open. Please look again.
-button “Approve with your fingerprint”  16,666 328x52
-    89,681.7 210x21 Approve with your fingerprint
+text “This request changed while you had it open. Please look again.”  24,574 312x48
+    51,578 285x40 in 2 lines This request changed while you had it open. Please look again.
+text “Scroll to the end to see what you allow.”  24,630 312x28
+    51,634 285x20 Scroll to the end to see what you allow.
+button “Scroll down to allow”  16,666 328x52
+    107.7,681.7 144.7x21 Scroll down to allow
 button “Undo the changes”  16,728 328x52
     115.3,743.7 129.7x21 Undo the changes

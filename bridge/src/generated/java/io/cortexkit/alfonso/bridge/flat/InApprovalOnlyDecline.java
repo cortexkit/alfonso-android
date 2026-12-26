@@ -13,8 +13,9 @@ public final class InApprovalOnlyDecline {
   public static final int Input = 5;
   public static final int NoDecline = 6;
   public static final int NoComputerName = 7;
+  public static final int AppNotProven = 8;
 
-  public static final String[] names = { "NotBuilt", "UnknownKind", "UnknownChoice", "NotReadable", "HiddenCharacters", "Input", "NoDecline", "NoComputerName", };
+  public static final String[] names = { "NotBuilt", "UnknownKind", "UnknownChoice", "NotReadable", "HiddenCharacters", "Input", "NoDecline", "NoComputerName", "AppNotProven", };
 
   public static String name(int e) { return names[e]; }
 }

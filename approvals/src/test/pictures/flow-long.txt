@@ -38,32 +38,32 @@ text “Only GET and HEAD requests”  32,789 296x28
     59,793 269x20 Only GET and HEAD requests
 text “As long as this version is installed”  32,817 296x28
     59,821 269x20 As long as this version is installed
-heading “What it says about itself, WHAT IT SAYS ABOUT ITSELF”  22,895 200.7x18
-    22,895 200.7x18 WHAT IT SAYS ABOUT ITSELF
-text “Tide report”  16,921 328x50
-    32,935.7 80.3x21 Tide report
-heading “What it does, WHAT IT DOES”  22,999 100.7x18
-    22,999 100.7x18 WHAT IT DOES
-text “Reads the tides each morning and sends you a mail with the best hours for the walk.”  32,1039 296x40
-    32,1039 296x40 in 2 lines Reads the tides each morning and sends you a mail with the best hours for the walk.
-heading “What a trial has shown, WHAT A TRIAL HAS SHOWN”  22,1121 190.3x18
-    22,1121 190.3x18 WHAT A TRIAL HAS SHOWN
-text “One mail would go out.”  32,1161 163x23
-    32,1161 163x23 One mail would go out.
-text “Send 1 email to mila@example.com”  32,1184 296x28
-    59,1188 269x20 Send 1 email to mila@example.com
-text “The table for Sunday was empty.”  32,1212 296x28
-    59,1216 269x20 The table for Sunday was empty.
-heading “Source (TypeScript), SOURCE (TYPESCRIPT)”  22,1282 158.3x18
-    22,1282 158.3x18 SOURCE (TYPESCRIPT)
-text “const tides = await read("tides.example")”  32,1322 296x38
-    32,1322 296x38 in 2 lines const tides = await read("tides.example")
-text “if (tides.low < 0.4) {”  32,1379 161.3x19
-    32,1379 161.3x19 if (tides.low < 0.4) {
-text “    await mail("mila@example.com", best(tides))”  32,1398 296x38
-    32,1398 296x38 in 2 lines     await mail("mila@example.com", best(tides))
-text “}”  32,1436 7.3x19
-    32,1436 7.3x19 }
+heading “What it says about itself, WHAT IT SAYS ABOUT ITSELF”  22,896 200.7x18
+    22,896 200.7x18 WHAT IT SAYS ABOUT ITSELF
+text “Tide report”  16,922 328x50
+    32,936.7 80.3x21 Tide report
+heading “What it does, WHAT IT DOES”  22,1000 100.7x18
+    22,1000 100.7x18 WHAT IT DOES
+text “Reads the tides each morning and sends you a mail with the best hours for the walk.”  32,1040 296x40
+    32,1040 296x40 in 2 lines Reads the tides each morning and sends you a mail with the best hours for the walk.
+heading “What a trial has shown, WHAT A TRIAL HAS SHOWN”  22,1122 190.3x18
+    22,1122 190.3x18 WHAT A TRIAL HAS SHOWN
+text “One mail would go out.”  32,1162 163x23
+    32,1162 163x23 One mail would go out.
+text “Send 1 email to mila@example.com”  32,1185 296x28
+    59,1189 269x20 Send 1 email to mila@example.com
+text “The table for Sunday was empty.”  32,1213 296x28
+    59,1217 269x20 The table for Sunday was empty.
+heading “Source (TypeScript), SOURCE (TYPESCRIPT)”  22,1283 158.3x18
+    22,1283 158.3x18 SOURCE (TYPESCRIPT)
+text “const tides = await read("tides.example")”  32,1323 296x38
+    32,1323 296x38 in 2 lines const tides = await read("tides.example")
+text “if (tides.low < 0.4) {”  32,1380 161.3x19
+    32,1380 161.3x19 if (tides.low < 0.4) {
+text “    await mail("mila@example.com", best(tides))”  32,1399 296x38
+    32,1399 296x38 in 2 lines     await mail("mila@example.com", best(tides))
+text “}”  32,1437 7.3x19
+    32,1437 7.3x19 }
 button “Allow with your fingerprint”  16,5846 328x52
     99,5861.7 190.3x21 Allow with your fingerprint
 button “Decline”  16,5908 328x52

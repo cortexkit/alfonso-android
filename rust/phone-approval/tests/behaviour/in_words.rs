@@ -67,7 +67,7 @@ fn rows(phone: &Phone) -> Vec<ChangeRow> {
 
 fn text(parts: &[Part]) -> String {
     let part = |part: &Part| match part {
-        Part::Words(words) => words.clone(),
+        Part::Words(words) | Part::Lookalike(words) => words.clone(),
         Part::Code(code) => format!("[{code}]"),
     };
     parts.iter().map(part).collect()

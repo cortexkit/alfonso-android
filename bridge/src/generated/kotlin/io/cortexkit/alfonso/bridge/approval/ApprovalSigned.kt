@@ -11,7 +11,7 @@ import io.cortexkit.alfonso.bridge.signed.Timing
 data class Signed(
     /** What is signed, as facts. The screen makes its sentences from them. `null` if they can't be read. */
     val facts: Facts?,
-    /** Why the card can only be declined, whatever the person or the phone does. */
+    /** Why the card can only be declined, whatever the person or the device does. */
     val onlyNo: List<OnlyNo>,
     /**
      * On the card of an automation, what it says about itself. **Nobody has signed it.** It's drawn apart from all
@@ -37,7 +37,7 @@ data class Signed(
     /** The id of the one that is chosen. */
     val length: String?,
     /**
-     * The button for the yes. It's there while the request is open, and stands still while the phone signs or the
+     * The button for the yes. It's there while the request is open, and stands still while the device signs or the
      * answer is on its way.
      */
     val yes: Yes?,
@@ -88,7 +88,7 @@ data class Switch(
 
 /** Why a request can't be switched on. */
 sealed interface StaysOff {
-    /** Something in it can't be allowed on this phone. */
+    /** Something in it can't be allowed on this device. */
     data class CannotBeAllowed(val why: OnlyNo) : StaysOff
 
     /** Its own time is over, by the clock of the vault's computer. */
@@ -150,12 +150,12 @@ sealed interface NoYes {
     data class NothingOn(val why: io.cortexkit.alfonso.bridge.signed.NothingOn) : NoYes
 }
 
-/** Why this phone can't sign for a card. */
+/** Why this device can't sign for a card. */
 sealed interface NotHere {
-    /** "Setting this phone up to approve on studio…" */
+    /** "Setting this device up to approve on studio…" */
     data object Preparing : NotHere
 
-    /** "To approve this, set up a screen lock on this phone." */
+    /** "To approve this, set up a screen lock on this device." */
     data object NoScreenLock : NotHere
 
     /**
@@ -165,7 +165,7 @@ sealed interface NotHere {
     data object NotAccepted : NotHere
 
     /**
-     * The same, but it's the computer whose vault it is that doesn't know the phone's key, and that's another one than
+     * The same, but it's the computer whose vault it is that doesn't know the device's key, and that's another one than
      * the card's. The sentence names that one: [VaultPlace.name].
      */
     data object NotAcceptedAtTheVault : NotHere
@@ -177,7 +177,7 @@ sealed interface NotHere {
     data object VaultRefusesThisPhone : NotHere
 
     /**
-     * "Confirm this phone on home first." Somebody has to do it at the vault's computer, in its window or with a
+     * "Confirm this device on home first." Somebody has to do it at the vault's computer, in its window or with a
      * command.
      */
     data class VaultWantsAWord(
@@ -202,13 +202,13 @@ data class VaultPlace(
 
 /** What just happened to a yes that is a signature. */
 sealed interface SignedLine {
-    /** Something has changed while the phone signed. "The request changed. Nothing was sent." */
+    /** Something has changed while the device signed. "The request changed. Nothing was sent." */
     data object ChangedMeanwhile : SignedLine
 
     /** "The signature didn't work. Nothing was sent." */
     data object WrongSignature : SignedLine
 
-    /** "This can't be approved on this phone." */
+    /** "This can't be approved on this device." */
     data object CannotBeWritten : SignedLine
 
     /** It can't be signed at this time, by this clock. */
@@ -223,7 +223,7 @@ sealed interface SignedLine {
 
     /**
      * "Couldn't set this up on studio. Try again." The finger was given so that a tap is enough from now on, and the
-     * computer hasn't taken the phone's second key, or that key couldn't sign. Nothing was allowed. The next yes takes
+     * computer hasn't taken the device's second key, or that key couldn't sign. Nothing was allowed. The next yes takes
      * a finger again.
      */
     data object TapNotSetUp : SignedLine

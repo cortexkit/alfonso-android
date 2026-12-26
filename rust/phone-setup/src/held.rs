@@ -36,6 +36,8 @@ pub(crate) struct Held {
     /// A computer says that it's on its way to another computer. It can do one move at a time.
     pub is_leaving: bool,
     details: Slot<Details>,
+    // Setup can keep showing old details after a move, but their titles still belong to the computer that answered.
+    details_from: Option<ComputerKey>,
     purposes: Purposes,
     pub plan: Applying,
     pub moving: Moving,
@@ -69,6 +71,7 @@ impl Held {
             row: None,
             is_leaving: false,
             details: Slot::default(),
+            details_from: None,
             purposes: Purposes::default(),
             plan: Applying::default(),
             moving: Moving::default(),
@@ -342,6 +345,7 @@ impl Held {
             }
         } else if self.details.takes(id) {
             if let Some(details) = answer(&mut self.details, came, DETAILS, details::read, desk) {
+                self.details_from = self.computer.clone();
                 self.details.is_read(details, at);
             }
         } else if self.plan.slot.takes(id) {
@@ -404,6 +408,10 @@ impl Held {
     }
 
     // What the page shows
+
+    pub(crate) fn persona_details(&self) -> Option<(&ComputerKey, &Details)> {
+        Some((self.details_from.as_ref()?, self.details.value.as_ref()?))
+    }
 
     fn team(&self, fonsos: &[Fonso]) -> Team {
         let details = self.details.value.as_ref();

@@ -29,6 +29,20 @@ enum class Display(val suffix: String, val width: Int, val height: Int, val isDa
     /** Lying on its side. A page is at most half as wide as this, whether it stands alone or beside another one. */
     Tablet("-tablet", 1200, 800, isDark = false, fontScale = 1f, top = 24, bottom = 24),
 
+    Desk720("-720x900", 720, 900, isDark = false, fontScale = 1f, top = 32, bottom = 24),
+    Desk720Dark("-720x900-dark", 720, 900, isDark = true, fontScale = 1f, top = 32, bottom = 24),
+    Desk720Large("-720x900-large", 720, 900, isDark = false, fontScale = 2f, top = 32, bottom = 24),
+    Desk720LargeDark("-720x900-large-dark", 720, 900, isDark = true, fontScale = 2f, top = 32, bottom = 24),
+    Desk840("-840x900", 840, 900, isDark = false, fontScale = 1f, top = 32, bottom = 24),
+    Desk840Dark("-840x900-dark", 840, 900, isDark = true, fontScale = 1f, top = 32, bottom = 24),
+    Desk840Keyboard("-840x900-keyboard", 840, 900, isDark = false, fontScale = 1f, top = 32, bottom = 24, keyboard = 290),
+    DeskPortrait("-800x1280", 800, 1280, isDark = false, fontScale = 1f, top = 32, bottom = 24),
+    DeskPortraitDark("-800x1280-dark", 800, 1280, isDark = true, fontScale = 1f, top = 32, bottom = 24),
+    Desk1280("-1280x800", 1280, 800, isDark = false, fontScale = 1f, top = 32, bottom = 24),
+    Desk1280Dark("-1280x800-dark", 1280, 800, isDark = true, fontScale = 1f, top = 32, bottom = 24),
+    Desk1340("-1340x900", 1340, 900, isDark = false, fontScale = 1f, top = 32, bottom = 24),
+    Desk1340Dark("-1340x900-dark", 1340, 900, isDark = true, fontScale = 1f, top = 32, bottom = 24),
+
     /** No phone is so long. On it a list makes all its pieces, so everything on a page can be looked at in one go. */
     Long("-long", 360, 6000, isDark = false, fontScale = 1f, top = 32, bottom = 24),
     ;
@@ -43,5 +57,7 @@ enum class Display(val suffix: String, val width: Int, val height: Int, val isDa
 
         /** What every page is looked at in once. Its other states only need [Light]. */
         val all = listOf(Light, Dark, Large, Small)
+
+        val desks = listOf(Desk720, Desk720Dark, Desk720Large, Desk720LargeDark, Desk840, Desk840Dark, DeskPortrait, DeskPortraitDark, Desk1280, Desk1280Dark, Desk1340, Desk1340Dark)
     }
 }

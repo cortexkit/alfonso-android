@@ -108,7 +108,7 @@ fn an_answer_that_makes_no_sense_is_as_good_as_none() {
         ),
         with(
             good.clone(),
-            json!({"project": {"app": with(sums(1, 1), json!({"day": spend(1)}))}}),
+            json!({"project": {"app": with(sums(1, 1), json!({"day": without(period(1), "held_nanos")}))}}),
         ),
         with(good.clone(), json!({"computers": [twice, twice]})),
         with(

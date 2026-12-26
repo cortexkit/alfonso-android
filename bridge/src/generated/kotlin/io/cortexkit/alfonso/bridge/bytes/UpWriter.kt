@@ -19,6 +19,7 @@ import io.cortexkit.alfonso.bridge.Field
 import io.cortexkit.alfonso.bridge.FileField
 import io.cortexkit.alfonso.bridge.FilterValue
 import io.cortexkit.alfonso.bridge.Kind
+import io.cortexkit.alfonso.bridge.Layout
 import io.cortexkit.alfonso.bridge.LinkIn
 import io.cortexkit.alfonso.bridge.OnAccount
 import io.cortexkit.alfonso.bridge.OnApproval
@@ -459,6 +460,8 @@ import io.cortexkit.alfonso.bridge.flat.InWordsTarget as FlatInWordsTarget
 import io.cortexkit.alfonso.bridge.flat.InWordsTargetVariant as FlatInWordsTargetVariant
 import io.cortexkit.alfonso.bridge.flat.Kind as FlatKind
 import io.cortexkit.alfonso.bridge.flat.KindVariant as FlatKindVariant
+import io.cortexkit.alfonso.bridge.flat.Layout as FlatLayout
+import io.cortexkit.alfonso.bridge.flat.LayoutVariant as FlatLayoutVariant
 import io.cortexkit.alfonso.bridge.flat.LinkIn as FlatLinkIn
 import io.cortexkit.alfonso.bridge.flat.LinkInVariant as FlatLinkInVariant
 import io.cortexkit.alfonso.bridge.flat.OnAccount as FlatOnAccount
@@ -3585,6 +3588,13 @@ internal class UpWriter(to: FlatBufferBuilder) : Writing(to) {
         Kind.Malformed -> {
             FlatKind.startKind(to)
             FlatKind.addVariant(to, FlatKindVariant.Malformed)
+            FlatKind.endKind(to)
+        }
+        is Kind.Layout -> {
+            val layout = layout(from.layout)
+            FlatKind.startKind(to)
+            FlatKind.addVariant(to, FlatKindVariant.Layout)
+            FlatKind.addLayout(to, layout)
             FlatKind.endKind(to)
         }
     }
@@ -7551,6 +7561,20 @@ internal class UpWriter(to: FlatBufferBuilder) : Writing(to) {
             FlatPasskeyGave.startPasskeyGave(to)
             FlatPasskeyGave.addVariant(to, FlatPasskeyGaveVariant.CannotLock)
             FlatPasskeyGave.endPasskeyGave(to)
+        }
+    }
+
+    fun layout(from: Layout): Int = when (from) {
+        Layout.One -> {
+            FlatLayout.startLayout(to)
+            FlatLayout.addVariant(to, FlatLayoutVariant.One)
+            FlatLayout.endLayout(to)
+        }
+        is Layout.Desk -> {
+            FlatLayout.startLayout(to)
+            FlatLayout.addVariant(to, FlatLayoutVariant.Desk)
+            FlatLayout.addAtChat(to, from.atChat)
+            FlatLayout.endLayout(to)
         }
     }
 

@@ -4,8 +4,8 @@ use phone_approval::{
     AtVault, By, Ending, Event, LeftOut, Line, NoYes, Outcome, SignedLine, State, StaysOff,
     VaultNews, VaultStage,
 };
-use phone_wire::VaultCode;
 use serde_json::{Value, json};
+use service_answers::VaultCode;
 
 use crate::signed_support::{
     access, connection, handed_of, install, on, own_key, request, request_id, uses,

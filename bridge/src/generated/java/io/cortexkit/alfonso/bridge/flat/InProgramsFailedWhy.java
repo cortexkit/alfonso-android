@@ -2,18 +2,62 @@
 
 package io.cortexkit.alfonso.bridge.flat;
 
+import com.google.flatbuffers.BaseVector;
+import com.google.flatbuffers.BooleanVector;
+import com.google.flatbuffers.ByteVector;
+import com.google.flatbuffers.Constants;
+import com.google.flatbuffers.DoubleVector;
+import com.google.flatbuffers.FlatBufferBuilder;
+import com.google.flatbuffers.FloatVector;
+import com.google.flatbuffers.IntVector;
+import com.google.flatbuffers.LongVector;
+import com.google.flatbuffers.ShortVector;
+import com.google.flatbuffers.StringVector;
+import com.google.flatbuffers.Struct;
+import com.google.flatbuffers.Table;
+import com.google.flatbuffers.UnionVector;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+
 @SuppressWarnings("unused")
-public final class InProgramsFailedWhy {
-  private InProgramsFailedWhy() { }
-  public static final int Download = 0;
-  public static final int WrongFile = 1;
-  public static final int DiskFull = 2;
-  public static final int UnsafePath = 3;
-  public static final int Internal = 4;
-  public static final int Other = 5;
+public final class InProgramsFailedWhy extends Table {
+  public static void ValidateVersion() { Constants.FLATBUFFERS_25_2_10(); }
+  public static InProgramsFailedWhy getRootAsInProgramsFailedWhy(ByteBuffer _bb) { return getRootAsInProgramsFailedWhy(_bb, new InProgramsFailedWhy()); }
+  public static InProgramsFailedWhy getRootAsInProgramsFailedWhy(ByteBuffer _bb, InProgramsFailedWhy obj) { _bb.order(ByteOrder.LITTLE_ENDIAN); return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb)); }
+  public void __init(int _i, ByteBuffer _bb) { __reset(_i, _bb); }
+  public InProgramsFailedWhy __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
-  public static final String[] names = { "Download", "WrongFile", "DiskFull", "UnsafePath", "Internal", "Other", };
+  public int variant() { int o = __offset(4); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public int downloadConnection() { int o = __offset(6); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public String theirWords() { int o = __offset(8); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer theirWordsAsByteBuffer() { return __vector_as_bytebuffer(8, 1); }
+  public ByteBuffer theirWordsInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 8, 1); }
 
-  public static String name(int e) { return names[e]; }
+  public static int createInProgramsFailedWhy(FlatBufferBuilder builder,
+      int variant,
+      int downloadConnection,
+      int theirWordsOffset) {
+    builder.startTable(3);
+    InProgramsFailedWhy.addTheirWords(builder, theirWordsOffset);
+    InProgramsFailedWhy.addDownloadConnection(builder, downloadConnection);
+    InProgramsFailedWhy.addVariant(builder, variant);
+    return InProgramsFailedWhy.endInProgramsFailedWhy(builder);
+  }
+
+  public static void startInProgramsFailedWhy(FlatBufferBuilder builder) { builder.startTable(3); }
+  public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
+  public static void addDownloadConnection(FlatBufferBuilder builder, int downloadConnection) { builder.addByte(1, (byte) downloadConnection, (byte) 0); }
+  public static void addTheirWords(FlatBufferBuilder builder, int theirWordsOffset) { builder.addOffset(2, theirWordsOffset, 0); }
+  public static int endInProgramsFailedWhy(FlatBufferBuilder builder) {
+    int o = builder.endTable();
+    return o;
+  }
+
+  public static final class Vector extends BaseVector {
+    public Vector __assign(int _vector, int _element_size, ByteBuffer _bb) { __reset(_vector, _element_size, _bb); return this; }
+
+    public InProgramsFailedWhy get(int j) { return get(new InProgramsFailedWhy(), j); }
+    public InProgramsFailedWhy get(InProgramsFailedWhy obj, int j) {  return obj.__assign(__indirect(__element(j), bb), bb); }
+  }
 }
 

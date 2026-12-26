@@ -17,6 +17,7 @@ use serde_json::Value;
 use serde_json::value::RawValue;
 
 use super::ends::{age, end_for_an_approval, signed};
+use super::facts::Number;
 use super::taps::{Owner, PageTap};
 use super::{Do, Doing, SeenApprovals, SeenComputer, SignFor};
 use crate::calls::Call;
@@ -33,6 +34,7 @@ pub(super) struct Approvals {
     /// here can be shown as answered on another device.
     own_device: Option<String>,
     open: Option<OpenCard>,
+    app_proofs: std::collections::BTreeMap<ComputerKey, phone_approval::AppProof>,
     /// Android checks the person for this.
     check: Option<CheckId>,
     /// The answers without an end.
@@ -80,6 +82,7 @@ impl Approvals {
             machine: Approval::new(of_approval(now)),
             own_device: None,
             open: None,
+            app_proofs: std::collections::BTreeMap::new(),
             check: None,
             answers: Vec::new(),
             page: None,
@@ -274,6 +277,15 @@ impl Doing {
             own_device: self.approvals.own_device.clone(),
         };
         self.tell_approval(Event::Open(opening), now);
+        if let Some(&proof) = self.approvals.app_proofs.get(&key.computer) {
+            self.tell_approval(
+                Event::AppProof {
+                    computer: key.computer.to_string(),
+                    proof,
+                },
+                now,
+            );
+        }
         self.approvals_were_seen(now);
         Ok(())
     }
@@ -282,6 +294,37 @@ impl Doing {
         if self.approvals.open.take().is_some() {
             self.tell_approval(Event::Close, now);
         }
+    }
+
+    pub(super) fn approval_app_proof(
+        &mut self,
+        number: Number,
+        proof: phone_approval::AppProof,
+        now: Now,
+    ) {
+        let Some(computer) = self.key_of(number) else {
+            return;
+        };
+        let before = if proof == phone_approval::AppProof::NotKnown {
+            self.approvals.app_proofs.remove(&computer)
+        } else {
+            self.approvals.app_proofs.insert(computer.clone(), proof)
+        };
+        if before.unwrap_or_default() != proof
+            && self.approvals.wanted().as_ref() == Some(&computer)
+        {
+            self.tell_approval(
+                Event::AppProof {
+                    computer: computer.to_string(),
+                    proof,
+                },
+                now,
+            );
+        }
+    }
+
+    pub(super) fn forget_approval_app_proof(&mut self, computer: &ComputerKey) {
+        self.approvals.app_proofs.remove(computer);
     }
 
     // What the machine hears and says

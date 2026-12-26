@@ -81,6 +81,8 @@ data class WorkRow(
     val title: OwnWords?,
     /** How it stands. */
     val doing: Doing,
+    /** What the computer says went wrong, only for failed work. */
+    val failure: OwnWords?,
     /** The one time that is said about it. */
     val time: WorkTime,
     /** The model that does it. */

@@ -354,6 +354,8 @@ impl Meeting {
                 call.clone(),
                 of_features,
                 &self.view,
+                self.is_desk,
+                self.board_beside_chat().is_some(),
             );
             self.faces.wanted_for = Some(wanted_for);
             actions.extend(self.faces.pictures.handle(Event::Wants(wants), now));

@@ -163,18 +163,19 @@ private fun Approval(page: Page, text: OpenedText?, face: Face, means: Means, fa
     val hasCard = page.what != null
     val field = page.what?.field
     val editor = remember(page.id, field?.version) { field?.let { SecretEditor() } }
-    val foot = Foot(page, means, taps, goes, { scope.launch { state.goOn() } }, { sheet = it }, { taps.answer(it, field?.version, editor) })
+    val end = endOfAsked(page)
+    val foot = Foot(page, means, taps, goes, !state.waitsFor(end), { scope.launch { state.goOn() } }, { sheet = it }, { taps.answer(it, field?.version, editor) })
     io.cortexkit.alfonso.ui.Page(
         title = null, onBack = { goes(ToApproval.Close) }, back = say(R.string.page_close), asks = asking(page, face),
         foot = if (hasCard && foot.hasFoot) ({ foot.Answers() }) else null,
         last = if (hasCard && foot.noes.isNotEmpty()) ({ foot.Noes() }) else null,
         state = state,
-        watches = watched(page, lines, taps),
+        watches = watched(page, lines, taps) + Watched(end) {},
         hasCome = hasCard || page.state != State.Looking,
         editorAtEnd = editor != null,
     ) {
         if (!hasCard) item("instead") { Instead(page, taps, goes) }
-        else approval(page, text, lines, isExact, { isExact = !isExact }, faces, foot, taps)
+        else approval(page, text, lines, isExact, { isExact = !isExact }, faces, foot, taps, end)
         if (field != null && editor != null) item("sealed field") {
             key(editor) {
                 val wrong = if (field.state == FieldState.TooLong) say(R.string.approval_field_too_long) else null
@@ -191,6 +192,16 @@ private fun Approval(page: Page, text: OpenedText?, face: Face, means: Means, fa
     ShowsWhatLasts(page, state)
     val open = sheet?.let { id -> page.options.find { it.id == id } }
     if (open?.signs?.rows?.onASheet == true && page.state is State.Open) AllowedSheet(page, open, foot, taps) { sheet = null }
+}
+
+/**
+ * Names the end of everything that a yes allows. When something else is asked under the same card, that wasn't read yet, so it's another end. What the
+ * person types or picks changes nothing about what is asked.
+ */
+@Composable
+private fun endOfAsked(page: Page): String {
+    val ends = remember(page.id) { intArrayOf(0) }
+    return remember(page.id, page.what?.copy(field = null), page.signed?.facts) { "end of what is asked ${ends[0]++}" }
 }
 
 /** Somebody chooses that it lasts until they revoke it. What that means stands below, and they have to see it before they press. */

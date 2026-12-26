@@ -11,6 +11,69 @@ use crate::support::{OWN, Phone, SECOND, answer_of, answered, check_of, sample, 
 const ALWAYS: &str = "always_programs";
 const RUN: &str = "run_once";
 
+#[test]
+fn the_current_computer_can_withdraw_proof_during_a_check() {
+    use phone_approval::AppProof;
+    let mut phone = open(&careful());
+    let check = check_of(&phone.taps(RUN)).expect("not known still offers the yes");
+    let proof = |computer: &str, proof| Event::AppProof {
+        computer: computer.into(),
+        proof,
+    };
+    assert!(
+        phone
+            .does(proof("elsewhere", AppProof::NotProven))
+            .is_empty()
+    );
+    assert_eq!(
+        phone.does(proof(crate::support::STUDIO, AppProof::NotProven)),
+        [Action::EndCheck(check)]
+    );
+    assert_eq!(phone.page().only_decline, Some(OnlyDecline::AppNotProven));
+    assert_eq!(phone.offered(), ["decline"]);
+    assert!(answer_of(&phone.is_checked(check, Checked::Verified)).is_none());
+    phone.does(proof(crate::support::STUDIO, AppProof::Proven));
+    assert_eq!(phone.offered(), [RUN, ALWAYS, "decline"]);
+
+    let mut ordinary = Phone::with(&crate::support::card());
+    ordinary.does(proof(crate::support::STUDIO, AppProof::NotProven));
+    assert!(ordinary.offered().contains(&"allow".to_owned()));
+}
+
+#[test]
+fn paths_mark_lookalikes_without_removing_run_once() {
+    use phone_approval::Part;
+    let filed = with(card(), |card| {
+        card["sandboxEscape"]["cwd"] = json!("/tmp/аbc");
+        card["sandboxEscape"]["always_programs"]["programs"][0] = json!("/usr/bin/maké");
+    });
+    let phone = open(&filed);
+    let page = phone.page();
+    assert!(page.has_lookalikes);
+    assert_eq!(
+        page.what
+            .as_ref()
+            .unwrap()
+            .command
+            .as_ref()
+            .unwrap()
+            .marked
+            .folder
+            .parts,
+        [
+            Part::Words("/tmp/".into()),
+            Part::Lookalike("а".into()),
+            Part::Words("bc".into())
+        ]
+    );
+    assert!(
+        page.programs.unwrap().marked_programs[0]
+            .parts
+            .contains(&Part::Lookalike("é".into()))
+    );
+    assert_eq!(phone.offered(), [RUN, ALWAYS, "decline"]);
+}
+
 /// The recorded card, with two programs and two other worktrees.
 fn card() -> Value {
     sample("sandbox-escape-v1/always.json")["get-with-feature"]["reply"]["result"].clone()

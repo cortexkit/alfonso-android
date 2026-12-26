@@ -135,6 +135,7 @@ fun Bar(
     isWriting: Boolean, start: (@Composable () -> Unit)? = null, above: (@Composable ColumnScope.() -> Unit)? = null, below: (@Composable () -> Unit)? = null, field: @Composable () -> Unit,
 ) {
     val paper = colors.paper
+    val widest = if (LocalWindowLayout.current is WindowLayout.Desk) 720.dp else WIDEST
     val side = when {
         isWriting -> 10.dp
         // Larger letters need the room.
@@ -146,7 +147,7 @@ fun Bar(
             // Read while measuring, because the keyboard comes in with an animation, and composing the bar for each of its frames is slow.
             .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime).only(WindowInsetsSides.Bottom))
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
-            .wrapContentWidth().widthIn(max = WIDEST).fillMaxWidth()
+            .wrapContentWidth().widthIn(max = widest).fillMaxWidth()
             .padding(top = if (isWriting) 16.dp else 24.dp, bottom = if (isWriting) 6.dp else 4.dp),
     ) {
         above?.invoke(this)

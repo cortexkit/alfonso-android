@@ -52,6 +52,70 @@ fn configuration_names_the_persona_only_when_the_computer_does() {
     assert_eq!(read(configuration).makeup.persona_info(), None);
 }
 
+#[test]
+fn recorded_persona_change_uses_matching_titles_without_another_read() {
+    use phone_wire::PersonaIdentity;
+    let setup: Value = serde_json::from_str(include_str!(
+        "../../../phone-details/fixtures/agent-persona-v1/details-pending-catalog.json"
+    ))
+    .unwrap();
+    let result = &setup["reply"]["result"];
+    let active = PersonaIdentity::read(&result["persona"]);
+    let pending = PersonaIdentity::read(&result["persona_pending"]);
+    let read = |configuration| {
+        Phone::opens(
+            Answers {
+                configuration,
+                ..Answers::default()
+            },
+            Tab::Tools,
+        )
+        .makeup
+    };
+    let capture = fixture("agent-persona-v1/configuration-persona-in-effect.json");
+    let mut config = capture["reply"]["result"].clone();
+    let makeup = read(config.clone());
+    let unnamed = Some(PersonaChange::Unnamed {
+        current: "SWE head".into(),
+    });
+    assert_eq!(makeup.persona_change(None, None), unnamed);
+    assert_eq!(
+        makeup.persona_change(active.as_ref(), pending.as_ref()),
+        Some(PersonaChange::Named {
+            current: "SWE head".into(),
+            next: "Notes".into()
+        })
+    );
+    let mut stale = pending.unwrap();
+    stale.version = Some("0.9.9".into());
+    assert_eq!(makeup.persona_change(None, Some(&stale)), unnamed);
+
+    config["persona_in_effect"]
+        .as_object_mut()
+        .unwrap()
+        .remove("title");
+    let makeup = read(config.clone());
+    assert_eq!(makeup.persona_change(None, None), None);
+    assert_eq!(makeup.persona_change(active.as_ref(), None), unnamed);
+    config["persona"] = json!({"id": "@cortexkit/persona-swe-head", "version": "1.1.0"});
+    assert_eq!(
+        read(config.clone()).persona_change(active.as_ref(), None),
+        Some(PersonaChange::Version {
+            current: "SWE head".into()
+        })
+    );
+    config["persona"]["version"] = json!("1.0.0");
+    assert_eq!(
+        read(config.clone()).persona_change(active.as_ref(), None),
+        None
+    );
+    config.as_object_mut().unwrap().remove("persona_in_effect");
+    assert_eq!(
+        read(config).persona_change(active.as_ref(), Some(&stale)),
+        None
+    );
+}
+
 /// A page whose save goes in two steps: a tool, and then a flow that has to go alone.
 fn with_a_tool_and_a_flow() -> Phone {
     let mut phone = Phone::open(Tab::Tools);

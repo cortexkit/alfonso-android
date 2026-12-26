@@ -9,13 +9,23 @@ import io.cortexkit.alfonso.bridge.WaitsKey
 import io.cortexkit.alfonso.bridge.SilentComputer
 import io.cortexkit.alfonso.bridge.UnreadableComputer
 import io.cortexkit.alfonso.bridge.Words
+import io.cortexkit.alfonso.bridge.approval.GlanceAsker
+import io.cortexkit.alfonso.bridge.approval.GlanceLine
+import io.cortexkit.alfonso.bridge.approval.SecretGlance
+import io.cortexkit.alfonso.bridge.approval.Who
+import io.cortexkit.alfonso.bridge.signed.Decision
+import io.cortexkit.alfonso.bridge.signed.Who as VaultWho
+import java.math.BigDecimal
 
 /** The words for the bell, and for the cards of what waits on the page of a Fonso. */
 object BellWords {
     /** What a row is about, in large letters. The words of a question are the Fonso's own. */
     fun question(row: NeedsRow): Line = when (val words = row.words) {
         is Words.Text -> Line.Own(words.text)
-        Words.Signed -> Line.Ours(say(R.string.bell_signed))
+        is Words.Approval -> when (val line = words.line) {
+            is GlanceLine.Question -> Line.Own(line.question.text)
+            else -> Line.Ours(approval(line, row))
+        }
         Words.Missing -> Line.Ours(
             when (val key = row.key) {
                 is NeedsKey.Question -> say(R.string.bell_unreadable_ask)
@@ -23,6 +33,62 @@ object BellWords {
                 is NeedsKey.Feature -> waits(key.waits)
             },
         )
+    }
+
+    private fun approval(line: GlanceLine, row: NeedsRow): Sentence = when (line) {
+        is GlanceLine.Question, GlanceLine.Unreadable -> say(R.string.bell_request_unreadable)
+        GlanceLine.Sandbox -> say(R.string.escape_title)
+        GlanceLine.Spending -> say(R.string.voice_spending_limit)
+        GlanceLine.RecoveryFile -> say(R.string.recovery_title)
+        GlanceLine.Settings -> say(R.string.bell_settings_changed)
+        is GlanceLine.Install -> quoted(line.flow)?.let { say(R.string.install_title, it) } ?: say(R.string.permission_install)
+        is GlanceLine.VaultAccess -> access(line)
+        is GlanceLine.Permission -> permission(line)
+        is GlanceLine.Secret -> secret(line.secret, row)
+        is GlanceLine.Media -> media(line, row)
+    }
+
+    private fun access(line: GlanceLine.VaultAccess): Sentence {
+        val who = line.who
+        return if (line.newPlugin && who is VaultWho.Plugin) {
+            say(R.string.access_add, quoted(who.name) ?: Filling.Quoted("…"))
+        } else SignedWords.moreAccess(who)
+    }
+
+    private fun permission(line: GlanceLine.Permission): Sentence {
+        if (line.count <= 1) return SignedWords.decision(line.decision)
+        val title = when (line.decision) {
+            Decision.Use -> R.string.bell_permissions_allow
+            Decision.KeepExisting -> R.string.bell_permissions_keep
+            Decision.Install, Decision.InstallAndUse -> R.string.bell_permissions_install
+        }
+        return say(title, number(line.count))
+    }
+
+    private fun media(line: GlanceLine.Media, row: NeedsRow): Sentence {
+        val cost = money(line.estimateNanos)
+        val reserved = line.reservationNanos?.takeIf { it.toULong() > line.estimateNanos.toULong() }?.let(::money)
+        val output = quoted(line.output.text) ?: return say(R.string.bell_request_unreadable)
+        val name = nameOf(row.fonso?.name) ?: words(R.string.a_fonso_first)
+        return if (reserved == null) say(R.string.bell_media_cost, cost, name, output)
+        else say(R.string.bell_media_estimate, cost, reserved, name, output)
+    }
+
+    private fun money(nanos: Long): Filling {
+        val amount = BigDecimal(nanos.toULong().toString()).movePointLeft(9).stripTrailingZeros()
+        return words(R.string.money_dollars, Filling.Amount(amount.setScale(maxOf(2, amount.scale()))))
+    }
+
+    private fun secret(line: SecretGlance, row: NeedsRow): Sentence {
+        val who = nameOf(row.fonso?.name) ?: words(R.string.a_fonso_first)
+        return when (line) {
+            is SecretGlance.Use -> if (line.count == 1L) say(R.string.wants_secret, who)
+                else say(R.string.wants_secrets, who, number(line.count))
+            is SecretGlance.Login -> SignedWords.login(line.name, line.origins) ?: say(R.string.wants_secret, who)
+            is SecretGlance.Sudo -> if (line.user == "root") say(R.string.wants_sudo, who)
+                else quoted(line.user)?.let { say(R.string.wants_sudo_as, who, it) } ?: say(R.string.wants_sudo, who)
+            is SecretGlance.Ssh -> say(R.string.wants_ssh, who, quoted(line.host) ?: Filling.Quoted("…"))
+        }
     }
 
     /** What waits at another page of the app, by its code. A code that this version doesn't know can only come from a newer core. */
@@ -38,7 +104,13 @@ object BellWords {
     /** The line above an approval: who asks, and on which computer. */
     fun byline(row: NeedsRow): Sentence {
         val name = nameOf(row.fonso?.name)
+        val asker = (row.words as? Words.Approval)?.asker
+        if (asker == GlanceAsker.Computer) return say(R.string.bell_approval_from, row.computerName.inside())
+        val cardWho = if (asker is GlanceAsker.Person) asker.person else null
         val who = when {
+            asker is GlanceAsker.Issuer -> say(R.string.bell_approval_issuer, partFirst(asker.module))
+            cardWho is Who.QuickSession -> say(R.string.bell_quick_session)
+            cardWho is Who.Program -> quoted(cardWho.text.text)?.let { say(R.string.quoted, it) } ?: say(R.string.approval_needed)
             row.fonso == null -> say(R.string.approval_needed)
             row.byWorker -> say(R.string.bell_worker, name ?: words(R.string.a_fonso))
             else -> fonsoName(row.fonso?.name)

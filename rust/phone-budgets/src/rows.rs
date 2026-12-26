@@ -313,7 +313,8 @@ pub struct Amount {
     pub spent: Option<Nanos>,
     /// The limit. `None` if there is none.
     pub limit: Option<Nanos>,
-    /// The computer says that the limit is reached. It can say so with less than the limit spent: something didn't fit any more.
+    /// The amount fills the limit now, with what is set aside for running work. That something didn't fit earlier stands among the
+    /// limits that were reached.
     pub reached: bool,
     /// The bar. `None` without an amount or a limit.
     pub bar: Option<Bar>,
@@ -335,7 +336,7 @@ pub enum Tone {
     Green,
     /// Four fifths are spent.
     Amber,
-    /// The computer says that the limit is reached.
+    /// The limit is reached.
     Red,
 }
 

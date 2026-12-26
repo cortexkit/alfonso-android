@@ -354,6 +354,16 @@ impl Chain {
                     call,
                     ..
                 } => {
+                    if call.service == "claustrum" {
+                        assert!(
+                            self.lines.values().any(|line| {
+                                line.vault == computer
+                                    && serde_json::from_str::<Value>(&line.content)
+                                        .is_ok_and(|content| content["params"] == call.params)
+                            }),
+                            "a vault answer left before its exact bytes were stored"
+                        );
+                    }
                     wants.push(Wants::Sends(change, computer.0 as usize, call));
                     continue;
                 }

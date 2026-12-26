@@ -31,22 +31,32 @@ public final class InApprovalWorktrees extends Table {
   public int foldersLength() { int o = __offset(4); return o != 0 ? __vector_len(o) : 0; }
   public StringVector foldersVector() { return foldersVector(new StringVector()); }
   public StringVector foldersVector(StringVector obj) { int o = __offset(4); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
-  public boolean isTicked() { int o = __offset(6); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalParagraph markedFolders(int j) { return markedFolders(new io.cortexkit.alfonso.bridge.flat.InApprovalParagraph(), j); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalParagraph markedFolders(io.cortexkit.alfonso.bridge.flat.InApprovalParagraph obj, int j) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int markedFoldersLength() { int o = __offset(6); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalParagraph.Vector markedFoldersVector() { return markedFoldersVector(new io.cortexkit.alfonso.bridge.flat.InApprovalParagraph.Vector()); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalParagraph.Vector markedFoldersVector(io.cortexkit.alfonso.bridge.flat.InApprovalParagraph.Vector obj) { int o = __offset(6); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public boolean isTicked() { int o = __offset(8); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createInApprovalWorktrees(FlatBufferBuilder builder,
       int foldersOffset,
+      int markedFoldersOffset,
       boolean isTicked) {
-    builder.startTable(2);
+    builder.startTable(3);
+    InApprovalWorktrees.addMarkedFolders(builder, markedFoldersOffset);
     InApprovalWorktrees.addFolders(builder, foldersOffset);
     InApprovalWorktrees.addIsTicked(builder, isTicked);
     return InApprovalWorktrees.endInApprovalWorktrees(builder);
   }
 
-  public static void startInApprovalWorktrees(FlatBufferBuilder builder) { builder.startTable(2); }
+  public static void startInApprovalWorktrees(FlatBufferBuilder builder) { builder.startTable(3); }
   public static void addFolders(FlatBufferBuilder builder, int foldersOffset) { builder.addOffset(0, foldersOffset, 0); }
   public static int createFoldersVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startFoldersVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addIsTicked(FlatBufferBuilder builder, boolean isTicked) { builder.addBoolean(1, isTicked, false); }
+  public static void addMarkedFolders(FlatBufferBuilder builder, int markedFoldersOffset) { builder.addOffset(1, markedFoldersOffset, 0); }
+  public static int createMarkedFoldersVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startMarkedFoldersVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addIsTicked(FlatBufferBuilder builder, boolean isTicked) { builder.addBoolean(2, isTicked, false); }
   public static int endInApprovalWorktrees(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

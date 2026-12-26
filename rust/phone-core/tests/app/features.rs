@@ -1781,6 +1781,7 @@ fn what_a_feature_tells_the_app_stays_until_it_says_something_else() {
     let all = AllTold {
         technical: Some(Technical::Hacker),
         asks: Arc::new([studio]),
+        ..AllTold::default()
     };
     for at in 0..2 {
         assert_eq!(

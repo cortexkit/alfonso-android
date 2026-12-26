@@ -4,6 +4,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/start",
+      "accept": null,
       "body": "{\"method\":\"github\"}"
     },
     "status": 200,
@@ -18,6 +19,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/start",
+      "accept": null,
       "body": "{\"method\":\"google\"}"
     },
     "status": 200,
@@ -32,6 +34,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/poll",
+      "accept": null,
       "body": "{\"login_handle\":\"<login_handle>\"}"
     },
     "status": 200,
@@ -46,6 +49,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/poll",
+      "accept": null,
       "body": "{\"login_handle\":\"<login_handle>\"}"
     },
     "status": 200,
@@ -60,6 +64,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/poll",
+      "accept": null,
       "body": "{\"login_handle\":\"<login_handle>\"}"
     },
     "status": 200,
@@ -74,6 +79,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/poll",
+      "accept": null,
       "body": "{\"login_handle\":\"<unknown_login_handle>\"}"
     },
     "status": 200,
@@ -88,6 +94,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/poll",
+      "accept": null,
       "body": "{\"login_handle\":\"<login_handle>\"}"
     },
     "status": 200,
@@ -98,10 +105,26 @@
     "body": "{\"status\":\"provider_error\"}"
   },
   {
+    "name": "poll-after-provider-error",
+    "request": {
+      "method": "POST",
+      "path": "/v1/login/poll",
+      "accept": null,
+      "body": "{\"login_handle\":\"<login_handle>\"}"
+    },
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "cache-control": "no-store"
+    },
+    "body": "{\"status\":\"pending\",\"retry_after\":5}"
+  },
+  {
     "name": "poll-provider-slow-down",
     "request": {
       "method": "POST",
       "path": "/v1/login/poll",
+      "accept": null,
       "body": "{\"login_handle\":\"<login_handle>\"}"
     },
     "status": 200,
@@ -116,6 +139,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/poll",
+      "accept": null,
       "body": "{\"login_handle\":\"<login_handle>\"}"
     },
     "status": 200,
@@ -130,6 +154,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/email/start",
+      "accept": null,
       "body": "{\"email\":\"account-login-vectors@example.test\"}"
     },
     "status": 200,
@@ -144,6 +169,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/verify",
+      "accept": null,
       "body": "{\"login_handle\":\"<login_handle>\",\"code\":\"<wrong_code>\"}"
     },
     "status": 200,
@@ -158,6 +184,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/verify",
+      "accept": null,
       "body": "{\"login_handle\":\"<login_handle>\",\"code\":\"<email_code>\"}"
     },
     "status": 200,
@@ -172,6 +199,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/verify",
+      "accept": null,
       "body": "{\"login_handle\":\"<login_handle>\",\"code\":\"<wrong_code>\"}"
     },
     "status": 200,
@@ -186,12 +214,14 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/email/start",
+      "accept": null,
       "body": "{\"email\":\"account-login-vectors@example.test\"}"
     },
     "status": 200,
     "headers": {
       "content-type": "application/json",
-      "cache-control": "no-store"
+      "cache-control": "no-store",
+      "retry-after": "900"
     },
     "body": "{\"login_handle\":\"<login_handle>\",\"status\":\"rate_limited\",\"expires_in\":600}"
   },
@@ -200,6 +230,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/start",
+      "accept": null,
       "body": null
     },
     "status": 200,
@@ -214,6 +245,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/passkey/prepare",
+      "accept": null,
       "body": "{\"mode\":\"authenticate\"}"
     },
     "status": 200,
@@ -228,6 +260,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/start",
+      "accept": null,
       "body": "{\"method\":\"github\"}"
     },
     "status": 502,
@@ -242,6 +275,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/start",
+      "accept": null,
       "body": "{\"method\":\"unsupported\"}"
     },
     "status": 400,
@@ -256,6 +290,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/start",
+      "accept": null,
       "body": "{"
     },
     "status": 400,
@@ -270,6 +305,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/poll",
+      "accept": null,
       "body": "{}"
     },
     "status": 400,
@@ -284,6 +320,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/email/start",
+      "accept": null,
       "body": "{\"email\":\"invalid\"}"
     },
     "status": 400,
@@ -298,6 +335,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/verify",
+      "accept": null,
       "body": "{\"login_handle\":\"<login_handle>\"}"
     },
     "status": 400,
@@ -312,6 +350,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/start",
+      "accept": null,
       "body": "{\"method\":\"github\",\"intent\":\"machine_enroll\"}"
     },
     "status": 403,
@@ -326,6 +365,7 @@
     "request": {
       "method": "GET",
       "path": "/v1/login/start",
+      "accept": null,
       "body": null
     },
     "status": 404,
@@ -340,6 +380,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/start",
+      "accept": null,
       "body": "{\"method\":\"github\"}"
     },
     "status": 429,
@@ -355,6 +396,7 @@
     "request": {
       "method": "GET",
       "path": "/v1/login/poll",
+      "accept": null,
       "body": null
     },
     "status": 404,
@@ -369,6 +411,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/poll",
+      "accept": null,
       "body": "{\"login_handle\":\"<unknown_login_handle>\"}"
     },
     "status": 429,
@@ -384,6 +427,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/email/start",
+      "accept": null,
       "body": "{\"email\":\"account-login-vectors@example.test\",\"intent\":\"machine_enroll\"}"
     },
     "status": 403,
@@ -398,6 +442,7 @@
     "request": {
       "method": "GET",
       "path": "/v1/login/email/start",
+      "accept": null,
       "body": null
     },
     "status": 404,
@@ -412,6 +457,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/email/start",
+      "accept": null,
       "body": "{\"email\":\"account-login-vectors@example.test\"}"
     },
     "status": 429,
@@ -427,6 +473,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/start",
+      "accept": null,
       "body": "{\"intent\":\"machine_enroll\"}"
     },
     "status": 403,
@@ -441,6 +488,7 @@
     "request": {
       "method": "GET",
       "path": "/v1/login/apple/start",
+      "accept": null,
       "body": null
     },
     "status": 404,
@@ -455,6 +503,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/apple/start",
+      "accept": null,
       "body": null
     },
     "status": 429,
@@ -470,6 +519,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/passkey/prepare",
+      "accept": null,
       "body": "{\"mode\":\"authenticate\",\"intent\":\"machine_enroll\"}"
     },
     "status": 403,
@@ -484,6 +534,7 @@
     "request": {
       "method": "GET",
       "path": "/v1/login/passkey/prepare",
+      "accept": null,
       "body": null
     },
     "status": 404,
@@ -498,6 +549,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/passkey/prepare",
+      "accept": null,
       "body": "{\"mode\":\"authenticate\"}"
     },
     "status": 429,
@@ -513,6 +565,7 @@
     "request": {
       "method": "GET",
       "path": "/v1/login/verify",
+      "accept": null,
       "body": null
     },
     "status": 404,
@@ -527,6 +580,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/verify",
+      "accept": null,
       "body": "{\"login_handle\":\"<unknown_login_handle>\",\"code\":\"<wrong_code>\"}"
     },
     "status": 429,
@@ -542,6 +596,7 @@
     "request": {
       "method": "POST",
       "path": "/v1/login/verify",
+      "accept": null,
       "body": "{\"login_handle\":\"<login_handle>\",\"code\":\"<email_code>\"}"
     },
     "status": 200,

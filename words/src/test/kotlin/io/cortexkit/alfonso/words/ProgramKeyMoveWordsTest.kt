@@ -56,6 +56,10 @@ class ProgramKeyMoveWordsTest {
         assertEquals("OpenCode 2 couldn’t be installed", Finished.text(words.line(failed)))
         assertEquals("Try again…", Finished.text(words.open(failed.button!!)))
 
+        val switchedOff = line(Says.SwitchedOff(null))
+        assertNull(switchedOff.button)
+        assertEquals("OpenCode 2 is switched off on Studio", Finished.text(SetupWords.noModels(ModelsWhy.Program(switchedOff), "OpenCode 2", studio)))
+
         assertEquals("OpenCode 2 is still starting. Its models show in a few minutes.", Finished.text(SetupWords.noModels(ModelsWhy.Pending, "OpenCode 2", studio)))
         assertEquals("No sign-in or key on Studio works with OpenCode 2. Add one there, or sign in again.", Finished.text(SetupWords.noModels(ModelsWhy.NoLoginFits, "OpenCode 2", studio)))
         assertEquals("The model settings on Studio leave no model for OpenCode 2. Change them there.", Finished.text(SetupWords.noModels(ModelsWhy.SwitchedOff, "OpenCode 2", studio)))

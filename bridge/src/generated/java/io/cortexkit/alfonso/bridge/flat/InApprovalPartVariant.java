@@ -7,8 +7,9 @@ public final class InApprovalPartVariant {
   private InApprovalPartVariant() { }
   public static final int Words = 0;
   public static final int Code = 1;
+  public static final int Lookalike = 2;
 
-  public static final String[] names = { "Words", "Code", };
+  public static final String[] names = { "Words", "Code", "Lookalike", };
 
   public static String name(int e) { return names[e]; }
 }

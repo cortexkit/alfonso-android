@@ -327,8 +327,8 @@ data class Amount(
     /** The limit. `null` if there is none. */
     val limit: Long?,
     /**
-     * The computer says that the limit is reached. It can say so with less than the limit spent: something didn't fit
-     * any more.
+     * The amount fills the limit now, with what is set aside for running work. That something didn't fit earlier stands
+     * among the limits that were reached.
      */
     val reached: Boolean,
     /** The bar. `null` without an amount or a limit. */
@@ -351,7 +351,7 @@ enum class Tone {
     /** Four fifths are spent. */
     Amber,
 
-    /** The computer says that the limit is reached. */
+    /** The limit is reached. */
     Red,
 }
 
