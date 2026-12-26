@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.isTraversalGroup
@@ -45,8 +46,8 @@ internal fun DeskBoard(
             heading()
         }) {
             FrameOfFonso(null, named.face?.color, {}, {}, null, 0.dp, hasBar = false, content = board)
+            Box(Modifier.align(Alignment.CenterEnd).width(1.dp).fillMaxHeight().background(colors.hairline))
         }
-        Box(Modifier.width(1.dp).fillMaxHeight().background(colors.hairline))
         Box(Modifier.weight(1f).fillMaxHeight().semantics { isTraversalGroup = true }) { beside.chat(row.fonso) {} }
     }
     if (pane == Pane.Details) {

@@ -127,7 +127,7 @@ internal fun LowHead(row: HomeRow) {
 }
 
 /** The color of the dot before the words that say where a Fonso stands. */
-private val Stand.dot: Stands get() = when (this) {
+internal val Stand.dot: Stands get() = when (this) {
     Stand.Working -> Stands.Well
     is Stand.Idle, Stand.Blocked, is Stand.SwitchingTo, is Stand.MovingTo -> Stands.Idle
     is Stand.Held -> when (why) {
