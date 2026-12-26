@@ -66,7 +66,9 @@ class OpenPagesTest {
         budgets -> listOf(itsBudgets)
         quotas, otherQuotas -> listOf(itsQuotas(page))
         rooms -> listOf(Needs.OfCore(Kind.Show(View.Rooms)))
-        is Destination.Document, is Destination.Step, is Destination.Flows, is Destination.SignIns, is Destination.SearchInChat, is Destination.FoundInChat -> needs(page)
+        is Destination.Document, is Destination.Step, is Destination.Flows, is Destination.SignIns, is Destination.SearchInChat -> needs(page)
+        // This fixture leaves out the chat's secondary features on both the home and search-result pages.
+        is Destination.FoundInChat -> needs(page).filterNot { it is Needs.OfFeature && it.isPart }
         else -> emptyList()
     }
 

@@ -113,17 +113,22 @@ class WorkAndProgramPagesTest {
 
     @Test
     fun `chat and sign-in program sheets leave their program page open underneath`() {
-        for (stack in listOf(emptyList(), listOf(Destination.SignIns()))) {
+        val places = listOf(
+            Pane.Chat to emptyList(),
+            Pane.Board to listOf(Destination.SignIns()),
+            Pane.Board to listOf(Destination.FoundInChat(juniper, "m1")),
+        )
+        for ((pane, stack) in places) {
             val r = Recorder()
-            val need = if (stack.isEmpty()) programsOfChat(juniper) else programsOfSignIns
-            r.go(stack)
+            val need = if (stack.lastOrNull() is Destination.SignIns) programsOfSignIns else programsOfChat(juniper)
+            r.go(stack, pane)
             val opening = r.pages.openingOf(need)
             assertTrue(opening != null)
-            val opened = r.go(stack, program = ProgramPlace(ComputerKey("studio"), Program.ClaudeCode)).map { it.first }
+            val opened = r.go(stack, pane, program = ProgramPlace(ComputerKey("studio"), Program.ClaudeCode)).map { it.first }
             assertEquals(opening, r.pages.openingOf(need))
             assertEquals(opening, r.pages.programsOver?.let(r.pages::openingOf))
             assertTrue(Kind.Feature(OnFeature.OnTop(opening)) in opened)
-            val closed = r.go(stack).map { it.first }
+            val closed = r.go(stack, pane).map { it.first }
             assertEquals(opening, r.pages.openingOf(need))
             assertTrue(Kind.Feature(OnFeature.Close(checkNotNull(opening))) !in closed)
         }

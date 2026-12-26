@@ -170,7 +170,7 @@ class SignInsTest : ScreenTest() {
 
     private fun over(details: Details, sheet: Sheet, does: (OnSignIns) -> Unit = {}): @androidx.compose.runtime.Composable () -> Unit {
         val page = signIns(all.list, SignInsAt.One(details.seen.place), one = one(details, studio), sheet = sheet)
-        return { KeysPages(page, 1, null, false, Means.Fingerprint, does, {}, null, {}) }
+        return { KeysPages(page, 1, null, false, Means.Fingerprint, does, {}, null) {} }
     }
 
     @Test

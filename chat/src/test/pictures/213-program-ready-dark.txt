@@ -1,0 +1,13 @@
+sheet “Claude Code is ready”  44,468 300x187
+text “Claude Code is ready”  85,482 152x21
+    85,482 152x21 Claude Code is ready
+text “studio has it now. Your message can go out.”  60,509 268x40
+    60,509 268x40 in 2 lines studio has it now. Your message can go out.
+button “Send again”  60,559 96.7x34
+    73,568 70.7x16.3 Send again
+button “Edit”  164.7,559 50.3x34
+    177.7,568 24.3x16.3 Edit
+button “Delete”  223,559 66.3x34
+    236,568 40.3x16.3 Delete
+button “Details”, folded  60,600 268x48
+    60,615 268x18 Details

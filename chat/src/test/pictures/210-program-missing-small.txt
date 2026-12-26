@@ -1,0 +1,13 @@
+sheet “Claude Code isn’t installed”  16,264 288x187
+text “Claude Code isn’t installed”  57,278 191x21
+    57,278 191x21 Claude Code isn’t installed
+text “This chat needs Claude Code, and studio doesn’t have it. Your message stays here.”  32,305 256x40
+    32,305 256x40 in 2 lines This chat needs Claude Code, and studio doesn’t have it. Your message stays here.
+button “Install…”  32,355 75.3x34
+    45,364 49.3x16.3 Install…
+button “Edit”  115.3,355 50.3x34
+    128.3,364 24.3x16.3 Edit
+button “Delete”  173.7,355 66.3x34
+    186.7,364 40.3x16.3 Delete
+button “Details”, folded  32,396 256x48
+    32,411 256x18 Details

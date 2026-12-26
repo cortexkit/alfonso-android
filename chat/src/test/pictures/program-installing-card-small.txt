@@ -1,0 +1,11 @@
+sheet “Installing Claude Code…”  16,274 288x177
+text “Installing Claude Code…”  57,288 174x21
+    57,288 174x21 Installing Claude Code…
+text “84 of 162 MB”  32,315 84x20
+    32,315 84x20 84 of 162 MB
+button “Edit”  32,355 50.3x34
+    45,364 24.3x16.3 Edit
+button “Delete”  90.3,355 66.3x34
+    103.3,364 40.3x16.3 Delete
+button “Details”, folded  32,396 256x48
+    32,411 256x18 Details

@@ -1,0 +1,21 @@
+button “Back”  14,30 44x44
+heading “Sign-ins & keys”  100,42 119.7x19.7
+    100,42 119.7x19.7 Sign-ins & keys
+tab “Sign-ins & keys”, chosen  16,86 144x44
+    39,100 98x16.3 Sign-ins & keys
+tab “Secrets”, not chosen  160,86 144x44
+    208,100 48.3x16.3 Secrets
+field “Search sign-ins and keys, ”  16,132 288x48
+    16,132 113.3x21 
+    60,144.7 175.7x23 Search sign-ins and keys
+heading “AI models, AI MODELS”  22,206 77.7x18
+    22,206 77.7x18 AI MODELS
+button “Claude, home-pc, studio · mila@example.com, Max 20x”, Works  16,232 288x81
+    82,244 50x21 Claude
+    82,265 115.7x36 in 2 lines home-pc, studio · mila@example.com
+    209.7,263 53.3x19 Max 20x
+text “Installing Claude Code, 84 of 231 MB”  32,313 228.7x20
+    32,313 228.7x20 Installing Claude Code, 84 of 231 MB
+button “Connections, The services your Fonsos can use”  16,355 288x63
+    32,367 90.3x21 Connections
+    32,388 195.7x18 The services your Fonsos can use
