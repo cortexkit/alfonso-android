@@ -46,7 +46,7 @@ fun List<Part>.shown() = Revealed(
         when (it) {
             is Part.Words -> Revealed.Part(it.text, isCode = false)
             is Part.Code -> Revealed.Part(it.text, isCode = true)
-            is Part.Lookalike -> Revealed.Part(it.text, isCode = false)
+            is Part.Lookalike -> Revealed.Part(it.text, isCode = false, isLookalike = true)
         }
     },
 )
