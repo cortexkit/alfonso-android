@@ -11,13 +11,13 @@ button “Change, This phone: Pixel 9, Change”  253.3,301 74.7x34
 button “Sign in with Google”  16,355 328x52
     124,370.7 139x21 Sign in with Google
 button “Sign in with GitHub”  16,417 328x52
-    111,432.7 138x21 Sign in with GitHub
+    124.7,432.7 138x21 Sign in with GitHub
 button “Use a passkey”  16,479 328x52
-    128,494.7 104x21 Use a passkey
+    142,494.7 104x21 Use a passkey
 button “Sign in with Apple”  16,541 328x52
-    115.3,556.7 129.3x21 Sign in with Apple
+    129,556.7 129.3x21 Sign in with Apple
 button “Sign in with email”  16,603 328x52
-    116,618.7 128x21 Sign in with email
+    130,618.7 128x21 Sign in with email
 text “New to CortexKit? Your first sign-in creates an account.”  24,665 312x36
     24,665 312x36 in 2 lines New to CortexKit? Your first sign-in creates an account.
 button “Privacy policy”  24,729 87.7x20

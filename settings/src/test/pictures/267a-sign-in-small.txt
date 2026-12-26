@@ -8,10 +8,10 @@ text “mila@example.com”  22,126 123.7x20
 button “Sign in with Google”  16,160 288x52
     104,175.7 139x21 Sign in with Google
 button “Sign in with GitHub”  16,222 288x52
-    91,237.7 138x21 Sign in with GitHub
+    104.7,237.7 138x21 Sign in with GitHub
 button “Use a passkey”  16,284 288x52
-    108,299.7 104x21 Use a passkey
+    122,299.7 104x21 Use a passkey
 button “Sign in with Apple”  16,346 288x52
-    95.3,361.7 129.3x21 Sign in with Apple
+    109,361.7 129.3x21 Sign in with Apple
 button “Sign in with email”  16,408 288x52
-    96,423.7 128x21 Sign in with email
+    110,423.7 128x21 Sign in with email

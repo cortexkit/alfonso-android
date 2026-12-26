@@ -7,7 +7,7 @@ text “This phone: Pixel 9”  32,192.3 122.7x43
 button “Change, This phone: Pixel 9, Change”  213.3,197 74.7x34
     226.3,206 48.7x16.3 Change
 button “Sign in with GitHub”  16,251 288x52
-    91,266.7 138x21 Sign in with GitHub
+    104.7,266.7 138x21 Sign in with GitHub
 button “Open a second account anyway”  60.3,327 199.3x20
     60.3,327 199.3x20 Open a second account anyway
 button “Privacy policy”  24,375 87.7x20

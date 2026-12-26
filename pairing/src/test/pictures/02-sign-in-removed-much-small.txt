@@ -11,6 +11,6 @@ button “Change, This phone: Pixel 9, Change”  213.3,353 74.7x34
 button “Sign in with Google”  16,407 288x52
     104,422.7 139x21 Sign in with Google
 button “Sign in with GitHub”  16,469 288x52
-    91,484.7 138x21 Sign in with GitHub
+    104.7,484.7 138x21 Sign in with GitHub
 button “Use a passkey”  16,531 288x52
-    108,546.7 104x21 Use a passkey
+    122,546.7 104x21 Use a passkey
