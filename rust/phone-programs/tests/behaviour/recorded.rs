@@ -187,12 +187,12 @@ const STATUS: &[(&str, Program, &str)] = {
         (
             "pi-changed-while-copied",
             Pi,
-            "set up: failed Other: Pi was changed while CortexKit copied it, which an update does. Try again. | again",
+            "set up: failed Other: Pi was changed while CortexKit copied it, which an update does. Try again.",
         ),
         (
             "pi-needs-newer-node",
             Pi,
-            "set up: failed Other: Pi 1.11.0 needs Node.js 99.0.0 or newer, and this computer has Node.js 24.1.0. | again",
+            "set up: failed Other: Pi 1.11.0 needs Node.js 99.0.0 or newer, and this computer has Node.js 24.1.0.",
         ),
     ]
 };
