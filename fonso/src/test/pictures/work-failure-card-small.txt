@@ -1,0 +1,19 @@
+sheet “Is the upper path safe in winter?”  0,113 320x527
+heading “Is the upper path safe in winter?”  22,139 273.3x25
+    22,139 273.3x25 Is the upper path safe in winter?
+text “Athena, Failed”  16,180 288x50
+    32,194.7 51.3x21 Athena
+    250.7,195.7 37.3x19 Failed
+text “The map service could not open the saved chart. / The other charts were not changed.”  16,230 288x108
+    32,242 256x84 in 4 lines The map service could not open the saved chart. / The other charts were not changed.
+text “Took, 11m, 12:36 PM to 12:47 PM”  16,338 288x50
+    32,352.7 34.7x21 Took
+    114.3,353.7 173.7x19 11m, 12:36 PM to 12:47 PM
+text “What Juniper asked for”  22,400 134.7x18
+    22,400 134.7x18 What Juniper asked for
+text “What it was asked to do isn’t recorded.”  22,428 239x20
+    22,428 239x20 What it was asked to do isn’t recorded.
+button “Show how it ran”  16,458 288x52
+    102.7,473.7 114.7x21 Show how it ran
+button “Done”  16,520 288x52
+    141.7,535.7 37x21 Done
