@@ -1,0 +1,246 @@
+//! From what is held to what the page shows, at one moment. Nothing is read again here.
+
+use std::sync::Arc;
+
+use phone_merge::Millis;
+use phone_permissions::folded;
+
+use crate::{
+    home, limits,
+    list::{Grant, Grants, List, Other, Secret},
+    rows::{
+        Card, CardKey, Elsewhere, Holder, Kept, OnOther, Page, Row, RowKey, Sheet, Shown, SshKey,
+        Used,
+    },
+    secrets::{self, Lane, Secrets},
+};
+
+impl Secrets {
+    /// What the page shows now. `now` is the time of day, in Unix milliseconds.
+    pub fn page(&self, now: Millis) -> Page {
+        // One that has answered without knowing it is no help either, as long as nobody else knows.
+        let is_unknown = matches!(self.kept, None | Some(Kept::NotFound));
+        let is_silent = |lane: &&Lane| {
+            lane.asking.is_none()
+                && lane.computer.keeps_secrets != Some(false)
+                && match lane.said {
+                    None | Some(home::Said::NoAnswer) => true,
+                    Some(home::Said::CantTell) => is_unknown,
+                    Some(_) => false,
+                }
+        };
+        let lane = self.vault.as_ref().and_then(|vault| self.lane(vault));
+        let list = self.held.as_ref().zip(lane);
+        let list = list.map(|(held, lane)| self.shown(&held.list, held.checked_at, lane, now));
+        let row_ends = list.iter().flat_map(|list| {
+            let cards = list.cards.iter().flat_map(|card| {
+                let others = card.others.iter().flat_map(|one| &one.rows);
+                card.here.iter().chain(others)
+            });
+            let others = list.elsewhere.iter().flat_map(|one| &one.others);
+            let keys = list.ssh_keys.iter().flat_map(|key| &key.rows);
+            (cards.chain(keys)).chain(others.flat_map(|one| &one.rows))
+        });
+        let ends = row_ends
+            .filter_map(|row| row.ends_at)
+            .filter(|at| *at > now);
+        Page {
+            kept: self.kept.clone().unwrap_or(Kept::NotFound),
+            asking: (self.lanes.iter().filter(|lane| lane.asking.is_some()))
+                .map(|lane| lane.at.clone())
+                .collect(),
+            silent: (self.lanes.iter().filter(is_silent))
+                .map(|lane| lane.at.clone())
+                .collect(),
+            no_changes: lane.and_then(|lane| lane.no_changes),
+            saving: self.still_saving(),
+            is_reading: self.is_reading(),
+            trouble: self.trouble.clone(),
+            can_add: self.changeable().is_some(),
+            said: self.said.clone(),
+            changes_at: ends.chain(self.removals_change_at(now)).min(),
+            list,
+        }
+    }
+
+    /// The sheet over the page. `None` if there's none, or while the vault hasn't said yet what it would delete.
+    pub fn sheet(&self) -> Option<Sheet> {
+        let open = self.sheet.as_ref()?;
+        Some(match &open.what {
+            secrets::Sheet::Revoke(sheet) => Sheet::Revoke(self.revoke_question(open, sheet)),
+            secrets::Sheet::Keep(sheet) => Sheet::Keep(self.keep_question(open, sheet)),
+            secrets::Sheet::Delete(sheet) => {
+                Sheet::Delete(self.delete_question(open.id, open, sheet)?)
+            }
+            secrets::Sheet::Add(form, why) => {
+                Sheet::Add(Box::new(self.form_page(open, form, why.as_ref())?))
+            }
+            secrets::Sheet::Service(service) => {
+                Sheet::Service(Box::new(self.service_page(open, service)?))
+            }
+        })
+    }
+
+    /// The person searches. Every word has to be there: in the name of a secret, in an address of it, or in the id of an
+    /// automation that may use it. A Fonso's name isn't looked for, because then a secret that it may *not* use would be missing.
+    pub fn search(&mut self, text: &str) {
+        let text: String = text.chars().take(limits::SEARCH).collect();
+        self.search = (text.split_whitespace().take(limits::WORDS))
+            .map(folded)
+            .collect();
+    }
+
+    fn fits(&self, texts: &[&str]) -> bool {
+        if self.search.is_empty() {
+            return true;
+        }
+        let all: Vec<String> = texts.iter().map(|text| folded(text)).collect();
+        (self.search.iter()).all(|word| all.iter().any(|text| text.contains(word.as_str())))
+    }
+
+    fn shown(&self, list: &List, checked_at: Millis, lane: &Lane, now: Millis) -> Shown {
+        let own = &lane.computer.vault;
+        let rows = |grants: &Grants, on: &Arc<str>| self.rows(grants, on, lane, now);
+        let beside = || {
+            self.others_with_lists()
+                .map(|(lane, held)| (lane, &held.list))
+        };
+        let mut cards: Vec<Card> = (std::iter::once((lane, list)).chain(beside()))
+            .flat_map(|(lane, list)| list.secrets.iter().map(move |secret| (lane, list, secret)))
+            .filter(|(_, _, secret)| self.fits(&searched(secret)))
+            .map(|(lane, list, secret)| self.card(list, secret, lane, now))
+            .collect();
+        // Of two with one name that of the page's own vault comes first.
+        cards.sort_by_cached_key(|card| (folded(&card.key.name), card.key.name.clone()));
+        let ssh_keys = (list.ssh_keys.iter())
+            .filter(|key| self.fits(&[&key.id, &key.fingerprint]))
+            .map(|key| SshKey {
+                id: key.id.clone(),
+                fingerprint: key.fingerprint.clone(),
+                rows: rows(&key.grants, own),
+                unreadable: key.grants.unreadable,
+            })
+            .collect();
+        let is_here = |name: &str| list.secrets.iter().any(|secret| *secret.name == *name);
+        // It has a card of its own, with more on it.
+        let has_a_card = |name: &str| {
+            let mut its = list.others.iter().filter(|other| *other.name == *name);
+            let (first, more) = (its.next(), its.next());
+            first.is_some_and(|only| {
+                more.is_none()
+                    && beside().any(|(lane, list)| {
+                        lane.computer.vault == only.computer && list.secret(name).is_some()
+                    })
+            })
+        };
+        let mut names: Vec<&Arc<str>> = (list.others.iter())
+            .map(|other| &other.name)
+            .filter(|name| !is_here(name) && !has_a_card(name) && self.fits(&[name]))
+            .collect();
+        names.sort_by_cached_key(|name| (folded(name), (*name).clone()));
+        names.dedup();
+        Shown {
+            checked_at,
+            is_catching_up: list.is_catching_up,
+            cards,
+            ssh_keys,
+            elsewhere: (names.into_iter())
+                .map(|name| Elsewhere {
+                    name: name.clone(),
+                    others: self.others(list, name, lane, now),
+                })
+                .collect(),
+            unreadable: beside().map(|(_, list)| list.unreadable).sum::<u32>() + list.unreadable,
+            is_empty: beside().all(|(_, list)| list.secrets.is_empty() && list.unreadable == 0)
+                && list.secrets.is_empty()
+                && list.ssh_keys.is_empty()
+                && list.others.is_empty()
+                && list.unreadable == 0,
+        }
+    }
+
+    fn card(&self, list: &List, secret: &Secret, lane: &Lane, now: Millis) -> Card {
+        let own = &lane.computer.vault;
+        let is_beside = self.vault.as_ref() != Some(&lane.computer.key);
+        let key = CardKey {
+            name: secret.name.clone(),
+            incarnation: secret.incarnation.clone(),
+            vault: lane.computer.key.clone(),
+        };
+        Card {
+            kind: secret.secret_kind(),
+            used: secret.used.clone(),
+            broken: secret.broken.clone(),
+            only_on: secret.only_here.then(|| lane.at.clone()),
+            is_silent: is_beside && !self.is_there(lane),
+            is_catching_up: list.is_catching_up,
+            waiting: secret.waiting.iter().map(|id| self.of_vault(id)).collect(),
+            here: self.rows(&secret.grants, own, lane, now),
+            others: self.others(list, &secret.name, lane, now),
+            unreadable: secret.grants.unreadable,
+            keeping: self.keeping(lane, secret),
+            delete: self.delete_offer(&key),
+            key,
+        }
+    }
+
+    fn others(&self, list: &List, name: &str, lane: &Lane, now: Millis) -> Vec<OnOther> {
+        let its = list.others.iter().filter(|other| *other.name == *name);
+        its.map(|other: &Other| OnOther {
+            computer: self.of_vault(&other.computer),
+            may_differ: other.may_differ,
+            rows: self.rows(&other.grants, &other.computer, lane, now),
+            unreadable: other.grants.unreadable,
+        })
+        .collect()
+    }
+
+    /// `lane` is the computer from whose list they come.
+    fn rows(&self, grants: &Grants, on: &Arc<str>, lane: &Lane, now: Millis) -> Vec<Row> {
+        let row = |grant: &Grant| Row {
+            key: RowKey {
+                id: grant.id.clone(),
+                digest: grant.digest.clone(),
+                on: on.clone(),
+                vault: lane.computer.key.clone(),
+            },
+            holder: grant.holder.clone(),
+            lasts: grant.lasts.clone(),
+            ends_at: grant.ends_at,
+            has_ended: grant.ends_at.is_some_and(|at| at <= now),
+            used_at: grant.used_at,
+            methods: grant.methods.clone(),
+            program: grant.program.clone(),
+            state: self.state(grant, on, now),
+            can_revoke: self.can_revoke(grant, on, &lane.computer.key, now),
+        };
+        grants.rows.iter().map(row).collect()
+    }
+}
+
+/// Everything on a card that a search looks through.
+fn searched(secret: &Secret) -> Vec<&str> {
+    let mut all: Vec<&str> = vec![&secret.name];
+    match &secret.used {
+        Used::Key { to, .. } => {
+            for one in to {
+                all.push(&one.address);
+                all.extend(one.path.as_deref());
+            }
+        }
+        Used::Login(sites) => all.extend(sites.iter().map(|site| &**site)),
+        Used::Sudo(users) => all.extend(users.iter().map(|user| &**user)),
+        Used::Unreadable => {}
+    }
+    all.extend(
+        secret
+            .grants
+            .rows
+            .iter()
+            .filter_map(|row| match &row.holder {
+                Holder::Automation { id, .. } => Some(&**id),
+                _ => None,
+            }),
+    );
+    all
+}

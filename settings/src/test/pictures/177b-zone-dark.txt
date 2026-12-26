@@ -1,0 +1,21 @@
+button “Close”  14,38 44x44
+heading “Time zone”  139.3,50 81x19.7
+    139.3,50 81x19.7 Time zone
+field “Search time zones, ”  16,92 328x48
+    16,92 113.3x21 
+    60,104.7 131.3x23 Search time zones
+one of several “Europe/Madrid, Use this phone’s time zone”, chosen  16,150 328x63
+    64,162 192x21 Use this phone’s time zone
+    64,183 86.3x18 Europe/Madrid
+one of several “Africa/Cairo”, not chosen  16,225 328x50
+    64,239.7 88x21 Africa/Cairo
+one of several “America/New York”, not chosen  16,275 328x50
+    64,289.7 135.3x21 America/New York
+one of several “Asia/Tokyo”, not chosen  16,325 328x50
+    64,339.7 81x21 Asia/Tokyo
+one of several “Europe/Berlin”, not chosen  16,375 328x50
+    64,389.7 99x21 Europe/Berlin
+one of several “Europe/Madrid”, chosen  16,425 328x50
+    64,439.7 107.3x21 Europe/Madrid
+button “Save”  16,728 328x52
+    162.3,743.7 35.3x21 Save

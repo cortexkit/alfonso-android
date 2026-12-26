@@ -1,0 +1,27 @@
+button “Back”  14,30 44x44
+heading “Hire a Fonso”  111.3,42 97x19.7
+    111.3,42 97x19.7 Hire a Fonso
+text “Into Harbour walk · reports to Juniper”  0,84 320x20
+    0,84 320x20 Into Harbour walk · reports to Juniper
+text “On studio”  0,104 320x20
+    0,104 320x20 On studio
+field “In charge of, Letters about the walk: reads each new one, answers the visitor, and brings changes for the handout to Juniper.”  16,124 288x131
+    16,124 260x84 in 4 lines Letters about the walk: reads each new one, answers the visitor, and brings changes for the handout to Juniper.
+    22,124 69.7x18 In charge of
+field “Name, Harbour-letters”  16,267 288x71
+    16,267 113.3x21 Harbour-letters
+    22,267 34.7x18 Name
+heading “Persona”  22,350 48.3x18
+    22,350 48.3x18 Persona
+button “SWE head, Built in.”  16,373 288x63
+    32,385 72.3x21 SWE head
+    32,406 42.7x18 Built in.
+text “Made of, 24 capabilities, 3 flows, 2 skills”  16,436 288x63
+    32,448 59x21 Made of
+    32,469 176.7x18 24 capabilities, 3 flows, 2 skills
+heading “Runs on”  22,511 47.7x17
+    22,511 47.7x18 Runs on
+button “Cancel”  16,532 81.7x44
+    34,544 45.7x20 Cancel
+button “Hire Harbour-letters”  107.7,532 196.3x44
+    138.7,544 134.7x20 Hire Harbour-letters

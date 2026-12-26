@@ -1,0 +1,14 @@
+button “Menu”  14,38 44x44
+button “Search”  204,38 48x44
+button “Needs you”, 3  252,38 48x44
+button “Chat detail”  300,38 48x44
+button “Juniper, Voice call, Juniper”  77.3,38 109x44
+    91.3,50.7 55x19 Juniper
+text “ما هو أفضل طريق لعربة أطفال؟”, You · 14:01  82.7,397 247.3x31
+text “الطريق العلوي هو الأفضل. طوله 1.9 km ويبقى جافًا دائمًا.”, Juniper · 14:02  30,462 280x62
+text “bullet, المنحدر عند lookout: 8 m / bullet, المدة: 35 minutes”  30,536 280x66
+text “Can you say that in English, too?”, You · 14:01  101.3,638 228.7x23
+text “The upper path (الطريق العلوي) is the best one.”, Juniper · 14:02  16,683 328x31
+button “More for Juniper”  24,746 44x44
+field “Message Juniper, ”  76,746.7 260x43
+    76,746.7 113.3x23 

@@ -1,0 +1,12 @@
+heading “Find your computer nearby”  22,60 276x60
+    22,60 276x60 in 2 lines Find your computer nearby
+text “Alfonso connects directly to your computer when both are on the same network. Android asks for your permission next.”  22,134 276x92
+    22,134 276x92 in 4 lines Alfonso connects directly to your computer when both are on the same network. Android asks for your permission next.
+text “Without it, you can still pair. The connection then goes over the internet.”  22,242 276x69
+    22,242 276x69 in 3 lines Without it, you can still pair. The connection then goes over the internet.
+button “Continue”  16,430 288x52
+    127.7,445.7 64.7x21 Continue
+button “Not now”  16,492 288x52
+    130.3,507.7 59.3x21 Not now
+text “You can allow it later in Android’s settings.”  24,554 243.3x18
+    24,554 243.3x18 You can allow it later in Android’s settings.

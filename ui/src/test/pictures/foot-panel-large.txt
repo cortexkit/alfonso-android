@@ -1,0 +1,15 @@
+sheet “Juniper”  10,337 340x449
+button “Close”  24,347 48x48
+button “Claude Opus 5.6  high · Fast”  81,347 255x74
+    81,347 231x74 in 2 lines Claude Opus 5.6  high · Fast
+text “Answered by GPT-5.6 instead of Claude Opus 5.6”, is said when it changes  81,421 255x104
+    81,421 255x104 in 3 lines Answered by GPT-5.6 instead of Claude Opus 5.6
+text “Applies from the next message”, is said when it changes  81,526 255x69.3
+    81,526 255x69.3 in 2 lines Applies from the next message
+button “New plan, Waiting”  24,606 312x50
+    54,612 112x38 New plan
+    221,612.3 87x37.3 Waiting
+button “124k, of 200k usable tokens, 62%”  24,656.7 312x115.3
+    24,662.7 72x42.3 124k
+    102,668.7 171.7x69.3 in 2 lines of 200k usable tokens
+    285.7,683 50.3x34.7 62%

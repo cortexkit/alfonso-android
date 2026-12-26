@@ -1,0 +1,26 @@
+heading “Approval needed, On studio”  16,40.7 282x39
+    16,40.7 121x21 Approval needed
+    35,61.7 55.7x18 On studio
+button “Close”  300,38 44x44
+heading “Add the plugin “printer-plugin”?”  30,104 269.7x25
+    30,104 269.7x25 Add the plugin “printer-plugin”?
+text “It will be able to:”  30,134 100x20
+    30,134 100x20 It will be able to:
+text “Expires in 9 min”  30,159 300x28
+    57,163 273x20 Expires in 9 min
+text “Read “printer-site””  32,225 296x28
+    59,229 269x20 Read “printer-site”
+text “See the secrets in “tides”, without reading them”  32,253 296x48
+    59,257 269x40 in 2 lines See the secrets in “tides”, without reading them
+text “It asked for the name “printer”.”  32,301 296x28
+    59,305 269x20 It asked for the name “printer”.
+text “Printer at the harbour”  32,329 296x28
+    59,333 269x20 Printer at the harbour
+text “Until you revoke it”  32,357 296x28
+    59,361 269x20 Until you revoke it
+text “Only on studio”  20,411 320x28
+    47,415 293x20 Only on studio
+button “Allow with your fingerprint”  16,666 328x52
+    99,681.7 190.3x21 Allow with your fingerprint
+button “Decline”  16,728 328x52
+    153.3,743.7 53.7x21 Decline

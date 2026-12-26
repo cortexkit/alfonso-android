@@ -1,0 +1,16 @@
+button “Back”  14,38 44x44
+heading “Connections”  121.3,47.7 117x24.3
+    121.3,47.7 117x24.3 Connections
+button “mila@harbour.example / studio, Gmail”  16,92 328x165
+    82,104 73x37 Gmail
+    82,141 221x104 in 3 lines mila@harbour.example / studio
+button “mila@harbour.example / studio, Google Calendar”  16,257 328x165
+    82,269 208.7x37 Google Calendar
+    82,306 221x104 in 3 lines mila@harbour.example / studio
+button “Harbour walk · mila@harbour.example / studio, Notion, Needs sign-in again on studio”  16,422 328x269
+    82,434 84x37 Notion
+    82,471 221x138.7 in 4 lines Harbour walk · mila@harbour.example / studio
+    82,609.7 221x69.3 in 2 lines Needs sign-in again on studio
+button “Linear, harbour / home-pc”  16,691 328x129
+    82,703 78.3x37 Linear
+    82,740 97.3x69.3 in 2 lines harbour / home-pc

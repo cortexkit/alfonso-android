@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Distances as the pictures of the main screens use them. -->
+<resources>
+    <!-- From the edge of the page -->
+    <dimen name="page_margin">16dp</dimen>
+    <dimen name="dock_margin">10dp</dimen>
+    <dimen name="top_bar_margin">14dp</dimen>
+
+    <!-- Heights -->
+    <dimen name="top_bar">56dp</dimen>
+    <dimen name="round_button">44dp</dimen>
+    <dimen name="large_button">52dp</dimen>
+    <dimen name="field">46dp</dimen>
+    <dimen name="send_button">34dp</dimen>
+    <dimen name="dock">56dp</dimen>
+    <dimen name="dock_lens">76dp</dimen>
+    <dimen name="tint">420dp</dimen>
+
+    <!-- Cards and bubbles -->
+    <dimen name="card_gap">12dp</dimen>
+    <dimen name="card_padding_sides">16dp</dimen>
+    <dimen name="card_padding_ends">14dp</dimen>
+    <dimen name="bubble_padding_sides">14dp</dimen>
+    <dimen name="own_bubble_padding_ends">10dp</dimen>
+    <dimen name="reply_padding_ends">12dp</dimen>
+
+    <!-- Round corners -->
+    <dimen name="radius_card">18dp</dimen>
+    <dimen name="radius_box">12dp</dimen>
+    <dimen name="radius_code">6dp</dimen>
+
+    <!-- Lines and signs -->
+    <dimen name="hairline_width">0.75dp</dimen>
+    <dimen name="chosen_line_width">1.5dp</dimen>
+    <dimen name="waiting_line_width">3dp</dimen>
+    <dimen name="step_sign">10dp</dimen>
+    <dimen name="state_sign">8dp</dimen>
+
+    <!-- Creatures -->
+    <dimen name="creature_page">96dp</dimen>
+    <dimen name="creature_dock_chosen">66dp</dimen>
+    <dimen name="creature_dock_beside">44dp</dimen>
+    <dimen name="creature_dock">42dp</dimen>
+    <dimen name="creature_field">42dp</dimen>
+    <dimen name="creature_list">40dp</dimen>
+    <dimen name="creature_sheet">38dp</dimen>
+</resources>

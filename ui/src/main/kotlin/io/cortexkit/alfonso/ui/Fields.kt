@@ -1,0 +1,722 @@
+package io.cortexkit.alfonso.ui
+
+import android.app.Activity
+import android.view.View
+import android.view.Window
+import android.view.WindowManager
+import androidx.activity.compose.LocalActivity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.BasicSecureTextField
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.OutputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.insert
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameMillis
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.editableText
+import androidx.compose.ui.semantics.error
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.dp
+import io.cortexkit.alfonso.design.TextLook
+import io.cortexkit.alfonso.words.R
+import java.nio.ByteBuffer
+import java.nio.CharBuffer
+import java.nio.charset.CodingErrorAction
+import java.util.UUID
+import java.util.WeakHashMap
+import kotlinx.coroutines.awaitCancellation
+
+/** What is typed into a field, and so which keyboard comes and whether it helps. */
+enum class Typed(internal val options: KeyboardOptions) {
+    /** Sentences. */
+    Words(KeyboardOptions(KeyboardCapitalization.Sentences)),
+
+    /** A name that begins with a capital letter. */
+    Name(KeyboardOptions(KeyboardCapitalization.Words, autoCorrectEnabled = false)),
+
+    /** Something that has to be letter for letter: an id, a path, a header. */
+    Exact(KeyboardOptions(KeyboardCapitalization.None, autoCorrectEnabled = false, keyboardType = KeyboardType.Ascii)),
+    Email(KeyboardOptions(KeyboardCapitalization.None, autoCorrectEnabled = false, keyboardType = KeyboardType.Email)),
+    Address(KeyboardOptions(KeyboardCapitalization.None, autoCorrectEnabled = false, keyboardType = KeyboardType.Uri)),
+    Amount(KeyboardOptions(keyboardType = KeyboardType.Decimal)),
+}
+
+/**
+ * A field with its label above it. It shows what the person types, whatever the page says meanwhile, and takes the page's text only when the
+ * page has changed it by itself and nobody is writing in it.
+ *
+ * @param text what the page knows of it.
+ * @param onType each new text, with every letter.
+ * @param note the small words below it.
+ * @param wrong what is wrong with the text, and what to do. It stands in place of the note.
+ * @param isLong it grows with its text, up to eight lines.
+ * @param isKept the core has every letter of it, so nothing is lost when a sheet around it closes. Otherwise the sheet asks first.
+ * @param onDone what the keyboard's key for "done" does. Without it that key closes the keyboard.
+ * @param showsLabel false for a field that is the only one of its page and whose [hint] says what it's for. TalkBack says the label all the same.
+ * @param isFirst the page or the sheet is there for this field: see [comesFirst].
+ */
+@Composable
+fun Field(
+    label: Words, text: String, onType: (String) -> Unit, note: Words? = null, wrong: Words? = null, hint: Words? = null, typed: Typed = Typed.Words,
+    isLong: Boolean = false, press: Press = Press.Yes, isKept: Boolean = false, onDone: (() -> Unit)? = null, showsLabel: Boolean = true, isFirst: Boolean = false,
+) {
+    val state = rememberTextFieldState(text)
+    val touches = remember { MutableInteractionSource() }
+    val isWriting by touches.collectIsFocusedAsState()
+    Follows(state, text, isWriting, onType)
+    TellsSheet(state, text, isKept)
+    val name = if (showsLabel) Modifier else Modifier.semantics { contentDescription = label.said }
+    val place = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp).comesFirst(isFirst)
+    Writes(state, touches, typed, isLong, press, wrong, onDone, place.then(name)) { inner ->
+        Around(label.takeIf { showsLabel }, note, wrong, hint?.takeIf { state.text.isEmpty() }, isWriting, null, inner)
+    }
+}
+
+/**
+ * What the core knows of a field whose text it can change by itself, even while somebody is writing: a question that was sent leaves its field
+ * empty, and a step up beside a number writes another one.
+ *
+ * @property opening which opening of the page the text is from. Each opening counts [number] anew, also the one with which a new core shows
+ *   the same page again.
+ * @property number goes up only when the core has changed the text. Otherwise [text] is what was typed here a moment ago, and is never written
+ *   back.
+ */
+@Immutable
+data class FromCore(val opening: Long, val number: Long, val text: String)
+
+/**
+ * The same for a text that the core counts the changes of. The core has every letter as soon as it is typed, so nothing is lost when a sheet
+ * around the field closes, and the sheet needn't ask before it does.
+ *
+ * @param onType each new text, with the number of the text in the field that it was typed into.
+ * @param isLabelSeen false where the field is the only one of a sheet that says already what is written. TalkBack says the label all the same.
+ * @param isFirst the sheet is there for this field: see [comesFirst].
+ */
+@Composable
+fun Field(
+    label: Words, text: FromCore, onType: (text: String, number: Long) -> Unit, note: Words? = null, wrong: Words? = null, hint: Words? = null,
+    typed: Typed = Typed.Words, isLong: Boolean = false, press: Press = Press.Yes, isLabelSeen: Boolean = true, isFirst: Boolean = false,
+) {
+    val state = rememberTextFieldState(text.text)
+    val touches = remember { MutableInteractionSource() }
+    val isWriting by touches.collectIsFocusedAsState()
+    FollowsCore(state, text, onType)
+    Writes(state, touches, typed, isLong, press, wrong, null, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp).comesFirst(isFirst).then(if (isLabelSeen) Modifier else Modifier.semantics { contentDescription = label.said })) { inner ->
+        Around(label.takeIf { isLabelSeen }, note, wrong, hint?.takeIf { state.text.isEmpty() }, isWriting, null, inner)
+    }
+}
+
+/**
+ * A card to write in, with the button that sends it: an answer, a question back.
+ *
+ * @param name what is written here. The heading above the card says it, too, and only TalkBack needs it with the field.
+ * @param note small words below the text, about what sending does.
+ * @param isLocked it's on its way as it stands, so nobody can type.
+ * @param button the words on the button at the end.
+ * @param start what stands beside the button, such as the way to the photos.
+ * @param over what goes along with the text, between it and the button: the photos.
+ */
+@Composable
+fun WritingCard(
+    name: Words, text: FromCore, onType: (text: String, number: Long) -> Unit, hint: Words, button: Words, onSend: () -> Unit, press: Press, note: Words? = null,
+    isLocked: Boolean = false, start: (@Composable () -> Unit)? = null, over: (@Composable () -> Unit)? = null,
+) {
+    val state = rememberTextFieldState(text.text)
+    val touches = remember { MutableInteractionSource() }
+    val isWriting by touches.collectIsFocusedAsState()
+    FollowsCore(state, text, onType)
+    val look = LocalLook.current
+    val focus = remember { FocusRequester() }
+    Column(
+        Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp).fillMaxWidth().cardBack(look, line = if (isWriting) look.colors.ink else look.colors.hairline)
+            // Whoever taps beside the words wants to write, too. TalkBack finds the field itself.
+            .pointerInput(focus) { detectTapGestures { if (!isLocked) focus.requestFocus() } },
+    ) {
+        Writes(
+            state, touches, Typed.Words, isLong = true, if (isLocked) Press.UnderWay else Press.Yes, null, null,
+            Modifier.focusRequester(focus).semantics { contentDescription = name.said },
+        ) { inner ->
+            Box(Modifier.heightIn(min = 48.dp).padding(start = 16.dp, end = 16.dp, top = 13.dp, bottom = 6.dp)) {
+                if (state.text.isEmpty()) Text(hint, TextLook.body, look.colors.faint)
+                inner()
+            }
+        }
+        Column(Modifier.padding(start = 16.dp, end = 12.dp, bottom = 8.dp)) {
+            if (note != null) Text(note, TextLook.toolDetail, look.colors.soft, Modifier.padding(bottom = 4.dp, end = 4.dp))
+            over?.invoke()
+            WordsAndEnd(
+                { Box(Modifier.heightIn(min = 48.dp), Alignment.CenterStart) { start?.invoke() } },
+                { Box(Modifier.roomForFinger()) { SmallBody(button, onSend, press, ButtonLook.Dark) } },
+            )
+            // Below both, because beside the button it would push it away from the edge.
+            if (press.reason != null) Box(Modifier.fillMaxWidth(), Alignment.CenterEnd) { Reason(press, Modifier.padding(bottom = 6.dp, end = 4.dp)) }
+        }
+    }
+}
+
+/**
+ * The cursor stands in the field as soon as its page or its sheet is opened, behind the last letter, and the keyboard is there. Not again when somebody
+ * turns the phone or comes back from another app, because they may have put the keyboard away.
+ */
+@Composable
+private fun Modifier.comesFirst(isFirst: Boolean): Modifier {
+    val focus = remember { FocusRequester() }
+    val isNew = rememberSaveable { booleanArrayOf(true) }
+    LaunchedEffect(focus) {
+        if (isFirst && isNew[0]) focus.requestFocus()
+        isNew[0] = false
+    }
+    return focusRequester(focus)
+}
+
+/** What all fields with plain words have in common. */
+@Composable
+internal fun Writes(
+    state: TextFieldState, touches: MutableInteractionSource, typed: Typed, isLong: Boolean, press: Press, wrong: Words?, onDone: (() -> Unit)?, modifier: Modifier,
+    isPale: Boolean = press != Press.Yes, around: @Composable (inner: @Composable () -> Unit) -> Unit,
+) {
+    val look = colors
+    val options = remember(typed, onDone == null, isLong) { typed.options.copy(imeAction = if (onDone != null) ImeAction.Go else if (isLong) ImeAction.Default else ImeAction.Done) }
+    BasicTextField(
+        state,
+        modifier.fillMaxWidth().alpha(if (isPale) 0.42f else 1f).then(if (wrong == null) Modifier else Modifier.semantics { error(wrong.said) }),
+        enabled = press == Press.Yes,
+        textStyle = LocalLook.current.style(TextLook.lineName).merge(color = look.ink, fontWeight = FontWeight.Normal),
+        keyboardOptions = options,
+        onKeyboardAction = onDone?.let { done -> { done() } },
+        lineLimits = if (isLong) TextFieldLineLimits.MultiLine(maxHeightInLines = 8) else TextFieldLineLimits.SingleLine,
+        interactionSource = touches,
+        cursorBrush = SolidColor(look.amber),
+        decorator = { inner -> around(inner) },
+    )
+}
+
+/** What the next fields are for, when it takes more than one of them, or a choice above them. It looks like the label of a [Field]. */
+@Composable
+fun Label(words: Words, press: Press = Press.Yes) =
+    Text(words, TextLook.label, colors.soft, Modifier.padding(start = 22.dp, end = 22.dp, bottom = 5.dp).alpha(if (press == Press.Yes) 1f else 0.42f).semantics { heading() })
+
+/**
+ * One line of a [FieldBox].
+ *
+ * @property name what is written here. Only TalkBack says it, because the box has one label for all of its lines.
+ * @property text what the page knows of it.
+ * @property onType each new text, with every letter.
+ * @property onLeft the person has gone on to something else. Then the page can take apart what was pasted, such as an address with its path.
+ */
+@Immutable
+class FieldLine(
+    internal val name: Words, internal val text: String, internal val onType: (String) -> Unit, internal val hint: Words? = null, internal val typed: Typed = Typed.Words,
+    internal val onLeft: (() -> Unit)? = null,
+)
+
+/**
+ * Something that is written in several short lines and belongs together, in one box: an address and its path. Or one line without a label, when what
+ * stands above it says already what it's for.
+ *
+ * @param wrong what is wrong with any of the lines, and what to do. It stands in place of the note.
+ * @param action what can be done with the whole box, at the end of its first line: "Remove".
+ * @param isKept as for a [Field].
+ */
+@Composable
+fun FieldBox(
+    label: Words?, lines: List<FieldLine>, note: Words? = null, wrong: List<Words> = emptyList(), action: SectionAction? = null, press: Press = Press.Yes,
+    isKept: Boolean = false,
+) {
+    val look = colors
+    // The place of the line that somebody writes in, or -1.
+    var writing by remember { mutableIntStateOf(-1) }
+    val isWrong = wrong.firstOrNull()
+    Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp).fillMaxWidth().alpha(if (press == Press.Yes) 1f else 0.42f)) {
+        if (label != null) Text(label, TextLook.label, look.soft, Modifier.padding(start = 6.dp, end = 6.dp, bottom = 5.dp).clearAndSetSemantics {})
+        Column(Modifier.fillMaxWidth().box(look.card, 14.dp, lineOf(isWrong, writing >= 0), widthOf(isWrong, writing >= 0))) {
+            lines.forEachIndexed { at, line ->
+                if (at > 0) Spacer(Modifier.padding(horizontal = 14.dp).fillMaxWidth().height(0.75.dp).background(look.hairline))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f)) { Written(line, isWrong, press, isKept) { isIn -> if (isIn) writing = at else if (writing == at) writing = -1 } }
+                    if (at == 0 && action != null) {
+                        val name = "${action.words.said}, ${line.text.ifEmpty { line.name.said }}"
+                        Box(
+                            Modifier.semantics { contentDescription = name }.roomForFinger().pressed(if (press == Press.Yes) action.press else Press.UnderWay, 12.dp, onPress = action.onPress)
+                                .padding(horizontal = 14.dp),
+                            Alignment.Center,
+                        ) { Linked(action.words, isAddress = false) }
+                    }
+                }
+            }
+        }
+        val below = Modifier.padding(start = 6.dp, end = 6.dp, top = 6.dp)
+        if (wrong.isEmpty()) note?.let { Text(it, TextLook.toolDetail, look.soft, below) } else for (one in wrong) Text(one, TextLook.toolDetail, look.brick, below)
+    }
+}
+
+@Composable
+private fun Written(line: FieldLine, wrong: Words?, press: Press, isKept: Boolean, onWriting: (Boolean) -> Unit) {
+    val state = rememberTextFieldState(line.text)
+    val touches = remember { MutableInteractionSource() }
+    val isWriting by touches.collectIsFocusedAsState()
+    Follows(state, line.text, isWriting, line.onType)
+    TellsSheet(state, line.text, isKept)
+    val says by rememberUpdatedState(onWriting)
+    val left by rememberUpdatedState(line.onLeft)
+    LaunchedEffect(isWriting) {
+        if (!isWriting) return@LaunchedEffect
+        says(true)
+        try {
+            awaitCancellation()
+        } finally {
+            says(false)
+            left?.invoke()
+        }
+    }
+    Writes(state, touches, line.typed, isLong = false, press, wrong, null, Modifier.semantics { contentDescription = line.name.said }, isPale = false) { inner ->
+        Box(Modifier.heightIn(min = 48.dp).padding(horizontal = 14.dp, vertical = 12.dp), Alignment.CenterStart) {
+            if (line.hint != null && state.text.isEmpty()) Text(line.hint, TextLook.body, colors.faint, Modifier.clearAndSetSemantics {})
+            inner()
+        }
+    }
+}
+
+/**
+ * A field for a secret: dots, and an eye that shows it. The keyboard learns nothing of it, no password manager hears of it and offers to keep it, no
+ * screenshot can be made while it's on the screen, and its text is only in memory: after an end of the app it's empty.
+ *
+ * @param onType the whole text after each change, in UTF-8. **The field overwrites the bytes as soon as this returns,** so whoever needs them later has to
+ *   copy them, and overwrite the copy.
+ * @param isFilled whether the page has a text for this field. When it has none any more although nobody has emptied the field here, the text was
+ *   sealed or thrown away, and the field lets go of it, too. Null when the page doesn't know.
+ * @param isShown it begins without the dots, for a user name. Everything else that keeps it private stays.
+ * @param isKept as for a [Field].
+ */
+@Composable
+fun SecretField(
+    label: Words, onType: (typed: ByteArray) -> Unit, note: Words? = null, wrong: Words? = null, press: Press = Press.Yes, isFilled: Boolean? = null,
+    isShown: Boolean = false, isKept: Boolean = false, onDone: (() -> Unit)? = null,
+) {
+    NoScreenshots()
+    // Another one for each text that was let go of, because a field remembers what stood in it to undo a change. Not saved, on purpose: Android writes
+    // what is saved to the storage.
+    var emptied by remember { mutableIntStateOf(0) }
+    val state = remember(emptied) { TextFieldState() }
+    var isOpen by remember { mutableStateOf(isShown) }
+    val touches = remember { MutableInteractionSource() }
+    val isWriting by touches.collectIsFocusedAsState()
+    TellsBytes(state, isFilled, onType) { emptied++ }
+    val unkept = LocalUnkept.current
+    if (unkept != null) {
+        val key = remember { Any() }
+        LaunchedEffect(state, isKept) { snapshotFlow { !isKept && state.text.isNotEmpty() }.collect { unkept.fields[key] = it } }
+        DisposableEffect(unkept) { onDispose { unkept.fields -= key } }
+    }
+    val look = colors
+    BasicSecureTextField(
+        state,
+        Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp).fillMaxWidth().alpha(if (press == Press.Yes) 1f else 0.42f)
+            .semantics {
+                if (wrong != null) error(wrong.said)
+                // Compose gives the letters themselves to each accessibility service, and only the screen shows dots. This gives the services dots, too:
+                // what a modifier around the field says replaces what the field says.
+                if (!isOpen) editableText = AnnotatedString("•".repeat(state.text.length))
+            },
+        enabled = press == Press.Yes,
+        textStyle = LocalLook.current.style(TextLook.lineName).merge(color = look.ink, fontWeight = FontWeight.Normal),
+        keyboardOptions = KeyboardOptions(KeyboardCapitalization.None, autoCorrectEnabled = false, keyboardType = KeyboardType.Password, imeAction = if (onDone != null) ImeAction.Go else ImeAction.Done),
+        onKeyboardAction = onDone?.let { done -> { done() } },
+        interactionSource = touches,
+        cursorBrush = SolidColor(look.amber),
+        // Whether the last letter is seen for a moment is one of Android's own settings.
+        textObfuscationMode = if (isOpen) TextObfuscationMode.Visible else TextObfuscationMode.System,
+        decorator = { inner ->
+            Around(label, note, wrong, null, isWriting, end = {
+                val name = say(if (isOpen) R.string.field_hide else R.string.field_show)
+                Box(Modifier.semantics { contentDescription = name.said }.roomForFinger().pressed(Press.Yes, 12.dp) { isOpen = !isOpen }, Alignment.Center) {
+                    Drawn(if (isOpen) Sign.EyeOff else Sign.Eye, 20.dp, look.soft)
+                }
+            }, inner)
+        },
+    )
+}
+
+/**
+ * Says each new text of a sealed field to the page, as bytes that are overwritten afterwards, and says when the page has let go of it.
+ *
+ * No text is made of what was typed, because a text can't be overwritten. The field's own letters are the only ones that stay, and only while they
+ * are needed.
+ */
+@Composable
+private fun TellsBytes(state: TextFieldState, isFilled: Boolean?, onType: (ByteArray) -> Unit, letsGo: () -> Unit) {
+    val type by rememberUpdatedState(onType)
+    val page = remember(state) { AtPage() }
+    LaunchedEffect(state) {
+        var last: CharSequence = ""
+        snapshotFlow { state.text }.collect {
+            // It's also another one when only the cursor has moved.
+            if (last.contentEquals(it)) return@collect
+            // What the page says of an empty field is about this very change.
+            if (last.isEmpty() || it.isEmpty()) page.hasIt = false
+            last = it
+            val bytes = utf8(it)
+            try {
+                type(bytes)
+            } finally {
+                bytes.fill(0)
+            }
+        }
+    }
+    // This field is new and empty, and the page still has what stood in the one before: the activity was made anew in between. What somebody can't see
+    // must not be saved.
+    LaunchedEffect(Unit) { if (isFilled == true && state.text.isEmpty()) type(ByteArray(0)) }
+    LaunchedEffect(state, isFilled) { if (isFilled == true) page.hasIt = true }
+    if (isFilled != false) return
+    val isAhead by remember(state) { derivedStateOf { state.text.isNotEmpty() } }
+    if (isAhead) LaunchedEffect(state) {
+        if (!page.hasIt) {
+            // The first letters are on their way, and the page says so in a moment. Counted in frames, because none are drawn while the app is in the back.
+            val from = withFrameMillis { it }
+            while (withFrameMillis { it } - from < LATEST) Unit
+        }
+        letsGo()
+    }
+}
+
+/** Whether the page has had the text that stands in the field. */
+private class AtPage {
+    var hasIt = false
+}
+
+/** Milliseconds after which a page that has nothing of a field really has nothing. */
+private const val LATEST = 3_000L
+
+private fun utf8(text: CharSequence): ByteArray {
+    val encoder = Charsets.UTF_8.newEncoder().onMalformedInput(CodingErrorAction.REPLACE).onUnmappableCharacter(CodingErrorAction.REPLACE)
+    // Large enough from the beginning: one that grows leaves a copy behind that nobody overwrites.
+    val whole = ByteBuffer.allocate((text.length * encoder.maxBytesPerChar()).toInt())
+    encoder.encode(CharBuffer.wrap(text), whole, true)
+    encoder.flush(whole)
+    whole.flip()
+    val bytes = ByteArray(whole.remaining())
+    whole.get(bytes)
+    whole.array().fill(0)
+    return bytes
+}
+
+/**
+ * A field for the digits of a code that somebody has got elsewhere. The places that are still empty can be seen.
+ *
+ * @param count so many digits. Everything else that is typed or pasted is left out.
+ * @param takesAll nothing is left out, whatever is typed or pasted, because one digit too many must never become a right code. Then the page says what
+ *   is wrong, [text] isn't looked at, and Android doesn't keep what was typed.
+ * @param isFirst the page is there for this field: see [comesFirst].
+ */
+@Composable
+fun DigitsField(
+    label: Words, count: Int, text: String, onType: (String) -> Unit, wrong: Words? = null, press: Press = Press.Yes, takesAll: Boolean = false, onDone: (() -> Unit)? = null,
+    isFirst: Boolean = false,
+) {
+    val state = if (takesAll) remember { TextFieldState() } else rememberTextFieldState(text)
+    val touches = remember { MutableInteractionSource() }
+    val isWriting by touches.collectIsFocusedAsState()
+    Follows(state, text.takeIf { !takesAll }, isWriting, onType)
+    val look = colors
+    val digits = remember(count) {
+        InputTransformation {
+            val only = asCharSequence().filter { it in '0'..'9' }.take(count)
+            if (!only.contentEquals(asCharSequence())) replace(0, length, only)
+        }
+    }
+    val places = remember(count) {
+        OutputTransformation {
+            val typed = length
+            // Something else than digits stays as it was typed.
+            if (typed > count || asCharSequence().any { it !in '0'..'9' }) return@OutputTransformation
+            repeat(count - typed) { append("_") }
+            if (count % 4 == 0) for (at in count - 4 downTo 4 step 4) insert(at, " ")
+        }
+    }
+    BasicTextField(
+        state,
+        Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp).fillMaxWidth().comesFirst(isFirst).semantics {
+            contentDescription = label.said
+            if (wrong != null) error(wrong.said)
+        },
+        enabled = press == Press.Yes,
+        inputTransformation = if (takesAll) null else digits,
+        textStyle = LocalLook.current.style(TextLook.typedCode).merge(color = look.ink, textAlign = TextAlign.Center),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = if (onDone != null) ImeAction.Go else ImeAction.Done),
+        onKeyboardAction = onDone?.let { done -> { done() } },
+        lineLimits = TextFieldLineLimits.SingleLine,
+        interactionSource = touches,
+        cursorBrush = SolidColor(look.amber),
+        outputTransformation = places,
+        decorator = { inner ->
+            Column {
+                Box(Modifier.fillMaxWidth().box(look.card, 14.dp, lineOf(wrong, isWriting), widthOf(wrong, isWriting)).padding(horizontal = 14.dp, vertical = 14.dp), Alignment.Center) { inner() }
+                if (wrong != null) Text(wrong, TextLook.toolDetail, look.brick, Modifier.padding(start = 6.dp, end = 6.dp, top = 6.dp))
+            }
+        },
+    )
+}
+
+/**
+ * For searching in what a page shows. The cross empties it.
+ *
+ * @param longest so many signs fit into it, as Unicode counts them. What is typed or pasted beyond that is cut off.
+ * @param beside another choice for the same list: a high [Picker]. It stands below the field when it would leave too little of it.
+ */
+@Composable
+fun SearchField(hint: Words, text: String, onType: (String) -> Unit, longest: Int = Int.MAX_VALUE, beside: (@Composable () -> Unit)? = null) {
+    if (beside == null) return Box(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp)) { Searching(hint, text, onType, longest) }
+    Layout({ Box { Searching(hint, text, onType, longest) }; Box { beside() } }, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp).fillMaxWidth()) { (field, choice), constraints ->
+        val whole = constraints.maxWidth
+        val gap = 8.dp.roundToPx()
+        val loose = Constraints(maxWidth = whole)
+        val second = choice.measure(loose)
+        val rest = whole - gap - second.width
+        val fits = rest >= maxOf((140 * fontScale).dp.roundToPx(), whole * 2 / 5)
+        val width = if (fits) rest else whole
+        val first = field.measure(Constraints(minWidth = width, maxWidth = width))
+        layout(whole, if (fits) maxOf(first.height, second.height) else first.height + second.height) {
+            first.placeRelative(0, if (fits) (second.height - first.height).coerceAtLeast(0) / 2 else 0)
+            if (fits) second.placeRelative(whole - second.width, (first.height - second.height).coerceAtLeast(0) / 2) else second.placeRelative(0, first.height)
+        }
+    }
+}
+
+@Composable
+internal fun Searching(hint: Words, text: String, onType: (String) -> Unit, longest: Int) {
+    val state = rememberTextFieldState(text)
+    val touches = remember { MutableInteractionSource() }
+    val isWriting by touches.collectIsFocusedAsState()
+    Follows(state, text, isWriting, onType)
+    val look = colors
+    BasicTextField(
+        state,
+        Modifier.fillMaxWidth(),
+        inputTransformation = if (longest == Int.MAX_VALUE) null else InputTransformation {
+            val typed = asCharSequence()
+            if (typed.length > longest && Character.codePointCount(typed, 0, typed.length) > longest) replace(Character.offsetByCodePoints(typed, 0, longest), typed.length, "")
+        },
+        textStyle = LocalLook.current.style(TextLook.lineName).merge(color = look.ink, fontWeight = FontWeight.Normal),
+        keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
+        lineLimits = TextFieldLineLimits.SingleLine,
+        interactionSource = touches,
+        cursorBrush = SolidColor(look.amber),
+        decorator = { inner ->
+            Row(
+                // 44 are seen, and 48 can be touched.
+                Modifier.fillMaxWidth().box(look.card, 22.dp, lineOf(null, isWriting), widthOf(null, isWriting), inside = 2.dp).heightIn(min = 48.dp).padding(start = 15.dp),
+                Arrangement.spacedBy(9.dp), Alignment.CenterVertically,
+            ) {
+                Drawn(Sign.Search, 20.dp, look.soft)
+                Box(Modifier.weight(1f)) {
+                    if (state.text.isEmpty()) Text(hint, TextLook.body, look.soft)
+                    inner()
+                }
+                if (state.text.isNotEmpty()) {
+                    val name = say(R.string.field_empty)
+                    Box(Modifier.semantics { contentDescription = name.said }.roomForFinger().pressed(Press.Yes, 22.dp) { state.clearText() }, Alignment.Center) {
+                        Drawn(Sign.Close, 18.dp, look.soft)
+                    }
+                }
+            }
+        },
+    )
+}
+
+@Composable
+private fun lineOf(wrong: Words?, isWriting: Boolean) = if (wrong != null) colors.brick else if (isWriting) colors.ink else colors.hairline
+private fun widthOf(wrong: Words?, isWriting: Boolean) = if (wrong != null || isWriting) 1.5.dp else 0.75.dp
+
+/** The label belongs to the field and not to the page, so that TalkBack says it with the field, and a tap on it leads into it. */
+@Composable
+private fun Around(label: Words?, note: Words?, wrong: Words?, hint: Words?, isWriting: Boolean, end: (@Composable () -> Unit)?, inner: @Composable () -> Unit) {
+    val look = colors
+    Column {
+        if (label != null) Text(label, TextLook.label, look.soft, Modifier.padding(start = 6.dp, end = 6.dp, bottom = 5.dp))
+        Row(Modifier.fillMaxWidth().box(look.card, 14.dp, lineOf(wrong, isWriting), widthOf(wrong, isWriting)).heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f).padding(horizontal = 14.dp, vertical = 12.dp)) {
+                if (hint != null) Text(hint, TextLook.body, look.faint)
+                inner()
+            }
+            end?.invoke()
+        }
+        val below = wrong ?: note
+        if (below != null) Text(below, TextLook.toolDetail, if (wrong != null) look.brick else look.soft, Modifier.padding(start = 6.dp, end = 6.dp, top = 6.dp))
+    }
+}
+
+/**
+ * Says each new text to the page, and takes the page's own.
+ *
+ * The page answers a letter a moment later, with a text from a moment ago. Such a text was typed here, so it's no news and must not take
+ * away what was typed since.
+ */
+@Composable
+internal fun Follows(state: TextFieldState, text: String?, isWriting: Boolean, onType: (String) -> Unit) {
+    val type by rememberUpdatedState(onType)
+    val told = remember { HashSet<String>().apply { if (text != null) add(text) } }
+    LaunchedEffect(state) {
+        var last = state.text.toString()
+        snapshotFlow { state.text.toString() }.collect {
+            if (it == last) return@collect
+            last = it
+            told += it
+            type(it)
+        }
+    }
+    LaunchedEffect(text, isWriting) {
+        if (text == null) return@LaunchedEffect
+        if (text == state.text.toString()) {
+            told.clear()
+            told += text
+        } else if (!isWriting && text !in told) state.setTextAndPlaceCursorAtEnd(text)
+    }
+}
+
+/**
+ * Says each new text to the core, and writes one of the core's into the field when its number has gone up, and only then.
+ *
+ * After the core had to begin anew, its text is the one that was kept last, and what stands here can be some letters ahead. So the core hears of
+ * that. After an end of the app it's the other way round: then the core has kept the text itself, and what Android has saved of the field counts
+ * only where the core has nothing.
+ */
+@Composable
+internal fun FollowsCore(state: TextFieldState, core: FromCore, onType: (String, Long) -> Unit) {
+    val type by rememberUpdatedState(onType)
+    val field = rememberSaveable(saver = InField.Saver) { InField(core.opening, core.number, PROCESS) }
+    /** What the core has heard last or has written here itself. Null until this field has been compared with it once. */
+    val known = remember { arrayOfNulls<String>(1) }
+    LaunchedEffect(core) {
+        val here = state.text.toString()
+        val isSame = field.process == PROCESS && field.opening == core.opening
+        val takesIts = when {
+            isSame -> core.number > field.number
+            field.process == PROCESS -> false
+            else -> core.text.isNotBlank() || here.isBlank()
+        }
+        // While somebody types, the core's text is one from a moment ago, and the letters since are on their way to it.
+        val areOnTheirWay = isSame && known[0] != null
+        field.process = PROCESS
+        field.opening = core.opening
+        field.number = if (isSame) maxOf(core.number, field.number) else core.number
+        if (takesIts) {
+            known[0] = core.text
+            if (here != core.text) state.setTextAndPlaceCursorAtEnd(core.text)
+        } else if (!areOnTheirWay) {
+            known[0] = here
+            if (here != core.text) type(here, field.number)
+        }
+    }
+    LaunchedEffect(state) {
+        snapshotFlow { state.text.toString() }.collect {
+            if (known[0] == null || it == known[0]) return@collect
+            known[0] = it
+            type(it, field.number)
+        }
+    }
+}
+
+/** Which text of the core stands in a field. */
+private class InField(var opening: Long, var number: Long, var process: String) {
+    companion object {
+        val Saver = listSaver<InField, Any>({ listOf(it.opening, it.number, it.process) }, { InField(it[0] as Long, it[1] as Long, it[2] as String) })
+    }
+}
+
+/** Another one after each start of the app. What Android has saved of a field says with it whether it's from before the last end. */
+private val PROCESS = UUID.randomUUID().toString()
+
+@Composable
+private fun TellsSheet(state: TextFieldState, text: String, isKept: Boolean) {
+    val unkept = LocalUnkept.current ?: return
+    val first = rememberSaveable { text }
+    val key = remember { Any() }
+    LaunchedEffect(unkept, isKept) {
+        snapshotFlow { !isKept && state.text.isNotBlank() && state.text.toString() != first }.collect { unkept.fields[key] = it }
+    }
+    DisposableEffect(unkept) { onDispose { unkept.fields -= key } }
+}
+
+/**
+ * While this stands on a page, Android makes no picture of the window: no screenshot, no recording, and nothing in the list of open apps. And no
+ * password manager learns what stands on it, or offers to save it.
+ */
+@Composable
+fun NoScreenshots() {
+    val activity = LocalActivity.current ?: return
+    DisposableEffect(activity) {
+        Secrets.come(activity)
+        onDispose { Secrets.go(activity) }
+    }
+}
+
+private object Secrets {
+    /** Two pages can be there at once while one slides over the other. */
+    private val counts = WeakHashMap<Window, Int>()
+
+    fun come(activity: Activity) {
+        val now = (counts[activity.window] ?: 0) + 1
+        counts[activity.window] = now
+        if (now != 1) return
+        activity.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        activity.window.decorView.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
+    }
+
+    fun go(activity: Activity) {
+        val now = (counts[activity.window] ?: 1) - 1
+        counts[activity.window] = now
+        if (now != 0) return
+        activity.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        activity.window.decorView.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_AUTO
+    }
+}

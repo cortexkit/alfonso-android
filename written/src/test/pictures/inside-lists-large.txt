@@ -1,0 +1,3 @@
+heading “What is left to do”  16,-40 328x40
+text “done, Count the steps / not done, Ask for the key, see gate.rs and not the old plan / bullet, The keeper is there on Mondays / 1. Ring twice / 2. Wait”  16,8 328x338.7
+text “The council wrote: / bullet, Two signs at the gate / Sign: Tides, Where it stands, seen from the gate at the end of the road: Left, Who puts it there and when: The harbour, How much it costs in all: 40 / Sign: Paths, Where it stands, seen from the gate at the end of the road: Right, Who puts it there and when: The council, in the week after the storm season, How much it costs in all: 1,250 / One bench Three benches.”  16,358.7 328x541.3

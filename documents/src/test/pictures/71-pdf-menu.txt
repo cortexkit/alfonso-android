@@ -1,0 +1,6 @@
+button “Open with…”  86,98 202x48
+    131,111.7 83.3x21 Open with…
+button “Share”  86,146 202x48
+    131,159.7 41.7x21 Share
+button “Save”  86,194 202x48
+    131,207.7 35x21 Save

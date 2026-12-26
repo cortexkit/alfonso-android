@@ -1,0 +1,37 @@
+heading “Juniper, studio”  16,40.7 282x39
+    64,40.7 55x21 Juniper
+    83,61.7 36x18 studio
+button “Close”  300,38 44x44
+text “Juniper proposes hiring a Fonso”  30,104 274.3x25
+    30,104 274.3x25 Juniper proposes hiring a Fonso
+text “Hiring Harbour-signs”  16,153 328x50
+    62,167.7 152.3x21 Hiring Harbour-signs
+text “Name, Harbour-signs”  32,229 104.3x39
+    32,229 34.7x18 Name
+    32,247 104.3x21 Harbour-signs
+text “In, Harbour walk, Reports to Juniper”  32,280 107.3x57
+    32,280 11x18 In
+    32,298 96.3x21 Harbour walk
+    32,319 107.3x18 Reports to Juniper
+text “Computer, studio”  32,349 57.3x39
+    32,349 57.3x18 Computer
+    32,367 45x21 studio
+text “/Users/mila/harbour-walk/signs, Starts in”  32,400 228.3x41
+    32,400 48.3x18 Starts in
+    32,418 228.3x23 /Users/mila/harbour-walk/signs
+text “In charge of, The signs along the walk: their texts in three languages, their sizes, and the printer’s questions.”  32,453 296x87
+    32,453 69x18 In charge of
+    32,471 296x69 in 3 lines The signs along the walk: their texts in three languages, their sizes, and the printer’s questions.
+text “Persona, Sign writer, New persona, written by Juniper. Saved in its workspace if you hire.”  32,580 296x75
+    32,580 48x18 Persona
+    32,598 78.3x21 Sign writer
+    32,619 296x36 in 2 lines New persona, written by Juniper. Saved in its workspace if you hire.
+button “persona-sign-writer.md”  32,655 296x48
+    59,668.7 170.3x21 persona-sign-writer.md
+text “Made of, 2 changes from the persona’s defaults, Code search: off, Web search: on”  32,703 275.7x75
+    32,703 48x18 Made of
+    32,721 275.7x21 2 changes from the persona’s defaults
+    32,742 95x18 Code search: off
+    32,760 89x18 Web search: on
+text “Runs on, Model Runner, Claude Opus 5.6”  32,818 101x2
+    32,818 47.3x18 Runs on

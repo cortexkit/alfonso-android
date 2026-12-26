@@ -1,0 +1,28 @@
+button “Back”  14,38 44x44
+heading “Permissions”  121.7,47.7 116.3x24.3
+    121.7,47.7 116.3x24.3 Permissions
+tab “Allowed now”, chosen  16,92.7 196x46.3
+    39.7,100.7 148.7x30.3 Allowed now
+tab “History”, not chosen  212,92.7 131.7x46.3
+    235.7,100.7 84.3x30.3 History
+text “What your Fonsos may do without asking you. Checked just now.”  24,146 312x104
+    24,146 312x104 in 3 lines What your Fonsos may do without asking you. Checked just now.
+field “Search permissions, ”  16,264 328x48
+    16,264 200x37 
+    60,268 245.7x40.3 Search permissions
+heading “Fonsos, FONSOS”  22,338 114.3x35.3
+    22,338 114.3x35.3 FONSOS
+button “Harbour, 3 permissions”  16,381.3 328x95.7
+    82,393.3 102.7x37 Harbour
+    82,430.3 157x34.7 3 permissions
+button “Juniper, 4 permissions”  16,477 328x95.7
+    82,489 95.3x37 Juniper
+    82,526 157x34.7 4 permissions
+button “Juniper and its workers, 1 permission”  16,572.7 328x132.7
+    82,584.7 221x74 in 2 lines Juniper and its workers
+    82,658.7 144x34.7 1 permission
+button “Tally, 2 permissions”  16,705.3 328x95.7
+    82,717.3 59x37 Tally
+    82,754.3 157x34.7 2 permissions
+button “Any Fonso, 2 permissions”  16,801 328x19
+    82,813 132.3x37 Any Fonso

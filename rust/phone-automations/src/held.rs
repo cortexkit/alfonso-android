@@ -1,0 +1,526 @@
+//! One automation as its computer sent it, read once. Everything that no other row and no tap can change is decided here.
+
+use std::sync::Arc;
+
+use phone_merge::{FonsoId, Millis};
+use serde_json::{Value, value::RawValue};
+
+use crate::{
+    json::{Member, Members},
+    limits,
+    moments::{is_moment, read_daily, read_interval, read_moment},
+    rows::{
+        Decline, Fires, FiresOn, Hold, KeptBy, KeyNeeded, LastRun, Maker, Name, NamePart, Offer,
+        Outcome, PersonaName, Reaches, TheirWords, Update,
+    },
+    words::{is_code, is_written, readable},
+};
+
+/// An automation.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct Held {
+    pub id: Arc<str>,
+    pub state: State,
+    pub off: Off,
+    /// The name that was made for this copy.
+    pub name: Option<Name>,
+    /// `None` also if it only repeats the id.
+    pub title: Option<TheirWords>,
+    pub purpose: Option<TheirWords>,
+    pub icon: Option<Arc<str>>,
+    pub version: Option<i64>,
+    pub owner: Option<FonsoId>,
+    pub reaches: Reaches,
+    pub last_run: Option<LastRun>,
+    pub fires: Fires,
+    /// It runs once, at a fixed moment. `Some(None)` if that moment can't be read.
+    pub once: Option<Option<Millis>>,
+    pub ends_with_first_match: bool,
+    pub ends_at: Option<Millis>,
+    pub template: Option<Arc<str>>,
+    pub persona: Option<Persona>,
+    pub made_by: Option<Maker>,
+    pub kept_by: Option<KeptBy>,
+    /// All texts of its parameters, one on each line.
+    pub said: Arc<str>,
+    /// Those that somebody has written, for the card.
+    pub words: Arc<[TheirWords]>,
+    /// It's only asked for, and the computer has nothing stored under its id.
+    pub is_projected: bool,
+    pub waits_for_key: bool,
+    pub decline: Option<Decline>,
+    pub update: Option<Update>,
+    pub hold: Option<Hold>,
+    pub keys: Arc<[KeyNeeded]>,
+    /// What the computer says can be done. `None` for one of an older version, which doesn't say it.
+    pub allowed: Option<Offer>,
+}
+
+/// Why an automation is [off](State::Disabled).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Off {
+    /// It has moved here with its Fonso, and nobody has approved it here yet.
+    Moved,
+    /// Its owner has paused it.
+    ByOwner,
+    /// Anything else.
+    Other,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) enum State {
+    Enabled,
+    Disabled,
+    NeedsReconciling,
+    Pending,
+    Removed,
+    Other(Option<Arc<str>>),
+}
+
+/// The persona whose version an automation runs. It needn't come with it: see [`Held::comes_with`].
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct Persona {
+    pub name: PersonaName,
+    pub package: Arc<str>,
+    pub is_off: bool,
+}
+
+/// Why a row can't be shown.
+pub(crate) struct Unreadable {
+    /// Its id, if at least that can be read.
+    pub id: Option<Arc<str>>,
+}
+
+pub(crate) fn read_row(raw: &RawValue) -> Result<Held, Unreadable> {
+    let row = Members::of(raw).ok_or(Unreadable { id: None })?;
+    let id = row.id("flow_id").ok_or(Unreadable { id: None })?;
+    read_members(&row, &id).ok_or(Unreadable { id: Some(id) })
+}
+
+/// `None` only if nobody could say how it stands. Whatever else can't be read is missing or unknown on the card.
+pub(crate) fn read_members(row: &Members<'_>, id: &Arc<str>) -> Option<Held> {
+    let state = match row.text("state")?.as_str() {
+        "" => return None,
+        "enabled" => State::Enabled,
+        "disabled" => State::Disabled,
+        "needs_reconcile" => State::NeedsReconciling,
+        "pending_approval" => State::Pending,
+        "removed" => State::Removed,
+        word => State::Other(is_code(word).then(|| word.into())),
+    };
+    let words = |member: &str, most| line(row, member, most);
+    let owner = row.id("owner").map(|id| FonsoId::from(&*id));
+    let persona = row.object("persona").and_then(|from| {
+        Some(Persona {
+            name: PersonaName {
+                id: from.id("id")?,
+                title: line(&from, "title", limits::NAME),
+            },
+            package: from.id("package")?,
+            is_off: from.is_true("off"),
+        })
+    });
+    let kept_by = match row.get("managed_by") {
+        Member::Absent | Member::Null => None,
+        _ => Some(kept_by(row).unwrap_or(KeptBy::Other)),
+    };
+    let decline = row
+        .text("install_decline_reason")
+        .map(|reason| read_decline(&reason));
+    let waits_for_key = is(row, "waiting_on", "keys");
+    let (said, written) = params(row);
+    let (fires, once) = fires(row);
+    let title = words("title", limits::NAME).filter(|title| *title.0 != **id);
+    Some(Held {
+        id: id.clone(),
+        off: off(row),
+        name: row.object("name").and_then(|name| read_name(&name)),
+        title,
+        purpose: words("purpose", limits::TEXT),
+        icon: icon(row),
+        version: row.number("version"),
+        reaches: reaches(row, owner.as_ref()),
+        owner,
+        last_run: row.object("last_run").and_then(|run| {
+            Some(LastRun {
+                at: run.number("at_ms").filter(|at| is_moment(*at))?,
+                outcome: outcome(&run.text("outcome")?),
+            })
+        }),
+        fires,
+        once,
+        ends_with_first_match: is(row, "ends", "first_match"),
+        ends_at: moment(row, "expires_at_ms"),
+        template: row.id("template"),
+        persona,
+        made_by: row.object("made_by").and_then(|by| maker(&by)),
+        kept_by,
+        said,
+        words: written,
+        is_projected: row.is_true("projected"),
+        waits_for_key,
+        decline,
+        update: update(row, decline),
+        hold: row.object("install_hold").map(|hold| Hold {
+            waits_for_computer: is(&hold, "reason", "catalog_status_stale"),
+            since: moment(&hold, "since_ms"),
+        }),
+        keys: keys(row, waits_for_key, decline),
+        allowed: allowed(row),
+        state,
+    })
+}
+
+impl Held {
+    /// The persona that it belongs to.
+    ///
+    /// A copy that a Fonso has made of a template names a persona, too, as soon as its package has one. It's still the
+    /// Fonso's own copy, and nobody puts it back.
+    pub(crate) fn comes_with(&self) -> Option<&Persona> {
+        let is_kept = matches!(self.kept_by, Some(KeptBy::Persona(_)));
+        (self.persona.as_ref()).filter(|_| self.template.is_none() || is_kept)
+    }
+
+    /// An owner of a persona flow or template copy is not evidence of a separate installation.
+    pub(crate) fn installer(&self) -> Option<&FonsoId> {
+        if self.template.is_some() || self.comes_with().is_some() {
+            return None;
+        }
+        self.owner.as_ref()
+    }
+
+    /// The Fonso whose face stands on the card.
+    pub(crate) fn fonso(&self) -> Option<&FonsoId> {
+        match &self.reaches {
+            Reaches::Fonso(id) => Some(id),
+            _ => None,
+        }
+    }
+
+    /// What an older computer would do, by the rule that the iPhone has for it.
+    pub(crate) fn allowed_before(&self) -> Offer {
+        let reaches_few = match self.reaches {
+            Reaches::Fonso(_) | Reaches::EveryFonso => true,
+            Reaches::Workspace { .. } | Reaches::Nobody | Reaches::Unknown => false,
+        };
+        let is_kept = self.kept_by.is_some() || self.comes_with().is_some();
+        Offer {
+            uninstall: reaches_few
+                && !is_kept
+                && !self.is_projected
+                && self.state != State::Removed,
+            ..Offer::default()
+        }
+    }
+}
+
+fn is(from: &Members<'_>, member: &str, word: &str) -> bool {
+    from.text(member).as_deref() == Some(word)
+}
+
+pub(crate) fn line(from: &Members<'_>, member: &str, most: usize) -> Option<TheirWords> {
+    readable(&from.text(member)?, most).map(|text| TheirWords(text.into()))
+}
+
+pub(crate) fn moment(from: &Members<'_>, member: &str) -> Option<Millis> {
+    from.number(member).filter(|at| is_moment(*at))
+}
+
+/// The name of an icon, if it's of the kind that Lucide has.
+pub(crate) fn icon(from: &Members<'_>) -> Option<Arc<str>> {
+    let name = from.text("icon")?;
+    let is_name = (1..=64).contains(&name.len())
+        && (name.bytes()).all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-');
+    is_name.then(|| name.into())
+}
+
+pub(crate) fn outcome(word: &str) -> Outcome {
+    match word {
+        "succeeded" => Outcome::Succeeded,
+        "failed" => Outcome::Failed,
+        "cancelled" => Outcome::Cancelled,
+        "needs_reconcile" => Outcome::NeedsReconciling,
+        "pending" => Outcome::Pending,
+        _ => Outcome::Other {
+            word: is_code(word).then(|| word.into()),
+        },
+    }
+}
+
+pub(crate) fn read_decline(reason: &str) -> Decline {
+    match reason {
+        "keys_ended" => Decline::KeysRefused,
+        "keys_deadline_elapsed" => Decline::KeysTooLate,
+        _ => Decline::Other,
+    }
+}
+
+/// The reason comes first: after a move the computer names the owner, although no Fonso has paused anything.
+fn off(row: &Members<'_>) -> Off {
+    match row.object("disabled") {
+        Some(why) if is(&why, "reason", "moved_pending_approval") => Off::Moved,
+        Some(why) if is(&why, "by", "owner") => Off::ByOwner,
+        _ => Off::Other,
+    }
+}
+
+fn maker(by: &Members<'_>) -> Option<Maker> {
+    match by.text("kind")?.as_str() {
+        "operator" => Some(Maker::You),
+        "agent" => Some(Maker::Fonso(FonsoId::from(&*by.id("agent_id")?))),
+        _ => None,
+    }
+}
+
+fn kept_by(row: &Members<'_>) -> Option<KeptBy> {
+    let from = row.object("managed_by")?;
+    match from.text("kind")?.as_str() {
+        "persona" => Some(KeptBy::Persona(PersonaName {
+            id: from.id("persona_id")?,
+            title: line(&from, "title", limits::NAME),
+        })),
+        "module" => from.id("module").map(KeptBy::Module),
+        _ => None,
+    }
+}
+
+fn reaches(row: &Members<'_>, owner: Option<&FonsoId>) -> Reaches {
+    let from = match row.get("audience") {
+        // It then serves its owner.
+        Member::Absent | Member::Null => {
+            return match (owner, row.get("owner")) {
+                (Some(owner), _) => Reaches::Fonso(owner.clone()),
+                (None, Member::Absent | Member::Null) => Reaches::Nobody,
+                (None, _) => Reaches::Unknown,
+            };
+        }
+        _ => row.object("audience"),
+    };
+    let Some(from) = from else {
+        return Reaches::Unknown;
+    };
+    match from.text("kind").as_deref() {
+        Some("global") => Reaches::EveryFonso,
+        Some("workspace") => Reaches::Workspace {
+            id: from.id("id"),
+            name: line(&from, "name", limits::NAME),
+        },
+        Some("agent") => {
+            (from.id("id")).map_or(Reaches::Unknown, |id| Reaches::Fonso(FonsoId::from(&*id)))
+        }
+        _ => Reaches::Unknown,
+    }
+}
+
+/// The parts of a name, if each of them makes sense. Otherwise its text, in which the times are in UTC.
+fn read_name(name: &Members<'_>) -> Option<Name> {
+    let parts = || {
+        let parts = name.list("parts")?;
+        if parts.len() > limits::PARTS {
+            return None;
+        }
+        let mut left = limits::NAME;
+        let mut all = Vec::with_capacity(parts.len());
+        for raw in parts {
+            let part = Members::of(raw)?;
+            let at = moment(&part, "time_ms");
+            match (part.text("text"), part.get("time_ms")) {
+                (Some(text), Member::Absent | Member::Null) => {
+                    // The spaces at its ends keep it apart from the moment beside it.
+                    let (text, length) = piece(&text, left);
+                    left -= length;
+                    if !text.is_empty() {
+                        all.push(NamePart::Text(TheirWords(text.into())));
+                    }
+                }
+                (None, _) => all.push(NamePart::At { at: at? }),
+                (Some(_), _) => return None,
+            }
+        }
+        let says_something = (all.iter()).any(|part| match part {
+            NamePart::Text(text) => !text.as_str().trim().is_empty(),
+            NamePart::At { .. } => true,
+        });
+        says_something.then(|| Name { parts: all.into() })
+    };
+    parts().or_else(|| line(name, "text", limits::NAME).map(plain_name))
+}
+
+/// A piece of a name with its spaces, and how many characters of it were taken.
+fn piece(text: &str, most: usize) -> (String, usize) {
+    let mut cut: String = (text.chars().take(most))
+        .map(|one| if one.is_control() { ' ' } else { one })
+        .collect();
+    let length = cut.chars().count();
+    if text.chars().nth(most).is_some() && most > 0 {
+        cut.push('…');
+    }
+    // The rest of the characters that mislead goes the same way as everywhere, and the spaces at the ends come back.
+    let is_blank = cut.trim().is_empty();
+    let clean = match readable(&cut, limits::NAME + 1) {
+        Some(inner) if !is_blank => {
+            let before = &cut[..cut.len() - cut.trim_start().len()];
+            let after = &cut[cut.trim_end().len()..];
+            format!("{before}{inner}{after}")
+        }
+        _ => cut,
+    };
+    (clean, length)
+}
+
+pub(crate) fn plain_name(words: TheirWords) -> Name {
+    Name {
+        parts: [NamePart::Text(words)].into(),
+    }
+}
+
+/// When it runs, and whether that is once at a fixed moment.
+fn fires(row: &Members<'_>) -> (Fires, Option<Option<Millis>>) {
+    let line = line(row, "trigger", limits::TEXT);
+    let mut once = None;
+    let on = row.object("when").and_then(|when| {
+        let events = when.list("events");
+        // Something that is there and can't be read may start it, too, and then nothing here says all of it.
+        if when.has("events") && events.is_none() {
+            return None;
+        }
+        let events = events.unwrap_or_default();
+        if !when.has("schedule") {
+            let [event] = events[..] else { return None };
+            let event = Members::of(event)?;
+            return when.is_true("repeats").then_some(FiresOn::Event {
+                module: event.id("module")?,
+                name: event.id("name")?,
+            });
+        }
+        let schedule = when.object("schedule")?;
+        if !events.is_empty() {
+            return None;
+        }
+        let text = |name: &str| schedule.text(name).filter(|text| !text.is_empty());
+        match (text("at"), text("cron"), text("interval")) {
+            (Some(at), None, None) if when.is_false("repeats") => {
+                let at = read_moment(&at);
+                once = Some(at);
+                at.map(|at| FiresOn::Once { at })
+            }
+            (None, Some(cron), None) if when.is_true("repeats") => {
+                let (on_weekdays, hour, minute) = read_daily(&cron)?;
+                let zone = match schedule.get("tz") {
+                    Member::Absent | Member::Null => "UTC".into(),
+                    _ => schedule.id("tz")?,
+                };
+                Some(FiresOn::Daily {
+                    on_weekdays,
+                    hour,
+                    minute,
+                    zone,
+                })
+            }
+            (None, None, Some(interval)) if when.is_true("repeats") && !schedule.has("tz") => {
+                read_interval(&interval).map(|seconds| FiresOn::Every { seconds })
+            }
+            _ => None,
+        }
+    });
+    let on = on.unwrap_or(FiresOn::AsItSays);
+    (Fires { on, line }, once)
+}
+
+fn update(row: &Members<'_>, decline: Option<Decline>) -> Option<Update> {
+    if let Some(decline) = decline {
+        return Some(Update::NotInstalled(decline));
+    }
+    let update = row.object("update_pending")?;
+    let version = update.number("version").filter(|version| *version > 0)?;
+    if is(&update, "waiting_on", "keys") {
+        return Some(Update::WaitsForKey { version });
+    }
+    if update.id("card_id").is_some() {
+        return Some(Update::WaitsForApproval { version });
+    }
+    let code = update.text("code").filter(|code| !code.trim().is_empty())?;
+    Some(match code.as_str() {
+        "secret_vault_choice_required" => Update::NeedsKey { version },
+        _ => Update::NotAsked { version },
+    })
+}
+
+fn keys(row: &Members<'_>, waits: bool, decline: Option<Decline>) -> Arc<[KeyNeeded]> {
+    let list = if waits {
+        row.list("connect_needed")
+    } else {
+        let update = row.object("update_pending");
+        (update.filter(|update| decline.is_none() && is(update, "waiting_on", "keys")))
+            .and_then(|update| update.list("connect_needed"))
+    };
+    let key = |raw| {
+        let key = Members::of(raw)?;
+        Some(KeyNeeded {
+            provider: key.id("provider")?,
+            connection: line(&key, "name", limits::NAME)?,
+            until: moment(&key, "expires_at_ms"),
+        })
+    };
+    let list = list.unwrap_or_default().into_iter().take(limits::FEW);
+    list.filter_map(key).collect()
+}
+
+/// Anything but a list with words that are known allows nothing.
+fn allowed(row: &Members<'_>) -> Option<Offer> {
+    let list = match row.get("allowed_actions") {
+        Member::Absent => return None,
+        _ => row.list("allowed_actions").unwrap_or_default(),
+    };
+    let mut offer = Offer::default();
+    for raw in list {
+        match raw.get() {
+            r#""pause""# => offer.pause = true,
+            r#""resume""# => offer.resume = true,
+            r#""uninstall""# => offer.uninstall = true,
+            _ => {}
+        }
+    }
+    Some(offer)
+}
+
+/// The texts among the parameters: all of them for the search, and those that somebody has written for the card.
+fn params(row: &Members<'_>) -> (Arc<str>, Arc<[TheirWords]>) {
+    fn collect(value: &Value, take: &mut impl FnMut(&str)) {
+        match value {
+            Value::String(text) => take(text),
+            Value::Array(all) => all.iter().for_each(|one| collect(one, take)),
+            Value::Object(members) => members.values().for_each(|one| collect(one, take)),
+            _ => {}
+        }
+    }
+    let Member::Value(raw) = row.get("params") else {
+        return Default::default();
+    };
+    let Ok(params) = serde_json::from_str::<Value>(raw.get()) else {
+        return Default::default();
+    };
+    let mut said = String::new();
+    let mut left = limits::PARAMS;
+    let mut written = Vec::new();
+    let mut left_on_card = limits::WORDS_ON_CARD;
+    collect(&params, &mut |text| {
+        if left > 0
+            && let Some(text) = readable(text, left)
+        {
+            left -= text.chars().count().min(left);
+            if !said.is_empty() {
+                said.push('\n');
+            }
+            said.push_str(&text);
+        }
+        if left_on_card > 0
+            && is_written(text)
+            && let Some(text) = readable(text, left_on_card)
+        {
+            left_on_card -= text.chars().count().min(left_on_card);
+            written.push(TheirWords(text.into()));
+        }
+    });
+    (said.into(), written.into())
+}

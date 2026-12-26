@@ -1,0 +1,32 @@
+sheet “Send to”  0,64 360x756
+button “Cancel”  14,96 44x44
+button “Send”, Choose who gets it., can't be pressed  278,96 70x44
+    296,108 34x20 Send
+heading “Send to”  150.7,108 58.7x19.7
+    150.7,108 58.7x19.7 Send to
+text “1 photo, Only the first picture is sent.”  16,152 328x63
+    82,164 54.7x21 1 photo
+    82,185 161.3x18 Only the first picture is sent.
+field “Add a note, Photos can be shared to Fonsos. Rooms accept text only., ”  16,227 328x90
+    16,227 113.3x21 
+    30,239.7 76.7x23 Add a note
+    22,281 316x36 in 2 lines Photos can be shared to Fonsos. Rooms accept text only.
+field “Search, ”  16,329 328x48
+    16,329 113.3x21 
+    60,341.7 49x23 Search
+heading “Fonsos, FONSOS”  22,403 57.7x18
+    22,403 57.7x18 FONSOS
+box “Juniper, home-pc”, off  16,429 328x63
+    82,441 55x21 Juniper
+    82,462 50.3x18 home-pc
+box “Moss, studio”, off  16,504 328x63
+    82,516 39.7x21 Moss
+    82,537 36x18 studio
+box “Wren, home-pc”, off  16,579 328x63
+    82,591 37.7x21 Wren
+    82,612 50.3x18 home-pc
+heading “Rooms, ROOMS”  22,670 52.3x18
+    22,670 52.3x18 ROOMS
+box “Harbour walk, Channel · home-pc”, off, Photos can be shared to Fonsos. Rooms accept text only., can't be pressed  16,696 328x63
+    82,708 96.3x21 Harbour walk
+    82,729 107.3x18 Channel · home-pc

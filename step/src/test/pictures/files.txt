@@ -1,0 +1,15 @@
+sheet “Draw the harbour”  0,64 360x756
+button “Close”  18,92 44x44
+heading “Draw the harbour”  77,101.3 147.3x25
+    77,101.3 147.3x25 Draw the harbour
+text “2:05 PM · Took 6 m 02 s”  22,146 140x18
+    22,146 140x18 2:05 PM · Took 6 m 02 s
+text “No arguments recorded.”  24,189 140.3x18
+    24,189 140.3x18 No arguments recorded.
+text “No output.”  24,221 61.3x18
+    24,221 61.3x18 No output.
+button “harbour-plan.pdf, 1.2 MB”  16,253 328x63
+    66,265 122.3x21 harbour-plan.pdf
+    66,286 40.7x18 1.2 MB
+text “notes.txt”  16,316 328x50
+    66,330.7 63.7x21 notes.txt

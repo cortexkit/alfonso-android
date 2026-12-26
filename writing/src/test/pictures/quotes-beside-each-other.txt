@@ -1,0 +1,6 @@
+button “Juniper”  10,744 44x44
+field “Message Juniper,   /   /   /   / Both, @Juniper”  62,653 246x135
+    62,653 113.3x115 in 5 lines   /   /   /   / Both, @Juniper
+text “Quote: “One””  78,663 230x46
+text “Quote: “Two””  78,709 230x46
+button “Send message”  308,744 42x44

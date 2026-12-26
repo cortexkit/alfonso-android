@@ -1,0 +1,16 @@
+button “Back”  14,30 44x44
+heading “Computers”  117.7,42 84.7x19.7
+    117.7,42 84.7x19.7 Computers
+heading “Paired, PAIRED, 2”  22,100 63.3x18
+    22,100 50.7x18 PAIRED
+    78.7,100 6.7x16 2
+button “studio, Connected · 2 Fonsos”  16,126 288x63
+    52,138 45x21 studio
+    52,159 126x18 Connected · 2 Fonsos
+button “home-pc, Not answering · last seen 2h ago, 5 Fonsos · Alerts off”  16,201 288x81
+    52,213 64.3x21 home-pc
+    52,234 189x18 Not answering · last seen 2h ago
+    52,252 117.3x18 5 Fonsos · Alerts off
+button “Add a computer, Scan the code it shows”  16,294 288x63
+    66,306 114.7x21 Add a computer
+    66,327 133.3x18 Scan the code it shows

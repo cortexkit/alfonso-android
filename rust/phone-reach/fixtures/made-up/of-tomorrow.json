@@ -1,0 +1,39 @@
+{
+ "made_up": true,
+ "cases": [
+  {
+   "case": "words that this version doesn't know",
+   "kind": "response",
+   "body": {
+    "modules": [
+     {
+      "module": "notes",
+      "display_name": "Notes",
+      "state": "paused",
+      "view_only": true,
+      "groups": [
+       {
+        "id": "g",
+        "title": "Group",
+        "state": "paused",
+        "operations": []
+       }
+      ],
+      "operations": [
+       {
+        "name": "draft",
+        "surface": "gesture",
+        "kind": "wish",
+        "description": "A draft",
+        "state": "asks_first",
+        "reason": "later",
+        "requires": [],
+        "new": 1
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

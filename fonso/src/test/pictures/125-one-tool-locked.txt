@@ -1,0 +1,9 @@
+button “Back”  14,38 44x44
+heading “Files”  161.7,50 36.7x19.7
+    161.7,50 36.7x19.7 Files
+text “Reads and changes files in the project.”  22,88 316x20
+    22,88 316x20 Reads and changes files in the project.
+heading “How Juniper gets it, HOW JUNIPER GETS IT”  22,134 156.7x18
+    22,134 156.7x18 HOW JUNIPER GETS IT
+text “Always in the tool list.”  24,160 125x18
+    24,160 125x18 Always in the tool list.

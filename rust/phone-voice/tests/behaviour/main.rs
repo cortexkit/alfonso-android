@@ -1,0 +1,12 @@
+//! What the crate does, seen from outside.
+
+mod bench;
+mod cancel;
+mod files;
+mod job;
+mod life;
+mod lists;
+mod random;
+mod samples;
+mod spoken;
+mod upload;

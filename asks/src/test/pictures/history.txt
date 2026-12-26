@@ -1,0 +1,42 @@
+button “Back”  14,38 44x44
+button “More”  302,38 44x44
+heading “Permissions”  132,50 96x19.7
+    132,50 96x19.7 Permissions
+tab “Allowed now”, not chosen  16,94 164x44
+    58,108 80.3x16.3 Allowed now
+tab “History”, chosen  180,94 164x44
+    239.3,108 45.7x16.3 History
+DropdownList “Answered by, You”  16,153 151.3x34
+    29,160 80x20 Answered by
+    114,162 24.3x16.3 You
+DropdownList “All Fonsos”  175.3,153 108.3x34
+    188.3,162 66.3x16.3 All Fonsos
+heading “Today, TODAY”  22,210 46.7x18
+    22,210 46.7x18 TODAY
+button “Run a command outside the sandbox, Juniper, Allowed once · this phone, 2:02 PM”  16,236 328x102
+    76,248 188x42 in 2 lines Run a command outside the sandbox
+    76,290 43.7x18 Juniper
+    76,308 148.7x18 Allowed once · this phone
+    276,248 52x19 2:02 PM
+button “Use “printer-key” for harbour-print.example, Juniper, Always allowed · Alfonso on studio, 1:47 PM”  16,338 328x120
+    76,350 188x42 in 2 lines Use “printer-key” for harbour-print.example
+    76,392 43.7x18 Juniper
+    76,410 188x36 in 2 lines Always allowed · Alfonso on studio
+    276,350 52x19 1:47 PM
+button “Install the plugin Notion, Wren, Not allowed · Alfonso on studio, 11:20 AM”  16,458 328x99
+    76,470 172.3x21 Install the plugin Notion
+    76,491 30.3x18 Wren
+    76,509 180x36 in 2 lines Not allowed · Alfonso on studio
+    268,470 60x19 11:20 AM
+heading “Yesterday, YESTERDAY”  22,585 80x18
+    22,585 80x18 YESTERDAY
+button “Send an email with Gmail, Wren, Allowed once · this phone, 6:31 PM”  16,611 328x81
+    76,623 183x21 Send an email with Gmail
+    76,644 30.3x18 Wren
+    76,662 148.7x18 Allowed once · this phone
+    276,623 52x19 6:31 PM
+button “Always email anna@harbour-print.example, Juniper, Removed · this phone, 9:15 AM”  16,692 328x123
+    76,704 188x63 in 3 lines Always email anna@harbour-print.example
+    76,767 43.7x18 Juniper
+    76,785 125.3x18 Removed · this phone
+    276,704 52x19 9:15 AM

@@ -1,0 +1,6 @@
+sheet “Needs you”  0,64 360x756
+button “Close”  302,96 44x44
+heading “Needs you”  139.3,108 81.3x19.7
+    139.3,108 81.3x19.7 Needs you
+text “Checking what needs you…”, is said when it changes  22,266 316x67
+    58,306 244x27 Checking what needs you…

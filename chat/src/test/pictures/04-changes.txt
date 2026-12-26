@@ -1,0 +1,28 @@
+button “Menu”  14,38 44x44
+button “Search”  204,38 48x44
+button “Needs you”, 3  252,38 48x44
+button “Chat detail”  300,38 48x44
+button “Juniper, Voice call, Juniper”  77.3,38 109x44
+    91.3,50.7 55x19 Juniper
+text “Shall I send the handout to the printer with the wide sign or the narrow one?”  82.7,418 247.3x48
+    94.7,418 235.3x40 in 2 lines Shall I send the handout to the printer with the wide sign or the narrow one?
+text “Yes, but with the wide sign.”, You · 14:01  82.7,466 247.3x23
+text “Yes, but with the wide sign.”  30,523 179.7x28
+    42,523 167.7x20 Yes, but with the wide sign.
+text “Then it goes out today.”, Juniper · 14:02  30,551 280x23
+button “print/handout.md, print/handout.css, harbour-walk · Commit 5d20c8a, +24, −6, M, +18, −5, M, +6, −1, and 2 more files”  16,600 328x114
+    30,611 216x21 harbour-walk · Commit 5d20c8a
+    290,611 21x16 +24
+    316,611 14x16 −6
+    30,637 7.3x19 M
+    45.3,637 238.7x18 print/handout.md
+    292,637 19x16 +18
+    316,637 14x16 −5
+    30,661 7.3x19 M
+    45.3,661 245.7x18 print/handout.css
+    299,661 14x16 +6
+    318,661 12x16 −1
+    30,685 93x18 and 2 more files
+button “More for Juniper”  24,746 44x44
+field “Message Juniper, ”  76,746.7 260x43
+    76,746.7 113.3x23 

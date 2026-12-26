@@ -1,0 +1,4 @@
+button “Juniper”  10,744 44x44
+field “Message Juniper, Line 1 / Line 2 / Line 3 / Line 4 / Line 5 / Line 6 / Line 7 / Line 8 / Line 9 / Line 10 / Line 11 / Line 12”  62,584 246x204
+    62,584 113.3x276 in 12 lines Line 1 / Line 2 / Line 3 / Line 4 / Line 5 / Line 6 / Line 7 / Line 8 / Line 9 / Line 10 / Line 11 / Line 12
+button “Send message”  308,744 42x44

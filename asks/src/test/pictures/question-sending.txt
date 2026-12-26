@@ -1,0 +1,31 @@
+heading “Juniper asks, home-pc”  16,40.7 282x39
+    64,40.7 93x21 Juniper asks
+    83,61.7 50.3x18 home-pc
+button “Close”  300,38 44x44
+text “What should the first page of the handout show?”  30,90.7 300x58
+text “12m”  307,153.7 23x18
+    307,153.7 23x18 12m
+heading “Context, CONTEXT”  22,211.7 65.3x18
+    22,211.7 65.3x18 CONTEXT
+text “The page has room for one picture. Most visitors look only at this page.”  32,251.7 296x40
+heading “Your answer, YOUR ANSWER”  22,333.7 103x18
+    22,333.7 103x18 YOUR ANSWER
+one of several “The map with the upper path, Everybody finds the way without turning the page.”, not chosen, can't be pressed, under way  16,359.7 328x86
+    30,371.7 191x21 The map with the upper path
+    30,393.7 300x40 in 2 lines Everybody finds the way without turning the page.
+one of several “The photo of the lighthouse, Nicer to look at, and the map moves to page 2.”, not chosen, can't be pressed, under way  16,454.7 328x66
+    30,466.7 184.3x21 The photo of the lighthouse
+    30,488.7 287.7x20 Nicer to look at, and the map moves to page 2.
+heading “Or answer in your own words, OR ANSWER IN YOUR OWN WORDS”  22,545.7 242.7x18
+    22,545.7 242.7x18 OR ANSWER IN YOUR OWN WORDS
+field “Or answer in your own words, The map.”, can't be pressed  16,571.7 328x48
+    16,571.7 113.3x21 The map.
+text “ramp.jpg”  32,633.7 68x68
+text “sign.jpg”  114,633.7 68x68
+button “Add photos”, can't be pressed  34,707.7 44x44
+button “Send answer”, can't be pressed, under way  198.3,712.7 133.7x34
+    237.3,721.7 81.7x16.3 Send answer
+text “Sending photo 1 of 2…”  62,777 144.3x43
+    62,789 144.3x19 Sending photo 1 of 2…
+button “Stop, Sending photo 1 of 2…, Stop”  272.7,781.7 55.3x34
+    285.7,790.7 29.3x16.3 Stop

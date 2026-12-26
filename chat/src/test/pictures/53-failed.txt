@@ -1,0 +1,8 @@
+button “Back”  16,38 44x44
+field “ramp”  70,36 274x48
+    70,36 113.3x21 ramp
+button “Clear”  311,51 18x18
+heading “Couldn’t search this chat.”  62,212 236.3x28.7
+    62,212 236.3x28.7 Couldn’t search this chat.
+button “Try again”  137.7,265.7 85x34
+    150.7,274.7 59x16.3 Try again

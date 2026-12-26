@@ -1,0 +1,16 @@
+button “Back”  14,30 44x44
+heading “Agent Coordination”  85.3,42 149.3x19.7
+    85.3,42 149.3x19.7 Agent Coordination
+text “On studio”  22,84 276x20
+    22,84 276x20 On studio
+button “Boards, What Fonsos work on., Some on”  16,112 288x63
+    32,124 51.3x21 Boards
+    32,145 128.7x18 What Fonsos work on.
+    208,134 55x19 Some on
+text “Read the board, The lanes of a Fonso and what is in them., On”  16,187 288x81
+    32,199 109.3x21 Read the board
+    32,220 226.7x36 in 2 lines The lanes of a Fonso and what is in them.
+    270.7,218 17.3x19 On
+text “Create a Fonso, Off”  16,268 288x50
+    32,282.7 108.3x21 Create a Fonso
+    268.3,283.7 19.7x19 Off

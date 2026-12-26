@@ -1,0 +1,6 @@
+heading “Pairing stopped”  22,68 170.3x30
+    22,68 170.3x30 Pairing stopped
+text “home-pc refused to add this phone.”  22,112 251x23
+    22,112 251x23 home-pc refused to add this phone.
+button “Back”  16,728 328x52
+    162,743.7 36x21 Back

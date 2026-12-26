@@ -1,0 +1,37 @@
+button “Back”  14,38 44x44
+heading “Reminders”  138.3,50 83.3x19.7
+    138.3,50 83.3x19.7 Reminders
+text “Wakes one Fonso once, at a time it picks, with words it chooses.”  22,92 316x40
+    22,92 316x40 in 2 lines Wakes one Fonso once, at a time it picks, with words it chooses.
+heading “What a copy asks for, WHAT A COPY ASKS FOR”  22,162 171x18
+    22,162 171x18 WHAT A COPY ASKS FOR
+text “When, A time within the next 4 weeks, 2 days”  16,188 328x63
+    32,200 40.7x21 When
+    32,221 219.7x18 A time within the next 4 weeks, 2 days
+text “Words, Something this app can’t describe”  16,251 328x63
+    32,263 46x21 Words
+    32,284 195.3x18 Something this app can’t describe
+text “How often, A whole number from 1 to 5, Optional”  16,314 328x81
+    32,326 73.7x21 How often
+    32,347 161x18 A whole number from 1 to 5
+    32,365 48.3x18 Optional
+text “Wakes it, One of these: at once · when it’s idle”  16,395 328x63
+    32,407 61.7x21 Wakes it
+    32,428 207.3x18 One of these: at once · when it’s idle
+text “Every Fonso with the Alfonso persona may make one”  24,470 305.3x18
+    24,470 305.3x18 Every Fonso with the Alfonso persona may make one
+text “Version, 4”  32,516 296x22
+    32,518 44x18 Version
+    142,516 8.3x22 4
+text “Computer, studio”  32,545 296x22
+    32,547 57.3x18 Computer
+    142,545 41.7x22 studio
+heading “Newest copies, NEWEST COPIES”  22,609 113.3x18
+    22,609 113.3x18 NEWEST COPIES
+button “Remind Juniper at 6:00 PM, Ask the printer whether the handout is ready., Waiting · Reaches Juniper”  16,635 328x113
+    73,648 257x21 Remind Juniper at 6:00 PM
+    73,671 257x40 in 2 lines Ask the printer whether the handout is ready.
+    89,717 150x18 Waiting · Reaches Juniper
+button “Remind Harbour at 7:30 AM tomorrow, Check the wind before the walk., Waiting · Reaches Harbour”  16,758 328x62
+    73,771 257x42 in 2 lines Remind Harbour at 7:30 AM tomorrow
+    73,815 196.7x20 Check the wind before the walk.

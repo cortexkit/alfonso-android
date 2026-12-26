@@ -1,0 +1,21 @@
+sheet “Code tools status”  14,524 332x198
+heading “Code tools status  Agent Foundational Toolkit”  30,538 289.3x21
+    30,538 289.3x21 Code tools status  Agent Foundational Toolkit
+text “Search, Ready”  30,568 143x39
+    30,568 39.7x18 Search
+    30,586 41.7x21 Ready
+text “Code map, Ready”  187,568 143x39
+    187,568 59x18 Code map
+    187,586 41.7x21 Ready
+text “Errors, 2”  30,617 143x39
+    30,617 34.3x18 Errors
+    30,635 8.7x21 2
+text “Warnings, —”  187,617 143x39
+    187,617 54.7x18 Warnings
+    187,635 11.3x21 —
+button “Show details”  30,674 81x20
+    30,674 81x20 Show details
+button “Juniper”  24,746 44x44
+text “Code tools status”  94,759.7 5.3x16.3
+    94,759.7 5.3x16.3 /
+button “Remove command”  230.7,760.3 15x15

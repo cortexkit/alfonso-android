@@ -1,0 +1,7 @@
+sheet “Claude Code is ready”  0,621 360x199
+heading “Claude Code is ready”  22,647 180x25
+    22,647 180x25 Claude Code is ready
+text “Your Claude models can be used now.”  22,688 235.3x20
+    22,688 235.3x20 Your Claude models can be used now.
+button “Done”  16,724 328x52
+    161.7,739.7 37x21 Done

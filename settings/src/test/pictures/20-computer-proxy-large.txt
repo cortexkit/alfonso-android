@@ -1,0 +1,17 @@
+button “Back”  14,38 44x44
+heading “home-pc”  138.3,47.7 83x24.3
+    138.3,47.7 83x24.3 home-pc
+text “Not answering · last seen 2h ago, 5 Fonsos, Its Fonsos show what it last sent. / The proxy of this phone’s network doesn’t answer, so your account can’t be reached. Check the network, or use another one.”  16,92 328x410
+    52,104 276x74 in 2 lines Not answering · last seen 2h ago
+    52,178 102.3x34.7 5 Fonsos
+    52,212.7 276x277.3 in 8 lines Its Fonsos show what it last sent. / The proxy of this phone’s network doesn’t answer, so your account can’t be reached. Check the network, or use another one.
+heading “Programs, PROGRAMS”  22,530 160.3x35.3
+    22,530 160.3x35.3 PROGRAMS
+button “Claude Code”  16,573.3 328x61
+    66,585.3 159x37 Claude Code
+button “OpenCode 2”  16,634.3 328x61
+    66,646.3 153.7x37 OpenCode 2
+button “Antigravity”  16,695.3 328x61
+    66,707.3 136.7x37 Antigravity
+button “Pi”  16,756.3 328x61
+    66,768.3 25.3x37 Pi

@@ -1,0 +1,32 @@
+button “Back”  14,38 44x44
+heading “File watches”  132,50 96x19.7
+    132,50 96x19.7 File watches
+text “Template”  31,95 56.3x18
+    31,95 56.3x18 Template
+text “Each wakes one Fonso when a file changes.”  22,124 271.7x20
+    22,124 271.7x20 Each wakes one Fonso when a file changes.
+button “Flow 0, Turned off for Juniper · Reaches Juniper”  16,158 328x71
+    73,171 257x21 Flow 0
+    89,198 233.7x18 Turned off for Juniper · Reaches Juniper
+button “Flow 1, Paused · Reaches every Fonso, Version 3 is waiting for approval.”  16,239 328x96
+    61,252 269x21 Flow 1
+    46,280 174.7x18 Paused · Reaches every Fonso
+    30,304 188.3x18 Version 3 is waiting for approval.
+button “Flow 2, Waiting for approval · Reaches Juniper”  16,345 328x71
+    73,358 257x21 Flow 2
+    89,385 224x18 Waiting for approval · Reaches Juniper
+button “Flow 3, Not installed. The time to get key access ran out. · Reaches every Fonso”  16,426 328x88
+    61,439 269x21 Flow 3
+    46,467 284x34 in 2 lines Not installed. The time to get key access ran out. · Reaches every Fonso
+button “Flow 4, Waiting for key access · Reaches Juniper”  16,524 328x71
+    73,537 257x21 Flow 4
+    89,564 236x18 Waiting for key access · Reaches Juniper
+button “Flow 5, Waiting for approval · Reaches every Fonso”  16,605 328x72
+    61,618 269x21 Flow 5
+    46,646 250.3x18 Waiting for approval · Reaches every Fonso
+button “Flow 6, Needs reconciling · Reaches Juniper”  16,687 328x71
+    73,700 257x21 Flow 6
+    89,727 210.7x18 Needs reconciling · Reaches Juniper
+button “Flow 7, It isn’t known how this stands · Reaches every Fonso”  16,768 328x52
+    61,781 269x21 Flow 7
+    46,809 284x34 in 2 lines It isn’t known how this stands · Reaches every Fonso

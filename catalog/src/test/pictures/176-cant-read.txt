@@ -1,0 +1,11 @@
+button “Back”  14,38 44x44
+heading “Teamdocs”  140,50 80x19.7
+    140,50 80x19.7 Teamdocs
+text “docs.harbour.example”  22,92 316x20
+    22,92 316x20 docs.harbour.example
+text “On home-pc”  22,112 316x20
+    22,112 316x20 On home-pc
+text “Couldn’t load the tools.”  30,150 142x20
+    30,150 142x20 Couldn’t load the tools.
+button “Try again”  30,182 85x34
+    43,191 59x16.3 Try again

@@ -1,0 +1,43 @@
+button “Back”  14,38 44x44
+button “Add a secret”  302,38 44x44
+heading “Sign-ins & keys”  120,50 119.7x19.7
+    120,50 119.7x19.7 Sign-ins & keys
+text “Harbour, Until revoked, Not confirmed by mila-laptop”  82,88 161.3x18
+    82,58 161.3x36 in 2 lines Not confirmed by mila-laptop
+button “Delete printer-api”  32,118 162.3x34
+    71,127 110.3x16.3 Delete printer-api
+heading “Only on other computers, ONLY ON OTHER COMPUTERS”  22,192 206x18
+    22,192 206x18 ONLY ON OTHER COMPUTERS
+heading “tide-tables, On studio”  32,231 176.3x25
+    32,231 92x25 tide-tables
+    141,234.7 58.3x18 On studio
+text “Moss, Until revoked, Allowed on studio”  82,269 103x79
+    82,281 35.3x19 Moss
+    82,300 75x18 Until revoked
+    82,318 103x18 Allowed on studio
+button “Revoke, Moss, Revoke”  255.3,291.3 72.7x34
+    268.3,300.3 46.7x16.3 Revoke
+heading “harbour-mail”  32,373 111x25
+    32,373 111x25 harbour-mail
+text “studio”  32,423 39x20
+    32,423 39x20 studio
+text “Moss, Until revoked, Allowed on studio”  82,443 103x79
+    82,455 35.3x19 Moss
+    82,474 75x18 Until revoked
+    82,492 103x18 Allowed on studio
+button “Revoke, Moss, Revoke”  255.3,465.3 72.7x34
+    268.3,474.3 46.7x16.3 Revoke
+text “Tally, For a day, Removing… It still counts on studio until studio has heard of it.”  16,522 328x99
+    82,534 34.3x21 Tally
+    82,555 53x18 For a day
+    82,573 246x36 in 2 lines Removing… It still counts on studio until studio has heard of it.
+text “mila-laptop”  32,633 70.3x20
+    32,633 70.3x20 mila-laptop
+text “May not be the same key as home-pc’s”  32,653 223.3x18
+    32,653 223.3x18 May not be the same key as home-pc’s
+text “Harbour, Until revoked, Not confirmed by mila-laptop”  82,671 161.3x97
+    82,683 52.3x19 Harbour
+    82,702 75x18 Until revoked
+    82,720 161.3x36 in 2 lines Not confirmed by mila-laptop
+button “Revoke, Harbour, Revoke”  255.3,702.3 72.7x34
+    268.3,711.3 46.7x16.3 Revoke

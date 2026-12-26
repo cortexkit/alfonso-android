@@ -1,0 +1,86 @@
+[package]
+name = "phone-core"
+description = "The one work loop: joins the keeper, the pages and the store, and offers the five functions without Java"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+# Draws the Fonsos' pictures. A picture is kept under a name that says nothing of the library's version, so this one is
+# exact: a new version comes in on purpose.
+avatar = { package = "cortexkit-avatar", version = "=0.4.1" }
+chat-outbox = { path = "../chat-outbox" }
+phone-alerts = { path = "../phone-alerts" }
+phone-approval = { path = "../phone-approval" }
+phone-call = { path = "../phone-call" }
+phone-changes = { path = "../phone-changes" }
+phone-chat = { path = "../phone-chat" }
+phone-commands = { path = "../phone-commands" }
+phone-details = { path = "../phone-details" }
+phone-deletion = { path = "../phone-deletion" }
+phone-devices = { path = "../phone-devices" }
+phone-feature = { path = "../phone-feature" }
+phone-files = { path = "../phone-files" }
+# For the names on the page of a proposal to hire a Fonso.
+phone-hiring = { path = "../phone-hiring" }
+phone-join = { path = "../phone-join" }
+phone-link = { path = "../phone-link" }
+# The way from a selection on the screen to the bytes of a document.
+phone-colors = { path = "../phone-colors" }
+phone-documents = { path = "../phone-documents" }
+phone-merge = { path = "../phone-merge" }
+phone-notes = { path = "../phone-notes" }
+phone-permissions = { path = "../phone-permissions" }
+phone-pictures = { path = "../phone-pictures" }
+phone-record = { path = "../phone-record" }
+phone-question = { path = "../phone-question" }
+phone-rooms = { path = "../phone-rooms" }
+phone-store = { path = "../phone-store" }
+phone-views = { path = "../phone-views" }
+phone-voice = { path = "../phone-voice" }
+phone-wire = { path = "../phone-wire" }
+phone-words = { path = "../phone-words" }
+serde.workspace = true
+serde_json = { workspace = true, features = ["raw_value"] }
+# A computer's vault is named by the hash of the computer's key, and the phone's approval key is made for such a hash.
+sha2 = "0.10"
+
+# Puts the drawing thread behind all others, and says how much room the phone has, both without unsafe code. On a Mac, where only
+# tests run, neither is done.
+[target.'cfg(any(target_os = "linux", target_os = "android"))'.dependencies]
+rustix = { version = "1.1", default-features = false, features = ["fs", "process", "std", "thread"] }
+
+# The tests compare a page with what the board says at that moment.
+[dev-dependencies]
+# The computers of the tests check real signatures, over texts in the form that the real ones make.
+base64 = "0.22"
+cingulate-grant = "0.6.5"
+cortexkit-fleet-records = "0.2.3"
+# To break a seal in the file.
+rusqlite = { version = "0.43", default-features = false }
+p256 = { version = "0.13", default-features = false, features = ["ecdsa", "std"] }
+# What became of the proof of a pairing, which the toy driver tells the store as the real one does.
+cortexkit-fed-client.workspace = true
+# Some tests open the same registered features as the app.
+phone-all = { path = "../phone-all" }
+phone-board = { path = "../phone-board" }
+phone-makeup = { path = "../phone-makeup" }
+phone-setup = { path = "../phone-setup" }
+# Computers whose chats can be read.
+phone-chat = { path = "../phone-chat", features = ["fakes"] }
+# Computers that take files by the real rules.
+phone-files = { path = "../phone-files", features = ["fakes"] }
+# A phone that belongs to an account and is paired.
+phone-store = { path = "../phone-store", features = ["fakes"] }
+# What the account says about new devices is made of its types.
+cortexkit-fed-core.workspace = true
+# The computers of the tests really seal their alerts.
+cortexkit-push-seal.workspace = true
+
+[lints]
+workspace = true
+
+# One test program for all behaviour, so that a change in the library links once and not once per topic.
+[[test]]
+name = "app"
+path = "tests/app/main.rs"

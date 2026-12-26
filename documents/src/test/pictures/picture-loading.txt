@@ -1,0 +1,3 @@
+button “Close”  15,49 48x48
+text “1 of 4 MB”  150,423 60x20
+    150,423 60x20 1 of 4 MB

@@ -1,0 +1,9 @@
+classDiagram
+  class Boat {
+    <<interface>>
+    +String name
+    +sail(days) bool
+  }
+  class Ferry
+  Boat <|.. Ferry : is a
+  Harbour "1" *-- "many" Boat : holds

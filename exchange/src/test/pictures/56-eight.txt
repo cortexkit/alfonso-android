@@ -1,0 +1,34 @@
+sheet “Send to”  0,64 360x756
+button “Cancel”  14,96 44x44
+button “Send”  278,96 70x44
+    296,108 34x20 Send
+heading “Send to”  150.7,108 58.7x19.7
+    150.7,108 58.7x19.7 Send to
+text “A share goes to at most 8 at once.”  24,146 198.3x18
+    24,146 198.3x18 A share goes to at most 8 at once.
+box “Fonso 4, studio”, on  16,178 328x49
+    82,176 57.3x21 Fonso 4
+    82,197 36x18 studio
+box “Fonso 5, studio”, on  16,239 328x63
+    82,251 57.3x21 Fonso 5
+    82,272 36x18 studio
+box “Fonso 6, studio”, on  16,314 328x63
+    82,326 57.3x21 Fonso 6
+    82,347 36x18 studio
+box “Fonso 7, studio”, on  16,389 328x63
+    82,401 57.3x21 Fonso 7
+    82,422 36x18 studio
+box “Fonso 8, studio”, on  16,464 328x63
+    82,476 57.3x21 Fonso 8
+    82,497 36x18 studio
+box “Fonso 9, studio”, off, A share goes to at most 8 at once., can't be pressed  16,539 328x63
+    82,551 57.3x21 Fonso 9
+    82,572 36x18 studio
+box “Fonso 10, studio”, off, A share goes to at most 8 at once., can't be pressed  16,614 328x63
+    82,626 66.7x21 Fonso 10
+    82,647 36x18 studio
+heading “Rooms, ROOMS”  22,705 52.3x18
+    22,705 52.3x18 ROOMS
+box “Harbour walk, Channel · home-pc”, off, A share goes to at most 8 at once., can't be pressed  16,731 328x55
+    82,743 96.3x21 Harbour walk
+    82,764 107.3x18 Channel · home-pc

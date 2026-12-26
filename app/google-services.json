@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "389824475199",
+    "project_id": "cortexkit-alerts",
+    "storage_bucket": "cortexkit-alerts.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:389824475199:android:627de9daa442aaceef488a",
+        "android_client_info": {
+          "package_name": "io.cortexkit.alfonso"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDPKfU37wrS_TzEsjhKEkCjsl5qSgMojAc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:389824475199:android:f92df3957dfb5894ef488a",
+        "android_client_info": {
+          "package_name": "io.cortexkit.alfonso.debug"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDPKfU37wrS_TzEsjhKEkCjsl5qSgMojAc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

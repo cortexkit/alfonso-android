@@ -1,0 +1,27 @@
+button “Menu”  14,38 44x44
+button “Filter”  302,38 44x44
+text “Juniper”  145.7,48.3 68.7x23.7
+    145.7,48.3 68.7x23.7 Juniper
+text “Working, Harbour walk · studio”  0,92 360x89
+    104,92 102x36.7 Working
+    89,131.7 248.7x35.3 Harbour walk · studio
+tab “Work 2”, not chosen  16,181.7 77.3x46.3
+    -5.3,189.7 81.7x30.3 Work 2
+tab “Asks 1”, not chosen  93.3,181.7 114x46.3
+    110.7,189.7 79.7x30.3 Asks 1
+tab “Timeline”, chosen  207.3,181.7 136.7x46.3
+    224.7,189.7 102.3x30.3 Timeline
+heading “Today, TODAY”  22,245 93.3x35.3
+    22,245 93.3x35.3 TODAY
+text “The map is drawn. I’m checking the walking times now., 1:58 PM”  0,288.3 360x171.7
+    44,299.3 294x118.3 in 3 lines The map is drawn. I’m checking the walking times now.
+    44,419.7 88x35.3 1:58 PM
+text “Draw the map for the handout, Done · 1:57 PM”  0,460 360x128
+    44,471 294x74.7 in 2 lines Draw the map for the handout
+    44,547.7 167.3x35.3 Done · 1:57 PM
+text “Check the walking times against the tide table, Started · 1:57 PM”  0,588 360x128
+    44,599 294x74.7 in 2 lines Check the walking times against the tide table
+    44,675.7 192.7x35.3 Started · 1:57 PM
+text “The harbour office sent the ferry times., 11:32 AM”  0,716 360x104
+    44,727 294x79 in 2 lines The harbour office sent the ferry times.
+    44,808 98.3x35.3 11:32 AM

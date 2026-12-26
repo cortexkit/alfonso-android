@@ -1,0 +1,36 @@
+button “Back”  14,38 44x44
+button “New room”  302,38 44x44
+heading “Rooms”  153,50 53.7x19.7
+    153,50 53.7x19.7 Rooms
+text “Winter hours, Creating…”  16,92 328x68
+    85,105.3 102.3x23.3 Winter hours
+    85,128.7 57.3x18 Creating…
+text “Boat trips, Waiting for the hub, The computer can’t reach the hub. Shared rooms wait until it can.”  16,169 328x103.3
+    85,182 74.7x23.3 Boat trips
+    85,205.3 110x18 Waiting for the hub
+    85,223.3 245x36 in 2 lines The computer can’t reach the hub. Shared rooms wait until it can.
+text “Lost and found, Couldn’t be created, It already exists with different settings.”  16,281.3 328x85.3
+    85,294.3 114.3x23.3 Lost and found
+    85,317.7 112x18 Couldn’t be created
+    85,335.7 223.7x18 It already exists with different settings.
+text “Untitled room, It isn’t known whether this room was created”  16,375.7 328x85.3
+    85,388.7 108x23.3 Untitled room
+    85,412 245x36 in 2 lines It isn’t known whether this room was created
+heading “Channels, CHANNELS, 2”  22,486 88.3x18
+    22,486 75.7x18 CHANNELS
+    103.7,486 6.7x16 2
+button “12 mentions · More than 99 unread, Harbour walk, Channel · old laptop · Not answering · last seen 2h ago, May not have arrived”  16,512 328x121.3
+    85,525 106.3x23.3 Harbour walk
+    85,548.3 143.3x54 in 3 lines Channel · old laptop · Not answering · last seen 2h ago
+    85,602.3 119.7x18 May not have arrived
+    249.3,564.7 23.3x16 @12
+    298.7,564.7 22.3x16 99+
+button “Untitled room, Room · studio”  16,642.3 328x68
+    85,655.7 108x23.3 Untitled room
+    85,679 80x18 Room · studio
+heading “Meetings, MEETINGS, 1”  22,735.3 83.7x18
+    22,735.3 72.7x18 MEETINGS
+    100.7,735.3 5x16 1
+button “Which path for the winter?, Meeting · Not started yet · studio”  16,761.3 328x58.7
+    85,774.7 206x23.3 Which path for the winter?
+    85,798 189.7x18 Meeting · Not started yet · studio

@@ -1,0 +1,22 @@
+heading “Birch asks, home-pc”  16,40.7 282x39
+    64,40.7 76x21 Birch asks
+    83,61.7 50.3x18 home-pc
+button “Close”  300,38 44x44
+text “What should the first page of the handout show?”  30,104 300x58
+text “Stopped until another Fonso answers”  39,170 223.3x18
+    39,170 223.3x18 Stopped until another Fonso answers
+text “12m”  307,197 23x18
+    307,197 23x18 12m
+heading “Context, CONTEXT”  22,255 65.3x18
+    22,255 65.3x18 CONTEXT
+text “The page has room for one picture. Most visitors look only at this page.”  32,295 296x40
+heading “Answer, ANSWER”  22,377 59.7x18
+    22,377 59.7x18 ANSWER
+text “The map with the upper path, Everybody finds the way without turning the page.”  16,403 328x86
+    30,415 191x21 The map with the upper path
+    30,437 300x40 in 2 lines Everybody finds the way without turning the page.
+text “The photo of the lighthouse, Nicer to look at, and the map moves to page 2.”  16,498 328x66
+    30,510 184.3x21 The photo of the lighthouse
+    30,532 287.7x20 Nicer to look at, and the map moves to page 2.
+text “Birch asked another Fonso, not you. Another Fonso answers it.”  30,726 300x40
+    30,726 300x40 in 2 lines Birch asked another Fonso, not you. Another Fonso answers it.

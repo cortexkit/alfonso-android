@@ -1,0 +1,10 @@
+heading “Credential Vault, studio”  16,40.7 282x39
+    64,40.7 115.7x21 Credential Vault
+    83,61.7 36x18 studio
+button “Close”  300,38 44x44
+text “studio”  32,106 296x28
+    59,110 269x20 studio
+text “This request can’t be read here, so this phone can’t make the file.”  16,160 328x66
+    66,172 262x42 in 2 lines This request can’t be read here, so this phone can’t make the file.
+button “Decline”  16,728 328x52
+    153.3,743.7 53.7x21 Decline

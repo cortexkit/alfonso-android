@@ -1,0 +1,37 @@
+button “Back”  14,38 44x44
+heading “Sign-ins & keys”  120,50 119.7x19.7
+    120,50 119.7x19.7 Sign-ins & keys
+tab “Sign-ins & keys”, chosen  16,94 164x44
+    49,108 98x16.3 Sign-ins & keys
+tab “Secrets”, not chosen  180,94 164x44
+    238,108 48.3x16.3 Secrets
+field “Search sign-ins and keys, ”  16,140 328x48
+    16,140 113.3x21 
+    60,152.7 175.7x23 Search sign-ins and keys
+text “Checked 6 min ago”  24,198 110.7x18
+    24,198 110.7x18 Checked 6 min ago
+text “studio isn’t answering, What stands here of it is from 12:06 PM.”  16,230 328x63
+    66,242 157.7x21 studio isn’t answering
+    66,263 233.3x18 What stands here of it is from 12:06 PM.
+text “Phone access is off for the vault on mila-laptop.”  16,293 328x66
+    66,305 262x42 in 2 lines Phone access is off for the vault on mila-laptop.
+heading “AI models, AI MODELS”  22,387 77.7x18
+    22,387 77.7x18 AI MODELS
+button “Claude, home-pc, studio · mila@example.com, Max 20x”, Works  16,413 328x81
+    82,425 50x21 Claude
+    82,446 155.7x36 in 2 lines home-pc, studio · mila@example.com
+    249.7,444 53.3x19 Max 20x
+button “ChatGPT, studio · mila@example.com, Needs a new sign-in · Sign in again on studio”  16,494 328x99
+    82,506 64.7x21 ChatGPT
+    82,527 159.7x18 studio · mila@example.com
+    82,545 221x36 in 2 lines Needs a new sign-in · Sign in again on studio
+button “Google Gemini, home-pc, studio · API key · added Dec 11”, Works  16,593 328x81
+    82,605 106.3x21 Google Gemini
+    82,626 221x36 in 2 lines home-pc, studio · API key · added Dec 11
+button “Cerebras, home-pc · API key · added Nov 3, Signed out”  16,674 328x81
+    82,686 65.3x21 Cerebras
+    82,707 186.7x18 home-pc · API key · added Nov 3
+    82,725 62x18 Signed out
+heading “Search, SEARCH”  22,783 56x18
+    22,783 56x18 SEARCH
+button “Exa, home-pc, studio · API key · added Dec 11”, Works  16,809 328x11

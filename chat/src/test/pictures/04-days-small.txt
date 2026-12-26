@@ -1,0 +1,26 @@
+button “Menu”  6,30 44x44
+button “Search”  172,30 48x44
+button “Needs you”, 3  220,30 48x44
+button “Chat detail”  268,30 48x44
+button “Juniper, Voice call, Juniper”  57.3,30 109x44
+    71.3,42.7 55x19 Juniper
+text “The chat was shortened here.”  74.7,80 170.7x12
+    74.7,74 170.7x18 The chat was shortened here.
+text “Yesterday”  131,111 58x18
+    131,111 58x18 Yesterday
+text “Then the upper path it is. Can you check the times once more?”, You · 23:57  76.3,160 213.7x69
+button “Ran 2 commands, 6m”, unfolded  16,245 288x48
+    28,260 101.3x18 Ran 2 commands
+    251.7,260 18.3x18 6m
+button “Read the tide table, 1.2 s”  28,303 264x38
+    52,313.3 124.7x17.7 Read the tide table
+    267.7,313 24.3x18 1.2 s
+text “Today”  142.7,364 35x18
+    142.7,364 35x18 Today
+button “Check the times, 1.2 s”  28,407 264x38
+    52,417.3 108x17.7 Check the times
+    267.7,417 24.3x18 1.2 s
+text “Both times are right.”, Juniper · 14:02  30,475 144x23
+button “More for Juniper”  24,542 44x44
+field “Message Juniper, ”  76,542.7 220x43
+    76,542.7 113.3x23 

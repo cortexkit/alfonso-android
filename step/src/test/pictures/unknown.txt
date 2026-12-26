@@ -1,0 +1,20 @@
+sheet “berth_book”  0,64 360x756
+button “Close”  18,92 44x44
+heading “berth_book”  77,101.3 96x25
+    77,101.3 96x25 berth_book
+text “2:05 PM · Took 0.4 s”  22,146 118x18
+    22,146 118x18 2:05 PM · Took 0.4 s
+heading “Arguments (shortened), ARGUMENTS (SHORTENED)”  22,205 188.7x18
+    22,205 188.7x18 ARGUMENTS (SHORTENED)
+text “{"berth": 12,”  16,231 328x30
+text “"tide": "high"}”  16,261 328x30
+button “Copy”  259.7,310 84.3x34
+    298.7,319 32.3x16.3 Copy
+text “These arguments were shortened to travel to this device. The full call ran on the computer.”  24,351 312x36
+    24,351 312x36 in 2 lines These arguments were shortened to travel to this device. The full call ran on the computer.
+text “No output.”  24,401 61.3x18
+    24,401 61.3x18 No output.
+button “Previous call”, 1 of 14, can't be pressed  16,740 44x44
+text “1 of 14”  70,753 220x18
+    70,753 220x18 1 of 14
+button “Next call”  300,740 44x44

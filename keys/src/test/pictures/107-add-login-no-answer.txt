@@ -1,0 +1,39 @@
+sheet “Add a secret”  0,64 360x756
+button “Cancel”  16,103.3 61x21
+    22,103.3 49x21 Cancel
+button “Try again”  245.3,92 98.7x44
+    263.3,104 62.7x20 Try again
+heading “Add a secret”  22,146 107.3x25
+    22,146 107.3x25 Add a secret
+one of several “API key”, not chosen, can't be pressed, under way  16,192 72x34
+    29,199.3 46x19.3 API key
+one of several “Site login”, chosen, can't be pressed, under way  95,192 84.7x34
+    108,199.3 58.7x19.3 Site login
+one of several “Password for sudo”, not chosen, can't be pressed, under way  186.7,192 142.3x34
+    199.7,199.3 116.3x19.3 Password for sudo
+field “Name, Fonsos ask for it by this name., town-login”, can't be pressed  16,233 328x95
+    16,233 113.3x21 town-login
+    22,233 34.7x18 Name
+    22,310 177x18 Fonsos ask for it by this name.
+field “Site, https://town.example”, can't be pressed  16,363 328x48
+    16,363 152.3x21 https://town.example
+text “The login is used on this site only.”  22,417 194x18
+    22,417 194x18 The login is used on this site only.
+button “Add another site”, can't be pressed, under way  22,461 104.3x20
+    22,461 104.3x20 Add another site
+field “Username, ”, can't be pressed  16,495 328x71
+    16,495 113.3x21 
+    22,495 59.7x18 Username
+button “Hide”  310,532 20x20
+field “Password, ”, can't be pressed  16,578 328x39
+    16,578 113.3x21 
+    22,578 57.7x18 Password
+button “Show”  310,615 20x2
+text “home-pc didn’t answer. Try again.”  60,639 243.7x21
+    60,639 243.7x21 home-pc didn’t answer. Try again.
+button “Try again”  32,670 143x44
+    72.3,682 62.7x20 Try again
+button “Start over”  185,670 143x44
+    223.7,682 66x20 Start over
+text “Try again sends the same sealed secret. Start over to change anything; you’ll type it again.”  32,724 296x36
+    32,724 296x36 in 2 lines Try again sends the same sealed secret. Start over to change anything; you’ll type it again.

@@ -1,0 +1,10 @@
+heading “Credential Vault, studio”  16,40.7 282x39
+    64,40.7 115.7x21 Credential Vault
+    83,61.7 36x18 studio
+button “Close”  300,38 44x44
+heading “Can’t reach studio”  22,224 316x27
+    22,224 316x27 Can’t reach studio
+text “This approval opens as soon as studio answers again.”  22,259 316x18
+    22,259 316x18 This approval opens as soon as studio answers again.
+button “Close”  16,303 328x52
+    159.7,318.7 40.7x21 Close

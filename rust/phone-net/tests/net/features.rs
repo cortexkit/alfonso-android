@@ -1,0 +1,197 @@
+//! What pages do that the work loop doesn't know: their calls, their watches, and what a computer offers them.
+
+use std::time::Duration;
+
+use phone_core::phone_chat::Number;
+use phone_core::phone_feature::{Failure, Offer as Has, Offers};
+use phone_core::{Call, ChatOrder, ChatReport, Order, Report, SessionId, WebNumber};
+use phone_net::fakes::{Offer, READABLE, Reply};
+
+use crate::scene::*;
+
+const SECOND: Duration = Duration::from_secs(1);
+
+const LIST: (&str, &str) = ("prefrontal", "rooms.list_for_user");
+const WATCH: (&str, &str) = ("prefrontal", "rooms.watch_for_user");
+
+fn call((service, operation): (&'static str, &'static str)) -> Call {
+    Call {
+        service,
+        operation,
+        params: "{}".into(),
+    }
+}
+
+fn asks(at: &At, number: u64, what: (&'static str, &'static str)) -> ChatOrder {
+    ChatOrder::Call {
+        number: Number(number),
+        computer: at.key.clone(),
+        session: at.session,
+        call: call(what),
+        patience: 20_000,
+    }
+}
+
+/// The numbers of a feature and those of the chat are the same, and nobody mixes them up.
+#[test]
+fn a_feature_and_the_chat_have_their_own_numbers() {
+    let mut scene = Scene::still();
+    let at = scene.connected();
+    let offers = [
+        READABLE[0],
+        Offer::Reads(LIST.0, LIST.1),
+        Offer::Watches(WATCH.0, WATCH.1),
+    ];
+    at.computer.offers(&offers);
+    assert_eq!(scene.next(), Report::OperationsChanged(at.link));
+    at.computer.answers(LIST.1, |_| Reply::Later);
+    at.computer.answers("session.chat_read", |_| Reply::Later);
+    scene.order(Order::Feature(asks(&at, 1, LIST)));
+    let of_the_chat = asks(&at, 1, ("occipital", "session.chat_read"));
+    scene.order(Order::Chat(of_the_chat));
+    scene.asked(&at.computer, 2);
+    // Only the one of the feature is given up.
+    scene.order(Order::Feature(ChatOrder::Forget(Number(1))));
+    scene.pass(21 * SECOND);
+    let too_slow = ChatReport::TooSlow(Number(1));
+    assert_eq!(scene.next(), Report::Chat(too_slow.clone()));
+    scene.order(Order::Feature(asks(&at, 2, LIST)));
+    scene.pass(21 * SECOND);
+    let too_slow = ChatReport::TooSlow(Number(2));
+    assert_eq!(scene.next(), Report::Feature(too_slow));
+
+    scene.order(Order::Feature(ChatOrder::Watch {
+        number: Number(3),
+        computer: at.key.clone(),
+        session: at.session,
+        call: call(WATCH),
+    }));
+    let stands = ChatReport::WatchStands(Number(3));
+    assert_eq!(scene.next(), Report::Feature(stands));
+    at.computer.notify(WATCH.1, b"news");
+    let notice = ChatReport::Notice(Number(3), b"news".to_vec());
+    assert_eq!(scene.next(), Report::Feature(notice));
+    at.computer.ends_watches(WATCH.1, "completed", &[]);
+    let ended = ChatReport::WatchEnded(Number(3), Ok(()));
+    assert_eq!(scene.next(), Report::Feature(ended));
+}
+
+fn offers(scene: &Scene) -> (SessionId, Offers) {
+    match scene.next() {
+        Report::Offers(session, announced) => (session, announced.offers),
+        other => panic!("not what a computer offers: {other:?}"),
+    }
+}
+
+/// The services of a computer start one after the other. So at first nobody can say that something is missing.
+#[test]
+fn what_a_computer_offers_is_told_at_once_and_settles_later() {
+    let mut scene = Scene::still();
+    scene.hears_offers = true;
+    let at = scene.connected();
+    let has = |its: &Offers, (service, operation): (&str, &str)| its.of(service, operation);
+    let (session, first) = offers(&scene);
+    assert_eq!(session, at.session);
+    assert_eq!(has(&first, LIST), Has::NotKnownYet);
+    at.computer.offers(&[Offer::Reads(LIST.0, LIST.1)]);
+    assert_eq!(scene.next(), Report::OperationsChanged(at.link));
+    let (_, second) = offers(&scene);
+    assert_eq!(has(&second, LIST), Has::Yes);
+    assert_eq!(has(&second, WATCH), Has::NotKnownYet);
+    // The same once more is no news.
+    at.computer.offers_the_same_again();
+    scene.pass(4 * SECOND);
+    scene.nothing();
+    scene.pass(2 * SECOND);
+    let (_, settled) = offers(&scene);
+    assert_eq!(has(&settled, LIST), Has::Yes);
+    assert_eq!(has(&settled, WATCH), Has::No);
+    scene.pass(60 * SECOND);
+    scene.nothing();
+}
+
+/// A yes of the person that doesn't count any more must not leave. The computer has room for four calls at the same time, and what
+/// waits for its turn can still be stopped.
+#[test]
+fn a_call_that_waits_for_its_turn_can_be_taken_back() {
+    let mut scene = Scene::still();
+    let at = scene.connected();
+    at.computer
+        .offers(&[READABLE[0], Offer::Reads(LIST.0, LIST.1)]);
+    assert_eq!(scene.next(), Report::OperationsChanged(at.link));
+    at.computer.answers(LIST.1, |_| Reply::Later);
+    at.computer.answers("session.chat_read", |_| Reply::Later);
+    scene.order(Order::Feature(asks(&at, 1, LIST)));
+    scene.asked(&at.computer, 1);
+    for number in 1..=8 {
+        let chat = asks(&at, number, ("occipital", "session.chat_read"));
+        scene.order(Order::Chat(chat));
+    }
+    scene.order(Order::Feature(asks(&at, 2, LIST)));
+    // The first one has left, so only its patience ends it.
+    scene.order(Order::Feature(ChatOrder::TakeBack(Number(1))));
+    scene.order(Order::Feature(ChatOrder::TakeBack(Number(2))));
+    let did_not_run = ChatReport::DidNotRun(Number(2));
+    assert_eq!(scene.next(), Report::Feature(did_not_run));
+    let of_the_feature = |report: &Report| matches!(report, Report::Feature(_));
+    scene.pass(21 * SECOND);
+    let mut told = scene.all();
+    told.retain(of_the_feature);
+    let too_slow = ChatReport::TooSlow(Number(1));
+    assert_eq!(told, [Report::Feature(too_slow)]);
+}
+
+/// Whoever writes the path can't reach another host with it. Nothing goes out, and there's an end all the same.
+#[test]
+fn a_question_to_the_web_has_one_end() {
+    let mut scene = Scene::still();
+    let asks = |number, path: &str| Order::Web {
+        number: WebNumber(number),
+        path: path.into(),
+        patience: 20_000,
+    };
+    scene.order(asks(1, "//example.com/"));
+    assert_eq!(scene.next(), Report::Web(WebNumber(1), Err(Failure::Lost)));
+    scene.order(asks(2, "//example.com/"));
+    scene.order(Order::ForgetWeb(WebNumber(2)));
+    scene.nothing();
+}
+
+#[test]
+fn a_session_says_whether_the_computer_lets_a_phone_review() {
+    let mut scene = Scene::still();
+    scene.hears_offers = true;
+    let reviews = |scene: &Scene| match scene.next() {
+        Report::Offers(_, announced) => announced.reviews_presence,
+        other => panic!("not what a computer offers: {other:?}"),
+    };
+    let at = scene.connected();
+    assert!(!reviews(&scene));
+    at.computer.reviews_presence();
+    at.computer.breaks();
+    assert_eq!(scene.next(), Report::SessionDown(at.link));
+    scene.pass(2 * SECOND);
+    scene.up(at.link);
+    assert!(reviews(&scene));
+}
+
+/// Asked of each session anew, because an older version of the computer takes the word for a mistake.
+#[test]
+fn a_session_says_whether_the_computer_knows_marks() {
+    let mut scene = Scene::still();
+    scene.hears_offers = true;
+    let announces = |scene: &Scene| match scene.next() {
+        Report::Offers(_, announced) => (announced.reviews_presence, announced.marks_presence),
+        other => panic!("not what a computer offers: {other:?}"),
+    };
+    let at = scene.connected();
+    assert_eq!(announces(&scene), (false, false));
+    for knows in [true, false] {
+        at.computer.marks_presence(knows);
+        at.computer.breaks();
+        assert_eq!(scene.next(), Report::SessionDown(at.link));
+        scene.pass(2 * SECOND);
+        scene.up(at.link);
+        assert_eq!(announces(&scene), (false, knows));
+    }
+}

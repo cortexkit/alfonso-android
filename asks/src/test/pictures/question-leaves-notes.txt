@@ -1,0 +1,29 @@
+heading “Juniper asks, home-pc”  16,40.7 282x39
+    64,40.7 93x21 Juniper asks
+    83,61.7 50.3x18 home-pc
+button “Close”  300,38 44x44
+text “What should the first page of the handout show?”  30,104 300x58
+text “12m”  307,167 23x18
+    307,167 23x18 12m
+heading “Context, CONTEXT”  22,225 65.3x18
+    22,225 65.3x18 CONTEXT
+text “The page has room for one picture. Most visitors look only at this page.”  32,265 296x40
+heading “Attachments, ATTACHMENTS”  22,347 102.7x18
+    22,347 102.7x18 ATTACHMENTS
+text “2 notes not sent”  24,373 94.3x18
+    24,373 94.3x18 2 notes not sent
+heading “Your answer, YOUR ANSWER”  22,421 103x18
+    22,421 103x18 YOUR ANSWER
+one of several “The map with the upper path, Everybody finds the way without turning the page., Tap again to send it with 2 notes, without your text”, chosen  16,447 328x111
+    30,459 191x21 The map with the upper path
+    30,481 300x40 in 2 lines Everybody finds the way without turning the page.
+    30,528 292.3x18 Tap again to send it with 2 notes, without your text
+one of several “The photo of the lighthouse, Nicer to look at, and the map moves to page 2.”, not chosen  16,567 328x66
+    30,579 184.3x21 The photo of the lighthouse
+    30,601 287.7x20 Nicer to look at, and the map moves to page 2.
+heading “Or answer in your own words, OR ANSWER IN YOUR OWN WORDS”  22,658 242.7x18
+    22,658 242.7x18 OR ANSWER IN YOUR OWN WORDS
+text “2 notes go with your answer”  24,684 162.3x18
+    24,684 162.3x18 2 notes go with your answer
+field “Or answer in your own words, The map, but please turn it so that the harbour is at the bottom.”  16,716 328x61
+    16,716 296x42 in 2 lines The map, but please turn it so that the harbour is at the bottom.

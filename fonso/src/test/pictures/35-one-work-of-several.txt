@@ -1,0 +1,17 @@
+sheet “Is the upper path safe in winter?”  0,281 360x539
+heading “Is the upper path safe in winter?”  22,307 273.3x25
+    22,307 273.3x25 Is the upper path safe in winter?
+text “Athena, Failed”  16,348 328x50
+    32,362.7 51.3x21 Athena
+    290.7,363.7 37.3x19 Failed
+text “Took, 11m, 12:36 PM to 12:47 PM”  16,398 328x50
+    32,412.7 34.7x21 Took
+    154.3,413.7 173.7x19 11m, 12:36 PM to 12:47 PM
+text “What Juniper asked for”  22,460 134.7x18
+    22,460 134.7x18 What Juniper asked for
+text “Draw one map of the harbour walk for a handout on A5. Show the upper path and the lower loop in two colors that also differ in black and white. Mark the ramp at the lookout, the two benches and the ferry. /  / Keep the names of the streets as they are on the signs.”  22,488 316x160
+    22,488 316x160 in 8 lines Draw one map of the harbour walk for a handout on A5. Show the upper path and the lower loop in two colors that also differ in black and white. Mark the ramp at the lookout, the two benches and the ferry. /  / Keep the names of the streets as they are on the signs.
+button “Show how it ran”  16,662 328x52
+    122.7,677.7 114.7x21 Show how it ran
+button “Done”  16,724 328x52
+    161.7,739.7 37x21 Done

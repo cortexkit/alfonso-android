@@ -1,0 +1,39 @@
+{
+ "result": {
+  "agentId": "agent_92e90c14c203f967",
+  "blocks": [
+   {
+    "blockId": "status.main",
+    "digest": {
+     "title": "Rain since Tuesday."
+    },
+    "kind": "status",
+    "lane": "status",
+    "props": {
+     "text": "Rain since Tuesday."
+    },
+    "rev": 2,
+    "updatedAtMs": 1806305400000
+   }
+  ],
+  "health": {
+   "kind": "health",
+   "props": {
+    "rung2Counters": {
+     "turnFinalQuestionsWithoutAsk": 1
+    },
+    "rung3Counters": {
+     "nudges": 0,
+     "staleChipShown": false
+    },
+    "statusTruncations": 0
+   }
+  },
+  "laneBlocks": [],
+  "servedBlocks": 1,
+  "servedSeq": 4,
+  "totalBlocks": 1,
+  "version": "bv2-7ac9d1e6a790c4e1e1180371b925d098",
+  "vocabulary": "board-wire-v1"
+ }
+}

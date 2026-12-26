@@ -1,0 +1,33 @@
+sheet “Needs you”  0,64 360x756
+button “Close”  302,96 44x44
+heading “Needs you”  139.3,108 81.3x19.7
+    139.3,108 81.3x19.7 Needs you
+one of several “All 6”, not chosen  16,153 53x34
+    29,160.3 27x19.3 All 6
+one of several “Approvals 1”, not chosen  76,153 98.3x34
+    89,160.3 72.3x19.3 Approvals 1
+one of several “Asks 3”, not chosen  181.3,153 66x34
+    194.3,160.3 40x19.3 Asks 3
+one of several “Notices 2”, chosen  254.3,153 84.7x34
+    267.3,160.3 58.7x19.3 Notices 2
+button “Notices”  10,198 87.7x48
+    41,213 44.7x18 Notices
+heading “Muted (3), MUTED (3)”  22,264 72.7x18
+    22,264 72.7x18 MUTED (3)
+text “All notices from Morning round, Until Thu 10:06 AM”  32,290 200.3x61
+    32,302 200.3x19 All notices from Morning round
+    32,321 110x18 Until Thu 10:06 AM
+button “Unmute, All notices from Morning round, Unmute”  252.3,303.3 75.7x34
+    265.3,312.3 49.7x16.3 Unmute
+text “Notices about stuck work from Moss, Until you turn it off”  32,351 182.3x80
+    32,363 182.3x38 in 2 lines Notices about stuck work from Moss
+    32,401 107.3x18 Until you turn it off
+button “Unmute, Notices about stuck work from Moss, Unmute”, can't be pressed, under way  226.3,374 101.7x34
+    265.3,383 49.7x16.3 Unmute
+text “Some notices from Juniper, Until Jan 1, 2:06 PM”  32,431 174x61
+    32,443 174x19 Some notices from Juniper
+    32,462 115.7x18 Until Jan 1, 2:06 PM
+button “Unmute, Some notices from Juniper, Unmute”  252.3,444.3 75.7x34
+    265.3,453.3 49.7x16.3 Unmute
+text “The phone couldn’t reach studio, so nothing was changed.”  30,516 300x40
+    30,516 300x40 in 2 lines The phone couldn’t reach studio, so nothing was changed.

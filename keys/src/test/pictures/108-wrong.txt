@@ -1,0 +1,41 @@
+sheet “Add a secret”  0,64 360x756
+button “Cancel”  16,115.3 61x21
+    22,115.3 49x21 Cancel
+button “Save”, can't be pressed  275,92 69x44
+    293,104 33x20 Save
+text “Something isn’t right yet.”  195.3,144 142.7x18
+    195.3,144 142.7x18 Something isn’t right yet.
+heading “Add a secret”  22,170 107.3x25
+    22,170 107.3x25 Add a secret
+one of several “API key”, chosen  16,216 72x34
+    29,223.3 46x19.3 API key
+one of several “Site login”, not chosen  95,216 84.7x34
+    108,223.3 58.7x19.3 Site login
+one of several “Password for sudo”, not chosen  186.7,216 142.3x34
+    199.7,223.3 116.3x19.3 Password for sudo
+field “Name, A secret’s name must start with a letter or digit and use only letters, digits, dots, underscores and hyphens., printer key”, wrong: A secret’s name must start with a letter or digit and use only letters, digits, dots, underscores and hyphens.  16,257 328x113
+    16,257 113.3x21 printer key
+    22,257 34.7x18 Name
+    22,334 316x36 in 2 lines A secret’s name must start with a letter or digit and use only letters, digits, dots, underscores and hyphens.
+field “Where it’s used, harbour print”, wrong: The host must be a plain lowercase host name, such as api.example.com.  16,405 328x48
+    16,405 113.3x21 harbour print
+field “Path prefix (optional), such as /v1, /v1”, wrong: The host must be a plain lowercase host name, such as api.example.com.  16,453.7 328x48
+    16,453.7 113.3x21 /v1
+text “The host must be a plain lowercase host name, such as api.example.com.”  22,507.7 316x36
+    22,507.7 316x36 in 2 lines The host must be a plain lowercase host name, such as api.example.com.
+button “Add another host”  22,569.7 109x20
+    22,569.7 109x20 Add another host
+heading “Where the key goes”  22,603.7 115x18
+    22,603.7 115x18 Where the key goes
+one of several “Authorization: Bearer”, not chosen  16,633.7 161.7x34
+    29,641 135.7x19.3 Authorization: Bearer
+one of several “Sign in with this token”, not chosen  16,681.7 165x34
+    29,689 139x19.3 Sign in with this token
+one of several “A named header”, chosen  188,681.7 130.7x34
+    201,689 104.7x19.3 A named header
+one of several “A query parameter”, not chosen  16,729.7 145.7x34
+    29,737 119.7x19.3 A query parameter
+one of several “A field in a JSON body”, not chosen  168.7,729.7 166.3x34
+    181.7,737 140.3x19.3 A field in a JSON body
+field “Header name, such as X-Api-Key, X-Api-Key”  16,778.7 328x7.3
+    16,778.7 113.3x21 X-Api-Key

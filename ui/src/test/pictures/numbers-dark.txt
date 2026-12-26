@@ -1,0 +1,38 @@
+button “Back”  14,38 44x44
+heading “Details”  153.3,50 53x19.7
+    153.3,50 53x19.7 Details
+text “130k, of 200k usable tokens”  32,106 177.3x25
+    32,106 43x25 130k
+    81,111.7 128.3x18 of 200k usable tokens
+text “65%”  301.3,109.3 26.7x18
+    301.3,109.3 26.7x18 65%
+text “System prompt, 50k”  32,159 296x25
+    50,161.7 95.7x20 System prompt
+    305,162 23x19 50k
+text “Memory · 31, ≈20k”  32,184 296x25
+    50,186.7 78x20 Memory · 31
+    297,187 31x19 ≈20k
+text “Recent messages, ≈60k”  32,209 296x25
+    50,211.7 111x20 Recent messages
+    297,212 31x19 ≈60k
+text “94%, Read from cache”  32,274 98.7x63
+    63.3,276 36x25 94%
+    36,301 90.7x34 in 2 lines Read from cache
+text “1, Bust”  130.7,274 98.7x47
+    174.7,276 11x25 1
+    167.3,301 25.7x18 Bust
+text “212, Steps”  229.3,274 98.7x47
+    262.3,276 33x25 212
+    262.3,301 33x18 Steps
+text “The map is drawn. I’m checking the walking times now., 13:58”  0,363 360x80.3
+    44,374 294x46.3 in 2 lines The map is drawn. I’m checking the walking times now.
+    44,422.3 29.3x16 13:58
+text “Draw the map for the handout, Done · 13:57”  0,443.3 360x56
+    44,454.3 185.3x20 Draw the map for the handout
+    44,476.3 69x18 Done · 13:57
+text “Signs at the east entrance, New thread with 3 items · 12:38”  0,499.3 360x56
+    44,510.3 161.3x20 Signs at the east entrance
+    44,532.3 178.3x18 New thread with 3 items · 12:38
+text “Ask for a second price, Removed · 10:02”  0,555.3 360x70
+    44,566.3 138.3x20 Ask for a second price
+    44,588.3 95.3x18 Removed · 10:02

@@ -1,0 +1,22 @@
+heading “Sign in to CortexKit”  22,68 208.7x30
+    22,68 208.7x30 Sign in to CortexKit
+text “This phone was removed from your account on another device. Not sent, and now lost: 2 messages and 1 half-written answer.”  30,124 300x60
+    30,124 300x60 in 3 lines This phone was removed from your account on another device. Not sent, and now lost: 2 messages and 1 half-written answer.
+text “Sign in the same way you did on the computer. Another method can create a separate account.”  22,208 316x69
+    22,208 316x69 in 3 lines Sign in the same way you did on the computer. Another method can create a separate account.
+text “This phone: Pixel 9”  32,296.3 122.7x43
+    32,308.3 122.7x19 This phone: Pixel 9
+button “Change, This phone: Pixel 9, Change”  253.3,301 74.7x34
+    266.3,310 48.7x16.3 Change
+button “Sign in with Google”  16,355 328x52
+    124,370.7 139x21 Sign in with Google
+button “Sign in with GitHub”  16,417 328x52
+    111,432.7 138x21 Sign in with GitHub
+button “Use a passkey”  16,479 328x52
+    128,494.7 104x21 Use a passkey
+button “Sign in with Apple”  16,541 328x52
+    115.3,556.7 129.3x21 Sign in with Apple
+button “Sign in with email”  16,603 328x52
+    116,618.7 128x21 Sign in with email
+text “New to CortexKit? Your first sign-in creates an account.”  24,665 312x36
+    24,665 312x36 in 2 lines New to CortexKit? Your first sign-in creates an account.

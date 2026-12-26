@@ -1,0 +1,20 @@
+heading “Your account, mila@example.com”  16,40.7 282x39
+    16,40.7 95.3x21 Your account
+    16,61.7 113.7x18 mila@example.com
+button “Close”  300,38 44x44
+heading “A computer wants to join your account”  30,151 300x50
+    30,151 300x50 in 2 lines A computer wants to join your account
+text “It calls itself “Mila’s laptop””  30,206 300x20
+    30,206 300x20 It calls itself “Mila’s laptop”
+text “Signed in with GitHub”  32,264 296x28
+    59,268 269x20 Signed in with GitHub
+text “Linux”  32,292 296x28
+    59,296 269x20 Linux
+text “Asked 2:02 PM”  32,320 296x28
+    59,324 269x20 Asked 2:02 PM
+text “Joins on Friday at 2:06 PM unless cancelled”  58,386 272x46
+    58,386 272x46 in 2 lines Joins on Friday at 2:06 PM unless cancelled
+text “Approving lets it use your account and connect to your other devices.”  24,456 312x36
+    24,456 312x36 in 2 lines Approving lets it use your account and connect to your other devices.
+text “Sending your answer…”  16,728 328x50
+    62,742.7 162x21 Sending your answer…

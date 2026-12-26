@@ -1,0 +1,19 @@
+sheet “Verify it’s you”  0,324 360x496
+heading “Verify it’s you”  22,350 114.3x25
+    22,350 114.3x25 Verify it’s you
+text “Approvals on home-pc asks:”  22,382 187.3x22
+    22,382 187.3x22 Approvals on home-pc asks:
+text “Revoke this permission in Service Connections”  32,434 296x46
+    32,434 296x46 in 2 lines Revoke this permission in Service Connections
+text “Expires in 4:06.”  22,506 87.3x18
+    22,506 87.3x18 Expires in 4:06.
+text “Verifying it’s you didn’t complete.”  22,534 316x28
+    49,538 289x20 Verifying it’s you didn’t complete.
+button “Approve with your fingerprint”  16,572 328x52
+    89,587.7 210x21 Approve with your fingerprint
+button “Decline”  16,634 328x52
+    153.3,649.7 53.7x21 Decline
+button “Close without answering”  16,696 328x52
+    91.7,711.7 177x21 Close without answering
+text “Only this phone can answer this request.”  22,758 316x18
+    22,758 316x18 Only this phone can answer this request.

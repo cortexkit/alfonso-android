@@ -1,0 +1,11 @@
+sheet “Paired with 1 of 2 computers”  0,512 360x308
+heading “Paired with 1 of 2 computers”  22,538 246x25
+    22,538 246x25 Paired with 1 of 2 computers
+text “home-pc”, Paired, is said when it changes  16,579 328x52
+    32,594.7 64.3x21 home-pc
+text “workshop, workshop’s answer didn’t arrive. It may still have added this phone., No answer”  16,631 328x81
+    32,643 70.7x21 workshop
+    32,664 217.3x36 in 2 lines workshop’s answer didn’t arrive. It may still have added this phone.
+    261.3,662 66.7x19 No answer
+button “Done”  16,724 328x52
+    161.7,739.7 37x21 Done

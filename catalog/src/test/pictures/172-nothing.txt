@@ -1,0 +1,5 @@
+button “Back”  14,38 44x44
+heading “Connections”  131.7,50 96.7x19.7
+    131.7,50 96.7x19.7 Connections
+heading “No connections yet. Add one in Alfonso on the computer.”  24,208 312x56.7
+    24,208 312x56.7 in 2 lines No connections yet. Add one in Alfonso on the computer.

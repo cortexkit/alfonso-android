@@ -1,0 +1,5 @@
+button “Back”  14,38 44x44
+heading “Programs”  142.3,50 75x19.7
+    142.3,50 75x19.7 Programs
+heading “No permissions.”  103.3,208 153.3x28.7
+    103.3,208 153.3x28.7 No permissions.

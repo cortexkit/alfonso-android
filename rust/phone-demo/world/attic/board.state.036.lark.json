@@ -1,0 +1,39 @@
+{
+ "result": {
+  "agentId": "agent_d1d02c2d9b73133c",
+  "blocks": [
+   {
+    "blockId": "status.main",
+    "digest": {
+     "title": "Folding a boat that floats"
+    },
+    "kind": "status",
+    "lane": "status",
+    "props": {
+     "text": "Folding a boat that floats"
+    },
+    "rev": 2,
+    "updatedAtMs": 1806305400000
+   }
+  ],
+  "health": {
+   "kind": "health",
+   "props": {
+    "rung2Counters": {
+     "turnFinalQuestionsWithoutAsk": 1
+    },
+    "rung3Counters": {
+     "nudges": 0,
+     "staleChipShown": false
+    },
+    "statusTruncations": 0
+   }
+  },
+  "laneBlocks": [],
+  "servedBlocks": 1,
+  "servedSeq": 4,
+  "totalBlocks": 1,
+  "version": "bv2-86f9c4757072cfa8774ec20587f68ba2",
+  "vocabulary": "board-wire-v1"
+ }
+}

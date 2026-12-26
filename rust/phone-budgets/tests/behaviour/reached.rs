@@ -1,0 +1,259 @@
+//! The limits that were reached, page after page.
+
+use crate::support::*;
+
+fn event(number: u64, more: Value) -> Value {
+    let event = json!({
+        "at_ms": NOW + number as i64, "cursor": format!("c{number}"), "decision": "refuse",
+        "limit": {"scope": "overall", "period": "day", "limit_nanos": number},
+    });
+    with(event, more)
+}
+
+fn page(numbers: impl IntoIterator<Item = u64>, through: u64) -> End {
+    let rows: Vec<Value> = numbers
+        .into_iter()
+        .map(|one| event(one, json!({})))
+        .collect();
+    answer(&json!({"rows": rows, "through": format!("c{through}")}))
+}
+
+/// A computer with a limit. Without one the page has no such section.
+fn limit() -> Value {
+    with(
+        status(Some(1), 1, 1),
+        json!({"alfonso_default": {"day_nanos": 5}}),
+    )
+}
+
+/// The numbers of the events on the page.
+fn numbers(phone: &Phone) -> Vec<Nanos> {
+    let number = |row: Row| match row.what {
+        What::Reached { limit, .. } => limit,
+        other => panic!("{other:?}"),
+    };
+    (phone.rows(Section::Reached).into_iter())
+        .map(number)
+        .collect()
+}
+
+fn outcomes(phone: &Phone) -> Vec<Outcome> {
+    let outcome = |row: Row| match row.what {
+        What::Reached { outcome, .. } => outcome,
+        other => panic!("{other:?}"),
+    };
+    (phone.rows(Section::Reached).into_iter())
+        .map(outcome)
+        .collect()
+}
+
+#[test]
+fn page_after_page_with_the_cursor_and_the_newest_50_first() {
+    let mut phone = Phone::with(&limit());
+    assert_eq!(phone.asked(0, EVENTS).unwrap().params, json!({}));
+    phone.ends(0, EVENTS, page(1..=40, 95));
+    assert!(
+        numbers(&phone).is_empty(),
+        "the oldest ones aren't the newest"
+    );
+    assert_eq!(
+        phone.asked(0, EVENTS).unwrap().params,
+        json!({"after": "c40"})
+    );
+    phone.ends(0, EVENTS, page(41..=80, 95));
+    // One more has come meanwhile.
+    phone.ends(0, EVENTS, page(81..=96, 96));
+    assert_eq!(phone.asked(0, EVENTS).map(|asked| asked.params), None);
+    assert_eq!(numbers(&phone), (47..=96).rev().collect::<Vec<Nanos>>());
+
+    phone.says_anew(0, &limit());
+    assert_eq!(
+        phone.asked(0, EVENTS).unwrap().params,
+        json!({"after": "c96"})
+    );
+    phone.ends(0, EVENTS, page(97..=98, 98));
+    assert_eq!(numbers(&phone), (49..=98).rev().collect::<Vec<Nanos>>());
+}
+
+#[test]
+fn a_reading_that_breaks_off_goes_on_where_it_was() {
+    let mut phone = Phone::with(&limit());
+    phone.ends(0, EVENTS, page(1..=3, 9));
+    phone.ends(0, EVENTS, End::NoAnswer);
+    assert_eq!(numbers(&phone), [3, 2, 1]);
+    phone.says_anew(0, &limit());
+    phone.ends(0, EVENTS, page(3..=9, 9));
+    assert_eq!(numbers(&phone), [9, 8, 7, 6, 5, 4, 3, 2, 1], "none twice");
+}
+
+#[test]
+fn a_refused_cursor_begins_anew_once() {
+    let mut phone = Phone::with(&limit());
+    phone.ends(0, EVENTS, page(1..=9, 9));
+    phone.says_anew(0, &limit());
+    phone.ends(0, EVENTS, End::Refused("invalid_request".into()));
+    assert_eq!(phone.asked(0, EVENTS).unwrap().params, json!({}));
+    assert_eq!(
+        numbers(&phone)[0],
+        9,
+        "the old ones stay until the new ones are there"
+    );
+    phone.ends(0, EVENTS, page(1..=2, 3));
+    assert_eq!(numbers(&phone)[0], 9);
+    phone.ends(0, EVENTS, End::Refused("invalid_request".into()));
+    assert!(phone.asked(0, EVENTS).is_none(), "once is enough");
+    assert_eq!(numbers(&phone)[0], 9);
+
+    phone.says_anew(0, &limit());
+    assert_eq!(
+        phone.asked(0, EVENTS).unwrap().params,
+        json!({"after": "c2"})
+    );
+    phone.ends(0, EVENTS, page(3..=3, 3));
+    assert_eq!(numbers(&phone), [3, 2, 1]);
+
+    // Any other refusal says nothing about the cursor.
+    phone.says_anew(0, &limit());
+    phone.ends(0, EVENTS, End::Refused("internal".into()));
+    assert!(phone.asked(0, EVENTS).is_none());
+    assert_eq!(numbers(&phone), [3, 2, 1]);
+}
+
+#[test]
+fn a_service_that_goes_round_in_circles_is_left_after_a_while() {
+    let mut phone = Phone::with(&limit());
+    let mut pages = 0;
+    while phone.asked(0, EVENTS).is_some() {
+        pages += 1;
+        phone.ends(0, EVENTS, page([1 + pages % 2], 9));
+    }
+    assert_eq!(pages, 100);
+    assert_eq!(numbers(&phone), [2, 1]);
+
+    let mut phone = Phone::with(&limit());
+    phone.ends(0, EVENTS, page([1], 9));
+    phone.ends(0, EVENTS, page([1], 9));
+    assert!(
+        phone.asked(0, EVENTS).is_none(),
+        "nothing comes after this one"
+    );
+}
+
+#[test]
+fn the_newest_stand_first_also_when_they_were_stored_in_another_order() {
+    let mut phone = Phone::with(&limit());
+    let rows = [
+        event(1, json!({"at_ms": 30})),
+        event(2, json!({"at_ms": 10})),
+        event(3, json!({"at_ms": 30})),
+    ];
+    phone.ends(0, EVENTS, answer(&json!({"rows": rows, "through": "c3"})));
+    assert_eq!(numbers(&phone), [3, 1, 2]);
+}
+
+#[test]
+fn only_a_card_that_still_waits_can_be_opened() {
+    let asked = |number, card: &str| event(number, json!({"decision": "pending", "card_id": card}));
+    let rows = [
+        asked(1, "one"),
+        asked(2, "two"),
+        // A refusal has no card, whatever is sent.
+        event(3, json!({"card_id": "one"})),
+        event(4, json!({"decision": "pending"})),
+    ];
+    let mut phone = Phone::with(&limit());
+    phone.ends(0, EVENTS, answer(&json!({"rows": rows, "through": "c4"})));
+    phone.on(Event::Cards(vec![
+        (key(0), text("one")),
+        (key(1), text("two")),
+    ]));
+    let waits = Outcome::Waits {
+        computer: key(0),
+        card: text("one"),
+    };
+    let asked = Outcome::AskedFirst;
+    let expected = [asked.clone(), Outcome::Refused, asked.clone(), waits];
+    assert_eq!(outcomes(&phone), expected);
+    phone.on(Event::Cards(Vec::new()));
+    assert_eq!(outcomes(&phone)[3], asked);
+}
+
+#[test]
+fn whose_limit_it_was_is_said_with_a_name_or_without_one() {
+    let limit_of = |scope: &str, id: &str| json!({"limit": {"scope": scope, "id": id, "period": "month", "limit_nanos": 1}});
+    let rows = [
+        event(1, limit_of("alfonso", "ada")),
+        event(2, limit_of("alfonso", "nobody")),
+        // The older form names the Fonso beside the limit.
+        event(
+            3,
+            json!({"agent_id": "ada", "limit": {"scope": "alfonso", "period": "day", "limit_nanos": 1}}),
+        ),
+        event(4, limit_of("project", "app")),
+        event(5, limit_of("sign_in", "apikey:x")),
+        // These say nothing to this version.
+        event(6, limit_of("galaxy", "ada")),
+        event(7, json!({"decision": "barter"})),
+        event(
+            8,
+            json!({"limit": {"scope": "overall", "period": "year", "limit_nanos": 1}}),
+        ),
+        json!({"cursor": "c9"}),
+    ];
+    let mut phone = Phone::with(&limit());
+    phone.on(Event::Fonsos(vec![("ada".into(), text("Ada"))]));
+    phone.ends(0, EVENTS, answer(&json!({"rows": rows, "through": "c9"})));
+    assert!(phone.asked(0, EVENTS).is_none());
+    let whose: Vec<Who> = (phone.rows(Section::Reached).into_iter())
+        .map(|row| match row.what {
+            What::Reached { whose, .. } => whose,
+            other => panic!("{other:?}"),
+        })
+        .collect();
+    let fonso = |id: &str, name: Option<&str>| Who::Fonso {
+        id: Some(id.into()),
+        name: name.map(text),
+    };
+    let expected = [
+        Who::SignIn { name: None },
+        Who::Project { name: None },
+        fonso("ada", Some("Ada")),
+        fonso("nobody", None),
+        fonso("ada", Some("Ada")),
+    ];
+    assert_eq!(whose, expected);
+}
+
+#[test]
+fn events_that_say_nothing_to_this_version_take_no_place_of_the_50() {
+    let known = (1..=50).map(|number| event(number, json!({})));
+    let other = (51..=90).map(|number| event(number, json!({"decision": "barter"})));
+    let rows: Vec<Value> = known.chain(other).collect();
+    let mut phone = Phone::with(&limit());
+    phone.ends(0, EVENTS, answer(&json!({"rows": rows, "through": "c90"})));
+    assert_eq!(numbers(&phone).len(), 50);
+}
+
+#[test]
+fn each_computer_keeps_its_own_events() {
+    let mut phone = Phone::front(2);
+    phone.says(0, &with(limit(), json!({"synced_at_ms": 10})));
+    phone.ends(0, EVENTS, page(1..=2, 2));
+    phone.says(1, &with(limit(), json!({"synced_at_ms": 20})));
+    assert!(numbers(&phone).is_empty());
+    phone.ends(1, EVENTS, page(7..=8, 8));
+    assert_eq!(numbers(&phone), [8, 7]);
+    phone.says_anew(0, &with(limit(), json!({"synced_at_ms": 30})));
+    assert_eq!(numbers(&phone), [2, 1]);
+    assert_eq!(
+        phone.asked(0, EVENTS).unwrap().params,
+        json!({"after": "c2"})
+    );
+}
+
+#[test]
+fn without_any_limit_there_is_nothing_to_have_reached() {
+    let mut phone = Phone::with(&status(Some(1), 1, 1));
+    phone.ends(0, EVENTS, page(1..=2, 2));
+    assert!(phone.rows(Section::Reached).is_empty());
+}

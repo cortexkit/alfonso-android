@@ -1,0 +1,26 @@
+sheet “Summarize history”  14,395 332x327
+heading “Summarize history  Context and Memory Manager”  30,409 300x42
+    30,409 300x42 in 2 lines Summarize history  Context and Memory Manager
+field “Keep the newest N messages, 20”, can't be pressed  244,460 86x48
+    244,460 64x21 20
+text “Waiting for an account to be signed in again., 340 of 1199”, is said when it changes  30,514 300x64
+    68,525 172x42 in 2 lines Waiting for an account to be signed in again.
+    248,537 70x18 340 of 1199
+text “To summarize, 1,199 messages”  30,590 143x39
+    30,590 82x18 To summarize
+    30,608 110.7x21 1,199 messages
+text “Whole history, about 1.2M tokens”  187,590 143x39
+    187,590 78x18 Whole history
+    187,608 125x21 about 1.2M tokens
+text “Stay as they are, 20 messages”  30,639 143x39
+    30,639 91.3x18 Stay as they are
+    30,657 89.7x21 20 messages
+text “Summarizer, Ready”  187,639 143x39
+    187,639 69.7x18 Summarizer
+    187,657 41.7x21 Ready
+text “Closing this doesn’t stop it.”  174,690 156x18
+    174,690 156x18 Closing this doesn’t stop it.
+button “Juniper”  24,746 44x44
+text “Summarize history”  94,759.7 5.3x16.3
+    94,759.7 5.3x16.3 /
+button “Remove command”  238.3,760.3 15x15

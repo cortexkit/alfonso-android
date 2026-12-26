@@ -1,0 +1,17 @@
+sheet “Juniper’s next plan”  0,340 360x480
+heading “Juniper’s next plan”  22,366 160x25
+    22,366 160x25 Juniper’s next plan
+text “This runner can’t wait for a context reduction. Juniper will use the new plan with the next message.”  22,407 316x60
+    22,407 316x60 in 3 lines This runner can’t wait for a context reduction. Juniper will use the new plan with the next message.
+text “What changes”  22,477 121.3x25
+    22,477 121.3x25 What changes
+text “Internal plan details changed.”  16,512 328x50
+    32,526.7 213.7x21 Internal plan details changed.
+heading “What Juniper sees now, WHAT JUNIPER SEES NOW”  22,590 182.3x18
+    22,590 182.3x18 WHAT JUNIPER SEES NOW
+text “Claude Opus 5.6”  16,616 328x50
+    32,630.7 118.7x21 Claude Opus 5.6
+text “Applying now can rebuild the prompt cache and cost more. Waiting lets Juniper reuse the cache.”  22,678 316x36
+    22,678 316x36 in 2 lines Applying now can rebuild the prompt cache and cost more. Waiting lets Juniper reuse the cache.
+button “Apply with next message”  16,724 328x52
+    90.3,739.7 179.7x21 Apply with next message

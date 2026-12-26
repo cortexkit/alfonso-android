@@ -1,0 +1,32 @@
+heading “handout.md, home-pc · 637 bytes”  50,43.3 117x37.7
+    50,43.3 92.3x19.7 handout.md
+    50,63 117x18 home-pc · 637 bytes
+button “Share”  252,40 44x44
+button “Close”  302,40 44x44
+text “Now”  29,107 26.7x18
+    29,107 26.7x18 Now
+button “Your notes · 13:20”  76.7,101 136.7x30
+    89.7,106.3 110.7x19.3 Your notes · 13:20
+button “Your notes · 22 Dec”  221.3,101 138.7x30
+    234.3,106.3 121x19.3 Your notes · 22 Dec
+button “Note 1”  16,170 19x19
+    23.3,171.7 4.3x16 1
+button “Note 12”, New  75,170 19x19
+    79.3,171.7 10.3x16 12
+button “Comment, Lines 8–10, Is the rail on the right side?, The rail is on the harbour side, Open · 1 new answer”  16,203 328x113
+    38.7,219.7 6x16 3
+    63,217 58.7x18 Comment
+    268.3,217 60.7x18 Lines 8–10
+    63,236 191x23 Is the rail on the right side?
+    63,261 182.7x20 The rail is on the harbour side
+    63,284 119.3x18 Open · 1 new answer
+button “Suggest change, The stone lookout, Not sent”  16,325 328x89
+    38.3,341.7 6.3x16 4
+    63,339 94.3x18 Suggest change
+    63,359 111.7x20 The stone lookout
+    63,382 49.7x18 Not sent
+button “Notes, 1 note not sent · 3 open, It wasn’t sent. Try again.”  14,690 186.3x96
+    59,699 129.3x42 in 2 lines 1 note not sent · 3 open
+    59,741 129.3x36 in 2 lines It wasn’t sent. Try again.
+button “Send to Juniper”  210.3,721 125.7x34
+    223.3,730 99.7x16.3 Send to Juniper

@@ -1,0 +1,32 @@
+button “Back”  14,38 44x44
+heading “Answered request”  110.3,50 139x19.7
+    110.3,50 139x19.7 Answered request
+text “Use “printer-key” for harbour-print.example”  20,98 320x50
+    20,98 320x50 in 2 lines Use “printer-key” for harbour-print.example
+text “Juniper asked, on studio”  61,162 151x20
+    61,162 151x20 Juniper asked, on studio
+text “Secret, printer-key”  16,202 328x50
+    32,217.7 39.7x20 Secret
+    248,216.3 80x21 printer-key
+text “Sent only to, harbour-print.example”  16,252 328x50
+    32,267.7 73x20 Sent only to
+    165.3,266.3 162.7x21 harbour-print.example
+text “What for, “Order 200 prints of the handout.””  16,302 328x66
+    32,315.3 53.3x20 What for
+    97.3,314 230.7x42 in 2 lines “Order 200 prints of the handout.”
+heading “Your answer, YOUR ANSWER”  22,396 103x18
+    22,396 103x18 YOUR ANSWER
+text “Answer, Always allowed”  16,422 328x50
+    32,437.7 46.7x20 Answer
+    216.7,436.3 111.3x21 Always allowed
+text “When, December 23, 2026 at 1:47:09 PM”  16,472 328x50
+    32,487.7 35x20 When
+    80,486.3 248x21 December 23, 2026 at 1:47:09 PM
+text “From, Alfonso on studio”  16,522 328x50
+    32,537.7 32.7x20 From
+    201,536.3 127x21 Alfonso on studio
+text “Verify it’s you, Confirmed”  16,572 328x50
+    32,587.7 82x20 Verify it’s you
+    252.3,586.3 75.7x21 Confirmed
+button “Juniper’s permissions”  16,634 328x52
+    100.7,649.7 158.7x21 Juniper’s permissions

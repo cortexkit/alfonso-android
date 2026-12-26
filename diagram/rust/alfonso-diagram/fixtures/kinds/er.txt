@@ -1,0 +1,47 @@
+210.2 x 303
+shape drawn ff858689 1.5 Round Round open 105.1,37.5 105.1,63.5
+shape drawn ff858689 1.5 Round Round open 105.1,85.5 105.1,111.5
+shape drawn ff858689 1.5 Round Round open 105.1,99.5 98.6,111.5
+shape drawn ff858689 1.5 Round Round open 105.1,99.5 111.6,111.5
+shape filled fff0f1f4 closed 109.1,91.5 109.07,90.98 (48 points within [101.1, 87.5, 109.1, 95.5])
+shape drawn ff858689 1.5 Round Round closed 109.1,91.5 109.07,90.98 (48 points within [101.1, 87.5, 109.1, 95.5])
+shape drawn ff858689 1.5 Round Round open 111.1,42.5 99.1,42.5
+shape drawn ff858689 1.5 Round Round open 111.1,47.5 99.1,47.5
+shape filled ffeaecee closed 121.1,64.5 89.1,64.5 (28 points within [85.1, 64.5, 125.1, 84.5])
+shape drawn ff858689 1.5 Plain Round open 105.1,191.5 105.1,194.5
+shape drawn ff858689 1.5 Plain Round open 105.1,197.5 105.1,200.5
+shape drawn ff858689 1.5 Plain Round open 105.1,203.5 105.1,206.5
+shape drawn ff858689 1.5 Plain Round open 105.1,209.5 105.1,212.5
+shape drawn ff858689 1.5 Plain Round open 105.1,215.5 105.1,217.5
+shape drawn ff858689 1.5 Plain Round open 105.1,239.5 105.1,242.5
+shape drawn ff858689 1.5 Plain Round open 105.1,245.5 105.1,248.5
+shape drawn ff858689 1.5 Plain Round open 105.1,251.5 105.1,254.5
+shape drawn ff858689 1.5 Plain Round open 105.1,257.5 105.1,260.5
+shape drawn ff858689 1.5 Plain Round open 105.1,263.5 105.1,265.5
+shape drawn ff858689 1.5 Round Round open 105.1,253.5 98.6,265.5
+shape drawn ff858689 1.5 Round Round open 105.1,253.5 111.6,265.5
+shape drawn ff858689 1.5 Round Round open 99.1,249.5 111.1,249.5
+shape drawn ff858689 1.5 Round Round open 105.1,203.5 111.6,191.5
+shape drawn ff858689 1.5 Round Round open 105.1,203.5 98.6,191.5
+shape drawn ff858689 1.5 Round Round open 111.1,207.5 99.1,207.5
+shape filled ffeaecee closed 138.2,218.5 72,218.5 (28 points within [68.0, 218.5, 142.2, 238.5])
+shape filled ffffffff closed 146.15,1.5 64.05,1.5 (28 points within [60.05, 1.5, 150.15, 37.5])
+shape drawn ffc9cbcd 1 Round Round closed 146.15,1.5 64.05,1.5 (28 points within [60.05, 1.5, 150.15, 37.5])
+shape filled ffffffff closed 204.7,111.5 5.5,111.5 (28 points within [1.5, 111.5, 208.7, 191.5])
+shape drawn ffc9cbcd 1 Round Round closed 204.7,111.5 5.5,111.5 (28 points within [1.5, 111.5, 208.7, 191.5])
+shape drawn ffd6d6d7 1 Round Round open 1.5,139.5 208.7,139.5
+shape filled 091a1c1f closed 2,165.5 208.2,165.5 208.2,191.5 2,191.5
+shape drawn ff89898b 0.5 Round Round open 1.5,165.5 208.7,165.5
+shape filled ffffffff closed 146.1,265.5 64.1,265.5 (28 points within [60.1, 265.5, 150.1, 301.5])
+shape drawn ffc9cbcd 1 Round Round closed 146.1,265.5 64.1,265.5 (28 points within [60.1, 265.5, 150.1, 301.5])
+text 90.1,78.64 x1 db1a1c1f [0 12 400 "holds"]
+text 73,232.64 x1 db1a1c1f [0 12 400 "is sailed by"]
+text 74.04626,19.99 x1 ff1a1c1f [0 13 600 "HARBOUR"]
+text 87.355,129.99 x1 ff1a1c1f [0 13 600 "BOAT"]
+text 11.5,156.64 x1 ff1a1c1f [0 12 400 "string"]
+text 62.1,156.64 x1 ff1a1c1f [0 12 400 "name"]
+text 115.7,156.64 x1 ff606369 [0 12 400 "PK"]
+text 151.3,156.64 x1 ff606369 [0 12 400 "its name"]
+text 11.5,182.64 x1 ff1a1c1f [0 12 400 "int"]
+text 62.1,182.64 x1 ff1a1c1f [0 12 400 "length"]
+text 78.482506,283.98 x1 ff1a1c1f [0 13 600 "SAILOR"]

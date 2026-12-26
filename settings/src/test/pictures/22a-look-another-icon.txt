@@ -1,0 +1,51 @@
+button “Back”  14,38 44x44
+heading “Look & Feel”  134.7,50 90.3x19.7
+    134.7,50 90.3x19.7 Look & Feel
+heading “Appearance, APPEARANCE”  22,108 93.3x18
+    22,108 93.3x18 APPEARANCE
+one of several “System”, not chosen  16,134 328x50
+    64,148.7 54.3x21 System
+one of several “Light”, not chosen  16,184 328x50
+    64,198.7 36.3x21 Light
+one of several “Dark”, chosen  16,234 328x50
+    64,248.7 33.7x21 Dark
+text “Haptics, Taps when you send, confirm or hold.”  32,296 214.7x63
+    32,308 55.3x21 Haptics
+    32,329 214.7x18 Taps when you send, confirm or hold.
+switch “Haptics”, on  281,313.7 46x27
+heading “App icon, APP ICON”  22,387 67.7x18
+    22,387 67.7x18 APP ICON
+one of several “Cream”, not chosen  32,427 74x95
+    50,498 38x18 Cream
+one of several “Sand”, not chosen  106,427 74x95
+    128.3,498 29.3x18 Sand
+one of several “Butter”, not chosen  180,427 74x95
+    199.3,498 35.3x18 Butter
+one of several “Yellow”, not chosen  254,427 74x95
+    272.3,498 37.3x18 Yellow
+one of several “Peach”, not chosen  32,522 74x95
+    51,593 36x18 Peach
+one of several “Coral”, not chosen  106,522 74x95
+    128,593 30x18 Coral
+one of several “Pink”, not chosen  180,522 74x95
+    204.3,593 25.3x18 Pink
+one of several “Lilac”, not chosen  254,522 74x95
+    277.7,593 26.7x18 Lilac
+one of several “Sky”, not chosen  32,617 74x95
+    59,688 20.3x18 Sky
+one of several “Mint”, not chosen  106,617 74x95
+    130,688 26x18 Mint
+one of several “Lime”, not chosen  180,617 74x95
+    203,688 28.3x18 Lime
+one of several “Grey”, not chosen  254,617 74x95
+    278,688 26.3x18 Grey
+one of several “Sunrise”, not chosen  32,712 74x95
+    47.3,783 43.3x18 Sunrise
+one of several “Dawn”, not chosen  106,712 74x95
+    126.7,783 32.7x18 Dawn
+one of several “Lagoon”, chosen  180,712 74x95
+    195.3,783 43.3x18 Lagoon
+one of several “Night”, not chosen  254,712 74x95
+    275.7,783 31x18 Night
+one of several “Black”, not chosen  32,807 74x13
+one of several “Plum”, not chosen  106,807 74x13

@@ -1,0 +1,8 @@
+heading “Pairing stopped”  22,68 170.3x30
+    22,68 170.3x30 Pairing stopped
+text “Alfonso isn’t allowed to connect to devices on your network. Allow it in Android’s settings and scan again.”  22,112 316x69
+    22,112 316x69 in 3 lines Alfonso isn’t allowed to connect to devices on your network. Allow it in Android’s settings and scan again.
+button “Open settings”  16,666 328x52
+    130,681.7 100x21 Open settings
+button “Not now”  16,728 328x52
+    150.3,743.7 59.3x21 Not now

@@ -1,0 +1,41 @@
+button “Menu”  14,30 44x44
+button “Filter”  262,30 44x44
+text “Juniper”  132.3,42.7 55x19
+    132.3,42.7 55x19 Juniper
+text “Working, Harbour walk · studio”  0,84 320x70
+    104,92 53x19.3 Working
+    89,114.3 123.7x18 Harbour walk · studio
+tab “Work 2”, chosen  16,160 78.3x36
+    33.3,170 44x16.3 Work 2
+tab “Asks 1”, not chosen  94.3,160 77x36
+    111.7,170 42.7x16.3 Asks 1
+tab “Timeline”, not chosen  171.3,160 89.3x36
+    188.7,170 55x16.3 Timeline
+tab “Shells”, not chosen  260.7,160 43.3x36
+    278,170 39x16.3 Shells
+one of several “All”, chosen  16,209 48x34
+    32,216.3 16x19.3 All
+one of several “Masons 1”, not chosen  71,209 83.3x34
+    84,216.3 57.3x19.3 Masons 1
+one of several “Sidekicks 1”, not chosen  161.3,209 93.3x34
+    174.3,216.3 67.3x19.3 Sidekicks 1
+one of several “Athena”, not chosen  261.7,209 58.3x34
+    274.7,216.3 45.7x19.3 Athena
+heading “Running, RUNNING, 2”  22,266 78.3x18
+    22,266 65.7x18 RUNNING
+    93.7,266 6.7x16 2
+button “Measure the lower loop again, 12m, Opus 5.6”  16,292 288x92
+    78,304 185x42 in 2 lines Measure the lower loop again
+    93,351 23x18 12m
+    132,351 52.3x18 Opus 5.6
+button “Which signs stand at the lookout?, waits for an answer · 3m”  16,384 288x86
+    98,396 165x42 in 2 lines Which signs stand at the lookout?
+    113,440 140.3x18 waits for an answer · 3m
+heading “Today, TODAY”  22,498 46.7x18
+    22,498 46.7x18 TODAY
+button “Draw the map for the handout, Done · 38m, 9.4”  16,524 288x86
+    78,536 142.3x42 in 2 lines Draw the map for the handout
+    78,580 65.7x18 Done · 38m
+    237.3,559 16.7x16 9.4
+button “Find the tide tables of the last two years, Done · 4m”  16,610 288x30
+    98,622 165x42 in 2 lines Find the tide tables of the last two years

@@ -1,0 +1,11 @@
+heading “home-pc can’t confirm this phone”  22,68 316x60
+    22,68 316x60 in 2 lines home-pc can’t confirm this phone
+text “The phone is paired, but home-pc couldn’t confirm that this is the real Alfonso app. So you can’t use your Fonsos from here.”  22,142 316x69
+    22,142 316x69 in 3 lines The phone is paired, but home-pc couldn’t confirm that this is the real Alfonso app. So you can’t use your Fonsos from here.
+text “Why, Google has withdrawn this phone’s security key. A system update may bring a new one.”  16,227 328x81
+    32,239 31x21 Why
+    32,260 296x36 in 2 lines Google has withdrawn this phone’s security key. A system update may bring a new one.
+button “Done”  16,666 328x52
+    161.7,681.7 37x21 Done
+button “Sign out”  16,728 328x52
+    150.3,743.7 59.7x21 Sign out

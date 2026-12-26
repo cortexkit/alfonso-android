@@ -1,0 +1,22 @@
+button “Back”  14,38 44x44
+heading “Harbour walk”  118,47.7 123.7x24.3
+    118,47.7 123.7x24.3 Harbour walk
+button “Moss, The printer needs the sizes by four.”  68,88 265x54.3
+    79,73 254x69.3 in 2 lines The printer needs the sizes by four.
+button “You answered on the phone, The wider one is fine.”  68,152.3 265x169
+    80,161.3 241x67.3 in 2 lines You answered on the phone
+    80,231.7 241x80.7 in 2 lines The wider one is fine.
+text “Then I order it now.”  68,329.3 237x40.3
+    68,329.3 237x40.3 Then I order it now.
+text “Moss and Tally”  68,369.7 211x50.7
+    102,381.7 167x34.7 Moss and Tally
+text “Sending your agreement…”  68,420.3 265x85.3
+    99,432.3 224x69.3 in 2 lines Sending your agreement…
+heading “New”  0,521.7 360x47.3
+    153.3,531.7 53x35.3 New
+text “Yes, 2 km.”  206,591 127x40.3
+    206,591 127x40.3 Yes, 2 km.
+text “14:02”  285.3,641.3 60.7x32
+    285.3,641.3 60.7x32 14:02
+text “You can’t post in this room.”, is said when it changes  28,713.3 306x74.7
+    28,713.3 306x74.7 in 2 lines You can’t post in this room.

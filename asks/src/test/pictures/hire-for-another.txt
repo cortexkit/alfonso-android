@@ -1,0 +1,30 @@
+heading “Birch, studio”  16,40.7 282x39
+    64,40.7 38x21 Birch
+    83,61.7 36x18 studio
+button “Close”  300,38 44x44
+text “/Users/mila/harbour-walk/signs, Starts in”  32,88 228.3x33
+    32,80 48.3x18 Starts in
+    32,98 228.3x23 /Users/mila/harbour-walk/signs
+text “In charge of, The signs along the walk: their texts in three languages, their sizes, and the printer’s questions.”  32,133 296x87
+    32,133 69x18 In charge of
+    32,151 296x69 in 3 lines The signs along the walk: their texts in three languages, their sizes, and the printer’s questions.
+text “Persona, Sign writer, New persona, written by Birch. Saved in its workspace if you hire.”  32,260 296x75
+    32,260 48x18 Persona
+    32,278 78.3x21 Sign writer
+    32,299 296x36 in 2 lines New persona, written by Birch. Saved in its workspace if you hire.
+button “persona-sign-writer.md”  32,335 296x48
+    59,348.7 170.3x21 persona-sign-writer.md
+text “Made of, 2 changes from the persona’s defaults, Code search: off, Web search: on”  32,383 275.7x75
+    32,383 48x18 Made of
+    32,401 275.7x21 2 changes from the persona’s defaults
+    32,422 95x18 Code search: off
+    32,440 89x18 Web search: on
+text “Runs on, Model Runner, Claude Opus 5.6”  32,498 101x57
+    32,498 47.3x18 Runs on
+    32,516 101x21 Model Runner
+    32,537 95x18 Claude Opus 5.6
+text “Birch’s reason”  32,595 80x18
+    32,595 80x18 Birch’s reason
+text “The signs need three languages and a printer who asks every day. That takes the time I need for the handout.”  32,613 296x69
+text “Birch asked Ada, not you. Ada answers it.”  30,746 254.7x20
+    30,746 254.7x20 Birch asked Ada, not you. Ada answers it.

@@ -1,0 +1,24 @@
+sheet “harbour-walk #14”  0,64 360x756
+heading “harbour-walk #14”  22,100 270x42.3
+    22,100 270x42.3 harbour-walk #14
+button “Close”  302,92 44x44
+text “github-watch_1d40e2f9a7b3”  22,150.3 316x74.7
+    22,150.3 316x74.7 in 2 lines github-watch_1d40e2f9a7b3
+text “Waiting for key access”  22,233 277.3x35.3
+    38,233 261.3x35.3 Waiting for key access
+text “Wakes Juniper when somebody comments on the pull request or its checks end.”  22,276.3 316x149.3
+    22,276.3 316x149.3 in 4 lines Wakes Juniper when somebody comments on the pull request or its checks end.
+heading “Key needed”  58,451.7 131.3x34.7
+    58,451.7 131.3x34.7 Key needed
+text “Key for “tide-tables””  58,491.3 254.3x37
+    58,491.3 254.3x37 Key for “tide-tables”
+text “harbour-tides”  58,533.3 190.7x37.3
+    58,533.3 190.7x37.3 harbour-tides
+text “It can be added until 4:06 PM.”  58,575.7 272x74.7
+    58,575.7 272x74.7 in 2 lines It can be added until 4:06 PM.
+button “Add key…, Key for “tide-tables”, Add key…”  58,658 137.3x42.3
+    71,664 111.3x30.3 Add key…
+text “Key for “openai””  58,708.3 202.7x37
+    58,708.3 202.7x37 Key for “openai”
+text “work-key”  58,750.3 117.3x35.7
+    58,750.3 117.3x37.3 work-key

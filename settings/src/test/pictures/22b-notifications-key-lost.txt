@@ -1,0 +1,18 @@
+button “Back”  14,38 44x44
+heading “Notifications”  130.7,50 98.7x19.7
+    130.7,50 98.7x19.7 Notifications
+text “Alerts can’t reach this phone. Sign in again to repair it.”  30,104 300x40
+    30,104 300x40 in 2 lines Alerts can’t reach this phone. Sign in again to repair it.
+button “Sign in again”  30,156 107.7x34
+    43,165 81.7x16.3 Sign in again
+button “Asks, On”  16,221 328x50
+    66,235.7 36x21 Asks
+    285.7,236.7 17.3x19 On
+button “Approvals, On”  16,271 328x50
+    66,285.7 72.3x21 Approvals
+    285.7,286.7 17.3x19 On
+button “Notices, Off”  16,321 328x50
+    66,335.7 55.3x21 Notices
+    283.3,336.7 19.7x19 Off
+text “Questions, approvals and finished work arrive as notifications. They are sealed, so only this phone can read them.”  24,383 312x54
+    24,383 312x54 in 3 lines Questions, approvals and finished work arrive as notifications. They are sealed, so only this phone can read them.

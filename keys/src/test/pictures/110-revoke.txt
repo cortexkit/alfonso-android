@@ -1,0 +1,15 @@
+sheet “Revoke access to printer-api?”  0,481 360x339
+heading “Revoke access to printer-api?”  22,507 253x25
+    22,507 253x25 Revoke access to printer-api?
+text “Juniper and its workers will have to ask again.”  22,548 283.7x20
+    22,548 283.7x20 Juniper and its workers will have to ask again.
+text “This ends it on studio.”  22,574 136.7x20
+    22,574 136.7x20 This ends it on studio.
+text “It still counts on studio until studio has heard of it.”  22,600 309.3x20
+    22,600 309.3x20 It still counts on studio until studio has heard of it.
+text “2 versions of this permission end together.”  22,626 263.7x20
+    22,626 263.7x20 2 versions of this permission end together.
+button “Revoke”  16,662 328x52
+    153.7,677.7 53x21 Revoke
+button “Cancel”  16,724 328x52
+    155.3,739.7 49.3x21 Cancel

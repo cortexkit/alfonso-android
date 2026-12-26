@@ -1,0 +1,354 @@
+package io.cortexkit.alfonso.approvals
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
+import io.cortexkit.alfonso.bridge.Face
+import io.cortexkit.alfonso.bridge.OnApproval
+import io.cortexkit.alfonso.bridge.approval.Allow
+import io.cortexkit.alfonso.bridge.approval.AtVault
+import io.cortexkit.alfonso.bridge.approval.By
+import io.cortexkit.alfonso.bridge.approval.CardText
+import io.cortexkit.alfonso.bridge.approval.Ending
+import io.cortexkit.alfonso.bridge.approval.Gone
+import io.cortexkit.alfonso.bridge.approval.Line
+import io.cortexkit.alfonso.bridge.approval.NoYes
+import io.cortexkit.alfonso.bridge.approval.NotHere
+import io.cortexkit.alfonso.bridge.approval.OpenedText
+import io.cortexkit.alfonso.bridge.approval.Outcome
+import io.cortexkit.alfonso.bridge.approval.Page
+import io.cortexkit.alfonso.bridge.approval.Pale
+import io.cortexkit.alfonso.bridge.approval.ProgramsAre
+import io.cortexkit.alfonso.bridge.approval.RowsId
+import io.cortexkit.alfonso.bridge.approval.State
+import io.cortexkit.alfonso.bridge.approval.Tap
+import io.cortexkit.alfonso.bridge.approval.TextId
+import io.cortexkit.alfonso.bridge.approval.TextIs
+import io.cortexkit.alfonso.bridge.approval.TicksAllow
+import io.cortexkit.alfonso.bridge.approval.Version
+import io.cortexkit.alfonso.bridge.signed.PermissionLine
+import io.cortexkit.alfonso.ui.checks.Display
+import io.cortexkit.alfonso.words.Means
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+@OptIn(androidx.compose.ui.test.ExperimentalTestApi::class)
+class ApprovalTest : AllowingTest() {
+    private val faces = { id: String -> Face("$id.png", null).takeIf { id != "agent_ember" } }
+
+    @androidx.compose.runtime.Composable
+    private fun Shown(page: Page, text: OpenedText? = null, does: (OnApproval) -> Unit = {}, goes: (ToApproval) -> Unit = {}) =
+        ApprovalScreen(page, text, juniperFace, Means.Fingerprint, faces, does, goes)
+
+    private fun looks(name: String, page: Page, text: OpenedText? = null, on: List<Display> = listOf(Display.Light)) = looks(name, on) { Shown(page, text) }
+
+    private fun androidx.compose.ui.test.AndroidComposeUiTest<androidx.activity.ComponentActivity>.toTheEnd() = repeat(3) {
+        onRoot().performTouchInput { swipeUp(startY = height * 0.55f, endY = height * 0.15f) }
+        waitForIdle()
+    }
+
+    // ---- Pictures ----
+
+    @Test fun `a mail`() = looks("80-mail", mailUnread, mailText, Display.all)
+    @Test fun `mail at its end`() = looks("81-mail-read", before = { toTheEnd() }) { Shown(mailRead, mailText) }
+    @Test fun `mail opening`() = looks("82-mail-opening", mail(TextIs.Opening))
+    @Test fun `mail failed`() = looks("83-mail-failed", mail(TextIs.Failed))
+    @Test fun `mail with a sign that nobody sees`() = looks("mail-trick", mailRead, trickText)
+    @Test fun `a command outside`() = looks("84-escape", escape(), on = listOf(Display.Light, Display.Large, Display.Small))
+    @Test fun `escape after the first tap`() = looks("85-escape-armed", before = { toTheEnd() }) { Shown(escape(isTicked = true, isArmed = true)) }
+    @Test fun `escape with programs that nobody sees`() = looks("escape-hidden", listOf(Display.Long)) { Shown(escape(are = ProgramsAre.NotVisible)) }
+    @Test fun `an everyday yes`() = looks("196-site", site)
+    @Test fun `mail for good`() = looks("197-mail-for-good", mailForGood)
+    @Test fun `fonsos to tick`() = looks("198-ticks", pickingRows(wasRead = true), on = listOf(Display.Light, Display.Large))
+    @Test fun `ticks before their end`() = looks("ticks-to-the-end", pickingRows(wasRead = false))
+    @Test fun `the last finger`() = looks("then-a-tap", mailForGood.copy(options = mailForGood.options.map { if (it.id == "anna") it.copy(thenATapIsEnough = true) else it }))
+    @Test fun `many rows on their sheet`() = looks("many-rows-sheet", before = { onNodeWithText("Install").performTouchInput { click() } }) { Shown(manyRows(wasRead = false)) }
+    @Test fun `ticks being read`() = looks("ticks-reading", picking(TicksAllow.Reading))
+    @Test fun `ticks not read`() = looks("ticks-not-read", picking(TicksAllow.NotRead))
+    @Test fun `nobody ticked`() = looks("ticks-none", picking(null, emptyList(), isReady = false))
+    @Test fun `many rows`() = looks("many-rows", manyRows(wasRead = false))
+    @Test fun `one secret`() = looks("12-secret", secret())
+    @Test fun `several secrets`() = looks("24-secrets", secrets(), on = Display.all)
+    @Test fun `one left out for long`() = looks("25-secrets-long", secrets(on = 1, length = "permanent"))
+    @Test fun `a command as administrator`() = looks("26-sudo", sudo())
+    @Test fun `sudo at the vault`() = looks("27-asking-vault", sudo(State.AtTheVault(AtVault.Asking)))
+    @Test fun `sudo lost`() = looks("28-vault-unsure", sudo(State.AtTheVault(AtVault.Unsure)))
+    @Test fun `sudo allowed and not heard`() = looks("vault-not-heard", sudo(State.AtTheVault(AtVault.NotHeard)))
+    @Test fun `a login elsewhere`() = looks("ssh", ssh())
+    @Test fun `a permission`() = looks("permission", grant)
+    @Test fun `an automation`() = looks("flow", listOf(Display.Long)) { Shown(flow) }
+    @Test fun `access to the vault`() = looks("vault-access", access)
+    @Test fun `changed settings`() = looks("214-settings", settings())
+    @Test fun `settings and one more`() = looks("215-settings-more", settings(Line.Replaced))
+    @Test fun `something newer`() = looks("31-newer", newer)
+
+    @Test fun `no screen lock`() = looks("no-lock", sudo().let { it.copy(signed = it.signed!!.copy(yes = null, noYes = NoYes.NotHere(NotHere.NoScreenLock))) })
+    @Test fun `a word at the vault first`() =
+        looks("vault-word", sudo().let { it.copy(signed = it.signed!!.copy(yes = null, noYes = NoYes.NotHere(NotHere.VaultWantsAWord("5f1c 22aa 90be")))) })
+    @Test fun `choices that can't be given`() = looks("pale", mailForGood.copy(options = mailForGood.options.map { if (it.signs == null) it else it.copy(pale = Pale.ComputerTooOld, isReady = false) }))
+    @Test fun `just now`() = looks("line-changed", site2.copy(line = Line.Changed))
+    @Test fun checking() = looks("checking", site2.copy(state = State.Checking("once"), options = emptyList()))
+    @Test fun sending() = looks("sending", site2.copy(state = State.Sending("once")))
+    @Test fun lost() = looks("not-known", site2.copy(state = State.NotKnown, options = emptyList()))
+    @Test fun allowed() = looks("allowed", ended(Ending.Allowed(CardText("Open it once")), outcome = Outcome.Done))
+    @Test fun `allowed for good`() =
+        looks("allowed-for-good", ended(Ending.Allowed(null), outcome = null, lasting = listOf(PermissionLine("Juniper may read pages on tides.example.", emptyList()))))
+    @Test fun declined() = looks("declined-elsewhere", ended(Ending.Declined(null), By.AnotherDevice))
+    @Test fun expired() = looks("expired", ended(Ending.Expired, By.Nobody, newer = "el_2"))
+    @Test fun away() = looks("away", page(null, "studio", null, state = State.Away))
+    @Test fun gone() = looks("gone", page(null, "studio", null, state = State.Gone(Gone.NotThere)))
+    @Test fun looking() = looks("looking", page(null, "studio", null, state = State.Looking))
+
+    // ---- What a press does ----
+
+    @Test
+    fun `an answer names the page that was seen`() {
+        val heard = ArrayList<OnApproval>()
+        screen({ Shown(site, does = { heard += it }) }) {
+            onNodeWithText("Open it once").performTouchInput { click() }
+            onNodeWithText("Always allow").performTouchInput { click() }
+            onNodeWithText("Not now").performTouchInput { click() }
+            assertEquals(listOf("once", "always", "no").map { OnApproval.Tap(Tap(site.version, site.choices, it)) }, heard)
+        }
+    }
+
+    @Test
+    fun `a page that changes under the finger gets the answer to the one before`() {
+        val heard = ArrayList<OnApproval>()
+        var page by mutableStateOf(site2)
+        screen({ Shown(page, does = { heard += it }) }) {
+            onNodeWithText("Open it once").performTouchInput { down(center) }
+            page = site2.copy(version = Version(2), line = Line.Changed)
+            waitForIdle()
+            onNodeWithText("Open it once").performTouchInput { up() }
+            // The core throws it away, because it names the version that isn't there any more.
+            assertEquals(listOf<OnApproval>(OnApproval.Tap(Tap(Version(1), site.choices, "once"))), heard)
+        }
+    }
+
+    @Test
+    fun `an answer that is on its way can't be given again, and there's no other`() {
+        val heard = ArrayList<OnApproval>()
+        var page by mutableStateOf(site2)
+        screen({ Shown(page, does = { heard += it }) }) {
+            onNodeWithText("Open it once").performTouchInput { down(center) }
+            page = site2.copy(state = State.Sending("once"))
+            waitForIdle()
+            onNodeWithText("Open it once").assertDoesNotExist()
+            onNodeWithText("Not now").assertDoesNotExist()
+            assertEquals(emptyList<OnApproval>(), heard)
+        }
+    }
+
+    @Test
+    fun `the end of a text is said once, when it was in sight, and only then the yes is there`() {
+        val heard = ArrayList<OnApproval>()
+        var page by mutableStateOf(mailUnread)
+        for (display in listOf(Display.Light, Display.Large)) {
+            heard.clear()
+            page = mailUnread
+            screen({ Shown(page, mailText, { heard += it }) }, display) {
+                draw()
+                assertEquals("$display", emptyList<OnApproval>(), heard)
+                onNodeWithText("Send it").assertDoesNotExist()
+                var presses = 0
+                while (heard.isEmpty() && presses < 20) {
+                    onNodeWithText("Scroll down to allow").performTouchInput { click() }
+                    mainClock.advanceTimeBy(1_000)
+                    draw()
+                    presses++
+                }
+                assertEquals("$display", listOf<OnApproval>(OnApproval.TextWasRead(TextId(7))), heard)
+                if (display == Display.Large) assertEquals("a large text needs more than one screen", true, presses > 2)
+                page = mailRead
+                waitForIdle()
+                draw()
+                onNodeWithText("Send it", substring = true).performTouchInput { click() }
+                assertEquals(OnApproval.Tap(Tap(page.version, page.choices, "send")), heard.last())
+                assertEquals(2, heard.size)
+            }
+        }
+    }
+
+    @Test
+    fun `a text that couldn't be opened leaves the no, and another try`() {
+        val heard = ArrayList<OnApproval>()
+        screen({ Shown(mail(TextIs.Failed), does = { heard += it }) }) {
+            onNodeWithText("Try again").performTouchInput { click() }
+            onNodeWithText("Don’t send").performTouchInput { click() }
+            assertEquals(listOf(OnApproval.LookAgain, OnApproval.Tap(Tap(mailRead.version, mailRead.choices, "no"))), heard)
+        }
+    }
+
+    @Test
+    fun `ticks, switches, lengths and worktrees say which one`() {
+        val heard = ArrayList<OnApproval>()
+        screen({ Shown(picking(twoMayUseNotion), does = { heard += it }) }) {
+            onNodeWithText("Ember").performTouchInput { click() }
+            onNodeWithText("Wren").performTouchInput { click() }
+            assertEquals(listOf<OnApproval>(OnApproval.Pick(Version(1), "fonsos", "agent_ember", true), OnApproval.Pick(Version(1), "fonsos", "agent_wren", false)), heard)
+        }
+        heard.clear()
+        screen({ Shown(secrets(), does = { heard += it }) }) {
+            onNodeWithContentDescription("tide-table").performTouchInput { click() }
+            onNodeWithText("For a day").performTouchInput { click() }
+            onNodeWithText("Allow both with your fingerprint").performTouchInput { click() }
+            onNodeWithText("Decline").performTouchInput { click() }
+            assertEquals(
+                listOf(
+                    OnApproval.Switch(Version(1), "r2", false), OnApproval.Length(Version(1), "day"), OnApproval.Allow(Allow(Version(1), "once", listOf("r1", "r2"))),
+                    OnApproval.Tap(Tap(Version(1), secrets().choices, "decline")),
+                ), heard,
+            )
+        }
+        heard.clear()
+        screen({ Shown(escape(), does = { heard += it }) }, Display.Long) {
+            onNodeWithText("Also in this project’s other worktrees").performTouchInput { click() }
+            onNodeWithText("Always allow these programs for this project").performTouchInput { click() }
+            assertEquals(listOf(OnApproval.Worktrees(Version(1), true), OnApproval.Tap(Tap(Version(1), escape().choices, "always"))), heard)
+        }
+    }
+
+    @Test
+    fun `what ticks allow is said to be read when its last line was in sight, and again when it's something else`() {
+        val heard = ArrayList<OnApproval>()
+        var page by mutableStateOf(pickingRows(wasRead = false))
+        screen({ Shown(page, does = { heard += it }) }) {
+            draw()
+            assertEquals(emptyList<OnApproval>(), heard)
+            onNodeWithText("Install").assertDoesNotExist()
+            onNodeWithText("Scroll down to allow").performTouchInput { click() }
+            mainClock.advanceTimeBy(1_000)
+            draw()
+            assertEquals(listOf<OnApproval>(OnApproval.RowsWereRead(RowsId(4))), heard)
+            page = pickingRows(wasRead = false, id = 9)
+            waitForIdle()
+            draw()
+            assertEquals("it's in sight already", OnApproval.RowsWereRead(RowsId(9)), heard.last())
+            assertEquals(2, heard.size)
+        }
+        heard.clear()
+        screen({ Shown(pickingRows(wasRead = false), does = { heard += it }) }, Display.Long) {
+            draw()
+            assertEquals("also when all of it is in sight at once", listOf<OnApproval>(OnApproval.RowsWereRead(RowsId(4))), heard)
+        }
+    }
+
+    @Test
+    fun `with more rows than fit the yes opens a sheet, and waits there until the last one was seen`() {
+        val heard = ArrayList<OnApproval>()
+        var page by mutableStateOf(manyRows(wasRead = false))
+        screen({ Shown(page, does = { heard += it }) }) {
+            onNodeWithText("Install").performTouchInput { click() }
+            mainClock.advanceTimeBy(1_000)
+            draw()
+            assertEquals("nothing was allowed", emptyList<OnApproval>(), heard)
+            var presses = 0
+            while (heard.isEmpty() && presses < 20) {
+                onNodeWithText("Scroll down to allow").performTouchInput { click() }
+                mainClock.advanceTimeBy(1_000)
+                draw()
+                presses++
+            }
+            assertEquals(listOf<OnApproval>(OnApproval.RowsWereRead(RowsId(5))), heard)
+            page = manyRows(wasRead = true)
+            waitForIdle()
+            onNodeWithText("Scroll down to allow").assertDoesNotExist()
+            // The one on the page lies below the sheet and can't be reached.
+            onNodeWithText("Install").performTouchInput { click() }
+            assertEquals(OnApproval.Tap(Tap(page.version, page.choices, "install")), heard.last())
+        }
+    }
+
+    @Test
+    fun `the exact values of settings are one press away`() {
+        screen({ Shown(settings()) }) {
+            onNodeWithText("/clock/interval_minutes").assertDoesNotExist()
+            onNodeWithText("Exact values").performTouchInput { click() }
+            waitForIdle()
+            onNodeWithContentDescription("/clock/interval_minutes").assertExists()
+        }
+    }
+
+    @Test
+    fun `whoever chooses that it lasts sees what that means`() {
+        var page by mutableStateOf(secrets(on = 1))
+        screen({ Shown(page) }, Display.Small) {
+            onNodeWithText("Lasts until you revoke it").assertDoesNotExist()
+            page = secrets(on = 1, length = "permanent")
+            waitForIdle()
+            mainClock.advanceTimeBy(1_000)
+            waitForIdle()
+            onNodeWithText("Lasts until you revoke it").assertIsDisplayed()
+        }
+    }
+
+    @Test
+    fun `a choice that can't be given does nothing, and the others work`() {
+        val heard = ArrayList<OnApproval>()
+        val page = mailForGood.copy(options = mailForGood.options.map { if (it.id != "anna") it else it.copy(pale = Pale.ComputerTooOld, isReady = false) })
+        screen({ Shown(page, does = { heard += it }) }) {
+            onNodeWithText("anna@harbour-print.example.", substring = true).assertIsNotEnabled().performTouchInput { click() }
+            assertEquals(emptyList<OnApproval>(), heard)
+            onNodeWithText("Send it once").performTouchInput { click() }
+            assertEquals(1, heard.size)
+        }
+    }
+
+    @Test
+    fun `where it leads`() {
+        val heard = ArrayList<ToApproval>()
+        screen({ Shown(ended(Ending.Expired, By.Nobody, newer = "el_2"), goes = { heard += it }) }) {
+            onNodeWithText("Open the newer one").performTouchInput { click() }
+            onNodeWithContentDescription("Close").performTouchInput { click() }
+        }
+        screen({ Shown(ended(Ending.Allowed(null), lasting = listOf(PermissionLine("Juniper may read.", emptyList()))), goes = { heard += it }) }) {
+            onNodeWithText("Open Permissions").performTouchInput { click() }
+        }
+        screen({ Shown(sudo().let { it.copy(signed = it.signed!!.copy(yes = null, noYes = NoYes.NotHere(NotHere.NoScreenLock))) }, goes = { heard += it }) }) {
+            onNodeWithText("Open settings").performTouchInput { click() }
+        }
+        screen({ Shown(sudo().let { it.copy(signed = it.signed!!.copy(yes = null, noYes = NoYes.NotHere(NotHere.VaultWantsAWord("ab")))) }, goes = { heard += it }) }) {
+            onNodeWithText("Copy").performTouchInput { click() }
+        }
+        assertEquals(listOf(ToApproval.Newer("el_2"), ToApproval.Close, ToApproval.Permissions, ToApproval.LockSettings, ToApproval.Copy("ck callosum vault-hold clear ab")), heard)
+    }
+
+    @Test
+    fun `a yes to a text is pressed only on the page that has it`() {
+        // The text goes off the screen as soon as the core takes it back, and with it the yes.
+        var text by mutableStateOf<OpenedText?>(mailText)
+        var page by mutableStateOf(mailRead)
+        screen({ Shown(page, text) }) {
+            onNodeWithText("To: office@harbour-print.example").assertExists()
+            text = null
+            page = mail(TextIs.Opening)
+            waitForIdle()
+            onNodeWithText("To: office@harbour-print.example").assertDoesNotExist()
+            onNodeWithText("Send it").assertDoesNotExist()
+        }
+    }
+
+    @Test
+    fun `a covered touch does nothing, and no other window may lie over it`() {
+        var isOpen by mutableStateOf(true)
+        screen({ if (isOpen) Shown(mailUnread, mailText) }) {
+            fun window() = checkNotNull(activity).window
+            val secure = android.view.WindowManager.LayoutParams.FLAG_SECURE
+            assertEquals(true, window().decorView.filterTouchesWhenObscured)
+            assertEquals(secure, window().attributes.flags and secure)
+            isOpen = false
+            waitForIdle()
+            assertEquals(false, window().decorView.filterTouchesWhenObscured)
+            assertEquals(0, window().attributes.flags and secure)
+        }
+    }
+}

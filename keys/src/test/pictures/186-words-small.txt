@@ -1,0 +1,73 @@
+button “Back”  14,30 44x44
+heading “Your recovery words”  80.7,42 158.3x19.7
+    80.7,42 158.3x19.7 Your recovery words
+text “Recovery key 3f9c a1d2”  24,84 137.3x18
+    24,84 137.3x18 Recovery key 3f9c a1d2
+text “1., maple”  32,130 93x38
+    32,140 20x18 1.
+    58,130 67x38 maple
+text “2., wren”  32,168 80x38
+    32,178 20x18 2.
+    58,168 54x38 wren
+text “3., thimble”  32,206 108.3x38
+    32,216 20x18 3.
+    58,206 82.3x38 thimble
+text “4., harbour”  32,244 113x38
+    32,254 20x18 4.
+    58,244 87x38 harbour
+text “5., pebble”  32,282 101.3x38
+    32,292 20x18 5.
+    58,282 75.3x38 pebble
+text “6., willow”  32,320 92.7x38
+    32,330 20x18 6.
+    58,320 66.7x38 willow
+text “7., lantern”  32,358 103.7x38
+    32,368 20x18 7.
+    58,358 77.7x38 lantern
+text “8., moth”  32,396 83.3x38
+    32,406 20x18 8.
+    58,396 57.3x38 moth
+text “9., acorn”  32,434 88.3x38
+    32,444 20x18 9.
+    58,434 62.3x38 acorn
+text “10., cinder”  32,472 94.7x38
+    32,482 20x18 10.
+    58,472 68.7x38 cinder
+text “11., clover”  32,510 92x12
+    32,520 20x18 11.
+    58,510 66x38 clover
+text “13., flint”  160,130 68.7x38
+    160,140 20x18 13.
+    186,130 42.7x38 flint
+text “14., ribbon”  160,168 97.3x38
+    160,178 20x18 14.
+    186,168 71.3x38 ribbon
+text “15., lichen”  160,206 90.3x38
+    160,216 20x18 15.
+    186,206 64.3x38 lichen
+text “16., birch”  160,244 81x38
+    160,254 20x18 16.
+    186,244 55x38 birch
+text “17., starling”  160,282 107.3x38
+    160,292 20x18 17.
+    186,282 81.3x38 starling
+text “18., quartz”  160,320 96.3x38
+    160,330 20x18 18.
+    186,320 70.3x38 quartz
+text “19., meadow”  160,358 119x38
+    160,368 20x18 19.
+    186,358 93x38 meadow
+text “20., bluebell”  160,396 111.7x38
+    160,406 20x18 20.
+    186,396 85.7x38 bluebell
+text “21., tulip”  160,434 74x38
+    160,444 20x18 21.
+    186,434 48x38 tulip
+text “22., dovetail”  160,472 112.3x38
+    160,482 20x18 22.
+    186,472 86.3x38 dovetail
+text “23., fern”  160,510 70.7x12
+    160,520 20x18 23.
+    186,510 44.7x38 fern
+button “Done”  16,524 288x52
+    141.7,539.7 37x21 Done

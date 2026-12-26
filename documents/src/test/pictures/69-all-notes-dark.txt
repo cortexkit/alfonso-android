@@ -1,0 +1,37 @@
+sheet “Notes”  0,64 360x756
+button “Done”  273.7,92 70.3x44
+    291.7,104 34.3x20 Done
+heading “Notes”  22,101.3 50.3x25
+    22,101.3 50.3x25 Notes
+heading “Not sent, NOT SENT, 1”  22,166 80.3x18
+    22,166 69.3x18 NOT SENT
+    97.3,166 5x16 1
+button “Comment, Say that the upper path has no steps., The upper path follows the cliff garden, Not sent”  16,192 328x113
+    39.3,208.7 4.3x16 1
+    63,206 58.7x18 Comment
+    63,225 263.7x23 Say that the upper path has no steps.
+    63,250 239.7x20 The upper path follows the cliff garden
+    63,273 49.7x18 Not sent
+heading “Sent to Juniper, SENT TO JUNIPER, 2”  22,330 136x18
+    22,330 123.3x18 SENT TO JUNIPER
+    151.3,330 6.7x16 2
+button “Comment, Is the rail on the right side?, The rail is on the harbour side, Open · 1 new answer”  16,356 328x113
+    38.7,372.7 6x16 2
+    63,370 58.7x18 Comment
+    63,389 191x23 Is the rail on the right side?
+    63,414 182.7x20 The rail is on the harbour side
+    63,437 119.3x18 Open · 1 new answer
+button “Suggest change, Name what you can see from it., The stone lookout looks back over the masts, Open”  16,478 328x133
+    38.7,494.7 6x16 3
+    63,492 94.3x18 Suggest change
+    63,511 225x23 Name what you can see from it.
+    63,536 266x40 in 2 lines The stone lookout looks back over the masts
+    63,579 32.3x18 Open
+heading “Not in this version, NOT IN THIS VERSION, 1”  22,636 163.7x18
+    22,636 152.7x18 NOT IN THIS VERSION
+    180.7,636 5x16 1
+button “Comment, Visitors asked if they can cycle through here., Bicycles must be walked through the boatyard arch., Open”  16,662 328x124
+    38.3,678.7 6.3x16 4
+    63,676 58.7x18 Comment
+    63,695 266x46 in 2 lines Visitors asked if they can cycle through here.
+    63,743 266x40 in 2 lines Bicycles must be walked through the boatyard arch.

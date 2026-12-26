@@ -1,0 +1,27 @@
+button “Back”  14,38 44x44
+heading “Permissions”  121.7,47.7 116.3x24.3
+    121.7,47.7 116.3x24.3 Permissions
+tab “Allowed now”, chosen  16,92.7 196x46.3
+    39.7,100.7 148.7x30.3 Allowed now
+tab “History”, not chosen  212,92.7 131.7x46.3
+    235.7,100.7 84.3x30.3 History
+text “What your Fonsos may do without asking you. Checked just now.”  24,146 312x104
+    24,146 312x104 in 3 lines What your Fonsos may do without asking you. Checked just now.
+field “Search permissions, ”  16,264 328x48
+    16,264 200x37 
+    60,268 245.7x40.3 Search permissions
+heading “Fonsos, FONSOS”  22,338 114.3x35.3
+    22,338 114.3x35.3 FONSOS
+button “Juniper, 4 permissions”  16,381.3 328x95.7
+    82,393.3 95.3x37 Juniper
+    82,430.3 157x34.7 4 permissions
+button “agent_7b1e0c44d2aa4f19, Juniper, 1 permission”  16,477 328x165
+    82,489 95.3x37 Juniper
+    82,526 221x69.3 in 2 lines agent_7b1e0c44d2aa4f19
+    82,595.3 144x34.7 1 permission
+button “agent_90ff31ab7e2244c1, Unknown Fonso, 2 permissions”  16,642 328x165
+    82,654 201.3x37 Unknown Fonso
+    82,691 221x69.3 in 2 lines agent_90ff31ab7e2244c1
+    82,760.3 157x34.7 2 permissions
+button “/work/harbour-walk, Everyone in “harbour-walk”, 2 permissions”  16,807 328x13
+    82,819 221x74 in 2 lines Everyone in “harbour-walk”

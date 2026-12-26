@@ -1,0 +1,34 @@
+button “Back”  14,38 44x44
+heading “What Juniper is made of”  68,47.7 225.7x24.3
+    68,47.7 225.7x24.3 What Juniper is made of
+tab “Tools”, chosen  16,88.7 97.7x46.3
+    33.3,96.7 63.3x30.3 Tools
+tab “Flows”, not chosen  113.7,88.7 102.7x46.3
+    131,96.7 68.3x30.3 Flows
+tab “Skills”, not chosen  216.3,88.7 98.7x46.3
+    233.7,96.7 64.3x30.3 Skills
+tab “Workers”, not chosen  315,88.7 29x46.3
+    332.3,96.7 97x30.3 Workers
+box “Code search”, on  18,198.7 48x48
+button “Code search, Finds code by text, pattern or meaning., Direct”  66,140 278x165
+    66,152 157x37 Code search
+    66,189 157x104 in 3 lines Finds code by text, pattern or meaning.
+    235,204.7 68x35.3 Direct
+box “Browser”, off  18,381 48x48
+button “Browser, Opens pages, reads them and acts on them., Not saved yet”  66,305 278x199.7
+    66,317 104.3x37 Browser
+    66,354 237x104 in 3 lines Opens pages, reads them and acts on them.
+    66,458 152.3x34.7 Not saved yet
+text “Printer”, on, can't be pressed  18,546 48x48
+button “Printer, Not available on studio.”  66,504.7 278x130.3
+    66,516.7 86x37 Printer
+    66,553.7 237x69.3 in 2 lines Not available on studio.
+button “Automatic, CortexKit sets these up for Juniper.”, unfolded  16,635 328x58
+    32,647 130.3x37 Automatic
+    32,684 271x69.3 in 2 lines CortexKit sets these up for Juniper.
+text “2 changes”  22,695 129.3x37
+    22,695 129.3x37 2 changes
+button “Cancel”  16,736 118.7x48
+    34,742 82.7x36 Cancel
+button “Save”  143.7,736 200.3x48
+    214.3,742 59x36 Save

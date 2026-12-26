@@ -1,0 +1,38 @@
+button “Back”  14,38 44x44
+heading “Budgets”  141.3,47.7 77.3x24.3
+    141.3,47.7 77.3x24.3 Budgets
+heading “Fonsos, FONSOS”  22,108 114.3x35.3
+    22,108 114.3x35.3 FONSOS
+text “Juniper, At its limit, Uses the limit for every Fonso”  16,151.3 328x134.7
+    82,165.7 95.3x37 Juniper
+    194.3,166.3 120.7x35.3 At its limit
+    82,204.7 246x69.3 in 2 lines Uses the limit for every Fonso
+text “Today”  32,286 67.3x34.7
+    32,286 67.3x34.7 Today
+text “$5.00”  32,324.7 72x37
+    32,324.7 72x37 $5.00
+text “of $5.00”  112,326 92x34.7
+    112,326 92x34.7 of $5.00
+text “This month”  32,377.7 126x34.7
+    32,377.7 126x34.7 This month
+text “$71.90”  32,416.3 88x37
+    32,416.3 88x37 $71.90
+text “no limit”  128,417.7 82.7x34.7
+    128,417.7 82.7x34.7 no limit
+text “Wren, Its own limits”  16,465.3 328x95.7
+    82,477.3 65.3x37 Wren
+    82,514.3 148.7x34.7 Its own limits
+text “Today”  32,561 67.3x34.7
+    32,561 67.3x34.7 Today
+text “$8.20”  32,599.7 72x37
+    32,599.7 72x37 $8.20
+text “of $10.00”  112,601 106x34.7
+    112,601 106x34.7 of $10.00
+text “This month”  32,652.7 126x34.7
+    32,652.7 126x34.7 This month
+text “$60.00”  32,691.3 88x37
+    32,691.3 88x37 $60.00
+text “of $150.00”  128,692.7 120x34.7
+    128,692.7 120x34.7 of $150.00
+button “14 more haven’t spent this month”  16,748.3 328x71.7
+    32,760.3 272x74 in 2 lines 14 more haven’t spent this month

@@ -1,0 +1,1237 @@
+== ability-access-grant-items-v1/list.reply
+# count Some(3), on Some(0)
+  [ ] Calendar | None, reads None, None
+  [ ] Contacts | None, reads None, None
+  [ ] Reminders | None, reads None, None
+
+== ability-access-v1/management/ability_nothing_to_pick.reply
+# count Some(1), on Some(1)
+  [x] ONE | None, reads None, Some(NotRead(Refused { code: "ability_nothing_to_pick", reason: None }))
+
+== ability-access-v1/management/ability_store_unavailable.setup_needed.reply
+# count Some(1), on Some(1)
+  [x] ONE | None, reads None, Some(NotRead(Refused { code: "ability_store_unavailable", reason: Some("setup_needed") }))
+
+== ability-access-v1/management/ability_store_unavailable.source_missing.reply
+# count Some(1), on Some(1)
+  [x] ONE | None, reads None, Some(NotRead(Refused { code: "ability_store_unavailable", reason: Some("source_missing") }))
+
+== ability-access-v1/management/choices.calendar-disappeared.reply
+# count Some(1), on Some(1)
+  [x] ONE | None, reads Some([]), None
+  Section(SectionRow { label: "Calendars it may read", min: 0, max: 1, has_search: false, empty: None })
+    [ ] Work | None
+
+== ability-access-v1/management/choices.granted.reply
+# count Some(1), on Some(1)
+  [x] ONE | None, reads Some(["Work · 1"]), None
+  Section(SectionRow { label: "Calendars it may read", min: 0, max: 2, has_search: false, empty: None })
+    [x] Work · 1 | None
+    [ ] Work · 2 | None
+
+== ability-access-v1/management/choices.ungranted.reply
+# count Some(1), on Some(1)
+  [x] ONE | None, reads Some([]), None
+  Section(SectionRow { label: "Calendars it may read", min: 0, max: 2, has_search: false, empty: None })
+    [ ] Work · 1 | None
+    [ ] Work · 2 | None
+
+== ability-access-v1/management/list.automation.reply
+# count Some(5), on Some(2)
+  [ ] Package sample | None, reads None, None
+  [x] Package sample | None, reads None, None
+  [x] Calendar | None, reads None, None
+  [ ] Contacts | None, reads None, None
+  [ ] Reminders | None, reads None, None
+
+== ability-access-v1/management/list.codemode.reply
+# count Some(5), on Some(2)
+  [ ] Package sample | None, reads None, None
+  [x] Package sample | None, reads None, None
+  [x] Calendar | None, reads None, None
+  [ ] Contacts | None, reads None, None
+  [ ] Reminders | None, reads None, None
+
+== ability-access-v1/management/list.foreign-agent.reply
+# count None, on None
+  Remark(NotRead(Refused { code: "operator_authority_required", reason: None }))
+
+== ability-access-v1/management/list.granted.reply
+# count Some(3), on Some(1)
+  [x] Calendar | None, reads None, None
+  [ ] Contacts | None, reads None, None
+  [ ] Reminders | None, reads None, None
+
+== ability-access-v1/management/list.none.reply
+# count Some(3), on Some(0)
+  [ ] Calendar | None, reads None, None
+  [ ] Contacts | None, reads None, None
+  [ ] Reminders | None, reads None, None
+
+== ability-access-v1/management/list.unavailable-host.reply
+# count Some(4), on Some(0)
+  ( ) Package sample | Some("ability_host_unavailable"), reads None, None
+  [ ] Calendar | None, reads None, None
+  [ ] Contacts | None, reads None, None
+  [ ] Reminders | None, reads None, None
+
+== ability-access-v1/management/list.unavailable.reply
+# count Some(7), on Some(1)
+  ( ) Package sample | Some("ability_changed"), reads None, None
+  [x] Package sample | Some("ability_version_revoked"), reads None, None
+  ( ) Package sample | Some("reach_unenforceable"), reads None, None
+  ( ) Package sample | Some("platform_unlisted"), reads None, None
+  [ ] Calendar | None, reads None, None
+  [ ] Contacts | None, reads None, None
+  [ ] Reminders | None, reads None, None
+
+== ability-access-v1/management/messages/choices.earlier-grant.reply
+# count Some(1), on Some(1)
+  [x] ONE | None, reads Some([]), None
+  Section(SectionRow { label: "Chats it may read", min: 0, max: 64, has_search: true, empty: None })
+    [ ] All chats | None
+    [ ] +15550100000 | Some("No matching contact")
+    [ ] +15550100001 | Some("No matching contact")
+    [ ] +15550100002 | Some("No matching contact")
+    [ ] +15550100003 | Some("No matching contact")
+  … 304 rows
+
+== ability-access-v1/management/messages/choices.old-reader.reply
+# count Some(1), on Some(1)
+  [x] ONE | None, reads Some([]), None
+  Section(SectionRow { label: "Chats it may read", min: 0, max: 64, has_search: true, empty: None })
+    [ ] All chats | None
+    [ ] +15550100000 | None
+    [ ] +15550100001 | None
+    [ ] +15550100002 | None
+    [ ] +15550100003 | None
+  … 304 rows
+
+== ability-access-v1/management/messages/choices.reply
+# count Some(1), on Some(1)
+  [x] ONE | None, reads Some([]), None
+  Section(SectionRow { label: "Chats it may read", min: 0, max: 64, has_search: true, empty: None })
+    [ ] All chats | None
+    [ ] +15550100000 | Some("No matching contact")
+    [ ] +15550100001 | Some("No matching contact")
+    [ ] +15550100002 | Some("No matching contact")
+    [ ] +15550100003 | Some("No matching contact")
+  … 304 rows
+
+== ability-access-v1/management/messages/choices.saved-gone.reply
+# count Some(1), on Some(1)
+  [x] ONE | None, reads Some(["+15550110000", "+15550110001"]), None
+  Section(SectionRow { label: "Chats it may read", min: 0, max: 64, has_search: true, empty: None })
+    [ ] All chats | None
+    [ ] +15550100000 | Some("No matching contact")
+    [ ] +15550100001 | Some("No matching contact")
+    [ ] +15550100002 | Some("No matching contact")
+    [ ] +15550100003 | Some("No matching contact")
+  … 304 rows
+
+== ability-access-v1/management/operator_authority_required.reply
+# count None, on None
+  Remark(NotRead(Refused { code: "operator_authority_required", reason: None }))
+
+== agent-configuration-skills-v1/samples#skills
+# count Some(1), on None
+  [L] board/v1 | None ProviderMissing None
+# count Some(1), on None
+  [x] Code reading | Some(Direct) Fine Some("fixture-read")
+# count Some(2), on None
+  [ ] Shell commands | None Fine Some("fixture-shell")
+  [ ] Web search | None Fine Some("fixture-web")
+# count Some(1), on None
+  [ ] Code search | None Fine Some("fixture-search")
+# count None, on None
+  Remark(Reading)
+# count Some(1), on None
+  [ ] Fixture flow | Fine None with None
+# count Some(7), on None
+  Fixture notes (Shared folder) | locked, None of [], back None, None, None, (Some("not_installed"), Some("This skill isn't installed on this computer."), false), Settled
+  Fixture Skill (Shared folder) | locked, Some(Pinned) of [], back None, None, Some(Mandatory), (Some("persona_required"), Some("This Fonso's persona requires this skill, so it stays pinned."), false), WillBeAdded
+  Meeting Notes (CortexKit · Shared folder) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Release Notes (Shared folder) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Release Notes (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Team Docs (Team Docs · Plugin package) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Write Pages (Team Docs · Plugin package) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+
+== agent-configuration-skills-v1/samples#skills_chosen
+# count Some(1), on None
+  [L] board/v1 | None ProviderMissing None
+# count Some(1), on None
+  [x] Code reading | Some(Direct) Fine Some("fixture-read")
+# count Some(2), on None
+  [ ] Shell commands | None Fine Some("fixture-shell")
+  [ ] Web search | None Fine Some("fixture-web")
+# count Some(1), on None
+  [ ] Code search | None Fine Some("fixture-search")
+# count None, on None
+  Remark(Reading)
+# count Some(1), on None
+  [ ] Fixture flow | Fine None with None
+# count Some(7), on None
+  Fixture notes (Shared folder) | locked, None of [], back None, None, None, (Some("not_installed"), Some("This skill isn't installed on this computer."), false), Settled
+  Fixture Skill (Shared folder) | locked, Some(Pinned) of [], back None, None, Some(Mandatory), (Some("persona_required"), Some("This Fonso's persona requires this skill, so it stays pinned."), false), WillBeAdded
+  Meeting Notes (CortexKit · Shared folder) | Some(Pinned) of [Off, Search, Pinned], back Some(Search), None, None, (None, None, false), WillBeAdded
+  Release Notes (Shared folder) | Some(Off) of [Off, Search, Pinned], back Some(Search), None, None, (None, None, false), Settled
+  Release Notes (This project) | Some(Search) of [Off, Search, Pinned], back Some(Search), None, None, (None, None, false), Settled
+  Team Docs (Team Docs · Plugin package) | Some(Pinned) of [Off, Search, Pinned], back Some(Search), None, None, (None, None, false), WillBeAdded
+  Write Pages (Team Docs · Plugin package) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+
+== agent-configuration-skills-v1/samples#skills_chosen_paired
+# count Some(1), on None
+  [L] board/v1 | None ProviderMissing None
+# count Some(1), on None
+  [x] Code reading | Some(Direct) Fine Some("fixture-read")
+# count Some(2), on None
+  [ ] Shell commands | None Fine Some("fixture-shell")
+  [ ] Web search | None Fine Some("fixture-web")
+# count Some(1), on None
+  [ ] Code search | None Fine Some("fixture-search")
+# count None, on None
+  Remark(Reading)
+# count Some(1), on None
+  [ ] Fixture flow | Fine None with None
+# count Some(7), on None
+  Fixture notes (Shared folder) | locked, None of [], back None, None, None, (Some("not_installed"), Some("This skill isn't installed on this computer."), false), Settled
+  Fixture Skill (Shared folder) | locked, Some(Pinned) of [], back None, None, Some(Mandatory), (Some("persona_required"), Some("This Fonso's persona requires this skill, so it stays pinned."), false), WillBeAdded
+  Meeting Notes (CortexKit · Shared folder) | Some(Pinned) of [Off, Search, Pinned], back Some(Search), None, None, (None, None, false), WillBeAdded
+  Release Notes (Shared folder) | Some(Off) of [Off, Search, Pinned], back Some(Search), None, None, (None, None, false), Settled
+  Release Notes (This project) | Some(Search) of [Off, Search, Pinned], back Some(Search), None, None, (None, None, false), Settled
+  Team Docs (Team Docs · Plugin package) | Some(Pinned) of [Off, Search, Pinned], back Some(Search), None, None, (None, None, false), WillBeAdded
+  Write Pages (Team Docs · Plugin package) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+
+== agent-configuration-skills-v1/samples#skills_connections_down
+# count Some(1), on None
+  [L] board/v1 | None ProviderMissing None
+# count Some(1), on None
+  [x] Code reading | Some(Direct) Fine Some("fixture-read")
+# count Some(2), on None
+  [ ] Shell commands | None Fine Some("fixture-shell")
+  [ ] Web search | None Fine Some("fixture-web")
+# count Some(1), on None
+  [ ] Code search | None Fine Some("fixture-search")
+# count None, on None
+  Remark(Reading)
+# count Some(1), on None
+  [ ] Fixture flow | Fine None with None
+# count Some(5), on None
+  Source(SilentSource { kind: "plugin_package", reason_code: Some("source_unavailable"), reason: Some("Some plugin skills couldn't be loaded from Service Connections, so they may be missing.") })
+  Fixture notes (Shared folder) | locked, None of [], back None, None, None, (Some("not_installed"), Some("This skill isn't installed on this computer."), false), Settled
+  Fixture Skill (Shared folder) | locked, Some(Pinned) of [], back None, None, Some(Mandatory), (Some("persona_required"), Some("This Fonso's persona requires this skill, so it stays pinned."), false), WillBeAdded
+  Meeting Notes (CortexKit · Shared folder) | Some(Pinned) of [Off, Search, Pinned], back Some(Search), None, None, (None, None, false), WillBeAdded
+  Release Notes (Shared folder) | Some(Off) of [Off, Search, Pinned], back Some(Search), None, None, (None, None, false), Settled
+  Release Notes (This project) | Some(Search) of [Off, Search, Pinned], back Some(Search), None, None, (None, None, false), Settled
+
+== agent-configuration-skills-v1/samples#skills_plugin_unread
+# count Some(1), on None
+  [L] board/v1 | None ProviderMissing None
+# count Some(1), on None
+  [x] Code reading | Some(Direct) Fine Some("fixture-read")
+# count Some(2), on None
+  [ ] Shell commands | None Fine Some("fixture-shell")
+  [ ] Web search | None Fine Some("fixture-web")
+# count Some(1), on None
+  [ ] Code search | None Fine Some("fixture-search")
+# count None, on None
+  Remark(Reading)
+# count Some(1), on None
+  [ ] Fixture flow | Fine None with None
+# count Some(5), on None
+  Source(SilentSource { kind: "plugin_package", reason_code: Some("source_unavailable"), reason: Some("Some plugin skills couldn't be loaded from Service Connections, so they may be missing.") })
+  Fixture notes (Shared folder) | locked, None of [], back None, None, None, (Some("not_installed"), Some("This skill isn't installed on this computer."), false), Settled
+  Fixture Skill (Shared folder) | locked, Some(Pinned) of [], back None, None, Some(Mandatory), (Some("persona_required"), Some("This Fonso's persona requires this skill, so it stays pinned."), false), WillBeAdded
+  Meeting Notes (CortexKit · Shared folder) | Some(Pinned) of [Off, Search, Pinned], back Some(Search), None, None, (None, None, false), WillBeAdded
+  Release Notes (Shared folder) | Some(Off) of [Off, Search, Pinned], back Some(Search), None, None, (None, None, false), Settled
+  Release Notes (This project) | Some(Search) of [Off, Search, Pinned], back Some(Search), None, None, (None, None, false), Settled
+
+== agent-configuration-skills-v1/skill-changes#after_new_skill
+# count Some(1), on None
+  [L] board/v1 | None ProviderMissing None
+# count Some(1), on None
+  [x] Code reading | Some(Direct) Fine Some("fixture-read")
+# count Some(2), on None
+  [ ] Shell commands | None Fine Some("fixture-shell")
+  [ ] Web search | None Fine Some("fixture-web")
+# count Some(1), on None
+  [ ] Code search | None Fine Some("fixture-search")
+# count None, on None
+  Remark(Reading)
+# count Some(1), on None
+  [ ] Fixture flow | Fine None with None
+# count Some(8), on None
+  Fixture notes (Shared folder) | locked, None of [], back None, None, None, (Some("not_installed"), Some("This skill isn't installed on this computer."), false), Settled
+  Fixture Skill (Shared folder) | locked, Some(Pinned) of [], back None, None, Some(Mandatory), (Some("persona_required"), Some("This Fonso's persona requires this skill, so it stays pinned."), false), Settled
+  Meeting Notes (CortexKit · Shared folder) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Release Notes (Shared folder) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Release Notes (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Team Docs (Team Docs · Plugin package) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Trip Planner (Shared folder) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Write Pages (Team Docs · Plugin package) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+
+== agent-configuration-skills-v1/skill-changes#after_reset
+# count Some(1), on None
+  [L] board/v1 | None ProviderMissing None
+# count Some(1), on None
+  [x] Code reading | Some(Direct) Fine Some("fixture-read")
+# count Some(2), on None
+  [ ] Shell commands | None Fine Some("fixture-shell")
+  [ ] Web search | None Fine Some("fixture-web")
+# count Some(1), on None
+  [ ] Code search | None Fine Some("fixture-search")
+# count None, on None
+  Remark(Reading)
+# count Some(1), on None
+  [ ] Fixture flow | Fine None with None
+# count Some(8), on None
+  Fixture notes (Shared folder) | locked, None of [], back None, None, None, (Some("not_installed"), Some("This skill isn't installed on this computer."), false), Settled
+  Fixture Skill (Shared folder) | locked, Some(Pinned) of [], back None, None, Some(Mandatory), (Some("persona_required"), Some("This Fonso's persona requires this skill, so it stays pinned."), false), Settled
+  Meeting Notes (CortexKit · Shared folder) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Release Notes (Shared folder) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Release Notes (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Team Docs (Team Docs · Plugin package) | Some(Pinned) of [Off, Search, Pinned], back Some(Search), None, None, (None, None, false), Settled
+  Trip Planner (Shared folder) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Write Pages (Team Docs · Plugin package) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+
+== agent-configuration-skills-v1/skill-changes#before_changes
+# count Some(1), on None
+  [L] board/v1 | None ProviderMissing None
+# count Some(1), on None
+  [x] Code reading | Some(Direct) Fine Some("fixture-read")
+# count Some(2), on None
+  [ ] Shell commands | None Fine Some("fixture-shell")
+  [ ] Web search | None Fine Some("fixture-web")
+# count Some(1), on None
+  [ ] Code search | None Fine Some("fixture-search")
+# count None, on None
+  Remark(Reading)
+# count Some(1), on None
+  [ ] Fixture flow | Fine None with None
+# count Some(7), on None
+  Fixture notes (Shared folder) | locked, None of [], back None, None, None, (Some("not_installed"), Some("This skill isn't installed on this computer."), false), Settled
+  Fixture Skill (Shared folder) | locked, Some(Pinned) of [], back None, None, Some(Mandatory), (Some("persona_required"), Some("This Fonso's persona requires this skill, so it stays pinned."), false), Settled
+  Meeting Notes (CortexKit · Shared folder) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Release Notes (Shared folder) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Release Notes (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Team Docs (Team Docs · Plugin package) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Write Pages (Team Docs · Plugin package) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+
+== agent-configuration-skills-v1/skill-changes#plugin_changed
+# count Some(1), on None
+  [L] board/v1 | None ProviderMissing None
+# count Some(1), on None
+  [x] Code reading | Some(Direct) Fine Some("fixture-read")
+# count Some(2), on None
+  [ ] Shell commands | None Fine Some("fixture-shell")
+  [ ] Web search | None Fine Some("fixture-web")
+# count Some(1), on None
+  [ ] Code search | None Fine Some("fixture-search")
+# count None, on None
+  Remark(Reading)
+# count Some(1), on None
+  [x] Fixture flow | Fine None with None
+# count Some(8), on None
+  Fixture notes (Shared folder) | locked, None of [], back None, None, None, (Some("not_installed"), Some("This skill isn't installed on this computer."), false), Settled
+  Fixture Skill (Shared folder) | locked, Some(Pinned) of [], back None, None, Some(Mandatory), (Some("persona_required"), Some("This Fonso's persona requires this skill, so it stays pinned."), false), Settled
+  Meeting Notes (CortexKit · Shared folder) | Some(Off) of [Off, Search, Pinned], back Some(Search), None, None, (None, None, false), Settled
+  Release Notes (Shared folder) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Release Notes (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Team Docs (Team Docs · Plugin package) | Some(Pinned) of [Off, Search, Pinned], back Some(Search), None, None, (None, None, false), Settled
+  Trip Planner (Shared folder) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Write Pages (Team Docs · Plugin package) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+
+== agent-configuration-skills-v1/skill-changes#prompt_applied
+# count Some(1), on None
+  [L] board/v1 | None ProviderMissing None
+# count Some(1), on None
+  [x] Code reading | Some(Direct) Fine Some("fixture-read")
+# count Some(2), on None
+  [ ] Shell commands | None Fine Some("fixture-shell")
+  [ ] Web search | None Fine Some("fixture-web")
+# count Some(1), on None
+  [ ] Code search | None Fine Some("fixture-search")
+# count None, on None
+  Remark(Reading)
+# count Some(1), on None
+  [x] Fixture flow | Fine None with None
+# count Some(8), on None
+  Fixture notes (Shared folder) | locked, None of [], back None, None, None, (Some("not_installed"), Some("This skill isn't installed on this computer."), false), Settled
+  Fixture Skill (Shared folder) | locked, Some(Pinned) of [], back None, None, Some(Mandatory), (Some("persona_required"), Some("This Fonso's persona requires this skill, so it stays pinned."), false), Settled
+  Meeting Notes (CortexKit · Shared folder) | Some(Pinned) of [Off, Search, Pinned], back Some(Search), None, None, (None, None, false), Settled
+  Release Notes (Shared folder) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Release Notes (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Team Docs (Team Docs · Plugin package) | Some(Pinned) of [Off, Search, Pinned], back Some(Search), None, None, (None, None, false), Settled
+  Trip Planner (Shared folder) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Write Pages (Team Docs · Plugin package) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+
+== agent-configuration-skills-v1/skill-changes#source_unavailable
+# count Some(1), on None
+  [L] board/v1 | None ProviderMissing None
+# count Some(1), on None
+  [x] Code reading | Some(Direct) Fine Some("fixture-read")
+# count Some(2), on None
+  [ ] Shell commands | None Fine Some("fixture-shell")
+  [ ] Web search | None Fine Some("fixture-web")
+# count Some(1), on None
+  [ ] Code search | None Fine Some("fixture-search")
+# count None, on None
+  Remark(Reading)
+# count Some(1), on None
+  [ ] Fixture flow | Fine None with None
+# count Some(6), on None
+  Source(SilentSource { kind: "plugin_package", reason_code: Some("source_unavailable"), reason: Some("Some plugin skills couldn't be loaded from Service Connections, so they may be missing.") })
+  Fixture notes (Shared folder) | locked, None of [], back None, None, None, (Some("not_installed"), Some("This skill isn't installed on this computer."), false), Settled
+  Fixture Skill (Shared folder) | locked, Some(Pinned) of [], back None, None, Some(Mandatory), (Some("persona_required"), Some("This Fonso's persona requires this skill, so it stays pinned."), false), Settled
+  Meeting Notes (CortexKit · Shared folder) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Release Notes (Shared folder) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Release Notes (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Trip Planner (Shared folder) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+
+== agent-configuration-skills-v1/skill-changes#waiting_for_prompt
+# count Some(1), on None
+  [L] board/v1 | None ProviderMissing None
+# count Some(1), on None
+  [x] Code reading | Some(Direct) Fine Some("fixture-read")
+# count Some(2), on None
+  [ ] Shell commands | None Fine Some("fixture-shell")
+  [ ] Web search | None Fine Some("fixture-web")
+# count Some(1), on None
+  [ ] Code search | None Fine Some("fixture-search")
+# count None, on None
+  Remark(Reading)
+# count Some(1), on None
+  [x] Fixture flow | Fine None with None
+# count Some(8), on None
+  Fixture notes (Shared folder) | locked, None of [], back None, None, None, (Some("not_installed"), Some("This skill isn't installed on this computer."), false), Settled
+  Fixture Skill (Shared folder) | locked, Some(Pinned) of [], back None, None, Some(Mandatory), (Some("persona_required"), Some("This Fonso's persona requires this skill, so it stays pinned."), false), Settled
+  Meeting Notes (CortexKit · Shared folder) | Some(Pinned) of [Off, Search, Pinned], back Some(Search), None, None, (None, None, false), WillBeAdded
+  Release Notes (Shared folder) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Release Notes (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Team Docs (Team Docs · Plugin package) | Some(Pinned) of [Off, Search, Pinned], back Some(Search), None, None, (None, None, false), WillBeAdded
+  Trip Planner (Shared folder) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Write Pages (Team Docs · Plugin package) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+
+== agent-configuration-skills-v1/skill-changes#waiting_for_removal
+# count Some(1), on None
+  [L] board/v1 | None ProviderMissing None
+# count Some(1), on None
+  [x] Code reading | Some(Direct) Fine Some("fixture-read")
+# count Some(2), on None
+  [ ] Shell commands | None Fine Some("fixture-shell")
+  [ ] Web search | None Fine Some("fixture-web")
+# count Some(1), on None
+  [ ] Code search | None Fine Some("fixture-search")
+# count None, on None
+  Remark(Reading)
+# count Some(1), on None
+  [x] Fixture flow | Fine None with None
+# count Some(8), on None
+  Fixture notes (Shared folder) | locked, None of [], back None, None, None, (Some("not_installed"), Some("This skill isn't installed on this computer."), false), Settled
+  Fixture Skill (Shared folder) | locked, Some(Pinned) of [], back None, None, Some(Mandatory), (Some("persona_required"), Some("This Fonso's persona requires this skill, so it stays pinned."), false), Settled
+  Meeting Notes (CortexKit · Shared folder) | Some(Off) of [Off, Search, Pinned], back Some(Search), None, None, (None, None, false), WillBeRemoved
+  Release Notes (Shared folder) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Release Notes (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Team Docs (Team Docs · Plugin package) | Some(Pinned) of [Off, Search, Pinned], back Some(Search), None, None, (None, None, false), Settled
+  Trip Planner (Shared folder) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Write Pages (Team Docs · Plugin package) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+
+== agent-configuration-skills-v1/skill-saves#held_elsewhere
+refused: agent_held_elsewhere
+  Remark(NotRead(Refused { code: "agent_held_elsewhere", reason: None }))
+# count None, on None
+  Remark(Reading)
+  Remark(NotRead(Refused { code: "agent_held_elsewhere", reason: None }))
+  Remark(NotRead(Refused { code: "agent_held_elsewhere", reason: None }))
+
+== agent-configuration-skills-v1/skill-saves#inventory_before_saves
+# count Some(1), on None
+  [L] board/v1 | None ProviderMissing None
+# count Some(1), on None
+  [x] Code reading | Some(Direct) Fine Some("fixture-read")
+# count Some(2), on None
+  [ ] Shell commands | None Fine Some("fixture-shell")
+  [ ] Web search | None Fine Some("fixture-web")
+# count Some(1), on None
+  [ ] Code search | None Fine Some("fixture-search")
+# count None, on None
+  Remark(Reading)
+# count Some(1), on None
+  [ ] Fixture flow | Fine None with None
+# count Some(10), on None
+  Edit Notes (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Fixture notes (Shared folder) | locked, None of [], back None, None, None, (Some("not_installed"), Some("This skill isn't installed on this computer."), false), Settled
+  Fixture Skill (Shared folder) | locked, Some(Pinned) of [], back None, None, Some(Mandatory), (Some("persona_required"), Some("This Fonso's persona requires this skill, so it stays pinned."), false), WillBeAdded
+  Gone skill (Package) | locked, None of [], back None, None, None, (Some("not_installed"), Some("This skill isn't installed on this computer."), false), Settled
+  Local Notes (Shared folder) | Some(Off) of [Off, Search, Pinned], back None, Some(Keep(Off)), None, (Some("conflicting_choices"), Some("Older saved choices for this skill disagree. Choose again to settle it."), false), Settled
+  Project Notes (This project) | Some(Off) of [Off, Search, Pinned], back None, Some(Keep(Off)), None, (Some("conflicting_choices"), Some("Older saved choices for this skill disagree. Choose again to settle it."), false), Settled
+  Review Notes (example · Shared folder) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Sample Agenda (Package) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Sample Pages (Sample Pages · Plugin package) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Unread skill (Package) | locked, None of [], back None, None, None, (Some("source_unavailable"), Some("This skill isn't available on this computer right now, so its choice can't be changed."), false), Settled
+
+== agent-configuration-skills-v1/skill-saves#inventory_partial
+# count Some(1), on None
+  [L] board/v1 | None ProviderMissing None
+# count Some(1), on None
+  [x] Code reading | Some(Direct) Fine Some("fixture-read")
+# count Some(2), on None
+  [ ] Shell commands | None Fine Some("fixture-shell")
+  [ ] Web search | None Fine Some("fixture-web")
+# count Some(1), on None
+  [ ] Code search | None Fine Some("fixture-search")
+# count None, on None
+  Remark(Reading)
+# count Some(1), on None
+  [ ] Fixture flow | Fine None with None
+# count Some(9), on None
+  Source(SilentSource { kind: "plugin_package", reason_code: Some("source_unavailable"), reason: Some("Some plugin skills couldn't be loaded from Service Connections, so they may be missing.") })
+  Edit Notes (This project) | Some(Off) of [Off, Search, Pinned], back Some(Search), None, None, (None, None, false), Settled
+  Fixture notes (Shared folder) | locked, None of [], back None, None, None, (Some("not_installed"), Some("This skill isn't installed on this computer."), false), Settled
+  Fixture Skill (Shared folder) | locked, Some(Pinned) of [], back None, None, Some(Mandatory), (Some("persona_required"), Some("This Fonso's persona requires this skill, so it stays pinned."), false), WillBeAdded
+  Gone skill (Package) | locked, None of [], back None, None, None, (Some("not_installed"), Some("This skill isn't installed on this computer."), false), Settled
+  Local Notes (Shared folder) | Some(Off) of [Off, Search, Pinned], back None, Some(Keep(Off)), None, (Some("conflicting_choices"), Some("Older saved choices for this skill disagree. Choose again to settle it."), false), Settled
+  Project Notes (This project) | Some(Off) of [Off, Search, Pinned], back None, Some(Keep(Off)), None, (Some("conflicting_choices"), Some("Older saved choices for this skill disagree. Choose again to settle it."), false), Settled
+  Review Notes (example · Shared folder) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Sample Agenda (Package) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Unread skill (Package) | locked, None of [], back None, None, None, (Some("source_unavailable"), Some("This skill isn't available on this computer right now, so its choice can't be changed."), false), Settled
+
+== agent-configuration-skills-v1/skill-saves#inventory_pin_limit
+# count Some(1), on None
+  [L] board/v1 | None ProviderMissing None
+# count Some(1), on None
+  [x] Code reading | Some(Direct) Fine Some("fixture-read")
+# count Some(2), on None
+  [ ] Shell commands | None Fine Some("fixture-shell")
+  [ ] Web search | None Fine Some("fixture-web")
+# count Some(1), on None
+  [ ] Code search | None Fine Some("fixture-search")
+# count None, on None
+  Remark(Reading)
+# count Some(1), on None
+  [ ] Fixture flow | Fine None with None
+# count Some(205), on None
+  Source(SilentSource { kind: "plugin_package", reason_code: Some("source_unavailable"), reason: Some("Some plugin skills couldn't be loaded from Service Connections, so they may be missing.") })
+  Fixture notes (Shared folder) | locked, None of [], back None, None, None, (Some("not_installed"), Some("This skill isn't installed on this computer."), false), Settled
+  Fixture Skill (Shared folder) | locked, Some(Pinned) of [], back None, None, Some(Mandatory), (Some("persona_required"), Some("This Fonso's persona requires this skill, so it stays pinned."), false), WillBeAdded
+  Local Notes (Shared folder) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Pinned Example 000 (Package) | Some(Pinned) of [Off, Search, Pinned], back Some(Search), None, None, (None, None, false), WillBeAdded
+  Pinned Example 001 (Package) | Some(Pinned) of [Off, Search, Pinned], back Some(Search), None, None, (None, None, false), WillBeAdded
+  Pinned Example 002 (Package) | Some(Pinned) of [Off, Search, Pinned], back Some(Search), None, None, (None, None, false), WillBeAdded
+  … 207 rows
+
+== agent-configuration-v1/samples#ability_flow
+# count Some(1), on None
+  [L] board/v1 | None ProviderMissing None
+# count Some(1), on None
+  [x] Code reading | Some(Direct) Fine Some("fixture-read")
+# count Some(2), on None
+  [ ] Shell commands | None Fine Some("fixture-shell")
+  [ ] Web search | None Fine Some("fixture-web")
+# count Some(1), on None
+  [ ] Code search | None Fine Some("fixture-search")
+# count None, on None
+  Remark(Reading)
+# count Some(1), on None
+  [L] @example/flow-watch | NeedsSetup None with Some("@example/ability-watch")
+# count Some(1), on None
+  [ ] Fixture flow | Fine None with None
+# count Some(2), on None
+  Source(SilentSource { kind: "plugin_package", reason_code: Some("source_unavailable"), reason: Some("Some plugin skills couldn't be loaded from Service Connections, so they may be missing.") })
+  Fixture notes (Shared folder) | locked, None of [], back None, None, None, (Some("not_installed"), Some("This skill isn't installed on this computer."), false), Settled
+  Fixture skill (Shared folder) | locked, None of [], back None, None, None, (Some("not_installed"), Some("This skill isn't installed on this computer."), false), Settled
+
+== agent-configuration-v1/samples#after_catalog_install
+# count Some(1), on None
+  [L] board/v1 | None ProviderMissing None
+# count Some(1), on None
+  [x] Code reading | Some(Direct) Fine Some("fixture-conflict")
+# count Some(2), on None
+  [x] Shell commands | Some(Direct) Fine Some("fixture-shell")
+  [x] Web search | Some(Pinned) Fine Some("fixture-web")
+# count Some(1), on None
+  [ ] Code search | None Fine Some("fixture-search")
+# count None, on None
+  Remark(Reading)
+# count Some(1), on None
+  [x] @example/hello-flow | NeedsSetup None with None
+# count Some(1), on None
+  [x] Fixture flow | Fine None with None
+# count Some(3), on None
+  Source(SilentSource { kind: "plugin_package", reason_code: Some("source_unavailable"), reason: Some("Some plugin skills couldn't be loaded from Service Connections, so they may be missing.") })
+  Extra fixture skill (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Fixture notes (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Fixture skill (This project) | locked, Some(Pinned) of [], back None, None, Some(Mandatory), (Some("persona_required"), Some("This Fonso's persona requires this skill, so it stays pinned."), false), WillBeAdded
+
+== agent-configuration-v1/samples#after_changes
+# count Some(1), on None
+  [L] board/v1 | None ProviderMissing None
+# count Some(1), on None
+  [x] Code reading | Some(Direct) Fine Some("fixture-read")
+# count Some(2), on None
+  [ ] Shell commands | None Fine Some("fixture-shell")
+  [x] Web search | Some(Pinned) Fine Some("fixture-web")
+# count Some(1), on None
+  [ ] Code search | None Fine Some("fixture-search")
+# count None, on None
+  Remark(Reading)
+# count Some(1), on None
+  [x] Fixture flow | Fine None with None
+# count Some(3), on None
+  Source(SilentSource { kind: "plugin_package", reason_code: Some("source_unavailable"), reason: Some("Some plugin skills couldn't be loaded from Service Connections, so they may be missing.") })
+  Extra fixture skill (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Fixture notes (This project) | Some(Search) of [Off, Search, Pinned], back Some(Search), None, None, (None, None, false), Settled
+  Fixture skill (This project) | locked, Some(Pinned) of [], back None, None, Some(Mandatory), (Some("persona_required"), Some("This Fonso's persona requires this skill, so it stays pinned."), false), WillBeAdded
+
+== agent-configuration-v1/samples#after_option_save
+# count Some(1), on None
+  [L] board/v1 | None ProviderMissing None
+# count Some(1), on None
+  [x] Code reading | Some(Direct) Fine Some("fixture-read")
+# count Some(2), on None
+  [x] Shell commands | Some(Direct) Fine Some("fixture-shell")
+  [x] Web search | Some(Pinned) Fine Some("fixture-web")
+# count Some(1), on None
+  [ ] Code search | None Fine Some("fixture-search")
+# count None, on None
+  Remark(Reading)
+# count Some(1), on None
+  [x] Fixture flow | Fine None with None
+# count Some(3), on None
+  Source(SilentSource { kind: "plugin_package", reason_code: Some("source_unavailable"), reason: Some("Some plugin skills couldn't be loaded from Service Connections, so they may be missing.") })
+  Extra fixture skill (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Fixture notes (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Fixture skill (This project) | locked, Some(Pinned) of [], back None, None, Some(Mandatory), (Some("persona_required"), Some("This Fonso's persona requires this skill, so it stays pinned."), false), WillBeAdded
+
+== agent-configuration-v1/samples#autonomy_0372
+# count Some(1), on None
+  [L] board/v1 | None ProviderMissing None
+# count Some(1), on None
+  [x] Code reading | Some(Direct) Fine Some("fixture-read")
+# count Some(2), on None
+  [ ] Shell commands | None Fine Some("fixture-shell")
+  [ ] Web search | None Fine Some("fixture-web")
+# count Some(1), on None
+  [ ] Code search | None Fine Some("fixture-search")
+# count None, on None
+  Remark(Reading)
+# count Some(1), on None
+  [ ] Fixture flow | Fine None with None
+# count Some(3), on None
+  Source(SilentSource { kind: "plugin_package", reason_code: Some("source_unavailable"), reason: Some("Some plugin skills couldn't be loaded from Service Connections, so they may be missing.") })
+  Extra fixture skill (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Fixture notes (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Fixture skill (This project) | locked, Some(Pinned) of [], back None, None, Some(Mandatory), (Some("persona_required"), Some("This Fonso's persona requires this skill, so it stays pinned."), false), WillBeAdded
+
+== agent-configuration-v1/samples#autonomy_04
+# count Some(1), on None
+  [L] board/v1 | None ProviderMissing None
+# count Some(1), on None
+  [x] Code reading | Some(Direct) Fine Some("fixture-read")
+# count Some(2), on None
+  [ ] Shell commands | None Fine Some("fixture-shell")
+  [ ] Web search | None Fine Some("fixture-web")
+# count Some(1), on None
+  [ ] Code search | None Fine Some("fixture-search")
+# count None, on None
+  Remark(Reading)
+# count Some(1), on None
+  [ ] Fixture flow | Fine None with None
+# count Some(3), on None
+  Source(SilentSource { kind: "plugin_package", reason_code: Some("source_unavailable"), reason: Some("Some plugin skills couldn't be loaded from Service Connections, so they may be missing.") })
+  Extra fixture skill (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Fixture notes (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Fixture skill (This project) | locked, Some(Pinned) of [], back None, None, Some(Mandatory), (Some("persona_required"), Some("This Fonso's persona requires this skill, so it stays pinned."), false), WillBeAdded
+
+== agent-configuration-v1/samples#autonomy_09
+# count Some(1), on None
+  [L] board/v1 | None ProviderMissing None
+# count Some(1), on None
+  [x] Code reading | Some(Direct) Fine Some("fixture-read")
+# count Some(2), on None
+  [ ] Shell commands | None Fine Some("fixture-shell")
+  [ ] Web search | None Fine Some("fixture-web")
+# count Some(1), on None
+  [ ] Code search | None Fine Some("fixture-search")
+# count None, on None
+  Remark(Reading)
+# count Some(1), on None
+  [ ] Fixture flow | Fine None with None
+# count Some(3), on None
+  Source(SilentSource { kind: "plugin_package", reason_code: Some("source_unavailable"), reason: Some("Some plugin skills couldn't be loaded from Service Connections, so they may be missing.") })
+  Extra fixture skill (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Fixture notes (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Fixture skill (This project) | locked, Some(Pinned) of [], back None, None, Some(Mandatory), (Some("persona_required"), Some("This Fonso's persona requires this skill, so it stays pinned."), false), WillBeAdded
+
+== agent-configuration-v1/samples#autonomy_inherited
+# count Some(1), on None
+  [L] board/v1 | None ProviderMissing None
+# count Some(1), on None
+  [x] Code reading | Some(Direct) Fine Some("fixture-read")
+# count Some(2), on None
+  [ ] Shell commands | None Fine Some("fixture-shell")
+  [ ] Web search | None Fine Some("fixture-web")
+# count Some(1), on None
+  [ ] Code search | None Fine Some("fixture-search")
+# count None, on None
+  Remark(Reading)
+# count Some(1), on None
+  [ ] Fixture flow | Fine None with None
+# count Some(3), on None
+  Source(SilentSource { kind: "plugin_package", reason_code: Some("source_unavailable"), reason: Some("Some plugin skills couldn't be loaded from Service Connections, so they may be missing.") })
+  Extra fixture skill (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Fixture notes (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Fixture skill (This project) | locked, Some(Pinned) of [], back None, None, Some(Mandatory), (Some("persona_required"), Some("This Fonso's persona requires this skill, so it stays pinned."), false), WillBeAdded
+
+== agent-configuration-v1/samples#autonomy_one
+# count Some(1), on None
+  [L] board/v1 | None ProviderMissing None
+# count Some(1), on None
+  [x] Code reading | Some(Direct) Fine Some("fixture-read")
+# count Some(2), on None
+  [ ] Shell commands | None Fine Some("fixture-shell")
+  [ ] Web search | None Fine Some("fixture-web")
+# count Some(1), on None
+  [ ] Code search | None Fine Some("fixture-search")
+# count None, on None
+  Remark(Reading)
+# count Some(1), on None
+  [ ] Fixture flow | Fine None with None
+# count Some(3), on None
+  Source(SilentSource { kind: "plugin_package", reason_code: Some("source_unavailable"), reason: Some("Some plugin skills couldn't be loaded from Service Connections, so they may be missing.") })
+  Extra fixture skill (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Fixture notes (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Fixture skill (This project) | locked, Some(Pinned) of [], back None, None, Some(Mandatory), (Some("persona_required"), Some("This Fonso's persona requires this skill, so it stays pinned."), false), WillBeAdded
+
+== agent-configuration-v1/samples#autonomy_zero
+# count Some(1), on None
+  [L] board/v1 | None ProviderMissing None
+# count Some(1), on None
+  [x] Code reading | Some(Direct) Fine Some("fixture-read")
+# count Some(2), on None
+  [ ] Shell commands | None Fine Some("fixture-shell")
+  [ ] Web search | None Fine Some("fixture-web")
+# count Some(1), on None
+  [ ] Code search | None Fine Some("fixture-search")
+# count None, on None
+  Remark(Reading)
+# count Some(1), on None
+  [ ] Fixture flow | Fine None with None
+# count Some(3), on None
+  Source(SilentSource { kind: "plugin_package", reason_code: Some("source_unavailable"), reason: Some("Some plugin skills couldn't be loaded from Service Connections, so they may be missing.") })
+  Extra fixture skill (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Fixture notes (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Fixture skill (This project) | locked, Some(Pinned) of [], back None, None, Some(Mandatory), (Some("persona_required"), Some("This Fonso's persona requires this skill, so it stays pinned."), false), WillBeAdded
+
+== agent-configuration-v1/samples#catalog_persona_catalog_unavailable
+# count Some(1), on None
+  (x) fixture:catalog.unavailable/v1 | Some(Direct) CatalogUnavailable Some("fixture-catalog-unavailable")
+# count Some(4), on None
+  ( ) Code reading | None Fine Some("fixture-read")
+  ( ) Code search | None Fine Some("fixture-search")
+  ( ) Shell commands | None Fine Some("fixture-shell")
+  ( ) Web search | None Fine Some("fixture-web")
+# count None, on None
+  Remark(Reading)
+# count Some(1), on None
+  ( ) Fixture flow | Fine None with None
+  Remark(NoSkillsNow)
+
+== agent-configuration-v1/samples#catalog_persona_checked_served
+# count Some(3), on None
+  (x) Code reading | Some(Direct) Fine Some("fixture-read")
+  (x) Make media | Some(Direct) Fine Some("colliculus")
+  (x) Inbox | Some(Direct) Fine Some("prefrontal")
+# count Some(3), on None
+  ( ) Code search | None Fine Some("fixture-search")
+  ( ) Shell commands | None Fine Some("fixture-shell")
+  ( ) Web search | None Fine Some("fixture-web")
+# count None, on None
+  Remark(Reading)
+# count Some(2), on None
+  ( ) board-tidy | ProviderMissing None with None
+  ( ) Fixture flow | Fine None with None
+  Remark(NoSkillsNow)
+
+== agent-configuration-v1/samples#catalog_persona_not_found
+refused: persona_not_found
+  Remark(NotRead(Refused { code: "persona_not_found", reason: None }))
+# count None, on None
+  Remark(Reading)
+  Remark(NotRead(Refused { code: "persona_not_found", reason: None }))
+  Remark(NotRead(Refused { code: "persona_not_found", reason: None }))
+
+== agent-configuration-v1/samples#catalog_persona_optional_served
+# count Some(1), on None
+  ( ) Code search | None Fine Some("fixture-search")
+# count Some(3), on None
+  ( ) Code reading | None Fine Some("fixture-read")
+  ( ) Shell commands | None Fine Some("fixture-shell")
+  ( ) Web search | None Fine Some("fixture-web")
+# count None, on None
+  Remark(Reading)
+# count Some(1), on None
+  ( ) Fixture flow | Fine None with None
+  Remark(NoSkillsNow)
+
+== agent-configuration-v1/samples#default_head_configuration
+# count Some(1), on None
+  [x] Code reading | Some(Direct) Fine Some("fixture-read")
+# count Some(1), on None
+  [ ] Web search | None Fine Some("fixture-web")
+# count Some(2), on None
+  [ ] Code search | None Fine Some("fixture-search")
+  [ ] Shell commands | None Fine Some("fixture-shell")
+# count None, on None
+  Remark(Reading)
+# count Some(1), on None
+  [ ] Fixture flow | Fine None with None
+# count Some(2), on None
+  [L] board-tidy | Fine None with None
+  [L] docs-proposals | Fine None with None
+# count Some(1), on None
+  [ ] watch-file | Fine None with None
+# count Some(3), on None
+  Source(SilentSource { kind: "plugin_package", reason_code: Some("source_unavailable"), reason: Some("Some plugin skills couldn't be loaded from Service Connections, so they may be missing.") })
+  Extra fixture skill (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Fixture notes (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Fixture skill (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+
+== agent-configuration-v1/samples#direct_head_configuration
+# count Some(1), on None
+  [L] board/v1 | None ProviderMissing None
+# count Some(1), on None
+  [x] Code reading | Some(Direct) Fine Some("fixture-read")
+# count Some(2), on None
+  [x] Shell commands | Some(Direct) Fine Some("fixture-shell")
+  [ ] Web search | None Fine Some("plexus")
+# count Some(4), on None
+  [ ] Browser Use | None Fine Some("cerebellum")
+  [ ] Public code search | None Fine Some("plexus")
+  [ ] Code search | None Fine Some("fixture-search")
+  [ ] Computer Use | None Fine Some("cerebellum")
+# count None, on None
+  Remark(Reading)
+# count Some(1), on None
+  [ ] Fixture flow | Fine None with None
+# count Some(3), on None
+  Source(SilentSource { kind: "plugin_package", reason_code: Some("source_unavailable"), reason: Some("Some plugin skills couldn't be loaded from Service Connections, so they may be missing.") })
+  Extra fixture skill (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Fixture notes (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Fixture skill (This project) | locked, Some(Pinned) of [], back None, None, Some(Mandatory), (Some("persona_required"), Some("This Fonso's persona requires this skill, so it stays pinned."), false), WillBeAdded
+
+== agent-configuration-v1/samples#direct_head_configuration_with_omissions
+# count Some(1), on None
+  [L] board/v1 | None ProviderMissing None
+# count Some(1), on None
+  [x] Code reading | Some(Direct) Fine Some("fixture-read")
+# count Some(2), on None
+  [x] Shell commands | Some(Direct) Fine Some("fixture-shell")
+  [ ] Web search | None Fine Some("fixture-web")
+# count Some(3), on None
+  [ ] Browser Use | None Fine Some("cerebellum")
+  [ ] Public code search | None Fine Some("plexus")
+  [ ] Code search | None Fine Some("fixture-search")
+# count None, on None
+  Remark(Reading)
+# count Some(1), on None
+  [ ] Fixture flow | Fine None with None
+# count Some(3), on None
+  Source(SilentSource { kind: "plugin_package", reason_code: Some("source_unavailable"), reason: Some("Some plugin skills couldn't be loaded from Service Connections, so they may be missing.") })
+  Extra fixture skill (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Fixture notes (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Fixture skill (This project) | locked, Some(Pinned) of [], back None, None, Some(Mandatory), (Some("persona_required"), Some("This Fonso's persona requires this skill, so it stays pinned."), false), WillBeAdded
+
+== agent-configuration-v1/samples#existing_alfonso_catalog_unavailable
+# count Some(1), on None
+  [x] fixture:existing.catalog.unavailable/v1 | Some(Pinned) CatalogUnavailable Some("fixture-existing-unavailable")
+# count Some(6), on None
+  [ ] Browser Use | None Fine Some("cerebellum")
+  [ ] Code reading | None Fine Some("fixture-read")
+  [ ] Public code search | None Fine Some("plexus")
+  [ ] Code search | None Fine Some("fixture-search")
+  [ ] Shell commands | None Fine Some("fixture-shell")
+  [ ] Web search | None Fine Some("fixture-web")
+# count None, on None
+  Remark(Reading)
+# count Some(2), on None
+  [ ] Fixture flow | Fine None with None
+  [ ] @cortexkit/flow-memory-keeper-list | NeedsSetup None with None
+# count Some(3), on None
+  Source(SilentSource { kind: "plugin_package", reason_code: Some("source_unavailable"), reason: Some("Some plugin skills couldn't be loaded from Service Connections, so they may be missing.") })
+  Extra fixture skill (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Fixture notes (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Fixture skill (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+
+== agent-configuration-v1/samples#existing_alfonso_catalog_unavailable_after_uncheck
+# count Some(1), on None
+  [ ] fixture:existing.catalog.unavailable/v1 | None CatalogUnavailable Some("fixture-existing-unavailable")
+# count Some(6), on None
+  [ ] Browser Use | None Fine Some("cerebellum")
+  [ ] Code reading | None Fine Some("fixture-read")
+  [ ] Public code search | None Fine Some("plexus")
+  [ ] Code search | None Fine Some("fixture-search")
+  [ ] Shell commands | None Fine Some("fixture-shell")
+  [ ] Web search | None Fine Some("fixture-web")
+# count None, on None
+  Remark(Reading)
+# count Some(2), on None
+  [ ] Fixture flow | Fine None with None
+  [ ] @cortexkit/flow-memory-keeper-list | NeedsSetup None with None
+# count Some(3), on None
+  Source(SilentSource { kind: "plugin_package", reason_code: Some("source_unavailable"), reason: Some("Some plugin skills couldn't be loaded from Service Connections, so they may be missing.") })
+  Extra fixture skill (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Fixture notes (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Fixture skill (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+
+== agent-configuration-v1/samples#fresh
+# count Some(1), on None
+  [L] board/v1 | None ProviderMissing None
+# count Some(1), on None
+  [x] Code reading | Some(Direct) Fine Some("fixture-read")
+# count Some(2), on None
+  [ ] Shell commands | None Fine Some("fixture-shell")
+  [ ] Web search | None Fine Some("fixture-web")
+# count Some(1), on None
+  [ ] Code search | None Fine Some("fixture-search")
+# count None, on None
+  Remark(Reading)
+# count Some(1), on None
+  [ ] Fixture flow | Fine None with None
+# count Some(3), on None
+  Source(SilentSource { kind: "plugin_package", reason_code: Some("source_unavailable"), reason: Some("Some plugin skills couldn't be loaded from Service Connections, so they may be missing.") })
+  Extra fixture skill (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Fixture notes (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Fixture skill (This project) | locked, Some(Pinned) of [], back None, None, Some(Mandatory), (Some("persona_required"), Some("This Fonso's persona requires this skill, so it stays pinned."), false), WillBeAdded
+
+== agent-configuration-v1/samples#hired_configuration
+# count Some(1), on None
+  [L] board/v1 | None ProviderMissing None
+# count Some(1), on None
+  [x] Code reading | Some(Direct) Fine Some("fixture-read")
+# count Some(2), on None
+  [x] Shell commands | Some(Direct) Fine Some("fixture-shell")
+  [ ] Web search | None Fine Some("fixture-web")
+# count Some(1), on None
+  [ ] Code search | None Fine Some("fixture-search")
+# count None, on None
+  Remark(Reading)
+# count Some(1), on None
+  [ ] Fixture flow | Fine None with None
+# count Some(3), on None
+  Source(SilentSource { kind: "plugin_package", reason_code: Some("source_unavailable"), reason: Some("Some plugin skills couldn't be loaded from Service Connections, so they may be missing.") })
+  Extra fixture skill (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Fixture notes (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Fixture skill (This project) | locked, Some(Pinned) of [], back None, None, Some(Mandatory), (Some("persona_required"), Some("This Fonso's persona requires this skill, so it stays pinned."), false), WillBeAdded
+
+== agent-configuration-v1/samples#installed_unlisted_catalog_flow
+# count Some(6), on None
+  [ ] Browser Use | None Fine Some("cerebellum")
+  [ ] Code reading | None Fine Some("fixture-read")
+  [ ] Public code search | None Fine Some("plexus")
+  [ ] Code search | None Fine Some("fixture-search")
+  [ ] Shell commands | None Fine Some("fixture-shell")
+  [ ] Web search | None Fine Some("fixture-web")
+# count None, on None
+  Remark(Reading)
+# count Some(2), on None
+  ( ) Fixture flow | Fine None with None
+  ( ) @cortexkit/flow-memory-keeper-list | NeedsSetup None with None
+# count Some(3), on None
+  Source(SilentSource { kind: "plugin_package", reason_code: Some("source_unavailable"), reason: Some("Some plugin skills couldn't be loaded from Service Connections, so they may be missing.") })
+  Extra fixture skill (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Fixture notes (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Fixture skill (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+
+== agent-configuration-v1/samples#mandatory_flow_previously_off
+# count Some(1), on None
+  [x] Code reading | Some(Direct) Fine Some("fixture-read")
+# count Some(1), on None
+  [ ] Web search | None Fine Some("fixture-web")
+# count Some(2), on None
+  [ ] Code search | None Fine Some("fixture-search")
+  [ ] Shell commands | None Fine Some("fixture-shell")
+# count None, on None
+  Remark(Reading)
+# count Some(1), on None
+  [ ] Fixture flow | Fine None with None
+# count Some(2), on None
+  [ ] board-tidy | Fine Some(Mandatory) with None
+  [L] docs-proposals | Fine None with None
+# count Some(1), on None
+  [ ] watch-file | Fine None with None
+# count Some(0), on None
+  Source(SilentSource { kind: "plugin_package", reason_code: Some("source_unavailable"), reason: Some("Some plugin skills couldn't be loaded from Service Connections, so they may be missing.") })
+
+== agent-configuration-v1/samples#mandatory_flow_restored
+# count Some(1), on None
+  [x] Code reading | Some(Direct) Fine Some("fixture-read")
+# count Some(1), on None
+  [ ] Web search | None Fine Some("fixture-web")
+# count Some(2), on None
+  [ ] Code search | None Fine Some("fixture-search")
+  [ ] Shell commands | None Fine Some("fixture-shell")
+# count None, on None
+  Remark(Reading)
+# count Some(1), on None
+  [ ] Fixture flow | Fine None with None
+# count Some(2), on None
+  [L] board-tidy | Fine None with None
+  [L] docs-proposals | Fine None with None
+# count Some(1), on None
+  [ ] watch-file | Fine None with None
+# count Some(0), on None
+  Source(SilentSource { kind: "plugin_package", reason_code: Some("source_unavailable"), reason: Some("Some plugin skills couldn't be loaded from Service Connections, so they may be missing.") })
+
+== agent-configuration-v1/samples#operator_carrier_required
+refused: operator_carrier_required
+  Remark(NotRead(Refused { code: "operator_carrier_required", reason: None }))
+# count None, on None
+  Remark(Reading)
+  Remark(NotRead(Refused { code: "operator_carrier_required", reason: None }))
+  Remark(NotRead(Refused { code: "operator_carrier_required", reason: None }))
+
+== agent-configuration-v1/samples#persona_defaults
+# count Some(1), on None
+  [L] board/v1 | None ProviderMissing None
+# count Some(1), on None
+  (x) Code reading | Some(Direct) Fine Some("fixture-read")
+# count Some(2), on None
+  ( ) Shell commands | None Fine Some("fixture-shell")
+  ( ) Web search | None Fine Some("fixture-web")
+# count Some(1), on None
+  ( ) Code search | None Fine Some("fixture-search")
+# count None, on None
+  Remark(Reading)
+# count Some(1), on None
+  ( ) Fixture flow | Fine None with None
+  Remark(NoSkillsNow)
+
+== agent-configuration-v1/samples#persona_not_found
+refused: persona_not_found
+  Remark(NotRead(Refused { code: "persona_not_found", reason: None }))
+# count None, on None
+  Remark(Reading)
+  Remark(NotRead(Refused { code: "persona_not_found", reason: None }))
+  Remark(NotRead(Refused { code: "persona_not_found", reason: None }))
+
+== agent-configuration-v1/samples#plugin_pinned
+# count Some(1), on None
+  [L] board/v1 | None ProviderMissing None
+# count Some(1), on None
+  [x] Code reading | Some(Direct) Fine Some("fixture-read")
+# count Some(2), on None
+  [ ] Shell commands | None Fine Some("fixture-shell")
+  [ ] Web search | None Fine Some("fixture-web")
+# count Some(1), on None
+  [ ] Code search | None Fine Some("fixture-search")
+# count None, on None
+  Remark(Reading)
+# count Some(1), on None
+  [ ] Fixture flow | Fine None with None
+# count Some(3), on None
+  Fixture notes (Shared folder) | locked, None of [], back None, None, None, (Some("not_installed"), Some("This skill isn't installed on this computer."), false), Settled
+  Fixture skill (Shared folder) | locked, None of [], back None, None, None, (Some("not_installed"), Some("This skill isn't installed on this computer."), false), Settled
+  Notion (Notion · Plugin package) | Some(Pinned) of [Off, Search, Pinned], back Some(Search), None, None, (None, None, false), WillBeAdded
+
+== agent-configuration-v1/samples#plugin_searchable
+# count Some(1), on None
+  [L] board/v1 | None ProviderMissing None
+# count Some(1), on None
+  [x] Code reading | Some(Direct) Fine Some("fixture-read")
+# count Some(2), on None
+  [ ] Shell commands | None Fine Some("fixture-shell")
+  [ ] Web search | None Fine Some("fixture-web")
+# count Some(1), on None
+  [ ] Code search | None Fine Some("fixture-search")
+# count None, on None
+  Remark(Reading)
+# count Some(1), on None
+  [ ] Fixture flow | Fine None with None
+# count Some(3), on None
+  Fixture notes (Shared folder) | locked, None of [], back None, None, None, (Some("not_installed"), Some("This skill isn't installed on this computer."), false), Settled
+  Fixture skill (Shared folder) | locked, None of [], back None, None, None, (Some("not_installed"), Some("This skill isn't installed on this computer."), false), Settled
+  Notion (Notion · Plugin package) | Some(Search) of [Off, Search, Pinned], back Some(Search), None, None, (None, None, false), Settled
+
+== agent-configuration-v1/samples#plugins
+# count Some(1), on None
+  [L] board/v1 | None ProviderMissing None
+# count Some(1), on None
+  [x] Code reading | Some(Direct) Fine Some("fixture-read")
+# count Some(2), on None
+  [ ] Shell commands | None Fine Some("fixture-shell")
+  [ ] Web search | None Fine Some("fixture-web")
+# count Some(1), on None
+  [ ] Code search | None Fine Some("fixture-search")
+# count None, on None
+  Remark(Reading)
+# count Some(1), on None
+  [ ] Fixture flow | Fine None with None
+# count Some(3), on None
+  Extra fixture skill (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Fixture notes (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Fixture skill (This project) | locked, Some(Pinned) of [], back None, None, Some(Mandatory), (Some("persona_required"), Some("This Fonso's persona requires this skill, so it stays pinned."), false), WillBeAdded
+
+== agent-configuration-v1/samples#plugins_unavailable
+# count Some(1), on None
+  [L] board/v1 | None ProviderMissing None
+# count Some(1), on None
+  [x] Code reading | Some(Direct) Fine Some("fixture-read")
+# count Some(2), on None
+  [ ] Shell commands | None Fine Some("fixture-shell")
+  [ ] Web search | None Fine Some("fixture-web")
+# count Some(1), on None
+  [ ] Code search | None Fine Some("fixture-search")
+# count None, on None
+  Remark(Reading)
+# count Some(1), on None
+  [ ] Fixture flow | Fine None with None
+# count Some(3), on None
+  Extra fixture skill (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Fixture notes (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Fixture skill (This project) | locked, Some(Pinned) of [], back None, None, Some(Mandatory), (Some("persona_required"), Some("This Fonso's persona requires this skill, so it stays pinned."), false), WillBeAdded
+
+== agent-configuration-v1/samples#private_persona_configuration
+# count Some(1), on None
+  (x) Code reading | Some(Direct) Fine Some("fixture-read")
+# count Some(3), on None
+  ( ) Code search | None Fine Some("fixture-search")
+  ( ) Shell commands | None Fine Some("fixture-shell")
+  ( ) Web search | None Fine Some("fixture-web")
+# count None, on None
+  Remark(Reading)
+# count Some(1), on None
+  ( ) Fixture flow | Fine None with None
+# count Some(1), on None
+  ( ) @example/flow-inherited | NeedsSetup None with None
+  Remark(NoSkillsNow)
+
+== agent-configuration-v1/samples#private_persona_not_found
+refused: persona_not_found
+  Remark(NotRead(Refused { code: "persona_not_found", reason: None }))
+# count None, on None
+  Remark(Reading)
+  Remark(NotRead(Refused { code: "persona_not_found", reason: None }))
+  Remark(NotRead(Refused { code: "persona_not_found", reason: None }))
+
+== agent-configuration-v1/samples#provider_down
+# count Some(1), on None
+  [L] board/v1 | None ProviderMissing None
+# count Some(1), on None
+  [x] Code reading | Some(Direct) Fine Some("fixture-read")
+# count Some(2), on None
+  [ ] Shell commands | None Fine Some("fixture-shell")
+  (x) Web search | Some(Pinned) ProviderDown Some("fixture-web")
+# count Some(1), on None
+  [ ] Code search | None Fine Some("fixture-search")
+# count None, on None
+  Remark(Reading)
+# count Some(1), on None
+  [x] Fixture flow | Fine None with None
+# count Some(3), on None
+  Source(SilentSource { kind: "plugin_package", reason_code: Some("source_unavailable"), reason: Some("Some plugin skills couldn't be loaded from Service Connections, so they may be missing.") })
+  Extra fixture skill (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Fixture notes (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Fixture skill (This project) | locked, Some(Pinned) of [], back None, None, Some(Mandatory), (Some("persona_required"), Some("This Fonso's persona requires this skill, so it stays pinned."), false), WillBeAdded
+
+== agent-configuration-v1/samples#unready_hire_persona
+# count Some(4), on None
+  [ ] Code reading | None Fine Some("fixture-read")
+  [ ] Code search | None Fine Some("fixture-search")
+  [ ] Shell commands | None Fine Some("fixture-shell")
+  [ ] Web search | None Fine Some("fixture-web")
+# count None, on None
+  Remark(Reading)
+# count Some(1), on None
+  ( ) Fixture flow | Fine None with None
+# count Some(3), on None
+  Source(SilentSource { kind: "plugin_package", reason_code: Some("source_unavailable"), reason: Some("Some plugin skills couldn't be loaded from Service Connections, so they may be missing.") })
+  Extra fixture skill (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Fixture notes (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Fixture skill (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+
+== memory-pack-v1/cutover#2
+# count None, on None
+  Memory(Pack { name: "@example/project-memory", version: Some("1.0.0") })
+
+== memory-pack-v1/cutover#5
+# count None, on None
+  Memory(Pack { name: "@example/project-memory", version: Some("1.0.0") })
+
+== memory-pack-v1/cutover#8
+# count None, on None
+  Memory(Pack { name: "@example/project-memory", version: Some("1.0.0") })
+
+== memory-pack-v1/cutover#11
+# count None, on None
+  Memory(Pack { name: "@example/project-memory", version: Some("1.0.0") })
+
+== plugin-access-v1/list-partial-grant
+# count Some(1), on Some(0)
+  [ ] plugin-notion | None
+
+== plugin-access-v1/list-two-grants#list_after
+# count Some(1), on Some(0)
+  [ ] plugin-notion | None
+
+== plugin-access-v1/list-two-grants#list_before
+# count Some(1), on Some(1)
+  [x] plugin-notion | None
+
+== plugin-access-v1/list#empty
+# count Some(0), on Some(0)
+  Remark(Nothing)
+
+== plugin-access-v1/list#granted
+# count Some(2), on Some(1)
+  [ ] plugin-drive | None
+  [x] plugin-notion | None
+
+== plugin-access-v1/list#refusal
+# count None, on None
+  Remark(NotRead(Refused { code: "invalid_request", reason: None }))
+
+== project-pack-v1/served#5
+# count None, on None
+  Memory(Pack { name: "@cortexkit/memory-swe", version: Some("1.2.0") })
+
+== shared-permissions-writing-v1/access-list
+# count Some(1), on Some(1)
+  [x] plugin-notes | None, on all computers
+
+== worker-roles-v1/before-first-read
+# count Some(3), on None
+  Role(Role { job: Masons, from: Unknown, package: None, is_invalid: false })
+  Role(Role { job: Sidekicks, from: Unknown, package: None, is_invalid: false })
+  Role(Role { job: Panel, from: Unknown, package: None, is_invalid: false })
+
+== worker-roles-v1/computer-no-pin
+# count Some(3), on None
+  Role(Role { job: Masons, from: BuiltIn, package: None, is_invalid: false })
+  Role(Role { job: Sidekicks, from: BuiltIn, package: None, is_invalid: false })
+  Role(Role { job: Panel, from: BuiltIn, package: None, is_invalid: false })
+
+== worker-roles-v1/computer-pin
+# count Some(3), on None
+  Role(Role { job: Masons, from: BuiltIn, package: None, is_invalid: false })
+  Role(Role { job: Sidekicks, from: Computer, package: Some(("@example/computer-reader", "1.0.0")), is_invalid: false })
+  Role(Role { job: Panel, from: BuiltIn, package: None, is_invalid: false })
+
+== worker-roles-v1/invalid-pin
+# count Some(3), on None
+  Role(Role { job: Masons, from: Computer, package: Some(("@example/invalid-mason", "1.0.0")), is_invalid: true })
+  Role(Role { job: Sidekicks, from: BuiltIn, package: None, is_invalid: false })
+  Role(Role { job: Panel, from: BuiltIn, package: None, is_invalid: false })
+
+== worker-roles-v1/persona-delegate
+# count Some(3), on None
+  Role(Role { job: Masons, from: BuiltIn, package: None, is_invalid: false })
+  Role(Role { job: Sidekicks, from: Persona, package: Some(("@example/persona-reader", "1.0.0")), is_invalid: false })
+  Role(Role { job: Panel, from: BuiltIn, package: None, is_invalid: false })
+
+== worker-roles-v1/persona-unread
+# count Some(3), on None
+  Role(Role { job: Masons, from: Unknown, package: None, is_invalid: false })
+  Role(Role { job: Sidekicks, from: Unknown, package: None, is_invalid: false })
+  Role(Role { job: Panel, from: Unknown, package: None, is_invalid: false })
+

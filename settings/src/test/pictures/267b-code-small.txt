@@ -1,0 +1,21 @@
+button “Back”  14,30 44x44
+heading “Delete account”  102.3,42 115.3x19.7
+    102.3,42 115.3x19.7 Delete account
+heading “Confirm it’s you”  22,92 167.7x30
+    22,92 167.7x30 Confirm it’s you
+text “Enter the 8-digit code we sent to mila@example.com.”  22,126 276x40
+    22,126 276x40 in 2 lines Enter the 8-digit code we sent to mila@example.com.
+field “Check your email, ____ ____”  16,180 288x62
+    16,180 212x34 ____ ____
+button “Sign in”, can't be pressed  16,258 288x52
+    135.3,273.7 49.7x21 Sign in
+text “8 digits are missing.”  24,316 116x18
+    24,316 116x18 8 digits are missing.
+text “No email yet?”  32,351.3 87.3x43
+    32,363.3 87.3x19 No email yet?
+button “Send a new code, No email yet?, Send a new code”  155,356 133x34
+    168,365 107x16.3 Send a new code
+text “Wrong address?”  32,401.3 104x43
+    32,413.3 104x19 Wrong address?
+button “Change it, Wrong address?, Change it”  201.7,406 86.3x34
+    214.7,415 60.3x16.3 Change it

@@ -1,0 +1,32 @@
+heading “Juniper asks, On studio”  16,40.7 282x39
+    64,40.7 93x21 Juniper asks
+    83,61.7 55.7x18 On studio
+button “Close”  300,38 44x44
+heading “Allow this access?”  30,104 157.7x25
+    30,104 157.7x25 Allow this access?
+text “Expires in 9 min”  30,134 300x28
+    57,138 273x20 Expires in 9 min
+text “Juniper”  16,186 328x50
+    66,200.7 55x21 Juniper
+text “Connection, GitHub of Mila”  16,236 328x50
+    32,250.7 81.7x21 Connection
+    238.3,251.7 89.7x19 GitHub of Mila
+text “harbour/handout, Repository”  16,286 328x50
+    32,300.7 76.7x21 Repository
+    222.7,301.7 105.3x19 harbour/handout
+text “Read, Read files and issues”  16,336 328x50
+    32,350.7 36.3x21 Read
+    197,351.7 131x19 Read files and issues
+text “Change, Open and change pull requests”  16,386 328x50
+    32,400.7 54.7x21 Change
+    136.3,401.7 191.7x19 Open and change pull requests
+text “On studio and home-pc”  32,446 296x28
+    59,450 269x20 On studio and home-pc
+text “Replaces an earlier permission”  32,474 296x28
+    59,478 269x20 Replaces an earlier permission
+text “Until you revoke it”  20,524 320x28
+    47,528 293x20 Until you revoke it
+button “Allow with your fingerprint”  16,666 328x52
+    99,681.7 190.3x21 Allow with your fingerprint
+button “Decline”  16,728 328x52
+    153.3,743.7 53.7x21 Decline

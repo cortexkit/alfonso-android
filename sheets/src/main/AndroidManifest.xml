@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <!-- For Android's page for a finger, a face or the screen lock. Nobody is asked for it. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+
+    <!-- From Android 11 on, an app sees only those other apps that it asks for. The sign-in has to know which browsers are there. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="http" />
+        </intent>
+        <intent>
+            <action android:name="android.support.customtabs.action.CustomTabsService" />
+        </intent>
+    </queries>
+
+    <application>
+        <!--
+        Both belong to Google's older way of signing in, which the app doesn't use. Through the service, Google's services would tell the
+        app that the person has taken back its access to their account.
+        -->
+        <service
+            android:name="com.google.android.gms.auth.api.signin.RevocationBoundService"
+            tools:ignore="MissingClass"
+            tools:node="remove" />
+        <activity
+            android:name="com.google.android.gms.auth.api.signin.internal.SignInHubActivity"
+            tools:ignore="MissingClass"
+            tools:node="remove" />
+    </application>
+</manifest>

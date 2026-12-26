@@ -1,0 +1,48 @@
+heading “Credential Vault, studio”  16,40.7 282x39
+    64,40.7 115.7x21 Credential Vault
+    83,61.7 36x18 studio
+button “Close”  300,38 44x44
+text “studio didn’t answer. Try again.”  32,106 224.3x21
+    32,106 224.3x21 studio didn’t answer. Try again.
+button “Try again”  32,137 143x44
+    72.3,149 62.7x20 Try again
+button “Start over”  185,137 143x44
+    223.7,149 66x20 Start over
+text “/v1/api.harbour-print.example/keys/of/mila”  32,191 250.7x18
+    32,191 250.7x18 /v1/api.harbour-print.example/keys/of/mila
+text “1., maple”  32,249 93x38
+    32,259 20x18 1.
+    58,249 67x38 maple
+text “2., wren”  32,287 80x38
+    32,297 20x18 2.
+    58,287 54x38 wren
+text “3., thimble”  32,325 108.3x38
+    32,335 20x18 3.
+    58,325 82.3x38 thimble
+text “4., harbour”  32,363 113x38
+    32,373 20x18 4.
+    58,363 87x38 harbour
+text “5., pebble”  32,401 101.3x38
+    32,411 20x18 5.
+    58,401 75.3x38 pebble
+text “6., willow”  32,439 92.7x38
+    32,449 20x18 6.
+    58,439 66.7x38 willow
+text “7., lantern”  180,249 103.7x38
+    180,259 20x18 7.
+    206,249 77.7x38 lantern
+text “8., moth”  180,287 83.3x38
+    180,297 20x18 8.
+    206,287 57.3x38 moth
+text “9., acorn”  180,325 88.3x38
+    180,335 20x18 9.
+    206,325 62.3x38 acorn
+text “10., cinder”  180,363 94.7x38
+    180,373 20x18 10.
+    206,363 68.7x38 cinder
+text “11., clover”  180,401 92x38
+    180,411 20x18 11.
+    206,401 66x38 clover
+text “12., dune”  180,439 80.7x38
+    180,449 20x18 12.
+    206,439 54.7x38 dune

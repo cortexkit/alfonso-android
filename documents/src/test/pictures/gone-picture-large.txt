@@ -1,0 +1,6 @@
+button “Close”  15,49 48x48
+button “Save”  241,49 48x48
+button “Share”  296,49 48x48
+picture “harbour.jpg”  0,0 360x820
+text “The file isn’t there anymore. This is the copy on this phone.”  37,137 286x106
+    37,137 286x106 in 3 lines The file isn’t there anymore. This is the copy on this phone.

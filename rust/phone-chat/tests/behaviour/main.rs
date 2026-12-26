@@ -1,0 +1,30 @@
+//! Everything that a chat does, seen from outside: events go in, orders and batches come out.
+
+mod back;
+mod batches;
+mod beside;
+mod cards;
+mod colors;
+mod costs;
+mod desk;
+mod drawn;
+mod going;
+mod kept;
+mod measure;
+mod over;
+mod pages;
+mod phone;
+mod program;
+mod random;
+mod reading;
+mod recorded;
+mod searching;
+mod sender;
+mod sending;
+mod steps;
+mod stopped;
+mod thinking;
+mod tools;
+mod voice;
+mod words;
+mod world;

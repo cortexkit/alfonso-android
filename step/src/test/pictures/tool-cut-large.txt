@@ -1,0 +1,31 @@
+sheet “Read a room”  0,64 360x756
+button “Close”  18,92 44x44
+heading “Read a room”  77,99 126.7x30
+    77,99 126.7x30 Read a room
+text “2:05 PM · Took 1.2 s”  22,146 226.7x34.7
+    22,146 226.7x34.7 2:05 PM · Took 1.2 s
+text “Room”  30,215.7 68x37.3
+    30,215.7 68x37.3 Room
+text “#harbour”  223,219 107x30.3
+    223,219 107x30.3 #harbour
+text “214 more not shown”  24,275 228.7x34.7
+    24,275 228.7x34.7 214 more not shown
+heading “Output, OUTPUT, 2,480 lines”  22,339.7 242x35.3
+    22,339.7 112x35.3 OUTPUT
+    140,339.7 124x35.3 2,480 lines
+button “Copy · Output, Copy”  278.7,329.3 59.3x48
+    278.7,334 59.3x37.3 Copy
+text “low water 1”  16,383 328x48.3
+text “low water 2”  16,431.3 328x37.3
+text “low water 3”  16,468.7 328x37.3
+text “low water 4”  16,506 328x37.3
+text “low water 5”  16,543.3 328x37.3
+text “low water 6”  16,580.7 328x37.3
+text “low water 7”  16,618 328x37.3
+text “low water 8”  16,655.3 328x48.3
+button “Show all”  20,721 98.7x7
+    20,721 98.7x37.3 Show all
+button “Previous call”  16,740 44x44
+text “12 of 14”  70,744.7 220x34.7
+    70,744.7 220x34.7 12 of 14
+button “Next call”  300,740 44x44

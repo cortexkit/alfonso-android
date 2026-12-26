@@ -1,0 +1,29 @@
+[package]
+name = "phone-recovery"
+description = "The vault's recovery file: making one on this phone when a computer asks, and opening one to see the 24 words, without connection, clock, thread or file"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+base64 = "0.22"
+# Every byte of a statement, an answer, a file and the words is this library's.
+cortexkit-recovery-file.workspace = true
+phone-approval = { path = "../phone-approval" }
+phone-wire = { path = "../phone-wire" }
+serde.workspace = true
+serde_json = { workspace = true, features = ["raw_value"] }
+# Wipes what a passkey gives, and the words.
+zeroize = "1"
+
+[dev-dependencies]
+p256 = { version = "0.13", default-features = false, features = ["ecdsa", "std"] }
+sha2 = "0.10"
+
+[lints]
+workspace = true
+
+# One test program for all behaviour, so that a change in the library links once and not once per topic.
+[[test]]
+name = "behaviour"
+path = "tests/behaviour/main.rs"

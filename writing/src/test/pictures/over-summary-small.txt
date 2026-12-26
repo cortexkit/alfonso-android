@@ -1,0 +1,27 @@
+sheet “Summarize history”  14,97 292x421
+heading “Summarize history  Context and Memory Manager”  30,111 260x42
+    30,111 260x42 in 2 lines Summarize history  Context and Memory Manager
+field “Keep the newest N messages, 20”, can't be pressed  204,162 86x48
+    204,162 64x21 20
+text “Summarizing 1199 messages, 340 of 1199, Run 2. Magic Context writes the summaries over several model runs, a few minutes in all.”, is said when it changes  30,216 260x137
+    68,227 132x42 in 2 lines Summarizing 1199 messages
+    208,239 70x18 340 of 1199
+    42,288 236x54 in 3 lines Run 2. Magic Context writes the summaries over several model runs, a few minutes in all.
+text “To summarize, 1,199 messages”  30,365 123x39
+    30,365 82x18 To summarize
+    30,383 110.7x21 1,199 messages
+text “Whole history, about 1.2M tokens”  167,365 123x60
+    167,365 78x18 Whole history
+    167,383 123x42 in 2 lines about 1.2M tokens
+text “Stay as they are, 20 messages”  30,435 123x39
+    30,435 91.3x18 Stay as they are
+    30,453 89.7x21 20 messages
+text “Summarizer, Ready”  167,435 123x39
+    167,435 69.7x18 Summarizer
+    167,453 41.7x21 Ready
+text “Closing this doesn’t stop it.”  134,486 156x18
+    134,486 156x18 Closing this doesn’t stop it.
+button “Juniper”  24,542 44x44
+text “Summarize history”  94,555.7 5.3x16.3
+    94,555.7 5.3x16.3 /
+button “Remove command”  238.3,556.3 15x15

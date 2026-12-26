@@ -1,0 +1,19 @@
+button “Back”  14,38 44x44
+heading “Delete account”  122.3,50 115.3x19.7
+    122.3,50 115.3x19.7 Delete account
+heading “Confirm it’s you”  22,100 167.7x30
+    22,100 167.7x30 Confirm it’s you
+text “mila@example.com”  22,134 123.7x20
+    22,134 123.7x20 mila@example.com
+text “You signed in to another account. Nothing was deleted. Sign in to the account of this phone.”  30,180 300x40
+    30,180 300x40 in 2 lines You signed in to another account. Nothing was deleted. Sign in to the account of this phone.
+button “Sign in with Google”  16,244 328x52
+    124,259.7 139x21 Sign in with Google
+button “Sign in with GitHub”  16,306 328x52
+    111,321.7 138x21 Sign in with GitHub
+button “Use a passkey”  16,368 328x52
+    128,383.7 104x21 Use a passkey
+button “Sign in with Apple”  16,430 328x52
+    115.3,445.7 129.3x21 Sign in with Apple
+button “Sign in with email”  16,492 328x52
+    116,507.7 128x21 Sign in with email

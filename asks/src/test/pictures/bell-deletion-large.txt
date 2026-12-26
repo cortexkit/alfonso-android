@@ -1,0 +1,29 @@
+sheet “Needs you”  0,64 360x756
+button “Newest first”  252,96 44x44
+button “Close”  302,96 44x44
+heading “Needs you”  130.7,105.7 98.3x24.3
+    130.7,105.7 98.3x24.3 Needs you
+one of several “All 5”, chosen  16,146 76.7x50.7
+    29,153 50.7x36.7 All 5
+one of several “Approvals 2”, not chosen  99.7,146 168x50.7
+    112.7,153 142x36.7 Approvals 2
+one of several “Asks 3”, not chosen  274.7,146 85.3x50.7
+    287.7,153 76.7x36.7 Asks 3
+text “Your account will be deleted”  30,212.7 300x84.7
+    30,212.7 300x84.7 in 2 lines Your account will be deleted
+text “Deletion starts on Friday at 1:06 PM. Any device can cancel it.”  30,302.3 300x112
+    30,302.3 300x112 in 3 lines Deletion starts on Friday at 1:06 PM. Any device can cancel it.
+text “Sign-in, GitHub”  16,438.3 328x62
+    32,451 78.7x37.3 Sign-in
+    241.3,450.3 86.7x37 GitHub
+text “Asked, Today at 1:06 PM”  16,500.3 328x98
+    32,513 72x37.3 Asked
+    116,512.3 212x74 in 2 lines Today at 1:06 PM
+button “Cancel deletion”  16,610.3 328x52
+    83,618 194.3x37 Cancel deletion
+heading “Approvals, APPROVALS, 1”  22,688.3 180x35.3
+    22,688.3 164.3x35.3 APPROVALS
+    192.3,688.3 9.7x32 1
+button “Tally · home-pc, Allow using the key for the printer’s website?, Expires in 9 min”  16,731.7 328x54.3
+    67,744.7 176x35.3 Tally · home-pc
+    67,785 263x118.3 in 3 lines Allow using the key for the printer’s website?

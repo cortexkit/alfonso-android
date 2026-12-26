@@ -1,0 +1,9 @@
+sheet “Claude Code couldn’t be installed”  0,539 360x281
+heading “Claude Code couldn’t be installed”  22,565 283.3x25
+    22,565 283.3x25 Claude Code couldn’t be installed
+text “Claude Code is in use on studio right now. Try again in a moment.”  22,606 316x40
+    22,606 316x40 in 2 lines Claude Code is in use on studio right now. Try again in a moment.
+button “Try again”  16,662 328x52
+    146.3,677.7 67.3x21 Try again
+button “Close”  16,724 328x52
+    159.7,739.7 40.7x21 Close

@@ -1,0 +1,11 @@
+sheet “Move to another harness…”  0,506 360x314
+heading “Move to another harness…”  22,532 226.3x25
+    22,532 226.3x25 Move to another harness…
+one of several “Claude Code”, not chosen  16,573 328x48
+    30,586.7 84.3x21 Claude Code
+one of several “OpenCode, Juniper already runs on OpenCode.”, not chosen, can't be pressed  16,630 328x69
+    30,642 69.3x21 OpenCode
+    30,669 203x18 Juniper already runs on OpenCode.
+one of several “Model Runner, Not available on studio right now.”, not chosen, can't be pressed  16,708 328x69
+    30,720 93.3x21 Model Runner
+    30,747 192x18 Not available on studio right now.

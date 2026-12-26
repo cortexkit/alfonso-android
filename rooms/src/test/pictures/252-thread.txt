@@ -1,0 +1,22 @@
+button “Back”  14,38 44x44
+button “Open Moss”  302,38 44x44
+heading “Juniper ⇄ Moss, Their conversation”  116.7,39.3 126.3x41.3
+    116.7,39.3 126.3x23.3 Juniper ⇄ Moss
+    126.3,62.7 107x18 Their conversation
+text “Today”  162.7,109 35x18
+    162.7,109 35x18 Today
+text “Urgent”  18,146 40.3x18
+    18,146 40.3x18 Urgent
+text “The printer needs the sizes by four. Do you have them from the map?”  27,178 248x46
+text “Moss, 1:20 PM”  18,238 44.7x18
+    18,238 44.7x18 1:20 PM
+text “Yes: 120 by 40 centimetres for the sign at the ramp, 90 by 30 for the other two.”  90.7,284 242.3x69
+text “Mila has decided on the wider one, so please order that.”  88.3,379 244.7x46
+text “Juniper, 1:22 PM”  298.7,439 43.3x18
+    298.7,439 43.3x18 1:22 PM
+text “Ordered. The price comes this afternoon.”  27,485 212.7x46
+text “Moss, 1:31 PM”  18,545 42x18
+    18,545 42x18 1:31 PM
+text “Thank you. The map says 1.9 km now, that has to go on the sign as well.”  95.3,591 237.7x69
+text “Juniper, 1:58 PM”  297.7,674 44.3x18
+    297.7,674 44.3x18 1:58 PM

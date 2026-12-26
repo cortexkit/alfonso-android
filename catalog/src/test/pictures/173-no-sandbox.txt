@@ -1,0 +1,33 @@
+button “Back”  14,38 44x44
+heading “Teamdocs”  140,50 80x19.7
+    140,50 80x19.7 Teamdocs
+button “Send mail, Manage email rules in Permissions., Ask first”  16,88 328x11
+button “Delete mail, Block”  16,99 328x50
+    32,113.7 81.3x21 Delete mail
+    269.7,114.7 34.3x19 Block
+heading “Rules, RULES”  22,177 44x18
+    22,177 44x18 RULES
+button “Juniper · Send mail, Anyone at “harbour-print.example”, From your answer to a card, Allowed”  16,203 328x99
+    82,215 139.7x21 Juniper · Send mail
+    82,236 184.3x36 in 2 lines Anyone at “harbour-print.example”
+    82,272 157.7x18 From your answer to a card
+    278.3,243 49.7x19 Allowed
+button “Add a rule…”  16,314 328x52
+    137.3,329.7 85.3x21 Add a rule…
+heading “Sandbox on home-pc, SANDBOX ON HOME-PC”  22,392 164.3x18
+    22,392 164.3x18 SANDBOX ON HOME-PC
+text “No sandbox · runs as you”  32,432 181.3x21
+    32,432 181.3x21 No sandbox · runs as you
+text “home-pc doesn’t limit the program. It can read and change files and use the internet with your permissions.”  32,458 296x60
+    32,458 296x60 in 3 lines home-pc doesn’t limit the program. It can read and change files and use the internet with your permissions.
+text “Running”  16,544 328x50
+    32,558.7 59.7x21 Running
+text “/Users/mila/harbour-walk, Working folder”  16,594 328x50
+    32,608.7 105x21 Working folder
+    167.7,609.7 160.3x19 /Users/mila/harbour-walk
+text “You can change the sandbox on home-pc.”  24,656 241.3x18
+    24,656 241.3x18 You can change the sandbox on home-pc.
+heading “Done in your name, DONE IN YOUR NAME”  22,704 148x18
+    22,704 148x18 DONE IN YOUR NAME
+text “Nothing yet. Each time a Fonso uses this connection, it shows here.”  24,730 312x36
+    24,730 312x36 in 2 lines Nothing yet. Each time a Fonso uses this connection, it shows here.

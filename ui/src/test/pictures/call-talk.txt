@@ -1,0 +1,10 @@
+button “Back”  14,38 44x44
+heading “Call with Juniper, Today, 14:00 · 6 min · Camera on”  70,41.3 278x37.7
+    112,41.3 129x19.7 Call with Juniper
+    112,61 187.7x18 Today, 14:00 · 6 min · Camera on
+text “The start of this call isn’t here.”  46,100 268x18
+    46,100 268x18 The start of this call isn’t here.
+text “Juniper, Hi Mila. The harbour walk is open here. What’s on your mind?”  30,150 280.3x46
+    30,150 280.3x46 in 2 lines Hi Mila. The harbour walk is open here. What’s on your mind?
+text “You, Which path is better with a pram?”  93,230 237x23
+    93,230 237x23 Which path is better with a pram?

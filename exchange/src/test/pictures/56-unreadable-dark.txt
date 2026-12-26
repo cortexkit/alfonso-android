@@ -1,0 +1,36 @@
+sheet “Send to”  0,64 360x756
+button “Cancel”  14,96 44x44
+button “Send”, A shared photo couldn’t be read., can't be pressed  278,96 70x44
+    296,108 34x20 Send
+heading “Send to”  150.7,108 58.7x19.7
+    150.7,108 58.7x19.7 Send to
+text “1 photo”  16,152 328x62
+    82,172.7 54.7x21 1 photo
+text “1 photo, A shared photo couldn’t be read.”  82,214 149x79
+    82,226 49x19 1 photo
+    82,245 149x36 in 2 lines A shared photo couldn’t be read.
+button “Try again, 1 photo, Try again”  243,236.3 85x34
+    256,245.3 59x16.3 Try again
+text “1 file, A shared file couldn’t be read.”  82,293 149x79
+    82,305 32x19 1 file
+    82,324 149x36 in 2 lines A shared file couldn’t be read.
+button “Try again, 1 file, Try again”  243,315.3 85x34
+    256,324.3 59x16.3 Try again
+field “Add a note, Photos and files can be shared to Fonsos. Rooms accept text only., ”  16,384 328x90
+    16,384 113.3x21 
+    30,396.7 76.7x23 Add a note
+    22,438 316x36 in 2 lines Photos and files can be shared to Fonsos. Rooms accept text only.
+field “Search, ”  16,486 328x48
+    16,486 113.3x21 
+    60,498.7 49x23 Search
+heading “Fonsos, FONSOS”  22,560 57.7x18
+    22,560 57.7x18 FONSOS
+box “Juniper, home-pc”, off  16,586 328x63
+    82,598 55x21 Juniper
+    82,619 50.3x18 home-pc
+box “Moss, studio”, off  16,661 328x63
+    82,673 39.7x21 Moss
+    82,694 36x18 studio
+box “Wren, home-pc”, off  16,736 328x50
+    82,748 37.7x21 Wren
+    82,769 50.3x18 home-pc

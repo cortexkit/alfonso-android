@@ -1,0 +1,26 @@
+heading “Juniper, studio”  16,32.7 242x39
+    64,32.7 55x21 Juniper
+    83,53.7 36x18 studio
+button “Close”  260,30 44x44
+text “Juniper proposes hiring a Fonso”  30,96 260x50
+    30,96 260x50 in 2 lines Juniper proposes hiring a Fonso
+text “Name, Harbour-signs”  32,184 104.3x39
+    32,184 34.7x18 Name
+    32,202 104.3x21 Harbour-signs
+text “In, Harbour walk, Reports to Juniper”  32,235 107.3x57
+    32,235 11x18 In
+    32,253 96.3x21 Harbour walk
+    32,274 107.3x18 Reports to Juniper
+text “Computer, studio”  32,304 57.3x39
+    32,304 57.3x18 Computer
+    32,322 45x21 studio
+text “/Users/mila/harbour-walk/signs, Starts in”  32,355 228.3x41
+    32,355 48.3x18 Starts in
+    32,373 228.3x23 /Users/mila/harbour-walk/signs
+text “In charge of, The signs along the walk: their texts in three languages, their sizes, and the printer’s questions.”  32,408 256x87
+    32,408 69x18 In charge of
+    32,426 256x69 in 3 lines The signs along the walk: their texts in three languages, their sizes, and the printer’s questions.
+text “Persona, Sign writer, New persona, written by Juniper. Saved in its workspace if you hire.”  32,535 256x57
+    32,535 48x18 Persona
+    32,553 78.3x21 Sign writer
+    32,574 256x36 in 2 lines New persona, written by Juniper. Saved in its workspace if you hire.

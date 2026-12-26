@@ -1,0 +1,39 @@
+{
+ "result": {
+  "agentId": "agent_441455d7b77ae022",
+  "blocks": [
+   {
+    "blockId": "status.main",
+    "digest": {
+     "title": "Turning cups into grams"
+    },
+    "kind": "status",
+    "lane": "status",
+    "props": {
+     "text": "Turning cups into grams"
+    },
+    "rev": 2,
+    "updatedAtMs": 1806305400000
+   }
+  ],
+  "health": {
+   "kind": "health",
+   "props": {
+    "rung2Counters": {
+     "turnFinalQuestionsWithoutAsk": 1
+    },
+    "rung3Counters": {
+     "nudges": 0,
+     "staleChipShown": false
+    },
+    "statusTruncations": 0
+   }
+  },
+  "laneBlocks": [],
+  "servedBlocks": 1,
+  "servedSeq": 4,
+  "totalBlocks": 1,
+  "version": "bv2-c6145c6ce9bcfae3b2ff4b93bc5256c2",
+  "vocabulary": "board-wire-v1"
+ }
+}

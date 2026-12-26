@@ -1,0 +1,4 @@
+sheet “New room”  0,64 360x756
+button “Close”  298,92 44x44
+heading “New room”  22,101.3 86.7x25
+    22,101.3 86.7x25 New room

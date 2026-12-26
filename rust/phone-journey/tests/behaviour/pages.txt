@@ -1,0 +1,542 @@
+== agent-move-v1.4-pretag/folder-missing.json: project-folder-missing at A
+Refused(NoProjectFolder(Some("Field notes")))
+
+== agent-move-v1.4-pretag/folder-missing.json: workspace-folder-missing at A
+Refused(NoWorkspaceFolder(Some("Field work")))
+
+== agent-move-v1.4-pretag/moves-list.json: phone-move-declined at A
+Refused(Declined)
+
+== agent-move-v1.4-pretag/moves-list.json: phone-move-accepted at A
+to home-pc: >.... Nothing
+
+== agent-move-v1.4-pretag/moves-list.json: phone-move-replay at A
+to home-pc: >.... Nothing
+
+== agent-move-v1.4-pretag/moves-list.json: phone-abort-accepted at A
+to home-pc: >.... Underway
+
+== agent-move-v1.4-pretag/moves-list.json: phone-abort-stuck-refused at A
+StopFailed { from: Some(ComputerName { name: "studio", mark: None }), why: Failed }
+to home-pc: >.... Offered
+
+== agent-move-v1.4-pretag/moves-list.json: phone-second-move at A
+to home-pc: >.... Nothing
+
+== agent-move-v1.4-pretag/moves-list.json: phone-move-status at A
+- on the old computer
+to home-pc: >.... Offered
+- on the new one
+to home-pc: >.... TooLate
+- nobody knows where
+to home-pc: >.... Nothing
+
+== agent-move-v1.4-pretag/moves-list.json: phone-moves at A
+"00000000000000000000000000000002":
+- on the old computer
+to home-pc: >.... Offered
+- on the new one
+to home-pc: >.... TooLate
+- nobody knows where
+to home-pc: >.... Nothing
+
+"00000000000000000000000000000001":
+- on the old computer
+to home-pc: Stopped { why: ByPerson, details: None }
+- on the new one
+no card
+- nobody knows where
+to home-pc: Stopped { why: ByPerson, details: None }
+
+== agent-move-v1.4-pretag/targets.json: live-targets at A
+home-pc: CanTake { is_paired: Some(true) }
+  not connected: false, out of reach: None, waits for []
+no name: CannotRead("runner")
+  not connected: false, out of reach: Some(NotPaired), waits for []
+no name: CannotTakeIt
+  not connected: false, out of reach: Some(NotPaired), waits for []
+chosen: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+
+== agent-move-v1.4-pretag/targets.json: live-target-missing-modules at A
+home-pc: CanTake { is_paired: Some(true) }
+  not connected: false, out of reach: None, waits for []
+no name: CannotRead("runner")
+  not connected: false, out of reach: Some(NotPaired), waits for []
+no name: CanTake { is_paired: Some(false) }
+  not connected: false, out of reach: Some(NotPaired), waits for ["optional", "runner"]
+chosen: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+
+== agent-move-v1/admission.json: unknown-member at A
+Refused(TargetIsGone)
+
+== agent-move-v1/admission.json: target-is-this-computer at A
+Refused(Other(Some("target is this machine")))
+
+== agent-move-v1/admission.json: not-holder at B
+Refused(MovedAway)
+
+== agent-move-v1/admission.json: liveness-unknown at A
+Refused(Busy(CannotTell))
+
+== agent-move-v1/admission.json: session-active at A
+Refused(Busy(ChatIsOpen))
+
+== agent-move-v1/admission.json: participant-run-active at A
+Refused(Busy(Writing))
+
+== agent-move-v1/admission.json: participant-custom-busy at A
+Refused(Busy(With("runner")))
+
+== agent-move-v1/admission.json: participant-unavailable at A
+Refused(NotReady(Some("runner")))
+
+== agent-move-v1/admission.json: operator-declined at A
+Refused(Declined)
+
+== agent-move-v1/admission.json: operator-presence-unavailable at A
+Refused(CouldntAsk)
+
+== agent-move-v1/admission.json: busy-after-confirmation at A
+Refused(Busy(With("runner")))
+
+== agent-move-v1/admission.json: move-cap at A
+Refused(TooManyMoves)
+
+== agent-move-v1/admission.json: hub-not-ready at A
+Refused(NotConnected)
+
+== agent-move-v1/diverged-advanced-reason.json: move-for-diverged at A
+to home-pc: >.... Nothing
+
+== agent-move-v1/diverged-advanced-reason.json: receiver-status-diverged at B
+to home-pc: xxx>. TooLate
+
+== agent-move-v1/diverged-advanced-reason.json: receiver-moves-diverged at B
+It isn't asked: only the computer that the Fonso leaves is.
+
+== agent-move-v1/diverged-advanced-reason.json: source-status-diverged at A
+- on the old computer
+to home-pc: Stopped { why: ByService("basal", HasNewerData), details: Some("Automation 'Docs proposals' still exists here") }
+- on the new one
+no card
+- nobody knows where
+to home-pc: Stopped { why: ByService("basal", HasNewerData), details: Some("Automation 'Docs proposals' still exists here") }
+
+== agent-move-v1/diverged-advanced-reason.json: source-moves-diverged at A
+"00000000000000000000000000000001":
+- on the old computer
+to home-pc: Stopped { why: ByService("basal", HasNewerData), details: Some("Automation 'Docs proposals' still exists here") }
+- on the new one
+no card
+- nobody knows where
+to home-pc: Stopped { why: ByService("basal", HasNewerData), details: Some("Automation 'Docs proposals' still exists here") }
+
+== agent-move-v1/diverged-advanced.json: move-for-diverged at A
+to home-pc: >.... Nothing
+
+== agent-move-v1/diverged-advanced.json: receiver-status-diverged at B
+to home-pc: xxx>. TooLate
+
+== agent-move-v1/diverged-advanced.json: receiver-moves-diverged at B
+It isn't asked: only the computer that the Fonso leaves is.
+
+== agent-move-v1/diverged-advanced.json: source-status-diverged at A
+- on the old computer
+to home-pc: Stopped { why: ByService("basal", HasNewerData), details: None }
+- on the new one
+no card
+- nobody knows where
+to home-pc: Stopped { why: ByService("basal", HasNewerData), details: None }
+
+== agent-move-v1/diverged-advanced.json: source-moves-diverged at A
+"00000000000000000000000000000001":
+- on the old computer
+to home-pc: Stopped { why: ByService("basal", HasNewerData), details: None }
+- on the new one
+no card
+- nobody knows where
+to home-pc: Stopped { why: ByService("basal", HasNewerData), details: None }
+
+== agent-move-v1/diverged-unknown.json: move-for-diverged at A
+to home-pc: >.... Nothing
+
+== agent-move-v1/diverged-unknown.json: receiver-status-diverged at B
+to home-pc: xxx>. TooLate
+
+== agent-move-v1/diverged-unknown.json: receiver-moves-diverged at B
+It isn't asked: only the computer that the Fonso leaves is.
+
+== agent-move-v1/diverged-unknown.json: source-status-diverged at A
+- on the old computer
+to home-pc: Stopped { why: ByService("basal", CouldntVerify), details: None }
+- on the new one
+no card
+- nobody knows where
+to home-pc: Stopped { why: ByService("basal", CouldntVerify), details: None }
+
+== agent-move-v1/diverged-unknown.json: source-moves-diverged at A
+"00000000000000000000000000000001":
+- on the old computer
+to home-pc: Stopped { why: ByService("basal", CouldntVerify), details: None }
+- on the new one
+no card
+- nobody knows where
+to home-pc: Stopped { why: ByService("basal", CouldntVerify), details: None }
+
+== agent-move-v1/outcomes.json: move-with-optional-participant at A
+to home-pc: >.... Nothing
+
+== agent-move-v1/outcomes.json: status-released-with-losses at A
+- on the old computer
+no card
+- on the new one
+to home-pc: Moved { is_paired: Some(true), losses: [Loss { service: "optional", what: StayedBehind }], warnings: [] }
+- nobody knows where
+to home-pc: Moved { is_paired: Some(true), losses: [Loss { service: "optional", what: StayedBehind }], warnings: [] }
+
+== agent-move-v1/outcomes.json: moves-released-with-losses at A
+"00000000000000000000000000000001":
+- on the old computer
+no card
+- on the new one
+to home-pc: Moved { is_paired: Some(true), losses: [Loss { service: "optional", what: StayedBehind }], warnings: [] }
+- nobody knows where
+to home-pc: Moved { is_paired: Some(true), losses: [Loss { service: "optional", what: StayedBehind }], warnings: [] }
+
+== agent-move-v1/outcomes.json: status-done-with-losses at B
+to home-pc: xxx>. TooLate
+
+== agent-move-v1/outcomes.json: moves-done-with-losses at B
+It isn't asked: only the computer that the Fonso leaves is.
+
+== agent-move-v1/outcomes.json: move-for-activation-failure at A
+to home-pc: >.... Nothing
+
+== agent-move-v1/outcomes.json: status-held-as-fork at B
+to home-pc: xxx!. Nothing
+  CouldntTakeOver("runner")
+
+== agent-move-v1/outcomes.json: moves-held-as-fork at B
+It isn't asked: only the computer that the Fonso leaves is.
+
+== agent-move-v1/outcomes.json: move-for-abort at A
+to home-pc: >.... Nothing
+
+== agent-move-v1/outcomes.json: abort-accepted at A
+to home-pc: >.... Underway
+
+== agent-move-v1/outcomes.json: status-abort-stuck at A
+- on the old computer
+to home-pc: StopIsStuck { service: Some("runner") }
+- on the new one
+to home-pc: StopIsStuck { service: Some("runner") }
+- nobody knows where
+to home-pc: StopIsStuck { service: Some("runner") }
+
+== agent-move-v1/outcomes.json: moves-abort-stuck at A
+"00000000000000000000000000000003":
+- on the old computer
+to home-pc: StopIsStuck { service: Some("runner") }
+- on the new one
+to home-pc: StopIsStuck { service: Some("runner") }
+- nobody knows where
+to home-pc: StopIsStuck { service: Some("runner") }
+
+== agent-move-v1/outcomes.json: abort-retry-declined at A
+StopFailed { from: Some(ComputerName { name: "studio", mark: None }), why: Declined }
+to home-pc: >.... Offered
+
+== agent-move-v1/outcomes.json: abort-retry-refused-again at A
+to home-pc: StopIsStuck { service: Some("runner") }
+
+== agent-move-v1/outcomes.json: status-abort-stuck-again at A
+- on the old computer
+to home-pc: StopIsStuck { service: Some("runner") }
+- on the new one
+to home-pc: StopIsStuck { service: Some("runner") }
+- nobody knows where
+to home-pc: StopIsStuck { service: Some("runner") }
+
+== agent-move-v1/outcomes.json: abort-retry-after-repair at A
+to home-pc: StopIsStuck { service: Some("runner") }
+
+== agent-move-v1/outcomes.json: status-aborted at A
+- on the old computer
+to home-pc: Stopped { why: ByPerson, details: None }
+- on the new one
+no card
+- nobody knows where
+to home-pc: Stopped { why: ByPerson, details: None }
+
+== agent-move-v1/outcomes.json: abort-already-aborted at A
+to home-pc: Stopped { why: ByPerson, details: None }
+
+== agent-move-v1/outcomes.json: move-for-contract-violation at A
+to home-pc: >.... Nothing
+
+== agent-move-v1/outcomes.json: abort-before-contract-violation at A
+to home-pc: >.... Underway
+
+== agent-move-v1/outcomes.json: status-contract-violation at A
+- on the old computer
+to home-pc: !.... Nothing
+  BrokeItsWord("runner")
+- on the new one
+to home-pc: !.... Nothing
+  BrokeItsWord("runner")
+- nobody knows where
+to home-pc: !.... Nothing
+  BrokeItsWord("runner")
+
+== agent-move-v1/outcomes.json: moves-contract-violation at A
+"00000000000000000000000000000004":
+- on the old computer
+to home-pc: !.... Nothing
+  BrokeItsWord("runner")
+- on the new one
+to home-pc: !.... Nothing
+  BrokeItsWord("runner")
+- nobody knows where
+to home-pc: !.... Nothing
+  BrokeItsWord("runner")
+
+"00000000000000000000000000000003":
+- on the old computer
+to home-pc: Stopped { why: ByPerson, details: None }
+- on the new one
+no card
+- nobody knows where
+to home-pc: Stopped { why: ByPerson, details: None }
+
+== agent-move-v1/participant-refused.json: move-for-participant-refusal at A
+to home-pc: >.... Nothing
+
+== agent-move-v1/participant-refused.json: status-lease-acquiring at A
+- on the old computer
+to home-pc: ~.... Offered
+  Gathers: Some(GetsReady("optional"))
+- on the new one
+to home-pc: ~.... TooLate
+  Gathers: Some(GetsReady("optional"))
+- nobody knows where
+to home-pc: ~.... Nothing
+  Gathers: Some(GetsReady("optional"))
+
+== agent-move-v1/participant-refused.json: status-participant-refused at A
+- on the old computer
+to home-pc: Stopped { why: ByService("prefrontal", CouldntPrepare), details: Some("Agent agent_0000000000000042 can't move: no_runner_head_binding.") }
+- on the new one
+no card
+- nobody knows where
+to home-pc: Stopped { why: ByService("prefrontal", CouldntPrepare), details: Some("Agent agent_0000000000000042 can't move: no_runner_head_binding.") }
+
+== agent-move-v1/participant-refused.json: moves-participant-refused at A
+"00000000000000000000000000000001":
+- on the old computer
+to home-pc: Stopped { why: ByService("prefrontal", CouldntPrepare), details: Some("Agent agent_0000000000000042 can't move: no_runner_head_binding.") }
+- on the new one
+no card
+- nobody knows where
+to home-pc: Stopped { why: ByService("prefrontal", CouldntPrepare), details: Some("Agent agent_0000000000000042 can't move: no_runner_head_binding.") }
+
+== agent-move-v1/participant-refused.json: move-for-operator-abort at A
+to home-pc: >.... Nothing
+
+== agent-move-v1/participant-refused.json: operator-abort at A
+to home-pc: >.... Underway
+
+== agent-move-v1/participant-refused.json: status-operator-aborted at A
+- on the old computer
+to home-pc: Stopped { why: ByPerson, details: None }
+- on the new one
+no card
+- nobody knows where
+to home-pc: Stopped { why: ByPerson, details: None }
+
+== agent-move-v1/participant-refused.json: moves-operator-aborted at A
+"00000000000000000000000000000002":
+- on the old computer
+to home-pc: Stopped { why: ByPerson, details: None }
+- on the new one
+no card
+- nobody knows where
+to home-pc: Stopped { why: ByPerson, details: None }
+
+"00000000000000000000000000000001":
+- on the old computer
+to home-pc: Stopped { why: ByService("prefrontal", CouldntPrepare), details: Some("Agent agent_0000000000000042 can't move: no_runner_head_binding.") }
+- on the new one
+no card
+- nobody knows where
+to home-pc: Stopped { why: ByService("prefrontal", CouldntPrepare), details: Some("Agent agent_0000000000000042 can't move: no_runner_head_binding.") }
+
+== agent-move-v1/progress.json: move-accepted at A
+to home-pc: >.... Nothing
+
+== agent-move-v1/progress.json: move-replay at A
+to home-pc: >.... Nothing
+
+== agent-move-v1/progress.json: move-in-progress at A
+Refused(MovesAlready)
+
+== agent-move-v1/progress.json: status-preparing at A
+- on the old computer
+to home-pc: >.... Offered
+- on the new one
+to home-pc: >.... TooLate
+- nobody knows where
+to home-pc: >.... Nothing
+
+== agent-move-v1/progress.json: moves-preparing at A
+"00000000000000000000000000000001":
+- on the old computer
+to home-pc: >.... Offered
+- on the new one
+to home-pc: >.... TooLate
+- nobody knows where
+to home-pc: >.... Nothing
+
+== agent-move-v1/progress.json: status-preparing-held at A
+- on the old computer
+to home-pc: ~.... Offered
+  Gathers: Some(GetsReady("runner"))
+- on the new one
+to home-pc: ~.... TooLate
+  Gathers: Some(GetsReady("runner"))
+- nobody knows where
+to home-pc: ~.... Nothing
+  Gathers: Some(GetsReady("runner"))
+
+== agent-move-v1/progress.json: status-exported at A
+- on the old computer
+to home-pc: >.... Offered
+- on the new one
+to home-pc: >.... TooLate
+- nobody knows where
+to home-pc: >.... Nothing
+
+== agent-move-v1/progress.json: status-sealed at A
+- on the old computer
+to home-pc: x>... Offered
+- on the new one
+to home-pc: x>... TooLate
+- nobody knows where
+to home-pc: x>... Nothing
+
+== agent-move-v1/progress.json: status-published at A
+- on the old computer
+to home-pc: xx>.. Offered
+- on the new one
+to home-pc: xxx>. TooLate
+- nobody knows where
+to home-pc: xx... Nothing
+
+== agent-move-v1/progress.json: moves-published at A
+"00000000000000000000000000000001":
+- on the old computer
+to home-pc: xx>.. Offered
+- on the new one
+to home-pc: xxx>. TooLate
+- nobody knows where
+to home-pc: xx... Nothing
+
+== agent-move-v1/progress.json: status-releasing at A
+- on the old computer
+to home-pc: xxxx> TooLate
+- on the new one
+to home-pc: xxxx> TooLate
+- nobody knows where
+to home-pc: xxxx> Nothing
+
+== agent-move-v1/progress.json: abort-after-boundary at A
+to home-pc: >.... TooLate
+
+== agent-move-v1/progress.json: status-released-unenforced at A
+- on the old computer
+no card
+- on the new one
+to home-pc: Moved { is_paired: Some(true), losses: [], warnings: ["The old machine cannot block writes for runner; anything typed there becomes a fork"] }
+- nobody knows where
+to home-pc: Moved { is_paired: Some(true), losses: [], warnings: ["The old machine cannot block writes for runner; anything typed there becomes a fork"] }
+
+== agent-move-v1/progress.json: moves-released-unenforced at A
+"00000000000000000000000000000001":
+- on the old computer
+no card
+- on the new one
+to home-pc: Moved { is_paired: Some(true), losses: [], warnings: ["The old machine cannot block writes for runner; anything typed there becomes a fork"] }
+- nobody knows where
+to home-pc: Moved { is_paired: Some(true), losses: [], warnings: ["The old machine cannot block writes for runner; anything typed there becomes a fork"] }
+
+== paired-app-actions-v1/archive.json: agent.archive_targets at A
+home-pc: CanTake { is_paired: Some(true) }
+  not connected: false, out of reach: None, waits for []
+no name: CannotTakeIt
+  not connected: false, out of reach: Some(NotPaired), waits for []
+no name: CannotTakeIt
+  not connected: false, out of reach: Some(NotPaired), waits for []
+chosen: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+
+== paired-app-actions-v1/archive.json: agent.archive_targets at A
+home-pc: CanTake { is_paired: Some(true) }
+  not connected: false, out of reach: None, waits for []
+no name: CannotTakeIt
+  not connected: false, out of reach: Some(NotPaired), waits for []
+no name: CannotTakeIt
+  not connected: false, out of reach: Some(NotPaired), waits for []
+chosen: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+
+== paired-app-actions-v1/archive.json: agent.archive_targets at A
+home-pc: CanTake { is_paired: Some(true) }
+  not connected: false, out of reach: None, waits for []
+no name: CannotTakeIt
+  not connected: false, out of reach: Some(NotPaired), waits for []
+no name: CannotTakeIt
+  not connected: false, out of reach: Some(NotPaired), waits for []
+chosen: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+
+== paired-app-actions-v1/archive.json: agent.archive_targets at A
+home-pc: CanTake { is_paired: Some(true) }
+  not connected: false, out of reach: None, waits for []
+no name: CannotTakeIt
+  not connected: false, out of reach: Some(NotPaired), waits for []
+no name: CannotTakeIt
+  not connected: false, out of reach: Some(NotPaired), waits for []
+chosen: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+
+== paired-app-actions-v1/move.json: agent.move at B
+Refused(MovedAway)
+
+== paired-app-actions-v1/move.json: agent.move at A
+Refused(Declined)
+
+== paired-app-actions-v1/move.json: agent.move at A
+Refused(CouldntAsk)
+
+== paired-app-actions-v1/move.json: agent.move at A
+to home-pc: >.... Nothing
+
+== paired-app-actions-v1/move.json: agent.move_status at A
+- on the old computer
+to home-pc: >.... Offered
+- on the new one
+to home-pc: >.... TooLate
+- nobody knows where
+to home-pc: >.... Nothing
+
+== paired-app-actions-v1/move.json: agent.moves at A
+"22222222222222222222222222222222":
+- on the old computer
+to home-pc: >.... Offered
+- on the new one
+to home-pc: >.... TooLate
+- nobody knows where
+to home-pc: >.... Nothing
+
+== paired-app-actions-v1/move.json: agent.move_abort at A
+StopFailed { from: Some(ComputerName { name: "studio", mark: None }), why: Declined }
+to home-pc: >.... Offered
+
+== paired-app-actions-v1/move.json: agent.move_abort at A
+to home-pc: >.... Underway
+

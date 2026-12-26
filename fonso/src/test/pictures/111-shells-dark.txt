@@ -1,0 +1,43 @@
+button “Menu”  14,38 44x44
+button “Filter”  302,38 44x44
+text “Juniper”  152.3,50.7 55x19
+    152.3,50.7 55x19 Juniper
+text “Working, Harbour walk · studio”  0,92 360x70
+    104,100 53x19.3 Working
+    89,122.3 123.7x18 Harbour walk · studio
+tab “Work 2”, not chosen  16,168 77x36
+    32,178 44x16.3 Work 2
+tab “Asks 1”, not chosen  93,168 77x36
+    110.3,178 42.7x16.3 Asks 1
+tab “Timeline”, not chosen  170,168 89.3x36
+    187.3,178 55x16.3 Timeline
+tab “Shells 3”, chosen  259.3,168 84.7x36
+    276.7,178 50.3x16.3 Shells 3
+one of several “This Fonso”, not chosen  16,217 93x34
+    29,224.3 67x19.3 This Fonso
+one of several “With workers”, chosen  116,217 109.3x34
+    129,224.3 83.3x19.3 With workers
+button “Build the handout, typst compile handout.typ --font-path fonts, Running · 1m, Juniper · studio”  16,258 328x84
+    78,270 127x21 Build the handout
+    93,312 73.3x18 Running · 1m
+    173.3,312 90x18 Juniper · studio
+button “Check every picture’s size, magick identify -format '%f %wx%h' maps/*.png, Quiet for 6m, Draw the map for the handout · studio”  16,342 328x104
+    78,354 186x21 Check every picture’s size
+    93,396 74x18 Quiet for 6m
+    78,416 222x18 Draw the map for the handout · studio
+button “Test the ferry times, cargo test -p tides --release, Waiting to start, Measure the lower loop again · Build server · queued”  16,446 328x120
+    78,458 141.7x21 Test the ferry times
+    93,500 90x18 Waiting to start
+    78,520 225x34 in 2 lines Measure the lower loop again · Build server · queued
+button “Check the page size, pdfinfo -box handout.pdf, Exit 0, Juniper · studio”  16,578 328x84
+    78,590 144.7x21 Check the page size
+    93,632 32x18 Exit 0
+    132,632 90x18 Juniper · studio
+button “Send the draft to the printer’s folder, rsync -a handout.pdf print:/in/, Exit 23, Juniper · studio”  16,662 328x105
+    78,674 225x42 in 2 lines Send the draft to the printer’s folder
+    93,737 37.3x18 Exit 23
+    137.3,737 90x18 Juniper · studio
+button “python3 -m http.server 8080, Stopped by you, Juniper · studio”  16,767 328x53
+    78,779 207.3x21 python3 -m http.server 8080
+    93,802 91.7x18 Stopped by you
+    191.7,802 90x18 Juniper · studio

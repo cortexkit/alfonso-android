@@ -1,0 +1,8 @@
+heading “Pairing stopped”  22,68 170.3x30
+    22,68 170.3x30 Pairing stopped
+text “home-pc isn’t connected. It may be off, asleep or without internet. Check it, then try again.”  22,112 316x69
+    22,112 316x69 in 3 lines home-pc isn’t connected. It may be off, asleep or without internet. Check it, then try again.
+button “Scan again”  16,666 328x52
+    140.3,681.7 79.7x21 Scan again
+button “Not now”  16,728 328x52
+    150.3,743.7 59.3x21 Not now

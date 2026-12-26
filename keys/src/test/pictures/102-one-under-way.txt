@@ -1,0 +1,25 @@
+button “Back”  14,38 44x44
+heading “Claude, mila@example.com · on home-pc”, Works  22,96 316x130
+    142.7,172 75x30 Claude
+    69,204 222x22 mila@example.com · on home-pc
+text “mila@example.com, Signed in as”  16,244 328x50
+    32,258.7 87.3x21 Signed in as
+    204.3,259.7 123.7x19 mila@example.com
+text “Plan, Max 20x, found by the vault”  16,294 328x50
+    32,308.7 32x21 Plan
+    158,309.7 170x19 Max 20x, found by the vault
+text “Cost, Covered by a plan · Default”  16,344 328x50
+    32,358.7 33x21 Cost
+    163,359.7 165x19 Covered by a plan · Default
+heading “Access you gave, ACCESS YOU GAVE”  22,422 129.7x18
+    22,422 129.7x18 ACCESS YOU GAVE
+button “Claude plugin for OpenCode”  16,448 328x50
+    32,462.7 202x21 Claude plugin for OpenCode
+button “Model Runner”  16,498 328x50
+    32,512.7 101x21 Model Runner
+button “Sign out”, can't be pressed, under way  16,560 328x50
+    32,574.7 59.7x21 Sign out
+button “Delete Claude…”, can't be pressed, under way  16,610 328x50
+    32,624.7 112x21 Delete Claude…
+text “Signing out…”  16,672 328x50
+    62,686.7 94x21 Signing out…

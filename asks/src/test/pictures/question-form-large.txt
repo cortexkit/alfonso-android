@@ -1,0 +1,16 @@
+heading “Juniper asks, home-pc”  16,36 282x50.7
+    64,36 115.7x26.7 Juniper asks
+    83,62.7 66.3x24 home-pc
+button “Close”  300,39.3 44x44
+text “The first page of the handout”  30,106.7 300x92
+text “12m”  284.3,203.7 45.7x35.3
+    284.3,203.7 45.7x35.3 12m
+heading “Context, CONTEXT”  22,279 131.7x35.3
+    22,279 131.7x35.3 CONTEXT
+text “The page has room for one picture. Most visitors look only at this page.”  32,336.3 296x111
+heading “If you don’t answer, IF YOU DON’T ANSWER”  22,489.3 316x67.3
+    22,489.3 316x67.3 in 2 lines IF YOU DON’T ANSWER
+text “The Fonso goes ahead with the recommended answers.”  32,578.7 296x112
+    32,578.7 296x112 in 3 lines The Fonso goes ahead with the recommended answers.
+text “Silence deadline passed — may auto-proceed at any moment.”  32,695.7 296x104
+    32,695.7 296x104 in 3 lines Silence deadline passed — may auto-proceed at any moment.

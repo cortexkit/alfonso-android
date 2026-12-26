@@ -1,0 +1,1287 @@
+== agent-details-runner-harness-v1/broca-head.json
+Team { project: None, project_id: Some("agent_11111111"), purpose: None, reports_to: Some(You), reports: [], workspace_memory: None, in_project: [Member { fonso: "agent_11111111", name: "agent_11111111", role: Some(Head), purpose: None, sign: None }] }
+harness Some(Harness { id: "broca", name: Some("Model Runner") })
+model Some(Model { provider: "anthropic", model: "claude-opus-5-5", variant: None, service_tier: Some("standard") })
+
+== agent-details-runner-harness-v1/opencode2-head.json
+Team { project: None, project_id: Some("agent_22222222"), purpose: None, reports_to: Some(You), reports: [], workspace_memory: None, in_project: [Member { fonso: "agent_22222222", name: "agent_22222222", role: Some(Head), purpose: None, sign: None }] }
+harness Some(Harness { id: "opencode2", name: Some("OpenCode 2") })
+model Some(Model { provider: "anthropic", model: "claude-opus-5-5", variant: None, service_tier: Some("standard") })
+
+== agent-details-v1/project-report.json
+Team { project: None, project_id: Some("project-reef"), purpose: Some("Triage new GitHub issues for this project."), reports_to: Some(Fonso(Member { fonso: "agent_00000002", name: "parent", role: None, purpose: None, sign: None })), reports: [], workspace_memory: None, in_project: [Member { fonso: "agent_00000005", name: "agent_00000005", role: Some(Head), purpose: None, sign: None }] }
+harness Some(Harness { id: "opencode2", name: Some("OpenCode 2") })
+model Some(Model { provider: "anthropic", model: "claude-opus-4-7", variant: None, service_tier: Some("standard") })
+
+== agent-details-v1/reporting-tree.json
+Team { project: None, project_id: None, purpose: Some("Triage new GitHub issues for this project."), reports_to: Some(You), reports: [Member { fonso: "agent_00000004", name: "alpha", role: None, purpose: None, sign: None }, Member { fonso: "agent_00000005", name: "project", role: None, purpose: None, sign: None }, Member { fonso: "agent_00000003", name: "zulu", role: None, purpose: None, sign: None }], workspace_memory: Some("Ocean Lab"), in_project: [] }
+harness Some(Harness { id: "opencode2", name: Some("OpenCode 2") })
+model Some(Model { provider: "anthropic", model: "claude-opus-4-7", variant: None, service_tier: Some("standard") })
+
+== agent-details-v1/workspace-head.json
+Team { project: None, project_id: None, purpose: None, reports_to: Some(You), reports: [], workspace_memory: Some("Ocean Lab"), in_project: [] }
+harness Some(Harness { id: "opencode2", name: Some("OpenCode 2") })
+model None
+
+== agent-details-v1/workspace-report.json
+Team { project: None, project_id: None, purpose: Some("Triage new GitHub issues for this project."), reports_to: Some(Fonso(Member { fonso: "agent_00000002", name: "parent", role: None, purpose: None, sign: None })), reports: [], workspace_memory: Some("Ocean Lab"), in_project: [] }
+harness Some(Harness { id: "opencode2", name: Some("OpenCode 2") })
+model Some(Model { provider: "anthropic", model: "claude-opus-4-7", variant: None, service_tier: Some("standard") })
+
+== agent-details-v2/broca-work.json
+Team { project: None, project_id: Some("agent_aaaaaaaa"), purpose: None, reports_to: Some(You), reports: [], workspace_memory: None, in_project: [Member { fonso: "agent_aaaaaaaa", name: "agent_aaaaaaaa", role: Some(Head), purpose: None, sign: None }] }
+harness Some(Harness { id: "opencode2", name: Some("OpenCode 2") })
+model None
+
+== agent-dnd-v1/clear-agent.json
+EndQuiet { fonso: "agent_*", kind: DoNotDisturb }
+state None, news None
+
+== agent-dnd-v1/clear-fleet-indefinite.json
+EndQuiet { fonso: "agent_1", kind: DoNotDisturb }
+state None, news None
+
+== agent-dnd-v1/fleet-person-clear.json
+agent_*: plan None, quiet None, asleep None, moves false, sign None
+
+== agent-dnd-v1/fleet-person-hold.json
+agent_*: plan None, quiet None, asleep Some(ByPerson { until: None }), moves false, sign Some(Asleep)
+
+== agent-dnd-v1/fleet-restart-clear.json
+agent_*: plan None, quiet None, asleep Some(ByPerson { until: None }), moves false, sign Some(Asleep)
+
+== agent-dnd-v1/fleet-restart-hold.json
+agent_*: plan None, quiet None, asleep Some(ByPerson { until: None }), moves false, sign Some(Asleep)
+
+== agent-dnd-v1/fleet-three-layers-active.json
+agent_*: plan None, quiet Some(ByPerson { until: Some(1700000120000) }), asleep None, moves false, sign None
+
+== agent-dnd-v1/fleet-user-layers-indefinite.json
+agent_*: plan None, quiet Some(ByPerson { until: None }), asleep None, moves false, sign Some(DoNotDisturb)
+
+== agent-dnd-v1/person-clear.json
+EndQuiet { fonso: "agent_*", kind: Sleep }
+state None, news None
+
+== agent-dnd-v1/person-hold.json
+Quieten { fonso: "agent_*", kind: Sleep, until: None }
+state Some(ByPerson { until: None }), news None
+
+== agent-dnd-v1/person-wake-move-remains.json
+EndQuiet { fonso: "agent_*", kind: Sleep }
+state None, news None
+
+== agent-dnd-v1/refused-blank-agent.json
+Quieten { fonso: "agent_1", kind: DoNotDisturb, until: None }
+state None, news Some(Refused(Code { code: "invalid_request" }))
+
+== agent-dnd-v1/refused-not-operator.json
+EndQuiet { fonso: "agent_1", kind: DoNotDisturb }
+state Some(ByPerson { until: None }), news Some(Refused(Code { code: "operator_required" }))
+
+== agent-dnd-v1/refused-person-route-required.json
+Quieten { fonso: "a", kind: Sleep, until: None }
+state None, news Some(Refused(Code { code: "person_route_required" }))
+
+== agent-dnd-v1/refused-unknown-head.json
+Quieten { fonso: "missing", kind: DoNotDisturb, until: None }
+state None, news Some(Refused(Code { code: "unknown_head" }))
+
+== agent-dnd-v1/refused-unknown-scope-kind.json
+Quieten { fonso: "agent_1", kind: DoNotDisturb, until: None }
+state None, news Some(Refused(Code { code: "invalid_request" }))
+
+== agent-dnd-v1/refused-until-not-in-future.json
+Quieten { fonso: "agent_1", kind: DoNotDisturb, until: None }
+state None, news Some(Refused(Code { code: "until_not_in_future" }))
+
+== agent-dnd-v1/refused-user-dnd-person-route-required.json
+Quieten { fonso: "agent_1", kind: DoNotDisturb, until: None }
+state None, news Some(Refused(Code { code: "person_route_required" }))
+
+== agent-dnd-v1/restart-clear-no-claim.json
+EndQuiet { fonso: "agent_*", kind: Sleep }
+state None, news None
+
+== agent-dnd-v1/restart-clear.json
+EndQuiet { fonso: "agent_*", kind: Sleep }
+state None, news None
+
+== agent-dnd-v1/restart-hold.json
+Quieten { fonso: "agent_*", kind: Sleep, until: None }
+state Some(ByPerson { until: None }), news None
+
+== agent-dnd-v1/set-agent-indefinite.json
+Quieten { fonso: "agent_*", kind: DoNotDisturb, until: None }
+state Some(ByPerson { until: None }), news None
+
+== agent-dnd-v1/set-agent.json
+Quieten { fonso: "agent_*", kind: DoNotDisturb, until: None }
+state Some(ByPerson { until: None }), news None
+
+== agent-dnd-v1/set-fleet-indefinite.json
+Quieten { fonso: "agent_1", kind: DoNotDisturb, until: None }
+state Some(ByPerson { until: None }), news None
+
+== agent-dnd-v1/set-fleet.json
+Quieten { fonso: "agent_1", kind: DoNotDisturb, until: None }
+state Some(ByPerson { until: None }), news None
+
+== agent-dnd-v1/watch-agent-self-remains.json
+agent_*: plan None, quiet Some(ByItself { until: 1700000180000 }), asleep None, moves false, sign None
+
+== agent-dnd-v1/watch-full-expiry.json
+agent_*: plan None, quiet None, asleep None, moves false, sign None
+
+== agent-dnd-v1/watch-partial-expiry.json
+agent_*: plan None, quiet Some(ByPerson { until: Some(1700000120000) }), asleep None, moves false, sign None
+
+== harness-switch-app-v1/cancel-before-point-of-no-return.json
+StopMove { fonso: "switch-app-head", switch: "00000000000000000000000000000001" }
+news None
+Stopped { by_person: true, during: Some(Summarize), says: None } to Some("Claude Code"), stop false, try again false
+  Pause Done None
+  Summarize Failed None
+  Translate NotYet None
+  Check NotYet None
+  CopyUndo NotYet None
+  MoveMemory NotYet None
+  SetUp NotYet None
+  Start NotYet None
+
+== harness-switch-app-v1/cancel-chain-started.json
+StopMove { fonso: "switch-app-head", switch: "00000000000000000000000000000001" }
+news None
+GoesBack to Some("Claude Code"), stop false, try again false
+  Pause Done None
+  Summarize Failed None
+  Translate NotYet None
+  Check NotYet None
+  CopyUndo NotYet None
+  MoveMemory NotYet None
+  SetUp NotYet None
+  Start NotYet None
+
+== harness-switch-app-v1/cancel-switch-not-cancellable.json
+StopMove { fonso: "switch-app-head", switch: "00000000000000000000000000000001" }
+news Some(TooLate)
+Moves to Some("Claude Code"), stop false, try again false
+
+== harness-switch-app-v1/fleet-status-watch.json
+switch-app-head: plan None, quiet None, asleep None, moves true, sign None
+switch-app-head: plan None, quiet None, asleep None, moves false, sign None
+
+== harness-switch-app-v1/fleet-status.json
+switch-app-head: plan None, quiet None, asleep None, moves true, sign None
+
+== harness-switch-app-v1/start-agent-archived.json
+StartMove { fonso: "switch-app-head", harness: "claude-code", model: Model { provider: "anthropic", model: "claude", variant: None, service_tier: None }, notice_shown: false, before: None }
+Some(Start { to: Harness { id: "claude-code", name: Some("There") }, state: Trouble(Refused(Code { code: "agent_archived" })) }), the sheet is open: true
+no card
+
+== harness-switch-app-v1/start-agent-moving.json
+StartMove { fonso: "switch-app-head", harness: "claude-code", model: Model { provider: "anthropic", model: "claude", variant: None, service_tier: None }, notice_shown: false, before: None }
+Some(Start { to: Harness { id: "claude-code", name: Some("There") }, state: Trouble(Refused(FonsoMoves)) }), the sheet is open: true
+no card
+
+== harness-switch-app-v1/start-agent-unknown.json
+StartMove { fonso: "missing-head", harness: "claude-code", model: Model { provider: "anthropic", model: "claude", variant: None, service_tier: None }, notice_shown: false, before: None }
+Some(Start { to: Harness { id: "claude-code", name: Some("There") }, state: Trouble(Refused(Code { code: "agent_unknown" })) }), the sheet is open: true
+no card
+
+== harness-switch-app-v1/start-harness-unsupported.json
+StartMove { fonso: "switch-app-head", harness: "claude-code", model: Model { provider: "anthropic", model: "claude", variant: None, service_tier: None }, notice_shown: false, before: None }
+Some(Start { to: Harness { id: "claude-code", name: Some("There") }, state: Trouble(Refused(Code { code: "harness_unsupported" })) }), the sheet is open: true
+no card
+
+== harness-switch-app-v1/start-invalid-params.json
+StartMove { fonso: "switch-app-head", harness: "pi", model: Model { provider: "anthropic", model: "claude", variant: None, service_tier: None }, notice_shown: false, before: None }
+Some(Start { to: Harness { id: "pi", name: Some("There") }, state: Trouble(Refused(Code { code: "invalid_params" })) }), the sheet is open: true
+no card
+
+== harness-switch-app-v1/start-model-not-served.json
+StartMove { fonso: "switch-app-head", harness: "claude-code", model: Model { provider: "anthropic", model: "claude", variant: None, service_tier: None }, notice_shown: false, before: None }
+Some(Start { to: Harness { id: "claude-code", name: Some("There") }, state: Trouble(Refused(Code { code: "model_not_served" })) }), the sheet is open: true
+no card
+
+== harness-switch-app-v1/start-move-check-unavailable.json
+StartMove { fonso: "switch-app-head", harness: "claude-code", model: Model { provider: "anthropic", model: "claude", variant: None, service_tier: None }, notice_shown: false, before: None }
+Some(Start { to: Harness { id: "claude-code", name: Some("There") }, state: Trouble(Refused(Code { code: "move_check_unavailable" })) }), the sheet is open: true
+no card
+
+== harness-switch-app-v1/start-move-unavailable.json
+StartMove { fonso: "switch-app-head", harness: "claude-code", model: Model { provider: "anthropic", model: "claude", variant: None, service_tier: None }, notice_shown: false, before: None }
+Some(Start { to: Harness { id: "claude-code", name: Some("There") }, state: Trouble(Refused(Code { code: "move_unavailable" })) }), the sheet is open: true
+no card
+
+== harness-switch-app-v1/start-same-harness.json
+StartMove { fonso: "switch-app-head", harness: "opencode2", model: Model { provider: "anthropic", model: "claude", variant: None, service_tier: None }, notice_shown: false, before: None }
+Some(Start { to: Harness { id: "opencode2", name: Some("There") }, state: Trouble(Refused(Code { code: "same_harness" })) }), the sheet is open: true
+no card
+
+== harness-switch-app-v1/start-store-unavailable.json
+StartMove { fonso: "switch-app-head", harness: "claude-code", model: Model { provider: "anthropic", model: "claude", variant: None, service_tier: None }, notice_shown: false, before: None }
+Some(Start { to: Harness { id: "claude-code", name: Some("There") }, state: Trouble(Refused(Code { code: "store_unavailable" })) }), the sheet is open: true
+no card
+
+== harness-switch-app-v1/start-switch-in-progress.json
+StartMove { fonso: "switch-app-head", harness: "broca", model: Model { provider: "anthropic", model: "claude", variant: None, service_tier: None }, notice_shown: false, before: None }
+Some(Start { to: Harness { id: "broca", name: Some("There") }, state: Trouble(Refused(Code { code: "switch_in_progress" })) }), the sheet is open: true
+no card
+
+== harness-switch-app-v1/start.json
+StartMove { fonso: "switch-app-head", harness: "claude-code", model: Model { provider: "anthropic", model: "claude", variant: None, service_tier: None }, notice_shown: false, before: None }
+None, the sheet is open: false
+Moves to Some("There"), stop false, try again false
+
+== harness-switch-app-v1/status-aborted-cancelled.json
+Stopped { by_person: true, during: Some(Summarize), says: None } to Some("Claude Code"), stop false, try again false
+  Pause Done None
+  Summarize Failed None
+  Translate NotYet None
+  Check NotYet None
+  CopyUndo NotYet None
+  MoveMemory NotYet None
+  SetUp NotYet None
+  Start NotYet None
+
+== harness-switch-app-v1/status-aborted-check-failed.json
+Stopped { by_person: false, during: Some(Check), says: None } to Some("Claude Code"), stop false, try again false
+  Pause Done None
+  Summarize Done None
+  Translate Done None
+  Check Failed None
+  CopyUndo NotYet None
+  MoveMemory NotYet None
+  SetUp NotYet None
+  Start NotYet None
+
+== harness-switch-app-v1/status-aborted-check-stalled.json
+Stopped { by_person: false, during: Some(Check), says: None } to Some("Claude Code"), stop false, try again false
+  Pause Done None
+  Summarize Done None
+  Translate Done None
+  Check Failed None
+  CopyUndo NotYet None
+  MoveMemory NotYet None
+  SetUp NotYet None
+  Start NotYet None
+
+== harness-switch-app-v1/status-aborted-wrap-up-stalled.json
+Stopped { by_person: false, during: Some(Summarize), says: None } to Some("Claude Code"), stop false, try again false
+  Pause Done None
+  Summarize Failed None
+  Translate NotYet None
+  Check NotYet None
+  CopyUndo NotYet None
+  MoveMemory NotYet None
+  SetUp NotYet None
+  Start NotYet None
+
+== harness-switch-app-v1/status-check.json
+Moves to Some("Model Runner"), stop true, try again false
+  Pause Done None
+  Summarize Done None
+  Translate Done None
+  Import Done None
+  Check Running None
+  CopyUndo NotYet None
+  MoveMemory NotYet None
+  SetUp NotYet None
+  Start NotYet None
+
+== harness-switch-app-v1/status-code-history.json
+Moves to Some("Model Runner"), stop false, try again false
+  Pause Done None
+  Summarize Done None
+  Translate Done None
+  Import Done None
+  Check Done None
+  CopyUndo Running None
+  MoveMemory NotYet None
+  SetUp NotYet None
+  Start NotYet None
+
+== harness-switch-app-v1/status-done.json
+Done to Some("Model Runner"), stop false, try again false
+  Pause Done None
+  Summarize Done None
+  Translate Done None
+  Import Done None
+  Check Done None
+  CopyUndo Done None
+  MoveMemory Done None
+  SetUp Done None
+  Start Done None
+
+== harness-switch-app-v1/status-first-view.json
+Moves to Some("Model Runner"), stop false, try again false
+  Pause Done None
+  Summarize Done None
+  Translate Done None
+  Import Done None
+  Check Done None
+  CopyUndo Done None
+  MoveMemory Done None
+  SetUp Running None
+  Start NotYet None
+
+== harness-switch-app-v1/status-hold-blocked.json
+Moves to Some("Model Runner"), stop true, try again false
+  Pause Waiting { until: None, waits_for: Some(ToolCall) } None
+  Summarize NotYet None
+  Translate NotYet None
+  Import NotYet None
+  Check NotYet None
+  CopyUndo NotYet None
+  MoveMemory NotYet None
+  SetUp NotYet None
+  Start NotYet None
+
+== harness-switch-app-v1/status-hold-running.json
+Moves to Some("Model Runner"), stop true, try again false
+  Pause Running None
+  Summarize NotYet None
+  Translate NotYet None
+  Import NotYet None
+  Check NotYet None
+  CopyUndo NotYet None
+  MoveMemory NotYet None
+  SetUp NotYet None
+  Start NotYet None
+
+== harness-switch-app-v1/status-hold-waiting.json
+Moves to Some("Model Runner"), stop true, try again false
+  Pause Waiting { until: None, waits_for: Some(Pause) } None
+  Summarize NotYet None
+  Translate NotYet None
+  Import NotYet None
+  Check NotYet None
+  CopyUndo NotYet None
+  MoveMemory NotYet None
+  SetUp NotYet None
+  Start NotYet None
+
+== harness-switch-app-v1/status-import.json
+Moves to Some("Model Runner"), stop true, try again false
+  Pause Done None
+  Summarize Done None
+  Translate Done None
+  Import Running None
+  Check NotYet None
+  CopyUndo NotYet None
+  MoveMemory NotYet None
+  SetUp NotYet None
+  Start NotYet None
+
+== harness-switch-app-v1/status-move-memory.json
+Moves to Some("Model Runner"), stop false, try again false
+  Pause Done None
+  Summarize Done None
+  Translate Done None
+  Import Done None
+  Check Done None
+  CopyUndo Done None
+  MoveMemory Running None
+  SetUp NotYet None
+  Start NotYet None
+
+== harness-switch-app-v1/status-pending.json
+Moves to Some("Model Runner"), stop true, try again false
+  Pause NotYet None
+  Summarize NotYet None
+  Translate NotYet None
+  Import NotYet None
+  Check NotYet None
+  CopyUndo NotYet None
+  MoveMemory NotYet None
+  SetUp NotYet None
+  Start NotYet None
+
+== harness-switch-app-v1/status-start.json
+Moves to Some("Model Runner"), stop false, try again false
+  Pause Done None
+  Summarize Done None
+  Translate Done None
+  Import Done None
+  Check Done None
+  CopyUndo Done None
+  MoveMemory Done None
+  SetUp Done None
+  Start Running None
+
+== harness-switch-app-v1/status-stuck-abort-unconfirmed.json
+Stuck { says: None } to Some("Claude Code"), stop false, try again true
+  Pause Done None
+  Summarize Done None
+  Translate Done None
+  Check Failed None
+  CopyUndo NotYet None
+  MoveMemory NotYet None
+  SetUp NotYet None
+  Start NotYet None
+
+== harness-switch-app-v1/status-stuck-move-failed.json
+Stuck { says: None } to Some("Claude Code"), stop false, try again true
+  Pause Done None
+  Summarize Done None
+  Translate Done None
+  Check Done None
+  CopyUndo Done None
+  MoveMemory Failed None
+  SetUp NotYet None
+  Start NotYet None
+
+== harness-switch-app-v1/status-stuck-source-advanced.json
+Stuck { says: None } to Some("Claude Code"), stop false, try again true
+  Pause Done None
+  Summarize Done None
+  Translate Done None
+  Check Done None
+  CopyUndo Done None
+  MoveMemory Done None
+  SetUp Failed None
+  Start NotYet None
+
+== harness-switch-app-v1/status-stuck-timed-out.json
+Stuck { says: None } to Some("Claude Code"), stop false, try again true
+  Pause Done None
+  Summarize Done None
+  Translate Done None
+  Check Done None
+  CopyUndo Done None
+  MoveMemory Failed None
+  SetUp NotYet None
+  Start NotYet None
+
+== harness-switch-app-v1/status-translate.json
+Moves to Some("Model Runner"), stop true, try again false
+  Pause Done None
+  Summarize Done None
+  Translate Running None
+  Import NotYet None
+  Check NotYet None
+  CopyUndo NotYet None
+  MoveMemory NotYet None
+  SetUp NotYet None
+  Start NotYet None
+
+== harness-switch-app-v1/status-unknown-step.json
+Moves to Some("Model Runner"), stop false, try again false
+  Pause Done None
+  Summarize Done None
+  Translate Done None
+  Import Done None
+  Check Done None
+  CopyUndo Done None
+  MoveMemory Done None
+  Other Running None
+  Start NotYet None
+
+== harness-switch-app-v1/status-wrap-up-waiting.json
+Moves to Some("Model Runner"), stop true, try again false
+  Pause Done None
+  Summarize Waiting { until: Some(1700000060000), waits_for: None } Some((8, 20))
+  Translate NotYet None
+  Import NotYet None
+  Check NotYet None
+  CopyUndo NotYet None
+  MoveMemory NotYet None
+  SetUp NotYet None
+  Start NotYet None
+
+== harness-switch-app-v1/switch-status-watch.json
+no card
+Moves to Some("Claude Code"), stop true, try again false
+  Pause NotYet None
+  Summarize NotYet None
+  Translate NotYet None
+  Check NotYet None
+  CopyUndo NotYet None
+  MoveMemory NotYet None
+  SetUp NotYet None
+  Start NotYet None
+Moves to Some("Claude Code"), stop true, try again false
+  Pause Done None
+  Summarize Running None
+  Translate NotYet None
+  Check NotYet None
+  CopyUndo NotYet None
+  MoveMemory NotYet None
+  SetUp NotYet None
+  Start NotYet None
+Moves to Some("Claude Code"), stop true, try again false
+  Pause Done None
+  Summarize Waiting { until: Some(1700000060000), waits_for: None } Some((8, 20))
+  Translate NotYet None
+  Check NotYet None
+  CopyUndo NotYet None
+  MoveMemory NotYet None
+  SetUp NotYet None
+  Start NotYet None
+
+== harness-switch-app-v2/cancel-before-point-of-no-return.json
+StopMove { fonso: "switch-app-head", switch: "00000000000000000000000000000001" }
+news None
+Stopped { by_person: true, during: Some(Summarize), says: None } to Some("Claude Code"), stop false, try again false
+  Pause Done None
+  Summarize Failed None
+  Translate NotYet None
+  Check NotYet None
+  MoveMemory NotYet None
+  SetUp NotYet None
+  Start NotYet None
+
+== harness-switch-app-v2/cancel-chain-started.json
+StopMove { fonso: "switch-app-head", switch: "00000000000000000000000000000001" }
+news None
+GoesBack to Some("Claude Code"), stop false, try again false
+  Pause Done None
+  Summarize Failed None
+  Translate NotYet None
+  Check NotYet None
+  MoveMemory NotYet None
+  SetUp NotYet None
+  Start NotYet None
+
+== harness-switch-app-v2/start-harness-unsupported.json
+StartMove { fonso: "switch-app-head", harness: "pi", model: Model { provider: "anthropic", model: "claude", variant: None, service_tier: None }, notice_shown: false, before: None }
+Some(Start { to: Harness { id: "pi", name: Some("There") }, state: Trouble(Refused(Code { code: "harness_unsupported" })) }), the sheet is open: true
+no card
+
+== harness-switch-app-v2/start-invalid-params.json
+StartMove { fonso: "switch-app-head", harness: "not-a-harness", model: Model { provider: "anthropic", model: "claude", variant: None, service_tier: None }, notice_shown: false, before: None }
+Some(Start { to: Harness { id: "not-a-harness", name: Some("There") }, state: Trouble(Refused(Code { code: "invalid_params" })) }), the sheet is open: true
+no card
+
+== harness-switch-app-v2/start-switch-notice-required.json
+StartMove { fonso: "switch-app-head", harness: "claude-code", model: Model { provider: "anthropic", model: "claude", variant: None, service_tier: None }, notice_shown: false, before: None }
+Some(Start { to: Harness { id: "claude-code", name: Some("There") }, state: Trouble(Refused(Code { code: "switch_notice_required" })) }), the sheet is open: true
+no card
+
+== harness-switch-app-v2/status-aborted-cancelled.json
+Stopped { by_person: true, during: Some(Summarize), says: None } to Some("Claude Code"), stop false, try again false
+  Pause Done None
+  Summarize Failed None
+  Translate NotYet None
+  Check NotYet None
+  MoveMemory NotYet None
+  SetUp NotYet None
+  Start NotYet None
+
+== harness-switch-app-v2/status-aborted-check-failed.json
+Stopped { by_person: false, during: Some(Check), says: None } to Some("Claude Code"), stop false, try again false
+  Pause Done None
+  Summarize Done None
+  Translate Done None
+  Check Failed None
+  MoveMemory NotYet None
+  SetUp NotYet None
+  Start NotYet None
+
+== harness-switch-app-v2/status-aborted-check-stalled.json
+Stopped { by_person: false, during: Some(Check), says: None } to Some("Claude Code"), stop false, try again false
+  Pause Done None
+  Summarize Done None
+  Translate Done None
+  Check Failed None
+  MoveMemory NotYet None
+  SetUp NotYet None
+  Start NotYet None
+
+== harness-switch-app-v2/status-aborted-step-refused.json
+Stopped { by_person: false, during: Some(Translate), says: Some("Third-Party Harnesses refused a step of the move, so nothing moved. The Fonso goes on where it was.") } to Some("Claude Code"), stop false, try again false
+  Pause Done None
+  Summarize Done None
+  Translate Failed None
+  Check NotYet None
+  MoveMemory NotYet None
+  SetUp NotYet None
+  Start NotYet None
+
+== harness-switch-app-v2/status-aborted-wrap-up-stalled.json
+Stopped { by_person: false, during: Some(Summarize), says: None } to Some("Claude Code"), stop false, try again false
+  Pause Done None
+  Summarize Failed None
+  Translate NotYet None
+  Check NotYet None
+  MoveMemory NotYet None
+  SetUp NotYet None
+  Start NotYet None
+
+== harness-switch-app-v2/status-check.json
+Moves to Some("Model Runner"), stop true, try again false
+  Pause Done None
+  Summarize Done None
+  Translate Done None
+  Import Done None
+  Check Running None
+  MoveMemory NotYet None
+  SetUp NotYet None
+  Start NotYet None
+
+== harness-switch-app-v2/status-code-history.json
+Moves to Some("Model Runner"), stop false, try again false
+  Pause Done None
+  Summarize Done None
+  Translate Done None
+  Import Done None
+  Check Done None
+  MoveMemory Running None
+  SetUp NotYet None
+  Start NotYet None
+
+== harness-switch-app-v2/status-done.json
+Done to Some("Model Runner"), stop false, try again false
+  Pause Done None
+  Summarize Done None
+  Translate Done None
+  Import Done None
+  Check Done None
+  MoveMemory Done None
+  SetUp Done None
+  Start Done None
+
+== harness-switch-app-v2/status-first-view.json
+Moves to Some("Model Runner"), stop false, try again false
+  Pause Done None
+  Summarize Done None
+  Translate Done None
+  Import Done None
+  Check Done None
+  MoveMemory Done None
+  SetUp Running None
+  Start NotYet None
+
+== harness-switch-app-v2/status-hold-blocked.json
+Moves to Some("Model Runner"), stop true, try again false
+  Pause Waiting { until: None, waits_for: Some(ToolCall) } None
+  Summarize NotYet None
+  Translate NotYet None
+  Import NotYet None
+  Check NotYet None
+  MoveMemory NotYet None
+  SetUp NotYet None
+  Start NotYet None
+
+== harness-switch-app-v2/status-hold-running.json
+Moves to Some("Model Runner"), stop true, try again false
+  Pause Running None
+  Summarize NotYet None
+  Translate NotYet None
+  Import NotYet None
+  Check NotYet None
+  MoveMemory NotYet None
+  SetUp NotYet None
+  Start NotYet None
+
+== harness-switch-app-v2/status-hold-waiting.json
+Moves to Some("Model Runner"), stop true, try again false
+  Pause Waiting { until: None, waits_for: Some(Pause) } None
+  Summarize NotYet None
+  Translate NotYet None
+  Import NotYet None
+  Check NotYet None
+  MoveMemory NotYet None
+  SetUp NotYet None
+  Start NotYet None
+
+== harness-switch-app-v2/status-import.json
+Moves to Some("Model Runner"), stop true, try again false
+  Pause Done None
+  Summarize Done None
+  Translate Done None
+  Import Running None
+  Check NotYet None
+  MoveMemory NotYet None
+  SetUp NotYet None
+  Start NotYet None
+
+== harness-switch-app-v2/status-leave.json
+Moves to Some("Claude Code"), stop false, try again false
+  PrepareOlder Done None
+  Pause Done None
+  Collect Done None
+  Import Done None
+  Check Done None
+  MoveMemory Done None
+  SetUp Done None
+  Start Done None
+  Leave Running None
+
+== harness-switch-app-v2/status-move-memory.json
+Moves to Some("Model Runner"), stop false, try again false
+  Pause Done None
+  Summarize Done None
+  Translate Done None
+  Import Done None
+  Check Done None
+  MoveMemory Running None
+  SetUp NotYet None
+  Start NotYet None
+
+== harness-switch-app-v2/status-pending.json
+Moves to Some("Model Runner"), stop true, try again false
+  Pause NotYet None
+  Summarize NotYet None
+  Translate NotYet None
+  Import NotYet None
+  Check NotYet None
+  MoveMemory NotYet None
+  SetUp NotYet None
+  Start NotYet None
+
+== harness-switch-app-v2/status-seal-cancelled.json
+Stopped { by_person: true, during: Some(PrepareOlder), says: None } to Some("Model Runner"), stop false, try again false
+  PrepareOlder Failed None
+  Pause NotYet None
+  Summarize NotYet None
+  Collect NotYet None
+  Import NotYet None
+  Check NotYet None
+  MoveMemory NotYet None
+  SetUp NotYet None
+  Start NotYet None
+  Leave NotYet None
+
+== harness-switch-app-v2/status-seal-pending.json
+Moves to Some("Claude Code"), stop true, try again false
+  PrepareOlder NotYet None
+  Pause NotYet None
+  Summarize NotYet None
+  Collect NotYet None
+  Import NotYet None
+  Check NotYet None
+  MoveMemory NotYet None
+  SetUp NotYet None
+  Start NotYet None
+  Leave NotYet None
+
+== harness-switch-app-v2/status-seal-running.json
+Moves to Some("Claude Code"), stop true, try again false
+  PrepareOlder Running Some((41000, 64000))
+  Pause NotYet None
+  Summarize NotYet None
+  Collect NotYet None
+  Import NotYet None
+  Check NotYet None
+  MoveMemory NotYet None
+  SetUp NotYet None
+  Start NotYet None
+  Leave NotYet None
+
+== harness-switch-app-v2/status-sealed-done.json
+Done to Some("Claude Code"), stop false, try again false
+  PrepareOlder Done None
+  Pause Done None
+  Collect Done None
+  Import Done None
+  Check Done None
+  MoveMemory Done None
+  SetUp Done None
+  Start Done None
+  Leave Done None
+
+== harness-switch-app-v2/status-sealed-export-without-summary.json
+Moves to Some("Claude Code"), stop true, try again false
+  PrepareOlder Done None
+  Pause Done None
+  Collect Running None
+  Import NotYet None
+  Check NotYet None
+  MoveMemory NotYet None
+  SetUp NotYet None
+  Start NotYet None
+  Leave NotYet None
+
+== harness-switch-app-v2/status-sealed-hold.json
+Moves to Some("Claude Code"), stop true, try again false
+  PrepareOlder Done None
+  Pause Running None
+  Summarize NotYet None
+  Collect NotYet None
+  Import NotYet None
+  Check NotYet None
+  MoveMemory NotYet None
+  SetUp NotYet None
+  Start NotYet None
+  Leave NotYet None
+
+== harness-switch-app-v2/status-sealed-start-without-memory.json
+Moves to Some("Claude Code"), stop false, try again false
+  PrepareOlder Done None
+  Pause Done None
+  Collect Done None
+  Import Done None
+  Check Done None
+  Start Running None
+  Leave NotYet None
+
+== harness-switch-app-v2/status-start.json
+Moves to Some("Model Runner"), stop false, try again false
+  Pause Done None
+  Summarize Done None
+  Translate Done None
+  Import Done None
+  Check Done None
+  MoveMemory Done None
+  SetUp Done None
+  Start Running None
+
+== harness-switch-app-v2/status-stuck-abort-unconfirmed.json
+Stuck { says: None } to Some("Claude Code"), stop false, try again true
+  Pause Done None
+  Summarize Done None
+  Translate Done None
+  Check Failed None
+  MoveMemory NotYet None
+  SetUp NotYet None
+  Start NotYet None
+
+== harness-switch-app-v2/status-stuck-move-failed.json
+Stuck { says: None } to Some("Claude Code"), stop false, try again true
+  Pause Done None
+  Summarize Done None
+  Translate Done None
+  Check Done None
+  MoveMemory Failed None
+  SetUp NotYet None
+  Start NotYet None
+
+== harness-switch-app-v2/status-stuck-source-advanced.json
+Stuck { says: None } to Some("Claude Code"), stop false, try again true
+  Pause Done None
+  Summarize Done None
+  Translate Done None
+  Check Done None
+  MoveMemory Done None
+  SetUp Failed None
+  Start NotYet None
+
+== harness-switch-app-v2/status-stuck-step-refused.json
+Stuck { says: Some("Magic Context refused a step of the move, so the move couldn't finish.") } to Some("Claude Code"), stop false, try again true
+  Pause Done None
+  Summarize Done None
+  Translate Done None
+  Check Done None
+  MoveMemory Failed None
+  SetUp NotYet None
+  Start NotYet None
+
+== harness-switch-app-v2/status-stuck-timed-out.json
+Stuck { says: None } to Some("Claude Code"), stop false, try again true
+  Pause Done None
+  Summarize Done None
+  Translate Done None
+  Check Done None
+  MoveMemory Failed None
+  SetUp NotYet None
+  Start NotYet None
+
+== harness-switch-app-v2/status-translate.json
+Moves to Some("Model Runner"), stop true, try again false
+  Pause Done None
+  Summarize Done None
+  Translate Running None
+  Import NotYet None
+  Check NotYet None
+  MoveMemory NotYet None
+  SetUp NotYet None
+  Start NotYet None
+
+== harness-switch-app-v2/status-unknown-step.json
+Moves to Some("Model Runner"), stop false, try again false
+  Pause Done None
+  Summarize Done None
+  Translate Done None
+  Import Done None
+  Check Done None
+  MoveMemory Done None
+  Other Running None
+  Start NotYet None
+
+== harness-switch-app-v2/status-wrap-up-waiting.json
+Moves to Some("Model Runner"), stop true, try again false
+  Pause Done None
+  Summarize Waiting { until: Some(1700000060000), waits_for: None } Some((8, 20))
+  Translate NotYet None
+  Import NotYet None
+  Check NotYet None
+  MoveMemory NotYet None
+  SetUp NotYet None
+  Start NotYet None
+
+== harness-switch-app-v2/switch-status-watch.json
+no card
+Moves to Some("Claude Code"), stop true, try again false
+  Pause NotYet None
+  Summarize NotYet None
+  Translate NotYet None
+  Check NotYet None
+  MoveMemory NotYet None
+  SetUp NotYet None
+  Start NotYet None
+Moves to Some("Claude Code"), stop true, try again false
+  Pause Done None
+  Summarize Running None
+  Translate NotYet None
+  Check NotYet None
+  MoveMemory NotYet None
+  SetUp NotYet None
+  Start NotYet None
+Moves to Some("Claude Code"), stop true, try again false
+  Pause Done None
+  Summarize Waiting { until: Some(1700000060000), waits_for: None } Some((8, 20))
+  Translate NotYet None
+  Check NotYet None
+  MoveMemory NotYet None
+  SetUp NotYet None
+  Start NotYet None
+
+== harness-switch-targets-v1/targets-agent-moving.json
+the row is there: true
+opencode2 Some("OpenCode 2") by thalamus-harness: No(FonsoMoves)
+claude-code Some("Claude Code") by thalamus-harness: No(FonsoMoves)
+antigravity Some("Antigravity") by thalamus-harness: No(FonsoMoves)
+broca Some("Model Runner") by broca: No(FonsoMoves)
+
+== harness-switch-targets-v1/targets-antigravity-offered.json
+the row is there: true
+opencode2 Some("OpenCode 2") by thalamus-harness: No(RunsOnIt)
+claude-code Some("Claude Code") by thalamus-harness: Yes { history: Copied(ComesBack), notice: None }
+antigravity Some("Antigravity") by thalamus-harness: Yes { history: Copied(OneWay), notice: None }
+broca Some("Model Runner") by broca: Yes { history: Copied(OneWay), notice: None }
+
+== harness-switch-targets-v1/targets-model-runner.json
+the row is there: true
+opencode2 Some("OpenCode 2") by thalamus-harness: No(NotSupported)
+claude-code Some("Claude Code") by thalamus-harness: No(NotSupported)
+antigravity Some("Antigravity") by thalamus-harness: No(NotSupported)
+broca Some("Model Runner") by broca: No(RunsOnIt)
+
+== harness-switch-targets-v1/targets-move-unavailable.json
+the row is there: true
+opencode2 Some("OpenCode 2") by thalamus-harness: No(RunsOnIt)
+claude-code Some("Claude Code") by thalamus-harness: Yes { history: Copied(ComesBack), notice: None }
+antigravity Some("Antigravity") by thalamus-harness: No(NotSupported)
+broca Some("Model Runner") by broca: No(NotReady { services: ["broca"] })
+
+== harness-switch-targets-v1/targets-thalamus-opencode2.json
+the row is there: true
+opencode2 Some("OpenCode 2") by thalamus-harness: No(RunsOnIt)
+claude-code Some("Claude Code") by thalamus-harness: Yes { history: Copied(ComesBack), notice: None }
+antigravity Some("Antigravity") by thalamus-harness: No(NotSupported)
+broca Some("Model Runner") by broca: Yes { history: Copied(OneWay), notice: None }
+
+== harness-switch-targets-v2/targets-agent-moving.json
+the row is there: true
+opencode2 Some("OpenCode 2") by thalamus-harness: No(FonsoMoves)
+claude-code Some("Claude Code") by thalamus-harness: No(FonsoMoves)
+antigravity Some("Antigravity") by thalamus-harness: No(FonsoMoves)
+broca Some("Model Runner") by broca: No(FonsoMoves)
+
+== harness-switch-targets-v2/targets-antigravity-offered.json
+the row is there: true
+opencode2 Some("OpenCode 2") by thalamus-harness: No(RunsOnIt)
+claude-code Some("Claude Code") by thalamus-harness: Yes { history: Copied(ComesBack), notice: None }
+antigravity Some("Antigravity") by thalamus-harness: Yes { history: Copied(OneWay), notice: None }
+broca Some("Model Runner") by broca: Yes { history: Copied(OneWay), notice: None }
+
+== harness-switch-targets-v2/targets-model-runner.json
+the row is there: true
+opencode2 Some("OpenCode 2") by thalamus-harness: No(NotSupported)
+claude-code Some("Claude Code") by thalamus-harness: No(NotSupported)
+antigravity Some("Antigravity") by thalamus-harness: No(NotSupported)
+broca Some("Model Runner") by broca: No(RunsOnIt)
+
+== harness-switch-targets-v2/targets-move-unavailable.json
+the row is there: true
+opencode2 Some("OpenCode 2") by thalamus-harness: No(RunsOnIt)
+claude-code Some("Claude Code") by thalamus-harness: Yes { history: Copied(ComesBack), notice: None }
+antigravity Some("Antigravity") by thalamus-harness: No(NotSupported)
+broca Some("Model Runner") by broca: No(NotReady { services: ["broca"] })
+
+== harness-switch-targets-v2/targets-sealed-again.json
+the row is there: true
+opencode2 Some("OpenCode 2") by thalamus-harness: No(RunsOnIt)
+claude-code Some("Claude Code") by thalamus-harness: Yes { history: StaysBehind, notice: None }
+antigravity Some("Antigravity") by thalamus-harness: Yes { history: StaysBehind, notice: None }
+pi Some("Pi") by thalamus-harness: Yes { history: StaysBehind, notice: None }
+broca Some("Model Runner") by broca: Yes { history: StaysBehind, notice: None }
+
+== harness-switch-targets-v2/targets-sealed-first.json
+the row is there: true
+opencode2 Some("OpenCode 2") by thalamus-harness: No(RunsOnIt)
+claude-code Some("Claude Code") by thalamus-harness: Yes { history: StaysBehind, notice: Some("If this Fonso's chat was ever summarized, the Fonso can't be archived or moved to another computer after this switch, until a later update. Everything else works as before.") }
+antigravity Some("Antigravity") by thalamus-harness: Yes { history: StaysBehind, notice: Some("If this Fonso's chat was ever summarized, the Fonso can't be archived or moved to another computer after this switch, until a later update. Everything else works as before.") }
+pi Some("Pi") by thalamus-harness: Yes { history: StaysBehind, notice: Some("If this Fonso's chat was ever summarized, the Fonso can't be archived or moved to another computer after this switch, until a later update. Everything else works as before.") }
+broca Some("Model Runner") by broca: Yes { history: StaysBehind, notice: Some("If this Fonso's chat was ever summarized, the Fonso can't be archived or moved to another computer after this switch, until a later update. Everything else works as before.") }
+
+== harness-switch-targets-v2/targets-sealed-from-model-runner.json
+the row is there: true
+opencode2 Some("OpenCode 2") by thalamus-harness: Yes { history: StaysBehind, notice: Some("If this Fonso's chat was ever summarized, the Fonso can't be archived or moved to another computer after this switch, until a later update. Everything else works as before.") }
+claude-code Some("Claude Code") by thalamus-harness: Yes { history: StaysBehind, notice: Some("If this Fonso's chat was ever summarized, the Fonso can't be archived or moved to another computer after this switch, until a later update. Everything else works as before.") }
+antigravity Some("Antigravity") by thalamus-harness: Yes { history: StaysBehind, notice: Some("If this Fonso's chat was ever summarized, the Fonso can't be archived or moved to another computer after this switch, until a later update. Everything else works as before.") }
+pi Some("Pi") by thalamus-harness: Yes { history: StaysBehind, notice: Some("If this Fonso's chat was ever summarized, the Fonso can't be archived or moved to another computer after this switch, until a later update. Everything else works as before.") }
+broca Some("Model Runner") by broca: No(RunsOnIt)
+
+== harness-switch-targets-v2/targets-sealed-from-pi.json
+the row is there: true
+opencode2 Some("OpenCode 2") by thalamus-harness: Yes { history: StaysBehind, notice: Some("If this Fonso's chat was ever summarized, the Fonso can't be archived or moved to another computer after this switch, until a later update. Everything else works as before.") }
+claude-code Some("Claude Code") by thalamus-harness: Yes { history: StaysBehind, notice: Some("If this Fonso's chat was ever summarized, the Fonso can't be archived or moved to another computer after this switch, until a later update. Everything else works as before.") }
+antigravity Some("Antigravity") by thalamus-harness: Yes { history: StaysBehind, notice: Some("If this Fonso's chat was ever summarized, the Fonso can't be archived or moved to another computer after this switch, until a later update. Everything else works as before.") }
+pi Some("Pi") by thalamus-harness: No(RunsOnIt)
+broca Some("Model Runner") by broca: Yes { history: StaysBehind, notice: Some("If this Fonso's chat was ever summarized, the Fonso can't be archived or moved to another computer after this switch, until a later update. Everything else works as before.") }
+
+== harness-switch-targets-v2/targets-sealed-parts-unreadable.json
+the row is there: true
+opencode2 Some("OpenCode 2") by thalamus-harness: No(RunsOnIt)
+claude-code Some("Claude Code") by thalamus-harness: No(HistoryUnreadable)
+antigravity Some("Antigravity") by thalamus-harness: No(HistoryUnreadable)
+broca Some("Model Runner") by broca: No(HistoryUnreadable)
+
+== harness-switch-targets-v2/targets-thalamus-opencode2.json
+the row is there: true
+opencode2 Some("OpenCode 2") by thalamus-harness: No(RunsOnIt)
+claude-code Some("Claude Code") by thalamus-harness: Yes { history: Copied(ComesBack), notice: None }
+antigravity Some("Antigravity") by thalamus-harness: No(NotSupported)
+broca Some("Model Runner") by broca: Yes { history: Copied(OneWay), notice: None }
+
+== plan-change-view-v1/fleet-status-internal-only.json
+switch-app-head: plan Some(Internal), quiet None, asleep None, moves false, sign None
+
+== plan-change-view-v1/fleet-status-model-change.json
+switch-app-head: plan None, quiet None, asleep None, moves false, sign None
+
+== plan-change-view-v1/fleet-status-notice-templates.json
+switch-app-head: plan Some(Waits), quiet None, asleep None, moves false, sign None
+
+== plan-change-view-v1/fleet-status-watch-inherited-automatic.json
+switch-app-head: plan None, quiet None, asleep None, moves false, sign None
+switch-app-head: plan None, quiet None, asleep None, moves false, sign None
+
+== plan-change-view-v1/fleet-status-watch-inherited-explicit.json
+switch-app-head: plan None, quiet None, asleep None, moves false, sign None
+switch-app-head: plan None, quiet None, asleep None, moves false, sign None
+
+== plan-change-view-v1/fleet-status-watch-internal-only.json
+switch-app-head: plan Some(Internal), quiet None, asleep None, moves false, sign None
+switch-app-head: plan None, quiet None, asleep None, moves false, sign None
+
+== plan-change-view-v1/fleet-status-watch-model-change.json
+switch-app-head: plan None, quiet None, asleep None, moves false, sign None
+
+== plan-change-view-v1/fleet-status-watch-notice-templates.json
+switch-app-head: plan Some(Waits), quiet None, asleep None, moves false, sign None
+switch-app-head: plan None, quiet None, asleep None, moves false, sign None
+
+== plan-change-view-v1/fleet-status-watch.json
+switch-app-head: plan Some(Waits), quiet None, asleep None, moves false, sign None
+switch-app-head: plan None, quiet None, asleep None, moves false, sign None
+
+== plan-change-view-v1/fleet-status.json
+switch-app-head: plan Some(Waits), quiet None, asleep None, moves false, sign None
+
+== plan-change-view-v1/flush-batch-next-view-unsupported.json
+a list of Fonsos in one request, which this app never sends
+
+== plan-change-view-v1/flush-batch-pending-changed.json
+a list of Fonsos in one request, which this app never sends
+
+== plan-change-view-v1/flush-explicit-now.json
+ApplyPlan { fonso: "agent_00000011", generation: 1, when: Now }
+plan Some(1) begins Some(AtRebuild(None)), buttons [AtReduction, Now], cannot wait false, may lose thinking false, internal true
+model None, now None
+notices false, news None
+
+== plan-change-view-v1/flush-idle.json
+ApplyPlan { fonso: "agent_00000011", generation: 1, when: Now }
+plan Some(1) begins Some(AtRebuild(None)), buttons [AtReduction, Now], cannot wait false, may lose thinking false, internal true
+model None, now None
+notices false, news None
+
+== plan-change-view-v1/flush-next-view-unsupported.json
+ApplyPlan { fonso: "agent_00000011", generation: 1, when: NextReduction }
+plan Some(1) begins Some(AtRebuild(None)), buttons [AtReduction, Now], cannot wait false, may lose thinking false, internal true
+model None, now None
+notices false, news Some(CannotWaitNow)
+
+== plan-change-view-v1/flush-next-view.json
+ApplyPlan { fonso: "agent_00000011", generation: 1, when: NextReduction }
+plan Some(1) begins Some(AtRebuild(None)), buttons [AtReduction, Now], cannot wait false, may lose thinking false, internal true
+model None, now None
+notices false, news None
+
+== plan-change-view-v1/flush-parked.json
+ApplyPlan { fonso: "agent_00000011", generation: 1, when: Now }
+plan Some(1) begins Some(AtRebuild(None)), buttons [AtReduction, Now], cannot wait false, may lose thinking false, internal true
+model None, now None
+notices false, news None
+
+== plan-change-view-v1/flush-pending-changed.json
+ApplyPlan { fonso: "agent_00000011", generation: 1, when: Now }
+plan Some(2) begins Some(AtRebuild(None)), buttons [AtReduction, Now], cannot wait false, may lose thinking false, internal true
+model None, now None
+notices false, news Some(Replaced)
+
+== plan-change-view-v1/flush-refused.json
+ApplyPlan { fonso: "agent_00000099", generation: 1, when: Now }
+plan Some(1) begins Some(AtRebuild(None)), buttons [AtReduction, Now], cannot wait false, may lose thinking false, internal true
+model None, now None
+notices false, news Some(Trouble(Refused(Code { code: "runner_head_not_runner_head" })))
+
+== plan-change-view-v1/flush-running.json
+ApplyPlan { fonso: "agent_00000011", generation: 1, when: Now }
+plan Some(1) begins Some(AtRebuild(None)), buttons [AtReduction, Now], cannot wait false, may lose thinking false, internal true
+model None, now None
+notices false, news None
+
+== plan-change-view-v1/flush-unchanged.json
+ApplyPlan { fonso: "agent_00000011", generation: 1, when: Now }
+plan Some(1) begins Some(AtRebuild(None)), buttons [AtReduction, Now], cannot wait false, may lose thinking false, internal true
+model None, now None
+notices false, news None
+
+== plan-change-view-v1/pending-after-idle-apply-now.json
+row None
+plan Some(2) begins Some(WithNextMessage { after_this_turn: false }), buttons [], cannot wait false, may lose thinking false, internal false
+model None, now Some(Model { provider: "anthropic", model: "claude-sonnet-4-6", variant: None, service_tier: Some("standard") })
+notices true, news None
+
+== plan-change-view-v1/pending-facts-only.json
+row Some(Internal)
+plan Some(2) begins Some(AtRebuild(Some(Also { after: 21600003, at_reduction: false }))), buttons [WithNextMessage], cannot wait true, may lose thinking false, internal true
+model None, now Some(Model { provider: "anthropic", model: "claude-sonnet-4-6", variant: None, service_tier: Some("standard") })
+notices false, news None
+
+== plan-change-view-v1/pending-inherited-automatic.json
+row None
+plan Some(189) begins Some(CannotWait), buttons [], cannot wait false, may lose thinking false, internal false
+model None, now Some(Model { provider: "anthropic", model: "claude", variant: None, service_tier: Some("standard") })
+notices true, news None
+
+== plan-change-view-v1/pending-inherited-explicit.json
+row None
+plan Some(189) begins Some(WithNextMessage { after_this_turn: false }), buttons [], cannot wait false, may lose thinking false, internal false
+model None, now Some(Model { provider: "anthropic", model: "claude", variant: None, service_tier: Some("standard") })
+notices true, news None
+
+== plan-change-view-v1/pending-model.json
+row None
+Some(Latest)
+
+== plan-change-view-v1/pending-next-view.json
+row Some(Waits)
+plan Some(1) begins Some(AtReduction), buttons [Now], cannot wait false, may lose thinking false, internal false
+model None, now Some(Model { provider: "anthropic", model: "claude-sonnet-4-6", variant: None, service_tier: Some("standard") })
+notices true, news None
+
+== plan-change-view-v1/pending-none.json
+row None
+Some(Latest)
+
+== plan-change-view-v1/pending-templates-only.json
+row Some(Waits)
+plan Some(1) begins Some(AtRebuild(Some(Also { after: 21600003, at_reduction: false }))), buttons [WithNextMessage], cannot wait true, may lose thinking false, internal false
+model None, now Some(Model { provider: "anthropic", model: "claude-sonnet-4-6", variant: None, service_tier: Some("standard") })
+notices true, news None
+
+== plan-change-view-v1/pending-tool-schema.json
+row Some(Waits)
+plan Some(2) begins Some(AtRebuild(Some(Also { after: 21600003, at_reduction: false }))), buttons [WithNextMessage], cannot wait true, may lose thinking true, internal false
+model None, now Some(Model { provider: "anthropic", model: "claude-sonnet-4-6", variant: None, service_tier: Some("standard") })
+ToolChange { name: "example", module: Some("example-tools"), change: Changed, words: Some(("{\n  \"properties\": {\n    \"limit\": {\n      \"type\": \"integer\"\n    }\n  },\n  \"type\": \"object\"\n}", "{\n  \"properties\": {\n    \"limit\": {\n      \"maximum\": 10,\n      \"type\": \"integer\"\n    }\n  },\n  \"type\": \"object\"\n}")) }
+notices false, news None
+
+== runner-head-flush-v1/already_pending.json
+ApplyPlan { fonso: "agent_00000011", generation: 1, when: Now }
+plan Some(1) begins Some(AtRebuild(None)), buttons [AtReduction, Now], cannot wait false, may lose thinking false, internal true
+model None, now None
+notices false, news None
+
+== runner-head-flush-v1/already_pending_next_view.json
+ApplyPlan { fonso: "agent_00000011", generation: 1, when: NextReduction }
+plan Some(1) begins Some(AtRebuild(None)), buttons [AtReduction, Now], cannot wait false, may lose thinking false, internal true
+model None, now None
+notices false, news None
+
+== runner-head-flush-v1/batch-mixed.json
+a list of Fonsos in one request, which this app never sends
+
+== runner-head-flush-v1/batch-refused-both.json
+a list of Fonsos in one request, which this app never sends
+
+== runner-head-flush-v1/batch-refused-duplicate.json
+a list of Fonsos in one request, which this app never sends
+
+== runner-head-flush-v1/batch-refused-empty.json
+a list of Fonsos in one request, which this app never sends
+
+== runner-head-flush-v1/batch-refused-over-cap.json
+a list of Fonsos in one request, which this app never sends
+
+== runner-head-flush-v1/changed.json
+ApplyPlan { fonso: "agent_00000011", generation: 1, when: Now }
+plan Some(1) begins Some(AtRebuild(None)), buttons [AtReduction, Now], cannot wait false, may lose thinking false, internal true
+model None, now None
+notices false, news None
+
+== runner-head-flush-v1/configured-persona.json
+ApplyPlan { fonso: "agent_00000011", generation: 1, when: Now }
+plan Some(1) begins Some(AtRebuild(None)), buttons [AtReduction, Now], cannot wait false, may lose thinking false, internal true
+model None, now None
+notices false, news None
+
+== runner-head-flush-v1/details-pending.json
+Team { project: None, project_id: Some("project-runner"), purpose: None, reports_to: Some(You), reports: [], workspace_memory: None, in_project: [Member { fonso: "agent_00000011", name: "agent_00000011", role: Some(Head), purpose: None, sign: None }] }
+harness Some(Harness { id: "opencode2", name: Some("OpenCode 2") })
+model Some(Model { provider: "anthropic", model: "claude-sonnet-4-6", variant: None, service_tier: Some("standard") })
+
+== runner-head-flush-v1/pending-hash-only.json
+row Some(Waits)
+plan Some(1) begins Some(AtRebuild(Some(Also { after: 21600003, at_reduction: false }))), buttons [WithNextMessage], cannot wait true, may lose thinking true, internal false
+model None, now Some(Model { provider: "anthropic", model: "claude-sonnet-4-6", variant: None, service_tier: Some("standard") })
+ToolChange { name: "new_tool", module: Some("tools-provider"), change: Added, words: None }
+ToolChange { name: "old_tool", module: Some("tools-provider"), change: Removed, words: None }
+TextChange { part: OfThisFonso, module: Some("prefrontal"), change: Changed, lines: None, is_cut: false }
+notices false, news None
+
+== runner-head-flush-v1/pending-none.json
+row None
+Some(Latest)
+
+== runner-head-flush-v1/pending-tools-and-text.json
+row Some(Waits)
+plan Some(1) begins Some(AtRebuild(Some(Also { after: 21600003, at_reduction: false }))), buttons [WithNextMessage], cannot wait true, may lose thinking true, internal false
+model None, now Some(Model { provider: "anthropic", model: "claude-sonnet-4-6", variant: None, service_tier: Some("standard") })
+ToolChange { name: "new_tool", module: Some("tools-provider"), change: Added, words: None }
+ToolChange { name: "old_tool", module: Some("tools-provider"), change: Removed, words: None }
+TextChange { part: OfThisFonso, module: Some("prefrontal"), change: Changed, lines: Some([Before("Old instruction."), After("New instruction.")]), is_cut: false }
+notices false, news None
+
+== runner-head-flush-v1/pending-tools-only.json
+row Some(Waits)
+plan Some(1) begins Some(AtRebuild(Some(Also { after: 21600003, at_reduction: false }))), buttons [WithNextMessage], cannot wait true, may lose thinking true, internal false
+model None, now Some(Model { provider: "anthropic", model: "claude-sonnet-4-6", variant: None, service_tier: Some("standard") })
+ToolChange { name: "new_tool", module: Some("tools-provider"), change: Added, words: None }
+ToolChange { name: "old_tool", module: Some("tools-provider"), change: Removed, words: None }
+notices false, news None
+
+== runner-head-flush-v1/refused-non-operator.json
+ApplyPlan { fonso: "agent_00000011", generation: 1, when: Now }
+plan Some(1) begins Some(AtRebuild(None)), buttons [AtReduction, Now], cannot wait false, may lose thinking false, internal true
+model None, now None
+notices false, news Some(Trouble(Refused(Code { code: "operator_required" })))
+
+== runner-head-flush-v1/refused-plugin-head.json
+ApplyPlan { fonso: "agent_00000022", generation: 1, when: Now }
+plan Some(1) begins Some(AtRebuild(None)), buttons [AtReduction, Now], cannot wait false, may lose thinking false, internal true
+model None, now None
+notices false, news Some(Trouble(Refused(Code { code: "runner_head_not_runner_head" })))
+
+== runner-head-flush-v1/unchanged.json
+ApplyPlan { fonso: "agent_00000011", generation: 1, when: Now }
+plan Some(1) begins Some(AtRebuild(None)), buttons [AtReduction, Now], cannot wait false, may lose thinking false, internal true
+model None, now None
+notices false, news None
+

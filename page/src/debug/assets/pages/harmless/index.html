@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harbour Walk: visitors</title>
+<link rel="stylesheet" href="look/style.css">
+</head>
+<body>
+<img id="picture" src="harbour.png" alt="Two sailing boats">
+<main>
+<h1>Harbour Walk: visitors</h1>
+<ul id="contents">
+  <li><a href="#week">The week</a></li>
+  <li><a href="#counts">Where the counts come from</a></li>
+</ul>
+<h2 id="week">The week</h2>
+<p>This week <b>619</b> people walked the loop. Most came at the weekend, after the paper wrote about it.</p>
+<canvas id="chart" width="640" height="300"></canvas>
+<p>Opened <span id="times">?</span> times in this window.</p>
+<div style="height: 120vh"></div>
+<h2 id="counts">Where the counts come from</h2>
+<p>The counts come from the <a href="https://opendata.harbour.example/counters/walk?week=51">city’s open data page</a>. Rain on Tuesday kept many away.</p>
+<div style="height: 60vh"></div>
+</main>
+<script src="chart.js"></script>
+</body>
+</html>

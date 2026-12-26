@@ -1,0 +1,28 @@
+button “Back”  14,38 44x44
+heading “Juniper”  130.7,44 98.7x32
+    170.7,50.3 58.7x19.7 Juniper
+text “The key for the printer’s website, Use it to order prints, home-pc: Revoked, studio: Revoked. What was running is being stopped.”  32,106 296x95
+    32,106 231.3x21 The key for the printer’s website
+    32,127 126x20 Use it to order prints
+    32,147 106.3x18 home-pc: Revoked
+    32,165 296x36 in 2 lines studio: Revoked. What was running is being stopped.
+text “The key for the printer’s website, Use it to order prints, studio, home-pc: Revoked”  32,241 211.3x98
+    32,241 211.3x42 in 2 lines The key for the printer’s website
+    32,283 126x20 Use it to order prints
+    32,303 36.3x18 studio
+    32,321 106.3x18 home-pc: Revoked
+button “Revoke, The key for the printer’s website, Revoke”  255.3,273 72.7x34
+    268.3,282 46.7x16.3 Revoke
+text “The key for the printer’s website, Use it to order prints, Removing on other computers…, home-pc: Removed, attic: Waits for the computer, It still counts on attic until that’s confirmed there.”  32,379 282.3x113
+    32,379 231.3x21 The key for the printer’s website
+    32,400 126x20 Use it to order prints
+    32,420 183.3x18 Removing on other computers…
+    32,438 111x18 home-pc: Removed
+    32,456 164.7x18 attic: Waits for the computer
+    32,474 282.3x18 It still counts on attic until that’s confirmed there.
+text “The key for the printer’s website, Use it to order prints, Removed on all computers., home-pc: Removed, attic: Removed”  32,532 231.3x95
+    32,532 231.3x21 The key for the printer’s website
+    32,553 126x20 Use it to order prints
+    32,573 157.7x18 Removed on all computers.
+    32,591 111x18 home-pc: Removed
+    32,609 86x18 attic: Removed

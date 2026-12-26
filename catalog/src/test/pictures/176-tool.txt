@@ -1,0 +1,11 @@
+sheet “search_pages”  0,504 360x316
+heading “search_pages”  22,530 118.3x25
+    22,530 118.3x25 search_pages
+text “Searches all pages.”  22,562 129x22
+    22,562 129x22 Searches all pages.
+text “Reads”  16,600 328x50
+    32,614.7 45x21 Reads
+button “Turn off”  16,662 328x52
+    151,677.7 58x21 Turn off
+button “Close”  16,724 328x52
+    159.7,739.7 40.7x21 Close

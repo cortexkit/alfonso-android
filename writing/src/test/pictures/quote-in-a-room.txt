@@ -1,0 +1,4 @@
+field “Message harbour-walk,   /   / Which one?”  10,699 298x89
+    10,699 113.3x69 in 3 lines   /   / Which one?
+text “Quote: “The lamp is broken.””  26,709 282x46
+button “Send message”  308,744 42x44

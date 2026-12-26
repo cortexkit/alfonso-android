@@ -1,0 +1,24 @@
+heading “Add a computer”  22,68 172x30
+    22,68 172x30 Add a computer
+text “A pairing with home-pc didn’t finish”  32,112 180x62
+    32,124 180x38 in 2 lines A pairing with home-pc didn’t finish
+button “Check again, A pairing with home-pc didn’t finish, Check again”  224,126 104x34
+    237,135 78x16.3 Check again
+text “On the computer you’re adding, open Alfonso and choose Computers, then Add a phone. Then scan the code, or copy and paste it here.”  22,186 316x92
+    22,186 316x92 in 4 lines On the computer you’re adding, open Alfonso and choose Computers, then Add a phone. Then scan the code, or copy and paste it here.
+text “No Alfonso app there? Run ck callosum pair --qr”  24,294 312x36
+    24,294 312x36 in 2 lines No Alfonso app there? Run ck callosum pair --qr
+button “Scan the code”  16,344 328x52
+    129,359.7 102x21 Scan the code
+button “Paste the code”  16,406 328x52
+    126.3,421.7 107.3x21 Paste the code
+heading “Or confirm on another computer, OR CONFIRM ON ANOTHER COMPUTER”  22,484 271x18
+    22,484 271x18 OR CONFIRM ON ANOTHER COMPUTER
+button “home-pc, Online”  16,510 328x63
+    52,522 64.3x21 home-pc
+    52,543 36.7x18 Online
+button “studio, Not online now”  16,573 328x63
+    52,585 45x21 studio
+    52,606 87x18 Not online now
+button “Sign out”  16,728 328x52
+    150.3,743.7 59.7x21 Sign out

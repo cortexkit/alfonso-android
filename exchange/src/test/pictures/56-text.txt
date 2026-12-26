@@ -1,0 +1,30 @@
+sheet “Send to”  0,64 360x756
+button “Cancel”  14,96 44x44
+button “Send”, Choose who gets it., can't be pressed  278,96 70x44
+    296,108 34x20 Send
+heading “Send to”  150.7,108 58.7x19.7
+    150.7,108 58.7x19.7 Send to
+text “The walk begins at the old crane at ten. Whoever comes by train takes the exit to the harbour and goes along…”  16,152 328x108
+    82,164 246x84 in 4 lines The walk begins at the old crane at ten. Whoever comes by train takes the exit to the harbour and goes along…
+field “Add a note, ”  16,272 328x48
+    16,272 113.3x21 
+    30,284.7 76.7x23 Add a note
+field “Search, ”  16,332 328x48
+    16,332 113.3x21 
+    60,344.7 49x23 Search
+heading “Fonsos, FONSOS”  22,406 57.7x18
+    22,406 57.7x18 FONSOS
+box “Juniper, home-pc”, off  16,432 328x63
+    82,444 55x21 Juniper
+    82,465 50.3x18 home-pc
+box “Moss, studio”, off  16,507 328x63
+    82,519 39.7x21 Moss
+    82,540 36x18 studio
+box “Wren, home-pc”, off  16,582 328x63
+    82,594 37.7x21 Wren
+    82,615 50.3x18 home-pc
+heading “Rooms, ROOMS”  22,673 52.3x18
+    22,673 52.3x18 ROOMS
+box “Harbour walk, Channel · home-pc”, off  16,699 328x63
+    82,711 96.3x21 Harbour walk
+    82,732 107.3x18 Channel · home-pc

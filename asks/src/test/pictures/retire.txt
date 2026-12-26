@@ -1,0 +1,31 @@
+heading “Juniper, studio”  16,40.7 282x39
+    64,40.7 55x21 Juniper
+    83,61.7 36x18 studio
+button “Close”  300,38 44x44
+text “Juniper proposes retiring Harbour-signs”  30,104 300x50
+    30,104 300x50 in 2 lines Juniper proposes retiring Harbour-signs
+text “Fonso”  32,192 145.3x50
+    32,192 36x18 Fonso
+text “Harbour-signs”  32,210 145.3x32
+    73,215.7 104.3x21 Harbour-signs
+text “In charge of, The signs along the walk: their texts in three languages, their sizes, and the printer’s questions.”  32,254 296x87
+    32,254 69x18 In charge of
+    32,272 296x69 in 3 lines The signs along the walk: their texts in three languages, their sizes, and the printer’s questions.
+text “In, Harbour walk, Reports to Juniper”  32,353 107.3x57
+    32,353 11x18 In
+    32,371 96.3x21 Harbour walk
+    32,392 107.3x18 Reports to Juniper
+text “Juniper’s reason”  32,450 95.3x18
+    32,450 95.3x18 Juniper’s reason
+text “All signs are up, and the printer has no more questions.”  32,468 296x46
+heading “Attachments, ATTACHMENTS”  22,556 102.7x18
+    22,556 102.7x18 ATTACHMENTS
+button “persona-sign-writer.md, File”  16,582 328x63
+    66,594 170.3x21 persona-sign-writer.md
+    66,615 20.3x18 File
+text “Retiring is permanent. Harbour-signs’s chat is closed and can’t be opened again, and its name is freed.”  24,657 312x36
+    24,657 312x36 in 2 lines Retiring is permanent. Harbour-signs’s chat is closed and can’t be opened again, and its name is freed.
+button “Hold to retire Harbour-signs”  16,707 328x52
+    78.7,722.7 203x21 Hold to retire Harbour-signs
+button “Decline…”  16,769 328x51
+    147.3,784.7 65.7x21 Decline…

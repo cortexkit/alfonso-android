@@ -1,0 +1,8 @@
+button “All”  134,152 202x48
+    146,165.7 18.7x21 All
+button “Failed”, chosen  134,200 202x48
+    146,213.7 43.7x21 Failed
+button “Every Fonso”, chosen  134,260.7 202x48
+    146,274.3 87.7x21 Every Fonso
+button “Juniper”  134,308.7 202x48
+    181,322.3 54.3x21 Juniper

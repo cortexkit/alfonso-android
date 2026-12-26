@@ -1,0 +1,17 @@
+button “Back”  14,38 44x44
+button “Open Moss”  302,38 44x44
+heading “Juniper ⇄ Moss, Their conversation”  103.7,34 152.7x52
+    103.7,34 152.7x28 Juniper ⇄ Moss
+    110,62 140x24 Their conversation
+text “Urgent”  18,104 80.7x35.3
+    18,104 80.7x35.3 Urgent
+text “Do you have the sizes?”  27,153.3 253x80.7
+    27,153.3 253x80.7 in 2 lines Do you have the sizes?
+text “13:20”  18,248 59.7x32
+    18,248 59.7x32 13:20
+text “120 by 40 centimetres, and 90 by 30 for the other two.”  80,308 253x161.3
+    80,308 253x161.3 in 4 lines 120 by 40 centimetres, and 90 by 30 for the other two.
+text “Please order that.”  113.7,495.3 219.3x40.3
+    113.7,495.3 219.3x40.3 Please order that.
+text “13:22”  285.3,549.7 56.7x32
+    285.3,549.7 56.7x32 13:22

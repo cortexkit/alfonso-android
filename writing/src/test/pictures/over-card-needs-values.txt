@@ -1,0 +1,13 @@
+sheet “Summarize history”  14,541 332x181
+heading “Summarize history  Context and Memory Manager”  30,555 300x42
+    30,555 300x42 in 2 lines Summarize history  Context and Memory Manager
+field “Keep the newest N messages, 0”  244,606 86x48
+    244,606 64x21 0
+text “This isn’t a value it takes”  30,654 141x18
+    30,654 141x18 This isn’t a value it takes
+text “Fill in the values first.”  30,678 129.7x20
+    30,678 129.7x20 Fill in the values first.
+button “Juniper”  24,746 44x44
+text “Summarize history”  94,759.7 5.3x16.3
+    94,759.7 5.3x16.3 /
+button “Remove command”  238.3,760.3 15x15

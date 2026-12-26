@@ -1,0 +1,13 @@
+sheet “Paired with 1 of 2 computers”  0,416 360x404
+heading “Paired with 1 of 2 computers”  22,442 246x25
+    22,442 246x25 Paired with 1 of 2 computers
+text “The connection to workshop may have been intercepted. It wasn’t paired. Don’t pair with it until you know why.”  30,495 300x60
+    30,495 300x60 in 3 lines The connection to workshop may have been intercepted. It wasn’t paired. Don’t pair with it until you know why.
+text “home-pc”, Paired, is said when it changes  16,579 328x52
+    32,594.7 64.3x21 home-pc
+text “workshop, Its connection didn’t match what this phone saw., Not paired”  16,631 328x81
+    32,643 70.7x21 workshop
+    32,664 219x36 in 2 lines Its connection didn’t match what this phone saw.
+    263,662 65x19 Not paired
+button “Done”  16,724 328x52
+    161.7,739.7 37x21 Done

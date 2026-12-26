@@ -1,0 +1,8 @@
+button “Back”  14,38 44x44
+button “Members”  302,38 44x44
+heading “Harbour walk”  129,50 102x19.7
+    129,50 102x19.7 Harbour walk
+text “Looking for the post…”  106.7,92 147x48
+    128.7,107 125x18 Looking for the post…
+field “Message Harbour walk, ”  24,746.7 312x43
+    24,746.7 113.3x23 

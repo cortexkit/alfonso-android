@@ -1,0 +1,13 @@
+sheet “Pairing with 3 computers”  0,526 360x294
+heading “Pairing with 3 computers”  22,552 214x25
+    22,552 214x25 Pairing with 3 computers
+text “Keep Alfonso open until it finishes.”  22,584 231x22
+    22,584 231x22 Keep Alfonso open until it finishes.
+text “home-pc”, Paired, is said when it changes  16,622 328x52
+    32,637.7 64.3x21 home-pc
+text “workshop, Pairing…”  16,674 328x50
+    32,688.7 70.7x21 workshop
+    275,689.7 53x19 Pairing…
+text “attic, Waiting”  16,724 328x50
+    32,738.7 32x21 attic
+    281,739.7 47x19 Waiting

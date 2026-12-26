@@ -1,0 +1,33 @@
+sheet “Check every picture’s size”  0,64 320x576
+heading “Check every picture’s size”  22,100 230x25
+    22,100 230x25 Check every picture’s size
+button “Close”  262,92 44x44
+text “Quiet for 6m · since 1:52 PM”  22,138 164.3x18
+    22,138 164.3x18 Quiet for 6m · since 1:52 PM
+text “magick identify -format '%f %wx%h' maps/*.png”  16,170 288x58
+    16,170 268x38 in 2 lines magick identify -format '%f %wx%h' maps/*.png
+text “Draw the map for the handout · studio”  24,234 218.7x18
+    24,234 218.7x18 Draw the map for the handout · studio
+heading “Output, OUTPUT, 9 lines so far”  22,282 135x18
+    22,282 56x18 OUTPUT
+    84,282 73x18 9 lines so far
+text “maps/lookout.png 2480x1754”  32,320 190.7x19
+    32,320 190.7x19 maps/lookout.png 2480x1754
+text “maps/lower-loop.png 2480x1754”  32,339 212.7x19
+    32,339 212.7x19 maps/lower-loop.png 2480x1754
+text “maps/ramp.png 2480x1754”  32,358 168.7x19
+    32,358 168.7x19 maps/ramp.png 2480x1754
+text “maps/upper-path-01.png 2480x1754”  32,377 234.7x19
+    32,377 234.7x19 maps/upper-path-01.png 2480x1754
+text “maps/upper-path-02.png 2480x1754”  32,396 234.7x19
+    32,396 234.7x19 maps/upper-path-02.png 2480x1754
+text “maps/upper-path-03.png 2480x1754”  32,415 234.7x19
+    32,415 234.7x19 maps/upper-path-03.png 2480x1754
+text “maps/upper-path-04.png 2480x1754”  32,434 234.7x19
+    32,434 234.7x19 maps/upper-path-04.png 2480x1754
+text “maps/upper-path-05.png 2480x1754”  32,453 234.7x17
+    32,453 234.7x19 maps/upper-path-05.png 2480x1754
+button “Hold to stop”  16,470 288x52
+    130.3,485.7 87.3x21 Hold to stop
+text “This ends the command on studio. Juniper sees that you stopped it.”  24,532 272x36
+    24,532 272x36 in 2 lines This ends the command on studio. Juniper sees that you stopped it.

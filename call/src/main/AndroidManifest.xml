@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- WebRTC asks Android which networks there are, to name the phone's addresses in its offer. Nobody is asked for it. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- The person is asked for these two: for the microphone when a call begins, for the camera when it's tapped. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.CAMERA" />
+
+    <!-- The call is one of Android's, and goes on while another app is in front. Nobody is asked for these. -->
+    <uses-permission android:name="android.permission.MANAGE_OWN_CALLS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_PHONE_CALL" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+
+    <!-- The screen goes dark while the phone is at the ear, so that a cheek can't end the call. Nobody is asked for it. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <!-- The names of headphones in the list behind "Speaker". Asked for only when somebody opens that list. -->
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+
+    <!--
+    core-telecom asks for it so that a watch or a car can silence one call without the others. We don't offer that, and
+    Android itself leads the sound of a call.
+    -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" tools:node="remove" />
+
+    <!--
+    A permission counts as "can't do without the part" unless the opposite is said, and an app store then hides the app
+    from a device that lacks the part. Only the calls need these.
+    -->
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <uses-feature android:name="android.hardware.sensor.proximity" android:required="false" />
+    <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
+    <uses-feature android:name="android.software.telecom" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+
+    <application>
+        <!-- Not for the camera: that is on only while the call's page is on the screen, and there Android gives it to the page. -->
+        <service
+            android:name=".CallService"
+            android:exported="false"
+            android:foregroundServiceType="phoneCall|microphone" />
+
+        <!--
+        core-telecom lets every other app start this receiver. It isn't needed: Android never sends this message to a receiver
+        in a manifest, and the library listens with a second one of its own while a call runs.
+        -->
+        <receiver
+            android:name="androidx.core.telecom.internal.MuteStateReceiver"
+            tools:node="remove" />
+    </application>
+</manifest>

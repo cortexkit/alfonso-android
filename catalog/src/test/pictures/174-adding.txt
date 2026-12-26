@@ -1,0 +1,25 @@
+sheet “Add a rule”  0,195 360x625
+heading “Add a rule”  22,221 86.7x25
+    22,221 86.7x25 Add a rule
+button “Who, Juniper”, can't be pressed, under way  16,262 328x63
+    32,274 26x18 Who
+    32,292 55x21 Juniper
+button “What, Open pages”, can't be pressed, under way  16,325 328x63
+    32,337 30x18 What
+    32,355 85.3x21 Open pages
+button “To, This domain and its subdomains”, can't be pressed, under way  16,388 328x63
+    32,400 14.7x18 To
+    32,418 235x21 This domain and its subdomains
+field “Site, harbour-tickets.example”, can't be pressed  16,463 328x71
+    16,463 171.3x21 harbour-tickets.example
+    22,463 22.7x18 Site
+one of several “Allow”, chosen, can't be pressed, under way  16,553 164x34
+    80.7,562 35x16.3 Allow
+one of several “Don’t allow”, not chosen, can't be pressed, under way  180,553 164x34
+    227.7,562 69x16.3 Don’t allow
+text “Juniper may use “Open pages” for “harbour-tickets.example” and its subdomains.”  22,606 316x40
+    22,606 316x40 in 2 lines Juniper may use “Open pages” for “harbour-tickets.example” and its subdomains.
+button “Add the rule with your fingerprint”, can't be pressed, under way  16,660 328x54
+    64,666 235x42 in 2 lines Add the rule with your fingerprint
+button “Cancel”  16,724 328x52
+    155.3,739.7 49.3x21 Cancel

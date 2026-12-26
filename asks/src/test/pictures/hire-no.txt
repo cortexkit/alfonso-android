@@ -1,0 +1,10 @@
+sheet “Decline”  0,512 360x308
+heading “Decline”  22,538 63.7x25
+    22,538 63.7x25 Decline
+field “Tell Juniper why (optional), ”  16,579 328x71
+    16,579 113.3x21 
+    22,579 156x18 Tell Juniper why (optional)
+button “Decline”  16,662 328x52
+    153.3,677.7 53.7x21 Decline
+button “Back”  16,724 328x52
+    162,739.7 36x21 Back

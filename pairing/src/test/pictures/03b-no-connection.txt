@@ -1,0 +1,8 @@
+heading “Joining your account…”  22,68 244x30
+    22,68 244x30 Joining your account…
+text “Couldn’t reach your account. Try again.”  22,112 275.3x23
+    22,112 275.3x23 Couldn’t reach your account. Try again.
+button “Try again”  16,666 328x52
+    146.3,681.7 67.3x21 Try again
+button “Cancel”  16,728 328x52
+    155.3,743.7 49.3x21 Cancel

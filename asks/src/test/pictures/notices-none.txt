@@ -1,0 +1,14 @@
+sheet “Needs you”  0,64 360x756
+button “Close”  302,96 44x44
+heading “Needs you”  139.3,108 81.3x19.7
+    139.3,108 81.3x19.7 Needs you
+one of several “All 4”, not chosen  16,153 53.3x34
+    29,160.3 27.3x19.3 All 4
+one of several “Approvals 1”, not chosen  76.3,153 98.3x34
+    89.3,160.3 72.3x19.3 Approvals 1
+one of several “Asks 3”, not chosen  181.7,153 66x34
+    194.7,160.3 40x19.3 Asks 3
+one of several “Notices 0”, chosen  254.7,153 86x34
+    267.7,160.3 60x19.3 Notices 0
+heading “No notices.”  127.3,314 105.3x28.7
+    127.3,314 105.3x28.7 No notices.

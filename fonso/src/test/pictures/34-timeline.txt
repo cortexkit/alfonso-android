@@ -1,0 +1,43 @@
+button “Menu”  14,38 44x44
+button “Filter”  302,38 44x44
+text “Juniper”  152.3,50.7 55x19
+    152.3,50.7 55x19 Juniper
+text “Working, Harbour walk · studio”  0,92 360x70
+    104,100 53x19.3 Working
+    89,122.3 123.7x18 Harbour walk · studio
+tab “Work 2”, not chosen  16,168 80.7x36
+    34.3,178 44x16.3 Work 2
+tab “Asks 1”, not chosen  96.7,168 79.3x36
+    115,178 42.7x16.3 Asks 1
+tab “Timeline”, chosen  176,168 91.7x36
+    194.3,178 55x16.3 Timeline
+tab “Shells”, not chosen  267.7,168 75.7x36
+    286,178 39x16.3 Shells
+heading “Today, TODAY”  22,226 46.7x18
+    22,226 46.7x18 TODAY
+text “The map is drawn. I’m checking the walking times now., 1:58 PM”  0,252 360x82.3
+    44,263 294x46.3 in 2 lines The map is drawn. I’m checking the walking times now.
+    44,311.3 44.3x18 1:58 PM
+text “Draw the map for the handout, Done · 1:57 PM”  0,334.3 360x56
+    44,345.3 185.3x20 Draw the map for the handout
+    44,367.3 84x18 Done · 1:57 PM
+text “Check the walking times against the tide table, Started · 1:57 PM”  0,390.3 360x56
+    44,401.3 284.3x20 Check the walking times against the tide table
+    44,423.3 96.3x18 Started · 1:57 PM
+text “The harbour office sent the ferry times., 11:32 AM”  0,446.3 360x96.3
+    44,457.3 294x46.3 in 2 lines The harbour office sent the ferry times.
+    44,505.7 49.7x18 11:32 AM
+heading “Yesterday, YESTERDAY”  22,558.7 80x18
+    22,558.7 80x18 YESTERDAY
+text “Decide about the wider sign, Waits for you · 6:06 PM”  0,584.7 360x56
+    44,595.7 172x20 Decide about the wider sign
+    44,617.7 133x18 Waits for you · 6:06 PM
+text “Signs at the east entrance, New thread with 3 items · 6:06 PM”  0,640.7 360x56
+    44,651.7 161.3x20 Signs at the east entrance
+    44,673.7 196.7x18 New thread with 3 items · 6:06 PM
+text “Ask for a second price, Removed · 4:06 PM”  0,696.7 360x56
+    44,707.7 138.3x20 Ask for a second price
+    44,729.7 111.7x18 Removed · 4:06 PM
+text “The old leaflet, Taken off the board · 4:06 PM”  0,752.7 360x67.3
+    44,763.7 87.7x20 The old leaflet
+    44,785.7 170.7x18 Taken off the board · 4:06 PM

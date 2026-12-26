@@ -1,0 +1,39 @@
+button “Menu”  14,38 44x44
+button “Filter”  302,38 44x44
+text “Juniper”  152.3,50.7 55x19
+    152.3,50.7 55x19 Juniper
+text “The map is drawn. I’m checking the walking times now.”  132,113 196x78
+    132,113 196x78 in 3 lines The map is drawn. I’m checking the walking times now.
+text “Working”  116,204 71x28.3
+    134,213 53x19.3 Working
+tab “Board 3, Board”, chosen  16,248.3 164x44
+    73,262.3 37.7x16.3 Board
+tab “Artifacts”, not chosen  180,248.3 164x44
+    234.3,262.3 55.3x16.3 Artifacts
+text “Showing the last board read. The latest refresh failed.”  24,302.3 307.7x18
+    24,302.3 307.7x18 Showing the last board read. The latest refresh failed.
+text “Last read 1h ago”  24,334.3 96.7x18
+    24,334.3 96.7x18 Last read 1h ago
+button “A long one, 3m, +10, Your answer, 1 overdue, Folded it shows two lines of what the Fonso says about it, however much that is, and whoever wants to read the rest of it unfolds it.”, 2 open · 1 overdue, folded  16,366.3 328x134
+    32,380.3 76.7x21 A long one
+    290,382 18x18 3m
+    32,407.3 20x16 +10
+    243,406.3 72x18 Your answer
+    32,424.3 56.3x18 1 overdue
+    32,446.3 296x40 in 2 lines Folded it shows two lines of what the Fonso says about it, however much that is, and whoever wants to read the rest of it unfolds it.
+button “Later, 2”, 2, folded  16,512.3 328x49
+    32,526.3 37.3x21 Later
+    301.3,529 6.7x16 2
+text “Print the summer edition”  32,569.3 153x20
+    32,569.3 153x20 Print the summer edition
+text “next: Dec 28”  256.3,570.3 71.7x18
+    256.3,570.3 71.7x18 next: Dec 28
+text “Renew the harbour permit”  32,597.3 160x20
+    32,597.3 160x20 Renew the harbour permit
+text “next: Feb 1, 2027”  232.7,598.3 95.3x18
+    232.7,598.3 95.3x18 next: Feb 1, 2027
+text “1 thread could not be read by this build.”  24,643.3 227.3x18
+    24,643.3 227.3x18 1 thread could not be read by this build.
+text “3 workers running · 1 consult”  0,675.3 239.3x32
+    48,675.3 167.3x18 3 workers running · 1 consult
+text “Juniper”, Working  0,724 360x80

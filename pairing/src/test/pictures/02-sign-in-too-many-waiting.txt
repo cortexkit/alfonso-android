@@ -1,0 +1,22 @@
+heading “Sign in to CortexKit”  22,68 208.7x30
+    22,68 208.7x30 Sign in to CortexKit
+text “Sign in the same way you did on the computer. Another method can create a separate account.”  22,112 316x69
+    22,112 316x69 in 3 lines Sign in the same way you did on the computer. Another method can create a separate account.
+text “This phone: Pixel 9”  32,200.3 122.7x43
+    32,212.3 122.7x19 This phone: Pixel 9
+button “Change, This phone: Pixel 9, Change”  253.3,205 74.7x34
+    266.3,214 48.7x16.3 Change
+button “Sign in with Google”  16,259 328x52
+    124,274.7 139x21 Sign in with Google
+button “Sign in with GitHub”  16,321 328x52
+    111,336.7 138x21 Sign in with GitHub
+button “Use a passkey”  16,383 328x52
+    128,398.7 104x21 Use a passkey
+button “Sign in with Apple”  16,445 328x52
+    115.3,460.7 129.3x21 Sign in with Apple
+button “Sign in with email”  16,507 328x52
+    116,522.7 128x21 Sign in with email
+text “Too many devices are already waiting for your approval. Answer one of them on another device, then try again.”  30,581 300x60
+    30,581 300x60 in 3 lines Too many devices are already waiting for your approval. Answer one of them on another device, then try again.
+text “New to CortexKit? Your first sign-in creates an account.”  24,665 312x36
+    24,665 312x36 in 2 lines New to CortexKit? Your first sign-in creates an account.

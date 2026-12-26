@@ -1,0 +1,7 @@
+button “Back”  14,38 44x44
+heading “Delete account”  122.3,50 115.3x19.7
+    122.3,50 115.3x19.7 Delete account
+heading “Your account will be deleted”  22,100 304.7x30
+    22,100 304.7x30 Your account will be deleted
+button “Done”  16,728 328x52
+    161.7,743.7 37x21 Done

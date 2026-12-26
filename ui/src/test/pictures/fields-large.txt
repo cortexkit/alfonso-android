@@ -1,0 +1,23 @@
+button “Back”  14,38 44x44
+heading “Add a secret”  121.3,47.7 117x24.3
+    121.3,47.7 117x24.3 Add a secret
+field “Search permissions, ”  16,92 328x48
+    16,92 200x37 
+    60,96 245.7x40.3 Search permissions
+field “Name, Fonsos ask for it by this name., printer-api”  16,150 328x176
+    16,150 200x37 printer-api
+    22,150 66.3x34.7 Name
+    22,256.7 316x69.3 in 2 lines Fonsos ask for it by this name.
+field “Where it’s used, The host must be a plain lowercase host name, such as api.example.com., harbour print”, wrong: The host must be a plain lowercase host name, such as api.example.com.  16,338 328x210.7
+    16,338 200x37 harbour print
+    22,338 170.7x34.7 Where it’s used
+    22,444.7 316x104 in 3 lines The host must be a plain lowercase host name, such as api.example.com.
+field “Note, Why you changed it, ”  16,560.7 328x104
+    16,560.7 200x37 
+    22,560.7 53.7x34.7 Note
+    30,612.3 242x40.3 Why you changed it
+field “Key, Sealed on this phone. Only your computers can open it, and Fonsos never see it., ”  16,676.7 328x143.3
+    16,676.7 200x37 
+    22,676.7 42x34.7 Key
+    22,783.3 316x104 in 3 lines Sealed on this phone. Only your computers can open it, and Fonsos never see it.
+button “Show”  310,737 20x20

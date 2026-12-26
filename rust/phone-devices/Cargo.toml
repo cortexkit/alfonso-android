@@ -1,0 +1,26 @@
+[package]
+name = "phone-devices"
+description = "New devices, removals and the deletion of the account: what waits, what the page shows and what is answered, without connection, clock, thread or file"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+# Only its cards, answers and errors. Nothing here calls it.
+cortexkit-fed-client.workspace = true
+cortexkit-fed-core.workspace = true
+serde_json.workspace = true
+zeroize = "1.9"
+
+[dev-dependencies]
+# Cards can only be made by the client library. So the tests have it read them from a small server on this machine.
+base64 = "0.22"
+tokio = { version = "1", features = ["io-util", "macros", "net", "rt"] }
+
+[lints]
+workspace = true
+
+# One test program for all behaviour, so that a change in the library links once and not once per topic.
+[[test]]
+name = "behaviour"
+path = "tests/behaviour/main.rs"

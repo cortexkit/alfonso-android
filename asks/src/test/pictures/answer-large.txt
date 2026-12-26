@@ -1,0 +1,24 @@
+button “Back”  14,38 44x44
+heading “Answered request”  95.3,47.7 169.3x24.3
+    95.3,47.7 169.3x24.3 Answered request
+text “Use “printer-key” for harbour-print.example”  20,98 320x127
+    20,98 320x127 in 3 lines Use “printer-key” for harbour-print.example
+text “Juniper asked, on studio”  61,233 279x74.7
+    61,233 279x74.7 in 2 lines Juniper asked, on studio
+text “Secret, printer-key”  16,321.7 328x62
+    32,334.3 73.7x37.3 Secret
+    189.7,333.7 138.3x37 printer-key
+text “Sent only to, harbour-print.example”  16,383.7 328x98.3
+    32,395.7 135.7x37.3 Sent only to
+    45.3,433 282.7x37 harbour-print.example
+text “What for, “Order 200 prints of the handout.””  16,482 328x135
+    32,494.7 98.7x37.3 What for
+    142.7,494 185.3x111 in 3 lines “Order 200 prints of the handout.”
+heading “Your answer, YOUR ANSWER”  22,645 205.3x35.3
+    22,645 205.3x35.3 YOUR ANSWER
+text “Answer, Always allowed”  16,688.3 328x62
+    32,701 86.7x37.3 Answer
+    133.7,700.3 194.3x37 Always allowed
+text “When, December 23, 2026 at 1:47:09 PM”  16,750.3 328x69.7
+    32,763 65.3x37.3 When
+    109.3,762.3 218.7x111 in 3 lines December 23, 2026 at 1:47:09 PM

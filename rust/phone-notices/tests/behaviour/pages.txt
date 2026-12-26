@@ -1,0 +1,102 @@
+== notice-app.json, 0: notice.list {"limit":0}
+  1 at 10 unread: head (the Fonso head)
+    title: fixture
+== notice-app.json, 5: notice.list {"limit":500}
+  1 at 10: head (the Fonso head)
+    title: fixture
+  mute 1 of head (the Fonso head): kind Some(None), until Some(86400020)
+== notice-app.json, 12: notice.list {"cursor":"not-a-cursor"}
+  couldn't be read
+== notice-app.json, 13: notice.list {}
+  2 at 30: head (the Fonso head)
+    title: fixture
+    resolved: Some("fixture resolution")
+== notice-app.json, 14: notice.list {"limit":1}
+  22 at 119 unread: head (the Fonso head)
+    title: fixture
+  more
+== notice-app.json, 15: notice.list {"limit":1}
+  23 at 130 unread: Alfonso
+    title: fixture
+  more
+== notice-app.json, 18: notice.list {"limit":1}
+  23 at 130: Alfonso
+    title: fixture
+  mute 1 of Alfonso: kind Some(Some("stuck work")), until None
+  more
+== notice-attachments.json
+  1 at 10 unread: head (the Fonso head)
+    title: fixture
+    attachment Some("example.com") None: web https://example.com/ci-fixture/actions/runs/1
+    attachment None None: artifact art_0000006789abcdef
+    attachment Some("report.md") None: file /Users/example/Work/report.md of Some("head")
+    attachment Some("Page") Some("text/html"): web https://example.com/page
+    attachment Some("Notes") None: file /Users/example/Work/notes.md of Some("head")
+    attachment None None: artifact art_0000009876543210
+== notice-watch.json
+ after change 1
+  1 at 1700000000000 unread: head (the Fonso head)
+    title: fixture
+    text: fixture body
+    attachment Some("example.com") None: web https://example.com/notice
+ after change 2
+  1 at 1700000000000 unread: head (the Fonso head)
+    title: fixture
+    text: fixture body
+    attachment Some("example.com") None: web https://example.com/notice
+  mute 1 of head (the Fonso head): kind Some(None), until Some(1700086400000)
+ after change 3
+  mute 1 of head (the Fonso head): kind Some(None), until Some(1700086400000)
+  empty
+ after change 4
+  2 at 1700000000000 unread: Alfonso
+    title: fixture
+  mute 1 of head (the Fonso head): kind Some(None), until Some(1700086400000)
+ after change 5
+  2 at 1700000000000 unread: Alfonso
+    title: fixture
+  mute 1 of head (the Fonso head): kind Some(None), until Some(1700086400000)
+  mute 2 of Alfonso: kind Some(Some("stuck work")), until Some(1700086400000)
+ after change 6
+  mute 1 of head (the Fonso head): kind Some(None), until Some(1700086400000)
+  mute 2 of Alfonso: kind Some(Some("stuck work")), until Some(1700086400000)
+  empty
+== say-notice-app.json, the watch
+ after change 1
+  1 at 1700000000000 unread said: release-head (the Fonso release-head)
+    text: Review is ready
+ after change 2
+  2 at 1700000000000 unread said: release-head (the Fonso release-head)
+    text: Build needs input
+  1 at 1700000000000 unread said: release-head (the Fonso release-head)
+    text: Review is ready
+ after change 3
+  3 at 1700000000000 unread said: release-head (the Fonso release-head)
+    text: Report is saved
+  2 at 1700000000000 unread said: release-head (the Fonso release-head)
+    text: Build needs input
+  1 at 1700000000000 unread said: release-head (the Fonso release-head)
+    text: Review is ready
+ after change 4
+  3 at 1700000000000 unread said: release-head (the Fonso release-head)
+    text: Report is saved
+  2 at 1700000000000 unread said: release-head (the Fonso release-head)
+    text: Build needs input
+  1 at 1700000000000 unread said: release-head (the Fonso release-head)
+    text: Review is ready again
+ after change 5
+  3 at 1700000000000 unread said: release-head (the Fonso release-head)
+    text: Report is saved
+  2 at 1700000000000 unread said: release-head (the Fonso release-head)
+    text: Build needs input
+  1 at 1700000000000 said: release-head (the Fonso release-head)
+    text: Review is ready again
+    resolved: Some("Review is complete")
+== say-notice-app.json, the list
+  3 at 1700000000000 unread said: release-head (the Fonso release-head)
+    text: Report is saved
+  2 at 1700000000000 unread said: release-head (the Fonso release-head)
+    text: Build needs input
+  1 at 1700000000000 said: release-head (the Fonso release-head)
+    text: Review is ready again
+    resolved: Some("Review is complete")

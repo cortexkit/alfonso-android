@@ -1,0 +1,34 @@
+button “Menu”  -130,38 44x44
+button “Filter”  158,38 44x44
+text “Juniper”  8.3,50.7 55x19
+    8.3,50.7 55x19 Juniper
+heading “Chat of Juniper”  336.7,50 23.3x19.7
+    336.7,50 118.3x19.7 Chat of Juniper
+text “The map is drawn. I’m checking the walking times now.”  0,113 184x78
+    -12,113 196x78 in 3 lines The map is drawn. I’m checking the walking times now.
+text “Working”  0,204 43x28.3
+    -10,213 53x19.3 Working
+tab “Board 2, Board”, chosen  0,248.3 36x44
+tab “Artifacts”, not chosen  36,248.3 164x44
+    90.3,262.3 55.3x16.3 Artifacts
+button “Handout for the harbour walk, 4m, The map is drawn. Now I’m checking the walking times against the tide table.”, 2 open, folded  0,302.3 200x114
+    -112,316.3 211x21 Handout for the harbour walk
+    145.3,318 18.7x18 4m
+    -112,362.3 296x40 in 2 lines The map is drawn. Now I’m checking the walking times against the tide table.
+button “Signs at the east entrance, 2h, The Arabic line needs a wider sign. I asked the printer for a price.”, 1 open, folded  0,428.3 200x114
+    -112,442.3 188.3x21 Signs at the east entrance
+    150,444 14x18 2h
+    -112,488.3 296x40 in 2 lines The Arabic line needs a wider sign. I asked the printer for a price.
+text “…”  248,106 9.3x20
+    248,106 9.3x20 …
+text “…”  248,166 9.3x20
+    248,166 9.3x20 …
+text “…”  248,226 9.3x20
+    248,226 9.3x20 …
+text “…”  248,286 9.3x20
+    248,286 9.3x20 …
+text “…”  248,346 9.3x20
+    248,346 9.3x20 …
+text “…”  248,406 9.3x20
+    248,406 9.3x20 …
+text “Juniper”, Working  -144,724 360x80

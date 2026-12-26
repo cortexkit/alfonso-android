@@ -1,0 +1,31 @@
+314 x 319.54
+text 133.8475,14.83 x1 ff1a1c1f [0 14 600 "Guests"]
+shape drawn ffdfe0e3 1 Round Round open 24.2,297 313,297
+shape drawn ffdfe0e3 1 Round Round open 24.2,237 313,237
+shape drawn ffdfe0e3 1 Round Round open 24.2,177 313,177
+shape drawn ffdfe0e3 1 Round Round open 24.2,117 313,117
+shape drawn ffdfe0e3 1 Round Round open 24.2,57 313,57
+shape drawn ffd1d2d4 1 Round Round open 24.2,297 313,297
+shape filled ff6fa7ee closed 37.43,261 83.17,261 83.17,297 37.43,297
+shape filled ff6fa7ee closed 109.63,207 155.37,207 155.37,297 109.63,297
+shape filled ff6fa7ee closed 181.83,162 227.57,162 227.57,297 181.83,297
+shape filled ff6fa7ee closed 254.03,84 299.77,84 299.77,297 254.03,297
+shape drawn ffe6857e 2 Round Round open 60.3,267 132.5,222 204.7,147 276.9,117
+shape filled ffe6857e closed 63.3,267 63.28,266.61 (48 points within [57.3, 264.0, 63.3, 270.0])
+shape drawn fff0f1f4 1 Round Round closed 63.3,267 63.28,266.61 (48 points within [57.3, 264.0, 63.3, 270.0])
+shape filled ffe6857e closed 135.5,222 135.48,221.61 (48 points within [129.5, 219.0, 135.5, 225.0])
+shape drawn fff0f1f4 1 Round Round closed 135.5,222 135.48,221.61 (48 points within [129.5, 219.0, 135.5, 225.0])
+shape filled ffe6857e closed 207.7,147 207.68,146.61 (48 points within [201.7, 144.0, 207.7, 150.0])
+shape drawn fff0f1f4 1 Round Round closed 207.7,147 207.68,146.61 (48 points within [201.7, 144.0, 207.7, 150.0])
+shape filled ffe6857e closed 279.9,117 279.88,116.61 (48 points within [273.9, 114.0, 279.9, 120.0])
+shape drawn fff0f1f4 1 Round Round closed 279.9,117 279.88,116.61 (48 points within [273.9, 114.0, 279.9, 120.0])
+text 1,45.14 x1 ff606369 [0 12 400 "Per day"]
+text 9.599999,301.14 x1 ff606369 [0 12 400 "0"]
+text 2.9999993,241.14 x1 ff606369 [0 12 400 "20"]
+text 2.9999993,181.14 x1 ff606369 [0 12 400 "40"]
+text 2.9999993,121.14 x1 ff606369 [0 12 400 "60"]
+text 2.9999993,61.14 x1 ff606369 [0 12 400 "80"]
+text 50.1,315.14 x1 ff606369 [0 12 400 "Mar"]
+text 123.5,315.14 x1 ff606369 [0 12 400 "Apr"]
+text 193,315.14 x1 ff606369 [0 12 400 "May"]
+text 266.4,315.14 x1 ff606369 [0 12 400 "Jun"]

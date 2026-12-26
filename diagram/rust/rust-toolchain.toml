@@ -1,0 +1,5 @@
+# The same as in rust/rust-toolchain.toml, where it says why. Both libraries of the app are built with one Rust.
+[toolchain]
+channel = "1.100.0"
+profile = "minimal"
+components = ["clippy", "rustfmt"]

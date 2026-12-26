@@ -1,0 +1,11 @@
+button “Back”  14,38 44x44
+heading “Email”  154.3,47.7 51.3x24.3
+    154.3,47.7 51.3x24.3 Email
+text “To: office@harbour-print.example”  32,106 296x112
+    32,106 296x112 in 3 lines To: office@harbour-print.example
+text “Please pay the invoice \u202efdp.exe\u200b by Tuesday, so that we can send the first copy to the harbour office.”  32,255.3 296x261.3
+    32,255.3 296x261.3 in 7 lines Please pay the invoice \u202efdp.exe\u200b by Tuesday, so that we can send the first copy to the harbour office.
+text “    Copies:  400”  32,516.7 234.7x37.3
+    32,516.7 234.7x37.3     Copies:  400
+text “On\u200b”  32,594 117.7x37.3
+    32,594 117.7x37.3 On\u200b

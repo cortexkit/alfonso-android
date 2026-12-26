@@ -1,0 +1,5 @@
+sheet “This offer ended. Nothing was paired.”  0,632 360x188
+heading “This offer ended. Nothing was paired.”  22,658 316x50
+    22,658 316x50 in 2 lines This offer ended. Nothing was paired.
+button “Done”  16,724 328x52
+    161.7,739.7 37x21 Done

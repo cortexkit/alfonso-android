@@ -1,0 +1,5 @@
+button “Juniper”  24,746 44x44
+text “This recording isn’t there anymore.”, is said when it changes  92,748 164.3x40
+    92,748 164.3x40 in 2 lines This recording isn’t there anymore.
+button “Discard”  262.3,758 67.7x20
+    272.3,758 47.7x20 Discard

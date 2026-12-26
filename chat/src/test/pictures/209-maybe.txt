@@ -1,0 +1,13 @@
+sheet “May not have arrived”  44,384 300x271
+text “May not have arrived”  85,398 150.7x21
+    85,398 150.7x21 May not have arrived
+text “The connection dropped while this message was sending, so studio may already have it. It disappears from here when studio shows it arrived.”  60,425 268x80
+    60,425 268x80 in 4 lines The connection dropped while this message was sending, so studio may already have it. It disappears from here when studio shows it arrived.
+text “If it already arrived, sending it again gives Juniper two copies.”  60,513 268x36
+    60,513 268x36 in 2 lines If it already arrived, sending it again gives Juniper two copies.
+button “Send again”  60,559 96.7x34
+    73,568 70.7x16.3 Send again
+button “Delete”  164.7,559 66.3x34
+    177.7,568 40.3x16.3 Delete
+button “Details”, folded  60,600 268x48
+    60,615 268x18 Details

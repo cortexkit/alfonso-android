@@ -1,0 +1,7 @@
+sheet “home-pc couldn’t be reached. Nothing was changed.”  0,570 360x250
+heading “home-pc couldn’t be reached. Nothing was changed.”  22,596 316x50
+    22,596 316x50 in 2 lines home-pc couldn’t be reached. Nothing was changed.
+button “Try again”  16,662 328x52
+    146.3,677.7 67.3x21 Try again
+button “Done”  16,724 328x52
+    161.7,739.7 37x21 Done

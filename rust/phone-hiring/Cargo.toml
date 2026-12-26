@@ -1,0 +1,30 @@
+[package]
+name = "phone-hiring"
+description = "Hiring a Fonso, and the page of a Fonso that proposes it, without connection, clock, thread, file or sentence"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+phone-merge = { path = "../phone-merge" }
+# For the genome of a new creature.
+phone-pictures = { path = "../phone-pictures" }
+# For its list of characters that nobody can see.
+phone-signed = { path = "../phone-signed" }
+# For the types that a screen shows on more than one page.
+phone-views = { path = "../phone-views" }
+phone-wire = { path = "../phone-wire" }
+phone-words = { path = "../phone-words" }
+serde.workspace = true
+serde_json = { workspace = true, features = ["raw_value"] }
+# For the key of a hire, which is made out of what the form says.
+sha2 = "0.10"
+zeroize = "1.9"
+
+[lints]
+workspace = true
+
+# One test program for all behaviour, so that a change in the library links once and not once per topic.
+[[test]]
+name = "behaviour"
+path = "tests/behaviour/main.rs"

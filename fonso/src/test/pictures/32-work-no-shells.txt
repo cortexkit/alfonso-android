@@ -1,0 +1,45 @@
+button “Menu”  14,38 44x44
+button “Filter”  302,38 44x44
+text “Juniper”  152.3,50.7 55x19
+    152.3,50.7 55x19 Juniper
+text “Working, Harbour walk · studio”  0,92 360x70
+    104,100 53x19.3 Working
+    89,122.3 123.7x18 Harbour walk · studio
+tab “Work 2”, chosen  16,164 109.3x44
+    48.7,178 44x16.3 Work 2
+tab “Asks 1”, not chosen  125.3,164 109.3x44
+    158.7,178 42.7x16.3 Asks 1
+tab “Timeline”, not chosen  234.7,164 109.3x44
+    262,178 55x16.3 Timeline
+one of several “All”, chosen  16,217 48x34
+    32,224.3 16x19.3 All
+one of several “Masons 1”, not chosen  71,217 83.3x34
+    84,224.3 57.3x19.3 Masons 1
+one of several “Sidekicks 1”, not chosen  161.3,217 93.3x34
+    174.3,224.3 67.3x19.3 Sidekicks 1
+one of several “Athena”, not chosen  261.7,217 71.7x34
+    274.7,224.3 45.7x19.3 Athena
+heading “Running, RUNNING, 2”  22,274 78.3x18
+    22,274 65.7x18 RUNNING
+    93.7,274 6.7x16 2
+button “Measure the lower loop again, 12m, Opus 5.6”  16,300 328x71
+    78,312 213x21 Measure the lower loop again
+    93,338 23x18 12m
+    132,338 52.3x18 Opus 5.6
+button “Which signs stand at the lookout?, waits for an answer · 3m”  16,371 328x86
+    98,383 205x42 in 2 lines Which signs stand at the lookout?
+    113,427 140.3x18 waits for an answer · 3m
+heading “Today, TODAY”  22,485 46.7x18
+    22,485 46.7x18 TODAY
+button “Draw the map for the handout, Done · 38m, 9.4”  16,511 328x86
+    78,523 182.3x42 in 2 lines Draw the map for the handout
+    78,567 65.7x18 Done · 38m
+    277.3,546 16.7x16 9.4
+button “Find the tide tables of the last two years, Done · 4m”  16,597 328x86
+    98,609 205x42 in 2 lines Find the tide tables of the last two years
+    98,653 59.3x18 Done · 4m
+button “Is the upper path safe in winter?, Failed · 11m”  16,683 328x86
+    78,695 225x42 in 2 lines Is the upper path safe in winter?
+    93,739 65x18 Failed · 11m
+heading “Yesterday, YESTERDAY”  22,797 80x18
+    22,797 80x18 YESTERDAY

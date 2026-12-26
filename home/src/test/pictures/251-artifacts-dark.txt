@@ -1,0 +1,37 @@
+button “Menu”  14,38 44x44
+button “Filter”  302,38 44x44
+text “Juniper”  152.3,50.7 55x19
+    152.3,50.7 55x19 Juniper
+text “The map is drawn. I’m checking the walking times now.”  132,113 196x78
+    132,113 196x78 in 3 lines The map is drawn. I’m checking the walking times now.
+text “Working”  116,204 71x28.3
+    134,213 53x19.3 Working
+tab “Board 2, Board”, not chosen  16,248.3 164x44
+    73,262.3 37.7x16.3 Board
+tab “Artifacts 5, Artifacts”, chosen  180,248.3 164x44
+    228,262.3 55.3x16.3 Artifacts
+heading “New replies, NEW REPLIES”  22,310.3 93.3x18
+    22,310.3 93.3x18 NEW REPLIES
+button “handout.md, 3 open notes, 4 min ago”  16,336.3 328x63
+    78,348.3 86.7x21 handout.md
+    92,369.3 75.7x18 3 open notes
+    266.3,358.3 61.7x19 4 min ago
+heading “Recent, RECENT”  22,427.3 54.3x18
+    22,427.3 54.3x18 RECENT
+button “Map of the upper path, PNG · 412 KB, 38 min ago”  16,453.3 328x63
+    78,465.3 159x21 Map of the upper path
+    78,486.3 78x18 PNG · 412 KB
+    258.3,475.3 69.7x19 38 min ago
+button “Tide times for December, Done · 2 notes, 2 h ago”  16,516.3 328x63
+    78,528.3 179x21 Tide times for December
+    78,549.3 83.7x18 Done · 2 notes
+    282,538.3 46x19 2 h ago
+button “Tide table, harbour.example, 5 h ago”  16,579.3 328x63
+    78,591.3 72x21 Tide table
+    78,612.3 96.3x18 harbour.example
+    282,601.3 46x19 5 h ago
+button “Offer from the printer, PDF · 96 KB, 1 d ago”  16,642.3 328x63
+    78,654.3 154.7x21 Offer from the printer
+    78,675.3 68.3x18 PDF · 96 KB
+    281.7,664.3 46.3x19 1 d ago
+text “Juniper”, Working  0,724 360x80

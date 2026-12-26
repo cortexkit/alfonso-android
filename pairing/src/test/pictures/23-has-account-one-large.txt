@@ -1,0 +1,12 @@
+heading “Sign in to CortexKit”  22,68 314.3x45
+    22,68 314.3x45 Sign in to CortexKit
+text “This address already has a CortexKit account. Sign in with GitHub, as you did before.”  22,127 316x161.3
+    22,127 316x161.3 in 4 lines This address already has a CortexKit account. Sign in with GitHub, as you did before.
+text “This phone: Pixel 9”  32,304.3 168.7x94
+    32,316.3 168.7x70 in 2 lines This phone: Pixel 9
+button “Change, This phone: Pixel 9, Change”  212.7,330 115.3x42.3
+    225.7,336 89.3x30.3 Change
+button “Sign in with GitHub”  16,410.3 328x52
+    59,418 240x37 Sign in with GitHub
+button “Open a second account anyway”  0,472.3 360x74.7
+    0,472.3 360x74.7 in 2 lines Open a second account anyway

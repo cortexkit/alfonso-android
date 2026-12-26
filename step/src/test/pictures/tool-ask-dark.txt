@@ -1,0 +1,37 @@
+sheet “Asked you”  0,64 360x756
+button “Close”  18,92 44x44
+heading “Asked you”  77,101.3 89x25
+    77,101.3 89x25 Asked you
+text “2:05 PM · Took 1.2 s”  22,146 118x18
+    22,146 118x18 2:05 PM · Took 1.2 s
+text “To you”  20,189 38.3x18
+    20,189 38.3x18 To you
+text “Answered: West”  42,219 93.7x18
+    42,219 93.7x18 Answered: West
+button “Open the ask”  16,249 328x50
+    32,263.7 94.3x21 Open the ask
+heading “Question, QUESTION”  22,333 72.3x18
+    22,333 72.3x18 QUESTION
+button “Copy · Question, Copy”  305.7,311 32.3x48
+    305.7,333 32.3x20 Copy
+text “Which gauge should we clean first? /  / 1. West / 2. East”  20,359 249.7x92
+    20,359 249.7x92 in 4 lines Which gauge should we clean first? /  / 1. West / 2. East
+heading “Why it matters, WHY IT MATTERS”  22,485 119.7x18
+    22,485 119.7x18 WHY IT MATTERS
+button “Copy · Why it matters, Copy”  305.7,463 32.3x48
+    305.7,485 32.3x20 Copy
+text “The filters differ.”  20,511 116.3x23
+    20,511 116.3x23 The filters differ.
+heading “Attached, ATTACHED, 1 file”  22,568 104.7x18
+    22,568 72.3x18 ATTACHED
+    100.3,568 26.3x18 1 file
+button “Copy · Attached, Copy”  305.7,546 32.3x48
+    305.7,568 32.3x20 Copy
+text “coast.png: Where the gauges stand”  20,594 250.7x23
+    20,594 250.7x23 coast.png: Where the gauges stand
+button “Details”  16,629 328x50
+    32,643.7 50x21 Details
+button “Previous call”  16,740 44x44
+text “12 of 14”  70,753 220x18
+    70,753 220x18 12 of 14
+button “Next call”  300,740 44x44

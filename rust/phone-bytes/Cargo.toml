@@ -1,0 +1,85 @@
+[package]
+name = "phone-bytes"
+description = "Turns the types of phone-core into the bytes that Kotlin reads, and Kotlin's bytes into its types"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[features]
+# Makes one value of every kind and random ones, with a text of each. For the tests on both sides of the border.
+examples = []
+
+[dependencies]
+phone-flat = { path = "../phone-flat" }
+serde_json = { workspace = true, features = ["raw_value"] }
+# From here to the end mark, scripts/mirror.sh writes the lines: every crate whose types cross.
+chat-outbox = { path = "../chat-outbox" }
+phone-alerts = { path = "../phone-alerts" }
+phone-all = { path = "../phone-all" }
+phone-approval = { path = "../phone-approval" }
+phone-artifacts = { path = "../phone-artifacts" }
+phone-automations = { path = "../phone-automations" }
+phone-board = { path = "../phone-board" }
+phone-budgets = { path = "../phone-budgets" }
+phone-call = { path = "../phone-call" }
+phone-catalog = { path = "../phone-catalog" }
+phone-changes = { path = "../phone-changes" }
+phone-chat = { path = "../phone-chat" }
+phone-commands = { path = "../phone-commands" }
+phone-connections = { path = "../phone-connections" }
+phone-context = { path = "../phone-context" }
+phone-core = { path = "../phone-core" }
+phone-deletion = { path = "../phone-deletion" }
+phone-details = { path = "../phone-details" }
+phone-devices = { path = "../phone-devices" }
+phone-display = { path = "../phone-display" }
+phone-documents = { path = "../phone-documents" }
+phone-feature = { path = "../phone-feature" }
+phone-files = { path = "../phone-files" }
+phone-folders = { path = "../phone-folders" }
+phone-hiring = { path = "../phone-hiring" }
+phone-history = { path = "../phone-history" }
+phone-install = { path = "../phone-install" }
+phone-join = { path = "../phone-join" }
+phone-journey = { path = "../phone-journey" }
+phone-link = { path = "../phone-link" }
+phone-makeup = { path = "../phone-makeup" }
+phone-members = { path = "../phone-members" }
+phone-merge = { path = "../phone-merge" }
+phone-notes = { path = "../phone-notes" }
+phone-notices = { path = "../phone-notices" }
+phone-panel = { path = "../phone-panel" }
+phone-permissions = { path = "../phone-permissions" }
+phone-pictures = { path = "../phone-pictures" }
+phone-profile = { path = "../phone-profile" }
+phone-programs = { path = "../phone-programs" }
+phone-project = { path = "../phone-project" }
+phone-question = { path = "../phone-question" }
+phone-quotas = { path = "../phone-quotas" }
+phone-reach = { path = "../phone-reach" }
+phone-recovery = { path = "../phone-recovery" }
+phone-rooms = { path = "../phone-rooms" }
+phone-run = { path = "../phone-run" }
+phone-secrets = { path = "../phone-secrets" }
+phone-setup = { path = "../phone-setup" }
+phone-shells = { path = "../phone-shells" }
+phone-signed = { path = "../phone-signed" }
+phone-signins = { path = "../phone-signins" }
+phone-store = { path = "../phone-store" }
+phone-threads = { path = "../phone-threads" }
+phone-verify = { path = "../phone-verify" }
+phone-views = { path = "../phone-views" }
+phone-voice = { path = "../phone-voice" }
+phone-wire = { path = "../phone-wire" }
+phone-words = { path = "../phone-words" }
+# The end mark.
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+phone-bytes = { path = ".", features = ["examples"] }
+
+[[test]]
+name = "bytes"
+path = "tests/bytes/main.rs"

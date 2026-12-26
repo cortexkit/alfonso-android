@@ -1,0 +1,34 @@
+package io.cortexkit.alfonso
+
+import androidx.activity.compose.LocalActivity
+import androidx.compose.runtime.Composable
+import io.cortexkit.alfonso.bridge.Core
+import io.cortexkit.alfonso.bridge.features.ConnectionsAt
+import io.cortexkit.alfonso.bridge.features.Input
+import io.cortexkit.alfonso.flows.allFlows
+import io.cortexkit.alfonso.keys.KeysPages
+import io.cortexkit.alfonso.keys.ToKeys
+import io.cortexkit.alfonso.navigation.Destination
+import io.cortexkit.alfonso.navigation.Navigator
+
+/** The sign-ins, the keys and the secrets. */
+@Composable
+internal fun KeysPlace(page: Destination.SignIns, core: Core, navigator: Navigator, open: OpenPages, says: AndroidSays) {
+    val activity = LocalActivity.current
+    AtFeature(core, open, signInsOf(page), core.pages.signIns) { its, does ->
+        AtFeature(core, open, secrets, core.pages.secrets) { theirs, doesSecrets ->
+            KeysPages(its?.page, its?.number, theirs?.page, page.isSecrets, says.means, { does(Input.SignIns(it)) }, { doesSecrets(Input.Secrets(it)) }, page.seeks) { to ->
+                when (to) {
+                    ToKeys.Back -> navigator.back()
+                    is ToKeys.List -> navigator.turnsInto(page.copy(isSecrets = to.isSecrets, hasLooked = page.hasLooked || to.isSecrets))
+                    is ToKeys.Web -> (activity?.application as? AlfonsoApplication)?.let { it.exchange.follow(it, to.address) }
+                    // To all of them: the core opens a single flow only by its group, and a secret names nothing but the flow's id.
+                    is ToKeys.Flow -> navigator.open(Destination.Flows(allFlows))
+                    ToKeys.Connections -> navigator.open(Destination.Connections(ConnectionsAt.List))
+                    // KeysPages goes there itself.
+                    is ToKeys.Further -> Unit
+                }
+            }
+        }
+    }
+}

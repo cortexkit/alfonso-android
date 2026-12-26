@@ -1,0 +1,32 @@
+heading “Tally asks, On home-pc”  16,40.7 282x39
+    64,40.7 72.3x21 Tally asks
+    83,61.7 70x18 On home-pc
+button “Close”  300,38 44x44
+heading “Tally wants to log in to “print.harbour.example””  30,104 300x50
+    30,104 300x50 in 2 lines Tally wants to log in to “print.harbour.example”
+text “Expires in 9 min”  30,159 300x28
+    57,163 273x20 Expires in 9 min
+text “mila@print.harbour.example:2222”  16,211 328x50
+    66,225.7 247.3x21 mila@print.harbour.example:2222
+text “git push origin main”  32,261 166.7x39
+    32,261 146.7x19 git push origin main
+text “/home/mila/print”  32,306 296x28
+    59,310 269x20 /home/mila/print
+text “SHA256:q1w2e3r4t5y6u7i8o9p0a1s2d3f4g5h6j7k8l9z0x1c”  32,334 296x48
+    59,338 269x40 in 2 lines SHA256:q1w2e3r4t5y6u7i8o9p0a1s2d3f4g5h6j7k8l9z0x1c
+text “Asked from another computer”  32,382 296x28
+    59,386 269x20 Asked from another computer
+heading “How long, HOW LONG”  22,450 78.3x18
+    22,450 78.3x18 HOW LONG
+one of several “Once”, chosen  16,483 60x34
+    29,490.3 34x19.3 Once
+one of several “For an hour”, not chosen  83,483 99x34
+    96,490.3 73x19.3 For an hour
+text “Covers the Fonso and all its workers.”  20,532 320x28
+    47,536 293x20 Covers the Fonso and all its workers.
+text “Only on home-pc”  20,560 320x28
+    47,564 293x20 Only on home-pc
+button “Allow once with your fingerprint”  16,666 328x52
+    69.7,681.7 229.3x21 Allow once with your fingerprint
+button “Decline”  16,728 328x52
+    153.3,743.7 53.7x21 Decline

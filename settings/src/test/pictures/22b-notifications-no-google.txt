@@ -1,0 +1,5 @@
+button “Back”  14,38 44x44
+heading “Notifications”  130.7,50 98.7x19.7
+    130.7,50 98.7x19.7 Notifications
+text “Notifications can’t reach this phone, because it has no Google services.”  30,104 300x40
+    30,104 300x40 in 2 lines Notifications can’t reach this phone, because it has no Google services.

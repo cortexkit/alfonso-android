@@ -1,0 +1,18 @@
+heading “tide_table.py, home-pc · 2 KB”  50,43.3 98.7x37.7
+    50,43.3 98.7x19.7 tide_table.py
+    50,63 87x18 home-pc · 2 KB
+button “Share”  252,40 44x44
+button “Close”  302,40 44x44
+text “The file isn’t there anymore. This is the copy on this phone.”  30,116 300x40
+    30,116 300x40 in 2 lines The file isn’t there anymore. This is the copy on this phone.
+text “Line 1, import math”  0,180 360x19
+text “Line 2, from tides import high_water”  0,199 360x19
+text “Line 3”  0,218 360x19
+text “Line 4, # Metres of quay that stay dry at high water.”  0,237 360x19
+text “Line 5, DRY_QUAY = 412.5”  0,256 360x19
+text “Line 6”  0,275 360x19
+text “Line 7, def dry_until(day, quay=DRY_QUAY):”  0,294 360x19
+text “Line 8, high = high_water(day, station="old-harbour")”  0,313 360x19
+text “Line 9, return high - math.floor(quay / 100)”  0,332 360x19
+text “Line 10”  0,351 360x19
+text “Line 11, print(dry_until("2026-12-23"))”  0,370 360x19

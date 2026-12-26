@@ -1,0 +1,31 @@
+122.6 x 325
+shape drawn ff858689 1.5 Plain Round open 61.3,225.5 61.3,228.5
+shape drawn ff858689 1.5 Plain Round open 61.3,231.5 61.3,234.5
+shape drawn ff858689 1.5 Plain Round open 61.3,237.5 61.3,239.5
+shape drawn ff858689 1.5 Plain Round open 61.3,261.5 61.3,264.5
+shape drawn ff858689 1.5 Plain Round open 61.3,267.5 61.3,270.5
+shape drawn ff858689 1.5 Plain Round open 61.3,273.5 61.3,276.5
+shape drawn ff858689 1.5 Plain Round open 61.3,279.5 61.3,282.5
+shape filled ffffffff closed 61.3,215.5 65.8,225.5 56.8,225.5
+shape drawn ff858689 1.5 Round Round closed 61.3,215.5 65.8,225.5 56.8,225.5
+shape filled ffeaecee closed 72.5,240.5 50.1,240.5 (28 points within [46.1, 240.5, 76.5, 260.5])
+shape drawn ff858689 1.5 Round Round open 61.3,51.5 61.3,63.5
+shape drawn ff858689 1.5 Round Round open 61.3,85.5 61.3,109.5
+shape filled ff858689 closed 61.3,39.5 65.3,45.5 61.3,51.5 57.3,45.5
+shape filled ffeaecee closed 109.4,64.5 13.2,64.5 (28 points within [9.2, 64.5, 113.4, 84.5])
+shape filled ffffffff closed 117.1,109.5 5.5,109.5 (28 points within [1.5, 109.5, 121.1, 215.5])
+shape drawn ffc9cbcd 1 Round Round closed 117.1,109.5 5.5,109.5 (28 points within [1.5, 109.5, 121.1, 215.5])
+shape drawn ffd6d6d7 1 Round Round open 1.5,159.5 121.1,159.5
+shape drawn ffd6d6d7 1 Round Round open 1.5,187.5 121.1,187.5
+shape filled ffffffff closed 99.3,285.5 23.3,285.5 (28 points within [19.3, 285.5, 103.3, 323.5])
+shape drawn ffc9cbcd 1 Round Round closed 99.3,285.5 23.3,285.5 (28 points within [19.3, 285.5, 103.3, 323.5])
+shape filled ffffffff closed 99.3,1.5 23.3,1.5 (28 points within [19.3, 1.5, 103.3, 39.5])
+shape drawn ffc9cbcd 1 Round Round closed 99.3,1.5 23.3,1.5 (28 points within [19.3, 1.5, 103.3, 39.5])
+text 51.1,254.64 x1 db1a1c1f [0 12 400 "is a"]
+text 14.200006,78.64 x1 db1a1c1f [0 12 400 "1 · holds · many"]
+text 33.525,128.3 x1 ff606369 [0 11 400 slanted "«interface»"]
+text 47.30875,146.99 x1 ff1a1c1f [0 13 600 "Boat"]
+text 13.5,177.64 x1 ff1a1c1f [0 12 400 "+String name"]
+text 13.5,205.64 x1 ff1a1c1f [0 12 400 "+sail(days) bool"]
+text 45.26125,306.98 x1 ff1a1c1f [0 13 600 "Ferry"]
+text 37.75375,22.99 x1 ff1a1c1f [0 13 600 "Harbour"]

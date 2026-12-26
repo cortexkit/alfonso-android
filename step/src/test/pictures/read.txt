@@ -1,0 +1,22 @@
+sheet “walk.py”  0,64 360x756
+button “Close”  18,92 44x44
+heading “walk.py”  77,101.3 65.3x25
+    77,101.3 65.3x25 walk.py
+text “2:05 PM · Took 12 ms”  22,146 126x18
+    22,146 126x18 2:05 PM · Took 12 ms
+text “~/harbour-walk/walk.py”  24,189 137.3x18
+    24,189 137.3x18 ~/harbour-walk/walk.py
+text “Lines 18–35”  24,221 72.3x18
+    24,221 72.3x18 Lines 18–35
+heading “Output, OUTPUT”  22,269 56x18
+    22,269 56x18 OUTPUT
+text “2 lines”  301.7,269 36.3x18
+    301.7,269 36.3x18 2 lines
+text “Page size: 595 x 842 pts (A4)”  16,295 328x30
+text “Error: expected 420 x 595”  16,325 328x30
+button “Copy”  259.7,374 84.3x34
+    298.7,383 32.3x16.3 Copy
+button “Previous call”  16,740 44x44
+text “12 of 14”  70,753 220x18
+    70,753 220x18 12 of 14
+button “Next call”  300,740 44x44

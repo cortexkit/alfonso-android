@@ -1,0 +1,4 @@
+text “It only depends on the tide:”  16,40 328x23
+text “Diagram, Yes, No, Visitors arrive, High water?, Upper path, Lower loop”  16,75 328x267.7
+text “Tide tables for the harbour, High and low water for the next 14 days, tides.example”  16,354.7 328x87
+text “I’d print the diagram on the back of the handout.”  16,453.7 328x46

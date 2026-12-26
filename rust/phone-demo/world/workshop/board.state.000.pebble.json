@@ -1,0 +1,25 @@
+{
+ "result": {
+  "agentId": "agent_d69b045b870e8e9e",
+  "blocks": [],
+  "health": {
+   "kind": "health",
+   "props": {
+    "rung2Counters": {
+     "turnFinalQuestionsWithoutAsk": 1
+    },
+    "rung3Counters": {
+     "nudges": 0,
+     "staleChipShown": false
+    },
+    "statusTruncations": 0
+   }
+  },
+  "laneBlocks": [],
+  "servedBlocks": 0,
+  "servedSeq": 4,
+  "totalBlocks": 0,
+  "version": "bv2-ba81a98c6604755dcd15aef23907d20f",
+  "vocabulary": "board-wire-v1"
+ }
+}

@@ -1,0 +1,83 @@
+{
+ "result": {
+  "agentId": "agent_031494d41612da40",
+  "blocks": [
+   {
+    "blockId": "status.main",
+    "digest": {
+     "title": "Comparing last year's floods with the forecast"
+    },
+    "kind": "status",
+    "lane": "status",
+    "props": {
+     "text": "Comparing last year's floods with the forecast"
+    },
+    "rev": 2,
+    "updatedAtMs": 1806305400000
+   }
+  ],
+  "health": {
+   "kind": "health",
+   "props": {
+    "rung2Counters": {
+     "turnFinalQuestionsWithoutAsk": 1
+    },
+    "rung3Counters": {
+     "nudges": 0,
+     "staleChipShown": false
+    },
+    "statusTruncations": 0
+   }
+  },
+  "laneBlocks": [
+   {
+    "id": "ln_6cc227767e48ebf6",
+    "items": [
+     {
+      "changed_at_ms": 1806301800000,
+      "content_changed_at_ms": 1806301800000,
+      "id": "it_84be4ee12e3cad68",
+      "state": "done",
+      "text": "Find all marks on the wall"
+     },
+     {
+      "changed_at_ms": 1806301800000,
+      "content_changed_at_ms": 1806301800000,
+      "id": "it_dffcb9a6d5ecc559",
+      "state": "done",
+      "text": "Read the old forecasts"
+     },
+     {
+      "changed_at_ms": 1806301800000,
+      "content_changed_at_ms": 1806301800000,
+      "id": "it_33d35abb0a2ba79b",
+      "state": "active",
+      "text": "Compare both"
+     },
+     {
+      "changed_at_ms": 1806301800000,
+      "content_changed_at_ms": 1806301800000,
+      "id": "it_3540727f9a25a72c",
+      "state": "pending",
+      "text": "Draw the new line"
+     },
+     {
+      "changed_at_ms": 1806301800000,
+      "content_changed_at_ms": 1806301800000,
+      "id": "it_d0519039e0abb761",
+      "state": "pending",
+      "text": "Tell the harbour"
+     }
+    ],
+    "status": "In progress",
+    "title": "Flood marks",
+    "updated_at_ms": 1806301800000
+   }
+  ],
+  "servedBlocks": 1,
+  "servedSeq": 4,
+  "totalBlocks": 1,
+  "version": "bv2-adac2e0f06e1caa15e32163c60070750",
+  "vocabulary": "board-wire-v1"
+ }
+}

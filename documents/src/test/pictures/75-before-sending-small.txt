@@ -1,0 +1,27 @@
+sheet “Comment”  0,64 320x576
+button “Close”  16,92 73.7x44
+    34,104 37.7x20 Close
+button “Reopen”  217.3,92 86.7x44
+    235.3,104 50.7x20 Reopen
+heading “Comment”  102.7,101.3 83x25
+    102.7,101.3 83x25 Comment
+text “Bicycles must be walked through the boatyard arch.”  30,173 260x44
+    30,173 260x44 in 2 lines Bicycles must be walked through the boatyard arch.
+text “Done · not sent · 1 answer”  20,255 152x18
+    20,255 152x18 Done · not sent · 1 answer
+button “Undo”  263.3,254 33.3x20
+    263.3,254 33.3x20 Undo
+button “Show where this was”  20,310 132.7x20
+    20,310 132.7x20 Show where this was
+text “You · 1:20 PM”  30,356 75.7x18
+    30,356 75.7x18 You · 1:20 PM
+text “Visitors asked if they can cycle through here.”  30,376 260x46
+    30,376 260x46 in 2 lines Visitors asked if they can cycle through here.
+text “Juniper · 1:31 PM”  30,456 95.7x18
+    30,456 95.7x18 Juniper · 1:31 PM
+text “The arch is closed for bicycles now, so I took the sentence out.”  30,476 260x46
+    30,476 260x46 in 2 lines The arch is closed for bicycles now, so I took the sentence out.
+text “You · Not sent”  30,556 80.7x18
+    30,556 80.7x18 You · Not sent
+text “Good, that’s clearer.”  30,576 139.7x6
+    30,576 139.7x23 Good, that’s clearer.

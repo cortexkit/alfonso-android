@@ -1,0 +1,13 @@
+sheet “How technical you are”  0,231 320x409
+heading “How technical you are”  22,257 189x25
+    22,257 189x25 How technical you are
+text “How much detail your Fonsos and the apps show you.”  22,289 276x44
+    22,289 276x44 in 2 lines How much detail your Fonsos and the apps show you.
+one of several “Everyday”, chosen  16,349 288x48
+    30,362.7 60.7x21 Everyday
+one of several “Computer-savvy”, not chosen  16,406 288x48
+    30,419.7 110.3x21 Computer-savvy
+one of several “Hacker”, not chosen  16,463 288x48
+    30,476.7 47.7x21 Hacker
+button “Save”  16,520 288x52
+    142.3,535.7 35.3x21 Save

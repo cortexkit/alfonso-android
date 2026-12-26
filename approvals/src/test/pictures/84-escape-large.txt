@@ -1,0 +1,21 @@
+heading “Tally asks, On home-pc”  16,36 282x50.7
+    64,36 89.3x26.7 Tally asks
+    83,62.7 91.7x24 On home-pc
+button “Close”  300,39.3 44x44
+heading “Run one command outside the sandbox?”  30,106.7 300x127
+    30,106.7 300x127 in 3 lines Run one command outside the sandbox?
+text “Runs outside the sandbox, with full access to your logins and files.”  30,238.7 300x112
+    30,238.7 300x112 in 3 lines Runs outside the sandbox, with full access to your logins and files.
+text “Expires in 9 min”  30,355.7 300x45.3
+    57,359.7 273x37.3 Expires in 9 min
+text “make report”  32,439 181.3x57.3
+    32,439 161.3x37.3 make report
+text “/Users/mila/garden”  32,502.3 296x45.3
+    59,506.3 269x37.3 /Users/mila/garden
+text “/bin/zsh”  32,547.7 296x38
+    59,551.7 269x37.3 /bin/zsh
+button “Run once, Verify it’s you to approve”  16,587.7 328x130.3
+    122.7,598.7 117.7x37 Run once
+    64,637.7 235x69.3 in 2 lines Verify it’s you to approve
+button “Don’t run”  16,728 328x52
+    123.7,735.7 113x37 Don’t run

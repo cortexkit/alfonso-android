@@ -1,0 +1,9 @@
+sheet “Claude Code on studio”  0,559 360x261
+heading “Claude Code on studio”  22,585 191.7x25
+    22,585 191.7x25 Claude Code on studio
+text “This didn’t reach studio. Nothing was installed.”  22,626 289x20
+    22,626 289x20 This didn’t reach studio. Nothing was installed.
+button “Try again”  16,662 328x52
+    146.3,677.7 67.3x21 Try again
+button “Close”  16,724 328x52
+    159.7,739.7 40.7x21 Close

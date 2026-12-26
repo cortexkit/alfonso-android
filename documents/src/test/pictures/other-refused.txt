@@ -1,0 +1,10 @@
+heading “File, home-pc”  50,43.3 50.3x37.7
+    50,43.3 28x19.7 File
+    50,63 50.3x18 home-pc
+button “Close”  302,40 44x44
+heading “File”  162.3,425.7 35.3x28.7
+    162.3,425.7 35.3x28.7 File
+text “home-pc refused to send this file.”  69,462.3 222x22
+    69,462.3 222x22 home-pc refused to send this file.
+button “Try again”  16,728 328x52
+    146.3,743.7 67.3x21 Try again

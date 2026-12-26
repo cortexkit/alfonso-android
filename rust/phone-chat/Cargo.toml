@@ -1,0 +1,42 @@
+[package]
+name = "phone-chat"
+description = "An open chat: what is asked for, what is held, and rows for the screen in small steps, without connection, clock, thread or file"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+alfonso-chat = { workspace = true }
+# Only for its types: a message that the chat doesn't show yet is shown as the outbox has it.
+chat-outbox = { path = "../chat-outbox" }
+# For long texts in windows, and the names by which pictures are loaded.
+phone-documents = { path = "../phone-documents" }
+# The cards that the makers of the tools have drawn for their calls.
+phone-display = { path = "../phone-display" }
+phone-link = { path = "../phone-link" }
+# A command of a Fonso, and what it prints: a step of the chat shows one, too.
+phone-shells = { path = "../phone-shells" }
+phone-words = { path = "../phone-words" }
+# The name of the person's time zone, for the times on a page of a tool's maker. `chrono` uses the same one.
+iana-time-zone = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true, features = ["raw_value"] }
+subc-protocol = "0.40.8"
+
+[features]
+# Also counts what the shared rules do for an update. Only the tests need it.
+counts = ["alfonso-chat/test-support"]
+# A computer with chats, for the tests of the crates above.
+fakes = []
+
+[dev-dependencies]
+alfonso-chat = { workspace = true }
+phone-chat = { path = ".", features = ["counts", "fakes"] }
+
+[lints]
+workspace = true
+
+# One test program for all behaviour, so that a change in the library links once and not once per topic.
+[[test]]
+name = "behaviour"
+path = "tests/behaviour/main.rs"

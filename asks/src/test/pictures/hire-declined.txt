@@ -1,0 +1,31 @@
+heading “Juniper, studio”  16,40.7 282x39
+    64,40.7 55x21 Juniper
+    83,61.7 36x18 studio
+button “Close”  300,38 44x44
+text “/Users/mila/harbour-walk/signs, Starts in”  32,88 228.3x24
+    32,71 48.3x18 Starts in
+    32,89 228.3x23 /Users/mila/harbour-walk/signs
+text “In charge of, The signs along the walk: their texts in three languages, their sizes, and the printer’s questions.”  32,124 296x87
+    32,124 69x18 In charge of
+    32,142 296x69 in 3 lines The signs along the walk: their texts in three languages, their sizes, and the printer’s questions.
+text “Persona, Sign writer, New persona, written by Juniper. Saved in its workspace if you hire.”  32,251 296x75
+    32,251 48x18 Persona
+    32,269 78.3x21 Sign writer
+    32,290 296x36 in 2 lines New persona, written by Juniper. Saved in its workspace if you hire.
+button “persona-sign-writer.md”  32,326 296x48
+    59,339.7 170.3x21 persona-sign-writer.md
+text “Made of, 2 changes from the persona’s defaults, Code search: off, Web search: on”  32,374 275.7x75
+    32,374 48x18 Made of
+    32,392 275.7x21 2 changes from the persona’s defaults
+    32,413 95x18 Code search: off
+    32,431 89x18 Web search: on
+text “Runs on, Model Runner, Claude Opus 5.6”  32,489 101x57
+    32,489 47.3x18 Runs on
+    32,507 101x21 Model Runner
+    32,528 95x18 Claude Opus 5.6
+text “Juniper’s reason”  32,586 95.3x18
+    32,586 95.3x18 Juniper’s reason
+text “The signs need three languages and a printer who asks every day. That takes the time I need for the handout.”  32,604 296x69
+text “Your reason, The printer still asks.”  32,713 148.3x41
+    32,713 69.3x18 Your reason
+    32,731 148.3x23 The printer still asks.

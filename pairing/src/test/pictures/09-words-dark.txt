@@ -1,0 +1,22 @@
+heading “Pairing with home-pc”  22,68 230.3x30
+    22,68 230.3x30 Pairing with home-pc
+text “Type these four words on home-pc.”  22,112 249.3x23
+    22,112 249.3x23 Type these four words on home-pc.
+text “1., harbour”  32,165 113x38
+    32,175 20x18 1.
+    58,165 87x38 harbour
+text “2., violet”  32,203 86x38
+    32,213 20x18 2.
+    58,203 60x38 violet
+text “3., ladder”  32,241 96x38
+    32,251 20x18 3.
+    58,241 70x38 ladder
+text “4., seven”  32,279 89x38
+    32,289 20x18 4.
+    58,279 63x38 seven
+text “Waiting for home-pc…”  16,343 328x50
+    62,357.7 159.7x21 Waiting for home-pc…
+text “If home-pc shows no prompt for the words, this phone reached some other computer. Cancel, and don’t add it.”  24,405 312x54
+    24,405 312x54 in 3 lines If home-pc shows no prompt for the words, this phone reached some other computer. Cancel, and don’t add it.
+button “Cancel”  16,728 328x52
+    155.3,743.7 49.3x21 Cancel

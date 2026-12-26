@@ -1,0 +1,142 @@
+Moments are counted from 1700000000000, when most of the boards were recorded.
+
+== board-agent-v1/state.json
+of ag_board_sample, bv2-3ca108584d5a95af30b7be568740a978
+
+-- at +0:00:00.000, no names
+LANE "Release checks" [ln_0000000000000001] folded
+  says "In progress", changed +0:00:00.003
+  overdue 0, finished 1, unreadable 0, running nothing
+  * Done "Run sample checks" [it_0000000000000001]
+      nothing
+  * Active "Review release notes" [it_0000000000000002]
+      changed at +0:00:00.003
+unreadable lanes: 0
+running: nothing
+changes by itself: never
+
+-- at +0:00:00.000, with names
+LANE "Release checks" [ln_0000000000000001] folded
+  says "In progress", changed +0:00:00.003
+  overdue 0, finished 1, unreadable 0, running nothing
+  * Done "Run sample checks" [it_0000000000000001]
+      nothing
+  * Active "Review release notes" [it_0000000000000002]
+      changed at +0:00:00.003
+unreadable lanes: 0
+running: nothing
+changes by itself: never
+
+== board-versions-v3.1/state.json
+of ag_live_sample, bv2-55509be738342c10f53d098c91c92c88
+
+-- at +0:00:00.000, no names
+no lanes
+unreadable lanes: 0
+running: nothing
+changes by itself: never
+
+-- at +0:00:00.000, with names
+no lanes
+unreadable lanes: 0
+running: nothing
+changes by itself: never
+
+== board-versions-v3.1/state-no-session.json
+of ag_sessionless_sample, bv2-b1a583d616b094df2c5fc08d67eadec0
+
+-- at +0:00:00.000, no names
+no lanes
+unreadable lanes: 0
+running: nothing
+changes by itself: never
+
+-- at +0:00:00.000, with names
+no lanes
+unreadable lanes: 0
+running: nothing
+changes by itself: never
+
+== board-wait-root-v1/state.json
+of ag_root_waiter, bv2-a6ae8cbec832145533f78c4c5fa2da11
+
+-- at +0:00:00.000, no names
+LANE "Release dependencies" [ln_0000000000000001] folded
+  says "Waiting", changed +0:00:00.000
+  overdue 0, finished 0, unreadable 0, running nothing
+  * WaitsForOther "Publish release notes" [it_0000000000000001]
+      waits for another Fonso [ag_root_bridge], since +0:00:00.000
+      in the end for the question ask_board_root_sample, since -0:00:03.000
+  * WaitsForOther "Ship announcement" [it_0000000000000002]
+      waits for another Fonso [ag_root_bridge], since +0:00:00.000
+      in the end for another Fonso [ag_root_leaf], since -0:00:02.000
+  * WaitsForOther "Prepare old calendar" [it_0000000000000003]
+      the wait for another Fonso [ag_root_leaf] is over, because that was removed, since +0:00:00.025
+  * WaitsForOther "Verify missing checklist" [it_0000000000000004]
+      waits for another Fonso [ag_root_leaf], since +0:00:00.000
+  * WaitsForOther "Watch the status page" [it_0000000000000005]
+      waits for "Public status page", since +0:00:00.000
+unreadable lanes: 0
+running: nothing
+changes by itself: +5:59:58.001
+
+-- at +0:00:00.000, with names
+LANE "Release dependencies" [ln_0000000000000001] folded
+  says "Waiting", changed +0:00:00.000
+  overdue 0, finished 0, unreadable 0, running nothing
+  * WaitsForOther "Publish release notes" [it_0000000000000001]
+      waits for Bo [ag_root_bridge], since +0:00:00.000
+      in the end for the question ask_board_root_sample, since -0:00:03.000
+  * WaitsForOther "Ship announcement" [it_0000000000000002]
+      waits for Bo [ag_root_bridge], since +0:00:00.000
+      in the end for Cy [ag_root_leaf], since -0:00:02.000
+  * WaitsForOther "Prepare old calendar" [it_0000000000000003]
+      the wait for Cy [ag_root_leaf] is over, because that was removed, since +0:00:00.025
+  * WaitsForOther "Verify missing checklist" [it_0000000000000004]
+      waits for Cy [ag_root_leaf], since +0:00:00.000
+  * WaitsForOther "Watch the status page" [it_0000000000000005]
+      waits for "Public status page", since +0:00:00.000
+unreadable lanes: 0
+running: nothing
+changes by itself: +5:59:58.001
+
+-- at +5:59:58.001, with names
+LANE "Release dependencies" [ln_0000000000000001] open
+  says "Waiting", changed +0:00:00.000
+  overdue 1, finished 0, unreadable 0, running nothing
+  * WaitsForOther "Publish release notes" [it_0000000000000001]
+      waits for Bo [ag_root_bridge], since +0:00:00.000
+      in the end for the question ask_board_root_sample, since -0:00:03.000
+  * Overdue "Ship announcement" [it_0000000000000002]
+      waits for Bo [ag_root_bridge], since +0:00:00.000
+      in the end for Cy [ag_root_leaf], since -0:00:02.000
+  * WaitsForOther "Prepare old calendar" [it_0000000000000003]
+      the wait for Cy [ag_root_leaf] is over, because that was removed, since +0:00:00.025
+  * WaitsForOther "Verify missing checklist" [it_0000000000000004]
+      waits for Cy [ag_root_leaf], since +0:00:00.000
+  * WaitsForOther "Watch the status page" [it_0000000000000005]
+      waits for "Public status page", since +0:00:00.000
+unreadable lanes: 0
+running: nothing
+changes by itself: +6:00:00.001
+
+-- at +6:00:00.001, with names
+LANE "Release dependencies" [ln_0000000000000001] open
+  says "Waiting", changed +0:00:00.000
+  overdue 2, finished 0, unreadable 0, running nothing
+  * WaitsForOther "Publish release notes" [it_0000000000000001]
+      waits for Bo [ag_root_bridge], since +0:00:00.000
+      in the end for the question ask_board_root_sample, since -0:00:03.000
+  * Overdue "Ship announcement" [it_0000000000000002]
+      waits for Bo [ag_root_bridge], since +0:00:00.000
+      in the end for Cy [ag_root_leaf], since -0:00:02.000
+  * WaitsForOther "Prepare old calendar" [it_0000000000000003]
+      the wait for Cy [ag_root_leaf] is over, because that was removed, since +0:00:00.025
+  * Overdue "Verify missing checklist" [it_0000000000000004]
+      waits for Cy [ag_root_leaf], since +0:00:00.000
+  * WaitsForOther "Watch the status page" [it_0000000000000005]
+      waits for "Public status page", since +0:00:00.000
+unreadable lanes: 0
+running: nothing
+changes by itself: never
+

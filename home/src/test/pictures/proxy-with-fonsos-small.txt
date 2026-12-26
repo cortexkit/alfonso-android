@@ -1,0 +1,19 @@
+button “Menu”  14,30 44x44
+button “Filter”  262,30 44x44
+text “Moss”  140,42.7 39.7x19
+    140,42.7 39.7x19 Moss
+text “I’m waiting for the printer’s answer.”  132,105 156x52
+    132,105 156x52 in 2 lines I’m waiting for the printer’s answer.
+text “Idle · active 3m ago”  116,170 140.7x28.3
+    134,179 122.7x19.3 Idle · active 3m ago
+text “The proxy of this phone’s network doesn’t let Alfonso reach your account. Use another network.”  116,198.3 188x71
+    139,203.3 165x66 in 4 lines The proxy of this phone’s network doesn’t let Alfonso reach your account. Use another network.
+tab “Board 1, Board”, chosen  16,285.3 144x44
+    63.7,299.3 37.7x16.3 Board
+tab “Artifacts”, not chosen  160,285.3 144x44
+    204.3,299.3 55.3x16.3 Artifacts
+button “Signs at the east entrance, 2h, The Arabic line needs a wider sign. I asked the printer for a price.”, 1 open, folded  16,339.3 288x114
+    32,353.3 188.3x21 Signs at the east entrance
+    254,355 14x18 2h
+    32,399.3 256x40 in 2 lines The Arabic line needs a wider sign. I asked the printer for a price.
+text “Moss”, Idle · active 3m ago  0,504 320x80

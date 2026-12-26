@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Android makes it before anything else in the process of a page, so nothing that a page does is missed. -->
+        <provider
+            android:name="io.cortexkit.alfonso.page.TrialStart"
+            android:authorities="${applicationId}.page.trial"
+            android:exported="false"
+            android:process=":page" />
+        <provider
+            android:name="io.cortexkit.alfonso.page.TrialStartWithoutNetwork"
+            android:authorities="${applicationId}.page_alone.trial"
+            android:exported="false"
+            android:process=":page_alone" />
+    </application>
+</manifest>

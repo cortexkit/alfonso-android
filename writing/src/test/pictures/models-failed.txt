@@ -1,0 +1,8 @@
+sheet “Model”  10,646 340x140
+button “Back”  12,648 48x48
+heading “Model”  60,661.7 41.7x21
+    60,661.7 41.7x21 Model
+text “The models couldn’t be read.”  26,702 178.3x20
+    26,702 178.3x20 The models couldn’t be read.
+button “Try again”  26,729 85x34
+    39,738 59x16.3 Try again

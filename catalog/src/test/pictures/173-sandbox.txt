@@ -1,0 +1,35 @@
+button “Back”  14,38 44x44
+heading “Teamdocs”  140,50 80x19.7
+    140,50 80x19.7 Teamdocs
+heading “Rules, RULES”  22,103 44x18
+    22,103 44x18 RULES
+button “Juniper · Send mail, Anyone at “harbour-print.example”, From your answer to a card, Allowed”  16,129 328x99
+    82,141 139.7x21 Juniper · Send mail
+    82,162 184.3x36 in 2 lines Anyone at “harbour-print.example”
+    82,198 157.7x18 From your answer to a card
+    278.3,169 49.7x19 Allowed
+button “Add a rule…”  16,240 328x52
+    137.3,255.7 85.3x21 Add a rule…
+heading “Sandbox on home-pc, SANDBOX ON HOME-PC”  22,318 164.3x18
+    22,318 164.3x18 SANDBOX ON HOME-PC
+text “Write to selected folders · internet on”  32,358 267.7x21
+    32,358 267.7x21 Write to selected folders · internet on
+text “Everything except keys, logins and CortexKit’s data.”  32,384 296x40
+    32,384 296x40 in 2 lines Everything except keys, logins and CortexKit’s data.
+text “Also its temporary folder and its package cache.”  32,429 296x40
+    32,429 296x40 in 2 lines Also its temporary folder and its package cache.
+text “Can use the internet.”  32,474 127.3x20
+    32,474 127.3x20 Can use the internet.
+text “/Users/mila/harbour-walk”  32,499 176x19
+    32,499 176x19 /Users/mila/harbour-walk
+text “Running”  16,544 328x50
+    32,558.7 59.7x21 Running
+text “/Users/mila/harbour-walk, Working folder”  16,594 328x50
+    32,608.7 105x21 Working folder
+    167.7,609.7 160.3x19 /Users/mila/harbour-walk
+text “You can change the sandbox on home-pc.”  24,656 241.3x18
+    24,656 241.3x18 You can change the sandbox on home-pc.
+heading “Done in your name, DONE IN YOUR NAME”  22,704 148x18
+    22,704 148x18 DONE IN YOUR NAME
+text “Nothing yet. Each time a Fonso uses this connection, it shows here.”  24,730 312x36
+    24,730 312x36 in 2 lines Nothing yet. Each time a Fonso uses this connection, it shows here.

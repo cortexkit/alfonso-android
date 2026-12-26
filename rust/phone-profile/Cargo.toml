@@ -1,0 +1,19 @@
+[package]
+name = "phone-profile"
+description = "What every Fonso knows about the person, and changing it, without connection, clock, thread or file"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+phone-merge = { path = "../phone-merge" }
+serde = { workspace = true, features = ["rc"] }
+serde_json = { workspace = true }
+
+[lints]
+workspace = true
+
+# One test program for all behaviour, so that a change in the library links once and not once per topic.
+[[test]]
+name = "behaviour"
+path = "tests/behaviour/main.rs"

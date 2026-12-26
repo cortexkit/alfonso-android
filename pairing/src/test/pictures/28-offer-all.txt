@@ -1,0 +1,11 @@
+sheet “Paired with your 2 computers”  0,512 360x308
+heading “Paired with your 2 computers”  22,538 250.7x25
+    22,538 250.7x25 Paired with your 2 computers
+text “Their Fonsos now show on this phone.”  22,570 257x22
+    22,570 257x22 Their Fonsos now show on this phone.
+text “home-pc”, Paired, is said when it changes  16,608 328x52
+    32,623.7 64.3x21 home-pc
+text “workshop”, Paired, is said when it changes  16,660 328x52
+    32,675.7 70.7x21 workshop
+button “Done”  16,724 328x52
+    161.7,739.7 37x21 Done

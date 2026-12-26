@@ -1,0 +1,28 @@
+sheet “Set a reminder”  0,64 360x756
+button “Close”  18,92 44x44
+heading “Set a reminder”  77,101.3 125.3x25
+    77,101.3 125.3x25 Set a reminder
+text “2:05 PM · Took 1.2 s”  22,146 118x18
+    22,146 118x18 2:05 PM · Took 1.2 s
+text “Did”  30,206.7 20.7x20
+    30,206.7 20.7x20 Did
+text “Started a reminder”  212,199 118x16.3
+    212,199 118x16.3 Started a reminder
+text “remind-at_1234abcdeeff5678”  139.3,215.3 190.7x19
+    139.3,215.3 190.7x19 remind-at_1234abcdeeff5678
+text “Will say”  30,255 47.3x20
+    30,255 47.3x20 Will say
+text “Check the next reading.”  180.7,256.7 149.3x16.3
+    180.7,256.7 149.3x16.3 Check the next reading.
+text “Ends by itself”  30,295.7 83.3x20
+    30,295.7 83.3x20 Ends by itself
+text “8 December 2026, 17:19:22 UTC”  125.7,297.3 204.3x16.3
+    125.7,297.3 204.3x16.3 8 December 2026, 17:19:22 UTC
+text “When it fires, the flow wakes the Fonso with the note.”  20,337.7 307x18
+    20,337.7 307x18 When it fires, the flow wakes the Fonso with the note.
+button “Details”  16,367.7 328x50
+    32,382.3 50x21 Details
+button “Previous call”  16,740 44x44
+text “12 of 14”  70,753 220x18
+    70,753 220x18 12 of 14
+button “Next call”  300,740 44x44

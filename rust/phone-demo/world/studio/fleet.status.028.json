@@ -1,0 +1,256 @@
+{
+ "result": {
+  "agents": [
+   {
+    "activity": "idle",
+    "activityAtMs": 1806305418000,
+    "agentId": "agent_c62254b029a0fc87",
+    "board": {
+     "lanes": [
+      {
+       "active": 0,
+       "blocked": 0,
+       "done": 20,
+       "laneId": "ln_52879e59",
+       "onUser": 0,
+       "pending": 0,
+       "title": "Winter sky"
+      },
+      {
+       "active": 0,
+       "blocked": 0,
+       "done": 3,
+       "laneId": "ln_9fd0b8af",
+       "onUser": 0,
+       "pending": 2,
+       "title": "Names of the stars"
+      }
+     ],
+     "statusState": "focused",
+     "statusText": "The winter sky is finished.",
+     "truncated": false,
+     "updatedAtMs": 1806305400000
+    },
+    "latestActivityMs": 1806305418000,
+    "pendingAskCount": 0,
+    "project": {
+     "id": "pj-61c9c83d",
+     "roots": [
+      "/projects/star-atlas"
+     ]
+    },
+    "residence": {
+     "harness": "opencode",
+     "session": "ses_6c192229023ecad4edc2",
+     "state": "active"
+    },
+    "unreadNoticeCount": 0,
+    "waitingModulesKnown": false,
+    "work": {
+     "campaigns": 0,
+     "consults": 0,
+     "masons": 0,
+     "sidekicks": 0
+    }
+   },
+   {
+    "activity": "idle",
+    "activityAtMs": 1806302400000,
+    "agentId": "agent_1d57c4429aba719a",
+    "board": {
+     "lanes": [],
+     "statusState": "focused",
+     "statusText": "The southern sky needs a second look.",
+     "truncated": false,
+     "updatedAtMs": 1806305400000
+    },
+    "latestActivityMs": 1806302400000,
+    "pendingAskCount": 0,
+    "project": {
+     "id": "pj-61c9c83d",
+     "roots": [
+      "/projects/star-atlas"
+     ]
+    },
+    "residence": {
+     "harness": "opencode",
+     "session": "ses_c8234765027c99a71bed",
+     "state": "active"
+    },
+    "unreadNoticeCount": 0,
+    "waitingModulesKnown": false,
+    "work": {
+     "campaigns": 0,
+     "consults": 0,
+     "masons": 0,
+     "sidekicks": 0
+    }
+   },
+   {
+    "activity": "idle",
+    "activityAtMs": 1806298200000,
+    "agentId": "agent_7757c97eb3e12d66",
+    "board": {
+     "lanes": [],
+     "statusState": "focused",
+     "statusText": "The soups are sorted.",
+     "truncated": false,
+     "updatedAtMs": 1806305400000
+    },
+    "latestActivityMs": 1806298200000,
+    "pendingAskCount": 1,
+    "project": {
+     "id": "pj-5bf8bf49",
+     "roots": [
+      "/projects/recipe-box"
+     ]
+    },
+    "residence": {
+     "harness": "opencode",
+     "session": "ses_0827762737eee689efcb",
+     "state": "active"
+    },
+    "unreadNoticeCount": 0,
+    "waitingModulesKnown": false,
+    "work": {
+     "campaigns": 0,
+     "consults": 0,
+     "masons": 0,
+     "sidekicks": 0
+    }
+   },
+   {
+    "activity": "idle",
+    "activityAtMs": 1806305428000,
+    "agentId": "agent_441455d7b77ae022",
+    "board": {
+     "lanes": [],
+     "statusState": "focused",
+     "statusText": "The recipe book is ready for the printer",
+     "truncated": false,
+     "updatedAtMs": 1806305400000
+    },
+    "latestActivityMs": 1806305428000,
+    "pendingAskCount": 0,
+    "project": {
+     "id": "pj-5bf8bf49",
+     "roots": [
+      "/projects/recipe-box"
+     ]
+    },
+    "residence": {
+     "harness": "opencode",
+     "session": "ses_105627cd8ba961fdbe56",
+     "state": "active"
+    },
+    "unreadNoticeCount": 0,
+    "waitingModulesKnown": false,
+    "work": {
+     "campaigns": 0,
+     "consults": 0,
+     "masons": 0,
+     "sidekicks": 0
+    }
+   },
+   {
+    "activity": "idle",
+    "activityAtMs": 1806204600000,
+    "agentId": "agent_4f952cb4ea58eb3d",
+    "board": {
+     "lanes": [],
+     "truncated": false
+    },
+    "latestActivityMs": 1806204600000,
+    "pendingAskCount": 0,
+    "project": {
+     "id": "pj-5bf8bf49",
+     "roots": [
+      "/projects/recipe-box"
+     ]
+    },
+    "residence": {
+     "harness": "opencode",
+     "session": "ses_c1885b060524b29ed3d5",
+     "state": "active"
+    },
+    "unreadNoticeCount": 0,
+    "waitingModulesKnown": false,
+    "work": {
+     "campaigns": 0,
+     "consults": 0,
+     "masons": 0,
+     "sidekicks": 0
+    }
+   },
+   {
+    "activity": "idle",
+    "activityAtMs": 1806304920000,
+    "agentId": "agent_7be463c557ed8efd",
+    "board": {
+     "lanes": [],
+     "statusState": "focused",
+     "statusText": "The wind gauge answers again.",
+     "truncated": false,
+     "updatedAtMs": 1806305400000
+    },
+    "latestActivityMs": 1806304920000,
+    "pendingAskCount": 1,
+    "project": {
+     "id": "pj-0050e5be",
+     "roots": [
+      "/projects/weather-station"
+     ]
+    },
+    "residence": {
+     "harness": "opencode",
+     "session": "ses_55e0b4140345a72e2158",
+     "state": "active"
+    },
+    "unreadNoticeCount": 0,
+    "waitingModulesKnown": false,
+    "work": {
+     "campaigns": 0,
+     "consults": 0,
+     "masons": 0,
+     "sidekicks": 0
+    }
+   },
+   {
+    "activity": "idle",
+    "activityAtMs": 1806283800000,
+    "agentId": "agent_92e90c14c203f967",
+    "board": {
+     "lanes": [],
+     "statusState": "focused",
+     "statusText": "Rain since Tuesday.",
+     "truncated": false,
+     "updatedAtMs": 1806305400000
+    },
+    "latestActivityMs": 1806283800000,
+    "pendingAskCount": 0,
+    "project": {
+     "id": "pj-0050e5be",
+     "roots": [
+      "/projects/weather-station"
+     ]
+    },
+    "residence": {
+     "harness": "opencode",
+     "session": "ses_c5c65468fe22c818722f",
+     "state": "active"
+    },
+    "unreadNoticeCount": 0,
+    "waitingModulesKnown": false,
+    "work": {
+     "campaigns": 0,
+     "consults": 0,
+     "masons": 0,
+     "sidekicks": 0
+    }
+   }
+  ],
+  "token": "a97ce84661845f61206461404ed2a3ad:3",
+  "unchanged": false,
+  "unreadNoticeCount": 0
+ }
+}

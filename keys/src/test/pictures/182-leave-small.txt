@@ -1,0 +1,9 @@
+sheet “Leave without saving?”  0,362 320x278
+heading “Leave without saving?”  22,388 189.3x25
+    22,388 189.3x25 Leave without saving?
+text “studio has to ask again.”  22,420 157.7x22
+    22,420 157.7x22 studio has to ask again.
+button “Leave”  16,458 288x52
+    138.7,473.7 42.7x21 Leave
+button “Stay”  16,520 288x52
+    144,535.7 32x21 Stay

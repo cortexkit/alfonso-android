@@ -1,0 +1,20 @@
+button “Back”  14,38 44x44
+heading “Flows”  152.7,47.7 54.3x24.3
+    152.7,47.7 54.3x24.3 Flows
+tab “Flows”, chosen  16,92.7 164x46.3
+    64,100.7 68.3x30.3 Flows
+tab “Templates”, not chosen  180,92.7 164x46.3
+    200.3,100.7 123.3x30.3 Templates
+field “Search flows, ”  16,140 328x48
+    16,140 200x37 
+    60,144 160.7x40.3 Search flows
+DropdownList “All flows”  16,190 164x44
+    50,197 101x30.3 All flows
+button “Tide table every morning, Fetches the tides for the harbour walk and tells Harbour when they change., Installed by Harbour”  16,246 328x303.7
+    61,259 269x74 in 2 lines Tide table every morning
+    30,338 300x149.3 in 4 lines Fetches the tides for the harbour walk and tells Harbour when they change.
+    39,498.3 244.3x35.3 Installed by Harbour
+button “Tide table every morning, Fetches the tides for the harbour walk and tells Harbour when they change., Installed by Harbour, Paused · Reaches Harbour”  16,559.7 328x260.3
+    61,572.7 269x74 in 2 lines Tide table every morning
+    30,651.7 300x149.3 in 4 lines Fetches the tides for the harbour walk and tells Harbour when they change.
+    39,812 244.3x35.3 Installed by Harbour

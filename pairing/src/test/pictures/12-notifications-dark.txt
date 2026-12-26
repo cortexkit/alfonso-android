@@ -1,0 +1,8 @@
+heading “Know when a Fonso needs you”  22,68 316x60
+    22,68 316x60 in 2 lines Know when a Fonso needs you
+text “Questions, approvals and finished work arrive as notifications. They are sealed, so only this phone can read them.”  22,142 316x69
+    22,142 316x69 in 3 lines Questions, approvals and finished work arrive as notifications. They are sealed, so only this phone can read them.
+button “Turn on notifications”  16,666 328x52
+    105,681.7 150x21 Turn on notifications
+button “Not now”  16,728 328x52
+    150.3,743.7 59.3x21 Not now

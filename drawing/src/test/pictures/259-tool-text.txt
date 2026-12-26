@@ -1,0 +1,12 @@
+button “Close”  15,49 48x48
+button “Undo”  159.7,49 48x48
+button “Redo”, can't be pressed  214.7,49 48x48
+button “Done”  269.7,50 74.3x46
+    289.7,63 34.3x20 Done
+picture “Your photo”, is said when it changes  0,0 360x820
+one of several “Pen”, not chosen  33,727 48x48
+one of several “Marker”, not chosen  81,727 48x48
+one of several “Arrow”, not chosen  129,727 48x48
+one of several “Box”, not chosen  177,727 48x48
+one of several “Text”, chosen  225,727 48x48
+button “Color”, Red  279,727 48x48

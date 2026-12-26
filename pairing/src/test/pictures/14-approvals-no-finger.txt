@@ -1,0 +1,8 @@
+heading “Set up a fingerprint first”  22,68 256.7x30
+    22,68 256.7x30 Set up a fingerprint first
+text “On this version of Android, approvals need a fingerprint. Add one in the phone’s settings, or approve on another device.”  22,112 316x69
+    22,112 316x69 in 3 lines On this version of Android, approvals need a fingerprint. Add one in the phone’s settings, or approve on another device.
+button “Open settings”  16,666 328x52
+    130,681.7 100x21 Open settings
+button “Later”  16,728 328x52
+    161.3,743.7 37.3x21 Later

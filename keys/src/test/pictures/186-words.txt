@@ -1,0 +1,83 @@
+button “Back”  14,38 44x44
+heading “Your recovery words”  100.7,50 158.3x19.7
+    100.7,50 158.3x19.7 Your recovery words
+text “Recovery key 3f9c a1d2”  24,92 137.3x18
+    24,92 137.3x18 Recovery key 3f9c a1d2
+text “1., maple”  32,138 93x38
+    32,148 20x18 1.
+    58,138 67x38 maple
+text “2., wren”  32,176 80x38
+    32,186 20x18 2.
+    58,176 54x38 wren
+text “3., thimble”  32,214 108.3x38
+    32,224 20x18 3.
+    58,214 82.3x38 thimble
+text “4., harbour”  32,252 113x38
+    32,262 20x18 4.
+    58,252 87x38 harbour
+text “5., pebble”  32,290 101.3x38
+    32,300 20x18 5.
+    58,290 75.3x38 pebble
+text “6., willow”  32,328 92.7x38
+    32,338 20x18 6.
+    58,328 66.7x38 willow
+text “7., lantern”  32,366 103.7x38
+    32,376 20x18 7.
+    58,366 77.7x38 lantern
+text “8., moth”  32,404 83.3x38
+    32,414 20x18 8.
+    58,404 57.3x38 moth
+text “9., acorn”  32,442 88.3x38
+    32,452 20x18 9.
+    58,442 62.3x38 acorn
+text “10., cinder”  32,480 94.7x38
+    32,490 20x18 10.
+    58,480 68.7x38 cinder
+text “11., clover”  32,518 92x38
+    32,528 20x18 11.
+    58,518 66x38 clover
+text “12., dune”  32,556 80.7x38
+    32,566 20x18 12.
+    58,556 54.7x38 dune
+text “13., flint”  180,138 68.7x38
+    180,148 20x18 13.
+    206,138 42.7x38 flint
+text “14., ribbon”  180,176 97.3x38
+    180,186 20x18 14.
+    206,176 71.3x38 ribbon
+text “15., lichen”  180,214 90.3x38
+    180,224 20x18 15.
+    206,214 64.3x38 lichen
+text “16., birch”  180,252 81x38
+    180,262 20x18 16.
+    206,252 55x38 birch
+text “17., starling”  180,290 107.3x38
+    180,300 20x18 17.
+    206,290 81.3x38 starling
+text “18., quartz”  180,328 96.3x38
+    180,338 20x18 18.
+    206,328 70.3x38 quartz
+text “19., meadow”  180,366 119x38
+    180,376 20x18 19.
+    206,366 93x38 meadow
+text “20., bluebell”  180,404 111.7x38
+    180,414 20x18 20.
+    206,404 85.7x38 bluebell
+text “21., tulip”  180,442 74x38
+    180,452 20x18 21.
+    206,442 48x38 tulip
+text “22., dovetail”  180,480 112.3x38
+    180,490 20x18 22.
+    206,480 86.3x38 dovetail
+text “23., fern”  180,518 70.7x38
+    180,528 20x18 23.
+    206,518 44.7x38 fern
+text “24., lilac”  180,556 68.3x38
+    180,566 20x18 24.
+    206,556 42.3x38 lilac
+text “To restore your vault on a new computer, you need these words and a vault backup.”  24,620 312x36
+    24,620 312x36 in 2 lines To restore your vault on a new computer, you need these words and a vault backup.
+text “Anyone with these words can open your vault.”  22,670 291x18
+    49,670 264x18 Anyone with these words can open your vault.
+button “Done”  16,728 328x52
+    161.7,743.7 37x21 Done

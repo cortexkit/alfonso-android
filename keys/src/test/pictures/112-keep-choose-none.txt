@@ -1,0 +1,15 @@
+sheet “Which computer keeps atlas-api?”  0,386 360x434
+heading “Which computer keeps atlas-api?”  22,412 284.3x25
+    22,412 284.3x25 Which computer keeps atlas-api?
+text “Your other computers delete it.”  22,444 206x22
+    22,444 206x22 Your other computers delete it.
+one of several “studio”, not chosen  16,482 328x50
+    64,496.7 45x21 studio
+one of several “home-pc, home-pc hasn’t answered yet”, not chosen, can't be pressed  16,532 328x63
+    64,544 64.3x21 home-pc
+    64,565 168.3x18 home-pc hasn’t answered yet
+one of several “mila-laptop, This phone can’t store or approve secrets on mila-laptop until it’s paired again. The computer holds keys this phone no longer has.”, not chosen, can't be pressed  16,595 328x117
+    64,607 83x21 mila-laptop
+    64,628 264x72 in 4 lines This phone can’t store or approve secrets on mila-laptop until it’s paired again. The computer holds keys this phone no longer has.
+button “Cancel”  16,724 328x52
+    155.3,739.7 49.3x21 Cancel

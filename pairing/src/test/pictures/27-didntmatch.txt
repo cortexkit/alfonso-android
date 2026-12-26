@@ -1,0 +1,6 @@
+heading “Pairing stopped”  22,68 170.3x30
+    22,68 170.3x30 Pairing stopped
+text “Nothing was paired. The codes didn’t match.”  22,112 316x23
+    22,112 316x23 Nothing was paired. The codes didn’t match.
+button “Back”  16,728 328x52
+    162,743.7 36x21 Back

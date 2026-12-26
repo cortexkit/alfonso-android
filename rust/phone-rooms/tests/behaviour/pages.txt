@@ -1,0 +1,249 @@
+Moments are in seconds from 1,800,000,000,000 on.
+
+== desktop-operator-v1/rooms-list-after-dismiss.json
+Channel "Shared release planning" [rm_shared_release], Active, at 0.0
+dot: false
+
+== desktop-operator-v1/rooms-list-for-user.json
+Channel "Desktop channel" [rm_desktop_channel], Active, at 0.0
+dot: false
+
+== desktop-operator-v1/rooms-posts-watch-after-dismiss.json
+Unknown "?", Unknown, you are "?", posting Some(true)
+[gap 0] at ? - Gap { is_coming: false }
+then reads {"roomId":"rm","sinceSeq":3,"limit":1}
+
+== desktop-operator-v1/rooms-posts-watch-pending.json
+Unknown "?", Unknown, you are "?", posting Some(true)
+[gap 0] at ? - Gap { is_coming: false }
+then reads {"roomId":"rm","sinceSeq":5,"limit":1}
+
+== desktop-operator-v1/rooms-read-rejected-post.json
+Channel "Shared release planning", Active, you are "User", posting Some(true)
+[gap 0] at ? - Gap { is_coming: false }
+
+== desktop-operator-v1/rooms-read-shared-committed-a.json
+Channel "Shared release planning", Active, you are "User", posting Some(true)
+[2] at 3.0 ?: "From B before A reconnects", begins, ends
+[sent desk-offline] at 4.0 YOU (User): "From desktop while offline", begins, ends
+
+== desktop-operator-v1/rooms-read-shared-committed-b.json
+Channel "Shared release planning", Active, you are "User", posting Some(true)
+[2] at 3.0 ?: "From B before A reconnects", begins, ends
+[sent desk-offline] at 4.0 YOU (User): "From desktop while offline", begins, ends
+
+== desktop-operator-v1/rooms-read-shared-offline.json
+Channel "Shared release planning", Active, you are "?", posting Some(true), empty
+
+== phone-watch-v1/rooms.posts_watch/changes.json
+Unknown "?", Unknown, you are "?", posting Some(true)
+[2] at -100000000.0 ?: "one", begins, ends
+then reads {"roomId":"rm","sinceSeq":2,"limit":1}
+
+== phone-watch-v1/rooms.posts_watch/resync-oversize.json
+Unknown "?", Unknown, you are "?", posting None, behind
+then reads {"roomId":"rm","sinceSeq":1,"limit":4}
+
+== room-repair-v1/collided-read.json
+Channel "Operator room", Active, you are "?", posting Some(false), FAULT Collided
+[1] at 0.0 - Host +0 came
+
+== room-repair-v1/gapped-list.json
+Channel "Operator room" [rm_damaged_copy], Active, at 0.0, FAULT Gapped, no posts
+Channel "Operator room" [rm_damaged_owner], Active, at 0.0, FAULT Gapped, no posts
+Channel "Operator room" [rm_healthy], Active, at 0.0
+dot: false
+
+== room-repair-v1/gapped-read.json
+Channel "Operator room", Active, you are "?", posting Some(false), FAULT Gapped
+[1] at 0.0 - Host +0 came
+
+== room-verified-words-v1/rooms-posts-watch.json
+Unknown "?", Unknown, you are "?", posting Some(true)
+[gap 0] at ? - Gap { is_coming: false }
+[4] at -100000000.0 ?: "The user approved the reviewed patch.", begins
+    you answered Some("Ship the reviewed patch?") at Some(1700000001000) on Some(Phone): "Ship only the reviewed patch."
+[5] at -100000000.0 ?: "The user requested a narrow rollout."
+    you wrote "Please keep the rollout small.\nLeave <scope> unchanged."
+[6] at -100000000.0 ?: "Ordinary progress update.", ends
+then reads {"roomId":"rm","sinceSeq":6,"limit":1}
+
+== room-verified-words-v1/rooms-read-clarification.json
+Channel "Verified words sample", Active, you are "User", posting None
+[gap 0] at ? - Gap { is_coming: false }
+[7] at -100000000.0 Host: "The user asked for clarification, not approval.", begins, ends
+    you asked back on Some("Which checks should run?") at Some(1700000003000) on None: "Which environment?\nKeep <scope> unchanged."
+
+== room-verified-words-v1/rooms-read-for-user.json
+Channel "Verified words sample", Active, you are "User", posting Some(true)
+[gap 0] at ? - Gap { is_coming: false }
+[4] at -100000000.0 Host: "The user approved the reviewed patch.", begins
+    you answered Some("Ship the reviewed patch?") at Some(1700000001000) on Some(Phone): "Ship only the reviewed patch."
+[5] at -100000000.0 Host: "The user requested a narrow rollout."
+    you wrote "Please keep the rollout small.\nLeave <scope> unchanged."
+[6] at -100000000.0 Host: "Ordinary progress update.", ends
+
+== room-verified-words-v2/rooms-read.json
+Channel "Verified form words sample", Active, you are "User", posting None
+[1] at -100000000.0 - Host, YOU (User) +0 came
+[4] at -100000000.0 Host: "The user approved manifest sha256:abc123.", begins, ends
+    you answered Some("Release approval") at Some(1700000001000) on Some(Phone): "- Approve this exact list [manifest]: Approve (answered)\n- Deployment note [note]: Ship reviewed only (answered)"
+      "Approve this exact list" (Some("Manifest sha256:abc123")): Some(["Approve"])
+      "Deployment note" (None): None
+
+== rooms-operator-hub-v1/healthy-read.json
+Channel "Release check", Active, you are "?", posting Some(true)
+[1] at 0.0 - ? +0 came
+
+== rooms-operator-hub-v1/moving-list.json
+making Channel "Hub move plan": OnItsWay { waits_for: Some(Moving) }
+Channel "Release check" [rm_local_hub_state], Active, at 0.0
+Channel "Release check" [rm_shared_release], Active, at 0.0
+dot: false
+
+== rooms-operator-hub-v1/moving-read-watch.json
+Unknown "?", Unknown, you are "?", posting Some(true), HUB Moving
+then reads {"roomId":"rm","sinceSeq":1,"limit":1}
+
+== rooms-operator-hub-v1/moving-read.json
+Channel "Release check", Active, you are "?", posting Some(true), HUB Moving
+[1] at 0.0 - ? +0 came
+
+== rooms-operator-hub-v1/not_set_up-list.json
+making Channel "Hub move plan": OnItsWay { waits_for: Some(NotSetUp) }
+Channel "Release check" [rm_local_hub_state], Active, at 0.0
+Channel "Release check" [rm_shared_release], Active, at 0.0
+dot: false
+
+== rooms-operator-hub-v1/not_set_up-read-watch.json
+Unknown "?", Unknown, you are "?", posting Some(true), HUB NotSetUp
+then reads {"roomId":"rm","sinceSeq":1,"limit":1}
+
+== rooms-operator-hub-v1/not_set_up-read.json
+Channel "Release check", Active, you are "?", posting Some(true), HUB NotSetUp
+[1] at 0.0 - ? +0 came
+
+== rooms-operator-hub-v1/unknown-state-fixture.json
+Channel "Release check", Active, you are "?", posting Some(true), HUB Unknown
+[1] at 0.0 - ? +0 came
+
+== rooms-operator-hub-v1/unreachable-list.json
+making Channel "Hub move plan": OnItsWay { waits_for: Some(Unreachable) }
+Channel "Release check" [rm_local_hub_state], Active, at 0.0
+Channel "Release check" [rm_shared_release], Active, at 0.0
+dot: false
+
+== rooms-operator-hub-v1/unreachable-read-watch.json
+Unknown "?", Unknown, you are "?", posting Some(true), HUB Unreachable
+then reads {"roomId":"rm","sinceSeq":1,"limit":1}
+
+== rooms-operator-hub-v1/unreachable-read.json
+Channel "Release check", Active, you are "?", posting Some(true), HUB Unreachable
+[1] at 0.0 - ? +0 came
+
+== rooms-operator-read-v1/rooms-list-after-mark-read.json
+Channel "Release planning" [rm_read_vector_channel], Active, at 6.0, unread Exactly(1)
+dot: false
+
+== rooms-operator-read-v1/rooms-list-stored-name-unread.json
+Channel "Release planning" [rm_read_vector_channel], Active, at 10.0, names you Exactly(1), unread Exactly(2)
+dot: true
+
+== rooms-operator-read-v1/rooms-list-unread.json
+Channel "Release planning" [rm_read_vector_channel], Active, at 6.0, names you Exactly(1), unread Exactly(3)
+dot: true
+
+== rooms-operator-read-v1/rooms-read-mention-event.json
+Channel "Release", Active, you are "Robin", posting Some(true)
+[6] at 2.0 ?: "The deploy window moved @Operator, please confirm", begins, ends, NAMES YOU
+
+== rooms-operator-v1/adjourned-channel-read.json
+Channel "Operator room", Adjourned, you are "?", posting Some(false)
+[1] at 0.0 - Host +0 came
+[2] at 1.0 - Ended(Author { who: Member { fonso: None }, name: Some("Host") })
+
+== rooms-operator-v1/channel-read.json
+Channel "Operator room", Active, you are "?", posting Some(true)
+[1] at 0.0 - Host +0 came
+
+== rooms-operator-v1/invite/remote-member-pending.json
+Channel "Shared", Active, you are "User", posting Some(true)
+[1] at 0.0 - YOU (User) +0 came
+[2] at 0.0 - YOU (User) invited Scout [<scout-agent-id>] +0
+[3] at 0.0 - Scout [<scout-agent-id>] +0 came
+
+== rooms-operator-v1/invite/remote-member-seated-since.json
+Channel "Shared", Active, you are "User", posting Some(true)
+[gap 0] at ? - Gap { is_coming: false }
+
+== rooms-operator-v1/invite/remote-member-seated.json
+Channel "Shared", Active, you are "User", posting Some(true)
+[1] at 0.0 - YOU (User) +0 came
+[2] at 0.0 - YOU (User) invited Scout [<scout-agent-id>] +0
+[3] at 0.0 - Scout [<scout-agent-id>] +0 came
+
+== rooms-operator-v1/invite/remote-seat-posts-watch.json
+Unknown "?", Unknown, you are "?", posting None
+[gap 0] at ? - Gap { is_coming: false }
+then reads {"roomId":"rm","sinceSeq":3,"limit":1}
+
+== rooms-operator-v1/lifecycle/committed-signal-agree-timeline.json
+Channel "Shared channel", Active, you are "Robin", posting Some(true)
+[gap 0] at ? - Gap { is_coming: false }
+
+== rooms-operator-v1/lifecycle/list-create-rejected.json
+making Channel "Room with rejected create": Refused { reason: Some("already_exists") }
+Channel "Fleet with agents" [<invited-room-id>], Active, at 3.2
+Channel "Fleet" [<empty-room-id>], Active, at 3.1
+Channel "Forged fields ignored" [<forged-room-id>], Active, at 3.0
+ended Channel "Operator room" [rm_foreign_lifecycle], Adjourned, at 3.3, no posts
+dot: false
+
+== rooms-operator-v1/lifecycle/list-create-sending.json
+making Channel "Fleet": OnItsWay { waits_for: None }
+Channel "Operator room" [rm_foreign_lifecycle], Active, at 0.0
+dot: false
+
+== rooms-operator-v1/lifecycle/list.json
+Channel "Fleet with agents" [<invited-room-id>], Active, at 3.0
+Channel "Fleet" [<empty-room-id>], Active, at 2.0
+Channel "Operator room" [rm_foreign_lifecycle], Active, at 0.0
+dot: false
+
+== rooms-operator-v1/lifecycle/read-lifecycle-rejected.json
+Channel "Forged fields ignored", Adjourned, you are "Robin", posting Some(false)
+[gap 0] at ? - Gap { is_coming: false }
+
+== rooms-operator-v1/lifecycle/read.json
+Channel "Fleet with agents", Active, you are "Robin", posting Some(true)
+[1] at 3.0 - YOU (Robin) +0 came
+[2] at 3.0 - YOU (Robin) invited Scout [<scout-agent-id>] +0
+[3] at 3.0 - Scout [<scout-agent-id>] +0 came
+
+== rooms-operator-v1/lifecycle/rooms-list-after-dismiss.json
+Channel "Shared release planning" [rm_shared_release], Active, at 0.0
+dot: false
+
+== rooms-operator-v1/lifecycle/rooms-posts-watch-after-dismiss.json
+Unknown "?", Unknown, you are "?", posting Some(true)
+[gap 0] at ? - Gap { is_coming: false }
+then reads {"roomId":"rm","sinceSeq":3,"limit":1}
+
+== rooms-operator-v1/lifecycle/rooms-watch-after-dismiss.json
+dot: false
+
+== rooms-operator-v1/lifecycle/watch-create-committed.json
+Channel "Pending room" [<watch-committed-room-id>], Active, at 1.0
+dot: false
+
+== rooms-operator-v1/lifecycle/watch-create-rejected.json
+making Channel "Pending room": Refused { reason: Some("already_exists") }
+dot: false
+
+== rooms-operator-v1/lifecycle/watch-create-sending.json
+making Channel "Pending room": OnItsWay { waits_for: None }
+dot: false
+
+== rooms-operator-v1/meeting-read.json
+Meeting "Operator room", Active, you are "?", posting Some(false)
+[3] at 0.0 - Began

@@ -1,0 +1,30 @@
+button “Back”  14,30 44x44
+heading “What Juniper is made of”  68,42 187x19.7
+    68,42 187x19.7 What Juniper is made of
+text “SWE head persona”  22,80 276x20
+    22,80 276x20 SWE head persona
+tab “Tools”, not chosen  16,116 61.3x36
+    26,126 34.3x16.3 Tools
+tab “Flows”, not chosen  77.3,116 71.3x36
+    94.7,126 37x16.3 Flows
+tab “Skills”, not chosen  148.7,116 68.7x36
+    166,126 34.3x16.3 Skills
+tab “Workers”, chosen  217.3,116 86.7x36
+    234.7,126 52.3x16.3 Workers
+heading “Workers it starts, WORKERS IT STARTS, 3”  22,178 155.7x18
+    22,178 143x18 WORKERS IT STARTS
+    171,178 6.7x16 3
+text “Masons, Edit files in their own copies of the project., Built in”  16,204 288x81
+    32,216 57.3x21 Masons
+    32,237 244.7x18 Edit files in their own copies of the project.
+    32,255 39.3x18 Built in
+text “Sidekicks, Look things up and review comments. They can’t change files., Picked for studio, reader 1.4.0”  16,285 288x117
+    32,297 70.3x21 Sidekicks
+    32,318 256x36 in 2 lines Look things up and review comments. They can’t change files.
+    32,354 98x18 Picked for studio
+    32,372 69x18 reader 1.4.0
+text “Athena panel, Several models give independent verdicts., Where this comes from isn’t known, This role failed its check, so none of them starts. Pick another role in the Catalog.”  16,402 288x117
+    32,414 95x21 Athena panel
+    32,435 242.7x18 Several models give independent verdicts.
+    32,453 203x18 Where this comes from isn’t known
+    32,471 256x36 in 2 lines This role failed its check, so none of them starts. Pick another role in the Catalog.

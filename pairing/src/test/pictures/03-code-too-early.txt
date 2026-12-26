@@ -1,0 +1,20 @@
+heading “Check your email”  22,68 186.3x30
+    22,68 186.3x30 Check your email
+text “Enter the 8-digit code we sent to ada@harbour.example.”  22,112 316x46
+    22,112 316x46 in 2 lines Enter the 8-digit code we sent to ada@harbour.example.
+field “Check your email, ____ ____”  16,174 328x62
+    16,174 212x34 ____ ____
+button “Sign in”, can't be pressed  16,252 328x52
+    155.3,267.7 49.7x21 Sign in
+text “8 digits are missing.”  24,310 116x18
+    24,310 116x18 8 digits are missing.
+text “No email yet?”  32,342 87.3x43
+    32,354 87.3x19 No email yet?
+button “Send a new code, No email yet?, Send a new code”, can't be pressed  32,392 133x34
+    45,401 107x16.3 Send a new code
+text “You can ask for a new code in 42 s.”  32,439 204x18
+    32,439 204x18 You can ask for a new code in 42 s.
+text “Wrong address?”  32,460.3 104x43
+    32,472.3 104x19 Wrong address?
+button “Change it, Wrong address?, Change it”  241.7,465 86.3x34
+    254.7,474 60.3x16.3 Change it

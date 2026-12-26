@@ -1,0 +1,39 @@
+sheet “harbour-walk #14”  0,64 360x756
+heading “harbour-walk #14”  22,100 270x25
+    22,100 270x25 harbour-walk #14
+button “Close”  302,92 44x44
+text “Wakes Juniper when somebody comments on the pull request or its checks end.”  22,138 316x24
+    22,122 316x40 in 2 lines Wakes Juniper when somebody comments on the pull request or its checks end.
+text “Came from, Made from GitHub watches by Juniper”  32,190 296x44
+    32,192 64.7x18 Came from
+    142,190 186x44 in 2 lines Made from GitHub watches by Juniper
+text “Reaches, Juniper”  32,241 296x22
+    32,243 49.3x18 Reaches
+    142,241 50x22 Juniper
+text “Runs on, A pull request gets feedback”  32,270 296x44
+    32,272 47.3x18 Runs on
+    142,270 186x44 in 2 lines A pull request gets feedback
+text “Computer, home-pc”  32,321 296x22
+    32,323 57.3x18 Computer
+    142,321 58.3x22 home-pc
+text “Current version, 3”  32,350 296x22
+    32,352 88.3x18 Current version
+    142,350 8.3x22 3
+heading “Recent runs, RECENT RUNS”  22,414 96.7x18
+    22,414 96.7x18 RECENT RUNS
+text “pull_request, Succeeded, 4m ago”  16,440 328x64
+    32,452 79.7x21 Succeeded
+    32,473 88x19 pull_request
+    280.7,462.3 47.3x19 4m ago
+text “check_run, Failed, 2h ago”  16,504 328x64
+    32,516 43.7x21 Failed
+    32,537 66x19 check_run
+    285.3,526.3 42.7x19 2h ago
+button “Manifest”  16,580 328x50
+    32,594.7 64x21 Manifest
+button “Resume”  16,642 328x52
+    150.7,657.7 59x21 Resume
+text “After Resume, it goes on from its next time.”  24,704 312x18
+    24,704 312x18 After Resume, it goes on from its next time.
+button “Uninstall”  16,734 328x52
+    148,749.7 64x21 Uninstall

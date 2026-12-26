@@ -1,0 +1,31 @@
+button “Back”  14,30 44x44
+heading “Permissions”  112,42 96x19.7
+    112,42 96x19.7 Permissions
+tab “Allowed now”, chosen  16,86 144x44
+    48,100 80.3x16.3 Allowed now
+tab “History”, not chosen  160,86 144x44
+    209.3,100 45.7x16.3 History
+text “What your Fonsos may do without asking you. Checked just now.”  24,138 272x36
+    24,138 272x36 in 2 lines What your Fonsos may do without asking you. Checked just now.
+field “printer”  16,188 288x48
+    16,188 113.3x21 printer
+button “Clear”  271,203 18x18
+button “Juniper, 4 permissions”  16,246 288x63
+    82,258 55x21 Juniper
+    82,279 81.3x18 4 permissions
+text “The key for the printer’s website, Use it to order prints, home-pc, studio”  32,335 171.3x80
+    32,335 171.3x42 in 2 lines The key for the printer’s website
+    32,377 126x20 Use it to order prints
+    32,397 95.7x18 home-pc, studio
+button “Revoke, The key for the printer’s website, Revoke”  215.3,358 72.7x34
+    228.3,367 46.7x16.3 Revoke
+button “Programs, 1”  16,441 288x50
+    82,455.7 71x21 Programs
+    255,456.7 8x19 1
+text “Run “magick identify”, opencode, In the folder harbour-walk, studio”  32,517 158.3x75
+    32,517 156.7x21 Run “magick identify”
+    32,538 61.7x20 opencode
+    32,558 158.3x20 In the folder harbour-walk
+    32,578 36.3x18 studio
+button “Revoke, Run “magick identify”, Revoke”  215.3,539.3 72.7x34
+    228.3,548.3 46.7x16.3 Revoke

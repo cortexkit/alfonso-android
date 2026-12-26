@@ -1,0 +1,49 @@
+button “Back”  14,38 44x44
+button “Add a secret”  302,38 44x44
+heading “Sign-ins & keys”  120,50 119.7x19.7
+    120,50 119.7x19.7 Sign-ins & keys
+tab “Sign-ins & keys”, not chosen  16,94 164x44
+    49,108 98x16.3 Sign-ins & keys
+tab “Secrets”, chosen  180,94 164x44
+    238,108 48.3x16.3 Secrets
+field “Search secrets, ”  16,140 328x48
+    16,140 113.3x21 
+    60,152.7 105.3x23 Search secrets
+text “Secrets are API keys, website logins and sudo passwords your Fonsos can use without ever seeing them. They’re on all your computers, and a Fonso needs your approval before it can use one.”  24,198 312x72
+    24,198 312x72 in 4 lines Secrets are API keys, website logins and sudo passwords your Fonsos can use without ever seeing them. They’re on all your computers, and a Fonso needs your approval before it can use one.
+heading “printer-api, API key”  32,297 160x25
+    32,297 90.3x25 printer-api
+    139.3,300.7 43.7x18 API key
+text “Used on api.harbour-print.example, under /v1”  32,324 296x48
+    59,328 269x40 in 2 lines Used on api.harbour-print.example, under /v1
+text “Key goes in the X-Api-Key header”  32,374 202.3x20
+    32,374 202.3x20 Key goes in the X-Api-Key header
+text “Juniper and its workers, Until revoked · Last used 2 hours ago”  82,407 161.3x79
+    82,419 151.3x19 Juniper and its workers
+    82,438 161.3x36 in 2 lines Until revoked · Last used 2 hours ago
+button “Revoke, Juniper and its workers, Revoke”  255.3,429.3 72.7x34
+    268.3,438.3 46.7x16.3 Revoke
+text “On other computers”  32,498 115.3x18
+    32,498 115.3x18 On other computers
+text “studio”  32,516 39x20
+    32,516 39x20 studio
+text “Moss, Until revoked, Allowed on studio”  82,536 103x79
+    82,548 35.3x19 Moss
+    82,567 75x18 Until revoked
+    82,585 103x18 Allowed on studio
+button “Revoke, Moss, Revoke”  255.3,558.3 72.7x34
+    268.3,567.3 46.7x16.3 Revoke
+text “Tally, For a day, Removing… It still counts on studio until studio has heard of it.”  16,615 328x99
+    82,627 34.3x21 Tally
+    82,648 53x18 For a day
+    82,666 246x36 in 2 lines Removing… It still counts on studio until studio has heard of it.
+text “mila-laptop”  32,726 70.3x20
+    32,726 70.3x20 mila-laptop
+text “May not be the same key as home-pc’s”  32,746 223.3x18
+    32,746 223.3x18 May not be the same key as home-pc’s
+text “Harbour, Until revoked, Not confirmed by mila-laptop”  82,764 161.3x56
+    82,776 52.3x19 Harbour
+    82,795 75x18 Until revoked
+    82,813 161.3x36 in 2 lines Not confirmed by mila-laptop
+button “Revoke, Harbour, Revoke”  255.3,795.3 72.7x24.7
+    268.3,804.3 46.7x16.3 Revoke

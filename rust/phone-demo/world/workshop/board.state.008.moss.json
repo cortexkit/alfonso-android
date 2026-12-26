@@ -1,0 +1,83 @@
+{
+ "result": {
+  "agentId": "agent_242a799965dfff0b",
+  "blocks": [
+   {
+    "blockId": "status.main",
+    "digest": {
+     "title": "Drawing the third graft"
+    },
+    "kind": "status",
+    "lane": "status",
+    "props": {
+     "text": "Drawing the third graft"
+    },
+    "rev": 2,
+    "updatedAtMs": 1806305400000
+   }
+  ],
+  "health": {
+   "kind": "health",
+   "props": {
+    "rung2Counters": {
+     "turnFinalQuestionsWithoutAsk": 1
+    },
+    "rung3Counters": {
+     "nudges": 0,
+     "staleChipShown": false
+    },
+    "statusTruncations": 0
+   }
+  },
+  "laneBlocks": [
+   {
+    "id": "ln_e1c09551dc3fef50",
+    "items": [
+     {
+      "changed_at_ms": 1806301800000,
+      "content_changed_at_ms": 1806301800000,
+      "id": "it_f06ab97affc4b0b5",
+      "state": "done",
+      "text": "Choose the branches"
+     },
+     {
+      "changed_at_ms": 1806301800000,
+      "content_changed_at_ms": 1806301800000,
+      "id": "it_c75e976b6804af3d",
+      "state": "done",
+      "text": "The first graft"
+     },
+     {
+      "changed_at_ms": 1806301800000,
+      "content_changed_at_ms": 1806301800000,
+      "id": "it_54e9af609538ac38",
+      "state": "done",
+      "text": "The second graft"
+     },
+     {
+      "changed_at_ms": 1806301800000,
+      "content_changed_at_ms": 1806301800000,
+      "id": "it_dfa33c3e902f32b1",
+      "state": "done",
+      "text": "The third graft"
+     },
+     {
+      "changed_at_ms": 1806301800000,
+      "content_changed_at_ms": 1806301800000,
+      "id": "it_f41f9a08cbf6683b",
+      "state": "active",
+      "text": "Name the trees"
+     }
+    ],
+    "status": "In progress",
+    "title": "Grafting guide",
+    "updated_at_ms": 1806301800000
+   }
+  ],
+  "servedBlocks": 1,
+  "servedSeq": 4,
+  "totalBlocks": 1,
+  "version": "bv2-de6b95b8a4153e0bd9acd1509964af23",
+  "vocabulary": "board-wire-v1"
+ }
+}

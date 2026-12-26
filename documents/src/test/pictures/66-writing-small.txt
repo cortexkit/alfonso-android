@@ -1,0 +1,17 @@
+sheet “Note”  0,296 320x344
+button “Discard”  16,324 86.7x44
+    34,336 50.7x20 Discard
+button “Done”  233.7,324 70.3x44
+    251.7,336 34.3x20 Done
+heading “Note”  115.7,333.3 40.7x25
+    115.7,333.3 40.7x25 Note
+text “The upper path follows the cliff garden”  30,405 257.3x22
+    30,405 257.3x22 The upper path follows the cliff garden
+one of several “Comment”, chosen  16,457 89.7x34
+    29,464.3 63.7x19.3 Comment
+one of several “Ask”, not chosen  112.7,457 49x34
+    125.7,464.3 23x19.3 Ask
+one of several “Suggest change”, not chosen  168.7,457 128x34
+    181.7,464.3 102x19.3 Suggest change
+field “Note, Say that the upper path has no steps.”  16,504 288x66
+    16,504 260x42 in 2 lines Say that the upper path has no steps.

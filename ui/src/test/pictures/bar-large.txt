@@ -1,0 +1,29 @@
+sheet “Commands”  14,40 332x313
+heading “Summarize  Context”  30,54 244.3x37
+    30,54 244.3x37 Summarize  Context
+field “Keep, x”  244,131.3 86x48
+    244,131.3 64x32 x
+text “That isn’t a number.”  30,211 218.7x34.7
+    30,211 218.7x34.7 That isn’t a number.
+text “Summarizing, 340 of 1199, A few minutes in all.”, is said when it changes  30,251.7 300x95.3
+    68,262.7 160.7x38 Summarizing
+    68,300.7 133.7x34.7 340 of 1199
+text “Wakes them now.”, is said when it changes  57,421 196.3x34.7
+    57,421 196.3x34.7 Wakes them now.
+switch “Urgent”, on  291,405.7 46x27
+text “The file couldn’t be read.”, is said when it changes  18,478.3 278x34.7
+    18,478.3 271x34.7 The file couldn’t be read.
+button “Take it away”  306,471.7 48x48
+button “Juniper”  12,703.3 44x44
+text “harbour-plan.pdf, 1.2 MB”  112,535.7 189.3x70
+    112,535.7 189.3x34.7 harbour-plan.pdf
+    112,570.3 74x35.3 1.2 MB
+button “Take it away”  309.3,546.7 38.7x48
+text “The recording stopped.”, is said when it changes  80,624.7 252x74.7
+    80,624.7 252x74.7 in 2 lines The recording stopped.
+button “Discard”  142,704.7 107.7x37.3
+    152,704.7 87.7x37.3 Discard
+button “Use it”  249.7,702 92.3x42.3
+    262.7,708 66.3x30.3 Use it
+text “Too long by 13 KB.”, is said when it changes  18,753.3 324x34.7
+    18,753.3 324x34.7 Too long by 13 KB.

@@ -1,0 +1,134 @@
+# What the finished app may ask for, offer to others and carry. scripts/check-app.py looks into the
+# release APK and fails when it finds more than this, or less. A library can bring any of it along
+# without asking, so a new line here is a decision and gives its reason.
+#
+#   permission <name>              a permission that the app asks for or defines
+#   exported <class>               a part of the app that other apps can start
+#   backup <way> <folder>          a folder that may leave the phone; there should be none
+#   library <file>                 a file with native code, which must be there for every processor
+#   needs <feature>                something that a phone must have, or its app store hides the app; there should be none
+#   lends <class>                  a part that can let another app into a single file of ours
+#   process <name>                 a process beside the app's own. Android makes AlfonsoApplication anew in it, and startCore
+#                                  gives it no core. Whatever else begins with the application has to stay away from it, too
+#   isolated <class>               a service in a process that may do nothing. When it's missing here or in the app, the
+#                                  check fails, and also when other apps can start it, whatever this list says
+
+# The connection to the person's computers.
+permission android.permission.INTERNET
+
+# To know in which network the phone is. An address at home counts only at home. Nobody is asked for it.
+permission android.permission.ACCESS_NETWORK_STATE
+
+# A message that couldn't leave goes when there's a network again, also when the phone was restarted in between: Android keeps the job for it
+# (WaitsService) only for an app with this permission. Nothing of ours begins with the phone. Nobody is asked for it.
+permission android.permission.RECEIVE_BOOT_COMPLETED
+
+# The computers at home, which the phone reaches without the relay. From Android 17 on the person is asked for it, by the page that
+# pairs a computer. Without it everything still works over the relay.
+permission android.permission.ACCESS_LOCAL_NETWORK
+
+# A fingerprint, a face or the screen lock before a yes, and before each signature of the approval key. Nobody is asked for it.
+permission android.permission.USE_BIOMETRIC
+
+# Hides the windows of other apps that lie over the sheet for sharing, so that none can lead a finger to its button. Nobody is asked
+# for it.
+permission android.permission.HIDE_OVERLAY_WINDOWS
+
+# The core of the app, from rust/phone-jni.
+library libphone_jni.so
+
+# Draws the diagrams of a reply, from diagram/rust. It's loaded at the first one.
+library libalfonso_diagram.so
+
+# The home screen starts the app through one of these: the icon in each of its colors. All of them open the one screen, which
+# can't be started itself, and only butter is on from the beginning. None of these lines ever goes away, or phones with
+# that color would lose their icon. scripts/check-app.py also checks which one is on and what they open.
+exported io.cortexkit.alfonso.icon.cream
+exported io.cortexkit.alfonso.icon.sand
+exported io.cortexkit.alfonso.icon.butter
+exported io.cortexkit.alfonso.icon.yellow
+exported io.cortexkit.alfonso.icon.peach
+exported io.cortexkit.alfonso.icon.coral
+exported io.cortexkit.alfonso.icon.pink
+exported io.cortexkit.alfonso.icon.lilac
+exported io.cortexkit.alfonso.icon.sky
+exported io.cortexkit.alfonso.icon.mint
+exported io.cortexkit.alfonso.icon.lime
+exported io.cortexkit.alfonso.icon.grey
+exported io.cortexkit.alfonso.icon.sunrise
+exported io.cortexkit.alfonso.icon.dawn
+exported io.cortexkit.alfonso.icon.lagoon
+exported io.cortexkit.alfonso.icon.night
+exported io.cortexkit.alfonso.icon.black
+exported io.cortexkit.alfonso.icon.plum
+
+# The way back from the browser after a sign-in, at one address of account.cortexkit.io. Other apps can start it, too, with anything in
+# it, and the core believes nothing of that.
+exported io.cortexkit.alfonso.SignInReturn
+
+# Scanning the code of a computer. Asked for only on the page that scans, and Android then also wants it before
+# the phone's own camera app takes a photo for us.
+permission android.permission.CAMERA
+
+# The phone's camera app writes a photo into the one file that was made for it (files/).
+lends io.cortexkit.alfonso.files.CameraFiles
+
+# The sheet for something that another app shares. Any app can open it and fill it, and nothing goes out without a tap in it. As long as it
+# has no look, it's switched off in a release.
+exported io.cortexkit.alfonso.ShareActivity
+
+# Another app reads the one file that the person has just shared with it (exchange/).
+lends io.cortexkit.alfonso.exchange.HandedOutFiles
+
+# Shows a web page that a Fonso has made (page/). It ends with the page, and a page that breaks takes nothing else along.
+process :page
+process :page_alone
+
+# Reads the PDFs that a Fonso shows (viewer/). They can come from anybody, so the process that reads them has no files,
+# no network and no keys. If it weren't isolated any more, a broken PDF could reach the keys that allow things on the
+# person's computers.
+isolated io.cortexkit.alfonso.viewer.pdf.PdfService
+
+# Voice messages (voice/) and calls (call/). The person is asked at the first hold of the button, or at the first call. The app records
+# only while the button is held or until "Stop", and only while it's on the screen. A call listens until it ends, also behind other apps.
+permission android.permission.RECORD_AUDIO
+
+# Calls with a Fonso (call/).
+# WebRTC: the connection to the voice, its sound and its pictures. It's loaded with the first call.
+library libjingle_peerconnection_so.so
+# The call is one of Android's own, so that a car, a watch and other calls know of it. Nobody is asked for it.
+permission android.permission.MANAGE_OWN_CALLS
+# The call goes on while another app is in front, with a notification that ends it. Nobody is asked for these three.
+permission android.permission.FOREGROUND_SERVICE
+permission android.permission.FOREGROUND_SERVICE_PHONE_CALL
+permission android.permission.FOREGROUND_SERVICE_MICROPHONE
+# The names of headphones in the list behind "Speaker". The person is asked when they open that list, from Android 12 on.
+permission android.permission.BLUETOOTH_CONNECT
+# Android 10 to 13 reach the call through this one. A sender needs a permission (BIND_TELECOM_CONNECTION_SERVICE) that only Android has.
+exported androidx.core.telecom.internal.JetpackConnectionService
+
+# Alerts (push/). The person is asked for the first one from Android 13 on, by the page about alerts.
+permission android.permission.POST_NOTIFICATIONS
+# Google's services wake the app for a message, and Firebase keeps the phone awake for the few seconds that it takes. A call uses the second
+# one, too: the screen goes dark while the phone is at the ear.
+permission com.google.android.c2dm.permission.RECEIVE
+permission android.permission.WAKE_LOCK
+# Through this one they wake it. A sender needs a permission that only Google's services have, and scripts/check-app.py looks for that.
+exported com.google.firebase.iid.FirebaseInstanceIdReceiver
+# AndroidX DataStore, a small store of settings in which Firebase keeps the address of this app. This part counts changes of a file that
+# several processes share.
+library libdatastore_shared_counter.so
+
+# AndroidX brings these two along. The first is defined by the app for itself: with it, older versions of Android
+# keep other apps from sending messages to a receiver that is meant only for the app.
+permission io.cortexkit.alfonso.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+# The second lets Android compile the start of the app ahead, which makes the first starts faster on a cheap phone.
+# Only the system and a cable with USB debugging can reach it, because the sender needs a permission (DUMP) that no other app can get.
+exported androidx.profileinstaller.ProfileInstallReceiver
+
+# Compose, which draws the screens: walks along the pieces of a drawn line.
+library libandroidx.graphics.path.so
+
+# CameraX: quick copying of pictures, and the surfaces that they are drawn on.
+library libimage_processing_util_jni.so
+library libsurface_util_jni.so

@@ -1,0 +1,19 @@
+button “Back”  14,38 44x44
+heading “Personalization”  107.3,47.7 145.3x24.3
+    107.3,47.7 145.3x24.3 Personalization
+text “Your Fonsos pick up changes within six hours.”  24,92 312x69.3
+    24,92 312x69.3 in 2 lines Your Fonsos pick up changes within six hours.
+button “Your name, Your full name, as your Fonsos write it., Mila Brandt”  16,175.3 328x165.7
+    32,187.3 135.7x37 Your name
+    32,224.3 271x69.3 in 2 lines Your full name, as your Fonsos write it.
+    32,293.7 132x35.3 Mila Brandt
+button “What Fonsos call you, The name they use when they speak to you., Mila”  16,341 328x202
+    32,353 209.7x74 in 2 lines What Fonsos call you
+    32,427 209.7x104 in 3 lines The name they use when they speak to you.
+    253.7,424.3 49.3x35.3 Mila
+button “Pronouns, Used when a Fonso writes about you., she/her”  16,543 328x165
+    32,555 121.3x37 Pronouns
+    32,592 170.3x104 in 3 lines Used when a Fonso writes about you.
+    214.3,607.7 88.7x35.3 she/her
+button “How technical you are, How much detail your Fonsos and the apps show you., Everyday”  16,720 328x100
+    32,732 156.3x111 in 3 lines How technical you are

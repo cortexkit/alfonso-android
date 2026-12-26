@@ -1,0 +1,26 @@
+button “Back”  14,38 44x44
+heading “Permissions”  132,50 96x19.7
+    132,50 96x19.7 Permissions
+tab “Allowed now”, chosen  16,94 164x44
+    58,108 80.3x16.3 Allowed now
+tab “History”, not chosen  180,94 164x44
+    239.3,108 45.7x16.3 History
+text “What your Fonsos may do without asking you. Checked just now.”  24,146 312x36
+    24,146 312x36 in 2 lines What your Fonsos may do without asking you. Checked just now.
+field “Search permissions, ”  16,196 328x48
+    16,196 113.3x21 
+    60,208.7 140.7x23 Search permissions
+text “GitHub: harbour-walk, The token still works at GitHub until midnight., home-pc”  32,268 225.3x79
+    32,268 155x21 GitHub: harbour-walk
+    32,289 225.3x40 in 2 lines The token still works at GitHub until midnight.
+    32,329 52.7x18 home-pc
+button “Done, GitHub: harbour-walk, Done”  269.3,290.3 58.7x34
+    282.3,299.3 32.7x16.3 Done
+heading “Fonsos, FONSOS”  22,389 57.7x18
+    22,389 57.7x18 FONSOS
+button “Harbour, 3 permissions”  16,415 328x63
+    82,427 59x21 Harbour
+    82,448 81.3x18 3 permissions
+button “Juniper, 4 permissions”  16,478 328x63
+    82,490 55x21 Juniper
+    82,511 81.3x18 4 permissions

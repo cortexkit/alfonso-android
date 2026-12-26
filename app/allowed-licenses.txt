@@ -1,0 +1,51 @@
+# The licenses that a library or a typeface in the app may have. scripts/check.sh fails for any other one, not only before
+# a release. A new line is a decision: it gives its reason, and the engineer has read the license.
+#
+#   <license>                        by its short name on spdx.org/licenses. The first ones are taken when a library
+#                                    leaves the choice
+#   <license> only <library> ...     only for these
+
+# They ask for their text and the names of the makers, which the page in the app shows.
+MIT
+Apache-2.0
+Apache-2.0_WITH_LLVM-exception
+BSD-3-Clause
+BSD-2-Clause
+BSD-1-Clause
+ISC
+Zlib
+Unicode-3.0
+# These ask for nothing in a finished app.
+MIT-0
+0BSD
+BSL-1.0
+CC0-1.0
+Unlicense
+# For lists of data: here the certificates that a connection trusts.
+CDLA-Permissive-2.0
+# For typefaces.
+OFL-1.1
+
+# Google's own license for Android's SDK, for closed code. There's no other way to its notifications than through some of these, and none to
+# passkeys and a Google account on Android 10 to 13 than through the others. Nothing else of Google's may come along unseen. Their entries
+# on the app's page with the licenses also have those of the open code in them.
+LicenseRef-Android-SDK only com.google.android.gms:play-services-auth com.google.android.gms:play-services-auth-api-phone com.google.android.gms:play-services-auth-base com.google.android.gms:play-services-auth-blockstore com.google.android.gms:play-services-base com.google.android.gms:play-services-basement com.google.android.gms:play-services-cloud-messaging com.google.android.gms:play-services-fido com.google.android.gms:play-services-identity-credentials com.google.android.gms:play-services-stats com.google.android.gms:play-services-tasks com.google.android.libraries.identity.googleid:googleid com.google.firebase:firebase-iid-interop
+
+# The app may use it unchanged, and has to say where the source is. So each library needs a look of its own: these two
+# draw the Fonsos' pictures, and their entries on the page name the address.
+MPL-2.0 only resvg usvg
+
+# Parts of WebRTC (call/). They're short and read like this; the texts lie in scripts/texts/webrtc/, and the page shows them.
+# Public domain. The authors ask for nothing.
+LicenseRef-Dijkstra-Sqrt-Public-Domain only webrtc/sqrt-floor
+LicenseRef-SpanDSP-G711-Public-Domain only webrtc/g711
+# The same, and it names an older work of Carnegie Mellon University that it's based on, without terms.
+LicenseRef-SpanDSP-G722-Public-Domain-CMU only webrtc/g722
+# For any purpose and without fee. Whoever changes the code has to name the original.
+LicenseRef-Ooura-FFT only webrtc/ooura-fft
+# For any purpose and without fee, as long as its text goes along.
+LicenseRef-Olesen-FFT only webrtc/olesen-fft
+# As BSD-3-Clause, in other words.
+LicenseRef-PFFFT-FFTPACK only webrtc/pffft
+# For Unicode's tables of characters. It asks for its text, as MIT does.
+Unicode-DFS-2016 only webrtc/libc++-unicode

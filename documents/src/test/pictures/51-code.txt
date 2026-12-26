@@ -1,0 +1,16 @@
+heading “tide_table.py, home-pc · 2 KB”  50,43.3 98.7x37.7
+    50,43.3 98.7x19.7 tide_table.py
+    50,63 87x18 home-pc · 2 KB
+button “Share”  252,40 44x44
+button “Close”  302,40 44x44
+text “Line 1, import math”  0,92 360x19
+text “Line 2, from tides import high_water”  0,111 360x19
+text “Line 3”  0,130 360x19
+text “Line 4, # Metres of quay that stay dry at high water.”  0,149 360x19
+text “Line 5, DRY_QUAY = 412.5”  0,168 360x19
+text “Line 6”  0,187 360x19
+text “Line 7, def dry_until(day, quay=DRY_QUAY):”  0,206 360x19
+text “Line 8, high = high_water(day, station="old-harbour")”  0,225 360x19
+text “Line 9, return high - math.floor(quay / 100)”  0,244 360x19
+text “Line 10”  0,263 360x19
+text “Line 11, print(dry_until("2026-12-23"))”  0,282 360x19

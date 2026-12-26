@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Class names are written out: a leading dot would stand for the package of the test app, which ends in ".test". -->
+    <application android:label="Scan tests">
+        <!-- Exported, because the tests open it through the shell, as a tap on the home screen would. -->
+        <activity
+            android:name="io.cortexkit.alfonso.scan.ScanPage"
+            android:exported="true"
+            android:launchMode="singleTask" />
+    </application>
+</manifest>

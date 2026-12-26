@@ -1,0 +1,502 @@
+@file:OptIn(ExperimentalTestApi::class)
+
+package io.cortexkit.alfonso.keys
+
+import android.view.View
+import android.view.WindowManager
+import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.AndroidComposeUiTest
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
+import io.cortexkit.alfonso.bridge.Allowed
+import io.cortexkit.alfonso.bridge.approval.NotHere
+import io.cortexkit.alfonso.bridge.features.OnSecrets
+import io.cortexkit.alfonso.bridge.features.SecretsPage
+import io.cortexkit.alfonso.bridge.secrets.About
+import io.cortexkit.alfonso.bridge.secrets.AddressField
+import io.cortexkit.alfonso.bridge.secrets.AddressTrouble
+import io.cortexkit.alfonso.bridge.secrets.Broken
+import io.cortexkit.alfonso.bridge.secrets.Card
+import io.cortexkit.alfonso.bridge.secrets.ChangeBlocked
+import io.cortexkit.alfonso.bridge.secrets.ChoiceState
+import io.cortexkit.alfonso.bridge.secrets.Delete
+import io.cortexkit.alfonso.bridge.secrets.DeleteQuestion
+import io.cortexkit.alfonso.bridge.secrets.Edit
+import io.cortexkit.alfonso.bridge.secrets.Ended
+import io.cortexkit.alfonso.bridge.secrets.Field
+import io.cortexkit.alfonso.bridge.secrets.FieldName
+import io.cortexkit.alfonso.bridge.secrets.FormPage
+import io.cortexkit.alfonso.bridge.secrets.Holder
+import io.cortexkit.alfonso.bridge.secrets.HowFar
+import io.cortexkit.alfonso.bridge.secrets.KeepChange
+import io.cortexkit.alfonso.bridge.secrets.KeepChoice
+import io.cortexkit.alfonso.bridge.secrets.KeepOffer
+import io.cortexkit.alfonso.bridge.secrets.KeepQuestion
+import io.cortexkit.alfonso.bridge.secrets.Keeping
+import io.cortexkit.alfonso.bridge.secrets.Kept
+import io.cortexkit.alfonso.bridge.secrets.Lasts
+import io.cortexkit.alfonso.bridge.secrets.Line
+import io.cortexkit.alfonso.bridge.secrets.ListTrouble
+import io.cortexkit.alfonso.bridge.secrets.NameTrouble
+import io.cortexkit.alfonso.bridge.secrets.NoChanges
+import io.cortexkit.alfonso.bridge.secrets.NotTheSame
+import io.cortexkit.alfonso.bridge.secrets.PlaceKind
+import io.cortexkit.alfonso.bridge.secrets.Program
+import io.cortexkit.alfonso.bridge.secrets.RevokeQuestion
+import io.cortexkit.alfonso.bridge.secrets.RowState
+import io.cortexkit.alfonso.bridge.secrets.Said
+import io.cortexkit.alfonso.bridge.secrets.Saving
+import io.cortexkit.alfonso.bridge.secrets.Says
+import io.cortexkit.alfonso.bridge.secrets.SealedField
+import io.cortexkit.alfonso.bridge.secrets.SecretKind
+import io.cortexkit.alfonso.bridge.secrets.ServicePage
+import io.cortexkit.alfonso.bridge.secrets.Sheet
+import io.cortexkit.alfonso.bridge.secrets.SshKey
+import io.cortexkit.alfonso.bridge.secrets.StillSaving
+import io.cortexkit.alfonso.bridge.secrets.TextTrouble
+import io.cortexkit.alfonso.bridge.secrets.Used
+import io.cortexkit.alfonso.bridge.secrets.ValueTrouble
+import io.cortexkit.alfonso.bridge.secrets.Why
+import io.cortexkit.alfonso.ui.checks.Display
+import io.cortexkit.alfonso.ui.checks.ScreenTest
+import io.cortexkit.alfonso.words.Means
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** The secrets of the Fonsos: the list, taking a permission back, deleting, and adding one. */
+class SecretsTest : ScreenTest() {
+    private val all by lazy { Secrets(now) }
+
+    private fun looks(
+        name: String, page: SecretsPage?, on: List<Display> = listOf(Display.Light), before: AndroidComposeUiTest<ComponentActivity>.() -> Unit = {},
+    ) = looks(name, on, before) { SecretsScreen(page, Means.Fingerprint, {}, {}) }
+
+    private val scrolled: AndroidComposeUiTest<ComponentActivity>.() -> Unit = { onRoot().performTouchInput { swipeUp() } }
+
+    @Test
+    fun `the list`() {
+        looks("105-secrets", secrets(list(all.shown)), Display.all)
+        looks("106-other-computers", secrets(list(all.everywhere)), Display.all)
+        looks("106-other-computers-end", secrets(list(all.everywhere)), before = scrolled)
+        looks("105-secrets-not-yet", null)
+    }
+
+    @Test
+    fun `where the secrets are isn't known`() {
+        val none = list(null)
+        looks("105-secrets-finding", secrets(none.copy(kept = Kept.NotFound, asking = listOf(atStudio), canAdd = false)))
+        looks("105-secrets-not-found", secrets(none.copy(kept = Kept.NotFound, silent = listOf(atHome, atStudio), canAdd = false)))
+        looks("105-secrets-nowhere", secrets(none.copy(kept = Kept.Nowhere, canAdd = false)))
+        looks("105-secrets-disagree", secrets(none.copy(kept = Kept.NoAgreement(listOf(Line(atHome, Says.Itself), Line(atStudio, Says.Other(atLaptop)))), canAdd = false)))
+        looks("105-secrets-reading", secrets(none.copy(isReading = true)))
+        looks("105-secrets-no-answer", secrets(none.copy(trouble = ListTrouble.NoAnswer)))
+        looks("105-secrets-unreadable", secrets(none.copy(trouble = ListTrouble.Unreadable)))
+        looks("105-secrets-old", secrets(list(all.shown).copy(trouble = ListTrouble.Refused(Why.NotNow), kept = Kept.At(atHome, false), silent = listOf(atStudio))))
+        looks("105-secrets-none", secrets(list(all.shown.copy(cards = emptyList(), isEmpty = true))))
+        looks("105-secrets-no-match", secrets(list(all.shown.copy(cards = emptyList())), search = "tides"))
+        looks("105-secrets-catching-up", secrets(list(all.shown.copy(isCatchingUp = true, cards = listOf(all.printer.copy(here = emptyList(), isCatchingUp = true)), unreadable = 2))))
+        looks("105-secrets-no-changes", secrets(list(all.shown.copy(cards = listOf(all.printer.copy(here = listOf(all.juniper.copy(canRevoke = false)), delete = notNow)))).copy(noChanges = NoChanges.OtherKeys, canAdd = false)))
+    }
+
+    @Test
+    fun `other kinds and states`() {
+        val sudo = townLogin.copy(key = cardKey("sudo-home"), kind = SecretKind.Sudo, used = Used.Sudo(listOf("root")), here = listOf(may("tally", program = Program.Sudo("root"), lasts = Lasts.Hour, endsAt = now + 20 * MINUTE + 30_000)))
+        val broken = townLogin.copy(key = cardKey("old-key"), kind = SecretKind.Key, used = Used.Unreadable, broken = Broken.CantRead, onlyOn = atHome, unreadable = 2, delete = Delete.Checking)
+        val ssh = SshKey("id_ed25519", "SHA256:8bQ2mJ5tq0hZ7wXvN3kR1yLpD6sF4gUeC9aTiOoMnBs", listOf(may("moss", program = Program.Ssh("mila", "studio.example"))), 0)
+        looks("105-secrets-kinds", secrets(list(all.shown.copy(cards = listOf(sudo, broken), sshKeys = listOf(ssh)))), before = scrolled)
+        val states = listOf(
+            RowState.NotYet, RowState.Revoking, RowState.Removing, RowState.RemovalNotConfirmed, RowState.Removed, RowState.NotKnown, RowState.NotRevoked(Why.NoAnswer), RowState.Other,
+        ).mapIndexed { at, state -> may("moss", state = state, canRevoke = at % 3 == 0).copy(key = rowKey("$at", "home")) }
+        val holders = listOf(Holder.Worker(fonsos[0].id), Holder.Worker(null), Holder.Fonso(null, false), Holder.Other).mapIndexed { at, holder -> may("moss").copy(key = rowKey("holder $at", "home"), holder = holder) }
+        looks("105-secrets-states", secrets(list(all.shown.copy(cards = listOf(townLogin.copy(here = states, delete = Delete.NotKnown))))), before = scrolled)
+        looks("105-secrets-holders", secrets(list(all.shown.copy(cards = listOf(townLogin.copy(here = holders, delete = Delete.Deleting))))))
+    }
+
+    @Test
+    fun `what has ended, and what is still on its way`() {
+        val saving = listOf(StillSaving(savingId("a"), "map-api", atStudio, null), StillSaving(savingId("b"), "tide-api", atStudio, Why.NoAnswer))
+        val said = listOf(Said(1, "github", "home-pc", Ended.Deleted), Said(2, "weather-api", "studio", Ended.SavingRefused(Why.NameTaken)))
+        looks("105-secrets-on-the-way", secrets(list(all.shown).copy(saving = saving, said = said)))
+        val heard = ArrayList<OnSecrets>()
+        val page = secrets(list(all.shown).copy(saving = saving, said = said))
+        screen({ SecretsScreen(page, Means.Fingerprint, { heard += it }, {}) }) {
+            onNodeWithText("Try again").performTouchInput { click() }
+            onNodeWithText("Start over").performTouchInput { click() }
+            onNode(hasContentDescription("Done", substring = true) and hasContentDescription("github", substring = true)).performTouchInput { click() }
+            assertEquals(listOf(OnSecrets.TryAgain(savingId("b")), OnSecrets.StartOver(savingId("b")), OnSecrets.PutAway(1)), heard)
+        }
+    }
+
+    // ---- The two questions ----
+
+    private val revoke = Sheet.Revoke(RevokeQuestion(sheetId(1), "printer-api", Holder.Fonso(fonsos[0].id, true), atStudio, false, 2))
+    private val delete = DeleteQuestion(sheetId(2), "printer-api", atHome, 1, 0, false)
+
+    @Test
+    fun `the two questions`() {
+        looks("110-delete", secrets(list(all.shown), sheet = Sheet.Delete(delete)), Display.all)
+        looks("110-delete-one", secrets(list(all.shown), sheet = Sheet.Delete(delete.copy(everywhere = null))))
+        looks("110-delete-signing", secrets(list(all.shown), sheet = Sheet.Delete(delete.copy(isSigning = true))))
+        looks("110-delete-cant-sign", secrets(list(all.shown), sheet = Sheet.Delete(delete), cantSign = NotHere.NoScreenLock))
+        looks("110-revoke", secrets(list(all.shown), sheet = revoke), Display.all)
+    }
+
+    @Test
+    fun `a tap on a card asks first, and the yes is for the sheet that was seen`() {
+        val heard = ArrayList<Any>()
+        var page by mutableStateOf(secrets(list(all.shown)))
+        screen({ SecretsScreen(page, Means.Fingerprint, { heard += it }, { heard += it }) }) {
+            onNode(hasContentDescription("Revoke", substring = true)).performTouchInput { click() }
+            onNodeWithText("The flow daily-prices may use it", substring = true).performTouchInput { click() }
+            onNodeWithText("Delete printer-api").performTouchInput { click() }
+            onNodeWithContentDescription("Add a secret").performTouchInput { click() }
+            assertEquals(listOf(OnSecrets.Revoke(all.juniper.key), ToKeys.Flow("daily-prices"), OnSecrets.Delete(cardKey("printer-api")), OnSecrets.Add), heard)
+            heard.clear()
+            page = secrets(list(all.shown), sheet = Sheet.Delete(delete))
+            mainClock.advanceTimeBy(1_000)
+            waitForIdle()
+            onNodeWithText("Delete with your fingerprint").performTouchInput { click() }
+            onNodeWithText("Cancel").performTouchInput { click() }
+            assertEquals(listOf<Any>(OnSecrets.Confirm(sheetId(2)), OnSecrets.Dismiss(sheetId(2))), heard)
+            heard.clear()
+            page = secrets(list(all.shown), sheet = Sheet.Delete(delete), cantSign = NotHere.NoScreenLock)
+            waitForIdle()
+            onNodeWithText("Delete with your fingerprint").performTouchInput { click() }
+            assertEquals(emptyList<Any>(), heard)
+        }
+    }
+
+    // ---- Keeping one on one computer ----
+
+    private fun choices(vararg states: ChoiceState, picked: Int = -1) =
+        KeepQuestion(sheetId(5), "atlas-api", listOf(atStudio, atHome, atLaptop).zip(states.asList()).mapIndexed { at, (computer, state) -> KeepChoice(computer, at == picked, state) }, picked >= 0 && states[picked] == ChoiceState.Ready)
+
+    private fun keeping(offers: KeepOffer, works: Boolean = true, howFar: HowFar? = null) = Keeping(offers, if (works) Allowed.Yes else Allowed.No(ChangeBlocked.NoAnswer), howFar?.let { KeepChange(atStudio, true, it) })
+    private val shared get() = all.printer.copy(key = cardKey("atlas-api"), here = listOf(may("moss")), keeping = keeping(KeepOffer.Choose))
+    private val alone get() = all.printer.copy(key = cardKey("harbour-api", studio.key), here = listOf(may("tally")), onlyOn = atStudio, keeping = keeping(KeepOffer.Share))
+    private fun cards(vararg cards: Card) = list(all.shown.copy(cards = cards.asList()))
+
+    @Test
+    fun `keeping one on one computer`() {
+        looks("112-keep", secrets(cards(shared, alone)), Display.all)
+        looks("112-keep-choose", secrets(cards(shared, alone), sheet = Sheet.Keep(choices(ChoiceState.Ready, ChoiceState.Free, ChoiceState.NotConnected, picked = 0))), Display.all)
+        looks("112-keep-choose-none", secrets(cards(shared), sheet = Sheet.Keep(choices(ChoiceState.Free, ChoiceState.NotKnownYet, ChoiceState.NoChanges(NoChanges.OtherKeys)))))
+        looks("112-keep-choose-checking", secrets(cards(shared), sheet = Sheet.Keep(choices(ChoiceState.Checking, ChoiceState.Free, ChoiceState.Free, picked = 0))))
+        looks("112-keep-choose-another", secrets(cards(shared), sheet = Sheet.Keep(choices(ChoiceState.NotTheSame(NotTheSame.Another), ChoiceState.Free, ChoiceState.Free, picked = 0))))
+        val howFar = listOf(HowFar.Checking, HowFar.UnderWay(true), HowFar.Done, HowFar.NotHeardHere, HowFar.NotKnown)
+        looks("112-keep-how-far", secrets(cards(*howFar.mapIndexed { at, far -> townLogin.copy(key = cardKey("town-$at"), keeping = keeping(KeepOffer.Choose, false, far), delete = notNow) }.toTypedArray())), before = scrolled)
+        val silent = alone.copy(isSilent = true, keeping = keeping(KeepOffer.Share, false), delete = notNow, here = emptyList())
+        val versions = shared.copy(keeping = keeping(KeepOffer.ChooseVersionFirst, false), here = emptyList())
+        looks("112-keep-cant", secrets(cards(silent, versions, townLogin.copy(keeping = keeping(KeepOffer.KeepOn(atStudio), false)))))
+    }
+
+    @Test
+    fun `a secret is kept on the computer that the person has picked, and goes back to all by a tap`() {
+        val heard = ArrayList<OnSecrets>()
+        val only = townLogin.copy(keeping = keeping(KeepOffer.KeepOn(atStudio)))
+        var page by mutableStateOf(secrets(cards(shared.copy(here = emptyList()), alone.copy(here = emptyList()), only)))
+        screen({ SecretsScreen(page, Means.Fingerprint, { heard += it }, {}) }) {
+            onNodeWithText("Keep on one computer…").performTouchInput { click() }
+            onNodeWithText("Share with all your computers").performTouchInput { click() }
+            onRoot().performTouchInput { swipeUp() }
+            waitForIdle()
+            onNodeWithText("Keep only on studio").performTouchInput { click() }
+            // Both cards could have the same name, so the computer is a part of the key.
+            assertEquals(listOf(OnSecrets.Keep(cardKey("atlas-api")), OnSecrets.Share(cardKey("harbour-api", studio.key)), OnSecrets.KeepOn(cardKey("town-login"), studio.key)), heard)
+            heard.clear()
+            page = secrets(cards(shared), sheet = Sheet.Keep(choices(ChoiceState.Free, ChoiceState.Free, ChoiceState.NotConnected)))
+            mainClock.advanceTimeBy(1_000)
+            waitForIdle()
+            onNodeWithText("Keep only on", substring = true).assertDoesNotExist()
+            onNodeWithText("mila-laptop", substring = true).performTouchInput { click() }
+            onNodeWithText("studio").performTouchInput { click() }
+            assertEquals(listOf<OnSecrets>(OnSecrets.Pick(sheetId(5), studio.key)), heard)
+            heard.clear()
+            page = secrets(cards(shared), sheet = Sheet.Keep(choices(ChoiceState.Ready, ChoiceState.Free, ChoiceState.NotConnected, picked = 0)))
+            waitForIdle()
+            onNodeWithText("Keep only on studio").performTouchInput { click() }
+            assertEquals(listOf<OnSecrets>(OnSecrets.KeepPicked(sheetId(5), studio.key)), heard)
+        }
+    }
+
+    // ---- Adding one ----
+
+    private fun adding(form: FormPage) = secrets(list(all.shown), sheet = Sheet.Add(form))
+
+    @Test
+    fun `the form`() {
+        looks("107-add", adding(form), Display.all)
+        looks("107-add-end", adding(form), before = {
+            onNode(hasSetTextAction() and hasText("Key")).performScrollTo()
+            onNode(hasSetTextAction() and hasText("Key")).performTextInput("sk-tides-0123456789abc")
+        })
+        looks("107-add-empty", adding(emptyForm))
+        looks("107-add-login", adding(form.copy(kind = SecretKind.Login, name = text("town-login"), sites = listOf(text("https://town.example"), text("")), sealed = listOf(sealed(Field.User), sealed(Field.Password), sealed(Field.Link)))))
+        val login = form.copy(kind = SecretKind.Login, name = text("town-login"), sites = listOf(text("https://town.example")), sealed = listOf(sealed(Field.User), sealed(Field.Password)))
+        looks("107-add-login-refused", adding(login.copy(saving = Saving.Editing(Why.Refused), canSave = false)), Display.all)
+        looks("107-add-login-no-answer", adding(login.copy(savingId = lost.savingId, saving = Saving.Waits(Why.NoAnswer))))
+        looks("107-add-sudo", adding(form.copy(kind = SecretKind.Sudo, name = text("sudo-home"), sealed = listOf(sealed(Field.Sudo)), needsCertificate = false)))
+        val hosts = listOf(AddressField(text("*.harbour-print.example"), text(""), "harbour-print.example"), AddressField(text("192.168.1.20"), text("/api"), null))
+        looks("107-add-hosts", adding(form.copy(addresses = hosts, needsCertificate = true, canAddAddress = false, place = PlaceKind.Bearer)))
+        val wrong = form.copy(
+            name = text("printer key", TextTrouble.Name(NameTrouble.Form)), addresses = listOf(AddressField(text("harbour print", TextTrouble.Address(AddressTrouble.NotAName)), text("/v1"), null)),
+            sealed = listOf(SealedField(Field.Key, true, ValueTrouble.TooShort(16), null, false)), canSave = false,
+        )
+        looks("108-wrong", adding(wrong), Display.all)
+        looks("108-wrong-end", adding(wrong), before = { onNodeWithText("Key").performScrollTo() })
+    }
+
+    private val lost = form.copy(computer = atStudio, sealed = listOf(sealed(Field.Key)), saving = Saving.Waits(Why.NoAnswer), savingId = savingId("s"), canSave = false)
+
+    @Test
+    fun `how far the saving is`() {
+        looks("109-no-answer", adding(lost), Display.all)
+        looks("109-saving", adding(form.copy(saving = Saving.Under)))
+        looks("109-starting-over", adding(lost.copy(saving = Saving.StartingOver)))
+        looks("109-refused", adding(form.copy(sealed = listOf(sealed(Field.Key)), saving = Saving.Editing(Why.NameTaken), canSave = false)))
+    }
+
+    private val service = ServicePage(
+        sheetId(4), atStudio, About("Tide Tables", "https://tides.example/keys", "Tide Tables keeps what you ask for 30 days."), null,
+        listOf(SealedField(Field.Part(FieldName("api_key", 200)), false, null, "API key", false)), false, Saving.Editing(null), null, false,
+    )
+
+    @Test
+    fun `the key that a flow waits for`() {
+        fun service(name: String, page: ServicePage?, on: List<Display> = listOf(Display.Light)) = looks(name, on) { ServiceKeySheet(secrets(null, sheet = page?.let(Sheet::Service)), {}, {}) }
+        service("107-service", service, Display.all)
+        service("107-service-asking", service.copy(about = null))
+        service("107-service-no-answer", service.copy(about = null, trouble = Why.NoAnswer))
+        service("107-service-saved", service.copy(isSaved = true))
+        service("107-service-gone", null)
+        val heard = ArrayList<OnSecrets>()
+        var closed = 0
+        val page = secrets(null, sheet = Sheet.Service(service))
+        screen({ ServiceKeySheet(page, { heard += it }, { closed++ }) }) {
+            mainClock.advanceTimeBy(1_000)
+            onNodeWithText("Get a key").performTouchInput { click() }
+            onNodeWithText("Cancel").performTouchInput { click() }
+            assertEquals(listOf(OnSecrets.GetKey(sheetId(4)), OnSecrets.Dismiss(sheetId(4))), heard)
+            assertEquals(1, closed)
+        }
+    }
+
+    /** Does with a form what the core does: it has every letter, and of a sealed field only whether something stands in it. */
+    private inner class Core(start: FormPage) {
+        var form by mutableStateOf(start)
+        val heard = ArrayList<OnSecrets>()
+        var key = ""
+        private var bytes = ArrayList<ByteArray>()
+
+        fun does(what: OnSecrets) {
+            if (what is OnSecrets.Types) {
+                bytes += what.typed.bytes.array
+                key = what.typed.bytes.array.decodeToString()
+                form = form.copy(sealed = form.sealed.map { if (it.field == what.field) it.copy(isFilled = key.isNotEmpty()) else it })
+            } else heard += what
+            val edit = (what as? OnSecrets.Edits)?.edit
+            if (edit is Edit.Name) form = form.copy(name = text(edit.text))
+        }
+
+        val isWiped get() = bytes.all { all -> all.all { it == 0.toByte() } }
+    }
+
+    private fun form(core: Core, does: suspend AndroidComposeUiTest<ComponentActivity>.() -> Unit) = screen({ SecretsScreen(adding(core.form), Means.Fingerprint, core::does, {}) }) {
+        mainClock.advanceTimeBy(1_000)
+        waitForIdle()
+        does()
+    }
+
+    @Test
+    fun `everything on the form is said to the core, for this sheet`() {
+        val core = Core(form.copy(addresses = form.addresses + AddressField(text("b.example"), text(""), null)))
+        form(core) {
+            onNodeWithText("Site login").performTouchInput { click() }
+            onNodeWithContentDescription("Remove, b.example").performScrollTo().performTouchInput { click() }
+            onNodeWithText("Add another host").performScrollTo().performTouchInput { click() }
+            onNodeWithText("A query parameter").performScrollTo().performTouchInput { click() }
+            onNodeWithText("Save").performTouchInput { click() }
+            assertEquals(
+                listOf(Edit.Kind(SecretKind.Login), Edit.RemoveAddress(1), Edit.AddAddress, Edit.Place(PlaceKind.Query)).map { OnSecrets.Edits(sheetId(3), it) } + OnSecrets.Save(sheetId(3)), core.heard,
+            )
+        }
+        val login = Core(form.copy(kind = SecretKind.Login, sites = listOf(text(""), text("b.example")), sealed = emptyList()))
+        form(login) {
+            onNodeWithContentDescription("Remove, b.example").performScrollTo().performTouchInput { click() }
+            onNodeWithText("Add another site").performScrollTo().performTouchInput { click() }
+            assertEquals(listOf(Edit.RemoveSite(1), Edit.AddSite).map { OnSecrets.Edits(sheetId(3), it) }, login.heard)
+        }
+    }
+
+    @Test
+    fun `leaving a secret form asks about changed text or kind but not sealed saves`() {
+        val core = Core(emptyForm)
+        screen({
+            SecretsScreen(adding(core.form), Means.Fingerprint, { event ->
+                core.does(event)
+                val kind = (event as? OnSecrets.Edits)?.edit as? Edit.Kind
+                if (kind != null) core.form = core.form.copy(kind = kind.secretKind)
+            }, {})
+        }) {
+            mainClock.advanceTimeBy(1_000)
+            fun tap(words: String) {
+                onNodeWithText(words).performTouchInput { click() }
+                mainClock.advanceTimeBy(600)
+            }
+            val dismiss = OnSecrets.Dismiss(emptyForm.id)
+            tap("Cancel")
+            assertEquals(1, core.heard.count { it == dismiss })
+            val name = onNode(hasSetTextAction() and hasText("Name"))
+            name.performTextInput("tides-api")
+            tap("Cancel")
+            tap("Keep editing")
+            assertEquals("tides-api", core.form.name.text)
+            assertEquals(1, core.heard.count { it == dismiss })
+            name.performTextReplacement("")
+            tap("Cancel")
+            assertEquals(2, core.heard.count { it == dismiss })
+            tap("Site login")
+            tap("Cancel")
+            onNodeWithText("Discard your changes?").assertExists()
+            assertEquals(2, core.heard.count { it == dismiss })
+            tap("Discard")
+            assertEquals(3, core.heard.count { it == dismiss })
+            core.form = lost
+            waitForIdle()
+            tap("Cancel")
+            assertEquals(4, core.heard.count { it == dismiss })
+        }
+    }
+
+    @Test
+    fun `leaving a service key asks only while the value is still in its field`() {
+        var current by mutableStateOf(service)
+        val heard = ArrayList<OnSecrets>()
+        var closed = 0
+        screen({
+            ServiceKeySheet(secrets(null, sheet = Sheet.Service(current)), { event ->
+                if (event is OnSecrets.Types) {
+                    current = current.copy(sealed = current.sealed.map { it.copy(isFilled = event.typed.bytes.array.isNotEmpty()) })
+                } else heard += event
+            }) { closed++ }
+        }) {
+            mainClock.advanceTimeBy(1_000)
+            fun tap(words: String) {
+                onNodeWithText(words).performTouchInput { click() }
+                mainClock.advanceTimeBy(600)
+            }
+            tap("Cancel")
+            assertEquals(1, closed)
+            val key = onNode(hasSetTextAction() and hasText("API key"))
+            key.performTextInput("tides-fixture-key")
+            tap("Cancel")
+            tap("Keep editing")
+            assertEquals(1, closed)
+            assertEquals("tides-fixture-key", typed("API key"))
+            key.performTextReplacement("")
+            tap("Cancel")
+            assertEquals(2, closed)
+            key.performTextInput("tides-fixture-key")
+            tap("Cancel")
+            tap("Discard")
+            assertEquals(3, closed)
+            assertEquals(List(3) { OnSecrets.Dismiss(service.id) }, heard)
+        }
+    }
+
+    @Test
+    fun `after a lost answer the same goes again, or it begins anew`() {
+        val heard = ArrayList<OnSecrets>()
+        val page = adding(lost)
+        screen({ SecretsScreen(page, Means.Fingerprint, { heard += it }, {}) }) {
+            mainClock.advanceTimeBy(1_000)
+            onNode(hasText("Start over") and !hasText("same", substring = true)).performTouchInput { click() }
+            onAllAgain().forEach { it.performTouchInput { click() } }
+            assertEquals(listOf(OnSecrets.StartOver(savingId("s")), OnSecrets.TryAgain(savingId("s")), OnSecrets.TryAgain(savingId("s"))), heard)
+        }
+    }
+
+    private fun AndroidComposeUiTest<ComponentActivity>.onAllAgain() = onAllNodes(hasText("Try again")).let { all -> all.fetchSemanticsNodes().indices.map { all[it] } }
+
+    private fun AndroidComposeUiTest<ComponentActivity>.typed(name: String) =
+        onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.InputText) and hasText(name, substring = true)).fetchSemanticsNode().config[SemanticsProperties.InputText].text
+
+    @Test
+    fun `a typed key is seen by nobody, and goes as soon as it's sealed`() {
+        val core = Core(emptyForm)
+        val secret = "sk-tides-0123456789"
+        form(core) {
+            assertTrue("no picture of the window", activity!!.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0)
+            assertFalse("no password manager hears of it", activity!!.findViewById<View>(android.R.id.content).isImportantForAutofill)
+            val key = onNode(hasSetTextAction() and hasText("Key"))
+            key.performScrollTo()
+            key.performTextInput(secret)
+            waitForIdle()
+            assertEquals(secret, core.key)
+            assertTrue("the bytes are overwritten once the core has them", core.isWiped)
+            // Neither the page nor what was said besides has it, and what TalkBack reads are dots.
+            assertFalse("the page has it", secret in adding(core.form).toString() + core.heard)
+            assertFalse("TalkBack says it", secret in onRoot().fetchSemanticsNode().let(::everythingIn))
+            assertEquals(secret, typed("Key"))
+            core.form = core.form.copy(saving = Saving.Under, sealed = listOf(sealed(Field.Key)))
+            waitForIdle()
+            assertEquals("", typed("Key"))
+        }
+    }
+
+    private fun everythingIn(node: androidx.compose.ui.semantics.SemanticsNode): String =
+        node.config.filter { it.key != SemanticsProperties.InputText }.joinToString { "${it.value}" } + node.children.joinToString { everythingIn(it) }
+
+    @Test
+    fun `a key typed for one kind doesn't stay in the field of the next`() {
+        val core = Core(emptyForm)
+        form(core) {
+            val key = onNode(hasSetTextAction() and hasText("Key"))
+            key.performScrollTo()
+            key.performTextInput("sk-tides-0123456789")
+            waitForIdle()
+            core.form = core.form.copy(kind = SecretKind.Sudo, sealed = listOf(sealed(Field.Sudo)))
+            waitForIdle()
+            assertEquals("", typed("Password"))
+        }
+    }
+
+    @Test
+    fun `a card with many permissions makes only the rows that are seen`() {
+        val many = List(300) { may("moss").copy(key = rowKey("$it", "home")) }
+        val page = secrets(list(all.shown.copy(cards = listOf(all.printer.copy(here = many)))))
+        screen({ SecretsScreen(page, Means.Fingerprint, {}, {}) }) {
+            val made = onAllNodes(hasContentDescription("Revoke", substring = true)).fetchSemanticsNodes().size
+            assertTrue("$made rows", made in 3..20)
+        }
+    }
+
+    @Test
+    fun `each letter of a search goes to the core`() {
+        val heard = ArrayList<OnSecrets>()
+        val page = secrets(list(all.shown))
+        screen({ SecretsScreen(page, Means.Fingerprint, { heard += it }, {}) }) {
+            onNode(hasSetTextAction()).performTextInput("tide")
+            waitForIdle()
+            assertEquals(OnSecrets.Search("tide"), heard.last())
+        }
+    }
+}

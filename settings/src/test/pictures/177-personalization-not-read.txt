@@ -1,0 +1,7 @@
+button “Back”  14,38 44x44
+heading “Personalization”  119.7,50 120.3x19.7
+    119.7,50 120.3x19.7 Personalization
+text “Your Fonsos pick up changes within six hours.”  24,92 266x18
+    24,92 266x18 Your Fonsos pick up changes within six hours.
+text “Couldn’t read this from studio.”  30,136 187x20
+    30,136 187x20 Couldn’t read this from studio.

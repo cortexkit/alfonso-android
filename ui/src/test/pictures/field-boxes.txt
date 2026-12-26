@@ -1,0 +1,27 @@
+button “Back”  14,38 44x44
+heading “Add a secret”  131.7,50 96.7x19.7
+    131.7,50 96.7x19.7 Add a secret
+field “Host, api.harbour-print.example”  16,115 328x48
+    16,115 182.3x21 api.harbour-print.example
+field “Path, ”  16,163.7 328x48
+    16,163.7 113.3x21 
+text “Leave the path empty to allow every path.”  22,217.7 238.7x18
+    22,217.7 238.7x18 Leave the path empty to allow every path.
+field “Host, harbour print”, wrong: There’s a space in the address.  16,247.7 248.7x48
+    16,247.7 113.3x21 harbour print
+button “Remove, harbour print, Remove”  264.7,261.7 79.3x20
+    278.7,261.7 51.3x20 Remove
+field “Path, v1”, wrong: There’s a space in the address.  16,296.3 328x48
+    16,296.3 113.3x21 v1
+text “There’s a space in the address.”  22,350.3 177.7x18
+    22,350.3 177.7x18 There’s a space in the address.
+text “A path starts with /.”  22,374.3 113.7x18
+    22,374.3 113.7x18 A path starts with /.
+field “Header name, ”  16,404.3 328x48
+    16,404.3 113.3x21 
+field “Site, https://town.example”, can't be pressed  16,487.3 328x48
+    16,487.3 152.3x21 https://town.example
+field “Username, ”  16,547.3 328x71
+    16,547.3 113.3x21 
+    22,547.3 59.7x18 Username
+button “Hide”  310,584.3 20x20

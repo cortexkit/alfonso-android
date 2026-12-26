@@ -1,0 +1,248 @@
+package io.cortexkit.alfonso.words
+
+import io.cortexkit.alfonso.bridge.ComputerKey
+import io.cortexkit.alfonso.bridge.ComputerName
+import io.cortexkit.alfonso.bridge.FonsoId
+import io.cortexkit.alfonso.bridge.outbox.Awaits
+import io.cortexkit.alfonso.bridge.outbox.FileTrouble
+import io.cortexkit.alfonso.bridge.outbox.ForNow
+import io.cortexkit.alfonso.bridge.outbox.Message
+import io.cortexkit.alfonso.bridge.outbox.ModelEnd
+import io.cortexkit.alfonso.bridge.outbox.ModelList
+import io.cortexkit.alfonso.bridge.outbox.State
+import io.cortexkit.alfonso.bridge.outbox.To
+import io.cortexkit.alfonso.bridge.outbox.WaitsFor
+import io.cortexkit.alfonso.bridge.outbox.Why
+
+/** The Fonso's computer can't open its keys now, and no model hears a message without one. */
+private const val VAULT_IS_AWAY = "credential_vault_unavailable"
+
+/**
+ * The words for a message or a post that hasn't arrived for sure.
+ *
+ * @property computers what the person calls a computer, see `AppFacts.computers`.
+ * @property fonsos the name of a Fonso, see `HomeRow.name`.
+ * @property fonsoIsOn the computer of the Fonso that all of these are for, when the page knows it: a message for a Fonso doesn't name one.
+ * @property isOffline whether the phone itself has no network. Then it isn't the computer that can't be reached.
+ */
+class PostWords(
+    private val computers: (ComputerKey) -> ComputerName?,
+    private val fonsos: (FonsoId) -> String?,
+    private val isOffline: Boolean,
+    private val clock: Clock,
+    private val fonsoIsOn: ComputerName? = null,
+) {
+    /** How a message stands. Null when the computer has it and there's nothing more to say. */
+    fun state(message: Message, now: Long): Heading? = state(message.state, message.to, now)
+
+    /** The same for a message that stands in a chat already, whose row has only its state. */
+    fun state(state: State, to: To, now: Long): Heading? = when (state) {
+        State.OnItsWay -> Heading(say(R.string.post_sending))
+        is State.Waiting -> waiting(state, to, now)
+        is State.Taken -> state.awaits?.let { taken(it, to) }
+        is State.Stopped -> stopped(state.why, to, now)
+    }
+
+    private fun waiting(state: State.Waiting, to: To, now: Long): Heading {
+        val what = state.what
+        // What an earlier try has left open is said first: it's why the person must not send the words again.
+        if (state.mayHaveArrived && (what is WaitsFor.Computer || what is WaitsFor.Service)) return dropped(to)
+        return when (what) {
+            is WaitsFor.Computer -> if (isOffline) Heading(say(R.string.post_offline), say(R.string.post_offline_text))
+            else name(what.computer).inside().let { Heading(say(R.string.cant_reach, it), say(R.string.post_cant_reach_text, it)) }
+            is WaitsFor.Service -> name(what.computer).let { Heading(say(R.string.post_not_ready, it.first()), say(R.string.post_not_ready_text, it.inside())) }
+            is WaitsFor.Answer -> dropped(to)
+            WaitsFor.Place -> Heading(say(R.string.post_waiting_fonso), say(R.string.post_place_text, inside(to)))
+            WaitsFor.Move -> Heading(say(R.string.post_waiting_fonso), say(R.string.post_move_text, first(to)))
+            is WaitsFor.Agreement -> Heading(
+                say(R.string.post_agree, first(to)), say(R.string.post_agree_text, inside(to), name(what.computer).inside()),
+            )
+            is WaitsFor.Refusal -> refusal(what, to, now)
+            WaitsFor.Files -> Heading(say(R.string.post_files))
+            WaitsFor.Storage -> Heading(say(R.string.post_storage), say(R.string.post_storage_text))
+        }
+    }
+
+    private fun dropped(to: To): Heading {
+        val text = when (to) {
+            is To.Room -> R.string.post_dropped_room
+            is To.Fonso, is To.Chat -> R.string.post_dropped_text
+        }
+        return Heading(say(R.string.post_dropped), say(text))
+    }
+
+    /** The computer has refused it for now: why, and when it goes again or until when the app goes on trying. */
+    private fun refusal(what: WaitsFor.Refusal, to: To, now: Long): Heading {
+        val computer = computerOf(to)
+        val title = when (what.by) {
+            ForNow.AccountLimit, ForNow.NoAccountNow, ForNow.AccountBusy -> say(R.string.post_waiting_account)
+            is ForNow.ModelList -> say(R.string.post_waiting_models)
+            ForNow.Busy -> say(R.string.post_not_ready, computer.first())
+        }
+        val why = Filling.Words(now(what.by, computer))
+        val (next, until) = what.next to what.until
+        // A time that is named for the next try is what the person wants to know. The end counts only when it comes first.
+        val (sentence, at) = when {
+            next != null && (until == null || next < until) -> R.string.post_sends_at to next
+            until != null -> R.string.post_keeps_trying to until
+            else -> return Heading(title, say(R.string.post_sends_later, why))
+        }
+        val time = clock.exactly(at, now)
+        return Heading(title, say(sentence, why, time.filling), time.changesAt)
+    }
+
+    private fun now(by: ForNow, computer: ComputerName?): Sentence = when (by) {
+        ForNow.AccountLimit -> say(R.string.post_limit)
+        ForNow.NoAccountNow -> say(R.string.post_no_account_now)
+        ForNow.AccountBusy -> say(R.string.post_busy_account)
+        is ForNow.ModelList -> when (by.modelList) {
+            ModelList.Withdrawn -> say(R.string.post_models_withdrawn)
+            ModelList.Unchecked -> say(R.string.post_models_unchecked, computer.first())
+            ModelList.Replaced -> say(R.string.post_models_changed)
+            ModelList.Other -> say(R.string.post_models_other)
+        }
+        ForNow.Busy -> say(R.string.post_busy, computer.inside())
+    }
+
+    /** The computer has the message, and it waits there. All of its words can be new ones. */
+    private fun taken(awaits: Awaits, to: To): Heading = when {
+        awaits.party == "runner" && awaits.reason == "runner_restart" -> Heading(say(R.string.post_restarting))
+        awaits.party == "runner" && awaits.reason == VAULT_IS_AWAY -> Heading(say(R.string.post_vault, computerOf(to).inside()))
+        awaits.party == "rooms_hub" -> Heading(say(R.string.post_hub))
+        else -> Heading(say(R.string.post_taken_waits, computerOf(to).first(), inside(to)))
+    }
+
+    private fun stopped(why: Why, to: To, now: Long): Heading {
+        val computer = computerOf(to)
+        val title = say(R.string.stop_title)
+        return when (why) {
+            Why.MayHaveArrived -> Heading(say(R.string.stop_maybe), say(R.string.stop_maybe_text, computer.inside()))
+            is Why.Refused -> {
+                val reason = then(why.by, computer)
+                val until = why.until?.let { clock.exactly(it, now) }
+                Heading(
+                    say(R.string.stop_not_reached, inside(to)),
+                    if (until == null) reason else say(R.string.stop_until, Filling.Words(reason), until.filling),
+                    until?.changesAt,
+                )
+            }
+            Why.TakenBack -> Heading(say(R.string.stop_taken_back), say(R.string.stop_taken_back_text, inside(to)))
+            Why.TooLong -> Heading(title, say(R.string.stop_too_long))
+            is Why.NoFolder -> Heading(title, nameOf(why.path)?.let { say(R.string.stop_no_folder_at, it) } ?: say(R.string.stop_no_folder))
+            is Why.ModelGone -> Heading(
+                title,
+                when (why.end) {
+                    ModelEnd.NotSignedIn -> say(R.string.stop_model_no_sign_in)
+                    ModelEnd.Unknown -> say(R.string.stop_model_gone)
+                },
+            )
+            is Why.RequestTooLong -> Heading(title, TapWords.tooLong(why.size))
+            Why.Moved -> Heading(title, say(R.string.stop_moved, first(to)))
+            Why.NotPaired -> Heading(say(R.string.stop_not_paired), say(R.string.stop_not_paired_text))
+            Why.ChatNotRunning -> Heading(title, say(R.string.stop_not_running, first(to)))
+            Why.Paused -> Heading(title, say(R.string.stop_paused, first(to)))
+            Why.NoAccount -> Heading(title, say(R.string.stop_no_account))
+            is Why.NoProgram -> Heading(
+                title,
+                say(
+                    if (why.isBroken) R.string.stop_program_broken else R.string.stop_no_program,
+                    why.harness?.let(HomeWords::program) ?: words(R.string.program_its),
+                    computer.inside(),
+                ),
+            )
+            is Why.NotDelivered -> Heading(
+                say(R.string.stop_not_reached, inside(to)),
+                when (why.reason) {
+                    "runner_unavailable" -> say(R.string.stop_restarted, first(to))
+                    VAULT_IS_AWAY -> say(R.string.stop_vault, computer.inside())
+                    else -> say(R.string.stop_not_reached_text, inside(to))
+                },
+            )
+            is Why.HostRefused -> Heading(title, host(why.cause, to))
+            Why.Archived -> Heading(title, say(R.string.stop_archived, first(to)))
+            is Why.Released -> {
+                val end = why.deletedAt?.let { clock.exactly(it, now) }
+                Heading(title, if (end == null) say(R.string.stop_released) else say(R.string.stop_released_at, end.filling), end?.changesAt)
+            }
+            Why.NotAllowed -> Heading(
+                title,
+                when (to) {
+                    is To.Room -> say(R.string.stop_not_allowed_room)
+                    is To.Fonso, is To.Chat -> say(R.string.stop_not_allowed, computer.first())
+                },
+            )
+            Why.RunnerRefused -> Heading(title, say(R.string.stop_runner))
+            Why.Invalid -> Heading(title, say(R.string.stop_invalid, computer.first()))
+            Why.TooLarge -> Heading(say(R.string.stop_too_large), say(R.string.stop_too_large_text))
+            Why.IdConflict -> Heading(title, say(R.string.stop_conflict, computer.first()))
+            Why.Files -> Heading(say(R.string.stop_files), say(R.string.stop_files_text, computer.first()))
+            is Why.File -> file(why.why, computer, to)
+            Why.RoomEnded -> Heading(title, say(R.string.stop_room_closed))
+            Why.NotInRoom -> Heading(title, say(R.string.stop_not_in_room))
+            Why.Unknown -> Heading(title, say(R.string.stop_unknown, computer.first()))
+        }
+    }
+
+    /** The same reasons as in [now], when the app has stopped trying. */
+    private fun then(by: ForNow, computer: ComputerName?): Sentence = when (by) {
+        ForNow.AccountLimit -> say(R.string.stop_limit)
+        ForNow.NoAccountNow -> say(R.string.stop_no_account_now)
+        ForNow.AccountBusy -> say(R.string.stop_busy_account)
+        is ForNow.ModelList -> when (by.modelList) {
+            ModelList.Withdrawn -> say(R.string.post_models_withdrawn)
+            ModelList.Unchecked -> say(R.string.stop_models_unchecked, computer.first())
+            ModelList.Replaced -> say(R.string.stop_models_changed)
+            ModelList.Other -> say(R.string.post_models_other)
+        }
+        ForNow.Busy -> say(R.string.stop_busy, computer.inside())
+    }
+
+    /** The program that a Fonso runs in has said no. New causes can come at any time. */
+    private fun host(cause: String?, to: To): Sentence = when (cause) {
+        "attachment_unreadable" -> say(R.string.stop_host_file)
+        "host_configuration_invalid" -> say(R.string.stop_host_setup)
+        "host_version_unsupported" -> say(R.string.stop_host_version)
+        "host_policy_refused" -> say(R.string.stop_host_policy)
+        else -> say(R.string.stop_host_other, inside(to))
+    }
+
+    private fun file(trouble: FileTrouble, computer: ComputerName?, to: To): Heading {
+        val title = say(R.string.stop_files)
+        return when (trouble) {
+            is FileTrouble.TooLarge -> Heading(
+                say(R.string.stop_file_too_large),
+                trouble.limit?.let { say(R.string.stop_file_too_large_limit, computer.first(), sized(it)) } ?: say(R.string.stop_file_too_large_text),
+            )
+            FileTrouble.NoSpace -> Heading(title, say(R.string.stop_file_no_space, computer.first()))
+            FileTrouble.NotTaken -> Heading(title, say(R.string.stop_file_not_taken, first(to)))
+            FileTrouble.Damaged -> Heading(title, say(R.string.stop_file_damaged))
+            FileTrouble.Lost -> Heading(title, say(R.string.stop_file_lost, computer.first()))
+            FileTrouble.NotPermitted -> Heading(title, say(R.string.stop_file_not_permitted, computer.first()))
+            FileTrouble.FolderChanged -> Heading(title, say(R.string.stop_file_folder_changed))
+            FileTrouble.FolderUnsafe -> Heading(title, say(R.string.stop_file_folder_unsafe, computer.first()))
+            FileTrouble.NotOnThisDevice -> Heading(say(R.string.stop_file_gone), say(R.string.stop_file_gone_text))
+            FileTrouble.TooMany -> Heading(say(R.string.stop_too_many_files), say(R.string.stop_too_many_files_text))
+            is FileTrouble.TooLargeTogether -> Heading(
+                say(R.string.stop_files_too_large),
+                trouble.limit?.let { say(R.string.stop_files_too_large_limit, sized(it)) } ?: say(R.string.stop_files_too_large_text),
+            )
+        }
+    }
+
+    private fun name(computer: ComputerKey) = computers(computer)
+
+    /** The message for a Fonso goes to wherever it lives. */
+    private fun computerOf(to: To): ComputerName? = when (to) {
+        is To.Fonso -> fonsoIsOn
+        is To.Chat -> computers(to.chat.computer)
+        is To.Room -> computers(to.room.computer)
+    }
+
+    private fun fonsoOf(to: To): String? = when (to) {
+        is To.Fonso -> fonsos(to.fonso)
+        is To.Chat, is To.Room -> null
+    }
+
+    private fun inside(to: To): Filling = if (to is To.Room) words(R.string.the_room) else theFonso(fonsoOf(to))
+    private fun first(to: To): Filling = if (to is To.Room) words(R.string.the_room_first) else theFonsoFirst(fonsoOf(to))
+}

@@ -1,0 +1,39 @@
+{
+ "result": {
+  "agentId": "agent_9286c435908858b7",
+  "blocks": [
+   {
+    "blockId": "status.main",
+    "digest": {
+     "title": "All the apple trees are counted."
+    },
+    "kind": "status",
+    "lane": "status",
+    "props": {
+     "text": "All the apple trees are counted."
+    },
+    "rev": 2,
+    "updatedAtMs": 1806305400000
+   }
+  ],
+  "health": {
+   "kind": "health",
+   "props": {
+    "rung2Counters": {
+     "turnFinalQuestionsWithoutAsk": 1
+    },
+    "rung3Counters": {
+     "nudges": 0,
+     "staleChipShown": false
+    },
+    "statusTruncations": 0
+   }
+  },
+  "laneBlocks": [],
+  "servedBlocks": 1,
+  "servedSeq": 4,
+  "totalBlocks": 1,
+  "version": "bv2-45679eb6d153ef80b09e63279d9fd129",
+  "vocabulary": "board-wire-v1"
+ }
+}

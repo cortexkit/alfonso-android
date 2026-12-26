@@ -1,0 +1,12 @@
+heading “Moss asks, On studio”  16,40.7 282x39
+    64,40.7 77.7x21 Moss asks
+    83,61.7 55.7x18 On studio
+button “Close”  300,38 44x44
+heading “Answer this on another device.”  30,151 300x25
+    30,151 300x25 Answer this on another device.
+text “This version of Alfonso can’t read what Moss asks for, so it can’t be allowed here. You can still decline it.”  30,181 300x60
+    30,181 300x60 in 3 lines This version of Alfonso can’t read what Moss asks for, so it can’t be allowed here. You can still decline it.
+text “Expires in 9 min”  30,246 300x28
+    57,250 273x20 Expires in 9 min
+button “Decline”  16,728 328x52
+    153.3,743.7 53.7x21 Decline

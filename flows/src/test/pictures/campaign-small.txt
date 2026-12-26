@@ -1,0 +1,10 @@
+button “Back”  14,30 44x44
+heading “The harbour handout”  79,42 161.7x19.7
+    79,42 161.7x19.7 The harbour handout
+text “11 of 18 done · running 1h 32m”  24,80 272x18
+    24,80 272x18 11 of 18 done · running 1h 32m
+button “Verifier, GPT-5.6 · high, Done · 6m, after “Mason””  78,116.8 164x84
+text “Slice 2 · Walking times, Running, after “Verifier””  78,240.8 164x84
+button “Mason, Claude Sonnet 5.6 · high, Failed · Replaced, after “Slice 2 · Walking times”, Model Runner had no record of this attempt’s run, so it was replaced.”  78,392.8 164x84
+button “Question, Done, answered, after “Slice 2 · Walking times””  256,392.8 64x84
+button “Mason · attempt 2, Claude Opus 5.6 · high, Running · 24m, after “Mason””  78,516.8 164x75.2

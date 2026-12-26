@@ -1,0 +1,42 @@
+[package]
+name = "phone-store"
+description = "The files on the phone: what the person has written, chosen or sent, what the computers said last, and what an alert needs"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[features]
+# A phone that belongs to an account and is paired, without a service. For tests, and never in the app.
+fakes = []
+
+[dependencies]
+# Exactly this one: its errors are partly known by their text, and a test holds the texts of this version.
+cortexkit-store = "=0.5.6"
+cortexkit-fed-client.workspace = true
+cortexkit-fed-core.workspace = true
+chacha20poly1305 = { version = "0.11", default-features = false, features = ["alloc", "zeroize"] }
+getrandom = "0.4"
+# The version that belongs to this one of `sha2`. The app has both already, for its signatures.
+hmac = "0.12"
+phone-merge = { path = "../phone-merge" }
+phone-views = { path = "../phone-views" }
+# For which parts of a draft were spoken.
+phone-voice = { path = "../phone-voice" }
+rusqlite = { version = "0.43", default-features = false }
+serde.workspace = true
+serde_json.workspace = true
+# The same version that the client library brings along.
+sha2 = "0.10"
+zeroize = "1.9"
+
+[dev-dependencies]
+# The library tests each rule that a store has to keep.
+cortexkit-fed-client = { workspace = true, features = ["store-tests"] }
+
+[lints]
+workspace = true
+
+# One test program for all behaviour, so that a change in the library links once and not once per topic.
+[[test]]
+name = "store"
+path = "tests/store/main.rs"

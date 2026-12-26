@@ -1,0 +1,20 @@
+heading “Sign in to CortexKit”  22,68 314.3x45
+    22,68 314.3x45 Sign in to CortexKit
+text “Sign in the same way you did on the computer. Another method can create a separate account.”  22,127 316x201.7
+    22,127 316x201.7 in 5 lines Sign in the same way you did on the computer. Another method can create a separate account.
+text “This phone: Pixel 9”  32,344.7 168.7x94
+    32,356.7 168.7x70 in 2 lines This phone: Pixel 9
+button “Change, This phone: Pixel 9, Change”  212.7,370.3 115.3x42.3
+    225.7,376.3 89.3x30.3 Change
+button “Sign in with Google”  16,450.7 328x86
+    63,456.7 236x74 in 2 lines Sign in with Google
+button “Sign in with GitHub”  16,546.7 328x52
+    59,554.3 240x37 Sign in with GitHub
+button “Use a passkey”  16,608.7 328x52
+    90.3,616.3 179.7x37 Use a passkey
+button “Sign in with Apple”  16,670.7 328x52
+    67.3,678.3 225.7x37 Sign in with Apple
+button “Sign in with email”  16,732.7 328x52
+    69,740.3 222.3x37 Sign in with email
+text “No CortexKit account uses this passkey. Sign in another way.”  30,806.7 300x13.3
+    30,806.7 300x112 in 3 lines No CortexKit account uses this passkey. Sign in another way.

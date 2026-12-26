@@ -1,0 +1,6 @@
+heading “Add a computer”  22,68 172x30
+    22,68 172x30 Add a computer
+text “Checking the code…”, is said when it changes  22,228 316x67
+    89.7,268 181x27 Checking the code…
+button “Cancel”  16,728 328x52
+    155.3,743.7 49.3x21 Cancel

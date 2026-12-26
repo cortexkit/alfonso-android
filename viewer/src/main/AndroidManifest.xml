@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!--
+        Reads PDFs, which can come from anybody. "isolatedProcess" gives it a process and a user of its own that may do
+        nothing: it has no files, no network, no keys and no way to the rest of the app. So whoever takes it over with a
+        broken PDF has nothing but that PDF. scripts/check-app.py fails when one of these two lines changes.
+        -->
+        <service
+            android:name="io.cortexkit.alfonso.viewer.pdf.PdfService"
+            android:exported="false"
+            android:isolatedProcess="true" />
+    </application>
+</manifest>

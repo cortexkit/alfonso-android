@@ -1,0 +1,214 @@
+{
+ "result": {
+  "agents": [
+   {
+    "activity": "idle",
+    "activityAtMs": 1806304500000,
+    "agentId": "agent_b5ed96cd9a56f5c2",
+    "board": {
+     "lanes": [],
+     "statusState": "focused",
+     "statusText": "The timetable fits on one page now.",
+     "truncated": false,
+     "updatedAtMs": 1806305400000
+    },
+    "latestActivityMs": 1806304500000,
+    "pendingAskCount": 0,
+    "project": {
+     "id": "pj-436abc77",
+     "roots": [
+      "/projects/night-train"
+     ]
+    },
+    "residence": {
+     "harness": "opencode",
+     "session": "ses_86b1d0711bfc4e823856",
+     "state": "active"
+    },
+    "unreadNoticeCount": 0,
+    "waitingModulesKnown": false,
+    "work": {
+     "campaigns": 0,
+     "consults": 0,
+     "masons": 0,
+     "sidekicks": 0
+    }
+   },
+   {
+    "activity": "busy",
+    "activityAtMs": 1806305400000,
+    "agentId": "agent_fdd86ff78ebb2dc4",
+    "board": {
+     "lanes": [
+      {
+       "active": 2,
+       "blocked": 0,
+       "done": 5,
+       "laneId": "ln_f7c7121c",
+       "onUser": 0,
+       "pending": 4,
+       "title": "Routes"
+      }
+     ],
+     "statusState": "focused",
+     "statusText": "Looking for the shortest way to the coast",
+     "truncated": false,
+     "updatedAtMs": 1806305400000
+    },
+    "latestActivityMs": 1806305400000,
+    "pendingAskCount": 0,
+    "project": {
+     "id": "pj-436abc77",
+     "roots": [
+      "/projects/night-train"
+     ]
+    },
+    "residence": {
+     "harness": "opencode",
+     "session": "ses_056a32e275a5920b397a",
+     "state": "active"
+    },
+    "unreadNoticeCount": 0,
+    "waitingModulesKnown": false,
+    "work": {
+     "campaigns": 0,
+     "consults": 0,
+     "masons": 0,
+     "sidekicks": 0
+    }
+   },
+   {
+    "activity": "idle",
+    "activityAtMs": 1806291000000,
+    "agentId": "agent_73696864bb9cfaaa",
+    "board": {
+     "lanes": [],
+     "statusState": "focused",
+     "statusText": "Three stations have a new name.",
+     "truncated": false,
+     "updatedAtMs": 1806305400000
+    },
+    "latestActivityMs": 1806291000000,
+    "pendingAskCount": 0,
+    "project": {
+     "id": "pj-436abc77",
+     "roots": [
+      "/projects/night-train"
+     ]
+    },
+    "residence": {
+     "harness": "opencode",
+     "session": "ses_b0286e447bf7ea633efc",
+     "state": "active"
+    },
+    "unreadNoticeCount": 0,
+    "waitingModulesKnown": false,
+    "work": {
+     "campaigns": 0,
+     "consults": 0,
+     "masons": 0,
+     "sidekicks": 0
+    }
+   },
+   {
+    "activity": "idle",
+    "activityAtMs": 1806118200000,
+    "agentId": "agent_895d6233eb1075b9",
+    "board": {
+     "lanes": [],
+     "statusState": "focused",
+     "statusText": "One fold after the other.",
+     "truncated": false,
+     "updatedAtMs": 1806305400000
+    },
+    "latestActivityMs": 1806118200000,
+    "pendingAskCount": 0,
+    "project": {
+     "id": "pj-257a19f4",
+     "roots": [
+      "/projects/paper-boats"
+     ]
+    },
+    "residence": {
+     "harness": "opencode",
+     "session": "ses_5f9676f3698c75077df0",
+     "state": "active"
+    },
+    "unreadNoticeCount": 0,
+    "waitingModulesKnown": false,
+    "work": {
+     "campaigns": 0,
+     "consults": 0,
+     "masons": 0,
+     "sidekicks": 0
+    }
+   },
+   {
+    "activity": "idle",
+    "activityAtMs": 1806303300000,
+    "agentId": "agent_d1d02c2d9b73133c",
+    "board": {
+     "lanes": [],
+     "truncated": false
+    },
+    "latestActivityMs": 1806303300000,
+    "pendingAskCount": 0,
+    "project": {
+     "id": "pj-257a19f4",
+     "roots": [
+      "/projects/paper-boats"
+     ]
+    },
+    "residence": {
+     "harness": "opencode",
+     "session": "ses_343f589d8d80a414b0d1",
+     "state": "active"
+    },
+    "unreadNoticeCount": 0,
+    "waitingModulesKnown": false,
+    "work": {
+     "campaigns": 0,
+     "consults": 0,
+     "masons": 0,
+     "sidekicks": 0
+    }
+   },
+   {
+    "activity": "idle",
+    "activityAtMs": 1806300000000,
+    "agentId": "agent_9cb96c50cf1645da",
+    "board": {
+     "lanes": [],
+     "statusState": "focused",
+     "statusText": "השלום מגיע עם הזרם",
+     "truncated": false,
+     "updatedAtMs": 1806305400000
+    },
+    "latestActivityMs": 1806300000000,
+    "pendingAskCount": 0,
+    "project": {
+     "id": "pj-257a19f4",
+     "roots": [
+      "/projects/paper-boats"
+     ]
+    },
+    "residence": {
+     "harness": "opencode",
+     "session": "ses_566791a444503ea99d4e",
+     "state": "active"
+    },
+    "unreadNoticeCount": 0,
+    "waitingModulesKnown": false,
+    "work": {
+     "campaigns": 0,
+     "consults": 0,
+     "masons": 0,
+     "sidekicks": 0
+    }
+   }
+  ],
+  "token": "6de8c56e100d0272d2538c831de29f2e:1",
+  "unchanged": false,
+  "unreadNoticeCount": 0
+ }
+}

@@ -1,0 +1,3 @@
+button “Back”  14,38 44x44
+text “Reading sign-ins and keys…”, is said when it changes  22,208 316x67
+    54.7,248 251x27 Reading sign-ins and keys…

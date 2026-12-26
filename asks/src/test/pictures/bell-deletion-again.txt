@@ -1,0 +1,41 @@
+sheet “Needs you”  0,64 360x756
+button “Newest first”  252,96 44x44
+button “Close”  302,96 44x44
+heading “Needs you”  139.3,108 81.3x19.7
+    139.3,108 81.3x19.7 Needs you
+one of several “All 5”, chosen  16,153 53x34
+    29,160.3 27x19.3 All 5
+one of several “Approvals 2”, not chosen  76,153 100.3x34
+    89,160.3 74.3x19.3 Approvals 2
+one of several “Asks 3”, not chosen  183.3,153 66x34
+    196.3,160.3 40x19.3 Asks 3
+one of several “Notices 0”, not chosen  256.3,153 86x34
+    269.3,160.3 60x19.3 Notices 0
+text “Your account will be deleted”  30,210 240.7x25
+    30,210 240.7x25 Your account will be deleted
+text “Deletion starts on Friday at 1:06 PM at the earliest. Any device can cancel it.”  30,240 300x40
+    30,240 300x40 in 2 lines Deletion starts on Friday at 1:06 PM at the earliest. Any device can cancel it.
+text “Sign-in, GitHub”  16,304 328x50
+    32,319.7 42.3x20 Sign-in
+    278,318.3 50x21 GitHub
+text “Asked, Today at 1:06 PM”  16,354 328x50
+    32,369.7 38.7x20 Asked
+    202,368.3 126x21 Today at 1:06 PM
+button “Cancel deletion”, can't be pressed, under way  16,416 328x52
+    124.3,431.7 111.7x21 Cancel deletion
+text “Couldn’t reach the account service. The deletion isn’t cancelled. Try again.”  30,490 300x40
+    30,490 300x40 in 2 lines Couldn’t reach the account service. The deletion isn’t cancelled. Try again.
+heading “Approvals, APPROVALS, 1”  22,570 93.7x18
+    22,570 82.7x18 APPROVALS
+    110.7,570 5x16 1
+button “Tally · home-pc, Allow using the key for the printer’s website?, Expires in 9 min”  16,596 328x117.3
+    67,609 87.7x18 Tally · home-pc
+    67,632 263x46.3 in 2 lines Allow using the key for the printer’s website?
+    67,683.3 90.3x18 Expires in 9 min
+heading “Asks, ASKS, 3”  22,741.3 48.7x18
+    22,741.3 36x18 ASKS
+    64,741.3 6.7x16 3
+heading “2”  18,770.3 109.7x15.7
+    121,778.3 6.7x16 2
+text “Juniper”  18,770.3 96x15.7
+    59,776 55x21 Juniper

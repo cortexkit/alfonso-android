@@ -1,0 +1,20 @@
+sheet “Juniper”  10,229.3 340x556.7
+button “Dismiss”  24,239.3 48x48
+button “Claude Opus 5.6  high”  81,239.3 255x74
+    81,239.3 231x74 in 2 lines Claude Opus 5.6  high
+text “Answered by GPT-5.6 instead of Claude Opus 5.6”, is said when it changes  81,313.3 255x104
+    81,313.3 255x104 in 3 lines Answered by GPT-5.6 instead of Claude Opus 5.6
+text “Anthropic · Pay per token”, is said when it changes  81,418.3 255x69.3
+    81,418.3 255x69.3 in 2 lines Anthropic · Pay per token
+button “124k, of 200k usable tokens, 62%”  24,498.3 312x115.3
+    24,504.3 72x42.3 124k
+    102,510.3 171.7x69.3 in 2 lines of 200k usable tokens
+    285.7,524.7 50.3x34.7 62%
+button “Photo”  24,613.7 151.3x74.7
+    66.7,645.7 66.3x34.7 Photo
+button “Camera”  184.3,613.7 151.3x74.7
+    216.7,645.7 87x34.7 Camera
+button “File”  24,697.3 151.3x74.7
+    80.3,729.3 39x34.7 File
+button “Draw”  184.3,697.3 151.3x74.7
+    231.7,729.3 56.7x34.7 Draw

@@ -1,0 +1,6 @@
+sheet “Quotas”  0,676 360x144
+button “Close”  18,704 44x44
+heading “Quotas”  72,713.7 60.7x25
+    72,713.7 60.7x25 Quotas
+text “No reading yet.”  24,754 87.3x18
+    24,754 87.3x18 No reading yet.

@@ -1,0 +1,42 @@
+button “Back”  14,38 44x44
+heading “Juniper”  130.7,44 98.7x32
+    170.7,50.3 58.7x19.7 Juniper
+text “A key, Broad access, One of Juniper’s workers, Use it on api.harbour-print.example, Only GET and HEAD requests, home-pc · Until this worker ends”  32,106 211.3x122
+    32,107.7 40x21 A key
+    89,109 80x18 Broad access
+    32,130 153x20 One of Juniper’s workers
+    32,150 211.3x40 in 2 lines Use it on api.harbour-print.example
+    32,190 181x20 Only GET and HEAD requests
+    32,210 187.7x18 home-pc · Until this worker ends
+button “Revoke, A key, Revoke”  255.3,150 72.7x34
+    268.3,159 46.7x16.3 Revoke
+text “Something new, The sentence of a newer computer, This app can’t tell what this allows, home-pc · Its time is over”  32,268 211.3x97
+    32,268 111.7x21 Something new
+    32,289 211.3x40 in 2 lines The sentence of a newer computer
+    32,329 196.7x18 This app can’t tell what this allows
+    32,347 146.7x18 home-pc · Its time is over
+button “Revoke, Something new, Revoke”  255.3,299.3 72.7x34
+    268.3,308.3 46.7x16.3 Revoke
+text “rule_4417, Send mail as Mila, Sender and recipients unavailable., Not allowed, home-pc, Change this on a computer.”  32,405 211.3x114
+    32,405 128.3x21 Send mail as Mila
+    32,426 211.3x20 Sender and recipients unavailable.
+    32,446 66x19 rule_4417
+    32,465 68.7x18 Not allowed
+    32,483 52.7x18 home-pc
+    32,501 158.3x18 Change this on a computer.
+text “GitHub: tides, Read files, home-pc, Left on home-pc. Juniper now runs on studio.”  32,559 211.3x95
+    32,559 94.3x21 GitHub: tides
+    32,580 60.7x20 Read files
+    32,600 52.7x18 home-pc
+    32,618 211.3x36 in 2 lines Left on home-pc. Juniper now runs on studio.
+button “Revoke, GitHub: tides, Revoke”  255.3,589.3 72.7x34
+    268.3,598.3 46.7x16.3 Revoke
+text “Send mail as Mila, Account: mila@harbour.example, From: mila@harbour.example, From: walks@harbour.example, Only replies to mail sent to orders@harbour-print.example, home-pc”  32,694 211.3x126
+    32,694 128.3x21 Send mail as Mila
+    32,715 202x20 Account: mila@harbour.example
+    32,735 182.7x20 From: mila@harbour.example
+    32,755 192x20 From: walks@harbour.example
+    32,775 211.3x40 in 2 lines Only replies to mail sent to orders@harbour-print.example
+    32,815 52.7x18 home-pc
+button “Revoke, Send mail as Mila, Revoke”  255.3,746.3 72.7x34
+    268.3,755.3 46.7x16.3 Revoke

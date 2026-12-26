@@ -1,0 +1,39 @@
+{
+ "result": {
+  "agentId": "agent_1d57c4429aba719a",
+  "blocks": [
+   {
+    "blockId": "status.main",
+    "digest": {
+     "title": "The southern sky needs a second look."
+    },
+    "kind": "status",
+    "lane": "status",
+    "props": {
+     "text": "The southern sky needs a second look."
+    },
+    "rev": 2,
+    "updatedAtMs": 1806305400000
+   }
+  ],
+  "health": {
+   "kind": "health",
+   "props": {
+    "rung2Counters": {
+     "turnFinalQuestionsWithoutAsk": 1
+    },
+    "rung3Counters": {
+     "nudges": 0,
+     "staleChipShown": false
+    },
+    "statusTruncations": 0
+   }
+  },
+  "laneBlocks": [],
+  "servedBlocks": 1,
+  "servedSeq": 4,
+  "totalBlocks": 1,
+  "version": "bv2-79f5516866546f8bfe275253c6c59f6d",
+  "vocabulary": "board-wire-v1"
+ }
+}

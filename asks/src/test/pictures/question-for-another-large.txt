@@ -1,0 +1,18 @@
+heading “Birch asks, home-pc”  16,36 282x50.7
+    64,36 94x26.7 Birch asks
+    83,62.7 66.3x24 home-pc
+button “Close”  300,39.3 44x44
+text “What should the first page of the handout show?”  30,106.7 300x138
+text “Stopped until Ada answers”  39,252.7 282x67.3
+    39,252.7 282x67.3 in 2 lines Stopped until Ada answers
+text “12m”  284.3,329 45.7x35.3
+    284.3,329 45.7x35.3 12m
+heading “Context, CONTEXT”  22,404.3 131.7x35.3
+    22,404.3 131.7x35.3 CONTEXT
+text “The page has room for one picture. Most visitors look only at this page.”  32,461.7 296x111
+heading “Answer, ANSWER”  22,614.7 119x35.3
+    22,614.7 119x35.3 ANSWER
+text “The map with the upper path, Everybody finds the way without turning the page.”  16,658 328x19.3
+    30,670 300x76 in 2 lines The map with the upper path
+text “Birch asked Ada, not you. Ada answers it.”  30,691.3 300x74.7
+    30,691.3 300x74.7 in 2 lines Birch asked Ada, not you. Ada answers it.

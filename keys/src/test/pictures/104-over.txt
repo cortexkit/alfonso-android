@@ -1,0 +1,5 @@
+sheet “This changed meanwhile, so nothing was done. Look at it again.”  0,632 360x188
+heading “This changed meanwhile, so nothing was done. Look at it again.”  22,658 316x50
+    22,658 316x50 in 2 lines This changed meanwhile, so nothing was done. Look at it again.
+button “Done”  16,724 328x52
+    161.7,739.7 37x21 Done

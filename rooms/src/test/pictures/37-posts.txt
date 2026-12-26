@@ -1,0 +1,36 @@
+button “Back”  14,38 44x44
+button “Members”  302,38 44x44
+heading “Harbour walk”  129,50 102x19.7
+    129,50 102x19.7 Harbour walk
+text “The post it replies to is gone.”  68,88 177.7x8
+    79,78 166.7x18 The post it replies to is gone.
+text “You answered in the app on a computer, Which days?, Friday, Saturday, Who comes?, In your own words, Both.”  68,106 265x174
+    80,115 231.3x18 You answered in the app on a computer
+    80,138 71.7x18 Which days?
+    80,156 43.7x23 Friday
+    80,179 63x23 Saturday
+    80,207 74.3x18 Who comes?
+    80,225 113.3x20 In your own words
+    80,248 37.3x23 Both.
+button “You clarified, The old one.”  68,290 265x62
+    80,299 72.3x18 You clarified
+    80,320 87.3x23 The old one.
+text “You wrote, I’m there at nine.”  68,362 265x62
+    80,371 59x18 You wrote
+    80,392 118.3x23 I’m there at nine.
+text “The survey goes on.”  68,432 141.7x23
+text “This post goes on. It’s too long to show all of it here.”  68,461 265x36
+    68,461 265x36 in 2 lines This post goes on. It’s too long to show all of it here.
+text “2 quotes of yours can’t be shown by this version of Alfonso.”  68,503 265x36
+    68,503 265x36 in 2 lines 2 quotes of yours can’t be shown by this version of Alfonso.
+text “You”  68,539 66x34
+    102,551 22x18 You
+text “Only until spring.”  68,579 96.3x18
+    68,579 96.3x18 Only until spring.
+text “Moss, 9:05 AM”  55,625 88x23
+    57,626 32x18 Moss
+    95,626 48x18 9:05 AM
+text “A post from another version of Alfonso. This one can’t show it.”  68,658 265x40
+    68,658 265x40 in 2 lines A post from another version of Alfonso. This one can’t show it.
+field “Message Harbour walk, ”  24,746.7 312x43
+    24,746.7 113.3x23 

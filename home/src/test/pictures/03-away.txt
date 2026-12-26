@@ -1,0 +1,22 @@
+button “Menu”  14,38 44x44
+button “Filter”  302,38 44x44
+text “Moss”  160,50.7 39.7x19
+    160,50.7 39.7x19 Moss
+text “I’m waiting for the printer’s answer.”  132,113 196x52
+    132,113 196x52 in 2 lines I’m waiting for the printer’s answer.
+text “Not answering · last seen 2h ago”  116,178 222.3x28.3
+    134,187 204.3x19.3 Not answering · last seen 2h ago
+tab “Board 1, Board”, chosen  16,222.3 164x44
+    73.7,236.3 37.7x16.3 Board
+tab “Artifacts”, not chosen  180,222.3 164x44
+    234.3,236.3 55.3x16.3 Artifacts
+button “Signs at the east entrance, 2h, The Arabic line needs a wider sign.”, 1 open, unfolded  16,276.3 328x55
+    32,290.3 188.3x21 Signs at the east entrance
+    294,292 14x18 2h
+    32,311.3 214.3x20 The Arabic line needs a wider sign.
+text “Ask the printer for a price”, Done  26,341.3 308x21
+    54,342.3 156x20 Ask the printer for a price
+button “Decide about the wider sign, Your answer · 3h”, Waits for you  26,372.3 308x51.3
+    54,373.3 172x20 Decide about the wider sign
+    63,401.3 103.7x19.3 Your answer · 3h
+text “Moss”, Not answering · last seen 2h ago  0,724 360x80

@@ -1,0 +1,11 @@
+sheet “Delete printer-api on all your computers?”  0,469 360x351
+heading “Delete printer-api on all your computers?”  22,495 316x50
+    22,495 316x50 in 2 lines Delete printer-api on all your computers?
+text “Every computer removes it for good, with every permission on it. Computers that are off now remove it when they’re back.”  22,552 316x66
+    22,552 316x66 in 3 lines Every computer removes it for good, with every permission on it. Computers that are off now remove it when they’re back.
+button “Delete with your fingerprint”, can't be pressed  16,634 328x52
+    96,649.7 196.3x21 Delete with your fingerprint
+text “To approve this, set up a screen lock on this phone.”  24,692 295x18
+    24,692 295x18 To approve this, set up a screen lock on this phone.
+button “Cancel”  16,724 328x52
+    155.3,739.7 49.3x21 Cancel

@@ -1,0 +1,8 @@
+<!doctype html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Breaks its half of the web view</title>
+<p>This page breaks after two seconds.</p>
+<script>
+// A page can't open chrome://crash itself. The debug build does it when it hears these words.
+setTimeout(function () { console.log("TRIAL please crash"); }, 2000);
+</script>

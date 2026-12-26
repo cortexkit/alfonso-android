@@ -1,0 +1,9 @@
+# A build server keeps only target/ at the top of the repository between two builds.
+[build]
+target-dir = "../target/rust"
+
+[env]
+# Parts of SQLite that nobody here uses, 670 KB of them: searching in texts, areas, JSON inside of SQL, and loading more code
+# at run time. The crate switches most of them on. A query that needs one fails in the first test, because the tests are built
+# with the same SQLite.
+LIBSQLITE3_FLAGS = "-USQLITE_ENABLE_FTS3 -USQLITE_ENABLE_FTS3_PARENTHESIS -USQLITE_ENABLE_FTS5 -USQLITE_ENABLE_RTREE -USQLITE_ENABLE_DBSTAT_VTAB -USQLITE_SOUNDEX -USQLITE_ENABLE_STAT4 -USQLITE_ENABLE_LOAD_EXTENSION -DSQLITE_OMIT_LOAD_EXTENSION -DSQLITE_OMIT_JSON -DSQLITE_OMIT_DEPRECATED"

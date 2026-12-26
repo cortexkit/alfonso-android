@@ -1,0 +1,30 @@
+sheet “Reviewing the walking times”  0,64 320x576
+button “Close”  18,93 44x44
+heading “Reviewing the walking times”  77,90 227x50
+    77,90 227x50 in 2 lines Reviewing the walking times
+text “2:05 PM · Took 6 m 00 s”  22,148 140x18
+    22,148 140x18 2:05 PM · Took 6 m 00 s
+text “State”  30,202.7 37.3x23
+    30,202.7 37.3x23 State
+text “Delivered”  223.3,205 57.7x18
+    223.3,205 57.7x18 Delivered
+text “By”  30,238.7 17.7x23
+    30,238.7 17.7x23 By
+text “Tally”  260.3,242.3 29.7x16.3
+    260.3,242.3 29.7x16.3 Tally
+text “Model”  30,286 44.3x23
+    30,286 44.3x23 Model
+text “Sonnet 5.6 · Anthropic”  160,274.3 130x46
+    160,274.3 130x46 in 2 lines Sonnet 5.6 · Anthropic
+text “Changed”  30,333 63x23
+    30,333 63x23 Changed
+text “2 files, +18 −6”  191.3,333 98.7x23
+    191.3,333 98.7x23 2 files, +18 −6
+text “All times agree with the survey. One was wrong: the lower loop takes 25 minutes, not 20.”  20,379 280x69
+button “Open the work”  16,460 288x50
+    32,474.7 104x21 Open the work
+button “Details”  16,522 288x2
+button “Previous call”  16,536 44x44
+text “12 of 14”  70,549 180x18
+    70,549 180x18 12 of 14
+button “Next call”  260,536 44x44

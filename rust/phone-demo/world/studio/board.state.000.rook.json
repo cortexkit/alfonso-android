@@ -1,0 +1,231 @@
+{
+ "result": {
+  "agentId": "agent_c62254b029a0fc87",
+  "blocks": [
+   {
+    "blockId": "status.main",
+    "digest": {
+     "title": "Drawing the winter sky, one star after the other"
+    },
+    "kind": "status",
+    "lane": "status",
+    "props": {
+     "text": "Drawing the winter sky, one star after the other"
+    },
+    "rev": 2,
+    "updatedAtMs": 1806305400000
+   }
+  ],
+  "health": {
+   "kind": "health",
+   "props": {
+    "rung2Counters": {
+     "turnFinalQuestionsWithoutAsk": 1
+    },
+    "rung3Counters": {
+     "nudges": 0,
+     "staleChipShown": false
+    },
+    "statusTruncations": 0
+   }
+  },
+  "laneBlocks": [
+   {
+    "id": "ln_52879e594fe0adc1",
+    "items": [
+     {
+      "changed_at_ms": 1806301800000,
+      "content_changed_at_ms": 1806301800000,
+      "id": "it_6705b82510fd1f5b",
+      "state": "done",
+      "text": "Orion"
+     },
+     {
+      "changed_at_ms": 1806301800000,
+      "content_changed_at_ms": 1806301800000,
+      "id": "it_223258b79f2b065f",
+      "state": "done",
+      "text": "Taurus"
+     },
+     {
+      "changed_at_ms": 1806301800000,
+      "content_changed_at_ms": 1806301800000,
+      "id": "it_bd684eaa62730784",
+      "state": "done",
+      "text": "Gemini"
+     },
+     {
+      "changed_at_ms": 1806301800000,
+      "content_changed_at_ms": 1806301800000,
+      "id": "it_ef46e6cfcad82fb8",
+      "state": "done",
+      "text": "Auriga"
+     },
+     {
+      "changed_at_ms": 1806301800000,
+      "content_changed_at_ms": 1806301800000,
+      "id": "it_b1823cf38716d1c2",
+      "state": "done",
+      "text": "Canis Major"
+     },
+     {
+      "changed_at_ms": 1806301800000,
+      "content_changed_at_ms": 1806301800000,
+      "id": "it_0e5d118c1adef41c",
+      "state": "done",
+      "text": "Canis Minor"
+     },
+     {
+      "changed_at_ms": 1806301800000,
+      "content_changed_at_ms": 1806301800000,
+      "id": "it_d0ffc55ff6ccab07",
+      "state": "done",
+      "text": "Lepus"
+     },
+     {
+      "changed_at_ms": 1806301800000,
+      "content_changed_at_ms": 1806301800000,
+      "id": "it_ac0a65028a4de629",
+      "state": "active",
+      "text": "Monoceros"
+     },
+     {
+      "changed_at_ms": 1806301800000,
+      "content_changed_at_ms": 1806301800000,
+      "id": "it_3ef4cc10104c8930",
+      "state": "pending",
+      "text": "Eridanus"
+     },
+     {
+      "changed_at_ms": 1806301800000,
+      "content_changed_at_ms": 1806301800000,
+      "id": "it_af56cd703978735e",
+      "state": "pending",
+      "text": "Perseus"
+     },
+     {
+      "changed_at_ms": 1806301800000,
+      "content_changed_at_ms": 1806301800000,
+      "id": "it_df635b2a382fab29",
+      "state": "pending",
+      "text": "Cassiopeia"
+     },
+     {
+      "changed_at_ms": 1806301800000,
+      "content_changed_at_ms": 1806301800000,
+      "id": "it_26b9dc1c6c835970",
+      "state": "pending",
+      "text": "Cepheus"
+     },
+     {
+      "changed_at_ms": 1806301800000,
+      "content_changed_at_ms": 1806301800000,
+      "id": "it_3cebe8afae55bf1b",
+      "state": "pending",
+      "text": "Lynx"
+     },
+     {
+      "changed_at_ms": 1806301800000,
+      "content_changed_at_ms": 1806301800000,
+      "id": "it_6dedfd1e73cbcbdb",
+      "state": "pending",
+      "text": "Cancer"
+     },
+     {
+      "changed_at_ms": 1806301800000,
+      "content_changed_at_ms": 1806301800000,
+      "id": "it_c96b5a634f2300ed",
+      "state": "pending",
+      "text": "Columba"
+     },
+     {
+      "changed_at_ms": 1806301800000,
+      "content_changed_at_ms": 1806301800000,
+      "id": "it_1666d8e382842b14",
+      "state": "pending",
+      "text": "Puppis"
+     },
+     {
+      "changed_at_ms": 1806301800000,
+      "content_changed_at_ms": 1806301800000,
+      "id": "it_e6e45c6042a446ec",
+      "state": "pending",
+      "text": "Fornax"
+     },
+     {
+      "changed_at_ms": 1806301800000,
+      "content_changed_at_ms": 1806301800000,
+      "id": "it_bd34d81e5aa17909",
+      "state": "pending",
+      "text": "Triangulum"
+     },
+     {
+      "changed_at_ms": 1806301800000,
+      "content_changed_at_ms": 1806301800000,
+      "id": "it_113a2f08b82dbf4f",
+      "state": "pending",
+      "text": "Aries"
+     },
+     {
+      "changed_at_ms": 1806301800000,
+      "content_changed_at_ms": 1806301800000,
+      "id": "it_8bd28251724d1ed8",
+      "state": "pending",
+      "text": "Camelopardalis"
+     }
+    ],
+    "status": "In progress",
+    "title": "Winter sky",
+    "updated_at_ms": 1806301800000
+   },
+   {
+    "id": "ln_9fd0b8af9a781c17",
+    "items": [
+     {
+      "changed_at_ms": 1806301800000,
+      "content_changed_at_ms": 1806301800000,
+      "id": "it_fc7d45ae17800332",
+      "state": "done",
+      "text": "Sirius"
+     },
+     {
+      "changed_at_ms": 1806301800000,
+      "content_changed_at_ms": 1806301800000,
+      "id": "it_2f6173c4bc622326",
+      "state": "done",
+      "text": "Rigel"
+     },
+     {
+      "changed_at_ms": 1806301800000,
+      "content_changed_at_ms": 1806301800000,
+      "id": "it_b4770d7997d8c497",
+      "state": "done",
+      "text": "Capella"
+     },
+     {
+      "changed_at_ms": 1806301800000,
+      "content_changed_at_ms": 1806301800000,
+      "id": "it_74b04b5b08f4771b",
+      "state": "pending",
+      "text": "Aldebaran"
+     },
+     {
+      "changed_at_ms": 1806301800000,
+      "content_changed_at_ms": 1806301800000,
+      "id": "it_4f917203172995d2",
+      "state": "pending",
+      "text": "Castor"
+     }
+    ],
+    "status": "In progress",
+    "title": "Names of the stars",
+    "updated_at_ms": 1806301800000
+   }
+  ],
+  "servedBlocks": 1,
+  "servedSeq": 4,
+  "totalBlocks": 1,
+  "version": "bv2-2071a3477ef772d949d6cf118e7991a5",
+  "vocabulary": "board-wire-v1"
+ }
+}

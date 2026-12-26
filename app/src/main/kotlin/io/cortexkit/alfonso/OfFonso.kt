@@ -1,0 +1,220 @@
+package io.cortexkit.alfonso
+
+import androidx.activity.compose.LocalActivity
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.cortexkit.alfonso.bridge.Bytes
+import io.cortexkit.alfonso.bridge.Core
+import io.cortexkit.alfonso.bridge.FonsoId
+import io.cortexkit.alfonso.bridge.Kind
+import io.cortexkit.alfonso.bridge.OnFeature
+import io.cortexkit.alfonso.bridge.automations.Filter
+import io.cortexkit.alfonso.bridge.automations.View
+import io.cortexkit.alfonso.bridge.automations.Which
+import io.cortexkit.alfonso.bridge.features.ContextView
+import io.cortexkit.alfonso.bridge.features.Input
+import io.cortexkit.alfonso.bridge.features.OnJourney
+import io.cortexkit.alfonso.bridge.features.OnSetup
+import io.cortexkit.alfonso.bridge.features.OnShells
+import io.cortexkit.alfonso.bridge.features.Open
+import io.cortexkit.alfonso.bridge.features.OpenContext
+import io.cortexkit.alfonso.bridge.features.OpenHiring
+import io.cortexkit.alfonso.bridge.features.OpenJourney
+import io.cortexkit.alfonso.bridge.features.OpenMakeup
+import io.cortexkit.alfonso.bridge.features.OpenMakeupPreview
+import io.cortexkit.alfonso.bridge.features.OpenSetup
+import io.cortexkit.alfonso.bridge.features.OpenShells
+import io.cortexkit.alfonso.bridge.features.Whole
+import io.cortexkit.alfonso.bridge.makeup.PreviewTab
+import io.cortexkit.alfonso.bridge.makeup.Tab
+import io.cortexkit.alfonso.bridge.setup.Place
+import io.cortexkit.alfonso.bridge.setup.Zone
+import io.cortexkit.alfonso.bridge.setup.ZoneChange
+import io.cortexkit.alfonso.bridge.shells.Copied
+import io.cortexkit.alfonso.fonso.BehindChatScreen
+import io.cortexkit.alfonso.fonso.DetailsScreen
+import io.cortexkit.alfonso.fonso.MakeupScreen
+import io.cortexkit.alfonso.fonso.PersonaScreen
+import io.cortexkit.alfonso.fonso.ToBehind
+import io.cortexkit.alfonso.fonso.ToDetails
+import io.cortexkit.alfonso.fonso.ToMakeup
+import io.cortexkit.alfonso.fonso.shown
+import io.cortexkit.alfonso.home.InFrame
+import io.cortexkit.alfonso.navigation.Destination
+import io.cortexkit.alfonso.navigation.Navigator
+import io.cortexkit.alfonso.ui.Said
+import io.cortexkit.alfonso.ui.Seen
+import io.cortexkit.alfonso.ui.clock
+import io.cortexkit.alfonso.ui.say
+import io.cortexkit.alfonso.words.R
+import java.time.Instant
+import java.time.ZoneId
+import java.time.temporal.ChronoUnit
+
+// What stands behind a Fonso: its details beside the board, the page behind its chat, and what it's made of.
+
+// ---- The page behind the chat ----
+
+private fun setupOf(page: Destination.Behind) = Needs.OfFeature("setup of ${page.fonso.text}", Open.Setup(OpenSetup(page.fonso, page.place, zoneNow())))
+private fun journeyOf(fonso: FonsoId) = Needs.OfFeature("move of ${fonso.text}", Open.Journey(OpenJourney(fonso)))
+private fun contextOf(fonso: FonsoId) = Needs.OfFeature("context of ${fonso.text}", Open.Context(OpenContext(fonso, ContextView.Tab)))
+
+/** Only the numbers in the row that leads to what the Fonso is made of. */
+private fun numbersOf(fonso: FonsoId) = Needs.OfFeature("numbers of ${fonso.text}", Open.Makeup(OpenMakeup(fonso, null, null)))
+
+/** All of it for each tab, so that nothing is read anew when one turns into another. Only the feature of the tab in front is on top. */
+internal fun behindChatOf(page: Destination.Behind): List<Needs> {
+    val (setup, context) = setupOf(page) to contextOf(page.fonso)
+    return listOf(numbersOf(page.fonso), journeyOf(page.fonso)) + if (page.place == Place.Context) listOf(setup, context) else listOf(context, setup)
+}
+
+@Composable
+internal fun BehindChatOf(
+    page: Destination.Behind, isTop: Boolean, core: Core, navigator: Navigator, open: OpenPages,
+) = AtFeature(core, open, setupOf(page), core.pages.setup) { setup, tells ->
+    AtFeature(core, open, numbersOf(page.fonso), core.pages.makeup) { madeOf, _ ->
+        AtFeature(core, open, contextOf(page.fonso), core.pages.context) { context, tellsContext ->
+            AtFeature(core, open, journeyOf(page.fonso), core.pages.journey) { journey, tellsJourney ->
+                SaysInFront(isTop && page.place == Place.Setup, journey?.number) { tellsJourney(Input.Journey(OnJourney.InFront(it))) }
+                val home by core.pages.home.collectAsStateWithLifecycle()
+                val computer = home?.rows?.find { it.fonso == page.fonso }?.on
+                val clock = clock()
+                val zone = remember(clock) { zoneNow() }
+                // Told again when the person has come to another time zone. Also when the core has begun anew, which shows in the page's number: it was
+                // opened with the zone of the first time then.
+                LaunchedEffect(zone, setup?.number) { tells(Input.Setup(OnSetup.Zone(zone))) }
+                BehindChatScreen(
+                    // The tab turns at once, and the core's page follows.
+                    remember(setup, page.place) { setup?.page?.copy(place = page.place) }, madeOf?.page?.summary, context?.page, journey?.page,
+                    does = {
+                        if (it is OnSetup.Turn) navigator.turnsInto(page.copy(place = it.place))
+                        tells(Input.Setup(it))
+                    },
+                    doesContext = { tellsContext(Input.Context(it)) },
+                    doesJourney = { tellsJourney(Input.Journey(it)) },
+                    goes = {
+                        when (it) {
+                            ToBehind.Back -> navigator.back()
+                            is ToBehind.Fonso -> navigator.open(Destination.Behind(it.fonso, Place.Team))
+                            is ToBehind.Project -> navigator.open(Destination.Project(it.computer, it.project))
+                            ToBehind.MadeOf -> navigator.open(Destination.MadeOf(page.fonso, Tab.Tools))
+                            ToBehind.Hire -> navigator.open(Destination.Hiring(OpenHiring.Places(page.fonso)))
+                            ToBehind.AddComputer -> navigator.open(Destination.AddComputer)
+                        }
+                    },
+                    computer = computer,
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Tells a feature that shares its page with others whether its tab is seen. Also when another page has come over it, because Compose forgets
+ * this one then.
+ *
+ * @param number that of the feature's page. A new core begins with a new one, and takes the tab for the one in front.
+ */
+@Composable
+private fun SaysInFront(isInFront: Boolean, number: Any?, says: (Boolean) -> Unit) {
+    val newest by rememberUpdatedState(says)
+    LaunchedEffect(number, isInFront) { newest(isInFront) }
+    DisposableEffect(Unit) { onDispose { newest(false) } }
+}
+
+/** The phone's time zone, with its changes in the next two days. */
+internal fun zoneNow(): Zone {
+    val now = Instant.now()
+    val rules = ZoneId.systemDefault().rules
+    val end = now.plus(2, ChronoUnit.DAYS)
+    val changes = generateSequence(rules.nextTransition(now)) { rules.nextTransition(it.instant) }.takeWhile { it.instant <= end }
+    return Zone(rules.getOffset(now).totalSeconds * 1_000L, changes.map { ZoneChange(it.instant.toEpochMilli(), it.offsetAfter.totalSeconds * 1_000L) }.toList())
+}
+
+// ---- What it's made of ----
+
+/** @param draft what the person had changed and not saved when Android ended the app, see [forms]. */
+internal fun madeOf(page: Destination.MadeOf, draft: Bytes? = null) =
+    Needs.OfFeature("${page.name}, ${page.visit}", Open.Makeup(OpenMakeup(page.fonso, page.tab, draft)))
+
+@Composable
+internal fun MadeOf(page: Destination.MadeOf, core: Core, navigator: Navigator, open: OpenPages, says: AndroidSays) =
+    AtFeature(core, open, madeOf(page), core.pages.makeup) { made, tells ->
+        // Without a finger there's nothing to sign with, and the core says so on the sheet.
+        val means = says.means
+        MakeupScreen(made?.page, means, { tells(Input.Makeup(it)) }) {
+            when (it) {
+                ToMakeup.Back -> navigator.back()
+                is ToMakeup.OpenThere -> navigator.turnsInto(page.copy(visit = page.visit + 1))
+                // One flow is a sheet over the list of them, and only that page opens it. So this leads to all flows of this Fonso.
+                is ToMakeup.Flow -> navigator.open(Destination.Flows(View.Groups("", Filter(Which.All, page.fonso))))
+            }
+        }
+    }
+
+internal fun personaOf(page: Destination.Persona) = Needs.OfFeature(page, Open.MakeupPreview(OpenMakeupPreview(page.computer, page.persona, PreviewTab.Tools)))
+
+@Composable
+internal fun PersonaOf(page: Destination.Persona, core: Core, navigator: Navigator, open: OpenPages) =
+    AtFeature(core, open, personaOf(page), core.pages.makeupPreview) { made, tells -> PersonaScreen(made?.page, { tells(Input.MakeupPreview(it)) }) { navigator.back() } }
+
+// ---- The details beside the board ----
+
+internal fun shellsOf(fonso: FonsoId) = Needs.OfFeature("shells of ${fonso.text}", Open.Shells(OpenShells(fonso)))
+
+@Composable
+internal fun DetailsOf(frame: InFrame, core: Core, navigator: Navigator, open: OpenPages) {
+    val fonso = frame.fonso
+    val home by core.pages.home.collectAsStateWithLifecycle()
+    val newest by core.pages.details.collectAsStateWithLifecycle()
+    val row = remember(home, fonso) { home?.rows?.find { it.fonso == fonso } }
+    Seen(newest) { seen ->
+        AtFeature(core, open, shellsOf(fonso), core.pages.shells) { shells, tells ->
+            var isInFront by remember { mutableStateOf(false) }
+            // The core takes the tab with the commands for the one in front until it hears otherwise, and reads them all the time then.
+            LaunchedEffect(shells?.number, isInFront) { tells(Input.Shells(OnShells.InFront(isInFront))) }
+            val chats = (LocalContext.current.applicationContext as AlfonsoApplication).screens.chats
+            val command = chats.wantsCommand?.takeIf { it.first == fonso }?.second
+            LaunchedEffect(shells?.number, command) {
+                if (command != null && shells != null) {
+                    tells(Input.Shells(OnShells.Open(command)))
+                    chats.hasShownCommand()
+                }
+            }
+            Copies(shells?.page?.taken?.nth, (shells?.page?.taken?.what as? Whole.Copied)?.copied)
+            DetailsScreen(
+                fonso, row?.name, remember(newest, fonso) { newest?.shown()?.takeIf { it.of == fonso } }, shells?.page, frame.room, frame.head,
+                does = { core.command(Kind.OnDetails(fonso, it), seen = seen()) },
+                doesShells = { tells(Input.Shells(it)) },
+                goes = {
+                    when (it) {
+                        is ToDetails.Question -> navigator.open(Destination.Question(it.question, null))
+                        is ToDetails.Approval -> navigator.open(Destination.Approval(it.approval.computer, it.approval.id))
+                        is ToDetails.Waiting -> core.command(Kind.Feature(OnFeature.Waits(it.waits)))
+                        // What was said during a work is a chat that can only be read. Its button comes with that page.
+                        is ToDetails.Read -> Unit
+                        is ToDetails.Run -> row?.on?.let { computer -> navigator.open(Destination.Run(computer, it.run, fonso)) }
+                    }
+                },
+                opensShells = { isInFront = it }, canShowRun = row?.on != null, computer = row?.on, wantsShells = command != null,
+            )
+        }
+    }
+}
+
+/** Puts a command's output into the clipboard, once for each tap on "Copy". An output that is too large isn't put there, and the page says so. */
+@Composable
+private fun Copies(nth: Long?, copied: Copied?) {
+    val activity = LocalActivity.current
+    var isSaid by remember { mutableStateOf(false) }
+    LaunchedEffect(nth) { if (activity != null && copied is Copied.Text) isSaid = activity.copies(copied.text) }
+    if (isSaid) Said(say(R.string.copied)) { isSaid = false }
+}

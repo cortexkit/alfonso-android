@@ -1,0 +1,16 @@
+sheet “Update this flow?”  0,64 360x756
+heading “Update this flow?”  22,90 316x42.3
+    22,90 316x42.3 Update this flow?
+text “Verified first-party version, @cortexkit/flow-board-tidy, Tidy the board, CortexKit · 4.8.0 → 5.0.0”  22,140.3 316x181
+    54,140.3 181x37 Tidy the board
+    74,177.3 264x69.3 in 2 lines CortexKit · 4.8.0 → 5.0.0
+    54,246.7 284x74.7 in 2 lines @cortexkit/flow-board-tidy
+text “New access. Posting to a room needs your approval for each Fonso.”  30,345.3 300x112
+    30,345.3 300x112 in 3 lines New access. Posting to a room needs your approval for each Fonso.
+text “Can read, Board, waits and unfinished work. No private text.”  16,481.3 328x146.7
+    64,492.3 102.7x37.3 Can read
+    64,529.7 264x112 in 3 lines Board, waits and unfinished work. No private text.
+button “Update with your fingerprint”  16,628 328x86
+    64,634 235x74 in 2 lines Update with your fingerprint
+button “Cancel”  16,724 328x52
+    137,731.7 86x37 Cancel

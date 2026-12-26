@@ -1,0 +1,21 @@
+sheet “Your notes · 1:20 PM”  0,64 360x756
+button “Close”  16,92 73.7x44
+    34,104 37.7x20 Close
+heading “Your notes · 1:20 PM”  102.7,101.3 179x25
+    102.7,101.3 179x25 Your notes · 1:20 PM
+one of several “As it was”, not chosen  16,159 81.7x34
+    29,166.3 55.7x19.3 As it was
+one of several “Changes since”, chosen  104.7,159 117.7x34
+    117.7,166.3 91.7x19.3 Changes since
+text “Line 5, ## Two ways round”  0,208 360x23
+text “Line 6”  0,231 360x23
+text “Line 7, - The lower quay path runs beside the water.”  0,254 360x42
+text “Removed line 8, - The upper path follows the cliff garden above the harbour.”  0,296 360x42
+text “New line 8, - The upper path has no steps. It follows the cliff garden above the harbour.”  0,338 360x61
+text “Line 9”  0,399 360x23
+text “Line 10, ## Ramp and rail”  0,422 360x23
+text “14 unchanged lines”  59,453 110.7x18
+    59,453 110.7x18 14 unchanged lines
+text “Line 25, ## Tickets”  0,479 360x23
+text “Removed line 26, Bicycles must be walked through the boatyard arch.”  0,502 360x42
+text “New line 26, Entry is free. No tickets are needed.”  0,544 360x23

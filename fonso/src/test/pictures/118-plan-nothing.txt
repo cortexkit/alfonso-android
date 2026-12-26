@@ -1,0 +1,5 @@
+sheet “Juniper’s next plan”  0,690 360x130
+heading “Juniper’s next plan”  22,716 160x25
+    22,716 160x25 Juniper’s next plan
+text “No plan change is waiting.”  22,748 175x22
+    22,748 175x22 No plan change is waiting.

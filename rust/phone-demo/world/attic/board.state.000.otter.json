@@ -1,0 +1,39 @@
+{
+ "result": {
+  "agentId": "agent_9cb96c50cf1645da",
+  "blocks": [
+   {
+    "blockId": "status.main",
+    "digest": {
+     "title": "השלום מגיע עם הזרם"
+    },
+    "kind": "status",
+    "lane": "status",
+    "props": {
+     "text": "השלום מגיע עם הזרם"
+    },
+    "rev": 2,
+    "updatedAtMs": 1806305400000
+   }
+  ],
+  "health": {
+   "kind": "health",
+   "props": {
+    "rung2Counters": {
+     "turnFinalQuestionsWithoutAsk": 1
+    },
+    "rung3Counters": {
+     "nudges": 0,
+     "staleChipShown": false
+    },
+    "statusTruncations": 0
+   }
+  },
+  "laneBlocks": [],
+  "servedBlocks": 1,
+  "servedSeq": 4,
+  "totalBlocks": 1,
+  "version": "bv2-740248334fc40fd7e3d6973134892757",
+  "vocabulary": "board-wire-v1"
+ }
+}

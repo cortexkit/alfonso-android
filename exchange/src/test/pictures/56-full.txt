@@ -1,0 +1,34 @@
+sheet “Send to”  0,64 360x756
+button “Cancel”  14,96 44x44
+button “Send”, The phone’s storage is full, so nothing was sent. Free some space., can't be pressed  278,96 70x44
+    296,108 34x20 Send
+heading “Send to”  150.7,108 58.7x19.7
+    150.7,108 58.7x19.7 Send to
+text “1 photo, The phone’s storage is full, so nothing was sent. Free some space.”  82,152 149x97
+    82,164 49x19 1 photo
+    82,183 149x54 in 3 lines The phone’s storage is full, so nothing was sent. Free some space.
+button “Try again, 1 photo, Try again”  243,183.3 85x34
+    256,192.3 59x16.3 Try again
+field “Add a note, Photos can be shared to Fonsos. Rooms accept text only., ”  16,261 328x90
+    16,261 113.3x21 
+    30,273.7 76.7x23 Add a note
+    22,315 316x36 in 2 lines Photos can be shared to Fonsos. Rooms accept text only.
+field “Search, ”  16,363 328x48
+    16,363 113.3x21 
+    60,375.7 49x23 Search
+heading “Fonsos, FONSOS”  22,437 57.7x18
+    22,437 57.7x18 FONSOS
+box “Juniper, home-pc”, off  16,463 328x63
+    82,475 55x21 Juniper
+    82,496 50.3x18 home-pc
+box “Moss, studio”, off  16,538 328x63
+    82,550 39.7x21 Moss
+    82,571 36x18 studio
+box “Wren, home-pc”, off  16,613 328x63
+    82,625 37.7x21 Wren
+    82,646 50.3x18 home-pc
+heading “Rooms, ROOMS”  22,704 52.3x18
+    22,704 52.3x18 ROOMS
+box “Harbour walk, Channel · home-pc”, off, Photos can be shared to Fonsos. Rooms accept text only., can't be pressed  16,730 328x56
+    82,742 96.3x21 Harbour walk
+    82,763 107.3x18 Channel · home-pc

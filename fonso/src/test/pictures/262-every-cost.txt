@@ -1,0 +1,27 @@
+sheet “Move Juniper to another computer”  0,64 360x756
+heading “Move Juniper to another computer”  22,90 295.7x25
+    22,90 295.7x25 Move Juniper to another computer
+one of several “A computer with no name, Can take it”, chosen  16,131 328x63
+    64,143 184.7x21 A computer with no name
+    64,164 61.7x18 Can take it
+one of several “home-pc, Can’t read its Chat Views data yet”, not chosen, Can’t read its Chat Views data yet, can't be pressed  16,194 328x63
+    64,206 64.3x21 home-pc
+    64,227 193x18 Can’t read its Chat Views data yet
+one of several “attic, Doesn’t run Chat Bots”, not chosen, Doesn’t run Chat Bots, can't be pressed  16,257 328x63
+    64,269 32x21 attic
+    64,290 125.7x18 Doesn’t run Chat Bots
+one of several “cellar, Can’t take it yet”, not chosen, Can’t take it yet, can't be pressed  16,320 328x63
+    64,332 40.3x21 cellar
+    64,353 88.7x18 Can’t take it yet
+text “Juniper stops on studio and carries on on another computer. Its chats, memory, notes and settings move with it. It moves only while it’s idle.”  22,395 316x60
+    22,395 316x60 in 3 lines Juniper stops on studio and carries on on another computer. Its chats, memory, notes and settings move with it. It moves only while it’s idle.
+text “Another computer isn’t connected. Until it is, Juniper can’t answer. You can stop the move at any time.”  22,464 316x60
+    22,464 316x60 in 3 lines Another computer isn’t connected. Until it is, Juniper can’t answer. You can stop the move at any time.
+text “CortexKit on another computer is too old for this app. After the move you can’t reach Juniper from here until it’s updated there.”  22,533 316x60
+    22,533 316x60 in 3 lines CortexKit on another computer is too old for this app. After the move you can’t reach Juniper from here until it’s updated there.
+text “Another computer doesn’t run Chat Bots and Spending Tracker. What those services keep for Juniper waits there until they do.”  22,602 316x60
+    22,602 316x60 in 3 lines Another computer doesn’t run Chat Bots and Spending Tracker. What those services keep for Juniper waits there until they do.
+button “Scroll down to move”  16,662 328x52
+    107,677.7 146x21 Scroll down to move
+button “Cancel”  16,724 328x52
+    155.3,739.7 49.3x21 Cancel

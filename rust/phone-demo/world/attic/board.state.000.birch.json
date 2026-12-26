@@ -1,0 +1,39 @@
+{
+ "result": {
+  "agentId": "agent_73696864bb9cfaaa",
+  "blocks": [
+   {
+    "blockId": "status.main",
+    "digest": {
+     "title": "Three stations have a new name."
+    },
+    "kind": "status",
+    "lane": "status",
+    "props": {
+     "text": "Three stations have a new name."
+    },
+    "rev": 2,
+    "updatedAtMs": 1806305400000
+   }
+  ],
+  "health": {
+   "kind": "health",
+   "props": {
+    "rung2Counters": {
+     "turnFinalQuestionsWithoutAsk": 1
+    },
+    "rung3Counters": {
+     "nudges": 0,
+     "staleChipShown": false
+    },
+    "statusTruncations": 0
+   }
+  },
+  "laneBlocks": [],
+  "servedBlocks": 1,
+  "servedSeq": 4,
+  "totalBlocks": 1,
+  "version": "bv2-12d91b0839dd7593c9aebe1c77b294aa",
+  "vocabulary": "board-wire-v1"
+ }
+}

@@ -1,0 +1,24 @@
+# Recorded requests and answers
+
+Every folder here is an unchanged copy of the folder `test-vectors/` of its repository, with its own README and its own list of
+checksums. The services have made them with their real handlers. All names, addresses and ids in them are invented there.
+
+| Folder | Repository | Commit | What is in it |
+|---|---|---|---|
+| `agent-configuration-v1` | `prefrontal` | `14ade0ec1313e0e1ea1044bdd6f34563c0ecef2a` | tools and flows of a Fonso, changing them, and every refusal |
+| `agent-configuration-skills-v1` | `prefrontal` | the same | the list of the skills, choices, and a list that changes meanwhile |
+| `worker-roles-v1` | `prefrontal` | the same | whose roles the workers have |
+| `plugin-access-v1` | `plexus` | `c45c38d47616f29f86ddeb17ca5147dd5c5c9c80` | which plugins a Fonso may use, and turning one on |
+| `shared-permissions-writing-v1` | `plexus`, there in `crates/plexus-module/tests/fixtures` | `ad8715dc58325ca7f210df974c1af09fc1f11679`, **before its tag** | a plugin that is turned on for all computers of a person |
+| `ability-access-v1` | `cerebellum` | `d7868ecf52576040630a31986fdea19b7f50ea9f` | abilities, what each may reach, and every refusal |
+| `ability-access-grant-items-v1` | `cerebellum` | the same | several abilities in one request |
+| `project-pack-v1` | `entorhinal` | `7d7a41504c8e017d854b5210feebddafd9cfe09b` | the memory pack of a project |
+| `memory-pack-v1` | `entorhinal` | the same | the same in an older form |
+
+`SHA256SUMS` has the checksums of all files in the folders: `shasum -a 256 -c SHA256SUMS`. When a service records new answers, copy
+its folder anew, make the sums anew and change the commit here. Don't edit a file to make a test pass.
+
+`tests/behaviour/pages.txt` has what the page makes of each answer to a question. What a save makes of the answers to changes stands
+in `tests/behaviour/answers.rs`.
+
+No answer of `session_data.read` with the section `meta` is recorded. The one in the tests is made up and says so.

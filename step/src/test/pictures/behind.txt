@@ -1,0 +1,29 @@
+sheet “Check the page size”  0,64 360x756
+button “Close”  18,92 44x44
+heading “Check the page size”  77,101.3 171.7x25
+    77,101.3 171.7x25 Check the page size
+text “2:05 PM · Still running in the background · 1 m 00 s”  22,146 293.7x18
+    22,146 293.7x18 2:05 PM · Still running in the background · 1 m 00 s
+text “pdfinfo -box handout.pdf”  16,189 328x41
+text “In ~/harbour-walk”  24,242 103.3x18
+    24,242 103.3x18 In ~/harbour-walk
+heading “Output, OUTPUT”  22,290 56x18
+    22,290 56x18 OUTPUT
+text “7 lines so far”  265.7,290 72.3x18
+    265.7,290 72.3x18 7 lines so far
+text “Earlier output is shown when the command has ended.”  24,316 312x36
+    24,316 312x36 in 2 lines Earlier output is shown when the command has ended.
+text “Reading 14 pages”  16,366 328x30
+text “Output withheld”  30,398 91.3x18
+    30,398 91.3x18 Output withheld
+text “Page 2 is fine”  16,418 328x19
+text “4 KB are missing here.”  30,439 129x18
+    30,439 129x18 4 KB are missing here.
+text “One very long line of which the end, 81 KB more in this line”  16,459 328x19
+text “Done”  16,497 328x30
+button “Copy”  259.7,546 84.3x34
+    298.7,555 32.3x16.3 Copy
+button “Previous call”  16,740 44x44
+text “12 of 14”  70,753 220x18
+    70,753 220x18 12 of 14
+button “Next call”  300,740 44x44

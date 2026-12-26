@@ -1,0 +1,6 @@
+text “Wakes them outside quiet hours.”, is said when it changes  57,486 181x36
+    57,486 181x36 in 2 lines Wakes them outside quiet hours.
+switch “Urgent”, off  251,480 46x27
+field “Message harbour-walk, @Moss can you check the lamp?”  10,541 258x43
+    10,541 232.7x23 @Moss can you check the lamp?
+button “Send message”  268,540 42x44

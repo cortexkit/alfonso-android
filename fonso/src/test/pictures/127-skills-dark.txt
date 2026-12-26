@@ -1,0 +1,78 @@
+button “Back”  14,38 44x44
+heading “What Juniper is made of”  86.3,50 187x19.7
+    86.3,50 187x19.7 What Juniper is made of
+text “SWE head persona”  22,88 316x20
+    22,88 316x20 SWE head persona
+tab “Tools”, not chosen  16,124 68.7x36
+    33.3,134 34.3x16.3 Tools
+tab “Flows”, not chosen  84.7,124 71.3x36
+    102,134 37x16.3 Flows
+tab “Skills”, chosen  156,124 68.7x36
+    173.3,134 34.3x16.3 Skills
+tab “Workers”, not chosen  224.7,124 86.7x36
+    242,134 52.3x16.3 Workers
+tab “Plugins”, not chosen  311.3,124 32.7x36
+    328.7,134 47.7x16.3 Plugins
+heading “Skills, SKILLS, 4”  22,186 61x18
+    22,186 47.7x18 SKILLS
+    75.7,186 7.3x16 4
+text “Off hides a skill.”  22,212 92x18
+    22,212 92x18 Off hides a skill.
+text “Search lets Juniper find it when needed.”  22,230 232x18
+    22,230 232x18 Search lets Juniper find it when needed.
+text “Pinned also puts a shortcut in the prompt.”  22,248 243x18
+    22,248 243x18 Pinned also puts a shortcut in the prompt.
+text “Release notes”  32,286 102x21
+    32,286 102x21 Release notes
+text “Shared folder”  32,307 77.3x18
+    32,307 77.3x18 Shared folder
+text “Required by “SWE head””  32,325 139x18
+    32,325 139x18 Required by “SWE head”
+one of several “Off”, not chosen, can't be pressed  32,352 87.3x34
+    66,361 19.7x16.3 Off
+one of several “Search”, not chosen, can't be pressed  119.3,352 87.3x34
+    141,361 44.3x16.3 Search
+one of several “Pinned”, chosen, can't be pressed  206.7,352 87.3x34
+    228.3,361 44.3x16.3 Pinned
+text “Print layouts”  32,414 91.7x21
+    32,414 91.7x21 Print layouts
+text “Project folder”  32,435 78x18
+    32,435 78x18 Project folder
+text “Waiting to add the shortcut to the prompt.”  32,453 242x18
+    32,453 242x18 Waiting to add the shortcut to the prompt.
+text “Not saved yet”  32,471 79.3x18
+    32,471 79.3x18 Not saved yet
+one of several “Off”, not chosen  32,498 81.3x34
+    63,507 19.7x16.3 Off
+one of several “Search”, not chosen  113.3,498 81.3x34
+    132,507 44.3x16.3 Search
+one of several “Pinned”, chosen  194.7,498 81.3x34
+    213.3,507 44.3x16.3 Pinned
+button “Reset “Print layouts” to Search”  282,493 44x44
+text “Plain language”  32,560 107x21
+    32,560 107x21 Plain language
+text “Package”  32,581 50x18
+    32,581 50x18 Package
+one of several “Off”, not chosen  32,608 98.7x34
+    71.7,617 19.7x16.3 Off
+one of several “Search”, chosen  130.7,608 98.7x34
+    158,617 44.3x16.3 Search
+one of several “Pinned”, not chosen  229.3,608 98.7x34
+    256.7,617 44.3x16.3 Pinned
+text “Review a translation”  32,670 146x21
+    32,670 146x21 Review a translation
+text “Project folder”  32,691 78x18
+    32,691 78x18 Project folder
+one of several “Off”, chosen  32,718 81.3x16
+    63,727 19.7x16.3 Off
+one of several “Search”, not chosen  113.3,718 81.3x16
+    132,727 44.3x16.3 Search
+one of several “Pinned”, not chosen  194.7,718 81.3x16
+    213.3,727 44.3x16.3 Pinned
+button “Reset “Review a translation” to Search”  282,713 44x21
+text “1 change”  22,749.3 65.7x21
+    22,749.3 65.7x21 1 change
+button “Cancel”  184.3,738 81.7x44
+    202.3,750 45.7x20 Cancel
+button “Save”  275,738 69x44
+    293,750 33x20 Save

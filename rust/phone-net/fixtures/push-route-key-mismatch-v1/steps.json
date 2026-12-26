@@ -1,0 +1,67 @@
+{
+  "enrolled_push_seal_pubkey_hex": "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
+  "steps": [
+    {
+      "name": "another_key_than_the_enrolled_one",
+      "request": {
+        "method": "POST",
+        "path": "/v1/push/route",
+        "body": {
+          "environment": "fcm",
+          "platform_token": "cSyntheticInstallation-ID_01",
+          "seal_key_fingerprint": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e"
+        }
+      },
+      "status": 409,
+      "reply": {
+        "error": "key_mismatch"
+      }
+    },
+    {
+      "name": "the_enrolled_key_while_delivery_is_off",
+      "request": {
+        "method": "POST",
+        "path": "/v1/push/route",
+        "body": {
+          "environment": "fcm",
+          "platform_token": "cSyntheticInstallation-ID_01",
+          "seal_key_fingerprint": "56d2617ec4deb8c5b71b3549b853c844"
+        }
+      },
+      "status": 409,
+      "reply": {
+        "error": "key_mismatch"
+      }
+    },
+    {
+      "name": "delete",
+      "request": {
+        "method": "DELETE",
+        "path": "/v1/push/route",
+        "body": {
+          "environment": "fcm"
+        }
+      },
+      "status": 200,
+      "reply": {
+        "ok": true
+      }
+    },
+    {
+      "name": "the_enrolled_key_after_delete",
+      "request": {
+        "method": "POST",
+        "path": "/v1/push/route",
+        "body": {
+          "environment": "fcm",
+          "platform_token": "cSyntheticInstallation-ID_01",
+          "seal_key_fingerprint": "56d2617ec4deb8c5b71b3549b853c844"
+        }
+      },
+      "status": 200,
+      "reply": {
+        "ok": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+sheet “Juniper”  10,550.7 340x235.3
+button “Dismiss”  24,560.7 48x48
+button “Claude Opus 5.6  high”  81,560.7 177.3x48
+    81,574.3 153.3x21 Claude Opus 5.6  high
+button “New plan, Waiting”  24,618.3 312x48
+    54,632 62x21 New plan
+    261,632.3 47x20 Waiting
+button “124k, of 200k usable tokens, 62%”  24,667 312x65
+    24,673 43x25 124k
+    73,678.7 128.3x18 of 200k usable tokens
+    309.7,676.3 26.3x18 62%
+text “A message can carry 8 files. Remove one to add another.”  24,732 312x40
+    24,732 312x40 in 2 lines A message can carry 8 files. Remove one to add another.

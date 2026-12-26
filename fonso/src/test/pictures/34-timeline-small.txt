@@ -1,0 +1,34 @@
+button “Menu”  14,30 44x44
+button “Filter”  262,30 44x44
+text “Juniper”  132.3,42.7 55x19
+    132.3,42.7 55x19 Juniper
+text “Working, Harbour walk · studio”  0,84 320x70
+    104,92 53x19.3 Working
+    89,114.3 123.7x18 Harbour walk · studio
+tab “Work 2”, not chosen  16,160 78.3x36
+    33.3,170 44x16.3 Work 2
+tab “Asks 1”, not chosen  94.3,160 77x36
+    111.7,170 42.7x16.3 Asks 1
+tab “Timeline”, chosen  171.3,160 89.3x36
+    188.7,170 55x16.3 Timeline
+tab “Shells”, not chosen  260.7,160 43.3x36
+    278,170 39x16.3 Shells
+heading “Today, TODAY”  22,218 46.7x18
+    22,218 46.7x18 TODAY
+text “The map is drawn. I’m checking the walking times now., 1:58 PM”  0,244 320x82.3
+    44,255 254x46.3 in 2 lines The map is drawn. I’m checking the walking times now.
+    44,303.3 44.3x18 1:58 PM
+text “Draw the map for the handout, Done · 1:57 PM”  0,326.3 320x56
+    44,337.3 185.3x20 Draw the map for the handout
+    44,359.3 84x18 Done · 1:57 PM
+text “Check the walking times against the tide table, Started · 1:57 PM”  0,382.3 320x76
+    44,393.3 254x40 in 2 lines Check the walking times against the tide table
+    44,435.3 96.3x18 Started · 1:57 PM
+text “The harbour office sent the ferry times., 11:32 AM”  0,458.3 320x96.3
+    44,469.3 254x46.3 in 2 lines The harbour office sent the ferry times.
+    44,517.7 49.7x18 11:32 AM
+heading “Yesterday, YESTERDAY”  22,570.7 80x18
+    22,570.7 80x18 YESTERDAY
+text “Decide about the wider sign, Waits for you · 6:06 PM”  0,596.7 320x43.3
+    44,607.7 172x20 Decide about the wider sign
+    44,629.7 133x18 Waits for you · 6:06 PM

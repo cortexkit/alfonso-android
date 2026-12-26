@@ -1,0 +1,402 @@
+package io.cortexkit.alfonso.keys
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import io.cortexkit.alfonso.bridge.Allowed
+import io.cortexkit.alfonso.bridge.AppPart
+import io.cortexkit.alfonso.bridge.features.OnSecrets
+import io.cortexkit.alfonso.bridge.features.SecretsPage
+import io.cortexkit.alfonso.bridge.secrets.Card
+import io.cortexkit.alfonso.bridge.secrets.CardKey
+import io.cortexkit.alfonso.bridge.secrets.Delete
+import io.cortexkit.alfonso.bridge.secrets.Elsewhere
+import io.cortexkit.alfonso.bridge.secrets.Holder
+import io.cortexkit.alfonso.bridge.secrets.HowFar
+import io.cortexkit.alfonso.bridge.secrets.KeepOffer
+import io.cortexkit.alfonso.bridge.secrets.Kept
+import io.cortexkit.alfonso.bridge.secrets.OnOther
+import io.cortexkit.alfonso.bridge.secrets.Page
+import io.cortexkit.alfonso.bridge.secrets.Row
+import io.cortexkit.alfonso.bridge.secrets.RowState
+import io.cortexkit.alfonso.bridge.secrets.Sheet
+import io.cortexkit.alfonso.bridge.secrets.Shown
+import io.cortexkit.alfonso.bridge.secrets.SshKey
+import io.cortexkit.alfonso.bridge.secrets.StillSaving
+import io.cortexkit.alfonso.bridge.secrets.Used
+import io.cortexkit.alfonso.ui.Action
+import io.cortexkit.alfonso.ui.ActionRow
+import io.cortexkit.alfonso.ui.Badge
+import io.cortexkit.alfonso.ui.Button44
+import io.cortexkit.alfonso.ui.ButtonLook
+import io.cortexkit.alfonso.ui.Card
+import io.cortexkit.alfonso.ui.Empty
+import io.cortexkit.alfonso.ui.End
+import io.cortexkit.alfonso.ui.Fact
+import io.cortexkit.alfonso.ui.InLine
+import io.cortexkit.alfonso.ui.Letters
+import io.cortexkit.alfonso.ui.NoScreenshots
+import io.cortexkit.alfonso.ui.Page
+import io.cortexkit.alfonso.ui.PageScope
+import io.cortexkit.alfonso.ui.Paragraph
+import io.cortexkit.alfonso.ui.Press
+import io.cortexkit.alfonso.ui.Pull
+import io.cortexkit.alfonso.ui.RoundButton
+import io.cortexkit.alfonso.ui.Row
+import io.cortexkit.alfonso.ui.RowsCard
+import io.cortexkit.alfonso.ui.SearchField
+import io.cortexkit.alfonso.ui.Sign
+import io.cortexkit.alfonso.ui.SmallButton
+import io.cortexkit.alfonso.ui.Start
+import io.cortexkit.alfonso.ui.Tone
+import io.cortexkit.alfonso.ui.TwoButtonsInCard
+import io.cortexkit.alfonso.ui.Waiting
+import io.cortexkit.alfonso.ui.Wash
+import io.cortexkit.alfonso.ui.Words
+import io.cortexkit.alfonso.ui.exact
+import io.cortexkit.alfonso.ui.own
+import io.cortexkit.alfonso.ui.plus
+import io.cortexkit.alfonso.ui.say
+import io.cortexkit.alfonso.ui.things.rememberOffers
+import io.cortexkit.alfonso.ui.things.shown
+import io.cortexkit.alfonso.ui.timed
+import io.cortexkit.alfonso.words.Means
+import io.cortexkit.alfonso.words.R
+import io.cortexkit.alfonso.words.SecretWords
+
+@Composable
+internal fun secretWords(page: SecretsPage?): SecretWords {
+    val computers = page?.computers
+    val fonsos = page?.fonsos
+    return remember(computers, fonsos) { SecretWords({ key -> computers?.find { it.first == key }?.second }, { id -> fonsos?.find { it.id == id }?.name }) }
+}
+
+/**
+ * What the Fonsos may use without ever seeing it: keys, logins and passwords for `sudo`, each with who may use it.
+ *
+ * @param page null while the core has said nothing.
+ * @param means how Android checks the person on this phone.
+ */
+@Composable
+fun SecretsScreen(page: SecretsPage?, means: Means, does: (OnSecrets) -> Unit, goes: (ToKeys) -> Unit) {
+    // Not only with the form: whoever gets a picture of this page knows where the keys go and what they're called.
+    NoScreenshots()
+    val list = page?.list
+    val shown = list?.list
+    val words = secretWords(page)
+    val cards = remember(shown) { shown?.let(::cardsOf).orEmpty() }
+    val add = if (list?.canAdd == true) ({ does(OnSecrets.Add) }) else null
+    val pull = list?.let { Pull(say(R.string.quotas_refresh), it.isReading && it.list != null) { does(OnSecrets.Read) } }
+    Page(
+        say(R.string.sign_ins_title), { goes(ToKeys.Back) }, say(R.string.page_back),
+        actions = add?.let { { RoundButton(Sign.Plus, say(R.string.secret_add), it) } }, pull = pull,
+    ) {
+        item("lists") {
+            Column {
+                TwoLists(isSecrets = true, goes)
+                // Below the field for the search there's room already.
+                if (shown?.isEmpty != false) Spacer(Modifier.height(8.dp))
+            }
+        }
+        if (page == null || list == null) return@Page
+        // As long as there's nothing to look through, the field would only stand in the way of why.
+        if (shown?.isEmpty == false) item("search") { SearchField(say(R.string.secrets_search), page.search, { does(OnSecrets.Search(it)) }) }
+        ended(list, words, does)
+        above(list, words)
+        if (shown == null) return@Page
+        for (card in cards.filter { !it.isElsewhere }) secret(card, page, list, words, does, goes)
+        val elsewhere = cards.filter { it.isElsewhere }
+        if (elsewhere.isNotEmpty()) section(say(R.string.secret_only_elsewhere))
+        for (card in elsewhere) secret(card, page, list, words, does, goes)
+        words.unreadable(shown)?.let { note(say(it)) }
+        words.empty(list, shown, page.search)?.let { item("empty") { Empty(say(it), if (page.search.isBlank()) Sign.Key else Sign.Search) } }
+    }
+    page?.sheet?.let { SecretSheet(it, page, means, does) }
+}
+
+/** What has become of something that the person has done, until they have put it away, and what is still on its way. */
+private fun PageScope.ended(list: Page, words: SecretWords, does: (OnSecrets) -> Unit) {
+    for (saving in list.saving) item("saving ${saving.id.text}") { StillOnItsWay(saving, words, does) }
+    for (said in list.said) item("said ${said.id}") {
+        RowsCard { ActionRow(say(words.said(said)), Action.Button(say(R.string.done)) { does(OnSecrets.PutAway(said.id)) }) }
+    }
+}
+
+@Composable
+private fun StillOnItsWay(saving: StillSaving, words: SecretWords, does: (OnSecrets) -> Unit) {
+    val heading = words.saving(saving)
+    if (saving.why == null) return RowsCard { Row(say(heading.title), start = Start.AWheel) }
+    Card(Tone.Brick) {
+        Paragraph(say(heading.title), Letters.Title)
+        heading.text?.let { Paragraph(say(it)) }
+        AgainOrOver({ does(OnSecrets.TryAgain(saving.id)) }, { does(OnSecrets.StartOver(saving.id)) })
+    }
+}
+
+/** The same sealed bytes once more, or everything from the beginning. */
+@Composable
+internal fun AgainOrOver(again: () -> Unit, over: () -> Unit) =
+    TwoButtonsInCard({ Button44(say(R.string.try_again), again, look = ButtonLook.Dark) }, { Button44(say(R.string.secret_start_over), over) })
+
+/** What secrets are, where they are kept, and what isn't known or can't be done. */
+private fun PageScope.above(list: Page, words: SecretWords) {
+    val kept = say(words.kept(list))
+    val asking = words.asking(list)?.let(::say)
+    val silent = words.silent(list)?.let(::say)
+    when (val where = list.kept) {
+        is Kept.At -> {
+            note(kept)
+            asking?.let(::note)
+            silent?.let(::note)
+        }
+        is Kept.NoAgreement -> item("kept") {
+            Wash(kept) {
+                for (line in where.list) Paragraph(say(words.says(line)), tone = Tone.Ink)
+                asking?.let { Paragraph(it) }
+            }
+        }
+        Kept.NotFound -> item("kept") { if (list.asking.isEmpty()) Empty(kept, Sign.Key, silent) else Waiting(kept, asking) }
+        Kept.Nowhere -> item("kept") { Empty(kept, Sign.Key, silent) }
+    }
+    words.noChanges(list)?.let { why -> item("no changes") { Wash(null, Sign.Warning) { Paragraph(say(why), tone = Tone.Ink) } } }
+    words.list(list)?.let { heading ->
+        item("list") {
+            val title = say(heading.title)
+            when {
+                list.list != null -> Wash(title) { heading.text?.let { Paragraph(say(it), tone = Tone.Ink) } }
+                list.isReading || list.trouble == null -> Waiting(title)
+                else -> Empty(title, Sign.Away)
+            }
+        }
+    }
+    words.catchingUp(list)?.let { note(say(it)) }
+}
+
+// ---- One secret ----
+
+/**
+ * A card, cut into its rows: a secret can have any number of permissions, and only those that are seen are made.
+ *
+ * @property card which one it is. Null for what has no card in the core.
+ * @property isElsewhere only other computers have it, so it stands behind the others and can't be deleted here.
+ */
+@Immutable
+private data class Cut(val name: String, val isElsewhere: Boolean, val pieces: List<Piece>, val card: CardKey? = null)
+
+@Immutable
+private sealed interface Piece {
+    /** Unique in the card. */
+    val key: String
+
+    data class Head(val card: Card) : Piece {
+        override val key get() = "head"
+    }
+
+    data class OfSsh(val ssh: SshKey) : Piece {
+        override val key get() = "head"
+    }
+
+    /** @property only the one computer that has it. Null when there are several, each with a heading of its own. */
+    data class OfElsewhere(val secret: Elsewhere, val only: OnOther?) : Piece {
+        override val key get() = "head"
+    }
+
+    /** @property heading the computer on which it and the next ones count stands above it. */
+    data class May(val row: Row, val on: OnOther?, val heading: Heading) : Piece {
+        override val key get() = "may ${row.key.on} ${row.key.id} ${row.key.digest}"
+    }
+
+    /** Nobody may use it, or some permissions can't be shown. */
+    data class Rest(val card: Card?, val unreadable: Long, val on: OnOther?, val heading: Heading) : Piece {
+        override val key get() = "rest ${on?.computer?.key?.text ?: on.hashCode()}"
+    }
+
+    /** Where it's kept, and deleting it. */
+    data class Last(val card: Card) : Piece {
+        override val key get() = "last"
+    }
+}
+
+private enum class Heading { None, Computer, OthersAndComputer }
+
+private fun cardsOf(shown: Shown): List<Cut> =
+    shown.cards.map { card ->
+        val pieces = listOf(Piece.Head(card)) + card.here.map { Piece.May(it, null, Heading.None) } + Piece.Rest(card, card.unreadable, null, Heading.None) +
+            groups(card.others, hasHeading = true, isBelowOwn = true) + Piece.Last(card)
+        Cut("secret ${card.key.vault.text} ${card.key.name} ${card.key.incarnation}", false, pieces, card.key)
+    } + shown.sshKeys.map { key ->
+        Cut("ssh ${key.id}", false, listOf(Piece.OfSsh(key)) + key.rows.map { Piece.May(it, null, Heading.None) } + Piece.Rest(null, key.unreadable, null, Heading.None))
+    } + shown.elsewhere.map { secret ->
+        val only = secret.others.singleOrNull()
+        Cut("elsewhere ${secret.name}", true, listOf(Piece.OfElsewhere(secret, only)) + groups(secret.others, only == null, isBelowOwn = false))
+    }
+
+/** The permissions on other computers. The first row of each computer brings its name along. */
+private fun groups(others: List<OnOther>, hasHeading: Boolean, isBelowOwn: Boolean): List<Piece> = others.flatMapIndexed { at, on ->
+    val heading = if (!hasHeading) Heading.None else if (at == 0 && isBelowOwn) Heading.OthersAndComputer else Heading.Computer
+    val rows = on.rows.mapIndexed { place, row -> Piece.May(row, on, if (place == 0) heading else Heading.None) }
+    if (on.unreadable > 0 || rows.isEmpty()) rows + Piece.Rest(null, on.unreadable, on, if (rows.isEmpty()) heading else Heading.None) else rows
+}
+
+private fun PageScope.secret(cut: Cut, page: SecretsPage, list: Page, words: SecretWords, does: (OnSecrets) -> Unit, goes: (ToKeys) -> Unit) {
+    val shown = list.list ?: return
+    val pieces = cut.pieces.filter { piece ->
+        when (piece) {
+            is Piece.Rest -> piece.unreadable > 0 || piece.card?.let(words::nobody) != null || piece.heading != Heading.None
+            // Why nothing can be changed is said once, at the top of the page or of the card.
+            is Piece.Last -> list.noChanges == null && !piece.card.isSilent
+            is Piece.Head, is Piece.OfSsh, is Piece.OfElsewhere, is Piece.May -> true
+        }
+    }
+    rowsCard(pieces, { "${cut.name} ${it.key}" }) { piece ->
+        when (piece) {
+            is Piece.Head -> Head(piece.card, shown, words)
+            is Piece.OfSsh -> Above {
+                Named(piece.ssh.id, listOf(say(R.string.secret_kind_ssh)))
+                Paragraph(exact(piece.ssh.fingerprint), Letters.Code, Tone.Soft)
+            }
+            is Piece.OfElsewhere -> Above {
+                val only = piece.only
+                Named(piece.secret.name, listOfNotNull(only?.let { say(words.only(it)) }))
+                if (only != null) words.other(only, list).text?.let { Paragraph(say(it), Letters.Small, Tone.Amber) }
+            }
+            is Piece.May -> Column {
+                Group(piece.on, piece.heading, list, cut.card, words)
+                Permission(piece.row, piece.on, page, words, does, goes)
+            }
+            is Piece.Rest -> Column {
+                Group(piece.on, piece.heading, list, cut.card, words)
+                Above {
+                    piece.card?.let(words::nobody)?.let { Paragraph(say(it), Letters.Small) }
+                    words.unreadable(piece.unreadable)?.let { Paragraph(say(it), Letters.Small) }
+                }
+            }
+            is Piece.Last -> LastRow(piece.card, shown, page.sheet is Sheet.Delete, words, does)
+        }
+    }
+}
+
+@Composable
+private fun Above(content: @Composable () -> Unit) = Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 13.dp), Arrangement.spacedBy(2.dp)) { content() }
+
+@Composable
+private fun Named(name: String, badges: List<Words>) = Box(Modifier.semantics(mergeDescendants = true) { heading() }) {
+    InLine {
+        Paragraph(own(name), Letters.Large)
+        for (badge in badges) Badge(badge)
+    }
+}
+
+@Composable
+private fun Head(card: Card, shown: Shown, words: SecretWords) = Above {
+    Named(card.key.name, listOfNotNull(say(words.kind(card.kind)), words.onlyOn(card)?.let { say(it) }))
+    val used = words.used(card.used)
+    used.forEachIndexed { at, line ->
+        // The last one of a key says where in a request it goes, and that's no place in the network.
+        if (card.used is Used.Key && at == used.lastIndex) Paragraph(say(line)) else Fact(if (card.used is Used.Sudo) Sign.Terminal else Sign.Globe, say(line))
+    }
+    for (note in words.notes(card, shown)) Paragraph(say(note), Letters.Small, Tone.Amber)
+}
+
+/** On which computer the next permissions count. */
+@Composable
+private fun Group(on: OnOther?, heading: Heading, list: Page, card: CardKey?, words: SecretWords) {
+    if (on == null || heading == Heading.None) return
+    val other = words.other(on, list, card)
+    Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp)) {
+        if (heading == Heading.OthersAndComputer) Paragraph(say(R.string.secret_on_others), Letters.Small)
+        Box(Modifier.semantics { heading() }) { Paragraph(say(other.title), Letters.Second, Tone.Ink) }
+        other.text?.let { Paragraph(say(it), Letters.Small, Tone.Amber) }
+    }
+}
+
+/** One permission: who has it and for how long, and how it stands. That of a flow ends with the flow's version, so it only leads there. */
+@Composable
+private fun Permission(row: Row, on: OnOther?, page: SecretsPage, words: SecretWords, does: (OnSecrets) -> Unit, goes: (ToKeys) -> Unit) {
+    val holder = row.holder
+    val title = say(words.holder(holder))
+    val details = timed { now -> words.details(row, now) }
+    val program = words.program(row)?.let { say(it) }
+    val state = words.state(row, on)
+    val note = state?.let { heading -> say(heading.title).let { title -> heading.text?.let { title + say(it) } ?: title } }
+    val tone = toneOf(row.state)
+    if (holder is Holder.Automation) {
+        val start = Start.ASign(Sign.Flow, Tone.Soft, isAsWideAsFace = true)
+        val leads = rememberOffers().has(AppPart.Flows, row.key.vault)
+        val flow = End.Value(say(R.string.secret_flow))
+        return Row(title, details, start, if (leads) flow + End.Arrow else flow, if (leads) ({ goes(ToKeys.Flow(holder.id)) }) else null, note = note, noteTone = tone)
+    }
+    val fonso = when (holder) {
+        is Holder.Fonso -> holder.id
+        is Holder.Worker -> holder.of
+        is Holder.Automation, Holder.Other -> null
+    }?.let { id -> page.fonsos.find { it.id == id } }
+    val start = if (fonso == null) Start.ASign(if (holder == Holder.Other) Sign.Computer else Sign.Person, Tone.Soft, isAsWideAsFace = true) else Start.AFace(fonso.face.shown())
+    if (row.canRevoke) {
+        val revoke = Action.Button(say(R.string.perm_revoke), look = ButtonLook.DangerPlain) { does(OnSecrets.Revoke(row.key)) }
+        ActionRow(title, revoke, program ?: details, start, note = note, noteTone = tone, third = if (program == null) null else details)
+    } else Row(title, if (program == null) details else program + (details ?: program), start, note = note, noteTone = tone)
+}
+
+private fun toneOf(state: RowState) = when (state) {
+    RowState.Active -> Tone.Moss
+    RowState.Removed -> Tone.Soft
+    is RowState.NotRevoked -> Tone.Brick
+    RowState.NotYet, RowState.NotConfirmed, RowState.Revoking, RowState.Removing, RowState.RemovalNotConfirmed, RowState.NotKnown, RowState.Other -> Tone.Amber
+}
+
+/**
+ * Where the secret is kept, and deleting it. As long as it's on its way to one computer, or is being shared again, what becomes of that stands here
+ * instead, and nothing else is offered.
+ *
+ * @param isAsked a question about deleting lies over the page.
+ */
+@Composable
+private fun LastRow(card: Card, shown: Shown, isAsked: Boolean, words: SecretWords, does: (OnSecrets) -> Unit) {
+    val change = card.keeping.change
+    if (change != null) {
+        val isUnderWay = change.howFar == HowFar.Checking || change.howFar is HowFar.UnderWay
+        val said = say(words.change(change, card))
+        return if (isUnderWay) Row(said, start = Start.AWheel, tone = Tone.Soft) else Above { Paragraph(said, Letters.Small, if (change.howFar == HowFar.Done) Tone.Soft else Tone.Amber) }
+    }
+    // The core refuses all others while it asks about one. That takes a moment, and then the sheet lies over them, so they stay as they are.
+    val isWaiting = isAsked || shown.cards.any { it.delete == Delete.Checking }
+    val later = Press.Not(say(words.notNow(card, shown)))
+    Column(Modifier.padding(horizontal = 16.dp, vertical = 5.dp)) {
+        if (card.keeping.offers == KeepOffer.ChooseVersionFirst) words.keep(card.keeping.offers)?.let { Paragraph(say(it), Letters.Small, Tone.Amber) }
+        InLine {
+            if (card.delete != Delete.Deleting && card.delete != Delete.NotKnown) Keep(card, if (card.keeping.works == Allowed.Yes || isWaiting) Press.Yes else later, words, does)
+            val press = when (card.delete) {
+                Delete.Offered -> Press.Yes
+                is Delete.NotNow -> if (isWaiting) Press.Yes else later
+                Delete.Checking, Delete.Deleting -> Press.UnderWay
+                Delete.NotKnown -> null
+            }
+            if (press == null) Paragraph(say(words.delete(card)), Letters.Small, Tone.Amber)
+            else SmallButton(say(words.delete(card)), { does(OnSecrets.Delete(card.key)) }, press, ButtonLook.DangerPlain, Sign.Bin)
+        }
+    }
+}
+
+@Composable
+private fun Keep(card: Card, press: Press, words: SecretWords, does: (OnSecrets) -> Unit) {
+    val offer = card.keeping.offers
+    val what = when (offer) {
+        KeepOffer.Nothing, KeepOffer.ChooseVersionFirst -> return
+        KeepOffer.Choose -> OnSecrets.Keep(card.key)
+        is KeepOffer.KeepOn -> OnSecrets.KeepOn(card.key, offer.at.key)
+        KeepOffer.Share -> OnSecrets.Share(card.key)
+    }
+    SmallButton(say(words.keep(offer) ?: return), { does(what) }, press)
+}

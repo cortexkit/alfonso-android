@@ -1,0 +1,54 @@
+button “Back”  14,38 44x44
+heading “Budgets”  148,50 63.7x19.7
+    148,50 63.7x19.7 Budgets
+text “Limits on money that is really charged: API keys, gateways, prepaid credit, paid media and paid searches. A call on a subscription counts as $0, because the plan’s fee is fixed.”  24,92 312x72
+    24,92 312x72 in 4 lines Limits on money that is really charged: API keys, gateways, prepaid credit, paid media and paid searches. A call on a subscription counts as $0, because the plan’s fee is fixed.
+text “These limits apply on studio. Totals include spending that other computers reported for the same day or month.”  24,178 312x54
+    24,178 312x54 in 3 lines These limits apply on studio. Totals include spending that other computers reported for the same day or month.
+text “Days and months follow Coordinated Universal Time.”  24,246 305x18
+    24,246 305x18 Days and months follow Coordinated Universal Time.
+heading “Overall, OVERALL”  22,294 63.7x18
+    22,294 63.7x18 OVERALL
+text “All paid usage, Every Fonso, project and sign-in together”  16,320 328x63
+    82,332 102x21 All paid usage
+    82,353 234.7x18 Every Fonso, project and sign-in together
+text “Today”  32,383 34.7x18
+    32,383 34.7x18 Today
+text “$14.20”  32,405 51.3x21
+    32,405 51.3x21 $14.20
+text “of $25.00”  91.3,406.7 55.3x18
+    91.3,406.7 55.3x18 of $25.00
+text “This month”  190,383 65x18
+    190,383 65x18 This month
+text “$212.40”  190,405 60.7x21
+    190,405 60.7x21 $212.40
+text “of $400.00”  258.7,406.7 62.7x18
+    258.7,406.7 62.7x18 of $400.00
+text “$0.42 of today’s amount is held for jobs that are running now. It is counted until their real cost is known.”  24,458 312x54
+    24,458 312x54 in 3 lines $0.42 of today’s amount is held for jobs that are running now. It is counted until their real cost is known.
+heading “By computer, BY COMPUTER”  22,542 100.3x18
+    22,542 100.3x18 BY COMPUTER
+text “studio, Reported today at 2:02 PM”  16,568 328x63
+    82,580 45x21 studio
+    82,601 154.3x18 Reported today at 2:02 PM
+text “Today”  32,631 34.7x18
+    32,631 34.7x18 Today
+text “$12.60”  32,653 51.3x21
+    32,653 51.3x21 $12.60
+text “This month”  190,631 65x18
+    190,631 65x18 This month
+text “$132.30”  190,653 60.7x21
+    190,653 60.7x21 $132.30
+text “home-pc, Out of date · Last report today at 9:12 AM”  16,686 328x63
+    82,698 64.3x21 home-pc
+    82,719 239.3x18 Out of date · Last report today at 9:12 AM
+text “Today”  32,749 34.7x18
+    32,749 34.7x18 Today
+text “$1.60”  32,771 42x21
+    32,771 42x21 $1.60
+text “This month”  190,749 65x18
+    190,749 65x18 This month
+text “$80.10”  190,771 51.3x21
+    190,771 51.3x21 $80.10
+text “This total includes the last amount reported.”  32,800 255.3x18
+    32,800 255.3x18 This total includes the last amount reported.

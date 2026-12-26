@@ -1,0 +1,5 @@
+button “Juniper”  10,744 44x44
+field “Message Juniper,   /   / How steep is that ramp?”  62,699 246x89
+    62,699 172.7x69 in 3 lines   /   / How steep is that ramp?
+text “Quote: “It’s level apart from one short””  78,709 230x46
+button “Send message”  308,744 42x44

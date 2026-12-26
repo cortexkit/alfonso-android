@@ -1,0 +1,13 @@
+sheet “Remove studio from this phone?”  0,465 360x355
+heading “Remove studio from this phone?”  22,491 275.3x25
+    22,491 275.3x25 Remove studio from this phone?
+text “Its Fonsos, asks, approval cards and rooms leave this phone until you pair it again.”  22,523 316x44
+    22,523 316x44 in 2 lines Its Fonsos, asks, approval cards and rooms leave this phone until you pair it again.
+heading “Not sent yet”  30,595 71x18
+    30,595 71x18 Not sent yet
+text “The wider sign is fine. Please order it.”  30,618 230.3x20
+    30,618 230.3x20 The wider sign is fine. Please order it.
+button “Remove from this phone”  16,662 328x52
+    91.7,677.7 176.7x21 Remove from this phone
+button “Keep it”  16,724 328x52
+    155,739.7 50.3x21 Keep it

@@ -1,0 +1,14 @@
+button “Back”  14,38 44x44
+heading “Every state”  137.3,50 85.3x19.7
+    137.3,50 85.3x19.7 Every state
+text “1 of 12 done · 1 paused · paused”  24,88 312x18
+    24,88 312x18 1 of 12 done · 1 paused · paused
+button “Done, Claude Opus 5.6 · high, Done · 1m”  186.9,132 164x84
+button “Runs, Claude Opus 5.6 · high, Running · 24m, after “Done””  97.9,256 164x84
+button “Waits, Claude Opus 5.6 · high, Waiting · 12m, after “Done””  275.9,256 84.1x84
+button “Asks, Claude Opus 5.6 · high, Waiting for an answer · 12m, after “Runs””  0,380 128.2x84
+button “Paused, Claude Opus 5.6 · high, Paused · 7m, after “Runs””  142.2,380 164x84
+button “Delivered, Claude Opus 5.6 · high, Waiting for review, 2 of 2 seats, after “Waits””  320.2,380 39.8x84
+text “Skipped, Claude Opus 5.6 · high, Skipped, after “Asks””  0,504 92.9x84
+text “Not started, Claude Opus 5.6 · high, Not started, after “Paused””  106.9,504 164x84
+button “Something newer, Unknown, after “Paused””  284.9,504 75.1x84

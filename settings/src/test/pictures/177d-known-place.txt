@@ -1,0 +1,9 @@
+sheet “Harbour”  0,550 360x270
+heading “Harbour”  22,576 69.7x25
+    22,576 69.7x25 Harbour
+field “What you know, So explanations fit it., I know every path along the shore.”  16,617 328x95
+    16,617 241.3x21 I know every path along the shore.
+    22,617 89.3x18 What you know
+    22,694 121x18 So explanations fit it.
+button “Save”  16,724 328x52
+    162.3,739.7 35.3x21 Save

@@ -1,0 +1,48 @@
+button “Back”  14,30 44x44
+heading “Details”  133.3,42 53x19.7
+    133.3,42 53x19.7 Details
+text “Juniper”  22,84 81.7x30
+    22,84 81.7x30 Juniper
+text “Claude Opus 5.6 · Anthropic”  22,114 172.7x20
+    22,114 172.7x20 Claude Opus 5.6 · Anthropic
+tab “Team”, not chosen  16,146 96x44
+    46.3,160 35.7x16.3 Team
+tab “Setup”, not chosen  112,146 96x44
+    141.7,160 37x16.3 Setup
+tab “Context”, chosen  208,146 96x44
+    231.3,160 49.3x16.3 Context
+heading “Context, CONTEXT”  22,212 65.3x18
+    22,212 65.3x18 CONTEXT
+text “124.2k, of 200k usable tokens”  32,252 194x25
+    32,252 59.7x25 124.2k
+    97.7,257.7 128.3x18 of 200k usable tokens
+text “62.1%”  254,255.3 34x18
+    254,255.3 34x18 62.1%
+text “≈ marks Magic Context’s estimates · As of 2:04 PM”  32,277 256x36
+    32,277 256x36 in 2 lines ≈ marks Magic Context’s estimates · As of 2:04 PM
+text “System prompt, 9.4k”  32,341 256x25
+    50,343.7 95.7x20 System prompt
+    261.3,344 26.7x19 9.4k
+text “Tool definitions, 18.2k”  32,366 256x25
+    50,368.7 95.3x20 Tool definitions
+    253.3,369 34.7x19 18.2k
+text “Memory · 31, ≈6.1k”  32,391 256x25
+    50,393.7 78x20 Memory · 31
+    253.3,394 34.7x19 ≈6.1k
+text “Project docs, ≈3.8k”  32,416 256x25
+    50,418.7 78.3x20 Project docs
+    253.3,419 34.7x19 ≈3.8k
+text “History summaries, ≈21.5k”  32,441 256x25
+    50,443.7 118x20 History summaries
+    245.3,444 42.7x19 ≈21.5k
+text “Reasoning, ≈7.9k”  32,466 256x25
+    50,468.7 65.7x20 Reasoning
+    253.3,469 34.7x19 ≈7.9k
+text “Recent messages, ≈24.6k”  32,491 256x25
+    50,493.7 111x20 Recent messages
+    245.3,494 42.7x19 ≈24.6k
+text “Tool calls and results, ≈32.7k”  32,516 256x25
+    50,518.7 131.7x20 Tool calls and results
+    245.3,519 42.7x19 ≈32.7k
+heading “Cache, CACHE”  22,583 47.3x9
+    22,583 47.3x18 CACHE

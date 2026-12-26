@@ -1,0 +1,12 @@
+heading “Credential Vault, studio”  16,40.7 282x39
+    64,40.7 115.7x21 Credential Vault
+    83,61.7 36x18 studio
+button “Close”  300,38 44x44
+text “Make a recovery passkey file”  22,106 247.7x25
+    22,106 247.7x25 Make a recovery passkey file
+text “studio’s vault is kept on mila-laptop. Ask there.”  16,143 328x66
+    66,155 262x42 in 2 lines studio’s vault is kept on mila-laptop. Ask there.
+text “No file was made. The passkey “CortexKit recovery 3f9ca1d2” may still be in your password manager. You can delete it there.”  24,221 312x54
+    24,221 312x54 in 3 lines No file was made. The passkey “CortexKit recovery 3f9ca1d2” may still be in your password manager. You can delete it there.
+button “Done”  16,728 328x52
+    161.7,743.7 37x21 Done

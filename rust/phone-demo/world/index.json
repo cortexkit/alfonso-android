@@ -1,0 +1,893 @@
+{
+ "mark": "alfonso-demo-world: never in a release",
+ "format": 3,
+ "starts_at": 1806305400000,
+ "still_at": 45000,
+ "delay": 40,
+ "clock": "own",
+ "moments": [
+  "activityAtMs",
+  "answeredAt",
+  "answeredAtMs",
+  "askedAt",
+  "asked_at_ms",
+  "at_ms",
+  "canceledAt",
+  "changed_at_ms",
+  "content_changed_at_ms",
+  "createdAt",
+  "createdAtMs",
+  "expiresAtMs",
+  "latestActivityMs",
+  "resolutionAtMs",
+  "since_ms",
+  "startDeadlineAt",
+  "stateChangedAt",
+  "updatedAt",
+  "updatedAtMs",
+  "updated_at_ms",
+  "waitUntil"
+ ],
+ "names": {
+  "ask.get": "requestID",
+  "ask.keep_for_later": "id",
+  "ask.persist_answer": "requestID",
+  "ask.request_clarification": "requestID",
+  "ask.resolve_user_ask_checked": "requestID",
+  "board.state": "agentId",
+  "board.versions_watch": "agentIds",
+  "consent.answer": "elicitationId",
+  "consent.get": "elicitationId",
+  "rooms.post": "roomId"
+ },
+ "computers": [
+  {
+   "id": "workshop",
+   "key": "e859145bcdc83090ed5ef1e82900189fc23c34b00eb8a3ac282f725d12932ffc",
+   "name": "Workshop",
+   "box": "0acd955ba9870ff8fc7dfcd4278a2741"
+  },
+  {
+   "id": "studio",
+   "key": "7bd4a91c44357f33afa607b07250bbc4942fad00911628b245e1eae78e9d54df",
+   "name": "Studio",
+   "box": "98de1a8ce854416f42f05ca6dd55084c"
+  },
+  {
+   "id": "attic",
+   "key": "d5ea61fbce3d26f7fd52046eddf41a29417294225aa51441ca1144643a4f0a0b",
+   "name": "Attic",
+   "box": "8cafeb3446f4ae633ff416400160b504"
+  }
+ ],
+ "steps": [
+  {
+   "at": 0,
+   "computer": "workshop",
+   "reachable": true,
+   "answers": {
+    "board.state agent_d2dd339bc3b08a83": "workshop/board.state.000.quill.json",
+    "board.state agent_031494d41612da40": "workshop/board.state.000.ember.json",
+    "board.state agent_242a799965dfff0b": "workshop/board.state.000.moss.json",
+    "board.state agent_9286c435908858b7": "workshop/board.state.000.juniper.json",
+    "board.state agent_d69b045b870e8e9e": "workshop/board.state.000.pebble.json",
+    "board.state agent_b8b615433731bb33": "workshop/board.state.000.tansy.json",
+    "board.state agent_93f3dbab53894902": "workshop/board.state.000.marlow.json",
+    "ask.get ask_harbour_light": "workshop/ask.get.harbour_light.json",
+    "agent.fleet_identity": "workshop/agent.fleet_identity.000.json",
+    "agent.avatar_read": "workshop/agent.avatar_read.000.json",
+    "agent.where_many": "workshop/agent.where_many.000.json",
+    "fleet.status": "workshop/fleet.status.000.json",
+    "ask.list_pending_for_user": "workshop/ask.list_pending_for_user.000.json",
+    "consent.list_pending": "workshop/consent.list_pending.000.json",
+    "rooms.list_for_user": "workshop/rooms.list_for_user.000.json",
+    "callosum.own_proof_read": "workshop/callosum.own_proof_read.000.json"
+   },
+   "opens": {
+    "board.versions_watch agent_d2dd339bc3b08a83": [
+     "workshop/board.versions_watch.000.quill.json"
+    ],
+    "board.versions_watch agent_031494d41612da40": [
+     "workshop/board.versions_watch.000.ember.json"
+    ],
+    "board.versions_watch agent_242a799965dfff0b": [
+     "workshop/board.versions_watch.000.moss.json"
+    ],
+    "board.versions_watch agent_9286c435908858b7": [
+     "workshop/board.versions_watch.000.juniper.json"
+    ],
+    "board.versions_watch agent_d69b045b870e8e9e": [
+     "workshop/board.versions_watch.000.pebble.json"
+    ],
+    "board.versions_watch agent_b8b615433731bb33": [
+     "workshop/board.versions_watch.000.tansy.json"
+    ],
+    "board.versions_watch agent_93f3dbab53894902": [
+     "workshop/board.versions_watch.000.marlow.json"
+    ],
+    "agent.fleet_identity_watch": [
+     "workshop/agent.fleet_identity_watch.000.json"
+    ],
+    "agent.where_watch": [
+     "workshop/agent.where_watch.000.json"
+    ],
+    "fleet.status_watch": [
+     "workshop/fleet.status_watch.000.json"
+    ],
+    "ask.watch_pending_for_user": [
+     "workshop/ask.watch_pending_for_user.000.json"
+    ],
+    "consent.watch_pending": [
+     "workshop/consent.watch_pending.000.json"
+    ],
+    "rooms.watch_for_user": [
+     "workshop/rooms.watch_for_user.000.json"
+    ]
+   }
+  },
+  {
+   "at": 0,
+   "computer": "studio",
+   "reachable": true,
+   "answers": {
+    "board.state agent_c62254b029a0fc87": "studio/board.state.000.rook.json",
+    "board.state agent_1d57c4429aba719a": "studio/board.state.000.saffron.json",
+    "board.state agent_7757c97eb3e12d66": "studio/board.state.000.bramble.json",
+    "board.state agent_441455d7b77ae022": "studio/board.state.000.clover.json",
+    "board.state agent_4f952cb4ea58eb3d": "studio/board.state.000.hazel.json",
+    "board.state agent_7be463c557ed8efd": "studio/board.state.000.flint.json",
+    "board.state agent_92e90c14c203f967": "studio/board.state.000.thistle.json",
+    "ask.get ask_weather_report": "studio/ask.get.weather_report.json",
+    "ask.get ask_soup_order": "studio/ask.get.soup_order.json",
+    "agent.fleet_identity": "studio/agent.fleet_identity.000.json",
+    "agent.avatar_read": "studio/agent.avatar_read.000.json",
+    "agent.where_many": "studio/agent.where_many.000.json",
+    "fleet.status": "studio/fleet.status.000.json",
+    "ask.list_pending_for_user": "studio/ask.list_pending_for_user.000.json",
+    "consent.list_pending": "studio/consent.list_pending.000.json",
+    "rooms.list_for_user": "studio/rooms.list_for_user.000.json",
+    "callosum.own_proof_read": "studio/callosum.own_proof_read.000.json"
+   },
+   "opens": {
+    "board.versions_watch agent_c62254b029a0fc87": [
+     "studio/board.versions_watch.000.rook.json"
+    ],
+    "board.versions_watch agent_1d57c4429aba719a": [
+     "studio/board.versions_watch.000.saffron.json"
+    ],
+    "board.versions_watch agent_7757c97eb3e12d66": [
+     "studio/board.versions_watch.000.bramble.json"
+    ],
+    "board.versions_watch agent_441455d7b77ae022": [
+     "studio/board.versions_watch.000.clover.json"
+    ],
+    "board.versions_watch agent_4f952cb4ea58eb3d": [
+     "studio/board.versions_watch.000.hazel.json"
+    ],
+    "board.versions_watch agent_7be463c557ed8efd": [
+     "studio/board.versions_watch.000.flint.json"
+    ],
+    "board.versions_watch agent_92e90c14c203f967": [
+     "studio/board.versions_watch.000.thistle.json"
+    ],
+    "agent.fleet_identity_watch": [
+     "studio/agent.fleet_identity_watch.000.json"
+    ],
+    "agent.where_watch": [
+     "studio/agent.where_watch.000.json"
+    ],
+    "fleet.status_watch": [
+     "studio/fleet.status_watch.000.json"
+    ],
+    "ask.watch_pending_for_user": [
+     "studio/ask.watch_pending_for_user.000.json"
+    ],
+    "consent.watch_pending": [
+     "studio/consent.watch_pending.000.json"
+    ],
+    "rooms.watch_for_user": [
+     "studio/rooms.watch_for_user.000.json"
+    ]
+   }
+  },
+  {
+   "at": 0,
+   "computer": "attic",
+   "reachable": true,
+   "answers": {
+    "board.state agent_b5ed96cd9a56f5c2": "attic/board.state.000.wren.json",
+    "board.state agent_fdd86ff78ebb2dc4": "attic/board.state.000.sorrel.json",
+    "board.state agent_73696864bb9cfaaa": "attic/board.state.000.birch.json",
+    "board.state agent_895d6233eb1075b9": "attic/board.state.000.fennel.json",
+    "board.state agent_d1d02c2d9b73133c": "attic/board.state.000.lark.json",
+    "board.state agent_9cb96c50cf1645da": "attic/board.state.000.otter.json",
+    "agent.fleet_identity": "attic/agent.fleet_identity.000.json",
+    "agent.avatar_read": "attic/agent.avatar_read.000.json",
+    "agent.where_many": "attic/agent.where_many.000.json",
+    "fleet.status": "attic/fleet.status.000.json",
+    "ask.list_pending_for_user": "attic/ask.list_pending_for_user.000.json",
+    "consent.list_pending": "attic/consent.list_pending.000.json",
+    "rooms.list_for_user": "attic/rooms.list_for_user.000.json",
+    "callosum.own_proof_read": "attic/callosum.own_proof_read.000.json"
+   },
+   "opens": {
+    "board.versions_watch agent_b5ed96cd9a56f5c2": [
+     "attic/board.versions_watch.000.wren.json"
+    ],
+    "board.versions_watch agent_fdd86ff78ebb2dc4": [
+     "attic/board.versions_watch.000.sorrel.json"
+    ],
+    "board.versions_watch agent_73696864bb9cfaaa": [
+     "attic/board.versions_watch.000.birch.json"
+    ],
+    "board.versions_watch agent_895d6233eb1075b9": [
+     "attic/board.versions_watch.000.fennel.json"
+    ],
+    "board.versions_watch agent_d1d02c2d9b73133c": [
+     "attic/board.versions_watch.000.lark.json"
+    ],
+    "board.versions_watch agent_9cb96c50cf1645da": [
+     "attic/board.versions_watch.000.otter.json"
+    ],
+    "agent.fleet_identity_watch": [
+     "attic/agent.fleet_identity_watch.000.json"
+    ],
+    "agent.where_watch": [
+     "attic/agent.where_watch.000.json"
+    ],
+    "fleet.status_watch": [
+     "attic/fleet.status_watch.000.json"
+    ],
+    "ask.watch_pending_for_user": [
+     "attic/ask.watch_pending_for_user.000.json"
+    ],
+    "consent.watch_pending": [
+     "attic/consent.watch_pending.000.json"
+    ],
+    "rooms.watch_for_user": [
+     "attic/rooms.watch_for_user.000.json"
+    ]
+   }
+  },
+  {
+   "at": 4000,
+   "computer": "workshop",
+   "answers": {
+    "fleet.status": "workshop/fleet.status.004.json",
+    "board.state agent_d2dd339bc3b08a83": "workshop/board.state.004.quill.json"
+   },
+   "opens": {
+    "fleet.status_watch": [
+     "workshop/fleet.status_watch.004.opens.json"
+    ],
+    "board.versions_watch agent_d2dd339bc3b08a83": [
+     "workshop/board.versions_watch.004.quill.json"
+    ]
+   },
+   "notices": {
+    "fleet.status_watch": [
+     "workshop/fleet.status_watch.004.json"
+    ],
+    "board.versions_watch agent_d2dd339bc3b08a83": [
+     "workshop/board.versions_watch.004.quill.json"
+    ]
+   }
+  },
+  {
+   "at": 8000,
+   "computer": "workshop",
+   "answers": {
+    "fleet.status": "workshop/fleet.status.008.json",
+    "board.state agent_242a799965dfff0b": "workshop/board.state.008.moss.json"
+   },
+   "opens": {
+    "fleet.status_watch": [
+     "workshop/fleet.status_watch.008.opens.json"
+    ],
+    "board.versions_watch agent_242a799965dfff0b": [
+     "workshop/board.versions_watch.008.moss.json"
+    ]
+   },
+   "notices": {
+    "fleet.status_watch": [
+     "workshop/fleet.status_watch.008.json"
+    ],
+    "board.versions_watch agent_242a799965dfff0b": [
+     "workshop/board.versions_watch.008.moss.json"
+    ]
+   }
+  },
+  {
+   "at": 12000,
+   "computer": "workshop",
+   "answers": {
+    "fleet.status": "workshop/fleet.status.012.json",
+    "board.state agent_031494d41612da40": "workshop/board.state.012.ember.json",
+    "ask.list_pending_for_user": "workshop/ask.list_pending_for_user.012.json",
+    "ask.get ask_flood_line": "workshop/ask.get.flood_line.json"
+   },
+   "opens": {
+    "fleet.status_watch": [
+     "workshop/fleet.status_watch.012.opens.json"
+    ],
+    "board.versions_watch agent_031494d41612da40": [
+     "workshop/board.versions_watch.012.ember.json"
+    ],
+    "ask.watch_pending_for_user": [
+     "workshop/ask.watch_pending_for_user.012.opens.json"
+    ]
+   },
+   "notices": {
+    "fleet.status_watch": [
+     "workshop/fleet.status_watch.012.json"
+    ],
+    "board.versions_watch agent_031494d41612da40": [
+     "workshop/board.versions_watch.012.ember.json"
+    ],
+    "ask.watch_pending_for_user": [
+     "workshop/ask.watch_pending_for_user.012.json"
+    ]
+   }
+  },
+  {
+   "at": 18000,
+   "computer": "studio",
+   "answers": {
+    "fleet.status": "studio/fleet.status.018.json",
+    "board.state agent_c62254b029a0fc87": "studio/board.state.018.rook.json"
+   },
+   "opens": {
+    "fleet.status_watch": [
+     "studio/fleet.status_watch.018.opens.json"
+    ],
+    "board.versions_watch agent_c62254b029a0fc87": [
+     "studio/board.versions_watch.018.rook.json"
+    ]
+   },
+   "notices": {
+    "fleet.status_watch": [
+     "studio/fleet.status_watch.018.json"
+    ],
+    "board.versions_watch agent_c62254b029a0fc87": [
+     "studio/board.versions_watch.018.rook.json"
+    ]
+   }
+  },
+  {
+   "at": 22000,
+   "computer": "attic",
+   "reachable": false
+  },
+  {
+   "at": 28000,
+   "computer": "studio",
+   "answers": {
+    "fleet.status": "studio/fleet.status.028.json",
+    "board.state agent_441455d7b77ae022": "studio/board.state.028.clover.json",
+    "consent.list_pending": "studio/consent.list_pending.028.json",
+    "consent.get el_4": "studio/consent.get.recipe_book.json"
+   },
+   "opens": {
+    "fleet.status_watch": [
+     "studio/fleet.status_watch.028.opens.json"
+    ],
+    "board.versions_watch agent_441455d7b77ae022": [
+     "studio/board.versions_watch.028.clover.json"
+    ]
+   },
+   "notices": {
+    "fleet.status_watch": [
+     "studio/fleet.status_watch.028.json"
+    ],
+    "board.versions_watch agent_441455d7b77ae022": [
+     "studio/board.versions_watch.028.clover.json"
+    ],
+    "consent.watch_pending": [
+     "studio/consent.watch_pending.028.json"
+    ]
+   }
+  },
+  {
+   "at": 36000,
+   "computer": "attic",
+   "reachable": true,
+   "answers": {
+    "fleet.status": "attic/fleet.status.036.json",
+    "board.state agent_fdd86ff78ebb2dc4": "attic/board.state.036.sorrel.json",
+    "board.state agent_d1d02c2d9b73133c": "attic/board.state.036.lark.json"
+   },
+   "opens": {
+    "fleet.status_watch": [
+     "attic/fleet.status_watch.036.opens.json"
+    ],
+    "board.versions_watch agent_fdd86ff78ebb2dc4": [
+     "attic/board.versions_watch.036.sorrel.json"
+    ],
+    "board.versions_watch agent_d1d02c2d9b73133c": [
+     "attic/board.versions_watch.036.lark.json"
+    ]
+   }
+  },
+  {
+   "at": 55000,
+   "computer": "workshop",
+   "answers": {
+    "fleet.status": "workshop/fleet.status.055.json",
+    "board.state agent_031494d41612da40": "workshop/board.state.055.ember.json",
+    "ask.list_pending_for_user": "workshop/ask.list_pending_for_user.055.json",
+    "ask.get ask_flood_line": "workshop/ask.get.flood_line.elsewhere.json"
+   },
+   "opens": {
+    "fleet.status_watch": [
+     "workshop/fleet.status_watch.055.opens.json"
+    ],
+    "board.versions_watch agent_031494d41612da40": [
+     "workshop/board.versions_watch.055.ember.json"
+    ],
+    "ask.watch_pending_for_user": [
+     "workshop/ask.watch_pending_for_user.055.opens.json"
+    ]
+   },
+   "notices": {
+    "fleet.status_watch": [
+     "workshop/fleet.status_watch.055.json"
+    ],
+    "board.versions_watch agent_031494d41612da40": [
+     "workshop/board.versions_watch.055.ember.json"
+    ],
+    "ask.watch_pending_for_user": [
+     "workshop/ask.watch_pending_for_user.055.json"
+    ]
+   }
+  },
+  {
+   "at": 65000,
+   "computer": "studio",
+   "answers": {
+    "fleet.status": "studio/fleet.status.065.json",
+    "board.state agent_441455d7b77ae022": "studio/board.state.065.clover.json",
+    "consent.list_pending": "studio/consent.list_pending.065.json"
+   },
+   "opens": {
+    "fleet.status_watch": [
+     "studio/fleet.status_watch.065.opens.json"
+    ],
+    "board.versions_watch agent_441455d7b77ae022": [
+     "studio/board.versions_watch.065.clover.json"
+    ]
+   },
+   "notices": {
+    "fleet.status_watch": [
+     "studio/fleet.status_watch.065.json"
+    ],
+    "board.versions_watch agent_441455d7b77ae022": [
+     "studio/board.versions_watch.065.clover.json"
+    ],
+    "consent.watch_pending": [
+     "studio/consent.watch_pending.065.json"
+    ]
+   }
+  },
+  {
+   "at": 72000,
+   "computer": "attic",
+   "reachable": false,
+   "restarts": true
+  },
+  {
+   "at": 84000,
+   "computer": "attic",
+   "reachable": true
+  },
+  {
+   "at": 90000,
+   "computer": "workshop",
+   "answers": {
+    "fleet.status": "workshop/fleet.status.090.json",
+    "board.state agent_d2dd339bc3b08a83": "workshop/board.state.090.quill.json"
+   },
+   "opens": {
+    "fleet.status_watch": [
+     "workshop/fleet.status_watch.090.opens.json"
+    ],
+    "board.versions_watch agent_d2dd339bc3b08a83": [
+     "workshop/board.versions_watch.090.quill.json"
+    ]
+   },
+   "notices": {
+    "fleet.status_watch": [
+     "workshop/fleet.status_watch.090.json"
+    ],
+    "board.versions_watch agent_d2dd339bc3b08a83": [
+     "workshop/board.versions_watch.090.quill.json"
+    ]
+   }
+  }
+ ],
+ "changes": [
+  {
+   "computer": "workshop",
+   "call": "rooms.post rm_kitchen_table",
+   "reply": null
+  },
+  {
+   "computer": "workshop",
+   "call": "ask.persist_answer ask_harbour_light",
+   "reply": "workshop/ask.persist_answer.harbour_light.json",
+   "makes": [
+    "ask_harbour_light answered",
+    "ask_harbour_light over"
+   ],
+   "tells": [
+    "ask.watch_pending_for_user"
+   ]
+  },
+  {
+   "computer": "workshop",
+   "call": "ask.resolve_user_ask_checked ask_harbour_light",
+   "reply": "workshop/ask.resolve_user_ask_checked.harbour_light.json",
+   "makes": [
+    "ask_harbour_light dismissed",
+    "ask_harbour_light over"
+   ],
+   "tells": [
+    "ask.watch_pending_for_user"
+   ]
+  },
+  {
+   "computer": "workshop",
+   "call": "ask.request_clarification ask_harbour_light",
+   "reply": "workshop/ask.request_clarification.harbour_light.json",
+   "makes": [
+    "ask_harbour_light asked"
+   ],
+   "tells": [
+    "ask.watch_pending_for_user"
+   ]
+  },
+  {
+   "computer": "workshop",
+   "call": "ask.keep_for_later ask_harbour_light",
+   "reply": "workshop/ask.keep_for_later.harbour_light.back.json",
+   "when": {
+    "note": null
+   },
+   "ends": [
+    "ask_harbour_light kept"
+   ],
+   "tells": [
+    "ask.watch_pending_for_user"
+   ]
+  },
+  {
+   "computer": "workshop",
+   "call": "ask.keep_for_later ask_harbour_light",
+   "reply": "workshop/ask.keep_for_later.harbour_light.json",
+   "makes": [
+    "ask_harbour_light kept"
+   ],
+   "tells": [
+    "ask.watch_pending_for_user"
+   ]
+  },
+  {
+   "computer": "studio",
+   "call": "ask.persist_answer ask_weather_report",
+   "reply": "studio/ask.persist_answer.weather_report.json",
+   "makes": [
+    "ask_weather_report answered",
+    "ask_weather_report over"
+   ],
+   "tells": [
+    "ask.watch_pending_for_user"
+   ]
+  },
+  {
+   "computer": "studio",
+   "call": "ask.resolve_user_ask_checked ask_weather_report",
+   "reply": "studio/ask.resolve_user_ask_checked.weather_report.json",
+   "makes": [
+    "ask_weather_report dismissed",
+    "ask_weather_report over"
+   ],
+   "tells": [
+    "ask.watch_pending_for_user"
+   ]
+  },
+  {
+   "computer": "studio",
+   "call": "ask.keep_for_later ask_weather_report",
+   "reply": "studio/ask.keep_for_later.weather_report.back.json",
+   "when": {
+    "note": null
+   },
+   "ends": [
+    "ask_weather_report kept"
+   ],
+   "tells": [
+    "ask.watch_pending_for_user"
+   ]
+  },
+  {
+   "computer": "studio",
+   "call": "ask.keep_for_later ask_weather_report",
+   "reply": "studio/ask.keep_for_later.weather_report.json",
+   "makes": [
+    "ask_weather_report kept"
+   ],
+   "tells": [
+    "ask.watch_pending_for_user"
+   ]
+  },
+  {
+   "computer": "studio",
+   "call": "ask.request_clarification ask_weather_report",
+   "reply": null
+  },
+  {
+   "computer": "studio",
+   "call": "ask.persist_answer ask_soup_order",
+   "reply": "studio/ask.persist_answer.soup_order.json",
+   "makes": [
+    "ask_soup_order answered",
+    "ask_soup_order over"
+   ],
+   "tells": [
+    "ask.watch_pending_for_user"
+   ]
+  },
+  {
+   "computer": "studio",
+   "call": "ask.resolve_user_ask_checked ask_soup_order",
+   "reply": "studio/ask.resolve_user_ask_checked.soup_order.json",
+   "makes": [
+    "ask_soup_order dismissed",
+    "ask_soup_order over"
+   ],
+   "tells": [
+    "ask.watch_pending_for_user"
+   ]
+  },
+  {
+   "computer": "studio",
+   "call": "ask.keep_for_later ask_soup_order",
+   "reply": "studio/ask.keep_for_later.soup_order.back.json",
+   "when": {
+    "note": null
+   },
+   "ends": [
+    "ask_soup_order kept"
+   ],
+   "tells": [
+    "ask.watch_pending_for_user"
+   ]
+  },
+  {
+   "computer": "studio",
+   "call": "ask.keep_for_later ask_soup_order",
+   "reply": "studio/ask.keep_for_later.soup_order.json",
+   "makes": [
+    "ask_soup_order kept"
+   ],
+   "tells": [
+    "ask.watch_pending_for_user"
+   ]
+  },
+  {
+   "computer": "studio",
+   "call": "ask.request_clarification ask_soup_order",
+   "reply": null
+  },
+  {
+   "computer": "workshop",
+   "call": "ask.persist_answer ask_flood_line",
+   "reply": "workshop/ask.persist_answer.flood_line.json",
+   "makes": [
+    "ask_flood_line answered",
+    "ask_flood_line over"
+   ],
+   "tells": [
+    "ask.watch_pending_for_user"
+   ]
+  },
+  {
+   "computer": "workshop",
+   "call": "ask.resolve_user_ask_checked ask_flood_line",
+   "reply": "workshop/ask.resolve_user_ask_checked.flood_line.json",
+   "makes": [
+    "ask_flood_line dismissed",
+    "ask_flood_line over"
+   ],
+   "tells": [
+    "ask.watch_pending_for_user"
+   ]
+  },
+  {
+   "computer": "workshop",
+   "call": "ask.request_clarification ask_flood_line",
+   "reply": null
+  },
+  {
+   "computer": "workshop",
+   "call": "ask.keep_for_later ask_flood_line",
+   "reply": null
+  },
+  {
+   "computer": "studio",
+   "call": "consent.answer el_4",
+   "reply": "studio/consent.answer.recipe_book.json",
+   "makes": [
+    "el_4 over"
+   ],
+   "tells": [
+    "consent.watch_pending"
+   ]
+  }
+ ],
+ "instead": {
+  "workshop/ask.get.harbour_light.json": {
+   "ask_harbour_light answered": "workshop/ask.get.harbour_light.answered.json",
+   "ask_harbour_light dismissed": "workshop/ask.get.harbour_light.dismissed.json",
+   "ask_harbour_light asked": "workshop/ask.get.harbour_light.asked.json",
+   "ask_harbour_light kept": "workshop/ask.get.harbour_light.kept.json"
+  },
+  "workshop/ask.get.harbour_light.asked.json": {
+   "ask_harbour_light answered": "workshop/ask.get.harbour_light.answered.json",
+   "ask_harbour_light dismissed": "workshop/ask.get.harbour_light.dismissed.json",
+   "ask_harbour_light kept": "workshop/ask.get.harbour_light.asked-kept.json"
+  },
+  "workshop/ask.get.harbour_light.kept.json": {
+   "ask_harbour_light answered": "workshop/ask.get.harbour_light.answered.json",
+   "ask_harbour_light dismissed": "workshop/ask.get.harbour_light.dismissed.json",
+   "ask_harbour_light asked": "workshop/ask.get.harbour_light.asked-kept.json"
+  },
+  "workshop/ask.get.harbour_light.asked-kept.json": {
+   "ask_harbour_light answered": "workshop/ask.get.harbour_light.answered.json",
+   "ask_harbour_light dismissed": "workshop/ask.get.harbour_light.dismissed.json"
+  },
+  "workshop/ask.list_pending_for_user.000.json": {
+   "ask_harbour_light asked": "workshop/ask.list_pending_for_user.000.asked-harbour_light.json",
+   "ask_harbour_light kept": "workshop/ask.list_pending_for_user.000.kept-harbour_light.json",
+   "ask_harbour_light over": "workshop/ask.list_pending_for_user.000.over-harbour_light.json"
+  },
+  "workshop/ask.list_pending_for_user.000.asked-harbour_light.json": {
+   "ask_harbour_light kept": "workshop/ask.list_pending_for_user.000.asked-kept-harbour_light.json",
+   "ask_harbour_light over": "workshop/ask.list_pending_for_user.000.over-harbour_light.json"
+  },
+  "workshop/ask.list_pending_for_user.000.kept-harbour_light.json": {
+   "ask_harbour_light asked": "workshop/ask.list_pending_for_user.000.asked-kept-harbour_light.json",
+   "ask_harbour_light over": "workshop/ask.list_pending_for_user.000.over-harbour_light.json"
+  },
+  "workshop/ask.list_pending_for_user.000.asked-kept-harbour_light.json": {
+   "ask_harbour_light over": "workshop/ask.list_pending_for_user.000.over-harbour_light.json"
+  },
+  "studio/ask.get.weather_report.json": {
+   "ask_weather_report answered": "studio/ask.get.weather_report.answered.json",
+   "ask_weather_report dismissed": "studio/ask.get.weather_report.dismissed.json",
+   "ask_weather_report kept": "studio/ask.get.weather_report.kept.json"
+  },
+  "studio/ask.get.weather_report.kept.json": {
+   "ask_weather_report answered": "studio/ask.get.weather_report.answered.json",
+   "ask_weather_report dismissed": "studio/ask.get.weather_report.dismissed.json"
+  },
+  "studio/ask.get.soup_order.json": {
+   "ask_soup_order answered": "studio/ask.get.soup_order.answered.json",
+   "ask_soup_order dismissed": "studio/ask.get.soup_order.dismissed.json",
+   "ask_soup_order kept": "studio/ask.get.soup_order.kept.json"
+  },
+  "studio/ask.get.soup_order.kept.json": {
+   "ask_soup_order answered": "studio/ask.get.soup_order.answered.json",
+   "ask_soup_order dismissed": "studio/ask.get.soup_order.dismissed.json"
+  },
+  "studio/ask.list_pending_for_user.000.json": {
+   "ask_weather_report kept": "studio/ask.list_pending_for_user.000.kept-weather_report.json",
+   "ask_weather_report over": "studio/ask.list_pending_for_user.000.over-weather_report.json",
+   "ask_soup_order kept": "studio/ask.list_pending_for_user.000.kept-soup_order.json",
+   "ask_soup_order over": "studio/ask.list_pending_for_user.000.over-soup_order.json"
+  },
+  "studio/ask.list_pending_for_user.000.kept-soup_order.json": {
+   "ask_weather_report kept": "studio/ask.list_pending_for_user.000.kept-weather_report.kept-soup_order.json",
+   "ask_weather_report over": "studio/ask.list_pending_for_user.000.over-weather_report.kept-soup_order.json",
+   "ask_soup_order over": "studio/ask.list_pending_for_user.000.over-soup_order.json"
+  },
+  "studio/ask.list_pending_for_user.000.over-soup_order.json": {
+   "ask_weather_report kept": "studio/ask.list_pending_for_user.000.kept-weather_report.over-soup_order.json",
+   "ask_weather_report over": "studio/ask.list_pending_for_user.000.over-weather_report.over-soup_order.json"
+  },
+  "studio/ask.list_pending_for_user.000.kept-weather_report.json": {
+   "ask_weather_report over": "studio/ask.list_pending_for_user.000.over-weather_report.json",
+   "ask_soup_order kept": "studio/ask.list_pending_for_user.000.kept-weather_report.kept-soup_order.json",
+   "ask_soup_order over": "studio/ask.list_pending_for_user.000.kept-weather_report.over-soup_order.json"
+  },
+  "studio/ask.list_pending_for_user.000.kept-weather_report.kept-soup_order.json": {
+   "ask_weather_report over": "studio/ask.list_pending_for_user.000.over-weather_report.kept-soup_order.json",
+   "ask_soup_order over": "studio/ask.list_pending_for_user.000.kept-weather_report.over-soup_order.json"
+  },
+  "studio/ask.list_pending_for_user.000.kept-weather_report.over-soup_order.json": {
+   "ask_weather_report over": "studio/ask.list_pending_for_user.000.over-weather_report.over-soup_order.json"
+  },
+  "studio/ask.list_pending_for_user.000.over-weather_report.json": {
+   "ask_soup_order kept": "studio/ask.list_pending_for_user.000.over-weather_report.kept-soup_order.json",
+   "ask_soup_order over": "studio/ask.list_pending_for_user.000.over-weather_report.over-soup_order.json"
+  },
+  "studio/ask.list_pending_for_user.000.over-weather_report.kept-soup_order.json": {
+   "ask_soup_order over": "studio/ask.list_pending_for_user.000.over-weather_report.over-soup_order.json"
+  },
+  "workshop/ask.list_pending_for_user.012.json": {
+   "ask_harbour_light asked": "workshop/ask.list_pending_for_user.012.asked-harbour_light.json",
+   "ask_harbour_light kept": "workshop/ask.list_pending_for_user.012.kept-harbour_light.json",
+   "ask_harbour_light over": "workshop/ask.list_pending_for_user.012.over-harbour_light.json",
+   "ask_flood_line over": "workshop/ask.list_pending_for_user.012.over-flood_line.json"
+  },
+  "workshop/ask.list_pending_for_user.012.over-flood_line.json": {
+   "ask_harbour_light asked": "workshop/ask.list_pending_for_user.012.asked-harbour_light.over-flood_line.json",
+   "ask_harbour_light kept": "workshop/ask.list_pending_for_user.012.kept-harbour_light.over-flood_line.json",
+   "ask_harbour_light over": "workshop/ask.list_pending_for_user.012.over-harbour_light.over-flood_line.json"
+  },
+  "workshop/ask.list_pending_for_user.012.asked-harbour_light.json": {
+   "ask_harbour_light kept": "workshop/ask.list_pending_for_user.012.asked-kept-harbour_light.json",
+   "ask_harbour_light over": "workshop/ask.list_pending_for_user.012.over-harbour_light.json",
+   "ask_flood_line over": "workshop/ask.list_pending_for_user.012.asked-harbour_light.over-flood_line.json"
+  },
+  "workshop/ask.list_pending_for_user.012.asked-harbour_light.over-flood_line.json": {
+   "ask_harbour_light kept": "workshop/ask.list_pending_for_user.012.asked-kept-harbour_light.over-flood_line.json",
+   "ask_harbour_light over": "workshop/ask.list_pending_for_user.012.over-harbour_light.over-flood_line.json"
+  },
+  "workshop/ask.list_pending_for_user.012.kept-harbour_light.json": {
+   "ask_harbour_light asked": "workshop/ask.list_pending_for_user.012.asked-kept-harbour_light.json",
+   "ask_harbour_light over": "workshop/ask.list_pending_for_user.012.over-harbour_light.json",
+   "ask_flood_line over": "workshop/ask.list_pending_for_user.012.kept-harbour_light.over-flood_line.json"
+  },
+  "workshop/ask.list_pending_for_user.012.kept-harbour_light.over-flood_line.json": {
+   "ask_harbour_light asked": "workshop/ask.list_pending_for_user.012.asked-kept-harbour_light.over-flood_line.json",
+   "ask_harbour_light over": "workshop/ask.list_pending_for_user.012.over-harbour_light.over-flood_line.json"
+  },
+  "workshop/ask.list_pending_for_user.012.asked-kept-harbour_light.json": {
+   "ask_harbour_light over": "workshop/ask.list_pending_for_user.012.over-harbour_light.json",
+   "ask_flood_line over": "workshop/ask.list_pending_for_user.012.asked-kept-harbour_light.over-flood_line.json"
+  },
+  "workshop/ask.list_pending_for_user.012.asked-kept-harbour_light.over-flood_line.json": {
+   "ask_harbour_light over": "workshop/ask.list_pending_for_user.012.over-harbour_light.over-flood_line.json"
+  },
+  "workshop/ask.list_pending_for_user.012.over-harbour_light.json": {
+   "ask_flood_line over": "workshop/ask.list_pending_for_user.012.over-harbour_light.over-flood_line.json"
+  },
+  "workshop/ask.get.flood_line.json": {
+   "ask_flood_line answered": "workshop/ask.get.flood_line.answered.json",
+   "ask_flood_line dismissed": "workshop/ask.get.flood_line.dismissed.json"
+  },
+  "workshop/ask.get.flood_line.elsewhere.json": {
+   "ask_flood_line answered": "workshop/ask.get.flood_line.answered.json",
+   "ask_flood_line dismissed": "workshop/ask.get.flood_line.dismissed.json"
+  },
+  "studio/consent.get.recipe_book.json": {
+   "el_4 over": "studio/consent.get.recipe_book.answered.json"
+  },
+  "studio/consent.list_pending.028.json": {
+   "el_4 over": "studio/consent.list_pending.028.over.json"
+  },
+  "workshop/ask.list_pending_for_user.055.json": {
+   "ask_harbour_light asked": "workshop/ask.list_pending_for_user.055.asked-harbour_light.json",
+   "ask_harbour_light kept": "workshop/ask.list_pending_for_user.055.kept-harbour_light.json",
+   "ask_harbour_light over": "workshop/ask.list_pending_for_user.055.over-harbour_light.json"
+  },
+  "workshop/ask.list_pending_for_user.055.asked-harbour_light.json": {
+   "ask_harbour_light kept": "workshop/ask.list_pending_for_user.055.asked-kept-harbour_light.json",
+   "ask_harbour_light over": "workshop/ask.list_pending_for_user.055.over-harbour_light.json"
+  },
+  "workshop/ask.list_pending_for_user.055.kept-harbour_light.json": {
+   "ask_harbour_light asked": "workshop/ask.list_pending_for_user.055.asked-kept-harbour_light.json",
+   "ask_harbour_light over": "workshop/ask.list_pending_for_user.055.over-harbour_light.json"
+  },
+  "workshop/ask.list_pending_for_user.055.asked-kept-harbour_light.json": {
+   "ask_harbour_light over": "workshop/ask.list_pending_for_user.055.over-harbour_light.json"
+  }
+ },
+ "posts": [
+  {
+   "computer": "workshop",
+   "room": "rm_kitchen_table",
+   "text": "Is there still some soup for the harbour?"
+  }
+ ]
+}

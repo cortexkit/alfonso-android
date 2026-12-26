@@ -1,0 +1,30 @@
+button “Back”  14,38 44x44
+button “Bell”, 3  302,38 44x44
+heading “Buttons”  150,50 60x19.7
+    150,50 60x19.7 Buttons
+button “Allow with your fingerprint”  16,92 328x52
+    99,107.7 190.3x21 Allow with your fingerprint
+button “Sign in with Google”  16,154 328x52
+    124,169.7 139x21 Sign in with Google
+button “Cancel”  16,218 81.7x44
+    34,230 45.7x20 Cancel
+button “Hire Harbour-letters”  107.7,218 236.3x44
+    158.7,230 134.7x20 Hire Harbour-letters
+button “Remove from this phone”  16,272 328x52
+    91.7,287.7 176.7x21 Remove from this phone
+button “Discard”  16,334 328x52
+    152.7,349.7 55x21 Discard
+button “Installing”, can't be pressed, under way  16,396 328x52
+    160.7,411.7 67x21 Installing
+button “Allow”, can't be pressed  16,458 328x52
+    160,473.7 40x21 Allow
+text “Scroll down to allow”  24,516 115.3x18
+    24,516 115.3x18 Scroll down to allow
+button “Revoke”, can't be pressed  16,548 328x52
+    153.7,563.7 53x21 Revoke
+text “Checking…”  46,606 62x18
+    46,606 62x18 Checking…
+button “Cancel”  16,736 159x44
+    72.7,748 45.7x20 Cancel
+button “Save”  185,736 159x44
+    248,748 33x20 Save

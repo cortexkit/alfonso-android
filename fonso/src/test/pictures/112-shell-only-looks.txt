@@ -1,0 +1,14 @@
+sheet “Check every picture’s size”  0,64 360x756
+heading “Check every picture’s size”  22,100 270x25
+    22,100 270x25 Check every picture’s size
+button “Close”  302,92 44x44
+text “Quiet for 6m · since 1:52 PM”  22,138 164.3x18
+    22,138 164.3x18 Quiet for 6m · since 1:52 PM
+text “magick identify -format '%f %wx%h' maps/*.png”  16,170 328x58
+    16,170 308x38 in 2 lines magick identify -format '%f %wx%h' maps/*.png
+text “Draw the map for the handout · studio”  24,234 218.7x18
+    24,234 218.7x18 Draw the map for the handout · studio
+text “studio doesn’t keep the output of this command.”  24,266 280.7x18
+    24,266 280.7x18 studio doesn’t keep the output of this command.
+text “This phone can look at shells on studio, but not stop them.”  24,736 312x36
+    24,736 312x36 in 2 lines This phone can look at shells on studio, but not stop them.

@@ -1,0 +1,39 @@
+{
+ "result": {
+  "agentId": "agent_b5ed96cd9a56f5c2",
+  "blocks": [
+   {
+    "blockId": "status.main",
+    "digest": {
+     "title": "The timetable fits on one page now."
+    },
+    "kind": "status",
+    "lane": "status",
+    "props": {
+     "text": "The timetable fits on one page now."
+    },
+    "rev": 2,
+    "updatedAtMs": 1806305400000
+   }
+  ],
+  "health": {
+   "kind": "health",
+   "props": {
+    "rung2Counters": {
+     "turnFinalQuestionsWithoutAsk": 1
+    },
+    "rung3Counters": {
+     "nudges": 0,
+     "staleChipShown": false
+    },
+    "statusTruncations": 0
+   }
+  },
+  "laneBlocks": [],
+  "servedBlocks": 1,
+  "servedSeq": 4,
+  "totalBlocks": 1,
+  "version": "bv2-66b4fec766e02788f84066a01a75f4be",
+  "vocabulary": "board-wire-v1"
+ }
+}

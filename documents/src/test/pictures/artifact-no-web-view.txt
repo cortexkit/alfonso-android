@@ -1,0 +1,8 @@
+heading “harbour-map.html, home-pc · 2 KB”  50,43.3 140x37.7
+    50,43.3 140x19.7 harbour-map.html
+    50,63 87x18 home-pc · 2 KB
+button “More”  252,40 44x44
+button “Close”  302,40 44x44
+text “Line 1, <!doctype html>”  0,92 360x19
+text “Line 2, <title>Harbour map</title>”  0,111 360x19
+text “Line 3, <h1>Harbour Walk</h1>”  0,130 360x19

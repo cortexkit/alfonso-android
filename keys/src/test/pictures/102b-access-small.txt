@@ -1,0 +1,11 @@
+button “Back”  14,30 44x44
+heading “Model Runner”  105.7,42 108.3x19.7
+    105.7,42 108.3x19.7 Model Runner
+text “Sign-in, Claude”  16,84 288x50
+    32,98.7 50x21 Sign-in
+    245,99.7 43x19 Claude
+text “mila@example.com, Signed in as”  16,134 288x50
+    32,148.7 87.3x21 Signed in as
+    164.3,149.7 123.7x19 mila@example.com
+button “Remove access”  16,196 288x50
+    32,210.7 113.3x21 Remove access

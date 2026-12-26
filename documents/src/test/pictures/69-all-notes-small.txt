@@ -1,0 +1,28 @@
+sheet “Notes”  0,64 320x576
+button “Done”  233.7,92 70.3x44
+    251.7,104 34.3x20 Done
+heading “Notes”  22,101.3 50.3x25
+    22,101.3 50.3x25 Notes
+heading “Not sent, NOT SENT, 1”  22,166 80.3x18
+    22,166 69.3x18 NOT SENT
+    97.3,166 5x16 1
+button “Comment, Say that the upper path has no steps., The upper path follows the cliff garden, Not sent”  16,192 288x156
+    39.3,208.7 4.3x16 1
+    63,206 58.7x18 Comment
+    63,225 226x46 in 2 lines Say that the upper path has no steps.
+    63,273 226x40 in 2 lines The upper path follows the cliff garden
+    63,316 49.7x18 Not sent
+heading “Sent to Juniper, SENT TO JUNIPER, 2”  22,373 136x18
+    22,373 123.3x18 SENT TO JUNIPER
+    151.3,373 6.7x16 2
+button “Comment, Is the rail on the right side?, The rail is on the harbour side, Open · 1 new answer”  16,399 288x113
+    38.7,415.7 6x16 2
+    63,413 58.7x18 Comment
+    63,432 191x23 Is the rail on the right side?
+    63,457 182.7x20 The rail is on the harbour side
+    63,480 119.3x18 Open · 1 new answer
+button “Suggest change, Name what you can see from it., The stone lookout looks back over the masts, Open”  16,521 288x61
+    38.7,537.7 6x16 3
+    63,535 94.3x18 Suggest change
+    63,554 225x23 Name what you can see from it.
+    63,579 226x40 in 2 lines The stone lookout looks back over the masts

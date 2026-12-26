@@ -1,0 +1,42 @@
+{
+ "result": [
+  {
+   "answerKind": "single",
+   "answerPhotos": true,
+   "askedAt": 1806298200000,
+   "askerAgentID": "agent_7757c97eb3e12d66",
+   "askerSessionID": "ses_0827762737eee689efcb",
+   "blocking": false,
+   "deliver": "phone",
+   "materialDamage": false,
+   "purpose": "general",
+   "question": "Which soup comes first in the book?",
+   "recipientKind": "user",
+   "requestID": "ask_soup_order",
+   "silencePolicy": {
+    "effectiveAutonomy": 0.0,
+    "mode": "block"
+   },
+   "urgency": "normal",
+   "revision": 1,
+   "options": [
+    {
+     "label": "Pumpkin",
+     "description": "It's the one that everybody asks for.",
+     "recommended": true
+    },
+    {
+     "label": "Leek"
+    },
+    {
+     "label": "Lentils",
+     "tradeoff": "Then the pictures have to be taken anew."
+    }
+   ],
+   "asOf": {
+    "incarnation": "a97ce84661845f61206461404ed2a3ad",
+    "seq": "@count"
+   }
+  }
+ ]
+}

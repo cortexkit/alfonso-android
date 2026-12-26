@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Which shortcuts stand in Android's own share sheet, and what opens there: the Fonsos that exchange/ gives to Android. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <share-target android:targetClass="io.cortexkit.alfonso.ShareActivity">
+        <data android:mimeType="*/*" />
+        <category android:name="io.cortexkit.alfonso.category.FONSO" />
+    </share-target>
+</shortcuts>

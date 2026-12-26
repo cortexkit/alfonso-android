@@ -1,0 +1,20 @@
+button “Back”  14,38 44x44
+heading “Diagnostics”  125.3,47.7 109x24.3
+    125.3,47.7 109x24.3 Diagnostics
+text “Connection log, Last 30 minutes, Includes this app and the share sheet. Nothing is sent until you choose where to share it.”  16,92 328x269
+    66,104 190x37 Connection log
+    66,141 179x34.7 Last 30 minutes
+    66,175.7 262x173.3 in 5 lines Includes this app and the share sheet. Nothing is sent until you choose where to share it.
+heading “What’s included, WHAT’S INCLUDED”  22,389 260x35.3
+    22,389 260x35.3 WHAT’S INCLUDED
+text “Connection attempts”  16,432.3 328x61
+    32,444.3 263x37 Connection attempts
+text “Computers, Names hidden”  16,493.3 328x96.3
+    32,505.3 139x37 Computers
+    32,542.3 166.7x35.3 Names hidden
+text “Network types and timings”  16,589.7 328x98
+    32,601.7 296x74 in 2 lines Network types and timings
+text “Request types and error codes”  16,687.7 328x98
+    32,699.7 296x74 in 2 lines Request types and error codes
+text “No messages, file contents, account details, keys or network addresses.”  24,797.7 312x22.3
+    24,797.7 312x104 in 3 lines No messages, file contents, account details, keys or network addresses.

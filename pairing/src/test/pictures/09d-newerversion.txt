@@ -1,0 +1,8 @@
+heading “Pairing stopped”  22,68 170.3x30
+    22,68 170.3x30 Pairing stopped
+text “This pairing code is newer than this app. Update Alfonso and scan again.”  22,112 316x46
+    22,112 316x46 in 2 lines This pairing code is newer than this app. Update Alfonso and scan again.
+button “Scan again”  16,666 328x52
+    140.3,681.7 79.7x21 Scan again
+button “Not now”  16,728 328x52
+    150.3,743.7 59.3x21 Not now

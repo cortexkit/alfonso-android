@@ -1,0 +1,36 @@
+button “Back”  14,30 44x44
+heading “What Juniper is made of”  68,42 187x19.7
+    68,42 187x19.7 What Juniper is made of
+text “SWE head persona”  22,80 276x20
+    22,80 276x20 SWE head persona
+tab “Tools”, not chosen  16,116 68.7x36
+    33.3,126 34.3x16.3 Tools
+tab “Flows”, chosen  84.7,116 71.3x36
+    102,126 37x16.3 Flows
+tab “Skills”, not chosen  156,116 68.7x36
+    173.3,126 34.3x16.3 Skills
+tab “Workers”, not chosen  224.7,116 79.3x36
+    242,126 52.3x16.3 Workers
+heading “Active for Juniper, ACTIVE FOR JUNIPER, 2”  22,178 160.3x18
+    22,178 147.7x18 ACTIVE FOR JUNIPER
+    175.7,178 6.7x16 2
+button “Wake at 7:30 AM tomorrow, Waiting · Reaches Juniper · last run succeeded 6h ago”  16,204 288x81
+    52,216 196.7x21 Wake at 7:30 AM tomorrow
+    52,237 211x36 in 2 lines Waiting · Reaches Juniper · last run succeeded 6h ago
+button “Tidy the board, Waiting · Reaches Juniper · last run succeeded 2h ago”  16,285 288x81
+    52,297 104x21 Tidy the board
+    52,318 211x36 in 2 lines Waiting · Reaches Juniper · last run succeeded 2h ago
+heading “Ready to add, READY TO ADD, 1”  22,394 114.3x18
+    22,394 103.3x18 READY TO ADD
+    131.3,394 5x16 1
+box “Tide warnings, Wakes Juniper before a very high tide.”, off  16,420 288x63
+    64,432 102x21 Tide warnings
+    64,453 220x18 Wakes Juniper before a very high tide.
+heading “Available to Juniper, AVAILABLE TO JUNIPER”  22,511 163x18
+    22,511 163x18 AVAILABLE TO JUNIPER
+text “1 change”  22,545.3 65.7x21
+    22,545.3 65.7x21 1 change
+button “Cancel”  144.3,534 81.7x44
+    162.3,546 45.7x20 Cancel
+button “Save”  235,534 69x44
+    253,546 33x20 Save

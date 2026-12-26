@@ -1,0 +1,184 @@
+{
+ "made_up": true,
+ "cases": [
+  {
+   "case": "without any words",
+   "kind": "response",
+   "body": {
+    "modules": [
+     {
+      "module": "media",
+      "display_name": "Media",
+      "state": "on",
+      "view_only": false,
+      "groups": [],
+      "operations": [
+       {
+        "name": "upload.begin",
+        "surface": "management",
+        "title": null,
+        "description": null,
+        "kind": null,
+        "state": "on",
+        "reason": null,
+        "requires": []
+       }
+      ]
+     },
+     {
+      "module": "notes",
+      "display_name": "Notes",
+      "state": "on",
+      "view_only": false,
+      "groups": [],
+      "operations": [
+       {
+        "name": "read",
+        "surface": "tool",
+        "title": null,
+        "description": null,
+        "kind": null,
+        "state": "on",
+        "reason": null,
+        "requires": []
+       },
+       {
+        "name": "write",
+        "surface": "tool",
+        "title": null,
+        "description": null,
+        "kind": null,
+        "state": "on",
+        "reason": null,
+        "requires": []
+       },
+       {
+        "name": "write",
+        "surface": "management",
+        "title": null,
+        "description": null,
+        "kind": null,
+        "state": "on",
+        "reason": null,
+        "requires": []
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "case": "with words, and a group",
+   "kind": "response",
+   "body": {
+    "modules": [
+     {
+      "module": "media",
+      "display_name": "Media",
+      "state": "on",
+      "view_only": false,
+      "groups": [],
+      "operations": [
+       {
+        "name": "upload.begin",
+        "surface": "management",
+        "title": null,
+        "description": null,
+        "kind": null,
+        "state": "on",
+        "reason": null,
+        "requires": []
+       }
+      ]
+     },
+     {
+      "module": "notes",
+      "display_name": "Notes",
+      "state": "mixed",
+      "view_only": false,
+      "groups": [
+       {
+        "id": "editing",
+        "title": "Edit notes",
+        "description": "Make changes to notes on this computer.",
+        "state": "on",
+        "operations": [
+         {
+          "name": "write",
+          "surface": "management",
+          "title": "Write notes",
+          "description": null,
+          "kind": null,
+          "state": "on",
+          "reason": null,
+          "requires": [
+           {
+            "module": "media",
+            "surface": "management",
+            "name": "upload.begin"
+           },
+           {
+            "module": "notes",
+            "surface": "tool",
+            "name": "read"
+           }
+          ]
+         },
+         {
+          "name": "write",
+          "surface": "tool",
+          "title": "Write notes",
+          "description": null,
+          "kind": null,
+          "state": "on",
+          "reason": null,
+          "requires": [
+           {
+            "module": "media",
+            "surface": "management",
+            "name": "upload.begin"
+           },
+           {
+            "module": "notes",
+            "surface": "tool",
+            "name": "read"
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "operations": [
+       {
+        "name": "read",
+        "surface": "tool",
+        "title": null,
+        "description": null,
+        "kind": null,
+        "state": "on",
+        "reason": null,
+        "requires": []
+       },
+       {
+        "name": "share",
+        "surface": "tool",
+        "title": null,
+        "description": null,
+        "kind": null,
+        "state": "unavailable",
+        "reason": "requires_unavailable",
+        "requires": [
+         {
+          "module": "notes",
+          "surface": null,
+          "name": "unknown"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

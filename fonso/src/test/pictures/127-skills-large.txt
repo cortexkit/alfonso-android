@@ -1,0 +1,40 @@
+button “Back”  14,38 44x44
+heading “What Juniper is made of”  68,47.7 225.7x24.3
+    68,47.7 225.7x24.3 What Juniper is made of
+text “SWE head persona”  22,88 316x37.3
+    22,88 316x37.3 SWE head persona
+tab “Tools”, not chosen  16,136 97.7x46.3
+    33.3,144 63.3x30.3 Tools
+tab “Flows”, not chosen  113.7,136 102.7x46.3
+    131,144 68.3x30.3 Flows
+tab “Skills”, chosen  216.3,136 98.7x46.3
+    233.7,144 64.3x30.3 Skills
+tab “Workers”, not chosen  315,136 29x46.3
+    332.3,144 97x30.3 Workers
+heading “Skills, SKILLS, 4”  22,203.3 115.3x35.3
+    22,203.3 94.7x35.3 SKILLS
+    122.7,203.3 14.7x32 4
+text “Off hides a skill.”  22,246.7 178.3x34.7
+    22,246.7 178.3x34.7 Off hides a skill.
+text “Search lets Juniper find it when needed.”  22,281.3 316x69.3
+    22,281.3 316x69.3 in 2 lines Search lets Juniper find it when needed.
+text “Pinned also puts a shortcut in the prompt.”  22,350.7 316x69.3
+    22,350.7 316x69.3 in 2 lines Pinned also puts a shortcut in the prompt.
+text “Release notes”  32,440 177x37
+    32,440 177x37 Release notes
+text “Shared folder”  32,477 149x34.7
+    32,477 149x34.7 Shared folder
+text “Required by “SWE head””  32,511.7 267x34.7
+    32,511.7 267x34.7 Required by “SWE head”
+one of several “Off”, not chosen, can't be pressed  32,548.3 262x48
+    144.7,557.3 36.7x30.3 Off
+one of several “Search”, not chosen, can't be pressed  32,596.3 262x48
+    122.3,605.3 81.7x30.3 Search
+one of several “Pinned”, chosen, can't be pressed  32,644.3 262x48
+    122.3,653.3 81.7x30.3 Pinned
+text “1 change”  22,695 115x37
+    22,695 115x37 1 change
+button “Cancel”  16,736 118.7x48
+    34,742 82.7x36 Cancel
+button “Save”  143.7,736 200.3x48
+    214.3,742 59x36 Save

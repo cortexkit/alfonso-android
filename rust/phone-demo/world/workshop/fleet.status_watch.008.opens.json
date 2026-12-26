@@ -1,0 +1,285 @@
+{
+ "agents": [
+  {
+   "activity": "busy",
+   "activityAtMs": 1806305400000,
+   "agentId": "agent_d2dd339bc3b08a83",
+   "board": {
+    "lanes": [
+     {
+      "active": 0,
+      "blocked": 0,
+      "done": 4,
+      "laneId": "ln_753b7ca5",
+      "onUser": 0,
+      "pending": 0,
+      "title": "North harbour"
+     },
+     {
+      "active": 1,
+      "blocked": 0,
+      "done": 1,
+      "laneId": "ln_0b5368a8",
+      "onUser": 0,
+      "pending": 2,
+      "title": "South harbour"
+     }
+    ],
+    "statusState": "focused",
+    "statusText": "Reading the soundings of the south harbour",
+    "truncated": false,
+    "updatedAtMs": 1806305400000
+   },
+   "latestActivityMs": 1806305400000,
+   "pendingAskCount": 0,
+   "project": {
+    "id": "pj-e6155642",
+    "roots": [
+     "/projects/tide-tables"
+    ]
+   },
+   "residence": {
+    "harness": "opencode",
+    "session": "ses_86fafab0770cd6e72289",
+    "state": "active"
+   },
+   "unreadNoticeCount": 0,
+   "waitingModulesKnown": false,
+   "work": {
+    "campaigns": 0,
+    "consults": 0,
+    "masons": 0,
+    "sidekicks": 0
+   }
+  },
+  {
+   "activity": "busy",
+   "activityAtMs": 1806305400000,
+   "agentId": "agent_031494d41612da40",
+   "board": {
+    "lanes": [
+     {
+      "active": 1,
+      "blocked": 0,
+      "done": 2,
+      "laneId": "ln_6cc22776",
+      "onUser": 0,
+      "pending": 2,
+      "title": "Flood marks"
+     }
+    ],
+    "statusState": "focused",
+    "statusText": "Comparing last year's floods with the forecast",
+    "truncated": false,
+    "updatedAtMs": 1806305400000
+   },
+   "latestActivityMs": 1806305400000,
+   "pendingAskCount": 0,
+   "project": {
+    "id": "pj-e6155642",
+    "roots": [
+     "/projects/tide-tables"
+    ]
+   },
+   "residence": {
+    "harness": "opencode",
+    "session": "ses_4d11e0f4b31c3ab535ae",
+    "state": "active"
+   },
+   "unreadNoticeCount": 0,
+   "waitingModulesKnown": false,
+   "work": {
+    "campaigns": 0,
+    "consults": 0,
+    "masons": 0,
+    "sidekicks": 0
+   }
+  },
+  {
+   "activity": "busy",
+   "activityAtMs": 1806305400000,
+   "agentId": "agent_242a799965dfff0b",
+   "board": {
+    "lanes": [
+     {
+      "active": 1,
+      "blocked": 0,
+      "done": 4,
+      "laneId": "ln_e1c09551",
+      "onUser": 0,
+      "pending": 0,
+      "title": "Grafting guide"
+     }
+    ],
+    "statusState": "focused",
+    "statusText": "Drawing the third graft",
+    "truncated": false,
+    "updatedAtMs": 1806305400000
+   },
+   "latestActivityMs": 1806305400000,
+   "pendingAskCount": 0,
+   "project": {
+    "id": "pj-776af52a",
+    "roots": [
+     "/projects/orchard"
+    ]
+   },
+   "residence": {
+    "harness": "opencode",
+    "session": "ses_63ad31dbdc34dee1ec39",
+    "state": "active"
+   },
+   "unreadNoticeCount": 0,
+   "waitingModulesKnown": false,
+   "work": {
+    "campaigns": 0,
+    "consults": 0,
+    "masons": 0,
+    "sidekicks": 0
+   }
+  },
+  {
+   "activity": "idle",
+   "activityAtMs": 1806197400000,
+   "agentId": "agent_9286c435908858b7",
+   "board": {
+    "lanes": [],
+    "statusState": "focused",
+    "statusText": "All the apple trees are counted.",
+    "truncated": false,
+    "updatedAtMs": 1806305400000
+   },
+   "latestActivityMs": 1806197400000,
+   "pendingAskCount": 0,
+   "project": {
+    "id": "pj-776af52a",
+    "roots": [
+     "/projects/orchard"
+    ]
+   },
+   "residence": {
+    "harness": "opencode",
+    "session": "ses_c49a8846fb39f7302994",
+    "state": "active"
+   },
+   "unreadNoticeCount": 0,
+   "waitingModulesKnown": false,
+   "work": {
+    "campaigns": 0,
+    "consults": 0,
+    "masons": 0,
+    "sidekicks": 0
+   }
+  },
+  {
+   "activity": "idle",
+   "activityAtMs": 1806294600000,
+   "agentId": "agent_d69b045b870e8e9e",
+   "board": {
+    "lanes": [],
+    "truncated": false
+   },
+   "latestActivityMs": 1806294600000,
+   "pendingAskCount": 1,
+   "project": {
+    "id": "pj-68bd571f",
+    "roots": [
+     "/projects/lighthouse"
+    ]
+   },
+   "residence": {
+    "harness": "opencode",
+    "session": "ses_aa2381b2beecaeffa4d7",
+    "state": "active"
+   },
+   "unreadNoticeCount": 0,
+   "waitingModulesKnown": false,
+   "work": {
+    "campaigns": 0,
+    "consults": 0,
+    "masons": 0,
+    "sidekicks": 0
+   }
+  },
+  {
+   "activity": "busy",
+   "activityAtMs": 1806305400000,
+   "agentId": "agent_b8b615433731bb33",
+   "board": {
+    "lanes": [
+     {
+      "active": 0,
+      "blocked": 1,
+      "done": 2,
+      "laneId": "ln_0febf3d5",
+      "onUser": 0,
+      "pending": 1,
+      "title": "New lamp"
+     }
+    ],
+    "statusState": "focused",
+    "statusText": "Measuring how far the new lamp reaches",
+    "truncated": false,
+    "updatedAtMs": 1806305400000
+   },
+   "latestActivityMs": 1806305400000,
+   "pendingAskCount": 0,
+   "project": {
+    "id": "pj-68bd571f",
+    "roots": [
+     "/projects/lighthouse"
+    ]
+   },
+   "residence": {
+    "harness": "opencode",
+    "session": "ses_c2a63099b4faec9d6ab1",
+    "state": "active"
+   },
+   "unreadNoticeCount": 0,
+   "waitingModulesKnown": false,
+   "work": {
+    "campaigns": 0,
+    "consults": 0,
+    "masons": 0,
+    "sidekicks": 0
+   }
+  },
+  {
+   "activity": "idle",
+   "activityAtMs": 1806303900000,
+   "agentId": "agent_93f3dbab53894902",
+   "board": {
+    "lanes": [],
+    "statusState": "focused",
+    "statusText": "Every test of the fog horn passes.",
+    "truncated": false,
+    "updatedAtMs": 1806305400000
+   },
+   "latestActivityMs": 1806303900000,
+   "pendingAskCount": 0,
+   "project": {
+    "id": "pj-68bd571f",
+    "roots": [
+     "/projects/lighthouse"
+    ]
+   },
+   "residence": {
+    "harness": "opencode",
+    "session": "ses_3e9d45ce3e4f1661d4d8",
+    "state": "active"
+   },
+   "unreadNoticeCount": 0,
+   "waitingModulesKnown": false,
+   "work": {
+    "campaigns": 0,
+    "consults": 0,
+    "masons": 0,
+    "sidekicks": 0
+   }
+  }
+ ],
+ "cursor": "4650be15c1cba16a3989fedccd6d0d50:3",
+ "final": true,
+ "kind": "resync",
+ "unreadNoticeCount": 0
+}

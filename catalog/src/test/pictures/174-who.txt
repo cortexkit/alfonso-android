@@ -1,0 +1,10 @@
+sheet “Who”  0,64 360x756
+heading “Who”  22,100 270x25
+    22,100 270x25 Who
+button “Close”  302,92 44x44
+box “Any Fonso”, off  16,142 328x50
+    82,156.7 75.3x21 Any Fonso
+box “Juniper”, on  16,192 328x62
+    82,212.7 55x21 Juniper
+box “Wren”, off  16,254 328x62
+    82,274.7 37.7x21 Wren

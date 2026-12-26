@@ -1,0 +1,10 @@
+heading “harbour.tiff, home-pc · 96 MB”  50,43.3 97.7x37.7
+    50,43.3 86.3x19.7 harbour.tiff
+    50,63 97.7x18 home-pc · 96 MB
+button “Close”  302,40 44x44
+heading “harbour.tiff”  126,414.7 108x28.7
+    126,414.7 108x28.7 harbour.tiff
+text “This file is too large to show here. Load all of it to open it in another app.”  32,451.3 296x44
+    32,451.3 296x44 in 2 lines This file is too large to show here. Load all of it to open it in another app.
+button “Load all of it”  16,728 328x52
+    135.7,743.7 89x21 Load all of it

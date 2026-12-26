@@ -1,0 +1,28 @@
+button “Back”  14,38 44x44
+heading “Claude, mila@example.com · on home-pc”, Works  22,96 316x130
+    142.7,172 75x30 Claude
+    69,204 222x22 mila@example.com · on home-pc
+text “home-pc isn’t answering, What stands here of it is from 12:06 PM.”  16,244 328x63
+    66,256 177x21 home-pc isn’t answering
+    66,277 233.3x18 What stands here of it is from 12:06 PM.
+text “mila@example.com, Signed in as”  16,319 328x50
+    32,333.7 87.3x21 Signed in as
+    204.3,334.7 123.7x19 mila@example.com
+text “Plan, Max 20x, found by the vault”  16,369 328x50
+    32,383.7 32x21 Plan
+    158,384.7 170x19 Max 20x, found by the vault
+text “Cost, Covered by a plan · Default”  16,419 328x50
+    32,433.7 33x21 Cost
+    163,434.7 165x19 Covered by a plan · Default
+heading “Access you gave, ACCESS YOU GAVE”  22,497 129.7x18
+    22,497 129.7x18 ACCESS YOU GAVE
+button “Claude plugin for OpenCode”  16,523 328x50
+    32,537.7 202x21 Claude plugin for OpenCode
+button “Model Runner”  16,573 328x50
+    32,587.7 101x21 Model Runner
+button “Sign out, home-pc isn’t answering”, can't be pressed  16,635 328x63
+    32,647 59.7x21 Sign out
+    32,668 140.3x18 home-pc isn’t answering
+button “Delete Claude…, home-pc isn’t answering”, can't be pressed  16,698 328x63
+    32,710 112x21 Delete Claude…
+    32,731 140.3x18 home-pc isn’t answering

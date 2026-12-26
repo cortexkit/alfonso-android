@@ -1,0 +1,47 @@
+button “Close”  14,38 44x44
+heading “Juniper”  130.7,44 98.7x32
+    170.7,50.3 58.7x19.7 Juniper
+heading “Lasts until you revoke it”  58,104 139x18
+    58,104 139x18 Lasts until you revoke it
+text “Juniper can use printer-site until you revoke it. You can revoke it under Permissions.”  58,127 272x40
+    58,127 272x40 in 2 lines Juniper can use printer-site until you revoke it. You can revoke it under Permissions.
+text “printer-api”  32,205 90.3x25
+    32,205 90.3x25 printer-api
+text “API key”  139.3,208.7 43.7x18
+    139.3,208.7 43.7x18 API key
+text “Broad”  209,208.7 36.3x18
+    209,208.7 36.3x18 Broad
+text “Used on api.harbour-print.example, under /v1”  32,230 279x20
+    32,230 279x20 Used on api.harbour-print.example, under /v1
+text “apt-get install ghostscript --no-install-recommends --yes”  32,260 296x39
+    32,260 418x19 apt-get install ghostscript --no-install-recommends --yes
+button “Copy”  32,306 84.3x34
+    71,315 32.3x16.3 Copy
+text “The printer’s driver needs it to read PDF files.”  32,357 296x46.3
+    32,357 296x46.3 in 2 lines The printer’s driver needs it to read PDF files.
+text “12m ago”  32,427.3 48.3x18
+    32,427.3 48.3x18 12m ago
+text “home-pc”  32,445.3 72.3x18
+    54,445.3 50.3x18 home-pc
+text “Juniper”  32,463.3 96x32
+    73,469 55x21 Juniper
+text “@cortexkit/flow-board-tidy, Tidy the board”  32,495.3 190.7x40
+    32,495.3 104x21 Tidy the board
+    32,516.3 190.7x19 @cortexkit/flow-board-tidy
+button “Try again”  32,542.3 111x34
+    71,551.3 59x16.3 Try again
+button “Revoke”  151,542.3 72.7x34
+    164,551.3 46.7x16.3 Revoke
+button “Flow”, can't be pressed, under way  231.7,542.3 81.7x34
+    270.7,551.3 29.7x16.3 Flow
+button “cortexkit.io/install”  32,597.3 115.7x20
+    32,597.3 115.7x20 cortexkit.io/install
+text “The key for the printer’s website, home-pc, studio”  32,671.3 211.3x60
+    32,671.3 211.3x42 in 2 lines The key for the printer’s website
+    32,713.3 95.7x18 home-pc, studio
+button “Revoke, The key for the printer’s website, Revoke”  255.3,684.3 72.7x34
+    268.3,693.3 46.7x16.3 Revoke
+text “Needs your confirmation on studio”  32,746.3 199.7x18
+    32,746.3 199.7x18 Needs your confirmation on studio
+button “Confirm…, The key for the printer’s website, Confirm…”  266.7,745.3 61.3x20
+    266.7,745.3 61.3x20 Confirm…

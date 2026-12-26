@@ -1,0 +1,23 @@
+heading “Juniper asks, home-pc”  16,32.7 242x39
+    64,32.7 93x21 Juniper asks
+    83,53.7 50.3x18 home-pc
+button “Close”  260,30 44x44
+text “The page has room for one picture. Most visitors look only at this page.”  32,93 256x40
+heading “Outcome, OUTCOME”  22,175 70.3x18
+    22,175 70.3x18 OUTCOME
+text “Answered”  32,215 71.7x21
+    32,215 71.7x21 Answered
+heading “Answer, ANSWER”  22,278 59.7x18
+    22,278 59.7x18 ANSWER
+text “The map with the upper path”  32,318 177.7x20
+    32,318 177.7x20 The map with the upper path
+heading “You wrote this, and it wasn’t sent., YOU WROTE THIS, AND IT WASN’T SENT.”  22,380 276x34
+    22,380 276x34 in 2 lines YOU WROTE THIS, AND IT WASN’T SENT.
+text “Your answer”  32,436 71.7x18
+    32,436 71.7x18 Your answer
+text “The map, but please turn it so that the harbour is at the bottom.”  32,454 256x40
+    32,454 256x40 in 2 lines The map, but please turn it so that the harbour is at the bottom.
+button “Copy”  32,501 84.3x34
+    71,510 32.3x16.3 Copy
+button “Delete”  124.3,501 92.3x34
+    163.3,510 40.3x16.3 Delete

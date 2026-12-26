@@ -1,0 +1,5 @@
+text “The message is too long.”, is said when it changes  18,608 336x18
+    18,608 145x18 The message is too long.
+field “Message harbour-walk, Please put the upper path on the first page, and the ramp for the wheelchairs below it. The ferry can go: nobody takes it in winter. /  / And ask @Moss for the walking times.”  10,630 298x158
+    10,630 282x138 in 6 lines Please put the upper path on the first page, and the ramp for the wheelchairs below it. The ferry can go: nobody takes it in winter. /  / And ask @Moss for the walking times.
+button “Send message”  308,744 42x44

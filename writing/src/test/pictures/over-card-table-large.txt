@@ -1,0 +1,37 @@
+sheet “Code tools status”  14,155.7 332x566.3
+heading “Code tools status  Agent Foundational Toolkit”  30,169.7 300x74
+    30,169.7 300x74 in 2 lines Code tools status  Agent Foundational Toolkit
+text “Search, Ready”  30,252.7 143x72.7
+    30,252.7 77x34.7 Search
+    30,287.3 75.3x38 Ready
+text “Code map, Ready”  187,252.7 143x72.7
+    187,252.7 114x34.7 Code map
+    187,287.3 75.3x38 Ready
+text “Errors, 2”  30,335.3 143x72.7
+    30,335.3 66.7x34.7 Errors
+    30,370 15.3x38 2
+text “Warnings, —”  187,335.3 143x72.7
+    187,335.3 104.3x34.7 Warnings
+    187,370 20.7x38 —
+button “Hide details”  30,417.3 139x37.3
+    30,417.3 139x37.3 Hide details
+text “Kotlin”  30,468 66.3x37.3
+    30,468 66.3x37.3 Kotlin
+text “Files, 812”  30,507.3 143x72.7
+    30,507.3 52x34.7 Files
+    30,542 46.3x38 812
+text “Errors, 2”  187,507.3 143x72.7
+    187,507.3 66.7x34.7 Errors
+    187,542 15.3x38 2
+text “Rust”  30,592 52.3x37.3
+    30,592 52.3x37.3 Rust
+text “Files, 472”  30,631.3 143x72.7
+    30,631.3 52x34.7 Files
+    30,666 46x38 472
+text “Errors, 0”  187,631.3 143x72.7
+    187,631.3 66.7x34.7 Errors
+    187,666 15.3x38 0
+button “Juniper”  12,746 44x44
+text “Code tools status”  82,752.7 9.7x30.3
+    82,752.7 9.7x30.3 /
+button “Remove command”  311.3,760.3 15x15

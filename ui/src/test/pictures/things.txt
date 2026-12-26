@@ -1,0 +1,27 @@
+button “Back”  14,38 44x44
+heading “Flows”  157.7,50 44.7x19.7
+    157.7,50 44.7x19.7 Flows
+field “Search flows, ”  16,92 202.7x48
+    16,92 113.3x21 
+    60,104.7 91.3x23 Search flows
+DropdownList “All flows”  226.7,94 117.3x44
+    260.7,108 54.3x16.3 All flows
+button “GitHub watches, Each wakes one Fonso when a pull request, an issue or a run changes., Template, 5, 1 failed”  16,150 328x125
+    61,163 244x21 GitHub watches
+    30,190 300x40 in 2 lines Each wakes one Fonso when a pull request, an issue or a run changes.
+    39,241 56.3x18 Template
+    112.3,242 7x16 5
+    136.3,241 42x18 1 failed
+button “Reminders, 12 made, Wakes one Fonso once, at a time it picks., Every Fonso with the Alfonso persona may make one”  16,285 328x115
+    61,298 209x21 Reminders
+    282,300 48x18 12 made
+    30,325 255x20 Wakes one Fonso once, at a time it picks.
+    30,351 300x36 in 2 lines Every Fonso with the Alfonso persona may make one
+button “Remind Juniper at 18:00, Ask the printer whether the printer is ready., Waiting · Reaches Juniper”  16,410 328x113
+    73,423 257x21 Remind Juniper at 18:00
+    73,446 257x40 in 2 lines Ask the printer whether the printer is ready.
+    89,492 150x18 Waiting · Reaches Juniper
+button “The printer’s list, Last run failed · Reaches Moss · last run failed 2h ago, Version 3 is waiting for approval.”  16,533 328x109
+    73,546 257x21 The printer’s list
+    89,573 241x34 in 2 lines Last run failed · Reaches Moss · last run failed 2h ago
+    73,611 188.3x18 Version 3 is waiting for approval.

@@ -1,0 +1,6 @@
+heading “tide_table.py, home-pc · 4.8 MB”  50,43.3 101x37.7
+    50,43.3 98.7x19.7 tide_table.py
+    50,63 101x18 home-pc · 4.8 MB
+button “Close”  302,40 44x44
+text “1 of 5 MB”  152,248 56x18
+    152,248 56x18 1 of 5 MB

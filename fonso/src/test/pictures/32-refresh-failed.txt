@@ -1,0 +1,47 @@
+button “Menu”  14,38 44x44
+button “Filter”  302,38 44x44
+text “Juniper”  152.3,50.7 55x19
+    152.3,50.7 55x19 Juniper
+text “Working, Harbour walk · studio”  0,92 360x70
+    104,100 53x19.3 Working
+    89,122.3 123.7x18 Harbour walk · studio
+tab “Work 2”, chosen  16,168 80.7x36
+    34.3,178 44x16.3 Work 2
+tab “Asks 1”, not chosen  96.7,168 79.3x36
+    115,178 42.7x16.3 Asks 1
+tab “Timeline”, not chosen  176,168 91.7x36
+    194.3,178 55x16.3 Timeline
+tab “Shells”, not chosen  267.7,168 75.7x36
+    286,178 39x16.3 Shells
+text “Showing the last details read. The latest refresh failed.”  24,210 312x36
+    24,210 312x36 in 2 lines Showing the last details read. The latest refresh failed.
+one of several “All”, chosen  16,267 48x34
+    32,274.3 16x19.3 All
+one of several “Masons 1”, not chosen  71,267 83.3x34
+    84,274.3 57.3x19.3 Masons 1
+one of several “Sidekicks 1”, not chosen  161.3,267 93.3x34
+    174.3,274.3 67.3x19.3 Sidekicks 1
+one of several “Athena”, not chosen  261.7,267 71.7x34
+    274.7,274.3 45.7x19.3 Athena
+heading “Running, RUNNING, 2”  22,324 78.3x18
+    22,324 65.7x18 RUNNING
+    93.7,324 6.7x16 2
+button “Measure the lower loop again, 12m, Opus 5.6”  16,350 328x71
+    78,362 213x21 Measure the lower loop again
+    93,388 23x18 12m
+    132,388 52.3x18 Opus 5.6
+button “Which signs stand at the lookout?, waits for an answer · 3m”  16,421 328x86
+    98,433 205x42 in 2 lines Which signs stand at the lookout?
+    113,477 140.3x18 waits for an answer · 3m
+heading “Today, TODAY”  22,535 46.7x18
+    22,535 46.7x18 TODAY
+button “Draw the map for the handout, Done · 38m, 9.4”  16,561 328x86
+    78,573 182.3x42 in 2 lines Draw the map for the handout
+    78,617 65.7x18 Done · 38m
+    277.3,596 16.7x16 9.4
+button “Find the tide tables of the last two years, Done · 4m”  16,647 328x86
+    98,659 205x42 in 2 lines Find the tide tables of the last two years
+    98,703 59.3x18 Done · 4m
+button “Is the upper path safe in winter?, Failed · 11m”  16,733 328x86
+    78,745 225x42 in 2 lines Is the upper path safe in winter?
+    93,789 65x18 Failed · 11m

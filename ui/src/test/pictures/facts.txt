@@ -1,0 +1,24 @@
+button “Back”  14,38 44x44
+heading “harbour-walk #14”  112,50 135.7x19.7
+    112,50 135.7x19.7 harbour-walk #14
+text “Came from, Made from GitHub watches by Juniper”  32,106 296x44
+    32,108 64.7x18 Came from
+    142,106 186x44 in 2 lines Made from GitHub watches by Juniper
+text “Reaches, Juniper”  32,157 296x22
+    32,159 49.3x18 Reaches
+    142,157 50x22 Juniper
+text “Runs on, A pull request gets feedback”  32,186 296x44
+    32,188 47.3x18 Runs on
+    142,186 186x44 in 2 lines A pull request gets feedback
+text “Current version, 3”  32,237 296x22
+    32,239 88.3x18 Current version
+    142,237 8.3x22 3
+text “Computer, home-pc and studio”  32,299 296x22
+    57,301 57.3x18 Computer
+    142,299 132x22 home-pc and studio
+text “By, Tally”  32,328 296x22
+    57,330 14x18 By
+    142,328 30.7x22 Tally
+text “@cortexkit/flow-board-tidy-with-a-long-name, Id”  32,357 296x44
+    57,359 11x18 Id
+    142,357 186x44 in 2 lines @cortexkit/flow-board-tidy-with-a-long-name

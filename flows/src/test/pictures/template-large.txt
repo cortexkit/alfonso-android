@@ -1,0 +1,20 @@
+button “Back”  14,38 44x44
+heading “Reminders”  129.3,47.7 101x24.3
+    129.3,47.7 101x24.3 Reminders
+text “Wakes one Fonso once, at a time it picks, with words it chooses.”  22,92 316x112
+    22,92 316x112 in 3 lines Wakes one Fonso once, at a time it picks, with words it chooses.
+heading “What a copy asks for, WHAT A COPY ASKS FOR”  22,234 316x67.3
+    22,234 316x67.3 in 2 lines WHAT A COPY ASKS FOR
+text “When, A time within the next 4 weeks, 2 days”  16,309.3 328x130.3
+    32,321.3 71x37 When
+    32,358.3 296x69.3 in 2 lines A time within the next 4 weeks, 2 days
+text “Words, Something this app can’t describe”  16,439.7 328x130.3
+    32,451.7 80.3x37 Words
+    32,488.7 296x69.3 in 2 lines Something this app can’t describe
+text “How often, A whole number from 1 to 5, Optional”  16,570 328x165
+    32,582 129.3x37 How often
+    32,619 296x69.3 in 2 lines A whole number from 1 to 5
+    32,688.3 93.3x34.7 Optional
+text “Wakes it, One of these: at once · when it’s idle”  16,735 328x85
+    32,747 107x37 Wakes it
+    32,784 296x69.3 in 2 lines One of these: at once · when it’s idle

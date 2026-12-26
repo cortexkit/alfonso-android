@@ -1,0 +1,29 @@
+button “Menu”  14,30 44x44
+button “Filter”  262,30 44x44
+text “Juniper”  132.3,42.7 55x19
+    132.3,42.7 55x19 Juniper
+text “The map is drawn. I’m checking the walking times now.”  132,105 156x130
+    132,105 156x130 in 5 lines The map is drawn. I’m checking the walking times now.
+text “Working”  116,248 71x28.3
+    134,257 53x19.3 Working
+tab “Board 2, Board”, not chosen  16,292.3 144x44
+    63,306.3 37.7x16.3 Board
+tab “Artifacts 5, Artifacts”, chosen  160,292.3 144x44
+    198,306.3 55.3x16.3 Artifacts
+heading “New replies, NEW REPLIES”  22,354.3 93.3x18
+    22,354.3 93.3x18 NEW REPLIES
+button “handout.md, 3 open notes, 4 min ago”  16,380.3 288x63
+    78,392.3 86.7x21 handout.md
+    92,413.3 75.7x18 3 open notes
+    226.3,402.3 61.7x19 4 min ago
+heading “Recent, RECENT”  22,471.3 54.3x18
+    22,471.3 54.3x18 RECENT
+button “Map of the upper path, PNG · 412 KB, 38 min ago”  16,497.3 288x84
+    78,509.3 128.3x42 in 2 lines Map of the upper path
+    78,551.3 78x18 PNG · 412 KB
+    218.3,529.7 69.7x19 38 min ago
+button “Tide times for December, Done · 2 notes, 2 h ago”  16,581.3 288x58.7
+    78,593.3 152x42 in 2 lines Tide times for December
+    78,635.3 83.7x18 Done · 2 notes
+    242,613.7 46x19 2 h ago
+text “Juniper”, Working  0,504 320x80

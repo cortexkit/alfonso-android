@@ -1,0 +1,18 @@
+sheet “Hiring Harbour-letters”  0,414 360x406
+heading “Hiring Harbour-letters”  22,440 188.7x25
+    22,440 188.7x25 Hiring Harbour-letters
+text “Make Harbour-letters”, Done  32,495 296x21
+    62,495 156x21 Make Harbour-letters
+text “Give it its persona and purpose”, Done  32,528 296x21
+    62,528 224x21 Give it its persona and purpose
+text “Start its first chat on Model Runner, Model Runner can’t run Claude Opus 5.6 for this account right now.”, Failed  32,561 296x57
+    62,561 253.7x21 Start its first chat on Model Runner
+    62,582 266x36 in 2 lines Model Runner can’t run Claude Opus 5.6 for this account right now.
+text “Tell it who hired it and who it reports to”, Not started yet  32,630 296x42
+    62,630 266x42 in 2 lines Tell it who hired it and who it reports to
+text “Harbour-letters exists, and its chat has started.”  24,698 270x18
+    24,698 270x18 Harbour-letters exists, and its chat has started.
+button “Close”  16,732 159x44
+    76.7,744 37.7x20 Close
+button “Try again”  185,732 159x44
+    233.3,744 62.7x20 Try again

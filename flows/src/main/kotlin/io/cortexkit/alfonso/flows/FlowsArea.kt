@@ -1,0 +1,104 @@
+package io.cortexkit.alfonso.flows
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import io.cortexkit.alfonso.bridge.ComputerKey
+import io.cortexkit.alfonso.bridge.ComputerName
+import io.cortexkit.alfonso.bridge.FonsoId
+import io.cortexkit.alfonso.bridge.automations.Filter
+import io.cortexkit.alfonso.bridge.automations.KeyNeeded
+import io.cortexkit.alfonso.bridge.automations.View
+import io.cortexkit.alfonso.bridge.automations.Which
+import io.cortexkit.alfonso.bridge.features.AutomationsPage
+import io.cortexkit.alfonso.bridge.features.OnAutomations
+
+/** Where the pages of the flows lead. */
+sealed interface ToFlows {
+    data object Back : ToFlows
+
+    /** A group, a template, or what was removed: a page on top of this one. */
+    data class Deeper(val view: View) : ToFlows
+
+    /** The place for a key that a flow on this computer waits for. It lies over the sheet of the flow. */
+    data class AddKey(val computer: ComputerKey, val key: KeyNeeded) : ToFlows
+}
+
+/** The list with nothing narrowed. The whole area begins here. */
+val allFlows = View.Groups("", Filter(Which.All, null))
+
+/**
+ * What each of the open pages has shown last. The core has only one page of the flows and makes it for the one on top. So the page below shows
+ * what it had while the one on top is moved aside, and keeps its place in the list.
+ *
+ * One for as long as any of the pages is open.
+ */
+@Stable
+class LastFlows {
+    private val pages = HashMap<Any, AutomationsPage>()
+
+    /** The page for what is looked at: the new one if it's about that, and otherwise the last one that was. */
+    internal fun of(wanted: View, new: AutomationsPage?): AutomationsPage? {
+        if (new != null && sortOf(new.view) == sortOf(wanted)) pages[sortOf(wanted)] = new
+        return pages[sortOf(wanted)]
+    }
+
+    /** Another search is the same page, and what was found for the last letter stays until the next one is answered. */
+    private fun sortOf(view: View): Any = when (view) {
+        is View.Groups -> "all"
+        is View.Templates -> "templates"
+        is View.Group, is View.Template, View.Removed -> view
+    }
+}
+
+/**
+ * One of the pages of the flows, by what it's about.
+ *
+ * @param page what the core says, whatever it's about just now. Null until it has said something.
+ * @param isOnTop whether it's the page that the person sees. Only that one tells the core what it's about.
+ * @param core another number when the core began anew. It then knows only what the area was opened with, and hears once more what is looked at.
+ * @param computers what the person calls a computer. Null for one that isn't paired any more.
+ */
+@Composable
+fun FlowsArea(
+    about: View, page: AutomationsPage?, last: LastFlows, isOnTop: Boolean, core: Long, computers: (ComputerKey) -> ComputerName?, does: (OnAutomations) -> Unit,
+    goes: (ToFlows) -> Unit,
+) {
+    var wanted by rememberSaveable(stateSaver = ViewSaver) { mutableStateOf(about) }
+    LaunchedEffect(wanted, isOnTop, core) { if (isOnTop) does(OnAutomations.Look(wanted)) }
+    val shown = last.of(wanted, page)
+    val names = rememberNames(shown, computers)
+    when (val view = wanted) {
+        is View.Groups, is View.Templates -> FlowsScreen(view, shown, names, { wanted = it }, does, goes)
+        is View.Group -> GroupScreen(shown, names, does, goes)
+        is View.Template -> TemplateScreen(shown, names, does, goes)
+        View.Removed -> RemovedScreen(shown, names, does, goes)
+    }
+    val sheet = shown?.sheet ?: return
+    // While the page above it opens, this one can still have a sheet of before.
+    if (isOnTop) FlowSheet(sheet, names, does, goes)
+}
+
+/** Only the list itself changes what it's about. The others are what they were opened with. */
+internal val ViewSaver = listSaver<View, Any?>(
+    save = {
+        when (it) {
+            is View.Groups -> listOf(it.search, it.filter.which.name, it.filter.fonso?.text)
+            is View.Templates -> listOf(it.search)
+            is View.Group, is View.Template, View.Removed -> emptyList()
+        }
+    },
+    restore = {
+        when (it.size) {
+            3 -> View.Groups(it[0] as String, Filter(Which.valueOf(it[1] as String), (it[2] as String?)?.let(::FonsoId)))
+            1 -> View.Templates(it[0] as String)
+            else -> null
+        }
+    },
+)

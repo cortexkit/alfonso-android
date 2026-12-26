@@ -1,0 +1,217 @@
+== phone-artifacts/fixtures/artifacts-list-v1/bundle-entry-alone.json
+page.bundle is none of the two lists
+
+== phone-artifacts/fixtures/artifacts-list-v1/bundle-siblings-collected.json
+page.bundle is none of the two lists
+
+== phone-artifacts/fixtures/artifacts-list-v1/list-collapsed-first-page.json
+<owner-agent>: 1 rows, more: true
+RECENT artifact:art_00000000000000a3 "report.html" at Some(3000): Text
+    File { short: Named("HTML"), bytes: Some(10) }
+    opens WebPage(Opening { source: Artifact { computer: "studio", id: "art_00000000000000a3" }, name: Some("report.html"), mime: Some("text/html"), line: None, within: Elsewhere, artifact_is_page: Some(true) })
+
+== phone-artifacts/fixtures/artifacts-list-v1/list-default.json
+<owner-agent>: 2 rows, more: false
+RECENT artifact:art_00000000000000a3 "report.html" at Some(3000): Text
+    File { short: Named("HTML"), bytes: Some(10) }
+    opens WebPage(Opening { source: Artifact { computer: "studio", id: "art_00000000000000a3" }, name: Some("report.html"), mime: Some("text/html"), line: None, within: Elsewhere, artifact_is_page: Some(true) })
+RECENT artifact:art_00000000000000a1 "notes.html" at Some(1000): Text
+    File { short: Named("HTML"), bytes: Some(10) }
+    opens WebPage(Opening { source: Artifact { computer: "studio", id: "art_00000000000000a1" }, name: Some("notes.html"), mime: Some("text/html"), line: None, within: Elsewhere, artifact_is_page: Some(true) })
+
+== phone-artifacts/fixtures/artifacts-list-v1/list-include-all.json
+<owner-agent>: 5 rows, more: false
+RECENT artifact:art_00000000000000a5 "index.html" at Some(5000): Text
+    File { short: Named("HTML"), bytes: Some(10) }
+    opens Artifact(Opening { source: Artifact { computer: "studio", id: "art_00000000000000a5" }, name: Some("index.html"), mime: Some("application/vnd.alfonso.page-bundle+json"), line: None, within: Elsewhere, artifact_is_page: Some(false) })
+RECENT artifact:art_00000000000000a6 "index.html" at Some(4500): Text
+    File { short: Named("HTML"), bytes: Some(10) }
+    opens WebPage(Opening { source: Artifact { computer: "studio", id: "art_00000000000000a6" }, name: Some("index.html"), mime: Some("text/html"), line: None, within: Elsewhere, artifact_is_page: Some(true) })
+RECENT artifact:art_00000000000000a4 "review.diff" at Some(4000): CodeChange
+    File { short: Named("DIFF"), bytes: Some(10) }
+    opens Artifact(Opening { source: Artifact { computer: "studio", id: "art_00000000000000a4" }, name: Some("review.diff"), mime: Some("text/x-diff"), line: None, within: Elsewhere, artifact_is_page: Some(false) })
+RECENT artifact:art_00000000000000a3 "report.html" at Some(3000): Text
+    File { short: Named("HTML"), bytes: Some(10) }
+    opens WebPage(Opening { source: Artifact { computer: "studio", id: "art_00000000000000a3" }, name: Some("report.html"), mime: Some("text/html"), line: None, within: Elsewhere, artifact_is_page: Some(true) })
+RECENT artifact:art_00000000000000a1 "notes.html" at Some(1000): Text
+    File { short: Named("HTML"), bytes: Some(10) }
+    opens WebPage(Opening { source: Artifact { computer: "studio", id: "art_00000000000000a1" }, name: Some("notes.html"), mime: Some("text/html"), line: None, within: Elsewhere, artifact_is_page: Some(true) })
+
+== phone-artifacts/fixtures/artifacts-list-v1/list-next-page.json
+<owner-agent>: 1 rows, more: false
+RECENT artifact:art_00000000000000a1 "notes.html" at Some(1000): Text
+    File { short: Named("HTML"), bytes: Some(10) }
+    opens WebPage(Opening { source: Artifact { computer: "studio", id: "art_00000000000000a1" }, name: Some("notes.html"), mime: Some("text/html"), line: None, within: Elsewhere, artifact_is_page: Some(true) })
+
+== phone-artifacts/fixtures/artifacts-list-v1/refused-entry-not-html.json
+page.bundle is none of the two lists
+
+== phone-artifacts/fixtures/content-list-for-user-v1/artifact-agent-filter.json
+agent_bbbbbbbb: 1 rows, more: false
+RECENT artifact:art_0000000000000002 "Document 2" at Some(200): Link
+    Link(Some("example.com"))
+    opens Web("https://example.com/document")
+
+== phone-artifacts/fixtures/content-list-for-user-v1/artifact-empty.json
+agent_juniper: 0 rows, more: false
+
+== phone-artifacts/fixtures/content-list-for-user-v1/artifact-first-page.json
+agent_aaaaaaaa: 1 rows, more: true
+RECENT artifact:art_0000000000000003 "Document 3" at Some(200): Link
+    Link(Some("example.com"))
+    opens Web("https://example.com/document")
+agent_bbbbbbbb: 1 rows, more: true
+RECENT artifact:art_0000000000000002 "Document 2" at Some(200): Link
+    Link(Some("example.com"))
+    opens Web("https://example.com/document")
+
+== phone-artifacts/fixtures/content-list-for-user-v1/artifact-next-page.json
+agent_aaaaaaaa: 1 rows, more: false
+RECENT artifact:art_0000000000000001 "Document 1" at Some(100): Link
+    Link(Some("example.com"))
+    opens Web("https://example.com/document")
+agent_cccccccc: 1 rows, more: false
+RECENT artifact:art_0000000000000004 "Document 4" at Some(150): Link
+    Link(Some("example.com"))
+    opens Web("https://example.com/document")
+
+== phone-artifacts/fixtures/content-list-for-user-v1/artifact-project-filter.json
+agent_aaaaaaaa: 2 rows, more: false
+RECENT artifact:art_0000000000000003 "Document 3" at Some(200): Link
+    Link(Some("example.com"))
+    opens Web("https://example.com/document")
+RECENT artifact:art_0000000000000001 "Document 1" at Some(100): Link
+    Link(Some("example.com"))
+    opens Web("https://example.com/document")
+
+== phone-artifacts/fixtures/content-list-for-user-v1/artifact-refused-agent.json
+refused with operator_required: is there false
+
+== phone-artifacts/fixtures/content-list-for-user-v1/artifact-workspace-filter.json
+agent_aaaaaaaa: 2 rows, more: false
+RECENT artifact:art_0000000000000003 "Document 3" at Some(200): Link
+    Link(Some("example.com"))
+    opens Web("https://example.com/document")
+RECENT artifact:art_0000000000000001 "Document 1" at Some(100): Link
+    Link(Some("example.com"))
+    opens Web("https://example.com/document")
+agent_cccccccc: 1 rows, more: false
+RECENT artifact:art_0000000000000004 "Document 4" at Some(150): Link
+    Link(Some("example.com"))
+    opens Web("https://example.com/document")
+
+== phone-artifacts/fixtures/content-list-for-user-v1/review-agent-filter.json
+agent_bbbbbbbb: 1 rows, more: false
+RECENT review:rev_02 "review-2.md" at Some(200): Markdown
+    Notes { open: 0, all: 0 }
+    opens Review { review: "rev_02", computer: "studio", document: File { fonso: "agent_bbbbbbbb", path: "/documents/review-2.md" } }
+
+== phone-artifacts/fixtures/content-list-for-user-v1/review-empty.json
+agent_juniper: 0 rows, more: false
+
+== phone-artifacts/fixtures/content-list-for-user-v1/review-first-page.json
+agent_aaaaaaaa: 1 rows, more: true
+RECENT review:rev_03 "a 1234567..abcdef1" at Some(200): CodeChange
+    Notes { open: 0, all: 0 }
+    opens Nothing
+    without its notes: CodeChange
+agent_bbbbbbbb: 1 rows, more: true
+RECENT review:rev_02 "review-2.md" at Some(200): Markdown
+    Notes { open: 0, all: 0 }
+    opens Review { review: "rev_02", computer: "studio", document: File { fonso: "agent_bbbbbbbb", path: "/documents/review-2.md" } }
+
+== phone-artifacts/fixtures/content-list-for-user-v1/review-next-page.json
+agent_aaaaaaaa: 1 rows, more: false
+RECENT review:rev_01 "Document 1" at Some(100): Text
+    Notes { open: 0, all: 0 }
+    opens Artifact(Opening { source: Artifact { computer: "studio", id: "art_0000000000000001" }, name: Some("Document 1"), mime: Some("text/html"), line: None, within: Elsewhere, artifact_is_page: None })
+    without its notes: NoQuestion
+agent_cccccccc: 1 rows, more: false
+RECENT review:rev_04 "review-4.md" at Some(150): Markdown
+    Notes { open: 0, all: 0 }
+    opens Review { review: "rev_04", computer: "studio", document: File { fonso: "agent_cccccccc", path: "/documents/review-4.md" } }
+
+== phone-artifacts/fixtures/content-list-for-user-v1/review-project-filter.json
+agent_aaaaaaaa: 2 rows, more: false
+RECENT review:rev_03 "a 1234567..abcdef1" at Some(200): CodeChange
+    Notes { open: 0, all: 0 }
+    opens Nothing
+    without its notes: CodeChange
+RECENT review:rev_01 "Document 1" at Some(100): Text
+    Notes { open: 0, all: 0 }
+    opens Artifact(Opening { source: Artifact { computer: "studio", id: "art_0000000000000001" }, name: Some("Document 1"), mime: Some("text/html"), line: None, within: Elsewhere, artifact_is_page: None })
+    without its notes: NoQuestion
+
+== phone-artifacts/fixtures/content-list-for-user-v1/review-refused-agent.json
+refused with operator_required: is there false
+
+== phone-artifacts/fixtures/content-list-for-user-v1/review-workspace-filter.json
+agent_aaaaaaaa: 2 rows, more: false
+RECENT review:rev_03 "a 1234567..abcdef1" at Some(200): CodeChange
+    Notes { open: 0, all: 0 }
+    opens Nothing
+    without its notes: CodeChange
+RECENT review:rev_01 "Document 1" at Some(100): Text
+    Notes { open: 0, all: 0 }
+    opens Artifact(Opening { source: Artifact { computer: "studio", id: "art_0000000000000001" }, name: Some("Document 1"), mime: Some("text/html"), line: None, within: Elsewhere, artifact_is_page: None })
+    without its notes: NoQuestion
+agent_cccccccc: 1 rows, more: false
+RECENT review:rev_04 "review-4.md" at Some(150): Markdown
+    Notes { open: 0, all: 0 }
+    opens Review { review: "rev_04", computer: "studio", document: File { fonso: "agent_cccccccc", path: "/documents/review-4.md" } }
+
+== phone-notes/fixtures/review-list-v1/cursor-filter-refusal.json
+refused with invalid_cursor: is there true
+
+== phone-notes/fixtures/review-list-v1/diff-row.json
+documents-agent: 1 rows, more: false
+RECENT review:rv_documents_diff "repository ed8aa69..1a202a3" at Some(1700000000003): CodeChange
+    Notes { open: 1, all: 1 }
+    opens Nothing
+    without its notes: CodeChange
+
+== phone-notes/fixtures/review-list-v1/file-row.json
+documents-agent: 2 rows, more: false
+NEW review:rv_documents_file "plan.md" at Some(1700000000002): Markdown
+    Notes { open: 1, all: 1 }
+    opens Review { review: "rv_documents_file", computer: "studio", document: File { fonso: "documents-agent", path: "/documents/plan.md" } }
+RECENT review:rv_documents_newer "plan.md" at Some(1700000000001): Markdown
+    Notes { open: 1, all: 1 }
+    opens Review { review: "rv_documents_newer", computer: "studio", document: File { fonso: "documents-agent", path: "/documents/plan.md" } }
+
+== phone-notes/fixtures/review-list-v1/first-page.json
+documents-agent: 1 rows, more: true
+RECENT review:rv_documents_newer "plan.md" at Some(1700000000001): Markdown
+    Notes { open: 1, all: 1 }
+    opens Review { review: "rv_documents_newer", computer: "studio", document: File { fonso: "documents-agent", path: "/documents/plan.md" } }
+
+== phone-notes/fixtures/review-list-v1/second-page.json
+documents-agent: 1 rows, more: false
+NEW review:rv_documents_file "plan.md" at Some(1700000000002): Markdown
+    Notes { open: 1, all: 1 }
+    opens Review { review: "rv_documents_file", computer: "studio", document: File { fonso: "documents-agent", path: "/documents/plan.md" } }
+
+== phone-notes/fixtures/reviews-v1/list-by-artifact-ask.json
+<head-agent-id>: 1 rows, more: false
+RECENT review:<artifact-review-1> "Design notes.md" at Some(1700000000000): Markdown
+    Notes { open: 2, all: 2 }
+    opens Review { review: "<artifact-review-1>", computer: "studio", document: Attachment { question: "ask_attachment_design", artifact: "<artifact-1>" } }
+
+== phone-notes/fixtures/reviews-v1/list-by-artifact.json
+<head-agent-id>: 2 rows, more: false
+RECENT review:<artifact-review-1> "Design notes.md" at Some(1700000000000): Markdown
+    Notes { open: 2, all: 2 }
+    opens Review { review: "<artifact-review-1>", computer: "studio", document: Attachment { question: "ask_attachment_design", artifact: "<artifact-1>" } }
+RECENT review:<artifact-review-2> "Design notes.md" at Some(1700000000000): Markdown
+    Notes { open: 0, all: 0 }
+    opens Review { review: "<artifact-review-2>", computer: "studio", document: Attachment { question: "ask_attachment_design_again", artifact: "<artifact-1>" } }
+
+== phone-notes/fixtures/reviews-v1/list-by-path.json
+<head-agent-id>: 2 rows, more: false
+NEW review:<review-1> "plan.md" at Some(1700000000000): Markdown
+    Notes { open: 4, all: 4 }
+    opens Review { review: "<review-1>", computer: "studio", document: File { fonso: "<head-agent-id>", path: "<project-root>/plan.md" } }
+RECENT review:<review-2> "plan.md" at Some(1700000000000): Markdown
+    Notes { open: 1, all: 1 }
+    opens Review { review: "<review-2>", computer: "studio", document: File { fonso: "<head-agent-id>", path: "<project-root>/plan.md" } }
+

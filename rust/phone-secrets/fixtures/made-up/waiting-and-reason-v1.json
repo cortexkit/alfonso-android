@@ -1,0 +1,40 @@
+{
+  "request": {"method": "secret.list", "params": {}},
+  "reply": {
+    "result": {
+      "mode": "fleet",
+      "catch_up": {"complete": true},
+      "secrets": [
+        {
+          "name": "map-api",
+          "kind": "agent_api_key",
+          "incarnation": "0123456789abcdef0123456789abcdef",
+          "state": "active",
+          "host": "2001:db8::1",
+          "port": 8443,
+          "path_prefix": "",
+          "location": "authorization_bearer",
+          "waiting_computers": [
+            "fed-computer:33333333333333333333333333333333",
+            "fed-computer:44444444444444444444444444444444"
+          ],
+          "grants": [],
+          "flow_grants": [],
+          "fleet_grants": []
+        },
+        {
+          "name": "weather-api",
+          "kind": "agent_api_key",
+          "incarnation": "fedcba9876543210fedcba9876543210",
+          "state": "corrupt",
+          "unusable_reason": "a_reason_of_tomorrow",
+          "host": "api.example.com",
+          "location": "header:X-Api-Key",
+          "grants": [],
+          "flow_grants": [],
+          "fleet_grants": []
+        }
+      ]
+    }
+  }
+}

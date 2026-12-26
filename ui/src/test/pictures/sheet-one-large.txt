@@ -1,0 +1,6 @@
+sheet “Remind Harbour tomorrow at 07:30”  0,64 360x756
+heading “Remind Harbour tomorrow at 07:30”  22,100 270x84.7
+    22,100 270x84.7 in 2 lines Remind Harbour tomorrow at 07:30
+button “Close”  302,92 44x44
+text “Paused”  22,192.7 101.3x35.3
+    38,192.7 85.3x35.3 Paused

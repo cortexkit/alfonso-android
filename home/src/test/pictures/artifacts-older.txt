@@ -1,0 +1,33 @@
+button “Menu”  14,38 44x44
+button “Filter”  302,38 44x44
+text “Juniper”  152.3,50.7 55x19
+    152.3,50.7 55x19 Juniper
+text “The map is drawn. I’m checking the walking times now.”  132,113 196x78
+    132,113 196x78 in 3 lines The map is drawn. I’m checking the walking times now.
+text “Working”  116,204 71x28.3
+    134,213 53x19.3 Working
+tab “Board”, not chosen  16,248.3 164x44
+    79.3,262.3 37.7x16.3 Board
+tab “Artifacts 4+, Artifacts”, chosen  180,248.3 164x44
+    224.3,262.3 55.3x16.3 Artifacts
+button “Map of the upper path, PNG · 412 KB, 38 min ago”  16,312.3 328x63
+    78,324.3 159x21 Map of the upper path
+    78,345.3 78x18 PNG · 412 KB
+    258.3,334.3 69.7x19 38 min ago
+button “Tide times for December, Done · 2 notes, 2 h ago”  16,375.3 328x63
+    78,387.3 179x21 Tide times for December
+    78,408.3 83.7x18 Done · 2 notes
+    282,397.3 46x19 2 h ago
+button “Tide table, harbour.example, 5 h ago”  16,438.3 328x63
+    78,450.3 72x21 Tide table
+    78,471.3 96.3x18 harbour.example
+    282,460.3 46x19 5 h ago
+button “Offer from the printer, PDF · 96 KB, 1 d ago”  16,501.3 328x63
+    78,513.3 154.7x21 Offer from the printer
+    78,534.3 68.3x18 PDF · 96 KB
+    281.7,523.3 46.3x19 1 d ago
+button “Show older artifacts”, can't be pressed, under way  16,576.3 328x52
+    107,592 146x21 Show older artifacts
+text “Showing the last artifacts read. The latest refresh failed.”  24,638.3 312x36
+    24,638.3 312x36 in 2 lines Showing the last artifacts read. The latest refresh failed.
+text “Juniper”, Working  0,724 360x80

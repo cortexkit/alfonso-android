@@ -1,0 +1,310 @@
+//! Requests to the account service, for signing in. What is in them and what an answer means is a matter of `phone-join`.
+//!
+//! **Each is sent once.** The first arrival uses a code up, so a second one that nobody has asked for would turn a right code into
+//! one that is refused. `phone-join` knows when it's worth another try.
+
+use std::sync::{Arc, OnceLock};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+use phone_core::Report;
+use phone_join::{Answer, Event, Millis, Request, Secret};
+use reqwest::header::{
+    ACCEPT, CONTENT_TYPE, DATE, HeaderMap, HeaderName, HeaderValue, RETRY_AFTER,
+};
+use reqwest::{Client, Method, Response, Url, redirect};
+use tokio_util::bytes::Bytes;
+use zeroize::Zeroizing;
+
+use crate::computer::Shared;
+use crate::proxy::{self, IsKnown};
+use crate::record::{JoiningLine, Line};
+
+/// After this time there is no answer. `phone-join` waits as long.
+const PATIENCE: Duration = Duration::from_secs(30);
+/// No answer of the service is nearly as long.
+const LONGEST: usize = 64 * 1024;
+/// The header with a proof that the person has signed in just now, for one purpose.
+const PROOF: HeaderName = HeaderName::from_static("ck-step-up");
+
+/// The way to the service.
+pub(crate) struct Requests {
+    /// `None` when the address isn't one, or not a safe one. Then no request is ever answered.
+    base: Option<Url>,
+    /// Made with the first request. Most runs of the app have none.
+    client: OnceLock<Option<Client>>,
+    /// Until then a request ends as it does without a network, and nothing goes out.
+    is_proxy_known: IsKnown,
+}
+
+impl Requests {
+    pub fn new(address: &str) -> Self {
+        let base = Url::parse(address).ok();
+        Self {
+            base: base.filter(is_safe),
+            client: OnceLock::new(),
+            is_proxy_known: proxy::is_known,
+        }
+    }
+
+    /// `None` when nothing may be sent now.
+    fn client(&self) -> Option<&Client> {
+        if !(self.is_proxy_known)() {
+            return None;
+        }
+        let make = || {
+            proxy::over_it(Client::builder())
+                .timeout(PATIENCE)
+                // Another address could be anybody's.
+                .redirect(redirect::Policy::none())
+                // Each request makes a connection of its own. Between a mail and its code, minutes pass, and one that is open
+                // since then may be dead without anybody having noticed: then the code is sent into nothing.
+                .pool_max_idle_per_host(0)
+                .build()
+                .ok()
+        };
+        self.client.get_or_init(make).as_ref()
+    }
+
+    /// Sends something with the phone's own token to another address, once. Returns the HTTP code and the text of the answer, or `None`
+    /// when there is none.
+    pub async fn call(
+        &self,
+        method: &Method,
+        address: Url,
+        token: &str,
+        body: Vec<u8>,
+    ) -> Option<(u16, Secret)> {
+        let answer = self.call_with(method, address, token, None, body).await?;
+        Some((answer.status, answer.body))
+    }
+
+    /// The same with a fresh proof that it's the person, if there is one, and with the whole answer.
+    pub async fn call_with(
+        &self,
+        method: &Method,
+        address: Url,
+        token: &str,
+        proof: Option<&Secret>,
+        body: Vec<u8>,
+    ) -> Option<Answer> {
+        let mut request = (self.client()?.request(method.clone(), address))
+            .bearer_auth(token)
+            .header(CONTENT_TYPE, "application/json")
+            .header(ACCEPT, "application/json")
+            .body(body);
+        if let Some(proof) = proof {
+            let mut value = HeaderValue::from_str(proof.expose()).ok()?;
+            // Nobody who writes the headers down gets to see it.
+            value.set_sensitive(true);
+            request = request.header(PROOF, value);
+        }
+        let response = request.send().await.ok()?;
+        Some(Answer {
+            status: response.status().as_u16(),
+            retry_after: text(response.headers(), RETRY_AFTER).map(str::to_owned),
+            clock_ahead: None,
+            body: read(response).await?,
+        })
+    }
+
+    /// The address of this path at the service where the person signs in.
+    pub fn address(&self, path: &str) -> Option<Url> {
+        self.base.as_ref()?.join(path).ok()
+    }
+
+    /// The answer, or `None` when there is none, when it's too long, or when it's no text.
+    async fn ask(&self, request: &Request) -> Option<Answer> {
+        let address = self.address(request.route.path())?;
+        let body = Bytes::from_owner(Wiped(request.body.clone()));
+        let response = (self.client()?.post(address))
+            .header(CONTENT_TYPE, "application/json")
+            .header(ACCEPT, "application/json")
+            .body(body)
+            .send()
+            .await
+            .ok()?;
+        // At once: the body may take its time, and the service has looked at its clock before that.
+        let clock_ahead = clock_ahead(response.headers(), SystemTime::now());
+        Some(Answer {
+            status: response.status().as_u16(),
+            retry_after: text(response.headers(), RETRY_AFTER).map(str::to_owned),
+            clock_ahead,
+            body: read(response).await?,
+        })
+    }
+}
+
+/// Whether something secret may be sent there.
+pub(crate) fn is_safe(address: &Url) -> bool {
+    address.scheme() == "https" || is_this_computer(address)
+}
+
+/// Plain HTTP is for the tests, whose service is on the same computer.
+fn is_this_computer(address: &Url) -> bool {
+    address.scheme() == "http" && matches!(address.host_str(), Some("127.0.0.1" | "[::1]"))
+}
+
+/// Lends the text to the client and wipes it afterwards.
+struct Wiped(Secret);
+
+impl AsRef<[u8]> for Wiped {
+    fn as_ref(&self) -> &[u8] {
+        self.0.expose().as_bytes()
+    }
+}
+
+/// Sends a request. Its answer, or that there is none, is told once.
+pub(crate) fn begin(shared: &Arc<Shared>, request: Request) {
+    let its = shared.clone();
+    shared.tasks.spawn(async move {
+        let number = request.number;
+        its.outlet
+            .tell(Report::Joining(match its.sends(&request).await {
+                Some(answer) => Event::Answered(number, answer),
+                None => Event::NotAnswered(number),
+            }));
+    });
+}
+
+impl Shared {
+    /// Sends a request of a sign-in, whichever one it is, and notes that.
+    pub async fn sends(&self, request: &Request) -> Option<Answer> {
+        let answer = self.requests.ask(request).await;
+        let status = answer.as_ref().map(|answer| answer.status);
+        let line = JoiningLine::Asked(request.route.path(), status);
+        self.note(Line::Joining(line));
+        answer
+    }
+}
+
+async fn read(mut response: Response) -> Option<Secret> {
+    // Its whole length at once, so that no copy is left behind by growing.
+    let mut body = Zeroizing::new(Vec::with_capacity(LONGEST));
+    while let Some(part) = response.chunk().await.ok()? {
+        if part.len() > LONGEST - body.len() {
+            return None;
+        }
+        body.extend_from_slice(&part);
+    }
+    // The bytes are moved and not copied. Those of a text that is none are lost here, and hold nothing that counts.
+    String::from_utf8(std::mem::take(&mut *body))
+        .ok()
+        .map(Secret::new)
+}
+
+fn text(headers: &HeaderMap, name: HeaderName) -> Option<&str> {
+    headers.get(name)?.to_str().ok()
+}
+
+/// How far the service's clock is ahead of the phone's. It says whole seconds, which is more than enough here.
+fn clock_ahead(headers: &HeaderMap, now: SystemTime) -> Option<Millis> {
+    let there = moment(text(headers, DATE)?)?;
+    let here = now.duration_since(UNIX_EPOCH).ok()?.as_millis();
+    Some(there.saturating_sub(Millis::try_from(here).ok()?))
+}
+
+/// The time of day in Unix milliseconds from the only form that a server may send, for example `Sun, 06 Nov 1994 08:49:37 GMT`
+/// (RFC 9110, section 5.6.7).
+fn moment(date: &str) -> Option<Millis> {
+    const MONTHS: [&str; 12] = [
+        "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+    ];
+    let (_, date) = date.split_once(", ")?;
+    let parts: Vec<&str> = date.strip_suffix(" GMT")?.split([' ', ':']).collect();
+    let [day, month, year, hour, minute, second] = parts[..] else {
+        return None;
+    };
+    let number = |text: &str, most: i64| {
+        let is_one = text.bytes().all(|letter| letter.is_ascii_digit());
+        let number = is_one.then(|| text.parse::<i64>().ok())??;
+        (number <= most).then_some(number)
+    };
+    let month = MONTHS.iter().position(|name| *name == month)? as i64;
+    let (day, year) = (number(day, 31)?, number(year, 9999)?);
+    // A leap second counts as 60.
+    let (hour, minute, second) = (number(hour, 23)?, number(minute, 59)?, number(second, 60)?);
+    // The days since 1970, counted in years that begin in March, so that the leap day is the last one of a year.
+    let (year, month) = if month < 2 {
+        (year - 1, month + 10)
+    } else {
+        (year, month - 2)
+    };
+    let days = 365 * year + year / 4 - year / 100 + year / 400 + (153 * month + 2) / 5 + day - 1;
+    let days = days - 719_468;
+    Some((((days * 24 + hour) * 60 + minute) * 60 + second) * 1_000)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_servers_date_is_read() {
+        for (date, seconds) in [
+            ("Thu, 01 Jan 1970 00:00:00 GMT", 0),
+            ("Sun, 06 Nov 1994 08:49:37 GMT", 784_111_777),
+            ("Tue, 29 Feb 2000 23:59:59 GMT", 951_868_799),
+            ("Wed, 01 Mar 2000 00:00:00 GMT", 951_868_800),
+            ("Wed, 23 Dec 2026 10:00:00 GMT", 1_798_020_000),
+        ] {
+            assert_eq!(moment(date), Some(seconds * 1_000), "{date}");
+        }
+        for date in [
+            "",
+            "Sunday, 06-Nov-94 08:49:37 GMT",
+            "Sun Nov  6 08:49:37 1994",
+            "Sun, 06 Nov 1994 08:49:37",
+            "Sun, 06 Nov 1994 25:49:37 GMT",
+            "Sun, 06 Nov 1994 08:49:37 1 GMT",
+            "Sun, 06 Now 1994 08:49:37 GMT",
+            "Sun, -6 Nov 1994 08:49:37 GMT",
+        ] {
+            assert_eq!(moment(date), None, "{date}");
+        }
+    }
+
+    /// Only a phone waits for that word, so the test plays one that hasn't said it.
+    #[test]
+    fn nothing_goes_out_before_the_phone_has_said_which_proxy_there_is() {
+        crate::driver::has_a_provider();
+        let mut runtime = tokio::runtime::Builder::new_current_thread();
+        let runtime = runtime.enable_all().build().expect("a runtime");
+        runtime.block_on(async {
+            let host = tokio::net::TcpListener::bind("127.0.0.1:0").await;
+            let host = host.expect("a port");
+            let address = host.local_addr().expect("it has one");
+            let mut requests = Requests::new(&format!("http://{address}"));
+            let sends = async |requests: &Requests| {
+                let address = requests.address("/v1/anything").expect("an address");
+                requests
+                    .call(&Method::GET, address, "token", Vec::new())
+                    .await
+            };
+            requests.is_proxy_known = || false;
+            assert!(sends(&requests).await.is_none());
+            let nobody = tokio::time::timeout(Duration::from_millis(50), host.accept());
+            assert!(nobody.await.is_err(), "somebody came");
+            // With the word it goes. The host hangs up at once.
+            requests.is_proxy_known = || true;
+            let (answer, came) =
+                tokio::join!(sends(&requests), async { host.accept().await.map(|_| ()) });
+            assert!(answer.is_none() && came.is_ok());
+        });
+    }
+
+    #[test]
+    fn only_a_safe_address_is_asked() {
+        let may = |address: &str| Requests::new(address).base.is_some();
+        assert!(may("https://account.example.test"));
+        assert!(may("http://127.0.0.1:4711"));
+        for address in [
+            "http://account.example.test",
+            "http://127.0.0.1.example.test",
+            "http://192.0.2.1",
+            "ftp://127.0.0.1",
+            "",
+        ] {
+            assert!(!may(address), "{address}");
+        }
+    }
+}

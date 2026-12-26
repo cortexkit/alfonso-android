@@ -1,0 +1,9 @@
+heading “harbour-map.pdf, home-pc · 38 KB”  50,43.3 130.7x37.7
+    50,43.3 130.7x19.7 harbour-map.pdf
+    50,63 94.3x18 home-pc · 38 KB
+button “More”  252,40 44x44
+button “Close”  302,40 44x44
+text “1 of 2”  163.7,753.7 32.7x19.3
+    163.7,753.7 32.7x19.3 1 of 2
+text “The file isn’t there anymore. This is the copy on this phone.”  30,116 300x40
+    30,116 300x40 in 2 lines The file isn’t there anymore. This is the copy on this phone.

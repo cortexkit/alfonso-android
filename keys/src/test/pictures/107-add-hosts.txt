@@ -1,0 +1,41 @@
+sheet “Add a secret”  0,64 360x756
+button “Cancel”  16,103.3 61x21
+    22,103.3 49x21 Cancel
+button “Save”  275,92 69x44
+    293,104 33x20 Save
+heading “Add a secret”  22,146 107.3x25
+    22,146 107.3x25 Add a secret
+one of several “API key”, chosen  16,192 72x34
+    29,199.3 46x19.3 API key
+one of several “Site login”, not chosen  95,192 84.7x34
+    108,199.3 58.7x19.3 Site login
+one of several “Password for sudo”, not chosen  186.7,192 142.3x34
+    199.7,199.3 116.3x19.3 Password for sudo
+field “Name, Fonsos ask for it by this name., printer-api”  16,233 328x95
+    16,233 113.3x21 printer-api
+    22,233 34.7x18 Name
+    22,310 177x18 Fonsos ask for it by this name.
+field “Where it’s used, *.harbour-print.example”  16,363 248.7x48
+    16,363 167.7x21 *.harbour-print.example
+button “Remove, *.harbour-print.example, Remove”  264.7,377 79.3x20
+    278.7,377 51.3x20 Remove
+field “Path prefix (optional), such as /v1, ”  16,411.7 328x48
+    16,411.7 113.3x21 
+text “Covers any one name directly under harbour-print.example.”  22,465.7 316x36
+    22,465.7 316x36 in 2 lines Covers any one name directly under harbour-print.example.
+field “Where it’s used, 192.168.1.20”  16,513.7 248.7x48
+    16,513.7 113.3x21 192.168.1.20
+button “Remove, 192.168.1.20, Remove”  264.7,527.7 79.3x20
+    278.7,527.7 51.3x20 Remove
+field “Path prefix (optional), such as /v1, /api”  16,562.3 328x48
+    16,562.3 113.3x21 /api
+text “The computer behind this address needs a certificate that home-pc trusts.”  24,622.3 312x36
+    24,622.3 312x36 in 2 lines The computer behind this address needs a certificate that home-pc trusts.
+heading “Where the key goes”  22,672.3 115x18
+    22,672.3 115x18 Where the key goes
+one of several “Authorization: Bearer”, chosen  16,702.3 161.7x34
+    29,709.7 135.7x19.3 Authorization: Bearer
+one of several “Sign in with this token”, not chosen  16,750.3 165x34
+    29,757.7 139x19.3 Sign in with this token
+one of several “A named header”, not chosen  188,750.3 130.7x34
+    201,757.7 104.7x19.3 A named header

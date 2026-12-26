@@ -1,0 +1,284 @@
+{
+  "library": "io.github.webrtc-sdk:android",
+  "version": "150.7871.10",
+  "sha256": "a7fce0bd117e52e7dcf5f89a8a706ff4b7c03fb54f496fb404a03f87b215e343",
+  "source": "https://github.com/webrtc-sdk/webrtc/tree/45da21b2e48019b9b7c4ef158e73aad7cfb7793e",
+  "license": "Apache-2.0 AND BSD-3-Clause",
+  "texts": [
+    "webrtc.txt",
+    "webrtc-notice.txt",
+    "../Apache-2.0.txt"
+  ],
+  "parts": [
+    {
+      "name": "webrtc/abseil-cpp",
+      "version": "7c92732938de",
+      "license": "Apache-2.0",
+      "source": "https://chromium.googlesource.com/chromium/src/third_party/+/7c92732938de0ef7e28f5da231994723f938f407/abseil-cpp/",
+      "texts": [
+        "abseil-cpp.txt"
+      ]
+    },
+    {
+      "name": "webrtc/bionic",
+      "version": "ndk-r28",
+      "license": "BSD-2-Clause",
+      "source": "https://android.googlesource.com/platform/bionic/+/refs/heads/ndk-r28-release/libc/arch-common/bionic/",
+      "texts": [
+        "bionic.txt"
+      ]
+    },
+    {
+      "name": "webrtc/boringssl",
+      "version": "f91f1447397c",
+      "license": "Apache-2.0",
+      "source": "https://boringssl.googlesource.com/boringssl/+/f91f1447397c6719f9774dfb8e67329378e1f3d3/",
+      "texts": [
+        "boringssl.txt"
+      ]
+    },
+    {
+      "name": "webrtc/chromium",
+      "version": "36ff40421665",
+      "license": "BSD-3-Clause",
+      "source": "https://chromium.googlesource.com/chromium/src/+/36ff404216656d0a28613012d6a6920c575e9832/",
+      "texts": [
+        "chromium.txt"
+      ]
+    },
+    {
+      "name": "webrtc/compiler-rt",
+      "version": "b7f9fa6b211b",
+      "license": "Apache-2.0 WITH LLVM-exception",
+      "source": "https://chromium.googlesource.com/external/github.com/llvm/llvm-project/compiler-rt/+/b7f9fa6b211b362d3ca07ab2043419ebaf75d1d0/",
+      "texts": [
+        "compiler-rt.txt"
+      ]
+    },
+    {
+      "name": "webrtc/cpu_features",
+      "version": "d3b2440fcfc2",
+      "license": "Apache-2.0 AND BSD-2-Clause",
+      "source": "https://chromium.googlesource.com/external/github.com/google/cpu_features/+/d3b2440fcfc25fe8e6d0d4a85f06d68e98312f5b/",
+      "texts": [
+        "cpu_features.txt"
+      ]
+    },
+    {
+      "name": "webrtc/dav1d",
+      "version": "1718ff9aded9",
+      "license": "BSD-2-Clause",
+      "source": "https://chromium.googlesource.com/external/github.com/videolan/dav1d/+/1718ff9aded99f0a89f5c7940d6afb8948301e33/",
+      "texts": [
+        "dav1d.txt"
+      ]
+    },
+    {
+      "name": "webrtc/fiat-crypto",
+      "version": "f91f1447397c",
+      "license": "Apache-2.0",
+      "source": "https://boringssl.googlesource.com/boringssl/+/f91f1447397c6719f9774dfb8e67329378e1f3d3/third_party/fiat/",
+      "texts": [
+        "fiat-crypto.txt"
+      ]
+    },
+    {
+      "name": "webrtc/g711",
+      "version": "45da21b2e480",
+      "license": "LicenseRef-SpanDSP-G711-Public-Domain",
+      "source": "https://github.com/webrtc-sdk/webrtc/tree/45da21b2e48019b9b7c4ef158e73aad7cfb7793e/modules/third_party/g711",
+      "texts": [
+        "g711.txt"
+      ]
+    },
+    {
+      "name": "webrtc/g722",
+      "version": "45da21b2e480",
+      "license": "LicenseRef-SpanDSP-G722-Public-Domain-CMU",
+      "source": "https://github.com/webrtc-sdk/webrtc/tree/45da21b2e48019b9b7c4ef158e73aad7cfb7793e/modules/third_party/g722",
+      "texts": [
+        "g722.txt"
+      ]
+    },
+    {
+      "name": "webrtc/jni_zero",
+      "version": "7c92732938de",
+      "license": "BSD-3-Clause",
+      "source": "https://chromium.googlesource.com/chromium/src/third_party/+/7c92732938de0ef7e28f5da231994723f938f407/jni_zero/",
+      "texts": [
+        "jni_zero.txt"
+      ]
+    },
+    {
+      "name": "webrtc/libaom",
+      "version": "c213343c8d32",
+      "license": "BSD-2-Clause",
+      "source": "https://aomedia.googlesource.com/aom/+/c213343c8d32bcae729fe09fcba16e1f371cb23b/",
+      "texts": [
+        "libaom.txt"
+      ]
+    },
+    {
+      "name": "webrtc/libaom-fastfeat",
+      "version": "c213343c8d32",
+      "license": "BSD-3-Clause",
+      "source": "https://aomedia.googlesource.com/aom/+/c213343c8d32bcae729fe09fcba16e1f371cb23b/third_party/fastfeat/",
+      "texts": [
+        "libaom-fastfeat.txt"
+      ]
+    },
+    {
+      "name": "webrtc/libaom-vector",
+      "version": "c213343c8d32",
+      "license": "MIT",
+      "source": "https://aomedia.googlesource.com/aom/+/c213343c8d32bcae729fe09fcba16e1f371cb23b/third_party/vector/",
+      "texts": [
+        "libaom-vector.txt"
+      ]
+    },
+    {
+      "name": "webrtc/libc++",
+      "version": "5abc7f839700",
+      "license": "Apache-2.0 WITH LLVM-exception",
+      "source": "https://chromium.googlesource.com/external/github.com/llvm/llvm-project/libcxx/+/5abc7f839700f0f17338434e1c1c6a8c87c00c11/",
+      "texts": [
+        "libc++.txt"
+      ]
+    },
+    {
+      "name": "webrtc/libc++-ryu",
+      "version": "5abc7f839700",
+      "license": "BSL-1.0",
+      "source": "https://chromium.googlesource.com/external/github.com/llvm/llvm-project/libcxx/+/5abc7f839700f0f17338434e1c1c6a8c87c00c11/src/include/ryu/",
+      "texts": [
+        "libc++-ryu.txt"
+      ]
+    },
+    {
+      "name": "webrtc/libc++-unicode",
+      "version": "5abc7f839700",
+      "license": "Unicode-DFS-2016",
+      "source": "https://chromium.googlesource.com/external/github.com/llvm/llvm-project/libcxx/+/5abc7f839700f0f17338434e1c1c6a8c87c00c11/include/__format/",
+      "texts": [
+        "libc++-unicode.txt"
+      ]
+    },
+    {
+      "name": "webrtc/libc++abi",
+      "version": "8f11bb1d4438",
+      "license": "Apache-2.0 WITH LLVM-exception",
+      "source": "https://chromium.googlesource.com/external/github.com/llvm/llvm-project/libcxxabi/+/8f11bb1d4438d0239d0dfc1bd9456a9f31629dda/",
+      "texts": [
+        "libc++abi.txt"
+      ]
+    },
+    {
+      "name": "webrtc/libsrtp",
+      "version": "cd5d177bf1fd",
+      "license": "BSD-3-Clause",
+      "source": "https://chromium.googlesource.com/chromium/deps/libsrtp/+/cd5d177bf1fde755ddb4c7f0d9ff7693f8b49e5e/",
+      "texts": [
+        "libsrtp.txt"
+      ]
+    },
+    {
+      "name": "webrtc/libunwind",
+      "version": "d6c7a21e978f",
+      "license": "Apache-2.0 WITH LLVM-exception",
+      "source": "https://chromium.googlesource.com/external/github.com/llvm/llvm-project/libunwind/+/d6c7a21e978f0adaa43accaad53bc64f0b64f6ec/",
+      "texts": [
+        "libunwind.txt"
+      ]
+    },
+    {
+      "name": "webrtc/libvpx",
+      "version": "31af37b1bd27",
+      "license": "BSD-3-Clause",
+      "source": "https://chromium.googlesource.com/webm/libvpx/+/31af37b1bd2774d11a932c1cd9a3849328375f64/",
+      "texts": [
+        "libvpx.txt"
+      ]
+    },
+    {
+      "name": "webrtc/libyuv",
+      "version": "de63bd90f439",
+      "license": "BSD-3-Clause",
+      "source": "https://chromium.googlesource.com/libyuv/libyuv/+/de63bd90f4396313f864ad58b65279e7894451a9/",
+      "texts": [
+        "libyuv.txt"
+      ]
+    },
+    {
+      "name": "webrtc/llvm-libc",
+      "version": "be95a36286a2",
+      "license": "Apache-2.0 WITH LLVM-exception",
+      "source": "https://chromium.googlesource.com/external/github.com/llvm/llvm-project/libc/+/be95a36286a288c9437f5ed991720ccece1a6391/",
+      "texts": [
+        "llvm-libc.txt"
+      ]
+    },
+    {
+      "name": "webrtc/olesen-fft",
+      "version": "45da21b2e480",
+      "license": "LicenseRef-Olesen-FFT",
+      "source": "https://github.com/webrtc-sdk/webrtc/tree/45da21b2e48019b9b7c4ef158e73aad7cfb7793e/modules/third_party/fft",
+      "texts": [
+        "olesen-fft.txt"
+      ]
+    },
+    {
+      "name": "webrtc/ooura-fft",
+      "version": "45da21b2e480",
+      "license": "LicenseRef-Ooura-FFT",
+      "source": "https://github.com/webrtc-sdk/webrtc/tree/45da21b2e48019b9b7c4ef158e73aad7cfb7793e/common_audio/third_party/ooura",
+      "texts": [
+        "ooura-fft.txt"
+      ]
+    },
+    {
+      "name": "webrtc/opus",
+      "version": "7c92732938de",
+      "license": "BSD-3-Clause",
+      "source": "https://chromium.googlesource.com/chromium/src/third_party/+/7c92732938de0ef7e28f5da231994723f938f407/opus/src/",
+      "texts": [
+        "opus.txt"
+      ]
+    },
+    {
+      "name": "webrtc/perfetto",
+      "version": "82ad4b69cbaf",
+      "license": "Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause",
+      "source": "https://chromium.googlesource.com/external/github.com/google/perfetto/+/82ad4b69cbaf64e26c639061b1712756a9cc5e20/",
+      "texts": [
+        "perfetto.txt"
+      ]
+    },
+    {
+      "name": "webrtc/pffft",
+      "version": "7c92732938de",
+      "license": "LicenseRef-PFFFT-FFTPACK",
+      "source": "https://chromium.googlesource.com/chromium/src/third_party/+/7c92732938de0ef7e28f5da231994723f938f407/pffft/",
+      "texts": [
+        "pffft.txt"
+      ]
+    },
+    {
+      "name": "webrtc/rnnoise",
+      "version": "7c92732938de",
+      "license": "BSD-3-Clause",
+      "source": "https://chromium.googlesource.com/chromium/src/third_party/+/7c92732938de0ef7e28f5da231994723f938f407/rnnoise/",
+      "texts": [
+        "rnnoise.txt"
+      ]
+    },
+    {
+      "name": "webrtc/sqrt-floor",
+      "version": "45da21b2e480",
+      "license": "LicenseRef-Dijkstra-Sqrt-Public-Domain",
+      "source": "https://github.com/webrtc-sdk/webrtc/tree/45da21b2e48019b9b7c4ef158e73aad7cfb7793e/common_audio/third_party/spl_sqrt_floor",
+      "texts": [
+        "sqrt-floor.txt"
+      ]
+    }
+  ]
+}

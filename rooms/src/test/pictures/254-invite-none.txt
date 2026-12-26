@@ -1,0 +1,10 @@
+sheet “Invite Fonsos”  0,64 360x756
+button “Back”  14,96 44x44
+button “Close”  302,96 44x44
+heading “Invite Fonsos”  128.3,108 103x19.7
+    128.3,108 103x19.7 Invite Fonsos
+field “Fonso name, ”  16,146 328x48
+    16,146 113.3x21 
+    60,158.7 88.3x23 Fonso name
+text “Everybody is in this room already.”  24,208 191x18
+    24,208 191x18 Everybody is in this room already.

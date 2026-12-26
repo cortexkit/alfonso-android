@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Only to show that the isolated service can't use it, although the app around may. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Class names are written out: a leading dot would stand for the package of the test app, which ends in ".test". -->
+    <application android:label="Viewer tests">
+        <!-- Exported, because the tests open it through the shell, as a tap on the home screen would. -->
+        <activity
+            android:name="io.cortexkit.alfonso.viewer.ViewerPage"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" />
+
+        <!-- With exactly the attributes of the real service. A test compares them. -->
+        <service
+            android:name="io.cortexkit.alfonso.viewer.ProbingService"
+            android:exported="false"
+            android:isolatedProcess="true" />
+        <service
+            android:name="io.cortexkit.alfonso.viewer.MisbehavingService"
+            android:exported="false"
+            android:isolatedProcess="true" />
+    </application>
+</manifest>

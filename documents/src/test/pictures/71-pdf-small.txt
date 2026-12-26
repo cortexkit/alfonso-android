@@ -1,0 +1,7 @@
+heading “harbour-map.pdf, home-pc · 38 KB”  50,35.3 130.7x37.7
+    50,35.3 130.7x19.7 harbour-map.pdf
+    50,55 94.3x18 home-pc · 38 KB
+button “More”  212,32 44x44
+button “Close”  262,32 44x44
+text “1 of 2”  143.7,525.7 32.7x19.3
+    143.7,525.7 32.7x19.3 1 of 2

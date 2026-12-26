@@ -1,0 +1,291 @@
+//! Messages to a Fonso: where they go, and what becomes of them when the Fonso isn't there.
+
+use chat_outbox::{Address, ChatShows, MessageId, Shows, State as Stands, WaitsFor, Why};
+use phone_store::Field;
+use phone_views::ChatOf;
+
+use super::*;
+use crate::doing::{Number, SeenChat};
+use crate::kotlin::Refused;
+use crate::pages::{OnMessage, ToFonso, Unarrived};
+use crate::replies::text_of;
+
+const WORKSHOP: &str = "workshop";
+
+fn at(computer: &str) -> SeenChat {
+    SeenChat {
+        fonso: "ada".into(),
+        chat: ChatOf::At {
+            computer: computer.into(),
+            harness: "opencode".into(),
+            session: format!("ses-{computer}"),
+        },
+        place_was_read: true,
+        on: Some(computer.into()),
+    }
+}
+
+fn without_address(chat: ChatOf, on: Option<&str>) -> SeenChat {
+    SeenChat {
+        fonso: "ada".into(),
+        chat,
+        place_was_read: true,
+        on: on.map(Into::into),
+    }
+}
+
+/// From now on the lists of the computers say that the Fonso's chat is here.
+fn is_at(bench: &mut Bench, chat: SeenChat) {
+    bench.seen.chats = vec![chat];
+    bench.sees();
+}
+
+fn sends(bench: &mut Bench, id: CommandId, chat: &SeenChat) {
+    let to = ToFonso {
+        edition: 0,
+        fonso: "ada".into(),
+        text: format!("Hello {id}"),
+        files: Vec::new(),
+    };
+    bench.seen.chats = vec![chat.clone()];
+    let chat = chat.clone();
+    bench.does(|doing, now| doing.writes_to_a_fonso(id, to, chat, false, now));
+}
+
+fn does_with(bench: &mut Bench, id: CommandId, message: CommandId, what: OnMessage) {
+    let message = MessageId::new(text_of(message));
+    bench.does(|doing, now| doing.on_message(id, message, what, now));
+}
+
+fn stands(bench: &Bench) -> Vec<Stands> {
+    let messages: Vec<Unarrived> = bench.doing.messages_of(&"ada".into());
+    messages.into_iter().map(|its| its.message.state).collect()
+}
+
+fn refused(code: &str) -> ChangeEnd {
+    ChangeEnd::Ran(Answer::Refused {
+        code: code.into(),
+        detail: None,
+        message: None,
+    })
+}
+
+fn two_computers() -> Bench {
+    let mut bench = Bench::new();
+    bench.hear(Fact::Paired(vec![(1, STUDIO.into()), (2, WORKSHOP.into())]));
+    bench.hear(Fact::SessionUp(2));
+    bench.said();
+    bench
+}
+
+fn is_stopped(bench: &Bench, reason: &Why) -> bool {
+    let stands = stands(bench);
+    matches!(&stands[..], [Stands::Stopped { why, .. }] if why == reason)
+}
+
+#[test]
+fn a_message_goes_to_the_chat_of_its_fonso_once_it_is_stored() {
+    let mut bench = Bench::new();
+    bench.stores = false;
+    sends(&mut bench, 1, &at(STUDIO));
+    assert_eq!(bench.said(), ["outbox: begin with the draft"]);
+    let is_of_ada = |job: &Job| {
+        matches!(
+            job,
+            Job::Outbox(_, changes) if matches!(
+                &changes[..],
+                [OfMessage::Begin { field: Some(Field::Fonso(fonso)), .. }] if fonso.as_str() == "ada"
+            )
+        )
+    };
+    assert!(bench.jobs.iter().all(is_of_ada));
+    // Its place was known, so the same write says that it may have left.
+    bench.storage_says(&Ok(()));
+    assert_eq!(bench.replies, [(1, End::Done)]);
+    let (_, operation, params) = &bench.changes[0];
+    assert_eq!(operation, "session.enqueue_user_message");
+    assert_eq!(params["session"], "ses-studio");
+    assert_eq!(params["harness"], "opencode");
+    assert_eq!(params["clientMessageId"], text_of(1));
+    assert_eq!(params.get("mode"), None, "nobody has said that it's known");
+    bench.stores = true;
+    bench.change_ends(ran(&json!({ "ok": true })));
+    bench.waits(60 * SECOND);
+    assert!(bench.changes.is_empty(), "once is enough");
+
+    // It stays until its chat shows it, and is nothing that waits in a room.
+    assert_eq!(stands(&bench), [Stands::Taken { awaits: None }]);
+    assert_eq!(bench.doing.take_posts().posts, []);
+    assert_eq!(bench.doing.take_news_of_messages(), ["ada".into()].into());
+    let shows = ChatShows {
+        chat: Address {
+            computer: chat_outbox::ComputerId::new(STUDIO),
+            harness: "opencode".into(),
+            session: "ses-studio".into(),
+        },
+        messages: vec![(MessageId::new(text_of(1)), Shows::Arrived)],
+    };
+    bench.does(|doing, now| doing.chat_shows(shows, now));
+    assert!(stands(&bench).is_empty());
+    assert_eq!(bench.doing.take_news_of_messages(), ["ada".into()].into());
+}
+
+#[test]
+fn it_waits_until_the_lists_say_where_the_fonso_is_and_goes_along_when_it_moves() {
+    let mut bench = two_computers();
+    let unknown = without_address(ChatOf::Unknown, None);
+    sends(&mut bench, 1, &unknown);
+    bench.waits(7 * SECOND);
+    assert!(bench.changes.is_empty());
+    let what = WaitsFor::Place;
+    let waits = stands(&bench);
+    assert!(
+        matches!(&waits[..], [Stands::Waiting { what: its, .. }] if *its == what),
+        "{waits:?}"
+    );
+    is_at(&mut bench, without_address(ChatOf::Moving, Some(STUDIO)));
+    bench.waits(7 * SECOND);
+    assert!(bench.changes.is_empty());
+    is_at(&mut bench, at(WORKSHOP));
+    let (_, _, params) = &bench.changes[0];
+    assert_eq!(params["session"], "ses-workshop");
+    assert_eq!(params["clientMessageId"], text_of(1));
+}
+
+#[test]
+fn a_chat_that_says_so_takes_a_message_into_its_turn() {
+    let mut bench = Bench::new();
+    bench.does(|doing, _| doing.chat_takes(&"ada".into(), true));
+    sends(&mut bench, 1, &at(STUDIO));
+    assert_eq!(bench.changes[0].2["mode"], "steer");
+}
+
+/// The lists aren't read with each try of a message, however often a computer says that they are old.
+#[test]
+fn a_computer_that_has_not_got_the_fonso_any_more_has_the_lists_read_again() {
+    let mut bench = two_computers();
+    sends(&mut bench, 1, &at(STUDIO));
+    bench.said();
+    bench.change_ends(refused("session_moving"));
+    assert_eq!(bench.said(), ["outbox: keep", "where is ada"]);
+    let mut again = 0;
+    for _ in 0..30 {
+        bench.waits(SECOND);
+        if !bench.changes.is_empty() {
+            bench.change_ends(refused("session_moving"));
+        }
+        let said = bench.said();
+        again += said.iter().filter(|word| *word == "where is ada").count();
+    }
+    assert_eq!(again, 3, "every ten seconds");
+    is_at(&mut bench, at(WORKSHOP));
+    assert_eq!(bench.changes[0].2["session"], "ses-workshop");
+}
+
+#[test]
+fn what_will_never_go_stops_and_the_words_come_back() {
+    for (what, happens, why) in [
+        ("archived", 0, Why::Archived),
+        ("not paired any more", 1, Why::NotPaired),
+        ("moved out of reach", 2, Why::Moved),
+    ] {
+        let mut bench = two_computers();
+        bench.hear(Fact::SessionDown(1));
+        sends(&mut bench, 1, &at(STUDIO));
+        match happens {
+            0 => is_at(&mut bench, without_address(ChatOf::Archived, None)),
+            1 => {
+                bench.hear(Fact::Paired(vec![(2, WORKSHOP.into())]));
+                is_at(&mut bench, without_address(ChatOf::Unknown, None));
+            }
+            _ => is_at(&mut bench, without_address(ChatOf::OutOfReach, None)),
+        }
+        assert!(is_stopped(&bench, &why), "{what}: {:?}", stands(&bench));
+        assert_eq!(bench.doing.unsent_messages().len(), 1);
+        bench.said();
+        bench.stores = false;
+        does_with(&mut bench, 2, 1, OnMessage::Edit);
+        assert_eq!(bench.said(), ["outbox: hand back"], "{what}");
+        let Some(Job::Outbox(_, changes)) = bench.jobs.first() else {
+            panic!("it's stored");
+        };
+        let [OfMessage::HandBack { field, text, .. }] = &changes[..] else {
+            panic!("only the words go back");
+        };
+        assert_eq!((field, &**text), (&Field::Fonso("ada".into()), "Hello 1"));
+        bench.storage_says(&Ok(()));
+        assert_eq!(bench.replies.last(), Some(&(2, End::Done)));
+        assert!(stands(&bench).is_empty());
+    }
+}
+
+/// A computer that is paired again isn't the one from before, and nothing is held against it.
+#[test]
+fn a_computer_that_is_paired_again_gets_messages() {
+    let mut bench = two_computers();
+    bench.hear(Fact::Paired(vec![(2, WORKSHOP.into())]));
+    bench.hear(Fact::Paired(vec![(2, WORKSHOP.into()), (3, STUDIO.into())]));
+    sends(&mut bench, 1, &at(STUDIO));
+    bench.waits(7 * SECOND);
+    let waits = stands(&bench);
+    assert!(matches!(waits[..], [Stands::Waiting { .. }]), "{waits:?}");
+    bench.hear(Fact::SessionUp(3));
+    assert_eq!(bench.changes.len(), 1);
+}
+
+#[test]
+fn nothing_is_no_message() {
+    let mut bench = Bench::new();
+    let to = ToFonso {
+        edition: 0,
+        fonso: "ada".into(),
+        text: " \n".into(),
+        files: Vec::new(),
+    };
+    bench.does(|doing, now| doing.writes_to_a_fonso(1, to, at(STUDIO), false, now));
+    assert_eq!(bench.replies, [(1, End::Refused(Refused::Malformed))]);
+}
+
+/// Every computer says that the Fonso is on the next one. That goes on three times in a job, and a computer that has been asked
+/// isn't asked again.
+#[test]
+fn a_job_follows_a_fonso_three_times_and_asks_nobody_twice() {
+    let name = |number: Number| format!("computer-{number}");
+    // Behind so many the first one comes again.
+    for (all, asked) in [(6, vec![1, 2, 3, 4]), (2, vec![1, 2])] {
+        let mut bench = Bench::new();
+        let paired = (1..=all).map(|number| (number, name(number).as_str().into()));
+        bench.hear(Fact::Paired(paired.collect()));
+        let is_on = |number: Number| without_address(ChatOf::Unknown, Some(&name(number)));
+        sends(&mut bench, 1, &is_on(1));
+        bench.does(|doing, now| _ = doing.back(now));
+        bench.waits(31 * SECOND);
+        bench.hear(Fact::SessionDown(1));
+        bench.does(Doing::look_what_is_left);
+        assert_eq!(
+            bench.app().waits.expect("it waits").computers[0].0,
+            name(1).as_str().into()
+        );
+        bench.said();
+
+        let mut seen = Vec::new();
+        bench.does(Doing::sends_what_waits);
+        for number in (1..=all).cycle() {
+            let asks = format!("stay with [{number}], ask [{number}]");
+            if !bench.said().contains(&asks) {
+                break;
+            }
+            seen.push(number);
+            bench.hear(Fact::SessionUp(number));
+            assert!(!bench.doing.here.contains(&number), "nobody uses it yet");
+            bench.hear(Fact::WereFound(number, true));
+            is_at(&mut bench, is_on(number % all + 1));
+            bench.does(Doing::look_what_is_left);
+        }
+        assert_eq!(seen, asked);
+        assert!(bench.doing.has_sent_what_waits());
+        assert!(bench.changes.is_empty());
+        bench.does(Doing::sends_no_longer);
+        assert!(bench.app().waits.is_some(), "the next job begins anew");
+    }
+}

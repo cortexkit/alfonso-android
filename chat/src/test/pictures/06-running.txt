@@ -1,0 +1,28 @@
+button “Menu”  14,38 44x44
+button “Search”  204,38 48x44
+button “Needs you”, 3  252,38 48x44
+button “Chat detail”  300,38 48x44
+button “Juniper, Voice call, Juniper”  77.3,38 109x44
+    91.3,50.7 55x19 Juniper
+button “handout.md, harbour, 0.4 s”  28,480 304x38
+    52,490 80.7x17.7 handout.md
+    140.7,490 44.7x18 harbour
+    305,490 27x18 0.4 s
+button “Running, Check the page size”  28,518 304x38
+    52,528.3 134.3x17.7 Check the page size
+button “Running, Print the handout, 12 s”  28,556 304x38
+    52,566.3 116x17.7 Print the handout
+    307,566 25x18 12 s
+button “Still running in the background, Watch the tide table, 1 h 05 m”  28,594 304x38
+    52,604.3 133.7x17.7 Watch the tide table
+    280.3,604 51.7x18 1 h 05 m
+button “Running, Wait, Check the times, 1 m 00 s”  28,632 304x38
+    52,642 30.3x17.7 Wait
+    90.3,642 93x18 Check the times
+    281.7,642 50.3x18 1 m 00 s
+button “Running, Nobody knows since when”  28,670 304x38
+    52,680.3 178x17.7 Nobody knows since when
+button “More for Juniper”  24,746 44x44
+field “Message Juniper, ”  76,747 218x43
+    76,747 113.3x23 
+button “Stop”  294,746 42x44

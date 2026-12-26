@@ -1,0 +1,13 @@
+sheet “Turn this on for Juniper?”  0,231 320x409
+heading “Turn this on for Juniper?”  22,257 210x25
+    22,257 210x25 Turn this on for Juniper?
+text “Juniper may read, and change things after asking you, with Notion.”  32,312 256x63
+    32,312 256x63 in 3 lines Juniper may read, and change things after asking you, with Notion.
+text “@cortexkit/plugin-notion”  32,380 176x19
+    32,380 176x19 @cortexkit/plugin-notion
+text “On studio and home-pc”  32,404 256x28
+    59,408 229x20 On studio and home-pc
+button “Allow with your fingerprint”  16,458 288x52
+    68.7,473.7 190.3x21 Allow with your fingerprint
+button “Cancel”  16,520 288x52
+    135.3,535.7 49.3x21 Cancel

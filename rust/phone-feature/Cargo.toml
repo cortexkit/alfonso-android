@@ -1,0 +1,47 @@
+[package]
+name = "phone-feature"
+description = "What a page of its own is to the core of the app: one small trait, its events and orders, and a toy world that tries each of them out"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[features]
+# The toy world: a loop, computers and a person, all by chance. For tests, and never in the app.
+world = []
+
+[dependencies]
+# The random numbers of the system. phone-store uses the same.
+getrandom = "0.4"
+# For what a phone signs with, and how a signature ends.
+phone-approval = { path = "../phone-approval" }
+# For the form of a call.
+phone-changes = { path = "../phone-changes" }
+# For what a hire is about and how it stands.
+phone-hiring = { path = "../phone-hiring" }
+phone-link = { path = "../phone-link" }
+phone-merge = { path = "../phone-merge" }
+# For a creature that no computer knows yet.
+phone-pictures = { path = "../phone-pictures" }
+# For the question for a passkey.
+phone-recovery = { path = "../phone-recovery" }
+# For the open room.
+phone-rooms = { path = "../phone-rooms" }
+# For the faces of the Fonsos and the names of the computers.
+phone-views = { path = "../phone-views" }
+# For what each operation is: a question, a change or a watch.
+phone-wire = { path = "../phone-wire" }
+phone-words = { path = "../phone-words" }
+# For the key that seals what the person types.
+zeroize = "1.9"
+
+[dev-dependencies]
+phone-feature = { path = ".", features = ["world"] }
+serde_json.workspace = true
+
+[lints]
+workspace = true
+
+# One test program for all behaviour, so that a change in the library links once and not once per topic.
+[[test]]
+name = "behaviour"
+path = "tests/behaviour/main.rs"

@@ -1,0 +1,54 @@
+# The library that draws the diagrams of a reply. It's a workspace of its own, for two reasons: the app loads it only at the
+# first diagram, and nobody who works on the core has to build it.
+#
+# alfonso-diagram      from the words of a diagram to a flat list of shapes and texts, without Java, thread or file
+# alfonso-diagram-jni  the one function as Java calls it. Its build is libalfonso_diagram.so
+[workspace]
+resolver = "3"
+members = ["alfonso-diagram", "alfonso-diagram-jni"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace.dependencies]
+# The part of Rune that reads and lays out diagrams, without its text engine: that shapes letters and draws on the graphics
+# chip, makes this library four times as large, and takes eight minutes to compile instead of half of one. Here the phone
+# measures the words.
+rune-mermaid = { git = "https://github.com/cortexkit/rune.git", rev = "dd427b5145a846a42d254faba550c169150fe6b4", default-features = false }
+
+[workspace.lints.rust]
+# Only the crate that talks to Java needs it, and says so itself.
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+# As in rust/Cargo.toml, but all of it built for speed.
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+# A panic has to be caught in front of Java, so it must unwind.
+panic = "unwind"
+# Gradle takes the names of the functions out of the app and keeps them beside it, so that a crash report can be read.
+debug = "line-tables-only"
+
+# For the debug build of the app: nearly as fast as a release, and built in a fraction of the time.
+[profile.app-debug]
+inherits = "release"
+lto = false
+codegen-units = 16
+incremental = true
+
+# The tests lay out some thousand diagrams.
+[profile.dev.package.rune-mermaid]
+opt-level = 2
+[profile.dev.package.rune-core]
+opt-level = 2
+
+# What a build server compiles ahead of time, so that a fresh checkout there starts warm. Cargo ignores it.
+[workspace.metadata.motor]
+warm-commands = ["cargo clippy --locked --all-targets", "cargo test --locked --no-run"]

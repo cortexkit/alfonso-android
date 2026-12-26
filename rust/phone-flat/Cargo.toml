@@ -1,0 +1,18 @@
+[package]
+name = "phone-flat"
+description = "The generated code of the bytes between Rust and Kotlin, and the memory for it"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+flatbuffers.workspace = true
+zeroize = "1.9"
+
+# Not those of the workspace: the code of flatc is full of unsafe and has no documentation. By hand there is
+# only src/memory.rs.
+[lints.rust]
+unsafe_code = "allow"
+
+[lib]
+doctest = false

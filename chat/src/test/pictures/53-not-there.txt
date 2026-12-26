@@ -1,0 +1,6 @@
+button “Back”  16,38 44x44
+field “ramp”  70,36 274x48
+    70,36 113.3x21 ramp
+button “Clear”  311,51 18x18
+heading “Search isn’t available for this Fonso.”  24,212 312x56.7
+    24,212 312x56.7 in 2 lines Search isn’t available for this Fonso.

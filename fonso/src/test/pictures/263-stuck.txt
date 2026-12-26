@@ -1,0 +1,44 @@
+button “Back”  14,38 44x44
+heading “Details”  153.3,50 53x19.7
+    153.3,50 53x19.7 Details
+text “Juniper”  22,92 81.7x30
+    22,92 81.7x30 Juniper
+text “Claude Opus 5.6 · Anthropic”  22,122 172.7x20
+    22,122 172.7x20 Claude Opus 5.6 · Anthropic
+tab “Team”, not chosen  16,154 109.3x44
+    53,168 35.7x16.3 Team
+tab “Setup”, chosen  125.3,154 109.3x44
+    161.7,168 37x16.3 Setup
+tab “Context”, not chosen  234.7,154 109.3x44
+    264.7,168 49.3x16.3 Context
+heading “Runs on, RUNS ON”  22,220 63.3x18
+    22,220 63.3x18 RUNS ON
+text “Computer, studio”  16,246 328x50
+    32,260.7 71x21 Computer
+    289,261.7 39x19 studio
+text “Harness, OpenCode”  16,296 328x50
+    32,310.7 60x21 Harness
+    263,311.7 65x19 OpenCode
+text “Model, Claude Opus 5.6”  16,346 328x50
+    32,360.7 44.7x21 Model
+    226,361.7 102x19 Claude Opus 5.6
+text “Moving to home-pc”  32,422 139.7x21
+    32,422 139.7x21 Moving to home-pc
+text “The move is stuck: Context and Memory Manager on home-pc couldn’t take Juniper over, so it waits for a repair.”  32,443 296x60
+    32,443 296x60 in 3 lines The move is stuck: Context and Memory Manager on home-pc couldn’t take Juniper over, so it waits for a repair.
+text “Pausing Juniper and gathering what moves”, Done  32,513 296x42
+    62,513 266x42 in 2 lines Pausing Juniper and gathering what moves
+text “Sealing it for the trip”, Done  32,567 296x21
+    62,567 148x21 Sealing it for the trip
+text “Waiting for home-pc to take it”, Done  32,600 296x21
+    62,600 214.7x21 Waiting for home-pc to take it
+text “Handing Juniper over to home-pc, Didn’t finish”, Failed  32,633 296x39
+    62,633 241.3x21 Handing Juniper over to home-pc
+    62,654 67.7x18 Didn’t finish
+text “Clearing its copy on studio”, Not started yet  32,684 296x21
+    62,684 189.7x21 Clearing its copy on studio
+text “Persona, SWE head · Built in”  16,731 328x63
+    32,743 60x21 Persona
+    32,764 107.7x18 SWE head · Built in
+button “Made of, 24 capabilities, 3 flows, 2 skills”  16,794 328x26
+    32,806 59x21 Made of

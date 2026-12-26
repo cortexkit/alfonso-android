@@ -1,0 +1,24 @@
+[package]
+name = "phone-run"
+description = "How a consult or a campaign ran: the answer, its picture from top to bottom, when it's read, where it opens and what stays in place, without connection, clock or thread"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+# One rule for what a worker does, for times, model names and transcripts.
+phone-details = { path = "../phone-details" }
+# For the time that a computer gets for an answer, and the reasons why a watch ends.
+phone-link = { path = "../phone-link" }
+serde = { workspace = true, features = ["rc"] }
+serde_json = { workspace = true, features = ["raw_value"] }
+# A computer names an answer by this sum of its bytes.
+sha2 = "0.10"
+
+[lints]
+workspace = true
+
+# One test program for all behaviour, so that a change in the library links once and not once per topic.
+[[test]]
+name = "behaviour"
+path = "tests/behaviour/main.rs"

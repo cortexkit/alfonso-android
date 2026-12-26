@@ -1,0 +1,7 @@
+sheet “Move Juniper to another computer”  0,628 360x192
+heading “Move Juniper to another computer”  22,654 295.7x25
+    22,654 295.7x25 Move Juniper to another computer
+text “There’s no other computer to move it to.”  22,686 266x22
+    22,686 266x22 There’s no other computer to move it to.
+button “Cancel”  16,724 328x52
+    155.3,739.7 49.3x21 Cancel

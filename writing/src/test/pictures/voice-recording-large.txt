@@ -1,0 +1,2 @@
+button “Juniper”  12,746 44x44
+text “Recording, 0:14”  98,757 177.7x22

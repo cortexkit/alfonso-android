@@ -1,0 +1,8 @@
+heading “harbour-map.html, home-pc · 2 KB”  50,43.3 140x37.7
+    50,43.3 140x19.7 harbour-map.html
+    50,63 87x18 home-pc · 2 KB
+button “Close”  302,40 44x44
+one of several “Page”, not chosen  16,99 57.7x34
+    29,106.3 31.7x19.3 Page
+one of several “Source”, chosen  80.7,99 70.3x34
+    93.7,106.3 44.3x19.3 Source

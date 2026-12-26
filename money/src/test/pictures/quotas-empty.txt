@@ -1,0 +1,7 @@
+button “Back”  14,38 44x44
+heading “Quotas”  152.7,50 54.3x19.7
+    152.7,50 54.3x19.7 Quotas
+heading “No subscriptions. Sign in to one on a computer, under Models and accounts.”  24,208 312x84.7
+    24,208 312x84.7 in 3 lines No subscriptions. Sign in to one on a computer, under Models and accounts.
+button “For paid usage, see the Budgets page.”  24,354.7 241x20
+    24,354.7 241x20 For paid usage, see the Budgets page.

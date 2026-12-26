@@ -1,0 +1,27 @@
+[package]
+name = "phone-voice"
+description = "Voice messages from the held button to the words in the field, without connection, clock, thread, microphone or file"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+# For the names of computers and Fonsos, and for how a call has ended.
+chat-outbox = { path = "../chat-outbox" }
+# What this has in common with every other upload in pieces.
+phone-pieces = { path = "../phone-pieces" }
+phone-wire = { path = "../phone-wire" }
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+# For the checksums of the recorded samples.
+sha2 = "0.10"
+
+[lints]
+workspace = true
+
+# One test program for all behaviour, so that a change in the library links once and not once per topic.
+[[test]]
+name = "behaviour"
+path = "tests/behaviour/main.rs"

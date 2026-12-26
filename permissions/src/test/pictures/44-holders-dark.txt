@@ -1,0 +1,37 @@
+button “Back”  14,38 44x44
+heading “Permissions”  132,50 96x19.7
+    132,50 96x19.7 Permissions
+tab “Allowed now”, chosen  16,94 164x44
+    58,108 80.3x16.3 Allowed now
+tab “History”, not chosen  180,94 164x44
+    239.3,108 45.7x16.3 History
+text “What your Fonsos may do without asking you. Checked just now.”  24,146 312x36
+    24,146 312x36 in 2 lines What your Fonsos may do without asking you. Checked just now.
+field “Search permissions, ”  16,196 328x48
+    16,196 113.3x21 
+    60,208.7 140.7x23 Search permissions
+heading “Fonsos, FONSOS”  22,270 57.7x18
+    22,270 57.7x18 FONSOS
+button “Harbour, 3 permissions”  16,296 328x63
+    82,308 59x21 Harbour
+    82,329 81.3x18 3 permissions
+button “Juniper, 4 permissions”  16,359 328x63
+    82,371 55x21 Juniper
+    82,392 81.3x18 4 permissions
+button “Juniper and its workers, 1 permission”  16,422 328x63
+    82,434 170x21 Juniper and its workers
+    82,455 74.7x18 1 permission
+button “Tally, 2 permissions”  16,485 328x63
+    82,497 34.3x21 Tally
+    82,518 81.3x18 2 permissions
+button “Any Fonso, 2 permissions”  16,548 328x63
+    82,560 75.3x21 Any Fonso
+    82,581 81.3x18 2 permissions
+heading “Other, OTHER”  22,639 47x18
+    22,639 47x18 OTHER
+button “Programs, 1”  16,665 328x50
+    82,679.7 71x21 Programs
+    295,680.7 8x19 1
+text “studio isn’t answering, Its permissions are from 2:05 PM.”  16,727 328x63
+    66,739 157.7x21 studio isn’t answering
+    66,760 196x18 Its permissions are from 2:05 PM.

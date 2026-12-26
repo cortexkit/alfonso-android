@@ -1,0 +1,30 @@
+sheet “5 members”  0,64 360x756
+button “Invite”  14,96 44x44
+button “Close”  302,96 44x44
+heading “5 members”  127,105.7 105.7x24.3
+    127,105.7 105.7x24.3 5 members
+text “Wren, Inviting…”  16,150 328x95.7
+    82,162 65.3x37 Wren
+    82,199 97x34.7 Inviting…
+text “Juniper, Chair”  16,257.7 328x95.7
+    82,269.7 95.3x37 Juniper
+    82,306.7 58x34.7 Chair
+text “Ember, Invited”  82,365.3 76x93.7
+    82,377.3 76x35 Ember
+    82,412.3 74x34.7 Invited
+button “Remove, Ember, Remove”  181.3,390.7 146.7x42.3
+    220.3,396.7 94.7x30.3 Remove
+text “Moss”  82,471 65.3x59
+    82,483 65.3x35 Moss
+button “Remove, Moss, Remove”  181.3,479 146.7x42.3
+    220.3,485 94.7x30.3 Remove
+text “Tally”  82,542 55.7x59
+    82,554 55.7x35 Tally
+button “Remove, Tally, Remove”  181.3,550 146.7x42.3
+    220.3,556 94.7x30.3 Remove
+text “You”  16,613 328x62
+    82,625.7 48.3x37 You
+heading “Room actions, ROOM ACTIONS”  22,703 221.7x35.3
+    22,703 221.7x35.3 ROOM ACTIONS
+button “Leave room”  16,746.3 328x39.7
+    120.3,754 147.3x37 Leave room

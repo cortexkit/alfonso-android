@@ -1,0 +1,31 @@
+sheet “Needs you”  0,64 360x756
+button “Close”  302,96 44x44
+heading “Needs you”  139.3,108 81.3x19.7
+    139.3,108 81.3x19.7 Needs you
+one of several “All 6”, not chosen  16,153 53x34
+    29,160.3 27x19.3 All 6
+one of several “Approvals 1”, not chosen  76,153 98.3x34
+    89,160.3 72.3x19.3 Approvals 1
+one of several “Asks 3”, not chosen  181.3,153 66x34
+    194.3,160.3 40x19.3 Asks 3
+one of several “Notices 2”, chosen  254.3,153 84.7x34
+    267.3,160.3 58.7x19.3 Notices 2
+button “Notices”  10,198 87.7x48
+    41,213 44.7x18 Notices
+text “Juniper, 5 hr ago”  32,262 296x32
+    73,269.7 48x16.3 Juniper
+    280.3,269 47.7x18 5 hr ago
+text “The handout is with the printer. You can pick it up on Thursday from ten.”  32,308 296x46
+    32,308 296x46 in 2 lines The handout is with the printer. You can pick it up on Thursday from ten.
+text “✓ Resolved”  32,362 66.7x18
+    32,362 66.7x18 ✓ Resolved
+text “Updated 5 hr ago”  32,388 99x18
+    32,388 99x18 Updated 5 hr ago
+button “Dismiss”  32,430.7 296x52
+    151,446.3 58x21 Dismiss
+button “Mute notices like this”  32,492.7 296x52
+    116.7,508.3 155x21 Mute notices like this
+text “From Juniper about the handout”  32,554.7 296x18
+    32,554.7 296x18 From Juniper about the handout
+text “These notices can’t be muted with that choice.”  30,612.7 287.7x20
+    30,612.7 287.7x20 These notices can’t be muted with that choice.

@@ -1,0 +1,35 @@
+button “Back”  14,30 44x44
+heading “Details”  133.3,42 53x19.7
+    133.3,42 53x19.7 Details
+text “Juniper”  22,84 81.7x30
+    22,84 81.7x30 Juniper
+text “Claude Opus 5.6 · Anthropic”  22,114 172.7x20
+    22,114 172.7x20 Claude Opus 5.6 · Anthropic
+tab “Team”, not chosen  16,146 96x44
+    46.3,160 35.7x16.3 Team
+tab “Setup”, chosen  112,146 96x44
+    141.7,160 37x16.3 Setup
+tab “Context”, not chosen  208,146 96x44
+    231.3,160 49.3x16.3 Context
+heading “Runs on, RUNS ON”  22,212 63.3x18
+    22,212 63.3x18 RUNS ON
+text “Computer, studio”  16,238 288x50
+    32,252.7 71x21 Computer
+    249,253.7 39x19 studio
+text “Harness, OpenCode”  16,288 288x50
+    32,302.7 60x21 Harness
+    223,303.7 65x19 OpenCode
+text “Model, Claude Opus 5.6”  16,338 288x50
+    32,352.7 44.7x21 Model
+    186,353.7 102x19 Claude Opus 5.6
+text “Moving to Claude Code”  32,414 166.3x21
+    32,414 166.3x21 Moving to Claude Code
+text “Pausing Juniper”, Done  32,445 256x21
+    62,445 117.7x21 Pausing Juniper
+text “Summarizing its history, 340 of 880”, Running  32,478 256x39
+    62,478 172.3x21 Summarizing its history
+    62,499 62.7x18 340 of 880
+text “Preparing the new chat”, Not started yet  32,529 256x21
+    62,529 166x21 Preparing the new chat
+text “Checking its memory can move”, Not started yet  32,562 256x21
+    62,562 225x21 Checking its memory can move

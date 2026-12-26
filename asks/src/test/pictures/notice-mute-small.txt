@@ -1,0 +1,17 @@
+sheet “Mute notices like this”  0,171 320x469
+heading “Mute notices like this”  22,197 182.7x25
+    22,197 182.7x25 Mute notices like this
+one of several “Some notices from Moss”, chosen  6,238 308x50
+    54,252.7 181x21 Some notices from Moss
+one of several “All notices from Moss”, not chosen  6,288 308x50
+    54,302.7 158.7x21 All notices from Moss
+one of several “For a day”, chosen  16,355 84x34
+    29,362.3 58x19.3 For a day
+one of several “For a week”, not chosen  107,355 94.3x34
+    120,362.3 68.3x19.3 For a week
+one of several “Until I turn it off”, not chosen  16,403 125.3x34
+    29,410.3 99.3x19.3 Until I turn it off
+button “Mute”  16,458 288x52
+    141.7,473.7 37x21 Mute
+button “Cancel”  16,520 288x52
+    135.3,535.7 49.3x21 Cancel

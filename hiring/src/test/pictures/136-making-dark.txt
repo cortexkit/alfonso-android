@@ -1,0 +1,15 @@
+sheet “Hiring Harbour-letters”  0,444 360x376
+heading “Hiring Harbour-letters”  22,470 188.7x25
+    22,470 188.7x25 Hiring Harbour-letters
+text “Make Harbour-letters”, Running  32,525 296x21
+    62,525 156x21 Make Harbour-letters
+text “Give it its persona and purpose”, Not started yet  32,558 296x21
+    62,558 222.3x21 Give it its persona and purpose
+text “Start its first chat on Model Runner”, Not started yet  32,591 296x21
+    62,591 251x21 Start its first chat on Model Runner
+text “Tell it who hired it and who it reports to”, Not started yet  32,624 296x42
+    62,624 266x42 in 2 lines Tell it who hired it and who it reports to
+text “Closing this doesn’t stop the hire.”  24,692 191.3x18
+    24,692 191.3x18 Closing this doesn’t stop the hire.
+button “Close”  16,724 328x52
+    159.7,739.7 40.7x21 Close

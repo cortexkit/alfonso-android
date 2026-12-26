@@ -1,0 +1,39 @@
+{
+ "result": {
+  "agentId": "agent_441455d7b77ae022",
+  "blocks": [
+   {
+    "blockId": "status.main",
+    "digest": {
+     "title": "Packing the recipe book"
+    },
+    "kind": "status",
+    "lane": "status",
+    "props": {
+     "text": "Packing the recipe book"
+    },
+    "rev": 2,
+    "updatedAtMs": 1806305400000
+   }
+  ],
+  "health": {
+   "kind": "health",
+   "props": {
+    "rung2Counters": {
+     "turnFinalQuestionsWithoutAsk": 1
+    },
+    "rung3Counters": {
+     "nudges": 0,
+     "staleChipShown": false
+    },
+    "statusTruncations": 0
+   }
+  },
+  "laneBlocks": [],
+  "servedBlocks": 1,
+  "servedSeq": 4,
+  "totalBlocks": 1,
+  "version": "bv2-83053ffd6e1f545e5daf4aead492d841",
+  "vocabulary": "board-wire-v1"
+ }
+}

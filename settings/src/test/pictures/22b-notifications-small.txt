@@ -1,0 +1,14 @@
+button “Back”  14,30 44x44
+heading “Notifications”  110.7,42 98.7x19.7
+    110.7,42 98.7x19.7 Notifications
+button “Asks, On”  16,84 288x50
+    66,98.7 36x21 Asks
+    245.7,99.7 17.3x19 On
+button “Approvals, On”  16,134 288x50
+    66,148.7 72.3x21 Approvals
+    245.7,149.7 17.3x19 On
+button “Notices, Off”  16,184 288x50
+    66,198.7 55.3x21 Notices
+    243.3,199.7 19.7x19 Off
+text “Questions, approvals and finished work arrive as notifications. They are sealed, so only this phone can read them.”  24,246 272x54
+    24,246 272x54 in 3 lines Questions, approvals and finished work arrive as notifications. They are sealed, so only this phone can read them.

@@ -1,0 +1,37 @@
+314 x 282
+text 100.037506,14.83 x1 ff1a1c1f [0 14 600 "A year at the pier"]
+shape filled ff6fa7ee closed 307,33 7,33 (28 points within [1.0, 33.0, 313.0, 65.0])
+shape drawn ff858689 2 Round Round open 66.09,70 66.09,112
+shape filled ff6fa7ee closed 71.09,91 71.05,90.35 (48 points within [61.09, 86.0, 71.09, 96.0])
+shape drawn fff0f1f4 2 Round Round closed 71.09,91 71.05,90.35 (48 points within [61.09, 86.0, 71.09, 96.0])
+shape filled ffc8e0ff closed 140.49,75 89.09,75 (28 points within [84.09, 75.0, 145.49, 105.0])
+shape drawn ff83a7d4 1 Round Round closed 140.49,75 89.09,75 (28 points within [84.09, 75.0, 145.49, 105.0])
+shape filled ffc8e0ff closed 194.69,75 156.49,75 (28 points within [151.49, 75.0, 199.69, 105.0])
+shape drawn ff83a7d4 1 Round Round closed 194.69,75 156.49,75 (28 points within [151.49, 75.0, 199.69, 105.0])
+shape drawn ff858689 2 Round Round open 66.09,112 66.09,154
+shape filled ff6fa7ee closed 71.09,133 71.05,132.35 (48 points within [61.09, 128.0, 71.09, 138.0])
+shape drawn fff0f1f4 2 Round Round closed 71.09,133 71.05,132.35 (48 points within [61.09, 128.0, 71.09, 138.0])
+shape filled ffc8e0ff closed 164.49,117 89.09,117 (28 points within [84.09, 117.0, 169.49, 147.0])
+shape drawn ff83a7d4 1 Round Round closed 164.49,117 89.09,117 (28 points within [84.09, 117.0, 169.49, 147.0])
+shape filled ffe6857e closed 307,159 7,159 (28 points within [1.0, 159.0, 313.0, 191.0])
+shape drawn ff858689 2 Round Round open 66.09,196 66.09,238
+shape filled ffe6857e closed 71.09,217 71.05,216.35 (48 points within [61.09, 212.0, 71.09, 222.0])
+shape drawn fff0f1f4 2 Round Round closed 71.09,217 71.05,216.35 (48 points within [61.09, 212.0, 71.09, 222.0])
+shape filled fffed2cd closed 140.49,201 89.09,201 (28 points within [84.09, 201.0, 145.49, 231.0])
+shape drawn ffcc918f 1 Round Round closed 140.49,201 89.09,201 (28 points within [84.09, 201.0, 145.49, 231.0])
+shape drawn ff858689 2 Round Round open 66.09,238 66.09,280
+shape filled ffe6857e closed 71.09,259 71.05,258.35 (48 points within [61.09, 254.0, 71.09, 264.0])
+shape drawn fff0f1f4 2 Round Round closed 71.09,259 71.05,258.35 (48 points within [61.09, 254.0, 71.09, 264.0])
+shape filled fffed2cd closed 151.29,243 89.09,243 (28 points within [84.09, 243.0, 156.29, 273.0])
+shape drawn ffcc918f 1 Round Round closed 151.29,243 89.09,243 (28 points within [84.09, 243.0, 156.29, 273.0])
+text 11,53.49 x1 ff181b1f [0 13 600 "First half"]
+text 13.869999,95.49 x1 ff1a1c1f [0 13 600 "March"]
+text 94.09,94.14 x1 ff1a1c1f [0 12 400 "Repairs"]
+text 161.49,94.14 x1 ff1a1c1f [0 12 400 "Paint"]
+text 25.4725,137.49 x1 ff1a1c1f [0 13 600 "May"]
+text 94.09,136.14 x1 ff1a1c1f [0 12 400 "First guests"]
+text 11,179.49 x1 ff181b1f [0 13 600 "Second half"]
+text 9.092503,221.49 x1 ff1a1c1f [0 13 600 "August"]
+text 94.09,220.14 x1 ff1a1c1f [0 12 400 "Regatta"]
+text 4.9975014,263.49 x1 ff1a1c1f [0 13 600 "October"]
+text 94.09,262.14 x1 ff1a1c1f [0 12 400 "Last ferry"]

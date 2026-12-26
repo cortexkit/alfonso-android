@@ -1,0 +1,13 @@
+sheet “Members”  14,297 292x227
+button “Mention Juniper, Juniper”  30,303 260x52
+    73,318.7 55x21 Juniper
+button “Mention June, June”  30,355 260x52
+    73,370.7 35.7x21 June
+button “Mention Moss, Moss”  30,407 260x52
+    73,422.7 39.7x21 Moss
+button “Mention everyone in this room, @all, Everyone in this room”  30,459 260x59
+    73,469 31.7x21 @all
+    73,490 124x18 Everyone in this room
+field “Message harbour-walk, @”  10,541 258x43
+    10,541 113.3x23 @
+button “Send message”  268,540 42x44

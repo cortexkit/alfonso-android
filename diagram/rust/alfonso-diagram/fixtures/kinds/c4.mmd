@@ -1,0 +1,9 @@
+C4Context
+  title The harbour
+  Person(ada, "Ada", "Has a boat")
+  System_Boundary(office, "Office") {
+    System(places, "Places", "Knows what is free")
+    SystemDb_Ext(tides, "Tide tables")
+  }
+  Rel(ada, places, "Asks", "Radio")
+  BiRel(places, tides, "Reads")

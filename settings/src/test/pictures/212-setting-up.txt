@@ -1,0 +1,9 @@
+sheet “Setting up OpenCode 2…”  0,577 360x243
+heading “Setting up OpenCode 2…”  22,603 210.3x25
+    22,603 210.3x25 Setting up OpenCode 2…
+text “Setting up OpenCode 2, almost done”  22,658 226.3x20
+    22,658 226.3x20 Setting up OpenCode 2, almost done
+text “It goes on when you close this.”  22,688 190.3x20
+    22,688 190.3x20 It goes on when you close this.
+button “Close”  16,724 328x52
+    159.7,739.7 40.7x21 Close

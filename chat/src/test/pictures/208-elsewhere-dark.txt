@@ -1,0 +1,13 @@
+sheet “Couldn’t be sent”  44,468 300x187
+text “Couldn’t be sent”  85,482 116x21
+    85,482 116x21 Couldn’t be sent
+text “This Fonso’s model isn’t available any more.”  60,509 268x40
+    60,509 268x40 in 2 lines This Fonso’s model isn’t available any more.
+button “Send again”  60,559 96.7x34
+    73,568 70.7x16.3 Send again
+button “Choose a model…”  164.7,559 138.3x34
+    177.7,568 112.3x16.3 Choose a model…
+button “Edit”  60,607 50.3x34
+    73,616 24.3x16.3 Edit
+button “Delete”  118.3,607 66.3x34
+    131.3,616 40.3x16.3 Delete

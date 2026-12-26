@@ -1,0 +1,70 @@
+button “Back”  14,38 44x44
+heading “What Juniper is made of”  86.3,50 187x19.7
+    86.3,50 187x19.7 What Juniper is made of
+text “SWE head persona”  22,88 316x20
+    22,88 316x20 SWE head persona
+tab “Tools”, chosen  16,124 68.7x36
+    33.3,134 34.3x16.3 Tools
+tab “Flows”, not chosen  84.7,124 71.3x36
+    102,134 37x16.3 Flows
+tab “Skills”, not chosen  156,124 68.7x36
+    173.3,134 34.3x16.3 Skills
+tab “Workers”, not chosen  224.7,124 86.7x36
+    242,134 52.3x16.3 Workers
+tab “Plugins”, not chosen  311.3,124 32.7x36
+    328.7,134 47.7x16.3 Plugins
+heading “Mandatory, MANDATORY, 3”  22,192 101.3x18
+    22,192 88.7x18 MANDATORY
+    116.7,192 6.7x16 3
+button “How tools work”  240.7,170 97.3x48
+    240.7,192 97.3x20 How tools work
+button “Agent basics, Talks to you, asks you, keeps its board.”  16,218 328x63
+    66,230 93.7x21 Agent basics
+    66,251 224x18 Talks to you, asks you, keeps its board.
+button “Notes and memory, Remembers what matters for the project.”  16,281 328x81
+    66,293 137.3x21 Notes and memory
+    66,314 237x36 in 2 lines Remembers what matters for the project.
+button “Files, Reads and changes files in the project.”  16,362 328x63
+    66,374 34.3x21 Files
+    66,395 222.7x18 Reads and changes files in the project.
+heading “Recommended, RECOMMENDED, 6”  22,453 124x18
+    22,453 111x18 RECOMMENDED
+    139,453 7x16 6
+box “Code search”, on  18,495.7 48x48
+button “Code search, Finds code by text, pattern or meaning., Direct”  66,479 278x81
+    66,491 90x21 Code search
+    66,512 188.3x36 in 2 lines Finds code by text, pattern or meaning.
+    266.3,510 36.7x19 Direct
+box “Web search”, on  18,585.7 48x48
+button “Web search, Looks something up on the web., Not saved yet, Pinned”  66,560 278x99
+    66,572 84.3x21 Web search
+    66,593 182x36 in 2 lines Looks something up on the web.
+    66,629 79.3x18 Not saved yet
+    260,600 43x19 Pinned
+box “Browser”, off  18,693.7 48x48
+button “Browser, Opens pages, reads them and acts on them., Browser isn’t offered anymore. Take the change back, or choose something else.”  66,659 278x117
+    66,671 60x21 Browser
+    66,692 237x36 in 2 lines Opens pages, reads them and acts on them.
+    66,728 237x36 in 2 lines Browser isn’t offered anymore. Take the change back, or choose something else.
+box “Programs”, on  18,792.7 48x48
+button “Programs, Runs short programs that call its tools., Search”  66,776 278x81
+    66,788 71x21 Programs
+    66,809 182x36 in 2 lines Runs short programs that call its tools.
+    260,807 43x19 Search
+text “Printer”, on, can't be pressed  18,891.7 48x48
+button “Printer, Prints what lies in the project., Approvals isn’t running right now., Not saved yet, Search”  66,857 278x117
+    66,869 49.7x21 Printer
+    66,890 170.3x18 Prints what lies in the project.
+    66,908 182x36 in 2 lines Approvals isn’t running right now.
+    66,944 79.3x18 Not saved yet
+    260,906 43x19 Search
+button “Tide gauge, Reads the gauge at the harbour., Status unknown”  16,974 328x81
+    66,986 80.3x21 Tide gauge
+    66,1007 184x18 Reads the gauge at the harbour.
+    66,1025 93.7x18 Status unknown
+text “Browser isn’t offered anymore. Take the change back, or choose something else.”  22,5870 316x42
+    22,5870 316x42 in 2 lines Browser isn’t offered anymore. Take the change back, or choose something else.
+button “Cancel”  16,5918 81.7x44
+    34,5930 45.7x20 Cancel
+button “Save”, can't be pressed  106.7,5918 237.3x44
+    209,5930 33x20 Save

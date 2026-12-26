@@ -1,0 +1,22 @@
+button “Back”  14,30 44x44
+heading “Connections”  111.7,42 96.7x19.7
+    111.7,42 96.7x19.7 Connections
+button “mila@harbour.example / studio, Gmail”  16,84 288x81
+    82,96 42.3x21 Gmail
+    82,117 132.3x36 in 2 lines mila@harbour.example / studio
+button “mila@harbour.example / studio, Google Calendar”  16,165 288x81
+    82,177 119.7x21 Google Calendar
+    82,198 132.3x36 in 2 lines mila@harbour.example / studio
+button “Harbour walk · mila@harbour.example / studio, Notion, Needs sign-in again on studio”  16,246 288x117
+    82,258 48x21 Notion
+    82,279 181x54 in 3 lines Harbour walk · mila@harbour.example / studio
+    82,333 171.3x18 Needs sign-in again on studio
+button “Linear, harbour / home-pc”  16,363 288x81
+    82,375 45.3x21 Linear
+    82,396 50.3x36 in 2 lines harbour / home-pc
+button “docs.harbour.example / home-pc, Teamdocs, 2 new tools wait for your approval”  16,444 288x117
+    82,456 75.3x21 Teamdocs
+    82,477 127.7x36 in 2 lines docs.harbour.example / home-pc
+    82,513 181x36 in 2 lines 2 new tools wait for your approval
+text “attic isn’t answering. Its connections aren’t shown.”  24,573 272x19
+    24,573 272x36 in 2 lines attic isn’t answering. Its connections aren’t shown.

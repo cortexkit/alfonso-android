@@ -1,0 +1,32 @@
+button “Back”  14,38 44x44
+button “Members”  302,38 44x44
+heading “Harbour walk”  129,50 102x19.7
+    129,50 102x19.7 Harbour walk
+text “The computer refused this. Nothing changed.”, is said when it changes  18,103 278x18
+    18,103 261.3x18 The computer refused this. Nothing changed.
+button “Dismiss”  306,88 48x48
+text “Today”  162.7,159 35x18
+    162.7,159 35x18 Today
+text “Moss, 1:20 PM”  55,196 88x23
+    57,197 32x18 Moss
+    95,197 48x18 1:20 PM
+text “The printer needs the sizes by four. Is the wide sign decided?”  68,229 264.7x46
+button “You answered on the phone, The wider one is fine.”  68,303 186.3x62
+    80,312 162.3x18 You answered on the phone
+    80,333 150.7x23 The wider one is fine.
+text “Then I order it now.”  68,373 135.7x23
+text “Tally joined”  0,412 360x34
+    148,424 64.3x18 Tally joined
+heading “New”  0,446 360x30
+    166.7,456 26.3x18 New
+text “Juniper, 1:58 PM”  55,488 100.3x23
+    57,489 44.3x18 Juniper
+    107.3,489 48x18 1:58 PM
+button “Moss, The printer needs the sizes by four. Is the wide sign decided?”  68,521 265x54
+    102,521 32x18 Moss
+    79,539 254x36 in 2 lines The printer needs the sizes by four. Is the wide sign decided?
+text “The map says 1.9 km. @mila, do we round that to 2 km on the sign?”  68,583 245x46
+text “Moss and Tally”  68,629 130.3x34
+    102,641 86.3x18 Moss and Tally
+field “Message Harbour walk, ”  24,746.7 312x43
+    24,746.7 113.3x23 

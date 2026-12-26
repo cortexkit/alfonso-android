@@ -1,0 +1,28 @@
+heading “Tally asks, On home-pc”  16,40.7 282x39
+    64,40.7 72.3x21 Tally asks
+    83,61.7 70x18 On home-pc
+button “Close”  300,38 44x44
+heading “Tally wants to run a command as the administrator”  30,104 300x50
+    30,104 300x50 in 2 lines Tally wants to run a command as the administrator
+text “Expires in 9 min”  30,159 300x28
+    57,163 273x20 Expires in 9 min
+text “login”  16,211 328x50
+    66,225.7 35.7x21 login
+text “apt-get install ghostscript”  32,261 218x39
+    32,261 198x19 apt-get install ghostscript
+text “/home/mila/print”  32,306 296x28
+    59,310 269x20 /home/mila/print
+text “Tally says it can be undone”  32,334 296x28
+    59,338 269x20 Tally says it can be undone
+text “Why, in Tally’s words”  32,400 117x18
+    32,400 117x18 Why, in Tally’s words
+text “The printer’s driver needs it to read PDF files.”  32,422 296x10
+    32,422 296x46.3 in 2 lines The printer’s driver needs it to read PDF files.
+text “Confirm this phone on home-pc first. Until then, its secrets can’t be used from this phone. On home-pc, open Computers and allow vault use for this phone, or run the command below.”  32,448 296x108
+    59,452 269x100 in 5 lines Confirm this phone on home-pc first. Until then, its secrets can’t be used from this phone. On home-pc, open Computers and allow vault use for this phone, or run the command below.
+text “ck callosum vault-hold clear 5f1c 22aa 90be”  32,596 296x58
+    32,596 276x38 in 2 lines ck callosum vault-hold clear 5f1c 22aa 90be
+button “Copy”  32,661 84.3x34
+    71,670 32.3x16.3 Copy
+button “Decline”  16,728 328x52
+    153.3,743.7 53.7x21 Decline

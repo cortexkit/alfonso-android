@@ -1,0 +1,23 @@
+heading “Juniper asks, On studio”  16,36 282x50.7
+    64,36 115.7x26.7 Juniper asks
+    83,62.7 72.3x24 On studio
+button “Close”  300,39.3 44x44
+heading “Install Notion?”  30,106.7 207.7x42.3
+    30,106.7 207.7x42.3 Install Notion?
+text “A plugin by CortexKit. It connects a Fonso to your Notion pages.”  30,154 300x112
+    30,154 300x112 in 3 lines A plugin by CortexKit. It connects a Fonso to your Notion pages.
+text “Expires in 9 min”  30,271 300x45.3
+    57,275 273x37.3 Expires in 9 min
+heading “Which Fonsos may use it?, WHICH FONSOS MAY USE IT?”  22,356.3 316x67.3
+    22,356.3 316x67.3 in 2 lines WHICH FONSOS MAY USE IT?
+box “Juniper”, on  16,431.7 328x62
+    82,444.3 95.3x37 Juniper
+box “Wren”, on  16,493.7 328x62
+    82,506.3 65.3x37 Wren
+box “Ember”, off  16,555.7 328x30
+    82,568.3 81x37 Ember
+button “Install, Verify it’s you to approve”  16,587.7 328x130.3
+    143,598.7 77.3x37 Install
+    64,637.7 235x69.3 in 2 lines Verify it’s you to approve
+button “Not now”  16,728 328x52
+    128,735.7 104.3x37 Not now

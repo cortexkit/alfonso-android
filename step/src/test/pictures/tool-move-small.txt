@@ -1,0 +1,26 @@
+sheet “move”  0,64 320x576
+button “Close”  18,92 44x44
+heading “move”  77,101.3 47x25
+    77,101.3 47x25 move
+text “2:05 PM · Took 1.2 s”  22,146 118x18
+    22,146 118x18 2:05 PM · Took 1.2 s
+text “From”  30,199 32.7x20
+    30,199 32.7x20 From
+text “src/daily.rs”  219.7,200.7 70.3x16.3
+    219.7,200.7 70.3x16.3 src/daily.rs
+text “To”  30,239.7 15.7x20
+    30,239.7 15.7x20 To
+text “src/weather/daily.rs”  163.3,241.3 126.7x16.3
+    163.3,241.3 126.7x16.3 src/weather/daily.rs
+heading “Output, OUTPUT, 1 line”  22,303.7 90.7x18
+    22,303.7 56x18 OUTPUT
+    84,303.7 28.7x18 1 line
+button “Copy · Output, Copy”  265.7,281.7 32.3x48
+    265.7,303.7 32.3x20 Copy
+text “Moved src/daily.rs to src/weather/daily.rs.”  16,329.7 288x41
+button “Details”  16,382.7 288x50
+    32,397.3 50x21 Details
+button “Previous call”  16,536 44x44
+text “12 of 14”  70,549 180x18
+    70,549 180x18 12 of 14
+button “Next call”  260,536 44x44

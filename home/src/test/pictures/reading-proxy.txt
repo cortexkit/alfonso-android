@@ -1,0 +1,5 @@
+button “Menu”  14,38 44x44
+button “Filter”  302,38 44x44
+text “Looking for your Fonsos…, The proxy of this phone’s network doesn’t let Alfonso reach your account. Use another network.”, is said when it changes  22,208 316x111
+    63.7,248 233x27 Looking for your Fonsos…
+    22,283 316x36 in 2 lines The proxy of this phone’s network doesn’t let Alfonso reach your account. Use another network.

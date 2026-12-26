@@ -1,0 +1,30 @@
+[package]
+name = "phone-artifacts"
+description = "The files that a person and a Fonso have notes on, and what the Fonso has made, as one list, without connection, clock, thread or file"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+# What opens an artifact.
+phone-documents = { path = "../phone-documents" }
+# How long a computer may take.
+phone-link = { path = "../phone-link" }
+phone-merge = { path = "../phone-merge" }
+# The reading of a review, and the document that it's on.
+phone-notes = { path = "../phone-notes" }
+# What the last part of a path is.
+phone-wire = { path = "../phone-wire" }
+# Where an address leads, and names without signs that can't be seen.
+phone-words = { path = "../phone-words" }
+# "rc": titles and ids are shared texts, also in what is read.
+serde = { workspace = true, features = ["rc"] }
+serde_json.workspace = true
+
+[lints]
+workspace = true
+
+# One test program for all behaviour, so that a change in the library links once and not once per topic.
+[[test]]
+name = "behaviour"
+path = "tests/behaviour/main.rs"

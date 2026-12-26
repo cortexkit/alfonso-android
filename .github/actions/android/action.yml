@@ -1,0 +1,23 @@
+name: Android tools
+description: Java and the versions of Android's tools that this repository builds with (scripts/android-env.sh and build-logic name them).
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      with:
+        distribution: temurin
+        java-version: '21'
+    - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      with:
+        # Only what lands on main is kept for later runs, so that one branch can't fill the store with its own.
+        cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+    - name: Install the tools
+      shell: bash
+      run: |
+        source scripts/android-env.sh
+        # Google's terms for these tools. CortexKit accepts them for its own builds.
+        yes | sdkmanager --licenses > /dev/null || true
+        sdkmanager 'platforms;android-37.2' 'build-tools;37.0.0' "ndk;$ANDROID_NDK_VERSION" 'platform-tools' > /dev/null
+        # setup-gradle keeps the downloaded libraries here, and scripts/android-env.sh leaves a folder alone that is named already.
+        echo "GRADLE_USER_HOME=$HOME/.gradle" >> "$GITHUB_ENV"
+        echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"

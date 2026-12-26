@@ -1,0 +1,55 @@
+button “Back”  14,30 44x44
+heading “What Juniper is made of”  68,42 187x19.7
+    68,42 187x19.7 What Juniper is made of
+text “SWE head persona”  22,80 276x20
+    22,80 276x20 SWE head persona
+tab “Tools”, not chosen  16,116 68.7x36
+    33.3,126 34.3x16.3 Tools
+tab “Flows”, not chosen  84.7,116 71.3x36
+    102,126 37x16.3 Flows
+tab “Skills”, chosen  156,116 68.7x36
+    173.3,126 34.3x16.3 Skills
+tab “Workers”, not chosen  224.7,116 79.3x36
+    242,126 52.3x16.3 Workers
+heading “Skills, SKILLS, 4”  22,178 61x18
+    22,178 47.7x18 SKILLS
+    75.7,178 7.3x16 4
+text “Off hides a skill.”  22,204 92x18
+    22,204 92x18 Off hides a skill.
+text “Search lets Juniper find it when needed.”  22,222 232x18
+    22,222 232x18 Search lets Juniper find it when needed.
+text “Pinned also puts a shortcut in the prompt.”  22,240 243x18
+    22,240 243x18 Pinned also puts a shortcut in the prompt.
+text “Release notes”  32,278 102x21
+    32,278 102x21 Release notes
+text “Shared folder”  32,299 77.3x18
+    32,299 77.3x18 Shared folder
+text “Required by “SWE head””  32,317 139x18
+    32,317 139x18 Required by “SWE head”
+one of several “Off”, not chosen, can't be pressed  32,344 74x34
+    59.3,353 19.7x16.3 Off
+one of several “Search”, not chosen, can't be pressed  106,344 74x34
+    121,353 44.3x16.3 Search
+one of several “Pinned”, chosen, can't be pressed  180,344 74x34
+    195,353 44.3x16.3 Pinned
+text “Print layouts”  32,406 91.7x21
+    32,406 91.7x21 Print layouts
+text “Project folder”  32,427 78x18
+    32,427 78x18 Project folder
+text “Waiting to add the shortcut to the prompt.”  32,445 242x18
+    32,445 242x18 Waiting to add the shortcut to the prompt.
+text “Not saved yet”  32,463 79.3x18
+    32,463 79.3x18 Not saved yet
+one of several “Off”, not chosen  32,490 68x34
+    56.3,499 19.7x16.3 Off
+one of several “Search”, not chosen  100,490 68x34
+    112,499 44.3x16.3 Search
+one of several “Pinned”, chosen  168,490 68x34
+    180,499 44.3x16.3 Pinned
+button “Reset “Print layouts” to Search”  242,485 44x44
+text “1 change”  22,545.3 65.7x21
+    22,545.3 65.7x21 1 change
+button “Cancel”  144.3,534 81.7x44
+    162.3,546 45.7x20 Cancel
+button “Save”  235,534 69x44
+    253,546 33x20 Save

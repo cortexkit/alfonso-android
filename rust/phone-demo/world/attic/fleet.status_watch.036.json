@@ -1,0 +1,84 @@
+{
+ "agents": [
+  {
+   "activity": "idle",
+   "activityAtMs": 1806305431000,
+   "agentId": "agent_fdd86ff78ebb2dc4",
+   "board": {
+    "lanes": [
+     {
+      "active": 0,
+      "blocked": 0,
+      "done": 7,
+      "laneId": "ln_f7c7121c",
+      "onUser": 0,
+      "pending": 4,
+      "title": "Routes"
+     }
+    ],
+    "statusState": "focused",
+    "statusText": "The shortest way goes along the river.",
+    "truncated": false,
+    "updatedAtMs": 1806305400000
+   },
+   "latestActivityMs": 1806305431000,
+   "pendingAskCount": 0,
+   "project": {
+    "id": "pj-436abc77",
+    "roots": [
+     "/projects/night-train"
+    ]
+   },
+   "residence": {
+    "harness": "opencode",
+    "session": "ses_056a32e275a5920b397a",
+    "state": "active"
+   },
+   "unreadNoticeCount": 0,
+   "waitingModulesKnown": false,
+   "work": {
+    "campaigns": 0,
+    "consults": 0,
+    "masons": 0,
+    "sidekicks": 0
+   }
+  },
+  {
+   "activity": "busy",
+   "activityAtMs": 1806305400000,
+   "agentId": "agent_d1d02c2d9b73133c",
+   "board": {
+    "lanes": [],
+    "statusState": "focused",
+    "statusText": "Folding a boat that floats",
+    "truncated": false,
+    "updatedAtMs": 1806305400000
+   },
+   "latestActivityMs": 1806305400000,
+   "pendingAskCount": 0,
+   "project": {
+    "id": "pj-257a19f4",
+    "roots": [
+     "/projects/paper-boats"
+    ]
+   },
+   "residence": {
+    "harness": "opencode",
+    "session": "ses_343f589d8d80a414b0d1",
+    "state": "active"
+   },
+   "unreadNoticeCount": 0,
+   "waitingModulesKnown": false,
+   "work": {
+    "campaigns": 0,
+    "consults": 0,
+    "masons": 0,
+    "sidekicks": 0
+   }
+  }
+ ],
+ "cursor": "6de8c56e100d0272d2538c831de29f2e:2",
+ "final": true,
+ "kind": "changes",
+ "unreadNoticeCount": 0
+}

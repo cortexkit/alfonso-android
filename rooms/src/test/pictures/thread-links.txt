@@ -1,0 +1,15 @@
+button “Back”  14,38 44x44
+button “Open Moss”  302,38 44x44
+heading “Juniper ⇄ Moss, Their conversation”  116.7,39.3 126.3x41.3
+    116.7,39.3 126.3x23.3 Juniper ⇄ Moss
+    126.3,62.7 107x18 Their conversation
+text “Today”  162.7,109 35x18
+    162.7,109 35x18 Today
+text “All sizes are in this file.”  27,156 162.7x23
+text “sizes.md”  27,191 162.7x23
+text “Low water is at 15:40.”  27,240 156x23
+text “Tide tables”  27,275 156x23
+text “The log of the gate.”  27,324 253x23
+text “Code, log, 1240 lines, 12:01 the gate opens / 12:02 the gate closes”  27,359 253x117
+text “Moss, 1:22 PM”  18,490 43.3x18
+    18,490 43.3x18 1:22 PM

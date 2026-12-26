@@ -1,0 +1,13 @@
+button “Back”  14,38 44x44
+heading “Shells”  156.3,50 47.3x19.7
+    156.3,50 47.3x19.7 Shells
+button “Hold to delete account”  16,92 328x52
+    99,107.7 162.3x21 Hold to delete account
+button “Hold to stop”  16,154 328x52
+    150.3,169.7 87.3x21 Hold to stop
+button “Hold to delete account”, can't be pressed, under way  16,216 328x52
+    99,231.7 162.3x21 Hold to delete account
+button “Hold to stop”, can't be pressed  16,278 328x52
+    136.3,293.7 87.3x21 Hold to stop
+text “studio isn’t answering.”  24,336 129.3x18
+    24,336 129.3x18 studio isn’t answering.

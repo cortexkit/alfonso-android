@@ -1,0 +1,9 @@
+sheet “Move Juniper to Claude Code?”  0,456 360x364
+heading “Move Juniper to Claude Code?”  22,482 260.3x25
+    22,482 260.3x25 Move Juniper to Claude Code?
+text “Juniper pauses while its whole history moves to a new chat on Claude Code with Claude Opus 5.6. Its memory goes with it. Then it carries on there. Messages you send meanwhile wait and arrive afterwards. A second move brings it back.”  22,514 316x132
+    22,514 316x132 in 6 lines Juniper pauses while its whole history moves to a new chat on Claude Code with Claude Opus 5.6. Its memory goes with it. Then it carries on there. Messages you send meanwhile wait and arrive afterwards. A second move brings it back.
+button “Move to Claude Code”  16,662 328x52
+    103.7,677.7 152.7x21 Move to Claude Code
+button “Cancel”  16,724 328x52
+    155.3,739.7 49.3x21 Cancel

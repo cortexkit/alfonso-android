@@ -1,0 +1,24 @@
+sheet “peer_send”  0,64 360x756
+button “Close”  18,92 44x44
+heading “peer_send”  77,99 103.3x30
+    77,99 103.3x30 peer_send
+text “2:05 PM · Took 1.2 s”  22,146 226.7x34.7
+    22,146 226.7x34.7 2:05 PM · Took 1.2 s
+text “FINCH”  45,205.7 75.7x30.3
+    45,205.7 75.7x30.3 FINCH
+text “WREN”  69,242 72.3x30.3
+    69,242 72.3x30.3 WREN
+text “Low urgency: waits until WREN is free”  20,278.3 320x69.3
+    20,278.3 320x69.3 in 2 lines Low urgency: waits until WREN is free
+text “In reply to”  30,369.7 112.7x37.3
+    30,369.7 112.7x37.3 In reply to
+text “pm_2234567890abcdef”  30,409 279.3x30.3
+    30,409 279.3x30.3 pm_2234567890abcdef
+text “Storm coming. Is the **northern** gauge dry?”  20,461.3 320x80.7
+    20,461.3 320x80.7 in 2 lines Storm coming. Is the **northern** gauge dry?
+button “Details”  16,554 328x61
+    32,566 86.7x37 Details
+button “Previous call”  16,740 44x44
+text “12 of 14”  70,744.7 220x34.7
+    70,744.7 220x34.7 12 of 14
+button “Next call”  300,740 44x44

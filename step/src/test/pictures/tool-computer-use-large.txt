@@ -1,0 +1,27 @@
+sheet “screenshot”  0,64 360x756
+button “Close”  18,92 44x44
+heading “screenshot”  77,99 112x30
+    77,99 112x30 screenshot
+text “2:05 PM · Took 1.2 s”  22,146 226.7x34.7
+    22,146 226.7x34.7 2:05 PM · Took 1.2 s
+text “Did”  30,215.7 38x37.3
+    30,215.7 38x37.3 Did
+text “Take a picture of the screen”  30,255 300x60.7
+    30,255 300x60.7 in 2 lines Take a picture of the screen
+text “Ended”  30,336.3 72x37.3
+    30,336.3 72x37.3 Ended
+text “Done, after 1.2 s”  138,339.7 192x30.3
+    138,339.7 192x30.3 Done, after 1.2 s
+heading “Output, OUTPUT, 1 line”  22,411.7 175x35.3
+    22,411.7 112x35.3 OUTPUT
+    140,411.7 57x35.3 1 line
+button “Copy · Output, Copy”  278.7,401.3 59.3x48
+    278.7,406 59.3x37.3 Copy
+text “The station chart is visible.”  16,455 328x59.3
+text “Picture”  20,536.3 68x68
+button “Details”  16,616.3 328x61
+    32,628.3 86.7x37 Details
+button “Previous call”  16,740 44x44
+text “12 of 14”  70,744.7 220x34.7
+    70,744.7 220x34.7 12 of 14
+button “Next call”  300,740 44x44

@@ -1,0 +1,19 @@
+[package]
+name = "phone-programs"
+description = "The programs that some models only work through: which one is missing on which computer, and installing it after a press, without connection, clock, thread or file"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+phone-merge = { path = "../phone-merge" }
+phone-wire = { path = "../phone-wire" }
+serde_json.workspace = true
+
+[lints]
+workspace = true
+
+# One test program for all behaviour, so that a change in the library links once and not once per topic.
+[[test]]
+name = "behaviour"
+path = "tests/behaviour/main.rs"

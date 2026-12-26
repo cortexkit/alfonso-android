@@ -1,0 +1,9 @@
+sheet “Discard 2 changes?”  0,566 360x254
+heading “Discard 2 changes?”  22,592 167.3x25
+    22,592 167.3x25 Discard 2 changes?
+text “What Juniper is made of stays as it was.”  22,624 267.3x22
+    22,624 267.3x22 What Juniper is made of stays as it was.
+button “Keep editing”  16,662 328x52
+    135,677.7 90.3x21 Keep editing
+button “Discard”  16,724 328x52
+    152.7,739.7 55x21 Discard

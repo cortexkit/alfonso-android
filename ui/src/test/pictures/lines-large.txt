@@ -1,0 +1,23 @@
+button “Back”  14,38 44x44
+button “Add”  302,38 44x44
+heading “Claude”  147.7,47.7 64.7x24.3
+    147.7,47.7 64.7x24.3 Claude
+text “Signed in as, mila@example.com”  16,92 328x96.3
+    32,104 153x37 Signed in as
+    32,141 228.7x35.3 mila@example.com
+button “Plan, Max 20x, found by the vault”  16,188.3 328x131.7
+    32,200.3 56x37 Plan
+    32,237.3 271x70.7 in 2 lines Max 20x, found by the vault
+button “Cost, Covered by a plan · Default”  16,320 328x131.7
+    32,332 58x37 Cost
+    32,369 271x70.7 in 2 lines Covered by a plan · Default
+text “/Users/mila/harbour-walk/printed-handouts/2026-12-23, Folder”  16,451.7 328x167
+    32,463.7 79.3x37 Folder
+    32,500.7 296x106 in 3 lines /Users/mila/harbour-walk/printed-handouts/2026-12-23
+text “It doesn’t change your plan with the provider.”  24,630.7 312x69.3
+    24,630.7 312x69.3 in 2 lines It doesn’t change your plan with the provider.
+heading “Mandatory, MANDATORY, 3”  22,730 197.7x35.3
+    22,730 178x35.3 MANDATORY
+    206,730 13.7x32 3
+button “How tools work”  22,773.3 179.7x46.7
+    22,778 179.7x37.3 How tools work

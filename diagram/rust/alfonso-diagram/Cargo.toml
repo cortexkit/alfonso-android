@@ -1,0 +1,22 @@
+[package]
+name = "alfonso-diagram"
+description = "From the words of a Mermaid diagram to a flat list of shapes and texts, without Java, thread or file"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+rune-mermaid.workspace = true
+
+[dev-dependencies]
+# The recorded cases are written in it.
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[lints]
+workspace = true
+
+# One test program for all behaviour, so that a change in the library links once and not once per topic.
+[[test]]
+name = "behaviour"
+path = "tests/behaviour/main.rs"

@@ -1,0 +1,31 @@
+heading “Birch, studio”  16,40.7 282x39
+    64,40.7 38x21 Birch
+    83,61.7 36x18 studio
+button “Close”  300,38 44x44
+text “In charge of, The signs along the walk: their texts in three languages, their sizes, and the printer’s questions.”  32,88 296x20
+    32,39 296x69 in 3 lines The signs along the walk: their texts in three languages, their sizes, and the printer’s questions.
+text “Persona, Sign writer, New persona, written by Birch. Saved in its workspace if you hire.”  32,148 296x75
+    32,148 48x18 Persona
+    32,166 78.3x21 Sign writer
+    32,187 296x36 in 2 lines New persona, written by Birch. Saved in its workspace if you hire.
+button “persona-sign-writer.md”  32,223 296x48
+    59,236.7 170.3x21 persona-sign-writer.md
+text “Made of, 2 changes from the persona’s defaults, Code search: off, Web search: on”  32,271 275.7x75
+    32,271 48x18 Made of
+    32,289 275.7x21 2 changes from the persona’s defaults
+    32,310 95x18 Code search: off
+    32,328 89x18 Web search: on
+text “Runs on, Model Runner, Claude Opus 5.6”  32,386 101x57
+    32,386 47.3x18 Runs on
+    32,404 101x21 Model Runner
+    32,425 95x18 Claude Opus 5.6
+text “Birch’s reason”  32,483 80x18
+    32,483 80x18 Birch’s reason
+text “The signs need three languages and a printer who asks every day. That takes the time I need for the handout.”  32,501 296x69
+text “Ada’s reason, The printer still asks.”  32,610 148.3x41
+    32,610 74x18 Ada’s reason
+    32,628 148.3x23 The printer still asks.
+heading “Outcome, OUTCOME”  22,693 70.3x18
+    22,693 70.3x18 OUTCOME
+text “Ada answered”  32,733 102.3x21
+    32,733 102.3x21 Ada answered

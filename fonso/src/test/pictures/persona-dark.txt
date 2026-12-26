@@ -1,0 +1,48 @@
+button “Back”  14,38 44x44
+heading “Made of”  148.3,50 63x19.7
+    148.3,50 63x19.7 Made of
+text “SWE head persona”  22,88 316x20
+    22,88 316x20 SWE head persona
+tab “Tools”, chosen  16,120 109.3x44
+    53.7,134 34.3x16.3 Tools
+tab “Flows”, not chosen  125.3,120 109.3x44
+    161.7,134 37x16.3 Flows
+tab “Skills”, not chosen  234.7,120 109.3x44
+    272.3,134 34.3x16.3 Skills
+heading “Mandatory, MANDATORY, 3”  22,192 101.3x18
+    22,192 88.7x18 MANDATORY
+    116.7,192 6.7x16 3
+button “How tools work”  240.7,170 97.3x48
+    240.7,192 97.3x20 How tools work
+text “Agent basics, Talks to you, asks you, keeps its board.”  16,218 328x63
+    66,230 93.7x21 Agent basics
+    66,251 224x18 Talks to you, asks you, keeps its board.
+text “Notes and memory, Remembers what matters for the project.”  16,281 328x63
+    66,293 137.3x21 Notes and memory
+    66,314 237.7x18 Remembers what matters for the project.
+text “Files, Reads and changes files in the project.”  16,344 328x63
+    66,356 34.3x21 Files
+    66,377 222.7x18 Reads and changes files in the project.
+heading “Recommended, RECOMMENDED, 6”  22,435 124x18
+    22,435 111x18 RECOMMENDED
+    139,435 7x16 6
+text “Code search, Finds code by text, pattern or meaning., Direct”, on  16,461 328x81
+    64,473 90x21 Code search
+    64,494 215.3x36 in 2 lines Finds code by text, pattern or meaning.
+    291.3,492 36.7x19 Direct
+text “Web search, Looks something up on the web., Pinned”, on  16,542 328x63
+    64,554 84.3x21 Web search
+    64,575 188x18 Looks something up on the web.
+    285,564 43x19 Pinned
+text “Browser, Opens pages, reads them and acts on them.”, off  16,605 328x63
+    64,617 60x21 Browser
+    64,638 254.7x18 Opens pages, reads them and acts on them.
+text “Programs, Runs short programs that call its tools., Search”, on  16,668 328x81
+    64,680 71x21 Programs
+    64,701 209x36 in 2 lines Runs short programs that call its tools.
+    285,699 43x19 Search
+text “Printer, Prints what lies in the project., Approvals isn’t running right now., Search”, on  16,749 328x71
+    64,761 49.7x21 Printer
+    64,782 170.3x18 Prints what lies in the project.
+    64,800 191.3x18 Approvals isn’t running right now.
+    285,780 43x19 Search

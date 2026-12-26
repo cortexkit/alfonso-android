@@ -1,0 +1,8 @@
+heading “Set up your computer”  22,68 232x30
+    22,68 232x30 Set up your computer
+text “On that computer, go to cortexkit.io/install and install CortexKit.”  22,112 316x46
+    22,112 316x46 in 2 lines On that computer, go to cortexkit.io/install and install CortexKit.
+text “Copied”  156.7,681 46.7x20
+    156.7,681 46.7x20 Copied
+button “Share the link”  16,728 328x52
+    130.3,743.7 99.7x21 Share the link

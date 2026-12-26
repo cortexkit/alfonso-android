@@ -1,0 +1,35 @@
+button “Back”  14,38 44x44
+button “Add a secret”  302,38 44x44
+heading “Sign-ins & keys”  120,50 119.7x19.7
+    120,50 119.7x19.7 Sign-ins & keys
+text “No Fonso may use it yet. A Fonso asks first, and you approve here.”  32,88 296x2
+    32,54 296x36 in 2 lines No Fonso may use it yet. A Fonso asks first, and you approve here.
+text “Waiting for you to verify it’s you…”  16,103 328x50
+    62,117.7 237.7x21 Waiting for you to verify it’s you…
+heading “town-2, Site login”  32,178 142x25
+    32,178 60x25 town-2
+    109,181.7 56x18 Site login
+text “Signs in at https://town.example”  32,205 296x28
+    59,209 269x20 Signs in at https://town.example
+text “No Fonso may use it yet. A Fonso asks first, and you approve here.”  32,259 296x36
+    32,259 296x36 in 2 lines No Fonso may use it yet. A Fonso asks first, and you approve here.
+text “The change was saved.”  32,321 135x18
+    32,321 135x18 The change was saved.
+heading “town-3, Site login”  32,377 142x25
+    32,377 60x25 town-3
+    109,380.7 56x18 Site login
+text “Signs in at https://town.example”  32,404 296x28
+    59,408 269x20 Signs in at https://town.example
+text “No Fonso may use it yet. A Fonso asks first, and you approve here.”  32,458 296x36
+    32,458 296x36 in 2 lines No Fonso may use it yet. A Fonso asks first, and you approve here.
+text “Kept only on studio. home-pc hasn’t heard of it yet, so it still has its copy.”  32,520 296x36
+    32,520 296x36 in 2 lines Kept only on studio. home-pc hasn’t heard of it yet, so it still has its copy.
+heading “town-4, Site login”  32,594 142x25
+    32,594 60x25 town-4
+    109,597.7 56x18 Site login
+text “Signs in at https://town.example”  32,621 296x28
+    59,625 269x20 Signs in at https://town.example
+text “No Fonso may use it yet. A Fonso asks first, and you approve here.”  32,675 296x36
+    32,675 296x36 in 2 lines No Fonso may use it yet. A Fonso asks first, and you approve here.
+text “Couldn’t confirm the change.”  32,737 165.7x18
+    32,737 165.7x18 Couldn’t confirm the change.

@@ -1,0 +1,30 @@
+sheet “Check the page size”  0,64 360x756
+button “Close”  18,92 44x44
+heading “Check the page size”  77,101.3 171.7x25
+    77,101.3 171.7x25 Check the page size
+text “2:05 PM · Running · 12 s”  22,146 140.3x18
+    22,146 140.3x18 2:05 PM · Running · 12 s
+text “pdfinfo -box handout.pdf”  16,189 328x41
+text “In harbour-walk”  24,242 89x18
+    24,242 89x18 In harbour-walk
+heading “Output, OUTPUT”  22,290 56x18
+    22,290 56x18 OUTPUT
+text “9 lines so far”  265,290 73x18
+    265,290 73x18 9 lines so far
+text “Title:          Harbour walk”  16,316 328x30
+text “Producer:       Typst 0.14”  16,346 328x19
+text “CreationDate:   Wed Dec 23 2026”  16,365 328x19
+text “Pages:          2”  16,384 328x19
+text “Encrypted:      no”  16,403 328x19
+text “Page size:      420 x 595 pts (A5)”  16,422 328x19
+text “MediaBox:       0.00 0.00 420 595”  16,441 328x19
+text “CropBox:        0.00 0.00 420 595”  16,460 328x19
+text “BleedBox:       0.00 0.00 420 595”  16,479 328x30
+text “This is too large to copy (4.5 MB). Share it as a file.”  24,521 291.7x18
+    24,521 291.7x18 This is too large to copy (4.5 MB). Share it as a file.
+button “Share”  255,560 89x34
+    294,569 37x16.3 Share
+button “Previous call”  16,740 44x44
+text “12 of 12”  70,753 220x18
+    70,753 220x18 12 of 12
+button “Next call”, 12 of 12, can't be pressed  300,740 44x44

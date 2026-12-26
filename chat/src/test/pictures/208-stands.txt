@@ -1,0 +1,32 @@
+button “Menu”  14,38 44x44
+button “Search”  204,38 48x44
+button “Needs you”, 3  252,38 48x44
+button “Chat detail”  300,38 48x44
+button “Juniper, Voice call, Juniper”  77.3,38 109x44
+    91.3,50.7 55x19 Juniper
+text “One.”, You · 14:05  297.3,88 32.7x2
+text “Sending…”  0,100 360x22
+    283,104 57x18 Sending…
+text “Two.”, You · 14:05  295.3,146 34.7x23
+text “The runner is restarting. Your message will start when it’s ready.”  0,179 360x38
+    46,183 294x34 in 2 lines The runner is restarting. Your message will start when it’s ready.
+text “Three.”, You · 14:05  285.3,241 44.7x23
+text “Four.”, You · 14:05  294.7,298 35.3x23
+text “Taking it back…”  0,331 360x22
+    251,335 89x18 Taking it back…
+text “Five.”, You · 14:01  296.7,377 33.3x23
+text “Waiting for the Fonso”  0,410 360x22
+    215.3,414 124.7x18 Waiting for the Fonso
+text “Six.”, You · 14:01  304,456 26x23
+text “Taking it back…”  0,489 360x22
+    251,493 89x18 Taking it back…
+text “Seven.”, You · 14:01  282.7,535 47.3x23
+text “The Fonso has it already.”  0,568 360x22
+    197,572 143x18 The Fonso has it already.
+button “Couldn’t be sent”  235.7,614 32x28
+text “Eight.”, You · 14:01  289.7,616.7 40.3x23
+button “May not have arrived”  239,676 32x28
+text “Nine.”, You · 14:01  293,678.7 37x23
+button “More for Juniper”  24,746 44x44
+field “Message Juniper, ”  76,746.7 260x43
+    76,746.7 113.3x23 

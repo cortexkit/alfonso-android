@@ -1,0 +1,36 @@
+heading “Juniper asks, On home-pc”  16,40.7 282x39
+    64,40.7 93x21 Juniper asks
+    83,61.7 70x18 On home-pc
+button “Close”  300,38 44x44
+heading “Send this email?”  30,104 140.7x25
+    30,104 140.7x25 Send this email?
+text “Juniper wants to send it from your account mila@example.com.”  30,134 300x40
+    30,134 300x40 in 2 lines Juniper wants to send it from your account mila@example.com.
+text “Expires in 9 min”  30,179 300x28
+    57,183 273x20 Expires in 9 min
+text “Mail, through Service Connections”  32,241 296x28
+    59,245 269x20 Mail, through Service Connections
+heading “Email · Shown only here, EMAIL · SHOWN ONLY HERE”  22,307 193.3x18
+    22,307 193.3x18 EMAIL · SHOWN ONLY HERE
+text “To: office@harbour-print.example”  32,347 234.7x19
+    32,347 234.7x19 To: office@harbour-print.example
+text “Cc: mila@example.com”  32,366 146.7x19
+    32,366 146.7x19 Cc: mila@example.com
+text “Subject: Handout for the harbour walk”  32,385 271.3x19
+    32,385 271.3x19 Subject: Handout for the harbour walk
+text “Hello,”  32,423 44x19
+    32,423 44x19 Hello,
+text “the handout for the harbour walk is ready to print. The file is attached.”  32,461 296x38
+    32,461 296x38 in 2 lines the handout for the harbour walk is ready to print. The file is attached.
+text “  Copies:  400”  32,518 102.7x19
+    32,518 102.7x19   Copies:  400
+text “  Paper:   A5, folded once, 120 g”  32,537 242x19
+    32,537 242x19   Paper:   A5, folded once, 120 g
+text “  Colors:  both sides”  32,556 154x19
+    32,556 154x19   Colors:  both sides
+text “Please send us a first copy by Tuesday, so that we can check the map. The upper path has to be readable in the evening light.”  32,594 296x70
+    32,594 296x76 in 4 lines Please send us a first copy by Tuesday, so that we can check the map. The upper path has to be readable in the evening light.
+button “Scroll down to allow”  16,666 328x52
+    107.7,681.7 144.7x21 Scroll down to allow
+button “Don’t send”  16,728 328x52
+    142.3,743.7 75.7x21 Don’t send

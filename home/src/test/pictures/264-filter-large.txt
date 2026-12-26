@@ -1,0 +1,41 @@
+sheet “Filter”  0,64 360x756
+heading “Filter”  22,90 74x42.3
+    22,90 74x42.3 Filter
+text “5 of 14 Fonsos”  32,152.7 181x39.7
+    32,152.7 181x39.7 5 of 14 Fonsos
+button “Clear all”  232.3,153.7 95.7x37.3
+    232.3,153.7 95.7x37.3 Clear all
+text “Workspace”  32,262.7 175x35.3
+    32,262.7 175x35.3 WORKSPACE
+button “Clear Workspace, Clear”  266.7,261.7 61.3x37.3
+    266.7,261.7 61.3x37.3 Clear
+box “Garden, 6 Fonsos, Garden”, off  32,304.3 137.7x50.7
+    45,311.3 91.7x36.7 Garden
+box “Kitchen, 5 Fonsos, Kitchen”, on  176.7,304.3 139x50.7
+    189.7,311.3 93x36.7 Kitchen
+box “Home, 3 Fonsos, Home”, off  32,355 119x50.7
+    45,362 73.3x36.7 Home
+text “Harness”  32,430 130.3x35.3
+    32,430 130.3x35.3 HARNESS
+text “Any”  283.3,430 44.7x35.3
+    283.3,430 44.7x35.3 Any
+box “OpenCode 2, 8 Fonsos, OpenCode 2”, off  32,471.7 199.7x50.7
+    45,478.7 153.7x36.7 OpenCode 2
+box “Claude Code, 4 Fonsos, Claude Code”, off  32,522.3 205x50.7
+    45,529.3 158.3x36.7 Claude Code
+box “Pi, 2 Fonsos, Pi”, off  244,522.3 67.7x50.7
+    257,529.3 22.3x36.7 Pi
+text “Label”  32,597.3 86.3x35.3
+    32,597.3 86.3x35.3 LABEL
+text “Any”  283.3,597.3 44.7x35.3
+    283.3,597.3 44.7x35.3 Any
+box “writes, 4 Fonsos, writes”, off  32,639 121.3x50.7
+    45,646 74.7x36.7 writes
+box “reads, 3 Fonsos, reads”, off  160.3,639 114x50.7
+    173.3,646 68.3x36.7 reads
+box “night, 2 Fonsos, night”, off  32,689.7 108.7x50.7
+    45,696.7 63.3x36.7 night
+text “Computer”  32,764.7 156.7x21.3
+    32,764.7 156.7x35.3 COMPUTER
+text “Any”  283.3,764.7 44.7x21.3
+    283.3,764.7 44.7x35.3 Any

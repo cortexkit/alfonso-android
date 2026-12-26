@@ -1,0 +1,40 @@
+sheet “submit_result”  0,64 360x756
+button “Close”  18,92 44x44
+heading “submit_result”  77,101.3 116x25
+    77,101.3 116x25 submit_result
+text “2:05 PM · Took 1.2 s”  22,146 118x18
+    22,146 118x18 2:05 PM · Took 1.2 s
+text “Completed”  20,189 63x18
+    20,189 63x18 Completed
+text “Confidence 95 · Commit: ae245ba9”  20,219 203.3x18
+    20,219 203.3x18 Confidence 95 · Commit: ae245ba9
+heading “Notes, NOTES, 1 note”  22,265 87.3x18
+    22,265 46.3x18 NOTES
+    74.3,265 35x18 1 note
+text “Only the **coast** was checked.”  20,291 230x23
+    20,291 230x23 Only the **coast** was checked.
+heading “Changed files, CHANGED FILES”  22,342 111.7x18
+    22,342 111.7x18 CHANGED FILES
+text “station.rs, src”  16,368 328x58.3
+    32,380 60.3x16.3 station.rs
+    32,396.3 17.7x18 src
+text “README.md”  16,427 328x50
+    32,444 79.7x16.3 README.md
+heading “Least confident, LEAST CONFIDENT”  22,505 128.7x18
+    22,505 128.7x18 LEAST CONFIDENT
+text “src/station.rs · read_gauge /  / The lid can be open.”  20,531 191x69
+    20,531 191x69 in 3 lines src/station.rs · read_gauge /  / The lid can be open.
+heading “Mutation evidence, MUTATION EVIDENCE”  22,628 148x18
+    22,628 148x18 MUTATION EVIDENCE
+text “control”  30,664 43.7x20
+    30,664 43.7x20 control
+text “Use the wrong clock”  202.3,665.7 127.7x16.3
+    202.3,665.7 127.7x16.3 Use the wrong clock
+text “outcome”  30,704.7 55.3x20
+    30,704.7 55.3x20 outcome
+text “reddened”  270,706.3 60x16.3
+    270,706.3 60x16.3 reddened
+button “Previous call”  16,740 44x44
+text “12 of 14”  70,753 220x18
+    70,753 220x18 12 of 14
+button “Next call”  300,740 44x44

@@ -1,0 +1,31 @@
+button “Back”  14,38 44x44
+button “Members”  302,38 44x44
+heading “Harbour walk”  129,50 102x19.7
+    129,50 102x19.7 Harbour walk
+text “Reading earlier posts…”  104,92 152.3x48
+    126,107 130.3x18 Reading earlier posts…
+text “Dec 17”  161.3,157 37.3x18
+    161.3,157 37.3x18 Dec 17
+text “You invited Moss, Juniper and 4 others”  0,182 360x34
+    68,194 224.3x18 You invited Moss, Juniper and 4 others
+text “Moss and Juniper joined”  0,216 360x34
+    109,228 142.3x18 Moss and Juniper joined
+text “Yesterday”  151,267 58x18
+    151,267 58x18 Yesterday
+text “Tally left”  0,292 360x34
+    156,304 48.3x18 Tally left
+text “Today”  162.7,343 35x18
+    162.7,343 35x18 Today
+text “You removed Harbour”  0,368 360x34
+    117,380 126x18 You removed Harbour
+text “Moss agreed, The wide sign it is.”  0,402 360x52
+    142.3,414 75.3x18 Moss agreed
+    126.7,432 106.7x18 The wide sign it is.
+text “The meeting started”  0,454 360x34
+    121.7,466 117x18 The meeting started
+text “The meeting was cancelled”  0,488 360x34
+    101.3,500 157.3x18 The meeting was cancelled
+text “Moss adjourned the room”  0,522 360x34
+    105.7,534 148.7x18 Moss adjourned the room
+field “Message Harbour walk, ”  24,746.7 312x43
+    24,746.7 113.3x23 

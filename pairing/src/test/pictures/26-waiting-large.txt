@@ -1,0 +1,7 @@
+heading “Pairing with home-pc”  22,68 316x90
+    22,68 316x90 in 2 lines Pairing with home-pc
+text “Waiting for home-pc…, Confirm on studio if you haven’t.”, is said when it changes  22,288 316x209.3
+    22,328 316x92 in 2 lines Waiting for home-pc…
+    22,428 316x69.3 in 2 lines Confirm on studio if you haven’t.
+button “Cancel”  16,728 328x52
+    137,735.7 86x37 Cancel

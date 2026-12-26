@@ -1,0 +1,37 @@
+sheet “Needs you”  0,64 360x756
+button “Newest first”  252,96 44x44
+button “Close”  302,96 44x44
+heading “Needs you”  139.3,108 81.3x19.7
+    139.3,108 81.3x19.7 Needs you
+one of several “All 5”, chosen  16,153 53x34
+    29,160.3 27x19.3 All 5
+one of several “Approvals 2”, not chosen  76,153 100.3x34
+    89,160.3 74.3x19.3 Approvals 2
+one of several “Asks 3”, not chosen  183.3,153 66x34
+    196.3,160.3 40x19.3 Asks 3
+one of several “Notices 0”, not chosen  256.3,153 86x34
+    269.3,160.3 60x19.3 Notices 0
+text “Your account will be deleted”  30,210 240.7x25
+    30,210 240.7x25 Your account will be deleted
+text “Sign-in, GitHub”  16,259 328x50
+    32,274.7 42.3x20 Sign-in
+    278,273.3 50x21 GitHub
+text “Asked, Today at 1:06 PM”  16,309 328x50
+    32,324.7 38.7x20 Asked
+    202,323.3 126x21 Today at 1:06 PM
+button “Cancel deletion”  16,371 328x52
+    124.3,386.7 111.7x21 Cancel deletion
+button “Check again”  16,433 328x52
+    135.7,448.7 88.7x21 Check again
+text “The account service didn’t answer. The deletion may be cancelled already.”  30,507 300x40
+    30,507 300x40 in 2 lines The account service didn’t answer. The deletion may be cancelled already.
+heading “Approvals, APPROVALS, 1”  22,587 93.7x18
+    22,587 82.7x18 APPROVALS
+    110.7,587 5x16 1
+button “Tally · home-pc, Allow using the key for the printer’s website?, Expires in 9 min”  16,613 328x117.3
+    67,626 87.7x18 Tally · home-pc
+    67,649 263x46.3 in 2 lines Allow using the key for the printer’s website?
+    67,700.3 90.3x18 Expires in 9 min
+heading “Asks, ASKS, 3”  22,758.3 48.7x18
+    22,758.3 36x18 ASKS
+    64,758.3 6.7x16 3

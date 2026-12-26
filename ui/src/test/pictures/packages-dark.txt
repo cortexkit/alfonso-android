@@ -1,0 +1,34 @@
+button “Back”  14,38 44x44
+heading “Catalog”  150.7,50 58.7x19.7
+    150.7,50 58.7x19.7 Catalog
+button “Verified first-party version, Tidy the board, CortexKit, Keeps a Fonso’s board true: finds forgotten work., Flow · Used by 4 Fonsos, Update available”  16,92 328x152
+    64,105 104x21 Tidy the board
+    84,126 53.3x18 CortexKit
+    64,147 239x40 in 2 lines Keeps a Fonso’s board true: finds forgotten work.
+    64,191 140x18 Flow · Used by 4 Fonsos
+    64,213 97x18 Update available
+button “Tide tables, @samira-k, Looks up the tides of any harbour., Plugin · Not installed”  16,244 328x110
+    64,257 80.3x21 Tide tables
+    64,278 61.3x18 @samira-k
+    64,299 210.3x20 Looks up the tides of any harbour.
+    64,323 119.3x18 Plugin · Not installed
+button “@samira-k/something-with-a-long-name”  16,354 328x68
+    64,367 239x42 in 2 lines @samira-k/something-with-a-long-name
+text “Verified first-party version, @cortexkit/flow-board-tidy, Tidy the board, Will install, CortexKit · 5.0.0, Reminds this Fonso about overdue work.”  32,447 296x82
+    64,448.7 104x21 Tidy the board
+    185,450 61x18 Will install
+    84,471 92x18 CortexKit · 5.0.0
+    64,489 190.7x19 @cortexkit/flow-board-tidy
+    64,511 235.3x18 Reminds this Fonso about overdue work.
+text “Can read, Board, waits and unfinished work. No private text.”  16,542 328x62
+    64,553 84x20 Can read
+    156,553 172x40 in 2 lines Board, waits and unfinished work. No private text.
+text “Notifies, Wakes this Fonso, Posts to one room”  16,604 328x62
+    64,615 84x20 Notifies
+    156,615 109.7x20 Wakes this Fonso
+    156,635 114.7x20 Posts to one room
+one of several “Verified first-party version, General memory, CortexKit · Version 1.4.0”, chosen  16,666 328x63
+    64,678 120x21 General memory
+    84,699 139.3x18 CortexKit · Version 1.4.0
+button “Details”  16,729 328x50
+    32,743.7 50x21 Details

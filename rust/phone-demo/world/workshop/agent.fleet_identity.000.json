@@ -1,0 +1,331 @@
+{
+ "result": {
+  "agents": [
+   {
+    "agentId": "agent_d2dd339bc3b08a83",
+    "avatar": {
+     "fingerprint": "cd1ff183d1b8457295b9b25fb13d3c2e",
+     "type": "creature.wild",
+     "version": 5
+    },
+    "displayName": "Quill",
+    "labels": [],
+    "project": {
+     "id": "pj-e6155642",
+     "name": "Tide tables"
+    },
+    "role": "head",
+    "tag": ""
+   },
+   {
+    "agentId": "agent_031494d41612da40",
+    "avatar": {
+     "fingerprint": "05c63130a738174e43a3da768bbd1b3a",
+     "type": "creature.wild-plus",
+     "version": 3
+    },
+    "displayName": "Ember",
+    "labels": [],
+    "project": {
+     "id": "pj-e6155642",
+     "name": "Tide tables"
+    },
+    "role": "head",
+    "tag": ""
+   },
+   {
+    "agentId": "agent_242a799965dfff0b",
+    "avatar": {
+     "fingerprint": "c66e00fcef59b130c81c4c574c2d0657",
+     "type": "creature.sprouts",
+     "version": 3
+    },
+    "displayName": "Moss",
+    "labels": [],
+    "project": {
+     "id": "pj-776af52a",
+     "name": "Orchard"
+    },
+    "role": "head",
+    "tag": "docs"
+   },
+   {
+    "agentId": "agent_9286c435908858b7",
+    "avatar": {
+     "fingerprint": "2121c67f2da18fedb121a4916178289a",
+     "type": "creature.pixel-critters",
+     "version": 3
+    },
+    "displayName": "Juniper",
+    "labels": [],
+    "project": {
+     "id": "pj-776af52a",
+     "name": "Orchard"
+    },
+    "role": "head",
+    "tag": ""
+   },
+   {
+    "agentId": "agent_d69b045b870e8e9e",
+    "avatar": {
+     "fingerprint": "b743eb8e7284f2725ae6ac353612a8d5",
+     "type": "creature.knitted-toys",
+     "version": 3
+    },
+    "displayName": "Pebble",
+    "labels": [],
+    "project": {
+     "id": "pj-68bd571f",
+     "name": "Lighthouse"
+    },
+    "role": "head",
+    "tag": ""
+   },
+   {
+    "agentId": "agent_b8b615433731bb33",
+    "avatar": {
+     "fingerprint": "07674322a665992c19a6cc51c728eee7",
+     "type": "creature.small-robots",
+     "version": 3
+    },
+    "displayName": "Tansy",
+    "labels": [],
+    "project": {
+     "id": "pj-68bd571f",
+     "name": "Lighthouse"
+    },
+    "role": "head",
+    "tag": ""
+   },
+   {
+    "agentId": "agent_93f3dbab53894902",
+    "avatar": {
+     "fingerprint": "99de68b93f63fe280c228069c77a055a",
+     "type": "creature.drawn-heads",
+     "version": 3
+    },
+    "displayName": "Marlow",
+    "labels": [],
+    "project": {
+     "id": "pj-68bd571f",
+     "name": "Lighthouse"
+    },
+    "role": "head",
+    "tag": "tests"
+   },
+   {
+    "agentId": "agent_c62254b029a0fc87",
+    "avatar": {
+     "fingerprint": "a6031f197cad61d64a1748a0e019f6a3",
+     "type": "creature.wild",
+     "version": 5
+    },
+    "displayName": "Rook",
+    "labels": [],
+    "project": {
+     "id": "pj-61c9c83d",
+     "name": "Star atlas"
+    },
+    "role": "head",
+    "tag": ""
+   },
+   {
+    "agentId": "agent_1d57c4429aba719a",
+    "avatar": {
+     "fingerprint": "fd4a1a6bdbb9dceee13edf262f0ed47f",
+     "type": "creature.wild-plus",
+     "version": 3
+    },
+    "displayName": "Saffron",
+    "labels": [],
+    "project": {
+     "id": "pj-61c9c83d",
+     "name": "Star atlas"
+    },
+    "role": "head",
+    "tag": ""
+   },
+   {
+    "agentId": "agent_7757c97eb3e12d66",
+    "avatar": {
+     "fingerprint": "0b29900efcaa1231c07ba07b1b3dcaad",
+     "type": "creature.sprouts",
+     "version": 3
+    },
+    "displayName": "Bramble",
+    "labels": [],
+    "project": {
+     "id": "pj-5bf8bf49",
+     "name": "Recipe box"
+    },
+    "role": "head",
+    "tag": ""
+   },
+   {
+    "agentId": "agent_441455d7b77ae022",
+    "avatar": {
+     "fingerprint": "6ef5d6b300cc9a437c34257ebf4f711d",
+     "type": "creature.pixel-critters",
+     "version": 3
+    },
+    "displayName": "Clover",
+    "labels": [],
+    "project": {
+     "id": "pj-5bf8bf49",
+     "name": "Recipe box"
+    },
+    "role": "head",
+    "tag": ""
+   },
+   {
+    "agentId": "agent_4f952cb4ea58eb3d",
+    "avatar": {
+     "fingerprint": "5c6b6889fc90eb19cd05addab6cb2164",
+     "type": "creature.knitted-toys",
+     "version": 3
+    },
+    "displayName": "Hazel",
+    "labels": [],
+    "project": {
+     "id": "pj-5bf8bf49",
+     "name": "Recipe box"
+    },
+    "role": "head",
+    "tag": ""
+   },
+   {
+    "agentId": "agent_7be463c557ed8efd",
+    "avatar": {
+     "fingerprint": "85f5483899ab30cd051d58936bb07fc4",
+     "type": "creature.small-robots",
+     "version": 3
+    },
+    "displayName": "Flint",
+    "labels": [],
+    "project": {
+     "id": "pj-0050e5be",
+     "name": "Weather station"
+    },
+    "role": "head",
+    "tag": ""
+   },
+   {
+    "agentId": "agent_92e90c14c203f967",
+    "avatar": {
+     "fingerprint": "3a19699f917433404332e03a1fe035e0",
+     "type": "creature.drawn-heads",
+     "version": 3
+    },
+    "displayName": "Thistle",
+    "labels": [],
+    "project": {
+     "id": "pj-0050e5be",
+     "name": "Weather station"
+    },
+    "role": "head",
+    "tag": ""
+   },
+   {
+    "agentId": "agent_b5ed96cd9a56f5c2",
+    "avatar": {
+     "fingerprint": "cef8e4f2bdbdf7cf5afa41433d27ac46",
+     "type": "creature.wild",
+     "version": 5
+    },
+    "displayName": "Wren",
+    "labels": [],
+    "project": {
+     "id": "pj-436abc77",
+     "name": "Night train"
+    },
+    "role": "head",
+    "tag": ""
+   },
+   {
+    "agentId": "agent_fdd86ff78ebb2dc4",
+    "avatar": {
+     "fingerprint": "d59eca29ee470f0409cd52ecc3418a91",
+     "type": "creature.wild-plus",
+     "version": 3
+    },
+    "displayName": "Sorrel",
+    "labels": [],
+    "project": {
+     "id": "pj-436abc77",
+     "name": "Night train"
+    },
+    "role": "head",
+    "tag": ""
+   },
+   {
+    "agentId": "agent_73696864bb9cfaaa",
+    "avatar": {
+     "fingerprint": "8545e085a12bcfeaec68753d73c3cc8b",
+     "type": "creature.sprouts",
+     "version": 3
+    },
+    "displayName": "Birch",
+    "labels": [],
+    "project": {
+     "id": "pj-436abc77",
+     "name": "Night train"
+    },
+    "role": "head",
+    "tag": ""
+   },
+   {
+    "agentId": "agent_895d6233eb1075b9",
+    "avatar": {
+     "fingerprint": "c45a400cf332a8fec58a2430eda39d31",
+     "type": "creature.pixel-critters",
+     "version": 3
+    },
+    "displayName": "Fennel",
+    "labels": [],
+    "project": {
+     "id": "pj-257a19f4",
+     "name": "Paper boats"
+    },
+    "role": "head",
+    "tag": ""
+   },
+   {
+    "agentId": "agent_d1d02c2d9b73133c",
+    "avatar": {
+     "fingerprint": "dd7cdf0f25edd59c6b97c32c9c666256",
+     "type": "creature.knitted-toys",
+     "version": 3
+    },
+    "displayName": "Lark",
+    "labels": [],
+    "project": {
+     "id": "pj-257a19f4",
+     "name": "Paper boats"
+    },
+    "role": "head",
+    "tag": ""
+   },
+   {
+    "agentId": "agent_9cb96c50cf1645da",
+    "avatar": {
+     "fingerprint": "7bb6f5df751346e90b12af76c3bfa8bb",
+     "type": "creature.small-robots",
+     "version": 3
+    },
+    "displayName": "Otter of the Seven Rivers",
+    "labels": [],
+    "project": {
+     "id": "pj-257a19f4",
+     "name": "Paper boats"
+    },
+    "role": "head",
+    "tag": ""
+   }
+  ],
+  "generation": 6,
+  "incarnation": "aeb24056810d3d1f",
+  "logPosition": 0,
+  "token": "aeb24056810d3d1f:6",
+  "unchanged": false
+ }
+}

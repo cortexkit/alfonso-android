@@ -1,0 +1,43 @@
+button “Back”  14,30 44x44
+heading “Budgets”  128,42 63.7x19.7
+    128,42 63.7x19.7 Budgets
+heading “Fonsos, FONSOS”  22,100 57.7x18
+    22,100 57.7x18 FONSOS
+text “Juniper, At its limit, Uses the limit for every Fonso”  16,126 288x66
+    82,139.7 55x21 Juniper
+    154,141 60.3x18 At its limit
+    82,162 171.3x18 Uses the limit for every Fonso
+text “Today”  32,192 34.7x18
+    32,192 34.7x18 Today
+text “$5.00”  32,214 42x21
+    32,214 42x21 $5.00
+text “of $5.00”  82,215.7 48x18
+    82,215.7 48x18 of $5.00
+text “This month”  170,192 65x18
+    170,192 65x18 This month
+text “$71.90”  170,214 51.3x21
+    170,214 51.3x21 $71.90
+text “no limit”  229.3,215.7 42.7x18
+    229.3,215.7 42.7x18 no limit
+text “Wren, Its own limits”  16,255 288x63
+    82,267 37.7x21 Wren
+    82,288 77x18 Its own limits
+text “Today”  32,318 34.7x18
+    32,318 34.7x18 Today
+text “$8.20”  32,340 42x21
+    32,340 42x21 $8.20
+text “of $10.00”  82,341.7 55.3x18
+    82,341.7 55.3x18 of $10.00
+text “This month”  170,318 65x18
+    170,318 65x18 This month
+text “$60.00”  170,340 51.3x21
+    170,340 51.3x21 $60.00
+text “of $150.00”  170,361 62.7x18
+    170,361 62.7x18 of $150.00
+button “14 more haven’t spent this month”  16,399 288x66
+    32,411 232x42 in 2 lines 14 more haven’t spent this month
+heading “Limits reached, LIMITS REACHED”  22,493 117.7x18
+    22,493 117.7x18 LIMITS REACHED
+button “Juniper reached its daily limit of $5.00., Today 2:02 PM · Waiting for your answer, Open the card”  16,519 288x73
+    66,531 123.3x63 in 3 lines Juniper reached its daily limit of $5.00.
+    201.3,580 86.7x19 Open the card

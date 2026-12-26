@@ -1,0 +1,33 @@
+button “Back”  14,38 44x44
+button “Members”  302,38 44x44
+heading “Harbour walk”  129,50 102x19.7
+    129,50 102x19.7 Harbour walk
+text “This room stopped syncing with your other computers.”  58,100 272x32.7
+    58,100 272x32.7 in 2 lines This room stopped syncing with your other computers.
+button “Repair”  58,144.7 67x34
+    71,153.7 41x16.3 Repair
+text “Today”  162.7,209.7 35x2.3
+    162.7,194 35x18 Today
+text “Moss, 1:20 PM”  55,231 88x23
+    57,232 32x18 Moss
+    95,232 48x18 1:20 PM
+text “The printer needs the sizes by four. Is the wide sign decided?”  68,264 264.7x46
+button “You answered on the phone, The wider one is fine.”  68,338 186.3x62
+    80,347 162.3x18 You answered on the phone
+    80,368 150.7x23 The wider one is fine.
+text “Then I order it now.”  68,408 135.7x23
+text “Tally joined”  0,447 360x34
+    148,459 64.3x18 Tally joined
+heading “New”  0,481 360x30
+    166.7,491 26.3x18 New
+text “Juniper, 1:58 PM”  55,523 100.3x23
+    57,524 44.3x18 Juniper
+    107.3,524 48x18 1:58 PM
+button “Moss, The printer needs the sizes by four. Is the wide sign decided?”  68,556 265x54
+    102,556 32x18 Moss
+    79,574 254x36 in 2 lines The printer needs the sizes by four. Is the wide sign decided?
+text “The map says 1.9 km. @mila, do we round that to 2 km on the sign?”  68,618 245x46
+text “Moss and Tally”  68,664 130.3x34
+    102,676 86.3x18 Moss and Tally
+text “You can’t post in this room.”, is said when it changes  40,758 168.3x20
+    40,758 168.3x20 You can’t post in this room.

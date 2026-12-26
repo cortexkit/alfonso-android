@@ -1,0 +1,16 @@
+sheet “Paired with 0 of 3 computers”  0,402 360x418
+heading “Paired with 0 of 3 computers”  22,428 246x25
+    22,428 246x25 Paired with 0 of 3 computers
+text “home-pc, Your account’s list doesn’t show home-pc any more., Not paired”  16,469 328x81
+    32,481 64.3x21 home-pc
+    32,502 219x36 in 2 lines Your account’s list doesn’t show home-pc any more.
+    263,500 65x19 Not paired
+text “workshop, workshop was paired already, or an earlier pairing with it isn’t finished.”  16,550 328x81
+    32,562 70.7x21 workshop
+    32,583 296x36 in 2 lines workshop was paired already, or an earlier pairing with it isn’t finished.
+text “attic, Pairing with attic failed. Nothing was saved., Not paired”  16,631 328x81
+    32,643 32x21 attic
+    32,664 219x36 in 2 lines Pairing with attic failed. Nothing was saved.
+    263,662 65x19 Not paired
+button “Done”  16,724 328x52
+    161.7,739.7 37x21 Done

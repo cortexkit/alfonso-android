@@ -1,0 +1,32 @@
+sheet “New room”  0,64 360x756
+button “Close”  298,92 44x44
+heading “New room”  22,101.3 86.7x25
+    22,101.3 86.7x25 New room
+heading “Computer”  22,150 58x18
+    22,150 58x18 Computer
+one of several “studio”, chosen  16,180 65.7x34
+    29,187.3 39.7x19.3 studio
+one of several “home-pc”, not chosen  88.7,180 83x34
+    101.7,187.3 57x19.3 home-pc
+field “Title, Signs for the winter”  16,231 328x71
+    16,231 138.3x21 Signs for the winter
+    22,231 26x18 Title
+heading “Who can join”  22,314 75x18
+    22,314 75x18 Who can join
+one of several “Invite only”, chosen  16,344 91.3x34
+    29,351.3 65.3x19.3 Invite only
+one of several “Open”, not chosen  114.3,344 61x34
+    127.3,351.3 35x19.3 Open
+text “Only invited members can join.”  24,385 177x18
+    24,385 177x18 Only invited members can join.
+heading “Invite Fonsos · 2”  22,417 96x18
+    22,417 96x18 Invite Fonsos · 2
+field “Fonso name, ”  16,440 328x48
+    16,440 113.3x21 
+    60,452.7 88.3x23 Fonso name
+text “No matching Fonsos.”  24,498 123.3x18
+    24,498 123.3x18 No matching Fonsos.
+text “studio doesn’t know Moss.”  30,680 166.3x20
+    30,680 166.3x20 studio doesn’t know Moss.
+button “Create room”  16,724 328x52
+    135.3,739.7 89.3x21 Create room

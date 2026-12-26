@@ -1,0 +1,27 @@
+sheet “Needs you”  0,64 360x756
+button “Newest first”  252,96 44x44
+button “Close”  302,96 44x44
+heading “Needs you”  139.3,108 81.3x19.7
+    139.3,108 81.3x19.7 Needs you
+one of several “All 0”, chosen  16,153 54x34
+    29,160.3 28x19.3 All 0
+one of several “Approvals 0”, not chosen  77,153 101.7x34
+    90,160.3 75.7x19.3 Approvals 0
+one of several “Asks 0”, not chosen  185.7,153 67.3x34
+    198.7,160.3 41.3x19.3 Asks 0
+one of several “Notices 0”, not chosen  260,153 86x34
+    273,160.3 60x19.3 Notices 0
+text “studio isn’t answering, Last seen 2h ago”  16,198 328x63
+    66,210 157.7x21 studio isn’t answering
+    66,231 99x18 Last seen 2h ago
+text “Update CortexKit on home-pc · 7f3a, Its Fonsos show what it last sent.”  16,261 328x63
+    66,273 259.3x21 Update CortexKit on home-pc · 7f3a
+    66,294 193x18 Its Fonsos show what it last sent.
+text “laptop doesn’t know this phone anymore, Its Fonsos show what it last sent.”  16,324 328x84
+    66,336 262x42 in 2 lines laptop doesn’t know this phone anymore
+    66,378 193x18 Its Fonsos show what it last sent.
+text “Asks from studio can’t be read, None of its asks are on show.”  16,408 328x63
+    66,420 219.3x21 Asks from studio can’t be read
+    66,441 170.3x18 None of its asks are on show.
+heading “None that this phone knows of”  37,599 286.3x28.7
+    37,599 286.3x28.7 None that this phone knows of

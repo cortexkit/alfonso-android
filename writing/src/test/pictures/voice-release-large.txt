@@ -1,0 +1,5 @@
+button “Juniper”  12,746 44x44
+text “Release to cancel”, is said when it changes  80,712 208.3x76
+    106,712 182.3x76 in 2 lines Release to cancel
+text “0:14”  294.3,734 47.7x32
+    294.3,734 47.7x32 0:14

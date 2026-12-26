@@ -1,0 +1,8 @@
+heading “Approve with your face”  22,68 247.7x30
+    22,68 247.7x30 Approve with your face
+text “Some actions need your approval on a trusted device: a Fonso that uses one of your secrets, a new automation, a change of settings. This phone can be that device. Its approval key never leaves it.”  22,112 316x115
+    22,112 316x115 in 5 lines Some actions need your approval on a trusted device: a Fonso that uses one of your secrets, a new automation, a change of settings. This phone can be that device. Its approval key never leaves it.
+button “Set up approvals”, can't be pressed, under way  16,666 328x52
+    119.7,681.7 120.7x21 Set up approvals
+button “Later”  16,728 328x52
+    161.3,743.7 37.3x21 Later

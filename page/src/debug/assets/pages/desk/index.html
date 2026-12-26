@@ -1,0 +1,16 @@
+<!doctype html>
+<!-- Drawn for a desk: it names no width for a phone, and no background. In a dark phone it still has to be black on white. -->
+<html lang="en">
+<head><meta charset="utf-8"><title>For a desk</title></head>
+<body>
+<h1>A page for a desk</h1>
+<table width="960" border="1"><tr><td>Left</td><td align="right">Right</td></tr></table>
+<p>Black words on what should be white.</p>
+<script>
+addEventListener("load", function () {
+  console.log("TRIAL " + JSON.stringify({ way: "width", result: "is", detail: window.innerWidth + " of " + screen.width + ", seen " + Math.round(visualViewport.width) + " at " + visualViewport.scale.toFixed(2) }));
+  console.log("TRIAL " + JSON.stringify({ way: "page", result: "over", detail: "" }));
+});
+</script>
+</body>
+</html>

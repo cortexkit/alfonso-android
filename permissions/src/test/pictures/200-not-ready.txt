@@ -1,0 +1,7 @@
+sheet “This can be lifted in a moment. Try again.”  0,570 360x250
+heading “This can be lifted in a moment. Try again.”  22,596 316x50
+    22,596 316x50 in 2 lines This can be lifted in a moment. Try again.
+button “Try again”  16,662 328x52
+    146.3,677.7 67.3x21 Try again
+button “Done”  16,724 328x52
+    161.7,739.7 37x21 Done

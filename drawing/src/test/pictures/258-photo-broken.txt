@@ -1,0 +1,5 @@
+button “Close”  15,49 48x48
+text “This photo can’t be shown.”  90.7,648 178.7x22
+    90.7,648 178.7x22 This photo can’t be shown.
+button “Remove”  152,694 56x82
+    156.3,758 47.7x18 Remove

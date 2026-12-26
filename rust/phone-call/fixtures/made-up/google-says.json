@@ -1,0 +1,211 @@
+[
+  {
+    "about": "The connection carries the call.",
+    "message": {
+      "event_type": "interaction.connected"
+    },
+    "means": "connected"
+  },
+  {
+    "about": "Sound of the voice begins and ends.",
+    "message": {
+      "event_type": "output.audio.start"
+    },
+    "means": "nothing"
+  },
+  {
+    "about": "",
+    "message": {
+      "event_type": "output.audio.stop"
+    },
+    "means": "nothing"
+  },
+  {
+    "about": "The person has spoken into it.",
+    "message": {
+      "event_type": "output.interrupted"
+    },
+    "means": "nothing"
+  },
+  {
+    "about": "A status, without what it costs.",
+    "message": {
+      "event_type": "interaction.status_update",
+      "interaction_id": "interaction-1",
+      "status": "in_progress"
+    },
+    "means": "nothing"
+  },
+  {
+    "about": "A status with it.",
+    "message": {
+      "event_type": "interaction.status_update",
+      "interaction_id": "interaction-1",
+      "status": "in_progress",
+      "usage": {
+        "total_input_tokens": 15,
+        "total_output_tokens": 3
+      }
+    },
+    "means": "cost"
+  },
+  {
+    "about": "What it costs, by itself.",
+    "message": {
+      "event_type": "usage_update",
+      "usage": {
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 7
+          }
+        ],
+        "total_input_tokens": 7
+      }
+    },
+    "means": "cost"
+  },
+  {
+    "about": "A line of the person. The first message says who speaks.",
+    "message": {
+      "event_type": "output.transcript.start",
+      "transcript_id": "t1",
+      "source": "user"
+    },
+    "means": "nothing"
+  },
+  {
+    "about": "Words that may still change.",
+    "message": {
+      "event_type": "output.transcript.delta",
+      "transcript_id": "t1",
+      "transcription_type": "interim",
+      "text": "Is the bread"
+    },
+    "means": "nothing"
+  },
+  {
+    "about": "Words that stay.",
+    "message": {
+      "event_type": "output.transcript.delta",
+      "transcript_id": "t1",
+      "transcription_type": "final",
+      "text": "Is the bread ready?"
+    },
+    "means": "nothing"
+  },
+  {
+    "about": "The end of the line. The source can be null.",
+    "message": {
+      "event_type": "output.transcript.stop",
+      "transcript_id": "t1",
+      "source": null
+    },
+    "means": "line",
+    "line": {
+      "speaker": "person",
+      "text": "Is the bread ready?"
+    }
+  },
+  {
+    "about": "A line of the voice. Only the last message says who speaks.",
+    "message": {
+      "event_type": "output.transcript.start",
+      "transcript_id": "t2"
+    },
+    "means": "nothing"
+  },
+  {
+    "about": "",
+    "message": {
+      "event_type": "output.transcript.delta",
+      "transcript_id": "t2",
+      "transcription_type": "final",
+      "text": "I'll look."
+    },
+    "means": "nothing"
+  },
+  {
+    "about": "",
+    "message": {
+      "event_type": "output.transcript.stop",
+      "transcript_id": "t2",
+      "source": "model"
+    },
+    "means": "line",
+    "line": {
+      "speaker": "voice",
+      "text": "I'll look."
+    }
+  },
+  {
+    "about": "The voice asks.",
+    "message": {
+      "event_type": "function_call",
+      "call_id": "q1",
+      "name": "ask",
+      "arguments": {
+        "question": "Is the bread ready?"
+      }
+    },
+    "means": "question",
+    "name": "ask"
+  },
+  {
+    "about": "The same with the prefix that Google sometimes puts there.",
+    "message": {
+      "event_type": "function_call",
+      "call_id": "q2",
+      "name": "thinker:check_replies",
+      "arguments": {}
+    },
+    "means": "question",
+    "name": "check_replies"
+  },
+  {
+    "about": "An error. Its text isn't kept.",
+    "message": {
+      "event_type": "error",
+      "error": {
+        "code": 7,
+        "message": "invented"
+      }
+    },
+    "means": "note"
+  },
+  {
+    "about": "A type that nobody knows.",
+    "message": {
+      "event_type": "output.of.tomorrow",
+      "score": 1.0
+    },
+    "means": "nothing"
+  },
+  {
+    "about": "Google wants the call to go on over a new connection.",
+    "message": {
+      "event_type": "interaction.requires_reconnection"
+    },
+    "means": "connects again"
+  },
+  {
+    "about": "The end, with everything that it has cost.",
+    "message": {
+      "event_type": "interaction.completed",
+      "interaction_id": "interaction-1",
+      "usage": {
+        "total_input_tokens": 15,
+        "total_output_tokens": 3,
+        "total_thought_tokens": 2
+      }
+    },
+    "means": "over"
+  },
+  {
+    "about": "The end by somebody else, without a count.",
+    "message": {
+      "event_type": "interaction.cancelled"
+    },
+    "means": "over"
+  }
+]

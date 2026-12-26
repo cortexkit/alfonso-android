@@ -1,0 +1,22 @@
+button “Back”  14,38 44x44
+button “Members”  302,38 44x44
+heading “Harbour walk”  118,47.7 123.7x24.3
+    118,47.7 123.7x24.3 Harbour walk
+text “Then I order it now.”  68,88 237x11.3
+text “Tally joined”  0,115.3 360x50.7
+    117.7,127.3 124.7x34.7 Tally joined
+heading “New”  0,166 360x47.3
+    153.3,176 53x35.3 New
+text “Juniper, 1:58 PM”  55,225.3 185x39.7
+    57,226.3 85.3x34.7 Juniper
+    148.3,226.3 91.7x34.7 1:58 PM
+button “Moss, The printer needs the sizes by four. Is the wide sign decided?”  68,275 265x138.7
+    102,275 62x34.7 Moss
+    79,309.7 254x104 in 3 lines The printer needs the sizes by four. Is the wide sign decided?
+text “The map says 1.9 km. @mila, do we round that to 2 km on the sign?”  68,421.7 231.7x161.3
+text “Moss and Tally”  68,583 211x50.7
+    102,595 167x34.7 Moss and Tally
+text “Looking for the post…”  49,649.7 262.3x48
+    71,656.3 240.3x34.7 Looking for the post…
+field “Message Harbour walk, ”  12,729.7 336x60.3
+    12,729.7 200x40.3 

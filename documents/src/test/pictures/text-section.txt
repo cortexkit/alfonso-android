@@ -1,0 +1,39 @@
+heading “log.txt, home-pc · 5 MB”  50,43.3 90.3x37.7
+    50,43.3 49x19.7 log.txt
+    50,63 90.3x18 home-pc · 5 MB
+button “Share”  252,40 44x44
+button “Close”  302,40 44x44
+button “Show more above”  110.7,109 138.7x34
+    123.7,118 112.7x16.3 Show more above
+text “Line 40001, 10:10  The gate at the old harbour was opened”  0,160 360x19
+text “Line 40002, 10:11  The gate at the old harbour was opened”  0,179 360x19
+text “Line 40003, 10:12  The gate at the old harbour was opened”  0,198 360x19
+text “Line 40004, 10:13  The gate at the old harbour was opened”  0,217 360x19
+text “Line 40005, 10:14  The gate at the old harbour was opened”  0,236 360x19
+text “Line 40006, 10:15  The gate at the old harbour was opened”  0,255 360x19
+text “Line 40007, 10:16  The gate at the old harbour was opened”  0,274 360x19
+text “Line 40008, 10:17  The gate at the old harbour was opened”  0,293 360x19
+text “Line 40009, 10:18  The gate at the old harbour was opened”  0,312 360x19
+text “Line 40010, 10:19  The gate at the old harbour was opened”  0,331 360x19
+text “Line 40011, 10:20  The gate at the old harbour was opened”  0,350 360x19
+text “Line 40012, 10:21  The gate at the old harbour was opened”  0,369 360x19
+text “Line 40013, 10:22  The gate at the old harbour was opened”  0,388 360x19
+text “Line 40014, 10:23  The gate at the old harbour was opened”  0,407 360x19
+text “Line 40015, 10:24  The gate at the old harbour was opened”  0,426 360x19
+text “Line 40016, 10:25  The gate at the old harbour was opened”  0,445 360x19
+text “Line 40017, 10:26  The gate at the old harbour was opened”  0,464 360x19
+text “Line 40018, 10:27  The gate at the old harbour was opened”  0,483 360x19
+text “Line 40019, 10:28  The gate at the old harbour was opened”  0,502 360x19
+text “Line 40020, 10:29  The gate at the old harbour was opened”  0,521 360x19
+text “Line 40021, 10:30  The gate at the old harbour was opened”  0,540 360x19
+text “Line 40022, 10:31  The gate at the old harbour was opened”  0,559 360x19
+text “Line 40023, 10:32  The gate at the old harbour was opened”  0,578 360x19
+text “Line 40024, 10:33  The gate at the old harbour was opened”  0,597 360x19
+text “Line 40025, 10:34  The gate at the old harbour was opened”  0,616 360x19
+text “Line 40026, 10:35  The gate at the old harbour was opened”  0,635 360x19
+text “Line 40027, 10:36  The gate at the old harbour was opened”  0,654 360x19
+text “Line 40028, 10:37  The gate at the old harbour was opened”  0,673 360x19
+text “Line 40029, 10:38  The gate at the old harbour was opened”  0,692 360x19
+text “Line 40030, 10:39  The gate at the old harbour was opened”  0,711 360x19
+button “Show more below”  111,747 138x34
+    124,756 112x16.3 Show more below

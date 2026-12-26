@@ -1,0 +1,25 @@
+sheet “Needs you”  0,64 360x756
+button “Close”  302,96 44x44
+heading “Needs you”  139.3,108 81.3x19.7
+    139.3,108 81.3x19.7 Needs you
+one of several “All 6”, not chosen  16,153 53x34
+    29,160.3 27x19.3 All 6
+one of several “Approvals 1”, not chosen  76,153 98.3x34
+    89,160.3 72.3x19.3 Approvals 1
+one of several “Asks 3”, not chosen  181.3,153 66x34
+    194.3,160.3 40x19.3 Asks 3
+one of several “Notices 2”, chosen  254.3,153 84.7x34
+    267.3,160.3 58.7x19.3 Notices 2
+text “Couldn’t read notices from studio. Trying again.”  16,198 328x66
+    66,210 262x42 in 2 lines Couldn’t read notices from studio. Trying again.
+text “This notice is no longer available.”  30,288 205.7x20
+    30,288 205.7x20 This notice is no longer available.
+button “Tally, 1 day ago, The counting page couldn’t be reached., ✓ Resolved · It answers again since 09:12”  16,332 328x109
+    72,351.7 29.7x16.3 Tally
+    274.3,351 54.7x18 1 day ago
+    31,384 283.3x21 The counting page couldn’t be reached.
+    31,410 241.3x18 ✓ Resolved · It answers again since 09:12
+button “More notices”, can't be pressed, under way  112.7,458 135x34
+    151.7,467 83x16.3 More notices
+button “Muted (1)”  12,499 73.3x48
+    20,514 57.3x18 Muted (1)

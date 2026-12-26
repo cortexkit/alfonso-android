@@ -1,0 +1,342 @@
+//! A chat whose program isn't running: what an open page says of it, and what becomes of a message meanwhile. By the recorded answers.
+
+use chat_outbox::{FonsoId, Letter, MessageId, Outcome, Place, Standing, State, To};
+use phone_chat::{Event, Number, Shows, Why, refused};
+use serde_json::{Value, json};
+
+use crate::desk::Desk;
+use crate::phone::{PAGE, STUDIO, line};
+use crate::sender::{self, Sender};
+
+fn recorded(member: &str) -> Vec<Value> {
+    let all = include_str!("../../fixtures/chat-list-runner-away-v1/runner-away.json");
+    let mut all: Value = serde_json::from_str(all).unwrap();
+    serde_json::from_value(all[member].take()).unwrap()
+}
+
+/// Whoever says nothing for 45 seconds has lost its watch, and it's opened anew. The recording has none of the notices that prevent that.
+const WHILE_IT_STANDS: i64 = 30_000;
+
+/// A page that has the chat of the recording, and the number of its watch.
+fn opened() -> (Desk, Number) {
+    let mut desk = Desk::before_the_opening("broca", "one");
+    let (number, _) = desk.take("session.chat_watch");
+    desk.notice(number, &json!({ "result": recorded("opened")[0] }));
+    desk.wait(5_000);
+    assert_eq!(desk.facts.shows, Shows::Chat);
+    (desk, number)
+}
+
+fn model_runner_is_off() -> Shows {
+    Shows::Trouble(Why::ProgramIsOff("Model Runner".into()))
+}
+
+fn lines(desk: &Desk) -> Vec<String> {
+    desk.chats.rows().iter().map(line).collect()
+}
+
+/// The outbox of the phone beside the page.
+struct Own(Sender);
+
+impl Own {
+    /// The person has sent the message of the recording, and its computer has taken it.
+    fn has_sent(desk: &mut Desk, text: &str) -> Self {
+        let mut own = Self(Sender::new(Default::default(), 0, desk.now.real));
+        let at = sender::address(STUDIO, &("broca".into(), "one".into()));
+        let to = To::Fonso {
+            fonso: FonsoId::new(PAGE),
+            mode: None,
+        };
+        let letter = Letter {
+            id: MessageId::new("c-1"),
+            to,
+            text: text.into(),
+            files: Vec::new(),
+            written: desk.now.real,
+        };
+        for event in [
+            chat_outbox::Event::Computer(sender::name(STUDIO), Standing::Here),
+            chat_outbox::Event::Fonso(FonsoId::new(PAGE), Place::At(at)),
+            chat_outbox::Event::Send(letter),
+        ] {
+            own.0.tell(event, desk.now);
+        }
+        let request = own.0.requests.pop().expect("it goes at once");
+        let taken = Outcome::Answered(json!({"ok": true, "duplicate": false}).to_string());
+        own.0
+            .tell(chat_outbox::Event::Ended(request.number, taken), desk.now);
+        own.hears(desk);
+        own
+    }
+
+    /// Page and outbox tell each other what they have.
+    fn hears(&mut self, desk: &mut Desk) {
+        for shown in std::mem::take(&mut desk.shown) {
+            let says = chat_outbox::Event::ChatShows(sender::shows(shown));
+            self.0.tell(says, desk.now);
+        }
+        desk.give(Event::Own {
+            page: PAGE.into(),
+            messages: self.0.messages(PAGE),
+        });
+    }
+}
+
+/// The computer refuses the watch as in the recording.
+fn is_refused(desk: &mut Desk, number: Number) {
+    let refusal = recorded("thenRefused").remove(0);
+    let failure = refused(
+        refusal["code"].as_str().unwrap(),
+        refusal["message"].as_str().unwrap(),
+        Some(refusal["detail"].clone()),
+    );
+    desk.give(Event::WatchEnded {
+        number,
+        result: Err(failure),
+    });
+}
+
+fn is_asked(desk: &Desk) -> bool {
+    let is_watch = |(_, operation, _): &(_, &str, _)| *operation == "session.chat_watch";
+    desk.asked.iter().any(is_watch)
+}
+
+/// The next try to open the watch, whenever that comes.
+fn next_watch(desk: &mut Desk) -> Number {
+    while !is_asked(desk) {
+        desk.wait(100);
+    }
+    desk.take("session.chat_watch").0
+}
+
+/// Each new try gets one answer, like `answer` but with nothing new, and then the refusal. The first refusal was 100 ms ago. The line comes
+/// once, ten seconds after that one, and stays through all of them.
+fn tries_for_two_minutes(desk: &mut Desk, mut answer: Value) {
+    let mut said = vec![(100, desk.facts.shows.clone())];
+    let mut tries = 0;
+    for step in 2..1_200 {
+        desk.wait(100);
+        if is_asked(desk) {
+            tries += 1;
+            let (number, asked) = desk.take("session.chat_watch");
+            answer["after"] = asked["after"].clone();
+            answer["asOf"] = asked["after"].clone();
+            answer["entries"] = json!([]);
+            desk.notice(number, &json!({ "result": answer }));
+            desk.wait(50);
+            note(&mut said, step * 100, desk);
+            is_refused(desk, number);
+            desk.wait(50);
+        }
+        note(&mut said, step * 100, desk);
+    }
+    assert!(tries >= 3, "{tries}");
+    let [(100, Shows::Chat), (at, off)] = &said[..] else {
+        panic!("it comes and goes: {said:?}");
+    };
+    assert_eq!(*off, model_runner_is_off());
+    assert!((9_000..=10_000).contains(at), "{at}");
+}
+
+/// Writes down what the page says, whenever that is something else.
+fn note(said: &mut Vec<(i64, Shows)>, at: i64, desk: &Desk) {
+    if said
+        .last()
+        .is_none_or(|(_, last)| *last != desk.facts.shows)
+    {
+        said.push((at, desk.facts.shows.clone()));
+    }
+}
+
+/// There's nothing on the page that could stay. An empty one says why it's empty as soon as the shared rules do.
+#[test]
+fn a_chat_that_the_phone_has_never_had_says_at_the_second_refusal_why_it_is_empty() {
+    let mut desk = Desk::before_the_opening("broca", "one");
+    let (number, _) = desk.take("session.chat_watch");
+    is_refused(&mut desk, number);
+    desk.wait(100);
+    while !is_asked(&desk) {
+        assert_eq!(desk.facts.shows, Shows::Nothing);
+        desk.wait(100);
+    }
+    let (number, _) = desk.take("session.chat_watch");
+    is_refused(&mut desk, number);
+    desk.wait(100);
+    assert_eq!(desk.facts.shows, model_runner_is_off());
+}
+
+#[test]
+fn an_open_chat_says_which_program_is_off_until_it_is_back() {
+    let (mut desk, number) = opened();
+    let before = lines(&desk);
+    for notice in recorded("runnerOff") {
+        desk.notice(number, &notice);
+    }
+    desk.wait(9_999);
+    assert_eq!(desk.facts.shows, Shows::Chat, "it may be back in a moment");
+    desk.wait(1);
+    assert_eq!(desk.facts.shows, model_runner_is_off());
+    assert_eq!(
+        lines(&desk)[..before.len()],
+        before[..],
+        "what was there stays"
+    );
+    desk.give(Event::WatchEnded {
+        number,
+        result: Ok(()),
+    });
+    desk.wait(100);
+    assert_eq!(
+        desk.facts.shows,
+        model_runner_is_off(),
+        "nobody has said that it's back"
+    );
+    let number = next_watch(&mut desk);
+    desk.notice(number, &json!({ "result": recorded("runnerBack")[0] }));
+    desk.wait(100);
+    assert_eq!(desk.facts.shows, Shows::Chat);
+    desk.wait(5_000);
+    let words = lines(&desk);
+    assert!(
+        words.iter().any(|line| line == "said: All clean."),
+        "{words:?}"
+    );
+}
+
+#[test]
+fn a_short_restart_of_the_program_shows_nothing() {
+    let (mut desk, number) = opened();
+    let off = recorded("runnerOff");
+    for notice in &off {
+        desk.notice(number, notice);
+    }
+    desk.wait(9_000);
+    // It's back while the watch is still open, so the chat's own entry says nothing of it any more.
+    let next = |rev: u64, off: &Value| {
+        let mut next = off.clone();
+        next["after"] = (rev - 1).into();
+        next["asOf"] = rev.into();
+        next["entries"][0]["rev"] = rev.into();
+        next
+    };
+    let mut back = next(8, &off[2]);
+    let content = back["entries"][0]["content"].as_object_mut().unwrap();
+    content.remove("trouble").expect("it was off");
+    content.remove("troubleDetail").expect("it was named");
+    desk.notice(number, &back);
+    desk.wait(WHILE_IT_STANDS);
+    assert_eq!(desk.facts.shows, Shows::Chat);
+    // The next time counts from its own beginning.
+    desk.notice(number, &next(9, &off[2]));
+    desk.wait(9_999);
+    assert_eq!(desk.facts.shows, Shows::Chat);
+    desk.wait(1);
+    assert_eq!(desk.facts.shows, model_runner_is_off());
+}
+
+/// Chat Views knows at first only that it hears nothing. Which program that is comes later, and the time counts from the first word.
+#[test]
+fn trouble_without_a_detail_has_no_sentence() {
+    let (mut desk, number) = opened();
+    let off = recorded("runnerOff");
+    for notice in &off[..2] {
+        desk.notice(number, notice);
+    }
+    desk.wait(WHILE_IT_STANDS);
+    assert_eq!(desk.facts.shows, Shows::Chat);
+    desk.notice(number, &off[2]);
+    desk.wait(100);
+    assert_eq!(desk.facts.shows, model_runner_is_off());
+    // A cause that this version doesn't know isn't about a program.
+    let mut other = off[2].clone();
+    other["after"] = 7.into();
+    other["asOf"] = 8.into();
+    other["entries"][0]["rev"] = 8.into();
+    other["entries"][0]["content"]["troubleDetail"]["cause"] = "something_new".into();
+    desk.notice(number, &other);
+    desk.wait(WHILE_IT_STANDS);
+    assert_eq!(desk.facts.shows, Shows::Chat);
+}
+
+/// The phone has read the chat while all was well: a moment ago, or before it was put on the disk. So only the refusals say that the program is
+/// off, and what the phone has says the opposite.
+#[test]
+fn a_chat_from_before_says_it_once_through_every_try() {
+    for is_from_the_disk in [false, true] {
+        let (mut desk, mut number) = opened();
+        let mut answer = recorded("openedAgain").remove(0);
+        if is_from_the_disk {
+            desk.give(Event::Left);
+            let copy = desk.copy.take().expect("the chat is kept");
+            desk = Desk::with_a_copy("broca", "one", Some(copy));
+            let asked;
+            (number, asked) = desk.take("session.chat_watch");
+            answer["after"] = asked["after"].clone();
+            desk.notice(number, &json!({ "result": answer }));
+        }
+        is_refused(&mut desk, number);
+        desk.wait(100);
+        tries_for_two_minutes(&mut desk, answer);
+        let number = next_watch(&mut desk);
+        desk.notice(number, &json!({ "result": recorded("runnerBack")[0] }));
+        desk.wait(100);
+        assert_eq!(desk.facts.shows, Shows::Chat);
+    }
+}
+
+#[test]
+fn a_message_that_was_given_up_says_so_while_the_program_is_still_off() {
+    let (mut desk, number) = opened();
+    let text = "And the hour before that?";
+    let mut own = Own::has_sent(&mut desk, text);
+    for notice in recorded("runnerOff") {
+        desk.notice(number, &notice);
+    }
+    desk.wait(20_000);
+    own.hears(&mut desk);
+    assert_eq!(lines(&desk).last(), Some(&format!("own: {text} (taken)")));
+    // The chat is left and forgotten by its computer, and opened once more from what the phone has kept.
+    desk.give(Event::Left);
+    let copy = desk.copy.take().expect("the chat is kept");
+    let mut desk = Desk::with_a_copy("broca", "one", Some(copy));
+    own.hears(&mut desk);
+    let (number, asked) = desk.take("session.chat_watch");
+    let kept = recorded("openedAgain").remove(0);
+    assert_eq!(
+        (&asked["log"], &asked["after"]),
+        (&kept["log"], &kept["after"])
+    );
+    desk.notice(number, &json!({ "result": kept }));
+    own.hears(&mut desk);
+    is_refused(&mut desk, number);
+    desk.wait(100);
+    let check = |desk: &Desk, own: &Own| {
+        let messages = own.0.messages(PAGE);
+        let [message] = &messages[..] else {
+            panic!("{messages:?}");
+        };
+        let message = &message.message;
+        assert!(
+            matches!(message.state, State::Stopped { .. }),
+            "{message:?}"
+        );
+        assert!(message.offers.send_again, "{message:?}");
+        let last = lines(desk).pop();
+        assert_eq!(last, Some(format!("own: {text} (not sent)")));
+    };
+    check(&desk, &own);
+    tries_for_two_minutes(&mut desk, kept);
+    check(&desk, &own);
+    // The program is back, and the page goes on.
+    let number = next_watch(&mut desk);
+    desk.notice(number, &json!({ "result": recorded("runnerBack")[0] }));
+    desk.wait(5_000);
+    own.hears(&mut desk);
+    assert_eq!(desk.facts.shows, Shows::Chat);
+    let words = lines(&desk);
+    assert!(
+        words.iter().any(|line| line == "said: All clean."),
+        "{words:?}"
+    );
+    check(&desk, &own);
+}

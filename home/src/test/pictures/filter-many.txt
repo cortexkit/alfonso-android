@@ -1,0 +1,43 @@
+sheet “Filter”  0,64 360x756
+heading “Filter”  22,90 44x25
+    22,90 44x25 Filter
+text “14 of 14 Fonsos”  32,143.3 115x23.3
+    32,143.3 115x23.3 14 of 14 Fonsos
+button “Clear all”  276.3,145 51.7x20
+    276.3,145 51.7x20 Clear all
+text “Harness”  32,254 65.3x18
+    32,254 65.3x18 HARNESS
+text “Any”  305.3,254 22.7x18
+    305.3,254 22.7x18 Any
+box “something-new, 2 Fonsos, something-new”, off  32,294 137.3x34
+    45,301.3 98.7x19.3 something-new
+text “Project”  32,368 63.3x18
+    32,368 63.3x18 PROJECT
+button “Clear Project, Clear”  287.3,367 33.3x20
+    287.3,367 33.3x20 Clear
+box “Harbour project 1”, off  32,408 136x34
+    45,415.3 110x19.3 Harbour project 1
+box “Harbour project 2 · a4c1”, off  32,456 177x34
+    45,463.3 151x19.3 Harbour project 2 · a4c1
+box “Harbour project 3 · a4c2”, off  32,504 178.7x34
+    45,511.3 152.7x19.3 Harbour project 3 · a4c2
+box “No name”, off  217.7,504 83x34
+    230.7,511.3 57x19.3 No name
+box “Harbour project 5”, off  32,552 138.3x34
+    45,559.3 112.3x19.3 Harbour project 5
+box “Harbour project 6”, off  177.3,552 138.3x34
+    190.3,559.3 112.3x19.3 Harbour project 6
+box “Harbour project 7”, off  32,600 137.3x34
+    45,607.3 111.3x19.3 Harbour project 7
+box “Harbour project 8”, off  176.3,600 138.3x34
+    189.3,607.3 112.3x19.3 Harbour project 8
+box “Harbour project 9”, off  32,648 138.3x34
+    45,655.3 112.3x19.3 Harbour project 9
+box “Harbour project 10”, off  177.3,648 144.7x34
+    190.3,655.3 118.7x19.3 Harbour project 10
+box “Harbour project 11”, off  32,696 141.3x34
+    45,703.3 115.3x19.3 Harbour project 11
+box “Harbour project 12”, off  180.3,696 143.3x34
+    193.3,703.3 117.3x19.3 Harbour project 12
+box “Harbour project 16”, on  32,744 143.7x34
+    45,751.3 117.7x19.3 Harbour project 16

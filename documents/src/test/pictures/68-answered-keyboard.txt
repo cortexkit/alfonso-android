@@ -1,0 +1,15 @@
+sheet “Comment”  0,64 320x576
+button “Close”  16,92 73.7x44
+    34,104 37.7x20 Close
+button “Mark done”  197,92 107x44
+    215,104 71x20 Mark done
+heading “Comment”  16,138 83x25
+    16,138 83x25 Comment
+text “The rail is on the harbour side”  30,198 196.7x22
+    30,198 196.7x22 The rail is on the harbour side
+text “Open · 1 answer”  20,243 94.3x18
+    20,243 94.3x18 Open · 1 answer
+text “You · 1:20 PM”  30,281 75.7x18
+    30,281 75.7x18 You · 1:20 PM
+text “Is the rail on the right side?”  30,301 191x23
+    30,301 191x23 Is the rail on the right side?

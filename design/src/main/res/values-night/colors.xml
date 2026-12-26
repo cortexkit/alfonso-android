@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The colors of the dark look. values says what each one is for. -->
+<resources>
+    <color name="paper">#171614</color>
+    <color name="ink">#edeae2</color>
+    <color name="soft">#a8a49a</color>
+    <color name="faint">#8f8b82</color>
+    <color name="bubble">#2b2925</color>
+    <color name="card">#211f1c</color>
+    <color name="dock">#2b2925</color>
+    <color name="reply">#1e1c19</color>
+    <color name="chosen">#33302b</color>
+    <color name="hairline">#1fedeae2</color>
+    <color name="amber">#e39a4a</color>
+    <color name="wash">#36281a</color>
+    <color name="wash_line">#6a4d26</color>
+    <color name="brick">#ec7161</color>
+    <color name="moss">#9db884</color>
+    <color name="link">#8fb8e0</color>
+    <color name="button">#edeae2</color>
+    <color name="on_button">#171614</color>
+    <color name="on_badge">#171614</color>
+
+    <color name="code_keyword">#d5b6fa</color>
+    <color name="code_string">#9dd79e</color>
+    <color name="code_number">#f6b683</color>
+    <color name="code_comment">#a8a49a</color>
+    <color name="code_type">#6edada</color>
+    <color name="code_function">#9fc9ff</color>
+    <color name="code_property">#ffacb1</color>
+    <color name="code_punctuation">#a8a49a</color>
+    <color name="code_inserted">#5dc879</color>
+    <color name="code_deleted">#ff847d</color>
+    <color name="code_parameter">#edeae2</color>
+    <color name="code_heading">#efade0</color>
+    <color name="code_link">#79d4f7</color>
+    <color name="code_operator">#cbc7be</color>
+    <color name="code_regex">#7fdbbc</color>
+    <color name="code_attribute">#feb094</color>
+</resources>

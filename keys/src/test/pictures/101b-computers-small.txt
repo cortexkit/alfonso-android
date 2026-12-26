@@ -1,0 +1,9 @@
+button “Back”  14,30 44x44
+heading “Claude”, Works  22,88 276x106
+    122.7,164 75x30 Claude
+button “home-pc, mila@example.com”  16,212 288x63
+    66,224 64.3x21 home-pc
+    66,245 113.7x18 mila@example.com
+button “studio, mila@example.com”  16,275 288x63
+    66,287 45x21 studio
+    66,308 113.7x18 mila@example.com

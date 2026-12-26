@@ -1,0 +1,32 @@
+[
+  {
+    "about": "The answer to a question.",
+    "message": {
+      "event_type": "function_result",
+      "call_id": "q1",
+      "name": "ask",
+      "is_error": false,
+      "result": {
+        "text": "The bread is ready."
+      }
+    }
+  },
+  {
+    "about": "Something of the Fonso that the voice is to tell.",
+    "message": {
+      "event_type": "input",
+      "content": [
+        {
+          "type": "text",
+          "text": "The bread is ready."
+        }
+      ]
+    }
+  },
+  {
+    "about": "The call is over.",
+    "message": {
+      "event_type": "interaction.complete"
+    }
+  }
+]

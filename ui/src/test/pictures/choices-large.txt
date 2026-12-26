@@ -1,0 +1,51 @@
+button “Back”  14,38 44x44
+heading “What Juniper is made of”  68,47.7 225.7x24.3
+    68,47.7 225.7x24.3 What Juniper is made of
+tab “Sign-ins & keys”, chosen  16,92.7 215.7x46.3
+    33.3,100.7 181.3x30.3 Sign-ins & keys
+tab “Secrets”, not chosen  231.7,92.7 112.3x46.3
+    249,100.7 89x30.3 Secrets
+tab “Skills”, not chosen  16,140.7 74x46.3
+    8.7,148.7 64.3x30.3 Skills
+tab “Workers”, not chosen  90,140.7 131.3x46.3
+    107.3,148.7 97x30.3 Workers
+tab “Plugins”, chosen  221.3,140.7 122.7x46.3
+    238.7,148.7 88.3x30.3 Plugins
+one of several “Once”, not chosen  16,188 91.3x50.7
+    29,195 65.3x36.7 Once
+one of several “For an hour”, chosen  114.3,188 165x50.7
+    127.3,195 139x36.7 For an hour
+one of several “For a day”, not chosen  16,238.7 136.7x50.7
+    29,245.7 110.7x36.7 For a day
+one of several “Until you revoke it”, not chosen  16,289.3 243.3x50.7
+    29,296.3 217.3x36.7 Until you revoke it
+one of several “All”, chosen  16,340 56.3x50.7
+    29,347 30.3x36.7 All
+one of several “Plugins”, not chosen  79.3,340 113.7x50.7
+    92.3,347 87.7x36.7 Plugins
+one of several “Skills”, not chosen  200,340 86.7x50.7
+    213,347 60.7x36.7 Skills
+one of several “Flows”, not chosen  293.7,340 66.3x50.7
+    306.7,347 68.3x36.7 Flows
+text “Release notes”  32,404.7 177x37
+    32,404.7 177x37 Release notes
+one of several “Off”, not chosen  32,442.3 68.7x46.3
+    48,450.3 36.7x30.3 Off
+one of several “Search”, not chosen  100.7,442.3 113.7x46.3
+    116.7,450.3 81.7x30.3 Search
+one of several “Pinned”, chosen  214.3,442.3 113.7x46.3
+    230.3,450.3 81.7x30.3 Pinned
+one of several “Off”, chosen, can't be pressed  32,490.3 68.7x46.3
+    48,498.3 36.7x30.3 Off
+one of several “Search”, not chosen, can't be pressed  100.7,490.3 113.7x46.3
+    116.7,498.3 81.7x30.3 Search
+one of several “Pinned”, not chosen, can't be pressed  214.3,490.3 113.7x46.3
+    230.3,498.3 81.7x30.3 Pinned
+text “Required by SWE head”  32,543.7 249x34.7
+    32,543.7 249x34.7 Required by SWE head
+one of several “On all computers, home-pc and studio”, chosen  16,604.3 328x100.3
+    30,616.3 206x38 On all computers
+    30,655.3 228.7x37.3 home-pc and studio
+one of several “Only on home-pc, studio keeps this permission.”, not chosen  16,713.7 328x106.3
+    30,725.7 206x38 Only on home-pc
+    30,764.7 300x74.7 in 2 lines studio keeps this permission.

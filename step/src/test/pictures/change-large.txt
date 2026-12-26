@@ -1,0 +1,29 @@
+sheet “handout.md”  0,64 360x756
+button “Close”  18,92 44x44
+heading “handout.md”  77,99 121.7x30
+    77,99 121.7x30 handout.md
+text “2:05 PM · Took 0.2 s”  22,146 226.7x34.7
+    22,146 226.7x34.7 2:05 PM · Took 0.2 s
+text “harbour-walk/print”  24,205.7 204.7x34.7
+    24,205.7 204.7x34.7 harbour-walk/print
+heading “Change 1 of 2 · line 8, CHANGE 1 OF 2 · LINE 8”  22,270.3 252x67.3
+    22,270.3 252x67.3 in 2 lines CHANGE 1 OF 2 · LINE 8
+text “+1”  286,288 23.3x32
+    286,288 23.3x32 +1
+text “−1”  314.3,288 23.7x32
+    314.3,288 23.7x32 −1
+text “Line 7, # Harbour walk”  16,345.7 328x48.3
+text “Removed line 8, The walk takes an hour.”  16,394 328x37.3
+text “New line 8, The upper path takes 35 minutes.”  16,431.3 328x37.3
+text “Line 9”  16,468.7 328x48.3
+heading “Change 2 of 2 · line 21, CHANGE 2 OF 2 · LINE 21”  22,545 276.7x67.3
+    22,545 276.7x67.3 in 2 lines CHANGE 2 OF 2 · LINE 21
+text “+2”  310.7,562.7 27.3x32
+    310.7,562.7 27.3x32 +2
+text “Line 20, ## The ramp”  16,620.3 328x48.3
+text “New line 21, 8 m long, with a rail on”  16,668.7 328x37.3
+text “New line 22, the side of the water.”  16,706 328x22
+button “Previous call”  16,740 44x44
+text “11 of 12”  70,744.7 220x34.7
+    70,744.7 220x34.7 11 of 12
+button “Next call”  300,740 44x44

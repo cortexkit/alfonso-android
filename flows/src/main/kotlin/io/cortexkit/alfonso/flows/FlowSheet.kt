@@ -1,0 +1,238 @@
+package io.cortexkit.alfonso.flows
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import io.cortexkit.alfonso.bridge.automations.Began
+import io.cortexkit.alfonso.bridge.automations.ComputerName
+import io.cortexkit.alfonso.bridge.automations.Details
+import io.cortexkit.alfonso.bridge.automations.Full
+import io.cortexkit.alfonso.bridge.automations.Install
+import io.cortexkit.alfonso.bridge.automations.InstallState
+import io.cortexkit.alfonso.bridge.automations.KeyNeeded
+import io.cortexkit.alfonso.bridge.automations.Outcome
+import io.cortexkit.alfonso.bridge.automations.Question
+import io.cortexkit.alfonso.bridge.automations.Run
+import io.cortexkit.alfonso.bridge.automations.Tapped
+import io.cortexkit.alfonso.bridge.features.OnAutomations
+import io.cortexkit.alfonso.ui.Action
+import io.cortexkit.alfonso.ui.ActionRow
+import io.cortexkit.alfonso.ui.ButtonLook
+import io.cortexkit.alfonso.ui.End
+import io.cortexkit.alfonso.ui.Facts
+import io.cortexkit.alfonso.ui.Letters
+import io.cortexkit.alfonso.ui.ListSheet
+import io.cortexkit.alfonso.ui.MainButton
+import io.cortexkit.alfonso.ui.NamedFact
+import io.cortexkit.alfonso.ui.PageScope
+import io.cortexkit.alfonso.ui.Paragraph
+import io.cortexkit.alfonso.ui.Press
+import io.cortexkit.alfonso.ui.RoundButton
+import io.cortexkit.alfonso.ui.Row
+import io.cortexkit.alfonso.ui.RowsCard
+import io.cortexkit.alfonso.ui.Sheet
+import io.cortexkit.alfonso.ui.Sign
+import io.cortexkit.alfonso.ui.SmallButton
+import io.cortexkit.alfonso.ui.Standing
+import io.cortexkit.alfonso.ui.StandingLine
+import io.cortexkit.alfonso.ui.Start
+import io.cortexkit.alfonso.ui.Tone
+import io.cortexkit.alfonso.ui.Wash
+import io.cortexkit.alfonso.ui.Words
+import io.cortexkit.alfonso.ui.exact
+import io.cortexkit.alfonso.ui.own
+import io.cortexkit.alfonso.ui.rememberPage
+import io.cortexkit.alfonso.ui.rememberPieces
+import io.cortexkit.alfonso.ui.revealed
+import io.cortexkit.alfonso.ui.say
+import io.cortexkit.alfonso.ui.timed
+import io.cortexkit.alfonso.ui.together
+import io.cortexkit.alfonso.ui.Found
+import io.cortexkit.alfonso.words.R
+import io.cortexkit.alfonso.words.Timed
+import io.cortexkit.alfonso.bridge.automations.Action as Does
+import io.cortexkit.alfonso.bridge.automations.Sheet as OneFlowInFull
+
+/**
+ * One flow in full, over whatever list it was opened from. When it's about to be uninstalled, the question takes the place of all this, and "Cancel"
+ * brings it back as it was.
+ */
+@Composable
+internal fun FlowSheet(sheet: OneFlowInFull, names: Names, does: (OnAutomations) -> Unit, goes: (ToFlows) -> Unit) {
+    val words = names.words
+    val card = sheet.card
+    val state = rememberPage(card.key)
+    var isUnfolded by rememberSaveable(card.key) { mutableStateOf(false) }
+    sheet.asking?.let { return Asks(it, names, does) }
+    val closes = { does(OnAutomations.CloseSheet) }
+    val full = (sheet.details as? Details.Here)?.full
+    val changes = rememberText(full?.changes.shown())
+    val explanation = rememberText(full?.explanation.shown())
+    // Split into its lines only once somebody wants to see it: it can have thousands.
+    val manifest = rememberText(full?.manifest.shown().takeIf { isUnfolded })
+    val pieces = manifest?.let { rememberPieces(it, state) }
+    ListSheet(closes, nameOf(card.name, emptyList(), names).words, { RoundButton(Sign.Close, say(R.string.page_close), closes) }, state, isAboutOne = true) {
+        item("head") { Head(sheet, names) }
+        card.hold?.let { hold ->
+            item("hold") {
+                val title = timed { now -> words.hold(hold, card.key.computer, now).let { Timed(it.title, it.changesAt) } }
+                val text = timed { now -> words.hold(hold, card.key.computer, now).let { heading -> heading.text?.let { Timed(it, heading.changesAt) } } }
+                Wash(title) { if (text != null) Paragraph(text, tone = Tone.Ink) }
+            }
+        }
+        if (sheet.keys.isNotEmpty()) item("keys") {
+            Wash(say(R.string.flow_key_needed), Sign.Key) { for (key in sheet.keys) OneKey(key, names) { goes(ToFlows.AddKey(card.key.computer, key)) } }
+        }
+        item("facts") { FactsOf(sheet, names) }
+        card.update?.let { note(say(words.update(it))) }
+        words.keptBy(sheet)?.let { note(say(it)) }
+        if (changes != null) {
+            section(say(R.string.flow_what_changed))
+            textCard("changes", changes, Letters.Second)
+        }
+        if (explanation != null) {
+            section(say(R.string.flow_what_it_does))
+            textCard("explanation", explanation, Letters.Second)
+        }
+        if (full != null) {
+            runs(full, names)
+            installs(full, sheet.computer, names)
+            words.unreadable(full)?.let { note(say(it)) }
+            if (full.manifest.shown() != null) item("manifest") { RowsCard { Row(say(R.string.flow_manifest), end = End.Down, onTap = { isUnfolded = !isUnfolded }) } }
+            if (pieces != null) textCard("manifest text", pieces)
+        } else words.details(sheet)?.let { stands ->
+            if (sheet.details == Details.NotRead) item("details") { RowsCard { ActionRow(say(stands), Action.Button(say(R.string.try_again)) { does(OnAutomations.ReadAgain) }) } }
+            else if (sheet.details == Details.Reading) item("details") { RowsCard { Row(say(stands), start = Start.AWheel) } }
+            else note(say(stands))
+        }
+        item("buttons") { Column { Buttons(sheet, names, does) } }
+    }
+}
+
+/** The lines of a long text, split once. */
+@Composable
+private fun rememberText(text: String?) = remember(text) { text?.let(::revealed) }
+
+@Composable
+private fun Head(sheet: OneFlowInFull, names: Names) = Column(Modifier.padding(start = 22.dp, end = 22.dp, bottom = 14.dp), Arrangement.spacedBy(8.dp)) {
+    val card = sheet.card
+    Paragraph(exact(card.key.id), Letters.Code, Tone.Soft)
+    StandingLine(Standing(standsOf(card.standing), say(names.words.standing(card))))
+    names.words.moved(sheet)?.let { Paragraph(say(it)) }
+    card.does.shown()?.let { Paragraph(own(it), Letters.Second) }
+    // What somebody has written into this copy is what they will be reminded of.
+    for (its in card.words) Paragraph(own(its.text), Letters.Second, Tone.Ink)
+}
+
+@Composable
+private fun ColumnScope.OneKey(key: KeyNeeded, names: Names, adds: () -> Unit) {
+    val name = say(names.words.key(key))
+    Paragraph(name, Letters.Title)
+    Paragraph(exact(key.connection.text), Letters.Code)
+    timed { now -> names.words.keyUntil(key, now) }?.let { Paragraph(it, tone = Tone.Ink) }
+    timed { now -> names.words.addKey(key, now) }?.let { SmallButton(it, adds, about = name) }
+}
+
+@Composable
+private fun FactsOf(sheet: OneFlowInFull, names: Names) {
+    val words = names.words
+    val card = sheet.card
+    val from = timed { now -> words.cameFrom(sheet, now) }
+    val fires = timed { now -> words.fires(sheet.fires, now) } ?: sheet.fires.line.shown()?.let(::own)
+    val stops = List(2) { at -> timed { now -> words.stops(sheet, now).getOrNull(at) } }.filterNotNull()
+    val version = card.version
+    Facts(
+        listOfNotNull(
+            from?.let { NamedFact(say(R.string.flow_came_from), it) }, NamedFact(say(R.string.flow_reaches), say(words.reaches(card.reaches))),
+            fires?.let { NamedFact(say(words.firesLabel(sheet.fires)), it) }, if (stops.isEmpty()) null else NamedFact(say(R.string.flow_stops), below(stops)),
+            // With one computer there's nothing to say about it.
+            card.computer?.let { NamedFact(say(R.string.flow_computer), named(it)) }, version?.let { NamedFact(say(R.string.flow_current_version), own(it.toString())) },
+        ),
+    )
+}
+
+private fun below(all: List<Words>): Words = together(all.flatMapIndexed { at, one -> if (at == 0) listOf(Found(one)) else listOf(Found(own("\n")), Found(one)) }).words
+
+private fun PageScope.runs(full: Full, names: Names) {
+    section(say(R.string.flow_recent_runs))
+    names.words.noRuns(full)?.let { note(say(it)) }
+    rowsCard(full.runs, { "run ${it.id}" }) { run ->
+        val began = names.words.began(run.began)?.let { if (run.began is Began.Event) exact((run.began as Began.Event).theirWords.text) else say(it) }
+        Row(
+            say(names.words.outcome(run)), began, end = timed { now -> names.words.age(run, now) }?.let { End.Value(it, Tone.Faint) }, tone = toneOf(run),
+            note = run.error.shown()?.let(::own), noteTone = Tone.Brick, secondLetters = if (run.began is Began.Event) Letters.Code else Letters.Small,
+        )
+    }
+}
+
+private fun toneOf(run: Run): Tone = when (run.outcome) {
+    Outcome.Succeeded -> Tone.Moss
+    Outcome.Failed, Outcome.NeedsReconciling -> Tone.Brick
+    Outcome.Cancelled, Outcome.Pending, is Outcome.Other -> Tone.Soft
+    null -> Tone.Ink
+}
+
+private fun PageScope.installs(full: Full, on: ComputerName, names: Names) {
+    if (full.installs.isEmpty()) return
+    section(say(R.string.flow_installs))
+    rowsCard(full.installs.withIndex().toList(), { "install ${it.index}" }) { (_, install) ->
+        Row(
+            say(names.words.install(install, on)), names.words.asked(install)?.let { say(it) }, end = timed { now -> names.words.age(install, now) }?.let { End.Value(it, Tone.Faint) },
+            tone = toneOf(install),
+        )
+    }
+}
+
+private fun toneOf(install: Install): Tone = when (install.state) {
+    InstallState.Approved, InstallState.Pending -> Tone.Ink
+    InstallState.Declined, InstallState.Rejected, is InstallState.NotInstalled -> Tone.Brick
+    InstallState.Expired, InstallState.Stale, is InstallState.Other -> Tone.Soft
+}
+
+/** What can be done, and what became of the last tap. While something is under way only that stands there, because nothing else can be done with this flow. */
+@Composable
+private fun ColumnScope.Buttons(sheet: OneFlowInFull, names: Names, does: (OnAutomations) -> Unit) {
+    val card = sheet.card
+    val tapped = card.tapped
+    val presses = { what: Does -> does(OnAutomations.Press(card.key, what)) }
+    if (tapped is Tapped.UnderWay) return OneButton(say(names.words.tapped(tapped, card.key.computer)), tapped.action, null, Press.UnderWay) {}
+    if (tapped != null) Wash(null, Sign.Warning) { Paragraph(say(names.words.tapped(tapped, card.key.computer)), tone = Tone.Ink) }
+    val offered = listOfNotNull(Does.Pause.takeIf { card.offer.pause }, Does.Resume.takeIf { card.offer.resume }, Does.Uninstall.takeIf { card.offer.uninstall })
+    for (one in offered) OneButton(say(names.words.action(one)), one, names.words.note(one)?.let { say(it) }, Press.Yes) { presses(one) }
+}
+
+@Composable
+private fun OneButton(words: Words, action: Does, note: Words?, press: Press, onPress: () -> Unit) {
+    MainButton(
+        words, onPress, press,
+        when (action) {
+            Does.Pause -> ButtonLook.Plain
+            Does.Resume -> ButtonLook.Dark
+            Does.Uninstall -> ButtonLook.DangerPlain
+        },
+    )
+    if (note != null) Column(Modifier.padding(start = 24.dp, end = 24.dp, bottom = 12.dp)) { Paragraph(note, Letters.Small, isCentered = true) }
+}
+
+@Composable
+private fun Asks(question: Question, names: Names, does: (OnAutomations) -> Unit) {
+    val dismisses = { does(OnAutomations.Dismiss) }
+    val title = timed { now -> names.words.question(question, now).let { Timed(it.title, it.changesAt) } } ?: return
+    val text = timed { now -> names.words.question(question, now).let { heading -> heading.text?.let { Timed(it, heading.changesAt) } } }
+    Sheet(
+        dismisses, title, text,
+        foot = {
+            MainButton(say(names.words.action(Does.Uninstall)), { does(OnAutomations.Confirm(question.id)) }, look = ButtonLook.Danger)
+            MainButton(say(R.string.cancel), dismisses, look = ButtonLook.Plain)
+        },
+    )
+}

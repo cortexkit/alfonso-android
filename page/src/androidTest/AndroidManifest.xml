@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!--
+    Android 17 keeps apps without this one away from the network at home, and there all listeners of the trial are. The
+    app itself doesn't ask for it because of a page.
+    -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+
+    <!-- Class names are written out: a leading dot would stand for the package of the test app, which ends in ".test". -->
+    <application
+        android:label="Page tests"
+        android:networkSecurityConfig="@xml/${pageTrialNetwork}">
+        <!-- The first four lines are the app's own, see its manifest. -->
+        <processes>
+            <process />
+            <process android:process=":page" />
+            <process android:process=":page_alone">
+                <deny-permission android:name="android.permission.INTERNET" />
+            </process>
+            <process android:process=":open" />
+            <process android:process=":caught" />
+            <process android:process=":passwords" />
+        </processes>
+
+        <activity
+            android:name="io.cortexkit.alfonso.page.TestPage"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:theme="@android:style/Theme.DeviceDefault.DayNight" />
+
+        <!-- The same hostile page in a web view without any rule. It shows that each way is a real one here, and that the listeners hear it. -->
+        <activity
+            android:name="io.cortexkit.alfonso.page.OpenPage"
+            android:exported="true"
+            android:process=":open" />
+
+        <!-- Stands for any other app that a page could start. -->
+        <activity
+            android:name="io.cortexkit.alfonso.page.CaughtPage"
+            android:exported="true"
+            android:process=":caught">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="pagetrial" />
+            </intent-filter>
+        </activity>
+
+        <!-- Stands for the app that keeps a person's passwords, and offers one for every field that Android asks about. -->
+        <service
+            android:name="io.cortexkit.alfonso.page.PasswordApp"
+            android:exported="true"
+            android:permission="android.permission.BIND_AUTOFILL_SERVICE"
+            android:process=":passwords">
+            <intent-filter>
+                <action android:name="android.service.autofill.AutofillService" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

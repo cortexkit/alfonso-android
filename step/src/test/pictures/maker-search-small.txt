@@ -1,0 +1,21 @@
+sheet ““@page””  0,64 320x576
+button “Close”  18,92 44x44
+heading ““@page””  77,101.3 74.7x25
+    77,101.3 74.7x25 “@page”
+text “2:05 PM · Took 40 ms”  22,146 126x18
+    22,146 126x18 2:05 PM · Took 40 ms
+text “In harbour-walk/print · 3 matches in 2 files”  20,189 243x18
+    20,189 243x18 In harbour-walk/print · 3 matches in 2 files
+text “handout.css”  30,230 78.3x16.3
+    30,230 78.3x16.3 handout.css
+text “Line 4, @page {”  16,248.3 288x19
+text “Line 31, @page :first {”  16,267.3 288x30
+text “poster.css”  30,320.3 65.7x16.3
+    30,320.3 65.7x16.3 poster.css
+text “Line 2, @page { size: A2; }”  16,338.7 288x30
+button “Details”  16,380.7 288x50
+    32,395.3 50x21 Details
+button “Previous call”  16,536 44x44
+text “12 of 14”  70,549 180x18
+    70,549 180x18 12 of 14
+button “Next call”  260,536 44x44

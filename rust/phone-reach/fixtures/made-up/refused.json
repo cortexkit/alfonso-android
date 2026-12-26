@@ -1,0 +1,21 @@
+{
+ "made_up": true,
+ "cases": [
+  {
+   "case": "this phone may not ask",
+   "kind": "error",
+   "body": {
+    "code": "fed_not_exposed",
+    "message": "not exposed"
+   }
+  },
+  {
+   "case": "parameters that nobody takes",
+   "kind": "error",
+   "body": {
+    "code": "fed_bad_request",
+    "message": "bad request"
+   }
+  }
+ ]
+}

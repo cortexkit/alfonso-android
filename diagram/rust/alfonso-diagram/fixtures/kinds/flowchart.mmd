@@ -1,0 +1,10 @@
+flowchart TD
+  A[Boat arrives] --> B{Is there room?}
+  B -->|Yes| C([Give it a place])
+  B -- No --> D[(Waiting list)]
+  subgraph pier [Pier 4]
+    C --> E((Done))
+  end
+  D -.-> B
+  C ==> F["`pier.assign(boat)`"]
+  style D fill:#dcf5dc,stroke:#333,stroke-width:2px

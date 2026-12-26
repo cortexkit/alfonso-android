@@ -1,0 +1,25 @@
+sheet “Needs you”  0,64 320x576
+button “Close”  262,96 44x44
+heading “Needs you”  119.3,108 81.3x19.7
+    119.3,108 81.3x19.7 Needs you
+one of several “All 6”, not chosen  0,153 50x34
+    10,160.3 27x19.3 All 6
+one of several “Approvals 1”, not chosen  57,153 98.3x34
+    70,160.3 72.3x19.3 Approvals 1
+one of several “Asks 3”, not chosen  162.3,153 66x34
+    175.3,160.3 40x19.3 Asks 3
+one of several “Notices 2”, chosen  235.3,153 84.7x34
+    248.3,160.3 58.7x19.3 Notices 2
+button “Notices”  10,198 87.7x48
+    41,213 44.7x18 Notices
+text “Moss, 2 hr ago”  32,262 256x32
+    73,269.7 35x16.3 Moss
+    240.7,269 47.3x18 2 hr ago
+text “The price for the wider sign has arrived.”  32,308 256x50
+    32,308 256x50 in 2 lines The price for the wider sign has arrived.
+text “148 euros for one, 270 for two. The offer ends on Friday. /  / The printer needs the sizes by four o’clock today, or the sign comes after the holidays.”  32,366 256x138
+    32,366 256x138 in 6 lines 148 euros for one, 270 for two. The offer ends on Friday. /  / The printer needs the sizes by four o’clock today, or the sign comes after the holidays.
+button “Offer from the printer”  32,508 165.3x48
+    63,523 123.3x18 Offer from the printer
+button “harbour-print.example”  32,556 169x26
+    63,571 127x18 harbour-print.example

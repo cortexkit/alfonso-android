@@ -1,0 +1,7 @@
+sheet “Hiring Harbour-letters”  0,607 360x213
+heading “Hiring Harbour-letters”  22,633 188.7x25
+    22,633 188.7x25 Hiring Harbour-letters
+text “Another Fonso in this workspace already has that name.”  24,674 312x36
+    24,674 312x36 in 2 lines Another Fonso in this workspace already has that name.
+button “Back”  16,724 328x52
+    162,739.7 36x21 Back

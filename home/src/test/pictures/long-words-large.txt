@@ -1,0 +1,17 @@
+button “Menu”  14,38 44x44
+button “Filter”  302,38 44x44
+text “Juniper”  145.7,48.3 68.7x23.7
+    145.7,48.3 68.7x23.7 Juniper
+button “The map is drawn, and I’m checking the walking times against the tide table. The lower loop is only dry for four hours, so I’d recommend the upper path to everybody who has a pram, and I’ve put the lower one on the back of the page.”, folded  116,100 228x246
+    132,113 196x220 in 5 lines The map is drawn, and I’m checking the walking times against the tide table. The lower loop is only dry for four hours, so I’d recommend the upper path to everybody who has a pram, and I’ve put the lower one on the back of the page.
+text “Working”  116,346 120x45.7
+    134,355 102x36.7 Working
+tab “Board 1, Board”, chosen  16,405.7 164x48
+    55.7,414.7 69.3x30.3 Board
+tab “Artifacts”, not chosen  180,405.7 164x46.3
+    211,413.7 102.3x30.3 Artifacts
+button “Signs at the east entrance, 2h, The Arabic line needs a wider sign. I asked the printer for a price.”, 1 open, folded  16,461.7 328x201.7
+    32,475.7 238x74 in 2 lines Signs at the east entrance
+    280,475.7 28x35.3 2h
+    32,574.7 296x74.7 in 2 lines The Arabic line needs a wider sign. I asked the printer for a price.
+text “Juniper”, Working  0,724 360x80

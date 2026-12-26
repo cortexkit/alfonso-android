@@ -1,0 +1,23 @@
+[package]
+name = "phone-members"
+description = "Making a room, and who is in it: the form, inviting, removing, leaving, ending and repairing, without connection, clock, thread or file"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+# Its taps on a room are those that this crate orders.
+phone-changes = { path = "../phone-changes" }
+phone-merge = { path = "../phone-merge" }
+# For the open room, read from the same answers as its page.
+phone-rooms = { path = "../phone-rooms" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[lints]
+workspace = true
+
+# One test program for all behaviour, so that a change in the library links once and not once per topic.
+[[test]]
+name = "behaviour"
+path = "tests/behaviour/main.rs"

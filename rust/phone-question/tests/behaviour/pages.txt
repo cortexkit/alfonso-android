@@ -1,0 +1,5542 @@
+== ask-form-v1/records.json answered_get
+Page {
+    number: 1,
+    question: "ask_form_v1_answered",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: false,
+        },
+    ),
+    recipient: None,
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Confirm the release plan",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: None,
+            why: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "The release plan sets what ships first.",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            scope: None,
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                2000,
+            ),
+            default_decision: None,
+            attachments: [],
+        },
+    ),
+    kept: None,
+    silence: None,
+    document: None,
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: None,
+    answer_photos: None,
+    thread: [],
+    back: None,
+    back_photos: None,
+    note: None,
+    can: Can {
+        send: Err(
+            NotOpen,
+        ),
+        ask_back: Err(
+            NotOpen,
+        ),
+        keep: Err(
+            NotOpen,
+        ),
+        dismiss: Err(
+            NotOpen,
+        ),
+    },
+    state: Settled(
+        Answered {
+            by: None,
+            answer: Some(
+                Rounds(
+                    [
+                        Round {
+                            round: 1,
+                            items: [
+                                RecordedItem {
+                                    title: "Choose the endpoint route",
+                                    answer: Some(
+                                        Options {
+                                            labels: [
+                                                "Split the route\nbetween two owners",
+                                            ],
+                                            own: None,
+                                        },
+                                    ),
+                                    by: Some(
+                                        Person,
+                                    ),
+                                },
+                                RecordedItem {
+                                    title: "Name the release",
+                                    answer: Some(
+                                        Text(
+                                            "Harbor\nsecond line",
+                                        ),
+                                    ),
+                                    by: Some(
+                                        Person,
+                                    ),
+                                },
+                                RecordedItem {
+                                    title: "Pick the platforms to ship",
+                                    answer: Some(
+                                        Options {
+                                            labels: [],
+                                            own: None,
+                                        },
+                                    ),
+                                    by: Some(
+                                        Person,
+                                    ),
+                                },
+                                RecordedItem {
+                                    title: "Set the retry window",
+                                    answer: Some(
+                                        Number {
+                                            number: "15",
+                                            unit: Some(
+                                                "minutes",
+                                            ),
+                                        },
+                                    ),
+                                    by: Some(
+                                        Recommended,
+                                    ),
+                                },
+                            ],
+                        },
+                    ],
+                ),
+            ),
+            is_delivered: false,
+        },
+    ),
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+
+== ask-form-v1/records.json kinds_get
+Page {
+    number: 1,
+    question: "ask_form_v1_kinds",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: false,
+        },
+    ),
+    recipient: None,
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Plan the release",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: None,
+            why: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "The release plan sets what ships first.",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            scope: None,
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                1000,
+            ),
+            default_decision: None,
+            attachments: [],
+        },
+    ),
+    kept: None,
+    silence: Some(
+        AheadAnyTime,
+    ),
+    document: None,
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: Some(
+        Form {
+            questions: [
+                FormRow {
+                    id: "route",
+                    title: "Choose the endpoint route",
+                    subtitle: Some(
+                        "The route decides who owns the endpoint.",
+                    ),
+                    field: Options {
+                        options: [
+                            FormOption {
+                                id: "admin",
+                                label: "Use the admin route",
+                                detail: None,
+                                is_chosen: false,
+                            },
+                            FormOption {
+                                id: "project",
+                                label: "Use the project route",
+                                detail: Some(
+                                    "Keeps the change inside the project scope.",
+                                ),
+                                is_chosen: true,
+                            },
+                        ],
+                        several: false,
+                        own_is_on: false,
+                        own: TextField {
+                            number: 1,
+                            text: "",
+                            locked: false,
+                        },
+                    },
+                    problem: None,
+                },
+                FormRow {
+                    id: "platforms",
+                    title: "Pick the platforms to ship",
+                    subtitle: None,
+                    field: Options {
+                        options: [
+                            FormOption {
+                                id: "ios",
+                                label: "Ship on iOS",
+                                detail: None,
+                                is_chosen: true,
+                            },
+                            FormOption {
+                                id: "mac",
+                                label: "Ship on Mac",
+                                detail: None,
+                                is_chosen: true,
+                            },
+                            FormOption {
+                                id: "web",
+                                label: "Ship on the web",
+                                detail: None,
+                                is_chosen: false,
+                            },
+                        ],
+                        several: true,
+                        own_is_on: false,
+                        own: TextField {
+                            number: 1,
+                            text: "",
+                            locked: false,
+                        },
+                    },
+                    problem: None,
+                },
+                FormRow {
+                    id: "codename",
+                    title: "Name the release",
+                    subtitle: None,
+                    field: Text {
+                        field: TextField {
+                            number: 1,
+                            text: "Harbor",
+                            locked: false,
+                        },
+                        limit: 200,
+                    },
+                    problem: None,
+                },
+                FormRow {
+                    id: "notes",
+                    title: "Write the tester notes",
+                    subtitle: Some(
+                        "Testers read these before they start.",
+                    ),
+                    field: Text {
+                        field: TextField {
+                            number: 1,
+                            text: "",
+                            locked: false,
+                        },
+                        limit: 2000,
+                    },
+                    problem: None,
+                },
+                FormRow {
+                    id: "retry_window",
+                    title: "Set the retry window",
+                    subtitle: None,
+                    field: Number {
+                        field: TextField {
+                            number: 1,
+                            text: "15",
+                            locked: false,
+                        },
+                        unit: Some(
+                            "minutes",
+                        ),
+                        can_go_up: true,
+                        can_go_down: true,
+                    },
+                    problem: None,
+                },
+                FormRow {
+                    id: "rollout",
+                    title: "Set the first rollout share",
+                    subtitle: None,
+                    field: Number {
+                        field: TextField {
+                            number: 1,
+                            text: "0.5",
+                            locked: false,
+                        },
+                        unit: None,
+                        can_go_up: true,
+                        can_go_down: true,
+                    },
+                    problem: None,
+                },
+            ],
+            earlier: [],
+        },
+    ),
+    answer_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    thread: [],
+    back: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    back_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    note: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    can: Can {
+        send: Ok(
+            (),
+        ),
+        ask_back: Err(
+            Nothing,
+        ),
+        keep: Ok(
+            (),
+        ),
+        dismiss: Ok(
+            (),
+        ),
+    },
+    state: Open,
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+
+== ask-form-v1/records.json list_pending_for_user
+Page {
+    number: 1,
+    question: "ask_form_v1_kinds",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: false,
+        },
+    ),
+    recipient: None,
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Plan the release",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: None,
+            why: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "The release plan sets what ships first.",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            scope: None,
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                1000,
+            ),
+            default_decision: None,
+            attachments: [],
+        },
+    ),
+    kept: None,
+    silence: Some(
+        AheadAnyTime,
+    ),
+    document: None,
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: Some(
+        Form {
+            questions: [
+                FormRow {
+                    id: "route",
+                    title: "Choose the endpoint route",
+                    subtitle: Some(
+                        "The route decides who owns the endpoint.",
+                    ),
+                    field: Options {
+                        options: [
+                            FormOption {
+                                id: "admin",
+                                label: "Use the admin route",
+                                detail: None,
+                                is_chosen: false,
+                            },
+                            FormOption {
+                                id: "project",
+                                label: "Use the project route",
+                                detail: Some(
+                                    "Keeps the change inside the project scope.",
+                                ),
+                                is_chosen: true,
+                            },
+                        ],
+                        several: false,
+                        own_is_on: false,
+                        own: TextField {
+                            number: 1,
+                            text: "",
+                            locked: false,
+                        },
+                    },
+                    problem: None,
+                },
+                FormRow {
+                    id: "platforms",
+                    title: "Pick the platforms to ship",
+                    subtitle: None,
+                    field: Options {
+                        options: [
+                            FormOption {
+                                id: "ios",
+                                label: "Ship on iOS",
+                                detail: None,
+                                is_chosen: true,
+                            },
+                            FormOption {
+                                id: "mac",
+                                label: "Ship on Mac",
+                                detail: None,
+                                is_chosen: true,
+                            },
+                            FormOption {
+                                id: "web",
+                                label: "Ship on the web",
+                                detail: None,
+                                is_chosen: false,
+                            },
+                        ],
+                        several: true,
+                        own_is_on: false,
+                        own: TextField {
+                            number: 1,
+                            text: "",
+                            locked: false,
+                        },
+                    },
+                    problem: None,
+                },
+                FormRow {
+                    id: "codename",
+                    title: "Name the release",
+                    subtitle: None,
+                    field: Text {
+                        field: TextField {
+                            number: 1,
+                            text: "Harbor",
+                            locked: false,
+                        },
+                        limit: 200,
+                    },
+                    problem: None,
+                },
+                FormRow {
+                    id: "notes",
+                    title: "Write the tester notes",
+                    subtitle: Some(
+                        "Testers read these before they start.",
+                    ),
+                    field: Text {
+                        field: TextField {
+                            number: 1,
+                            text: "",
+                            locked: false,
+                        },
+                        limit: 2000,
+                    },
+                    problem: None,
+                },
+                FormRow {
+                    id: "retry_window",
+                    title: "Set the retry window",
+                    subtitle: None,
+                    field: Number {
+                        field: TextField {
+                            number: 1,
+                            text: "15",
+                            locked: false,
+                        },
+                        unit: Some(
+                            "minutes",
+                        ),
+                        can_go_up: true,
+                        can_go_down: true,
+                    },
+                    problem: None,
+                },
+                FormRow {
+                    id: "rollout",
+                    title: "Set the first rollout share",
+                    subtitle: None,
+                    field: Number {
+                        field: TextField {
+                            number: 1,
+                            text: "0.5",
+                            locked: false,
+                        },
+                        unit: None,
+                        can_go_up: true,
+                        can_go_down: true,
+                    },
+                    problem: None,
+                },
+            ],
+            earlier: [],
+        },
+    ),
+    answer_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    thread: [],
+    back: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    back_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    note: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    can: Can {
+        send: Ok(
+            (),
+        ),
+        ask_back: Err(
+            Nothing,
+        ),
+        keep: Ok(
+            (),
+        ),
+        dismiss: Ok(
+            (),
+        ),
+    },
+    state: Open,
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+
+== ask-form-v1/records.json silence_resolved_get
+Page {
+    number: 1,
+    question: "ask_form_v1_silence",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: false,
+        },
+    ),
+    recipient: None,
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Pick the rollout defaults",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: None,
+            why: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "The release plan sets what ships first.",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            scope: None,
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                4000,
+            ),
+            default_decision: None,
+            attachments: [],
+        },
+    ),
+    kept: None,
+    silence: None,
+    document: None,
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: None,
+    answer_photos: None,
+    thread: [],
+    back: None,
+    back_photos: None,
+    note: None,
+    can: Can {
+        send: Err(
+            NotOpen,
+        ),
+        ask_back: Err(
+            NotOpen,
+        ),
+        keep: Err(
+            NotOpen,
+        ),
+        dismiss: Err(
+            NotOpen,
+        ),
+    },
+    state: Settled(
+        WentAhead {
+            answer: Some(
+                Rounds(
+                    [
+                        Round {
+                            round: 1,
+                            items: [
+                                RecordedItem {
+                                    title: "Choose the endpoint route",
+                                    answer: Some(
+                                        Options {
+                                            labels: [
+                                                "Use the project route",
+                                            ],
+                                            own: None,
+                                        },
+                                    ),
+                                    by: Some(
+                                        Recommended,
+                                    ),
+                                },
+                                RecordedItem {
+                                    title: "Set the retry window",
+                                    answer: Some(
+                                        Number {
+                                            number: "15",
+                                            unit: Some(
+                                                "minutes",
+                                            ),
+                                        },
+                                    ),
+                                    by: Some(
+                                        Recommended,
+                                    ),
+                                },
+                            ],
+                        },
+                    ],
+                ),
+            ),
+        },
+    ),
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+
+== ask-form-v1/records.json two_round_answered_get
+Page {
+    number: 1,
+    question: "ask_form_v1_two_round",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: false,
+        },
+    ),
+    recipient: None,
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Schedule the launch",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: None,
+            why: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "The release plan sets what ships first.",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            scope: None,
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                5000,
+            ),
+            default_decision: None,
+            attachments: [],
+        },
+    ),
+    kept: None,
+    silence: None,
+    document: None,
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: None,
+    answer_photos: None,
+    thread: [],
+    back: None,
+    back_photos: None,
+    note: None,
+    can: Can {
+        send: Err(
+            NotOpen,
+        ),
+        ask_back: Err(
+            NotOpen,
+        ),
+        keep: Err(
+            NotOpen,
+        ),
+        dismiss: Err(
+            NotOpen,
+        ),
+    },
+    state: Settled(
+        Answered {
+            by: None,
+            answer: Some(
+                Rounds(
+                    [
+                        Round {
+                            round: 1,
+                            items: [
+                                RecordedItem {
+                                    title: "Name the release",
+                                    answer: Some(
+                                        Text(
+                                            "Lighthouse",
+                                        ),
+                                    ),
+                                    by: Some(
+                                        Person,
+                                    ),
+                                },
+                                RecordedItem {
+                                    title: "Choose the endpoint route",
+                                    answer: Some(
+                                        Options {
+                                            labels: [
+                                                "Use the admin route",
+                                            ],
+                                            own: None,
+                                        },
+                                    ),
+                                    by: Some(
+                                        Person,
+                                    ),
+                                },
+                            ],
+                        },
+                        Round {
+                            round: 2,
+                            items: [
+                                RecordedItem {
+                                    title: "Pick the launch day",
+                                    answer: Some(
+                                        Options {
+                                            labels: [
+                                                "Launch on Friday",
+                                            ],
+                                            own: None,
+                                        },
+                                    ),
+                                    by: Some(
+                                        Person,
+                                    ),
+                                },
+                                RecordedItem {
+                                    title: "Set the beta seat count",
+                                    answer: Some(
+                                        Number {
+                                            number: "100",
+                                            unit: None,
+                                        },
+                                    ),
+                                    by: Some(
+                                        Recommended,
+                                    ),
+                                },
+                            ],
+                        },
+                    ],
+                ),
+            ),
+            is_delivered: false,
+        },
+    ),
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+
+== ask-form-v1/records.json two_round_open_get
+Page {
+    number: 1,
+    question: "ask_form_v1_two_round",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: false,
+        },
+    ),
+    recipient: None,
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Schedule the launch",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: None,
+            why: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "The release plan sets what ships first.",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            scope: None,
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                5000,
+            ),
+            default_decision: None,
+            attachments: [],
+        },
+    ),
+    kept: None,
+    silence: Some(
+        Waits,
+    ),
+    document: None,
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: Some(
+        Form {
+            questions: [
+                FormRow {
+                    id: "launch_day",
+                    title: "Pick the launch day",
+                    subtitle: None,
+                    field: Options {
+                        options: [
+                            FormOption {
+                                id: "monday",
+                                label: "Launch on Monday",
+                                detail: None,
+                                is_chosen: true,
+                            },
+                            FormOption {
+                                id: "friday",
+                                label: "Launch on Friday",
+                                detail: None,
+                                is_chosen: false,
+                            },
+                        ],
+                        several: false,
+                        own_is_on: false,
+                        own: TextField {
+                            number: 1,
+                            text: "",
+                            locked: false,
+                        },
+                    },
+                    problem: None,
+                },
+                FormRow {
+                    id: "beta_seats",
+                    title: "Set the beta seat count",
+                    subtitle: None,
+                    field: Number {
+                        field: TextField {
+                            number: 1,
+                            text: "100",
+                            locked: false,
+                        },
+                        unit: None,
+                        can_go_up: true,
+                        can_go_down: true,
+                    },
+                    problem: None,
+                },
+            ],
+            earlier: [
+                Round {
+                    round: 1,
+                    items: [
+                        RecordedItem {
+                            title: "Name the release",
+                            answer: Some(
+                                Text(
+                                    "Lighthouse",
+                                ),
+                            ),
+                            by: Some(
+                                Person,
+                            ),
+                        },
+                        RecordedItem {
+                            title: "Choose the endpoint route",
+                            answer: Some(
+                                Options {
+                                    labels: [
+                                        "Use the project route",
+                                    ],
+                                    own: None,
+                                },
+                            ),
+                            by: Some(
+                                Recommended,
+                            ),
+                        },
+                    ],
+                },
+            ],
+        },
+    ),
+    answer_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    thread: [],
+    back: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    back_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    note: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    can: Can {
+        send: Ok(
+            (),
+        ),
+        ask_back: Err(
+            Nothing,
+        ),
+        keep: Ok(
+            (),
+        ),
+        dismiss: Ok(
+            (),
+        ),
+    },
+    state: Open,
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+
+== ask-form-v1/records.json unknown_kind_answered_get
+Page {
+    number: 1,
+    question: "ask_form_v1_unknown_kind",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: false,
+        },
+    ),
+    recipient: None,
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Style the release card",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: None,
+            why: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "The release plan sets what ships first.",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            scope: None,
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                9000,
+            ),
+            default_decision: None,
+            attachments: [],
+        },
+    ),
+    kept: None,
+    silence: None,
+    document: None,
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: None,
+    answer_photos: None,
+    thread: [],
+    back: None,
+    back_photos: None,
+    note: None,
+    can: Can {
+        send: Err(
+            NotOpen,
+        ),
+        ask_back: Err(
+            NotOpen,
+        ),
+        keep: Err(
+            NotOpen,
+        ),
+        dismiss: Err(
+            NotOpen,
+        ),
+    },
+    state: Settled(
+        Answered {
+            by: None,
+            answer: Some(
+                Rounds(
+                    [
+                        Round {
+                            round: 1,
+                            items: [
+                                RecordedItem {
+                                    title: "Pick the card colour",
+                                    answer: Some(
+                                        Other(
+                                            "{\"hex\":\"#336699\"}",
+                                        ),
+                                    ),
+                                    by: Some(
+                                        Recommended,
+                                    ),
+                                },
+                                RecordedItem {
+                                    title: "Add a note",
+                                    answer: Some(
+                                        Text(
+                                            "Keep it calm",
+                                        ),
+                                    ),
+                                    by: Some(
+                                        Person,
+                                    ),
+                                },
+                            ],
+                        },
+                    ],
+                ),
+            ),
+            is_delivered: false,
+        },
+    ),
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+
+== ask-form-v1/records.json unknown_kind_get
+Page {
+    number: 1,
+    question: "ask_form_v1_unknown_kind",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: false,
+        },
+    ),
+    recipient: None,
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Style the release card",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: None,
+            why: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "The release plan sets what ships first.",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            scope: None,
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                9000,
+            ),
+            default_decision: None,
+            attachments: [],
+        },
+    ),
+    kept: None,
+    silence: Some(
+        Waits,
+    ),
+    document: None,
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: Some(
+        Form {
+            questions: [
+                FormRow {
+                    id: "shade",
+                    title: "Pick the card colour",
+                    subtitle: None,
+                    field: Recommended(
+                        "{\"hex\":\"#336699\"}",
+                    ),
+                    problem: None,
+                },
+                FormRow {
+                    id: "note",
+                    title: "Add a note",
+                    subtitle: None,
+                    field: Text {
+                        field: TextField {
+                            number: 1,
+                            text: "",
+                            locked: false,
+                        },
+                        limit: 200,
+                    },
+                    problem: None,
+                },
+            ],
+            earlier: [],
+        },
+    ),
+    answer_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    thread: [],
+    back: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    back_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    note: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    can: Can {
+        send: Ok(
+            (),
+        ),
+        ask_back: Err(
+            Nothing,
+        ),
+        keep: Ok(
+            (),
+        ),
+        dismiss: Ok(
+            (),
+        ),
+    },
+    state: Open,
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+
+== ask-form-v1/legacy-records.json answered_get
+Page {
+    number: 1,
+    question: "ask_form_legacy_single_v1",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: false,
+        },
+    ),
+    recipient: None,
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Which route should I use?",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: None,
+            why: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "The route decides who owns the endpoint.",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            scope: None,
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                1000,
+            ),
+            default_decision: Some(
+                "Use the project route",
+            ),
+            attachments: [],
+        },
+    ),
+    kept: None,
+    silence: None,
+    document: None,
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: None,
+    answer_photos: None,
+    thread: [],
+    back: None,
+    back_photos: None,
+    note: None,
+    can: Can {
+        send: Err(
+            NotOpen,
+        ),
+        ask_back: Err(
+            NotOpen,
+        ),
+        keep: Err(
+            NotOpen,
+        ),
+        dismiss: Err(
+            NotOpen,
+        ),
+    },
+    state: Settled(
+        Answered {
+            by: None,
+            answer: Some(
+                Words(
+                    "Use the project route",
+                ),
+            ),
+            is_delivered: false,
+        },
+    ),
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+
+== ask-form-v1/legacy-records.json get
+Page {
+    number: 1,
+    question: "ask_form_legacy_single_v1",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: false,
+        },
+    ),
+    recipient: None,
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Which route should I use?",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: None,
+            why: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "The route decides who owns the endpoint.",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            scope: None,
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                1000,
+            ),
+            default_decision: Some(
+                "Use the project route",
+            ),
+            attachments: [],
+        },
+    ),
+    kept: None,
+    silence: Some(
+        Waits,
+    ),
+    document: None,
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: Some(
+        Plain {
+            options: [
+                OptionRow {
+                    label: "Use the admin route",
+                    description: None,
+                    tradeoff: None,
+                    is_recommended: false,
+                    is_chosen: false,
+                    leaves: None,
+                },
+                OptionRow {
+                    label: "Use the project route",
+                    description: None,
+                    tradeoff: None,
+                    is_recommended: true,
+                    is_chosen: false,
+                    leaves: None,
+                },
+            ],
+            words: TextField {
+                number: 1,
+                text: "",
+                locked: false,
+            },
+        },
+    ),
+    answer_photos: None,
+    thread: [],
+    back: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    back_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    note: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    can: Can {
+        send: Err(
+            Nothing,
+        ),
+        ask_back: Err(
+            Nothing,
+        ),
+        keep: Ok(
+            (),
+        ),
+        dismiss: Ok(
+            (),
+        ),
+    },
+    state: Open,
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+
+== ask-form-v1/legacy-records.json list_pending_for_user
+Page {
+    number: 1,
+    question: "ask_form_legacy_single_v1",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: false,
+        },
+    ),
+    recipient: None,
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Which route should I use?",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: None,
+            why: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "The route decides who owns the endpoint.",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            scope: None,
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                1000,
+            ),
+            default_decision: Some(
+                "Use the project route",
+            ),
+            attachments: [],
+        },
+    ),
+    kept: None,
+    silence: Some(
+        Waits,
+    ),
+    document: None,
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: Some(
+        Plain {
+            options: [
+                OptionRow {
+                    label: "Use the admin route",
+                    description: None,
+                    tradeoff: None,
+                    is_recommended: false,
+                    is_chosen: false,
+                    leaves: None,
+                },
+                OptionRow {
+                    label: "Use the project route",
+                    description: None,
+                    tradeoff: None,
+                    is_recommended: true,
+                    is_chosen: false,
+                    leaves: None,
+                },
+            ],
+            words: TextField {
+                number: 1,
+                text: "",
+                locked: false,
+            },
+        },
+    ),
+    answer_photos: None,
+    thread: [],
+    back: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    back_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    note: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    can: Can {
+        send: Err(
+            Nothing,
+        ),
+        ask_back: Err(
+            Nothing,
+        ),
+        keep: Ok(
+            (),
+        ),
+        dismiss: Ok(
+            (),
+        ),
+    },
+    state: Open,
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+
+== ask-attachments-v1/ask-read-both.json
+Page {
+    number: 1,
+    question: "<ask>",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: false,
+        },
+    ),
+    recipient: None,
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Which report?",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: None,
+            why: None,
+            scope: None,
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                1000,
+            ),
+            default_decision: None,
+            attachments: [
+                Attachment {
+                    title: Some(
+                        "detail.png",
+                    ),
+                    kind: File,
+                    mime: Some(
+                        "image/png",
+                    ),
+                    bytes: Some(
+                        131,
+                    ),
+                    pixels: Some(
+                        (
+                            9,
+                            4,
+                        ),
+                    ),
+                    opens: Some(
+                        Artifact(
+                            "<artifact-1>",
+                        ),
+                    ),
+                },
+                Attachment {
+                    title: Some(
+                        "first.png",
+                    ),
+                    kind: File,
+                    mime: Some(
+                        "image/png",
+                    ),
+                    bytes: Some(
+                        130,
+                    ),
+                    pixels: Some(
+                        (
+                            8,
+                            5,
+                        ),
+                    ),
+                    opens: Some(
+                        Artifact(
+                            "<artifact-2>",
+                        ),
+                    ),
+                },
+                Attachment {
+                    title: Some(
+                        "second.jpg",
+                    ),
+                    kind: File,
+                    mime: Some(
+                        "image/jpeg",
+                    ),
+                    bytes: Some(
+                        666,
+                    ),
+                    pixels: Some(
+                        (
+                            7,
+                            12,
+                        ),
+                    ),
+                    opens: Some(
+                        Artifact(
+                            "<artifact-3>",
+                        ),
+                    ),
+                },
+            ],
+        },
+    ),
+    kept: None,
+    silence: None,
+    document: None,
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: None,
+    answer_photos: None,
+    thread: [
+        Entry {
+            who: Person,
+            says: Typed(
+                "Which part of this photo?",
+            ),
+            at: Some(
+                1500,
+            ),
+            attachments: [
+                Attachment {
+                    title: Some(
+                        "detail.png",
+                    ),
+                    kind: File,
+                    mime: Some(
+                        "image/png",
+                    ),
+                    bytes: Some(
+                        131,
+                    ),
+                    pixels: Some(
+                        (
+                            9,
+                            4,
+                        ),
+                    ),
+                    opens: Some(
+                        Artifact(
+                            "<artifact-1>",
+                        ),
+                    ),
+                },
+            ],
+            way: Some(
+                Sent,
+            ),
+        },
+    ],
+    back: None,
+    back_photos: None,
+    note: None,
+    can: Can {
+        send: Err(
+            NotOpen,
+        ),
+        ask_back: Err(
+            NotOpen,
+        ),
+        keep: Err(
+            NotOpen,
+        ),
+        dismiss: Err(
+            NotOpen,
+        ),
+    },
+    state: Settled(
+        Answered {
+            by: None,
+            answer: Some(
+                Words(
+                    "Here are the photos.",
+                ),
+            ),
+            is_delivered: false,
+        },
+    ),
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+
+== ask-attachments-v1/ask-read-bytes-and-link.json
+Page {
+    number: 1,
+    question: "<ask-read-bytes-and-link>",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: false,
+        },
+    ),
+    recipient: None,
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Which report?",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: None,
+            why: None,
+            scope: None,
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                1000,
+            ),
+            default_decision: None,
+            attachments: [
+                Attachment {
+                    title: Some(
+                        "source.txt",
+                    ),
+                    kind: File,
+                    mime: Some(
+                        "text/plain",
+                    ),
+                    bytes: Some(
+                        24,
+                    ),
+                    pixels: None,
+                    opens: Some(
+                        Artifact(
+                            "<source-artifact-1>",
+                        ),
+                    ),
+                },
+                Attachment {
+                    title: Some(
+                        "reference",
+                    ),
+                    kind: Link,
+                    mime: Some(
+                        "text/uri-list",
+                    ),
+                    bytes: None,
+                    pixels: None,
+                    opens: Some(
+                        Web(
+                            "https://example.test/reference",
+                        ),
+                    ),
+                },
+            ],
+        },
+    ),
+    kept: None,
+    silence: Some(
+        Waits,
+    ),
+    document: None,
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: Some(
+        Plain {
+            options: [],
+            words: TextField {
+                number: 1,
+                text: "",
+                locked: false,
+            },
+        },
+    ),
+    answer_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    thread: [],
+    back: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    back_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    note: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    can: Can {
+        send: Err(
+            Nothing,
+        ),
+        ask_back: Err(
+            Nothing,
+        ),
+        keep: Ok(
+            (),
+        ),
+        dismiss: Ok(
+            (),
+        ),
+    },
+    state: Open,
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+
+== ask-attachments-v1/ask-read-pictures.json
+Page {
+    number: 1,
+    question: "<ask-with-pictures>",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: false,
+        },
+    ),
+    recipient: None,
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Which report?",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: None,
+            why: None,
+            scope: None,
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                1000,
+            ),
+            default_decision: None,
+            attachments: [
+                Attachment {
+                    title: Some(
+                        "screen.png",
+                    ),
+                    kind: File,
+                    mime: Some(
+                        "image/png",
+                    ),
+                    bytes: Some(
+                        135,
+                    ),
+                    pixels: Some(
+                        (
+                            11,
+                            6,
+                        ),
+                    ),
+                    opens: Some(
+                        Artifact(
+                            "<attached-picture>",
+                        ),
+                    ),
+                },
+                Attachment {
+                    title: Some(
+                        "broken.png",
+                    ),
+                    kind: File,
+                    mime: Some(
+                        "image/png",
+                    ),
+                    bytes: Some(
+                        16,
+                    ),
+                    pixels: None,
+                    opens: Some(
+                        Artifact(
+                            "<attached-broken-picture>",
+                        ),
+                    ),
+                },
+                Attachment {
+                    title: Some(
+                        "enormous.png",
+                    ),
+                    kind: File,
+                    mime: Some(
+                        "image/png",
+                    ),
+                    bytes: Some(
+                        72,
+                    ),
+                    pixels: None,
+                    opens: Some(
+                        Artifact(
+                            "<attached-oversized-picture>",
+                        ),
+                    ),
+                },
+            ],
+        },
+    ),
+    kept: None,
+    silence: Some(
+        Waits,
+    ),
+    document: None,
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: Some(
+        Plain {
+            options: [],
+            words: TextField {
+                number: 1,
+                text: "",
+                locked: false,
+            },
+        },
+    ),
+    answer_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    thread: [],
+    back: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    back_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    note: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    can: Can {
+        send: Err(
+            Nothing,
+        ),
+        ask_back: Err(
+            Nothing,
+        ),
+        keep: Ok(
+            (),
+        ),
+        dismiss: Ok(
+            (),
+        ),
+    },
+    state: Open,
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+
+== ask-attachments-v1/ask-read-source-file.json
+Page {
+    number: 1,
+    question: "<ask-read-source-file>",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: false,
+        },
+    ),
+    recipient: None,
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Which report?",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: None,
+            why: None,
+            scope: None,
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                1000,
+            ),
+            default_decision: None,
+            attachments: [
+                Attachment {
+                    title: Some(
+                        "source.txt",
+                    ),
+                    kind: File,
+                    mime: Some(
+                        "text/plain",
+                    ),
+                    bytes: Some(
+                        24,
+                    ),
+                    pixels: None,
+                    opens: Some(
+                        Artifact(
+                            "<source-artifact-0>",
+                        ),
+                    ),
+                },
+            ],
+        },
+    ),
+    kept: None,
+    silence: Some(
+        Waits,
+    ),
+    document: None,
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: Some(
+        Plain {
+            options: [],
+            words: TextField {
+                number: 1,
+                text: "",
+                locked: false,
+            },
+        },
+    ),
+    answer_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    thread: [],
+    back: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    back_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    note: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    can: Can {
+        send: Err(
+            Nothing,
+        ),
+        ask_back: Err(
+            Nothing,
+        ),
+        keep: Ok(
+            (),
+        ),
+        dismiss: Ok(
+            (),
+        ),
+    },
+    state: Open,
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+
+== ask-attachments-v1/read-parked-policy-ask.json
+Page {
+    number: 1,
+    question: "<policy-ask>",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: false,
+        },
+    ),
+    recipient: None,
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Allow the policy action?",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "An attended action in policy domain 'approval' is waiting at gate 'photo-vector' for subject agent '<asking-agent>'. Reply with allow or deny. Your answer will become the agent-scoped policy decision for this gate.",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            why: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "This answer controls the parked action. It remains open until an unambiguous decision is supplied.",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            scope: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "policy gate photo-vector",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                1000,
+            ),
+            default_decision: None,
+            attachments: [],
+        },
+    ),
+    kept: None,
+    silence: Some(
+        Waits,
+    ),
+    document: None,
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: Some(
+        Plain {
+            options: [
+                OptionRow {
+                    label: "allow",
+                    description: Some(
+                        "Allow this action at the policy gate.",
+                    ),
+                    tradeoff: None,
+                    is_recommended: false,
+                    is_chosen: false,
+                    leaves: None,
+                },
+                OptionRow {
+                    label: "deny",
+                    description: Some(
+                        "Deny this action at the policy gate.",
+                    ),
+                    tradeoff: None,
+                    is_recommended: false,
+                    is_chosen: false,
+                    leaves: None,
+                },
+            ],
+            words: TextField {
+                number: 1,
+                text: "",
+                locked: false,
+            },
+        },
+    ),
+    answer_photos: None,
+    thread: [],
+    back: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    back_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    note: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    can: Can {
+        send: Err(
+            Nothing,
+        ),
+        ask_back: Err(
+            Nothing,
+        ),
+        keep: Ok(
+            (),
+        ),
+        dismiss: Ok(
+            (),
+        ),
+    },
+    state: Open,
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+
+== ask-attachments-v1/read-review-ask.json
+Page {
+    number: 1,
+    question: "<review-ask>",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: false,
+        },
+    ),
+    recipient: None,
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Is the reviewed file ready to approve?",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: None,
+            why: None,
+            scope: None,
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                1000,
+            ),
+            default_decision: Some(
+                "revise",
+            ),
+            attachments: [],
+        },
+    ),
+    kept: None,
+    silence: Some(
+        Waits,
+    ),
+    document: Some(
+        ReviewedDocument {
+            review: "rv_photo_vector",
+            unsent: Count {
+                notes: 0,
+                answers: 0,
+                marks: 0,
+            },
+            cannot: 0,
+            new_answers: 0,
+            along: Nothing,
+        },
+    ),
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: Some(
+        Plain {
+            options: [
+                OptionRow {
+                    label: "approve",
+                    description: None,
+                    tradeoff: None,
+                    is_recommended: false,
+                    is_chosen: false,
+                    leaves: None,
+                },
+                OptionRow {
+                    label: "revise",
+                    description: None,
+                    tradeoff: None,
+                    is_recommended: false,
+                    is_chosen: false,
+                    leaves: None,
+                },
+            ],
+            words: TextField {
+                number: 1,
+                text: "",
+                locked: false,
+            },
+        },
+    ),
+    answer_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    thread: [],
+    back: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    back_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    note: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    can: Can {
+        send: Err(
+            Nothing,
+        ),
+        ask_back: Err(
+            Nothing,
+        ),
+        keep: Ok(
+            (),
+        ),
+        dismiss: Ok(
+            (),
+        ),
+    },
+    state: Open,
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+
+== ask-closed-v1/answered-form.json
+Page {
+    number: 1,
+    question: "ask-form",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: false,
+        },
+    ),
+    recipient: None,
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Release plan",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: None,
+            why: None,
+            scope: None,
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                1000,
+            ),
+            default_decision: None,
+            attachments: [],
+        },
+    ),
+    kept: None,
+    silence: None,
+    document: None,
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: None,
+    answer_photos: None,
+    thread: [],
+    back: None,
+    back_photos: None,
+    note: None,
+    can: Can {
+        send: Err(
+            NotOpen,
+        ),
+        ask_back: Err(
+            NotOpen,
+        ),
+        keep: Err(
+            NotOpen,
+        ),
+        dismiss: Err(
+            NotOpen,
+        ),
+    },
+    state: Settled(
+        Answered {
+            by: None,
+            answer: Some(
+                Rounds(
+                    [
+                        Round {
+                            round: 1,
+                            items: [
+                                RecordedItem {
+                                    title: "Target",
+                                    answer: Some(
+                                        Options {
+                                            labels: [
+                                                "Staging",
+                                            ],
+                                            own: None,
+                                        },
+                                    ),
+                                    by: Some(
+                                        Person,
+                                    ),
+                                },
+                                RecordedItem {
+                                    title: "Release note",
+                                    answer: Some(
+                                        Text(
+                                            "Preview only.",
+                                        ),
+                                    ),
+                                    by: Some(
+                                        Person,
+                                    ),
+                                },
+                            ],
+                        },
+                    ],
+                ),
+            ),
+            is_delivered: true,
+        },
+    ),
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+
+== ask-closed-v1/answered-free-text.json
+Page {
+    number: 1,
+    question: "ask-free-text",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: false,
+        },
+    ),
+    recipient: None,
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "What should I include in the report?",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: None,
+            why: None,
+            scope: None,
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                1000,
+            ),
+            default_decision: None,
+            attachments: [],
+        },
+    ),
+    kept: None,
+    silence: None,
+    document: None,
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: None,
+    answer_photos: None,
+    thread: [],
+    back: None,
+    back_photos: None,
+    note: None,
+    can: Can {
+        send: Err(
+            NotOpen,
+        ),
+        ask_back: Err(
+            NotOpen,
+        ),
+        keep: Err(
+            NotOpen,
+        ),
+        dismiss: Err(
+            NotOpen,
+        ),
+    },
+    state: Settled(
+        Answered {
+            by: None,
+            answer: Some(
+                Words(
+                    "Include the staging results and any failures.",
+                ),
+            ),
+            is_delivered: true,
+        },
+    ),
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+
+== ask-closed-v1/answered-option.json
+Page {
+    number: 1,
+    question: "ask-option",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: false,
+        },
+    ),
+    recipient: None,
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Which build should I review?",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: None,
+            why: None,
+            scope: None,
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                1000,
+            ),
+            default_decision: None,
+            attachments: [],
+        },
+    ),
+    kept: None,
+    silence: None,
+    document: None,
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: None,
+    answer_photos: None,
+    thread: [],
+    back: None,
+    back_photos: None,
+    note: None,
+    can: Can {
+        send: Err(
+            NotOpen,
+        ),
+        ask_back: Err(
+            NotOpen,
+        ),
+        keep: Err(
+            NotOpen,
+        ),
+        dismiss: Err(
+            NotOpen,
+        ),
+    },
+    state: Settled(
+        Answered {
+            by: None,
+            answer: Some(
+                Words(
+                    "Staging",
+                ),
+            ),
+            is_delivered: true,
+        },
+    ),
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+
+== ask-closed-v1/answered-undelivered.json
+Page {
+    number: 1,
+    question: "ask-undelivered",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: false,
+        },
+    ),
+    recipient: None,
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "When should I send the report?",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: None,
+            why: None,
+            scope: None,
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                1000,
+            ),
+            default_decision: None,
+            attachments: [],
+        },
+    ),
+    kept: None,
+    silence: None,
+    document: None,
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: None,
+    answer_photos: None,
+    thread: [],
+    back: None,
+    back_photos: None,
+    note: None,
+    can: Can {
+        send: Err(
+            NotOpen,
+        ),
+        ask_back: Err(
+            NotOpen,
+        ),
+        keep: Err(
+            NotOpen,
+        ),
+        dismiss: Err(
+            NotOpen,
+        ),
+    },
+    state: Settled(
+        Answered {
+            by: None,
+            answer: Some(
+                Words(
+                    "Send it tomorrow morning.",
+                ),
+            ),
+            is_delivered: false,
+        },
+    ),
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+
+== ask-closed-v1/auto-proceeded.json
+Page {
+    number: 1,
+    question: "ask-proceeded",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: false,
+        },
+    ),
+    recipient: None,
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Should I hold the preview?",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: None,
+            why: None,
+            scope: None,
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                1000,
+            ),
+            default_decision: Some(
+                "Publish the preview",
+            ),
+            attachments: [],
+        },
+    ),
+    kept: None,
+    silence: None,
+    document: None,
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: None,
+    answer_photos: None,
+    thread: [],
+    back: None,
+    back_photos: None,
+    note: None,
+    can: Can {
+        send: Err(
+            NotOpen,
+        ),
+        ask_back: Err(
+            NotOpen,
+        ),
+        keep: Err(
+            NotOpen,
+        ),
+        dismiss: Err(
+            NotOpen,
+        ),
+    },
+    state: Settled(
+        WentAhead {
+            answer: None,
+        },
+    ),
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+
+== ask-closed-v1/cancelled-task-ended.json
+Page {
+    number: 1,
+    question: "ask-task-ended",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: false,
+        },
+    ),
+    recipient: None,
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Which draft should I finish?",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: None,
+            why: None,
+            scope: None,
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                1000,
+            ),
+            default_decision: None,
+            attachments: [],
+        },
+    ),
+    kept: None,
+    silence: None,
+    document: None,
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: None,
+    answer_photos: None,
+    thread: [],
+    back: None,
+    back_photos: None,
+    note: None,
+    can: Can {
+        send: Err(
+            NotOpen,
+        ),
+        ask_back: Err(
+            NotOpen,
+        ),
+        keep: Err(
+            NotOpen,
+        ),
+        dismiss: Err(
+            NotOpen,
+        ),
+    },
+    state: Settled(
+        Canceled(
+            WorkEnded,
+        ),
+    ),
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+
+== ask-closed-v1/cancelled-withdrawn.json
+Page {
+    number: 1,
+    question: "ask-withdrawn",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: false,
+        },
+    ),
+    recipient: None,
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Which draft should I use?",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: None,
+            why: None,
+            scope: None,
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                1000,
+            ),
+            default_decision: None,
+            attachments: [],
+        },
+    ),
+    kept: None,
+    silence: None,
+    document: None,
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: None,
+    answer_photos: None,
+    thread: [],
+    back: None,
+    back_photos: None,
+    note: None,
+    can: Can {
+        send: Err(
+            NotOpen,
+        ),
+        ask_back: Err(
+            NotOpen,
+        ),
+        keep: Err(
+            NotOpen,
+        ),
+        dismiss: Err(
+            NotOpen,
+        ),
+    },
+    state: Settled(
+        Canceled(
+            Unsaid,
+        ),
+    ),
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+
+== ask-closed-v1/dismissed-with-note.json
+Page {
+    number: 1,
+    question: "ask-dismissed",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: false,
+        },
+    ),
+    recipient: None,
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Should I retry the build?",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: None,
+            why: None,
+            scope: None,
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                1000,
+            ),
+            default_decision: None,
+            attachments: [],
+        },
+    ),
+    kept: None,
+    silence: None,
+    document: None,
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: None,
+    answer_photos: None,
+    thread: [],
+    back: None,
+    back_photos: None,
+    note: None,
+    can: Can {
+        send: Err(
+            NotOpen,
+        ),
+        ask_back: Err(
+            NotOpen,
+        ),
+        keep: Err(
+            NotOpen,
+        ),
+        dismiss: Err(
+            NotOpen,
+        ),
+    },
+    state: Settled(
+        Dismissed {
+            note: Some(
+                "We settled it in chat.",
+            ),
+        },
+    ),
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+
+== ask-dismiss-checked-v1/never-edited-read.json
+Page {
+    number: 1,
+    question: "ask-never-edited",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: false,
+        },
+    ),
+    recipient: None,
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Should I rerun the nightly build?",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: None,
+            why: None,
+            scope: None,
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                1000,
+            ),
+            default_decision: None,
+            attachments: [],
+        },
+    ),
+    kept: None,
+    silence: Some(
+        Waits,
+    ),
+    document: None,
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: Some(
+        Plain {
+            options: [],
+            words: TextField {
+                number: 1,
+                text: "",
+                locked: false,
+            },
+        },
+    ),
+    answer_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    thread: [],
+    back: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    back_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    note: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    can: Can {
+        send: Err(
+            Nothing,
+        ),
+        ask_back: Err(
+            Nothing,
+        ),
+        keep: Ok(
+            (),
+        ),
+        dismiss: Ok(
+            (),
+        ),
+    },
+    state: Open,
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+
+== ask-dismiss-checked-v1/read-after-stale.json
+Page {
+    number: 1,
+    question: "ask-revised",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: false,
+        },
+    ),
+    recipient: None,
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Deploy the release despite the failing smoke test?",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: None,
+            why: None,
+            scope: None,
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                1000,
+            ),
+            default_decision: None,
+            attachments: [],
+        },
+    ),
+    kept: None,
+    silence: Some(
+        Waits,
+    ),
+    document: None,
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: Some(
+        Plain {
+            options: [],
+            words: TextField {
+                number: 1,
+                text: "",
+                locked: false,
+            },
+        },
+    ),
+    answer_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    thread: [],
+    back: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    back_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    note: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    can: Can {
+        send: Err(
+            Nothing,
+        ),
+        ask_back: Err(
+            Nothing,
+        ),
+        keep: Ok(
+            (),
+        ),
+        dismiss: Ok(
+            (),
+        ),
+    },
+    state: Open,
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+
+== ask-keep-for-later-v1/get-kept.json
+Page {
+    number: 1,
+    question: "ask-keep-example",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: false,
+        },
+    ),
+    recipient: None,
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Which name should the settings screen use?",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: None,
+            why: None,
+            scope: None,
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                1000,
+            ),
+            default_decision: None,
+            attachments: [],
+        },
+    ),
+    kept: Some(
+        Kept {
+            at: None,
+            note: Some(
+                "Waits on the pricing decision.",
+            ),
+        },
+    ),
+    silence: Some(
+        Waits,
+    ),
+    document: None,
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: Some(
+        Plain {
+            options: [],
+            words: TextField {
+                number: 1,
+                text: "",
+                locked: false,
+            },
+        },
+    ),
+    answer_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    thread: [],
+    back: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    back_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    note: None,
+    can: Can {
+        send: Err(
+            Nothing,
+        ),
+        ask_back: Err(
+            Nothing,
+        ),
+        keep: Ok(
+            (),
+        ),
+        dismiss: Ok(
+            (),
+        ),
+    },
+    state: Open,
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+
+== ask-thread-delivered-v1/mixed-thread-not-landed.json
+Page {
+    number: 1,
+    question: "ask:thread-delivered-placeholder",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: false,
+        },
+    ),
+    recipient: None,
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Placeholder question, revised?",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: None,
+            why: None,
+            scope: None,
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                1700000000000,
+            ),
+            default_decision: None,
+            attachments: [],
+        },
+    ),
+    kept: None,
+    silence: Some(
+        Waits,
+    ),
+    document: None,
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: Some(
+        Plain {
+            options: [],
+            words: TextField {
+                number: 1,
+                text: "",
+                locked: false,
+            },
+        },
+    ),
+    answer_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    thread: [
+        Entry {
+            who: Person,
+            says: Typed(
+                "Placeholder words from the person.",
+            ),
+            at: Some(
+                1700000000000,
+            ),
+            attachments: [],
+            way: Some(
+                Sent,
+            ),
+        },
+        Entry {
+            who: Fonso,
+            says: Written(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Placeholder reply from the agent.",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            at: Some(
+                1700000000000,
+            ),
+            attachments: [],
+            way: None,
+        },
+        Entry {
+            who: Person,
+            says: Typed(
+                "Placeholder words from the person.",
+            ),
+            at: Some(
+                1700000000000,
+            ),
+            attachments: [],
+            way: Some(
+                Sent,
+            ),
+        },
+    ],
+    back: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    back_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    note: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    can: Can {
+        send: Err(
+            Nothing,
+        ),
+        ask_back: Err(
+            Nothing,
+        ),
+        keep: Ok(
+            (),
+        ),
+        dismiss: Ok(
+            (),
+        ),
+    },
+    state: Open,
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+
+== ask-thread-delivered-v1/unconfirmed.json
+Page {
+    number: 1,
+    question: "ask:thread-delivered-placeholder",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: false,
+        },
+    ),
+    recipient: None,
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Placeholder question, revised?",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: None,
+            why: None,
+            scope: None,
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                1700000000000,
+            ),
+            default_decision: None,
+            attachments: [],
+        },
+    ),
+    kept: None,
+    silence: Some(
+        Waits,
+    ),
+    document: None,
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: Some(
+        Plain {
+            options: [],
+            words: TextField {
+                number: 1,
+                text: "",
+                locked: false,
+            },
+        },
+    ),
+    answer_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    thread: [
+        Entry {
+            who: Person,
+            says: Typed(
+                "Placeholder words from the person.",
+            ),
+            at: Some(
+                1700000000000,
+            ),
+            attachments: [],
+            way: Some(
+                Sent,
+            ),
+        },
+        Entry {
+            who: Fonso,
+            says: Written(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Placeholder reply from the agent.",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            at: Some(
+                1700000000000,
+            ),
+            attachments: [],
+            way: None,
+        },
+        Entry {
+            who: Person,
+            says: Typed(
+                "Placeholder words from the person.",
+            ),
+            at: Some(
+                1700000000000,
+            ),
+            attachments: [],
+            way: Some(
+                Reached(
+                    1700000000000,
+                ),
+            ),
+        },
+        Entry {
+            who: Fonso,
+            says: Written(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Placeholder reply from the agent.",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            at: Some(
+                1700000000000,
+            ),
+            attachments: [],
+            way: None,
+        },
+    ],
+    back: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    back_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    note: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    can: Can {
+        send: Err(
+            Nothing,
+        ),
+        ask_back: Err(
+            Nothing,
+        ),
+        keep: Ok(
+            (),
+        ),
+        dismiss: Ok(
+            (),
+        ),
+    },
+    state: Open,
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+
+== ask-thread-delivered-v1/watch-change-landed.json
+Page {
+    number: 1,
+    question: "ask:thread-delivered-placeholder",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: false,
+        },
+    ),
+    recipient: None,
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Placeholder question, revised?",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: None,
+            why: None,
+            scope: None,
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                1700000000000,
+            ),
+            default_decision: None,
+            attachments: [],
+        },
+    ),
+    kept: None,
+    silence: Some(
+        Waits,
+    ),
+    document: None,
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: Some(
+        Plain {
+            options: [],
+            words: TextField {
+                number: 1,
+                text: "",
+                locked: false,
+            },
+        },
+    ),
+    answer_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    thread: [
+        Entry {
+            who: Person,
+            says: Typed(
+                "Placeholder words from the person.",
+            ),
+            at: Some(
+                1700000000000,
+            ),
+            attachments: [],
+            way: Some(
+                Sent,
+            ),
+        },
+        Entry {
+            who: Fonso,
+            says: Written(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Placeholder reply from the agent.",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            at: Some(
+                1700000000000,
+            ),
+            attachments: [],
+            way: None,
+        },
+        Entry {
+            who: Person,
+            says: Typed(
+                "Placeholder words from the person.",
+            ),
+            at: Some(
+                1700000000000,
+            ),
+            attachments: [],
+            way: Some(
+                Reached(
+                    1700000000000,
+                ),
+            ),
+        },
+    ],
+    back: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    back_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    note: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    can: Can {
+        send: Err(
+            Nothing,
+        ),
+        ask_back: Err(
+            Nothing,
+        ),
+        keep: Ok(
+            (),
+        ),
+        dismiss: Ok(
+            (),
+        ),
+    },
+    state: Open,
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+
+== phone-watch-v1/ask.watch_pending_for_user/attachment-revised-twice.json
+Page {
+    number: 1,
+    question: "ask-lineage",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: false,
+        },
+    ),
+    recipient: None,
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Proceed with ask-lineage?",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: None,
+            why: None,
+            scope: None,
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                1700000000000,
+            ),
+            default_decision: None,
+            attachments: [
+                Attachment {
+                    title: Some(
+                        "design.md",
+                    ),
+                    kind: File,
+                    mime: Some(
+                        "text/markdown",
+                    ),
+                    bytes: Some(
+                        10,
+                    ),
+                    pixels: None,
+                    opens: Some(
+                        Artifact(
+                            "art_0000000000000003",
+                        ),
+                    ),
+                },
+            ],
+        },
+    ),
+    kept: None,
+    silence: Some(
+        Waits,
+    ),
+    document: None,
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: Some(
+        Plain {
+            options: [],
+            words: TextField {
+                number: 1,
+                text: "",
+                locked: false,
+            },
+        },
+    ),
+    answer_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    thread: [],
+    back: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    back_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    note: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    can: Can {
+        send: Err(
+            Nothing,
+        ),
+        ask_back: Err(
+            Nothing,
+        ),
+        keep: Ok(
+            (),
+        ),
+        dismiss: Ok(
+            (),
+        ),
+    },
+    state: Open,
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+
+== ask-head-agent-v1/records.json worker
+Page {
+    number: 1,
+    question: "ask_head_agent_worker_v1",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: true,
+        },
+    ),
+    recipient: None,
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Which route should the worker take?",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: None,
+            why: None,
+            scope: None,
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                1000,
+            ),
+            default_decision: None,
+            attachments: [],
+        },
+    ),
+    kept: None,
+    silence: Some(
+        Waits,
+    ),
+    document: None,
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: Some(
+        Plain {
+            options: [],
+            words: TextField {
+                number: 1,
+                text: "",
+                locked: false,
+            },
+        },
+    ),
+    answer_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    thread: [],
+    back: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    back_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    note: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    can: Can {
+        send: Err(
+            Nothing,
+        ),
+        ask_back: Err(
+            Nothing,
+        ),
+        keep: Ok(
+            (),
+        ),
+        dismiss: Ok(
+            (),
+        ),
+    },
+    state: Open,
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+
+== ask-head-agent-v1/records.json head
+Page {
+    number: 1,
+    question: "ask_head_agent_head_v1",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: false,
+        },
+    ),
+    recipient: None,
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Should I proceed?",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: None,
+            why: None,
+            scope: None,
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                1001,
+            ),
+            default_decision: None,
+            attachments: [],
+        },
+    ),
+    kept: None,
+    silence: Some(
+        Waits,
+    ),
+    document: None,
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: Some(
+        Plain {
+            options: [],
+            words: TextField {
+                number: 1,
+                text: "",
+                locked: false,
+            },
+        },
+    ),
+    answer_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    thread: [],
+    back: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    back_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    note: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    can: Can {
+        send: Err(
+            Nothing,
+        ),
+        ask_back: Err(
+            Nothing,
+        ),
+        keep: Ok(
+            (),
+        ),
+        dismiss: Ok(
+            (),
+        ),
+    },
+    state: Open,
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+
+== ask-recipient-v1/get-open.json
+Page {
+    number: 1,
+    question: "ask_hire",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: false,
+        },
+    ),
+    recipient: Some(
+        Recipient {
+            fonso: None,
+            name: Some(
+                "Ada",
+            ),
+        },
+    ),
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Should I continue?",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Checks are green.",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            why: None,
+            scope: None,
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                1001,
+            ),
+            default_decision: None,
+            attachments: [],
+        },
+    ),
+    kept: None,
+    silence: None,
+    document: None,
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: Some(
+        Plain {
+            options: [
+                OptionRow {
+                    label: "Continue",
+                    description: None,
+                    tradeoff: None,
+                    is_recommended: true,
+                    is_chosen: false,
+                    leaves: None,
+                },
+                OptionRow {
+                    label: "Wait",
+                    description: None,
+                    tradeoff: None,
+                    is_recommended: false,
+                    is_chosen: false,
+                    leaves: None,
+                },
+            ],
+            words: TextField {
+                number: 1,
+                text: "",
+                locked: true,
+            },
+        },
+    ),
+    answer_photos: None,
+    thread: [],
+    back: None,
+    back_photos: None,
+    note: None,
+    can: Can {
+        send: Err(
+            ForAnotherFonso,
+        ),
+        ask_back: Err(
+            ForAnotherFonso,
+        ),
+        keep: Err(
+            ForAnotherFonso,
+        ),
+        dismiss: Err(
+            ForAnotherFonso,
+        ),
+    },
+    state: Open,
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+
+== ask-recipient-v1/get-answered.json
+Page {
+    number: 1,
+    question: "ask_hire",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: false,
+        },
+    ),
+    recipient: Some(
+        Recipient {
+            fonso: None,
+            name: Some(
+                "Ada",
+            ),
+        },
+    ),
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Should I continue?",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Checks are green.",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            why: None,
+            scope: None,
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                1001,
+            ),
+            default_decision: None,
+            attachments: [],
+        },
+    ),
+    kept: None,
+    silence: None,
+    document: None,
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: None,
+    answer_photos: None,
+    thread: [],
+    back: None,
+    back_photos: None,
+    note: None,
+    can: Can {
+        send: Err(
+            NotOpen,
+        ),
+        ask_back: Err(
+            NotOpen,
+        ),
+        keep: Err(
+            NotOpen,
+        ),
+        dismiss: Err(
+            NotOpen,
+        ),
+    },
+    state: Settled(
+        Answered {
+            by: Some(
+                AnotherFonso,
+            ),
+            answer: Some(
+                Words(
+                    "Continue",
+                ),
+            ),
+            is_delivered: false,
+        },
+    ),
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+
+== ask-recipient-v1/get-ended.json
+Page {
+    number: 1,
+    question: "ask_ended",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: false,
+        },
+    ),
+    recipient: Some(
+        Recipient {
+            fonso: None,
+            name: Some(
+                "Ada",
+            ),
+        },
+    ),
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Should I continue?",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Checks are green.",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            why: None,
+            scope: None,
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                1001,
+            ),
+            default_decision: None,
+            attachments: [],
+        },
+    ),
+    kept: None,
+    silence: None,
+    document: None,
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: None,
+    answer_photos: None,
+    thread: [],
+    back: None,
+    back_photos: None,
+    note: None,
+    can: Can {
+        send: Err(
+            NotOpen,
+        ),
+        ask_back: Err(
+            NotOpen,
+        ),
+        keep: Err(
+            NotOpen,
+        ),
+        dismiss: Err(
+            NotOpen,
+        ),
+    },
+    state: Settled(
+        Canceled(
+            Unsaid,
+        ),
+    ),
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+
+== ask-recipient-v1/get-person.json
+Page {
+    number: 1,
+    question: "ask_person",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: false,
+        },
+    ),
+    recipient: None,
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Should I continue?",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Checks are green.",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                        Numbered {
+                            number: 1,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Note from the Fonso it reports to: Please decide whether Birch should continue.",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            why: None,
+            scope: None,
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                1001,
+            ),
+            default_decision: None,
+            attachments: [],
+        },
+    ),
+    kept: None,
+    silence: Some(
+        Waits,
+    ),
+    document: None,
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: Some(
+        Plain {
+            options: [
+                OptionRow {
+                    label: "Continue",
+                    description: None,
+                    tradeoff: None,
+                    is_recommended: true,
+                    is_chosen: false,
+                    leaves: None,
+                },
+                OptionRow {
+                    label: "Wait",
+                    description: None,
+                    tradeoff: None,
+                    is_recommended: false,
+                    is_chosen: false,
+                    leaves: None,
+                },
+            ],
+            words: TextField {
+                number: 1,
+                text: "",
+                locked: false,
+            },
+        },
+    ),
+    answer_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    thread: [],
+    back: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    back_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    note: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    can: Can {
+        send: Err(
+            Nothing,
+        ),
+        ask_back: Err(
+            Nothing,
+        ),
+        keep: Ok(
+            (),
+        ),
+        dismiss: Ok(
+            (),
+        ),
+    },
+    state: Open,
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+

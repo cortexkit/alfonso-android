@@ -1,0 +1,54 @@
+button “Back”  14,38 44x44
+heading “What Juniper is made of”  86.3,50 187x19.7
+    86.3,50 187x19.7 What Juniper is made of
+tab “Tools”, chosen  16,94 68.7x36
+    33.3,104 34.3x16.3 Tools
+tab “Flows”, not chosen  84.7,94 71.3x36
+    102,104 37x16.3 Flows
+tab “Skills”, not chosen  156,94 68.7x36
+    173.3,104 34.3x16.3 Skills
+tab “Workers”, not chosen  224.7,94 86.7x36
+    242,104 52.3x16.3 Workers
+tab “Plugins”, not chosen  311.3,94 32.7x36
+    328.7,104 47.7x16.3 Plugins
+box “Code search”, on  18,156.7 48x48
+button “Code search, Finds code by text, pattern or meaning., Direct”  66,140 278x81
+    66,152 90x21 Code search
+    66,173 188.3x36 in 2 lines Finds code by text, pattern or meaning.
+    266.3,171 36.7x19 Direct
+box “Browser”, off  18,246.7 48x48
+button “Browser, Opens pages, reads them and acts on them., Not saved yet”  66,221 278x99
+    66,233 60x21 Browser
+    66,254 237x36 in 2 lines Opens pages, reads them and acts on them.
+    66,290 79.3x18 Not saved yet
+text “Printer”, on, can't be pressed  18,327.7 48x48
+button “Printer, Not available on studio.”  66,320 278x63
+    66,332 49.7x21 Printer
+    66,353 135.7x18 Not available on studio.
+button “Automatic, CortexKit sets these up for Juniper.”, unfolded  16,383 328x63
+    32,395 74.7x21 Automatic
+    32,416 204x18 CortexKit sets these up for Juniper.
+button “On demand”, folded  16,446 328x50
+    32,460.7 82.3x21 On demand
+button “Sleep”, can't be pressed, under way  16,496 328x50
+    32,510.7 40.7x21 Sleep
+button “Wren”, Asleep  16,546 328x62
+    82,566.7 37.7x21 Wren
+one of several “Off”, not chosen  32,641 98.7x34
+    71.7,650 19.7x16.3 Off
+one of several “Search”, chosen  130.7,641 98.7x34
+    158,650 44.3x16.3 Search
+one of several “Pinned”, not chosen, can't be pressed  229.3,641 98.7x34
+    256.7,650 44.3x16.3 Pinned
+one of several “Off”, not chosen  32,689 98.7x34
+    71.7,698 19.7x16.3 Off
+one of several “Search”, not chosen  130.7,689 98.7x34
+    158,698 44.3x16.3 Search
+one of several “Pinned”, not chosen  229.3,689 98.7x34
+    256.7,698 44.3x16.3 Pinned
+text “2 changes”  22,749.3 74x21
+    22,749.3 74x21 2 changes
+button “Cancel”  184.3,738 81.7x44
+    202.3,750 45.7x20 Cancel
+button “Save”  275,738 69x44
+    293,750 33x20 Save

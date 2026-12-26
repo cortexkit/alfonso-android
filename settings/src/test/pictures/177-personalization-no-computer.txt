@@ -1,0 +1,35 @@
+button “Back”  14,38 44x44
+heading “Personalization”  119.7,50 120.3x19.7
+    119.7,50 120.3x19.7 Personalization
+text “Your Fonsos pick up changes within six hours.”  24,92 266x18
+    24,92 266x18 Your Fonsos pick up changes within six hours.
+text “You can change these when a paired computer answers.”  30,136 300x40
+    30,136 300x40 in 2 lines You can change these when a paired computer answers.
+text “Your name, Your full name, as your Fonsos write it., Mila Brandt”  16,200 328x81
+    32,212 78x21 Your name
+    32,233 212.7x36 in 2 lines Your full name, as your Fonsos write it.
+    256.7,231 71.3x19 Mila Brandt
+text “What Fonsos call you, The name they use when they speak to you., Mila”  16,281 328x63
+    32,293 153x21 What Fonsos call you
+    32,314 251.7x18 The name they use when they speak to you.
+    301.3,303 26.7x19 Mila
+text “Pronouns, Used when a Fonso writes about you., she/her”  16,344 328x63
+    32,356 69.7x21 Pronouns
+    32,377 215.7x18 Used when a Fonso writes about you.
+    280.3,366 47.7x19 she/her
+text “How technical you are, How much detail your Fonsos and the apps show you., Everyday”  16,419 328x81
+    32,431 159.3x21 How technical you are
+    32,452 228.7x36 in 2 lines How much detail your Fonsos and the apps show you.
+    272.7,450 55.3x19 Everyday
+text “Reply length, How long your Fonsos’ replies are., Concise”  16,500 328x63
+    32,512 89.7x21 Reply length
+    32,533 198x18 How long your Fonsos’ replies are.
+    278,522 50x19 Concise
+text “Time zone, The zone your Fonsos use for your times and dates., Madrid”  16,563 328x81
+    32,575 75.7x21 Time zone
+    32,596 240x36 in 2 lines The zone your Fonsos use for your times and dates.
+    284,594 44x19 Madrid
+button “What you know, So explanations fit it., 2 lines”  16,644 328x63
+    32,656 109.3x21 What you know
+    32,677 121x18 So explanations fit it.
+    262.7,666 40.3x19 2 lines

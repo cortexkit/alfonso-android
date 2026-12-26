@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!--
+        Other apps read the files that a person shares with them through this. Nobody can ask it for anything by himself:
+        "grantUriPermissions" lets an app in only for the one address that it was given.
+        -->
+        <provider
+            android:name="io.cortexkit.alfonso.exchange.HandedOutFiles"
+            android:authorities="${applicationId}.out"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+    </application>
+</manifest>

@@ -1,0 +1,3 @@
+text “The upper path. It’s level apart from one short ramp, and it stays dry at every tide.”  16,40 328x46
+text “bullet, Length: 1.9 km, about 35 minutes with a pram / bullet, Ramp: 8 m at the lookout, with a rail”  16,98 328x73
+text “I’d mention the lower loop as an option for clear weather.”  16,183 328x46

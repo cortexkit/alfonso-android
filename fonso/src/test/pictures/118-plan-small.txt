@@ -1,0 +1,24 @@
+sheet “Juniper’s next plan”  0,64 320x576
+heading “Juniper’s next plan”  22,90 160x25
+    22,90 160x25 Juniper’s next plan
+text “Juniper will use the new plan at the next cache rebuild.”  22,131 276x40
+    22,131 276x40 in 2 lines Juniper will use the new plan at the next cache rebuild.
+text “After 4:45 PM, it can also start at a context reduction.”  22,177 276x40
+    22,177 276x40 in 2 lines After 4:45 PM, it can also start at a context reduction.
+text “What changes”  22,227 121.3x25
+    22,227 121.3x25 What changes
+heading “Tools, TOOLS”  22,278 46.7x18
+    22,278 46.7x18 TOOLS
+button “Read a file, Agent Foundational Toolkit, Changed”, folded  16,304 288x63
+    32,316 76x21 Read a file
+    32,337 155.3x18 Agent Foundational Toolkit
+    207.7,326 55.3x19 Changed
+text “Open a page, Voice and Media, Added”  16,367 288x25
+    32,379 89.7x21 Open a page
+    247.7,389 40.3x19 Added
+text “Applying now can rebuild the prompt cache and cost more. Waiting lets Juniper reuse the cache.”  22,392 276x54
+    22,392 276x54 in 3 lines Applying now can rebuild the prompt cache and cost more. Waiting lets Juniper reuse the cache.
+button “Apply on next context reduction”  16,456 288x54
+    36,462 223x42 in 2 lines Apply on next context reduction
+button “Apply now”  16,520 288x52
+    123,535.7 74.3x21 Apply now

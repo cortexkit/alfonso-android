@@ -1,0 +1,30 @@
+button “Back”  14,38 44x44
+heading “Needs you”  139.3,50 81.3x19.7
+    139.3,50 81.3x19.7 Needs you
+button “Tally · home-pc, Allow using the key for the printer’s website?, Expires in 9 min”  16,92 328x117.3
+    67,105 87.7x18 Tally · home-pc
+    67,128 263x46.3 in 2 lines Allow using the key for the printer’s website?
+    67,179.3 90.3x18 Expires in 9 min
+button “What should the first page of the handout show?, Blocking, 12m”  16,221.3 328x100.3
+    30,234.3 300x46.3 in 2 lines What should the first page of the handout show?
+    39,288.7 52x18 Blocking
+    284,288.7 23x18 12m
+button “May the ramp get its own picture?, 1h”  16,333.7 328x71.3
+    30,346.7 257.7x23.3 May the ramp get its own picture?
+    294.7,375 12.3x18 1h
+button “One of Moss’s workers, Which paper should the sign be printed on?, Parked for later, Hard to undo, Goes ahead in 3h, 3h”  16,417 328x146.3
+    30,430 132.3x18 One of Moss’s workers
+    30,453 300x46.3 in 2 lines Which paper should the sign be printed on?
+    39,507.3 94x18 Parked for later
+    157,507.3 79.3x18 Hard to undo
+    30,533.3 100.3x18 Goes ahead in 3h
+    293,519 14x18 3h
+text “An ask this app can’t read, This version of Alfonso can’t show the details., 5d”  16,575.3 328x94.3
+    30,588.3 193.3x23.3 An ask this app can’t read
+    30,616.7 264.7x18 This version of Alfonso can’t show the details.
+    315.3,639.7 14.7x18 5d
+button “Which path should we recommend?, The upper path, You answered · Yesterday 17:20”  16,681.7 328x124.3
+    31,695.7 274x23.3 Which path should we recommend?
+    222.3,737 93.7x20 The upper path
+    47,776 258x18 You answered · Yesterday 17:20
+button “Print the handout in color?, Dismissed · Monday 09:12”  16,816 328x4

@@ -1,0 +1,22 @@
+heading “Add a computer”  22,68 172x30
+    22,68 172x30 Add a computer
+text “On the computer you’re adding, open Alfonso and choose Computers, then Add a phone. Then scan the code, or copy and paste it here.”  22,112 316x92
+    22,112 316x92 in 4 lines On the computer you’re adding, open Alfonso and choose Computers, then Add a phone. Then scan the code, or copy and paste it here.
+text “No Alfonso app there? Run ck callosum pair --qr”  24,220 312x36
+    24,220 312x36 in 2 lines No Alfonso app there? Run ck callosum pair --qr
+button “Scan the code”  16,270 328x52
+    129,285.7 102x21 Scan the code
+button “Paste the code”  16,332 328x52
+    126.3,347.7 107.3x21 Paste the code
+heading “Or confirm on another computer, OR CONFIRM ON ANOTHER COMPUTER”  22,410 271x18
+    22,410 271x18 OR CONFIRM ON ANOTHER COMPUTER
+button “home-pc, Online”  16,436 328x63
+    52,448 64.3x21 home-pc
+    52,469 36.7x18 Online
+button “studio, Not online now”  16,499 328x63
+    52,511 45x21 studio
+    52,532 87x18 Not online now
+text “The proxy of this phone’s network doesn’t let Alfonso reach your account. Use another network.”  24,574 312x36
+    24,574 312x36 in 2 lines The proxy of this phone’s network doesn’t let Alfonso reach your account. Use another network.
+button “Sign out”  16,728 328x52
+    150.3,743.7 59.7x21 Sign out

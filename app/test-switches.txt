@@ -1,0 +1,24 @@
+# What only a debug build may have. scripts/check-app.py looks for each of these words in every file of the finished
+# package, in the real names of its code (from the name map), and in the texts of the native library. One hit is a failure:
+# each of them is a way around something, and a package with the app's key counts as genuine for good.
+#
+# One line is one word, as it stands in the code; the name of a class with its package has points. A new switch for tests needs a line here.
+
+# The debug pages (app/src/debug): one for the camera, photos and files, one for the pages that Fonsos make.
+TryPage
+TryWebPages
+
+# The large test world: its mark, and the folder with its account that lets everybody in. The shared demo world, which people get
+# to see, has the mark alfonso-demo-world-v1 and may be there.
+alfonso-demo-world: never in a release
+phone-demo/src/test_world
+
+# Planted panics and hangs: the functions of the native library, their Kotlin side, and what a planted panic says.
+TestHooks
+PlantReceiver
+io.cortexkit.alfonso.bridge.Plant
+a planted panic
+
+# Services that the Rust tests play themselves. The paths stand in what a panic would say of its place.
+phone-net/src/fakes
+phone-store/src/library/fakes

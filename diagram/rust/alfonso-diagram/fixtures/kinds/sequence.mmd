@@ -1,0 +1,14 @@
+sequenceDiagram
+  autonumber
+  actor A as Ada
+  participant H as Harbour office
+  A->>+H: May I come in?
+  Note right of H: Looks for a free place, which can take a while
+  alt there is room
+    H-->>-A: Place 12
+  else the harbour is full
+    H--xA: Come back tomorrow
+  end
+  loop every day
+    A->>A: Clean the deck
+  end

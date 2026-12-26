@@ -1,0 +1,35 @@
+[package]
+name = "phone-words"
+description = "What a text in Markdown says: finished blocks for a screen, also while the text is still being written, without connection, clock, thread or sentence"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+# Lays the text out, whole or while it grows.
+cortexkit-occipital-blocks.workspace = true
+# Checks each tag of a reply, as in the other apps.
+cortexkit-occipital-lang.workspace = true
+# Finds mentions, issues and ids among the words.
+cortexkit-occipital-refs = "0.1.3"
+# The parser below the three above, in the version that they name. It says whether a reply is over one of its limits, and what a
+# tag that isn't allowed had to say.
+cortexkit-rich-ui-syntax = "=0.4.2"
+# For what a path is.
+phone-wire = { path = "../phone-wire" }
+# Finds the links of a text, and reads the address behind one that has just been closed, with the options of the parser above.
+pulldown-cmark = { version = "0.13.5", default-features = false }
+# What a person takes for one letter, for the columns of a table that is copied.
+unicode-segmentation = "1"
+
+[dev-dependencies]
+serde_json.workspace = true
+sha2 = "0.10"
+
+[lints]
+workspace = true
+
+# One test program for all behaviour, so that a change in the library links once and not once per topic.
+[[test]]
+name = "behaviour"
+path = "tests/behaviour/main.rs"

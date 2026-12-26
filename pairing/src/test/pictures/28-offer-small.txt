@@ -1,0 +1,15 @@
+sheet “Pair with 2 more computers?”  0,158 320x482
+heading “Pair with 2 more computers?”  22,184 245.7x25
+    22,184 245.7x25 Pair with 2 more computers?
+text “studio confirmed these computers on its own screen.”  22,216 276x44
+    22,216 276x44 in 2 lines studio confirmed these computers on its own screen.
+text “home-pc”  16,276 288x50
+    32,290.7 64.3x21 home-pc
+text “workshop”  16,326 288x50
+    32,340.7 70.7x21 workshop
+text “Each computer gives this phone its standard phone access. Its vault actions wait for confirmation on each computer.”  24,388 272x54
+    24,388 272x54 in 3 lines Each computer gives this phone its standard phone access. Its vault actions wait for confirmation on each computer.
+button “Pair with 2 computers”  16,458 288x52
+    80.7,473.7 158.7x21 Pair with 2 computers
+button “Not now”  16,520 288x52
+    130.3,535.7 59.3x21 Not now

@@ -1,0 +1,55 @@
+package io.cortexkit.alfonso
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import io.cortexkit.alfonso.bridge.AppFacts
+import io.cortexkit.alfonso.bridge.ComputerKey
+import io.cortexkit.alfonso.bridge.ComputerName
+import io.cortexkit.alfonso.bridge.Core
+import io.cortexkit.alfonso.bridge.features.Input
+import io.cortexkit.alfonso.flows.FlowsArea
+import io.cortexkit.alfonso.flows.LastFlows
+import io.cortexkit.alfonso.flows.RunScreen
+import io.cortexkit.alfonso.flows.ToFlows
+import io.cortexkit.alfonso.flows.ToRun
+import io.cortexkit.alfonso.keys.ServiceKeySheet
+import io.cortexkit.alfonso.navigation.Destination
+import io.cortexkit.alfonso.navigation.FlowKey
+import io.cortexkit.alfonso.navigation.Navigator
+import io.cortexkit.alfonso.words.nameOf
+
+/** The list of the flows, a group, a template, or what was removed: whichever [place] says, and over it the place for a key that a flow waits for. */
+@Composable
+internal fun AtFlows(core: Core, navigator: Navigator, open: OpenPages, facts: AppFacts?, place: Destination.Flows, isTop: Boolean) {
+    val computers: (ComputerKey) -> ComputerName? = remember(facts?.computers) { { facts?.computers.orEmpty().nameOf(it) } }
+    val last = remember { open.keptWith(itsFlows, ::LastFlows) as LastFlows? ?: LastFlows() }
+    AtFeature(core, open, itsFlows, core.pages.automations) { page, does ->
+        FlowsArea(place.view, page?.page, last, isTop, page?.number ?: 0, computers, { does(Input.Automations(it)) }) {
+            when (it) {
+                ToFlows.Back -> navigator.back()
+                is ToFlows.Deeper -> navigator.open(Destination.Flows(it.view))
+                is ToFlows.AddKey -> navigator.turnsInto(place.copy(key = FlowKey(it.computer, it.key.provider, it.key.connection.text)))
+            }
+        }
+    }
+    val key = place.key ?: return
+    val its = remember(key) { keyOf(key) }
+    AtFeature(core, open, its, core.pages.secrets) { page, does ->
+        ServiceKeySheet(page?.page, { does(Input.Secrets(it)) }) { navigator.turnsInto(place.copy(key = null)) }
+    }
+}
+
+/** The picture of how a consult or a campaign ran. */
+@Composable
+internal fun AtRun(core: Core, navigator: Navigator, open: OpenPages, run: Destination.Run) {
+    val its = remember(run) { runOf(run) }
+    AtFeature(core, open, its, core.pages.run) { page, does ->
+        RunScreen(page?.page, { does(Input.Run(it)) }) {
+            when (it) {
+                ToRun.Back -> navigator.back()
+                // Nobody has built the page of a transcript yet. It belongs to the chat.
+                is ToRun.Chat -> Unit
+            }
+        }
+    }
+}

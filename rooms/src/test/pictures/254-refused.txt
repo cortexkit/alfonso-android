@@ -1,0 +1,29 @@
+sheet “3 members”  0,64 360x756
+button “Invite”  14,96 44x44
+button “Close”  302,96 44x44
+heading “3 members”  136.7,108 86.7x19.7
+    136.7,108 86.7x19.7 3 members
+text “It’s not known yet whether this worked. The room shows it as soon as studio answers.”  30,162 300x40
+    30,162 300x40 in 2 lines It’s not known yet whether this worked. The room shows it as soon as studio answers.
+text “Wren can’t be invited right now.”  32,254 191.7x20
+    32,254 191.7x20 Wren can’t be invited right now.
+button “Dismiss”  251.7,247 76.3x34
+    264.7,256 50.3x16.3 Dismiss
+text “You don’t have permission to do that here.”  32,328 259.7x20
+    32,328 259.7x20 You don’t have permission to do that here.
+text “Ember, Inviting · Waiting for the hub”  16,374 328x63
+    82,386 46.7x21 Ember
+    82,407 162.3x18 Inviting · Waiting for the hub
+text “Juniper, Chair · Declined”  16,449 328x63
+    82,461 55x21 Juniper
+    82,482 89.7x18 Chair · Declined
+text “Moss”  82,527.3 35.3x43
+    82,539.3 35.3x19 Moss
+button “Remove, Moss, Remove”, can't be pressed, under way  224.7,532 103.3x34
+    263.7,541 51.3x16.3 Remove
+text “Tally”  16,586 328x62
+    82,606.7 34.3x21 Tally
+heading “Room actions, ROOM ACTIONS”  22,676 110.7x18
+    22,676 110.7x18 ROOM ACTIONS
+button “Leave room”, can't be pressed, under way  16,702 328x52
+    152,717.7 84.3x21 Leave room

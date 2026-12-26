@@ -1,0 +1,10 @@
+heading “Approve with your screen lock”  22,68 316x60
+    22,68 316x60 in 2 lines Approve with your screen lock
+text “Some actions need your approval on a trusted device: a Fonso that uses one of your secrets, a new automation, a change of settings. This phone can be that device. Its approval key never leaves it.”  22,142 316x115
+    22,142 316x115 in 5 lines Some actions need your approval on a trusted device: a Fonso that uses one of your secrets, a new automation, a change of settings. This phone can be that device. Its approval key never leaves it.
+text “Set-up may not have finished. Try again.”  30,622 246x20
+    30,622 246x20 Set-up may not have finished. Try again.
+button “Set up approvals”  16,666 328x52
+    119.7,681.7 120.7x21 Set up approvals
+button “Later”  16,728 328x52
+    161.3,743.7 37.3x21 Later

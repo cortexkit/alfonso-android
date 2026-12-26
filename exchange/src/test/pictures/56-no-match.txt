@@ -1,0 +1,17 @@
+sheet “Send to”  0,64 360x756
+button “Cancel”  14,96 44x44
+button “Send”, Choose who gets it., can't be pressed  278,96 70x44
+    296,108 34x20 Send
+heading “Send to”  150.7,108 58.7x19.7
+    150.7,108 58.7x19.7 Send to
+text “1 photo”  16,152 328x62
+    82,172.7 54.7x21 1 photo
+field “Add a note, Photos can be shared to Fonsos. Rooms accept text only., ”  16,226 328x90
+    16,226 113.3x21 
+    30,238.7 76.7x23 Add a note
+    22,280 316x36 in 2 lines Photos can be shared to Fonsos. Rooms accept text only.
+field “Tally”  16,328 328x48
+    16,328 113.3x21 Tally
+button “Clear”  311,343 18x18
+text “Nothing matches “Tally”.”  24,386 141.3x18
+    24,386 141.3x18 Nothing matches “Tally”.

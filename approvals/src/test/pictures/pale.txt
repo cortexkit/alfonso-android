@@ -1,0 +1,34 @@
+heading “Juniper asks, On home-pc”  16,40.7 282x39
+    64,40.7 93x21 Juniper asks
+    83,61.7 70x18 On home-pc
+button “Close”  300,38 44x44
+heading “Send this email?”  30,104 140.7x25
+    30,104 140.7x25 Send this email?
+text “Juniper wants to send it from your account mila@example.com.”  30,134 300x40
+    30,134 300x40 in 2 lines Juniper wants to send it from your account mila@example.com.
+text “Expires in 9 min”  30,179 300x28
+    57,183 273x20 Expires in 9 min
+text “Subject, Times for the handout”  16,231 328x50
+    32,245.7 54x21 Subject
+    190.7,246.7 137.3x19 Times for the handout
+text “anna@harbour-print.example, To”  16,281 328x50
+    32,295.7 17.3x21 To
+    147.3,296.7 180.7x19 anna@harbour-print.example
+button “Send it once”  16,373.3 328x52
+    135.3,389 89.3x21 Send it once
+button “Always allow, Juniper may send email with Gmail to anna@harbour-print.example., On studio and home-pc, Verify it’s you to approve”, can't be pressed  16,435.3 328x121
+    134.7,446.3 93.7x21 Always allow
+    64,469.3 235x36 in 2 lines Juniper may send email with Gmail to anna@harbour-print.example.
+    114.3,507.3 134.3x18 On studio and home-pc
+    111,527.3 141x18 Verify it’s you to approve
+text “Update CortexKit on home-pc to approve this here.”  24,562.3 290.7x18
+    24,562.3 290.7x18 Update CortexKit on home-pc to approve this here.
+button “Always allow, Juniper may send email with Gmail to anyone at harbour-print.example., On studio and home-pc, Verify it’s you to approve”, can't be pressed  16,594.3 328x121
+    134.7,605.3 93.7x21 Always allow
+    64,628.3 235x36 in 2 lines Juniper may send email with Gmail to anyone at harbour-print.example.
+    114.3,666.3 134.3x18 On studio and home-pc
+    111,686.3 141x18 Verify it’s you to approve
+text “Update CortexKit on home-pc to approve this here.”  24,721.3 290.7x6.7
+    24,721.3 290.7x18 Update CortexKit on home-pc to approve this here.
+button “Don’t send”  16,728 328x52
+    142.3,743.7 75.7x21 Don’t send

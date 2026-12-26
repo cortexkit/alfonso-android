@@ -1,0 +1,4 @@
+button “Close”  15,41 48x48
+button “Save”  201,41 48x48
+button “Share”  256,41 48x48
+picture “harbour.jpg”  0,0 320x640

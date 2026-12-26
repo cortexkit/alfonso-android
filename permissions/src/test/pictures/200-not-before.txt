@@ -1,0 +1,5 @@
+sheet “This can be lifted from 2:20 PM. The device that didn’t allow it has a wrong clock.”  0,607 360x213
+heading “This can be lifted from 2:20 PM. The device that didn’t allow it has a wrong clock.”  22,633 316x75
+    22,633 316x75 in 3 lines This can be lifted from 2:20 PM. The device that didn’t allow it has a wrong clock.
+button “Done”  16,724 328x52
+    161.7,739.7 37x21 Done

@@ -1,0 +1,42 @@
+button “Back”  14,38 44x44
+button “Add”  302,38 44x44
+heading “Claude”  153.3,50 53.3x19.7
+    153.3,50 53.3x19.7 Claude
+text “Signed in as, mila@example.com”  16,92 328x50
+    32,106.7 87.3x21 Signed in as
+    204.3,107.7 123.7x19 mila@example.com
+button “Plan, Max 20x, found by the vault”  16,142 328x50
+    32,156.7 32x21 Plan
+    133,157.7 170x19 Max 20x, found by the vault
+button “Cost, Covered by a plan · Default”  16,192 328x50
+    32,206.7 33x21 Cost
+    138,207.7 165x19 Covered by a plan · Default
+text “/Users/mila/harbour-walk/printed-handouts/2026-12-23, Folder”  16,242 328x83
+    32,254 45x21 Folder
+    32,275 296x38 in 2 lines /Users/mila/harbour-walk/printed-handouts/2026-12-23
+text “It doesn’t change your plan with the provider.”  24,337 257.3x18
+    24,337 257.3x18 It doesn’t change your plan with the provider.
+heading “Mandatory, MANDATORY, 3”  22,391 101.3x18
+    22,391 88.7x18 MANDATORY
+    116.7,391 6.7x16 3
+button “How tools work”  240.7,369 97.3x48
+    240.7,391 97.3x20 How tools work
+box “Code search, Finds code by text, pattern or meaning., Direct”, on  16,417 328x81
+    64,429 90x21 Code search
+    64,450 190.3x36 in 2 lines Finds code by text, pattern or meaning.
+    266.3,448 36.7x19 Direct
+box “Browser, Opens pages, reads them and acts on them.”, off  16,498 328x63
+    64,510 60x21 Browser
+    64,531 254.7x18 Opens pages, reads them and acts on them.
+one of several “Service Connections”, chosen  16,561 328x50
+    64,575.7 148.7x21 Service Connections
+one of several “Browser and Computer Use”, not chosen  16,611 328x50
+    64,625.7 197.7x21 Browser and Computer Use
+box “Juniper”, on  16,661 328x62
+    82,681.7 55x21 Juniper
+button “Every 6 hours, Update CortexKit on studio”, can't be pressed  16,723 328x63
+    52,735 98.3x21 Every 6 hours
+    52,756 155.3x18 Update CortexKit on studio
+button “Runs on, Model Runner”  16,786 328x34
+    32,798 47.3x18 Runs on
+    32,816 101x21 Model Runner

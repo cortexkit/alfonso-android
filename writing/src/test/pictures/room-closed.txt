@@ -1,0 +1,2 @@
+text “You can’t post in this room.”, is said when it changes  40,758 168.3x20
+    40,758 168.3x20 You can’t post in this room.

@@ -1,0 +1,17 @@
+heading “Juniper asks, home-pc”  16,36 282x50.7
+    64,36 115.7x26.7 Juniper asks
+    83,62.7 66.3x24 home-pc
+button “Close”  300,39.3 44x44
+text “What should the first page of the handout show?”  30,106.7 300x138
+text “12m”  284.3,249.7 45.7x35.3
+    284.3,249.7 45.7x35.3 12m
+heading “Context, CONTEXT”  22,325 131.7x35.3
+    22,325 131.7x35.3 CONTEXT
+text “The page has room for one picture. Most visitors look only at this page.”  32,382.3 296x111
+heading “Your answer, YOUR ANSWER”  22,535.3 205.3x35.3
+    22,535.3 205.3x35.3 YOUR ANSWER
+one of several “The map with the upper path, Everybody finds the way without turning the page.”, chosen  16,578.7 328x175.7
+    30,590.7 300x76 in 2 lines The map with the upper path
+    30,667.7 300x74.7 in 2 lines Everybody finds the way without turning the page.
+one of several “The photo of the lighthouse, Nicer to look at, and the map moves to page 2.”, not chosen  16,763.3 328x56.7
+    30,775.3 300x76 in 2 lines The photo of the lighthouse

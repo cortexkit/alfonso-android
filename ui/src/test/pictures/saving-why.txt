@@ -1,0 +1,7 @@
+button “Back”  14,38 44x44
+text “Choose at least one calendar first.”  22,711 245x21
+    22,711 245x21 Choose at least one calendar first.
+button “Cancel”  16,738 81.7x44
+    34,750 45.7x20 Cancel
+button “Save”, can't be pressed  106.7,738 237.3x44
+    209,750 33x20 Save

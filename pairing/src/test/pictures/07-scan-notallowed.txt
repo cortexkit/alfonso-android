@@ -1,0 +1,10 @@
+heading “Add a computer”  22,68 172x30
+    22,68 172x30 Add a computer
+text “Alfonso isn’t allowed to use the camera. Allow it in Android’s settings, or paste the code instead.”  22,112 316x69
+    22,112 316x69 in 3 lines Alfonso isn’t allowed to use the camera. Allow it in Android’s settings, or paste the code instead.
+text “Alfonso uses the camera only to read the pairing code.”  24,197 312x36
+    24,197 312x36 in 2 lines Alfonso uses the camera only to read the pairing code.
+button “Open settings”  16,247 328x52
+    130,262.7 100x21 Open settings
+button “Paste the code instead”  16,309 328x52
+    97.7,324.7 164.7x21 Paste the code instead

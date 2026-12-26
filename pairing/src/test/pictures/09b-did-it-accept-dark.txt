@@ -1,0 +1,8 @@
+heading “Pairing with home-pc”  22,68 230.3x30
+    22,68 230.3x30 Pairing with home-pc
+text “home-pc says it accepted this phone. Did it accept the words you typed there?”  22,112 316x46
+    22,112 316x46 in 2 lines home-pc says it accepted this phone. Did it accept the words you typed there?
+button “Yes, it accepted them”  16,666 328x52
+    102.3,681.7 155.3x21 Yes, it accepted them
+button “No, it didn’t”  16,728 328x52
+    139.3,743.7 81.7x21 No, it didn’t

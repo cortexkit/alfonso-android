@@ -1,0 +1,2774 @@
+== made-up/waiting-and-reason-v1.json /reply/result
+Shown {
+    checked_at: 1700000000000,
+    is_catching_up: false,
+    cards: [
+        Card {
+            key: CardKey {
+                name: "map-api",
+                incarnation: "0123456789abcdef0123456789abcdef",
+                vault: "key-of-studio",
+            },
+            kind: Key,
+            used: Key {
+                to: [
+                    Destination {
+                        address: "[2001:db8::1]:8443",
+                        path: None,
+                        any_below: None,
+                    },
+                ],
+                place: Some(
+                    Bearer,
+                ),
+            },
+            broken: None,
+            only_on: None,
+            is_silent: false,
+            is_catching_up: false,
+            waiting: [
+                None,
+                None,
+            ],
+            here: [],
+            others: [],
+            unreadable: 0,
+            keeping: Keeping {
+                offers: KeepOn(
+                    At {
+                        key: "key-of-studio",
+                        name: "studio",
+                    },
+                ),
+                works: Ok(
+                    (),
+                ),
+                change: None,
+            },
+            delete: Offered,
+        },
+        Card {
+            key: CardKey {
+                name: "weather-api",
+                incarnation: "fedcba9876543210fedcba9876543210",
+                vault: "key-of-studio",
+            },
+            kind: Key,
+            used: Key {
+                to: [
+                    Destination {
+                        address: "api.example.com",
+                        path: None,
+                        any_below: None,
+                    },
+                ],
+                place: Some(
+                    Header(
+                        "X-Api-Key",
+                    ),
+                ),
+            },
+            broken: Some(
+                Because(
+                    "a_reason_of_tomorrow",
+                ),
+            ),
+            only_on: None,
+            is_silent: false,
+            is_catching_up: false,
+            waiting: [],
+            here: [],
+            others: [],
+            unreadable: 0,
+            keeping: Keeping {
+                offers: Nothing,
+                works: Err(
+                    NotOffered,
+                ),
+                change: None,
+            },
+            delete: Offered,
+        },
+    ],
+    ssh_keys: [],
+    elsewhere: [],
+    unreadable: 0,
+    is_empty: false,
+}
+
+== multi-host/secret-list-v2.json /cases/list-agent_api_key/expect
+Shown {
+    checked_at: 1700000000000,
+    is_catching_up: false,
+    cards: [
+        Card {
+            key: CardKey {
+                name: "key",
+                incarnation: "00000000000000000000000000000149",
+                vault: "key-of-studio",
+            },
+            kind: Key,
+            used: Key {
+                to: [
+                    Destination {
+                        address: "a.x.test",
+                        path: None,
+                        any_below: None,
+                    },
+                    Destination {
+                        address: "b.x.test",
+                        path: Some(
+                            "/v1",
+                        ),
+                        any_below: None,
+                    },
+                ],
+                place: Some(
+                    Header(
+                        "X-Api-Key",
+                    ),
+                ),
+            },
+            broken: None,
+            only_on: None,
+            is_silent: false,
+            is_catching_up: false,
+            waiting: [],
+            here: [],
+            others: [],
+            unreadable: 0,
+            keeping: Keeping {
+                offers: KeepOn(
+                    At {
+                        key: "key-of-studio",
+                        name: "studio",
+                    },
+                ),
+                works: Ok(
+                    (),
+                ),
+                change: None,
+            },
+            delete: Offered,
+        },
+    ],
+    ssh_keys: [],
+    elsewhere: [],
+    unreadable: 0,
+    is_empty: false,
+}
+
+== multi-host/secret-list-v2.json /cases/list-site_login/expect
+Shown {
+    checked_at: 1700000000000,
+    is_catching_up: false,
+    cards: [
+        Card {
+            key: CardKey {
+                name: "login",
+                incarnation: "00000000000000000000000000000149",
+                vault: "key-of-studio",
+            },
+            kind: Login,
+            used: Login(
+                [
+                    "https://x.test",
+                    "https://y.test:443",
+                ],
+            ),
+            broken: None,
+            only_on: None,
+            is_silent: false,
+            is_catching_up: false,
+            waiting: [],
+            here: [],
+            others: [],
+            unreadable: 0,
+            keeping: Keeping {
+                offers: KeepOn(
+                    At {
+                        key: "key-of-studio",
+                        name: "studio",
+                    },
+                ),
+                works: Ok(
+                    (),
+                ),
+                change: None,
+            },
+            delete: Offered,
+        },
+    ],
+    ssh_keys: [],
+    elsewhere: [],
+    unreadable: 0,
+    is_empty: false,
+}
+
+== phone-synced-change-v1.1/cases.json /cases/delete_granted/steps/-/reply/result
+Shown {
+    checked_at: 1700000000000,
+    is_catching_up: false,
+    cards: [
+        Card {
+            key: CardKey {
+                name: "team-key",
+                incarnation: "00000000000000000000000000000001",
+                vault: "key-of-studio",
+            },
+            kind: Key,
+            used: Key {
+                to: [
+                    Destination {
+                        address: "api.example.test",
+                        path: Some(
+                            "/v1",
+                        ),
+                        any_below: None,
+                    },
+                ],
+                place: Some(
+                    Bearer,
+                ),
+            },
+            broken: None,
+            only_on: None,
+            is_silent: false,
+            is_catching_up: false,
+            waiting: [],
+            here: [],
+            others: [],
+            unreadable: 0,
+            keeping: Keeping {
+                offers: KeepOn(
+                    At {
+                        key: "key-of-studio",
+                        name: "studio",
+                    },
+                ),
+                works: Ok(
+                    (),
+                ),
+                change: None,
+            },
+            delete: Offered,
+        },
+    ],
+    ssh_keys: [],
+    elsewhere: [],
+    unreadable: 0,
+    is_empty: false,
+}
+
+== phone-synced-change-v1.1/cases.json /cases/delete_granted/steps/-/reply/result
+Shown {
+    checked_at: 1700000000000,
+    is_catching_up: false,
+    cards: [],
+    ssh_keys: [],
+    elsewhere: [],
+    unreadable: 0,
+    is_empty: true,
+}
+
+== phone-synced-change-v1.1/cases.json /cases/delete_granted_identical_copies/steps/-/reply/result
+Shown {
+    checked_at: 1700000000000,
+    is_catching_up: false,
+    cards: [
+        Card {
+            key: CardKey {
+                name: "team-key",
+                incarnation: "00000000000000000000000000000003",
+                vault: "key-of-studio",
+            },
+            kind: Key,
+            used: Key {
+                to: [
+                    Destination {
+                        address: "api.example.test",
+                        path: Some(
+                            "/v1",
+                        ),
+                        any_below: None,
+                    },
+                ],
+                place: Some(
+                    Bearer,
+                ),
+            },
+            broken: None,
+            only_on: None,
+            is_silent: false,
+            is_catching_up: false,
+            waiting: [],
+            here: [],
+            others: [],
+            unreadable: 0,
+            keeping: Keeping {
+                offers: KeepOn(
+                    At {
+                        key: "key-of-studio",
+                        name: "studio",
+                    },
+                ),
+                works: Ok(
+                    (),
+                ),
+                change: None,
+            },
+            delete: Offered,
+        },
+    ],
+    ssh_keys: [],
+    elsewhere: [],
+    unreadable: 0,
+    is_empty: false,
+}
+
+== phone-synced-change-v1.1/cases.json /cases/delete_refused_stale_set/steps/-/reply/result
+Shown {
+    checked_at: 1700000000000,
+    is_catching_up: false,
+    cards: [
+        Card {
+            key: CardKey {
+                name: "team-key",
+                incarnation: "00000000000000000000000000000005",
+                vault: "key-of-studio",
+            },
+            kind: Key,
+            used: Key {
+                to: [
+                    Destination {
+                        address: "api.example.test",
+                        path: Some(
+                            "/v1",
+                        ),
+                        any_below: None,
+                    },
+                ],
+                place: Some(
+                    Bearer,
+                ),
+            },
+            broken: None,
+            only_on: None,
+            is_silent: false,
+            is_catching_up: false,
+            waiting: [],
+            here: [],
+            others: [],
+            unreadable: 0,
+            keeping: Keeping {
+                offers: KeepOn(
+                    At {
+                        key: "key-of-studio",
+                        name: "studio",
+                    },
+                ),
+                works: Ok(
+                    (),
+                ),
+                change: None,
+            },
+            delete: Offered,
+        },
+    ],
+    ssh_keys: [],
+    elsewhere: [],
+    unreadable: 0,
+    is_empty: false,
+}
+
+== phone-synced-change-v1.1/cases.json /cases/delete_refused_statement_outdated/steps/-/reply/result
+Shown {
+    checked_at: 1700000000000,
+    is_catching_up: false,
+    cards: [
+        Card {
+            key: CardKey {
+                name: "team-key",
+                incarnation: "00000000000000000000000000000009",
+                vault: "key-of-studio",
+            },
+            kind: Key,
+            used: Key {
+                to: [
+                    Destination {
+                        address: "api.example.test",
+                        path: Some(
+                            "/v1",
+                        ),
+                        any_below: None,
+                    },
+                ],
+                place: Some(
+                    Bearer,
+                ),
+            },
+            broken: None,
+            only_on: None,
+            is_silent: false,
+            is_catching_up: false,
+            waiting: [],
+            here: [],
+            others: [],
+            unreadable: 0,
+            keeping: Keeping {
+                offers: KeepOn(
+                    At {
+                        key: "key-of-studio",
+                        name: "studio",
+                    },
+                ),
+                works: Ok(
+                    (),
+                ),
+                change: None,
+            },
+            delete: Offered,
+        },
+    ],
+    ssh_keys: [],
+    elsewhere: [],
+    unreadable: 0,
+    is_empty: false,
+}
+
+== phone-synced-change-v1.1/cases.json /cases/delete_refused_two_versions/steps/-/reply/result
+Shown {
+    checked_at: 1700000000000,
+    is_catching_up: false,
+    cards: [
+        Card {
+            key: CardKey {
+                name: "team-key",
+                incarnation: "0000000000000000000000000000000d",
+                vault: "key-of-studio",
+            },
+            kind: Key,
+            used: Key {
+                to: [
+                    Destination {
+                        address: "api.example.test",
+                        path: Some(
+                            "/v1",
+                        ),
+                        any_below: None,
+                    },
+                ],
+                place: Some(
+                    Bearer,
+                ),
+            },
+            broken: None,
+            only_on: None,
+            is_silent: false,
+            is_catching_up: false,
+            waiting: [],
+            here: [],
+            others: [],
+            unreadable: 0,
+            keeping: Keeping {
+                offers: ChooseVersionFirst,
+                works: Err(
+                    ChooseVersionFirst,
+                ),
+                change: None,
+            },
+            delete: Offered,
+        },
+    ],
+    ssh_keys: [],
+    elsewhere: [],
+    unreadable: 0,
+    is_empty: false,
+}
+
+== secret-list-flow-v1.json /cases/api_key_flow_grant/reply/result
+Shown {
+    checked_at: 1700000000000,
+    is_catching_up: false,
+    cards: [
+        Card {
+            key: CardKey {
+                name: "key",
+                incarnation: "0123456789abcdef0123456789abcdef",
+                vault: "key-of-studio",
+            },
+            kind: Key,
+            used: Key {
+                to: [
+                    Destination {
+                        address: "x.test",
+                        path: None,
+                        any_below: None,
+                    },
+                ],
+                place: Some(
+                    Bearer,
+                ),
+            },
+            broken: None,
+            only_on: None,
+            is_silent: false,
+            is_catching_up: false,
+            waiting: [],
+            here: [
+                Row {
+                    key: RowKey {
+                        id: "01HF7YB0000000000000000001",
+                        digest: None,
+                        on: "fed-computer:22222222222222222222222222222222",
+                        vault: "key-of-studio",
+                    },
+                    holder: Automation {
+                        id: "daily-fetch",
+                        version: 7,
+                    },
+                    lasts: Version,
+                    ends_at: None,
+                    has_ended: false,
+                    used_at: None,
+                    methods: [
+                        "GET",
+                    ],
+                    program: None,
+                    state: Active,
+                    can_revoke: false,
+                },
+            ],
+            others: [],
+            unreadable: 0,
+            keeping: Keeping {
+                offers: KeepOn(
+                    At {
+                        key: "key-of-studio",
+                        name: "studio",
+                    },
+                ),
+                works: Ok(
+                    (),
+                ),
+                change: None,
+            },
+            delete: Offered,
+        },
+    ],
+    ssh_keys: [],
+    elsewhere: [],
+    unreadable: 0,
+    is_empty: false,
+}
+
+== secret-list-flow-v1.json /cases/api_key_flow_grant_used/reply/result
+Shown {
+    checked_at: 1700000000000,
+    is_catching_up: false,
+    cards: [
+        Card {
+            key: CardKey {
+                name: "key",
+                incarnation: "0123456789abcdef0123456789abcdef",
+                vault: "key-of-studio",
+            },
+            kind: Key,
+            used: Key {
+                to: [
+                    Destination {
+                        address: "x.test",
+                        path: None,
+                        any_below: None,
+                    },
+                ],
+                place: Some(
+                    Bearer,
+                ),
+            },
+            broken: None,
+            only_on: None,
+            is_silent: false,
+            is_catching_up: false,
+            waiting: [],
+            here: [
+                Row {
+                    key: RowKey {
+                        id: "01HF7YB0000000000000000001",
+                        digest: None,
+                        on: "fed-computer:22222222222222222222222222222222",
+                        vault: "key-of-studio",
+                    },
+                    holder: Automation {
+                        id: "daily-fetch",
+                        version: 7,
+                    },
+                    lasts: Version,
+                    ends_at: None,
+                    has_ended: false,
+                    used_at: Some(
+                        1700000003000,
+                    ),
+                    methods: [
+                        "GET",
+                    ],
+                    program: None,
+                    state: Active,
+                    can_revoke: false,
+                },
+            ],
+            others: [],
+            unreadable: 0,
+            keeping: Keeping {
+                offers: KeepOn(
+                    At {
+                        key: "key-of-studio",
+                        name: "studio",
+                    },
+                ),
+                works: Ok(
+                    (),
+                ),
+                change: None,
+            },
+            delete: Offered,
+        },
+    ],
+    ssh_keys: [],
+    elsewhere: [],
+    unreadable: 0,
+    is_empty: false,
+}
+
+== secret-list-flow-v1.json /cases/api_key_agent_and_flow/reply/result
+Shown {
+    checked_at: 1700000000000,
+    is_catching_up: false,
+    cards: [
+        Card {
+            key: CardKey {
+                name: "key",
+                incarnation: "0123456789abcdef0123456789abcdef",
+                vault: "key-of-studio",
+            },
+            kind: Key,
+            used: Key {
+                to: [
+                    Destination {
+                        address: "x.test",
+                        path: None,
+                        any_below: None,
+                    },
+                ],
+                place: Some(
+                    Bearer,
+                ),
+            },
+            broken: None,
+            only_on: None,
+            is_silent: false,
+            is_catching_up: false,
+            waiting: [],
+            here: [
+                Row {
+                    key: RowKey {
+                        id: "01HF7YB0000000000000000002",
+                        digest: None,
+                        on: "fed-computer:22222222222222222222222222222222",
+                        vault: "key-of-studio",
+                    },
+                    holder: Fonso {
+                        id: Some(
+                            "agent-A",
+                        ),
+                        workers: false,
+                    },
+                    lasts: UntilRevoked,
+                    ends_at: None,
+                    has_ended: false,
+                    used_at: None,
+                    methods: [],
+                    program: None,
+                    state: Active,
+                    can_revoke: true,
+                },
+                Row {
+                    key: RowKey {
+                        id: "01HF7YB0000000000000000001",
+                        digest: None,
+                        on: "fed-computer:22222222222222222222222222222222",
+                        vault: "key-of-studio",
+                    },
+                    holder: Automation {
+                        id: "daily-fetch",
+                        version: 7,
+                    },
+                    lasts: Version,
+                    ends_at: None,
+                    has_ended: false,
+                    used_at: None,
+                    methods: [
+                        "GET",
+                    ],
+                    program: None,
+                    state: Active,
+                    can_revoke: false,
+                },
+            ],
+            others: [],
+            unreadable: 0,
+            keeping: Keeping {
+                offers: KeepOn(
+                    At {
+                        key: "key-of-studio",
+                        name: "studio",
+                    },
+                ),
+                works: Ok(
+                    (),
+                ),
+                change: None,
+            },
+            delete: Offered,
+        },
+    ],
+    ssh_keys: [],
+    elsewhere: [],
+    unreadable: 0,
+    is_empty: false,
+}
+
+== secret-list-flow-v1.json /cases/site_login_flow_grant/reply/result
+Shown {
+    checked_at: 1700000000000,
+    is_catching_up: false,
+    cards: [
+        Card {
+            key: CardKey {
+                name: "login",
+                incarnation: "0123456789abcdef0123456789abcdef",
+                vault: "key-of-studio",
+            },
+            kind: Login,
+            used: Login(
+                [
+                    "https://x.test",
+                ],
+            ),
+            broken: None,
+            only_on: None,
+            is_silent: false,
+            is_catching_up: false,
+            waiting: [],
+            here: [
+                Row {
+                    key: RowKey {
+                        id: "01HF7YB0000000000000000001",
+                        digest: None,
+                        on: "fed-computer:22222222222222222222222222222222",
+                        vault: "key-of-studio",
+                    },
+                    holder: Automation {
+                        id: "daily-fetch",
+                        version: 7,
+                    },
+                    lasts: Version,
+                    ends_at: None,
+                    has_ended: false,
+                    used_at: None,
+                    methods: [],
+                    program: None,
+                    state: Active,
+                    can_revoke: false,
+                },
+            ],
+            others: [],
+            unreadable: 0,
+            keeping: Keeping {
+                offers: KeepOn(
+                    At {
+                        key: "key-of-studio",
+                        name: "studio",
+                    },
+                ),
+                works: Ok(
+                    (),
+                ),
+                change: None,
+            },
+            delete: Offered,
+        },
+    ],
+    ssh_keys: [],
+    elsewhere: [],
+    unreadable: 0,
+    is_empty: false,
+}
+
+== secret-local-use-vectors-v1.2/vectors.json /list/json
+Shown {
+    checked_at: 1700000000000,
+    is_catching_up: false,
+    cards: [
+        Card {
+            key: CardKey {
+                name: "sudo",
+                incarnation: "000000000000000000000000000000ab",
+                vault: "key-of-studio",
+            },
+            kind: Sudo,
+            used: Sudo(
+                [
+                    "admin",
+                    "root",
+                ],
+            ),
+            broken: None,
+            only_on: None,
+            is_silent: false,
+            is_catching_up: false,
+            waiting: [],
+            here: [
+                Row {
+                    key: RowKey {
+                        id: "01HF7YAT000000000000000200",
+                        digest: None,
+                        on: "fed-computer:22222222222222222222222222222222",
+                        vault: "key-of-studio",
+                    },
+                    holder: Fonso {
+                        id: Some(
+                            "agent-A",
+                        ),
+                        workers: false,
+                    },
+                    lasts: Once,
+                    ends_at: Some(
+                        1700000600000,
+                    ),
+                    has_ended: false,
+                    used_at: None,
+                    methods: [],
+                    program: Some(
+                        Sudo {
+                            user: "root",
+                        },
+                    ),
+                    state: Active,
+                    can_revoke: true,
+                },
+                Row {
+                    key: RowKey {
+                        id: "01HF7YAT000000000000000201",
+                        digest: None,
+                        on: "fed-computer:22222222222222222222222222222222",
+                        vault: "key-of-studio",
+                    },
+                    holder: Fonso {
+                        id: None,
+                        workers: false,
+                    },
+                    lasts: Once,
+                    ends_at: Some(
+                        1700000600000,
+                    ),
+                    has_ended: false,
+                    used_at: None,
+                    methods: [],
+                    program: Some(
+                        Sudo {
+                            user: "root",
+                        },
+                    ),
+                    state: Active,
+                    can_revoke: true,
+                },
+            ],
+            others: [],
+            unreadable: 0,
+            keeping: Keeping {
+                offers: Nothing,
+                works: Err(
+                    NotOffered,
+                ),
+                change: None,
+            },
+            delete: Offered,
+        },
+    ],
+    ssh_keys: [
+        SshKey {
+            id: "signing:local-use-vector",
+            fingerprint: "SHA256:ACp7het+5at0PuMIyNhhqe8OXAJ9oehORSHEyzwQYcg",
+            rows: [
+                Row {
+                    key: RowKey {
+                        id: "01HF7YAT000000000000000202",
+                        digest: None,
+                        on: "fed-computer:22222222222222222222222222222222",
+                        vault: "key-of-studio",
+                    },
+                    holder: Fonso {
+                        id: None,
+                        workers: false,
+                    },
+                    lasts: Hour,
+                    ends_at: Some(
+                        1700003600000,
+                    ),
+                    has_ended: false,
+                    used_at: None,
+                    methods: [],
+                    program: Some(
+                        Ssh {
+                            user: "alice",
+                            address: "127.0.0.1",
+                        },
+                    ),
+                    state: Active,
+                    can_revoke: true,
+                },
+                Row {
+                    key: RowKey {
+                        id: "01HF7YAT000000000000000203",
+                        digest: None,
+                        on: "fed-computer:22222222222222222222222222222222",
+                        vault: "key-of-studio",
+                    },
+                    holder: Fonso {
+                        id: Some(
+                            "agent-A",
+                        ),
+                        workers: false,
+                    },
+                    lasts: Day,
+                    ends_at: Some(
+                        1700086400000,
+                    ),
+                    has_ended: false,
+                    used_at: None,
+                    methods: [],
+                    program: Some(
+                        Ssh {
+                            user: "alice",
+                            address: "127.0.0.1",
+                        },
+                    ),
+                    state: Active,
+                    can_revoke: true,
+                },
+            ],
+            unreadable: 0,
+        },
+    ],
+    elsewhere: [],
+    unreadable: 0,
+    is_empty: false,
+}
+
+== secret-rule-port-vault-v1/list.json /every-form/reply
+Shown {
+    checked_at: 1700000000000,
+    is_catching_up: false,
+    cards: [
+        Card {
+            key: CardKey {
+                name: "ipv4",
+                incarnation: "00000000000000000000000000000002",
+                vault: "key-of-studio",
+            },
+            kind: Key,
+            used: Key {
+                to: [
+                    Destination {
+                        address: "192.0.2.10",
+                        path: None,
+                        any_below: None,
+                    },
+                ],
+                place: Some(
+                    Header(
+                        "x-api-key",
+                    ),
+                ),
+            },
+            broken: None,
+            only_on: None,
+            is_silent: false,
+            is_catching_up: false,
+            waiting: [],
+            here: [],
+            others: [],
+            unreadable: 0,
+            keeping: Keeping {
+                offers: KeepOn(
+                    At {
+                        key: "key-of-studio",
+                        name: "studio",
+                    },
+                ),
+                works: Ok(
+                    (),
+                ),
+                change: None,
+            },
+            delete: Offered,
+        },
+        Card {
+            key: CardKey {
+                name: "ipv6-and-port",
+                incarnation: "00000000000000000000000000000003",
+                vault: "key-of-studio",
+            },
+            kind: Key,
+            used: Key {
+                to: [
+                    Destination {
+                        address: "[2001:db8::1]:8443",
+                        path: Some(
+                            "/v1",
+                        ),
+                        any_below: None,
+                    },
+                ],
+                place: Some(
+                    Header(
+                        "x-api-key",
+                    ),
+                ),
+            },
+            broken: None,
+            only_on: None,
+            is_silent: false,
+            is_catching_up: false,
+            waiting: [],
+            here: [],
+            others: [],
+            unreadable: 0,
+            keeping: Keeping {
+                offers: KeepOn(
+                    At {
+                        key: "key-of-studio",
+                        name: "studio",
+                    },
+                ),
+                works: Ok(
+                    (),
+                ),
+                change: None,
+            },
+            delete: Offered,
+        },
+        Card {
+            key: CardKey {
+                name: "mixed",
+                incarnation: "00000000000000000000000000000004",
+                vault: "key-of-studio",
+            },
+            kind: Key,
+            used: Key {
+                to: [
+                    Destination {
+                        address: "192.0.2.10",
+                        path: None,
+                        any_below: None,
+                    },
+                    Destination {
+                        address: "[2001:db8::1]:8443",
+                        path: Some(
+                            "/v1",
+                        ),
+                        any_below: None,
+                    },
+                    Destination {
+                        address: "api.example",
+                        path: Some(
+                            "/v1",
+                        ),
+                        any_below: None,
+                    },
+                    Destination {
+                        address: "nas.home.example:80",
+                        path: None,
+                        any_below: None,
+                    },
+                    Destination {
+                        address: "nas.home.example",
+                        path: None,
+                        any_below: None,
+                    },
+                    Destination {
+                        address: "nas.home.example:8443",
+                        path: None,
+                        any_below: None,
+                    },
+                ],
+                place: Some(
+                    Header(
+                        "x-api-key",
+                    ),
+                ),
+            },
+            broken: None,
+            only_on: None,
+            is_silent: false,
+            is_catching_up: false,
+            waiting: [],
+            here: [],
+            others: [],
+            unreadable: 0,
+            keeping: Keeping {
+                offers: KeepOn(
+                    At {
+                        key: "key-of-studio",
+                        name: "studio",
+                    },
+                ),
+                works: Ok(
+                    (),
+                ),
+                change: None,
+            },
+            delete: Offered,
+        },
+        Card {
+            key: CardKey {
+                name: "name-and-port",
+                incarnation: "00000000000000000000000000000001",
+                vault: "key-of-studio",
+            },
+            kind: Key,
+            used: Key {
+                to: [
+                    Destination {
+                        address: "nas.home.example:8443",
+                        path: None,
+                        any_below: None,
+                    },
+                ],
+                place: Some(
+                    Header(
+                        "x-api-key",
+                    ),
+                ),
+            },
+            broken: None,
+            only_on: None,
+            is_silent: false,
+            is_catching_up: false,
+            waiting: [],
+            here: [],
+            others: [],
+            unreadable: 0,
+            keeping: Keeping {
+                offers: KeepOn(
+                    At {
+                        key: "key-of-studio",
+                        name: "studio",
+                    },
+                ),
+                works: Ok(
+                    (),
+                ),
+                change: None,
+            },
+            delete: Offered,
+        },
+    ],
+    ssh_keys: [],
+    elsewhere: [],
+    unreadable: 0,
+    is_empty: false,
+}
+
+== secret-rule-port-vault-v1/list.json /a-port-would-be-refused-now/reply
+Shown {
+    checked_at: 1700000000000,
+    is_catching_up: false,
+    cards: [],
+    ssh_keys: [],
+    elsewhere: [],
+    unreadable: 0,
+    is_empty: true,
+}
+
+== secret-rule-port-vault-v1/list.json /not-on-another-computer-yet/reply
+Shown {
+    checked_at: 1700000000000,
+    is_catching_up: false,
+    cards: [
+        Card {
+            key: CardKey {
+                name: "name-and-port",
+                incarnation: "00000000000000000000000000000001",
+                vault: "key-of-studio",
+            },
+            kind: Key,
+            used: Key {
+                to: [
+                    Destination {
+                        address: "nas.home.example:8443",
+                        path: None,
+                        any_below: None,
+                    },
+                ],
+                place: Some(
+                    Header(
+                        "x-api-key",
+                    ),
+                ),
+            },
+            broken: None,
+            only_on: None,
+            is_silent: false,
+            is_catching_up: false,
+            waiting: [
+                None,
+            ],
+            here: [],
+            others: [],
+            unreadable: 0,
+            keeping: Keeping {
+                offers: KeepOn(
+                    At {
+                        key: "key-of-studio",
+                        name: "studio",
+                    },
+                ),
+                works: Ok(
+                    (),
+                ),
+                change: None,
+            },
+            delete: Offered,
+        },
+    ],
+    ssh_keys: [],
+    elsewhere: [],
+    unreadable: 0,
+    is_empty: false,
+}
+
+== secret-rule-port-vault-v1/list.json /an-address-refused-now/reply
+Shown {
+    checked_at: 1700000000000,
+    is_catching_up: false,
+    cards: [
+        Card {
+            key: CardKey {
+                name: "ipv4",
+                incarnation: "00000000000000000000000000000002",
+                vault: "key-of-studio",
+            },
+            kind: Key,
+            used: Key {
+                to: [
+                    Destination {
+                        address: "127.1",
+                        path: None,
+                        any_below: None,
+                    },
+                ],
+                place: Some(
+                    Header(
+                        "x-api-key",
+                    ),
+                ),
+            },
+            broken: Some(
+                AddressRefused,
+            ),
+            only_on: None,
+            is_silent: false,
+            is_catching_up: false,
+            waiting: [],
+            here: [],
+            others: [],
+            unreadable: 0,
+            keeping: Keeping {
+                offers: Nothing,
+                works: Err(
+                    NotOffered,
+                ),
+                change: None,
+            },
+            delete: Offered,
+        },
+    ],
+    ssh_keys: [],
+    elsewhere: [],
+    unreadable: 0,
+    is_empty: false,
+}
+
+== secrets-page-fleet-v1.2/cases.json /catch_up_incomplete/desktop/reply/result
+Shown {
+    checked_at: 1700000000000,
+    is_catching_up: true,
+    cards: [
+        Card {
+            key: CardKey {
+                name: "deploy-key",
+                incarnation: "0123456789abcdef0123456789abcdef",
+                vault: "key-of-studio",
+            },
+            kind: Key,
+            used: Key {
+                to: [
+                    Destination {
+                        address: "api.example.test",
+                        path: Some(
+                            "/v1",
+                        ),
+                        any_below: None,
+                    },
+                ],
+                place: Some(
+                    Bearer,
+                ),
+            },
+            broken: None,
+            only_on: None,
+            is_silent: false,
+            is_catching_up: true,
+            waiting: [],
+            here: [],
+            others: [],
+            unreadable: 0,
+            keeping: Keeping {
+                offers: KeepOn(
+                    At {
+                        key: "key-of-studio",
+                        name: "studio",
+                    },
+                ),
+                works: Ok(
+                    (),
+                ),
+                change: None,
+            },
+            delete: Offered,
+        },
+    ],
+    ssh_keys: [],
+    elsewhere: [],
+    unreadable: 0,
+    is_empty: false,
+}
+
+== secrets-page-fleet-v1.2/cases.json /copy_live/desktop/reply/result
+Shown {
+    checked_at: 1700000000000,
+    is_catching_up: false,
+    cards: [
+        Card {
+            key: CardKey {
+                name: "deploy-key",
+                incarnation: "0123456789abcdef0123456789abcdef",
+                vault: "key-of-studio",
+            },
+            kind: Key,
+            used: Key {
+                to: [
+                    Destination {
+                        address: "api.example.test",
+                        path: Some(
+                            "/v1",
+                        ),
+                        any_below: None,
+                    },
+                ],
+                place: Some(
+                    Bearer,
+                ),
+            },
+            broken: None,
+            only_on: None,
+            is_silent: false,
+            is_catching_up: false,
+            waiting: [],
+            here: [],
+            others: [
+                OnOther {
+                    computer: None,
+                    may_differ: false,
+                    rows: [
+                        Row {
+                            key: RowKey {
+                                id: "0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a",
+                                digest: Some(
+                                    "94ce3f14a3cb369ac8389ab898f44026fe4c59e6b81f37d3121dddeb94b23907",
+                                ),
+                                on: "fed-computer:2222bbbb2222bbbb2222bbbb2222bbbb",
+                                vault: "key-of-studio",
+                            },
+                            holder: Fonso {
+                                id: Some(
+                                    "agent_build",
+                                ),
+                                workers: false,
+                            },
+                            lasts: UntilRevoked,
+                            ends_at: None,
+                            has_ended: false,
+                            used_at: None,
+                            methods: [],
+                            program: None,
+                            state: Active,
+                            can_revoke: true,
+                        },
+                    ],
+                    unreadable: 0,
+                },
+            ],
+            unreadable: 0,
+            keeping: Keeping {
+                offers: KeepOn(
+                    At {
+                        key: "key-of-studio",
+                        name: "studio",
+                    },
+                ),
+                works: Ok(
+                    (),
+                ),
+                change: None,
+            },
+            delete: Offered,
+        },
+    ],
+    ssh_keys: [],
+    elsewhere: [],
+    unreadable: 0,
+    is_empty: false,
+}
+
+== secrets-page-fleet-v1.2/cases.json /copy_removal_pending/desktop/reply/result
+Shown {
+    checked_at: 1700000000000,
+    is_catching_up: false,
+    cards: [
+        Card {
+            key: CardKey {
+                name: "deploy-key",
+                incarnation: "0123456789abcdef0123456789abcdef",
+                vault: "key-of-studio",
+            },
+            kind: Key,
+            used: Key {
+                to: [
+                    Destination {
+                        address: "api.example.test",
+                        path: Some(
+                            "/v1",
+                        ),
+                        any_below: None,
+                    },
+                ],
+                place: Some(
+                    Bearer,
+                ),
+            },
+            broken: None,
+            only_on: None,
+            is_silent: false,
+            is_catching_up: false,
+            waiting: [],
+            here: [],
+            others: [
+                OnOther {
+                    computer: None,
+                    may_differ: true,
+                    rows: [
+                        Row {
+                            key: RowKey {
+                                id: "0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c",
+                                digest: Some(
+                                    "929e35301b9ae0c3ca029b41293db105873857a4dee28492f9460565d14bedc1",
+                                ),
+                                on: "fed-computer:2222bbbb2222bbbb2222bbbb2222bbbb",
+                                vault: "key-of-studio",
+                            },
+                            holder: Fonso {
+                                id: Some(
+                                    "agent_build",
+                                ),
+                                workers: false,
+                            },
+                            lasts: UntilRevoked,
+                            ends_at: None,
+                            has_ended: false,
+                            used_at: None,
+                            methods: [],
+                            program: None,
+                            state: Removing,
+                            can_revoke: false,
+                        },
+                    ],
+                    unreadable: 0,
+                },
+            ],
+            unreadable: 0,
+            keeping: Keeping {
+                offers: KeepOn(
+                    At {
+                        key: "key-of-studio",
+                        name: "studio",
+                    },
+                ),
+                works: Ok(
+                    (),
+                ),
+                change: None,
+            },
+            delete: Offered,
+        },
+    ],
+    ssh_keys: [],
+    elsewhere: [],
+    unreadable: 0,
+    is_empty: false,
+}
+
+== secrets-page-fleet-v1.2/cases.json /copy_removed/desktop/reply/result
+Shown {
+    checked_at: 1700000000000,
+    is_catching_up: false,
+    cards: [
+        Card {
+            key: CardKey {
+                name: "deploy-key",
+                incarnation: "0123456789abcdef0123456789abcdef",
+                vault: "key-of-studio",
+            },
+            kind: Key,
+            used: Key {
+                to: [
+                    Destination {
+                        address: "api.example.test",
+                        path: Some(
+                            "/v1",
+                        ),
+                        any_below: None,
+                    },
+                ],
+                place: Some(
+                    Bearer,
+                ),
+            },
+            broken: None,
+            only_on: None,
+            is_silent: false,
+            is_catching_up: false,
+            waiting: [],
+            here: [],
+            others: [
+                OnOther {
+                    computer: None,
+                    may_differ: true,
+                    rows: [
+                        Row {
+                            key: RowKey {
+                                id: "0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c",
+                                digest: Some(
+                                    "929e35301b9ae0c3ca029b41293db105873857a4dee28492f9460565d14bedc1",
+                                ),
+                                on: "fed-computer:2222bbbb2222bbbb2222bbbb2222bbbb",
+                                vault: "key-of-studio",
+                            },
+                            holder: Fonso {
+                                id: Some(
+                                    "agent_build",
+                                ),
+                                workers: false,
+                            },
+                            lasts: UntilRevoked,
+                            ends_at: None,
+                            has_ended: false,
+                            used_at: None,
+                            methods: [],
+                            program: None,
+                            state: Removed,
+                            can_revoke: false,
+                        },
+                    ],
+                    unreadable: 0,
+                },
+            ],
+            unreadable: 0,
+            keeping: Keeping {
+                offers: KeepOn(
+                    At {
+                        key: "key-of-studio",
+                        name: "studio",
+                    },
+                ),
+                works: Ok(
+                    (),
+                ),
+                change: None,
+            },
+            delete: Offered,
+        },
+    ],
+    ssh_keys: [],
+    elsewhere: [],
+    unreadable: 0,
+    is_empty: false,
+}
+
+== secrets-page-fleet-v1.2/cases.json /copy_secret_missing_here/desktop/reply/result
+Shown {
+    checked_at: 1700000000000,
+    is_catching_up: false,
+    cards: [
+        Card {
+            key: CardKey {
+                name: "deploy-key",
+                incarnation: "0123456789abcdef0123456789abcdef",
+                vault: "key-of-studio",
+            },
+            kind: Key,
+            used: Key {
+                to: [
+                    Destination {
+                        address: "api.example.test",
+                        path: Some(
+                            "/v1",
+                        ),
+                        any_below: None,
+                    },
+                ],
+                place: Some(
+                    Bearer,
+                ),
+            },
+            broken: None,
+            only_on: None,
+            is_silent: false,
+            is_catching_up: false,
+            waiting: [],
+            here: [],
+            others: [
+                OnOther {
+                    computer: None,
+                    may_differ: true,
+                    rows: [
+                        Row {
+                            key: RowKey {
+                                id: "0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f",
+                                digest: Some(
+                                    "b15661264457e2da61be9d90fa86e9607f8196905a17cded610187963ca06a29",
+                                ),
+                                on: "fed-computer:2222bbbb2222bbbb2222bbbb2222bbbb",
+                                vault: "key-of-studio",
+                            },
+                            holder: Fonso {
+                                id: Some(
+                                    "agent_build",
+                                ),
+                                workers: false,
+                            },
+                            lasts: UntilRevoked,
+                            ends_at: None,
+                            has_ended: false,
+                            used_at: None,
+                            methods: [],
+                            program: None,
+                            state: NotConfirmed,
+                            can_revoke: true,
+                        },
+                    ],
+                    unreadable: 0,
+                },
+            ],
+            unreadable: 0,
+            keeping: Keeping {
+                offers: KeepOn(
+                    At {
+                        key: "key-of-studio",
+                        name: "studio",
+                    },
+                ),
+                works: Ok(
+                    (),
+                ),
+                change: None,
+            },
+            delete: Offered,
+        },
+    ],
+    ssh_keys: [],
+    elsewhere: [
+        Elsewhere {
+            name: "studio-only-key",
+            others: [
+                OnOther {
+                    computer: None,
+                    may_differ: true,
+                    rows: [
+                        Row {
+                            key: RowKey {
+                                id: "0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e",
+                                digest: Some(
+                                    "354b730a3b4e66b6c677887e1a79f74061fe94a851a6532cc2560989f789cf21",
+                                ),
+                                on: "fed-computer:3333cccc3333cccc3333cccc3333cccc",
+                                vault: "key-of-studio",
+                            },
+                            holder: Fonso {
+                                id: Some(
+                                    "agent_build",
+                                ),
+                                workers: false,
+                            },
+                            lasts: UntilRevoked,
+                            ends_at: None,
+                            has_ended: false,
+                            used_at: None,
+                            methods: [],
+                            program: None,
+                            state: NotConfirmed,
+                            can_revoke: true,
+                        },
+                    ],
+                    unreadable: 0,
+                },
+            ],
+        },
+    ],
+    unreadable: 0,
+    is_empty: false,
+}
+
+== secrets-page-fleet-v1.2/cases.json /copy_unconfirmed/desktop/reply/result
+Shown {
+    checked_at: 1700000000000,
+    is_catching_up: false,
+    cards: [
+        Card {
+            key: CardKey {
+                name: "deploy-key",
+                incarnation: "0123456789abcdef0123456789abcdef",
+                vault: "key-of-studio",
+            },
+            kind: Key,
+            used: Key {
+                to: [
+                    Destination {
+                        address: "api.example.test",
+                        path: Some(
+                            "/v1",
+                        ),
+                        any_below: None,
+                    },
+                ],
+                place: Some(
+                    Bearer,
+                ),
+            },
+            broken: None,
+            only_on: None,
+            is_silent: false,
+            is_catching_up: false,
+            waiting: [],
+            here: [],
+            others: [
+                OnOther {
+                    computer: None,
+                    may_differ: true,
+                    rows: [
+                        Row {
+                            key: RowKey {
+                                id: "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+                                digest: Some(
+                                    "f47f86d520769728ac018205cef05f1f40a096dcd9c58aaf8165db79e1145e92",
+                                ),
+                                on: "fed-computer:2222bbbb2222bbbb2222bbbb2222bbbb",
+                                vault: "key-of-studio",
+                            },
+                            holder: Fonso {
+                                id: Some(
+                                    "agent_build",
+                                ),
+                                workers: false,
+                            },
+                            lasts: UntilRevoked,
+                            ends_at: None,
+                            has_ended: false,
+                            used_at: None,
+                            methods: [],
+                            program: None,
+                            state: NotConfirmed,
+                            can_revoke: true,
+                        },
+                    ],
+                    unreadable: 0,
+                },
+            ],
+            unreadable: 0,
+            keeping: Keeping {
+                offers: KeepOn(
+                    At {
+                        key: "key-of-studio",
+                        name: "studio",
+                    },
+                ),
+                works: Ok(
+                    (),
+                ),
+                change: None,
+            },
+            delete: Offered,
+        },
+    ],
+    ssh_keys: [],
+    elsewhere: [],
+    unreadable: 0,
+    is_empty: false,
+}
+
+== secrets-page-fleet-v1.2/cases.json /fleet_own_grants/desktop/reply/result
+Shown {
+    checked_at: 1700000000000,
+    is_catching_up: false,
+    cards: [
+        Card {
+            key: CardKey {
+                name: "deploy-key",
+                incarnation: "0123456789abcdef0123456789abcdef",
+                vault: "key-of-studio",
+            },
+            kind: Key,
+            used: Key {
+                to: [
+                    Destination {
+                        address: "api.example.test",
+                        path: Some(
+                            "/v1",
+                        ),
+                        any_below: None,
+                    },
+                ],
+                place: Some(
+                    Bearer,
+                ),
+            },
+            broken: None,
+            only_on: None,
+            is_silent: false,
+            is_catching_up: false,
+            waiting: [],
+            here: [
+                Row {
+                    key: RowKey {
+                        id: "01010101010101010101010101010101",
+                        digest: Some(
+                            "0aaca0a882bd40109c1a7c5be4a7b9ebd0b692f16839795dc7bd49e6a31e6b90",
+                        ),
+                        on: "fed-computer:22222222222222222222222222222222",
+                        vault: "key-of-studio",
+                    },
+                    holder: Fonso {
+                        id: Some(
+                            "agent_head",
+                        ),
+                        workers: false,
+                    },
+                    lasts: UntilRevoked,
+                    ends_at: None,
+                    has_ended: false,
+                    used_at: None,
+                    methods: [],
+                    program: None,
+                    state: Active,
+                    can_revoke: true,
+                },
+                Row {
+                    key: RowKey {
+                        id: "01JFWD00000000000000001NCE",
+                        digest: None,
+                        on: "fed-computer:22222222222222222222222222222222",
+                        vault: "key-of-studio",
+                    },
+                    holder: Fonso {
+                        id: Some(
+                            "agent_head",
+                        ),
+                        workers: false,
+                    },
+                    lasts: Once,
+                    ends_at: Some(
+                        1766000300000,
+                    ),
+                    has_ended: false,
+                    used_at: None,
+                    methods: [],
+                    program: None,
+                    state: Active,
+                    can_revoke: true,
+                },
+                Row {
+                    key: RowKey {
+                        id: "01JFWD0000000000000000SESS",
+                        digest: None,
+                        on: "fed-computer:22222222222222222222222222222222",
+                        vault: "key-of-studio",
+                    },
+                    holder: Fonso {
+                        id: Some(
+                            "agent_head",
+                        ),
+                        workers: false,
+                    },
+                    lasts: Day,
+                    ends_at: Some(
+                        1766003600000,
+                    ),
+                    has_ended: false,
+                    used_at: Some(
+                        1765999970000,
+                    ),
+                    methods: [],
+                    program: None,
+                    state: Active,
+                    can_revoke: true,
+                },
+                Row {
+                    key: RowKey {
+                        id: "02020202020202020202020202020202",
+                        digest: Some(
+                            "21e029c6a0975ff996068d39207e40013668b02fbc348b0899286efba0d5e8ca",
+                        ),
+                        on: "fed-computer:22222222222222222222222222222222",
+                        vault: "key-of-studio",
+                    },
+                    holder: Fonso {
+                        id: Some(
+                            "agent_lead",
+                        ),
+                        workers: true,
+                    },
+                    lasts: UntilRevoked,
+                    ends_at: None,
+                    has_ended: false,
+                    used_at: None,
+                    methods: [],
+                    program: None,
+                    state: Active,
+                    can_revoke: true,
+                },
+                Row {
+                    key: RowKey {
+                        id: "03030303030303030303030303030303",
+                        digest: Some(
+                            "41b1916c4ae634f2e84707adbabf5c4f1774799948f48d6ef3159b9ef80a6747",
+                        ),
+                        on: "fed-computer:22222222222222222222222222222222",
+                        vault: "key-of-studio",
+                    },
+                    holder: Fonso {
+                        id: Some(
+                            "agent_quick",
+                        ),
+                        workers: false,
+                    },
+                    lasts: Hour,
+                    ends_at: Some(
+                        1766001800000,
+                    ),
+                    has_ended: false,
+                    used_at: None,
+                    methods: [],
+                    program: None,
+                    state: Active,
+                    can_revoke: true,
+                },
+                Row {
+                    key: RowKey {
+                        id: "04040404040404040404040404040404",
+                        digest: Some(
+                            "0065253dae6feef779612ac2488fc2de7f494d4ba2b3433f7b01dc1dd57123e6",
+                        ),
+                        on: "fed-computer:22222222222222222222222222222222",
+                        vault: "key-of-studio",
+                    },
+                    holder: Automation {
+                        id: "nightly-deploy",
+                        version: 3,
+                    },
+                    lasts: Version,
+                    ends_at: None,
+                    has_ended: false,
+                    used_at: Some(
+                        1765999880000,
+                    ),
+                    methods: [
+                        "GET",
+                        "POST",
+                    ],
+                    program: None,
+                    state: Active,
+                    can_revoke: false,
+                },
+            ],
+            others: [],
+            unreadable: 0,
+            keeping: Keeping {
+                offers: KeepOn(
+                    At {
+                        key: "key-of-studio",
+                        name: "studio",
+                    },
+                ),
+                works: Ok(
+                    (),
+                ),
+                change: None,
+            },
+            delete: Offered,
+        },
+        Card {
+            key: CardKey {
+                name: "root-sudo",
+                incarnation: "00112233445566778899aabbccddeeff",
+                vault: "key-of-studio",
+            },
+            kind: Sudo,
+            used: Sudo(
+                [
+                    "root",
+                ],
+            ),
+            broken: None,
+            only_on: None,
+            is_silent: false,
+            is_catching_up: false,
+            waiting: [],
+            here: [
+                Row {
+                    key: RowKey {
+                        id: "01JFWD0000000000000000R00T",
+                        digest: None,
+                        on: "fed-computer:22222222222222222222222222222222",
+                        vault: "key-of-studio",
+                    },
+                    holder: Fonso {
+                        id: Some(
+                            "agent_head",
+                        ),
+                        workers: false,
+                    },
+                    lasts: Once,
+                    ends_at: Some(
+                        1766000300000,
+                    ),
+                    has_ended: false,
+                    used_at: None,
+                    methods: [],
+                    program: Some(
+                        Sudo {
+                            user: "root",
+                        },
+                    ),
+                    state: Active,
+                    can_revoke: true,
+                },
+            ],
+            others: [],
+            unreadable: 0,
+            keeping: Keeping {
+                offers: Nothing,
+                works: Err(
+                    NotOffered,
+                ),
+                change: None,
+            },
+            delete: Offered,
+        },
+    ],
+    ssh_keys: [
+        SshKey {
+            id: "signing:deploy-ssh",
+            fingerprint: "SHA256:ACp7het+5at0PuMIyNhhqe8OXAJ9oehORSHEyzwQYcg",
+            rows: [
+                Row {
+                    key: RowKey {
+                        id: "01JFWD00000000000000000SSH",
+                        digest: None,
+                        on: "fed-computer:22222222222222222222222222222222",
+                        vault: "key-of-studio",
+                    },
+                    holder: Fonso {
+                        id: Some(
+                            "agent_head",
+                        ),
+                        workers: false,
+                    },
+                    lasts: Day,
+                    ends_at: Some(
+                        1766086400000,
+                    ),
+                    has_ended: false,
+                    used_at: None,
+                    methods: [],
+                    program: Some(
+                        Ssh {
+                            user: "alice",
+                            address: "127.0.0.1",
+                        },
+                    ),
+                    state: Active,
+                    can_revoke: true,
+                },
+            ],
+            unreadable: 0,
+        },
+    ],
+    elsewhere: [],
+    unreadable: 0,
+    is_empty: false,
+}
+
+== secrets-page-fleet-v1.2/cases.json /forwarded/desktop/reply/result
+Shown {
+    checked_at: 1700000000000,
+    is_catching_up: false,
+    cards: [
+        Card {
+            key: CardKey {
+                name: "deploy-key",
+                incarnation: "0123456789abcdef0123456789abcdef",
+                vault: "key-of-studio",
+            },
+            kind: Key,
+            used: Key {
+                to: [
+                    Destination {
+                        address: "api.example.test",
+                        path: Some(
+                            "/v1",
+                        ),
+                        any_below: None,
+                    },
+                ],
+                place: Some(
+                    Bearer,
+                ),
+            },
+            broken: None,
+            only_on: None,
+            is_silent: false,
+            is_catching_up: false,
+            waiting: [],
+            here: [
+                Row {
+                    key: RowKey {
+                        id: "01JFWD0000000000000000GRNT",
+                        digest: None,
+                        on: "fed-computer:22222222222222222222222222222222",
+                        vault: "key-of-studio",
+                    },
+                    holder: Fonso {
+                        id: Some(
+                            "agent_build",
+                        ),
+                        workers: false,
+                    },
+                    lasts: UntilRevoked,
+                    ends_at: None,
+                    has_ended: false,
+                    used_at: None,
+                    methods: [],
+                    program: None,
+                    state: Active,
+                    can_revoke: true,
+                },
+            ],
+            others: [],
+            unreadable: 0,
+            keeping: Keeping {
+                offers: KeepOn(
+                    At {
+                        key: "key-of-studio",
+                        name: "studio",
+                    },
+                ),
+                works: Ok(
+                    (),
+                ),
+                change: None,
+            },
+            delete: Offered,
+        },
+    ],
+    ssh_keys: [],
+    elsewhere: [],
+    unreadable: 0,
+    is_empty: false,
+}
+
+== secrets-page-fleet-v1.2/cases.json /two_digests/desktop/reply/result
+Shown {
+    checked_at: 1700000000000,
+    is_catching_up: false,
+    cards: [
+        Card {
+            key: CardKey {
+                name: "deploy-key",
+                incarnation: "0123456789abcdef0123456789abcdef",
+                vault: "key-of-studio",
+            },
+            kind: Key,
+            used: Key {
+                to: [
+                    Destination {
+                        address: "api.example.test",
+                        path: Some(
+                            "/v1",
+                        ),
+                        any_below: None,
+                    },
+                ],
+                place: Some(
+                    Bearer,
+                ),
+            },
+            broken: None,
+            only_on: None,
+            is_silent: false,
+            is_catching_up: false,
+            waiting: [],
+            here: [],
+            others: [
+                OnOther {
+                    computer: None,
+                    may_differ: false,
+                    rows: [
+                        Row {
+                            key: RowKey {
+                                id: "0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d",
+                                digest: Some(
+                                    "973b71144a0d216a7aad357ec7844b17d23610ec53f584dc1214d2b122864a62",
+                                ),
+                                on: "fed-computer:2222bbbb2222bbbb2222bbbb2222bbbb",
+                                vault: "key-of-studio",
+                            },
+                            holder: Fonso {
+                                id: Some(
+                                    "agent_build",
+                                ),
+                                workers: false,
+                            },
+                            lasts: UntilRevoked,
+                            ends_at: None,
+                            has_ended: false,
+                            used_at: None,
+                            methods: [],
+                            program: None,
+                            state: NotConfirmed,
+                            can_revoke: true,
+                        },
+                        Row {
+                            key: RowKey {
+                                id: "0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d",
+                                digest: Some(
+                                    "ce1d1e657ff9c86bb8dce31b1ad32021e73b653e9edffe098a9cd2e2b8a2888d",
+                                ),
+                                on: "fed-computer:2222bbbb2222bbbb2222bbbb2222bbbb",
+                                vault: "key-of-studio",
+                            },
+                            holder: Fonso {
+                                id: Some(
+                                    "agent_build",
+                                ),
+                                workers: false,
+                            },
+                            lasts: UntilRevoked,
+                            ends_at: None,
+                            has_ended: false,
+                            used_at: None,
+                            methods: [],
+                            program: None,
+                            state: NotYet,
+                            can_revoke: true,
+                        },
+                    ],
+                    unreadable: 0,
+                },
+            ],
+            unreadable: 0,
+            keeping: Keeping {
+                offers: KeepOn(
+                    At {
+                        key: "key-of-studio",
+                        name: "studio",
+                    },
+                ),
+                works: Ok(
+                    (),
+                ),
+                change: None,
+            },
+            delete: Offered,
+        },
+    ],
+    ssh_keys: [],
+    elsewhere: [],
+    unreadable: 0,
+    is_empty: false,
+}
+
+== this-computer-only-desktop-v1.2/this-computer-only-desktop.json /cases/listings/secret.list/reply/result
+Shown {
+    checked_at: 1700000000000,
+    is_catching_up: false,
+    cards: [
+        Card {
+            key: CardKey {
+                name: "desk-local",
+                incarnation: "000000000000000000000000000000b0",
+                vault: "key-of-studio",
+            },
+            kind: Key,
+            used: Key {
+                to: [
+                    Destination {
+                        address: "x.test",
+                        path: None,
+                        any_below: None,
+                    },
+                ],
+                place: Some(
+                    Bearer,
+                ),
+            },
+            broken: None,
+            only_on: Some(
+                At {
+                    key: "key-of-studio",
+                    name: "studio",
+                },
+            ),
+            is_silent: false,
+            is_catching_up: false,
+            waiting: [],
+            here: [],
+            others: [],
+            unreadable: 0,
+            keeping: Keeping {
+                offers: Share,
+                works: Ok(
+                    (),
+                ),
+                change: None,
+            },
+            delete: Offered,
+        },
+        Card {
+            key: CardKey {
+                name: "desk-new",
+                incarnation: "000000000000000000000000000000b1",
+                vault: "key-of-studio",
+            },
+            kind: Key,
+            used: Key {
+                to: [
+                    Destination {
+                        address: "x.test",
+                        path: None,
+                        any_below: None,
+                    },
+                ],
+                place: Some(
+                    Bearer,
+                ),
+            },
+            broken: None,
+            only_on: Some(
+                At {
+                    key: "key-of-studio",
+                    name: "studio",
+                },
+            ),
+            is_silent: false,
+            is_catching_up: false,
+            waiting: [],
+            here: [],
+            others: [],
+            unreadable: 0,
+            keeping: Keeping {
+                offers: Share,
+                works: Ok(
+                    (),
+                ),
+                change: None,
+            },
+            delete: Offered,
+        },
+        Card {
+            key: CardKey {
+                name: "desk-plain",
+                incarnation: "000000000000000000000000000000b2",
+                vault: "key-of-studio",
+            },
+            kind: Key,
+            used: Key {
+                to: [
+                    Destination {
+                        address: "x.test",
+                        path: None,
+                        any_below: None,
+                    },
+                ],
+                place: Some(
+                    Bearer,
+                ),
+            },
+            broken: None,
+            only_on: None,
+            is_silent: false,
+            is_catching_up: false,
+            waiting: [],
+            here: [],
+            others: [],
+            unreadable: 0,
+            keeping: Keeping {
+                offers: KeepOn(
+                    At {
+                        key: "key-of-studio",
+                        name: "studio",
+                    },
+                ),
+                works: Ok(
+                    (),
+                ),
+                change: None,
+            },
+            delete: Offered,
+        },
+        Card {
+            key: CardKey {
+                name: "sync-listing-secret",
+                incarnation: "000000000000000000000000000000b3",
+                vault: "key-of-studio",
+            },
+            kind: Key,
+            used: Key {
+                to: [
+                    Destination {
+                        address: "x.test",
+                        path: Some(
+                            "/demo",
+                        ),
+                        any_below: None,
+                    },
+                ],
+                place: Some(
+                    Bearer,
+                ),
+            },
+            broken: None,
+            only_on: Some(
+                At {
+                    key: "key-of-studio",
+                    name: "studio",
+                },
+            ),
+            is_silent: false,
+            is_catching_up: false,
+            waiting: [],
+            here: [],
+            others: [],
+            unreadable: 0,
+            keeping: Keeping {
+                offers: Share,
+                works: Ok(
+                    (),
+                ),
+                change: None,
+            },
+            delete: Offered,
+        },
+    ],
+    ssh_keys: [],
+    elsewhere: [],
+    unreadable: 0,
+    is_empty: false,
+}
+
+== vault-wire-contract-v1/list.result.flow.json 
+Shown {
+    checked_at: 1700000000000,
+    is_catching_up: false,
+    cards: [
+        Card {
+            key: CardKey {
+                name: "key",
+                incarnation: "0123456789abcdef0123456789abcdef",
+                vault: "key-of-studio",
+            },
+            kind: Key,
+            used: Key {
+                to: [
+                    Destination {
+                        address: "x.test",
+                        path: Some(
+                            "/repos/a",
+                        ),
+                        any_below: None,
+                    },
+                ],
+                place: Some(
+                    Header(
+                        "X-Api-Key",
+                    ),
+                ),
+            },
+            broken: None,
+            only_on: None,
+            is_silent: false,
+            is_catching_up: false,
+            waiting: [],
+            here: [
+                Row {
+                    key: RowKey {
+                        id: "01HF7YB0000000000000000001",
+                        digest: None,
+                        on: "fed-computer:22222222222222222222222222222222",
+                        vault: "key-of-studio",
+                    },
+                    holder: Automation {
+                        id: "daily-fetch",
+                        version: 7,
+                    },
+                    lasts: Version,
+                    ends_at: None,
+                    has_ended: false,
+                    used_at: None,
+                    methods: [
+                        "GET",
+                    ],
+                    program: None,
+                    state: Active,
+                    can_revoke: false,
+                },
+            ],
+            others: [],
+            unreadable: 0,
+            keeping: Keeping {
+                offers: KeepOn(
+                    At {
+                        key: "key-of-studio",
+                        name: "studio",
+                    },
+                ),
+                works: Ok(
+                    (),
+                ),
+                change: None,
+            },
+            delete: Offered,
+        },
+        Card {
+            key: CardKey {
+                name: "login",
+                incarnation: "fedcba9876543210fedcba9876543210",
+                vault: "key-of-studio",
+            },
+            kind: Login,
+            used: Login(
+                [
+                    "https://x.test",
+                ],
+            ),
+            broken: None,
+            only_on: None,
+            is_silent: false,
+            is_catching_up: false,
+            waiting: [],
+            here: [
+                Row {
+                    key: RowKey {
+                        id: "01HF7YB0000000000000000002",
+                        digest: None,
+                        on: "fed-computer:22222222222222222222222222222222",
+                        vault: "key-of-studio",
+                    },
+                    holder: Automation {
+                        id: "daily-fetch",
+                        version: 7,
+                    },
+                    lasts: Version,
+                    ends_at: None,
+                    has_ended: false,
+                    used_at: None,
+                    methods: [],
+                    program: None,
+                    state: Active,
+                    can_revoke: false,
+                },
+            ],
+            others: [],
+            unreadable: 0,
+            keeping: Keeping {
+                offers: KeepOn(
+                    At {
+                        key: "key-of-studio",
+                        name: "studio",
+                    },
+                ),
+                works: Ok(
+                    (),
+                ),
+                change: None,
+            },
+            delete: Offered,
+        },
+    ],
+    ssh_keys: [],
+    elsewhere: [],
+    unreadable: 0,
+    is_empty: false,
+}
+
+== vault-wire-contract-v1/list.result.json 
+Shown {
+    checked_at: 1700000000000,
+    is_catching_up: false,
+    cards: [
+        Card {
+            key: CardKey {
+                name: "key",
+                incarnation: "0123456789abcdef0123456789abcdef",
+                vault: "key-of-studio",
+            },
+            kind: Key,
+            used: Key {
+                to: [
+                    Destination {
+                        address: "x.test",
+                        path: Some(
+                            "/repos/a",
+                        ),
+                        any_below: None,
+                    },
+                ],
+                place: Some(
+                    Header(
+                        "X-Api-Key",
+                    ),
+                ),
+            },
+            broken: None,
+            only_on: None,
+            is_silent: false,
+            is_catching_up: false,
+            waiting: [],
+            here: [
+                Row {
+                    key: RowKey {
+                        id: "01HF7YB0000000000000000001",
+                        digest: None,
+                        on: "fed-computer:22222222222222222222222222222222",
+                        vault: "key-of-studio",
+                    },
+                    holder: Fonso {
+                        id: Some(
+                            "agent-A",
+                        ),
+                        workers: false,
+                    },
+                    lasts: UntilRevoked,
+                    ends_at: None,
+                    has_ended: false,
+                    used_at: Some(
+                        1700000003000,
+                    ),
+                    methods: [],
+                    program: None,
+                    state: Active,
+                    can_revoke: true,
+                },
+            ],
+            others: [],
+            unreadable: 0,
+            keeping: Keeping {
+                offers: KeepOn(
+                    At {
+                        key: "key-of-studio",
+                        name: "studio",
+                    },
+                ),
+                works: Ok(
+                    (),
+                ),
+                change: None,
+            },
+            delete: Offered,
+        },
+        Card {
+            key: CardKey {
+                name: "login",
+                incarnation: "fedcba9876543210fedcba9876543210",
+                vault: "key-of-studio",
+            },
+            kind: Login,
+            used: Login(
+                [
+                    "https://x.test",
+                ],
+            ),
+            broken: None,
+            only_on: None,
+            is_silent: false,
+            is_catching_up: false,
+            waiting: [],
+            here: [
+                Row {
+                    key: RowKey {
+                        id: "01HF7YB0000000000000000002",
+                        digest: None,
+                        on: "fed-computer:22222222222222222222222222222222",
+                        vault: "key-of-studio",
+                    },
+                    holder: Worker {
+                        of: None,
+                    },
+                    lasts: Hour,
+                    ends_at: Some(
+                        1700003600000,
+                    ),
+                    has_ended: false,
+                    used_at: Some(
+                        1700000002000,
+                    ),
+                    methods: [],
+                    program: None,
+                    state: Active,
+                    can_revoke: true,
+                },
+            ],
+            others: [],
+            unreadable: 0,
+            keeping: Keeping {
+                offers: KeepOn(
+                    At {
+                        key: "key-of-studio",
+                        name: "studio",
+                    },
+                ),
+                works: Ok(
+                    (),
+                ),
+                change: None,
+            },
+            delete: Offered,
+        },
+    ],
+    ssh_keys: [],
+    elsewhere: [],
+    unreadable: 0,
+    is_empty: false,
+}
+

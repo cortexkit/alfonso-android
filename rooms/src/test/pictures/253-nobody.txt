@@ -1,0 +1,24 @@
+sheet “New room”  0,64 360x756
+button “Close”  298,92 44x44
+heading “New room”  22,101.3 86.7x25
+    22,101.3 86.7x25 New room
+text “This phone can’t make rooms on studio.”  24,150 230.7x18
+    24,150 230.7x18 This phone can’t make rooms on studio.
+field “Title, What brings everyone together?, ”  16,182 328x71
+    16,182 113.3x21 
+    22,182 26x18 Title
+    30,217.7 224x23 What brings everyone together?
+heading “Who can join”  22,265 75x18
+    22,265 75x18 Who can join
+one of several “Invite only”, chosen  16,295 91.3x34
+    29,302.3 65.3x19.3 Invite only
+one of several “Open”, not chosen  114.3,295 61x34
+    127.3,302.3 35x19.3 Open
+text “Only invited members can join.”  24,336 177x18
+    24,336 177x18 Only invited members can join.
+heading “Invite Fonsos”  22,368 78x18
+    22,368 78x18 Invite Fonsos
+text “No Fonsos to invite.”  24,391 115.3x18
+    24,391 115.3x18 No Fonsos to invite.
+button “Create room”  16,724 328x52
+    135.3,739.7 89.3x21 Create room

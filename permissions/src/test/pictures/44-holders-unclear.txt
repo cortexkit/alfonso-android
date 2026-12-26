@@ -1,0 +1,41 @@
+button “Back”  14,38 44x44
+heading “Permissions”  132,50 96x19.7
+    132,50 96x19.7 Permissions
+tab “Allowed now”, chosen  16,94 164x44
+    58,108 80.3x16.3 Allowed now
+tab “History”, not chosen  180,94 164x44
+    239.3,108 45.7x16.3 History
+text “What your Fonsos may do without asking you. Checked just now.”  24,146 312x36
+    24,146 312x36 in 2 lines What your Fonsos may do without asking you. Checked just now.
+field “Search permissions, ”  16,196 328x48
+    16,196 113.3x21 
+    60,208.7 140.7x23 Search permissions
+heading “Fonsos, FONSOS”  22,270 57.7x18
+    22,270 57.7x18 FONSOS
+button “Juniper, 4 permissions”  16,296 328x63
+    82,308 55x21 Juniper
+    82,329 81.3x18 4 permissions
+button “agent_7b1e0c44d2aa4f19, Juniper, 1 permission”  16,359 328x81
+    82,371 55x21 Juniper
+    82,392 152x18 agent_7b1e0c44d2aa4f19
+    82,410 74.7x18 1 permission
+button “agent_90ff31ab7e2244c1, Unknown Fonso, 2 permissions”  16,440 328x81
+    82,452 115x21 Unknown Fonso
+    82,473 149.7x18 agent_90ff31ab7e2244c1
+    82,491 81.3x18 2 permissions
+button “/work/harbour-walk, Everyone in “harbour-walk”, 2 permissions”  16,521 328x81
+    82,533 197x21 Everyone in “harbour-walk”
+    82,554 113.3x18 /work/harbour-walk
+    82,572 81.3x18 2 permissions
+button “/home/mila/old/harbour-walk, Everyone in “harbour-walk”, 1 permission”  16,602 328x81
+    82,614 197x21 Everyone in “harbour-walk”
+    82,635 170.7x18 /home/mila/old/harbour-walk
+    82,653 74.7x18 1 permission
+button “Everyone in “tides”, 1 permission”  16,683 328x63
+    82,695 136.3x21 Everyone in “tides”
+    82,716 74.7x18 1 permission
+heading “Other, OTHER”  22,774 47x18
+    22,774 47x18 OTHER
+button “Services of CortexKit, 3”  16,800 328x20
+    82,814.7 153x21 Services of CortexKit
+    295,815.7 8x19 3

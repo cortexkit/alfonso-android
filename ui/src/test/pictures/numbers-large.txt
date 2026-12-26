@@ -1,0 +1,32 @@
+button “Back”  14,38 44x44
+heading “Details”  148,47.7 64x24.3
+    148,47.7 64x24.3 Details
+text “130k, of 200k usable tokens”  32,106 233.3x75.3
+    32,106 72x42.3 130k
+    110,112 155.3x69.3 in 2 lines of 200k usable tokens
+text “65%”  277.3,126.3 50.7x34.7
+    277.3,126.3 50.7x34.7 65%
+text “System prompt, 50k”  32,209.3 296x37.3
+    50,209.3 176.3x37.3 System prompt
+    285.3,210.3 42.7x35.3 50k
+text “Memory · 31, ≈20k”  32,246.7 296x37.3
+    50,246.7 143.7x37.3 Memory · 31
+    270.7,247.7 57.3x35.3 ≈20k
+text “Recent messages, ≈60k”  32,284 296x37.3
+    50,284 205x37.3 Recent messages
+    270.7,285 57.3x35.3 ≈60k
+text “94%, Read from cache”  32,361.3 98.7x145.7
+    51.3,363.3 60.3x42.3 94%
+    36,405.7 90.7x99.3 in 3 lines Read from cache
+text “1, Bust”  130.7,361.3 98.7x81.7
+    171,363.3 18.3x42.3 1
+    154,405.7 52x35.3 Bust
+text “212, Steps”  229.3,361.3 98.7x81.7
+    251.3,363.3 55x42.3 212
+    245.7,405.7 66x35.3 Steps
+text “The map is drawn. I’m checking the walking times now., 13:58”  0,533 360x168.3
+    44,544 294x118.3 in 3 lines The map is drawn. I’m checking the walking times now.
+    44,664.3 58.3x32 13:58
+text “Draw the map for the handout, Done · 13:57”  0,701.3 360x118.7
+    44,712.3 294x74.7 in 2 lines Draw the map for the handout
+    44,789 137.7x35.3 Done · 13:57

@@ -1,0 +1,25 @@
+sheet “Add a secret”  0,64 320x576
+button “Cancel”  16,115.3 61x21
+    22,115.3 49x21 Cancel
+button “Save”, can't be pressed  235,92 69x44
+    253,104 33x20 Save
+text “Something is still missing.”  147.3,144 150.7x18
+    147.3,144 150.7x18 Something is still missing.
+heading “Add a secret”  22,170 107.3x25
+    22,170 107.3x25 Add a secret
+one of several “API key”, not chosen  16,216 72x34
+    29,223.3 46x19.3 API key
+one of several “Site login”, chosen  95,216 84.7x34
+    108,223.3 58.7x19.3 Site login
+one of several “Password for sudo”, not chosen  16,264 142.3x34
+    29,271.3 116.3x19.3 Password for sudo
+field “Name, Fonsos ask for it by this name., town-login”  16,305 288x95
+    16,305 113.3x21 town-login
+    22,305 34.7x18 Name
+    22,382 177x18 Fonsos ask for it by this name.
+field “Site, https://town.example”  16,435 288x21
+    16,435 152.3x21 https://town.example
+text “The vault didn’t accept one of these fields.”  60,478 228x42
+    60,478 228x42 in 2 lines The vault didn’t accept one of these fields.
+text “The secret was cleared from this screen, so type it again.”  32,520 256x36
+    32,520 256x36 in 2 lines The secret was cleared from this screen, so type it again.

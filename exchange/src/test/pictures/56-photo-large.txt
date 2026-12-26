@@ -1,0 +1,23 @@
+sheet “Send to”  0,64 360x756
+button “Cancel”  14,96 44x44
+button “Send”  268,96 80x44
+    286,105 44x26 Send
+heading “Send to”  144.3,105.7 71x24.3
+    144.3,105.7 71x24.3 Send to
+text “1 photo”  16,152 328x62
+    82,164.7 95.3x37 1 photo
+field “Add a note, Photos can be shared to Fonsos. Rooms accept text only., Is the rail on the right side?”  16,226 328x208
+    16,226 300x74 in 2 lines Is the rail on the right side?
+    22,330 316x104 in 3 lines Photos can be shared to Fonsos. Rooms accept text only.
+field “Search, ”  16,446 328x48
+    16,446 200x37 
+    60,450 86.3x40.3 Search
+heading “Fonsos, FONSOS”  22,520 114.3x35.3
+    22,520 114.3x35.3 FONSOS
+box “Juniper, home-pc”, on  16,563.3 328x95.7
+    82,575.3 95.3x37 Juniper
+    82,612.3 97.3x34.7 home-pc
+box “Moss, studio”, off  16,671 328x95.7
+    82,683 69.3x37 Moss
+    82,720 69.3x34.7 studio
+box “Wren, home-pc”, off  16,778.7 328x7.3

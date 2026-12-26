@@ -1,0 +1,77 @@
+button “Back”  14,38 44x44
+heading “A long one”  138.7,50 82.3x19.7
+    138.7,50 82.3x19.7 A long one
+text “59 of 70 done · running 24m”  24,88 312x18
+    24,88 312x18 59 of 70 done · running 24m
+text “Slice plan, Claude Opus 5.6 · high, Done · 3m”  153.5,132 20.2x10.3
+text “Slice 1, Done, after “Slice plan””  153.5,147.2 20.2x10.3
+text “Mason · attempt 2, Claude Opus 5.6 · high, Done, after “Slice 1””  153.5,165.9 20.2x10.3
+text “Mason, Claude Opus 5.6 · high, Failed · Replaced, after “Slice 1”, Model Runner had no record of this attempt’s run, so it was replaced.”  175.4,165.9 20.2x10.3
+text “Question, Done · 1s, after “Slice 1””  197.3,165.9 20.2x10.3
+text “Verifier, GPT-5.6 · high, Done · 6m, after “Mason · attempt 2””  153.5,181.2 20.2x10.3
+text “Second reader, GPT-5.6 · high, Done · 6m, after “Mason · attempt 2””  175.4,181.2 20.2x10.3
+text “Summary, Claude Opus 5.6 · high, Done · 1m, after “Verifier””  153.5,196.4 20.2x10.3
+text “Slice 2, Done, after “Summary””  153.5,211.6 20.2x10.3
+text “Mason · attempt 2, Claude Opus 5.6 · high, Done, after “Slice 2””  153.5,230.3 20.2x10.3
+text “Mason, Claude Opus 5.6 · high, Failed · Replaced, after “Slice 2”, Model Runner had no record of this attempt’s run, so it was replaced.”  175.4,230.3 20.2x10.3
+text “Question, Done · 1s, after “Slice 2””  197.3,230.3 20.2x10.3
+text “Verifier, GPT-5.6 · high, Done · 6m, after “Mason · attempt 2””  153.5,245.5 20.2x10.3
+text “Second reader, GPT-5.6 · high, Done · 6m, after “Mason · attempt 2””  175.4,245.5 20.2x10.3
+text “Summary, Claude Opus 5.6 · high, Done · 1m, after “Verifier””  153.5,260.8 20.2x10.3
+text “Slice 3, Done, after “Summary””  153.5,276 20.2x10.3
+text “Mason · attempt 2, Claude Opus 5.6 · high, Done, after “Slice 3””  153.5,294.7 20.2x10.3
+text “Mason, Claude Opus 5.6 · high, Failed · Replaced, after “Slice 3”, Model Runner had no record of this attempt’s run, so it was replaced.”  175.4,294.7 20.2x10.3
+text “Question, Done · 1s, after “Slice 3””  197.3,294.7 20.2x10.3
+text “Verifier, GPT-5.6 · high, Done · 6m, after “Mason · attempt 2””  153.5,309.9 20.2x10.3
+text “Second reader, GPT-5.6 · high, Done · 6m, after “Mason · attempt 2””  175.4,309.9 20.2x10.3
+text “Summary, Claude Opus 5.6 · high, Done · 1m, after “Verifier””  153.5,325.2 20.2x10.3
+text “Slice 4, Done, after “Summary””  153.5,340.4 20.2x10.3
+text “Mason · attempt 2, Claude Opus 5.6 · high, Done, after “Slice 4””  153.5,359.1 20.2x10.3
+text “Mason, Claude Opus 5.6 · high, Failed · Replaced, after “Slice 4”, Model Runner had no record of this attempt’s run, so it was replaced.”  175.4,359.1 20.2x10.3
+text “Question, Done · 1s, after “Slice 4””  197.3,359.1 20.2x10.3
+text “Verifier, GPT-5.6 · high, Done · 6m, after “Mason · attempt 2””  153.5,374.3 20.2x10.3
+text “Second reader, GPT-5.6 · high, Done · 6m, after “Mason · attempt 2””  175.4,374.3 20.2x10.3
+text “Summary, Claude Opus 5.6 · high, Done · 1m, after “Verifier””  153.5,389.6 20.2x10.3
+text “Slice 5, Done, after “Summary””  153.5,404.8 20.2x10.3
+text “Mason · attempt 2, Claude Opus 5.6 · high, Done, after “Slice 5””  153.5,423.5 20.2x10.3
+text “Mason, Claude Opus 5.6 · high, Failed · Replaced, after “Slice 5”, Model Runner had no record of this attempt’s run, so it was replaced.”  175.4,423.5 20.2x10.3
+text “Question, Done · 1s, after “Slice 5””  197.3,423.5 20.2x10.3
+text “Verifier, GPT-5.6 · high, Done · 6m, after “Mason · attempt 2””  153.5,438.7 20.2x10.3
+text “Second reader, GPT-5.6 · high, Done · 6m, after “Mason · attempt 2””  175.4,438.7 20.2x10.3
+text “Summary, Claude Opus 5.6 · high, Done · 1m, after “Verifier””  153.5,454 20.2x10.3
+text “Slice 6, Done, after “Summary””  153.5,469.2 20.2x10.3
+text “Mason · attempt 2, Claude Opus 5.6 · high, Done, after “Slice 6””  153.5,487.9 20.2x10.3
+text “Mason, Claude Opus 5.6 · high, Failed · Replaced, after “Slice 6”, Model Runner had no record of this attempt’s run, so it was replaced.”  175.4,487.9 20.2x10.3
+text “Question, Done · 1s, after “Slice 6””  197.3,487.9 20.2x10.3
+text “Verifier, GPT-5.6 · high, Done · 6m, after “Mason · attempt 2””  153.5,503.1 20.2x10.3
+text “Second reader, GPT-5.6 · high, Done · 6m, after “Mason · attempt 2””  175.4,503.1 20.2x10.3
+text “Summary, Claude Opus 5.6 · high, Done · 1m, after “Verifier””  153.5,518.4 20.2x10.3
+text “Slice 7, Done, after “Summary””  153.5,533.6 20.2x10.3
+text “Mason · attempt 2, Claude Opus 5.6 · high, Running · 24m, after “Slice 7””  153.5,552.3 20.2x10.3
+text “Mason, Claude Opus 5.6 · high, Failed · Replaced, after “Slice 7”, Model Runner had no record of this attempt’s run, so it was replaced.”  175.4,552.3 20.2x10.3
+text “Question, Done · 1s, after “Slice 7””  197.3,552.3 20.2x10.3
+text “Verifier, GPT-5.6 · high, Done · 6m, after “Mason · attempt 2””  153.5,567.5 20.2x10.3
+text “Second reader, GPT-5.6 · high, Done · 6m, after “Mason · attempt 2””  175.4,567.5 20.2x10.3
+text “Summary, Claude Opus 5.6 · high, Done · 1m, after “Verifier””  153.5,582.8 20.2x10.3
+text “Slice 8, Done, after “Summary””  153.5,598 20.2x10.3
+text “Mason · attempt 2, Claude Opus 5.6 · high, Done, after “Slice 8””  153.5,616.7 20.2x10.3
+text “Mason, Claude Opus 5.6 · high, Failed · Replaced, after “Slice 8”, Model Runner had no record of this attempt’s run, so it was replaced.”  175.4,616.7 20.2x10.3
+text “Question, Done · 1s, after “Slice 8””  197.3,616.7 20.2x10.3
+text “Verifier, GPT-5.6 · high, Done · 6m, after “Mason · attempt 2””  153.5,631.9 20.2x10.3
+text “Second reader, GPT-5.6 · high, Done · 6m, after “Mason · attempt 2””  175.4,631.9 20.2x10.3
+text “Summary, Claude Opus 5.6 · high, Done · 1m, after “Verifier””  153.5,647.1 20.2x10.3
+text “Slice 9, Done, after “Summary””  153.5,662.4 20.2x10.3
+text “Mason · attempt 2, Claude Opus 5.6 · high, Done, after “Slice 9””  153.5,681.1 20.2x10.3
+text “Mason, Claude Opus 5.6 · high, Failed · Replaced, after “Slice 9”, Model Runner had no record of this attempt’s run, so it was replaced.”  175.4,681.1 20.2x10.3
+text “Question, Done · 1s, after “Slice 9””  197.3,681.1 20.2x10.3
+text “Verifier, GPT-5.6 · high, Done · 6m, after “Mason · attempt 2””  153.5,696.3 20.2x10.3
+text “Second reader, GPT-5.6 · high, Done · 6m, after “Mason · attempt 2””  175.4,696.3 20.2x10.3
+text “Summary, Claude Opus 5.6 · high, Done · 1m, after “Verifier””  153.5,711.5 20.2x10.3
+text “Slice 10, Done, after “Summary””  153.5,726.8 20.2x10.3
+text “Mason · attempt 2, Claude Opus 5.6 · high, Done, after “Slice 10””  153.5,745.5 20.2x10.3
+text “Mason, Claude Opus 5.6 · high, Failed · Replaced, after “Slice 10”, Model Runner had no record of this attempt’s run, so it was replaced.”  175.4,745.5 20.2x10.3
+text “Question, Done · 1s, after “Slice 10””  197.3,745.5 20.2x10.3
+text “Verifier, GPT-5.6 · high, Done · 6m, after “Mason · attempt 2””  142.6,760.7 20.2x10.3
+text “Second reader, GPT-5.6 · high, Done · 6m, after “Mason · attempt 2””  164.5,760.7 20.2x10.3
+button “What’s running”  189,734 155x44
+    228,746 99x20 What’s running

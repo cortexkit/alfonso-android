@@ -1,0 +1,4 @@
+button “Juniper”  24,746 44x44
+field “Message Juniper, ”  76,747 218x43
+    76,747 113.3x23 
+button “Stop”, can't be pressed  294,746 42x44

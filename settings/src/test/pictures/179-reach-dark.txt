@@ -1,0 +1,30 @@
+button “Back”  14,38 44x44
+heading “What this phone may use”  83.3,50 193.3x19.7
+    83.3,50 193.3x19.7 What this phone may use
+text “On studio”  22,92 316x20
+    22,92 316x20 On studio
+button “Agent Coordination, All on”  16,120 328x50
+    32,134.7 139.7x21 Agent Coordination
+    268.3,135.7 34.7x19 All on
+button “Chat Views, All on”  16,170 328x50
+    32,184.7 80.7x21 Chat Views
+    268.3,185.7 34.7x19 All on
+button “Approvals, All on”  16,220 328x50
+    32,234.7 72.3x21 Approvals
+    268.3,235.7 34.7x19 All on
+button “Credential Vault, Some on”  16,270 328x50
+    32,284.7 115.7x21 Credential Vault
+    248,285.7 55x19 Some on
+button “Third-Party Harnesses, All on”  16,320 328x50
+    32,334.7 164.7x21 Third-Party Harnesses
+    268.3,335.7 34.7x19 All on
+button “Agent Foundational Toolkit, View only”  16,370 328x50
+    32,384.7 193.7x21 Agent Foundational Toolkit
+    243.7,385.7 59.3x19 View only
+button “Tide notes, Off”  16,420 328x50
+    32,434.7 76.3x21 Tide notes
+    283.3,435.7 19.7x19 Off
+button “x-relay”  16,470 328x50
+    32,484.7 50x21 x-relay
+text “To change what this phone may use, open Computers in Alfonso on studio.”  24,532 312x36
+    24,532 312x36 in 2 lines To change what this phone may use, open Computers in Alfonso on studio.

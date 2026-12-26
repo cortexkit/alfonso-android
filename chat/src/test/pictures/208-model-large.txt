@@ -1,0 +1,15 @@
+sheet “Couldn’t be sent”  16,267.7 328x333.7
+text “Couldn’t be sent”  57,281.7 202x37
+    57,281.7 202x37 Couldn’t be sent
+text “No key or sign-in is left for this Fonso’s model.”  32,324.7 296x74.7
+    32,324.7 296x74.7 in 2 lines No key or sign-in is left for this Fonso’s model.
+button “Send again”  32,405 156.3x42.3
+    45,411 130.3x30.3 Send again
+button “Choose a model…”  32,453 233.3x42.3
+    45,459 207.3x30.3 Choose a model…
+button “Edit”  32,501 71x42.3
+    45,507 45x30.3 Edit
+button “Delete”  111,501 100.7x42.3
+    124,507 74.7x30.3 Delete
+button “Details”, folded  32,546.3 296x48
+    32,552.7 296x35.3 Details

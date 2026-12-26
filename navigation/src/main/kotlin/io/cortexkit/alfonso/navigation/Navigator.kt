@@ -1,0 +1,202 @@
+package io.cortexkit.alfonso.navigation
+
+import io.cortexkit.alfonso.bridge.AppFacts
+import io.cortexkit.alfonso.bridge.FonsoId
+import io.cortexkit.alfonso.bridge.Stage
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+
+/**
+ * The one object that knows which page is open. There is one in the process, and it outlives the activity, which Android makes anew
+ * whenever it likes. Only the main thread may change it. [where], and with it [note], can be read from any thread.
+ *
+ * @param choose tells the core which Fonso is chosen from now on.
+ */
+class Navigator(private val choose: (FonsoId) -> Unit) {
+    private val whereNow = MutableStateFlow(Where())
+
+    /** Which page is open. */
+    val where: StateFlow<Where> get() = whereNow
+
+    private val messageNow = MutableStateFlow<Target.Message?>(null)
+
+    /** The message that the chat has to go to as soon as it knows it. It then says [isAtMessage]. */
+    val message: StateFlow<Target.Message?> get() = messageNow
+
+    /** What came from outside and couldn't be opened yet. Only the last one: whoever taps a second alert wants to see that one. */
+    private var waiting: Ticketed? = null
+
+    /** The tickets that have opened something, the oldest first. Read by [note] on another thread, so it's replaced as a whole. */
+    @Volatile private var used: List<String> = emptyList()
+    private var isReady = false
+
+    /** Whether a page was opened since the start. Then the page from before the start comes too late. */
+    private var hasMoved = false
+
+    /** How many alerts have led to the notices, see [AtNotices.visit]. */
+    private var visits = 0
+
+    private class Ticketed(val ticket: String, val target: Target)
+
+    // ---- Inside of the app ----
+
+    /** One of the three pages of the home page. Everything above it closes. */
+    fun show(pane: Pane) = goes(Where(pane))
+
+    /** Opens the chosen Fonso's chat at the end, not at a message from a previous alert. */
+    fun showChat(fonso: FonsoId) {
+        messageNow.value = null
+        choose(fonso)
+        show(Pane.Chat)
+    }
+
+    /** Opens this Fonso's own page. */
+    fun showFonso(fonso: FonsoId) {
+        choose(fonso)
+        show(Pane.Board)
+    }
+
+    /**
+     * Opens a page on top of what is there. A page that's open further below comes to the top by closing the ones above it, also when it has
+     * another tab in front then: no two of the open pages have the same name. When it was opened
+     * from the bell, "back" leads there again.
+     */
+    fun open(page: Destination) {
+        val now = where.value
+        val place = now.above.indexOfFirst { it.name == page.name }
+        val above = (if (place >= 0) now.above.take(place) else now.above) + page
+        val isFromBell = now.sheet == Sheet.Bell && place < 0
+        goes(now.copy(above = above, sheet = null, underBell = if (isFromBell) now.above.size else now.underBell?.takeIf { it < above.size }))
+    }
+
+    /**
+     * The page on top turns into this one, and "back" leads where it has led before: another tab of the same page, or an approval in the place of
+     * the one that it has replaced.
+     */
+    fun turnsInto(page: Destination) {
+        val now = where.value
+        if (now.above.isEmpty()) return open(page)
+        val below = now.above.dropLast(1)
+        goes(now.copy(above = below.takeWhile { it.name != page.name } + page))
+    }
+
+    /** Opens a sheet. There is never more than one. */
+    fun open(sheet: Sheet) = goes(where.value.copy(sheet = sheet, notices = null))
+
+    /** Does nothing when none is open, so a sheet that was dragged away can say it as well. */
+    fun closeSheet() {
+        if (where.value.sheet != null) goes(where.value.copy(sheet = null))
+    }
+
+    /**
+     * One step back. The keyboard isn't among the steps, because Android closes it before it asks the app.
+     *
+     * @return false when there's nothing to go back to. Then Android closes the app, with its own preview.
+     */
+    fun back(): Boolean {
+        val behind = where.value.back() ?: return false
+        goes(behind)
+        return true
+    }
+
+    /** The chat is where [message] has asked for. */
+    fun isAtMessage(message: Target.Message) {
+        messageNow.compareAndSet(message, null)
+    }
+
+    // ---- From outside ----
+
+    /**
+     * An alert or a link wants to lead somewhere. It opens as soon as the app can show pages, over the home page and nothing else. So
+     * "back" leads home, and ten alerts leave no pile of pages.
+     *
+     * @param ticket is different for each alert and each link. A ticket opens something once: Android gives an old intent to every
+     *   new activity again.
+     */
+    fun fromOutside(ticket: String, target: Target) {
+        if (ticket in used) return
+        waiting = Ticketed(ticket, target)
+        opensWhatWaits()
+    }
+
+    /**
+     * To be said whenever one of the two has changed.
+     *
+     * @param app null as long as the core has said nothing.
+     * @param isAsked Android is showing a page of its own that waits for the person, see `Core.sheets`. A page that opened now would
+     *   take away from under it what the person is asked about.
+     */
+    fun stands(app: AppFacts?, isAsked: Boolean) {
+        isReady = app != null && app.stage == Stage.Ready && app.joining == null && app.leaving == null && !isAsked
+        opensWhatWaits()
+    }
+
+    private fun opensWhatWaits() {
+        val (ticket, target) = waiting?.takeIf { isReady }?.let { it.ticket to it.target } ?: return
+        waiting = null
+        used = (used + ticket).takeLast(TICKETS)
+        when (target) {
+            is Target.Page -> {
+                messageNow.value = null
+                goes(Where(above = listOf(target.page)))
+            }
+            is Target.Message -> {
+                choose(target.fonso)
+                messageNow.value = target.takeIf { it.message != null }
+                goes(Where(Pane.Chat))
+            }
+            Target.Bell -> {
+                messageNow.value = null
+                goes(Where(sheet = Sheet.Bell))
+            }
+            is Target.Notices -> {
+                messageNow.value = null
+                goes(Where(sheet = Sheet.Bell, notices = AtNotices(target.notice, ++visits)))
+            }
+        }
+    }
+
+    private fun goes(where: Where) {
+        hasMoved = true
+        whereNow.value = if (where.hasBell) where else where.copy(notices = null)
+    }
+
+    // ---- Across the end of the process ----
+
+    /**
+     * What `ScreenNote.page` has to hold, for the next process. It can be called from any thread.
+     *
+     * @param now the phone's time of day.
+     */
+    fun note(now: Long): String = Written(now, where.value, used).write()
+
+    /**
+     * Goes on where the last process was. Not when that is more than an hour ago, because then nobody remembers the page, and not
+     * when something was opened meanwhile.
+     *
+     * @param page `ScreenNote.page`. Null and what can't be read lead to the home page.
+     * @param now the phone's time of day.
+     * @param endedItself whether the app has ended itself after a hang. Then it goes on at the same page at any time, because the
+     *   person has never left it.
+     */
+    fun goesOn(page: String?, now: Long, endedItself: Boolean) {
+        val before = page?.let(Written::read) ?: return
+        // What has opened something once must not do it again, however long ago it was.
+        used = (before.used + used).distinct().takeLast(TICKETS)
+        waiting?.let { if (it.ticket in used) waiting = null }
+        if (!hasMoved && (endedItself || now - before.at in 0 until HOUR)) goes(before.where)
+    }
+
+    /** The phone has left its account. Nothing that was open or waits belongs to the next one. */
+    fun startsOver() {
+        waiting = null
+        messageNow.value = null
+        whereNow.value = Where()
+    }
+
+    private companion object {
+        /** An intent that comes again is one of the last ones, never one of last week. */
+        const val TICKETS = 20
+        const val HOUR = 60 * 60 * 1_000L
+    }
+}

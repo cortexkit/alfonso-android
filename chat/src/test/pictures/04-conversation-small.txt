@@ -1,0 +1,14 @@
+button “Menu”  6,30 44x44
+button “Search”  172,30 48x44
+button “Needs you”, 3  220,30 48x44
+button “Chat detail”  268,30 48x44
+button “Juniper, Voice call, Juniper”  57.3,30 109x44
+    71.3,42.7 55x19 Juniper
+text “The upper path. It’s level apart from one short ramp, and it stays dry at every tide.”, Juniper · 14:02  30,101 242.7x69
+text “bullet, Length: 1.9 km, about 35 minutes with a pram / bullet, Ramp: 8 m at the lookout, with a rail”  30,182 242.7x96
+text “I’d mention the lower loop as an option for clear weather.”  30,290 242.7x46
+text “Good. Put it on the first page.”, You · 14:01  82.7,372 207.3x23
+text “Done. The first page shows the upper path, the ramp and the walking time.”, Juniper · 14:02  30,429 242.7x69
+button “More for Juniper”  24,542 44x44
+field “Message Juniper, ”  76,542.7 220x43
+    76,542.7 113.3x23 

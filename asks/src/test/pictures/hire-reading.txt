@@ -1,0 +1,34 @@
+heading “Juniper, studio”  16,40.7 282x39
+    64,40.7 55x21 Juniper
+    83,61.7 36x18 studio
+button “Close”  300,38 44x44
+text “Runs on, Model Runner, Claude Opus 5.6”  32,88 101x28
+    32,77 101x21 Model Runner
+    32,98 95x18 Claude Opus 5.6
+text “Juniper’s reason”  32,156 95.3x18
+    32,156 95.3x18 Juniper’s reason
+text “The signs need three languages and a printer who asks every day. That takes the time I need for the handout.”  32,174 296x69
+button “Hire Harbour-signs”, can't be pressed  16,269 328x52
+    110.7,284.7 138.7x21 Hire Harbour-signs
+text “Checking…”  24,327 62x18
+    24,327 62x18 Checking…
+button “Change first…”  16,361 159x44
+    49.3,373 92.7x20 Change first…
+button “Decline…”  185,361 159x44
+    234.3,373 60.7x20 Decline…
+heading “Ask Juniper a question, ASK JUNIPER A QUESTION”  22,431 182.7x18
+    22,431 182.7x18 ASK JUNIPER A QUESTION
+field “Ask Juniper a question, Ask for clarification, ”  16,457 328x48
+    16,457 113.3x21 
+    32,470 138.3x23 Ask for clarification
+text “This asks for more information without sending an answer or closing the question.”  32,505 296x36
+    32,505 296x36 in 2 lines This asks for more information without sending an answer or closing the question.
+button “Send question”, can't be pressed  215,552 117x34
+    228,561 91x16.3 Send question
+text “Type a question first.”  207,599 121x18
+    207,599 121x18 Type a question first.
+button “Park for later, Stops the reminders to Juniper. You can still answer it.”  0,649 360x81
+    50,661 95.3x21 Park for later
+    50,682 294x36 in 2 lines Stops the reminders to Juniper. You can still answer it.
+button “Dismiss this question”  0,730 360x50
+    50,744.7 155.7x21 Dismiss this question

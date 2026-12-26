@@ -1,0 +1,3 @@
+button “Juniper”  12,746 44x44
+field “Message Juniper, ”  64,729.7 284x60.3
+    64,729.7 200x40.3 

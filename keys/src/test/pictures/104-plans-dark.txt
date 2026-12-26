@@ -1,0 +1,19 @@
+sheet “Claude’s plan”  0,288 360x532
+heading “Claude’s plan”  22,314 112x25
+    22,314 112x25 Claude’s plan
+text “The vault found Max 20x. Set it yourself only if that is wrong.”  22,346 316x44
+    22,346 316x44 in 2 lines The vault found Max 20x. Set it yourself only if that is wrong.
+one of several “Pro, Anthropic, $20.00 a month”, not chosen  16,406 328x66
+    30,418 23.3x21 Pro
+    30,440 164.7x20 Anthropic, $20.00 a month
+one of several “Max 5x, Anthropic, $100.00 a month”, not chosen  16,481 328x66
+    30,493 48.7x21 Max 5x
+    30,515 172.7x20 Anthropic, $100.00 a month
+one of several “Max 20x, Anthropic, $200.00 a month, Found by the vault”, chosen  16,556 328x97
+    30,568 57.3x21 Max 20x
+    30,590 172.7x20 Anthropic, $200.00 a month
+    39,620 111.3x18 Found by the vault
+button “Set this plan”  16,662 328x52
+    135,677.7 90x21 Set this plan
+button “Cancel”  16,724 328x52
+    155.3,739.7 49.3x21 Cancel

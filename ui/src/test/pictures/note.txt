@@ -1,0 +1,24 @@
+sheet “Comment”  0,368 360x452
+button “Close”  16,396 73.7x44
+    34,408 37.7x20 Close
+button “Mark done”  237,396 107x44
+    255,408 71x20 Mark done
+heading “Comment”  102.7,405.3 83x25
+    102.7,405.3 83x25 Comment
+text “The rail is on the harbour side”  30,477 196.7x22
+    30,477 196.7x22 The rail is on the harbour side
+text “Done · not sent”  20,537 88.3x18
+    20,537 88.3x18 Done · not sent
+button “Undo”  303.3,536 33.3x20
+    303.3,536 33.3x20 Undo
+text “You · 13:20”  30,590 60.7x18
+    30,590 60.7x18 You · 13:20
+text “Is the rail on the right side?”  30,610 191x23
+    30,610 191x23 Is the rail on the right side?
+text “Juniper · 13:26”  30,667 82.3x18
+    30,667 82.3x18 Juniper · 13:26
+text “It is on your left.”  30,687 114.3x23
+    30,687 114.3x23 It is on your left.
+field “Answer, Thanks”  16,732 278x48
+    16,732 113.3x21 Thanks
+button “Add answer”  304,736 40x40

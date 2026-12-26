@@ -1,0 +1,22 @@
+button “Back”  14,38 44x44
+heading “Call with Juniper, Yesterday, 17:20 · 48 min”  70,41.3 278x37.7
+    112,41.3 129x19.7 Call with Juniper
+    112,61 144.3x18 Yesterday, 17:20 · 48 min
+text “The start of this call isn’t here. Only the last part of a long call is kept.”  46,100 268x36
+    46,100 268x36 in 2 lines The start of this call isn’t here. Only the last part of a long call is kept.
+text “Juniper, So the leaflet goes to the printer on Monday, and the signs a week later.”  30,168 280.3x46
+    30,168 280.3x46 in 2 lines So the leaflet goes to the printer on Monday, and the signs a week later.
+text “You, Who orders the signs?”  172,248 158x23
+    172,248 158x23 Who orders the signs?
+text “Juniper, Wren does, as soon as you’ve picked the wood. Shall I ask her for three offers?”  30,305 280.3x69
+    30,305 280.3x69 in 3 lines Wren does, as soon as you’ve picked the wood. Shall I ask her for three offers?
+text “You, Yes, three offers, and by Thursday please. And the bench at the ramp needs paint.”  82.3,408 247.7x69
+    82.3,408 247.7x69 in 3 lines Yes, three offers, and by Thursday please. And the bench at the ramp needs paint.
+text “Juniper, I’ve passed both on.”  30,511 141.7x23
+    30,511 141.7x23 I’ve passed both on.
+heading “Passed on to Juniper, PASSED ON TO JUNIPER”  22,574 167x18
+    22,574 167x18 PASSED ON TO JUNIPER
+button “«Get three offers for the wood of the signs by Thursday.»”  16,600 328x68
+    32,612 271x44 in 2 lines «Get three offers for the wood of the signs by Thursday.»
+button “«The bench at the ramp needs paint.»”  16,668 328x50
+    32,682 248.7x22 «The bench at the ramp needs paint.»

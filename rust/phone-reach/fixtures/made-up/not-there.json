@@ -1,0 +1,220 @@
+{
+ "made_up": true,
+ "cases": [
+  {
+   "case": "each reason",
+   "kind": "response",
+   "body": {
+    "modules": [
+     {
+      "module": "notes",
+      "display_name": "Notes",
+      "state": "mixed",
+      "view_only": false,
+      "groups": [],
+      "operations": [
+       {
+        "name": "write",
+        "surface": "tool",
+        "title": "Write notes",
+        "description": null,
+        "kind": null,
+        "state": "off",
+        "reason": null,
+        "requires": []
+       },
+       {
+        "name": "export",
+        "surface": "tool",
+        "title": null,
+        "description": null,
+        "kind": null,
+        "state": "off",
+        "reason": null,
+        "requires": []
+       },
+       {
+        "name": "stopped",
+        "surface": "tool",
+        "title": "Stopped",
+        "description": "A description that the reason takes the place of",
+        "kind": null,
+        "state": "unavailable",
+        "reason": "module_not_running",
+        "requires": []
+       },
+       {
+        "name": "release",
+        "surface": "tool",
+        "title": "Release",
+        "description": null,
+        "kind": null,
+        "state": "unavailable",
+        "reason": "release_build_required",
+        "requires": []
+       },
+       {
+        "name": "without a reason",
+        "surface": "tool",
+        "title": null,
+        "description": null,
+        "kind": null,
+        "state": "unavailable",
+        "reason": null,
+        "requires": []
+       },
+       {
+        "name": "needs one of its own",
+        "surface": "tool",
+        "title": null,
+        "description": null,
+        "kind": null,
+        "state": "unavailable",
+        "reason": "requires_unavailable",
+        "requires": [
+         {
+          "module": "notes",
+          "surface": "tool",
+          "name": "write"
+         }
+        ]
+       },
+       {
+        "name": "needs one without words",
+        "surface": "tool",
+        "title": null,
+        "description": null,
+        "kind": null,
+        "state": "unavailable",
+        "reason": "requires_unavailable",
+        "requires": [
+         {
+          "module": "notes",
+          "surface": "tool",
+          "name": "export"
+         }
+        ]
+       },
+       {
+        "name": "needs a service",
+        "surface": "tool",
+        "title": null,
+        "description": null,
+        "kind": null,
+        "state": "unavailable",
+        "reason": "requires_unavailable",
+        "requires": [
+         {
+          "module": "voice",
+          "surface": "tool",
+          "name": "upload"
+         },
+         {
+          "module": "voice",
+          "surface": "management",
+          "name": "upload"
+         }
+        ]
+       },
+       {
+        "name": "needs a service that is not there",
+        "surface": "tool",
+        "title": null,
+        "description": null,
+        "kind": null,
+        "state": "unavailable",
+        "reason": "requires_unavailable",
+        "requires": [
+         {
+          "module": "missing",
+          "surface": null,
+          "name": "read"
+         }
+        ]
+       },
+       {
+        "name": "needs four",
+        "surface": "tool",
+        "title": null,
+        "description": null,
+        "kind": null,
+        "state": "unavailable",
+        "reason": "requires_unavailable",
+        "requires": [
+         {
+          "module": "voice",
+          "surface": "tool",
+          "name": "upload"
+         },
+         {
+          "module": "voice",
+          "surface": null,
+          "name": "upload"
+         },
+         {
+          "module": "voice",
+          "surface": "management",
+          "name": "upload"
+         },
+         {
+          "module": "notes",
+          "surface": "tool",
+          "name": "export"
+         },
+         {
+          "module": "missing",
+          "surface": null,
+          "name": "read"
+         }
+        ]
+       },
+       {
+        "name": "needs what is there",
+        "surface": "tool",
+        "title": null,
+        "description": null,
+        "kind": null,
+        "state": "unavailable",
+        "reason": "requires_unavailable",
+        "requires": [
+         {
+          "module": "voice",
+          "surface": "tool",
+          "name": "upload"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "module": "voice",
+      "display_name": "Voice and Media",
+      "state": "on",
+      "view_only": false,
+      "groups": [
+       {
+        "id": "uploads",
+        "title": "Uploads",
+        "description": null,
+        "state": "on",
+        "operations": [
+         {
+          "name": "upload",
+          "surface": "tool",
+          "title": null,
+          "description": null,
+          "kind": null,
+          "state": "on",
+          "reason": null,
+          "requires": []
+         }
+        ]
+       }
+      ],
+      "operations": []
+     }
+    ]
+   }
+  }
+ ]
+}

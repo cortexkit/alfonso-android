@@ -1,0 +1,31 @@
+button “Back”  14,38 44x44
+heading “Made of”  142,47.7 76x24.3
+    142,47.7 76x24.3 Made of
+text “SWE head persona”  22,88 316x37.3
+    22,88 316x37.3 SWE head persona
+tab “Tools”, chosen  16,136 109.3x46.3
+    39,144 63.3x30.3 Tools
+tab “Flows”, not chosen  125.3,136 109.3x46.3
+    146,144 68.3x30.3 Flows
+tab “Skills”, not chosen  234.7,136 109.3x46.3
+    257.3,144 64.3x30.3 Skills
+heading “Mandatory, MANDATORY, 3”  22,203.3 197.7x35.3
+    22,203.3 178x35.3 MANDATORY
+    206,203.3 13.7x32 3
+button “How tools work”  22,246.7 179.7x48
+    22,251.3 179.7x37.3 How tools work
+text “Agent basics, Talks to you, asks you, keeps its board.”  16,294.7 328x130.3
+    66,306.7 163.3x37 Agent basics
+    66,343.7 262x69.3 in 2 lines Talks to you, asks you, keeps its board.
+text “Notes and memory, Remembers what matters for the project.”  16,425 328x130.3
+    66,437 239x37 Notes and memory
+    66,474 262x69.3 in 2 lines Remembers what matters for the project.
+text “Files, Reads and changes files in the project.”  16,555.3 328x130.3
+    66,567.3 59.3x37 Files
+    66,604.3 262x69.3 in 2 lines Reads and changes files in the project.
+heading “Recommended, RECOMMENDED, 6”  22,713.7 243.7x35.3
+    22,713.7 223.7x35.3 RECOMMENDED
+    251.7,713.7 14x32 6
+text “Code search, Finds code by text, pattern or meaning., Direct”, on  16,757 328x63
+    64,769 157x37 Code search
+    64,806 184x104 in 3 lines Finds code by text, pattern or meaning.

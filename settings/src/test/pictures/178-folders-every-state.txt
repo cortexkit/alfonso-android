@@ -1,0 +1,39 @@
+button “Back”  14,38 44x44
+heading “Projects and workspaces”  83.7,50 192.7x19.7
+    83.7,50 192.7x19.7 Projects and workspaces
+text “On studio”  22,92 316x20
+    22,92 316x20 On studio
+text “Approve only folders you trust. Fonsos can read and change the files in an approved folder.”  24,120 312x36
+    24,120 312x36 in 2 lines Approve only folders you trust. Fonsos can read and change the files in an approved folder.
+text “The folder changed. Check it again.”  32,184 218x20
+    32,184 218x20 The folder changed. Check it again.
+text “2 folders can’t be shown here. Look at them on studio.”  32,210 296x40
+    32,210 296x40 in 2 lines 2 folders can’t be shown here. Look at them on studio.
+text “/Users/mila/kites, Kites, The folder changed. Check it again.”  16,276 328x81
+    66,288 37x21 Kites
+    66,309 101x18 /Users/mila/kites
+    66,327 203x18 The folder changed. Check it again.
+text “/Users/mila/shore, Shore, Waiting for confirmation…”  16,357 328x81
+    66,369 42.7x21 Shore
+    66,390 105.7x18 /Users/mila/shore
+    66,408 148.7x18 Waiting for confirmation…
+heading “Projects, PROJECTS”  22,466 72x18
+    22,466 72x18 PROJECTS
+text “/Users/mila/waits, Waits, Waiting for confirmation…”  16,492 328x82
+    66,504 40.7x21 Waits
+    66,525 104x18 /Users/mila/waits
+    66,543 159.7x19 Waiting for confirmation…
+text “/Users/mila/is-read, Is read, Checking…”  16,574 328x63
+    66,586 49.3x21 Is read
+    66,607 112.3x18 /Users/mila/is-read
+    261.3,596 66.7x19 Checking…
+text “/Users/mila/away, Computer away, studio isn’t answering.”  16,637 328x81
+    66,649 112.3x21 Computer away
+    66,670 103x18 /Users/mila/away
+    66,688 129.3x18 studio isn’t answering.
+text “/Users/mila/old, Too old, Approve it on studio.”  16,718 328x81
+    66,730 53x21 Too old
+    66,751 91x18 /Users/mila/old
+    66,769 119.3x18 Approve it on studio.
+text “/Users/mila/not-read, Not read, studio hasn’t confirmed it yet. · Couldn’t read the folders.”  16,799 328x21
+    66,811 62x21 Not read

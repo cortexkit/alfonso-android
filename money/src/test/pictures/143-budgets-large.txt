@@ -1,0 +1,14 @@
+button “Back”  14,38 44x44
+heading “Budgets”  141.3,47.7 77.3x24.3
+    141.3,47.7 77.3x24.3 Budgets
+text “Limits on money that is really charged: API keys, gateways, prepaid credit, paid media and paid searches. A call on a subscription counts as $0, because the plan’s fee is fixed.”  24,92 312x277.3
+    24,92 312x277.3 in 8 lines Limits on money that is really charged: API keys, gateways, prepaid credit, paid media and paid searches. A call on a subscription counts as $0, because the plan’s fee is fixed.
+text “These limits apply on studio. Totals include spending that other computers reported for the same day or month.”  24,383.3 312x173.3
+    24,383.3 312x173.3 in 5 lines These limits apply on studio. Totals include spending that other computers reported for the same day or month.
+text “Days and months follow Coordinated Universal Time.”  24,570.7 312x104
+    24,570.7 312x104 in 3 lines Days and months follow Coordinated Universal Time.
+heading “Overall, OVERALL”  22,704.7 127.3x35.3
+    22,704.7 127.3x35.3 OVERALL
+text “All paid usage, Every Fonso, project and sign-in together”  16,748 328x72
+    82,760 177.3x37 All paid usage
+    82,797 246x69.3 in 2 lines Every Fonso, project and sign-in together

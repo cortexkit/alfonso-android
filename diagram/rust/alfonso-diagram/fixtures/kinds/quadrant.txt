@@ -1,0 +1,20 @@
+314 x 326.26
+text 137.89,14.83 x1 ff1a1c1f [0 14 600 "Boats"]
+shape filled ffcbe1fe closed 178.9,34 313,34 313,168.1 178.9,168.1
+shape filled ffd5e6fc closed 44.8,34 178.9,34 178.9,168.1 44.8,168.1
+shape filled ffdfeaf9 closed 44.8,168.1 178.9,168.1 178.9,302.2 44.8,302.2
+shape filled ffd5e6fc closed 178.9,168.1 313,168.1 313,302.2 178.9,302.2
+shape drawn fff0f1f4 2 Round Round open 178.9,34 178.9,302.2
+shape drawn fff0f1f4 2 Round Round open 44.8,168.1 313,168.1
+shape filled ff3a75bf closed 130.26,141.28 130.22,140.63 (48 points within [120.26, 136.28, 130.26, 146.28])
+shape filled ff3a75bf closed 281.77,248.56 281.7,247.39 (48 points within [263.77, 239.56, 281.77, 257.56])
+text 224.11,57.49 x1 ff1a1c1f [0 13 600 "Ferries"]
+text 90.01,57.49 x1 ff1a1c1f [0 13 600 "Freight"]
+text 88.30375,191.59 x1 ff1a1c1f [0 13 600 "Rowing"]
+text 224.45125,191.59 x1 ff1a1c1f [0 13 600 "Racing"]
+text 97.75,322.34 x1 ff606369 [0 12 400 "Slow"]
+text 233.65,322.34 x1 ff606369 [0 12 400 "Fast"]
+text 0.99999887,239.29 x1 ff606369 [0 12 400 "Small"]
+text 1.5999992,105.19 x1 ff606369 [0 12 400 "Large"]
+text 109.659996,161.42 x1 ff1a1c1f [0 12 400 "Heron"]
+text 258.37,272.7 x1 ff1a1c1f [0 12 400 "Swift"]

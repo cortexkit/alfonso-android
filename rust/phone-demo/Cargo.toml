@@ -1,0 +1,52 @@
+[package]
+name = "phone-demo"
+description = "Computers that exist only in memory: worlds of data, and a driver for phone-core that plays them"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+build = "build.rs"
+
+[features]
+# The large world for tests and for building screens, with an account's service that lets everybody in. No app for people has it.
+test-world = ["dep:phone-store", "dep:sha2"]
+
+[dependencies]
+cortexkit-fed-client.workspace = true
+flate2 = "1"
+phone-core = { path = "../phone-core" }
+# With what tests use to make a phone that belongs to an account.
+phone-store = { path = "../phone-store", features = ["fakes"], optional = true }
+# The operations that the app knows, each with its service.
+phone-wire = { path = "../phone-wire" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+# The same version that the client library brings along.
+sha2 = { version = "0.10", optional = true }
+
+[build-dependencies]
+flate2 = "1"
+
+[dev-dependencies]
+# The one list of a chat, as every app keeps it.
+cortexkit-occipital-chat-list = { path = "../vendor/occipital-chat-list" }
+phone-all = { path = "../phone-all" }
+phone-automations = { path = "../phone-automations" }
+phone-connections = { path = "../phone-connections" }
+# Test inputs for pages whose opening types refer to these features' own types.
+phone-hiring = { path = "../phone-hiring" }
+phone-makeup = { path = "../phone-makeup" }
+phone-members = { path = "../phone-members" }
+phone-notices = { path = "../phone-notices" }
+phone-setup = { path = "../phone-setup" }
+# So that this crate's own tests have the test world without anybody naming the feature.
+phone-demo = { path = ".", features = ["test-world"] }
+# Only its keeper can make the number of a link.
+phone-link = { path = "../phone-link" }
+phone-pictures = { path = "../phone-pictures" }
+
+[lints]
+workspace = true
+
+[[test]]
+name = "demo"
+path = "tests/demo/main.rs"

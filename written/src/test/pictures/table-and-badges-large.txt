@@ -1,0 +1,4 @@
+heading “The three paths”  16,40 328x40
+text “I walked through the survey of October again. All times are for visitors with a pram:”  16,88 328x161.3
+text “Path: Upper path, Length: 1.9 km, With a pram: Good, success / Path: Lower loop, Length: 1.2 km, With a pram: At low tide, warning / Path: Old stairs, Length: 0.8 km, With a pram: Not possible, danger”  16,261.3 328x226
+text “The numbers come from the harbour survey. @Juniper has checked the tide times.”  16,499.3 328x161.3

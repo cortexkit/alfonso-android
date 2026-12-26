@@ -1,0 +1,31 @@
+sheet “Model”  10,266 340x520
+button “Back”  12,268 48x48
+heading “Model”  60,273 76x38
+    60,273 76x38 Model
+one of several “Claude Opus 5.6”, chosen  16,321 328x77
+    54,328 199x38 Claude Opus 5.6
+one of several “low”, not chosen  28,398 64.3x52.7
+    39,406 42.3x36.7 low
+one of several “medium, default”, not chosen  98.3,398 201x52.7
+    109.3,406 100.7x36.7 medium
+    214,408.3 74.3x32 default
+one of several “high”, chosen  28,450.7 75.3x52.7
+    39,458.7 53.3x36.7 high
+one of several “max”, not chosen  109.3,450.7 73.3x52.7
+    120.3,458.7 51.3x36.7 max
+one of several “Standard”, chosen  28,503.3 134.3x52.7
+    39,511.3 112.3x36.7 Standard
+one of several “Fast”, not chosen  168.3,503.3 72.3x52.7
+    179.3,511.3 50.3x36.7 Fast
+one of several “Claude Sonnet 5”, not chosen  16,566 328x77
+    54,573 198.3x38 Claude Sonnet 5
+one of several “low”, not chosen  28,643 64.3x52.7
+    39,651 42.3x36.7 low
+one of several “medium, default”, not chosen  98.3,643 201x52.7
+    109.3,651 100.7x36.7 medium
+    214,653.3 74.3x32 default
+one of several “high”, not chosen  28,695.7 75.3x26.3
+    39,703.7 53.3x36.7 high
+field “Search models, ”  26,728 308x48
+    26,728 200x37 
+    70,732 185.7x40.3 Search models

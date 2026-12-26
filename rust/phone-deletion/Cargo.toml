@@ -1,0 +1,23 @@
+[package]
+name = "phone-deletion"
+description = "Asking for the deletion of the account: the sign-in for it, the hold, the request and what comes of it, without connection, clock, thread or file"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+# What the account answers about a deletion, in the types of the client library.
+phone-devices = { path = "../phone-devices" }
+# Signing in once more.
+phone-join = { path = "../phone-join" }
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true
+
+# One test program for all behaviour, so that a change in the library links once and not once per topic.
+[[test]]
+name = "behaviour"
+path = "tests/behaviour/main.rs"

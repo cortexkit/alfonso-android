@@ -1,0 +1,51 @@
+{
+ "result": {
+  "createdAtMs": 1806305428000,
+  "default": "deny",
+  "elicitationId": "el_4",
+  "expiresAtMs": 1806312628000,
+  "facts": [
+   {
+    "label": "Pages",
+    "value": "212"
+   },
+   {
+    "label": "Copies",
+    "value": "3"
+   }
+  ],
+  "kind": "consent",
+  "lateExecution": "execute",
+  "materialDamage": true,
+  "onExpiry": "deny",
+  "options": [
+   {
+    "id": "allow",
+    "label": "Send it",
+    "effect": "grant",
+    "require_presence": true
+   },
+   {
+    "id": "deny",
+    "label": "Don't send it",
+    "effect": "decline"
+   }
+  ],
+  "prompt": "Send the recipe book to the printer?",
+  "requesterLabel": "direct",
+  "scope": {},
+  "state": "pending",
+  "subject": {
+   "agentId": "agent_441455d7b77ae022",
+   "headAgentId": "agent_441455d7b77ae022",
+   "label": "Clover"
+  },
+  "target": {
+   "kind": "app",
+   "label": "Recipe box"
+  },
+  "title": "Send the recipe book to the printer?",
+  "urgency": "normal",
+  "expiresInMs": 7200000
+ }
+}

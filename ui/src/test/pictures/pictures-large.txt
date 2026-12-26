@@ -1,0 +1,15 @@
+button “Back”  14,38 44x44
+heading “Look & Feel”  125.7,47.7 108.7x24.3
+    125.7,47.7 108.7x24.3 Look & Feel
+one of several “Cream”, not chosen  32,106 98.7x111.7
+    44.7,177 73.7x34.7 Cream
+one of several “Sand”, not chosen  130.7,106 98.7x111.7
+    152,177 56.3x34.7 Sand
+one of several “Butter”, chosen  229.3,106 98.7x111.7
+    244,177 69.3x34.7 Butter
+one of several “Yellow”, not chosen  32,217.7 98.7x111.7
+    45,288.7 72.7x34.7 Yellow
+one of several “Sunrise”, not chosen  130.7,217.7 98.7x111.7
+    138.7,288.7 83x34.7 Sunrise
+one of several “Night”, not chosen  229.3,217.7 98.7x111.7
+    248.7,288.7 60x34.7 Night

@@ -1,0 +1,18 @@
+sheet “harbour-map.png”  0,64 360x756
+button “Close”  18,92 44x44
+heading “harbour-map.png”  77,101.3 149.7x25
+    77,101.3 149.7x25 harbour-map.png
+text “2:05 PM · Took 12 ms”  22,146 126x18
+    22,146 126x18 2:05 PM · Took 12 ms
+text “In harbour-walk/print”  20,189 120.7x18
+    20,189 120.7x18 In harbour-walk/print
+text “Output · 1 line”  24,219 80.7x18
+    24,219 80.7x18 Output · 1 line
+text “Read image attachment (image/png, 960×720, 212 KB)”  16,251 328x41
+text “Picture”  16,314 68x68
+button “Details”  16,394 328x50
+    32,408.7 50x21 Details
+button “Previous call”  16,740 44x44
+text “12 of 14”  70,753 220x18
+    70,753 220x18 12 of 14
+button “Next call”  300,740 44x44

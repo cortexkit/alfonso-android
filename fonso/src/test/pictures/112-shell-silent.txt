@@ -1,0 +1,14 @@
+sheet “Check every picture’s size”  0,64 360x756
+heading “Check every picture’s size”  22,100 270x25
+    22,100 270x25 Check every picture’s size
+button “Close”  302,92 44x44
+text “Quiet for 6m · since 1:52 PM”  22,138 164.3x18
+    22,138 164.3x18 Quiet for 6m · since 1:52 PM
+text “magick identify -format '%f %wx%h' maps/*.png”  16,170 328x58
+    16,170 308x38 in 2 lines magick identify -format '%f %wx%h' maps/*.png
+text “Draw the map for the handout · studio”  24,234 218.7x18
+    24,234 218.7x18 Draw the map for the handout · studio
+text “Waiting for output…”  24,266 113.3x18
+    24,266 113.3x18 Waiting for output…
+text “studio isn’t answering, so this can’t be stopped from here.”  24,736 312x36
+    24,736 312x36 in 2 lines studio isn’t answering, so this can’t be stopped from here.

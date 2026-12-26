@@ -1,0 +1,113 @@
+package io.cortexkit.alfonso.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import io.cortexkit.alfonso.design.TextLook
+
+/** Something isn't as it should be: a filled circle with a sign that exclaims. */
+@Composable
+private fun Exclaims(size: Dp) {
+    val look = colors
+    Box(Modifier.size(size).box(look.amber, size / 2), Alignment.Center) { Drawn(Sign.Exclaims, size, look.onBadge) }
+}
+
+/**
+ * The mark beside a message that hasn't gone out. A tap opens a [ProblemCard] at [at].
+ *
+ * @param name what TalkBack says of it: why it hasn't.
+ */
+@Composable
+fun ProblemMark(name: Words, at: MenuPlace, onPress: () -> Unit) = Box(
+    Modifier.isPlace(at).roomForFinger().semantics { contentDescription = name.said }.pressed(Press.Yes, 24.dp, onPress = onPress), Alignment.Center,
+) { Box(Modifier.size(32.dp, 28.dp), Alignment.Center) { Exclaims(19.dp) } }
+
+/** Something that can be done about it. */
+@Immutable
+class ProblemButton(val words: Words, val look: ButtonLook = ButtonLook.Plain, val onPress: () -> Unit)
+
+/**
+ * Why a message hasn't gone out, and what can be done. It floats over the page, above the message if there's room.
+ *
+ * @param note one more sentence about what one of the [buttons] would do.
+ * @param detail what a computer has said about it, for somebody who wants to know exactly. It's folded behind [details].
+ */
+@Composable
+fun ProblemCard(title: Words, words: Words?, buttons: List<ProblemButton>, at: MenuPlace, onClose: () -> Unit, note: Words? = null, detail: Words? = null, details: Words? = null) {
+    BackHandler(onBack = onClose)
+    LiesOver(Over.Kind.Card, onClose) { over ->
+        Layout(
+            { Inside(title, words, buttons, onClose, note, detail, details) }, Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing),
+        ) { (card), constraints ->
+            val side = TALK_SIDE.roundToPx()
+            val placed = card.measure(constraints.copy(minWidth = 0, minHeight = 0, maxWidth = minOf(300.dp.roundToPx() * fontScale.coerceAtMost(1.4f), (constraints.maxWidth - 2 * side).toFloat()).toInt()))
+            layout(constraints.maxWidth, constraints.maxHeight) {
+                val origin = coordinates?.localToRoot(Offset.Zero) ?: Offset.Zero
+                val mark = at.bounds.translate(-origin)
+                val gap = 2.dp.roundToPx()
+                val isAbove = mark.top - gap - placed.height >= 0
+                val y = if (isAbove) mark.top.toInt() - gap - placed.height else (mark.bottom.toInt() + gap).coerceAtMost(maxOf(0, constraints.maxHeight - placed.height))
+                over.fromX = (mark.center.x + origin.x) / (constraints.maxWidth + 2 * origin.x)
+                over.fromY = ((if (isAbove) y + placed.height else y) + origin.y) / (constraints.maxHeight + 2 * origin.y)
+                placed.placeRelative(constraints.maxWidth - side - placed.width, y)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Inside(title: Words, words: Words?, buttons: List<ProblemButton>, onClose: () -> Unit, note: Words?, detail: Words?, details: Words?) {
+    var isOpen by remember { mutableStateOf(false) }
+    val look = colors
+    Column(
+        Modifier.semantics { paneTitle = title.said }.pointerInput(Unit) { detectTapGestures {} }.cardBack(LocalLook.current, 18.dp, Shadow.Floating).verticalScroll(rememberScrollState())
+            .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 7.dp),
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Exclaims(17.dp)
+            Text(title, TextLook.cardTitle, look.ink, Modifier.weight(1f, fill = false))
+        }
+        if (words != null) Text(words, TextLook.second, look.ink, Modifier.padding(top = 6.dp))
+        if (note != null) Text(note, TextLook.toolDetail, look.soft, Modifier.padding(top = 8.dp))
+        Box(Modifier.padding(top = 3.dp)) {
+            InLine {
+                for (button in buttons) SmallButton(button.words, {
+                    onClose()
+                    button.onPress()
+                }, look = button.look)
+            }
+        }
+        if (detail != null && details != null) {
+            Box(Modifier.fillMaxWidth().folds(isOpen) { isOpen = !isOpen }.pressed(Press.Yes, 8.dp) { isOpen = !isOpen }.roomForFinger(), Alignment.CenterStart) { Text(details, TextLook.meta, look.soft, Modifier.fillMaxWidth()) }
+            if (isOpen) Text(detail, TextLook.toolDetail, look.soft, Modifier.padding(bottom = 8.dp))
+        }
+    }
+}

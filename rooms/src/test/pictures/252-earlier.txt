@@ -1,0 +1,21 @@
+button “Back”  14,38 44x44
+button “Open Moss”  302,38 44x44
+heading “Juniper ⇄ Moss, Their conversation”  116.7,39.3 126.3x41.3
+    116.7,39.3 126.3x23.3 Juniper ⇄ Moss
+    126.3,62.7 107x18 Their conversation
+button “Load earlier messages”  108.3,106 143.3x20
+    108.3,106 143.3x20 Load earlier messages
+text “Yesterday”  151,157 58x18
+    151,157 58x18 Yesterday
+text “Low priority”  272.3,194 69.7x18
+    272.3,194 69.7x18 Low priority
+text “No hurry with the ladder.”  160.7,226 172.3x23
+text “Juniper, 9:00 AM”  292.7,263 49.3x18
+    292.7,263 49.3x18 9:00 AM
+text “Today”  162.7,304 35x18
+    162.7,304 35x18 Today
+text “Urgent”  18,341 40.3x18
+    18,341 40.3x18 Urgent
+text “The printer needs the sizes by four. Do you have them from the map?”  27,373 248x46
+text “Moss, 1:20 PM”  18,433 44.7x18
+    18,433 44.7x18 1:20 PM

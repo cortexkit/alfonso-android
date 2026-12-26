@@ -1,0 +1,6 @@
+sheet “Model”  10,674 340x112
+button “Back”  12,676 48x48
+heading “Model”  60,689.7 41.7x21
+    60,689.7 41.7x21 Model
+text “No sign-in or key on home-pc works with OpenCode 2. Add one there, or sign in again.”  26,730 308x40
+    26,730 308x40 in 2 lines No sign-in or key on home-pc works with OpenCode 2. Add one there, or sign in again.

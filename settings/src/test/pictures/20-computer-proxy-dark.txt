@@ -1,0 +1,27 @@
+button “Back”  14,38 44x44
+heading “home-pc”  145.7,50 68.7x19.7
+    145.7,50 68.7x19.7 home-pc
+text “Not answering · last seen 2h ago, 5 Fonsos, Its Fonsos show what it last sent. / The proxy of this phone’s network doesn’t answer, so your account can’t be reached. Check the network, or use another one.”  16,92 328x135
+    52,104 235.3x21 Not answering · last seen 2h ago
+    52,125 53.3x18 5 Fonsos
+    52,143 276x72 in 4 lines Its Fonsos show what it last sent. / The proxy of this phone’s network doesn’t answer, so your account can’t be reached. Check the network, or use another one.
+heading “Programs, PROGRAMS”  22,255 80.3x18
+    22,255 80.3x18 PROGRAMS
+button “Claude Code”  16,281 328x50
+    66,295.7 91x21 Claude Code
+button “OpenCode 2”  16,331 328x50
+    66,345.7 88x21 OpenCode 2
+button “Antigravity”  16,381 328x50
+    66,395.7 78x21 Antigravity
+button “Pi”  16,431 328x50
+    66,445.7 14.7x21 Pi
+text “Alert me when it isn’t answering, When this is off, the bell never lists home-pc, even while it isn’t answering.”  66,493 202x120
+    66,505 202x42 in 2 lines Alert me when it isn’t answering
+    66,547 202x54 in 3 lines When this is off, the bell never lists home-pc, even while it isn’t answering.
+switch “Alert me when it isn’t answering”, off  281,539.3 46x27
+button “Projects and workspaces”  16,625 328x50
+    66,639.7 181.7x21 Projects and workspaces
+button “What this phone may use”  16,675 328x50
+    66,689.7 181.3x21 What this phone may use
+button “Remove from this phone”  16,737 328x50
+    66,751.7 176.7x21 Remove from this phone

@@ -1,0 +1,9 @@
+sheet “letters-and-posters@harbour.example”  0,626 360x194
+button “Close”  18,664 44x44
+text “Harbour letters”  72,652 132.7x18
+    72,652 132.7x18 HARBOUR LETTERS
+heading “letters-and-posters@harbour.example”  72,670 266x50
+    72,670 266x50 in 2 lines letters-and-posters@harbour.example
+text “Plan, Pro”  16,724 328x50
+    32,738.7 32x21 Plan
+    306.3,739.7 21.7x19 Pro

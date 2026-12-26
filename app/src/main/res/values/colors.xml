@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What lies behind marked words: the color of a link, thin enough for the words to stay easy to read. -->
+    <color name="marked">#3a3f6f9f</color>
+</resources>

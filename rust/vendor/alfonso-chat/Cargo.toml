@@ -1,0 +1,20 @@
+# Written by scripts/take-chat-rules.sh. Don't change anything in this folder: see there.
+[package]
+name = "alfonso-chat"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dependencies]
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+cortexkit-occipital-chat-list = { path = "../occipital-chat-list" }
+cortexkit-occipital-lang = { version = "=0.1.31" }
+cortexkit-occipital-registry = { version = "=0.1.11" }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order", "raw_value"] }
+subc-protocol = { version = "0.40.11" }
+
+[features]
+test-support = ["samples"]
+samples = []

@@ -1,0 +1,11 @@
+stateDiagram-v2
+  [*] --> Outside
+  Outside --> Moored : place given
+  state Moored {
+    [*] --> Unloading
+    Unloading --> Empty
+    --
+    Lights --> Dark
+  }
+  Moored --> [*]
+  note right of Outside : waits for a signal

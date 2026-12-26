@@ -1,0 +1,33 @@
+button “Back”  14,30 44x44
+heading “What Juniper is made of”  68,42 187x19.7
+    68,42 187x19.7 What Juniper is made of
+text “SWE head persona”  22,80 276x20
+    22,80 276x20 SWE head persona
+tab “Tools”, chosen  16,116 68.7x36
+    33.3,126 34.3x16.3 Tools
+tab “Flows”, not chosen  84.7,116 71.3x36
+    102,126 37x16.3 Flows
+tab “Skills”, not chosen  156,116 68.7x36
+    173.3,126 34.3x16.3 Skills
+tab “Workers”, not chosen  224.7,116 79.3x36
+    242,126 52.3x16.3 Workers
+heading “Mandatory, MANDATORY, 3”  22,184 101.3x18
+    22,184 88.7x18 MANDATORY
+    116.7,184 6.7x16 3
+button “How tools work”  200.7,162 97.3x48
+    200.7,184 97.3x20 How tools work
+button “Agent basics, Talks to you, asks you, keeps its board.”  16,210 288x81
+    66,222 93.7x21 Agent basics
+    66,243 197x36 in 2 lines Talks to you, asks you, keeps its board.
+button “Notes and memory, Remembers what matters for the project.”  16,291 288x81
+    66,303 137.3x21 Notes and memory
+    66,324 197x36 in 2 lines Remembers what matters for the project.
+button “Files, Reads and changes files in the project.”  16,372 288x81
+    66,384 34.3x21 Files
+    66,405 197x36 in 2 lines Reads and changes files in the project.
+text “Browser isn’t offered anymore. Take the change back, or choose something else.”  22,465 276x63
+    22,465 276x63 in 3 lines Browser isn’t offered anymore. Take the change back, or choose something else.
+button “Cancel”  16,534 81.7x44
+    34,546 45.7x20 Cancel
+button “Save”, can't be pressed  106.7,534 197.3x44
+    189,546 33x20 Save

@@ -1,0 +1,11 @@
+requirementDiagram
+  requirement lights {
+    id: 1
+    text: Every boat has lights.
+    risk: high
+    verifymethod: inspection
+  }
+  element ferry {
+    type: boat
+  }
+  ferry - satisfies -> lights

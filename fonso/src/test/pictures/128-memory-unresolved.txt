@@ -1,0 +1,18 @@
+button “Back”  14,38 44x44
+heading “What Juniper is made of”  86.3,50 187x19.7
+    86.3,50 187x19.7 What Juniper is made of
+text “SWE head persona”  22,88 316x20
+    22,88 316x20 SWE head persona
+tab “Workers”, not chosen  16,124 73.3x36
+    20,134 52.3x16.3 Workers
+tab “Plugins”, not chosen  89.3,124 82x36
+    106.7,134 47.7x16.3 Plugins
+tab “Abilities”, not chosen  171.3,124 86x36
+    188.7,134 51.7x16.3 Abilities
+tab “Memory”, chosen  257.3,124 86.7x36
+    274.7,134 52.3x16.3 Memory
+heading “Memory profile, MEMORY PROFILE”  22,186 126x18
+    22,186 126x18 MEMORY PROFILE
+text “No memory pack for this kind of project, Saved memories stay and can be searched. New ones are not saved until a pack for this kind of project is installed.”  16,212 328x99
+    32,224 286.7x21 No memory pack for this kind of project
+    32,245 296x54 in 3 lines Saved memories stay and can be searched. New ones are not saved until a pack for this kind of project is installed.

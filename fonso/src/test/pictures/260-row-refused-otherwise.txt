@@ -1,0 +1,41 @@
+button “Back”  14,38 44x44
+heading “Details”  153.3,50 53x19.7
+    153.3,50 53x19.7 Details
+text “Juniper”  22,92 81.7x30
+    22,92 81.7x30 Juniper
+text “Claude Opus 5.6 · Anthropic”  22,122 172.7x20
+    22,122 172.7x20 Claude Opus 5.6 · Anthropic
+tab “Team”, not chosen  16,154 109.3x44
+    53,168 35.7x16.3 Team
+tab “Setup”, chosen  125.3,154 109.3x44
+    161.7,168 37x16.3 Setup
+tab “Context”, not chosen  234.7,154 109.3x44
+    264.7,168 49.3x16.3 Context
+heading “Runs on, RUNS ON”  22,220 63.3x18
+    22,220 63.3x18 RUNS ON
+text “Computer, studio”  16,246 328x50
+    32,260.7 71x21 Computer
+    289,261.7 39x19 studio
+button “Move to another computer…, The move couldn’t start.”  16,296 328x63
+    32,308 201.3x21 Move to another computer…
+    32,329 139.3x18 The move couldn’t start.
+button “Details”  34,373 43.7x20
+    34,373 43.7x20 Details
+text “Harness, OpenCode”  16,407 328x50
+    32,421.7 60x21 Harness
+    263,422.7 65x19 OpenCode
+text “Model, Claude Opus 5.6”  16,457 328x50
+    32,471.7 44.7x21 Model
+    226,472.7 102x19 Claude Opus 5.6
+button “Move to another harness…”  16,507 328x50
+    32,521.7 191.3x21 Move to another harness…
+text “Persona, SWE head · Built in”  16,569 328x63
+    32,581 60x21 Persona
+    32,602 107.7x18 SWE head · Built in
+button “Made of, 24 capabilities, 3 flows, 2 skills”  16,632 328x63
+    32,644 59x21 Made of
+    32,665 176.7x18 24 capabilities, 3 flows, 2 skills
+button “Do not disturb”  16,707 328x50
+    32,721.7 101.7x21 Do not disturb
+button “Sleep”  16,757 328x50
+    32,771.7 40.7x21 Sleep

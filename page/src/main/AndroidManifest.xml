@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application>
+        <!--
+        Shows a page that a Fonso has written, in a process of its own. The page is loaded once and can't be loaded
+        again without losing what the person did in it, so the activity stays the same through every change of the phone.
+        -->
+        <activity
+            android:name="io.cortexkit.alfonso.page.PageActivity"
+            android:configChanges="colorMode|density|fontScale|keyboard|keyboardHidden|layoutDirection|locale|mcc|mnc|navigation|orientation|screenLayout|screenSize|smallestScreenSize|touchscreen|uiMode"
+            android:exported="false"
+            android:process=":page"
+            android:theme="@style/Theme.Page"
+            android:windowSoftInputMode="adjustResize" />
+        <!--
+        The same for a Fonso without network. The app's own manifest says that this process may not reach it: the build tools leave such a list
+        out when it stands here, without a word.
+        -->
+        <activity
+            android:name="io.cortexkit.alfonso.page.PageWithoutNetworkActivity"
+            android:configChanges="colorMode|density|fontScale|keyboard|keyboardHidden|layoutDirection|locale|mcc|mnc|navigation|orientation|screenLayout|screenSize|smallestScreenSize|touchscreen|uiMode"
+            android:exported="false"
+            android:process=":page_alone"
+            android:theme="@style/Theme.Page"
+            android:windowSoftInputMode="adjustResize" />
+        <service
+            android:name="io.cortexkit.alfonso.page.PageService"
+            android:exported="false" />
+        <provider
+            android:name="io.cortexkit.alfonso.page.PageFileProvider"
+            android:authorities="${applicationId}.page"
+            android:exported="false" />
+
+        <!-- Android's web view would otherwise send Google counts of what happened in it. -->
+        <meta-data
+            android:name="android.webkit.WebView.MetricsOptOut"
+            android:value="true" />
+    </application>
+</manifest>

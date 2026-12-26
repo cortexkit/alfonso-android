@@ -1,0 +1,29 @@
+sheet “Check every picture’s size”  0,64 360x756
+heading “Check every picture’s size”  22,100 270x25
+    22,100 270x25 Check every picture’s size
+button “Close”  302,92 44x44
+text “Quiet for 6m · since 1:52 PM”  22,138 164.3x18
+    22,138 164.3x18 Quiet for 6m · since 1:52 PM
+text “magick identify -format '%f %wx%h' maps/*.png”  16,170 328x58
+    16,170 308x38 in 2 lines magick identify -format '%f %wx%h' maps/*.png
+text “Only the beginning of the command is here.”  24,234 251x18
+    24,234 251x18 Only the beginning of the command is here.
+text “Draw the map for the handout · studio”  24,266 218.7x18
+    24,266 218.7x18 Draw the map for the handout · studio
+heading “Output, OUTPUT, 9 lines so far”  22,314 135x18
+    22,314 56x18 OUTPUT
+    84,314 73x18 9 lines so far
+text “90 KB were printed before this and aren’t here.”  24,340 267x18
+    24,340 267x18 90 KB were printed before this and aren’t here.
+text “Output withheld”  32,384 110x19
+    32,384 110x19 Output withheld
+text “2 KB are missing here.”  32,403 161.3x19
+    32,403 161.3x19 2 KB are missing here.
+text “a very long line a very long line a very long line a very long line a very long line a very long line a very long line a very long line a very long line  5 KB more in this line”  32,422 296x95
+    32,422 296x95 in 5 lines a very long line a very long line a very long line a very long line a very long line a very long line a very long line a very long line a very long line  5 KB more in this line
+button “Copy”  16,548 84.3x34
+    55,557 32.3x16.3 Copy
+button “Hold to stop”  16,674 328x52
+    150.3,689.7 87.3x21 Hold to stop
+text “This ends the command on studio. Juniper sees that you stopped it.”  24,736 312x36
+    24,736 312x36 in 2 lines This ends the command on studio. Juniper sees that you stopped it.

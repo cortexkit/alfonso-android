@@ -1,0 +1,28 @@
+[package]
+name = "phone-display"
+description = "The cards that a tool's maker draws for its calls: a row and a page as finished lists, without connection, clock, thread or file"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+# Reads what a computer says about a tool's cards. The chat's rows are worded from the same answers, so there is one reader.
+alfonso-chat.workspace = true
+cortexkit-occipital-call-view.workspace = true
+cortexkit-occipital-lang.workspace = true
+cortexkit-occipital-registry.workspace = true
+phone-merge = { path = "../phone-merge" }
+# For the one list of the signs that nobody can see.
+phone-signed = { path = "../phone-signed" }
+phone-views = { path = "../phone-views" }
+phone-wire = { path = "../phone-wire" }
+serde.workspace = true
+serde_json = { workspace = true, features = ["raw_value"] }
+
+[lints]
+workspace = true
+
+# One test program for all behaviour, so that a change in the library links once and not once per topic.
+[[test]]
+name = "behaviour"
+path = "tests/behaviour/main.rs"

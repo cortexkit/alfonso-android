@@ -1,0 +1,10 @@
+button “Menu”  14,30 44x44
+button “Filter”  262,30 44x44
+text “Juniper”  132.3,42.7 55x19
+    132.3,42.7 55x19 Juniper
+text “Stopped by an error · 5h, Harbour walk · studio”  0,84 320x70
+    104,92 152.7x19.3 Stopped by an error · 5h
+    89,114.3 123.7x18 Harbour walk · studio
+text “Details of Juniper”  24,154 102x18
+    24,154 102x18 Details of Juniper
+text “Juniper”, Stopped by an error · 5h · 1 waiting for you  0,504 320x80

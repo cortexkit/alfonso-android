@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The colors of the light look, named by what they are for. values-night holds the dark ones under the same names. -->
+<resources>
+    <!-- The page. -->
+    <color name="paper">#f6f4ee</color>
+    <!-- Text. -->
+    <color name="ink">#1c1b19</color>
+    <!-- Second lines and small labels. -->
+    <color name="soft">#6b6862</color>
+    <!-- Times, hints and empty signs. -->
+    <color name="faint">#9c988f</color>
+    <!-- Behind the person's own words, and behind a day. -->
+    <color name="bubble">#ece8dd</color>
+    <!-- Cards and round buttons. -->
+    <color name="card">#ffffff</color>
+    <!-- The row of creatures at the bottom of the home page. In the dark it floats, so it is lighter than a card. -->
+    <color name="dock">#ffffff</color>
+    <!-- Behind a Fonso's reply, and behind its work. -->
+    <color name="reply">#f1eee5</color>
+    <!-- The chosen part of a switch or a row of filters. -->
+    <color name="chosen">#ece8dd</color>
+    <!-- Borders. Already has its transparency. -->
+    <color name="hairline">#1f1c1b19</color>
+    <!-- Something waits for the person. -->
+    <color name="amber">#c96d12</color>
+    <!-- Behind a question or an approval. -->
+    <color name="wash">#fff3e2</color>
+    <!-- The border of a wash. -->
+    <color name="wash_line">#f2d4a3</color>
+    <!-- Something failed, or ends for good. -->
+    <color name="brick">#c24538</color>
+    <!-- Finished, or at work. -->
+    <color name="moss">#6f8a50</color>
+    <!-- Words that lead somewhere, and web addresses. -->
+    <color name="link">#3f6f9f</color>
+    <!-- The main button. -->
+    <color name="button">#1c1b19</color>
+    <!-- Words and signs on the main button. -->
+    <color name="on_button">#ffffff</color>
+    <!-- Words and numbers on amber or brick. In the dark look those two are light, so what stands on them is dark. -->
+    <color name="on_badge">#ffffff</color>
+
+    <!--
+        Colored code, by what a part of it means (`Ink` of the words). They follow the rule of the apps on the computers (Rune, `syntax.rs`):
+        the same hue for each meaning there and here, all equally bright. Comments and punctuation are the app's own greys. On the ground of
+        a box with code, `bubble`, each has at least 4.5 to 1.
+    -->
+    <color name="code_keyword">#643f88</color>
+    <color name="code_string">#1c6425</color>
+    <color name="code_number">#7c4300</color>
+    <color name="code_comment">#6b6862</color>
+    <color name="code_type">#026161</color>
+    <color name="code_function">#1d5494</color>
+    <color name="code_property">#89313e</color>
+    <color name="code_punctuation">#6b6862</color>
+    <color name="code_inserted">#067836</color>
+    <color name="code_deleted">#a83634</color>
+    <color name="code_parameter">#1c1b19</color>
+    <color name="code_heading">#7a366e</color>
+    <color name="code_link">#035d76</color>
+    <color name="code_operator">#44423e</color>
+    <color name="code_regex">#04634c</color>
+    <color name="code_attribute">#893717</color>
+</resources>

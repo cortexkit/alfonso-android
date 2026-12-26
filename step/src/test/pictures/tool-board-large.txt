@@ -1,0 +1,28 @@
+sheet “Read the board”  0,64 360x756
+button “Close”  18,92 44x44
+heading “Read the board”  77,99 152.7x30
+    77,99 152.7x30 Read the board
+text “2:05 PM · Took 1.2 s”  22,146 226.7x34.7
+    22,146 226.7x34.7 2:05 PM · Took 1.2 s
+text “Coastal stations”  20,205.7 182x34.7
+    20,205.7 182x34.7 Coastal stations
+text “Ready for rain.”  20,252.3 160x34.7
+    20,252.3 160x34.7 Ready for rain.
+heading “Items, ITEMS”  22,315 86x35.3
+    22,315 86x35.3 ITEMS
+text “Calibrate the west gauge, Done”  16,358.3 328x84.7
+    32,370.3 221.7x60.7 in 2 lines Calibrate the west gauge
+    265.7,383 62.3x35.3 Done
+text “Record the wind, Active, every ten minutes”  16,443.7 328x94
+    32,458 188.3x30.3 Record the wind
+    254.7,455.7 73.3x35.3 Active
+    32,491 196.7x34.7 every ten minutes
+text “Replace the east lid, Blocked”  16,538.3 328x84.7
+    32,550.3 190.3x60.7 in 2 lines Replace the east lid
+    234.3,563 93.7x35.3 Blocked
+button “Details”  16,635 328x61
+    32,647 86.7x37 Details
+button “Previous call”  16,740 44x44
+text “12 of 14”  70,744.7 220x34.7
+    70,744.7 220x34.7 12 of 14
+button “Next call”  300,740 44x44

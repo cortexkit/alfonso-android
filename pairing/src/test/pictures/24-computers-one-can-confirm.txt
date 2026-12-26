@@ -1,0 +1,17 @@
+heading “Pair home-pc”  22,68 145.7x30
+    22,68 145.7x30 Pair home-pc
+text “On home-pc, open Alfonso and choose Computers, then Add a phone. Then scan the code it shows.”  22,112 316x69
+    22,112 316x69 in 3 lines On home-pc, open Alfonso and choose Computers, then Add a phone. Then scan the code it shows.
+text “No Alfonso app there? Run ck callosum pair --qr”  24,197 312x36
+    24,197 312x36 in 2 lines No Alfonso app there? Run ck callosum pair --qr
+button “Scan the code”  16,247 328x52
+    129,262.7 102x21 Scan the code
+button “Paste the code”  16,309 328x52
+    126.3,324.7 107.3x21 Paste the code
+heading “Or confirm on another computer, OR CONFIRM ON ANOTHER COMPUTER”  22,387 271x18
+    22,387 271x18 OR CONFIRM ON ANOTHER COMPUTER
+button “home-pc, Online”  16,413 328x63
+    52,425 64.3x21 home-pc
+    52,446 36.7x18 Online
+button “Sign out”  16,728 328x52
+    150.3,743.7 59.7x21 Sign out

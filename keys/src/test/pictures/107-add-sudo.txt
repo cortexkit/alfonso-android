@@ -1,0 +1,25 @@
+sheet “Add a secret”  0,64 360x756
+button “Cancel”  16,103.3 61x21
+    22,103.3 49x21 Cancel
+button “Save”  275,92 69x44
+    293,104 33x20 Save
+heading “Add a secret”  22,146 107.3x25
+    22,146 107.3x25 Add a secret
+one of several “API key”, not chosen  16,192 72x34
+    29,199.3 46x19.3 API key
+one of several “Site login”, not chosen  95,192 84.7x34
+    108,199.3 58.7x19.3 Site login
+one of several “Password for sudo”, chosen  186.7,192 142.3x34
+    199.7,199.3 116.3x19.3 Password for sudo
+field “Name, Fonsos ask for it by this name., sudo-home”  16,233 328x95
+    16,233 113.3x21 sudo-home
+    22,233 34.7x18 Name
+    22,310 177x18 Fonsos ask for it by this name.
+heading “Password for sudo on home-pc”  22,340 183x18
+    22,340 183x18 Password for sudo on home-pc
+field “Password, ”  16,363 328x71
+    16,363 113.3x21 
+    22,363 57.7x18 Password
+button “Show”  310,400 20x20
+text “Sealed on this phone. Only your computers can open it, and Fonsos never see it.”  24,446 312x36
+    24,446 312x36 in 2 lines Sealed on this phone. Only your computers can open it, and Fonsos never see it.

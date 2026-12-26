@@ -1,0 +1,8 @@
+heading “Harbour map, home-pc”  50,43.3 100.3x37.7
+    50,43.3 100.3x19.7 Harbour map
+    50,63 50.3x18 home-pc
+button “Close”  302,40 44x44
+heading “Harbour map”  116.7,472.7 126.7x28.7
+    116.7,472.7 126.7x28.7 Harbour map
+text “home-pc doesn’t share it with the phone.”  45.3,509.3 269.7x22
+    45.3,509.3 269.7x22 home-pc doesn’t share it with the phone.

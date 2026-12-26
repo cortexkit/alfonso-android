@@ -1,0 +1,38 @@
+sheet “Read a room”  0,64 360x756
+button “Close”  18,92 44x44
+heading “Read a room”  77,101.3 107.3x25
+    77,101.3 107.3x25 Read a room
+text “2:05 PM · Took 1.2 s”  22,146 118x18
+    22,146 118x18 2:05 PM · Took 1.2 s
+text “Room”  30,199 37x20
+    30,199 37x20 Room
+text “#harbour”  272,200.7 58x16.3
+    272,200.7 58x16.3 #harbour
+text “214 more not shown”  24,241 119x18
+    24,241 119x18 214 more not shown
+heading “Output, OUTPUT, 2,480 lines”  22,295 124x18
+    22,295 56x18 OUTPUT
+    84,295 62x18 2,480 lines
+button “Copy · Output, Copy”  305.7,273 32.3x48
+    305.7,295 32.3x20 Copy
+text “low water 1”  16,321 328x30
+text “low water 2”  16,351 328x19
+text “low water 3”  16,370 328x19
+text “low water 4”  16,389 328x19
+text “low water 5”  16,408 328x19
+text “low water 6”  16,427 328x19
+text “low water 7”  16,446 328x19
+text “low water 8”  16,465 328x30
+button “Show all”  20,521 53.3x20
+    20,521 53.3x20 Show all
+text “480 more lines not shown”  24,561 149.3x18
+    24,561 149.3x18 480 more lines not shown
+heading “Posts, POSTS”  22,609 45.3x18
+    22,609 45.3x18 POSTS
+text “Tally · post #801, The west gauge is dry. / I’ll look at it once more at noon. /  / The others are fine.”  16,635 328x93
+    32,647 104.3x16.3 Tally · post #801
+    32,663.3 181.3x72 in 4 lines The west gauge is dry. / I’ll look at it once more at noon. /  / The others are fine.
+button “Previous call”  16,740 44x44
+text “12 of 14”  70,753 220x18
+    70,753 220x18 12 of 14
+button “Next call”  300,740 44x44

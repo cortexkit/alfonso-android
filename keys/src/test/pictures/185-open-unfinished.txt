@@ -1,0 +1,15 @@
+button “Back”  14,38 44x44
+heading “Vault recovery”  124.3,50 111.3x19.7
+    124.3,50 111.3x19.7 Vault recovery
+text “Your recovery file holds your recovery key, not your vault. Open it here to see your 24 recovery words.”  24,98 312x66
+    24,98 312x66 in 3 lines Your recovery file holds your recovery key, not your vault. Open it here to see your 24 recovery words.
+text “If you lose every computer, you’ll also need a vault backup.”  24,174 312x44
+    24,174 312x44 in 2 lines If you lose every computer, you’ll also need a vault backup.
+button “Your recovery file isn’t saved yet, Made with studio, 12:06 PM”  16,232 328x84
+    82,244 221x42 in 2 lines Your recovery file isn’t saved yet
+    82,286 160.7x18 Made with studio, 12:06 PM
+button “Your recovery file isn’t finished yet, Made with studio, 12:06 PM”  16,316 328x84
+    82,328 221x42 in 2 lines Your recovery file isn’t finished yet
+    82,370 160.7x18 Made with studio, 12:06 PM
+button “Open a recovery file”  16,728 328x52
+    122.3,743.7 143.7x21 Open a recovery file

@@ -1,0 +1,33 @@
+sheet “Send to”  0,64 360x756
+button “Cancel”  14,96 44x44
+button “Send”, An attachment is too large., can't be pressed  278,96 70x44
+    296,108 34x20 Send
+heading “Send to”  150.7,108 58.7x19.7
+    150.7,108 58.7x19.7 Send to
+text “1 photo”  16,152 328x62
+    82,172.7 54.7x21 1 photo
+text “1 file, An attachment is too large.”  16,214 328x63
+    82,226 36x21 1 file
+    82,247 156x18 An attachment is too large.
+field “Add a note, Photos and files can be shared to Fonsos. Rooms accept text only., ”  16,289 328x90
+    16,289 113.3x21 
+    30,301.7 76.7x23 Add a note
+    22,343 316x36 in 2 lines Photos and files can be shared to Fonsos. Rooms accept text only.
+field “Search, ”  16,391 328x48
+    16,391 113.3x21 
+    60,403.7 49x23 Search
+heading “Fonsos, FONSOS”  22,465 57.7x18
+    22,465 57.7x18 FONSOS
+box “Juniper, home-pc”, off  16,491 328x63
+    82,503 55x21 Juniper
+    82,524 50.3x18 home-pc
+box “Moss, studio”, off  16,566 328x63
+    82,578 39.7x21 Moss
+    82,599 36x18 studio
+box “Wren, home-pc”, off  16,641 328x63
+    82,653 37.7x21 Wren
+    82,674 50.3x18 home-pc
+heading “Rooms, ROOMS”  22,732 52.3x18
+    22,732 52.3x18 ROOMS
+box “Harbour walk, Channel · home-pc”, off, Photos and files can be shared to Fonsos. Rooms accept text only., can't be pressed  16,758 328x28
+    82,770 96.3x21 Harbour walk

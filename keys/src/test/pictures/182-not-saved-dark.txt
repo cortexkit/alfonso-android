@@ -1,0 +1,16 @@
+heading “Credential Vault, studio”  16,40.7 282x39
+    64,40.7 115.7x21 Credential Vault
+    83,61.7 36x18 studio
+button “Close”  300,38 44x44
+text “Make a recovery passkey file”  22,106 247.7x25
+    22,106 247.7x25 Make a recovery passkey file
+text “Passkey”, Done  32,157 296x21
+    62,157 60.7x21 Passkey
+text “Approval”, Done  32,190 296x21
+    62,190 64x21 Approval
+text “Sealing the file on studio”, Done  32,223 296x21
+    62,223 178.7x21 Sealing the file on studio
+text “Not saved yet. The file is only on this screen until you save it.”  24,270 312x36
+    24,270 312x36 in 2 lines Not saved yet. The file is only on this screen until you save it.
+button “Save the file”  16,728 328x52
+    135.7,743.7 89x21 Save the file

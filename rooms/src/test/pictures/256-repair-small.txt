@@ -1,0 +1,24 @@
+button “Back”  14,30 44x44
+button “Members”  262,30 44x44
+heading “Harbour walk”  109,42 102x19.7
+    109,42 102x19.7 Harbour walk
+text “This room stopped syncing with your other computers.”  58,92 232x32.7
+    58,92 232x32.7 in 2 lines This room stopped syncing with your other computers.
+button “Repair”  58,136.7 67x34
+    71,145.7 41x16.3 Repair
+text “Then I order it now.”  68,201.7 135.7x2.3
+text “Tally joined”  0,220 320x34
+    128,232 64.3x18 Tally joined
+heading “New”  0,254 320x30
+    146.7,264 26.3x18 New
+text “Juniper, 1:58 PM”  55,296 100.3x23
+    57,297 44.3x18 Juniper
+    107.3,297 48x18 1:58 PM
+button “Moss, The printer needs the sizes by four. Is the wide sign decided?”  68,329 225x54
+    102,329 32x18 Moss
+    79,347 214x36 in 2 lines The printer needs the sizes by four. Is the wide sign decided?
+text “The map says 1.9 km. @mila, do we round that to 2 km on the sign?”  68,391 225x69
+text “Moss and Tally”  68,460 130.3x34
+    102,472 86.3x18 Moss and Tally
+text “You can’t post in this room.”, is said when it changes  40,554 168.3x20
+    40,554 168.3x20 You can’t post in this room.

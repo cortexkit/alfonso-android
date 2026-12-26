@@ -1,0 +1,10 @@
+button “Back”  14,38 44x44
+button “Members”  302,38 44x44
+heading “Harbour walk”  129,50 102x19.7
+    129,50 102x19.7 Harbour walk
+heading “No activity yet”  113.3,264 133.3x28.7
+    113.3,264 133.3x28.7 No activity yet
+text “Nobody has posted in this room yet.”  60.3,300.7 239.7x22
+    60.3,300.7 239.7x22 Nobody has posted in this room yet.
+field “Message Harbour walk, ”  24,746.7 312x43
+    24,746.7 113.3x23 

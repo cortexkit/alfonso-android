@@ -1,0 +1,8 @@
+heading “Tally asks, On home-pc”  16,40.7 282x39
+    64,40.7 72.3x21 Tally asks
+    83,61.7 70x18 On home-pc
+button “Close”  300,38 44x44
+heading “Tally wants to use a secret”  30,104 154.7x18
+    30,104 154.7x18 Tally wants to use a secret
+text “Expires in 9 min”  30,127 91.3x18
+    30,127 91.3x18 Expires in 9 min

@@ -1,0 +1,9 @@
+sheet “Installing Claude Code on studio…”  0,577 360x243
+heading “Installing Claude Code on studio…”  22,603 289.7x25
+    22,603 289.7x25 Installing Claude Code on studio…
+text “Checking…”  22,658 66.7x20
+    22,658 66.7x20 Checking…
+text “It goes on when you close this.”  22,688 190.3x20
+    22,688 190.3x20 It goes on when you close this.
+button “Close”  16,724 328x52
+    159.7,739.7 40.7x21 Close

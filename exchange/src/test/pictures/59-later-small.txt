@@ -1,0 +1,5 @@
+sheet “Send to”  0,308 320x332
+button “Done”  237.7,340 70.3x44
+    255.7,352 34.3x20 Done
+text “Alfonso sends it to Moss as soon as studio can be reached”, is said when it changes  30,408 260x126
+    30,484 260x50 in 2 lines Alfonso sends it to Moss as soon as studio can be reached

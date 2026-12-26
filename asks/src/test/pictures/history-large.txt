@@ -1,0 +1,24 @@
+button “Back”  14,38 44x44
+button “More”  302,38 44x44
+heading “Permissions”  121.7,47.7 116.3x24.3
+    121.7,47.7 116.3x24.3 Permissions
+tab “Allowed now”, not chosen  16,92.7 196x46.3
+    39.7,100.7 148.7x30.3 Allowed now
+tab “History”, chosen  212,92.7 131.7x46.3
+    235.7,100.7 84.3x30.3 History
+DropdownList “Answered by, You”  16,146 239.7x49.3
+    29,152 148x37.3 Answered by
+    182,155.7 44.7x30.3 You
+DropdownList “All Fonsos”  16,198 165x42.3
+    29,204 123x30.3 All Fonsos
+heading “Today, TODAY”  22,259.3 93.3x35.3
+    22,259.3 93.3x35.3 TODAY
+button “Run a command outside the sandbox, Juniper, Allowed once · this phone, 2:02 PM”  16,302.7 328x274.3
+    76,314.7 252x111 in 3 lines Run a command outside the sandbox
+    76,425.7 82.7x34.7 Juniper
+    76,460.3 252x69.3 in 2 lines Allowed once · this phone
+    76,529.7 95.7x35.3 2:02 PM
+button “Use “printer-key” for harbour-print.example, Juniper, Always allowed · Alfonso on studio, 1:47 PM”  16,577 328x243
+    76,589 252x148 in 4 lines Use “printer-key” for harbour-print.example
+    76,737 82.7x34.7 Juniper
+    76,771.7 252x69.3 in 2 lines Always allowed · Alfonso on studio

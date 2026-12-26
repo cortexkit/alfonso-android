@@ -1,0 +1,10 @@
+text “Wakes them now, even in quiet hours.”, is said when it changes  57,653.7 217.7x18
+    57,653.7 217.7x18 Wakes them now, even in quiet hours.
+switch “Urgent”, on  291,638.3 46x27
+button “Reply to Moss, Moss, The ramp is 1.20 m wide, so two wheelchairs don’t pass each other.”, folded, is said when it changes  46,692 250x48
+    46,698 32x18 Moss
+    46,716 250x18 The ramp is 1.20 m wide, so two wheelchairs don’t pass each other.
+button “Cancel”  306,692 48x48
+field “Message harbour-walk, @Moss which lamp?”  10,745 298x43
+    10,745 147x23 @Moss which lamp?
+button “Send message”  308,744 42x44

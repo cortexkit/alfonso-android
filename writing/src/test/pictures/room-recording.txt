@@ -1,0 +1,2 @@
+text “Recording, 0:14”  58,757 187x22
+button “Record a voice message”  294,746 42x44

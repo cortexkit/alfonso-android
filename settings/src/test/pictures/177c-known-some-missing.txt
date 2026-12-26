@@ -1,0 +1,26 @@
+button “Back”  14,38 44x44
+heading “What you know”  121.7,50 116.7x19.7
+    121.7,50 116.7x19.7 What you know
+text “A project’s line is used instead of its workspace’s.”  24,92 284.7x18
+    24,92 284.7x18 A project’s line is used instead of its workspace’s.
+text “Couldn’t read the workspaces and projects on studio, so some may be missing.”  30,136 300x40
+    30,136 300x40 in 2 lines Couldn’t read the workspaces and projects on studio, so some may be missing.
+text “home-pc isn’t answering, so some may be missing.”  30,181 300x40
+    30,181 300x40 in 2 lines home-pc isn’t answering, so some may be missing.
+heading “Workspaces, WORKSPACES”  22,261 96.3x18
+    22,261 96.3x18 WORKSPACES
+button “Harbour, I know every path along the shore.”  16,287 328x63
+    32,299 59x21 Harbour
+    32,320 197x18 I know every path along the shore.
+heading “Projects, PROJECTS”  22,378 72x18
+    22,378 72x18 PROJECTS
+button “Harbour walk, I’m new to printing.”  16,404 328x63
+    32,416 96.3x21 Harbour walk
+    32,437 110.7x18 I’m new to printing.
+button “Garden, Not set, None of its computers is answering.”, can't be pressed  16,467 328x81
+    32,479 52.3x21 Garden
+    32,500 42.3x18 Not set
+    32,518 208.7x18 None of its computers is answering.
+button “0f3d9a77-old-maps, Maps before 1950.”  16,548 328x63
+    32,560 145x21 0f3d9a77-old-maps
+    32,581 109.3x18 Maps before 1950.

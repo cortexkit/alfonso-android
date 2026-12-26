@@ -1,0 +1,33 @@
+button “Menu”  14,38 44x44
+button “Search”  204,38 48x44
+button “Needs you”, 3  252,38 48x44
+button “Chat detail”  300,38 48x44
+button “Juniper, Voice call, Juniper”  77.3,38 109x44
+    91.3,50.7 55x19 Juniper
+button “pdfinfo -box, in print, 1.2 s”  28,337 304x38
+    52,346.7 88x19 pdfinfo -box
+    148,347 40x18 in print
+    307.7,347 24.3x18 1.2 s
+button “Still running in the background, Watch the tide table”  28,375 304x38
+    52,385.3 133.7x17.7 Watch the tide table
+button “Print the handout, Exit 1”  28,413 304x38
+    52,423.3 116x17.7 Print the handout
+    303,423 29x18 Exit 1
+button “Asked about the ramp, Is 8 m right for the ramp?”  28,451 304x63
+    52,461.3 146.7x17.7 Asked about the ramp
+    52,487 156.3x20 Is 8 m right for the ramp?
+button “tides.csv, data, 0.1 s”, To be dropped  28,514 304x38
+    52,524 60.3x17.7 tides.csv
+    120.3,524 25.7x18 data
+    308.3,524 23.7x18 0.1 s
+button “Both tables, Stopped”  28,552 304x38
+    52,562.3 76x17.7 Both tables
+    282,562 50x18 Stopped
+text “Tide tables, The table for Friday is new.”  28,590 304x52
+    52,597 63.7x18 Tide tables
+    52,615 165.7x20 The table for Friday is new.
+text “The table is older than the walk.”  52,649 280x20
+text “Now I’ll write both times below the map.”, Juniper  16,694 328x20
+button “More for Juniper”  24,746 44x44
+field “Message Juniper, ”  76,746.7 260x43
+    76,746.7 113.3x23 

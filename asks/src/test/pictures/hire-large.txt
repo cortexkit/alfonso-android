@@ -1,0 +1,22 @@
+heading “Juniper, studio”  16,36 282x50.7
+    64,36 68.7x26.7 Juniper
+    83,62.7 47x24 studio
+button “Close”  300,39.3 44x44
+text “Juniper proposes hiring a Fonso”  30,106.7 300x84.7
+    30,106.7 300x84.7 in 2 lines Juniper proposes hiring a Fonso
+text “Name, Harbour-signs”  32,229.3 181.3x71.7
+    32,229.3 67x34.7 Name
+    32,264 181.3x37 Harbour-signs
+text “In, Harbour walk, Reports to Juniper”  32,313 205.3x106.3
+    32,313 20.3x34.7 In
+    32,347.7 167.7x37 Harbour walk
+    32,384.7 205.3x34.7 Reports to Juniper
+text “Computer, studio”  32,431.3 110.3x71.7
+    32,431.3 110.3x34.7 Computer
+    32,466 78.3x37 studio
+text “/Users/mila/harbour-walk/signs, Starts in”  32,515 296x115.3
+    32,515 93.3x34.7 Starts in
+    32,549.7 296x80.7 in 2 lines /Users/mila/harbour-walk/signs
+text “In charge of, The signs along the walk: their texts in three languages, their sizes, and the printer’s questions.”  32,642.3 296x177.7
+    32,642.3 132x34.7 In charge of
+    32,677 296x201.7 in 5 lines The signs along the walk: their texts in three languages, their sizes, and the printer’s questions.

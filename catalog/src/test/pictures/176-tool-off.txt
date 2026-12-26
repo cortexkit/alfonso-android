@@ -1,0 +1,11 @@
+sheet “delete_page”  0,509 360x311
+heading “delete_page”  22,535 103.7x25
+    22,535 103.7x25 delete_page
+text “Changes, Off”  16,576 328x63
+    32,588 63x21 Changes
+    32,609 18.3x18 Off
+button “Turn on, Verify it’s you”  16,651 328x63
+    152.3,662 55.7x21 Turn on
+    142,685 76.3x18 Verify it’s you
+button “Close”  16,724 328x52
+    159.7,739.7 40.7x21 Close

@@ -1,0 +1,11 @@
+sheet “Claude Code couldn’t be installed”  0,531 360x289
+heading “Claude Code couldn’t be installed”  22,557 283.3x25
+    22,557 283.3x25 Claude Code couldn’t be installed
+text “There’s no room left on studio.”  22,598 188x20
+    22,598 188x20 There’s no room left on studio.
+text “No space left on device”  22,628 135.7x18
+    22,628 135.7x18 No space left on device
+button “Try again”  16,662 328x52
+    146.3,677.7 67.3x21 Try again
+button “Close”  16,724 328x52
+    159.7,739.7 40.7x21 Close

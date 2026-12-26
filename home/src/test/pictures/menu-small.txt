@@ -1,0 +1,22 @@
+button “Fonsos”, chosen  22,43.3 202x48
+    67,57 52.3x21 Fonsos
+button “Rooms”, You’re mentioned in a room  22,91.3 202x48
+    67,105 50.3x21 Rooms
+button “Flows”  22,139.3 202x48
+    67,153 42x21 Flows
+button “Catalog”  22,187.3 202x48
+    67,201 55x21 Catalog
+button “Computers”  22,235.3 202x48
+    67,249 79.3x21 Computers
+button “Sign-ins & keys”  22,283.3 202x48
+    67,297 109.7x21 Sign-ins & keys
+button “Quotas”  22,331.3 202x48
+    67,345 51.3x21 Quotas
+button “Budgets”  22,379.3 202x48
+    67,393 59.3x21 Budgets
+button “Permissions”  22,427.3 202x48
+    67,441 89.7x21 Permissions
+button “Settings”  22,488 202x48
+    67,501.7 59.3x21 Settings
+button “Hire a Fonso…”  22,536 202x48
+    67,549.7 101.7x21 Hire a Fonso…

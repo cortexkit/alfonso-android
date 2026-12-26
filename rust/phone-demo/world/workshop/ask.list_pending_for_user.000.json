@@ -1,0 +1,30 @@
+{
+ "result": [
+  {
+   "answerKind": "free_form",
+   "answerPhotos": true,
+   "askedAt": 1806294600000,
+   "askerAgentID": "agent_d69b045b870e8e9e",
+   "askerSessionID": "ses_aa2381b2beecaeffa4d7",
+   "blocking": false,
+   "deliver": "phone",
+   "materialDamage": false,
+   "purpose": "general",
+   "question": "Should the harbour light burn all night?",
+   "recipientKind": "user",
+   "requestID": "ask_harbour_light",
+   "silencePolicy": {
+    "effectiveAutonomy": 0.0,
+    "mode": "block"
+   },
+   "urgency": "normal",
+   "revision": 1,
+   "context": "The fishermen come home at four. Until now it goes out at midnight.",
+   "whyItMatters": "A light that burns all night needs a new lamp twice a year.",
+   "asOf": {
+    "incarnation": "4650be15c1cba16a3989fedccd6d0d50",
+    "seq": "@count"
+   }
+  }
+ ]
+}

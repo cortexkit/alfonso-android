@@ -1,0 +1,42 @@
+sheet “Needs you”  0,64 360x756
+button “Newest first”  252,96 44x44
+button “Close”  302,96 44x44
+heading “Needs you”  139.3,108 81.3x19.7
+    139.3,108 81.3x19.7 Needs you
+one of several “All 4”, chosen  16,153 53.3x34
+    29,160.3 27.3x19.3 All 4
+one of several “Approvals 1”, not chosen  76.3,153 98.3x34
+    89.3,160.3 72.3x19.3 Approvals 1
+one of several “Asks 3”, not chosen  181.7,153 66x34
+    194.7,160.3 40x19.3 Asks 3
+one of several “Notices 0”, not chosen  254.7,153 86x34
+    267.7,160.3 60x19.3 Notices 0
+text “Deletion cancelled.”  16,198 328x50
+    66,212.7 137.7x21 Deletion cancelled.
+heading “Approvals, APPROVALS, 1”  22,276 93.7x18
+    22,276 82.7x18 APPROVALS
+    110.7,276 5x16 1
+button “Tally · home-pc, Allow using the key for the printer’s website?, Expires in 9 min”  16,302 328x117.3
+    67,315 87.7x18 Tally · home-pc
+    67,338 263x46.3 in 2 lines Allow using the key for the printer’s website?
+    67,389.3 90.3x18 Expires in 9 min
+heading “Asks, ASKS, 3”  22,447.3 48.7x18
+    22,447.3 36x18 ASKS
+    64,447.3 6.7x16 3
+heading “2”  18,476.3 109.7x32
+    121,484.3 6.7x16 2
+text “Juniper”  18,476.3 96x32
+    59,482 55x21 Juniper
+button “What should the first page of the handout show?, Blocking, 12m”  16,515.3 328x100.3
+    30,528.3 300x46.3 in 2 lines What should the first page of the handout show?
+    39,582.7 52x18 Blocking
+    284,582.7 23x18 12m
+button “May the ramp get its own picture?, 1h”  16,627.7 328x71.3
+    30,640.7 257.7x23.3 May the ramp get its own picture?
+    294.7,669 12.3x18 1h
+heading “1”  18,714 92.7x32
+    105.7,722 5x16 1
+text “Moss”  18,714 80.7x32
+    59,719.7 39.7x21 Moss
+button “Which paper should the sign be printed on?, Hard to undo, 3h”  16,753 328x33
+    30,766 300x46.3 in 2 lines Which paper should the sign be printed on?

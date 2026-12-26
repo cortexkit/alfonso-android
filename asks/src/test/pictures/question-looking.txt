@@ -1,0 +1,3 @@
+heading “Opening ask”  16,49.7 282x21
+    16,49.7 89.7x21 Opening ask
+button “Close”  300,38 44x44

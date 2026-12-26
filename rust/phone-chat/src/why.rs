@@ -1,0 +1,223 @@
+//! Why a chat brings nothing new. The screen has a sentence for each case.
+
+use std::sync::Arc;
+
+use alfonso_chat::list::follow::Failure;
+use alfonso_chat::list::shared::Entry;
+use alfonso_chat::list::words::{is_forbidden, is_gone, trouble};
+use alfonso_chat::module_names::{made_of_id, plain};
+use alfonso_chat::refusal::{Refusal, moved_away, not_offered};
+use alfonso_chat::transcript::{Unlocking, archived_chat_id};
+use subc_protocol::ErrorBody;
+
+/// Why a chat can't be read.
+///
+/// The cases are those in which the shared rules have a sentence of their own (`alfonso_chat::list::words`), so all apps tell the
+/// same things apart.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Why {
+    /// Its owner lets no app read it.
+    Private,
+    /// The Fonso is in the archive.
+    Archived,
+    /// The Fonso lives on another computer now, and the phone's lists don't know it yet.
+    LivesElsewhere,
+    /// The computer's CortexKit doesn't know how to serve a chat this way. It has to be updated.
+    TooOld,
+    /// The chat is still locked after a restart. That ends by itself.
+    Unlocking,
+    /// The chat isn't kept any more.
+    NoLongerKept,
+    /// The computer doesn't let this app read it.
+    NotAllowed,
+    /// The program that runs the chat is off, or it isn't ready yet. Chat Views itself is fine, and the chat goes on by itself when the
+    /// program is back. It has the program's name for a person, such as "Model Runner".
+    ProgramIsOff(Arc<str>),
+    /// Chat Views is busy.
+    Busy,
+    /// Chat Views is starting, or doesn't run.
+    NotRunning,
+    /// Chat Views can't be reached, or it says nothing.
+    Unreachable,
+    /// Anything else. The code is in the record.
+    Failed,
+}
+
+impl Why {
+    pub(crate) fn of(failure: &Failure) -> Self {
+        let Failure::Refused {
+            code,
+            message,
+            detail,
+        } = failure
+        else {
+            return Self::Unreachable;
+        };
+        let refusal = ErrorBody {
+            code: code.clone(),
+            message: message.clone(),
+            detail: detail.clone(),
+        };
+        // An archived chat is refused with the code of one that has moved away.
+        if archived_chat_id(&refusal).is_some() {
+            return Self::Archived;
+        }
+        if is_forbidden(failure) {
+            return Self::Private;
+        }
+        if Unlocking::from_refusal(&refusal).is_some() {
+            return Self::Unlocking;
+        }
+        if let Some(program) = program_that_is_off(&refusal) {
+            return Self::ProgramIsOff(program);
+        }
+        if moved_away(&Refusal::Module(refusal)) {
+            return Self::LivesElsewhere;
+        }
+        if not_offered(code) {
+            return Self::TooOld;
+        }
+        if is_gone(failure) {
+            return Self::NoLongerKept;
+        }
+        match code.as_str() {
+            "module_reloading" | "module_warming" => Self::NotRunning,
+            "forbidden" | "not_admitted" | "permission_denied" | "unauthorized" => Self::NotAllowed,
+            code if code.ends_with("_required") || code.ends_with("_not_admitted") => {
+                Self::NotAllowed
+            }
+            code if code.starts_with("unknown_")
+                || code.ends_with("_unknown")
+                || code.ends_with("_not_found") =>
+            {
+                Self::NoLongerKept
+            }
+            "busy"
+            | "transient"
+            | "provider_unavailable"
+            | "unavailable"
+            | "rate_limited"
+            | "store_busy" => Self::Busy,
+            _ => Self::Failed,
+        }
+    }
+
+    /// Why nothing comes from the program that runs an open chat, by the chat's own entry. `None` when the entry says no reason, or one
+    /// that this version doesn't know: that nothing comes is then all that is known, and it can be over in a moment.
+    pub(crate) fn said_by(chat: &Entry) -> Option<Self> {
+        let refusal = trouble(chat)?;
+        if Unlocking::from_refusal(&refusal).is_some() {
+            return Some(Self::Unlocking);
+        }
+        program_that_is_off(&refusal).map(Self::ProgramIsOff)
+    }
+}
+
+/// The program that runs the chat, by its name for a person, where Chat Views says that it is off.
+fn program_that_is_off(refusal: &ErrorBody) -> Option<Arc<str>> {
+    let detail = refusal.detail.as_ref()?;
+    if detail.get("cause")?.as_str()? != "runner_away" {
+        return None;
+    }
+    let runner = detail.get("runner")?.as_str()?;
+    Some(plain(runner).map_or_else(|| made_of_id(runner).into(), Into::into))
+}
+
+#[cfg(test)]
+mod tests {
+    use alfonso_chat::list::words::{Names, words};
+    use serde_json::json;
+
+    use super::*;
+    use crate::refused;
+
+    /// Two failures are the same case here if and only if the shared rules have the same sentence for them.
+    #[test]
+    fn the_cases_are_those_of_the_shared_sentences() {
+        let codes = [
+            "chat_not_readable",
+            "session_held_elsewhere",
+            "session_moved",
+            "unknown_method",
+            "unknown_operation",
+            "unknown_op",
+            "method_not_found",
+            "not_implemented",
+            "not_found",
+            "unknown_session",
+            "session_unknown",
+            "session_released",
+            "unknown_thing",
+            "thing_not_found",
+            "forbidden",
+            "not_admitted",
+            "app_not_admitted",
+            "permission_denied",
+            "unauthorized",
+            "operator_carrier_required",
+            "module_reloading",
+            "module_warming",
+            "busy",
+            "transient",
+            "provider_unavailable",
+            "unavailable",
+            "rate_limited",
+            "store_busy",
+            "store_error",
+            "observation_unstable",
+        ];
+        let mut failures: Vec<Failure> = codes.map(|code| refused(code, "no", None)).into();
+        let archive = || Some(json!({"archive": "arc_1"}));
+        failures.push(refused("session_held_elsewhere", "no", archive()));
+        failures.push(refused("session_moved", "no", archive()));
+        let locked = Some(json!({"cause": "key_unavailable"}));
+        failures.push(refused("provider_unavailable", "no", locked));
+        for detail in [
+            json!({"cause": "runner_away", "runner": "broca"}),
+            json!({"cause": "runner_away", "runner": "thalamus-harness"}),
+            json!({"cause": "runner_away", "runner": "my-own_runner"}),
+            // Without the program's name nobody could say what is off.
+            json!({"cause": "runner_away"}),
+            json!({"cause": "something_new", "runner": "broca"}),
+            json!({"runner": "broca"}),
+        ] {
+            failures.push(refused("provider_unavailable", "no", Some(detail)));
+        }
+        failures.push(Failure::RouteDead);
+        failures.push(Failure::Other("no answer in time".into()));
+        let names = Names {
+            fonso: "Ada",
+            computer: "studio",
+        };
+        for one in &failures {
+            for other in &failures {
+                assert_eq!(
+                    Why::of(one) == Why::of(other),
+                    words(one, names) == words(other, names),
+                    "{one:?} and {other:?}"
+                );
+            }
+        }
+        let named = |why: &Why| match why {
+            Why::ProgramIsOff(program) => Some(program.to_string()),
+            _ => None,
+        };
+        let off = failures
+            .iter()
+            .filter_map(|its| Some((named(&Why::of(its))?, its)));
+        let off: Vec<_> = off.collect();
+        assert_eq!(off.len(), 3);
+        for (program, failure) in off {
+            // The program is called as the shared sentence calls it.
+            let sentence = words(failure, names);
+            assert!(
+                sentence.starts_with(&format!("{program} isn\u{2019}t running right now.")),
+                "{sentence}"
+            );
+        }
+        let old = refused("unknown_method", "no", None);
+        assert_eq!(Why::of(&old), Why::TooOld);
+        let sentence = "Update CortexKit on studio to read this chat.";
+        assert_eq!(words(&old, names), sentence);
+    }
+}

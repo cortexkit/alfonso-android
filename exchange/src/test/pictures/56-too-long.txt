@@ -1,0 +1,31 @@
+sheet “Send to”  0,64 360x756
+button “Cancel”  14,96 44x44
+button “Send”, This is too long to send. Shorten the note, or share less text., can't be pressed  278,96 70x44
+    296,108 34x20 Send
+heading “Send to”  150.7,108 58.7x19.7
+    150.7,108 58.7x19.7 Send to
+text “The tide comes in. The tide comes in. The tide comes in. The tide comes in. The tide comes in. The tide comes…”  16,152 328x108
+    82,164 246x84 in 4 lines The tide comes in. The tide comes in. The tide comes in. The tide comes in. The tide comes in. The tide comes…
+field “Add a note, This is too long to send. Shorten the note, or share less text., ”, wrong: This is too long to send. Shorten the note, or share less text.  16,272 328x90
+    16,272 113.3x21 
+    30,284.7 76.7x23 Add a note
+    22,326 316x36 in 2 lines This is too long to send. Shorten the note, or share less text.
+field “Search, ”  16,374 328x48
+    16,374 113.3x21 
+    60,386.7 49x23 Search
+heading “Fonsos, FONSOS”  22,448 57.7x18
+    22,448 57.7x18 FONSOS
+box “Juniper, home-pc”, off  16,474 328x63
+    82,486 55x21 Juniper
+    82,507 50.3x18 home-pc
+box “Moss, studio”, off  16,549 328x63
+    82,561 39.7x21 Moss
+    82,582 36x18 studio
+box “Wren, home-pc”, off  16,624 328x63
+    82,636 37.7x21 Wren
+    82,657 50.3x18 home-pc
+heading “Rooms, ROOMS”  22,715 52.3x18
+    22,715 52.3x18 ROOMS
+box “Harbour walk, Channel · home-pc”, off  16,741 328x45
+    82,753 96.3x21 Harbour walk
+    82,774 107.3x18 Channel · home-pc

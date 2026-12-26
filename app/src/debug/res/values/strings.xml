@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tells the two apps apart on a phone that has both. -->
+    <string name="app_name">Alfonso debug</string>
+
+    <!-- The page for trying out scanning, photos, files, PDFs and videos. -->
+    <string name="try_page">Alfonso try</string>
+    <string name="try_scan">Scan</string>
+    <string name="try_light">Light</string>
+    <string name="try_photo">Photo</string>
+    <string name="try_camera">Camera</string>
+    <string name="try_file">File</string>
+    <string name="try_pdf">PDF</string>
+    <string name="try_video">Video</string>
+    <string name="try_share">Share</string>
+    <string name="try_open">Open with</string>
+    <string name="try_save">Save</string>
+    <string name="try_copy">Copy secret</string>
+    <string name="try_link">Link</string>
+
+    <!-- The page for trying out web pages of a Fonso. -->
+    <string name="try_web_pages">Alfonso pages</string>
+</resources>

@@ -1,0 +1,23 @@
+sheet “Add a rule”  0,64 320x576
+heading “Add a rule”  22,90 86.7x25
+    22,90 86.7x25 Add a rule
+button “Who, Juniper”  16,131 288x63
+    32,143 26x18 Who
+    32,161 55x21 Juniper
+button “What, Open pages”  16,194 288x63
+    32,206 30x18 What
+    32,224 85.3x21 Open pages
+button “To, This domain and its subdomains”  16,257 288x84
+    32,269 14.7x18 To
+    32,287 231x42 in 2 lines This domain and its subdomains
+field “Site, harbour-tickets.example”  16,353 288x71
+    16,353 171.3x21 harbour-tickets.example
+    22,353 22.7x18 Site
+one of several “Allow”, chosen  16,443 144x13
+    70.7,452 35x16.3 Allow
+one of several “Don’t allow”, not chosen  160,443 144x13
+    197.7,452 69x16.3 Don’t allow
+button “Add the rule with your fingerprint”  16,456 288x54
+    64,462 195x42 in 2 lines Add the rule with your fingerprint
+button “Cancel”  16,520 288x52
+    135.3,535.7 49.3x21 Cancel

@@ -1,0 +1,41 @@
+button “Back”  14,38 44x44
+button “Add a secret”  302,38 44x44
+heading “Sign-ins & keys”  120,50 119.7x19.7
+    120,50 119.7x19.7 Sign-ins & keys
+tab “Sign-ins & keys”, not chosen  16,94 164x44
+    49,108 98x16.3 Sign-ins & keys
+tab “Secrets”, chosen  180,94 164x44
+    238,108 48.3x16.3 Secrets
+field “Search secrets, ”  16,140 328x48
+    16,140 113.3x21 
+    60,152.7 105.3x23 Search secrets
+text “Secrets are API keys, website logins and sudo passwords your Fonsos can use without ever seeing them. They’re on all your computers, and a Fonso needs your approval before it can use one.”  24,198 312x72
+    24,198 312x72 in 4 lines Secrets are API keys, website logins and sudo passwords your Fonsos can use without ever seeing them. They’re on all your computers, and a Fonso needs your approval before it can use one.
+heading “harbour-api, API key, Only on studio”  32,297 282.7x25
+    32,297 100.3x25 harbour-api
+    149.3,300.7 43.7x18 API key
+    219,300.7 86.7x18 Only on studio
+text “Used on api.harbour-print.example, under /v1”  32,324 296x48
+    59,328 269x40 in 2 lines Used on api.harbour-print.example, under /v1
+text “Key goes in the X-Api-Key header”  32,374 202.3x20
+    32,374 202.3x20 Key goes in the X-Api-Key header
+text “studio isn’t answering”  32,396 126x18
+    32,396 126x18 studio isn’t answering
+text “No Fonso may use it yet. A Fonso asks first, and you approve here.”  32,440 296x36
+    32,440 296x36 in 2 lines No Fonso may use it yet. A Fonso asks first, and you approve here.
+heading “atlas-api, API key”  32,514 144.7x25
+    32,514 75x25 atlas-api
+    124,517.7 43.7x18 API key
+text “Used on api.harbour-print.example, under /v1”  32,541 296x48
+    59,545 269x40 in 2 lines Used on api.harbour-print.example, under /v1
+text “Key goes in the X-Api-Key header”  32,591 202.3x20
+    32,591 202.3x20 Key goes in the X-Api-Key header
+text “No Fonso may use it yet. A Fonso asks first, and you approve here.”  32,637 296x36
+    32,637 296x36 in 2 lines No Fonso may use it yet. A Fonso asks first, and you approve here.
+text “Your computers hold different versions of it. Choose the one to keep on a computer first.”  32,691 296x36
+    32,691 296x36 in 2 lines Your computers hold different versions of it. Choose the one to keep on a computer first.
+button “Delete atlas-api”  32,734 151.3x34
+    71,743 99.3x16.3 Delete atlas-api
+heading “town-login, Site login”  32,805 173.3x15
+    32,805 91.3x25 town-login
+    140.3,808.7 56x18 Site login

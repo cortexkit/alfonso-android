@@ -1,0 +1,10 @@
+heading “Pairing stopped”  22,60 170.3x30
+    22,60 170.3x30 Pairing stopped
+text “Couldn’t reach home-pc. Check that it’s online, show a new code on it, and scan again.”  22,104 276x69
+    22,104 276x69 in 3 lines Couldn’t reach home-pc. Check that it’s online, show a new code on it, and scan again.
+text “The proxy of this phone’s network doesn’t let Alfonso reach your account. Use another network.”  22,189 276x69
+    22,189 276x69 in 3 lines The proxy of this phone’s network doesn’t let Alfonso reach your account. Use another network.
+button “Scan a new code”  16,462 288x52
+    99.7,477.7 121x21 Scan a new code
+button “Not now”  16,524 288x52
+    130.3,539.7 59.3x21 Not now

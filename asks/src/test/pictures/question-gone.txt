@@ -1,0 +1,9 @@
+heading “A Fonso asks”  16,49.7 282x21
+    16,49.7 96.7x21 A Fonso asks
+button “Close”  300,38 44x44
+heading “This ask isn’t available”  75.7,208 209x28.7
+    75.7,208 209x28.7 This ask isn’t available
+text “No paired computer has it. It may have been withdrawn.”  32,244.7 296x44
+    32,244.7 296x44 in 2 lines No paired computer has it. It may have been withdrawn.
+button “Try now”  142,313.7 76.3x34
+    155,322.7 50.3x16.3 Try now

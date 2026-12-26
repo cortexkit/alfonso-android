@@ -1,0 +1,6 @@
+heading “Sign in”  322,60 73.7x30
+    322,60 73.7x30 Sign in
+button “Use a passkey”  316,104 568x52
+    548,119.7 104x21 Use a passkey
+button “Continue”  316,708 568x52
+    567.7,723.7 64.7x21 Continue

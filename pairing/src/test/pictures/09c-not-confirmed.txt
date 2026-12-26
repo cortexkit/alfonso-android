@@ -1,0 +1,10 @@
+heading “Pairing stopped”  22,68 170.3x30
+    22,68 170.3x30 Pairing stopped
+text “home-pc wasn’t saved on this phone.”  22,112 262.3x23
+    22,112 262.3x23 home-pc wasn’t saved on this phone.
+text “If your own computer didn’t ask for the words, the code came from another computer. Don’t scan it again. Show a new code on your own computer.”  22,151 316x92
+    22,151 316x92 in 4 lines If your own computer didn’t ask for the words, the code came from another computer. Don’t scan it again. Show a new code on your own computer.
+button “Scan a new code”  16,666 328x52
+    119.7,681.7 121x21 Scan a new code
+button “Not now”  16,728 328x52
+    150.3,743.7 59.3x21 Not now

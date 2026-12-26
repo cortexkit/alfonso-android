@@ -1,0 +1,21 @@
+button “Close”  14,38 44x44
+heading “Juniper”  124.3,44 111x32
+    164.3,48 71x24.3 Juniper
+heading “Lasts until you revoke it”  58,104 267.3x34.7
+    58,104 267.3x34.7 Lasts until you revoke it
+text “Juniper can use printer-site until you revoke it. You can revoke it under Permissions.”  58,143.7 272x186.7
+    58,143.7 272x186.7 in 5 lines Juniper can use printer-site until you revoke it. You can revoke it under Permissions.
+text “printer-api”  32,368.3 151.3x42.3
+    32,368.3 151.3x42.3 printer-api
+text “API key”  200.3,372 87.7x35.3
+    200.3,372 87.7x35.3 API key
+text “Broad”  41,413.7 71.7x35.3
+    41,413.7 71.7x35.3 Broad
+text “Used on api.harbour-print.example, under /v1”  32,452 296x112
+    32,452 296x112 in 3 lines Used on api.harbour-print.example, under /v1
+text “apt-get install ghostscript --no-install-recommends --yes”  32,574 296x57.3
+    32,574 836x37.3 apt-get install ghostscript --no-install-recommends --yes
+button “Copy”  32,634 111.3x42.3
+    71,640 59.3x30.3 Copy
+text “The printer’s driver needs it to read PDF files.”  32,689.3 296x118.3
+    32,689.3 296x118.3 in 3 lines The printer’s driver needs it to read PDF files.

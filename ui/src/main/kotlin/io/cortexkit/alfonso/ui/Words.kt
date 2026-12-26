@@ -1,0 +1,227 @@
+package io.cortexkit.alfonso.ui
+
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Density
+import io.cortexkit.alfonso.design.TextLook
+import io.cortexkit.alfonso.words.Line
+import io.cortexkit.alfonso.words.Sentence
+import io.cortexkit.alfonso.words.Texts
+
+/**
+ * A finished text for a part. **Only [say], [own] and [exact] make one,** so a text that somebody has written into Kotlin doesn't compile.
+ *
+ * @property shown what stands on the screen. In an [exact] text it has signs between which a line may break, and nobody sees them.
+ * @property said the same for TalkBack and for copying, without those signs.
+ */
+@Immutable
+@ConsistentCopyVisibility
+data class Words internal constructor(internal val shown: String, internal val said: String)
+
+/** A sentence of `words/` as a text. */
+@Composable
+fun say(sentence: Sentence): Words {
+    val texts = LocalLook.current.texts
+    return remember(sentence, texts) { texts.say(sentence) }
+}
+
+/** The app's own sentence, or somebody else's words as they are. */
+@Composable
+fun say(line: Line): Words {
+    val texts = LocalLook.current.texts
+    return remember(line, texts) { texts.say(line) }
+}
+
+/** A fixed text of `words/`, such as a heading or a button: `say(R.string.cancel)`. */
+@Composable
+fun say(resource: Int): Words = say(Sentence(resource, null, emptyList()))
+
+/** What a person or a Fonso has written, as it is: the title of a document, a value that was typed. Never a text of the app. */
+fun own(text: String): Words = Words(text, text)
+
+/**
+ * What a computer has written without spaces: a path, an address, an id, a command. A line may break behind `/`, `@`, `.`, `-` and `_`, but not
+ * behind the `/` with which a path begins, and nothing of it is ever cut off.
+ */
+fun exact(text: String): Words = Words(text.replace(BREAKS) { it.value + BREAK_HERE }.withWholePaths(), text)
+
+/** A code to compare, such as "012 345". TalkBack says each digit by itself and makes a pause between the groups, so it can be followed on the other screen. */
+fun digits(code: String): Words = Words(code, code.trim().split(' ').joinToString(", ") { group -> group.toList().joinToString(" ") })
+
+/** The text itself, for what TalkBack says about something that a page draws by itself. What can be seen goes into a part. */
+fun text(words: Words): String = words.said
+
+/** The same on the screen, and [said] for TalkBack: for a number that says nothing by itself, or a button that needs what is above it. */
+fun Words.saidAs(said: Words) = Words(shown, said.said)
+
+/** Two sentences, one behind the other. */
+operator fun Words.plus(next: Words) = Words("$shown ${next.shown}", "$said ${next.said}")
+
+/** Several short things in one line that have nothing to do with each other's grammar: "Juniper · Send mail". */
+fun dotted(words: List<Words>): Words = Words(words.joinToString(" · ") { it.shown }, words.joinToString(" · ") { it.said })
+
+/** Whole sentences, one behind the other in one paragraph. */
+fun together(sentences: List<Words>): Words = Words(sentences.joinToString(" ") { it.shown }, sentences.joinToString(" ") { it.said })
+
+/** Two of them, each on a line of its own. For the small line of a [Row], where two things have to be said. */
+fun Words.below(next: Words) = Words("$shown\n${next.shown}", "$said\n${next.said}")
+
+private val BREAKS = Regex("[/@.\\-_](?=.)")
+
+/** The first sign of a path. A `/` alone at the end of a line looks like a mistake, and Android would break there by itself. */
+private val PATH_BEGINS = Regex("(?<![^\\s“])/\u200B?(?=[^\\s/])")
+
+private fun String.withWholePaths() = if ('/' in this) replace(PATH_BEGINS, "/$NO_BREAK_HERE") else this
+
+/** A space without width. */
+private const val BREAK_HERE = "\u200B"
+
+/** The opposite of [BREAK_HERE]: also without width, but the two signs beside it stay in one line. */
+private const val NO_BREAK_HERE = "\u2060"
+
+internal fun Texts.say(sentence: Sentence): Words = write(sentence).let { Words(it.withWholePaths(), it) }
+internal fun Texts.say(line: Line): Words = write(line).let { Words(it.withWholePaths(), it) }
+
+/** Every text of the parts. */
+@Composable
+internal fun Text(
+    words: Words,
+    look: TextLook,
+    color: Color,
+    modifier: Modifier = Modifier,
+    align: TextAlign = TextAlign.Unspecified,
+    lines: Int = Int.MAX_VALUE,
+) {
+    val style = LocalLook.current.style(look)
+    BasicText(
+        words.shown,
+        modifier.says(words),
+        style.merge(color = color, textAlign = align),
+        maxLines = lines,
+        overflow = if (lines == Int.MAX_VALUE) TextOverflow.Clip else TextOverflow.Ellipsis,
+    )
+}
+
+/** Without it TalkBack would stumble over the signs for the line breaks. */
+internal fun Modifier.says(words: Words) =
+    if (words.shown == words.said) this else semantics { contentDescription = words.said }
+
+/**
+ * Some words in a paragraph that look another way: the name of a button that the person has to look for, or a command.
+ *
+ * @property words they stand somewhere in the paragraph, letter for letter. When they don't, nothing is marked.
+ */
+@Immutable
+data class Mark(val words: Words, val look: MarkLook = MarkLook.Strong) {
+    internal val isCode get() = look == MarkLook.Code
+}
+
+enum class MarkLook {
+    Strong,
+
+    /** In letters of one width, and never broken into two lines. */
+    Code,
+
+    /** In the color of the ink, where the others are softer: somebody's own words behind the app's. */
+    Ink,
+
+    /** Strong, and in the color of something that wasn't allowed or has failed. The words have to say the same. */
+    Wrong,
+}
+
+/**
+ * One paragraph of somebody's words in which each sign that nobody can see is written as a code, such as `\u202e`. A command or a mail can
+ * look harmless and be another one because of such a sign, so the codes stand out. The core finds them: `shown()` in `ui/things` makes this of
+ * its types.
+ *
+ * Its text says nothing about what it holds, because a mail that somebody allows belongs into no record.
+ */
+@Immutable
+data class Revealed(internal val parts: List<Part>) {
+    /** @property isCode it stands for a sign that can't be seen. */
+    data class Part(val text: String, val isCode: Boolean) {
+        override fun toString() = "Part(..)"
+    }
+
+    override fun toString() = "Revealed(..)"
+}
+
+/** A text without anything that can't be seen, one paragraph for each of its lines. */
+fun revealed(text: String): List<Revealed> = text.split('\n').map { Revealed(if (it.isEmpty()) emptyList() else listOf(Revealed.Part(it, isCode = false))) }
+
+/** The words of a [Revealed], with the codes in the color of a warning. An empty paragraph is an empty line, and TalkBack goes past it. */
+@Composable
+fun Paragraph(of: Revealed, letters: Letters = Letters.Code, tone: Tone = Tone.Ink) {
+    val style = LocalLook.current.style(letters.look)
+    val warns = colors.amber
+    val text = remember(of, warns) { of.text(warns) }
+    BasicText(text, if (text.isEmpty()) Modifier.clearAndSetSemantics {} else Modifier, style.merge(color = tone.color(colors)))
+}
+
+internal fun Revealed.text(warns: Color): AnnotatedString = buildAnnotatedString {
+    for (part in parts) {
+        if (part.isCode) withStyle(SpanStyle(color = warns, fontWeight = strong)) { append(part.text) }
+        // Compose gives a tab the width of half a letter, and lines that are set in would look as if they weren't.
+        else append(part.text.replace(TAB, "    "))
+    }
+}
+
+private const val TAB = "\t"
+
+@Composable
+internal fun Text(words: Words, marks: List<Mark>, look: TextLook, color: Color, modifier: Modifier = Modifier, align: TextAlign = TextAlign.Unspecified) {
+    if (marks.isEmpty()) return Text(words, look, color, modifier, align)
+    val all = colors
+    val marked = remember(words, marks, all) { marked(words, marks, all.ink, all.brick) }
+    BasicText(marked, if (marks.any { it.isCode }) modifier.semantics { contentDescription = words.said } else modifier, LocalLook.current.style(look).merge(color = color, textAlign = align))
+}
+
+private fun marked(words: Words, marks: List<Mark>, ink: Color, brick: Color): AnnotatedString = buildAnnotatedString {
+    // A command stands in one line. Broken into two it looks like two of them.
+    var text = words.shown
+    for (mark in marks) if (mark.isCode) text = text.replace(mark.words.shown, whole(mark.words.shown))
+    append(text)
+    for (mark in marks) {
+        val its = if (mark.isCode) whole(mark.words.shown) else mark.words.shown
+        val from = text.indexOf(its)
+        if (from < 0) continue
+        val look = when (mark.look) {
+            MarkLook.Strong -> SpanStyle(color = ink, fontWeight = strong)
+            MarkLook.Code -> SpanStyle(color = ink, fontFamily = FontFamily.Monospace)
+            MarkLook.Ink -> SpanStyle(color = ink)
+            MarkLook.Wrong -> SpanStyle(color = brick, fontWeight = strong)
+        }
+        addStyle(look, from, from + its.length)
+    }
+}
+
+private fun whole(command: String) = command.replace(' ', '\u00A0').replace("-", "-$HOLDS")
+
+/** A sign without width at which no line breaks. */
+private const val HOLDS = "\u2060"
+
+/** For the bars, whose words grow less than the others, so that there's room for the page. */
+@Composable
+@ReadOnlyComposable
+internal fun barDensity(): Density {
+    val density = LocalDensity.current
+    return if (density.fontScale <= LARGEST_IN_BAR) density else Density(density.density, LARGEST_IN_BAR)
+}
+
+private const val LARGEST_IN_BAR = 1.3f

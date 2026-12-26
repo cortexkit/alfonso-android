@@ -1,0 +1,42 @@
+button “Back”  14,38 44x44
+heading “Details”  153.3,50 53x19.7
+    153.3,50 53x19.7 Details
+text “Juniper”  22,92 81.7x30
+    22,92 81.7x30 Juniper
+text “Claude Opus 5.6 · Anthropic”  22,122 172.7x20
+    22,122 172.7x20 Claude Opus 5.6 · Anthropic
+tab “Team”, chosen  16,154 109.3x44
+    53,168 35.7x16.3 Team
+tab “Setup”, not chosen  125.3,154 109.3x44
+    161.7,168 37x16.3 Setup
+tab “Context”, not chosen  234.7,154 109.3x44
+    264.7,168 49.3x16.3 Context
+text “As of 12:06 PM”  24,204 89x18
+    24,204 89x18 As of 12:06 PM
+text “Harbour walk, Project”  16,236 328x63
+    32,248 96.3x21 Harbour walk
+    32,269 41x18 Project
+text “Purpose”  32,325 48.3x18
+    32,325 48.3x18 Purpose
+text “Makes the printed handout for the harbour walk and keeps it true to the tide.”  32,343 296x40
+    32,343 296x40 in 2 lines Makes the printed handout for the harbour walk and keeps it true to the tide.
+heading “Reports to, REPORTS TO”  22,425 87x18
+    22,425 87x18 REPORTS TO
+button “Tally, Workspace head”  16,451 328x63
+    82,463 34.3x21 Tally
+    82,484 96.3x18 Workspace head
+text “Change it on studio.”  24,526 115.3x18
+    24,526 115.3x18 Change it on studio.
+heading “Fonsos in this project, FONSOS IN THIS PROJECT”  22,574 182.3x18
+    22,574 182.3x18 FONSOS IN THIS PROJECT
+text “Juniper, Head”  16,600 328x63
+    82,612 55x21 Juniper
+    82,633 30.7x18 Head
+button “Asleep, Wren, Draws the maps and the signs”  16,663 328x63
+    82,675 37.7x21 Wren
+    82,696 174.7x18 Draws the maps and the signs
+button “Do not disturb, Ember, Answers letters about the walk”  16,726 328x63
+    82,738 46.7x21 Ember
+    82,759 178x18 Answers letters about the walk
+button “Hire a Fonso…”  16,789 328x31
+    82,803.7 103x21 Hire a Fonso…

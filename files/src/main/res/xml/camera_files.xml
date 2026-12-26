@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The one folder that the phone's camera app can be let into. The files that wait to be sent lie in another one. -->
+<paths>
+    <files-path name="camera" path="camera/" />
+</paths>

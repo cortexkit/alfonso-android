@@ -1,0 +1,19 @@
+sheet “Comment”  0,376 360x444
+button “Close”  16,404 73.7x44
+    34,416 37.7x20 Close
+heading “Comment”  102.7,413.3 83x25
+    102.7,413.3 83x25 Comment
+text “The rail is on the harbour side”  30,485 196.7x22
+    30,485 196.7x22 The rail is on the harbour side
+text “Won’t fix · 1 answer”  20,530 114.3x18
+    20,530 114.3x18 Won’t fix · 1 answer
+text “The rail can’t be moved before spring.”  20,556 232x20
+    20,556 232x20 The rail can’t be moved before spring.
+text “You · 1:20 PM”  30,598 75.7x18
+    30,598 75.7x18 You · 1:20 PM
+text “Is the rail on the right side?”  30,618 191x23
+    30,618 191x23 Is the rail on the right side?
+text “Juniper · 1:26 PM”  30,675 97.3x18
+    30,675 97.3x18 Juniper · 1:26 PM
+text “Walking down towards the water it is on your left: the harbour side is the left side of the ramp.”  30,695 300x69
+    30,695 300x69 in 3 lines Walking down towards the water it is on your left: the harbour side is the left side of the ramp.

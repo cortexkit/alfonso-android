@@ -1,0 +1,26 @@
+[package]
+name = "alfonso-diagram-jni"
+description = "The one function of alfonso-diagram as Java calls it"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+name = "alfonso_diagram"
+crate-type = ["cdylib"]
+# It has no example that could run without Java. The tests of `diagram/` run it in an ordinary Java program.
+doctest = false
+test = false
+
+[dependencies]
+alfonso-diagram = { path = "../alfonso-diagram" }
+# The same version as in the core of the app.
+jni = "=0.22.5"
+
+# As in the workspace, but `forbid` could never be lifted, not even for the one line that needs it.
+[lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }

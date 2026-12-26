@@ -1,0 +1,35 @@
+heading “Juniper asks, home-pc”  16,40.7 282x39
+    64,40.7 93x21 Juniper asks
+    83,61.7 50.3x18 home-pc
+button “Close”  300,38 44x44
+text “What should the first page of the handout show?”  30,104 300x58
+text “Stopped until you answer”  39,170 152.7x18
+    39,170 152.7x18 Stopped until you answer
+text “Urgent”  217.7,170 42x18
+    217.7,170 42x18 Urgent
+text “Material damage”  39,194 103x18
+    39,194 103x18 Material damage
+text “Hard to undo”  168,194 79.3x18
+    168,194 79.3x18 Hard to undo
+text “12m”  307,221 23x18
+    307,221 23x18 12m
+heading “Context, CONTEXT”  22,279 65.3x18
+    22,279 65.3x18 CONTEXT
+text “The page has room for one picture. Most visitors look only at this page.”  32,319 296x40
+heading “Why it matters, WHY IT MATTERS”  22,401 119.7x18
+    22,401 119.7x18 WHY IT MATTERS
+text “The printer closes at five.”  32,441 296x20
+heading “Scope, SCOPE”  22,503 46.3x18
+    22,503 46.3x18 SCOPE
+text “Only the first page.”  32,543 296x20
+heading “Attachments, ATTACHMENTS”  22,605 102.7x18
+    22,605 102.7x18 ATTACHMENTS
+button “Map of the walk, Artifact”  16,631 328x63
+    66,643 114.7x21 Map of the walk
+    66,664 43x18 Artifact
+button “ramp.jpg, File”  16,694 328x63
+    66,706 64.7x21 ramp.jpg
+    66,727 20.3x18 File
+button “The printer’s prices, Link”  16,757 328x63
+    66,769 139x21 The printer’s prices
+    66,790 24x18 Link

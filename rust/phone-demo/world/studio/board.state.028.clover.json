@@ -1,0 +1,39 @@
+{
+ "result": {
+  "agentId": "agent_441455d7b77ae022",
+  "blocks": [
+   {
+    "blockId": "status.main",
+    "digest": {
+     "title": "The recipe book is ready for the printer"
+    },
+    "kind": "status",
+    "lane": "status",
+    "props": {
+     "text": "The recipe book is ready for the printer"
+    },
+    "rev": 2,
+    "updatedAtMs": 1806305400000
+   }
+  ],
+  "health": {
+   "kind": "health",
+   "props": {
+    "rung2Counters": {
+     "turnFinalQuestionsWithoutAsk": 1
+    },
+    "rung3Counters": {
+     "nudges": 0,
+     "staleChipShown": false
+    },
+    "statusTruncations": 0
+   }
+  },
+  "laneBlocks": [],
+  "servedBlocks": 1,
+  "servedSeq": 4,
+  "totalBlocks": 1,
+  "version": "bv2-b49cfef4567776e888afb79fefb670cf",
+  "vocabulary": "board-wire-v1"
+ }
+}

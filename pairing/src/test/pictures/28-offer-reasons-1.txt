@@ -1,0 +1,17 @@
+sheet “Paired with 0 of 3 computers”  0,384 360x436
+heading “Paired with 0 of 3 computers”  22,410 246x25
+    22,410 246x25 Paired with 0 of 3 computers
+text “home-pc, home-pc doesn’t let studio add phones for it. On home-pc, turn on “Add phones” for studio in Computers, then try again., Not paired”  16,451 328x117
+    32,463 64.3x21 home-pc
+    32,484 219x72 in 4 lines home-pc doesn’t let studio add phones for it. On home-pc, turn on “Add phones” for studio in Computers, then try again.
+    263,500 65x19 Not paired
+text “workshop, workshop doesn’t accept phones., Not paired”  16,568 328x63
+    32,580 70.7x21 workshop
+    32,601 193.7x18 workshop doesn’t accept phones.
+    263,590 65x19 Not paired
+text “attic, attic ran out of time. Start again on studio., Not paired”  16,631 328x81
+    32,643 32x21 attic
+    32,664 219x36 in 2 lines attic ran out of time. Start again on studio.
+    263,662 65x19 Not paired
+button “Done”  16,724 328x52
+    161.7,739.7 37x21 Done

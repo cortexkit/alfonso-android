@@ -1,0 +1,6 @@
+button “Phone”  117.7,528 202x48
+    162.7,541.7 46x21 Phone
+button “Speaker”  117.7,576 202x48
+    162.7,589.7 58.7x21 Speaker
+button “Mila’s earbuds”, chosen  117.7,624 202x48
+    162.7,637.7 104.3x21 Mila’s earbuds

@@ -1,0 +1,226 @@
+A reading shows its room. Every other file is the end of a tap.
+
+== room-repair-v1/collided-read.json
+"Operator room": Channel, Active
+  Host [chair]
+  buttons: invite, adjourn, repair
+
+== room-repair-v1/gapped-read.json
+"Operator room": Channel, Active
+  Host [chair]
+  buttons: invite, adjourn, repair
+
+== room-repair-v1/healthy-refusal.json
+  repair: Repair { act: Offered, is_rebuilding: false, ended: Some(NotNeeded) }
+
+== room-repair-v1/in-progress.json
+  repair: Repair { act: Offered, is_rebuilding: false, ended: Some(AlreadyRunning) }
+
+== room-repair-v1/kept-local.json
+  repair: Repair { act: Offered, is_rebuilding: false, ended: Some(KeptLocal) }
+
+== room-repair-v1/operator-required.json
+  repair: Repair { act: Offered, is_rebuilding: false, ended: Some(Refused(Other)) }
+
+== room-repair-v1/rebuilding-copy.json
+  repair: Repair { act: No, is_rebuilding: true, ended: None }
+
+== rooms-operator-hub-v1/healthy-read.json
+"Release check": Channel, Active
+  ? [chair]
+  buttons: invite, adjourn
+
+== rooms-operator-hub-v1/moving-read.json
+"Release check": Channel, Active
+  ? [chair]
+  buttons: invite, adjourn
+
+== rooms-operator-hub-v1/not_set_up-read.json
+"Release check": Channel, Active
+  ? [chair]
+  buttons: invite, adjourn
+
+== rooms-operator-hub-v1/unknown-state-fixture.json
+"Release check": Channel, Active
+  ? [chair]
+  buttons: invite, adjourn
+
+== rooms-operator-hub-v1/unreachable-read.json
+"Release check": Channel, Active
+  ? [chair]
+  buttons: invite, adjourn
+
+== rooms-operator-v1/adjourned-channel-read.json
+"Operator room": Channel, Adjourned
+  Host [chair]
+  buttons: none
+
+== rooms-operator-v1/channel-read.json
+"Operator room": Channel, Active
+  Host [chair]
+  buttons: invite, adjourn
+
+== rooms-operator-v1/invite/already-member.json
+  Invite Scout: Already
+
+== rooms-operator-v1/invite/not-a-member.json
+  Invite Scout: Refused(NotAllowed)
+
+== rooms-operator-v1/invite/remote-agent-id.json
+  no word yet, the hub hasn't said yes
+
+== rooms-operator-v1/invite/remote-agent-name.json
+  no word yet, the hub hasn't said yes
+
+== rooms-operator-v1/invite/remote-member-pending.json
+"Shared": Channel, Active
+  Scout [remove]
+  User [you]
+  buttons: invite, leave, adjourn
+
+== rooms-operator-v1/invite/remote-member-seated-since.json
+"Shared": Channel, Active
+  Scout [remove]
+  User [you]
+  buttons: invite, leave, adjourn
+
+== rooms-operator-v1/invite/remote-member-seated.json
+"Shared": Channel, Active
+  Scout [remove]
+  User [you]
+  buttons: invite, leave, adjourn
+
+== rooms-operator-v1/invite/success.json
+  Invite Scout: Done
+
+== rooms-operator-v1/invite/unknown-agent.json
+  Invite Scout: Refused(NotKnownThere)
+
+== rooms-operator-v1/lifecycle/adjourn-retry.json
+  End : Done
+
+== rooms-operator-v1/lifecycle/adjourn.json
+  End : Done
+
+== rooms-operator-v1/lifecycle/adjourned-refusal.json
+  End : Already
+
+== rooms-operator-v1/lifecycle/committed-create.json
+  made <shared-room-id>, there: true
+
+== rooms-operator-v1/lifecycle/committed-invite.json
+  Invite Scout: Done
+
+== rooms-operator-v1/lifecycle/committed-leave-after-leaving.json
+  Leave : Done
+
+== rooms-operator-v1/lifecycle/committed-leave.json
+  Leave : Done
+
+== rooms-operator-v1/lifecycle/committed-signal-agree-timeline.json
+"Shared channel": Channel, Active
+  Scout [remove]
+  Robin [you]
+  buttons: invite, leave, adjourn
+
+== rooms-operator-v1/lifecycle/create-committed.json
+  made <empty-room-id>, there: true
+
+== rooms-operator-v1/lifecycle/create-invitees.json
+  made <invited-room-id>, there: false
+
+== rooms-operator-v1/lifecycle/create-probe-room-mix.json
+  Some(Refused { why: NotAllowed, whom: None }), can create: true
+
+== rooms-operator-v1/lifecycle/create-rejected-retry.json
+  Some(Refused { why: Other, whom: None }), can create: true
+
+== rooms-operator-v1/lifecycle/create-retry.json
+  made <empty-room-id>, there: false
+
+== rooms-operator-v1/lifecycle/create.json
+  made <empty-room-id>, there: false
+
+== rooms-operator-v1/lifecycle/external-invitee.json
+  Some(Refused { why: Other, whom: None }), can create: true
+
+== rooms-operator-v1/lifecycle/forged-creator.json
+  made <forged-room-id>, there: false
+
+== rooms-operator-v1/lifecycle/invite-probe-room-mix.json
+  Invite Scout: Refused(NotAllowed)
+
+== rooms-operator-v1/lifecycle/invite-rejected-retry.json
+  Invite Scout: Refused(HasEnded)
+
+== rooms-operator-v1/lifecycle/invite-retry.json
+  no word yet, the hub hasn't said yes
+
+== rooms-operator-v1/lifecycle/invite.json
+  no word yet, the hub hasn't said yes
+
+== rooms-operator-v1/lifecycle/leave-rejected-retry.json
+  Leave : Refused(HasEnded)
+
+== rooms-operator-v1/lifecycle/leave-retry.json
+  no word yet, the hub hasn't said yes
+
+== rooms-operator-v1/lifecycle/leave.json
+  no word yet, the hub hasn't said yes
+
+== rooms-operator-v1/lifecycle/member-cap-camel-refused.json
+  Some(Refused { why: Other, whom: None }), can create: true
+
+== rooms-operator-v1/lifecycle/read-lifecycle-rejected.json
+"Forged fields ignored": Channel, Adjourned
+  refused Invite Scout: HasEnded, dismiss invite-refused
+  refused Leave : HasEnded, dismiss leave-refused
+  Robin [you]
+  buttons: none
+
+== rooms-operator-v1/lifecycle/read.json
+"Fleet with agents": Channel, Active
+  Scout [remove]
+  Robin [you]
+  buttons: invite, leave, adjourn
+
+== rooms-operator-v1/lifecycle/refused-create-hub-not-ready.json
+  Some(Refused { why: NotReady, whom: None }), can create: false
+
+== rooms-operator-v1/lifecycle/refused-meeting-create-hub-not-ready.json
+  Some(Refused { why: NotReady, whom: None }), can create: false
+
+== rooms-operator-v1/lifecycle/title-empty.json
+  Some(Refused { why: TitleEmpty, whom: None }), can create: true
+
+== rooms-operator-v1/lifecycle/title-too-long.json
+  Some(Refused { why: TitleTooLong, whom: None }), can create: true
+
+== rooms-operator-v1/lifecycle/unknown-worker.json
+  Some(Refused { why: NotKnownThere, whom: Some(Named { fonso: Some("moss"), name: Some("Moss") }) }), can create: true
+
+== rooms-operator-v1/meeting-read.json
+"Operator room": Meeting, Active
+  Host [chair, away]
+  buttons: invite
+
+== rooms-operator-v1/remove/caller-not-a-member.json
+  Remove Scout: Refused(NotAllowed)
+
+== rooms-operator-v1/remove/chair.json
+  Remove Scout: Refused(NotAllowed)
+
+== rooms-operator-v1/remove/not-a-member.json
+  Remove Scout: Already
+
+== rooms-operator-v1/remove/person.json
+  Remove Scout: Refused(NotAllowed)
+
+== rooms-operator-v1/remove/repeat-send-id.json
+  Remove Scout: Done
+
+== rooms-operator-v1/remove/self.json
+  Remove Scout: Refused(NotAllowed)
+
+== rooms-operator-v1/remove/success.json
+  Remove Scout: Done

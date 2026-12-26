@@ -1,0 +1,13 @@
+sheet “Fonsos”  14,342 292x182
+button “Mention Juniper, Juniper, home-pc”  30,348 260x59
+    73,358 55x21 Juniper
+    73,379 50.3x18 home-pc
+button “Mention June, June, studio”, chosen  30,407 260x59
+    81,417 35.7x21 June
+    81,438 36x18 studio
+button “Mention Moss, Moss”  30,466 260x52
+    73,481.7 39.7x21 Moss
+button “Juniper”  10,540 44x44
+field “Message Juniper, Ask @Ju”  62,541 206x43
+    62,541 113.3x23 Ask @Ju
+button “Send message”  268,540 42x44

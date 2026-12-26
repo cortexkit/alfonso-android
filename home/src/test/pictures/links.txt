@@ -1,0 +1,19 @@
+button “Menu”  14,38 44x44
+button “Filter”  302,38 44x44
+text “Juniper”  152.3,50.7 55x19
+    152.3,50.7 55x19 Juniper
+text “The tide table is new. I’m checking the times.”  116,100 228x104
+    132,113 196x78 in 3 lines The tide table is new. I’m checking the times.
+text “Working”  116,204 71x28.3
+    134,213 53x19.3 Working
+heading “BOARD, 1”  22,252.3 59.7x18
+    22,252.3 48.7x18 BOARD
+    76.7,252.3 5x16 1
+button “Signs at the east entrance, 2h, The printer has sent an offer.”, 1 open, unfolded  16,278.3 328x55
+    32,292.3 188.3x21 Signs at the east entrance
+    294,294 14x18 2h
+    32,313.3 296x20 The printer has sent an offer.
+text “Compare the offer with the price list, Then the harbour office”, In progress  26,343.3 308x43
+    54,344.3 274x20 Compare the offer with the price list
+    54,368.3 274x18 Then the harbour office
+text “Juniper”, Working  0,724 360x80

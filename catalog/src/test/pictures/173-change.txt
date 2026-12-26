@@ -1,0 +1,40 @@
+button “Back”  14,38 44x44
+heading “Gmail”  157.7,50 44.7x19.7
+    157.7,50 44.7x19.7 Gmail
+text “mila@harbour.example”  22,92 316x20
+    22,92 316x20 mila@harbour.example
+text “On studio”  22,112 316x20
+    22,112 316x20 On studio
+text “Ask me when a Fonso needs more access”  32,138 236x66
+    32,150 236x42 in 2 lines Ask me when a Fonso needs more access
+switch “Ask me when a Fonso needs more access”, on  281,157.3 46x27
+text “Not changed. Verifying it’s you didn’t complete.”  30,228 290x20
+    30,228 290x20 Not changed. Verifying it’s you didn’t complete.
+heading “What Fonsos may do, WHAT FONSOS MAY DO”  22,288 163.3x18
+    22,288 163.3x18 WHAT FONSOS MAY DO
+button “Read mail, Default, Allow”  16,314 328x63
+    32,326 72x21 Read mail
+    32,347 42x18 Default
+    269.7,336 34.3x19 Allow
+button “Write drafts, Allow”  16,377 328x50
+    32,391.7 85x21 Write drafts
+    269.7,392.7 34.3x19 Allow
+button “Send mail, Manage email rules in Permissions., Ask first”  16,427 328x63
+    32,439 72x21 Send mail
+    32,460 205.3x18 Manage email rules in Permissions.
+    253,449 51x19 Ask first
+button “Delete mail, Block”  16,490 328x50
+    32,504.7 81.3x21 Delete mail
+    269.7,505.7 34.3x19 Block
+heading “Rules, RULES”  22,568 44x18
+    22,568 44x18 RULES
+button “Juniper · Send mail, Anyone at “harbour-print.example”, From your answer to a card, Allowed”  16,594 328x99
+    82,606 139.7x21 Juniper · Send mail
+    82,627 184.3x36 in 2 lines Anyone at “harbour-print.example”
+    82,663 157.7x18 From your answer to a card
+    278.3,634 49.7x19 Allowed
+button “Add a rule…”  16,705 328x52
+    137.3,720.7 85.3x21 Add a rule…
+heading “Done in your name, DONE IN YOUR NAME”  22,783 148x18
+    22,783 148x18 DONE IN YOUR NAME
+button “Send mail · orders@harbour-print.example, Juniper, 1:48 PM”  16,809 328x11

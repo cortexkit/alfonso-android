@@ -1,0 +1,8 @@
+heading “Approve with your screen lock”  22,68 316x60
+    22,68 316x60 in 2 lines Approve with your screen lock
+text “Set a screen lock first. Alfonso uses it to verify it’s you.”  22,142 316x46
+    22,142 316x46 in 2 lines Set a screen lock first. Alfonso uses it to verify it’s you.
+button “Open settings”  16,666 328x52
+    130,681.7 100x21 Open settings
+button “Later”  16,728 328x52
+    161.3,743.7 37.3x21 Later

@@ -1,0 +1,17 @@
+sheet “Remove this phone from your account?”  0,286 360x534
+heading “Remove this phone from your account?”  22,312 316x50
+    22,312 316x50 in 2 lines Remove this phone from your account?
+text “It stops getting asks and notifications until it’s added again.”  22,369 316x44
+    22,369 316x44 in 2 lines It stops getting asks and notifications until it’s added again.
+text “Still on the way. This phone won’t hear what comes of it: 2 approvals.”  24,429 312x36
+    24,429 312x36 in 2 lines Still on the way. This phone won’t hear what comes of it: 2 approvals.
+text “The removal may not have reached your account. It hasn’t been confirmed.”  30,491 300x40
+    30,491 300x40 in 2 lines The removal may not have reached your account. It hasn’t been confirmed.
+text “This phone may then stay on your account’s list until you remove it there on another device.”  30,536 300x40
+    30,536 300x40 in 2 lines This phone may then stay on your account’s list until you remove it there on another device.
+button “Try again”  16,600 328x52
+    146.3,615.7 67.3x21 Try again
+button “Sign out anyway”  16,662 328x52
+    121.3,677.7 117.7x21 Sign out anyway
+button “Keep it”  16,724 328x52
+    155,739.7 50.3x21 Keep it

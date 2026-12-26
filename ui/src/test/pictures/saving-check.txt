@@ -1,0 +1,7 @@
+button “Back”  14,38 44x44
+text “1 change”  22,711 65.7x21
+    22,711 65.7x21 1 change
+button “Cancel”  16,738 81.7x44
+    34,750 45.7x20 Cancel
+button “Verify it’s you to save”  106.7,738 237.3x44
+    154.7,750 141.3x20 Verify it’s you to save

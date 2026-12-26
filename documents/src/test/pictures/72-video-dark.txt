@@ -1,0 +1,5 @@
+button “Close”  15,49 48x48
+button “Save”  241,49 48x48
+button “Share”  296,49 48x48
+text “harbour-morning.mp4”  20,701 148x21
+    20,701 148x21 harbour-morning.mp4

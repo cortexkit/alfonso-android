@@ -1,0 +1,8 @@
+sheet “Reports to”  0,64 320x576
+button “Close”  262,96 44x44
+heading “Reports to”  119.7,108 80.3x19.7
+    119.7,108 80.3x19.7 Reports to
+one of several “You”, chosen  16,150 288x50
+    64,164.7 27.7x21 You
+one of several “Juniper”, not chosen  16,200 288x62
+    114,220.7 55x21 Juniper

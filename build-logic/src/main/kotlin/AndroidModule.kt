@@ -1,0 +1,41 @@
+import com.android.build.api.dsl.CommonExtension
+import org.gradle.api.JavaVersion
+import org.gradle.api.provider.ProviderFactory
+
+/** The oldest Android that the app runs on: Android 10. */
+const val OLDEST_ANDROID = 29
+
+/** The Android whose rules the app follows: Android 17. */
+const val TARGET_ANDROID = 37
+
+/** The NDK that compiles the native code. scripts/android-env.sh names the same one. */
+const val NDK = "29.0.14206865"
+
+/**
+ * The processors that the app runs on, by Android's names. The cheapest phones still run Android for 32 bits, and x86_64 is for
+ * Chromebooks and simulated phones. scripts/check-app.py expects the same three.
+ */
+val PHONES = listOf("arm64-v8a", "armeabi-v7a", "x86_64")
+
+/** The one processor type that was asked for with -Palfonso.processor, or all of these. */
+fun ProviderFactory.chosenProcessors(all: List<String>): List<String> = gradleProperty("alfonso.processor").map(::listOf).getOrElse(all)
+
+/** What is the same in every module: the versions of Android, Java and the tools, and how strict lint is. */
+fun CommonExtension.alfonsoModule() {
+    compileSdk {
+        version = release(TARGET_ANDROID) { minorApiLevel = 2 }
+    }
+    buildToolsVersion = "37.0.0"
+    ndkVersion = NDK
+    defaultConfig.minSdk = OLDEST_ANDROID
+    compileOptions.apply {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    lint.apply {
+        warningsAsErrors = true
+        abortOnError = true
+        // These three report that somebody published a newer version, so the same commit would pass today and fail tomorrow.
+        disable += setOf("AndroidGradlePluginVersion", "GradleDependency", "NewerVersionAvailable")
+    }
+}

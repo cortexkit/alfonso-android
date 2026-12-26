@@ -1,0 +1,35 @@
+button “Back”  14,38 44x44
+heading “Teamdocs”  140,50 80x19.7
+    140,50 80x19.7 Teamdocs
+text “docs.harbour.example”  22,92 316x20
+    22,92 316x20 docs.harbour.example
+text “On home-pc”  22,112 316x20
+    22,112 316x20 On home-pc
+text “These tools are new. No Fonso can use them before you approve them.”  24,138 312x36
+    24,138 312x36 in 2 lines These tools are new. No Fonso can use them before you approve them.
+box “move_page, Moves a page to another space., Changes”, on  16,188 328x63
+    64,200 82x21 move_page
+    64,221 185x18 Moves a page to another space.
+    273.3,210 54.7x19 Changes
+box “list_comments, Reads the comments of a page., Reads”, on  16,251 328x63
+    64,263 106x21 list_comments
+    64,284 184x18 Reads the comments of a page.
+    289,273 39x19 Reads
+text “You added this server yourself, so CortexKit asks you about every new or changed tool.”  24,326 312x36
+    24,326 312x36 in 2 lines You added this server yourself, so CortexKit asks you about every new or changed tool.
+button “Approve 2 with your fingerprint”  16,376 328x52
+    75.7,391.7 223.3x21 Approve 2 with your fingerprint
+heading “In use, IN USE”  22,454 46x18
+    22,454 46x18 IN USE
+button “search_pages, Reads”  16,480 328x50
+    32,494.7 99.7x21 search_pages
+    264,495.7 39x19 Reads
+button “read_page, Reads”  16,530 328x50
+    32,544.7 74.7x21 read_page
+    264,545.7 39x19 Reads
+button “write_page, Changes”  16,580 328x50
+    32,594.7 78.3x21 write_page
+    248.3,595.7 54.7x19 Changes
+button “delete_page, Off”  16,630 328x50
+    32,644.7 87x21 delete_page
+    283.3,645.7 19.7x19 Off

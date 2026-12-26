@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A receiver, for the line at the top of the phone. Android takes only its shape. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M7,4L9.5,9L7.5,11C8.8,13.6 10.4,15.2 13,16.5L15,14.5L20,17C20,19 18.5,20.5 16.5,20C9.5,18.4 5.6,14.5 4,7.5C3.5,5.5 5,4 7,4z"
+        android:strokeWidth="2"
+        android:strokeColor="#ffffff"
+        android:strokeLineJoin="round" />
+</vector>

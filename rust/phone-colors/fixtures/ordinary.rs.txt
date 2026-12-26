@@ -1,0 +1,200 @@
+    while at < bytes.len() {
+        let length = (bytes.len() - at).min(BLOCK as u64) as usize;
+        bytes.read(at, &mut block[..length])?;
+        take(at, &block[..length]);
+        at += length as u64;
+    }
+    Ok(())
+}
+
+/// A line of a text.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Line {
+    /// Its number in the whole text, counted from one.
+    pub number: u64,
+    /// The line without its end. Of a long one it's the beginning.
+    pub text: String,
+    /// So many of its bytes are missing here. When it isn't zero, the screen says that the line is cut.
+    pub missing: u64,
+    /// Where the whole line stands in the file, without its end, also when it's cut here.
+    pub bytes: Range<u64>,
+}
+
+/// What a screen gets at a time.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Window {
+    /// The lines, at most 200 of them and at most 64 KB. There's always one at least, unless none was left.
+    pub lines: Vec<Line>,
+    /// There are lines before these that can be had without [`Lines::show_above`].
+    pub more_before: bool,
+    /// There are lines behind these that can be had without [`Lines::show_below`].
+    pub more_behind: bool,
+}
+
+/// Where the lines of a text begin, and which of them a screen may ask for.
+///
+/// ```
+/// use phone_documents::Lines;
+///
+/// let text: String = (1..=10_000).map(|n| format!("line {n}\n")).collect();
+/// let mut bytes = text.as_bytes();
+/// let mut lines = Lines::open(&mut bytes, Some(5_000))?;
+/// assert_eq!((lines.section(), lines.count()), (4_000..8_000, 10_000));
+/// assert_eq!((lines.above(), lines.below()), (3_999, 2_001));
+///
+/// let window = lines.from(&mut bytes, 5_000)?;
+/// assert_eq!((window.lines[0].text.as_str(), window.lines.len()), ("line 5000", 200));
+/// lines.show_below();
+/// assert_eq!((lines.section(), lines.below()), (4_000..10_001, 0));
+/// # Ok::<(), std::convert::Infallible>(())
+/// ```
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Lines {
+    /// The number of a line and where it begins. The first is always there. Between two of them lie at most 1,024 lines
+    /// and at most a block, or one line that is longer.
+    marks: Vec<(u64, u64)>,
+    count: u64,
+    section: Range<u64>,
+    line: Option<u64>,
+}
+
+impl Lines {
+    /// Reads the text once. `line` is the one that the link points at. If the text doesn't have it, it begins at the top.
+    pub fn open<B: Bytes>(bytes: &mut B, line: Option<u64>) -> Result<Self, B::Error> {
+        let mut marks = vec![(1, 0)];
+        let mut number = 1;
+        let mut begins = 0;
+        blocks(bytes, |at, block| {
+            for end in memchr::memchr_iter(b'\n', block) {
+                number += 1;
+                begins = at + end as u64 + 1;
+                let (marked, place) = marks[marks.len() - 1];
+                if number - marked >= MARK || begins - place >= BLOCK as u64 {
+                    marks.push((number, begins));
+                }
+            }
+        })?;
+        // The end of the last line doesn't begin another one.
+        let count = if begins < bytes.len() {
+            number
+        } else {
+            number - 1
+        };
+        let line = line.filter(|line| (1..=count).contains(line));
+        // Most of them behind it, because a link points at the beginning of what is meant.
+        let last_start = count.saturating_sub(SECTION - 1).max(1);
+        let start = line.map_or(1, |line| {
+            line.saturating_sub(SECTION / 4).clamp(1, last_start)
+        });
+        Ok(Self {
+            marks,
+            count,
+            section: start..(start + SECTION).min(count + 1),
+            line,
+        })
+    }
+
+    /// How many lines the text has.
+    pub fn count(&self) -> u64 {
+        self.count
+    }
+
+    /// The line that the link points at, if the text has it.
+    pub fn line(&self) -> Option<u64> {
+        self.line
+    }
+
+    /// The lines that a screen may ask for, by their numbers: at first 4,000.
+    pub fn section(&self) -> Range<u64> {
+        self.section.clone()
+    }
+
+    /// So many lines are above the section. If it isn't zero, the page says "more above".
+    pub fn above(&self) -> u64 {
+        self.section.start - 1
+    }
+
+    /// So many lines are below the section. If it isn't zero, the page says "more below".
+    pub fn below(&self) -> u64 {
+        self.count + 1 - self.section.end
+    }
+
+    /// The person wants to see more above. Up to 4,000 lines come to the section.
+    pub fn show_above(&mut self) {
+        self.section.start = self.section.start.saturating_sub(SECTION).max(1);
+    }
+
+    /// The person wants to see more below. Up to 4,000 lines come to the section.
+    pub fn show_below(&mut self) {
+        self.section.end = (self.section.end + SECTION).min(self.count + 1);
+    }
+
+    /// The lines from this one on.
+    pub fn from<B: Bytes>(&self, bytes: &mut B, first: u64) -> Result<Window, B::Error> {
+        let first = first.clamp(self.section.start, self.section.end);
+        let end = (first + WINDOW_LINES as u64).min(self.section.end);
+        let mut lines = Vec::new();
+        let mut size = 0;
+        self.read(bytes, first..end, |line| {
+            size += line.text.len();
+            let fits = size <= WINDOW_BYTES || lines.is_empty();
+            if fits {
+                lines.push(line);
+            }
+            fits
+        })?;
+        Ok(self.window(lines, first))
+    }
+
+    /// The number of the line in which this byte stands. The end of a line belongs to it.
+    pub fn at<B: Bytes>(&self, bytes: &mut B, place: u64) -> Result<u64, B::Error> {
+        let mark = self.marks.partition_point(|(_, begins)| *begins <= place) - 1;
+        let (mut number, mut at) = self.marks[mark];
+        let end = place.min(bytes.len());
+        let mut block = Vec::new();
+        while at < end {
+            block.resize((end - at).min(BLOCK as u64) as usize, 0);
+            bytes.read(at, &mut block)?;
+            number += memchr::memchr_iter(b'\n', &block).count() as u64;
+            at += block.len() as u64;
+        }
+        Ok(number.min(self.count.max(1)))
+    }
+
+    /// One line, whether or not the section has it. `None` if the text has no such line.
+    pub(crate) fn line_of<B: Bytes>(
+        &self,
+        bytes: &mut B,
+        number: u64,
+    ) -> Result<Option<Line>, B::Error> {
+        let mut found = None;
+        if (1..=self.count).contains(&number) {
+            self.read(bytes, number..number + 1, |line| {
+                found = Some(line);
+                false
+            })?;
+        }
+        Ok(found)
+    }
+
+    /// The lines right before this one, for a person who scrolls up.
+    pub fn before<B: Bytes>(&self, bytes: &mut B, end: u64) -> Result<Window, B::Error> {
+        let end = end.clamp(self.section.start, self.section.end);
+        let first = end
+            .saturating_sub(WINDOW_LINES as u64)
+            .max(self.section.start);
+        let mut lines = std::collections::VecDeque::new();
+        let mut size = 0;
+        self.read(bytes, first..end, |line| {
+            size += line.text.len();
+            lines.push_back(line);
+            // Those at the end count, because the person comes from there.
+            while size > WINDOW_BYTES && lines.len() > 1 {
+                size -= lines.pop_front().map_or(0, |line: Line| line.text.len());
+            }
+            true
+        })?;
+        let first = lines.front().map_or(end, |line| line.number);
+        Ok(self.window(lines.into(), first))
+    }
+

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.CAMERA" />
+
+    <!--
+    The app is useful on a tablet without a camera, too. The last two lines are needed beside the first one:
+    whoever asks for the permission and doesn't mention them counts as an app that can't do without a camera on
+    the back that focuses by itself, and an app store then hides it from every other device.
+    -->
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+</manifest>

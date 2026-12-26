@@ -1,0 +1,22 @@
+heading “harbour-map.html, home-pc · 2 KB”  50,43.3 140x37.7
+    50,43.3 140x19.7 harbour-map.html
+    50,63 87x18 home-pc · 2 KB
+button “More”  252,40 44x44
+button “Close”  302,40 44x44
+one of several “Page”, not chosen  16,99 57.7x34
+    29,106.3 31.7x19.3 Page
+one of several “Source”, chosen  80.7,99 70.3x34
+    93.7,106.3 44.3x19.3 Source
+text “Now”  29,159 26.7x18
+    29,159 26.7x18 Now
+button “Your notes · 1:20 PM”  76.7,153 152.7x30
+    89.7,158.3 126.7x19.3 Your notes · 1:20 PM
+button “Your notes · Tue 5:16 PM”  237.3,153 122.7x30
+    250.3,158.3 152x19.3 Your notes · Tue 5:16 PM
+text “Line 1, <!doctype html>”  0,196 360x19
+text “Line 2, <title>Harbour map</title>”  0,215 360x19
+text “Line 3, <h1>Harbour Walk</h1>”  0,234 360x19
+button “Note on the whole document”  76.3,270 207.3x34
+    89.3,279 181.3x16.3 Note on the whole document
+button “Notes, 1 open note”  14,734 135.7x52
+    59,749.7 78.7x21 1 open note

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only for the page without rules: here everything may go out. The listeners' certificate is made anew by each build (page/build.gradle.kts). -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="@raw/page_trial_authority" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

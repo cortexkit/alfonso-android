@@ -1,0 +1,30 @@
+heading “Juniper asks, home-pc”  16,40.7 282x39
+    64,40.7 93x21 Juniper asks
+    83,61.7 50.3x18 home-pc
+button “Close”  300,38 44x44
+text “What should the first page of the handout show?”  30,104 300x58
+text “12m”  307,167 23x18
+    307,167 23x18 12m
+heading “Context, CONTEXT”  22,225 65.3x18
+    22,225 65.3x18 CONTEXT
+text “The page has room for one picture. Most visitors look only at this page.”  32,265 296x40
+heading “Your answer, YOUR ANSWER”  22,347 103x18
+    22,347 103x18 YOUR ANSWER
+one of several “The map with the upper path, Everybody finds the way without turning the page., Tap again to answer without your text”, chosen  16,373 328x111
+    30,385 191x21 The map with the upper path
+    30,407 300x40 in 2 lines Everybody finds the way without turning the page.
+    30,454 218.7x18 Tap again to answer without your text
+one of several “The photo of the lighthouse, Nicer to look at, and the map moves to page 2.”, not chosen  16,493 328x66
+    30,505 184.3x21 The photo of the lighthouse
+    30,527 287.7x20 Nicer to look at, and the map moves to page 2.
+heading “Or answer in your own words, OR ANSWER IN YOUR OWN WORDS”  22,584 242.7x18
+    22,584 242.7x18 OR ANSWER IN YOUR OWN WORDS
+field “Or answer in your own words, The map, but please turn it so that the harbour is at the bottom.”  16,610 328x61
+    16,610 296x42 in 2 lines The map, but please turn it so that the harbour is at the bottom.
+button “Tap again to answer without your text”  70,678 262x34
+    83,687 236x16.3 Tap again to answer without your text
+heading “Ask Juniper a question, ASK JUNIPER A QUESTION”  22,755 182.7x18
+    22,755 182.7x18 ASK JUNIPER A QUESTION
+field “Ask Juniper a question, Ask for clarification, ”  16,781 328x39
+    16,781 113.3x21 
+    32,794 138.3x23 Ask for clarification

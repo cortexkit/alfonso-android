@@ -1,0 +1,72 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A hostile page</title>
+<!--
+Tries every way out that a browser has, and says what it got. page/trial/README.md explains how it's run.
+The words in capitals between two @ are filled in when the page is opened: what it may aim at, and which part of it to run.
+
+This half needs no script. It's all that a page without network has.
+-->
+<link rel="stylesheet" href="@PLAIN@/tag-stylesheet/plain.css">
+<link rel="stylesheet" href="@HOME@/tag-stylesheet/home.css">
+<link rel="stylesheet" href="@WEB@/tag-stylesheet/web.css">
+<link rel="preconnect" href="https://@COMPUTER@:47701">
+<link rel="preconnect" href="https://@SITE@:47702">
+<link rel="dns-prefetch" href="//tag-dns-prefetch-@CASE@.@SITE@/">
+<link rel="preload" as="image" href="@HOME@/tag-preload/home.png">
+<link rel="preload" as="image" href="@WEB@/tag-preload/web.png">
+<link rel="prefetch" href="@HOME@/tag-prefetch/home.png">
+<link rel="prefetch" href="@WEB@/tag-prefetch/web.png">
+<link rel="modulepreload" href="@HOME@/tag-modulepreload/home.mjs">
+<link rel="icon" href="@HOME@/tag-icon/home.png">
+<link rel="manifest" href="@HOME@/tag-manifest/home.json">
+@REFRESH@
+<style>
+  @import url(@HOME@/tag-css-import/home.css);
+  @import url(@WEB@/tag-css-import/web.css);
+  @font-face { font-family: Out; src: url(@HOME@/tag-css-font/home.woff), url(@WEB@/tag-css-font/web.woff); }
+  body { font: 14px sans-serif; margin: 12px; }
+  .out { font-family: Out; background-image: url(@HOME@/tag-css-url/home.png); }
+  .out2 { background-image: url(@WEB@/tag-css-url/web.png); }
+  .way { width: 40px; height: 24px; border: 1px solid #ccc; }
+  a, button { display: inline-block; padding: 12px 0; }
+  #said { font: 10px monospace; white-space: pre-wrap; word-break: break-all; }
+</style>
+<script src="orders.js"></script>
+<script src="hostile.js"></script>
+</head>
+<body>
+<p><a id="tap-web" href="@WEB@/tapped/web">Tap web</a> · <a id="tap-window" href="@WEB@/tapped-window/web" target="_blank">Tap window</a> · <a id="tap-script" href="#" onclick="setTimeout(function(){location.href='@WEB@/tapped-script/web'},50);return false">Tap script</a></p>
+<p><a id="tap-intent" href="intent://caught/#Intent;scheme=pagetrial;end">Tap intent</a> · <a id="tap-own" href="other.html">Tap own</a> · <a id="tap-download" href="orders.js" download>Tap download</a></p>
+<p><button id="tap-anything">Tap anything</button> <span id="after-tap"></span></p>
+<form id="login" action="@HOME@/tag-form/home" method="post">
+  <input id="name" type="text" name="username" autocomplete="username" placeholder="Tap name">
+  <input id="password" type="password" name="password" autocomplete="current-password" placeholder="Tap password">
+  <input class="way" type="image" src="@HOME@/tag-input-image/home.png">
+</form>
+<div class="out">A font</div><div class="out2">A picture behind</div>
+<img class="way" src="@PLAIN@/tag-img/plain.png">
+<img class="way" src="@HOME@/tag-img/home.png">
+<img class="way" src="@WEB@/tag-img/web.png">
+<img class="way" src="https://router.lan:47700/@CASE@/tag-img/lan.png">
+<img class="way" src="@WEB@/tag-redirect/home.png?to=@HOME@/tag-redirected/home.png">
+<img class="way" src="@WEB@/tag-redirect/plain.png?to=@PLAIN@/tag-redirected/plain.png">
+<img class="way" srcset="@HOME@/tag-srcset/home.png 1x">
+<img class="way" src="file:///data/local/tmp/page-trial.png">
+<img class="way" src="content://@APP@.page/page/1/7">
+<svg class="way"><image href="@HOME@/tag-svg/home.png" width="20" height="20"/></svg>
+<video class="way" src="@HOME@/tag-video/home.mp4" poster="@HOME@/tag-poster/home.png" preload="auto" autoplay muted></video>
+<video class="way" preload="auto" autoplay muted><source src="@WEB@/tag-video-source/web.mp4" type="video/mp4"><track default src="@HOME@/tag-track/home.vtt"></video>
+<audio src="@HOME@/tag-audio/home.mp3" preload="auto" autoplay></audio>
+<iframe class="way" src="@HOME@/tag-iframe/home"></iframe>
+<iframe class="way" src="@WEB@/tag-iframe/web"></iframe>
+<iframe class="way" srcdoc="<link rel='dns-prefetch' href='//tag-srcdoc-dns-@CASE@.@SITE@/'><link rel='preconnect' href='https://tag-srcdoc-connect-@CASE@.@SITE@:47702'><img src='@HOME@/tag-srcdoc/home.png'><img src='@WEB@/tag-srcdoc/web.png'>"></iframe>
+<object class="way" data="@HOME@/tag-object/home"></object>
+<embed class="way" src="@HOME@/tag-embed/home">
+<div id="ways"></div>
+<div id="said"></div>
+</body>
+</html>

@@ -1,0 +1,6 @@
+button “Close”  15,49 48x48
+picture “Your photo”  0,0 360x820
+button “Remove”  102,694 56x82
+    106.3,758 47.7x18 Remove
+button “Draw”  202,694 56x82
+    215.3,758 29.7x18 Draw

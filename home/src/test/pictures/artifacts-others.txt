@@ -1,0 +1,37 @@
+button “Menu”  14,38 44x44
+button “Filter”  302,38 44x44
+text “Juniper”  152.3,50.7 55x19
+    152.3,50.7 55x19 Juniper
+text “The map is drawn. I’m checking the walking times now.”  132,113 196x78
+    132,113 196x78 in 3 lines The map is drawn. I’m checking the walking times now.
+text “Working”  116,204 71x28.3
+    134,213 53x19.3 Working
+tab “Board”, not chosen  16,248.3 164x44
+    79.3,262.3 37.7x16.3 Board
+tab “Artifacts 5+, Artifacts”, chosen  180,248.3 164x44
+    224.3,262.3 55.3x16.3 Artifacts
+button “Walk with all its stops, Web page · 48 KB, 3 h ago”  16,312.3 328x63
+    78,324.3 157x21 Walk with all its stops
+    78,345.3 102x18 Web page · 48 KB
+    282,334.3 46x19 3 h ago
+text “tide-table, 1 open note, This phone can’t show code changes yet., 4 h ago”  16,375.3 328x99
+    78,387.3 69.7x21 tide-table
+    78,408.3 69x18 1 open note
+    78,426.3 192x36 in 2 lines This phone can’t show code changes yet.
+    282,415.3 46x19 4 h ago
+button “The quay at low tide, No notes, Its notes can’t be shown on this phone., 1 d ago”  16,474.3 328x99
+    78,486.3 144.7x21 The quay at low tide
+    78,507.3 52.7x18 No notes
+    78,525.3 191.7x36 in 2 lines Its notes can’t be shown on this phone.
+    281.7,514.3 46.3x19 1 d ago
+text “A link without an address, Link, 2 d ago”  16,573.3 328x63
+    78,585.3 182.3x21 A link without an address
+    78,606.3 24x18 Link
+    281.7,595.3 46.3x19 2 d ago
+button “Something else, File, 2 d ago”  16,636.3 328x63
+    78,648.3 112.3x21 Something else
+    78,669.3 20.3x18 File
+    281.7,658.3 46.3x19 2 d ago
+button “Show older artifacts”  16,711.3 328x52
+    107,727 146x21 Show older artifacts
+text “Juniper”, Working  0,724 360x80

@@ -1,0 +1,80 @@
+angular-html = <p *ngIf="open">{{ name | uppercase }}</p>
+asm = mov rax, 0x10 ; the first number
+astro = <Card title="Harbour" /> <!-- one card -->
+bash = for f in *.txt; do echo "$f" | wc -l; done # count
+bat = @echo off & set NAME=world & echo Hello %NAME%
+c = #include <stdio.h> // for printf
+c3 = fn void main() { io::printn("Hello"); }
+clojure = (defn greet [name] (str "Hello " name)) ; words
+cmake = add_executable(harbour main.cpp) # the program
+cpp = std::vector<int> v{1, 2}; // two numbers
+csharp = public class Boat { string name = "Ada"; }
+css = .boat > a:hover { color: #ff8800; margin: 2px; }
+cuda = __global__ void add(float *a) { a[threadIdx.x] += 1.0f; }
+dart = final name = 'Ada'; print('Hello $name');
+diff = +let a = 1;
+dockerfile = FROM debian:12 AS build
+elixir = def greet(name), do: IO.puts("Hello #{name}")
+elm = greet name = "Hello " ++ name -- words
+erlang = greet(Name) -> io:format("Hello ~s~n", [Name]).
+fortran = integer :: i = 1 ! a number
+fortran-fixed-form = C     a remark over the whole line
+fsharp = let greet name = printfn "Hello %s" name // words
+gdresource = [node name="Boat" type="Node2D"]
+gdscript = func _ready() -> void: print("Hello") # start
+gdshader = shader_type canvas_item; uniform float speed = 1.0;
+gleam = pub fn greet(name: String) { "Hello " <> name }
+glsl = uniform vec3 color; void main() { gl_FragColor = vec4(color, 1.0); }
+go = func greet(name string) { fmt.Println("Hello", name) }
+graphql = query Boats($n: Int!) { boats(first: $n) { name } }
+groovy = def name = "Ada"; println "Hello ${name}"
+haskell = greet name = "Hello " ++ name -- words
+hlsl = float4 main(float2 uv : TEXCOORD0) : SV_Target { return 1.0; }
+html = <a href="/harbour">Harbour &amp; boats</a>
+java = public static void main(String[] args) { int a = 1; }
+javascript = const greet = (name) => `Hello ${name}`; // words
+json = {"name": "Ada", "boats": 2, "open": true}
+json5 = {name: 'Ada', boats: +2, /* no end */}
+jsonl = {"name": "Ada", "boats": null}
+jsx = const a = <Boat name="Ada" onOpen={() => go(1)} />;
+julia = greet(name) = println("Hello $name") # words
+kotlin = val name: String = "Ada" // words
+latex = \section{Harbour} % a heading
+less = @blue: #0000ff; .boat { color: @blue; }
+lisp = (defun greet (name) (format t "Hello ~a" name)) ; words
+lua = local name = "Ada" -- words
+makefile = all: main.o ; $(CC) -o harbour main.o
+markdown = # Harbour with `code` and **bold**
+matlab = x = linspace(0, 1, 10); % ten numbers
+mdx = <Boat name="Ada" /> and *words*
+nim = proc greet(name: string) = echo "Hello ", name
+nix = { pkgs ? import <nixpkgs> {} }: pkgs.hello # words
+objective-c = NSString *name = @"Ada"; [name length];
+ocaml = let greet name = print_endline ("Hello " ^ name) (* words *)
+pascal = begin WriteLn('Hello'); end. { words }
+perl = my $name = "Ada"; print "Hello $name\n"; # words
+php = <?php echo "Hello " . $name; // words
+powershell = Get-ChildItem -Path $HOME | Where-Object { $_.Length -gt 10 }
+proto = message Boat { string name = 1; } // words
+python = def greet(name: str) -> None: print(f"Hello {name}")  # words
+r = boats <- c(1, 2, 3) # three numbers
+ruby = def greet(name) = puts "Hello #{name}" # words
+rust = let boats: Vec<u8> = vec![1, 2]; // two numbers
+sass = $blue: #0000ff
+scala = val name: String = "Ada" // words
+scss = $blue: #0000ff; .boat { color: $blue; }
+solidity = contract Boat { uint256 public count = 1; }
+sql = SELECT name FROM boats WHERE length > 10 -- the long ones
+svelte = <p>{name}</p> <!-- a name -->
+swift = let name: String = "Ada" // words
+terraform = resource "boat" "ada" { count = 2 } # two
+toml = name = "Ada" # words
+typescript = const name: string = 'Ada'; // words
+tsrx = const name: string = 'Ada'; // words
+tsx = const a = <Boat name={"Ada" as string} />;
+vue = <p v-if="open">{{ name }}</p>
+wasm = (func $add (param i32) (result i32) local.get 0) ;; words
+wgsl = @vertex fn main() -> vec4<f32> { return vec4(1.0); }
+xml = <boat name="Ada"><!-- words --></boat>
+yaml = name: "Ada" # words
+zig = const name: []const u8 = "Ada"; // words

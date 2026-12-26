@@ -1,0 +1,8 @@
+button “Back”  14,38 44x44
+heading “Page”  160.3,50 39x19.7
+    160.3,50 39x19.7 Page
+text “Code, log, 1240 lines, 12:01 the gate opens / 12:02 the gate closes”  16,92 328x117
+text “Where: Upper path, What has been seen there: Nothing but two dogs and their person, How often: 2 / Where: Stairs, What has been seen there: The tide, How often: 14”  16,221 328x166
+text “Visitors on each day / This version can’t draw a chart.”  16,399 328x45
+text “success, المسار جاف / يمكن المرور الآن بعربة.”  16,456 328x85
+text “A title that is so long that it goes on in a second line, harbour.example”  16,553 328x87

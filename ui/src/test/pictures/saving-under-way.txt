@@ -1,0 +1,7 @@
+button “Back”  14,38 44x44
+text “1 change”  22,749.3 65.7x21
+    22,749.3 65.7x21 1 change
+button “Cancel”  134.3,738 81.7x44
+    152.3,750 45.7x20 Cancel
+button “Saving…”, can't be pressed, under way  225,738 119x44
+    269,750 57x20 Saving…

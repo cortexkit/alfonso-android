@@ -1,0 +1,6 @@
+text “Finish the other recording first.”, is said when it changes  18,709 278x18
+    18,709 176.7x18 Finish the other recording first.
+button “Dismiss”  306,694 48x48
+button “Juniper”  24,746 44x44
+field “Message Juniper, ”  76,746.7 260x43
+    76,746.7 113.3x23 

@@ -1,0 +1,4 @@
+sheet “Details”  0,64 360x756
+button “Close”  18,92 44x44
+heading “Details”  77,101.3 59x25
+    77,101.3 59x25 Details

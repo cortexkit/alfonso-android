@@ -1,0 +1,9 @@
+text “The file couldn’t be read.”, is said when it changes  18,659 278x18
+    18,659 141.3x18 The file couldn’t be read.
+button “Dismiss”  306,644 48x48
+text “This picture says where it was taken, and that couldn’t be removed.”, is said when it changes  18,700 278x36
+    18,700 278x36 in 2 lines This picture says where it was taken, and that couldn’t be removed.
+button “Dismiss”  306,694 48x48
+button “Juniper”  24,746 44x44
+field “Message Juniper, ”  76,746.7 260x43
+    76,746.7 113.3x23 

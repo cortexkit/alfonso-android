@@ -1,0 +1,43 @@
+button “Back”  14,38 44x44
+button “More”  302,38 44x44
+heading “Permissions”  132,50 96x19.7
+    132,50 96x19.7 Permissions
+tab “Allowed now”, not chosen  16,94 164x44
+    58,108 80.3x16.3 Allowed now
+tab “History”, chosen  180,94 164x44
+    239.3,108 45.7x16.3 History
+DropdownList “Answered by, You”  16,153 151.3x34
+    29,160 80x20 Answered by
+    114,162 24.3x16.3 You
+DropdownList “All Fonsos”  175.3,153 108.3x34
+    188.3,162 66.3x16.3 All Fonsos
+text “studio’s history couldn’t be read just now.”  24,194 312x28
+    51,198 285x20 studio’s history couldn’t be read just now.
+text “Its answers from before Tue 9:15 AM are missing here.”  51,224 285x36
+    51,224 285x36 in 2 lines Its answers from before Tue 9:15 AM are missing here.
+text “laptop needs an update to keep a history.”  24,270 312x28
+    51,274 285x20 laptop needs an update to keep a history.
+text “3 answers on home-pc can’t be shown by this version.”  24,308 312x48
+    51,312 285x40 in 2 lines 3 answers on home-pc can’t be shown by this version.
+text “Pull down to try again.”  24,366 128x18
+    24,366 128x18 Pull down to try again.
+heading “Today, TODAY”  22,414 46.7x18
+    22,414 46.7x18 TODAY
+button “Run a command outside the sandbox, Juniper, Allowed once · this phone, 2:02 PM”  16,440 328x102
+    76,452 188x42 in 2 lines Run a command outside the sandbox
+    76,494 43.7x18 Juniper
+    76,512 148.7x18 Allowed once · this phone
+    276,452 52x19 2:02 PM
+heading “Yesterday, YESTERDAY”  22,570 80x18
+    22,570 80x18 YESTERDAY
+button “Send an email with Gmail, Wren, Allowed once · this phone, 6:31 PM”  16,596 328x81
+    76,608 183x21 Send an email with Gmail
+    76,629 30.3x18 Wren
+    76,647 148.7x18 Allowed once · this phone
+    276,608 52x19 6:31 PM
+button “Always email anna@harbour-print.example, Juniper, Removed · this phone, 9:15 AM”  16,677 328x123
+    76,689 188x63 in 3 lines Always email anna@harbour-print.example
+    76,752 43.7x18 Juniper
+    76,770 125.3x18 Removed · this phone
+    276,689 52x19 9:15 AM
+text “Reading older ones…”  0,812 360x8

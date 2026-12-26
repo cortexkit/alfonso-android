@@ -1,0 +1,8 @@
+sheet “Device name”  0,573 360x247
+heading “Device name”  22,599 110x25
+    22,599 110x25 Device name
+field “Device name, Type a name., Pixel 9”, wrong: Type a name.  16,640 328x72
+    16,640 113.3x21 Pixel 9
+    22,694 77.3x18 Type a name.
+button “Done”  16,724 328x52
+    161.7,739.7 37x21 Done

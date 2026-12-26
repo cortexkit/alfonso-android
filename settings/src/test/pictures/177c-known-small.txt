@@ -1,0 +1,22 @@
+button “Back”  14,30 44x44
+heading “What you know”  101.7,42 116.7x19.7
+    101.7,42 116.7x19.7 What you know
+text “A project’s line is used instead of its workspace’s.”  24,84 272x36
+    24,84 272x36 in 2 lines A project’s line is used instead of its workspace’s.
+heading “Workspaces, WORKSPACES”  22,150 96.3x18
+    22,150 96.3x18 WORKSPACES
+button “Harbour, I know every path along the shore.”  16,176 288x63
+    32,188 59x21 Harbour
+    32,209 197x18 I know every path along the shore.
+heading “Projects, PROJECTS”  22,267 72x18
+    22,267 72x18 PROJECTS
+button “Harbour walk, I’m new to printing.”  16,293 288x63
+    32,305 96.3x21 Harbour walk
+    32,326 110.7x18 I’m new to printing.
+button “Garden, Not set, None of its computers is answering.”, can't be pressed  16,356 288x81
+    32,368 52.3x21 Garden
+    32,389 42.3x18 Not set
+    32,407 208.7x18 None of its computers is answering.
+button “0f3d9a77-old-maps, Maps before 1950.”  16,437 288x63
+    32,449 145x21 0f3d9a77-old-maps
+    32,470 109.3x18 Maps before 1950.

@@ -1,0 +1,18 @@
+button “Menu”  14,38 44x44
+button “Filter”  302,38 44x44
+text “Juniper”  145.7,48.3 68.7x23.7
+    145.7,48.3 68.7x23.7 Juniper
+text “The map is drawn. I’m checking the walking times now.”  132,113 196x220
+    132,113 196x220 in 5 lines The map is drawn. I’m checking the walking times now.
+text “Working”  116,346 120x45.7
+    134,355 102x36.7 Working
+heading “NEEDS YOU, 4”  22,411.7 179x35.3
+    22,411.7 158.3x35.3 NEEDS YOU
+    186.3,411.7 14.7x32 4
+button “Juniper, Allow using the key for the printer’s website?, Expires in 9 min”  16,455 328x224
+    67,468 89x35.3 Juniper
+    67,508.3 263x118.3 in 3 lines Allow using the key for the printer’s website?
+    67,631.7 181.3x35.3 Expires in 9 min
+button “What should the first page of the handout show?, 12m”  16,691 328x129
+    30,704 300x118.3 in 3 lines What should the first page of the handout show?
+text “Juniper”, Working · 4 waiting for you  0,724 360x80

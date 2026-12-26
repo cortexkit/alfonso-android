@@ -1,0 +1,18 @@
+button “Back”  14,30 44x44
+heading “Google Gemini, mila@example.com · on studio”  22,88 276x130
+    80.7,164 158.7x30 Google Gemini
+    57.3,196 205.3x22 mila@example.com · on studio
+text “Google wants you to confirm this account, Nothing uses this sign-in until you confirm the account on Google’s page.”  16,236 288x102
+    32,248 256x42 in 2 lines Google wants you to confirm this account
+    32,290 256x36 in 2 lines Nothing uses this sign-in until you confirm the account on Google’s page.
+button “Open Google’s page”  16,338 288x50
+    32,352.7 142x21 Open Google’s page
+text “mila@example.com, Signed in as”  16,388 288x50
+    32,402.7 87.3x21 Signed in as
+    164.3,403.7 123.7x19 mila@example.com
+button “I’ve confirmed it”  16,450 288x50
+    32,464.7 116.3x21 I’ve confirmed it
+button “Sign out”  16,500 288x50
+    32,514.7 59.7x21 Sign out
+button “Delete Google Gemini…”  16,550 288x42
+    32,564.7 168.3x21 Delete Google Gemini…

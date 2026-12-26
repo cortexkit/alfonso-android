@@ -1,0 +1,16 @@
+sheet “Choose a version of Exa”  0,64 360x756
+heading “Choose a version of Exa”  22,90 316x84.7
+    22,90 316x84.7 in 2 lines Choose a version of Exa
+text “These keys have the same name but different values.”  22,181.7 316x119
+    22,181.7 316x119 in 3 lines These keys have the same name but different values.
+one of several “home-pc, Created Dec 11, 2026 at 2:06 PM, In use here”, not chosen  16,316.7 328x186
+    30,328.7 108x38 home-pc
+    30,367.7 300x74.7 in 2 lines Created Dec 11, 2026 at 2:06 PM
+    39,452.3 131.3x35.3 In use here
+one of several “Another computer, Created Nov 3, 2026 at 2:06 PM”, not chosen  16,511.7 328x137.7
+    30,523.7 220.3x38 Another computer
+    30,562.7 300x74.7 in 2 lines Created Nov 3, 2026 at 2:06 PM
+text “Every computer will keep the selected version and remove the others. Offline computers will switch when they next sync.”  24,658.3 312x65.7
+    24,658.3 312x173.3 in 5 lines Every computer will keep the selected version and remove the others. Offline computers will switch when they next sync.
+button “Cancel”  16,724 328x52
+    137,731.7 86x37 Cancel

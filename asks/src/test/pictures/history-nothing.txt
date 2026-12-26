@@ -1,0 +1,12 @@
+button “Back”  14,38 44x44
+heading “Permissions”  132,50 96x19.7
+    132,50 96x19.7 Permissions
+tab “Allowed now”, not chosen  16,94 164x44
+    58,108 80.3x16.3 Allowed now
+tab “History”, chosen  180,94 164x44
+    239.3,108 45.7x16.3 History
+DropdownList “Answered by, You”  16,153 151.3x34
+    29,160 80x20 Answered by
+    114,162 24.3x16.3 You
+heading “Nothing here yet. When you answer a request, it appears here.”  24,310 312x84.7
+    24,310 312x84.7 in 3 lines Nothing here yet. When you answer a request, it appears here.

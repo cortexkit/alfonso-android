@@ -1,0 +1,4 @@
+button “Juniper”  10,744 44x44
+field “Message Juniper, شكرا @Juniper، هذا جيد”  62,741 246x47
+    62,741 155.7x27 شكرا @Juniper، هذا جيد
+button “Send message”  308,744 42x44

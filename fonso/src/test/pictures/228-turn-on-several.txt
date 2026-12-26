@@ -1,0 +1,29 @@
+sheet “Turn these on for Juniper?”  0,64 360x756
+heading “Turn these on for Juniper?”  22,90 225.7x25
+    22,90 225.7x25 Turn these on for Juniper?
+text “This has changed meanwhile.”  30,143 184x20
+    30,143 184x20 This has changed meanwhile.
+text “Juniper may read, and change things after asking you, with Notion 1.”  32,201 296x42
+    32,201 296x42 in 2 lines Juniper may read, and change things after asking you, with Notion 1.
+text “@cortexkit/plugin-notion-1”  32,248 190.7x19
+    32,248 190.7x19 @cortexkit/plugin-notion-1
+text “On studio and home-pc”  32,272 296x28
+    59,276 269x20 On studio and home-pc
+text “Juniper may read, and change things after asking you, with Notion 2.”  32,340 296x42
+    32,340 296x42 in 2 lines Juniper may read, and change things after asking you, with Notion 2.
+text “@cortexkit/plugin-notion-2”  32,387 190.7x19
+    32,387 190.7x19 @cortexkit/plugin-notion-2
+text “On studio and home-pc”  32,411 296x28
+    59,415 269x20 On studio and home-pc
+text “Juniper may read, and change things after asking you, with Notion 3.”  32,479 296x42
+    32,479 296x42 in 2 lines Juniper may read, and change things after asking you, with Notion 3.
+text “@cortexkit/plugin-notion-3”  32,526 190.7x19
+    32,526 190.7x19 @cortexkit/plugin-notion-3
+text “On studio and home-pc”  32,550 296x28
+    59,554 269x20 On studio and home-pc
+text “Juniper may read, and change things after asking you, with Notion 4.”  32,618 296x42
+    32,618 296x42 in 2 lines Juniper may read, and change things after asking you, with Notion 4.
+button “Scroll down to allow”  16,662 328x52
+    107.7,677.7 144.7x21 Scroll down to allow
+button “Cancel”  16,724 328x52
+    155.3,739.7 49.3x21 Cancel

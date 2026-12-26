@@ -1,0 +1,9 @@
+sheet “Model”  10,266 340x520
+button “Back”  12,268 48x48
+heading “Model”  60,281.7 41.7x21
+    60,281.7 41.7x21 Model
+text “No models match “opuss”.”  26,322 165.7x20
+    26,322 165.7x20 No models match “opuss”.
+field “opuss”  26,728 308x48
+    26,728 113.3x21 opuss
+button “Clear”  301,743 18x18

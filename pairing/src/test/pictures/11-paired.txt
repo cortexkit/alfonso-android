@@ -1,0 +1,6 @@
+heading “home-pc is paired”  22,68 195.3x30
+    22,68 195.3x30 home-pc is paired
+text “home-pc is paired. Its Fonsos appear on the home screen once the phone has connected.”  22,292 316x69
+    22,292 316x69 in 3 lines home-pc is paired. Its Fonsos appear on the home screen once the phone has connected.
+button “Continue”  16,728 328x52
+    147.7,743.7 64.7x21 Continue

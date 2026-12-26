@@ -1,0 +1,11 @@
+sheet “Sleep for…”  0,300 320x340
+heading “Sleep for…”  22,326 89.7x25
+    22,326 89.7x25 Sleep for…
+text “Juniper”  22,358 50x22
+    22,358 50x22 Juniper
+button “For 1 hour”  16,396 288x52
+    123,411.7 74x21 For 1 hour
+button “Until 08:00”  16,458 288x52
+    120.3,473.7 79.7x21 Until 08:00
+button “Until I wake it”  16,520 288x52
+    111.3,535.7 97.7x21 Until I wake it

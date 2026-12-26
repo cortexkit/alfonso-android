@@ -1,0 +1,6 @@
+sheet “Members”  0,64 360x756
+button “Close”  302,96 44x44
+heading “Members”  143.3,108 73x19.7
+    143.3,108 73x19.7 Members
+text “Reading the room…”, is said when it changes  22,266 316x67
+    93.3,306 173.7x27 Reading the room…

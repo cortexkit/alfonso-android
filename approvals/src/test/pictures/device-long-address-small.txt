@@ -1,0 +1,22 @@
+heading “Your account, mila.harbour-print.workshop@post.harbour-and-garden.example”  16,28 242x57
+    16,28 95.3x21 Your account
+    16,49 242x36 in 2 lines mila.harbour-print.workshop@post.harbour-and-garden.example
+button “Close”  260,34.7 44x44
+heading “A computer wants to join your account”  30,152 260x50
+    30,152 260x50 in 2 lines A computer wants to join your account
+text “It calls itself “Mila’s laptop””  30,207 260x20
+    30,207 260x20 It calls itself “Mila’s laptop”
+text “Signed in with GitHub”  32,265 256x28
+    59,269 229x20 Signed in with GitHub
+text “Linux”  32,293 256x28
+    59,297 229x20 Linux
+text “Asked 2:02 PM”  32,321 256x28
+    59,325 229x20 Asked 2:02 PM
+text “Joins on Friday at 2:06 PM unless cancelled”  58,387 232x46
+    58,387 232x46 in 2 lines Joins on Friday at 2:06 PM unless cancelled
+text “Approving lets it use your account and connect to your other devices.”  24,457 272x3
+    24,457 272x36 in 2 lines Approving lets it use your account and connect to your other devices.
+button “Cancel request”  16,462 288x52
+    106,477.7 108.3x21 Cancel request
+button “Approve”  16,524 288x52
+    130.3,539.7 59.7x21 Approve

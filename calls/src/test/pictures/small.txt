@@ -1,0 +1,22 @@
+button “Juniper · Connecting…”  0,32 306x52
+    58,48 150x20 Juniper · Connecting…
+button “End call”  311,39 38x38
+button “Juniper · 1:24”  0,116 306x52
+    58,132 93x20 Juniper · 1:24
+button “End call”  311,123 38x38
+button “Juniper · 1:24, Muted”  0,200 306x52
+    58,207 93x20 Juniper · 1:24
+    58,227 37.3x18 Muted
+button “End call”  311,207 38x38
+button “Juniper · 1:24, On hold”  0,284 306x52
+    58,291 93x20 Juniper · 1:24
+    58,311 44.3x18 On hold
+button “End call”  311,291 38x38
+button “Juniper · 1:24, Connecting again…”  0,368 306x52
+    58,375 93x20 Juniper · 1:24
+    58,395 109.7x18 Connecting again…
+button “End call”  311,375 38x38
+button “Juniper · Voice call, The microphone or the speaker can’t be used right now. Another app may be using it.”  0,452 306x84
+    58,457 127.3x20 Juniper · Voice call
+    58,477 240x54 in 3 lines The microphone or the speaker can’t be used right now. Another app may be using it.
+button “Close”  311,475 38x38

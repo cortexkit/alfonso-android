@@ -1,0 +1,6 @@
+heading “Pairing with home-pc”  22,68 230.3x30
+    22,68 230.3x30 Pairing with home-pc
+text “There’s nothing left to check.”  22,112 204x23
+    22,112 204x23 There’s nothing left to check.
+button “Back”  16,728 328x52
+    162,743.7 36x21 Back

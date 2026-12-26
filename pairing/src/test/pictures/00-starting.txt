@@ -1,0 +1,3 @@
+text “Opening Alfonso…, After an update this can take a minute.”, is said when it changes  22,184 316x93
+    97.7,224 165x27 Opening Alfonso…
+    68,259 224.3x18 After an update this can take a minute.

@@ -1,0 +1,5 @@
+button “Close”  302,40 44x44
+heading “Notes”  153.3,461.7 53.7x28.7
+    153.3,461.7 53.7x28.7 Notes
+text “These notes can’t be opened on the phone yet.”  32,498.3 296x44
+    32,498.3 296x44 in 2 lines These notes can’t be opened on the phone yet.

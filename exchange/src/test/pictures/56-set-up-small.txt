@@ -1,0 +1,6 @@
+sheet “Send to”  0,265.3 320x374.7
+button “Cancel”  14,297.3 44x44
+heading “Set up Alfonso first”  71,463.3 178x28.7
+    71,463.3 178x28.7 Set up Alfonso first
+button “Open Alfonso”  104,517 112x34
+    117,526 86x16.3 Open Alfonso

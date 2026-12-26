@@ -1,0 +1,10 @@
+heading “Pairing with home-pc”  22,68 230.3x30
+    22,68 230.3x30 Pairing with home-pc
+text “home-pc didn’t answer in time.”  22,112 217.7x23
+    22,112 217.7x23 home-pc didn’t answer in time.
+text “It may still have added this phone.”  22,151 241.3x23
+    22,151 241.3x23 It may still have added this phone.
+button “Check again”, can't be pressed, under way  16,666 328x52
+    135.7,681.7 88.7x21 Check again
+button “Not now”  16,728 328x52
+    150.3,743.7 59.3x21 Not now

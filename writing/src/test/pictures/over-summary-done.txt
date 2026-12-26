@@ -1,0 +1,25 @@
+sheet “Summarize history”  14,378 332x344
+heading “Summarize history  Context and Memory Manager”  30,392 300x42
+    30,392 300x42 in 2 lines Summarize history  Context and Memory Manager
+field “Keep the newest N messages, 20”, can't be pressed  244,443 86x48
+    244,443 64x21 20
+text “History summarized: 1199 messages, 4 runs, 2:02 PM to 2:06 PM. The summaries replace those messages at Juniper’s next request.”, is said when it changes  30,497 300x107
+    68,508 205.7x42 in 2 lines History summarized: 1199 messages
+    281.7,520 36.3x18 4 runs
+    42,557 276x36 in 2 lines 2:02 PM to 2:06 PM. The summaries replace those messages at Juniper’s next request.
+text “To summarize, 1,199 messages”  30,616 143x39
+    30,616 82x18 To summarize
+    30,634 110.7x21 1,199 messages
+text “Whole history, about 1.2M tokens”  187,616 143x39
+    187,616 78x18 Whole history
+    187,634 125x21 about 1.2M tokens
+text “Stay as they are, 20 messages”  30,665 143x39
+    30,665 91.3x18 Stay as they are
+    30,683 89.7x21 20 messages
+text “Summarizer, Ready”  187,665 143x39
+    187,665 69.7x18 Summarizer
+    187,683 41.7x21 Ready
+button “Juniper”  24,746 44x44
+text “Summarize history”  94,759.7 5.3x16.3
+    94,759.7 5.3x16.3 /
+button “Remove command”  238.3,760.3 15x15

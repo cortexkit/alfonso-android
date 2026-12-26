@@ -1,0 +1,29 @@
+button “Back”  14,30 44x44
+heading “Done in your name”  88,42 144x19.7
+    88,42 144x19.7 Done in your name
+text “Gmail · mila@harbour.example”  22,84 276x20
+    22,84 276x20 Gmail · mila@harbour.example
+heading “Today, TODAY”  22,126 46.7x18
+    22,126 46.7x18 TODAY
+button “Send mail · orders@harbour-print.example, Juniper, 1:48 PM”  16,152 288x105
+    66,164 158x63 in 3 lines Send mail · orders@harbour-print.example
+    66,227 43.7x18 Juniper
+    236,195 52x19 1:48 PM
+button “Send mail · 2 addresses, Juniper · Waiting for your answer, 1:41 PM”  16,257 288x102
+    66,269 158x42 in 2 lines Send mail · 2 addresses
+    66,311 158x36 in 2 lines Juniper · Waiting for your answer
+    236,298.3 52x19 1:41 PM
+button “Read mail, Wren, 11:20 AM”  16,359 288x63
+    66,371 72x21 Read mail
+    66,392 30.3x18 Wren
+    228,381 60x19 11:20 AM
+heading “Yesterday, YESTERDAY”  22,450 80x18
+    22,450 80x18 YESTERDAY
+button “Delete mail, Wren · Blocked by the setting, 6:02 PM”  16,476 288x81
+    66,488 81.3x21 Delete mail
+    66,509 158x36 in 2 lines Wren · Blocked by the setting
+    236,507 52x19 6:02 PM
+button “Write drafts, Juniper, 4:30 PM”  16,557 288x35
+    66,569 85x21 Write drafts
+    66,590 43.7x18 Juniper
+    236,579 52x19 4:30 PM

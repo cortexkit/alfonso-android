@@ -1,0 +1,27 @@
+button “Menu”  14,38 44x44
+button “Filter”  302,38 44x44
+text “Juniper”  145.7,48.3 68.7x23.7
+    145.7,48.3 68.7x23.7 Juniper
+text “Working, Harbour walk · studio”  0,92 360x89
+    104,92 102x36.7 Working
+    89,131.7 248.7x35.3 Harbour walk · studio
+tab “Asks 1”, not chosen  16,181.7 63.7x46.3
+    -17,189.7 79.7x30.3 Asks 1
+tab “Timeline”, not chosen  79.7,181.7 136.7x46.3
+    97,189.7 102.3x30.3 Timeline
+tab “Shells 3”, chosen  216.3,181.7 127.7x46.3
+    233.7,189.7 93.3x30.3 Shells 3
+one of several “This Fonso”, not chosen  16,229 154.3x50.7
+    29,236 128.3x36.7 This Fonso
+one of several “With workers”, chosen  177.3,229 182.7x50.7
+    190.3,236 160x36.7 With workers
+button “Build the handout, typst compile handout.typ --font-path fonts, Running · 1m, Juniper · studio”  16,279.7 328x173
+    78,291.7 221x37 Build the handout
+    93,368 147x35.3 Running · 1m
+    78,405.3 181.3x35.3 Juniper · studio
+button “Check every picture’s size, magick identify -format '%f %wx%h' maps/*.png, Quiet for 6m, Draw the map for the handout · studio”  16,452.7 328x274
+    78,464.7 225x74 in 2 lines Check every picture’s size
+    93,578 148.3x35.3 Quiet for 6m
+    78,615.3 225x99.3 in 3 lines Draw the map for the handout · studio
+button “Test the ferry times, cargo test -p tides --release, Waiting to start, Measure the lower loop again · Build server · queued”  16,726.7 328x93.3
+    78,738.7 225x74 in 2 lines Test the ferry times

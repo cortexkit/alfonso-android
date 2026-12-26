@@ -1,0 +1,11 @@
+{
+ "result": {
+  "thread": [
+   {
+    "who": "user",
+    "text": "@requestText",
+    "atMs": "@atMs"
+   }
+  ]
+ }
+}

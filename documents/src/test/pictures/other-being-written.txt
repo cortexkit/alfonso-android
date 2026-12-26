@@ -1,0 +1,10 @@
+heading “harbour-morning.mp4, home-pc”  50,43.3 170.3x37.7
+    50,43.3 170.3x19.7 harbour-morning.mp4
+    50,63 50.3x18 home-pc
+button “Close”  302,40 44x44
+heading “harbour-morning.mp4”  73.3,414.7 213.7x28.7
+    73.3,414.7 213.7x28.7 harbour-morning.mp4
+text “This video is still being written. It plays once your Fonso has finished it.”  32,451.3 296x44
+    32,451.3 296x44 in 2 lines This video is still being written. It plays once your Fonso has finished it.
+button “Try again”  16,728 328x52
+    146.3,743.7 67.3x21 Try again

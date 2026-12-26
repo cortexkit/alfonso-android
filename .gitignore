@@ -1,0 +1,29 @@
+.DS_Store
+
+# Build output. Gradle and Cargo both write below target/, which the build
+# servers keep between runs.
+/target/
+build/
+.gradle/
+.kotlin/
+local.properties
+.idea/
+*.iml
+
+# Signing material must never enter the repository.
+*.jks
+*.keystore
+*.p12
+*.pepk
+
+# Internal notes and tool state stay out of git. What is tracked here is checked
+# by scripts/check-cortexkit-layout.sh.
+.cortexkit/*
+!.cortexkit/WORKER.md
+!.cortexkit/release-notes/
+!.cortexkit/rules/
+!.cortexkit/*.jsonc
+
+# SQLite makes these beside a store file that a test opens.
+rust/phone-store/tests/files/*.db-shm
+rust/phone-store/tests/files/*.db-wal

@@ -1,0 +1,12 @@
+sheet “Park for later”  0,439 360x381
+heading “Park for later”  22,465 112.3x25
+    22,465 112.3x25 Park for later
+text “Parking it stops the reminders to Juniper. The question stays open, and you can still answer it.”  22,497 316x66
+    22,497 316x66 in 3 lines Parking it stops the reminders to Juniper. The question stays open, and you can still answer it.
+field “A note for later, if you want one, ”  16,579 328x71
+    16,579 113.3x21 
+    22,579 182.7x18 A note for later, if you want one
+button “Park for later”  16,662 328x52
+    132.3,677.7 95.3x21 Park for later
+button “Cancel”  16,724 328x52
+    155.3,739.7 49.3x21 Cancel

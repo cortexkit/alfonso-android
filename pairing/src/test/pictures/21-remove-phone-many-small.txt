@@ -1,0 +1,29 @@
+sheet “Remove this phone from your account?”  0,64 320x576
+heading “Remove this phone from your account?”  22,90 276x50
+    22,90 276x50 in 2 lines Remove this phone from your account?
+text “It stops getting asks and notifications until it’s added again.”  22,147 276x44
+    22,147 276x44 in 2 lines It stops getting asks and notifications until it’s added again.
+heading “Lost if you remove this phone”  30,219 173x18
+    30,219 173x18 Lost if you remove this phone
+text “To Moss: Number 1”  30,242 122x20
+    30,242 122x20 To Moss: Number 1
+text “To Moss: Number 2”  30,267 122x20
+    30,267 122x20 To Moss: Number 2
+text “To Moss: Number 3”  30,292 122x20
+    30,292 122x20 To Moss: Number 3
+text “To Moss: Number 4”  30,317 122x20
+    30,317 122x20 To Moss: Number 4
+text “To Moss: Number 5”  30,342 122x20
+    30,342 122x20 To Moss: Number 5
+text “To Moss: Number 6”  30,367 122x20
+    30,367 122x20 To Moss: Number 6
+text “To Moss: Number 7”  30,392 122x20
+    30,392 122x20 To Moss: Number 7
+text “To Moss: Number 8”  30,417 122x20
+    30,417 122x20 To Moss: Number 8
+text “To Moss: Number 9”  30,442 122x16
+    30,442 122x20 To Moss: Number 9
+button “Remove this phone”  16,458 288x52
+    91,473.7 138.3x21 Remove this phone
+button “Keep it”  16,520 288x52
+    135,535.7 50.3x21 Keep it

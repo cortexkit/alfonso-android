@@ -1,0 +1,11 @@
+heading “walk.apk, home-pc · 12.4 MB”  50,43.3 108.3x37.7
+    50,43.3 67.7x19.7 walk.apk
+    50,63 108.3x18 home-pc · 12.4 MB
+button “Share”  252,40 44x44
+button “Close”  302,40 44x44
+heading “walk.apk”  137.7,414.7 84.7x28.7
+    137.7,414.7 84.7x28.7 walk.apk
+text “This file would install an app, so it can’t be opened here. You can share it.”  32,451.3 296x44
+    32,451.3 296x44 in 2 lines This file would install an app, so it can’t be opened here. You can share it.
+button “Share”  16,728 328x52
+    159,743.7 42.3x21 Share

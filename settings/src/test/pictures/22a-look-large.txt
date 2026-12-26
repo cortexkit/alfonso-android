@@ -1,0 +1,34 @@
+button “Back”  14,38 44x44
+heading “Look & Feel”  125.7,47.7 108.7x24.3
+    125.7,47.7 108.7x24.3 Look & Feel
+heading “Appearance, APPEARANCE”  22,108 187.7x35.3
+    22,108 187.7x35.3 APPEARANCE
+one of several “System”, chosen  16,151.3 328x61
+    64,163.3 94.3x37 System
+one of several “Light”, not chosen  16,212.3 328x61
+    64,224.3 63.3x37 Light
+one of several “Dark”, not chosen  16,273.3 328x61
+    64,285.3 58.7x37 Dark
+heading “App icon, APP ICON”  22,362.3 134.7x35.3
+    22,362.3 134.7x35.3 APP ICON
+one of several “Cream”, not chosen  32,419.7 98.7x111.7
+    44.7,490.7 73.7x34.7 Cream
+one of several “Sand”, not chosen  130.7,419.7 98.7x111.7
+    152,490.7 56.3x34.7 Sand
+one of several “Butter”, chosen  229.3,419.7 98.7x111.7
+    244,490.7 69.3x34.7 Butter
+one of several “Yellow”, not chosen  32,531.3 98.7x111.7
+    45,602.3 72.7x34.7 Yellow
+one of several “Peach”, not chosen  130.7,531.3 98.7x111.7
+    145.3,602.3 69.3x34.7 Peach
+one of several “Coral”, not chosen  229.3,531.3 98.7x111.7
+    249.7,602.3 58.3x34.7 Coral
+one of several “Pink”, not chosen  32,643 98.7x111.7
+    57.3,714 48x34.7 Pink
+one of several “Lilac”, not chosen  130.7,643 98.7x111.7
+    154,714 52x34.7 Lilac
+one of several “Sky”, not chosen  229.3,643 98.7x111.7
+    259,714 39.3x34.7 Sky
+one of several “Mint”, not chosen  32,754.7 98.7x65.3
+one of several “Lime”, not chosen  130.7,754.7 98.7x65.3
+one of several “Grey”, not chosen  229.3,754.7 98.7x65.3

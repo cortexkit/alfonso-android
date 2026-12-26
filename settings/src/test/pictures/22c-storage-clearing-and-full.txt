@@ -1,0 +1,38 @@
+button “Back”  14,38 44x44
+heading “Storage”  150,50 59.7x19.7
+    150,50 59.7x19.7 Storage
+text “The phone’s storage is full, so Alfonso can’t save anything new. Free some space.”  30,104 300x40
+    30,104 300x40 in 2 lines The phone’s storage is full, so Alfonso can’t save anything new. Free some space.
+text “112 MB”  32,182 83.3x30
+    32,182 83.3x30 112 MB
+text “Kept on this phone”  32,212 116x20
+    32,212 116x20 Kept on this phone
+text “Saved chats, 48.2 MB, Copies of your chats, so they open instantly. Chats load again from paired computers when opened.”  32,258 198.7x115
+    32,270 78.3x19 Saved chats
+    32,289 48x18 48.2 MB
+    32,307 198.7x54 in 3 lines Copies of your chats, so they open instantly. Chats load again from paired computers when opened.
+button “Clear, Saved chats, Clear”, can't be pressed, under way  242.7,298.3 85.3x34
+    281.7,307.3 33.3x16.3 Clear
+text “Pictures and files, 43.4 MB, Copies from your computers. They load again when shown.”  32,373 198.7x97
+    32,385 112x19 Pictures and files
+    32,404 48x18 43.4 MB
+    32,422 198.7x36 in 2 lines Copies from your computers. They load again when shown.
+button “Clear, Pictures and files, Clear”, can't be pressed, under way  242.7,404.3 85.3x34
+    281.7,413.3 33.3x16.3 Clear
+text “Rooms and boards, 4.1 MB, The last copy of each room and board. They load again when opened.”  32,470 198.7x115
+    32,482 120x19 Rooms and boards
+    32,501 40.7x18 4.1 MB
+    32,519 198.7x54 in 3 lines The last copy of each room and board. They load again when opened.
+button “Clear, Rooms and boards, Clear”, can't be pressed, under way  242.7,510.3 85.3x34
+    281.7,519.3 33.3x16.3 Clear
+text “Creatures, 15.8 MB, What draws each Fonso’s creature. Loaded again from paired computers.”  32,585 198.7x115
+    32,597 63.3x19 Creatures
+    32,616 48x18 15.8 MB
+    32,634 198.7x54 in 3 lines What draws each Fonso’s creature. Loaded again from paired computers.
+button “Clear, Creatures, Clear”, can't be pressed, under way  242.7,625.3 85.3x34
+    281.7,634.3 33.3x16.3 Clear
+text “Waiting to send, 300 KB, Messages, photos, files, voice messages and shares not yet sent. Never cleared here: they stay until they are sent or you delete them in their chat.”  16,700 328x117
+    32,712 111.7x21 Waiting to send
+    32,733 41.3x18 300 KB
+    32,751 296x54 in 3 lines Messages, photos, files, voice messages and shares not yet sent. Never cleared here: they stay until they are sent or you delete them in their chat.
+text “Logs, 200 KB, The connection log and similar records”  32,817 198.7x3

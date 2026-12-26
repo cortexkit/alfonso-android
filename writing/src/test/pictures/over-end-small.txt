@@ -1,0 +1,18 @@
+sheet “Summarize history”  14,272 292x246
+heading “Summarize history  Context and Memory Manager”  30,286 260x42
+    30,286 260x42 in 2 lines Summarize history  Context and Memory Manager
+text “Done.”, is said when it changes  30,337 260x43
+    68,348 38.7x21 Done.
+text “To summarize, 1,199 messages”  30,392 123x39
+    30,392 82x18 To summarize
+    30,410 110.7x21 1,199 messages
+text “Whole history, about 1.2M tokens”  167,392 123x60
+    167,392 78x18 Whole history
+    167,410 123x42 in 2 lines about 1.2M tokens
+button “Open the artifact”  30,463 132.7x34
+    43,472 106.7x16.3 Open the artifact
+button “Dismiss”  213.7,463 76.3x34
+    226.7,472 50.3x16.3 Dismiss
+button “Juniper”  24,542 44x44
+field “Message Juniper, ”  76,542.7 220x43
+    76,542.7 113.3x23 

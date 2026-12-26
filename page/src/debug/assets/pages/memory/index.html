@@ -1,0 +1,15 @@
+<!doctype html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Takes all memory</title>
+<p>This page takes memory until it gets none.</p><p id="taken"></p>
+<script>
+// Filled with different numbers, because Android gives memory that nobody has written to for nothing.
+var all = [], taken = 0;
+setInterval(function () {
+  var piece = new Uint32Array(4 << 20);
+  for (var i = 0; i < piece.length; i += 2) piece[i] = Math.random() * 4294967296;
+  all.push(piece); taken += 16;
+  document.getElementById("taken").textContent = taken + " MB";
+  if (taken % 160 === 0) console.log("TRIAL " + JSON.stringify({ way: "memory", result: "got", detail: taken + " MB" }));
+}, 10);
+</script>

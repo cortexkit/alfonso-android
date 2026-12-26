@@ -1,0 +1,28 @@
+button “Back”  14,30 44x44
+heading “Reminders”  118.3,42 83.3x19.7
+    118.3,42 83.3x19.7 Reminders
+text “Wakes one Fonso once, at a time it picks, with words it chooses.”  22,84 276x40
+    22,84 276x40 in 2 lines Wakes one Fonso once, at a time it picks, with words it chooses.
+heading “What a copy asks for, WHAT A COPY ASKS FOR”  22,154 171x18
+    22,154 171x18 WHAT A COPY ASKS FOR
+text “When, A time within the next 4 weeks, 2 days”  16,180 288x63
+    32,192 40.7x21 When
+    32,213 219.7x18 A time within the next 4 weeks, 2 days
+text “Words, Something this app can’t describe”  16,243 288x63
+    32,255 46x21 Words
+    32,276 195.3x18 Something this app can’t describe
+text “How often, A whole number from 1 to 5, Optional”  16,306 288x81
+    32,318 73.7x21 How often
+    32,339 161x18 A whole number from 1 to 5
+    32,357 48.3x18 Optional
+text “Wakes it, One of these: at once · when it’s idle”  16,387 288x63
+    32,399 61.7x21 Wakes it
+    32,420 207.3x18 One of these: at once · when it’s idle
+text “Every Fonso with the Alfonso persona may make one”  24,462 272x36
+    24,462 272x36 in 2 lines Every Fonso with the Alfonso persona may make one
+text “Version, 4”  32,526 256x22
+    32,528 44x18 Version
+    142,526 8.3x22 4
+text “Computer, studio”  32,555 256x22
+    32,557 57.3x18 Computer
+    142,555 41.7x22 studio

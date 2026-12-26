@@ -1,0 +1,37 @@
+button “Back”  14,38 44x44
+heading “Sign-ins & keys”  120,50 119.7x19.7
+    120,50 119.7x19.7 Sign-ins & keys
+tab “Sign-ins & keys”, chosen  16,94 164x44
+    49,108 98x16.3 Sign-ins & keys
+tab “Secrets”, not chosen  180,94 164x44
+    238,108 48.3x16.3 Secrets
+field “Search sign-ins and keys, ”  16,140 328x48
+    16,140 113.3x21 
+    60,152.7 175.7x23 Search sign-ins and keys
+heading “AI models, AI MODELS”  22,214 77.7x18
+    22,214 77.7x18 AI MODELS
+button “Claude, home-pc, studio · mila@example.com, Max 20x”, Works  16,240 328x81
+    82,252 50x21 Claude
+    82,273 155.7x36 in 2 lines home-pc, studio · mila@example.com
+    249.7,271 53.3x19 Max 20x
+button “ChatGPT, studio · mila@example.com, Needs a new sign-in · Sign in again on studio”  16,321 328x99
+    82,333 64.7x21 ChatGPT
+    82,354 159.7x18 studio · mila@example.com
+    82,372 221x36 in 2 lines Needs a new sign-in · Sign in again on studio
+button “Google Gemini, home-pc, studio · API key · added Dec 11”, Works  16,420 328x81
+    82,432 106.3x21 Google Gemini
+    82,453 221x36 in 2 lines home-pc, studio · API key · added Dec 11
+button “Cerebras, home-pc · API key · added Nov 3, Signed out”  16,501 328x81
+    82,513 65.3x21 Cerebras
+    82,534 186.7x18 home-pc · API key · added Nov 3
+    82,552 62x18 Signed out
+heading “Search, SEARCH”  22,610 56x18
+    22,610 56x18 SEARCH
+button “Exa, home-pc, studio · API key · added Dec 11”, Works  16,636 328x81
+    82,648 25.7x21 Exa
+    82,669 221x36 in 2 lines home-pc, studio · API key · added Dec 11
+heading “Communication, COMMUNICATION”  22,745 124.7x18
+    22,745 124.7x18 COMMUNICATION
+button “Mail for Mila, home-pc · mila@example.com”, Works  16,771 328x49
+    82,783 91.3x21 Mail for Mila
+    82,804 174x18 home-pc · mila@example.com

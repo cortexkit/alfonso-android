@@ -1,0 +1,7 @@
+erDiagram
+  HARBOUR ||--o{ BOAT : holds
+  BOAT {
+    string name PK "its name"
+    int length
+  }
+  BOAT }|..|{ SAILOR : "is sailed by"

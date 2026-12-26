@@ -1,0 +1,32 @@
+button “Back”  14,38 44x44
+heading “Claude, mila@example.com · on home-pc”, Works  22,96 316x130
+    142.7,172 75x30 Claude
+    69,204 222x22 mila@example.com · on home-pc
+text “mila@example.com, Signed in as”  16,244 328x50
+    32,258.7 87.3x21 Signed in as
+    204.3,259.7 123.7x19 mila@example.com
+button “Plan, Max 20x, found by the vault”  16,294 328x50
+    32,308.7 32x21 Plan
+    133,309.7 170x19 Max 20x, found by the vault
+button “Cost, Covered by a plan · Default”  16,344 328x50
+    32,358.7 33x21 Cost
+    138,359.7 165x19 Covered by a plan · Default
+heading “Linked services, LINKED SERVICES”  22,422 123.3x18
+    22,422 123.3x18 LINKED SERVICES
+button “studio · mila@harbour-print.example, Gmail”  16,448 328x63
+    32,460 42.3x21 Gmail
+    32,481 209x18 studio · mila@harbour-print.example
+button “Google Calendar, home-pc, Needs sign-in again on home-pc”  16,511 328x81
+    32,523 119.7x21 Google Calendar
+    32,544 50.3x18 home-pc
+    32,562 185.7x18 Needs sign-in again on home-pc
+button “Notion, studio, Switched off”  16,592 328x81
+    32,604 48x21 Notion
+    32,625 36x18 studio
+    32,643 72.7x18 Switched off
+heading “Access you gave, ACCESS YOU GAVE”  22,701 129.7x18
+    22,701 129.7x18 ACCESS YOU GAVE
+button “Claude plugin for OpenCode”  16,727 328x50
+    32,741.7 202x21 Claude plugin for OpenCode
+button “Model Runner”  16,777 328x43
+    32,791.7 101x21 Model Runner

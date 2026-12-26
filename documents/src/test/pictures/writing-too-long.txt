@@ -1,0 +1,20 @@
+sheet “Note”  0,444 360x376
+button “Discard”  16,472 86.7x44
+    34,484 50.7x20 Discard
+button “Done”  273.7,472 70.3x44
+    291.7,484 34.3x20 Done
+heading “Note”  115.7,481.3 40.7x25
+    115.7,481.3 40.7x25 Note
+text “The upper path follows the cliff garden”  30,553 257.3x22
+    30,553 257.3x22 The upper path follows the cliff garden
+one of several “Comment”, chosen  16,605 89.7x34
+    29,612.3 63.7x19.3 Comment
+one of several “Ask”, not chosen  112.7,605 49x34
+    125.7,612.3 23x19.3 Ask
+one of several “Suggest change”, not chosen  168.7,605 128x34
+    181.7,612.3 102x19.3 Suggest change
+field “Note, The note is too long to send., Say that the upper path has no steps.”, wrong: The note is too long to send.  16,652 328x72
+    16,652 263.7x21 Say that the upper path has no steps.
+    22,706 164.7x18 The note is too long to send.
+text “This note isn’t saved yet. Keep the sheet open and try again.”  24,736 312x36
+    24,736 312x36 in 2 lines This note isn’t saved yet. Keep the sheet open and try again.

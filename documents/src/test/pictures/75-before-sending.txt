@@ -1,0 +1,37 @@
+sheet “Comment”  0,77 360x743
+button “Close”  16,105 73.7x44
+    34,117 37.7x20 Close
+button “Reopen”  257.3,105 86.7x44
+    275.3,117 50.7x20 Reopen
+heading “Comment”  102.7,114.3 83x25
+    102.7,114.3 83x25 Comment
+text “Bicycles must be walked through the boatyard arch.”  30,186 300x44
+    30,186 300x44 in 2 lines Bicycles must be walked through the boatyard arch.
+text “Done · not sent · 1 answer”  20,268 152x18
+    20,268 152x18 Done · not sent · 1 answer
+button “Undo”  303.3,267 33.3x20
+    303.3,267 33.3x20 Undo
+button “Show where this was”  20,323 132.7x20
+    20,323 132.7x20 Show where this was
+text “You · 1:20 PM”  30,369 75.7x18
+    30,369 75.7x18 You · 1:20 PM
+text “Visitors asked if they can cycle through here.”  30,389 300x46
+    30,389 300x46 in 2 lines Visitors asked if they can cycle through here.
+text “Juniper · 1:31 PM”  30,469 95.7x18
+    30,469 95.7x18 Juniper · 1:31 PM
+text “The arch is closed for bicycles now, so I took the sentence out.”  30,489 300x46
+    30,489 300x46 in 2 lines The arch is closed for bicycles now, so I took the sentence out.
+text “You · Not sent”  30,569 80.7x18
+    30,569 80.7x18 You · Not sent
+text “Good, that’s clearer.”  30,589 139.7x23
+    30,589 139.7x23 Good, that’s clearer.
+button “Edit”  41.7,626 24.3x20
+    41.7,626 24.3x20 Edit
+button “Delete”  89.7,626 40.3x20
+    89.7,626 40.3x20 Delete
+field “Answer, ”  16,682 278x48
+    16,682 113.3x21 
+    30,694 53.3x23 Answer
+button “Add answer”, can't be pressed  304,686 40x40
+text “Answers and marks go with the next “Send to Juniper”.”  24,736 312x36
+    24,736 312x36 in 2 lines Answers and marks go with the next “Send to Juniper”.

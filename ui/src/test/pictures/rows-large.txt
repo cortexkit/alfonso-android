@@ -1,0 +1,26 @@
+button “Back”  14,38 44x44
+heading “Permissions”  121.7,47.7 116.3x24.3
+    121.7,47.7 116.3x24.3 Permissions
+heading “Fonsos, FONSOS, 3”  22,108 134x35.3
+    22,108 114.3x35.3 FONSOS
+    142.3,108 13.7x32 3
+button “Juniper, 4 permissions”  16,151.3 328x95.7
+    82,163.3 95.3x37 Juniper
+    82,200.3 157x34.7 4 permissions
+button “f_8a31c2, Tally”  16,247 328x95.7
+    82,259 59x37 Tally
+    82,296 102.7x34.7 f_8a31c2
+button “Any Fonso, 2 permissions, 1”  16,342.7 328x95.7
+    82,354.7 132.3x37 Any Fonso
+    82,391.7 157x34.7 2 permissions
+    288.3,372.7 14.7x35.3 1
+button “Delete account”  16,438.3 328x61
+    82,450.3 188x37 Delete account
+button “Claude, home-pc, studio · mila@example.com, Max 20x”  16,511.3 328x165.7
+    82,523.3 87x37 Claude
+    82,560.3 221x69.3 in 2 lines home-pc, studio · mila@example.com
+    82,629.7 98.3x35.3 Max 20x
+button “ChatGPT, studio · mila@example.com, Needs a new sign-in”  16,677 328x143
+    82,689 112.7x37 ChatGPT
+    82,726 221x69.3 in 2 lines studio · mila@example.com
+    82,795.3 221x69.3 in 2 lines Needs a new sign-in

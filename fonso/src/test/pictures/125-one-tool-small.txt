@@ -1,0 +1,31 @@
+button “Back”  14,30 44x44
+heading “Web search”  115,42 90x19.7
+    115,42 90x19.7 Web search
+text “Looks something up on the web.”  22,80 276x20
+    22,80 276x20 Looks something up on the web.
+heading “How Juniper gets it, HOW JUNIPER GETS IT”  22,126 156.7x18
+    22,126 156.7x18 HOW JUNIPER GETS IT
+one of several “Direct”, not chosen  16,159 96x34
+    45.3,168 37.3x16.3 Direct
+one of several “Pinned”, chosen  112,159 96x34
+    138,168 44.3x16.3 Pinned
+one of several “Search”, not chosen  208,159 96x34
+    234,168 44.3x16.3 Search
+text “A short note tells Juniper how to call the tools from code.”  24,200 272x36
+    24,200 272x36 in 2 lines A short note tells Juniper how to call the tools from code.
+heading “Served by, SERVED BY”  22,266 76x18
+    22,266 76x18 SERVED BY
+one of several “Service Connections”, chosen  16,292 288x50
+    64,306.7 148.7x21 Service Connections
+one of several “Browser and Computer Use”, not chosen  16,342 288x50
+    64,356.7 197.7x21 Browser and Computer Use
+heading “Tools, TOOLS, 3”  22,420 59.3x18
+    22,420 46.7x18 TOOLS
+    74.7,420 6.7x16 3
+box “web_search”, on  16,446 288x50
+    64,461.7 73.3x19 web_search
+box “web_open”, on  16,496 288x50
+    64,511.7 58.7x19 web_open
+box “web_images, Unchecked by you”, off  16,546 288x46
+    64,558 73.3x19 web_images
+    64,577 104.7x18 Unchecked by you

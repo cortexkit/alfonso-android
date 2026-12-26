@@ -1,0 +1,8 @@
+heading “Pairing stopped”  22,68 170.3x30
+    22,68 170.3x30 Pairing stopped
+text “Start Add a phone or app on another computer first, then try again. If you already did, check that home-pc is on and reachable.”  22,112 316x69
+    22,112 316x69 in 3 lines Start Add a phone or app on another computer first, then try again. If you already did, check that home-pc is on and reachable.
+button “Try again”  16,666 328x52
+    146.3,681.7 67.3x21 Try again
+button “Not now”  16,728 328x52
+    150.3,743.7 59.3x21 Not now

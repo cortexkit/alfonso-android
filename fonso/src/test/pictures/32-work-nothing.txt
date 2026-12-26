@@ -1,0 +1,17 @@
+button “Menu”  14,38 44x44
+button “Filter”  302,38 44x44
+text “Juniper”  152.3,50.7 55x19
+    152.3,50.7 55x19 Juniper
+text “Working, Harbour walk · studio”  0,92 360x70
+    104,100 53x19.3 Working
+    89,122.3 123.7x18 Harbour walk · studio
+tab “Work”, chosen  16,168 72.3x36
+    36,178 32.7x16.3 Work
+tab “Asks 1”, not chosen  88.3,168 82.3x36
+    108.3,178 42.7x16.3 Asks 1
+tab “Timeline”, not chosen  170.7,168 94.7x36
+    190.7,178 55x16.3 Timeline
+tab “Shells”, not chosen  265.3,168 78.7x36
+    285.3,178 39x16.3 Shells
+text “No delegated work yet.”  24,210 132.7x18
+    24,210 132.7x18 No delegated work yet.

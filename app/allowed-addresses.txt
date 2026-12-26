@@ -1,0 +1,85 @@
+# Every address in the finished package. scripts/check-app.py fails for one that isn't here, because an address of a test
+# server in a package with the app's key would be genuine for good.
+#
+# One line is one address, as far as the name of the computer, and its reason. The name alone, without "https://", is then
+# allowed as well. Numbers like 192.0.2.1, "localhost" and
+# names that end in .local, .internal or .lan count as addresses, too, and so does each name below cortexkit.io. A line may
+# stay when no library brings the address along any more; the check then says so.
+
+# ---- Ours ----
+https://account.cortexkit.io          # signing in, and the devices of an account
+https://rdv.cortexkit.io              # where a phone and its computers find each other
+https://catalog.cortexkit.io          # the public list of packages, asked without an account
+https://recovery.cortexkit.io         # the name for which the passkey of a recovery file is made. Android asks there whether the app may
+                                      # use it, and the app itself never does
+ery.cortexkit.io                      # the last 16 letters of the one above: on x86_64 the compiler writes a text of 21 letters as two pieces of 16 that
+                                      # lie over each other
+
+https://cortexkit.io                  # the page from which a person installs CortexKit on a computer. The app itself never asks it: "Share the link"
+                                      # and "Copy the link" on the page without a computer give it to the person. "Privacy" in the settings opens
+                                      # its page about that in the person's browser
+
+https://play.google.com               # the page of this app in Google Play. "Update" opens it, when CortexKit's services no longer know this version
+
+# ---- The terms of the makers of two programs that can be installed on a computer. The browser opens them, and only after a tap ----
+https://code.claude.com               # Anthropic's, for Claude Code
+https://antigravity.google            # Google's, for Antigravity
+
+# ---- Google's, for alerts. Firebase calls both when the person allows alerts, and only in a build with a Firebase project ----
+https://firebaseinstallations.googleapis.com  # gives this app the id under which Google finds it
+https://fcmregistrations.googleapis.com       # takes that id, so that messages for it reach this phone
+
+# ---- Android itself ----
+http://schemas.android.com            # not an address: the name of Android's own words in its XML files
+android.resource://                   # not an address: how Android names a file inside of an app
+content://                            # not an address: how one app names a file for another, or for a process of its own
+market://details                      # not an address: the page of an app in Google's store. Google's library knows it for phones
+                                      # whose Google services are too old, and nothing of ours calls that part
+
+# ---- Examples in our own sentences. The app never asks any of them ----
+https://example.com                   # what an address looks like, on the page that saves a password. The name belongs to nobody
+192.168.1.20                          # what a computer's number looks like, on the same page
+https://                              # the only beginning that an address of a password may have, named when it has another
+otpauth://totp                        # not an address: how the text behind a QR code for sign-in codes begins
+
+# ---- WebRTC's native library, for calls ----
+http://www.ietf.org                   # not an address: the names of extensions of the protocol for sound and pictures
+http://www.webrtc.org                 # the same
+https://aomediacodec.github.io        # the same
+https://webrtc.googlesource.com       # a comment that names a page of WebRTC's own documents
+0.0.0.0                               # "any address of this phone"
+8.8.8.8                               # by WebRTC's source, only a question to Android: which of its own addresses would the phone use for the
+                                      # internet? Nothing is sent there. Nobody has watched the traffic of a real call yet
+
+# ---- Only text, in notices and in what libraries say of themselves. Nothing opens them ----
+http://www.apache.org                 # the license of Android's libraries
+https://www.apache.org                # the same, in the notice of jakarta.inject
+https://github.com                    # jakarta.inject's notice names its sources
+https://projects.eclipse.org          # and its makers
+https://plus.google.com               # Google+, which ended years ago. Google's library for its services still names it
+https://youtrack.jetbrains.com        # a remark of Kotlin's standard library about a mistake that is known
+https://android.googlesource.com      # the compiler's version, in each native library
+https://docs.rs                       # errors of Rust libraries that are meant for engineers
+http://www.w3.org                     # not an address: the name of the words in a drawing (SVG)
+https://firebase.google.com           # Firebase's errors name a page about them
+https://issuetracker.google.com       # AndroidX DataStore's errors name the place for reports
+https://goo.gle                       # an error of Compose's runtime names the page for reports
+http://fontello.com                   # not an address: a remark inside the typeface with the signs names the tool that has made it
+http://crbug.com                      # AndroidX WebKit names mistakes of Chromium by their page there
+https://crbug.com                     # the same
+https://limankahvesi.example          # an example inside the shared rules for a Fonso's words. Nobody ever asks for it
+http://no-such-proxy.invalid:80      # not an address either: phone-net sends a request there that must not go out, because the phone's proxy isn't known
+http://unusable-proxy-setting.invalid:80  # not an address: the libraries for connections put it in the place of a proxy setting that can't be
+                                      # understood. Nobody can own a name with this ending, so nothing gets around the proxy
+http://www.adobe.com                  # the maker of Source Serif, in what the typeface says of itself
+
+# A whole text, by its SHA-256, and not an address: the public list of internet domain endings with its comments, which name
+# hundreds of registries. Nothing opens them. It's the file src/scope/public_suffix_list.dat of aft-secret-rules 0.63.6. How to
+# compare a newer one stands in scripts/release_checks.py.
+domain-endings 7bd9c5479d1ac1a4118b982a3a05b65719e3215cb873474f9799af6222006da4
+
+# ---- The phone itself ----
+http://                               # a page that a Fonso made gets an origin that nobody can reach: this, a random name and
+                                      # ".invalid". page/ answers every request to it from the phone (PageRules.kt)
+localhost                             # the libraries for connections know it, to allow it what no other computer may
+127.0.0.1                             # the same

@@ -1,0 +1,23 @@
+button “Back”  14,38 44x44
+heading “Exa, API key · added Dec 11 · on home-pc”, Works  22,96 316x130
+    160.7,172 39x30 Exa
+    59,204 242x22 API key · added Dec 11 · on home-pc
+button “2 versions, Choose a version…”  16,244 328x63
+    32,256 75x21 2 versions
+    32,277 108x18 Choose a version…
+button “Plan, Unknown”  16,307 328x50
+    32,321.7 32x21 Plan
+    245.3,322.7 57.7x19 Unknown
+button “Cost, Covered by a plan · Default”  16,357 328x50
+    32,371.7 33x21 Cost
+    138,372.7 165x19 Covered by a plan · Default
+heading “Access you gave, ACCESS YOU GAVE”  22,435 129.7x18
+    22,435 129.7x18 ACCESS YOU GAVE
+button “Claude plugin for OpenCode”  16,461 328x50
+    32,475.7 202x21 Claude plugin for OpenCode
+button “Model Runner”  16,511 328x50
+    32,525.7 101x21 Model Runner
+text “2 more, and their names aren’t known”  24,573 217x18
+    24,573 217x18 2 more, and their names aren’t known
+button “Delete Exa…”  16,605 328x50
+    32,619.7 87.7x21 Delete Exa…

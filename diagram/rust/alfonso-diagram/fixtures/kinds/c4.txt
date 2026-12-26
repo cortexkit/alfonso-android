@@ -1,0 +1,36 @@
+198.6 x 597.59
+text 59.610004,14.83 x1 ff1a1c1f [0 14 600 "The harbour"]
+shape filled 081a1c1f closed 191.1,246.5 7.5,246.5 (28 points within [1.5, 246.5, 197.1, 596.09])
+shape drawn ffd5d6d9 1 Round Round closed 191.1,246.5 7.5,246.5 (28 points within [1.5, 246.5, 197.1, 596.09])
+shape drawn ff858689 1.5 Round Round open 99.3,144.5 99.3,176.5
+shape drawn ff828386 1.5 Round Round open 99.3,214.5 99.3,300.6
+shape filled ff828386 closed 99.3,305.5 95.6,297 103,297
+shape filled ffeaecee closed 122.5,177.5 76.1,177.5 (28 points within [72.1, 177.5, 126.5, 213.5])
+shape drawn ff828386 1.5 Round Round open 99.3,391.4 99.3,418.5
+shape drawn ff828386 1.5 Round Round open 99.3,440.5 99.3,467.6
+shape filled ff828386 closed 99.3,472.5 95.6,464 103,464
+shape filled ff828386 closed 99.3,386.5 103,395 95.6,395
+shape filled ffe7e9eb closed 117.4,419.5 81.2,419.5 (28 points within [77.2, 419.5, 121.4, 439.5])
+shape filled ff003d74 closed 164.3,33.5 34.3,33.5 (28 points within [24.3, 33.5, 174.3, 144.5])
+shape drawn ff0b2540 1 Round Round closed 164.3,33.5 34.3,33.5 (28 points within [24.3, 33.5, 174.3, 144.5])
+shape filled fff3f5f9 closed 105.3,52 105.25,51.22 (48 points within [93.3, 46.0, 105.3, 58.0])
+shape filled fff3f5f9 closed 88.3,69 110.3,69 (17 points within [88.3, 60.5, 110.3, 69.0])
+shape filled ff326092 closed 164.3,305.5 34.3,305.5 (28 points within [24.3, 305.5, 174.3, 386.5])
+shape drawn ff2a4461 1 Round Round closed 164.3,305.5 34.3,305.5 (28 points within [24.3, 305.5, 174.3, 386.5])
+shape filled ff8c8c8c closed 21.5,486.36 21.5,562.23 (42 points within [21.5, 472.5, 177.1, 576.09])
+shape drawn ff557191 1 Round Round closed 21.5,486.36 21.5,562.23 (42 points within [21.5, 472.5, 177.1, 576.09])
+shape filled ff888888 closed 177.1,486.36 176.43,484.55 (48 points within [21.5, 472.5, 177.1, 500.23])
+shape drawn ff557191 1 Round Round closed 177.1,486.36 176.43,484.55 (48 points within [21.5, 472.5, 177.1, 500.23])
+text 13.5,265.64 x1 bd1a1c1f [0 12 600 "Office"]
+text 13.5,281.64 x1 bd1a1c1f goes on [0 12 600 "[System]"]
+text 85.5,191.64 x1 db1a1c1f [0 12 400 "Asks"]
+text 77.1,207.64 x1 db1a1c1f goes on [0 12 400 "[Radio]"]
+text 82.2,433.64 x1 db1a1c1f [0 12 400 "Reads"]
+text 74.4,88.14 x1 fff3f5f9 [0 12 400 slanted "«person»"]
+text 87.35625,108.49 x1 fff3f5f9 [0 13 600 "Ada"]
+text 70.200005,128.14 x1 fff3f5f9 [0 12 400 "Has a boat"]
+text 72.6,330.14 x1 fff3f5f9 [0 12 400 slanted "«system»"]
+text 77.801254,350.48 x1 fff3f5f9 [0 13 600 "Places"]
+text 46.200005,370.14 x1 fff3f5f9 [0 12 400 "Knows what is free"]
+text 37.500004,524.87 x1 ff181b1f [0 12 400 slanted "«external_system_db»"]
+text 64.15125,545.21 x1 ff181b1f [0 13 600 "Tide tables"]

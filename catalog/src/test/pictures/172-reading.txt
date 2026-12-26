@@ -1,0 +1,5 @@
+button “Back”  14,38 44x44
+heading “Connections”  131.7,50 96.7x19.7
+    131.7,50 96.7x19.7 Connections
+text “Reading connections…”, is said when it changes  22,208 316x67
+    78.3,248 203.3x27 Reading connections…

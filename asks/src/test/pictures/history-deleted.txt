@@ -1,0 +1,39 @@
+button “Back”  14,38 44x44
+button “More”  302,38 44x44
+heading “Permissions”  132,50 96x19.7
+    132,50 96x19.7 Permissions
+tab “Allowed now”, not chosen  16,94 164x44
+    58,108 80.3x16.3 Allowed now
+tab “History”, chosen  180,94 164x44
+    239.3,108 45.7x16.3 History
+DropdownList “Answered by, You”  16,153 151.3x34
+    29,160 80x20 Answered by
+    114,162 24.3x16.3 You
+DropdownList “All Fonsos”  175.3,153 108.3x34
+    188.3,162 66.3x16.3 All Fonsos
+text “Deleting the history on studio…”  16,194 328x50
+    62,208.7 223.7x21 Deleting the history on studio…
+text “The history on studio was deleted.”  32,259.3 221.3x43
+    32,271.3 221.3x19 The history on studio was deleted.
+button “Done, The history on studio was deleted., Done”  269.3,264 58.7x34
+    282.3,273 32.7x16.3 Done
+text “This phone can’t check that it’s you right now., This phone has no screen lock, so it can’t verify it’s you. Set one up in Android’s settings.”  32,318 225.3x116
+    32,330 225.3x38 in 2 lines This phone can’t check that it’s you right now.
+    32,368 225.3x54 in 3 lines This phone has no screen lock, so it can’t verify it’s you. Set one up in Android’s settings.
+button “Done, This phone can’t check that it’s you right now., Done”  269.3,359 58.7x34
+    282.3,368 32.7x16.3 Done
+text “It isn’t known whether studio has deleted it. Check when it’s back.”  32,446 225.3x62
+    32,458 225.3x38 in 2 lines It isn’t known whether studio has deleted it. Check when it’s back.
+button “Done, It isn’t known whether studio has deleted it. Check when it’s back., Done”  269.3,460 58.7x34
+    282.3,469 32.7x16.3 Done
+heading “Today, TODAY”  22,536 46.7x18
+    22,536 46.7x18 TODAY
+button “History deleted, Deleted · this phone, 2:04 PM”  16,562 328x63
+    82,574 110x21 History deleted
+    82,595 114.7x18 Deleted · this phone
+    276,574 52x19 2:04 PM
+button “Read tides.example, Wren and Juniper, Always allowed · this phone · On studio, 2:03 PM”  16,625 328x99
+    76,637 142.3x21 Read tides.example
+    76,658 102.3x18 Wren and Juniper
+    76,676 188x36 in 2 lines Always allowed · this phone · On studio
+    276,637 52x19 2:03 PM

@@ -1,0 +1,23 @@
+sheet “Draw the map for the handout”  0,64 320x576
+heading “Draw the map for the handout”  22,90 253.3x25
+    22,90 253.3x25 Draw the map for the handout
+text “Mason, Done”  16,131 288x50
+    32,145.7 49x21 Mason
+    255.7,146.7 32.3x19 Done
+text “Took, 38m, 1:19 PM to 1:57 PM”  16,181 288x50
+    32,195.7 34.7x21 Took
+    130.3,196.7 157.7x19 38m, 1:19 PM to 1:57 PM
+text “Model, Claude Opus 5.6 · high”  16,231 288x50
+    32,245.7 44.7x21 Model
+    149,246.7 139x19 Claude Opus 5.6 · high
+text “Score, 9.4”  16,281 288x50
+    32,295.7 41.3x21 Score
+    268.3,296.7 19.7x19 9.4
+text “What Juniper asked for”  22,343 134.7x18
+    22,343 134.7x18 What Juniper asked for
+text “Draw one map of the harbour walk for a handout on A5. Show the upper path and the lower loop in two colors that also differ in black and white. Mark the ramp at the lookout, the two benches and the ferry. /  / Keep the names of the streets as they are on the signs.”  22,371 276x87
+    22,371 276x160 in 8 lines Draw one map of the harbour walk for a handout on A5. Show the upper path and the lower loop in two colors that also differ in black and white. Mark the ramp at the lookout, the two benches and the ferry. /  / Keep the names of the streets as they are on the signs.
+button “Transcript”  16,458 288x52
+    123,473.7 74.3x21 Transcript
+button “Done”  16,520 288x52
+    141.7,535.7 37x21 Done

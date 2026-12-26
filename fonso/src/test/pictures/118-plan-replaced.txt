@@ -1,0 +1,31 @@
+sheet “Juniper’s next plan”  0,64 360x756
+heading “Juniper’s next plan”  22,90 160x25
+    22,90 160x25 Juniper’s next plan
+text “The plan has changed since you opened this. Nothing was applied.”  30,143 300x40
+    30,143 300x40 in 2 lines The plan has changed since you opened this. Nothing was applied.
+text “Juniper will use the new plan at the next cache rebuild.”  22,207 316x40
+    22,207 316x40 in 2 lines Juniper will use the new plan at the next cache rebuild.
+text “After 4:45 PM, it can also start at a context reduction.”  22,253 316x40
+    22,253 316x40 in 2 lines After 4:45 PM, it can also start at a context reduction.
+text “Apply now takes effect after this turn, with the next message.”  22,299 316x40
+    22,299 316x40 in 2 lines Apply now takes effect after this turn, with the next message.
+text “Juniper may lose earlier thinking. Your messages and replies stay in the chat.”  22,345 316x40
+    22,345 316x40 in 2 lines Juniper may lose earlier thinking. Your messages and replies stay in the chat.
+text “What changes”  22,395 121.3x25
+    22,395 121.3x25 What changes
+heading “Tools, TOOLS”  22,446 46.7x18
+    22,446 46.7x18 TOOLS
+button “Read a file, Agent Foundational Toolkit, Changed”, folded  16,472 328x63
+    32,484 76x21 Read a file
+    32,505 155.3x18 Agent Foundational Toolkit
+    247.7,494 55.3x19 Changed
+text “Open a page, Voice and Media, Added”  16,535 328x63
+    32,547 89.7x21 Open a page
+    32,568 96.3x18 Voice and Media
+    287.7,557 40.3x19 Added
+text “Applying now can rebuild the prompt cache and cost more. Waiting lets Juniper reuse the cache.”  22,616 316x36
+    22,616 316x36 in 2 lines Applying now can rebuild the prompt cache and cost more. Waiting lets Juniper reuse the cache.
+button “Apply on next context reduction”  16,662 328x52
+    66,677.7 228x21 Apply on next context reduction
+button “Apply now”  16,724 328x52
+    143,739.7 74.3x21 Apply now

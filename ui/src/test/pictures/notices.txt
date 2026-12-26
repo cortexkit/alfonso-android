@@ -1,0 +1,23 @@
+button “Back”  14,38 44x44
+heading “Notices”  150.3,50 59x19.7
+    150.3,50 59x19.7 Notices
+button “Notices”  10,92 87.7x48
+    41,107 44.7x18 Notices
+button “Unread, Moss, 2 hr ago, The price for the wider sign has arrived., 148 euros for one, 270 for two. The offer ends on Friday, and the printer needs the sizes by four o’clock today or the sign comes after the holidays.”, folded  16,142 328x116
+    72,161.7 35x16.3 Moss
+    281.7,161 47.3x18 2 hr ago
+    31,194 287.3x21 The price for the wider sign has arrived.
+    31,218 298x40 in 2 lines 148 euros for one, 270 for two. The offer ends on Friday, and the printer needs the sizes by four o’clock today or the sign comes after the holidays.
+button “Offer from the printer”  31,262 165.3x48
+    62,277 123.3x18 Offer from the printer
+button “Urgent, Unread, Alfonso, 3 hr ago, Juniper’s work has stopped moving.”  16,325 328x86
+    72,344.7 49.3x16.3 Alfonso
+    281.7,344 47.3x18 3 hr ago
+    31,377 258.7x21 Juniper’s work has stopped moving.
+button “Moss, 2 hr ago, The handout is with the printer. You can pick it up on Thursday from ten., ✓ Resolved · It’s there”  16,421 328x130
+    72,440.7 35x16.3 Moss
+    281.7,440 47.3x18 2 hr ago
+    31,473 298x42 in 2 lines The handout is with the printer. You can pick it up on Thursday from ten.
+    31,520 126.3x18 ✓ Resolved · It’s there
+button “Muted (1)”  12,561 73.3x48
+    20,576 57.3x18 Muted (1)

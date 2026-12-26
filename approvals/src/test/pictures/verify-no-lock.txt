@@ -1,0 +1,17 @@
+sheet “Verify it’s you”  0,336 360x484
+heading “Verify it’s you”  22,362 114.3x25
+    22,362 114.3x25 Verify it’s you
+text “Approvals on home-pc asks:”  22,394 187.3x22
+    22,394 187.3x22 Approvals on home-pc asks:
+text “Revoke this permission in Service Connections”  32,446 296x46
+    32,446 296x46 in 2 lines Revoke this permission in Service Connections
+text “Expires in 4:41.”  22,518 87.3x18
+    22,518 87.3x18 Expires in 4:41.
+text “To approve this, set up a screen lock on this phone.”  32,560 296x48
+    59,564 269x40 in 2 lines To approve this, set up a screen lock on this phone.
+button “Open settings”  16,634 328x52
+    130,649.7 100x21 Open settings
+button “Decline”  16,696 328x52
+    153.3,711.7 53.7x21 Decline
+text “Only this phone can answer this request.”  22,758 316x18
+    22,758 316x18 Only this phone can answer this request.

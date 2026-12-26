@@ -1,0 +1,21 @@
+# Recorded samples
+
+Calls and answers, recorded by the services that own them. The people, projects and ids in them are invented there. The folders are
+byte for byte those of Voice and Media (`colliculus`, commit `a926e171468d9a2c58fc3e1bcf95bdaf328462af`) and of Routing (`striatum`),
+with their own README and checksums, which are part of the contract. Don't edit a file to make a test pass; copy a newer one.
+
+| Folder | Owner | Set | What is in it |
+|---|---|---|---|
+| `phone-voice-message` | Voice and Media | `phone-voice-message-v3.1` | the word list, the upload, the job and its text |
+| `spend-limit-v1` | Voice and Media | `spend-limit-v1` | what a spending limit does to a voice message, a call and a dictation |
+| `catalog-trust-v1` | Voice and Media | `catalog-trust-v1` | the same for a list of models that was withdrawn or can't be checked |
+| `route-select-media-v1` | Routing | the set of that name, from the commit `1e3c0c07` | the choice of an engine |
+| `route-select-media-v1.5` | Routing | the set of that name, from the same commit | the same for a message with words that the engine should know |
+
+`SHA256SUMS` in this folder names every file.
+
+**The language of a recording is in some of Routing's requests, and never in ours.** Those are the ones with an engine on the phone, and
+this app has none.
+
+`tests/behaviour/samples.rs` reads every file and says what comes of it, also of those that are about calls and dictation: their
+failures have the same form as those of a voice message.

@@ -1,0 +1,15 @@
+heading “handout.md, home-pc · 637 bytes”  50,35.3 117x37.7
+    50,35.3 92.3x19.7 handout.md
+    50,55 117x18 home-pc · 637 bytes
+button “Share”  212,32 44x44
+button “Close”  262,32 44x44
+text “The file isn’t there anymore. This is the copy on this phone.”  30,108 260x40
+    30,108 260x40 in 2 lines The file isn’t there anymore. This is the copy on this phone.
+heading “Harbour Walk”  30,172 270x24
+text “A gentle loop round the old harbour, with boats and sea air.”  30,204 270x46
+heading “Two ways round”  30,262 270x24
+text “bullet, The lower quay path runs beside the water. / bullet, The upper path follows the cliff garden above the harbour.”  30,294 270x96
+heading “Ramp and rail”  30,402 270x24
+text “A ramp of 8 m with a rail leads down to the landing stage, wide enough for prams and wheelchairs. The rail is on the harbour side.”  30,434 270x92
+heading “Lookout and opening hours”  30,538 270x24
+text “The stone lookout looks back over the masts towards the headland. The gate opens from 8:00 to 20:00 from April to October, and from 9:00 to 16:30 in winter.”  30,570 270x22

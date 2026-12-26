@@ -1,0 +1,26 @@
+[package]
+name = "phone-shells"
+description = "The commands of a Fonso: their list, the page of one with what it prints, and stopping it, without connection, clock, thread or file"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+# For long outputs in windows.
+phone-documents = { path = "../phone-documents" }
+phone-link = { path = "../phone-link" }
+# For the clocks.
+phone-merge = { path = "../phone-merge" }
+serde_json.workspace = true
+
+[dev-dependencies]
+# The checksums of the recorded samples.
+sha2 = "0.10"
+
+[lints]
+workspace = true
+
+# One test program for all behaviour, so that a change in the library links once and not once per topic.
+[[test]]
+name = "behaviour"
+path = "tests/behaviour/main.rs"

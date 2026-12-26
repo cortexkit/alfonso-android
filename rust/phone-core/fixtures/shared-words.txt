@@ -1,0 +1,31 @@
+# What becomes of the words that another app shares. The rule stands in src/sharing.rs, and once more in Kotlin for the sheet that shows
+# it (exchange/, SharedWords.kt). Both have to pass these cases.
+#
+# One line is one case, with a tab between its parts: the title or "-" for none, the note, the message that comes of it, and then each
+# text of the other app. "\n" is a new line, "\\" a backslash, and "\u" with four digits the sign with that number.
+-		Some words	Some words
+-	 A note 	A note\n\nSome words	  Some words\n
+-		https://example.org/a?b=1	https://example.org/a?b=1
+A page		[A page](https://example.org/a?b=1)	https://example.org/a?b=1
+[1] a\\b	Look	Look\n\n[\\[1\\] a\\\\b](https://example.org/a?b=1)	https://example.org/a?b=1
+A page		[A page](https://example.org/a?b=1)	A page	https://example.org/a?b=1
+ A page\n		[A page](https://example.org/a?b=1)	https://example.org/a?b=1	A page 
+https://example.org/a?b=1		https://example.org/a?b=1	https://example.org/a?b=1	https://example.org/a?b=1
+A page	N	N\n\n[A page](https://example.org/a?b=1)\n\nA quote from it	https://example.org/a?b=1	A quote from it
+Subject		Some words	Some words
+Subject		Subject\n\nSome words	Subject	Some words
+-		See https://example.org today	See https://example.org today
+-		https://	https://
+-		https:///a	https:///a
+A page		https://?a	https://?a
+-		HTTPS://Example.org	HTTPS://Example.org
+A page		[A page](HTTPS://Example.org)	HTTPS://Example.org
+A page		ftp://example.org	ftp://example.org
+A page		https://example.org/a\u0085b	https://example.org/a\u0085b
+A page		https://example.org/a\u001bb	https://example.org/a\u001bb
+A page		[A page](https://one.example)\n\nhttps://two.example	https://one.example	https://two.example
+-	The same	The same\n\nThe same	The same	The same
+-		words	\u0085\u00a0\u2003words\u3000\u2028
+-		\u001cwords\u200b	\u001cwords\u200b
+  		https://example.org/a?b=1	https://example.org/a?b=1
+-	  		 	

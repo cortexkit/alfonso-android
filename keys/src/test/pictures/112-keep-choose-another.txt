@@ -1,0 +1,17 @@
+sheet “Which computer keeps atlas-api?”  0,376 360x444
+heading “Which computer keeps atlas-api?”  22,402 284.3x25
+    22,402 284.3x25 Which computer keeps atlas-api?
+text “Your other computers delete it.”  22,434 206x22
+    22,434 206x22 Your other computers delete it.
+one of several “studio”, chosen  16,472 328x50
+    64,486.7 45x21 studio
+one of several “home-pc”, not chosen  16,522 328x50
+    64,536.7 64.3x21 home-pc
+one of several “mila-laptop”, not chosen  16,572 328x50
+    64,586.7 83x21 mila-laptop
+button “Keep only on studio”, can't be pressed  16,634 328x52
+    109,649.7 142x21 Keep only on studio
+text “What studio has under this name isn’t the same.”  24,692 277.7x18
+    24,692 277.7x18 What studio has under this name isn’t the same.
+button “Cancel”  16,724 328x52
+    155.3,739.7 49.3x21 Cancel

@@ -1,0 +1,18 @@
+sheet “Send to”  0,165.7 360x654.3
+button “Done”  267.3,197.7 80.7x44
+    285.3,206.7 44.7x26 Done
+text “Juniper, UnderWay”  16,247.7 328x95.7
+    82,259.7 95.3x37 Juniper
+    82,296.7 113x34.7 UnderWay
+text “Juniper, There”, is said when it changes  16,355.3 328x95.7
+    82,367.3 95.3x37 Juniper
+    82,404.3 63.7x34.7 There
+text “Juniper, Later”, is said when it changes  16,463 328x95.7
+    82,475 95.3x37 Juniper
+    82,512 57x34.7 Later
+text “Juniper, Unknown”, is said when it changes  16,570.7 328x95.7
+    82,582.7 95.3x37 Juniper
+    82,619.7 103x34.7 Unknown
+text “Juniper, Not”, is said when it changes  16,678.3 328x95.7
+    82,690.3 95.3x37 Juniper
+    82,727.3 40.7x34.7 Not

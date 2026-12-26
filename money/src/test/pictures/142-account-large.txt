@@ -1,0 +1,26 @@
+sheet “mila@harbour.example”  0,64 360x756
+button “Close”  18,128 44x44
+text “ChatGPT”  72,90 130.7x35.3
+    72,90 130.7x35.3 CHATGPT
+heading “mila@harbour.example”  72,125.3 266x84.7
+    72,125.3 266x84.7 in 2 lines mila@harbour.example
+heading “Limits, LIMITS”  22,230 95x35.3
+    22,230 95x35.3 LIMITS
+text “5 hours”  32,287.3 86.3x35.3
+    32,287.3 86.3x35.3 5 hours
+text “37.5% · in 2h 13m”  32,326.7 196.3x34.7
+    32,326.7 196.3x34.7 37.5% · in 2h 13m
+text “Starts over 4:19 PM”  32,373.3 219.3x34.7
+    32,373.3 219.3x34.7 Starts over 4:19 PM
+text “Week”  32,418 64.7x35.3
+    32,418 64.7x35.3 Week
+text “10% · in 6d”  32,457.3 119.7x34.7
+    32,457.3 119.7x34.7 10% · in 6d
+text “Starts over Dec 29, 2:06 PM”  32,504 296x69.3
+    32,504 296x69.3 in 2 lines Starts over Dec 29, 2:06 PM
+heading “Saved resets, SAVED RESETS”  22,615.3 202.3x35.3
+    22,615.3 202.3x35.3 SAVED RESETS
+text “2 resets to use”  32,672.7 185x37
+    32,672.7 185x37 2 resets to use
+text “Expires Jan 12, 2027 · Expires Feb 2, 2027”  32,709.7 296x69.3
+    32,709.7 296x69.3 in 2 lines Expires Jan 12, 2027 · Expires Feb 2, 2027

@@ -1,0 +1,12 @@
+button “Back”  14,30 44x44
+heading “Juniper, Voice call”  0,80 320x52
+    122.3,80 75.3x28 Juniper
+    127.7,110 64.7x22 Voice call
+text “Couldn’t start the call: a spending limit was reached. Approve the card, then call again.”, is said when it changes  34,286 252x96
+    34,286 252x96 in 4 lines Couldn’t start the call: a spending limit was reached. Approve the card, then call again.
+button “Open the card”  16,406 288x52
+    109.7,421.7 100.7x21 Open the card
+button “Try again”  16,468 288x52
+    126.3,483.7 67.3x21 Try again
+button “Close”  16,530 288x52
+    139.7,545.7 40.7x21 Close

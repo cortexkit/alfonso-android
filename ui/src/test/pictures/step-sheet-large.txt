@@ -1,0 +1,17 @@
+sheet “Send to”  0,64 360x756
+button “Cancel”  14,96 44x44
+button “Send”, Nobody is chosen, can't be pressed  268,96 80x44
+    286,105 44x26 Send
+heading “Send to”  144.3,105.7 71x24.3
+    144.3,105.7 71x24.3 Send to
+text “At most 8 at once.”  24,146 204.7x34.7
+    24,146 204.7x34.7 At most 8 at once.
+field “Note, Add a note, ”  16,200.7 328x64.3
+    16,200.7 200x37 
+    30,212.7 134.3x40.3 Add a note
+box “Juniper, home-pc”, on  16,277 328x95.7
+    82,289 95.3x37 Juniper
+    82,326 97.3x34.7 home-pc
+box “Juniper, studio”, off, At most 8 at once., can't be pressed  16,384.7 328x95.7
+    82,396.7 95.3x37 Juniper
+    82,433.7 69.3x34.7 studio

@@ -1,0 +1,4 @@
+button “Juniper”  10,540 44x44
+field “Message Juniper, Please put the upper path on the first page, and the ramp for the wheelchairs below it. The ferry can go: nobody takes it in winter. /  / And ask @Moss for the walking times.”  62,380 206x204
+    62,380 190x184 in 8 lines Please put the upper path on the first page, and the ramp for the wheelchairs below it. The ferry can go: nobody takes it in winter. /  / And ask @Moss for the walking times.
+button “Send message”  268,540 42x44

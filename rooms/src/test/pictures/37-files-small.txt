@@ -1,0 +1,25 @@
+button “Back”  14,30 44x44
+button “Members”  262,30 44x44
+heading “Harbour walk”  109,42 102x19.7
+    109,42 102x19.7 Harbour walk
+text “Juniper, 1:25 PM”  55,80 100.3x9
+    57,67 44.3x18 Juniper
+    107.3,67 48x18 1:25 PM
+text “The old ones were here.”  68,99 168.3x23
+text “old.md”  68,134 168.3x23
+text “Tally, 1:40 PM”  55,185 83.3x23
+    57,186 27.3x18 Tally
+    90.3,186 48x18 1:40 PM
+text “I have counted the planks of the pier.”  68,218 199.3x46
+text “planks.csv”  68,276 199.3x23
+text “The file is on a computer that isn’t paired with this phone.”  68,305 225x36
+    68,305 225x36 in 2 lines The file is on a computer that isn’t paired with this phone.
+text “Moss”  68,341 76x34
+    102,353 32x18 Moss
+text “Moss, 1:58 PM”  55,403 88x23
+    57,404 32x18 Moss
+    95,404 48x18 1:58 PM
+text “Low water is at 15:40.”  68,436 156x23
+text “Tide tables”  68,471 156x23
+field “Message Harbour walk, ”  24,542.7 272x43
+    24,542.7 113.3x23 

@@ -1,0 +1,76 @@
+package io.cortexkit.alfonso
+
+import android.Manifest
+import android.app.Activity
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.hardware.biometrics.BiometricManager
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import io.cortexkit.alfonso.pairing.Checks
+import io.cortexkit.alfonso.words.Means
+import java.util.concurrent.Executor
+
+/**
+ * What the pages of the first run want to know from Android. Asking takes Android a moment each time, so it happens on [worker], once for each
+ * return to the app: whatever a person changes in the settings, they come back from there.
+ */
+@Stable
+internal class AndroidSays(private val context: Context, private val worker: Executor, private val main: Executor) {
+    var isNetworkAllowed by mutableStateOf(true)
+        private set
+
+    /** Null until it's known. */
+    var checks by mutableStateOf<Checks?>(null)
+        private set
+
+    /** Until Android has said it, and on a phone that has neither a finger nor a face set up, it's the screen lock. */
+    val means get() = (checks as? Checks.With)?.means ?: Means.ScreenLock
+
+    fun look() = worker.execute {
+        val network = Build.VERSION.SDK_INT < Build.VERSION_CODES.CINNAMON_BUN ||
+            context.checkSelfPermission(Manifest.permission.ACCESS_LOCAL_NETWORK) == PackageManager.PERMISSION_GRANTED
+        val checks = checks()
+        main.execute {
+            isNetworkAllowed = network
+            this.checks = checks
+        }
+    }
+
+    private fun checks(): Checks {
+        val manager = context.getSystemService(BiometricManager::class.java)
+        @Suppress("DEPRECATION") // Android 10 has only this one, and there it means a strong finger or face.
+        val answer = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) manager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG) else manager.canAuthenticate()
+        val hasFinger = context.packageManager.hasSystemFeature(PackageManager.FEATURE_FINGERPRINT)
+        return when {
+            answer == BiometricManager.BIOMETRIC_SUCCESS -> Checks.With(if (hasFinger) Means.Fingerprint else Means.Face)
+            // Newer versions take the screen lock for a signature as well.
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.R -> Checks.With(Means.ScreenLock)
+            else -> Checks.NoFinger
+        }
+    }
+}
+
+/** What was copied last, or nothing. Android shows it only to the app in front, and tells the person that it was read. */
+internal fun Activity.pasted(): String =
+    getSystemService(ClipboardManager::class.java).primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.text?.toString().orEmpty()
+
+/** Returns whether the person has to be told. From Android 13 on Android does it itself. */
+internal fun Activity.copies(text: String): Boolean {
+    getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(null, text))
+    return Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
+}
+
+/** This app's page in Android's settings. */
+internal fun Activity.opensOwnSettings() = startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
+
+/** Where a person sets up a finger, a face or a screen lock. */
+internal fun Activity.opensLockSettings() = startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS))

@@ -1,0 +1,53 @@
+button “Back”  14,38 44x44
+heading “What Juniper is made of”  86.3,50 187x19.7
+    86.3,50 187x19.7 What Juniper is made of
+text “SWE head persona”  22,88 316x20
+    22,88 316x20 SWE head persona
+tab “Tools”, chosen  16,124 68.7x36
+    33.3,134 34.3x16.3 Tools
+tab “Flows”, not chosen  84.7,124 71.3x36
+    102,134 37x16.3 Flows
+tab “Skills”, not chosen  156,124 68.7x36
+    173.3,134 34.3x16.3 Skills
+tab “Workers”, not chosen  224.7,124 86.7x36
+    242,134 52.3x16.3 Workers
+tab “Plugins”, not chosen  311.3,124 32.7x36
+    328.7,134 47.7x16.3 Plugins
+text “Showing what studio said at 1:06 PM.”  24,170 216.7x18
+    24,170 216.7x18 Showing what studio said at 1:06 PM.
+heading “Mandatory, MANDATORY, 3”  22,224 101.3x18
+    22,224 88.7x18 MANDATORY
+    116.7,224 6.7x16 3
+button “How tools work”  240.7,202 97.3x48
+    240.7,224 97.3x20 How tools work
+button “Agent basics, Talks to you, asks you, keeps its board.”  16,250 328x63
+    66,262 93.7x21 Agent basics
+    66,283 224x18 Talks to you, asks you, keeps its board.
+button “Notes and memory, Remembers what matters for the project.”  16,313 328x81
+    66,325 137.3x21 Notes and memory
+    66,346 237x36 in 2 lines Remembers what matters for the project.
+button “Files, Reads and changes files in the project.”  16,394 328x63
+    66,406 34.3x21 Files
+    66,427 222.7x18 Reads and changes files in the project.
+heading “Recommended, RECOMMENDED, 6”  22,485 124x18
+    22,485 111x18 RECOMMENDED
+    139,485 7x16 6
+text “Code search”, on, can't be pressed  18,527.7 48x48
+button “Code search, Finds code by text, pattern or meaning., Direct”  66,511 278x81
+    66,523 90x21 Code search
+    66,544 188.3x36 in 2 lines Finds code by text, pattern or meaning.
+    266.3,542 36.7x19 Direct
+text “Web search”, on, can't be pressed  18,617.7 48x48
+button “Web search, Looks something up on the web., Not saved yet, Pinned”  66,592 278x99
+    66,604 84.3x21 Web search
+    66,625 182x36 in 2 lines Looks something up on the web.
+    66,661 79.3x18 Not saved yet
+    260,632 43x19 Pinned
+button “Browser, Opens pages, reads them and acts on them., Not saved yet”  66,691 278x18
+    66,703 60x21 Browser
+text “studio isn’t answering.”  22,711 160.7x21
+    22,711 160.7x21 studio isn’t answering.
+button “Cancel”  16,738 81.7x44
+    34,750 45.7x20 Cancel
+button “Save”, can't be pressed  106.7,738 237.3x44
+    209,750 33x20 Save

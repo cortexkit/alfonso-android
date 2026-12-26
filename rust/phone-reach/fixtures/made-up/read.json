@@ -1,0 +1,195 @@
+{
+ "made_up": true,
+ "cases": [
+  {
+   "case": "everything is on",
+   "kind": "response",
+   "body": {
+    "modules": [
+     {
+      "module": "notes",
+      "display_name": "Notes",
+      "state": "on",
+      "view_only": false,
+      "groups": [
+       {
+        "id": "writing",
+        "title": "Write notes",
+        "description": "Make changes to notes on this computer.",
+        "state": "on",
+        "operations": [
+         {
+          "name": "write",
+          "surface": "tool",
+          "title": null,
+          "description": null,
+          "kind": "change",
+          "state": "on",
+          "reason": null,
+          "requires": [
+           {
+            "module": "notes",
+            "surface": "tool",
+            "name": "search"
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "operations": [
+       {
+        "name": "search",
+        "surface": "tool",
+        "title": "Search notes",
+        "description": null,
+        "kind": "question",
+        "state": "on",
+        "reason": null,
+        "requires": []
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "case": "everything is off",
+   "kind": "response",
+   "body": {
+    "modules": [
+     {
+      "module": "notes",
+      "display_name": "Notes",
+      "state": "off",
+      "view_only": false,
+      "groups": [
+       {
+        "id": "writing",
+        "title": "Write notes",
+        "description": "Make changes to notes on this computer.",
+        "state": "off",
+        "operations": [
+         {
+          "name": "write",
+          "surface": "tool",
+          "title": null,
+          "description": null,
+          "kind": "change",
+          "state": "off",
+          "reason": null,
+          "requires": [
+           {
+            "module": "notes",
+            "surface": "tool",
+            "name": "search"
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "operations": [
+       {
+        "name": "search",
+        "surface": "tool",
+        "title": "Search notes",
+        "description": null,
+        "kind": "question",
+        "state": "off",
+        "reason": null,
+        "requires": []
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "case": "only reading is on",
+   "kind": "response",
+   "body": {
+    "modules": [
+     {
+      "module": "notes",
+      "display_name": "Notes",
+      "state": "mixed",
+      "view_only": true,
+      "groups": [
+       {
+        "id": "writing",
+        "title": "Write notes",
+        "description": "Make changes to notes on this computer.",
+        "state": "off",
+        "operations": [
+         {
+          "name": "write",
+          "surface": "tool",
+          "title": null,
+          "description": null,
+          "kind": "change",
+          "state": "off",
+          "reason": null,
+          "requires": [
+           {
+            "module": "notes",
+            "surface": "tool",
+            "name": "search"
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "operations": [
+       {
+        "name": "search",
+        "surface": "tool",
+        "title": "Search notes",
+        "description": null,
+        "kind": "question",
+        "state": "on",
+        "reason": null,
+        "requires": []
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "case": "a service that can only be read",
+   "kind": "response",
+   "body": {
+    "modules": [
+     {
+      "module": "board",
+      "display_name": "Boards",
+      "state": "on",
+      "view_only": true,
+      "groups": [],
+      "operations": [
+       {
+        "name": "board.read",
+        "surface": "management",
+        "title": "Read boards",
+        "description": null,
+        "kind": null,
+        "state": "on",
+        "reason": null,
+        "requires": []
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "case": "a phone that isn't accepted, or a test phone",
+   "kind": "response",
+   "body": {
+    "modules": []
+   }
+  }
+ ]
+}

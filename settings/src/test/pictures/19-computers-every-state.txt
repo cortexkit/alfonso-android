@@ -1,0 +1,35 @@
+button “Back”  14,38 44x44
+heading “Computers”  137.7,50 84.7x19.7
+    137.7,50 84.7x19.7 Computers
+heading “Paired, PAIRED, 6”  22,108 63.7x18
+    22,108 50.7x18 PAIRED
+    78.7,108 7x16 6
+button “studio · 7f3a, Connected · 1 Fonso, studio · 7f3a can’t confirm this phone”  16,134 328x81
+    52,146 90.7x21 studio · 7f3a
+    52,167 119.3x18 Connected · 1 Fonso
+    52,185 214.7x18 studio · 7f3a can’t confirm this phone
+button “studio · c91d, Connecting…, 2 Fonsos”  16,227 328x81
+    52,239 93.7x21 studio · c91d
+    52,260 74.7x18 Connecting…
+    52,278 53.3x18 2 Fonsos
+button “computer-3, Updating…, 3 Fonsos”  16,320 328x81
+    52,332 85x21 computer-3
+    52,353 60.7x18 Updating…
+    52,371 53.3x18 3 Fonsos
+button “computer-4, Update CortexKit on computer-4, 4 Fonsos”  16,413 328x81
+    52,425 85x21 computer-4
+    52,446 186x18 Update CortexKit on computer-4
+    52,464 53.3x18 4 Fonsos
+button “computer-5, Update the app to use this computer, 5 Fonsos”  16,506 328x81
+    52,518 85x21 computer-5
+    52,539 210.7x18 Update the app to use this computer
+    52,557 53.3x18 5 Fonsos
+button “computer-6, Doesn’t know this phone anymore, 6 Fonsos”  16,599 328x81
+    52,611 85x21 computer-6
+    52,632 195.3x18 Doesn’t know this phone anymore
+    52,650 53.3x18 6 Fonsos
+button “Pair again”  16,680 328x50
+    66,694.7 73x21 Pair again
+button “Add a computer, Scan the code it shows”  16,742 328x63
+    66,754 114.7x21 Add a computer
+    66,775 133.3x18 Scan the code it shows

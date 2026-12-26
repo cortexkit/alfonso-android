@@ -1,0 +1,9 @@
+sheet “Hiring Harbour-letters”  0,631 360x189
+heading “Hiring Harbour-letters”  22,657 188.7x25
+    22,657 188.7x25 Hiring Harbour-letters
+text “Not sent. This phone’s storage is full.”  24,698 213x18
+    24,698 213x18 Not sent. This phone’s storage is full.
+button “Close”  16,732 159x44
+    76.7,744 37.7x20 Close
+button “Try again”  185,732 159x44
+    233.3,744 62.7x20 Try again

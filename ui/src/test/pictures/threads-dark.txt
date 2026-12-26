@@ -1,0 +1,39 @@
+button “Menu”, Something new  14,38 44x44
+button “Filter”  302,38 44x44
+text “Juniper”  152.3,50.7 55x19
+    152.3,50.7 55x19 Juniper
+text “Working, Harbour walk · studio”  0,92 360x70
+    104,100 53x19.3 Working
+    89,122.3 123.7x18 Harbour walk · studio
+text “The map is drawn. I’m checking the walking times now.”  132,183 196x78
+    132,183 196x78 in 3 lines The map is drawn. I’m checking the walking times now.
+text “Idle”  116,274 41x28.3
+    134,283 23x19.3 Idle
+text “Do not disturb”  116,302.3 106.7x23
+    139,307.3 83.7x18 Do not disturb
+button “Handout for the harbour walk, 4m, +3, +2, Your answer, 1 overdue, The map is drawn. Now I’m checking the walking times.”, 3 open, folded  16,329.3 328x134
+    32,343.3 211x21 Handout for the harbour walk
+    289.3,345 18.7x18 4m
+    32,370.3 13.7x16 +3
+    176.7,370.3 13.7x16 +2
+    198.3,369.3 72x18 Your answer
+    32,387.3 56.3x18 1 overdue
+    32,409.3 296x40 in 2 lines The map is drawn. Now I’m checking the walking times.
+button “Signs at the east entrance, 2h, The Arabic line needs a wider sign.”, 4 open, unfolded  16,475.3 328x55
+    32,489.3 188.3x21 Signs at the east entrance
+    294,491 14x18 2h
+    32,510.3 214.3x20 The Arabic line needs a wider sign.
+button “2 finished”, folded  26,540.3 308x28
+    54,541.3 60.3x20 2 finished
+text “Check the walking times against the tide table, due in 3h”, In progress  26,578.3 308x63
+    54,579.3 274x40 in 2 lines Check the walking times against the tide table
+    54,623.3 52.7x18 due in 3h
+button “Choose what the first page shows, Your answer · 12m”, Waits for you  26,651.3 308x51.3
+    54,652.3 210.7x20 Choose what the first page shows
+    63,680.3 113.3x19.3 Your answer · 12m
+button “Print the sign, Waiting on Moss · 2h, Parked for later · 1h”, Waiting  26,712.7 308x73.3
+    54,713.7 82x20 Print the sign
+    77,737.7 119.7x18 Waiting on Moss · 2h
+    81,763.7 122x19.3 Parked for later · 1h
+text “Send the handout to the printer”, Not started  26,796 308x21
+    54,797 191.7x20 Send the handout to the printer

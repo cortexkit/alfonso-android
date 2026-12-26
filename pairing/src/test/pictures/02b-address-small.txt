@@ -1,0 +1,8 @@
+sheet “Sign in with email”  0,370 320x270
+heading “Sign in with email”  22,396 151x25
+    22,396 151x25 Sign in with email
+field “Email, ada@harbour.example”  16,437 288x71
+    16,437 159.3x21 ada@harbour.example
+    22,437 32.3x18 Email
+button “Send a code”  16,520 288x52
+    116,535.7 88.3x21 Send a code

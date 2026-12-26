@@ -1,0 +1,33 @@
+button “Back”  14,38 44x44
+heading “Details”  148,47.7 64x24.3
+    148,47.7 64x24.3 Details
+text “Juniper”  22,92 122.3x45
+    22,92 122.3x45 Juniper
+text “Claude Opus 5.6 · Anthropic”  22,137 316x74.7
+    22,137 316x74.7 in 2 lines Claude Opus 5.6 · Anthropic
+tab “Team”, not chosen  16,222.3 100x46.3
+    33.3,230.3 65.7x30.3 Team
+tab “Setup”, not chosen  116,222.3 102.3x46.3
+    133.3,230.3 68x30.3 Setup
+tab “Context”, chosen  218.3,222.3 125.3x46.3
+    235.7,230.3 91x30.3 Context
+text “94%, Read from cache”  32,287.7 98.7x145.7
+    51.3,289.7 60.3x42.3 94%
+    36,332 90.7x99.3 in 3 lines Read from cache
+text “1, Bust”  130.7,287.7 98.7x81.7
+    171,289.7 18.3x42.3 1
+    154,332 52x35.3 Bust
+text “212, Steps”  229.3,287.7 98.7x81.7
+    251.3,289.7 55x42.3 212
+    245.7,332 66x35.3 Steps
+heading “Steps, STEPS”  22,475.3 84.3x35.3
+    22,475.3 84.3x35.3 STEPS
+text “Stable  2:04 PM, 98% kept, Read 121k · Wrote 2.1k · New 318 · Out 1.2k”  16,518.7 328x167.3
+    52,530.7 156.7x74 in 2 lines Stable  2:04 PM
+    220.7,550 107.3x35.3 98% kept
+    52,604.7 276x69.3 in 2 lines Read 121k · Wrote 2.1k · New 318 · Out 1.2k
+text “Bust  1:41 PM, 22% kept, Read 18.4k · Wrote 61k · New 402 · Out 840, Magic Context rebuilt the history.”  16,686 328x134
+    52,698 155.3x37 Bust  1:41 PM
+    222,698.7 106x35.3 22% kept
+    52,735 276x69.3 in 2 lines Read 18.4k · Wrote 61k · New 402 · Out 840
+    52,804.3 276x69.3 in 2 lines Magic Context rebuilt the history.

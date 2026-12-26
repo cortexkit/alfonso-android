@@ -1,0 +1,6 @@
+heading “Your account, mila@example.com”  16,40.7 282x39
+    16,40.7 95.3x21 Your account
+    16,61.7 113.7x18 mila@example.com
+button “Close”  300,38 44x44
+text “Checking with your account…”, is said when it changes  22,208 316x67
+    48.3,248 263.7x27 Checking with your account…

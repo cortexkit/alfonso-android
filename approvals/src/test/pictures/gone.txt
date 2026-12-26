@@ -1,0 +1,10 @@
+heading “Approval needed, On studio”  16,40.7 282x39
+    16,40.7 121x21 Approval needed
+    35,61.7 55.7x18 On studio
+button “Close”  300,38 44x44
+heading “This approval isn’t available”  22,224 316x27
+    22,224 316x27 This approval isn’t available
+text “studio no longer has it. It may have been answered, withdrawn or expired.”  22,259 316x36
+    22,259 316x36 in 2 lines studio no longer has it. It may have been answered, withdrawn or expired.
+button “Close”  16,321 328x52
+    159.7,336.7 40.7x21 Close

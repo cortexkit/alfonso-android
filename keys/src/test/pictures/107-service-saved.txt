@@ -1,0 +1,7 @@
+sheet “Add a key for Tide Tables”  0,628 360x192
+heading “Add a key for Tide Tables”  22,654 215.7x25
+    22,654 215.7x25 Add a key for Tide Tables
+text “Saved on studio.”  22,686 110.7x22
+    22,686 110.7x22 Saved on studio.
+button “Done”  16,724 328x52
+    161.7,739.7 37x21 Done

@@ -1,0 +1,676 @@
+== phone-commands-v1/01-details-broca.json
+asks for the list of "broca"
+
+== phone-commands-v1/02-details-opencode2.json
+asks for the list of "thalamus-harness"
+
+== phone-commands-v1/03-details-pi.json
+asks for the list of "thalamus-harness"
+
+== phone-commands-v1/04-details-opencode1.json
+no commands
+
+== phone-commands-v1/05-list-opencode2.json
+list: Flush context [magic-context/flush]
+list: Context status [magic-context/status]
+
+== phone-commands-v1/06-preview-flush.json
+card: Flush context
+  preview: IsThere
+  can't run: Some("queued_in_recent_tail")
+  run: HowPressed { is_held: true, is_checked: false }, on: false
+
+== phone-commands-v1/07-preview-status.json
+card: Context status
+  preview: IsThere
+  effect: Summaries are idle
+  Context share: 32%
+  Rebuild threshold: 75%
+  Queued drops: 0 parts
+  Unsummarized: 96 messages
+  table: Value
+    Context now: about 280k tokens
+    Queued tokens: none
+    Held in recent tail: 94 parts
+    History: 440 summaries
+    Summaries: Ready (Success)
+    Applied view: 28 views
+    Project memories: 475 memories
+  no run
+
+== phone-commands-v1/08-run-flush-stale.json
+card: Flush context
+  preview: Reads
+  run: HowPressed { is_held: true, is_checked: false }, on: false
+  notice: NothingRan(Stale)
+
+== phone-commands-v1/09-unknown-module.json
+card: Flush context
+  preview: Failed
+  run: HowPressed { is_held: true, is_checked: false }, on: false
+
+== phone-commands-v1/10-preview-flush-available.json
+card: Flush context
+  preview: IsThere
+  effect: Lands queued drops and cleanup in one rebuild
+  Queued drops: 125 parts
+  Drops remove: about 115k tokens
+  Cleanup removes: about 6.7k tokens
+  Rewrites once: about 194k tokens
+  figure: Context after: 28%, was Some("42%")
+  run: HowPressed { is_held: true, is_checked: false }, on: true
+
+== phone-commands-v1/11-run-flush-scheduled.json
+end: Scheduled of Flush context
+  Parts dropped: 125 parts
+  Tokens removed: about 121k tokens
+  Prompt after: about 246k tokens
+  View: 26 views
+
+== phone-commands-v1/12-run-flush-repeat.json
+end: Scheduled of Flush context
+  Parts dropped: 125 parts
+  Tokens removed: about 121k tokens
+  Prompt after: about 246k tokens
+  View: 26 views
+
+== phone-commands-v1/phone-01-details.json
+asks for the list of "thalamus-harness"
+
+== phone-commands-v1/phone-02-list.json
+list: Flush context [magic-context/flush]
+list: Context status [magic-context/status]
+
+== phone-commands-v1/phone-03-preview-flush.json
+card: Flush context
+  preview: IsThere
+  can't run: Some("queued_in_recent_tail")
+  run: HowPressed { is_held: true, is_checked: false }, on: false
+
+== phone-commands-v1/phone-04-preview-status.json
+card: Context status
+  preview: IsThere
+  effect: Summaries are idle
+  Context share: 32%
+  Rebuild threshold: 75%
+  Queued drops: 0 parts
+  Unsummarized: 96 messages
+  table: Value
+    Context now: about 280k tokens
+    Queued tokens: none
+    Held in recent tail: 94 parts
+    History: 440 summaries
+    Summaries: Ready (Success)
+    Applied view: 28 views
+    Project memories: 475 memories
+  no run
+
+== phone-commands-v2/01-details-broca.json
+asks for the list of "broca"
+
+== phone-commands-v2/02-details-opencode2.json
+asks for the list of "thalamus-harness"
+
+== phone-commands-v2/03-details-pi.json
+asks for the list of "thalamus-harness"
+
+== phone-commands-v2/04-details-opencode1.json
+no commands
+
+== phone-commands-v2/05-list-opencode2.json
+list: Flush context [magic-context/flush]
+list: Context status [magic-context/status]
+
+== phone-commands-v2/06-preview-flush.json
+card: Flush context
+  preview: IsThere
+  effect: Lands queued drops and cleanup in one rebuild
+  Queued drops: 105 parts
+  Drops remove: about 95k tokens
+  Cleanup removes: about 7.7k tokens
+  Rewrites once: about 185k tokens
+  figure: Context after: 35%, was Some("46%")
+  run: HowPressed { is_held: true, is_checked: false }, on: true
+
+== phone-commands-v2/07-preview-status.json
+card: Context status
+  preview: IsThere
+  effect: Summaries are idle
+  Context share: 46%
+  Rebuild threshold: 75%
+  Queued drops: 105 parts
+  Unsummarized: 181 messages
+  table: Now
+    Context now: about 404k tokens
+    Queued tokens: about 95k tokens
+    Held in recent tail: 62 parts
+    History: 440 summaries
+    Summaries: Ready (Success)
+    Applied view: 28 views
+    Project memories: 475 memories
+  no run
+
+== phone-commands-v2/08-run-flush-stale.json
+card: Flush context
+  preview: Reads
+  run: HowPressed { is_held: true, is_checked: false }, on: false
+  notice: NothingRan(Stale)
+
+== phone-commands-v2/09-unknown-module.json
+card: Flush context
+  preview: Failed
+  run: HowPressed { is_held: true, is_checked: false }, on: false
+
+== phone-commands-v2/10-preview-flush-available.json
+card: Flush context
+  preview: IsThere
+  effect: Lands queued drops and cleanup in one rebuild
+  Queued drops: 97 parts
+  Drops remove: about 63k tokens
+  Cleanup removes: about 8.4k tokens
+  Rewrites once: about 127k tokens
+  figure: Context after: 27%, was Some("35%")
+  run: HowPressed { is_held: true, is_checked: false }, on: true
+
+== phone-commands-v2/11-run-flush-scheduled.json
+end: Scheduled of Flush context
+  Parts dropped: 97 parts
+  Tokens removed: about 72k tokens
+  Prompt after: about 234k tokens
+
+== phone-commands-v2/12-run-flush-repeat.json
+end: Scheduled of Flush context
+  Parts dropped: 97 parts
+  Tokens removed: about 72k tokens
+  Prompt after: about 234k tokens
+
+== phone-commands-v3/01-list-opencode2.json
+list: AFT status [aft/status]
+list: Flush context [magic-context/flush]
+list: Context status [magic-context/status]
+list: Summarize history [magic-context/wrapup]
+
+== phone-commands-v3/02-list-broca.json
+list: AFT status [aft/status]
+list: Flush context [magic-context/flush]
+list: Context status [magic-context/status]
+list: Summarize history [magic-context/wrapup]
+
+== phone-commands-v3/03-preview-aft-status-opencode2.json
+card: AFT status
+  preview: IsThere
+  effect: Search ready; code map ready
+  Text search: Ready (Success)
+  Code map: Ready (Success)
+  Errors: Unavailable
+  Warnings: Unavailable
+  Shells running: 1
+  table: State | Files
+    Text search: Ready (Success) | 3,492
+    Code map: Ready (Success) | Unavailable
+    Meaning search: Off | Unavailable
+  no run
+
+== phone-commands-v3/04-preview-aft-status-broca.json
+card: AFT status
+  preview: IsThere
+  effect: Search ready; code map ready
+  Text search: Ready (Success)
+  Code map: Ready (Success)
+  Errors: Unavailable
+  Warnings: Unavailable
+  Shells running: 0
+  table: State | Files
+    Text search: Ready (Success) | 649
+    Code map: Ready (Success) | Unavailable
+    Meaning search: Off | Unavailable
+  no run
+
+== phone-commands-v3/05-preview-aft-status-not-bound.json
+card: AFT status
+  preview: IsThere
+  can't run: Some("not_bound")
+  no run
+
+== phone-commands-v3/06-preview-wrapup-opencode2.json
+card: Summarize history
+  value Keep the newest N messages: Number("20")
+  preview: IsThere
+  effect: Older messages become summaries over one or more model runs; they leave the prompt at the next rebuild or with flush.
+  To summarize: 1,199 messages
+  Raw history: about 1.2M tokens
+  Stay raw: 20 messages
+  Summarizer: Ready (Success)
+  run: HowPressed { is_held: true, is_checked: false }, on: true
+
+== phone-commands-v3/07-preview-wrapup-not-managed.json
+card: Summarize history
+  value Keep the newest N messages: Number("20")
+  preview: IsThere
+  can't run: Some("not_managed")
+  run: HowPressed { is_held: true, is_checked: false }, on: false
+
+== mc-user-commands-samples-v8/agent-memory-delete-preview.json
+card: Delete agent memories
+  value Memory ids, comma-separated: Text("1")
+  preview: IsThere
+  effect: Deletes 1 agent memory for good, with their history, embeddings and search entries.
+  Memories: 1 memories
+  History entries: 0 entries
+  run: HowPressed { is_held: true, is_checked: true }, on: true
+
+== mc-user-commands-samples-v8/agent-memory-delete-run.json
+end: Applied of Delete agent memories
+  Memories deleted: 1 memories
+
+== mc-user-commands-samples-v8/describe.json
+list: Flush context [magic-context/flush]
+list: Summarize history [magic-context/wrapup]
+
+== mc-user-commands-samples-v8/docs-proposal-dismiss-preview.json
+card: Dismiss docs proposal
+  value Docs proposal id: Number("1")
+  preview: IsThere
+  effect: Sets docs proposal 1 aside (1 change to ARCHITECTURE.md); the documents stay as they are.
+  Proposal: 1
+  Changes: 1 changes
+  run: HowPressed { is_held: false, is_checked: false }, on: true
+
+== mc-user-commands-samples-v8/docs-proposal-dismiss-run.json
+end: Applied of Dismiss docs proposal
+  Proposals dismissed: 1 proposals
+
+== mc-user-commands-samples-v8/dreamer-run-now-preview-locked.json
+card: Run dreamer task now
+  value Task: Choice(Some("classify-memories") of Classify memories, Shorten memory cues, Tidy memories, Maintain project documents, Map memories to files, Learn from corrections, Refresh primers, Check recent memories, Check all memories)
+  preview: IsThere
+  can't run: Some("locked")
+  run: HowPressed { is_held: false, is_checked: false }, on: false
+
+== mc-user-commands-samples-v8/dreamer-run-now-preview.json
+card: Run dreamer task now
+  value Task: Choice(Some("classify-memories") of Classify memories, Shorten memory cues, Tidy memories, Maintain project documents, Map memories to files, Learn from corrections, Refresh primers, Check recent memories, Check all memories)
+  preview: IsThere
+  effect: Runs the task "Classify memories" for this project now; it counts as the task's scheduled run.
+  Failures in a row: 0
+  run: HowPressed { is_held: false, is_checked: false }, on: true
+
+== mc-user-commands-samples-v8/dreamer-run-now-run.json
+end: Started of Run dreamer task now
+  Dreamer run: 2
+
+== mc-user-commands-samples-v8/dreamer-undo-run-preview.json
+card: Undo dreamer run
+  value Dreamer run id: Number("1")
+  preview: IsThere
+  effect: Reverts 1 memory change of dreamer run 1 as one undo; 1 changed since stays as it is.
+  Memories restored: 1 memories
+  Left alone: 1 memories
+  table: Undo
+    Memory 9: Ready (Success)
+    Memory 10 changed after the run: Out of date (Warning)
+  run: HowPressed { is_held: false, is_checked: false }, on: true
+
+== mc-user-commands-samples-v8/dreamer-undo-run-run.json
+end: Applied of Undo dreamer run
+  Memories restored: 1 memories
+  Left alone: 1 memories
+  Memory 10 changed after the run: Out of date (Warning)
+
+== mc-user-commands-samples-v8/global-memory-edit-preview.json
+card: Edit global memory
+  value Memory id: Number("1")
+  value New text (empty keeps it): Text("")
+  value Category: Choice(Some("keep") of Keep current, Communication, Preferences, Boundaries, Working style, Identity, Engineering practice, Dev environment)
+  value Importance 0-100 (-1 keeps it): Number("-1")
+  preview: IsThere
+  effect: Changes this global memory's category. History keeps the old row; undo restores it.
+  Memories: 1 memories
+  table: Now | After
+    Text length: 22 characters | 22 characters
+    Importance: 50 | 50
+    Revision: 1 | 2
+  run: HowPressed { is_held: false, is_checked: false }, on: true
+
+== mc-user-commands-samples-v8/global-memory-edit-run.json
+end: Applied of Edit global memory
+  Memories changed: 1 memories
+  Revision: 2
+
+== mc-user-commands-samples-v8/not-in-subject.json
+card: Archive workspace memories
+  value Memory ids, comma-separated: Text("1"), not taken
+  preview: NeedsValues
+  run: HowPressed { is_held: false, is_checked: false }, on: false
+
+== mc-user-commands-samples-v8/note-delete-preview.json
+card: Delete notes
+  value Note ids, comma-separated: Text("1")
+  preview: IsThere
+  effect: Deletes 1 note of this project for good.
+  Notes: 1 notes
+  run: HowPressed { is_held: true, is_checked: true }, on: true
+
+== mc-user-commands-samples-v8/note-delete-run.json
+end: Applied of Delete notes
+  Notes deleted: 1 notes
+
+== mc-user-commands-samples-v8/note-dismiss-preview.json
+card: Dismiss notes
+  value Note ids, comma-separated: Text("1")
+  preview: IsThere
+  effect: Dismisses 1 note of this project; agents stop seeing it.
+  Notes: 1 notes
+  Already dismissed: 0 notes
+  run: HowPressed { is_held: false, is_checked: false }, on: true
+
+== mc-user-commands-samples-v8/note-dismiss-run.json
+end: Applied of Dismiss notes
+  Notes dismissed: 1 notes
+
+== mc-user-commands-samples-v8/note-edit-preview.json
+card: Edit note
+  value Note id: Number("1")
+  value New text: Text("1")
+  preview: IsThere
+  effect: Replaces this note's text; agents see the new text.
+  Notes: 1 notes
+  table: Now | After
+    Text length: 15 characters | 21 characters
+  run: HowPressed { is_held: false, is_checked: false }, on: true
+
+== mc-user-commands-samples-v8/note-edit-run.json
+end: Applied of Edit note
+  Notes changed: 1 notes
+
+== mc-user-commands-samples-v8/observation-dismiss-preview.json
+card: Dismiss observations
+  value Observation ids, comma-separated: Text("1")
+  preview: IsThere
+  effect: Takes 1 observation out of review; no memory is written.
+  Observations: 1 observations
+  Already reviewed: 0 observations
+  run: HowPressed { is_held: false, is_checked: false }, on: true
+
+== mc-user-commands-samples-v8/observation-dismiss-run.json
+end: Applied of Dismiss observations
+  Observations dismissed: 1 observations
+
+== mc-user-commands-samples-v8/observation-promote-preview.json
+card: Save observation as memory
+  value Observation id: Number("1")
+  value Category: Choice(Some("base:communication") of Communication, Preferences, Boundaries, Working style, Identity, Engineering practice, Dev environment)
+  preview: IsThere
+  effect: Saves this observation as a global memory under Preferences; the review task skips it.
+  Memories: 1 memories
+  Text length: 20 characters
+  run: HowPressed { is_held: false, is_checked: false }, on: true
+
+== mc-user-commands-samples-v8/observation-promote-run.json
+end: Applied of Save observation as memory
+  Memories saved: 1 memories
+  Memory id: 11
+
+== mc-user-commands-samples-v8/preview-stale.json
+card: Archive workspace memories
+  value Memory ids, comma-separated: Text("1")
+  preview: Reads
+  run: HowPressed { is_held: false, is_checked: false }, on: false
+  notice: NothingRan(Stale)
+
+== mc-user-commands-samples-v8/project-memory-archive-capped-run.json
+end: Applied of Archive project memories
+  Memories archived: 1 memories
+  Memory 5: already archived: Off
+  Memory 6: already archived: Off
+  Memory 7: already archived: Off
+  Memory 8: already archived: Off
+  Memory 9: already archived: Off
+  Memory 10: already archived: Off
+  Memory 11: already archived: Off
+  Memory 12: already archived: Off
+  Memory 13: already archived: Off
+  Memory 14: already archived: Off
+  Memory 15: already archived: Off
+  Memory 16: already archived: Off
+  Memory 17: already archived: Off
+  Memory 18: already archived: Off
+  More unchanged: 4 memories
+
+== mc-user-commands-samples-v8/project-memory-archive-mixed-run.json
+end: Applied of Archive project memories
+  Memories archived: 1 memories
+  Memory 2: already archived: Off
+  Memory 3: history can't record: Unavailable
+
+== mc-user-commands-samples-v8/project-memory-archive-preview.json
+card: Archive project memories
+  value Memory ids, comma-separated: Text("1")
+  preview: IsThere
+  effect: Archives 1 project memory; agents stop seeing them. Restore brings them back.
+  Memories: 1 memories
+  Already archived: 0 memories
+  run: HowPressed { is_held: false, is_checked: false }, on: true
+
+== mc-user-commands-samples-v8/project-memory-archive-run.json
+end: Applied of Archive project memories
+  Memories archived: 1 memories
+
+== mc-user-commands-samples-v8/project-memory-delete-preview.json
+card: Delete project memories
+  value Memory ids, comma-separated: Text("1")
+  preview: IsThere
+  effect: Deletes 1 project memory for good, with their history, embeddings and search entries.
+  Memories: 1 memories
+  History entries: 0 entries
+  run: HowPressed { is_held: true, is_checked: true }, on: true
+
+== mc-user-commands-samples-v8/project-memory-delete-run.json
+end: Applied of Delete project memories
+  Memories deleted: 1 memories
+
+== mc-user-commands-samples-v8/project-memory-edit-preview.json
+card: Edit project memory
+  value Memory id: Number("1")
+  value New text (empty keeps it): Text("")
+  value Category: Choice(Some("keep") of Keep current, Project rules, Architecture, Constraints, Config values, Naming)
+  value Importance 0-100 (-1 keeps it): Number("-1")
+  preview: IsThere
+  effect: Changes this project memory's text and importance. History keeps the old row; undo restores it.
+  Memories: 1 memories
+  table: Now | After
+    Text length: 33 characters | 45 characters
+    Importance: 50 | 80
+    Revision: 1 | 2
+  run: HowPressed { is_held: false, is_checked: false }, on: true
+
+== mc-user-commands-samples-v8/project-memory-edit-run.json
+end: Applied of Edit project memory
+  Memories changed: 1 memories
+  Revision: 2
+
+== mc-user-commands-samples-v8/project-memory-restore-preview.json
+card: Restore project memories
+  value Memory ids, comma-separated: Text("1")
+  preview: IsThere
+  effect: Restores 1 archived project memory; agents see them again.
+  Memories: 1 memories
+  Not archived: 0 memories
+  run: HowPressed { is_held: false, is_checked: false }, on: true
+
+== mc-user-commands-samples-v8/project-memory-restore-run.json
+end: Applied of Restore project memories
+  Memories restored: 1 memories
+
+== mc-user-commands-samples-v8/project-memory-undo-preview.json
+card: Undo a project memory change
+  value Memory id: Number("1")
+  value Revision to undo: Number("1")
+  preview: IsThere
+  effect: Restores this project memory as it was before revision 2. Undo can take that back too.
+  Memories: 1 memories
+  table: Now | After
+    Text length: 44 characters | 36 characters
+    Importance: 50 | 50
+    Revision: 2 | 3
+  run: HowPressed { is_held: false, is_checked: false }, on: true
+
+== mc-user-commands-samples-v8/project-memory-undo-run.json
+end: Applied of Undo a project memory change
+  Memories changed: 1 memories
+  Revision: 3
+
+== mc-user-commands-samples-v8/status-unknown-command.json
+card: Archive workspace memories
+  value Memory ids, comma-separated: Text("1")
+  preview: Failed
+  run: HowPressed { is_held: false, is_checked: false }, on: false
+
+== mc-user-commands-samples-v8/unknown-subject.json
+card: Archive workspace memories
+  value Memory ids, comma-separated: Text("1")
+  preview: Failed
+  run: HowPressed { is_held: false, is_checked: false }, on: false
+
+== mc-user-commands-samples-v8/workspace-memory-archive-preview.json
+card: Archive workspace memories
+  value Memory ids, comma-separated: Text("1")
+  preview: IsThere
+  effect: Archives 1 workspace memory; agents stop seeing them. Restore brings them back.
+  Memories: 1 memories
+  Already archived: 0 memories
+  run: HowPressed { is_held: false, is_checked: false }, on: true
+
+== mc-user-commands-samples-v8/workspace-memory-archive-run.json
+end: Applied of Archive workspace memories
+  Memories archived: 1 memories
+
+== mc-user-commands-samples-v8/wrapup-preview-building.json
+card: Summarize history
+  value Keep the newest N messages: Number("20")
+  preview: IsThere
+  effect: Older messages become summaries over one or more model runs; they leave the prompt at the next rebuild or with flush.
+  To summarize: 4 messages
+  Raw history: about 400 tokens
+  Stay raw: 20 messages
+  Summarizer: Building (Info)
+  run: HowPressed { is_held: true, is_checked: false }, on: true
+
+== mc-user-commands-samples-v8/wrapup-preview-paused-account-wait.json
+card: Summarize history
+  value Keep the newest N messages: Number("20")
+  preview: IsThere
+  effect: Older messages become summaries over one or more model runs; they leave the prompt at the next rebuild or with flush.
+  To summarize: 4 messages
+  Raw history: about 400 tokens
+  Stay raw: 20 messages
+  Summarizer: Paused (Warning)
+  Waits for: 1m 0s
+  run: HowPressed { is_held: true, is_checked: false }, on: true
+
+== mc-user-commands-samples-v8/wrapup-preview-paused-failed-run.json
+card: Summarize history
+  value Keep the newest N messages: Number("20")
+  preview: IsThere
+  effect: Older messages become summaries over one or more model runs; they leave the prompt at the next rebuild or with flush.
+  To summarize: 4 messages
+  Raw history: about 400 tokens
+  Stay raw: 20 messages
+  Summarizer: Paused (Warning)
+  run: HowPressed { is_held: true, is_checked: false }, on: true
+
+== mc-user-commands-samples-v8/wrapup-run-not-ready.json
+card: Summarize history
+  value Keep the newest N messages: Number("20")
+  preview: Reads
+  run: HowPressed { is_held: true, is_checked: false }, on: false
+  notice: NothingRan(NotReady)
+
+== mc-app-read-samples-v42/summarizer-idle-counts-unknown.json
+behind the chat: nothing
+a new one joins it: false
+
+== mc-app-read-samples-v42/summarizer-idle.json
+behind the chat: nothing
+a new one joins it: false
+
+== mc-app-read-samples-v42/summarizer-paused-no-timer.json
+line: Paused, waiting 30
+behind the chat: Paused, waiting 30
+a new one joins it: true
+
+== mc-app-read-samples-v42/summarizer-paused.json
+line: FailedRun { again: 1800000030000 }, total 70, done 40, runs 2, waiting 30, since 1799999960000
+behind the chat: FailedRun { again: 1800000030000 }, total 70, done 40, runs 2, waiting 30, since 1799999960000
+a new one joins it: false
+
+== mc-app-read-samples-v42/summarizer-running.json
+line: Runs, waiting 30
+behind the chat: Runs, waiting 30
+a new one joins it: true
+
+== mc-app-read-samples-v42/summarizer-waiting-account-stopped-wrapup.json
+line: WaitsForAccount { until: Some(1800000060000) }, total 70, done 40, runs 2, waiting 30, since 1799999960000
+behind the chat: WaitsForAccount { until: Some(1800000060000) }, total 70, done 40, runs 2, waiting 30, since 1799999960000
+a new one joins it: false
+
+== mc-app-read-samples-v42/summarizer-waiting-account.json
+line: WaitsForAccount { until: Some(1800000060000) }, waiting 30
+behind the chat: WaitsForAccount { until: Some(1800000060000) }, waiting 30
+a new one joins it: true
+
+== mc-app-read-samples-v42/summarizer-waiting-capacity.json
+line: WaitsForCapacity, waiting 30
+behind the chat: WaitsForCapacity, waiting 30
+a new one joins it: true
+
+== mc-app-read-samples-v42/summarizer-waiting-person-after-retry-floor.json
+line: WaitsForPerson, waiting 30
+behind the chat: WaitsForPerson, waiting 30
+a new one joins it: true
+
+== mc-app-read-samples-v42/summarizer-waiting-person-stopped-wrapup.json
+line: WaitsForPerson, total 70, done 40, runs 2, waiting 30, since 1799999960000
+behind the chat: WaitsForPerson, total 70, done 40, runs 2, waiting 30, since 1799999960000
+a new one joins it: false
+
+== mc-app-read-samples-v42/summarizer-waiting-person.json
+line: WaitsForPerson, waiting 30
+behind the chat: WaitsForPerson, waiting 30
+a new one joins it: true
+
+== mc-app-read-samples-v42/summarizer-wrapup-finished.json
+behind the chat: Finished { ended: Some(1799999990000) }, total 70, done 70, runs 2, waiting 30, since 1799999920000
+a new one joins it: false
+
+== mc-app-read-samples-v42/summarizer-wrapup-paused-after-retry-time.json
+line: Paused, total 70, done 40, runs 2, waiting 30, since 1799999960000
+behind the chat: Paused, total 70, done 40, runs 2, waiting 30, since 1799999960000
+a new one joins it: false
+
+== mc-app-read-samples-v42/summarizer-wrapup-paused-after-retry-window.json
+line: Paused, total 70, done 40, runs 2, waiting 30, since 1799999960000
+behind the chat: Paused, total 70, done 40, runs 2, waiting 30, since 1799999960000
+a new one joins it: false
+
+== mc-app-read-samples-v42/summarizer-wrapup-recovered.json
+line: Paused, total 30, done 0, runs 0, waiting 30, since 1800000000000
+behind the chat: Paused, total 30, done 0, runs 0, waiting 30, since 1800000000000
+a new one joins it: false
+
+== mc-app-read-samples-v42/summarizer-wrapup-running.json
+line: Runs, total 70, done 40, runs 2, waiting 30, since 1799999960000
+behind the chat: Runs, total 70, done 40, runs 2, waiting 30, since 1799999960000
+a new one joins it: false
+
+== mc-app-read-samples-v42/summarizer-wrapup-stopped-summarizer-off.json
+behind the chat: Stopped { ended: Some(1799999990000), history_changed: false }, total 70, done 40, runs 2, waiting 30, since 1799999920000
+a new one joins it: false
+
+== mc-app-read-samples-v42/summarizer-wrapup-stopped.json
+behind the chat: Stopped { ended: Some(1799999990000), history_changed: true }, total 70, done 40, runs 2, waiting 30, since 1799999920000
+a new one joins it: false
+
+== mc-app-read-samples-v42/watch-summarizer-change.json
+a hint for the same names
+

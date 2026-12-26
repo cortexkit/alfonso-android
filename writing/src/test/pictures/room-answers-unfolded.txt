@@ -1,0 +1,7 @@
+button “Reply to Moss, Moss, The ramp is 1.20 m wide, so two wheelchairs don’t pass each other.”, unfolded, is said when it changes  46,686 250x54
+    46,686 32x18 Moss
+    46,704 250x36 in 2 lines The ramp is 1.20 m wide, so two wheelchairs don’t pass each other.
+button “Cancel”  306,689 48x48
+field “Message harbour-walk, Then ”  10,745 298x43
+    10,745 113.3x23 Then 
+button “Send message”  308,744 42x44

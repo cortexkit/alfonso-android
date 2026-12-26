@@ -1,0 +1,34 @@
+heading “Juniper asks, home-pc”  16,40.7 282x39
+    64,40.7 93x21 Juniper asks
+    83,61.7 50.3x18 home-pc
+button “Close”  300,38 44x44
+text “What should the first page of the handout show?”  30,104 300x58
+text “12m”  307,167 23x18
+    307,167 23x18 12m
+heading “Context, CONTEXT”  22,225 65.3x18
+    22,225 65.3x18 CONTEXT
+text “The page has room for one picture. Most visitors look only at this page.”  32,265 296x40
+heading “Attachments, ATTACHMENTS”  22,347 102.7x18
+    22,347 102.7x18 ATTACHMENTS
+text “2 notes not sent”  24,373 94.3x18
+    24,373 94.3x18 2 notes not sent
+text “1 note can’t be sent”  24,405 114x18
+    24,405 114x18 1 note can’t be sent
+text “1 new answer”  24,437 80x18
+    24,437 80x18 1 new answer
+heading “Your answer, YOUR ANSWER”  22,485 103x18
+    22,485 103x18 YOUR ANSWER
+text “Your notes couldn’t be sent yet, so your answer isn’t sent either. Try again.”  30,523 300x40
+    30,523 300x40 in 2 lines Your notes couldn’t be sent yet, so your answer isn’t sent either. Try again.
+button “Answer without the notes”  30,575 187x34
+    43,584 161x16.3 Answer without the notes
+field “Your answer, Type an answer, ”  16,640 328x48
+    16,640 113.3x21 
+    32,653 111.7x23 Type an answer
+button “Send answer”  224.3,695 107.7x34
+    237.3,704 81.7x16.3 Send answer
+heading “Ask Juniper a question, ASK JUNIPER A QUESTION”  22,772 182.7x18
+    22,772 182.7x18 ASK JUNIPER A QUESTION
+field “Ask Juniper a question, Ask for clarification, ”  16,798 328x22
+    16,798 113.3x21 
+    32,811 138.3x23 Ask for clarification

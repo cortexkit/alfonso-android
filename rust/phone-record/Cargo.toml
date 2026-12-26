@@ -1,0 +1,19 @@
+[package]
+name = "phone-record"
+description = "What the app has done in the last half hour in which it ran, kept on the phone in words that a person understands"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+# The random numbers of the system. phone-store uses the same.
+getrandom = "0.4"
+# So that a computer keeps its number without its key lying in the folder.
+sha2 = "0.10"
+
+[lints]
+workspace = true
+
+[[test]]
+name = "keeping"
+path = "tests/keeping/main.rs"

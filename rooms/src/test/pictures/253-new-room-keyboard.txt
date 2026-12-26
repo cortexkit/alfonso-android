@@ -1,0 +1,15 @@
+sheet “New room”  0,64 320x576
+button “Close”  258,92 44x44
+heading “New room”  22,101.3 86.7x25
+    22,101.3 86.7x25 New room
+heading “Computer”  22,150 58x18
+    22,150 58x18 Computer
+one of several “studio”, chosen  16,180 65.7x34
+    29,187.3 39.7x19.3 studio
+one of several “home-pc”, not chosen  88.7,180 83x34
+    101.7,187.3 57x19.3 home-pc
+field “Title, Signs for the winter”  16,231 288x47
+    16,231 138.3x21 Signs for the winter
+    22,231 26x18 Title
+button “Create room”  16,278 288x52
+    115.3,293.7 89.3x21 Create room

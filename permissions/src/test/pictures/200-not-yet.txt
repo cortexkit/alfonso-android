@@ -1,0 +1,5 @@
+sheet “This can’t be lifted yet. The device that didn’t allow it has a wrong clock.”  0,632 360x188
+heading “This can’t be lifted yet. The device that didn’t allow it has a wrong clock.”  22,658 316x50
+    22,658 316x50 in 2 lines This can’t be lifted yet. The device that didn’t allow it has a wrong clock.
+button “Done”  16,724 328x52
+    161.7,739.7 37x21 Done

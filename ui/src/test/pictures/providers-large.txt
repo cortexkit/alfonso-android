@@ -1,0 +1,17 @@
+button “Back”  14,38 44x44
+heading “Claude, mila@example.com · on home-pc”, Works  22,96 316x202.3
+    124,172 112.3x45 Claude
+    22,219 316x79.3 in 2 lines mila@example.com · on home-pc
+heading “Mail for Mila”  22,320.3 316x121
+    77.7,396.3 205x45 Mail for Mila
+button “ChatGPT, studio, Needs a new sign-in”  16,459.3 328x165
+    82,471.3 112.7x37 ChatGPT
+    82,508.3 69.3x34.7 studio
+    82,543 221x69.3 in 2 lines Needs a new sign-in
+button “Google Gemini, home-pc, Free”, Works  16,624.3 328x132.7
+    82,636.3 159x74 in 2 lines Google Gemini
+    82,710.3 97.3x34.7 home-pc
+    253,673 50x35.3 Free
+text “Exa, home-pc”  16,757 328x63
+    82,769 45x37 Exa
+    82,806 97.3x34.7 home-pc

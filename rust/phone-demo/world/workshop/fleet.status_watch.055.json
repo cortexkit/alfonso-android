@@ -1,0 +1,51 @@
+{
+ "agents": [
+  {
+   "activity": "busy",
+   "activityAtMs": 1806305400000,
+   "agentId": "agent_031494d41612da40",
+   "board": {
+    "lanes": [
+     {
+      "active": 1,
+      "blocked": 0,
+      "done": 2,
+      "laneId": "ln_6cc22776",
+      "onUser": 0,
+      "pending": 2,
+      "title": "Flood marks"
+     }
+    ],
+    "statusState": "focused",
+    "statusText": "Painting the new flood line",
+    "truncated": false,
+    "updatedAtMs": 1806305400000
+   },
+   "latestActivityMs": 1806305400000,
+   "pendingAskCount": 0,
+   "project": {
+    "id": "pj-e6155642",
+    "roots": [
+     "/projects/tide-tables"
+    ]
+   },
+   "residence": {
+    "harness": "opencode",
+    "session": "ses_4d11e0f4b31c3ab535ae",
+    "state": "active"
+   },
+   "unreadNoticeCount": 0,
+   "waitingModulesKnown": false,
+   "work": {
+    "campaigns": 0,
+    "consults": 0,
+    "masons": 0,
+    "sidekicks": 0
+   }
+  }
+ ],
+ "cursor": "4650be15c1cba16a3989fedccd6d0d50:5",
+ "final": true,
+ "kind": "changes",
+ "unreadNoticeCount": 0
+}

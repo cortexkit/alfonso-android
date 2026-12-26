@@ -1,0 +1,6 @@
+button “Back”  16,38 44x44
+field “ramp”  70,36 274x48
+    70,36 113.3x21 ramp
+button “Clear”  311,51 18x18
+text “Searching…”, is said when it changes  22,212 316x67
+    127.3,252 105.3x27 Searching…

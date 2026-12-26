@@ -1,0 +1,29 @@
+sheet “Pair with 14 more computers?”  0,64 360x756
+heading “Pair with 14 more computers?”  22,90 256.7x25
+    22,90 256.7x25 Pair with 14 more computers?
+text “studio confirmed these computers on its own screen.”  22,122 316x44
+    22,122 316x44 in 2 lines studio confirmed these computers on its own screen.
+text “home-pc”  16,182 328x50
+    32,196.7 64.3x21 home-pc
+text “workshop”  16,232 328x50
+    32,246.7 70.7x21 workshop
+text “attic”  16,282 328x50
+    32,296.7 32x21 attic
+text “greenhouse”  16,332 328x50
+    32,346.7 85.3x21 greenhouse
+text “library”  16,382 328x50
+    32,396.7 46.3x21 library
+text “home-pc-5”  16,432 328x50
+    32,446.7 80x21 home-pc-5
+text “workshop-6”  16,482 328x50
+    32,496.7 86.3x21 workshop-6
+text “attic-7”  16,532 328x50
+    32,546.7 47.7x21 attic-7
+text “greenhouse-8”  16,582 328x50
+    32,596.7 101x21 greenhouse-8
+text “library-9”  16,632 328x30
+    32,646.7 62x21 library-9
+button “Scroll down to pair”  16,662 328x52
+    112.7,677.7 134.7x21 Scroll down to pair
+button “Not now”  16,724 328x52
+    150.3,739.7 59.3x21 Not now

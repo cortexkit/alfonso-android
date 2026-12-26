@@ -1,0 +1,7 @@
+text “The phone’s storage is full, so nothing was sent. Free some space.”, is said when it changes  18,700 278x36
+    18,700 278x36 in 2 lines The phone’s storage is full, so nothing was sent. Free some space.
+button “Dismiss”  306,694 48x48
+button “Juniper”  24,746 44x44
+field “Message Juniper, Order it”  76,747 218x43
+    76,747 113.3x23 Order it
+button “Send message”  294,746 42x44

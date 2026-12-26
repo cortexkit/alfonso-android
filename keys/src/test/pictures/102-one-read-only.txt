@@ -1,0 +1,23 @@
+button “Back”  14,38 44x44
+heading “Claude, mila@example.com · on home-pc”, Works  22,96 316x130
+    142.7,172 75x30 Claude
+    69,204 222x22 mila@example.com · on home-pc
+text “Changes to these are made on home-pc for now.”  24,244 280x18
+    24,244 280x18 Changes to these are made on home-pc for now.
+text “mila@example.com, Signed in as”  16,276 328x50
+    32,290.7 87.3x21 Signed in as
+    204.3,291.7 123.7x19 mila@example.com
+text “Plan, Max 20x, found by the vault”  16,326 328x50
+    32,340.7 32x21 Plan
+    158,341.7 170x19 Max 20x, found by the vault
+text “Cost, Covered by a plan · Default”  16,376 328x50
+    32,390.7 33x21 Cost
+    163,391.7 165x19 Covered by a plan · Default
+text “CortexKit no longer trusts its list of AI models and prices. You can choose a plan when it has a verified list again.”  24,438 312x54
+    24,438 312x54 in 3 lines CortexKit no longer trusts its list of AI models and prices. You can choose a plan when it has a verified list again.
+heading “Access you gave, ACCESS YOU GAVE”  22,522 129.7x18
+    22,522 129.7x18 ACCESS YOU GAVE
+button “Claude plugin for OpenCode”  16,548 328x50
+    32,562.7 202x21 Claude plugin for OpenCode
+button “Model Runner”  16,598 328x50
+    32,612.7 101x21 Model Runner

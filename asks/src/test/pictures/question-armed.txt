@@ -1,0 +1,37 @@
+heading “Juniper asks, home-pc”  16,40.7 282x39
+    64,40.7 93x21 Juniper asks
+    83,61.7 50.3x18 home-pc
+button “Close”  300,38 44x44
+heading “Context, CONTEXT”  22,88 65.3x3
+    22,73 65.3x18 CONTEXT
+text “The page has room for one picture. Most visitors look only at this page.”  32,113 296x40
+heading “Your answer, YOUR ANSWER”  22,195 103x18
+    22,195 103x18 YOUR ANSWER
+one of several “The map with the upper path, Everybody finds the way without turning the page., The printer needs a day more.”, not chosen  16,221 328x110
+    30,233 191x21 The map with the upper path
+    30,255 300x40 in 2 lines Everybody finds the way without turning the page.
+    30,299 184x20 The printer needs a day more.
+one of several “The photo of the lighthouse, Nicer to look at, and the map moves to page 2., The printer needs a day more., Recommended”, not chosen  16,340 328x121
+    30,352 184.3x21 The photo of the lighthouse
+    30,374 287.7x20 Nicer to look at, and the map moves to page 2.
+    30,398 184x20 The printer needs a day more.
+    39,428 91.7x18 Recommended
+heading “Or answer in your own words, OR ANSWER IN YOUR OWN WORDS”  22,486 242.7x18
+    22,486 242.7x18 OR ANSWER IN YOUR OWN WORDS
+field “Or answer in your own words, The map, and the ramp as a small picture.”  16,512 328x61
+    16,512 296x42 in 2 lines The map, and the ramp as a small picture.
+text “ramp.jpg”  32,587 68x68
+button “Remove photo”  82,583 24x24
+text “sign.jpg”  114,587 68x68
+button “Remove photo”  164,583 24x24
+text “Attachment”  196,587 68x68
+button “Remove photo”  246,583 24x24
+text “home-pc takes only smaller photos. Remove this one, or attach a smaller one.”  32,655 300x36
+    32,655 300x36 in 2 lines home-pc takes only smaller photos. Remove this one, or attach a smaller one.
+text “This photo couldn’t be added. Try again, or pick another one.”  32,691 300x36
+    32,691 300x36 in 2 lines This photo couldn’t be added. Try again, or pick another one.
+button “Done”  32,734 58.7x34
+    45,743 32.7x16.3 Done
+button “Add photos”  34,781 44x39
+button “Tap again to send”, can't be pressed, under way  168.3,786 163.7x34
+    207.3,795 111.7x16.3 Tap again to send

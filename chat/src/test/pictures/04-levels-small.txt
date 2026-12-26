@@ -1,0 +1,17 @@
+sheet “Chat detail”  0,64 320x576
+heading “Chat detail”  22,90 92x25
+    22,90 92x25 Chat detail
+text “How much of Juniper’s work the chat shows.”  22,122 276x44
+    22,122 276x44 in 2 lines How much of Juniper’s work the chat shows.
+one of several “Conversation, Messages only. While Juniper works, one line says what it is doing.”, chosen  16,182 288x86
+    30,194 88.7x21 Conversation
+    30,216 260x40 in 2 lines Messages only. While Juniper works, one line says what it is doing.
+one of several “Activity, Messages, and between them one line for each stretch of work. A press opens it.”, not chosen  16,277 288x86
+    30,289 51x21 Activity
+    30,311 260x40 in 2 lines Messages, and between them one line for each stretch of work. A press opens it.
+one of several “Work, The newest stretch open, call by call, with thinking and the mark of what is to be dropped. Older stretches are one line.”, not chosen  16,372 288x106
+    30,384 34.7x21 Work
+    30,406 260x60 in 3 lines The newest stretch open, call by call, with thinking and the mark of what is to be dropped. Older stretches are one line.
+one of several “Everything, Every call, housekeeping too, with all thinking, times, token costs and what arrived, in full.”, not chosen  16,487 288x95
+    30,499 71.3x21 Everything
+    30,521 260x60 in 3 lines Every call, housekeeping too, with all thinking, times, token costs and what arrived, in full.

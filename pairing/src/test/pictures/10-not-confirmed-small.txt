@@ -1,0 +1,11 @@
+heading “home-pc can’t confirm this phone”  22,60 276x60
+    22,60 276x60 in 2 lines home-pc can’t confirm this phone
+text “The phone is paired, but home-pc couldn’t confirm that this is the real Alfonso app. So you can’t use your Fonsos from here.”  22,134 276x92
+    22,134 276x92 in 4 lines The phone is paired, but home-pc couldn’t confirm that this is the real Alfonso app. So you can’t use your Fonsos from here.
+text “Why, This phone’s system protection is switched off (its bootloader is unlocked).”  16,242 288x81
+    32,254 31x21 Why
+    32,275 256x36 in 2 lines This phone’s system protection is switched off (its bootloader is unlocked).
+button “Done”  16,462 288x52
+    141.7,477.7 37x21 Done
+button “Sign out”  16,524 288x52
+    130.3,539.7 59.7x21 Sign out

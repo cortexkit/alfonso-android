@@ -1,0 +1,10 @@
+heading “Approval needed, On studio”  16,40.7 282x39
+    16,40.7 121x21 Approval needed
+    35,61.7 55.7x18 On studio
+button “Close”  300,38 44x44
+heading “Can’t reach studio”  22,224 316x27
+    22,224 316x27 Can’t reach studio
+text “This approval opens as soon as studio answers again.”  22,259 316x18
+    22,259 316x18 This approval opens as soon as studio answers again.
+button “Try again”  16,303 328x52
+    146.3,318.7 67.3x21 Try again

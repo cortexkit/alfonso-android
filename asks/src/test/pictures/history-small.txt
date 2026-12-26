@@ -1,0 +1,30 @@
+button “Back”  14,30 44x44
+button “More”  262,30 44x44
+heading “Permissions”  112,42 96x19.7
+    112,42 96x19.7 Permissions
+tab “Allowed now”, not chosen  16,86 144x44
+    48,100 80.3x16.3 Allowed now
+tab “History”, chosen  160,86 144x44
+    209.3,100 45.7x16.3 History
+DropdownList “Answered by, You”  16,145 151.3x34
+    29,152 80x20 Answered by
+    114,154 24.3x16.3 You
+DropdownList “All Fonsos”  175.3,145 108.3x34
+    188.3,154 66.3x16.3 All Fonsos
+heading “Today, TODAY”  22,202 46.7x18
+    22,202 46.7x18 TODAY
+button “Run a command outside the sandbox, Juniper, Allowed once · this phone, 2:02 PM”  16,228 288x120
+    76,240 148x42 in 2 lines Run a command outside the sandbox
+    76,282 43.7x18 Juniper
+    76,300 148x36 in 2 lines Allowed once · this phone
+    236,240 52x19 2:02 PM
+button “Use “printer-key” for harbour-print.example, Juniper, Always allowed · Alfonso on studio, 1:47 PM”  16,348 288x162
+    76,360 148x84 in 4 lines Use “printer-key” for harbour-print.example
+    76,444 43.7x18 Juniper
+    76,462 148x36 in 2 lines Always allowed · Alfonso on studio
+    236,360 52x19 1:47 PM
+button “Install the plugin Notion, Wren, Not allowed · Alfonso on studio, 11:20 AM”  16,510 288x82
+    76,522 140x42 in 2 lines Install the plugin Notion
+    76,564 30.3x18 Wren
+    76,582 140x36 in 2 lines Not allowed · Alfonso on studio
+    228,522 60x19 11:20 AM

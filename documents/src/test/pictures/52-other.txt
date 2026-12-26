@@ -1,0 +1,13 @@
+heading “handout.docx, home-pc · 48 KB”  50,43.3 105x37.7
+    50,43.3 105x19.7 handout.docx
+    50,63 94.3x18 home-pc · 48 KB
+button “Share”  252,40 44x44
+button “Close”  302,40 44x44
+heading “handout.docx”  115,383.7 130x28.7
+    115,383.7 130x28.7 handout.docx
+text “Alfonso doesn’t show this kind of file. Another app on your phone can.”  32,420.3 296x44
+    32,420.3 296x44 in 2 lines Alfonso doesn’t show this kind of file. Another app on your phone can.
+button “Open with…”  16,666 328x52
+    138,681.7 84x21 Open with…
+button “Share”  16,728 328x52
+    159,743.7 42.3x21 Share

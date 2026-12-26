@@ -1,0 +1,9 @@
+sheet “Hiring Harbour-letters”  0,613 360x207
+heading “Hiring Harbour-letters”  22,639 188.7x25
+    22,639 188.7x25 Hiring Harbour-letters
+text “The phone lost the answer. Try again; it won’t hire twice.”  24,680 312x36
+    24,680 312x36 in 2 lines The phone lost the answer. Try again; it won’t hire twice.
+button “Close”  16,732 159x44
+    76.7,744 37.7x20 Close
+button “Try again”  185,732 159x44
+    233.3,744 62.7x20 Try again

@@ -1,0 +1,19 @@
+[package]
+name = "phone-colors"
+description = "Which part of a piece of code is a keyword, a text, a number: meanings and no colors, without connection, clock, thread or file"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+# The sixteen meanings, and how they lie over a text.
+phone-words = { path = "../phone-words" }
+rune-highlights.workspace = true
+
+[lints]
+workspace = true
+
+# One test program for all behaviour, so that a change in the library links once and not once per topic.
+[[test]]
+name = "behaviour"
+path = "tests/behaviour/main.rs"

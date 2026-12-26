@@ -1,0 +1,17 @@
+button “Back”  14,38 44x44
+heading “Needs you”  130.7,47.7 98.3x24.3
+    130.7,47.7 98.3x24.3 Needs you
+button “Tally · home-pc, Allow using the key for the printer’s website?, Expires in 9 min”  16,92 328x224
+    67,105 176x35.3 Tally · home-pc
+    67,145.3 263x118.3 in 3 lines Allow using the key for the printer’s website?
+    67,268.7 181.3x35.3 Expires in 9 min
+button “What should the first page of the handout show?, Blocking, 12m”  16,328 328x189.7
+    30,341 300x118.3 in 3 lines What should the first page of the handout show?
+    39,467.3 103.3x35.3 Blocking
+    261.3,467.3 45.7x35.3 12m
+button “May the ramp get its own picture?, 1h”  16,529.7 328x144.3
+    30,542.7 300x79 in 2 lines May the ramp get its own picture?
+    282.7,626.7 24.3x35.3 1h
+button “One of Moss’s workers, Which paper should the sign be printed on?, Parked for later, Hard to undo, Goes ahead in 3h, 3h”  16,686 328x134
+    30,699 264x35.3 One of Moss’s workers
+    30,739.3 300x79 in 2 lines Which paper should the sign be printed on?

@@ -1,0 +1,8 @@
+# The formats of the files on people's phones, as the last released app has written them. A package with a lower number
+# couldn't open them: the person would see "please update" with the newest app there is, and unsent words would be out of
+# reach. scripts/check-app.py compares the native library with these. After each release they get that release's numbers.
+#
+# No app is released yet. These are the formats that the first one will write.
+sent.db 1
+cache.db 1
+alerts.db 1

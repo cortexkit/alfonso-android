@@ -1,0 +1,31 @@
+button “Menu”  14,38 44x44
+button “Search”  204,38 48x44
+button “Needs you”, 3  252,38 48x44
+button “Chat detail”  300,38 48x44
+button “Juniper, Voice call, Juniper”  77.3,38 109x44
+    91.3,50.7 55x19 Juniper
+text “Does the first page fit on A5?”, You · 14:01  125,302 205x23
+text “I’ll measure it.”, Juniper · 14:02  16,347 328x23
+button “Check the page size, pdfinfo, Exit 1, Page size: 595 x 842 pts (A4) / Error: expected 420 x 595”  28,388 304x81
+    52,398 134.3x17.7 Check the page size
+    194.3,398 41.3x18 pdfinfo
+    293,398 30x18 Exit 1
+    52,424 212.7x38 in 2 lines Page size: 595 x 842 pts (A4) / Error: expected 420 x 595
+button ““@page”, in print, 3 matches”  28,469 304x38
+    52,479 57.7x17.7 “@page”
+    117.7,479 40x18 in print
+    261,479 62x18 3 matches
+button “handout.css, print, +4 −1, + size: A5; / + margin: 9mm;”  28,507 304x81
+    52,517 82.7x17.7 handout.css
+    142.7,517 26.3x18 print
+    293,518 30x16 +4 −1
+    52,543 102.7x38 in 2 lines + size: A5; / + margin: 9mm;
+button “Check the page size, pdfinfo, Done, Page size: 420 x 595 pts (A5)”  28,588 304x62
+    52,598 134.3x17.7 Check the page size
+    194.3,598 41.3x18 pdfinfo
+    291.3,598 31.7x18 Done
+    52,624 212.7x19 Page size: 420 x 595 pts (A5)
+text “Now it does. The page was set to A4; I’ve changed it to A5.”, Juniper · 14:02  16,668 328x46
+button “More for Juniper”  24,746 44x44
+field “Message Juniper, ”  76,746.7 260x43
+    76,746.7 113.3x23 

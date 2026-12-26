@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Android tells an app about its networks only with this permission. Nobody is asked for it. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- From Android 17 on, an app may connect to the computers at home only when the person has allowed it. Older ones ignore it. -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+    <!-- For the check of the person before a signature, and on Android 10 also for the question whether there's a fingerprint. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+</manifest>

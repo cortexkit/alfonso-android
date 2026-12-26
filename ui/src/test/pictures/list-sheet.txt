@@ -1,0 +1,35 @@
+sheet “Needs you”  0,64 360x756
+button “Order”  252,96 44x44
+button “Close”  302,96 44x44
+heading “Needs you”  139.3,108 81.3x19.7
+    139.3,108 81.3x19.7 Needs you
+one of several “All 5”, chosen  16,153 53x34
+    29,160.3 27x19.3 All 5
+one of several “Approvals 1”, not chosen  76,153 98.3x34
+    89,160.3 72.3x19.3 Approvals 1
+one of several “Asks 3”, not chosen  181.3,153 66x34
+    194.3,160.3 40x19.3 Asks 3
+heading “Asks, ASKS, 40”  22,214 57.7x18
+    22,214 36x18 ASKS
+    64,214 15.7x16 40
+button “May sign 1 get its own picture?, 1h”  16,240 328x71.3
+    30,253 232.3x23.3 May sign 1 get its own picture?
+    294.7,281.3 12.3x18 1h
+button “May sign 2 get its own picture?, 2h”  16,323.3 328x71.3
+    30,336.3 232.3x23.3 May sign 2 get its own picture?
+    293,364.7 14x18 2h
+button “May sign 3 get its own picture?, 3h”  16,406.7 328x71.3
+    30,419.7 232.3x23.3 May sign 3 get its own picture?
+    293,448 14x18 3h
+button “May sign 4 get its own picture?, 4h”  16,490 328x71.3
+    30,503 232.3x23.3 May sign 4 get its own picture?
+    292.3,531.3 14.7x18 4h
+button “May sign 5 get its own picture?, 5h”  16,573.3 328x71.3
+    30,586.3 232.3x23.3 May sign 5 get its own picture?
+    292.7,614.7 14.3x18 5h
+button “May sign 6 get its own picture?, 6h”  16,656.7 328x71.3
+    30,669.7 232.3x23.3 May sign 6 get its own picture?
+    292.7,698 14.3x18 6h
+button “May sign 7 get its own picture?, 7h”  16,740 328x46
+    30,753 232.3x23.3 May sign 7 get its own picture?
+    293.3,781.3 13.7x18 7h

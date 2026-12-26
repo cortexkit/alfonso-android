@@ -1,0 +1,21 @@
+button “Back”  14,38 44x44
+heading “Details”  153.3,50 53x19.7
+    153.3,50 53x19.7 Details
+text “Juniper”  22,92 81.7x30
+    22,92 81.7x30 Juniper
+text “Claude Opus 5.6 · Anthropic”  22,122 172.7x20
+    22,122 172.7x20 Claude Opus 5.6 · Anthropic
+tab “Team”, not chosen  16,154 109.3x44
+    53,168 35.7x16.3 Team
+tab “Setup”, not chosen  125.3,154 109.3x44
+    161.7,168 37x16.3 Setup
+tab “Context”, chosen  234.7,154 109.3x44
+    264.7,168 49.3x16.3 Context
+heading “Context, CONTEXT”  22,220 65.3x18
+    22,220 65.3x18 CONTEXT
+text “Reading what fills the context…”  16,246 328x50
+    62,260.7 225x21 Reading what fills the context…
+heading “Steps, STEPS”  22,324 42.7x18
+    22,324 42.7x18 STEPS
+text “Reading this chat’s steps…”  16,350 328x50
+    62,364.7 191.7x21 Reading this chat’s steps…

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+    The app draws behind both system bars. Android 15 and later do this by themselves, the older ones need
+    it said here and in MainActivity. The background is what a person sees before the first page is drawn.
+    -->
+    <style name="Theme.Alfonso" parent="Theme.Alfonso.System">
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:colorBackground">@color/paper</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <!-- Otherwise Android lays a veil of its own behind the three buttons. -->
+        <item name="android:enforceNavigationBarContrast">false</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+        <!-- Marking words in a page: the ground behind them and the two handles. -->
+        <item name="android:textColorHighlight">@color/marked</item>
+        <item name="android:colorAccent">@color/link</item>
+    </style>
+
+    <!-- The sheet for sharing lies over another app, which stays visible above it. -->
+    <style name="Theme.Alfonso.Share">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <!-- Only the sheet moves, and it does that by itself. -->
+        <item name="android:windowAnimationStyle">@null</item>
+        <!-- The status bar lies over the other app, which is darkened, so its signs are light in both looks. -->
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <!-- What differs between light and dark, apart from the colors. values-night has the other one. -->
+    <style name="Theme.Alfonso.System" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+</resources>

@@ -1,0 +1,21 @@
+[package]
+name = "phone-details"
+description = "The history of a Fonso: its work, its closed questions and its timeline, joined from several answers into finished rows, without connection, clock, thread or file"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+phone-board = { path = "../phone-board" }
+phone-merge = { path = "../phone-merge" }
+phone-shells = { path = "../phone-shells" }
+serde.workspace = true
+serde_json = { workspace = true, features = ["raw_value"] }
+
+[lints]
+workspace = true
+
+# One test program for all behaviour, so that a change in the library links once and not once per topic.
+[[test]]
+name = "behaviour"
+path = "tests/behaviour/main.rs"

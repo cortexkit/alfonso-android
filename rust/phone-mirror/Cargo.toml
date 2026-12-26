@@ -1,0 +1,14 @@
+[package]
+name = "phone-mirror"
+description = "A tool: writes everything between Rust and Kotlin from the types of phone-core. No part of the app"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+proc-macro2 = "1"
+quote = "1"
+syn = { version = "2", default-features = false, features = ["clone-impls", "extra-traits", "full", "parsing", "printing"] }
+
+[lints]
+workspace = true

@@ -1,0 +1,28 @@
+[package]
+name = "phone-setup"
+description = "With whom a Fonso works and what it runs on: its waiting plan, its move to another harness, do not disturb and sleep, without connection, clock, thread or file"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+phone-merge = { path = "../phone-merge" }
+# For the rows of the list of Fonsos and the words in them.
+phone-wire = { path = "../phone-wire" }
+# For the one way to clean a sentence of a computer before it stands on the screen.
+phone-words = { path = "../phone-words" }
+serde = { workspace = true, features = ["rc"] }
+serde_json = { workspace = true, features = ["raw_value"] }
+
+[dev-dependencies]
+# The taps of the random world go their real way.
+phone-changes = { path = "../phone-changes" }
+sha2 = "0.10"
+
+[lints]
+workspace = true
+
+# One test program for all behaviour, so that a change in the library links once and not once per topic.
+[[test]]
+name = "behaviour"
+path = "tests/behaviour/main.rs"

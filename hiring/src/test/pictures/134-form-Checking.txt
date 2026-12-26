@@ -1,0 +1,38 @@
+button “Back”  14,38 44x44
+heading “Hire a Fonso”  131.3,50 97x19.7
+    131.3,50 97x19.7 Hire a Fonso
+text “Into Harbour walk · reports to Juniper”  0,92 360x20
+    0,92 360x20 Into Harbour walk · reports to Juniper
+text “On studio”  0,112 360x20
+    0,112 360x20 On studio
+field “In charge of, Letters about the walk: reads each new one, answers the visitor, and brings changes for the handout to Juniper.”  16,132 328x110
+    16,132 300x63 in 3 lines Letters about the walk: reads each new one, answers the visitor, and brings changes for the handout to Juniper.
+    22,132 69.7x18 In charge of
+field “Name, Harbour-letters”  16,254 328x71
+    16,254 113.3x21 Harbour-letters
+    22,254 34.7x18 Name
+heading “Persona”  22,337 48.3x18
+    22,337 48.3x18 Persona
+button “SWE head, Built in.”  16,360 328x63
+    32,372 72.3x21 SWE head
+    32,393 42.7x18 Built in.
+text “Made of, 24 capabilities, 3 flows, 2 skills”  16,423 328x63
+    32,435 59x21 Made of
+    32,456 176.7x18 24 capabilities, 3 flows, 2 skills
+heading “Runs on”  22,498 47.7x18
+    22,498 47.7x18 Runs on
+button “Runner, Model Runner”  16,521 328x63
+    32,533 41.3x18 Runner
+    32,551 101x21 Model Runner
+button “Model, Claude Opus 5.6, Anthropic · Claude subscription”  16,584 328x81
+    32,596 36x18 Model
+    32,614 118.7x21 Claude Opus 5.6
+    32,635 180.3x18 Anthropic · Claude subscription
+text “Only models Model Runner can run are listed.”  24,677 261.7x18
+    24,677 261.7x18 Only models Model Runner can run are listed.
+button “Cancel”  16,712 81.7x44
+    34,724 45.7x20 Cancel
+button “Hire Harbour-letters”, can't be pressed  107.7,712 236.3x44
+    158.7,724 134.7x20 Hire Harbour-letters
+text “Checking…”  135.7,764 62x18
+    135.7,764 62x18 Checking…

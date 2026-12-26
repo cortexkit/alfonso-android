@@ -1,0 +1,11 @@
+button “Back”  14,38 44x44
+heading “Licenses”  138.3,47.7 83x24.3
+    138.3,47.7 83x24.3 Licenses
+text “Alfonso contains open-source software from these projects.”  24,92 312x104
+    24,92 312x104 in 3 lines Alfonso contains open-source software from these projects.
+button “androidx.activity:activity-compose, 1.13.1 · Apache-2.0”  16,210 328x169.7
+    32,222 271x111 in 3 lines androidx.activity:activity-compose
+    32,333 214.3x34.7 1.13.1 · Apache-2.0
+button “tide, 0.4.2 · MIT OR Apache-2.0”  16,379.7 328x130.3
+    32,391.7 47.3x37 tide
+    32,428.7 271x69.3 in 2 lines 0.4.2 · MIT OR Apache-2.0

@@ -1,0 +1,28 @@
+button “Back”  14,38 44x44
+heading “What this phone may use”  68,47.7 233.3x24.3
+    68,47.7 233.3x24.3 What this phone may use
+text “On studio”  22,92 316x37.3
+    22,92 316x37.3 On studio
+button “Agent Coordination, All on”  16,137.3 328x98
+    32,149.3 194x74 in 2 lines Agent Coordination
+    238,168.7 65x35.3 All on
+button “Chat Views, All on”  16,235.3 328x61
+    32,247.3 141x37 Chat Views
+    238,248 65x35.3 All on
+button “Approvals, All on”  16,296.3 328x61
+    32,308.3 126.3x37 Approvals
+    238,309 65x35.3 All on
+button “Credential Vault, Some on”  16,357.3 328x98
+    32,369.3 157.3x74 in 2 lines Credential Vault
+    201.3,388.7 101.7x35.3 Some on
+button “Third-Party Harnesses, All on”  16,455.3 328x98
+    32,467.3 194x74 in 2 lines Third-Party Harnesses
+    238,486.7 65x35.3 All on
+button “Agent Foundational Toolkit, View only”  16,553.3 328x133.3
+    32,565.3 271x74 in 2 lines Agent Foundational Toolkit
+    32,639.3 110.3x35.3 View only
+button “Tide notes, Off”  16,686.7 328x61
+    32,698.7 132.7x37 Tide notes
+    267,699.3 36x35.3 Off
+button “x-relay”  16,747.7 328x61
+    32,759.7 86.7x37 x-relay

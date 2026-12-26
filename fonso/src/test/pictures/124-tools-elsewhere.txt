@@ -1,0 +1,51 @@
+button “Back”  14,38 44x44
+heading “What Juniper is made of”  86.3,50 187x19.7
+    86.3,50 187x19.7 What Juniper is made of
+text “SWE head persona”  22,88 316x20
+    22,88 316x20 SWE head persona
+tab “Tools”, chosen  16,124 68.7x36
+    33.3,134 34.3x16.3 Tools
+tab “Flows”, not chosen  84.7,124 71.3x36
+    102,134 37x16.3 Flows
+tab “Skills”, not chosen  156,124 68.7x36
+    173.3,134 34.3x16.3 Skills
+tab “Workers”, not chosen  224.7,124 86.7x36
+    242,134 52.3x16.3 Workers
+tab “Plugins”, not chosen  311.3,124 32.7x36
+    328.7,134 47.7x16.3 Plugins
+text “Juniper runs on another computer now.”  24,170 227.7x18
+    24,170 227.7x18 Juniper runs on another computer now.
+button “Open it there”  16,202 328x52
+    133.7,217.7 93x21 Open it there
+heading “Mandatory, MANDATORY, 3”  22,286 101.3x18
+    22,286 88.7x18 MANDATORY
+    116.7,286 6.7x16 3
+button “How tools work”  240.7,264 97.3x48
+    240.7,286 97.3x20 How tools work
+button “Agent basics, Talks to you, asks you, keeps its board.”  16,312 328x63
+    66,324 93.7x21 Agent basics
+    66,345 224x18 Talks to you, asks you, keeps its board.
+button “Notes and memory, Remembers what matters for the project.”  16,375 328x81
+    66,387 137.3x21 Notes and memory
+    66,408 237x36 in 2 lines Remembers what matters for the project.
+button “Files, Reads and changes files in the project.”  16,456 328x63
+    66,468 34.3x21 Files
+    66,489 222.7x18 Reads and changes files in the project.
+heading “Recommended, RECOMMENDED, 6”  22,547 124x18
+    22,547 111x18 RECOMMENDED
+    139,547 7x16 6
+text “Code search”, on, can't be pressed  18,589.7 48x48
+button “Code search, Finds code by text, pattern or meaning., Direct”  66,573 278x81
+    66,585 90x21 Code search
+    66,606 188.3x36 in 2 lines Finds code by text, pattern or meaning.
+    266.3,604 36.7x19 Direct
+text “Web search”, on, can't be pressed  18,679.7 48x48
+button “Web search, Looks something up on the web., Not saved yet, Pinned”  66,654 278x99
+    66,666 84.3x21 Web search
+    66,687 182x36 in 2 lines Looks something up on the web.
+    66,723 79.3x18 Not saved yet
+    260,694 43x19 Pinned
+text “Browser”, off, can't be pressed  18,778.7 48x41.3
+button “Browser, Opens pages, reads them and acts on them., Not saved yet”  66,753 278x67
+    66,765 60x21 Browser
+    66,786 237x36 in 2 lines Opens pages, reads them and acts on them.

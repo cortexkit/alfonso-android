@@ -1,0 +1,6 @@
+button “Back”  14,38 44x44
+heading “Juniper, Voice call”  0,88 360x52
+    142.3,88 75.3x28 Juniper
+    147.7,118 64.7x22 Voice call
+text “Call ended”, is said when it changes  139.3,424 81.3x24
+    139.3,424 81.3x24 Call ended

@@ -1,0 +1,4 @@
+button “Menu”  14,38 44x44
+button “Filter”  302,38 44x44
+text “Looking for your Fonsos…”, is said when it changes  22,208 316x67
+    63.7,248 233x27 Looking for your Fonsos…

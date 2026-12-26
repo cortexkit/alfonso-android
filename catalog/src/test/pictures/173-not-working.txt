@@ -1,0 +1,39 @@
+button “Back”  14,38 44x44
+heading “Gmail”  157.7,50 44.7x19.7
+    157.7,50 44.7x19.7 Gmail
+text “mila@harbour.example”  22,92 316x20
+    22,92 316x20 mila@harbour.example
+text “On studio”  22,112 316x20
+    22,112 316x20 On studio
+heading “Not working right now”  30,150 129x18
+    30,150 129x18 Not working right now
+text “The proxy of this computer refuses the connection. Look at its settings.”  30,173 300x40
+    30,173 300x40 in 2 lines The proxy of this computer refuses the connection. Look at its settings.
+text “Ask me when a Fonso needs more access”  32,237 236x66
+    32,249 236x42 in 2 lines Ask me when a Fonso needs more access
+switch “Ask me when a Fonso needs more access”, on  281,256.3 46x27
+heading “What Fonsos may do, WHAT FONSOS MAY DO”  22,331 163.3x18
+    22,331 163.3x18 WHAT FONSOS MAY DO
+button “Read mail, Default, Allow”  16,357 328x63
+    32,369 72x21 Read mail
+    32,390 42x18 Default
+    269.7,379 34.3x19 Allow
+button “Write drafts, Allow”  16,420 328x50
+    32,434.7 85x21 Write drafts
+    269.7,435.7 34.3x19 Allow
+button “Send mail, Manage email rules in Permissions., Ask first”  16,470 328x63
+    32,482 72x21 Send mail
+    32,503 205.3x18 Manage email rules in Permissions.
+    253,492 51x19 Ask first
+button “Delete mail, Block”  16,533 328x50
+    32,547.7 81.3x21 Delete mail
+    269.7,548.7 34.3x19 Block
+heading “Rules, RULES”  22,611 44x18
+    22,611 44x18 RULES
+button “Juniper · Send mail, Anyone at “harbour-print.example”, From your answer to a card, Allowed”  16,637 328x99
+    82,649 139.7x21 Juniper · Send mail
+    82,670 184.3x36 in 2 lines Anyone at “harbour-print.example”
+    82,706 157.7x18 From your answer to a card
+    278.3,677 49.7x19 Allowed
+button “Add a rule…”  16,748 328x52
+    137.3,763.7 85.3x21 Add a rule…

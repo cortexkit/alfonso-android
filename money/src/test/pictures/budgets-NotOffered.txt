@@ -1,0 +1,9 @@
+button “Back”  14,38 44x44
+heading “Budgets”  148,50 63.7x19.7
+    148,50 63.7x19.7 Budgets
+heading “This phone can’t read studio’s spending yet.”  24,208 312x56.7
+    24,208 312x56.7 in 2 lines This phone can’t read studio’s spending yet.
+button “Try again”  137.7,289.7 85x34
+    150.7,298.7 59x16.3 Try again
+button “Quotas”  25.3,374.7 45.3x20
+    25.3,374.7 45.3x20 Quotas

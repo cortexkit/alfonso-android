@@ -1,0 +1,19 @@
+// Made by rust/phone-mirror from rust/chat-outbox/src/lists.rs. To change it, change the type there and run scripts/mirror.sh.
+package io.cortexkit.alfonso.bridge.outbox
+
+/**
+ * What a message waits for on the computer. All words are the computer's, and new ones can come at any time. Only the
+ * party of a post is this crate's: `ROOMS_HUB`, with the word of the room as the reason.
+ */
+data class Awaits(
+    /** Who ends the wait, for example `runner`. */
+    val party: String,
+    /** Why, for example `runner_restart`. */
+    val reason: String,
+    /** Since when, in Unix milliseconds. */
+    val since: Long?,
+    /** When the computer gives up, in Unix milliseconds. */
+    val deadline: Long?,
+    /** When the computer tries again, in Unix milliseconds. */
+    val next: Long?,
+)

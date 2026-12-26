@@ -1,0 +1,34 @@
+[package]
+name = "phone-secrets"
+description = "The saved secrets of a person: seeing them, taking a permission back, adding and deleting one, keeping one on one computer only, without connection, clock, thread or file"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+# The rules for addresses and keys, by the people who apply them on the computers. So there's no second set of them here.
+aft-secret-rules = "0.74.1"
+base64 = "0.22"
+hpke = { version = "0.14.1", default-features = false, features = ["alloc", "chacha", "x25519"] }
+idna = "1"
+phone-merge = { path = "../phone-merge" }
+# For the rule how long a "Revoke" is remembered, and for texts.
+phone-permissions = { path = "../phone-permissions" }
+# For the statement of a delete.
+phone-signed = { path = "../phone-signed" }
+phone-wire = { path = "../phone-wire" }
+serde = { workspace = true, features = ["rc"] }
+serde_json = { workspace = true, features = ["raw_value"] }
+zeroize = "1.9"
+
+[dev-dependencies]
+p256 = { version = "0.13", default-features = false, features = ["ecdsa", "std"] }
+sha2 = "0.10"
+
+[lints]
+workspace = true
+
+# One test program for all behaviour, so that a change in the library links once and not once per topic.
+[[test]]
+name = "behaviour"
+path = "tests/behaviour/main.rs"

@@ -1,0 +1,40 @@
+354.21 x 130.42
+shape drawn ffe6857e 2.625 Round Round open 159.33,64.9275 189.33,33.4275 (21 points within [159.33, 33.4275, 189.33, 64.9275])
+shape drawn ff69ba7c 2.625 Round Round open 159.33,64.9275 189.33,96.4275 (21 points within [159.33, 64.9275, 189.33, 96.4275])
+shape drawn ffd49648 2.625 Round Round open 106.515,64.9275 76.515,23.7525 (21 points within [76.515, 23.7525, 106.515, 64.9275])
+shape drawn ffb691e1 2.625 Round Round open 106.515,64.9275 76.515,75.1275 (21 points within [76.515, 64.9275, 106.515, 75.1275])
+shape drawn ff16bbbc 2.625 Round Round open 106.515,64.9275 76.515,116.3025 (21 points within [76.515, 64.9275, 106.515, 116.3025])
+shape drawn ffe6857e 2.0625 Round Round open 232.68,33.4275 268.0425,17.6775 (21 points within [232.68, 17.6775, 268.0425, 33.4275])
+shape drawn ffe6857e 2.0625 Round Round open 232.68,33.4275 268.0425,49.1775 (21 points within [232.68, 33.4275, 268.0425, 49.1775])
+shape drawn ff69ba7c 2.0625 Round Round open 238.0425,96.4275 268.0425,80.6775 (21 points within [238.0425, 80.6775, 268.0425, 96.4275])
+shape drawn ff69ba7c 2.0625 Round Round open 238.0425,96.4275 268.0425,112.1775 (21 points within [238.0425, 96.4275, 268.0425, 112.1775])
+shape filled ff6fa7ee closed 159.33,64.9275 159.105,61.4775 (48 points within [106.515, 38.52, 159.33, 91.3275])
+shape drawn ff3a75bf 0.75 Round Round closed 159.33,64.9275 159.105,61.4775 (48 points within [106.515, 38.52, 159.33, 91.3275])
+shape filled fffed2cd closed 229.68,21.4275 192.33,21.4275 (28 points within [189.33, 21.4275, 232.68, 45.4275])
+shape drawn ffb4514c 1.5 Round Round open 189.33,45.4275 232.68,45.4275
+shape filled fff8e1e0 closed 314.2425,5.6775 271.0425,5.6775 (28 points within [268.0425, 5.6775, 317.2425, 29.6775])
+shape drawn ffc6817f 1.5 Round Round open 268.0425,29.6775 317.2425,29.6775
+shape filled fff8e1e0 closed 316.68,37.1775 271.0425,37.1775 (28 points within [268.0425, 37.1775, 319.68, 61.1775])
+shape drawn ffc6817f 1.5 Round Round open 268.0425,61.1775 319.68,61.1775
+shape filled ffc8e8cd closed 235.0425,84.4275 192.33,84.4275 (28 points within [189.33, 84.4275, 238.0425, 108.4275])
+shape drawn ff2d8949 1.5 Round Round open 189.33,108.4275 238.0425,108.4275
+shape filled ffdbece0 closed 268.0425,68.6775 352.83,68.6775 352.83,92.6775 268.0425,92.6775
+shape drawn ff67a87c 0.75 Round Round closed 268.0425,68.6775 352.83,68.6775 352.83,92.6775 268.0425,92.6775
+shape filled ffdbece0 closed 309.7425,100.1775 275.5425,100.1775 (28 points within [268.0425, 100.1775, 317.2425, 124.1775])
+shape drawn ff67a87c 0.75 Round Round closed 309.7425,100.1775 275.5425,100.1775 (28 points within [268.0425, 100.1775, 317.2425, 124.1775])
+shape filled fff4d9bb closed 76.515,23.7525 68.79,19.665 (28 points within [6.2625, 1.3725, 76.515, 46.125])
+shape drawn ffa46400 0.75 Round Round closed 76.515,23.7525 68.79,19.665 (28 points within [6.2625, 1.3725, 76.515, 46.125])
+shape filled ffe5d6f9 closed 70.41,75.1275 73.47,74.115 (120 points within [1.3725, 54.2025, 75.27, 96.0525])
+shape drawn ff865eb1 0.75 Round Round closed 70.41,75.1275 73.47,74.115 (120 points within [1.3725, 54.2025, 75.27, 96.0525])
+shape filled ffb8e9e8 closed 23.04,103.5525 70.14,103.5525 76.515,116.3025 70.14,129.0525 23.04,129.0525 16.665,116.3025
+shape drawn ff008b8c 0.75 Round Round closed 23.04,103.5525 70.14,103.5525 76.515,116.3025 70.14,129.0525 23.04,129.0525 16.665,116.3025
+text 115.26281,68.2875 x0.75 ff181b1f [0 13 600 "Harbour"]
+text 198.33,36.7875 x0.75 ff1a1c1f [0 13 400 "Boats"]
+text 277.0425,21.0375 x0.75 ff1a1c1f [0 13 400 "Ferries"]
+text 277.04623,52.5375 x0.75 ff1a1c1f [0 13 400 "Fishing"]
+text 198.33376,99.7875 x0.75 ff1a1c1f [0 13 400 "People"]
+text 277.04623,84.0375 x0.75 ff1a1c1f [0 13 400 "Harbour master"]
+text 277.0425,115.5375 x0.75 ff1a1c1f [0 13 400 "Sailors"]
+text 28.47375,27.1125 x0.75 ff1a1c1f [0 13 400 "Storm"]
+text 20.531248,78.4875 x0.75 ff1a1c1f [0 13 400 "Weather"]
+text 33.915,119.6625 x0.75 ff1a1c1f [0 13 400 "Tides"]

@@ -1,0 +1,27 @@
+button “Menu”  14,38 44x44
+button “Filter”  302,38 44x44
+text “Juniper”  145.7,48.3 68.7x23.7
+    145.7,48.3 68.7x23.7 Juniper
+text “Working, Harbour walk · studio”  0,92 360x89
+    104,92 102x36.7 Working
+    89,131.7 248.7x35.3 Harbour walk · studio
+tab “Work 2”, not chosen  16,181.7 116x46.3
+    33.3,189.7 81.7x30.3 Work 2
+tab “Asks 1”, chosen  132,181.7 114x46.3
+    149.3,189.7 79.7x30.3 Asks 1
+tab “Timeline”, not chosen  246,181.7 98x46.3
+    263.3,189.7 102.3x30.3 Timeline
+heading “Open, OPEN, 1”  22,245 92x35.3
+    22,245 76.3x35.3 OPEN
+    104.3,245 9.7x32 1
+button “Is a wider sign all right for the east entrance?, 3h”  16,288.3 328x144.3
+    30,301.3 300x79 in 2 lines Is a wider sign all right for the east entrance?
+    278.7,385.3 28.3x35.3 3h
+heading “Closed, CLOSED”  22,460.7 110.7x35.3
+    22,460.7 110.7x35.3 CLOSED
+button “Which path should we recommend?, The upper path, You answered · Tue 5:06 PM”  16,504 328x248.7
+    31,518 298x79 in 2 lines Which path should we recommend?
+    142,615 174x37.3 The upper path
+    47,671.3 258x69.3 in 2 lines You answered · Tue 5:06 PM
+button “Print the handout in color?, Dismissed · Mon 9:06 AM”  16,762.7 328x57.3
+    31,776.7 298x79 in 2 lines Print the handout in color?

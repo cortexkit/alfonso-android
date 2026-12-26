@@ -1,0 +1,3 @@
+button “Close”  302,40 44x44
+heading “Not there anymore.”  89,487.7 182.3x28.7
+    89,487.7 182.3x28.7 Not there anymore.

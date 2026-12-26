@@ -1,0 +1,22 @@
+button “Back”  14,30 44x44
+heading “studio”  136,42 48x19.7
+    136,42 48x19.7 studio
+text “Connected, 2 Fonsos: Moss and Tally”  16,84 288x63
+    52,96 77.3x21 Connected
+    52,117 146x18 2 Fonsos: Moss and Tally
+text “studio hasn’t confirmed this app yet”  32,173 256x42
+    32,173 256x42 in 2 lines studio hasn’t confirmed this app yet
+text “Some approvals only count from a confirmed Alfonso app, such as running a command outside its sandbox. Run this on studio, then scan the code it shows:”  32,221 256x100
+    32,221 256x100 in 5 lines Some approvals only count from a confirmed Alfonso app, such as running a command outside its sandbox. Run this on studio, then scan the code it shows:
+text “ck callosum pair --qr --attest 3f9c7b20a1d24e5f8a6b0c1d2e3fa1d2”  32,331 256x77
+    32,331 236x57 in 3 lines ck callosum pair --qr --attest 3f9c7b20a1d24e5f8a6b0c1d2e3fa1d2
+button “Scan the code”  32,415 141.7x34
+    71,424 89.7x16.3 Scan the code
+button “Copy”  181.7,415 84.3x34
+    220.7,424 32.3x16.3 Copy
+heading “Programs, PROGRAMS”  22,498 80.3x18
+    22,498 80.3x18 PROGRAMS
+button “Claude Code”  16,524 288x50
+    66,538.7 91x21 Claude Code
+button “OpenCode 2”  16,574 288x18
+    66,588.7 88x21 OpenCode 2

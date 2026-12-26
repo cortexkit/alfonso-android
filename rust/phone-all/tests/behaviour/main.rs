@@ -1,0 +1,40 @@
+//! The list as a whole, and each feature in the toy world of `phone-feature`: one file for each.
+//! `by_hand` and `answers` have what several of them need.
+
+mod answers;
+mod artifacts;
+mod automations;
+mod budgets;
+mod by_hand;
+mod catalog;
+mod connections;
+mod context;
+mod folders;
+mod hiring;
+mod history;
+mod journey;
+mod list;
+mod makeup;
+mod makeup_preview;
+mod members;
+mod notices;
+mod panel;
+mod profile;
+mod programs;
+mod project;
+mod quotas;
+mod reach;
+#[path = "../../../phone-signed/tests/computer/mod.rs"]
+mod records;
+mod recovery;
+#[allow(dead_code, reason = "only its vaults and its passkeys are needed here")]
+#[path = "../../../phone-recovery/tests/behaviour/support.rs"]
+mod recovery_vaults;
+mod run;
+mod secrets;
+mod setup;
+mod shells;
+mod signins;
+mod small;
+mod threads;
+mod verify;

@@ -1,0 +1,168 @@
+//! What the computer does with the messages that an app sends: it takes each once, holds it back until the run takes it, and
+//! can refuse it or give it up.
+
+use std::collections::{BTreeSet, VecDeque};
+
+use serde_json::{Map, Value, json};
+
+use super::computer::Chat;
+
+/// A message that the computer has taken and that isn't in the chat.
+#[derive(Clone)]
+pub struct Queued {
+    pub id: String,
+    pub text: String,
+    pub parts: Vec<Value>,
+    /// `queued`, `unsent` or `unknown`.
+    pub state: &'static str,
+    /// The how manieth it was to come.
+    pub order: usize,
+    /// What its entry says beside that, or instead of it.
+    pub more: Map<String, Value>,
+}
+
+/// What became of a message that an app has sent.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Took {
+    /// It's in the list of waiting ones, or in the chat.
+    It,
+    /// It was refused, and nothing of it is remembered.
+    Refused,
+    /// Somebody has taken it back before it came.
+    TakenBack,
+}
+
+/// What one chat has got from apps.
+#[derive(Clone, Default)]
+pub struct Sends {
+    pub waiting: Vec<Queued>,
+    /// Every id that was ever taken. A repeat changes nothing.
+    pub seen: BTreeSet<String>,
+    /// The next one is refused.
+    pub refuses_next: bool,
+    /// What somebody has taken back. Nothing comes under these ids any more.
+    pub taken_back: BTreeSet<String>,
+    /// The answers to the next wishes for a message that waits. Without one, it's given back.
+    pub to_wishes: VecDeque<ToAWish>,
+}
+
+impl Chat {
+    /// An app sends a message. A repeat changes nothing.
+    pub fn takes(&mut self, params: &Value) -> Took {
+        let text = |name: &str| params[name].as_str().expect("a text").to_owned();
+        let id = text("clientMessageId");
+        if self.sends.taken_back.contains(&id) {
+            return Took::TakenBack;
+        }
+        if self.sends.seen.contains(&id) {
+            return Took::It;
+        }
+        if std::mem::take(&mut self.sends.refuses_next) {
+            return Took::Refused;
+        }
+        self.sends.seen.insert(id.clone());
+        self.sends.waiting.push(Queued {
+            order: self.sends.seen.len(),
+            id,
+            text: text("text"),
+            parts: params["parts"].as_array().cloned().unwrap_or_default(),
+            state: "queued",
+            more: Map::new(),
+        });
+        Took::It
+    }
+
+    /// The run takes the first message that waits. While the Fonso works, that's between two of its steps.
+    pub fn takes_the_next(&mut self) -> Option<String> {
+        let place = (self.sends.waiting.iter()).position(|its| its.state == "queued")?;
+        self.store_step();
+        let message = self.sends.waiting.remove(place);
+        let id = self.person(&message.text);
+        let stored = self.messages.last_mut().expect("it was just stored");
+        stored["clientMessageId"] = message.id.into();
+        Some(id)
+    }
+
+    /// The first message that waits has ended without reaching the Fonso.
+    pub fn gives_up(&mut self) -> bool {
+        let mut waiting = self.sends.waiting.iter_mut();
+        let Some(message) = waiting.find(|its| its.state == "queued") else {
+            return false;
+        };
+        message.state = "unsent";
+        true
+    }
+
+    /// The first message that waits ends like this. The members of its entry are those of a recorded one.
+    pub fn gives_up_because(&mut self, more: Value) -> bool {
+        let mut waiting = self.sends.waiting.iter_mut();
+        let Some(message) = waiting.find(|its| its.state == "queued") else {
+            return false;
+        };
+        let Value::Object(more) = more else {
+            panic!("the members of an entry");
+        };
+        (message.state, message.more) = ("unsent", more);
+        true
+    }
+
+    /// The person has taken this one back, on whichever device.
+    pub fn settles(&mut self, id: &str) {
+        self.sends.waiting.retain(|its| its.id != id);
+        self.sends.taken_back.insert(id.to_owned());
+    }
+
+    /// Nobody can say of the first message that waits whether it arrived.
+    pub fn loses_sight(&mut self) -> bool {
+        let mut waiting = self.sends.waiting.iter_mut();
+        let Some(message) = waiting.find(|its| its.state == "queued") else {
+            return false;
+        };
+        message.state = "unknown";
+        true
+    }
+}
+
+/// What the computer answers when somebody wants a message back that waits.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ToAWish {
+    /// It lets go of it, but its answer is that it doesn't know. The list says it.
+    GoneUnsaid,
+    /// It stays, for this reason.
+    Stays(&'static str),
+}
+
+impl Chat {
+    /// Takes back what waits, what was refused, or what nobody knows about. What has arrived stays.
+    pub(super) fn take_back(&mut self, params: &Value) -> Value {
+        let ids = params["ids"].as_array().expect("the messages").iter();
+        let (mut gone, mut stays) = (Vec::new(), Map::new());
+        for id in ids.map(|id| id.as_str().expect("an id")) {
+            let has_arrived = self
+                .messages
+                .iter()
+                .any(|message| message["clientMessageId"] == id);
+            let mut waiting = self.sends.waiting.iter();
+            let waits = waiting.any(|its| its.id == id && its.state == "queued");
+            let next = if waits && self.gives_back {
+                self.sends.to_wishes.pop_front()
+            } else if waits {
+                Some(ToAWish::Stays("unsupported"))
+            } else {
+                has_arrived.then_some(ToAWish::Stays("delivered"))
+            };
+            match next {
+                Some(ToAWish::Stays(why)) => {
+                    stays.insert(id.into(), why.into());
+                    continue;
+                }
+                Some(ToAWish::GoneUnsaid) => {
+                    stays.insert(id.into(), "unknown".into());
+                }
+                None => gone.push(id.to_owned()),
+            }
+            self.settles(id);
+        }
+        json!({"gone": gone, "stays": stays})
+    }
+}

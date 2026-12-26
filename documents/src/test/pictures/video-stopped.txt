@@ -1,0 +1,7 @@
+button “Close”  15,49 48x48
+button “Save”  241,49 48x48
+button “Share”  296,49 48x48
+text “The video stopped loading.”  84.3,371.7 191.7x23
+    84.3,371.7 191.7x23 The video stopped loading.
+button “Try again”  137.7,415.7 85x34
+    150.7,424.7 59x16.3 Try again

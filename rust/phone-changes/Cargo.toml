@@ -1,0 +1,25 @@
+[package]
+name = "phone-changes"
+description = "Taps, owed small things and one queue for each computer, without connection, clock, thread or file"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+# For what an answer to a hire means, and whether its key can be used again.
+phone-hiring = { path = "../phone-hiring" }
+phone-wire = { path = "../phone-wire" }
+serde.workspace = true
+serde_json = { workspace = true, features = ["raw_value"] }
+
+# In the random world the hires come from the real form.
+[dev-dependencies]
+phone-views = { path = "../phone-views" }
+
+[lints]
+workspace = true
+
+# One test program for all behaviour, so that a change in the library links once and not once per topic.
+[[test]]
+name = "behaviour"
+path = "tests/behaviour/main.rs"

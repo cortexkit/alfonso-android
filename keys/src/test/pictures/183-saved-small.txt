@@ -1,0 +1,15 @@
+heading “Credential Vault, studio”  16,32.7 242x39
+    64,32.7 115.7x21 Credential Vault
+    83,53.7 36x18 studio
+button “Close”  260,30 44x44
+text “Make a recovery passkey file”  22,98 247.7x25
+    22,98 247.7x25 Make a recovery passkey file
+text “cortexkit-recovery-3f9ca1d2-8e07b51c.ckrec, Saved. Keep it with your important files.”  16,135 288x102
+    66,147 222x42 in 2 lines Saved. Keep it with your important files.
+    66,189 222x36 in 2 lines cortexkit-recovery-3f9ca1d2-8e07b51c.ckrec
+text “To open it you need this file and the passkey “CortexKit recovery 3f9ca1d2” in your password manager.”  24,249 272x54
+    24,249 272x54 in 3 lines To open it you need this file and the passkey “CortexKit recovery 3f9ca1d2” in your password manager.
+text “The file holds your recovery key, not your vault. If you lose every computer, you’ll also need a vault backup.”  24,317 272x54
+    24,317 272x54 in 3 lines The file holds your recovery key, not your vault. If you lose every computer, you’ll also need a vault backup.
+button “Done”  16,524 288x52
+    141.7,539.7 37x21 Done

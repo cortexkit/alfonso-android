@@ -1,0 +1,6 @@
+heading “Your account, mila@example.com”  16,40.7 282x39
+    16,40.7 95.3x21 Your account
+    16,61.7 113.7x18 mila@example.com
+button “Close”  300,38 44x44
+heading “This request is no longer waiting. Nothing to do here.”  24,208 312x56.7
+    24,208 312x56.7 in 2 lines This request is no longer waiting. Nothing to do here.

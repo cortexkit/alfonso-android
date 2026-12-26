@@ -1,0 +1,7 @@
+button “Juniper”  24,746 44x44
+text “Microphone access is off for Alfonso. You can turn it on in Settings.”, is said when it changes  92,682 228x60
+    92,682 228x60 in 3 lines Microphone access is off for Alfonso. You can turn it on in Settings.
+button “OK”  208,756 38.3x20
+    218,756 18.3x20 OK
+button “Settings”  251.3,749 78.7x34
+    264.3,758 52.7x16.3 Settings

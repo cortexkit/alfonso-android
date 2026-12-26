@@ -1,0 +1,9 @@
+# Everything between Rust and Kotlin is generated, and two branches that both change a type always differ in it. Git takes the lines of
+# both then and stops for no conflict. What comes out is nothing to build: scripts/mirror.sh writes all of it anew after a merge, and
+# scripts/check.sh fails when somebody has forgotten that.
+bridge/src/generated/** merge=union linguist-generated
+bridge/src/generatedTest/** merge=union linguist-generated
+rust/phone-bytes/src/generated/** merge=union linguist-generated
+rust/phone-flat/src/generated/** merge=union linguist-generated
+rust/phone-flat/bridge.fbs merge=union linguist-generated
+rust/phone-flat/written.sha256 merge=union linguist-generated

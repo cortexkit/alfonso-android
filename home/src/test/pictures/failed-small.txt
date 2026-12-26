@@ -1,0 +1,23 @@
+button “Menu”  14,30 44x44
+button “Filter”  262,30 44x44
+text “Juniper”  132.3,42.7 55x19
+    132.3,42.7 55x19 Juniper
+text “The map is drawn. I’m checking the walking times now.”  132,105 156x130
+    132,105 156x130 in 5 lines The map is drawn. I’m checking the walking times now.
+text “Stopped by an error · 5h”  116,248 170.7x28.3
+    134,257 152.7x19.3 Stopped by an error · 5h
+heading “NEEDS YOU, 1”  22,296.3 90.3x18
+    22,296.3 79.3x18 NEEDS YOU
+    107.3,296.3 5x16 1
+button “What should the first page of the handout show?, 12m”  16,322.3 288x94.3
+    30,335.3 260x46.3 in 2 lines What should the first page of the handout show?
+    244,386.7 23x18 12m
+tab “Board 1, Board”, chosen  16,440.7 144x44
+    63.7,454.7 37.7x16.3 Board
+tab “Artifacts”, not chosen  160,440.7 144x44
+    204.3,454.7 55.3x16.3 Artifacts
+button “Signs at the east entrance, 2h, The Arabic line needs a wider sign. I asked the printer for a price.”, 1 open, folded  16,494.7 288x114
+    32,508.7 188.3x21 Signs at the east entrance
+    254,510.3 14x18 2h
+    32,554.7 256x40 in 2 lines The Arabic line needs a wider sign. I asked the printer for a price.
+text “Juniper”, Stopped by an error · 5h · 1 waiting for you  0,504 320x80

@@ -1,0 +1,7 @@
+sheet “Model”  0,64 360x756
+button “Close”  302,96 44x44
+heading “Model”  151,105.7 58x24.3
+    151,105.7 58x24.3 Model
+one of several “Claude Opus 5.6, Anthropic · Claude subscription”, chosen  16,150 328x130.3
+    64,162 206x37 Claude Opus 5.6
+    64,199 264x69.3 in 2 lines Anthropic · Claude subscription

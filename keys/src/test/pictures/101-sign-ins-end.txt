@@ -1,0 +1,33 @@
+button “Back”  14,38 44x44
+heading “Sign-ins & keys”  120,50 119.7x19.7
+    120,50 119.7x19.7 Sign-ins & keys
+heading “AI models, AI MODELS”  22,88 77.7x3
+    22,73 77.7x18 AI MODELS
+button “Claude, home-pc, studio · mila@example.com, Max 20x”, Works  16,99 328x81
+    82,111 50x21 Claude
+    82,132 155.7x36 in 2 lines home-pc, studio · mila@example.com
+    249.7,130 53.3x19 Max 20x
+button “ChatGPT, studio · mila@example.com, Needs a new sign-in · Sign in again on studio”  16,180 328x99
+    82,192 64.7x21 ChatGPT
+    82,213 159.7x18 studio · mila@example.com
+    82,231 221x36 in 2 lines Needs a new sign-in · Sign in again on studio
+button “Google Gemini, home-pc, studio · API key · added Dec 11”, Works  16,279 328x81
+    82,291 106.3x21 Google Gemini
+    82,312 221x36 in 2 lines home-pc, studio · API key · added Dec 11
+button “Cerebras, home-pc · API key · added Nov 3, Signed out”  16,360 328x81
+    82,372 65.3x21 Cerebras
+    82,393 186.7x18 home-pc · API key · added Nov 3
+    82,411 62x18 Signed out
+heading “Search, SEARCH”  22,469 56x18
+    22,469 56x18 SEARCH
+button “Exa, home-pc, studio · API key · added Dec 11”, Works  16,495 328x81
+    82,507 25.7x21 Exa
+    82,528 221x36 in 2 lines home-pc, studio · API key · added Dec 11
+heading “Communication, COMMUNICATION”  22,604 124.7x18
+    22,604 124.7x18 COMMUNICATION
+button “Mail for Mila, home-pc · mila@example.com”, Works  16,630 328x63
+    82,642 91.3x21 Mail for Mila
+    82,663 174x18 home-pc · mila@example.com
+button “Connections, The services your Fonsos can use”  16,705 328x63
+    32,717 90.3x21 Connections
+    32,738 195.7x18 The services your Fonsos can use

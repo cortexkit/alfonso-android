@@ -1,0 +1,14 @@
+{
+ "boards": [
+  {
+   "agentId": "agent_fdd86ff78ebb2dc4",
+   "version": "bv2-a995516a450572fe6150f917dd0925a2"
+  }
+ ],
+ "cursor": {
+  "incarnation": "6de8c56e100d0272d2538c831de29f2e",
+  "scope": "ec6d347a1b5150242c5f8b80b4913ac272026195cab82585f3ae7110e556e2a3",
+  "seq": "@count"
+ },
+ "kind": "changes"
+}

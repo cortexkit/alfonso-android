@@ -1,0 +1,21 @@
+sheet “Check the page size”  0,64 360x756
+button “Close”  18,92 44x44
+heading “Check the page size”  77,101.3 171.7x25
+    77,101.3 171.7x25 Check the page size
+text “2:05 PM · Running · 1 m 00 s”  22,146 165.7x18
+    22,146 165.7x18 2:05 PM · Running · 1 m 00 s
+text “pdfinfo -box handout.pdf”  16,189 328x41
+text “In ~/harbour-walk”  24,242 103.3x18
+    24,242 103.3x18 In ~/harbour-walk
+heading “Output, OUTPUT”  22,290 56x18
+    22,290 56x18 OUTPUT
+text “What’s on its screen now”  193.7,290 144.3x18
+    193.7,290 144.3x18 What’s on its screen now
+text “Page size: 595 x 842 pts (A4)”  16,316 328x30
+text “Error: expected 420 x 595”  16,346 328x30
+button “Copy”  259.7,395 84.3x34
+    298.7,404 32.3x16.3 Copy
+button “Previous call”  16,740 44x44
+text “12 of 14”  70,753 220x18
+    70,753 220x18 12 of 14
+button “Next call”  300,740 44x44

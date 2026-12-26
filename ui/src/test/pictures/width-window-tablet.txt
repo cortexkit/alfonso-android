@@ -1,0 +1,11 @@
+button “Back”  14,30 44x44
+heading “studio”  576,42 48x19.7
+    576,42 48x19.7 studio
+heading “Fonsos, FONSOS”  322,100 57.7x18
+    322,100 57.7x18 FONSOS
+button “Moss”  316,126 568x50
+    332,140.7 39.7x21 Moss
+button “Tally”  316,176 568x50
+    332,190.7 34.3x21 Tally
+button “Save”  316,708 568x52
+    582.3,723.7 35.3x21 Save

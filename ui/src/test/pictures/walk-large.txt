@@ -1,0 +1,36 @@
+sheet “Check the page size”  0,64 360x756
+button “Close”  18,92 44x44
+heading “Check the page size”  77,99 202.3x30
+    77,99 202.3x30 Check the page size
+text “14:06 · Running · 12 s”  22,146 238x34.7
+    22,146 238x34.7 14:06 · Running · 12 s
+heading “Card, CARD”  22,212.7 77x35.3
+    22,212.7 77x35.3 CARD
+text “9 lines”  264.7,212.7 73.3x35.3
+    264.7,212.7 73.3x35.3 9 lines
+text “Line 0”  30,262 88x37.3
+    30,262 88x37.3 Line 0
+text “Line 1”  30,311.3 88x37.3
+    30,311.3 88x37.3 Line 1
+text “Line 2”  30,360.7 88x37.3
+    30,360.7 88x37.3 Line 2
+heading “Code, CODE”  22,432 77.3x35.3
+    22,432 77.3x35.3 CODE
+text “9 lines”  264.7,432 73.3x35.3
+    264.7,432 73.3x35.3 9 lines
+text “Line 0”  30,481.3 88x37.3
+    30,481.3 88x37.3 Line 0
+text “Line 1”  30,530.7 88x37.3
+    30,530.7 88x37.3 Line 1
+text “Line 2”  30,580 88x37.3
+    30,580 88x37.3 Line 2
+heading “Plain, PLAIN”  22,651.3 83.3x35.3
+    22,651.3 83.3x35.3 PLAIN
+text “9 lines”  264.7,651.3 73.3x35.3
+    264.7,651.3 73.3x35.3 9 lines
+text “Line 0”  30,700.7 88x27.3
+    30,700.7 88x37.3 Line 0
+button “The one before”  16,740 44x44
+text “12 of 12”  70,744.7 220x34.7
+    70,744.7 220x34.7 12 of 12
+button “The next one”, 12 of 12, can't be pressed  300,740 44x44

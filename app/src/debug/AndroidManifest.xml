@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- For scripts/hang-test.py. Only the shell of adb has this permission, and no app can get it. -->
+        <receiver
+            android:name=".PlantReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+        <!-- An icon of its own on the home screen, so that anybody with the debug app can try the parts that have no page yet. -->
+        <activity
+            android:name="io.cortexkit.alfonso.TryPage"
+            android:exported="true"
+            android:label="@string/try_page">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- The same for web pages: a normal one, a hostile one, and some that break. -->
+        <activity
+            android:name="io.cortexkit.alfonso.TryWebPages"
+            android:exported="true"
+            android:label="@string/try_web_pages">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

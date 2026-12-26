@@ -1,0 +1,28 @@
+button “Back”  14,30 44x44
+heading “Flows”  137.7,42 44.7x19.7
+    137.7,42 44.7x19.7 Flows
+tab “Flows”, chosen  16,86 144x44
+    69.7,100 37x16.3 Flows
+tab “Templates”, not chosen  160,86 144x44
+    198.7,100 67x16.3 Templates
+field “Search flows, ”  16,132 162.7x48
+    16,132 113.3x21 
+    60,144.7 91.3x23 Search flows
+DropdownList “All flows”  186.7,134 117.3x44
+    220.7,148 54.3x16.3 All flows
+button “Tidy this Fonso’s board, Keeps each board’s forgotten work and dates in order., Alfonso persona, 7 Fonsos”  16,190 288x125
+    61,203 204x21 Tidy this Fonso’s board
+    30,230 260x40 in 2 lines Keeps each board’s forgotten work and dates in order.
+    39,281 97.7x18 Alfonso persona
+    153.7,281 50.7x18 7 Fonsos
+button “Reminders, Each wakes one Fonso once, at a time it chose., Template, 12”  16,325 288x125
+    61,338 204x21 Reminders
+    30,365 260x40 in 2 lines Each wakes one Fonso once, at a time it chose.
+    39,416 56.3x18 Template
+    112.3,417 11.7x16 12
+button “GitHub watches, Each wakes one Fonso when a pull request, an issue or a run changes., Template, 5, 1 failed”  16,460 288x125
+    61,473 204x21 GitHub watches
+    30,500 260x40 in 2 lines Each wakes one Fonso when a pull request, an issue or a run changes.
+    39,551 56.3x18 Template
+    112.3,552 7x16 5
+    136.3,551 42x18 1 failed

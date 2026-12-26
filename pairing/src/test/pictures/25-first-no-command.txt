@@ -1,0 +1,6 @@
+heading “Confirm on another computer”  22,68 316x60
+    22,68 316x60 in 2 lines Confirm on another computer
+text “First, on a computer you’re at, open Computers and choose Add a phone or app on home-pc’s card. When it says Ready, tap Continue and compare the codes.”  22,142 316x92
+    22,142 316x92 in 4 lines First, on a computer you’re at, open Computers and choose Add a phone or app on home-pc’s card. When it says Ready, tap Continue and compare the codes.
+button “Continue”  16,250 328x52
+    147.7,265.7 64.7x21 Continue

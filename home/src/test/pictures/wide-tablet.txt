@@ -1,0 +1,30 @@
+button “Menu”  14,30 44x44
+button “Filter”  1142,30 44x44
+text “Juniper”  572.3,42.7 55x19
+    572.3,42.7 55x19 Juniper
+text “The map is drawn. I’m checking the walking times now.”  432,105 436x52
+    432,105 436x52 in 2 lines The map is drawn. I’m checking the walking times now.
+text “Working”  416,170 71x28.3
+    434,179 53x19.3 Working
+tab “Board 2, Board”, chosen  316,214.3 284x44
+    433,228.3 37.7x16.3 Board
+tab “Artifacts”, not chosen  600,214.3 284x44
+    714.3,228.3 55.3x16.3 Artifacts
+button “Handout for the harbour walk, 4m, The map is drawn.”, 3 open, unfolded  316,268.3 568x55
+    332,282.3 211x21 Handout for the harbour walk
+    829.3,284 18.7x18 4m
+    332,303.3 114.3x20 The map is drawn.
+button “2 finished”, folded  326,333.3 548x28
+    354,334.3 60.3x20 2 finished
+text “Check the walking times against the tide table”, In progress  326,371.3 548x21
+    354,372.3 284.3x20 Check the walking times against the tide table
+button “Choose what the first page shows, Your answer · 12m”, Waits for you  326,402.3 548x51.3
+    354,403.3 210.7x20 Choose what the first page shows
+    363,431.3 113.3x19.3 Your answer · 12m
+text “Send the handout to the printer”, Not started  326,463.7 548x21
+    354,464.7 191.7x20 Send the handout to the printer
+button “Signs at the east entrance, 2h, The Arabic line needs a wider sign. I asked the printer for a price.”, 1 open, folded  316,510.7 568x94
+    332,524.7 188.3x21 Signs at the east entrance
+    834,526.3 14x18 2h
+    332,570.7 398x20 The Arabic line needs a wider sign. I asked the printer for a price.
+text “Juniper”, Working  390,704 420x80

@@ -1,0 +1,11 @@
+sheet “Your notes · 1:20 PM”  0,64 360x756
+button “Close”  16,92 73.7x44
+    34,104 37.7x20 Close
+heading “Your notes · 1:20 PM”  102.7,101.3 179x25
+    102.7,101.3 179x25 Your notes · 1:20 PM
+one of several “As it was”, not chosen  16,159 81.7x34
+    29,166.3 55.7x19.3 As it was
+one of several “Changes since”, chosen  104.7,159 117.7x34
+    117.7,166.3 91.7x19.3 Changes since
+text “Nothing changed since this version.”  32,248 296x20
+    32,248 296x20 Nothing changed since this version.

@@ -1,0 +1,4 @@
+sheet “Send to”  0,507.3 360x312.7
+button “Cancel”  14,539.3 44x44
+heading “There’s nothing here that Alfonso can send.”  24,705.3 312x56.7
+    24,705.3 312x56.7 in 2 lines There’s nothing here that Alfonso can send.

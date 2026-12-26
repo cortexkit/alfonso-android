@@ -1,0 +1,18 @@
+sheet “Claude’s plan”  0,308 360x512
+heading “Claude’s plan”  22,334 112x25
+    22,334 112x25 Claude’s plan
+one of several “Pro, Anthropic, $20.00 a month”, not chosen  16,375 328x66
+    30,387 23.3x21 Pro
+    30,409 164.7x20 Anthropic, $20.00 a month
+one of several “Max 5x, Anthropic, $100.00 a month”, not chosen  16,450 328x66
+    30,462 48.7x21 Max 5x
+    30,484 172.7x20 Anthropic, $100.00 a month
+one of several “Max 20x, Anthropic, $200.00 a month”, chosen  16,525 328x66
+    30,537 57.3x21 Max 20x
+    30,559 172.7x20 Anthropic, $200.00 a month
+button “Set this plan”  16,600 328x52
+    135,615.7 90x21 Set this plan
+button “Let the vault find it”  16,662 328x52
+    113,677.7 134.3x21 Let the vault find it
+button “Cancel”  16,724 328x52
+    155.3,739.7 49.3x21 Cancel

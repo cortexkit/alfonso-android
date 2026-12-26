@@ -1,0 +1,12 @@
+text “Read the catalogue”, Done  32,14 296x21
+    62,14 138.7x21 Read the catalogue
+text “Check the workspace”, Running  32,47 296x21
+    62,47 154.3x21 Check the workspace
+text “Start the chat, The computer could not start a chat in this workspace.”, Failed  32,80 296x57
+    62,80 98.3x21 Start the chat
+    62,101 266x36 in 2 lines The computer could not start a chat in this workspace.
+text “Wait for studio, It isn’t connected, and Juniper can’t answer until it is.”, Waiting  32,149 296x57
+    62,149 106x21 Wait for studio
+    62,170 266x36 in 2 lines It isn’t connected, and Juniper can’t answer until it is.
+text “Tell Juniper”, Not started yet  32,218 296x21
+    62,218 84x21 Tell Juniper

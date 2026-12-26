@@ -1,0 +1,49 @@
+button “Back”  14,38 44x44
+heading “Look & Feel”  134.7,50 90.3x19.7
+    134.7,50 90.3x19.7 Look & Feel
+heading “Appearance, APPEARANCE”  22,108 93.3x18
+    22,108 93.3x18 APPEARANCE
+one of several “System”, chosen  16,134 328x50
+    64,148.7 54.3x21 System
+one of several “Light”, not chosen  16,184 328x50
+    64,198.7 36.3x21 Light
+one of several “Dark”, not chosen  16,234 328x50
+    64,248.7 33.7x21 Dark
+heading “App icon, APP ICON”  22,312 67.7x18
+    22,312 67.7x18 APP ICON
+one of several “Cream”, not chosen  32,352 74x95
+    50,423 38x18 Cream
+one of several “Sand”, not chosen  106,352 74x95
+    128.3,423 29.3x18 Sand
+one of several “Butter”, chosen  180,352 74x95
+    199,423 36x18 Butter
+one of several “Yellow”, not chosen  254,352 74x95
+    272.3,423 37.3x18 Yellow
+one of several “Peach”, not chosen  32,447 74x95
+    51,518 36x18 Peach
+one of several “Coral”, not chosen  106,447 74x95
+    128,518 30x18 Coral
+one of several “Pink”, not chosen  180,447 74x95
+    204.3,518 25.3x18 Pink
+one of several “Lilac”, not chosen  254,447 74x95
+    277.7,518 26.7x18 Lilac
+one of several “Sky”, not chosen  32,542 74x95
+    59,613 20.3x18 Sky
+one of several “Mint”, not chosen  106,542 74x95
+    130,613 26x18 Mint
+one of several “Lime”, not chosen  180,542 74x95
+    203,613 28.3x18 Lime
+one of several “Grey”, not chosen  254,542 74x95
+    278,613 26.3x18 Grey
+one of several “Sunrise”, not chosen  32,637 74x95
+    47.3,708 43.3x18 Sunrise
+one of several “Dawn”, not chosen  106,637 74x95
+    126.7,708 32.7x18 Dawn
+one of several “Lagoon”, not chosen  180,637 74x95
+    195.3,708 43.3x18 Lagoon
+one of several “Night”, not chosen  254,637 74x95
+    275.7,708 31x18 Night
+one of several “Black”, not chosen  32,732 74x88
+    53.3,803 31.3x18 Black
+one of several “Plum”, not chosen  106,732 74x88
+    128,803 30x18 Plum

@@ -1,0 +1,5 @@
+button “Juniper”  24,542 44x44
+text “Turning it into text…”, is said when it changes  92,544 129.7x40
+    115,544 106.7x40 in 2 lines Turning it into text…
+button “Cancel”  227.7,554 62.3x20
+    237.7,554 42.3x20 Cancel

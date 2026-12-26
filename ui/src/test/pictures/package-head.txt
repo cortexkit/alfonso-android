@@ -1,0 +1,42 @@
+button “Back”  14,38 44x44
+heading “Calendar”  145.7,50 68.7x19.7
+    145.7,50 68.7x19.7 Calendar
+text “Ability”  22,92 71x21
+    50,92 43x21 Ability
+text “Verified first-party version, CortexKit · Version 1.0.0”  22,115 159.3x18
+    42,115 139.3x18 CortexKit · Version 1.0.0
+heading “Calendar”  22,142 76.7x25
+    22,142 76.7x25 Calendar
+text “Reads your calendars and adds events to them, in the calendar app this computer has.”  22,171 316x46
+    22,171 316x46 in 2 lines Reads your calendars and adds events to them, in the calendar app this computer has.
+text “@cortexkit/ability-calendar”  22,222 198x19
+    22,222 198x19 @cortexkit/ability-calendar
+text “Verified first-party version, @cortexkit/persona-cto, Technical lead, CortexKit · 1.0.0”  22,253 316x58
+    54,253 104.7x21 Technical lead
+    74,274 92x18 CortexKit · 1.0.0
+    54,292 161.3x19 @cortexkit/persona-cto
+heading “Used by 6 Fonsos, USED BY 6 FONSOS”  22,339 133.7x18
+    22,339 133.7x18 USED BY 6 FONSOS
+button “Juniper”  16,372 95x34
+    50,379.3 48x19.3 Juniper
+button “Wren”  118,372 80x34
+    152,379.3 33x19.3 Wren
+button “Moss”  205,372 80x34
+    239,379.3 33x19.3 Moss
+button “Tally”  16,420 75x34
+    50,427.3 28x19.3 Tally
+button “agent_7f1c, Moss”  98,413.7 120.3x46.3
+    132,417.7 33x19.3 Moss
+    132,437 73.3x19 agent_7f1c
+button “Show all 44”  225.3,420 97.7x34
+    238.3,427.3 71.7x19.3 Show all 44
+text “Juniper”  16,473 95x34
+    50,480.3 48x19.3 Juniper
+text “Wren”  118,473 80x34
+    152,480.3 33x19.3 Wren
+text “Moss”  205,473 80x34
+    239,480.3 33x19.3 Moss
+text “Tally”  16,521 75x34
+    50,528.3 28x19.3 Tally
+button “Show all 44”  98,521 97.7x34
+    111,528.3 71.7x19.3 Show all 44

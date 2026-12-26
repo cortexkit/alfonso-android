@@ -1,0 +1,9 @@
+sheet “Persona”  0,64 320x576
+button “Close”  262,96 44x44
+heading “Persona”  128,108 63.7x19.7
+    128,108 63.7x19.7 Persona
+one of several “Sign writer”, not chosen  16,150 288x50
+    64,164.7 78.3x21 Sign writer
+one of several “SWE head, Built in.”, chosen  16,200 288x63
+    64,212 72.3x21 SWE head
+    64,233 42.7x18 Built in.

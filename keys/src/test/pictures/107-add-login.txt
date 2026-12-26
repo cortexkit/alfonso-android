@@ -1,0 +1,41 @@
+sheet “Add a secret”  0,64 360x756
+button “Cancel”  16,103.3 61x21
+    22,103.3 49x21 Cancel
+button “Save”  275,92 69x44
+    293,104 33x20 Save
+heading “Add a secret”  22,146 107.3x25
+    22,146 107.3x25 Add a secret
+one of several “API key”, not chosen  16,192 72x34
+    29,199.3 46x19.3 API key
+one of several “Site login”, chosen  95,192 84.7x34
+    108,199.3 58.7x19.3 Site login
+one of several “Password for sudo”, not chosen  186.7,192 142.3x34
+    199.7,199.3 116.3x19.3 Password for sudo
+field “Name, Fonsos ask for it by this name., town-login”  16,233 328x95
+    16,233 113.3x21 town-login
+    22,233 34.7x18 Name
+    22,310 177x18 Fonsos ask for it by this name.
+field “Site, https://town.example”  16,363 248.7x48
+    16,363 152.3x21 https://town.example
+button “Remove, https://town.example, Remove”  264.7,377 79.3x20
+    278.7,377 51.3x20 Remove
+field “Site, ”  16,423 248.7x48
+    16,423 113.3x21 
+button “Remove, Site, Remove”  264.7,437 79.3x20
+    278.7,437 51.3x20 Remove
+text “The login is used on these sites only.”  22,477 211.7x18
+    22,477 211.7x18 The login is used on these sites only.
+button “Add another site”  22,521 104.3x20
+    22,521 104.3x20 Add another site
+field “Username, ”  16,555 328x71
+    16,555 113.3x21 
+    22,555 59.7x18 Username
+button “Hide”  310,592 20x20
+field “Password, ”  16,638 328x71
+    16,638 113.3x21 
+    22,638 57.7x18 Password
+button “Show”  310,675 20x20
+field “One-time code link (optional), The link starts with otpauth://totp/. Only time-based codes work., ”  16,721 328x65
+    16,721 113.3x21 
+    22,721 170.3x18 One-time code link (optional)
+button “Show”  310,758 20x20

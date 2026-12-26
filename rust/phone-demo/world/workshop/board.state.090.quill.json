@@ -1,0 +1,112 @@
+{
+ "result": {
+  "agentId": "agent_d2dd339bc3b08a83",
+  "blocks": [
+   {
+    "blockId": "status.main",
+    "digest": {
+     "title": "Both harbours are done."
+    },
+    "kind": "status",
+    "lane": "status",
+    "props": {
+     "text": "Both harbours are done."
+    },
+    "rev": 2,
+    "updatedAtMs": 1806305400000
+   }
+  ],
+  "health": {
+   "kind": "health",
+   "props": {
+    "rung2Counters": {
+     "turnFinalQuestionsWithoutAsk": 1
+    },
+    "rung3Counters": {
+     "nudges": 0,
+     "staleChipShown": false
+    },
+    "statusTruncations": 0
+   }
+  },
+  "laneBlocks": [
+   {
+    "id": "ln_753b7ca55fa7ad34",
+    "items": [
+     {
+      "changed_at_ms": 1806301800000,
+      "content_changed_at_ms": 1806301800000,
+      "id": "it_943284686063282d",
+      "state": "done",
+      "text": "Measure the pier"
+     },
+     {
+      "changed_at_ms": 1806301800000,
+      "content_changed_at_ms": 1806301800000,
+      "id": "it_d3bb8cc6aa6aa498",
+      "state": "done",
+      "text": "Compare with last year"
+     },
+     {
+      "changed_at_ms": 1806301800000,
+      "content_changed_at_ms": 1806301800000,
+      "id": "it_af24d812687654ef",
+      "state": "done",
+      "text": "Correct the springs"
+     },
+     {
+      "changed_at_ms": 1806301800000,
+      "content_changed_at_ms": 1806301800000,
+      "id": "it_f393d445b362c8a5",
+      "state": "done",
+      "text": "Print the table"
+     }
+    ],
+    "status": "Done",
+    "title": "North harbour",
+    "updated_at_ms": 1806301800000
+   },
+   {
+    "id": "ln_0b5368a8251dd116",
+    "items": [
+     {
+      "changed_at_ms": 1806301800000,
+      "content_changed_at_ms": 1806301800000,
+      "id": "it_4088771513c864ef",
+      "state": "done",
+      "text": "Take the soundings"
+     },
+     {
+      "changed_at_ms": 1806301800000,
+      "content_changed_at_ms": 1806301800000,
+      "id": "it_a24bb3b60667fd23",
+      "state": "done",
+      "text": "Mark the sandbank"
+     },
+     {
+      "changed_at_ms": 1806301800000,
+      "content_changed_at_ms": 1806301800000,
+      "id": "it_1f1426f0b187ea87",
+      "state": "done",
+      "text": "Correct the neaps"
+     },
+     {
+      "changed_at_ms": 1806301800000,
+      "content_changed_at_ms": 1806301800000,
+      "id": "it_7656642055c49c37",
+      "state": "done",
+      "text": "Print the table"
+     }
+    ],
+    "status": "Done",
+    "title": "South harbour",
+    "updated_at_ms": 1806301800000
+   }
+  ],
+  "servedBlocks": 1,
+  "servedSeq": 4,
+  "totalBlocks": 1,
+  "version": "bv2-bd4ca7bffda137c43c0abf7cde5a6e9c",
+  "vocabulary": "board-wire-v1"
+ }
+}

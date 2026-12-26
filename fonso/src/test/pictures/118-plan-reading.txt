@@ -1,0 +1,7 @@
+sheet “Juniper’s next plan”  0,628 360x192
+heading “Juniper’s next plan”  22,654 160x25
+    22,654 160x25 Juniper’s next plan
+text “Reading…”  22,686 64x22
+    22,686 64x22 Reading…
+text “Reading…”  16,724 328x50
+    62,738.7 71x21 Reading…

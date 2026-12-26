@@ -1,0 +1,26 @@
+button “Back”  14,38 44x44
+heading “Gmail”  153,47.7 53.7x24.3
+    153,47.7 53.7x24.3 Gmail
+text “mila@harbour.example”  22,92 316x37.3
+    22,92 316x37.3 mila@harbour.example
+text “On studio”  22,129.3 316x37.3
+    22,129.3 316x37.3 On studio
+text “Ask me when a Fonso needs more access”  32,172.7 236x135
+    32,184.7 236x111 in 3 lines Ask me when a Fonso needs more access
+switch “Ask me when a Fonso needs more access”, on  281,226.3 46x27
+heading “What Fonsos may do, WHAT FONSOS MAY DO”  22,335.7 316x67.3
+    22,335.7 316x67.3 in 2 lines WHAT FONSOS MAY DO
+button “Read mail, Default, Allow”  16,411 328x95.7
+    32,423 124.7x37 Read mail
+    32,460 80x34.7 Default
+    240,441 64x35.3 Allow
+button “Write drafts, Allow”  16,506.7 328x61
+    32,518.7 147.7x37 Write drafts
+    240,519.3 64x35.3 Allow
+button “Send mail, Manage email rules in Permissions., Ask first”  16,567.7 328x165
+    32,579.7 124.7x37 Send mail
+    32,616.7 165x104 in 3 lines Manage email rules in Permissions.
+    209,632.3 95x35.3 Ask first
+button “Delete mail, Block”  16,732.7 328x61
+    32,744.7 141x37 Delete mail
+    239.7,745.3 64.3x35.3 Block

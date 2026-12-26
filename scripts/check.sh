@@ -1,0 +1,112 @@
+#!/usr/bin/env bash
+# Everything that has to be right before a commit lands on master: the layout of
+# the repository, the length of the files, the Rust workspace, and the finished app.
+#
+# scripts/check.sh          all of it
+# scripts/check.sh layout   only what needs no compiler and no network
+# scripts/check.sh rust     that, and the Rust workspace
+# scripts/check.sh app      that, and the app
+
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+part="${1:-all}"
+case "$part" in
+all | layout | rust | app) ;;
+*)
+  echo "scripts/check.sh knows layout, rust and app, not \"$part\"" >&2
+  exit 2
+  ;;
+esac
+
+scripts/check-cortexkit-layout.sh
+
+# The shared chat rules, the list that they stand on, and what the page of a tool shows with its samples are copies, and a change
+# belongs into the original (scripts/take-chat-rules.sh).
+for folder in rust/vendor/alfonso-chat rust/vendor/occipital-chat-list rust/vendor/occipital-call-view \
+  rust/phone-display/fixtures/occipital-call-view; do
+  (
+    cd "$folder"
+    shasum -a 256 --check --quiet SHA256SUMS
+    if ! diff <(cut -c67- SHA256SUMS) <(find . -type f ! -name SHA256SUMS ! -path './target/*' | LC_ALL=C sort); then
+      echo "$folder has files that aren't in the original" >&2
+      exit 1
+    fi
+  )
+done
+
+# The two demo apps ship the same world (scripts/take-demo-world.sh). The generator is checked at import and stays upstream.
+shasum -a 256 --check --quiet rust/phone-demo/alfonso.sha256
+(
+  cd rust/phone-demo/alfonso
+  sums="$(grep -v '  \.\./make-world\.py$' SHA256SUMS)"
+  shasum -a 256 --check --quiet <<< "$sums"
+  if ! diff <(cut -c67- <<< "$sums") <(find . -type f ! -path './SHA256SUMS' ! -path './README.md' | LC_ALL=C sort | cut -c3-); then
+    echo 'rust/phone-demo/alfonso has files that are not in the original' >&2
+    exit 1
+  fi
+)
+
+# A longer file rebuilds slowly and is read by nobody as a whole. Tests, recorded
+# samples and generated files may be longer.
+long="$(git ls-files -- '*.rs' '*.kt' '*.kts' '*.py' '*.sh' | grep -vE '(^|/)(tests?|androidTest|fixtures|generated|generatedTest)/' | while read -r file; do
+  lines="$(wc -l <"$file")"
+  if [ "$lines" -gt 5000 ]; then echo "  $file has $lines lines"; fi
+done)"
+if [ -n "$long" ]; then
+  printf 'files with more than 5,000 lines, split them by area:\n%s\n' "$long" >&2
+  exit 1
+fi
+
+# Also when somebody has changed the generated code by hand.
+# A file that isn't made any more has no sum, so the list of the files is compared, too.
+if ! shasum -a 256 --check --quiet rust/phone-flat/written.sha256 ||
+  ! diff <(cut -c67- rust/phone-flat/written.sha256) <(echo rust/phone-flat/bridge.fbs && find bridge/src/generated/java rust/phone-flat/src/generated -type f | LC_ALL=C sort); then
+  echo "the schema of the bridge and its generated code don't belong together: scripts/mirror.sh" >&2
+  exit 1
+fi
+
+# Two libraries of one app are built with one Rust.
+if ! diff <(grep channel rust/rust-toolchain.toml) <(grep channel diagram/rust/rust-toolchain.toml); then
+  echo "rust/ and diagram/rust/ name two versions of Rust" >&2
+  exit 1
+fi
+
+# The page with the licenses is made for the libraries in the lock files. A new library without a new page fails here, and
+# so does one whose license isn't allowed.
+scripts/licenses.py pins
+
+# The icon's files are made from the brand's drawings. A change by hand would be gone after the next time.
+scripts/make-icons.py --check
+
+# The programs that say whether a release is right, and the one that makes the icon.
+for test in test_build_release test_compare_builds test_licenses test_make_icons; do
+  python3 "scripts/tests/$test.py"
+done
+
+if [ "$part" = all ] || [ "$part" = rust ]; then
+  (
+    cd rust
+    cargo fmt --all --check
+    cargo clippy --locked --all-targets -- -D warnings
+    # The debug app and the tests of bridge/ have a library with other computers and more in it.
+    cargo clippy --locked --package phone-jni --all-targets --no-default-features --features test-world,test-hooks -- -D warnings
+    # All of them, so that one red test doesn't hide those behind it.
+    cargo test --locked --no-fail-fast
+  )
+  (
+    cd diagram/rust
+    cargo fmt --all --check
+    cargo clippy --locked --all-targets -- -D warnings
+    # All of them, so that one red test doesn't hide those behind it.
+    cargo test --locked --no-fail-fast
+  )
+  scripts/mirror.sh --check
+fi
+
+if [ "$part" = all ] || [ "$part" = app ]; then
+  source scripts/android-env.sh
+  # Shows that each check still works: the tests make small packages with one fault each, and the check has to name it.
+  python3 scripts/tests/android_checks.py
+  scripts/check-app.py
+fi

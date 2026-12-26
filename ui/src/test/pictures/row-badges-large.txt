@@ -1,0 +1,14 @@
+button “Back”  14,38 44x44
+heading “Accounts”  136,47.7 88x24.3
+    136,47.7 88x24.3 Accounts
+button “Harbour letters, Pro, 2 saved resets, On studio”  16,92 328x130.3
+    52,104 176.3x30.3 Harbour letters
+    61,137.3 40.7x35.3 Pro
+    52,175.7 106.7x34.7 On studio
+button “letters-and-posters@harbour.example, Pro, 2 saved resets”  16,222.3 328x126
+    32,234.3 271x60.7 in 2 lines letters-and-posters@harbour.example
+    41,298 40.7x35.3 Pro
+text “Juniper, At its limit, Uses the limit for every Fonso”  16,348.3 328x134.7
+    82,362.7 95.3x37 Juniper
+    194.3,363.3 120.7x35.3 At its limit
+    82,401.7 246x69.3 in 2 lines Uses the limit for every Fonso

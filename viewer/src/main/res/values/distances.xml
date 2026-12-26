@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Between two pages of a PDF. -->
+    <dimen name="viewer_pdf_gap">16dp</dimen>
+
+    <!-- On a video: play and pause in the middle, ten seconds back and on beside it. -->
+    <dimen name="viewer_play">68dp</dimen>
+    <dimen name="viewer_ten">52dp</dimen>
+    <dimen name="viewer_sign_gap">44dp</dimen>
+
+    <!-- The line of time below: how high the part is that a finger can take, and how far it is from the edges. -->
+    <dimen name="viewer_line_height">48dp</dimen>
+    <dimen name="viewer_line_margin">20dp</dimen>
+    <!-- The times stand close below the line and not below the whole height that a finger can take. -->
+    <dimen name="viewer_times_raised">12dp</dimen>
+</resources>

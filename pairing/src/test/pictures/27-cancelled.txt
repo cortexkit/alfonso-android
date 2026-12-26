@@ -1,0 +1,8 @@
+heading “Pairing stopped”  22,68 170.3x30
+    22,68 170.3x30 Pairing stopped
+text “The pairing was cancelled.”  22,112 189x23
+    22,112 189x23 The pairing was cancelled.
+button “Try again”  16,666 328x52
+    146.3,681.7 67.3x21 Try again
+button “Not now”  16,728 328x52
+    150.3,743.7 59.3x21 Not now

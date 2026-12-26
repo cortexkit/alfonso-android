@@ -1,0 +1,17 @@
+sheet “Allow this again?”  0,411 360x409
+heading “Allow this again?”  22,437 145x25
+    22,437 145x25 Allow this again?
+text “For: Juniper”  22,469 79.3x22
+    22,469 79.3x22 For: Juniper
+text “Send mail as Mila”  32,521 128.3x21
+    32,521 128.3x21 Send mail as Mila
+text “Account: mila@harbour.example”  32,542 202x20
+    32,542 202x20 Account: mila@harbour.example
+text “To: press@harbour.example”  32,562 174x20
+    32,562 174x20 To: press@harbour.example
+text “What you allowed before counts again, unless another “Don’t allow” covers it.”  22,608 316x40
+    22,608 316x40 in 2 lines What you allowed before counts again, unless another “Don’t allow” covers it.
+button “Allow again on home-pc”  16,662 328x52
+    93,677.7 174x21 Allow again on home-pc
+button “Cancel”  16,724 328x52
+    155.3,739.7 49.3x21 Cancel

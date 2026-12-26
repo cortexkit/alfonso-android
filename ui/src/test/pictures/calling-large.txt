@@ -1,0 +1,15 @@
+button “Back”  14,38 44x44
+heading “Juniper, Voice call · 3:41”  0,88 360x86.3
+    120.3,88 119.7x44.7 Juniper
+    85.7,134.7 189x39.7 Voice call · 3:41
+text “Juniper, I see the sign at the fork. The upper path is the one to the right.”  34,263 292x159
+    34,238 292x176 in 4 lines I see the sign at the fork. The upper path is the one to the right.
+text “Looking it up”, is said when it changes  101.7,422 156.7x42
+    101.7,422 156.7x36 Looking it up
+text “Muted”, is said when it changes  129.7,464 100.7x42
+    152.7,464 77.7x36 Muted
+button “Turn to the front camera”  236.7,616 32x32
+button “Unmute”, Muted  30.7,680 62x62
+switch “Speaker”, off  109.7,680 62x62
+switch “Camera”, off, under way  188.7,680 62x62
+button “End call”  267.7,680 62x62

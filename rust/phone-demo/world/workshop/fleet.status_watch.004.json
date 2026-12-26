@@ -1,0 +1,60 @@
+{
+ "agents": [
+  {
+   "activity": "busy",
+   "activityAtMs": 1806305400000,
+   "agentId": "agent_d2dd339bc3b08a83",
+   "board": {
+    "lanes": [
+     {
+      "active": 0,
+      "blocked": 0,
+      "done": 4,
+      "laneId": "ln_753b7ca5",
+      "onUser": 0,
+      "pending": 0,
+      "title": "North harbour"
+     },
+     {
+      "active": 1,
+      "blocked": 0,
+      "done": 1,
+      "laneId": "ln_0b5368a8",
+      "onUser": 0,
+      "pending": 2,
+      "title": "South harbour"
+     }
+    ],
+    "statusState": "focused",
+    "statusText": "Reading the soundings of the south harbour",
+    "truncated": false,
+    "updatedAtMs": 1806305400000
+   },
+   "latestActivityMs": 1806305400000,
+   "pendingAskCount": 0,
+   "project": {
+    "id": "pj-e6155642",
+    "roots": [
+     "/projects/tide-tables"
+    ]
+   },
+   "residence": {
+    "harness": "opencode",
+    "session": "ses_86fafab0770cd6e72289",
+    "state": "active"
+   },
+   "unreadNoticeCount": 0,
+   "waitingModulesKnown": false,
+   "work": {
+    "campaigns": 0,
+    "consults": 0,
+    "masons": 0,
+    "sidekicks": 0
+   }
+  }
+ ],
+ "cursor": "4650be15c1cba16a3989fedccd6d0d50:2",
+ "final": true,
+ "kind": "changes",
+ "unreadNoticeCount": 0
+}

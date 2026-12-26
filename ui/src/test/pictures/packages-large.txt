@@ -1,0 +1,18 @@
+button “Back”  14,38 44x44
+heading “Catalog”  144.3,47.7 71.3x24.3
+    144.3,47.7 71.3x24.3 Catalog
+button “Verified first-party version, Tidy the board, CortexKit, Keeps a Fonso’s board true: finds forgotten work., Flow · Used by 4 Fonsos, Update available”  16,92 328x324.7
+    64,105 181x37 Tidy the board
+    84,142 103.7x34.7 CortexKit
+    64,179.7 239x112 in 3 lines Keeps a Fonso’s board true: finds forgotten work.
+    64,295.7 239x69.3 in 2 lines Flow · Used by 4 Fonsos
+    64,369 186x34.7 Update available
+button “Tide tables, @samira-k, Looks up the tides of any harbour., Plugin · Not installed”  16,416.7 328x214
+    64,429.7 139x37 Tide tables
+    64,466.7 118.3x34.7 @samira-k
+    64,504.3 239x74.7 in 2 lines Looks up the tides of any harbour.
+    64,583 229.3x34.7 Plugin · Not installed
+button “@samira-k/something-with-a-long-name”  16,630.7 328x137
+    64,643.7 239x111 in 3 lines @samira-k/something-with-a-long-name
+text “Verified first-party version, @cortexkit/flow-board-tidy, Tidy the board, Will install, CortexKit · 5.0.0, Reminds this Fonso about overdue work.”  32,792.7 296x27.3
+    64,792.7 181x37 Tidy the board

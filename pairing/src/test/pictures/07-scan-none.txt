@@ -1,0 +1,8 @@
+heading “Add a computer”  22,68 172x30
+    22,68 172x30 Add a computer
+text “This phone has no camera. Paste the code instead.”  22,112 316x46
+    22,112 316x46 in 2 lines This phone has no camera. Paste the code instead.
+text “Alfonso uses the camera only to read the pairing code.”  24,174 312x36
+    24,174 312x36 in 2 lines Alfonso uses the camera only to read the pairing code.
+button “Paste the code instead”  16,224 328x52
+    97.7,239.7 164.7x21 Paste the code instead

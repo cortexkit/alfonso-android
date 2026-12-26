@@ -1,0 +1,29 @@
+heading “Juniper asks, home-pc”  16,40.7 282x39
+    64,40.7 93x21 Juniper asks
+    83,61.7 50.3x18 home-pc
+button “Close”  300,38 44x44
+text “Answer sent.”  16,92 328x50
+    66,106.7 94x21 Answer sent.
+text “What should the first page of the handout show?”  30,166 300x58
+text “12m”  307,229 23x18
+    307,229 23x18 12m
+heading “Context, CONTEXT”  22,287 65.3x18
+    22,287 65.3x18 CONTEXT
+text “The page has room for one picture. Most visitors look only at this page.”  32,327 296x40
+heading “Outcome, OUTCOME”  22,409 70.3x18
+    22,409 70.3x18 OUTCOME
+text “Answered”  32,449 71.7x21
+    32,449 71.7x21 Answered
+heading “Answer, ANSWER”  22,512 59.7x18
+    22,512 59.7x18 ANSWER
+text “The map with the upper path”  32,552 177.7x20
+    32,552 177.7x20 The map with the upper path
+heading “Clarification, CLARIFICATION”  22,614 108.3x18
+    22,614 108.3x18 CLARIFICATION
+text “Reached Juniper at 2:04 PM, You, Is there room for a second picture?”  71,640 273x81
+    309.3,649 21.7x18 You
+    84,669 247x23 Is there room for a second picture?
+    264.7,694 47.3x18 2:04 PM
+text “Juniper, Only if the text gets smaller. I’d keep one., 2:05 PM”  16,729 308.3x91
+    29,738 44.3x18 Juniper
+    29,806 46.7x18 2:05 PM

@@ -1,0 +1,7 @@
+sheet “This offer ended. Nothing was paired.”  0,536 360x284
+heading “This offer ended. Nothing was paired.”  22,562 316x50
+    22,562 316x50 in 2 lines This offer ended. Nothing was paired.
+text “studio offered “attic” (key 1a2b3c4d), but your account’s list doesn’t show that key, so it was left out.”  30,640 300x60
+    30,640 300x60 in 3 lines studio offered “attic” (key 1a2b3c4d), but your account’s list doesn’t show that key, so it was left out.
+button “Done”  16,724 328x52
+    161.7,739.7 37x21 Done

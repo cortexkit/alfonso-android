@@ -1,0 +1,31 @@
+button “Back”  14,30 44x44
+heading “What Juniper is made of”  68,42 187x19.7
+    68,42 187x19.7 What Juniper is made of
+text “SWE head persona”  22,80 276x20
+    22,80 276x20 SWE head persona
+tab “Flows”, not chosen  16,116 50.7x36
+    12.7,126 37x16.3 Flows
+tab “Skills”, not chosen  66.7,116 68.7x36
+    84,126 34.3x16.3 Skills
+tab “Workers”, not chosen  135.3,116 86.7x36
+    152.7,126 52.3x16.3 Workers
+tab “Plugins”, chosen  222,116 82x36
+    239.3,126 47.7x16.3 Plugins
+heading “Plugins, PLUGINS, 2 of 3”  22,178 99x18
+    22,178 61.3x18 PLUGINS
+    89.3,178 31.7x18 2 of 3
+text “Choose which services Juniper can use.”  24,204 230.7x18
+    24,204 230.7x18 Choose which services Juniper can use.
+box “Google Drive, Verify it’s you before studio can use “Google Drive”.”, on  16,236 288x81
+    64,248 92.3x21 Google Drive
+    64,269 224x36 in 2 lines Verify it’s you before studio can use “Google Drive”.
+box “Notion”, on  16,317 288x50
+    64,331.7 48x21 Notion
+box “Todoist”, off  16,367 288x50
+    64,381.7 53.7x21 Todoist
+text “1 change”  22,545.3 65.7x21
+    22,545.3 65.7x21 1 change
+button “Cancel”  144.3,534 81.7x44
+    162.3,546 45.7x20 Cancel
+button “Save”  235,534 69x44
+    253,546 33x20 Save

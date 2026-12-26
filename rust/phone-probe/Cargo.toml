@@ -1,0 +1,33 @@
+[package]
+name = "phone-probe"
+description = "The app without its screens, for tests against real computers: JSON lines in, JSON lines out"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+cortexkit-fed-core.workspace = true
+# For the features that a script can open.
+phone-all = { path = "../phone-all" }
+phone-artifacts = { path = "../phone-artifacts" }
+phone-core = { path = "../phone-core" }
+phone-journey = { path = "../phone-journey" }
+phone-net = { path = "../phone-net" }
+phone-notices = { path = "../phone-notices" }
+phone-panel = { path = "../phone-panel" }
+serde.workspace = true
+serde_json.workspace = true
+zeroize = "1.9"
+
+[dev-dependencies]
+# A computer and an account's service on this machine. The program itself is built without them.
+phone-net = { path = "../phone-net", features = ["fakes"] }
+tokio = { version = "1", features = ["rt-multi-thread"] }
+
+[lints]
+workspace = true
+
+# One test program for all behaviour, so that a change in the library links once and not once per topic.
+[[test]]
+name = "probe"
+path = "tests/probe/main.rs"

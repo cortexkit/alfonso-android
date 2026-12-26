@@ -1,0 +1,22 @@
+sheet “mila@harbour.example”  0,422 360x398
+button “Close”  18,450 44x44
+text “ChatGPT”  72,450.7 65x18
+    72,450.7 65x18 CHATGPT
+heading “mila@harbour.example”  72,468.7 197.7x25
+    72,468.7 197.7x25 mila@harbour.example
+text “No reading yet.”  24,500 87.3x18
+    24,500 87.3x18 No reading yet.
+heading “Reading, READING”  22,548 63.3x18
+    22,548 63.3x18 READING
+text “Plan, Pro”  16,574 328x50
+    32,588.7 32x21 Plan
+    306.3,589.7 21.7x19 Pro
+text “Read, –”  16,624 328x50
+    32,638.7 36.3x21 Read
+    318.7,639.7 9.3x19 –
+text “Why, the sign-in is broken”  16,674 328x50
+    32,688.7 30.7x21 Why
+    203.7,689.7 124.3x19 the sign-in is broken
+text “On, studio, home-pc”  16,724 328x50
+    32,738.7 20x21 On
+    228.3,739.7 99.7x19 studio, home-pc

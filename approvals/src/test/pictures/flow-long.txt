@@ -1,0 +1,70 @@
+heading “Approval needed, On studio”  16,40.7 282x39
+    16,40.7 121x21 Approval needed
+    35,61.7 55.7x18 On studio
+button “Close”  300,38 44x44
+heading “Install the flow “tide-report”?”  30,104 247x25
+    30,104 247x25 Install the flow “tide-report”?
+text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”  30,134 300x60
+    30,134 300x60 in 3 lines Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.
+text “Expires in 9 min”  30,199 300x28
+    57,203 273x20 Expires in 9 min
+text “Runs on studio”  32,265 296x28
+    59,269 269x20 Runs on studio
+text “Version 7”  32,293 296x28
+    59,297 269x20 Version 7
+heading “What you allow, WHAT YOU ALLOW”  22,363 128.3x18
+    22,363 128.3x18 WHAT YOU ALLOW
+text “install-A, The flow “tide-report”, version 7”  16,389 328x63
+    66,401 231.7x21 The flow “tide-report”, version 7
+    66,422 46.3x18 install-A
+text “Connection, Mail of Mila”  16,452 328x50
+    32,466.7 81.7x21 Connection
+    255,467.7 73x19 Mail of Mila
+text “Send, Send email”  16,502 328x50
+    32,516.7 36.3x21 Send
+    259.3,517.7 68.7x19 Send email
+text “On studio and home-pc”  32,562 296x28
+    59,566 269x20 On studio and home-pc
+text “Until you revoke it”  32,590 296x28
+    59,594 269x20 Until you revoke it
+text “tide-table, Secret”  16,640 328x63
+    66,652 69.7x21 tide-table
+    66,673 37x18 Secret
+text “Sent only to tides.example/v2”  32,713 296x28
+    59,717 269x20 Sent only to tides.example/v2
+text “Key goes in the Authorization header, as a bearer token”  32,741 296x48
+    59,745 269x40 in 2 lines Key goes in the Authorization header, as a bearer token
+text “Only GET and HEAD requests”  32,789 296x28
+    59,793 269x20 Only GET and HEAD requests
+text “As long as this version is installed”  32,817 296x28
+    59,821 269x20 As long as this version is installed
+heading “What it says about itself, WHAT IT SAYS ABOUT ITSELF”  22,895 200.7x18
+    22,895 200.7x18 WHAT IT SAYS ABOUT ITSELF
+text “Tide report”  16,921 328x50
+    32,935.7 80.3x21 Tide report
+heading “What it does, WHAT IT DOES”  22,999 100.7x18
+    22,999 100.7x18 WHAT IT DOES
+text “Reads the tides each morning and sends you a mail with the best hours for the walk.”  32,1039 296x40
+    32,1039 296x40 in 2 lines Reads the tides each morning and sends you a mail with the best hours for the walk.
+heading “What a trial has shown, WHAT A TRIAL HAS SHOWN”  22,1121 190.3x18
+    22,1121 190.3x18 WHAT A TRIAL HAS SHOWN
+text “One mail would go out.”  32,1161 163x23
+    32,1161 163x23 One mail would go out.
+text “Send 1 email to mila@example.com”  32,1184 296x28
+    59,1188 269x20 Send 1 email to mila@example.com
+text “The table for Sunday was empty.”  32,1212 296x28
+    59,1216 269x20 The table for Sunday was empty.
+heading “Source (TypeScript), SOURCE (TYPESCRIPT)”  22,1282 158.3x18
+    22,1282 158.3x18 SOURCE (TYPESCRIPT)
+text “const tides = await read("tides.example")”  32,1322 296x38
+    32,1322 296x38 in 2 lines const tides = await read("tides.example")
+text “if (tides.low < 0.4) {”  32,1379 161.3x19
+    32,1379 161.3x19 if (tides.low < 0.4) {
+text “    await mail("mila@example.com", best(tides))”  32,1398 296x38
+    32,1398 296x38 in 2 lines     await mail("mila@example.com", best(tides))
+text “}”  32,1436 7.3x19
+    32,1436 7.3x19 }
+button “Allow with your fingerprint”  16,5846 328x52
+    99,5861.7 190.3x21 Allow with your fingerprint
+button “Decline”  16,5908 328x52
+    153.3,5923.7 53.7x21 Decline

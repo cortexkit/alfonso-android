@@ -1,0 +1,26 @@
+sheet “Send to”  0,64 360x756
+button “Cancel”  14,96 44x44
+button “Send”  268,96 80x44
+    286,105 44x26 Send
+heading “Send to”  144.3,105.7 71x24.3
+    144.3,105.7 71x24.3 Send to
+text “harbour.example, Tide table for December”  16,152 328x132.7
+    82,164 246x74 in 2 lines Tide table for December
+    82,238 186x34.7 harbour.example
+field “Add a note, ”  16,296.7 328x64.3
+    16,296.7 200x37 
+    30,308.7 134.3x40.3 Add a note
+field “Search, ”  16,373 328x48
+    16,373 200x37 
+    60,377 86.3x40.3 Search
+heading “Fonsos, FONSOS”  22,447 114.3x35.3
+    22,447 114.3x35.3 FONSOS
+box “Juniper, home-pc”, on  16,490.3 328x95.7
+    82,502.3 95.3x37 Juniper
+    82,539.3 97.3x34.7 home-pc
+box “Moss, studio”, off  16,598 328x95.7
+    82,610 69.3x37 Moss
+    82,647 69.3x34.7 studio
+box “Wren, home-pc”, off  16,705.7 328x80.3
+    82,717.7 65.3x37 Wren
+    82,754.7 97.3x34.7 home-pc

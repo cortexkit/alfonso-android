@@ -1,0 +1,22 @@
+text “This version of Alfonso is too old. Please update it.”, is said when it changes  16,40 244.7x40
+    16,40 244.7x40 in 2 lines This version of Alfonso is too old. Please update it.
+button “Update”  272.7,43 71.3x34
+    285.7,52 45.3x16.3 Update
+heading “Check your email”  22,124 186.3x30
+    22,124 186.3x30 Check your email
+text “Enter the 8-digit code we sent to ada@harbour.example.”  22,168 316x46
+    22,168 316x46 in 2 lines Enter the 8-digit code we sent to ada@harbour.example.
+field “Check your email, ____ ____”  16,230 328x62
+    16,230 212x34 ____ ____
+button “Sign in”, can't be pressed  16,308 328x52
+    155.3,323.7 49.7x21 Sign in
+text “8 digits are missing.”  24,366 116x18
+    24,366 116x18 8 digits are missing.
+text “No email yet?”  32,401.3 87.3x43
+    32,413.3 87.3x19 No email yet?
+button “Send a new code, No email yet?, Send a new code”  195,406 133x34
+    208,415 107x16.3 Send a new code
+text “Wrong address?”  32,451.3 104x43
+    32,463.3 104x19 Wrong address?
+button “Change it, Wrong address?, Change it”  241.7,456 86.3x34
+    254.7,465 60.3x16.3 Change it

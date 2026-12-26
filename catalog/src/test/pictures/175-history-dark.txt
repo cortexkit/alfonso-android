@@ -1,0 +1,35 @@
+button “Back”  14,38 44x44
+heading “Done in your name”  108,50 144x19.7
+    108,50 144x19.7 Done in your name
+text “Gmail · mila@harbour.example”  22,92 316x20
+    22,92 316x20 Gmail · mila@harbour.example
+heading “Today, TODAY”  22,134 46.7x18
+    22,134 46.7x18 TODAY
+button “Send mail · orders@harbour-print.example, Juniper, 1:48 PM”  16,160 328x105
+    66,172 198x63 in 3 lines Send mail · orders@harbour-print.example
+    66,235 43.7x18 Juniper
+    276,203 52x19 1:48 PM
+button “Send mail · 2 addresses, Juniper · Waiting for your answer, 1:41 PM”  16,265 328x63
+    66,277 173x21 Send mail · 2 addresses
+    66,298 190.7x18 Juniper · Waiting for your answer
+    276,287 52x19 1:41 PM
+button “Read mail, Wren, 11:20 AM”  16,328 328x63
+    66,340 72x21 Read mail
+    66,361 30.3x18 Wren
+    268,350 60x19 11:20 AM
+heading “Yesterday, YESTERDAY”  22,419 80x18
+    22,419 80x18 YESTERDAY
+button “Delete mail, Wren · Blocked by the setting, 6:02 PM”  16,445 328x63
+    66,457 81.3x21 Delete mail
+    66,478 167.7x18 Wren · Blocked by the setting
+    276,467 52x19 6:02 PM
+button “Write drafts, Juniper, 4:30 PM”  16,508 328x63
+    66,520 85x21 Write drafts
+    66,541 43.7x18 Juniper
+    276,530 52x19 4:30 PM
+button “Send mail · news@tickets.example, Juniper · You declined, 9:12 AM”  16,571 328x84
+    66,583 198x42 in 2 lines Send mail · news@tickets.example
+    66,625 127.7x18 Juniper · You declined
+    276,603.3 52x19 9:12 AM
+text “What was written isn’t kept, only that it was done.”  24,667 284.3x18
+    24,667 284.3x18 What was written isn’t kept, only that it was done.

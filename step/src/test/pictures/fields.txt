@@ -1,0 +1,23 @@
+sheet ““@page””  0,64 360x756
+button “Close”  18,92 44x44
+heading ““@page””  77,101.3 74.7x25
+    77,101.3 74.7x25 “@page”
+text “2:05 PM · Took 40 ms”  22,146 126x18
+    22,146 126x18 2:05 PM · Took 40 ms
+heading “Pattern, PATTERN”  22,205 62x18
+    22,205 62x18 PATTERN
+text “@page”  16,231 328x41
+heading “Path, PATH”  22,300 35.7x18
+    22,300 35.7x18 PATH
+text “print/”  16,326 328x41
+heading “Output, OUTPUT”  22,395 56x18
+    22,395 56x18 OUTPUT
+text “1 line”  309.3,395 28.7x18
+    309.3,395 28.7x18 1 line
+text “Page size: 420 x 595 pts (A5)”  16,421 328x41
+button “Copy”  259.7,481 84.3x34
+    298.7,490 32.3x16.3 Copy
+button “Previous call”  16,740 44x44
+text “12 of 14”  70,753 220x18
+    70,753 220x18 12 of 14
+button “Next call”  300,740 44x44

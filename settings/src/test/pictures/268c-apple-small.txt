@@ -1,0 +1,9 @@
+button “Back”  14,30 44x44
+heading “Delete account”  102.3,42 115.3x19.7
+    102.3,42 115.3x19.7 Delete account
+heading “Tell Apple about the deletion?”  22,92 276x60
+    22,92 276x60 in 2 lines Tell Apple about the deletion?
+text “Apple is told when the deletion starts.”  32,180 233.3x20
+    32,180 233.3x20 Apple is told when the deletion starts.
+button “Hold to tell Apple”  16,524 288x52
+    98,539.7 124x21 Hold to tell Apple

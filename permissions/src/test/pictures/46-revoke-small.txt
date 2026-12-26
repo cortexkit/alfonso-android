@@ -1,0 +1,23 @@
+sheet “Revoke this permission?”  0,64 320x576
+heading “Revoke this permission?”  22,90 208x25
+    22,90 208x25 Revoke this permission?
+text “For: Juniper”  22,122 79.3x22
+    22,122 79.3x22 For: Juniper
+text “The key for the printer’s website”  32,174 231.3x21
+    32,174 231.3x21 The key for the printer’s website
+text “Use it to order prints”  32,195 126x20
+    32,195 126x20 Use it to order prints
+text “Juniper will have to ask again.”  22,241 185.7x20
+    22,241 185.7x20 Juniper will have to ask again.
+one of several “On all computers, home-pc and studio”, chosen  16,275 288x66
+    30,287 113.7x21 On all computers
+    30,309 123.7x20 home-pc and studio
+one of several “Only on home-pc, studio keeps this permission.”, not chosen  16,350 288x66
+    30,362 113.7x21 Only on home-pc
+    30,384 182x20 studio keeps this permission.
+one of several “Only on studio, home-pc keeps this permission.”, not chosen  16,425 288x33
+    30,437 96x21 Only on studio
+button “Revoke on all computers”  16,458 288x52
+    71,473.7 178x21 Revoke on all computers
+button “Cancel”  16,520 288x52
+    135.3,535.7 49.3x21 Cancel

@@ -1,0 +1,68 @@
+{
+ "made_up": true,
+ "cases": [
+  {
+   "case": "the watch opens",
+   "kind": "open"
+  },
+  {
+   "case": "writing was switched off",
+   "kind": "notice",
+   "body": {
+    "modules": [
+     {
+      "module": "notes",
+      "display_name": "Notes",
+      "state": "mixed",
+      "view_only": true,
+      "groups": [
+       {
+        "id": "writing",
+        "title": "Write notes",
+        "description": "Make changes to notes on this computer.",
+        "state": "off",
+        "operations": [
+         {
+          "name": "write",
+          "surface": "tool",
+          "title": null,
+          "description": null,
+          "kind": "change",
+          "state": "off",
+          "reason": null,
+          "requires": [
+           {
+            "module": "notes",
+            "surface": "tool",
+            "name": "search"
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "operations": [
+       {
+        "name": "search",
+        "surface": "tool",
+        "title": "Search notes",
+        "description": null,
+        "kind": "question",
+        "state": "on",
+        "reason": null,
+        "requires": []
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "case": "the service has ended",
+   "kind": "notice",
+   "body": {
+    "modules": []
+   }
+  }
+ ]
+}

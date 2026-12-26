@@ -1,0 +1,26 @@
+[package]
+name = "phone-commands"
+description = "Commands with \"/\" in a chat: the list, the card with its preview, the run and a summary's progress, without connection, clock, thread or file"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+# How a fact of a service reads, and in which tone. The shared chat rules pin the same version.
+cortexkit-occipital-lang = "=0.1.31"
+phone-wire = { path = "../phone-wire" }
+serde.workspace = true
+serde_json = { workspace = true, features = ["raw_value"] }
+
+# For the tests, which bring every run to its service through the real rules for changes.
+[dev-dependencies]
+phone-changes = { path = "../phone-changes" }
+sha2 = "0.10"
+
+[lints]
+workspace = true
+
+# One test program for all behaviour, so that a change in the library links once and not once per topic.
+[[test]]
+name = "behaviour"
+path = "tests/behaviour/main.rs"

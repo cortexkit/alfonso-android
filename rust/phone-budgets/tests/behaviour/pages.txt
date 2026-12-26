@@ -1,0 +1,762 @@
+== budget-fleet-v1.4/status-amounts-differ.reply.json
+read from studio, synced at Some(1767340800000)
+About
+  About { time_zone: "Europe/Madrid", no_limits: false, differ: [WhichComputer { paired: Some(ComputerName { key: "key-of-mbp", name: "mbp" }), reported: Some("Workshop Desk") }] }
+Overall
+  Overall
+    today $0.000000000 of $1000.000000000, Green 0
+    month $0.000000000
+Computers
+  Computer { computer: WhichComputer { paired: Some(ComputerName { key: "key-of-studio", name: "studio" }), reported: Some("Studio Desk") }, report: At { at: 1767340800000 }, differs: [] }
+    today $0.000000000
+    month $0.000000000
+  Computer { computer: WhichComputer { paired: Some(ComputerName { key: "key-of-mbp", name: "mbp" }), reported: Some("Workshop Desk") }, report: At { at: 1767340800000 }, differs: [Limits] }
+    today $0.000000000
+    month $0.000000000
+Fonsos
+  EveryFonso
+    today -
+    month -
+  More { list: Fonsos, count: 2, is_open: false }
+Projects
+  More { list: Projects, count: 1, is_open: false }
+Media
+  AboutMedia { across_computers: None, unreadable: 0, is_unreadable: false }
+  NoMediaRule
+AtLimit
+  AtLimit(Refuses)
+  WhenUnreachable { does: KeepsGoing, media_goes_on: false }
+
+== budget-fleet-v1.4/status-at-limit-differs.reply.json
+read from studio, synced at Some(1767340800000)
+About
+  About { time_zone: "Europe/Madrid", no_limits: false, differ: [WhichComputer { paired: Some(ComputerName { key: "key-of-mbp", name: "mbp" }), reported: Some("Workshop Desk") }] }
+Overall
+  Overall
+    today $0.000000000 of $1000.000000000, Green 0
+    month $0.000000000
+Computers
+  Computer { computer: WhichComputer { paired: Some(ComputerName { key: "key-of-studio", name: "studio" }), reported: Some("Studio Desk") }, report: At { at: 1767340800000 }, differs: [] }
+    today $0.000000000
+    month $0.000000000
+  Computer { computer: WhichComputer { paired: Some(ComputerName { key: "key-of-mbp", name: "mbp" }), reported: Some("Workshop Desk") }, report: At { at: 1767340800000 }, differs: [AtLimit { here: AsksFirst, there: Refuses }] }
+    today $0.000000000
+    month $0.000000000
+Fonsos
+  EveryFonso
+    today -
+    month -
+  More { list: Fonsos, count: 2, is_open: false }
+Projects
+  More { list: Projects, count: 1, is_open: false }
+Media
+  AboutMedia { across_computers: None, unreadable: 0, is_unreadable: false }
+  NoMediaRule
+AtLimit
+  AtLimit(AsksFirst)
+  WhenUnreachable { does: KeepsGoing, media_goes_on: false }
+
+== budget-fleet-v1.4/status-older-tracker.reply.json
+read from studio, synced at Some(1767340800000)
+About
+  About { time_zone: "Europe/Madrid", no_limits: false, differ: [WhichComputer { paired: Some(ComputerName { key: "key-of-mbp", name: "mbp" }), reported: Some("Workshop Desk") }] }
+Overall
+  Overall
+    today $0.000000000 of $1000.000000000, Green 0
+    month $0.000000000
+Computers
+  Computer { computer: WhichComputer { paired: Some(ComputerName { key: "key-of-studio", name: "studio" }), reported: Some("Studio Desk") }, report: At { at: 1767340800000 }, differs: [] }
+    today $0.000000000
+    month $0.000000000
+  Computer { computer: WhichComputer { paired: Some(ComputerName { key: "key-of-mbp", name: "mbp" }), reported: Some("Workshop Desk") }, report: At { at: 1767340800000 }, differs: [Something] }
+    today $0.000000000
+    month $0.000000000
+Fonsos
+  EveryFonso
+    today -
+    month -
+  More { list: Fonsos, count: 2, is_open: false }
+Projects
+  More { list: Projects, count: 1, is_open: false }
+Media
+  AboutMedia { across_computers: None, unreadable: 0, is_unreadable: false }
+  NoMediaRule
+AtLimit
+  AtLimit(Refuses)
+  WhenUnreachable { does: KeepsGoing, media_goes_on: false }
+
+== budget-fleet-v1.4/status-same.reply.json
+read from studio, synced at Some(1767340800000)
+About
+  About { time_zone: "Europe/Madrid", no_limits: false, differ: [] }
+Overall
+  Overall
+    today $0.000000000 of $1000.000000000, Green 0
+    month $0.000000000
+Computers
+  Computer { computer: WhichComputer { paired: Some(ComputerName { key: "key-of-studio", name: "studio" }), reported: Some("Studio Desk") }, report: At { at: 1767340800000 }, differs: [] }
+    today $0.000000000
+    month $0.000000000
+  Computer { computer: WhichComputer { paired: Some(ComputerName { key: "key-of-mbp", name: "mbp" }), reported: Some("Workshop Desk") }, report: At { at: 1767340800000 }, differs: [] }
+    today $0.000000000
+    month $0.000000000
+Fonsos
+  EveryFonso
+    today -
+    month -
+  More { list: Fonsos, count: 2, is_open: false }
+Projects
+  More { list: Projects, count: 1, is_open: false }
+Media
+  AboutMedia { across_computers: None, unreadable: 0, is_unreadable: false }
+  NoMediaRule
+AtLimit
+  AtLimit(Refuses)
+  WhenUnreachable { does: KeepsGoing, media_goes_on: false }
+
+== budget-fleet-v1.4/status-several-differ.reply.json
+read from studio, synced at Some(1767340800000)
+About
+  About { time_zone: "Europe/Madrid", no_limits: false, differ: [WhichComputer { paired: Some(ComputerName { key: "key-of-mbp", name: "mbp" }), reported: Some("Workshop Desk") }] }
+Overall
+  Overall
+    today $0.000000000 of $1000.000000000, Green 0
+    month $0.000000000
+Computers
+  Computer { computer: WhichComputer { paired: Some(ComputerName { key: "key-of-studio", name: "studio" }), reported: Some("Studio Desk") }, report: At { at: 1767340800000 }, differs: [] }
+    today $0.000000000
+    month $0.000000000
+  Computer { computer: WhichComputer { paired: Some(ComputerName { key: "key-of-mbp", name: "mbp" }), reported: Some("Workshop Desk") }, report: At { at: 1767340800000 }, differs: [Limits, AtLimit { here: Refuses, there: AsksFirst }, WhenUnreachable { here: KeepsGoing, there: StopsPaidWork }, TimeZone { here: "Europe/Madrid", there: "Europe/London" }] }
+    today -
+    month -
+    CountsForNothing
+Fonsos
+  EveryFonso
+    today -
+    month -
+  More { list: Fonsos, count: 2, is_open: false }
+Projects
+  More { list: Projects, count: 1, is_open: false }
+Media
+  AboutMedia { across_computers: None, unreadable: 0, is_unreadable: false }
+  NoMediaRule
+AtLimit
+  AtLimit(Refuses)
+  WhenUnreachable { does: KeepsGoing, media_goes_on: false }
+
+== budget-fleet-v1.4/status-time-zone-differs.reply.json
+read from studio, synced at Some(1767340800000)
+About
+  About { time_zone: "Europe/Madrid", no_limits: false, differ: [WhichComputer { paired: Some(ComputerName { key: "key-of-mbp", name: "mbp" }), reported: Some("Workshop Desk") }] }
+Overall
+  Overall
+    today $0.000000000 of $1000.000000000, Green 0
+    month $0.000000000
+Computers
+  Computer { computer: WhichComputer { paired: Some(ComputerName { key: "key-of-studio", name: "studio" }), reported: Some("Studio Desk") }, report: At { at: 1767340800000 }, differs: [] }
+    today $0.000000000
+    month $0.000000000
+  Computer { computer: WhichComputer { paired: Some(ComputerName { key: "key-of-mbp", name: "mbp" }), reported: Some("Workshop Desk") }, report: At { at: 1767340800000 }, differs: [TimeZone { here: "Europe/Madrid", there: "Europe/London" }] }
+    today -
+    month -
+    CountsForNothing
+Fonsos
+  EveryFonso
+    today -
+    month -
+  More { list: Fonsos, count: 2, is_open: false }
+Projects
+  More { list: Projects, count: 1, is_open: false }
+Media
+  AboutMedia { across_computers: None, unreadable: 0, is_unreadable: false }
+  NoMediaRule
+AtLimit
+  AtLimit(Refuses)
+  WhenUnreachable { does: KeepsGoing, media_goes_on: false }
+
+== budget-fleet-v1.4/status-unknown-choice.reply.json
+read from studio, synced at Some(1767340800000)
+About
+  About { time_zone: "Europe/Madrid", no_limits: false, differ: [WhichComputer { paired: Some(ComputerName { key: "key-of-mbp", name: "mbp" }), reported: Some("Workshop Desk") }] }
+Overall
+  Overall
+    today $0.000000000 of $1000.000000000, Green 0
+    month $0.000000000
+Computers
+  Computer { computer: WhichComputer { paired: Some(ComputerName { key: "key-of-studio", name: "studio" }), reported: Some("Studio Desk") }, report: At { at: 1767340800000 }, differs: [] }
+    today $0.000000000
+    month $0.000000000
+  Computer { computer: WhichComputer { paired: Some(ComputerName { key: "key-of-mbp", name: "mbp" }), reported: Some("Workshop Desk") }, report: At { at: 1767340800000 }, differs: [Something] }
+    today $0.000000000
+    month $0.000000000
+Fonsos
+  EveryFonso
+    today -
+    month -
+  More { list: Fonsos, count: 2, is_open: false }
+Projects
+  More { list: Projects, count: 1, is_open: false }
+Media
+  AboutMedia { across_computers: None, unreadable: 0, is_unreadable: false }
+  NoMediaRule
+AtLimit
+  AtLimit(Refuses)
+  WhenUnreachable { does: KeepsGoing, media_goes_on: false }
+
+== budget-fleet-v1.4/status-when-unreachable-differs.reply.json
+read from studio, synced at Some(1767340800000)
+About
+  About { time_zone: "Europe/Madrid", no_limits: false, differ: [WhichComputer { paired: Some(ComputerName { key: "key-of-mbp", name: "mbp" }), reported: Some("Workshop Desk") }] }
+Overall
+  Overall
+    today $0.000000000 of $1000.000000000, Green 0
+    month $0.000000000
+Computers
+  Computer { computer: WhichComputer { paired: Some(ComputerName { key: "key-of-studio", name: "studio" }), reported: Some("Studio Desk") }, report: At { at: 1767340800000 }, differs: [] }
+    today $0.000000000
+    month $0.000000000
+  Computer { computer: WhichComputer { paired: Some(ComputerName { key: "key-of-mbp", name: "mbp" }), reported: Some("Workshop Desk") }, report: At { at: 1767340800000 }, differs: [WhenUnreachable { here: KeepsGoing, there: StopsPaidWork }] }
+    today $0.000000000
+    month $0.000000000
+Fonsos
+  EveryFonso
+    today -
+    month -
+  More { list: Fonsos, count: 2, is_open: false }
+Projects
+  More { list: Projects, count: 1, is_open: false }
+Media
+  AboutMedia { across_computers: None, unreadable: 0, is_unreadable: false }
+  NoMediaRule
+AtLimit
+  AtLimit(Refuses)
+  WhenUnreachable { does: KeepsGoing, media_goes_on: false }
+
+== budget-fleet-v1.4/totals-record.json
+nothing for this page
+
+== budget-media-v1.7/allowance-allow.reply.json
+nothing for this page
+
+== budget-media-v1.7/allowance-exhausted.card.json
+nothing for this page
+
+== budget-media-v1.7/allowance-exhausted.reply.json
+nothing for this page
+
+== budget-media-v1.7/default-ask.card.json
+nothing for this page
+
+== budget-media-v1.7/default-ask.media-check.reply.json
+Images
+  Nothing
+Video
+  Nothing
+Speech
+  Nothing
+Transcription
+  Nothing
+Music
+  Nothing
+
+== budget-media-v1.7/default-ask.reply.json
+nothing for this page
+
+== budget-media-v1.7/default-ask.status.reply.json
+read from studio, synced at None
+About
+  About { time_zone: "UTC", no_limits: true, differ: [] }
+Overall
+  Overall
+    today $0.000000000
+    month $0.000000000
+Computers
+  Computer { computer: WhichComputer { paired: Some(ComputerName { key: "key-of-studio", name: "studio" }), reported: None }, report: Nothing, differs: [] }
+    today -
+    month -
+  Computer { computer: WhichComputer { paired: Some(ComputerName { key: "key-of-mbp", name: "mbp" }), reported: None }, report: Nothing, differs: [] }
+    today -
+    month -
+Fonsos
+  EveryFonso
+    today -
+    month -
+  More { list: Fonsos, count: 2, is_open: false }
+Projects
+  More { list: Projects, count: 1, is_open: false }
+Media
+  AboutMedia { across_computers: None, unreadable: 0, is_unreadable: false }
+  NoMediaRule
+AtLimit
+  AtLimit(Refuses)
+  WhenUnreachable { does: KeepsGoing, media_goes_on: false }
+
+== budget-media-v1.7/media-check.reply.json
+Images
+  Rule(MediaRule { who: Project { name: Some("spring-launch") }, covers: Everything, allowance: Limit { limit: 3000000000, per: Month, left: Some(1120000000) } })
+  also MediaRule { who: Workspace { name: None }, covers: Only(Images), allowance: Limit { limit: 6000000000, per: Day, left: Some(6000000000) } }
+Video
+  Rule(MediaRule { who: Fonso { id: Some("example-agent"), name: Some("CMO") }, covers: Only(Video), allowance: Limit { limit: 2000000000, per: Once, left: Some(120000000) } })
+  also MediaRule { who: Project { name: Some("spring-launch") }, covers: Everything, allowance: Limit { limit: 3000000000, per: Month, left: Some(1120000000) } }
+Speech
+  Rule(MediaRule { who: Project { name: Some("spring-launch") }, covers: Everything, allowance: Limit { limit: 3000000000, per: Month, left: Some(1120000000) } })
+Transcription
+  Rule(MediaRule { who: Project { name: Some("spring-launch") }, covers: Everything, allowance: Limit { limit: 3000000000, per: Month, left: Some(1120000000) } })
+Music
+  Rule(MediaRule { who: Project { name: Some("spring-launch") }, covers: Everything, allowance: Limit { limit: 3000000000, per: Month, left: Some(1120000000) } })
+
+== budget-media-v1.7/ordinary-limit-only.card.json
+nothing for this page
+
+== budget-media-v1.7/ordinary-limit-only.reply.json
+nothing for this page
+
+== budget-media-v1.7/ordinary-limit.reply.json
+nothing for this page
+
+== budget-media-v1.7/rule-ask.card.json
+nothing for this page
+
+== budget-media-v1.7/rule-ask.media-check.reply.json
+Images
+  Nothing
+Video
+  Rule(MediaRule { who: Everyone, covers: Only(Video), allowance: AsksEveryTime })
+Speech
+  Nothing
+Transcription
+  Nothing
+Music
+  Nothing
+
+== budget-media-v1.7/rule-ask.reply.json
+nothing for this page
+
+== budget-media-v1.7/rule-ask.status.reply.json
+read from studio, synced at None
+About
+  About { time_zone: "UTC", no_limits: true, differ: [] }
+Overall
+  Overall
+    today $0.000000000
+    month $0.000000000
+Computers
+  Computer { computer: WhichComputer { paired: Some(ComputerName { key: "key-of-studio", name: "studio" }), reported: None }, report: Nothing, differs: [] }
+    today -
+    month -
+  Computer { computer: WhichComputer { paired: Some(ComputerName { key: "key-of-mbp", name: "mbp" }), reported: None }, report: Nothing, differs: [] }
+    today -
+    month -
+Fonsos
+  EveryFonso
+    today -
+    month -
+  More { list: Fonsos, count: 2, is_open: false }
+Projects
+  More { list: Projects, count: 1, is_open: false }
+Media
+  AboutMedia { across_computers: None, unreadable: 0, is_unreadable: false }
+  MediaRule(MediaRule { who: Everyone, covers: Only(Video), allowance: AsksEveryTime })
+AtLimit
+  AtLimit(Refuses)
+  WhenUnreachable { does: KeepsGoing, media_goes_on: false }
+
+== budget-media-v1.7/scoped-limit.card.json
+nothing for this page
+
+== budget-media-v1.7/scoped-limit.reply.json
+nothing for this page
+
+== budget-media-v1.7/settings.json
+nothing for this page
+
+== budget-media-v1.7/stack.reply.json
+nothing for this page
+
+== budget-media-v1.7/status-zone-mismatch.reply.json
+read from studio, synced at Some(1767340800000)
+About
+  About { time_zone: "Europe/Madrid", no_limits: false, differ: [WhichComputer { paired: None, reported: Some("New York Desk") }] }
+Overall
+  Overall
+    today $5.000000000 of $20.000000000, Green 250
+    month $5.000000000
+    HeldToday { nano_usd: 5000000000 }
+Computers
+  Computer { computer: WhichComputer { paired: Some(ComputerName { key: "key-of-studio", name: "studio" }), reported: Some("Studio Desk") }, report: At { at: 1767340800000 }, differs: [] }
+    today $2.000000000
+    month $2.000000000
+    Parts { of: Day, charged: 0, held: 2000000000, estimated: 0 }
+  Computer { computer: WhichComputer { paired: Some(ComputerName { key: "key-of-mbp", name: "mbp" }), reported: Some("Workshop Desk") }, report: At { at: 1767340800000 }, differs: [] }
+    today $3.000000000
+    month $3.000000000
+    Parts { of: Day, charged: 0, held: 3000000000, estimated: 0 }
+  Computer { computer: WhichComputer { paired: None, reported: Some("New York Desk") }, report: At { at: 1767340800000 }, differs: [Something] }
+    today -
+    month -
+    CountsForNothing
+Fonsos
+  EveryFonso
+    today -
+    month -
+  Fonso { id: "example-agent", name: Some("CMO"), own_limits: false, folded: false }
+    today $2.000000000
+    month $2.000000000
+  More { list: Fonsos, count: 1, is_open: false }
+Projects
+  Project { name: Some("spring-launch"), workspace: Some("Launch team"), folded: false }
+    today $2.000000000
+    month $2.000000000
+Media
+  AboutMedia { across_computers: Some(true), unreadable: 0, is_unreadable: false }
+  MediaRule(MediaRule { who: Everyone, covers: Only(Video), allowance: Limit { limit: 10000000000, per: Day, left: Some(5000000000) } })
+AtLimit
+  AtLimit(Refuses)
+  WhenUnreachable { does: KeepsGoing, media_goes_on: false }
+
+== budget-media-v1.7/status.reply.json
+read from studio, synced at None
+About
+  About { time_zone: "UTC", no_limits: false, differ: [] }
+Overall
+  Overall
+    today $1.880000000
+    month $1.880000000 of $100.000000000, Green 18
+    HeldToday { nano_usd: 1880000000 }
+Computers
+  Computer { computer: WhichComputer { paired: Some(ComputerName { key: "key-of-studio", name: "studio" }), reported: None }, report: At { at: 1767340800000 }, differs: [] }
+    today $1.680000000
+    month $1.680000000
+    Parts { of: Day, charged: 0, held: 1680000000, estimated: 0 }
+  Computer { computer: WhichComputer { paired: Some(ComputerName { key: "key-of-mbp", name: "mbp" }), reported: Some("Workshop Desk") }, report: At { at: 1767340800000 }, differs: [] }
+    today $0.200000000
+    month $0.200000000
+    Parts { of: Day, charged: 0, held: 200000000, estimated: 0 }
+Fonsos
+  EveryFonso
+    today -
+    month -
+  Fonso { id: "example-agent", name: Some("CMO"), own_limits: false, folded: false }
+    today $1.680000000
+    month $1.680000000
+  More { list: Fonsos, count: 1, is_open: false }
+Projects
+  Project { name: Some("spring-launch"), workspace: Some("Launch team"), folded: false }
+    today $1.680000000
+    month $1.680000000
+Media
+  AboutMedia { across_computers: Some(true), unreadable: 0, is_unreadable: false }
+  MediaRule(MediaRule { who: Fonso { id: Some("example-agent"), name: Some("CMO") }, covers: Only(Video), allowance: Limit { limit: 2000000000, per: Once, left: Some(120000000) } })
+  MediaRule(MediaRule { who: Project { name: Some("spring-launch") }, covers: Everything, allowance: Limit { limit: 3000000000, per: Month, left: Some(1120000000) } })
+  MediaRule(MediaRule { who: Workspace { name: None }, covers: Only(Images), allowance: Limit { limit: 6000000000, per: Day, left: Some(6000000000) } })
+  MediaRule(MediaRule { who: Everyone, covers: Only(Speech), allowance: AsksEveryTime })
+  MediaRule(MediaRule { who: Everyone, covers: Only(Transcription), allowance: AsksEveryTime })
+  MediaRule(MediaRule { who: Everyone, covers: Only(Music), allowance: AsksEveryTime })
+AtLimit
+  AtLimit(Refuses)
+  WhenUnreachable { does: KeepsGoing, media_goes_on: false }
+
+== budget-owner-v1.5/allow-no-hold.reply.json
+nothing for this page
+
+== budget-owner-v1.5/allow-no-hold.request.json
+nothing for this page
+
+== budget-owner-v1.5/card-consent-request-overall.json
+nothing for this page
+
+== budget-owner-v1.5/card-consent-request.json
+nothing for this page
+
+== budget-owner-v1.5/events.reply.json
+read from studio, synced at None
+About
+  About { time_zone: "UTC", no_limits: false, differ: [] }
+Overall
+  Overall
+    today $9.000000000 of $11.000000000, Red 818, reached
+    month $9.000000000 of $30.000000000, Green 300
+    AsksFirst
+    HeldToday { nano_usd: 9000000000 }
+Computers
+  Computer { computer: WhichComputer { paired: Some(ComputerName { key: "key-of-studio", name: "studio" }), reported: None }, report: Nothing, differs: [] }
+    today -
+    month -
+  Computer { computer: WhichComputer { paired: Some(ComputerName { key: "key-of-mbp", name: "mbp" }), reported: None }, report: Nothing, differs: [] }
+    today -
+    month -
+Fonsos
+  EveryFonso
+    today - of $20.000000000
+    month -
+  Fonso { id: "example-alfonso", name: Some("Ada"), own_limits: true, folded: false }
+    today $9.000000000 of $20.000000000, Green 450
+    month $9.000000000 of $25.000000000, Green 360
+  More { list: Fonsos, count: 1, is_open: false }
+Projects
+  Project { name: Some("spring-launch"), workspace: Some("Launch team"), folded: false }
+    today $9.000000000
+    month $9.000000000
+SignIns
+  SignIn { name: None, folded: false }
+    today $9.000000000
+    month $9.000000000
+Media
+  AboutMedia { across_computers: None, unreadable: 0, is_unreadable: false }
+  NoMediaRule
+Reached
+  Reached { whose: Everyone, span: Day, limit: 11000000000, at: 1767268805000, outcome: Waits { computer: "key-of-studio", card: "example-card" } }
+  Reached { whose: Everyone, span: Day, limit: 10000000000, at: 1767268804000, outcome: Refused }
+AtLimit
+  AtLimit(AsksFirst)
+
+== budget-owner-v1.5/events.request.json
+the phone asks this
+
+== budget-owner-v1.5/extend.reply.json
+nothing for this page
+
+== budget-owner-v1.5/extend.request.json
+nothing for this page
+
+== budget-owner-v1.5/pending.reply.json
+nothing for this page
+
+== budget-owner-v1.5/pending.request.json
+nothing for this page
+
+== budget-owner-v1.5/pushed-report.reply.json
+nothing for this page
+
+== budget-owner-v1.5/pushed-report.request.json
+nothing for this page
+
+== budget-owner-v1.5/refuse.reply.json
+nothing for this page
+
+== budget-owner-v1.5/refuse.request.json
+nothing for this page
+
+== budget-owner-v1.5/release.reply.json
+nothing for this page
+
+== budget-owner-v1.5/release.request.json
+nothing for this page
+
+== budget-owner-v1.5/repeat-allow.reply.json
+nothing for this page
+
+== budget-owner-v1.5/repeat-allow.request.json
+nothing for this page
+
+== budget-owner-v1.5/repeat-extension.reply.json
+nothing for this page
+
+== budget-owner-v1.5/repeat-extension.request.json
+nothing for this page
+
+== budget-owner-v1.5/repeat-pending.reply.json
+nothing for this page
+
+== budget-owner-v1.5/repeat-pending.request.json
+nothing for this page
+
+== budget-owner-v1.5/retry-no-hold.reply.json
+nothing for this page
+
+== budget-owner-v1.5/retry-no-hold.request.json
+nothing for this page
+
+== budget-owner-v1.5/retry-refuse.reply.json
+nothing for this page
+
+== budget-owner-v1.5/retry-refuse.request.json
+nothing for this page
+
+== budget-owner-v1.5/status-crossed.reply.json
+read from studio, synced at None
+About
+  About { time_zone: "UTC", no_limits: false, differ: [] }
+Overall
+  Overall
+    today $9.000000000 of $11.000000000, Red 818, reached
+    month $9.000000000 of $30.000000000, Green 300
+    AsksFirst
+    HeldToday { nano_usd: 9000000000 }
+Computers
+  Computer { computer: WhichComputer { paired: Some(ComputerName { key: "key-of-studio", name: "studio" }), reported: None }, report: Nothing, differs: [] }
+    today -
+    month -
+  Computer { computer: WhichComputer { paired: Some(ComputerName { key: "key-of-mbp", name: "mbp" }), reported: None }, report: Nothing, differs: [] }
+    today -
+    month -
+Fonsos
+  EveryFonso
+    today - of $20.000000000
+    month -
+  Fonso { id: "example-alfonso", name: Some("Ada"), own_limits: true, folded: false }
+    today $9.000000000 of $20.000000000, Green 450
+    month $9.000000000 of $25.000000000, Green 360
+  More { list: Fonsos, count: 1, is_open: false }
+Projects
+  Project { name: Some("spring-launch"), workspace: Some("Launch team"), folded: false }
+    today $9.000000000
+    month $9.000000000
+SignIns
+  SignIn { name: None, folded: false }
+    today $9.000000000
+    month $9.000000000
+Media
+  AboutMedia { across_computers: None, unreadable: 0, is_unreadable: false }
+  NoMediaRule
+AtLimit
+  AtLimit(AsksFirst)
+
+== budget-owner-v1.5/status-crossed.request.json
+the phone asks this
+
+== budget-owner-v1.5/status-day-one.reply.json
+read from studio, synced at None
+About
+  About { time_zone: "UTC", no_limits: false, differ: [] }
+Overall
+  Overall
+    today $7.000000000 of $10.000000000, Green 700
+    month $7.000000000 of $30.000000000, Green 233
+    HeldToday { nano_usd: 7000000000 }
+Computers
+  Computer { computer: WhichComputer { paired: Some(ComputerName { key: "key-of-studio", name: "studio" }), reported: None }, report: Nothing, differs: [] }
+    today -
+    month -
+  Computer { computer: WhichComputer { paired: Some(ComputerName { key: "key-of-mbp", name: "mbp" }), reported: None }, report: Nothing, differs: [] }
+    today -
+    month -
+Fonsos
+  EveryFonso
+    today - of $20.000000000
+    month -
+  Fonso { id: "example-alfonso", name: Some("Ada"), own_limits: true, folded: false }
+    today $7.000000000 of $20.000000000, Green 350
+    month $7.000000000 of $25.000000000, Green 280
+  More { list: Fonsos, count: 1, is_open: false }
+Projects
+  Project { name: Some("spring-launch"), workspace: Some("Launch team"), folded: false }
+    today $7.000000000
+    month $7.000000000
+SignIns
+  SignIn { name: None, folded: false }
+    today $7.000000000
+    month $7.000000000
+Media
+  AboutMedia { across_computers: None, unreadable: 0, is_unreadable: false }
+  NoMediaRule
+AtLimit
+  AtLimit(Refuses)
+
+== budget-owner-v1.5/status-day-one.request.json
+the phone asks this
+
+== budget-owner-v1.5/subscribe.notice.json
+revision 1767268807000 is read
+
+== budget-owner-v1.5/subscribe.request.json
+the phone asks this
+
+== budget-owner-v1.5/zero-estimate.reply.json
+nothing for this page
+
+== budget-owner-v1.5/zero-estimate.request.json
+nothing for this page
+
+== budget-unknown-payer-v1/none.json
+read from studio, synced at None
+About
+  About { time_zone: "UTC", no_limits: true, differ: [] }
+Overall
+  Overall
+    today $0.000000000
+    month $0.000000000
+Computers
+  Computer { computer: WhichComputer { paired: Some(ComputerName { key: "key-of-studio", name: "studio" }), reported: None }, report: Nothing, differs: [] }
+    today -
+    month -
+  Computer { computer: WhichComputer { paired: Some(ComputerName { key: "key-of-mbp", name: "mbp" }), reported: None }, report: Nothing, differs: [] }
+    today -
+    month -
+Fonsos
+  EveryFonso
+    today -
+    month -
+  More { list: Fonsos, count: 2, is_open: false }
+Projects
+  More { list: Projects, count: 1, is_open: false }
+Media
+  AboutMedia { across_computers: None, unreadable: 0, is_unreadable: false }
+  NoMediaRule
+AtLimit
+  AtLimit(Refuses)
+  WhenUnreachable { does: KeepsGoing, media_goes_on: false }
+
+== budget-unknown-payer-v1/one-key.json
+read from studio, synced at None
+About
+  About { time_zone: "UTC", no_limits: true, differ: [] }
+Uncounted
+  Uncounted { credential: "apikey:nano-gpt", name: Some(SignInName { provider: "nano-gpt", name: "NanoGPT", label: None }), calls: 12 }
+Overall
+  Overall
+    today $0.000000000
+    month $0.000000000
+Computers
+  Computer { computer: WhichComputer { paired: Some(ComputerName { key: "key-of-studio", name: "studio" }), reported: None }, report: Nothing, differs: [] }
+    today -
+    month -
+  Computer { computer: WhichComputer { paired: Some(ComputerName { key: "key-of-mbp", name: "mbp" }), reported: None }, report: Nothing, differs: [] }
+    today -
+    month -
+Fonsos
+  EveryFonso
+    today -
+    month -
+  More { list: Fonsos, count: 2, is_open: false }
+Projects
+  More { list: Projects, count: 1, is_open: false }
+Media
+  AboutMedia { across_computers: None, unreadable: 0, is_unreadable: false }
+  NoMediaRule
+AtLimit
+  AtLimit(Refuses)
+  WhenUnreachable { does: KeepsGoing, media_goes_on: false }
+
+== budget-unknown-payer-v1/two-keys.json
+read from studio, synced at None
+About
+  About { time_zone: "UTC", no_limits: true, differ: [] }
+Uncounted
+  Uncounted { credential: "apikey:nano-gpt", name: Some(SignInName { provider: "nano-gpt", name: "NanoGPT", label: None }), calls: 12 }
+  Uncounted { credential: "apikey:my-provider:work", name: None, calls: 3 }
+Overall
+  Overall
+    today $0.000000000
+    month $0.000000000
+Computers
+  Computer { computer: WhichComputer { paired: Some(ComputerName { key: "key-of-studio", name: "studio" }), reported: None }, report: Nothing, differs: [] }
+    today -
+    month -
+  Computer { computer: WhichComputer { paired: Some(ComputerName { key: "key-of-mbp", name: "mbp" }), reported: None }, report: Nothing, differs: [] }
+    today -
+    month -
+Fonsos
+  EveryFonso
+    today -
+    month -
+  More { list: Fonsos, count: 2, is_open: false }
+Projects
+  More { list: Projects, count: 1, is_open: false }
+Media
+  AboutMedia { across_computers: None, unreadable: 0, is_unreadable: false }
+  NoMediaRule
+AtLimit
+  AtLimit(Refuses)
+  WhenUnreachable { does: KeepsGoing, media_goes_on: false }
+

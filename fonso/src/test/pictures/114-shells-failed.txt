@@ -1,0 +1,21 @@
+button “Menu”  14,38 44x44
+button “Filter”  302,38 44x44
+text “Juniper”  152.3,50.7 55x19
+    152.3,50.7 55x19 Juniper
+text “Working, Harbour walk · studio”  0,92 360x70
+    104,100 53x19.3 Working
+    89,122.3 123.7x18 Harbour walk · studio
+tab “Work 2”, not chosen  16,168 80.7x36
+    34.3,178 44x16.3 Work 2
+tab “Asks 1”, not chosen  96.7,168 79.3x36
+    115,178 42.7x16.3 Asks 1
+tab “Timeline”, not chosen  176,168 91.7x36
+    194.3,178 55x16.3 Timeline
+tab “Shells”, chosen  267.7,168 75.7x36
+    286,178 39x16.3 Shells
+one of several “This Fonso”, not chosen  16,217 93x34
+    29,224.3 67x19.3 This Fonso
+one of several “With workers”, chosen  116,217 109.3x34
+    129,224.3 83.3x19.3 With workers
+text “Couldn’t read the shells on studio. Trying again…”  24,258 277.7x18
+    24,258 277.7x18 Couldn’t read the shells on studio. Trying again…

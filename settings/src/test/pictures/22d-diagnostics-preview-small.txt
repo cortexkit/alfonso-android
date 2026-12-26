@@ -1,0 +1,13 @@
+button “Back”  14,30 44x44
+heading “Preview file”  114.7,42 90.3x19.7
+    114.7,42 90.3x19.7 Preview file
+text “14:02:07 The app came to the front. Network 3: Wi-Fi.”  22,87 276x38
+    22,87 276x38 in 2 lines 14:02:07 The app came to the front. Network 3: Wi-Fi.
+text “14:02:07 Computer 1: trying the address in the home network.”  22,131 276x38
+    22,131 276x38 in 2 lines 14:02:07 Computer 1: trying the address in the home network.
+text “14:02:09 Computer 1: no answer there, trying the relay.”  22,175 276x38
+    22,175 276x38 in 2 lines 14:02:09 Computer 1: no answer there, trying the relay.
+text “14:02:10 Computer 1: connected over the relay after 2.9 s.”  22,219 276x38
+    22,219 276x38 in 2 lines 14:02:10 Computer 1: connected over the relay after 2.9 s.
+text “14:02:11 Computer 1: 4 lists read in 0.6 s.”  22,263 276x38
+    22,263 276x38 in 2 lines 14:02:11 Computer 1: 4 lists read in 0.6 s.

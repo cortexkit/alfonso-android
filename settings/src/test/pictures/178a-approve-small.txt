@@ -1,0 +1,13 @@
+sheet “Project folder · On studio”  0,208 320x432
+heading “Project folder · On studio”  22,234 212.7x25
+    22,234 212.7x25 Project folder · On studio
+text “Garden”  32,289 52.3x21
+    32,289 52.3x21 Garden
+text “/Users/mila/garden/2026/drawings-and-photos”  32,310 256x46
+    32,310 256x46 in 2 lines /Users/mila/garden/2026/drawings-and-photos
+text “Approve only folders you trust. Fonsos can read and change the files in an approved folder.”  22,382 276x60
+    22,382 276x60 in 3 lines Approve only folders you trust. Fonsos can read and change the files in an approved folder.
+button “Approve”  16,458 288x52
+    130.3,473.7 59.7x21 Approve
+button “Cancel”  16,520 288x52
+    135.3,535.7 49.3x21 Cancel

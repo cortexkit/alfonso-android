@@ -1,0 +1,6 @@
+button “Back”  16,38 44x44
+field “Search, ”  70,36 274x48
+    70,36 113.3x21 
+    114,48.7 49x23 Search
+heading “Find a message in this chat.”  51,212 258x28.7
+    51,212 258x28.7 Find a message in this chat.

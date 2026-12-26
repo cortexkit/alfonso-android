@@ -1,0 +1,10 @@
+button “Menu”  14,38 44x44
+button “Filter”  302,38 44x44
+text “Juniper”  152.3,50.7 55x19
+    152.3,50.7 55x19 Juniper
+text “Working, Harbour walk · studio”  0,92 360x70
+    104,100 53x19.3 Working
+    89,122.3 123.7x18 Harbour walk · studio
+text “Details of Juniper”  24,162 102x18
+    24,162 102x18 Details of Juniper
+text “Juniper”, Working  0,724 360x80

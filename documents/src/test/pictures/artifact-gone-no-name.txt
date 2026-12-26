@@ -1,0 +1,8 @@
+heading “File, home-pc”  50,43.3 50.3x37.7
+    50,43.3 28x19.7 File
+    50,63 50.3x18 home-pc
+button “Close”  302,40 44x44
+heading “File”  162.3,472.7 35.3x28.7
+    162.3,472.7 35.3x28.7 File
+text “This file is no longer there.”  92.3,509.3 175.7x22
+    92.3,509.3 175.7x22 This file is no longer there.

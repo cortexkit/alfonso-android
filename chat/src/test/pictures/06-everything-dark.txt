@@ -1,0 +1,27 @@
+button “Menu”  14,38 44x44
+button “Search”  204,38 48x44
+button “Needs you”, 3  252,38 48x44
+button “Chat detail”  300,38 48x44
+button “Juniper, Voice call, Juniper”  77.3,38 109x44
+    91.3,50.7 55x19 Juniper
+text “Good. Put it on the first page.”, You · 14:01  122.7,312.7 207.3x23
+text “The first page has room for one map and three lines. The ramp should be one of them.”  52,370.7 280x40
+button “handout.md, harbour, 0.4 s”  28,417.7 304x38
+    52,427.7 80.7x17.7 handout.md
+    140.7,427.7 44.7x18 harbour
+    305,427.7 27x18 0.4 s
+text “The first page has room for three lines. I’ll shorten the old text.”, Juniper · 14:02  16,473.7 328x46
+button “handout.md, harbour, +1, −1, −The walk takes an hour. / +The upper path takes 35 minutes.”  28,537.7 304x95
+    52,547.7 80.7x17.7 handout.md
+    140.7,547.7 44.7x18 harbour
+    305,548.7 12x16 +1
+    320,548.7 12x16 −1
+    61,580.7 242x38 in 2 lines −The walk takes an hour. / +The upper path takes 35 minutes.
+button “Running, Check the page size”  28,632.7 304x38
+    52,643 134.3x17.7 Check the page size
+text “Working”  0,676.7 360x37.3
+    41,690.7 53x19.3 Working
+button “More for Juniper”  24,746 44x44
+field “Message Juniper, ”  76,747 218x43
+    76,747 113.3x23 
+button “Stop”  294,746 42x44

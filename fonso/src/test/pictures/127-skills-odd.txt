@@ -1,0 +1,48 @@
+button “Back”  14,38 44x44
+heading “What Juniper is made of”  86.3,50 187x19.7
+    86.3,50 187x19.7 What Juniper is made of
+text “SWE head persona”  22,88 316x20
+    22,88 316x20 SWE head persona
+tab “Tools”, not chosen  16,124 68.7x36
+    33.3,134 34.3x16.3 Tools
+tab “Flows”, not chosen  84.7,124 71.3x36
+    102,134 37x16.3 Flows
+tab “Skills”, chosen  156,124 68.7x36
+    173.3,134 34.3x16.3 Skills
+tab “Workers”, not chosen  224.7,124 86.7x36
+    242,134 52.3x16.3 Workers
+tab “Plugins”, not chosen  311.3,124 32.7x36
+    328.7,134 47.7x16.3 Plugins
+heading “Skills, SKILLS, 3”  22,186 60.3x18
+    22,186 47.7x18 SKILLS
+    75.7,186 6.7x16 3
+text “Off hides a skill.”  22,212 92x18
+    22,212 92x18 Off hides a skill.
+text “Search lets Juniper find it when needed.”  22,230 232x18
+    22,230 232x18 Search lets Juniper find it when needed.
+text “Pinned also puts a shortcut in the prompt.”  22,248 243x18
+    22,248 243x18 Pinned also puts a shortcut in the prompt.
+text “Plain language”  32,286 107x21
+    32,286 107x21 Plain language
+text “Package”  32,307 50x18
+    32,307 50x18 Package
+text “Older saved choices disagree. Choose again.”  32,325 257.7x18
+    32,325 257.7x18 Older saved choices disagree. Choose again.
+one of several “Off”, not chosen  32,352 98.7x34
+    71.7,361 19.7x16.3 Off
+one of several “Search”, not chosen  130.7,352 98.7x34
+    158,361 44.3x16.3 Search
+one of several “Pinned”, not chosen, can't be pressed  229.3,352 98.7x34
+    256.7,361 44.3x16.3 Pinned
+button “Keep Search, Plain language, Keep Search”  32,400 106x34
+    45,409 80x16.3 Keep Search
+text “Tide tables”  32,462 80.3x21
+    32,462 80.3x21 Tide tables
+text “Package”  32,483 50x18
+    32,483 50x18 Package
+text “Unavailable.”  32,501 69.7x18
+    32,501 69.7x18 Unavailable.
+text “The folder isn’t there.”  32,519 122x18
+    32,519 122x18 The folder isn’t there.
+text “Project folder: The source is unavailable.”  16,547 328x66
+    66,559 262x42 in 2 lines Project folder: The source is unavailable.

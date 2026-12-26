@@ -1,0 +1,15 @@
+button “Back”  14,30 44x44
+heading “Key Guard”  120.3,42 79x19.7
+    120.3,42 79x19.7 Key Guard
+text “key-guard”  24,84 66x19
+    24,84 66x19 key-guard
+text “A module you installed”  24,103 132.7x18
+    24,103 132.7x18 A module you installed
+text “Your chats, Can read your messages and change them before the model sees them. Can see what tools return and change it before the model or a program sees it., studio, home-pc”  32,149 171.3x159
+    32,149 77.3x21 Your chats
+    32,170 171.3x120 in 6 lines Can read your messages and change them before the model sees them. Can see what tools return and change it before the model or a program sees it.
+    32,290 95.3x18 studio, home-pc
+button “Revoke, Your chats, Revoke”  215.3,211.3 72.7x34
+    228.3,220.3 46.7x16.3 Revoke
+text “studio: The module key-guard runs, but its description of what it does in chats is faulty. Another version of the module can change that. New chats wait until that changes, or until you turn the module off or remove it on the Permissions page. Chats that already run go on as they are.”  32,320 256x172
+    59,332 229x160 in 8 lines studio: The module key-guard runs, but its description of what it does in chats is faulty. Another version of the module can change that. New chats wait until that changes, or until you turn the module off or remove it on the Permissions page. Chats that already run go on as they are.

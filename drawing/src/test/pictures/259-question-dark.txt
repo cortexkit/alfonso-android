@@ -1,0 +1,7 @@
+sheet “Discard your drawing?”  0,595 360x225
+heading “Discard your drawing?”  22,621 190x25
+    22,621 190x25 Discard your drawing?
+button “Keep drawing”  16,662 328x52
+    131,677.7 98x21 Keep drawing
+button “Discard”  16,724 328x52
+    152.7,739.7 55x21 Discard

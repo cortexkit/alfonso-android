@@ -1,0 +1,18 @@
+button “Back”  14,38 44x44
+heading “Gmail”  157.7,50 44.7x19.7
+    157.7,50 44.7x19.7 Gmail
+text “mila@harbour.example”  22,92 316x20
+    22,92 316x20 mila@harbour.example
+text “On studio”  22,112 316x20
+    22,112 316x20 On studio
+text “Ask me when a Fonso needs more access”  32,138 236x66
+    32,150 236x42 in 2 lines Ask me when a Fonso needs more access
+switch “Ask me when a Fonso needs more access”, on  281,157.3 46x27
+text “Couldn’t load the settings and rules.”  30,228 221.7x20
+    30,228 221.7x20 Couldn’t load the settings and rules.
+button “Try again”  30,260 85x34
+    43,269 59x16.3 Try again
+heading “Done in your name, DONE IN YOUR NAME”  22,341 148x18
+    22,341 148x18 DONE IN YOUR NAME
+text “Couldn’t load the history.”  24,367 141.7x18
+    24,367 141.7x18 Couldn’t load the history.

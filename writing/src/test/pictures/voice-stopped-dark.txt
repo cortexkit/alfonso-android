@@ -1,0 +1,7 @@
+button “Juniper”  24,746 44x44
+text “The recording stopped.”, is said when it changes  92,748 102.3x40
+    92,748 102.3x40 in 2 lines The recording stopped.
+button “Discard”  200.3,758 67.7x20
+    210.3,758 47.7x20 Discard
+button “Use it”  268,751 62x34
+    281,760 36x16.3 Use it

@@ -1,0 +1,44 @@
+button “Back”  14,38 44x44
+button “Add a secret”  302,38 44x44
+heading “Sign-ins & keys”  120,50 119.7x19.7
+    120,50 119.7x19.7 Sign-ins & keys
+tab “Sign-ins & keys”, not chosen  16,94 164x44
+    49,108 98x16.3 Sign-ins & keys
+tab “Secrets”, chosen  180,94 164x44
+    238,108 48.3x16.3 Secrets
+field “Search secrets, ”  16,140 328x48
+    16,140 113.3x21 
+    60,152.7 105.3x23 Search secrets
+text “Secrets are API keys, website logins and sudo passwords your Fonsos can use without ever seeing them. They’re on all your computers, and a Fonso needs your approval before it can use one.”  24,198 312x72
+    24,198 312x72 in 4 lines Secrets are API keys, website logins and sudo passwords your Fonsos can use without ever seeing them. They’re on all your computers, and a Fonso needs your approval before it can use one.
+heading “atlas-api, API key”  32,297 144.7x25
+    32,297 75x25 atlas-api
+    124,300.7 43.7x18 API key
+text “Used on api.harbour-print.example, under /v1”  32,324 296x48
+    59,328 269x40 in 2 lines Used on api.harbour-print.example, under /v1
+text “Key goes in the X-Api-Key header”  32,374 202.3x20
+    32,374 202.3x20 Key goes in the X-Api-Key header
+text “Moss, Until revoked”  82,407 75x61
+    82,419 35.3x19 Moss
+    82,438 75x18 Until revoked
+button “Revoke, Moss, Revoke”  255.3,420.3 72.7x34
+    268.3,429.3 46.7x16.3 Revoke
+button “Keep on one computer…”  32,480 177.7x34
+    45,489 151.7x16.3 Keep on one computer…
+button “Delete atlas-api”  32,528 151.3x34
+    71,537 99.3x16.3 Delete atlas-api
+heading “harbour-api, API key, Only on studio”  32,599 282.7x25
+    32,599 100.3x25 harbour-api
+    149.3,602.7 43.7x18 API key
+    219,602.7 86.7x18 Only on studio
+text “Used on api.harbour-print.example, under /v1”  32,626 296x48
+    59,630 269x40 in 2 lines Used on api.harbour-print.example, under /v1
+text “Key goes in the X-Api-Key header”  32,676 202.3x20
+    32,676 202.3x20 Key goes in the X-Api-Key header
+text “Tally, Until revoked”  82,709 75x61
+    82,721 30.3x19 Tally
+    82,740 75x18 Until revoked
+button “Revoke, Tally, Revoke”  255.3,722.3 72.7x34
+    268.3,731.3 46.7x16.3 Revoke
+button “Share with all your computers”  32,782 214x34
+    45,791 188x16.3 Share with all your computers

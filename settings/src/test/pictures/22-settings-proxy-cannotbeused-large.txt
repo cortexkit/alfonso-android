@@ -1,0 +1,23 @@
+button “Back”  14,38 44x44
+heading “Settings”  141.3,47.7 77.3x24.3
+    141.3,47.7 77.3x24.3 Settings
+text “mila@example.com”  32,106 248.7x37
+    32,106 248.7x37 mila@example.com
+text “Mila’s phone”  32,143 144x37.3
+    32,143 144x37.3 Mila’s phone
+text “The proxy that’s set for this phone’s network can’t be used. Check it in Android’s settings, or use another network.”  32,188.3 296x186.7
+    32,188.3 296x186.7 in 5 lines The proxy that’s set for this phone’s network can’t be used. Check it in Android’s settings, or use another network.
+button “Personalization, Your name, how technical you are, reply length and more”  16,401 328x199.7
+    66,413 196.7x37 Personalization
+    66,450 237x138.7 in 4 lines Your name, how technical you are, reply length and more
+button “Look & Feel, Light”  16,612.7 328x61
+    66,624.7 147x37 Look & Feel
+    245,625.3 58x35.3 Light
+button “Notifications, Off”  16,673.7 328x61
+    66,685.7 161.7x37 Notifications
+    267,686.3 36x35.3 Off
+button “App permissions”  16,734.7 328x61
+    66,746.7 211.7x37 App permissions
+button “Storage, 112 MB”  16,795.7 328x24.3
+    66,807.7 98.3x37 Storage
+    213.7,808.3 89.3x35.3 112 MB

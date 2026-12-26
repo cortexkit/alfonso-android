@@ -1,0 +1,41 @@
+{
+ "agents": [
+  {
+   "activity": "idle",
+   "activityAtMs": 1806305428000,
+   "agentId": "agent_441455d7b77ae022",
+   "board": {
+    "lanes": [],
+    "statusState": "focused",
+    "statusText": "The recipe book is ready for the printer",
+    "truncated": false,
+    "updatedAtMs": 1806305400000
+   },
+   "latestActivityMs": 1806305428000,
+   "pendingAskCount": 0,
+   "project": {
+    "id": "pj-5bf8bf49",
+    "roots": [
+     "/projects/recipe-box"
+    ]
+   },
+   "residence": {
+    "harness": "opencode",
+    "session": "ses_105627cd8ba961fdbe56",
+    "state": "active"
+   },
+   "unreadNoticeCount": 0,
+   "waitingModulesKnown": false,
+   "work": {
+    "campaigns": 0,
+    "consults": 0,
+    "masons": 0,
+    "sidekicks": 0
+   }
+  }
+ ],
+ "cursor": "a97ce84661845f61206461404ed2a3ad:3",
+ "final": true,
+ "kind": "changes",
+ "unreadNoticeCount": 0
+}

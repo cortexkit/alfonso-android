@@ -1,0 +1,28 @@
+button “Back”  14,38 44x44
+heading “Juniper”  130.7,44 98.7x32
+    170.7,50.3 58.7x19.7 Juniper
+text “Open tides.example, Website: reading only, studio, home-pc”  32,106 143.3x59
+    32,106 143.3x21 Open tides.example
+    32,127 132.3x20 Website: reading only
+    32,147 95.3x18 studio, home-pc
+button “Revoke, Open tides.example, Revoke”  255.3,118.3 72.7x34
+    268.3,127.3 46.7x16.3 Revoke
+text “Send mail as Mila, Account: mila@harbour.example, To: anna@harbour-print.example, studio”  32,205 203x79
+    32,205 128.3x21 Send mail as Mila
+    32,226 202x20 Account: mila@harbour.example
+    32,246 203x20 To: anna@harbour-print.example
+    32,266 36.3x18 studio
+button “Revoke, Send mail as Mila, Revoke”  255.3,227.3 72.7x34
+    268.3,236.3 46.7x16.3 Revoke
+text “Needs your confirmation on home-pc”  32,299 214x18
+    32,299 214x18 Needs your confirmation on home-pc
+button “Confirm…, Send mail as Mila, Confirm…”  266.7,298 61.3x20
+    266.7,298 61.3x20 Confirm…
+text “Send mail as Mila, Account: mila@harbour.example, To: press@harbour.example, Not allowed, studio, home-pc”  32,372 200.3x117
+    32,372 128.3x21 Send mail as Mila
+    32,393 200.3x40 in 2 lines Account: mila@harbour.example
+    32,433 174x20 To: press@harbour.example
+    32,453 68.7x18 Not allowed
+    32,471 95.3x18 studio, home-pc
+button “Allow again…, Send mail as Mila, Allow again…”  244.3,420.3 83.7x20
+    244.3,420.3 83.7x20 Allow again…

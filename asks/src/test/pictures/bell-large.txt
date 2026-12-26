@@ -1,0 +1,30 @@
+sheet “Needs you”  0,64 360x756
+button “Newest first”  252,96 44x44
+button “Close”  302,96 44x44
+heading “Needs you”  130.7,105.7 98.3x24.3
+    130.7,105.7 98.3x24.3 Needs you
+one of several “All 4”, chosen  16,146 77.3x50.7
+    29,153 51.3x36.7 All 4
+one of several “Approvals 1”, not chosen  100.3,146 164x50.7
+    113.3,153 138x36.7 Approvals 1
+one of several “Asks 3”, not chosen  271.3,146 88.7x50.7
+    284.3,153 76.7x36.7 Asks 3
+text “studio isn’t answering, Last seen 2h ago”  16,200.7 328x132.7
+    66,212.7 262x74 in 2 lines studio isn’t answering
+    66,286.7 190.3x34.7 Last seen 2h ago
+heading “Approvals, APPROVALS, 1”  22,361.3 180x35.3
+    22,361.3 164.3x35.3 APPROVALS
+    192.3,361.3 9.7x32 1
+button “Tally · home-pc, Allow using the key for the printer’s website?, Expires in 9 min”  16,404.7 328x224
+    67,417.7 176x35.3 Tally · home-pc
+    67,458 263x118.3 in 3 lines Allow using the key for the printer’s website?
+    67,581.3 181.3x35.3 Expires in 9 min
+heading “Asks, ASKS, 3”  22,656.7 91.3x35.3
+    22,656.7 71.7x35.3 ASKS
+    99.7,656.7 13.7x32 3
+heading “2”  18,703 156.7x37
+    161.3,705.7 13.3x32 2
+text “Juniper”  18,703 136.3x37
+    59,703 95.3x37 Juniper
+button “What should the first page of the handout show?, Blocking, 12m”  16,747 328x39
+    30,760 300x118.3 in 3 lines What should the first page of the handout show?

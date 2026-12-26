@@ -1,0 +1,60 @@
+{
+ "agents": [
+  {
+   "activity": "idle",
+   "activityAtMs": 1806305418000,
+   "agentId": "agent_c62254b029a0fc87",
+   "board": {
+    "lanes": [
+     {
+      "active": 0,
+      "blocked": 0,
+      "done": 20,
+      "laneId": "ln_52879e59",
+      "onUser": 0,
+      "pending": 0,
+      "title": "Winter sky"
+     },
+     {
+      "active": 0,
+      "blocked": 0,
+      "done": 3,
+      "laneId": "ln_9fd0b8af",
+      "onUser": 0,
+      "pending": 2,
+      "title": "Names of the stars"
+     }
+    ],
+    "statusState": "focused",
+    "statusText": "The winter sky is finished.",
+    "truncated": false,
+    "updatedAtMs": 1806305400000
+   },
+   "latestActivityMs": 1806305418000,
+   "pendingAskCount": 0,
+   "project": {
+    "id": "pj-61c9c83d",
+    "roots": [
+     "/projects/star-atlas"
+    ]
+   },
+   "residence": {
+    "harness": "opencode",
+    "session": "ses_6c192229023ecad4edc2",
+    "state": "active"
+   },
+   "unreadNoticeCount": 0,
+   "waitingModulesKnown": false,
+   "work": {
+    "campaigns": 0,
+    "consults": 0,
+    "masons": 0,
+    "sidekicks": 0
+   }
+  }
+ ],
+ "cursor": "a97ce84661845f61206461404ed2a3ad:2",
+ "final": true,
+ "kind": "changes",
+ "unreadNoticeCount": 0
+}

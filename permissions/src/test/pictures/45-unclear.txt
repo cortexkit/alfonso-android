@@ -1,0 +1,11 @@
+button “Back”  14,38 44x44
+heading “Juniper”  130.7,44 98.7x32
+    170.7,50.3 58.7x19.7 Juniper
+text “agent_7b1e0c44d2aa4f19”  24,92 161.3x19
+    24,92 161.3x19 agent_7b1e0c44d2aa4f19
+text “Open tides.example, Website: reading only, studio, home-pc”  32,139 143.3x59
+    32,139 143.3x21 Open tides.example
+    32,160 132.3x20 Website: reading only
+    32,180 95.3x18 studio, home-pc
+button “Revoke, Open tides.example, Revoke”  255.3,151.3 72.7x34
+    268.3,160.3 46.7x16.3 Revoke

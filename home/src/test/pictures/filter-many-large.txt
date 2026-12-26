@@ -1,0 +1,29 @@
+sheet “Filter”  0,64 360x756
+heading “Filter”  22,90 74x42.3
+    22,90 74x42.3 Filter
+text “14 of 14 Fonsos”  32,148.3 188.3x79
+    32,148.3 188.3x79 in 2 lines 14 of 14 Fonsos
+button “Clear all”  232.3,169 95.7x37.3
+    232.3,169 95.7x37.3 Clear all
+text “Harness”  32,293.7 130.3x35.3
+    32,293.7 130.3x35.3 HARNESS
+text “Any”  283.3,293.7 44.7x35.3
+    283.3,293.7 44.7x35.3 Any
+box “something-new, 2 Fonsos, something-new”, off  32,335.3 235.3x50.7
+    45,342.3 190x36.7 something-new
+text “Project”  32,410.3 126.7x35.3
+    32,410.3 126.7x35.3 PROJECT
+button “Clear Project, Clear”  266.7,409.3 61.3x37.3
+    266.7,409.3 61.3x37.3 Clear
+box “Harbour project 1”, off  32,452 237.3x50.7
+    45,459 211.3x36.7 Harbour project 1
+box “Harbour project 2 · a4c1”, off  32,502.7 296x85.3
+    45,509.7 270x71.3 in 2 lines Harbour project 2 · a4c1
+box “Harbour project 3 · a4c2”, off  32,588 296x85.3
+    45,595 270x71.3 in 2 lines Harbour project 3 · a4c2
+box “No name”, off  32,673.3 135.3x50.7
+    45,680.3 109.3x36.7 No name
+box “Harbour project 5”, off  32,724 241.7x50.7
+    45,731 215.7x36.7 Harbour project 5
+box “Harbour project 6”, off  32,774.7 242x11.3
+    45,781.7 216x36.7 Harbour project 6

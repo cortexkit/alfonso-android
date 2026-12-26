@@ -1,0 +1,10 @@
+# The Rust that the whole core is built with, so that the same commit gives the same bytes on every computer. The build
+# servers and the release computer have it installed. After a new number, compare the pictures of the Fonsos, which the
+# core draws, and the size of the app with those from before.
+[toolchain]
+channel = "1.100.0"
+profile = "minimal"
+components = ["clippy", "rustfmt"]
+# The three processors of Android aren't named here. The build servers without a network test the core and don't have them,
+# and there rustup would try to load them and end every command with an error. Who builds the app needs
+# aarch64-linux-android, armv7-linux-androideabi and x86_64-linux-android.

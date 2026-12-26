@@ -1,0 +1,23 @@
+heading “Birch, studio”  16,32.7 242x39
+    64,32.7 38x21 Birch
+    83,53.7 36x18 studio
+button “Close”  260,30 44x44
+text “Persona, Sign writer, New persona, written by Birch. Saved in its workspace if you hire.”  32,80 256x57
+    32,80 78.3x21 Sign writer
+    32,101 256x36 in 2 lines New persona, written by Birch. Saved in its workspace if you hire.
+button “persona-sign-writer.md”  32,137 256x48
+    59,150.7 170.3x21 persona-sign-writer.md
+text “Made of, 2 changes from the persona’s defaults, Code search: off, Web search: on”  32,185 256x96
+    32,185 48x18 Made of
+    32,203 256x42 in 2 lines 2 changes from the persona’s defaults
+    32,245 95x18 Code search: off
+    32,263 89x18 Web search: on
+text “Runs on, Model Runner, Claude Opus 5.6”  32,321 101x57
+    32,321 47.3x18 Runs on
+    32,339 101x21 Model Runner
+    32,360 95x18 Claude Opus 5.6
+text “Birch’s reason”  32,418 80x18
+    32,418 80x18 Birch’s reason
+text “The signs need three languages and a printer who asks every day. That takes the time I need for the handout.”  32,436 256x92
+text “Birch asked Ada, not you. Ada answers it.”  30,542 254.7x20
+    30,542 254.7x20 Birch asked Ada, not you. Ada answers it.

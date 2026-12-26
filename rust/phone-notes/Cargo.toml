@@ -1,0 +1,27 @@
+[package]
+name = "phone-notes"
+description = "A person's notes on one document, from the first letter to the Fonso's answer, without connection, clock, thread or file"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+phone-merge = { path = "../phone-merge" }
+# For which words of a draft were spoken.
+phone-voice = { path = "../phone-voice" }
+phone-wire = { path = "../phone-wire" }
+serde = { workspace = true, features = ["rc"] }
+serde_json.workspace = true
+# The checksum of an earlier version, whose bytes come from a computer.
+sha2 = "0.10"
+# Where a letter ends, as a person sees it: an emoji of four people is one. The surroundings of a passage are counted in
+# such letters, and a quote never begins or ends within one.
+unicode-segmentation = "1"
+
+[lints]
+workspace = true
+
+# One test program for all behaviour, so that a change in the library links once and not once per topic.
+[[test]]
+name = "behaviour"
+path = "tests/behaviour/main.rs"

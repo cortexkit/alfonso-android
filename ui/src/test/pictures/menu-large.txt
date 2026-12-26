@@ -1,0 +1,9 @@
+button “Fonsos”, chosen  39.3,96 298.7x53
+    84.3,104 91.7x37 Fonsos
+button “Computers”  39.3,149 298.7x53
+    84.3,157 138.7x37 Computers
+button “Delete, studio isn’t answering”, can't be pressed  39.3,202 298.7x87.7
+    84.3,210 80x37 Delete
+    84.3,247 241.7x34.7 studio isn’t answering
+button “Settings”  39.3,302.3 298.7x53
+    84.3,310.3 104x37 Settings

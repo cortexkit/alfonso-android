@@ -1,0 +1,20 @@
+# Recorded automations
+
+What Automations, the service `basal`, answers to a phone. On the wire an automation is a flow.
+
+| Folder | Where it's from | What is in it |
+|---|---|---|
+| `flows-phone-v1` | recorded: `test-vectors/flows-phone-v1` of the repository `basal` | lists, details, templates, refusals, an uninstall, and the watch as it was before it could send changes |
+| `flows-phone-v1.13` | recorded: the same folder there at the tag `flows-phone-v1.13` | the same with `allowed_actions` in each row, and answers to pausing and resuming |
+| `flows-phone-v1-key-wait-pretag` | recorded: the folder of the same name there, at the tag `flows-phone-v1.13` | installs and updates that wait for access to a key, and what becomes of them |
+| `flows-phone-v1-connect-needed-pretag` | recorded: the folder of the same name there, at the tag `flows-phone-v1.13` | the keys that somebody has to add for them |
+| `flows-overview-watch-v2` | recorded: the folder of the same name there, at the tag of the same name | three frames of one watch with `changes`, a page of `only_removed`, and refusals |
+| `made-up` | **made up here** after the description in the README of `flows-overview-watch-v2` | a `hint`, with the list that is read after it |
+
+The recorded ones are unchanged copies. The service has made them with its real handlers, and all names and ids in them are
+invented there. When the service records a `hint`, copy it here and delete `made-up`.
+
+`flows-phone-v1` stays beside the newer one: its rows have no `allowed_actions`, as those of a computer that wasn't updated.
+
+`SHA256SUMS` in each folder has the checksums: `shasum -a 256 -c SHA256SUMS`. The recorded sums are those of the source. Don't
+edit a file to make a test pass. `tests/behaviour/pages.txt` has what the pages make of each of them.

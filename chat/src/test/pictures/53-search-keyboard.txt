@@ -1,0 +1,15 @@
+button “Back”  16,30 44x44
+field “ramp”  70,28 234x48
+    70,28 113.3x21 ramp
+button “Clear”  271,43 18x18
+button “Juniper, 1:44 PM, The lookout has a ramp of 8 m with a rail, so a pram gets up there.”  16,88 288x102
+    32,102 50.7x21 Juniper
+    243.3,103.3 44.7x18 1:44 PM
+    32,130 256x46 in 2 lines The lookout has a ramp of 8 m with a rail, so a pram gets up there.
+button “You, Tue 5:20 PM, Is the ramp steep? My mother comes with her walker.”  16,200 288x102
+    32,214 25.7x21 You
+    217.3,215.3 70.7x18 Tue 5:20 PM
+    32,242 256x46 in 2 lines Is the ramp steep? My mother comes with her walker.
+button “Juniper, Tue 5:21 PM, 4 %. That’s flatter than the ramp at the station.”  16,312 288x38
+    32,326 50.7x21 Juniper
+    220.3,327.3 67.7x18 Tue 5:21 PM

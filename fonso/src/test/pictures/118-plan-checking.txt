@@ -1,0 +1,38 @@
+sheet “Juniper’s next plan”  0,64 360x756
+heading “Juniper’s next plan”  22,90 160x25
+    22,90 160x25 Juniper’s next plan
+text “Checking when the plan will apply…”  22,131 216.7x20
+    22,131 216.7x20 Checking when the plan will apply…
+text “What changes”  22,161 121.3x25
+    22,161 121.3x25 What changes
+heading “Tools, TOOLS”  22,212 46.7x18
+    22,212 46.7x18 TOOLS
+button “Read a file, Agent Foundational Toolkit, Changed”, folded  16,238 328x63
+    32,250 76x21 Read a file
+    32,271 155.3x18 Agent Foundational Toolkit
+    247.7,260 55.3x19 Changed
+text “Open a page, Voice and Media, Added”  16,301 328x63
+    32,313 89.7x21 Open a page
+    32,334 96.3x18 Voice and Media
+    287.7,323 40.3x19 Added
+heading “Instructions, INSTRUCTIONS”  22,392 104.7x18
+    22,392 104.7x18 INSTRUCTIONS
+text “Project instructions, Agent Coordination, Changed”  16,418 328x63
+    32,430 142.3x21 Project instructions
+    32,451 111.7x18 Agent Coordination
+    272.7,440 55.3x19 Changed
+text “− Check the walking times.”  32,481 154.3x18
+    32,481 154.3x18 − Check the walking times.
+text “+ Check the walking times against the tide table.”  32,502 279x18
+    32,502 279x18 + Check the walking times against the tide table.
+heading “What Juniper sees now, WHAT JUNIPER SEES NOW”  22,560 182.3x18
+    22,560 182.3x18 WHAT JUNIPER SEES NOW
+text “Claude Opus 5.6, Juniper is still using the previous tools and instructions.”  16,586 328x64
+    32,598 118.7x21 Claude Opus 5.6
+    32,619 296x36 in 2 lines Juniper is still using the previous tools and instructions.
+text “Applying now can rebuild the prompt cache and cost more. Waiting lets Juniper reuse the cache.”  22,650 316x36
+    22,650 316x36 in 2 lines Applying now can rebuild the prompt cache and cost more. Waiting lets Juniper reuse the cache.
+button “Apply on next context reduction”, can't be pressed  16,696 328x52
+    66,711.7 228x21 Apply on next context reduction
+text “Checking when the plan will apply…”  46,754 201.3x18
+    46,754 201.3x18 Checking when the plan will apply…

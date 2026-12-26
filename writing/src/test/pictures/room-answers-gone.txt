@@ -1,0 +1,6 @@
+text “The post it replies to is gone.”, is said when it changes  46,707 250x18
+    46,707 166.7x18 The post it replies to is gone.
+button “Cancel”  306,692 48x48
+field “Message harbour-walk, Then ”  10,745 298x43
+    10,745 113.3x23 Then 
+button “Send message”  308,744 42x44

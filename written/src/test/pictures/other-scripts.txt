@@ -1,0 +1,4 @@
+text “潮の満ち引きによって道が変わります。上の道はいつでも乾いていて、ベビーカーでも通れます。下の道は満潮の前後二時間は閉まります。”  16,40 328x110.7
+text “เส้นทางด้านบนแห้งตลอดเวลาและเหมาะสำหรับรถเข็นเด็ก ส่วนเส้นทางด้านล่างปิดสองชั่วโมงก่อนและหลังน้ำขึ้นสูงสุด”  16,162.7 328x78
+text “The family 👨‍👩‍👧‍👦 came with a flag 🏴‍☠️ and 👍🏽, and é stands for é.”  16,252.7 328x46
+text “Donaudampfschifffahrtselektrizitätenhauptbetriebswerkbauunterbeamtengesellschaft and https://harbour.example/a/very/long/address/without/any/blank/in/it/that/goes/on/and/on/and/on.html”  16,310.7 328x115

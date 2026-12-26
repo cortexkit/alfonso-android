@@ -1,0 +1,147 @@
+{
+ "result": [
+  {
+   "answerKind": "form",
+   "answerPhotos": true,
+   "askedAt": 1806304200000,
+   "askerAgentID": "agent_7be463c557ed8efd",
+   "askerSessionID": "ses_55e0b4140345a72e2158",
+   "blocking": false,
+   "deliver": "phone",
+   "materialDamage": false,
+   "purpose": "general",
+   "question": "How should the weather report look?",
+   "recipientKind": "user",
+   "requestID": "ask_weather_report",
+   "silencePolicy": {
+    "effectiveAutonomy": 0.6,
+    "mode": "veto_window",
+    "waitUntil": 1806312600000
+   },
+   "urgency": "normal",
+   "revision": 1,
+   "title": "How should the weather report look?",
+   "whyItMatters": "The first report goes out tonight.",
+   "reversibility": 0.8,
+   "round": 1,
+   "rounds": [
+    {
+     "round": 1,
+     "questions": [
+      {
+       "id": "when",
+       "kind": "single",
+       "title": "When does it go out?",
+       "subtitle": "The gauges are read once an hour.",
+       "recommended": "evening",
+       "options": [
+        {
+         "id": "morning",
+         "label": "In the morning"
+        },
+        {
+         "id": "evening",
+         "label": "In the evening",
+         "detail": "With the wind of the whole day."
+        }
+       ]
+      },
+      {
+       "id": "what",
+       "kind": "multi",
+       "title": "What is in it?",
+       "recommended": [
+        "wind",
+        "rain"
+       ],
+       "options": [
+        {
+         "id": "wind",
+         "label": "Wind"
+        },
+        {
+         "id": "rain",
+         "label": "Rain"
+        },
+        {
+         "id": "clouds",
+         "label": "Clouds"
+        },
+        {
+         "id": "moon",
+         "label": "The moon"
+        }
+       ]
+      },
+      {
+       "id": "name",
+       "kind": "text",
+       "title": "What is it called?",
+       "recommended": "Wind and rain"
+      },
+      {
+       "id": "greeting",
+       "kind": "long_text",
+       "title": "What stands above it?",
+       "subtitle": "A few friendly words.",
+       "recommended": ""
+      },
+      {
+       "id": "days",
+       "kind": "number",
+       "title": "How many days ahead?",
+       "integer": true,
+       "min": 1,
+       "max": 7,
+       "step": 1,
+       "recommended": 3,
+       "unit": "days"
+      }
+     ]
+    }
+   ],
+   "asOf": {
+    "incarnation": "a97ce84661845f61206461404ed2a3ad",
+    "seq": "@count"
+   }
+  },
+  {
+   "answerKind": "single",
+   "answerPhotos": true,
+   "askedAt": 1806298200000,
+   "askerAgentID": "agent_7757c97eb3e12d66",
+   "askerSessionID": "ses_0827762737eee689efcb",
+   "blocking": false,
+   "deliver": "phone",
+   "materialDamage": false,
+   "purpose": "general",
+   "question": "Which soup comes first in the book?",
+   "recipientKind": "user",
+   "requestID": "ask_soup_order",
+   "silencePolicy": {
+    "effectiveAutonomy": 0.0,
+    "mode": "block"
+   },
+   "urgency": "normal",
+   "revision": 1,
+   "options": [
+    {
+     "label": "Pumpkin",
+     "description": "It's the one that everybody asks for.",
+     "recommended": true
+    },
+    {
+     "label": "Leek"
+    },
+    {
+     "label": "Lentils",
+     "tradeoff": "Then the pictures have to be taken anew."
+    }
+   ],
+   "asOf": {
+    "incarnation": "a97ce84661845f61206461404ed2a3ad",
+    "seq": "@count"
+   }
+  }
+ ]
+}

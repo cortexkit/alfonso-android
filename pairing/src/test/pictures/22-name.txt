@@ -1,0 +1,8 @@
+sheet “Device name”  0,555 360x265
+heading “Device name”  22,581 110x25
+    22,581 110x25 Device name
+field “Device name, Your other devices show this name, also when they ask you to approve something., Pixel 9”  16,622 328x90
+    16,622 113.3x21 Pixel 9
+    22,676 316x36 in 2 lines Your other devices show this name, also when they ask you to approve something.
+button “Done”  16,724 328x52
+    161.7,739.7 37x21 Done

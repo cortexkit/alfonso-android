@@ -1,0 +1,20 @@
+heading “Juniper asks, On home-pc”  16,36 282x50.7
+    64,36 115.7x26.7 Juniper asks
+    83,62.7 91.7x24 On home-pc
+button “Close”  300,39.3 44x44
+heading “Send this email?”  30,106.7 237x42.3
+    30,106.7 237x42.3 Send this email?
+text “Juniper wants to send it from your account mila@example.com.”  30,154 300x112
+    30,154 300x112 in 3 lines Juniper wants to send it from your account mila@example.com.
+text “Expires in 9 min”  30,271 300x45.3
+    57,275 273x37.3 Expires in 9 min
+text “Mail, through Service Connections”  32,350.3 296x82.7
+    59,354.3 269x74.7 in 2 lines Mail, through Service Connections
+heading “Email · Shown only here, EMAIL · SHOWN ONLY HERE”  22,471 316x67.3
+    22,471 316x67.3 in 2 lines EMAIL · SHOWN ONLY HERE
+text “To: office@harbour-print.example”  32,560.3 296x103.7
+    32,560.3 296x112 in 3 lines To: office@harbour-print.example
+button “Scroll down to allow”  16,666 328x52
+    46,673.7 253x37 Scroll down to allow
+button “Don’t send”  16,728 328x52
+    114,735.7 132x37 Don’t send

@@ -1,0 +1,9 @@
+sheet “Your name”  0,550 360x270
+heading “Your name”  22,576 92x25
+    22,576 92x25 Your name
+field “Your name, Your full name, as your Fonsos write it., Mila Brandt”  16,617 328x95
+    16,617 113.3x21 Mila Brandt
+    22,617 63x18 Your name
+    22,694 223.3x18 Your full name, as your Fonsos write it.
+button “Save”  16,724 328x52
+    162.3,739.7 35.3x21 Save

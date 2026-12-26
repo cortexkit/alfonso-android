@@ -1,0 +1,13 @@
+sheet “Reply length”  0,457 360x363
+heading “Reply length”  22,483 106.3x25
+    22,483 106.3x25 Reply length
+text “How long your Fonsos’ replies are.”  22,515 228.3x22
+    22,515 228.3x22 How long your Fonsos’ replies are.
+one of several “Concise”, chosen  16,553 328x48
+    30,566.7 53.7x21 Concise
+one of several “Balanced”, not chosen  16,610 328x48
+    30,623.7 62x21 Balanced
+one of several “Detailed”, not chosen  16,667 328x48
+    30,680.7 55x21 Detailed
+button “Save”  16,724 328x52
+    162.3,739.7 35.3x21 Save

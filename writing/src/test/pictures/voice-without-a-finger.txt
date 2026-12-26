@@ -1,0 +1,6 @@
+button “Juniper”  24,746 44x44
+text “Recording, 0:14”  110,757 61.3x22
+button “Cancel”  212.3,758 62.3x20
+    222.3,758 42.3x20 Cancel
+button “Stop”  274.7,751 55.3x34
+    287.7,760 29.3x16.3 Stop

@@ -1,0 +1,6 @@
+text “Reaches everyone at their next wake.”, is said when it changes  57,703.7 214x18
+    57,703.7 214x18 Reaches everyone at their next wake.
+switch “Urgent”, off  291,688.3 46x27
+field “Message harbour-walk, @all the exhibit is open.”  10,745 298x43
+    10,745 169.3x23 @all the exhibit is open.
+button “Send message”  308,744 42x44

@@ -1,0 +1,31 @@
+button “Back”  14,30 44x44
+button “New room”  262,30 44x44
+heading “Rooms”  133,42 53.7x19.7
+    133,42 53.7x19.7 Rooms
+heading “Channels, CHANNELS, 5”  22,100 88.7x18
+    22,100 75.7x18 CHANNELS
+    103.7,100 7x16 5
+button “1 mention · 4 unread, Harbour walk, Channel”  16,126 288x68
+    85,139.3 106.3x23.3 Harbour walk
+    85,162.7 47x18 Channel
+    231.3,152 16.3x16 @1
+    273.7,152 7.3x16 4
+button “12 unread, Signs and printing, Channel”  16,203 288x68
+    85,216.3 141.3x23.3 Signs and printing
+    85,239.7 47x18 Channel
+    269,229 12x16 12
+button “Tide tables, Channel”  16,280 288x68
+    85,293.3 84.3x23.3 Tide tables
+    85,316.7 47x18 Channel
+button “More than 99 unread, Announcements, Channel”  16,357 288x68
+    85,370.3 126.7x23.3 Announcements
+    85,393.7 47x18 Channel
+    258.7,383 22.3x16 99+
+button “Photo archive, Channel, Not syncing with your other computers”  16,434 288x103.3
+    85,447 105.3x23.3 Photo archive
+    85,470.3 47x18 Channel
+    85,488.3 205x36 in 2 lines Not syncing with your other computers
+heading “Meetings, MEETINGS, 1”  22,562.3 83.7x18
+    22,562.3 72.7x18 MEETINGS
+    100.7,562.3 5x16 1
+button “2 unread, Which path for the winter?, Meeting · 3 members”  16,588.3 288x3.7

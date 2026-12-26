@@ -1,0 +1,40 @@
+sheet “Commands”  14,191 332x323
+heading “Summarize  Context”  30,205 135.7x21
+    30,205 135.7x21 Summarize  Context
+field “Keep, x”  244,235 86x48
+    244,235 64x21 x
+text “That isn’t a number.”  30,283 114x18
+    30,283 114x18 That isn’t a number.
+text “Summarizing, 340 of 1199, A few minutes in all.”, is said when it changes  30,307 300x80
+    68,318 89.7x21 Summarizing
+    248,319.3 70x18 340 of 1199
+    42,358 116.7x18 A few minutes in all.
+text “Errors, 2”  30,399 143x39
+    30,399 34.3x18 Errors
+    30,417 8.7x21 2
+text “Files, 1284”  187,399 143x39
+    187,399 27x18 Files
+    187,417 34.7x21 1284
+button “Photo”  30,442 145.3x58
+    85.7,474 34.3x18 Photo
+button “File”  184.3,442 145.3x58
+    247,474 20.3x18 File
+text “Wakes them now.”, is said when it changes  57,569.7 102x18
+    57,569.7 102x18 Wakes them now.
+switch “Urgent”, on  291,554.3 46x27
+text “The file couldn’t be read.”, is said when it changes  18,623 278x18
+    18,623 141.3x18 The file couldn’t be read.
+button “Take it away”  306,608 48x48
+button “Juniper”  24,720 44x44
+text “harbour-plan.pdf, 1.2 MB”  124,674 98.7x36
+    124,674 98.7x18 harbour-plan.pdf
+    124,692 37.3x18 1.2 MB
+button “Take it away”  230.7,668 48x48
+text “The recording stopped.”, is said when it changes  92,722 102.3x40
+    92,722 102.3x40 in 2 lines The recording stopped.
+button “Discard”  200.3,732 67.7x20
+    210.3,732 47.7x20 Discard
+button “Use it”  268,725 62x34
+    281,734 36x16.3 Use it
+text “Too long by 13 KB.”, is said when it changes  18,770 324x18
+    18,770 324x18 Too long by 13 KB.

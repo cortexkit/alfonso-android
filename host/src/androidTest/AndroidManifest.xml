@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Class names are written out: a leading dot would stand for the package of the test app, which ends in ".test". -->
+    <application android:label="Host tests">
+        <!-- Exported, because the tests open it through the shell, as a tap on the home screen would. -->
+        <activity
+            android:name="io.cortexkit.alfonso.host.TestScreen"
+            android:exported="true"
+            android:launchMode="singleTask" />
+        <provider
+            android:name="io.cortexkit.alfonso.host.OtherProcess"
+            android:authorities="io.cortexkit.alfonso.host.test.other"
+            android:exported="false"
+            android:process=":other" />
+        <service
+            android:name="io.cortexkit.alfonso.host.TestVpn"
+            android:exported="true"
+            android:permission="android.permission.BIND_VPN_SERVICE">
+            <intent-filter>
+                <action android:name="android.net.VpnService" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

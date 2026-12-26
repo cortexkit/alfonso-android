@@ -1,0 +1,16 @@
+heading “Your account, mila@example.com”  16,36 282x50.7
+    16,36 119x26.7 Your account
+    16,62.7 150x24 mila@example.com
+button “Close”  300,39.3 44x44
+heading “Type the code shown on “Mila’s laptop”.”  30,153.7 300x127
+    30,153.7 300x127 in 3 lines Type the code shown on “Mila’s laptop”.
+field “Type the code shown on “Mila’s laptop”., 4071 9385 2___”  16,304.7 328x76
+    16,304.7 309x48 4071 9385 2___
+text “Joins on Friday at 2:06 PM unless cancelled”  58,408.7 272x121
+    58,408.7 272x121 in 3 lines Joins on Friday at 2:06 PM unless cancelled
+button “Cancel request”  16,587.3 328x52
+    86,595 188.3x37 Cancel request
+button “Approve with your fingerprint”, can't be pressed  16,649.3 328x86
+    64,655.3 235x74 in 2 lines Approve with your fingerprint
+text “3 digits are missing.”  24,741.3 224x34.7
+    24,741.3 224x34.7 3 digits are missing.

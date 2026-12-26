@@ -1,0 +1,4 @@
+text “Add these lines to walks.html, below the map:”  16,36 328x121
+text “Code, html, 4 lines, <section id="times"> /   <h2>Walking times</h2> /   <p>Upper path: 35 minutes, dry at every tide</p> / </section>”  16,169 328x211
+text “warning, The lower loop floods / Say it on the page as well: it’s closed for two hours around high water.”  16,392 328x251
+text “1. Save the file. / 2. Open the preview. / 3. Check it on a phone, too.”  16,655 328x169.3

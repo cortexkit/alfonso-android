@@ -1,0 +1,12 @@
+button “Close”  15,49 48x48
+button “Save”  296,49 48x48
+text “This video can’t be played.”  86.7,354.7 187x23
+    86.7,354.7 187x23 This video can’t be played.
+text “84 of 231 MB”  138.3,391.7 84x20
+    138.3,391.7 84x20 84 of 231 MB
+button “Open with…”  130.3,432.7 99.7x34
+    143.3,441.7 73.7x16.3 Open with…
+text “1 of 2”  37,167 32.7x19.3
+    37,167 32.7x19.3 1 of 2
+text “harbour-morning.mp4”  24,220 148x21
+    24,220 148x21 harbour-morning.mp4

@@ -1,0 +1,33 @@
+button “Menu”  14,38 44x44
+button “Filter”  302,38 44x44
+text “Juniper”  152.3,50.7 55x19
+    152.3,50.7 55x19 Juniper
+text “Working, Harbour walk · studio”  0,92 360x70
+    104,100 53x19.3 Working
+    89,122.3 123.7x18 Harbour walk · studio
+tab “Work 2”, not chosen  16,168 80.7x36
+    34.3,178 44x16.3 Work 2
+tab “Asks 1”, chosen  96.7,168 79.3x36
+    115,178 42.7x16.3 Asks 1
+tab “Timeline”, not chosen  176,168 91.7x36
+    194.3,178 55x16.3 Timeline
+tab “Shells”, not chosen  267.7,168 75.7x36
+    286,178 39x16.3 Shells
+heading “Open, OPEN, 1”  22,226 49.3x18
+    22,226 38.3x18 OPEN
+    66.3,226 5x16 1
+button “Is a wider sign all right for the east entrance?, 3h”  16,252 328x94.3
+    30,265 300x46.3 in 2 lines Is a wider sign all right for the east entrance?
+    293,316.3 14x18 3h
+heading “Closed, CLOSED”  22,374.3 55.3x18
+    22,374.3 55.3x18 CLOSED
+button “Which path should we recommend?, The upper path, You answered · Tue 5:06 PM”  16,400.3 328x124.3
+    31,414.3 274x23.3 Which path should we recommend?
+    222.3,455.7 93.7x20 The upper path
+    47,494.7 258x18 You answered · Tue 5:06 PM
+button “Print the handout in color?, Dismissed · Mon 9:06 AM”  16,534.7 328x76.3
+    31,548.7 204.7x23.3 Print the handout in color?
+    47,581 258x18 Dismissed · Mon 9:06 AM
+button “May I ask the harbour office for the ferry times?, Expired · Dec 14”  16,621 328x99.3
+    31,635 298x46.3 in 2 lines May I ask the harbour office for the ferry times?
+    47,690.3 258x18 Expired · Dec 14

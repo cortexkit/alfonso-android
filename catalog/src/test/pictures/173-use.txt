@@ -1,0 +1,18 @@
+sheet “Send mail”  0,365 360x455
+heading “Send mail”  22,391 84.7x25
+    22,391 84.7x25 Send mail
+text “Juniper, Today at 1:48 PM”  16,432 328x63
+    82,444 55x21 Juniper
+    82,465 100.7x18 Today at 1:48 PM
+text “orders@harbour-print.example, Address, Send mail, Anyone at “harbour-print.example””  16,495 328x122
+    64,506 84x20 Address
+    156,506 172x40 in 2 lines orders@harbour-print.example
+    156,546 61.3x20 Send mail
+    156,566 172x40 in 2 lines Anyone at “harbour-print.example”
+text “Allowed, Completed”  16,617 328x63
+    32,629 57.7x21 Allowed
+    32,650 63x18 Completed
+text “What was written isn’t kept, only that it was done.”  24,692 284.3x18
+    24,692 284.3x18 What was written isn’t kept, only that it was done.
+button “Close”  16,724 328x52
+    159.7,739.7 40.7x21 Close

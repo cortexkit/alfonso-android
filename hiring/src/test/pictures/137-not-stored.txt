@@ -1,0 +1,9 @@
+sheet “Hiring Harbour-letters”  0,595 360x225
+heading “Hiring Harbour-letters”  22,621 188.7x25
+    22,621 188.7x25 Hiring Harbour-letters
+text “Not sent. This phone couldn’t write it down first, and without that a second Fonso could be hired by mistake.”  24,662 312x54
+    24,662 312x54 in 3 lines Not sent. This phone couldn’t write it down first, and without that a second Fonso could be hired by mistake.
+button “Close”  16,732 159x44
+    76.7,744 37.7x20 Close
+button “Try again”  185,732 159x44
+    233.3,744 62.7x20 Try again

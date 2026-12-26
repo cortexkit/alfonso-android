@@ -1,0 +1,6 @@
+text “Wakes them now, even in quiet hours.”, is said when it changes  57,703.7 217.7x18
+    57,703.7 217.7x18 Wakes them now, even in quiet hours.
+switch “Urgent”, on  291,688.3 46x27
+field “Message harbour-walk, @all the exhibit is open.”  10,745 298x43
+    10,745 169.3x23 @all the exhibit is open.
+button “Send message”  308,744 42x44

@@ -1,0 +1,22 @@
+sheet “Move Juniper to another computer”  0,243 360x577
+heading “Move Juniper to another computer”  22,269 295.7x25
+    22,269 295.7x25 Move Juniper to another computer
+text “laptop, Paired · can take it”, not chosen  16,310 328x63
+    64,322 45.3x21 laptop
+    64,343 107x18 Paired · can take it
+text “home-pc, Not connected · Last heard from 3h ago”, chosen  16,373 328x63
+    64,385 64.3x21 home-pc
+    64,406 230x18 Not connected · Last heard from 3h ago
+one of several “workshop, Can’t read its memory yet”, not chosen, Can’t read its memory yet, can't be pressed  16,436 328x63
+    64,448 70.7x21 workshop
+    64,469 147x18 Can’t read its memory yet
+text “Juniper stops on studio and carries on on home-pc. Its chats, memory, notes and settings move with it. It moves only while it’s idle.”  22,511 316x60
+    22,511 316x60 in 3 lines Juniper stops on studio and carries on on home-pc. Its chats, memory, notes and settings move with it. It moves only while it’s idle.
+text “home-pc isn’t connected. Until it is, Juniper can’t answer. You can stop the move at any time.”  22,580 316x40
+    22,580 316x40 in 2 lines home-pc isn’t connected. Until it is, Juniper can’t answer. You can stop the move at any time.
+button “Move to home-pc”, can't be pressed  16,634 328x52
+    117,649.7 126x21 Move to home-pc
+text “Checking with studio…”  46,692 128.7x18
+    46,692 128.7x18 Checking with studio…
+button “Cancel”  16,724 328x52
+    155.3,739.7 49.3x21 Cancel

@@ -1,0 +1,18 @@
+button “Back”  14,38 44x44
+heading “Answered request”  95.3,47.7 169.3x24.3
+    95.3,47.7 169.3x24.3 Answered request
+text “Secret, printer-key”  16,92 328x62
+    32,104.7 73.7x37.3 Secret
+    189.7,104 138.3x37 printer-key
+text “What for, “Order 200 prints of the handout, and send them to the harbour office.””  16,154 328x246
+    32,166.7 98.7x37.3 What for
+    142.7,166 185.3x222 in 6 lines “Order 200 prints of the handout, and send them to the harbour office.”
+text “letters-and-posters.harbour.example, Sent only to the address”  16,400 328x135.3
+    32,412 277x37.3 Sent only to the address
+    32,449.3 296x74 in 2 lines letters-and-posters.harbour.example
+text “New persona, written by Juniper.”  32,561.3 296x69.3
+    32,561.3 296x69.3 in 2 lines New persona, written by Juniper.
+button “persona-sign-writer.md”  32,630.7 296x86
+    59,636.7 242x74 in 2 lines persona-sign-writer.md
+text “the-signs-along-the-harbour-walk-in-three-languages.md, It isn’t on this computer any more.”  32,716.7 296x103.3
+    59,722.7 269x111 in 3 lines the-signs-along-the-harbour-walk-in-three-languages.md

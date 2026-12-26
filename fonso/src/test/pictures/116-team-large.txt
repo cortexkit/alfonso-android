@@ -1,0 +1,27 @@
+button “Back”  14,38 44x44
+heading “Details”  148,47.7 64x24.3
+    148,47.7 64x24.3 Details
+text “Juniper”  22,92 122.3x45
+    22,92 122.3x45 Juniper
+text “Claude Opus 5.6 · Anthropic”  22,137 316x74.7
+    22,137 316x74.7 in 2 lines Claude Opus 5.6 · Anthropic
+tab “Team”, chosen  16,222.3 100x46.3
+    33.3,230.3 65.7x30.3 Team
+tab “Setup”, not chosen  116,222.3 102.3x46.3
+    133.3,230.3 68x30.3 Setup
+tab “Context”, not chosen  218.3,222.3 125.3x46.3
+    235.7,230.3 91x30.3 Context
+text “Harbour walk, Project”  16,273.7 328x95.7
+    32,285.7 167.7x37 Harbour walk
+    32,322.7 79x34.7 Project
+text “Purpose”  32,395.3 92.3x34.7
+    32,395.3 92.3x34.7 Purpose
+text “Makes the printed handout for the harbour walk and keeps it true to the tide.”  32,430 296x149.3
+    32,430 296x149.3 in 4 lines Makes the printed handout for the harbour walk and keeps it true to the tide.
+heading “Reports to, REPORTS TO”  22,621.3 173.7x35.3
+    22,621.3 173.7x35.3 REPORTS TO
+button “Tally, Workspace head”  16,664.7 328x95.7
+    82,676.7 59x37 Tally
+    82,713.7 185.3x34.7 Workspace head
+text “Change it on studio.”  24,772.3 222x34.7
+    24,772.3 222x34.7 Change it on studio.

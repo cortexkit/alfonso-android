@@ -1,0 +1,19 @@
+button “Back”  14,38 44x44
+heading “Rooms”  147.3,47.7 65.3x24.3
+    147.3,47.7 65.3x24.3 Rooms
+button “1 mention · 4 unread, Harbour walk, Channel”  16,92 328x139.7
+    85,105 142x79 in 2 lines Harbour walk
+    85,184 90.3x34.7 Channel
+    248,145.7 32.3x32 @1
+    306.3,145.7 14.7x32 4
+button “More than 99 unread, Signs and printing, Channel · studio, Not syncing with your other computers”  16,240.7 328x278.3
+    85,253.7 171.7x79 in 2 lines Signs and printing
+    85,332.7 171.7x69.3 in 2 lines Channel · studio
+    85,402 171.7x104 in 3 lines Not syncing with your other computers
+    277.7,363.7 43.3x32 99+
+text “Winter hours, Creating…”  16,528 328x100.3
+    85,541 174.7x39.7 Winter hours
+    85,580.7 110.3x34.7 Creating…
+button “Which path for the winter?, Meeting · Ended”  16,637.3 328x139.7
+    85,650.3 245x79 in 2 lines Which path for the winter?
+    85,729.3 179x34.7 Meeting · Ended

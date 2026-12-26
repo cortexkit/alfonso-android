@@ -1,0 +1,4 @@
+button “Close”  15,49 48x48
+picture “Your photo”, is said when it changes  0,0 360x820
+text “This photo can’t be shown.”  90.7,750 178.7x22
+    90.7,750 178.7x22 This photo can’t be shown.

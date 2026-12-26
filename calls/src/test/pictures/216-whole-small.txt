@@ -1,0 +1,16 @@
+button “Back”  14,30 44x44
+heading “Call with Juniper, Today, 14:00 · 6 min · Camera on”  70,33.3 238x37.7
+    112,33.3 129x19.7 Call with Juniper
+    112,53 187.7x18 Today, 14:00 · 6 min · Camera on
+text “Juniper, Hi Mila. The harbour walk is open here. What’s on your mind?”  30,96 242.7x46
+    30,96 242.7x46 in 2 lines Hi Mila. The harbour walk is open here. What’s on your mind?
+text “You, Which path is better with a pram?”  76,176 214x46
+    76,176 214x46 in 2 lines Which path is better with a pram?
+text “Juniper, The upper one. It takes about thirty-five minutes, and there are two benches, one at the ramp and one at the lookout.”  30,256 242.7x92
+    30,256 242.7x92 in 4 lines The upper one. It takes about thirty-five minutes, and there are two benches, one at the ramp and one at the lookout.
+text “You, Can you check whether the ramp is open on Sundays?”  76,382 214x46
+    76,382 214x46 in 2 lines Can you check whether the ramp is open on Sundays?
+text “Juniper, It is, all day.”  30,462 82.7x23
+    30,462 82.7x23 It is, all day.
+text “You, Please add the walking time with a pram, and where the benches are.”  76,519 214x69
+    76,519 214x69 in 3 lines Please add the walking time with a pram, and where the benches are.

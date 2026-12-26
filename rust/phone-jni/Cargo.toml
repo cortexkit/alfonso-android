@@ -1,0 +1,44 @@
+[package]
+name = "phone-jni"
+description = "The five functions as Java calls them, with the clocks and the log of the phone"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+# What Java loads, and nothing beside it. With "lib" here as well, Cargo leaves out `lto = "fat"` of the released app and says nothing:
+# each crate is then linked by itself and brings its own copy of all generic code that it uses. For arm64-v8a the library had 43
+# million bytes that way, and has 35 without "lib". The tests stand in src/, so they need no "lib".
+crate-type = ["cdylib"]
+
+[features]
+# Exactly one of the two says what the app has for the person's own computers. A build with both doesn't compile, so no app has the
+# test world and the way to real ones at the same time. The shared demo world is in every build.
+default = ["net"]
+# Real computers. Gradle's release build has it.
+net = ["dep:cortexkit-fed-core", "dep:phone-net"]
+# The test world, with an account that lets everybody in. Gradle's debug build has it, with `--no-default-features`.
+test-world = ["phone-demo/test-world"]
+# What the tests of `bridge/` need beside the five functions: planted panics and hangs, and examples of everything that
+# crosses. Bytes that can't be read are a panic with it. No app has it.
+test-hooks = ["dep:cortexkit-push-seal", "phone-bytes/examples"]
+
+[dependencies]
+cortexkit-fed-core = { workspace = true, optional = true }
+cortexkit-push-seal = { workspace = true, optional = true }
+jni.workspace = true
+libc.workspace = true
+phone-all = { path = "../phone-all" }
+phone-bytes = { path = "../phone-bytes" }
+phone-core = { path = "../phone-core" }
+phone-demo = { path = "../phone-demo" }
+phone-net = { path = "../phone-net", optional = true }
+phone-store = { path = "../phone-store" }
+
+# As in the workspace, but `forbid` could never be lifted, not even for the few lines that need it.
+[lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }

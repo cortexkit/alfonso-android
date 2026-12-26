@@ -1,0 +1,6 @@
+button “Back”  14,38 44x44
+heading “Computers”  137.7,50 84.7x19.7
+    137.7,50 84.7x19.7 Computers
+button “Add a computer, Scan the code it shows”  16,92 328x63
+    66,104 114.7x21 Add a computer
+    66,125 133.3x18 Scan the code it shows

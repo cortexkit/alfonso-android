@@ -1,0 +1,83 @@
+[package]
+name = "phone-all"
+description = "The list of the features, and for each one the file that joins its crate of rules to the core"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[features]
+# The example of phone-feature/README.md. For tests, and never in the app.
+small = ["dep:phone-small"]
+
+[dependencies]
+phone-artifacts = { path = "../phone-artifacts" }
+phone-budgets = { path = "../phone-budgets" }
+# For the one tap that the core knows by itself: turning a plugin off is the tap of the page of the permissions.
+phone-makeup = { path = "../phone-makeup" }
+# For the use of a saved reset, a tap that it knows by itself.
+phone-connections = { path = "../phone-connections" }
+phone-context = { path = "../phone-context" }
+phone-catalog = { path = "../phone-catalog" }
+phone-notices = { path = "../phone-notices" }
+phone-install = { path = "../phone-install" }
+phone-hiring = { path = "../phone-hiring" }
+phone-panel = { path = "../phone-panel" }
+phone-members = { path = "../phone-members" }
+phone-programs = { path = "../phone-programs" }
+phone-quotas = { path = "../phone-quotas" }
+phone-run = { path = "../phone-run" }
+phone-secrets = { path = "../phone-secrets" }
+# For the statement of a delete, which the vault makes and the person signs.
+phone-signed = { path = "../phone-signed" }
+phone-signins = { path = "../phone-signins" }
+phone-setup = { path = "../phone-setup" }
+phone-shells = { path = "../phone-shells" }
+phone-threads = { path = "../phone-threads" }
+# Its taps are among those that `phone-setup` orders.
+phone-changes = { path = "../phone-changes" }
+phone-folders = { path = "../phone-folders" }
+phone-history = { path = "../phone-history" }
+phone-journey = { path = "../phone-journey" }
+phone-profile = { path = "../phone-profile" }
+phone-reach = { path = "../phone-reach" }
+phone-recovery = { path = "../phone-recovery" }
+phone-automations = { path = "../phone-automations" }
+phone-feature = { path = "../phone-feature" }
+phone-project = { path = "../phone-project" }
+phone-small = { path = "../phone-small", optional = true }
+phone-verify = { path = "../phone-verify" }
+# For the Fonsos on the pages of hiring.
+phone-views = { path = "../phone-views" }
+phone-wire = { path = "../phone-wire" }
+# Overwrites in memory what the person has typed for a vault, as soon as nobody needs it.
+zeroize = "1.9"
+serde_json = { workspace = true, features = ["raw_value"] }
+# A picture of a package is known by its digest alone.
+sha2 = "0.10"
+
+[dev-dependencies]
+# These two and sha2 stand for the key of the phone in the tests of phone-verify, and the versions are the ones there.
+base64 = "0.22"
+p256 = { version = "0.13", default-features = false, features = ["ecdsa", "std"] }
+# With these the computers of the tests make and check permissions for all computers, as the real ones do.
+cingulate-grant = "0.6.5"
+cortexkit-fleet-records = "0.2.3"
+# With this the vaults of the tests make recovery files, and the tests know the words that are in one.
+cortexkit-recovery-file.workspace = true
+phone-all = { path = ".", features = ["small"] }
+# With this a vault of the tests opens what the phone has sealed. The version is the one in phone-secrets.
+hpke = { version = "0.14.1", default-features = false, features = ["alloc", "chacha", "x25519"] }
+# For the facts that a test makes by hand.
+phone-approval = { path = "../phone-approval" }
+phone-feature = { path = "../phone-feature", features = ["world"] }
+# For the rooms of a test.
+phone-rooms = { path = "../phone-rooms" }
+phone-small = { path = "../phone-small" }
+
+[lints]
+workspace = true
+
+# One test program for all behaviour, so that a change in the library links once and not once per topic.
+[[test]]
+name = "behaviour"
+path = "tests/behaviour/main.rs"

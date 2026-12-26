@@ -1,0 +1,17 @@
+sheet “Measure the lower loop again”  0,425 360x395
+heading “Measure the lower loop again”  22,451 252.3x25
+    22,451 252.3x25 Measure the lower loop again
+text “Mason, Running · 12m”  16,492 328x50
+    32,506.7 49x21 Mason
+    238.7,507.7 89.3x19 Running · 12m
+text “Model, Opus 5.6”  16,542 328x50
+    32,556.7 44.7x21 Model
+    272.3,557.7 55.7x19 Opus 5.6
+text “What Juniper asked for”  22,604 134.7x18
+    22,604 134.7x18 What Juniper asked for
+text “Reading what it was asked to do…”  22,632 210.3x20
+    22,632 210.3x20 Reading what it was asked to do…
+button “Live transcript”  16,662 328x52
+    128.3,677.7 103.7x21 Live transcript
+button “Done”  16,724 328x52
+    161.7,739.7 37x21 Done

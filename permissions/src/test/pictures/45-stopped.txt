@@ -1,0 +1,32 @@
+button “Back”  14,38 44x44
+heading “Juniper”  130.7,44 98.7x32
+    170.7,50.3 58.7x19.7 Juniper
+text “Send mail as Mila, Account: mila@harbour.example, To: anna@harbour-print.example, studio, home-pc, Doesn’t count at the moment”  32,106 203x97
+    32,106 128.3x21 Send mail as Mila
+    32,127 202x20 Account: mila@harbour.example
+    32,147 203x20 To: anna@harbour-print.example
+    32,167 95.3x18 studio, home-pc
+    32,185 168.3x18 Doesn’t count at the moment
+button “Revoke, Send mail as Mila, Revoke”  255.3,137.3 72.7x34
+    268.3,146.3 46.7x16.3 Revoke
+button “Stopped by “No Fonso may send email with Gmail to press@harbour.example.””  32,207 296x40
+    32,207 296x40 in 2 lines Stopped by “No Fonso may send email with Gmail to press@harbour.example.”
+text “Send mail as Mila, Account: mila@harbour.example, To: anna@harbour-print.example, home-pc”  32,291 203x79
+    32,291 128.3x21 Send mail as Mila
+    32,312 202x20 Account: mila@harbour.example
+    32,332 203x20 To: anna@harbour-print.example
+    32,352 52.7x18 home-pc
+button “Revoke, Send mail as Mila, Revoke”  255.3,313.3 72.7x34
+    268.3,322.3 46.7x16.3 Revoke
+text “studio: Stopped by another rule”  32,370 180x18
+    32,370 180x18 studio: Stopped by another rule
+text “Send mail as Mila, No Fonso may send email with Gmail to press@harbour.example., Account: mila@harbour.example, To: press@harbour.example, Not allowed, On all computers, attic: Not there yet”  32,428 200.3x195
+    32,428 128.3x21 Send mail as Mila
+    32,449 200.3x60 in 3 lines No Fonso may send email with Gmail to press@harbour.example.
+    32,509 200.3x40 in 2 lines Account: mila@harbour.example
+    32,549 174x20 To: press@harbour.example
+    32,569 68.7x18 Not allowed
+    32,587 100x18 On all computers
+    32,605 106.3x18 attic: Not there yet
+button “Allow again…, Send mail as Mila, Allow again…”  244.3,515.3 83.7x20
+    244.3,515.3 83.7x20 Allow again…

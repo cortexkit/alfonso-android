@@ -1,0 +1,821 @@
+== agent-details-runner-harness-v1/broca-head.json
+runs Some(0), running Some(0), paused Some(0), kinds []
+older work: Nothing, unreadable 0
+older asks: Nothing, unreadable 0
+older events: Nothing, unreadable 0
+
+== agent-details-runner-harness-v1/opencode2-head.json
+runs Some(0), running Some(0), paused Some(0), kinds []
+older work: Nothing, unreadable 0
+older asks: Nothing, unreadable 0
+older events: Nothing, unreadable 0
+
+== agent-details-v1/broca-work.json
+runs Some(4), running Some(4), paused Some(0), kinds [(Mason, Some(2)), (Sidekick, Some(0)), (Consult, Some(1)), (Campaign, Some(1))]
+RUNNING Mason [wi_bg_broca] Some("Fix retry handling"): Running, since 300, can be opened
+    asked: "Fix retry handling in the provider client. Keep the public API unchanged."
+    by "Deepseek V3" of Some("Fixture"), effort Some("high")
+    transcript broca/broca/alfonso:session-bg_broca
+    session None, None, None: no way in
+    session None, None, None: alfonso:session-bg_broca
+RUNNING Mason [wi_bg_native] Some("Port the timeline cursor tests to the shared scratch root."): Running, since 200
+    asked: "Repository worktree: /fixture/worktrees/bg_native\nPort the timeline cursor tests to the shared scratch root. Keep the test names."
+    by "Worker" of Some("Fixture"), effort None
+    session None, None, None: no way in
+RUNNING Consult [ct_athena] Some("Design review of the rich UI design note…"): Running, since 150
+    asked: "Design review of the rich UI design note (docs/example-design.md). Focus on the phone layout."
+    session None, None, None: no way in
+    session None, None, None: no way in
+    session None, None, None: no way in
+RUNNING Campaign [ct_spec] Some("Example library refire"): Running, since 100
+    asked: "draft: /fixture/specs/example.md"
+OTHERS Sidekick [sk_research] Some("Find the design constraints for the agent page."): Ended(Done), took 100, day 250, can be opened
+    asked: "Repository worktree: /fixture/repo\nFind the design constraints for the agent page. Cite the files you read."
+    by "Reader" of Some("Fixture"), effort None
+    transcript broca/broca/alfonso:sidekick-lead
+    session Some("Repository worktree: /fixture/repo Find the design constraints for the agent pa…"), None, None: alfonso:sidekick-lead
+older work: Nothing, unreadable 0
+CLOSED [ask_text] "Which design?": Answered Some("Use the smaller design"), at Some(600)
+CLOSED [ask_answered] "Which design?": Answered Some("Ship it"), at Some(600)
+CLOSED [ask_dismissed] "Which design?": Dismissed None, at Some(500)
+CLOSED [ask_expired] "Which design?": Expired None, at Some(400)
+older asks: Nothing, unreadable 0
+EVENT [b11.0] at 1699999999800: Said(OwnWords("Starting the next release"))
+EVENT [b10.0] at 1699999999800: LaneAdded { title: Some(OwnWords("Next release")), items: Some(0) }
+EVENT [b9.0] at 1699999999700: LaneRetired { title: Some(OwnWords("App delivery")) }
+EVENT [b8.0] at 1699999999600: Item { text: Some(OwnWords("Ship the app")), lane: Some(OwnWords("App delivery")), change: Reopened, bead: Active }
+EVENT [b7.0] at 1699999999500: Item { text: Some(OwnWords("Review the app")), lane: Some(OwnWords("App delivery")), change: Removed, bead: Unknown }
+EVENT [b6.0] at 1699999999400: Item { text: Some(OwnWords("Review the app")), lane: Some(OwnWords("App delivery")), change: Waits(Some(Described(OwnWords("second review")))), bead: WaitsForOther }
+EVENT [b5.0] at 1699999999300: Item { text: Some(OwnWords("Review the app")), lane: Some(OwnWords("App delivery")), change: Waits(Some(Described(OwnWords("first review")))), bead: WaitsForOther }
+EVENT [b4.0] at 1699999999200: Item { text: Some(OwnWords("Ship the app")), lane: Some(OwnWords("App delivery")), change: Done, bead: Done }
+EVENT [b3.0] at 1699999999100: Item { text: Some(OwnWords("Review the app")), lane: Some(OwnWords("App delivery")), change: Added, bead: Unknown }
+EVENT [b2.0] at 1699999999000: LaneAdded { title: Some(OwnWords("App delivery")), items: Some(1) }
+EVENT [b1.0] at 1684448000000: Said(OwnWords("An early status post"))
+older events: Nothing, unreadable 0
+
+== agent-details-v1/closed-asks-first.json
+runs Some(4), running Some(4), paused Some(0), kinds [(Mason, Some(2)), (Sidekick, Some(0)), (Consult, Some(1)), (Campaign, Some(1))]
+RUNNING Mason [wi_bg_broca] Some("Fix retry handling"): Running, since 300, can be opened
+    asked: "Fix retry handling in the provider client. Keep the public API unchanged."
+    by "Deepseek V3" of Some("Fixture"), effort Some("high")
+    transcript broca/broca/alfonso:session-bg_broca
+    session None, None, None: no way in
+    session None, None, None: alfonso:session-bg_broca
+RUNNING Mason [wi_bg_native] Some("Port the timeline cursor tests to the shared scratch root."): Running, since 200
+    asked: "Repository worktree: /fixture/worktrees/bg_native\nPort the timeline cursor tests to the shared scratch root. Keep the test names."
+    by "Worker" of Some("Fixture"), effort None
+    session None, None, None: no way in
+RUNNING Consult [ct_athena] Some("Design review of the rich UI design note…"): Running, since 150
+    asked: "Design review of the rich UI design note (docs/example-design.md). Focus on the phone layout."
+    session None, None, None: no way in
+    session None, None, None: no way in
+    session None, None, None: no way in
+RUNNING Campaign [ct_spec] Some("Example library refire"): Running, since 100
+    asked: "draft: /fixture/specs/example.md"
+OTHERS Sidekick [sk_research] Some("Find the design constraints for the agent page."): Ended(Done), took 100, day 250, can be opened
+    asked: "Repository worktree: /fixture/repo\nFind the design constraints for the agent page. Cite the files you read."
+    by "Reader" of Some("Fixture"), effort None
+    transcript broca/broca/alfonso:sidekick-lead
+    session Some("Repository worktree: /fixture/repo Find the design constraints for the agent pa…"), None, None: alfonso:sidekick-lead
+older work: More, unreadable 0
+CLOSED [ask_text] "Which design?": Answered Some("Use the smaller design"), at Some(600)
+CLOSED [ask_answered] "Which design?": Answered Some("Ship it"), at Some(600)
+older asks: More, unreadable 0
+EVENT [b11.0] at 1699999999800: Said(OwnWords("Starting the next release"))
+EVENT [b10.0] at 1699999999800: LaneAdded { title: Some(OwnWords("Next release")), items: Some(0) }
+older events: More, unreadable 0
+
+== agent-details-v1/closed-asks-next.json
+runs Some(4), running Some(4), paused Some(0), kinds [(Mason, Some(2)), (Sidekick, Some(0)), (Consult, Some(1)), (Campaign, Some(1))]
+RUNNING Mason [wi_bg_broca] Some("Fix retry handling"): Running, since 300, can be opened
+    asked: "Fix retry handling in the provider client. Keep the public API unchanged."
+    by "Deepseek V3" of Some("Fixture"), effort Some("high")
+    transcript broca/broca/alfonso:session-bg_broca
+    session None, None, None: no way in
+    session None, None, None: alfonso:session-bg_broca
+RUNNING Mason [wi_bg_native] Some("Port the timeline cursor tests to the shared scratch root."): Running, since 200
+    asked: "Repository worktree: /fixture/worktrees/bg_native\nPort the timeline cursor tests to the shared scratch root. Keep the test names."
+    by "Worker" of Some("Fixture"), effort None
+    session None, None, None: no way in
+RUNNING Consult [ct_athena] Some("Design review of the rich UI design note…"): Running, since 150
+    asked: "Design review of the rich UI design note (docs/example-design.md). Focus on the phone layout."
+    session None, None, None: no way in
+    session None, None, None: no way in
+    session None, None, None: no way in
+RUNNING Campaign [ct_spec] Some("Example library refire"): Running, since 100
+    asked: "draft: /fixture/specs/example.md"
+OTHERS Sidekick [sk_research] Some("Find the design constraints for the agent page."): Ended(Done), took 100, day 250, can be opened
+    asked: "Repository worktree: /fixture/repo\nFind the design constraints for the agent page. Cite the files you read."
+    by "Reader" of Some("Fixture"), effort None
+    transcript broca/broca/alfonso:sidekick-lead
+    session Some("Repository worktree: /fixture/repo Find the design constraints for the agent pa…"), None, None: alfonso:sidekick-lead
+older work: More, unreadable 0
+CLOSED [ask_dismissed] "Which design?": Dismissed None, at Some(500)
+CLOSED [ask_expired] "Which design?": Expired None, at Some(400)
+older asks: Nothing, unreadable 0
+EVENT [b11.0] at 1699999999800: Said(OwnWords("Starting the next release"))
+EVENT [b10.0] at 1699999999800: LaneAdded { title: Some(OwnWords("Next release")), items: Some(0) }
+older events: More, unreadable 0
+
+== agent-details-v1/consult-work.json
+runs Some(4), running Some(4), paused Some(0), kinds [(Mason, Some(2)), (Sidekick, Some(0)), (Consult, Some(1)), (Campaign, Some(1))]
+RUNNING Consult [ct_athena] Some("Design review of the rich UI design note…"): Running, since 150
+    asked: "Design review of the rich UI design note (docs/example-design.md). Focus on the phone layout."
+    session None, None, None: no way in
+    session None, None, None: no way in
+    session None, None, None: no way in
+older work: Nothing, unreadable 0
+CLOSED [ask_text] "Which design?": Answered Some("Use the smaller design"), at Some(600)
+CLOSED [ask_answered] "Which design?": Answered Some("Ship it"), at Some(600)
+CLOSED [ask_dismissed] "Which design?": Dismissed None, at Some(500)
+CLOSED [ask_expired] "Which design?": Expired None, at Some(400)
+older asks: Nothing, unreadable 0
+EVENT [b11.0] at 1699999999800: Said(OwnWords("Starting the next release"))
+EVENT [b10.0] at 1699999999800: LaneAdded { title: Some(OwnWords("Next release")), items: Some(0) }
+EVENT [b9.0] at 1699999999700: LaneRetired { title: Some(OwnWords("App delivery")) }
+EVENT [b8.0] at 1699999999600: Item { text: Some(OwnWords("Ship the app")), lane: Some(OwnWords("App delivery")), change: Reopened, bead: Active }
+EVENT [b7.0] at 1699999999500: Item { text: Some(OwnWords("Review the app")), lane: Some(OwnWords("App delivery")), change: Removed, bead: Unknown }
+EVENT [b6.0] at 1699999999400: Item { text: Some(OwnWords("Review the app")), lane: Some(OwnWords("App delivery")), change: Waits(Some(Described(OwnWords("second review")))), bead: WaitsForOther }
+EVENT [b5.0] at 1699999999300: Item { text: Some(OwnWords("Review the app")), lane: Some(OwnWords("App delivery")), change: Waits(Some(Described(OwnWords("first review")))), bead: WaitsForOther }
+EVENT [b4.0] at 1699999999200: Item { text: Some(OwnWords("Ship the app")), lane: Some(OwnWords("App delivery")), change: Done, bead: Done }
+EVENT [b3.0] at 1699999999100: Item { text: Some(OwnWords("Review the app")), lane: Some(OwnWords("App delivery")), change: Added, bead: Unknown }
+EVENT [b2.0] at 1699999999000: LaneAdded { title: Some(OwnWords("App delivery")), items: Some(1) }
+EVENT [b1.0] at 1684448000000: Said(OwnWords("An early status post"))
+older events: Nothing, unreadable 0
+
+== agent-details-v1/delegation-tree.json
+runs Some(6), running Some(6), paused Some(0), kinds [(Mason, Some(3)), (Sidekick, Some(2)), (Campaign, Some(1))]
+RUNNING Campaign [ct_tree] Some("Delegation tree"): Running, since 100
+    asked: "draft: /fixture/tree.md"
+RUNNING > Mason [tree-slice-b] Some("Render run chart"): Running, since 400
+    asked: Nothing
+    session None, None, None: no way in
+RUNNING > Mason [tree-slice-a] Some("Render work tree"): Running, since 320
+    asked: Nothing
+    session None, None, None: no way in
+    session None, None, None: no way in
+RUNNING Mason [tree-mason] Some("Research the tree UI"): Running, since 200
+    asked: Nothing
+    session None, None, None: no way in
+RUNNING > Sidekick [tree-detached] Some("Review tree layout"): Running, since 260
+    asked: Nothing
+RUNNING > Sidekick [tree-ledger] Some("Map parent links"): Running, since 250
+    asked: Nothing
+older work: Nothing, unreadable 0
+older asks: Nothing, unreadable 0
+older events: Nothing, unreadable 0
+
+== agent-details-v1/no-session-work.json
+runs Some(1), running Some(1), paused Some(0), kinds []
+RUNNING Mason [wi_bg_foreign] Some("bg_foreign"): Running, since 400
+    asked: Nothing
+    by "Worker" of Some("Fixture"), effort None
+    session None, None, None: no way in
+older work: Nothing, unreadable 0
+CLOSED [ask_foreign] "Which design?": Answered Some("Secret"), at Some(900)
+older asks: Nothing, unreadable 0
+older events: Nothing, unreadable 0
+
+== agent-details-v1/paused-consults-and-campaigns.json
+runs Some(1), running Some(1), paused Some(3), kinds [(Mason, Some(1)), (Sidekick, Some(0)), (Consult, Some(0)), (Campaign, Some(0))]
+RUNNING Mason [wi_bg_native] Some("Port the timeline cursor tests to the shared scratch root."): Running, since 200
+    asked: "Repository worktree: /fixture/worktrees/bg_native\nPort the timeline cursor tests to the shared scratch root. Keep the test names."
+    by "Worker" of Some("Fixture"), effort None
+    session None, None, None: no way in
+PAUSED Mason [wi_bg_broca] Some("Fix retry handling"): Paused Some("Review the routing switch before continuing"), like that since 700, can be opened
+    asked: "Fix retry handling in the provider client. Keep the public API unchanged."
+    by "Deepseek V3" of Some("Fixture"), effort Some("high")
+    transcript broca/broca/alfonso:session-bg_broca
+    session None, None, None: no way in
+    session None, None, None: alfonso:session-bg_broca
+PAUSED Consult [ct_athena] Some("Design review of the rich UI design note…"): Paused Some("Waiting for the routing fix"), like that since 700
+    asked: "Design review of the rich UI design note (docs/example-design.md). Focus on the phone layout."
+    session None, None, None: no way in
+    session None, None, None: no way in
+    session None, None, None: no way in
+PAUSED Campaign [ct_spec] Some("Example library refire"): Paused Some("Waiting for the routing fix"), like that since 700
+    asked: "draft: /fixture/specs/example.md"
+older work: More, unreadable 0
+CLOSED [ask_text] "Which design?": Answered Some("Use the smaller design"), at Some(600)
+older asks: More, unreadable 0
+EVENT [b11.0] at 1699999999800: Said(OwnWords("Starting the next release"))
+older events: More, unreadable 0
+
+== agent-details-v1/paused-work.json
+runs Some(3), running Some(3), paused Some(1), kinds [(Mason, Some(1)), (Sidekick, Some(0)), (Consult, Some(1)), (Campaign, Some(1))]
+RUNNING Mason [wi_bg_native] Some("Port the timeline cursor tests to the shared scratch root."): Running, since 200
+    asked: "Repository worktree: /fixture/worktrees/bg_native\nPort the timeline cursor tests to the shared scratch root. Keep the test names."
+    by "Worker" of Some("Fixture"), effort None
+    session None, None, None: no way in
+RUNNING Consult [ct_athena] Some("Design review of the rich UI design note…"): Running, since 150
+    asked: "Design review of the rich UI design note (docs/example-design.md). Focus on the phone layout."
+    session None, None, None: no way in
+    session None, None, None: no way in
+    session None, None, None: no way in
+RUNNING Campaign [ct_spec] Some("Example library refire"): Running, since 100
+    asked: "draft: /fixture/specs/example.md"
+PAUSED Mason [wi_bg_broca] Some("Fix retry handling"): Paused Some("Review the routing switch before continuing"), like that since 700, can be opened
+    asked: "Fix retry handling in the provider client. Keep the public API unchanged."
+    by "Deepseek V3" of Some("Fixture"), effort Some("high")
+    transcript broca/broca/alfonso:session-bg_broca
+    session None, None, None: no way in
+    session None, None, None: alfonso:session-bg_broca
+OTHERS Sidekick [sk_research] Some("Find the design constraints for the agent page."): Ended(Done), took 100, day 250, can be opened
+    asked: "Repository worktree: /fixture/repo\nFind the design constraints for the agent page. Cite the files you read."
+    by "Reader" of Some("Fixture"), effort None
+    transcript broca/broca/alfonso:sidekick-lead
+    session Some("Repository worktree: /fixture/repo Find the design constraints for the agent pa…"), None, None: alfonso:sidekick-lead
+older work: Nothing, unreadable 0
+CLOSED [ask_text] "Which design?": Answered Some("Use the smaller design"), at Some(600)
+CLOSED [ask_answered] "Which design?": Answered Some("Ship it"), at Some(600)
+CLOSED [ask_dismissed] "Which design?": Dismissed None, at Some(500)
+CLOSED [ask_expired] "Which design?": Expired None, at Some(400)
+older asks: Nothing, unreadable 0
+EVENT [b11.0] at 1699999999800: Said(OwnWords("Starting the next release"))
+EVENT [b10.0] at 1699999999800: LaneAdded { title: Some(OwnWords("Next release")), items: Some(0) }
+EVENT [b9.0] at 1699999999700: LaneRetired { title: Some(OwnWords("App delivery")) }
+EVENT [b8.0] at 1699999999600: Item { text: Some(OwnWords("Ship the app")), lane: Some(OwnWords("App delivery")), change: Reopened, bead: Active }
+EVENT [b7.0] at 1699999999500: Item { text: Some(OwnWords("Review the app")), lane: Some(OwnWords("App delivery")), change: Removed, bead: Unknown }
+EVENT [b6.0] at 1699999999400: Item { text: Some(OwnWords("Review the app")), lane: Some(OwnWords("App delivery")), change: Waits(Some(Described(OwnWords("second review")))), bead: WaitsForOther }
+EVENT [b5.0] at 1699999999300: Item { text: Some(OwnWords("Review the app")), lane: Some(OwnWords("App delivery")), change: Waits(Some(Described(OwnWords("first review")))), bead: WaitsForOther }
+EVENT [b4.0] at 1699999999200: Item { text: Some(OwnWords("Ship the app")), lane: Some(OwnWords("App delivery")), change: Done, bead: Done }
+EVENT [b3.0] at 1699999999100: Item { text: Some(OwnWords("Review the app")), lane: Some(OwnWords("App delivery")), change: Added, bead: Unknown }
+EVENT [b2.0] at 1699999999000: LaneAdded { title: Some(OwnWords("App delivery")), items: Some(1) }
+EVENT [b1.0] at 1684448000000: Said(OwnWords("An early status post"))
+older events: Nothing, unreadable 0
+
+== agent-details-v1/project-report.json
+runs Some(0), running Some(0), paused Some(0), kinds []
+older work: Nothing, unreadable 0
+older asks: Nothing, unreadable 0
+older events: Nothing, unreadable 0
+
+== agent-details-v1/refused-non-operator.json
+refused: NotRead
+
+== agent-details-v1/refused-unknown-kind.json
+refused, and asked again with {"agentId":"agent_aaaaaaaa","limit":20}
+
+== agent-details-v1/refused-work-filter.json
+refused, and asked again with {"agentId":"agent_aaaaaaaa","limit":20}
+
+== agent-details-v1/reporting-tree.json
+runs Some(0), running Some(0), paused Some(0), kinds []
+older work: Nothing, unreadable 0
+older asks: Nothing, unreadable 0
+older events: Nothing, unreadable 0
+
+== agent-details-v1/revived-running-work.json
+runs Some(1), running Some(1), paused Some(0), kinds []
+RUNNING Mason [wi_bg_revived] Some("Continue the provider retry repair"): Running, since 500, can be opened
+    asked: "Continue the provider retry repair after preserving the handoff."
+    transcript broca/broca/alfonso:bg_revived-context-revival-run-sid-before-2
+    session None, None, None: no way in
+    session None, None, None: alfonso:bg_revived-context-revival-run-sid-before-2
+older work: Nothing, unreadable 0
+older asks: Nothing, unreadable 0
+older events: Nothing, unreadable 0
+
+== agent-details-v1/run-state-answer.json
+runs Some(4), running Some(4), paused Some(0), kinds [(Mason, Some(2)), (Sidekick, Some(0)), (Consult, Some(1)), (Campaign, Some(1))]
+RUNNING Mason [wi_bg_broca] Some("Fix retry handling"): WaitsForAnswer, like that since 600, can be opened
+    asked: "Fix retry handling in the provider client. Keep the public API unchanged."
+    by "Deepseek V3" of Some("Fixture"), effort Some("high")
+    transcript broca/broca/alfonso:session-bg_broca
+    session None, None, None: no way in
+    session None, None, None: alfonso:session-bg_broca
+RUNNING Mason [wi_bg_native] Some("Port the timeline cursor tests to the shared scratch root."): Running, since 200
+    asked: "Repository worktree: /fixture/worktrees/bg_native\nPort the timeline cursor tests to the shared scratch root. Keep the test names."
+    by "Worker" of Some("Fixture"), effort None
+    session None, None, None: no way in
+RUNNING Consult [ct_athena] Some("Design review of the rich UI design note…"): Running, since 150
+    asked: "Design review of the rich UI design note (docs/example-design.md). Focus on the phone layout."
+    session None, None, None: no way in
+    session None, None, None: no way in
+    session None, None, None: no way in
+RUNNING Campaign [ct_spec] Some("Example library refire"): Running, since 100
+    asked: "draft: /fixture/specs/example.md"
+OTHERS Sidekick [sk_research] Some("Find the design constraints for the agent page."): Ended(Done), took 100, day 250, can be opened
+    asked: "Repository worktree: /fixture/repo\nFind the design constraints for the agent page. Cite the files you read."
+    by "Reader" of Some("Fixture"), effort None
+    transcript broca/broca/alfonso:sidekick-lead
+    session Some("Repository worktree: /fixture/repo Find the design constraints for the agent pa…"), None, None: alfonso:sidekick-lead
+older work: Nothing, unreadable 0
+CLOSED [ask_text] "Which design?": Answered Some("Use the smaller design"), at Some(600)
+CLOSED [ask_answered] "Which design?": Answered Some("Ship it"), at Some(600)
+CLOSED [ask_dismissed] "Which design?": Dismissed None, at Some(500)
+CLOSED [ask_expired] "Which design?": Expired None, at Some(400)
+older asks: Nothing, unreadable 0
+EVENT [b11.0] at 1699999999800: Said(OwnWords("Starting the next release"))
+EVENT [b10.0] at 1699999999800: LaneAdded { title: Some(OwnWords("Next release")), items: Some(0) }
+EVENT [b9.0] at 1699999999700: LaneRetired { title: Some(OwnWords("App delivery")) }
+EVENT [b8.0] at 1699999999600: Item { text: Some(OwnWords("Ship the app")), lane: Some(OwnWords("App delivery")), change: Reopened, bead: Active }
+EVENT [b7.0] at 1699999999500: Item { text: Some(OwnWords("Review the app")), lane: Some(OwnWords("App delivery")), change: Removed, bead: Unknown }
+EVENT [b6.0] at 1699999999400: Item { text: Some(OwnWords("Review the app")), lane: Some(OwnWords("App delivery")), change: Waits(Some(Described(OwnWords("second review")))), bead: WaitsForOther }
+EVENT [b5.0] at 1699999999300: Item { text: Some(OwnWords("Review the app")), lane: Some(OwnWords("App delivery")), change: Waits(Some(Described(OwnWords("first review")))), bead: WaitsForOther }
+EVENT [b4.0] at 1699999999200: Item { text: Some(OwnWords("Ship the app")), lane: Some(OwnWords("App delivery")), change: Done, bead: Done }
+EVENT [b3.0] at 1699999999100: Item { text: Some(OwnWords("Review the app")), lane: Some(OwnWords("App delivery")), change: Added, bead: Unknown }
+EVENT [b2.0] at 1699999999000: LaneAdded { title: Some(OwnWords("App delivery")), items: Some(1) }
+EVENT [b1.0] at 1684448000000: Said(OwnWords("An early status post"))
+older events: Nothing, unreadable 0
+
+== agent-details-v1/run-state-research.json
+runs Some(4), running Some(4), paused Some(0), kinds [(Mason, Some(2)), (Sidekick, Some(0)), (Consult, Some(1)), (Campaign, Some(1))]
+RUNNING Mason [wi_bg_broca] Some("Fix retry handling"): WaitsForResearch, like that since 600, can be opened
+    asked: "Fix retry handling in the provider client. Keep the public API unchanged."
+    by "Deepseek V3" of Some("Fixture"), effort Some("high")
+    transcript broca/broca/alfonso:session-bg_broca
+    session None, None, None: no way in
+    session None, None, None: alfonso:session-bg_broca
+RUNNING Mason [wi_bg_native] Some("Port the timeline cursor tests to the shared scratch root."): Running, since 200
+    asked: "Repository worktree: /fixture/worktrees/bg_native\nPort the timeline cursor tests to the shared scratch root. Keep the test names."
+    by "Worker" of Some("Fixture"), effort None
+    session None, None, None: no way in
+RUNNING Consult [ct_athena] Some("Design review of the rich UI design note…"): Running, since 150
+    asked: "Design review of the rich UI design note (docs/example-design.md). Focus on the phone layout."
+    session None, None, None: no way in
+    session None, None, None: no way in
+    session None, None, None: no way in
+RUNNING Campaign [ct_spec] Some("Example library refire"): Running, since 100
+    asked: "draft: /fixture/specs/example.md"
+OTHERS Sidekick [sk_research] Some("Find the design constraints for the agent page."): Ended(Done), took 100, day 250, can be opened
+    asked: "Repository worktree: /fixture/repo\nFind the design constraints for the agent page. Cite the files you read."
+    by "Reader" of Some("Fixture"), effort None
+    transcript broca/broca/alfonso:sidekick-lead
+    session Some("Repository worktree: /fixture/repo Find the design constraints for the agent pa…"), None, None: alfonso:sidekick-lead
+older work: Nothing, unreadable 0
+CLOSED [ask_text] "Which design?": Answered Some("Use the smaller design"), at Some(600)
+CLOSED [ask_answered] "Which design?": Answered Some("Ship it"), at Some(600)
+CLOSED [ask_dismissed] "Which design?": Dismissed None, at Some(500)
+CLOSED [ask_expired] "Which design?": Expired None, at Some(400)
+older asks: Nothing, unreadable 0
+EVENT [b11.0] at 1699999999800: Said(OwnWords("Starting the next release"))
+EVENT [b10.0] at 1699999999800: LaneAdded { title: Some(OwnWords("Next release")), items: Some(0) }
+EVENT [b9.0] at 1699999999700: LaneRetired { title: Some(OwnWords("App delivery")) }
+EVENT [b8.0] at 1699999999600: Item { text: Some(OwnWords("Ship the app")), lane: Some(OwnWords("App delivery")), change: Reopened, bead: Active }
+EVENT [b7.0] at 1699999999500: Item { text: Some(OwnWords("Review the app")), lane: Some(OwnWords("App delivery")), change: Removed, bead: Unknown }
+EVENT [b6.0] at 1699999999400: Item { text: Some(OwnWords("Review the app")), lane: Some(OwnWords("App delivery")), change: Waits(Some(Described(OwnWords("second review")))), bead: WaitsForOther }
+EVENT [b5.0] at 1699999999300: Item { text: Some(OwnWords("Review the app")), lane: Some(OwnWords("App delivery")), change: Waits(Some(Described(OwnWords("first review")))), bead: WaitsForOther }
+EVENT [b4.0] at 1699999999200: Item { text: Some(OwnWords("Ship the app")), lane: Some(OwnWords("App delivery")), change: Done, bead: Done }
+EVENT [b3.0] at 1699999999100: Item { text: Some(OwnWords("Review the app")), lane: Some(OwnWords("App delivery")), change: Added, bead: Unknown }
+EVENT [b2.0] at 1699999999000: LaneAdded { title: Some(OwnWords("App delivery")), items: Some(1) }
+EVENT [b1.0] at 1684448000000: Said(OwnWords("An early status post"))
+older events: Nothing, unreadable 0
+
+== agent-details-v1/run-state-running.json
+runs Some(4), running Some(4), paused Some(0), kinds [(Mason, Some(2)), (Sidekick, Some(0)), (Consult, Some(1)), (Campaign, Some(1))]
+RUNNING Mason [wi_bg_broca] Some("Fix retry handling"): Running, since 300, can be opened
+    asked: "Fix retry handling in the provider client. Keep the public API unchanged."
+    by "Deepseek V3" of Some("Fixture"), effort Some("high")
+    transcript broca/broca/alfonso:session-bg_broca
+    session None, None, None: no way in
+    session None, None, None: alfonso:session-bg_broca
+RUNNING Mason [wi_bg_native] Some("Port the timeline cursor tests to the shared scratch root."): Running, since 200
+    asked: "Repository worktree: /fixture/worktrees/bg_native\nPort the timeline cursor tests to the shared scratch root. Keep the test names."
+    by "Worker" of Some("Fixture"), effort None
+    session None, None, None: no way in
+RUNNING Consult [ct_athena] Some("Design review of the rich UI design note…"): Running, since 150
+    asked: "Design review of the rich UI design note (docs/example-design.md). Focus on the phone layout."
+    session None, None, None: no way in
+    session None, None, None: no way in
+    session None, None, None: no way in
+RUNNING Campaign [ct_spec] Some("Example library refire"): Running, since 100
+    asked: "draft: /fixture/specs/example.md"
+OTHERS Sidekick [sk_research] Some("Find the design constraints for the agent page."): Ended(Done), took 100, day 250, can be opened
+    asked: "Repository worktree: /fixture/repo\nFind the design constraints for the agent page. Cite the files you read."
+    by "Reader" of Some("Fixture"), effort None
+    transcript broca/broca/alfonso:sidekick-lead
+    session Some("Repository worktree: /fixture/repo Find the design constraints for the agent pa…"), None, None: alfonso:sidekick-lead
+older work: Nothing, unreadable 0
+CLOSED [ask_text] "Which design?": Answered Some("Use the smaller design"), at Some(600)
+CLOSED [ask_answered] "Which design?": Answered Some("Ship it"), at Some(600)
+CLOSED [ask_dismissed] "Which design?": Dismissed None, at Some(500)
+CLOSED [ask_expired] "Which design?": Expired None, at Some(400)
+older asks: Nothing, unreadable 0
+EVENT [b11.0] at 1699999999800: Said(OwnWords("Starting the next release"))
+EVENT [b10.0] at 1699999999800: LaneAdded { title: Some(OwnWords("Next release")), items: Some(0) }
+EVENT [b9.0] at 1699999999700: LaneRetired { title: Some(OwnWords("App delivery")) }
+EVENT [b8.0] at 1699999999600: Item { text: Some(OwnWords("Ship the app")), lane: Some(OwnWords("App delivery")), change: Reopened, bead: Active }
+EVENT [b7.0] at 1699999999500: Item { text: Some(OwnWords("Review the app")), lane: Some(OwnWords("App delivery")), change: Removed, bead: Unknown }
+EVENT [b6.0] at 1699999999400: Item { text: Some(OwnWords("Review the app")), lane: Some(OwnWords("App delivery")), change: Waits(Some(Described(OwnWords("second review")))), bead: WaitsForOther }
+EVENT [b5.0] at 1699999999300: Item { text: Some(OwnWords("Review the app")), lane: Some(OwnWords("App delivery")), change: Waits(Some(Described(OwnWords("first review")))), bead: WaitsForOther }
+EVENT [b4.0] at 1699999999200: Item { text: Some(OwnWords("Ship the app")), lane: Some(OwnWords("App delivery")), change: Done, bead: Done }
+EVENT [b3.0] at 1699999999100: Item { text: Some(OwnWords("Review the app")), lane: Some(OwnWords("App delivery")), change: Added, bead: Unknown }
+EVENT [b2.0] at 1699999999000: LaneAdded { title: Some(OwnWords("App delivery")), items: Some(1) }
+EVENT [b1.0] at 1684448000000: Said(OwnWords("An early status post"))
+older events: Nothing, unreadable 0
+
+== agent-details-v1/running-first-page.json
+runs Some(4), running Some(4), paused Some(0), kinds [(Mason, Some(3)), (Sidekick, Some(1))]
+RUNNING Sidekick [sk_d_live] Some("Read the design note"): Running, since 3000
+    asked: NotRead
+RUNNING Mason [wi_bg_d_running_2] Some("Wire the details page"): Running, since 302
+    asked: Nothing
+    by "Worker" of Some("Fixture"), effort None
+    session None, None, None: no way in
+RUNNING Mason [wi_bg_d_running_1] Some("Rewrite the store query"): Running, since 301
+    asked: Nothing
+    by "Worker" of Some("Fixture"), effort None
+    session None, None, None: no way in
+RUNNING Mason [wi_bg_d_running_0] Some("Port the retry tests"): Running, since 300
+    asked: Nothing
+    by "Worker" of Some("Fixture"), effort None
+    session None, None, None: no way in
+OTHERS Sidekick [sk_d_short_19] Some("Review a comment"): Ended(Done), took 1000, day 1019
+    asked: NotRead
+OTHERS Sidekick [sk_d_short_18] Some("Review a comment"): Ended(Done), took 1000, day 1018
+    asked: NotRead
+OTHERS Sidekick [sk_d_short_17] Some("Review a comment"): Ended(Done), took 1000, day 1017
+    asked: NotRead
+OTHERS Sidekick [sk_d_short_16] Some("Review a comment"): Ended(Done), took 1000, day 1016
+    asked: NotRead
+OTHERS Sidekick [sk_d_short_15] Some("Review a comment"): Ended(Done), took 1000, day 1015
+    asked: NotRead
+OTHERS Sidekick [sk_d_short_14] Some("Review a comment"): Ended(Done), took 1000, day 1014
+    asked: NotRead
+OTHERS Sidekick [sk_d_short_13] Some("Review a comment"): Ended(Done), took 1000, day 1013
+    asked: NotRead
+OTHERS Sidekick [sk_d_short_12] Some("Review a comment"): Ended(Done), took 1000, day 1012
+    asked: NotRead
+OTHERS Sidekick [sk_d_short_11] Some("Review a comment"): Ended(Done), took 1000, day 1011
+    asked: NotRead
+OTHERS Sidekick [sk_d_short_10] Some("Review a comment"): Ended(Done), took 1000, day 1010
+    asked: NotRead
+OTHERS Sidekick [sk_d_short_09] Some("Review a comment"): Ended(Done), took 1000, day 1009
+    asked: NotRead
+OTHERS Sidekick [sk_d_short_08] Some("Review a comment"): Ended(Done), took 1000, day 1008
+    asked: NotRead
+OTHERS Sidekick [sk_d_short_07] Some("Review a comment"): Ended(Done), took 1000, day 1007
+    asked: NotRead
+OTHERS Sidekick [sk_d_short_06] Some("Review a comment"): Ended(Done), took 1000, day 1006
+    asked: NotRead
+OTHERS Sidekick [sk_d_short_05] Some("Review a comment"): Ended(Done), took 1000, day 1005
+    asked: NotRead
+OTHERS Sidekick [sk_d_short_04] Some("Review a comment"): Ended(Done), took 1000, day 1004
+    asked: NotRead
+OTHERS Sidekick [sk_d_short_03] Some("Review a comment"): Ended(Done), took 1000, day 1003
+    asked: NotRead
+OTHERS Sidekick [sk_d_short_02] Some("Review a comment"): Ended(Done), took 1000, day 1002
+    asked: NotRead
+OTHERS Sidekick [sk_d_short_01] Some("Review a comment"): Ended(Done), took 1000, day 1001
+    asked: NotRead
+older work: More, unreadable 0
+older asks: Nothing, unreadable 0
+older events: Nothing, unreadable 0
+
+== agent-details-v1/running-masons-page.json
+runs Some(4), running Some(4), paused Some(0), kinds [(Mason, Some(3)), (Sidekick, Some(1))]
+RUNNING Mason [wi_bg_d_running_2] Some("Wire the details page"): Running, since 302
+    asked: Nothing
+    by "Worker" of Some("Fixture"), effort None
+    session None, None, None: no way in
+RUNNING Mason [wi_bg_d_running_1] Some("Rewrite the store query"): Running, since 301
+    asked: Nothing
+    by "Worker" of Some("Fixture"), effort None
+    session None, None, None: no way in
+RUNNING Mason [wi_bg_d_running_0] Some("Port the retry tests"): Running, since 300
+    asked: Nothing
+    by "Worker" of Some("Fixture"), effort None
+    session None, None, None: no way in
+older work: Nothing, unreadable 0
+older asks: Nothing, unreadable 0
+older events: Nothing, unreadable 0
+
+== agent-details-v1/running-work.json
+runs Some(4), running Some(4), paused Some(0), kinds [(Mason, Some(2)), (Sidekick, Some(1)), (Campaign, Some(1))]
+RUNNING Sidekick [sk_c_running] Some("Find every caller of the store module."): Running, since 340
+    asked: Nothing
+RUNNING Mason [wi_bg_c_asking] Some("Rename the retry helper"): Running, since 310
+    asked: Nothing
+    session None, None, None: no way in
+RUNNING Mason [wi_bg_c_running] Some("Port the cursor tests"): Running, since 300
+    asked: Nothing
+    session None, None, None: no way in
+RUNNING Campaign [ct_c_spec] Some("Split the store into smaller modules."): Running, since 200
+    asked: Nothing
+OTHERS Mason [wi_bg_c_queued] Some("Split the store module"): Waiting, no time, day 310
+    asked: Nothing
+    session None, None, None: no way in
+OTHERS Mason [wi_c_s1v] Some("Verify slice one"): Waiting, no time, in "Split the store into smaller modules.", day 200
+    asked: Nothing
+OTHERS Mason [wi_c_s1] Some("Slice one"): Waiting, no time, in "Split the store into smaller modules.", day 200
+    asked: Nothing
+older work: Nothing, unreadable 0
+older asks: Nothing, unreadable 0
+older events: Nothing, unreadable 0
+
+== agent-details-v1/sidekick-lane-executions.json
+runs Some(2), running Some(2), paused Some(0), kinds []
+RUNNING Sidekick [sk_lane_single] Some("Comment review: staged changes"): Running, since 600, can be opened
+    asked: "[{\"review\":\"staged\"}]"
+    transcript broca/broca/alfonso:sidekick-review-single
+    session Some("staged"), Some("Reviewer"), None: alfonso:sidekick-review-single
+RUNNING Sidekick [sk_lane_executions] Some("Reader lane sessions"): Running, since 500, can be opened
+    asked: "[{\"map\":\"Map the reader.\"},{\"explore\":\"Explore its retry policy.\"}]"
+    session Some("Map the reader."), Some("Mapper"), Some("high"): alfonso:sidekick-map-z-first
+    session Some("Map the reader."), Some("Retry"), Some("low"): alfonso:sidekick-map-a-retry
+    session Some("Explore its retry policy."), Some("Explorer"), None: no way in
+older work: Nothing, unreadable 0
+older asks: Nothing, unreadable 0
+older events: Nothing, unreadable 0
+
+== agent-details-v1/slice-with-parent-off-page.json
+runs None, running None, paused None, kinds []
+RUNNING Mason [tree-slice-a] Some("Render work tree"): Running, since 320, in "Delegation tree"
+    asked: Nothing
+    session None, None, None: no way in
+    session None, None, None: no way in
+older work: More, unreadable 0
+older asks: Nothing, unreadable 0
+older events: Nothing, unreadable 0
+
+== agent-details-v1/spend-limit-no-card.json
+runs Some(2), running Some(2), paused Some(2), kinds [(Mason, Some(2)), (Sidekick, Some(0)), (Consult, Some(0)), (Campaign, Some(0))]
+RUNNING Mason [wi_bg_broca] Some("Fix retry handling"): WaitsForMoney { resets_at: Some(1900000300000) }, like that since 750, can be opened
+    asked: "Fix retry handling in the provider client. Keep the public API unchanged."
+    by "Deepseek V3" of Some("Fixture"), effort Some("high")
+    transcript broca/broca/alfonso:session-bg_broca
+    session None, None, None: no way in
+    session None, None, None: alfonso:session-bg_broca
+RUNNING Mason [wi_bg_native] Some("Port the timeline cursor tests to the shared scratch root."): Running, since 200
+    asked: "Repository worktree: /fixture/worktrees/bg_native\nPort the timeline cursor tests to the shared scratch root. Keep the test names."
+    by "Worker" of Some("Fixture"), effort None
+    session None, None, None: no way in
+PAUSED Consult [ct_athena] Some("Design review of the rich UI design note…"): Paused Some("Waiting for the routing fix"), like that since 700
+    asked: "Design review of the rich UI design note (docs/example-design.md). Focus on the phone layout."
+    session None, None, None: no way in
+    session None, None, None: no way in
+    session None, None, None: no way in
+PAUSED Campaign [ct_spec] Some("Example library refire"): Paused Some("Waiting for the routing fix"), like that since 700
+    asked: "draft: /fixture/specs/example.md"
+OTHERS Sidekick [sk_research] Some("Find the design constraints for the agent page."): Ended(Done), took 100, day 250, can be opened
+    asked: "Repository worktree: /fixture/repo\nFind the design constraints for the agent page. Cite the files you read."
+    by "Reader" of Some("Fixture"), effort None
+    transcript broca/broca/alfonso:sidekick-lead
+    session Some("Repository worktree: /fixture/repo Find the design constraints for the agent pa…"), None, None: alfonso:sidekick-lead
+older work: Nothing, unreadable 0
+CLOSED [ask_text] "Which design?": Answered Some("Use the smaller design"), at Some(600)
+CLOSED [ask_answered] "Which design?": Answered Some("Ship it"), at Some(600)
+CLOSED [ask_dismissed] "Which design?": Dismissed None, at Some(500)
+CLOSED [ask_expired] "Which design?": Expired None, at Some(400)
+older asks: Nothing, unreadable 0
+EVENT [b11.0] at 1699999999800: Said(OwnWords("Starting the next release"))
+EVENT [b10.0] at 1699999999800: LaneAdded { title: Some(OwnWords("Next release")), items: Some(0) }
+EVENT [b9.0] at 1699999999700: LaneRetired { title: Some(OwnWords("App delivery")) }
+EVENT [b8.0] at 1699999999600: Item { text: Some(OwnWords("Ship the app")), lane: Some(OwnWords("App delivery")), change: Reopened, bead: Active }
+EVENT [b7.0] at 1699999999500: Item { text: Some(OwnWords("Review the app")), lane: Some(OwnWords("App delivery")), change: Removed, bead: Unknown }
+EVENT [b6.0] at 1699999999400: Item { text: Some(OwnWords("Review the app")), lane: Some(OwnWords("App delivery")), change: Waits(Some(Described(OwnWords("second review")))), bead: WaitsForOther }
+EVENT [b5.0] at 1699999999300: Item { text: Some(OwnWords("Review the app")), lane: Some(OwnWords("App delivery")), change: Waits(Some(Described(OwnWords("first review")))), bead: WaitsForOther }
+EVENT [b4.0] at 1699999999200: Item { text: Some(OwnWords("Ship the app")), lane: Some(OwnWords("App delivery")), change: Done, bead: Done }
+EVENT [b3.0] at 1699999999100: Item { text: Some(OwnWords("Review the app")), lane: Some(OwnWords("App delivery")), change: Added, bead: Unknown }
+EVENT [b2.0] at 1699999999000: LaneAdded { title: Some(OwnWords("App delivery")), items: Some(1) }
+EVENT [b1.0] at 1684448000000: Said(OwnWords("An early status post"))
+older events: Nothing, unreadable 0
+
+== agent-details-v1/spend-limit-with-card.json
+runs Some(2), running Some(2), paused Some(2), kinds [(Mason, Some(2)), (Sidekick, Some(0)), (Consult, Some(0)), (Campaign, Some(0))]
+RUNNING Mason [wi_bg_broca] Some("Fix retry handling"): WaitsForMoney { resets_at: Some(1900000300000) }, like that since 750, can be opened
+    asked: "Fix retry handling in the provider client. Keep the public API unchanged."
+    by "Deepseek V3" of Some("Fixture"), effort Some("high")
+    transcript broca/broca/alfonso:session-bg_broca
+    session None, None, None: no way in
+    session None, None, None: alfonso:session-bg_broca
+RUNNING Mason [wi_bg_native] Some("Port the timeline cursor tests to the shared scratch root."): Running, since 200
+    asked: "Repository worktree: /fixture/worktrees/bg_native\nPort the timeline cursor tests to the shared scratch root. Keep the test names."
+    by "Worker" of Some("Fixture"), effort None
+    session None, None, None: no way in
+PAUSED Consult [ct_athena] Some("Design review of the rich UI design note…"): Paused Some("Waiting for the routing fix"), like that since 700
+    asked: "Design review of the rich UI design note (docs/example-design.md). Focus on the phone layout."
+    session None, None, None: no way in
+    session None, None, None: no way in
+    session None, None, None: no way in
+PAUSED Campaign [ct_spec] Some("Example library refire"): Paused Some("Waiting for the routing fix"), like that since 700
+    asked: "draft: /fixture/specs/example.md"
+OTHERS Sidekick [sk_research] Some("Find the design constraints for the agent page."): Ended(Done), took 100, day 250, can be opened
+    asked: "Repository worktree: /fixture/repo\nFind the design constraints for the agent page. Cite the files you read."
+    by "Reader" of Some("Fixture"), effort None
+    transcript broca/broca/alfonso:sidekick-lead
+    session Some("Repository worktree: /fixture/repo Find the design constraints for the agent pa…"), None, None: alfonso:sidekick-lead
+older work: Nothing, unreadable 0
+CLOSED [ask_text] "Which design?": Answered Some("Use the smaller design"), at Some(600)
+CLOSED [ask_answered] "Which design?": Answered Some("Ship it"), at Some(600)
+CLOSED [ask_dismissed] "Which design?": Dismissed None, at Some(500)
+CLOSED [ask_expired] "Which design?": Expired None, at Some(400)
+older asks: Nothing, unreadable 0
+EVENT [b11.0] at 1699999999800: Said(OwnWords("Starting the next release"))
+EVENT [b10.0] at 1699999999800: LaneAdded { title: Some(OwnWords("Next release")), items: Some(0) }
+EVENT [b9.0] at 1699999999700: LaneRetired { title: Some(OwnWords("App delivery")) }
+EVENT [b8.0] at 1699999999600: Item { text: Some(OwnWords("Ship the app")), lane: Some(OwnWords("App delivery")), change: Reopened, bead: Active }
+EVENT [b7.0] at 1699999999500: Item { text: Some(OwnWords("Review the app")), lane: Some(OwnWords("App delivery")), change: Removed, bead: Unknown }
+EVENT [b6.0] at 1699999999400: Item { text: Some(OwnWords("Review the app")), lane: Some(OwnWords("App delivery")), change: Waits(Some(Described(OwnWords("second review")))), bead: WaitsForOther }
+EVENT [b5.0] at 1699999999300: Item { text: Some(OwnWords("Review the app")), lane: Some(OwnWords("App delivery")), change: Waits(Some(Described(OwnWords("first review")))), bead: WaitsForOther }
+EVENT [b4.0] at 1699999999200: Item { text: Some(OwnWords("Ship the app")), lane: Some(OwnWords("App delivery")), change: Done, bead: Done }
+EVENT [b3.0] at 1699999999100: Item { text: Some(OwnWords("Review the app")), lane: Some(OwnWords("App delivery")), change: Added, bead: Unknown }
+EVENT [b2.0] at 1699999999000: LaneAdded { title: Some(OwnWords("App delivery")), items: Some(1) }
+EVENT [b1.0] at 1684448000000: Said(OwnWords("An early status post"))
+older events: Nothing, unreadable 0
+
+== agent-details-v1/timeline-first.json
+runs Some(4), running Some(4), paused Some(0), kinds [(Mason, Some(2)), (Sidekick, Some(0)), (Consult, Some(1)), (Campaign, Some(1))]
+RUNNING Mason [wi_bg_broca] Some("Fix retry handling"): Running, since 300, can be opened
+    asked: "Fix retry handling in the provider client. Keep the public API unchanged."
+    by "Deepseek V3" of Some("Fixture"), effort Some("high")
+    transcript broca/broca/alfonso:session-bg_broca
+    session None, None, None: no way in
+    session None, None, None: alfonso:session-bg_broca
+RUNNING Mason [wi_bg_native] Some("Port the timeline cursor tests to the shared scratch root."): Running, since 200
+    asked: "Repository worktree: /fixture/worktrees/bg_native\nPort the timeline cursor tests to the shared scratch root. Keep the test names."
+    by "Worker" of Some("Fixture"), effort None
+    session None, None, None: no way in
+RUNNING Consult [ct_athena] Some("Design review of the rich UI design note…"): Running, since 150
+    asked: "Design review of the rich UI design note (docs/example-design.md). Focus on the phone layout."
+    session None, None, None: no way in
+    session None, None, None: no way in
+    session None, None, None: no way in
+RUNNING Campaign [ct_spec] Some("Example library refire"): Running, since 100
+    asked: "draft: /fixture/specs/example.md"
+OTHERS Sidekick [sk_research] Some("Find the design constraints for the agent page."): Ended(Done), took 100, day 250, can be opened
+    asked: "Repository worktree: /fixture/repo\nFind the design constraints for the agent page. Cite the files you read."
+    by "Reader" of Some("Fixture"), effort None
+    transcript broca/broca/alfonso:sidekick-lead
+    session Some("Repository worktree: /fixture/repo Find the design constraints for the agent pa…"), None, None: alfonso:sidekick-lead
+older work: Nothing, unreadable 0
+CLOSED [ask_text] "Which design?": Answered Some("Use the smaller design"), at Some(600)
+CLOSED [ask_answered] "Which design?": Answered Some("Ship it"), at Some(600)
+CLOSED [ask_dismissed] "Which design?": Dismissed None, at Some(500)
+CLOSED [ask_expired] "Which design?": Expired None, at Some(400)
+older asks: Nothing, unreadable 0
+EVENT [b11.0] at 1699999999800: Said(OwnWords("Starting the next release"))
+EVENT [b10.0] at 1699999999800: LaneAdded { title: Some(OwnWords("Next release")), items: Some(0) }
+EVENT [b9.0] at 1699999999700: LaneRetired { title: Some(OwnWords("App delivery")) }
+EVENT [b8.0] at 1699999999600: Item { text: Some(OwnWords("Ship the app")), lane: Some(OwnWords("App delivery")), change: Reopened, bead: Active }
+EVENT [b7.0] at 1699999999500: Item { text: Some(OwnWords("Review the app")), lane: Some(OwnWords("App delivery")), change: Removed, bead: Unknown }
+EVENT [b6.0] at 1699999999400: Item { text: Some(OwnWords("Review the app")), lane: Some(OwnWords("App delivery")), change: Waits(Some(Described(OwnWords("second review")))), bead: WaitsForOther }
+EVENT [b5.0] at 1699999999300: Item { text: Some(OwnWords("Review the app")), lane: Some(OwnWords("App delivery")), change: Waits(Some(Described(OwnWords("first review")))), bead: WaitsForOther }
+EVENT [b4.0] at 1699999999200: Item { text: Some(OwnWords("Ship the app")), lane: Some(OwnWords("App delivery")), change: Done, bead: Done }
+EVENT [b3.0] at 1699999999100: Item { text: Some(OwnWords("Review the app")), lane: Some(OwnWords("App delivery")), change: Added, bead: Unknown }
+EVENT [b2.0] at 1699999999000: LaneAdded { title: Some(OwnWords("App delivery")), items: Some(1) }
+older events: More, unreadable 0
+
+== agent-details-v1/timeline-next.json
+runs Some(4), running Some(4), paused Some(0), kinds [(Mason, Some(2)), (Sidekick, Some(0)), (Consult, Some(1)), (Campaign, Some(1))]
+RUNNING Mason [wi_bg_broca] Some("Fix retry handling"): Running, since 300, can be opened
+    asked: "Fix retry handling in the provider client. Keep the public API unchanged."
+    by "Deepseek V3" of Some("Fixture"), effort Some("high")
+    transcript broca/broca/alfonso:session-bg_broca
+    session None, None, None: no way in
+    session None, None, None: alfonso:session-bg_broca
+RUNNING Mason [wi_bg_native] Some("Port the timeline cursor tests to the shared scratch root."): Running, since 200
+    asked: "Repository worktree: /fixture/worktrees/bg_native\nPort the timeline cursor tests to the shared scratch root. Keep the test names."
+    by "Worker" of Some("Fixture"), effort None
+    session None, None, None: no way in
+RUNNING Consult [ct_athena] Some("Design review of the rich UI design note…"): Running, since 150
+    asked: "Design review of the rich UI design note (docs/example-design.md). Focus on the phone layout."
+    session None, None, None: no way in
+    session None, None, None: no way in
+    session None, None, None: no way in
+RUNNING Campaign [ct_spec] Some("Example library refire"): Running, since 100
+    asked: "draft: /fixture/specs/example.md"
+OTHERS Sidekick [sk_research] Some("Find the design constraints for the agent page."): Ended(Done), took 100, day 250, can be opened
+    asked: "Repository worktree: /fixture/repo\nFind the design constraints for the agent page. Cite the files you read."
+    by "Reader" of Some("Fixture"), effort None
+    transcript broca/broca/alfonso:sidekick-lead
+    session Some("Repository worktree: /fixture/repo Find the design constraints for the agent pa…"), None, None: alfonso:sidekick-lead
+older work: Nothing, unreadable 0
+CLOSED [ask_text] "Which design?": Answered Some("Use the smaller design"), at Some(600)
+CLOSED [ask_answered] "Which design?": Answered Some("Ship it"), at Some(600)
+CLOSED [ask_dismissed] "Which design?": Dismissed None, at Some(500)
+CLOSED [ask_expired] "Which design?": Expired None, at Some(400)
+older asks: Nothing, unreadable 0
+EVENT [b1.0] at 1684448000000: Said(OwnWords("An early status post"))
+older events: Nothing, unreadable 0
+
+== agent-details-v1/workspace-head.json
+runs Some(0), running Some(0), paused Some(0), kinds []
+older work: Nothing, unreadable 0
+older asks: Nothing, unreadable 0
+older events: Nothing, unreadable 0
+
+== agent-details-v1/workspace-report.json
+runs Some(0), running Some(0), paused Some(0), kinds []
+older work: Nothing, unreadable 0
+older asks: Nothing, unreadable 0
+older events: Nothing, unreadable 0
+
+== agent-details-v2/broca-work.json
+runs Some(4), running Some(4), paused Some(0), kinds [(Mason, Some(2)), (Sidekick, Some(0)), (Consult, Some(1)), (Campaign, Some(1))]
+RUNNING Mason [wi_bg_broca] Some("Fix retry handling"): Running, since 300, can be opened
+    asked: "Fix retry handling in the provider client. Keep the public API unchanged."
+    by "Deepseek V3" of Some("Fixture"), effort Some("high")
+    transcript broca/broca/alfonso:session-bg_broca
+    session None, None, None: no way in
+    session None, None, None: alfonso:session-bg_broca
+RUNNING Mason [wi_bg_native] Some("Port the timeline cursor tests to the shared scratch root."): Running, since 200
+    asked: "Repository worktree: /fixture/worktrees/bg_native\nPort the timeline cursor tests to the shared scratch root. Keep the test names."
+    by "Worker" of Some("Fixture"), effort None
+    session None, None, None: no way in
+RUNNING Consult [ct_athena] Some("Design review of the rich UI design note…"): Running, since 150
+    asked: "Design review of the rich UI design note (docs/example-design.md). Focus on the phone layout."
+    session None, None, None: no way in
+    session None, None, None: no way in
+    session None, None, None: no way in
+RUNNING Campaign [ct_spec] Some("Example library refire"): Running, since 100
+    asked: "draft: /fixture/specs/example.md"
+OTHERS Sidekick [sk_research] Some("Find the design constraints for the agent page."): Ended(Done), took 100, day 250, can be opened
+    asked: "Repository worktree: /fixture/repo\nFind the design constraints for the agent page. Cite the files you read."
+    by "Reader" of Some("Fixture"), effort None
+    transcript broca/broca/alfonso:sidekick-lead
+    session Some("Repository worktree: /fixture/repo Find the design constraints for the agent page. Cite the files you read."), None, None: alfonso:sidekick-lead
+older work: Nothing, unreadable 0
+CLOSED [ask_text] "Which design?": Answered Some("Use the smaller design"), at Some(600)
+CLOSED [ask_answered] "Which design?": Answered Some("Ship it"), at Some(600)
+CLOSED [ask_dismissed] "Which design?": Dismissed None, at Some(500)
+CLOSED [ask_expired] "Which design?": Expired None, at Some(400)
+older asks: Nothing, unreadable 0
+EVENT [b11.0] at 1699999999800: Said(OwnWords("Starting the next release"))
+EVENT [b10.0] at 1699999999800: LaneAdded { title: Some(OwnWords("Next release")), items: Some(0) }
+EVENT [b9.0] at 1699999999700: LaneRetired { title: Some(OwnWords("App delivery")) }
+EVENT [b8.0] at 1699999999600: Item { text: Some(OwnWords("Ship the app")), lane: Some(OwnWords("App delivery")), change: Reopened, bead: Active }
+EVENT [b7.0] at 1699999999500: Item { text: Some(OwnWords("Review the app")), lane: Some(OwnWords("App delivery")), change: Removed, bead: Unknown }
+EVENT [b6.0] at 1699999999400: Item { text: Some(OwnWords("Review the app")), lane: Some(OwnWords("App delivery")), change: Waits(Some(Described(OwnWords("second review")))), bead: WaitsForOther }
+EVENT [b5.0] at 1699999999300: Item { text: Some(OwnWords("Review the app")), lane: Some(OwnWords("App delivery")), change: Waits(Some(Described(OwnWords("first review")))), bead: WaitsForOther }
+EVENT [b4.0] at 1699999999200: Item { text: Some(OwnWords("Ship the app")), lane: Some(OwnWords("App delivery")), change: Done, bead: Done }
+EVENT [b3.0] at 1699999999100: Item { text: Some(OwnWords("Review the app")), lane: Some(OwnWords("App delivery")), change: Added, bead: Unknown }
+EVENT [b2.0] at 1699999999000: LaneAdded { title: Some(OwnWords("App delivery")), items: Some(1) }
+EVENT [b1.0] at 1684448000000: Said(OwnWords("An early status post"))
+older events: Nothing, unreadable 0
+
+== work-row-v1/athena-consult.json
+asked for with {"id":"ct_athena"}
+Consult [ct_athena] Some("Design review of the rich UI design note…"): Other("classify"), no time
+    asked: "Design review of the rich UI design note (docs/example-design.md). Focus on the phone layout."
+    session None, None, None: no way in
+    session None, None, None: no way in
+    session None, None, None: no way in
+
+== work-row-v1/campaign-slice-by-item.json
+asked for with {"id":"wi_slice_demo"}
+Mason [wi_slice_demo] Some("Demo slice"): Unknown, no time, in "slice-demo.md"
+    asked: Nothing
+    session None, None, None: no way in
+
+== work-row-v1/module-sidekick-no-agent.json
+asked for with {"id":"sk_module_row"}
+Sidekick [sk_module_row] Some("Sidekick request"): Unknown, no time
+    asked: "[]"
+
+== work-row-v1/not-found.json
+asked for with {"id":"wi_missing"}, refused: NotRead
+
+== work-row-v1/refused-non-operator.json
+asked for with {"id":"wi_missing"}, refused: NotRead
+
+== work-row-v1/sidekick-by-request.json
+asked for with {"id":"sk_research"}
+Sidekick [sk_research] Some("Find the design constraints for the agent page."): Ended(Done), took 100, can be opened
+    asked: "Repository worktree: /fixture/repo\nFind the design constraints for the agent page. Cite the files you read."
+    by "Reader" of Some("Fixture"), effort None
+    transcript broca/broca/alfonso:sidekick-lead
+    session Some("Repository worktree: /fixture/repo Find the design constraints for the agent page. Cite the files you read."), None, None: alfonso:sidekick-lead
+
+== work-row-v1/sidekick-task-retries.json
+asked for with {"id":"sk_release_demo"}
+Sidekick [sk_release_demo] Some("Execution history and release"): Ended(Done), took 175, can be opened
+    asked: "[{\"map\":\"Map the execution history from the app request to the store query. Follow the stored task positions through lane creation and retries, noting which runner session fields remain stable as a request moves through its work items. Then trace the session release pass and show where it records accepted releases, including any branch that keeps a session while a run is still active.\"},{\"explore\":\"Find tests for the paged work list.\"},{\"review\":\"staged\"}]"
+    session Some("Map the execution history from the app request to the store query. Follow the stored task positions through lane creation and retries, noting which runner session fields remain stable as a request moves through its work items. Then trace the session release pass and show where it records accepted r…"), Some("Mapper"), Some("high"): no way in
+    session Some("Map the execution history from the app request to the store query. Follow the stored task positions through lane creation and retries, noting which runner session fields remain stable as a request moves through its work items. Then trace the session release pass and show where it records accepted r…"), Some("Mapper"), Some("low"): alfonso:sidekick-map-retry
+    session Some("Find tests for the paged work list."), Some("Explorer"), None: alfonso:sidekick-explore-list
+    session Some("staged"), Some("Reviewer"), None: alfonso:sidekick-review-staged
+
+== work-row-v1/spend-limit-no-card.json
+asked for with {"id":"wi_bg_broca"}
+Mason [wi_bg_broca] Some("Fix retry handling"): WaitsForMoney { resets_at: Some(1900000300000) }, like that since 750, can be opened
+    asked: "Fix retry handling in the provider client. Keep the public API unchanged."
+    by "Worker" of Some("Fixture"), effort None
+    transcript broca/broca/alfonso:session-bg_broca
+    session None, None, None: no way in
+    session None, None, None: alfonso:session-bg_broca
+
+== work-row-v1/spend-limit-with-card.json
+asked for with {"id":"wi_bg_broca"}
+Mason [wi_bg_broca] Some("Fix retry handling"): WaitsForMoney { resets_at: Some(1900000300000) }, like that since 750, can be opened
+    asked: "Fix retry handling in the provider client. Keep the public API unchanged."
+    by "Worker" of Some("Fixture"), effort None
+    transcript broca/broca/alfonso:session-bg_broca
+    session None, None, None: no way in
+    session None, None, None: alfonso:session-bg_broca
+
+== work-row-v1/worker-by-execution.json
+asked for with {"id":"wi_bg_native"}
+Mason [wi_bg_native] Some("Port the timeline cursor tests to the shared scratch root."): Ended(Done), took 10
+    asked: "Repository worktree: /fixture/worktrees/bg_native\nPort the timeline cursor tests to the shared scratch root. Keep the test names."
+    by "Worker" of Some("Fixture"), effort None
+    session None, None, None: no way in
+
+== work-row-v1/worker-by-item.json
+asked for with {"id":"wi_bg_native"}
+Mason [wi_bg_native] Some("Port the timeline cursor tests to the shared scratch root."): Ended(Done), took 10
+    asked: "Repository worktree: /fixture/worktrees/bg_native\nPort the timeline cursor tests to the shared scratch root. Keep the test names."
+    by "Worker" of Some("Fixture"), effort None
+    session None, None, None: no way in
+

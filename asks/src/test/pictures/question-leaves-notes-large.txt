@@ -1,0 +1,18 @@
+heading “Juniper asks, home-pc”  16,36 282x50.7
+    64,36 115.7x26.7 Juniper asks
+    83,62.7 66.3x24 home-pc
+button “Close”  300,39.3 44x44
+one of several “The map with the upper path, Everybody finds the way without turning the page., Tap again to send it with 2 notes, without your text”, chosen  16,90.7 328x116.7
+    30,46.3 300x74.7 in 2 lines Everybody finds the way without turning the page.
+    30,128 300x67.3 in 2 lines Tap again to send it with 2 notes, without your text
+one of several “The photo of the lighthouse, Nicer to look at, and the map moves to page 2.”, not chosen  16,216.3 328x175.7
+    30,228.3 300x76 in 2 lines The photo of the lighthouse
+    30,305.3 300x74.7 in 2 lines Nicer to look at, and the map moves to page 2.
+heading “Or answer in your own words, OR ANSWER IN YOUR OWN WORDS”  22,417 316x67.3
+    22,417 316x67.3 in 2 lines OR ANSWER IN YOUR OWN WORDS
+text “2 notes go with your answer”  24,492.3 312x34.7
+    24,492.3 312x34.7 2 notes go with your answer
+field “Or answer in your own words, The map, but please turn it so that the harbour is at the bottom.”  16,541 328x167
+    16,541 296x148 in 4 lines The map, but please turn it so that the harbour is at the bottom.
+button “Tap again to send it with 2 notes, without your text”  32,756 300x64
+    45,762 274x91 in 3 lines Tap again to send it with 2 notes, without your text

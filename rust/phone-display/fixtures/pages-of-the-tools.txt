@@ -1,0 +1,954 @@
+What our page shows for each sample call of the shared crate. Written by the test `pages_of_the_tools`.
+"Details" at the foot of each of these pages opens our plain page, with everything that went in and came out.
+
+
+===== aft_callgraph
+(Our head: callgraph | trace_data)
+(The crate's, not shown: wind | where a value goes | Done)
+HINT
+    wind
+HINT
+    Trace a value · src/observations.rs · Levels: 3
+FACTS
+    Value: speed
+CAPTION Output · 3 lines   [Copy]
+AS IT STANDS
+    src/observations.rs
+      wind (line 12)
+        average (line 30)
+
+
+===== aft_conflicts
+(Our head: conflicts | /work/stations)
+(The crate's, not shown: Check merge conflicts | Done)
+FACTS
+    Folder: /work/stations
+CAPTION Output · 1 line   [Copy]
+AS IT STANDS
+    No merge conflicts.
+
+
+===== aft_delete
+(Our head: delete | )
+(The crate's, not shown: Delete 2 paths | Done)
+FACTS
+    Paths: old-reading.csv, archive/2025.csv
+CAPTION Output · 1 line   [Copy]
+AS IT STANDS
+    Deleted 2 files.
+
+
+===== aft_import
+(Our head: aft_import | add)
+(The crate's, not shown: Add an import to weather.rs | Done)
+FACTS
+    Operation: add
+    File: src/weather.rs
+    Module: observations
+    Names: WIND, RAIN
+    Type only: No
+CAPTION Output · 1 line   [Copy]
+AS IT STANDS
+    Added 1 import.
+
+
+===== aft_inspect
+(Our head: inspect | src/weather)
+(The crate's, not shown: Health of src/weather | Done)
+FACTS
+    Checked: src/weather
+    Checks: duplicates, todos
+CAPTION Output · 3 lines   [Copy]
+AS IT STANDS
+    FRESH
+    duplicates: 0
+    todos: 2
+
+
+===== aft_move
+(Our head: move | src/daily.rs)
+(The crate's, not shown: Move daily.rs | Done)
+FACTS
+    From: src/daily.rs
+    To: src/weather/daily.rs
+CAPTION Output · 1 line   [Copy]
+AS IT STANDS
+    Moved src/daily.rs to src/weather/daily.rs.
+
+
+===== aft_outline
+(Our head: station.rs | src)
+(The crate's, not shown: station.rs | src | 3 symbols)
+CAPTION Outline · 3 symbols
+LINES of src/station.rs, with gaps
+       9 struct Station  9:12
+      18 .fn record(rain: f64)  18:23
+      14 impl Station  14:31
+
+
+===== aft_safety
+(Our head: safety | checkpoint)
+(The crate's, not shown: Save an edit checkpoint | Done)
+FACTS
+    Operation: checkpoint
+    Checkpoint: daily-readings
+    Files: src/station.rs
+CAPTION Output · 1 line   [Copy]
+AS IT STANDS
+    Saved the checkpoint daily-readings with 1 file.
+
+
+===== aft_search
+(Our head: Where is rain estimated? | )
+(The crate's, not shown: Where is rain estimated? | 2 in 2 files)
+CAPTION Searched for   [Copy: Where is rain estimated?]
+HINT
+    Where is rain estimated?
+FACTS
+    Pattern: rain
+    Limit: 1
+CAPTION Found · 2 matches across 2 files
+MATCHES
+  src/forecast.rs
+       9 pub fn rain() -> f64 {   «rain»
+HINT
+    Shows 1 of 2 files.
+
+
+===== aft_zoom
+(Our head: Read a symbol | )
+(The crate's, not shown: record | src/station.rs | 5 lines)
+HINT
+    Lines around symbol: 1 · Include calls: Yes
+CAPTION function record · lines 18 to 20
+LINES of src/station.rs, with gaps
+      17 
+      18 fn record(&mut self, rain: f64) {
+      19     self.rain = rain;
+      20 }
+      21 
+CAPTION Calls · 2 lines   [Copy]
+AS IT STANDS
+    ──── calls_out
+      store (line 19)
+
+
+===== ask
+(Our head: Asked you | )
+(The crate's, not shown: Which gauge should we clean first? | Filed)
+HINT
+    To you
+STATE, Accepted
+    Answered: West
+BUTTON Open the ask   → Question { id: "ask_1234567890abcdef" }
+CAPTION Question   [Copy]
+MARKDOWN
+    Which gauge should we clean first?
+    
+    1. West
+    2. East
+CAPTION Why it matters   [Copy]
+MARKDOWN
+    The filters differ.
+CAPTION Attached · 1 file   [Copy]
+MARKDOWN
+    coast.png: Where the gauges stand
+
+
+===== ast_grep_replace
+(Our head: ast_replace | read_gauge($A))
+(The crate's, not shown: Replace a pattern in code | Done)
+FACTS
+    Language: rust
+    Paths: src
+CAPTION Pattern   [Copy]
+AS IT STANDS
+    read_gauge($A)
+CAPTION Replaced by   [Copy]
+AS IT STANDS
+    read_gauge($A, Zone::Local)
+CAPTION Output · 3 lines   [Copy]
+AS IT STANDS
+    3 replacements in 2 files
+    src/station.rs: 2
+    src/weather.rs: 1
+
+
+===== ast_grep_search
+(Our head: ast_search | struct $STATION { $$$ })
+(The crate's, not shown: struct $STATION { $$$ } | Done)
+CAPTION Searched for   [Copy: struct $STATION { $$$ }]
+HINT
+    struct $STATION { $$$ }
+FACTS
+    Language: rust
+    Paths: src
+CAPTION Output · 2 lines   [Copy]
+AS IT STANDS
+    src/station.rs:9
+    pub struct Station {
+
+
+===== athena
+(Our head: Ask the panel | )
+(The crate's, not shown: Winds | Gathering evidence)
+HINT
+    Winds
+FACTS
+    Evidence: wind.md, rain.md
+CAPTION Asked   [Copy]
+MARKDOWN
+    What do the winds of last week say about the coast?
+STATE, Runs
+    The panel is gathering evidence.
+
+
+===== athena_view
+(Our head: athena_view | forecast-panel)
+(The crate's, not shown: Read a panel’s answer | Done)
+FACTS
+    Reference: forecast-panel
+CAPTION Answer   [Copy]
+AS IT STANDS
+    All three models expect the wind to turn west on Friday.
+
+
+===== bash
+(Our head: Export the coastal readings | )
+(The crate's, not shown: Export the coastal readings | Exit 0)
+(OUR OWN OR OUR PLAIN PAGE IS SHOWN. This is what would come of the crate's:)
+CAPTION Command   [Copy]
+AS IT STANDS
+    cd /work/stations && ./export.sh --coast
+HINT
+    /work/stations · Time limit: 2 min
+CAPTION Output · 5 lines · Exit 0   [Copy]
+AS IT STANDS
+    Reading 3 stations…
+    north  16.2
+    west   15.8
+    east   16.0
+    Exported coast.csv
+
+
+===== bash_kill
+(Our head: Stop a background command | bash-0123456789abcdef)
+(The crate's, not shown: Stopped a background command | weather --serve | Stopped)
+HINT
+    weather --serve
+FACTS
+    Task: bash-0123456789abcdef
+    Had run: 1 m 11 s
+    Ended: Killed
+
+
+===== bash_status
+(Our head: Check a background command | bash-0123456789abcdef)
+(The crate's, not shown: Check a background command | status | Running)
+CAPTION Command   [Copy]
+AS IT STANDS
+    ./build.sh --release
+HINT
+    /work/stations
+STATE, Runs
+    Running · remote job 01234567-5678-9876-1234-012345678901 · queued on the runner (6 s, position 2)
+HINT
+    bash-0123456789abcdef
+
+
+===== bash_watch
+(Our head: Wait for a background command | bash-0123456789abcdef)
+(The crate's, not shown: Wait for a background command | waited 5.4 s | Exit 0)
+CAPTION Command   [Copy]
+AS IT STANDS
+    ./read-weather.sh
+HINT
+    Waiting for finished · For at most 12 s · Command ran for: 15s
+STATE, Ended
+    The command ended while the Fonso waited.
+HINT
+    bash-0123456789abcdef
+CAPTION Output, when it ended · 1 line   [Copy]
+AS IT STANDS
+    Weather read finished.
+
+
+===== bash_write
+(Our head: bash_write | bash-0123456789abcdef)
+(The crate's, not shown: Write to a running program | Done)
+FACTS
+    Task: bash-0123456789abcdef
+    Input: rain gauge · Press Enter · Press Ctrl+C
+CAPTION Output · 1 line   [Copy]
+AS IT STANDS
+    Rain gauge selected.
+
+
+===== board
+(Our head: Read the board | )
+(The crate's, not shown: Coastal stations | 3 items)
+HINT
+    Coastal stations
+STATE, Info
+    Ready for rain.
+CAPTION Items
+ROWS
+    Calibrate the west gauge   [Accepted: Done]
+    Record the wind   [Info: Active]
+        every ten minutes
+    Replace the east lid   [Failed: Blocked]
+
+
+===== browser_use
+(Our head: browser_use | snapshot)
+(The crate's, not shown: Read the page | https://weather.example | Done)
+HINT
+    https://weather.example
+FACTS
+    Did: Read what is on the page
+    Ended: Done, after 1.2 s
+CAPTION Output · 2 lines   [Copy]
+AS IT STANDS
+    Station dashboard
+      Current readings
+
+
+===== code_search
+(Our head: wind_speed | example/weather)
+(The crate's, not shown: wind_speed | public repositories | Done)
+CAPTION Searched for   [Copy: wind_speed]
+HINT
+    wind_speed · Public GitHub repositories · example/weather · Rust
+CAPTION Output · 2 lines   [Copy]
+AS IT STANDS
+    example/weather src/wind.rs
+    12: pub fn wind_speed() -> f64 {
+
+
+===== codemode
+(Our head: Read two stations | )
+(The crate's, not shown: Read two stations | Completed)
+CAPTION Program · 2 lines   [Copy]
+CODE (js)
+    const north = await tools.read({path: 'north.txt'});
+    return { north };
+HINT
+    2 tool calls · 412 ms · Waited on a person for 30 ms
+CAPTION Returned · 3 lines   [Copy]
+AS IT STANDS
+    {
+      "north": 16
+    }
+CAPTION Tool calls
+ROWS
+    read   [Accepted: Done]
+        104 ms
+    read   [Failed: Failed]
+        13 ms · Waited on person
+
+
+===== computer_use
+(Our head: screenshot | Station Viewer)
+(The crate's, not shown: Take a screenshot | Station Viewer | Done)
+FACTS
+    Did: Take a picture of the screen
+    Ended: Done, after 1.2 s
+CAPTION Output · 1 line   [Copy]
+AS IT STANDS
+    The station chart is visible.
+PICTURE a94a8fe5ccb19ba61c4c0873d391e987982fbbd3a94a8fe5ccb19ba61c4c0873
+
+
+===== ctx_expand
+(Our head: Read older history | )
+(The crate's, not shown: Opened earlier history | messages 31 to 32 | 2 messages)
+HINT
+    Messages 31 to 32
+CAPTION What it got back · 2 messages · about 20 tokens   [Copy]
+MARKDOWN
+    [31] U: Is it raining?
+    [32] A: Yes, since noon.
+
+
+===== ctx_memory
+(Our head: Save a memory | Record the station clock first.)
+(The crate's, not shown: Saved a memory | Memory saved)
+HINT
+    Project rules · Memory 31
+CAPTION The memory   [Copy]
+MARKDOWN
+    Record the station clock first.
+
+
+===== ctx_note
+(Our head: Note | Review both station exports.)
+(The crate's, not shown: Saved a note | Note saved)
+HINT
+    Note 17
+HINT
+    3 active, oldest 2w.
+CAPTION The note   [Copy]
+MARKDOWN
+    Review both station exports.
+
+
+===== ctx_reduce
+(Our head: Stamp old outputs | )
+(The crate's, not shown: Marked 2 items as no longer needed | 2 marked)
+FACTS
+    Items: 21-22,25
+    Then: They leave the context at the next sweep
+    Skipped: 1 was a ctx_reduce call; it will be cleaned up automatically.
+HINT
+    Nothing is deleted: a marked item can be read back from the archive.
+
+
+===== ctx_search
+(Our head: café station | )
+(The crate's, not shown: café station | the archive | 3 results)
+CAPTION Searched for   [Copy: café station]
+HINT
+    café station · Memories, messages, commits and notes
+FACTS
+    From: 2026-11-01
+CAPTION Found · 3 results
+MATCHES
+  Memory 31 · Project rules
+       – The café station held its reading.   «café»   «station»
+  Messages 15 to 20 · Weather report
+       – The western station lost power.   «station»
+  Commit 6cdef12 · 5d ago
+       – Export the last observation.
+CAPTION Search notes · 1 line   [Copy]
+AS IT STANDS
+    Memories: 7 additional matches suppressed because they are already visible.
+
+
+===== flow
+(Our head: Set a reminder | 2026-12-05T10:45:00Z)
+(The crate's, not shown: Set a reminder | 5 December 2026, 10:45:00 UTC | Started)
+FACTS
+    Did: Started a reminder   `remind-at_1234abcdeeff5678`
+    Will say: Check the next reading.
+    Ends by itself: 8 December 2026, 17:19:22 UTC
+HINT
+    When it fires, the flow wakes the Fonso with the note.
+
+
+===== glob
+(Our head: *.csv | )
+(The crate's, not shown: *.csv | stations | 3 files)
+HINT
+    /work/stations · *.csv
+CAPTION Found · 3 files
+ROWS
+    /work/stations/wind.csv
+    /work/stations/rain.csv
+    /work/stations/archive/daily.csv
+
+
+===== grep
+(Our head: ^rain|sleet\b | *.rs)
+(The crate's, not shown: ^rain|sleet\b | in src | 2 in 2 files)
+CAPTION Searched for   [Copy: ^rain|sleet\b]
+HINT
+    ^rain|sleet\b · src · Only *.rs
+CAPTION Found · 2 matches across 2 files
+MATCHES
+  src/north.rs
+       7 rain angle   «rain»
+  src/south.rs
+      12 é sleet, sleeting, sleet, SLEET   «sleet»   «sleet»
+
+
+===== hire
+(Our head: hire | propose)
+(The crate's, not shown: Propose to hire Tern | Done)
+FACTS
+    Tag: TERN
+    Persona: Gauge keeper
+    Model: sample/forecast:high
+    Harness: Model Runner
+    Folder: /home/finch/coast
+CAPTION What it is for   [Copy]
+MARKDOWN
+    Reads the coastal gauges every morning and writes down what changed.
+CAPTION Why   [Copy]
+MARKDOWN
+    The gauges need somebody **each day**, and WREN has the forecasts.
+CAPTION The new persona   [Copy]
+MARKDOWN
+    Read each gauge twice.
+    
+    Write down a difference above 2 mm.
+CAPTION Answer   [Copy]
+AS IT STANDS
+    Proposed. The person decides in ask_1234567890abcdef.
+
+
+===== inbox
+(Our head: inbox | list)
+(The crate's, not shown: Read the inbox | Done)
+FACTS
+    Action: list
+    State: unread
+    Limit: 5
+CAPTION Answer   [Copy]
+AS IT STANDS
+    Nothing is unread.
+
+
+===== knowhow
+(Our head: Look up a how-to | clean a gauge)
+(The crate's, not shown: clean a gauge | how-to skills | Done)
+CAPTION Searched for   [Copy: clean a gauge]
+HINT
+    clean a gauge
+CAPTION Answer   [Copy]
+AS IT STANDS
+    1. clean-a-gauge: How to clean a rain gauge without wetting its clock
+
+
+===== more/bash-failed
+(Our head: ./export.sh --mountain | )
+(The crate's, not shown: ./export.sh --mountain | Exit 7)
+(OUR OWN OR OUR PLAIN PAGE IS SHOWN. This is what would come of the crate's:)
+CAPTION Command   [Copy]
+AS IT STANDS
+    ./export.sh --mountain
+CAPTION Output · 1 line · Exit 7   [Copy]
+AS IT STANDS
+    There is no mountain station.
+
+
+===== more/bash-in-the-background
+(Our head: ./build.sh --release | )
+(The crate's, not shown: ./build.sh --release | Exit 0)
+(OUR OWN OR OUR PLAIN PAGE IS SHOWN. This is what would come of the crate's:)
+CAPTION Command   [Copy]
+AS IT STANDS
+    ./build.sh --release
+HINT
+    On a build server (linux,8c)
+STATE, Ended
+    Ran in the background and ended 18 minutes later.
+HINT
+    bash-0123456789abcdef
+CAPTION Output, when it ended · 1 line · Exit 0   [Copy]
+AS IT STANDS
+    Built the station in 18 minutes.
+
+
+===== more/bash-refused
+(Our head: rm -r /work/stations | )
+(The crate's, not shown: rm -r /work/stations | Refused)
+(OUR OWN OR OUR PLAIN PAGE IS SHOWN. This is what would come of the crate's:)
+STATE, Failed
+    The command was refused: it deletes the readings.
+CAPTION Command   [Copy]
+AS IT STANDS
+    rm -r /work/stations
+
+
+===== more/bash-running
+(Our head: Read the weather | )
+(The crate's, not shown: Read the weather | 4 m 00 s)
+(It's told that the maker has a page, and then that one is shown.)
+CAPTION Command   [Copy]
+AS IT STANDS
+    ./read-weather.sh
+HINT
+    Stops after 30 min at most
+STATE, Runs
+    Running since 17:26.
+CAPTION Output · Running, 4 m 00 s
+HINT
+    Nothing printed yet. The output shows here after the command ends.
+
+
+===== more/bash-running-row-awaited
+(Our head: ./read-weather.sh | )
+(The crate's, not shown: ./read-weather.sh | 4 m 00 s)
+(OUR OWN OR OUR PLAIN PAGE IS SHOWN. This is what would come of the crate's:)
+CAPTION Command   [Copy]
+AS IT STANDS
+    ./read-weather.sh
+STATE, Runs
+    Running since 17:26.
+CAPTION Output · Running, 4 m 00 s
+HINT
+    Nothing printed yet. The output shows here after the command ends.
+
+
+===== more/computer-refused
+(Our head: click | Station Viewer)
+(The crate's, not shown: Press a button | Station Viewer | Refused)
+CALLOUT, Bad
+    Refused: the screen is locked.
+FACTS
+    Ended: Refused, after 1.2 s
+
+
+===== more/page-after-the-builder
+(Our head: Export the coastal readings | )
+(The crate's, not shown: Export the coastal readings | Exit 0)
+(It's told that the maker has a page, and then that one is shown.)
+CAPTION Command   [Copy]
+AS IT STANDS
+    cd /work/stations && ./export.sh --coast
+HINT
+    /work/stations · Time limit: 2 min
+CAPTION Output · 5 lines · Exit 0   [Copy]
+AS IT STANDS
+    Reading 3 stations…
+    north  16.2
+    west   15.8
+    east   16.0
+    Exported coast.csv
+
+
+===== more/page-of-the-module
+(It's told that the maker has a page, and then that one is shown.)
+CAPTION Command   [Copy]
+AS IT STANDS
+    cd /work/stations && ./export.sh --coast
+HINT
+    /work/stations · Time limit: 2 min
+CAPTION Output · 5 lines · Exit 0   [Copy]
+AS IT STANDS
+    Reading 3 stations…
+    north  16.2
+    west   15.8
+    east   16.0
+    Exported coast.csv
+
+
+===== more/peer-send-long
+(Our head: peer_send | agent_a1a1a1a1a1a1a1a1)
+(The crate's, not shown: To WREN | Sent)
+PARTIES
+    agent_f1f1f1f1f1f1f1f1 → agent_a1a1a1a1a1a1a1a1
+MARKDOWN, folded
+    The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. The rain of today came in three parts. 
+
+
+===== more/peer-send-running
+(Our head: peer_send | WREN)
+(The crate's, not shown: To WREN | Running)
+STATE, Runs
+    Running since 17:26.
+PARTIES
+    agent_f1f1f1f1f1f1f1f1 → WREN
+MARKDOWN
+    Is the gauge dry?
+
+
+===== more/plain-fields
+(OUR OWN OR OUR PLAIN PAGE IS SHOWN. This is what would come of the crate's:)
+HINT
+    station: north · limit: 3 · exact: true
+CAPTION brief   [Copy]
+AS IT STANDS
+    Take the reading of noon.
+    Leave out the night.
+CAPTION hours   [Copy]
+CODE (json)
+    [
+      12,
+      13
+    ]
+CAPTION Output · 6 lines   [Copy]
+CODE (json)
+    {
+      "rain": [
+        1.2,
+        0.4
+      ]
+    }
+
+
+===== more/plain-input-not-json
+(OUR OWN OR OUR PLAIN PAGE IS SHOWN. This is what would come of the crate's:)
+CAPTION Input   [Copy]
+AS IT STANDS
+    north station, noon
+CAPTION Output · 1 line   [Copy]
+AS IT STANDS
+    16 °C
+
+
+===== more/plain-nothing-held
+(OUR OWN OR OUR PLAIN PAGE IS SHOWN. This is what would come of the crate's:)
+Nothing
+
+
+===== more/plain-with-a-picture
+(OUR OWN OR OUR PLAIN PAGE IS SHOWN. This is what would come of the crate's:)
+HINT
+    site: coast · hours: 24
+PICTURE a94a8fe5ccb19ba61c4c0873d391e987982fbbd3a94a8fe5ccb19ba61c4c0873
+CAPTION Output · 1 line   [Copy]
+AS IT STANDS
+    The rain of the last day.
+
+
+===== more/read-picture
+(Our head: station.png | captures)
+(The crate's, not shown: station.png | captures | 1280 × 800)
+(OUR OWN OR OUR PLAIN PAGE IS SHOWN. This is what would come of the crate's:)
+PICTURE a94a8fe5ccb19ba61c4c0873d391e987982fbbd3a94a8fe5ccb19ba61c4c0873
+
+
+===== more/read-picture-attachment
+(Our head: island.png | captures)
+(The crate's, not shown: island.png | captures | 960 × 540)
+(OUR OWN OR OUR PLAIN PAGE IS SHOWN. This is what would come of the crate's:)
+PICTURE bbbbbbbbbbbbbbbbbbbbbbbb0000000000000000000000000000000000000000
+CAPTION Output · 1 line   [Copy]
+AS IT STANDS
+    Read image attachment (image/png, 960×540, 312 KB).
+
+
+===== more/read-shortened
+(OUR OWN OR OUR PLAIN PAGE IS SHOWN. This is what would come of the crate's:)
+HINT
+    path: src/stat…
+CAPTION Output · 1 line   [Copy]
+AS IT STANDS
+    1: fn main() {}
+
+
+===== more/read-still-being-read
+(OUR OWN OR OUR PLAIN PAGE IS SHOWN. This is what would come of the crate's:)
+Comes
+
+
+===== more/work-shows-a-message
+(Our head: Read a worker's delivery | wi_1234567890abcdef)
+(The crate's, not shown: Read the work | Done)
+FACTS
+    Work item: wi_1234567890abcdef
+BUTTON Open the work   → Work { id: "wi_1234567890abcdef" }
+HINT
+    Message 24 · assistant
+CAPTION Submitted the result
+STATE, Info
+    Completed
+HINT
+    No commit
+CAPTION Notes · 1 note
+MARKDOWN
+    See `station.rs`.
+CAPTION Output   [Copy]
+AS IT STANDS
+    The station report was recorded.
+CAPTION station_read   [Copy]
+CODE (json)
+    {
+      "site": "coast"
+    }
+AS IT STANDS
+    17 mm
+    Check again tomorrow.
+
+
+===== notify
+(Our head: Notify | Snow at the coast)
+(The crate's, not shown: Snow at the coast | Sent)
+HINT
+    For you · Attention: reaches your devices · snow
+CAPTION The notice   [Copy]
+MARKDOWN
+    Snow at the coast
+    
+    Cover the northern gauge.
+
+
+===== peer_inbox
+(Our head: Read messages | )
+(The crate's, not shown: Read the message inbox | Done)
+FACTS
+    State: read
+CAPTION Inbox read
+ROWS
+    WREN   [Info: Read]
+        The river is up
+        Low urgency · 11 minutes ago
+    WREN   [Info: Read]   → Fonso { id: "agent_a1a1a1a1a1a1a1a1" }
+        The lid is open
+        High urgency · 2 hours ago
+
+
+===== peer_list
+(Our head: List Fonsos | )
+(The crate's, not shown: Find agents | Done)
+FACTS
+    Search: WREN
+    Limit: 5
+CAPTION Answer   [Copy]
+AS IT STANDS
+    WREN · agent_a1a1a1a1a1a1a1a1 · idle
+
+
+===== peer_send
+(Our head: peer_send | agent_a1a1a1a1a1a1a1a1)
+(The crate's, not shown: To WREN | Sent)
+PARTIES
+    agent_f1f1f1f1f1f1f1f1 → agent_a1a1a1a1a1a1a1a1
+    Low urgency: waits until WREN is free
+FACTS
+    In reply to: pm_2234567890abcdef
+MARKDOWN
+    Storm coming. Is the **northern** gauge dry?
+
+
+===== read
+(Our head: station.rs | src)
+(The crate's, not shown: station.rs | src | 5 lines)
+(OUR OWN OR OUR PLAIN PAGE IS SHOWN. This is what would come of the crate's:)
+LINES of src/station.rs
+       8 /// One place where the weather is measured.
+       9 pub struct Station {
+      10     name: String,
+      11     rain: f64,
+      12 }
+
+
+===== review
+(Our head: review | weather.md)
+(The crate's, not shown: Use the observed time, not the reported one. | Done)
+FACTS
+    Document: weather.md
+CAPTION Reply to the note   [Copy]
+MARKDOWN
+    Use the observed time, not the reported one.
+CAPTION Receipt   [Copy]
+AS IT STANDS
+    The reply was added to the note.
+
+
+===== room
+(Our head: Room post | )
+(The crate's, not shown: #weather-notes | post #802 | Posted)
+PARTIES
+    agent_f1f1f1f1f1f1f1f1 → #weather-notes
+    answers #801
+MARKDOWN
+    The batteries are fresh.
+
+
+===== room_wait
+(Our head: Read a room | )
+(The crate's, not shown: #weather-notes | Done)
+HINT
+    #weather-notes
+CAPTION Room posts
+ROWS
+    FINCH · post #802
+        The batteries are fresh.
+    WREN · post #803
+        Then I start the reading.
+
+
+===== say
+(Our head: say | The **west gauge** is clean again. Its readings start at noon.)
+(The crate's, not shown: Write to you | Sent)
+HINT
+    Listed in your notices
+CAPTION Answers   [Copy]
+MARKDOWN
+    Is the west gauge done?
+CAPTION The message   [Copy]
+MARKDOWN
+    The **west gauge** is clean again. Its readings start at noon.
+CAPTION Attached · 2 files
+ROWS
+    West gauge
+        /home/finch/coast/west-gauge.png
+    Readings
+        https://coast.example/readings
+
+
+===== sidekick
+(Our head: Check the outdoor gauges | )
+(The crate's, not shown: Check the outdoor gauges | Answered)
+HINT
+    A sidekick, which only reads · 2 tasks
+STATE, Accepted
+    The sidekick answered.
+CAPTION Asked   [Copy]
+MARKDOWN
+    1. Review: rain.md
+    
+       Repository: /work/stations
+    
+    2. Explore: How is snow counted?
+CAPTION Answer   [Copy]
+MARKDOWN
+    ## 1. review
+    
+    The text reads well.
+    
+    ## 2. explore
+    
+    Snow is melted first and counted as rain (`src/snow.rs:14`).
+
+
+===== submit_result
+(Our head: submit_result | completed)
+(The crate's, not shown: Submitted the result | Completed)
+STATE, Info
+    Completed
+HINT
+    Confidence 95 · Commit: ae245ba9
+CAPTION Notes · 1 note
+MARKDOWN
+    Only the **coast** was checked.
+CAPTION Changed files
+ROWS
+    station.rs
+        src
+    README.md
+CAPTION Least confident
+MARKDOWN
+    src/station.rs · read_gauge
+    
+    The lid can be open.
+CAPTION Mutation evidence
+FACTS
+    control: Use the wrong clock
+    outcome: reddened
+CAPTION Verified
+MARKDOWN
+    `cargo test` passed.
+CAPTION Output   [Copy]
+AS IT STANDS
+    The station report was recorded.
+
+
+===== web_search
+(Our head: weather stations on islands | )
+(The crate's, not shown: weather stations on islands | the web | Done)
+CAPTION Searched for   [Copy: weather stations on islands]
+HINT
+    weather stations on islands · The public web · Past month
+CAPTION Output · 3 lines   [Copy]
+AS IT STANDS
+    1. Station guide
+       https://weather.example/guide
+       How a station is built on rock.
+
+
+===== work
+(Our head: Start a worker | Compare the coastal gauges)
+(The crate's, not shown: Compare the coastal gauges | Started)
+HINT
+    A worker, in its own checkout · Demand: 50 · Model: sample/forecast:xhigh
+STATE, Runs
+    The worker started.
+BUTTON Open the work   → Work { id: "wi_1234567890abcdef" }
+CAPTION Brief · 3 lines   [Copy]
+MARKDOWN
+    Compare observed and reported rain for the three coastal stations.
+    
+    Write down each difference above 2 mm, with its hour.

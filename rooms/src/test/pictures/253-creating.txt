@@ -1,0 +1,34 @@
+sheet “New room”  0,64 360x756
+button “Close”  298,92 44x44
+heading “New room”  22,101.3 86.7x25
+    22,101.3 86.7x25 New room
+heading “Computer”  22,150 58x18
+    22,150 58x18 Computer
+one of several “studio”, chosen, can't be pressed, under way  16,180 65.7x34
+    29,187.3 39.7x19.3 studio
+one of several “home-pc”, not chosen, can't be pressed, under way  88.7,180 83x34
+    101.7,187.3 57x19.3 home-pc
+field “Title, Signs for the winter”, can't be pressed  16,231 328x71
+    16,231 138.3x21 Signs for the winter
+    22,231 26x18 Title
+heading “Who can join”  22,314 75x18
+    22,314 75x18 Who can join
+one of several “Invite only”, chosen, can't be pressed, under way  16,344 91.3x34
+    29,351.3 65.3x19.3 Invite only
+one of several “Open”, not chosen, can't be pressed, under way  114.3,344 61x34
+    127.3,351.3 35x19.3 Open
+text “Only invited members can join.”  24,385 177x18
+    24,385 177x18 Only invited members can join.
+heading “Invite Fonsos · 2”  22,417 96x18
+    22,417 96x18 Invite Fonsos · 2
+field “Fonso name, ”  16,440 328x48
+    16,440 113.3x21 
+    60,452.7 88.3x23 Fonso name
+text “Juniper”, on  16,498 328x62
+    82,518.7 55x21 Juniper
+text “Moss”, on  16,560 328x62
+    82,580.7 39.7x21 Moss
+text “Tally”, off  16,622 328x62
+    82,642.7 34.3x21 Tally
+button “Creating…”, can't be pressed, under way  16,724 328x52
+    143.3,739.7 73.3x21 Creating…

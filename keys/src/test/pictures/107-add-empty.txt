@@ -1,0 +1,42 @@
+sheet “Add a secret”  0,64 360x756
+button “Cancel”  16,115.3 61x21
+    22,115.3 49x21 Cancel
+button “Save”, can't be pressed  275,92 69x44
+    293,104 33x20 Save
+text “Something is still missing.”  187.3,144 150.7x18
+    187.3,144 150.7x18 Something is still missing.
+heading “Add a secret”  22,170 107.3x25
+    22,170 107.3x25 Add a secret
+one of several “API key”, chosen  16,216 72x34
+    29,223.3 46x19.3 API key
+one of several “Site login”, not chosen  95,216 84.7x34
+    108,223.3 58.7x19.3 Site login
+one of several “Password for sudo”, not chosen  186.7,216 142.3x34
+    199.7,223.3 116.3x19.3 Password for sudo
+field “Name, Name, such as github, Fonsos ask for it by this name., ”  16,257 328x95
+    16,257 113.3x21 
+    22,257 34.7x18 Name
+    30,292.7 153x23 Name, such as github
+    22,334 177x18 Fonsos ask for it by this name.
+field “Where it’s used, ”  16,387 328x48
+    16,387 113.3x21 
+field “Path prefix (optional), such as /v1, ”  16,435.7 328x48
+    16,435.7 113.3x21 
+button “Add another host”  22,509.7 109x20
+    22,509.7 109x20 Add another host
+heading “Where the key goes”  22,543.7 115x18
+    22,543.7 115x18 Where the key goes
+one of several “Authorization: Bearer”, chosen  16,573.7 161.7x34
+    29,581 135.7x19.3 Authorization: Bearer
+one of several “Sign in with this token”, not chosen  16,621.7 165x34
+    29,629 139x19.3 Sign in with this token
+one of several “A named header”, not chosen  188,621.7 130.7x34
+    201,629 104.7x19.3 A named header
+one of several “A query parameter”, not chosen  16,669.7 145.7x34
+    29,677 119.7x19.3 A query parameter
+one of several “A field in a JSON body”, not chosen  168.7,669.7 166.3x34
+    181.7,677 140.3x19.3 A field in a JSON body
+field “Key, ”  16,710.7 328x71
+    16,710.7 113.3x21 
+    22,710.7 22x18 Key
+button “Show”  310,747.7 20x20

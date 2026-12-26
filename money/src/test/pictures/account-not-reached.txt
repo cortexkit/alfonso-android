@@ -1,0 +1,41 @@
+sheet “mila@harbour.example”  0,131 360x689
+button “Close”  18,159 44x44
+text “ChatGPT”  72,159.7 65x18
+    72,159.7 65x18 CHATGPT
+heading “mila@harbour.example”  72,177.7 197.7x25
+    72,177.7 197.7x25 mila@harbour.example
+heading “Limits, LIMITS”  22,225 47.7x18
+    22,225 47.7x18 LIMITS
+text “5 hours”  32,265 43.3x18
+    32,265 43.3x18 5 hours
+text “37.5% · in 2h 13m”  225.7,265 102.3x18
+    225.7,265 102.3x18 37.5% · in 2h 13m
+text “Starts over 4:19 PM”  32,295 114.3x18
+    32,295 114.3x18 Starts over 4:19 PM
+text “Week”  32,323 33x18
+    32,323 33x18 Week
+text “10% · in 6d”  265.3,323 62.7x18
+    265.3,323 62.7x18 10% · in 6d
+text “Starts over Dec 29, 2:06 PM”  32,353 160.7x18
+    32,353 160.7x18 Starts over Dec 29, 2:06 PM
+heading “Saved resets, SAVED RESETS”  22,413 101.3x18
+    22,413 101.3x18 SAVED RESETS
+text “2 resets to use”  32,453 106.7x21
+    32,453 106.7x21 2 resets to use
+text “Expires Jan 12, 2027 · Expires Feb 2, 2027”  32,474 243x18
+    32,474 243x18 Expires Jan 12, 2027 · Expires Feb 2, 2027
+text “Couldn’t reach studio. No saved reset was used.”  24,518 277x18
+    24,518 277x18 Couldn’t reach studio. No saved reset was used.
+heading “Reading, READING”  22,566 63.3x18
+    22,566 63.3x18 READING
+text “Plan, Pro”  16,592 328x50
+    32,606.7 32x21 Plan
+    306.3,607.7 21.7x19 Pro
+text “Read, 4 min ago”  16,642 328x50
+    32,656.7 36.3x21 Read
+    266.3,657.7 61.7x19 4 min ago
+text “On, studio, home-pc”  16,692 328x50
+    32,706.7 20x21 On
+    228.3,707.7 99.7x19 studio, home-pc
+text “Only you use saved resets.”  24,754 153.7x18
+    24,754 153.7x18 Only you use saved resets.

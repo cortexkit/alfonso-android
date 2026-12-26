@@ -1,0 +1,5 @@
+button “Close”  15,49 48x48
+text “home-pc isn’t answering. The video goes on by itself when it’s back.”  37,137 286x37.3
+    37,137 286x37.3 in 2 lines home-pc isn’t answering. The video goes on by itself when it’s back.
+text “harbour-morning.mp4”  20,701 148x21
+    20,701 148x21 harbour-morning.mp4

@@ -1,0 +1,34 @@
+sheet “Needs you”  0,64 360x756
+button “Newest first”  252,96 44x44
+button “Close”  302,96 44x44
+heading “Needs you”  139.3,108 81.3x19.7
+    139.3,108 81.3x19.7 Needs you
+one of several “All 5”, chosen  16,153 53x34
+    29,160.3 27x19.3 All 5
+one of several “Approvals 4”, not chosen  76,153 101x34
+    89,160.3 75x19.3 Approvals 4
+one of several “Asks 0”, not chosen  184,153 67.3x34
+    197,160.3 41.3x19.3 Asks 0
+one of several “Notices 0”, not chosen  258.3,153 86x34
+    271.3,160.3 60x19.3 Notices 0
+text “Couldn’t check with your account. Try again.”  66,198 165x62
+    66,210 165x38 in 2 lines Couldn’t check with your account. Try again.
+button “Try again, Couldn’t check with your account. Try again., Try again”  243,212 85x34
+    256,221 59x16.3 Try again
+button “studio, Your recovery file isn’t saved yet, 1h”  16,272 328x94.3
+    67,285 36.3x18 studio
+    67,308 242.3x23.3 Your recovery file isn’t saved yet
+    294.7,336.3 12.3x18 1h
+heading “Approvals, APPROVALS, 4”  22,394.3 96x18
+    22,394.3 82.7x18 APPROVALS
+    110.7,394.3 7.3x16 4
+button “It calls itself “Mila’s phone”, This phone is being removed from your account, Removes this phone’s access on Thursday at 10:06 AM unless cancelled”  16,420.3 328x133.3
+    67,433.3 156.3x18 It calls itself “Mila’s phone”
+    67,456.3 263x46.3 in 2 lines This phone is being removed from your account
+    67,507.7 240x34 in 2 lines Removes this phone’s access on Thursday at 10:06 AM unless cancelled
+button “It calls itself “laptop”, A computer wants to join your account, Joins on Thursday at 10:06 AM unless cancelled”  16,565.7 328x133.3
+    67,578.7 120.3x18 It calls itself “laptop”
+    67,601.7 263x46.3 in 2 lines A computer wants to join your account
+    67,653 240x34 in 2 lines Joins on Thursday at 10:06 AM unless cancelled
+text “A request on your account can’t be read by this version of Alfonso.”  16,711 328x71.3
+    67,724 263x46.3 in 2 lines A request on your account can’t be read by this version of Alfonso.

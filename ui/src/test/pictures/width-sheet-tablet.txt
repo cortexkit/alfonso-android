@@ -1,0 +1,5 @@
+sheet “Remove studio?”  300,637 600x163
+heading “Remove studio?”  322,663 136.3x25
+    322,663 136.3x25 Remove studio?
+button “Keep it”  316,704 568x52
+    575,719.7 50.3x21 Keep it

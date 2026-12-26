@@ -1,0 +1,37 @@
+sheet “Add a secret”  0,64 360x756
+button “Cancel”  16,115.3 61x21
+    22,115.3 49x21 Cancel
+button “Save”, can't be pressed  275,92 69x44
+    293,104 33x20 Save
+text “Something isn’t right yet.”  195.3,144 142.7x18
+    195.3,144 142.7x18 Something isn’t right yet.
+field “Name, A secret’s name must start with a letter or digit and use only letters, digits, dots, underscores and hyphens., printer key”, wrong: A secret’s name must start with a letter or digit and use only letters, digits, dots, underscores and hyphens.  16,162 328x42.3
+    16,91.3 113.3x21 printer key
+    22,168.3 316x36 in 2 lines A secret’s name must start with a letter or digit and use only letters, digits, dots, underscores and hyphens.
+field “Where it’s used, harbour print”, wrong: The host must be a plain lowercase host name, such as api.example.com.  16,239.3 328x48
+    16,239.3 113.3x21 harbour print
+field “Path prefix (optional), such as /v1, /v1”, wrong: The host must be a plain lowercase host name, such as api.example.com.  16,288 328x48
+    16,288 113.3x21 /v1
+text “The host must be a plain lowercase host name, such as api.example.com.”  22,342 316x36
+    22,342 316x36 in 2 lines The host must be a plain lowercase host name, such as api.example.com.
+button “Add another host”  22,404 109x20
+    22,404 109x20 Add another host
+heading “Where the key goes”  22,438 115x18
+    22,438 115x18 Where the key goes
+one of several “Authorization: Bearer”, not chosen  16,468 161.7x34
+    29,475.3 135.7x19.3 Authorization: Bearer
+one of several “Sign in with this token”, not chosen  16,516 165x34
+    29,523.3 139x19.3 Sign in with this token
+one of several “A named header”, chosen  188,516 130.7x34
+    201,523.3 104.7x19.3 A named header
+one of several “A query parameter”, not chosen  16,564 145.7x34
+    29,571.3 119.7x19.3 A query parameter
+one of several “A field in a JSON body”, not chosen  168.7,564 166.3x34
+    181.7,571.3 140.3x19.3 A field in a JSON body
+field “Header name, such as X-Api-Key, X-Api-Key”  16,613 328x48
+    16,613 113.3x21 X-Api-Key
+field “Key, This key is too short. A Fonso can only use service keys with at least 16 characters., ”, wrong: This key is too short. A Fonso can only use service keys with at least 16 characters.  16,673 328x113
+    16,673 113.3x21 
+    22,673 22x18 Key
+    22,750 316x36 in 2 lines This key is too short. A Fonso can only use service keys with at least 16 characters.
+button “Show”  310,710 20x20

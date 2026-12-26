@@ -1,0 +1,5 @@
+button “Back”  14,38 44x44
+text “The vault’s list on home-pc couldn’t be read.”  16,92 328x66
+    66,104 262x42 in 2 lines The vault’s list on home-pc couldn’t be read.
+heading “It isn’t known whether this is still there.”  24,286 312x56.7
+    24,286 312x56.7 in 2 lines It isn’t known whether this is still there.

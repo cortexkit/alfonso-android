@@ -1,0 +1,3 @@
+button “Close”  14,38 44x44
+heading “Time zone”  139.3,50 81x19.7
+    139.3,50 81x19.7 Time zone

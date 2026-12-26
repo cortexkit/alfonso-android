@@ -1,0 +1,27 @@
+heading “handout.md, home-pc · 637 bytes”  50,43.3 117x37.7
+    50,43.3 92.3x19.7 handout.md
+    50,63 117x18 home-pc · 637 bytes
+button “Share”  252,40 44x44
+button “Close”  302,40 44x44
+text “Now”  29,107 26.7x18
+    29,107 26.7x18 Now
+button “Your notes · 1:20 PM”  76.7,101 152.7x30
+    89.7,106.3 126.7x19.3 Your notes · 1:20 PM
+button “Your notes · Tue 5:16 PM”  237.3,101 122.7x30
+    250.3,106.3 152x19.3 Your notes · Tue 5:16 PM
+heading “Harbour Walk”  30,158 310x24
+text “A gentle loop round the old harbour, with boats and sea air.”  30,190 310x46
+heading “Two ways round”  30,248 310x24
+text “bullet, The lower quay path runs beside the water. / bullet, The upper path has no steps. It follows the cliff garden above the harbour.”  30,280 310x96
+heading “Ramp and rail”  30,388 310x24
+text “A ramp of 8 m with a rail leads down to the landing stage, wide enough for prams and wheelchairs. The rail is on the harbour side.”  30,420 310x69
+button “Note 1 · Comment · Open · 1 answer”  5.3,468 19x19
+    12.7,469.7 4.3x16 1
+heading “Lookout and opening hours”  30,501 310x24
+text “The stone lookout looks back over the masts towards the headland. The gate opens from 8:00 to 20:00 from April to October, and from 9:00 to 16:30 in winter.”  30,533 310x92
+button “Note 2 · Suggest change · Open”  5.3,535 19x19
+    12,536.7 6x16 2
+button “Note on the whole document”  76.3,642 207.3x34
+    89.3,651 181.3x16.3 Note on the whole document
+button “Notes, 3 open notes”  14,734 143.3x52
+    59,749.7 86.3x21 3 open notes

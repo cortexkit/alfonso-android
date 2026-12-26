@@ -1,0 +1,25 @@
+button “Close”  14,38 44x44
+heading “Juniper asks”  120.3,47.7 119.3x24.3
+    120.3,47.7 119.3x24.3 Juniper asks
+field “Your answer, Type an answer, ”  16,92 328x59.3
+    16,92 200x37 
+    32,105 195x40.3 Type an answer
+button “Send answer”, can't be pressed  156,154 176x42.3
+    169,160 150x30.3 Send answer
+text “Choose an answer first.”  65.7,205.3 262.3x34.7
+    65.7,205.3 262.3x34.7 Choose an answer first.
+text “Reached Juniper at 14:04, You, Is there room for a second picture?”  68.3,266 275.7x164
+    287.3,275 43.7x35.3 You
+    81.3,312.3 249.7x74.7 in 2 lines Is there room for a second picture?
+    249.7,389 62.3x32 14:04
+text “Juniper, Only if the text gets smaller. I’d keep one., 14:05”  16,438 308.3x164
+    29,447 89x35.3 Juniper
+    29,484.3 282.3x74.7 in 2 lines Only if the text gets smaller. I’d keep one.
+    29,561 61.3x32 14:05
+text “Sent, You, And on the back?”  119.3,610 224.7x126.7
+    287.3,619 43.7x35.3 You
+    132.3,656.3 198.7x37.3 And on the back?
+    250.7,695.7 61.3x32 14:06
+text “Sending…, You, Thanks.”  226,744.7 118x75.3
+    287.3,753.7 43.7x35.3 You
+    239,791 92x37.3 Thanks.

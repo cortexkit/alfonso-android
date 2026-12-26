@@ -1,0 +1,16 @@
+sheet “Cost of Google Gemini”  0,64 360x756
+heading “Cost of Google Gemini”  22,90 316x84.7
+    22,90 316x84.7 in 2 lines Cost of Google Gemini
+one of several “Use the default, Let the vault use the plan or the type of key.”, chosen  16,190.7 328x137.7
+    30,202.7 183.3x38 Use the default
+    30,241.7 300x74.7 in 2 lines Let the vault use the plan or the type of key.
+one of several “Pay per use, Spending limits apply to usage beyond any free allowance.”, not chosen  16,337.3 328x175
+    30,349.3 142x38 Pay per use
+    30,388.3 300x112 in 3 lines Spending limits apply to usage beyond any free allowance.
+one of several “Covered by a plan, Use this for a subscription or an always-free key. Spending limits won’t apply to this key.”, not chosen  16,521.3 328x140.7
+    30,533.3 215.7x38 Covered by a plan
+    30,572.3 300x186.7 in 5 lines Use this for a subscription or an always-free key. Spending limits won’t apply to this key.
+button “Save”  16,662 328x52
+    149.3,669.7 61.3x37 Save
+button “Cancel”  16,724 328x52
+    137,731.7 86x37 Cancel

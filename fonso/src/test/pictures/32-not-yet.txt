@@ -1,0 +1,17 @@
+button “Menu”  14,38 44x44
+button “Filter”  302,38 44x44
+text “Juniper”  152.3,50.7 55x19
+    152.3,50.7 55x19 Juniper
+text “Working, Harbour walk · studio”  0,92 360x70
+    104,100 53x19.3 Working
+    89,122.3 123.7x18 Harbour walk · studio
+tab “Work”, chosen  16,168 75x36
+    37.3,178 32.7x16.3 Work
+tab “Asks”, not chosen  91,168 73.7x36
+    112.3,178 31.3x16.3 Asks
+tab “Timeline”, not chosen  164.7,168 97.3x36
+    186,178 55x16.3 Timeline
+tab “Shells”, not chosen  262,168 81.3x36
+    283.3,178 39x16.3 Shells
+text “Reading details…”  16,210 328x50
+    62,224.7 123.7x21 Reading details…

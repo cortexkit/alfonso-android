@@ -1,0 +1,15 @@
+sheet “These can’t be confirmed right now.”  0,453 360x367
+heading “These can’t be confirmed right now.”  22,479 305x25
+    22,479 305x25 These can’t be confirmed right now.
+text “Email to anna@harbour-print.example”  32,534 234.7x20
+    32,534 234.7x20 Email to anna@harbour-print.example
+text “This has changed meanwhile.”  32,554 170.3x18
+    32,554 170.3x18 This has changed meanwhile.
+text “Website: reading only”  32,580 132.3x20
+    32,580 132.3x20 Website: reading only
+text “Service Connections’s service on home-pc doesn’t answer right now. Try again in a moment.”  32,600 296x36
+    32,600 296x36 in 2 lines Service Connections’s service on home-pc doesn’t answer right now. Try again in a moment.
+button “Try again”  16,662 328x52
+    146.3,677.7 67.3x21 Try again
+button “Done”  16,724 328x52
+    161.7,739.7 37x21 Done

@@ -1,0 +1,136 @@
+314 x 375.59
+shape drawn ffc9cbcd 0.77 Round Round closed 1.386,138.5461 164.472,138.5461 164.472,240.1861 1.386,240.1861
+shape drawn ffc9cbcd 0.77 Plain Round open 1.386,190.9061 4.466,190.9061
+shape drawn ffc9cbcd 0.77 Plain Round open 6.776,190.9061 9.856,190.9061
+shape drawn ffc9cbcd 0.77 Plain Round open 12.166,190.9061 15.246,190.9061
+shape drawn ffc9cbcd 0.77 Plain Round open 17.556,190.9061 20.636,190.9061
+shape drawn ffc9cbcd 0.77 Plain Round open 22.946,190.9061 26.026,190.9061
+shape drawn ffc9cbcd 0.77 Plain Round open 28.336,190.9061 31.416,190.9061
+shape drawn ffc9cbcd 0.77 Plain Round open 33.726,190.9061 36.806,190.9061
+shape drawn ffc9cbcd 0.77 Plain Round open 39.116,190.9061 42.196,190.9061
+shape drawn ffc9cbcd 0.77 Plain Round open 44.506,190.9061 47.586,190.9061
+shape drawn ffc9cbcd 0.77 Plain Round open 49.896,190.9061 52.976,190.9061
+shape drawn ffc9cbcd 0.77 Plain Round open 55.286,190.9061 58.366,190.9061
+shape drawn ffc9cbcd 0.77 Plain Round open 60.676,190.9061 63.756,190.9061
+shape drawn ffc9cbcd 0.77 Plain Round open 66.066,190.9061 69.146,190.9061
+shape drawn ffc9cbcd 0.77 Plain Round open 71.456,190.9061 74.536,190.9061
+shape drawn ffc9cbcd 0.77 Plain Round open 76.846,190.9061 79.926,190.9061
+shape drawn ffc9cbcd 0.77 Plain Round open 82.236,190.9061 85.316,190.9061
+shape drawn ffc9cbcd 0.77 Plain Round open 87.626,190.9061 90.706,190.9061
+shape drawn ffc9cbcd 0.77 Plain Round open 93.016,190.9061 96.096,190.9061
+shape drawn ffc9cbcd 0.77 Plain Round open 98.406,190.9061 101.486,190.9061
+shape drawn ffc9cbcd 0.77 Plain Round open 103.796,190.9061 106.876,190.9061
+shape drawn ffc9cbcd 0.77 Plain Round open 109.186,190.9061 112.266,190.9061
+shape drawn ffc9cbcd 0.77 Plain Round open 114.576,190.9061 117.656,190.9061
+shape drawn ffc9cbcd 0.77 Plain Round open 119.966,190.9061 123.046,190.9061
+shape drawn ffc9cbcd 0.77 Plain Round open 125.356,190.9061 128.436,190.9061
+shape drawn ffc9cbcd 0.77 Plain Round open 130.746,190.9061 133.826,190.9061
+shape drawn ffc9cbcd 0.77 Plain Round open 136.136,190.9061 139.216,190.9061
+shape drawn ffc9cbcd 0.77 Plain Round open 141.526,190.9061 144.606,190.9061
+shape drawn ffc9cbcd 0.77 Plain Round open 146.916,190.9061 149.996,190.9061
+shape drawn ffc9cbcd 0.77 Plain Round open 152.306,190.9061 155.386,190.9061
+shape drawn ffc9cbcd 0.77 Plain Round open 157.696,190.9061 160.776,190.9061
+shape drawn ffc9cbcd 0.77 Plain Round open 163.086,190.9061 164.472,190.9061
+shape drawn ffc9cbcd 0.77 Round Round closed 1.386,252.5061 100.8469,252.5061 100.8469,315.6461 1.386,315.6461
+shape drawn ffc9cbcd 0.77 Round Round open 18.326,46.1461 18.326,331.0461
+shape drawn ffc9cbcd 0.77 Round Round open 147.532,46.1461 147.532,331.0461
+shape filled ffffffff closed 150.612,78.4861 144.452,78.4861 (28 points within [143.682, 78.4861, 151.382, 178.5861])
+shape drawn ffc9cbcd 0.77 Round Round closed 150.612,78.4861 144.452,78.4861 (28 points within [143.682, 78.4861, 151.382, 178.5861])
+shape filled ffffffff closed 1.386,138.5461 26.4033,138.5461 26.4033,150.8661 21.7833,155.4861 1.386,155.4861
+shape drawn ffc9cbcd 0.77 Round Round closed 1.386,138.5461 26.4033,138.5461 26.4033,150.8661 21.7833,155.4861 1.386,155.4861
+shape filled ffffffff closed 1.386,252.5061 34.1649,252.5061 34.1649,264.8261 29.5449,269.4461 1.386,269.4461
+shape drawn ffc9cbcd 0.77 Round Round closed 1.386,252.5061 34.1649,252.5061 34.1649,264.8261 29.5449,269.4461 1.386,269.4461
+shape drawn ff858689 0.9625 Round Round open 18.326,78.4861 137.522,78.4861
+shape filled ff858689 closed 143.682,78.4861 136.752,81.5661 136.752,75.4061
+shape filled ff858689 closed 18.326,72.3261 18.326,72.3261 (28 points within [12.166, 72.3261, 24.486, 84.6461])
+shape drawn ff858689 0.77 Round Round closed 18.326,72.3261 18.326,72.3261 (28 points within [12.166, 72.3261, 24.486, 84.6461])
+shape filled fffdecd1 closed 312.004,92.3461 158.312,92.3461 (28 points within [156.772, 92.3461, 313.544, 127.7661])
+shape drawn ffeac992 0.77 Round Round closed 312.004,92.3461 158.312,92.3461 (28 points within [156.772, 92.3461, 313.544, 127.7661])
+shape drawn ff858689 0.9625 Plain Round open 143.682,178.5861 140.602,178.5861
+shape drawn ff858689 0.9625 Plain Round open 138.292,178.5861 135.212,178.5861
+shape drawn ff858689 0.9625 Plain Round open 132.902,178.5861 129.822,178.5861
+shape drawn ff858689 0.9625 Plain Round open 127.512,178.5861 124.432,178.5861
+shape drawn ff858689 0.9625 Plain Round open 122.122,178.5861 119.042,178.5861
+shape drawn ff858689 0.9625 Plain Round open 116.732,178.5861 113.652,178.5861
+shape drawn ff858689 0.9625 Plain Round open 111.342,178.5861 108.262,178.5861
+shape drawn ff858689 0.9625 Plain Round open 105.952,178.5861 102.872,178.5861
+shape drawn ff858689 0.9625 Plain Round open 100.562,178.5861 97.482,178.5861
+shape drawn ff858689 0.9625 Plain Round open 95.172,178.5861 92.092,178.5861
+shape drawn ff858689 0.9625 Plain Round open 89.782,178.5861 86.702,178.5861
+shape drawn ff858689 0.9625 Plain Round open 84.392,178.5861 81.312,178.5861
+shape drawn ff858689 0.9625 Plain Round open 79.002,178.5861 75.922,178.5861
+shape drawn ff858689 0.9625 Plain Round open 73.612,178.5861 70.532,178.5861
+shape drawn ff858689 0.9625 Plain Round open 68.222,178.5861 65.142,178.5861
+shape drawn ff858689 0.9625 Plain Round open 62.832,178.5861 59.752,178.5861
+shape drawn ff858689 0.9625 Plain Round open 57.442,178.5861 54.362,178.5861
+shape drawn ff858689 0.9625 Plain Round open 52.052,178.5861 48.972,178.5861
+shape drawn ff858689 0.9625 Plain Round open 46.662,178.5861 43.582,178.5861
+shape drawn ff858689 0.9625 Plain Round open 41.272,178.5861 38.192,178.5861
+shape drawn ff858689 0.9625 Plain Round open 35.882,178.5861 32.802,178.5861
+shape drawn ff858689 0.9625 Plain Round open 30.492,178.5861 27.412,178.5861
+shape drawn ff858689 0.9625 Plain Round open 25.102,178.5861 24.486,178.5861
+shape filled ff858689 closed 18.326,178.5861 25.256,175.5061 25.256,181.6661
+shape filled ff858689 closed 143.682,172.4261 143.682,172.4261 (28 points within [137.522, 172.4261, 149.842, 184.7461])
+shape drawn ff858689 0.77 Round Round closed 143.682,172.4261 143.682,172.4261 (28 points within [137.522, 172.4261, 149.842, 184.7461])
+shape drawn ff858689 0.9625 Plain Round open 147.532,230.9461 144.452,230.9461
+shape drawn ff858689 0.9625 Plain Round open 142.142,230.9461 139.062,230.9461
+shape drawn ff858689 0.9625 Plain Round open 136.752,230.9461 133.672,230.9461
+shape drawn ff858689 0.9625 Plain Round open 131.362,230.9461 128.282,230.9461
+shape drawn ff858689 0.9625 Plain Round open 125.972,230.9461 122.892,230.9461
+shape drawn ff858689 0.9625 Plain Round open 120.582,230.9461 117.502,230.9461
+shape drawn ff858689 0.9625 Plain Round open 115.192,230.9461 112.112,230.9461
+shape drawn ff858689 0.9625 Plain Round open 109.802,230.9461 106.722,230.9461
+shape drawn ff858689 0.9625 Plain Round open 104.412,230.9461 101.332,230.9461
+shape drawn ff858689 0.9625 Plain Round open 99.022,230.9461 95.942,230.9461
+shape drawn ff858689 0.9625 Plain Round open 93.632,230.9461 90.552,230.9461
+shape drawn ff858689 0.9625 Plain Round open 88.242,230.9461 85.162,230.9461
+shape drawn ff858689 0.9625 Plain Round open 82.852,230.9461 79.772,230.9461
+shape drawn ff858689 0.9625 Plain Round open 77.462,230.9461 74.382,230.9461
+shape drawn ff858689 0.9625 Plain Round open 72.072,230.9461 68.992,230.9461
+shape drawn ff858689 0.9625 Plain Round open 66.682,230.9461 63.602,230.9461
+shape drawn ff858689 0.9625 Plain Round open 61.292,230.9461 58.212,230.9461
+shape drawn ff858689 0.9625 Plain Round open 55.902,230.9461 52.822,230.9461
+shape drawn ff858689 0.9625 Plain Round open 50.512,230.9461 47.432,230.9461
+shape drawn ff858689 0.9625 Plain Round open 45.122,230.9461 42.042,230.9461
+shape drawn ff858689 0.9625 Plain Round open 39.732,230.9461 36.652,230.9461
+shape drawn ff858689 0.9625 Plain Round open 34.342,230.9461 31.262,230.9461
+shape drawn ff858689 0.9625 Plain Round open 28.952,230.9461 25.872,230.9461
+shape drawn ff858689 0.9625 Plain Round open 23.562,230.9461 20.482,230.9461
+shape drawn ff858689 1.155 Round Round open 25.256,227.8661 19.096,234.0261
+shape drawn ff858689 1.155 Round Round open 25.256,234.0261 19.096,227.8661
+shape filled ff858689 closed 147.532,224.7861 147.532,224.7861 (28 points within [141.372, 224.7861, 153.692, 237.1061])
+shape drawn ff858689 0.77 Round Round closed 147.532,224.7861 147.532,224.7861 (28 points within [141.372, 224.7861, 153.692, 237.1061])
+shape drawn ff858689 0.9625 Round Round open 18.326,292.5461 41.426,292.5461 41.426,306.4061 26.026,306.4061
+shape filled ff858689 closed 18.326,306.4061 25.256,303.3261 25.256,309.4861
+shape filled ffffffff closed 23.716,6.8761 23.6698,6.1677 (48 points within [12.936, 1.4861, 23.716, 12.2661])
+shape drawn ff858689 0.9625 Round Round closed 23.716,6.8761 23.6698,6.1677 (48 points within [12.936, 1.4861, 23.716, 12.2661])
+shape drawn ff858689 0.9625 Round Round open 18.326,12.2661 18.326,21.5061
+shape drawn ff858689 0.9625 Round Round open 10.626,15.3461 26.026,15.3461
+shape drawn ff858689 0.9625 Round Round open 12.166,29.2061 18.326,21.5061 24.486,29.2061
+shape filled ffffffff closed 23.716,336.4361 23.6698,335.7277 (48 points within [12.936, 331.0461, 23.716, 341.8261])
+shape drawn ff858689 0.9625 Round Round closed 23.716,336.4361 23.6698,335.7277 (48 points within [12.936, 331.0461, 23.716, 341.8261])
+shape drawn ff858689 0.9625 Round Round open 18.326,341.8261 18.326,351.0661
+shape drawn ff858689 0.9625 Round Round open 10.626,344.9061 26.026,344.9061
+shape drawn ff858689 0.9625 Round Round open 12.166,358.7661 18.326,351.0661 24.486,358.7661
+shape filled ffffffff closed 185.2235,19.9661 109.8405,19.9661 (28 points within [106.7605, 19.9661, 188.3035, 46.1461])
+shape drawn ffc9cbcd 0.77 Round Round closed 185.2235,19.9661 109.8405,19.9661 (28 points within [106.7605, 19.9661, 188.3035, 46.1461])
+shape filled ffffffff closed 185.2235,331.0461 109.8405,331.0461 (28 points within [106.7605, 331.0461, 188.3035, 357.2261])
+shape drawn ffc9cbcd 0.77 Round Round closed 185.2235,331.0461 109.8405,331.0461 (28 points within [106.7605, 331.0461, 188.3035, 357.2261])
+text 8.316,150.2039 x0.77 ff1a1c1f [0 12 600 "alt"]
+text 32.5633,150.2039 x0.77 ff606369 [0 12 400 "[there is room]"]
+text 8.316,203.3339 x0.77 ff606369 [0 12 400 "[the harbour is full]"]
+text 8.316,264.1639 x0.77 ff1a1c1f [0 12 600 "loop"]
+text 40.3249,264.1639 x0.77 ff606369 [0 12 400 "[every day]"]
+text 46.816,70.8939 x0.77 ff606369 [0 12 400 "May I come in?"]
+text 16.102625,81.1426 x0.77 fff0f1f4 [0 10 600 "1"]
+text 164.47198,107.0839 x0.77 ff1a1c1f [0 12 400 "Looks for a free place, which can"]
+text 209.05501,119.4039 x0.77 ff1a1c1f goes on [0 12 400 "take a while"]
+text 62.524,170.9939 x0.77 ff606369 [0 12 400 "Place 12"]
+text 141.45862,181.2426 x0.77 fff0f1f4 [0 10 600 "2"]
+text 38.346004,223.3539 x0.77 ff606369 [0 12 400 "Come back tomorrow"]
+text 145.30862,233.6026 x0.77 fff0f1f4 [0 10 600 "3"]
+text 24.486,284.9539 x0.77 ff606369 [0 12 400 "Clean the deck"]
+text 9.56725,42.6657 x0.77 ff1a1c1f [0 13 400 "Ada"]
+text 9.56725,372.2257 x0.77 ff1a1c1f [0 13 400 "Ada"]
+text 116.000496,36.5057 x0.77 ff1a1c1f [0 13 400 "Harbour office"]
+text 116.000496,347.5857 x0.77 ff1a1c1f [0 13 400 "Harbour office"]

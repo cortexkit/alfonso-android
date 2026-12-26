@@ -1,0 +1,847 @@
+//! The page of an open chat, joined to the rest of the loop.
+//!
+//! [`phone_chat`] decides everything about a chat, and here it hears what it needs and gets done what it wants:
+//!
+//! | From | To | Rule | In |
+//! |---|---|---|---|
+//! | the person opens a chat | chat `Open` | where it is say the lists of the computers. While they don't, the address of the kept copy shows it, and nobody is asked | [`opens`](Chatting::opens) |
+//! | the person does something on the page | chat | only with the number of this opening | [`on_page`](Chatting::on_page) |
+//! | the lists, sessions, whether a computer answers, names | chat `Moved`, `Session`, `Answers`, `Names`, `Unpaired` | only what is new | [`sees`](Chatting::sees) |
+//! | the outbox was read | chat `Settled` | the ids of all messages that are deleted, arrived or sent again | [`knows_settled`](Chatting::knows_settled) |
+//! | the outbox has other messages | chat `Own` | all of the Fonso's, and before the page is opened | [`has_messages`](Chatting::has_messages) |
+//! | driver: answers, notices, ends | chat | | [`hears`](Chatting::hears) |
+//! | storage: a kept chat | chat `Loaded` | read on the storage's thread | [`loaded`](Chatting::loaded) |
+//! | chat `Ask`, `Watch`, `Forget`, `Close` | driver | as [`ChatOrder`]s | [`does`](Chatting::does) |
+//! | chat `Load`, `Keep` | storage | | [`does`](Chatting::does) |
+//! | storage: the cards of the tools, at the start and when some were read | chat `CardsFound`, `CardsRead` | in the tables of `cache.db` | [`finds_cards`](Chatting::finds_cards), [`cards_were_read`](Chatting::cards_were_read) |
+//! | chat `Cards` | storage | the same tables | [`does`](Chatting::does) |
+//! | chat: the Fonsos in its rows | whoever has the pictures made | and the screen gets how they look | [`portraits`](Chatting::portraits), [`take_faces`](Chatting::take_faces) |
+//! | chat `signs` | keeper | words at most once a second, because one is as good as twenty | [`does`](Chatting::does) |
+//! | chat `shown`, `gives_back` | outbox | only about messages that it has, and whether the chat gives back what waits | [`does`](Chatting::does) |
+//! | chat `unknown` | names from the lists, and whether a question waits for the person | looked up again whenever the lists change | [`sees`](Chatting::sees), [`compares_the_questions`](Chatting::compares_the_questions) |
+//!
+//! **A page that only covers the chat isn't leaving it:** a picture, a file or one step, opened from a row, or the search. What
+//! covers what stands in `covering`, and what lies over the chat has its own table in `behind`. [`leaves`](Chatting::leaves) is for
+//! another place of the app, [`back`](Chatting::back) for the app's end or another app.
+//!
+//! Everything here runs on the clock by which the display draws its frames, [`Time::awake`]. `carrying` has the part of the
+//! work loop, `storing` the jobs for the storage, `orders` what goes to the driver. **How a chat is read is known only to
+//! `reading`:** which calls are made for it, and what their answers mean. Nobody else has to change when a chat is read in
+//! another way.
+
+mod behind;
+mod cards;
+mod carrying;
+mod covering;
+mod faces;
+mod near;
+mod orders;
+mod reading;
+pub(crate) mod storing;
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
+
+use chat_outbox::{ChatShows, MessageId};
+use phone_chat::phone_display::Stored;
+use phone_chat::{
+    Address, AllOf, Chats, Event, FallbackRound, Level, Life, NextModel, Now, Number, Output,
+    OwnMessage, PageId, Ready, RowCopy, Standing, ToColor, Unknown, Zone,
+};
+use phone_feature::Technical;
+use phone_link::ComputerId;
+use phone_store::{KeptCards, KeptChat};
+use phone_views::{ChatOf, ComputerKey, FonsoId, Millis};
+use phone_wire::Repository;
+
+use crate::clock::Time;
+use crate::documents::WriteText;
+use crate::driver::{Order, SessionId};
+use crate::pages::{OnChat, OpenChat, PageNumber};
+use crate::storing::Job;
+pub use behind::{OnSearch, OnStep, SearchNews, StepNews, TextLines};
+pub(crate) use carrying::Chatroom;
+pub use near::{ChatLinks, RowPictures};
+pub use orders::{ChatOrder, ChatRefusal, ChatReport};
+pub(crate) use reading::{ChatChange, end_of_change};
+pub(crate) use storing::{ChatJob, ChatStored};
+
+/// The keeper hears once in this time that a computer has said something to a chat.
+const SAYS_IT_ONCE_IN: Millis = 1_000;
+
+/// So many pages are followed: the one that is shown, and the one before it, which stays for a moment.
+const FOLLOWED: usize = 2;
+
+/// What a chat has to know of a paired computer.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct SeenComputer {
+    pub id: ComputerId,
+    pub key: ComputerKey,
+    pub session: Option<SessionId>,
+    pub answers: bool,
+}
+
+/// The page that is shown, for whoever stands beside the chat.
+pub(crate) struct OpenIs<'a> {
+    pub number: PageNumber,
+    /// Where its chat is. `None` while nobody can say it.
+    pub at: Option<(&'a ComputerKey, &'a Address)>,
+    chats: &'a Chats,
+    page: &'a str,
+}
+
+impl OpenIs<'_> {
+    /// The page is there as its computer has it, and nothing of it is on its way.
+    pub fn is_complete(&self) -> bool {
+        self.chats.is_complete(self.page)
+    }
+}
+
+/// A message of another device that couldn't be sent, from the open chat.
+pub(crate) struct RefusedElsewhere {
+    pub id: MessageId,
+    pub fonso: FonsoId,
+    /// The chat that lists it. `None` while nobody knows its computer.
+    pub chat: Option<chat_outbox::Address>,
+    /// All of its words.
+    pub text: String,
+    /// It has files, and they are on the other device.
+    pub has_files: bool,
+    pub written: Option<Millis>,
+}
+
+/// Something that somebody else has to do.
+pub(crate) enum ToDo {
+    Order(Order),
+    /// For the driver's record of changes.
+    Change(ChatChange),
+    Job(Job),
+    /// For the keeper of the connections.
+    Sign(Life),
+    /// For the outbox.
+    Shows(ChatShows),
+    /// The same: whether messages that wait in this chat can be taken back.
+    GivesBack(chat_outbox::Address, bool),
+    /// Whether a message to this Fonso can join the turn that is running.
+    Takes(FonsoId, bool),
+    /// A text for another app.
+    Write(WriteText),
+}
+
+/// A page that is followed.
+struct Page {
+    id: PageId,
+    fonso: FonsoId,
+    /// Where its chat is, as the chat was told last.
+    at: Option<Address>,
+    /// The repository that the Fonso works in, as the chat was told last.
+    repository: Option<Arc<Repository>>,
+}
+
+/// What the lists say of a Fonso whose chat is followed.
+pub(crate) struct Followed {
+    pub fonso: FonsoId,
+    pub chat: ChatOf,
+    pub repository: Option<Arc<Repository>>,
+}
+
+/// Names that mean something else now.
+#[derive(Default)]
+pub(crate) struct Renamed {
+    /// Fonsos, by their ids, and what they are called.
+    pub names: Vec<(String, Option<String>)>,
+    /// What somebody has called with an `@`, and the Fonso that it is.
+    pub called: Vec<(String, Option<String>)>,
+    /// All Fonsos that there are, by their ids.
+    pub all: BTreeSet<String>,
+}
+
+pub(crate) struct Chatting {
+    chats: Chats,
+    /// The page that is shown, with the number of this opening.
+    open: Option<(PageId, PageNumber)>,
+    /// The step and the search, over the chat or under it.
+    behind: behind::Behind,
+    /// The pictures of its rows.
+    near: near::Near,
+    /// The creatures of the Fonsos that it names.
+    faces: faces::Faces,
+    pages: Vec<Page>,
+    computers: Vec<SeenComputer>,
+    /// The chats in the storage, by their pages.
+    kept: BTreeMap<String, KeptChat>,
+    /// Only explicit picks; chats without one follow the profile.
+    levels: BTreeMap<String, Level>,
+    default_level: Level,
+    /// The questions that rows name, by their ids.
+    asks: BTreeSet<String>,
+    /// The Fonsos whose names the rows have asked for, each with the name that the chats know.
+    named: BTreeMap<String, Option<String>>,
+    /// The names that somebody has called with an `@`, each with the Fonso that the chats know for it.
+    called: BTreeMap<String, Option<String>>,
+    /// All Fonsos, as the chats were told last.
+    fonsos: BTreeSet<String>,
+    /// Somebody has asked for something that the lists may have.
+    wants_a_look: bool,
+    /// When the keeper last heard that a computer has said something.
+    signed: BTreeMap<ComputerId, Millis>,
+    list: Vec<ToDo>,
+}
+
+fn now_of(time: Time) -> Now {
+    Now {
+        display: time.awake,
+        steady: time.steady,
+        real: time.real,
+    }
+}
+
+fn profile_level(technical: Option<Technical>) -> Level {
+    match technical {
+        None | Some(Technical::Everyday) => Level::Conversation,
+        Some(Technical::ComputerSavvy) => Level::Activity,
+        Some(Technical::Hacker) => Level::Everything,
+    }
+}
+
+fn stored_level(level: Level) -> &'static str {
+    match level {
+        Level::Conversation => "conversation",
+        Level::Activity => "activity",
+        Level::Work => "work",
+        Level::Everything => "everything",
+    }
+}
+
+impl Chatting {
+    /// No chat is open yet. `kept` are those in the storage.
+    pub fn new(
+        zone: Zone,
+        kept: Vec<KeptChat>,
+        levels: Vec<(String, String)>,
+        technical: Option<Technical>,
+    ) -> Self {
+        Self {
+            chats: Chats::new(zone),
+            open: None,
+            behind: behind::Behind::default(),
+            near: near::Near::default(),
+            faces: faces::Faces::default(),
+            pages: Vec::new(),
+            computers: Vec::new(),
+            kept: kept
+                .into_iter()
+                .map(|its| (its.page.clone(), its))
+                .collect(),
+            levels: levels
+                .into_iter()
+                .filter_map(|(fonso, name)| {
+                    let level = Level::ALL
+                        .into_iter()
+                        .find(|&level| stored_level(level) == name)?;
+                    Some((fonso, level))
+                })
+                .collect(),
+            default_level: profile_level(technical),
+            asks: BTreeSet::new(),
+            named: BTreeMap::new(),
+            called: BTreeMap::new(),
+            fonsos: BTreeSet::new(),
+            wants_a_look: true,
+            signed: BTreeMap::new(),
+            list: Vec::new(),
+        }
+    }
+
+    // The person
+
+    /// The person opens the chat of a Fonso, which is there now as far as anybody knows. `messages` are those that the
+    /// outbox has.
+    pub fn opens(
+        &mut self,
+        page: OpenChat,
+        number: PageNumber,
+        chat: &ChatOf,
+        messages: Vec<OwnMessage>,
+        now: Time,
+    ) {
+        let OpenChat { fonso, aim } = page;
+        let level = self
+            .levels
+            .get(fonso.as_str())
+            .copied()
+            .unwrap_or(self.default_level);
+        let id: PageId = fonso.as_str().into();
+        let known = self.pages.iter().position(|its| its.id == id);
+        let known = known.map(|place| self.pages.remove(place));
+        let (before, known) = known.map_or((None, None), |its| (its.at, its.repository));
+        let at = self.address(&id, chat, before);
+        self.pages.push(Page {
+            id: id.clone(),
+            fonso,
+            at: at.clone(),
+            repository: known.clone(),
+        });
+        let too_many = self.pages.len().saturating_sub(FOLLOWED);
+        self.pages.drain(..too_many);
+        self.open = Some((id.clone(), number));
+        // The chat closes them with the last opening.
+        self.behind = behind::Behind::default();
+        self.near.forget();
+        self.faces = faces::Faces::default();
+        self.wants_the_name_of(id.to_string());
+        self.tells_own(id.clone(), messages, now);
+        let open = Event::Open {
+            page: id.clone(),
+            at,
+            level,
+            aim,
+        };
+        self.tell(open, now);
+        if let Some(known) = known {
+            self.tells_the_repository(id, Some(&known), now);
+        }
+    }
+
+    /// The person looks at something else.
+    pub fn leaves(&mut self, now: Time) {
+        if self.open.take().is_some() {
+            self.behind = behind::Behind::default();
+            self.near.forget();
+            self.faces = faces::Faces::default();
+            self.tell(Event::Left, now);
+        }
+    }
+
+    /// An input for another opening than the present one was made on what the screen still showed, and does nothing.
+    pub fn on_page(&mut self, number: PageNumber, input: OnChat, now: Time) {
+        let Some((page, _)) = self.open.clone().filter(|(_, its)| *its == number) else {
+            return;
+        };
+        let event = match input {
+            OnChat::Sees(window) => Event::Sees { page, window },
+            OnChat::Folds { line, open } => Event::Folds {
+                page,
+                key: line,
+                open,
+            },
+            OnChat::Shows(level) => {
+                let Some(fonso) = self.whose_is_open().cloned() else {
+                    return;
+                };
+                self.levels.insert(fonso.as_str().to_owned(), level);
+                self.list
+                    .push(ToDo::Job(Job::KeepChatLevel(fonso, stored_level(level))));
+                Event::Shows { page, level }
+            }
+            OnChat::LookFor { goal, sent } => Event::LookFor { page, goal, sent },
+            OnChat::ToEnd => {
+                // They have gone on from the hit, so nobody goes back to the others.
+                if self.is_at_a_hit() {
+                    self.closes_search(now);
+                }
+                Event::ToEnd(page)
+            }
+            OnChat::TakesBack(key) => Event::TakesBack { page, key },
+            OnChat::Near { on_screen, beside } => {
+                self.chats.near(&on_screen, &beside);
+                return self.near.are(on_screen, beside);
+            }
+        };
+        self.tell(event, now);
+    }
+
+    pub fn knows_technical(&mut self, technical: Option<Technical>, now: Time) {
+        let level = profile_level(technical);
+        if self.default_level == level {
+            return;
+        }
+        self.default_level = level;
+        if let Some((page, _)) = &self.open
+            && !self.levels.contains_key(page.as_ref())
+        {
+            self.tell(
+                Event::Shows {
+                    page: page.clone(),
+                    level,
+                },
+                now,
+            );
+        }
+    }
+
+    pub fn front(&mut self, now: Time) {
+        self.tell(Event::Front, now);
+    }
+
+    /// The app leaves the front, and Android may end it. What isn't kept yet is given out.
+    pub fn back(&mut self, now: Time) {
+        self.tell(Event::Back, now);
+    }
+
+    // What the others know
+
+    /// Whose chat is open, also under a page that only covers it.
+    pub fn whose_is_open(&self) -> Option<&FonsoId> {
+        let (id, _) = self.open.as_ref()?;
+        let page = self.pages.iter().find(|page| page.id == *id)?;
+        Some(&page.fonso)
+    }
+
+    /// See [`Chats::refused_elsewhere`].
+    pub fn refused_elsewhere(&self, message: &MessageId) -> Option<RefusedElsewhere> {
+        let its = self.chats.refused_elsewhere(message)?;
+        Some(RefusedElsewhere {
+            id: message.clone(),
+            fonso: self.whose_is_open()?.clone(),
+            chat: its.at.and_then(|at| self.in_the_outbox(at)),
+            text: its.text,
+            has_files: its.has_files,
+            written: its.written,
+        })
+    }
+
+    /// The Fonsos whose chats are followed.
+    pub fn followed(&self) -> Vec<FonsoId> {
+        self.pages.iter().map(|page| page.fonso.clone()).collect()
+    }
+
+    pub fn open_is(&self) -> Option<OpenIs<'_>> {
+        let (page, number) = self.open.as_ref()?;
+        let its = self.pages.iter().find(|its| its.id == *page);
+        let at = its.and_then(|its| its.at.as_ref()).and_then(|at| {
+            let computer = at.computer?;
+            let computer = self.computers.iter().find(|its| its.id == computer)?;
+            Some((&computer.key, at))
+        });
+        Some(OpenIs {
+            number: *number,
+            at,
+            chats: &self.chats,
+            page,
+        })
+    }
+
+    /// How the computers stand, as the chats were told last.
+    pub fn computers(&self) -> &[SeenComputer] {
+        &self.computers
+    }
+
+    /// The Fonsos that rows name, each with the name that the chats know.
+    pub fn named(&self) -> &BTreeMap<String, Option<String>> {
+        &self.named
+    }
+
+    /// The names that rows call with an `@`, each with the Fonso that the chats know.
+    pub fn called(&self) -> &BTreeMap<String, Option<String>> {
+        &self.called
+    }
+
+    fn wants_the_name_of(&mut self, fonso: String) {
+        self.wants_a_look = true;
+        self.named.entry(fonso).or_default();
+    }
+
+    /// Whether the lists have to be looked into although they are as they were.
+    pub fn wants_a_look(&self) -> bool {
+        self.wants_a_look
+    }
+
+    /// How the computers stand, where the followed chats are, and what the named Fonsos are called.
+    pub fn sees(
+        &mut self,
+        computers: Vec<SeenComputer>,
+        chats: &[Followed],
+        Renamed { names, called, all }: Renamed,
+        now: Time,
+    ) {
+        self.wants_a_look = false;
+        let before = std::mem::replace(&mut self.computers, computers);
+        for gone in &before {
+            if !self.computers.iter().any(|its| its.id == gone.id) {
+                self.signed.remove(&gone.id);
+                self.kept
+                    .retain(|_, chat| chat.computer.as_ref() != Some(&gone.key));
+                self.tell(Event::Unpaired(gone.id), now);
+            }
+        }
+        for its in self.computers.clone() {
+            let known = before.iter().find(|known| known.id == its.id);
+            let session = its.session.map(|session| session.0);
+            if known.and_then(|known| known.session) != its.session {
+                let computer = its.id;
+                self.tell(Event::Session { computer, session }, now);
+            }
+            if known.is_some_and(|known| known.answers) != its.answers {
+                let (computer, answers) = (its.id, its.answers);
+                self.tell(Event::Answers { computer, answers }, now);
+            }
+        }
+        if !names.is_empty() {
+            self.named.extend(names.iter().cloned());
+            self.tell(Event::Names(names), now);
+        }
+        if !called.is_empty() {
+            self.called.extend(called.iter().cloned());
+            self.tell(Event::Called(called), now);
+        }
+        if self.fonsos != all {
+            self.fonsos.clone_from(&all);
+            self.tell(Event::Fonsos(all), now);
+        }
+        for Followed {
+            fonso,
+            chat,
+            repository,
+        } in chats
+        {
+            let Some(place) = self.pages.iter().position(|page| page.fonso == *fonso) else {
+                continue;
+            };
+            let (page, before) = (&self.pages[place].id, self.pages[place].at.clone());
+            let page = page.clone();
+            let at = self.address(&page, chat, before.clone());
+            if at != before {
+                self.pages[place].at.clone_from(&at);
+                self.near.chat_has_moved();
+                let page = page.clone();
+                self.tell(Event::Moved { page, at }, now);
+            }
+            if self.pages[place].repository != *repository {
+                self.pages[place].repository.clone_from(repository);
+                self.tells_the_repository(page, repository.as_deref(), now);
+            }
+        }
+    }
+
+    fn tells_the_repository(&mut self, page: PageId, its: Option<&Repository>, now: Time) {
+        let repository = its.map(|its| phone_chat::Repository {
+            host: its.host.clone(),
+            owner: its.owner.clone(),
+            name: its.name.clone(),
+        });
+        self.tell(Event::WorksOn { page, repository }, now);
+    }
+
+    /// How the questions stand that rows name. `waits` says whether one is in the list of what waits for the person. When it isn't
+    /// in there, nobody has said yet how the question ended, and the row stays without a word about it.
+    pub fn compares_the_questions(&mut self, waits: impl Fn(&str) -> bool, now: Time) {
+        let asks = self.asks.iter().map(|ask| {
+            let standing = if waits(ask) {
+                Standing::Open
+            } else {
+                Standing::Checking
+            };
+            (ask.clone(), standing)
+        });
+        let asks: Vec<_> = asks.collect();
+        if !asks.is_empty() {
+            // The chats leave out what isn't new.
+            self.tell(Event::Asks(asks), now);
+        }
+    }
+
+    /// Where a chat is for its page. While nobody can say it, that's the last address without a computer: what is there stays
+    /// on the page, and nobody is asked for more.
+    fn address(&self, page: &str, chat: &ChatOf, before: Option<Address>) -> Option<Address> {
+        if let ChatOf::At {
+            computer,
+            harness,
+            session,
+        } = chat
+        {
+            let its = self.computers.iter().find(|its| its.key == *computer);
+            return Some(Address {
+                computer: its.map(|its| its.id),
+                harness: harness.clone(),
+                session: session.clone(),
+            });
+        }
+        let kept = self.kept.get(page).map(|kept| Address {
+            computer: None,
+            harness: kept.harness.clone(),
+            session: kept.session.clone(),
+        });
+        let before = before.map(|before| Address {
+            computer: None,
+            ..before
+        });
+        before.or(kept)
+    }
+
+    /// Nothing is sent under these ids any more. Said once, after the outbox was read.
+    pub fn knows_settled(&mut self, ids: Vec<MessageId>, now: Time) {
+        self.tell(Event::Settled(ids), now);
+    }
+
+    /// The outbox has other messages for this Fonso than before.
+    pub fn has_messages(&mut self, fonso: &FonsoId, messages: Vec<OwnMessage>, now: Time) {
+        self.tells_own(fonso.as_str().into(), messages, now);
+    }
+
+    /// Hands these messages to the page of their chat, each with the chat that it went to.
+    fn tells_own(&mut self, page: PageId, mut messages: Vec<OwnMessage>, now: Time) {
+        for own in &mut messages {
+            own.went_to = own.message.went_to.as_ref().map(|to| {
+                let mut computers = self.computers.iter();
+                let its = computers.find(|its| its.key.as_str() == to.computer.as_str());
+                Address {
+                    computer: its.map(|its| its.id),
+                    harness: to.harness.clone(),
+                    session: to.session.clone(),
+                }
+            });
+        }
+        self.tell(Event::Own { page, messages }, now);
+    }
+
+    // What comes back
+
+    pub fn hears(&mut self, report: ChatReport, now: Time) {
+        self.tell(reading::event(report), now);
+    }
+
+    /// The storage has read a kept chat, or there is none.
+    pub fn loaded(&mut self, number: Number, ready: Option<Box<Ready>>, now: Time) {
+        self.tell(Event::Loaded { number, ready }, now);
+    }
+
+    /// The storage has these cards. Said once, before the first chat is opened.
+    pub fn finds_cards(&mut self, kept: KeptCards, now: Time) {
+        self.tell(Event::CardsFound(cards::found(kept)), now);
+    }
+
+    pub fn cards_were_read(&mut self, stored: Box<Stored>, now: Time) {
+        self.tell(Event::CardsRead(stored), now);
+    }
+
+    // What follows
+
+    fn tell(&mut self, event: Event, now: Time) {
+        let output = self.chats.handle(event, now_of(now));
+        self.does(output, now);
+    }
+
+    fn does(&mut self, output: Output, now: Time) {
+        let Output {
+            orders,
+            signs,
+            unknown,
+            shown,
+            steers,
+            gives_back,
+            log: _,
+        } = output;
+        for order in orders {
+            self.order(order);
+        }
+        for sign in signs {
+            if let Life::Heard(computer) = sign {
+                let last = self.signed.get(&computer);
+                if last.is_some_and(|last| now.awake - last < SAYS_IT_ONCE_IN) {
+                    continue;
+                }
+                self.signed.insert(computer, now.awake);
+            } else if let Life::Waits(computer) = sign {
+                // The next word ends that wait, however soon it comes.
+                self.signed.remove(&computer);
+            }
+            self.list.push(ToDo::Sign(sign));
+        }
+        for (_, unknown) in unknown {
+            // The home page's lists have names and open questions, and are looked into again whenever they change.
+            match unknown {
+                Unknown::Name(fonso) => self.wants_the_name_of(fonso),
+                Unknown::Called(name) => {
+                    self.called.entry(name).or_default();
+                    self.wants_a_look = true;
+                }
+                Unknown::Ask(ask) => {
+                    self.asks.insert(ask);
+                    self.wants_a_look = true;
+                }
+            }
+        }
+        for (at, is_offered) in gives_back {
+            let chat = self.in_the_outbox(at);
+            self.list
+                .extend(chat.map(|chat| ToDo::GivesBack(chat, is_offered)));
+        }
+        for shown in shown {
+            let messages = shown.messages;
+            let chat = self.in_the_outbox(shown.at);
+            self.list
+                .extend(chat.map(|chat| ToDo::Shows(ChatShows { chat, messages })));
+        }
+        for (page, steers) in steers {
+            self.list.push(ToDo::Takes((&*page).into(), steers));
+        }
+    }
+
+    fn order(&mut self, order: phone_chat::Order) {
+        use phone_chat::Order::{Ask, Cards, Close, Forget, Keep, Load, Watch};
+        let to_do = match order {
+            Cards(job) => ToDo::Job(Job::Chat(ChatJob::Cards(job))),
+            Load { number, recipe } => ToDo::Job(Job::Chat(ChatJob::Load { number, recipe })),
+            Ask { .. } | Forget(_) | Watch { .. } | Close(_) => {
+                let computers = &self.computers;
+                let key = |id| {
+                    let its = computers.iter().find(|its| its.id == id)?;
+                    Some(its.key.clone())
+                };
+                if let Some(change) = reading::change(&order, key) {
+                    self.list.push(ToDo::Change(change));
+                    return;
+                }
+                match reading::order(order, key) {
+                    Some(order) => ToDo::Order(Order::Chat(order)),
+                    None => return,
+                }
+            }
+            Keep(kept) => {
+                let chat = KeptChat {
+                    page: kept.page.to_string(),
+                    harness: kept.at.harness,
+                    session: kept.at.session,
+                    computer: kept.at.computer.and_then(|id| self.key(id)),
+                };
+                let page = chat.page.clone();
+                match kept.bytes {
+                    Some(bytes) => {
+                        self.kept.insert(page, chat.clone());
+                        ToDo::Job(Job::Chat(ChatJob::Keep(chat, bytes)))
+                    }
+                    None => {
+                        self.kept.remove(&page);
+                        ToDo::Job(Job::Chat(ChatJob::Forget(chat)))
+                    }
+                }
+            }
+        };
+        self.list.push(to_do);
+    }
+
+    /// The address of a chat as the outbox has it.
+    fn in_the_outbox(&self, at: Address) -> Option<chat_outbox::Address> {
+        let computer = self.key(at.computer?)?;
+        Some(chat_outbox::Address {
+            computer: chat_outbox::ComputerId::new(computer.as_str()),
+            harness: at.harness,
+            session: at.session,
+        })
+    }
+
+    fn key(&self, computer: ComputerId) -> Option<ComputerKey> {
+        let its = self.computers.iter().find(|its| its.id == computer)?;
+        Some(its.key.clone())
+    }
+
+    /// What has to be done since the last call.
+    pub fn take(&mut self) -> Vec<ToDo> {
+        std::mem::take(&mut self.list)
+    }
+
+    /// The moment at which [`tick`](Self::tick) is due, on [`Time::awake`].
+    pub fn wake_at(&self) -> Option<Millis> {
+        self.chats.wake_at()
+    }
+
+    pub fn tick(&mut self, now: Time) {
+        if self.chats.wake_at().is_some_and(|at| at <= now.awake) {
+            self.tell(Event::Tick, now);
+        }
+    }
+
+    // The page
+
+    pub fn has_news(&self) -> bool {
+        self.open.is_some() && self.chats.has_news().is_some()
+    }
+
+    /// What is new on the page, and the number of its opening.
+    pub fn batch(&mut self) -> Option<(PageNumber, phone_chat::Batch)> {
+        let (_, number) = self.open.as_ref()?;
+        let batch = self.chats.batch()?;
+        self.near.takes_a_batch(&batch);
+        (self.faces).rows_name(&batch.facts.fonsos, batch.is_new);
+        Some((*number, batch))
+    }
+
+    /// The Fonso whose chat is open, and the model of its next message with the one that answers for it. `None` until the chat has
+    /// said it.
+    pub fn next_model(&self) -> Option<(&FonsoId, &NextModel, Option<&FallbackRound>)> {
+        let (id, _) = self.open.as_ref()?;
+        let page = self.pages.iter().find(|its| its.id == *id)?;
+        let (model, stands_in) = self.chats.next_model()?;
+        Some((&page.fonso, model, stands_in))
+    }
+
+    /// "Show all" on this page: whose chat it is, and what the row has now.
+    pub fn whole(&self, page: PageNumber, row: &str, what: &AllOf) -> Option<(FonsoId, RowCopy)> {
+        let (id, _) = self.open.as_ref().filter(|(_, its)| *its == page)?;
+        let fonso = self.pages.iter().find(|its| its.id == *id)?.fonso.clone();
+        Some((fonso, self.chats.whole(row, what)?))
+    }
+
+    /// The next piece of code for which somebody has to work out the colors.
+    pub fn take_code(&mut self) -> Option<ToColor> {
+        self.chats.take_code()
+    }
+
+    pub fn is_colored(&mut self, number: Number, inks: Vec<phone_words::Styled>) {
+        self.chats.colored(number, inks);
+    }
+
+    /// The screen has lost the page.
+    pub fn start_over(&mut self, now: Time) {
+        if let Some((page, _)) = self.open.clone() {
+            self.tell(Event::Lost(page), now);
+        }
+    }
+
+    /// For the tests: what the rows have cost so far.
+    pub fn work(&self) -> phone_chat::Work {
+        self.chats.work()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use phone_chat::Aim;
+
+    use super::*;
+
+    #[test]
+    fn a_profile_changes_inherited_levels_but_not_explicit_picks() {
+        let now = Time {
+            steady: 0,
+            awake: 0,
+            real: 0,
+        };
+        let mut chats = Chatting::new(Zone::Local, Vec::new(), Vec::new(), None);
+        let open = |chats: &mut Chatting, fonso: &str, number| {
+            chats.opens(
+                OpenChat {
+                    fonso: fonso.into(),
+                    aim: Aim::Usual,
+                },
+                number,
+                &ChatOf::Unknown,
+                Vec::new(),
+                now,
+            );
+        };
+        let level = |chats: &mut Chatting| chats.batch().unwrap().1.facts.level;
+        open(&mut chats, "ada", 1);
+        assert_eq!(level(&mut chats), Level::Conversation);
+        chats.knows_technical(Some(Technical::ComputerSavvy), now);
+        assert_eq!(level(&mut chats), Level::Activity);
+        chats.on_page(1, OnChat::Shows(Level::Activity), now);
+        chats.knows_technical(Some(Technical::Hacker), now);
+        assert!(chats.batch().is_none());
+        open(&mut chats, "mila", 2);
+        assert_eq!(level(&mut chats), Level::Everything);
+        open(&mut chats, "ada", 3);
+        assert_eq!(level(&mut chats), Level::Activity);
+    }
+}

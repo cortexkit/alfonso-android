@@ -1,0 +1,7 @@
+sheet “Juniper’s next plan”  0,628 360x192
+heading “Juniper’s next plan”  22,654 160x25
+    22,654 160x25 Juniper’s next plan
+text “Couldn’t load the new plan.”  22,686 179.3x22
+    22,686 179.3x22 Couldn’t load the new plan.
+button “Try again”  16,724 328x52
+    146.3,739.7 67.3x21 Try again

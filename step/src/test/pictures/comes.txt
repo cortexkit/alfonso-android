@@ -1,0 +1,10 @@
+sheet “Read a room”  0,64 360x756
+button “Close”  18,92 44x44
+heading “Read a room”  77,101.3 107.3x25
+    77,101.3 107.3x25 Read a room
+text “2:05 PM · Took 0.4 s”  22,146 118x18
+    22,146 118x18 2:05 PM · Took 0.4 s
+button “Previous call”  16,740 44x44
+text “12 of 14”  70,753 220x18
+    70,753 220x18 12 of 14
+button “Next call”  300,740 44x44

@@ -1,0 +1,26 @@
+sheet “Read messages”  0,64 320x576
+button “Close”  18,92 44x44
+heading “Read messages”  77,101.3 135.3x25
+    77,101.3 135.3x25 Read messages
+text “2:05 PM · Took 1.2 s”  22,146 118x18
+    22,146 118x18 2:05 PM · Took 1.2 s
+text “State”  30,199 32.7x20
+    30,199 32.7x20 State
+text “read”  261.7,200.7 28.3x16.3
+    261.7,200.7 28.3x16.3 read
+heading “Inbox read, INBOX READ”  22,257 86x18
+    22,257 86x18 INBOX READ
+text “WREN, Read, The river is up / Low urgency · 11 minutes ago”  16,283 288x78
+    32,295.7 39.3x16.3 WREN
+    258.3,295 29.7x18 Read
+    32,313 173.3x36 in 2 lines The river is up / Low urgency · 11 minutes ago
+button “WREN, Read, The lid is open / High urgency · 2 hours ago”  16,361.7 288x78
+    32,374.3 39.3x16.3 WREN
+    233.3,373.7 29.7x18 Read
+    32,391.7 154.3x36 in 2 lines The lid is open / High urgency · 2 hours ago
+button “Details”  16,451.7 288x50
+    32,466.3 50x21 Details
+button “Previous call”  16,536 44x44
+text “12 of 14”  70,549 180x18
+    70,549 180x18 12 of 14
+button “Next call”  260,536 44x44

@@ -1,0 +1,31 @@
+button “Menu”  14,38 44x44
+button “Filter”  302,38 44x44
+text “Juniper”  152.3,50.7 55x19
+    152.3,50.7 55x19 Juniper
+text “Working, Harbour walk · studio”  0,92 360x70
+    104,100 53x19.3 Working
+    89,122.3 123.7x18 Harbour walk · studio
+tab “Work 2”, not chosen  16,168 77x36
+    32,178 44x16.3 Work 2
+tab “Asks 1”, not chosen  93,168 77x36
+    110.3,178 42.7x16.3 Asks 1
+tab “Timeline”, not chosen  170,168 89.3x36
+    187.3,178 55x16.3 Timeline
+tab “Shells 3”, chosen  259.3,168 84.7x36
+    276.7,178 50.3x16.3 Shells 3
+one of several “This Fonso”, not chosen  16,217 93x34
+    29,224.3 67x19.3 This Fonso
+one of several “With workers”, chosen  116,217 109.3x34
+    129,224.3 83.3x19.3 With workers
+text “studio isn’t answering. These are the last shells read.”  24,258 304.3x18
+    24,258 304.3x18 studio isn’t answering. These are the last shells read.
+button “Build the handout, typst compile handout.typ --font-path fonts, Running · 1m, Juniper · studio”  16,290 328x84
+    78,302 127x21 Build the handout
+    93,344 73.3x18 Running · 1m
+    173.3,344 90x18 Juniper · studio
+button “Check every picture’s size, magick identify -format '%f %wx%h' maps/*.png, Quiet for 6m, Draw the map for the handout · studio”  16,374 328x104
+    78,386 186x21 Check every picture’s size
+    93,428 74x18 Quiet for 6m
+    78,448 222x18 Draw the map for the handout · studio
+text “Showing the newest 500.”  24,490 145x18
+    24,490 145x18 Showing the newest 500.

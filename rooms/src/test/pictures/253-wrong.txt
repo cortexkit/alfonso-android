@@ -1,0 +1,38 @@
+sheet “New room”  0,64 360x756
+button “Close”  298,92 44x44
+heading “New room”  22,101.3 86.7x25
+    22,101.3 86.7x25 New room
+heading “Computer”  22,150 58x18
+    22,150 58x18 Computer
+one of several “studio”, chosen  16,180 65.7x34
+    29,187.3 39.7x19.3 studio
+one of several “home-pc”, not chosen  88.7,180 83x34
+    101.7,187.3 57x19.3 home-pc
+text “Not answering · last seen 2h ago”  24,231 189x18
+    24,231 189x18 Not answering · last seen 2h ago
+field “Title, What brings everyone together?, Give the room a title., ”, wrong: Give the room a title.  16,263 328x95
+    16,263 113.3x21 
+    22,263 26x18 Title
+    30,298.7 224x23 What brings everyone together?
+    22,340 119.3x18 Give the room a title.
+heading “Who can join”  22,370 75x18
+    22,370 75x18 Who can join
+one of several “Invite only”, not chosen  16,400 91.3x34
+    29,407.3 65.3x19.3 Invite only
+one of several “Open”, chosen  114.3,400 61x34
+    127.3,407.3 35x19.3 Open
+text “Any of your Fonsos can join.”  24,441 163x18
+    24,441 163x18 Any of your Fonsos can join.
+heading “Invite Fonsos”  22,473 78x18
+    22,473 78x18 Invite Fonsos
+field “Fonso name, ”  16,496 328x48
+    16,496 113.3x21 
+    60,508.7 88.3x23 Fonso name
+box “Juniper”, off  16,554 328x62
+    82,574.7 55x21 Juniper
+box “Moss”, off  16,616 328x62
+    82,636.7 39.7x21 Moss
+box “Tally”, off  16,678 328x46
+    82,698.7 34.3x21 Tally
+button “Create room”  16,724 328x52
+    135.3,739.7 89.3x21 Create room

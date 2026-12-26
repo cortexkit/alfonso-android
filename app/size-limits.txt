@@ -1,0 +1,85 @@
+# The most bytes that each part of the finished package may take, with the way it is packed there. The empty bytes
+# between the files aren't counted. Each limit is the size on the day it was written plus a tenth, so that a part can't grow
+# unnoticed. Those of 25 December have only a twentieth, because the next pages come soon and their growth has to be seen early.
+# scripts/check-app.py prints today's sizes, and for a part that is too large or new the line that would allow it.
+# A larger number here is a decision: look first at what has grown.
+#
+# "phone" is what one phone stores: everything but the libraries of the other processors. Most people have arm64-v8a, the
+# cheapest phones have armeabi-v7a, and Chromebooks and simulated phones have x86_64.
+
+# ---- Code for Java, pictures and texts, the page with the licenses, and all the rest ----
+# 25 December: from 1,173,104 to 1,892,996 bytes, with the types of sixteen features and of a chat's blocks that cross from Rust to
+# Kotlin. Then to 2,183,820 with sheets/, the libraries for passkeys and Google's accounts that it needs, and words/, which came with it.
+# Then to 3,369,008 with alerts (Firebase's Messaging, what it needs, and push/), the types of batch 37's features, and with calls and
+# voice messages (all classes of WebRTC, because its native code looks for them by name, core-telecom, call/ and voice/).
+# Then to 6,295,996 with the first screens. Compose, the toolkit that draws them, is 1.17 million of it, our own parts and
+# screens are 0.2, and CameraX is 0.6, because the page that scans a pairing code is the first that uses it.
+# To 8,759,748 with sixteen areas of screens and the types of batches 39 and 40.
+# To 9,807,220 with the second half of these areas and the chat's page.
+code 10787942
+# 25 December: 349,266 more with all signs of Lucide as a typeface and the list of their names. A computer calls any of them by its name, and
+# as drawings of our own they would be several times as large.
+# To 812,925 with the drawings and sentences of the first screens.
+# To 1,136,029 with the drawings and sentences of these sixteen areas.
+# To 1,197,409 with the words of those pages.
+resources 1317150
+# From 42,550 to 182,571: the closed libraries of Google name the licenses of all the open code in them.
+# Then to 194,925 with the libraries for alerts and the thirty parts of WebRTC.
+licenses 204671
+# From 33,845 to 49,730: 12,505 of it are the lists with which Android compiles Compose ahead, so that the first pages come faster.
+# To 141,095, nearly all of it the marks of the providers that ui/ draws from its assets.
+# To 150,064 with our own list of what Android compiles ahead.
+other 165071
+
+# ---- Native libraries: the core of the app, from rust/phone-jni ----
+# 25 December: from 28.2 to 40.0 million bytes on arm64-v8a. Of the 11.8 million, about 4.6 are new crates of ours, mostly the
+# features, 0.9 the bytes in which their pages cross, 0.7 the reader for JSON and 0.7 the shared rules for a Fonso's words.
+# Then down to 33.7 million, because most of it is built for size and not for speed since. rust/Cargo.toml says what, and why.
+# Then up to 40.2 million with batch 37: 21 features, calls, voice messages and the chat's cards.
+# Then up to 43.5 million with batches 39 and 40: ten features more, pairing without a code, deleting the account, and the demo's shared world.
+# 26 December: down to 33.8 million, and on armeabi-v7a from 29.6 to 25.2. Until then each crate was linked by itself and brought its own copy
+# of generic code, because a second crate type in rust/phone-jni/Cargo.toml had switched link-time optimization off. And pages that wait for a
+# tap are built still smaller. The limits here and for one phone have a tenth again.
+library arm64-v8a libphone_jni.so 37148241
+library armeabi-v7a libphone_jni.so 27681826
+library x86_64 libphone_jni.so 44026717
+
+# ---- Native libraries: the diagrams of a reply, from diagram/rust. Each may have 2,000,000 at most ----
+library arm64-v8a libalfonso_diagram.so 1529775
+library armeabi-v7a libalfonso_diagram.so 1161732
+library x86_64 libalfonso_diagram.so 1816461
+
+# ---- Native libraries: CameraX, which copies and turns pictures ----
+library arm64-v8a libimage_processing_util_jni.so 35781
+library arm64-v8a libsurface_util_jni.so 5386
+library armeabi-v7a libimage_processing_util_jni.so 26911
+library armeabi-v7a libsurface_util_jni.so 3806
+library x86_64 libimage_processing_util_jni.so 54358
+library x86_64 libsurface_util_jni.so 5404
+
+# ---- Native libraries: walks along the pieces of a drawn line, for Compose ----
+# 25 December: new, with Compose.
+library arm64-v8a libandroidx.graphics.path.so 10450
+library armeabi-v7a libandroidx.graphics.path.so 7586
+library x86_64 libandroidx.graphics.path.so 10610
+
+# ---- Native libraries: AndroidX DataStore, in which Firebase keeps its address ----
+library arm64-v8a libdatastore_shared_counter.so 7824
+library armeabi-v7a libdatastore_shared_counter.so 4858
+library x86_64 libdatastore_shared_counter.so 6847
+
+# ---- Native libraries: WebRTC, for calls (call/). It comes finished, so only another version of it can change these ----
+# 25 December: new, because calls belong to the app now.
+library arm64-v8a libjingle_peerconnection_so.so 12944719
+library armeabi-v7a libjingle_peerconnection_so.so 7166724
+library x86_64 libjingle_peerconnection_so.so 17017207
+
+# ---- On one phone ----
+# 25 December: from 32.9 to 44.3 million bytes on arm64-v8a, nearly all of it in the core's library, and then down to 38.0.
+# Then up to 57.9: 12.3 are WebRTC, 6.5 the core's library with batch 37, and most of the rest is code.
+# Then to 61.3 with Compose and the first screens.
+# Then to 67.5: 3.4 more in the core's library, and 2.8 in the code, drawings and sentences of the screens.
+# 26 December: down to 58.9, all of it in the core's library.
+phone arm64-v8a 64777211
+phone armeabi-v7a 48876319
+phone x86_64 76237618

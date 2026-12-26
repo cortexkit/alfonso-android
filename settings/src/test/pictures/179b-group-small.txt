@@ -1,0 +1,27 @@
+button “Back”  14,30 44x44
+heading “Boards”  132.7,42 54.3x19.7
+    132.7,42 54.3x19.7 Boards
+text “On studio”  22,84 276x20
+    22,84 276x20 On studio
+text “Read the board, The lanes of a Fonso and what is in them., On”  16,112 288x81
+    32,124 109.3x21 Read the board
+    32,145 226.7x36 in 2 lines The lanes of a Fonso and what is in them.
+    270.7,143 17.3x19 On
+text “Create a Fonso, Off”  16,193 288x50
+    32,207.7 108.3x21 Create a Fonso
+    268.3,208.7 19.7x19 Off
+text “Speak a reply, Not available: needs “Voice and Media” and 2 more”  16,243 288x81
+    32,255 97.7x21 Speak a reply
+    32,276 256x36 in 2 lines Not available: needs “Voice and Media” and 2 more
+text “Write a note, Not available: “Tide notes” isn’t running”  16,324 288x63
+    32,336 87x21 Write a note
+    32,357 225.7x18 Not available: “Tide notes” isn’t running
+text “board.export_v2, Only in the release version of the app”  16,387 288x63
+    32,399 117x21 board.export_v2
+    32,420 213.3x18 Only in the release version of the app
+text “Something new, Not available”  16,450 288x63
+    32,462 111.7x21 Something new
+    32,483 75x18 Not available
+text “A word from tomorrow, Nobody here knows how it stands.”  16,513 288x63
+    32,525 162.3x21 A word from tomorrow
+    32,546 198.3x18 Nobody here knows how it stands.

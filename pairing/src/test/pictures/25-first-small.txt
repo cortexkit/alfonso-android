@@ -1,0 +1,10 @@
+heading “Confirm on another computer”  22,60 276x60
+    22,60 276x60 in 2 lines Confirm on another computer
+text “First, on a computer you’re at, open Computers and choose Add a phone or app on home-pc’s card, or run the command below. When it says Ready, tap Continue and compare the codes.”  22,134 276x115
+    22,134 276x115 in 5 lines First, on a computer you’re at, open Computers and choose Add a phone or app on home-pc’s card, or run the command below. When it says Ready, tap Continue and compare the codes.
+text “ck callosum remote-pair add 7f3a19c2d4e8b06155aa90cf31e27d84 0b9d6e21f7c348a5921d3ce04f8ab716”  16,265 288x77
+    16,265 268x57 in 3 lines ck callosum remote-pair add 7f3a19c2d4e8b06155aa90cf31e27d84 0b9d6e21f7c348a5921d3ce04f8ab716
+button “Continue”  16,358 288x52
+    127.7,373.7 64.7x21 Continue
+button “Copy the command”  16,420 288x52
+    90.3,435.7 139.3x21 Copy the command

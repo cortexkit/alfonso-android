@@ -1,0 +1,50 @@
+{
+ "changed": [
+  {
+   "row": {
+    "answerKind": "single",
+    "answerPhotos": true,
+    "askedAt": 1806305412000,
+    "askerAgentID": "agent_031494d41612da40",
+    "askerSessionID": "ses_4d11e0f4b31c3ab535ae",
+    "blocking": true,
+    "deliver": "phone",
+    "materialDamage": false,
+    "purpose": "general",
+    "question": "Last year's flood stood higher than every mark on the wall. Shall I draw a new line?",
+    "recipientKind": "user",
+    "requestID": "ask_flood_line",
+    "silencePolicy": {
+     "effectiveAutonomy": 0.0,
+     "mode": "block"
+    },
+    "urgency": "normal",
+    "revision": 1,
+    "options": [
+     {
+      "label": "Draw a new line",
+      "recommended": true
+     },
+     {
+      "label": "Leave the wall as it is"
+     }
+    ]
+   },
+   "version": "@count"
+  }
+ ],
+ "ids": [
+  "ask_harbour_light",
+  "ask_flood_line"
+ ],
+ "kind": "changes",
+ "asOf": {
+  "incarnation": "4650be15c1cba16a3989fedccd6d0d50",
+  "seq": "@count"
+ },
+ "cursor": {
+  "incarnation": "4650be15c1cba16a3989fedccd6d0d50",
+  "scope": "369c3405c329ee81dae1c70035bf47289abce536504baa451d9873a7a4cd6c7c",
+  "seq": "@count"
+ }
+}

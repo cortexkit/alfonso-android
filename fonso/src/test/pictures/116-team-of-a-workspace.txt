@@ -1,0 +1,40 @@
+button “Back”  14,38 44x44
+heading “Details”  153.3,50 53x19.7
+    153.3,50 53x19.7 Details
+text “Juniper”  22,92 81.7x30
+    22,92 81.7x30 Juniper
+text “Claude Opus 5.6 · Anthropic”  22,122 172.7x20
+    22,122 172.7x20 Claude Opus 5.6 · Anthropic
+tab “Team”, chosen  16,154 109.3x44
+    53,168 35.7x16.3 Team
+tab “Setup”, not chosen  125.3,154 109.3x44
+    161.7,168 37x16.3 Setup
+tab “Context”, not chosen  234.7,154 109.3x44
+    264.7,168 49.3x16.3 Context
+text “Harbour walk, Project”  16,204 328x63
+    32,216 96.3x21 Harbour walk
+    32,237 41x18 Project
+text “Purpose”  32,293 48.3x18
+    32,293 48.3x18 Purpose
+text “Makes the printed handout for the harbour walk and keeps it true to the tide.”  32,311 296x40
+    32,311 296x40 in 2 lines Makes the printed handout for the harbour walk and keeps it true to the tide.
+heading “Reports to, REPORTS TO”  22,393 87x18
+    22,393 87x18 REPORTS TO
+text “You”  16,419 328x50
+    82,433.7 27.7x21 You
+text “Change it on studio.”  24,481 115.3x18
+    24,481 115.3x18 Change it on studio.
+heading “Reports, REPORTS, 2”  22,529 76.3x18
+    22,529 63.7x18 REPORTS
+    91.7,529 6.7x16 2
+button “Asleep, Wren, Head of Harbour walk”  16,555 328x63
+    82,567 37.7x21 Wren
+    82,588 126x18 Head of Harbour walk
+button “Do not disturb, Ember, Head of Harbour walk”  16,618 328x63
+    82,630 46.7x21 Ember
+    82,651 126x18 Head of Harbour walk
+button “Hire under Juniper…”  16,681 328x50
+    82,695.7 145.7x21 Hire under Juniper…
+text “Workspace memory, Magic Context keeps it for the Harbour workspace”  16,743 328x63
+    32,755 144.3x21 Workspace memory
+    32,776 290x18 Magic Context keeps it for the Harbour workspace

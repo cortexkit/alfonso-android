@@ -1,0 +1,10 @@
+<!doctype html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Never ends</title>
+<p>This page counts without an end from the first tap on.</p>
+<p><button id="start" style="font-size: 24px">Begin to count</button></p>
+<p><button id="while" style="font-size: 24px">Count for a while</button></p>
+<script>
+document.getElementById("start").onclick = function () { console.log("TRIAL {\"way\":\"endless\",\"result\":\"begins\",\"detail\":\"\"}"); while (true) { } };
+document.getElementById("while").onclick = function () { console.log("TRIAL {\"way\":\"a while\",\"result\":\"begins\",\"detail\":\"\"}"); var end = Date.now() + 25000; while (Date.now() < end) { } };
+</script>

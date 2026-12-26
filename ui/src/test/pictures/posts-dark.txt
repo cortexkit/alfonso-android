@@ -1,0 +1,35 @@
+button “Back”  14,38 44x44
+heading “Harbour walk”  129,50 102x19.7
+    129,50 102x19.7 Harbour walk
+text “Reading earlier posts…”  104,92 152.3x48
+    126,107 130.3x18 Reading earlier posts…
+text “Yesterday”  151,157 58x18
+    151,157 58x18 Yesterday
+text “Moss agreed, The wide one.”  0,182 360x52
+    142.3,194 75.3x18 Moss agreed
+    140,212 80.3x18 The wide one.
+text “Moss, 13:20”  55,246 72.3x23
+    57,247 32x18 Moss
+    95,247 32.3x18 13:20
+text “The printer needs the sizes by four.”  68,279 248x23
+    68,279 248x23 The printer needs the sizes by four.
+button “Moss, The printer needs the sizes by four.”  68,328 213.3x48
+    102,334 32x18 Moss
+    79,352 202.3x18 The printer needs the sizes by four.
+button “You answered on the phone, The wider one is fine.”  68,386 213.3x62
+    80,395 162.3x18 You answered on the phone
+    80,416 150.7x23 The wider one is fine.
+text “Then I order it now.”  68,456 135.7x23
+    68,456 135.7x23 Then I order it now.
+text “Moss and Tally”  68,479 130.3x34
+    102,491 86.3x18 Moss and Tally
+text “Sending your agreement…”  68,513 191x34
+    99,525 150x18 Sending your agreement…
+heading “New”  0,563 360x30
+    166.7,573 26.3x18 New
+text “Yes, 2 km.”  260.7,615 72.3x23
+    260.7,615 72.3x23 Yes, 2 km.
+text “14:02”  315.7,648 30.3x16
+    315.7,648 30.3x16 14:02
+text “You can’t post in this room.”, is said when it changes  40,758 168.3x20
+    40,758 168.3x20 You can’t post in this room.

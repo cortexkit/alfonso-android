@@ -1,0 +1,26 @@
+[package]
+name = "phone-join"
+description = "The first minutes: signing in, joining the account and pairing a computer, without connection, clock, thread or file"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+base64 = "0.23"
+# For the keys by which everything names a computer.
+phone-merge = { path = "../phone-merge" }
+serde.workspace = true
+# The options of a passkey have to reach Android exactly as the account service wrote them.
+serde_json = { workspace = true, features = ["raw_value"] }
+sha2 = "0.11"
+unicode-normalization = "0.1.26"
+unicode-segmentation = "1"
+zeroize = "1.9"
+
+[lints]
+workspace = true
+
+# One test program for all behaviour, so that a change in the library links once and not once per topic.
+[[test]]
+name = "behaviour"
+path = "tests/behaviour/main.rs"

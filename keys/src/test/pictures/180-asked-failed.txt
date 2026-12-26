@@ -1,0 +1,28 @@
+heading “Credential Vault, studio”  16,40.7 282x39
+    64,40.7 115.7x21 Credential Vault
+    83,61.7 36x18 studio
+button “Close”  300,38 44x44
+text “Make a recovery passkey file”  30,104 209.3x21
+    30,104 209.3x21 Make a recovery passkey file
+text “studio asks this phone to make a file that holds its recovery key, locked with a passkey on this phone. You keep the file where you like, for example in Google Drive.”  30,130 300x80
+    30,130 300x80 in 4 lines studio asks this phone to make a file that holds its recovery key, locked with a passkey on this phone. You keep the file where you like, for example in Google Drive.
+text “Expires in 10 min”  30,215 300x28
+    57,219 273x20 Expires in 10 min
+text “studio”  32,281 296x28
+    59,285 269x20 studio
+text “Recovery key 3f9c a1d2”  32,309 296x28
+    59,313 269x20 Recovery key 3f9c a1d2
+text “Asked today at 2:06 PM”  32,337 296x28
+    59,341 269x20 Asked today at 2:06 PM
+text “The file holds your recovery key, not your vault. If you lose every computer, you’ll also need a vault backup.”  24,391 312x36
+    24,391 312x36 in 2 lines The file holds your recovery key, not your vault. If you lose every computer, you’ll also need a vault backup.
+text “No file was made. The passkey “CortexKit recovery 3f9ca1d2” may still be in your password manager. You can delete it there.”  24,441 312x54
+    24,441 312x54 in 3 lines No file was made. The passkey “CortexKit recovery 3f9ca1d2” may still be in your password manager. You can delete it there.
+text “Android couldn’t ask for a passkey. Try again.”  30,578 279.3x20
+    30,578 279.3x20 Android couldn’t ask for a passkey. Try again.
+button “Make it with your fingerprint”  16,622 328x52
+    92,637.7 204x21 Make it with your fingerprint
+button “Decline”  16,684 328x52
+    153.3,699.7 53.7x21 Decline
+text “Android asks more than once: for the passkey, and to approve.”  24,746 312x36
+    24,746 312x36 in 2 lines Android asks more than once: for the passkey, and to approve.

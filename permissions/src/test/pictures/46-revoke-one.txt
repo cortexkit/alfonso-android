@@ -1,0 +1,19 @@
+sheet “Revoke this permission?”  0,385 360x435
+heading “Revoke this permission?”  22,411 208x25
+    22,411 208x25 Revoke this permission?
+text “For: Juniper”  22,443 79.3x22
+    22,443 79.3x22 For: Juniper
+text “Send mail as Mila”  32,495 128.3x21
+    32,495 128.3x21 Send mail as Mila
+text “Account: mila@harbour.example”  32,516 202x20
+    32,516 202x20 Account: mila@harbour.example
+text “To: anyone at harbour.example”  32,536 190.7x20
+    32,536 190.7x20 To: anyone at harbour.example
+text “From now on, your Fonsos see your messages without it.”  22,582 316x40
+    22,582 316x40 in 2 lines From now on, your Fonsos see your messages without it.
+text “Juniper will have to ask again.”  22,628 185.7x20
+    22,628 185.7x20 Juniper will have to ask again.
+button “Revoke on home-pc”  16,662 328x52
+    108.3,677.7 143.3x21 Revoke on home-pc
+button “Cancel”  16,724 328x52
+    155.3,739.7 49.3x21 Cancel

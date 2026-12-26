@@ -1,0 +1,18 @@
+button “Back”  14,38 44x44
+heading “Notices”  144.3,47.7 71.3x24.3
+    144.3,47.7 71.3x24.3 Notices
+text “Moss, 2 hr ago”  32,106 296x35.3
+    73,108.3 64x30.3 Moss
+    233.3,106 94.7x35.3 2 hr ago
+text “The price for the wider sign has arrived.”  32,155.3 296x127
+    32,155.3 296x127 in 3 lines The price for the wider sign has arrived.
+text “148 euros for one, 270 for two. The offer ends on Friday, and the printer needs the sizes by four o’clock today or the sign comes after the holidays.”  32,290.3 296x282.3
+    32,290.3 296x282.3 in 7 lines 148 euros for one, 270 for two. The offer ends on Friday, and the printer needs the sizes by four o’clock today or the sign comes after the holidays.
+text “✓ Resolved”  32,580.7 128.3x34.7
+    32,580.7 128.3x34.7 ✓ Resolved
+button “Offer from the printer”  32,619.3 277.7x64.7
+    63,634.3 235.7x34.7 Offer from the printer
+button “harbour-print.example”  32,684 286.7x64.7
+    63,699 244.7x34.7 harbour-print.example
+text “Attachment”  63,763.7 130.7x34.7
+    63,763.7 130.7x34.7 Attachment

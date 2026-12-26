@@ -1,0 +1,9 @@
+text “The upper path. It’s level apart from one short ramp, and it stays dry at every tide.”  16,40 328x46
+text “bullet, Length: 1.9 km, about 35 minutes with a pram / bullet, Ramp: 8 m at the lookout, with a rail”  16,98 328x73
+text “The upper path. It’s level apart from one short ramp, and it stays dry at every tide.”  16,215 328x40
+text “bullet, Length: 1.9 km, about 35 minutes with a pram / bullet, Ramp: 8 m at the lookout, with a rail”  16,267 328x44
+text “The upper path. It’s level apart from one short ramp, and it stays dry at every tide.”  16,355 328x40
+text “bullet, Length: 1.9 km, about 35 minutes with a pram / bullet, Ramp: 8 m at the lookout, with a rail”  16,407 328x44
+text “The upper path. It’s level apart from one short ramp, and it stays dry at every tide.”  16,495 328x87
+text “The upper path. It’s level apart from one short ramp, and it stays dry at every tide.”  16,626 328x46
+text “bullet, Length: 1.9 km, about 35 minutes with a pram / bullet, Ramp: 8 m at the lookout, with a rail”  16,684 328x73

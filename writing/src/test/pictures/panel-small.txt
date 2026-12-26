@@ -1,0 +1,19 @@
+sheet “Juniper”  10,328.7 300x253.3
+button “Dismiss”  24,338.7 48x48
+button “Claude Opus 5.6  high”  81,338.7 177.3x48
+    81,352.3 153.3x21 Claude Opus 5.6  high
+button “New plan, Waiting”  24,396.3 272x48
+    54,410 62x21 New plan
+    221,410.3 47x20 Waiting
+button “124k, of 200k usable tokens, 62%”  24,445 272x65
+    24,451 43x25 124k
+    73,456.7 128.3x18 of 200k usable tokens
+    269.7,454.3 26.3x18 62%
+button “Photo”  24,510 61x58
+    37.3,542 34.3x18 Photo
+button “Camera”  94,510 61x58
+    102,542 45x18 Camera
+button “File”  164,510 61x58
+    184.3,542 20.3x18 File
+button “Draw”  234,510 61x58
+    249.7,542 29.7x18 Draw

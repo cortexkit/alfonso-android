@@ -1,0 +1,105 @@
+sheet “Every part of a card”  0,64 360x5936
+button “Close”  18,92 44x44
+heading “Every part of a card”  77,101.3 166.3x25
+    77,101.3 166.3x25 Every part of a card
+text “2:05 PM”  22,146 48x18
+    22,146 48x18 2:05 PM
+text “Tide table”  20,189 72x21
+    20,189 72x21 Tide table
+text “for December”  20,212 79x18
+    20,212 79x18 for December
+text “Two values are missing”  30,253 148.3x16.3
+    30,253 148.3x16.3 Two values are missing
+text “The gauge was off on Tuesday.”  30,275.3 193.3x20
+    30,275.3 193.3x20 The gauge was off on Tuesday.
+text “Station”  30,328.3 44.3x20
+    30,328.3 44.3x20 Station
+text “Old harbour”  255.7,330 74.3x16.3
+    255.7,330 74.3x16.3 Old harbour
+text “Gauge”  30,376.7 40.3x20
+    30,376.7 40.3x20 Gauge
+text “North quay”  260,369 70x16.3
+    260,369 70x16.3 North quay
+text “gauge-0042”  256.7,385.3 73.3x19
+    256.7,385.3 73.3x19 gauge-0042
+text “Accepted”  42,426.3 54.7x18
+    42,426.3 54.7x18 Accepted
+text “Read the gauge, Done, every ten minutes”  16,456.3 328x60
+    32,469 98.7x16.3 Read the gauge
+    296.7,468.3 31.3x18 Done
+    32,486.3 103x18 every ten minutes
+button “Ask the harbour office, Failed”  16,517 328x50
+    32,533.7 140x16.3 Ask the harbour office
+    268.7,533 34.3x18 Failed
+text “3 more not shown”  24,579 104.3x18
+    24,579 104.3x18 3 more not shown
+text “Monday”  47,621 51x16.3
+    47,621 51x16.3 Monday
+text “2 tides”  47,637.3 39x18
+    47,637.3 39x18 2 tides
+text “4.1 m”  297.3,629.3 32.7x18
+    297.3,629.3 32.7x18 4.1 m
+text “Tuesday”  47,677 54x16.3
+    47,677 54x16.3 Tuesday
+text “4.3 m”  297.3,676 32.7x18
+    297.3,676 32.7x18 4.3 m
+text “12 more not shown”  24,716 111.7x18
+    24,716 111.7x18 12 more not shown
+text “Tally”  45,749 29.7x16.3
+    45,749 29.7x16.3 Tally
+text “Harbour”  46,773 51.7x16.3
+    46,773 51.7x16.3 Harbour
+text “Tally”  69,797 29.7x16.3
+    69,797 29.7x16.3 Tally
+text “about the tide table”  20,820 112x18
+    20,820 112x18 about the tide table
+text “Reading the table”  20,850 100.7x18
+    20,850 100.7x18 Reading the table
+text “56”  20,890 22x25
+    20,890 22x25 56
+text “tides”  20,917 28.3x18
+    20,917 28.3x18 tides
+text “in four weeks”  20,937 77.7x18
+    20,937 77.7x18 in four weeks
+text “Unavailable”  16,1033 66.3x18
+    16,1033 66.3x18 Unavailable
+text “done, Read tides.csv twice”  20,1117 320x23
+text “Line 1 of a long text / Line 2 of a long text / Line 3 of a long text / Line 4 of a long text / Line 5 of a long text / Line 6 of a long text / Line 7 of a long text / Line 8 of a long text…”  20,1152 151x184
+    20,1152 151x184 in 8 lines Line 1 of a long text / Line 2 of a long text / Line 3 of a long text / Line 4 of a long text / Line 5 of a long text / Line 6 of a long text / Line 7 of a long text / Line 8 of a long text…
+button “Show all”  20,1362 53.3x20
+    20,1362 53.3x20 Show all
+text “handout.css”  20,1406 78.3x16.3
+    20,1406 78.3x16.3 handout.css
+text “+1”  106.3,1406.3 12x16
+    106.3,1406.3 12x16 +1
+text “−1”  123.3,1406.3 12x16
+    123.3,1406.3 12x16 −1
+text “print”  20,1422.3 26.3x18
+    20,1422.3 26.3x18 print
+text “Line 3, @page {”  16,1448.3 328x30
+text “Removed line 4, size: A4;”  16,1478.3 328x19
+text “New line 4, size: A5;”  16,1497.3 328x30
+text “poster.css”  20,1543.3 65.7x16.3
+    20,1543.3 65.7x16.3 poster.css
+text “print”  20,1559.7 26.3x18
+    20,1559.7 26.3x18 print
+text “Moved from print/a2.css”  20,1577.7 143x18
+    20,1577.7 143x18 Moved from print/a2.css
+text “40 more lines not shown”  24,1603.7 142x18
+    24,1603.7 142x18 40 more lines not shown
+text “Output · 124 lines · Exit 1”  24,1635.7 143.7x18
+    24,1635.7 143.7x18 Output · 124 lines · Exit 1
+text “first”  16,1667.7 328x30
+text “second”  16,1697.7 328x30
+text “120 lines · 4 KB omitted”  24,1739.7 137x18
+    24,1739.7 137x18 120 lines · 4 KB omitted
+text “last”  16,1771.7 328x41
+text “Error output”  24,1824.7 69x18
+    24,1824.7 69x18 Error output
+text “no such file”  16,1856.7 328x41
+button “Details”  16,1937.7 328x50
+    32,1952.3 50x21 Details
+button “Previous call”  16,5920 44x44
+text “12 of 14”  70,5933 220x18
+    70,5933 220x18 12 of 14
+button “Next call”  300,5920 44x44

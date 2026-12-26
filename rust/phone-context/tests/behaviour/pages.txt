@@ -1,0 +1,493 @@
+== mc-app-read-samples-v42/cache-why-views-missing.json
+view 47: None
+
+== mc-app-read-samples-v42/cache-why-views-too-many.json
+refused with invalid_params, and not asked again. The app never asks for more than 100.
+
+== mc-app-read-samples-v42/cache-why-views.json
+view 7: Some(Rebuilt { why: Other("some_future_cause"), in_an_emergency: false, fate: None, model: None, instructions_changed: false, tools_changed: false, dropped: None })
+view 6: Some(Rebuilt { why: OwnChanges, in_an_emergency: false, fate: None, model: None, instructions_changed: false, tools_changed: false, dropped: None })
+view 5: Some(Rebuilt { why: Refresh, in_an_emergency: false, fate: Some(NotDelivered), model: None, instructions_changed: false, tools_changed: false, dropped: None })
+view 4: Some(Rebuilt { why: HistoryChanged, in_an_emergency: false, fate: Some(Refused), model: None, instructions_changed: false, tools_changed: false, dropped: None })
+view 3: Some(Rebuilt { why: CacheLost, in_an_emergency: false, fate: None, model: None, instructions_changed: false, tools_changed: false, dropped: None })
+view 2: Some(Rebuilt { why: Asked, in_an_emergency: false, fate: None, model: None, instructions_changed: false, tools_changed: false, dropped: None })
+view 1: Some(Rebuilt { why: Full, in_an_emergency: false, fate: None, model: Some(OtherModel { before: None, after: Some("provider/model") }), instructions_changed: false, tools_changed: false, dropped: None })
+view 8: None
+
+== mc-app-read-samples-v42/cache-why.json
+view 1: None
+
+== mc-app-read-samples-v42/summarizer-idle-counts-unknown.json
+None
+
+== mc-app-read-samples-v42/summarizer-idle.json
+None
+
+== mc-app-read-samples-v42/summarizer-paused-no-timer.json
+Some(Summary { stands: Paused, message: None, progress: None, waiting: Some(30), run: None, began_at: None, next_try: None, ended_at: None })
+
+== mc-app-read-samples-v42/summarizer-paused.json
+Some(Summary { stands: PausedAfterFailure, message: None, progress: Some(Progress { done: 40, all: 70 }), waiting: None, run: None, began_at: Some(1799999960000), next_try: Some(1800000030000), ended_at: None })
+
+== mc-app-read-samples-v42/summarizer-running.json
+Some(Summary { stands: Running, message: None, progress: None, waiting: Some(30), run: None, began_at: None, next_try: None, ended_at: None })
+
+== mc-app-read-samples-v42/summarizer-waiting-account-stopped-wrapup.json
+Some(Summary { stands: WaitsForAccount, message: None, progress: Some(Progress { done: 40, all: 70 }), waiting: None, run: None, began_at: Some(1799999960000), next_try: Some(1800000060000), ended_at: None })
+
+== mc-app-read-samples-v42/summarizer-waiting-account.json
+Some(Summary { stands: WaitsForAccount, message: None, progress: None, waiting: Some(30), run: None, began_at: None, next_try: Some(1800000060000), ended_at: None })
+
+== mc-app-read-samples-v42/summarizer-waiting-capacity.json
+Some(Summary { stands: WaitsForModel, message: None, progress: None, waiting: Some(30), run: None, began_at: None, next_try: Some(1800000030000), ended_at: None })
+
+== mc-app-read-samples-v42/summarizer-waiting-person-after-retry-floor.json
+Some(Summary { stands: WaitsForSignIn, message: None, progress: None, waiting: Some(30), run: None, began_at: None, next_try: None, ended_at: None })
+
+== mc-app-read-samples-v42/summarizer-waiting-person-stopped-wrapup.json
+Some(Summary { stands: WaitsForSignIn, message: None, progress: Some(Progress { done: 40, all: 70 }), waiting: None, run: None, began_at: Some(1799999960000), next_try: None, ended_at: None })
+
+== mc-app-read-samples-v42/summarizer-waiting-person.json
+Some(Summary { stands: WaitsForSignIn, message: None, progress: None, waiting: Some(30), run: None, began_at: None, next_try: None, ended_at: None })
+
+== mc-app-read-samples-v42/summarizer-wrapup-finished.json
+Some(Summary { stands: Finished, message: None, progress: Some(Progress { done: 70, all: 70 }), waiting: None, run: None, began_at: Some(1799999920000), next_try: None, ended_at: Some(1799999990000) })
+
+== mc-app-read-samples-v42/summarizer-wrapup-paused-after-retry-time.json
+Some(Summary { stands: Paused, message: None, progress: Some(Progress { done: 40, all: 70 }), waiting: None, run: None, began_at: Some(1799999960000), next_try: None, ended_at: None })
+
+== mc-app-read-samples-v42/summarizer-wrapup-paused-after-retry-window.json
+Some(Summary { stands: Paused, message: None, progress: Some(Progress { done: 40, all: 70 }), waiting: None, run: None, began_at: Some(1799999960000), next_try: None, ended_at: None })
+
+== mc-app-read-samples-v42/summarizer-wrapup-recovered.json
+Some(Summary { stands: Paused, message: None, progress: Some(Progress { done: 0, all: 30 }), waiting: None, run: None, began_at: Some(1800000000000), next_try: None, ended_at: None })
+
+== mc-app-read-samples-v42/summarizer-wrapup-running.json
+Some(Summary { stands: Running, message: None, progress: Some(Progress { done: 40, all: 70 }), waiting: None, run: Some(3), began_at: Some(1799999960000), next_try: None, ended_at: None })
+
+== mc-app-read-samples-v42/summarizer-wrapup-stopped-summarizer-off.json
+Some(Summary { stands: Stopped, message: None, progress: Some(Progress { done: 40, all: 70 }), waiting: None, run: None, began_at: Some(1799999920000), next_try: None, ended_at: Some(1799999990000) })
+
+== mc-app-read-samples-v42/summarizer-wrapup-stopped.json
+Some(Summary { stands: StoppedByAChange, message: None, progress: Some(Progress { done: 40, all: 70 }), waiting: None, run: None, began_at: Some(1799999920000), next_try: None, ended_at: Some(1799999990000) })
+
+== mc-app-read-samples-v42/token-breakdown-long.json
+total Some(Tokens { count: 597917, is_estimate: false }), window Some(872000) None, used Some(Share { part: 0.6856846330275229, is_estimate: false }), past it false, measured at Some(1794677676708), estimates true
+SystemPrompt: Some(Tokens { count: 16539, is_estimate: false }), things None
+ToolDefinitions: Some(Tokens { count: 45409, is_estimate: true }), things None
+Memory: Some(Tokens { count: 12242, is_estimate: false }), things Some(97)
+ProjectDocs: Some(Tokens { count: 1641, is_estimate: false }), things None
+UserProfile: Some(Tokens { count: 3963, is_estimate: false }), things None
+Summaries: Some(Tokens { count: 57902, is_estimate: false }), things None
+RecentMessages: Some(Tokens { count: 27348, is_estimate: false }), things None
+ToolCalls: Some(Tokens { count: 201721, is_estimate: true }), things None
+Reasoning: Some(Tokens { count: 25030, is_estimate: false }), things None
+LastMessage: Some(Tokens { count: 0, is_estimate: false }), things None
+YourMessages: Some(Tokens { count: 0, is_estimate: false }), things None
+Notices: Some(Tokens { count: 191335, is_estimate: false }), things None
+RunnerNotes: Some(Tokens { count: 0, is_estimate: false }), things None
+left over: Some(Tokens { count: 14787, is_estimate: true })
+bar Some(SystemPrompt) 0.0190
+bar Some(ToolDefinitions) 0.0521
+bar Some(Memory) 0.0140
+bar Some(ProjectDocs) 0.0019
+bar Some(UserProfile) 0.0045
+bar Some(Summaries) 0.0664
+bar Some(RecentMessages) 0.0314
+bar Some(ToolCalls) 0.2313
+bar Some(Reasoning) 0.0287
+bar Some(Notices) 0.2194
+bar None 0.0170
+
+== mc-app-read-samples-v42/token-breakdown-not-sent.json
+total Some(Tokens { count: 14, is_estimate: true }), window Some(99000) None, used Some(Share { part: 0.0001414141414141414, is_estimate: true }), past it false, measured at None, estimates true
+SystemPrompt: None, things None
+ToolDefinitions: None, things None
+Memory: Some(Tokens { count: 0, is_estimate: false }), things None
+ProjectDocs: Some(Tokens { count: 0, is_estimate: false }), things None
+UserProfile: Some(Tokens { count: 0, is_estimate: false }), things None
+Summaries: Some(Tokens { count: 0, is_estimate: false }), things None
+RecentMessages: Some(Tokens { count: 6, is_estimate: false }), things None
+ToolCalls: Some(Tokens { count: 0, is_estimate: false }), things None
+Reasoning: Some(Tokens { count: 0, is_estimate: false }), things None
+LastMessage: Some(Tokens { count: 0, is_estimate: false }), things None
+YourMessages: Some(Tokens { count: 8, is_estimate: false }), things None
+Notices: Some(Tokens { count: 0, is_estimate: false }), things None
+left over: None
+bar Some(RecentMessages) 0.0001
+bar Some(YourMessages) 0.0001
+bar None 0.0000
+
+== mc-app-read-samples-v42/token-breakdown-stretches.json
+total Some(Tokens { count: 1138, is_estimate: true }), window Some(99000) None, used Some(Share { part: 0.011494949494949495, is_estimate: true }), past it false, measured at None, estimates true
+SystemPrompt: None, things None
+ToolDefinitions: None, things None
+Memory: Some(Tokens { count: 0, is_estimate: false }), things None
+ProjectDocs: Some(Tokens { count: 0, is_estimate: false }), things None
+UserProfile: Some(Tokens { count: 0, is_estimate: false }), things None
+Summaries: Some(Tokens { count: 538, is_estimate: false }), things None
+RecentMessages: Some(Tokens { count: 600, is_estimate: false }), things None
+ToolCalls: Some(Tokens { count: 0, is_estimate: false }), things None
+Reasoning: Some(Tokens { count: 0, is_estimate: false }), things None
+LastMessage: Some(Tokens { count: 0, is_estimate: false }), things None
+YourMessages: Some(Tokens { count: 0, is_estimate: false }), things None
+Notices: Some(Tokens { count: 0, is_estimate: false }), things None
+left over: None
+bar Some(Summaries) 0.0054
+bar Some(RecentMessages) 0.0061
+bar None 0.0000
+
+== mc-app-read-samples-v42/token-breakdown.json
+total Some(Tokens { count: 80, is_estimate: false }), window Some(99000) None, used Some(Share { part: 0.0008080808080808081, is_estimate: false }), past it false, measured at Some(30), estimates false
+SystemPrompt: Some(Tokens { count: 120, is_estimate: false }), things None
+ToolDefinitions: None, things None
+Memory: Some(Tokens { count: 0, is_estimate: false }), things None
+ProjectDocs: Some(Tokens { count: 12, is_estimate: false }), things None
+UserProfile: Some(Tokens { count: 0, is_estimate: false }), things None
+Summaries: Some(Tokens { count: 44, is_estimate: false }), things None
+RecentMessages: Some(Tokens { count: 3, is_estimate: false }), things None
+ToolCalls: Some(Tokens { count: 712, is_estimate: false }), things None
+Reasoning: Some(Tokens { count: 1001, is_estimate: false }), things None
+LastMessage: Some(Tokens { count: 0, is_estimate: false }), things None
+YourMessages: Some(Tokens { count: 3, is_estimate: false }), things None
+Notices: Some(Tokens { count: 9, is_estimate: false }), things None
+RunnerNotes: Some(Tokens { count: 11, is_estimate: false }), things None
+left over: None
+bar Some(SystemPrompt) 0.0012
+bar Some(ProjectDocs) 0.0001
+bar Some(Summaries) 0.0004
+bar Some(RecentMessages) 0.0000
+bar Some(ToolCalls) 0.0072
+bar Some(Reasoning) 0.0101
+bar Some(YourMessages) 0.0000
+bar Some(Notices) 0.0001
+bar Some(RunnerNotes) 0.0001
+bar None 0.0000
+
+== mc-app-read-samples-v42/watch-dreamer.json
+read: {"section":"summarizer","session":{"runner":"thalamus-harness","harness":"opencode2","session":"s"}}
+
+== mc-app-read-samples-v42/watch-memories.json
+read: {"section":"summarizer","session":{"runner":"thalamus-harness","harness":"opencode2","session":"s"}}
+
+== mc-app-read-samples-v42/watch-notes.json
+read: {"section":"summarizer","session":{"runner":"thalamus-harness","harness":"opencode2","session":"s"}}
+
+== mc-app-read-samples-v42/watch-owners.json
+nothing is read
+
+== mc-app-read-samples-v42/watch-summarizer-change.json
+read: {"section":"summarizer","session":{"runner":"thalamus-harness","harness":"opencode2","session":"s"}}
+
+== mc-app-read-samples-v42/watch-workspace-memories.json
+read: {"section":"summarizer","session":{"runner":"thalamus-harness","harness":"opencode2","session":"s"}}
+
+== mc-app-read-samples-v42/watch.json
+read: {"section":"summarizer","session":{"runner":"thalamus-harness","harness":"opencode2","session":"s"}}
+
+== mc-app-read-summarizer-cause-v1/changed.watch.update.json
+read: {"section":"summarizer","session":{"runner":"thalamus-harness","harness":"opencode2","session":"s"}}
+
+== mc-app-read-summarizer-cause-v1/cleared.session-data.reply.json
+None
+
+== mc-app-read-summarizer-cause-v1/paused.session-data.reply.json
+Some(Summary { stands: NoModel, message: Some("The pay-per-use key for \"example-provider\" could take this job, but it is used only when a model is named; this can be allowed in the AI Model Routing settings."), progress: Some(Progress { done: 0, all: 30 }), waiting: None, run: None, began_at: Some(1799999998000), next_try: Some(1800000060000), ended_at: None })
+
+== mc-app-read-summarizer-cause-v1/waiting.session-data.reply.json
+Some(Summary { stands: NoModel, message: Some("The pay-per-use key for \"example-provider\" could take this job, but it is used only when a model is named; this can be allowed in the AI Model Routing settings."), progress: None, waiting: Some(36), run: None, began_at: None, next_try: Some(1800001200000), ended_at: None })
+
+== mc-app-read-waiting-v1/cache-why-waits.json
+refused with store_unavailable and a reason, and not asked again
+
+== mc-app-read-waiting-v1/meta-waits.json
+the app doesn't ask for it
+
+== mc-app-read-waiting-v1/token-breakdown-waits.json
+StartsWithNextMessage, and not asked again
+
+== usage-cache-causes-v1.1/reply-cache-steps.json
+Current, older Nothing, undated 0, unreadable 0, whole down to None, Cache { read: Some(Share { part: 0.8571428571428571, is_estimate: false }), busts: 7, steps: 15 }
+[expired-evidence] at 4000000070000: FullBust, kept 0 · Read 0 · New 10, because Unexplained
+[cause-none] at 4000000060100: Stable, kept 1.8181818181818181 · Read 200 · New 10
+[baseline-6] at 4000000060000: Stable · Read 100 · New 10
+[cause-unexplained] at 4000000050100: FullBust, kept 0 · Read 0 · New 10, because Unexplained
+[baseline-5] at 4000000050000: Stable · Read 100 · New 10
+[cause-signed_floor_moved] at 4000000040100: FullBust, kept 0 · Read 0 · New 10, because SavedReasoning
+[baseline-4] at 4000000040000: Stable · Read 100 · New 10
+[cause-view_changed] at 4000000030100: FullBust, kept 0 · Read 0 · New 10, because HistoryRebuilt
+[baseline-3] at 4000000030000: Stable · Read 100 · New 10
+[cause-tools_or_system_changed] at 4000000020100: FullBust, kept 0 · Read 0 · New 10, because ToolsOrInstructions
+[baseline-2] at 4000000020000: Stable · Read 100 · New 10
+[cause-cache_expired] at 4000000012000: FullBust, kept 0 · Read 0 · New 10, because Expired
+[baseline-1] at 4000000010000: Stable · Read 100 · New 10
+[cause-account_or_model_changed] at 4000000000100: FullBust, kept 0 · Read 0 · New 10, because AccountOrModel
+[baseline-0] at 4000000000000: ColdStart · Read 100 · New 10
+
+== usage-cache-causes-v1.1/reply-feed-read.json
+Current, older Nothing, undated 0, unreadable 0, whole down to None, Cache { read: Some(Share { part: 0.8571428571428571, is_estimate: false }), busts: 7, steps: 15 }
+[expired-evidence] at 4000000070000: FullBust, kept 0 · Read 0 · New 10, because Unexplained
+[cause-none] at 4000000060100: Stable, kept 1.8181818181818181 · Read 200 · New 10
+[baseline-6] at 4000000060000: Stable · Read 100 · New 10
+[cause-unexplained] at 4000000050100: FullBust, kept 0 · Read 0 · New 10, because Unexplained
+[baseline-5] at 4000000050000: Stable · Read 100 · New 10
+[cause-signed_floor_moved] at 4000000040100: FullBust, kept 0 · Read 0 · New 10, because SavedReasoning
+[baseline-4] at 4000000040000: Stable · Read 100 · New 10
+[cause-view_changed] at 4000000030100: FullBust, kept 0 · Read 0 · New 10, because HistoryRebuilt
+[baseline-3] at 4000000030000: Stable · Read 100 · New 10
+[cause-tools_or_system_changed] at 4000000020100: FullBust, kept 0 · Read 0 · New 10, because ToolsOrInstructions
+[baseline-2] at 4000000020000: Stable · Read 100 · New 10
+[cause-cache_expired] at 4000000012000: FullBust, kept 0 · Read 0 · New 10, because Expired
+[baseline-1] at 4000000010000: Stable · Read 100 · New 10
+[cause-account_or_model_changed] at 4000000000100: FullBust, kept 0 · Read 0 · New 10, because AccountOrModel
+[baseline-0] at 4000000000000: ColdStart · Read 100 · New 10
+
+== usage-cache-steps-antigravity-v1/notice-steps-subscribe.json
+the feed is read after "c1"
+
+== usage-cache-steps-antigravity-v1/reply-cache-steps.json
+Current, older Nothing, undated 0, unreadable 0, whole down to None, Cache { read: Some(Share { part: 0.5906432748538012, is_estimate: false }), busts: 1, steps: 3 }
+[ag-attempt-3] at 4000000120000: Bust, kept 0.25 · Read 10500 · New 33000 · Out 420, because Unexplained
+[ag-attempt-2] at 4000000060000: Unknown
+[ag-attempt-1] at 4000000000000: ColdStart · Read 40000 · New 2000 · Out 420
+
+== usage-cache-steps-antigravity-v1/reply-steps-read.json
+Current, older Nothing, undated 0, unreadable 0, whole down to None, Cache { read: Some(Share { part: 0.5906432748538012, is_estimate: false }), busts: 1, steps: 3 }
+[ag-attempt-3] at 4000000120000: Bust, kept 0.25 · Read 10500 · New 33000 · Out 420, because Unexplained
+[ag-attempt-2] at 4000000060000: Unknown
+[ag-attempt-1] at 4000000000000: ColdStart · Read 40000 · New 2000 · Out 420
+
+== usage-cache-steps-estimated-v1/reply-estimated.json
+Current, older Nothing, undated 0, unreadable 0, whole down to None, Cache { read: None, busts: 0, steps: 1 }
+[msg_example_after_reply] at 1000: Unknown · New ≈7 · Out ≈3, estimated from the answer, estimated from the request
+
+== usage-cache-steps-estimated-v1/reply-reported.json
+Current, older Nothing, undated 0, unreadable 0, whole down to None, Cache { read: None, busts: 0, steps: 1 }
+[msg_example_after_reply] at 1000: Unknown · New 3 · Out 2
+
+== usage-cache-steps-history-v1/rejected/reply-both-cursors.json
+a page is refused with invalid_request, older Exist, and once more:
+Current, older NotShown, undated 1, unreadable 0, whole down to None, Cache { read: Some(Share { part: 0.9591836734693877, is_estimate: false }), busts: 1, steps: 2 }
+[omp-3] at 1788220802000: Bust, kept 0.5 · Read 4800 · New 300 · Out 120
+[omp-2] at 1788220801000: Stable, kept 1 · Read 9300 · New 300 · Out 120
+
+== usage-cache-steps-history-v1/rejected/reply-cursor-of-an-undated-step.json
+a page is refused with invalid_request, older Exist, and once more:
+Current, older NotShown, undated 1, unreadable 0, whole down to None, Cache { read: Some(Share { part: 0.9591836734693877, is_estimate: false }), busts: 1, steps: 2 }
+[omp-3] at 1788220802000: Bust, kept 0.5 · Read 4800 · New 300 · Out 120
+[omp-2] at 1788220801000: Stable, kept 1 · Read 9300 · New 300 · Out 120
+
+== usage-cache-steps-history-v1/rejected/reply-cursor-of-another-chat.json
+a page is refused with invalid_request, older Exist, and once more:
+Current, older NotShown, undated 1, unreadable 0, whole down to None, Cache { read: Some(Share { part: 0.9591836734693877, is_estimate: false }), busts: 1, steps: 2 }
+[omp-3] at 1788220802000: Bust, kept 0.5 · Read 4800 · New 300 · Out 120
+[omp-2] at 1788220801000: Stable, kept 1 · Read 9300 · New 300 · Out 120
+
+== usage-cache-steps-history-v1/rejected/reply-unknown-cursor.json
+a page is refused with invalid_request, older Exist, and once more:
+Current, older NotShown, undated 1, unreadable 0, whole down to None, Cache { read: Some(Share { part: 0.9591836734693877, is_estimate: false }), busts: 1, steps: 2 }
+[omp-3] at 1788220802000: Bust, kept 0.5 · Read 4800 · New 300 · Out 120
+[omp-2] at 1788220801000: Stable, kept 1 · Read 9300 · New 300 · Out 120
+
+== usage-cache-steps-history-v1/reply-model-runner-1-newest.json
+Current, older Exist, undated 0, unreadable 0, whole down to None, Cache { read: Some(Share { part: 0.49160671462829736, is_estimate: false }), busts: 1, steps: 2 }
+[att-6] at 4000000007000: FullBust, kept 0 · Read 0 · New 42000 · Out 210, because AccountOrModel
+[att-5] at 4000000006000: Stable, kept 0.9808612440191388 · Read 41000 · New 400 · Out 12
+
+== usage-cache-steps-history-v1/reply-model-runner-2-middle.json
+Current, older Exist, undated 0, unreadable 0, whole down to None, Cache { read: Some(Share { part: 0.6589456869009584, is_estimate: false }), busts: 1, steps: 4 }
+[att-6] at 4000000007000: FullBust, kept 0 · Read 0 · New 42000 · Out 210, because AccountOrModel
+[att-5] at 4000000006000: Stable, kept 0.9808612440191388 · Read 41000 · New 400 · Out 12
+[att-4] at 4000000005000: Stable, kept 1 · Read 41500 · New 300 · Out ≈40, estimated from the answer
+[att-3] at 4000000003000: Unknown
+
+== usage-cache-steps-history-v1/reply-model-runner-3-oldest.json
+Current, older Nothing, undated 0, unreadable 0, whole down to None, Cache { read: Some(Share { part: 0.5855640535372849, is_estimate: false }), busts: 1, steps: 6 }
+[att-6] at 4000000007000: FullBust, kept 0 · Read 0 · New 42000 · Out 210, because AccountOrModel
+[att-5] at 4000000006000: Stable, kept 0.9808612440191388 · Read 41000 · New 400 · Out 12
+[att-4] at 4000000005000: Stable, kept 1 · Read 41500 · New 300 · Out ≈40, estimated from the answer
+[att-3] at 4000000003000: Unknown
+[att-2] at 4000000002000: Stable · Read 40000 · Wrote 1500 · New 500 · Out 80
+[att-1] at 4000000001000: ColdStart · Read 0 · Wrote 40000 · New 2000 · Out 300
+
+== usage-cache-steps-history-v1/reply-omp-1-newest.json
+Current, older Exist, undated 1, unreadable 0, whole down to None, Cache { read: Some(Share { part: 0.9591836734693877, is_estimate: false }), busts: 1, steps: 2 }
+[omp-3] at 1788220802000: Bust, kept 0.5 · Read 4800 · New 300 · Out 120
+[omp-2] at 1788220801000: Stable, kept 1 · Read 9300 · New 300 · Out 120
+
+== usage-cache-steps-history-v1/reply-omp-2-oldest.json
+Current, older Nothing, undated 1, unreadable 0, whole down to None, Cache { read: Some(Share { part: 0.9625, is_estimate: false }), busts: 1, steps: 3 }
+[omp-3] at 1788220802000: Bust, kept 0.5 · Read 4800 · New 300 · Out 120
+[omp-2] at 1788220801000: Stable, kept 1 · Read 9300 · New 300 · Out 120
+[omp-1] at 1788220801000: ColdStart · Read 9000 · New 300 · Out 120
+
+== usage-cache-steps-history-v1/request-before-cursor.json
+the app asks the same for a page, for 500 steps
+
+== usage-cache-steps-v1/rejected/reply-unknown-harness.json
+the older steps are refused with unknown_harness
+Current, older Unknown, undated 0, unreadable 0, whole down to None, Cache { read: None, busts: 0, steps: 0 }
+
+== usage-cache-steps-v1/rejected/reply-unknown-member.json
+the older steps are refused with malformed
+Current, older Unknown, undated 0, unreadable 0, whole down to None, Cache { read: None, busts: 0, steps: 0 }
+
+== usage-cache-steps-v1/rejected/reply-zero-limit.json
+the older steps are refused with invalid_request
+Current, older Unknown, undated 0, unreadable 0, whole down to None, Cache { read: None, busts: 0, steps: 0 }
+
+== usage-cache-steps-v1/reply-context-window.json
+Current, older Nothing, undated 0, unreadable 0, whole down to None, Cache { read: Some(Share { part: 0.4, is_estimate: false }), busts: 0, steps: 2 }
+[token-count-2] at 1788220808000: Warning, kept 0.8571428571428571 · Read 300 · New 50 · Out 120
+[token-count-1] at 1788220807000: ColdStart · Read 0 · New 400 · Out 120
+
+== usage-cache-steps-v1/reply-earlier-steps.json
+Current, older Exist, undated 0, unreadable 0, whole down to None, Cache { read: Some(Share { part: 0.42402826855123676, is_estimate: false }), busts: 1, steps: 1 }
+[stream-2] at 1788220803000: Bust, kept 0.3761755485893417 · Read 12000 · Wrote 16000 · New 300 · Out 1400
+
+== usage-cache-steps-v1/reply-row-every-member.json
+Current, older Nothing, undated 0, unreadable 0, whole down to None, Cache { read: Some(Share { part: 0.950418200066912, is_estimate: false }), busts: 1, steps: 3 }
+[every-2] at 1788220806000: FullBust, kept 0 · Read 0 · Wrote 0 · New 1204 · Out 52, prompt got smaller
+[every-1] at 1788220805000: Stable, kept 0.9701441552230649 · Read 28400 · Wrote 0 · New 902 · Out 26
+[every-0] at 1788220804000: ColdStart · Read 28416 · Wrote 0 · New 858 · Out 98
+
+== usage-cache-steps-v1/reply-row-required-only.json
+Current, older Nothing, undated 1, unreadable 0, whole down to None, Cache { read: None, busts: 0, steps: 1 }
+[required-step-1] at 1788220801000: Unknown
+
+== usage-cache-steps-v1/reply-streaming.json
+Current, older Nothing, undated 0, unreadable 0, whole down to None, Cache { read: Some(Share { part: 0.36328125, is_estimate: false }), busts: 1, steps: 3 }
+[stream-2] at 1788220803000: Bust, kept 0.3761755485893417 · Read 12000 · Wrote 16000 · New 300 · Out 1400
+[stream-1] at 1788220802000: Stable · Read 15900 · Wrote 16000 · New 300 · Out 1700
+[stream-0] at 1788220801000: ColdStart · Read 0 · Wrote 16000 · New 300 · Out 800
+
+== usage-cache-steps-v1/reply-undated-steps.json
+Current, older Nothing, undated 2, unreadable 0, whole down to None, Cache { read: Some(Share { part: 0.96, is_estimate: false }), busts: 0, steps: 1 }
+[entry-undated-1] at 1788220801000: ColdStart · Read 960 · New 40 · Out 120
+
+== usage-cache-steps-v1/request-after-cursor.json
+the app never asks like that: {"method":"usage.cache.steps","params":{"after_cursor":1,"harness":"omp","limit":2,"session":"ses_ck_phone_stream"}}
+
+== usage-steps-0.2.1/read/reply-last-page.json
+Current, older Nothing, undated 0, unreadable 0, whole down to None, Cache { read: Some(Share { part: 0.9331259720062208, is_estimate: false }), busts: 0, steps: 1 }
+[run_ex_8#step_ex_3#1] at 1792880031000: Warning, kept 0.8571428571428571 · Read 60000 · Wrote 1800 · New 2500 · Out 420, prompt got smaller
+
+== usage-steps-0.2.1/read/reply-session-empty.json
+Current, older Nothing, undated 0, unreadable 0, whole down to None, Cache { read: None, busts: 0, steps: 0 }
+
+== usage-steps-0.2.1/read/request-after.json
+the app asks the same for the next page, for one chat
+
+== usage-steps-0.2.1/read/request-from-oldest.json
+the app never asks like that: {}
+
+== usage-steps-0.2.1/read/request-session.json
+the app asks the same for the first page
+
+== usage-steps-0.2.1/read/row-every-member.json
+Current, older Nothing, undated 0, unreadable 0, whole down to None, Cache { read: Some(Share { part: 0.9331259720062208, is_estimate: false }), busts: 0, steps: 1 }
+[run_ex_8#step_ex_3#1] at 1792880031000: Warning, kept 0.8571428571428571 · Read 60000 · Wrote 1800 · New 2500 · Out 420, prompt got smaller
+
+== usage-steps-0.2.1/read/row-required-only.json
+Current, older Nothing, undated 0, unreadable 0, whole down to None, Cache { read: None, busts: 0, steps: 1 }
+[run_ex_9#step_ex_1#1] at 1792880033000: Unknown
+
+== usage-steps-0.2.1/rejected/read-request-harness-alone.json
+the app never asks like that: {"harness":"opencode"}
+
+== usage-steps-0.2.1/rejected/subscribe-request-session-alone.json
+the app never asks like that: {"session":"ses_demo01"}
+
+== usage-steps-0.2.1/subscribe/request-session.json
+the app asks the same for the watch
+
+== usage-steps-0.2.1/subscribe/request.json
+the app never asks like that: {}
+
+== usage-steps-0.2.1/tolerant/read-request-null-members.json
+the app never asks like that: {"after":null,"limit":null}
+
+== usage-steps-cache-chain-v2/reply-feed-read-files.json
+Current, older Nothing, undated 0, unreadable 0, whole down to None, Cache { read: Some(Share { part: 0.9090909090909091, is_estimate: false }), busts: 0, steps: 3 }
+[file-only] at 4000000000200: Warning, kept 0.9090909090909091 · Read 100 · New 10 · Out 3, because Unexplained
+[file-then-runner] at 4000000000100: Warning, kept 0.9090909090909091 · Read 100 · New 10 · Out 3, because Unexplained
+[runner-then-file] at 4000000000000: ColdStart · Read 100 · New 10 · Out 3
+
+== usage-steps-cache-chain-v2/reply-feed-read-runner.json
+Current, older Nothing, undated 0, unreadable 0, whole down to None, Cache { read: None, busts: 0, steps: 1 }
+[runner-then-file] at 3999999999990: Unknown
+
+== usage-steps-estimated-v1/notice-feed-subscribe.json
+the feed is read after "c1"
+
+== usage-steps-estimated-v1/reply-feed-read.json
+Current, older Nothing, undated 0, unreadable 0, whole down to None, Cache { read: None, busts: 0, steps: 3 }
+[crashed] at 4000000000200: Unknown · New ≈64, estimated from the request
+[estimated] at 4000000000100: Unknown · New 84 · Out ≈12, estimated from the answer
+[reported] at 4000000000000: Unknown · New 84 · Out 12
+
+== usage-steps-service-tier-v1/01-announced-feed.json
+Current, older Nothing, undated 0, unreadable 0, whole down to None, Cache { read: None, busts: 0, steps: 6 }
+[att_unrecorded] at 4000000000005: Unknown
+[att_flex] at 4000000000004: Unknown
+[att_other_served] at 4000000000003: Unknown
+[att_handed_on] at 4000000000002: Unknown
+[att_fallback] at 4000000000001: Unknown
+[att_retry_2] at 4000000000000: Unknown
+
+== usage-steps-service-tier-v1/02-recorded-feed.json
+Current, older Nothing, undated 0, unreadable 0, whole down to None, Cache { read: None, busts: 0, steps: 4 }
+[att_flex] at 4000000000004: Unknown
+[att_other_served] at 4000000000003: Unknown
+[att_handed_on] at 4000000000002: Unknown
+[att_fallback] at 4000000000001: Unknown
+
+== usage-steps-service-tier-v1/03-file-feed.json
+Current, older Nothing, undated 0, unreadable 0, whole down to None, Cache { read: Some(Share { part: 0.24390243902439024, is_estimate: false }), busts: 0, steps: 4 }
+[pi:response:old] at 4000000000004: Stable · Read 100 · New 10 · Out 3
+[pi:response:unlisted] at 4000000000003: Stable · Read 0 · Wrote 0 · New 100 · Out 10
+[pi:response:standard] at 4000000000002: Stable · Read 0 · Wrote 0 · New 100 · Out 10
+[pi:response:flex] at 4000000000001: ColdStart · Read 0 · Wrote 0 · New 100 · Out 10
+
+== usage-steps-service-tier-v1/04-file-cache.json
+Current, older Nothing, undated 0, unreadable 0, whole down to None, Cache { read: Some(Share { part: 0.24390243902439024, is_estimate: false }), busts: 0, steps: 4 }
+[pi:response:old] at 4000000000004: Stable · Read 100 · New 10 · Out 3
+[pi:response:unlisted] at 4000000000003: Stable · Read 0 · Wrote 0 · New 100 · Out 10
+[pi:response:standard] at 4000000000002: Stable · Read 0 · Wrote 0 · New 100 · Out 10
+[pi:response:flex] at 4000000000001: ColdStart · Read 0 · Wrote 0 · New 100 · Out 10
+
+== usage-steps-turn-v1/01-runner-feed.json
+Current, older Nothing, undated 0, unreadable 0, whole down to None, Cache { read: None, busts: 0, steps: 1 }
+[first] at 4000000000000: Unknown
+
+== usage-steps-turn-v1/02-runner-cache.json
+Current, older Nothing, undated 0, unreadable 0, whole down to None, Cache { read: None, busts: 0, steps: 0 }
+
+== usage-steps-turn-v1/03-file-feed.json
+Current, older Nothing, undated 0, unreadable 0, whole down to None, Cache { read: Some(Share { part: 0.9090909090909091, is_estimate: false }), busts: 0, steps: 5 }
+[local] at 4000000000004: Warning, kept 0.9090909090909091 · Read 100 · New 10 · Out 3, because Unexplained
+[late] at 4000000000003: Warning, kept 0.9090909090909091 · Read 100 · New 10 · Out 3, because Unexplained
+[third] at 4000000000002: Warning, kept 0.9090909090909091 · Read 100 · New 10 · Out 3, because Unexplained
+[second] at 4000000000001: Warning, kept 0.9090909090909091 · Read 100 · New 10 · Out 3, because Unexplained
+[first] at 4000000000000: ColdStart · Read 100 · New 10 · Out 3
+
+== usage-steps-turn-v1/04-file-cache.json
+Current, older Nothing, undated 0, unreadable 0, whole down to None, Cache { read: Some(Share { part: 0.9090909090909091, is_estimate: false }), busts: 0, steps: 5 }
+[local] at 4000000000004: Warning, kept 0.9090909090909091 · Read 100 · New 10 · Out 3, because Unexplained
+[late] at 4000000000003: Warning, kept 0.9090909090909091 · Read 100 · New 10 · Out 3, because Unexplained
+[third] at 4000000000002: Warning, kept 0.9090909090909091 · Read 100 · New 10 · Out 3, because Unexplained
+[second] at 4000000000001: Warning, kept 0.9090909090909091 · Read 100 · New 10 · Out 3, because Unexplained
+[first] at 4000000000000: ColdStart · Read 100 · New 10 · Out 3
+
+== usage-steps-turn-v1/05-late-link-feed.json
+Current, older Nothing, undated 0, unreadable 0, whole down to None, Cache { read: Some(Share { part: 0.9090909090909091, is_estimate: false }), busts: 0, steps: 1 }
+[late] at 4000000000003: Warning, kept 0.9090909090909091 · Read 100 · New 10 · Out 3, because Unexplained
+
+== usage-steps-turn-v1/06-late-link-cache.json
+Current, older Nothing, undated 0, unreadable 0, whole down to None, Cache { read: Some(Share { part: 0.9090909090909091, is_estimate: false }), busts: 0, steps: 5 }
+[local] at 4000000000004: Warning, kept 0.9090909090909091 · Read 100 · New 10 · Out 3, because Unexplained
+[late] at 4000000000003: Warning, kept 0.9090909090909091 · Read 100 · New 10 · Out 3, because Unexplained
+[third] at 4000000000002: Warning, kept 0.9090909090909091 · Read 100 · New 10 · Out 3, because Unexplained
+[second] at 4000000000001: Warning, kept 0.9090909090909091 · Read 100 · New 10 · Out 3, because Unexplained
+[first] at 4000000000000: ColdStart · Read 100 · New 10 · Out 3
+

@@ -1,0 +1,25 @@
+sheet “Add a secret”  0,64 320x576
+button “Cancel”  16,103.3 61x21
+    22,103.3 49x21 Cancel
+button “Save”  235,92 69x44
+    253,104 33x20 Save
+heading “Add a secret”  22,146 107.3x25
+    22,146 107.3x25 Add a secret
+one of several “API key”, chosen  16,192 72x34
+    29,199.3 46x19.3 API key
+one of several “Site login”, not chosen  95,192 84.7x34
+    108,199.3 58.7x19.3 Site login
+one of several “Password for sudo”, not chosen  16,240 142.3x34
+    29,247.3 116.3x19.3 Password for sudo
+field “Name, Fonsos ask for it by this name., printer-api”  16,281 288x95
+    16,281 113.3x21 printer-api
+    22,281 34.7x18 Name
+    22,358 177x18 Fonsos ask for it by this name.
+field “Where it’s used, api.harbour-print.example”  16,411 288x48
+    16,411 182.3x21 api.harbour-print.example
+field “Path prefix (optional), such as /v1, /v1”  16,459.7 288x48
+    16,459.7 113.3x21 /v1
+button “Add another host”  22,533.7 109x20
+    22,533.7 109x20 Add another host
+heading “Where the key goes”  22,567.7 115x14.3
+    22,567.7 115x18 Where the key goes

@@ -1,0 +1,19 @@
+sheet “Pair with 2 more computers?”  0,170 360x650
+heading “Pair with 2 more computers?”  22,196 245.7x25
+    22,196 245.7x25 Pair with 2 more computers?
+text “studio confirmed these computers on its own screen.”  22,228 316x44
+    22,228 316x44 in 2 lines studio confirmed these computers on its own screen.
+text “studio offered “attic” (key 1a2b3c4d), but your account’s list doesn’t show that key, so it was left out.”  30,300 300x60
+    30,300 300x60 in 3 lines studio offered “attic” (key 1a2b3c4d), but your account’s list doesn’t show that key, so it was left out.
+text “studio offered a computer (key 9f8e7d6c), but your account’s list doesn’t show that key, so it was left out.”  30,396 300x60
+    30,396 300x60 in 3 lines studio offered a computer (key 9f8e7d6c), but your account’s list doesn’t show that key, so it was left out.
+text “home-pc”  16,480 328x50
+    32,494.7 64.3x21 home-pc
+text “workshop”  16,530 328x50
+    32,544.7 70.7x21 workshop
+text “Each computer gives this phone its standard phone access. Its vault actions wait for confirmation on each computer.”  24,592 312x54
+    24,592 312x54 in 3 lines Each computer gives this phone its standard phone access. Its vault actions wait for confirmation on each computer.
+button “Pair with 2 computers”  16,662 328x52
+    100.7,677.7 158.7x21 Pair with 2 computers
+button “Not now”  16,724 328x52
+    150.3,739.7 59.3x21 Not now

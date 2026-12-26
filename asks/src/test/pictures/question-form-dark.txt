@@ -1,0 +1,33 @@
+heading “Juniper asks, home-pc”  16,40.7 282x39
+    64,40.7 93x21 Juniper asks
+    83,61.7 50.3x18 home-pc
+button “Close”  300,38 44x44
+text “The first page of the handout”  30,104 300x29
+text “12m”  307,138 23x18
+    307,138 23x18 12m
+heading “Context, CONTEXT”  22,196 65.3x18
+    22,196 65.3x18 CONTEXT
+text “The page has room for one picture. Most visitors look only at this page.”  32,236 296x40
+heading “If you don’t answer, IF YOU DON’T ANSWER”  22,318 159.7x18
+    22,318 159.7x18 IF YOU DON’T ANSWER
+text “The Fonso goes ahead with the recommended answers.”  32,358 296x40
+    32,358 296x40 in 2 lines The Fonso goes ahead with the recommended answers.
+text “Silence deadline passed — may auto-proceed at any moment.”  32,403 296x36
+    32,403 296x36 in 2 lines Silence deadline passed — may auto-proceed at any moment.
+button “Your earlier answers”  16,465 328x50
+    32,479.7 149x21 Your earlier answers
+heading “Your answers, YOUR ANSWERS”  22,543 111.3x18
+    22,543 111.3x18 YOUR ANSWERS
+text “Which paper?”  22,573 98x21
+    22,573 98x21 Which paper?
+text “For the first page”  22,594 105.3x20
+    22,594 105.3x20 For the first page
+one of several “Matte, Easy to read in the sun.”, chosen  16,622 328x63
+    64,634 42x21 Matte
+    64,655 134.3x18 Easy to read in the sun.
+one of several “Glossy”, not chosen  16,685 328x50
+    64,699.7 49x21 Glossy
+one of several “Write my own”, not chosen  16,735 328x50
+    64,749.7 98x21 Write my own
+text “Which languages?”  22,801 131.3x19
+    22,801 131.3x21 Which languages?

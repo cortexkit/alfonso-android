@@ -1,0 +1,8 @@
+heading “Pairing stopped”  22,68 170.3x30
+    22,68 170.3x30 Pairing stopped
+text “A computer named home-pc is already paired with this phone. This code has a different key, so it’s another computer. Pair it only if you have two computers with that name.”  22,112 316x115
+    22,112 316x115 in 5 lines A computer named home-pc is already paired with this phone. This code has a different key, so it’s another computer. Pair it only if you have two computers with that name.
+button “Pair it too”  16,666 328x52
+    145,681.7 70.3x21 Pair it too
+button “Not now”  16,728 328x52
+    150.3,743.7 59.3x21 Not now

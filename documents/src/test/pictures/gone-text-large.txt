@@ -1,0 +1,13 @@
+heading “handout.md, home-pc · 637 bytes”  50,38 153.7x48.3
+    50,38 112x24.3 handout.md
+    50,62.3 153.7x24 home-pc · 637 bytes
+button “Share”  252,40.3 44x44
+button “Close”  302,40.3 44x44
+text “The file isn’t there anymore. This is the copy on this phone.”  30,116.3 300x112
+    30,116.3 300x112 in 3 lines The file isn’t there anymore. This is the copy on this phone.
+heading “Harbour Walk”  30,252.3 310x40
+text “A gentle loop round the old harbour, with boats and sea air.”  30,300.3 310x121
+heading “Two ways round”  30,433.3 310x40
+text “bullet, The lower quay path runs beside the water. / bullet, The upper path follows the cliff garden above the harbour.”  30,481.3 310x246
+heading “Ramp and rail”  30,739.3 310x40
+text “A ramp of 8 m with a rail leads down to the landing stage, wide enough for prams and wheelchairs. The rail is on the harbour side.”  30,787.3 310x32.7

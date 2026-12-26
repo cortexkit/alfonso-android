@@ -1,0 +1,4 @@
+heading “Pairing with home-pc”  22,68 230.3x30
+    22,68 230.3x30 Pairing with home-pc
+text “Connecting to home-pc…”, is said when it changes  22,228 316x67
+    67.3,268 225.3x27 Connecting to home-pc…

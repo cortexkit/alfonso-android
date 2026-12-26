@@ -1,0 +1,18 @@
+button “All”  134,200 202x48
+    146,213.7 18.7x21 All
+button “Running”  134,248 202x48
+    146,261.7 59x21 Running
+button “Paused”  134,296 202x48
+    146,309.7 54x21 Paused
+button “Failed”, chosen  134,344 202x48
+    146,357.7 43.7x21 Failed
+button “Every Fonso”, chosen  134,404.7 202x48
+    146,418.3 87.7x21 Every Fonso
+button “Harbour”  134,452.7 202x48
+    181,466.3 58.3x21 Harbour
+button “Juniper”  134,500.7 202x48
+    181,514.3 54.3x21 Juniper
+button “Moss”  134,548.7 202x48
+    181,562.3 39.7x21 Moss
+button “Tally”  134,596.7 202x48
+    181,610.3 33x21 Tally

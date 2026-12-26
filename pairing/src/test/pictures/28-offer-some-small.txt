@@ -1,0 +1,11 @@
+sheet “Paired with 1 of 2 computers”  0,308 320x332
+heading “Paired with 1 of 2 computers”  22,334 246x25
+    22,334 246x25 Paired with 1 of 2 computers
+text “home-pc”, Paired, is said when it changes  16,375 288x52
+    32,390.7 64.3x21 home-pc
+text “workshop, studio couldn’t reach workshop., Not paired”  16,427 288x81
+    32,439 70.7x21 workshop
+    32,460 179x36 in 2 lines studio couldn’t reach workshop.
+    223,458 65x19 Not paired
+button “Done”  16,520 288x52
+    141.7,535.7 37x21 Done

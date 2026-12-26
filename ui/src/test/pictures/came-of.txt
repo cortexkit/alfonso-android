@@ -1,0 +1,7 @@
+sheet “Send to”  0,477 360x343
+button “Done”  277.7,509 70.3x44
+    295.7,521 34.3x20 Done
+text “Couldn’t send to Juniper, Juniper isn’t running anymore., It’s in the chat.”, is said when it changes  30,577 300x161
+    76.7,653 206.7x25 Couldn’t send to Juniper
+    80,684 200.3x22 Juniper isn’t running anymore.
+    138.3,720 83.7x18 It’s in the chat.

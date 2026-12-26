@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Class names are written out: a leading dot would stand for the package of the test app, which ends in ".test". -->
+    <application
+        android:name="io.cortexkit.alfonso.push.SmallApp"
+        android:label="Alert tests">
+        <!-- Exported, because the tests open it through the shell, with things in the intent that another app could have put there. -->
+        <activity
+            android:name="io.cortexkit.alfonso.push.StartPage"
+            android:exported="true"
+            android:launchMode="singleTask" />
+    </application>
+</manifest>

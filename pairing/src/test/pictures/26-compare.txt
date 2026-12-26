@@ -1,0 +1,12 @@
+heading “Compare the codes”  22,68 210x30
+    22,68 210x30 Compare the codes
+text “home-pc · confirmed on studio”  24,112 176.3x18
+    24,112 176.3x18 home-pc · confirmed on studio
+text “0 1 2, 3 4 5”  32,158 296x34
+    32,158 296x34 012 345
+text “Check that studio shows the same code, and confirm it there.”  22,218 316x46
+    22,218 316x46 in 2 lines Check that studio shows the same code, and confirm it there.
+button “The codes match”  16,666 328x52
+    118,681.7 124.3x21 The codes match
+button “The codes don’t match”  16,728 328x52
+    98.3,743.7 163.7x21 The codes don’t match

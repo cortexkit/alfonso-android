@@ -1,0 +1,7 @@
+heading “empty.txt, home-pc · 0 bytes”  50,43.3 102.3x37.7
+    50,43.3 71.7x19.7 empty.txt
+    50,63 102.3x18 home-pc · 0 bytes
+button “Share”  252,40 44x44
+button “Close”  302,40 44x44
+heading “This file is empty.”  97.7,487.7 165x28.7
+    97.7,487.7 165x28.7 This file is empty.

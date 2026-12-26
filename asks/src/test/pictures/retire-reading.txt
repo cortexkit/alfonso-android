@@ -1,0 +1,34 @@
+heading “Juniper, studio”  16,40.7 282x39
+    64,40.7 55x21 Juniper
+    83,61.7 36x18 studio
+button “Close”  300,38 44x44
+text “Juniper proposes retiring Harbour-signs”  30,104 300x50
+    30,104 300x50 in 2 lines Juniper proposes retiring Harbour-signs
+text “Fonso, Harbour-signs”  32,192 104.3x39
+    32,192 36x18 Fonso
+    32,210 104.3x21 Harbour-signs
+text “Juniper’s reason”  32,271 95.3x18
+    32,271 95.3x18 Juniper’s reason
+text “All signs are up, and the printer has no more questions.”  32,289 296x46
+heading “Attachments, ATTACHMENTS”  22,377 102.7x18
+    22,377 102.7x18 ATTACHMENTS
+button “persona-sign-writer.md, File”  16,403 328x63
+    66,415 170.3x21 persona-sign-writer.md
+    66,436 20.3x18 File
+button “Hold to retire Harbour-signs”, can't be pressed  16,478 328x52
+    78.7,493.7 203x21 Hold to retire Harbour-signs
+text “Checking…”  24,536 62x18
+    24,536 62x18 Checking…
+button “Decline…”  16,568 328x52
+    147.3,583.7 65.7x21 Decline…
+heading “Ask Juniper a question, ASK JUNIPER A QUESTION”  22,646 182.7x18
+    22,646 182.7x18 ASK JUNIPER A QUESTION
+field “Ask Juniper a question, Ask for clarification, ”  16,672 328x48
+    16,672 113.3x21 
+    32,685 138.3x23 Ask for clarification
+text “This asks for more information without sending an answer or closing the question.”  32,720 296x36
+    32,720 296x36 in 2 lines This asks for more information without sending an answer or closing the question.
+button “Send question”, can't be pressed  215,767 117x34
+    228,776 91x16.3 Send question
+text “Type a question first.”  207,814 121x6
+    207,814 121x18 Type a question first.

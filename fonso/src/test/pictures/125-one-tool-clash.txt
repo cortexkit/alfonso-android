@@ -1,0 +1,39 @@
+button “Back”  14,38 44x44
+heading “Web search”  135,50 90x19.7
+    135,50 90x19.7 Web search
+text “Looks something up on the web.”  22,88 316x20
+    22,88 316x20 Looks something up on the web.
+text “Service Connections’s “grep” and Agent Foundational Toolkit’s “grep” (“Code search”) can’t both be in the tool list. Uncheck one.”  30,130 300x60
+    30,130 300x60 in 3 lines Service Connections’s “grep” and Agent Foundational Toolkit’s “grep” (“Code search”) can’t both be in the tool list. Uncheck one.
+heading “How Juniper gets it, HOW JUNIPER GETS IT”  22,230 156.7x18
+    22,230 156.7x18 HOW JUNIPER GETS IT
+one of several “Direct”, not chosen  16,263 109.3x34
+    52,272 37.3x16.3 Direct
+one of several “Pinned”, chosen  125.3,263 109.3x34
+    158,272 44.3x16.3 Pinned
+one of several “Search”, not chosen  234.7,263 109.3x34
+    267.3,272 44.3x16.3 Search
+text “A short note tells Juniper how to call the tools from code.”  24,304 312x36
+    24,304 312x36 in 2 lines A short note tells Juniper how to call the tools from code.
+heading “Served by, SERVED BY”  22,370 76x18
+    22,370 76x18 SERVED BY
+one of several “Service Connections”, chosen  16,396 328x50
+    64,410.7 148.7x21 Service Connections
+one of several “Browser and Computer Use”, not chosen  16,446 328x50
+    64,460.7 197.7x21 Browser and Computer Use
+heading “Tools, TOOLS, 3”  22,524 59.3x18
+    22,524 46.7x18 TOOLS
+    74.7,524 6.7x16 3
+box “web_search”, on  16,550 328x50
+    64,565.7 73.3x19 web_search
+box “web_open”, on  16,600 328x50
+    64,615.7 58.7x19 web_open
+box “web_images, Unchecked by you”, off  16,650 328x59
+    64,662 73.3x19 web_images
+    64,681 104.7x18 Unchecked by you
+text “Uncheck one “grep” first”  22,711 173.3x21
+    22,711 173.3x21 Uncheck one “grep” first
+button “Cancel”  16,738 81.7x44
+    34,750 45.7x20 Cancel
+button “Save”, can't be pressed  106.7,738 237.3x44
+    209,750 33x20 Save

@@ -1,0 +1,13 @@
+sheet “Decline”  0,460 360x360
+heading “Decline”  22,486 63.7x25
+    22,486 63.7x25 Decline
+field “Tell Juniper why (optional), Shorten this to 20 characters or fewer., The printer still asks.”, wrong: Shorten this to 20 characters or fewer.  16,527 328x95
+    16,527 148.3x21 The printer still asks.
+    22,527 156x18 Tell Juniper why (optional)
+    22,604 220.3x18 Shorten this to 20 characters or fewer.
+button “Decline”, can't be pressed  16,634 328x52
+    153.3,649.7 53.7x21 Decline
+text “Shorten this to 20 characters or fewer.”  24,692 220.3x18
+    24,692 220.3x18 Shorten this to 20 characters or fewer.
+button “Back”  16,724 328x52
+    162,739.7 36x21 Back

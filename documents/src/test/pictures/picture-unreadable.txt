@@ -1,0 +1,5 @@
+button “Close”  15,49 48x48
+button “Save”  241,49 48x48
+button “Share”  296,49 48x48
+text “This picture can’t be shown here.”  63.7,402.7 233x23
+    63.7,402.7 233x23 This picture can’t be shown here.

@@ -1,0 +1,7 @@
+button “Close”  15,49 48x48
+button “Save”  241,49 48x48
+button “Share”  296,49 48x48
+text “This phone can’t play this kind of video.”  40.3,371.7 279.3x23
+    40.3,371.7 279.3x23 This phone can’t play this kind of video.
+button “Open with…”  130.3,415.7 99.7x34
+    143.3,424.7 73.7x16.3 Open with…

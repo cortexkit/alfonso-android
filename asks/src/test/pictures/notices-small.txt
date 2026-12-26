@@ -1,0 +1,27 @@
+sheet “Needs you”  0,64 320x576
+button “Close”  262,96 44x44
+heading “Needs you”  119.3,108 81.3x19.7
+    119.3,108 81.3x19.7 Needs you
+one of several “All 6”, not chosen  0,153 50x34
+    10,160.3 27x19.3 All 6
+one of several “Approvals 1”, not chosen  57,153 98.3x34
+    70,160.3 72.3x19.3 Approvals 1
+one of several “Asks 3”, not chosen  162.3,153 66x34
+    175.3,160.3 40x19.3 Asks 3
+one of several “Notices 2”, chosen  235.3,153 84.7x34
+    248.3,160.3 58.7x19.3 Notices 2
+button “Unread, Moss, 2 hr ago, The price for the wider sign has arrived., 148 euros for one, 270 for two. The offer ends on Friday.”  16,198 288x137
+    72,217.7 35x16.3 Moss
+    241.7,217 47.3x18 2 hr ago
+    31,250 258x42 in 2 lines The price for the wider sign has arrived.
+    31,295 258x40 in 2 lines 148 euros for one, 270 for two. The offer ends on Friday.
+button “Offer from the printer”  31,339 165.3x48
+    62,354 123.3x18 Offer from the printer
+button “Urgent, Unread, Alfonso, 3 hr ago, Juniper’s work on the tide table has stopped moving., Nothing has changed for 40 minutes.”  16,402 288x130
+    72,421.7 49.3x16.3 Alfonso
+    241.7,421 47.3x18 3 hr ago
+    31,454 258x42 in 2 lines Juniper’s work on the tide table has stopped moving.
+    31,499 230x20 Nothing has changed for 40 minutes.
+button “Juniper, 5 hr ago, The handout is with the printer. You can pick it up on Thursday from ten.”  16,542 288x40
+    72,561.7 48x16.3 Juniper
+    241.3,561 47.7x18 5 hr ago

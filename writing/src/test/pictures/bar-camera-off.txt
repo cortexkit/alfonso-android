@@ -1,0 +1,6 @@
+text “Camera access is off for Alfonso. You can turn it on in Settings.”, is said when it changes  18,700 278x36
+    18,700 278x36 in 2 lines Camera access is off for Alfonso. You can turn it on in Settings.
+button “Dismiss”  306,694 48x48
+button “Juniper”  24,746 44x44
+field “Message Juniper, ”  76,746.7 260x43
+    76,746.7 113.3x23 

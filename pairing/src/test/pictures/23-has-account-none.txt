@@ -1,0 +1,20 @@
+heading “Sign in to CortexKit”  22,68 208.7x30
+    22,68 208.7x30 Sign in to CortexKit
+text “This address already has a CortexKit account.”  22,112 316x46
+    22,112 316x46 in 2 lines This address already has a CortexKit account.
+text “This phone: Pixel 9”  32,177.3 122.7x43
+    32,189.3 122.7x19 This phone: Pixel 9
+button “Change, This phone: Pixel 9, Change”  253.3,182 74.7x34
+    266.3,191 48.7x16.3 Change
+button “Sign in with Google”  16,236 328x52
+    124,251.7 139x21 Sign in with Google
+button “Sign in with GitHub”  16,298 328x52
+    111,313.7 138x21 Sign in with GitHub
+button “Use a passkey”  16,360 328x52
+    128,375.7 104x21 Use a passkey
+button “Sign in with Apple”  16,422 328x52
+    115.3,437.7 129.3x21 Sign in with Apple
+button “Sign in with email”  16,484 328x52
+    116,499.7 128x21 Sign in with email
+button “Open a second account anyway”  80.3,560 199.3x20
+    80.3,560 199.3x20 Open a second account anyway

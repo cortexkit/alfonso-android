@@ -1,0 +1,14 @@
+heading “Your account, mila@example.com”  16,40.7 282x39
+    16,40.7 95.3x21 Your account
+    16,61.7 113.7x18 mila@example.com
+button “Close”  300,38 44x44
+heading “Two accounts are being linked”  30,151 300x25
+    30,151 300x25 Two accounts are being linked
+text “Asked 2:02 PM”  32,214 296x28
+    59,218 269x20 Asked 2:02 PM
+text “Links them on Thursday at 2:06 PM unless stopped”  58,280 272x46
+    58,280 272x46 in 2 lines Links them on Thursday at 2:06 PM unless stopped
+text “Someone asked to link another account with yours. If it wasn’t you, stop it.”  24,350 312x36
+    24,350 312x36 in 2 lines Someone asked to link another account with yours. If it wasn’t you, stop it.
+button “Stop linking”  16,728 328x52
+    137,743.7 86x21 Stop linking

@@ -1,0 +1,10 @@
+heading “Sign in to CortexKit”  22,68 314.3x45
+    22,68 314.3x45 Sign in to CortexKit
+text “This phone was removed from your account on another device. Not sent, and now lost: 1 message, 1 half-written message, 1 half-written answer, 1 note and 2 voice messages. It isn’t known whether 2 other things you asked for were done.”  30,139 300x373.3
+    30,139 300x373.3 in 10 lines This phone was removed from your account on another device. Not sent, and now lost: 1 message, 1 half-written message, 1 half-written answer, 1 note and 2 voice messages. It isn’t known whether 2 other things you asked for were done.
+text “Sign in the same way you did on the computer. Another method can create a separate account.”  22,536.3 316x201.7
+    22,536.3 316x201.7 in 5 lines Sign in the same way you did on the computer. Another method can create a separate account.
+text “This phone: Pixel 9”  32,754 168.7x66
+    32,766 168.7x70 in 2 lines This phone: Pixel 9
+button “Change, This phone: Pixel 9, Change”  212.7,779.7 115.3x40.3
+    225.7,785.7 89.3x30.3 Change

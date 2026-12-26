@@ -1,0 +1,6 @@
+button “Menu”  14,30 44x44
+button “Filter”  262,30 44x44
+heading “No Fonso yet”  99.7,200 120.7x28.7
+    99.7,200 120.7x28.7 No Fonso yet
+text “Create your first Fonso in the Alfonso app on home-pc. It appears here by itself.”  32,236.7 256x66
+    32,236.7 256x66 in 3 lines Create your first Fonso in the Alfonso app on home-pc. It appears here by itself.
