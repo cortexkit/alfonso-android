@@ -255,6 +255,9 @@ pub(crate) struct QuestionFacts {
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct ApprovalFacts {
     pub words: Words,
+    /// The row may show whose it is. Of a signed approval that names nobody, only what stands outside of its signed text says it. That is
+    /// good enough to count it at a Fonso, and not to show their face beside a permission.
+    pub shows_fonso: bool,
     pub by_worker: bool,
     pub hard_to_undo: bool,
     pub draft: Option<Arc<str>>,
@@ -646,18 +649,10 @@ pub(crate) fn approval(row: &ApprovalRow, real: Millis) -> Option<Approval<Arc<A
         } => (Some(of.id.as_str()), true),
         _ => (None, false),
     };
-    let fonso = if protected {
-        glanced_fonso
-    } else {
-        glanced_fonso.or(row.agent_id.as_deref())
-    }
-    .map(Into::into);
-    let ends_at = if protected {
-        glance.expires_at_ms
-    } else {
-        row.expires_at_ms
-    };
+    let shows_fonso = !protected || glanced_fonso.is_some();
+    let fonso = glanced_fonso.or(row.agent_id.as_deref()).map(Into::into);
     let facts = ApprovalFacts {
+        shows_fonso,
         words: approval_words(glance),
         by_worker: if protected { worker } else { row.by_worker },
         hard_to_undo: !protected && row.material_damage == Some(true),
@@ -667,7 +662,9 @@ pub(crate) fn approval(row: &ApprovalRow, real: Millis) -> Option<Approval<Arc<A
             .filter(|_| !protected)
             .and_then(filled),
         asked_at: row.created_at_ms,
-        ends_at,
+        // Also of a signed one the time that the list says: it allows nothing, and only tells when the row can go. The time in the signed
+        // text is by the clock of its vault, which can be another computer than the one that has the card.
+        ends_at: row.expires_at_ms,
     };
     Some(Approval {
         id: row.id.as_str().into(),
@@ -698,11 +695,8 @@ pub(crate) fn has_ended(approval: &ApprovalFacts, real: Millis) -> bool {
 /// See [`unreadable_question`].
 pub(crate) fn unreadable_approval(row: &Unreadable, place: usize) -> Approval<Arc<ApprovalFacts>> {
     let glance = phone_approval::glance(&row.raw, &phone_approval::Names::default());
-    let fonso = row
-        .agent_id
-        .as_deref()
-        .filter(|_| !glance.protected)
-        .map(Into::into);
+    let shows_fonso = !glance.protected;
+    let fonso = row.agent_id.as_deref().map(Into::into);
     Approval {
         id: (row.id.clone().unwrap_or_else(|| format!("\u{0}{place}"))).into(),
         round: None,
@@ -711,6 +705,7 @@ pub(crate) fn unreadable_approval(row: &Unreadable, place: usize) -> Approval<Ar
         readable: false,
         counts: true,
         carry: Arc::new(ApprovalFacts {
+            shows_fonso,
             words: approval_words(glance),
             by_worker: false,
             hard_to_undo: false,

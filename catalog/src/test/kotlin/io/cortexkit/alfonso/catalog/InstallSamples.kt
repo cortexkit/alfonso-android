@@ -175,7 +175,7 @@ internal fun mayUseNotion(name: String) = ForGood(
         listOf(
             SignedRow(
                 Holder.Fonso(Named("agent_${name.lowercase()}", name, "this phone", false), null), SignedSubject(SubjectKind.Package, Named("@samira-k/notion", "Notion", "guard", false), null), null,
-                emptyList(), emptyList(),
+                emptyList(), signsIn = false, emptyList(),
             ),
         ),
         listOf(SignedComputer("a1", "a1", "studio", "this phone", false), SignedComputer("b2", "b2", "home-pc", "this phone", false)), emptyList(), emptyList(), null,

@@ -140,7 +140,7 @@ internal fun longCommand(end: String = "rm -r /home/mira/garden") = (1..40).join
 
 internal fun commandOf(text: String) = page(
     fonso("Tally"), "home-pc",
-    what(title = "Run this command?", command = Command(CardText(text), CardText("/home/mira/garden"), CardText("/bin/zsh"), "standard", keepsRunning = false, CardText(""), note = null)),
+    what(title = "Run this command?", command = Command(CardText(text), CardText("/home/mira/garden"), CardText("/bin/zsh"), commandParts(text, "/home/mira/garden", "/bin/zsh"), "standard", keepsRunning = false, CardText(""), note = null)),
     listOf(offer("once", "Run it once"), offer("no", "Don’t run it", allows = false)),
 )
 
