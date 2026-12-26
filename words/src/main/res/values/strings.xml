@@ -518,6 +518,9 @@
     <string name="approval_compared_with">Everything else is the same as %1$s.</string>
     <string name="escape_title">Run one command outside the sandbox?</string>
     <string name="escape_lookalikes">Underlined characters can look like other characters. Check them before you tap Run once.</string>
+    <string name="escape_lookalikes_always">Underlined characters can look like other characters. Check them before you tap Run once or Always allow.</string>
+    <string name="escape_lookalikes_only">Underlined characters can look like other characters.</string>
+    <string name="escape_run_once">Run once</string>
     <string name="escape_warning">Runs outside the sandbox, with full access to your logins and files.</string>
     <string name="escape_command">Command</string>
     <string name="escape_folder">Folder</string>

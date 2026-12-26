@@ -270,7 +270,17 @@ object ApprovalWords {
     }
 
     /** Extra facts that can stand beside the body without changing what is offered. */
-    fun lookalikes(page: Page): Sentence? = if (page.hasLookalikes) say(R.string.escape_lookalikes) else null
+    fun lookalikes(page: Page): Sentence? {
+        if (!page.hasLookalikes) return null
+        val offered = if (page.state is State.Open || page.state == State.GivesWay) page.options else emptyList()
+        return say(when {
+            offered.any { it.allows && it.id == "always_programs" } -> R.string.escape_lookalikes_always
+            offered.any { it.allows && isRunOnce(page, it) } -> R.string.escape_lookalikes
+            else -> R.string.escape_lookalikes_only
+        })
+    }
+
+    fun isRunOnce(page: Page, offer: Offer) = page.what?.kind == Kind.SandboxEscape && offer.id == "run_once" && offer.allows
 
     fun requestName(page: Page): Sentence? = quoted(page.requestCallsItself?.text)?.let { say(R.string.request_calls_itself, it) }
 
