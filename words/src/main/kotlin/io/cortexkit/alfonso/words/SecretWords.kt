@@ -573,7 +573,7 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
 
     /**
      * How far a saving is. Null while nothing has gone wrong and the person can write. Below [Saving.Waits] stand "Try again" and "Start
-     * over", and what the two mean.
+     * over", and what the two mean. A vault whose sharing is switched off says its own sentence instead, without offering another try.
      */
     fun saving(saving: Saving, at: At, kind: SecretKind?): Heading? = when (saving) {
         // The vault has refused it, or it never left. What was typed is gone then.
@@ -583,7 +583,7 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
         Saving.Under -> Heading(say(R.string.secret_saving_on, inside(at)))
         is Saving.Waits -> Heading(
             if (saving.why == Why.NoAnswer) say(R.string.secret_why_no_answer_again, first(at)) else why(saving.why, at, kind, waits = true),
-            say(if (kind.isNoKey) R.string.secret_try_again_text_no_key else R.string.secret_try_again_text),
+            if (saving.why is Why.SyncDisabled) null else say(if (kind.isNoKey) R.string.secret_try_again_text_no_key else R.string.secret_try_again_text),
         )
         Saving.StartingOver -> Heading(say(R.string.secret_starting_over))
     }

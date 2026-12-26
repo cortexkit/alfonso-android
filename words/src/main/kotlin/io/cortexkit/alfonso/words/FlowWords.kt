@@ -108,8 +108,9 @@ class FlowWords(private val fonso: (FonsoId) -> String?, private val computer: (
         Standing.Removed -> say(R.string.flow_removed)
         is Standing.TurnedOff -> standing.fonso?.let { say(R.string.flow_turned_off_for, called(it)) } ?: say(R.string.flow_turned_off)
         is Standing.Paused -> standing.by?.let { say(R.string.flow_paused_by, called(it)) } ?: say(R.string.flow_paused)
-        is Standing.AfterMove -> reported(standing.says.text) ?: say(R.string.flow_paused)
-        Standing.WaitsAfterMove, Standing.WaitsForApproval -> say(R.string.flow_waits_approval)
+        is Standing.AfterMove -> say(R.string.flow_doesnt_run_here)
+        Standing.WaitsAfterMove -> say(R.string.flow_waits_after_move)
+        Standing.WaitsForApproval -> say(R.string.flow_waits_approval)
         is Standing.NotInstalled -> say(
             when (standing.decline) {
                 Decline.KeysRefused -> R.string.flow_not_installed_key
@@ -125,11 +126,15 @@ class FlowWords(private val fonso: (FonsoId) -> String?, private val computer: (
         is Standing.Other -> say(R.string.doing_unknown)
     }
 
-    /** Below [standing] on the sheet: that it has come here with its Fonso and has to be approved once more. Null for all others. */
-    fun moved(sheet: Sheet): Sentence? {
-        if (sheet.card.standing != Standing.WaitsAfterMove) return null
-        val who = (sheet.card.reaches as? Reaches.Fonso)?.let { nameOf(fonso(it.fonso)) } ?: words(R.string.flow_its_fonso)
-        return say(R.string.flow_moved_here, who, inside(sheet.computer))
+    /** Below [standing] on the sheet: what a move changed about running it, with the way back where one is offered. Null for all others. */
+    fun moved(sheet: Sheet): Sentence? = when (val standing = sheet.card.standing) {
+        Standing.WaitsAfterMove -> {
+            val who = (sheet.card.reaches as? Reaches.Fonso)?.let { nameOf(fonso(it.fonso)) } ?: words(R.string.flow_its_fonso)
+            say(R.string.flow_moved_here, who, inside(sheet.computer))
+        }
+        // The computer's finished sentence says why it doesn't run here and what helps, and stays whole.
+        is Standing.AfterMove -> reported(standing.says.text)
+        else -> null
     }
 
     private fun called(fonso: FonsoId): Filling = aFonso(this.fonso(fonso))
@@ -445,7 +450,9 @@ class FlowWords(private val fonso: (FonsoId) -> String?, private val computer: (
         val time = clock.hour(weekly.hour, weekly.minute) ?: return null
         val day = clock.weekday(DayOfWeek.valueOf(weekly.day.name.uppercase()))
         val words = say(R.string.flow_weekly, day, time)
-        return if (zone == clock.zone) words else say(R.string.flow_in_zone, Filling.Words(words), Filling.Time(zone.id.replace('_', ' ')))
+        // People name a city's zone by its city, as in "Every Monday at 09:00 (New York)", without "America/" in front.
+        val place = zone.id.substringAfterLast('/').replace('_', ' ')
+        return if (zone == clock.zone) words else say(R.string.flow_in_zone, Filling.Words(words), Filling.Time(place))
     }
 
     private fun every(seconds: Long): Sentence? {

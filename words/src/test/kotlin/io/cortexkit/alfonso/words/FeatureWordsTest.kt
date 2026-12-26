@@ -6,7 +6,9 @@ import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.automations.Card as FlowCard
 import io.cortexkit.alfonso.bridge.automations.AutomationKey
+import io.cortexkit.alfonso.bridge.automations.CameFrom
 import io.cortexkit.alfonso.bridge.automations.ComputerName as FlowComputer
+import io.cortexkit.alfonso.bridge.automations.Details as FlowDetails
 import io.cortexkit.alfonso.bridge.automations.Fires
 import io.cortexkit.alfonso.bridge.automations.FiresOn
 import io.cortexkit.alfonso.bridge.automations.KeyNeeded as FlowKey
@@ -19,6 +21,7 @@ import io.cortexkit.alfonso.bridge.automations.Outcome as FlowOutcome
 import io.cortexkit.alfonso.bridge.automations.PersonaName
 import io.cortexkit.alfonso.bridge.automations.Question as FlowQuestion
 import io.cortexkit.alfonso.bridge.automations.Reaches
+import io.cortexkit.alfonso.bridge.automations.Sheet as OneFlowSheet
 import io.cortexkit.alfonso.bridge.automations.Standing as FlowStanding
 import io.cortexkit.alfonso.bridge.automations.TheirWords
 import io.cortexkit.alfonso.bridge.budgets.Amount as Spent
@@ -53,11 +56,13 @@ import io.cortexkit.alfonso.bridge.permissions.Place
 import io.cortexkit.alfonso.bridge.permissions.PlaceState
 import io.cortexkit.alfonso.bridge.permissions.Seen
 import io.cortexkit.alfonso.bridge.permissions.Waiting
+import io.cortexkit.alfonso.bridge.quotas.Age as QuotaAge
 import io.cortexkit.alfonso.bridge.quotas.Limit
 import io.cortexkit.alfonso.bridge.quotas.LimitName
 import io.cortexkit.alfonso.bridge.quotas.Shows
 import io.cortexkit.alfonso.bridge.quotas.Together
 import io.cortexkit.alfonso.bridge.quotas.Tone
+import io.cortexkit.alfonso.bridge.quotas.WhyNoReading
 import io.cortexkit.alfonso.bridge.signins.Allowance
 import io.cortexkit.alfonso.bridge.signins.Cost
 import io.cortexkit.alfonso.bridge.signins.CostChoice
@@ -182,6 +187,30 @@ class FeatureWordsTest {
     }
 
     @Test
+    fun `after a move a flow says how it stands and why`() {
+        fun sheet(standing: FlowStanding) = OneFlowSheet(
+            card(standing), home, CameFrom.NotKnown, Fires(FiresOn.AsItSays, null), false, null, emptyList(), null, FlowDetails.NotYet, null,
+        )
+        val says = TheirWords("Its key is not kept on this computer yet. Allow it on Studio to let it run.")
+        for (standing in listOf(FlowStanding.AfterMove(says), FlowStanding.Paused(by = null))) {
+            if (standing is FlowStanding.AfterMove) {
+                assertEquals("Doesn’t run here", Finished.text(flows.standing(card(standing))))
+                assertEquals("Its key is not kept on this computer yet. Allow it on Studio to let it run.", Finished.text(flows.moved(sheet(standing))!!))
+            }
+        }
+        assertEquals("Waits for your approval", Finished.text(flows.standing(card(FlowStanding.WaitsAfterMove))))
+        assertEquals("Waits for your approval · Reaches Juniper", Finished.text(flows.line(card(FlowStanding.WaitsAfterMove), now)))
+        assertEquals("Waiting for approval", Finished.text(flows.standing(card(FlowStanding.WaitsForApproval))))
+        assertEquals(
+            "It moved here with Juniper. Approve it on home-pc to let it run again.",
+            Finished.text(flows.moved(sheet(FlowStanding.WaitsAfterMove))!!),
+        )
+        assertNull(flows.moved(sheet(FlowStanding.Paused(null))))
+        // A move's own words never replace the card's short state.
+        assertTrue(flows.line(card(FlowStanding.AfterMove(says)), now).words != flows.moved(sheet(FlowStanding.AfterMove(says))))
+    }
+
+    @Test
     fun `who has installed a flow of its own`() {
         val card = card(FlowStanding.Running)
         assertNull(flows.installedBy(card))
@@ -206,13 +235,15 @@ class FeatureWordsTest {
         val daily = FiresOn.Daily(onWeekdays = true, 9, 0, "Europe/Madrid")
         assertEquals("Weekdays at 09:00 (Europe/Madrid)", Finished.write(flows.fires(Fires(daily, null), now)!!.words))
         val weekly = FiresOn.Weekly(io.cortexkit.alfonso.bridge.automations.Weekday.Monday, 9, 0, "Europe/Madrid")
-        assertEquals("Every Monday at 09:00 (Europe/Madrid)", Finished.write(flows.fires(Fires(weekly, null), now)!!.words))
-        assertEquals("Every Monday at 09:00", fires(weekly.copy(zone = "Z")))
+        assertEquals("Every Monday at 09:00 (Madrid)", Finished.write(flows.fires(Fires(weekly, null), now)!!.words))
+        val newYork = weekly.copy(zone = "America/New_York")
+        assertEquals("Every Monday at 09:00 (New York)", Finished.write(flows.fires(Fires(newYork, null), now)!!.words))
+        assertEquals("Every Monday at 09:00", fires(newYork.copy(zone = "Z")))
         assertEquals("the phone's own zone needs no name", "Daily at 09:05", fires(daily.copy(onWeekdays = false, minute = 5, zone = "Z")))
         assertNull("the computer's own line says it", fires(daily.copy(zone = "Mars"), "every day on Mars"))
         assertEquals("It isn’t known when it runs", fires(daily.copy(zone = "Mars")))
         val spans = listOf(
-            1L to "second", 45L to "45 seconds", 60L to "minute", 5_400L to "90 minutes", 3_600L to "hour", 21_600L to "6 hours", 86_400L to "day",
+            1L to "second", 45L to "45 seconds", 60L to "minute", 900L to "15 minutes", 5_400L to "90 minutes", 3_600L to "hour", 21_600L to "6 hours", 86_400L to "day",
             172_800L to "2 days",
         )
         for ((seconds, words) in spans) assertEquals("Every $words", fires(FiresOn.Every(seconds)))

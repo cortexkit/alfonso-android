@@ -76,7 +76,8 @@ class ProgramWords(private val computer: ComputerName?) {
     fun line(line: ProgramLine): Sentence = when (val says = line.says) {
         Says.Missing -> say(R.string.programs_needs, inside(line.program), computer.inside())
         is Says.Broken -> say(R.string.programs_needs_broken, inside(line.program), computer.inside())
-        Says.Found -> found(line.program, line.kind)
+        // The person's own copy is on the computer, but CortexKit can't use it before it is set up.
+        Says.Found -> say(R.string.programs_needs_setup, inside(line.program), computer.inside())
         Says.Asked -> say(R.string.pairing_waiting, computer.inside())
         is Says.Installing -> when (val bar = says.bar) {
             is Bar.Loading -> say(
