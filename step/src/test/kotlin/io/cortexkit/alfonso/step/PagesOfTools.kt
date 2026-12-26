@@ -185,7 +185,7 @@ internal object PagesOfTools {
     }
 
     private fun opens(line: String): Opens? {
-        val (what, id) = Regex("→ (\\w+) \\{ id: \"(.*?)\" }").find(line)?.destructured ?: return null
+        val (what, id) = Regex("→ (\\w+)\\(\"(.*?)\"\\)").find(line)?.destructured ?: return null
         return when (what) {
             "Question" -> Opens.Question(id)
             "Work" -> Opens.Work(id)
