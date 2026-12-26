@@ -29,6 +29,7 @@ import io.cortexkit.alfonso.ui.Dotted
 import io.cortexkit.alfonso.ui.Empty
 import io.cortexkit.alfonso.ui.FrameOfFonso
 import io.cortexkit.alfonso.ui.ListOfFonso
+import io.cortexkit.alfonso.ui.LocalWindowLayout
 import io.cortexkit.alfonso.ui.Menu
 import io.cortexkit.alfonso.ui.MenuItem
 import io.cortexkit.alfonso.ui.RoomInFrame
@@ -36,6 +37,7 @@ import io.cortexkit.alfonso.ui.RoundButton
 import io.cortexkit.alfonso.ui.Sign
 import io.cortexkit.alfonso.ui.SmallButton
 import io.cortexkit.alfonso.ui.Waiting
+import io.cortexkit.alfonso.ui.WindowLayout
 import io.cortexkit.alfonso.ui.rememberMenuPlace
 import io.cortexkit.alfonso.ui.rememberPage
 import io.cortexkit.alfonso.ui.say
@@ -77,9 +79,10 @@ private const val IN_SIGHT = 0.02f
 fun HomeScreen(
     home: Home?, board: Board?, around: Around, does: (OnHome) -> Unit, goes: (ToHome) -> Unit, computer: ComputerName? = null, beside: Beside? = null,
     pane: Pane = Pane.Board, ticks: Boolean = true, onHold: (() -> Unit)? = null, artifacts: Artifacts? = null, opensArtifacts: (Boolean) -> Unit = {},
-    trouble: AccountTrouble? = null,
+    trouble: AccountTrouble? = null, showsAll: Boolean = false, allFonsos: @Composable () -> Unit = {},
 ) {
-    val dock = remember { DockState() }
+    val desk = (LocalWindowLayout.current as? WindowLayout.Desk).takeIf { beside != null }
+    val dock = remember(desk != null) { DockState() }
     val tick = rememberTicks(ticks)
     SideEffect {
         // Only the board follows each that passes. The details are made for one that stays, and with the word about one that passes the core would
@@ -91,7 +94,7 @@ fun HomeScreen(
         dock.tick = tick
     }
     val rows = home?.rows.orEmpty()
-    val at = dock.middle ?: home?.facts?.chosen
+    val at = dock.middle.takeIf { desk == null } ?: home?.facts?.chosen
     val row = rows.find { it.fonso == at } ?: rows.firstOrNull()
     val page = rememberPage()
     val hand = rememberHand()
@@ -110,7 +113,8 @@ fun HomeScreen(
     if (its != null) offers[0] = its.isThere
     val hasTabs = its?.isThere ?: offers[0]
     val showsArtifacts = hasTabs && wantsArtifacts
-    LaunchedEffect(showsArtifacts, pane) { opensArtifacts(showsArtifacts && pane == Pane.Board) }
+    val showsBoard = if (desk != null) !showsAll else pane == Pane.Board
+    LaunchedEffect(showsArtifacts, showsBoard) { opensArtifacts(showsArtifacts && showsBoard) }
     val tabs = if (hasTabs) TabBeside(its, showsArtifacts) { wantsArtifacts = it } else null
     val middle = @Composable { room: RoomInFrame ->
         ListOfFonso(room, page) {
@@ -120,6 +124,10 @@ fun HomeScreen(
                 else -> fonso(row, board?.takeIf { it.of == row.fonso }, tabs, HomeWords.offline(home.facts, trouble), hand, does, goes)
             }
         }
+    }
+    if (desk != null && beside != null) {
+        if (row != null && showsAll) allFonsos() else DeskBoard(desk, row, pane, beside, goes, middle)
+        return
     }
     if (beside == null) return Framed(home, row, around, dock, goes, onHold, { 0f }, middle)
     BackHandler(pane != Pane.Board) { goes(ToHome.Beside(Pane.Board)) }
@@ -191,15 +199,15 @@ private fun Framed(
 
 /** The menu. It gives back its button for a bar. The menu itself isn't made inside of the bar, whose letters grow less than those of the page. */
 @Composable
-private fun menu(home: Home?, around: Around, goes: (ToHome) -> Unit, onHold: (() -> Unit)?): @Composable () -> Unit {
+internal fun menu(home: Home?, around: Around, goes: (ToHome) -> Unit, onHold: (() -> Unit)?, showsAll: Boolean? = null): @Composable () -> Unit {
     var isMenuOpen by rememberSaveable { mutableStateOf(false) }
     val place = rememberMenuPlace()
     val offers = LocalOffers.current
     val news = home?.facts?.let(HomeWords::rooms)?.takeIf { Way.Rooms in around.shown(offers) }?.let { Dotted(say(it)) }
     if (isMenuOpen) {
         val items = around.shown(rememberOffers()).map { way ->
-            MenuItem(say(way.words), way.sign, isOn = way == Way.Fonsos, isApart = way == Way.Settings, dot = news.takeIf { way == Way.Rooms }) {
-                if (way != Way.Fonsos) goes(ToHome.Menu(way))
+            MenuItem(say(way.words), way.sign, isOn = way == Way.Fonsos && showsAll != false, isApart = way == Way.Settings, dot = news.takeIf { way == Way.Rooms }) {
+                if (way != Way.Fonsos || showsAll != null) goes(ToHome.Menu(way))
             }
         }
         Menu(items, place, { isMenuOpen = false })

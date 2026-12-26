@@ -1,0 +1,54 @@
+button “Menu”  14,38 44x44
+button “All Fonsos”, not chosen  14,92 44x44
+button “Harbour”, not chosen, Idle · active 10m ago · 2 waiting for you  10,150 52x52
+    51,150 6x16 2
+button “Tally”, not chosen, Working · 1 waiting for you  10,209 52x52
+    52,209 4.3x16 1
+button “Juniper”, chosen, Working  10,268 52x52
+button “Ember”, not chosen, Working  10,327 52x52
+button “Moss”, not chosen, Idle · active 3m ago  10,386 52x52
+button “Wren”, not chosen, Idle · active now  10,445 52x52
+button “Plum”, not chosen, Idle · active now  10,504 52x52
+button “Fern”, not chosen, Idle · active now  10,563 52x52
+button “Needs you”, 3  14,668 44x44
+button “Settings”  14,722 44x44
+text “The map is drawn. I’m checking the walking times now.”  204,57 196x78
+    204,57 196x78 in 3 lines The map is drawn. I’m checking the walking times now.
+text “Working”  188,148 71x28.3
+    206,157 53x19.3 Working
+tab “Board 2, Board”, chosen  88,192.3 164x44
+    145,206.3 37.7x16.3 Board
+tab “Artifacts”, not chosen  252,192.3 164x44
+    306.3,206.3 55.3x16.3 Artifacts
+button “Handout for the harbour walk, 4m, The map is drawn.”, 3 open, unfolded  88,246.3 328x55
+    104,260.3 211x21 Handout for the harbour walk
+    361.3,262 18.7x18 4m
+    104,281.3 114.3x20 The map is drawn.
+button “2 finished”, folded  98,311.3 308x28
+    126,312.3 60.3x20 2 finished
+text “Check the walking times against the tide table”, In progress  98,349.3 308x41
+    126,350.3 274x40 in 2 lines Check the walking times against the tide table
+button “Choose what the first page shows, Your answer · 12m”, Waits for you  98,400.3 308x51.3
+    126,401.3 210.7x20 Choose what the first page shows
+    135,429.3 113.3x19.3 Your answer · 12m
+text “Send the handout to the printer”, Not started  98,461.7 308x21
+    126,462.7 191.7x20 Send the handout to the printer
+button “Signs at the east entrance, 2h, The Arabic line needs a wider sign. I asked the printer for a price.”, 1 open, folded  88,508.7 328x114
+    104,522.7 188.3x21 Signs at the east entrance
+    366,524.3 14x18 2h
+    104,568.7 296x40 in 2 lines The Arabic line needs a wider sign. I asked the printer for a price.
+button “Juniper”  448,38 83x48
+    462,52.7 55x19 Juniper
+button “Call Juniper”  531,40 48x44
+button “Search”  1168,40 48x44
+button “Chat detail”  1216,40 48x44
+text “Which path should we recommend? Some visitors have a pram.”  751,409 435x46
+    751,409 435x46 in 2 lines Which path should we recommend? Some visitors have a pram.
+text “The upper path. It’s level apart from one short ramp, and it stays dry at the tide. /  / Length: 1.9 km, about 18 minutes with a pram. / Ramp: 8 m at the lookout, with a rail. /  / I’ll mention the lower loop as an option for careful walkers.”  526,489 557.7x138
+    526,489 557.7x138 in 6 lines The upper path. It’s level apart from one short ramp, and it stays dry at the tide. /  / Length: 1.9 km, about 18 minutes with a pram. / Ramp: 8 m at the lookout, with a rail. /  / I’ll mention the lower loop as an option for careful walkers.
+text “Good. Put it on the first page.”  953.3,661 207.3x23
+    953.3,661 207.3x23 Good. Put it on the first page.
+button “Juniper”  520,726 44x44
+text “Message Juniper”  588,736.7 122x23
+    588,736.7 122x23 Message Juniper
+button “Stop”  1150,726 42x44

@@ -51,6 +51,8 @@ internal val Kind.keep: Keep
         }
         // The page is the answer to an input, and the core saves it by itself. A question dies with its core.
         is Kind.OnPage, is Kind.Answer, Kind.Malformed -> Keep.Never
+        // [Core] remembers the last one and tells each new core.
+        is Kind.Layout -> Keep.Never
     }
 
 /**
@@ -71,7 +73,7 @@ internal val Kind.isSecret: Boolean
         is Kind.OnMessage, is Kind.AddFile, is Kind.RemoveFile, is Kind.ReadDraft, is Kind.Dock, is Kind.BellOrder,
         is Kind.OnDetails, is Kind.OnRoom, is Kind.Stage, is Kind.Unstage, is Kind.ReadStaged, is Kind.Share,
         Kind.ForgetLost, is Kind.Leave, is Kind.Unpair, Kind.KeysAgain, is Kind.Feature, is Kind.Voice, is Kind.Call, Kind.SendWhatWaits, is Kind.AlertsOf, is Kind.Clear,
-        is Kind.OnRecord, Kind.Malformed,
+        is Kind.OnRecord, Kind.Malformed, is Kind.Layout,
         -> false
     }
 

@@ -23,6 +23,7 @@ import io.cortexkit.alfonso.bridge.FilterValue
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.Json
 import io.cortexkit.alfonso.bridge.Kind
+import io.cortexkit.alfonso.bridge.Layout
 import io.cortexkit.alfonso.bridge.LinkIn
 import io.cortexkit.alfonso.bridge.OnAccount
 import io.cortexkit.alfonso.bridge.OnApproval
@@ -514,6 +515,8 @@ import io.cortexkit.alfonso.bridge.flat.InWordsTarget as FlatInWordsTarget
 import io.cortexkit.alfonso.bridge.flat.InWordsTargetVariant as FlatInWordsTargetVariant
 import io.cortexkit.alfonso.bridge.flat.Kind as FlatKind
 import io.cortexkit.alfonso.bridge.flat.KindVariant as FlatKindVariant
+import io.cortexkit.alfonso.bridge.flat.Layout as FlatLayout
+import io.cortexkit.alfonso.bridge.flat.LayoutVariant as FlatLayoutVariant
 import io.cortexkit.alfonso.bridge.flat.LinkIn as FlatLinkIn
 import io.cortexkit.alfonso.bridge.flat.LinkInVariant as FlatLinkInVariant
 import io.cortexkit.alfonso.bridge.flat.OnAccount as FlatOnAccount
@@ -934,6 +937,7 @@ internal class UpReader {
     private val kindDraftField = FlatField()
     private val kindFeatureFeatureWhat = FlatOnFeature()
     private val kindJoiningJoiningWhat = FlatOnJoining()
+    private val kindLayoutLayout = FlatLayout()
     private val kindOnDetailsWhat = FlatOnDetails()
     private val kindOnPageInput = FlatPageInput()
     private val kindOnRecordOnRecordWhat = FlatOnRecord()
@@ -2266,6 +2270,7 @@ internal class UpReader {
             answer = answer(from.answer(kindAnswerAnswer)),
         )
         FlatKindVariant.Malformed -> Kind.Malformed
+        FlatKindVariant.Layout -> Kind.Layout(layout = layout(from.layout(kindLayoutLayout)))
         else -> throw BadBytes("Kind $variant")
     }
 
@@ -3554,6 +3559,12 @@ internal class UpReader {
         FlatPasskeyGaveVariant.Nothing -> PasskeyGave.Nothing
         FlatPasskeyGaveVariant.CannotLock -> PasskeyGave.CannotLock
         else -> throw BadBytes("PasskeyGave $variant")
+    }
+
+    fun layout(from: FlatLayout): Layout = when (val variant = from.variant()) {
+        FlatLayoutVariant.One -> Layout.One
+        FlatLayoutVariant.Desk -> Layout.Desk(atChat = from.atChat())
+        else -> throw BadBytes("Layout $variant")
     }
 
     fun signal(from: FlatSignal): Signal = when (val variant = from.variant()) {

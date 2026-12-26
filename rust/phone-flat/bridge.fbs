@@ -7111,6 +7111,7 @@ enum KindVariant : ubyte {
   SendWhatWaits,
   Answer,
   Malformed,
+  Layout,
 }
 
 enum PageInputVariant : ubyte {
@@ -7935,6 +7936,11 @@ enum PasskeyGaveVariant : ubyte {
   Value,
   Nothing,
   CannotLock,
+}
+
+enum LayoutVariant : ubyte {
+  One,
+  Desk,
 }
 
 enum SignalVariant : ubyte {
@@ -18841,6 +18847,7 @@ table Kind {
   feature_what: OnFeature;
   question: ulong;
   answer: Answer;
+  layout: Layout;
 }
 
 table PageInput {
@@ -19674,6 +19681,11 @@ table AndroidEnd {
 table PasskeyGave {
   variant: PasskeyGaveVariant;
   bytes: [ubyte];
+}
+
+table Layout {
+  variant: LayoutVariant;
+  at_chat: bool;
 }
 
 table Signal {

@@ -84168,10 +84168,10 @@ impl flatbuffers::SimpleToVerifyInSlice for InQuestionDecimalMark {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_KIND_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_KIND_VARIANT: u8 = 35;
+pub const ENUM_MAX_KIND_VARIANT: u8 = 36;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_KIND_VARIANT: [KindVariant; 36] = [
+pub const ENUM_VALUES_KIND_VARIANT: [KindVariant; 37] = [
   KindVariant::Show,
   KindVariant::Open,
   KindVariant::OnPage,
@@ -84208,6 +84208,7 @@ pub const ENUM_VALUES_KIND_VARIANT: [KindVariant; 36] = [
   KindVariant::SendWhatWaits,
   KindVariant::Answer,
   KindVariant::Malformed,
+  KindVariant::Layout,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -84251,9 +84252,10 @@ impl KindVariant {
   pub const SendWhatWaits: Self = Self(33);
   pub const Answer: Self = Self(34);
   pub const Malformed: Self = Self(35);
+  pub const Layout: Self = Self(36);
 
   pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 35;
+  pub const ENUM_MAX: u8 = 36;
   pub const ENUM_VALUES: &'static [Self] = &[
     Self::Show,
     Self::Open,
@@ -84291,6 +84293,7 @@ impl KindVariant {
     Self::SendWhatWaits,
     Self::Answer,
     Self::Malformed,
+    Self::Layout,
   ];
   /// Returns the variant's name or "" if unknown.
   pub fn variant_name(self) -> Option<&'static str> {
@@ -84331,6 +84334,7 @@ impl KindVariant {
       Self::SendWhatWaits => Some("SendWhatWaits"),
       Self::Answer => Some("Answer"),
       Self::Malformed => Some("Malformed"),
+      Self::Layout => Some("Layout"),
       _ => None,
     }
   }
@@ -93207,6 +93211,91 @@ impl<'a> flatbuffers::Verifiable for PasskeyGaveVariant {
 }
 
 impl flatbuffers::SimpleToVerifyInSlice for PasskeyGaveVariant {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_LAYOUT_VARIANT: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_LAYOUT_VARIANT: u8 = 1;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_LAYOUT_VARIANT: [LayoutVariant; 2] = [
+  LayoutVariant::One,
+  LayoutVariant::Desk,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct LayoutVariant(pub u8);
+#[allow(non_upper_case_globals)]
+impl LayoutVariant {
+  pub const One: Self = Self(0);
+  pub const Desk: Self = Self(1);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 1;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::One,
+    Self::Desk,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::One => Some("One"),
+      Self::Desk => Some("Desk"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for LayoutVariant {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for LayoutVariant {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for LayoutVariant {
+    type Output = LayoutVariant;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for LayoutVariant {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for LayoutVariant {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for LayoutVariant {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_SIGNAL_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
@@ -320708,6 +320797,7 @@ impl<'a> Kind<'a> {
   pub const VT_FEATURE_WHAT: flatbuffers::VOffsetT = 84;
   pub const VT_QUESTION: flatbuffers::VOffsetT = 86;
   pub const VT_ANSWER: flatbuffers::VOffsetT = 88;
+  pub const VT_LAYOUT: flatbuffers::VOffsetT = 90;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -320725,6 +320815,7 @@ impl<'a> Kind<'a> {
     builder.add_on_record_page(args.on_record_page);
     builder.add_command(args.command);
     builder.add_on_page_page(args.on_page_page);
+    if let Some(x) = args.layout { builder.add_layout(x); }
     if let Some(x) = args.answer { builder.add_answer(x); }
     if let Some(x) = args.feature_what { builder.add_feature_what(x); }
     if let Some(x) = args.joining_what { builder.add_joining_what(x); }
@@ -321067,6 +321158,13 @@ impl<'a> Kind<'a> {
     // which contains a valid value in this slot
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<Answer>>(Kind::VT_ANSWER, None)}
   }
+  #[inline]
+  pub fn layout(&self) -> Option<Layout<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<Layout>>(Kind::VT_LAYOUT, None)}
+  }
 }
 
 impl flatbuffers::Verifiable for Kind<'_> {
@@ -321119,6 +321217,7 @@ impl flatbuffers::Verifiable for Kind<'_> {
      .visit_field::<flatbuffers::ForwardsUOffset<OnFeature>>("feature_what", Self::VT_FEATURE_WHAT, false)?
      .visit_field::<u64>("question", Self::VT_QUESTION, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<Answer>>("answer", Self::VT_ANSWER, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<Layout>>("layout", Self::VT_LAYOUT, false)?
      .finish();
     Ok(())
   }
@@ -321167,6 +321266,7 @@ pub struct KindArgs<'a> {
     pub feature_what: Option<flatbuffers::WIPOffset<OnFeature<'a>>>,
     pub question: u64,
     pub answer: Option<flatbuffers::WIPOffset<Answer<'a>>>,
+    pub layout: Option<flatbuffers::WIPOffset<Layout<'a>>>,
 }
 impl<'a> Default for KindArgs<'a> {
   #[inline]
@@ -321215,6 +321315,7 @@ impl<'a> Default for KindArgs<'a> {
       feature_what: None,
       question: 0,
       answer: None,
+      layout: None,
     }
   }
 }
@@ -321397,6 +321498,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> KindBuilder<'a, 'b, A> {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<Answer>>(Kind::VT_ANSWER, answer);
   }
   #[inline]
+  pub fn add_layout(&mut self, layout: flatbuffers::WIPOffset<Layout<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<Layout>>(Kind::VT_LAYOUT, layout);
+  }
+  #[inline]
   pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> KindBuilder<'a, 'b, A> {
     let start = _fbb.start_table();
     KindBuilder {
@@ -321457,6 +321562,7 @@ impl core::fmt::Debug for Kind<'_> {
       ds.field("feature_what", &self.feature_what());
       ds.field("question", &self.question());
       ds.field("answer", &self.answer());
+      ds.field("layout", &self.layout());
       ds.finish()
   }
 }
@@ -338618,6 +338724,120 @@ impl core::fmt::Debug for PasskeyGave<'_> {
     let mut ds = f.debug_struct("PasskeyGave");
       ds.field("variant", &self.variant());
       ds.field("bytes", &self.bytes());
+      ds.finish()
+  }
+}
+pub enum LayoutOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct Layout<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for Layout<'a> {
+  type Inner = Layout<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> Layout<'a> {
+  pub const VT_VARIANT: flatbuffers::VOffsetT = 4;
+  pub const VT_AT_CHAT: flatbuffers::VOffsetT = 6;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    Layout { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args LayoutArgs
+  ) -> flatbuffers::WIPOffset<Layout<'bldr>> {
+    let mut builder = LayoutBuilder::new(_fbb);
+    builder.add_at_chat(args.at_chat);
+    builder.add_variant(args.variant);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn variant(&self) -> LayoutVariant {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<LayoutVariant>(Layout::VT_VARIANT, Some(LayoutVariant::One)).unwrap()}
+  }
+  #[inline]
+  pub fn at_chat(&self) -> bool {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(Layout::VT_AT_CHAT, Some(false)).unwrap()}
+  }
+}
+
+impl flatbuffers::Verifiable for Layout<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<LayoutVariant>("variant", Self::VT_VARIANT, false)?
+     .visit_field::<bool>("at_chat", Self::VT_AT_CHAT, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct LayoutArgs {
+    pub variant: LayoutVariant,
+    pub at_chat: bool,
+}
+impl<'a> Default for LayoutArgs {
+  #[inline]
+  fn default() -> Self {
+    LayoutArgs {
+      variant: LayoutVariant::One,
+      at_chat: false,
+    }
+  }
+}
+
+pub struct LayoutBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> LayoutBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_variant(&mut self, variant: LayoutVariant) {
+    self.fbb_.push_slot::<LayoutVariant>(Layout::VT_VARIANT, variant, LayoutVariant::One);
+  }
+  #[inline]
+  pub fn add_at_chat(&mut self, at_chat: bool) {
+    self.fbb_.push_slot::<bool>(Layout::VT_AT_CHAT, at_chat, false);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> LayoutBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    LayoutBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<Layout<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for Layout<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("Layout");
+      ds.field("variant", &self.variant());
+      ds.field("at_chat", &self.at_chat());
       ds.finish()
   }
 }

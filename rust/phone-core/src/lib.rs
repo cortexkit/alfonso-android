@@ -140,7 +140,7 @@ pub use joining::{
 };
 pub use kotlin::{
     AlertsAre, Answer, ApprovalKeyIs, Ask, Batch, CardPrompt, Command, CommandId, Computers,
-    Config, Content, End, FileField, Given, Kind, Membership, Next, Note, PhoneAddress,
+    Config, Content, End, FileField, Given, Kind, Layout, Membership, Next, Note, PhoneAddress,
     PhoneNetwork, PhoneProxy, Prompt, PushAddress, Question, QuestionNumber, Refused, Reply,
     Signal, SigningNote, SmallerPhoto, View,
 };

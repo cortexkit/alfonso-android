@@ -91,7 +91,7 @@ data class InRoom(val names: List<NameInRoom>, val offersAll: Boolean, val answe
 @Composable
 fun WithMessageBar(
     core: Core, writings: Writings, exchange: Exchange, written: Written, goes: (ToWriting) -> Unit, onCreature: (OnCreature) -> Unit = {},
-    note: (@Composable () -> Unit)? = null, page: @Composable (Covered) -> Unit,
+    note: (@Composable () -> Unit)? = null, onCursor: (Boolean) -> Unit = {}, page: @Composable (Covered) -> Unit,
 ) {
     val place = remember(writings, written.field) { writings.of(written.field) }
     val writing = place.writing
@@ -166,14 +166,17 @@ fun WithMessageBar(
         if (number != null) writing.does(number, what)
     }
     val shown by rememberUpdatedState(over)
-    val hasCursor by rememberUpdatedState<(Boolean) -> Unit> { isWriting = it }
+    val hasCursor by rememberUpdatedState(onCursor)
+    val reportsWriting by rememberUpdatedState<(Boolean) -> Unit> { isWriting = it }
     // The words have just gone out, but the core still says how many bytes too long they are.
     val tooManyBytes = facts?.tooManyBytes?.takeIf { !writing.isSending }
     val canSend by rememberUpdatedState(facts?.strip == null && tooManyBytes == null && speaking.state !is HoldState.Recording && its.none { it.state == Added.State.Coming })
     val onField = remember(writing) {
         object : OnBarField {
+            override fun focuses(hasFocus: Boolean) = hasCursor(hasFocus)
+
             override fun writes(isWriting: Boolean) {
-                hasCursor(isWriting)
+                reportsWriting(isWriting)
                 writing.writes(isWriting)
             }
 

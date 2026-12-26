@@ -1,0 +1,75 @@
+button “Menu”  14,38 44x44
+button “All Fonsos”, chosen  14,92 44x44
+button “Harbour”, not chosen, Idle · active 10m ago · 2 waiting for you  10,150 52x52
+    51,150 6x16 2
+button “Tally”, not chosen, Working · 1 waiting for you  10,209 52x52
+    52,209 4.3x16 1
+button “Juniper”, not chosen, Working  10,268 52x52
+button “Ember”, not chosen, Working  10,327 52x52
+button “Moss”, not chosen, Idle · active 3m ago  10,386 52x52
+button “Wren”, not chosen, Idle · active now  10,445 52x52
+button “Plum”, not chosen, Idle · active now  10,504 52x52
+button “Fern”, not chosen, Idle · active now  10,563 52x52
+button “Needs you”, 3  14,668 44x44
+button “Settings”  14,722 44x44
+heading “Fonsos”  92,51.7 61.7x25
+    92,51.7 61.7x25 Fonsos
+one of several “All 8, All”, chosen  165.7,47 55x34
+    178.7,54.3 16x19.3 All
+one of several “Needs you 2, Needs you”, not chosen  227.7,47 105x34
+    240.7,54.3 66.3x19.3 Needs you
+one of several “Working 3, Working”, not chosen  339.7,47 91.7x34
+    352.7,54.3 53x19.3 Working
+one of several “Idle 4, Idle”, not chosen  438.3,47 62.3x34
+    451.3,54.3 23x19.3 Idle
+button “Search Fonsos”  844,42 48x44
+button “Filter Fonsos”  892,42 48x44
+button “Harbour, Idle · active 10m ago, 2 waiting for you, Both drafts of the walk are ready. You choose which one goes to print.”  92,96 418x136
+    157,110 59x21 Harbour
+    170,131 129.3x19.3 Idle · active 10m ago
+    108,158.3 386x46.3 in 2 lines Both drafts of the walk are ready. You choose which one goes to print.
+button “Tally, Working, 1 waiting for you, Comparing the printer’s two prices with last year’s bill.”  522,96 418x136
+    587,110 34.3x21 Tally
+    600,131 53x19.3 Working
+    538,158.3 386x46.3 in 2 lines Comparing the printer’s two prices with last year’s bill.
+button “Juniper, Working, The map is drawn. I’m checking the walking times now.”  92,244 418x136
+    157,258 55x21 Juniper
+    170,279 53x19.3 Working
+    108,306.3 386x46.3 in 2 lines The map is drawn. I’m checking the walking times now.
+button “Ember, Working, Reading the tide tables of the last three summers.”  522,244 418x136
+    587,258 46.7x21 Ember
+    600,279 53x19.3 Working
+    538,306.3 376.7x23.3 Reading the tide tables of the last three summers.
+button “Moss, Idle · active 3m ago, I’m waiting for the printer’s answer.”  92,392 418x136
+    157,406 39.7x21 Moss
+    170,427 122.7x19.3 Idle · active 3m ago
+    108,454.3 270.7x23.3 I’m waiting for the printer’s answer.
+button “Wren, Idle · active now, The photos of the lighthouse are sorted. Fourteen are sharp enough for a poster.”  522,392 418x136
+    587,406 37.7x21 Wren
+    600,427 102x19.3 Idle · active now
+    538,454.3 386x46.3 in 2 lines The photos of the lighthouse are sorted. Fourteen are sharp enough for a poster.
+button “Plum, Idle · active now, The letter to the school is written.”  92,540 418x136
+    157,554 37.7x21 Plum
+    170,575 102x19.3 Idle · active now
+    108,602.3 257.3x23.3 The letter to the school is written.
+button “Fern, Idle · active now, Nothing to do at the moment.”  522,540 418x136
+    587,554 32.3x21 Fern
+    600,575 102x19.3 Idle · active now
+    538,602.3 224.3x23.3 Nothing to do at the moment.
+heading “Needs you, NEEDS YOU, 3”  983,54 92x18
+    983,54 79.3x18 NEEDS YOU
+    1068.3,54 6.7x16 3
+button “Tally, Allow using the key for the printer’s website?, 12m”  977,80 287x117.3
+    1028,93 26x18 Tally
+    1028,116 222x46.3 in 2 lines Allow using the key for the printer’s website?
+    1204,167.3 23x18 12m
+heading “Harbour, 2”  979,212.3 113.7x32
+    1020,218 59x21 Harbour
+    1086,220.3 6.7x16 2
+button “Which of the two drafts should be printed?, Blocking, 12m”  977,251.3 287x100.3
+    991,264.3 259x46.3 in 2 lines Which of the two drafts should be printed?
+    1000,318.7 52x18 Blocking
+    1204,318.7 23x18 12m
+button “May the ramp get its own picture?, 12m”  977,363.7 287x71.3
+    991,376.7 257.7x23.3 May the ramp get its own picture?
+    1204,405 23x18 12m

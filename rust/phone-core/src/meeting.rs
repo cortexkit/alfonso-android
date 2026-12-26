@@ -207,6 +207,9 @@ pub(crate) struct Meeting {
     last_id: u32,
     /// The page that is shown.
     view: View,
+    is_desk: bool,
+    /// Whose board is beside an open chat, even if a sheet is on top.
+    board_beside_chat: Option<FonsoId>,
     boards: Boards,
     histories: details::Histories,
     rooms: rooms::Rooms,
@@ -289,6 +292,8 @@ impl Meeting {
             computers: Vec::new(),
             last_id: 0,
             view,
+            is_desk: false,
+            board_beside_chat: None,
             boards: Boards::new(),
             histories: details::Histories::default(),
             rooms: rooms::Rooms::default(),
@@ -627,7 +632,7 @@ impl Meeting {
     }
 
     /// The person looks at this page now. If it's that of a Fonso, that one is chosen with it: it stands above the dock.
-    pub fn look_at(&mut self, view: View, now: Now) {
+    pub fn look_at(&mut self, view: View, beside: Option<FonsoId>, now: Now) {
         if view != View::Permissions {
             self.leave_the_permissions();
         }
@@ -639,13 +644,35 @@ impl Meeting {
             self.choose_whom_it_stands_at(now);
         }
         let was_passed = self.stops_passing();
-        if self.view != view || was_passed {
+        if self.view != view || self.board_beside_chat != beside || was_passed {
             self.view = view;
-            self.show_board(now);
+            self.board_beside_chat = beside;
+            if !self.is_desk || was_passed || self.shown_board_has_changed() {
+                self.show_board(now);
+            }
             self.show_the_others(now);
         }
         self.want();
         self.settle(now);
+    }
+
+    pub fn changes_layout(&mut self, is_desk: bool, beside: Option<FonsoId>, now: Now) {
+        self.choose_whom_it_stands_at(now);
+        self.stops_passing();
+        self.is_desk = is_desk;
+        self.board_beside_chat = beside;
+        self.show_board(now);
+        self.faces.look_elsewhere();
+        self.want();
+        self.settle(now);
+    }
+
+    pub fn chosen(&self) -> Option<&FonsoId> {
+        self.views.chosen()
+    }
+
+    pub fn board_beside_chat(&self) -> Option<&FonsoId> {
+        self.board_beside_chat.as_ref()
     }
 
     /// The same for the pages beside that of a Fonso.

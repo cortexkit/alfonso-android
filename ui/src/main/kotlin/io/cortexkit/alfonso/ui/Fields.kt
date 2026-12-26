@@ -532,9 +532,9 @@ fun DigitsField(
  * @param beside another choice for the same list: a high [Picker]. It stands below the field when it would leave too little of it.
  */
 @Composable
-fun SearchField(hint: Words, text: String, onType: (String) -> Unit, longest: Int = Int.MAX_VALUE, beside: (@Composable () -> Unit)? = null) {
-    if (beside == null) return Box(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp)) { Searching(hint, text, onType, longest) }
-    Layout({ Box { Searching(hint, text, onType, longest) }; Box { beside() } }, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp).fillMaxWidth()) { (field, choice), constraints ->
+fun SearchField(hint: Words, text: String, onType: (String) -> Unit, longest: Int = Int.MAX_VALUE, isFirst: Boolean = false, beside: (@Composable () -> Unit)? = null) {
+    if (beside == null) return Box(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp)) { Searching(hint, text, onType, longest, isFirst) }
+    Layout({ Box { Searching(hint, text, onType, longest, isFirst) }; Box { beside() } }, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp).fillMaxWidth()) { (field, choice), constraints ->
         val whole = constraints.maxWidth
         val gap = 8.dp.roundToPx()
         val loose = Constraints(maxWidth = whole)
@@ -551,15 +551,16 @@ fun SearchField(hint: Words, text: String, onType: (String) -> Unit, longest: In
 }
 
 @Composable
-internal fun Searching(hint: Words, text: String, onType: (String) -> Unit, longest: Int) {
+internal fun Searching(hint: Words, text: String, onType: (String) -> Unit, longest: Int, isFirst: Boolean = false) {
     val state = rememberTextFieldState(text)
     val touches = remember { MutableInteractionSource() }
     val isWriting by touches.collectIsFocusedAsState()
     Follows(state, text, isWriting, onType)
     val look = colors
+    val first = if (isFirst) Modifier.comesFirst(true) else Modifier
     BasicTextField(
         state,
-        Modifier.fillMaxWidth(),
+        Modifier.fillMaxWidth().then(first),
         inputTransformation = if (longest == Int.MAX_VALUE) null else InputTransformation {
             val typed = asCharSequence()
             if (typed.length > longest && Character.codePointCount(typed, 0, typed.length) > longest) replace(Character.offsetByCodePoints(typed, 0, longest), typed.length, "")
