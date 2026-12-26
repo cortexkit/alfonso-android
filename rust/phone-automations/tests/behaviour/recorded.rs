@@ -72,12 +72,15 @@ fn every_recorded_answer_shows_its_page() {
         "flows-phone-v1-key-wait-pretag",
         "flows-phone-v1-connect-needed-pretag",
         "flows-phone-v1-moved",
+        "flows-phone-v1-instance-titles-pretag",
         WATCH,
         "made-up",
     ] {
         let sums = root().join("fixtures").join(folder).join("SHA256SUMS");
         let sums = fs::read_to_string(sums).expect("the list of the samples");
-        for file in sums.lines().map(|line| &line[66..]) {
+        // The answer to `flow.display` is for other services. A phone never asks for it.
+        let is_ours = |file: &&str| !file.starts_with("display");
+        for file in sums.lines().map(|line| &line[66..]).filter(is_ours) {
             count += 1;
             writeln!(pages, "== {folder}/{file}").unwrap();
             let sample = read(folder, file);

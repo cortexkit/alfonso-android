@@ -1462,6 +1462,75 @@ SHEET
     runs Event { module: "plexus", name: "pull_request_review" }, Some("on plexus pull_request_review")
     details: Reading
 
+== flows-phone-v1-instance-titles-pretag/details-reminder.json
+SHEET
+  * Order replacement filters (remind-at_03d88b9782cb61e3) | bell | A test flow.
+    Waiting, reaches Fonso("SYNAPSE"), version Some(1)
+    words: Order  replacement filters
+    Offer { pause: true, resume: false, uninstall: true }
+    came from Template { name: "remind-at", title: None, by: Some(Fonso("SYNAPSE")) }
+    runs Once { at: 1777595400000 }, Some("at 2026-05-01 00:30:00 UTC")
+    ends at Some(1777680000000), with the first match: false
+    changes: None
+    explanation: Some("Exercises the declared trigger and grants for a test, without additional effects.")
+    manifest: 48 lines
+
+== flows-phone-v1-instance-titles-pretag/overview-instance-titles.json
+[cortexkit--flow-watch-github] 2 copies for 1 Fonsos, 0 failed | - | A test flow.
+  * example/lanterns issue #42 (cortexkit--flow-watch-github_c4ed096e23c9677c) | - | A test flow.
+    Running, reaches Fonso("SYNAPSE"), version Some(1)
+    words: A private watch note
+    Offer { pause: true, resume: false, uninstall: true }
+  * Watch a pull request, issue or release (cortexkit--flow-watch-github_b9b49665358c7e26) | - | A test flow.
+    Running, reaches Fonso("SYNAPSE"), version Some(1)
+    words: Not a title
+    Offer { pause: true, resume: false, uninstall: true }
+[remind-at] 2 copies for 1 Fonsos, 0 failed | bell | A test flow.
+  * Email the team (remind-at_fb5bf3af5f431d37) | bell | A test flow.
+    Waiting, reaches Fonso("SYNAPSE"), version Some(1)
+    words: Email the team
+    Offer { pause: true, resume: false, uninstall: true }
+  * Order replacement filters (remind-at_03d88b9782cb61e3) | bell | A test flow.
+    Waiting, reaches Fonso("SYNAPSE"), version Some(1)
+    words: Order  replacement filters
+    Offer { pause: true, resume: false, uninstall: true }
+SHEET
+  * Watch a pull request, issue or release (cortexkit--flow-watch-github_b9b49665358c7e26) | - | A test flow.
+    Running, reaches Fonso("SYNAPSE"), version Some(1)
+    words: Not a title
+    Offer { pause: true, resume: false, uninstall: true }
+    came from Template { name: "cortexkit--flow-watch-github", title: None, by: Some(Fonso("SYNAPSE")) }
+    runs Event { module: "plexus", name: "pull_request_review" }, Some("on plexus pull_request_review")
+    ends at Some(1777597200000), with the first match: false
+    details: Reading
+SHEET
+  * example/lanterns issue #42 (cortexkit--flow-watch-github_c4ed096e23c9677c) | - | A test flow.
+    Running, reaches Fonso("SYNAPSE"), version Some(1)
+    words: A private watch note
+    Offer { pause: true, resume: false, uninstall: true }
+    came from Template { name: "cortexkit--flow-watch-github", title: None, by: Some(Fonso("SYNAPSE")) }
+    runs Event { module: "plexus", name: "pull_request_review" }, Some("on plexus pull_request_review")
+    ends at Some(1777597200000), with the first match: false
+    details: Reading
+SHEET
+  * Order replacement filters (remind-at_03d88b9782cb61e3) | bell | A test flow.
+    Waiting, reaches Fonso("SYNAPSE"), version Some(1)
+    words: Order  replacement filters
+    Offer { pause: true, resume: false, uninstall: true }
+    came from Template { name: "remind-at", title: None, by: Some(Fonso("SYNAPSE")) }
+    runs Once { at: 1777595400000 }, Some("at 2026-05-01 00:30:00 UTC")
+    ends at Some(1777680000000), with the first match: false
+    details: Reading
+SHEET
+  * Email the team (remind-at_fb5bf3af5f431d37) | bell | A test flow.
+    Waiting, reaches Fonso("SYNAPSE"), version Some(1)
+    words: Email the team
+    Offer { pause: true, resume: false, uninstall: true }
+    came from Template { name: "remind-at", title: None, by: Some(Fonso("SYNAPSE")) }
+    runs Once { at: 1777595400000 }, Some("at 2026-05-01 00:30:00 UTC")
+    ends at Some(1777680000000), with the first match: false
+    details: Reading
+
 == flows-overview-watch-v2/changes.json
   * Synthetic watch flow (flow-a) | - | A test flow.
     Running, reaches EveryFonso, version Some(1)
