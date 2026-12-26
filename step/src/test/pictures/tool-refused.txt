@@ -2,8 +2,8 @@ sheet “click”  0,64 360x756
 button “Close”  18,92 44x44
 heading “click”  77,101.3 40x25
     77,101.3 40x25 click
-text “2:05 PM · Refused · Took 1.2 s”  22,146 176x18
-    22,146 176x18 2:05 PM · Refused · Took 1.2 s
+text “2:05 PM · No result · Took 1.2 s”  22,146 180.3x18
+    22,146 180.3x18 2:05 PM · No result · Took 1.2 s
 text “Refused: the screen is locked.”  30,200 190.3x16.3
     30,200 190.3x16.3 Refused: the screen is locked.
 text “Ended”  30,249.3 39x20

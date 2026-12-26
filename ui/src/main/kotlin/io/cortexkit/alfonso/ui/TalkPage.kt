@@ -414,11 +414,12 @@ fun rememberTalk(about: Any?, isCalm: Boolean = false): TalkState = rememberSave
 /**
  * A page of any length that is read from its newest row upward: a room, a chat. Few rows stand at the top, as on every page.
  *
- * It stands inside of a [WithBar]: the talk goes on behind the bar, and its last line keeps above it, also while the keyboard comes up.
+ * With a [WithBar], the talk goes on behind the bar, and its last line keeps above it, also while the keyboard comes up.
  *
  * @param rows from the oldest to the newest.
  * @param key what a row is known by, while its content changes. Android has to be able to save it, so it's a text.
  * @param sort rows of one sort are built alike. What has gone from sight is then used again for the next one of its sort.
+ * @param covered null when nothing is drawn at the foot of the page; then the talk keeps clear of Android's navigation bar itself.
  * @param second a small line below the title.
  * @param opensAt the key of the row at whose lower edge the page opens. Null for the newest one.
  * @param showsBelow so much of what follows is seen below that row.
@@ -435,7 +436,7 @@ fun rememberTalk(about: Any?, isCalm: Boolean = false): TalkState = rememberSave
  */
 @Composable
 fun <T : Any> TalkPage(
-    title: Words?, onBack: () -> Unit, back: Words, rows: List<T>, key: (T) -> String, sort: (T) -> Any, covered: Covered, state: TalkState,
+    title: Words?, onBack: () -> Unit, back: Words, rows: List<T>, key: (T) -> String, sort: (T) -> Any, covered: Covered?, state: TalkState,
     opensAt: String? = null, actions: (@Composable () -> Unit)? = null, under: (@Composable () -> Unit)? = null, empty: (@Composable () -> Unit)? = null,
     hasCome: Boolean = true, over: (@Composable () -> Unit)? = null, second: Words? = null, showsBelow: Dp = 0.dp, isWhole: Boolean = true,
     onRest: (List<T>) -> Unit = {}, bar: (@Composable () -> Unit)? = null, heightOf: (T) -> Int = { -1 }, slide: TalkSlide? = null, isLow: Boolean = false,
@@ -451,7 +452,9 @@ fun <T : Any> TalkPage(
     LaunchedEffect(state) { snapshotFlow { state.isMovedByPerson }.collect { if (it) state.moves++ } }
     val paper = colors.paper
     val beside = Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
-    Column(Modifier.fillMaxSize()) {
+    val foot = if (covered == null) Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)) else Modifier
+    val cover = covered ?: remember { Covered() }
+    Column(Modifier.fillMaxSize().then(foot)) {
         // Drawn after the talk, because the shadow of its buttons lies on it.
         Column(
             Modifier.zIndex(1f).semantics {
@@ -465,11 +468,11 @@ fun <T : Any> TalkPage(
         Box(Modifier.semantics { isTraversalGroup = true }.weight(1f).then(beside)) {
             when {
                 !hasCome -> ComesLate()
-                rows.isEmpty() -> Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).endsAbove(covered), Alignment.TopCenter) {
+                rows.isEmpty() -> Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).endsAbove(cover), Alignment.TopCenter) {
                     Box(Modifier.widthIn(max = WIDEST).padding(top = 60.dp)) { empty?.invoke() }
                 }
                 else -> {
-                    val room = remember(covered, density) { AboveBar(covered, density) }
+                    val room = remember(cover, density) { AboveBar(cover, density) }
                     LazyColumn(
                         Modifier.fillMaxSize().drawWithContent {
                             if (!state.isPlaced) return@drawWithContent
@@ -496,7 +499,7 @@ fun <T : Any> TalkPage(
                     Modifier.semantics {
                         isTraversalGroup = true
                         traversalIndex = 1f
-                    }.align(Alignment.BottomEnd).offset { IntOffset(0, -covered.pixels) }.padding(end = 12.dp),
+                    }.align(Alignment.BottomEnd).offset { IntOffset(0, -cover.pixels) }.padding(end = 12.dp),
                 ) { over() }
             }
         }

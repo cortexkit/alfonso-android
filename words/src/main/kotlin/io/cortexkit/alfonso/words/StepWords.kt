@@ -1,6 +1,7 @@
 package io.cortexkit.alfonso.words
 
 import io.cortexkit.alfonso.bridge.CopyIs
+import io.cortexkit.alfonso.bridge.chat.Call
 import io.cortexkit.alfonso.bridge.chat.CallState
 import io.cortexkit.alfonso.bridge.chat.First
 import io.cortexkit.alfonso.bridge.chat.Origin
@@ -35,17 +36,23 @@ object StepWords {
         val row = step.row
         val began = row.began.takeIf { it > 0 }
         val at = began?.let { clock.near(it, now) }
-        val isOver = state(row.state) == null
+        val running = state(row.state).takeUnless { row.unanswered }
+        val isOver = running == null
         val time = if (!isOver) began?.let { runs(it, now) } else row.took.takeIf { it.isNotEmpty() }?.let { say(R.string.step_took, Filling.Time(it)).always() }
-        val all = listOfNotNull(at?.let { say(R.string.name_alone, Filling.Time(it.text)) }, state(row.state) ?: ended(step), time?.words)
+        val all = listOfNotNull(at?.let { say(R.string.name_alone, Filling.Time(it.text)) }, running ?: ended(step), time?.words)
         return if (all.isEmpty()) null else Timed(all.reduce(Sentence::then), earliest(at?.changesAt, time?.changesAt))
     }
 
     /** The part of [stands] that says how it has failed. Null when it hasn't. */
-    fun wrong(step: Step): Sentence? = if (step.row.failed && state(step.row.state) == null) ended(step) else null
+    fun wrong(step: Step): Sentence? = if (!step.row.unanswered && step.row.failed && state(step.row.state) == null) ended(step) else null
+
+    fun unanswered(call: Call): Sentence? = if (call.unanswered) {
+        reported((call.state as? CallState.Ended)?.remark?.text) ?: say(R.string.batch_no_answer)
+    } else null
 
     /** How the call has ended: what its command has said, or else the word that its row in the chat has, such as "Refused". Null when it has simply ended. */
     private fun ended(step: Step): Sentence? {
+        unanswered(step.row)?.let { return it }
         val row = step.row.state
         return step.end?.let(::end) ?: (row as? CallState.Ended)?.let { say(R.string.name_alone, Filling.Time(it.remark.text)) } ?: if (step.row.failed) say(R.string.step_said_failed) else null
     }

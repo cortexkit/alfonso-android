@@ -2,7 +2,10 @@ package io.cortexkit.alfonso.chat
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -10,6 +13,7 @@ import androidx.compose.ui.test.performTouchInput
 import io.cortexkit.alfonso.bridge.OnChat
 import io.cortexkit.alfonso.bridge.OnSearch
 import io.cortexkit.alfonso.bridge.chat.Above
+import io.cortexkit.alfonso.bridge.chat.AllOf
 import io.cortexkit.alfonso.bridge.chat.Call
 import io.cortexkit.alfonso.bridge.chat.CallState
 import io.cortexkit.alfonso.bridge.chat.Edge
@@ -27,9 +31,11 @@ import io.cortexkit.alfonso.bridge.chat.Sign
 import io.cortexkit.alfonso.bridge.chat.Speaker
 import io.cortexkit.alfonso.bridge.chat.Stretch
 import io.cortexkit.alfonso.bridge.chat.Tone
+import io.cortexkit.alfonso.bridge.chat.Whose
 import io.cortexkit.alfonso.bridge.chat.Why
 import io.cortexkit.alfonso.bridge.display.Below
 import io.cortexkit.alfonso.bridge.display.Form
+import io.cortexkit.alfonso.bridge.words.Block
 import io.cortexkit.alfonso.ui.checks.Display
 import io.cortexkit.alfonso.ui.checks.ScreenTest
 import kotlin.coroutines.EmptyCoroutineContext
@@ -91,6 +97,67 @@ class ChatTest : ScreenTest() {
 
     @Test
     fun `the program of the chat is off`() = looks("04-program-off", conversation, facts.copy(shows = Shows.Trouble(Why.ProgramIsOff("Model Runner"))))
+
+    @Test
+    fun `a kept transcript stays readable when a backup doesn't hold the chat`() =
+        looks("chat-not-backed-up", conversation, facts.copy(shows = Shows.Closed(Why.NotBackedUp)), on = Display.all + Display.LargeDark)
+
+    @Test
+    fun `the restoration notice uses the computer's words`() =
+        looks("chat-restoring", conversation, facts.copy(shows = Shows.Trouble(Why.Restoring("This chat is being brought back from the backup."))), on = Display.all + Display.LargeDark)
+
+    private val work = Whose.Work("Check the harbour trail")
+
+    @Composable
+    private fun Transcript(rows: List<Row>, shows: Shows = Shows.Chat, goes: (ToChat) -> Unit = {}, onBack: () -> Unit = {}) =
+        CompositionLocalProvider(LocalMeasuring provides EmptyCoroutineContext) {
+            TranscriptScreen(Shown(rows, facts.copy(whose = work, shows = shows)), work.title, around.copy(computer = studioName.copy(name = "Studio")), SamplePictures, {}, goes, onBack)
+        }
+
+    @Test
+    fun `a work transcript shares the chat rows but has no message controls`() {
+        val call = Call(Sign.Terminal, "Check the map", "", false, false, CallState.Over, false, false, false, null, "1 s", 0, Form(Below.Nothing), null, "c1")
+        val rows = listOf(done, row("c1", Says.Call(call)))
+        looks("work-transcript", Display.all + Display.LargeDark) { Transcript(rows) }
+        val heard = mutableListOf<ToChat>()
+        var wentBack = false
+        screen({ Transcript(rows, goes = { heard += it }, onBack = { wentBack = true }) }) {
+            onNodeWithText(work.title).assertExists()
+            onNodeWithText("Studio").assertExists()
+            for (missing in listOf("Message Juniper", "Stop", "Search", "More for Juniper")) {
+                onNodeWithText(missing).assertDoesNotExist()
+                onNodeWithContentDescription(missing).assertDoesNotExist()
+            }
+            onNodeWithContentDescription("Chat detail").assertExists()
+            onNodeWithText("Check the map").performTouchInput { click() }
+            onNodeWithContentDescription("Back").performTouchInput { click() }
+            assertEquals(listOf(ToChat.Step("c1")), heard)
+            assertEquals(true, wentBack)
+        }
+    }
+
+    @Test
+    fun `a transcript on an unpaired computer does not show old rows`() {
+        val closed = Shows.Closed(Why.NotPaired)
+        looks("work-transcript-not-paired", Display.all + Display.LargeDark) { Transcript(listOf(done), closed) }
+        screen({ Transcript(listOf(done), closed) }) {
+            onNodeWithText("This transcript can’t be opened from this phone.").assertExists()
+            onNodeWithText("Done. The first page", substring = true).assertDoesNotExist()
+        }
+    }
+
+    @Test
+    fun `show all in a transcript opens the whole block`() {
+        val heard = mutableListOf<ToChat>()
+        val code = said("c1", written(Block.Code("text", styled("west: ready"), of = 28)), bubble = false)
+        screen({ Transcript(listOf(code), goes = { heard += it }) }) {
+            val label = "Show all 28 lines"
+            val whole = onNode(SemanticsMatcher(label) { node -> node.config.getOrNull(SemanticsActions.CustomActions)?.any { it.label == label } == true })
+            val action = whole.fetchSemanticsNode().config[SemanticsActions.CustomActions].single { it.label == label }
+            runOnUiThread { action.action() }
+            assertEquals(listOf(ToChat.Whole("c1", AllOf.Block(1, emptyList()))), heard)
+        }
+    }
 
     /** Work that goes on over midnight is parted, and a line of the app without a moment belongs to the day above it. */
     @Test

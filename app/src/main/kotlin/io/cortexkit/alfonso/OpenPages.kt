@@ -12,6 +12,7 @@ import io.cortexkit.alfonso.bridge.DockCommand
 import io.cortexkit.alfonso.bridge.FeaturePage
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.Kind
+import io.cortexkit.alfonso.bridge.OnDetails
 import io.cortexkit.alfonso.bridge.OnFeature
 import io.cortexkit.alfonso.bridge.OpenPage
 import io.cortexkit.alfonso.bridge.View
@@ -109,6 +110,21 @@ internal class OpenPages(
     /** The chat that is open with the core, seen or covered, and the search that is open in it. */
     private var openChat: FonsoId? = null
     private var openSearch: Needs.OfSearch? = null
+    private var workToOpen: Pair<FonsoId, String>? = null
+    private var wakeSetup: Pair<FonsoId, Needs.OfFeature>? = null
+
+    fun showsWork(fonso: FonsoId, id: String) {
+        workToOpen = fonso to id
+    }
+
+    /** Keep Setup behind the chat only while the person can ask to wake its sleeping Fonso. */
+    fun offersWake(fonso: FonsoId, setup: Needs.OfFeature?) {
+        if (setup == null && wakeSetup?.first != fonso) return
+        val now = setup?.let { fonso to it }
+        if (now == wakeSetup) return
+        wakeSetup = now
+        last?.let { (where, chosen) -> brings(where, asked ?: chosen) }
+    }
 
     /** The page that is still open with the core, seen or below another one that only covers it. See [Needs.OfCore.again]. */
     private var covered: Needs.OfCore? = null
@@ -164,6 +180,12 @@ internal class OpenPages(
                 if (!now.coversChat) chatEnds()
                 core.send(now.again?.takeIf { now == covered } ?: now.command)
                 now.over?.let(core::send)
+                val details = (now.command as? Kind.Show)?.view as? View.Details
+                if (details != null) {
+                    val wanted = workToOpen
+                    workToOpen = null
+                    if (wanted != null && wanted.first == details.fonso) core.send(Kind.OnDetails(details.fonso, OnDetails.Work(wanted.second)))
+                }
                 covered = if (now.again != null) now else covered?.takeIf { now.coversStep }
             }
             is Needs.OfChat -> {
@@ -227,6 +249,8 @@ internal class OpenPages(
     /** The phone has left its account. */
     fun forget() {
         again.clear()
+        workToOpen = null
+        wakeSetup = null
         settles()
     }
 
@@ -277,7 +301,8 @@ internal class OpenPages(
 
     private fun brings(where: Where, fonso: FonsoId?) {
         // The home page lies below all others.
-        val pages = listOf(atHome(where.pane, fonso, where.sheet)) + where.above.map(above)
+        val wake = wakeSetup?.takeIf { it.first == fonso && where.pane == Pane.Chat && where.sheet == null && where.above.isEmpty() }?.second
+        val pages = listOf(atHome(where.pane, fonso, where.sheet) + listOfNotNull(wake)) + where.above.map(above)
         val wanted = LinkedHashMap<Class<out Open>, Needs.OfFeature>()
         val ofBell = if (where.hasBell) inBell(where.notices) else emptyList()
         for (page in pages + listOf(ofBell)) for (one in page) if (one is Needs.OfFeature) wanted[one.open.javaClass] = one

@@ -28,6 +28,7 @@ import io.cortexkit.alfonso.ui.DayLine
 import io.cortexkit.alfonso.ui.HeldRow
 import io.cortexkit.alfonso.ui.MenuItem
 import io.cortexkit.alfonso.ui.MissingRows
+import io.cortexkit.alfonso.ui.Note
 import io.cortexkit.alfonso.ui.NowLine
 import io.cortexkit.alfonso.ui.QuotedAbove
 import io.cortexkit.alfonso.ui.Sign
@@ -77,9 +78,10 @@ internal fun OnePiece(piece: Piece, known: InPieces, isLit: Boolean, onLit: () -
             is What.Quote -> OnIts(piece.row, what.on, known, isLit, isEnd = piece.hasTime) { QuotedAbove(own(what.text)) }
             is What.About -> AboutLine(own(what.text), Sign.HangUp)
             is What.Files -> FilesOf(piece.row, what, known)
-            What.Standing -> Standing(piece.row.says, known)
+            What.Standing -> Standing(piece.row, known)
             What.Stopped -> TalkStopped(say(R.string.chat_stopped))
             What.Earlier -> MissingRows(say(R.string.chat_earlier), isComing = true) {}
+            What.NotBackedUp -> Note(say(ChatWords.notBackedUp(known.around.computer)))
             is What.Day -> Day(what.at)
             is What.Whole -> Whole(piece, what, known)
         }
@@ -169,11 +171,15 @@ private fun heldBy(row: Row, known: InPieces): List<MenuItem> {
 
 /** How a message stands, below it. */
 @Composable
-private fun Standing(says: Says, known: InPieces) = when (says) {
+private fun Standing(row: Row, known: InPieces) = when (val says = row.says) {
     is Says.Own -> {
         val own = says.own
         val back = own.takingBack
-        if (back != null) TalkStands(say(ChatWords.takingBack(back)), isUnderWay = true) else StandsOf(own.state, known.posts)
+        when {
+            back != null -> TalkStands(say(ChatWords.takingBack(back)), isUnderWay = true)
+            own.state.hasWaitStrip() -> ProblemOf(row, known, inStrip = true)
+            else -> StandsOf(own.state, known.posts)
+        }
     }
     is Says.Person -> {
         val person = says.person

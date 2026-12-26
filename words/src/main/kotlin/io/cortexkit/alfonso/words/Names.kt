@@ -2,6 +2,7 @@ package io.cortexkit.alfonso.words
 
 import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.PairedRow
+import java.util.Locale
 
 // What stands in a sentence where a name isn't known: "the computer", "the Fonso". Most of them have two forms, because they can
 // also be the first words of a sentence.
@@ -29,3 +30,10 @@ internal fun theFonso(name: String?): Filling = nameOf(name) ?: words(R.string.t
 internal fun theFonsoFirst(name: String?): Filling = nameOf(name) ?: words(R.string.the_fonso_first)
 internal fun aFonso(name: String?): Filling = nameOf(name) ?: words(R.string.a_fonso)
 internal fun aFonsoFirst(name: String?): Filling = nameOf(name) ?: words(R.string.a_fonso_first)
+
+/** Display names for providers the app can name even when their model list isn't available. */
+internal fun knownProviderName(id: String?): Filling.Name? = when (id?.lowercase(Locale.ROOT)) {
+    "anthropic" -> Filling.Name("Anthropic")
+    "openai" -> Filling.Name("OpenAI")
+    else -> null
+}

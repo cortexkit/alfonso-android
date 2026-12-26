@@ -27,6 +27,8 @@ import io.cortexkit.alfonso.bridge.chat.Facts
 import io.cortexkit.alfonso.bridge.chat.Looking
 import io.cortexkit.alfonso.bridge.chat.Place
 import io.cortexkit.alfonso.bridge.chat.Shows
+import io.cortexkit.alfonso.bridge.chat.Whose
+import io.cortexkit.alfonso.bridge.chat.Why
 import io.cortexkit.alfonso.bridge.chat.Window
 import io.cortexkit.alfonso.ui.AboveField
 import io.cortexkit.alfonso.ui.BarButton
@@ -42,10 +44,12 @@ import io.cortexkit.alfonso.ui.TalkPage
 import io.cortexkit.alfonso.ui.TalkState
 import io.cortexkit.alfonso.ui.Tone
 import io.cortexkit.alfonso.ui.WithBar
+import io.cortexkit.alfonso.ui.Words
 import io.cortexkit.alfonso.ui.clock
 import io.cortexkit.alfonso.ui.rememberIsCovered
 import io.cortexkit.alfonso.ui.rememberTalk
 import io.cortexkit.alfonso.ui.rememberTalkSlide
+import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.ui.things.LocalOffers
 import io.cortexkit.alfonso.ui.things.shown
@@ -53,6 +57,7 @@ import io.cortexkit.alfonso.words.ChatWords
 import io.cortexkit.alfonso.words.PostWords
 import io.cortexkit.alfonso.words.R
 import io.cortexkit.alfonso.words.Sentence
+import io.cortexkit.alfonso.words.computerName
 import io.cortexkit.alfonso.words.fonsoName
 import io.cortexkit.alfonso.written.MarkBar
 import io.cortexkit.alfonso.written.OpensWhat
@@ -86,8 +91,8 @@ internal const val LIT = 2_400
  */
 @Composable
 fun ChatScreen(
-    page: ChatShown?, around: AroundChat, offered: OfferedInChat, remark: Sentence?, covered: Covered, pictures: ChatPicturesFrom, does: (OnChatPage) -> Unit, goes: (ToChat) -> Unit,
-    onBack: (() -> Unit)? = null, onNewest: (Boolean) -> Unit = {}, start: @Composable () -> Unit = {},
+    page: ChatShown?, around: AroundChat, offered: OfferedInChat, remark: Sentence?, covered: Covered?, pictures: ChatPicturesFrom, does: (OnChatPage) -> Unit, goes: (ToChat) -> Unit,
+    onBack: (() -> Unit)? = null, onNewest: (Boolean) -> Unit = {}, transcriptTitle: String? = null, start: @Composable () -> Unit = {},
 ) = BoxWithConstraints(Modifier.fillMaxSize()) {
     val density = LocalDensity.current
     val direction = LocalLayoutDirection.current
@@ -96,8 +101,16 @@ fun ChatScreen(
     val width = minOf(constraints.maxWidth - edges.getLeft(density, direction) - edges.getRight(density, direction), with(density) { WIDEST.roundToPx() })
     val zone = clock().zone
     val setting = remember(width, density, letters, zone) { Setting(width, density.density, density.fontScale, letters, zone) }
-    InWidth(page, around, offered, remark, covered, pictures, does, goes, onBack, onNewest, start, setting)
+    InWidth(page, around, offered, remark, covered, pictures, does, goes, onBack, onNewest, start, setting, transcriptTitle)
 }
+
+/** A work uses the chat's rows, but never opens a message field. */
+@Composable
+fun TranscriptScreen(
+    page: ChatShown?, title: String, around: AroundChat, pictures: ChatPicturesFrom, does: (OnChatPage.Chat) -> Unit, goes: (ToChat) -> Unit, onBack: () -> Unit,
+) = ChatScreen(page, around, ReadOnly, null, null, pictures, { if (it is OnChatPage.Chat) does(it) }, goes, onBack = onBack, transcriptTitle = title)
+
+private val ReadOnly = OfferedInChat(calls = false, quotes = false, takesBackWaiting = false)
 
 /**
  * The chat at a message that was found, over the search. Nothing is written here: at its foot stands only the way to the newest messages.
@@ -111,13 +124,16 @@ fun ChatAtMessage(
 
 @Composable
 private fun InWidth(
-    page: ChatShown?, around: AroundChat, offered: OfferedInChat, remark: Sentence?, covered: Covered, pictures: ChatPicturesFrom, does: (OnChatPage) -> Unit, goes: (ToChat) -> Unit,
-    onBack: (() -> Unit)?, onNewest: (Boolean) -> Unit, start: @Composable () -> Unit, setting: Setting,
+    page: ChatShown?, around: AroundChat, offered: OfferedInChat, remark: Sentence?, covered: Covered?, pictures: ChatPicturesFrom, does: (OnChatPage) -> Unit, goes: (ToChat) -> Unit,
+    onBack: (() -> Unit)?, onNewest: (Boolean) -> Unit, start: @Composable () -> Unit, setting: Setting, transcriptTitle: String?,
 ) {
-    val kept = rememberChat(page, setting)
+    val facts = page?.facts
+    val work = (facts?.whose as? Whose.Work)?.title ?: transcriptTitle
+    val noTranscript = work != null && facts?.shows == Shows.Closed(Why.NotPaired)
+    val kept = rememberChat(page.takeUnless { noTranscript }, setting, isWork = work != null)
     // The rows of the chat before this one are never shown below another name.
-    val list = kept.list?.takeIf { page != null && it.page.number == page.number }
-    val talk = rememberTalk(around.fonso.text, isCalm = true)
+    val list = kept.list?.takeIf { !noTranscript && page != null && it.page.number == page.number }
+    val talk = rememberTalk(around.fonso to work, isCalm = true)
     val slide = rememberTalkSlide()
     val quote = remember(goes) { MarkBar(quotes = { goes(ToChat.Quote(it)) }) }
     val links = page?.links.orEmpty()
@@ -145,23 +161,28 @@ private fun InWidth(
     }
     if (page != null && list != null) {
         Tells(talk, list, kept, page.facts, does)
-        TellsNewest(talk, list, page.facts, onNewest)
+        if (work == null) TellsNewest(talk, list, page.facts, onNewest)
     }
     val clock = clock()
-    val posts = remember(around, clock) { PostWords(around.computers, { around.name }, around.isOffline, clock, around.computer) }
+    val posts = remember(around, clock) { PostWords(around.computers, { around.name }, around.isOffline, clock, around.computer, around.modelName) }
     val known = remember(around, offered, pictures, faces, texts, slide, posts, talk, does, goes) { InPieces(around, offered, pictures, faces, texts, slide, posts, talk::keeps, does, goes) }
     // Not inside of the bar, whose letters grow less than those of the page.
     var choosesLevel by rememberSaveable { mutableStateOf(false) }
-    val facts = page?.facts
-    if (choosesLevel) Levels(facts?.level, around.name, does) { choosesLevel = false }
-    val instead = facts?.let { ChatWords.shows(it.shows, around.name, around.computer) }
+    if (choosesLevel && !noTranscript) Levels(facts?.level, around.name, does) { choosesLevel = false }
+    val shown = facts?.shows
+    val why = shown?.why
+    val instead = (why as? Why.Restoring)?.text?.let(::own) ?: facts?.let { ChatWords.shows(it.shows, around.name, around.computer)?.let { words -> say(words) } }
+    val rows = list?.pieces.orEmpty()
+    val atFoot = why == Why.NotBackedUp && rows.isNotEmpty()
     TalkPage(
-        say(fonsoName(around.name)), onBack ?: {}, say(R.string.page_back), list?.pieces.orEmpty(), { it.key }, ::sortOf, covered, talk,
-        bar = if (onBack != null) null else ({ TopOf(around, offered, start, { choosesLevel = true }, goes) }),
-        under = { Under(remark, facts, around, hasRows = list?.pieces?.isNotEmpty() == true, instead) { does(OnChatPage.HasReadRemark) } },
-        empty = { if (instead != null) Empty(say(instead), if (facts.shows == Shows.NoMessages) Sign.Bubble else Sign.Away) },
-        hasCome = list != null && (list.pieces.isNotEmpty() || facts?.shows != Shows.Nothing),
-        over = if (onBack == null && (talk.isAway || facts?.below == Edge.More)) ({
+        work?.let(::own) ?: say(fonsoName(around.name)), onBack ?: {}, say(R.string.page_back), rows, { it.key }, ::sortOf, covered, talk,
+        bar = if (onBack != null || work != null) null else ({ TopOf(around, offered, start, { choosesLevel = true }, goes) }),
+        second = if (work != null && around.computer != null) say(computerName(around.computer)) else null,
+        actions = if (work != null && !noTranscript) ({ GroupButton(Sign.Gear, say(R.string.chat_detail), { choosesLevel = true }) }) else null,
+        under = { Under(remark, facts, around, hasRows = rows.isNotEmpty(), instead.takeUnless { atFoot }) { does(OnChatPage.HasReadRemark) } },
+        empty = { if (instead != null) Empty(instead, if (shown == Shows.NoMessages) Sign.Bubble else Sign.Away) },
+        hasCome = noTranscript || list != null && (rows.isNotEmpty() || shown != Shows.Nothing),
+        over = if (!noTranscript && (onBack == null || work != null) && (talk.isAway || facts?.below == Edge.More)) ({
             RoundButton(Sign.Down, say(R.string.chat_to_newest), { if (facts?.below == Edge.More) does(OnChatPage.Chat(OnChat.ToEnd)) else talk.toNewest() })
         }) else null,
         heightOf = { it.height }, slide = slide, isLow = true,
@@ -198,12 +219,12 @@ private fun TopOf(around: AroundChat, offered: OfferedInChat, start: @Composable
  * message that they are looking for; why nothing new comes; what may be missing or old.
  */
 @Composable
-private fun Under(remark: Sentence?, facts: Facts?, around: AroundChat, hasRows: Boolean, instead: Sentence?, onRead: () -> Unit) {
+private fun Under(remark: Sentence?, facts: Facts?, around: AroundChat, hasRows: Boolean, instead: Words?, onRead: () -> Unit) {
     if (remark != null) return AboveField(say(remark), say(R.string.command_dismiss), onRead, tone = Tone.Brick)
     if (facts == null) return
     val looking = facts.looking.takeIf { it != Looking.No }?.let(ChatWords::looking)
-    val line = looking ?: instead?.takeIf { hasRows } ?: ChatWords.note(facts, around.name, around.computer) ?: return
-    Note(say(line))
+    val line = looking?.let { say(it) } ?: instead?.takeIf { hasRows } ?: ChatWords.note(facts, around.name, around.computer)?.let { say(it) } ?: return
+    Note(line)
 }
 
 /** Says to the core what is in sight and what is near, when the page has come to rest and once for each screen that is scrolled. Never in each frame. */

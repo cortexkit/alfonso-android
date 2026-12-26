@@ -11,7 +11,9 @@ import io.cortexkit.alfonso.bridge.chat.Opens
 import io.cortexkit.alfonso.bridge.chat.Place
 import io.cortexkit.alfonso.bridge.chat.Row
 import io.cortexkit.alfonso.bridge.chat.Says
+import io.cortexkit.alfonso.bridge.chat.Shows
 import io.cortexkit.alfonso.bridge.chat.Stands
+import io.cortexkit.alfonso.bridge.chat.Why
 import io.cortexkit.alfonso.bridge.outbox.State
 import io.cortexkit.alfonso.bridge.words.Block
 import io.cortexkit.alfonso.bridge.words.Numbered
@@ -81,12 +83,20 @@ internal sealed interface What {
     /** The chat goes on above. */
     data object Earlier : What
 
+    data object NotBackedUp : What
+
     /** A day begins with this row. [at] is the row's own moment: the line says "Today", "Yesterday" or the date, and that changes by itself. */
     data class Day(val at: Long) : What
 }
 
 /** It's a line between two rows, and not a part of the row whose name it has. */
-internal val What.isBetween get() = this == What.Earlier || this is What.Day
+internal val What.isBetween get() = this == What.Earlier || this is What.Day || this == What.NotBackedUp
+
+internal val Shows.why get() = when (this) {
+    is Shows.Closed -> why
+    is Shows.Trouble -> why
+    else -> null
+}
 
 /** How the page is just now, as far as it changes how words are measured. @property zone where the person is, for the days. */
 internal data class Setting(val width: Int, val density: Float, val fontScale: Float, val letters: Letters, val zone: ZoneId) {
@@ -222,6 +232,10 @@ internal class Pieces(private val setting: Setting, private val diagrams: () -> 
         // Its key names the row below it. With one key for all, the list would hold this line in its place when older rows come in, and move the words that
         // somebody reads.
         if (pieces.isNotEmpty() && (first > 0 || page.facts.above == Edge.More)) pieces.add(0, Piece("above ${pieces[0].key}", pieces[0].row, What.Earlier, -1))
+        if (pieces.isNotEmpty() && last == page.rows.lastIndex && page.facts.shows.why == Why.NotBackedUp) {
+            val final = pieces.last()
+            pieces += Piece("backup ${final.key}", final.row, What.NotBackedUp, -1)
+        }
         return ChatList(page, setting, pieces, texts, opens, first <= 0, last >= page.rows.lastIndex)
     }
 
@@ -385,7 +399,8 @@ internal const val BESIDE_SIGN = 24f
 
 /** Whether there's something to say below it. A message that waits for longer or has stopped has a mark beside it, and that one says why. */
 internal fun saysHowItStands(says: Says): Boolean = when (says) {
-    is Says.Own -> says.own.takingBack != null || says.own.showsState && (says.own.state == State.OnItsWay || (says.own.state as? State.Taken)?.awaits != null)
+    is Says.Own -> says.own.takingBack != null || says.own.state.hasWaitStrip() ||
+        says.own.showsState && (says.own.state == State.OnItsWay || (says.own.state as? State.Taken)?.awaits != null)
     is Says.Person -> says.person.isTakenBack || says.person.stays != null || says.person.showsStands && says.person.stands == Stands.Waiting
     else -> false
 }

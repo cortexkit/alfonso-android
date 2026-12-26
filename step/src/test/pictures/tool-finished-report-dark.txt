@@ -1,0 +1,17 @@
+sheet “Check the gauges”  0,64 360x756
+button “Close”  18,92 44x44
+heading “Check the gauges”  77,101.3 153x25
+    77,101.3 153x25 Check the gauges
+text “2:05 PM · Took 1.2 s”  22,146 118x18
+    22,146 118x18 2:05 PM · Took 1.2 s
+heading “Report, REPORT”  22,211 55x18
+    22,211 55x18 REPORT
+button “Copy · Report, Copy”  305.7,189 32.3x48
+    305.7,211 32.3x20 Copy
+text “Code, text, 2 lines, west: ready / east: ready”  20,237 320x83
+text “Gauge: West, Level: 2.1 m”  20,332 320x78
+text “bullet, Tide gauge 1 at the harbour / bullet, Tide gauge 2 at the harbour / bullet, Tide gauge 3 at the harbour / bullet, Tide gauge 4 at the harbour / bullet, Tide gauge 5 at the harbour / bullet, Tide gauge 6 at the harbour / bullet, Tide gauge 7 at the harbour / bullet, Tide gauge 8 at the harbour / bullet, Tide gauge 9 at the harbour / bullet, Tide gauge 10 at the harbour / bullet, Tide gauge 11 at the harbour / bullet, Tide gauge 12 at the harbour”  20,422 320x306
+button “Previous call”  16,740 44x44
+text “12 of 14”  70,753 220x18
+    70,753 220x18 12 of 14
+button “Next call”  300,740 44x44

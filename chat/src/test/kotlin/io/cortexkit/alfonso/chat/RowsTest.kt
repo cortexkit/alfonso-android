@@ -223,6 +223,7 @@ class RowsTest : ScreenTest() {
             row("q4", Says.Question(Question("ask_4", "Asked Tally", "Which printer is open on Monday?", isEarlier = false, count = null, answers = emptyList(), waits = false, stands = ""))),
             row("x1", Says.Answer(Answer("ask_1", written("The page has room for one picture only."), "What should the first page of the handout show?"))), asks,
         ),
+        on = Display.all + Display.LargeDark,
     )
 
     @Test
@@ -298,7 +299,7 @@ class RowsTest : ScreenTest() {
         fun looks(name: String, why: Why, on: List<Display> = listOf(Display.Light), offersModels: Boolean = false) =
             looks(name, before208 + mine("o1", printer, stopped(why), again, offersModels = offersModels), on) { onNodeWithContentDescription("Couldn’t be sent").performTouchInput { click() } }
         looks("208-folder", Why.NoFolder("/home/ada/orchard"))
-        looks("208-model", Why.ModelGone(ModelEnd.NotSignedIn, "anthropic", "claude"), Display.all, offersModels = true)
+        looks("208-model", Why.ModelGone(ModelEnd.NotSignedIn, "anthropic", "claude"), Display.all + Display.LargeDark, offersModels = true)
         looks("208-too-long", Why.RequestTooLong(RequestTooLong(77_000, 64_000)))
     }
 
@@ -320,6 +321,19 @@ class RowsTest : ScreenTest() {
     )
 
     @Test
+    fun `a long wait has a compact strip and the same actions`() {
+        val state = State.Waiting(io.cortexkit.alfonso.bridge.outbox.WaitsFor.Refusal(io.cortexkit.alfonso.bridge.outbox.ForNow.VaultNotOpen, null, null), 0, false)
+        val row = mine("o1", printer, state, nothing.copy(tryNow = true, edit = true, delete = true))
+        looks("chat-wait-for-vault", before208 + row, Display.all + Display.LargeDark)
+        assertEquals(listOf(OnChatPage.Message(MessageId("o1"), OnMessage.TryNow)), taps(listOf(row)) {
+            onNodeWithText("Waiting for the Credential Vault.", substring = true).performTouchInput { click() }
+            onNodeWithText("Edit").assertExists()
+            onNodeWithText("Delete").assertExists()
+            onNodeWithText("Try now").performTouchInput { click() }
+        })
+    }
+
+    @Test
     fun `a long press on a message`() = looks("87-menu", listOf(put, done, me("m9", "Use the trail map from yesterday’s walk.")), listOf(Display.Light, Display.Dark)) {
         onNodeWithText("Use the trail map from yesterday’s walk.").performTouchInput { longClick() }
     }
@@ -333,6 +347,17 @@ class RowsTest : ScreenTest() {
             waitForIdle()
         }
         return heard
+    }
+
+    @Test
+    fun `only the heading stands on an earlier question, and ended questions still open`() {
+        val earlier = row("q1", Says.Question(Question("ask_1", "Asked Cedar: Which map?", "An earlier version of the question", true, null, emptyList(), false, "")))
+        val ended = row("q2", Says.Question(Question("ask_2", "Asked Cedar", "Which map shows the trail?", false, null, emptyList(), false, "")))
+        assertEquals(listOf(ToChat.Question(QuestionId("ask_1")), ToChat.Question(QuestionId("ask_2"))), taps(listOf(earlier, ended)) {
+            onNodeWithText("An earlier version of the question").assertDoesNotExist()
+            onNodeWithText("Asked Cedar: Which map?").performTouchInput { click() }
+            onNodeWithText("Which map shows the trail?").performTouchInput { click() }
+        })
     }
 
     @Test

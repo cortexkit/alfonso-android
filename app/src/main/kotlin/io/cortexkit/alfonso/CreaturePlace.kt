@@ -53,7 +53,7 @@ internal fun panelOf(fonso: FonsoId): List<Needs> = listOf(planOf(fonso), fillsO
  * @param page the chat.
  */
 @Composable
-internal fun WithBarOf(fonso: FonsoId, written: Written, core: Core, navigator: Navigator, open: OpenPages, page: @Composable (Covered) -> Unit) {
+internal fun WithBarOf(fonso: FonsoId, written: Written, core: Core, navigator: Navigator, open: OpenPages, note: (@Composable () -> Unit)? = null, page: @Composable (Covered) -> Unit) {
     val app = (LocalActivity.current ?: return).application as AlfonsoApplication
     val where by navigator.where.collectAsStateWithLifecycle()
     AtFeature(core, open, remember(fonso) { planOf(fonso) }, core.pages.setup) { plan, _ ->
@@ -86,7 +86,8 @@ internal fun WithBarOf(fonso: FonsoId, written: Written, core: Core, navigator: 
                             OnCreature.GoesToContext -> navigator.open(Destination.Behind(fonso, Place.Context))
                         }
                     },
-                    page,
+                    note = note,
+                    page = page,
                 )
             }
         }

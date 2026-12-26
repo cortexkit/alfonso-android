@@ -15,6 +15,7 @@ enum class Display(val suffix: String, val width: Int, val height: Int, val isDa
 
     /** Text at 200 %. */
     Large("-large", 360, 820, isDark = false, fontScale = 2f, top = 32, bottom = 24),
+    LargeDark("-large-dark", 360, 820, isDark = true, fontScale = 2f, top = 32, bottom = 24),
 
     /** The smallest phone, with Android's three buttons. */
     Small("-small", 320, 640, isDark = false, fontScale = 1f, top = 24, bottom = 48),

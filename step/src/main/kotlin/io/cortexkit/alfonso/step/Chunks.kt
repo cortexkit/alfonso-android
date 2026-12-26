@@ -188,10 +188,17 @@ internal class Tree(val parts: List<io.cortexkit.alfonso.bridge.display.Part>) {
         return pictures.indices.filter { at -> seen.add(pictures[at].key.let { (it as? PictureKey.Checksum)?.text ?: it }) }
     }
 
-    /** The text that the "Copy" of this caption takes, all of it, whether it's folded or not. Null for one without a "Copy". */
-    fun copiedBy(at: Int): String? = when (val copies = (parts[at].shows as? Shows.Caption)?.copies) {
+    /** What the "Copy" of this caption takes, even when the words are folded. */
+    fun copiedBy(at: Int): CopyFrom? = when (val copies = (parts[at].shows as? Shows.Caption)?.copies) {
         null -> null
-        is Copies.Text -> copies.text
-        Copies.Below -> (parts.getOrNull(at + 1)?.shows as? Shows.Source)?.source?.text
-    }?.ifEmpty { null }
+        is Copies.Text -> copies.text.takeIf(String::isNotEmpty)?.let(CopyFrom::Text)
+        Copies.Below -> (parts.getOrNull(at + 1)?.shows as? Shows.Source)?.source?.let { source ->
+            source.written?.let(CopyFrom::Written) ?: source.text.takeIf(String::isNotEmpty)?.let(CopyFrom::Text)
+        }
+    }
+}
+
+internal sealed interface CopyFrom {
+    data class Text(val words: String) : CopyFrom
+    data class Written(val words: io.cortexkit.alfonso.bridge.words.Written) : CopyFrom
 }

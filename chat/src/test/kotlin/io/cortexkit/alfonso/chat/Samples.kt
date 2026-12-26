@@ -2,6 +2,7 @@ package io.cortexkit.alfonso.chat
 
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row as InRow
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
@@ -171,8 +172,8 @@ private object NoField : OnBarField {
 
 /** A bar as the app puts it around a chat. The real one is in writing/, which the chat doesn't know. */
 @Composable
-internal fun InBar(typed: String = "", works: Boolean = false, page: @Composable (Covered) -> Unit) = WithBar(
-    bar = {
+internal fun InBar(typed: String = "", works: Boolean = false, note: (@Composable () -> Unit)? = null, page: @Composable (Covered) -> Unit) {
+    val field: @Composable () -> Unit = {
         Bar(isWriting = typed.isNotEmpty(), start = { FaceButton(around.face, own("More for Juniper"), {}) }) {
             BarBox {
                 InRow(verticalAlignment = Alignment.Bottom) {
@@ -181,17 +182,18 @@ internal fun InBar(typed: String = "", works: Boolean = false, page: @Composable
                 }
             }
         }
-    },
-    page = page,
-)
+    }
+    WithBar(bar = if (note == null) field else ({ Column { note(); field() } }), page = page)
+}
 
 /** The chat in its bar. Its words are measured where they stand, so that no test has to wait. */
 @Composable
 internal fun Chat(
     page: ChatShown?, around: AroundChat = io.cortexkit.alfonso.chat.around, offered: OfferedInChat = io.cortexkit.alfonso.chat.offered, remark: Sentence? = null, typed: String = "",
     does: (OnChatPage) -> Unit = {}, goes: (ToChat) -> Unit = {}, onNewest: (Boolean) -> Unit = {},
+    note: (@Composable () -> Unit)? = null,
 ) = CompositionLocalProvider(LocalMeasuring provides EmptyCoroutineContext) {
-    InBar(typed, page?.facts?.works == true) { covered ->
+    InBar(typed, page?.facts?.works == true, note) { covered ->
         ChatScreen(page, around, offered, remark, covered, SamplePictures, does, goes, onNewest = onNewest) { RoundButton(Sign.Menu, own("Menu"), {}) }
     }
 }

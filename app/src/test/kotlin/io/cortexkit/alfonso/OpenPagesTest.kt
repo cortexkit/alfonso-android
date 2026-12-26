@@ -5,6 +5,7 @@ import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.DockCommand
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.Kind
+import io.cortexkit.alfonso.bridge.OnDetails
 import io.cortexkit.alfonso.bridge.OnFeature
 import io.cortexkit.alfonso.bridge.OpenChat
 import io.cortexkit.alfonso.bridge.OpenDocument
@@ -19,9 +20,11 @@ import io.cortexkit.alfonso.bridge.features.OpenHiring
 import io.cortexkit.alfonso.bridge.features.OpenNotices
 import io.cortexkit.alfonso.bridge.features.OpenQuotas
 import io.cortexkit.alfonso.bridge.features.OpenSecrets
+import io.cortexkit.alfonso.bridge.features.OpenSetup
 import io.cortexkit.alfonso.bridge.features.OpenShells
 import io.cortexkit.alfonso.bridge.notes.Document
 import io.cortexkit.alfonso.bridge.notices.NoticeKey
+import io.cortexkit.alfonso.bridge.setup.Place
 import io.cortexkit.alfonso.flows.allFlows
 import io.cortexkit.alfonso.navigation.AtNotices
 import io.cortexkit.alfonso.navigation.Destination
@@ -120,6 +123,28 @@ class OpenPagesTest {
         assertEquals(listOf(View.Fonso(juniper)), goes())
         assertEquals(listOf("Chat"), goes(pane = Pane.Chat))
         assertEquals("the chat of another Fonso", listOf("Chat"), goes(pane = Pane.Chat, fonso = moss))
+    }
+
+    @Test
+    fun `the details are shown before opening the work from a call`() {
+        goes(Destination.Step(juniper, 7, "call_1"), pane = Pane.Chat)
+        sent.clear()
+        pages.showsWork(juniper, "wi_123")
+        pages.follows(Where(Pane.Details), juniper)
+        assertEquals(listOf(Kind.Show(View.Details(juniper)), Kind.OnDetails(juniper, OnDetails.Work("wi_123"))), sent.filterNot { it is Kind.Feature })
+    }
+
+    @Test
+    fun `the offer to wake a Fonso keeps Setup behind only that chat`() {
+        val setup = Needs.OfFeature(juniper, Open.Setup(OpenSetup(juniper, Place.Chat, zoneNow())), isPart = true)
+        goes(pane = Pane.Chat)
+        assertEquals(listOf("Setup"), hears { pages.offersWake(juniper, setup) })
+        val opening = checkNotNull(pages.openingOf(setup))
+        assertEquals(listOf("close $opening"), hears { pages.offersWake(juniper, null) })
+        assertNull(pages.openingOf(setup))
+        hears { pages.offersWake(juniper, setup) }
+        goes(rooms, pane = Pane.Chat)
+        assertNull(pages.openingOf(setup))
     }
 
     @Test

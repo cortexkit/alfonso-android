@@ -1,0 +1,9 @@
+button “Back”  14,38 44x44
+button “Chat detail”  300,38 48x44
+heading “Check the harbour trail, Studio”  73.7,35.7 212.7x48.3
+    73.7,35.7 212.7x24.3 Check the harbour trail
+    156,60 48.3x24 Studio
+text “Done. The first page shows the upper path, the ramp and the walking time.”, Juniper · 14:02  30,511.7 300x161.3
+button “Check the map, 1 s”  28,703 304x81
+    52,710 180.3x31.7 Check the map
+    52,741.7 27.7x35.3 1 s

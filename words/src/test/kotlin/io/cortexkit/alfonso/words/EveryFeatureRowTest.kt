@@ -80,7 +80,7 @@ class EveryFeatureRowTest {
         /** The names of the examples are no names that anybody could read, so the file has marks in their places. */
         private fun readable(sentence: Sentence): Sentence = sentence.copy(with = sentence.with.map(::readable))
         private fun readable(filling: Filling): Filling = when (filling) {
-            is Filling.Name, is Filling.Quoted, is Filling.Plain -> Filling.Name("‹…›")
+            is Filling.Name, is Filling.Quoted, is Filling.Plain, is Filling.Folder -> Filling.Name("‹…›")
             is Filling.Pieces -> Filling.Name("‹…›")
             is Filling.Words -> Filling.Words(readable(filling.sentence))
             is Filling.Number, is Filling.Decimal, is Filling.Amount, is Filling.Time, is Filling.Language -> filling

@@ -269,7 +269,7 @@ class WordsTest {
         val restoring = ForNow.Restoring(io.cortexkit.alfonso.bridge.outbox.NotBack.NeedsFolder, "/work/handout")
         val held = vault.copy(withoutEnd = io.cortexkit.alfonso.bridge.outbox.WithoutEnd.Refusal(restoring))
         assertEquals(
-            "Waiting for this chat to come back | This chat comes back once its folder is chosen on this computer. It was “/work/handout”.",
+            "Waiting for this chat to come back | This chat comes back once its folder is chosen on the computer. It was /work/handout. Your message goes out when the chat is back.",
             post(State.Taken(held), fonso),
         )
         assertEquals(

@@ -20,6 +20,10 @@ import io.cortexkit.alfonso.bridge.chat.Opens
 import io.cortexkit.alfonso.bridge.chat.Place
 import io.cortexkit.alfonso.bridge.chat.Row
 import io.cortexkit.alfonso.bridge.chat.Window
+import io.cortexkit.alfonso.bridge.outbox.ForNow
+import io.cortexkit.alfonso.bridge.outbox.NotBack
+import io.cortexkit.alfonso.bridge.outbox.State
+import io.cortexkit.alfonso.bridge.outbox.WaitsFor
 import io.cortexkit.alfonso.ui.checks.ScreenTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -132,6 +136,21 @@ class CalmTest : ScreenTest() {
                 waitForIdle()
                 assertEquals("$by, another row", before!!, top("Answer 28.")!!, 1f)
             }
+        }
+    }
+
+    @Test
+    fun `a changed waiting strip keeps the reader's place`() {
+        val rows = many(30)
+        fun page(by: ForNow) = Shown(rows + mine("held", "Send the map to print.", State.Waiting(WaitsFor.Refusal(by, null, null), 0, false)))
+        var shown by mutableStateOf(page(ForNow.VaultNotOpen))
+        screen({ Chat(shown) }, io.cortexkit.alfonso.ui.checks.Display.Small) {
+            drags(190f)
+            val before = top("Answer 28.")
+            assertTrue(before != null)
+            shown = page(ForNow.Restoring(NotBack.NeedsFolder, "/home/mila/meadow/brochures/harbour-walk"))
+            waitForIdle()
+            assertEquals(before!!, top("Answer 28.")!!, 1f)
         }
     }
 

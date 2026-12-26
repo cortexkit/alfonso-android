@@ -107,6 +107,7 @@ internal fun Text(
     modifier: Modifier = Modifier,
     align: TextAlign = TextAlign.Unspecified,
     lines: Int = Int.MAX_VALUE,
+    minLines: Int = 1,
 ) {
     val style = LocalLook.current.style(look)
     BasicText(
@@ -114,6 +115,7 @@ internal fun Text(
         modifier.says(words),
         style.merge(color = color, textAlign = align),
         maxLines = lines,
+        minLines = minLines,
         overflow = if (lines == Int.MAX_VALUE) TextOverflow.Clip else TextOverflow.Ellipsis,
     )
 }
