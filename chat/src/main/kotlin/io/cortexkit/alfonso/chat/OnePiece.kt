@@ -113,7 +113,7 @@ private fun OnIts(row: Row, on: OnGround, known: InPieces, isLit: Boolean, isEnd
     val density = LocalDensity.current
     val isOwn = on.ground == TalkGround.Own
     TalkPiece(
-        on.ground, on.isFirst, on.isLast, on.width, with(density) { on.above.toDp() }, held = if (isOwn) heldBy(row, known) else emptyList(), isLit = isLit,
+        on.ground, on.isFirst, on.isLast, on.width, with(density) { on.above.toDp() }, held = if (isOwn) heldBy(row, known) else emptyList(), whose = row.key, isLit = isLit,
         start = if (isOwn && isEnd && hasProblem(row.says)) ({ ProblemOf(row, known) }) else null, content = content,
     )
 }

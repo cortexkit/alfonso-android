@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -39,6 +40,7 @@ import io.cortexkit.alfonso.ui.DeskChatBar
 import io.cortexkit.alfonso.ui.Covered
 import io.cortexkit.alfonso.ui.Empty
 import io.cortexkit.alfonso.ui.GroupButton
+import io.cortexkit.alfonso.ui.LocalLifts
 import io.cortexkit.alfonso.ui.Note
 import io.cortexkit.alfonso.ui.RoundButton
 import io.cortexkit.alfonso.ui.Sign
@@ -50,6 +52,7 @@ import io.cortexkit.alfonso.ui.WithBar
 import io.cortexkit.alfonso.ui.Words
 import io.cortexkit.alfonso.ui.clock
 import io.cortexkit.alfonso.ui.rememberIsCovered
+import io.cortexkit.alfonso.ui.rememberLifts
 import io.cortexkit.alfonso.ui.rememberTalk
 import io.cortexkit.alfonso.ui.rememberTalkSlide
 import io.cortexkit.alfonso.ui.own
@@ -181,19 +184,21 @@ private fun InWidth(
     val instead = (why as? Why.Restoring)?.text?.let(::own) ?: facts?.let { ChatWords.shows(it.shows, around.name, around.computer)?.let { words -> say(words) } }
     val rows = list?.pieces.orEmpty()
     val atFoot = why == Why.NotBackedUp && rows.isNotEmpty()
-    TalkPage(
-        work?.let(::own) ?: say(fonsoName(around.name)), onBack ?: {}, say(R.string.page_back), rows, { it.key }, ::sortOf, covered, talk,
-        bar = if (onBack != null || work != null) null else ({ TopOf(around, offered, start, { choosesLevel = true }, goes, onDetails) }),
-        second = if (work != null && around.computer != null) say(computerName(around.computer)) else null,
-        actions = if (work != null && !noTranscript) ({ GroupButton(Sign.Gear, say(R.string.chat_detail), { choosesLevel = true }) }) else null,
-        under = { Under(remark, facts, around, hasRows = rows.isNotEmpty(), instead.takeUnless { atFoot }) { does(OnChatPage.HasReadRemark) } },
-        empty = { if (instead != null) Empty(instead, if (shown == Shows.NoMessages) Sign.Bubble else Sign.Away) },
-        hasCome = noTranscript || list != null && (rows.isNotEmpty() || shown != Shows.Nothing),
-        over = if (!noTranscript && (onBack == null || work != null) && (talk.isAway || facts?.below == Edge.More)) ({
-            RoundButton(Sign.Down, say(R.string.chat_to_newest), { if (facts?.below == Edge.More) does(OnChatPage.Chat(OnChat.ToEnd)) else talk.toNewest() })
-        }) else null,
-        heightOf = { it.height }, slide = slide, isLow = true, widest = widest,
-    ) { _, piece -> OnePiece(piece, known, isLit = piece.row.key == lit) { lit = null } }
+    CompositionLocalProvider(LocalLifts provides rememberLifts()) {
+        TalkPage(
+            work?.let(::own) ?: say(fonsoName(around.name)), onBack ?: {}, say(R.string.page_back), rows, { it.key }, ::sortOf, covered, talk,
+            bar = if (onBack != null || work != null) null else ({ TopOf(around, offered, start, { choosesLevel = true }, goes, onDetails) }),
+            second = if (work != null && around.computer != null) say(computerName(around.computer)) else null,
+            actions = if (work != null && !noTranscript) ({ GroupButton(Sign.Gear, say(R.string.chat_detail), { choosesLevel = true }) }) else null,
+            under = { Under(remark, facts, around, hasRows = rows.isNotEmpty(), instead.takeUnless { atFoot }) { does(OnChatPage.HasReadRemark) } },
+            empty = { if (instead != null) Empty(instead, if (shown == Shows.NoMessages) Sign.Bubble else Sign.Away) },
+            hasCome = noTranscript || list != null && (rows.isNotEmpty() || shown != Shows.Nothing),
+            over = if (!noTranscript && (onBack == null || work != null) && (talk.isAway || facts?.below == Edge.More)) ({
+                RoundButton(Sign.Down, say(R.string.chat_to_newest), { if (facts?.below == Edge.More) does(OnChatPage.Chat(OnChat.ToEnd)) else talk.toNewest() })
+            }) else null,
+            heightOf = { it.height }, slide = slide, isLow = true, widest = widest,
+        ) { _, piece -> OnePiece(piece, known, isLit = piece.row.key == lit) { lit = null } }
+    }
 }
 
 private val UsualBar = MarkBar()

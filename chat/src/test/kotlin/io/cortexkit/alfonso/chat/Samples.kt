@@ -83,7 +83,7 @@ internal val juniper = FonsoId("juniper")
 internal val around = AroundChat(
     juniper, "Juniper", FaceOf("juniper.png", 0x4f9c8a or (0xff shl 24)), studioName, { if (it == studio) studioName else null }, isOffline = false, waiting = 3,
 )
-internal val offered = OfferedInChat(calls = true, quotes = true, takesBackWaiting = false)
+internal val offered = OfferedInChat(calls = true, quotes = true, takesBackWaiting = true)
 
 internal val facts = Facts(
     whose = io.cortexkit.alfonso.bridge.chat.Whose.Fonso, stillAsleep = false,

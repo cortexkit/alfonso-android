@@ -171,25 +171,20 @@ val LocalHold = staticCompositionLocalOf<Hold?> { null }
 /**
  * A post: as wide as its longest line.
  *
- * @param held what can be done with it. It's a menu at the finger after a long press.
+ * @param held what can be done with it. After a long press it's a menu at the post, which comes to the front meanwhile.
  * @param over what stands above the words and is as wide as the post: [Answered], [OwnWords].
  * @param words what somebody has written, and what belongs to it.
  */
 @Composable
 fun PostCard(isOwn: Boolean, held: List<MenuItem>, over: (@Composable () -> Unit)? = null, words: @Composable () -> Unit) {
     val look = colors
-    val hold = remember { Hold() }
-    hold.actions = remember(held) { held.filter { it.press == Press.Yes }.map { item -> CustomAccessibilityAction(item.words.said) { item.onPress(); true } } }
-    val place = rememberMenuPlace()
-    var isOpen by remember { mutableStateOf(false) }
-    CompositionLocalProvider(LocalHold provides hold) {
+    CompositionLocalProvider(LocalLifts provides rememberLifts()) { Held(held, whose = "this") { touch, lifts ->
         Layout(
             {
                 Column { over?.invoke() }
                 Column { words() }
             },
-            Modifier.box(if (isOwn) look.chosen else look.card, 17.dp, if (isOwn) Color.Unspecified else look.hairline).then(if (held.isEmpty()) Modifier else Modifier.heldAt(hold, place) { isOpen = true })
-                .padding(horizontal = 13.dp, vertical = 10.dp),
+            lifts.box(if (isOwn) look.chosen else look.card, 17.dp, if (isOwn) Color.Unspecified else look.hairline).then(touch).padding(horizontal = 13.dp, vertical = 10.dp),
         ) { (above, below), constraints ->
             val loose = constraints.copy(minWidth = 0, minHeight = 0)
             val second = below.measure(loose)
@@ -200,8 +195,7 @@ fun PostCard(isOwn: Boolean, held: List<MenuItem>, over: (@Composable () -> Unit
                 second.placeRelative(0, first.height)
             }
         }
-    }
-    if (isOpen && held.isNotEmpty()) Menu(held, place, { isOpen = false })
+    } }
 }
 
 @Composable

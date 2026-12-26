@@ -391,14 +391,41 @@ class RowsTest : ScreenTest() {
                 onNodeWithText(words).performTouchInput { click() }
             })
         }
-        // One that has reached its computer and waits there: taking it back from there isn't approved yet.
-        val there = mine("o2", printer, State.Taken(null), nothing.copy(edit = true, delete = true))
-        taps(listOf(there)) {
+        // One that has reached its computer and waits there can be taken back from there.
+        for ((words, wanted) in listOf("Edit" to OnMessage.Edit, "Delete" to OnMessage.Delete)) {
+            assertEquals(listOf(OnChatPage.Message(MessageId("o2"), wanted)), taps(listOf(waitsThere)) {
+                onNodeWithText(printer).performTouchInput { longClick() }
+                waitForIdle()
+                onNodeWithText(words).performTouchInput { click() }
+            })
+        }
+        // The computer doesn't offer it, or the Fonso has the message meanwhile.
+        taps(listOf(mine("o2", printer, State.Taken(null)))) {
             onNodeWithText(printer).performTouchInput { longClick() }
             waitForIdle()
             onNodeWithText("Copy").assertExists()
             onNodeWithText("Edit").assertDoesNotExist()
             onNodeWithText("Delete").assertDoesNotExist()
+        }
+    }
+
+    private val waitsThere = mine("o2", printer, State.Taken(null), nothing.copy(edit = true, delete = true))
+
+    @Test
+    fun `a waiting message is held`() = looks("87-held", before208 + waitsThere, Display.all) {
+        onNodeWithText(printer).performTouchInput { longClick() }
+    }
+
+    /** All pieces of a message come to the front together, whichever of them the finger is on. */
+    @Test
+    fun `a held message of several paragraphs is in front as a whole`() {
+        val long = List(4) { "Paragraph ${it + 1}: use the trail map from yesterday’s walk, and put the times beside the path." }.joinToString("\n\n")
+        looks("87-held-paragraphs", listOf(put, done, me("m9", long)), listOf(Display.Light, Display.Dark)) {
+            onNodeWithText("Paragraph 2", substring = true).performTouchInput { longClick() }
+        }
+        val higherThanThePage = List(24) { "Paragraph ${it + 1}: use the trail map from yesterday’s walk." }.joinToString("\n\n")
+        looks("87-held-high", listOf(me("m9", higherThanThePage)), listOf(Display.Light)) {
+            onNodeWithText("Paragraph 22", substring = true).performTouchInput { longClick() }
         }
     }
 
