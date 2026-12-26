@@ -14,6 +14,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import io.cortexkit.alfonso.bridge.Allowed
@@ -43,13 +44,14 @@ class LeavesTest : ScreenTest() {
     private val mine = "The map, but please turn it so that the harbour is at the bottom."
 
     /** The first option is armed, as the core shows it with this text in the field and these notes on the document. */
-    private fun armed(text: String, notes: Long = 0): Page {
-        val leaves = Leaves(text.isNotBlank(), Count(notes, 0, 0))
-        val count = leaves.notes
+    private fun armed(text: String, notes: Long = 0) = armed(text, Count(notes, 0, 0))
+
+    private fun armed(text: String, count: Count, going: Count = count): Page {
+        val leaves = Leaves(text.isNotBlank(), count)
         return page(Answering.Plain(options.mapIndexed { at, it -> if (at == 0) it.copy(isChosen = true, leaves = leaves) else it }, field(text))).run {
             copy(
                 armed = Armed.Answer, can = can.copy(send = Allowed.Yes),
-                document = if (notes == 0L) null else ReviewedDocument(ReviewId("r"), count, 0, 0, Along.Go(count)),
+                document = if (going == Count(0, 0, 0)) null else ReviewedDocument(ReviewId("r"), going, 0, 0, Along.Go(going)),
             )
         }
     }
@@ -70,6 +72,11 @@ class LeavesTest : ScreenTest() {
     }
 
     @Test
+    fun `an armed option with notes, replies and marks`() = looks("question-leaves-counts", Display.all, before = { to("Or answer in your own words") }) {
+        QuestionScreen(armed(mine, Count(2, 1, 3)), 1, emptyList(), BluePhotos, {}, {})
+    }
+
+    @Test
     fun `the answer without the text, and the text below it`() = looks("question-left", Display.all, before = { to("Delete") }) {
         QuestionScreen(answered, 1, emptyList(), BluePhotos, {}, {})
     }
@@ -85,6 +92,7 @@ class LeavesTest : ScreenTest() {
         for ((page, says) in listOf(
             armed("") to "Tap again to send this answer", armed(mine) to "Tap again to answer without your text", armed(mine, 1) to "Tap again to send it with 1 note, without your text",
             armed(mine, 2) to "Tap again to send it with 2 notes, without your text", armed(" ", 2) to "Tap again to send it with 2 notes",
+            armed(mine, Count(2, 1, 3)) to "Tap again to send it with 2 notes, 1 reply and 3 marks, without your text",
         )) {
             val heard = ArrayList<Any>()
             screen({ QuestionScreen(page, 1, emptyList(), BluePhotos, { heard += it }, { heard += it }) }, Display.Long) {
@@ -94,6 +102,33 @@ class LeavesTest : ScreenTest() {
                 onAllNodesWithText(button)[if (button == says) 1 else 0].performTouchInput { click() }
                 assertEquals(listOf<Any>(OnQuestion.Send(7), OnQuestion.Send(7)), heard)
             }
+        }
+    }
+
+    @Test
+    fun `the line above the field names only what the armed option sends and keeps its room when empty`() {
+        val all = Count(2, 1, 3)
+        var page by mutableStateOf(armed(mine, all))
+        screen({ QuestionScreen(page, 1, emptyList(), BluePhotos, {}, {}) }, Display.Long) {
+            val label = "Or answer in your own words"
+            val field = onNode(hasSetTextAction() and hasContentDescription(label))
+            fun room() = field.fetchSemanticsNode().boundsInRoot.top - onNodeWithText(label, ignoreCase = true).fetchSemanticsNode().boundsInRoot.bottom
+            to(label)
+            onNodeWithText("2 notes, 1 reply and 3 marks go with your answer").assertExists()
+            val before = room()
+
+            page = armed(mine, Count(0, 1, 0), going = all)
+            onNodeWithText("1 reply goes with your answer").assertExists()
+            onNodeWithText("2 notes, 1 reply and 3 marks go with your answer").assertDoesNotExist()
+            assertEquals(before, room(), 0.1f)
+
+            page = armed(mine, Count(0, 0, 0), going = all)
+            onNodeWithText("go with your answer", substring = true).assertDoesNotExist()
+            onNodeWithText("goes with your answer", substring = true).assertDoesNotExist()
+            assertEquals(before, room(), 0.1f)
+
+            page = page.copy(document = page.document?.copy(along = Along.NotSent(all, null)))
+            onNodeWithText("Your notes couldn’t be sent yet", substring = true).assertExists()
         }
     }
 
