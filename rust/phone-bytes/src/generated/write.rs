@@ -4999,6 +4999,8 @@ pub(crate) fn in_details_card<'a>(
         effort: its_effort,
         transcript: its_transcript,
         sessions: its_sessions,
+        execution: its_execution,
+        campaign_step: its_campaign_step,
     } = from;
     let args = flat::InDetailsCardArgs {
         row: Some(in_details_work_row(to, its_row)),
@@ -5018,6 +5020,11 @@ pub(crate) fn in_details_card<'a>(
                 in_details_session(to, it)
             }))
         },
+        execution: match its_execution {
+            Some(it) => Some(to.create_string(it)),
+            None => None,
+        },
+        campaign_step: *its_campaign_step,
     };
     flat::InDetailsCard::create(to, &args)
 }
@@ -21988,6 +21995,10 @@ pub(crate) fn in_features_page<'a>(
                 its_members_page,
                 last_members_page,
             ));
+        }
+        phone_all::Page::Worker(its_worker_page) => {
+            args.variant = flat::InFeaturesPageVariant::Worker;
+            args.worker_page = Some(in_features_worker_page(to, its_worker_page));
         }
         #[allow(unreachable_patterns)]
         _ => unreachable!("a feature that isn't in the app"),
@@ -47128,6 +47139,173 @@ pub(crate) fn in_features_members_computer<'a>(
     flat::InFeaturesMembersComputer::create(to, &args)
 }
 
+pub(crate) fn in_features_worker_page<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::worker::WorkerPage,
+) -> WIPOffset<flat::InFeaturesWorkerPage<'a>> {
+    let phone_all::worker::WorkerPage {
+        about: its_about,
+        computer: its_computer,
+        controls: its_controls,
+    } = from;
+    let args = flat::InFeaturesWorkerPageArgs {
+        about: Some(in_features_open_worker(to, its_about)),
+        computer: match its_computer {
+            Some(it) => Some(computer_name(to, (&**it))),
+            None => None,
+        },
+        controls: Some(in_worker_view(to, its_controls)),
+    };
+    flat::InFeaturesWorkerPage::create(to, &args)
+}
+
+pub(crate) fn in_features_open_worker<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::worker::OpenWorker,
+) -> WIPOffset<flat::InFeaturesOpenWorker<'a>> {
+    let phone_all::worker::OpenWorker {
+        fonso: its_fonso,
+        work: its_work,
+    } = from;
+    let args = flat::InFeaturesOpenWorkerArgs {
+        fonso: Some(to.create_string(its_fonso.as_str())),
+        work: Some(in_details_work_key(to, its_work)),
+    };
+    flat::InFeaturesOpenWorker::create(to, &args)
+}
+
+pub(crate) fn in_worker_view<'a>(
+    to: &mut To<'a>,
+    from: &phone_worker::View,
+) -> WIPOffset<flat::InWorkerView<'a>> {
+    let phone_worker::View {
+        mark: its_mark,
+        reserves: its_reserves,
+        state: its_state,
+        actions: its_actions,
+        sending: its_sending,
+        question: its_question,
+        notice: its_notice,
+    } = from;
+    let args = flat::InWorkerViewArgs {
+        mark: *its_mark,
+        reserves: *its_reserves,
+        state: its_state.as_ref().map(|it| in_worker_state(it)),
+        actions: if its_actions.is_empty() {
+            None
+        } else {
+            Some({
+                let them: Vec<_> = its_actions.iter().map(|it| in_worker_action(it)).collect();
+                to.create_vector(&them)
+            })
+        },
+        sending: its_sending.as_ref().map(|it| in_worker_action(it)),
+        question: match its_question {
+            Some(it) => Some(in_worker_question(to, it)),
+            None => None,
+        },
+        notice: match its_notice {
+            Some(it) => Some(in_worker_notice(to, it)),
+            None => None,
+        },
+    };
+    flat::InWorkerView::create(to, &args)
+}
+
+pub(crate) fn in_worker_state(from: &phone_worker::State) -> flat::InWorkerState {
+    match from {
+        phone_worker::State::Running => flat::InWorkerState::Running,
+        phone_worker::State::Paused => flat::InWorkerState::Paused,
+        phone_worker::State::PausedByYou => flat::InWorkerState::PausedByYou,
+        phone_worker::State::PausedByFonso => flat::InWorkerState::PausedByFonso,
+        phone_worker::State::WaitsForAccount => flat::InWorkerState::WaitsForAccount,
+        phone_worker::State::Resuming => flat::InWorkerState::Resuming,
+        phone_worker::State::Ended => flat::InWorkerState::Ended,
+        phone_worker::State::Unknown => flat::InWorkerState::Unknown,
+    }
+}
+
+pub(crate) fn in_worker_action(from: &phone_worker::Action) -> flat::InWorkerAction {
+    match from {
+        phone_worker::Action::Pause => flat::InWorkerAction::Pause,
+        phone_worker::Action::Resume => flat::InWorkerAction::Resume,
+        phone_worker::Action::Cancel => flat::InWorkerAction::Cancel,
+    }
+}
+
+pub(crate) fn in_worker_question<'a>(
+    to: &mut To<'a>,
+    from: &phone_worker::Question,
+) -> WIPOffset<flat::InWorkerQuestion<'a>> {
+    let phone_worker::Question {
+        loss: its_loss,
+        ready: its_ready,
+        mark: its_mark,
+    } = from;
+    let args = flat::InWorkerQuestionArgs {
+        loss: match its_loss {
+            Some(it) => Some(in_worker_loss(to, it)),
+            None => None,
+        },
+        ready: *its_ready,
+        mark: *its_mark,
+    };
+    flat::InWorkerQuestion::create(to, &args)
+}
+
+pub(crate) fn in_worker_loss<'a>(
+    to: &mut To<'a>,
+    from: &phone_worker::Loss,
+) -> WIPOffset<flat::InWorkerLoss<'a>> {
+    let phone_worker::Loss {
+        commits: its_commits,
+        uncommitted: its_uncommitted,
+    } = from;
+    let args = flat::InWorkerLossArgs {
+        commits: *its_commits,
+        uncommitted: *its_uncommitted,
+    };
+    flat::InWorkerLoss::create(to, &args)
+}
+
+pub(crate) fn in_worker_notice<'a>(
+    to: &mut To<'a>,
+    from: &phone_worker::Notice,
+) -> WIPOffset<flat::InWorkerNotice<'a>> {
+    let mut args = flat::InWorkerNoticeArgs::default();
+    match from {
+        phone_worker::Notice::Busy => {
+            args.variant = flat::InWorkerNoticeVariant::Busy;
+        }
+        phone_worker::Notice::OnlyFonso => {
+            args.variant = flat::InWorkerNoticeVariant::OnlyFonso;
+        }
+        phone_worker::Notice::PauseUnsupported => {
+            args.variant = flat::InWorkerNoticeVariant::PauseUnsupported;
+        }
+        phone_worker::Notice::NotFound => {
+            args.variant = flat::InWorkerNoticeVariant::NotFound;
+        }
+        phone_worker::Notice::OnlyLooks => {
+            args.variant = flat::InWorkerNoticeVariant::OnlyLooks;
+        }
+        phone_worker::Notice::Campaign => {
+            args.variant = flat::InWorkerNoticeVariant::Campaign;
+        }
+        phone_worker::Notice::CampaignPaused => {
+            args.variant = flat::InWorkerNoticeVariant::CampaignPaused;
+        }
+        phone_worker::Notice::Refused(its_code) => {
+            args.variant = flat::InWorkerNoticeVariant::Refused;
+            args.code = Some(to.create_string(its_code));
+        }
+        phone_worker::Notice::NoAnswer => {
+            args.variant = flat::InWorkerNoticeVariant::NoAnswer;
+        }
+    }
+    flat::InWorkerNotice::create(to, &args)
+}
+
 pub(crate) fn in_features_open<'a>(
     to: &mut To<'a>,
     from: &phone_all::Open,
@@ -47245,6 +47423,10 @@ pub(crate) fn in_features_open<'a>(
         phone_all::Open::Members(its_open) => {
             args.variant = flat::InFeaturesOpenVariant::Members;
             args.open = Some(in_members_open(to, its_open));
+        }
+        phone_all::Open::Worker(its_open_worker) => {
+            args.variant = flat::InFeaturesOpenVariant::Worker;
+            args.open_worker = Some(in_features_open_worker(to, its_open_worker));
         }
         #[allow(unreachable_patterns)]
         _ => unreachable!("a feature that isn't in the app"),

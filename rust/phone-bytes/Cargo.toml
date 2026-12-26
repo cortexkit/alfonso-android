@@ -72,6 +72,7 @@ phone-views = { path = "../phone-views" }
 phone-voice = { path = "../phone-voice" }
 phone-wire = { path = "../phone-wire" }
 phone-words = { path = "../phone-words" }
+phone-worker = { path = "../phone-worker" }
 # The end mark.
 
 [lints]

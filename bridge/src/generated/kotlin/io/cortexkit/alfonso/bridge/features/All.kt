@@ -93,6 +93,9 @@ sealed interface Input {
 
     /** Of `pages.members`. */
     data class Members(val did: Did) : Input
+
+    /** Of `pages.worker`. */
+    data class Worker(val onWorker: OnWorker) : Input
 }
 
 /** Opens the page of a feature: a page that the core carries without knowing it. */
@@ -180,6 +183,9 @@ sealed interface Open {
 
     /** Of `pages.members`. */
     data class Members(val open: io.cortexkit.alfonso.bridge.members.Open) : Open
+
+    /** Of `pages.worker`. */
+    data class Worker(val openWorker: OpenWorker) : Open
 }
 
 /** The page of a feature, always whole. */
@@ -267,4 +273,7 @@ internal sealed interface Page {
 
     /** Of `pages.members`. */
     data class Members(val membersPage: MembersPage) : Page
+
+    /** Of `pages.worker`. */
+    data class Worker(val workerPage: WorkerPage) : Page
 }

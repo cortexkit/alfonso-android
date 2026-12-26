@@ -2276,6 +2276,42 @@
     <string name="work_request_reading">Reading what it was asked to do…</string>
     <string name="work_live_transcript">Live transcript</string>
     <string name="work_transcript">Transcript</string>
+    <string name="worker_pausing">Pausing…</string>
+    <string name="worker_resuming">Resuming…</string>
+    <string name="worker_stop_ask">Stop…</string>
+    <string name="worker_since">Since</string>
+    <string name="worker_paused_by_you">Paused by you</string>
+    <string name="worker_paused_by_fonso">Paused by %1$s</string>
+    <string name="worker_waits_account">Waits for a free account</string>
+    <string name="worker_busy">The computer is busy with this worker. Try again in a moment.</string>
+    <string name="worker_only_fonso">Only %1$s can start it again.</string>
+    <string name="worker_unsupported">This kind of work can’t be paused.</string>
+    <string name="worker_not_found">This worker isn’t on %1$s any more.</string>
+    <string name="worker_only_looks">This phone may only look at workers on %1$s. What each device may do is set on the computer.</string>
+    <string name="worker_refused">%1$s refused it.</string>
+    <string name="worker_copy_details">Copy details</string>
+    <string name="worker_no_answer">%1$s hasn’t answered. Look at its state before you try again.</string>
+    <string name="worker_campaign">This is one step of a larger plan. Its Fonso can pause or stop the whole plan.</string>
+    <string name="worker_campaign_paused">This is one step of a larger plan, and the plan is paused. It goes on when %1$s resumes the plan.</string>
+    <string name="worker_confirm_title">Stop this mason?</string>
+    <string name="worker_unknown_loss">What it hasn’t handed over yet may be lost.</string>
+    <string name="worker_uncommitted">files that aren’t committed yet</string>
+    <string name="worker_loss_files">This is lost: %1$s.</string>
+    <plurals name="worker_commit_count">
+        <item quantity="one">%1$s commit</item>
+        <item quantity="other">%1$s commits</item>
+    </plurals>
+    <plurals name="worker_loss_commits">
+        <item quantity="one">This is lost: %1$s commit that is only in its own copy of the project.</item>
+        <item quantity="other">This is lost: %1$s commits that are only in its own copy of the project.</item>
+    </plurals>
+    <plurals name="worker_loss_both">
+        <item quantity="one">This is lost: %1$s commit that is only in its own copy of the project, and %2$s.</item>
+        <item quantity="other">This is lost: %1$s commits that are only in its own copy of the project, and %2$s.</item>
+    </plurals>
+    <string name="worker_fonso_sees">%1$s sees that you stopped it, and won’t start it again unless you ask.</string>
+    <string name="worker_stop_lose">Stop and lose it</string>
+    <string name="worker_dont_stop">Don’t stop</string>
     <string name="took_none">&lt;1m</string>
     <string name="took_hours_minutes">%1$dh %2$dm</string>
     <string name="took_days_hours">%1$dd %2$dh</string>

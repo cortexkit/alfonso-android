@@ -287,6 +287,7 @@ where
         Order::ServiceRules(page, computer) => Order::ServiceRules(page, computer),
         Order::PermissionsMayDiffer(computer) => Order::PermissionsMayDiffer(computer),
         Order::ReadsRoom(room, mark) => Order::ReadsRoom(room, mark),
+        Order::ReadsWork(fonso, work) => Order::ReadsWork(fonso, work),
         Order::Note(line) => Order::Note(line),
     }
 }

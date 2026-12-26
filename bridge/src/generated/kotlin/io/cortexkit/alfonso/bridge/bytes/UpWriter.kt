@@ -154,6 +154,7 @@ import io.cortexkit.alfonso.bridge.features.OnSetup as OnSetupOfFeatures
 import io.cortexkit.alfonso.bridge.features.OnShells as OnShellsOfFeatures
 import io.cortexkit.alfonso.bridge.features.OnSignIns as OnSignInsOfFeatures
 import io.cortexkit.alfonso.bridge.features.OnVerify as OnVerifyOfFeatures
+import io.cortexkit.alfonso.bridge.features.OnWorker as OnWorkerOfFeatures
 import io.cortexkit.alfonso.bridge.features.Open as OpenOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenArtifacts as OpenArtifactsOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenCatalog as OpenCatalogOfFeatures
@@ -178,6 +179,7 @@ import io.cortexkit.alfonso.bridge.features.OpenSetup as OpenSetupOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenShells as OpenShellsOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenThread as OpenThreadOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenVerify as OpenVerifyOfFeatures
+import io.cortexkit.alfonso.bridge.features.OpenWorker as OpenWorkerOfFeatures
 import io.cortexkit.alfonso.bridge.features.Part as PartOfFeatures
 import io.cortexkit.alfonso.bridge.features.ReachAt as ReachAtOfFeatures
 import io.cortexkit.alfonso.bridge.features.RefusedMessage as RefusedMessageOfFeatures
@@ -338,6 +340,8 @@ import io.cortexkit.alfonso.bridge.flat.InFeaturesOnSignIns as FlatInFeaturesOnS
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOnSignInsVariant as FlatInFeaturesOnSignInsVariant
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOnVerify as FlatInFeaturesOnVerify
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOnVerifyVariant as FlatInFeaturesOnVerifyVariant
+import io.cortexkit.alfonso.bridge.flat.InFeaturesOnWorker as FlatInFeaturesOnWorker
+import io.cortexkit.alfonso.bridge.flat.InFeaturesOnWorkerVariant as FlatInFeaturesOnWorkerVariant
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpen as FlatInFeaturesOpen
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenArtifacts as FlatInFeaturesOpenArtifacts
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenCatalog as FlatInFeaturesOpenCatalog
@@ -368,6 +372,7 @@ import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenThread as FlatInFeaturesOp
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenVariant as FlatInFeaturesOpenVariant
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenVerify as FlatInFeaturesOpenVerify
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenVerifyVariant as FlatInFeaturesOpenVerifyVariant
+import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenWorker as FlatInFeaturesOpenWorker
 import io.cortexkit.alfonso.bridge.flat.InFeaturesPart as FlatInFeaturesPart
 import io.cortexkit.alfonso.bridge.flat.InFeaturesPartVariant as FlatInFeaturesPartVariant
 import io.cortexkit.alfonso.bridge.flat.InFeaturesReachAt as FlatInFeaturesReachAt
@@ -458,6 +463,7 @@ import io.cortexkit.alfonso.bridge.flat.InThreadsOnThread as FlatInThreadsOnThre
 import io.cortexkit.alfonso.bridge.flat.InThreadsOnThreadVariant as FlatInThreadsOnThreadVariant
 import io.cortexkit.alfonso.bridge.flat.InWordsTarget as FlatInWordsTarget
 import io.cortexkit.alfonso.bridge.flat.InWordsTargetVariant as FlatInWordsTargetVariant
+import io.cortexkit.alfonso.bridge.flat.InWorkerLoss as FlatInWorkerLoss
 import io.cortexkit.alfonso.bridge.flat.Kind as FlatKind
 import io.cortexkit.alfonso.bridge.flat.KindVariant as FlatKindVariant
 import io.cortexkit.alfonso.bridge.flat.Layout as FlatLayout
@@ -603,6 +609,7 @@ import io.cortexkit.alfonso.bridge.signins.Place as PlaceOfSignins
 import io.cortexkit.alfonso.bridge.signins.Seen as SeenOfSignins
 import io.cortexkit.alfonso.bridge.threads.OnThread as OnThreadOfThreads
 import io.cortexkit.alfonso.bridge.words.Target as TargetOfWords
+import io.cortexkit.alfonso.bridge.worker.Loss as LossOfWorker
 
 /** Writes what goes to the core. Each function puts one value into the buffer and returns its place there. */
 internal class UpWriter(to: FlatBufferBuilder) : Writing(to) {
@@ -2361,6 +2368,22 @@ internal class UpWriter(to: FlatBufferBuilder) : Writing(to) {
         return FlatInMembersNamed.endInMembersNamed(to)
     }
 
+    fun inFeaturesOpenWorker(from: OpenWorkerOfFeatures): Int {
+        val fonso = text(from.fonso.text)
+        val work = inDetailsWorkKey(from.work)
+        FlatInFeaturesOpenWorker.startInFeaturesOpenWorker(to)
+        FlatInFeaturesOpenWorker.addFonso(to, fonso)
+        FlatInFeaturesOpenWorker.addWork(to, work)
+        return FlatInFeaturesOpenWorker.endInFeaturesOpenWorker(to)
+    }
+
+    fun inWorkerLoss(from: LossOfWorker): Int {
+        FlatInWorkerLoss.startInWorkerLoss(to)
+        FlatInWorkerLoss.addCommits(to, from.commits)
+        FlatInWorkerLoss.addUncommitted(to, from.uncommitted)
+        return FlatInWorkerLoss.endInWorkerLoss(to)
+    }
+
     fun inFeaturesOpen(from: OpenOfFeatures): Int = when (from) {
         is OpenOfFeatures.Programs -> {
             val openPrograms = inFeaturesOpenPrograms(from.openPrograms)
@@ -2554,6 +2577,13 @@ internal class UpWriter(to: FlatBufferBuilder) : Writing(to) {
             FlatInFeaturesOpen.startInFeaturesOpen(to)
             FlatInFeaturesOpen.addVariant(to, FlatInFeaturesOpenVariant.Members)
             FlatInFeaturesOpen.addOpen(to, open)
+            FlatInFeaturesOpen.endInFeaturesOpen(to)
+        }
+        is OpenOfFeatures.Worker -> {
+            val openWorker = inFeaturesOpenWorker(from.openWorker)
+            FlatInFeaturesOpen.startInFeaturesOpen(to)
+            FlatInFeaturesOpen.addVariant(to, FlatInFeaturesOpenVariant.Worker)
+            FlatInFeaturesOpen.addOpenWorker(to, openWorker)
             FlatInFeaturesOpen.endInFeaturesOpen(to)
         }
     }
@@ -5581,6 +5611,13 @@ internal class UpWriter(to: FlatBufferBuilder) : Writing(to) {
             FlatInFeaturesInput.addDid(to, did)
             FlatInFeaturesInput.endInFeaturesInput(to)
         }
+        is InputOfFeatures.Worker -> {
+            val onWorker = inFeaturesOnWorker(from.onWorker)
+            FlatInFeaturesInput.startInFeaturesInput(to)
+            FlatInFeaturesInput.addVariant(to, FlatInFeaturesInputVariant.Worker)
+            FlatInFeaturesInput.addOnWorker(to, onWorker)
+            FlatInFeaturesInput.endInFeaturesInput(to)
+        }
     }
 
     fun inFeaturesOnPrograms(from: OnProgramsOfFeatures): Int = when (from) {
@@ -7333,6 +7370,29 @@ internal class UpWriter(to: FlatBufferBuilder) : Writing(to) {
             FlatInMembersDid.addVariant(to, FlatInMembersDidVariant.Dismiss)
             FlatInMembersDid.addSendId(to, sendId)
             FlatInMembersDid.endInMembersDid(to)
+        }
+    }
+
+    fun inFeaturesOnWorker(from: OnWorkerOfFeatures): Int = when (from) {
+        is OnWorkerOfFeatures.Press -> {
+            FlatInFeaturesOnWorker.startInFeaturesOnWorker(to)
+            FlatInFeaturesOnWorker.addVariant(to, FlatInFeaturesOnWorkerVariant.Press)
+            FlatInFeaturesOnWorker.addAction(to, from.action.ordinal)
+            FlatInFeaturesOnWorker.addMark(to, from.mark)
+            FlatInFeaturesOnWorker.endInFeaturesOnWorker(to)
+        }
+        OnWorkerOfFeatures.Dismiss -> {
+            FlatInFeaturesOnWorker.startInFeaturesOnWorker(to)
+            FlatInFeaturesOnWorker.addVariant(to, FlatInFeaturesOnWorkerVariant.Dismiss)
+            FlatInFeaturesOnWorker.endInFeaturesOnWorker(to)
+        }
+        is OnWorkerOfFeatures.Confirm -> {
+            val loss = from.loss?.let { inWorkerLoss(it) } ?: 0
+            FlatInFeaturesOnWorker.startInFeaturesOnWorker(to)
+            FlatInFeaturesOnWorker.addVariant(to, FlatInFeaturesOnWorkerVariant.Confirm)
+            FlatInFeaturesOnWorker.addMark(to, from.mark)
+            FlatInFeaturesOnWorker.addLoss(to, loss)
+            FlatInFeaturesOnWorker.endInFeaturesOnWorker(to)
         }
     }
 

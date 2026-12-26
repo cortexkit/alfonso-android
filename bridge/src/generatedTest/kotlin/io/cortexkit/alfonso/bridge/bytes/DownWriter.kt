@@ -694,6 +694,7 @@ import io.cortexkit.alfonso.bridge.features.OpenShells as OpenShellsOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenThread as OpenThreadOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenTool as OpenToolOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenVerify as OpenVerifyOfFeatures
+import io.cortexkit.alfonso.bridge.features.OpenWorker as OpenWorkerOfFeatures
 import io.cortexkit.alfonso.bridge.features.PackagePage as PackagePageOfFeatures
 import io.cortexkit.alfonso.bridge.features.PackagePicture as PackagePictureOfFeatures
 import io.cortexkit.alfonso.bridge.features.Page as PageOfFeatures
@@ -726,6 +727,7 @@ import io.cortexkit.alfonso.bridge.features.UnfinishedFile as UnfinishedFileOfFe
 import io.cortexkit.alfonso.bridge.features.VerifyPage as VerifyPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.Whole as WholeOfFeatures
 import io.cortexkit.alfonso.bridge.features.Whom as WhomOfFeatures
+import io.cortexkit.alfonso.bridge.features.WorkerPage as WorkerPageOfFeatures
 import io.cortexkit.alfonso.bridge.files.File as FileOfFiles
 import io.cortexkit.alfonso.bridge.files.Limits as LimitsOfFiles
 import io.cortexkit.alfonso.bridge.flat.AccountComputers as FlatAccountComputers
@@ -1486,6 +1488,7 @@ import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenTool as FlatInFeaturesOpen
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenVariant as FlatInFeaturesOpenVariant
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenVerify as FlatInFeaturesOpenVerify
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenVerifyVariant as FlatInFeaturesOpenVerifyVariant
+import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenWorker as FlatInFeaturesOpenWorker
 import io.cortexkit.alfonso.bridge.flat.InFeaturesPackagePage as FlatInFeaturesPackagePage
 import io.cortexkit.alfonso.bridge.flat.InFeaturesPackagePicture as FlatInFeaturesPackagePicture
 import io.cortexkit.alfonso.bridge.flat.InFeaturesPage as FlatInFeaturesPage
@@ -1525,6 +1528,7 @@ import io.cortexkit.alfonso.bridge.flat.InFeaturesVerifyPage as FlatInFeaturesVe
 import io.cortexkit.alfonso.bridge.flat.InFeaturesWhole as FlatInFeaturesWhole
 import io.cortexkit.alfonso.bridge.flat.InFeaturesWholeVariant as FlatInFeaturesWholeVariant
 import io.cortexkit.alfonso.bridge.flat.InFeaturesWhom as FlatInFeaturesWhom
+import io.cortexkit.alfonso.bridge.flat.InFeaturesWorkerPage as FlatInFeaturesWorkerPage
 import io.cortexkit.alfonso.bridge.flat.InField as FlatInField
 import io.cortexkit.alfonso.bridge.flat.InFilesFile as FlatInFilesFile
 import io.cortexkit.alfonso.bridge.flat.InFilesLimits as FlatInFilesLimits
@@ -2543,6 +2547,11 @@ import io.cortexkit.alfonso.bridge.flat.InWordsTableRow as FlatInWordsTableRow
 import io.cortexkit.alfonso.bridge.flat.InWordsTarget as FlatInWordsTarget
 import io.cortexkit.alfonso.bridge.flat.InWordsTargetVariant as FlatInWordsTargetVariant
 import io.cortexkit.alfonso.bridge.flat.InWordsWritten as FlatInWordsWritten
+import io.cortexkit.alfonso.bridge.flat.InWorkerLoss as FlatInWorkerLoss
+import io.cortexkit.alfonso.bridge.flat.InWorkerNotice as FlatInWorkerNotice
+import io.cortexkit.alfonso.bridge.flat.InWorkerNoticeVariant as FlatInWorkerNoticeVariant
+import io.cortexkit.alfonso.bridge.flat.InWorkerQuestion as FlatInWorkerQuestion
+import io.cortexkit.alfonso.bridge.flat.InWorkerView as FlatInWorkerView
 import io.cortexkit.alfonso.bridge.flat.Item as FlatItem
 import io.cortexkit.alfonso.bridge.flat.Lacks as FlatLacks
 import io.cortexkit.alfonso.bridge.flat.Lane as FlatLane
@@ -3457,6 +3466,10 @@ import io.cortexkit.alfonso.bridge.words.StyledText as StyledTextOfWords
 import io.cortexkit.alfonso.bridge.words.TableRow as TableRowOfWords
 import io.cortexkit.alfonso.bridge.words.Target as TargetOfWords
 import io.cortexkit.alfonso.bridge.words.Written as WrittenOfWords
+import io.cortexkit.alfonso.bridge.worker.Loss as LossOfWorker
+import io.cortexkit.alfonso.bridge.worker.Notice as NoticeOfWorker
+import io.cortexkit.alfonso.bridge.worker.Question as QuestionOfWorker
+import io.cortexkit.alfonso.bridge.worker.View as ViewOfWorker
 
 /** Writes what the core gives, for a core that is made for tests. Each function puts one value into the buffer and returns its place there. */
 internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
@@ -7403,12 +7416,15 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         val effort = from.effort?.let { text(it) } ?: 0
         val transcript = from.transcript?.let { inDetailsTranscript(it) } ?: 0
         val sessions = places(from.sessions) { inDetailsSession(it) }
+        val execution = from.execution?.let { text(it) } ?: 0
         FlatInDetailsCard.startInDetailsCard(to)
         FlatInDetailsCard.addRow(to, row)
         FlatInDetailsCard.addRequest(to, request)
         FlatInDetailsCard.addEffort(to, effort)
         FlatInDetailsCard.addTranscript(to, transcript)
         FlatInDetailsCard.addSessions(to, sessions)
+        FlatInDetailsCard.addExecution(to, execution)
+        FlatInDetailsCard.addCampaignStep(to, from.campaignStep)
         return FlatInDetailsCard.endInDetailsCard(to)
     }
 
@@ -18707,6 +18723,13 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
             FlatInFeaturesPage.startInFeaturesPage(to)
             FlatInFeaturesPage.addVariant(to, FlatInFeaturesPageVariant.Members)
             FlatInFeaturesPage.addMembersPage(to, membersPage)
+            FlatInFeaturesPage.endInFeaturesPage(to)
+        }
+        is PageOfFeatures.Worker -> {
+            val workerPage = inFeaturesWorkerPage(from.workerPage)
+            FlatInFeaturesPage.startInFeaturesPage(to)
+            FlatInFeaturesPage.addVariant(to, FlatInFeaturesPageVariant.Worker)
+            FlatInFeaturesPage.addWorkerPage(to, workerPage)
             FlatInFeaturesPage.endInFeaturesPage(to)
         }
     }
@@ -34655,6 +34678,107 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         return FlatInFeaturesMembersComputer.endInFeaturesMembersComputer(to)
     }
 
+    fun inFeaturesWorkerPage(from: WorkerPageOfFeatures): Int {
+        val about = inFeaturesOpenWorker(from.about)
+        val computer = from.computer?.let { computerName(it) } ?: 0
+        val controls = inWorkerView(from.controls)
+        FlatInFeaturesWorkerPage.startInFeaturesWorkerPage(to)
+        FlatInFeaturesWorkerPage.addAbout(to, about)
+        FlatInFeaturesWorkerPage.addComputer(to, computer)
+        FlatInFeaturesWorkerPage.addControls(to, controls)
+        return FlatInFeaturesWorkerPage.endInFeaturesWorkerPage(to)
+    }
+
+    fun inFeaturesOpenWorker(from: OpenWorkerOfFeatures): Int {
+        val fonso = text(from.fonso.text)
+        val work = inDetailsWorkKey(from.work)
+        FlatInFeaturesOpenWorker.startInFeaturesOpenWorker(to)
+        FlatInFeaturesOpenWorker.addFonso(to, fonso)
+        FlatInFeaturesOpenWorker.addWork(to, work)
+        return FlatInFeaturesOpenWorker.endInFeaturesOpenWorker(to)
+    }
+
+    fun inWorkerView(from: ViewOfWorker): Int {
+        val actions = ordinals(from.actions) { it.ordinal }
+        val question = from.question?.let { inWorkerQuestion(it) } ?: 0
+        val notice = from.notice?.let { inWorkerNotice(it) } ?: 0
+        FlatInWorkerView.startInWorkerView(to)
+        FlatInWorkerView.addMark(to, from.mark)
+        FlatInWorkerView.addReserves(to, from.reserves)
+        from.state?.let { present { FlatInWorkerView.addState(to, it.ordinal) } }
+        FlatInWorkerView.addActions(to, actions)
+        from.sending?.let { present { FlatInWorkerView.addSending(to, it.ordinal) } }
+        FlatInWorkerView.addQuestion(to, question)
+        FlatInWorkerView.addNotice(to, notice)
+        return FlatInWorkerView.endInWorkerView(to)
+    }
+
+    fun inWorkerQuestion(from: QuestionOfWorker): Int {
+        val loss = from.loss?.let { inWorkerLoss(it) } ?: 0
+        FlatInWorkerQuestion.startInWorkerQuestion(to)
+        FlatInWorkerQuestion.addLoss(to, loss)
+        FlatInWorkerQuestion.addReady(to, from.ready)
+        FlatInWorkerQuestion.addMark(to, from.mark)
+        return FlatInWorkerQuestion.endInWorkerQuestion(to)
+    }
+
+    fun inWorkerLoss(from: LossOfWorker): Int {
+        FlatInWorkerLoss.startInWorkerLoss(to)
+        FlatInWorkerLoss.addCommits(to, from.commits)
+        FlatInWorkerLoss.addUncommitted(to, from.uncommitted)
+        return FlatInWorkerLoss.endInWorkerLoss(to)
+    }
+
+    fun inWorkerNotice(from: NoticeOfWorker): Int = when (from) {
+        NoticeOfWorker.Busy -> {
+            FlatInWorkerNotice.startInWorkerNotice(to)
+            FlatInWorkerNotice.addVariant(to, FlatInWorkerNoticeVariant.Busy)
+            FlatInWorkerNotice.endInWorkerNotice(to)
+        }
+        NoticeOfWorker.OnlyFonso -> {
+            FlatInWorkerNotice.startInWorkerNotice(to)
+            FlatInWorkerNotice.addVariant(to, FlatInWorkerNoticeVariant.OnlyFonso)
+            FlatInWorkerNotice.endInWorkerNotice(to)
+        }
+        NoticeOfWorker.PauseUnsupported -> {
+            FlatInWorkerNotice.startInWorkerNotice(to)
+            FlatInWorkerNotice.addVariant(to, FlatInWorkerNoticeVariant.PauseUnsupported)
+            FlatInWorkerNotice.endInWorkerNotice(to)
+        }
+        NoticeOfWorker.NotFound -> {
+            FlatInWorkerNotice.startInWorkerNotice(to)
+            FlatInWorkerNotice.addVariant(to, FlatInWorkerNoticeVariant.NotFound)
+            FlatInWorkerNotice.endInWorkerNotice(to)
+        }
+        NoticeOfWorker.OnlyLooks -> {
+            FlatInWorkerNotice.startInWorkerNotice(to)
+            FlatInWorkerNotice.addVariant(to, FlatInWorkerNoticeVariant.OnlyLooks)
+            FlatInWorkerNotice.endInWorkerNotice(to)
+        }
+        NoticeOfWorker.Campaign -> {
+            FlatInWorkerNotice.startInWorkerNotice(to)
+            FlatInWorkerNotice.addVariant(to, FlatInWorkerNoticeVariant.Campaign)
+            FlatInWorkerNotice.endInWorkerNotice(to)
+        }
+        NoticeOfWorker.CampaignPaused -> {
+            FlatInWorkerNotice.startInWorkerNotice(to)
+            FlatInWorkerNotice.addVariant(to, FlatInWorkerNoticeVariant.CampaignPaused)
+            FlatInWorkerNotice.endInWorkerNotice(to)
+        }
+        is NoticeOfWorker.Refused -> {
+            val code = text(from.code)
+            FlatInWorkerNotice.startInWorkerNotice(to)
+            FlatInWorkerNotice.addVariant(to, FlatInWorkerNoticeVariant.Refused)
+            FlatInWorkerNotice.addCode(to, code)
+            FlatInWorkerNotice.endInWorkerNotice(to)
+        }
+        NoticeOfWorker.NoAnswer -> {
+            FlatInWorkerNotice.startInWorkerNotice(to)
+            FlatInWorkerNotice.addVariant(to, FlatInWorkerNoticeVariant.NoAnswer)
+            FlatInWorkerNotice.endInWorkerNotice(to)
+        }
+    }
+
     fun inFeaturesOpen(from: OpenOfFeatures): Int = when (from) {
         is OpenOfFeatures.Programs -> {
             val openPrograms = inFeaturesOpenPrograms(from.openPrograms)
@@ -34848,6 +34972,13 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
             FlatInFeaturesOpen.startInFeaturesOpen(to)
             FlatInFeaturesOpen.addVariant(to, FlatInFeaturesOpenVariant.Members)
             FlatInFeaturesOpen.addOpen(to, open)
+            FlatInFeaturesOpen.endInFeaturesOpen(to)
+        }
+        is OpenOfFeatures.Worker -> {
+            val openWorker = inFeaturesOpenWorker(from.openWorker)
+            FlatInFeaturesOpen.startInFeaturesOpen(to)
+            FlatInFeaturesOpen.addVariant(to, FlatInFeaturesOpenVariant.Worker)
+            FlatInFeaturesOpen.addOpenWorker(to, openWorker)
             FlatInFeaturesOpen.endInFeaturesOpen(to)
         }
     }

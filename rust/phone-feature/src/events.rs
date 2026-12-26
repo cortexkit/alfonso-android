@@ -393,6 +393,8 @@ pub enum Order<O, P> {
     /// [`OpenRoom::looked`](crate::OpenRoom::looked) in the [facts](crate::Facts::open_room) has it as soon as an answer is here that was asked
     /// for after this. When another room is open by then, nothing happens.
     ReadsRoom(RoomId, u64),
+    /// Read the details of this work again, but only if its card is still open.
+    ReadsWork(FonsoId, phone_views::WorkKey),
 
     /// A line for the app's record. Never a name, a word of an answer or anything else that is private.
     Note(String),

@@ -295,6 +295,30 @@ fn a_score_keeps_its_half_and_an_odd_one_is_none() {
 }
 
 #[test]
+fn worker_controls_address_only_the_last_execution_of_open_work() {
+    let runs = json!({"executions": [
+        {"executionId": "bg_first"}, {"executionId": "bg_last"},
+        {"session": "no-execution-id"}
+    ], "parent": {"kind": "spec_campaign", "id": "campaign"}});
+    let open = with(done("1", 5), json!({"status": "paused", "endedAtMs": null}));
+    let key = key(WorkKind::Mason, "1");
+    let card = |one| {
+        Phone::with(&newest(&[with(one, runs.clone())], None, &[], &[]))
+            .details
+            .card(&key)
+            .expect("a card")
+    };
+    let open_card = card(open.clone());
+    assert_eq!(open_card.execution.as_deref(), Some("bg_last"));
+    assert!(open_card.campaign_step);
+    assert_eq!(
+        card(with(open, json!({"status": "cancelled"}))).execution,
+        None
+    );
+    assert_eq!(card(done("1", 5)).execution, None);
+}
+
+#[test]
 fn a_transcript_is_offered_only_where_the_computer_promises_one() {
     let session = |id: &str| json!({"runner": "broca", "harness": "h", "session": id});
     let card = |one: Value| {

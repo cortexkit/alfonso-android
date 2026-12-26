@@ -91,6 +91,7 @@ impl Work {
             computer.offers = announced.offers;
             computer.reviews_presence = announced.reviews_presence;
             computer.marks_presence = announced.marks_presence;
+            computer.worker_control = self.features.worker_control(computer.session);
             if let Some(doing) = &self.doing {
                 let number = computer.id.0;
                 (computer.signing, computer.clock_ahead) = doing.signs_for_a_feature(number);
@@ -107,6 +108,14 @@ impl Work {
         let resets = self.doing.as_ref().map(Doing::resets).unwrap_or_default();
         let doing = self.doing.as_ref();
         let (owed, not_owed) = doing.map(Doing::owed_for_features).unwrap_or_default();
+        let open_work = meeting.open_work_for_features().map(|work| {
+            known
+                .open_work
+                .as_ref()
+                .filter(|known| ***known == work)
+                .cloned()
+                .unwrap_or_else(|| Arc::new(work))
+        });
         Some(Facts {
             owed,
             not_owed,
@@ -135,6 +144,7 @@ impl Work {
             told: known.told.clone(),
             service_rules: meeting.rules_for_a_feature(known.service_rules.as_ref()),
             open_room: meeting.open_room_for_features(),
+            open_work,
             is_asked_elsewhere,
             computers: computers.into(),
             account_members: self.entrance.account_members.clone(),
@@ -181,6 +191,11 @@ impl Work {
             Does::ReadsRoom(room, mark) => {
                 if let Some(meeting) = &mut self.meeting {
                     meeting.input(Input::LookAtRoom { room, mark }, now.now());
+                }
+            }
+            Does::ReadsWork(fonso, work) => {
+                if let Some(meeting) = &mut self.meeting {
+                    meeting.reads_open_work(&fonso, &work);
                 }
             }
             Does::Job(job) => self.job(Job::Feature(job)),

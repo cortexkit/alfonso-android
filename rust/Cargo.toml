@@ -81,6 +81,7 @@
 #               connection, clock, thread or file
 # phone-shells  the commands of a Fonso: their list, the page of one with its output, and stopping it, without connection,
 #               clock, thread or file
+# phone-worker  pausing, resuming and stopping a worker, without connection, clock, thread or file
 # phone-profile what every Fonso knows about the person, one profile for all computers, and changing it, without connection, clock,
 #               thread or file
 # phone-folders which folders of a computer Fonsos may work in, and approving one, without connection, clock, thread or file

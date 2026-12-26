@@ -12,6 +12,7 @@ import androidx.compose.ui.test.AndroidComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
@@ -75,8 +76,11 @@ import io.cortexkit.alfonso.bridge.details.WorkRow
 import io.cortexkit.alfonso.bridge.details.WorkTime
 import io.cortexkit.alfonso.bridge.features.Lines
 import io.cortexkit.alfonso.bridge.features.OnShells
+import io.cortexkit.alfonso.bridge.features.OnWorker
+import io.cortexkit.alfonso.bridge.features.OpenWorker
 import io.cortexkit.alfonso.bridge.features.Part
 import io.cortexkit.alfonso.bridge.features.ShellsPage
+import io.cortexkit.alfonso.bridge.features.WorkerPage
 import io.cortexkit.alfonso.bridge.shells.Choice
 import io.cortexkit.alfonso.bridge.shells.Commands
 import io.cortexkit.alfonso.bridge.shells.How as Ran
@@ -94,6 +98,12 @@ import io.cortexkit.alfonso.bridge.shells.Text
 import io.cortexkit.alfonso.bridge.shells.TextId
 import io.cortexkit.alfonso.bridge.shells.What
 import io.cortexkit.alfonso.bridge.shells.Who
+import io.cortexkit.alfonso.bridge.worker.Action
+import io.cortexkit.alfonso.bridge.worker.Loss
+import io.cortexkit.alfonso.bridge.worker.Notice
+import io.cortexkit.alfonso.bridge.worker.Question
+import io.cortexkit.alfonso.bridge.worker.State as WorkerState
+import io.cortexkit.alfonso.bridge.worker.View as WorkerView
 import io.cortexkit.alfonso.bridge.words.StyledText
 import io.cortexkit.alfonso.ui.FrameOfFonso
 import io.cortexkit.alfonso.ui.RoundButton
@@ -170,12 +180,13 @@ class DetailsTest : ScreenTest() {
     /** In the frame of the home page, with its two buttons, its head, and an empty place for the dock. */
     private fun shows(
         details: Details?, shells: ShellsPage? = null, heard: MutableList<Any> = ArrayList(), fonso: FonsoId = juniper, on: ComputerKey = ComputerKey("studio"),
-        wantsShells: Boolean = false,
+        wantsShells: Boolean = false, worker: WorkerPage? = null,
     ): @Composable () -> Unit = {
         val named = row.named()
         FrameOfFonso(say(named.name), named.face.color, { RoundButton(Sign.Menu, say(R.string.menu), {}) }, { RoundButton(Sign.Filter, say(R.string.home_filter), {}) }, {}, 80.dp) { room ->
             val head = @Composable { StandsRow(named.face, "juniper", Shown(Stands.Well, own("Working")), own("Harbour walk · studio")) }
-            DetailsScreen(fonso, "Juniper", details, shells, room, head, { heard += it }, { heard += it }, { heard += it }, {}, computer = on, wantsShells = wantsShells)
+            DetailsScreen(fonso, "Juniper", details, shells, room, head, { heard += it }, { heard += it }, { heard += it }, {}, computer = on, wantsShells = wantsShells,
+                worker = worker, doesWorker = { heard += it })
         }
     }
 
@@ -210,7 +221,7 @@ class DetailsTest : ScreenTest() {
     private val card = Card(
         works[2].row.copy(model = ModelName("Anthropic", "Claude Opus 5.6")),
         WholeRequest.Words(OwnWords("Draw one map of the harbour walk for a handout on A5. Show the upper path and the lower loop in two colors that also differ in black and white. Mark the ramp at the lookout, the two benches and the ferry.\n\nKeep the names of the streets as they are on the signs.")),
-        "high", Transcript("broca", "opencode2", "ses_1"), emptyList(),
+        "high", Transcript("broca", "opencode2", "ses_1"), emptyList(), null, false,
     )
 
     private fun with(card: Card) = details.copy(facts = facts.copy(card = card))
@@ -242,6 +253,55 @@ class DetailsTest : ScreenTest() {
         val overnight = WorkTime.Took(6 * hour, began = now - 20 * hour, ended = now - 9 * hour)
         looks("35-one-work-overnight", content = shows(with(card.copy(transcript = null, row = card.row.copy(time = overnight)))))
         looks("35-one-work-paused", content = shows(with(card.copy(transcript = null, row = works[0].row.copy(doing = Doing.Paused(OwnWords("Until the tide is out")), time = WorkTime.InState(now - hour)), request = WholeRequest.Nothing))))
+    }
+
+    private val workerCard = card.copy(
+        row = works[0].row.copy(model = ModelName("Anthropic", "Claude Opus 5.6"), time = WorkTime.Since(now - 12 * minute, 0)),
+        request = WholeRequest.Words(OwnWords("Walk the lower loop on the map again and measure it. Take the way behind the boathouse, which is open since Monday, and note where the path gets steeper than six percent.")),
+        execution = "bg_lower_loop",
+    )
+    private val workerPage = WorkerPage(OpenWorker(juniper, workerCard.row.key), studio,
+        WorkerView(1, true, WorkerState.Running, listOf(Action.Pause, Action.Cancel), null, null, null))
+
+    @Test
+    fun workerPictures() {
+        val displays = listOf(Display.Light, Display.Dark, Display.Large, Display.LargeDark)
+        val work = with(workerCard).copy(work = listOf(live) + works.drop(1))
+        looks("worker-running", displays, content = shows(work, worker = workerPage))
+        looks("worker-paused", displays, content = shows(work, worker = workerPage.copy(controls = workerPage.controls.copy(
+            state = WorkerState.PausedByYou, actions = listOf(Action.Resume, Action.Cancel),
+        ))))
+        looks("worker-stop-question", displays, content = shows(work, worker = workerPage.copy(controls = workerPage.controls.copy(
+            question = Question(Loss(1, true), true, 2),
+        ))))
+        looks("worker-campaign-step", displays, content = shows(work, worker = workerPage.copy(controls = workerPage.controls.copy(
+            actions = emptyList(), notice = Notice.Campaign,
+        ))))
+    }
+
+    @Test
+    fun workerButtonsSendOnlyTheirOwnIntent() {
+        val heard = ArrayList<Any>()
+        val work = with(workerCard)
+        screen(shows(work, heard = heard, worker = workerPage)) {
+            onNodeWithText("Pause").performTouchInput { click() }
+            onNodeWithText("Stop…").performTouchInput { click() }
+        }
+        assertEquals(listOf(OnWorker.Press(Action.Pause, 1), OnWorker.Press(Action.Cancel, 1)), heard)
+        heard.clear()
+        val losses = Loss(1, true)
+        val asking = workerPage.copy(controls = workerPage.controls.copy(question = Question(losses, false, 2)))
+        screen(shows(work, heard = heard, worker = asking)) {
+            onNodeWithText("Stop and lose it").assertIsNotEnabled()
+            onNodeWithText("Don’t stop").performTouchInput { click() }
+        }
+        assertEquals(listOf(OnWorker.Dismiss), heard)
+        heard.clear()
+        val ready = asking.copy(controls = asking.controls.copy(question = Question(losses, true, 2)))
+        screen(shows(work, heard = heard, worker = ready)) {
+            onNodeWithText("Stop and lose it").performTouchInput { click() }
+        }
+        assertEquals(listOf(OnWorker.Confirm(2, losses)), heard)
     }
 
     @Test

@@ -2108,6 +2108,7 @@ dependencies = [
  "phone-verify",
  "phone-views",
  "phone-wire",
+ "phone-worker",
  "serde_json",
  "sha2 0.10.9",
  "zeroize",
@@ -2252,6 +2253,7 @@ dependencies = [
  "phone-voice",
  "phone-wire",
  "phone-words",
+ "phone-worker",
  "serde_json",
 ]
 
@@ -3102,6 +3104,13 @@ dependencies = [
  "serde_json",
  "service-answers",
  "zeroize",
+]
+
+[[package]]
+name = "phone-worker"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
 ]
 
 [[package]]

@@ -279,6 +279,8 @@ pub const OPERATIONS: &[(&str, &str, Kind)] = &[
     (PREFRONTAL, "work.graph", Question),
     (PREFRONTAL, "work.graph_watch", Watch),
     (PREFRONTAL, "work.row", Question),
+    (PREFRONTAL, "worker.control", Change),
+    (PREFRONTAL, "worker.control_state", Question),
     (PREFRONTAL, "worker.roles", Question),
     (STRIATUM, "route.head_choices", Question),
     // It writes the choice down, so that the service that does the job can name it.

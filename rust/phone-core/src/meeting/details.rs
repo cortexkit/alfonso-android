@@ -15,7 +15,7 @@ use std::collections::HashMap;
 
 use phone_changes::Answer;
 use phone_documents::Rank as Turn;
-use phone_feature::Offer;
+use phone_feature::{Offer, OpenWork, WorkKey};
 use phone_link::{
     ComputerId, Event, FonsoNumber, Rank, ReadingId, Refusal, RefusalDetail, Thing, Wanted,
 };
@@ -112,6 +112,30 @@ impl Meeting {
         match &self.view {
             View::Details(fonso) => Some(fonso),
             _ => None,
+        }
+    }
+
+    /// Keep the feature and card on the same reading, even while the feature is on top.
+    pub(crate) fn open_work_for_features(&self) -> Option<OpenWork> {
+        let fonso = self.shown_history()?;
+        let card = self.views.open_work(fonso)?;
+        Some(OpenWork {
+            computer: self.views.computer_of_open_work(fonso),
+            fonso: fonso.clone(),
+            key: card.row.key.clone(),
+            execution: card.execution.clone(),
+            doing: card.row.doing.clone(),
+        })
+    }
+
+    pub(crate) fn reads_open_work(&mut self, fonso: &FonsoId, work: &WorkKey) {
+        if self.shown_history() == Some(fonso)
+            && self
+                .views
+                .open_work(fonso)
+                .is_some_and(|card| &card.row.key == work)
+        {
+            self.must_read_the_history();
         }
     }
 

@@ -41,6 +41,7 @@ mod signins;
 mod small;
 mod threads;
 pub mod verify;
+pub mod worker;
 
 use phone_feature::{Boxed, Feature, Parcel, Random};
 
@@ -73,6 +74,7 @@ features! {
     Threads: threads::Threads;
     Artifacts: artifacts::Artifacts;
     Members: members::Members;
+    Worker: worker::Worker;
     #[cfg(feature = "small")]
     Small: small::Small;
 }

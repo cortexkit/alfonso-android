@@ -16,6 +16,7 @@ use crate::computer::{Due, News, NoAnswer, State};
 #[cfg(feature = "test-world")]
 use crate::test_world::long::{Diary, Long};
 use crate::track::{Event, Track};
+use crate::worker::Worker;
 use crate::world::World;
 
 /// How the world is played.
@@ -105,6 +106,7 @@ struct Arrival {
 /// All moments in its functions are counted in milliseconds from the beginning of the world.
 pub struct Player {
     world: World,
+    worker: Option<Worker>,
     way: Way,
     account: Box<dyn Account>,
     states: Vec<State>,
@@ -195,6 +197,7 @@ impl Player {
                 .collect(),
             cut: vec![false; computers.len()],
             tracks: computers.map(|at| Track::new(&world, at, way)).collect(),
+            worker: world.has_worker.then(|| Worker::new(world.began)),
             world,
             way,
             account,
@@ -551,13 +554,25 @@ impl Player {
     fn is_called(&mut self, at: usize, call: &Call, now: Millis) -> Result<Vec<u8>, NoAnswer> {
         self.last_call += 1;
         let (time, number) = (self.time_of_day(now), self.last_call);
+        if at == 0
+            && let Some(worker) = &mut self.worker
+            && let Some(answer) = worker.call(call, time)
+        {
+            return Ok(answer);
+        }
         #[cfg(feature = "test-world")]
         if let Some(body) = (self.long.as_mut()).and_then(|long| long.answers(at, call, time)) {
             return Ok(body);
         }
         let asked = self.world.asked(call);
         let name = asked.call.clone();
-        let (answer, news) = self.states[at].is_called(&self.world, asked, time, number);
+        let (mut answer, news) = self.states[at].is_called(&self.world, asked, time, number);
+        if at == 0
+            && let Some(worker) = &self.worker
+            && let Ok(body) = &mut answer
+        {
+            worker.add_to_details(&name, body);
+        }
         self.tell_the_watches(at, &news, now);
         if answer == Err(NoAnswer::NotOffered) {
             self.not_offered.insert(name);
@@ -670,6 +685,7 @@ impl Player {
         self.last_session += 1;
         let session = SessionId(self.last_session);
         let offers = self.world.offers(its.computer);
+        let worker_control = self.world.has_worker && its.computer == 0;
         if let Some(its) = self.links.get_mut(&link) {
             its.session = Some(session);
         }
@@ -681,6 +697,11 @@ impl Player {
             is_quantum_safe: false,
         };
         self.reply(Some(session), Report::Offers(session, announced), now);
+        if worker_control {
+            use phone_wire::services::{PREFRONTAL, WORKER_CONTROL};
+            let words = [(PREFRONTAL.into(), [WORKER_CONTROL.into()].into())].into();
+            self.reply(Some(session), Report::ServiceWords(session, words), now);
+        }
     }
 
     fn lose(&mut self, link: LinkId, now: Millis) {

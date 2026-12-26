@@ -1628,6 +1628,35 @@ pub(crate) fn in_members_look(from: flat::InMembersLook) -> Result<phone_members
     })
 }
 
+pub(crate) fn in_features_open_worker(
+    from: flat::InFeaturesOpenWorker<'_>,
+) -> Result<phone_all::worker::OpenWorker, Malformed> {
+    Ok(phone_all::worker::OpenWorker {
+        fonso: from.fonso().into(),
+        work: in_details_work_key(from.work())?,
+    })
+}
+
+pub(crate) fn in_worker_action(
+    from: flat::InWorkerAction,
+) -> Result<phone_worker::Action, Malformed> {
+    Ok(match from {
+        flat::InWorkerAction::Pause => phone_worker::Action::Pause,
+        flat::InWorkerAction::Resume => phone_worker::Action::Resume,
+        flat::InWorkerAction::Cancel => phone_worker::Action::Cancel,
+        _ => return Err(Malformed),
+    })
+}
+
+pub(crate) fn in_worker_loss(
+    from: flat::InWorkerLoss<'_>,
+) -> Result<phone_worker::Loss, Malformed> {
+    Ok(phone_worker::Loss {
+        commits: from.commits(),
+        uncommitted: from.uncommitted(),
+    })
+}
+
 pub(crate) fn in_features_open(
     from: flat::InFeaturesOpen<'_>,
 ) -> Result<phone_all::Open, Malformed> {
@@ -1714,6 +1743,9 @@ pub(crate) fn in_features_open(
         flat::InFeaturesOpenVariant::Members => {
             phone_all::Open::Members(in_members_open(from.open().ok_or(Malformed)?)?)
         }
+        flat::InFeaturesOpenVariant::Worker => phone_all::Open::Worker(in_features_open_worker(
+            from.open_worker().ok_or(Malformed)?,
+        )?),
         _ => return Err(Malformed),
     })
 }
@@ -3894,6 +3926,9 @@ pub(crate) fn in_features_input(
         flat::InFeaturesInputVariant::Members => {
             phone_all::Input::Members(in_members_did(from.did().ok_or(Malformed)?)?)
         }
+        flat::InFeaturesInputVariant::Worker => {
+            phone_all::Input::Worker(in_features_on_worker(from.on_worker().ok_or(Malformed)?)?)
+        }
         _ => return Err(Malformed),
     })
 }
@@ -4899,6 +4934,26 @@ pub(crate) fn in_members_did(
         flat::InMembersDidVariant::Dismiss => {
             phone_members::Did::Dismiss(from.send_id().ok_or(Malformed)?.into())
         }
+        _ => return Err(Malformed),
+    })
+}
+
+pub(crate) fn in_features_on_worker(
+    from: flat::InFeaturesOnWorker<'_>,
+) -> Result<phone_all::worker::OnWorker, Malformed> {
+    Ok(match from.variant() {
+        flat::InFeaturesOnWorkerVariant::Press => phone_all::worker::OnWorker::Press {
+            action: in_worker_action(from.action())?,
+            mark: from.mark(),
+        },
+        flat::InFeaturesOnWorkerVariant::Dismiss => phone_all::worker::OnWorker::Dismiss,
+        flat::InFeaturesOnWorkerVariant::Confirm => phone_all::worker::OnWorker::Confirm {
+            mark: from.mark(),
+            loss: match from.loss() {
+                Some(it) => Some(in_worker_loss(it)?),
+                None => None,
+            },
+        },
         _ => return Err(Malformed),
     })
 }
