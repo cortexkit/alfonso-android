@@ -2,6 +2,7 @@ package io.cortexkit.alfonso.approvals
 
 import io.cortexkit.alfonso.bridge.ApprovalPage
 import io.cortexkit.alfonso.bridge.approval.ChoicesVersion
+import io.cortexkit.alfonso.bridge.approval.FieldState
 import io.cortexkit.alfonso.bridge.approval.Fonso
 import io.cortexkit.alfonso.bridge.approval.Kind
 import io.cortexkit.alfonso.bridge.approval.Page
@@ -65,7 +66,8 @@ class RecordedTest : AllowingTest() {
     private fun asRead(page: Page): Page {
         val text = page.text ?: return page
         val here = text.`is` as? TextIs.Here ?: return page
-        return page.copy(text = text.copy(`is` = here.copy(wasRead = true)), options = page.options.map { it.copy(isReady = true) })
+        val fieldFits = page.what?.field?.state.let { it == null || it == FieldState.Ready }
+        return page.copy(text = text.copy(`is` = here.copy(wasRead = true)), options = page.options.map { it.copy(isReady = !it.allows || fieldFits) })
     }
 
     /** Without what the page says in another way on purpose. */

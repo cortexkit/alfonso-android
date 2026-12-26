@@ -8716,9 +8716,13 @@ pub(crate) fn in_approval_what<'a>(
         facts: its_facts,
         explanation: its_explanation,
         changes: its_changes,
+        warnings: its_warnings,
+        comparison: its_comparison,
+        capabilities: its_capabilities,
         preview: its_preview,
         source: its_source,
         dry_run: its_dry_run,
+        field: its_field,
         has_sign_in: its_has_sign_in,
     } = from;
     let args = flat::InApprovalWhatArgs {
@@ -8762,6 +8766,24 @@ pub(crate) fn in_approval_what<'a>(
             Some(it) => Some(in_approval_labeled(to, it)),
             None => None,
         },
+        warnings: if its_warnings.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_warnings.iter(), |to, it| {
+                to.create_string((&it.0))
+            }))
+        },
+        comparison: match its_comparison {
+            Some(it) => Some(in_approval_comparison(to, it)),
+            None => None,
+        },
+        capabilities: if its_capabilities.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_capabilities.iter(), |to, it| {
+                in_approval_fact(to, it)
+            }))
+        },
         preview: match its_preview {
             Some(it) => Some(in_approval_labeled(to, it)),
             None => None,
@@ -8772,6 +8794,10 @@ pub(crate) fn in_approval_what<'a>(
         },
         dry_run: match its_dry_run {
             Some(it) => Some(in_approval_dry_run(to, it)),
+            None => None,
+        },
+        field: match its_field {
+            Some(it) => Some(in_approval_field(to, it)),
             None => None,
         },
         has_sign_in: *its_has_sign_in,
@@ -8854,6 +8880,7 @@ pub(crate) fn in_approval_command<'a>(
         level: its_level,
         keeps_running: its_keeps_running,
         reason: its_reason,
+        note: its_note,
     } = from;
     let args = flat::InApprovalCommandArgs {
         text: Some(to.create_string((&its_text.0))),
@@ -8862,6 +8889,10 @@ pub(crate) fn in_approval_command<'a>(
         level: Some(to.create_string(its_level)),
         keeps_running: *its_keeps_running,
         reason: Some(to.create_string((&its_reason.0))),
+        note: match its_note {
+            Some(it) => Some(to.create_string((&it.0))),
+            None => None,
+        },
     };
     flat::InApprovalCommand::create(to, &args)
 }
@@ -8925,6 +8956,86 @@ pub(crate) fn in_approval_labeled<'a>(
     flat::InApprovalLabeled::create(to, &args)
 }
 
+pub(crate) fn in_approval_comparison<'a>(
+    to: &mut To<'a>,
+    from: &phone_approval::Comparison,
+) -> WIPOffset<flat::InApprovalComparison<'a>> {
+    let phone_approval::Comparison {
+        against: its_against,
+        note: its_note,
+        rows: its_rows,
+    } = from;
+    let args = flat::InApprovalComparisonArgs {
+        against: Some(to.create_string((&its_against.0))),
+        note: match its_note {
+            Some(it) => Some(to.create_string((&it.0))),
+            None => None,
+        },
+        rows: if its_rows.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_rows.iter(), |to, it| {
+                in_approval_difference(to, it)
+            }))
+        },
+    };
+    flat::InApprovalComparison::create(to, &args)
+}
+
+pub(crate) fn in_approval_difference<'a>(
+    to: &mut To<'a>,
+    from: &phone_approval::Difference,
+) -> WIPOffset<flat::InApprovalDifference<'a>> {
+    let phone_approval::Difference {
+        label: its_label,
+        change: its_change,
+    } = from;
+    let args = flat::InApprovalDifferenceArgs {
+        label: Some(to.create_string((&its_label.0))),
+        change: Some(in_approval_change(to, its_change)),
+    };
+    flat::InApprovalDifference::create(to, &args)
+}
+
+pub(crate) fn in_approval_change<'a>(
+    to: &mut To<'a>,
+    from: &phone_approval::Change,
+) -> WIPOffset<flat::InApprovalChange<'a>> {
+    let mut args = flat::InApprovalChangeArgs::default();
+    match from {
+        phone_approval::Change::Changed {
+            before: its_before,
+            after: its_after,
+        } => {
+            args.variant = flat::InApprovalChangeVariant::Changed;
+            args.before = match its_before {
+                Some(it) => Some(to.create_string((&it.0))),
+                None => None,
+            };
+            args.after = Some(to.create_string((&its_after.0)));
+        }
+        phone_approval::Change::Added(its_text) => {
+            args.variant = flat::InApprovalChangeVariant::Added;
+            args.text = Some(to.create_string((&its_text.0)));
+        }
+        phone_approval::Change::Removed(its_text) => {
+            args.variant = flat::InApprovalChangeVariant::Removed;
+            args.text = Some(to.create_string((&its_text.0)));
+        }
+        phone_approval::Change::Other(its_list) => {
+            args.variant = flat::InApprovalChangeVariant::Other;
+            args.list = if its_list.is_empty() {
+                None
+            } else {
+                Some(vector(to, its_list.iter(), |to, it| {
+                    to.create_string((&it.0))
+                }))
+            };
+        }
+    }
+    flat::InApprovalChange::create(to, &args)
+}
+
 pub(crate) fn in_approval_source<'a>(
     to: &mut To<'a>,
     from: &phone_approval::Source,
@@ -8967,6 +9078,42 @@ pub(crate) fn in_approval_dry_run<'a>(
         },
     };
     flat::InApprovalDryRun::create(to, &args)
+}
+
+pub(crate) fn in_approval_field<'a>(
+    to: &mut To<'a>,
+    from: &phone_approval::Field,
+) -> WIPOffset<flat::InApprovalField<'a>> {
+    let phone_approval::Field {
+        version: its_version,
+        label: its_label,
+        requester: its_requester,
+        max_bytes: its_max_bytes,
+        state: its_state,
+        cleared: its_cleared,
+    } = from;
+    let args = flat::InApprovalFieldArgs {
+        version: *(&its_version.0),
+        label: Some(to.create_string((&its_label.0))),
+        requester: match its_requester {
+            Some(it) => Some(to.create_string((&it.0))),
+            None => None,
+        },
+        max_bytes: (*its_max_bytes as u64),
+        state: in_approval_field_state(its_state),
+        cleared: *its_cleared,
+    };
+    flat::InApprovalField::create(to, &args)
+}
+
+pub(crate) fn in_approval_field_state(
+    from: &phone_approval::FieldState,
+) -> flat::InApprovalFieldState {
+    match from {
+        phone_approval::FieldState::Empty => flat::InApprovalFieldState::Empty,
+        phone_approval::FieldState::Ready => flat::InApprovalFieldState::Ready,
+        phone_approval::FieldState::TooLong => flat::InApprovalFieldState::TooLong,
+    }
 }
 
 pub(crate) fn in_approval_end<'a>(
@@ -11161,6 +11308,9 @@ pub(crate) fn in_approval_says_itself<'a>(
         title: its_title,
         explanation: its_explanation,
         changes: its_changes,
+        warnings: its_warnings,
+        comparison: its_comparison,
+        capabilities: its_capabilities,
         preview: its_preview,
         source: its_source,
         dry_run: its_dry_run,
@@ -11178,6 +11328,24 @@ pub(crate) fn in_approval_says_itself<'a>(
         changes: match its_changes {
             Some(it) => Some(in_approval_labeled(to, it)),
             None => None,
+        },
+        warnings: if its_warnings.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_warnings.iter(), |to, it| {
+                to.create_string((&it.0))
+            }))
+        },
+        comparison: match its_comparison {
+            Some(it) => Some(in_approval_comparison(to, it)),
+            None => None,
+        },
+        capabilities: if its_capabilities.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_capabilities.iter(), |to, it| {
+                in_approval_fact(to, it)
+            }))
         },
         preview: match its_preview {
             Some(it) => Some(in_approval_labeled(to, it)),
@@ -23548,6 +23716,17 @@ pub(crate) fn in_signins_standing<'a>(
 ) -> WIPOffset<flat::InSigninsStanding<'a>> {
     let mut args = flat::InSigninsStandingArgs::default();
     match from {
+        phone_signins::Standing::Moving {
+            to: its_to,
+            since_ms: its_since_ms,
+        } => {
+            args.variant = flat::InSigninsStandingVariant::Moving;
+            args.to = match its_to {
+                Some(it) => Some(member_computer(to, it)),
+                None => None,
+            };
+            args.since_ms = its_since_ms.as_ref().map(|it| *it);
+        }
         phone_signins::Standing::Works => {
             args.variant = flat::InSigninsStandingVariant::Works;
         }
@@ -23576,6 +23755,29 @@ pub(crate) fn in_signins_standing<'a>(
         }
     }
     flat::InSigninsStanding::create(to, &args)
+}
+
+pub(crate) fn member_computer<'a>(
+    to: &mut To<'a>,
+    from: &phone_merge::MemberComputer,
+) -> WIPOffset<flat::MemberComputer<'a>> {
+    let phone_merge::MemberComputer {
+        id: its_id,
+        paired: its_paired,
+        name: its_name,
+    } = from;
+    let args = flat::MemberComputerArgs {
+        id: Some(to.create_string(its_id)),
+        paired: match its_paired {
+            Some(it) => Some(to.create_string(it.as_str())),
+            None => None,
+        },
+        name: match its_name {
+            Some(it) => Some(to.create_string(it)),
+            None => None,
+        },
+    };
+    flat::MemberComputer::create(to, &args)
 }
 
 pub(crate) fn in_signins_condition_reason(
@@ -24993,6 +25195,7 @@ pub(crate) fn in_secrets_shown<'a>(
         cards: its_cards,
         ssh_keys: its_ssh_keys,
         elsewhere: its_elsewhere,
+        programs_elsewhere: its_programs_elsewhere,
         unreadable: its_unreadable,
         is_empty: its_is_empty,
     } = from;
@@ -25018,6 +25221,13 @@ pub(crate) fn in_secrets_shown<'a>(
         } else {
             Some(vector(to, its_elsewhere.iter(), |to, it| {
                 in_secrets_elsewhere(to, it)
+            }))
+        },
+        programs_elsewhere: if its_programs_elsewhere.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_programs_elsewhere.iter(), |to, it| {
+                in_secrets_program_elsewhere(to, it)
             }))
         },
         unreadable: *its_unreadable,
@@ -25224,6 +25434,9 @@ pub(crate) fn in_secrets_broken<'a>(
         phone_secrets::Broken::AddressRefused => {
             args.variant = flat::InSecretsBrokenVariant::AddressRefused;
         }
+        phone_secrets::Broken::OtherComputer => {
+            args.variant = flat::InSecretsBrokenVariant::OtherComputer;
+        }
         phone_secrets::Broken::Because(its_text) => {
             args.variant = flat::InSecretsBrokenVariant::Because;
             args.text = Some(to.create_string(its_text));
@@ -25261,6 +25474,7 @@ pub(crate) fn in_secrets_row<'a>(
         has_ended: its_has_ended,
         used_at: its_used_at,
         methods: its_methods,
+        sign_in: its_sign_in,
         program: its_program,
         state: its_state,
         can_revoke: its_can_revoke,
@@ -25279,6 +25493,7 @@ pub(crate) fn in_secrets_row<'a>(
                 to.create_string(it)
             }))
         },
+        sign_in: *its_sign_in,
         program: match its_program {
             Some(it) => Some(in_secrets_program(to, it)),
             None => None,
@@ -25650,6 +25865,29 @@ pub(crate) fn in_secrets_elsewhere<'a>(
         },
     };
     flat::InSecretsElsewhere::create(to, &args)
+}
+
+pub(crate) fn in_secrets_program_elsewhere<'a>(
+    to: &mut To<'a>,
+    from: &phone_secrets::ProgramElsewhere,
+) -> WIPOffset<flat::InSecretsProgramElsewhere<'a>> {
+    let phone_secrets::ProgramElsewhere {
+        computer: its_computer,
+        name: its_name,
+        targets: its_targets,
+    } = from;
+    let args = flat::InSecretsProgramElsewhereArgs {
+        computer: Some(member_computer(to, its_computer)),
+        name: Some(to.create_string(its_name)),
+        targets: if its_targets.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_targets.iter(), |to, it| {
+                in_secrets_program(to, it)
+            }))
+        },
+    };
+    flat::InSecretsProgramElsewhere::create(to, &args)
 }
 
 pub(crate) fn in_secrets_list_trouble<'a>(
@@ -44114,6 +44352,7 @@ pub(crate) fn in_connections_use_row<'a>(
         at: its_at,
         verdict: its_verdict,
         because: its_because,
+        reason: its_reason,
     } = from;
     let args = flat::InConnectionsUseRowArgs {
         id: *(&its_id.0),
@@ -44125,6 +44364,10 @@ pub(crate) fn in_connections_use_row<'a>(
         because: its_because
             .as_ref()
             .map(|it| in_connections_refused_because(it)),
+        reason: match its_reason {
+            Some(it) => Some(to.create_string(it.as_str())),
+            None => None,
+        },
     };
     flat::InConnectionsUseRow::create(to, &args)
 }
@@ -44179,6 +44422,12 @@ pub(crate) fn in_connections_refused_because(
         phone_connections::RefusedBecause::Rule => flat::InConnectionsRefusedBecause::Rule,
         phone_connections::RefusedBecause::Setting => flat::InConnectionsRefusedBecause::Setting,
         phone_connections::RefusedBecause::Person => flat::InConnectionsRefusedBecause::Person,
+        phone_connections::RefusedBecause::ConsentExpired => {
+            flat::InConnectionsRefusedBecause::ConsentExpired
+        }
+        phone_connections::RefusedBecause::ConsentWithdrawn => {
+            flat::InConnectionsRefusedBecause::ConsentWithdrawn
+        }
         phone_connections::RefusedBecause::Other => flat::InConnectionsRefusedBecause::Other,
     }
 }

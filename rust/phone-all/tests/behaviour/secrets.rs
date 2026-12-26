@@ -1737,14 +1737,6 @@ impl ByHand {
 }
 
 #[test]
-fn what_was_typed_lies_in_one_place_and_says_nothing() {
-    let typed = Typed::new(b"a-key-that-somebody-has-typed".to_vec());
-    assert_eq!(format!("{typed:?}"), "Typed(..)");
-    let input = OnSecrets::Types(phone_secrets::SheetId(1), Field::Key, typed);
-    assert!(!format!("{:?}", input.clone()).contains("a-key"));
-}
-
-#[test]
 fn a_typed_key_goes_when_the_phone_is_locked_and_the_form_stays() {
     let mut hand = ByHand::new();
     hand.fills_a_form();

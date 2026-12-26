@@ -26,6 +26,22 @@ fn field(phone: &Phone) -> Field {
     phone.page().what.unwrap().field.clone().unwrap()
 }
 
+#[test]
+fn sealed_field_names_the_requesting_service_not_the_subject() {
+    let mut raw = card();
+    let phone = on(&raw);
+    assert!(matches!(
+        phone.page().who,
+        Some(phone_approval::Who::Fonso(_))
+    ));
+    assert_eq!(
+        field(&phone).requester.unwrap().0,
+        raw["requesterName"].as_str().unwrap()
+    );
+    raw.as_object_mut().unwrap().remove("requesterName");
+    assert!(field(&on(&raw)).requester.is_none());
+}
+
 fn types(phone: &mut Phone, bytes: usize) {
     phone.does(Event::FieldChanged {
         version: field(phone).version,

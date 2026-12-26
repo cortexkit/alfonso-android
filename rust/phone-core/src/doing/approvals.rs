@@ -300,9 +300,10 @@ impl Doing {
     pub(super) fn submit_approval(
         &mut self,
         tap: phone_approval::Tap,
-        value: phone_sealed::Submission,
+        value: phone_feature::Typed,
         now: Now,
     ) {
+        let mut bytes = value.take();
         let actions = self
             .approvals
             .machine
@@ -310,7 +311,9 @@ impl Doing {
         let mut actions = actions.into_iter();
         match actions.next() {
             Some(Action::Seal(what)) => {
-                let sealed = value.seal(&what);
+                let value = phone_sealed::Typed::new(std::mem::take(&mut *bytes));
+                let random = phone_feature::Random::system().bytes();
+                let sealed = phone_sealed::Submission::new(value, random).seal(&what);
                 self.acts_on_approval(actions, false, now);
                 self.tell_approval(
                     Event::Sealed {
@@ -322,7 +325,6 @@ impl Doing {
             }
             first => self.acts_on_approval(first.into_iter().chain(actions), false, now),
         }
-        value.discard();
     }
 
     fn acts_on_approval(

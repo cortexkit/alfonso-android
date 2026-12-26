@@ -6,14 +6,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.AndroidComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.performTextInput
 import io.cortexkit.alfonso.bridge.ApprovalPage
 import io.cortexkit.alfonso.bridge.OnApproval
 import io.cortexkit.alfonso.bridge.pageOfRecordedCard
 import io.cortexkit.alfonso.words.Means
+import java.io.File
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Test
@@ -111,6 +115,25 @@ class OneApprovalTest : AllowingTest() {
             waitForIdle()
             allows()
             assertEquals(listOf(once(tides)), heard)
+        }
+    }
+
+    @Test
+    fun `a cached card does not keep its editor`() {
+        val recording = System.getProperty("alfonso.cards").split(File.pathSeparator).asSequence()
+            .map { File(it, "sealed-text-v1.2/phone-card-reply.json") }.first { it.isFile }
+        val raw = JSONObject(recording.readText()).getJSONObject("result")
+        val card = checkNotNull(pageOfRecordedCard(raw.toString(), "fed-computer:${"1".repeat(32)}", raw.getLong("createdAtMs") + 1_000, steady))
+        opened = card.opened
+        newest = card
+        shown {
+            onNode(hasSetTextAction()).performTextInput("invented value")
+            newest = null
+            waitForIdle()
+            onNode(hasSetTextAction()).assertDoesNotExist()
+            newest = card
+            waitForIdle()
+            onNodeWithText("Type it here").assertExists()
         }
     }
 

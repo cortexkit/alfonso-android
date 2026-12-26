@@ -474,6 +474,7 @@ class EveryFeatureRowTest {
             list.saving.forEach { ours(words.saving(it)) }
             list.said.forEach { ours(words.said(it)) }
             val shown = list.list ?: return
+            ours(words.canSignIn(null))
             ours(words.empty(list, shown, page.search))
             val none = shown.copy(cards = emptyList(), sshKeys = emptyList(), elsewhere = emptyList(), isEmpty = true)
             ours(words.empty(list, none.copy(isEmpty = false), "harbour"))
@@ -484,6 +485,7 @@ class EveryFeatureRowTest {
             for (card in shown.cards) {
                 ours(words.kind(card.kind))
                 words.used(card.used).forEach(::ours)
+                if (card.used is io.cortexkit.alfonso.bridge.secrets.Used.Login) ours(words.canSignIn(card.used))
                 words.notes(card, shown).forEach(::ours)
                 ours(words.onlyOn(card))
                 ours(words.keep(card.keeping.offers))
@@ -510,7 +512,7 @@ class EveryFeatureRowTest {
         private fun row(row: SecretRow, on: OnOther?, list: SecretList, words: SecretWords) {
             ours(words.holder(row.holder))
             ours { words.details(row, it) }
-            ours(words.program(row))
+            ours(words.program(row.program))
             ours(words.state(row, on))
         }
 

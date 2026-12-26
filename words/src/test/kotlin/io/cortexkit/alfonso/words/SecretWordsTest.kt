@@ -1,6 +1,7 @@
 package io.cortexkit.alfonso.words
 
 import io.cortexkit.alfonso.bridge.ComputerKey
+import io.cortexkit.alfonso.bridge.approval.Place
 import io.cortexkit.alfonso.bridge.secrets.At
 import io.cortexkit.alfonso.bridge.secrets.Saving
 import io.cortexkit.alfonso.bridge.secrets.SecretKind
@@ -12,6 +13,13 @@ import org.junit.Test
 class SecretWordsTest {
     private val words = SecretWords({ null }, { null })
     private val studio = At(ComputerKey("k"), "studio")
+
+    @Test
+    fun `the sealed field names the service when it can be read`() {
+        assertEquals("Sealed on this phone. Only Code Tools on studio can open it.", Finished.text(ApprovalWords.sealedFor("Code\nTools", Place.On("studio"))))
+        assertEquals("Sealed on this phone. Only studio can open it.", Finished.text(ApprovalWords.sealedFor(null, Place.On("studio"))))
+        assertEquals("Sealed on this phone. Only studio can open it.", Finished.text(ApprovalWords.sealedFor("\u202e", Place.On("studio"))))
+    }
 
     private fun said(saving: Saving, kind: SecretKind?) = Finished.text(words.saving(saving, studio, kind))!!
 

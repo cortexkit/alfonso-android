@@ -5,15 +5,16 @@ package io.cortexkit.alfonso.bridge.flat;
 @SuppressWarnings("unused")
 public final class InSigninsStandingVariant {
   private InSigninsStandingVariant() { }
-  public static final int Works = 0;
-  public static final int SignedOut = 1;
-  public static final int Condition = 2;
-  public static final int Unknown = 3;
-  public static final int KeyRefused = 4;
-  public static final int NeedsSignIn = 5;
-  public static final int Damaged = 6;
+  public static final int Moving = 0;
+  public static final int Works = 1;
+  public static final int SignedOut = 2;
+  public static final int Condition = 3;
+  public static final int Unknown = 4;
+  public static final int KeyRefused = 5;
+  public static final int NeedsSignIn = 6;
+  public static final int Damaged = 7;
 
-  public static final String[] names = { "Works", "SignedOut", "Condition", "Unknown", "KeyRefused", "NeedsSignIn", "Damaged", };
+  public static final String[] names = { "Moving", "Works", "SignedOut", "Condition", "Unknown", "KeyRefused", "NeedsSignIn", "Damaged", };
 
   public static String name(int e) { return names[e]; }
 }

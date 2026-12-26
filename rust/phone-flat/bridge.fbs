@@ -1547,6 +1547,19 @@ enum InApprovalKindVariant : ubyte {
   Other,
 }
 
+enum InApprovalChangeVariant : ubyte {
+  Changed,
+  Added,
+  Removed,
+  Other,
+}
+
+enum InApprovalFieldState : ubyte {
+  Empty,
+  Ready,
+  TooLong,
+}
+
 enum InApprovalEndVariant : ubyte {
   Never,
   At,
@@ -3738,6 +3751,7 @@ enum InSigninsGroupKind : ubyte {
 }
 
 enum InSigninsStandingVariant : ubyte {
+  Moving,
   Works,
   SignedOut,
   Condition,
@@ -3985,6 +3999,7 @@ enum InSecretsPlaceVariant : ubyte {
 enum InSecretsBrokenVariant : ubyte {
   CantRead,
   AddressRefused,
+  OtherComputer,
   Because,
 }
 
@@ -6529,6 +6544,8 @@ enum InConnectionsRefusedBecause : ubyte {
   Rule,
   Setting,
   Person,
+  ConsentExpired,
+  ConsentWithdrawn,
   Other,
 }
 
@@ -7105,6 +7122,8 @@ enum OnQuestionVariant : ubyte {
 
 enum OnApprovalVariant : ubyte {
   Tap,
+  FieldChanged,
+  Send,
   Pick,
   Allow,
   Switch,
@@ -9926,9 +9945,13 @@ table InApprovalWhat {
   facts: [InApprovalFact];
   explanation: InApprovalLabeled;
   changes: InApprovalLabeled;
+  warnings: [string];
+  comparison: InApprovalComparison;
+  capabilities: [InApprovalFact];
   preview: InApprovalLabeled;
   source: InApprovalSource;
   dry_run: InApprovalDryRun;
+  field: InApprovalField;
   has_sign_in: bool;
 }
 
@@ -9950,6 +9973,7 @@ table InApprovalCommand {
   level: string (required);
   keeps_running: bool;
   reason: string (required);
+  note: string;
 }
 
 table InApprovalTool {
@@ -9968,6 +9992,25 @@ table InApprovalLabeled {
   text: string (required);
 }
 
+table InApprovalComparison {
+  against: string (required);
+  note: string;
+  rows: [InApprovalDifference];
+}
+
+table InApprovalDifference {
+  label: string (required);
+  change: InApprovalChange (required);
+}
+
+table InApprovalChange {
+  variant: InApprovalChangeVariant;
+  before: string;
+  after: string;
+  text: string;
+  list: [string];
+}
+
 table InApprovalSource {
   language: string (required);
   text: string (required);
@@ -9977,6 +10020,15 @@ table InApprovalDryRun {
   summary: string (required);
   would: [string];
   problems: [string];
+}
+
+table InApprovalField {
+  version: ulong;
+  label: string (required);
+  requester: string;
+  max_bytes: ulong;
+  state: InApprovalFieldState;
+  cleared: bool;
 }
 
 table InApprovalEnd {
@@ -10505,6 +10557,9 @@ table InApprovalSaysItself {
   title: string;
   explanation: InApprovalLabeled;
   changes: InApprovalLabeled;
+  warnings: [string];
+  comparison: InApprovalComparison;
+  capabilities: [InApprovalFact];
   preview: InApprovalLabeled;
   source: InApprovalSource;
   dry_run: InApprovalDryRun;
@@ -13290,8 +13345,16 @@ table InSigninsRow {
 
 table InSigninsStanding {
   variant: InSigninsStandingVariant;
+  to: MemberComputer;
+  since_ms: long = null;
   reason: InSigninsConditionReason;
   provider: string;
+}
+
+table MemberComputer {
+  id: string (required);
+  paired: string;
+  name: string;
 }
 
 table InSigninsPlan {
@@ -13588,6 +13651,7 @@ table InSecretsShown {
   cards: [InSecretsCard];
   ssh_keys: [InSecretsSshKey];
   elsewhere: [InSecretsElsewhere];
+  programs_elsewhere: [InSecretsProgramElsewhere];
   unreadable: uint;
   is_empty: bool;
 }
@@ -13650,6 +13714,7 @@ table InSecretsRow {
   has_ended: bool;
   used_at: long = null;
   methods: [string];
+  sign_in: bool;
   program: InSecretsProgram;
   state: InSecretsRowState (required);
   can_revoke: bool;
@@ -13731,6 +13796,12 @@ table InSecretsSshKey {
 table InSecretsElsewhere {
   name: string (required);
   others: [InSecretsOnOther];
+}
+
+table InSecretsProgramElsewhere {
+  computer: MemberComputer (required);
+  name: string (required);
+  targets: [InSecretsProgram];
 }
 
 table InSecretsListTrouble {
@@ -17834,6 +17905,7 @@ table InConnectionsUseRow {
   at: long;
   verdict: InConnectionsVerdict;
   because: InConnectionsRefusedBecause = null;
+  reason: string;
 }
 
 table InConnectionsReached {
@@ -18744,6 +18816,8 @@ table OnApproval {
   variant: OnApprovalVariant;
   tap: InApprovalTap;
   version: ulong;
+  bytes: ulong;
+  typed: [ubyte];
   section: string;
   thing: string;
   on: bool;

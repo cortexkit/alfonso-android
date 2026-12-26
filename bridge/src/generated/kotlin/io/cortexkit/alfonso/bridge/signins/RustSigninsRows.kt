@@ -2,6 +2,7 @@
 package io.cortexkit.alfonso.bridge.signins
 
 import io.cortexkit.alfonso.bridge.ComputerKey
+import io.cortexkit.alfonso.bridge.MemberComputer
 
 /** What the person calls a computer. */
 data class ComputerName(
@@ -172,6 +173,14 @@ enum class HomeCheck {
 
 /** How a sign-in or key stands. */
 sealed interface Standing {
+    /** The vault is moving this sign-in; nothing can be changed until the move ends. */
+    data class Moving(
+        /** Where it's moving, if the vault's destination can be read. */
+        val to: MemberComputer?,
+        /** When the move began, if the vault says. */
+        val sinceMs: Long?,
+    ) : Standing
+
     /** It works. */
     data object Works : Standing
 

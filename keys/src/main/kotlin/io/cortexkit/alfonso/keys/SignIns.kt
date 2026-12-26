@@ -105,7 +105,7 @@ private fun SignInRow(row: Row, goes: (ToKeys) -> Unit) {
 internal fun standsOf(standing: Standing): Stands = when (standing) {
     Standing.Works -> Stands.Well
     Standing.SignedOut -> Stands.Off
-    is Standing.Condition, Standing.Unknown, Standing.KeyRefused, Standing.NeedsSignIn, Standing.Damaged -> Stands.Waits
+    is Standing.Moving, is Standing.Condition, Standing.Unknown, Standing.KeyRefused, Standing.NeedsSignIn, Standing.Damaged -> Stands.Waits
 }
 
 /** The computers that have the same sign-in or key. Each has its own page, because a change belongs to one vault. */

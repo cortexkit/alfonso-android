@@ -506,6 +506,8 @@ pub struct Field {
     pub version: Version,
     /// The card's label.
     pub label: CardText,
+    /// The service that filed the card and holds the key, not the Fonso on whose behalf it asks.
+    pub requester: Option<CardText>,
     /// The maximum UTF-8 byte count.
     pub max_bytes: usize,
     /// Whether a value would fit.

@@ -989,6 +989,22 @@ pub(crate) fn on_approval<'a>(
             args.variant = flat::OnApprovalVariant::Tap;
             args.tap = Some(in_approval_tap(to, its_tap));
         }
+        phone_core::OnApproval::FieldChanged {
+            version: its_version,
+            bytes: its_bytes,
+        } => {
+            args.variant = flat::OnApprovalVariant::FieldChanged;
+            args.version = *(&its_version.0);
+            args.bytes = (*its_bytes as u64);
+        }
+        phone_core::OnApproval::Send(its_tap, its_typed) => {
+            args.variant = flat::OnApprovalVariant::Send;
+            args.tap = Some(in_approval_tap(to, its_tap));
+            args.typed = {
+                let crossing = crate::examples::typed_secret(its_typed);
+                Some(to.create_vector(&(&(&crossing).0)[..]))
+            };
+        }
         phone_core::OnApproval::Pick {
             version: its_version,
             section: its_section,

@@ -319,9 +319,10 @@ private fun PageScope.saysItself(itself: SaysItself) {
     section(say(R.string.install_says_itself))
     val title = itself.title?.takeIf { it.isSeen }
     val facts = itself.facts.filter { it.value.isSeen }
-    if (title != null || facts.isNotEmpty()) item("itself") {
+    if (title != null || facts.isNotEmpty() || itself.warnings.isNotEmpty()) item("itself") {
         RowsCard {
             if (title != null) Row(own(title.text))
+            for (warning in itself.warnings) Row(own(warning.text), tone = Tone.Amber)
             for (fact in facts) Line(own(fact.label.text), wordsOf(fact.value.text))
         }
     }
@@ -329,6 +330,8 @@ private fun PageScope.saysItself(itself: SaysItself) {
         section(own(text.label.text))
         textCard("itself $key", revealed(text.text.text), Letters.Second)
     }
+    itself.comparison?.let { comparison(it) }
+    capabilities(itself.capabilities)
     itself.dryRun?.let { trial(it) }
     itself.source?.let { source(it) }
 }

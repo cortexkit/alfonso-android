@@ -1077,6 +1077,12 @@ enum class RefusedBecause {
     /** The person has declined. */
     Person,
 
+    /** The approval expired before it was answered. */
+    ConsentExpired,
+
+    /** The computer withdrew the approval. */
+    ConsentWithdrawn,
+
     /** Something else. The code of the use says what. */
     Other,
 }
@@ -1149,6 +1155,8 @@ data class UseRow(
     val verdict: Verdict,
     /** Why not, if it was refused. */
     val because: RefusedBecause?,
+    /** The computer's sentence when it says an approval expired or was withdrawn. */
+    val reason: TheirWords?,
 )
 
 /** One use whole. */

@@ -626,8 +626,12 @@ object ConnectionWords {
         RefusedBecause.Rule -> say(R.string.conn_because_rule)
         RefusedBecause.Setting -> say(R.string.conn_because_setting)
         RefusedBecause.Person -> say(R.string.conn_because_person)
+        RefusedBecause.ConsentExpired -> say(R.string.conn_because_consent_expired)
+        RefusedBecause.ConsentWithdrawn -> say(R.string.conn_because_consent_withdrawn)
         RefusedBecause.Other -> say(R.string.conn_verdict_refused)
     }
+
+    fun useReason(row: UseRow): Sentence? = reported(row.reason?.text) ?: refusedBecause(row.because)
 
     fun ending(ending: Ending): Sentence = when (ending) {
         Ending.Completed -> say(R.string.conn_ending_completed)
@@ -655,7 +659,7 @@ object ConnectionWords {
         val extra = when (row.verdict) {
             Verdict.Allowed -> null
             Verdict.Waits -> verdict(row.verdict)
-            Verdict.Refused -> refusedBecause(row.because) ?: verdict(Verdict.Refused)
+            Verdict.Refused -> useReason(row) ?: verdict(Verdict.Refused)
             Verdict.Unknown -> verdict(Verdict.Unknown)
         }
         return listOf(whoLine(row.who)) + if (extra == null) emptyList() else listOf(Line.Ours(extra))

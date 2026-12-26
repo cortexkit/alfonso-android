@@ -101,6 +101,12 @@ fun Sentence.then(next: Sentence?): Sentence =
  */
 internal fun nameOf(text: String?): Filling.Name? = visible(text)?.let(Filling::Name)
 
+/** A vault reported by another member may not have a name, but it still has to be distinguishable. */
+internal fun memberName(member: io.cortexkit.alfonso.bridge.MemberComputer?): Filling =
+    nameOf(member?.name) ?: member?.id?.removePrefix("fed-computer:")?.takeLast(8)?.let(::nameOf)?.let {
+        words(R.string.another_computer_with_id, it)
+    } ?: words(R.string.another_computer)
+
 /** Somebody's own words for a place between quotation marks, or null when nothing of them can be seen. */
 internal fun quoted(text: String?): Filling.Quoted? = visible(text)?.let(Filling::Quoted)
 

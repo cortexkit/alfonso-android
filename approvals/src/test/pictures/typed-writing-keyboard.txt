@@ -1,0 +1,13 @@
+heading “Tally asks, On home-pc”  16,32.7 242x39
+    64,32.7 72.3x21 Tally asks
+    83,53.7 70x18 On home-pc
+button “Close”  260,30 44x44
+field “Passphrase for key garden, Sealed on this phone. Only Code Tools on home-pc can open it., ••••••••••••••”  16,84 288x113
+    16,84 113.3x21 ••••••••••••••
+    22,84 156.3x18 Passphrase for key garden
+    22,161 276x36 in 2 lines Sealed on this phone. Only Code Tools on home-pc can open it.
+button “Show”  270,121 20x20
+button “Send”  16,220 288x52
+    141.7,235.7 36.7x21 Send
+button “Decline”  16,282 288x52
+    133.3,297.7 53.7x21 Decline

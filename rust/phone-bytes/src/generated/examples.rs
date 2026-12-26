@@ -14471,9 +14471,13 @@ pub(crate) fn make_in_approval_what(random: &mut Random) -> phone_approval::What
         facts: random.some(|random| make_in_approval_fact(random)),
         explanation: random.maybe(|random| make_in_approval_labeled(random)),
         changes: random.maybe(|random| make_in_approval_labeled(random)),
+        warnings: random.some(|random| make_in_approval_card_text(random)),
+        comparison: random.maybe(|random| make_in_approval_comparison(random)),
+        capabilities: random.some(|random| make_in_approval_fact(random)),
         preview: random.maybe(|random| make_in_approval_labeled(random)),
         source: random.maybe(|random| make_in_approval_source(random)),
         dry_run: random.maybe(|random| make_in_approval_dry_run(random)),
+        field: random.maybe(|random| make_in_approval_field(random)),
         has_sign_in: random.yes(),
     }
 }
@@ -14490,9 +14494,13 @@ pub(crate) fn text_in_approval_what(out: &mut String, from: &phone_approval::Wha
         facts: its_facts,
         explanation: its_explanation,
         changes: its_changes,
+        warnings: its_warnings,
+        comparison: its_comparison,
+        capabilities: its_capabilities,
         preview: its_preview,
         source: its_source,
         dry_run: its_dry_run,
+        field: its_field,
         has_sign_in: its_has_sign_in,
     } = from;
     out.push_str("What(");
@@ -14558,6 +14566,21 @@ pub(crate) fn text_in_approval_what(out: &mut String, from: &phone_approval::Wha
         }
         _ => out.push_str("null"),
     }
+    out.push_str(", warnings=");
+    crate::examples::list(out, its_warnings.iter(), |out, it| {
+        text_in_approval_card_text(out, it);
+    });
+    out.push_str(", comparison=");
+    match its_comparison {
+        Some(it) => {
+            text_in_approval_comparison(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", capabilities=");
+    crate::examples::list(out, its_capabilities.iter(), |out, it| {
+        text_in_approval_fact(out, it);
+    });
     out.push_str(", preview=");
     match its_preview {
         Some(it) => {
@@ -14576,6 +14599,13 @@ pub(crate) fn text_in_approval_what(out: &mut String, from: &phone_approval::Wha
     match its_dry_run {
         Some(it) => {
             text_in_approval_dry_run(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", field=");
+    match its_field {
+        Some(it) => {
+            text_in_approval_field(out, it);
         }
         _ => out.push_str("null"),
     }
@@ -14678,6 +14708,7 @@ pub(crate) fn make_in_approval_command(random: &mut Random) -> phone_approval::C
         level: random.text(),
         keeps_running: random.yes(),
         reason: make_in_approval_card_text(random),
+        note: random.maybe(|random| make_in_approval_card_text(random)),
     }
 }
 
@@ -14689,6 +14720,7 @@ pub(crate) fn text_in_approval_command(out: &mut String, from: &phone_approval::
         level: its_level,
         keeps_running: its_keeps_running,
         reason: its_reason,
+        note: its_note,
     } = from;
     out.push_str("Command(");
     out.push_str("text=");
@@ -14703,6 +14735,13 @@ pub(crate) fn text_in_approval_command(out: &mut String, from: &phone_approval::
     let _ = write!(out, "{}", its_keeps_running);
     out.push_str(", reason=");
     text_in_approval_card_text(out, its_reason);
+    out.push_str(", note=");
+    match its_note {
+        Some(it) => {
+            text_in_approval_card_text(out, it);
+        }
+        _ => out.push_str("null"),
+    }
     out.push(')');
 }
 
@@ -14782,6 +14821,112 @@ pub(crate) fn text_in_approval_labeled(out: &mut String, from: &phone_approval::
     out.push(')');
 }
 
+pub(crate) fn make_in_approval_comparison(random: &mut Random) -> phone_approval::Comparison {
+    phone_approval::Comparison {
+        against: make_in_approval_card_text(random),
+        note: random.maybe(|random| make_in_approval_card_text(random)),
+        rows: random.some(|random| make_in_approval_difference(random)),
+    }
+}
+
+pub(crate) fn text_in_approval_comparison(out: &mut String, from: &phone_approval::Comparison) {
+    let phone_approval::Comparison {
+        against: its_against,
+        note: its_note,
+        rows: its_rows,
+    } = from;
+    out.push_str("Comparison(");
+    out.push_str("against=");
+    text_in_approval_card_text(out, its_against);
+    out.push_str(", note=");
+    match its_note {
+        Some(it) => {
+            text_in_approval_card_text(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", rows=");
+    crate::examples::list(out, its_rows.iter(), |out, it| {
+        text_in_approval_difference(out, it);
+    });
+    out.push(')');
+}
+
+pub(crate) fn make_in_approval_difference(random: &mut Random) -> phone_approval::Difference {
+    phone_approval::Difference {
+        label: make_in_approval_card_text(random),
+        change: make_in_approval_change(random),
+    }
+}
+
+pub(crate) fn text_in_approval_difference(out: &mut String, from: &phone_approval::Difference) {
+    let phone_approval::Difference {
+        label: its_label,
+        change: its_change,
+    } = from;
+    out.push_str("Difference(");
+    out.push_str("label=");
+    text_in_approval_card_text(out, its_label);
+    out.push_str(", change=");
+    text_in_approval_change(out, its_change);
+    out.push(')');
+}
+
+pub(crate) fn make_in_approval_change(random: &mut Random) -> phone_approval::Change {
+    match random.variant("phone_approval::Change", 4) {
+        0 => phone_approval::Change::Changed {
+            before: random.maybe(|random| make_in_approval_card_text(random)),
+            after: make_in_approval_card_text(random),
+        },
+        1 => phone_approval::Change::Added(make_in_approval_card_text(random)),
+        2 => phone_approval::Change::Removed(make_in_approval_card_text(random)),
+        _ => {
+            phone_approval::Change::Other(random.some(|random| make_in_approval_card_text(random)))
+        }
+    }
+}
+
+pub(crate) fn text_in_approval_change(out: &mut String, from: &phone_approval::Change) {
+    match from {
+        phone_approval::Change::Changed {
+            before: its_before,
+            after: its_after,
+        } => {
+            out.push_str("Changed(");
+            out.push_str("before=");
+            match its_before {
+                Some(it) => {
+                    text_in_approval_card_text(out, it);
+                }
+                _ => out.push_str("null"),
+            }
+            out.push_str(", after=");
+            text_in_approval_card_text(out, its_after);
+            out.push(')');
+        }
+        phone_approval::Change::Added(its_text) => {
+            out.push_str("Added(");
+            out.push_str("text=");
+            text_in_approval_card_text(out, its_text);
+            out.push(')');
+        }
+        phone_approval::Change::Removed(its_text) => {
+            out.push_str("Removed(");
+            out.push_str("text=");
+            text_in_approval_card_text(out, its_text);
+            out.push(')');
+        }
+        phone_approval::Change::Other(its_list) => {
+            out.push_str("Other(");
+            out.push_str("list=");
+            crate::examples::list(out, its_list.iter(), |out, it| {
+                text_in_approval_card_text(out, it);
+            });
+            out.push(')');
+        }
+    }
+}
+
 pub(crate) fn make_in_approval_source(random: &mut Random) -> phone_approval::Source {
     phone_approval::Source {
         language: random.text(),
@@ -14828,6 +14973,69 @@ pub(crate) fn text_in_approval_dry_run(out: &mut String, from: &phone_approval::
         text_in_approval_card_text(out, it);
     });
     out.push(')');
+}
+
+pub(crate) fn make_in_approval_field(random: &mut Random) -> phone_approval::Field {
+    phone_approval::Field {
+        version: make_in_approval_version(random),
+        label: make_in_approval_card_text(random),
+        requester: random.maybe(|random| make_in_approval_card_text(random)),
+        max_bytes: (random.count() as usize),
+        state: make_in_approval_field_state(random),
+        cleared: random.yes(),
+    }
+}
+
+pub(crate) fn text_in_approval_field(out: &mut String, from: &phone_approval::Field) {
+    let phone_approval::Field {
+        version: its_version,
+        label: its_label,
+        requester: its_requester,
+        max_bytes: its_max_bytes,
+        state: its_state,
+        cleared: its_cleared,
+    } = from;
+    out.push_str("Field(");
+    out.push_str("version=");
+    text_in_approval_version(out, its_version);
+    out.push_str(", label=");
+    text_in_approval_card_text(out, its_label);
+    out.push_str(", requester=");
+    match its_requester {
+        Some(it) => {
+            text_in_approval_card_text(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", maxBytes=");
+    let _ = write!(out, "{}", *its_max_bytes as i64);
+    out.push_str(", state=");
+    text_in_approval_field_state(out, its_state);
+    out.push_str(", cleared=");
+    let _ = write!(out, "{}", its_cleared);
+    out.push(')');
+}
+
+pub(crate) fn make_in_approval_field_state(random: &mut Random) -> phone_approval::FieldState {
+    match random.variant("phone_approval::FieldState", 3) {
+        0 => phone_approval::FieldState::Empty,
+        1 => phone_approval::FieldState::Ready,
+        _ => phone_approval::FieldState::TooLong,
+    }
+}
+
+pub(crate) fn text_in_approval_field_state(out: &mut String, from: &phone_approval::FieldState) {
+    match from {
+        phone_approval::FieldState::Empty => {
+            out.push_str("Empty");
+        }
+        phone_approval::FieldState::Ready => {
+            out.push_str("Ready");
+        }
+        phone_approval::FieldState::TooLong => {
+            out.push_str("TooLong");
+        }
+    }
 }
 
 pub(crate) fn make_in_approval_end(random: &mut Random) -> phone_approval::End {
@@ -18070,6 +18278,9 @@ pub(crate) fn make_in_approval_says_itself(random: &mut Random) -> phone_approva
         title: random.maybe(|random| make_in_approval_card_text(random)),
         explanation: random.maybe(|random| make_in_approval_labeled(random)),
         changes: random.maybe(|random| make_in_approval_labeled(random)),
+        warnings: random.some(|random| make_in_approval_card_text(random)),
+        comparison: random.maybe(|random| make_in_approval_comparison(random)),
+        capabilities: random.some(|random| make_in_approval_fact(random)),
         preview: random.maybe(|random| make_in_approval_labeled(random)),
         source: random.maybe(|random| make_in_approval_source(random)),
         dry_run: random.maybe(|random| make_in_approval_dry_run(random)),
@@ -18082,6 +18293,9 @@ pub(crate) fn text_in_approval_says_itself(out: &mut String, from: &phone_approv
         title: its_title,
         explanation: its_explanation,
         changes: its_changes,
+        warnings: its_warnings,
+        comparison: its_comparison,
+        capabilities: its_capabilities,
         preview: its_preview,
         source: its_source,
         dry_run: its_dry_run,
@@ -18109,6 +18323,21 @@ pub(crate) fn text_in_approval_says_itself(out: &mut String, from: &phone_approv
         }
         _ => out.push_str("null"),
     }
+    out.push_str(", warnings=");
+    crate::examples::list(out, its_warnings.iter(), |out, it| {
+        text_in_approval_card_text(out, it);
+    });
+    out.push_str(", comparison=");
+    match its_comparison {
+        Some(it) => {
+            text_in_approval_comparison(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", capabilities=");
+    crate::examples::list(out, its_capabilities.iter(), |out, it| {
+        text_in_approval_fact(out, it);
+    });
     out.push_str(", preview=");
     match its_preview {
         Some(it) => {
@@ -36937,22 +37166,47 @@ pub(crate) fn text_in_signins_row(out: &mut String, from: &phone_signins::Row) {
 }
 
 pub(crate) fn make_in_signins_standing(random: &mut Random) -> phone_signins::Standing {
-    match random.variant("phone_signins::Standing", 7) {
-        0 => phone_signins::Standing::Works,
-        1 => phone_signins::Standing::SignedOut,
-        2 => phone_signins::Standing::Condition {
+    match random.variant("phone_signins::Standing", 8) {
+        0 => phone_signins::Standing::Moving {
+            to: random.maybe(|random| make_member_computer(random)),
+            since_ms: random.maybe(|random| random.number()),
+        },
+        1 => phone_signins::Standing::Works,
+        2 => phone_signins::Standing::SignedOut,
+        3 => phone_signins::Standing::Condition {
             reason: make_in_signins_condition_reason(random),
             provider: random.text(),
         },
-        3 => phone_signins::Standing::Unknown,
-        4 => phone_signins::Standing::KeyRefused,
-        5 => phone_signins::Standing::NeedsSignIn,
+        4 => phone_signins::Standing::Unknown,
+        5 => phone_signins::Standing::KeyRefused,
+        6 => phone_signins::Standing::NeedsSignIn,
         _ => phone_signins::Standing::Damaged,
     }
 }
 
 pub(crate) fn text_in_signins_standing(out: &mut String, from: &phone_signins::Standing) {
     match from {
+        phone_signins::Standing::Moving {
+            to: its_to,
+            since_ms: its_since_ms,
+        } => {
+            out.push_str("Moving(");
+            out.push_str("to=");
+            match its_to {
+                Some(it) => {
+                    text_member_computer(out, it);
+                }
+                _ => out.push_str("null"),
+            }
+            out.push_str(", sinceMs=");
+            match its_since_ms {
+                Some(it) => {
+                    let _ = write!(out, "{}", it);
+                }
+                _ => out.push_str("null"),
+            }
+            out.push(')');
+        }
         phone_signins::Standing::Works => {
             out.push_str("Works");
         }
@@ -36983,6 +37237,40 @@ pub(crate) fn text_in_signins_standing(out: &mut String, from: &phone_signins::S
             out.push_str("Damaged");
         }
     }
+}
+
+pub(crate) fn make_member_computer(random: &mut Random) -> phone_merge::MemberComputer {
+    phone_merge::MemberComputer {
+        id: random.text(),
+        paired: random.maybe(|random| make_computer_key(random)),
+        name: random.maybe(|random| random.text()),
+    }
+}
+
+pub(crate) fn text_member_computer(out: &mut String, from: &phone_merge::MemberComputer) {
+    let phone_merge::MemberComputer {
+        id: its_id,
+        paired: its_paired,
+        name: its_name,
+    } = from;
+    out.push_str("MemberComputer(");
+    out.push_str("id=");
+    out.push_str(its_id);
+    out.push_str(", paired=");
+    match its_paired {
+        Some(it) => {
+            text_computer_key(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", name=");
+    match its_name {
+        Some(it) => {
+            out.push_str(it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
 }
 
 pub(crate) fn make_in_signins_condition_reason(
@@ -39224,6 +39512,7 @@ pub(crate) fn make_in_secrets_shown(random: &mut Random) -> phone_secrets::Shown
         cards: random.some(|random| make_in_secrets_card(random)),
         ssh_keys: random.some(|random| make_in_secrets_ssh_key(random)),
         elsewhere: random.some(|random| make_in_secrets_elsewhere(random)),
+        programs_elsewhere: random.some(|random| make_in_secrets_program_elsewhere(random)),
         unreadable: (random.count() as u32),
         is_empty: random.yes(),
     }
@@ -39236,6 +39525,7 @@ pub(crate) fn text_in_secrets_shown(out: &mut String, from: &phone_secrets::Show
         cards: its_cards,
         ssh_keys: its_ssh_keys,
         elsewhere: its_elsewhere,
+        programs_elsewhere: its_programs_elsewhere,
         unreadable: its_unreadable,
         is_empty: its_is_empty,
     } = from;
@@ -39255,6 +39545,10 @@ pub(crate) fn text_in_secrets_shown(out: &mut String, from: &phone_secrets::Show
     out.push_str(", elsewhere=");
     crate::examples::list(out, its_elsewhere.iter(), |out, it| {
         text_in_secrets_elsewhere(out, it);
+    });
+    out.push_str(", programsElsewhere=");
+    crate::examples::list(out, its_programs_elsewhere.iter(), |out, it| {
+        text_in_secrets_program_elsewhere(out, it);
     });
     out.push_str(", unreadable=");
     let _ = write!(out, "{}", its_unreadable);
@@ -39527,9 +39821,10 @@ pub(crate) fn text_in_secrets_place(out: &mut String, from: &phone_secrets::Plac
 }
 
 pub(crate) fn make_in_secrets_broken(random: &mut Random) -> phone_secrets::Broken {
-    match random.variant("phone_secrets::Broken", 3) {
+    match random.variant("phone_secrets::Broken", 4) {
         0 => phone_secrets::Broken::CantRead,
         1 => phone_secrets::Broken::AddressRefused,
+        2 => phone_secrets::Broken::OtherComputer,
         _ => phone_secrets::Broken::Because(random.text()),
     }
 }
@@ -39541,6 +39836,9 @@ pub(crate) fn text_in_secrets_broken(out: &mut String, from: &phone_secrets::Bro
         }
         phone_secrets::Broken::AddressRefused => {
             out.push_str("AddressRefused");
+        }
+        phone_secrets::Broken::OtherComputer => {
+            out.push_str("OtherComputer");
         }
         phone_secrets::Broken::Because(its_text) => {
             out.push_str("Because(");
@@ -39581,6 +39879,7 @@ pub(crate) fn make_in_secrets_row(random: &mut Random) -> phone_secrets::Row {
         has_ended: random.yes(),
         used_at: random.maybe(|random| random.number()),
         methods: random.some(|random| random.text()),
+        sign_in: random.yes(),
         program: random.maybe(|random| make_in_secrets_program(random)),
         state: make_in_secrets_row_state(random),
         can_revoke: random.yes(),
@@ -39596,6 +39895,7 @@ pub(crate) fn text_in_secrets_row(out: &mut String, from: &phone_secrets::Row) {
         has_ended: its_has_ended,
         used_at: its_used_at,
         methods: its_methods,
+        sign_in: its_sign_in,
         program: its_program,
         state: its_state,
         can_revoke: its_can_revoke,
@@ -39627,6 +39927,8 @@ pub(crate) fn text_in_secrets_row(out: &mut String, from: &phone_secrets::Row) {
     crate::examples::list(out, its_methods.iter(), |out, it| {
         out.push_str(it);
     });
+    out.push_str(", signIn=");
+    let _ = write!(out, "{}", its_sign_in);
     out.push_str(", program=");
     match its_program {
         Some(it) => {
@@ -40160,6 +40462,37 @@ pub(crate) fn text_in_secrets_elsewhere(out: &mut String, from: &phone_secrets::
     out.push_str(", others=");
     crate::examples::list(out, its_others.iter(), |out, it| {
         text_in_secrets_on_other(out, it);
+    });
+    out.push(')');
+}
+
+pub(crate) fn make_in_secrets_program_elsewhere(
+    random: &mut Random,
+) -> phone_secrets::ProgramElsewhere {
+    phone_secrets::ProgramElsewhere {
+        computer: make_member_computer(random),
+        name: random.text(),
+        targets: random.some(|random| make_in_secrets_program(random)),
+    }
+}
+
+pub(crate) fn text_in_secrets_program_elsewhere(
+    out: &mut String,
+    from: &phone_secrets::ProgramElsewhere,
+) {
+    let phone_secrets::ProgramElsewhere {
+        computer: its_computer,
+        name: its_name,
+        targets: its_targets,
+    } = from;
+    out.push_str("ProgramElsewhere(");
+    out.push_str("computer=");
+    text_member_computer(out, its_computer);
+    out.push_str(", name=");
+    out.push_str(its_name);
+    out.push_str(", targets=");
+    crate::examples::list(out, its_targets.iter(), |out, it| {
+        text_in_secrets_program(out, it);
     });
     out.push(')');
 }
@@ -68397,6 +68730,7 @@ pub(crate) fn make_in_connections_use_row(random: &mut Random) -> phone_connecti
         at: random.number(),
         verdict: make_in_connections_verdict(random),
         because: random.maybe(|random| make_in_connections_refused_because(random)),
+        reason: random.maybe(|random| make_in_connections_their_words(random)),
     }
 }
 
@@ -68409,6 +68743,7 @@ pub(crate) fn text_in_connections_use_row(out: &mut String, from: &phone_connect
         at: its_at,
         verdict: its_verdict,
         because: its_because,
+        reason: its_reason,
     } = from;
     out.push_str("UseRow(");
     out.push_str("id=");
@@ -68427,6 +68762,13 @@ pub(crate) fn text_in_connections_use_row(out: &mut String, from: &phone_connect
     match its_because {
         Some(it) => {
             text_in_connections_refused_because(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", reason=");
+    match its_reason {
+        Some(it) => {
+            text_in_connections_their_words(out, it);
         }
         _ => out.push_str("null"),
     }
@@ -68527,10 +68869,12 @@ pub(crate) fn text_in_connections_verdict(out: &mut String, from: &phone_connect
 pub(crate) fn make_in_connections_refused_because(
     random: &mut Random,
 ) -> phone_connections::RefusedBecause {
-    match random.variant("phone_connections::RefusedBecause", 4) {
+    match random.variant("phone_connections::RefusedBecause", 6) {
         0 => phone_connections::RefusedBecause::Rule,
         1 => phone_connections::RefusedBecause::Setting,
         2 => phone_connections::RefusedBecause::Person,
+        3 => phone_connections::RefusedBecause::ConsentExpired,
+        4 => phone_connections::RefusedBecause::ConsentWithdrawn,
         _ => phone_connections::RefusedBecause::Other,
     }
 }
@@ -68548,6 +68892,12 @@ pub(crate) fn text_in_connections_refused_because(
         }
         phone_connections::RefusedBecause::Person => {
             out.push_str("Person");
+        }
+        phone_connections::RefusedBecause::ConsentExpired => {
+            out.push_str("ConsentExpired");
+        }
+        phone_connections::RefusedBecause::ConsentWithdrawn => {
+            out.push_str("ConsentWithdrawn");
         }
         phone_connections::RefusedBecause::Other => {
             out.push_str("Other");
@@ -74075,30 +74425,40 @@ pub(crate) fn text_on_question(out: &mut String, from: &phone_core::OnQuestion) 
 }
 
 pub(crate) fn make_on_approval(random: &mut Random) -> phone_core::OnApproval {
-    match random.variant("phone_core::OnApproval", 9) {
+    match random.variant("phone_core::OnApproval", 11) {
         0 => phone_core::OnApproval::Tap(make_in_approval_tap(random)),
-        1 => phone_core::OnApproval::Pick {
+        1 => phone_core::OnApproval::FieldChanged {
+            version: make_in_approval_version(random),
+            bytes: (random.count() as usize),
+        },
+        2 => phone_core::OnApproval::Send(
+            make_in_approval_tap(random),
+            crate::shown::typed(crate::TypedSecret(phone_core::Zeroizing::new(
+                random.bytes(),
+            ))),
+        ),
+        3 => phone_core::OnApproval::Pick {
             version: make_in_approval_version(random),
             section: random.text(),
             thing: random.text(),
             on: random.yes(),
         },
-        2 => phone_core::OnApproval::Allow(make_in_approval_allow(random)),
-        3 => phone_core::OnApproval::Switch {
+        4 => phone_core::OnApproval::Allow(make_in_approval_allow(random)),
+        5 => phone_core::OnApproval::Switch {
             version: make_in_approval_version(random),
             thing: random.text(),
             on: random.yes(),
         },
-        4 => phone_core::OnApproval::Length {
+        6 => phone_core::OnApproval::Length {
             version: make_in_approval_version(random),
             length: random.text(),
         },
-        5 => phone_core::OnApproval::Worktrees {
+        7 => phone_core::OnApproval::Worktrees {
             version: make_in_approval_version(random),
             on: random.yes(),
         },
-        6 => phone_core::OnApproval::TextWasRead(make_in_approval_text_id(random)),
-        7 => phone_core::OnApproval::RowsWereRead(make_in_approval_rows_id(random)),
+        8 => phone_core::OnApproval::TextWasRead(make_in_approval_text_id(random)),
+        9 => phone_core::OnApproval::RowsWereRead(make_in_approval_rows_id(random)),
         _ => phone_core::OnApproval::LookAgain,
     }
 }
@@ -74107,6 +74467,15 @@ pub(crate) fn text_on_approval(out: &mut String, from: &phone_core::OnApproval) 
     match from {
         phone_core::OnApproval::Tap(its_tap) => {
             out.push_str("Tap(..)");
+        }
+        phone_core::OnApproval::FieldChanged {
+            version: its_version,
+            bytes: its_bytes,
+        } => {
+            out.push_str("FieldChanged(..)");
+        }
+        phone_core::OnApproval::Send(its_tap, its_typed) => {
+            out.push_str("Send(..)");
         }
         phone_core::OnApproval::Pick {
             version: its_version,
@@ -74172,6 +74541,14 @@ pub(crate) fn text_in_approval_tap(out: &mut String, from: &phone_approval::Tap)
     out.push_str(", option=");
     out.push_str(its_option);
     out.push(')');
+}
+
+pub(crate) fn make_typed_secret(random: &mut Random) -> crate::TypedSecret {
+    crate::TypedSecret(phone_core::Zeroizing::new(random.bytes()))
+}
+
+pub(crate) fn text_typed_secret(out: &mut String, from: &crate::TypedSecret) {
+    out.push_str("TypedSecret(..)");
 }
 
 pub(crate) fn make_in_approval_allow(random: &mut Random) -> phone_approval::Allow {
@@ -77117,14 +77494,6 @@ pub(crate) fn text_in_secrets_edit(out: &mut String, from: &phone_secrets::Edit)
         }
         _ => unreachable!("Kotlin never gives this one"),
     }
-}
-
-pub(crate) fn make_typed_secret(random: &mut Random) -> crate::TypedSecret {
-    crate::TypedSecret(phone_core::Zeroizing::new(random.bytes()))
-}
-
-pub(crate) fn text_typed_secret(out: &mut String, from: &crate::TypedSecret) {
-    out.push_str("TypedSecret(..)");
 }
 
 pub(crate) fn make_in_features_on_shells(random: &mut Random) -> phone_all::shells::OnShells {

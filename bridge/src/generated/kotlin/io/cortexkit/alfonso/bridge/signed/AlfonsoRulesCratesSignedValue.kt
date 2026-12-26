@@ -1,4 +1,4 @@
-// Made by rust/phone-mirror from rust/phone-signed/src/value.rs. To change it, change the type there and run scripts/mirror.sh.
+// Made by rust/phone-mirror from alfonso-rules/crates/phone-signed/src/value.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.signed
 
 /** A value as it stands on the card. */

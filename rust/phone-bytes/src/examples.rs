@@ -247,7 +247,7 @@ pub(crate) fn remember(typed: &[u8]) {
 }
 
 /// The one that was made last on this thread.
-pub(crate) fn typed_secret(_: &phone_all::Typed) -> crate::TypedSecret {
+pub(crate) fn typed_secret(_: &phone_feature::Typed) -> crate::TypedSecret {
     crate::TypedSecret(phone_core::Zeroizing::new(TYPED.with_borrow(Clone::clone)))
 }
 

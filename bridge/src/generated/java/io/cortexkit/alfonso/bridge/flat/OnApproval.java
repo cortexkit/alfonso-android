@@ -31,25 +31,34 @@ public final class OnApproval extends Table {
   public io.cortexkit.alfonso.bridge.flat.InApprovalTap tap() { return tap(new io.cortexkit.alfonso.bridge.flat.InApprovalTap()); }
   public io.cortexkit.alfonso.bridge.flat.InApprovalTap tap(io.cortexkit.alfonso.bridge.flat.InApprovalTap obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public long version() { int o = __offset(8); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
-  public String section() { int o = __offset(10); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer sectionAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
-  public ByteBuffer sectionInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
-  public String thing() { int o = __offset(12); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer thingAsByteBuffer() { return __vector_as_bytebuffer(12, 1); }
-  public ByteBuffer thingInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 12, 1); }
-  public boolean on() { int o = __offset(14); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public long bytes() { int o = __offset(10); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public int typed(int j) { int o = __offset(12); return o != 0 ? bb.get(__vector(o) + j * 1) & 0xFF : 0; }
+  public int typedLength() { int o = __offset(12); return o != 0 ? __vector_len(o) : 0; }
+  public ByteVector typedVector() { return typedVector(new ByteVector()); }
+  public ByteVector typedVector(ByteVector obj) { int o = __offset(12); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer typedAsByteBuffer() { return __vector_as_bytebuffer(12, 1); }
+  public ByteBuffer typedInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 12, 1); }
+  public String section() { int o = __offset(14); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer sectionAsByteBuffer() { return __vector_as_bytebuffer(14, 1); }
+  public ByteBuffer sectionInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 14, 1); }
+  public String thing() { int o = __offset(16); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer thingAsByteBuffer() { return __vector_as_bytebuffer(16, 1); }
+  public ByteBuffer thingInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 16, 1); }
+  public boolean on() { int o = __offset(18); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalAllow allow() { return allow(new io.cortexkit.alfonso.bridge.flat.InApprovalAllow()); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalAllow allow(io.cortexkit.alfonso.bridge.flat.InApprovalAllow obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public String length() { int o = __offset(18); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer lengthAsByteBuffer() { return __vector_as_bytebuffer(18, 1); }
-  public ByteBuffer lengthInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 18, 1); }
-  public long text() { int o = __offset(20); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
-  public long rows() { int o = __offset(22); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalAllow allow(io.cortexkit.alfonso.bridge.flat.InApprovalAllow obj) { int o = __offset(20); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public String length() { int o = __offset(22); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer lengthAsByteBuffer() { return __vector_as_bytebuffer(22, 1); }
+  public ByteBuffer lengthInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 22, 1); }
+  public long text() { int o = __offset(24); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public long rows() { int o = __offset(26); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
 
   public static int createOnApproval(FlatBufferBuilder builder,
       int variant,
       int tapOffset,
       long version,
+      long bytes,
+      int typedOffset,
       int sectionOffset,
       int thingOffset,
       boolean on,
@@ -57,31 +66,38 @@ public final class OnApproval extends Table {
       int lengthOffset,
       long text,
       long rows) {
-    builder.startTable(10);
+    builder.startTable(12);
     OnApproval.addRows(builder, rows);
     OnApproval.addText(builder, text);
+    OnApproval.addBytes(builder, bytes);
     OnApproval.addVersion(builder, version);
     OnApproval.addLength(builder, lengthOffset);
     OnApproval.addAllow(builder, allowOffset);
     OnApproval.addThing(builder, thingOffset);
     OnApproval.addSection(builder, sectionOffset);
+    OnApproval.addTyped(builder, typedOffset);
     OnApproval.addTap(builder, tapOffset);
     OnApproval.addOn(builder, on);
     OnApproval.addVariant(builder, variant);
     return OnApproval.endOnApproval(builder);
   }
 
-  public static void startOnApproval(FlatBufferBuilder builder) { builder.startTable(10); }
+  public static void startOnApproval(FlatBufferBuilder builder) { builder.startTable(12); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addTap(FlatBufferBuilder builder, int tapOffset) { builder.addOffset(1, tapOffset, 0); }
   public static void addVersion(FlatBufferBuilder builder, long version) { builder.addLong(2, version, 0L); }
-  public static void addSection(FlatBufferBuilder builder, int sectionOffset) { builder.addOffset(3, sectionOffset, 0); }
-  public static void addThing(FlatBufferBuilder builder, int thingOffset) { builder.addOffset(4, thingOffset, 0); }
-  public static void addOn(FlatBufferBuilder builder, boolean on) { builder.addBoolean(5, on, false); }
-  public static void addAllow(FlatBufferBuilder builder, int allowOffset) { builder.addOffset(6, allowOffset, 0); }
-  public static void addLength(FlatBufferBuilder builder, int lengthOffset) { builder.addOffset(7, lengthOffset, 0); }
-  public static void addText(FlatBufferBuilder builder, long text) { builder.addLong(8, text, 0L); }
-  public static void addRows(FlatBufferBuilder builder, long rows) { builder.addLong(9, rows, 0L); }
+  public static void addBytes(FlatBufferBuilder builder, long bytes) { builder.addLong(3, bytes, 0L); }
+  public static void addTyped(FlatBufferBuilder builder, int typedOffset) { builder.addOffset(4, typedOffset, 0); }
+  public static int createTypedVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
+  public static int createTypedVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
+  public static void startTypedVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
+  public static void addSection(FlatBufferBuilder builder, int sectionOffset) { builder.addOffset(5, sectionOffset, 0); }
+  public static void addThing(FlatBufferBuilder builder, int thingOffset) { builder.addOffset(6, thingOffset, 0); }
+  public static void addOn(FlatBufferBuilder builder, boolean on) { builder.addBoolean(7, on, false); }
+  public static void addAllow(FlatBufferBuilder builder, int allowOffset) { builder.addOffset(8, allowOffset, 0); }
+  public static void addLength(FlatBufferBuilder builder, int lengthOffset) { builder.addOffset(9, lengthOffset, 0); }
+  public static void addText(FlatBufferBuilder builder, long text) { builder.addLong(10, text, 0L); }
+  public static void addRows(FlatBufferBuilder builder, long rows) { builder.addLong(11, rows, 0L); }
   public static int endOnApproval(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

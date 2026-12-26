@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -15,10 +16,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import io.cortexkit.alfonso.bridge.Bytes
 import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.Face
 import io.cortexkit.alfonso.bridge.OnApproval
+import io.cortexkit.alfonso.bridge.TypedSecret
 import io.cortexkit.alfonso.bridge.approval.Allow
+import io.cortexkit.alfonso.bridge.approval.FieldState
+import io.cortexkit.alfonso.bridge.approval.Line
 import io.cortexkit.alfonso.bridge.approval.OpenedText
 import io.cortexkit.alfonso.bridge.approval.Page
 import io.cortexkit.alfonso.bridge.approval.Place
@@ -28,6 +33,7 @@ import io.cortexkit.alfonso.bridge.approval.Tap
 import io.cortexkit.alfonso.bridge.approval.TextId
 import io.cortexkit.alfonso.bridge.approval.TextIs
 import io.cortexkit.alfonso.bridge.approval.TicksAllow
+import io.cortexkit.alfonso.bridge.approval.Version
 import io.cortexkit.alfonso.bridge.approval.Who
 import io.cortexkit.alfonso.bridge.signed.Lasts
 import io.cortexkit.alfonso.ui.Asking
@@ -36,6 +42,10 @@ import io.cortexkit.alfonso.ui.MainButton
 import io.cortexkit.alfonso.ui.NoScreenshots
 import io.cortexkit.alfonso.ui.OnlyThisWindow
 import io.cortexkit.alfonso.ui.PageState
+import io.cortexkit.alfonso.ui.Press
+import io.cortexkit.alfonso.ui.SecretEditor
+import io.cortexkit.alfonso.ui.SecretField
+import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.Seen
 import io.cortexkit.alfonso.ui.Watched
 import io.cortexkit.alfonso.ui.endOf
@@ -83,7 +93,7 @@ fun ApprovalScreen(
 ) {
     OnlyThisWindow()
     // From the moment on in which such a text could come, and not only when it's there: Android draws its picture for the list of apps at any time.
-    if (page.text != null) NoScreenshots()
+    if (page.text != null || page.what?.field != null) NoScreenshots()
     Seen(page) { seen ->
         val now by rememberUpdatedState(does)
         val taps = remember(seen) { Taps(seen) { now(it) } }
@@ -98,6 +108,24 @@ fun ApprovalScreen(
 @Stable
 internal class Taps(private val seen: () -> Page, private val does: (OnApproval) -> Unit) {
     fun option(id: String) = seen().let { does(OnApproval.Tap(Tap(it.version, it.choices, id))) }
+
+    fun fieldChanged(version: Version, bytes: Int) = does(OnApproval.FieldChanged(version, bytes.toLong()))
+
+    fun answer(id: String, version: Version?, editor: SecretEditor?) {
+        val page = seen()
+        val offer = page.options.firstOrNull { it.id == id } ?: return
+        val tap = Tap(page.version, page.choices, id)
+        val field = page.what?.field
+        if (field == null || !offer.allows || offer.takesTwoTaps && !offer.isArmed) {
+            does(OnApproval.Tap(tap))
+        } else if (editor != null && field.version == version && !editor.isEmpty) {
+            editor.withBytes { bytes ->
+                // Send the latest size before the value in case the field's edit observer hasn't reported it yet.
+                fieldChanged(field.version, bytes.size)
+                does(OnApproval.Send(tap, TypedSecret(Bytes(bytes))))
+            }
+        }
+    }
     fun pick(section: String, thing: String, on: Boolean) = does(OnApproval.Pick(seen().version, section, thing, on))
     fun switch(thing: String, on: Boolean) = does(OnApproval.Switch(seen().version, thing, on))
     fun length(id: String) = does(OnApproval.Length(seen().version, id))
@@ -133,7 +161,9 @@ private fun Approval(page: Page, text: OpenedText?, face: Face, means: Means, fa
     var isExact by rememberSaveable(page.id) { mutableStateOf(false) }
     val lines = text?.let { rememberLines(it, state) }
     val hasCard = page.what != null
-    val foot = Foot(page, means, taps, goes, { scope.launch { state.goOn() } }, { sheet = it })
+    val field = page.what?.field
+    val editor = remember(page.id, field?.version) { field?.let { SecretEditor() } }
+    val foot = Foot(page, means, taps, goes, { scope.launch { state.goOn() } }, { sheet = it }, { taps.answer(it, field?.version, editor) })
     io.cortexkit.alfonso.ui.Page(
         title = null, onBack = { goes(ToApproval.Close) }, back = say(R.string.page_close), asks = asking(page, face),
         foot = if (hasCard && foot.hasFoot) ({ foot.Answers() }) else null,
@@ -141,9 +171,22 @@ private fun Approval(page: Page, text: OpenedText?, face: Face, means: Means, fa
         state = state,
         watches = watched(page, lines, taps),
         hasCome = hasCard || page.state != State.Looking,
+        editorAtEnd = editor != null,
     ) {
         if (!hasCard) item("instead") { Instead(page, taps, goes) }
         else approval(page, text, lines, isExact, { isExact = !isExact }, faces, foot, taps)
+        if (field != null && editor != null) item("sealed field") {
+            key(editor) {
+                val wrong = if (field.state == FieldState.TooLong) say(R.string.approval_field_too_long) else null
+                val note = if (field.cleared && field.state == FieldState.Empty) say(R.string.approval_field_cleared)
+                    else say(ApprovalWords.sealedFor(field.requester?.text, page.place))
+                // After Android recreates the screen, tell the approval page that the new, unsaved editor is empty.
+                LaunchedEffect(editor) { if (field.state != FieldState.Empty && editor.isEmpty) taps.fieldChanged(field.version, 0) }
+                SecretField(own(field.label.text), { taps.fieldChanged(field.version, it.size) }, note, wrong,
+                    if (page.state is State.Open) Press.Yes else Press.UnderWay, editor = editor, hint = say(R.string.approval_type_here))
+                if (field.cleared && page.line == Line.NotSent) SealedNotSent()
+            }
+        }
     }
     ShowsWhatLasts(page, state)
     val open = sheet?.let { id -> page.options.find { it.id == id } }

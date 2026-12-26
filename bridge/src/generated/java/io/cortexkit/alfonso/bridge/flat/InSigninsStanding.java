@@ -28,26 +28,36 @@ public final class InSigninsStanding extends Table {
   public InSigninsStanding __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
   public int variant() { int o = __offset(4); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public int reason() { int o = __offset(6); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public String provider() { int o = __offset(8); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer providerAsByteBuffer() { return __vector_as_bytebuffer(8, 1); }
-  public ByteBuffer providerInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 8, 1); }
+  public io.cortexkit.alfonso.bridge.flat.MemberComputer to() { return to(new io.cortexkit.alfonso.bridge.flat.MemberComputer()); }
+  public io.cortexkit.alfonso.bridge.flat.MemberComputer to(io.cortexkit.alfonso.bridge.flat.MemberComputer obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean hasSinceMs() { return 0 != __offset(8); }
+  public long sinceMs() { int o = __offset(8); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public int reason() { int o = __offset(10); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public String provider() { int o = __offset(12); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer providerAsByteBuffer() { return __vector_as_bytebuffer(12, 1); }
+  public ByteBuffer providerInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 12, 1); }
 
   public static int createInSigninsStanding(FlatBufferBuilder builder,
       int variant,
+      int toOffset,
+      long sinceMs,
       int reason,
       int providerOffset) {
-    builder.startTable(3);
+    builder.startTable(5);
+    InSigninsStanding.addSinceMs(builder, sinceMs);
     InSigninsStanding.addProvider(builder, providerOffset);
+    InSigninsStanding.addTo(builder, toOffset);
     InSigninsStanding.addReason(builder, reason);
     InSigninsStanding.addVariant(builder, variant);
     return InSigninsStanding.endInSigninsStanding(builder);
   }
 
-  public static void startInSigninsStanding(FlatBufferBuilder builder) { builder.startTable(3); }
+  public static void startInSigninsStanding(FlatBufferBuilder builder) { builder.startTable(5); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
-  public static void addReason(FlatBufferBuilder builder, int reason) { builder.addByte(1, (byte) reason, (byte) 0); }
-  public static void addProvider(FlatBufferBuilder builder, int providerOffset) { builder.addOffset(2, providerOffset, 0); }
+  public static void addTo(FlatBufferBuilder builder, int toOffset) { builder.addOffset(1, toOffset, 0); }
+  public static void addSinceMs(FlatBufferBuilder builder, long sinceMs) { builder.addLong(2, sinceMs, 0L); }
+  public static void addReason(FlatBufferBuilder builder, int reason) { builder.addByte(3, (byte) reason, (byte) 0); }
+  public static void addProvider(FlatBufferBuilder builder, int providerOffset) { builder.addOffset(4, providerOffset, 0); }
   public static int endInSigninsStanding(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

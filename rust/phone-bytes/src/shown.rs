@@ -63,10 +63,10 @@ impl std::fmt::Debug for TypedSecret {
 }
 
 /// The bytes move and aren't copied, so nothing of them stays here.
-pub(crate) fn typed(TypedSecret(mut bytes): TypedSecret) -> phone_all::Typed {
+pub(crate) fn typed(TypedSecret(mut bytes): TypedSecret) -> phone_feature::Typed {
     #[cfg(feature = "examples")]
     crate::examples::remember(&bytes);
-    phone_all::Typed::new(std::mem::take(&mut *bytes))
+    phone_feature::Typed::new(std::mem::take(&mut *bytes))
 }
 
 /// Bytes of which nothing may stay in memory: a whole file, or what a passkey has given. Whoever is done with them wipes them.

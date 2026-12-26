@@ -2674,6 +2674,16 @@ pub(crate) fn on_approval(from: flat::OnApproval<'_>) -> Result<phone_core::OnAp
         flat::OnApprovalVariant::Tap => {
             phone_core::OnApproval::Tap(in_approval_tap(from.tap().ok_or(Malformed)?)?)
         }
+        flat::OnApprovalVariant::FieldChanged => phone_core::OnApproval::FieldChanged {
+            version: phone_approval::Version(from.version()),
+            bytes: usize::try_from(from.bytes()).map_err(|_| Malformed)?,
+        },
+        flat::OnApprovalVariant::Send => phone_core::OnApproval::Send(
+            in_approval_tap(from.tap().ok_or(Malformed)?)?,
+            crate::shown::typed(crate::TypedSecret(phone_core::Zeroizing::new(
+                from.typed().ok_or(Malformed)?.bytes().to_vec(),
+            ))),
+        ),
         flat::OnApprovalVariant::Pick => phone_core::OnApproval::Pick {
             version: phone_approval::Version(from.version()),
             section: from.section().ok_or(Malformed)?.into(),
