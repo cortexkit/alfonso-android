@@ -78,7 +78,7 @@ class ConnectionWordsTest {
         val expired = UseRow(UseId(7), TheirWords("Send mail"), Reached.Nothing, Who.AnyFonso, 0, Verdict.Refused, RefusedBecause.ConsentExpired, null)
         assertEquals("The approval expired", ConnectionWords.useReason(expired)?.let(Finished::text))
         assertEquals("The approval was withdrawn", ConnectionWords.useReason(expired.copy(because = RefusedBecause.ConsentWithdrawn))?.let(Finished::text))
-        assertEquals("The approval expired before it could be used", ConnectionWords.useReason(expired.copy(reason = TheirWords("The approval expired before it could be used")))?.let(Finished::text))
+        assertEquals("[The approval expired before it could be used]", ConnectionWords.useReason(expired.copy(reason = TheirWords("The approval expired before it could be used")))?.let(Finished::text))
     }
     private val studio = ComputerName(ComputerKey("ck-studio"), "studio", null)
 

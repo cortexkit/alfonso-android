@@ -1264,6 +1264,7 @@
   {"key": "hire_why_not_head", "file": "Alfonso/Hiring/HiringWords.swift", "iphone": "That persona can't be used for a Fonso. Pick another persona.", "same": true},
   {"key": "hire_why_taken", "file": "Alfonso/Hiring/HiringWords.swift", "iphone": "That place already has a Fonso in it.", "same": true},
   {"key": "hire_why_no_head", "file": "Alfonso/Hiring/HiringWords.swift", "iphone": "The project has no head for it to report to. Hire the head first.", "same": true},
+  {"key": "hire_why_project_unknown", "file": null, "iphone": null, "same": false, "why": "new: the iPhone has no sentence for this"},
   {"key": "hire_why_not_open", "file": "Alfonso/Hiring/HiringWords.swift", "iphone": "The proposal is no longer open, so this hire can't answer it.", "same": true},
   {"key": "hire_why_purpose", "file": "Alfonso/Hiring/HiringWords.swift", "iphone": "Say what it is in charge of.", "same": true},
   {"key": "hire_why_again", "file": "Alfonso/Hiring/HiringWords.swift", "iphone": "This hire can't be sent as it is. Close this and start the hire again.", "same": true},

@@ -631,7 +631,8 @@ object ConnectionWords {
         RefusedBecause.Other -> say(R.string.conn_verdict_refused)
     }
 
-    fun useReason(row: UseRow): Sentence? = reported(row.reason?.text) ?: refusedBecause(row.because)
+    /** The computer's own sentence, when it has one. */
+    fun useReason(row: UseRow): Line? = own(row.reason?.text) ?: refusedBecause(row.because)?.let(Line::Ours)
 
     fun ending(ending: Ending): Sentence = when (ending) {
         Ending.Completed -> say(R.string.conn_ending_completed)
@@ -658,11 +659,10 @@ object ConnectionWords {
     fun useSubtitleLines(row: UseRow): List<Line> {
         val extra = when (row.verdict) {
             Verdict.Allowed -> null
-            Verdict.Waits -> verdict(row.verdict)
-            Verdict.Refused -> useReason(row) ?: verdict(Verdict.Refused)
-            Verdict.Unknown -> verdict(Verdict.Unknown)
+            Verdict.Waits, Verdict.Unknown -> Line.Ours(verdict(row.verdict))
+            Verdict.Refused -> useReason(row) ?: Line.Ours(verdict(Verdict.Refused))
         }
-        return listOf(whoLine(row.who)) + if (extra == null) emptyList() else listOf(Line.Ours(extra))
+        return listOfNotNull(whoLine(row.who), extra)
     }
 
     /** When it was, at the end of its row: "13:48", "Mon 13:48", "23 Dec". */

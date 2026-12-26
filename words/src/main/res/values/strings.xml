@@ -1408,6 +1408,7 @@
     <string name="hire_why_not_head">That persona can’t be used for a Fonso. Pick another persona.</string>
     <string name="hire_why_taken">That place already has a Fonso in it.</string>
     <string name="hire_why_no_head">The project has no head for it to report to. Hire the head first.</string>
+    <string name="hire_why_project_unknown">This project isn’t known on %1$s yet. If you’ve just made it, try again in a moment.</string>
     <string name="hire_why_not_open">The proposal is no longer open, so this hire can’t answer it.</string>
     <string name="hire_why_purpose">Say what it is in charge of.</string>
     <string name="hire_why_again">This hire can’t be sent as it is. Close this and start the hire again.</string>
