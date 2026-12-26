@@ -1,0 +1,32 @@
+heading “Tally asks, On home-pc”  16,40.7 282x39
+    64,40.7 72.3x21 Tally asks
+    83,61.7 70x18 On home-pc
+button “Close”  300,38 44x44
+heading “Run one command outside the sandbox?”  30,104 300x50
+    30,104 300x50 in 2 lines Run one command outside the sandbox?
+text “Runs outside the sandbox, with full access to your logins and files.”  30,159 300x40
+    30,159 300x40 in 2 lines Runs outside the sandbox, with full access to your logins and files.
+text “Expires in 9 min”  30,204 300x28
+    57,208 273x20 Expires in 9 min
+text “mаke report”  32,270 100.7x39
+    32,270 80.7x19 mаke report
+text “Underlined characters can look like other characters. Check them before you tap Run once or Always allow.”  32,309 296x60
+    32,309 296x60 in 3 lines Underlined characters can look like other characters. Check them before you tap Run once or Always allow.
+text “/Users/mila/gаrden”  32,375 296x28
+    59,379 269x20 /Users/mila/gаrden
+text “/bin/bаsh”  32,403 296x28
+    59,407 269x20 /bin/bаsh
+text “Why, in Tally’s words”  32,471 117x18
+    32,471 117x18 Why, in Tally’s words
+text “The report needs a font that only your own folder has.”  32,493 296x46.3
+    32,493 296x46.3 in 2 lines The report needs a font that only your own folder has.
+heading “From now on, FROM NOW ON”  22,582.3 105x18
+    22,582.3 105x18 FROM NOW ON
+text “/Users/mila/gаrden, Project”  16,608.3 328x44.7
+    32,623 51.3x21 Project
+    205.3,624 122.7x19 /Users/mila/gаrden
+button “Run once, Verify it’s you to approve”  16,655 328x63
+    160.7,666 67.3x21 Run once
+    123.7,689 141x18 Verify it’s you to approve
+button “Don’t run”  16,728 328x52
+    147.7,743.7 64.7x21 Don’t run
