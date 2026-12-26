@@ -333,7 +333,7 @@ object ApprovalWords {
     /** The app's own question for a kind of request that has one. Null when the card's title is the question. */
     fun question(kind: Kind): Sentence? = when (kind) {
         Kind.SandboxEscape -> say(R.string.escape_title)
-        Kind.Consent, Kind.ToolPermission, Kind.MacosPermission, Kind.Install, is Kind.Other -> null
+        Kind.Consent, Kind.ToolPermission, Kind.MacosPermission, Kind.Install, Kind.FlowDecision, is Kind.Other -> null
         // These are signed, and SignedWords makes the question of what is signed.
         Kind.Permission, Kind.Settings, Kind.SecretUse, Kind.VaultAccess -> null
         // It has a page of its own.
@@ -343,7 +343,7 @@ object ApprovalWords {
     /** What a yes means, for a kind of request about which the app has to say it. */
     fun warning(kind: Kind): Sentence? = when (kind) {
         Kind.SandboxEscape -> say(R.string.escape_warning)
-        Kind.Consent, Kind.ToolPermission, Kind.MacosPermission, Kind.Install, Kind.Permission, Kind.Settings, Kind.SecretUse, Kind.VaultAccess,
+        Kind.Consent, Kind.ToolPermission, Kind.MacosPermission, Kind.Install, Kind.FlowDecision, Kind.Permission, Kind.Settings, Kind.SecretUse, Kind.VaultAccess,
         Kind.RecoveryFile, is Kind.Other -> null
     }
 

@@ -65,9 +65,7 @@ fn recorded_entries_word_the_wait_or_end_on_either_device() {
             None,
         ),
         (
-            include_str!(
-                "../../fixtures/chat-list-holds-v1/paused-for-a-sign-in.json"
-            ),
+            include_str!("../../fixtures/chat-list-holds-v1/paused-for-a-sign-in.json"),
             Some(WithoutEnd::Refusal(ForNow::ReplyPaused(PausedBy::SignIn))),
             None,
         ),
