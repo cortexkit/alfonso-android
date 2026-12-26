@@ -56,6 +56,11 @@ class Navigator(private val choose: (FonsoId) -> Unit) {
         show(Pane.Board)
     }
 
+    fun showDetails(fonso: FonsoId) {
+        choose(fonso)
+        show(Pane.Details)
+    }
+
     /**
      * Opens a page on top of what is there. A page that's open further below comes to the top by closing the ones above it, also when it has
      * another tab in front then: no two of the open pages have the same name. When it was opened

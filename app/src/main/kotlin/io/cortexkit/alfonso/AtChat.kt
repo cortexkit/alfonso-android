@@ -87,7 +87,10 @@ private fun chatWith(fonso: FonsoId, core: Core, navigator: Navigator): OneChat 
     val computers = remember(paired) { paired.orEmpty().associate { it.key to it.name } }
     val waiting = bell?.facts?.let { it.approvals + it.questions + it.account + it.features } ?: 0
     val face = row?.face?.shown() ?: FaceOf(null)
-    val around = AroundChat(fonso, row?.name, face, row?.computer, remember(computers) { computers::get }, home?.facts?.offline == true, waiting, places.looksFor, row?.on)
+    val modelName: (String, String) -> String? = remember(core) {
+        { provider, model -> core.pages.setup.value?.page?.models?.find { it.id == "$provider/$model" }?.name }
+    }
+    val around = AroundChat(fonso, row?.name, face, row?.computer, remember(computers) { computers::get }, home?.facts?.offline == true, waiting, places.looksFor, row?.on, modelName)
     val canBeCalled = calls?.facts?.canBeCalled?.contains(fonso) == true
     // Taking back a message that waits at its computer isn't approved.
     val offered = OfferedInChat(calls = canBeCalled, quotes = true, takesBackWaiting = false)
@@ -211,7 +214,8 @@ internal fun AtChat(fonso: FonsoId, core: Core, navigator: Navigator, open: Open
     )
     val shown = remember(chat.page) { chat.page?.shown() }
     val onNewest: (Boolean) -> Unit = remember(app, fonso) { { app.screens.readsNewest(fonso, it) } }
-    WithBarOf(fonso, written, core, navigator, open) { covered ->
+    val wake: (@Composable () -> Unit)? = if (facts?.stillAsleep == true) ({ WakeInChat(chat.around, core, navigator, open) }) else null
+    WithBarOf(fonso, written, core, navigator, open, note = wake) { covered ->
         ChatScreen(shown, chat.around, chat.offered, chat.remark, covered, app.screens.chats.pictures, chat.does, chat.goes, onNewest = onNewest, start = menu)
     }
 }
