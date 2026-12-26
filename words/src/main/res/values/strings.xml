@@ -161,6 +161,8 @@
     <string name="bell_computer_shows_last">Its Fonsos show what it last sent.</string>
     <string name="bell_unreadable_ask">An ask this app can’t read</string>
     <string name="bell_unreadable_approval">An approval this app can’t read</string>
+    <!-- An approval that asks for more than a spending limit. The limit may have something left: only the next step would go over it. -->
+    <string name="bell_spending_limit">Spending limit</string>
     <string name="bell_settings_changed">A setting was changed in CortexKit’s files</string>
     <string name="bell_request_unreadable">This version of Alfonso can’t read this request.</string>
     <string name="bell_approval_from">From %1$s</string>
@@ -3685,7 +3687,7 @@
     <string name="budget_refuses">Refuse</string>
     <string name="budget_refuses_text">Paid work over a limit is refused. A running job pauses, and goes on when you raise the limit or the day or month ends.</string>
     <string name="budget_asks">Ask me first</string>
-    <string name="budget_asks_text">You get an approval card that says what the job would spend. You allow it once, or you don’t.</string>
+    <string name="budget_asks_text">You get an approval card that says how much more the job may spend. You allow that much, or you don’t.</string>
     <string name="budget_asks_extra">A call or a dictation can’t wait for a card. At a limit it ends, and says so.</string>
     <string name="budget_goes_on">When %1$s can’t reach the others: Keep going</string>
     <string name="budget_goes_on_text">Check limits using the last totals reported for this period.</string>

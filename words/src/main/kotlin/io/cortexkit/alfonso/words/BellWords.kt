@@ -38,7 +38,7 @@ object BellWords {
     private fun approval(line: GlanceLine, row: NeedsRow): Sentence = when (line) {
         is GlanceLine.Question, GlanceLine.Unreadable -> say(R.string.bell_request_unreadable)
         GlanceLine.Sandbox -> say(R.string.escape_title)
-        GlanceLine.Spending -> say(R.string.voice_spending_limit)
+        GlanceLine.Spending -> say(R.string.bell_spending_limit)
         GlanceLine.RecoveryFile -> say(R.string.recovery_title)
         GlanceLine.Settings -> say(R.string.bell_settings_changed)
         is GlanceLine.Install -> quoted(line.flow)?.let { say(R.string.install_title, it) } ?: say(R.string.permission_install)

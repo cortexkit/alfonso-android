@@ -185,7 +185,7 @@ class WordsTest {
     @Test
     fun `new approval hints say why without changing the requester's name`() {
         val page = card(CardState.Open(null)).copy(hasLookalikes = true, requestCallsItself = CardText("Harbour"))
-        assertEquals("Underlined characters can look like other characters. Check them before you tap Run once.", Finished.text(requireNotNull(ApprovalWords.lookalikes(page))))
+        assertEquals("it names no button that isn't there", "Underlined characters can look like other characters.", Finished.text(requireNotNull(ApprovalWords.lookalikes(page))))
         assertEquals("The request calls itself “Harbour”.", Finished.text(requireNotNull(ApprovalWords.requestName(page))))
         val needsConfirmation = io.cortexkit.alfonso.bridge.approval.Line.ConfirmationNowNeeded
         assertEquals("Nothing was approved. This request now needs your confirmation.", Finished.text(ApprovalWords.line(needsConfirmation, page)))
