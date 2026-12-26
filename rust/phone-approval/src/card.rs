@@ -8,10 +8,10 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 use phone_signed::{ChoiceGrant, Facts, OnlyNo, Place, Reading, SignedCard, choice_grants};
-use phone_wire::{ApprovalState, Json};
 use serde::de::IgnoredAny;
 use serde_json::value::RawValue;
 use serde_json::{Map, Value};
+use service_answers::{ApprovalState, Json};
 
 use crate::changes::{self, ChangeRow};
 use crate::hidden::{is_blank, is_faithful};

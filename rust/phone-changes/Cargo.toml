@@ -14,9 +14,16 @@ serde_json = { workspace = true, features = ["raw_value"] }
 
 # In the random world the hires come from the real form.
 [dev-dependencies]
+base64 = "0.22"
+cingulate-grant = "0.6.5"
+p256 = { version = "0.13", default-features = false, features = ["ecdsa", "std"] }
+phone-approval = { path = "../phone-approval" }
+phone-signed.workspace = true
 # The computer that prepares and takes signed permissions, and the recorded cards.
 phone-signed-fakes.workspace = true
 phone-views = { path = "../phone-views" }
+service-answers.workspace = true
+sha2 = "0.10"
 
 [lints]
 workspace = true
@@ -25,3 +32,7 @@ workspace = true
 [[test]]
 name = "behaviour"
 path = "tests/behaviour/main.rs"
+
+[[test]]
+name = "approval_chain"
+path = "tests/approval_chain/main.rs"

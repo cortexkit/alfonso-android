@@ -7,7 +7,10 @@ use crate::model::{LeftOut, Model, Shape};
 
 /// Crates that `phone-bytes` doesn't use itself, and the one that shows what of them crosses. Kotlin has their types in the package of
 /// that one.
-pub const SHOWN_BY: &[(&str, &str)] = &[("alfonso_chat", "phone_chat")];
+pub const SHOWN_BY: &[(&str, &str)] = &[
+    ("alfonso_chat", "phone_chat"),
+    ("service_answers", "phone_wire"),
+];
 
 /// Words from crates that aren't ours, which this tool doesn't read. When such a crate gets another word, the code that is written here
 /// doesn't compile any more.

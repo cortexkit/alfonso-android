@@ -120,7 +120,7 @@
 # All but phone-jni are ordinary Rust. They build and are tested on any computer, without Android.
 [workspace]
 resolver = "3"
-members = ["chat-outbox", "phone-*"]
+members = ["chat-outbox", "phone-*", "service-answers"]
 # The chat rules that the three apps share, a copy of one commit. scripts/take-chat-rules.sh says why. The library for recovery files is a
 # copy, too: see its line below.
 exclude = ["vendor"]
@@ -163,6 +163,7 @@ serde = { version = "1", features = ["derive"] }
 # With the order of an object's members kept: the shared chat rules need it, and Cargo joins the features of the whole
 # app. Switched on here, every crate is tested the way it ships.
 serde_json = { version = "1", features = ["preserve_order"] }
+service-answers = { path = "service-answers" }
 
 [workspace.lints.rust]
 # Only the crate that talks to Java will need it, and then says so itself.

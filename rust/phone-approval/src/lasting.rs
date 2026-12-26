@@ -10,7 +10,7 @@
 //!   buttons at the foot of the screen: on a small phone, or with large letters, somebody could press without ever having seen them. The
 //!   option's own permission needs no such rule, because its words are the button itself and lie under the finger. But when something is
 //!   ticked beside it, the same yes signs that, too, and then the rows of the ticks have to be read for it as well.
-//! - **An option that has a permission behind it is never answered without its signature.** If this phone can't sign, the option
+//! - **An option that has a permission behind it is never answered without its signature.** If this device can't sign, the option
 //!   stands there pale, and the others can be tapped.
 //!
 //! # Which key signs
@@ -35,8 +35,8 @@ use phone_signed::{
     Permission, PermissionLine, PublicKey, Reach, SectionGrant, SignsAs, TimeState, ToSign,
     choice_timing, section_grants, sign_by_tap, sign_choice,
 };
-use phone_wire::Json;
 use serde_json::{Map, Value};
+use service_answers::Json;
 
 use crate::calls;
 use crate::card::{Card, Choice, Effect};
@@ -110,7 +110,7 @@ pub struct RowsId(pub u64);
 /// Whether so many rows have to be read before a yes counts, and then whether they stand on a sheet of their own. `own` are those of the
 /// option itself, which are its words.
 fn have_to_be_read(own: usize, ticked: usize) -> Option<bool> {
-    let on_a_sheet = own + ticked > ROWS_ON_THE_CARD;
+    let on_a_sheet = own.saturating_add(ticked) > ROWS_ON_THE_CARD;
     (on_a_sheet || ticked > 0).then_some(on_a_sheet)
 }
 
@@ -126,7 +126,7 @@ pub enum Pale {
     /// Whether that computer takes one, only a reading of the card says, and it's under way.
     NotReadYet,
     /// This phone can't sign for the card's computer, or not yet. **It's only about that one:** another computer of the
-    /// permission that doesn't know the phone's key says so by itself, on the Permissions page.
+    /// permission that doesn't know the device's key says so by itself, on the Permissions page.
     NotHere(NotHere),
 }
 
@@ -140,7 +140,7 @@ pub enum TicksAllow {
     /// "Couldn't read what this allows. Try again." The latter is [`Event::LookAgain`](crate::Event::LookAgain), and another tick
     /// does it, too.
     NotRead,
-    /// The computer has said something that this phone can't sign. No yes can be tapped with these ticks.
+    /// The computer has said something that this device can't sign. No yes can be tapped with these ticks.
     CannotBeSigned(OnlyNo),
 }
 
@@ -187,7 +187,7 @@ enum Behind {
         until: Millis,
     },
     Here {
-        /// The answer. Names of computers come from this phone, too, and those can change.
+        /// The answer. Names of computers come from this device, too, and those can change.
         reply: Json,
         grants: Vec<SectionGrant>,
         /// These permissions as the page shows them, without the bytes to sign.
@@ -293,7 +293,7 @@ impl Lasting {
     /// Forgets what belongs to a card that is another one now.
     pub fn starts_over(&mut self) {
         *self = Self {
-            reading: self.reading + u64::from(self.shown().is_some()),
+            reading: self.reading.wrapping_add(u64::from(self.shown().is_some())),
             ..Self::default()
         };
     }
@@ -334,7 +334,7 @@ impl Lasting {
         self.ticks.is = is;
         self.ticks.word = Word::Right;
         if self.ticks.shown() != last {
-            self.reading += 1;
+            self.reading = self.reading.wrapping_add(1);
             // The buttons are about something else now.
             self.ready.clear();
         }
@@ -670,7 +670,9 @@ impl OpenCard {
         if all.len() > MAX_PICKED {
             return Some(Pale::CannotBeSigned(OnlyNo::TooManyThings(all.len())));
         }
-        if all.iter().any(|its| fleet(its) != fleet(&all[0])) {
+        if let Some((first, rest)) = all.split_first()
+            && rest.iter().any(|its| fleet(its) != fleet(first))
+        {
             return Some(Pale::CannotBeSigned(OnlyNo::Contradiction("records")));
         }
         if all.len() > 1 {
@@ -714,10 +716,12 @@ impl OpenCard {
                 continue;
             };
             let count = |its: &ChoiceGrant| its.permission().rows.len();
-            let all: usize = grants.iter().map(count).sum();
+            let all = grants.iter().map(count).fold(0, usize::saturating_add);
             let ticked = self.lasting.ticks.grants().unwrap_or_default().iter();
-            let ticked: usize = ticked.map(|its| count(&its.grant)).sum();
-            let Some(on_a_sheet) = have_to_be_read(all - ticked, ticked) else {
+            let ticked = ticked
+                .map(|its| count(&its.grant))
+                .fold(0, usize::saturating_add);
+            let Some(on_a_sheet) = have_to_be_read(all.saturating_sub(ticked), ticked) else {
                 continue;
             };
             // What stands below the ticks is the same for each option, so it's read once for all of them.
@@ -975,7 +979,7 @@ impl OpenCard {
         self.stage = Stage::Signing(ceremony);
     }
 
-    /// Android couldn't sign with the second key. If nobody has given a finger for this yes, the same press asks for one now.
+    /// the device couldn't sign with the second key. If nobody has given a finger for this yes, the same press asks for one now.
     pub fn second_key_failed(&mut self, ceremony: &Ceremony, turn: &mut Turn) {
         if matches!(ceremony.step, Step::ByTap { has_a_finger: true }) {
             self.line = Some(Line::Signed(SignedLine::TapNotSetUp));

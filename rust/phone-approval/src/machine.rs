@@ -54,7 +54,7 @@ impl Approval {
             steady: turn.now.steady.max(now.steady),
             real: now.real,
         };
-        turn.count += 1;
+        turn.count = turn.count.wrapping_add(1);
         turn.is_tick = matches!(event, Event::Tick);
         if let Some(open) = &mut self.open {
             open.is_due(turn);
@@ -114,14 +114,14 @@ impl Approval {
             .is_some_and(|open| open.signing.is_some())
     }
 
-    /// For which computer and vault the page needs to know whether this phone may sign. `None` if the open card isn't one that
+    /// For which computer and vault the page needs to know whether this device may sign. `None` if the open card isn't one that
     /// it could sign. Every call of [`handle`](Self::handle) can change it, and the answer is [`Event::Signing`].
     pub fn signs_for(&self) -> Option<SignsFor> {
         self.open.as_ref()?.signs_for()
     }
 
-    /// Whether something on the open card would take only a tap if its computer knew the phone's second key. Then it's worth having one:
-    /// Android can make it before the person presses. It's a fact of the card, whether or not there is such a key already.
+    /// Whether something on the open card would take only a tap if its computer knew the device's second key. Then it's worth having one:
+    /// the device can make it before the person presses. It's a fact of the card, whether or not there is such a key already.
     pub fn could_take_a_tap(&self) -> bool {
         self.open.as_ref().is_some_and(OpenCard::could_take_a_tap)
     }

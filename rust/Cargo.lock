@@ -2120,12 +2120,11 @@ dependencies = [
  "base64 0.22.1",
  "cingulate-grant",
  "p256 0.13.2",
- "phone-changes",
  "phone-signed",
  "phone-signed-fakes",
- "phone-wire",
  "serde",
  "serde_json",
+ "service-answers",
  "sha2 0.10.9",
 ]
 
@@ -2269,12 +2268,19 @@ dependencies = [
 name = "phone-changes"
 version = "0.1.0"
 dependencies = [
+ "base64 0.22.1",
+ "cingulate-grant",
+ "p256 0.13.2",
+ "phone-approval",
  "phone-hiring",
+ "phone-signed",
  "phone-signed-fakes",
  "phone-views",
  "phone-wire",
  "serde",
  "serde_json",
+ "service-answers",
+ "sha2 0.10.9",
 ]
 
 [[package]]
@@ -3078,6 +3084,7 @@ dependencies = [
  "phone-signed-fakes",
  "serde",
  "serde_json",
+ "service-answers",
  "zeroize",
 ]
 
@@ -3708,6 +3715,14 @@ checksum = "66cf8fedced2fcf12406bcb34223dffb92eaf34908ede12fed414c82b7f00b3e"
 dependencies = [
  "base16ct 1.0.0",
  "serde",
+]
+
+[[package]]
+name = "service-answers"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

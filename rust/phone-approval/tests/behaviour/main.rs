@@ -24,10 +24,11 @@ mod signed_rounds;
 mod signed_steps;
 mod signed_support;
 mod signed_vault;
-mod signed_world;
 mod stories;
 mod strange;
 mod support;
 mod taps;
 mod texts;
 mod times;
+
+const APPROVAL_FIXTURES: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/fixtures");

@@ -1,7 +1,7 @@
 //! Makes the page out of what the machine knows.
 
 use phone_signed::PermissionLine;
-use phone_wire::ApprovalState;
+use service_answers::ApprovalState;
 
 use crate::card::{Card, Effect, QUICK_SESSION};
 use crate::open::{OpenCard, Stage, Why};

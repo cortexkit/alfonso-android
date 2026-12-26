@@ -99,7 +99,7 @@ sealed interface State {
 
     /**
      * The card couldn't be read, nearly always because the computer doesn't answer. It's read again as soon as that is
-     * back. With [Line.PhoneNotAccepted] the computer has answered, and doesn't let this phone read it.
+     * back. With [Line.PhoneNotAccepted] the computer has answered, and doesn't let this device read it.
      */
     data object Away : State
 
@@ -109,7 +109,7 @@ sealed interface State {
         val without: Without?,
     ) : State
 
-    /** Android checks that it's the person. */
+    /** the device checks that it's the person. */
     data class Checking(
         /** The option that it's for. */
         val option: String,
@@ -122,8 +122,8 @@ sealed interface State {
     ) : State
 
     /**
-     * The phone signs. Android asks for the person once, whatever the card asks for. For a yes that takes only a tap,
-     * Android asks nothing, and this passes at once.
+     * The device signs and checks the person once, whatever the card asks for. For a yes that takes only a tap, the
+     * device asks nothing, and this passes at once.
      */
     data class Signing(
         /**
@@ -271,7 +271,7 @@ sealed interface Ending {
 
 /** Who has ended a request. */
 enum class By {
-    /** The person, on this phone. The only one that may be shown as "you". */
+    /** The person, on this device. The only one that may be shown as "you". */
     ThisPhone,
 
     /** The person, on another device. */
@@ -350,7 +350,7 @@ data class Fonso(
     /** This phone's own name for it, or else the card's. `null` if nobody knows it. */
     val name: String?,
     /**
-     * **The page has to show the id,** because this phone doesn't know this Fonso by itself, or knows two that are
+     * **The page has to show the id,** because this device doesn't know this Fonso by itself, or knows two that are
      * called so. The name is then no more than the word of the computer that has sent the card.
      */
     val needsId: Boolean,
@@ -364,7 +364,7 @@ sealed interface End {
     /** At this moment on the steady clock. */
     data class At(val at: Long) : End
 
-    /** At a moment that can't be told: by the phone's clock it's over, and the computer says that it isn't. */
+    /** At a moment that can't be told: by the device's clock it's over, and the computer says that it isn't. */
     data object NotKnown : End
 }
 
@@ -417,7 +417,7 @@ data class Offer(
     /** The first of the two taps was made. The button says "Tap again to allow". */
     val isArmed: Boolean,
     /**
-     * Android asks for the person before it goes out. The button's words can say it. It can change while the button
+     * the device asks for the person before it goes out. The button's words can say it. It can change while the button
      * stands there, because the person has a setting for the check. The button is no new one then: a tap on it still
      * means the same.
      */
@@ -497,7 +497,7 @@ sealed interface Line {
     /** "Nothing was approved.": the check was cancelled, or the computer wants one. */
     data object NothingApproved : Line
 
-    /** The check can't be done on this phone. */
+    /** The check can't be done on this device. */
     data class NoCheck(val why: io.cortexkit.alfonso.bridge.approval.NoCheck) : Line
 
     /** The computer doesn't offer this option any more. Nothing was allowed. */

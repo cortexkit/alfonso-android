@@ -100,7 +100,7 @@ pub(crate) fn picked_grants(
 pub(crate) struct Beside {
     /// What was chosen, and the digest that came with it, exactly as it came. Never for a no: the service refuses that.
     pub picks: Option<(BTreeMap<String, Vec<String>>, String)>,
-    /// Android has checked the person, and the card asks for that.
+    /// the device has checked the person, and the card asks for that.
     pub is_verified: bool,
     /// Whether programs are allowed in the project's other worktrees, too. Only for that yes, and only if the card has some: the
     /// service refuses it on every other answer, and that yes without it.

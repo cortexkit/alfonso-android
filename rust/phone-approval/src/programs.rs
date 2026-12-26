@@ -42,7 +42,7 @@ pub enum ProgramsAre {
     /// They can be allowed. Below the option, always and in the color of a warning: "The Fonso can make these programs run any
     /// code, through their options or the project's build files, with your full access."
     Offered,
-    /// "These programs or folders have characters the phone can't show, so they can't be allowed from here."
+    /// "These programs or folders have characters the device can't show, so they can't be allowed from here."
     NotVisible,
     /// "These programs or folders aren't written as plain paths, so they can't be allowed from here."
     NotPlain,

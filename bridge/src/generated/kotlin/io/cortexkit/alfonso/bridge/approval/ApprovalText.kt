@@ -33,7 +33,7 @@ sealed interface TextIs {
     data object Failed : TextIs
 
     /**
-     * The computer doesn't open it for this phone. "Couldn't open the text." without another try. Only the no is
+     * The computer doesn't open it for this device. "Couldn't open the text." without another try. Only the no is
      * offered.
      */
     data object NotOnThisPhone : TextIs

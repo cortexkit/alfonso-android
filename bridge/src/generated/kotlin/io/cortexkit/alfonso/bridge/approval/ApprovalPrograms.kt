@@ -35,7 +35,7 @@ enum class ProgramsAre {
      */
     Offered,
 
-    /** "These programs or folders have characters the phone can't show, so they can't be allowed from here." */
+    /** "These programs or folders have characters the device can't show, so they can't be allowed from here." */
     NotVisible,
 
     /** "These programs or folders aren't written as plain paths, so they can't be allowed from here." */

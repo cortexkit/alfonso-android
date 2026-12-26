@@ -6,7 +6,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use phone_wire::ApprovalState;
+use service_answers::ApprovalState;
 
 use crate::card::Newer;
 use crate::events::Came;

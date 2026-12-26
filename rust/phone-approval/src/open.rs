@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use phone_wire::{ApprovalState, Json};
+use service_answers::{ApprovalState, Json};
 
 use crate::calls::{self, Beside};
 use crate::card::{self, Card, Newer, Sibling};
@@ -99,7 +99,7 @@ pub(crate) enum Stage {
     /// A yes is with the vault, or the vault has had the last word. Until its end is there, no end of the card counts: only
     /// the vault can say whether something was allowed.
     AtTheVault(VaultStage),
-    /// The end has come, by this phone's reckoning.
+    /// The end has come, by this device's reckoning.
     Over,
     Unreadable,
     Gone(Gone, Millis),
@@ -182,20 +182,20 @@ pub(crate) struct OpenCard {
     sealing: Option<Sealing>,
     repeat_field: Option<RepeatField>,
     pub is_in_back: bool,
-    /// The computer hasn't taken a tap for this card, or Android hasn't signed one in time. From then on the first key signs here,
+    /// The computer hasn't taken a tap for this card, or the device hasn't signed one in time. From then on the first key signs here,
     /// whatever the card says. Otherwise somebody could tap in vain again and again.
     pub takes_no_tap: bool,
     /// What can be signed on an ordinary card, and how it stands with it.
     pub lasting: Lasting,
     /// What the person has chosen on a card whose yes is a signature. It's there whenever the card held is one.
     pub own: Option<Own>,
-    /// Whether this phone may sign for this card.
+    /// Whether this device may sign for this card.
     pub signing: Option<Signing>,
     /// The clock of the computer that checks the signature, for what the page shows. It follows the exact one only when the
     /// two differ by more than the network's doing.
     pub shown_clock: Option<Millis>,
     /// The vault has refused a yes for a reason that another try doesn't change.
-    pub vault_refused: Option<phone_wire::VaultCode>,
+    pub vault_refused: Option<service_answers::VaultCode>,
     /// The computer has answered for the card since the page was opened.
     pub is_read: bool,
     /// Whether the card's computer takes one signature for several things, as the last reading of the card said it. `None` until
@@ -208,7 +208,7 @@ pub(crate) struct OpenCard {
     reading: Option<Underway>,
     /// The event since which a reading is needed that begins at it or later.
     wanted: Option<u64>,
-    /// The computer doesn't let this phone read the card. The page says so until something from it can be read.
+    /// The computer doesn't let this device read the card. The page says so until something from it can be read.
     pub is_refused: bool,
     /// The last reading came to nothing. The next one waits for [`Event::LookAgain`](crate::Event::LookAgain).
     pub has_failed: bool,
@@ -375,7 +375,7 @@ impl OpenCard {
     /// Whether the person can have seen what this version shows.
     pub fn was_seen(&self, version: Version, turn: &Turn) -> bool {
         // The time alone can have opened the page again just now, before this very tap is looked at. The finger was then on a
-        // page that said something else, for example that the phone signs.
+        // page that said something else, for example that the device signs.
         let was_open =
             (self.face.as_ref()).is_some_and(|face| matches!(face.state, State::Open { .. }));
         matches!(self.stage, Stage::Open)
@@ -694,7 +694,7 @@ impl OpenCard {
 
     /// Opens the text when somebody can read it, and drops it when nobody is there or it's of no use any more.
     fn text_goes_on(&mut self, turn: &mut Turn) {
-        // Android's page for the check stands before the app, and right after it the yes needs the challenge.
+        // the device’s prompt for the check stands before the app, and right after it the yes needs the challenge.
         let is_away =
             self.is_in_back && !matches!(self.stage, Stage::Checking { .. } | Stage::Signing(_));
         if self.to_read().is_none() || is_away {
@@ -759,7 +759,7 @@ impl OpenCard {
         };
     }
 
-    /// Closes Android's page, because what it was opened for isn't there any more. Signatures that were given already are
+    /// Closes the device’s prompt, because what it was opened for isn't there any more. Signatures that were given already are
     /// thrown away.
     pub fn end_prompt(&mut self, turn: &mut Turn) {
         match &self.stage {
@@ -794,7 +794,7 @@ impl OpenCard {
         (self.armed.as_ref()).is_some_and(|armed| armed.option == option)
     }
 
-    /// Android's check has ended, at this moment.
+    /// the device’s check has ended, at this moment.
     pub fn checked(
         &mut self,
         number: CheckId,
@@ -835,7 +835,7 @@ impl OpenCard {
 
     // ---- The answer ----
 
-    /// Sends an answer to an ordinary card, or the no to one whose yes is a signature. `verified` is the moment at which Android
+    /// Sends an answer to an ordinary card, or the no to one whose yes is a signature. `verified` is the moment at which the device
     /// has checked the person for it. `signature` is the one that a choice takes, and without it such a choice doesn't go out.
     pub fn send(
         &mut self,
@@ -881,7 +881,7 @@ impl OpenCard {
         let end = held.end;
         let is_signed = signature.is_some();
         let is_tapped = signature.as_ref().is_some_and(|its| its.is_tapped);
-        // The computer checks the signature in place of the phone's word.
+        // The computer checks the signature in place of the device's word.
         let is_verified = verified.is_some() && asks && !is_signed;
         let picks = selections.clone().zip(terms.digest.clone());
         let worktrees = self.worktrees_for(&offer.id);
@@ -929,7 +929,7 @@ impl OpenCard {
         Some(sent)
     }
 
-    /// The one place from which an answer goes to the card's computer. `verified` is the moment at which Android has checked
+    /// The one place from which an answer goes to the card's computer. `verified` is the moment at which the device has checked
     /// the person, for this answer or for its signature. Such an answer waits only shortly for the computer, and none waits
     /// longer than until `end`.
     pub fn goes_out(
@@ -1112,8 +1112,8 @@ impl OpenCard {
                 self.refused(sent, card, age, line, turn);
             }
             Meaning::NoPresence(card) => {
-                // The computer says the same when nobody has checked who it is and when the phone can't prove that it runs
-                // the genuine app. After a check it can only be the phone, and another try would end the same way.
+                // The computer says the same when nobody has checked who it is and when the device can't prove that it runs
+                // the genuine app. After a check it can only be the device, and another try would end the same way.
                 let line = if sent.is_tapped {
                     Line::NothingApproved
                 } else if sent.is_signed {
@@ -1450,7 +1450,7 @@ impl OpenCard {
             self.repeat_field = None;
         }
         if has_changed || self.held.is_none() {
-            self.reading_number += 1;
+            self.reading_number = self.reading_number.wrapping_add(1);
             self.vault_refused = None;
             // It was ticked for other programs or other folders.
             self.has_worktrees = false;
@@ -1771,7 +1771,7 @@ impl OpenCard {
             // That changes with the choices, which are the person's own doing and have a version of their own.
             offer.is_ready = true;
             // The person can switch the check on and off for all cards while one is open. What a yes means stays the same, so a tap
-            // counts as if nothing had happened, and whether Android asks is looked up when it comes.
+            // counts as if nothing had happened, and whether the device asks is looked up when it comes.
             offer.needs_check = false;
             offer.then_a_tap_is_enough = false;
         }
@@ -1853,7 +1853,7 @@ impl OpenCard {
         held.card = card;
         if has_changed {
             // What stands on the page is another text now, so nothing that was made for the last one may leave.
-            self.reading_number += 1;
+            self.reading_number = self.reading_number.wrapping_add(1);
             self.armed = None;
             self.end_prompt(turn);
         }
@@ -1903,7 +1903,7 @@ impl OpenCard {
             (Some(device), Some(own)) if device != own => By::AnotherDevice,
             _ if answer.surface.is_some() => By::AnotherDevice,
             // Permission cards never name a device. But when the computer has said that our call was the one that it
-            // recorded, it was this phone.
+            // recorded, it was this device.
             _ if is_ours && !has_other_choices => By::ThisPhone,
             _ => By::Somebody,
         }
