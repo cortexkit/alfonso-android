@@ -57,6 +57,11 @@ internal class Overlays {
     /** The page can't be seen as a whole, so nobody can have read its end. */
     val isCovered get() = open.any { it.kind != Over.Kind.Said }
 
+    val hasDismissibleSurface get() = when (open.lastOrNull { !it.isLeaving && it.kind != Over.Kind.Said }?.kind) {
+        Over.Kind.Sheet, Over.Kind.Side, Over.Kind.Menu, Over.Kind.Card -> true
+        else -> false
+    }
+
     /** Whether this one can be seen as a whole: it stands, and nothing lies over it. */
     fun isSeen(one: Over) = one.isUp && open.lastOrNull { it.kind != Over.Kind.Said } === one
 
@@ -128,11 +133,18 @@ fun rememberIsCovered(): () -> Boolean {
 
 internal val LocalOverlays = staticCompositionLocalOf<Overlays> { error("A part stands outside of AlfonsoLook") }
 
+/** Escape uses the active surface's Back handler, including a form's discard confirmation. */
+@Composable
+fun rememberHasDismissibleSurface(): () -> Boolean {
+    val overlays = LocalOverlays.current
+    return remember(overlays) { { overlays.hasDismissibleSurface } }
+}
+
 /** One thing over the page. */
 @Stable
 internal class Over(val kind: Kind) {
     enum class Kind(val dims: Float, val time: Int) {
-        Sheet(0.47f, 250), Menu(0.12f, 200),
+        Sheet(0.47f, 250), Side(0.32f, 200), Menu(0.12f, 200),
 
         /** Says something about a part of the page, which stays as bright as it was. */
         Card(0f, 200), Said(0f, 150), Full(0f, 200)
@@ -145,6 +157,7 @@ internal class Over(val kind: Kind) {
 
     /** It has come up and stands. */
     var isUp by mutableStateOf(false)
+    var isCentered by mutableStateOf(false)
 
     /** How high a sheet is, in pixels, and so how far it has to go. Until it's measured, further than any screen is high. */
     var height by mutableFloatStateOf(10_000f)
@@ -157,14 +170,14 @@ internal class Over(val kind: Kind) {
 private fun Over.Kind.moves(scope: GraphicsLayerScope, shown: Float, one: Over) = with(scope) {
     when (this@moves) {
         // The sheet lies at the lower edge, so the whole screen can move with it. It has its own height, which is what it has to travel.
-        Over.Kind.Sheet -> translationY = (1 - shown) * one.height
+        Over.Kind.Sheet -> if (one.isCentered) alpha = shown else translationY = (1 - shown) * one.height
         Over.Kind.Menu, Over.Kind.Card -> {
             alpha = shown
             scaleX = 0.85f + 0.15f * shown
             scaleY = 0.85f + 0.15f * shown
             transformOrigin = TransformOrigin(one.fromX, one.fromY)
         }
-        Over.Kind.Said, Over.Kind.Full -> alpha = shown
+        Over.Kind.Said, Over.Kind.Full, Over.Kind.Side -> alpha = shown
     }
 }
 
