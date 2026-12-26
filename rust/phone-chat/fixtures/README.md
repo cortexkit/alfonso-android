@@ -12,14 +12,18 @@ a file to make a test pass: copy a newer set.
 | `chat-list-stopped-v2` | `occipital` | `e053467a`, tagged by that name | the words that the person stopped: the model's own, and those that a Fonso says |
 | `chat-list-vault-wait-v1` | `occipital` | `47508b73`, the tag of this name | `crates/occipital-app-reader/test-vectors/chat-list-vault-wait-v1` |
 | `chat-list-runner-away-v1` | `occipital` | `43f3670e`, the tag of this name | `crates/occipital-app-reader/test-vectors/chat-list-runner-away-v1`: the program that runs a chat is off, while the chat is open and when it's opened |
+| `chat-list-asleep-v1`, `chat-list-holds-v1`, only what is about a chat | `occipital` | `723cb597` | `crates/occipital-app-reader/test-vectors/<folder>`: why a chat doesn't go on at the moment. The rest of them is with the crate `chat-outbox` |
+| `chat-list-kept-ends-v1`, only what is about a chat | `occipital` | `23d5c4c2` | `crates/occipital-app-reader/test-vectors/<folder>`: why a chat doesn't go on at the moment. The rest of them is with the crate `chat-outbox` |
+| `chat-list-restoring-v1`, only what is about a chat | `occipital` | `147eb3d8` | `crates/occipital-app-reader/test-vectors/<folder>`: why a chat doesn't go on at the moment. The rest of them is with the crate `chat-outbox` |
+| `chat-list-spending-placement-v1`, only what is about a chat | `occipital` | `2cbb56f6` | `crates/occipital-app-reader/test-vectors/<folder>`: why a chat doesn't go on at the moment. The rest of them is with the crate `chat-outbox` |
 | `agent-sessions-v1` | `entorhinal` | `553fdba6`, on its `main` | two of its recordings: by whom a session is run. Its `SHA256SUMS` names all of them |
 | `phone-reader-exact-reads-v1` | `occipital` | `07d356e154af41a3c9af5b4113be477fa5aa0492` | `crates/occipital-app-reader/test-vectors/phone-reader-exact-reads-v1` |
 | `phone-reader-tool-output-v1` | `occipital` | `02f8d80269759be1bee6713610640701146581be` | `crates/occipital-app-reader/test-vectors/phone-reader-tool-output-v1` |
 | `phone-reader-tool-result-cut-v2` | `occipital` | `42a33e0c6f64e4a56bae00006ce58aff7e6ed305` | `crates/occipital-app-reader/test-vectors/phone-reader-tool-result-cut-v2` |
-| `phone-chat-take-back-v1` | `occipital` | before its release, so without a commit | `crates/occipital-app-reader/test-vectors/phone-chat-take-back-v1` |
+| `phone-chat-take-back-v1` | `occipital` | `b2745111`, the tag of this name | `crates/occipital-app-reader/test-vectors/phone-chat-take-back-v1` |
 | `mc-app-read-samples-v42`, only what is about the search | `magic-context` | `b66b4a96d10b24596f679050d92b7353d813d6cb` | `crates/mc-module/testdata/mc-app-read-samples-v42` |
 
 The recorded commands (`shells-v1`) are in `phone-shells`, and the recorded cards of the tools in `phone-display`. The tests here play them, too.
 
-Each folder has the `SHA256SUMS` that its maker has written, and the copies agree with them. In `mc-app-read-samples-v42` only the
+Each whole folder has the `SHA256SUMS` that its maker has written, and the copies agree with them. In `mc-app-read-samples-v42` only the
 lines of the files that are here.

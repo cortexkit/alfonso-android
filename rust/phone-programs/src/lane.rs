@@ -13,7 +13,8 @@ use crate::{
     limits::WHILE_INSTALLING,
     names::Program,
     show::{
-        Bar, FailedWhy, InstallKind, Line, NoInstall, OpenWith, Page, ProgramStatus, Refusal, Says,
+        Bar, FailedWhy, InstallKind, Line, Needs, NoInstall, OpenWith, Page, ProgramStatus,
+        Refusal, Says,
     },
     wire::{self, Heard, NOT_FOR_PHONES, State, Target, Unexpected},
 };
@@ -122,15 +123,21 @@ impl Lane {
         body: &[u8],
         offers: Option<Offers>,
     ) -> Option<ProgramStatus> {
-        let mut lane = Self::new(computer);
-        lane.offers = offers;
-        lane.take(wire::read_status(body).ok()?, ReadId(1), 1, None);
+        let lane = Self::from_status(computer, body, offers)?;
         match lane.line(program, None)? {
             Line {
                 says: Says::Ready, ..
             } => Some(ProgramStatus::Ready),
             line => Some(ProgramStatus::Needs(line)),
         }
+    }
+
+    pub fn from_status(computer: ComputerKey, body: &[u8], offers: Option<Offers>) -> Option<Self> {
+        let mut lane = Self::new(computer);
+        lane.offers = offers;
+        lane.take(wire::read_status(body).ok()?, ReadId(1), 1, None);
+        lane.is_read = true;
+        Some(lane)
     }
 
     // What has happened
@@ -391,6 +398,16 @@ impl Lane {
 
     fn switched_off(&self, program: &Program) -> bool {
         self.heard(program).is_some_and(|heard| heard.switched_off)
+    }
+
+    pub fn needs(&self, sign_in: &str) -> Needs {
+        let lines = self
+            .is_needed_by(sign_in)
+            .filter_map(|program| self.line(program, None));
+        Needs {
+            lines: lines.filter(|line| line.says != Says::Ready).collect(),
+            is_known: self.is_known(),
+        }
     }
 
     pub fn is_needed_by<'a>(&'a self, sign_in: &'a str) -> impl Iterator<Item = &'a Program> {

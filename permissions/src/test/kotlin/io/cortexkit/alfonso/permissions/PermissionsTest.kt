@@ -47,6 +47,7 @@ import io.cortexkit.alfonso.bridge.permissions.SignedState
 import io.cortexkit.alfonso.bridge.permissions.StoppedBy
 import io.cortexkit.alfonso.bridge.permissions.TheirWords
 import io.cortexkit.alfonso.bridge.permissions.Waiting
+import io.cortexkit.alfonso.bridge.permissions.WentBackNotice
 import io.cortexkit.alfonso.ui.checks.Display
 import io.cortexkit.alfonso.ui.checks.ScreenTest
 import org.junit.Assert.assertEquals
@@ -60,8 +61,10 @@ class PermissionsTest : ScreenTest() {
     )
     private val silent = Note.Silent(studio, now - MINUTE)
 
-    private fun first(holders: List<HolderRow>, notes: List<Note> = emptyList(), nothing: Boolean = false, said: List<Said> = emptyList(), checkedAt: Long? = now) =
-        PermissionsShown.Holders(Page(holders, nothing, checkedAt, notes, said))
+    private fun first(
+        holders: List<HolderRow>, notes: List<Note> = emptyList(), nothing: Boolean = false, said: List<Said> = emptyList(), checkedAt: Long? = now,
+        wentBack: List<WentBackNotice> = emptyList(),
+    ) = PermissionsShown.Holders(Page(holders, nothing, checkedAt, notes, said, wentBack))
 
     private fun page(shown: PermissionsShown?, heard: MutableList<Any> = ArrayList()): @Composable () -> Unit =
         { PermissionsScreen(shown, faces, { heard += it }, { heard += it }) }
@@ -73,6 +76,16 @@ class PermissionsTest : ScreenTest() {
 
     @Test
     fun `who may do something`() = looks("44-holders", Display.all, content = page(first(holders, listOf(silent))))
+
+    @Test
+    fun `permissions of an older day`() {
+        val notice = WentBackNotice(home, 1_797_796_800_000L, 1_798_059_600_000L, true)
+        val shown = first(holders, wentBack = listOf(notice))
+        looks("295-permissions-of-an-older-day", listOf(Display.Light, Display.Dark, Display.Large, Display.LargeDark), content = page(shown))
+        val readOnly = notice.copy(computer = studio, canDismiss = false)
+        val both = first(holders, wentBack = listOf(readOnly, notice))
+        taps(page(both, heard), "Dismiss" to OnPermissions.DismissWentBack(home.key, notice.noticedAtMs))
+    }
 
     @Test
     fun `an empty list, and why`() {

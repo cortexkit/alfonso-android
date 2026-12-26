@@ -35,7 +35,7 @@ class PermissionsPagesTest {
     private val other = Destination.Settings(SettingsPage.All)
 
     private fun page(number: Long, shown: PermissionsShown) = PermissionsPages.Made(number, PermissionsFacts(shown, null, null))
-    private fun all(number: Long) = page(number, PermissionsShown.Holders(Page(emptyList(), false, null, emptyList(), emptyList())))
+    private fun all(number: Long) = page(number, PermissionsShown.Holders(Page(emptyList(), false, null, emptyList(), emptyList(), emptyList())))
     private fun one(number: Long) = page(number, PermissionsShown.Holder(HolderPage(HolderRow(juniper, "Juniper", false, 0), emptyList(), null, emptyList(), emptyList(), null, emptyList())))
     private fun found(number: Long, text: String) = page(number, PermissionsShown.Search(PermissionsFound(text, emptyList(), null, emptyList(), emptyList())))
 

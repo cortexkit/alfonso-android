@@ -12338,10 +12338,10 @@ impl flatbuffers::SimpleToVerifyInSlice for InOutboxWithoutEndVariant {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_IN_OUTBOX_WHY_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_IN_OUTBOX_WHY_VARIANT: u8 = 30;
+pub const ENUM_MAX_IN_OUTBOX_WHY_VARIANT: u8 = 31;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_IN_OUTBOX_WHY_VARIANT: [InOutboxWhyVariant; 31] = [
+pub const ENUM_VALUES_IN_OUTBOX_WHY_VARIANT: [InOutboxWhyVariant; 32] = [
   InOutboxWhyVariant::MayHaveArrived,
   InOutboxWhyVariant::Refused,
   InOutboxWhyVariant::TakenBack,
@@ -12351,6 +12351,7 @@ pub const ENUM_VALUES_IN_OUTBOX_WHY_VARIANT: [InOutboxWhyVariant; 31] = [
   InOutboxWhyVariant::ChatNotRunning,
   InOutboxWhyVariant::Paused,
   InOutboxWhyVariant::NoAccount,
+  InOutboxWhyVariant::SpendingPlacementChanged,
   InOutboxWhyVariant::NoProgram,
   InOutboxWhyVariant::ProgramSwitchedOff,
   InOutboxWhyVariant::NoFolder,
@@ -12389,31 +12390,32 @@ impl InOutboxWhyVariant {
   pub const ChatNotRunning: Self = Self(6);
   pub const Paused: Self = Self(7);
   pub const NoAccount: Self = Self(8);
-  pub const NoProgram: Self = Self(9);
-  pub const ProgramSwitchedOff: Self = Self(10);
-  pub const NoFolder: Self = Self(11);
-  pub const NotRestored: Self = Self(12);
-  pub const NotBackedUp: Self = Self(13);
-  pub const WasMoving: Self = Self(14);
-  pub const ModelGone: Self = Self(15);
-  pub const NotDelivered: Self = Self(16);
-  pub const HostRefused: Self = Self(17);
-  pub const Archived: Self = Self(18);
-  pub const Released: Self = Self(19);
-  pub const NotAllowed: Self = Self(20);
-  pub const RunnerRefused: Self = Self(21);
-  pub const Invalid: Self = Self(22);
-  pub const TooLarge: Self = Self(23);
-  pub const RequestTooLong: Self = Self(24);
-  pub const IdConflict: Self = Self(25);
-  pub const Files: Self = Self(26);
-  pub const File: Self = Self(27);
-  pub const RoomEnded: Self = Self(28);
-  pub const NotInRoom: Self = Self(29);
-  pub const Unknown: Self = Self(30);
+  pub const SpendingPlacementChanged: Self = Self(9);
+  pub const NoProgram: Self = Self(10);
+  pub const ProgramSwitchedOff: Self = Self(11);
+  pub const NoFolder: Self = Self(12);
+  pub const NotRestored: Self = Self(13);
+  pub const NotBackedUp: Self = Self(14);
+  pub const WasMoving: Self = Self(15);
+  pub const ModelGone: Self = Self(16);
+  pub const NotDelivered: Self = Self(17);
+  pub const HostRefused: Self = Self(18);
+  pub const Archived: Self = Self(19);
+  pub const Released: Self = Self(20);
+  pub const NotAllowed: Self = Self(21);
+  pub const RunnerRefused: Self = Self(22);
+  pub const Invalid: Self = Self(23);
+  pub const TooLarge: Self = Self(24);
+  pub const RequestTooLong: Self = Self(25);
+  pub const IdConflict: Self = Self(26);
+  pub const Files: Self = Self(27);
+  pub const File: Self = Self(28);
+  pub const RoomEnded: Self = Self(29);
+  pub const NotInRoom: Self = Self(30);
+  pub const Unknown: Self = Self(31);
 
   pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 30;
+  pub const ENUM_MAX: u8 = 31;
   pub const ENUM_VALUES: &'static [Self] = &[
     Self::MayHaveArrived,
     Self::Refused,
@@ -12424,6 +12426,7 @@ impl InOutboxWhyVariant {
     Self::ChatNotRunning,
     Self::Paused,
     Self::NoAccount,
+    Self::SpendingPlacementChanged,
     Self::NoProgram,
     Self::ProgramSwitchedOff,
     Self::NoFolder,
@@ -12459,6 +12462,7 @@ impl InOutboxWhyVariant {
       Self::ChatNotRunning => Some("ChatNotRunning"),
       Self::Paused => Some("Paused"),
       Self::NoAccount => Some("NoAccount"),
+      Self::SpendingPlacementChanged => Some("SpendingPlacementChanged"),
       Self::NoProgram => Some("NoProgram"),
       Self::ProgramSwitchedOff => Some("ProgramSwitchedOff"),
       Self::NoFolder => Some("NoFolder"),
@@ -87083,10 +87087,10 @@ impl flatbuffers::SimpleToVerifyInSlice for OnSearchVariant {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_ON_PERMISSIONS_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_ON_PERMISSIONS_VARIANT: u8 = 8;
+pub const ENUM_MAX_ON_PERMISSIONS_VARIANT: u8 = 9;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_ON_PERMISSIONS_VARIANT: [OnPermissionsVariant; 9] = [
+pub const ENUM_VALUES_ON_PERMISSIONS_VARIANT: [OnPermissionsVariant; 10] = [
   OnPermissionsVariant::Look,
   OnPermissionsVariant::Press,
   OnPermissionsVariant::PressConfirm,
@@ -87096,6 +87100,7 @@ pub const ENUM_VALUES_ON_PERMISSIONS_VARIANT: [OnPermissionsVariant; 9] = [
   OnPermissionsVariant::Sign,
   OnPermissionsVariant::Dismiss,
   OnPermissionsVariant::PutAway,
+  OnPermissionsVariant::DismissWentBack,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -87112,9 +87117,10 @@ impl OnPermissionsVariant {
   pub const Sign: Self = Self(6);
   pub const Dismiss: Self = Self(7);
   pub const PutAway: Self = Self(8);
+  pub const DismissWentBack: Self = Self(9);
 
   pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 8;
+  pub const ENUM_MAX: u8 = 9;
   pub const ENUM_VALUES: &'static [Self] = &[
     Self::Look,
     Self::Press,
@@ -87125,6 +87131,7 @@ impl OnPermissionsVariant {
     Self::Sign,
     Self::Dismiss,
     Self::PutAway,
+    Self::DismissWentBack,
   ];
   /// Returns the variant's name or "" if unknown.
   pub fn variant_name(self) -> Option<&'static str> {
@@ -87138,6 +87145,7 @@ impl OnPermissionsVariant {
       Self::Sign => Some("Sign"),
       Self::Dismiss => Some("Dismiss"),
       Self::PutAway => Some("PutAway"),
+      Self::DismissWentBack => Some("DismissWentBack"),
       _ => None,
     }
   }
@@ -187274,6 +187282,7 @@ impl<'a> InPermissionsPage<'a> {
   pub const VT_CHECKED_AT: flatbuffers::VOffsetT = 8;
   pub const VT_NOTES: flatbuffers::VOffsetT = 10;
   pub const VT_SAID: flatbuffers::VOffsetT = 12;
+  pub const VT_WENT_BACK: flatbuffers::VOffsetT = 14;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -187286,6 +187295,7 @@ impl<'a> InPermissionsPage<'a> {
   ) -> flatbuffers::WIPOffset<InPermissionsPage<'bldr>> {
     let mut builder = InPermissionsPageBuilder::new(_fbb);
     if let Some(x) = args.checked_at { builder.add_checked_at(x); }
+    if let Some(x) = args.went_back { builder.add_went_back(x); }
     if let Some(x) = args.said { builder.add_said(x); }
     if let Some(x) = args.notes { builder.add_notes(x); }
     if let Some(x) = args.holders { builder.add_holders(x); }
@@ -187329,6 +187339,13 @@ impl<'a> InPermissionsPage<'a> {
     // which contains a valid value in this slot
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InPermissionsSaid>>>>(InPermissionsPage::VT_SAID, None)}
   }
+  #[inline]
+  pub fn went_back(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InPermissionsWentBackNotice<'a>>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InPermissionsWentBackNotice>>>>(InPermissionsPage::VT_WENT_BACK, None)}
+  }
 }
 
 impl flatbuffers::Verifiable for InPermissionsPage<'_> {
@@ -187343,6 +187360,7 @@ impl flatbuffers::Verifiable for InPermissionsPage<'_> {
      .visit_field::<i64>("checked_at", Self::VT_CHECKED_AT, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InPermissionsNote>>>>("notes", Self::VT_NOTES, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InPermissionsSaid>>>>("said", Self::VT_SAID, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InPermissionsWentBackNotice>>>>("went_back", Self::VT_WENT_BACK, false)?
      .finish();
     Ok(())
   }
@@ -187353,6 +187371,7 @@ pub struct InPermissionsPageArgs<'a> {
     pub checked_at: Option<i64>,
     pub notes: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InPermissionsNote<'a>>>>>,
     pub said: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InPermissionsSaid<'a>>>>>,
+    pub went_back: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InPermissionsWentBackNotice<'a>>>>>,
 }
 impl<'a> Default for InPermissionsPageArgs<'a> {
   #[inline]
@@ -187363,6 +187382,7 @@ impl<'a> Default for InPermissionsPageArgs<'a> {
       checked_at: None,
       notes: None,
       said: None,
+      went_back: None,
     }
   }
 }
@@ -187393,6 +187413,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InPermissionsPageBuilder<'a, 'b
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InPermissionsPage::VT_SAID, said);
   }
   #[inline]
+  pub fn add_went_back(&mut self, went_back: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InPermissionsWentBackNotice<'b >>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InPermissionsPage::VT_WENT_BACK, went_back);
+  }
+  #[inline]
   pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InPermissionsPageBuilder<'a, 'b, A> {
     let start = _fbb.start_table();
     InPermissionsPageBuilder {
@@ -187415,6 +187439,7 @@ impl core::fmt::Debug for InPermissionsPage<'_> {
       ds.field("checked_at", &self.checked_at());
       ds.field("notes", &self.notes());
       ds.field("said", &self.said());
+      ds.field("went_back", &self.went_back());
       ds.finish()
   }
 }
@@ -188294,6 +188319,155 @@ impl core::fmt::Debug for InPermissionsSaid<'_> {
       ds.field("computer", &self.computer());
       ds.field("subject", &self.subject());
       ds.field("message", &self.message());
+      ds.finish()
+  }
+}
+pub enum InPermissionsWentBackNoticeOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InPermissionsWentBackNotice<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InPermissionsWentBackNotice<'a> {
+  type Inner = InPermissionsWentBackNotice<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InPermissionsWentBackNotice<'a> {
+  pub const VT_COMPUTER: flatbuffers::VOffsetT = 4;
+  pub const VT_TO_MS: flatbuffers::VOffsetT = 6;
+  pub const VT_NOTICED_AT_MS: flatbuffers::VOffsetT = 8;
+  pub const VT_CAN_DISMISS: flatbuffers::VOffsetT = 10;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InPermissionsWentBackNotice { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InPermissionsWentBackNoticeArgs<'args>
+  ) -> flatbuffers::WIPOffset<InPermissionsWentBackNotice<'bldr>> {
+    let mut builder = InPermissionsWentBackNoticeBuilder::new(_fbb);
+    builder.add_noticed_at_ms(args.noticed_at_ms);
+    builder.add_to_ms(args.to_ms);
+    if let Some(x) = args.computer { builder.add_computer(x); }
+    builder.add_can_dismiss(args.can_dismiss);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn computer(&self) -> InPermissionsComputerName<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InPermissionsComputerName>>(InPermissionsWentBackNotice::VT_COMPUTER, None).unwrap()}
+  }
+  #[inline]
+  pub fn to_ms(&self) -> i64 {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<i64>(InPermissionsWentBackNotice::VT_TO_MS, Some(0)).unwrap()}
+  }
+  #[inline]
+  pub fn noticed_at_ms(&self) -> i64 {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<i64>(InPermissionsWentBackNotice::VT_NOTICED_AT_MS, Some(0)).unwrap()}
+  }
+  #[inline]
+  pub fn can_dismiss(&self) -> bool {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(InPermissionsWentBackNotice::VT_CAN_DISMISS, Some(false)).unwrap()}
+  }
+}
+
+impl flatbuffers::Verifiable for InPermissionsWentBackNotice<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InPermissionsComputerName>>("computer", Self::VT_COMPUTER, true)?
+     .visit_field::<i64>("to_ms", Self::VT_TO_MS, false)?
+     .visit_field::<i64>("noticed_at_ms", Self::VT_NOTICED_AT_MS, false)?
+     .visit_field::<bool>("can_dismiss", Self::VT_CAN_DISMISS, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InPermissionsWentBackNoticeArgs<'a> {
+    pub computer: Option<flatbuffers::WIPOffset<InPermissionsComputerName<'a>>>,
+    pub to_ms: i64,
+    pub noticed_at_ms: i64,
+    pub can_dismiss: bool,
+}
+impl<'a> Default for InPermissionsWentBackNoticeArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InPermissionsWentBackNoticeArgs {
+      computer: None, // required field
+      to_ms: 0,
+      noticed_at_ms: 0,
+      can_dismiss: false,
+    }
+  }
+}
+
+pub struct InPermissionsWentBackNoticeBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InPermissionsWentBackNoticeBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_computer(&mut self, computer: flatbuffers::WIPOffset<InPermissionsComputerName<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InPermissionsComputerName>>(InPermissionsWentBackNotice::VT_COMPUTER, computer);
+  }
+  #[inline]
+  pub fn add_to_ms(&mut self, to_ms: i64) {
+    self.fbb_.push_slot::<i64>(InPermissionsWentBackNotice::VT_TO_MS, to_ms, 0);
+  }
+  #[inline]
+  pub fn add_noticed_at_ms(&mut self, noticed_at_ms: i64) {
+    self.fbb_.push_slot::<i64>(InPermissionsWentBackNotice::VT_NOTICED_AT_MS, noticed_at_ms, 0);
+  }
+  #[inline]
+  pub fn add_can_dismiss(&mut self, can_dismiss: bool) {
+    self.fbb_.push_slot::<bool>(InPermissionsWentBackNotice::VT_CAN_DISMISS, can_dismiss, false);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InPermissionsWentBackNoticeBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InPermissionsWentBackNoticeBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InPermissionsWentBackNotice<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, InPermissionsWentBackNotice::VT_COMPUTER,"computer");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InPermissionsWentBackNotice<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InPermissionsWentBackNotice");
+      ds.field("computer", &self.computer());
+      ds.field("to_ms", &self.to_ms());
+      ds.field("noticed_at_ms", &self.noticed_at_ms());
+      ds.field("can_dismiss", &self.can_dismiss());
       ds.finish()
   }
 }
@@ -214485,6 +214659,8 @@ impl<'a> InFeaturesSecretsPage<'a> {
   pub const VT_CANT_SIGN: flatbuffers::VOffsetT = 22;
   pub const VT_CANT_SIGN_BESIDE: flatbuffers::VOffsetT = 24;
   pub const VT_CANT_SIGN_BESIDE_SAME: flatbuffers::VOffsetT = 26;
+  pub const VT_SAVED_PROGRAMS: flatbuffers::VOffsetT = 28;
+  pub const VT_SAVED_PROGRAMS_SAME: flatbuffers::VOffsetT = 30;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -214496,6 +214672,7 @@ impl<'a> InFeaturesSecretsPage<'a> {
     args: &'args InFeaturesSecretsPageArgs<'args>
   ) -> flatbuffers::WIPOffset<InFeaturesSecretsPage<'bldr>> {
     let mut builder = InFeaturesSecretsPageBuilder::new(_fbb);
+    if let Some(x) = args.saved_programs { builder.add_saved_programs(x); }
     if let Some(x) = args.cant_sign_beside { builder.add_cant_sign_beside(x); }
     if let Some(x) = args.cant_sign { builder.add_cant_sign(x); }
     if let Some(x) = args.computers { builder.add_computers(x); }
@@ -214503,6 +214680,7 @@ impl<'a> InFeaturesSecretsPage<'a> {
     if let Some(x) = args.sheet { builder.add_sheet(x); }
     if let Some(x) = args.search { builder.add_search(x); }
     if let Some(x) = args.list { builder.add_list(x); }
+    builder.add_saved_programs_same(args.saved_programs_same);
     builder.add_cant_sign_beside_same(args.cant_sign_beside_same);
     builder.add_computers_same(args.computers_same);
     builder.add_fonsos_same(args.fonsos_same);
@@ -214596,6 +214774,20 @@ impl<'a> InFeaturesSecretsPage<'a> {
     // which contains a valid value in this slot
     unsafe { self._tab.get::<bool>(InFeaturesSecretsPage::VT_CANT_SIGN_BESIDE_SAME, Some(false)).unwrap()}
   }
+  #[inline]
+  pub fn saved_programs(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InProgramsLine<'a>>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InProgramsLine>>>>(InFeaturesSecretsPage::VT_SAVED_PROGRAMS, None)}
+  }
+  #[inline]
+  pub fn saved_programs_same(&self) -> bool {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(InFeaturesSecretsPage::VT_SAVED_PROGRAMS_SAME, Some(false)).unwrap()}
+  }
 }
 
 impl flatbuffers::Verifiable for InFeaturesSecretsPage<'_> {
@@ -214617,6 +214809,8 @@ impl flatbuffers::Verifiable for InFeaturesSecretsPage<'_> {
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalNotHere>>("cant_sign", Self::VT_CANT_SIGN, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<PairOfComputerKeyAndInApprovalNotHere>>>>("cant_sign_beside", Self::VT_CANT_SIGN_BESIDE, false)?
      .visit_field::<bool>("cant_sign_beside_same", Self::VT_CANT_SIGN_BESIDE_SAME, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InProgramsLine>>>>("saved_programs", Self::VT_SAVED_PROGRAMS, false)?
+     .visit_field::<bool>("saved_programs_same", Self::VT_SAVED_PROGRAMS_SAME, false)?
      .finish();
     Ok(())
   }
@@ -214634,6 +214828,8 @@ pub struct InFeaturesSecretsPageArgs<'a> {
     pub cant_sign: Option<flatbuffers::WIPOffset<InApprovalNotHere<'a>>>,
     pub cant_sign_beside: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<PairOfComputerKeyAndInApprovalNotHere<'a>>>>>,
     pub cant_sign_beside_same: bool,
+    pub saved_programs: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InProgramsLine<'a>>>>>,
+    pub saved_programs_same: bool,
 }
 impl<'a> Default for InFeaturesSecretsPageArgs<'a> {
   #[inline]
@@ -214651,6 +214847,8 @@ impl<'a> Default for InFeaturesSecretsPageArgs<'a> {
       cant_sign: None,
       cant_sign_beside: None,
       cant_sign_beside_same: false,
+      saved_programs: None,
+      saved_programs_same: false,
     }
   }
 }
@@ -214709,6 +214907,14 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InFeaturesSecretsPageBuilder<'a
     self.fbb_.push_slot::<bool>(InFeaturesSecretsPage::VT_CANT_SIGN_BESIDE_SAME, cant_sign_beside_same, false);
   }
   #[inline]
+  pub fn add_saved_programs(&mut self, saved_programs: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InProgramsLine<'b >>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InFeaturesSecretsPage::VT_SAVED_PROGRAMS, saved_programs);
+  }
+  #[inline]
+  pub fn add_saved_programs_same(&mut self, saved_programs_same: bool) {
+    self.fbb_.push_slot::<bool>(InFeaturesSecretsPage::VT_SAVED_PROGRAMS_SAME, saved_programs_same, false);
+  }
+  #[inline]
   pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InFeaturesSecretsPageBuilder<'a, 'b, A> {
     let start = _fbb.start_table();
     InFeaturesSecretsPageBuilder {
@@ -214739,6 +214945,8 @@ impl core::fmt::Debug for InFeaturesSecretsPage<'_> {
       ds.field("cant_sign", &self.cant_sign());
       ds.field("cant_sign_beside", &self.cant_sign_beside());
       ds.field("cant_sign_beside_same", &self.cant_sign_beside_same());
+      ds.field("saved_programs", &self.saved_programs());
+      ds.field("saved_programs_same", &self.saved_programs_same());
       ds.finish()
   }
 }
@@ -328653,6 +328861,7 @@ impl<'a> OnPermissions<'a> {
   pub const VT_QUESTION: flatbuffers::VOffsetT = 14;
   pub const VT_CONFIRM_COMPUTER: flatbuffers::VOffsetT = 16;
   pub const VT_SAID: flatbuffers::VOffsetT = 18;
+  pub const VT_NUMBER: flatbuffers::VOffsetT = 20;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -328664,6 +328873,7 @@ impl<'a> OnPermissions<'a> {
     args: &'args OnPermissionsArgs<'args>
   ) -> flatbuffers::WIPOffset<OnPermissions<'bldr>> {
     let mut builder = OnPermissionsBuilder::new(_fbb);
+    builder.add_number(args.number);
     builder.add_said(args.said);
     builder.add_question(args.question);
     if let Some(x) = args.confirm_computer { builder.add_confirm_computer(x); }
@@ -328732,6 +328942,13 @@ impl<'a> OnPermissions<'a> {
     // which contains a valid value in this slot
     unsafe { self._tab.get::<u64>(OnPermissions::VT_SAID, Some(0)).unwrap()}
   }
+  #[inline]
+  pub fn number(&self) -> i64 {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<i64>(OnPermissions::VT_NUMBER, Some(0)).unwrap()}
+  }
 }
 
 impl flatbuffers::Verifiable for OnPermissions<'_> {
@@ -328749,6 +328966,7 @@ impl flatbuffers::Verifiable for OnPermissions<'_> {
      .visit_field::<u64>("question", Self::VT_QUESTION, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("confirm_computer", Self::VT_CONFIRM_COMPUTER, false)?
      .visit_field::<u64>("said", Self::VT_SAID, false)?
+     .visit_field::<i64>("number", Self::VT_NUMBER, false)?
      .finish();
     Ok(())
   }
@@ -328762,6 +328980,7 @@ pub struct OnPermissionsArgs<'a> {
     pub question: u64,
     pub confirm_computer: Option<flatbuffers::WIPOffset<&'a str>>,
     pub said: u64,
+    pub number: i64,
 }
 impl<'a> Default for OnPermissionsArgs<'a> {
   #[inline]
@@ -328775,6 +328994,7 @@ impl<'a> Default for OnPermissionsArgs<'a> {
       question: 0,
       confirm_computer: None,
       said: 0,
+      number: 0,
     }
   }
 }
@@ -328817,6 +329037,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> OnPermissionsBuilder<'a, 'b, A>
     self.fbb_.push_slot::<u64>(OnPermissions::VT_SAID, said, 0);
   }
   #[inline]
+  pub fn add_number(&mut self, number: i64) {
+    self.fbb_.push_slot::<i64>(OnPermissions::VT_NUMBER, number, 0);
+  }
+  #[inline]
   pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> OnPermissionsBuilder<'a, 'b, A> {
     let start = _fbb.start_table();
     OnPermissionsBuilder {
@@ -328842,6 +329066,7 @@ impl core::fmt::Debug for OnPermissions<'_> {
       ds.field("question", &self.question());
       ds.field("confirm_computer", &self.confirm_computer());
       ds.field("said", &self.said());
+      ds.field("number", &self.number());
       ds.finish()
   }
 }

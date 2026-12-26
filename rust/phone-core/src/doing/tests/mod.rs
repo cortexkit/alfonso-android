@@ -161,6 +161,12 @@ fn word(what: &Do) -> Option<String> {
             RevokeEnd::NotSent => format!("nothing went to {computer}"),
             RevokeEnd::NotKnown => format!("nobody knows about {computer}"),
         },
+        Do::WentBackSeen(seen, answered) => {
+            format!(
+                "{} answered restore acknowledgement: {answered}",
+                seen.computer
+            )
+        }
         Do::RunEnded(id, end) => format!("run {id} has ended: {end:?}"),
         Do::RunIsInDoubt(id, is) => format!("run {id} is in doubt: {is}"),
         Do::DetailsCame(_, answer) => format!("details came: {}", answer.is_some()),

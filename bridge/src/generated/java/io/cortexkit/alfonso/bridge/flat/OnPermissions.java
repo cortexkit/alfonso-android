@@ -43,6 +43,7 @@ public final class OnPermissions extends Table {
   public ByteBuffer confirmComputerAsByteBuffer() { return __vector_as_bytebuffer(16, 1); }
   public ByteBuffer confirmComputerInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 16, 1); }
   public long said() { int o = __offset(18); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public long number() { int o = __offset(20); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
 
   public static int createOnPermissions(FlatBufferBuilder builder,
       int variant,
@@ -52,8 +53,10 @@ public final class OnPermissions extends Table {
       int holderOffset,
       long question,
       int confirmComputerOffset,
-      long said) {
-    builder.startTable(8);
+      long said,
+      long number) {
+    builder.startTable(9);
+    OnPermissions.addNumber(builder, number);
     OnPermissions.addSaid(builder, said);
     OnPermissions.addQuestion(builder, question);
     OnPermissions.addConfirmComputer(builder, confirmComputerOffset);
@@ -65,7 +68,7 @@ public final class OnPermissions extends Table {
     return OnPermissions.endOnPermissions(builder);
   }
 
-  public static void startOnPermissions(FlatBufferBuilder builder) { builder.startTable(8); }
+  public static void startOnPermissions(FlatBufferBuilder builder) { builder.startTable(9); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addForm(FlatBufferBuilder builder, int formOffset) { builder.addOffset(1, formOffset, 0); }
   public static void addRow(FlatBufferBuilder builder, int rowOffset) { builder.addOffset(2, rowOffset, 0); }
@@ -74,6 +77,7 @@ public final class OnPermissions extends Table {
   public static void addQuestion(FlatBufferBuilder builder, long question) { builder.addLong(5, question, 0L); }
   public static void addConfirmComputer(FlatBufferBuilder builder, int confirmComputerOffset) { builder.addOffset(6, confirmComputerOffset, 0); }
   public static void addSaid(FlatBufferBuilder builder, long said) { builder.addLong(7, said, 0L); }
+  public static void addNumber(FlatBufferBuilder builder, long number) { builder.addLong(8, number, 0L); }
   public static int endOnPermissions(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

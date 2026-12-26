@@ -77,6 +77,7 @@ pub const OPERATIONS: &[(&str, &str, Kind)] = &[
     // It stores nothing. Only what the person signs then changes something.
     (CINGULATE, "permissions.prepare", Question),
     (CINGULATE, "permissions.revoke", Change),
+    (CINGULATE, "permissions.went_back_seen", Change),
     (CINGULATE, "presence.report", Change),
     (CLAUSTRUM, "access.approve", Change),
     (CLAUSTRUM, "connect.describe", Question),

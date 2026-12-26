@@ -14,7 +14,7 @@ use crate::{
     rows::{
         AllowedOn, AllowedState, ComputerName, Effect, Elsewhere, Ends, EndsWith, Found, HolderKey,
         HolderPage, HolderRow, Kept, Mail, MailRule, NotHere, Note, OtherRow, Page, Place,
-        PlaceState, RemovalOn, Row, Seen, StoppedBy, WhichComputer,
+        PlaceState, RemovalOn, Row, Seen, StoppedBy, WentBackNotice, WhichComputer,
     },
     tap::TapState,
     words::folded,
@@ -42,6 +42,19 @@ impl Permissions {
             checked_at: self.checked_at(),
             notes: self.notes(),
             said: self.said.clone(),
+            went_back: self
+                .lanes
+                .iter()
+                .filter_map(|lane| {
+                    let notice = lane.visible_went_back()?;
+                    Some(WentBackNotice {
+                        computer: lane.name.clone(),
+                        to_ms: notice.to_ms,
+                        noticed_at_ms: notice.noticed_at_ms,
+                        can_dismiss: lane.can_dismiss_went_back,
+                    })
+                })
+                .collect(),
         }
     }
 

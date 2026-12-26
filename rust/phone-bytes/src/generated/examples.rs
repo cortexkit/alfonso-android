@@ -9619,7 +9619,7 @@ pub(crate) fn text_in_outbox_without_end(out: &mut String, from: &chat_outbox::W
 }
 
 pub(crate) fn make_in_outbox_why(random: &mut Random) -> chat_outbox::Why {
-    match random.variant("chat_outbox::Why", 31) {
+    match random.variant("chat_outbox::Why", 32) {
         0 => chat_outbox::Why::MayHaveArrived,
         1 => chat_outbox::Why::Refused {
             by: make_in_outbox_for_now(random),
@@ -9632,43 +9632,44 @@ pub(crate) fn make_in_outbox_why(random: &mut Random) -> chat_outbox::Why {
         6 => chat_outbox::Why::ChatNotRunning,
         7 => chat_outbox::Why::Paused,
         8 => chat_outbox::Why::NoAccount,
-        9 => chat_outbox::Why::NoProgram {
+        9 => chat_outbox::Why::SpendingPlacementChanged,
+        10 => chat_outbox::Why::NoProgram {
             harness: random.maybe(|random| random.text()),
             is_broken: random.yes(),
         },
-        10 => chat_outbox::Why::ProgramSwitchedOff {
+        11 => chat_outbox::Why::ProgramSwitchedOff {
             harness: random.maybe(|random| random.text()),
         },
-        11 => chat_outbox::Why::NoFolder {
+        12 => chat_outbox::Why::NoFolder {
             path: random.maybe(|random| random.text()),
         },
-        12 => chat_outbox::Why::NotRestored {
+        13 => chat_outbox::Why::NotRestored {
             reason: make_in_outbox_not_back(random),
             path: random.maybe(|random| random.text()),
         },
-        13 => chat_outbox::Why::NotBackedUp,
-        14 => chat_outbox::Why::WasMoving,
-        15 => chat_outbox::Why::ModelGone {
+        14 => chat_outbox::Why::NotBackedUp,
+        15 => chat_outbox::Why::WasMoving,
+        16 => chat_outbox::Why::ModelGone {
             end: make_in_outbox_model_end(random),
             provider: random.maybe(|random| random.text()),
             model: random.maybe(|random| random.text()),
         },
-        16 => chat_outbox::Why::NotDelivered(random.maybe(|random| random.text())),
-        17 => chat_outbox::Why::HostRefused(random.maybe(|random| random.text())),
-        18 => chat_outbox::Why::Archived,
-        19 => chat_outbox::Why::Released {
+        17 => chat_outbox::Why::NotDelivered(random.maybe(|random| random.text())),
+        18 => chat_outbox::Why::HostRefused(random.maybe(|random| random.text())),
+        19 => chat_outbox::Why::Archived,
+        20 => chat_outbox::Why::Released {
             deleted_at: random.maybe(|random| random.number()),
         },
-        20 => chat_outbox::Why::NotAllowed,
-        21 => chat_outbox::Why::RunnerRefused,
-        22 => chat_outbox::Why::Invalid,
-        23 => chat_outbox::Why::TooLarge,
-        24 => chat_outbox::Why::RequestTooLong(make_in_outbox_request_too_long(random)),
-        25 => chat_outbox::Why::IdConflict,
-        26 => chat_outbox::Why::Files,
-        27 => chat_outbox::Why::File(make_in_outbox_file_trouble(random)),
-        28 => chat_outbox::Why::RoomEnded,
-        29 => chat_outbox::Why::NotInRoom,
+        21 => chat_outbox::Why::NotAllowed,
+        22 => chat_outbox::Why::RunnerRefused,
+        23 => chat_outbox::Why::Invalid,
+        24 => chat_outbox::Why::TooLarge,
+        25 => chat_outbox::Why::RequestTooLong(make_in_outbox_request_too_long(random)),
+        26 => chat_outbox::Why::IdConflict,
+        27 => chat_outbox::Why::Files,
+        28 => chat_outbox::Why::File(make_in_outbox_file_trouble(random)),
+        29 => chat_outbox::Why::RoomEnded,
+        30 => chat_outbox::Why::NotInRoom,
         _ => chat_outbox::Why::Unknown,
     }
 }
@@ -9714,6 +9715,9 @@ pub(crate) fn text_in_outbox_why(out: &mut String, from: &chat_outbox::Why) {
         }
         chat_outbox::Why::NoAccount => {
             out.push_str("NoAccount");
+        }
+        chat_outbox::Why::SpendingPlacementChanged => {
+            out.push_str("SpendingPlacementChanged");
         }
         chat_outbox::Why::NoProgram {
             harness: its_harness,
@@ -30994,6 +30998,7 @@ pub(crate) fn make_in_permissions_page(random: &mut Random) -> phone_permissions
         checked_at: random.maybe(|random| random.number()),
         notes: random.some(|random| make_in_permissions_note(random)),
         said: random.some(|random| make_in_permissions_said(random)),
+        went_back: random.some(|random| make_in_permissions_went_back_notice(random)),
     }
 }
 
@@ -31004,6 +31009,7 @@ pub(crate) fn text_in_permissions_page(out: &mut String, from: &phone_permission
         checked_at: its_checked_at,
         notes: its_notes,
         said: its_said,
+        went_back: its_went_back,
     } = from;
     out.push_str("Page(..)");
 }
@@ -31244,6 +31250,30 @@ pub(crate) fn text_in_permissions_their_words(
     from: &phone_permissions::TheirWords,
 ) {
     out.push_str("TheirWords(..)");
+}
+
+pub(crate) fn make_in_permissions_went_back_notice(
+    random: &mut Random,
+) -> phone_permissions::WentBackNotice {
+    phone_permissions::WentBackNotice {
+        computer: (make_in_permissions_computer_name(random)).into(),
+        to_ms: random.number(),
+        noticed_at_ms: random.number(),
+        can_dismiss: random.yes(),
+    }
+}
+
+pub(crate) fn text_in_permissions_went_back_notice(
+    out: &mut String,
+    from: &phone_permissions::WentBackNotice,
+) {
+    let phone_permissions::WentBackNotice {
+        computer: its_computer,
+        to_ms: its_to_ms,
+        noticed_at_ms: its_noticed_at_ms,
+        can_dismiss: its_can_dismiss,
+    } = from;
+    out.push_str("WentBackNotice(..)");
 }
 
 pub(crate) fn make_in_permissions_holder_page(
@@ -39810,6 +39840,7 @@ pub(crate) fn make_in_features_secrets_page(random: &mut Random) -> phone_all::S
         cant_sign: random.maybe(|random| make_in_approval_not_here(random)),
         cant_sign_beside: random
             .some(|random| (make_computer_key(random), make_in_approval_not_here(random))),
+        saved_programs: random.some(|random| make_in_programs_line(random)),
     }
 }
 
@@ -39822,6 +39853,7 @@ pub(crate) fn text_in_features_secrets_page(out: &mut String, from: &phone_all::
         computers: its_computers,
         cant_sign: its_cant_sign,
         cant_sign_beside: its_cant_sign_beside,
+        saved_programs: its_saved_programs,
     } = from;
     out.push_str("SecretsPage(");
     out.push_str("list=");
@@ -39867,6 +39899,10 @@ pub(crate) fn text_in_features_secrets_page(out: &mut String, from: &phone_all::
         text_in_approval_not_here(out, (&it.1));
         out.push(')');
     });
+    out.push_str(", savedPrograms=");
+    crate::examples::list(out, its_saved_programs.iter(), |out, it| {
+        text_in_programs_line(out, it);
+    });
     out.push(')');
 }
 
@@ -39883,6 +39919,7 @@ pub(crate) fn keep_in_features_secrets_page(
                 fonsos: new_fonsos,
                 computers: new_computers,
                 cant_sign_beside: new_cant_sign_beside,
+                saved_programs: new_saved_programs,
                 ..
             },
             phone_all::SecretsPage {
@@ -39891,6 +39928,7 @@ pub(crate) fn keep_in_features_secrets_page(
                 fonsos: last_fonsos,
                 computers: last_computers,
                 cant_sign_beside: last_cant_sign_beside,
+                saved_programs: last_saved_programs,
                 ..
             },
         ) => {
@@ -39912,6 +39950,10 @@ pub(crate) fn keep_in_features_secrets_page(
             }
             if random.yes() {
                 *new_cant_sign_beside = last_cant_sign_beside.clone();
+            } else {
+            }
+            if random.yes() {
+                *new_saved_programs = last_saved_programs.clone();
             } else {
             }
         }
@@ -76523,7 +76565,7 @@ pub(crate) fn text_on_search(out: &mut String, from: &phone_core::OnSearch) {
 }
 
 pub(crate) fn make_on_permissions(random: &mut Random) -> phone_core::OnPermissions {
-    match random.variant("phone_core::OnPermissions", 9) {
+    match random.variant("phone_core::OnPermissions", 10) {
         0 => phone_core::OnPermissions::Look(make_permissions_form(random)),
         1 => phone_core::OnPermissions::Press(make_in_permissions_row_key(random)),
         2 => phone_core::OnPermissions::PressConfirm(
@@ -76541,7 +76583,8 @@ pub(crate) fn make_on_permissions(random: &mut Random) -> phone_core::OnPermissi
         ),
         6 => phone_core::OnPermissions::Sign(make_in_permissions_question_id(random)),
         7 => phone_core::OnPermissions::Dismiss,
-        _ => phone_core::OnPermissions::PutAway((random.number() as u64)),
+        8 => phone_core::OnPermissions::PutAway((random.number() as u64)),
+        _ => phone_core::OnPermissions::DismissWentBack(make_computer_key(random), random.number()),
     }
 }
 
@@ -76573,6 +76616,9 @@ pub(crate) fn text_on_permissions(out: &mut String, from: &phone_core::OnPermiss
         }
         phone_core::OnPermissions::PutAway(its_said) => {
             out.push_str("PutAway(..)");
+        }
+        phone_core::OnPermissions::DismissWentBack(its_computer, its_number) => {
+            out.push_str("DismissWentBack(..)");
         }
     }
 }

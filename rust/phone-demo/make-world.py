@@ -22,11 +22,17 @@ HERE = Path(__file__).resolve().parent
 WORLD = HERE / "world"
 SAMPLES = HERE.parent / "phone-wire/fixtures"
 QUESTIONS = HERE.parent / "phone-question/fixtures"
-# This crate comes from the repository of the shared rules, and only Cargo knows where it has put it.
-CRATE_FOLDER = HERE.parent.parent / "scripts/crate-folder.sh"
-APPROVALS = Path(subprocess.check_output([CRATE_FOLDER, "phone-approval"], text=True).strip()) / "fixtures"
 BOARDS = HERE.parent / "phone-board/fixtures"
-POSTS = HERE.parent / "chat-outbox/fixtures"
+
+
+def shared_samples(crate):
+    """Those of a crate from the repository of the shared rules. Only Cargo knows where it has put it."""
+    folder = subprocess.check_output([HERE.parent.parent / "scripts/crate-folder.sh", crate], text=True)
+    return Path(folder.strip()) / "fixtures"
+
+
+APPROVALS = shared_samples("phone-approval")
+POSTS = shared_samples("chat-outbox")
 
 SECOND = 1_000
 MINUTE = 60 * SECOND

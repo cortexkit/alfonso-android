@@ -868,6 +868,7 @@
     <string name="stop_not_running">%1$s isn’t running anymore.</string>
     <string name="stop_paused">%1$s is paused.</string>
     <string name="stop_no_account">No AI account may be used for this Fonso.</string>
+    <string name="stop_spending_placement_changed">The spending check was for a different key or cost. Send it again to check the current cost.</string>
     <string name="stop_vault">The Credential Vault on %1$s couldn’t be reached in time. Nothing ran. Send again sends the same words as a new message.</string>
     <string name="stop_restarted">%1$s was restarting and didn’t come back in time.</string>
     <string name="stop_was_moving">The Fonso was moving, so this wasn’t sent.</string>
@@ -3167,6 +3168,7 @@
     <string name="programs_chat_ready">%1$s has it now. Your message can go out.</string>
     <string name="programs_not_read">Couldn’t check whether %1$s is on %2$s.</string>
     <string name="programs_needs">Needs %1$s, which isn’t on %2$s.</string>
+    <string name="programs_saved_sign_in_needs">You need %1$s to use this sign-in.</string>
     <string name="programs_needs_setup">Needs %1$s, and yours on %2$s isn’t set up for CortexKit yet.</string>
     <string name="programs_needs_broken">Needs %1$s, and the copy on %2$s doesn’t work.</string>
     <string name="programs_installing_so_far">Installing %1$s, %2$s</string>
@@ -5490,6 +5492,8 @@
     <string name="perm_title">Permissions</string>
     <string name="perm_intro">What your Fonsos may do without asking you.</string>
     <string name="perm_intro_checked">What your Fonsos may do without asking you. %1$s.</string>
+    <string name="perm_went_back">The permissions on %1$s were restored from %2$s. Some that you removed since then may be back.</string>
+    <string name="perm_went_back_dismiss">Dismiss</string>
     <string name="perm_search">Search permissions</string>
     <string name="perm_heading_fonsos">Fonsos</string>
     <string name="perm_heading_other">Other</string>

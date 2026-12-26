@@ -142,7 +142,9 @@ pub use json::Unexpected;
 pub use list::{ListedMailRules, listed_mail_rules};
 pub use mail::{HeldMailRule, MailAccount, MailTerms, is_mail_address, saved_mail_rules};
 pub use ordered::{Became, CannotRevokeAll, revoke_all_params, revoke_became, revoke_params};
-pub use permissions::{Ask, AskId, Call, CallId, Came, Computer, Fonso, Permissions, Taken};
+pub use permissions::{
+    Ask, AskId, Call, CallId, Came, Computer, Fonso, Permissions, SeenWentBack, Taken,
+};
 pub use rows::*;
 pub use sheet::{
     NotSigned, Publish, Published, Sheet, SheetPart, SheetState, SignEnd, SigningId, ToSign,
@@ -159,10 +161,11 @@ pub use phone_merge::{ComputerKey, FonsoId, Millis};
 pub use phone_signed;
 
 /// What the phone understands of a list. It goes with every reading, because what a computer sends depends on it.
-pub const CLIENT_FEATURES: [&str; 5] = [
+pub const CLIENT_FEATURES: [&str; 6] = [
     "email-scope",
     "email-scope-replies",
     "last-read-permissions",
     "incomplete-permissions",
     "permissions-sign",
+    "permissions-went-back",
 ];

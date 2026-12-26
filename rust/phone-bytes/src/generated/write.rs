@@ -5712,6 +5712,9 @@ pub(crate) fn in_outbox_why<'a>(
         chat_outbox::Why::NoAccount => {
             args.variant = flat::InOutboxWhyVariant::NoAccount;
         }
+        chat_outbox::Why::SpendingPlacementChanged => {
+            args.variant = flat::InOutboxWhyVariant::SpendingPlacementChanged;
+        }
         chat_outbox::Why::NoProgram {
             harness: its_harness,
             is_broken: its_is_broken,
@@ -19174,6 +19177,7 @@ pub(crate) fn in_permissions_page<'a>(
         checked_at: its_checked_at,
         notes: its_notes,
         said: its_said,
+        went_back: its_went_back,
     } = from;
     let args = flat::InPermissionsPageArgs {
         holders: if its_holders.is_empty() {
@@ -19197,6 +19201,13 @@ pub(crate) fn in_permissions_page<'a>(
         } else {
             Some(vector(to, its_said.iter(), |to, it| {
                 in_permissions_said(to, it)
+            }))
+        },
+        went_back: if its_went_back.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_went_back.iter(), |to, it| {
+                in_permissions_went_back_notice(to, it)
             }))
         },
     };
@@ -19399,6 +19410,25 @@ pub(crate) fn in_permissions_said<'a>(
         message: Some(to.create_string(its_message.as_str())),
     };
     flat::InPermissionsSaid::create(to, &args)
+}
+
+pub(crate) fn in_permissions_went_back_notice<'a>(
+    to: &mut To<'a>,
+    from: &phone_permissions::WentBackNotice,
+) -> WIPOffset<flat::InPermissionsWentBackNotice<'a>> {
+    let phone_permissions::WentBackNotice {
+        computer: its_computer,
+        to_ms: its_to_ms,
+        noticed_at_ms: its_noticed_at_ms,
+        can_dismiss: its_can_dismiss,
+    } = from;
+    let args = flat::InPermissionsWentBackNoticeArgs {
+        computer: Some(in_permissions_computer_name(to, (&**its_computer))),
+        to_ms: *its_to_ms,
+        noticed_at_ms: *its_noticed_at_ms,
+        can_dismiss: *its_can_dismiss,
+    };
+    flat::InPermissionsWentBackNotice::create(to, &args)
 }
 
 pub(crate) fn in_permissions_holder_page<'a>(
@@ -25315,14 +25345,23 @@ pub(crate) fn in_features_secrets_page<'a>(
         computers: its_computers,
         cant_sign: its_cant_sign,
         cant_sign_beside: its_cant_sign_beside,
+        saved_programs: its_saved_programs,
     } = from;
-    let (last_list, last_sheet, last_fonsos, last_computers, last_cant_sign_beside) = match last {
+    let (
+        last_list,
+        last_sheet,
+        last_fonsos,
+        last_computers,
+        last_cant_sign_beside,
+        last_saved_programs,
+    ) = match last {
         Some(phone_all::SecretsPage {
             list: last_list,
             sheet: last_sheet,
             fonsos: last_fonsos,
             computers: last_computers,
             cant_sign_beside: last_cant_sign_beside,
+            saved_programs: last_saved_programs,
             ..
         }) => (
             Some(last_list),
@@ -25330,8 +25369,9 @@ pub(crate) fn in_features_secrets_page<'a>(
             Some(last_fonsos),
             Some(last_computers),
             Some(last_cant_sign_beside),
+            Some(last_saved_programs),
         ),
-        _ => (None, None, None, None, None),
+        _ => (None, None, None, None, None, None),
     };
     let args = flat::InFeaturesSecretsPageArgs {
         list: if matches!((its_list, last_list), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other))
@@ -25400,6 +25440,21 @@ pub(crate) fn in_features_secrets_page<'a>(
         },
         cant_sign_beside_same: last_cant_sign_beside
             .is_some_and(|last| std::sync::Arc::ptr_eq(its_cant_sign_beside, last)),
+        saved_programs: if last_saved_programs
+            .is_some_and(|last| std::sync::Arc::ptr_eq(its_saved_programs, last))
+        {
+            None
+        } else {
+            if its_saved_programs.is_empty() {
+                None
+            } else {
+                Some(vector(to, its_saved_programs.iter(), |to, it| {
+                    in_programs_line(to, it)
+                }))
+            }
+        },
+        saved_programs_same: last_saved_programs
+            .is_some_and(|last| std::sync::Arc::ptr_eq(its_saved_programs, last)),
     };
     flat::InFeaturesSecretsPage::create(to, &args)
 }

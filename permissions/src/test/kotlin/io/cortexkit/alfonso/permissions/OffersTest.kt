@@ -20,7 +20,7 @@ import org.junit.Test
 
 /** The tab with the history, which not every computer keeps. */
 class OffersTest : ScreenTest() {
-    private val shown = PermissionsShown.Holders(Page(emptyList(), true, now, emptyList(), emptyList()))
+    private val shown = PermissionsShown.Holders(Page(emptyList(), true, now, emptyList(), emptyList(), emptyList()))
     private val its = ComputerKey("studio")
 
     /** A computer that hasn't said anything lacks nothing, and neither does one that has said its whole list. */

@@ -92,6 +92,7 @@ pub(super) enum Out {
     /// A call about a voice message.
     Voice(phone_voice::CallId),
     Wake(FonsoId),
+    WentBackSeen(phone_permissions::SeenWentBack),
 }
 
 pub(super) struct Taps {
@@ -584,6 +585,10 @@ impl Doing {
             None => {}
             Some(Out::Ticket(ticket)) => self.ticket_ended(ticket, end, now),
             Some(Out::Wake(fonso)) => self.wake_ended(fonso, change, end),
+            Some(Out::WentBackSeen(seen)) => self.act(Do::WentBackSeen(
+                seen,
+                matches!(end, ChangeEnd::Ran(Answer::Body(_))),
+            )),
             Some(Out::Voice(call)) => self.act(Do::TellVoice(VoiceNews::Ended(call, end))),
             Some(Out::Chat(number)) => self.act(Do::TellTheChat(end_of_change(number, end))),
             Some(Out::Signed(change)) => {

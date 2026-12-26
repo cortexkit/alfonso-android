@@ -11,7 +11,7 @@ fakes = []
 
 [dependencies]
 # For the names of chats and files, and for what a message says about its files and hears of them.
-chat-outbox = { path = "../chat-outbox" }
+chat-outbox.workspace = true
 # What this has in common with every other upload in pieces.
 phone-pieces = { path = "../phone-pieces" }
 phone-wire = { path = "../phone-wire" }

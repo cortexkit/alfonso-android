@@ -56,6 +56,8 @@ pub(crate) enum Fact {
     /// The person has said yes to ending a permission or taking a refusal away, and this has to go to its computer, once. The
     /// answer is [`Do::Revoked`](super::Do::Revoked).
     Revoke(phone_permissions::Call),
+    /// Send an acknowledgement of a restore notice, without asking for a signature.
+    SeenWentBack(phone_permissions::SeenWentBack),
     /// A computer has to prepare what the person wants to sign on the page of the permissions. It changes nothing there. The
     /// answer is [`Do::Prepared`](super::Do::Prepared).
     Prepare(phone_permissions::Prepare),

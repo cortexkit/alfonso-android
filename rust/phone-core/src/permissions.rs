@@ -12,6 +12,8 @@ use phone_permissions::{
 };
 use phone_views::{ComputerKey, Millis};
 
+pub(crate) const WENT_BACK_SEEN: &str = "permissions.went_back_seen";
+
 /// The form in which the page of the permissions is shown. Only this one is made.
 #[derive(Clone, PartialEq, Eq)]
 pub enum PermissionsForm {
@@ -68,6 +70,8 @@ pub enum OnPermissions {
     Dismiss,
     /// They have read this [sentence of a module](Said) and put it away.
     PutAway(u64),
+    /// They dismissed the restored permissions notice that showed this number.
+    DismissWentBack(ComputerKey, Millis),
 }
 
 /// Without what it's about.
@@ -83,6 +87,7 @@ impl fmt::Debug for OnPermissions {
             Self::Sign(_) => "Sign(..)",
             Self::Dismiss => "Dismiss",
             Self::PutAway(_) => "PutAway(..)",
+            Self::DismissWentBack(..) => "DismissWentBack(..)",
         })
     }
 }

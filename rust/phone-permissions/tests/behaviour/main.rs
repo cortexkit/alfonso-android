@@ -20,5 +20,6 @@ mod signing;
 mod signing_random;
 mod stopped;
 mod support;
+mod went_back;
 
 use phone_signed_fakes::computer as signing_computer;

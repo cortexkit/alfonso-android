@@ -47,6 +47,24 @@ fn it_leaves_once_after_its_line_and_the_answer_goes_back_as_it_came() {
 }
 
 #[test]
+fn acknowledging_a_restore_is_one_change_without_a_check_or_a_saved_line() {
+    let mut bench = Bench::new();
+    bench.stores = false;
+    let seen = phone_permissions::SeenWentBack {
+        computer: STUDIO.into(),
+        noticed_at_ms: 17,
+    };
+    bench.hear(Fact::SeenWentBack(seen));
+    assert_eq!(bench.said(), ["change permissions.went_back_seen"]);
+    assert_eq!(bench.changes[0].2, json!({"noticed_at_ms": 17}));
+    bench.change_ends(ChangeEnd::Unknown(UnknownCause::DeadlinePassed));
+    assert_eq!(
+        bench.said(),
+        ["studio answered restore acknowledgement: false"]
+    );
+}
+
+#[test]
 fn each_end_is_told_once_and_after_a_doubt_nothing_is_sent_or_read_from_here() {
     let refused = Answer::Refused {
         code: "permissions_unavailable".into(),

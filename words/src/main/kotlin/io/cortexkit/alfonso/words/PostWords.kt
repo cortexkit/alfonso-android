@@ -172,6 +172,7 @@ class PostWords(
             Why.ChatNotRunning -> Heading(title, say(R.string.stop_not_running, first(to)))
             Why.Paused -> Heading(title, say(R.string.stop_paused, first(to)))
             Why.NoAccount -> Heading(title, say(R.string.stop_no_account))
+            Why.SpendingPlacementChanged -> Heading(title, say(R.string.stop_spending_placement_changed))
             is Why.NoProgram -> Heading(
                 title,
                 say(

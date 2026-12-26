@@ -41,7 +41,7 @@ tracing = { version = "0.1", default-features = false, features = ["std"] }
 zeroize = "1.9"
 
 hex = { version = "0.4", optional = true }
-chat-outbox = { path = "../chat-outbox", optional = true }
+chat-outbox = { workspace = true, optional = true }
 phone-files = { path = "../phone-files", optional = true }
 tokio-tungstenite = { version = "0.26", optional = true }
 
@@ -49,7 +49,7 @@ tokio-tungstenite = { version = "0.26", optional = true }
 # So that this crate's own tests have the fakes without anybody naming the feature.
 phone-net = { path = ".", features = ["fakes"] }
 phone-link = { path = "../phone-link" }
-chat-outbox = { path = "../chat-outbox" }
+chat-outbox.workspace = true
 phone-files = { path = "../phone-files", features = ["fakes"] }
 tokio = { version = "1", features = ["test-util"] }
 

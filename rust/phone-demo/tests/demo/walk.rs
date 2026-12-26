@@ -751,7 +751,10 @@ impl Walk {
             Open::Members(phone_members::Open::Room(RoomId::from(ROOM))),
             Open::Worker(all::worker::OpenWorker {
                 fonso: juniper.clone(),
-                work: "wi_demo_lower_loop".into(),
+                work: phone_core::phone_details::WorkKey {
+                    kind: phone_core::phone_details::WorkKind::Mason,
+                    id: "wi_demo_lower_loop".into(),
+                },
             }),
         ];
 

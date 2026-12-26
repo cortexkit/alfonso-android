@@ -17,7 +17,7 @@ use crate::{
     join::{HolderGroup, Side, Stoppers, arrange, names, stoppers},
     json::Unexpected,
     limits,
-    list::{Answer, HeldModule, follow, read_answer},
+    list::{Answer, HeldModule, WentBack, follow, read_answer},
     revoke::Target,
     rows::{ComputerName, Module, Said},
     sheet::Given,
@@ -84,6 +84,23 @@ pub struct Call {
     pub params: String,
 }
 
+/// Acknowledges exactly the restore notice the person saw. It doesn't change a permission.
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[must_use = "the computer has to hear which notice was seen"]
+pub struct SeenWentBack {
+    /// The computer that issued the notice.
+    pub computer: ComputerKey,
+    /// The notice the person saw, not necessarily the newest one on the computer.
+    pub noticed_at_ms: Millis,
+}
+
+impl SeenWentBack {
+    /// What `permissions.went_back_seen` takes.
+    pub fn params(&self) -> String {
+        serde_json::json!({"noticed_at_ms": self.noticed_at_ms}).to_string()
+    }
+}
+
 /// How a reading has ended.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Came<'a> {
@@ -132,6 +149,10 @@ pub(crate) struct Lane {
     pub machine: Option<Arc<str>>,
     /// `None` until there is a list.
     pub modules: Option<Vec<HeldModule>>,
+    pub went_back: Option<WentBack>,
+    pub can_dismiss_went_back: bool,
+    /// The notice hidden while its acknowledgement is out, or until a list asked after its end arrives.
+    pub dismissing_went_back: Option<(Millis, Option<u64>)>,
     /// The shared permissions in it that count, so that nobody has to look through all rows for one.
     pub grants: HashSet<Grant>,
     version: Option<Arc<str>>,
@@ -276,6 +297,7 @@ impl Permissions {
         };
         lane.modules = Some(kept.modules);
         lane.version = kept.version;
+        lane.went_back = kept.went_back;
         lane.checked_at = Some(kept.checked_at);
         self.arrange();
         true
@@ -292,7 +314,51 @@ impl Permissions {
             lane.checked_at?,
             lane.version.as_ref(),
             modules,
+            lane.went_back,
         ))
+    }
+
+    /// Changes only what the phone offers, not what the computer said about its permissions.
+    pub fn can_dismiss_went_back(&mut self, computers: &[ComputerKey]) -> bool {
+        let mut changed = false;
+        for lane in &mut self.lanes {
+            let can = computers.contains(&lane.computer.key);
+            changed |= lane.can_dismiss_went_back != can && lane.went_back.is_some();
+            lane.can_dismiss_went_back = can;
+        }
+        changed
+    }
+
+    /// Hides the card immediately, without changing the saved list. A stale card cannot dismiss a newer notice.
+    pub fn dismiss_went_back(
+        &mut self,
+        computer: &ComputerKey,
+        noticed_at_ms: Millis,
+    ) -> Option<SeenWentBack> {
+        let lane = self
+            .lanes
+            .iter_mut()
+            .find(|lane| lane.computer.key == *computer)?;
+        if !lane.can_dismiss_went_back || lane.visible_went_back()?.noticed_at_ms != noticed_at_ms {
+            return None;
+        }
+        lane.dismissing_went_back = Some((noticed_at_ms, None));
+        Some(SeenWentBack {
+            computer: computer.clone(),
+            noticed_at_ms,
+        })
+    }
+
+    /// Only a new list can settle a dismissal. If we don't know whether it arrived, leave the notice visible meanwhile.
+    pub fn went_back_seen_ended(&mut self, seen: &SeenWentBack, answered: bool) -> Option<Ask> {
+        let lane = self
+            .lanes
+            .iter_mut()
+            .find(|lane| lane.computer.key == seen.computer)?;
+        if lane.dismissing_went_back == Some((seen.noticed_at_ms, None)) {
+            lane.dismissing_went_back = answered.then_some((seen.noticed_at_ms, Some(self.number)));
+        }
+        self.ask(&seen.computer)
     }
 
     /// The next reading of this computer. `None` if it isn't paired.
@@ -337,6 +403,12 @@ impl Permissions {
             return taken;
         }
         lane.heard = id.0;
+        if lane
+            .dismissing_went_back
+            .is_some_and(|(_, after)| after.is_some_and(|after| id.0 > after))
+        {
+            lane.dismissing_went_back = None;
+        }
         let computer = lane.computer.key.clone();
         self.answers += 1;
         lane.answered = self.answers;
@@ -377,14 +449,21 @@ impl Permissions {
                 self.settle(index, id);
                 self.settle_what_was_given(&computer, id.0);
             }
-            Ok(Answer::Whole { version, modules }) => {
+            Ok(Answer::Whole {
+                version,
+                modules,
+                went_back,
+            }) => {
                 let old = lane.modules.take();
                 let before = old.clone();
                 let modules = follow(old.unwrap_or_default(), lane.checked_at, modules);
-                taken.list_changed = before.as_ref() != Some(&modules) || lane.version != version;
+                taken.list_changed = before.as_ref() != Some(&modules)
+                    || lane.version != version
+                    || lane.went_back != went_back;
                 let is_other = before.as_ref() != Some(&modules);
                 lane.modules = Some(modules);
                 lane.version = version;
+                lane.went_back = went_back;
                 if lane.whole_after.is_some_and(|after| id.0 > after) {
                     lane.whole_after = None;
                 }
@@ -507,6 +586,9 @@ impl Lane {
             name: name.clone(),
             machine: None,
             modules: None,
+            went_back: None,
+            can_dismiss_went_back: false,
+            dismissing_went_back: None,
             grants: HashSet::new(),
             version: None,
             checked_at: None,
@@ -523,6 +605,13 @@ impl Lane {
         self.checked_at = Some(now);
         self.is_read = true;
         self.trouble = None;
+    }
+
+    pub(crate) fn visible_went_back(&self) -> Option<WentBack> {
+        self.went_back.filter(|notice| {
+            self.dismissing_went_back
+                .is_none_or(|(hidden, _)| hidden != notice.noticed_at_ms)
+        })
     }
 
     pub(crate) fn module(&self, id: &str) -> Option<&HeldModule> {

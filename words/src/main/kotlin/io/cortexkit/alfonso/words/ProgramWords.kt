@@ -95,6 +95,9 @@ class ProgramWords(private val computer: ComputerName?) {
         Says.Ready -> say(R.string.programs_ready, first(line.program))
     }
 
+    fun forSavedSignIn(need: ProgramLine): Sentence =
+        if (need.says == Says.Missing) say(R.string.programs_saved_sign_in_needs, inside(need.program)) else line(need)
+
     private fun progress(line: ProgramLine, bar: Bar): Sentence = when (bar) {
         is Bar.Loading -> say(
             if (line.kind is InstallKind.SetUp) R.string.programs_setting_up_so_far else R.string.programs_installing_so_far,

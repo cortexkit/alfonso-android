@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.features.ProgramsPage
+import io.cortexkit.alfonso.bridge.programs.Line
 import io.cortexkit.alfonso.bridge.programs.Program
 import io.cortexkit.alfonso.bridge.programs.Shown
 import io.cortexkit.alfonso.bridge.signins.Group
@@ -54,11 +55,16 @@ internal fun ProgramsForSignIn(row: Row, programs: SignInPrograms) {
     for (key in row.programRows()) {
         val needed = programs.rows[key] ?: continue
         val words = ProgramWords(programs.computers[key.computer])
-        for (line in needed.needs.lines) Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp)) {
-            Paragraph(say(words.line(line)), Letters.Second)
-            line.noInstall?.let { Paragraph(say(words.noInstall(it, line.program)), Letters.Second, Tone.Soft) }
-            words.lineReason(line)?.let { Paragraph(say(it), Letters.Second, Tone.Soft) }
-            line.button?.let { SmallButton(say(words.open(it)), { programs.opens(line.computer, line.program) }) }
-        }
+        for (line in needed.needs.lines) ProgramNeeded(line, words, programs.opens)
+    }
+}
+
+@Composable
+internal fun ProgramNeeded(line: Line, words: ProgramWords, opens: (ComputerKey, Program) -> Unit, saved: Boolean = false) {
+    Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp)) {
+        Paragraph(say(if (saved) words.forSavedSignIn(line) else words.line(line)), Letters.Second)
+        line.noInstall?.let { Paragraph(say(words.noInstall(it, line.program)), Letters.Second, Tone.Soft) }
+        words.lineReason(line)?.let { Paragraph(say(it), Letters.Second, Tone.Soft) }
+        line.button?.let { SmallButton(say(words.open(it)), { opens(line.computer, line.program) }) }
     }
 }

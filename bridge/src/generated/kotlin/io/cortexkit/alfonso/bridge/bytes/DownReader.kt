@@ -2153,6 +2153,7 @@ import io.cortexkit.alfonso.bridge.flat.InPermissionsSheetState as FlatInPermiss
 import io.cortexkit.alfonso.bridge.flat.InPermissionsSheetStateVariant as FlatInPermissionsSheetStateVariant
 import io.cortexkit.alfonso.bridge.flat.InPermissionsStoppedBy as FlatInPermissionsStoppedBy
 import io.cortexkit.alfonso.bridge.flat.InPermissionsStoppedByVariant as FlatInPermissionsStoppedByVariant
+import io.cortexkit.alfonso.bridge.flat.InPermissionsWentBackNotice as FlatInPermissionsWentBackNotice
 import io.cortexkit.alfonso.bridge.flat.InPermissionsWhichComputer as FlatInPermissionsWhichComputer
 import io.cortexkit.alfonso.bridge.flat.InPermissionsWhyLeftOut as FlatInPermissionsWhyLeftOut
 import io.cortexkit.alfonso.bridge.flat.InPermissionsWhyLeftOutVariant as FlatInPermissionsWhyLeftOutVariant
@@ -3340,6 +3341,7 @@ import io.cortexkit.alfonso.bridge.permissions.SignedState as SignedStateOfPermi
 import io.cortexkit.alfonso.bridge.permissions.StoppedBy as StoppedByOfPermissions
 import io.cortexkit.alfonso.bridge.permissions.TheirWords as TheirWordsOfPermissions
 import io.cortexkit.alfonso.bridge.permissions.Waiting as WaitingOfPermissions
+import io.cortexkit.alfonso.bridge.permissions.WentBackNotice as WentBackNoticeOfPermissions
 import io.cortexkit.alfonso.bridge.permissions.WhichComputer as WhichComputerOfPermissions
 import io.cortexkit.alfonso.bridge.permissions.WhyLeftOut as WhyLeftOutOfPermissions
 import io.cortexkit.alfonso.bridge.profile.Known as KnownOfProfile
@@ -4885,6 +4887,7 @@ internal class DownReader {
     private val inFeaturesSecretsPageComputers = FlatPairOfComputerKeyAndComputerName()
     private val inFeaturesSecretsPageFonsos = FlatInFeaturesSecretsFonso()
     private val inFeaturesSecretsPageList = FlatInSecretsPage()
+    private val inFeaturesSecretsPageSavedPrograms = FlatInProgramsLine()
     private val inFeaturesSecretsPageSheet = FlatInSecretsSheet()
     private val inFeaturesSetupPageFace = FlatFace()
     private val inFeaturesSetupPageFaces = FlatInFeaturesFaceOf()
@@ -5378,6 +5381,7 @@ internal class DownReader {
     private val inPermissionsPageHolders = FlatInPermissionsHolderRow()
     private val inPermissionsPageNotes = FlatInPermissionsNote()
     private val inPermissionsPageSaid = FlatInPermissionsSaid()
+    private val inPermissionsPageWentBack = FlatInPermissionsWentBackNotice()
     private val inPermissionsPlaceComputer = FlatInPermissionsComputerName()
     private val inPermissionsPlaceSeen = FlatInPermissionsSeen()
     private val inPermissionsPlaceState = FlatInPermissionsPlaceState()
@@ -5409,6 +5413,7 @@ internal class DownReader {
     private val inPermissionsSheetState = FlatInPermissionsSheetState()
     private val inPermissionsSheetStateNotSignedNotSigned = FlatInPermissionsNotSigned()
     private val inPermissionsStoppedByRefusalOtherRow = FlatInPermissionsOtherRow()
+    private val inPermissionsWentBackNoticeComputer = FlatInPermissionsComputerName()
     private val inPermissionsWhichComputerPaired = FlatInPermissionsComputerName()
     private val inPermissionsWhyLeftOutModuleAwayComputer = FlatInPermissionsComputerName()
     private val inPermissionsWhyLeftOutModuleAwayModule = FlatInPermissionsModule()
@@ -7962,6 +7967,7 @@ internal class DownReader {
         FlatInOutboxWhyVariant.ChatNotRunning -> WhyOfOutbox.ChatNotRunning
         FlatInOutboxWhyVariant.Paused -> WhyOfOutbox.Paused
         FlatInOutboxWhyVariant.NoAccount -> WhyOfOutbox.NoAccount
+        FlatInOutboxWhyVariant.SpendingPlacementChanged -> WhyOfOutbox.SpendingPlacementChanged
         FlatInOutboxWhyVariant.NoProgram -> WhyOfOutbox.NoProgram(harness = from.harness(), isBroken = from.isBroken())
         FlatInOutboxWhyVariant.ProgramSwitchedOff -> WhyOfOutbox.ProgramSwitchedOff(harness = from.harness())
         FlatInOutboxWhyVariant.NoFolder -> WhyOfOutbox.NoFolder(path = from.path())
@@ -12005,6 +12011,7 @@ internal class DownReader {
         checkedAt = if (from.hasCheckedAt()) from.checkedAt() else null,
         notes = list(from.notesLength()) { inPermissionsNote(from.notes(inPermissionsPageNotes, it)) },
         said = list(from.saidLength()) { inPermissionsSaid(from.said(inPermissionsPageSaid, it)) },
+        wentBack = list(from.wentBackLength()) { inPermissionsWentBackNotice(from.wentBack(inPermissionsPageWentBack, it)) },
     )
 
     fun inPermissionsHolderRow(from: FlatInPermissionsHolderRow): HolderRowOfPermissions = HolderRowOfPermissions(
@@ -12082,6 +12089,13 @@ internal class DownReader {
         computer = inPermissionsComputerName(from.computer(inPermissionsSaidComputer)),
         subject = TheirWordsOfPermissions(from.subject()),
         message = TheirWordsOfPermissions(from.message()),
+    )
+
+    fun inPermissionsWentBackNotice(from: FlatInPermissionsWentBackNotice): WentBackNoticeOfPermissions = WentBackNoticeOfPermissions(
+        computer = inPermissionsComputerName(from.computer(inPermissionsWentBackNoticeComputer)),
+        toMs = from.toMs(),
+        noticedAtMs = from.noticedAtMs(),
+        canDismiss = from.canDismiss(),
     )
 
     fun inPermissionsHolderPage(from: FlatInPermissionsHolderPage): HolderPageOfPermissions = HolderPageOfPermissions(
@@ -13876,6 +13890,7 @@ internal class DownReader {
         computers = if (from.computersSame()) before(last).computers else list(from.computersLength()) { pairOfComputerKeyAndComputerName(from.computers(inFeaturesSecretsPageComputers, it)) },
         cantSign = from.cantSign(inFeaturesSecretsPageCantSign)?.let { inApprovalNotHere(it) },
         cantSignBeside = if (from.cantSignBesideSame()) before(last).cantSignBeside else list(from.cantSignBesideLength()) { pairOfComputerKeyAndInApprovalNotHere(from.cantSignBeside(inFeaturesSecretsPageCantSignBeside, it)) },
+        savedPrograms = if (from.savedProgramsSame()) before(last).savedPrograms else list(from.savedProgramsLength()) { inProgramsLine(from.savedPrograms(inFeaturesSecretsPageSavedPrograms, it)) },
     )
 
     fun inSecretsPage(from: FlatInSecretsPage): PageOfSecrets = PageOfSecrets(

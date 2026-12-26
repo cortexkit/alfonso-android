@@ -13,7 +13,7 @@ examples = []
 phone-flat = { path = "../phone-flat" }
 serde_json = { workspace = true, features = ["raw_value"] }
 # From here to the end mark, scripts/mirror.sh writes the lines: every crate whose types cross.
-chat-outbox = { path = "../chat-outbox" }
+chat-outbox.workspace = true
 phone-alerts = { path = "../phone-alerts" }
 phone-all = { path = "../phone-all" }
 phone-approval.workspace = true

@@ -7,6 +7,7 @@ import io.cortexkit.alfonso.bridge.Face
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.TypedSecret
 import io.cortexkit.alfonso.bridge.approval.NotHere
+import io.cortexkit.alfonso.bridge.programs.Line
 import io.cortexkit.alfonso.bridge.secrets.CardKey
 import io.cortexkit.alfonso.bridge.secrets.Edit
 import io.cortexkit.alfonso.bridge.secrets.Field
@@ -136,4 +137,6 @@ data class SecretsPage(
     val cantSign: NotHere?,
     /** The same for the other computers from which a card comes, each that has a reason. */
     val cantSignBeside: List<Pair<ComputerKey, NotHere>>,
+    /** What the newly saved sign-in needs on its computer, as on the sign-ins page. */
+    val savedPrograms: List<Line>,
 )

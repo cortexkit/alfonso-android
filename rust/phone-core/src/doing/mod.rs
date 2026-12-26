@@ -169,6 +169,8 @@ pub(crate) enum Do {
     HereHeard(Number, phone_changes::HereHeard),
     /// Tell the page of the permissions what became of a revoke. Each has one end.
     Revoked(phone_permissions::CallId, ComputerKey, RevokeEnd),
+    /// The acknowledgement ended; only the next list shows whether the notice is gone.
+    WentBackSeen(phone_permissions::SeenWentBack, bool),
     /// Tell the commands of the chat how a run has ended. Each has one end.
     RunEnded(CommandId, phone_commands::RunEnd),
     /// Tell them whether its answer is lost, and it's being found out what became of it.
@@ -405,6 +407,7 @@ impl Doing {
                 self.owe(&computer, owed, now);
             }
             Fact::Revoke(call) => self.revokes(call, now),
+            Fact::SeenWentBack(seen) => self.sends_went_back_seen(seen),
             Fact::Prepare(prepare) => self.look_for_a_preparation(prepare),
             Fact::SignsAt(computer) => self.shows_a_sheet_of(computer),
             Fact::Sign(sign) => self.asks_for_a_signature(

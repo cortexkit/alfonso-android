@@ -1,7 +1,5 @@
 # The core of the app: what is true, and what has changed. The screens are Kotlin.
 #
-# chat-outbox   messages and posts that must arrive, once, without connection, clock, thread or file. Nothing of Android
-#               is in it, because the apps for computers and the iPhone will use it, too
 # phone-files   the way of each file from the app's folder to its computer, piece by piece, without connection, clock,
 #               thread or file
 # phone-pieces  what every upload in pieces has in common: how large a piece is, how much is there, and when it's tried again
@@ -113,6 +111,7 @@
 #               ordinary Java program on any computer
 #
 # From the repository alfonso-rules, for all three apps:
+# chat-outbox   messages and posts that must arrive, and only once, without connection, clock, thread or file
 # phone-signed  approvals that the phone answers with a signature: what they say, the bytes to sign and the answer, without
 #               state, connection, clock, thread or file
 # phone-signed-fakes  only for tests: a computer that prepares permissions and takes the signed ones, and the recorded cards
@@ -124,7 +123,7 @@
 # All but phone-jni are ordinary Rust. They build and are tested on any computer, without Android.
 [workspace]
 resolver = "3"
-members = ["chat-outbox", "phone-*"]
+members = ["phone-*"]
 # The chat rules that the three apps share, a copy of one commit. scripts/take-chat-rules.sh says why. The library for recovery files is a
 # copy, too: see its line below.
 exclude = ["vendor"]
@@ -156,12 +155,13 @@ jni = "=0.22.5"
 libc = "0.2"
 # The rules that the three apps share have a repository of their own. All crates from there name one commit: with two, one type would
 # be two. scripts/rules-from-disk.sh tries a change before it's there.
-phone-approval = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "0ee274a43b6d129f3b9b0c4cdbcdd418f6b81261" }
-phone-approval-fakes = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "0ee274a43b6d129f3b9b0c4cdbcdd418f6b81261" }
-phone-signed = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "0ee274a43b6d129f3b9b0c4cdbcdd418f6b81261" }
-phone-signed-fakes = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "0ee274a43b6d129f3b9b0c4cdbcdd418f6b81261" }
-service-answers = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "0ee274a43b6d129f3b9b0c4cdbcdd418f6b81261" }
-signed-answers = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "0ee274a43b6d129f3b9b0c4cdbcdd418f6b81261" }
+chat-outbox = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "99ba158aeae27a01ec7d335b92ba1642a74e2269" }
+phone-approval = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "99ba158aeae27a01ec7d335b92ba1642a74e2269" }
+phone-approval-fakes = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "99ba158aeae27a01ec7d335b92ba1642a74e2269" }
+phone-signed = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "99ba158aeae27a01ec7d335b92ba1642a74e2269" }
+phone-signed-fakes = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "99ba158aeae27a01ec7d335b92ba1642a74e2269" }
+service-answers = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "99ba158aeae27a01ec7d335b92ba1642a74e2269" }
+signed-answers = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "99ba158aeae27a01ec7d335b92ba1642a74e2269" }
 # Reads code in 80 languages. It's no crate on crates.io. The commit is the one that the diagrams are drawn with, too
 # (diagram/rust/Cargo.toml), so that nobody has to look after two.
 rune-highlights = { git = "https://github.com/cortexkit/rune.git", rev = "dd427b5145a846a42d254faba550c169150fe6b4" }

@@ -6,12 +6,14 @@
 //! want it, and the next list says how things stand.
 
 use phone_changes::{Answer, End, Revoke, Tap};
-use phone_permissions::{Call, CallId};
+use phone_permissions::{Call, CallId, SeenWentBack};
 use phone_views::{ComputerKey, Json, Now};
 use serde_json::value::RawValue;
 
-use super::taps::{Owner, PageTap};
+use super::taps::{Out, Owner, PageTap};
 use super::{Do, Doing};
+use crate::driver::Order;
+use crate::permissions::WENT_BACK_SEEN;
 
 /// How a revoke has ended. The page of the permissions reads an answer itself.
 #[derive(Clone, PartialEq, Eq)]
@@ -25,6 +27,24 @@ pub(crate) enum RevokeEnd {
 }
 
 impl Doing {
+    pub(super) fn sends_went_back_seen(&mut self, seen: SeenWentBack) {
+        let change = self.next_change();
+        let order = Order::Change {
+            change,
+            computer: seen.computer.clone(),
+            sequence: phone_changes::Order::PERMISSIONS,
+            call: crate::calls::Call {
+                service: phone_wire::services::CINGULATE,
+                operation: WENT_BACK_SEEN,
+                params: seen.params(),
+            },
+            piece: None,
+            time: 10_000,
+        };
+        self.taps.out.insert(change, Out::WentBackSeen(seen));
+        self.act(Do::Order(order));
+    }
+
     /// The person wants a permission ended on one computer.
     pub(super) fn revokes(&mut self, call: Call, now: Now) {
         let params = RawValue::from_string(call.params).ok().map(Json::from);

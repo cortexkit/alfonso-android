@@ -99,6 +99,11 @@ sealed interface OnPermissions {
     data class PutAway(val said: Long) : OnPermissions {
         override fun toString() = "PutAway(..)"
     }
+
+    /** They dismissed the restored permissions notice that showed this number. */
+    data class DismissWentBack(val computer: ComputerKey, val number: Long) : OnPermissions {
+        override fun toString() = "DismissWentBack(..)"
+    }
 }
 
 /**

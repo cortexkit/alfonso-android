@@ -1,0 +1,36 @@
+button “Back”  14,38 44x44
+heading “Permissions”  132,50 96x19.7
+    132,50 96x19.7 Permissions
+tab “Allowed now”, chosen  16,94 164x44
+    58,108 80.3x16.3 Allowed now
+tab “History”, not chosen  180,94 164x44
+    239.3,108 45.7x16.3 History
+text “What your Fonsos may do without asking you. Checked just now.”  24,146 312x36
+    24,146 312x36 in 2 lines What your Fonsos may do without asking you. Checked just now.
+text “The permissions on home-pc were restored from December 20. Some that you removed since then may be back.”  62,210 266x60
+    62,210 266x60 in 3 lines The permissions on home-pc were restored from December 20. Some that you removed since then may be back.
+button “Dismiss”  62,272 89.7x44
+    80,284 53.7x20 Dismiss
+field “Search permissions, ”  16,344 328x48
+    16,344 113.3x21 
+    60,356.7 140.7x23 Search permissions
+heading “Fonsos, FONSOS”  22,418 57.7x18
+    22,418 57.7x18 FONSOS
+button “Harbour, 3 permissions”  16,444 328x63
+    82,456 59x21 Harbour
+    82,477 81.3x18 3 permissions
+button “Juniper, 4 permissions”  16,507 328x63
+    82,519 55x21 Juniper
+    82,540 81.3x18 4 permissions
+button “Juniper and its workers, 1 permission”  16,570 328x63
+    82,582 170x21 Juniper and its workers
+    82,603 74.7x18 1 permission
+button “Tally, 2 permissions”  16,633 328x63
+    82,645 34.3x21 Tally
+    82,666 81.3x18 2 permissions
+button “Any Fonso, 2 permissions”  16,696 328x63
+    82,708 75.3x21 Any Fonso
+    82,729 81.3x18 2 permissions
+heading “Other, OTHER”  22,787 47x18
+    22,787 47x18 OTHER
+button “Programs, 1”  16,813 328x7

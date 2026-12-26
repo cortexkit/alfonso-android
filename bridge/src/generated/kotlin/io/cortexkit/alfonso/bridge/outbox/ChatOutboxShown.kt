@@ -269,6 +269,9 @@ sealed interface Why {
     /** No account may be used for this Fonso. */
     data object NoAccount : Why
 
+    /** An earlier spending check does not cover this key or cost. A new message id starts a new check. */
+    data object SpendingPlacementChanged : Why
+
     /**
      * The Fonso's program isn't on this computer, or the only copy of it doesn't run. The computer has recorded
      * nothing, so the same message goes through once the program is installed.

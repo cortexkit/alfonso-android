@@ -513,6 +513,16 @@ impl Work {
             (!parts.is_empty()).then_some(Lacks { computer, parts })
         });
         self.page.change().lacks = lacks.collect();
+        let can_dismiss = (self.settled_offers.iter())
+            .filter(|(_, offers)| {
+                offers.of(
+                    phone_wire::services::CINGULATE,
+                    crate::permissions::WENT_BACK_SEEN,
+                ) == phone_feature::Offer::Yes
+            })
+            .map(|(computer, _)| computer.clone())
+            .collect();
+        meeting.offers_went_back_seen(can_dismiss);
     }
 
     /// Gives a word of the driver to the part that it's for.
@@ -777,6 +787,9 @@ impl Work {
             Do::PlacesAreOld => meeting.places_are_old(now.now()),
             Do::Revoked(call, computer, end) => {
                 meeting.revoke_ended(call, &end, &computer, now.now());
+            }
+            Do::WentBackSeen(seen, answered) => {
+                meeting.permissions_went_back_seen(&seen, answered, now.now());
             }
             Do::Prepared(id, computer, answer) => {
                 meeting.permissions_were_prepared(id, &computer, answer.as_ref(), now.now());
