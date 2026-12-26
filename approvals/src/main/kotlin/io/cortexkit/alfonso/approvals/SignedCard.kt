@@ -116,7 +116,7 @@ private fun vaultOf(id: String, page: Page, signed: Signed, facts: Facts): Compu
 
 private fun PageScope.requests(page: Page, signed: Signed, use: SecretUse, taps: Taps) {
     item("requests") {
-        RowsCard { use.requests.forEachIndexed { at, one -> ARequest(page, signed, one, at, use.requests.size > 1, taps) } }
+        RowsCard { use.requests.forEachIndexed { at, one -> ARequest(page, signed, one, at, use, taps) } }
     }
     use.requests.forEachIndexed { at, one ->
         val sudo = one.says?.wants as? Wants.Sudo ?: return@forEachIndexed
@@ -127,7 +127,7 @@ private fun PageScope.requests(page: Page, signed: Signed, use: SecretUse, taps:
 }
 
 @Composable
-private fun ARequest(page: Page, signed: Signed, request: Request, at: Int, isOneOfSeveral: Boolean, taps: Taps) {
+private fun ARequest(page: Page, signed: Signed, request: Request, at: Int, all: SecretUse, taps: Taps) {
     val switch = signed.things.getOrNull(at)
     val says = request.says
     val note = switch?.let(SignedWords::switch)?.let { say(it) }
@@ -139,18 +139,21 @@ private fun ARequest(page: Page, signed: Signed, request: Request, at: Int, isOn
     }
     val start = Start.ASign(Sign.Key, Tone.Amber)
     val id = switch?.id
-    val canSwitch = isOneOfSeveral && id != null && switch.staysOff == null && switch.leftOut == null && page.state is State.Open
+    val canSwitch = all.requests.size > 1 && id != null && switch.staysOff == null && switch.leftOut == null && page.state is State.Open
     Column {
         if (canSwitch) ActionRow(title, Action.Switch(switch.isOn) { taps.switch(id, it) }, start = start, note = note)
         else Row(title, start = start, note = note)
-        if (says != null) Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)) { WhatFor(signed, says) }
+        if (says != null) Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)) { WhatFor(signed, says, all) }
     }
 }
 
 @Composable
-private fun WhatFor(signed: Signed, use: Use) {
+private fun WhatFor(signed: Signed, use: Use, all: SecretUse) {
     when (val wants = use.wants) {
-        is Wants.Secret -> GoesTo(wants.goesTo)
+        is Wants.Secret -> {
+            GoesTo(wants.goesTo)
+            SignedWords.presses(use, all)?.let { Fact(Sign.Tick, say(it)) }
+        }
         is Wants.Sudo -> {
             CodeBox(wants.command, isWhole = true)
             Box(Modifier.padding(top = 6.dp)) { Fact(Sign.Folder, exact(wants.folder)) }

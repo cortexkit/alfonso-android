@@ -29,30 +29,32 @@ public final class InSignedUse extends Table {
 
   public io.cortexkit.alfonso.bridge.flat.InSignedWants wants() { return wants(new io.cortexkit.alfonso.bridge.flat.InSignedWants()); }
   public io.cortexkit.alfonso.bridge.flat.InSignedWants wants(io.cortexkit.alfonso.bridge.flat.InSignedWants obj) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean signsIn() { int o = __offset(6); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public io.cortexkit.alfonso.bridge.flat.InSignedAsker asks() { return asks(new io.cortexkit.alfonso.bridge.flat.InSignedAsker()); }
-  public io.cortexkit.alfonso.bridge.flat.InSignedAsker asks(io.cortexkit.alfonso.bridge.flat.InSignedAsker obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public boolean workers() { int o = __offset(8); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InSignedAsker asks(io.cortexkit.alfonso.bridge.flat.InSignedAsker obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean workers() { int o = __offset(10); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public io.cortexkit.alfonso.bridge.flat.InSignedVault vault() { return vault(new io.cortexkit.alfonso.bridge.flat.InSignedVault()); }
-  public io.cortexkit.alfonso.bridge.flat.InSignedVault vault(io.cortexkit.alfonso.bridge.flat.InSignedVault obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public String askedFrom() { int o = __offset(12); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer askedFromAsByteBuffer() { return __vector_as_bytebuffer(12, 1); }
-  public ByteBuffer askedFromInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 12, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InSignedVault vault(io.cortexkit.alfonso.bridge.flat.InSignedVault obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public String askedFrom() { int o = __offset(14); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer askedFromAsByteBuffer() { return __vector_as_bytebuffer(14, 1); }
+  public ByteBuffer askedFromInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 14, 1); }
   public io.cortexkit.alfonso.bridge.flat.InSignedLasts lengths(int j) { return lengths(new io.cortexkit.alfonso.bridge.flat.InSignedLasts(), j); }
-  public io.cortexkit.alfonso.bridge.flat.InSignedLasts lengths(io.cortexkit.alfonso.bridge.flat.InSignedLasts obj, int j) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
-  public int lengthsLength() { int o = __offset(14); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InSignedLasts lengths(io.cortexkit.alfonso.bridge.flat.InSignedLasts obj, int j) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int lengthsLength() { int o = __offset(16); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InSignedLasts.Vector lengthsVector() { return lengthsVector(new io.cortexkit.alfonso.bridge.flat.InSignedLasts.Vector()); }
-  public io.cortexkit.alfonso.bridge.flat.InSignedLasts.Vector lengthsVector(io.cortexkit.alfonso.bridge.flat.InSignedLasts.Vector obj) { int o = __offset(14); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
-  public long endsAtMs() { int o = __offset(16); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public io.cortexkit.alfonso.bridge.flat.InSignedLasts.Vector lengthsVector(io.cortexkit.alfonso.bridge.flat.InSignedLasts.Vector obj) { int o = __offset(16); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public long endsAtMs() { int o = __offset(18); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
 
   public static int createInSignedUse(FlatBufferBuilder builder,
       int wantsOffset,
+      boolean signsIn,
       int asksOffset,
       boolean workers,
       int vaultOffset,
       int askedFromOffset,
       int lengthsOffset,
       long endsAtMs) {
-    builder.startTable(7);
+    builder.startTable(8);
     InSignedUse.addEndsAtMs(builder, endsAtMs);
     InSignedUse.addLengths(builder, lengthsOffset);
     InSignedUse.addAskedFrom(builder, askedFromOffset);
@@ -60,24 +62,26 @@ public final class InSignedUse extends Table {
     InSignedUse.addAsks(builder, asksOffset);
     InSignedUse.addWants(builder, wantsOffset);
     InSignedUse.addWorkers(builder, workers);
+    InSignedUse.addSignsIn(builder, signsIn);
     return InSignedUse.endInSignedUse(builder);
   }
 
-  public static void startInSignedUse(FlatBufferBuilder builder) { builder.startTable(7); }
+  public static void startInSignedUse(FlatBufferBuilder builder) { builder.startTable(8); }
   public static void addWants(FlatBufferBuilder builder, int wantsOffset) { builder.addOffset(0, wantsOffset, 0); }
-  public static void addAsks(FlatBufferBuilder builder, int asksOffset) { builder.addOffset(1, asksOffset, 0); }
-  public static void addWorkers(FlatBufferBuilder builder, boolean workers) { builder.addBoolean(2, workers, false); }
-  public static void addVault(FlatBufferBuilder builder, int vaultOffset) { builder.addOffset(3, vaultOffset, 0); }
-  public static void addAskedFrom(FlatBufferBuilder builder, int askedFromOffset) { builder.addOffset(4, askedFromOffset, 0); }
-  public static void addLengths(FlatBufferBuilder builder, int lengthsOffset) { builder.addOffset(5, lengthsOffset, 0); }
+  public static void addSignsIn(FlatBufferBuilder builder, boolean signsIn) { builder.addBoolean(1, signsIn, false); }
+  public static void addAsks(FlatBufferBuilder builder, int asksOffset) { builder.addOffset(2, asksOffset, 0); }
+  public static void addWorkers(FlatBufferBuilder builder, boolean workers) { builder.addBoolean(3, workers, false); }
+  public static void addVault(FlatBufferBuilder builder, int vaultOffset) { builder.addOffset(4, vaultOffset, 0); }
+  public static void addAskedFrom(FlatBufferBuilder builder, int askedFromOffset) { builder.addOffset(5, askedFromOffset, 0); }
+  public static void addLengths(FlatBufferBuilder builder, int lengthsOffset) { builder.addOffset(6, lengthsOffset, 0); }
   public static int createLengthsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startLengthsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addEndsAtMs(FlatBufferBuilder builder, long endsAtMs) { builder.addLong(6, endsAtMs, 0L); }
+  public static void addEndsAtMs(FlatBufferBuilder builder, long endsAtMs) { builder.addLong(7, endsAtMs, 0L); }
   public static int endInSignedUse(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // wants
-    builder.required(o, 6);  // asks
-    builder.required(o, 10);  // vault
+    builder.required(o, 8);  // asks
+    builder.required(o, 12);  // vault
     return o;
   }
 

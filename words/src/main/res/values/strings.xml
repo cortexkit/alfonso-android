@@ -1508,6 +1508,9 @@
     <string name="secret_never_seen">The Fonso never sees the secret. The computer adds it to the Fonso’s requests.</string>
     <string name="secrets_never_seen">The Fonso never sees them. The computer adds them to the Fonso’s requests.</string>
     <string name="login_never_seen">The Fonso never sees the password. The computer types it into the sign-in form.</string>
+    <string name="login_pressed">The Fonso never sees the password. The computer types it into the sign-in form and presses the sign-in button.</string>
+    <!-- Below one login of several on a card, when the button isn't pressed for all of them. -->
+    <string name="login_presses">Also presses the sign-in button</string>
     <!-- For a card with both, or with a use that the app can't name. -->
     <string name="neither_never_seen">The Fonso never sees these secrets.</string>
     <string name="secret_sent_only">Sent only to</string>

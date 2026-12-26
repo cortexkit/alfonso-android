@@ -144,6 +144,7 @@ class ApprovalTest : AllowingTest() {
     @Test fun `many rows`() = looks("many-rows", manyRows(wasRead = false))
     @Test fun `one secret`() = looks("12-secret", secret())
     @Test fun `several secrets`() = looks("24-secrets", secrets(), on = Display.all)
+    @Test fun `a login of which a yes presses the button too`() = looks("24-logins", logins)
     @Test fun `one left out for long`() = looks("25-secrets-long", secrets(on = 1, length = "permanent"))
     @Test fun `a command as administrator`() = looks("26-sudo", sudo())
     @Test fun `sudo at the vault`() = looks("27-asking-vault", sudo(State.AtTheVault(AtVault.Asking)))

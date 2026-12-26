@@ -8971,6 +8971,7 @@ internal class DownReader {
         subject = inSignedSubject(from.subject(inSignedRowSubject)),
         resource = from.resource(inSignedRowResource)?.let { inSignedResource(it) },
         abilities = list(from.abilitiesLength()) { inSignedAbility(from.abilities(inSignedRowAbilities, it)) },
+        signsIn = from.signsIn(),
         methods = list(from.methodsLength()) { from.methods(it) },
     )
 
@@ -9458,6 +9459,7 @@ internal class DownReader {
 
     fun inSignedUse(from: FlatInSignedUse): UseOfSigned = UseOfSigned(
         wants = inSignedWants(from.wants(inSignedUseWants)),
+        signsIn = from.signsIn(),
         asks = inSignedAsker(from.asks(inSignedUseAsks)),
         workers = from.workers(),
         vault = inSignedVault(from.vault(inSignedUseVault)),

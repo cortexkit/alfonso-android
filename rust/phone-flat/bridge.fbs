@@ -10091,6 +10091,7 @@ table InSignedRow {
   subject: InSignedSubject (required);
   resource: InSignedResource;
   abilities: [InSignedAbility];
+  signs_in: bool;
   methods: [string];
 }
 
@@ -10475,6 +10476,7 @@ table InSignedRequest {
 
 table InSignedUse {
   wants: InSignedWants (required);
+  signs_in: bool;
   asks: InSignedAsker (required);
   workers: bool;
   vault: InSignedVault (required);

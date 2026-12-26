@@ -9369,6 +9369,7 @@ pub(crate) fn in_signed_row<'a>(
         subject: its_subject,
         resource: its_resource,
         abilities: its_abilities,
+        signs_in: its_signs_in,
         methods: its_methods,
     } = from;
     let args = flat::InSignedRowArgs {
@@ -9385,6 +9386,7 @@ pub(crate) fn in_signed_row<'a>(
                 in_signed_ability(to, it)
             }))
         },
+        signs_in: *its_signs_in,
         methods: if its_methods.is_empty() {
             None
         } else {
@@ -11023,6 +11025,7 @@ pub(crate) fn in_signed_use<'a>(
 ) -> WIPOffset<flat::InSignedUse<'a>> {
     let phone_signed::Use {
         wants: its_wants,
+        signs_in: its_signs_in,
         asks: its_asks,
         workers: its_workers,
         vault: its_vault,
@@ -11032,6 +11035,7 @@ pub(crate) fn in_signed_use<'a>(
     } = from;
     let args = flat::InSignedUseArgs {
         wants: Some(in_signed_wants(to, its_wants)),
+        signs_in: *its_signs_in,
         asks: Some(in_signed_asker(to, its_asks)),
         workers: *its_workers,
         vault: Some(in_signed_vault(to, its_vault)),

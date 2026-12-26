@@ -137905,7 +137905,8 @@ impl<'a> InSignedRow<'a> {
   pub const VT_SUBJECT: flatbuffers::VOffsetT = 6;
   pub const VT_RESOURCE: flatbuffers::VOffsetT = 8;
   pub const VT_ABILITIES: flatbuffers::VOffsetT = 10;
-  pub const VT_METHODS: flatbuffers::VOffsetT = 12;
+  pub const VT_SIGNS_IN: flatbuffers::VOffsetT = 12;
+  pub const VT_METHODS: flatbuffers::VOffsetT = 14;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -137922,6 +137923,7 @@ impl<'a> InSignedRow<'a> {
     if let Some(x) = args.resource { builder.add_resource(x); }
     if let Some(x) = args.subject { builder.add_subject(x); }
     if let Some(x) = args.holder { builder.add_holder(x); }
+    builder.add_signs_in(args.signs_in);
     builder.finish()
   }
 
@@ -137955,6 +137957,13 @@ impl<'a> InSignedRow<'a> {
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSignedAbility>>>>(InSignedRow::VT_ABILITIES, None)}
   }
   #[inline]
+  pub fn signs_in(&self) -> bool {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(InSignedRow::VT_SIGNS_IN, Some(false)).unwrap()}
+  }
+  #[inline]
   pub fn methods(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>> {
     // Safety:
     // Created from valid Table for this object
@@ -137974,6 +137983,7 @@ impl flatbuffers::Verifiable for InSignedRow<'_> {
      .visit_field::<flatbuffers::ForwardsUOffset<InSignedSubject>>("subject", Self::VT_SUBJECT, true)?
      .visit_field::<flatbuffers::ForwardsUOffset<InSignedResource>>("resource", Self::VT_RESOURCE, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InSignedAbility>>>>("abilities", Self::VT_ABILITIES, false)?
+     .visit_field::<bool>("signs_in", Self::VT_SIGNS_IN, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<&'_ str>>>>("methods", Self::VT_METHODS, false)?
      .finish();
     Ok(())
@@ -137984,6 +137994,7 @@ pub struct InSignedRowArgs<'a> {
     pub subject: Option<flatbuffers::WIPOffset<InSignedSubject<'a>>>,
     pub resource: Option<flatbuffers::WIPOffset<InSignedResource<'a>>>,
     pub abilities: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSignedAbility<'a>>>>>,
+    pub signs_in: bool,
     pub methods: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>>,
 }
 impl<'a> Default for InSignedRowArgs<'a> {
@@ -137994,6 +138005,7 @@ impl<'a> Default for InSignedRowArgs<'a> {
       subject: None, // required field
       resource: None,
       abilities: None,
+      signs_in: false,
       methods: None,
     }
   }
@@ -138019,6 +138031,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InSignedRowBuilder<'a, 'b, A> {
   #[inline]
   pub fn add_abilities(&mut self, abilities: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InSignedAbility<'b >>>>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InSignedRow::VT_ABILITIES, abilities);
+  }
+  #[inline]
+  pub fn add_signs_in(&mut self, signs_in: bool) {
+    self.fbb_.push_slot::<bool>(InSignedRow::VT_SIGNS_IN, signs_in, false);
   }
   #[inline]
   pub fn add_methods(&mut self, methods: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<&'b  str>>>) {
@@ -138048,6 +138064,7 @@ impl core::fmt::Debug for InSignedRow<'_> {
       ds.field("subject", &self.subject());
       ds.field("resource", &self.resource());
       ds.field("abilities", &self.abilities());
+      ds.field("signs_in", &self.signs_in());
       ds.field("methods", &self.methods());
       ds.finish()
   }
@@ -145995,12 +146012,13 @@ impl<'a> flatbuffers::Follow<'a> for InSignedUse<'a> {
 
 impl<'a> InSignedUse<'a> {
   pub const VT_WANTS: flatbuffers::VOffsetT = 4;
-  pub const VT_ASKS: flatbuffers::VOffsetT = 6;
-  pub const VT_WORKERS: flatbuffers::VOffsetT = 8;
-  pub const VT_VAULT: flatbuffers::VOffsetT = 10;
-  pub const VT_ASKED_FROM: flatbuffers::VOffsetT = 12;
-  pub const VT_LENGTHS: flatbuffers::VOffsetT = 14;
-  pub const VT_ENDS_AT_MS: flatbuffers::VOffsetT = 16;
+  pub const VT_SIGNS_IN: flatbuffers::VOffsetT = 6;
+  pub const VT_ASKS: flatbuffers::VOffsetT = 8;
+  pub const VT_WORKERS: flatbuffers::VOffsetT = 10;
+  pub const VT_VAULT: flatbuffers::VOffsetT = 12;
+  pub const VT_ASKED_FROM: flatbuffers::VOffsetT = 14;
+  pub const VT_LENGTHS: flatbuffers::VOffsetT = 16;
+  pub const VT_ENDS_AT_MS: flatbuffers::VOffsetT = 18;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -146019,6 +146037,7 @@ impl<'a> InSignedUse<'a> {
     if let Some(x) = args.asks { builder.add_asks(x); }
     if let Some(x) = args.wants { builder.add_wants(x); }
     builder.add_workers(args.workers);
+    builder.add_signs_in(args.signs_in);
     builder.finish()
   }
 
@@ -146029,6 +146048,13 @@ impl<'a> InSignedUse<'a> {
     // Created from valid Table for this object
     // which contains a valid value in this slot
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSignedWants>>(InSignedUse::VT_WANTS, None).unwrap()}
+  }
+  #[inline]
+  pub fn signs_in(&self) -> bool {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(InSignedUse::VT_SIGNS_IN, Some(false)).unwrap()}
   }
   #[inline]
   pub fn asks(&self) -> InSignedAsker<'a> {
@@ -146082,6 +146108,7 @@ impl flatbuffers::Verifiable for InSignedUse<'_> {
     use self::flatbuffers::Verifiable;
     v.visit_table(pos)?
      .visit_field::<flatbuffers::ForwardsUOffset<InSignedWants>>("wants", Self::VT_WANTS, true)?
+     .visit_field::<bool>("signs_in", Self::VT_SIGNS_IN, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InSignedAsker>>("asks", Self::VT_ASKS, true)?
      .visit_field::<bool>("workers", Self::VT_WORKERS, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InSignedVault>>("vault", Self::VT_VAULT, true)?
@@ -146094,6 +146121,7 @@ impl flatbuffers::Verifiable for InSignedUse<'_> {
 }
 pub struct InSignedUseArgs<'a> {
     pub wants: Option<flatbuffers::WIPOffset<InSignedWants<'a>>>,
+    pub signs_in: bool,
     pub asks: Option<flatbuffers::WIPOffset<InSignedAsker<'a>>>,
     pub workers: bool,
     pub vault: Option<flatbuffers::WIPOffset<InSignedVault<'a>>>,
@@ -146106,6 +146134,7 @@ impl<'a> Default for InSignedUseArgs<'a> {
   fn default() -> Self {
     InSignedUseArgs {
       wants: None, // required field
+      signs_in: false,
       asks: None, // required field
       workers: false,
       vault: None, // required field
@@ -146124,6 +146153,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InSignedUseBuilder<'a, 'b, A> {
   #[inline]
   pub fn add_wants(&mut self, wants: flatbuffers::WIPOffset<InSignedWants<'b >>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSignedWants>>(InSignedUse::VT_WANTS, wants);
+  }
+  #[inline]
+  pub fn add_signs_in(&mut self, signs_in: bool) {
+    self.fbb_.push_slot::<bool>(InSignedUse::VT_SIGNS_IN, signs_in, false);
   }
   #[inline]
   pub fn add_asks(&mut self, asks: flatbuffers::WIPOffset<InSignedAsker<'b >>) {
@@ -146171,6 +146204,7 @@ impl core::fmt::Debug for InSignedUse<'_> {
   fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
     let mut ds = f.debug_struct("InSignedUse");
       ds.field("wants", &self.wants());
+      ds.field("signs_in", &self.signs_in());
       ds.field("asks", &self.asks());
       ds.field("workers", &self.workers());
       ds.field("vault", &self.vault());

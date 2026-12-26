@@ -10325,6 +10325,7 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         FlatInSignedRow.addSubject(to, subject)
         FlatInSignedRow.addResource(to, resource)
         FlatInSignedRow.addAbilities(to, abilities)
+        FlatInSignedRow.addSignsIn(to, from.signsIn)
         FlatInSignedRow.addMethods(to, methods)
         return FlatInSignedRow.endInSignedRow(to)
     }
@@ -11387,6 +11388,7 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         val lengths = places(from.lengths) { inSignedLasts(it) }
         FlatInSignedUse.startInSignedUse(to)
         FlatInSignedUse.addWants(to, wants)
+        FlatInSignedUse.addSignsIn(to, from.signsIn)
         FlatInSignedUse.addAsks(to, asks)
         FlatInSignedUse.addWorkers(to, from.workers)
         FlatInSignedUse.addVault(to, vault)

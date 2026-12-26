@@ -152,8 +152,8 @@ jni = "=0.22.5"
 libc = "0.2"
 # The rules that the three apps share have a repository of their own. All crates from there name one commit: with two, one type would
 # be two. scripts/rules-from-disk.sh tries a change before it's there.
-phone-signed = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "9c0f17388fd89fb48ca2ffe006c40a8f032f3182" }
-phone-signed-fakes = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "9c0f17388fd89fb48ca2ffe006c40a8f032f3182" }
+phone-signed = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "5b5aee0241b1f89e0c0f5f390e10bf6b207d434f" }
+phone-signed-fakes = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "5b5aee0241b1f89e0c0f5f390e10bf6b207d434f" }
 # Reads code in 80 languages. It's no crate on crates.io. The commit is the one that the diagrams are drawn with, too
 # (diagram/rust/Cargo.toml), so that nobody has to look after two.
 rune-highlights = { git = "https://github.com/cortexkit/rune.git", rev = "dd427b5145a846a42d254faba550c169150fe6b4" }

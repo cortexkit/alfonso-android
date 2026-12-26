@@ -15360,6 +15360,7 @@ pub(crate) fn make_in_signed_row(random: &mut Random) -> phone_signed::Row {
         subject: make_in_signed_subject(random),
         resource: random.maybe(|random| make_in_signed_resource(random)),
         abilities: random.some(|random| make_in_signed_ability(random)),
+        signs_in: random.yes(),
         methods: random.some(|random| random.text()),
     }
 }
@@ -15370,6 +15371,7 @@ pub(crate) fn text_in_signed_row(out: &mut String, from: &phone_signed::Row) {
         subject: its_subject,
         resource: its_resource,
         abilities: its_abilities,
+        signs_in: its_signs_in,
         methods: its_methods,
     } = from;
     out.push_str("Row(");
@@ -15388,6 +15390,8 @@ pub(crate) fn text_in_signed_row(out: &mut String, from: &phone_signed::Row) {
     crate::examples::list(out, its_abilities.iter(), |out, it| {
         text_in_signed_ability(out, it);
     });
+    out.push_str(", signsIn=");
+    let _ = write!(out, "{}", its_signs_in);
     out.push_str(", methods=");
     crate::examples::list(out, its_methods.iter(), |out, it| {
         out.push_str(it);
@@ -17839,6 +17843,7 @@ pub(crate) fn text_in_signed_request(out: &mut String, from: &phone_signed::Requ
 pub(crate) fn make_in_signed_use(random: &mut Random) -> phone_signed::Use {
     phone_signed::Use {
         wants: make_in_signed_wants(random),
+        signs_in: random.yes(),
         asks: make_in_signed_asker(random),
         workers: random.yes(),
         vault: make_in_signed_vault(random),
@@ -17851,6 +17856,7 @@ pub(crate) fn make_in_signed_use(random: &mut Random) -> phone_signed::Use {
 pub(crate) fn text_in_signed_use(out: &mut String, from: &phone_signed::Use) {
     let phone_signed::Use {
         wants: its_wants,
+        signs_in: its_signs_in,
         asks: its_asks,
         workers: its_workers,
         vault: its_vault,
@@ -17861,6 +17867,8 @@ pub(crate) fn text_in_signed_use(out: &mut String, from: &phone_signed::Use) {
     out.push_str("Use(");
     out.push_str("wants=");
     text_in_signed_wants(out, its_wants);
+    out.push_str(", signsIn=");
+    let _ = write!(out, "{}", its_signs_in);
     out.push_str(", asks=");
     text_in_signed_asker(out, its_asks);
     out.push_str(", workers=");

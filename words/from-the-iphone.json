@@ -1358,6 +1358,8 @@
   {"key": "secret_never_seen", "file": "Alfonso/Elicitations/SecretUseCard.swift", "iphone": "The Fonso never sees the secret. The computer adds it to the Fonso's requests.", "same": true},
   {"key": "secrets_never_seen", "file": null, "iphone": null, "same": false, "why": "from our approved picture 24"},
   {"key": "login_never_seen", "file": null, "iphone": null, "same": false, "why": "as in Alfonso for computers: a login is typed into a page and never added to a request"},
+  {"key": "login_pressed", "file": null, "iphone": null, "same": false, "why": "a yes to this card covers the button of the page, too"},
+  {"key": "login_presses", "file": null, "iphone": null, "same": false, "why": "a card with several logins of which only some are for signing in"},
   {"key": "neither_never_seen", "file": null, "iphone": null, "same": false, "why": "as in Alfonso for computers"},
   {"key": "secret_sent_only", "file": "Alfonso/Elicitations/Grant/GrantReview.swift", "iphone": "Sent only to", "same": true},
   {"key": "secret_signs_in", "file": "Alfonso/Secrets/SecretPresentation.swift", "iphone": "Signs in at", "same": true},

@@ -214,8 +214,8 @@ private fun asks(name: String) = Asker(named(name), AskingPart.Itself, "reserved
 private fun key(host: String, path: String = "", port: Long? = null) =
     Destination.Key(listOf(Rule(host, port, path, host + (port?.let { ":$it" } ?: "") + path)), "authorization_bearer")
 
-private fun wantsSecret(id: String, name: String, to: Destination) =
-    Request(id, Use(Wants.Secret(name, "1", to), asks("Juniper"), workers = false, Vault(VAULT, "studio"), null, listOf(Lasts.Once), STEADY), null)
+private fun wantsSecret(id: String, name: String, to: Destination, signsIn: Boolean = false) =
+    Request(id, Use(Wants.Secret(name, "1", to), signsIn, asks("Juniper"), workers = false, Vault(VAULT, "studio"), null, listOf(Lasts.Once), STEADY), null)
 
 private fun length(id: String, lasts: Lasts, far: Boolean = false) = Choice(id, lasts, null, Reach.ThisComputer, far, null)
 private val lengths = listOf(length("once", Lasts.Once), length("hour", Lasts.HourFromNow), length("day", Lasts.Day), length("permanent", Lasts.UntilRevoked, far = true))
@@ -226,23 +226,32 @@ private fun signed(facts: Facts, things: List<Switch> = emptyList(), lengths: Li
 private val signedNo = listOf(offer("decline", "", allows = false))
 
 internal fun secret(): Page {
-    val request = Request("r1", Use(Wants.Secret("Printer’s website", "1", key("api.printer.example")), asks("Tally"), workers = false, Vault(VAULT, "home-pc"), null, listOf(Lasts.Once), STEADY), null)
+    val request = Request("r1", Use(Wants.Secret("Printer’s website", "1", key("api.printer.example")), signsIn = false, asks("Tally"), workers = false, Vault(VAULT, "home-pc"), null, listOf(Lasts.Once), STEADY), null)
     return page(fonso("Tally"), "home-pc", what(Kind.SecretUse), signedNo, signed = signed(Facts.SecretUse(SecretUse(listOf(request))), listOf(Switch("r1", true, null, null)), lengths, "once", Yes(lengths[0], listOf("r1"), false)))
 }
 
 /** @param on how many of the two are switched on. */
-internal fun secrets(on: Int = 2, length: String = "once", isArmed: Boolean = false): Page {
-    val requests = listOf(wantsSecret("r1", "printer-site", key("api.printer.example")), wantsSecret("r2", "tide-table", key("tides.example", "/v2", 8443)))
+internal fun secrets(on: Int = 2, length: String = "once", isArmed: Boolean = false) =
+    several(wantsSecret("r1", "printer-site", key("api.printer.example")), wantsSecret("r2", "tide-table", key("tides.example", "/v2", 8443)), on = on, length = length, isArmed = isArmed)
+
+/** Two logins. A yes presses the button of the page for one of them only. */
+internal val logins
+    get() = several(
+        wantsSecret("r1", "harbour", Destination.Login(listOf("https://harbour.example")), signsIn = true),
+        wantsSecret("r2", "print-shop", Destination.Login(listOf("https://print.example", "https://login.print.example"))),
+    )
+
+private fun several(vararg requests: Request, on: Int = requests.size, length: String = "once", isArmed: Boolean = false): Page {
     val yes = Yes(lengths.first { it.id == length }, requests.take(on).map { it.id!! }, isArmed)
     return page(
         fonso("Juniper"), "studio", what(Kind.SecretUse), signedNo,
-        signed = signed(Facts.SecretUse(SecretUse(requests)), requests.mapIndexed { at, one -> Switch(one.id, at < on, null, null) }, lengths, length, yes),
+        signed = signed(Facts.SecretUse(SecretUse(requests.asList())), requests.mapIndexed { at, one -> Switch(one.id, at < on, null, null) }, lengths, length, yes),
     )
 }
 
 internal fun sudo(state: State = State.Open(null)): Page {
     val wants = Wants.Sudo("login", "1", "root", "apt-get install ghostscript", "/home/mila/print", "The printer’s driver needs it to read PDF files.", "", Undoable.Yes)
-    val request = Request("r1", Use(wants, asks("Tally"), workers = false, Vault(VAULT, "home-pc"), null, listOf(Lasts.Once), STEADY), null)
+    val request = Request("r1", Use(wants, signsIn = false, asks("Tally"), workers = false, Vault(VAULT, "home-pc"), null, listOf(Lasts.Once), STEADY), null)
     val isOpen = state is State.Open
     return page(
         fonso("Tally"), "home-pc", what(Kind.SecretUse), if (isOpen) signedNo else emptyList(), state,
@@ -252,7 +261,7 @@ internal fun sudo(state: State = State.Open(null)): Page {
 
 internal fun ssh(): Page {
     val wants = Wants.Ssh("k1", "1", "SHA256:q1w2e3r4t5y6u7i8o9p0a1s2d3f4g5h6j7k8l9z0x1c", "mila", "print.harbour.example", 2222, "git push origin main", "/home/mila/print")
-    val requests = listOf(Request("r1", Use(wants, asks("Tally"), workers = true, Vault(VAULT, "home-pc"), "fed-computer:${"3".repeat(32)}", listOf(Lasts.Once), STEADY), null))
+    val requests = listOf(Request("r1", Use(wants, signsIn = false, asks("Tally"), workers = true, Vault(VAULT, "home-pc"), "fed-computer:${"3".repeat(32)}", listOf(Lasts.Once), STEADY), null))
     return page(fonso("Tally"), "home-pc", what(Kind.SecretUse), signedNo, signed = signed(Facts.SecretUse(SecretUse(requests)), listOf(Switch("r1", true, null, null)), lengths.take(2), "once", Yes(lengths[0], listOf("r1"), false)))
 }
 
@@ -260,7 +269,7 @@ internal fun ssh(): Page {
 
 private val toRepository = Row(
     Holder.Fonso(named("Juniper"), null), Subject(SubjectKind.Connection, Named("conn_1", "GitHub of Mila", "guard", false), null), Resource(ResourceKind.Repository, "harbour/handout", "harbour/handout"),
-    listOf(Ability(Effect.Read, "Read files and issues", "read", "d1", true), Ability(Effect.Change, "Open and change pull requests", "pulls", "d2", false)), emptyList(),
+    listOf(Ability(Effect.Read, "Read files and issues", "read", "d1", true), Ability(Effect.Change, "Open and change pull requests", "pulls", "d2", false)), signsIn = false, emptyList(),
 )
 
 private fun permission(vararg rows: Row, replaces: List<String> = emptyList()) =
@@ -277,7 +286,7 @@ internal val grant = page(
 internal val flow: Page
     get() {
         val automation = Automation("tide-report", "install-A", 7, "ab".repeat(32), null)
-        val byFlow = Row(Holder.Automation(automation), Subject(SubjectKind.Connection, Named("conn_2", "Mail of Mila", "guard", false), null), null, listOf(Ability(Effect.Send, "Send email", "send", "d3", false)), emptyList())
+        val byFlow = Row(Holder.Automation(automation), Subject(SubjectKind.Connection, Named("conn_2", "Mail of Mila", "guard", false), null), null, listOf(Ability(Effect.Send, "Send email", "send", "d3", false)), signsIn = false, emptyList())
         val request = InstallRequest("r1", InstallWants.Secret("tide-table", "1"), key("tides.example", "/v2"), listOf("GET", "HEAD"), Lasts.WhileInstalled, STEADY)
         val choice = Choice("allow", null, null, Reach.EachPart, false, null)
         val says = SaysItself(
