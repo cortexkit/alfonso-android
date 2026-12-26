@@ -12,6 +12,7 @@ import io.cortexkit.alfonso.bridge.LeavingStep
 import io.cortexkit.alfonso.bridge.LinkIn
 import io.cortexkit.alfonso.bridge.OpenDocument
 import io.cortexkit.alfonso.bridge.OpenNotes
+import io.cortexkit.alfonso.bridge.OpenTranscript
 import io.cortexkit.alfonso.bridge.QuestionId
 import io.cortexkit.alfonso.bridge.RoomId
 import io.cortexkit.alfonso.bridge.Stage
@@ -362,7 +363,7 @@ class NavigatorTest {
             }
         }
         // Each of them is read again as it was written. The page of a persona is never written, see the next test, and the search in a chat and a step of the work end with the process.
-        val notKept = setOf(Destination.Persona::class, Destination.SearchInChat::class, Destination.FoundInChat::class, Destination.Step::class)
+        val notKept = setOf(Destination.Persona::class, Destination.SearchInChat::class, Destination.FoundInChat::class, Destination.Step::class, Destination.WorkTranscript::class)
         assertEquals("a page that no walk has opened", Destination::class.sealedSubclasses.toSet() - notKept, kinds)
     }
 
@@ -374,6 +375,31 @@ class NavigatorTest {
         val next = Navigator {}
         next.goesOn(navigator.note(5), 6, endedItself = false)
         assertEquals(listOf(Destination.Computers), next.where.value.above)
+    }
+
+    @Test
+    fun `a program sheet closes before the sheet below it and survives a new process`() {
+        val computer = ComputerKey("studio")
+        navigator.open(Sheet.Creature)
+        navigator.openProgram(ProgramPlace(computer, io.cortexkit.alfonso.bridge.programs.Program.OpenCode))
+        val next = Navigator {}
+        next.goesOn(navigator.note(5), 6, endedItself = false)
+        assertEquals(navigator.where.value, next.where.value)
+        assertTrue(next.back())
+        assertEquals(Where(sheet = Sheet.Creature), next.where.value)
+        assertTrue(next.back())
+        assertEquals(Where(), next.where.value)
+    }
+
+    @Test
+    fun `a work transcript is never written into the note of the process`() {
+        val work = OpenTranscript(ComputerKey("studio"), "opencode2", "ses_1", "Harbour map for Mila", FonsoId("f"))
+        navigator.open(Destination.WorkTranscript(work))
+        val note = navigator.note(5)
+        assertTrue(!note.contains("Harbour map for Mila"))
+        val next = Navigator {}
+        next.goesOn(note, 6, endedItself = false)
+        assertEquals(Where(), next.where.value)
     }
 
     private fun linked(from: LinkIn, source: Source, line: Long?, name: String?) = Destination.Document(OpenDocument.Linked(from, Opens.Document(source, line, null, name)))

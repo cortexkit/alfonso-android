@@ -66,7 +66,7 @@ class Navigator(private val choose: (FonsoId) -> Unit) {
         val place = now.above.indexOfFirst { it.name == page.name }
         val above = (if (place >= 0) now.above.take(place) else now.above) + page
         val isFromBell = now.sheet == Sheet.Bell && place < 0
-        goes(now.copy(above = above, sheet = null, underBell = if (isFromBell) now.above.size else now.underBell?.takeIf { it < above.size }))
+        goes(now.copy(above = above, sheet = null, program = null, underBell = if (isFromBell) now.above.size else now.underBell?.takeIf { it < above.size }))
     }
 
     /**
@@ -77,11 +77,19 @@ class Navigator(private val choose: (FonsoId) -> Unit) {
         val now = where.value
         if (now.above.isEmpty()) return open(page)
         val below = now.above.dropLast(1)
-        goes(now.copy(above = below.takeWhile { it.name != page.name } + page))
+        goes(now.copy(above = below.takeWhile { it.name != page.name } + page, program = null))
     }
 
     /** Opens a sheet. There is never more than one. */
-    fun open(sheet: Sheet) = goes(where.value.copy(sheet = sheet, notices = null))
+    fun open(sheet: Sheet) = goes(where.value.copy(sheet = sheet, notices = null, program = null))
+
+    /** Opens the sheet about a program over whatever is there now, also over the panel of a creature. */
+    fun openProgram(program: ProgramPlace) = goes(where.value.copy(program = program))
+
+    /** Closes the sheet about a program, leaving the form or panel below it as it was. */
+    fun closeProgram() {
+        if (where.value.program != null) goes(where.value.copy(program = null))
+    }
 
     /** Does nothing when none is open, so a sheet that was dragged away can say it as well. */
     fun closeSheet() {
