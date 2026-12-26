@@ -78,7 +78,7 @@ internal fun page(who: Who?, computer: String, what: What?, options: List<Offer>
 private fun sampleParagraph(text: String) = Paragraph(listOf(Part.Words(text)))
 
 private fun commandParts(command: String, folder: String, shell: String) =
-    CommandParts(listOf(sampleParagraph(command)), sampleParagraph(folder), sampleParagraph(shell))
+    CommandParts(command.split('\n').map(::sampleParagraph), sampleParagraph(folder), sampleParagraph(shell))
 
 internal fun typed(state: io.cortexkit.alfonso.bridge.approval.FieldState, cleared: Boolean = false): Page {
     val field = io.cortexkit.alfonso.bridge.approval.Field(Version(2), words("Passphrase for key garden"), words("Code Tools"), 16, state, cleared)
@@ -140,21 +140,21 @@ internal fun longCommand(end: String = "rm -r /home/mira/garden") = (1..40).join
 
 internal fun commandOf(text: String) = page(
     fonso("Tally"), "home-pc",
-    what(title = "Run this command?", command = Command(CardText(text), CardText("/home/mira/garden"), CardText("/bin/zsh"), "standard", keepsRunning = false, CardText(""), note = null)),
+    what(title = "Run this command?", command = Command(CardText(text), CardText("/home/mira/garden"), CardText("/bin/zsh"), commandParts(text, "/home/mira/garden", "/bin/zsh"), "standard", keepsRunning = false, CardText(""), note = null)),
     listOf(offer("once", "Run it once"), offer("no", "Don’t run it", allows = false)),
 )
 
 // ---- 84, 85: a command outside the sandbox ----
 
 internal fun escape(isTicked: Boolean = false, isArmed: Boolean = false, are: ProgramsAre = ProgramsAre.Offered): Page {
-    val always = offer("always", "Always allow these programs for this project", check = true).copy(isDangerous = true, takesTwoTaps = true, isArmed = isArmed)
+    val always = offer("always_programs", "Always allow these programs for this project", check = true).copy(isDangerous = true, takesTwoTaps = true, isArmed = isArmed)
     return page(
         fonso("Tally"), "home-pc",
         what(
             Kind.SandboxEscape, "Run outside the sandbox", "Run this command with your full access?",
             command = Command(CardText("make report"), CardText("/Users/mila/garden"), CardText("/bin/zsh"), commandParts("make report", "/Users/mila/garden", "/bin/zsh"), "standard", keepsRunning = false, CardText("The report needs a font that only your own folder has."), note = null),
         ),
-        listOfNotNull(offer("once", "Run once", check = true), always.takeIf { are == ProgramsAre.Offered }, offer("no", "Don’t run", allows = false)),
+        listOfNotNull(offer("run_once", "Run once", check = true), always.takeIf { are == ProgramsAre.Offered }, offer("no", "Don’t run", allows = false)),
     ).copy(
         programs = Programs(
             CardText("/Users/mila/garden"), sampleParagraph("/Users/mila/garden"),
