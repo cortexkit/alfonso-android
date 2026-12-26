@@ -167,28 +167,6 @@ pub(crate) const LONGEST_REST: Millis = 5 * MINUTE;
 /// **Rule.** An owed thing that is older than this isn't sent any more.
 pub(crate) const OWED_LIFE: Millis = 7 * DAY;
 
-/// **Rule.** For so long after the moment that the envelope of a yes names, its vault surely takes it, and surely remembers
-/// what it has said to it. The vault itself counts 120 seconds by its own clock. The rest is for a clock that isn't quite
-/// right, and for the time that a call takes.
-pub(crate) const WINDOW: Millis = 100 * SECOND;
-
-/// **Rule.** What a vault does at the end of a request may already have happened so long before that end, because the phone's
-/// idea of its clock isn't quite right.
-pub(crate) const CLOCKS_DIFFER: Millis = 20 * SECOND;
-
-/// **Rule.** A yes gets so long for one send to its vault.
-pub(crate) const VAULT_SEND: Millis = 20 * SECOND;
-
-/// **Rule.** The longest pause before the same bytes go to a vault once more, or to a card whose vault has granted them. The
-/// first is [`FIRST_PAUSE`], and it doubles each time.
-pub(crate) const LONGEST_VAULT_PAUSE: Millis = 15 * SECOND;
-
-/// **Rule.** The pause when the [`WINDOW`] is over. The answer isn't going to be another one soon.
-pub(crate) const PAUSE_AFTER_THE_WINDOW: Millis = 30 * SECOND;
-
-/// **Guard.** A yes doesn't wait longer for the phone to register at a vault.
-pub(crate) const REGISTERING: Millis = 30 * SECOND;
-
 /// **Rule.** One send of a hire gets so long. Mostly it takes seconds, but the computer may wait up to 65 seconds for one of its
 /// services, then 30 for another and 75 for the first chat.
 pub(crate) const HIRE_SEND: Millis = 120 * SECOND;
@@ -207,9 +185,6 @@ pub(crate) const STORING: Millis = MINUTE;
 
 /// **Guard.** The lines of a last start are known after this time, or a yes doesn't wait for them any longer.
 pub(crate) const FINDING: Millis = 30 * SECOND;
-
-/// **Rule.** So long after the end of a request, its card still hears that the vault has granted it. The clocks may differ.
-pub(crate) const CARD_LIFE: Millis = 60 * MINUTE;
 
 /// **Guard.** A change of this crate counts as lost when its end isn't reported so long after its time was over. The
 /// library reports it at the end of its time, and later only while an answer is still arriving, for example over a weak network.

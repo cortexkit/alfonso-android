@@ -153,7 +153,10 @@ pub use sender_keys::{
     acknowledged_keys, is_key_id, is_seal_key, read_sender_key_ack, read_sender_keys,
 };
 pub use served::read_served_time;
-pub use service_answers::{ApprovalState, Json, VaultCode, paths};
+pub use service_answers::{
+    ACCESS_APPROVE, ApprovalState, Json, RefusalClass, RequestResult, SECRET_APPROVE, VaultCode,
+    VaultRefusal, VaultReply, paths, read_access_approval, read_secret_approval, vault_sentence,
+};
 pub use shown::{ListChanges, ReadMark};
 pub use tap_key::{TAP_KEY_REGISTER, TAP_KEY_STATUS, TapKeyReason, TapKeyRefusal, tap_key};
 pub use uploads::{
@@ -164,9 +167,7 @@ pub use uploads::{
     read_refused_upload, upload_piece,
 };
 pub use vault::{
-    ACCESS_APPROVE, PHONE_KEYS_REGISTER, PhoneKeysStatus, RefusalClass, RequestResult,
-    SECRET_APPROVE, VaultRefusal, VaultReply, phone_keys, read_access_approval,
-    read_phone_keys_registered, read_secret_approval, vault_sentence, vault_sync_is_off,
+    PHONE_KEYS_REGISTER, PhoneKeysStatus, phone_keys, read_phone_keys_registered, vault_sync_is_off,
 };
 pub use watched_list::{NoticeKind, WatchNotice, WatchedList};
 

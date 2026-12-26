@@ -138,10 +138,10 @@ mod owed;
 mod plan;
 mod questions;
 mod reading;
-mod records;
 mod resets;
 mod revoke;
 mod rooms;
+mod signed;
 mod stop;
 mod table;
 mod taps;
@@ -171,11 +171,14 @@ pub use plan::{ApplyPlan, When};
 pub use questions::{
     AnswerQuestion, Answers, Choice, Clarify, Dismiss, FormAnswer, Keep, KeepForLater, Notes, Photo,
 };
-pub use records::{Records, RecordsLine, RecordsState};
 pub use resets::{MayUse, OpenReset, OpenResets, ResetState, UseSavedReset};
 pub use revoke::Revoke;
 pub use rooms::{AgreeToPost, CreateRoom, EndRoom, Invite, Leave, Member, Remove};
+pub use signed_answers::{
+    Card, NotGranted, Records, RecordsLine, RecordsState, Said, VaultCall, VaultEnd, VaultState,
+    VaultYes,
+};
 pub use stop::Stop;
 pub use table::{Kind, Tap};
-pub use vault::{Card, NotGranted, Said, VaultCall, VaultEnd, VaultLine, VaultState, VaultYes};
+pub use vault::VaultLine;
 pub use words::Words;
