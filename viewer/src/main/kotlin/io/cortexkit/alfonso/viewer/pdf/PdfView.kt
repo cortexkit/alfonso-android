@@ -198,6 +198,8 @@ class PdfView @JvmOverloads constructor(context: Context, attributes: AttributeS
                 return tellUnreadable()
             }
             onPicture?.invoke(DrawnPicture(piece.page, picture.width, picture.height, milliseconds))
+            // Nobody sees the view any more, and Android may have taken back the memory of all pictures since this one was asked for.
+            if (!isShown) return picture.recycle()
             shelf.add(piece, asked!!, picture)
             invalidate()
         }

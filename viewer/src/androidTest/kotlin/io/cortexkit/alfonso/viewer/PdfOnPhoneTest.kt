@@ -126,8 +126,11 @@ class PdfOnPhoneTest {
     @Test
     fun nothingIsLeftWhenAndroidNeedsTheMemory() {
         val view = show()
-        onMain { ViewerPage.page!!.application.onTrimMemory(android.content.ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) }
-        val held = onMain { view.heldPages }
+        // Looked at in the same moment: the next page is still being drawn ahead, and while somebody looks at the view it may come.
+        val held = onMain {
+            ViewerPage.page!!.application.onTrimMemory(android.content.ComponentCallbacks2.TRIM_MEMORY_BACKGROUND)
+            view.heldPages
+        }
         assertTrue("$held", held.isEmpty())
         onMain { view.scrollBy(0, 1) }
         view.settle()

@@ -160,13 +160,13 @@ impl Budgets {
             Event::SignIns(all) => self.names.sign_ins = names::sign_ins(all),
             Event::Providers(all) => self.names.providers = names::by_id(all),
             Event::Cards(all) => self.cards = all.into_iter().collect(),
-            Event::Front(is_front) => self.turns(is_front, now),
+            Event::Front(is_front) => self.turns(is_front),
             Event::Left => {
-                self.turns(false, now);
+                self.turns(false);
                 self.unfolded.clear();
                 self.check = Check::default();
             }
-            Event::Session(computer) => self.meets(&computer, now),
+            Event::Session(computer) => self.meets(&computer),
             Event::Pulled => {
                 for lane in &mut self.lanes {
                     if lane.open.is_none() {
@@ -283,7 +283,7 @@ impl Budgets {
         }
     }
 
-    fn turns(&mut self, is_front: bool, now: Now) {
+    fn turns(&mut self, is_front: bool) {
         if self.is_front == is_front {
             return;
         }
@@ -305,7 +305,7 @@ impl Budgets {
 
     /// The driver ends whatever belongs to the last session. An order for it that is void does no harm, and one that isn't would
     /// keep a place for calls.
-    fn meets(&mut self, computer: &ComputerKey, now: Now) {
+    fn meets(&mut self, computer: &ComputerKey) {
         let lane = (self.lanes.iter_mut()).find(|lane| lane.computer.key == *computer);
         let Some(lane) = lane else {
             return;
