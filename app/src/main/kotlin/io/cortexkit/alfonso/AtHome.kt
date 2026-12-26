@@ -19,6 +19,7 @@ import io.cortexkit.alfonso.bridge.DockCommand
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.HomePage
 import io.cortexkit.alfonso.bridge.Kind
+import io.cortexkit.alfonso.bridge.NeedsKey
 import io.cortexkit.alfonso.bridge.OnFeature
 import io.cortexkit.alfonso.bridge.OnLeaving
 import io.cortexkit.alfonso.bridge.OpenDocument
@@ -32,22 +33,28 @@ import io.cortexkit.alfonso.bridge.features.OnArtifacts
 import io.cortexkit.alfonso.bridge.join.Proof
 import io.cortexkit.alfonso.bridge.words.Target
 import io.cortexkit.alfonso.flows.allFlows
+import io.cortexkit.alfonso.home.AllFonsos
 import io.cortexkit.alfonso.home.Around
 import io.cortexkit.alfonso.home.Artifacts
 import io.cortexkit.alfonso.home.Beside
+import io.cortexkit.alfonso.home.DeskRail
 import io.cortexkit.alfonso.home.FilterSheet
 import io.cortexkit.alfonso.home.HomeScreen
 import io.cortexkit.alfonso.home.InFrame
 import io.cortexkit.alfonso.home.OnHome
 import io.cortexkit.alfonso.home.ToHome
 import io.cortexkit.alfonso.home.Way
+import io.cortexkit.alfonso.home.rememberAllFonsosPlace
 import io.cortexkit.alfonso.home.shown
 import io.cortexkit.alfonso.navigation.Destination
 import io.cortexkit.alfonso.navigation.Navigator
 import io.cortexkit.alfonso.navigation.Pane
 import io.cortexkit.alfonso.navigation.SettingsPage
 import io.cortexkit.alfonso.navigation.Sheet
+import io.cortexkit.alfonso.navigation.Where
 import io.cortexkit.alfonso.pairing.NotConfirmedScreen
+import io.cortexkit.alfonso.ui.LocalWindowLayout
+import io.cortexkit.alfonso.ui.WindowLayout
 import kotlinx.coroutines.delay
 
 /** For so long the first frame says nothing. Then something is slow, and the person wants to know that the app is at it. */
@@ -90,7 +97,13 @@ internal fun AtHome(core: Core, navigator: Navigator, open: OpenPages, facts: Ap
     val isSpare = remember(context) { context.getSystemService(ActivityManager::class.java).isLowRamDevice }
     val details: @Composable (InFrame) -> Unit = remember(core, navigator, open) { { DetailsOf(it, core, navigator, open) } }
     val where by navigator.where.collectAsStateWithLifecycle()
-    val chosen = home?.facts?.chosen ?: nobody
+    val allFonsosPlace = rememberAllFonsosPlace()
+    val desk = LocalWindowLayout.current as? WindowLayout.Desk
+    val homePane = if (desk != null && where.above.isNotEmpty() && pane == Pane.Details) Pane.Chat else pane
+    val shownHome = shownHome(home, if (desk == null) null else open.requestedFonso)
+    val chosen = shownHome?.facts?.chosen ?: nobody
+    val liveBoard = remember(fonso) { fonso?.shown() }
+    val board = remember(liveBoard, chosen, desk != null) { if (desk == null) liveBoard else application.screens.boardFor(chosen, liveBoard) }
     AtFeature(core, open, artifactsOf(chosen), core.pages.artifacts) { artifacts, tells ->
         var isInFront by remember { mutableStateOf(false) }
         val isSeen = isInFront && where.sheet == null && where.above.isEmpty()
@@ -100,7 +113,7 @@ internal fun AtHome(core: Core, navigator: Navigator, open: OpenPages, facts: Ap
         // This page is taken away while another one lies over it.
         DisposableEffect(Unit) { onDispose { last(Input.Artifacts(OnArtifacts.InFront(false))) } }
         HomeScreen(
-            remember(home) { home?.shown() }, remember(fonso) { fonso?.shown() }, remember { Around(ways) },
+            shownHome, board, remember { Around(ways) },
             does = {
                 when (it) {
                     is OnHome.Passes -> open.passes(it.fonso)
@@ -113,19 +126,7 @@ internal fun AtHome(core: Core, navigator: Navigator, open: OpenPages, facts: Ap
             },
             goes = {
                 when (it) {
-                    is ToHome.Menu -> when (it.way) {
-                        Way.Fonsos -> Unit
-                        Way.Catalog -> navigator.open(Destination.Catalog)
-                        Way.Hiring -> navigator.open(Destination.Hiring())
-                        Way.Computers -> navigator.open(Destination.Computers)
-                        Way.SignIns -> navigator.open(Destination.SignIns())
-                        Way.Flows -> navigator.open(Destination.Flows(allFlows))
-                        Way.Settings -> navigator.open(Destination.Settings(SettingsPage.All))
-                        Way.Budgets -> navigator.open(Destination.Budgets)
-                        Way.Quotas -> navigator.open(Destination.Quotas)
-                        Way.Permissions -> navigator.open(Destination.Permissions())
-                        Way.Rooms -> navigator.open(Destination.Rooms)
-                    }
+                    is ToHome.Menu -> navigator.goesHomeWay(it.way)
                     ToHome.Filter -> navigator.open(Sheet.Filter)
                     is ToHome.Question -> navigator.open(Destination.Question(it.question, null))
                     is ToHome.Approval -> navigator.open(Destination.Approval(it.approval.computer, it.approval.id))
@@ -148,12 +149,57 @@ internal fun AtHome(core: Core, navigator: Navigator, open: OpenPages, facts: Ap
                     is ToHome.Beside -> navigator.show(it.pane)
                 }
             },
-            only?.name, remember(isSpare, details) { Beside(isSpare, details) { fonso, menu -> AtChat(fonso, core, navigator, open, menu) } }, pane, onHold = if (hasListOfPages) ({ opened = LIST_OF_PAGES }) else null,
+            only?.name, remember(isSpare, details) { Beside(isSpare, details) { fonso, menu -> AtChat(fonso, core, navigator, open, menu) } }, homePane, onHold = if (hasListOfPages) ({ opened = LIST_OF_PAGES }) else null,
             artifacts = remember(artifacts, chosen) { artifacts?.page?.let { Artifacts(chosen, it) } }, opensArtifacts = { isInFront = it },
+            showsAll = where.isAll,
+            allFonsos = {
+                if (desk != null && shownHome != null) {
+                    val bell by core.pages.bell.collectAsStateWithLifecycle()
+                    AllFonsos(desk, shownHome, bell?.rows.orEmpty(), allFonsosPlace, application.screens::picksAtDesk, { navigator.open(Sheet.Filter) }) { row ->
+                        when (val key = row.key) {
+                            is NeedsKey.Approval -> navigator.open(Destination.Approval(key.approval.computer, key.approval.id))
+                            is NeedsKey.Question -> navigator.open(Destination.Question(key.question, null))
+                            is NeedsKey.Feature -> core.command(Kind.Feature(OnFeature.Waits(key.waits)))
+                        }
+                    }
+                }
+            },
             // A computer in the phone's own network answers without the proxy, and then the page is as new as ever.
             trouble = facts?.accountTrouble?.takeIf { facts.computers.all { one -> one.reach is Reach.Silent || one.reach is Reach.Connecting } },
         )
     }
+}
+
+@Composable
+internal fun AtDeskRail(core: Core, navigator: Navigator, open: OpenPages, home: HomePage?, where: Where) {
+    val application = LocalContext.current.applicationContext as AlfonsoApplication
+    val bell by core.pages.bell.collectAsStateWithLifecycle()
+    val badge = bell?.facts?.let { it.approvals + it.questions + it.account + it.features + it.notices } ?: 0L
+    DeskRail(
+        shownHome(home, open.requestedFonso), remember { Around(ways) }, where.isAll, badge, application.screens::picksAtDesk,
+        navigator::showAll, { navigator.open(Sheet.Bell) }, navigator::goesHomeWay,
+    )
+}
+
+@Composable
+private fun shownHome(home: HomePage?, requested: FonsoId?) = remember(home, requested) {
+    home?.shown()?.let { shown ->
+        if (requested != null && shown.rows.any { it.fonso == requested }) shown.copy(facts = shown.facts.copy(chosen = requested)) else shown
+    }
+}
+
+private fun Navigator.goesHomeWay(way: Way) = when (way) {
+    Way.Fonsos -> showAll()
+    Way.Catalog -> open(Destination.Catalog)
+    Way.Hiring -> open(Destination.Hiring())
+    Way.Computers -> open(Destination.Computers)
+    Way.SignIns -> open(Destination.SignIns())
+    Way.Flows -> open(Destination.Flows(allFlows))
+    Way.Settings -> open(Destination.Settings(SettingsPage.All))
+    Way.Budgets -> open(Destination.Budgets)
+    Way.Quotas -> open(Destination.Quotas)
+    Way.Permissions -> open(Destination.Permissions())
+    Way.Rooms -> open(Destination.Rooms)
 }
 
 /** The sheet with which somebody chooses who stands in the dock. */

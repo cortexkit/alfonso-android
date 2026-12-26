@@ -1,13 +1,20 @@
 package io.cortexkit.alfonso
 
 import androidx.activity.compose.LocalActivity
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.cortexkit.alfonso.bridge.CallNumber
 import io.cortexkit.alfonso.bridge.ChatPage
@@ -50,7 +57,9 @@ import io.cortexkit.alfonso.navigation.Navigator
 import io.cortexkit.alfonso.navigation.Pane
 import io.cortexkit.alfonso.navigation.Sheet
 import io.cortexkit.alfonso.ui.FaceOf
+import io.cortexkit.alfonso.ui.LocalWindowLayout
 import io.cortexkit.alfonso.ui.Said
+import io.cortexkit.alfonso.ui.WindowLayout
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.ui.things.shown
 import io.cortexkit.alfonso.words.R
@@ -102,8 +111,8 @@ private fun chatWith(fonso: FonsoId, core: Core, navigator: Navigator): OneChat 
                 is OnChatPage.Chat -> now()?.let { seen ->
                     core.command(Kind.OnPage(seen.number, PageInput.Chat(what.what)))
                 }
-                is OnChatPage.Message -> {
-                    val isTwice = isGivenTwice(now()?.rows.orEmpty(), what.id, what.what)
+                is OnChatPage.Message -> now()?.let { seen ->
+                    val isTwice = isGivenTwice(seen.rows, what.id, what.what)
                     fun gives(isAgain: Boolean) {
                         core.command(Kind.OnMessage(what.id, what.what)) { end ->
                             if (end == End.Done && isTwice && !isAgain) gives(isAgain = true)
@@ -212,11 +221,26 @@ internal fun AtChat(fonso: FonsoId, core: Core, navigator: Navigator, open: Open
     val written = Written(
         Field.Fonso(fonso), on, To.AFonso(chat.around.name, chat.around.face, chat.around.computer), chat = chat.page?.number, stops = facts?.stops, thinks = facts?.thinks == true,
     )
-    val shown = remember(chat.page) { chat.page?.shown() }
     val onNewest: (Boolean) -> Unit = remember(app, fonso) { { app.screens.readsNewest(fonso, it) } }
     val wake: (@Composable () -> Unit)? = if (facts?.stillAsleep == true) ({ WakeInChat(chat.around, core, navigator, open) }) else null
-    WithBarOf(fonso, written, core, navigator, open, note = wake) { covered ->
-        ChatScreen(shown, chat.around, chat.offered, chat.remark, covered, app.screens.chats.pictures, chat.does, chat.goes, onNewest = onNewest, start = menu)
+    val isDesk = LocalWindowLayout.current is WindowLayout.Desk
+    val shown = remember(app, fonso, chat.page, isDesk) { app.screens.chats.shown(fonso, chat.page, keepsPrevious = isDesk) }
+    val details = if (isDesk) ({ navigator.showDetails(fonso) }) else null
+    val reading = remember(app, fonso) { app.screens.chats.reading(fonso) }
+    val touches = if (!isDesk) Modifier else Modifier.pointerInput(app, fonso) {
+        awaitPointerEventScope {
+            while (true) {
+                val type = awaitPointerEvent(PointerEventPass.Initial).type
+                if (type == PointerEventType.Press || type == PointerEventType.Scroll) app.screens.chatTouch(fonso)
+            }
+        }
+    }
+    if (isDesk) DisposableEffect(app, fonso) { onDispose { app.screens.chatFocus(fonso, false) } }
+    Box(Modifier.fillMaxSize().then(touches)) {
+        WithBarOf(fonso, written, core, navigator, open, note = wake) { covered ->
+            ChatScreen(shown, chat.around, chat.offered, chat.remark, covered, app.screens.chats.pictures, chat.does, chat.goes,
+                onNewest = onNewest, onDetails = details, retainedPlace = reading, isLive = chat.page != null, start = menu)
+        }
     }
 }
 

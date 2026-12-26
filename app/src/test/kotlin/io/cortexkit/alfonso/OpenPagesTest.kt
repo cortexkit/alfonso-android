@@ -100,6 +100,52 @@ class OpenPagesTest {
     private fun begins() = assertEquals(listOf(View.Fonso(juniper)), goes())
 
     @Test
+    fun `desk layout is sent before pages and presence alone opens nothing`() {
+        val desk = atDesk()
+        val chat = Where(pane = Pane.Chat)
+        desk.followsWindow(chat, juniper, null)
+        assertEquals(listOf(Kind.ForgetLost, this.chat(Needs.OfChat(juniper))), sent.corePages())
+        sent.clear()
+
+        desk.followsWindow(chat, juniper, DeskLayout(false))
+        desk.followsWindow(chat, juniper, DeskLayout(false))
+        desk.followsWindow(chat, juniper, DeskLayout(true))
+        assertEquals(listOf(Kind.KeysAgain, Kind.Dock(DockCommand.Touched(true))), sent.corePages())
+    }
+
+    @Test
+    fun `the bell filter and details cover the desk chat without reopening it`() {
+        val desk = atDesk()
+        val at = DeskLayout(false)
+        val chat = Where()
+        desk.followsWindow(chat, juniper, at)
+        assertEquals(listOf(Kind.KeysAgain, this.chat(Needs.OfChat(juniper))), sent.corePages())
+        sent.clear()
+
+        desk.followsWindow(chat.copy(sheet = Sheet.Bell), juniper, at)
+        desk.followsWindow(chat.copy(sheet = Sheet.Filter), juniper, at)
+        desk.followsWindow(chat.copy(pane = Pane.Details), juniper, at)
+        desk.followsWindow(chat, juniper, at)
+        assertEquals(listOf(View.Bell, View.Filter, View.Details(juniper), View.Chat).map(Kind::Show), sent.corePages())
+
+        sent.clear()
+        desk.followsWindow(chat.copy(isAll = true), juniper, at)
+        desk.followsWindow(chat, moss, at)
+        assertEquals(listOf(Kind.Show(View.Home), this.chat(Needs.OfChat(moss))), sent.corePages())
+    }
+
+    private fun List<Kind>.corePages() = filterNot { it is Kind.Feature }
+
+    // Distinct commands stand in for the layout messages so the test can check their order among page commands.
+    private fun atDesk() = OpenPages({ sent += it; ++number }, ::chat, ::needsAtHome, ::needsHere, tellsLayout = {
+        when (it?.atChat) {
+            null -> Kind.ForgetLost
+            false -> Kind.KeysAgain
+            true -> Kind.Dock(DockCommand.Touched(true))
+        }
+    })
+
+    @Test
     fun `the notes are opened over their document, both once, and again when the person comes back`() {
         val file = Document.File(juniper, "/walk.md")
         val document = Destination.Document(OpenDocument.Noted(file), OpenNotes.On(file))

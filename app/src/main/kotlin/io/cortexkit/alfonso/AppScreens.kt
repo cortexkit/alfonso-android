@@ -3,8 +3,8 @@ package io.cortexkit.alfonso
 import android.Manifest
 import android.app.Activity
 import android.os.Build
-import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
@@ -31,6 +31,7 @@ import io.cortexkit.alfonso.bridge.Older
 import io.cortexkit.alfonso.bridge.Reach
 import io.cortexkit.alfonso.bridge.Stage
 import io.cortexkit.alfonso.bridge.devices.Key
+import io.cortexkit.alfonso.bridge.join.Proof
 import io.cortexkit.alfonso.bridge.join.Secret
 import io.cortexkit.alfonso.exchange.GivingOut
 import io.cortexkit.alfonso.navigation.Destination
@@ -49,8 +50,8 @@ import io.cortexkit.alfonso.pairing.ThisPhone
 import io.cortexkit.alfonso.pairing.ToJoining
 import io.cortexkit.alfonso.pairing.WithRestart
 import io.cortexkit.alfonso.pairing.WithTooOld
-import io.cortexkit.alfonso.ui.PageStack
 import io.cortexkit.alfonso.ui.LocalWindowLayout
+import io.cortexkit.alfonso.ui.PageStack
 import io.cortexkit.alfonso.ui.Said
 import io.cortexkit.alfonso.ui.UnderSheets
 import io.cortexkit.alfonso.ui.WindowLayout
@@ -214,10 +215,11 @@ private fun Ordinary(core: Core, navigator: Navigator, open: OpenPages, facts: A
     val stack = remember(where.above, hiring) { listOf<OnStack>(OnStack.Home) + where.above.filter { it.isStackPage(hiring) && it !is Destination.Removal && it !is Destination.Step }.map(OnStack::Above) }
     val last = where.above.lastOrNull()
     val isHiringSheet = hiring != null && hiring == last
-    val desk = (LocalWindowLayout.current as? WindowLayout.Desk)?.takeUnless { last?.coversDesk == true || facts?.stage == Stage.SignedOut }
+    val unconfirmed = facts?.computers?.singleOrNull()?.proof is Proof.NotAccepted && home?.rows?.isNotEmpty() != true
+    val desk = (LocalWindowLayout.current as? WindowLayout.Desk)?.takeUnless { last?.coversDesk == true || facts?.stage == Stage.SignedOut || unconfirmed }
     UnderSheets(isCovered = where.sheet != null || isHiringSheet || last is Destination.Removal || last is Destination.Step) {
         BackHandler(enabled = desk != null && where.above.isEmpty() && !where.isAll) { navigator.back() }
-        DeskFrame(desk, rail = {}) {
+        DeskFrame(desk, rail = { AtDeskRail(core, navigator, open, home, where) }) {
             PageStack(stack, OnStack::name, { navigator.back() }) { page ->
                 when (page) {
                     OnStack.Home -> AtHome(core, navigator, open, facts, home, where.pane)

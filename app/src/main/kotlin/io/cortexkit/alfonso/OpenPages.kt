@@ -73,6 +73,11 @@ internal fun interface Sends {
     fun send(kind: Kind): Long
 }
 
+/** What the core needs to know about simultaneous panes, not about window dimensions. */
+internal data class DeskLayout(val atChat: Boolean)
+
+private fun layoutCommand(@Suppress("UNUSED_PARAMETER") desk: DeskLayout?): Kind? = null
+
 /**
  * Tells the core which pages are open, and which one lies on top. **It's the only one that opens, closes and shows pages of the core,** except for
  * what lies over everything and opens by itself, such as "Verify it's you".
@@ -91,7 +96,26 @@ internal class OpenPages(
     private val core: Sends, private val chat: (Needs.OfChat) -> Kind, private val atHome: (Pane, FonsoId?, Sheet?) -> List<Needs>,
     private val above: (Destination) -> List<Needs>,
     private val inBell: (AtNotices?) -> List<Needs> = { emptyList() },
+    private val tellsLayout: (DeskLayout?) -> Kind? = ::layoutCommand,
 ) {
+    private var desk: DeskLayout? = null
+    private var hasToldLayout = false
+    private var coreKnowsLayout = false
+
+    /** Layout precedes the pages whose visibility depends on it. */
+    fun followsWindow(where: Where, fonso: FonsoId?, layout: DeskLayout?) {
+        val before = desk
+        if (!hasToldLayout || desk != layout) {
+            hasToldLayout = true
+            desk = layout
+            val command = tellsLayout(layout)
+            coreKnowsLayout = command != null
+            command?.let(core::send)
+        }
+        if (coreKnowsLayout && before != null && desk == null && (shown as? Needs.OfCore)?.coversDeskChat == true) chatEnds()
+        if (before != layout && last == (where to fonso)) brings(where, asked ?: fonso) else follows(where, fonso)
+    }
+
     /** @property isAgain it was opened with a form of [goesOnWith]. */
     private class One(val about: Any, val opening: Long, val isAgain: Boolean) {
         /** What [keptWith] keeps. */
@@ -140,7 +164,9 @@ internal class OpenPages(
      * Whom the phone has asked for last, as long as the core hasn't chosen them yet. **Showing somebody's page also chooses them,** so a page that is
      * shown for whom the core has named last would take back what the person has just wanted.
      */
-    private var asked: FonsoId? = null
+    private var asked: FonsoId? by mutableStateOf(null)
+
+    val requestedFonso get() = asked
 
     /** All whom the phone has asked for since then. When the core names one of them who isn't [asked], that's an old word. */
     private val askedBefore = HashSet<FonsoId>()
@@ -177,7 +203,7 @@ internal class OpenPages(
         if (now !is Needs.OfCore) covered = null
         when (now) {
             is Needs.OfCore -> {
-                if (!now.coversChat) chatEnds()
+                if (!now.coversChat && !(coreKnowsLayout && desk != null && now.coversDeskChat)) chatEnds()
                 core.send(now.again?.takeIf { now == covered } ?: now.command)
                 now.over?.let(core::send)
                 val details = (now.command as? Kind.Show)?.view as? View.Details
@@ -209,6 +235,13 @@ internal class OpenPages(
         openChat = null
         openSearch = null
     }
+
+    private val Needs.OfCore.coversDeskChat: Boolean
+        get() = when (val view = (command as? Kind.Show)?.view) {
+            View.Bell, View.Filter -> true
+            is View.Details -> view.fonso == openChat
+            else -> false
+        }
 
     /**
      * What the person had filled in when Android ended the app, see [Form]: the feature is opened with this in the place of what [needs] says, once.
@@ -301,8 +334,13 @@ internal class OpenPages(
 
     private fun brings(where: Where, fonso: FonsoId?) {
         // The home page lies below all others.
-        val wake = wakeSetup?.takeIf { it.first == fonso && where.pane == Pane.Chat && where.sheet == null && where.above.isEmpty() }?.second
-        val pages = listOf(atHome(where.pane, fonso, where.sheet) + listOfNotNull(wake)) + where.above.map(above)
+        val isDesk = desk != null
+        val isAll = isDesk && where.isAll
+        val pane = if (isDesk && where.pane == Pane.Board) Pane.Chat else where.pane
+        val wake = wakeSetup?.takeIf { !isAll && it.first == fonso && pane == Pane.Chat && where.sheet == null && where.above.isEmpty() }?.second
+        val home = atHome(pane, fonso.takeUnless { isAll }, where.sheet)
+        val board = if (isDesk && !isAll && fonso != null) atHome(Pane.Board, fonso, null).filterIsInstance<Needs.OfFeature>() else emptyList()
+        val pages = listOf(home + board + listOfNotNull(wake)) + where.above.map(above)
         val wanted = LinkedHashMap<Class<out Open>, Needs.OfFeature>()
         val ofBell = if (where.hasBell) inBell(where.notices) else emptyList()
         for (page in pages + listOf(ofBell)) for (one in page) if (one is Needs.OfFeature) wanted[one.open.javaClass] = one
@@ -328,6 +366,13 @@ internal class OpenPages(
         }
         // The core keeps its own page below one that needs only a feature, or nothing.
         val now = if (sheet != null) Needs.OfCore(Kind.Show(sheet)) else pages.asReversed().firstNotNullOfOrNull { page -> page.firstOrNull { it !is Needs.OfFeature } }
+        val needsChatBelow = coreKnowsLayout && isDesk && !isAll && fonso != null && openChat != fonso && where.above.isEmpty() &&
+            (sheet != null || pane == Pane.Details)
+        if (needsChatBelow && !isLent && fonso != null) {
+            // A sheet may already be open when the window becomes wide. Set up the chat before showing the sheet again.
+            shown = Needs.OfChat(fonso)
+            shows()
+        }
         if (now != null && now != shown) {
             shown = now
             if (!isLent) shows()
