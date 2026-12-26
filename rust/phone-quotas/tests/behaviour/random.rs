@@ -10,7 +10,7 @@ use crate::world::World;
 fn anything(world: &mut World) {
     let paired = world.paired();
     let place = paired[world.random.below(paired.len())];
-    match world.random.below(44) {
+    match world.random.below(46) {
         0..11 => _ = world.holds_a_button(false),
         11..17 => world.open_or_close(),
         17..21 => world.is_read_anew(place),
@@ -31,6 +31,7 @@ fn anything(world: &mut World) {
         40 if world.random.once_in(3) => world.forgets(place),
         41 if world.random.once_in(3) => a_day_goes_by(world),
         42 | 43 => they_ask_again_later(world),
+        44 | 45 => world.is_locked_or_opened(place),
         _ => {}
     }
     world.notes_the_outcomes();

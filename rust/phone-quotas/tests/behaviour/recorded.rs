@@ -6,7 +6,7 @@ use std::path::PathBuf;
 
 use phone_quotas::{
     AccountKey, Age, Button, Charge, Event, HoldEnd, LimitName, OpenResets, Order, PageState,
-    Person, ProviderRefusal, ResetKind, ResetOutcome, ResetUse, Shows, Tone,
+    Person, ProviderRefusal, ResetKind, ResetOutcome, ResetUse, Shows, Tone, WhyNoReading,
 };
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -26,7 +26,7 @@ fn json_of(file: &str) -> Value {
 }
 
 /// The files that these tests read. One that is added or missing fails [`they_are_the_recorded_ones`].
-const READ: [&str; 20] = [
+const READ: [&str; 21] = [
     "quota-phone-v3.1/error-invalid_request.json",
     "quota-phone-v3.1/error-provider_refused.json",
     "quota-phone-v3.1/error-recently_reset.json",
@@ -43,6 +43,7 @@ const READ: [&str; 20] = [
     "quota-wire-v4/use-saved-reset-request.json",
     "quota-wire-v5/usage-get-unknown-charge.json",
     "quota-wire-v5/usage-get-unmetered.json",
+    "quota-wire-v6/usage-get-two-keys.json",
     "saved-reset-v1/usage-get-by-hand.json",
     "saved-reset-v1/usage-get-each-its-own.json",
     "saved-reset-v1/usage-get-without-member.json",
@@ -61,7 +62,7 @@ fn they_are_the_recorded_ones() {
             listed.insert(file.to_owned());
         }
     }
-    let read: BTreeSet<String> = READ[..19].iter().map(|file| (*file).to_owned()).collect();
+    let read: BTreeSet<String> = READ[..20].iter().map(|file| (*file).to_owned()).collect();
     assert_eq!(listed, read, "each has a test here");
     let mut there = BTreeSet::new();
     for entry in fs::read_dir(folder()).expect("a folder").flatten() {
@@ -187,6 +188,33 @@ fn a_word_for_the_price_that_is_not_known_costs_money() {
     let phone = Phone::that_has_read(&[json_of("quota-wire-v5/usage-get-unknown-charge.json")]);
     assert_eq!(phone.rows()[0].unmetered[0].charge, Charge::PayAsYouGo);
     assert_eq!(phone.page().tiles[0].shows, Shows::PayAsYouGo);
+}
+
+#[test]
+fn two_keys_that_nobody_can_tell_apart_are_one_row_with_the_computers_words() {
+    let two_keys = json_of("quota-wire-v6/usage-get-two-keys.json");
+    // Until then the computer had one key there, and read it.
+    let mut before = two_keys.clone();
+    before["result"][0] = account("openrouter", "harbour", 12.0, 0);
+    let mut phone = Phone::that_has_read(&[before]);
+    phone.event(Event::Refresh);
+    phone.answers(phone.read(), &two_keys);
+
+    let page = phone.page();
+    let card = (page.cards.iter())
+        .find(|card| &*card.provider == "openrouter")
+        .expect("it stays on the page");
+    let [says, stays] = &card.accounts[..] else {
+        panic!(
+            "the words, and the account from before: {:?}",
+            card.accounts
+        );
+    };
+    let words = two_keys["result"][0]["error"].as_str().expect("a text");
+    assert_eq!(says.age, Age::NoReading(WhyNoReading::Says(words.into())));
+    assert_eq!((&says.limits[..], says.point), (&[][..], None));
+    assert_eq!(stays.limits[0].used_percent, 12.0);
+    assert_eq!(page.cards.len(), 2, "and the other provider");
 }
 
 #[test]

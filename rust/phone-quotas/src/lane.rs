@@ -12,6 +12,7 @@ use crate::events::{Computer, Order, ReadId, WatchId};
 use crate::join::keys;
 use crate::limits::{GOOD_WATCH, NOTICE_GAP, READING, REPORT, SHORT_DROP, WITHOUT_WATCH};
 use crate::read::{Entry, Reading};
+use crate::rows::AccountKey;
 
 /// What a lane needs while one event is handled.
 #[derive(Debug)]
@@ -90,6 +91,16 @@ impl Lane {
             .is_some_and(|since| since.saturating_add(SHORT_DROP) <= now)
     }
 
+    /// Its last answer says nothing about this account, and doesn't say that it's gone.
+    pub fn has_kept(&self, account: &AccountKey) -> bool {
+        (self.reading.as_ref()).is_some_and(|reading| reading.kept.contains(account))
+    }
+
+    /// It has answered, and doesn't know its accounts yet.
+    pub fn knows_nothing_yet(&self) -> bool {
+        (self.reading.as_ref()).is_some_and(|reading| reading.complete.is_empty())
+    }
+
     /// Whether anything has become of the wish to read it.
     pub fn was_tried(&self, now: Millis) -> bool {
         self.reading.is_some() || self.has_failed || self.offers_nothing() || self.is_away(now)
@@ -140,6 +151,10 @@ impl Lane {
     }
 
     /// A reading has ended. Returns whether there are other numbers now.
+    ///
+    /// An account that was there before and isn't in the new answer has only gone if the computer says that it knows all accounts of its
+    /// provider. Otherwise it stays, marked as an old one: after a restart, or while the vault is locked, a computer tells nothing about
+    /// its accounts for a while, and they would all vanish from the page and come back.
     pub fn has_read(&mut self, reading: Option<Reading>) -> bool {
         self.open = None;
         self.has_failed = reading.is_none();
@@ -147,6 +162,7 @@ impl Lane {
             return false;
         };
         self.keeps_newer_numbers(&mut reading);
+        self.keeps_what_may_be_there(&mut reading);
         let is_other = self.reading.as_ref() != Some(&reading);
         self.reading = Some(reading);
         is_other
@@ -174,6 +190,29 @@ impl Lane {
             if let Some(held) = known.get(key).filter(is_newer) {
                 *entry = Arc::clone(held);
             }
+        }
+    }
+
+    fn keeps_what_may_be_there(&self, reading: &mut Reading) {
+        let Some(before) = &self.reading else {
+            return;
+        };
+        let is_told = |entry: &Entry| {
+            reading.complete.contains(&*entry.provider)
+                || (reading.entries.iter())
+                    .any(|new| new.provider == entry.provider && new.account == entry.account)
+        };
+        let before = keys(&self.computer.key, &before.entries)
+            .into_iter()
+            .zip(&before.entries);
+        // Without a name there's nothing to go by: what the computer says about that provider now takes its place.
+        let stay: Vec<_> = before
+            .filter(|(_, entry)| entry.account.is_some() && !entry.is_hidden() && !is_told(entry))
+            .map(|(key, entry)| (key, Arc::clone(entry)))
+            .collect();
+        for (key, entry) in stay {
+            reading.kept.insert(key);
+            reading.entries.push(entry);
         }
     }
 

@@ -227,7 +227,8 @@ impl Quotas {
             .any(|it| it.computer == account.from && is_the_same_row(&it.reset, &reset));
         let is_over = (self.outcome_of(account, kind)).is_some_and(|told| !told.allows_another());
         let is_offered = lane.computer.offers.is_some_and(|offers| offers.reset);
-        if available == 0 || is_out_of_date || is_over || !is_offered {
+        let is_kept = lane.has_kept(&account.key);
+        if available == 0 || is_out_of_date || is_over || !is_offered || is_kept {
             return None;
         }
         let number = lane.computer.number;

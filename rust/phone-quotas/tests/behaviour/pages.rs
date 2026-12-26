@@ -230,7 +230,14 @@ fn an_entry_that_names_no_sign_in_says_what_the_computer_has_written_for_people(
 
 #[test]
 fn a_page_without_any_account_says_why() {
-    let nothing = usage(&[json!({"provider": "x", "errorClass": "no_quota_reported"})]);
+    let not_yet = usage(&[json!({"provider": "x", "errorClass": "no_quota_reported"})]);
+    let phone = Phone::that_has_read(std::slice::from_ref(&not_yet));
+    assert_eq!(
+        phone.page().state,
+        PageState::NotRead,
+        "it can't say yet who is signed in there"
+    );
+    let nothing = with(not_yet, json!({"completeProviders": ["x", "claude"]}));
     let phone = Phone::that_has_read(std::slice::from_ref(&nothing));
     assert_eq!(phone.page().state, PageState::Nothing);
 
@@ -419,4 +426,51 @@ fn the_numbers_of_a_computer_that_is_away_say_how_old_they_are() {
         5.0,
         "the last ones stay"
     );
+}
+
+/// After a restart, or while the vault is locked, a computer knows nothing about its accounts, and says so.
+#[test]
+fn an_account_only_goes_when_the_computer_knows_that_it_has_gone() {
+    let of = |complete: &[&str], accounts: &[Value]| {
+        with(usage(accounts), json!({"completeProviders": complete}))
+    };
+    let (one, two) = (
+        account("claude", "one", 40.0, 0),
+        account("claude", "two", 5.0, 0),
+    );
+    let key = json!({"provider": "openrouter", "credentialRef": "key", "fetchedAt": one["fetchedAt"],
+        "usage": {"primary": {"usedPercent": 1, "windowMinutes": 300}}});
+    let all = of(&["claude"], &[one.clone(), two.clone(), key]);
+    let mut phone = Phone::that_has_read(&[all]);
+    let reads = |phone: &mut Phone, answer: Value| {
+        phone.event(Event::Refresh);
+        phone.answers(phone.read(), &answer);
+        let rows = phone.rows().into_iter();
+        rows.map(|row| (row.limits[0].used_percent, row.age))
+            .collect::<Vec<_>>()
+    };
+    let old = Age::Old {
+        read_at: Some(REAL),
+    };
+
+    // It says nothing at all: the accounts stay, as old ones. A key without a name isn't known to be the same one, and goes.
+    let kept = [(40.0, old.clone()), (5.0, old.clone())];
+    assert_eq!(reads(&mut phone, of(&[], &[])), kept);
+    assert_eq!(reads(&mut phone, of(&["codex"], &[])), kept, "still");
+    assert_eq!(phone.page().state, PageState::Ready);
+
+    // One of them is there again.
+    let one_is_back = [(40.0, Age::Fresh), (5.0, old)];
+    assert_eq!(
+        reads(&mut phone, of(&[], std::slice::from_ref(&one))),
+        one_is_back
+    );
+
+    // Somebody has signed out of the other one.
+    assert_eq!(
+        reads(&mut phone, of(&["claude"], &[one])),
+        [(40.0, Age::Fresh)]
+    );
+    assert_eq!(reads(&mut phone, of(&["claude"], &[])), []);
+    assert_eq!(phone.page().state, PageState::Nothing);
 }
