@@ -2,6 +2,7 @@ package io.cortexkit.alfonso.keys
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.foundation.layout.Column
 import io.cortexkit.alfonso.bridge.features.OnSignIns
 import io.cortexkit.alfonso.bridge.features.SignInsAt
 import io.cortexkit.alfonso.bridge.features.SignInsPage
@@ -30,6 +31,7 @@ import io.cortexkit.alfonso.ui.Tone
 import io.cortexkit.alfonso.ui.Waiting
 import io.cortexkit.alfonso.ui.clock
 import io.cortexkit.alfonso.ui.own
+import io.cortexkit.alfonso.ui.rememberPage
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.ui.timed
 import io.cortexkit.alfonso.words.PermissionWords
@@ -53,14 +55,16 @@ internal fun signInWords(): SignInWords {
  * @param hasSecrets the secrets are beside them. Without them this list has no tabs, because one tab alone is none.
  */
 @Composable
-fun SignInsScreen(page: SignInsPage?, does: (OnSignIns) -> Unit, goes: (ToKeys) -> Unit, hasSecrets: Boolean = true) {
+fun SignInsScreen(page: SignInsPage?, does: (OnSignIns) -> Unit, goes: (ToKeys) -> Unit, hasSecrets: Boolean = true, programs: SignInPrograms? = null) {
     val list = page?.list
     val words = signInWords()
     val empty = page?.let { words.empty(it.list, it.search) }
     // Nobody has answered yet, and the wheel says so once for all computers.
     val isFirst = empty != null && list != null && list.isReading && list.notes.all { it is Note.NotYetRead }
     val pull = list?.let { Pull(say(R.string.quotas_refresh), it.isReading && !isFirst) { does(OnSignIns.Read) } }
-    Page(say(R.string.sign_ins_title), { goes(ToKeys.Back) }, say(R.string.page_back), pull = pull) {
+    val state = rememberPage()
+    if (programs != null) TellsVisibleSignIns(state, list?.groups.orEmpty(), programs.inSight)
+    Page(say(R.string.sign_ins_title), { goes(ToKeys.Back) }, say(R.string.page_back), pull = pull, state = state) {
         if (hasSecrets) item("lists") { TwoLists(isSecrets = false, goes) }
         if (page == null || list == null) return@Page
         item("search") { SearchField(say(R.string.sign_ins_search), page.search, { does(OnSignIns.Search(it)) }) }
@@ -68,7 +72,12 @@ fun SignInsScreen(page: SignInsPage?, does: (OnSignIns) -> Unit, goes: (ToKeys) 
         if (!isFirst) unknown(list.notes)
         for (group in list.groups) {
             section(say(words.group(group.kind)))
-            rowsCard(group.rows, { keyOf(it.place) }) { SignInRow(it, goes) }
+            rowsCard(group.rows, { keyOf(it.place) }) {
+                Column {
+                    SignInRow(it, goes)
+                    if (programs != null) ProgramsForSignIn(it, programs)
+                }
+            }
         }
         if (empty != null) item("empty") {
             if (isFirst) Waiting(say(empty)) else Empty(say(empty), if (page.search.isBlank()) Sign.Key else Sign.Search)
@@ -144,4 +153,4 @@ private fun signOf(note: Note) = when (note) {
 internal fun ComputerName.paired() = PairedName(name, mark)
 
 /** Android keeps the places of a list as texts and can't keep a type of ours. */
-private fun keyOf(place: Place) = "${place.computer.text} ${place.id} ${place.nth}"
+internal fun keyOf(place: Place) = "${place.computer.text} ${place.id} ${place.nth}"
