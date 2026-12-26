@@ -218,7 +218,10 @@ pub(crate) fn rows(
         .collect();
     rows.sort_by_cached_key(|row| place_in_order(row, order));
     let mut approvals: Vec<NeedsRow> = (merged.approvals.iter())
-        .map(|row| approval(row, asker(row.fonso.as_ref()), computers, real))
+        .map(|row| {
+            let shown = row.fonso.as_ref().filter(|_| row.carry.shows_fonso);
+            approval(row, asker(shown), computers, real)
+        })
         .collect();
     approvals.sort_by_cached_key(|row| place_in_order(row, order));
     rows.append(&mut approvals);

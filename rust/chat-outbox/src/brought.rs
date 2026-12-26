@@ -212,6 +212,7 @@ impl Brought {
             since: now.real,
             is_final: false,
             left,
+            refused_by: None,
             is_wanted_back: false,
         };
         live.step = match self.was {
@@ -270,6 +271,7 @@ impl Brought {
                     // Only what this crate has heard itself is better than what the chat's list says.
                     is_final: false,
                     left: left.filter(|_| can_go),
+                    refused_by: None,
                 })
             }
         };

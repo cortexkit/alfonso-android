@@ -119427,12 +119427,13 @@ impl<'a> InOutboxMessage<'a> {
   pub const VT_FIRST_ID: flatbuffers::VOffsetT = 6;
   pub const VT_TO: flatbuffers::VOffsetT = 8;
   pub const VT_WENT_TO: flatbuffers::VOffsetT = 10;
-  pub const VT_TEXT: flatbuffers::VOffsetT = 12;
-  pub const VT_FILES: flatbuffers::VOffsetT = 14;
-  pub const VT_WRITTEN: flatbuffers::VOffsetT = 16;
-  pub const VT_STATE: flatbuffers::VOffsetT = 18;
-  pub const VT_TAKING_BACK: flatbuffers::VOffsetT = 20;
-  pub const VT_OFFERS: flatbuffers::VOffsetT = 22;
+  pub const VT_REFUSED_BY: flatbuffers::VOffsetT = 12;
+  pub const VT_TEXT: flatbuffers::VOffsetT = 14;
+  pub const VT_FILES: flatbuffers::VOffsetT = 16;
+  pub const VT_WRITTEN: flatbuffers::VOffsetT = 18;
+  pub const VT_STATE: flatbuffers::VOffsetT = 20;
+  pub const VT_TAKING_BACK: flatbuffers::VOffsetT = 22;
+  pub const VT_OFFERS: flatbuffers::VOffsetT = 24;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -119449,6 +119450,7 @@ impl<'a> InOutboxMessage<'a> {
     if let Some(x) = args.state { builder.add_state(x); }
     if let Some(x) = args.files { builder.add_files(x); }
     if let Some(x) = args.text { builder.add_text(x); }
+    if let Some(x) = args.refused_by { builder.add_refused_by(x); }
     if let Some(x) = args.went_to { builder.add_went_to(x); }
     if let Some(x) = args.to { builder.add_to(x); }
     if let Some(x) = args.first_id { builder.add_first_id(x); }
@@ -119485,6 +119487,13 @@ impl<'a> InOutboxMessage<'a> {
     // Created from valid Table for this object
     // which contains a valid value in this slot
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InOutboxAddress>>(InOutboxMessage::VT_WENT_TO, None)}
+  }
+  #[inline]
+  pub fn refused_by(&self) -> Option<InOutboxAddress<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InOutboxAddress>>(InOutboxMessage::VT_REFUSED_BY, None)}
   }
   #[inline]
   pub fn text(&self) -> &'a str {
@@ -119541,6 +119550,7 @@ impl flatbuffers::Verifiable for InOutboxMessage<'_> {
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("first_id", Self::VT_FIRST_ID, true)?
      .visit_field::<flatbuffers::ForwardsUOffset<InOutboxTo>>("to", Self::VT_TO, true)?
      .visit_field::<flatbuffers::ForwardsUOffset<InOutboxAddress>>("went_to", Self::VT_WENT_TO, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InOutboxAddress>>("refused_by", Self::VT_REFUSED_BY, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("text", Self::VT_TEXT, true)?
      .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<&'_ str>>>>("files", Self::VT_FILES, false)?
      .visit_field::<i64>("written", Self::VT_WRITTEN, false)?
@@ -119556,6 +119566,7 @@ pub struct InOutboxMessageArgs<'a> {
     pub first_id: Option<flatbuffers::WIPOffset<&'a str>>,
     pub to: Option<flatbuffers::WIPOffset<InOutboxTo<'a>>>,
     pub went_to: Option<flatbuffers::WIPOffset<InOutboxAddress<'a>>>,
+    pub refused_by: Option<flatbuffers::WIPOffset<InOutboxAddress<'a>>>,
     pub text: Option<flatbuffers::WIPOffset<&'a str>>,
     pub files: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>>,
     pub written: i64,
@@ -119571,6 +119582,7 @@ impl<'a> Default for InOutboxMessageArgs<'a> {
       first_id: None, // required field
       to: None, // required field
       went_to: None,
+      refused_by: None,
       text: None, // required field
       files: None,
       written: 0,
@@ -119601,6 +119613,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InOutboxMessageBuilder<'a, 'b, 
   #[inline]
   pub fn add_went_to(&mut self, went_to: flatbuffers::WIPOffset<InOutboxAddress<'b >>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InOutboxAddress>>(InOutboxMessage::VT_WENT_TO, went_to);
+  }
+  #[inline]
+  pub fn add_refused_by(&mut self, refused_by: flatbuffers::WIPOffset<InOutboxAddress<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InOutboxAddress>>(InOutboxMessage::VT_REFUSED_BY, refused_by);
   }
   #[inline]
   pub fn add_text(&mut self, text: flatbuffers::WIPOffset<&'b  str>) {
@@ -119654,6 +119670,7 @@ impl core::fmt::Debug for InOutboxMessage<'_> {
       ds.field("first_id", &self.first_id());
       ds.field("to", &self.to());
       ds.field("went_to", &self.went_to());
+      ds.field("refused_by", &self.refused_by());
       ds.field("text", &self.text());
       ds.field("files", &self.files());
       ds.field("written", &self.written());
@@ -165857,11 +165874,12 @@ impl<'a> InChatOwn<'a> {
   pub const VT_QUOTE: flatbuffers::VOffsetT = 8;
   pub const VT_FILES: flatbuffers::VOffsetT = 10;
   pub const VT_STATE: flatbuffers::VOffsetT = 12;
-  pub const VT_TAKING_BACK: flatbuffers::VOffsetT = 14;
-  pub const VT_SHOWS_STATE: flatbuffers::VOffsetT = 16;
-  pub const VT_OFFERS: flatbuffers::VOffsetT = 18;
-  pub const VT_OFFERS_MODELS: flatbuffers::VOffsetT = 20;
-  pub const VT_TIME: flatbuffers::VOffsetT = 22;
+  pub const VT_REFUSED_BY: flatbuffers::VOffsetT = 14;
+  pub const VT_TAKING_BACK: flatbuffers::VOffsetT = 16;
+  pub const VT_SHOWS_STATE: flatbuffers::VOffsetT = 18;
+  pub const VT_OFFERS: flatbuffers::VOffsetT = 20;
+  pub const VT_OFFERS_MODELS: flatbuffers::VOffsetT = 22;
+  pub const VT_TIME: flatbuffers::VOffsetT = 24;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -165875,6 +165893,7 @@ impl<'a> InChatOwn<'a> {
     let mut builder = InChatOwnBuilder::new(_fbb);
     if let Some(x) = args.time { builder.add_time(x); }
     if let Some(x) = args.offers { builder.add_offers(x); }
+    if let Some(x) = args.refused_by { builder.add_refused_by(x); }
     if let Some(x) = args.state { builder.add_state(x); }
     if let Some(x) = args.files { builder.add_files(x); }
     if let Some(x) = args.quote { builder.add_quote(x); }
@@ -165921,6 +165940,13 @@ impl<'a> InChatOwn<'a> {
     // Created from valid Table for this object
     // which contains a valid value in this slot
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InOutboxState>>(InChatOwn::VT_STATE, None).unwrap()}
+  }
+  #[inline]
+  pub fn refused_by(&self) -> Option<InOutboxAddress<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InOutboxAddress>>(InChatOwn::VT_REFUSED_BY, None)}
   }
   #[inline]
   pub fn taking_back(&self) -> Option<InOutboxTakingBack> {
@@ -165971,6 +165997,7 @@ impl flatbuffers::Verifiable for InChatOwn<'_> {
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("quote", Self::VT_QUOTE, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InChatFile>>>>("files", Self::VT_FILES, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InOutboxState>>("state", Self::VT_STATE, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InOutboxAddress>>("refused_by", Self::VT_REFUSED_BY, false)?
      .visit_field::<InOutboxTakingBack>("taking_back", Self::VT_TAKING_BACK, false)?
      .visit_field::<bool>("shows_state", Self::VT_SHOWS_STATE, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InOutboxOffers>>("offers", Self::VT_OFFERS, true)?
@@ -165986,6 +166013,7 @@ pub struct InChatOwnArgs<'a> {
     pub quote: Option<flatbuffers::WIPOffset<&'a str>>,
     pub files: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InChatFile<'a>>>>>,
     pub state: Option<flatbuffers::WIPOffset<InOutboxState<'a>>>,
+    pub refused_by: Option<flatbuffers::WIPOffset<InOutboxAddress<'a>>>,
     pub taking_back: Option<InOutboxTakingBack>,
     pub shows_state: bool,
     pub offers: Option<flatbuffers::WIPOffset<InOutboxOffers<'a>>>,
@@ -166001,6 +166029,7 @@ impl<'a> Default for InChatOwnArgs<'a> {
       quote: None,
       files: None,
       state: None, // required field
+      refused_by: None,
       taking_back: None,
       shows_state: false,
       offers: None, // required field
@@ -166034,6 +166063,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InChatOwnBuilder<'a, 'b, A> {
   #[inline]
   pub fn add_state(&mut self, state: flatbuffers::WIPOffset<InOutboxState<'b >>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InOutboxState>>(InChatOwn::VT_STATE, state);
+  }
+  #[inline]
+  pub fn add_refused_by(&mut self, refused_by: flatbuffers::WIPOffset<InOutboxAddress<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InOutboxAddress>>(InChatOwn::VT_REFUSED_BY, refused_by);
   }
   #[inline]
   pub fn add_taking_back(&mut self, taking_back: InOutboxTakingBack) {
@@ -166083,6 +166116,7 @@ impl core::fmt::Debug for InChatOwn<'_> {
       ds.field("quote", &self.quote());
       ds.field("files", &self.files());
       ds.field("state", &self.state());
+      ds.field("refused_by", &self.refused_by());
       ds.field("taking_back", &self.taking_back());
       ds.field("shows_state", &self.shows_state());
       ds.field("offers", &self.offers());

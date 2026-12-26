@@ -223,6 +223,8 @@ pub struct Own {
     pub files: Vec<File>,
     /// How it stands. The computers in it are named by their public keys.
     pub state: State,
+    /// The chat that has refused it, see [`Message::refused_by`](chat_outbox::Message::refused_by). What is missing is missing there.
+    pub refused_by: Option<chat_outbox::Address>,
     /// The person has taken it back while it waited at its computer, and nobody has said yet whether that has worked.
     pub taking_back: Option<TakingBack>,
     /// Whether to say so under it. Of several that wait alike only the last one does.

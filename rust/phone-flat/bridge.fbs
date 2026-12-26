@@ -9244,6 +9244,7 @@ table InOutboxMessage {
   first_id: string (required);
   to: InOutboxTo (required);
   went_to: InOutboxAddress;
+  refused_by: InOutboxAddress;
   text: string (required);
   files: [string];
   written: long;
@@ -11468,6 +11469,7 @@ table InChatOwn {
   quote: string;
   files: [InChatFile];
   state: InOutboxState (required);
+  refused_by: InOutboxAddress;
   taking_back: InOutboxTakingBack = null;
   shows_state: bool;
   offers: InOutboxOffers (required);

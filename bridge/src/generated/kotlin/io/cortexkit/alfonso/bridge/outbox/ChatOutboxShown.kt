@@ -20,6 +20,12 @@ data class Message(
      * on its way, and for one that surely never left.
      */
     val wentTo: Address?,
+    /**
+     * The chat that has refused it, for a message that has [State.Stopped] because of that. What is missing, such as a
+     * program, is missing on this computer, also when the Fonso lives on another one by now. `null` when nobody has
+     * refused it, and for one that was refused before this was kept.
+     */
+    val refusedBy: Address?,
     /** The words. They can always be copied. */
     val text: String,
     /** Its files, in their order. */

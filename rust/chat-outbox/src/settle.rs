@@ -622,11 +622,21 @@ fn view(id: &MessageId, held: &Held, world: &World, turn: &mut Turn) -> Option<M
         Step::Taken(taken) => Some(&taken.door),
         Step::Stopped(stopped) => stopped.left.as_ref(),
     };
+    let refused_by = match &live.step {
+        // What its chat's list says is about the chat that has it.
+        Step::Stopped(stopped) => stopped.refused_by.as_ref().or_else(|| {
+            let is_from_its_chat = stopped.is_final && stopped.why != Why::MayHaveArrived;
+            stopped.left.as_ref().filter(|_| is_from_its_chat)
+        }),
+        Step::Waiting(_) | Step::Taken(_) => None,
+    };
+    let chat = |door: Option<&Door>| match door {
+        Some(Door::Chat(chat)) => Some(chat.clone()),
+        Some(Door::Room(_)) | None => None,
+    };
     Some(Message {
-        went_to: match went_to {
-            Some(Door::Chat(chat)) => Some(chat.clone()),
-            Some(Door::Room(_)) | None => None,
-        },
+        went_to: chat(went_to),
+        refused_by: chat(refused_by),
         id: id.clone(),
         first_id: live.first_id.as_ref().unwrap_or(id).clone(),
         to: live.to.clone(),

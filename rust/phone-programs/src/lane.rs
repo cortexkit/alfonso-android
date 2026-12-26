@@ -4,6 +4,7 @@
 //! answer is surely newer than another one only if its question went out after that one had come.
 
 use std::collections::BTreeMap;
+use std::sync::Arc;
 
 use phone_merge::ComputerKey;
 
@@ -393,9 +394,14 @@ impl Lane {
     }
 
     pub fn is_needed_by<'a>(&'a self, sign_in: &'a str) -> impl Iterator<Item = &'a Program> {
-        let is_needed = |row: &Row| {
+        // `oauth:anthropic` names that sign-in and those of further accounts, such as `oauth:anthropic:work`.
+        let is_named = move |one: &Arc<str>| match sign_in.strip_prefix(&**one) {
+            Some(rest) => !one.is_empty() && (rest.is_empty() || rest.starts_with(':')),
+            None => false,
+        };
+        let is_needed = move |row: &Row| {
             let known = row.known.as_ref();
-            known.is_some_and(|known| known.heard.sign_ins.iter().any(|one| **one == *sign_in))
+            known.is_some_and(|known| known.heard.sign_ins.iter().any(is_named))
         };
         (self.rows.iter())
             .filter(move |(_, row)| is_needed(row))

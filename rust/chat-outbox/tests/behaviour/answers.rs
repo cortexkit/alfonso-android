@@ -69,6 +69,17 @@ fn no_program(harness: &str, is_broken: bool) -> Why {
     }
 }
 
+/// The recorded end of a message that was accepted and then couldn't begin.
+macro_rules! queued {
+    ($name:literal) => {
+        include_str!(concat!(
+            "../../fixtures/chat-list-queued-refusals/",
+            $name,
+            ".json"
+        ))
+    };
+}
+
 fn model_gone(end: ModelEnd, named: Option<(&str, &str)>) -> Why {
     let (provider, model) = named.unzip();
     Why::ModelGone {
@@ -94,6 +105,7 @@ fn answers() -> Vec<(&'static str, Then)> {
         refusal(ForNow::Restoring { reason, path }, None)
     };
     vec![
+        ("chat-list-folder-gone-v1/send-folder-gone.json", Stops(no_folder(Some("/tmp/project")), SameId)),
         ("chat-list-restoring-v1/send-failing.json", restoring(NotBack::Failing, None)),
         ("chat-list-restoring-v1/send-needs-folder.json", restoring(NotBack::NeedsFolder, Some("/home/mara/meadow"))),
         ("chat-list-restoring-v1/send-needs-owner.json", Stops(Why::NotRestored { reason: NotBack::NeedsOwner, path: None }, SameId)),
@@ -656,11 +668,16 @@ fn a_folder_or_a_model_that_is_gone_is_said_by_its_own_name() {
         (r#"{"reason":"runner_refused","runnerCode":"invalid_params","cause":"workdir_missing","endedAtMs":5}"#, no_folder(None)),
         (r#"{"reason":"error","runnerCode":"provider_not_signed_in","detail":{"provider":"openai-platform","model":"gpt-6-luna"}}"#, model_gone(NotSignedIn, luna)),
         (r#"{"reason":"error","runnerCode":"model_unknown"}"#, model_gone(Unknown, None)),
+        (queued!("model-unknown"), model_gone(Unknown, None)),
+        (queued!("provider-not-signed-in"), model_gone(NotSignedIn, None)),
+        (queued!("off"), Why::ProgramSwitchedOff { harness: None }),
     ];
     for (entry, why) in entries {
         let mut app = App::at_studio();
         app.has_taken("m1");
         let entry: Value = serde_json::from_str(entry).expect("JSON");
+        // A recorded one is the whole entry, and the others are only what it says.
+        let entry = entry.get("content").unwrap_or(&entry);
         app.shows(&[("m1", Shows::read("refused", entry.as_object().expect("an entry")))]);
         // The computer keeps this end under the message's id.
         assert_eq!(then(&mut app, "m1"), Stops(why, NewId), "{entry}");
@@ -690,25 +707,6 @@ fn a_switched_off_program_is_not_a_broken_copy() {
             harness: Some("claude-code".into()),
             is_broken: true
         }
-    );
-}
-
-#[test]
-fn the_recorded_missing_chat_folder_uses_the_folder_refusal() {
-    let recording: Value = serde_json::from_str(include_str!(
-        "../../fixtures/chat-list-folder-gone-v1/send-folder-gone.json"
-    ))
-    .unwrap();
-    let mut app = App::at_studio();
-    let request = app.sends("m1");
-    app.refuses(
-        &request,
-        recording["code"].as_str().unwrap(),
-        &recording["detail"].to_string(),
-    );
-    assert_eq!(
-        then(&mut app, "m1"),
-        Stops(no_folder(Some("/tmp/project")), SameId)
     );
 }
 
