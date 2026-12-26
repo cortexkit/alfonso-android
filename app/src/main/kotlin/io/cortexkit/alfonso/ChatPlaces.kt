@@ -53,6 +53,10 @@ internal class ChatPlaces(private val core: Core, private val navigator: Navigat
     var wantsCommand: Pair<FonsoId, String>? by mutableStateOf(null)
         private set
 
+    /** Which work's card somebody wants open on the Fonso's details, until the details page is shown and can open it. */
+    var wantsWork: Pair<FonsoId, String>? by mutableStateOf(null)
+        private set
+
     val pictures: ChatPicturesFrom = PicturesOfChats(core, reads, main)
 
     init {
@@ -96,6 +100,16 @@ internal class ChatPlaces(private val core: Core, private val navigator: Navigat
         wantsCommand = null
     }
 
+    /** The Fonso's details are about to be shown, and this work's card is to be open on them. */
+    fun showsWork(fonso: FonsoId, id: String) {
+        wantsWork = fonso to id
+    }
+
+    /** The core has been told to open it. */
+    fun hasShownWork() {
+        wantsWork = null
+    }
+
     /** What the core has to be told to open this chat, for [OpenPages]. */
     fun opens(its: Needs.OfChat): Kind {
         opened = Opened(its.fonso, core.pages.chat.value?.let { it.core to it.number })
@@ -112,6 +126,7 @@ internal class ChatPlaces(private val core: Core, private val navigator: Navigat
         looksFor = null
         wantsModels = null
         wantsCommand = null
+        wantsWork = null
         (pictures as PicturesOfChats).forget()
         LastChat.forget()
     }
