@@ -99,6 +99,7 @@ internal fun PageScope.approval(
         page.programs?.let { programs(it, page, foot, taps) }
         dangerous(page, foot)
     }
+    ApprovalWords.requestName(page)?.let { note(say(it)) }
 }
 
 /** Everything that a yes allows stands above this. */
