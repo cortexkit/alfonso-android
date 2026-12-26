@@ -12,6 +12,7 @@
 # phone-link    decides what is watched, read and connected, without connection, clock, thread or file
 # phone-join    signing in, joining the account and pairing a computer, without connection, clock or files
 # phone-changes taps, owed small things and one queue for each computer, without connection, clock, thread or file
+# signed-answers sends signed approvals and records from storage to their computers, without connection, clock, thread or file
 # phone-views   finished rows for the screens, and only what has changed in them
 # phone-board   the meaning of a Fonso's board: finished rows, without connection, clock, thread or file
 # phone-details the history of a Fonso: its work, closed questions and timeline, joined from pages into finished rows, without
@@ -120,7 +121,7 @@
 # All but phone-jni are ordinary Rust. They build and are tested on any computer, without Android.
 [workspace]
 resolver = "3"
-members = ["chat-outbox", "phone-*", "service-answers"]
+members = ["chat-outbox", "phone-*", "service-answers", "signed-answers"]
 # The chat rules that the three apps share, a copy of one commit. scripts/take-chat-rules.sh says why. The library for recovery files is a
 # copy, too: see its line below.
 exclude = ["vendor"]

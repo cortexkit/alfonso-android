@@ -11,6 +11,7 @@ phone-hiring = { path = "../phone-hiring" }
 phone-wire = { path = "../phone-wire" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["raw_value"] }
+signed-answers = { path = "../signed-answers" }
 
 # In the random world the hires come from the real form.
 [dev-dependencies]

@@ -5,7 +5,7 @@ use serde::Deserialize;
 use serde_json::value::RawValue;
 
 use crate::ends::{Done, End, Refused};
-use crate::events::{Answer, Millis};
+use crate::events::Millis;
 
 /// What an answer to a send means.
 #[derive(Clone, Debug, PartialEq)]
@@ -122,17 +122,4 @@ pub(crate) fn object<'a, T: Deserialize<'a>>(raw: &'a RawValue) -> Option<T> {
         return None;
     }
     serde_json::from_str(raw.get()).ok()
-}
-
-impl Answer {
-    /// The code of a refusal, whichever way the service has put it: in place of an answer, or as `ok: false` in one.
-    pub(crate) fn refusal_in_the_body(raw: &RawValue) -> Option<String> {
-        #[derive(Deserialize)]
-        struct Said {
-            ok: Option<bool>,
-            code: Option<String>,
-        }
-        let said: Said = object(raw)?;
-        (said.ok == Some(false)).then(|| said.code.unwrap_or_default())
-    }
 }

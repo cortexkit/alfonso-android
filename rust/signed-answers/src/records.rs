@@ -16,15 +16,16 @@
 
 use std::fmt;
 
-use phone_wire::services::CINGULATE;
+use crate::CINGULATE;
 use serde::{Deserialize, Serialize};
 use serde_json::value::RawValue;
 
-use crate::events::{Action, Answer, Call, ChangeId, ComputerId, Millis, Outcome, StorageTrouble};
-use crate::lanes::Order;
 use crate::limits::{FIRST_PAUSE, LONGEST_REST, REPORT, STORING, VAULT_SEND, growing};
 use crate::reading::{body, object};
 use crate::turn::Turn;
+use crate::{
+    Action, Answer, Call, ChangeId, ComputerId, Key, Line, Millis, Outcome, StorageTrouble,
+};
 
 const OPERATION: &str = "fleet.record_publish";
 
@@ -167,13 +168,14 @@ const ABOUT_THE_RECORDS: [&str; 2] = [
 ];
 
 impl Records {
-    fn key(&self) -> String {
+    pub(crate) fn key(&self) -> String {
         self.ids.join(" ")
     }
 
     fn says(&self, state: RecordsState, turn: &mut Turn) {
         turn.act(Action::Records {
             computer: self.computer,
+            key: self.key(),
             about: self.about.clone(),
             state,
         });
@@ -228,6 +230,12 @@ fn names_all(raw: &RawValue, ids: &[String]) -> bool {
 }
 
 impl Publishing {
+    pub fn owns(&self, change: ChangeId) -> bool {
+        self.list
+            .iter()
+            .any(|one| matches!(one.stage, Stage::Out(id, _) if id == change))
+    }
+
     /// Takes what the person has signed. It goes out when its line is on the storage.
     pub fn begin(&mut self, records: Records, turn: &mut Turn) {
         let key = records.key();
@@ -246,12 +254,15 @@ impl Publishing {
             until: records.until,
             since: turn.now.real,
         };
-        turn.act(Action::StoreRecords(RecordsLine {
-            computer: records.computer,
-            key,
-            // It has only texts and numbers, so it can always be written.
-            content: serde_json::to_string(&kept).unwrap_or_default(),
-        }));
+        turn.act(Action::Store(
+            Key::Records(records.computer, key.clone()),
+            Line::Records(RecordsLine {
+                computer: records.computer,
+                key,
+                // It has only texts and numbers, so it can always be written.
+                content: serde_json::to_string(&kept).unwrap_or_default(),
+            }),
+        ));
         self.list.push(One {
             until: turn.after(records.until.saturating_sub(turn.now.real)),
             records,
@@ -265,7 +276,7 @@ impl Publishing {
     pub fn found(&mut self, line: RecordsLine, turn: &mut Turn) {
         let Ok(kept) = serde_json::from_str::<Kept>(&line.content) else {
             // Without the bytes nobody can send them. The lists say what has become of them.
-            return turn.act(Action::DeleteRecords(line.computer, line.key));
+            return turn.act(Action::Delete(Key::Records(line.computer, line.key)));
         };
         // Somebody may have set the clock back meanwhile. So what is left is never more than there was at first.
         let now = turn.now.real.max(kept.since);
@@ -323,10 +334,13 @@ impl Publishing {
     }
 
     /// A send has ended. Nothing happens if it wasn't one of these.
-    pub fn ended(&mut self, change: ChangeId, outcome: &Outcome, turn: &mut Turn) {
+    pub fn ended(&mut self, change: ChangeId, outcome: &Outcome, turn: &mut Turn) -> bool {
         let is_it = |one: &&mut One| matches!(one.stage, Stage::Out(number, _) if number == change);
         if let Some(one) = self.list.iter_mut().find(is_it) {
             one.ended(outcome, turn);
+            true
+        } else {
+            false
         }
     }
 
@@ -378,10 +392,10 @@ impl One {
 
     fn over(&mut self, state: RecordsState, turn: &mut Turn) {
         // If the app ends before the line is gone, they go once more, and the computer says the same.
-        turn.act(Action::DeleteRecords(
+        turn.act(Action::Delete(Key::Records(
             self.records.computer,
             self.records.key(),
-        ));
+        )));
         self.records.says(state, turn);
         self.stage = Stage::Over;
     }
@@ -414,13 +428,13 @@ impl One {
 
     /// Gives it to the library, which sends it when there's a free place.
     fn send(&mut self, turn: &mut Turn) {
-        let change = turn.change_number();
+        let Some(change) = turn.change_number() else {
+            return;
+        };
         self.stage = Stage::Out(change, turn.after(VAULT_SEND + REPORT));
         turn.act(Action::Send {
             change,
-            command: None,
             computer: self.records.computer,
-            order: Order::Now,
             call: Call {
                 service: CINGULATE,
                 operation: OPERATION,

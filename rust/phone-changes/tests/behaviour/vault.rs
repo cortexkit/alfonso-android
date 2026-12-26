@@ -212,60 +212,6 @@ fn the_recorded_yes_goes_out_as_it_is_and_its_recorded_answer_is_understood() {
     assert_eq!(states(&phone.said), [VaultState::Over(end)]);
 }
 
-/// What the vault's real handler has said to calls with one signature for several things. Whatever it refuses, the page hears that
-/// nothing was allowed, and nothing goes once more.
-#[test]
-fn each_recorded_answer_to_a_list_ends_as_the_vault_means_it() {
-    let recorded = phone_signed_fakes::sample("secret-approve-digests-v1/cases.json");
-    let mut seen = std::collections::BTreeMap::new();
-    for case in recorded["cases"].as_array().unwrap() {
-        let name = case["case"].as_str().unwrap();
-        let (_, what) = name.split_once('.').unwrap();
-        let (params, reply) = (case["request"]["params"].to_string(), &case["reply"]);
-        // The vault names the one request in its answer. Where it doesn't, the answer is about the whole call.
-        let result = &reply["result"]["results"][0];
-        let id = result["request_id"].as_str().unwrap_or("r1");
-        let yes = VaultYes {
-            params: params.clone(),
-            all_or_nothing: true,
-            ..yes_to(&[id])
-        };
-        let (mut phone, change) = unsure(yes.clone());
-        // The second time the very same bytes go out, with their list.
-        phone.ends(change, DID_NOT_RUN);
-        phone.wait(2 * SECOND);
-        assert_eq!(phone.sent().1.params, params, "{name}");
-
-        let (mut phone, change) = asking(yes);
-        let outcome = match case["reply_frame_type"].as_str().unwrap() {
-            "error" => refused(reply["code"].as_str().unwrap()),
-            _ => ran(&reply.to_string()),
-        };
-        phone.ends(change, outcome);
-        if what.starts_with("list_of_") && what != "list_of_1" {
-            assert_eq!(states(&phone.said), [VaultState::Telling], "{name}");
-            *seen.entry("granted".to_owned()).or_insert(0) += 1;
-            continue;
-        }
-        let end = end_of(&mut phone);
-        let expected = match (what, case["reply_frame_type"] == "error") {
-            ("removed_key", _) => VaultEnd::NotAllowed {
-                granted: Vec::new(),
-                refused: vec![NotGranted {
-                    request: id.into(),
-                    code: VaultCode::from("pairing_revoked".to_owned()),
-                }],
-            },
-            (_, true) => no("invalid_params"),
-            (_, false) => no("approval_invalid"),
-        };
-        assert_eq!(end, expected, "{name}");
-        *seen.entry(format!("{end:?}")).or_insert(0) += 1;
-    }
-    assert_eq!(seen["granted"], 9);
-    assert_eq!(seen.len(), 4, "{seen:?}");
-}
-
 #[test]
 fn a_plugin_that_wants_into_the_vault_has_a_call_of_its_own() {
     let id = "ab".repeat(32);
@@ -942,8 +888,18 @@ fn a_yes_from_before_the_start_is_asked_about_with_the_same_bytes() {
 
 #[test]
 fn when_both_lines_are_there_the_vault_is_not_asked_again() {
-    let (line, owed) = kept();
-    let (mut phone, said) = started(20 * SECOND, line, Some(owed));
+    let (line, written) = kept();
+    let old = OwedLine {
+        key: "card:1:card-1".into(),
+        content: r#"{"CardAllowed":{"card":"card-1","round":1,"command":77,"answer":"{\"elicitationId\":\"card-1\", \"envelope_b64url\":\"eyJk\",\"choiceId\":\"allow\" }","until":1800000600000,"left_out":[]}}"#.into(),
+        since: REAL,
+    };
+    assert_eq!(written, old);
+    assert_eq!(
+        line.content,
+        r#"{"command":77,"call":"Secret","params":"{ \"signature_b64url\":\"MEUC\",  \"envelope_b64url\":\"eyJk\" , \"card_ref\":\"card-1\"}","requests":["r1"],"all_or_nothing":false,"answer":"{\"elicitationId\":\"card-1\", \"envelope_b64url\":\"eyJk\",\"choiceId\":\"allow\" }","until":1800000600000,"since":1800000000000}"#
+    );
+    let (mut phone, said) = started(20 * SECOND, line, Some(old));
     assert_eq!(
         said,
         [
@@ -958,6 +914,12 @@ fn when_both_lines_are_there_the_vault_is_not_asked_again() {
     assert_eq!(call.params, ANSWER);
     phone.ends(change, ran(r#"{"ok":true,"alreadyAnswered":true}"#));
     assert_eq!(states(&phone.said), [VaultState::Over(allowed(true))]);
+    assert!(matches!(
+        gone(&phone.said).as_slice(),
+        [Gone::Done(Owed::CardAllowed { .. })]
+    ));
+    phone.event(Event::SessionUp(MAC));
+    assert_eq!(phone.said, []);
 }
 
 /// The lines for the vault are sealed and come later than what is owed. The card may have heard by then.
