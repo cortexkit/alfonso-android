@@ -2453,6 +2453,7 @@ enum InDeletionStepVariant : ubyte {
   Unsure,
   OnlyAdmin,
   Asked,
+  Finished,
 }
 
 enum InJoinAgainPageVariant : ubyte {
@@ -2477,6 +2478,7 @@ enum InDeletionLineVariant : ubyte {
   TookTooLong,
   SignInAgain,
   NotArrived,
+  CancelledMeanwhile,
   NotAvailable,
   TooManyRequests,
   NotNow,

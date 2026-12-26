@@ -2,13 +2,14 @@
 
 use phone_devices::{
     AppleRevocation, DeletionError, DeletionReadReply, DeletionRequestReply, DeletionRequestStatus,
+    DeletionState,
 };
 use phone_join::{
     Action as SignInAction, AgainEnd, AskId, Event as SignInEvent, Fresh, Millis, Now, Record,
     Secret, SignInAgain, SignInWith, Way,
 };
 
-use crate::events::{Action, CallId, Event, HoldId, Pass};
+use crate::events::{Action, CallId, Event, HoldId, Pass, Target};
 use crate::limits::{AGAIN, CALL, PROOF, SECOND, TOKEN};
 use crate::page::{Apple, For, Line, Page, Step};
 
@@ -36,8 +37,7 @@ enum State {
     Overview,
     SignIn {
         again: Box<SignInAgain>,
-        /// The token of the first request, when this is for Apple.
-        first: Option<Token>,
+        first: Option<ApplePass>,
     },
     Hold {
         hold: HoldId,
@@ -54,10 +54,12 @@ enum State {
         ready: Ready,
         /// The call under way. `None` when the last one has failed, and the person decides.
         call: Option<(CallId, Millis)>,
+        is_left: bool,
     },
     OnlyAdmin,
+    Finished,
     Asked {
-        apple: Apple,
+        apple: AppleStep,
         token: Token,
     },
 }
@@ -69,6 +71,30 @@ struct Token {
     until: Millis,
 }
 
+/// A pending deletion's identity and the sign-in that can still look it up.
+#[derive(Clone, Debug)]
+struct ApplePass {
+    token: Token,
+    id: String,
+}
+
+#[derive(Debug)]
+enum AppleStep {
+    Nothing,
+    Offered(String),
+    Ready,
+}
+
+impl AppleStep {
+    fn shown(&self) -> Apple {
+        match self {
+            Self::Nothing => Apple::Nothing,
+            Self::Offered(_) => Apple::Offered,
+            Self::Ready => Apple::Ready,
+        }
+    }
+}
+
 /// Everything that a request needs. The one place where the proof lies.
 #[derive(Clone, Debug)]
 struct Ready {
@@ -77,7 +103,26 @@ struct Ready {
     /// The proof is good until then.
     until: Millis,
     way: Way,
-    what: For,
+    target: Target,
+}
+
+impl Ready {
+    fn what(&self) -> For {
+        match self.target {
+            Target::New => For::Deletion,
+            Target::Apple(_) => For::Apple,
+        }
+    }
+
+    fn first(&self) -> Option<ApplePass> {
+        match &self.target {
+            Target::New => None,
+            Target::Apple(id) => Some(ApplePass {
+                token: self.token.clone(),
+                id: id.clone(),
+            }),
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -136,7 +181,9 @@ impl Asking {
     /// What the page shows. `None` while it isn't open.
     pub fn page(&self) -> Option<Page> {
         let step = match &self.state {
-            State::Closed | State::Sending { is_left: true, .. } => return None,
+            State::Closed
+            | State::Sending { is_left: true, .. }
+            | State::Looking { is_left: true, .. } => return None,
             State::Overview => Step::Overview,
             State::SignIn { again, first } => Step::SignIn {
                 page: again.page(),
@@ -150,14 +197,17 @@ impl Asking {
                 hold: *hold,
                 way: ready.way,
                 until: ready.until,
-                what: ready.what,
+                what: ready.what(),
             },
-            State::Sending { ready, .. } => Step::Sending { what: ready.what },
+            State::Sending { ready, .. } => Step::Sending { what: ready.what() },
             State::Looking { call, .. } => Step::Unsure {
                 is_checking: call.is_some(),
             },
             State::OnlyAdmin => Step::OnlyAdmin,
-            State::Asked { apple, .. } => Step::Asked { apple: *apple },
+            State::Finished => Step::Finished,
+            State::Asked { apple, .. } => Step::Asked {
+                apple: apple.shown(),
+            },
         };
         Some(Page {
             step,
@@ -187,7 +237,7 @@ impl Asking {
         self.line = line;
     }
 
-    fn signs_in(&mut self, first: Option<Token>, line: Option<Line>) {
+    fn signs_in(&mut self, first: Option<ApplePass>, line: Option<Line>) {
         let again = Box::new(SignInAgain::to_delete_the_account(self.now));
         self.goes_to(State::SignIn { again, first }, line);
     }
@@ -221,13 +271,23 @@ impl Asking {
             }
             Event::Held(hold) => self.was_held(hold),
             Event::LookAgain => {
-                if let State::Looking { call: None, .. } = self.state {
+                if let State::Looking {
+                    call: None,
+                    is_left: false,
+                    ..
+                } = self.state
+                {
                     self.looks();
                 }
             }
             Event::Back => self.goes_back(),
             Event::Leave => match &mut self.state {
                 State::Sending { is_left, .. } => *is_left = true,
+                State::Looking {
+                    ready,
+                    call: Some(_),
+                    is_left,
+                } if ready.what() == For::Apple => *is_left = true,
                 _ => self.goes_to(State::Closed, None),
             },
             Event::Pending(is_pending) => self.hears_that_it_waits(is_pending),
@@ -243,13 +303,16 @@ impl Asking {
 
     fn begins(&mut self, with: SignInWith) {
         if let State::Asked {
-            apple: Apple::Offered,
+            apple: AppleStep::Offered(id),
             token,
         } = &self.state
             && matches!(with, SignInWith::Apple(_))
         {
-            let token = token.clone();
-            self.signs_in(Some(token), None);
+            let first = ApplePass {
+                token: token.clone(),
+                id: id.clone(),
+            };
+            self.signs_in(Some(first), None);
         }
         let is_for_apple = matches!(self.state, State::SignIn { first: Some(_), .. });
         // The proof of any other way wouldn't do for the second step.
@@ -289,7 +352,7 @@ impl Asking {
         }
     }
 
-    fn has_signed_in(&mut self, fresh: Fresh, first: Option<Token>) {
+    fn has_signed_in(&mut self, fresh: Fresh, first: Option<ApplePass>) {
         if fresh.account_id != self.account {
             // Whatever has come out of it is dropped here, and nothing was sent.
             return self.signs_in(first, Some(Line::OtherAccount));
@@ -298,18 +361,17 @@ impl Asking {
             secret: fresh.token,
             until: self.after(TOKEN),
         };
-        let what = if first.is_some() {
-            For::Apple
-        } else {
-            For::Deletion
+        // The account wants the original token together with Apple's proof, for the deletion that offered the step.
+        let (token, target) = match first {
+            Some(first) => (first.token, Target::Apple(first.id)),
+            None => (token, Target::New),
         };
         let ready = Ready {
-            // The account wants the token of the first request together with Apple's proof.
-            token: first.unwrap_or(token),
+            token,
             proof: fresh.proof,
             until: self.after(PROOF),
             way: fresh.way,
-            what,
+            target,
         };
         self.can_be_held(ready, None);
     }
@@ -342,6 +404,7 @@ impl Asking {
             Pass {
                 token: ready.token.secret.clone(),
                 proof: ready.proof.clone(),
+                target: ready.target.clone(),
             },
         ));
         self.state = State::Sending {
@@ -367,35 +430,50 @@ impl Asking {
         if is_left {
             return self.goes_to(State::Closed, None);
         }
-        self.state = State::Looking { ready, call: None };
+        self.looks_after(ready, false);
+    }
+
+    fn looks_after(&mut self, ready: Ready, is_left: bool) {
+        self.state = State::Looking {
+            ready,
+            call: None,
+            is_left,
+        };
         self.looks();
     }
 
     fn proof_is_over(&mut self, ready: &Ready) {
-        let first = (ready.what == For::Apple).then(|| ready.token.clone());
-        self.signs_in(first, Some(Line::TookTooLong));
+        self.signs_in(ready.first(), Some(Line::TookTooLong));
     }
 
     fn goes_back(&mut self) {
-        match &self.state {
+        match &mut self.state {
             State::Closed | State::Sending { .. } => {}
             State::SignIn { again, first } => {
                 if again.has_a_step_back() {
                     self.tells_the_sign_in(SignInEvent::Close);
-                } else if let Some(token) = first.clone() {
-                    self.was_asked_for(Apple::Offered, token);
+                } else if let Some(first) = first.clone() {
+                    self.was_asked_for(AppleStep::Offered(first.id), first.token);
                 } else {
                     self.goes_to(State::Overview, None);
                 }
             }
-            State::Hold { ready, .. } if ready.what == For::Apple => {
-                let token = ready.token.clone();
-                self.was_asked_for(Apple::Offered, token);
+            State::Hold { ready, .. } => match ready.first() {
+                Some(first) => self.was_asked_for(AppleStep::Offered(first.id), first.token),
+                None => self.goes_to(State::Overview, None),
+            },
+            State::Looking {
+                ready,
+                call: Some(_),
+                is_left,
+            } if ready.what() == For::Apple => {
+                *is_left = true;
             }
-            State::Hold { .. } => self.goes_to(State::Overview, None),
-            State::Overview | State::Looking { .. } | State::OnlyAdmin | State::Asked { .. } => {
-                self.goes_to(State::Closed, None)
-            }
+            State::Overview
+            | State::Looking { .. }
+            | State::OnlyAdmin
+            | State::Finished
+            | State::Asked { .. } => self.goes_to(State::Closed, None),
         }
     }
 
@@ -406,7 +484,7 @@ impl Asking {
         }
         let is_for_apple = match &self.state {
             State::SignIn { first, .. } => first.is_some(),
-            State::Hold { ready, .. } | State::Looking { ready, .. } => ready.what == For::Apple,
+            State::Hold { ready, .. } | State::Looking { ready, .. } => ready.what() == For::Apple,
             State::Asked { .. } => true,
             // Its answer says what has become of it.
             State::Sending { .. } => return,
@@ -415,10 +493,12 @@ impl Asking {
         match &self.state {
             State::Looking { ready, .. } if is_pending && !is_for_apple => {
                 let token = ready.token.clone();
-                self.was_asked_for(Apple::Nothing, token);
+                self.was_asked_for(AppleStep::Nothing, token);
             }
+            // The lookup tells whether the old deletion was cancelled or replaced while its Apple step was open.
+            State::Looking { .. } if is_for_apple => {}
             // What is about a deletion that waits ends with it, and what asks for one ends when there is one.
-            State::OnlyAdmin | State::Closed => {}
+            State::OnlyAdmin | State::Closed | State::Finished => {}
             _ if is_pending != is_for_apple => self.goes_to(State::Closed, None),
             _ => {}
         }
@@ -426,7 +506,7 @@ impl Asking {
 
     // ---- What the account says ----
 
-    fn was_asked_for(&mut self, apple: Apple, token: Token) {
+    fn was_asked_for(&mut self, apple: AppleStep, token: Token) {
         self.goes_to(State::Asked { apple, token }, None);
     }
 
@@ -454,26 +534,30 @@ impl Asking {
                 self.actions.push(Action::AccountEnded);
             }
             Ok(reply) => {
-                let apple = apple(reply.apple_revocation);
+                let apple = apple(reply.apple_revocation, &reply.deletion.deletion_id);
                 self.actions.push(Action::Pending(Box::new(reply.deletion)));
                 self.was_asked_for(apple, ready.token);
             }
             Err(DeletionError::Terminal(_)) => self.actions.push(Action::AccountEnded),
             Err(error) => self.was_refused(error, ready, is_second, is_left),
         }
-        if is_left && !matches!(self.state, State::Sending { .. }) {
+        if is_left && !matches!(self.state, State::Sending { .. } | State::Looking { .. }) {
             self.goes_to(State::Closed, None);
         }
     }
 
     fn was_refused(&mut self, error: DeletionError, ready: Ready, is_second: bool, is_left: bool) {
-        let first = (ready.what == For::Apple).then(|| ready.token.clone());
+        let first = ready.first();
         let line = match error {
+            DeletionError::DeletionNotPending if first.is_some() => {
+                return self.looks_after(ready, is_left);
+            }
+            DeletionError::DeletionNotPending => Line::Refused,
             DeletionError::StepUpRequired | DeletionError::Refused { status: 401 } => {
                 // For Apple's step it can also be the first token that is over. Then there's no way on, and none is needed.
-                let first = first.filter(|token| token.until > self.now.steady);
-                if ready.what == For::Apple && first.is_none() {
-                    return self.was_asked_for(Apple::Nothing, ready.token);
+                let first = first.filter(|first| first.token.until > self.now.steady);
+                if ready.what() == For::Apple && first.is_none() {
+                    return self.was_asked_for(AppleStep::Nothing, ready.token);
                 }
                 return self.signs_in(first, Some(Line::SignInAgain));
             }
@@ -507,8 +591,8 @@ impl Asking {
         };
         match first {
             // The deletion waits all the same.
-            Some(token) => {
-                self.was_asked_for(Apple::Offered, token);
+            Some(first) => {
+                self.was_asked_for(AppleStep::Offered(first.id), first.token);
                 self.line = Some(line);
             }
             None => self.goes_to(State::Overview, Some(line)),
@@ -518,7 +602,7 @@ impl Asking {
     fn looks(&mut self) {
         let number = CallId(self.number());
         let until = self.after(CALL);
-        if let State::Looking { ready, call } = &mut self.state {
+        if let State::Looking { ready, call, .. } = &mut self.state {
             self.actions
                 .push(Action::Look(number, ready.token.secret.clone()));
             *call = Some((number, until));
@@ -526,27 +610,51 @@ impl Asking {
     }
 
     fn has_looked(&mut self, number: CallId, end: Result<DeletionReadReply, DeletionError>) {
-        let State::Looking { ready, call } = &mut self.state else {
+        let State::Looking {
+            ready,
+            call,
+            is_left,
+        } = &mut self.state
+        else {
             return;
         };
         if call.is_none_or(|(its, _)| its != number) {
             return;
         }
         *call = None;
+        let is_left = *is_left;
         match end {
             Ok(DeletionReadReply {
                 deletion: Some(view),
+                ..
+            }) if view.state == DeletionState::Erasing => {
+                self.goes_to(State::Closed, None);
+                self.actions.push(Action::AccountEnded);
+            }
+            Ok(DeletionReadReply {
+                deletion: Some(view),
                 apple_revocation,
-            }) if view.cancel_reason.is_none() => {
+            }) if view.state == DeletionState::Pending => {
                 let token = ready.token.clone();
+                let apple = apple(apple_revocation, &view.deletion_id);
                 self.actions.push(Action::Pending(Box::new(view)));
-                self.was_asked_for(apple(apple_revocation), token);
+                if is_left {
+                    self.goes_to(State::Closed, None);
+                } else {
+                    self.was_asked_for(apple, token);
+                }
             }
             // It isn't there, so it can be asked for once more, by another hold.
-            Ok(_) => {
+            Ok(reply) => {
                 let ready = ready.clone();
-                if ready.what == For::Apple {
-                    self.goes_to(State::Closed, None);
+                if let Target::Apple(id) = ready.target {
+                    self.actions
+                        .push(Action::NoLongerPending(id, reply.deletion.map(Box::new)));
+                    if is_left {
+                        self.goes_to(State::Closed, None);
+                    } else {
+                        self.goes_to(State::Finished, Some(Line::CancelledMeanwhile));
+                    }
                 } else if ready.until > self.now.steady {
                     self.can_be_held(ready, Some(Line::NotArrived));
                 } else {
@@ -557,6 +665,7 @@ impl Asking {
                 self.goes_to(State::Closed, None);
                 self.actions.push(Action::AccountEnded);
             }
+            Err(_) if is_left => self.goes_to(State::Closed, None),
             Err(_) => {}
         }
     }
@@ -614,7 +723,7 @@ impl Asking {
                     }
                 }
             },
-            State::Looking { ready, call } => {
+            State::Looking { ready, call, .. } => {
                 let (over, call) = (ready.token.until, *call);
                 if let Some((number, until)) = call {
                     if self.is_overdue(until, is_tick) {
@@ -627,12 +736,12 @@ impl Asking {
                 }
             }
             State::Asked {
-                apple: Apple::Offered,
+                apple: AppleStep::Offered(_),
                 token,
             } => {
                 let token = token.clone();
                 if self.has_come(token.until) {
-                    self.was_asked_for(Apple::Nothing, token);
+                    self.was_asked_for(AppleStep::Nothing, token);
                 }
             }
             _ => {}
@@ -666,10 +775,10 @@ impl Asking {
     }
 }
 
-fn apple(said: AppleRevocation) -> Apple {
+fn apple(said: AppleRevocation, id: &str) -> AppleStep {
     match said {
-        AppleRevocation::Offered => Apple::Offered,
-        AppleRevocation::Ready => Apple::Ready,
-        _ => Apple::Nothing,
+        AppleRevocation::Offered if !id.is_empty() => AppleStep::Offered(id.to_owned()),
+        AppleRevocation::Ready => AppleStep::Ready,
+        _ => AppleStep::Nothing,
     }
 }

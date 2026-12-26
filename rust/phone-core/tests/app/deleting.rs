@@ -258,6 +258,7 @@ pub struct Deleting {
     signs_in_elsewhere: bool,
     loses_answers: bool,
     begins_at_once: bool,
+    has_apple: bool,
 }
 
 impl World {
@@ -289,6 +290,18 @@ impl World {
             Asks::Request(call, pass) => {
                 self.deleting.asked.push(pass.proof.expose().to_owned());
                 let waits = |its: &&DeletionView| its.cancel_reason.is_none();
+                if let phone_deletion::Target::Apple(id) = &pass.target
+                    && self
+                        .deletion
+                        .as_ref()
+                        .filter(waits)
+                        .is_none_or(|view| &view.deletion_id != id)
+                {
+                    return self.report(Report::Deleting(Told::Requested(
+                        call,
+                        Err(DeletionError::DeletionNotPending),
+                    )));
+                }
                 if self.deletion.as_ref().filter(waits).is_none() {
                     self.deletion = Some(pending(2));
                 }
@@ -301,7 +314,11 @@ impl World {
                     false => Ok(DeletionRequestReply {
                         status,
                         deletion: self.deletion.clone().expect("it was made"),
-                        apple_revocation: AppleRevocation::None,
+                        apple_revocation: if self.deleting.has_apple {
+                            AppleRevocation::Offered
+                        } else {
+                            AppleRevocation::None
+                        },
                     }),
                 };
                 Told::Requested(call, end)
@@ -427,6 +444,59 @@ fn the_settings_dont_offer_it() {
     world.show(View::Account);
     world.does_on_account(OnAccount::LookAgain);
     assert!(!world.screens.account.as_ref().unwrap().offers_deletion);
+}
+
+#[test]
+fn the_cancelled_deletion_ends_the_apple_page_and_clears_the_account_badge() {
+    let mut world = at_rest(1);
+    world.deleting.has_apple = true;
+    world.wants_a_mail();
+    world.types_the_code();
+    world.deletes(OnDeleting::Held(world.hold()));
+    assert_eq!(
+        world.asking_step(),
+        Step::Asked {
+            apple: Apple::Offered
+        }
+    );
+    assert_eq!(world.badge(), 1);
+    world.deletes(OnDeleting::SignIn(SignInWith::Apple(RandomBytes::new(
+        [7; 32],
+    ))));
+    let (_, ask) = world.screens.sheets.first().cloned().expect("the browser");
+    let phone_core::phone_join::Ask::OpenBrowser { url } = ask else {
+        panic!("{ask:?}")
+    };
+    let handle = url
+        .expose()
+        .split("state=")
+        .nth(1)
+        .expect("the sign-in handle");
+    let address = format!(
+        "https://account.cortexkit.io/v1/login/app-return?login_handle={handle}&code=code-Cc2code-Cc2code-Cc2code-Cc2code-Cc2cod"
+    );
+    world.command(Kind::Joining(OnJoining::Returned(Secret::new(address))));
+    world.run(SECOND);
+    let mut cancelled = pending(2);
+    cancelled.state = phone_devices::DeletionState::Cancelled;
+    cancelled.state_version = "2".to_owned();
+    cancelled.cancel_reason = Some("requested".to_owned());
+    world.deletion = Some(cancelled);
+    world.deletes(OnDeleting::Held(world.hold()));
+    assert_eq!(
+        world.asking(),
+        Some(Page {
+            step: Step::Finished,
+            line: Some(Line::CancelledMeanwhile)
+        })
+    );
+    assert_eq!(
+        world.deletion_stands(),
+        DeletionStands::Cancelled(Cancelled::Elsewhere)
+    );
+    assert_eq!(world.badge(), 0);
+    assert!(!world.screens.account.as_ref().unwrap().offers_deletion);
+    assert_eq!(world.deleting.asked.len(), 2);
 }
 
 #[test]

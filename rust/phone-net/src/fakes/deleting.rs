@@ -128,6 +128,8 @@ impl State {
             "type": "account_deletion_pending", "notice_id": notice, "deletion": view,
         });
         self.deletion.view = Some(view);
+        self.deletion.is_apple_ready = false;
+        self.deletion.proof = None;
         self.tells_of_the_deletion(&notice, payload);
         (id, notice)
     }
@@ -193,6 +195,26 @@ impl State {
         let way = self.accounts.proofs.get(&proof).copied();
         let way = way.ok_or((403, "step_up_required"))?;
         self.deletion.asked.push(proof.clone());
+        let body: Value = serde_json::from_slice(&asked.body).map_err(|_| (400, "bad_request"))?;
+        let body = body.as_object().ok_or((400, "bad_request"))?;
+        if let Some(id) = body.get("attach_to") {
+            let id = id.as_str().ok_or((400, "bad_request"))?;
+            if way != "apple" {
+                return Err((403, "step_up_required"));
+            }
+            if !self.deletion.waits()
+                || !self
+                    .deletion
+                    .view
+                    .as_ref()
+                    .is_some_and(|view| view.deletion_id == id)
+            {
+                return Err((409, "deletion_not_pending"));
+            }
+            self.deletion.is_apple_ready = true;
+            let said = json!({"status": "pending", "deletion": self.deletion.view, "apple_revocation": self.apple()});
+            return Ok((200, said.to_string()));
+        }
         let is_repeated = self.deletion.waits() && self.deletion.proof.as_ref() == Some(&proof);
         if !is_repeated && !self.deletion.spent.insert(proof.clone()) {
             return Err((403, "step_up_required"));
@@ -200,7 +222,6 @@ impl State {
         if !self.deletion.waits() {
             self.is_asked_to_delete(way);
             self.deletion.proof = Some(proof);
-            self.deletion.is_apple_ready = false;
         }
         self.deletion.is_apple_ready |= way == "apple";
         let mut view = json!(self.deletion.view);

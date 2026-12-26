@@ -87,6 +87,10 @@ fun DeletingScreen(asking: Asking?, address: String?, deletion: Deletion?, does:
             Sheet(back, say(R.string.set_delete), say(R.string.del_only_admin), foot = { MainButton(say(R.string.del_ok), back) })
         }
         is Step.Asked -> Asked(step.apple, line, deletion, does, back) { tells(OnDeleting.SignIn(SignInWith.Apple)) }
+        Step.Finished -> Page(
+            say(R.string.set_delete), back, say(R.string.page_back),
+            foot = { MainButton(say(R.string.del_ok), back) },
+        ) { item("words") { line?.let { Paragraph(it) } } }
     }
 }
 

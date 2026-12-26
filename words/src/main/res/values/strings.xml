@@ -5694,6 +5694,7 @@
     <string name="del_too_long">That took too long. Nothing was deleted. Sign in again.</string>
     <string name="del_sign_in_again">Your account wants you to sign in once more. Nothing was deleted.</string>
     <string name="del_unreachable">Couldn’t reach the account service. Nothing was deleted. Try again.</string>
+    <string name="del_cancelled_meanwhile">The deletion was cancelled meanwhile.</string>
     <string name="del_refused">The account service refused this. Nothing was deleted. Try again later.</string>
     <string name="del_unsure">The account service didn’t answer. Your account may be waiting to be deleted.</string>
     <string name="del_too_often">You’ve asked too often today. Try again %1$s.</string>

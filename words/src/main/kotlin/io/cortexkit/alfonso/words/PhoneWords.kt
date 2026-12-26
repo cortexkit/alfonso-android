@@ -60,7 +60,7 @@ object PhoneWords {
             is Step.Hold -> step.what
             is Step.Sending -> step.what
             is Step.Asked -> For.Apple
-            Step.Overview, is Step.Unsure, Step.OnlyAdmin -> For.Deletion
+            Step.Overview, is Step.Unsure, Step.OnlyAdmin, Step.Finished -> For.Deletion
         }
         // Telling Apple is a second request, after the account has taken the first. The deletion is under way already, so a sentence with
         // "Nothing was deleted" would be wrong.
@@ -71,6 +71,7 @@ object PhoneWords {
             Line.TookTooLong -> say(R.string.del_too_long)
             Line.SignInAgain -> say(R.string.del_sign_in_again)
             Line.NotArrived -> say(R.string.del_unreachable)
+            Line.CancelledMeanwhile -> say(R.string.del_cancelled_meanwhile)
             Line.NotAvailable -> say(R.string.del_not_now)
             is Line.TooManyRequests -> return clock.atOrOn(line.againAt, now).let { Timed(say(R.string.del_too_often, it.filling), it.changesAt) }
             is Line.NotNow -> say(R.string.del_wait)

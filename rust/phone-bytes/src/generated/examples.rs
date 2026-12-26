@@ -23454,7 +23454,7 @@ pub(crate) fn text_in_deletion_page(out: &mut String, from: &phone_deletion::Pag
 }
 
 pub(crate) fn make_in_deletion_step(random: &mut Random) -> phone_deletion::Step {
-    match random.variant("phone_deletion::Step", 7) {
+    match random.variant("phone_deletion::Step", 8) {
         0 => phone_deletion::Step::Overview,
         1 => phone_deletion::Step::SignIn {
             page: make_in_join_again_page(random),
@@ -23473,9 +23473,10 @@ pub(crate) fn make_in_deletion_step(random: &mut Random) -> phone_deletion::Step
             is_checking: random.yes(),
         },
         5 => phone_deletion::Step::OnlyAdmin,
-        _ => phone_deletion::Step::Asked {
+        6 => phone_deletion::Step::Asked {
             apple: make_in_deletion_apple(random),
         },
+        _ => phone_deletion::Step::Finished,
     }
 }
 
@@ -23534,6 +23535,9 @@ pub(crate) fn text_in_deletion_step(out: &mut String, from: &phone_deletion::Ste
             out.push_str("apple=");
             text_in_deletion_apple(out, its_apple);
             out.push(')');
+        }
+        phone_deletion::Step::Finished => {
+            out.push_str("Finished");
         }
     }
 }
@@ -23665,20 +23669,21 @@ pub(crate) fn text_in_deletion_apple(out: &mut String, from: &phone_deletion::Ap
 }
 
 pub(crate) fn make_in_deletion_line(random: &mut Random) -> phone_deletion::Line {
-    match random.variant("phone_deletion::Line", 10) {
+    match random.variant("phone_deletion::Line", 11) {
         0 => phone_deletion::Line::OtherAccount,
         1 => phone_deletion::Line::AddressHasAccount(make_in_join_account_ways(random)),
         2 => phone_deletion::Line::TookTooLong,
         3 => phone_deletion::Line::SignInAgain,
         4 => phone_deletion::Line::NotArrived,
-        5 => phone_deletion::Line::NotAvailable,
-        6 => phone_deletion::Line::TooManyRequests {
+        5 => phone_deletion::Line::CancelledMeanwhile,
+        6 => phone_deletion::Line::NotAvailable,
+        7 => phone_deletion::Line::TooManyRequests {
             again_at: random.number(),
         },
-        7 => phone_deletion::Line::NotNow {
+        8 => phone_deletion::Line::NotNow {
             wait_s: (random.count() as u32),
         },
-        8 => phone_deletion::Line::AppTooOld,
+        9 => phone_deletion::Line::AppTooOld,
         _ => phone_deletion::Line::Refused,
     }
 }
@@ -23702,6 +23707,9 @@ pub(crate) fn text_in_deletion_line(out: &mut String, from: &phone_deletion::Lin
         }
         phone_deletion::Line::NotArrived => {
             out.push_str("NotArrived");
+        }
+        phone_deletion::Line::CancelledMeanwhile => {
+            out.push_str("CancelledMeanwhile");
         }
         phone_deletion::Line::NotAvailable => {
             out.push_str("NotAvailable");

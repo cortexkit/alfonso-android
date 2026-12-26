@@ -278,6 +278,7 @@ impl Person {
                 }
                 Asks::Keep(_) | Asks::Forget => {}
                 Asks::Pending(_) => self.pending += 1,
+                Asks::NoLongerPending(..) => {}
                 Asks::AccountEnded => self.is_over = true,
             }
         }
@@ -509,6 +510,53 @@ fn apple_hears_of_it_after_a_second_sign_in_and_a_second_hold() {
         (view.state_version.as_str(), view.requested_method.as_str()),
         ("1", "email")
     );
+}
+
+#[test]
+fn the_apple_step_cannot_start_a_new_deletion_after_another_device_cancels() {
+    for replacement in [false, true] {
+        let mut scene = Scene::real();
+        scene.service.has_apple();
+        let mut person = Person::new();
+        person.opens(&mut scene);
+        person.signs_in(&mut scene, mail());
+        person.holds(&mut scene);
+        person.until(&mut scene, is_asked);
+        person.does(&mut scene, Told::Pending(true));
+        let first = scene.service.deletion().unwrap().deletion_id;
+        person.signs_in(&mut scene, SignInWith::Apple(RandomBytes::new([7; 32])));
+        scene.service.somebody_cancels();
+        let expected = if replacement {
+            scene.service.somebody_deletes().0
+        } else {
+            first.clone()
+        };
+        person.holds(&mut scene);
+        person.until(&mut scene, |its| {
+            its.asking
+                .page()
+                .is_some_and(|page| matches!(page.step, Step::Asked { .. } | Step::Finished))
+        });
+        let page = person.page();
+        if replacement {
+            assert_ne!(expected, first);
+            assert_eq!(
+                page.step,
+                Step::Asked {
+                    apple: Apple::Offered
+                }
+            );
+        } else {
+            assert_eq!(
+                (page.step, page.line),
+                (Step::Finished, Some(Word::CancelledMeanwhile))
+            );
+            assert!(scene.service.deletion().unwrap().cancel_reason.is_some());
+        }
+        assert_eq!(scene.service.deletion().unwrap().deletion_id, expected);
+        assert_eq!(scene.service.deletions_asked().len(), 2);
+        assert_eq!(asked(&scene, ASK), 3, "two POSTs and one GET");
+    }
 }
 
 #[test]

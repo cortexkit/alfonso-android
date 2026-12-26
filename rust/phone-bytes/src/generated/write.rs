@@ -14590,6 +14590,9 @@ pub(crate) fn in_deletion_step<'a>(
             args.variant = flat::InDeletionStepVariant::Asked;
             args.apple = in_deletion_apple(its_apple);
         }
+        phone_deletion::Step::Finished => {
+            args.variant = flat::InDeletionStepVariant::Finished;
+        }
     }
     flat::InDeletionStep::create(to, &args)
 }
@@ -14676,6 +14679,9 @@ pub(crate) fn in_deletion_line<'a>(
         }
         phone_deletion::Line::NotArrived => {
             args.variant = flat::InDeletionLineVariant::NotArrived;
+        }
+        phone_deletion::Line::CancelledMeanwhile => {
+            args.variant = flat::InDeletionLineVariant::CancelledMeanwhile;
         }
         phone_deletion::Line::NotAvailable => {
             args.variant = flat::InDeletionLineVariant::NotAvailable;

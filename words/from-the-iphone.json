@@ -5270,6 +5270,7 @@
   {"key": "del_too_long", "file": null, "iphone": null, "same": false, "why": "new: the iPhone has no sentence for this"},
   {"key": "del_sign_in_again", "file": null, "iphone": null, "same": false, "why": "new: the iPhone has no sentence for this"},
   {"key": "del_unreachable", "file": "Alfonso/DeviceApproval/AccountDeletionPresentation.swift", "iphone": "Couldn't reach the account service. Nothing was deleted. Try again.", "same": true},
+  {"key": "del_cancelled_meanwhile", "file": null, "iphone": null, "same": false, "why": "Android explains why the optional Apple step ended after another device cancelled the deletion"},
   {"key": "del_refused", "file": "Alfonso/DeviceApproval/AccountDeletionPresentation.swift", "iphone": "The account service refused this. Nothing was deleted. Try again later.", "same": true},
   {"key": "del_unsure", "file": "Alfonso/DeviceApproval/AccountDeletionPresentation.swift", "iphone": "The account service didn't answer. Your account may be waiting to be deleted. Try again, or look in Settings.", "same": false, "why": "“Check again” stands below it as a button"},
   {"key": "del_too_often", "file": null, "iphone": null, "same": false, "why": "new: the iPhone has no sentence for this"},

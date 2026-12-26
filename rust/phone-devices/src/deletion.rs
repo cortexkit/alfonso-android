@@ -280,6 +280,17 @@ impl Known {
         self.deletions.takes(view, true, turn.count);
     }
 
+    pub fn deletion_isnt_pending(&mut self, id: &str, last: Option<&DeletionView>, turn: &Turn) {
+        let real = turn.now.real;
+        if let Some(view) = last {
+            self.deletions.is_the_newest(view);
+            self.deletions
+                .is_over(&view.deletion_id, view.cancel_reason.as_deref(), real);
+        }
+        // A newer pending notice may have arrived while the lookup was on its way.
+        self.deletions.is_over(id, None, real);
+    }
+
     /// A notice says that one was cancelled. The lower version of something that still waits can't be right: every change makes it
     /// higher.
     pub fn deletion_was_cancelled(&mut self, id: &str, its: u64, turn: &Turn) {

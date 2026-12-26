@@ -1,4 +1,4 @@
-ab22a18a3e6df0ec851ff49b1e609664ee9dc3d8a51d11e0079928819b0ac7e5  rust/phone-flat/bridge.fbs
+4d7201f820bf9d8003d3533dd7cdc669a9caf1ce7d7f013faef007c42aaeb3e0  rust/phone-flat/bridge.fbs
 558a4e6a9ed4b670ac46eb94d58265e76e18f705abe65b5008302d69ad81fe2b  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/AccountComputers.java
 f13ea4b1a2de62fd0fc66b10e1334ceab7c4cc49e504ea3740bed7dba23b3800  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/AccountFacts.java
 d4cf2be476515de78822065f1431c8324337e9628601cd33bbf7e2658e09ea45  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/AccountRow.java
@@ -715,10 +715,10 @@ c6770e1d00d5402b25aec3096a2792d8d7aff81179c1e122f783bdbc1d661a70  bridge/src/gen
 8287745ac13997ed22b06aa13bcce0b0fb0bf4293215671df752affa3437715f  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/InDeletionApple.java
 6306390d6c6f8a7766798e3c3e413d37795cb513a0baaa882ce67fb524d5640c  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/InDeletionFor.java
 008486948ea2a2f588a6f37594e63c07cf42e8430882fc09d68d898454471d25  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/InDeletionLine.java
-2b5c88cb105472d0bcaf90a436e7afe38fbd08955679baffcd48365a2ef1d850  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/InDeletionLineVariant.java
+cc13eccd900bfd6f34b740224a67634fcc60dc658b8c8a09a7cc0afb8d9c4d58  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/InDeletionLineVariant.java
 4d32a919d98ab5462837fc5e2f3e7ccc82a92b89431f4bb9bf83398af18f8356  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/InDeletionPage.java
 f8477f0ecb7ea00efcfa135cff562eeaaa641b894d4b93f630fc27eed6f35b2c  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/InDeletionStep.java
-b72773f270b2ebf1a82378b2fa30b4b8e7e3978ac91347d4f865f986e4bad8d9  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/InDeletionStepVariant.java
+8aa4fa35199f359944098fe66fc1b6994c4dd615049dcd236b7115c8ab55069a  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/InDeletionStepVariant.java
 9df9e922ab9fadbdbdb0b173894dba80fb0be2d267bcad71e0392704c7fb1d4a  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/InDetailsCard.java
 36d23d582e256fee5333e92c0681bb6facc2d5f4c948a422be301abbc55dd1b5  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/InDetailsClosedAsk.java
 caf72676444a58aafc5d715c6b9869d2dd32d837c8cf8a56cdcd1dfc75238f7c  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/InDetailsDoing.java
@@ -2555,4 +2555,4 @@ b0cd52f095c34c101c3296219ea6112cd95db09d81ca06f9513ea40b6f2bd63d  bridge/src/gen
 f21b3cb48e385b0963f29c3b78c450982cda101f32825ea441e23b25967abc9a  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/WouldBeLost.java
 afcc4539045f3982affb2c0dcd75a56f252dfb22e86075997434f809aa8671f1  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/WritingField.java
 e1b65ae06c34af93f8276a5d601325ac8149dcd01198f95e902e2a331c4441da  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/WritingFieldVariant.java
-cdbd1a74ed4f544e648cd639b861ceb4f5201f093ac02e3582a1fe5214380248  rust/phone-flat/src/generated/bridge_generated.rs
+ba5e566191c7551520b7c244b3a28ac0e21eceb74d203833c452b2735b6e5726  rust/phone-flat/src/generated/bridge_generated.rs

@@ -594,9 +594,9 @@ dependencies = [
 
 [[package]]
 name = "cortexkit-fed-client"
-version = "0.22.0"
+version = "0.23.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e59bcccaa206f12fadf6f6dc23e9f707ff013854700e8eb29ca8318ed2051d56"
+checksum = "11816f0e1486f479c4d0f9c40b8d25a6d23cf5f57c9aa0de298bc470af73f76a"
 dependencies = [
  "async-trait",
  "base64 0.22.1",

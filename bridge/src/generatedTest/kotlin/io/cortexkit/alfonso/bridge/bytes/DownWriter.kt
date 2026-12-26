@@ -13782,6 +13782,11 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
             FlatInDeletionStep.addApple(to, from.apple.ordinal)
             FlatInDeletionStep.endInDeletionStep(to)
         }
+        StepOfDeletion.Finished -> {
+            FlatInDeletionStep.startInDeletionStep(to)
+            FlatInDeletionStep.addVariant(to, FlatInDeletionStepVariant.Finished)
+            FlatInDeletionStep.endInDeletionStep(to)
+        }
     }
 
     fun inJoinAgainPage(from: AgainPageOfJoin): Int = when (from) {
@@ -13835,6 +13840,11 @@ internal class DownWriter(to: FlatBufferBuilder) : Writing(to) {
         LineOfDeletion.NotArrived -> {
             FlatInDeletionLine.startInDeletionLine(to)
             FlatInDeletionLine.addVariant(to, FlatInDeletionLineVariant.NotArrived)
+            FlatInDeletionLine.endInDeletionLine(to)
+        }
+        LineOfDeletion.CancelledMeanwhile -> {
+            FlatInDeletionLine.startInDeletionLine(to)
+            FlatInDeletionLine.addVariant(to, FlatInDeletionLineVariant.CancelledMeanwhile)
             FlatInDeletionLine.endInDeletionLine(to)
         }
         LineOfDeletion.NotAvailable -> {

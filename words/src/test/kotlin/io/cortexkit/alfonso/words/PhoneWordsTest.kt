@@ -141,6 +141,7 @@ class PhoneWordsTest {
         assertEquals("You’ve asked too often today. Try again on Sunday at 14:02.", said(Line.TooManyRequests(sunday)))
         assertEquals("This address already has a CortexKit account. Sign in with GitHub, as you did before.", said(Line.AddressHasAccount(AccountWays(listOf(Way.GitHub)))))
         assertEquals("Couldn’t reach the account service. Nothing was deleted. Try again.", said(Line.NotArrived))
+        assertEquals("The deletion was cancelled meanwhile.", said(Line.CancelledMeanwhile, Step.Finished))
         // By then the deletion waits, so "Nothing was deleted" would lead somebody astray.
         val apple = listOf(Step.Asked(Apple.Offered), Step.Hold(HoldId(1), Way.Apple, 0, For.Apple), Step.SignIn(AgainPage.SignIn(null, null, null), For.Apple))
         for (step in apple) assertEquals("That didn’t work. The deletion itself isn’t affected.", said(Line.Refused, step))

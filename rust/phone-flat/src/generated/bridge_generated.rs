@@ -28602,10 +28602,10 @@ impl flatbuffers::SimpleToVerifyInSlice for InDevicesCancelled {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_IN_DELETION_STEP_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_IN_DELETION_STEP_VARIANT: u8 = 6;
+pub const ENUM_MAX_IN_DELETION_STEP_VARIANT: u8 = 7;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_IN_DELETION_STEP_VARIANT: [InDeletionStepVariant; 7] = [
+pub const ENUM_VALUES_IN_DELETION_STEP_VARIANT: [InDeletionStepVariant; 8] = [
   InDeletionStepVariant::Overview,
   InDeletionStepVariant::SignIn,
   InDeletionStepVariant::Hold,
@@ -28613,6 +28613,7 @@ pub const ENUM_VALUES_IN_DELETION_STEP_VARIANT: [InDeletionStepVariant; 7] = [
   InDeletionStepVariant::Unsure,
   InDeletionStepVariant::OnlyAdmin,
   InDeletionStepVariant::Asked,
+  InDeletionStepVariant::Finished,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -28627,9 +28628,10 @@ impl InDeletionStepVariant {
   pub const Unsure: Self = Self(4);
   pub const OnlyAdmin: Self = Self(5);
   pub const Asked: Self = Self(6);
+  pub const Finished: Self = Self(7);
 
   pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 6;
+  pub const ENUM_MAX: u8 = 7;
   pub const ENUM_VALUES: &'static [Self] = &[
     Self::Overview,
     Self::SignIn,
@@ -28638,6 +28640,7 @@ impl InDeletionStepVariant {
     Self::Unsure,
     Self::OnlyAdmin,
     Self::Asked,
+    Self::Finished,
   ];
   /// Returns the variant's name or "" if unknown.
   pub fn variant_name(self) -> Option<&'static str> {
@@ -28649,6 +28652,7 @@ impl InDeletionStepVariant {
       Self::Unsure => Some("Unsure"),
       Self::OnlyAdmin => Some("OnlyAdmin"),
       Self::Asked => Some("Asked"),
+      Self::Finished => Some("Finished"),
       _ => None,
     }
   }
@@ -28966,15 +28970,16 @@ impl flatbuffers::SimpleToVerifyInSlice for InDeletionApple {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_IN_DELETION_LINE_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_IN_DELETION_LINE_VARIANT: u8 = 9;
+pub const ENUM_MAX_IN_DELETION_LINE_VARIANT: u8 = 10;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_IN_DELETION_LINE_VARIANT: [InDeletionLineVariant; 10] = [
+pub const ENUM_VALUES_IN_DELETION_LINE_VARIANT: [InDeletionLineVariant; 11] = [
   InDeletionLineVariant::OtherAccount,
   InDeletionLineVariant::AddressHasAccount,
   InDeletionLineVariant::TookTooLong,
   InDeletionLineVariant::SignInAgain,
   InDeletionLineVariant::NotArrived,
+  InDeletionLineVariant::CancelledMeanwhile,
   InDeletionLineVariant::NotAvailable,
   InDeletionLineVariant::TooManyRequests,
   InDeletionLineVariant::NotNow,
@@ -28992,20 +28997,22 @@ impl InDeletionLineVariant {
   pub const TookTooLong: Self = Self(2);
   pub const SignInAgain: Self = Self(3);
   pub const NotArrived: Self = Self(4);
-  pub const NotAvailable: Self = Self(5);
-  pub const TooManyRequests: Self = Self(6);
-  pub const NotNow: Self = Self(7);
-  pub const AppTooOld: Self = Self(8);
-  pub const Refused: Self = Self(9);
+  pub const CancelledMeanwhile: Self = Self(5);
+  pub const NotAvailable: Self = Self(6);
+  pub const TooManyRequests: Self = Self(7);
+  pub const NotNow: Self = Self(8);
+  pub const AppTooOld: Self = Self(9);
+  pub const Refused: Self = Self(10);
 
   pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 9;
+  pub const ENUM_MAX: u8 = 10;
   pub const ENUM_VALUES: &'static [Self] = &[
     Self::OtherAccount,
     Self::AddressHasAccount,
     Self::TookTooLong,
     Self::SignInAgain,
     Self::NotArrived,
+    Self::CancelledMeanwhile,
     Self::NotAvailable,
     Self::TooManyRequests,
     Self::NotNow,
@@ -29020,6 +29027,7 @@ impl InDeletionLineVariant {
       Self::TookTooLong => Some("TookTooLong"),
       Self::SignInAgain => Some("SignInAgain"),
       Self::NotArrived => Some("NotArrived"),
+      Self::CancelledMeanwhile => Some("CancelledMeanwhile"),
       Self::NotAvailable => Some("NotAvailable"),
       Self::TooManyRequests => Some("TooManyRequests"),
       Self::NotNow => Some("NotNow"),

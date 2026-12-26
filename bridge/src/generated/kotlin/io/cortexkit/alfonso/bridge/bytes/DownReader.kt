@@ -10588,6 +10588,7 @@ internal class DownReader {
         FlatInDeletionStepVariant.Unsure -> StepOfDeletion.Unsure(isChecking = from.isChecking())
         FlatInDeletionStepVariant.OnlyAdmin -> StepOfDeletion.OnlyAdmin
         FlatInDeletionStepVariant.Asked -> StepOfDeletion.Asked(apple = inDeletionApple(from.apple()))
+        FlatInDeletionStepVariant.Finished -> StepOfDeletion.Finished
         else -> throw BadBytes("StepOfDeletion $variant")
     }
 
@@ -10619,6 +10620,7 @@ internal class DownReader {
         FlatInDeletionLineVariant.TookTooLong -> LineOfDeletion.TookTooLong
         FlatInDeletionLineVariant.SignInAgain -> LineOfDeletion.SignInAgain
         FlatInDeletionLineVariant.NotArrived -> LineOfDeletion.NotArrived
+        FlatInDeletionLineVariant.CancelledMeanwhile -> LineOfDeletion.CancelledMeanwhile
         FlatInDeletionLineVariant.NotAvailable -> LineOfDeletion.NotAvailable
         FlatInDeletionLineVariant.TooManyRequests -> LineOfDeletion.TooManyRequests(againAt = from.againAt())
         FlatInDeletionLineVariant.NotNow -> LineOfDeletion.NotNow(waitS = from.waitS())
