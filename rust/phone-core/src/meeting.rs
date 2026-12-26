@@ -983,6 +983,16 @@ impl Meeting {
                         proved.clone().map(|proven| Fact::Proved(its.id.0, proven))
                     });
                     self.facts.extend(proved);
+                    if let Some(its) = self
+                        .find(&computer)
+                        .filter(|its| its.session == Some(reading.session))
+                        && let Some(proof) = bodies
+                            .iter()
+                            .filter_map(|body| phone_wire::read_own_proof(body).ok())
+                            .next_back()
+                    {
+                        self.facts.push(Fact::AppProof(its.id.0, app_proof(&proof)));
+                    }
                     self.own_proofs
                         .extend(bodies.into_iter().map(|body| OwnProofSaid {
                             computer: computer.clone(),
@@ -1993,6 +2003,49 @@ fn is_proven(body: &[u8]) -> Option<bool> {
     let proof = phone_wire::read_own_proof(body).ok()?;
     let is_accepted = proof.state == phone_wire::ProofState::Accepted;
     Some(is_accepted && proof.session_proven != Some(false))
+}
+
+fn app_proof(proof: &phone_wire::OwnProof) -> phone_approval::AppProof {
+    use phone_approval::AppProof;
+    use phone_wire::ProofState;
+
+    match (proof.session_proven, &proof.state) {
+        (Some(true), _) => AppProof::Proven,
+        (Some(false), _)
+        | (None, ProofState::NoProof | ProofState::Refused | ProofState::Withdrawn) => {
+            AppProof::NotProven
+        }
+        (None, _) => AppProof::NotKnown,
+    }
+}
+
+#[cfg(test)]
+mod proof_tests {
+    use super::app_proof;
+    use phone_approval::AppProof;
+    use phone_wire::{OwnProof, ProofState};
+
+    #[test]
+    fn app_proof_prefers_the_session_result() {
+        for (state, without_session_word) in [
+            (ProofState::Accepted, AppProof::NotKnown),
+            (ProofState::Waiting, AppProof::NotKnown),
+            (ProofState::NoProof, AppProof::NotProven),
+            (ProofState::Withdrawn, AppProof::NotProven),
+            (ProofState::Refused, AppProof::NotProven),
+        ] {
+            let mut proof = OwnProof {
+                state,
+                reason: None,
+                session_proven: None,
+            };
+            assert_eq!(app_proof(&proof), without_session_word);
+            proof.session_proven = Some(true);
+            assert_eq!(app_proof(&proof), AppProof::Proven);
+            proof.session_proven = Some(false);
+            assert_eq!(app_proof(&proof), AppProof::NotProven);
+        }
+    }
 }
 
 fn part_of(thing: Thing) -> Option<Part> {

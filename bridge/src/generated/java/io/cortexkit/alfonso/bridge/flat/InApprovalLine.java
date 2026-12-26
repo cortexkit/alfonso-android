@@ -28,31 +28,44 @@ public final class InApprovalLine extends Table {
   public InApprovalLine __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
   public int variant() { int o = __offset(4); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public String section() { int o = __offset(6); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer sectionAsByteBuffer() { return __vector_as_bytebuffer(6, 1); }
-  public ByteBuffer sectionInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 6, 1); }
-  public int why() { int o = __offset(8); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public String names(int j) { int o = __offset(6); return o != 0 ? __string(__vector(o) + j * 4) : null; }
+  public int namesLength() { int o = __offset(6); return o != 0 ? __vector_len(o) : 0; }
+  public StringVector namesVector() { return namesVector(new StringVector()); }
+  public StringVector namesVector(StringVector obj) { int o = __offset(6); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public long more() { int o = __offset(8); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public String section() { int o = __offset(10); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer sectionAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
+  public ByteBuffer sectionInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
+  public int why() { int o = __offset(12); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalSignedLine line() { return line(new io.cortexkit.alfonso.bridge.flat.InApprovalSignedLine()); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalSignedLine line(io.cortexkit.alfonso.bridge.flat.InApprovalSignedLine obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalSignedLine line(io.cortexkit.alfonso.bridge.flat.InApprovalSignedLine obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInApprovalLine(FlatBufferBuilder builder,
       int variant,
+      int namesOffset,
+      long more,
       int sectionOffset,
       int why,
       int lineOffset) {
-    builder.startTable(4);
+    builder.startTable(6);
+    InApprovalLine.addMore(builder, more);
     InApprovalLine.addLine(builder, lineOffset);
     InApprovalLine.addSection(builder, sectionOffset);
+    InApprovalLine.addNames(builder, namesOffset);
     InApprovalLine.addWhy(builder, why);
     InApprovalLine.addVariant(builder, variant);
     return InApprovalLine.endInApprovalLine(builder);
   }
 
-  public static void startInApprovalLine(FlatBufferBuilder builder) { builder.startTable(4); }
+  public static void startInApprovalLine(FlatBufferBuilder builder) { builder.startTable(6); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
-  public static void addSection(FlatBufferBuilder builder, int sectionOffset) { builder.addOffset(1, sectionOffset, 0); }
-  public static void addWhy(FlatBufferBuilder builder, int why) { builder.addByte(2, (byte) why, (byte) 0); }
-  public static void addLine(FlatBufferBuilder builder, int lineOffset) { builder.addOffset(3, lineOffset, 0); }
+  public static void addNames(FlatBufferBuilder builder, int namesOffset) { builder.addOffset(1, namesOffset, 0); }
+  public static int createNamesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startNamesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addMore(FlatBufferBuilder builder, long more) { builder.addLong(2, more, 0L); }
+  public static void addSection(FlatBufferBuilder builder, int sectionOffset) { builder.addOffset(3, sectionOffset, 0); }
+  public static void addWhy(FlatBufferBuilder builder, int why) { builder.addByte(4, (byte) why, (byte) 0); }
+  public static void addLine(FlatBufferBuilder builder, int lineOffset) { builder.addOffset(5, lineOffset, 0); }
   public static int endInApprovalLine(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

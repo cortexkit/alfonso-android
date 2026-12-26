@@ -137,6 +137,13 @@ pub enum Event {
     ConnectionEnded,
     /// The names of the open page's computer and of its Fonso.
     Names(Names),
+    /// What this computer currently says of the app's proof. An update from another computer does not count.
+    AppProof {
+        /// Identifies the computer, not its display name.
+        computer: String,
+        /// What it knows about the official app.
+        proof: AppProof,
+    },
 
     /// Whether this device may sign for the open card, and with what. To be said for what
     /// [`Approval::signs_for`](crate::Approval::signs_for) names, whenever that or the answer changes. Until then the page
@@ -169,6 +176,18 @@ pub enum Event {
     /// Nothing but the time. To be sent when [`Approval::wake_at`](crate::Approval::wake_at) has come, and only when no other
     /// event waits: it ends the wait for an answer.
     Tick,
+}
+
+/// Whether the computer accepts this app as the official one.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum AppProof {
+    /// The computer has accepted the current session's proof.
+    Proven,
+    /// The computer has said there is no valid proof.
+    NotProven,
+    /// The computer hasn't said whether the app can prove it, or doesn't support the question.
+    #[default]
+    NotKnown,
 }
 
 /// A card to be opened.

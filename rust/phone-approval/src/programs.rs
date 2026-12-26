@@ -19,8 +19,12 @@ pub(crate) const ALWAYS: &str = "always_programs";
 pub struct Programs {
     /// "Project": the folder that it counts for.
     pub project: CardText,
+    /// The project path, with lookalikes marked for display only.
+    pub marked_project: crate::Paragraph,
     /// "Programs": each path whole.
     pub programs: Vec<CardText>,
+    /// The same program paths, with lookalikes marked for display only.
+    pub marked_programs: Vec<crate::Paragraph>,
     /// "Also in this project's other worktrees", with each folder. `None` if the card has none, and then there's no box.
     pub worktrees: Option<Worktrees>,
     /// What there is to say about them.
@@ -32,6 +36,8 @@ pub struct Programs {
 pub struct Worktrees {
     /// Each path whole.
     pub folders: Vec<CardText>,
+    /// The same folders, with lookalikes marked for display only.
+    pub marked_folders: Vec<crate::Paragraph>,
     /// The box is ticked. On a settled card: it was, when somebody gave the yes.
     pub is_ticked: bool,
 }
@@ -95,15 +101,36 @@ impl Always {
 
     pub fn shown(&self, are: ProgramsAre, is_ticked: bool) -> Programs {
         let texts = |all: &[String]| all.iter().cloned().map(CardText).collect();
+        let marked = |all: &[String]| {
+            all.iter()
+                .map(|text| crate::lookalikes::marked(text, false))
+                .collect()
+        };
         Programs {
             project: CardText(self.project.clone()),
+            marked_project: crate::lookalikes::marked(&self.project, false),
             programs: texts(&self.programs),
+            marked_programs: marked(&self.programs),
             worktrees: self.worktrees.as_deref().map(|folders| Worktrees {
                 folders: texts(folders),
+                marked_folders: marked(folders),
                 is_ticked,
             }),
             are,
         }
+    }
+}
+
+impl Programs {
+    pub(crate) fn has_lookalikes(&self) -> bool {
+        std::iter::once(&self.marked_project)
+            .chain(&self.marked_programs)
+            .chain(
+                self.worktrees
+                    .iter()
+                    .flat_map(|worktrees| &worktrees.marked_folders),
+            )
+            .any(crate::lookalikes::has_marks)
     }
 }
 

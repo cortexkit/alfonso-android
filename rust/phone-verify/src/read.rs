@@ -275,7 +275,7 @@ fn plain(raw: &Raw) -> Option<(Asks, Signs)> {
     let sha256 = text(&raw.summary_sha256)?;
     let shown = paragraphs(summary);
     let is_seen = |part: &Part| {
-        let (Part::Words(part) | Part::Code(part)) = part;
+        let (Part::Words(part) | Part::Code(part) | Part::Lookalike(part)) = part;
         !part.trim().is_empty()
     };
     let mut parts = shown.iter().flat_map(|paragraph| &paragraph.parts);
@@ -423,7 +423,9 @@ fn shows(value: &Value, limit: Limit) -> Option<String> {
 fn shown_line(text: &str) -> String {
     let lines = paragraphs(text).into_iter().map(|paragraph| {
         let parts = paragraph.parts.into_iter();
-        (parts.map(|(Part::Words(part) | Part::Code(part))| part)).collect::<String>()
+        parts
+            .map(|(Part::Words(part) | Part::Code(part) | Part::Lookalike(part))| part)
+            .collect::<String>()
     });
     lines.collect::<Vec<_>>().join(" ")
 }

@@ -6026,7 +6026,10 @@ pub(crate) fn text_asker(out: &mut String, from: &phone_views::Asker) {
 pub(crate) fn make_words(random: &mut Random) -> phone_views::Words {
     match random.variant("phone_views::Words", 3) {
         0 => phone_views::Words::Text(random.text()),
-        1 => phone_views::Words::Signed,
+        1 => phone_views::Words::Approval {
+            line: make_in_approval_glance_line(random),
+            asker: make_in_approval_glance_asker(random),
+        },
         _ => phone_views::Words::Missing,
     }
 }
@@ -6039,11 +6042,303 @@ pub(crate) fn text_words(out: &mut String, from: &phone_views::Words) {
             out.push_str(its_text);
             out.push(')');
         }
-        phone_views::Words::Signed => {
-            out.push_str("Signed");
+        phone_views::Words::Approval {
+            line: its_line,
+            asker: its_asker,
+        } => {
+            out.push_str("Approval(");
+            out.push_str("line=");
+            text_in_approval_glance_line(out, its_line);
+            out.push_str(", asker=");
+            text_in_approval_glance_asker(out, its_asker);
+            out.push(')');
         }
         phone_views::Words::Missing => {
             out.push_str("Missing");
+        }
+    }
+}
+
+pub(crate) fn make_in_approval_glance_line(random: &mut Random) -> phone_approval::GlanceLine {
+    match random.variant("phone_approval::GlanceLine", 11) {
+        0 => phone_approval::GlanceLine::Question(make_in_approval_card_text(random)),
+        1 => phone_approval::GlanceLine::Sandbox,
+        2 => phone_approval::GlanceLine::Spending,
+        3 => phone_approval::GlanceLine::Media {
+            kind: make_in_approval_media_kind(random),
+            output: make_in_approval_card_text(random),
+            estimate_nanos: (random.number() as u64),
+            reservation_nanos: random.maybe(|random| (random.number() as u64)),
+        },
+        4 => phone_approval::GlanceLine::Permission {
+            decision: make_in_signed_decision(random),
+            count: (random.count() as usize),
+        },
+        5 => phone_approval::GlanceLine::Secret(make_in_approval_secret_glance(random)),
+        6 => phone_approval::GlanceLine::Settings,
+        7 => phone_approval::GlanceLine::Install {
+            flow: random.text(),
+        },
+        8 => phone_approval::GlanceLine::VaultAccess {
+            who: make_in_signed_who(random),
+            new_plugin: random.yes(),
+        },
+        9 => phone_approval::GlanceLine::RecoveryFile,
+        _ => phone_approval::GlanceLine::Unreadable,
+    }
+}
+
+pub(crate) fn text_in_approval_glance_line(out: &mut String, from: &phone_approval::GlanceLine) {
+    match from {
+        phone_approval::GlanceLine::Question(its_question) => {
+            out.push_str("Question(");
+            out.push_str("question=");
+            text_in_approval_card_text(out, its_question);
+            out.push(')');
+        }
+        phone_approval::GlanceLine::Sandbox => {
+            out.push_str("Sandbox");
+        }
+        phone_approval::GlanceLine::Spending => {
+            out.push_str("Spending");
+        }
+        phone_approval::GlanceLine::Media {
+            kind: its_kind,
+            output: its_output,
+            estimate_nanos: its_estimate_nanos,
+            reservation_nanos: its_reservation_nanos,
+        } => {
+            out.push_str("Media(");
+            out.push_str("kind=");
+            text_in_approval_media_kind(out, its_kind);
+            out.push_str(", output=");
+            text_in_approval_card_text(out, its_output);
+            out.push_str(", estimateNanos=");
+            let _ = write!(out, "{}", *its_estimate_nanos as i64);
+            out.push_str(", reservationNanos=");
+            match its_reservation_nanos {
+                Some(it) => {
+                    let _ = write!(out, "{}", *it as i64);
+                }
+                _ => out.push_str("null"),
+            }
+            out.push(')');
+        }
+        phone_approval::GlanceLine::Permission {
+            decision: its_decision,
+            count: its_count,
+        } => {
+            out.push_str("Permission(");
+            out.push_str("decision=");
+            text_in_signed_decision(out, its_decision);
+            out.push_str(", count=");
+            let _ = write!(out, "{}", *its_count as i64);
+            out.push(')');
+        }
+        phone_approval::GlanceLine::Secret(its_secret) => {
+            out.push_str("Secret(");
+            out.push_str("secret=");
+            text_in_approval_secret_glance(out, its_secret);
+            out.push(')');
+        }
+        phone_approval::GlanceLine::Settings => {
+            out.push_str("Settings");
+        }
+        phone_approval::GlanceLine::Install { flow: its_flow } => {
+            out.push_str("Install(");
+            out.push_str("flow=");
+            out.push_str(its_flow);
+            out.push(')');
+        }
+        phone_approval::GlanceLine::VaultAccess {
+            who: its_who,
+            new_plugin: its_new_plugin,
+        } => {
+            out.push_str("VaultAccess(");
+            out.push_str("who=");
+            text_in_signed_who(out, its_who);
+            out.push_str(", newPlugin=");
+            let _ = write!(out, "{}", its_new_plugin);
+            out.push(')');
+        }
+        phone_approval::GlanceLine::RecoveryFile => {
+            out.push_str("RecoveryFile");
+        }
+        phone_approval::GlanceLine::Unreadable => {
+            out.push_str("Unreadable");
+        }
+    }
+}
+
+pub(crate) fn make_in_approval_media_kind(random: &mut Random) -> phone_approval::MediaKind {
+    match random.variant("phone_approval::MediaKind", 5) {
+        0 => phone_approval::MediaKind::Image,
+        1 => phone_approval::MediaKind::Video,
+        2 => phone_approval::MediaKind::Speech,
+        3 => phone_approval::MediaKind::Transcription,
+        _ => phone_approval::MediaKind::Music,
+    }
+}
+
+pub(crate) fn text_in_approval_media_kind(out: &mut String, from: &phone_approval::MediaKind) {
+    match from {
+        phone_approval::MediaKind::Image => {
+            out.push_str("Image");
+        }
+        phone_approval::MediaKind::Video => {
+            out.push_str("Video");
+        }
+        phone_approval::MediaKind::Speech => {
+            out.push_str("Speech");
+        }
+        phone_approval::MediaKind::Transcription => {
+            out.push_str("Transcription");
+        }
+        phone_approval::MediaKind::Music => {
+            out.push_str("Music");
+        }
+    }
+}
+
+pub(crate) fn make_in_signed_decision(random: &mut Random) -> phone_signed::Decision {
+    match random.variant("phone_signed::Decision", 4) {
+        0 => phone_signed::Decision::Install,
+        1 => phone_signed::Decision::Use,
+        2 => phone_signed::Decision::InstallAndUse,
+        _ => phone_signed::Decision::KeepExisting,
+    }
+}
+
+pub(crate) fn text_in_signed_decision(out: &mut String, from: &phone_signed::Decision) {
+    match from {
+        phone_signed::Decision::Install => {
+            out.push_str("Install");
+        }
+        phone_signed::Decision::Use => {
+            out.push_str("Use");
+        }
+        phone_signed::Decision::InstallAndUse => {
+            out.push_str("InstallAndUse");
+        }
+        phone_signed::Decision::KeepExisting => {
+            out.push_str("KeepExisting");
+        }
+    }
+}
+
+pub(crate) fn make_in_approval_secret_glance(random: &mut Random) -> phone_approval::SecretGlance {
+    match random.variant("phone_approval::SecretGlance", 4) {
+        0 => phone_approval::SecretGlance::Use {
+            count: (random.count() as usize),
+        },
+        1 => phone_approval::SecretGlance::Login {
+            name: random.text(),
+            origins: random.some(|random| random.text()),
+        },
+        2 => phone_approval::SecretGlance::Sudo {
+            user: random.text(),
+        },
+        _ => phone_approval::SecretGlance::Ssh {
+            host: random.text(),
+        },
+    }
+}
+
+pub(crate) fn text_in_approval_secret_glance(
+    out: &mut String,
+    from: &phone_approval::SecretGlance,
+) {
+    match from {
+        phone_approval::SecretGlance::Use { count: its_count } => {
+            out.push_str("Use(");
+            out.push_str("count=");
+            let _ = write!(out, "{}", *its_count as i64);
+            out.push(')');
+        }
+        phone_approval::SecretGlance::Login {
+            name: its_name,
+            origins: its_origins,
+        } => {
+            out.push_str("Login(");
+            out.push_str("name=");
+            out.push_str(its_name);
+            out.push_str(", origins=");
+            crate::examples::list(out, its_origins.iter(), |out, it| {
+                out.push_str(it);
+            });
+            out.push(')');
+        }
+        phone_approval::SecretGlance::Sudo { user: its_user } => {
+            out.push_str("Sudo(");
+            out.push_str("user=");
+            out.push_str(its_user);
+            out.push(')');
+        }
+        phone_approval::SecretGlance::Ssh { host: its_host } => {
+            out.push_str("Ssh(");
+            out.push_str("host=");
+            out.push_str(its_host);
+            out.push(')');
+        }
+    }
+}
+
+pub(crate) fn make_in_signed_who(random: &mut Random) -> phone_signed::Who {
+    match random.variant("phone_signed::Who", 2) {
+        0 => phone_signed::Who::Plugin(random.text()),
+        _ => phone_signed::Who::Module(random.text()),
+    }
+}
+
+pub(crate) fn text_in_signed_who(out: &mut String, from: &phone_signed::Who) {
+    match from {
+        phone_signed::Who::Plugin(its_name) => {
+            out.push_str("Plugin(");
+            out.push_str("name=");
+            out.push_str(its_name);
+            out.push(')');
+        }
+        phone_signed::Who::Module(its_name) => {
+            out.push_str("Module(");
+            out.push_str("name=");
+            out.push_str(its_name);
+            out.push(')');
+        }
+    }
+}
+
+pub(crate) fn make_in_approval_glance_asker(random: &mut Random) -> phone_approval::GlanceAsker {
+    match random.variant("phone_approval::GlanceAsker", 4) {
+        0 => phone_approval::GlanceAsker::Person {
+            person: make_in_approval_who(random),
+        },
+        1 => phone_approval::GlanceAsker::Issuer {
+            module: random.text(),
+        },
+        2 => phone_approval::GlanceAsker::Computer,
+        _ => phone_approval::GlanceAsker::ApprovalNeeded,
+    }
+}
+
+pub(crate) fn text_in_approval_glance_asker(out: &mut String, from: &phone_approval::GlanceAsker) {
+    match from {
+        phone_approval::GlanceAsker::Person { person: its_person } => {
+            out.push_str("Person(");
+            out.push_str("person=");
+            text_in_approval_who(out, its_person);
+            out.push(')');
+        }
+        phone_approval::GlanceAsker::Issuer { module: its_module } => {
+            out.push_str("Issuer(");
+            out.push_str("module=");
+            out.push_str(its_module);
+            out.push(')');
+        }
+        phone_approval::GlanceAsker::Computer => {
+            out.push_str("Computer");
+        }
+        phone_approval::GlanceAsker::ApprovalNeeded => {
+            out.push_str("ApprovalNeeded");
         }
     }
 }
@@ -13928,6 +14223,7 @@ pub(crate) fn make_in_approval_page(random: &mut Random) -> phone_approval::Page
         state: make_in_approval_state(random),
         place: make_in_approval_place(random),
         who: random.maybe(|random| make_in_approval_who(random)),
+        request_calls_itself: random.maybe(|random| make_in_approval_card_text(random)),
         what: random.maybe(|random| (make_in_approval_what(random)).into()),
         end: make_in_approval_end(random),
         continue_until: random.maybe(|random| random.number()),
@@ -13936,6 +14232,7 @@ pub(crate) fn make_in_approval_page(random: &mut Random) -> phone_approval::Page
         ticks_allow: random.maybe(|random| make_in_approval_ticks_allow(random)),
         text: random.maybe(|random| make_in_approval_to_read(random)),
         programs: random.maybe(|random| make_in_approval_programs(random)),
+        has_lookalikes: random.yes(),
         options: random.some(|random| make_in_approval_offer(random)),
         only_decline: random.maybe(|random| make_in_approval_only_decline(random)),
         signed: random.maybe(|random| make_in_approval_signed(random)),
@@ -13951,6 +14248,7 @@ pub(crate) fn text_in_approval_page(out: &mut String, from: &phone_approval::Pag
         state: its_state,
         place: its_place,
         who: its_who,
+        request_calls_itself: its_request_calls_itself,
         what: its_what,
         end: its_end,
         continue_until: its_continue_until,
@@ -13959,6 +14257,7 @@ pub(crate) fn text_in_approval_page(out: &mut String, from: &phone_approval::Pag
         ticks_allow: its_ticks_allow,
         text: its_text,
         programs: its_programs,
+        has_lookalikes: its_has_lookalikes,
         options: its_options,
         only_decline: its_only_decline,
         signed: its_signed,
@@ -13979,6 +14278,13 @@ pub(crate) fn text_in_approval_page(out: &mut String, from: &phone_approval::Pag
     match its_who {
         Some(it) => {
             text_in_approval_who(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", requestCallsItself=");
+    match its_request_calls_itself {
+        Some(it) => {
+            text_in_approval_card_text(out, it);
         }
         _ => out.push_str("null"),
     }
@@ -14025,6 +14331,8 @@ pub(crate) fn text_in_approval_page(out: &mut String, from: &phone_approval::Pag
         }
         _ => out.push_str("null"),
     }
+    out.push_str(", hasLookalikes=");
+    let _ = write!(out, "{}", its_has_lookalikes);
     out.push_str(", options=");
     crate::examples::list(out, its_options.iter(), |out, it| {
         text_in_approval_offer(out, it);
@@ -14705,6 +15013,7 @@ pub(crate) fn make_in_approval_command(random: &mut Random) -> phone_approval::C
         text: make_in_approval_card_text(random),
         folder: make_in_approval_card_text(random),
         shell: make_in_approval_card_text(random),
+        marked: make_in_approval_command_parts(random),
         level: random.text(),
         keeps_running: random.yes(),
         reason: make_in_approval_card_text(random),
@@ -14717,6 +15026,7 @@ pub(crate) fn text_in_approval_command(out: &mut String, from: &phone_approval::
         text: its_text,
         folder: its_folder,
         shell: its_shell,
+        marked: its_marked,
         level: its_level,
         keeps_running: its_keeps_running,
         reason: its_reason,
@@ -14729,6 +15039,8 @@ pub(crate) fn text_in_approval_command(out: &mut String, from: &phone_approval::
     text_in_approval_card_text(out, its_folder);
     out.push_str(", shell=");
     text_in_approval_card_text(out, its_shell);
+    out.push_str(", marked=");
+    text_in_approval_command_parts(out, its_marked);
     out.push_str(", level=");
     out.push_str(its_level);
     out.push_str(", keepsRunning=");
@@ -14743,6 +15055,68 @@ pub(crate) fn text_in_approval_command(out: &mut String, from: &phone_approval::
         _ => out.push_str("null"),
     }
     out.push(')');
+}
+
+pub(crate) fn make_in_approval_command_parts(random: &mut Random) -> phone_approval::CommandParts {
+    phone_approval::CommandParts {
+        lines: random.some(|random| make_in_approval_paragraph(random)),
+        folder: make_in_approval_paragraph(random),
+        shell: make_in_approval_paragraph(random),
+    }
+}
+
+pub(crate) fn text_in_approval_command_parts(
+    out: &mut String,
+    from: &phone_approval::CommandParts,
+) {
+    let phone_approval::CommandParts {
+        lines: its_lines,
+        folder: its_folder,
+        shell: its_shell,
+    } = from;
+    out.push_str("CommandParts(");
+    out.push_str("lines=");
+    crate::examples::list(out, its_lines.iter(), |out, it| {
+        text_in_approval_paragraph(out, it);
+    });
+    out.push_str(", folder=");
+    text_in_approval_paragraph(out, its_folder);
+    out.push_str(", shell=");
+    text_in_approval_paragraph(out, its_shell);
+    out.push(')');
+}
+
+pub(crate) fn make_in_approval_paragraph(random: &mut Random) -> phone_approval::Paragraph {
+    phone_approval::Paragraph {
+        parts: random.some(|random| make_in_approval_part(random)),
+    }
+}
+
+pub(crate) fn text_in_approval_paragraph(out: &mut String, from: &phone_approval::Paragraph) {
+    let phone_approval::Paragraph { parts: its_parts } = from;
+    out.push_str("Paragraph(..)");
+}
+
+pub(crate) fn make_in_approval_part(random: &mut Random) -> phone_approval::Part {
+    match random.variant("phone_approval::Part", 3) {
+        0 => phone_approval::Part::Words(random.text()),
+        1 => phone_approval::Part::Code(random.text()),
+        _ => phone_approval::Part::Lookalike(random.text()),
+    }
+}
+
+pub(crate) fn text_in_approval_part(out: &mut String, from: &phone_approval::Part) {
+    match from {
+        phone_approval::Part::Words(its_text) => {
+            out.push_str("Words(..)");
+        }
+        phone_approval::Part::Code(its_text) => {
+            out.push_str("Code(..)");
+        }
+        phone_approval::Part::Lookalike(its_text) => {
+            out.push_str("Lookalike(..)");
+        }
+    }
 }
 
 pub(crate) fn make_in_approval_tool(random: &mut Random) -> phone_approval::Tool {
@@ -15326,32 +15700,6 @@ pub(crate) fn text_in_signed_permission(out: &mut String, from: &phone_signed::P
         _ => out.push_str("null"),
     }
     out.push(')');
-}
-
-pub(crate) fn make_in_signed_decision(random: &mut Random) -> phone_signed::Decision {
-    match random.variant("phone_signed::Decision", 4) {
-        0 => phone_signed::Decision::Install,
-        1 => phone_signed::Decision::Use,
-        2 => phone_signed::Decision::InstallAndUse,
-        _ => phone_signed::Decision::KeepExisting,
-    }
-}
-
-pub(crate) fn text_in_signed_decision(out: &mut String, from: &phone_signed::Decision) {
-    match from {
-        phone_signed::Decision::Install => {
-            out.push_str("Install");
-        }
-        phone_signed::Decision::Use => {
-            out.push_str("Use");
-        }
-        phone_signed::Decision::InstallAndUse => {
-            out.push_str("InstallAndUse");
-        }
-        phone_signed::Decision::KeepExisting => {
-            out.push_str("KeepExisting");
-        }
-    }
 }
 
 pub(crate) fn make_in_signed_row(random: &mut Random) -> phone_signed::Row {
@@ -16109,7 +16457,9 @@ pub(crate) fn text_in_approval_text_id(out: &mut String, from: &phone_approval::
 pub(crate) fn make_in_approval_programs(random: &mut Random) -> phone_approval::Programs {
     phone_approval::Programs {
         project: make_in_approval_card_text(random),
+        marked_project: make_in_approval_paragraph(random),
         programs: random.some(|random| make_in_approval_card_text(random)),
+        marked_programs: random.some(|random| make_in_approval_paragraph(random)),
         worktrees: random.maybe(|random| make_in_approval_worktrees(random)),
         are: make_in_approval_programs_are(random),
     }
@@ -16118,16 +16468,24 @@ pub(crate) fn make_in_approval_programs(random: &mut Random) -> phone_approval::
 pub(crate) fn text_in_approval_programs(out: &mut String, from: &phone_approval::Programs) {
     let phone_approval::Programs {
         project: its_project,
+        marked_project: its_marked_project,
         programs: its_programs,
+        marked_programs: its_marked_programs,
         worktrees: its_worktrees,
         are: its_are,
     } = from;
     out.push_str("Programs(");
     out.push_str("project=");
     text_in_approval_card_text(out, its_project);
+    out.push_str(", markedProject=");
+    text_in_approval_paragraph(out, its_marked_project);
     out.push_str(", programs=");
     crate::examples::list(out, its_programs.iter(), |out, it| {
         text_in_approval_card_text(out, it);
+    });
+    out.push_str(", markedPrograms=");
+    crate::examples::list(out, its_marked_programs.iter(), |out, it| {
+        text_in_approval_paragraph(out, it);
     });
     out.push_str(", worktrees=");
     match its_worktrees {
@@ -16144,6 +16502,7 @@ pub(crate) fn text_in_approval_programs(out: &mut String, from: &phone_approval:
 pub(crate) fn make_in_approval_worktrees(random: &mut Random) -> phone_approval::Worktrees {
     phone_approval::Worktrees {
         folders: random.some(|random| make_in_approval_card_text(random)),
+        marked_folders: random.some(|random| make_in_approval_paragraph(random)),
         is_ticked: random.yes(),
     }
 }
@@ -16151,12 +16510,17 @@ pub(crate) fn make_in_approval_worktrees(random: &mut Random) -> phone_approval:
 pub(crate) fn text_in_approval_worktrees(out: &mut String, from: &phone_approval::Worktrees) {
     let phone_approval::Worktrees {
         folders: its_folders,
+        marked_folders: its_marked_folders,
         is_ticked: its_is_ticked,
     } = from;
     out.push_str("Worktrees(");
     out.push_str("folders=");
     crate::examples::list(out, its_folders.iter(), |out, it| {
         text_in_approval_card_text(out, it);
+    });
+    out.push_str(", markedFolders=");
+    crate::examples::list(out, its_marked_folders.iter(), |out, it| {
+        text_in_approval_paragraph(out, it);
     });
     out.push_str(", isTicked=");
     let _ = write!(out, "{}", its_is_ticked);
@@ -16416,7 +16780,7 @@ pub(crate) fn text_in_approval_not_here(out: &mut String, from: &phone_approval:
 }
 
 pub(crate) fn make_in_approval_only_decline(random: &mut Random) -> phone_approval::OnlyDecline {
-    match random.variant("phone_approval::OnlyDecline", 8) {
+    match random.variant("phone_approval::OnlyDecline", 9) {
         0 => phone_approval::OnlyDecline::NotBuilt,
         1 => phone_approval::OnlyDecline::UnknownKind,
         2 => phone_approval::OnlyDecline::UnknownChoice,
@@ -16424,7 +16788,8 @@ pub(crate) fn make_in_approval_only_decline(random: &mut Random) -> phone_approv
         4 => phone_approval::OnlyDecline::HiddenCharacters,
         5 => phone_approval::OnlyDecline::Input,
         6 => phone_approval::OnlyDecline::NoDecline,
-        _ => phone_approval::OnlyDecline::NoComputerName,
+        7 => phone_approval::OnlyDecline::NoComputerName,
+        _ => phone_approval::OnlyDecline::AppNotProven,
     }
 }
 
@@ -16453,6 +16818,9 @@ pub(crate) fn text_in_approval_only_decline(out: &mut String, from: &phone_appro
         }
         phone_approval::OnlyDecline::NoComputerName => {
             out.push_str("NoComputerName");
+        }
+        phone_approval::OnlyDecline::AppNotProven => {
+            out.push_str("AppNotProven");
         }
     }
 }
@@ -18144,30 +18512,6 @@ pub(crate) fn text_in_signed_vault_access(out: &mut String, from: &phone_signed:
     out.push(')');
 }
 
-pub(crate) fn make_in_signed_who(random: &mut Random) -> phone_signed::Who {
-    match random.variant("phone_signed::Who", 2) {
-        0 => phone_signed::Who::Plugin(random.text()),
-        _ => phone_signed::Who::Module(random.text()),
-    }
-}
-
-pub(crate) fn text_in_signed_who(out: &mut String, from: &phone_signed::Who) {
-    match from {
-        phone_signed::Who::Plugin(its_name) => {
-            out.push_str("Plugin(");
-            out.push_str("name=");
-            out.push_str(its_name);
-            out.push(')');
-        }
-        phone_signed::Who::Module(its_name) => {
-            out.push_str("Module(");
-            out.push_str("name=");
-            out.push_str(its_name);
-            out.push(')');
-        }
-    }
-}
-
 pub(crate) fn make_in_signed_vault_change(random: &mut Random) -> phone_signed::VaultChange {
     match random.variant("phone_signed::VaultChange", 2) {
         0 => phone_signed::VaultChange::TakesIn {
@@ -18429,24 +18773,6 @@ pub(crate) fn text_in_approval_change_words(out: &mut String, from: &phone_appro
         text_in_approval_part(out, it);
     });
     out.push(')');
-}
-
-pub(crate) fn make_in_approval_part(random: &mut Random) -> phone_approval::Part {
-    match random.variant("phone_approval::Part", 2) {
-        0 => phone_approval::Part::Words(random.text()),
-        _ => phone_approval::Part::Code(random.text()),
-    }
-}
-
-pub(crate) fn text_in_approval_part(out: &mut String, from: &phone_approval::Part) {
-    match from {
-        phone_approval::Part::Words(its_text) => {
-            out.push_str("Words(..)");
-        }
-        phone_approval::Part::Code(its_text) => {
-            out.push_str("Code(..)");
-        }
-    }
 }
 
 pub(crate) fn make_in_approval_switch(random: &mut Random) -> phone_approval::Switch {
@@ -18729,19 +19055,24 @@ pub(crate) fn text_in_approval_vault_place(out: &mut String, from: &phone_approv
 }
 
 pub(crate) fn make_in_approval_line(random: &mut Random) -> phone_approval::Line {
-    match random.variant("phone_approval::Line", 11) {
+    match random.variant("phone_approval::Line", 13) {
         0 => phone_approval::Line::Changed,
-        1 => phone_approval::Line::Replaced,
-        2 => phone_approval::Line::TextChanged,
-        3 => phone_approval::Line::WrongChoices {
+        1 => phone_approval::Line::ChoicesGone {
+            names: random.some(|random| make_in_approval_card_text(random)),
+            more: (random.count() as usize),
+        },
+        2 => phone_approval::Line::Replaced,
+        3 => phone_approval::Line::TextChanged,
+        4 => phone_approval::Line::WrongChoices {
             section: random.text(),
         },
-        4 => phone_approval::Line::NothingApproved,
-        5 => phone_approval::Line::NoCheck(make_in_approval_no_check(random)),
-        6 => phone_approval::Line::NotOffered,
-        7 => phone_approval::Line::PhoneNotAccepted,
-        8 => phone_approval::Line::NotAnswered,
-        9 => phone_approval::Line::NotSent,
+        5 => phone_approval::Line::NothingApproved,
+        6 => phone_approval::Line::ConfirmationNowNeeded,
+        7 => phone_approval::Line::NoCheck(make_in_approval_no_check(random)),
+        8 => phone_approval::Line::NotOffered,
+        9 => phone_approval::Line::PhoneNotAccepted,
+        10 => phone_approval::Line::NotAnswered,
+        11 => phone_approval::Line::NotSent,
         _ => phone_approval::Line::Signed(make_in_approval_signed_line(random)),
     }
 }
@@ -18750,6 +19081,19 @@ pub(crate) fn text_in_approval_line(out: &mut String, from: &phone_approval::Lin
     match from {
         phone_approval::Line::Changed => {
             out.push_str("Changed");
+        }
+        phone_approval::Line::ChoicesGone {
+            names: its_names,
+            more: its_more,
+        } => {
+            out.push_str("ChoicesGone(");
+            out.push_str("names=");
+            crate::examples::list(out, its_names.iter(), |out, it| {
+                text_in_approval_card_text(out, it);
+            });
+            out.push_str(", more=");
+            let _ = write!(out, "{}", *its_more as i64);
+            out.push(')');
         }
         phone_approval::Line::Replaced => {
             out.push_str("Replaced");
@@ -18767,6 +19111,9 @@ pub(crate) fn text_in_approval_line(out: &mut String, from: &phone_approval::Lin
         }
         phone_approval::Line::NothingApproved => {
             out.push_str("NothingApproved");
+        }
+        phone_approval::Line::ConfirmationNowNeeded => {
+            out.push_str("ConfirmationNowNeeded");
         }
         phone_approval::Line::NoCheck(its_why) => {
             out.push_str("NoCheck(");
@@ -18985,17 +19332,6 @@ pub(crate) fn text_in_approval_opened_text(out: &mut String, from: &phone_approv
         paragraphs: its_paragraphs,
     } = from;
     out.push_str("OpenedText(..)");
-}
-
-pub(crate) fn make_in_approval_paragraph(random: &mut Random) -> phone_approval::Paragraph {
-    phone_approval::Paragraph {
-        parts: random.some(|random| make_in_approval_part(random)),
-    }
-}
-
-pub(crate) fn text_in_approval_paragraph(out: &mut String, from: &phone_approval::Paragraph) {
-    let phone_approval::Paragraph { parts: its_parts } = from;
-    out.push_str("Paragraph(..)");
 }
 
 pub(crate) fn make_notes_news(random: &mut Random) -> phone_core::NotesNews {

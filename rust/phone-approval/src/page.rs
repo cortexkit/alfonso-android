@@ -40,6 +40,9 @@ pub struct Page {
     /// Who asks. `None` until the card is there, and on a card whose yes is a signature when nothing that is signed names
     /// somebody. For a change of settings it's the computer itself, and for access to the vault the facts say it.
     pub who: Option<Who>,
+    /// “The request calls itself ‹name›.” The card's own label, when it differs from the device's name for the same Fonso.
+    /// Nobody signed this label. Show it as a separate warning, never instead of the known name.
+    pub request_calls_itself: Option<CardText>,
     /// What a yes would allow. `None` until the card is there.
     pub what: Option<Arc<What>>,
     /// When the request is over.
@@ -57,6 +60,8 @@ pub struct Page {
     pub text: Option<ToRead>,
     /// The programs that a yes can allow for good, on the card of a command.
     pub programs: Option<Programs>,
+    /// “Underlined characters can look like other characters. Check them before you tap Run once.” This hint does not limit the yes.
+    pub has_lookalikes: bool,
     /// The answers that are offered here, in the card's order, except that the yes for programs always stands behind "Run once".
     /// They are there while the request is open, and they stand still while an answer
     /// is on its way and in [`State::GivesWay`].
@@ -386,6 +391,8 @@ pub enum OnlyDecline {
     NoDecline,
     /// The caller hasn't given the computer's name, so nobody could see where a yes would count.
     NoComputerName,
+    /// “This device can’t prove that it runs the official Alfonso app, so it can’t approve running this command. You can still decline.”
+    AppNotProven,
 }
 
 /// What just happened. The newest one wins.
@@ -393,6 +400,13 @@ pub enum OnlyDecline {
 pub enum Line {
     /// "The request changed. Review it again."
     Changed,
+    /// “This request changed while you were choosing. ‹Mail› is gone; your other choices are kept.”
+    ChoicesGone {
+        /// Names of up to three previously chosen items, in the order they were offered.
+        names: Vec<CardText>,
+        /// How many more choices disappeared.
+        more: usize,
+    },
     /// "This request changed while you had it open. Please look again." The page is about another card now, see
     /// [`Page::id`].
     Replaced,
@@ -405,6 +419,8 @@ pub enum Line {
     },
     /// "Nothing was approved.": the check was cancelled, or the computer wants one.
     NothingApproved,
+    /// “Nothing was approved. This request now needs your confirmation.”
+    ConfirmationNowNeeded,
     /// The check can't be done on this device.
     NoCheck(NoCheck),
     /// The computer doesn't offer this option any more. Nothing was allowed.
@@ -606,6 +622,8 @@ pub struct Command {
     pub folder: CardText,
     /// The shell it runs in.
     pub shell: CardText,
+    /// The same command, folder and shell, with lookalikes marked for display only.
+    pub marked: CommandParts,
     /// The sandbox that it leaves: `credentials`, `standard` or `strict`. New words can come.
     pub level: String,
     /// "Keeps running after you answer."
@@ -614,6 +632,26 @@ pub struct Command {
     pub reason: CardText,
     /// The service's own sentence right below the command, for one of which it couldn't read every part.
     pub note: Option<CardText>,
+}
+
+/// The pieces of a sandbox command and its paths, with lookalikes distinguished from characters that cannot be drawn.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CommandParts {
+    /// One paragraph per command line, including empty lines.
+    pub lines: Vec<crate::Paragraph>,
+    /// The folder it runs in.
+    pub folder: crate::Paragraph,
+    /// The shell it runs in.
+    pub shell: crate::Paragraph,
+}
+
+impl CommandParts {
+    pub(crate) fn has_lookalikes(&self) -> bool {
+        self.lines
+            .iter()
+            .chain([&self.folder, &self.shell])
+            .any(crate::lookalikes::has_marks)
+    }
 }
 
 /// What a tool wants to do.

@@ -250,6 +250,7 @@ import io.cortexkit.alfonso.bridge.approval.CheckAbout as CheckAboutOfApproval
 import io.cortexkit.alfonso.bridge.approval.ChoicesVersion as ChoicesVersionOfApproval
 import io.cortexkit.alfonso.bridge.approval.Choosing as ChoosingOfApproval
 import io.cortexkit.alfonso.bridge.approval.Command as CommandOfApproval
+import io.cortexkit.alfonso.bridge.approval.CommandParts as CommandPartsOfApproval
 import io.cortexkit.alfonso.bridge.approval.Comparison as ComparisonOfApproval
 import io.cortexkit.alfonso.bridge.approval.Difference as DifferenceOfApproval
 import io.cortexkit.alfonso.bridge.approval.DryRun as DryRunOfApproval
@@ -260,11 +261,14 @@ import io.cortexkit.alfonso.bridge.approval.Field as FieldOfApproval
 import io.cortexkit.alfonso.bridge.approval.FieldState as FieldStateOfApproval
 import io.cortexkit.alfonso.bridge.approval.Fonso as FonsoOfApproval
 import io.cortexkit.alfonso.bridge.approval.ForGood as ForGoodOfApproval
+import io.cortexkit.alfonso.bridge.approval.GlanceAsker as GlanceAskerOfApproval
+import io.cortexkit.alfonso.bridge.approval.GlanceLine as GlanceLineOfApproval
 import io.cortexkit.alfonso.bridge.approval.Gone as GoneOfApproval
 import io.cortexkit.alfonso.bridge.approval.Kind as KindOfApproval
 import io.cortexkit.alfonso.bridge.approval.Labeled as LabeledOfApproval
 import io.cortexkit.alfonso.bridge.approval.LeftOut as LeftOutOfApproval
 import io.cortexkit.alfonso.bridge.approval.Line as LineOfApproval
+import io.cortexkit.alfonso.bridge.approval.MediaKind as MediaKindOfApproval
 import io.cortexkit.alfonso.bridge.approval.NoCheck as NoCheckOfApproval
 import io.cortexkit.alfonso.bridge.approval.NoYes as NoYesOfApproval
 import io.cortexkit.alfonso.bridge.approval.NotHere as NotHereOfApproval
@@ -283,6 +287,7 @@ import io.cortexkit.alfonso.bridge.approval.ProgramsAre as ProgramsAreOfApproval
 import io.cortexkit.alfonso.bridge.approval.Rows as RowsOfApproval
 import io.cortexkit.alfonso.bridge.approval.RowsId as RowsIdOfApproval
 import io.cortexkit.alfonso.bridge.approval.SaysItself as SaysItselfOfApproval
+import io.cortexkit.alfonso.bridge.approval.SecretGlance as SecretGlanceOfApproval
 import io.cortexkit.alfonso.bridge.approval.Section as SectionOfApproval
 import io.cortexkit.alfonso.bridge.approval.Settled as SettledOfApproval
 import io.cortexkit.alfonso.bridge.approval.Signed as SignedOfApproval
@@ -1011,6 +1016,7 @@ import io.cortexkit.alfonso.bridge.flat.InApprovalCheckAbout as FlatInApprovalCh
 import io.cortexkit.alfonso.bridge.flat.InApprovalCheckAboutVariant as FlatInApprovalCheckAboutVariant
 import io.cortexkit.alfonso.bridge.flat.InApprovalChoosing as FlatInApprovalChoosing
 import io.cortexkit.alfonso.bridge.flat.InApprovalCommand as FlatInApprovalCommand
+import io.cortexkit.alfonso.bridge.flat.InApprovalCommandParts as FlatInApprovalCommandParts
 import io.cortexkit.alfonso.bridge.flat.InApprovalComparison as FlatInApprovalComparison
 import io.cortexkit.alfonso.bridge.flat.InApprovalDifference as FlatInApprovalDifference
 import io.cortexkit.alfonso.bridge.flat.InApprovalDryRun as FlatInApprovalDryRun
@@ -1022,6 +1028,10 @@ import io.cortexkit.alfonso.bridge.flat.InApprovalFact as FlatInApprovalFact
 import io.cortexkit.alfonso.bridge.flat.InApprovalField as FlatInApprovalField
 import io.cortexkit.alfonso.bridge.flat.InApprovalFonso as FlatInApprovalFonso
 import io.cortexkit.alfonso.bridge.flat.InApprovalForGood as FlatInApprovalForGood
+import io.cortexkit.alfonso.bridge.flat.InApprovalGlanceAsker as FlatInApprovalGlanceAsker
+import io.cortexkit.alfonso.bridge.flat.InApprovalGlanceAskerVariant as FlatInApprovalGlanceAskerVariant
+import io.cortexkit.alfonso.bridge.flat.InApprovalGlanceLine as FlatInApprovalGlanceLine
+import io.cortexkit.alfonso.bridge.flat.InApprovalGlanceLineVariant as FlatInApprovalGlanceLineVariant
 import io.cortexkit.alfonso.bridge.flat.InApprovalKind as FlatInApprovalKind
 import io.cortexkit.alfonso.bridge.flat.InApprovalKindVariant as FlatInApprovalKindVariant
 import io.cortexkit.alfonso.bridge.flat.InApprovalLabeled as FlatInApprovalLabeled
@@ -1048,6 +1058,8 @@ import io.cortexkit.alfonso.bridge.flat.InApprovalPlaceVariant as FlatInApproval
 import io.cortexkit.alfonso.bridge.flat.InApprovalPrograms as FlatInApprovalPrograms
 import io.cortexkit.alfonso.bridge.flat.InApprovalRows as FlatInApprovalRows
 import io.cortexkit.alfonso.bridge.flat.InApprovalSaysItself as FlatInApprovalSaysItself
+import io.cortexkit.alfonso.bridge.flat.InApprovalSecretGlance as FlatInApprovalSecretGlance
+import io.cortexkit.alfonso.bridge.flat.InApprovalSecretGlanceVariant as FlatInApprovalSecretGlanceVariant
 import io.cortexkit.alfonso.bridge.flat.InApprovalSection as FlatInApprovalSection
 import io.cortexkit.alfonso.bridge.flat.InApprovalSettled as FlatInApprovalSettled
 import io.cortexkit.alfonso.bridge.flat.InApprovalSigned as FlatInApprovalSigned
@@ -4025,11 +4037,18 @@ internal class DownReader {
     private val inApprovalCheckPlace = FlatInApprovalPlace()
     private val inApprovalCheckWho = FlatInApprovalWho()
     private val inApprovalChoosingSection = FlatInApprovalSection()
+    private val inApprovalCommandMarked = FlatInApprovalCommandParts()
+    private val inApprovalCommandPartsFolder = FlatInApprovalParagraph()
+    private val inApprovalCommandPartsLines = FlatInApprovalParagraph()
+    private val inApprovalCommandPartsShell = FlatInApprovalParagraph()
     private val inApprovalComparisonRows = FlatInApprovalDifference()
     private val inApprovalDifferenceChange = FlatInApprovalChange()
     private val inApprovalForGoodLasts = FlatInSignedLasts()
     private val inApprovalForGoodLines = FlatInSignedPermissionLine()
     private val inApprovalForGoodPermission = FlatInSignedPermission()
+    private val inApprovalGlanceAskerPersonPerson = FlatInApprovalWho()
+    private val inApprovalGlanceLineSecretSecret = FlatInApprovalSecretGlance()
+    private val inApprovalGlanceLineVaultAccessWho = FlatInSignedWho()
     private val inApprovalLeftOutCode = FlatVaultCode()
     private val inApprovalLineSignedLine = FlatInApprovalSignedLine()
     private val inApprovalNoYesNotHereWhy = FlatInApprovalNotHere()
@@ -4054,6 +4073,8 @@ internal class DownReader {
     private val inApprovalPaleNotHereNotHereWhy = FlatInApprovalNotHere()
     private val inApprovalParagraphParts = FlatInApprovalPart()
     private val inApprovalPathStepParts = FlatInApprovalPart()
+    private val inApprovalProgramsMarkedPrograms = FlatInApprovalParagraph()
+    private val inApprovalProgramsMarkedProject = FlatInApprovalParagraph()
     private val inApprovalProgramsWorktrees = FlatInApprovalWorktrees()
     private val inApprovalSaysItselfCapabilities = FlatInApprovalFact()
     private val inApprovalSaysItselfChanges = FlatInApprovalLabeled()
@@ -4103,6 +4124,7 @@ internal class DownReader {
     private val inApprovalWhatTool = FlatInApprovalTool()
     private val inApprovalWhoFonsoFonso = FlatInApprovalFonso()
     private val inApprovalWhoWorkerOf = FlatInApprovalFonso()
+    private val inApprovalWorktreesMarkedFolders = FlatInApprovalParagraph()
     private val inApprovalYesChoice = FlatInSignedChoice()
     private val inArtifactsAboutFileShortIt = FlatInArtifactsShortType()
     private val inArtifactsOpensArtifactOpening = FlatInDocumentsOpening()
@@ -6069,6 +6091,8 @@ internal class DownReader {
     private val waitingPlanApplyMode = FlatApplyMode()
     private val waitsComputers = FlatPairOfComputerKeyAndI64()
     private val whereNowMoves = FlatOnTheWay()
+    private val wordsApprovalAsker = FlatInApprovalGlanceAsker()
+    private val wordsApprovalLine = FlatInApprovalGlanceLine()
     private val workFactsChosen = FlatInDetailsWorkKind()
     private val workFactsKinds = FlatInDetailsKindChoice()
     private val workFactsList = FlatListFacts()
@@ -7203,9 +7227,68 @@ internal class DownReader {
 
     fun words(from: FlatWords): Words = when (val variant = from.variant()) {
         FlatWordsVariant.Text -> Words.Text(text = from.text())
-        FlatWordsVariant.Signed -> Words.Signed
+        FlatWordsVariant.Approval -> Words.Approval(
+            line = inApprovalGlanceLine(from.line(wordsApprovalLine)),
+            asker = inApprovalGlanceAsker(from.asker(wordsApprovalAsker)),
+        )
         FlatWordsVariant.Missing -> Words.Missing
         else -> throw BadBytes("Words $variant")
+    }
+
+    fun inApprovalGlanceLine(from: FlatInApprovalGlanceLine): GlanceLineOfApproval = when (val variant = from.variant()) {
+        FlatInApprovalGlanceLineVariant.Question -> GlanceLineOfApproval.Question(question = CardTextOfApproval(from.question()))
+        FlatInApprovalGlanceLineVariant.Sandbox -> GlanceLineOfApproval.Sandbox
+        FlatInApprovalGlanceLineVariant.Spending -> GlanceLineOfApproval.Spending
+        FlatInApprovalGlanceLineVariant.Media -> GlanceLineOfApproval.Media(
+            kind = inApprovalMediaKind(from.kind()),
+            output = CardTextOfApproval(from.output()),
+            estimateNanos = from.estimateNanos(),
+            reservationNanos = if (from.hasReservationNanos()) from.reservationNanos() else null,
+        )
+        FlatInApprovalGlanceLineVariant.Permission -> GlanceLineOfApproval.Permission(decision = inSignedDecision(from.decision()), count = from.count())
+        FlatInApprovalGlanceLineVariant.Secret -> GlanceLineOfApproval.Secret(
+            secret = inApprovalSecretGlance(from.secret(inApprovalGlanceLineSecretSecret)),
+        )
+        FlatInApprovalGlanceLineVariant.Settings -> GlanceLineOfApproval.Settings
+        FlatInApprovalGlanceLineVariant.Install -> GlanceLineOfApproval.Install(flow = from.flow())
+        FlatInApprovalGlanceLineVariant.VaultAccess -> GlanceLineOfApproval.VaultAccess(
+            who = inSignedWho(from.who(inApprovalGlanceLineVaultAccessWho)),
+            newPlugin = from.newPlugin(),
+        )
+        FlatInApprovalGlanceLineVariant.RecoveryFile -> GlanceLineOfApproval.RecoveryFile
+        FlatInApprovalGlanceLineVariant.Unreadable -> GlanceLineOfApproval.Unreadable
+        else -> throw BadBytes("GlanceLineOfApproval $variant")
+    }
+
+    private fun inApprovalMediaKind(number: Int) = MediaKindOfApproval.entries[number]
+
+    private fun inSignedDecision(number: Int) = DecisionOfSigned.entries[number]
+
+    fun inApprovalSecretGlance(from: FlatInApprovalSecretGlance): SecretGlanceOfApproval = when (val variant = from.variant()) {
+        FlatInApprovalSecretGlanceVariant.Use -> SecretGlanceOfApproval.Use(count = from.count())
+        FlatInApprovalSecretGlanceVariant.Login -> SecretGlanceOfApproval.Login(
+            name = from.name(),
+            origins = list(from.originsLength()) { from.origins(it) },
+        )
+        FlatInApprovalSecretGlanceVariant.Sudo -> SecretGlanceOfApproval.Sudo(user = from.user())
+        FlatInApprovalSecretGlanceVariant.Ssh -> SecretGlanceOfApproval.Ssh(host = from.host())
+        else -> throw BadBytes("SecretGlanceOfApproval $variant")
+    }
+
+    fun inSignedWho(from: FlatInSignedWho): WhoOfSigned = when (val variant = from.variant()) {
+        FlatInSignedWhoVariant.Plugin -> WhoOfSigned.Plugin(name = from.name())
+        FlatInSignedWhoVariant.Module -> WhoOfSigned.Module(name = from.name())
+        else -> throw BadBytes("WhoOfSigned $variant")
+    }
+
+    fun inApprovalGlanceAsker(from: FlatInApprovalGlanceAsker): GlanceAskerOfApproval = when (val variant = from.variant()) {
+        FlatInApprovalGlanceAskerVariant.Person -> GlanceAskerOfApproval.Person(
+            person = inApprovalWho(from.person(inApprovalGlanceAskerPersonPerson)),
+        )
+        FlatInApprovalGlanceAskerVariant.Issuer -> GlanceAskerOfApproval.Issuer(module = from.module())
+        FlatInApprovalGlanceAskerVariant.Computer -> GlanceAskerOfApproval.Computer
+        FlatInApprovalGlanceAskerVariant.ApprovalNeeded -> GlanceAskerOfApproval.ApprovalNeeded
+        else -> throw BadBytes("GlanceAskerOfApproval $variant")
     }
 
     fun bellFacts(from: FlatBellFacts): BellFacts = BellFacts(
@@ -8713,6 +8796,7 @@ internal class DownReader {
         state = inApprovalState(from.state(inApprovalPageState)),
         place = inApprovalPlace(from.place(inApprovalPagePlace)),
         who = from.who(inApprovalPageWho)?.let { inApprovalWho(it) },
+        requestCallsItself = from.requestCallsItself()?.let { CardTextOfApproval(it) },
         what = from.what(inApprovalPageWhat)?.let { inApprovalWhat(it) },
         end = inApprovalEnd(from.end(inApprovalPageEnd)),
         continueUntil = if (from.hasContinueUntil()) from.continueUntil() else null,
@@ -8721,6 +8805,7 @@ internal class DownReader {
         ticksAllow = from.ticksAllow(inApprovalPageTicksAllow)?.let { inApprovalTicksAllow(it) },
         text = from.text(inApprovalPageText)?.let { inApprovalToRead(it) },
         programs = from.programs(inApprovalPagePrograms)?.let { inApprovalPrograms(it) },
+        hasLookalikes = from.hasLookalikes(),
         options = list(from.optionsLength()) { inApprovalOffer(from.options(inApprovalPageOptions, it)) },
         onlyDecline = if (from.hasOnlyDecline()) inApprovalOnlyDecline(from.onlyDecline()) else null,
         signed = from.signed(inApprovalPageSigned)?.let { inApprovalSigned(it) },
@@ -8836,11 +8921,29 @@ internal class DownReader {
         text = CardTextOfApproval(from.text()),
         folder = CardTextOfApproval(from.folder()),
         shell = CardTextOfApproval(from.shell()),
+        marked = inApprovalCommandParts(from.marked(inApprovalCommandMarked)),
         level = from.level(),
         keepsRunning = from.keepsRunning(),
         reason = CardTextOfApproval(from.reason()),
         note = from.note()?.let { CardTextOfApproval(it) },
     )
+
+    fun inApprovalCommandParts(from: FlatInApprovalCommandParts): CommandPartsOfApproval = CommandPartsOfApproval(
+        lines = list(from.linesLength()) { inApprovalParagraph(from.lines(inApprovalCommandPartsLines, it)) },
+        folder = inApprovalParagraph(from.folder(inApprovalCommandPartsFolder)),
+        shell = inApprovalParagraph(from.shell(inApprovalCommandPartsShell)),
+    )
+
+    fun inApprovalParagraph(from: FlatInApprovalParagraph): ParagraphOfApproval = ParagraphOfApproval(
+        parts = list(from.partsLength()) { inApprovalPart(from.parts(inApprovalParagraphParts, it)) },
+    )
+
+    fun inApprovalPart(from: FlatInApprovalPart): PartOfApproval = when (val variant = from.variant()) {
+        FlatInApprovalPartVariant.Words -> PartOfApproval.Words(text = from.text())
+        FlatInApprovalPartVariant.Code -> PartOfApproval.Code(text = from.text())
+        FlatInApprovalPartVariant.Lookalike -> PartOfApproval.Lookalike(text = from.text())
+        else -> throw BadBytes("PartOfApproval $variant")
+    }
 
     fun inApprovalTool(from: FlatInApprovalTool): ToolOfApproval = ToolOfApproval(
         command = from.command()?.let { CardTextOfApproval(it) },
@@ -8963,8 +9066,6 @@ internal class DownReader {
         records = list(from.recordsLength()) { inSignedRecord(from.records(inSignedPermissionRecords, it)) },
         request = from.request(inSignedPermissionRequest)?.let { inSignedVaultRequest(it) },
     )
-
-    private fun inSignedDecision(number: Int) = DecisionOfSigned.entries[number]
 
     fun inSignedRow(from: FlatInSignedRow): RowOfSigned = RowOfSigned(
         holder = inSignedHolder(from.holder(inSignedRowHolder)),
@@ -9119,13 +9220,16 @@ internal class DownReader {
 
     fun inApprovalPrograms(from: FlatInApprovalPrograms): ProgramsOfApproval = ProgramsOfApproval(
         project = CardTextOfApproval(from.project()),
+        markedProject = inApprovalParagraph(from.markedProject(inApprovalProgramsMarkedProject)),
         programs = list(from.programsLength()) { CardTextOfApproval(from.programs(it)) },
+        markedPrograms = list(from.markedProgramsLength()) { inApprovalParagraph(from.markedPrograms(inApprovalProgramsMarkedPrograms, it)) },
         worktrees = from.worktrees(inApprovalProgramsWorktrees)?.let { inApprovalWorktrees(it) },
         are = inApprovalProgramsAre(from.are()),
     )
 
     fun inApprovalWorktrees(from: FlatInApprovalWorktrees): WorktreesOfApproval = WorktreesOfApproval(
         folders = list(from.foldersLength()) { CardTextOfApproval(from.folders(it)) },
+        markedFolders = list(from.markedFoldersLength()) { inApprovalParagraph(from.markedFolders(inApprovalWorktreesMarkedFolders, it)) },
         isTicked = from.isTicked(),
     )
 
@@ -9527,12 +9631,6 @@ internal class DownReader {
         endsAtMs = from.endsAtMs(),
     )
 
-    fun inSignedWho(from: FlatInSignedWho): WhoOfSigned = when (val variant = from.variant()) {
-        FlatInSignedWhoVariant.Plugin -> WhoOfSigned.Plugin(name = from.name())
-        FlatInSignedWhoVariant.Module -> WhoOfSigned.Module(name = from.name())
-        else -> throw BadBytes("WhoOfSigned $variant")
-    }
-
     fun inSignedVaultChange(from: FlatInSignedVaultChange): VaultChangeOfSigned = when (val variant = from.variant()) {
         FlatInSignedVaultChangeVariant.TakesIn -> VaultChangeOfSigned.TakesIn(
             askedName = from.askedName(),
@@ -9581,12 +9679,6 @@ internal class DownReader {
         from = list(from.fromLength()) { inApprovalPart(from.from(inApprovalChangeWordsFrom, it)) },
         to = list(from.toLength()) { inApprovalPart(from.to(inApprovalChangeWordsTo, it)) },
     )
-
-    fun inApprovalPart(from: FlatInApprovalPart): PartOfApproval = when (val variant = from.variant()) {
-        FlatInApprovalPartVariant.Words -> PartOfApproval.Words(text = from.text())
-        FlatInApprovalPartVariant.Code -> PartOfApproval.Code(text = from.text())
-        else -> throw BadBytes("PartOfApproval $variant")
-    }
 
     fun inApprovalSwitch(from: FlatInApprovalSwitch): SwitchOfApproval = SwitchOfApproval(
         id = from.id(),
@@ -9646,10 +9738,15 @@ internal class DownReader {
 
     fun inApprovalLine(from: FlatInApprovalLine): LineOfApproval = when (val variant = from.variant()) {
         FlatInApprovalLineVariant.Changed -> LineOfApproval.Changed
+        FlatInApprovalLineVariant.ChoicesGone -> LineOfApproval.ChoicesGone(
+            names = list(from.namesLength()) { CardTextOfApproval(from.names(it)) },
+            more = from.more(),
+        )
         FlatInApprovalLineVariant.Replaced -> LineOfApproval.Replaced
         FlatInApprovalLineVariant.TextChanged -> LineOfApproval.TextChanged
         FlatInApprovalLineVariant.WrongChoices -> LineOfApproval.WrongChoices(section = from.section())
         FlatInApprovalLineVariant.NothingApproved -> LineOfApproval.NothingApproved
+        FlatInApprovalLineVariant.ConfirmationNowNeeded -> LineOfApproval.ConfirmationNowNeeded
         FlatInApprovalLineVariant.NoCheck -> LineOfApproval.NoCheck(why = inApprovalNoCheck(from.why()))
         FlatInApprovalLineVariant.NotOffered -> LineOfApproval.NotOffered
         FlatInApprovalLineVariant.PhoneNotAccepted -> LineOfApproval.PhoneNotAccepted
@@ -9694,10 +9791,6 @@ internal class DownReader {
     fun inApprovalOpenedText(from: FlatInApprovalOpenedText): OpenedTextOfApproval = OpenedTextOfApproval(
         number = TextIdOfApproval(from.number()),
         paragraphs = list(from.paragraphsLength()) { inApprovalParagraph(from.paragraphs(inApprovalOpenedTextParagraphs, it)) },
-    )
-
-    fun inApprovalParagraph(from: FlatInApprovalParagraph): ParagraphOfApproval = ParagraphOfApproval(
-        parts = list(from.partsLength()) { inApprovalPart(from.parts(inApprovalParagraphParts, it)) },
     )
 
     fun notesNews(from: FlatNotesNews): NotesNews = NotesNews(

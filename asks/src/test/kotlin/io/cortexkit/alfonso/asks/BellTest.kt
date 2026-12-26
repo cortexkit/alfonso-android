@@ -14,6 +14,9 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
 import io.cortexkit.alfonso.bridge.ApprovalId
 import io.cortexkit.alfonso.bridge.ApprovalKey
+import io.cortexkit.alfonso.bridge.approval.GlanceAsker
+import io.cortexkit.alfonso.bridge.approval.GlanceLine
+import io.cortexkit.alfonso.bridge.signed.Decision
 import io.cortexkit.alfonso.bridge.BellOrder
 import io.cortexkit.alfonso.bridge.BellPart
 import io.cortexkit.alfonso.bridge.ComputerName
@@ -109,7 +112,7 @@ class BellTest : ScreenTest() {
     @Test
     fun `each state of a row`() = looks("bell-rows") {
         val rows = listOf(
-            approval("1", "Tally", Words.Signed, 9 * MINUTE).copy(byWorker = true),
+            approval("1", "Tally", Words.Approval(GlanceLine.Permission(Decision.Use, 1), GlanceAsker.Issuer("claustrum")), 9 * MINUTE).copy(byWorker = true),
             approval("2", null, Words.Missing, -MINUTE).copy(ended = true, readable = false),
             ask("a", "Juniper", "", 12 * MINUTE).copy(words = Words.Missing, readable = false),
             ask("b", "Juniper", "May the ramp get its own picture?", HOUR).copy(byWorker = true, moving = true, decidesAt = NOW + 3 * HOUR + MINUTE),

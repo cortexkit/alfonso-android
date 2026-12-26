@@ -2359,7 +2359,15 @@ impl World {
                 SignedLine::VaultRefused(_) | SignedLine::VaultNotReached => true,
                 _ => false,
             },
-            (_, Some(Line::NotSent | Line::NotAnswered | Line::NothingApproved)) => true,
+            (
+                _,
+                Some(
+                    Line::NotSent
+                    | Line::NotAnswered
+                    | Line::NothingApproved
+                    | Line::ConfirmationNowNeeded,
+                ),
+            ) => true,
             _ => false,
         };
         assert!(

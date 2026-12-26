@@ -218,6 +218,7 @@ impl Approval {
             Event::Switch { version, thing, on } => open.switch(version, &thing, on, turn),
             Event::Length { version, length } => open.choose(version, &length, turn),
             Event::Signing(signing) => open.may_sign(signing, turn),
+            Event::AppProof { computer, proof } => open.proof_from(&computer, proof, turn),
             Event::Signed(id, end) => match open.signed(id, end, turn) {
                 Some(Leaves::ToTheCard(sent)) => self.sent.push(sent),
                 Some(Leaves::ToTheVault(number)) => {

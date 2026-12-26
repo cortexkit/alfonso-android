@@ -113,6 +113,7 @@ private fun List<CardParagraph>.plain(): String = joinToString("\n") { one ->
         when (part) {
             is Part.Words -> part.text
             is Part.Code -> part.text
+            is Part.Lookalike -> part.text
         }
     }
 }

@@ -12,6 +12,7 @@ pub fn words(prose: &Prose) -> String {
         let parts = paragraph.parts.iter().map(|part| match part {
             Part::Words(words) => words.clone(),
             Part::Code(code) => format!("[{code}]"),
+            Part::Lookalike(text) => text.clone(),
         });
         parts.collect::<String>()
     });

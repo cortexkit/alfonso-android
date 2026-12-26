@@ -36,6 +36,8 @@ pub(crate) enum Fact {
     Updating(Number, bool),
     /// The computer has said in this session whether it takes this phone for one with the genuine app.
     Proved(Number, bool),
+    /// What this session's own proof reading says for an ordinary command approval.
+    AppProof(Number, phone_approval::AppProof),
     /// The computer offers other operations than before.
     OffersOthers(Number),
     /// The computer has said what time it is there, in an answer about approvals to something that was asked for at this moment, or

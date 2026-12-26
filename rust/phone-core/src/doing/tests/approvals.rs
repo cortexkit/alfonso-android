@@ -53,6 +53,50 @@ fn is_ours(bench: &Bench) -> bool {
 }
 
 #[test]
+fn app_proof_changes_the_open_sandbox_card() {
+    use phone_approval::{AppProof, OnlyDecline};
+
+    let mut bench = Bench::new();
+    let mut sandbox = card(false);
+    sandbox["kind"] = json!("sandbox_escape");
+    sandbox["expiresAtMs"] = json!(1_800_000_100_000_i64);
+    sandbox["sandboxEscape"] = json!({
+        "command": "make report", "cwd": "/tmp/work", "shell": "/bin/sh",
+        "escapes_level": "standard", "background": false, "reason": "To render the report"
+    });
+    bench.hear(Fact::AppProof(1, AppProof::NotProven));
+    bench.lists_cards(&[sandbox.clone()]);
+    bench.opens_card("el-1");
+    while !bench.looks.is_empty() {
+        bench.look_ends(Some(&sandbox));
+    }
+    assert_eq!(
+        bench.card_page().only_decline,
+        Some(OnlyDecline::AppNotProven)
+    );
+    bench.hear(Fact::AppProof(2, AppProof::Proven));
+    assert_eq!(
+        bench.card_page().only_decline,
+        Some(OnlyDecline::AppNotProven)
+    );
+    bench.hear(Fact::AppProof(1, AppProof::Proven));
+    assert_ne!(
+        bench.card_page().only_decline,
+        Some(OnlyDecline::AppNotProven)
+    );
+    bench.hear(Fact::AppProof(1, AppProof::NotProven));
+    assert_eq!(
+        bench.card_page().only_decline,
+        Some(OnlyDecline::AppNotProven)
+    );
+    bench.hear(Fact::SessionDown(1));
+    assert_ne!(
+        bench.card_page().only_decline,
+        Some(OnlyDecline::AppNotProven)
+    );
+}
+
+#[test]
 fn a_yes_leaves_after_its_line_and_ends_on_the_page() {
     let (mut bench, number) = on_a_card(false);
     bench.stores = false;

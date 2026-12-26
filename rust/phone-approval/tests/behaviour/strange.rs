@@ -7,6 +7,30 @@ use crate::support::{
     Phone, answer_of, card, choosing, dangerous, ended, id, json_of, sample, with,
 };
 
+#[test]
+fn a_signed_part_cannot_fall_back_to_an_ordinary_yes() {
+    let data = with(card(), |card| {
+        card["configPlan"] = json!({"unreadable": true})
+    });
+    only_no(&data, OnlyDecline::NotBuilt);
+}
+
+#[test]
+fn a_signed_kind_without_its_own_part_cannot_offer_a_yes() {
+    for wrong_part in [false, true] {
+        let data = with(card(), |card| {
+            card["kind"] = json!("config_plan");
+            if wrong_part {
+                card["secretUse"] = json!({"items": []});
+            }
+        });
+        let mut phone = Phone::with(&data);
+        assert_eq!(phone.offered(), ["deny"]);
+        assert!(answer_of(&phone.taps("allow")).is_none());
+        assert!(answer_of(&phone.taps("deny")).is_some());
+    }
+}
+
 fn only_no(card: &Value, why: OnlyDecline) {
     let mut phone = Phone::with(card);
     assert_eq!(phone.page().only_decline, Some(why), "{card}");

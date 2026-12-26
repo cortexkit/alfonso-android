@@ -48,8 +48,8 @@ data class NeedsRow(
     /** Whoever asks stands still until it's answered. */
     val stops: Boolean,
     /**
-     * The answer can hardly be taken back, or a wrong one does damage. Always `false` for [Words.Signed], because the
-     * warning stands outside of the signed text.
+     * The answer can hardly be taken back, or a wrong one does damage. Always `false` for a signed approval, because
+     * the warning stands outside of the signed text.
      */
     val hardToUndo: Boolean,
     /** What the draft is called that comes with an approval. The draft itself is never in a row. */

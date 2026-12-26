@@ -32,17 +32,24 @@ impl OpenCard {
         );
         let open = card.filter(|card| waits && card.is_pending());
         let is_signed = card.is_some_and(|card| card.signed.is_some());
+        let programs = card.and_then(|card| self.programs(card));
+        let has_lookalikes = terms
+            .and_then(|terms| terms.what.command.as_ref())
+            .is_some_and(|command| command.marked.has_lookalikes())
+            || programs.as_ref().is_some_and(Programs::has_lookalikes);
+        let who = if is_signed {
+            self.who_asks()
+        } else {
+            card.map(|_| self.who())
+        };
         Page {
             id: self.id.clone(),
             version: self.version,
             choices: self.choices,
             state: self.state(),
             place: self.place(),
-            who: if is_signed {
-                self.who_asks()
-            } else {
-                card.map(|_| self.who())
-            },
+            request_calls_itself: card.and_then(|card| self.claimed_name(card, who.as_ref())),
+            who,
             what: terms.map(|terms| match self.field_shown() {
                 None => terms.what.clone(),
                 Some(field) => {
@@ -59,7 +66,8 @@ impl OpenCard {
             sections: open.map_or_else(Vec::new, |card| self.choosing(card)),
             ticks_allow: open.and_then(|_| self.lasting.shown()),
             text: self.to_read_shown(),
-            programs: card.and_then(|card| self.programs(card)),
+            programs,
+            has_lookalikes,
             options: open.map_or_else(Vec::new, |_| self.offers()),
             only_decline: open
                 .and_then(|card| self.only_decline(card))
@@ -71,6 +79,37 @@ impl OpenCard {
                 self.line.clone()
             },
         }
+    }
+
+    fn claimed_name(&self, card: &Card, who: Option<&Who>) -> Option<CardText> {
+        let (id, label) = if let Some(signed) = &card.signed {
+            let (Who::Fonso(fonso) | Who::Worker { of: fonso, .. }) = who? else {
+                return None;
+            };
+            (fonso.id.as_str(), signed.claimed_fonso.as_deref()?)
+        } else {
+            let label = card.asker.label.as_deref()?;
+            if Some(label) == card.requester_name.as_deref() {
+                return None;
+            }
+            (card.asker.fonso.as_deref()?, label)
+        };
+        let own = self
+            .names
+            .computers
+            .own_fonsos
+            .iter()
+            .find(|known| known.agent_id == id)?;
+        let label = label.trim();
+        let own = own.name.trim();
+        if crate::hidden::is_blank(label)
+            || crate::hidden::is_blank(own)
+            || label == id
+            || label.to_lowercase() == own.to_lowercase()
+        {
+            return None;
+        }
+        Some(CardText(crate::unseen::line(label)))
     }
 
     pub fn state(&self) -> State {
@@ -203,29 +242,12 @@ impl OpenCard {
         let Some(held) = &self.held else {
             return Who::NotNamed;
         };
-        let asker = &held.card.asker;
-        // The author stands there only by its name. Without one, the program that has filed the card says more.
-        let author = (held.card.author.as_ref()).filter(|id| self.knows(id));
-        let Some(id) = asker.fonso.as_ref().or(author) else {
-            if let Some(who) = asker.label.as_deref().and_then(quick_session) {
-                return who;
-            }
-            let name = held.card.requester_name.clone();
-            return name.map_or(Who::NotNamed, |name| Who::Program(CardText(name)));
-        };
-        // A computer that doesn't know the name puts the id there, or the name of the program that has filed the card.
-        let program = held.card.requester_name.as_ref();
-        let mut label = asker.label.as_ref().into_iter();
-        let label = label.find(|label| *label != id && Some(*label) != program);
-        let fonso = Fonso::from(&(self.names.computers).fonso(id, label.map(String::as_str)));
-        if asker.by_worker {
-            Who::Worker {
-                of: fonso,
-                title: asker.worker_title.clone().map(CardText),
-            }
-        } else {
-            Who::Fonso(fonso)
-        }
+        who(
+            &held.card.asker,
+            held.card.author.as_ref(),
+            held.card.requester_name.as_ref(),
+            &self.names,
+        )
     }
 
     fn settled(&self, card: &Card) -> Settled {
@@ -247,6 +269,42 @@ impl OpenCard {
             outcome: outcome(card).filter(|_| has_outcome),
             replaced_by: self.replaced_by(card),
         }
+    }
+}
+
+pub(crate) fn who(
+    asker: &crate::card::Asker,
+    author: Option<&String>,
+    program: Option<&String>,
+    names: &crate::Names,
+) -> Who {
+    // The author stands there only by its name. Without one, the program that has filed the card says more.
+    let author = author.filter(|id| {
+        names
+            .computers
+            .own_fonsos
+            .iter()
+            .any(|known| &known.agent_id == *id)
+    });
+    let Some(id) = asker.fonso.as_ref().or(author) else {
+        if let Some(who) = asker.label.as_deref().and_then(quick_session) {
+            return who;
+        }
+        return program.map_or(Who::NotNamed, |name| Who::Program(CardText(name.clone())));
+    };
+    // A computer that doesn't know the name puts the id there, or the name of the program that has filed the card.
+    let label = asker
+        .label
+        .as_ref()
+        .filter(|label| *label != id && Some(*label) != program);
+    let fonso = Fonso::from(&names.computers.fonso(id, label.map(String::as_str)));
+    if asker.by_worker {
+        Who::Worker {
+            of: fonso,
+            title: asker.worker_title.clone().map(CardText),
+        }
+    } else {
+        Who::Fonso(fonso)
     }
 }
 

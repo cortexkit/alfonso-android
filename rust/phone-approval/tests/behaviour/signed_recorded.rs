@@ -5,14 +5,14 @@
 use std::collections::BTreeMap;
 
 use p256::ecdsa::Signature;
-use phone_approval::{Action, Event, SignEnd, Signer, SigningHere, State};
+use phone_approval::{Action, Event, SignEnd, Signer, SigningHere};
 use phone_signed::{Facts, PublicKey};
 use serde_json::{Map, Value, json};
 
 use crate::signed_support::{
     decode, encode, handed_of, own_key, pairing, parts, recorded, session, sign_of,
 };
-use crate::support::{Phone, SECOND, START, answer_of, id, sample, with};
+use crate::support::{Phone, SECOND, START, answer_of, id, sample};
 
 const BOT_GRANTS: &str = "bot-grants-served-v1/cases.json";
 

@@ -267,8 +267,13 @@ pub(crate) struct ApprovalFacts {
 pub enum Words {
     /// The question, or the title of an approval.
     Text(Arc<str>),
-    /// The approval is signed, and only the signed text may say what it's about. It isn't read here.
-    Signed,
+    /// A typed approval headline, with its own source for the byline.
+    Approval {
+        /// The main line. Nothing drawn from an unsigned part of a signed card can get here.
+        line: phone_approval::GlanceLine,
+        /// Who asks, as the card can safely say.
+        asker: phone_approval::GlanceAsker,
+    },
     /// It came without words, or this version of the app can't read it.
     Missing,
 }
@@ -630,27 +635,59 @@ pub(crate) fn approval(row: &ApprovalRow, real: Millis) -> Option<Approval<Arc<A
     if row.state != ApprovalState::Pending {
         return None;
     }
+    let glance = phone_approval::glance(&row.raw, &phone_approval::Names::default());
+    let protected = glance.protected || row.signed;
+    let (glanced_fonso, worker) = match &glance.asker {
+        phone_approval::GlanceAsker::Person {
+            person: phone_approval::Who::Fonso(fonso),
+        } => (Some(fonso.id.as_str()), false),
+        phone_approval::GlanceAsker::Person {
+            person: phone_approval::Who::Worker { of, .. },
+        } => (Some(of.id.as_str()), true),
+        _ => (None, false),
+    };
+    let fonso = if protected {
+        glanced_fonso
+    } else {
+        glanced_fonso.or(row.agent_id.as_deref())
+    }
+    .map(Into::into);
+    let ends_at = if protected {
+        glance.expires_at_ms
+    } else {
+        row.expires_at_ms
+    };
     let facts = ApprovalFacts {
-        words: match (&row.title, row.signed) {
-            (_, true) => Words::Signed,
-            (Some(title), _) => filled(title).map_or(Words::Missing, Words::Text),
-            (None, _) => Words::Missing,
-        },
-        by_worker: row.by_worker,
-        hard_to_undo: row.material_damage == Some(true),
-        draft: row.draft_label.as_deref().and_then(filled),
+        words: approval_words(glance),
+        by_worker: if protected { worker } else { row.by_worker },
+        hard_to_undo: !protected && row.material_damage == Some(true),
+        draft: row
+            .draft_label
+            .as_deref()
+            .filter(|_| !protected)
+            .and_then(filled),
         asked_at: row.created_at_ms,
-        ends_at: row.expires_at_ms,
+        ends_at,
     };
     Some(Approval {
         id: row.id.as_str().into(),
         round: Some(signed(row.round)),
-        fonso: row.agent_id.as_deref().map(Into::into),
+        fonso,
         stops: row.block_until_ms.is_some(),
         readable: true,
         counts: !has_ended(&facts, real),
         carry: Arc::new(facts),
     })
+}
+
+fn approval_words(glance: phone_approval::Glance) -> Words {
+    match glance.line {
+        phone_approval::GlanceLine::Unreadable if !glance.protected => Words::Missing,
+        line => Words::Approval {
+            line,
+            asker: glance.asker,
+        },
+    }
 }
 
 /// Whether the time of an approval is over by this phone's clock.
@@ -660,15 +697,21 @@ pub(crate) fn has_ended(approval: &ApprovalFacts, real: Millis) -> bool {
 
 /// See [`unreadable_question`].
 pub(crate) fn unreadable_approval(row: &Unreadable, place: usize) -> Approval<Arc<ApprovalFacts>> {
+    let glance = phone_approval::glance(&row.raw, &phone_approval::Names::default());
+    let fonso = row
+        .agent_id
+        .as_deref()
+        .filter(|_| !glance.protected)
+        .map(Into::into);
     Approval {
         id: (row.id.clone().unwrap_or_else(|| format!("\u{0}{place}"))).into(),
         round: None,
-        fonso: row.agent_id.as_deref().map(Into::into),
+        fonso,
         stops: false,
         readable: false,
         counts: true,
         carry: Arc::new(ApprovalFacts {
-            words: Words::Missing,
+            words: approval_words(glance),
             by_worker: false,
             hard_to_undo: false,
             draft: None,

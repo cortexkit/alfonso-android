@@ -629,6 +629,7 @@ impl OpenCard {
         matches!(all, [only] if only.takes_a_tap())
             && !self.takes_no_tap
             && !card.asks_for_presence(option)
+            && !self.presence_required_for(card)
     }
 
     fn takes(&self, card: &Card, option: &Choice, all: &[&ChoiceGrant]) -> Takes {

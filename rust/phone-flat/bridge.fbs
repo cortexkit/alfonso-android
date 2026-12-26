@@ -764,8 +764,56 @@ enum DockFilter : ubyte {
 
 enum WordsVariant : ubyte {
   Text,
-  Signed,
+  Approval,
   Missing,
+}
+
+enum InApprovalGlanceLineVariant : ubyte {
+  Question,
+  Sandbox,
+  Spending,
+  Media,
+  Permission,
+  Secret,
+  Settings,
+  Install,
+  VaultAccess,
+  RecoveryFile,
+  Unreadable,
+}
+
+enum InApprovalMediaKind : ubyte {
+  Image,
+  Video,
+  Speech,
+  Transcription,
+  Music,
+}
+
+enum InSignedDecision : ubyte {
+  Install,
+  Use,
+  InstallAndUse,
+  KeepExisting,
+}
+
+enum InApprovalSecretGlanceVariant : ubyte {
+  Use,
+  Login,
+  Sudo,
+  Ssh,
+}
+
+enum InSignedWhoVariant : ubyte {
+  Plugin,
+  Module,
+}
+
+enum InApprovalGlanceAskerVariant : ubyte {
+  Person,
+  Issuer,
+  Computer,
+  ApprovalNeeded,
 }
 
 enum BellOrder : ubyte {
@@ -1547,6 +1595,12 @@ enum InApprovalKindVariant : ubyte {
   Other,
 }
 
+enum InApprovalPartVariant : ubyte {
+  Words,
+  Code,
+  Lookalike,
+}
+
 enum InApprovalChangeVariant : ubyte {
   Changed,
   Added,
@@ -1577,13 +1631,6 @@ enum InApprovalTicksAllowVariant : ubyte {
   These,
   NotRead,
   CannotBeSigned,
-}
-
-enum InSignedDecision : ubyte {
-  Install,
-  Use,
-  InstallAndUse,
-  KeepExisting,
 }
 
 enum InSignedHolderVariant : ubyte {
@@ -1694,6 +1741,7 @@ enum InApprovalOnlyDecline : ubyte {
   Input,
   NoDecline,
   NoComputerName,
+  AppNotProven,
 }
 
 enum InSignedFactsVariant : ubyte {
@@ -1821,11 +1869,6 @@ enum InSignedPartVariant : ubyte {
   Other,
 }
 
-enum InSignedWhoVariant : ubyte {
-  Plugin,
-  Module,
-}
-
 enum InSignedVaultChangeVariant : ubyte {
   TakesIn,
   Gives,
@@ -1839,11 +1882,6 @@ enum InSignedVaultEntriesVariant : ubyte {
 enum InSignedVaultRight : ubyte {
   Read,
   List,
-}
-
-enum InApprovalPartVariant : ubyte {
-  Words,
-  Code,
 }
 
 enum InApprovalStaysOffVariant : ubyte {
@@ -1878,10 +1916,12 @@ enum InSignedNothingOn : ubyte {
 
 enum InApprovalLineVariant : ubyte {
   Changed,
+  ChoicesGone,
   Replaced,
   TextChanged,
   WrongChoices,
   NothingApproved,
+  ConfirmationNowNeeded,
   NoCheck,
   NotOffered,
   PhoneNotAccepted,
@@ -8739,6 +8779,43 @@ table Asker {
 table Words {
   variant: WordsVariant;
   text: string;
+  line: InApprovalGlanceLine;
+  asker: InApprovalGlanceAsker;
+}
+
+table InApprovalGlanceLine {
+  variant: InApprovalGlanceLineVariant;
+  question: string;
+  kind: InApprovalMediaKind;
+  output: string;
+  estimate_nanos: ulong;
+  reservation_nanos: ulong = null;
+  decision: InSignedDecision;
+  count: ulong;
+  secret: InApprovalSecretGlance;
+  flow: string;
+  who: InSignedWho;
+  new_plugin: bool;
+}
+
+table InApprovalSecretGlance {
+  variant: InApprovalSecretGlanceVariant;
+  count: ulong;
+  name: string;
+  origins: [string];
+  user: string;
+  host: string;
+}
+
+table InSignedWho {
+  variant: InSignedWhoVariant;
+  name: string;
+}
+
+table InApprovalGlanceAsker {
+  variant: InApprovalGlanceAskerVariant;
+  person: InApprovalWho;
+  module: string;
 }
 
 table BellFacts {
@@ -9885,6 +9962,7 @@ table InApprovalPage {
   state: InApprovalState (required);
   place: InApprovalPlace (required);
   who: InApprovalWho;
+  request_calls_itself: string;
   what: InApprovalWhat;
   end: InApprovalEnd (required);
   continue_until: long = null;
@@ -9893,6 +9971,7 @@ table InApprovalPage {
   ticks_allow: InApprovalTicksAllow;
   text: InApprovalToRead;
   programs: InApprovalPrograms;
+  has_lookalikes: bool;
   options: [InApprovalOffer];
   only_decline: InApprovalOnlyDecline = null;
   signed: InApprovalSigned;
@@ -9970,10 +10049,26 @@ table InApprovalCommand {
   text: string (required);
   folder: string (required);
   shell: string (required);
+  marked: InApprovalCommandParts (required);
   level: string (required);
   keeps_running: bool;
   reason: string (required);
   note: string;
+}
+
+table InApprovalCommandParts {
+  lines: [InApprovalParagraph];
+  folder: InApprovalParagraph (required);
+  shell: InApprovalParagraph (required);
+}
+
+table InApprovalParagraph {
+  parts: [InApprovalPart];
+}
+
+table InApprovalPart {
+  variant: InApprovalPartVariant;
+  text: string;
 }
 
 table InApprovalTool {
@@ -10206,13 +10301,16 @@ table InApprovalTextIs {
 
 table InApprovalPrograms {
   project: string (required);
+  marked_project: InApprovalParagraph (required);
   programs: [string];
+  marked_programs: [InApprovalParagraph];
   worktrees: InApprovalWorktrees;
   are: InApprovalProgramsAre;
 }
 
 table InApprovalWorktrees {
   folders: [string];
+  marked_folders: [InApprovalParagraph];
   is_ticked: bool;
 }
 
@@ -10529,11 +10627,6 @@ table InSignedVaultAccess {
   ends_at_ms: long;
 }
 
-table InSignedWho {
-  variant: InSignedWhoVariant;
-  name: string;
-}
-
 table InSignedVaultChange {
   variant: InSignedVaultChangeVariant;
   asked_name: string;
@@ -10577,11 +10670,6 @@ table InApprovalChangeWords {
   title: [InApprovalPart];
   from: [InApprovalPart];
   to: [InApprovalPart];
-}
-
-table InApprovalPart {
-  variant: InApprovalPartVariant;
-  text: string;
 }
 
 table InApprovalSwitch {
@@ -10630,6 +10718,8 @@ table InApprovalVaultPlace {
 
 table InApprovalLine {
   variant: InApprovalLineVariant;
+  names: [string];
+  more: ulong;
   section: string;
   why: InApprovalNoCheck;
   line: InApprovalSignedLine;
@@ -10656,10 +10746,6 @@ table InApprovalLeftOut {
 table InApprovalOpenedText {
   number: ulong;
   paragraphs: [InApprovalParagraph];
-}
-
-table InApprovalParagraph {
-  parts: [InApprovalPart];
 }
 
 table NotesNews {

@@ -44,6 +44,11 @@ data class Page(
      * names somebody. For a change of settings it's the computer itself, and for access to the vault the facts say it.
      */
     val who: Who?,
+    /**
+     * “The request calls itself ‹name›.” The card's own label, when it differs from the device's name for the same
+     * Fonso. Nobody signed this label. Show it as a separate warning, never instead of the known name.
+     */
+    val requestCallsItself: CardText?,
     /** What a yes would allow. `null` until the card is there. */
     val what: What?,
     /** When the request is over. */
@@ -63,6 +68,11 @@ data class Page(
     val text: ToRead?,
     /** The programs that a yes can allow for good, on the card of a command. */
     val programs: Programs?,
+    /**
+     * “Underlined characters can look like other characters. Check them before you tap Run once.” This hint does not
+     * limit the yes.
+     */
+    val hasLookalikes: Boolean,
     /**
      * The answers that are offered here, in the card's order, except that the yes for programs always stands behind
      * "Run once". They are there while the request is open, and they stand still while an answer is on its way and in
@@ -472,12 +482,26 @@ enum class OnlyDecline {
 
     /** The caller hasn't given the computer's name, so nobody could see where a yes would count. */
     NoComputerName,
+
+    /**
+     * “This device can’t prove that it runs the official Alfonso app, so it can’t approve running this command. You can
+     * still decline.”
+     */
+    AppNotProven,
 }
 
 /** What just happened. The newest one wins. */
 sealed interface Line {
     /** "The request changed. Review it again." */
     data object Changed : Line
+
+    /** “This request changed while you were choosing. ‹Mail› is gone; your other choices are kept.” */
+    data class ChoicesGone(
+        /** Names of up to three previously chosen items, in the order they were offered. */
+        val names: List<CardText>,
+        /** How many more choices disappeared. */
+        val more: Long,
+    ) : Line
 
     /**
      * "This request changed while you had it open. Please look again." The page is about another card now, see
@@ -496,6 +520,9 @@ sealed interface Line {
 
     /** "Nothing was approved.": the check was cancelled, or the computer wants one. */
     data object NothingApproved : Line
+
+    /** “Nothing was approved. This request now needs your confirmation.” */
+    data object ConfirmationNowNeeded : Line
 
     /** The check can't be done on this device. */
     data class NoCheck(val why: io.cortexkit.alfonso.bridge.approval.NoCheck) : Line
@@ -666,6 +693,8 @@ data class Command(
     val folder: CardText,
     /** The shell it runs in. */
     val shell: CardText,
+    /** The same command, folder and shell, with lookalikes marked for display only. */
+    val marked: CommandParts,
     /** The sandbox that it leaves: `credentials`, `standard` or `strict`. New words can come. */
     val level: String,
     /** "Keeps running after you answer." */
@@ -674,6 +703,18 @@ data class Command(
     val reason: CardText,
     /** The service's own sentence right below the command, for one of which it couldn't read every part. */
     val note: CardText?,
+)
+
+/**
+ * The pieces of a sandbox command and its paths, with lookalikes distinguished from characters that cannot be drawn.
+ */
+data class CommandParts(
+    /** One paragraph per command line, including empty lines. */
+    val lines: List<Paragraph>,
+    /** The folder it runs in. */
+    val folder: Paragraph,
+    /** The shell it runs in. */
+    val shell: Paragraph,
 )
 
 /** What a tool wants to do. */

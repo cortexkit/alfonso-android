@@ -246,10 +246,13 @@ mod calls;
 mod card;
 mod changes;
 mod events;
+mod glance;
 pub mod hidden;
 mod lasting;
 mod limits;
+mod lookalikes;
 mod machine;
+mod mark_ranges;
 mod newer;
 mod offer;
 mod open;
@@ -274,9 +277,10 @@ mod yes;
 pub use calls::CLIENT_FEATURES;
 pub use changes::{ChangeRow, ChangeWords};
 pub use events::{
-    Action, Age, AnswerId, Answered, Call, Came, Check, CheckAbout, CheckId, Checked, Event,
-    Listed, Millis, Names, Note, Now, Opening, ReadId, Reading, Tap, VaultName,
+    Action, Age, AnswerId, Answered, AppProof, Call, Came, Check, CheckAbout, CheckId, Checked,
+    Event, Listed, Millis, Names, Note, Now, Opening, ReadId, Reading, Tap, VaultName,
 };
+pub use glance::{Glance, GlanceAsker, GlanceLine, MediaKind, SecretGlance, glance};
 pub use lasting::{ForGood, Pale, Rows, RowsId, Signs, TicksAllow};
 /// The review of an installation has the same rules, and mustn't differ in any of these.
 pub use limits::{
@@ -285,10 +289,10 @@ pub use limits::{
 };
 pub use machine::Approval;
 pub use page::{
-    AtVault, By, CardText, Change, ChoicesVersion, Choosing, Command, Comparison, Difference,
-    DryRun, End, Ending, Fact, Field, FieldState, Fonso, Gone, Kind, Labeled, Line, NoCheck, Offer,
-    OnlyDecline, Outcome, Page, Place, Settled, Silence, Source, State, Target, Tool, Version,
-    What, Who, Without,
+    AtVault, By, CardText, Change, ChoicesVersion, Choosing, Command, CommandParts, Comparison,
+    Difference, DryRun, End, Ending, Fact, Field, FieldState, Fonso, Gone, Kind, Labeled, Line,
+    NoCheck, Offer, OnlyDecline, Outcome, Page, Place, Settled, Silence, Source, State, Target,
+    Tool, Version, What, Who, Without,
 };
 pub use path::{PathStep, is_plain_to_see, one_line, path_steps};
 /// The facts of a signed card, the lengths and the keys are its types.

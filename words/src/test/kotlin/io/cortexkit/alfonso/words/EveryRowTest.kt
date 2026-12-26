@@ -904,6 +904,8 @@ class EveryRowTest : RowChecks(seed = 1) {
         override fun approval(page: io.cortexkit.alfonso.bridge.approval.Page) {
             ours(ApprovalWords.title(page.who))
             ours(ApprovalWords.work(page.who))
+            ours(ApprovalWords.requestName(page))
+            ours(ApprovalWords.lookalikes(page))
             ours(ApprovalWords.place(page.place))
             ours(ApprovalWords.askedOn(page.place))
             ours(ApprovalWords.state(page))

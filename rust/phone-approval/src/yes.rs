@@ -644,12 +644,6 @@ impl OpenCard {
             Facts::Settings(_) | Facts::Install(_) | Facts::VaultAccess(_) => None,
         }
     }
-
-    /// Whether this device has a name of its own for a Fonso.
-    pub fn knows(&self, fonso: &str) -> bool {
-        let mut known = self.names.computers.own_fonsos.iter();
-        known.any(|known| known.agent_id == fonso)
-    }
 }
 
 /// Codes after which the card is read again, because they say something about the request and not about this device or the

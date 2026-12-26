@@ -38,36 +38,40 @@ public final class InApprovalPage extends Table {
   public io.cortexkit.alfonso.bridge.flat.InApprovalPlace place(io.cortexkit.alfonso.bridge.flat.InApprovalPlace obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalWho who() { return who(new io.cortexkit.alfonso.bridge.flat.InApprovalWho()); }
   public io.cortexkit.alfonso.bridge.flat.InApprovalWho who(io.cortexkit.alfonso.bridge.flat.InApprovalWho obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public String requestCallsItself() { int o = __offset(16); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer requestCallsItselfAsByteBuffer() { return __vector_as_bytebuffer(16, 1); }
+  public ByteBuffer requestCallsItselfInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 16, 1); }
   public io.cortexkit.alfonso.bridge.flat.InApprovalWhat what() { return what(new io.cortexkit.alfonso.bridge.flat.InApprovalWhat()); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalWhat what(io.cortexkit.alfonso.bridge.flat.InApprovalWhat obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalWhat what(io.cortexkit.alfonso.bridge.flat.InApprovalWhat obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalEnd end() { return end(new io.cortexkit.alfonso.bridge.flat.InApprovalEnd()); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalEnd end(io.cortexkit.alfonso.bridge.flat.InApprovalEnd obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public boolean hasContinueUntil() { return 0 != __offset(20); }
-  public long continueUntil() { int o = __offset(20); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalEnd end(io.cortexkit.alfonso.bridge.flat.InApprovalEnd obj) { int o = __offset(20); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean hasContinueUntil() { return 0 != __offset(22); }
+  public long continueUntil() { int o = __offset(22); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalSilence silence() { return silence(new io.cortexkit.alfonso.bridge.flat.InApprovalSilence()); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalSilence silence(io.cortexkit.alfonso.bridge.flat.InApprovalSilence obj) { int o = __offset(22); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalSilence silence(io.cortexkit.alfonso.bridge.flat.InApprovalSilence obj) { int o = __offset(24); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalChoosing sections(int j) { return sections(new io.cortexkit.alfonso.bridge.flat.InApprovalChoosing(), j); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalChoosing sections(io.cortexkit.alfonso.bridge.flat.InApprovalChoosing obj, int j) { int o = __offset(24); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
-  public int sectionsLength() { int o = __offset(24); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalChoosing sections(io.cortexkit.alfonso.bridge.flat.InApprovalChoosing obj, int j) { int o = __offset(26); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int sectionsLength() { int o = __offset(26); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalChoosing.Vector sectionsVector() { return sectionsVector(new io.cortexkit.alfonso.bridge.flat.InApprovalChoosing.Vector()); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalChoosing.Vector sectionsVector(io.cortexkit.alfonso.bridge.flat.InApprovalChoosing.Vector obj) { int o = __offset(24); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalChoosing.Vector sectionsVector(io.cortexkit.alfonso.bridge.flat.InApprovalChoosing.Vector obj) { int o = __offset(26); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalTicksAllow ticksAllow() { return ticksAllow(new io.cortexkit.alfonso.bridge.flat.InApprovalTicksAllow()); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalTicksAllow ticksAllow(io.cortexkit.alfonso.bridge.flat.InApprovalTicksAllow obj) { int o = __offset(26); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalTicksAllow ticksAllow(io.cortexkit.alfonso.bridge.flat.InApprovalTicksAllow obj) { int o = __offset(28); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalToRead text() { return text(new io.cortexkit.alfonso.bridge.flat.InApprovalToRead()); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalToRead text(io.cortexkit.alfonso.bridge.flat.InApprovalToRead obj) { int o = __offset(28); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalToRead text(io.cortexkit.alfonso.bridge.flat.InApprovalToRead obj) { int o = __offset(30); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalPrograms programs() { return programs(new io.cortexkit.alfonso.bridge.flat.InApprovalPrograms()); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalPrograms programs(io.cortexkit.alfonso.bridge.flat.InApprovalPrograms obj) { int o = __offset(30); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalPrograms programs(io.cortexkit.alfonso.bridge.flat.InApprovalPrograms obj) { int o = __offset(32); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean hasLookalikes() { int o = __offset(34); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalOffer options(int j) { return options(new io.cortexkit.alfonso.bridge.flat.InApprovalOffer(), j); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalOffer options(io.cortexkit.alfonso.bridge.flat.InApprovalOffer obj, int j) { int o = __offset(32); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
-  public int optionsLength() { int o = __offset(32); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalOffer options(io.cortexkit.alfonso.bridge.flat.InApprovalOffer obj, int j) { int o = __offset(36); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int optionsLength() { int o = __offset(36); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalOffer.Vector optionsVector() { return optionsVector(new io.cortexkit.alfonso.bridge.flat.InApprovalOffer.Vector()); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalOffer.Vector optionsVector(io.cortexkit.alfonso.bridge.flat.InApprovalOffer.Vector obj) { int o = __offset(32); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
-  public boolean hasOnlyDecline() { return 0 != __offset(34); }
-  public int onlyDecline() { int o = __offset(34); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalOffer.Vector optionsVector(io.cortexkit.alfonso.bridge.flat.InApprovalOffer.Vector obj) { int o = __offset(36); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public boolean hasOnlyDecline() { return 0 != __offset(38); }
+  public int onlyDecline() { int o = __offset(38); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalSigned signed() { return signed(new io.cortexkit.alfonso.bridge.flat.InApprovalSigned()); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalSigned signed(io.cortexkit.alfonso.bridge.flat.InApprovalSigned obj) { int o = __offset(36); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalSigned signed(io.cortexkit.alfonso.bridge.flat.InApprovalSigned obj) { int o = __offset(40); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalLine line() { return line(new io.cortexkit.alfonso.bridge.flat.InApprovalLine()); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalLine line(io.cortexkit.alfonso.bridge.flat.InApprovalLine obj) { int o = __offset(38); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalLine line(io.cortexkit.alfonso.bridge.flat.InApprovalLine obj) { int o = __offset(42); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInApprovalPage(FlatBufferBuilder builder,
       int idOffset,
@@ -76,6 +80,7 @@ public final class InApprovalPage extends Table {
       int stateOffset,
       int placeOffset,
       int whoOffset,
+      int requestCallsItselfOffset,
       int whatOffset,
       int endOffset,
       long continueUntil,
@@ -84,11 +89,12 @@ public final class InApprovalPage extends Table {
       int ticksAllowOffset,
       int textOffset,
       int programsOffset,
+      boolean hasLookalikes,
       int optionsOffset,
       int onlyDecline,
       int signedOffset,
       int lineOffset) {
-    builder.startTable(18);
+    builder.startTable(20);
     InApprovalPage.addContinueUntil(builder, continueUntil);
     InApprovalPage.addChoices(builder, choices);
     InApprovalPage.addVersion(builder, version);
@@ -102,44 +108,48 @@ public final class InApprovalPage extends Table {
     InApprovalPage.addSilence(builder, silenceOffset);
     InApprovalPage.addEnd(builder, endOffset);
     InApprovalPage.addWhat(builder, whatOffset);
+    InApprovalPage.addRequestCallsItself(builder, requestCallsItselfOffset);
     InApprovalPage.addWho(builder, whoOffset);
     InApprovalPage.addPlace(builder, placeOffset);
     InApprovalPage.addState(builder, stateOffset);
     InApprovalPage.addId(builder, idOffset);
     InApprovalPage.addOnlyDecline(builder, onlyDecline);
+    InApprovalPage.addHasLookalikes(builder, hasLookalikes);
     return InApprovalPage.endInApprovalPage(builder);
   }
 
-  public static void startInApprovalPage(FlatBufferBuilder builder) { builder.startTable(18); }
+  public static void startInApprovalPage(FlatBufferBuilder builder) { builder.startTable(20); }
   public static void addId(FlatBufferBuilder builder, int idOffset) { builder.addOffset(0, idOffset, 0); }
   public static void addVersion(FlatBufferBuilder builder, long version) { builder.addLong(1, version, 0L); }
   public static void addChoices(FlatBufferBuilder builder, long choices) { builder.addLong(2, choices, 0L); }
   public static void addState(FlatBufferBuilder builder, int stateOffset) { builder.addOffset(3, stateOffset, 0); }
   public static void addPlace(FlatBufferBuilder builder, int placeOffset) { builder.addOffset(4, placeOffset, 0); }
   public static void addWho(FlatBufferBuilder builder, int whoOffset) { builder.addOffset(5, whoOffset, 0); }
-  public static void addWhat(FlatBufferBuilder builder, int whatOffset) { builder.addOffset(6, whatOffset, 0); }
-  public static void addEnd(FlatBufferBuilder builder, int endOffset) { builder.addOffset(7, endOffset, 0); }
-  public static void addContinueUntil(FlatBufferBuilder builder, long continueUntil) { builder.addLong(8, continueUntil, 0L); }
-  public static void addSilence(FlatBufferBuilder builder, int silenceOffset) { builder.addOffset(9, silenceOffset, 0); }
-  public static void addSections(FlatBufferBuilder builder, int sectionsOffset) { builder.addOffset(10, sectionsOffset, 0); }
+  public static void addRequestCallsItself(FlatBufferBuilder builder, int requestCallsItselfOffset) { builder.addOffset(6, requestCallsItselfOffset, 0); }
+  public static void addWhat(FlatBufferBuilder builder, int whatOffset) { builder.addOffset(7, whatOffset, 0); }
+  public static void addEnd(FlatBufferBuilder builder, int endOffset) { builder.addOffset(8, endOffset, 0); }
+  public static void addContinueUntil(FlatBufferBuilder builder, long continueUntil) { builder.addLong(9, continueUntil, 0L); }
+  public static void addSilence(FlatBufferBuilder builder, int silenceOffset) { builder.addOffset(10, silenceOffset, 0); }
+  public static void addSections(FlatBufferBuilder builder, int sectionsOffset) { builder.addOffset(11, sectionsOffset, 0); }
   public static int createSectionsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startSectionsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addTicksAllow(FlatBufferBuilder builder, int ticksAllowOffset) { builder.addOffset(11, ticksAllowOffset, 0); }
-  public static void addText(FlatBufferBuilder builder, int textOffset) { builder.addOffset(12, textOffset, 0); }
-  public static void addPrograms(FlatBufferBuilder builder, int programsOffset) { builder.addOffset(13, programsOffset, 0); }
-  public static void addOptions(FlatBufferBuilder builder, int optionsOffset) { builder.addOffset(14, optionsOffset, 0); }
+  public static void addTicksAllow(FlatBufferBuilder builder, int ticksAllowOffset) { builder.addOffset(12, ticksAllowOffset, 0); }
+  public static void addText(FlatBufferBuilder builder, int textOffset) { builder.addOffset(13, textOffset, 0); }
+  public static void addPrograms(FlatBufferBuilder builder, int programsOffset) { builder.addOffset(14, programsOffset, 0); }
+  public static void addHasLookalikes(FlatBufferBuilder builder, boolean hasLookalikes) { builder.addBoolean(15, hasLookalikes, false); }
+  public static void addOptions(FlatBufferBuilder builder, int optionsOffset) { builder.addOffset(16, optionsOffset, 0); }
   public static int createOptionsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startOptionsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addOnlyDecline(FlatBufferBuilder builder, int onlyDecline) { builder.addByte(15, (byte) onlyDecline, (byte) 0); }
-  public static void addSigned(FlatBufferBuilder builder, int signedOffset) { builder.addOffset(16, signedOffset, 0); }
-  public static void addLine(FlatBufferBuilder builder, int lineOffset) { builder.addOffset(17, lineOffset, 0); }
+  public static void addOnlyDecline(FlatBufferBuilder builder, int onlyDecline) { builder.addByte(17, (byte) onlyDecline, (byte) 0); }
+  public static void addSigned(FlatBufferBuilder builder, int signedOffset) { builder.addOffset(18, signedOffset, 0); }
+  public static void addLine(FlatBufferBuilder builder, int lineOffset) { builder.addOffset(19, lineOffset, 0); }
   public static int endInApprovalPage(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // id
     builder.required(o, 10);  // state
     builder.required(o, 12);  // place
-    builder.required(o, 18);  // end
-    builder.required(o, 22);  // silence
+    builder.required(o, 20);  // end
+    builder.required(o, 24);  // silence
     return o;
   }
 

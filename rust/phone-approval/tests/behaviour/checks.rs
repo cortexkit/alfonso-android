@@ -250,7 +250,7 @@ fn the_setting_changes_while_the_card_is_open() {
     assert_eq!(params["userPresence"], refused["params"]["userPresence"]);
     phone.is_answered(number, bytes(&refused["reply"]));
     let page = phone.page();
-    assert_eq!(page.line, Some(Line::NothingApproved));
+    assert_eq!(page.line, Some(Line::ConfirmationNowNeeded));
     assert!(phone.offer("allow").needs_check);
 
     // It changes before anybody taps, and once more.

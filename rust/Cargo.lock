@@ -3055,6 +3055,7 @@ name = "phone-views"
 version = "0.1.0"
 dependencies = [
  "chat-outbox",
+ "phone-approval",
  "phone-board",
  "phone-details",
  "phone-merge",

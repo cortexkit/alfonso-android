@@ -64,7 +64,7 @@ object SignedWords {
         is Facts.VaultAccess -> access(facts.vaultAccess)
     }
 
-    private fun decision(decision: Decision): Sentence = when (decision) {
+    internal fun decision(decision: Decision): Sentence = when (decision) {
         Decision.Install -> say(R.string.permission_install)
         Decision.Use -> say(R.string.permission_use)
         Decision.InstallAndUse -> say(R.string.permission_install_use)
@@ -98,6 +98,10 @@ object SignedWords {
      */
     private fun signsIn(name: String?, goesTo: Destination?): Sentence? {
         val origins = (goesTo as? Destination.Login)?.origins ?: return null
+        return login(name, origins)
+    }
+
+    internal fun login(name: String?, origins: List<String>): Sentence? {
         val login = quoted(name) ?: return null
         // Several stand below the title.
         val site = origins.singleOrNull() ?: return say(R.string.wants_login_several, login)
@@ -363,11 +367,13 @@ object SignedWords {
 
     private fun access(access: VaultAccess): Sentence = when (access.change) {
         is VaultChange.TakesIn -> say(R.string.access_add, quoted(nameIn(access.who)) ?: Filling.Quoted("…"))
-        is VaultChange.Gives -> when (val who = access.who) {
+        is VaultChange.Gives -> moreAccess(access.who)
+    }
+
+    internal fun moreAccess(who: Who): Sentence = when (who) {
             is Who.Plugin -> say(R.string.access_give, quoted(who.name) ?: Filling.Quoted("…"))
             is Who.Module -> knownPart(who.name)?.let { say(R.string.access_give_part, it) }
                 ?: say(R.string.access_give_unknown, quoted(who.name) ?: Filling.Quoted("…"))
-        }
     }
 
     private fun nameIn(who: Who): String = when (who) {

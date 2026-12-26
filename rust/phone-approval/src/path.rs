@@ -89,7 +89,7 @@ mod tests {
     /// The steps with a bar after each, and the codes in brackets.
     fn shown(path: &str) -> String {
         let of = |part: &Part| match part {
-            Part::Words(words) => words.clone(),
+            Part::Words(words) | Part::Lookalike(words) => words.clone(),
             Part::Code(code) => format!("[{code}]"),
         };
         let steps = path_steps(path);

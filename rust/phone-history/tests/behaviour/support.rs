@@ -234,6 +234,7 @@ pub fn text(paragraphs: &[Paragraph]) -> String {
             .map(|part| match part {
                 Part::Words(words) => words.clone(),
                 Part::Code(code) => format!("<{code}>"),
+                Part::Lookalike(text) => text.clone(),
             })
             .collect::<String>()
     });

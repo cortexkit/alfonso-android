@@ -1,9 +1,9 @@
 //! The cards and answers that the real service has recorded.
 
 use phone_approval::{
-    By, CardText, Change, Command, Difference, End, Ending, Event, Fact, Fonso, Gone, Kind,
-    Labeled, Offer, OnlyDecline, Outcome, Page, Place, Silence, State, Target, Tool, What, Who,
-    Without,
+    By, CardText, Change, Command, CommandParts, Difference, End, Ending, Event, Fact, Fonso, Gone,
+    Kind, Labeled, Offer, OnlyDecline, Outcome, Page, Paragraph, Part, Place, Silence, State,
+    Target, Tool, What, Who, Without,
 };
 use serde_json::{Value, json};
 
@@ -55,6 +55,7 @@ fn bare(page: &Page, who: Who, what: What, options: Vec<Offer>) -> Page {
         state: State::Open { without: None },
         place: Place::On("studio".to_owned()),
         who: Some(who),
+        request_calls_itself: None,
         what: Some(what.into()),
         end: End::Never,
         continue_until: None,
@@ -63,6 +64,7 @@ fn bare(page: &Page, who: Who, what: What, options: Vec<Offer>) -> Page {
         ticks_allow: None,
         text: None,
         programs: None,
+        has_lookalikes: false,
         options,
         only_decline: None,
         signed: None,
@@ -338,6 +340,9 @@ fn a_command_outside_the_sandbox() {
         },
         title: None,
     };
+    let words = |text: &str| Paragraph {
+        parts: vec![Part::Words(text.to_owned())],
+    };
     let what = What {
         target: Some(Target {
             kind: "sandbox_escape".to_owned(),
@@ -348,6 +353,14 @@ fn a_command_outside_the_sandbox() {
             text: text("  printf '%s\\n' 'Garden inventory'\n\tprintf '%s\\n' 'End of example'  "),
             folder: text("/example/orchard"),
             shell: text("/example/bin/sh"),
+            marked: CommandParts {
+                lines: vec![
+                    words("  printf '%s\\n' 'Garden inventory'"),
+                    words("\tprintf '%s\\n' 'End of example'  "),
+                ],
+                folder: words("/example/orchard"),
+                shell: words("/example/bin/sh"),
+            },
             level: "standard".to_owned(),
             keeps_running: true,
             reason: text("Show the inventory report in the example folder."),
@@ -942,7 +955,13 @@ fn choices_go_out_as_recorded() {
 
     // The things have changed meanwhile. What still exists stays chosen.
     phone.is_answered(number, bytes(stale));
-    assert_eq!(phone.page().line, Some(phone_approval::Line::Changed));
+    assert_eq!(
+        phone.page().line,
+        Some(phone_approval::Line::ChoicesGone {
+            names: vec![text("Orchard shifts")],
+            more: 0,
+        }),
+    );
     assert_eq!(phone.page().sections[0].chosen, ["volunteers"]);
     phone.waits(SECOND);
     phone.picks("calendars", "greenhouse", true);

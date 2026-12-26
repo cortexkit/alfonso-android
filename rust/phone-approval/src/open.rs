@@ -41,6 +41,8 @@ pub(crate) struct Sent {
     /// The filing of the card that it's for.
     pub round: u64,
     pub option: String,
+    /// An ordinary yes, rather than a decline.
+    allows: bool,
     /// What was chosen, if there was something to choose.
     pub selections: Option<BTreeMap<String, Vec<String>>>,
     /// Whether programs were allowed in the project's other worktrees, too.
@@ -166,6 +168,9 @@ pub(crate) struct OpenCard {
     pub computer: String,
     pub id: String,
     pub names: Names,
+    app_proof: crate::AppProof,
+    /// A refusal can arrive before the list or a read reflects the stricter setting.
+    presence_required_in: Option<u64>,
     own_device: Option<String>,
     pub held: Option<Held>,
     /// Goes up when the card held says something else than the one before.
@@ -216,7 +221,7 @@ pub(crate) struct OpenCard {
     /// While an answer was on its way, something has come from which the card held isn't right any more.
     is_spoiled: bool,
     /// The card has changed at a moment when nobody could be told.
-    has_changed: bool,
+    change_line: Option<Line>,
     /// See [`time::end`].
     disproved: Option<i64>,
 
@@ -259,6 +264,8 @@ impl OpenCard {
             computer: opening.computer,
             id: opening.id,
             names: opening.names,
+            app_proof: crate::AppProof::NotKnown,
+            presence_required_in: None,
             own_device: opening.own_device,
             held: None,
             reading_number: 0,
@@ -289,7 +296,7 @@ impl OpenCard {
             has_failed: false,
             look_again_at: None,
             is_spoiled: false,
-            has_changed: false,
+            change_line: None,
             disproved: None,
             listed: None,
             siblings: Vec::new(),
@@ -357,6 +364,7 @@ impl OpenCard {
             own_device: self.own_device,
         };
         let mut open = Self::new(opening, unfinished, turn);
+        open.app_proof = self.app_proof;
         open.newer = self.newer;
         open.newer.go_over(self.id, &id);
         open.siblings = self.siblings;
@@ -582,6 +590,7 @@ impl OpenCard {
                 let mut offers = offers(card, self.only_decline(card), &self.chosen, armed);
                 for offer in &mut offers {
                     self.adds_what_it_signs(card, offer, with_ticks);
+                    offer.needs_check |= offer.allows && self.presence_required_for(card);
                 }
                 offers
             })
@@ -722,9 +731,34 @@ impl OpenCard {
 
     /// Why there's no yes to this card, if there is none.
     pub fn only_decline(&self, card: &Card) -> Option<OnlyDecline> {
+        if self.app_proof == crate::AppProof::NotProven
+            && card.terms.what.kind == Kind::SandboxEscape
+        {
+            return Some(OnlyDecline::AppNotProven);
+        }
         // Without the computer's name the page can't say where a yes would count.
         let is_nameless = is_blank(&self.names.computer);
         (card.terms.only_decline).or(is_nameless.then_some(OnlyDecline::NoComputerName))
+    }
+
+    pub fn proof_from(&mut self, computer: &str, proof: crate::AppProof, turn: &mut Turn) {
+        if self.computer != computer || self.app_proof == proof {
+            return;
+        }
+        self.app_proof = proof;
+        if proof == crate::AppProof::NotProven
+            && self
+                .held
+                .as_ref()
+                .is_some_and(|held| held.card.terms.what.kind == Kind::SandboxEscape)
+        {
+            self.armed = None;
+            self.end_prompt(turn);
+        }
+    }
+
+    pub fn presence_required_for(&self, card: &Card) -> bool {
+        self.presence_required_in == Some(card.round)
     }
 
     // ---- The check ----
@@ -877,7 +911,8 @@ impl OpenCard {
         let terms = &held.card.terms;
         let selections = (offer.allows && !terms.sections.is_empty())
             .then(|| self.chosen.selections(&terms.sections));
-        let asks = held.card.asks_for_presence(option);
+        let asks = held.card.asks_for_presence(option)
+            || (offer.allows && self.presence_required_for(&held.card));
         let end = held.end;
         let is_signed = signature.is_some();
         let is_tapped = signature.as_ref().is_some_and(|its| its.is_tapped);
@@ -911,7 +946,8 @@ impl OpenCard {
             end,
             turn,
         )?;
-        sent.is_verified = is_verified;
+        sent.allows = offer.allows;
+        sent.is_verified = verified.is_some();
         sent.is_signed = is_signed;
         sent.is_tapped = is_tapped;
         sent.with_worktrees = worktrees.unwrap_or(false);
@@ -1003,6 +1039,7 @@ impl OpenCard {
             id: self.id.clone(),
             round: self.held.as_ref()?.card.round,
             option: option.to_owned(),
+            allows: false,
             selections,
             with_worktrees: false,
             is_verified: verified.is_some(),
@@ -1048,6 +1085,7 @@ impl OpenCard {
             turn,
         )?;
         next.is_repeat = true;
+        next.allows = sent.allows;
         self.sent = Some(next.clone());
         Some(next)
     }
@@ -1120,6 +1158,9 @@ impl OpenCard {
                     Line::Signed(SignedLine::NotVerified)
                 } else if sent.is_verified {
                     Line::PhoneNotAccepted
+                } else if sent.allows && self.is_sending(sent) {
+                    self.presence_required_in = Some(sent.round);
+                    Line::ConfirmationNowNeeded
                 } else {
                     Line::NothingApproved
                 };
@@ -1188,10 +1229,13 @@ impl OpenCard {
     /// didn't arrive, and less than why the computer didn't take it.
     pub fn open_with(&mut self, line: Option<Line>) {
         self.stage = Stage::Open;
-        let has_changed = std::mem::take(&mut self.has_changed);
-        let gives_way = matches!(line, None | Some(Line::NotSent | Line::NotAnswered));
-        self.line = if has_changed && gives_way {
-            Some(Line::Changed)
+        let change = self.change_line.take();
+        let gives_way = matches!(
+            line,
+            None | Some(Line::Changed | Line::NotSent | Line::NotAnswered)
+        );
+        self.line = if change.is_some() && gives_way {
+            change
         } else {
             line
         };
@@ -1428,8 +1472,18 @@ impl OpenCard {
         let mut continue_until = time::waits_until(card.times.block_until, served, age, turn.now);
         let mut has_changed = false;
         let mut is_told = true;
+        let mut change = Line::Changed;
         if let Some(held) = &self.held {
             has_changed = !held.card.is_same(&card);
+            if has_changed
+                && card.is_pending()
+                && held.card.is_same_beside_picks(&card)
+                && let Some(lost) = self
+                    .chosen
+                    .gone(&held.card.terms.sections, &card.terms.sections)
+            {
+                change = lost;
+            }
             // The new text of a card about a sign-in simply takes the place of the old one.
             is_told = !(held.card.changes_in_place() && card.changes_in_place());
             if let (End::At(shown), End::At(new)) = (held.end, end)
@@ -1443,6 +1497,10 @@ impl OpenCard {
         }
         if card.is_pending() {
             self.chosen = self.chosen.carried(&card.terms.sections);
+        }
+        // Once the card has caught up with the refusal, its own setting can be trusted to change again.
+        if card.require_presence || is_new_round {
+            self.presence_required_in = None;
         }
         let is_pending = card.is_pending();
         if has_changed || !is_pending {
@@ -1483,7 +1541,7 @@ impl OpenCard {
         self.is_spoiled = false;
         if is_new_round {
             self.armed = None;
-            self.has_changed = false;
+            self.change_line = None;
             if !was_signing {
                 self.line = Some(if self.is_unverified() {
                     Line::Signed(SignedLine::NotVerified)
@@ -1504,10 +1562,10 @@ impl OpenCard {
         if has_changed && is_told {
             if matches!(self.stage, Stage::Open | Stage::Over) {
                 if !was_signing {
-                    self.line = Some(Line::Changed);
+                    self.line = Some(change);
                 }
             } else {
-                self.has_changed = true;
+                self.change_line = Some(change);
             }
         }
         let opens = match &self.stage {

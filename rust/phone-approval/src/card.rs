@@ -65,6 +65,8 @@ pub(crate) struct Signed {
     pub no: Option<String>,
     /// On the card of an automation, what it says about itself.
     pub says_itself: Option<Arc<SaysItself>>,
+    /// What a secret request calls its Fonso in the envelope. It is not signed and never contributes to a yes.
+    pub claimed_fonso: Option<String>,
     /// Something in that can't be read.
     pub words_are_broken: bool,
     /// On the card of changed settings, the changes as the page shows them.
@@ -451,12 +453,16 @@ impl Card {
                     }
                     _ => Vec::new(),
                 };
+                let claimed_fonso = matches!(signed.facts(), Some(Facts::SecretUse(_)))
+                    .then(|| card.object("subject")?.glance("label"))
+                    .flatten();
                 Some(Box::new(Signed {
                     changes: changes.into(),
                     no: no_of(&signed, &options),
                     takes_a_list: Some(signed.takes_a_list()),
                     card: *signed,
                     says_itself: is_install.then(|| Arc::new(says_itself(all))),
+                    claimed_fonso,
                     words_are_broken,
                     raw: raw.clone(),
                 }))
@@ -466,10 +472,7 @@ impl Card {
 
         // The first reason that fits is the one that's told, so the most general stand first.
         let is_prompted = what.prompt.as_ref().is_some_and(|text| !is_blank(&text.0));
-        let is_signed_elsewhere = matches!(
-            what.kind,
-            Kind::Permission | Kind::Settings | Kind::SecretUse | Kind::VaultAccess
-        ) || card.has("grant");
+        let is_signed_elsewhere = crate::glance::signed_candidate(card, &what.kind);
         let only_decline = if has_inputs && (field.is_none() || signed.is_some()) {
             Some(OnlyDecline::Input)
         } else if signed.is_some() {
@@ -620,6 +623,23 @@ impl Card {
             }
             _ => false,
         }
+    }
+
+    /// Choices falling away get their own line only when everything else that a yes means is the same.
+    pub fn is_same_beside_picks(&self, other: &Self) -> bool {
+        let a = &self.terms;
+        let b = &other.terms;
+        self.signed.is_none()
+            && other.signed.is_none()
+            && self.round == other.round
+            && a.from == b.from
+            && a.what == b.what
+            && a.every_computer == b.every_computer
+            && a.options == b.options
+            && a.to_read == b.to_read
+            && a.field == b.field
+            && a.always == b.always
+            && a.only_decline == b.only_decline
     }
 
     /// Whether the asker may change this card under its own id, and nobody has to review it again: it's about a sign-in, and
@@ -842,10 +862,22 @@ fn always(card: &Object<'_>, unknown: &mut Vec<String>) -> Option<Always> {
 }
 
 fn command(sandbox: &mut Object<'_>) -> Option<Command> {
+    let text = filled(sandbox.need::<String>("command"))?;
+    let folder = filled(sandbox.need::<String>("cwd"))?;
+    let shell = filled(sandbox.need::<String>("shell"))?;
+    let marked = crate::CommandParts {
+        lines: text
+            .split('\n')
+            .map(|line| crate::lookalikes::marked(line, true))
+            .collect(),
+        folder: crate::lookalikes::marked(&folder, false),
+        shell: crate::lookalikes::marked(&shell, false),
+    };
     Some(Command {
-        text: CardText(filled(sandbox.need::<String>("command"))?),
-        folder: CardText(filled(sandbox.need::<String>("cwd"))?),
-        shell: CardText(filled(sandbox.need::<String>("shell"))?),
+        text: CardText(text),
+        folder: CardText(folder),
+        shell: CardText(shell),
+        marked,
         level: sandbox.need("escapes_level")?,
         keeps_running: sandbox.need("background")?,
         reason: CardText(sandbox.need("reason")?),
@@ -996,6 +1028,13 @@ fn author_of_flow(card: &Object<'_>) -> Option<String> {
     let kind: String = card.glance("kind")?;
     let install: Install = (kind == "flow_install").then(|| card.glance("flowInstall"))??;
     filled(install.author.agent_id)
+}
+
+pub(crate) fn ordinary_who(card: &mut Object<'_>, names: &crate::Names) -> crate::Who {
+    let asker = card.inner("subject", Asker::read).unwrap_or_default();
+    let author = author_of_flow(card);
+    let requester = filled(card.glance("requesterName"));
+    crate::show::who(&asker, author.as_ref(), requester.as_ref(), names)
 }
 
 /// What the label of a session without a Fonso begins with.
