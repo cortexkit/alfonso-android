@@ -133,7 +133,7 @@ class MakeupTest : ScreenTest() {
     private val frame = Frame(Tab.entries, Place.Here, null, null, isOpen = true)
     private val bar = Bar(2, null, emptyList(), canSave = true, cantSave = emptyList(), endsElsewhere = 0, isSaving = false, needsCheck = false, canLeave = true)
     private val page = MakeupPage(
-        Whom(FonsoId("juniper"), "Juniper", Face("juniper.png", Rgb(0x4f9c8a))), PersonaInfo("SWE head", PersonaSource.BuiltIn), MadeOn(ComputerName("studio", null), Reach.Answering), null, frame, tools, null, bar, null, null,
+        Whom(FonsoId("juniper"), "Juniper", Face("juniper.png", Rgb(0x4f9c8a))), PersonaInfo("SWE head", PersonaSource.BuiltIn), null, MadeOn(ComputerName("studio", null), Reach.Answering), null, frame, tools, null, bar, null, null,
         emptyList(), emptyList(), null,
     )
 

@@ -44,7 +44,7 @@ fun ProgramModelLine(line: Line, computer: ComputerName?, opens: (ComputerKey, P
     } else {
         Row(
             title = title, second = noInstall, note = reason, noteTone = Tone.Soft,
-            start = Start.AWheel.takeIf { line.says is Says.Installing || line.says is Says.Asked },
+            start = Start.AWheel.takeIf { line.says is Says.Installing || line.says is Says.Asked || (line.says as? Says.SwitchedOff)?.progress != null },
         )
     }
 }

@@ -161,7 +161,7 @@ class PostWords(
             }
             Why.TakenBack -> Heading(say(R.string.stop_taken_back), say(R.string.stop_taken_back_text, inside(to)))
             Why.TooLong -> Heading(title, say(R.string.stop_too_long))
-            is Why.NoFolder -> Heading(title, nameOf(why.path)?.let { say(R.string.stop_no_folder_at, it) } ?: say(R.string.stop_no_folder))
+            is Why.NoFolder -> Heading(title, folderOf(why.path)?.let { say(R.string.stop_no_folder_at, it) } ?: say(R.string.stop_no_folder))
             is Why.NotRestored -> Heading(title, notBack(why.reason, why.path, computer))
             Why.NotBackedUp -> Heading(title, ChatWords.notBackedUp(computer))
             Why.WasMoving -> Heading(title, say(R.string.stop_was_moving))
@@ -179,6 +179,10 @@ class PostWords(
                     why.harness?.let(HomeWords::program) ?: words(R.string.program_its),
                     computer.inside(),
                 ),
+            )
+            is Why.ProgramSwitchedOff -> Heading(
+                title,
+                say(R.string.stop_program_switched_off, why.harness?.let(HomeWords::program) ?: words(R.string.program_its), computer.inside()),
             )
             is Why.NotDelivered -> Heading(
                 say(R.string.stop_not_reached, inside(to)),

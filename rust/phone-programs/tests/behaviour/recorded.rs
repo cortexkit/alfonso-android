@@ -50,7 +50,16 @@ fn told(sheet: &Sheet) -> String {
                 }
             }
         }
+        Page::Failed {
+            why: FailedWhy::Message(message),
+            reason: None,
+        } => {
+            format!("failed, from the computer: {}", message.as_str())
+        }
         Page::Failed { why, reason } => format!("failed {why:?}: {}", words(reason)),
+        Page::Refused(Refusal::Message(message)) => {
+            format!("refused, from the computer: {}", message.as_str())
+        }
         Page::Refused(Refusal::NamedInSettings { reason }) => {
             format!("refused, named in the settings: {}", words(reason))
         }
@@ -69,6 +78,10 @@ fn told(sheet: &Sheet) -> String {
         Page::NoInstall(why) => format!("no install: {why:?}"),
         Page::Runs(Bar::Loading { received, total }) => format!("runs, {received} of {total:?}"),
         Page::Runs(bar) => format!("runs, {bar:?}"),
+        Page::SwitchedOff { progress } => match progress {
+            None => "SwitchedOff".into(),
+            Some(bar) => format!("SwitchedOff, runs, {bar:?}"),
+        },
         page => format!("{page:?}"),
     };
     let page = match (&sheet.kind, &sheet.page) {
@@ -187,12 +200,12 @@ const STATUS: &[(&str, Program, &str)] = {
         (
             "pi-changed-while-copied",
             Pi,
-            "set up: failed Other: Pi was changed while CortexKit copied it, which an update does. Try again. | again",
+            "set up: failed, from the computer: Pi was changed while CortexKit copied it, which an update does. Try again.",
         ),
         (
             "pi-needs-newer-node",
             Pi,
-            "set up: failed Other: Pi 1.11.0 needs Node.js 99.0.0 or newer, and this computer has Node.js 24.1.0. | again",
+            "set up: failed, from the computer: Pi 1.11.0 needs Node.js 99.0.0 or newer, and this computer has Node.js 24.1.0.",
         ),
     ]
 };
@@ -200,31 +213,31 @@ const STATUS: &[(&str, Program, &str)] = {
 const FAILED: [(&str, &str); 10] = [
     (
         "failed-took-too-long",
-        "failed Other: --version did not finish within 120 seconds | again",
+        "failed TookTooLong: --version did not finish within 120 seconds | again",
     ),
     (
         "failed-tls-untrusted",
-        "failed Download: artifact request failed: this computer doesn't trust the server's certificate | again",
+        "failed Connection(TlsUntrusted): artifact request failed: this computer doesn't trust the server's certificate | again",
     ),
     (
         "failed-tls-expired",
-        "failed Download: artifact request failed: the server's certificate has expired or isn't valid yet | again",
+        "failed Connection(TlsExpired): artifact request failed: the server's certificate has expired or isn't valid yet | again",
     ),
     (
         "failed-tls-wrong-host",
-        "failed Download: artifact request failed: the server's certificate belongs to another address | again",
+        "failed Connection(TlsWrongHost): artifact request failed: the server's certificate belongs to another address | again",
     ),
     (
         "failed-proxy-unreachable",
-        "failed Download: artifact request failed: The proxy http://proxy.example:3128 from the environment variables didn't answer. | again",
+        "failed Connection(ProxyUnreachable): artifact request failed: The proxy http://proxy.example:3128 from the environment variables didn't answer. | again",
     ),
     (
         "failed-proxy-refused",
-        "failed Download: artifact request failed: The proxy http://proxy.example:3128 from the environment variables refused the connection to this server (403). | again",
+        "failed Connection(ProxyRefused): artifact request failed: The proxy http://proxy.example:3128 from the environment variables refused the connection to this server (403). | again",
     ),
     (
         "failed-proxy-wants-sign-in",
-        "failed Download: artifact request failed: The proxy http://proxy.example:3128 from the environment variables wants a name and password. | again",
+        "failed Connection(ProxyWantsSignIn): artifact request failed: The proxy http://proxy.example:3128 from the environment variables wants a name and password. | again",
     ),
     (
         "failed-disk-full",
@@ -260,9 +273,15 @@ const ROWS: [(&str, &str); 14] = [
 ];
 
 const REFUSALS: [(&str, &str); 15] = [
-    ("refusal-list-expired", "refused Other | again"),
-    ("refusal-clock-wrong", "refused Other | again"),
-    ("refusal-already-asking", "refused Busy | again"),
+    (
+        "refusal-list-expired",
+        "refused, from the computer: CortexKit's list of tested versions ran out on 2 January 2040, and no newer one could be fetched. If your internet connection works, it isn't your computer's fault: try again later. | again",
+    ),
+    (
+        "refusal-clock-wrong",
+        "refused, from the computer: This computer's clock seems to be wrong: it says 5 December 2039. | again",
+    ),
+    ("refusal-already-asking", "refused AlreadyAsking | again"),
     ("opencode-refusal-update-required", "refused UpdateRequired"),
     ("refusal-busy", "refused Busy | again"),
     (
@@ -317,6 +336,9 @@ fn answer(body: &[u8]) -> End {
         Some(code) => End::Refused {
             code: code.into(),
             message: body["message"].as_str().map(Into::into),
+            detail: body
+                .get("detail")
+                .map(|detail| detail.to_string().into_bytes()),
         },
     }
 }
@@ -402,18 +424,17 @@ fn recorded_replies(folder: &str) -> BTreeSet<String> {
         .collect()
 }
 
-/// A program that the person has switched off in the computer's settings. Its row is read like any other one.
 #[test]
-fn a_program_that_is_switched_off_has_a_row_like_the_others() {
+fn a_program_that_is_switched_off_keeps_only_install_progress() {
     let folder = SWITCHED_OFF;
     let mut seen = BTreeSet::new();
     for (file, says) in [
-        ("ready", "Ready"),
-        ("installing", "runs, Starting"),
-        ("install", "runs, Starting"),
-        ("install-ready", "Ready"),
-        ("remove", "Asked"),
-        ("remove-ready", "Ready"),
+        ("ready", "SwitchedOff"),
+        ("installing", "SwitchedOff, runs, Starting"),
+        ("install", "SwitchedOff, runs, Starting"),
+        ("install-ready", "SwitchedOff"),
+        ("remove", "SwitchedOff"),
+        ("remove-ready", "SwitchedOff"),
     ] {
         let name = format!("{folder}/{file}");
         let body = sample(&format!("{name}.reply.json"));
@@ -430,6 +451,77 @@ fn a_program_that_is_switched_off_has_a_row_like_the_others() {
         seen.insert(name);
     }
     assert_eq!(seen, recorded_replies(folder));
+}
+
+#[test]
+fn a_recorded_switched_off_program_is_not_offered_by_cards_or_model_pickers() {
+    let bytes = sample(&format!("{SWITCHED_OFF}/ready.reply.json"));
+    let mut phone = Phone::new();
+    phone.is_refused("m", "claude-code", true);
+    phone.sees("m");
+    phone.read(Came::Answer(bytes.clone()));
+    let card = phone.card("m");
+    assert_eq!(card.line.says, Says::SwitchedOff { progress: None });
+    assert_eq!(card.line.button, None);
+    assert!(!card.send_again);
+    assert!(matches!(
+        status_line(&bytes, key("studio"), &Program::ClaudeCode, Some(OPEN)),
+        Some(ProgramStatus::Needs(Line {
+            says: Says::SwitchedOff { .. },
+            button: None,
+            ..
+        }))
+    ));
+    let needs = phone.needs(CLAUDE);
+    assert_eq!(needs.lines, [card.line]);
+}
+
+#[test]
+fn a_recorded_download_only_uses_known_connection_codes_for_download_failures() {
+    let bytes = sample(&format!("{INSTALL}/failed-proxy-refused.reply.json"));
+    let mut body: Value = serde_json::from_slice(&bytes).unwrap();
+    let index = body["result"]["harnesses"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .position(|row| row["harness"] == "claude-code")
+        .unwrap();
+    let why = |body: &Value| {
+        let mut phone = Phone::new();
+        phone.opens(Program::ClaudeCode);
+        phone.read(Came::Answer(body.to_string().into_bytes()));
+        let Page::Failed { why, .. } = phone.page() else {
+            panic!("expected a failure");
+        };
+        why.clone()
+    };
+    body["result"]["harnesses"][index]["connection"] = json!("future_code");
+    assert_eq!(why(&body), FailedWhy::Download);
+    body["result"]["harnesses"][index]["connection"] = json!("proxy_refused");
+    body["result"]["harnesses"][index]["reason_code"] = json!("disk_full");
+    assert_eq!(why(&body), FailedWhy::DiskFull);
+}
+
+#[test]
+fn recorded_install_confirmation_refusals_have_their_own_retryable_explanation() {
+    for (code, reason, expected) in [
+        ("busy", "too_many_questions", Refusal::TooManyQuestions),
+        (
+            "operator_presence_unavailable",
+            "not_answered_in_time",
+            Refusal::NobodyAnswered,
+        ),
+        ("busy", "future_code", Refusal::Busy),
+    ] {
+        let mut phone = pressed(Program::ClaudeCode, false);
+        phone.ended(answer(
+            json!({"code": code, "detail": {"reason": reason}})
+                .to_string()
+                .as_bytes(),
+        ));
+        assert_eq!(phone.page(), &Page::Refused(expected));
+        assert_eq!(phone.sheet().buttons, &[Button::Close, Button::TryAgain]);
+    }
 }
 
 /// The same handlers, asked by a phone. A phone gets what a program on the computer gets, and the ends of the check beside it.

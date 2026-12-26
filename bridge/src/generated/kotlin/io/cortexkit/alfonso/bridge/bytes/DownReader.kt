@@ -141,6 +141,8 @@ import io.cortexkit.alfonso.bridge.PermissionsFacts
 import io.cortexkit.alfonso.bridge.PermissionsFound
 import io.cortexkit.alfonso.bridge.PermissionsShown
 import io.cortexkit.alfonso.bridge.PersonIs
+import io.cortexkit.alfonso.bridge.PersonaDetails
+import io.cortexkit.alfonso.bridge.PersonaIdentity
 import io.cortexkit.alfonso.bridge.PersonaInfo
 import io.cortexkit.alfonso.bridge.PersonaSource
 import io.cortexkit.alfonso.bridge.PictureShows
@@ -1929,6 +1931,8 @@ import io.cortexkit.alfonso.bridge.flat.InMakeupNeed as FlatInMakeupNeed
 import io.cortexkit.alfonso.bridge.flat.InMakeupNeedVariant as FlatInMakeupNeedVariant
 import io.cortexkit.alfonso.bridge.flat.InMakeupNotSaved as FlatInMakeupNotSaved
 import io.cortexkit.alfonso.bridge.flat.InMakeupPage as FlatInMakeupPage
+import io.cortexkit.alfonso.bridge.flat.InMakeupPersonaChange as FlatInMakeupPersonaChange
+import io.cortexkit.alfonso.bridge.flat.InMakeupPersonaChangeVariant as FlatInMakeupPersonaChangeVariant
 import io.cortexkit.alfonso.bridge.flat.InMakeupPluginNote as FlatInMakeupPluginNote
 import io.cortexkit.alfonso.bridge.flat.InMakeupPluginNoteVariant as FlatInMakeupPluginNoteVariant
 import io.cortexkit.alfonso.bridge.flat.InMakeupPluginRow as FlatInMakeupPluginRow
@@ -2153,6 +2157,8 @@ import io.cortexkit.alfonso.bridge.flat.InProgramsBar as FlatInProgramsBar
 import io.cortexkit.alfonso.bridge.flat.InProgramsBarVariant as FlatInProgramsBarVariant
 import io.cortexkit.alfonso.bridge.flat.InProgramsBroken as FlatInProgramsBroken
 import io.cortexkit.alfonso.bridge.flat.InProgramsCard as FlatInProgramsCard
+import io.cortexkit.alfonso.bridge.flat.InProgramsFailedWhy as FlatInProgramsFailedWhy
+import io.cortexkit.alfonso.bridge.flat.InProgramsFailedWhyVariant as FlatInProgramsFailedWhyVariant
 import io.cortexkit.alfonso.bridge.flat.InProgramsInstallKind as FlatInProgramsInstallKind
 import io.cortexkit.alfonso.bridge.flat.InProgramsInstallKindVariant as FlatInProgramsInstallKindVariant
 import io.cortexkit.alfonso.bridge.flat.InProgramsLine as FlatInProgramsLine
@@ -2783,6 +2789,8 @@ import io.cortexkit.alfonso.bridge.flat.PermissionsShown as FlatPermissionsShown
 import io.cortexkit.alfonso.bridge.flat.PermissionsShownVariant as FlatPermissionsShownVariant
 import io.cortexkit.alfonso.bridge.flat.PersonIs as FlatPersonIs
 import io.cortexkit.alfonso.bridge.flat.PersonIsVariant as FlatPersonIsVariant
+import io.cortexkit.alfonso.bridge.flat.PersonaDetails as FlatPersonaDetails
+import io.cortexkit.alfonso.bridge.flat.PersonaIdentity as FlatPersonaIdentity
 import io.cortexkit.alfonso.bridge.flat.PersonaInfo as FlatPersonaInfo
 import io.cortexkit.alfonso.bridge.flat.PersonaSource as FlatPersonaSource
 import io.cortexkit.alfonso.bridge.flat.PersonaSourceVariant as FlatPersonaSourceVariant
@@ -3116,6 +3124,7 @@ import io.cortexkit.alfonso.bridge.makeup.Missing as MissingOfMakeup
 import io.cortexkit.alfonso.bridge.makeup.Need as NeedOfMakeup
 import io.cortexkit.alfonso.bridge.makeup.NotSaved as NotSavedOfMakeup
 import io.cortexkit.alfonso.bridge.makeup.Page as PageOfMakeup
+import io.cortexkit.alfonso.bridge.makeup.PersonaChange as PersonaChangeOfMakeup
 import io.cortexkit.alfonso.bridge.makeup.Place as PlaceOfMakeup
 import io.cortexkit.alfonso.bridge.makeup.PluginNote as PluginNoteOfMakeup
 import io.cortexkit.alfonso.bridge.makeup.PluginProblem as PluginProblemOfMakeup
@@ -3329,6 +3338,7 @@ import io.cortexkit.alfonso.bridge.programs.Broken as BrokenOfPrograms
 import io.cortexkit.alfonso.bridge.programs.Button as ButtonOfPrograms
 import io.cortexkit.alfonso.bridge.programs.Card as CardOfPrograms
 import io.cortexkit.alfonso.bridge.programs.CardId as CardIdOfPrograms
+import io.cortexkit.alfonso.bridge.programs.DownloadConnection as DownloadConnectionOfPrograms
 import io.cortexkit.alfonso.bridge.programs.FailedWhy as FailedWhyOfPrograms
 import io.cortexkit.alfonso.bridge.programs.InstallKind as InstallKindOfPrograms
 import io.cortexkit.alfonso.bridge.programs.Line as LineOfPrograms
@@ -3823,6 +3833,7 @@ internal class DownReader {
     private val accountRowName = FlatComputerName()
     private val alertSaysDoes = FlatDoes()
     private val alertSaysTells = FlatInAlertsTells()
+    private val allToldPersonas = FlatPersonaDetails()
     private val appFactsAccountComputers = FlatAccountComputers()
     private val appFactsAccountTrouble = FlatAccountTrouble()
     private val appFactsComputers = FlatPairedRow()
@@ -4689,6 +4700,7 @@ internal class DownReader {
     private val inFeaturesMakeupPageFrame = FlatInMakeupFrame()
     private val inFeaturesMakeupPageOwners = FlatInFeaturesWhom()
     private val inFeaturesMakeupPagePersona = FlatPersonaInfo()
+    private val inFeaturesMakeupPagePersonaChange = FlatInMakeupPersonaChange()
     private val inFeaturesMakeupPageRows = FlatInMakeupPage()
     private val inFeaturesMakeupPageRunning = FlatInAutomationsCard()
     private val inFeaturesMakeupPageSheet = FlatInMakeupSignSheet()
@@ -5371,10 +5383,14 @@ internal class DownReader {
     private val inProgramsModelsWhyProgramLine = FlatInProgramsLine()
     private val inProgramsNeedsLines = FlatInProgramsLine()
     private val inProgramsNoInstallBrokenBroken = FlatInProgramsBroken()
+    private val inProgramsPageFailedWhy = FlatInProgramsFailedWhy()
     private val inProgramsPageNoInstallNoInstall = FlatInProgramsNoInstall()
     private val inProgramsPageRefusedRefusal = FlatInProgramsRefusal()
     private val inProgramsPageRunsBar = FlatInProgramsBar()
+    private val inProgramsPageSwitchedOffProgress = FlatInProgramsBar()
+    private val inProgramsSaysFailedFailedWhy = FlatInProgramsFailedWhy()
     private val inProgramsSaysInstallingBar = FlatInProgramsBar()
+    private val inProgramsSaysSwitchedOffProgress = FlatInProgramsBar()
     private val inProgramsSheetKind = FlatInProgramsInstallKind()
     private val inProgramsSheetPage = FlatInProgramsPage()
     private val inProgramsSheetProgram = FlatInProgramsProgram()
@@ -5986,6 +6002,8 @@ internal class DownReader {
     private val permissionsShownHolderHolderPage = FlatInPermissionsHolderPage()
     private val permissionsShownHoldersPage = FlatInPermissionsPage()
     private val permissionsShownSearchFound = FlatPermissionsFound()
+    private val personaDetailsActive = FlatPersonaIdentity()
+    private val personaDetailsPending = FlatPersonaIdentity()
     private val personaInfoSource = FlatPersonaSource()
     private val pictureShowsOpens = FlatInDocumentsOpening()
     private val pictureShowsSmall = FlatInDocumentsSmall()
@@ -7000,9 +7018,23 @@ internal class DownReader {
     fun allTold(from: FlatAllTold): AllTold = AllTold(
         technical = if (from.hasTechnical()) technical(from.technical()) else null,
         asks = list(from.asksLength()) { ComputerKey(from.asks(it)) },
+        personas = list(from.personasLength()) { personaDetails(from.personas(allToldPersonas, it)) },
     )
 
     private fun technical(number: Int) = Technical.entries[number]
+
+    fun personaDetails(from: FlatPersonaDetails): PersonaDetails = PersonaDetails(
+        fonso = FonsoId(from.fonso()),
+        computer = ComputerKey(from.computer()),
+        active = from.active(personaDetailsActive)?.let { personaIdentity(it) },
+        pending = from.pending(personaDetailsPending)?.let { personaIdentity(it) },
+    )
+
+    fun personaIdentity(from: FlatPersonaIdentity): PersonaIdentity = PersonaIdentity(
+        id = from.id(),
+        version = from.version(),
+        title = from.title(),
+    )
 
     fun homeRow(from: FlatHomeRow): HomeRow = HomeRow(
         fonso = FonsoId(from.fonso()),
@@ -7408,6 +7440,7 @@ internal class DownReader {
         key = inDetailsWorkKey(from.key(inDetailsWorkRowKey)),
         title = from.title()?.let { OwnWords(it) },
         doing = inDetailsDoing(from.doing(inDetailsWorkRowDoing)),
+        failure = from.failure()?.let { OwnWords(it) },
         time = inDetailsWorkTime(from.time(inDetailsWorkRowTime)),
         model = from.model(inDetailsWorkRowModel)?.let { inDetailsModelName(it) },
         score = from.score(inDetailsWorkRowScore)?.let { inDetailsScore(it) },
@@ -7800,6 +7833,7 @@ internal class DownReader {
         FlatInOutboxWhyVariant.Paused -> WhyOfOutbox.Paused
         FlatInOutboxWhyVariant.NoAccount -> WhyOfOutbox.NoAccount
         FlatInOutboxWhyVariant.NoProgram -> WhyOfOutbox.NoProgram(harness = from.harness(), isBroken = from.isBroken())
+        FlatInOutboxWhyVariant.ProgramSwitchedOff -> WhyOfOutbox.ProgramSwitchedOff(harness = from.harness())
         FlatInOutboxWhyVariant.NoFolder -> WhyOfOutbox.NoFolder(path = from.path())
         FlatInOutboxWhyVariant.NotRestored -> WhyOfOutbox.NotRestored(reason = inOutboxNotBack(from.reason()), path = from.path())
         FlatInOutboxWhyVariant.NotBackedUp -> WhyOfOutbox.NotBackedUp
@@ -12696,6 +12730,9 @@ internal class DownReader {
     }
 
     fun inProgramsSays(from: FlatInProgramsSays): SaysOfPrograms = when (val variant = from.variant()) {
+        FlatInProgramsSaysVariant.SwitchedOff -> SaysOfPrograms.SwitchedOff(
+            progress = from.progress(inProgramsSaysSwitchedOffProgress)?.let { inProgramsBar(it) },
+        )
         FlatInProgramsSaysVariant.Missing -> SaysOfPrograms.Missing
         FlatInProgramsSaysVariant.Found -> SaysOfPrograms.Found
         FlatInProgramsSaysVariant.Broken -> SaysOfPrograms.Broken(
@@ -12704,7 +12741,9 @@ internal class DownReader {
         )
         FlatInProgramsSaysVariant.Asked -> SaysOfPrograms.Asked
         FlatInProgramsSaysVariant.Installing -> SaysOfPrograms.Installing(bar = inProgramsBar(from.bar(inProgramsSaysInstallingBar)))
-        FlatInProgramsSaysVariant.Failed -> SaysOfPrograms.Failed(failedWhy = inProgramsFailedWhy(from.failedWhy()))
+        FlatInProgramsSaysVariant.Failed -> SaysOfPrograms.Failed(
+            failedWhy = inProgramsFailedWhy(from.failedWhy(inProgramsSaysFailedFailedWhy)),
+        )
         FlatInProgramsSaysVariant.Ready -> SaysOfPrograms.Ready
         else -> throw BadBytes("SaysOfPrograms $variant")
     }
@@ -12719,7 +12758,22 @@ internal class DownReader {
         else -> throw BadBytes("BarOfPrograms $variant")
     }
 
-    private fun inProgramsFailedWhy(number: Int) = FailedWhyOfPrograms.entries[number]
+    fun inProgramsFailedWhy(from: FlatInProgramsFailedWhy): FailedWhyOfPrograms = when (val variant = from.variant()) {
+        FlatInProgramsFailedWhyVariant.Download -> FailedWhyOfPrograms.Download
+        FlatInProgramsFailedWhyVariant.Connection -> FailedWhyOfPrograms.Connection(
+            downloadConnection = inProgramsDownloadConnection(from.downloadConnection()),
+        )
+        FlatInProgramsFailedWhyVariant.TookTooLong -> FailedWhyOfPrograms.TookTooLong
+        FlatInProgramsFailedWhyVariant.Message -> FailedWhyOfPrograms.Message(theirWords = TheirWordsOfPrograms(from.theirWords()))
+        FlatInProgramsFailedWhyVariant.WrongFile -> FailedWhyOfPrograms.WrongFile
+        FlatInProgramsFailedWhyVariant.DiskFull -> FailedWhyOfPrograms.DiskFull
+        FlatInProgramsFailedWhyVariant.UnsafePath -> FailedWhyOfPrograms.UnsafePath
+        FlatInProgramsFailedWhyVariant.Internal -> FailedWhyOfPrograms.Internal
+        FlatInProgramsFailedWhyVariant.Other -> FailedWhyOfPrograms.Other
+        else -> throw BadBytes("FailedWhyOfPrograms $variant")
+    }
+
+    private fun inProgramsDownloadConnection(number: Int) = DownloadConnectionOfPrograms.entries[number]
 
     fun inProgramsInstallKind(from: FlatInProgramsInstallKind): InstallKindOfPrograms = when (val variant = from.variant()) {
         FlatInProgramsInstallKindVariant.Install -> InstallKindOfPrograms.Install
@@ -12775,6 +12829,9 @@ internal class DownReader {
     )
 
     fun inProgramsPage(from: FlatInProgramsPage): PageOfPrograms = when (val variant = from.variant()) {
+        FlatInProgramsPageVariant.SwitchedOff -> PageOfPrograms.SwitchedOff(
+            progress = from.progress(inProgramsPageSwitchedOffProgress)?.let { inProgramsBar(it) },
+        )
         FlatInProgramsPageVariant.Looking -> PageOfPrograms.Looking
         FlatInProgramsPageVariant.NotReached -> PageOfPrograms.NotReached
         FlatInProgramsPageVariant.Asks -> PageOfPrograms.Asks(size = if (from.hasSize()) from.size() else null)
@@ -12782,7 +12839,7 @@ internal class DownReader {
         FlatInProgramsPageVariant.Runs -> PageOfPrograms.Runs(bar = inProgramsBar(from.bar(inProgramsPageRunsBar)))
         FlatInProgramsPageVariant.Ready -> PageOfPrograms.Ready
         FlatInProgramsPageVariant.Failed -> PageOfPrograms.Failed(
-            why = inProgramsFailedWhy(from.why()),
+            why = inProgramsFailedWhy(from.why(inProgramsPageFailedWhy)),
             reason = from.reason()?.let { TheirWordsOfPrograms(it) },
         )
         FlatInProgramsPageVariant.Refused -> PageOfPrograms.Refused(
@@ -12800,6 +12857,10 @@ internal class DownReader {
         FlatInProgramsRefusalVariant.NoList -> RefusalOfPrograms.NoList
         FlatInProgramsRefusalVariant.NotListed -> RefusalOfPrograms.NotListed
         FlatInProgramsRefusalVariant.Busy -> RefusalOfPrograms.Busy
+        FlatInProgramsRefusalVariant.AlreadyAsking -> RefusalOfPrograms.AlreadyAsking
+        FlatInProgramsRefusalVariant.TooManyQuestions -> RefusalOfPrograms.TooManyQuestions
+        FlatInProgramsRefusalVariant.NobodyAnswered -> RefusalOfPrograms.NobodyAnswered
+        FlatInProgramsRefusalVariant.Message -> RefusalOfPrograms.Message(theirWords = TheirWordsOfPrograms(from.theirWords()))
         FlatInProgramsRefusalVariant.UpdateRequired -> RefusalOfPrograms.UpdateRequired
         FlatInProgramsRefusalVariant.UnsupportedPlatform -> RefusalOfPrograms.UnsupportedPlatform
         FlatInProgramsRefusalVariant.NamedInSettings -> RefusalOfPrograms.NamedInSettings(reason = from.reason()?.let { TheirWordsOfPrograms(it) })
@@ -12888,6 +12949,7 @@ internal class DownReader {
         state = inRunState(from.state()),
         time = inDetailsWorkTime(from.time(inRunCardTime)),
         pausedReason = from.pausedReason()?.let { OwnWords(it) },
+        failure = from.failure()?.let { OwnWords(it) },
         detail = from.detail(inRunCardDetail)?.let { inRunDetail(it) },
         opens = from.opens(inRunCardOpens)?.let { inDetailsTranscript(it) },
         after = list(from.afterLength()) { from.after(it) },
@@ -16582,6 +16644,7 @@ internal class DownReader {
     fun inFeaturesMakeupPage(from: FlatInFeaturesMakeupPage, last: MakeupPageOfFeatures? = null): MakeupPageOfFeatures = MakeupPageOfFeatures(
         fonso = inFeaturesWhom(from.fonso(inFeaturesMakeupPageFonso)),
         persona = from.persona(inFeaturesMakeupPagePersona)?.let { personaInfo(it) },
+        personaChange = from.personaChange(inFeaturesMakeupPagePersonaChange)?.let { inMakeupPersonaChange(it) },
         computer = from.computer(inFeaturesMakeupPageComputer)?.let { inFeaturesMadeOn(it) },
         summary = from.summary(inFeaturesMakeupPageSummary)?.let { inMakeupSummary(it) },
         frame = if (from.frameSame()) before(last).frame else from.frame(inFeaturesMakeupPageFrame)?.let { inMakeupFrame(it) },
@@ -16600,6 +16663,13 @@ internal class DownReader {
         name = from.name(),
         face = face(from.face(inFeaturesWhomFace)),
     )
+
+    fun inMakeupPersonaChange(from: FlatInMakeupPersonaChange): PersonaChangeOfMakeup = when (val variant = from.variant()) {
+        FlatInMakeupPersonaChangeVariant.Named -> PersonaChangeOfMakeup.Named(current = from.current(), next = from.next())
+        FlatInMakeupPersonaChangeVariant.Unnamed -> PersonaChangeOfMakeup.Unnamed(current = from.current())
+        FlatInMakeupPersonaChangeVariant.Version -> PersonaChangeOfMakeup.Version(current = from.current())
+        else -> throw BadBytes("PersonaChangeOfMakeup $variant")
+    }
 
     fun inFeaturesMadeOn(from: FlatInFeaturesMadeOn): MadeOnOfFeatures = MadeOnOfFeatures(
         name = computerName(from.name(inFeaturesMadeOnName)),

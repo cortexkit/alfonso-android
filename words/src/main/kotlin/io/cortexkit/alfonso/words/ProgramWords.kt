@@ -5,6 +5,7 @@ import io.cortexkit.alfonso.bridge.programs.Bar
 import io.cortexkit.alfonso.bridge.programs.Broken
 import io.cortexkit.alfonso.bridge.programs.Button
 import io.cortexkit.alfonso.bridge.programs.Card
+import io.cortexkit.alfonso.bridge.programs.DownloadConnection
 import io.cortexkit.alfonso.bridge.programs.FailedWhy
 import io.cortexkit.alfonso.bridge.programs.InstallKind
 import io.cortexkit.alfonso.bridge.programs.Line as ProgramLine
@@ -54,6 +55,7 @@ class ProgramWords(private val computer: ComputerName?) {
         val line = card.line
         if (card.couldNotBeRead) return Heading(say(R.string.programs_not_read, inside(line.program), computer.inside()))
         return when (val says = line.says) {
+            is Says.SwitchedOff -> Heading(switchedOff(line.program), switchedOffText(line, says.progress))
             Says.Missing -> Heading(
                 say(R.string.programs_not_installed, first(line.program)), say(R.string.programs_chat_needs, inside(line.program), computer.inside()),
             )
@@ -62,36 +64,59 @@ class ProgramWords(private val computer: ComputerName?) {
             Says.Found -> Heading(found(line.program, line.kind))
             Says.Asked -> Heading(say(R.string.pairing_waiting, computer.inside()))
             is Says.Installing -> Heading(under(line.kind, line.program), bar(says.bar, line.kind, line.program))
-            is Says.Failed -> Heading(failed(line.kind, line.program), failed(says.failedWhy, line.program))
+            is Says.Failed -> if (says.failedWhy is FailedWhy.Message) Heading(this.line(line))
+                else Heading(failed(line.kind, line.program), failed(says.failedWhy, line.program))
             Says.Ready -> Heading(say(R.string.programs_ready, first(line.program)), say(R.string.programs_chat_ready, computer.first()))
         }
     }
 
     /** The computer's own words below that. Not on a card that couldn't be read, because they may be old. */
-    fun cardReason(card: Card): Line? = if (card.couldNotBeRead) null else lineReason(card.line)
+    fun cardReason(card: Card): Line? {
+        val line = card.line
+        val failure = (line.says as? Says.Failed)?.failedWhy
+        return if (card.couldNotBeRead || line.says is Says.SwitchedOff) null
+        else if (failure is FailedWhy.Message) null
+        else if (failure != null) line.noInstall?.let(::reason)
+        else lineReason(line)
+    }
 
     // ---- The line of a sign-in ----
 
     /** "Needs Claude Code, which isn’t on studio." */
     fun line(line: ProgramLine): Sentence = when (val says = line.says) {
+        is Says.SwitchedOff -> switchedOff(line.program)
         Says.Missing -> say(R.string.programs_needs, inside(line.program), computer.inside())
         is Says.Broken -> say(R.string.programs_needs_broken, inside(line.program), computer.inside())
         // The person's own copy is on the computer, but CortexKit can't use it before it is set up.
         Says.Found -> say(R.string.programs_needs_setup, inside(line.program), computer.inside())
         Says.Asked -> say(R.string.pairing_waiting, computer.inside())
-        is Says.Installing -> when (val bar = says.bar) {
-            is Bar.Loading -> say(
-                if (line.kind is InstallKind.SetUp) R.string.programs_setting_up_so_far else R.string.programs_installing_so_far,
-                inside(line.program), Filling.Words(loaded(bar)),
-            )
-            Bar.Checking -> if (line.kind is InstallKind.SetUp) bar(bar, line.kind, line.program) else under(line.kind, line.program)
-            Bar.Starting -> under(line.kind, line.program)
-        }
-        is Says.Failed -> failed(line.kind, line.program)
+        is Says.Installing -> progress(line, says.bar)
+        is Says.Failed -> (says.failedWhy as? FailedWhy.Message)?.let { reported(it.theirWords.text) } ?: failed(line.kind, line.program)
         Says.Ready -> say(R.string.programs_ready, first(line.program))
     }
 
-    fun lineReason(line: ProgramLine): Line? = (line.says as? Says.Broken)?.reason.own() ?: line.noInstall?.let(::reason)
+    private fun progress(line: ProgramLine, bar: Bar): Sentence = when (bar) {
+        is Bar.Loading -> say(
+            if (line.kind is InstallKind.SetUp) R.string.programs_setting_up_so_far else R.string.programs_installing_so_far,
+            inside(line.program), Filling.Words(loaded(bar)),
+        )
+        Bar.Checking -> if (line.kind is InstallKind.SetUp) bar(bar, line.kind, line.program) else under(line.kind, line.program)
+        Bar.Starting -> under(line.kind, line.program)
+    }
+
+    private fun switchedOff(program: Program): Sentence = say(R.string.programs_switched_off, first(program), computer.inside())
+    private fun switchOn(): Sentence = say(R.string.programs_switch_on, computer.inside())
+    private fun switchedOffText(line: ProgramLine, bar: Bar?): Sentence = switchOn().then(bar?.let { progress(line, it) })
+
+    fun lineReason(line: ProgramLine): Line? = when (val says = line.says) {
+        is Says.SwitchedOff -> Line.Ours(switchedOffText(line, says.progress))
+        is Says.Failed -> when (val why = says.failedWhy) {
+            is FailedWhy.Connection, FailedWhy.TookTooLong -> failed(why, line.program)?.let(Line::Ours)
+            is FailedWhy.Message -> null
+            else -> line.noInstall?.let(::reason)
+        }
+        else -> (says as? Says.Broken)?.reason.own() ?: line.noInstall?.let(::reason)
+    }
 
     private fun reason(why: NoInstall): Line? = when (why) {
         is NoInstall.NamedInSettings -> why.reason.own()
@@ -138,6 +163,7 @@ class ProgramWords(private val computer: ComputerName?) {
     // ---- The sheet ----
 
     fun title(sheet: Sheet): Sentence = when (val page = sheet.page) {
+        is Page.SwitchedOff -> switchedOff(sheet.program)
         is Page.Asks -> when (sheet.kind) {
             InstallKind.Install -> say(R.string.programs_ask_install, inside(sheet.program), computer.inside())
             is InstallKind.SetUp -> say(R.string.programs_ask_set_up, bare(sheet.program))
@@ -150,7 +176,8 @@ class ProgramWords(private val computer: ComputerName?) {
             if (sheet.kind is InstallKind.SetUp) under(sheet.kind, sheet.program)
             else say(R.string.programs_installing_on, inside(sheet.program), computer.inside())
         Page.Ready -> say(R.string.programs_ready, first(sheet.program))
-        is Page.Failed, is Page.Refused -> failed(sheet.kind, sheet.program)
+        is Page.Failed -> (page.why as? FailedWhy.Message)?.let { reported(it.theirWords.text) } ?: failed(sheet.kind, sheet.program)
+        is Page.Refused -> (page.refusal as? Refusal.Message)?.let { reported(it.theirWords.text) } ?: failed(sheet.kind, sheet.program)
         Page.Looking, Page.NotReached, Page.Asked, Page.NotSent, Page.NotConfirmed, is Page.NoInstall ->
             say(R.string.programs_on, first(sheet.program), computer.inside())
     }
@@ -160,6 +187,9 @@ class ProgramWords(private val computer: ComputerName?) {
         // An install goes on without the phone, and only what the page can say of it waits.
         if (sheet.isConnected || sheet.page == Page.NotReached) null else say(R.string.programs_paused, computer.first()),
     ) + when (val page = sheet.page) {
+        is Page.SwitchedOff -> listOf(switchOn()) + page.progress?.let {
+            listOf(under(sheet.kind, sheet.program), bar(it, sheet.kind, sheet.program), say(R.string.programs_goes_on))
+        }.orEmpty()
         Page.Looking -> listOf(say(R.string.programs_asking, computer.inside()))
         Page.NotReached -> listOf(say(R.string.programs_away, computer.first()))
         is Page.Asks -> asks(page, sheet.kind, sheet.program)
@@ -167,7 +197,7 @@ class ProgramWords(private val computer: ComputerName?) {
         is Page.Runs -> listOf(bar(page.bar, sheet.kind, sheet.program), say(R.string.programs_goes_on))
         Page.Ready -> listOfNotNull(ready(sheet.program))
         is Page.Failed -> listOfNotNull(failed(page.why, sheet.program))
-        is Page.Refused -> listOf(refused(page.refusal, sheet.program))
+        is Page.Refused -> listOfNotNull(refused(page.refusal, sheet.program))
         Page.NotSent -> listOf(say(R.string.programs_not_sent, computer.inside()))
         Page.NotConfirmed -> listOf(say(R.string.programs_not_confirmed, computer.first()))
         is Page.NoInstall -> listOf(noInstall(page.noInstall, sheet.program))
@@ -222,17 +252,30 @@ class ProgramWords(private val computer: ComputerName?) {
     /** Why an install has failed. Null when nobody knows more than that it has. */
     private fun failed(why: FailedWhy, program: Program): Sentence? = when (why) {
         FailedWhy.Download -> say(R.string.programs_no_download, computer.first())
+        is FailedWhy.Connection -> say(when (why.downloadConnection) {
+            DownloadConnection.ProxyUnreachable -> R.string.programs_proxy_unreachable
+            DownloadConnection.ProxyRefused -> R.string.programs_proxy_refused
+            DownloadConnection.ProxyWantsSignIn -> R.string.programs_proxy_wants_sign_in
+            DownloadConnection.TlsUntrusted -> R.string.programs_tls_untrusted
+            DownloadConnection.TlsExpired -> R.string.programs_tls_expired
+            DownloadConnection.TlsWrongHost -> R.string.programs_tls_wrong_host
+        }, computer.inside())
+        FailedWhy.TookTooLong -> say(R.string.programs_took_too_long, first(program), computer.inside())
         FailedWhy.WrongFile -> say(R.string.programs_wrong_file, computer.inside())
         FailedWhy.DiskFull -> say(R.string.programs_disk_full, computer.inside())
         FailedWhy.UnsafePath -> say(R.string.programs_unsafe, inside(program), computer.inside())
         FailedWhy.Internal -> say(R.string.programs_internal, computer.inside())
-        FailedWhy.Other -> null
+        FailedWhy.Other, is FailedWhy.Message -> null
     }
 
-    private fun refused(why: Refusal, program: Program): Sentence = when (why) {
+    private fun refused(why: Refusal, program: Program): Sentence? = when (why) {
         Refusal.NoList -> say(R.string.programs_list_missing, computer.first())
         Refusal.NotListed -> say(R.string.programs_no_version, computer.first(), inside(program))
         Refusal.Busy -> say(R.string.programs_busy, first(program), computer.inside())
+        Refusal.AlreadyAsking -> say(R.string.programs_already_asking, computer.first())
+        Refusal.TooManyQuestions -> say(R.string.programs_too_many_questions, computer.inside())
+        Refusal.NobodyAnswered -> say(R.string.programs_nobody_answered, computer.inside())
+        is Refusal.Message -> null
         Refusal.UpdateRequired -> say(R.string.programs_too_old, computer.inside())
         Refusal.UnsupportedPlatform -> say(R.string.programs_no_platform, bare(program))
         is Refusal.NamedInSettings -> say(R.string.programs_named, bare(program), computer.inside())
@@ -251,7 +294,7 @@ class ProgramWords(private val computer: ComputerName?) {
         is Page.Failed -> page.reason.own()
         is Page.Refused -> (page.refusal as? Refusal.NamedInSettings)?.reason.own()
         is Page.NoInstall -> reason(page.noInstall)
-        Page.Looking, Page.NotReached, Page.Asked, is Page.Runs, Page.Ready, Page.NotSent, Page.NotConfirmed -> null
+        Page.Looking, Page.NotReached, Page.Asked, is Page.Runs, is Page.SwitchedOff, Page.Ready, Page.NotSent, Page.NotConfirmed -> null
     }
 
     private fun TheirWords?.own(): Line? = own(this?.text)

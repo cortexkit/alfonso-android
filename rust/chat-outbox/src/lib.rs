@@ -109,7 +109,7 @@
 //! | `Refused`, `NoAccount`, `NoFolder`, `NotRestored`, `WasMoving` or `NotDelivered` by the chat's list or a `terminal` answer | with a new id, for an account after its pause | yes | yes |
 //! | `ModelGone` | with a new id: the computer has refused it for good. The page also leads to the list of models | yes | yes |
 //! | `NotDelivered`, because the computer has never seen it | under the same id | yes | yes |
-//! | `Refused`, `NoAccount`, `NoProgram`, `NoFolder`, `NotRestored`, `TooLong`, `NotPaired`, `ChatNotRunning`, `Paused`, `Moved` | under the same id | yes | yes |
+//! | `Refused`, `NoAccount`, `NoProgram`, `ProgramSwitchedOff`, `NoFolder`, `NotRestored`, `TooLong`, `NotPaired`, `ChatNotRunning`, `Paused`, `Moved` | under the same id | yes | yes |
 //! | [`File`](Why::File): too little space, damaged, lost, or the project's folder isn't allowed | under the same id | yes | yes |
 //! | [`TakenBack`](Why::TakenBack) | with a new id | yes, and the page gives it by itself | yes |
 //! | `Moved` for a chat with a fixed address, and all others | no | yes | yes |

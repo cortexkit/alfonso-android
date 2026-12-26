@@ -1061,6 +1061,7 @@ enum InOutboxWhyVariant : ubyte {
   Paused,
   NoAccount,
   NoProgram,
+  ProgramSwitchedOff,
   NoFolder,
   NotRestored,
   NotBackedUp,
@@ -3426,6 +3427,7 @@ enum InProgramsProgramVariant : ubyte {
 }
 
 enum InProgramsSaysVariant : ubyte {
+  SwitchedOff,
   Missing,
   Found,
   Broken,
@@ -3441,13 +3443,25 @@ enum InProgramsBarVariant : ubyte {
   Checking,
 }
 
-enum InProgramsFailedWhy : ubyte {
+enum InProgramsFailedWhyVariant : ubyte {
   Download,
+  Connection,
+  TookTooLong,
+  Message,
   WrongFile,
   DiskFull,
   UnsafePath,
   Internal,
   Other,
+}
+
+enum InProgramsDownloadConnection : ubyte {
+  ProxyUnreachable,
+  ProxyRefused,
+  ProxyWantsSignIn,
+  TlsUntrusted,
+  TlsExpired,
+  TlsWrongHost,
 }
 
 enum InProgramsInstallKindVariant : ubyte {
@@ -3474,6 +3488,7 @@ enum InProgramsNoInstallVariant : ubyte {
 }
 
 enum InProgramsPageVariant : ubyte {
+  SwitchedOff,
   Looking,
   NotReached,
   Asks,
@@ -3491,6 +3506,10 @@ enum InProgramsRefusalVariant : ubyte {
   NoList,
   NotListed,
   Busy,
+  AlreadyAsking,
+  TooManyQuestions,
+  NobodyAnswered,
+  Message,
   UpdateRequired,
   UnsupportedPlatform,
   NamedInSettings,
@@ -5413,6 +5432,12 @@ enum InProjectRefusal : ubyte {
   VerifyingAnother,
   NotAllowed,
   Other,
+}
+
+enum InMakeupPersonaChangeVariant : ubyte {
+  Named,
+  Unnamed,
+  Version,
 }
 
 enum InMakeupTab : ubyte {
@@ -8591,6 +8616,20 @@ table PersonIs {
 table AllTold {
   technical: Technical = null;
   asks: [string];
+  personas: [PersonaDetails];
+}
+
+table PersonaDetails {
+  fonso: string (required);
+  computer: string (required);
+  active: PersonaIdentity;
+  pending: PersonaIdentity;
+}
+
+table PersonaIdentity {
+  id: string (required);
+  version: string;
+  title: string;
 }
 
 table HomeRow {
@@ -8906,6 +8945,7 @@ table InDetailsWorkRow {
   key: InDetailsWorkKey (required);
   title: string;
   doing: InDetailsDoing (required);
+  failure: string;
   time: InDetailsWorkTime (required);
   model: InDetailsModelName;
   score: InDetailsScore;
@@ -12903,6 +12943,7 @@ table InProgramsProgram {
 
 table InProgramsSays {
   variant: InProgramsSaysVariant;
+  progress: InProgramsBar;
   version: string;
   reason: string;
   bar: InProgramsBar;
@@ -12913,6 +12954,12 @@ table InProgramsBar {
   variant: InProgramsBarVariant;
   received: ulong;
   total: ulong = null;
+}
+
+table InProgramsFailedWhy {
+  variant: InProgramsFailedWhyVariant;
+  download_connection: InProgramsDownloadConnection;
+  their_words: string;
 }
 
 table InProgramsInstallKind {
@@ -12956,6 +13003,7 @@ table InProgramsSheet {
 
 table InProgramsPage {
   variant: InProgramsPageVariant;
+  progress: InProgramsBar;
   size: ulong = null;
   bar: InProgramsBar;
   why: InProgramsFailedWhy;
@@ -12966,6 +13014,7 @@ table InProgramsPage {
 
 table InProgramsRefusal {
   variant: InProgramsRefusalVariant;
+  their_words: string;
   reason: string;
 }
 
@@ -13034,6 +13083,7 @@ table InRunCard {
   state: InRunState;
   time: InDetailsWorkTime (required);
   paused_reason: string;
+  failure: string;
   detail: InRunDetail;
   opens: InDetailsTranscript;
   after: [uint];
@@ -15905,6 +15955,7 @@ table InProjectEnding {
 table InFeaturesMakeupPage {
   fonso: InFeaturesWhom (required);
   persona: PersonaInfo;
+  persona_change: InMakeupPersonaChange;
   computer: InFeaturesMadeOn;
   summary: InMakeupSummary;
   frame: InMakeupFrame;
@@ -15928,6 +15979,12 @@ table InFeaturesWhom {
   id: string (required);
   name: string;
   face: Face (required);
+}
+
+table InMakeupPersonaChange {
+  variant: InMakeupPersonaChangeVariant;
+  current: string;
+  next: string;
 }
 
 table InFeaturesMadeOn {

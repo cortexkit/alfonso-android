@@ -67,7 +67,7 @@ class NavigatorTest {
         stage, computers = emptyList(), storageFull = false, lost = null, joining = joining, offersDemo = false, leaving = leaving,
         accountTrouble = null,
         signedOut = null, alertsCantReach = false, untold = emptyList(), waits = null, settled = emptyList(), done = emptyList(),
-        told = AllTold(technical = null, asks = emptyList()), ownDevice = null, ownName = null, accountAddress = null, accountComputers = null, unfinished = emptyList(), offer = null, lacks = emptyList(),
+        told = AllTold(technical = null, asks = emptyList(), personas = emptyList()), ownDevice = null, ownName = null, accountAddress = null, accountComputers = null, unfinished = emptyList(), offer = null, lacks = emptyList(),
     )
 
     private fun isReady() = navigator.stands(app(), isAsked = false)

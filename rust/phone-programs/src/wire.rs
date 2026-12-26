@@ -7,7 +7,7 @@ use serde_json::{Map, Value};
 use crate::{
     limits,
     names::Program,
-    show::{Bar, Broken, FailedWhy, InstallKind, Refusal, TheirWords},
+    show::{Bar, Broken, DownloadConnection, FailedWhy, InstallKind, Refusal, TheirWords},
 };
 
 /// Why an answer can't be read.
@@ -74,6 +74,7 @@ impl Target {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Heard {
     pub state: State,
+    pub switched_off: bool,
     /// Whether the computer has a version that it can install. Older ones don't say it.
     pub can_install: Option<bool>,
     pub reason: Option<TheirWords>,
@@ -151,7 +152,7 @@ fn read_row(row: &Map<String, Value>) -> Option<(Program, Heard)> {
         "failed" => match name(row, "reason_code") {
             // Nobody has tried to install anything here: a copy was found, and it doesn't start.
             Some("doesnt_start") => broken(),
-            code => State::Failed(failed(code)),
+            code => State::Failed(failed(code, row)),
         },
         _ => State::Strange,
     };
@@ -190,6 +191,7 @@ fn read_row(row: &Map<String, Value>) -> Option<(Program, Heard)> {
         .collect();
     let heard = Heard {
         state,
+        switched_off: row.get("switched_off").and_then(Value::as_bool) == Some(true),
         can_install: row.get("can_install").and_then(Value::as_bool),
         reason,
         target: Target {
@@ -234,21 +236,57 @@ fn bar(row: &Map<String, Value>) -> Bar {
     }
 }
 
-fn failed(code: Option<&str>) -> FailedWhy {
+fn failed(code: Option<&str>, row: &Map<String, Value>) -> FailedWhy {
     match code {
-        Some("download_failed") => FailedWhy::Download,
+        Some("download_failed") => {
+            connection(name(row, "connection")).map_or(FailedWhy::Download, FailedWhy::Connection)
+        }
+        Some("took_too_long") => FailedWhy::TookTooLong,
         Some("checksum_mismatch") => FailedWhy::WrongFile,
         Some("disk_full") => FailedWhy::DiskFull,
         Some("unsafe_path") => FailedWhy::UnsafePath,
         Some("internal") => FailedWhy::Internal,
+        None if !row.contains_key("reason_code") => row
+            .get("reason")
+            .and_then(Value::as_str)
+            .and_then(TheirWords::sentence)
+            .map_or(FailedWhy::Other, FailedWhy::Message),
         _ => FailedWhy::Other,
     }
 }
 
+fn connection(code: Option<&str>) -> Option<DownloadConnection> {
+    Some(match code? {
+        "proxy_unreachable" => DownloadConnection::ProxyUnreachable,
+        "proxy_refused" => DownloadConnection::ProxyRefused,
+        "proxy_wants_sign_in" => DownloadConnection::ProxyWantsSignIn,
+        "tls_untrusted" => DownloadConnection::TlsUntrusted,
+        "tls_expired" => DownloadConnection::TlsExpired,
+        "tls_wrong_host" => DownloadConnection::TlsWrongHost,
+        _ => return None,
+    })
+}
+
 /// What the code of a refused install means. `message` is the computer's own reason.
-pub(crate) fn refusal(code: &str, message: Option<&str>) -> Refusal {
+pub(crate) fn refusal(code: &str, message: Option<&str>, detail: Option<&[u8]>) -> Refusal {
+    let detail = detail.and_then(|bytes| serde_json::from_slice::<Value>(bytes).ok());
+    let reason = detail
+        .as_ref()
+        .and_then(|it| it.get("reason"))
+        .and_then(Value::as_str);
+    match (code, reason) {
+        ("busy", Some("already_asking")) => return Refusal::AlreadyAsking,
+        ("busy", Some("too_many_questions")) => return Refusal::TooManyQuestions,
+        ("operator_presence_unavailable", Some("not_answered_in_time")) => {
+            return Refusal::NobodyAnswered;
+        }
+        _ => {}
+    }
     match code {
         "no_list" => Refusal::NoList,
+        "list_expired" | "clock_wrong" => message
+            .and_then(TheirWords::sentence)
+            .map_or(Refusal::Other, Refusal::Message),
         "not_listed" => Refusal::NotListed,
         "busy" => Refusal::Busy,
         "update_required" => Refusal::UpdateRequired,

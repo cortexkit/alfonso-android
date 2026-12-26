@@ -16,6 +16,7 @@ use crate::{
 pub(crate) struct Work {
     pub key: WorkKey,
     pub title: Option<OwnWords>,
+    pub failure: Option<OwnWords>,
     /// The work that has started it, with that one's title.
     pub parent: Option<(WorkKey, Option<OwnWords>)>,
     pub score: Option<Score>,
@@ -55,9 +56,16 @@ impl Work {
         let mut worker = Worker::read(from);
         let (own_is_released, sessions) = sessions(from, worker.transcript.as_ref());
         worker.transcript.take_if(|_| own_is_released);
+        let status = from.text("status");
+        let failure = if status.as_deref().and_then(end_word) == Some(How::Failed) {
+            from.text("failure").as_deref().and_then(failure_words)
+        } else {
+            None
+        };
         Some(Self {
             key: key(from)?,
             title: from.trimmed("title").map(Into::into),
+            failure,
             parent: from.object("parent").and_then(|parent| {
                 let title = parent.trimmed("title").map(OwnWords::from);
                 Some((key(&parent)?, title))
@@ -66,7 +74,7 @@ impl Work {
             sessions,
             worker,
             worker_names: worker_names(from),
-            status: from.text("status").map(Into::into),
+            status: status.map(Into::into),
         })
     }
 
@@ -154,6 +162,26 @@ impl Work {
     pub(crate) fn can_open(&self) -> bool {
         self.worker.transcript.is_some() || self.sessions.iter().any(|one| one.transcript.is_some())
     }
+}
+
+/// A computer's explanation for a failed work or step. Keep it on one line and bound the number of characters.
+pub fn failure_words(words: &str) -> Option<OwnWords> {
+    let mut chars = words.trim().chars();
+    let mut one: String = chars.by_ref().take(600).map(|c| {
+        if c.is_control() || matches!(c, '\u{61c}' | '\u{200e}' | '\u{200f}' | '\u{2028}'..='\u{202e}' | '\u{2066}'..='\u{2069}') {
+            ' '
+        } else {
+            c
+        }
+    }).collect();
+    if one.trim().is_empty() {
+        return None;
+    }
+    if chars.next().is_some() {
+        one.pop();
+        one.push('…');
+    }
+    Some(one.into())
 }
 
 fn key(from: &Members<'_>) -> Option<WorkKey> {

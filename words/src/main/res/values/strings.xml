@@ -2237,6 +2237,7 @@
     <string name="doing_waits_money_until">has used up its budget, goes on at %1$s</string>
     <string name="doing_waiting">waiting</string>
     <string name="how_failed">Failed</string>
+    <string name="how_failed_with_reason">Failed: “%1$s”</string>
     <string name="how_stopped">Stopped</string>
     <string name="doing_unknown">It isn’t known how this stands</string>
     <string name="work_in">in “%1$s”</string>
@@ -2336,6 +2337,7 @@
     <string name="stop_taken_back">Taken back</string>
     <string name="stop_taken_back_text">It won’t reach %1$s. The words and files are still here.</string>
     <string name="stop_no_program">This chat needs %1$s, and %2$s doesn’t have it. Install it there, then send again.</string>
+    <string name="stop_program_switched_off">This chat needs %1$s, and it’s switched off on %2$s. Switch it on in Alfonso there, in the settings under Third-Party Harnesses, then send again. Your message stays here.</string>
     <string name="stop_program_broken">This chat needs %1$s, and it doesn’t run on %2$s. Repair it there, then send again.</string>
     <string name="program_its">its harness</string>
     <string name="refused_moving">%1$s is moving to another computer, so nothing was sent. Try again once it’s there.</string>
@@ -3090,6 +3092,8 @@
     <string name="programs_other_first">Another program</string>
     <string name="programs_unknown">program</string>
     <string name="programs_not_installed">%1$s isn’t installed</string>
+    <string name="programs_switched_off">%1$s is switched off on %2$s</string>
+    <string name="programs_switch_on">Switch it on in Alfonso on %1$s, in the settings under Third-Party Harnesses.</string>
     <string name="programs_chat_needs">This chat needs %1$s, and %2$s doesn’t have it. Your message stays here.</string>
     <string name="programs_broken">%1$s doesn’t work</string>
     <string name="programs_chat_broken">This chat needs %1$s, and the copy on %2$s doesn’t work. Your message stays here.</string>
@@ -3148,11 +3152,21 @@
     <string name="programs_ready_google">Your Google models can be used now.</string>
     <string name="programs_ready_opencode">Your OpenCode models can be used now.</string>
     <string name="programs_no_download">%1$s couldn’t download it.</string>
+    <string name="programs_proxy_unreachable">The download stopped: the proxy on %1$s doesn’t answer. Check the network or proxy settings there.</string>
+    <string name="programs_proxy_refused">The download stopped: the proxy on %1$s doesn’t let it reach the publisher. Whoever runs that network can allow it.</string>
+    <string name="programs_proxy_wants_sign_in">The download stopped: the proxy on %1$s wants a sign-in. Add it to the proxy settings there.</string>
+    <string name="programs_tls_untrusted">The download stopped: %1$s doesn’t trust the connection to the publisher. A company network or an antivirus program may be inspecting it.</string>
+    <string name="programs_tls_expired">The download stopped: the publisher’s certificate has expired or isn’t valid yet. Check the date and time on %1$s.</string>
+    <string name="programs_tls_wrong_host">The download stopped: something else answered in place of the publisher. Check the network on %1$s, for example for a sign-in page.</string>
+    <string name="programs_took_too_long">%1$s was started on %2$s and didn’t answer in time. Closing other programs there can help.</string>
     <string name="programs_wrong_file">The download wasn’t what CortexKit has signed, so %1$s threw it away.</string>
     <string name="programs_disk_full">There’s no room left on %1$s.</string>
     <string name="programs_internal">Something in CortexKit went wrong on %1$s.</string>
     <string name="programs_list_missing">%1$s doesn’t have CortexKit’s list of tested versions yet. Check its internet connection, then try again.</string>
     <string name="programs_busy">%1$s is in use on %2$s right now. Try again in a moment.</string>
+    <string name="programs_already_asking">%1$s already asks for this. Answer the question there first.</string>
+    <string name="programs_too_many_questions">Other questions wait for an answer on %1$s. Answer them first.</string>
+    <string name="programs_nobody_answered">Nobody answered on %1$s, so nothing was installed.</string>
     <string name="programs_too_old">This needs a newer CortexKit on %1$s.</string>
     <string name="programs_no_platform">There is no %1$s for this kind of computer.</string>
     <string name="programs_unsafe">CortexKit can’t use the copy of %1$s that it has recorded on %2$s.</string>
@@ -3275,6 +3289,9 @@
     <string name="flow_refused_other">%1$s refused the request.</string>
     <string name="flow_template">Template</string>
     <string name="flow_persona">%1$s persona</string>
+    <string name="makeup_next_persona">%1$s now, %2$s from the next refresh on.</string>
+    <string name="makeup_next_persona_unnamed">%1$s now, another one from the next refresh on.</string>
+    <string name="makeup_next_persona_version">Another version of %1$s from the next refresh on.</string>
     <string name="flow_a_persona">Persona</string>
     <string name="flows_failed">%1$d failed</string>
     <string name="flows_failed_of">%1$d of %2$d failed</string>

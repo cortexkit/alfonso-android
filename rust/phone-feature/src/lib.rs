@@ -70,6 +70,6 @@ pub use phone_views::{
 };
 pub use phone_wire::FleetRow;
 pub use random::Random;
-pub use told::{AllTold, Technical, Told, ToldKind};
+pub use told::{AllTold, PersonaDetails, Technical, Told, ToldKind};
 pub use typed::Typed;
 pub use waits::Waits;

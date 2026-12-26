@@ -11,6 +11,7 @@ import io.cortexkit.alfonso.bridge.approval.NotHere
 import io.cortexkit.alfonso.bridge.automations.Card
 import io.cortexkit.alfonso.bridge.makeup.Bar
 import io.cortexkit.alfonso.bridge.makeup.Frame
+import io.cortexkit.alfonso.bridge.makeup.PersonaChange
 import io.cortexkit.alfonso.bridge.makeup.SignSheet
 import io.cortexkit.alfonso.bridge.makeup.Summary
 import io.cortexkit.alfonso.bridge.makeup.Tab
@@ -104,6 +105,8 @@ data class MakeupPage(
     val fonso: Whom,
     /** What the computer says about this Fonso's persona. */
     val persona: PersonaInfo?,
+    /** The persona change that is waiting for the next refresh, when the computer has reported it. */
+    val personaChange: PersonaChange?,
     /**
      * The computer that has said everything here. `null` while nobody knows where the Fonso is, and when that computer
      * isn't paired any more.

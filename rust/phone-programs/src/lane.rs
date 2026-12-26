@@ -11,7 +11,9 @@ use crate::{
     events::{Came, End, InstallId, Millis, Offers, ReadId},
     limits::WHILE_INSTALLING,
     names::Program,
-    show::{InstallKind, Line, NoInstall, OpenWith, Page, ProgramStatus, Refusal, Says},
+    show::{
+        Bar, FailedWhy, InstallKind, Line, NoInstall, OpenWith, Page, ProgramStatus, Refusal, Says,
+    },
     wire::{self, Heard, NOT_FOR_PHONES, State, Target, Unexpected},
 };
 
@@ -284,8 +286,12 @@ impl Lane {
                 self.install_is_closed = true;
                 None
             }
-            End::Refused { code, message } => {
-                let refusal = wire::refusal(code, message.as_deref());
+            End::Refused {
+                code,
+                message,
+                detail,
+            } => {
+                let refusal = wire::refusal(code, message.as_deref(), detail.as_deref());
                 is_open.then_some(Press::Refused(refusal))
             }
             End::NotKnown => Some(Press::Doubt { after: at }),
@@ -372,7 +378,18 @@ impl Lane {
     }
 
     pub fn is_installing(&self, program: &Program) -> bool {
-        matches!(self.knows(program), Knows::State(State::Installing(_)))
+        self.progress(program).is_some()
+    }
+
+    fn progress(&self, program: &Program) -> Option<Bar> {
+        match self.knows(program) {
+            Knows::State(State::Installing(bar)) => Some(*bar),
+            _ => None,
+        }
+    }
+
+    fn switched_off(&self, program: &Program) -> bool {
+        self.heard(program).is_some_and(|heard| heard.switched_off)
     }
 
     pub fn is_needed_by<'a>(&'a self, sign_in: &'a str) -> impl Iterator<Item = &'a Program> {
@@ -399,6 +416,9 @@ impl Lane {
     /// Whether this program can be installed from here now, as far as it's known. `None` as long as nobody knows what the
     /// computer offers.
     fn can_install(&self, program: &Program) -> Option<Result<(), NoInstall>> {
+        if self.switched_off(program) {
+            return None;
+        }
         if program.to_install().is_none() {
             return Some(Err(NoInstall::There));
         }
@@ -460,6 +480,9 @@ impl Lane {
     pub fn line(&self, program: &Program, otherwise: Option<Says>) -> Option<Line> {
         let target = self.target(program);
         let says = match self.knows(program) {
+            _ if self.switched_off(program) => Says::SwitchedOff {
+                progress: self.progress(program),
+            },
             Knows::State(State::Installing(bar)) => Says::Installing(*bar),
             Knows::State(State::Ready) => Says::Ready,
             _ if self.is_pressed(program) => Says::Asked,
@@ -469,14 +492,14 @@ impl Lane {
                 version: target.broken().and_then(|broken| broken.version.clone()),
                 reason: target.broken().and_then(|broken| broken.reason.clone()),
             },
-            Knows::State(State::Failed(why)) => Says::Failed(*why),
+            Knows::State(State::Failed(why)) => Says::Failed(why.clone()),
             Knows::State(State::Strange) | Knows::Strange | Knows::Nothing => otherwise?,
         };
         let with = match &says {
             Says::Found => Some(OpenWith::SetUp),
             Says::Missing | Says::Broken { .. } => Some(OpenWith::Install),
             Says::Failed(why) => why.can_change().then_some(OpenWith::TryAgain),
-            Says::Asked | Says::Installing(_) | Says::Ready => None,
+            Says::SwitchedOff { .. } | Says::Asked | Says::Installing(_) | Says::Ready => None,
         };
         let can_install = with.and_then(|_| self.can_install(program));
         let (button, no_install) = match can_install {
@@ -504,6 +527,14 @@ impl Lane {
 
     /// What the sheet about this program says, and whether something could be installed.
     pub fn page(&self, program: &Program) -> (Page, bool) {
+        if self.switched_off(program) {
+            return (
+                Page::SwitchedOff {
+                    progress: self.progress(program),
+                },
+                false,
+            );
+        }
         let can_install = self.can_install(program);
         let knows = self.knows(program);
         let page = match (&knows, self.press(program)) {
@@ -516,8 +547,12 @@ impl Lane {
                 Page::NotConfirmed
             }
             (Knows::State(State::Failed(why)), None) => Page::Failed {
-                why: *why,
-                reason: self.heard(program).and_then(|heard| heard.reason.clone()),
+                why: why.clone(),
+                reason: if matches!(why, FailedWhy::Message(_)) {
+                    None
+                } else {
+                    self.heard(program).and_then(|heard| heard.reason.clone())
+                },
             },
             (Knows::State(_), None) => match &can_install {
                 Some(Err(why)) => Page::NoInstall(why.clone()),
@@ -547,7 +582,17 @@ impl Lane {
     /// the press.
     pub fn only_reads_again(&self, program: &Program, page: &Page) -> bool {
         let in_doubt = matches!(self.press(program), Some(Press::Doubt { .. }));
-        *page == Page::NotReached || in_doubt
+        *page == Page::NotReached
+            || in_doubt
+            || (matches!(
+                page,
+                Page::Refused(
+                    Refusal::Message(_)
+                        | Refusal::AlreadyAsking
+                        | Refusal::TooManyQuestions
+                        | Refusal::NobodyAnswered
+                )
+            ) && self.can_install(program) != Some(Ok(())))
     }
 }
 

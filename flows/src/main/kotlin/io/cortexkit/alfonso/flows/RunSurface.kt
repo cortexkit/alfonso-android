@@ -433,7 +433,7 @@ private fun Stops(hand: RunHand, density: Float, opens: (Card) -> Unit) {
 /** "Seat 2, Claude Opus 5.6 · high, Running · 4m, after “Gather”", and that a double tap opens its chat. */
 @Composable
 private fun Stop(card: Card, picture: Picture, canPress: Boolean, onPress: () -> Unit) {
-    val status = timed { now -> RunWords.status(card, now) } ?: return
+    val status = timed { now -> RunWords.spokenStatus(card, now) } ?: return
     val all = listOfNotNull(
         say(RunWords.name(card)), RunWords.model(card)?.let { say(it) }, status, RunWords.detail(card)?.let { say(it) }, RunWords.after(card, picture)?.let { say(it) },
         // These two are whole sentences, so nothing follows them.
