@@ -10,6 +10,8 @@ import io.cortexkit.alfonso.bridge.Refused
 import io.cortexkit.alfonso.bridge.call.CameraPage
 import io.cortexkit.alfonso.bridge.call.State
 import io.cortexkit.alfonso.bridge.call.Why
+import io.cortexkit.alfonso.navigation.Destination
+import io.cortexkit.alfonso.navigation.Navigator
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -115,6 +117,25 @@ class CallPlaceTest {
         var newOne: Boolean? = null
         place.follows { newOne = it }
         assertEquals(true, newOne)
+    }
+
+    @Test
+    fun `a call keeps the window across desk setup and repeated activity changes`() {
+        stands(runs)
+        place.opens()
+        val navigator = Navigator {}
+        navigator.laysOut(true)
+        place.navigationChanged(navigator.where.value)
+        repeat(4) { step ->
+            navigator.laysOut(step % 2 != 0)
+            var mayStand: Boolean? = null
+            place.follows { mayStand = it }
+            assertTrue(place.isShown)
+            assertEquals(true, mayStand)
+        }
+        navigator.open(Destination.Computers)
+        place.navigationChanged(navigator.where.value)
+        assertFalse(place.isShown)
     }
 
     @Test

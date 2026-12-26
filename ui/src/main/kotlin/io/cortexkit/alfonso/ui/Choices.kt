@@ -41,6 +41,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -352,11 +353,11 @@ fun Pickers(content: @Composable () -> Unit) =
  * @param figures a pale number behind each of the words, or null for one that has none. TalkBack doesn't say it, so the words have to with [saidAs].
  */
 @Composable
-fun Tabs(items: List<Words>, on: Int, onPress: (Int) -> Unit, tint: Color = colors.chosen, figures: List<Words?> = emptyList()) {
+fun Tabs(items: List<Words>, on: Int, onPress: (Int) -> Unit, tint: Color = colors.chosen, figures: List<Words?> = emptyList(), headingAt: Int? = null) {
     val isLow = items.size > 3
     Segments(
         items, on, onPress, Modifier.padding(horizontal = 16.dp), colors.card, tint, colors.hairline, if (isLow) 36.dp else 44.dp, Role.Tab,
-        isEqual = !isLow, figures = figures,
+        isEqual = !isLow, figures = figures, headingAt = headingAt,
     )
 }
 
@@ -376,7 +377,7 @@ fun Steps3(items: List<Words>, on: Int, onPress: (Int) -> Unit, press: Press = P
 @Composable
 private fun Segments(
     items: List<Words>, on: Int, onPress: (Int) -> Unit, modifier: Modifier, ground: Color, chosen: Color, line: Color, height: Dp, role: Role,
-    isEqual: Boolean, press: Press = Press.Yes, can: Set<Int>? = null, breaks: Boolean = false, figures: List<Words?> = emptyList(),
+    isEqual: Boolean, press: Press = Press.Yes, can: Set<Int>? = null, breaks: Boolean = false, figures: List<Words?> = emptyList(), headingAt: Int? = null,
 ) {
     val look = colors
     val scroll = rememberScrollState()
@@ -393,6 +394,7 @@ private fun Segments(
                     val touch = Modifier.semantics {
                         selected = isOn
                         if (!canBe) disabled()
+                        if (at == headingAt) heading()
                     }
                     Box(
                         (if (canBe) touch.pressed(press, height / 2 - 4.dp, role) { onPress(at) } else touch.semantics(mergeDescendants = true) { this.role = role }).padding(4.dp)

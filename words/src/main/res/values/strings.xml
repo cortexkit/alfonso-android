@@ -5499,6 +5499,10 @@
     <string name="menu_permissions">Permissions</string>
     <string name="menu_settings">Settings</string>
     <string name="home_filter">Filter</string>
+    <string name="desk_filter_fonsos">Filter Fonsos</string>
+    <string name="desk_search_fonsos">Search Fonsos</string>
+    <string name="desk_needs_you">Needs you</string>
+    <string name="desk_waiting_count">%1$d waiting</string>
 
     <!-- Secrets: why one can't be deleted or saved just now -->
     <string name="secret_delete_other">Another secret is being deleted.</string>

@@ -271,6 +271,8 @@ class TalkState internal constructor(private var left: ReadAt?, private val isCa
         this.isWhole = isWhole
         if (new === rows) return
         val old = rows
+        // A new width has no measured rows for a moment. Keep the last reading position until those rows arrive.
+        if (isCalm && new.isEmpty() && old.isNotEmpty()) left = place()
         val heightBefore = heightOf
         val before = rows.size
         val newest = if (before == 0) null else keyOf(before - 1)
@@ -387,7 +389,7 @@ class TalkState internal constructor(private var left: ReadAt?, private val isCa
     }
 
     /** Null at the newest row: there the page begins again when it's made anew. */
-    private fun place(): ReadAt? {
+    internal fun place(): ReadAt? {
         if (isAtNewest) return left
         val row = list.layoutInfo.visibleItemsInfo.find { it.index == list.firstVisibleItemIndex } ?: return left
         return ReadAt(row.key as String, -row.offset)
@@ -403,13 +405,27 @@ class TalkState internal constructor(private var left: ReadAt?, private val isCa
     }
 }
 
+/** A reading position can outlive the composition without retaining its rows or the activity. */
+@Stable
+class TalkPlace {
+    internal var at: ReadAt? = null
+}
+
 /**
  * @param about which talk it is. Another one begins anew.
  * @param isCalm for a talk whose rows grow and open while somebody reads them, such as a chat. Then nothing glides, and what changes in the middle of the
  *   page moves only what stands below it. In a room only whole posts come in at the end, and there they glide in.
  */
 @Composable
-fun rememberTalk(about: Any?, isCalm: Boolean = false): TalkState = rememberSaveable(about, saver = remember(isCalm) { TalkState.saver(isCalm) }) { TalkState(null, isCalm) }
+fun rememberTalk(about: Any?, isCalm: Boolean = false, retainedPlace: TalkPlace? = null): TalkState {
+    val state = rememberSaveable(about, saver = remember(isCalm) { TalkState.saver(isCalm) }) { TalkState(retainedPlace?.at, isCalm) }
+    if (retainedPlace != null) LaunchedEffect(state, retainedPlace) {
+        snapshotFlow { state.inSight to state.place() }.collect { (seen, at) ->
+            if (!seen.isEmpty()) retainedPlace.at = at
+        }
+    }
+    return state
+}
 
 /**
  * A page of any length that is read from its newest row upward: a room, a chat. Few rows stand at the top, as on every page.
@@ -440,6 +456,7 @@ fun <T : Any> TalkPage(
     opensAt: String? = null, actions: (@Composable () -> Unit)? = null, under: (@Composable () -> Unit)? = null, empty: (@Composable () -> Unit)? = null,
     hasCome: Boolean = true, over: (@Composable () -> Unit)? = null, second: Words? = null, showsBelow: Dp = 0.dp, isWhole: Boolean = true,
     onRest: (List<T>) -> Unit = {}, bar: (@Composable () -> Unit)? = null, heightOf: (T) -> Int = { -1 }, slide: TalkSlide? = null, isLow: Boolean = false,
+    widest: Dp = WIDEST,
     row: @Composable (at: Int, row: T) -> Unit,
 ) {
     val density = LocalDensity.current
@@ -463,16 +480,16 @@ fun <T : Any> TalkPage(
             }.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top)).then(beside),
         ) {
             if (bar != null) bar() else Bar(title, null, onBack, back, isOver = false, actions, second)
-            if (under != null) Box(Modifier.fillMaxWidth().wrapContentWidth().widthIn(max = WIDEST).fillMaxWidth()) { under() }
+            if (under != null) Box(Modifier.fillMaxWidth().wrapContentWidth().widthIn(max = widest).fillMaxWidth()) { under() }
         }
         Box(Modifier.semantics { isTraversalGroup = true }.weight(1f).then(beside)) {
             when {
                 !hasCome -> ComesLate()
                 rows.isEmpty() -> Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).endsAbove(cover), Alignment.TopCenter) {
-                    Box(Modifier.widthIn(max = WIDEST).padding(top = 60.dp)) { empty?.invoke() }
+                    Box(Modifier.widthIn(max = widest).padding(top = 60.dp)) { empty?.invoke() }
                 }
                 else -> {
-                    val room = remember(cover, density) { AboveBar(cover, density) }
+                    val room = remember(cover, density, widest) { AboveBar(cover, density, widest) }
                     LazyColumn(
                         Modifier.fillMaxSize().drawWithContent {
                             if (!state.isPlaced) return@drawWithContent
@@ -549,11 +566,11 @@ private fun Modifier.endsAbove(covered: Covered) = layout { content, constraints
  * The room around the rows. Below it's what the bar covers, and that's read while the list is measured: so the rows go up with the bar in the same
  * frame when the keyboard comes. At the sides it's what the page has more than [WIDEST], see `InTheMiddle`.
  */
-private class AboveBar(private val covered: Covered, private val density: Density) : PaddingValues {
+private class AboveBar(private val covered: Covered, private val density: Density, private val widest: Dp) : PaddingValues {
     private var side = 0.dp
 
     val measures = Modifier.layout { list, constraints ->
-        side = ((constraints.maxWidth.toDp() - WIDEST) / 2).coerceAtLeast(0.dp)
+        side = ((constraints.maxWidth.toDp() - widest) / 2).coerceAtLeast(0.dp)
         val placed = list.measure(constraints)
         layout(placed.width, placed.height) { placed.place(0, 0) }
     }

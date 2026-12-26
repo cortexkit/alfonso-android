@@ -1,5 +1,6 @@
 package io.cortexkit.alfonso.ui.things
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import io.cortexkit.alfonso.bridge.NeedsKey
 import io.cortexkit.alfonso.bridge.NeedsRow
@@ -11,6 +12,7 @@ import io.cortexkit.alfonso.ui.CardMark
 import io.cortexkit.alfonso.ui.ClosedAskCard
 import io.cortexkit.alfonso.ui.Sign
 import io.cortexkit.alfonso.ui.Tone
+import io.cortexkit.alfonso.ui.WAIT_CARD_MARGIN
 import io.cortexkit.alfonso.ui.clock
 import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.say
@@ -23,17 +25,17 @@ import io.cortexkit.alfonso.words.computerName
 
 /** One thing that waits for the person, as the bell and the page of a Fonso show it. A row that can't be read leads nowhere. */
 @Composable
-fun WaitsCard(row: NeedsRow, onTap: () -> Unit) {
+fun WaitsCard(row: NeedsRow, margin: PaddingValues = WAIT_CARD_MARGIN, onTap: () -> Unit) {
     val opens = if (row.readable) onTap else null
     val question = say(BellWords.question(row))
     val why = BellWords.cantOpen(row)?.let { say(it) }
     val end = timed { now -> BellWords.end(row, now) }
     val age = timed { now -> BellWords.age(row, now) }
     when (row.key) {
-        is NeedsKey.Question -> AskCard(question, opens, age, marks(row), BellWords.worker(row)?.let { say(it) }, end, why)
+        is NeedsKey.Question -> AskCard(question, opens, age, marks(row), BellWords.worker(row)?.let { say(it) }, end, why, margin)
         // Its age would stand beside the time that is left, and only that one matters.
-        is NeedsKey.Approval -> ApprovalCard(say(BellWords.byline(row)), question, opens, end, if (end == null) age else null, marks(row), why)
-        is NeedsKey.Feature -> ApprovalCard(row.computerName?.let { say(computerName(it)) }, question, opens, end, age, sign = Sign.Key)
+        is NeedsKey.Approval -> ApprovalCard(say(BellWords.byline(row)), question, opens, end, if (end == null) age else null, marks(row), why, margin = margin)
+        is NeedsKey.Feature -> ApprovalCard(row.computerName?.let { say(computerName(it)) }, question, opens, end, age, sign = Sign.Key, margin = margin)
     }
 }
 

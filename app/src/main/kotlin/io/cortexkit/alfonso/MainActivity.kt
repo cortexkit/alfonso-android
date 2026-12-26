@@ -8,14 +8,32 @@ import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
 import android.view.View
+import android.view.KeyEvent
+import android.view.KeyboardShortcutGroup
+import android.view.Menu
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import io.cortexkit.alfonso.page.Pages
 import io.cortexkit.alfonso.ui.AlfonsoLook
+import io.cortexkit.alfonso.ui.LocalWindowLayout
+import io.cortexkit.alfonso.ui.windowLayout
 
 /** The only screen of the app. All pages live in it, see [AppScreens]. */
 class MainActivity : ComponentActivity() {
+    internal var deskKeys: DeskKeys? = null
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean = deskKeys?.pressed(event) == true || super.dispatchKeyEvent(event)
+
+    override fun onProvideKeyboardShortcuts(data: MutableList<KeyboardShortcutGroup>, menu: Menu?, deviceId: Int) {
+        super.onProvideKeyboardShortcuts(data, menu, deviceId)
+        deskKeys?.listed()?.let { data += it }
+    }
+
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(newBase)
         (newBase.applicationContext as AlfonsoApplication).nightMode.ofOldAndroid()?.let(::applyOverrideConfiguration)
@@ -31,9 +49,14 @@ class MainActivity : ComponentActivity() {
         // Before anything is drawn.
         screens.callPlace.follows(::setShowWhenLocked)
         setContent {
-            AlfonsoLook(screens.moments, screens.faces, above = { CallAbove(app.core, screens.callPlace) }) {
-                WithOffers(app.core) {
-                    CallsOver(app.core, screens.navigator, app.calls, screens.callPlace) { AppScreens(app.core, screens.navigator, screens.open, screens.says, screens.putOff, screens.lastTime) }
+            val size = LocalWindowInfo.current.containerSize
+            val layout = with(LocalDensity.current) { windowLayout(size.width.toDp(), size.height.toDp()) }
+            if (size.width > 0 && size.height > 0) SideEffect { screens.laysOut(layout) }
+            CompositionLocalProvider(LocalWindowLayout provides layout) {
+                AlfonsoLook(screens.moments, screens.faces, above = { CallAbove(app.core, screens.callPlace) }) {
+                    WithOffers(app.core) {
+                        CallsOver(app.core, screens.navigator, app.calls, screens.callPlace) { AppScreens(app.core, screens.navigator, screens.open, screens.says, screens.putOff, screens.lastTime) }
+                    }
                 }
             }
         }

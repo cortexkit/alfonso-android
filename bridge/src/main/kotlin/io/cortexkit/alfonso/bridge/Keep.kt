@@ -51,7 +51,7 @@ internal val Kind.keep: Keep
         }
         // The page is the answer to an input, and the core saves it by itself. A question dies with its core.
         is Kind.OnPage, is Kind.Answer, Kind.Malformed -> Keep.Never
-        // The window tells each new core how the pages fit.
+        // [Core] remembers the last one and tells each new core.
         is Kind.Layout -> Keep.Never
     }
 
