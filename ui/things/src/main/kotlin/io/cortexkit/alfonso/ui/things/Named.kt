@@ -41,12 +41,17 @@ fun PairedRow.named() = name.named()
 fun Paragraph.shown() = parts.shown()
 
 /** The same for words on one line, as in the changes of settings. */
-fun List<Part>.shown() = Revealed(
+fun List<Part>.shown() = shown(markLookalikes = false)
+
+/** For a command approval, where the warning tells the reader what the underline means. */
+fun Paragraph.shown(markLookalikes: Boolean) = parts.shown(markLookalikes)
+
+private fun List<Part>.shown(markLookalikes: Boolean) = Revealed(
     map {
         when (it) {
             is Part.Words -> Revealed.Part(it.text, isCode = false)
             is Part.Code -> Revealed.Part(it.text, isCode = true)
-            is Part.Lookalike -> Revealed.Part(it.text, isCode = false, isLookalike = true)
+            is Part.Lookalike -> Revealed.Part(it.text, isCode = false, isLookalike = markLookalikes)
         }
     },
 )
