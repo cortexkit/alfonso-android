@@ -1,0 +1,20 @@
+sheet “harbour-walk #14”  0,64 360x756
+heading “harbour-walk #14”  22,100 270x42.3
+    22,100 270x42.3 harbour-walk #14
+button “Close”  302,92 44x44
+text “github-watch_1d40e2f9a7b3”  22,150.3 316x74.7
+    22,150.3 316x74.7 in 2 lines github-watch_1d40e2f9a7b3
+text “Doesn’t run here”  22,233 210.7x35.3
+    38,233 194.7x35.3 Doesn’t run here
+text “Its key isn’t kept on Studio yet. Allow the key on Studio to let it run.”  22,276.3 316x112
+    22,276.3 316x112 in 3 lines Its key isn’t kept on Studio yet. Allow the key on Studio to let it run.
+text “Wakes Juniper when somebody comments on the pull request or its checks end.”  22,396.3 316x149.3
+    22,396.3 316x149.3 in 4 lines Wakes Juniper when somebody comments on the pull request or its checks end.
+text “Came from, Made from GitHub watches by Juniper”  32,573.7 296x114
+    32,573.7 125x34.7 Came from
+    32,608.3 296x79.3 in 2 lines Made from GitHub watches by Juniper
+text “Reaches, Juniper”  32,694.7 296x74.3
+    32,694.7 95.3x34.7 Reaches
+    32,729.3 90x39.7 Juniper
+text “Runs on, A pull request gets feedback”  32,776 296x10
+    32,776 90x34.7 Runs on
