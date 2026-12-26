@@ -54,9 +54,9 @@ fn each_link_that_the_phone_can_open_has_its_place_and_its_target() {
     );
     assert_eq!(
         drawn(
-            "[why](ask_1c9bc2164e7a3b05) and [the report](art_12ab34cd) at https://example.org/y."
+            "[why](ask_1234abcd4e7a3b05) and [the report](art_12ab34cd) at https://example.org/y."
         ),
-        "[question ask_1c9bc2164e7a3b05:why] and [artifact art_12ab34cd:the report] at \
+        "[question ask_1234abcd4e7a3b05:why] and [artifact art_12ab34cd:the report] at \
          [web https://example.org/y:https://example.org/y]."
     );
 }

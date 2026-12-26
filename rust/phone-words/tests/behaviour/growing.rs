@@ -76,7 +76,7 @@ const PIECES: &[&str] = &[
     "PR 12",
     " #3",
     "cortexkit/aft#4",
-    "ask_1c9bc2164e7a3b05",
+    "ask_1234abcd4e7a3b05",
     "<LinkCard href=\"https://x.y\" title=\"z\" />\n",
 ];
 

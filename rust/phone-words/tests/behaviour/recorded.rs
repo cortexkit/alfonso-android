@@ -64,7 +64,7 @@ fn the_recordings_are_the_ones_that_were_copied() {
     let mut count = 0;
     for folder in [
         "occipital-replies",
-        "text-references-v4.1",
+        "text-references-v4.2",
         "phone-reader-head-rich-v4",
         "iphone-replies",
     ] {
