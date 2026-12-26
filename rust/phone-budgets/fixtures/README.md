@@ -11,6 +11,7 @@ folder.
 | `budget-owner-v1.5` | limits, limits reached, the watch, and the calls of the services that spend |
 | `budget-media-v1.7` | the rules for generated media, and which of them decides for one Fonso |
 | `budget-unknown-payer-v1` | keys that no limit counts |
+| `budget-screen-v1` | the smaller questions for this page beside the whole answer. Before its tag, so without a commit |
 
 The folders are here whole, also with the calls that a phone never makes: a test holds that none of those can be taken for an
 answer to this page. `tests/behaviour/pages.txt` has what the page makes of each file. When the service records new ones, copy

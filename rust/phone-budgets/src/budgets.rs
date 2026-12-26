@@ -423,8 +423,9 @@ impl Budgets {
     }
 
     fn read_history(&mut self, index: usize) {
-        let lane = &self.lanes[index];
-        let (computer, params) = (lane.computer.key.clone(), lane.history.params());
+        let lane = &mut self.lanes[index];
+        let params = lane.history.asks(lane.computer.has_small_answers);
+        let computer = lane.computer.key.clone();
         let number = self.ask(computer, EVENTS, params);
         self.lanes[index].history.reading = Some(number);
     }
@@ -464,7 +465,12 @@ impl Budgets {
             let lane = &self.lanes[index];
             let computer = lane.computer.key.clone();
             if lane.open.is_none() && self.due(lane).is_some_and(|due| due <= now.steady) {
-                let number = self.ask(computer.clone(), STATUS, "{}".to_owned());
+                // Without the shares of each computer in every single row. Only the totals show those.
+                let params = match lane.computer.has_small_answers {
+                    true => json!({"view": "budgets"}).to_string(),
+                    false => "{}".to_owned(),
+                };
+                let number = self.ask(computer.clone(), STATUS, params);
                 let lane = &mut self.lanes[index];
                 lane.open = Some(number);
                 lane.asked_at = now.steady;

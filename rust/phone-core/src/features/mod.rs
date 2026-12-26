@@ -195,6 +195,7 @@ pub(crate) struct Features {
     offers: BTreeMap<Session, Announced>,
     wakes_sleeping: BTreeSet<Session>,
     worker_control: BTreeSet<Session>,
+    budget_screen: BTreeSet<Session>,
     /// Rises with each word about them, so that nobody has to compare whole lists.
     offers_revision: u64,
     /// The person is signing out.
@@ -230,6 +231,7 @@ impl Features {
             offers: BTreeMap::new(),
             wakes_sleeping: BTreeSet::new(),
             worker_control: BTreeSet::new(),
+            budget_screen: BTreeSet::new(),
             offers_revision: 0,
             is_held: false,
             heard: 0,
@@ -436,6 +438,11 @@ impl Features {
         } else {
             self.worker_control.remove(&session);
         }
+        if phone_wire::services::budget_screen(words) {
+            self.budget_screen.insert(session);
+        } else {
+            self.budget_screen.remove(&session);
+        }
         wakes_sleeping
     }
 
@@ -447,12 +454,17 @@ impl Features {
         session.is_some_and(|session| self.worker_control.contains(&session))
     }
 
+    pub fn budget_screen(&self, session: Option<Session>) -> bool {
+        session.is_some_and(|session| self.budget_screen.contains(&session))
+    }
+
     /// Keep offers while a paired session exists, even if a feature must temporarily wait to use it.
     /// The driver uses new numbers for new sessions, so an earlier number can't come back.
     pub fn forget_offers_before(&mut self, oldest: Session) {
         self.offers.retain(|session, _| *session >= oldest);
         self.wakes_sleeping.retain(|session| *session >= oldest);
         self.worker_control.retain(|session| *session >= oldest);
+        self.budget_screen.retain(|session| *session >= oldest);
     }
 
     pub fn listed_artifact_is_page(&self, computer: &ComputerKey, id: &str) -> Option<bool> {

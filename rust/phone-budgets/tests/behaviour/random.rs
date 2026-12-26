@@ -120,6 +120,14 @@ fn amounts_on(row: &Row) -> Vec<Nanos> {
     all
 }
 
+/// One of the three has a newer Tracker than the others.
+fn paired_as(index: usize) -> Computer {
+    Computer {
+        has_small_answers: index == 1,
+        ..computer(index)
+    }
+}
+
 impl World {
     fn new(random: &mut Random) -> Self {
         let mut world = Self {
@@ -136,6 +144,8 @@ impl World {
             number: 0,
             checked: 0,
         };
+        let all = (0..3).map(paired_as).collect();
+        world.phone.on(Event::Computers(all));
         for index in 0..3 {
             world.trackers[index].ledgers.push(Vec::new());
             world.changes(index, random);
@@ -231,17 +241,25 @@ impl World {
             EVENTS => {
                 let ledger = tracker.ledgers.last().unwrap();
                 let name = |place: usize| format!("{}:{place}", tracker.ledgers.len());
+                let is_newest = asked.params.get("newest").is_some();
+                assert!(!is_newest || asked.computer == 1, "it doesn't know that");
                 let after = match asked.params.get("after") {
+                    None if is_newest => ledger.len().saturating_sub(50),
                     None => 0,
                     Some(after) => {
-                        let place = (1..=ledger.len()).find(|place| *after == *name(*place));
+                        let place = (0..=ledger.len()).find(|place| *after == *name(*place));
                         let Some(place) = place else {
                             return End::Refused("invalid_request".into());
                         };
                         place
                     }
                 };
-                let rows: Vec<Value> = (ledger.iter().enumerate().skip(after).take(7))
+                let rows: Vec<Value> =
+                    (ledger
+                        .iter()
+                        .enumerate()
+                        .skip(after)
+                        .take(if is_newest { 50 } else { 7 }))
                     .map(|(place, number)| {
                         json!({
                             "at_ms": number, "cursor": name(place + 1), "decision": "refuse",
@@ -325,7 +343,7 @@ impl World {
     fn pairs(&mut self) {
         let paired = (0..3).filter(|index| self.is_paired[*index]);
         self.phone
-            .on(Event::Computers(paired.map(computer).collect()));
+            .on(Event::Computers(paired.map(paired_as).collect()));
     }
 
     fn step(&mut self, random: &mut Random) {
@@ -539,7 +557,7 @@ impl World {
         let mut other = Phone::new(3);
         other.now = self.phone.now;
         let paired = (0..3).filter(|index| self.is_paired[*index]);
-        other.on(Event::Computers(paired.map(computer).collect()));
+        other.on(Event::Computers(paired.map(paired_as).collect()));
         other.on(Event::Front(true));
         other.says(newest, &tracker.status);
         let rows = |shown: Shown| -> Vec<Row> {

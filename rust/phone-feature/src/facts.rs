@@ -197,6 +197,8 @@ pub struct Computer {
     pub offers: Offers,
     /// Whether Agent Coordination announced worker control in this session.
     pub worker_control: bool,
+    /// Whether the Spending Tracker announced the smaller questions for the page with the budgets in this session.
+    pub budget_screen: bool,
     /// In this session it announces that a phone may review what it asks the person for. `false` without a session.
     pub reviews_presence: bool,
     /// In this session it announces that it knows `marks` on that watch: how much time a request has left, and when all that are open

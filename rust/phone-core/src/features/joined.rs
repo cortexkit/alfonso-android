@@ -92,6 +92,7 @@ impl Work {
             computer.reviews_presence = announced.reviews_presence;
             computer.marks_presence = announced.marks_presence;
             computer.worker_control = self.features.worker_control(computer.session);
+            computer.budget_screen = self.features.budget_screen(computer.session);
             if let Some(doing) = &self.doing {
                 let number = computer.id.0;
                 (computer.signing, computer.clock_ahead) = doing.signs_for_a_feature(number);
