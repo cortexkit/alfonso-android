@@ -77,15 +77,17 @@ internal enum class GridFilter(val words: Int) {
     All(R.string.work_all), NeedsYou(R.string.desk_needs_you), Working(R.string.standing_working), Idle(R.string.standing_idle),
 }
 
-internal fun HomeRow.gridFilter(): GridFilter = when {
-    badge.waiting > 0L -> GridFilter.NeedsYou
-    mood == Mood.Working -> GridFilter.Working
-    else -> GridFilter.Idle
+internal fun HomeRow.matches(filter: GridFilter): Boolean = when (filter) {
+    GridFilter.All -> true
+    GridFilter.NeedsYou -> badge.waiting > 0L
+    // A Fonso can be working while a question or approval still needs the person, so those two chips can include the same Fonso.
+    GridFilter.Working -> mood == Mood.Working
+    GridFilter.Idle -> badge.waiting == 0L && mood != Mood.Working
 }
 
 internal fun List<HomeRow>.shownInGrid(filter: GridFilter, query: String): List<HomeRow> {
     val seeks = query.trim()
-    return this.filter { (filter == GridFilter.All || it.gridFilter() == filter) && (seeks.isEmpty() || it.name?.contains(seeks, ignoreCase = true) == true) }
+    return this.filter { it.matches(filter) && (seeks.isEmpty() || it.name?.contains(seeks, ignoreCase = true) == true) }
 }
 
 internal fun List<NeedsRow>.forGrid(fonsos: Set<FonsoId>): List<NeedsRow> = filter { it.fonso?.fonso?.let(fonsos::contains) == true }
@@ -106,7 +108,7 @@ private fun GridHeader(place: AllFonsosPlace, counts: Map<GridFilter, Int>, filt
                 Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 20.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(Modifier.semantics { heading() }) { Paragraph(say(R.string.menu_fonsos), Letters.Large) }
+                Box(Modifier.semantics(mergeDescendants = true) { heading() }) { Paragraph(say(R.string.menu_fonsos), Letters.Large) }
                 if (sameLine) Box(Modifier.weight(1f)) { GridChips(place, counts) } else Spacer(Modifier.weight(1f))
                 BarGroup {
                     GroupButton(if (place.searches) Sign.Close else Sign.Search, say(if (place.searches) R.string.page_close else R.string.desk_search_fonsos), {
@@ -169,7 +171,7 @@ fun AllFonsos(
     pick: (FonsoId) -> Unit, openFilter: () -> Unit, openWaiting: (NeedsRow) -> Unit,
 ) {
     val rows = remember(home.rows, place.filter, place.query) { home.rows.shownInGrid(place.filter, place.query) }
-    val counts = remember(home.rows) { home.rows.groupingBy { it.gridFilter() }.eachCount() + (GridFilter.All to home.rows.size) }
+    val counts = remember(home.rows) { GridFilter.entries.associateWith { filter -> home.rows.count { it.matches(filter) } } }
     val active = remember(waiting) { waiting.filterNot { it.ended || it.kept } }
     val folded = remember(active, rows, place.filter, desk.hasWaitingColumn) {
         if (desk.hasWaitingColumn || place.filter != GridFilter.NeedsYou) emptyList() else active.forGrid(rows.mapTo(HashSet()) { it.fonso })

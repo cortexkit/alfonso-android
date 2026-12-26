@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
@@ -23,7 +22,6 @@ import io.cortexkit.alfonso.ui.SideSheet
 import io.cortexkit.alfonso.ui.Sign
 import io.cortexkit.alfonso.ui.WindowLayout
 import io.cortexkit.alfonso.ui.colors
-import io.cortexkit.alfonso.ui.saidAs
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.ui.things.named
 import io.cortexkit.alfonso.words.R
@@ -38,12 +36,10 @@ internal fun DeskBoard(
         FrameOfFonso(null, null, {}, {}, null, 0.dp, hasBar = false, content = board)
         return
     }
-    val boardName = say(R.string.board_tab)
     Row(Modifier.fillMaxSize().semantics { isTraversalGroup = true }) {
-        Box(Modifier.width(desk.boardWidth).fillMaxHeight().saidAs(boardName, null).semantics {
+        Box(Modifier.width(desk.boardWidth).fillMaxHeight().semantics {
             isTraversalGroup = true
             traversalIndex = -1f
-            heading()
         }) {
             FrameOfFonso(null, named.face?.color, {}, {}, null, 0.dp, hasBar = false, content = board)
             Box(Modifier.align(Alignment.CenterEnd).width(1.dp).fillMaxHeight().background(colors.hairline))

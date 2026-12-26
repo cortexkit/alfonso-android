@@ -12,10 +12,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -63,8 +65,9 @@ fun DeskRail(
 ) {
     val menuButton = menu(home, around, { if (it is ToHome.Menu) opensWay(it.way) }, null, showsAll)
     val rail = lerp(colors.paper, colors.chosen, 0.60f)
+    val edges = WindowInsets.systemBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Vertical)
     Column(
-        Modifier.fillMaxSize().background(rail).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical))
+        Modifier.fillMaxSize().background(rail).windowInsetsPadding(edges)
             .padding(top = 4.dp, bottom = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),

@@ -1,0 +1,190 @@
+@file:OptIn(ExperimentalTestApi::class)
+
+package io.cortexkit.alfonso.home
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
+import io.cortexkit.alfonso.bridge.Asker
+import io.cortexkit.alfonso.bridge.FonsoId
+import io.cortexkit.alfonso.bridge.Mood
+import io.cortexkit.alfonso.bridge.NeedsKey
+import io.cortexkit.alfonso.bridge.Speech
+import io.cortexkit.alfonso.bridge.Standing
+import io.cortexkit.alfonso.bridge.Words
+import io.cortexkit.alfonso.navigation.Pane
+import io.cortexkit.alfonso.ui.Bar
+import io.cortexkit.alfonso.ui.BarBox
+import io.cortexkit.alfonso.ui.BarGroup
+import io.cortexkit.alfonso.ui.DeskChatBar
+import io.cortexkit.alfonso.ui.FaceButton
+import io.cortexkit.alfonso.ui.GroupButton
+import io.cortexkit.alfonso.ui.ListOfFonso
+import io.cortexkit.alfonso.ui.LocalWindowLayout
+import io.cortexkit.alfonso.ui.Letters
+import io.cortexkit.alfonso.ui.Paragraph
+import io.cortexkit.alfonso.ui.Sign
+import io.cortexkit.alfonso.ui.StopButton
+import io.cortexkit.alfonso.ui.TalkGround
+import io.cortexkit.alfonso.ui.TalkPage
+import io.cortexkit.alfonso.ui.TalkPiece
+import io.cortexkit.alfonso.ui.Tone
+import io.cortexkit.alfonso.ui.WithBar
+import io.cortexkit.alfonso.ui.WindowLayout
+import io.cortexkit.alfonso.ui.checks.Display
+import io.cortexkit.alfonso.ui.checks.ScreenTest
+import io.cortexkit.alfonso.ui.own
+import io.cortexkit.alfonso.ui.rememberTalk
+import io.cortexkit.alfonso.ui.things.shown
+import io.cortexkit.alfonso.ui.windowLayout
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class DeskTest : ScreenTest() {
+    private val harbour = all.first { it.name == "Harbour" }.copy(
+        standing = Standing.Idle(AT - 10 * MINUTE), speech = Speech.Words(plain("Both drafts of the walk are ready. You choose which one goes to print.")),
+    )
+    private val tally = all.first { it.name == "Tally" }.copy(mood = Mood.Working, speech = Speech.Words(plain("Comparing the printer’s two prices with last year’s bill.")))
+    private val ember = all.first { it.name == "Ember" }.copy(mood = Mood.Working, speech = Speech.Words(plain("Reading the tide tables of the last three summers.")))
+    private val fern = fonso("Fern", standing = Standing.Idle(AT), says = Speech.Words(plain("Nothing to do at the moment.")))
+    private val wren = all.first().copy(standing = Standing.Idle(AT), speech = Speech.Words(plain("The photos of the lighthouse are sorted. Fourteen are sharp enough for a poster.")))
+    private val plum = all.last().copy(standing = Standing.Idle(AT), speech = Speech.Words(plain("The letter to the school is written.")))
+    private val rows = listOf(harbour, tally, juniper.copy(mood = Mood.Working), ember, moss, wren, plum, fern)
+    private val waiting = listOf(
+        needs(NeedsKey.Approval(approval), Words.Text("Allow using the key for the printer’s website?")).copy(fonso = Asker(tally.fonso, tally.name, tally.face)),
+        question("first-draft", "Which of the two drafts should be printed?").copy(fonso = Asker(harbour.fonso, harbour.name, harbour.face), stops = true),
+        question("ramp", "May the ramp get its own picture?").copy(fonso = Asker(harbour.fonso, harbour.name, harbour.face)),
+    )
+
+    @Test fun `a working Fonso can also need you and search preserves order`() {
+        assertEquals(listOf(harbour, tally), rows.shownInGrid(GridFilter.NeedsYou, ""))
+        assertEquals(listOf(tally.fonso, juniper.fonso, ember.fonso), rows.shownInGrid(GridFilter.Working, "").map { it.fonso })
+        assertEquals(listOf(moss, wren, plum, fern), rows.shownInGrid(GridFilter.Idle, ""))
+        assertEquals(listOf(harbour), rows.shownInGrid(GridFilter.NeedsYou, "  HARb "))
+        assertEquals(waiting.drop(1), waiting.forGrid(setOf(harbour.fonso)))
+    }
+
+    @Test fun `the rail and cards choose the same Fonso`() {
+        val picks = mutableListOf<FonsoId>()
+        var chosen by mutableStateOf<FonsoId?>(null)
+        val choose: (FonsoId) -> Unit = { picks += it; chosen = it }
+        screen({ overview(chosen, choose) }, Display.Desk720) {
+            onNodeWithText("Harbour").performClick()
+            onNodeWithContentDescription("Harbour").assertIsSelected()
+            onNodeWithContentDescription("Tally").performClick()
+            assertEquals(listOf(harbour.fonso, tally.fonso), picks)
+        }
+    }
+
+    @Test fun `wide overview`() = looks("desk-overview", Display.desks) { overview() }
+
+    @Test fun `board beside the chat`() = looks("desk-board-and-chat", Display.desks) { besideChat() }
+
+    @Test fun `the keyboard lifts the composer but not the rail`() {
+        val display = Display.Desk840Keyboard
+        screen({ besideChat() }, display) {
+            val topOfKeyboard = (display.height - display.keyboard) * Display.PIXELS
+            val settings = onNodeWithContentDescription("Settings").fetchSemanticsNode().boundsInRoot
+            val draft = onNodeWithText("Message Juniper").fetchSemanticsNode().boundsInRoot
+            assertTrue("the rail stays below the chat's keyboard", settings.top > topOfKeyboard)
+            assertTrue("the composer stays above the keyboard", draft.bottom <= topOfKeyboard)
+        }
+    }
+
+    @Test fun `the same filter in the middle of a desk`() = looks("desk-filter", listOf(Display.Desk840, Display.Desk840Dark)) {
+        overview()
+        val size = LocalConfiguration.current
+        CompositionLocalProvider(LocalWindowLayout provides windowLayout(size.screenWidthDp.dp, size.screenHeightDp.dp)) {
+            FilterSheet(choices(4, "k"), rows, {}, {})
+        }
+    }
+
+    @Test fun `opening needs on a narrow desk puts the matching rows above the cards`() = looks(
+        "desk-needs", listOf(Display.Desk720, Display.Desk720Dark),
+        before = { onNodeWithText("Needs you", substring = true).performClick() },
+    ) { overview() }
+
+    @Composable
+    private fun overview(chosen: FonsoId? = null, choose: (FonsoId) -> Unit = {}) {
+        val size = LocalConfiguration.current
+        val desk = windowLayout(size.screenWidthDp.dp, size.screenHeightDp.dp) as WindowLayout.Desk
+        val home = homeOf(rows, rows.firstOrNull { it.fonso == chosen })
+        val place = rememberAllFonsosPlace()
+        CompositionLocalProvider(LocalWindowLayout provides desk) {
+            Row(Modifier.fillMaxSize()) {
+                Box(Modifier.width(desk.railWidth)) { DeskRail(home, everything, chosen == null, 3L, choose, {}, {}, {}) }
+                Box(Modifier.weight(1f)) { AllFonsos(desk, home, waiting, place, choose, {}, {}) }
+            }
+        }
+    }
+
+    @Composable
+    private fun besideChat() {
+        val size = LocalConfiguration.current
+        val desk = windowLayout(size.screenWidthDp.dp, size.screenHeightDp.dp) as WindowLayout.Desk
+        val home = homeOf(rows, juniper)
+        val beside = Beside(true, { frame -> ListOfFonso(frame.room) { item("head") { frame.head() } } }) { _, _ -> ChatSample() }
+        CompositionLocalProvider(LocalWindowLayout provides desk) {
+            Row(Modifier.fillMaxSize()) {
+                Box(Modifier.width(desk.railWidth)) { DeskRail(home, everything, false, 3L, {}, {}, {}, {}) }
+                Box(Modifier.weight(1f)) {
+                    HomeScreen(home, board(juniper, handoutAsks, signs), everything, {}, {}, beside = beside, pane = Pane.Chat, artifacts = artifacts())
+                }
+            }
+        }
+    }
+
+    @Composable
+    private fun ChatSample() {
+        val lines = listOf(
+            "Which path should we recommend? Some visitors have a pram.",
+            "The upper path. It’s level apart from one short ramp, and it stays dry at the tide.\n\nLength: 1.9 km, about 18 minutes with a pram.\nRamp: 8 m at the lookout, with a rail.\n\nI’ll mention the lower loop as an option for careful walkers.",
+            "Good. Put it on the first page.",
+        )
+        WithBar(bar = {
+            Bar(false, start = { FaceButton(juniper.face.shown(), own("Juniper"), {}) }) {
+                BarBox {
+                    Row(Modifier.padding(start = 16.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        Box(Modifier.weight(1f)) { Paragraph(own("Message Juniper"), Letters.Body, Tone.Faint) }
+                        StopButton(own("Stop"), {})
+                    }
+                }
+            }
+        }) { covered ->
+            BoxWithConstraints(Modifier.fillMaxSize()) {
+                val width = minOf(maxWidth, 720.dp) - 32.dp
+                val density = LocalDensity.current
+                TalkPage(own("Juniper"), {}, own("Back"), lines, { it }, { Unit }, covered, rememberTalk("juniper"), isLow = true, widest = 720.dp,
+                    bar = { DeskChatBar(own("Juniper"), {}, {}, own("Call Juniper")) {
+                        BarGroup { GroupButton(Sign.Search, own("Search"), {}); GroupButton(Sign.Sliders, own("Chat detail"), {}) }
+                    } },
+                ) { at, line ->
+                    val reply = at == 1
+                    val snug = minOf(width * if (reply) 0.94f else 0.84f, (line.length * 7.5f * density.fontScale + 28f).dp)
+                    val pixels = with(density) { snug.roundToPx() }
+                    TalkPiece(if (reply) TalkGround.Reply else TalkGround.Own, isFirst = true, isLast = true, width = pixels, above = 12.dp) {
+                        Paragraph(own(line), Letters.Body)
+                    }
+                }
+            }
+        }
+    }
+}

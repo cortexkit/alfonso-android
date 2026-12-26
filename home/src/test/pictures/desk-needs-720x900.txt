@@ -1,0 +1,50 @@
+button “Menu”  14,38 44x44
+button “All Fonsos”, chosen  14,92 44x44
+button “Harbour”, not chosen, Idle · active 10m ago · 2 waiting for you  10,150 52x52
+    51,150 6x16 2
+button “Tally”, not chosen, Working · 1 waiting for you  10,209 52x52
+    52,209 4.3x16 1
+button “Juniper”, not chosen, Working  10,268 52x52
+button “Ember”, not chosen, Working  10,327 52x52
+button “Moss”, not chosen, Idle · active 3m ago  10,386 52x52
+button “Wren”, not chosen, Idle · active now  10,445 52x52
+button “Plum”, not chosen, Idle · active now  10,504 52x52
+button “Fern”, not chosen, Idle · active now  10,563 52x52
+button “Needs you”, 3  14,768 44x44
+button “Settings”  14,822 44x44
+heading “Fonsos”  92,51.7 61.7x25
+    92,51.7 61.7x25 Fonsos
+one of several “All 8, All”, not chosen  165.7,47 55x34
+    178.7,54.3 16x19.3 All
+one of several “Needs you 2, Needs you”, chosen  227.7,47 105x34
+    240.7,54.3 66.3x19.3 Needs you
+one of several “Working 3, Working”, not chosen  339.7,47 91.7x34
+    352.7,54.3 53x19.3 Working
+one of several “Idle 4, Idle”, not chosen  438.3,47 62.3x34
+    451.3,54.3 23x19.3 Idle
+button “Search Fonsos”  604,42 48x44
+button “Filter Fonsos”  652,42 48x44
+heading “Needs you, NEEDS YOU, 3”  114,112 92x18
+    114,112 79.3x18 NEEDS YOU
+    199.3,112 6.7x16 3
+button “Tally, Allow using the key for the printer’s website?, 12m”  108,150 576x94.3
+    159,163 26x18 Tally
+    159,186 341.7x23.3 Allow using the key for the printer’s website?
+    624,214.3 23x18 12m
+button “Which of the two drafts should be printed?, Blocking, 12m”  108,268.3 576x77.3
+    122,281.3 324x23.3 Which of the two drafts should be printed?
+    131,312.7 52x18 Blocking
+    624,312.7 23x18 12m
+button “May the ramp get its own picture?, 12m”  108,369.7 576x71.3
+    122,382.7 257.7x23.3 May the ramp get its own picture?
+    624,411 23x18 12m
+button “Harbour, Idle · active 10m ago, 2 waiting for you, Both drafts of the walk are ready. You choose which one goes to print.”  92,465 298x163.7
+    157,479 59x21 Harbour
+    170,500 75.3x37.3 in 2 lines Idle · active 10m ago
+    265.3,499.3 99.7x18 2 waiting for you
+    108,545.3 266x69.3 in 3 lines Both drafts of the walk are ready. You choose which one goes to print.
+button “Tally, Working, 1 waiting for you, Comparing the printer’s two prices with last year’s bill.”  402,465 298x136
+    467,479 34.3x21 Tally
+    480,500 53x19.3 Working
+    577.3,490.3 97.7x18 1 waiting for you
+    418,527.3 266x46.3 in 2 lines Comparing the printer’s two prices with last year’s bill.

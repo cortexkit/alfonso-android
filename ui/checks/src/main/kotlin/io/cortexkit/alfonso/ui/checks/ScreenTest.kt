@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.AndroidComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.StateRestorationTester
 import androidx.compose.ui.test.v2.runAndroidComposeUiTest
 import androidx.compose.ui.test.onRoot
 import androidx.core.graphics.createBitmap
@@ -70,6 +71,17 @@ abstract class ScreenTest {
         moments: Moments = Moments({ NOW }, { STEADY }),
         isMoving: Boolean = false,
         does: suspend AndroidComposeUiTest<ComponentActivity>.() -> Unit,
+    ) = opensScreen(content, display, moments, isMoving, restores = false) { does() }
+
+    /** Saves and recreates the composition at each call to the supplied function, without changing its test window. */
+    protected fun restoringScreen(
+        content: @Composable () -> Unit, display: Display,
+        does: suspend AndroidComposeUiTest<ComponentActivity>.(restore: () -> Unit) -> Unit,
+    ) = opensScreen(content, display, Moments({ NOW }, { STEADY }), isMoving = false, restores = true) { restore -> does(checkNotNull(restore)) }
+
+    private fun opensScreen(
+        content: @Composable () -> Unit, display: Display, moments: Moments, isMoving: Boolean, restores: Boolean,
+        does: suspend AndroidComposeUiTest<ComponentActivity>.(restore: (() -> Unit)?) -> Unit,
     ) {
         val application = RuntimeEnvironment.getApplication()
         RuntimeEnvironment.setQualifiers(display.qualifiers)
@@ -79,9 +91,11 @@ abstract class ScreenTest {
         runAndroidComposeUiTest<ComponentActivity>(if (isMoving) Goes else EmptyCoroutineContext, testTimeout = 20.minutes) {
             mainClock.autoAdvance = !isMoving
             runOnUiThread { bars(checkNotNull(activity), display) }
-            setContent { AlfonsoLook(moments, SampleFaces, content = content) }
+            val drawing: @Composable () -> Unit = { AlfonsoLook(moments, SampleFaces, content = content) }
+            val restoration = if (restores) StateRestorationTester(this) else null
+            if (restoration == null) setContent(drawing) else restoration.setContent(drawing)
             if (!isMoving) waitForIdle()
-            does()
+            does(restoration?.let { it::emulateSaveAndRestore })
         }
     }
 

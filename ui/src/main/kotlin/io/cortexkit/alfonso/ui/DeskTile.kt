@@ -15,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.design.TextLook
 
@@ -41,6 +42,6 @@ fun DeskTile(name: Words, face: FaceOf, state: Words?, dot: Stands, summary: Wor
             if (waiting != null && !putsBadgeBelow) Badge(waiting, Tone.Amber)
         }
         if (waiting != null && putsBadgeBelow) Badge(waiting, Tone.Amber)
-        if (summary != null) Text(summary, TextLook.questionInList, colors.ink, Modifier.padding(top = 8.dp), lines = 3)
+        if (summary != null) Text(summary, TextLook.questionInList, colors.ink, Modifier.padding(top = 8.dp).semantics { beginning = true }, lines = 3)
     }
 }
