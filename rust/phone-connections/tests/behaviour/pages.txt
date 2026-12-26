@@ -179,7 +179,9 @@ as above
 -- /corrected_after_tools_were_listed/after/row
   plugin-added__acme_files: Files | Active, 2 tools to use, for 1 Fonsos
 -- /corrected_after_tools_were_listed/after/tools
-as above
+  Listed, approve 0
+  Read note | Reads | Usable | switches Off
+  Write note | Changes { destroys: false } | Usable | switches Off
 -- /corrected_after_tools_were_listed/before/row
   plugin-added__acme_files: Files | NotWorking, Changed, for 1 Fonsos
 -- /corrected_after_tools_were_listed/before/tools
@@ -189,7 +191,7 @@ as above
 -- /corrected_after_tools_were_listed/while_reading/tools
 as above
 -- /corrected_before_the_first_list/after/row
-as above
+  plugin-added__acme_files: Files | Active, 2 tools to use, for 0 Fonsos
 -- /corrected_before_the_first_list/after/tools
 as above
 -- /corrected_before_the_first_list/before/row
@@ -215,7 +217,7 @@ as above
 
 == connections-local-mcp-v1.5/overview.json
 -- 
-  plugin-added__acme_files: Files | Active, 2 tools to use, for 0 Fonsos
+as above
 
 == connections-local-mcp-v1.5/rehold.json
 -- /approval
@@ -235,9 +237,7 @@ as above
   Read note | Reads | Waits { because: Changed, can_be_approved: true, chosen: true, is_new_here: false }
   Write note | Changes { destroys: false } | Usable | switches Off
 -- /tools_before
-  Listed, approve 0
-  Read note | Reads | Usable | switches Off
-  Write note | Changes { destroys: false } | Usable | switches Off
+as above
 
 == connections-local-mcp-v1.5/start-errors.json
 -- /credential_unavailable
