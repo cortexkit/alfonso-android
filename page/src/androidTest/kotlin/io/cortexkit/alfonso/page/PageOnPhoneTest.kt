@@ -3,6 +3,7 @@ package io.cortexkit.alfonso.page
 import android.app.ActivityManager
 import android.content.ComponentName
 import android.content.Intent
+import android.graphics.Bitmap
 import android.graphics.Color
 import android.os.Build
 import android.os.Process
@@ -15,6 +16,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Assert.fail
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -49,14 +51,17 @@ class PageOnPhoneTest {
 
     @Test
     fun aPageForADeskShrinksAndStaysWhiteInTheDark() {
-        shell("cmd uimode night yes")
+        assumeTrue("this phone turns dark only after \"adb root\"", turnsDark())
         val page = open("desk")
         page.waitForEnd()
         val width = said().last { it.way == "width" }.detail
         assertTrue("wider than the phone: $width", width.substringBefore(" of ").toInt() > 900)
-        waitUntil("the page is white between a dark bar and a dark edge") {
+        fun middle(of: Bitmap) = of.getPixel(of.width / 2, of.height * 2 / 3)
+        fun bar(of: Bitmap) = of.getPixel(4, of.height / 12)
+        val found = { screenshot().let { "${it.width} by ${it.height}, page ${Integer.toHexString(middle(it))}, bar ${Integer.toHexString(bar(it))}" } }
+        waitUntil("the page is white between a dark bar and a dark edge", found = found) {
             val picture = screenshot()
-            picture.getPixel(picture.width / 2, picture.height * 2 / 3) == Color.WHITE && Color.luminance(picture.getPixel(4, picture.height / 12)) < 0.1f
+            middle(picture) == Color.WHITE && Color.luminance(bar(picture)) < 0.1f
         }
     }
 

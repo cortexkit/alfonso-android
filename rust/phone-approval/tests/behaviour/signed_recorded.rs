@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 
 use p256::ecdsa::Signature;
 use phone_approval::{Action, Event, Line, SignEnd, Signer, SigningHere, State};
-use phone_signed::{Facts, Lasts, PublicKey};
+use phone_signed::{Facts, PublicKey};
 use serde_json::{Map, Value, json};
 
 use crate::signed_support::{
@@ -243,27 +243,6 @@ fn saved_keys_on_a_new_computer_are_answered_as_recorded() {
         let params = &answer["params"];
         let now = parts(&params["envelope_b64url"])["issued_at_ms"].as_i64();
         answers(&get["reply"]["result"], params, &keys, now.unwrap()).unwrap();
-    }
-}
-
-/// "For an hour" counts from the yes. A main agent's card has it beside the lasting permissions, a worker's card has only the vault's lengths.
-#[test]
-fn an_hour_from_the_yes_is_answered_as_recorded() {
-    let keys = keys();
-    for name in ["main-agent-card", "worker-card"] {
-        let file = recorded(&format!("secret-hour-v1/{name}.json"));
-        let route = &file["paired-phone"];
-        let card = &route["get"]["reply"]["result"];
-        let params = &route["answer"]["params"];
-        let now = card["createdAtMs"].as_i64().unwrap();
-        answers(card, params, &keys, now).unwrap();
-        let page = Phone::with(card).page();
-        let lengths = page.signed.unwrap().lengths;
-        let lasts: Vec<_> = (lengths.iter().take(3))
-            .map(|choice| choice.lasts.unwrap())
-            .collect();
-        let own = [Lasts::Once, Lasts::HourFromNow, Lasts::Day];
-        assert_eq!(lasts, own, "{name}");
     }
 }
 

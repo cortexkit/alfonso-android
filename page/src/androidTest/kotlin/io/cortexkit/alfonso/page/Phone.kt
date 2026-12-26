@@ -9,8 +9,9 @@ import android.view.InputDevice
 import android.view.MotionEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.platform.app.InstrumentationRegistry
+import java.io.File
 import org.json.JSONObject
-import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 
 internal val instrumentation = InstrumentationRegistry.getInstrumentation()
 internal val context: Context = instrumentation.targetContext
@@ -20,18 +21,32 @@ internal fun shell(command: String): String =
     ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand(command))
         .use { it.readBytes().toString(Charsets.UTF_8) }
 
+/** Turns the phone's dark look on, and says whether that has worked: before Android 11, `adb shell` may do that only after `adb root`. */
+internal fun turnsDark(): Boolean = "yes" in shell("cmd uimode night yes")
+
 internal fun <T> onMain(work: () -> T): T {
     var result: Result<T>? = null
     instrumentation.runOnMainSync { result = runCatching(work) }
     return result!!.getOrThrow()
 }
 
-internal fun waitUntil(what: String, seconds: Int = 60, condition: () -> Boolean) {
+/** [found] says what is there instead, for a phone that nobody can look at. */
+internal fun waitUntil(what: String, seconds: Int = 60, found: () -> String = { "" }, condition: () -> Boolean) {
     val end = SystemClock.uptimeMillis() + seconds * 1000L
     while (!condition()) {
-        assertTrue("waited $seconds seconds for: $what", SystemClock.uptimeMillis() < end)
+        if (SystemClock.uptimeMillis() >= end) {
+            keepPicture(what)
+            fail("waited $seconds seconds for: $what. ${found()}")
+        }
         SystemClock.sleep(50)
     }
+}
+
+/** Gradle fetches what lies in this folder, and a test on GitHub keeps it with its report. */
+private fun keepPicture(of: String) {
+    val folder = InstrumentationRegistry.getArguments().getString("additionalTestOutputDir") ?: return
+    val name = of.filter { it.isLetterOrDigit() || it == ' ' }.replace(' ', '-').take(60)
+    File(folder, "$name.png").outputStream().use { screenshot().compress(Bitmap.CompressFormat.PNG, 100, it) }
 }
 
 /** What a page did, as TrialWatcher has written it down. */
@@ -74,6 +89,9 @@ internal fun place(words: String): Rect? = find(instrumentation.uiAutomation.roo
 internal fun tap(words: String) {
     var place: Rect? = null
     waitUntil("\"$words\" is on the screen", 20) { place = place(words); place != null }
+    // A menu that is just opening has its words before it takes a finger. A page that never rests is tapped all the same.
+    runCatching { instrumentation.uiAutomation.waitForIdle(300, 3_000) }
+    place = place(words) ?: place
     tap(place!!.centerX(), place!!.centerY())
 }
 
