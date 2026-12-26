@@ -160,6 +160,9 @@ fn a_sign_in_needs_what_the_computer_says() {
     assert_eq!(programs, [&Program::OpenCode]);
     assert_eq!((&lines[0].says, lines[0].button), (&Says::Missing, INSTALL));
     assert_eq!(phone.needs("oauth:anthropi").lines, []);
+    // The name stands for further accounts of the same company, too, and not for another that begins alike.
+    assert_eq!(phone.needs("oauth:anthropic:work").lines.len(), 1);
+    assert_eq!(phone.needs("oauth:anthropics").lines, []);
 }
 
 /// The program can be on its way already, so the button of the old line mustn't be all that the card has.
