@@ -24,6 +24,7 @@ use serde_json::{Value, json};
 
 use crate::asked::refused;
 use crate::changing::Manner;
+use crate::chats::talking;
 use crate::computer::{Service, bytes, params};
 use crate::guards::Sort;
 use crate::screens::turned;
@@ -1047,6 +1048,27 @@ fn whoever_looks_at_the_chat_needs_no_alert_about_it() {
     world.end_core();
     world.open();
     world.run(MINUTE);
+    assert_eq!(world.alerting.own, [""; 0]);
+}
+
+/// What becomes of it at the computer is said in the chat alone.
+#[test]
+fn a_message_that_its_computer_had_taken_stops_without_an_alert() {
+    let (mut world, ids) = talking(1, 1, 9);
+    let ada = ids[0].as_str();
+    world.may_alert();
+    world.opens_the_chat(ada);
+    world.says(ada);
+    world.run(2 * SECOND);
+    world.show(View::Home);
+    world.in_the_chat(ada, |chat| assert!(chat.gives_up()));
+    world.run(MINUTE);
+    let messages = world.core().messages_of(&ada.into());
+    let state = &messages[0].message.state;
+    assert!(matches!(
+        state,
+        phone_core::chat_outbox::State::Stopped { .. }
+    ));
     assert_eq!(world.alerting.own, [""; 0]);
 }
 

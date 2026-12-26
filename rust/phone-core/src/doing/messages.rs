@@ -581,15 +581,17 @@ impl Doing {
         self.posts.take_settled()
     }
 
-    /// The messages that have stopped by themselves and surely haven't arrived, for each Fonso: the id of each and since when.
+    /// The messages that have stopped by themselves without ever reaching a computer, for each Fonso: the id of each and since when.
     ///
     /// One that the person has taken back has stopped, too, and that's no news to them. And of one that may have arrived nobody can say
-    /// that it couldn't be sent.
+    /// that it couldn't be sent. What becomes of one that its computer had taken is said in the chat alone: that is how the person wants
+    /// it.
     pub fn stopped_messages(&self) -> BTreeMap<FonsoId, Vec<(String, Millis)>> {
         let mut stopped = BTreeMap::<_, Vec<_>>::new();
         for message in self.posts.all() {
             if let State::Stopped { why, since, .. } = &message.state
                 && !matches!(why, Why::TakenBack | Why::MayHaveArrived)
+                && message.went_to.is_none()
                 && let Some(fonso) = fonso_in(&message.to)
             {
                 let its = (message.id.as_str().to_owned(), *since);
