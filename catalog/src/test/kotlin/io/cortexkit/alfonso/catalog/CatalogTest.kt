@@ -53,8 +53,9 @@ import io.cortexkit.alfonso.ui.checks.Display
 import io.cortexkit.alfonso.ui.checks.ScreenTest
 import io.cortexkit.alfonso.words.Means
 import java.io.ByteArrayOutputStream
+import kotlin.coroutines.CoroutineContext
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -107,10 +108,17 @@ class CatalogTest : ScreenTest() {
     fun `a picture isn't lost when another one comes while it's being made`() = runBlocking {
         val pictures = Pictures()
         val first = file("one", Color.RED)
-        // The pixels are made on another thread, but `makes` can store them only once this thread is free. It isn't before the next line has
-        // cancelled `makes`, so the first picture never gets its pixels here, however fast the other thread is.
-        val making = launch(start = CoroutineStart.UNDISPATCHED) { pictures.makes(pictures.takes(listOf(first))) }
-        making.cancelAndJoin()
+        // Instead of another thread, which could be done before anybody stops it, this only remembers what it should do.
+        val toDo = ArrayList<Runnable>()
+        val away = object : CoroutineDispatcher() {
+            override fun dispatch(context: CoroutineContext, block: Runnable) {
+                toDo += block
+            }
+        }
+        val making = launch(start = CoroutineStart.UNDISPATCHED) { pictures.makes(pictures.takes(listOf(first)), away) }
+        making.cancel()
+        toDo.single().run()
+        making.join()
         assertNull(pictures.of("one")!!.value)
         pictures.makes(pictures.takes(listOf(first, file("two", Color.BLUE))))
         assertNotNull(pictures.of("one")!!.value)
