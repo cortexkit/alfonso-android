@@ -63,7 +63,7 @@ import kotlin.math.roundToInt
 // The rows of a chat that aren't a message: what the Fonso did, what reached it, and what the app says.
 
 /** Everything here is read in the person's own letters, so with large ones what stood beside something goes below it. */
-private val areLettersLarge: Boolean @Composable get() = LocalDensity.current.fontScale > 1.3f
+internal val areLettersLarge: Boolean @Composable get() = LocalDensity.current.fontScale > 1.3f
 
 /** One stop for TalkBack. A tap leads somewhere, if [onTap] says so, and what a long press on the row offers is among its actions. */
 @Composable
@@ -429,6 +429,7 @@ fun QuotedAbove(words: Words) {
 @Composable
 fun EarlierLine(sign: Sign, words: Words, onTap: (() -> Unit)?, oneLine: Boolean = false) = Row(
     Modifier.padding(horizontal = TALK_SIDE).fillMaxWidth().asOne(10.dp, onTap)
+        .then(if (oneLine && onTap != null) Modifier.folds(false, onTap) else Modifier)
         .heightIn(min = 48.dp).padding(horizontal = 6.dp),
     Arrangement.spacedBy(8.dp), Alignment.CenterVertically,
 ) {

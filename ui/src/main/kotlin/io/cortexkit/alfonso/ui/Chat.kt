@@ -5,6 +5,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -250,7 +251,7 @@ fun TalkStands(words: Words, isUnderWay: Boolean = false, tone: Tone = Tone.Soft
 @Composable
 fun TalkWait(words: Words, place: MenuPlace, onPress: () -> Unit) = Box(
     Modifier.fillMaxWidth().padding(start = 46.dp, end = TALK_SIDE + 4.dp, top = 4.dp)
-        .isPlace(place).pressed(Press.Yes, 8.dp, onPress = onPress),
+        .isPlace(place).folds(false, onPress).pressed(Press.Yes, 8.dp, onPress = onPress),
     contentAlignment = Alignment.CenterEnd,
 ) {
     Text(words, TextLook.meta, colors.soft, align = TextAlign.End, lines = 3, minLines = 3)
@@ -258,13 +259,16 @@ fun TalkWait(words: Words, place: MenuPlace, onPress: () -> Unit) = Box(
 
 /** A notice above the field. Its space stays the same when the action is refused. */
 @Composable
-fun ChatFieldNote(words: Words, action: Words, press: Press, onPress: () -> Unit) = Row(
-    Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
-        .wrapContentWidth().widthIn(max = 600.dp).fillMaxWidth().background(colors.paper).padding(horizontal = TALK_SIDE),
-    Arrangement.spacedBy(8.dp), Alignment.CenterVertically,
-) {
-    Text(words, TextLook.meta, colors.soft, Modifier.weight(1f), lines = 2, minLines = 2)
-    SmallButton(action, onPress, press)
+fun ChatFieldNote(words: Words, action: Words, press: Press, onPress: () -> Unit) {
+    val width = Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+        .wrapContentWidth().widthIn(max = 600.dp).fillMaxWidth().background(colors.paper).padding(horizontal = TALK_SIDE)
+    if (areLettersLarge) Column(width, horizontalAlignment = Alignment.End) {
+        Text(words, TextLook.meta, colors.soft, Modifier.fillMaxWidth(), lines = 3, minLines = 3)
+        SmallButton(action, onPress, press)
+    } else Row(width, Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+        Text(words, TextLook.meta, colors.soft, Modifier.weight(1f), lines = 3, minLines = 3)
+        SmallButton(action, onPress, press)
+    }
 }
 
 /** For so many milliseconds a light crosses the words of a [NowLine], and so long is it from one to the next. */
