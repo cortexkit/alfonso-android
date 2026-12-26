@@ -85,7 +85,6 @@ pub(crate) struct Period {
     estimated: u64,
     #[serde(rename = "limit_nanos")]
     pub limit: Option<u64>,
-    pub reached: bool,
     source: Option<String>,
 }
 

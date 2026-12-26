@@ -45,7 +45,8 @@
 //! - **The only sum made here is that of the three parts of one amount:** charged, held and estimated. No reply says it as one
 //!   number.
 //! - **What nobody has reported is `None`.** A Fonso that the app knows and the Tracker doesn't mention has no amounts.
-//! - **`reached` is what the computer says.** It's never worked out from an amount and a limit.
+//! - **A limit is reached while the amount fills it.** The Tracker's own `reached` also says that something was refused or asked
+//!   earlier in the same day or month, and stays when there is room again, so it isn't used for what stands there now.
 //! - **A status that can't be read as a whole isn't shown at all,** so no spending vanishes unsaid. Only the rules for generated
 //!   media, the keys without a known payer and the differences between computers are read one by one.
 //! - **A check belongs to a Fonso, a project and a computer together.** When one of them changes, the old answer is gone at once.
