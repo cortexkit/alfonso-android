@@ -19,6 +19,7 @@ import io.cortexkit.alfonso.bridge.programs.Bar
 import io.cortexkit.alfonso.bridge.programs.InstallKind
 import io.cortexkit.alfonso.bridge.programs.Line
 import io.cortexkit.alfonso.bridge.programs.Needs
+import io.cortexkit.alfonso.bridge.programs.NoInstall
 import io.cortexkit.alfonso.bridge.programs.OpenWith
 import io.cortexkit.alfonso.bridge.programs.Program
 import io.cortexkit.alfonso.bridge.programs.Says
@@ -82,6 +83,10 @@ class SignInProgramsTest : ScreenTest() {
         looks("sign-in-installing-program", Display.all + Display.LargeDark) { content(installing) }
         screen({ content(installing) }) {
             onNodeWithText("Installing Claude Code", substring = true).assertIsDisplayed()
+            onNodeWithText("Install…").assertDoesNotExist()
+        }
+        screen({ content(line.copy(button = null, noInstall = NoInstall.NoList)) }) {
+            onNodeWithText("Needs Claude Code, which isn’t on studio.").assertIsDisplayed()
             onNodeWithText("Install…").assertDoesNotExist()
         }
     }
