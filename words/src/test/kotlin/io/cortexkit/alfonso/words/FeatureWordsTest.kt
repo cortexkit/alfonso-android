@@ -250,8 +250,8 @@ class FeatureWordsTest {
         )
         for ((seconds, words) in spans) assertEquals("Every $words", fires(FiresOn.Every(seconds)))
         assertEquals("A pull request gets feedback", fires(FiresOn.Event("plexus", "pull_request_review")))
-        assertEquals("New proposal from Magic Context", fires(FiresOn.Event("magic-context", "docs_proposal")))
-        assertEquals("When Magic Context’s memory review has items", fires(FiresOn.Event("magic-context", "memory_keeper_list")))
+        assertEquals("New proposal from Context and Memory Manager", fires(FiresOn.Event("magic-context", "docs_proposal")))
+        assertEquals("When Context and Memory Manager’s memory review has items", fires(FiresOn.Event("magic-context", "memory_keeper_list")))
         assertEquals("On an event of Model Runner", fires(FiresOn.Event("broca", "some_new_event")))
     }
 

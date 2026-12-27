@@ -288,7 +288,7 @@ class LastPagesWordsTest : RowChecks(seed = 9) {
         assertEquals("Head", txt(SetupWords.role(io.cortexkit.alfonso.bridge.setup.Role.Head)))
         assertEquals("Workspace head", txt(SetupWords.role(io.cortexkit.alfonso.bridge.setup.Role.WorkspaceHead)))
         assertEquals(
-            "Magic Context keeps it for the Harbour workspace",
+            "Context and Memory Manager keeps it for the Harbour workspace",
             txt(SetupWords.workspaceMemory("Harbour")),
         )
         val until3 = at("2026-12-23T15:00:00Z")

@@ -130,7 +130,7 @@ object SetupWords {
         Sign.Asleep -> say(R.string.quiet_asleep)
     }
 
-    /** Below "Workspace memory": "Magic Context keeps it for the Harbour workspace". Null when no name is known. */
+    /** Below "Workspace memory": "Context and Memory Manager keeps it for the Harbour workspace". Null when no name is known. */
     fun workspaceMemory(workspace: String?): Sentence? = workspace?.let { say(R.string.setup_workspace_memory_text, nameFilling(it)) }
 
     /** The last row of a workspace head's reports: "Hire under Tally…". */

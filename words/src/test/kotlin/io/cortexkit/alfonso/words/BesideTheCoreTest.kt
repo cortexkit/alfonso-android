@@ -404,7 +404,7 @@ class BesideTheCoreTest {
         says("124k", ContextWords.tokens(breakdown.total!!))
         says("of 200k usable tokens", ContextWords.total(breakdown))
         says("62%", ContextWords.share(breakdown.used!!))
-        says("≈ marks Magic Context’s estimates · As of 14:04", ContextWords.note(breakdown, now, utc))
+        says("≈ marks Context and Memory Manager’s estimates · As of 14:04", ContextWords.note(breakdown, now, utc))
         says("Memory · 31", ContextWords.part(breakdown.parts.single()))
         says("≈6.1k", ContextWords.size(breakdown.parts.single()))
         says("not counted", ContextWords.size(PartRow(Part.Reasoning, null, null)))
@@ -425,7 +425,7 @@ class BesideTheCoreTest {
         says("Read 18.4k · Wrote 61k · New ≈402 · Out 840", ContextWords.figures(bust))
         ours(
             listOf(
-                "Magic Context rebuilt the history.", "Magic Context built the history because the context was full, in an emergency pass.",
+                "Context and Memory Manager rebuilt the history.", "Context and Memory Manager built the history because the context was full, in an emergency pass.",
                 "Changed: model “claude-opus-5-5” → “claude-opus-5-6”, system prompt.", "Dropped 1 message (1.2k tokens).",
             ),
             ContextWords.notes(bust),
@@ -488,9 +488,9 @@ class BesideTheCoreTest {
         part("A summary of the history")
         val running = Summarizing(SummaryStep.Runs, 1_199, 340, 1, now - 4 * MINUTE, null)
         fun summary(summary: Summarizing) = words.summary(summary, now, utc)
-        says("Summarizing 1199 messages | Run 2. Magic Context writes the summaries over several model runs, a few minutes in all.", summary(running))
+        says("Summarizing 1199 messages | Run 2. Context and Memory Manager writes the summaries over several model runs, a few minutes in all.", summary(running))
         says("340 of 1199", words.progress(running))
-        says("Magic Context is summarizing older messages · 340 of 1199", words.line(running, now, utc))
+        says("Context and Memory Manager is summarizing older messages · 340 of 1199", words.line(running, now, utc))
         val over = running.copy(step = SummaryStep.Finished(now), done = 1_199, runs = 4)
         says(
             "History summarized: 1199 messages | 14:02 to 14:06. The summaries replace those messages at Juniper’s next request.", summary(over),
@@ -498,7 +498,7 @@ class BesideTheCoreTest {
         says("4 runs", words.progress(over))
         says("1 run", words.progress(over.copy(runs = 1)))
         says("Waiting for the account until 15:06 | Summarizing goes on then by itself.", summary(running.copy(step = SummaryStep.WaitsForAccount(now + HOUR))))
-        says("A summary run failed | Magic Context tries again at 15:06.", summary(running.copy(step = SummaryStep.FailedRun(now + HOUR))))
+        says("A summary run failed | Context and Memory Manager tries again at 15:06.", summary(running.copy(step = SummaryStep.FailedRun(now + HOUR))))
         says("Summarizing stopped at 14:06 | The chat’s history changed while it ran.", summary(running.copy(step = SummaryStep.Stopped(now, true))))
         says("Closing this doesn’t stop it.", words.closing(running))
         assertNull(words.closing(over))

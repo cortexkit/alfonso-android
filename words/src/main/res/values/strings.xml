@@ -754,9 +754,9 @@
     <string name="not_done_answer">Your answer wasn’t sent.</string>
     <string name="not_done_back">Your question wasn’t sent.</string>
     <!-- “Parked”: put off for later. -->
-    <string name="not_done_park">The ask wasn’t parked.</string>
+    <string name="not_done_park">Couldn’t park it</string>
     <!-- “Parked”: put off for later. -->
-    <string name="not_done_unpark">The ask is still parked.</string>
+    <string name="not_done_unpark">Couldn’t bring it back</string>
     <string name="not_done_dismiss">The ask wasn’t dismissed.</string>
     <string name="why_unreachable"><xliff:g id="computer" example="Studio">%1$s</xliff:g> couldn’t be reached. Try again.</string>
     <string name="why_unreachable_unknown">The computer couldn’t be reached. Try again.</string>
@@ -2289,7 +2289,7 @@
     <string name="hire_exists_no_chat"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> exists, with no chat yet.</string>
     <string name="hire_exists_chat"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> exists, and its chat has started.</string>
     <!-- The new Fonso is there, although the hire has failed. -->
-    <string name="hire_exists"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> exists.</string>
+    <string name="hire_exists"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> was created.</string>
     <!-- What became of the proposal. -->
     <string name="retire_done"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> is retired.</string>
     <!-- “Merged”: two Fonsos were made one. -->
@@ -2322,7 +2322,7 @@
     <string name="hire_why_taken">That place already has a Fonso in it.</string>
     <string name="hire_why_no_head">The project has no head for it to report to. Hire the head first.</string>
     <string name="hire_why_project_unknown">This project isn’t known on <xliff:g id="computer" example="Studio">%1$s</xliff:g> yet. If you’ve just made it, try again in a moment.</string>
-    <string name="hire_why_not_open">The proposal is no longer open, so this hire can’t answer it.</string>
+    <string name="hire_why_not_open">The proposal is no longer open, so nobody was hired for it.</string>
     <string name="hire_why_purpose">Say what it is in charge of.</string>
     <string name="hire_why_again">This hire can’t be sent as it is. Close this and start the hire again.</string>
     <string name="hire_why_cant_run"><xliff:g id="program" example="OpenCode 2">%1$s</xliff:g> can’t run <xliff:g id="model" example="Claude Opus">%2$s</xliff:g> for this account right now.</string>
@@ -2336,7 +2336,7 @@
     <string name="hire_why_notice"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> wasn’t told.</string>
     <string name="hire_why_notice_unknown">Its head wasn’t told.</string>
     <string name="hire_why_reports">Who it reports to can’t be set on <xliff:g id="computer" example="Studio">%1$s</xliff:g> yet.</string>
-    <string name="hire_why_folders_changed">The project’s folders changed while it was hired. Try again.</string>
+    <string name="hire_why_folders_changed">The project’s folders changed during the hire. Try again.</string>
     <!-- A loop: A reports to B, and B reports to A. -->
     <string name="hire_why_loop">It can’t report to that Fonso: that would make a loop in who reports to whom.</string>
     <string name="hire_why_hierarchy">A workspace head can’t report to another workspace head yet.</string>
@@ -2552,7 +2552,7 @@
     <!-- {reason} is a whole sentence with its full stop. -->
     <string name="nothing_allowed">Nothing was allowed. <xliff:g id="reason" example="This request has expired.">%1$s</xliff:g></string>
     <!-- “It” is the approval, which somebody else may have answered. -->
-    <string name="code_invalid">The computer didn’t accept the approval. It may have expired or been answered already.</string>
+    <string name="code_invalid">The computer didn’t accept the approval. The request may have expired or been answered already.</string>
     <string name="code_no_keys">The computer doesn’t have this phone’s keys yet. Try again.</string>
     <!-- “Release build”: the app as it is in the store. -->
     <string name="code_not_genuine">Only a release build of Alfonso can approve this.</string>
@@ -2611,11 +2611,11 @@
     <string name="device_removed_computer">A computer is being removed from your account</string>
     <string name="device_removed">A device is being removed from your account</string>
     <!-- An access token is a secret number that lets a device into the account. -->
-    <string name="device_token_this">This phone’s access token is being replaced</string>
+    <string name="device_token_this">This phone’s access token will be replaced</string>
     <!-- An access token is a secret number that lets a device into the account. -->
-    <string name="device_token_computer">A computer’s access token is being replaced</string>
+    <string name="device_token_computer">A computer’s access token will be replaced</string>
     <!-- An access token is a secret number that lets a device into the account. -->
-    <string name="device_token">A device’s access token is being replaced</string>
+    <string name="device_token">A device’s access token will be replaced</string>
     <string name="device_links">Two accounts are being linked</string>
     <string name="device_unreadable">A request on your account can’t be read by this version of Alfonso.</string>
     <!-- The name that the device has given itself. It may be false. -->
@@ -3243,8 +3243,8 @@
     <!-- [rooms] Who is in a room, and what can be done with the room. To adjourn a room is to close it for everybody. -->
     <!-- How many are in a room. -->
     <plurals name="member_count">
-        <item quantity="one"><xliff:g id="name" example="Mila">%1$d</xliff:g> member</item>
-        <item quantity="other"><xliff:g id="name" example="Mila">%1$d</xliff:g> members</item>
+        <item quantity="one"><xliff:g id="count" example="1">%1$d</xliff:g> member</item>
+        <item quantity="other"><xliff:g id="count" example="3">%1$d</xliff:g> members</item>
     </plurals>
     <!-- Button that leads to the list of Fonsos to invite. A command. -->
     <string name="member_add">Invite</string>
@@ -3375,13 +3375,13 @@
     <!-- In place of the lists. -->
     <string name="details_reading">Reading details…</string>
     <!-- In place of the list of these workers. -->
-    <string name="details_reading_masons">Reading Masons…</string>
+    <string name="details_reading_masons">Reading masons…</string>
     <!-- In place of the list of these workers. -->
-    <string name="details_reading_sidekicks">Reading Sidekicks…</string>
+    <string name="details_reading_sidekicks">Reading sidekicks…</string>
     <!-- In place of the list of these workers. -->
     <string name="details_reading_consult">Reading Athena…</string>
     <!-- In place of the list of this work. -->
-    <string name="details_reading_campaigns">Reading Campaigns…</string>
+    <string name="details_reading_campaigns">Reading campaigns…</string>
     <!-- In place of the list of this work. -->
     <string name="details_reading_other">Reading Other work…</string>
     <string name="details_not_read">The details could not be read yet.</string>
@@ -3928,7 +3928,7 @@
     <string name="makeup_no_worker">This role failed its check, so none of them starts. Pick another role in the Catalog.</string>
     <!-- Name of the memory pack that is part of CortexKit. -->
     <string name="makeup_built_in_memory">Built-in memory</string>
-    <string name="makeup_built_in_memory_text">Magic Context uses the built-in memory pack for software projects.</string>
+    <string name="makeup_built_in_memory_text">Context and Memory Manager uses the built-in memory pack for software projects.</string>
     <string name="makeup_no_pack">No memory pack for this kind of project</string>
     <string name="makeup_no_pack_text">Saved memories stay and can be searched. New ones are not saved until a pack for this kind of project is installed.</string>
     <string name="makeup_pack_not_used">No memory pack in use</string>
@@ -4156,7 +4156,7 @@
     <!-- Button that goes to the end of the output. -->
     <string name="shells_newest">Newest</string>
 
-    <!-- [context] What fills the context of a chat, that is everything an AI model reads before it answers. It’s counted in tokens, which are pieces of words. Magic Context is the part of CortexKit that keeps it small by writing summaries. A name. -->
+    <!-- [context] What fills the context of a chat, that is everything an AI model reads before it answers. It’s counted in tokens, which are pieces of words. Context and Memory Manager is the part of CortexKit that keeps it small by writing summaries. A name. -->
     <!-- A short number: thousands. As short as it can be. -->
     <string name="tokens_thousands"><xliff:g id="count" example="124">%1$s</xliff:g>k</string>
     <!-- A short number: millions. As short as it can be. -->
@@ -4177,17 +4177,17 @@
     <!-- “Window”: how much an AI model can read at once. -->
     <string name="context_window_other">Window: from a source this app doesn’t know</string>
     <!-- “≈” stands before a number that isn’t exact. -->
-    <string name="context_estimates">≈ marks Magic Context’s estimates</string>
+    <string name="context_estimates">≈ marks Context and Memory Manager’s estimates</string>
     <!-- Below the numbers: when they were counted. -->
     <string name="context_as_of">As of <xliff:g id="time" example="14:05">%1$s</xliff:g></string>
     <string name="context_from_before">The last reading failed, so this is from before.</string>
     <string name="context_reading">Reading what fills the context…</string>
-    <string name="context_not_managed">Magic Context doesn’t manage this chat.</string>
+    <string name="context_not_managed">Context and Memory Manager doesn’t manage this chat.</string>
     <!-- “Provider”: the company with the AI model. -->
-    <string name="context_provider_alone">Magic Context doesn’t manage this chat, so this is the provider’s total alone.</string>
+    <string name="context_provider_alone">Context and Memory Manager doesn’t manage this chat, so this is the provider’s total alone.</string>
     <!-- “Break down”: say what is how large. -->
-    <string name="context_cannot">Magic Context can’t break this chat’s context down here.</string>
-    <string name="context_starts_later">Magic Context starts with the next message.</string>
+    <string name="context_cannot">Context and Memory Manager can’t break this chat’s context down here.</string>
+    <string name="context_starts_later">Context and Memory Manager starts with the next message.</string>
     <!-- “It’s tried again”: the app reads it once more. -->
     <string name="context_not_read">Couldn’t read what fills the context. It’s tried again by itself.</string>
     <!-- A part of the context: the instructions that an AI model reads first. -->
@@ -4297,40 +4297,40 @@
     <!-- “Expired”: was thrown away after some time. -->
     <string name="context_why_expired">The cache expired after a pause.</string>
     <string name="context_why_tools">The tools or system prompt changed.</string>
-    <string name="context_why_rebuilt">Magic Context rebuilt the history.</string>
+    <string name="context_why_rebuilt">Context and Memory Manager rebuilt the history.</string>
     <!-- “Turns”: a message and its answer. -->
     <string name="context_why_reasoning">The model’s saved reasoning from earlier turns had to be rebuilt.</string>
     <string name="context_why_unknown">The reason isn’t known.</string>
     <!-- Why the cache was lost. -->
     <string name="context_why_other">Other reason.</string>
     <!-- “Built the history”: put together anew what the AI model reads of the chat so far. -->
-    <string name="context_built_full">Magic Context built the history because the context was full.</string>
+    <string name="context_built_full">Context and Memory Manager built the history because the context was full.</string>
     <!-- “Built the history”: put together anew what the AI model reads of the chat so far. “Emergency pass”: there was no time to wait. -->
-    <string name="context_built_full_emergency">Magic Context built the history because the context was full, in an emergency pass.</string>
+    <string name="context_built_full_emergency">Context and Memory Manager built the history because the context was full, in an emergency pass.</string>
     <!-- “Built the history”: put together anew what the AI model reads of the chat so far. -->
-    <string name="context_built_cache">Magic Context built the history because the prompt cache was lost.</string>
+    <string name="context_built_cache">Context and Memory Manager built the history because the prompt cache was lost.</string>
     <!-- “Built the history”: put together anew what the AI model reads of the chat so far. “Emergency pass”: there was no time to wait. -->
-    <string name="context_built_cache_emergency">Magic Context built the history because the prompt cache was lost, in an emergency pass.</string>
+    <string name="context_built_cache_emergency">Context and Memory Manager built the history because the prompt cache was lost, in an emergency pass.</string>
     <!-- “Built the history”: put together anew what the AI model reads of the chat so far. -->
-    <string name="context_built_changed">Magic Context built the history because the conversation history changed.</string>
+    <string name="context_built_changed">Context and Memory Manager built the history because the conversation history changed.</string>
     <!-- “Built the history”: put together anew what the AI model reads of the chat so far. “Emergency pass”: there was no time to wait. -->
-    <string name="context_built_changed_emergency">Magic Context built the history because the conversation history changed, in an emergency pass.</string>
+    <string name="context_built_changed_emergency">Context and Memory Manager built the history because the conversation history changed, in an emergency pass.</string>
     <!-- “Built the history”: put together anew what the AI model reads of the chat so far. -->
-    <string name="context_built_refresh">Magic Context built the history to refresh it.</string>
+    <string name="context_built_refresh">Context and Memory Manager built the history to refresh it.</string>
     <!-- “Built the history”: put together anew what the AI model reads of the chat so far. “Emergency pass”: there was no time to wait. -->
-    <string name="context_built_refresh_emergency">Magic Context built the history to refresh it, in an emergency pass.</string>
+    <string name="context_built_refresh_emergency">Context and Memory Manager built the history to refresh it, in an emergency pass.</string>
     <!-- “Built the history”: put together anew what the AI model reads of the chat so far. -->
-    <string name="context_built_own">Magic Context built the history to apply its changes.</string>
+    <string name="context_built_own">Context and Memory Manager built the history to apply its changes.</string>
     <!-- “Built the history”: put together anew what the AI model reads of the chat so far. “Emergency pass”: there was no time to wait. -->
-    <string name="context_built_own_emergency">Magic Context built the history to apply its changes, in an emergency pass.</string>
+    <string name="context_built_own_emergency">Context and Memory Manager built the history to apply its changes, in an emergency pass.</string>
     <!-- “Built the history”: put together anew what the AI model reads of the chat so far. -->
-    <string name="context_built_asked">Magic Context built the history because it was asked to.</string>
+    <string name="context_built_asked">Context and Memory Manager built the history because it was asked to.</string>
     <!-- “Built the history”: put together anew what the AI model reads of the chat so far. “Emergency pass”: there was no time to wait. -->
-    <string name="context_built_asked_emergency">Magic Context built the history because it was asked to, in an emergency pass.</string>
+    <string name="context_built_asked_emergency">Context and Memory Manager built the history because it was asked to, in an emergency pass.</string>
     <!-- “Built the history”: put together anew what the AI model reads of the chat so far. -->
-    <string name="context_built_other">Magic Context built the history for another reason.</string>
+    <string name="context_built_other">Context and Memory Manager built the history for another reason.</string>
     <!-- “Built the history”: put together anew what the AI model reads of the chat so far. “Emergency pass”: there was no time to wait. -->
-    <string name="context_built_other_emergency">Magic Context built the history for another reason, in an emergency pass.</string>
+    <string name="context_built_other_emergency">Context and Memory Manager built the history for another reason, in an emergency pass.</string>
     <string name="context_rebuilt_refused">The rebuilt history was refused.</string>
     <!-- “Delivered”: given to the AI model. -->
     <string name="context_rebuilt_undelivered">The rebuilt history wasn’t delivered.</string>
@@ -4414,14 +4414,14 @@
     <string name="command_cant_not_managed"><xliff:g id="service" example="Credential Vault">%1$s</xliff:g> doesn’t manage this chat.</string>
     <string name="command_cant_not_there"><xliff:g id="service" example="Credential Vault">%1$s</xliff:g> isn’t working in this chat yet.</string>
     <string name="command_cant_other">This command can’t run right now.</string>
-    <string name="command_joins">Magic Context is already summarizing this chat</string>
+    <string name="command_joins">Context and Memory Manager is already summarizing this chat</string>
     <!-- “Run”: one round of the work. A noun. -->
     <string name="command_joins_text">A run you start now joins the one in progress.</string>
     <!-- State of the command: somebody has to allow it. -->
     <string name="command_waits_for_approval">Waiting for approval</string>
     <!-- “It” is the command. -->
     <string name="command_looks">Checking whether it ran…</string>
-    <string name="command_begins">Waiting for Magic Context to begin…</string>
+    <string name="command_begins">Waiting for Context and Memory Manager to begin…</string>
     <!-- “Run” is the name of the button. -->
     <string name="command_hold">Hold Run for a second and a half to run it.</string>
     <string name="command_not_checked">The command didn’t run. Verifying it’s you didn’t complete.</string>
@@ -4461,9 +4461,9 @@
     <!-- Title of a card: summaries of older messages are being written. -->
     <string name="command_summarizing">Summarizing <xliff:g id="count" example="3">%1$d</xliff:g> messages</string>
     <!-- “Run”: which round it is. A noun. {text} is a whole sentence with its full stop. -->
-    <string name="command_summary_run">Run <xliff:g id="number" example="2">%1$d</xliff:g>. <xliff:g id="text" example="Magic Context writes the summaries over several model runs.">%2$s</xliff:g></string>
+    <string name="command_summary_run">Run <xliff:g id="number" example="2">%1$d</xliff:g>. <xliff:g id="text" example="Context and Memory Manager writes the summaries over several model runs.">%2$s</xliff:g></string>
     <!-- “Model runs”: the AI model is asked several times. -->
-    <string name="command_summary_guidance">Magic Context writes the summaries over several model runs, a few minutes in all.</string>
+    <string name="command_summary_guidance">Context and Memory Manager writes the summaries over several model runs, a few minutes in all.</string>
     <!-- An account with a company that offers AI models. -->
     <string name="command_account_until">Waiting for the account until <xliff:g id="time" example="14:05">%1$s</xliff:g></string>
     <!-- “By itself”: without the person doing anything. -->
@@ -4474,7 +4474,7 @@
     <string name="command_model">Waiting for a model to be free.</string>
     <!-- “Run”: one round of the work. A noun. -->
     <string name="command_run_failed">A summary run failed</string>
-    <string name="command_run_again">Magic Context tries again at <xliff:g id="time" example="14:05">%1$s</xliff:g>.</string>
+    <string name="command_run_again">Context and Memory Manager tries again at <xliff:g id="time" example="14:05">%1$s</xliff:g>.</string>
     <!-- Title of a card. -->
     <string name="command_paused">Summarizing is paused.</string>
     <!-- Title of a card: the summaries are finished. -->
@@ -4494,7 +4494,7 @@
     <string name="command_stopped_at">Summarizing stopped at <xliff:g id="time" example="14:05">%1$s</xliff:g></string>
     <!-- “This” is the page, “it” is the work. -->
     <string name="command_closing">Closing this doesn’t stop it.</string>
-    <string name="command_chat_line">Magic Context is summarizing older messages</string>
+    <string name="command_chat_line">Context and Memory Manager is summarizing older messages</string>
 
     <!-- [projects] The page of one project of the person: its kind, its memory pack, its folders and its Fonsos. A memory pack says which kinds of things the project remembers. “Upkeep” is the nightly work that keeps memories in order. -->
     <string name="project_gone"><xliff:g id="computer" example="Studio">%1$s</xliff:g> doesn’t have this project anymore.</string>
@@ -5347,10 +5347,10 @@
     </plurals>
     <!-- When a flow runs. A pull request is a change to a program that others are to look at. -->
     <string name="flow_on_feedback">A pull request gets feedback</string>
-    <!-- When a flow runs. Magic Context is a part of CortexKit. -->
-    <string name="flow_on_proposal">New proposal from Magic Context</string>
+    <!-- When a flow runs. Context and Memory Manager is a part of CortexKit. -->
+    <string name="flow_on_proposal">New proposal from Context and Memory Manager</string>
     <!-- When a flow runs. “Has items”: there is something to look at. -->
-    <string name="flow_on_review">When Magic Context’s memory review has items</string>
+    <string name="flow_on_review">When Context and Memory Manager’s memory review has items</string>
     <!-- When a flow runs. -->
     <string name="flow_on_event">On an event of <xliff:g id="service" example="Credential Vault">%1$s</xliff:g></string>
     <!-- “It” is the flow. -->
@@ -5986,7 +5986,7 @@
     <!-- When the entry was added. Small at the beginning, because it stands behind other words. -->
     <string name="sign_in_added">added <xliff:g id="date" example="24 Dec">%1$s</xliff:g></string>
     <!-- The original is on this computer. -->
-    <string name="sign_in_copy">A copy kept on <xliff:g id="computer" example="Studio">%1$s</xliff:g></string>
+    <string name="sign_in_copy">A copy. The original is on <xliff:g id="computer" example="Studio">%1$s</xliff:g>.</string>
     <!-- The original is on another computer. -->
     <string name="sign_in_copy_unknown">A copy kept on another computer</string>
     <!-- Where something is or counts. -->
@@ -6644,7 +6644,7 @@
     <string name="verify_no_longer_open">This request is no longer open.</string>
     <string name="verify_answered">This request was already answered or is no longer open.</string>
     <string name="verify_alert_over">This request is no longer waiting.</string>
-    <string name="verify_alert_unchecked">Couldn’t check this confirmation.</string>
+    <string name="verify_alert_unchecked">Couldn’t check whether this request still waits.</string>
     <!-- What the program wants to do: a command. A question. -->
     <string name="verify_run">Run “<xliff:g id="command" example="npm test">%1$s</xliff:g>”?</string>
 
@@ -6933,8 +6933,8 @@
     <string name="setup_reports">Reports</string>
     <!-- Entry: what is remembered for all projects of the workspace. -->
     <string name="setup_workspace_memory_label">Workspace memory</string>
-    <!-- “It” is that memory. Magic Context is a part of CortexKit. -->
-    <string name="setup_workspace_memory_text">Magic Context keeps it for the <xliff:g id="workspace" example="Home">%1$s</xliff:g> workspace</string>
+    <!-- “It” is that memory. Context and Memory Manager is a part of CortexKit. -->
+    <string name="setup_workspace_memory_text">Context and Memory Manager keeps it for the <xliff:g id="workspace" example="Home">%1$s</xliff:g> workspace</string>
     <string name="setup_in_project">Fonsos in this project</string>
     <!-- Button. The dots say that a page follows. -->
     <string name="setup_hire_fonso">Hire a Fonso…</string>
@@ -7142,7 +7142,7 @@
     <string name="setup_move_refuse_parts"><xliff:g id="program" example="OpenCode 2">%1$s</xliff:g> can’t open <xliff:g id="fonso" example="Mila">%2$s</xliff:g>’s older messages, so they would be missing there. Pick another harness.</string>
     <!-- “Follow”: come along. -->
     <string name="setup_move_refuse_memory"><xliff:g id="fonso" example="Mila">%1$s</xliff:g>’s memory can’t follow its older messages to <xliff:g id="program" example="OpenCode 2">%2$s</xliff:g> yet. Update CortexKit on <xliff:g id="computer" example="Studio">%3$s</xliff:g> and try again.</string>
-    <string name="setup_move_refuse_check">Magic Context couldn’t check the move just now. Try again in a moment.</string>
+    <string name="setup_move_refuse_check">Context and Memory Manager couldn’t check the move just now. Try again in a moment.</string>
     <!-- Why the move hasn’t begun. -->
     <string name="setup_move_refuse_model"><xliff:g id="program" example="OpenCode 2">%1$s</xliff:g> doesn’t offer <xliff:g id="model" example="Claude Opus">%2$s</xliff:g>.</string>
     <string name="setup_move_refuse_model_unnamed"><xliff:g id="program" example="OpenCode 2">%1$s</xliff:g> doesn’t offer that model.</string>
@@ -9239,7 +9239,7 @@
     <string name="del_hold_title">Deletion starts 48 hours from now.</string>
     <!-- Button that has to be held. -->
     <string name="del_hold">Hold to delete account</string>
-    <string name="del_only_admin">You’re the admin of an organization that has other members. Dissolve the organization or remove its other members first.</string>
+    <string name="del_only_admin">You’re the only admin of an organization that has other members. Dissolve the organization or remove its other members first.</string>
     <!-- Button that closes a message. -->
     <string name="del_ok">OK</string>
     <string name="del_not_now">Deleting an account isn’t available right now.</string>
@@ -9381,15 +9381,15 @@
     <!-- Button beside a heading: takes back the choices below it. A command. -->
     <string name="filter_clear">Clear</string>
     <!-- The button “Clear”, read aloud. “Workspace” is a heading. -->
-    <string name="filter_clear_workspace">Clear Workspace</string>
+    <string name="filter_clear_workspace">Clear workspace</string>
     <!-- The button “Clear”, read aloud. “Harness” is a heading: the program in which a Fonso runs. -->
     <string name="filter_clear_program">Clear Harness</string>
     <!-- The button “Clear”, read aloud. “Label” is a heading. -->
-    <string name="filter_clear_label">Clear Label</string>
+    <string name="filter_clear_label">Clear label</string>
     <!-- The button “Clear”, read aloud. “Computer” is a heading. -->
     <string name="filter_clear_computer">Clear Computer</string>
     <!-- The button “Clear”, read aloud. “Project” is a heading. -->
-    <string name="filter_clear_project">Clear Project</string>
+    <string name="filter_clear_project">Clear project</string>
     <!-- Button: takes back all choices. A command. -->
     <string name="filter_clear_all">Clear all</string>
     <!-- Read aloud behind “Filter”: something is filtered. -->
