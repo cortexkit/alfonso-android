@@ -13,11 +13,12 @@ use fed_core::frame::{
 use fed_core::identity::{DeviceKeypair, PublicKey};
 use fed_core::session::{
     CloseReason, FEATURE_ECHO_V1, FEATURE_EFFECTS_V1, FEATURE_EFFECTS_V2, FEATURE_FRAMED_CALLS_V1,
-    FEATURE_MGMT_V1, FEATURE_PRESENCE_MARKS_V1, FEATURE_PRESENCE_REVIEW_V1, FEATURE_SUBSCRIBE_V1,
-    HelloParams, NegotiatedSession, OutboundFrame, RECIPIENT_TOMBSTONED_BYE, SessionDriver,
-    SessionEvent, SessionHandle, bye_header, call_frame_header, catalog_header,
-    effect_status_list_result_frame, effect_status_result_header, effect_status_running_header,
-    encode_hello, exchange_hello_announcing, send_standalone_frame_bounded,
+    FEATURE_MGMT_V1, FEATURE_PRESENCE_MARKS_V1, FEATURE_PRESENCE_REVIEW_V1,
+    FEATURE_PRESENCE_WORDS_V1, FEATURE_SUBSCRIBE_V1, HelloParams, NegotiatedSession, OutboundFrame,
+    RECIPIENT_TOMBSTONED_BYE, SessionDriver, SessionEvent, SessionHandle, bye_header,
+    call_frame_header, catalog_header, effect_status_list_result_frame,
+    effect_status_result_header, effect_status_running_header, encode_hello,
+    exchange_hello_announcing, send_standalone_frame_bounded,
 };
 use serde_json::{Value, json};
 use tokio::io::{AsyncRead, AsyncReadExt as _, AsyncWrite};
@@ -177,6 +178,7 @@ pub(super) struct State {
     speaks: Option<Vec<u64>>,
     reviews_presence: bool,
     marks_presence: bool,
+    words_presence: bool,
     /// It offers the second key exchange, the one that a quantum computer can't undo.
     offers_safe_links: bool,
     /// What its hello calls its machine, in 32 hex digits.
@@ -256,6 +258,7 @@ impl FakeComputer {
                 speaks: None,
                 reviews_presence: false,
                 marks_presence: false,
+                words_presence: false,
                 offers_safe_links: false,
                 machine_id: None,
                 app_version: None,
@@ -419,6 +422,11 @@ impl FakeComputer {
     /// From the next session on, its hello says whether it knows `marks` on the watch for these requests.
     pub fn marks_presence(&self, does: bool) {
         self.state().marks_presence = does;
+    }
+
+    /// From the next session on, its hello says whether it sends the phrase of such a request beside its English.
+    pub fn words_presence(&self, does: bool) {
+        self.state().words_presence = does;
     }
 
     /// Whether it offers the second key exchange from the next session on. The phone then does its half of it by itself. An older
@@ -654,6 +662,9 @@ impl Inside {
             }
             if state.marks_presence {
                 ours.features.push(FEATURE_PRESENCE_MARKS_V1.into());
+            }
+            if state.words_presence {
+                ours.features.push(FEATURE_PRESENCE_WORDS_V1.into());
             }
             ours.quantum_safe_link = state.offers_safe_links;
             let announcement = HelloAnnouncement {

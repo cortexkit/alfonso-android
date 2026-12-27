@@ -139,8 +139,7 @@ impl Offers {
             offers: self.known(),
             reviews_presence: session.wire.peer_announces_presence_review(),
             marks_presence: session.wire.peer_announces_presence_marks(),
-            // The library does not expose this capability from the authenticated hello yet.
-            words_presence: false,
+            words_presence: session.wire.peer_announces_presence_words(),
             is_quantum_safe: session.wire.is_quantum_safe(),
         }
     }
