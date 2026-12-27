@@ -234,13 +234,19 @@
     <!-- A lane is a column of a board: one piece of work with its items. -->
     <string name="board_empty_unknown">No lanes yet. Each piece of work this Fonso takes on shows here as a lane.</string>
     <!-- Below the title of a lane: how many of its items aren’t finished. An adjective, not a button. -->
-    <string name="lane_open"><xliff:g id="count" example="3">%1$d</xliff:g> open</string>
+    <plurals name="lane_open">
+        <item quantity="one"><xliff:g id="count" example="3">%1$d</xliff:g> open</item>
+        <item quantity="other"><xliff:g id="count" example="3">%1$d</xliff:g> open</item>
+    </plurals>
     <!-- Below the title of a lane: all its items are finished. -->
     <string name="lane_all_done">All done</string>
     <!-- Below the title of a lane that is empty. -->
     <string name="lane_no_items">No items</string>
     <!-- Below the title of a lane: how many items should have been finished by now. -->
-    <string name="lane_overdue"><xliff:g id="count" example="3">%1$d</xliff:g> overdue</string>
+    <plurals name="lane_overdue">
+        <item quantity="one"><xliff:g id="count" example="3">%1$d</xliff:g> overdue</item>
+        <item quantity="other"><xliff:g id="count" example="3">%1$d</xliff:g> overdue</item>
+    </plurals>
     <!-- “Asks” are the questions of a Fonso to the person, “work” is what it has given to its workers. -->
     <string name="not_read_board">Couldn’t read the board from <xliff:g id="computer" example="Studio">%1$s</xliff:g>.</string>
     <!-- “Asks” are the questions of a Fonso to the person, “work” is what it has given to its workers. -->
@@ -324,7 +330,7 @@
     <string name="bell_computer_shows_last">Its Fonsos show what it last sent.</string>
     <string name="bell_unreadable_ask">An ask this app can’t read</string>
     <string name="bell_unreadable_approval">An approval this app can’t read</string>
-    <!-- The request asks for more than a spending limit. Something may be left of the limit: only the next step would go over it. -->
+    <!-- What a row of the bell says when this version of the app can’t read the request. -->
     <string name="bell_unreadable_do">This version of Alfonso can’t show the details.</string>
     <!-- A recovery file opens the vault with the person’s secrets if all devices are lost. -->
     <string name="bell_recovery_unsaved">Your recovery file isn’t saved yet</string>
@@ -754,9 +760,9 @@
     <string name="not_done_answer">Your answer wasn’t sent.</string>
     <string name="not_done_back">Your question wasn’t sent.</string>
     <!-- “Parked”: put off for later. -->
-    <string name="not_done_park">Couldn’t park it</string>
+    <string name="not_done_park">Couldn’t park it.</string>
     <!-- “Parked”: put off for later. -->
-    <string name="not_done_unpark">Couldn’t bring it back</string>
+    <string name="not_done_unpark">Couldn’t bring it back.</string>
     <string name="not_done_dismiss">The ask wasn’t dismissed.</string>
     <string name="why_unreachable"><xliff:g id="computer" example="Studio">%1$s</xliff:g> couldn’t be reached. Try again.</string>
     <string name="why_unreachable_unknown">The computer couldn’t be reached. Try again.</string>
@@ -1273,8 +1279,8 @@
     <string name="mute_day">For a day</string>
     <!-- Choice: how long notices of a Fonso are kept away. -->
     <string name="mute_week">For a week</string>
-    <!-- Choice: how long notices of a Fonso are kept away. “It” is keeping them away. -->
-    <string name="mute_forever">Until I turn it off</string>
+    <!-- Choice: how long the notices of a Fonso are kept away. -->
+    <string name="mute_forever">Until I turn notices back on</string>
     <!-- Choice: which notices are kept away. -->
     <string name="mute_sender">Everything from this sender</string>
     <!-- Choice: which notices are kept away. -->
@@ -1676,7 +1682,8 @@
     <!-- How a command ended: it took too long. -->
     <string name="end_timeout">Stopped by a timeout</string>
     <string name="end_killed">Stopped before it finished</string>
-    <string name="end_cancelled">Stopped when its work ended</string>
+    <!-- How a command ended. “The work” is the work of the Fonso or worker that ran the command. -->
+    <string name="end_cancelled">Stopped because the work it belonged to ended</string>
     <string name="end_folder">Stopped when its folder access was withdrawn</string>
     <string name="end_lost">Ended, but how it ended was lost</string>
     <!-- How a command ended: more isn’t known. -->
@@ -1839,9 +1846,9 @@
     <string name="left_out_one_source_unread">“<xliff:g id="file" example="photo.png">%1$s</xliff:g>” was left out: the Fonso’s files can’t be read right now.</string>
     <!-- The reason isn’t known. It may say so in another way. -->
     <string name="left_out_one_other">“<xliff:g id="file" example="photo.png">%1$s</xliff:g>” was left out: left out.</string>
-    <!-- Why a file of the page is missing. {file} is its name. -->
+    <!-- Why some files of the page are missing: always two or more. {files} are their names. -->
     <string name="left_out_many"><xliff:g id="count" example="3">%1$d</xliff:g> files were left out: <xliff:g id="files" example="“a.png” (too large), “b.css” (not found)">%2$s</xliff:g>.</string>
-    <!-- Why a file of the page is missing. {file} is its name. -->
+    <!-- Why some files of the page are missing: always four or more. {files} are the first names, and {more} is how many follow. -->
     <string name="left_out_more"><xliff:g id="count" example="9">%1$d</xliff:g> files were left out: <xliff:g id="files" example="“a.png” (too large), “b.css” (not found)">%2$s</xliff:g>, and <xliff:g id="more" example="6">%3$d</xliff:g> more.</string>
     <!-- One of several files that are missing, and why. {file} is its name. -->
     <string name="left_out_file_denied">“<xliff:g id="file" example="photo.png">%1$s</xliff:g>” (the Fonso isn’t allowed to read it)</string>
@@ -2709,7 +2716,8 @@
     <string name="device_wrong_new">The code doesn’t match. Check the code shown on the new device.</string>
     <!-- “It” is the request. -->
     <string name="device_not_you">If you didn’t ask for this, cancel it.</string>
-    <string name="device_same_joins">This device is also asking to join your account. Answer that request first.</string>
+    <!-- One device has two requests open. The other one is about joining the account. -->
+    <string name="device_same_joins">This device has also asked to join your account. Answer that request first.</string>
     <!-- In place of the buttons. -->
     <string name="device_preparing">Preparing your answer…</string>
     <!-- Button that asks the account once more. -->
@@ -3302,7 +3310,7 @@
     <string name="member_unknown_there"><xliff:g id="computer" example="Studio">%1$s</xliff:g> doesn’t know <xliff:g id="name" example="Mila">%2$s</xliff:g>.</string>
     <string name="member_not_now"><xliff:g id="name" example="Mila">%1$s</xliff:g> can’t be invited right now.</string>
     <!-- A shared room lives on several computers. -->
-    <string name="member_needs_shared">You can only invite Fonsos from other computers to a shared room.</string>
+    <string name="member_needs_shared">Fonsos from other computers can only be invited to a shared room.</string>
     <string name="member_cant_add"><xliff:g id="name" example="Mila">%1$s</xliff:g> can’t be added to this room.</string>
     <string name="member_cant_remove"><xliff:g id="name" example="Mila">%1$s</xliff:g> can’t be removed from this room.</string>
     <!-- “Take that”: do what the person wants. -->
@@ -3922,7 +3930,7 @@
     <!-- Where the choice comes from. “Its” is the Fonso’s. -->
     <string name="makeup_from_persona">From its persona</string>
     <string name="makeup_from_unknown">Where this comes from isn’t known</string>
-    <!-- “Role”: the instructions for a kind of worker. “Pick”: choose. -->
+    <!-- “Role”: the instructions for a kind of worker. “Mason”: a worker that writes code, see “Mason”. “Pick”: choose. -->
     <string name="makeup_no_mason">This role failed its check, so no mason starts. Pick another role in the Catalog.</string>
     <!-- “Role”: the instructions for a kind of worker. “Pick”: choose. -->
     <string name="makeup_no_worker">This role failed its check, so none of them starts. Pick another role in the Catalog.</string>
@@ -3973,7 +3981,7 @@
     <string name="makeup_gone_host">Installed abilities aren’t available in this build of Browser and Computer Use.</string>
     <string name="makeup_gone_host_text">Use a built-in ability, or update Browser and Computer Use.</string>
     <string name="makeup_gone_withdrawn">The publisher withdrew this version.</string>
-    <string name="makeup_gone_withdrawn_text">Remove it, or install a fixed version from the Catalog page.</string>
+    <string name="makeup_gone_withdrawn_text">Remove this ability, or install a fixed version from the Catalog page.</string>
     <string name="makeup_gone_platform">The publisher doesn’t list support for <xliff:g id="computer" example="Studio">%1$s</xliff:g>’s platform.</string>
     <string name="makeup_gone_platform_text">Use this ability on a computer that it supports.</string>
     <!-- “Enforce”: see to it that nobody goes beyond. -->
@@ -4236,7 +4244,8 @@
     <string name="context_summary_model">Summarizing history · waits for a model to be free</string>
     <!-- Title of a card. -->
     <string name="context_summary_waits">Summarizing history · waiting</string>
-    <string name="context_summary_paused">Summarizing history is paused.</string>
+    <!-- Title of a card. -->
+    <string name="context_summary_paused">Summarizing history is paused</string>
     <!-- “It” is writing summaries. -->
     <string name="context_summary_next">It carries on with the next message.</string>
     <string name="context_summary_failed">Summarizing history paused after a failed run</string>
@@ -4476,7 +4485,7 @@
     <string name="command_run_failed">A summary run failed</string>
     <string name="command_run_again">Context and Memory Manager tries again at <xliff:g id="time" example="14:05">%1$s</xliff:g>.</string>
     <!-- Title of a card. -->
-    <string name="command_paused">Summarizing is paused.</string>
+    <string name="command_paused">Summarizing is paused</string>
     <!-- Title of a card: the summaries are finished. -->
     <string name="command_summarized">History summarized: <xliff:g id="messages" example="240 messages">%1$s</xliff:g></string>
     <!-- From when to when it took. {text} is a whole sentence with its full stop. -->
@@ -5085,7 +5094,7 @@
     <string name="flow_last_failed">Last run failed</string>
     <!-- State of a flow: its time hasn’t come. -->
     <string name="flow_waiting">Waiting</string>
-    <!-- State of a flow: it’s switched on. -->
+    <!-- State of a flow: it’s switched on. It doesn’t say that something runs at this moment. -->
     <string name="flow_running">Running</string>
     <!-- “It” is the flow. -->
     <string name="flow_moved_here">It moved here with <xliff:g id="fonso" example="Mila">%1$s</xliff:g>. Approve it on <xliff:g id="computer" example="Studio">%2$s</xliff:g> to let it run again.</string>
@@ -5279,7 +5288,7 @@
     <string name="flows_all">All flows</string>
     <!-- Choice in the filter: every flow. -->
     <string name="flows_filter_all">All</string>
-    <!-- Choice in the filter: flows that are switched on. -->
+    <!-- Choice in the filter: flows that are switched on. Not those that run at this moment. -->
     <string name="flows_filter_running">Running</string>
     <!-- Choice in the filter. -->
     <string name="flows_filter_paused">Paused</string>
@@ -5399,7 +5408,7 @@
     <string name="flow_run_reconcile">Needs reconciling</string>
     <!-- State of a run. -->
     <string name="flow_run_pending">Waiting to run</string>
-    <!-- State of a run. -->
+    <!-- State of one run: it runs at this moment. -->
     <string name="flow_run_running">Running</string>
     <!-- How a run ended: more isn’t known. -->
     <string name="flow_run_ended">Ended</string>
@@ -5585,7 +5594,7 @@
         <item quantity="one">+<xliff:g id="count" example="1">%1$d</xliff:g> reset</item>
         <item quantity="other">+<xliff:g id="count" example="3">%1$d</xliff:g> resets</item>
     </plurals>
-    <!-- Below an account: when its numbers were read. -->
+    <!-- Below an account: when its numbers were read. {age} has its “ago” in it already. -->
     <string name="quota_last_reading">Last reading <xliff:g id="age" example="2 h ago">%1$s</xliff:g></string>
     <!-- Below an account: its numbers can’t be read anew. “Refresh” is a noun. -->
     <string name="quota_refresh_failing">Refresh failing</string>
@@ -5605,13 +5614,13 @@
     <string name="quota_no_reading_row">No reading yet</string>
     <!-- Stands behind the label “Refresh”. -->
     <string name="quota_failing">failing</string>
-    <!-- Stands behind the label “Refresh”. -->
+    <!-- Stands behind the label “Refresh”. {age} has its “ago” in it already. -->
     <string name="quota_failing_since">failing since <xliff:g id="age" example="5 min ago">%1$s</xliff:g></string>
     <!-- In place of a percentage: nothing is left. -->
     <string name="quota_used_up">Used up</string>
-    <!-- Stands behind “Used up”: when the limit begins anew. -->
+    <!-- Stands behind “Used up”: when the limit begins anew. {countdown} has its “in” in it already, such as “in 3h”. -->
     <string name="quota_back">back <xliff:g id="countdown" example="in 3h 53m">%1$s</xliff:g></string>
-    <!-- Below a limit: when it begins anew. -->
+    <!-- Below a limit: when it begins anew. {time} has its “in”, “at” or day in it already. -->
     <string name="quota_starts_over">Starts over <xliff:g id="time" example="24 Dec, 14:05">%1$s</xliff:g></string>
     <!-- Beside an account. -->
     <string name="quota_credit_left"><xliff:g id="amount" example="$4.10">%1$s</xliff:g> left</string>
@@ -5628,7 +5637,7 @@
     <string name="quota_expires_first">Expires <xliff:g id="date" example="24 Dec">%1$s</xliff:g></string>
     <!-- A reset in reserve that can’t be used any more. -->
     <string name="quota_expired">Expired</string>
-    <!-- When the credit is filled up again. Small at the beginning, because it stands behind other words. -->
+    <!-- When the credit is filled up again. Small at the beginning, because it stands behind other words. {countdown} has its “in” in it already, such as “in 3 days”. -->
     <string name="quota_tops_up">tops up <xliff:g id="countdown" example="in 4d 15h">%1$s</xliff:g></string>
     <!-- When the credit is filled up again. -->
     <string name="quota_tops_up_first">Tops up <xliff:g id="countdown" example="in 4d 15h">%1$s</xliff:g></string>
@@ -5685,7 +5694,7 @@
     <string name="quota_reset_earlier">An earlier reset from <xliff:g id="time" example="14:05">%1$s</xliff:g> finished. No saved reset was used now. Hold again to use one.</string>
     <!-- A reset makes the used part of the limits zero. -->
     <string name="quota_reset_nobody_knows">It’s not known whether the reset was used. Look at the limits.</string>
-    <!-- Small label below a large number such as “62%”: so much of this limit is left. The limit is named by its length. -->
+    <!-- What came of a saved reset: the account had none left. -->
     <string name="quota_reset_none_left">This account had no saved reset left, so nothing was used.</string>
     <string name="quota_reset_nothing">Nothing to reset: no limit was reached, so no saved reset was used.</string>
     <string name="quota_reset_not_understood"><xliff:g id="computer" example="Studio">%1$s</xliff:g> answered with a result this version of Alfonso doesn’t know. Check this account’s saved resets.</string>
@@ -5866,10 +5875,10 @@
     <!-- “Dictation”: speech that becomes text. -->
     <string name="budget_asks_extra">A call or a dictation can’t wait for a card. At a limit it ends, and says so.</string>
     <string name="budget_goes_on">When <xliff:g id="computer" example="Studio">%1$s</xliff:g> can’t reach the others: Keep going</string>
-    <string name="budget_goes_on_text">Check limits using the last totals reported for this period.</string>
+    <string name="budget_goes_on_text">Limits are checked with the last totals reported for this period.</string>
     <string name="budget_stops">When <xliff:g id="computer" example="Studio">%1$s</xliff:g> can’t reach the others: Stop paid work</string>
     <string name="budget_stops_text">If <xliff:g id="computer" example="Studio">%1$s</xliff:g> hasn’t synced for 60 seconds, work covered by a regular spending limit stops until <xliff:g id="computer" example="Studio">%1$s</xliff:g> syncs.</string>
-    <string name="budget_stops_media">Media allowances alone use the last known totals.</string>
+    <string name="budget_stops_media">Only media allowances still use the last known totals.</string>
     <!-- In place of the name of an account or a key. -->
     <string name="budget_a_sign_in">A sign-in</string>
     <!-- For whom a rule is: all Fonsos. -->
@@ -5985,8 +5994,8 @@
     <string name="sign_in_api_key">API key</string>
     <!-- When the entry was added. Small at the beginning, because it stands behind other words. -->
     <string name="sign_in_added">added <xliff:g id="date" example="24 Dec">%1$s</xliff:g></string>
-    <!-- The original is on this computer. -->
-    <string name="sign_in_copy">A copy. The original is on <xliff:g id="computer" example="Studio">%1$s</xliff:g>.</string>
+    <!-- What an entry is, between other facts in one line, so without a full stop. The computer has the original. -->
+    <string name="sign_in_copy">A copy of the one on <xliff:g id="computer" example="Studio">%1$s</xliff:g></string>
     <!-- The original is on another computer. -->
     <string name="sign_in_copy_unknown">A copy kept on another computer</string>
     <!-- Where something is or counts. -->
@@ -6116,7 +6125,7 @@
     <string name="sign_in_why_sync"><xliff:g id="computer" example="Studio">%1$s</xliff:g> isn’t sharing keys with your other computers yet.</string>
     <string name="sign_in_why_sync_unknown">The computer isn’t sharing keys with your other computers yet.</string>
     <string name="sign_in_why_pairing"><xliff:g id="computer" example="Studio">%1$s</xliff:g> couldn’t check this phone in time. Try again.</string>
-    <string name="sign_in_why_not_listed"><xliff:g id="computer" example="Studio">%1$s</xliff:g> doesn’t list this phone. Pair it again from its page.</string>
+    <string name="sign_in_why_not_listed"><xliff:g id="computer" example="Studio">%1$s</xliff:g> doesn’t list this phone. Pair this phone again on the computer’s page.</string>
     <string name="sign_in_why_not_accepted"><xliff:g id="computer" example="Studio">%1$s</xliff:g> doesn’t accept this version of Alfonso.</string>
     <string name="sign_in_why_invalid">The vault didn’t accept this request.</string>
     <string name="sign_in_why_store">The vault couldn’t do this. Try again.</string>
@@ -6206,7 +6215,7 @@
     <string name="sign_in_versions_keep">Keep selected version</string>
     <!-- Below a version: when it was saved. -->
     <string name="sign_in_created">Created <xliff:g id="time" example="24 Dec 2026 at 14:05">%1$s</xliff:g></string>
-    <!-- Mark of the version that this computer uses. -->
+    <!-- Mark of the version that the computer of this page uses. “Here” is that computer, not the phone. -->
     <string name="sign_in_in_use">In use here</string>
 
     <!-- [secrets] Secrets: passwords and keys that the person has saved in the vault on a computer. Fonsos can use them and never see them. sudo is a program that runs commands with all rights; its name stays as it is. -->
@@ -6461,7 +6470,7 @@
     <string name="secret_place_query_example">Parameter name, such as <xliff:g id="example" example="api_key">%1$s</xliff:g></string>
     <!-- Placeholder. A pointer says where in the data something stands. -->
     <string name="secret_place_json_example">Pointer, such as <xliff:g id="example" example="/auth/token">%1$s</xliff:g></string>
-    <!-- Heading above the websites of a login. -->
+    <!-- Label of the field for a website of a login. With several websites it stands only above the first. -->
     <string name="secret_sites">Site</string>
     <string name="secret_sites_one">The login is used on this site only.</string>
     <string name="secret_sites_many">The login is used on these sites only.</string>
@@ -6558,17 +6567,17 @@
     <string name="secret_trouble_placeholder">This is only a placeholder for a key. Paste the key itself.</string>
     <string name="secret_trouble_cant_send">This key has a character that can’t be sent.</string>
     <string name="secret_trouble_not_text">This has characters that can’t be used here.</string>
-    <string name="secret_link_not_a_link">The one-time password link couldn’t be read as a URL.</string>
+    <string name="secret_link_not_a_link">The one-time code link couldn’t be read as a URL.</string>
     <!-- TOTP and HOTP are names of two ways to make such codes. -->
-    <string name="secret_link_not_by_time">Only TOTP one-time password links are supported, not counter-based (HOTP) ones.</string>
-    <string name="secret_link_twice">The one-time password link names the same setting twice.</string>
-    <string name="secret_link_unknown">The one-time password link has a setting this app doesn’t know.</string>
+    <string name="secret_link_not_by_time">Only links for one-time codes that change with time (TOTP) are supported, not counter-based ones (HOTP).</string>
+    <string name="secret_link_twice">The one-time code link names the same setting twice.</string>
+    <string name="secret_link_unknown">The one-time code link has a setting this app doesn’t know.</string>
     <!-- “Seed”: the secret from which the codes are made. base32 is a way to write it. -->
-    <string name="secret_link_seed">The one-time password link’s seed isn’t valid base32.</string>
-    <string name="secret_link_algorithm">Only SHA1, SHA256 and SHA512 one-time passwords are supported.</string>
-    <string name="secret_link_digits">A one-time password can have 6 or 8 digits.</string>
+    <string name="secret_link_seed">The one-time code link’s seed isn’t valid base32.</string>
+    <string name="secret_link_algorithm">Only SHA1, SHA256 and SHA512 one-time codes are supported.</string>
+    <string name="secret_link_digits">A one-time code can have 6 or 8 digits.</string>
     <!-- “Period”: how long one code can be used. -->
-    <string name="secret_link_period">A one-time password’s period must be between 15 and 120 seconds.</string>
+    <string name="secret_link_period">A one-time code’s period must be between 15 and 120 seconds.</string>
     <!-- A sentence behind another one. -->
     <string name="secret_why_no_answer"><xliff:g id="computer" example="Studio">%1$s</xliff:g> didn’t answer.</string>
     <string name="secret_why_no_answer_again"><xliff:g id="computer" example="Studio">%1$s</xliff:g> didn’t answer. Try again.</string>
@@ -7081,17 +7090,17 @@
     <!-- Below a step: why it waits. -->
     <string name="setup_wait_delivery">Waiting for message delivery</string>
     <!-- Below a step: why it waits. -->
-    <string name="setup_wait_tool">Waiting for a tool call</string>
+    <string name="setup_wait_tool">Waiting for a tool call to finish</string>
     <!-- Below a step: why it waits. -->
     <string name="setup_wait_transfer">Waiting for the transfer to another computer</string>
     <!-- Below a step: why it waits. -->
     <string name="setup_wait_summary">Waiting for the history summary</string>
     <!-- Below a step: why it waits. -->
-    <string name="setup_wait_chat">Waiting for a change to the chat</string>
+    <string name="setup_wait_chat">Waiting for a change to the chat to finish</string>
     <!-- Below a step: why it waits. -->
     <string name="setup_wait_run">Waiting for a run to finish</string>
     <!-- Below a step: why it waits. -->
-    <string name="setup_wait_command">Waiting for a command</string>
+    <string name="setup_wait_command">Waiting for a command to finish</string>
     <!-- Below a step: why it waits. -->
     <string name="setup_wait_pause">Waiting to pause the chat</string>
     <!-- Below a step. -->
@@ -7228,7 +7237,7 @@
     <!-- “Do it”: lock a file. -->
     <string name="recovery_cant_lock_text">Some password managers can’t do it. Try another one, or make a password file on <xliff:g id="computer" example="Studio">%1$s</xliff:g> instead.</string>
     <string name="recovery_passkey_left">No file was made. The passkey “<xliff:g id="name" example="CortexKit recovery">%1$s</xliff:g>” may still be in your password manager. You can delete it there.</string>
-    <string name="recovery_passkey_left_noname">No file was made. Your passkey may still be saved.</string>
+    <string name="recovery_passkey_left_noname">No file was made, but your passkey may have been saved.</string>
     <string name="recovery_may_exist"><xliff:g id="computer" example="Studio">%1$s</xliff:g> may have made a file that didn’t arrive here. Without it, the passkey opens nothing.</string>
     <!-- Title of the question before the page closes. -->
     <string name="recovery_leave_title">Leave without saving?</string>
@@ -7640,8 +7649,10 @@
     <string name="cat_action_tools">Action tools</string>
     <!-- Label before a number: how many of its actions only read. Also a heading above them. -->
     <string name="cat_reads_label">Reads</string>
-    <!-- Label before a number: how many of its actions change something. Also a heading above them. -->
+    <!-- Label before a number: how many of its actions change something. -->
     <string name="cat_changes_label">Changes</string>
+    <!-- Heading above what an update changes. -->
+    <string name="cat_changes_heading">Changes</string>
     <string name="cat_tools_later">Actions are listed when you connect.</string>
     <!-- What a memory pack is for. -->
     <string name="cat_role_project">For projects</string>
@@ -8645,7 +8656,7 @@
     <!-- How much may be spent. -->
     <string name="voice_spending_limit">Spending limit reached.</string>
     <!-- Why a voice message couldn’t become text. It’s CortexKit that no longer trusts the list. -->
-    <string name="voice_model_list_withdrawn">AI model list no longer trusted.</string>
+    <string name="voice_model_list_withdrawn">CortexKit no longer trusts its list of AI models.</string>
     <string name="voice_model_list_unchecked">Couldn’t check the AI model list.</string>
     <string name="voice_stays_on_devices">Your voice stays on your devices.</string>
     <string name="voice_word_list_refused"><xliff:g id="computer" example="Studio">%1$s</xliff:g> didn’t say where your voice may go, so nothing was sent.</string>
@@ -9570,8 +9581,8 @@
         <item quantity="one"><xliff:g id="computer" example="Studio">%2$s</xliff:g> confirmed this computer on its own screen.</item>
         <item quantity="other"><xliff:g id="computer" example="Studio">%2$s</xliff:g> confirmed these computers on its own screen.</item>
     </plurals>
-    <!-- “Vault actions”: what has to do with passwords and keys. -->
-    <string name="batch_access">Each computer gives this phone its standard phone access. Its vault actions wait for confirmation on each computer.</string>
+    <!-- Below a list of computers to pair with. A phone may use the passwords and keys of a computer only after somebody has confirmed it there. -->
+    <string name="batch_access">Each computer gives this phone its standard phone access. Using passwords and keys waits for confirmation on each computer.</string>
     <!-- Button. A command. -->
     <plurals name="batch_yes">
         <item quantity="one">Pair with <xliff:g id="count" example="1">%1$d</xliff:g> computer</item>

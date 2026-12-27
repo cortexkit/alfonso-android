@@ -165,7 +165,7 @@ private fun Approval(page: Page, words: Shown, text: OpenedText?, face: Face, fa
     val scope = rememberCoroutineScope()
     var sheet by rememberSaveable(page.id) { mutableStateOf<String?>(null) }
     var isExact by rememberSaveable(page.id) { mutableStateOf(false) }
-    var expanded by rememberSaveable(page.id) { mutableStateOf(arrayListOf<String>()) }
+    var expanded by rememberSaveable(page.id) { mutableStateOf<List<String>>(emptyList()) }
     val lines = text?.let { rememberLines(it, state) }
     val hasCard = page.what != null
     val field = page.what?.field
@@ -183,7 +183,7 @@ private fun Approval(page: Page, words: Shown, text: OpenedText?, face: Face, fa
     ) {
         if (!hasCard) item("instead") { Instead(page, words, taps, goes) }
         else approval(page, text, lines, isExact, { isExact = !isExact }, faces, foot, taps, end, words, expanded) { account ->
-            expanded = ArrayList(if (account in expanded) expanded - account else expanded + account)
+            expanded = if (account in expanded) expanded - account else expanded + account
         }
         if (field != null && editor != null) item("sealed field") {
             key(editor) {

@@ -2,6 +2,7 @@
 
 package io.cortexkit.alfonso.home
 
+import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.compose.foundation.layout.Box
@@ -66,6 +67,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+// A test has no window around its screen, so the size is the one that the display was given.
+@SuppressLint("ConfigurationScreenWidthHeight")
 class DeskTest : ScreenTest() {
     private val harbour = all.first { it.name == "Harbour" }.copy(
         standing = Standing.Idle(AT - 10 * MINUTE), speech = Speech.Words(plain("Both drafts of the walk are ready. You choose which one goes to print.")),
@@ -126,11 +129,11 @@ class DeskTest : ScreenTest() {
 
     @Test fun `wide overview`() = looks("desk-overview", Display.desks) { Overview() }
 
-    @Test fun `board beside the chat`() = looks("desk-board-and-chat", Display.desks) { besideChat() }
+    @Test fun `board beside the chat`() = looks("desk-board-and-chat", Display.desks) { BesideChat() }
 
     @Test fun `the keyboard lifts the composer but not the rail`() {
         val display = Display.Desk840Keyboard
-        screen({ besideChat() }, display) {
+        screen({ BesideChat() }, display) {
             val topOfKeyboard = (display.height - display.keyboard) * Display.PIXELS
             val settings = onNodeWithContentDescription("Settings").fetchSemanticsNode().boundsInRoot
             val draft = onNodeWithText("Message Juniper").fetchSemanticsNode().boundsInRoot
@@ -182,7 +185,7 @@ class DeskTest : ScreenTest() {
     }
 
     @Composable
-    private fun besideChat() {
+    private fun BesideChat() {
         val size = LocalConfiguration.current
         val desk = windowLayout(size.screenWidthDp.dp, size.screenHeightDp.dp) as WindowLayout.Desk
         val home = homeOf(rows, juniper)

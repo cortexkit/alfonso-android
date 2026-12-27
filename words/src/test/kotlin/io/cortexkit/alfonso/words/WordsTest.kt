@@ -437,7 +437,7 @@ class WordsTest {
         assertEquals("Claude Code, 3 Fonsos", Finished.text(FilterWords.spoken(row(FilterValue.Program("claude-code"), null, program = Program.ClaudeCode))))
         assertEquals("a program that is newer than this app", "warp", Finished.text(FilterWords.name(row(FilterValue.Program("warp"), null, program = Program.Other("warp")))))
         assertEquals("No name · 4f1c", Finished.text(FilterWords.name(row(FilterValue.Workspace("w"), null, "4f1c"))))
-        assertEquals("Clear Workspace", Finished.text(FilterWords.clear(FilterValue.Workspace("w"))))
+        assertEquals("Clear workspace", Finished.text(FilterWords.clear(FilterValue.Workspace("w"))))
         val nobody = HomeFacts(null, namesRead = true, paired = true, offline = false, filter = DockFilter.FitsNobody, roomsNameYou = false)
         assertEquals("No Fonso matches your filters.", Finished.text(HomeWords.empty(nobody, studio)))
         assertTrue("No Fonso yet" in Finished.text(HomeWords.empty(nobody.copy(filter = DockFilter.Off), studio))!!)

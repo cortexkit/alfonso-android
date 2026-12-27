@@ -303,7 +303,7 @@ class BesideTheCoreTest {
         lines(listOf("Reads: Harbour walk, Work"), words.ability(ability(reads = listOf("Harbour walk", "Work"))))
         lines(listOf("Reads nothing now."), words.ability(ability(reads = emptyList())))
         lines(
-            listOf("The publisher withdrew this version.", "Remove it, or install a fixed version from the Catalog page."),
+            listOf("The publisher withdrew this version.", "Remove this ability, or install a fixed version from the Catalog page."),
             words.ability(ability(unavailable = "ability_version_revoked")),
         )
         lines(listOf("This ability can’t be used right now."), words.ability(ability(unavailable = "some_new_code")))
