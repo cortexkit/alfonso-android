@@ -8175,10 +8175,10 @@
     <string name="pkg_more_digest_silent">Can store a summary silently.</string>
     <string name="pkg_more_notice_sink">Can send notices to the owner.</string>
     <string name="pkg_more_notice_louder">Can mark notices as needing attention.</string>
-    <string name="pkg_more_break_named">Can wake “<xliff:g id="fonso" example="Mila">%1$s</xliff:g>” during Do not disturb.</string>
-    <string name="pkg_more_break_self">Can wake the Fonso running this automation during Do not disturb.</string>
+    <string name="pkg_more_break_named">Can wake “<xliff:g id="fonso" example="Mila">%1$s</xliff:g>” during its quiet hours.</string>
+    <string name="pkg_more_break_self">Can wake the Fonso running this automation during its quiet hours.</string>
     <!-- “Its audience”: the Fonsos for whom the automation works. -->
-    <string name="pkg_more_break_audience">Can wake the Fonsos in its audience during Do not disturb.</string>
+    <string name="pkg_more_break_audience">Can wake the Fonsos in its audience during their quiet hours.</string>
     <!-- “Mention”: name in a post. -->
     <string name="pkg_more_mentions">Can mention additional Fonsos in “<xliff:g id="room" example="Planning">%1$s</xliff:g>”.</string>
     <!-- “Facts”: what is written down about a Fonso. -->
