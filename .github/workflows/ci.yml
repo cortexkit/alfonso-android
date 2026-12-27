@@ -182,7 +182,7 @@ jobs:
       - name: Build the tests before the phone starts
         run: |
           source scripts/android-env.sh
-          ./gradlew -Palfonso.processor=x86_64 :page:assembleDebugAndroidTest :viewer:assembleDebugAndroidTest :files:assembleDebugAndroidTest :diagram:assembleDebugAndroidTest :bridge:assembleDebugAndroidTest
+          ./gradlew -Palfonso.processor=x86_64 :page:assembleDebugAndroidTest :viewer:assembleDebugAndroidTest :files:assembleDebugAndroidTest :diagram:assembleDebugAndroidTest :bridge:assembleDebugAndroidTest :exchange:assembleDebugAndroidTest :app:assembleDebugAndroidTest
       - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: ${{ matrix.level }}
@@ -193,7 +193,7 @@ jobs:
           # The tests of the other parts need a camera, a microphone, a screen lock or Google's services, and run by hand for now.
           script: |
             scripts/patient-phone.sh
-            ./gradlew --continue -Palfonso.processor=x86_64 :page:connectedDebugAndroidTest :viewer:connectedDebugAndroidTest :files:connectedDebugAndroidTest :diagram:connectedDebugAndroidTest :bridge:connectedDebugAndroidTest
+            ./gradlew --continue -Palfonso.processor=x86_64 :page:connectedDebugAndroidTest :viewer:connectedDebugAndroidTest :files:connectedDebugAndroidTest :diagram:connectedDebugAndroidTest :bridge:connectedDebugAndroidTest :exchange:connectedDebugAndroidTest :app:connectedDebugAndroidTest
       - name: Say what has failed on the phone
         if: failure()
         run: |

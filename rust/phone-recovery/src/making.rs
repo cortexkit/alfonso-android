@@ -28,6 +28,8 @@ pub struct Making {
     attempts: Vec<Attempt>,
     open: Option<Open>,
     has_passkeys: bool,
+    /// The clock for ages less the steady clock.
+    lasting_offset: Millis,
 }
 
 /// The page that is on the screen.
@@ -66,10 +68,13 @@ pub struct Unfinished {
 impl Making {
     /// Begins with every line that is in the store, before the first card is opened. Without them the phone could approve a
     /// card for a second time. One of these is enough for the whole life of the app, and there mustn't be more.
-    pub fn new(found: &[Found], now: Now) -> Self {
+    ///
+    /// `lasting` is this moment on a clock that goes on over the end of the app and that nobody can set. The age of a file that
+    /// waits to be saved goes by it, so that a date that is put right doesn't delete the file.
+    pub fn new(found: &[Found], now: Now, lasting: Millis) -> Self {
         let mut turn = Turn::new(now);
         let attempts: Vec<Attempt> = (found.iter())
-            .map(|found| Attempt::restored(turn.number(), found, now))
+            .map(|found| Attempt::restored(turn.number(), found, now, lasting))
             .collect();
         if !attempts.is_empty() {
             turn.wake = Some(now.steady);
@@ -80,6 +85,7 @@ impl Making {
             attempts,
             open: None,
             has_passkeys: true,
+            lasting_offset: lasting.saturating_sub(now.steady),
         }
     }
 
@@ -602,8 +608,10 @@ impl Making {
     // The store
 
     fn keeps(&mut self, place: usize) {
+        let now = self.turn.now.steady;
+        let lasting = now.saturating_add(self.lasting_offset);
         let its = &mut self.attempts[place];
-        let kept = its.to_keep(self.computers.get(&its.computer), self.turn.now.steady);
+        let kept = its.to_keep(self.computers.get(&its.computer), now, lasting);
         let Some(kept) = kept else {
             return;
         };

@@ -101,7 +101,7 @@ impl World {
             real: REAL,
         };
         Self {
-            making: Making::new(&[], now),
+            making: Making::new(&[], now, now.real),
             random: Random::new(case),
             steady: 0,
             off: 0,
@@ -552,7 +552,7 @@ impl World {
             self.jumps();
         }
         let kept: Vec<Found> = self.store.values().cloned().map(Into::into).collect();
-        self.making = Making::new(&kept, self.now());
+        self.making = Making::new(&kept, self.now(), REAL + self.steady);
         self.sessions = [false; 2];
     }
 
@@ -565,6 +565,7 @@ impl World {
             90 * MINUTE,
             -90 * MINUTE,
             -2_000 * MINUTE,
+            2_000 * MINUTE,
         ];
         self.off = *self.random.of(&offs);
         self.reached.insert("the time of day jumped");

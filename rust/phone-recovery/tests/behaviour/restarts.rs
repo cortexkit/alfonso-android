@@ -163,6 +163,23 @@ fn an_unsaved_file_is_kept_for_a_day() {
     assert!(phone.store.is_empty());
 }
 
+/// Somebody puts a wrong date right, or makes a right one wrong, while the app is closed. A file that nobody has saved can't be made
+/// again without another approval, so it's as old as it really is.
+#[test]
+fn a_date_that_is_set_deletes_no_unsaved_file() {
+    const YEAR: i64 = 365 * 24 * 60 * MINUTE;
+    for jump in [YEAR, -YEAR] {
+        let (mut phone, mut vault, _, id, call) = sent(&Passkey::new(1));
+        phone.is_answered(id, &vault.seals(&call.params, phone.now.real));
+        phone.now.real += jump;
+        phone.restarts(23 * 60 * MINUTE);
+        phone.does(Event::Tick);
+        assert_eq!(phone.making.unfinished().len(), 1, "after {jump}");
+        phone.passes(60 * MINUTE);
+        assert!(phone.making.unfinished().is_empty(), "after {jump}");
+    }
+}
+
 /// The first line was written, a later one wasn't. It's tried again until it is.
 #[test]
 fn what_couldnt_be_written_is_written_later() {

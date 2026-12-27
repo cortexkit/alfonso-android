@@ -156,7 +156,7 @@ impl Attempt {
     }
 
     /// Takes a line over from before the start.
-    pub fn restored(number: u64, found: &Found, now: Now) -> Self {
+    pub fn restored(number: u64, found: &Found, now: Now, lasting: Millis) -> Self {
         let mut its = Self::new(number, &found.computer, "", None, now);
         its.is_in_store = true;
         // Whoever reads the card again finds it by its request, and learns whether it's still open.
@@ -180,10 +180,8 @@ impl Attempt {
         asked.issued = content.expires.saturating_sub(LASTS);
         asked.expires = content.expires;
         its.asked = Some(asked);
-        let file_until = (content.written)
-            .saturating_add(UNSAVED)
-            .saturating_sub(its.guessed)
-            .min(now.steady.saturating_add(UNSAVED));
+        let age = lasting.saturating_sub(content.aged).max(0);
+        let file_until = (now.steady.saturating_add(UNSAVED)).saturating_sub(age);
         let kept_file = content.file.as_ref();
         let file = kept_file.and_then(|kept| kept.file().map(|(file, id)| (kept, file, id)));
         let request = (content.params).and_then(|params| {
@@ -221,7 +219,7 @@ impl Attempt {
     }
 
     /// The line for the store, as it is now.
-    pub fn to_keep(&self, signs: Option<&Signs>, now: Millis) -> Option<Kept> {
+    pub fn to_keep(&self, signs: Option<&Signs>, now: Millis, lasting: Millis) -> Option<Kept> {
         let asked = self.asked.as_ref()?;
         let (params, file) = match &self.at {
             At::Out(out) => match &out.file {
@@ -242,6 +240,7 @@ impl Attempt {
             key: asked.key.clone(),
             expires: asked.expires,
             written: self.time_there(signs, now),
+            aged: lasting,
             params,
             file,
         };

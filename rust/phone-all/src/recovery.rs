@@ -607,7 +607,7 @@ impl Recovery {
                 content: content.clone(),
             });
         let found: Vec<Line> = found.collect();
-        self.making = Some(Making::new(&found, clocks(now)));
+        self.making = Some(Making::new(&found, clocks(now), facts.lasting(now)));
         self.looks_at(facts, now, orders);
         self.goes_on(facts, now, orders);
     }

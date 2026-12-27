@@ -162,7 +162,7 @@ fn a_no_is_the_recorded_one() {
 fn after_a_restart(folder: &str) -> (Phone, Value) {
     let recorded = sample(folder, "seal.request");
     let content = json!({
-        "card": "el_1", "key": KEY, "expires": REAL + 10 * MINUTE, "written": REAL,
+        "card": "el_1", "key": KEY, "expires": REAL + 10 * MINUTE, "written": REAL, "aged": REAL,
         "params": recorded["params"].to_string(), "file": null,
     });
     let kept = Kept {

@@ -24,6 +24,8 @@ pub const SECOND: Millis = 1_000;
 pub const MINUTE: Millis = 60 * SECOND;
 /// The time of day at the start of every test.
 pub const REAL: Millis = 1_800_000_000_000;
+/// The steady time at the start of every test.
+const FIRST: Millis = 5 * MINUTE;
 /// The fingerprint under which the computers know this phone.
 pub const PHONE: &str = "11111111111111111111111111111111";
 
@@ -296,7 +298,7 @@ impl Phone {
         Self::starts(
             BTreeMap::new(),
             Now {
-                steady: 5 * MINUTE,
+                steady: FIRST,
                 real: REAL,
             },
         )
@@ -310,7 +312,8 @@ impl Phone {
         };
         let kept: Vec<Found> = store.values().map(found).collect();
         Self {
-            making: Making::new(&kept, now),
+            // Only the date is ever set, so the time since the first start goes on.
+            making: Making::new(&kept, now, REAL + now.steady - FIRST),
             now,
             key: key(7),
             actions: Vec::new(),

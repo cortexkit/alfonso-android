@@ -32,7 +32,7 @@
 //! use phone_recovery::{Event, Make, Making, NoMake, Served, Stage};
 //!
 //! let now = Now { steady: 0, real: 1_800_000_000_000 };
-//! let mut making = Making::new(&[], now);
+//! let mut making = Making::new(&[], now, now.real);
 //! let card = r#"{"elicitationId": "el_1", "kind": "vault_recovery_passkey", "state": "pending",
 //!     "vaultRecoveryPasskey": {"statement_b64url": "bm90aGluZw"}}"#;
 //! let card: Box<serde_json::value::RawValue> = serde_json::from_str(card).unwrap();

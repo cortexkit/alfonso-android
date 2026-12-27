@@ -79,6 +79,8 @@ pub(crate) struct Content {
     pub expires: Millis,
     /// When this was written, by the same clock, as far as it was known.
     pub written: Millis,
+    /// The same moment on the phone's clock for ages. A file that waits is as old as this says, because the date can be set.
+    pub aged: Millis,
     /// The parameters of the call, as long as the file isn't there.
     pub params: Option<String>,
     /// The file, as long as nobody has saved it. With neither of the two, the request is over.
