@@ -12,7 +12,6 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasSetTextAction
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -376,18 +375,6 @@ class ApprovalTest : AllowingTest() {
             onNodeWithText("Run it once").performTouchInput { click() }
             assertEquals(listOf<OnApproval>(OnApproval.Tap(Tap(Version(2), page.choices, "once"))), heard)
         }
-    }
-
-    private fun androidx.compose.ui.test.AndroidComposeUiTest<androidx.activity.ComponentActivity>.scrollsToAllow() {
-        var presses = 0
-        while (onAllNodesWithText("Scroll down to allow").fetchSemanticsNodes().isNotEmpty() && presses < 40) {
-            onNodeWithText("Scroll down to allow").performTouchInput { click() }
-            mainClock.advanceTimeBy(1_000)
-            draw()
-            waitForIdle()
-            presses++
-        }
-        assertEquals("it needs scrolling", true, presses in 1..39)
     }
 
     @Test

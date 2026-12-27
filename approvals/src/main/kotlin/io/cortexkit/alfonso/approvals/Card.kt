@@ -98,7 +98,7 @@ internal fun PageScope.approval(
         return
     }
     val signed = page.signed
-    if (signed != null) signed(page, signed, isExact, turnsExact, taps, end, words)
+    if (signed != null) signed(page, signed, isExact, turnsExact, faces, taps, end, words)
     else {
         item("question") { Question(page, what, words, faces) }
         what.command?.let { item("command") { ACommand(it, words) } }

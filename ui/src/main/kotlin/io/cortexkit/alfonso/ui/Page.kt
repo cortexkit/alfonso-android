@@ -563,7 +563,7 @@ private fun AskingBar(asks: Asking, onClose: (() -> Unit)?, close: Words) {
                         Text(asks.from, TextLook.toolDetail, colors.soft)
                     }
                     if (asks.more != null) Text(asks.more, TextLook.toolDetail, colors.soft)
-                    if (asks.apart != null) Text(exact(asks.apart), TextLook.code, colors.soft)
+                    if (asks.apart != null) IdBelow(asks.apart)
                 }
             }
             if (onClose != null) RoundButton(Sign.Close, close, onClose)

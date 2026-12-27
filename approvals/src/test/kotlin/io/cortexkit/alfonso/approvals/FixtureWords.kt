@@ -92,6 +92,7 @@ private class FixtureWords(private val texts: Texts, private val clock: Clock) {
                     ApprovalWords.isRunOnce(page, one) -> string(R.string.escape_run_once)
                     lasting != null -> ApprovalWords.forGood(lasting, now, clock).words.shared()
                     one.label.text.isNotBlank() -> null
+                    signed?.noDoes == NoDoes.LeavesTheFile -> sentence("Keep the approved ones")
                     what?.kind == Kind.Settings && changes > 0 -> OldSettings.undo(changes).shared()
                     else -> ApprovalWords.no().shared()
                 }
@@ -152,7 +153,7 @@ private class FixtureWords(private val texts: Texts, private val clock: Clock) {
             reach = if (settings == null) chosen?.let { OldSigned.reach(it.reach, vault ?: page.computer, page.computer)?.shared() } else null,
             covers = covers.map { it.shared() },
             lastsLong = signed.yes?.let { yes -> facts?.let { heading(OldSigned.lastsLong(yes, it)) } },
-            yes = signed.yes?.let { OldSigned.yes(it, signed, Means.Fingerprint).shared() },
+            yes = signed.yes?.let { if (signed.noDoes == NoDoes.LeavesTheFile) sentence("Use the new settings with your fingerprint") else OldSigned.yes(it, signed, Means.Fingerprint).shared() },
             noYes = if (signed.noYes == NoYes.OnlyNo && signed.onlyNo.isNotEmpty()) signed.onlyNo.map { OldSigned.onlyNo(it).shared() }.distinct()
                 else listOfNotNull(signed.noYes?.let { OldSigned.noYes(it, signed, page.computer).shared() }),
             openSettings = string(R.string.open_settings),
@@ -191,12 +192,39 @@ private class FixtureWords(private val texts: Texts, private val clock: Clock) {
         is io.cortexkit.alfonso.words.Line.Own -> SettingValue.Own(line.text)
     }
 
+    private fun nameOf(fonso: Fonso, without: String) = fonso.name?.let { SharedPart.Name(it, Whose.Fonso(fonso.id)) } ?: SharedPart.Words(without)
+
+    /** The sentences that `changed_by` of the crate `approval-words` makes, by hand: these samples are made in Kotlin and never go through Rust. */
+    private fun changedBy(by: ChangedBy) = ChangedByWords(
+        by.authors.map { author ->
+            val ran = author.byCommand
+            fun line(before: String, of: Fonso, behind: String) =
+                Sentence(listOf(SharedPart.Words(before), nameOf(of, "a Fonso"), SharedPart.Words(behind)))
+            fun wrote(vararg who: SharedPart) = author.wrote?.let { Sentence(who.asList() + listOf(SharedPart.Words(" wrote: “"), SharedPart.Quoted(it.text), SharedPart.Words("”"))) }
+            when (val who = author.who) {
+                is Who.Fonso -> AuthorWords(
+                    if (ran) line("Changed while a command of ", who.fonso, " ran.") else line("Changed by ", who.fonso, ""),
+                    wrote(nameOf(who.fonso, "A Fonso")),
+                )
+                is Who.Worker -> AuthorWords(
+                    if (ran) line("Changed while a command of one of ", who.of, "’s workers ran.") else line("Changed by one of ", who.of, "’s workers"), wrote(SharedPart.Words("The worker")),
+                )
+                else -> AuthorWords(sentence(if (ran) "Changed while a command of a quick session ran." else "Changed in a quick session"), wrote(SharedPart.Words("The quick session")))
+            }
+        },
+        when {
+            by.authors.isEmpty() -> sentence("It isn’t known who changed it.")
+            by.others -> sentence("A person or another program changed it, too.")
+            else -> null
+        },
+    )
+
     private fun settings(settings: Settings, signed: Signed, page: Page) = SettingsWords(
         changes = signed.changes.map { row ->
             val change = settings.changes.getOrNull(row.change.toInt())
             ChangeWords(change?.let { legacyPartName(it.moduleId).shared() }, change?.let { OldSettings.values(it).let { (a, b) -> value(a) to value(b) } },
                 change?.let { OldSettings.source(it.oldSource).shared() to OldSettings.source(it.newSource).shared() },
-                change?.let { OldSettings.applies(it, page.computer).shared() }, if (row.loosens) string(R.string.settings_loosens) else null, changedBy = null)
+                change?.let { OldSettings.applies(it, page.computer).shared() }, if (row.loosens) string(R.string.settings_loosens) else null, changedBy = row.changedBy?.let(::changedBy))
         },
         exact = string(R.string.settings_exact), safety = settings.safetyLevel?.let { string(R.string.settings_safety) to OldSettings.safetyLevel(it).shared() },
         replaces = settings.replaces?.let { OldSettings.replaces(it, page.computer).shared() },
@@ -224,6 +252,6 @@ private class FixtureWords(private val texts: Texts, private val clock: Clock) {
         effects = settings.effect?.let { OldSettings.effect(it).map { line -> line.shared() } }.orEmpty(),
         modules = settings.effect?.modules.orEmpty().map { legacyPartName(it.moduleId).shared() to OldSettings.effect(it, page.computer).map { line -> line.shared() } },
         rollback = settings.effect?.programs.orEmpty().map { RollbackWords(legacyPartName(it.moduleId).shared(), value(OldSettings.program(it.approvedThen)), value(OldSettings.program(it.onDiskNow))) },
-        notShown = string(R.string.settings_not_shown), noNote = null,
+        notShown = string(R.string.settings_not_shown), noNote = if (signed.noDoes == NoDoes.LeavesTheFile) sentence("If you keep the approved ones, the file stays as it is and its new values have no effect.") else null,
     )
 }
