@@ -21,8 +21,8 @@ text “Project, Harbour”  16,379 328x50
 text “Why you’re asked, Mara · Video · One-off $2.00 · $0.12 left”  16,429 328x64
     32,441 124.7x21 Why you’re asked
     32,462 244x19 Mara · Video · One-off $2.00 · $0.12 left
-text “This request exceeds two allowances and a spending limit.”  24,511 312x42
-    24,511 312x42 in 2 lines This request exceeds two allowances and a spending limit.
+text “This request exceeds 2 allowances and a spending limit.”  24,511 312x42
+    24,511 312x42 in 2 lines This request exceeds 2 allowances and a spending limit.
 text “Mara · Video, One-off $2.00 · $0.12 left”  16,559 328x10
 text “The provider may charge more than the reserved amount.”  24,577 312x40
     24,577 312x40 in 2 lines The provider may charge more than the reserved amount.

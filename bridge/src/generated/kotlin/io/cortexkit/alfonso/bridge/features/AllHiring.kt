@@ -154,6 +154,8 @@ sealed interface HiringAt {
          * because that list and its reason stay on the page meanwhile.
          */
         val models: ReadNow,
+        /** Why the computer has no models to offer. */
+        val modelsTrouble: Trouble?,
         /** The computer that hires. */
         val computer: ComputerKey,
         /**

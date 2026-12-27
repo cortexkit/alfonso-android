@@ -134,7 +134,7 @@ class BellTest : ScreenTest() {
         screen({ Shown(Bell(listOf(row), facts(listOf(row)), null)) }) { onNodeWithText("Goes ahead in 1h 59m", substring = true).assertExists() }
     }
 
-    private fun bellSentence(text: String) = io.cortexkit.alfonso.bridge.approvalwords.Sentence(listOf(io.cortexkit.alfonso.bridge.approvalwords.Part.Words(text)))
+    private fun bellSentence(text: String) = io.cortexkit.alfonso.bridge.sentences.Sentence(io.cortexkit.alfonso.bridge.sentences.Language.English, listOf(io.cortexkit.alfonso.bridge.sentences.Piece.Words(text)))
 
     @Test
     fun `computers that can't be asked`() = looks("bell-computers") {

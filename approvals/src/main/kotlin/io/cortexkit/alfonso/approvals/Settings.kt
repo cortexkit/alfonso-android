@@ -52,13 +52,13 @@ import io.cortexkit.alfonso.bridge.approvalwords.ChangeWords
 import io.cortexkit.alfonso.bridge.approvalwords.ChangedByWords
 import io.cortexkit.alfonso.bridge.approvalwords.EntryWords
 import io.cortexkit.alfonso.bridge.approvalwords.PolicyWords
-import io.cortexkit.alfonso.bridge.approvalwords.Sentence
 import io.cortexkit.alfonso.bridge.approvalwords.SettingValue
 import io.cortexkit.alfonso.bridge.approvalwords.StartWords
 import io.cortexkit.alfonso.bridge.approvalwords.SettingsWords as SharedSettings
+import io.cortexkit.alfonso.bridge.sentences.Sentence
 import io.cortexkit.alfonso.words.applicationSentence
 import androidx.compose.foundation.layout.Row as LayoutRow
-import io.cortexkit.alfonso.bridge.approvalwords.Part as SentencePart
+import io.cortexkit.alfonso.bridge.sentences.Piece as SentencePiece
 
 /**
  * The changes of a computer's settings, those that loosen a protection first. The computer says them in words, and nobody has signed the words. So
@@ -147,9 +147,9 @@ private fun AnAuthor(who: Who?, words: AuthorWords, faces: (String) -> Face?) {
 
 /** The name that a sentence is about, to be made strong. Null when the same letters stand before it already, because those would be marked instead. */
 private fun nameIn(sentence: Sentence): Mark? {
-    val at = sentence.parts.indexOfFirst { it is SentencePart.Name }
-    val name = (sentence.parts.getOrNull(at) as? SentencePart.Name)?.text ?: return null
-    val before = sentence.parts.take(at).joinToString("") { (it as? SentencePart.Words)?.text.orEmpty() }
+    val at = sentence.pieces.indexOfFirst { it is SentencePiece.Name }
+    val name = (sentence.pieces.getOrNull(at) as? SentencePiece.Name)?.text ?: return null
+    val before = sentence.pieces.take(at).joinToString("") { (it as? SentencePiece.Words)?.text.orEmpty() }
     return if (name in before) null else Mark(own(name))
 }
 

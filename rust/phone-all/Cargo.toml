@@ -60,7 +60,7 @@ sha2 = "0.10"
 [dev-dependencies]
 phone-causes = { path = "../phone-causes", features = ["fakes"] }
 # For what a person reads of a cause.
-approval-words.workspace = true
+sentences.workspace = true
 # The computer that prepares and takes signed permissions, and the recorded cards.
 phone-signed-fakes.workspace = true
 # These two and sha2 stand for the key of the phone in the tests of phone-verify, and the versions are the ones there.

@@ -71,30 +71,45 @@ enum InApprovalwordsCheckTitleVariant : ubyte {
   App,
 }
 
-enum InApprovalwordsPartVariant : ubyte {
+enum InSentencesLanguage : ubyte {
+  English,
+  Turkish,
+  Spanish,
+  German,
+  French,
+  SimplifiedChinese,
+}
+
+enum InSentencesPieceVariant : ubyte {
   Words,
   Name,
-  Quoted,
-  Plain,
-  Moment,
-  Number,
+  Quote,
+  Count,
+  Size,
   Money,
+  Time,
+  Countdown,
+  Duration,
 }
 
-enum InApprovalwordsWhoseVariant : ubyte {
+enum InSentencesOf : ubyte {
   Fonso,
   Computer,
-  Plugin,
-  Program,
-  Service,
   Project,
+  Provider,
+  Program,
+  Module,
+  Model,
+  Other,
   Workspace,
-  Thing,
+  Plugin,
+  Address,
 }
 
-enum InApprovalwordsMomentVariant : ubyte {
+enum InSentencesTimeForm : ubyte {
+  Moment,
+  Day,
   Left,
-  At,
 }
 
 enum CheckForVariant : ubyte {
@@ -525,13 +540,6 @@ enum InJoinConfirmAgain : ubyte {
   CheckAgain,
 }
 
-enum InCausesPieceVariant : ubyte {
-  Approval,
-  Duration,
-  Size,
-  Money,
-}
-
 enum InCausesLeadsVariant : ubyte {
   SignIns,
   UnlockVault,
@@ -741,6 +749,7 @@ enum InProgramsProgramVariant : ubyte {
 }
 
 enum HeldBack : ubyte {
+  SpendCheck,
   NeedsPermission,
   Starting,
   CouldntStart,
@@ -1139,6 +1148,7 @@ enum InOutboxForNowVariant : ubyte {
   AccountLimit,
   NoAccountNow,
   AccountBusy,
+  SpendCheck,
   ModelList,
   VaultNotOpen,
   Restoring,
@@ -1165,6 +1175,7 @@ enum InOutboxPausedByVariant : ubyte {
   SignIn,
   AccountLimit,
   SpendLimit,
+  SpendCheck,
   HeldTool,
   Restart,
   Other,
@@ -1186,6 +1197,7 @@ enum InOutboxWhyVariant : ubyte {
   Paused,
   NoAccount,
   SpendingPlacementChanged,
+  SpendCheckUnavailable,
   NoProgram,
   ProgramSwitchedOff,
   NoFolder,
@@ -8367,38 +8379,34 @@ table InApprovalCheckAbout {
 
 table InApprovalwordsCheckWords {
   title: InApprovalwordsCheckTitle (required);
-  line: InApprovalwordsSentence (required);
+  line: InSentencesSentence (required);
 }
 
 table InApprovalwordsCheckTitle {
   variant: InApprovalwordsCheckTitleVariant;
   title: string;
-  sentence: InApprovalwordsSentence;
+  sentence: InSentencesSentence;
 }
 
-table InApprovalwordsSentence {
-  parts: [InApprovalwordsPart];
+table InSentencesSentence {
+  language: InSentencesLanguage;
+  pieces: [InSentencesPiece];
 }
 
-table InApprovalwordsPart {
-  variant: InApprovalwordsPartVariant;
+table InSentencesPiece {
+  variant: InSentencesPieceVariant;
   text: string;
-  of: InApprovalwordsWhose;
-  moment: InApprovalwordsMoment;
-  number: ulong;
-}
-
-table InApprovalwordsWhose {
-  variant: InApprovalwordsWhoseVariant;
+  of: InSentencesOf;
   id: string;
-  plugin_id: string;
-  service_id: string;
-}
-
-table InApprovalwordsMoment {
-  variant: InApprovalwordsMomentVariant;
-  until: long;
+  from: string;
+  number: ulong;
+  bytes: ulong;
+  nanos: ulong;
+  currency: string;
   at: long;
+  form: InSentencesTimeForm;
+  until: long;
+  millis: long;
 }
 
 table CheckFor {
@@ -8721,11 +8729,11 @@ table InJoinConfirmPhase {
 }
 
 table InCausesTrouble {
-  says: InCausesSentence (required);
-  short_it: InCausesSentence;
-  help: InCausesSentence;
-  doubt: InCausesSentence;
-  reason: InCausesSentence;
+  says: InSentencesSentence (required);
+  short_it: InSentencesSentence;
+  help: InSentencesSentence;
+  doubt: InSentencesSentence;
+  reason: InSentencesSentence;
   command: InCausesCommand;
   link: InCausesLink;
   quotes: [InCausesQuoted];
@@ -8736,26 +8744,13 @@ table InCausesTrouble {
   computer: string;
 }
 
-table InCausesSentence {
-  parts: [InCausesPiece];
-}
-
-table InCausesPiece {
-  variant: InCausesPieceVariant;
-  part: InApprovalwordsPart;
-  millis: long;
-  bytes: ulong;
-  nanos: ulong;
-  currency: string;
-}
-
 table InCausesCommand {
-  title: InCausesSentence (required);
+  title: InSentencesSentence (required);
   text: string (required);
 }
 
 table InCausesLink {
-  title: InCausesSentence (required);
+  title: InSentencesSentence (required);
   address: string (required);
 }
 
@@ -9210,16 +9205,16 @@ table InApprovalGlanceAsker {
 }
 
 table InApprovalwordsGlanceWords {
-  above: InApprovalwordsSentence (required);
+  above: InSentencesSentence (required);
   line: InApprovalwordsHeadline (required);
-  place: InApprovalwordsSentence (required);
-  asked_on: InApprovalwordsSentence;
+  place: InSentencesSentence (required);
+  asked_on: InSentencesSentence;
 }
 
 table InApprovalwordsHeadline {
   variant: InApprovalwordsHeadlineVariant;
   title: string;
-  sentence: InApprovalwordsSentence;
+  sentence: InSentencesSentence;
 }
 
 table BellFacts {
@@ -11236,92 +11231,92 @@ table InApprovalwordsShown {
   head: InApprovalwordsHead (required);
   state: InApprovalwordsHeading;
   settled: InApprovalwordsSettledWords;
-  line: InApprovalwordsSentence;
+  line: InSentencesSentence;
   question: InApprovalwordsHeading;
-  end: InApprovalwordsSentence;
-  continue_until: InApprovalwordsSentence;
-  silence: InApprovalwordsSentence;
+  end: InSentencesSentence;
+  continue_until: InSentencesSentence;
+  silence: InSentencesSentence;
   details: InApprovalwordsDetails (required);
   media: InApprovalwordsMediaWords;
   spends_for: [InApprovalwordsSpendsFor];
-  lookalikes: InApprovalwordsSentence;
+  lookalikes: InSentencesSentence;
   field: InApprovalwordsFieldWords;
   sections: [InApprovalwordsSectionWords];
   ticks: InApprovalwordsTicksWords;
   to_read: InApprovalwordsTextWords;
   programs: InApprovalwordsProgramWords;
   options: [InApprovalwordsOptionWords];
-  only_decline: InApprovalwordsSentence;
+  only_decline: InSentencesSentence;
   danger: InApprovalwordsHeading;
   signed: InApprovalwordsSignedWords;
-  try_again: InApprovalwordsSentence;
-  send_again: InApprovalwordsSentence;
-  open_permissions: InApprovalwordsSentence;
+  try_again: InSentencesSentence;
+  send_again: InSentencesSentence;
+  open_permissions: InSentencesSentence;
 }
 
 table InApprovalwordsHead {
-  title: InApprovalwordsSentence (required);
-  work: InApprovalwordsSentence;
-  place: InApprovalwordsSentence (required);
-  asked_on: InApprovalwordsSentence;
-  calls_itself: InApprovalwordsSentence;
-  filed_by: InApprovalwordsSentence;
+  title: InSentencesSentence (required);
+  work: InSentencesSentence;
+  place: InSentencesSentence (required);
+  asked_on: InSentencesSentence;
+  calls_itself: InSentencesSentence;
+  filed_by: InSentencesSentence;
 }
 
 table InApprovalwordsHeading {
-  title: InApprovalwordsSentence (required);
-  line: InApprovalwordsSentence;
-  spoken: InApprovalwordsSentence;
+  title: InSentencesSentence (required);
+  line: InSentencesSentence;
+  spoken: InSentencesSentence;
 }
 
 table InApprovalwordsSettledWords {
-  at: InApprovalwordsSentence;
-  always_allowed: InApprovalwordsSentence;
-  replaced: InApprovalwordsSentence;
-  open_newer: InApprovalwordsSentence;
+  at: InSentencesSentence;
+  always_allowed: InSentencesSentence;
+  replaced: InSentencesSentence;
+  open_newer: InSentencesSentence;
 }
 
 table InApprovalwordsDetails {
-  in_their_words: InApprovalwordsSentence;
-  keeps_running: InApprovalwordsSentence;
-  source: InApprovalwordsSentence;
-  trial: InApprovalwordsSentence;
+  in_their_words: InSentencesSentence;
+  keeps_running: InSentencesSentence;
+  source: InSentencesSentence;
+  trial: InSentencesSentence;
   sign_in: InApprovalwordsHeading;
   comparison: InApprovalwordsComparisonWords;
-  capabilities: InApprovalwordsSentence;
+  capabilities: InSentencesSentence;
 }
 
 table InApprovalwordsComparisonWords {
-  title: InApprovalwordsSentence (required);
+  title: InSentencesSentence (required);
   rows: [ApprovalSentenceSlot];
-  rest: InApprovalwordsSentence (required);
+  rest: InSentencesSentence (required);
 }
 
 table ApprovalSentenceSlot {
-  sentence: InApprovalwordsSentence;
+  sentence: InSentencesSentence;
 }
 
 table InApprovalwordsMediaWords {
-  kind: InApprovalwordsSentence (required);
+  kind: InSentencesSentence (required);
   model: InApprovalwordsLabelledWords (required);
   cost: InApprovalwordsLabelledWords (required);
   project: InApprovalwordsLabelledWords;
   asked_by: InApprovalwordsLabelledWords (required);
-  crossed_title: InApprovalwordsSentence;
+  crossed_title: InSentencesSentence;
   crossed: [InApprovalwordsCrossedRow];
-  may_cost_more: InApprovalwordsSentence;
-  only_this_one: InApprovalwordsSentence;
+  may_cost_more: InSentencesSentence;
+  only_this_one: InSentencesSentence;
 }
 
 table InApprovalwordsLabelledWords {
-  label: InApprovalwordsSentence (required);
-  value: InApprovalwordsSentence (required);
+  label: InSentencesSentence (required);
+  value: InSentencesSentence (required);
 }
 
 table InApprovalwordsCrossedRow {
   covers: InApprovalwordsCovers (required);
-  title: InApprovalwordsSentence (required);
-  amounts: InApprovalwordsSentence (required);
+  title: InSentencesSentence (required);
+  amounts: InSentencesSentence (required);
 }
 
 table InApprovalwordsCovers {
@@ -11331,73 +11326,73 @@ table InApprovalwordsCovers {
 
 table InApprovalwordsSpendsFor {
   covers: InApprovalwordsCovers (required);
-  title: InApprovalwordsSentence (required);
+  title: InSentencesSentence (required);
 }
 
 table InApprovalwordsFieldWords {
-  hint: InApprovalwordsSentence (required);
-  sealed: InApprovalwordsSentence (required);
-  note: InApprovalwordsSentence;
+  hint: InSentencesSentence (required);
+  sealed: InSentencesSentence (required);
+  note: InSentencesSentence;
 }
 
 table InApprovalwordsSectionWords {
-  limit: InApprovalwordsSentence (required);
-  missing: InApprovalwordsSentence;
-  full: InApprovalwordsSentence;
+  limit: InSentencesSentence (required);
+  missing: InSentencesSentence;
+  full: InSentencesSentence;
   rows: [InApprovalwordsRowWords];
 }
 
 table InApprovalwordsRowWords {
-  stays_out: InApprovalwordsSentence;
-  more: InApprovalwordsSentence;
-  no_longer_follows: InApprovalwordsSentence;
+  stays_out: InSentencesSentence;
+  more: InSentencesSentence;
+  no_longer_follows: InSentencesSentence;
 }
 
 table InApprovalwordsTicksWords {
-  title: InApprovalwordsSentence;
-  reason: InApprovalwordsSentence;
+  title: InSentencesSentence;
+  reason: InSentencesSentence;
   permissions: [InApprovalwordsPermissionWords];
 }
 
 table InApprovalwordsPermissionWords {
-  computers: InApprovalwordsSentence;
-  replaces: InApprovalwordsSentence;
+  computers: InSentencesSentence;
+  replaces: InSentencesSentence;
 }
 
 table InApprovalwordsTextWords {
-  label: InApprovalwordsSentence (required);
-  status: InApprovalwordsSentence;
+  label: InSentencesSentence (required);
+  status: InSentencesSentence;
 }
 
 table InApprovalwordsProgramWords {
-  title: InApprovalwordsSentence (required);
-  project: InApprovalwordsSentence (required);
-  programs: InApprovalwordsSentence (required);
-  worktrees: InApprovalwordsSentence;
-  note: InApprovalwordsSentence;
+  title: InSentencesSentence (required);
+  project: InSentencesSentence (required);
+  programs: InSentencesSentence (required);
+  worktrees: InSentencesSentence;
+  note: InSentencesSentence;
 }
 
 table InApprovalwordsOptionWords {
-  title: InApprovalwordsSentence;
-  hint: InApprovalwordsSentence;
-  pale: InApprovalwordsSentence;
-  then_a_tap: InApprovalwordsSentence;
-  waits: InApprovalwordsSentence;
+  title: InSentencesSentence;
+  hint: InSentencesSentence;
+  pale: InSentencesSentence;
+  then_a_tap: InSentencesSentence;
+  waits: InSentencesSentence;
   permission: InApprovalwordsPermissionWords;
 }
 
 table InApprovalwordsSignedWords {
   question: InApprovalwordsHeading (required);
-  asker_note: InApprovalwordsSentence;
+  asker_note: InSentencesSentence;
   requests: [InApprovalwordsRequestWords];
   lengths: [ApprovalSentenceSlot];
-  lengths_title: InApprovalwordsSentence;
-  reach: InApprovalwordsSentence;
-  covers: [InApprovalwordsSentence];
+  lengths_title: InSentencesSentence;
+  reach: InSentencesSentence;
+  covers: [InSentencesSentence];
   lasts_long: InApprovalwordsHeading;
-  yes: InApprovalwordsSentence;
-  no_yes: [InApprovalwordsSentence];
-  open_settings: InApprovalwordsSentence;
+  yes: InSentencesSentence;
+  no_yes: [InSentencesSentence];
+  open_settings: InSentencesSentence;
   permissions: [InApprovalwordsSignedPermission];
   settings: InApprovalwordsSettingsWords;
   install: InApprovalwordsInstallWords;
@@ -11405,131 +11400,131 @@ table InApprovalwordsSignedWords {
 }
 
 table InApprovalwordsRequestWords {
-  unreadable: InApprovalwordsSentence;
-  switch_it: InApprovalwordsSentence;
+  unreadable: InSentencesSentence;
+  switch_it: InSentencesSentence;
   destination: InApprovalwordsDestinationWords;
-  undoable: InApprovalwordsSentence;
-  why: InApprovalwordsSentence;
-  expects: InApprovalwordsSentence;
-  asked_from: InApprovalwordsSentence;
-  signs_in: InApprovalwordsSentence;
+  undoable: InSentencesSentence;
+  why: InSentencesSentence;
+  expects: InSentencesSentence;
+  asked_from: InSentencesSentence;
+  signs_in: InSentencesSentence;
 }
 
 table InApprovalwordsDestinationWords {
-  title: InApprovalwordsSentence (required);
-  key_place: InApprovalwordsSentence;
+  title: InSentencesSentence (required);
+  key_place: InSentencesSentence;
 }
 
 table InApprovalwordsSignedPermission {
   rows: [InApprovalwordsPermissionRow];
-  computers: InApprovalwordsSentence;
-  lasts: InApprovalwordsSentence;
-  replaces: InApprovalwordsSentence;
+  computers: InSentencesSentence;
+  lasts: InSentencesSentence;
+  replaces: InSentencesSentence;
 }
 
 table InApprovalwordsPermissionRow {
-  holder: InApprovalwordsSentence (required);
-  subject: InApprovalwordsSentence (required);
-  unnamed: InApprovalwordsSentence;
-  resource: InApprovalwordsSentence;
-  effects: [InApprovalwordsSentence];
-  methods: InApprovalwordsSentence;
+  holder: InSentencesSentence (required);
+  subject: InSentencesSentence (required);
+  unnamed: InSentencesSentence;
+  resource: InSentencesSentence;
+  effects: [InSentencesSentence];
+  methods: InSentencesSentence;
   destination: InApprovalwordsDestinationWords;
-  signs_in: InApprovalwordsSentence;
+  signs_in: InSentencesSentence;
 }
 
 table InApprovalwordsSettingsWords {
   changes: [InApprovalwordsChangeWords];
-  exact: InApprovalwordsSentence;
-  safety: PairOfInApprovalwordsSentenceAndInApprovalwordsSentence;
-  replaces: InApprovalwordsSentence;
+  exact: InSentencesSentence;
+  safety: PairOfInSentencesSentenceAndInSentencesSentence;
+  replaces: InSentencesSentence;
   policies: [InApprovalwordsPolicyWords];
-  programs_title: InApprovalwordsSentence;
+  programs_title: InSentencesSentence;
   starts: [InApprovalwordsStartWords];
-  files_title: InApprovalwordsSentence;
-  files: [PairOfInApprovalwordsSentenceAndInApprovalwordsSentence];
-  projects_title: InApprovalwordsSentence;
-  effects_title: InApprovalwordsSentence;
-  effects: [InApprovalwordsSentence];
-  modules: [PairOfInApprovalwordsSentenceAndListNamed13InOrder];
+  files_title: InSentencesSentence;
+  files: [PairOfInSentencesSentenceAndInSentencesSentence];
+  projects_title: InSentencesSentence;
+  effects_title: InSentencesSentence;
+  effects: [InSentencesSentence];
+  modules: [PairOfInSentencesSentenceAndListNamed13InOrder];
   rollback: [InApprovalwordsRollbackWords];
-  not_shown: InApprovalwordsSentence;
-  no_note: InApprovalwordsSentence;
+  not_shown: InSentencesSentence;
+  no_note: InSentencesSentence;
 }
 
 table InApprovalwordsChangeWords {
-  module: InApprovalwordsSentence;
+  module: InSentencesSentence;
   values: PairOfInApprovalwordsSettingValueAndInApprovalwordsSettingValue;
-  sources: PairOfInApprovalwordsSentenceAndInApprovalwordsSentence;
-  applies: InApprovalwordsSentence;
-  loosens: InApprovalwordsSentence;
+  sources: PairOfInSentencesSentenceAndInSentencesSentence;
+  applies: InSentencesSentence;
+  loosens: InSentencesSentence;
   changed_by: InApprovalwordsChangedByWords;
 }
 
 table InApprovalwordsSettingValue {
   variant: InApprovalwordsSettingValueVariant;
-  sentence: InApprovalwordsSentence;
+  sentence: InSentencesSentence;
   text: string;
 }
 
 table InApprovalwordsChangedByWords {
   authors: [InApprovalwordsAuthorWords];
-  others: InApprovalwordsSentence;
+  others: InSentencesSentence;
 }
 
 table InApprovalwordsAuthorWords {
-  line: InApprovalwordsSentence (required);
-  wrote: InApprovalwordsSentence;
+  line: InSentencesSentence (required);
+  wrote: InSentencesSentence;
 }
 
 table InApprovalwordsPolicyWords {
-  title: InApprovalwordsSentence (required);
-  note: InApprovalwordsSentence;
+  title: InSentencesSentence (required);
+  note: InSentencesSentence;
   entries: [InApprovalwordsEntryWords];
   programs: PairOfInApprovalwordsSettingValueAndInApprovalwordsSettingValue;
 }
 
 table InApprovalwordsEntryWords {
-  title: InApprovalwordsSentence;
+  title: InSentencesSentence;
   before: InApprovalwordsSettingValue;
   after: InApprovalwordsSettingValue;
 }
 
 table InApprovalwordsStartWords {
-  title: InApprovalwordsSentence (required);
-  note: InApprovalwordsSentence;
-  programs: [PairOfListNamed525InOrderAndListNamed525InOrder];
+  title: InSentencesSentence (required);
+  note: InSentencesSentence;
+  programs: [PairOfListNamed524InOrderAndListNamed524InOrder];
 }
 
 table InApprovalwordsRollbackWords {
-  title: InApprovalwordsSentence (required);
+  title: InSentencesSentence (required);
   approved_then: InApprovalwordsSettingValue (required);
   on_disk_now: InApprovalwordsSettingValue (required);
 }
 
 table InApprovalwordsInstallWords {
-  runs_on: InApprovalwordsSentence (required);
-  version: InApprovalwordsSentence (required);
-  allows: InApprovalwordsSentence;
+  runs_on: InSentencesSentence (required);
+  version: InSentencesSentence (required);
+  allows: InSentencesSentence;
   requests: [InApprovalwordsInstallRequestWords];
-  says_itself: InApprovalwordsSentence;
-  source: InApprovalwordsSentence;
-  trial: InApprovalwordsSentence;
+  says_itself: InSentencesSentence;
+  source: InSentencesSentence;
+  trial: InSentencesSentence;
   comparison: InApprovalwordsComparisonWords;
-  capabilities: InApprovalwordsSentence;
+  capabilities: InSentencesSentence;
 }
 
 table InApprovalwordsInstallRequestWords {
-  subject: InApprovalwordsSentence (required);
+  subject: InSentencesSentence (required);
   destination: InApprovalwordsDestinationWords (required);
-  methods: InApprovalwordsSentence;
-  lasts: InApprovalwordsSentence (required);
+  methods: InSentencesSentence;
+  lasts: InSentencesSentence (required);
 }
 
 table InApprovalwordsVaultWords {
-  grants: [InApprovalwordsSentence];
-  asked_name: InApprovalwordsSentence;
-  lasts: InApprovalwordsSentence (required);
+  grants: [InSentencesSentence];
+  asked_name: InSentencesSentence;
+  lasts: InSentencesSentence (required);
 }
 
 table InApprovalOpenedText {
@@ -15453,6 +15448,7 @@ table InFeaturesHiringAt {
   form_same: bool;
   creature: Face;
   models: InFeaturesReadNow;
+  models_trouble: InCausesTrouble;
   computer: string;
   saved: [ubyte];
   hire: InFeaturesHireOf;
@@ -15665,6 +15661,7 @@ table InFeaturesSetupPage {
   faces_same: bool;
   models: [InFeaturesNameOfModel];
   models_same: bool;
+  models_trouble: InCausesTrouble;
   refused: [InFeaturesSetupRefused];
   refused_same: bool;
 }
@@ -20798,16 +20795,6 @@ table PairOfI64AndI64 {
   second: long;
 }
 
-table PairOfInApprovalwordsSentenceAndInApprovalwordsSentence {
-  first: InApprovalwordsSentence (required);
-  second: InApprovalwordsSentence (required);
-}
-
-table PairOfInApprovalwordsSentenceAndListNamed13InOrder {
-  first: InApprovalwordsSentence (required);
-  second: [InApprovalwordsSentence];
-}
-
 table PairOfInApprovalwordsSettingValueAndInApprovalwordsSettingValue {
   first: InApprovalwordsSettingValue (required);
   second: InApprovalwordsSettingValue (required);
@@ -20828,6 +20815,16 @@ table PairOfInNotesDraftIdAndInNotesNoteKey {
   second: string (required);
 }
 
+table PairOfInSentencesSentenceAndInSentencesSentence {
+  first: InSentencesSentence (required);
+  second: InSentencesSentence (required);
+}
+
+table PairOfInSentencesSentenceAndListNamed13InOrder {
+  first: InSentencesSentence (required);
+  second: [InSentencesSentence];
+}
+
 table PairOfInSetupModelAndInSetupModel {
   first: InSetupModel (required);
   second: InSetupModel (required);
@@ -20838,7 +20835,7 @@ table PairOfInWordsTargetAndInDocumentsOpens {
   second: InDocumentsOpens (required);
 }
 
-table PairOfListNamed525InOrderAndListNamed525InOrder {
+table PairOfListNamed524InOrderAndListNamed524InOrder {
   first: [InApprovalwordsSettingValue];
   second: [InApprovalwordsSettingValue];
 }

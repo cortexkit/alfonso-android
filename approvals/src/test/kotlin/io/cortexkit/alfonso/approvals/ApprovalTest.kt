@@ -89,7 +89,7 @@ class ApprovalTest : AllowingTest() {
             what(title = title, facts = listOf(Fact(words("Daily limit"), words(of)), Fact(words("Spent today"), words(spent)))),
             listOf(offer("once", "Allow once"), offer("no", "Decline", allows = false)),
         )
-        fun said(text: String) = io.cortexkit.alfonso.bridge.approvalwords.Sentence(listOf(io.cortexkit.alfonso.bridge.approvalwords.Part.Words(text)))
+        fun said(text: String) = io.cortexkit.alfonso.bridge.sentences.Sentence(io.cortexkit.alfonso.bridge.sentences.Language.English, listOf(io.cortexkit.alfonso.bridge.sentences.Piece.Words(text)))
         fun looks(name: String, page: Page, covers: Covers, whose: String) = looks(name, before = { draw() }) {
             val words = fixtureWords(page)
             val more = words.copy(head = words.head.copy(filedBy = said("From Spending Tracker")), spendsFor = listOf(SpendsFor(covers, said(whose))))

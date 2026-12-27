@@ -32,8 +32,8 @@ public final class InApprovalwordsChangedByWords extends Table {
   public int authorsLength() { int o = __offset(4); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalwordsAuthorWords.Vector authorsVector() { return authorsVector(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsAuthorWords.Vector()); }
   public io.cortexkit.alfonso.bridge.flat.InApprovalwordsAuthorWords.Vector authorsVector(io.cortexkit.alfonso.bridge.flat.InApprovalwordsAuthorWords.Vector obj) { int o = __offset(4); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence others() { return others(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence()); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence others(io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence others() { return others(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence others(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInApprovalwordsChangedByWords(FlatBufferBuilder builder,
       int authorsOffset,

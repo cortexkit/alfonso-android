@@ -559,6 +559,67 @@ fn an_empty_list_says_why_only_for_a_program_that_has_a_name() {
 }
 
 #[test]
+fn the_model_panel_uses_each_recorded_cause_when_the_reply_has_one() {
+    let pairs: Value = serde_json::from_str(include_str!(
+        "../../../phone-panel/fixtures/route-picker-causes-v1/pairs.json"
+    ))
+    .unwrap();
+    for (name, expected) in [
+        (
+            "mixed-program-absence",
+            Some("The chosen program isn’t installed on "),
+        ),
+        (
+            "no-fitting-login",
+            Some("None of your sign-ins and keys work with the chosen program."),
+        ),
+        ("pending", Some("list of models")),
+        (
+            "selected-disabled-program",
+            Some("The chosen program is switched off on "),
+        ),
+        (
+            "settings-exclusion-outranks-withheld",
+            Some("Your settings leave no model to choose from."),
+        ),
+        (
+            "two-withheld-categories",
+            Some("AI Model Routing isn’t allowed to see which keys for AI providers"),
+        ),
+        ("nonempty", None),
+        ("unknown-runner", None),
+    ] {
+        for reply in ["before", "after"] {
+            let mut phone = Phone::new(Panel::new(Random::system()), moss(None));
+            let orders = phone.hears(Event::Opened(
+                PAGE,
+                OpenPanel {
+                    fonso: "moss".into(),
+                },
+            ));
+            let details = json!({"runnerHeadModel": {"provider": "openai", "model": "a-head"},
+                "runnerModule": "thalamus-harness", "runnerHarness": "opencode2"});
+            let orders = says(&mut phone, asked(&orders)[0].1, &details);
+            says(&mut phone, asked(&orders)[0].1, &pairs[name][reply]);
+            match expected.filter(|_| reply == "after") {
+                Some(phrase) => {
+                    let trouble = phone.page().trouble.as_ref().expect(name);
+                    let said = words(trouble);
+                    assert!(said.contains(phrase), "{name}: {said}");
+                    if name == "two-withheld-categories" {
+                        assert!(
+                            sentences::text(trouble.reason.as_ref().unwrap())
+                                .contains("OpenRouter")
+                        );
+                    }
+                }
+                None => assert_eq!(phone.page().trouble, None, "{name}: {reply}"),
+            }
+        }
+    }
+}
+
+#[test]
 fn keys_that_routing_may_not_see_are_the_reason_of_an_empty_list() {
     let mut phone = Phone::new(Panel::new(Random::system()), moss(None));
     let open = OpenPanel {

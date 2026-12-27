@@ -11,6 +11,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -19,6 +20,7 @@ import androidx.compose.ui.test.performTouchInput
 import io.cortexkit.alfonso.bridge.Face
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.Rgb
+import io.cortexkit.alfonso.bridge.causes.Trouble
 import io.cortexkit.alfonso.bridge.context.Bar
 import io.cortexkit.alfonso.bridge.context.PanelFills
 import io.cortexkit.alfonso.bridge.context.Part
@@ -47,6 +49,9 @@ import io.cortexkit.alfonso.bridge.programs.Line as ProgramLine
 import io.cortexkit.alfonso.bridge.programs.OpenWith
 import io.cortexkit.alfonso.bridge.programs.Program
 import io.cortexkit.alfonso.bridge.programs.Says
+import io.cortexkit.alfonso.bridge.sentences.Language
+import io.cortexkit.alfonso.bridge.sentences.Piece
+import io.cortexkit.alfonso.bridge.sentences.Sentence
 import io.cortexkit.alfonso.bridge.setup.PlanRow
 import io.cortexkit.alfonso.ui.checks.Display
 import io.cortexkit.alfonso.ui.checks.ScreenTest
@@ -189,6 +194,25 @@ class CreaturePanelTest : ScreenTest() {
             mainClock.advanceTimeBy(1_000)
             onAllNodesWithText("Install…").assertCountEquals(0)
             onNodeWithText("Search models", substring = true).assertExists()
+        }
+    }
+
+    @Test
+    fun `a computer's model cause doesn't replace the way to install the program`() {
+        val studio = io.cortexkit.alfonso.bridge.ComputerKey("studio")
+        val needs = ProgramLine(studio, Program.OpenCode, Says.Missing, InstallKind.Install, OpenWith.Install, null)
+        val empty = listed(ListIs.NothingToChoose(Empty(ModelsWhy.Program(needs), "OpenCode 2")))
+        val why = "OpenCode hasn't been installed on this computer."
+        val trouble = Trouble(
+            says = Sentence(Language.English, listOf(Piece.Words(why))), short = null, help = null,
+            doubt = null, reason = null, command = null, link = null, quotes = emptyList(),
+            step = null, canTryAgain = false, code = null, details = null, computer = null,
+        )
+        val heard = ArrayList<OnCreature>()
+        screen({ Shows(empty.copy(model = checkNotNull(empty.model).copy(trouble = trouble)), ways = emptyList()) { heard += it } }) {
+            onAllNodesWithContentDescription(why).assertCountEquals(1)
+            onNodeWithText("Install…").performTouchInput { click() }
+            assertEquals(listOf(OnCreature.OpensProgram(studio, Program.OpenCode)), heard)
         }
     }
 }

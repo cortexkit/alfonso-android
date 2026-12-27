@@ -81,7 +81,7 @@ pub const TOO_OLD: &str = "This app is too old for this change.";
 
 /// The first sentence of it, as the person reads it.
 pub fn words(trouble: &Trouble) -> String {
-    approval_words::text(&trouble.says)
+    sentences::text(&trouble.says)
 }
 
 /// The row that a computer has of this Fonso, with these members beside those that every row has.

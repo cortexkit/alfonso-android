@@ -5,28 +5,23 @@ import com.google.flatbuffers.FlatBufferBuilder
 import io.cortexkit.alfonso.bridge.causes.Command as CommandOfCauses
 import io.cortexkit.alfonso.bridge.causes.Leads as LeadsOfCauses
 import io.cortexkit.alfonso.bridge.causes.Link as LinkOfCauses
-import io.cortexkit.alfonso.bridge.causes.Piece as PieceOfCauses
 import io.cortexkit.alfonso.bridge.causes.Quoted as QuotedOfCauses
-import io.cortexkit.alfonso.bridge.causes.Sentence as SentenceOfCauses
 import io.cortexkit.alfonso.bridge.causes.Trouble as TroubleOfCauses
 import io.cortexkit.alfonso.bridge.flat.InCausesCommand as FlatInCausesCommand
 import io.cortexkit.alfonso.bridge.flat.InCausesLeads as FlatInCausesLeads
 import io.cortexkit.alfonso.bridge.flat.InCausesLeadsVariant as FlatInCausesLeadsVariant
 import io.cortexkit.alfonso.bridge.flat.InCausesLink as FlatInCausesLink
-import io.cortexkit.alfonso.bridge.flat.InCausesPiece as FlatInCausesPiece
-import io.cortexkit.alfonso.bridge.flat.InCausesPieceVariant as FlatInCausesPieceVariant
 import io.cortexkit.alfonso.bridge.flat.InCausesQuoted as FlatInCausesQuoted
-import io.cortexkit.alfonso.bridge.flat.InCausesSentence as FlatInCausesSentence
 import io.cortexkit.alfonso.bridge.flat.InCausesTrouble as FlatInCausesTrouble
 
 /** Each function puts one value into the buffer and returns its place there. */
 internal class CausesDownWriter(private val all: DownWriter, to: FlatBufferBuilder) : Writing(to) {
     fun inCausesTrouble(from: TroubleOfCauses): Int {
-        val says = inCausesSentence(from.says)
-        val shortIt = from.short?.let { inCausesSentence(it) } ?: 0
-        val help = from.help?.let { inCausesSentence(it) } ?: 0
-        val doubt = from.doubt?.let { inCausesSentence(it) } ?: 0
-        val reason = from.reason?.let { inCausesSentence(it) } ?: 0
+        val says = all.sentences.inSentencesSentence(from.says)
+        val shortIt = from.short?.let { all.sentences.inSentencesSentence(it) } ?: 0
+        val help = from.help?.let { all.sentences.inSentencesSentence(it) } ?: 0
+        val doubt = from.doubt?.let { all.sentences.inSentencesSentence(it) } ?: 0
+        val reason = from.reason?.let { all.sentences.inSentencesSentence(it) } ?: 0
         val command = from.command?.let { inCausesCommand(it) } ?: 0
         val link = from.link?.let { inCausesLink(it) } ?: 0
         val quotes = places(from.quotes) { inCausesQuoted(it) }
@@ -51,45 +46,8 @@ internal class CausesDownWriter(private val all: DownWriter, to: FlatBufferBuild
         return FlatInCausesTrouble.endInCausesTrouble(to)
     }
 
-    fun inCausesSentence(from: SentenceOfCauses): Int {
-        val parts = places(from.parts) { inCausesPiece(it) }
-        FlatInCausesSentence.startInCausesSentence(to)
-        FlatInCausesSentence.addParts(to, parts)
-        return FlatInCausesSentence.endInCausesSentence(to)
-    }
-
-    fun inCausesPiece(from: PieceOfCauses): Int = when (from) {
-        is PieceOfCauses.Approval -> {
-            val part = all.approvalwords.inApprovalwordsPart(from.part)
-            FlatInCausesPiece.startInCausesPiece(to)
-            FlatInCausesPiece.addVariant(to, FlatInCausesPieceVariant.Approval)
-            FlatInCausesPiece.addPart(to, part)
-            FlatInCausesPiece.endInCausesPiece(to)
-        }
-        is PieceOfCauses.Duration -> {
-            FlatInCausesPiece.startInCausesPiece(to)
-            FlatInCausesPiece.addVariant(to, FlatInCausesPieceVariant.Duration)
-            FlatInCausesPiece.addMillis(to, from.millis)
-            FlatInCausesPiece.endInCausesPiece(to)
-        }
-        is PieceOfCauses.Size -> {
-            FlatInCausesPiece.startInCausesPiece(to)
-            FlatInCausesPiece.addVariant(to, FlatInCausesPieceVariant.Size)
-            FlatInCausesPiece.addBytes(to, from.bytes)
-            FlatInCausesPiece.endInCausesPiece(to)
-        }
-        is PieceOfCauses.Money -> {
-            val currency = text(from.currency)
-            FlatInCausesPiece.startInCausesPiece(to)
-            FlatInCausesPiece.addVariant(to, FlatInCausesPieceVariant.Money)
-            FlatInCausesPiece.addNanos(to, from.nanos)
-            FlatInCausesPiece.addCurrency(to, currency)
-            FlatInCausesPiece.endInCausesPiece(to)
-        }
-    }
-
     fun inCausesCommand(from: CommandOfCauses): Int {
-        val title = inCausesSentence(from.title)
+        val title = all.sentences.inSentencesSentence(from.title)
         val text = text(from.text)
         FlatInCausesCommand.startInCausesCommand(to)
         FlatInCausesCommand.addTitle(to, title)
@@ -98,7 +56,7 @@ internal class CausesDownWriter(private val all: DownWriter, to: FlatBufferBuild
     }
 
     fun inCausesLink(from: LinkOfCauses): Int {
-        val title = inCausesSentence(from.title)
+        val title = all.sentences.inSentencesSentence(from.title)
         val address = text(from.address)
         FlatInCausesLink.startInCausesLink(to)
         FlatInCausesLink.addTitle(to, title)

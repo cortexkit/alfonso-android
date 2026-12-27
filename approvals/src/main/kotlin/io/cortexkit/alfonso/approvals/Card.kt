@@ -63,7 +63,7 @@ import io.cortexkit.alfonso.bridge.approvalwords.Shown
 import io.cortexkit.alfonso.bridge.approvalwords.ComparisonWords
 import io.cortexkit.alfonso.bridge.approvalwords.Covers
 import io.cortexkit.alfonso.bridge.approvalwords.SpendsFor
-import io.cortexkit.alfonso.bridge.approvalwords.Sentence
+import io.cortexkit.alfonso.bridge.sentences.Sentence
 import io.cortexkit.alfonso.words.applicationSentence
 
 /**

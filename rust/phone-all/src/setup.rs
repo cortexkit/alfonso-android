@@ -128,6 +128,8 @@ pub struct SetupPage {
     pub faces: Arc<[FaceOf]>,
     /// What the models on the page are called. One that isn't in here is shown by its id.
     pub models: Arc<[NameOfModel]>,
+    /// Why the selected program has no models to offer.
+    pub models_trouble: Option<Box<Trouble>>,
     /// More about refused taps on the page, where it says only that they didn't work and the computer has said why.
     pub refused: Arc<[SetupRefused]>,
 }
@@ -162,6 +164,7 @@ pub struct Setup {
     patience: [Patience; 2],
     /// When each list of models was asked for.
     models_asked: BTreeMap<Number, ModelRead>,
+    models_reasons: Option<(ComputerKey, Reasons)>,
     installations: models::Installations,
     portraits: Vec<Portrait>,
     shown: Option<SetupPage>,
@@ -175,6 +178,7 @@ struct ModelRead {
     harness: Arc<str>,
     /// Outer `Some` while a program status request is outstanding, even if the empty model list came without a reason.
     status: Option<Option<phone_wire::WhyEmpty>>,
+    reasons: Option<Reasons>,
 }
 
 /// The session, and which operations the computer lacks in it. `None` without a session, and as long as its services are starting: what
@@ -408,6 +412,7 @@ impl Setup {
                         computer,
                         harness: runner.harness.clone(),
                         status: None,
+                        reasons: None,
                     },
                 );
                 Order::Ask {
@@ -604,6 +609,23 @@ impl Setup {
             on: on.map(|its| its.name.clone()),
             is_starting: on.is_some_and(|its| its.session.is_some() && standing_of(its).is_none()),
             its: self.its.clone(),
+            models_trouble: self
+                .models_reasons
+                .as_ref()
+                .and_then(|(computer, reasons)| {
+                    match &self.its.as_ref()?.setup.move_sheet {
+                        Some(MoveSheet::Models {
+                            models: Some(ModelList::NothingToChoose(_)),
+                            ..
+                        }) => (),
+                        Some(MoveSheet::Models {
+                            models: Some(ModelList::Models { models }),
+                            ..
+                        }) if models.is_empty() => (),
+                        _ => return None,
+                    }
+                    models::trouble(facts, computer, reasons)
+                }),
             faces: faces.into(),
             models: (self
                 .names
@@ -647,6 +669,8 @@ impl Setup {
                     )
                 };
                 if let Some(original) = read.status {
+                    self.models_reasons =
+                        read.reasons.map(|reasons| (read.computer.clone(), reasons));
                     let why = self.installations.reason(
                         read.computer,
                         &read.harness,
@@ -669,10 +693,12 @@ impl Setup {
                     None => ModelList::Failed,
                     Some(choices) if choices.is_empty() => {
                         let original = body.as_deref().and_then(models::read_empty);
+                        let reasons = body.as_deref().and_then(models::empty_reasons);
                         if let Some((session, call)) = models::status_on(facts, &read.computer) {
                             let number = self.gives(Ordered::Models(id), read.computer.clone());
                             read.since = now.steady;
                             read.status = Some(original);
+                            read.reasons = reasons;
                             self.models_asked.insert(number, read);
                             return vec![Order::Ask {
                                 number,
@@ -681,6 +707,8 @@ impl Setup {
                                 patience: self.patience[0].millis(),
                             }];
                         }
+                        self.models_reasons =
+                            reasons.map(|reasons| (read.computer.clone(), reasons));
                         empty(self.installations.reason(
                             read.computer,
                             &read.harness,
@@ -690,9 +718,12 @@ impl Setup {
                             now.steady,
                         ))
                     }
-                    Some(choices) => ModelList::Models {
-                        models: choices.into_iter().map(model).collect(),
-                    },
+                    Some(choices) => {
+                        self.models_reasons = None;
+                        ModelList::Models {
+                            models: choices.into_iter().map(model).collect(),
+                        }
+                    }
                 };
                 Its::Models(id, list)
             }

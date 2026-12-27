@@ -1,7 +1,7 @@
 // Made by rust/phone-mirror from rust/phone-causes/src/lib.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.causes
 
-import io.cortexkit.alfonso.bridge.approvalwords.Part
+import io.cortexkit.alfonso.bridge.sentences.Sentence
 
 /** A cause as it is shown now. A page keeps the reasons, not this rendered value. */
 data class Trouble(
@@ -48,41 +48,6 @@ data class Link(
     /** The HTTPS address from the shared words. */
     val address: String,
 )
-
-/** One cause sentence, in reading order. */
-data class Sentence(
-    /** The app's words and the words or values they surround. */
-    val parts: List<Piece>,
-)
-
-/** One piece of a cause sentence. */
-sealed interface Piece {
-    /** A piece that uses the same presentation as an approval sentence. */
-    data class Approval(
-        /** Preserve the original boundaries and names of the sentence. */
-        val part: Part,
-    ) : Piece
-
-    /** A duration, not a deadline. */
-    data class Duration(
-        /** The exact duration before formatting and rounding. */
-        val millis: Long,
-    ) : Piece
-
-    /** A file size. */
-    data class Size(
-        /** The size before formatting and rounding. */
-        val bytes: Long,
-    ) : Piece
-
-    /** An amount to show in the person's language. */
-    data class Money(
-        /** The amount in billionths of the currency's main unit. */
-        val nanos: Long,
-        /** The currency code from the shared words. */
-        val currency: String,
-    ) : Piece
-}
 
 /** A quote that stands apart from the app's own words. */
 data class Quoted(

@@ -27,16 +27,16 @@ public final class InCausesTrouble extends Table {
   public void __init(int _i, ByteBuffer _bb) { __reset(_i, _bb); }
   public InCausesTrouble __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
-  public io.cortexkit.alfonso.bridge.flat.InCausesSentence says() { return says(new io.cortexkit.alfonso.bridge.flat.InCausesSentence()); }
-  public io.cortexkit.alfonso.bridge.flat.InCausesSentence says(io.cortexkit.alfonso.bridge.flat.InCausesSentence obj) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public io.cortexkit.alfonso.bridge.flat.InCausesSentence shortIt() { return shortIt(new io.cortexkit.alfonso.bridge.flat.InCausesSentence()); }
-  public io.cortexkit.alfonso.bridge.flat.InCausesSentence shortIt(io.cortexkit.alfonso.bridge.flat.InCausesSentence obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public io.cortexkit.alfonso.bridge.flat.InCausesSentence help() { return help(new io.cortexkit.alfonso.bridge.flat.InCausesSentence()); }
-  public io.cortexkit.alfonso.bridge.flat.InCausesSentence help(io.cortexkit.alfonso.bridge.flat.InCausesSentence obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public io.cortexkit.alfonso.bridge.flat.InCausesSentence doubt() { return doubt(new io.cortexkit.alfonso.bridge.flat.InCausesSentence()); }
-  public io.cortexkit.alfonso.bridge.flat.InCausesSentence doubt(io.cortexkit.alfonso.bridge.flat.InCausesSentence obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public io.cortexkit.alfonso.bridge.flat.InCausesSentence reason() { return reason(new io.cortexkit.alfonso.bridge.flat.InCausesSentence()); }
-  public io.cortexkit.alfonso.bridge.flat.InCausesSentence reason(io.cortexkit.alfonso.bridge.flat.InCausesSentence obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence says() { return says(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence says(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence shortIt() { return shortIt(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence shortIt(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence help() { return help(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence help(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence doubt() { return doubt(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence doubt(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence reason() { return reason(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence reason(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InCausesCommand command() { return command(new io.cortexkit.alfonso.bridge.flat.InCausesCommand()); }
   public io.cortexkit.alfonso.bridge.flat.InCausesCommand command(io.cortexkit.alfonso.bridge.flat.InCausesCommand obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InCausesLink link() { return link(new io.cortexkit.alfonso.bridge.flat.InCausesLink()); }

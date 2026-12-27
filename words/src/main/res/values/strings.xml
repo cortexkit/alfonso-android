@@ -1348,10 +1348,17 @@
     <string name="post_reply_wait_phone"><xliff:g id="reason" example="Mila’s last reply is paused.">%1$s</xliff:g> Your message goes out when the reply goes on, at once if Alfonso is open.</string>
     <!-- {reason} is a whole sentence with its full stop. -->
     <string name="post_reply_wait_computer"><xliff:g id="reason" example="Mila’s last reply is paused.">%1$s</xliff:g> Your message goes out when the reply goes on.</string>
-    <string name="post_reply_sign_in"><xliff:g id="fonso" example="Mila">%1$s</xliff:g>’s last reply is paused until you sign in again.</string>
+    <!-- “Its”: the one that the Fonso’s model needs. Either the sign-in has ended or the provider refused the key. The app can’t tell which. -->
+    <string name="post_reply_sign_in"><xliff:g id="fonso" example="Mila">%1$s</xliff:g>’s last reply is paused until its sign-in or key works again.</string>
     <!-- “Has room”: may be used again. -->
     <string name="post_reply_account_limit"><xliff:g id="fonso" example="Mila">%1$s</xliff:g>’s last reply is paused until a model account has room.</string>
     <string name="post_reply_spend_limit">A spending limit pauses <xliff:g id="fonso" example="Mila">%1$s</xliff:g>’s last reply.</string>
+    <!-- A spending check is unavailable, not a limit being reached. This message is waiting, not yet stopped. -->
+    <string name="post_spend_check">Waiting: your spending can’t be checked right now.</string>
+    <!-- The previous reply, not the new message, is waiting for the spending check. -->
+    <string name="post_reply_spend_check">This Fonso’s last reply waits until your spending can be checked.</string>
+    <!-- The check did not answer and the message never arrived. Match the chat transcript’s wording. -->
+    <string name="stop_spend_check_unavailable">Your spending couldn’t be checked, so this wasn’t sent.</string>
     <string name="post_reply_approval"><xliff:g id="fonso" example="Mila">%1$s</xliff:g>’s last reply waits for an approval.</string>
     <string name="post_reply_restart"><xliff:g id="fonso" example="Mila">%1$s</xliff:g>’s last reply goes on after a restart.</string>
     <string name="post_reply_paused"><xliff:g id="fonso" example="Mila">%1$s</xliff:g>’s last reply is paused.</string>
@@ -1423,7 +1430,7 @@
     <!-- Title of the card. -->
     <string name="stop_too_large">Message too large</string>
     <string name="stop_too_large_text">This message is too large to send. Shorten it or remove an attachment.</string>
-    <string name="stop_conflict"><xliff:g id="computer" example="Studio">%1$s</xliff:g> refused this message because it matches an earlier one with different words or attachments. Edit it to send it as a new message.</string>
+    <string name="stop_conflict"><xliff:g id="computer" example="Studio">%1$s</xliff:g> refused this message because it already has it with other words or attachments. Edit it to send it as a new message.</string>
     <!-- Title of the card. -->
     <string name="stop_files">Attachment not accepted</string>
     <!-- On the card of a message. -->
@@ -1435,7 +1442,7 @@
     <string name="stop_file_no_space"><xliff:g id="computer" example="Studio">%1$s</xliff:g> has too little space for the file.</string>
     <string name="stop_file_not_taken"><xliff:g id="model" example="Claude Opus">%1$s</xliff:g> can’t read this kind of file.</string>
     <string name="stop_file_damaged">The file arrived damaged several times. Edit the message to add it again.</string>
-    <string name="stop_file_lost"><xliff:g id="computer" example="Studio">%1$s</xliff:g> no longer had the file when the message came. Send it again.</string>
+    <string name="stop_file_lost"><xliff:g id="computer" example="Studio">%1$s</xliff:g> no longer had the file when the message came. Send the message again.</string>
     <string name="stop_file_not_permitted"><xliff:g id="computer" example="Studio">%1$s</xliff:g> isn’t allowed to save files in the project’s folder. Allow it there, then send it again.</string>
     <string name="stop_file_folder_changed">The project has another folder now. Edit the message to add the file again.</string>
     <string name="stop_file_folder_unsafe"><xliff:g id="computer" example="Studio">%1$s</xliff:g> doesn’t save files in the project’s folder, because the folder isn’t safe.</string>
@@ -2133,6 +2140,7 @@
     <string name="photos_enough">Only four photos can go with one answer.</string>
     <string name="photos_nothing_answered">The photos didn’t finish sending. Nothing was answered. Try again.</string>
     <string name="photos_nothing_asked">The photos didn’t finish sending. Nothing was asked. Try again.</string>
+    <!-- “Nothing”: the answer itself hasn’t gone out, either. -->
     <string name="photos_nothing_sent">The photos didn’t finish sending, so nothing was sent. Try again.</string>
     <string name="photos_on_the_way">The photos are on their way. Wait until they’re there.</string>
     <!-- These are names of file types. -->
@@ -2204,7 +2212,7 @@
     <!-- The name and the version of a persona or a package. -->
     <string name="hire_persona_version"><xliff:g id="name" example="Gardener">%1$s</xliff:g> · version <xliff:g id="version" example="1.4.0">%2$s</xliff:g></string>
     <string name="hire_persona_new_in">New persona, written by <xliff:g id="fonso" example="Mila">%1$s</xliff:g>. Saved in the <xliff:g id="workspace" example="Home">%2$s</xliff:g> workspace if you hire.</string>
-    <string name="hire_persona_new_unknown">New persona, written by <xliff:g id="fonso" example="Mila">%1$s</xliff:g>. Saved in its workspace if you hire.</string>
+    <string name="hire_persona_new_unknown">New persona, written by <xliff:g id="fonso" example="Mila">%1$s</xliff:g>. Saved in the new Fonso’s workspace if you hire.</string>
     <!-- The new persona is a changed form of this one. -->
     <string name="hire_built_on">Built on <xliff:g id="persona" example="Gardener">%1$s</xliff:g></string>
     <!-- What comes with the persona. Put {counts} behind a colon if its form would have to change. -->
@@ -4035,7 +4043,7 @@
     <string name="makeup_no_service">A service you picked doesn’t have that tool on <xliff:g id="computer" example="Studio">%1$s</xliff:g>. Nothing was saved.</string>
     <!-- “Clash”: two tools with one name. -->
     <string name="makeup_no_clash">Two tools would have the same name. Nothing was saved.</string>
-    <string name="makeup_no_right">Only you can change this, from this app or a paired phone. Nothing was saved.</string>
+    <string name="makeup_no_right">Only you can change this, in Alfonso on a computer or on a paired phone. Nothing was saved.</string>
     <string name="makeup_no_pending">This flow is already waiting for setup.</string>
     <string name="makeup_no_alone">Save this flow separately from other changes.</string>
     <string name="makeup_no_flow_there">Install this flow in the Catalog first.</string>
@@ -6104,6 +6112,7 @@
     <!-- State of the button. -->
     <string name="sign_in_saved">The change was saved.</string>
     <string name="sign_in_unconfirmed">Couldn’t confirm the change.</string>
+    <!-- The app has read the list again since then, so it knows that nothing was changed. -->
     <string name="sign_in_not_happened"><xliff:g id="computer" example="Studio">%1$s</xliff:g>’s reply was lost, and nothing was changed. Try again.</string>
     <string name="sign_in_why_declined">You declined. Nothing was changed.</string>
     <string name="sign_in_why_timed_out">The confirmation timed out. Nothing was changed. Try again.</string>
@@ -6600,7 +6609,7 @@
     <!-- What it wants stands below. -->
     <string name="verify_asks"><xliff:g id="service" example="Credential Vault">%1$s</xliff:g> on <xliff:g id="computer" example="Studio">%2$s</xliff:g> asks:</string>
     <string name="verify_asks_unknown">A service on <xliff:g id="computer" example="Studio">%1$s</xliff:g> asks:</string>
-    <string name="verify_cannot_show">This phone can’t show this request. Approve it on <xliff:g id="computer" example="Studio">%1$s</xliff:g>.</string>
+    <string name="verify_cannot_show">This phone can’t show this request. Look at it and answer it on <xliff:g id="computer" example="Studio">%1$s</xliff:g>.</string>
     <!-- How long one can still answer. Put the time behind a colon if it can’t stand in the sentence. -->
     <string name="verify_expires">Expires in <xliff:g id="time" example="1:05">%1$s</xliff:g>.</string>
     <!-- A noun: the same code stands on the computer. -->
@@ -7008,8 +7017,8 @@
     <string name="setup_apply_message">Apply with next message</string>
     <string name="setup_not_sent">The request didn’t reach the computer. Nothing changed.</string>
     <string name="setup_plan_not_known"><xliff:g id="computer" example="Studio">%1$s</xliff:g> didn’t answer, so this phone can’t say whether the plan was applied.</string>
-    <string name="setup_move_not_known"><xliff:g id="computer" example="Studio">%1$s</xliff:g> didn’t answer. No move has begun so far. Look again before you try it once more.</string>
-    <string name="setup_stop_not_known"><xliff:g id="computer" example="Studio">%1$s</xliff:g> didn’t answer. The move still runs.</string>
+    <string name="setup_move_not_known"><xliff:g id="computer" example="Studio">%1$s</xliff:g> didn’t answer, so this phone can’t say whether the move has begun. Look again before you try it once more.</string>
+    <string name="setup_stop_not_known"><xliff:g id="computer" example="Studio">%1$s</xliff:g> didn’t answer. As far as this phone knows, the move still runs.</string>
     <string name="setup_plan_refuse_operator">You don’t have permission to change when this plan starts.</string>
     <!-- “No longer has a plan”: the Fonso runs in another way now. -->
     <string name="setup_plan_refuse_not_runner">This Fonso no longer has a plan to change.</string>
@@ -7712,7 +7721,7 @@
     <!-- Why an update isn’t installed by itself: somebody has to decide. -->
     <string name="cat_reason_person">Needs a person</string>
     <!-- Why an update isn’t installed by itself. -->
-    <string name="cat_reason_publisher">Publisher approval required</string>
+    <string name="cat_reason_publisher">You have to approve its publisher</string>
     <!-- Why an update isn’t installed by itself: it may do more than before. -->
     <string name="cat_reason_access">New access needs your yes</string>
     <!-- Why an update isn’t installed by itself: something has to be chosen. -->
@@ -8268,8 +8277,8 @@
     <string name="conn_lacks_at">Needs permission at <xliff:g id="service" example="Gmail">%1$s</xliff:g></string>
     <!-- What is missing: the account doesn’t allow it. -->
     <string name="conn_lacks_label">Needs permission</string>
-    <!-- A list of actions follows. -->
-    <string name="conn_lacks_to">This sign-in doesn’t allow <xliff:g id="service" example="Gmail">%1$s</xliff:g> to:</string>
+    <!-- A list of actions follows, such as “Send email”. -->
+    <string name="conn_lacks_to">This sign-in doesn’t allow the following at <xliff:g id="service" example="Gmail">%1$s</xliff:g>:</string>
     <!-- A list of actions follows. -->
     <string name="conn_lacks_intro">This sign-in is missing permissions for:</string>
     <!-- What the person can do. A command. -->
@@ -8752,6 +8761,7 @@
     <string name="call_moving"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> is moving to another computer. Try again once it’s there.</string>
     <string name="call_unpaired">This phone isn’t paired with <xliff:g id="computer" example="Studio">%1$s</xliff:g> anymore.</string>
     <string name="call_android_refused">This phone didn’t allow this call. Try again.</string>
+    <!-- The computer has lost the call itself, for example because its service has started anew. -->
     <string name="call_end_forgot">The call ended: the computer no longer knows it.</string>
     <!-- The computer had agreed to this call, and lost it before it began, for example by a restart. -->
     <string name="call_start_forgot">Couldn’t start the call: the computer no longer has it.</string>
@@ -9058,8 +9068,8 @@
     <!-- Below a computer that can’t be chosen. -->
     <string name="secret_keep_not_connected">Not connected</string>
     <string name="secret_keep_another">What <xliff:g id="computer" example="Studio">%1$s</xliff:g> has under this name isn’t the same.</string>
-    <!-- “It” is the change. -->
-    <string name="secret_kept_not_heard">Kept only on <xliff:g id="computer" example="Studio">%1$s</xliff:g>. <xliff:g id="other_computer" example="Attic">%2$s</xliff:g> hasn’t heard of it yet, so it still has its copy.</string>
+    <!-- “Of that”: that only one computer keeps it now. “It” is a key or a password. -->
+    <string name="secret_kept_not_heard">From now on, only <xliff:g id="computer" example="Studio">%1$s</xliff:g> keeps it. <xliff:g id="other_computer" example="Attic">%2$s</xliff:g> hasn’t heard of that yet, so it still has its copy.</string>
 
     <!-- [sign-ins] The way to the page “Connections”. -->
     <string name="sign_ins_connections">The services your Fonsos can use</string>
@@ -9498,7 +9508,7 @@
     <!-- In place of the list. -->
     <string name="panel_not_found">No models match “<xliff:g id="query" example="opus">%1$s</xliff:g>”.</string>
     <string name="panel_not_from_phone">This Fonso can’t switch models from the phone.</string>
-    <string name="panel_not_yet">This Fonso can’t switch models yet. An update on <xliff:g id="computer" example="Studio">%1$s</xliff:g> may help.</string>
+    <string name="panel_not_yet">This Fonso can’t switch models yet. An update of CortexKit on <xliff:g id="computer" example="Studio">%1$s</xliff:g> may help.</string>
     <string name="panel_new_chat">This Fonso has a new chat, so the model wasn’t changed. Open the list again.</string>
     <!-- “It” is the Fonso. -->
     <string name="panel_no_speed">That speed isn’t available for this model, so <xliff:g id="fonso" example="Mila">%1$s</xliff:g> keeps the one it has.</string>
@@ -9623,7 +9633,7 @@
     <string name="batch_no_answer">No answer</string>
     <!-- “It” is the computer. -->
     <string name="batch_answer_missing"><xliff:g id="computer" example="Studio">%1$s</xliff:g>’s answer didn’t arrive. It may still have added this phone.</string>
-    <!-- “Its” is the computer’s. -->
+    <!-- “Its” is the computer’s. What didn’t match is the computer’s key: something else may have answered in its place. -->
     <string name="batch_mismatch">Its connection didn’t match what this phone saw.</string>
     <!-- “Add phones” is the name of a switch, “Computers” that of a page. -->
     <string name="batch_not_allowed"><xliff:g id="other_computer" example="Attic">%2$s</xliff:g> doesn’t let <xliff:g id="computer" example="Studio">%1$s</xliff:g> add phones for it. On <xliff:g id="other_computer" example="Attic">%3$s</xliff:g>, turn on “Add phones” for <xliff:g id="computer" example="Studio">%1$s</xliff:g> in Computers, then try again.</string>

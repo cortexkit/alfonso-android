@@ -6,6 +6,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
+use phone_feature::causes::{self, Reasons, Trouble, Wanted};
 use phone_feature::{Call, Facts, Failure, Millis, Offer, Session};
 use phone_hiring::{Ask, read_model_names};
 use phone_programs::{ModelsWhy, Program, ProgramStatus};
@@ -91,6 +92,21 @@ pub(crate) fn read_empty(bytes: &[u8]) -> Option<WhyEmpty> {
     WhyEmpty::of(body.get("empty")?.get("reason")?.as_str()?)
 }
 
+/// A successful but empty list can explain itself just as a refused read can.
+pub(crate) fn empty_reasons(bytes: &[u8]) -> Option<Reasons> {
+    let body = body(bytes)?;
+    body.get("models")?.as_array()?.is_empty().then_some(())?;
+    Reasons::in_value(&body)
+}
+
+pub(crate) fn trouble(
+    facts: &Facts,
+    computer: &ComputerKey,
+    reasons: &Reasons,
+) -> Option<Box<Trouble>> {
+    causes::say(facts, computer, STRIATUM, Wanted::Reading, reasons).map(Box::new)
+}
+
 /// A runner may not find newly usable credentials as soon as the program becomes ready.
 const LOGIN_GRACE: Millis = 330_000;
 
@@ -158,7 +174,7 @@ impl Installations {
         {
             Some(ModelsWhy::Pending)
         } else {
-            why.map(Into::into)
+            why.and_then(ModelsWhy::from_reason)
         }
     }
 }

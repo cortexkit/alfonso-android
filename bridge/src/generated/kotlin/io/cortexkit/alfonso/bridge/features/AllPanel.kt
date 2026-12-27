@@ -24,9 +24,6 @@ data class PanelPage(
     val on: ComputerName?,
     /** The line of the model and the list. */
     val its: io.cortexkit.alfonso.bridge.panel.Page,
-    /**
-     * More about a list that couldn't be read ([ListIs.Failed][io.cortexkit.alfonso.bridge.panel.ListIs.Failed]), if
-     * the computer has said why.
-     */
+    /** Why the list is empty or couldn't be read, if the computer has said why. */
     val trouble: Trouble?,
 )

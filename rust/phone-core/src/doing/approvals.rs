@@ -372,7 +372,7 @@ impl Doing {
             None => approval_words::CheckBy::ThenVerify,
         };
         show(&approval_words::App {
-            language: phone_feature::causes::approval_language(),
+            language: phone_feature::causes::APP_LANGUAGE,
             check,
             device: approval_words::Device::AndroidPhone,
             computer: &computer,
@@ -929,8 +929,8 @@ pub(super) fn name_of(its: &SeenComputer) -> String {
 }
 
 fn provider_name(id: &str) -> Option<String> {
-    use phone_feature::causes::{Language, Of, known_name};
-    known_name(Of::Provider, id, Language::English)
+    use phone_feature::causes::{APP_LANGUAGE, Of, known_name};
+    known_name(Of::Provider, id, APP_LANGUAGE)
 }
 
 fn call_of(call: phone_approval::Call) -> Call {

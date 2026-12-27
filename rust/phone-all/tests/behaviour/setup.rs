@@ -1293,6 +1293,34 @@ fn the_move_model_picker_checks_program_status_and_keeps_the_reason_if_it_does_n
 }
 
 #[test]
+fn moving_shows_a_cause_above_the_legacy_empty_model_reason() {
+    let pairs: Value = serde_json::from_str(include_str!(
+        "../../../phone-panel/fixtures/route-picker-causes-v1/pairs.json"
+    ))
+    .unwrap();
+    let (mut phone, number, _) = at_models_move("opencode2");
+    phone.hears(Event::Answered(
+        number,
+        Ok(pairs["settings-exclusion-outranks-withheld"]["after"]
+            .to_string()
+            .into_bytes()),
+    ));
+    assert_eq!(
+        sheet_models(&phone),
+        Some(ModelList::NothingToChoose(ModelsWhy::SwitchedOff))
+    );
+    let trouble = phone
+        .page()
+        .models_trouble
+        .as_ref()
+        .expect("the routing cause");
+    assert_eq!(
+        sentences::text(&trouble.says),
+        "Your settings leave no model to choose from."
+    );
+}
+
+#[test]
 fn move_says_why_the_four_recorded_lists_are_empty() {
     let samples = empty_samples();
     for (name, expected) in [

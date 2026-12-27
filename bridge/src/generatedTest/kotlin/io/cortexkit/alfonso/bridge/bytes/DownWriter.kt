@@ -159,6 +159,9 @@ internal class DownWriter(private val to: FlatBufferBuilder) {
     private var cachedSecrets: SecretsDownWriter? = null
     internal val secrets: SecretsDownWriter
         get() = cachedSecrets ?: SecretsDownWriter(this, to).also { cachedSecrets = it }
+    private var cachedSentences: SentencesDownWriter? = null
+    internal val sentences: SentencesDownWriter
+        get() = cachedSentences ?: SentencesDownWriter(this, to).also { cachedSentences = it }
     private var cachedSetup: SetupDownWriter? = null
     internal val setup: SetupDownWriter
         get() = cachedSetup ?: SetupDownWriter(this, to).also { cachedSetup = it }

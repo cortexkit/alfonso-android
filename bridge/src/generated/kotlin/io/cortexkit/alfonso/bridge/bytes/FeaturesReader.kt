@@ -383,6 +383,7 @@ internal class FeaturesReader(private val all: DownReader) {
     private val inFeaturesHireOfPage = FlatInHiringHirePage()
     private val inFeaturesHiringAtFormCreature = FlatFace()
     private val inFeaturesHiringAtFormForm = FlatInHiringFormPage()
+    private val inFeaturesHiringAtFormModelsTrouble = FlatInCausesTrouble()
     private val inFeaturesHiringAtHireHire = FlatInFeaturesHireOf()
     private val inFeaturesHiringAtPlacesPlacesPage = FlatInFeaturesPlacesPage()
     private val inFeaturesHiringAtProposalProposal = FlatInFeaturesProposalNow()
@@ -561,6 +562,7 @@ internal class FeaturesReader(private val all: DownReader) {
     private val inFeaturesSetupPageFaces = FlatInFeaturesFaceOf()
     private val inFeaturesSetupPageIts = FlatInSetupPage()
     private val inFeaturesSetupPageModels = FlatInFeaturesNameOfModel()
+    private val inFeaturesSetupPageModelsTrouble = FlatInCausesTrouble()
     private val inFeaturesSetupPageOn = FlatComputerName()
     private val inFeaturesSetupPageRefused = FlatInFeaturesSetupRefused()
     private val inFeaturesSetupRefusedTrouble = FlatInCausesTrouble()
@@ -903,6 +905,7 @@ internal class FeaturesReader(private val all: DownReader) {
             form = if (from.formSame()) before((last as? HiringAtOfFeatures.Form)).form else all.hiring.inHiringFormPage(from.form(inFeaturesHiringAtFormForm)),
             creature = all.views.face(from.creature(inFeaturesHiringAtFormCreature)),
             models = inFeaturesReadNow(from.models()),
+            modelsTrouble = from.modelsTrouble(inFeaturesHiringAtFormModelsTrouble)?.let { all.causes.inCausesTrouble(it) },
             computer = ComputerKey(from.computer()),
             saved = SavedForm(bytes(from.savedAsByteBuffer())),
         )
@@ -951,6 +954,7 @@ internal class FeaturesReader(private val all: DownReader) {
         its = if (from.itsSame()) before(last).its else from.its(inFeaturesSetupPageIts)?.let { all.setup.inSetupPage(it, last?.its) },
         faces = if (from.facesSame()) before(last).faces else list(from.facesLength()) { inFeaturesFaceOf(from.faces(inFeaturesSetupPageFaces, it)) },
         models = if (from.modelsSame()) before(last).models else list(from.modelsLength()) { inFeaturesNameOfModel(from.models(inFeaturesSetupPageModels, it)) },
+        modelsTrouble = from.modelsTrouble(inFeaturesSetupPageModelsTrouble)?.let { all.causes.inCausesTrouble(it) },
         refused = if (from.refusedSame()) before(last).refused else list(from.refusedLength()) { inFeaturesSetupRefused(from.refused(inFeaturesSetupPageRefused, it)) },
     )
 

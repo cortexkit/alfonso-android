@@ -1,6 +1,8 @@
 // Made by rust/phone-mirror from alfonso-rules/crates/approval-words/src/settings.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.approvalwords
 
+import io.cortexkit.alfonso.bridge.sentences.Sentence
+
 /** Words around the changes and their effects, in the order of the page and the settings facts. */
 data class SettingsWords(
     /** What to say beside the exact values, in the same order as `Signed::changes`. */

@@ -31,7 +31,10 @@ import io.cortexkit.alfonso.words.clockOf
 import io.cortexkit.alfonso.words.textsOf
 import io.cortexkit.alfonso.words.then
 import java.time.Instant
-import io.cortexkit.alfonso.bridge.approvalwords.Part as SharedPart
+import io.cortexkit.alfonso.bridge.sentences.Language
+import io.cortexkit.alfonso.bridge.sentences.Of
+import io.cortexkit.alfonso.bridge.sentences.Piece
+import io.cortexkit.alfonso.bridge.sentences.Sentence
 
 /** Fixed-clock wording for hand-built pictures. The tests of recorded cards get their words from Rust instead. */
 @Composable
@@ -43,7 +46,7 @@ internal fun fixtureWords(page: Page): Shown {
 
 private class FixtureWords(private val texts: Texts, private val clock: Clock) {
     private val now = Instant.parse("2026-12-23T14:06:00Z").toEpochMilli()
-    private fun sentence(text: String) = Sentence(listOf(SharedPart.Words(text)))
+    private fun sentence(text: String) = Sentence(Language.English, listOf(Piece.Words(text)))
     private fun AndroidSentence.shared() = sentence(texts.write(this))
     private fun io.cortexkit.alfonso.words.Line.shared() = sentence(texts.write(this))
     private fun string(id: Int) = AndroidSentence(id, null, emptyList()).shared()
@@ -192,24 +195,24 @@ private class FixtureWords(private val texts: Texts, private val clock: Clock) {
         is io.cortexkit.alfonso.words.Line.Own -> SettingValue.Own(line.text)
     }
 
-    private fun nameOf(fonso: Fonso, without: String) = fonso.name?.let { SharedPart.Name(it, Whose.Fonso(fonso.id)) } ?: SharedPart.Words(without)
+    private fun nameOf(fonso: Fonso, without: String) = fonso.name?.let { Piece.Name(it, Of.Fonso, fonso.id) } ?: Piece.Words(without)
 
     /** The sentences that `changed_by` of the crate `approval-words` makes, by hand: these samples are made in Kotlin and never go through Rust. */
     private fun changedBy(by: ChangedBy) = ChangedByWords(
         by.authors.map { author ->
             val ran = author.byCommand
             fun line(before: String, of: Fonso, behind: String) =
-                Sentence(listOf(SharedPart.Words(before), nameOf(of, "a Fonso"), SharedPart.Words(behind)))
-            fun wrote(vararg who: SharedPart) = author.wrote?.let { Sentence(who.asList() + listOf(SharedPart.Words(" wrote: “"), SharedPart.Quoted(it.text), SharedPart.Words("”"))) }
+                Sentence(Language.English, listOf(Piece.Words(before), nameOf(of, "a Fonso"), Piece.Words(behind)))
+            fun wrote(vararg who: Piece) = author.wrote?.let { Sentence(Language.English, who.asList() + listOf(Piece.Words(" wrote: “"), Piece.Quote(it.text, null), Piece.Words("”"))) }
             when (val who = author.who) {
                 is Who.Fonso -> AuthorWords(
                     if (ran) line("Changed while a command of ", who.fonso, " ran.") else line("Changed by ", who.fonso, ""),
                     wrote(nameOf(who.fonso, "A Fonso")),
                 )
                 is Who.Worker -> AuthorWords(
-                    if (ran) line("Changed while a command of one of ", who.of, "’s workers ran.") else line("Changed by one of ", who.of, "’s workers"), wrote(SharedPart.Words("The worker")),
+                    if (ran) line("Changed while a command of one of ", who.of, "’s workers ran.") else line("Changed by one of ", who.of, "’s workers"), wrote(Piece.Words("The worker")),
                 )
-                else -> AuthorWords(sentence(if (ran) "Changed while a command of a quick session ran." else "Changed in a quick session"), wrote(SharedPart.Words("The quick session")))
+                else -> AuthorWords(sentence(if (ran) "Changed while a command of a quick session ran." else "Changed in a quick session"), wrote(Piece.Words("The quick session")))
             }
         },
         when {

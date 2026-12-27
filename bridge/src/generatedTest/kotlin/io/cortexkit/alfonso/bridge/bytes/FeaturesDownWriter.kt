@@ -852,6 +852,7 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
         is HiringAtOfFeatures.Form -> {
             val form = all.hiring.inHiringFormPage(from.form)
             val creature = all.views.face(from.creature)
+            val modelsTrouble = from.modelsTrouble?.let { all.causes.inCausesTrouble(it) } ?: 0
             val computer = text(from.computer.text)
             val saved = bytes(from.saved.bytes)
             FlatInFeaturesHiringAt.startInFeaturesHiringAt(to)
@@ -859,6 +860,7 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
             FlatInFeaturesHiringAt.addForm(to, form)
             FlatInFeaturesHiringAt.addCreature(to, creature)
             FlatInFeaturesHiringAt.addModels(to, from.models.ordinal)
+            FlatInFeaturesHiringAt.addModelsTrouble(to, modelsTrouble)
             FlatInFeaturesHiringAt.addComputer(to, computer)
             FlatInFeaturesHiringAt.addSaved(to, saved)
             FlatInFeaturesHiringAt.endInFeaturesHiringAt(to)
@@ -937,6 +939,7 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
         val its = from.its?.let { all.setup.inSetupPage(it) } ?: 0
         val faces = places(from.faces) { inFeaturesFaceOf(it) }
         val models = places(from.models) { inFeaturesNameOfModel(it) }
+        val modelsTrouble = from.modelsTrouble?.let { all.causes.inCausesTrouble(it) } ?: 0
         val refused = places(from.refused) { inFeaturesSetupRefused(it) }
         FlatInFeaturesSetupPage.startInFeaturesSetupPage(to)
         FlatInFeaturesSetupPage.addPlace(to, from.place.ordinal)
@@ -947,6 +950,7 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
         FlatInFeaturesSetupPage.addIts(to, its)
         FlatInFeaturesSetupPage.addFaces(to, faces)
         FlatInFeaturesSetupPage.addModels(to, models)
+        FlatInFeaturesSetupPage.addModelsTrouble(to, modelsTrouble)
         FlatInFeaturesSetupPage.addRefused(to, refused)
         return FlatInFeaturesSetupPage.endInFeaturesSetupPage(to)
     }

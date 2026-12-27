@@ -287,7 +287,7 @@ fn restore_rapid_tick_and_undo_follow_the_lane_and_then_the_new_reading() {
         .cause
         .as_ref()
         .unwrap();
-    assert!(!unknown.says.parts.is_empty());
+    assert!(!unknown.says.pieces.is_empty());
     assert!(
         unknown
             .code

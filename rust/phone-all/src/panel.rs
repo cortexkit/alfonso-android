@@ -58,7 +58,7 @@ pub struct PanelPage {
     pub on: Option<Arc<ComputerName>>,
     /// The line of the model and the list.
     pub its: Arc<Page>,
-    /// More about a list that couldn't be read ([`ListIs::Failed`]), if the computer has said why.
+    /// Why the list is empty or couldn't be read, if the computer has said why.
     pub trouble: Option<Box<Trouble>>,
 }
 
@@ -365,8 +365,8 @@ impl Panel {
         };
         let known = facts.fonso(fonso);
         let on = known.and_then(|its| facts.computer(its.on?));
-        let has_failed = its.list.is == ListIs::Failed;
-        let reasons = self.list_reasons.as_ref().filter(|_| has_failed);
+        let is_missing = matches!(its.list.is, ListIs::Failed | ListIs::NothingToChoose(_));
+        let reasons = self.list_reasons.as_ref().filter(|_| is_missing);
         let trouble = reasons.zip(self.list_from.as_ref());
         let trouble = trouble.and_then(|(reasons, (computer, service))| {
             causes::say(facts, computer, service, Wanted::Reading, reasons).map(Box::new)
@@ -411,7 +411,6 @@ impl Panel {
         let its = match what {
             Ordered::Details(id) => Its::Read(id, result.ok()),
             Ordered::Models(id) => {
-                self.list_reasons = result.as_ref().err().and_then(Failure::reasons);
                 let fallback = |models, why: Option<phone_programs::ModelsWhy>| Models {
                     models,
                     empty: (why.zip(self.program.clone()))
@@ -434,6 +433,10 @@ impl Panel {
                         now,
                     );
                 }
+                self.list_reasons = match &result {
+                    Ok(body) => models::empty_reasons(body),
+                    Err(failure) => failure.reasons(),
+                };
                 let list = result.ok().and_then(|body| {
                     Some((models::read_choices(&body)?, models::read_empty(&body)))
                 });
@@ -449,7 +452,7 @@ impl Panel {
                         self.installations
                             .reason(computer, &harness, original, None, facts, now.steady)
                     } else {
-                        original.map(Into::into)
+                        original.and_then(phone_programs::ModelsWhy::from_reason)
                     };
                     Some(fallback(choices, why))
                 } else {

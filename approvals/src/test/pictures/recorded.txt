@@ -1920,7 +1920,7 @@ text “Model, example-model · a provider this phone doesn’t know”
 text “Estimated cost, $1.12 · $1.68 to reserve”
 text “Project, Harbour”
 text “Why you’re asked, Mara · Video · One-off $2.00 · $0.12 left”
-text “This request exceeds two allowances and a spending limit.”
+text “This request exceeds 2 allowances and a spending limit.”
 text “Mara · Video, One-off $2.00 · $0.12 left”
 text “Harbour · All generated media, $3.00 a month · $1.12 left”
 text “Everyone · Spending limit, $2.00 a day · $0.12 left”
@@ -1937,7 +1937,7 @@ text “Model, example-model · a provider this phone doesn’t know”
 text “Estimated cost, $1.12 · $1.68 to reserve”
 text “Project, Harbour”
 text “Why you’re asked, Mara · Video · One-off $2.00 · $0.12 left”
-text “This request exceeds two allowances and a spending limit.”
+text “This request exceeds 2 allowances and a spending limit.”
 text “Mara · Video, One-off $2.00 · $0.12 left”
 text “Harbour · All generated media, $3.00 a month · $1.12 left”
 text “Everyone · Spending limit, $2.00 a day · $0.12 left”
@@ -6922,7 +6922,7 @@ text “Declined on another device, Jan 15, 8:00 AM”
 heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Sent only to api.github.com/repos”
@@ -6935,7 +6935,7 @@ text “Allowed, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Sent only to api.github.com/repos”
@@ -6949,7 +6949,7 @@ heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
 text “Expires in 9 min”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Sent only to api.github.com/repos”
@@ -6963,7 +6963,7 @@ button “Decline”
 heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Sent only to api.github.com/repos”
@@ -6976,7 +6976,7 @@ text “Allowed on another device, Waiting for the Fonso to act on it., Jan 15, 
 heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Sent only to api.github.com/repos”
@@ -6989,7 +6989,7 @@ text “Declined on another device, Jan 15, 8:00 AM”
 heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Sent only to api.github.com/repos”
@@ -7002,7 +7002,7 @@ text “Allowed, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Sent only to api.github.com/repos”
@@ -7016,7 +7016,7 @@ heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
 text “Expires in 9 min”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Sent only to api.github.com/repos”
@@ -7030,7 +7030,7 @@ button “Decline”
 heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Sent only to api.github.com/repos”
@@ -7043,7 +7043,7 @@ text “Allowed on another device, Waiting for the Fonso to act on it., Jan 15, 
 heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Sent only to api.github.com/repos”
@@ -7056,7 +7056,7 @@ text “Declined on another device, Jan 15, 8:00 AM”
 heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
-text “agent-A, A Fonso this phone doesn’t know and its workers”
+text “agent-A, A Fonso this phone doesn’t know, with its workers”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Sent only to api.github.com/repos”
@@ -7069,7 +7069,7 @@ text “Allowed, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
-text “agent-A, A Fonso this phone doesn’t know and its workers”
+text “agent-A, A Fonso this phone doesn’t know, with its workers”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Sent only to api.github.com/repos”
@@ -7083,7 +7083,7 @@ heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
 text “Expires in 9 min”
-text “agent-A, A Fonso this phone doesn’t know and its workers”
+text “agent-A, A Fonso this phone doesn’t know, with its workers”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Sent only to api.github.com/repos”
@@ -7097,7 +7097,7 @@ button “Decline”
 heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
-text “agent-A, A Fonso this phone doesn’t know and its workers”
+text “agent-A, A Fonso this phone doesn’t know, with its workers”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Sent only to api.github.com/repos”
@@ -7110,7 +7110,7 @@ text “Allowed on another device, Waiting for the Fonso to act on it., Jan 15, 
 heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
-text “agent-A, A Fonso this phone doesn’t know and its workers”
+text “agent-A, A Fonso this phone doesn’t know, with its workers”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Sent only to api.github.com/repos”
@@ -7123,7 +7123,7 @@ text “Declined on another device, Jan 15, 8:00 AM”
 heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “sudo-password, Secret”
 text “Send, Use this secret”
 text “Used by sudo on 10000000 root”
@@ -7135,7 +7135,7 @@ text “Allowed, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “sudo-password, Secret”
 text “Send, Use this secret”
 text “Used by sudo on 10000000 root”
@@ -7148,7 +7148,7 @@ heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
 text “Expires in 9 min”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “sudo-password, Secret”
 text “Send, Use this secret”
 text “Used by sudo on 10000000 root”
@@ -7161,7 +7161,7 @@ button “Decline”
 heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “sudo-password, Secret”
 text “Send, Use this secret”
 text “Used by sudo on 10000000 root”
@@ -7173,7 +7173,7 @@ text “Allowed on another device, Waiting for the Fonso to act on it., Jan 15, 
 heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “sudo-password, Secret”
 text “Send, Use this secret”
 text “Used by sudo on 10000000 root”
@@ -7185,7 +7185,7 @@ text “Declined on another device, Jan 15, 8:00 AM”
 heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “sudo-password, Secret”
 text “Send, Use this secret”
 text “Used by sudo on Travel computer · 20000000 root”
@@ -7197,7 +7197,7 @@ text “Allowed, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “sudo-password, Secret”
 text “Send, Use this secret”
 text “Used by sudo on 20000000 root”
@@ -7210,7 +7210,7 @@ heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
 text “Expires in 9 min”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “sudo-password, Secret”
 text “Send, Use this secret”
 text “Used by sudo on Travel computer · 20000000 root”
@@ -7237,7 +7237,7 @@ button “Decline”
 heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “sudo-password, Secret”
 text “Send, Use this secret”
 text “Used by sudo on Travel computer · 20000000 root”
@@ -7249,7 +7249,7 @@ text “Allowed on another device, Waiting for the Fonso to act on it., Jan 15, 
 heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “sudo-password, Secret”
 text “Send, Use this secret”
 text “Used by sudo on 20000000 root”
@@ -8212,7 +8212,7 @@ text “Declined, Nov 14, 10:13 PM”
 heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “home-server-key, Secret”
 text “Send, Use this secret”
 text “Sent only to”
@@ -8229,7 +8229,7 @@ text “Allowed on another device, Waiting for the Fonso to act on it., Jan 15, 
 heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “home-server-key, Secret”
 text “Send, Use this secret”
 text “Sent only to”
@@ -8247,7 +8247,7 @@ heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
 text “Expires in 9 min”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “home-server-key, Secret”
 text “Send, Use this secret”
 text “Sent only to”
@@ -8265,7 +8265,7 @@ button “Decline”
 heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “home-server-key, Secret”
 text “Send, Use this secret”
 text “Sent only to”
@@ -8282,7 +8282,7 @@ text “Allowed, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “home-server-key, Secret”
 text “Send, Use this secret”
 text “Sent only to”

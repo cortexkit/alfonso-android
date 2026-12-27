@@ -6,14 +6,15 @@ mod pieces;
 #[cfg(test)]
 mod tests;
 
-pub use approval_words::Language as ApprovalLanguage;
-use approval_words::Part;
 pub use cause_words::Cause;
 use cause_words::{Asked, Causes, Reader, Started, Step, on_computer, tell};
 use serde_json::{Value, json};
 
 pub use cause_words::{Names, known_name};
-pub use sentences::{Language, Of};
+pub use sentences::{Language, Of, Piece, Sentence};
+
+/// The language of the Android app's own words.
+pub const APP_LANGUAGE: Language = Language::English;
 
 /// A service's causes, in order and without any rendered words.
 #[derive(Clone, Debug, PartialEq)]
@@ -187,9 +188,9 @@ impl View<'_> {
 
     fn provider(&self, cause: &Cause, page: &str) -> Option<Leads> {
         // The label uses the shared table's name of the provider, not a name from the refusal.
-        let company = known_name(Of::Provider, &thing(cause, "provider")?, self.language)?;
+        let company = cause_words::provider_company(&thing(cause, "provider")?)?;
         Some(Leads::Provider {
-            company,
+            company: company.to_owned(),
             page: page.to_owned(),
         })
     }
@@ -270,40 +271,6 @@ pub struct Link {
     pub title: Sentence,
     /// The HTTPS address from the shared words.
     pub address: String,
-}
-
-/// One cause sentence, in reading order.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Sentence {
-    /// The app's words and the words or values they surround.
-    pub parts: Vec<Piece>,
-}
-
-/// One piece of a cause sentence.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum Piece {
-    /// A piece that uses the same presentation as an approval sentence.
-    Approval {
-        /// Preserve the original boundaries and names of the sentence.
-        part: Part,
-    },
-    /// A duration, not a deadline.
-    Duration {
-        /// The exact duration before formatting and rounding.
-        millis: i64,
-    },
-    /// A file size.
-    Size {
-        /// The size before formatting and rounding.
-        bytes: u64,
-    },
-    /// An amount to show in the person's language.
-    Money {
-        /// The amount in billionths of the currency's main unit.
-        nanos: u64,
-        /// The currency code from the shared words.
-        currency: String,
-    },
 }
 
 /// A quote that stands apart from the app's own words.

@@ -163,6 +163,9 @@ internal class DownReader() {
     private var cachedSecrets: SecretsReader? = null
     internal val secrets: SecretsReader
         get() = cachedSecrets ?: SecretsReader(this).also { cachedSecrets = it }
+    private var cachedSentences: SentencesReader? = null
+    internal val sentences: SentencesReader
+        get() = cachedSentences ?: SentencesReader(this).also { cachedSentences = it }
     private var cachedSetup: SetupReader? = null
     internal val setup: SetupReader
         get() = cachedSetup ?: SetupReader(this).also { cachedSetup = it }

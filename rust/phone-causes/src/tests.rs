@@ -1,19 +1,6 @@
 use super::*;
 
-fn text(sentence: &Sentence) -> String {
-    let parts = sentence
-        .parts
-        .iter()
-        .map(|piece| match piece {
-            Piece::Approval { part } => part.clone(),
-            _ => panic!("expected a sentence with no amounts"),
-        })
-        .collect();
-    approval_words::text(&approval_words::Sentence {
-        key: approval_words::Key::Parts,
-        parts,
-    })
-}
+use sentences::text;
 
 fn view() -> View<'static> {
     View {
@@ -229,4 +216,10 @@ fn a_provider_opens_only_at_the_address_of_the_shared_rules() {
         "{page}"
     );
     assert_eq!(step("a-provider-that-nobody-knows"), None);
+    assert_eq!(step("anthropic"), None);
+    let Some(Leads::Provider { company, page }) = step("codex") else {
+        panic!("Codex has a page")
+    };
+    assert_eq!(company, "OpenAI");
+    assert_eq!(page, "https://chatgpt.com/codex/settings/usage");
 }

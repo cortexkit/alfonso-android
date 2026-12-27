@@ -7,14 +7,14 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import io.cortexkit.alfonso.bridge.AppPart
 import io.cortexkit.alfonso.bridge.Lacks
-import io.cortexkit.alfonso.bridge.approvalwords.Part
-import io.cortexkit.alfonso.bridge.approvalwords.Whose
 import io.cortexkit.alfonso.bridge.causes.Command
 import io.cortexkit.alfonso.bridge.causes.Leads
 import io.cortexkit.alfonso.bridge.causes.Link
-import io.cortexkit.alfonso.bridge.causes.Piece
 import io.cortexkit.alfonso.bridge.causes.Quoted
-import io.cortexkit.alfonso.bridge.causes.Sentence
+import io.cortexkit.alfonso.bridge.sentences.Language
+import io.cortexkit.alfonso.bridge.sentences.Of
+import io.cortexkit.alfonso.bridge.sentences.Piece
+import io.cortexkit.alfonso.bridge.sentences.Sentence
 import io.cortexkit.alfonso.bridge.causes.Trouble
 import io.cortexkit.alfonso.bridge.features.OpenAccount
 import io.cortexkit.alfonso.bridge.quotas.AccountKey
@@ -38,8 +38,8 @@ class QuotaCausesTest : ScreenTest() {
     private val sample = QuotaSamples(now)
     private val quiet = TroubleActions({ _, _ -> }, {}, { false })
     private val auth = Trouble(
-        says = Sentence(listOf(Piece.Approval(Part.Words("The sign-in for ")), Piece.Approval(Part.Name("Claude", Whose.Service("claude"))),
-            Piece.Approval(Part.Words(" has ended.")))),
+        says = Sentence(Language.English, listOf(Piece.Words("The sign-in for "), Piece.Name("Claude", Of.Provider, "claude"),
+            Piece.Words(" has ended."))),
         short = null, help = line("Sign in again."), doubt = null, reason = null, command = null, link = null,
         quotes = emptyList(), step = Leads.SignIns("claude"), canTryAgain = false, code = null, details = null, computer = studio.text,
     )
@@ -133,5 +133,5 @@ class QuotaCausesTest : ScreenTest() {
         assertEquals(1, retries)
     }
 
-    private fun line(text: String) = Sentence(listOf(Piece.Approval(Part.Words(text))))
+    private fun line(text: String) = Sentence(Language.English, listOf(Piece.Words(text)))
 }

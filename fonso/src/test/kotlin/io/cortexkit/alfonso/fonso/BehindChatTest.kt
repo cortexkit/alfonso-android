@@ -119,7 +119,7 @@ class BehindChatTest : ScreenTest() {
     private val its = Page(juniper, ComputerKey("studio"), Known.Yes, now, isCurrent = true, team = team, setup = tab)
     private val page = SetupPage(
         Place.Setup, "Juniper", Face("juniper.png", Rgb(0x4f9c8a)), ComputerName("studio", null), false, its,
-        listOf("juniper", "tally", "wren", "ember").map { FaceOf(FonsoId(it), Face("$it.png", null)) }, names, refused = emptyList(),
+        listOf("juniper", "tally", "wren", "ember").map { FaceOf(FonsoId(it), Face("$it.png", null)) }, names, modelsTrouble = null, refused = emptyList(),
     )
     private val madeOf = Summary(24, 3, 2)
 

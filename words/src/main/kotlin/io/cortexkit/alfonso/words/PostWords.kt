@@ -100,6 +100,7 @@ class PostWords(
 
     private fun waitingTitle(by: ForNow, computer: ComputerName?): Sentence = when (by) {
         ForNow.AccountLimit, ForNow.NoAccountNow, ForNow.AccountBusy -> say(R.string.post_waiting_account)
+        ForNow.SpendCheck -> say(R.string.details_paused)
         is ForNow.ModelList -> say(R.string.post_waiting_models)
         ForNow.VaultNotOpen -> say(R.string.post_waiting_vault)
         is ForNow.Restoring -> say(R.string.post_waiting_restore)
@@ -111,6 +112,7 @@ class PostWords(
         ForNow.AccountLimit -> say(R.string.post_limit)
         ForNow.NoAccountNow -> say(R.string.post_no_account_now)
         ForNow.AccountBusy -> say(R.string.post_busy_account)
+        ForNow.SpendCheck -> say(R.string.post_spend_check)
         is ForNow.ModelList -> when (by.modelList) {
             ModelList.Withdrawn -> say(R.string.post_models_withdrawn)
             ModelList.Unchecked -> say(R.string.post_models_unchecked, computerOf(to).calledComputer())
@@ -179,6 +181,7 @@ class PostWords(
             Why.Paused -> Heading(title, say(R.string.stop_paused, recipientName(to)))
             Why.NoAccount -> Heading(title, say(R.string.stop_no_account))
             Why.SpendingPlacementChanged -> Heading(title, say(R.string.stop_spending_placement_changed))
+            Why.SpendCheckUnavailable -> Heading(title, say(R.string.stop_spend_check_unavailable))
             is Why.NoProgram -> Heading(
                 title,
                 say(
@@ -230,6 +233,7 @@ class PostWords(
         ForNow.AccountLimit -> say(R.string.stop_limit)
         ForNow.NoAccountNow -> say(R.string.stop_no_account_now)
         ForNow.AccountBusy -> say(R.string.stop_busy_account)
+        ForNow.SpendCheck -> say(R.string.stop_spend_check_unavailable)
         is ForNow.ModelList -> when (by.modelList) {
             ModelList.Withdrawn -> say(R.string.post_models_withdrawn)
             ModelList.Unchecked -> say(R.string.stop_models_unchecked, computer.calledComputer())
@@ -255,6 +259,7 @@ class PostWords(
         PausedBy.SignIn -> say(R.string.post_reply_sign_in, calledFonso(fonso))
         PausedBy.AccountLimit -> say(R.string.post_reply_account_limit, calledFonso(fonso))
         PausedBy.SpendLimit -> say(R.string.post_reply_spend_limit, calledFonso(fonso))
+        PausedBy.SpendCheck -> say(R.string.post_reply_spend_check)
         PausedBy.HeldTool -> say(R.string.post_reply_approval, calledFonso(fonso))
         PausedBy.Restart -> say(R.string.post_reply_restart, calledFonso(fonso))
         is PausedBy.Other -> say(R.string.post_reply_paused, calledFonso(fonso))

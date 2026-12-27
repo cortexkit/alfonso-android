@@ -18,9 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
-import io.cortexkit.alfonso.bridge.approvalwords.Moment
 import io.cortexkit.alfonso.bridge.causes.Leads
-import io.cortexkit.alfonso.bridge.causes.Sentence
 import io.cortexkit.alfonso.bridge.causes.Trouble
 import io.cortexkit.alfonso.ui.Card
 import io.cortexkit.alfonso.ui.CopyCodeBox
@@ -32,32 +30,29 @@ import io.cortexkit.alfonso.ui.SignOf
 import io.cortexkit.alfonso.ui.TextLink
 import io.cortexkit.alfonso.ui.Tone
 import io.cortexkit.alfonso.ui.Words
-import io.cortexkit.alfonso.ui.clock
 import io.cortexkit.alfonso.ui.exact
 import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.ui.text
-import io.cortexkit.alfonso.ui.timedAll
 import io.cortexkit.alfonso.words.R
 import io.cortexkit.alfonso.words.TroubleWords
-import io.cortexkit.alfonso.words.words
 
 @Immutable
 data class TroubleActions(val step: (Leads, String?) -> Unit, val link: (String) -> Unit, val copy: (String) -> Boolean)
 
 /** The reason that follows a reading's age in a list. The remedies are on the page behind the row. */
 @Composable
-fun troubleBrief(trouble: Trouble): Words = causeWords(trouble.short ?: trouble.says)
+fun troubleBrief(trouble: Trouble): Words = say(trouble.short ?: trouble.says)
 
 /** What went wrong and what the person can do about it. */
 @Composable
 fun TroubleLines(trouble: Trouble, actions: TroubleActions?, retry: (() -> Unit)? = null) {
     var copied by remember { mutableStateOf(false) }
     val copy: (String) -> Unit = { copied = actions?.copy?.invoke(it) == true }
-    val says = causeWords(trouble.says)
-    val doubt = trouble.doubt?.let { causeWords(it) }
-    val help = trouble.help?.let { causeWords(it) }
-    val reason = trouble.reason?.let { causeWords(it) }
+    val says = say(trouble.says)
+    val doubt = trouble.doubt?.let { say(it) }
+    val help = trouble.help?.let { say(it) }
+    val reason = trouble.reason?.let { say(it) }
     val quotes = trouble.quotes.map { quote -> say(TroubleWords.quote(quote)) to quote.from?.let(::own) }
     val read = listOfNotNull(says, doubt, help, reason) + quotes.flatMap { listOfNotNull(it.first, it.second) }
     Card {
@@ -77,7 +72,7 @@ fun TroubleLines(trouble: Trouble, actions: TroubleActions?, retry: (() -> Unit)
                     }
                 }
                 if (actions != null) {
-                    trouble.link?.let { link -> TextLink(causeWords(link.title), { actions.link(link.address) }) }
+                    trouble.link?.let { link -> TextLink(say(link.title), { actions.link(link.address) }) }
                     // A program is installed on one computer, so without knowing which there's nowhere to go.
                     trouble.step?.takeIf { it !is Leads.InstallProgram || trouble.computer != null }?.let { step ->
                         TroubleWords.step(step)?.let { TextLink(say(it), { actions.step(step, trouble.computer) }) }
@@ -86,9 +81,9 @@ fun TroubleLines(trouble: Trouble, actions: TroubleActions?, retry: (() -> Unit)
                 if (trouble.canTryAgain && retry != null) TextLink(say(R.string.try_again), retry)
                 trouble.command?.let { command ->
                     if (actions == null) {
-                        Paragraph(causeWords(command.title), Letters.Small)
+                        Paragraph(say(command.title), Letters.Small)
                         Paragraph(exact(command.text), Letters.Code)
-                    } else CopyCodeBox(causeWords(command.title), command.text, say(R.string.copy), { copy(command.text) })
+                    } else CopyCodeBox(say(command.title), command.text, say(R.string.copy), { copy(command.text) })
                 }
                 if (trouble.code != null || trouble.details != null && actions != null) {
                     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -100,22 +95,4 @@ fun TroubleLines(trouble: Trouble, actions: TroubleActions?, retry: (() -> Unit)
         }
     }
     if (copied) Said(say(R.string.copied)) { copied = false }
-}
-
-@Composable
-private fun causeWords(sentence: Sentence): Words {
-    val moments = remember(sentence) { TroubleWords.moments(sentence) }
-    val real = moments.filterIsInstance<Moment.At>()
-    val steady = moments.filterIsInstance<Moment.Left>()
-    val clock = clock()
-    val dates = if (real.isEmpty()) emptyList() else timedAll { now -> real.map { it.words(clock, now) } }
-    val countdowns = if (steady.isEmpty()) emptyList() else timedAll(isSteady = true) { now -> steady.map { it.words(clock, now) } }
-    return say(remember(sentence, dates, countdowns) {
-        TroubleWords.sentence(sentence) { moment ->
-            when (moment) {
-                is Moment.At -> dates[real.indexOf(moment)].words
-                is Moment.Left -> countdowns[steady.indexOf(moment)].words
-            }
-        }
-    })
 }

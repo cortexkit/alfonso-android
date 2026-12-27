@@ -297,7 +297,7 @@ fn a_failure_says_what_the_library_knows_about_it() {
     ))));
     let known = known.expect("there are words for it");
     assert_eq!(
-        approval_words::text(&known.says),
+        sentences::text(&known.says),
         "This device couldn’t use its own key."
     );
     assert!(known.help.is_some());

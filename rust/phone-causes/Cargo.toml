@@ -10,7 +10,6 @@ publish.workspace = true
 fakes = []
 
 [dependencies]
-approval-words.workspace = true
 cause-words.workspace = true
 sentences.workspace = true
 serde_json.workspace = true

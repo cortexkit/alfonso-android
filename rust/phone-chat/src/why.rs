@@ -217,12 +217,10 @@ mod tests {
                 .show(&view)
                 .unwrap();
             assert_eq!(
-                trouble.says.parts,
-                [phone_causes::Piece::Approval {
-                    part: approval_words::Part::Words(
-                        "This chat doesn’t allow the app to read its messages.".into()
-                    ),
-                }]
+                trouble.says.pieces,
+                [phone_causes::Piece::Words(
+                    "This chat doesn’t allow the app to read its messages.".into()
+                )]
             );
             assert!(!trouble.can_try_again);
         }

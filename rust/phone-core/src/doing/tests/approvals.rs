@@ -67,6 +67,10 @@ fn approval_phone_speech_changes_only_the_wording() {
     };
     let (before, neutral) = shown(&mut bench);
     assert!(before.options.iter().any(|offer| offer.needs_check));
+    assert_eq!(
+        bench.doing.with_approval_words(|app| app.language),
+        sentences::Language::English
+    );
     assert!(
         bench
             .doing
@@ -139,7 +143,7 @@ fn a_spending_card_reads_only_its_missing_names_once() {
             words
                 .spends_for
                 .iter()
-                .map(|one| approval_words::text(&one.title))
+                .map(|one| sentences::text(&one.title))
                 .collect::<Vec<_>>()
         };
         for reply in [false, true] {

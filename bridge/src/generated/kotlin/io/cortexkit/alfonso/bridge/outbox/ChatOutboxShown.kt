@@ -142,6 +142,9 @@ sealed interface ForNow {
     /** The Fonso's account is busy with other answers. */
     data object AccountBusy : ForNow
 
+    /** Spending could not be checked before the message was taken. */
+    data object SpendCheck : ForNow
+
     /** Something is wrong with the list of models. */
     data class ModelList(val modelList: io.cortexkit.alfonso.bridge.outbox.ModelList) : ForNow
 
@@ -199,6 +202,9 @@ sealed interface PausedBy {
 
     /** A spending limit holds it. */
     data object SpendLimit : PausedBy
+
+    /** It waits for the runner to be able to check spending. */
+    data object SpendCheck : PausedBy
 
     /** A tool waits for the person's yes. */
     data object HeldTool : PausedBy
@@ -275,6 +281,9 @@ sealed interface Why {
 
     /** An earlier spending check does not cover this key or cost. A new message id starts a new check. */
     data object SpendingPlacementChanged : Why
+
+    /** Spending could not be checked, so the message was not delivered. */
+    data object SpendCheckUnavailable : Why
 
     /**
      * The Fonso's program isn't on this computer, or the only copy of it doesn't run. The computer has recorded

@@ -125,6 +125,8 @@ data class SetupPage(
     val faces: List<FaceOf>,
     /** What the models on the page are called. One that isn't in here is shown by its id. */
     val models: List<NameOfModel>,
+    /** Why the selected program has no models to offer. */
+    val modelsTrouble: Trouble?,
     /** More about refused taps on the page, where it says only that they didn't work and the computer has said why. */
     val refused: List<SetupRefused>,
 )

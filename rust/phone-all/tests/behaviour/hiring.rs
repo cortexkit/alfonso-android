@@ -1195,6 +1195,32 @@ fn hiring_updates_install_bytes_without_touching_the_form() {
 }
 
 #[test]
+fn hiring_shows_a_cause_above_the_legacy_empty_model_reason() {
+    let pairs: Value = serde_json::from_str(include_str!(
+        "../../../phone-panel/fixtures/route-picker-causes-v1/pairs.json"
+    ))
+    .unwrap();
+    let mut phone = filled(Some(Arc::new([])));
+    let (number, _) = asks_opencode2(&mut phone);
+    phone.hears(Event::Answered(
+        number,
+        Ok(pairs["no-fitting-login"]["after"].to_string().into_bytes()),
+    ));
+    assert_eq!(form(&phone).models_empty, Some(ModelsWhy::NoLoginFits));
+    let HiringAt::Form {
+        models_trouble: Some(trouble),
+        ..
+    } = &phone.page().at
+    else {
+        panic!("the form should explain why there are no models");
+    };
+    assert_eq!(
+        sentences::text(&trouble.says),
+        "None of your sign-ins and keys work with the chosen program."
+    );
+}
+
+#[test]
 fn hiring_says_why_the_four_recorded_lists_are_empty() {
     let samples = empty_samples();
     assert_eq!(samples.as_object().map(|it| it.len()), Some(4));

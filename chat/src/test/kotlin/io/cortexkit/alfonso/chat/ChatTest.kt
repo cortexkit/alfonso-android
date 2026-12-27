@@ -33,9 +33,9 @@ import io.cortexkit.alfonso.bridge.chat.Stretch
 import io.cortexkit.alfonso.bridge.chat.Tone
 import io.cortexkit.alfonso.bridge.chat.Whose
 import io.cortexkit.alfonso.bridge.chat.Why
-import io.cortexkit.alfonso.bridge.approvalwords.Part
-import io.cortexkit.alfonso.bridge.causes.Piece
-import io.cortexkit.alfonso.bridge.causes.Sentence
+import io.cortexkit.alfonso.bridge.sentences.Language
+import io.cortexkit.alfonso.bridge.sentences.Piece
+import io.cortexkit.alfonso.bridge.sentences.Sentence
 import io.cortexkit.alfonso.bridge.causes.Trouble
 import io.cortexkit.alfonso.bridge.display.Below
 import io.cortexkit.alfonso.bridge.display.Form
@@ -98,7 +98,7 @@ class ChatTest : ScreenTest() {
 
     @Test
     fun `the empty chat says why it cannot be read`() {
-        val reason = Sentence(listOf(Piece.Approval(Part.Words("This chat doesn’t allow the app to read its messages."))))
+        val reason = Sentence(Language.English, listOf(Piece.Words("This chat doesn’t allow the app to read its messages.")))
         val cause = Trouble(reason, null, null, null, null, null, null, emptyList(), null, false, null, null, null)
         looks("chat-read-cause", emptyList(), facts.copy(shows = Shows.Closed(Why.Private), trouble = cause))
     }

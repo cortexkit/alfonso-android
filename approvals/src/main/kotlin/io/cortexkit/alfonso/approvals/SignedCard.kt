@@ -247,7 +247,7 @@ private fun Inside(content: @Composable () -> Unit) = Column(Modifier.padding(ho
 private fun Exactly(id: String) = Box(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) { Paragraph(exact(id), Letters.Code, Tone.Soft) }
 
 @Composable
-private fun Holds(holder: Holder, words: io.cortexkit.alfonso.bridge.approvalwords.Sentence?) {
+private fun Holds(holder: Holder, words: io.cortexkit.alfonso.bridge.sentences.Sentence?) {
     val id = when (holder) {
         is Holder.Fonso -> holder.name.apart
         is Holder.Project -> holder.named.apart

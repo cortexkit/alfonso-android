@@ -399,7 +399,7 @@ pub(crate) fn in_approvalwords_check_words<'a>(
     } = from;
     let args = flat::InApprovalwordsCheckWordsArgs {
         title: Some(in_approvalwords_check_title(to, its_title)),
-        line: Some(in_approvalwords_sentence(to, its_line)),
+        line: Some(in_sentences_sentence(to, its_line)),
     };
     flat::InApprovalwordsCheckWords::create(to, &args)
 }
@@ -416,141 +416,136 @@ pub(crate) fn in_approvalwords_check_title<'a>(
         }
         approval_words::CheckTitle::App(its_sentence) => {
             args.variant = flat::InApprovalwordsCheckTitleVariant::App;
-            args.sentence = Some(in_approvalwords_sentence(to, its_sentence));
+            args.sentence = Some(in_sentences_sentence(to, its_sentence));
         }
     }
     flat::InApprovalwordsCheckTitle::create(to, &args)
 }
 
-pub(crate) fn in_approvalwords_sentence<'a>(
+pub(crate) fn in_sentences_sentence<'a>(
     to: &mut To<'a>,
-    from: &approval_words::Sentence,
-) -> WIPOffset<flat::InApprovalwordsSentence<'a>> {
-    let approval_words::Sentence {
-        parts: its_parts, ..
+    from: &sentences::Sentence,
+) -> WIPOffset<flat::InSentencesSentence<'a>> {
+    let sentences::Sentence {
+        language: its_language,
+        pieces: its_pieces,
     } = from;
-    let args = flat::InApprovalwordsSentenceArgs {
-        parts: if its_parts.is_empty() {
+    let args = flat::InSentencesSentenceArgs {
+        language: in_sentences_language(its_language),
+        pieces: if its_pieces.is_empty() {
             None
         } else {
-            Some(vector(to, its_parts.iter(), |to, it| {
-                in_approvalwords_part(to, it)
+            Some(vector(to, its_pieces.iter(), |to, it| {
+                in_sentences_piece(to, it)
             }))
         },
     };
-    flat::InApprovalwordsSentence::create(to, &args)
+    flat::InSentencesSentence::create(to, &args)
 }
 
-pub(crate) fn in_approvalwords_part<'a>(
-    to: &mut To<'a>,
-    from: &approval_words::Part,
-) -> WIPOffset<flat::InApprovalwordsPart<'a>> {
-    let mut args = flat::InApprovalwordsPartArgs::default();
+pub(crate) fn in_sentences_language(from: &sentences::Language) -> flat::InSentencesLanguage {
     match from {
-        approval_words::Part::Words(its_text) => {
-            args.variant = flat::InApprovalwordsPartVariant::Words;
+        sentences::Language::English => flat::InSentencesLanguage::English,
+        sentences::Language::Turkish => flat::InSentencesLanguage::Turkish,
+        sentences::Language::Spanish => flat::InSentencesLanguage::Spanish,
+        sentences::Language::German => flat::InSentencesLanguage::German,
+        sentences::Language::French => flat::InSentencesLanguage::French,
+        sentences::Language::SimplifiedChinese => flat::InSentencesLanguage::SimplifiedChinese,
+    }
+}
+
+pub(crate) fn in_sentences_piece<'a>(
+    to: &mut To<'a>,
+    from: &sentences::Piece,
+) -> WIPOffset<flat::InSentencesPiece<'a>> {
+    let mut args = flat::InSentencesPieceArgs::default();
+    match from {
+        sentences::Piece::Words(its_text) => {
+            args.variant = flat::InSentencesPieceVariant::Words;
             args.text = Some(to.create_string(its_text));
         }
-        approval_words::Part::Name {
+        sentences::Piece::Name {
             text: its_text,
             of: its_of,
+            id: its_id,
         } => {
-            args.variant = flat::InApprovalwordsPartVariant::Name;
+            args.variant = flat::InSentencesPieceVariant::Name;
             args.text = Some(to.create_string(its_text));
-            args.of = Some(in_approvalwords_whose(to, its_of));
+            args.of = in_sentences_of(its_of);
+            args.id = match its_id {
+                Some(it) => Some(to.create_string(it)),
+                None => None,
+            };
         }
-        approval_words::Part::Quoted(its_text) => {
-            args.variant = flat::InApprovalwordsPartVariant::Quoted;
+        sentences::Piece::Quote {
+            text: its_text,
+            from: its_from,
+        } => {
+            args.variant = flat::InSentencesPieceVariant::Quote;
             args.text = Some(to.create_string(its_text));
+            args.from = match its_from {
+                Some(it) => Some(to.create_string(it)),
+                None => None,
+            };
         }
-        approval_words::Part::Plain(its_text) => {
-            args.variant = flat::InApprovalwordsPartVariant::Plain;
-            args.text = Some(to.create_string(its_text));
-        }
-        approval_words::Part::Moment(its_moment) => {
-            args.variant = flat::InApprovalwordsPartVariant::Moment;
-            args.moment = Some(in_approvalwords_moment(to, its_moment));
-        }
-        approval_words::Part::Number(its_number) => {
-            args.variant = flat::InApprovalwordsPartVariant::Number;
+        sentences::Piece::Count(its_number) => {
+            args.variant = flat::InSentencesPieceVariant::Count;
             args.number = *its_number;
         }
-        approval_words::Part::Money(its_text) => {
-            args.variant = flat::InApprovalwordsPartVariant::Money;
-            args.text = Some(to.create_string(its_text));
+        sentences::Piece::Size(its_bytes) => {
+            args.variant = flat::InSentencesPieceVariant::Size;
+            args.bytes = *its_bytes;
         }
-    }
-    flat::InApprovalwordsPart::create(to, &args)
-}
-
-pub(crate) fn in_approvalwords_whose<'a>(
-    to: &mut To<'a>,
-    from: &approval_words::Whose,
-) -> WIPOffset<flat::InApprovalwordsWhose<'a>> {
-    let mut args = flat::InApprovalwordsWhoseArgs::default();
-    match from {
-        approval_words::Whose::Fonso(its_id) => {
-            args.variant = flat::InApprovalwordsWhoseVariant::Fonso;
-            args.id = match its_id {
-                Some(it) => Some(to.create_string(it)),
-                None => None,
-            };
+        sentences::Piece::Money {
+            nanos: its_nanos,
+            currency: its_currency,
+        } => {
+            args.variant = flat::InSentencesPieceVariant::Money;
+            args.nanos = *its_nanos;
+            args.currency = Some(to.create_string(its_currency));
         }
-        approval_words::Whose::Computer(its_id) => {
-            args.variant = flat::InApprovalwordsWhoseVariant::Computer;
-            args.id = match its_id {
-                Some(it) => Some(to.create_string(it)),
-                None => None,
-            };
+        sentences::Piece::Time {
+            at: its_at,
+            form: its_form,
+        } => {
+            args.variant = flat::InSentencesPieceVariant::Time;
+            args.at = *its_at;
+            args.form = in_sentences_time_form(its_form);
         }
-        approval_words::Whose::Plugin(its_id) => {
-            args.variant = flat::InApprovalwordsWhoseVariant::Plugin;
-            args.plugin_id = Some(to.create_string(its_id));
-        }
-        approval_words::Whose::Program => {
-            args.variant = flat::InApprovalwordsWhoseVariant::Program;
-        }
-        approval_words::Whose::Service(its_id) => {
-            args.variant = flat::InApprovalwordsWhoseVariant::Service;
-            args.service_id = Some(to.create_string(its_id));
-        }
-        approval_words::Whose::Project(its_id) => {
-            args.variant = flat::InApprovalwordsWhoseVariant::Project;
-            args.id = match its_id {
-                Some(it) => Some(to.create_string(it)),
-                None => None,
-            };
-        }
-        approval_words::Whose::Workspace(its_id) => {
-            args.variant = flat::InApprovalwordsWhoseVariant::Workspace;
-            args.id = match its_id {
-                Some(it) => Some(to.create_string(it)),
-                None => None,
-            };
-        }
-        approval_words::Whose::Thing => {
-            args.variant = flat::InApprovalwordsWhoseVariant::Thing;
-        }
-    }
-    flat::InApprovalwordsWhose::create(to, &args)
-}
-
-pub(crate) fn in_approvalwords_moment<'a>(
-    to: &mut To<'a>,
-    from: &approval_words::Moment,
-) -> WIPOffset<flat::InApprovalwordsMoment<'a>> {
-    let mut args = flat::InApprovalwordsMomentArgs::default();
-    match from {
-        approval_words::Moment::Left { until: its_until } => {
-            args.variant = flat::InApprovalwordsMomentVariant::Left;
+        sentences::Piece::Countdown { until: its_until } => {
+            args.variant = flat::InSentencesPieceVariant::Countdown;
             args.until = *its_until;
         }
-        approval_words::Moment::At { at: its_at } => {
-            args.variant = flat::InApprovalwordsMomentVariant::At;
-            args.at = *its_at;
+        sentences::Piece::Duration(its_millis) => {
+            args.variant = flat::InSentencesPieceVariant::Duration;
+            args.millis = *its_millis;
         }
     }
-    flat::InApprovalwordsMoment::create(to, &args)
+    flat::InSentencesPiece::create(to, &args)
+}
+
+pub(crate) fn in_sentences_of(from: &sentences::Of) -> flat::InSentencesOf {
+    match from {
+        sentences::Of::Fonso => flat::InSentencesOf::Fonso,
+        sentences::Of::Computer => flat::InSentencesOf::Computer,
+        sentences::Of::Project => flat::InSentencesOf::Project,
+        sentences::Of::Provider => flat::InSentencesOf::Provider,
+        sentences::Of::Program => flat::InSentencesOf::Program,
+        sentences::Of::Module => flat::InSentencesOf::Module,
+        sentences::Of::Model => flat::InSentencesOf::Model,
+        sentences::Of::Other => flat::InSentencesOf::Other,
+        sentences::Of::Workspace => flat::InSentencesOf::Workspace,
+        sentences::Of::Plugin => flat::InSentencesOf::Plugin,
+        sentences::Of::Address => flat::InSentencesOf::Address,
+    }
+}
+
+pub(crate) fn in_sentences_time_form(from: &sentences::TimeForm) -> flat::InSentencesTimeForm {
+    match from {
+        sentences::TimeForm::Moment => flat::InSentencesTimeForm::Moment,
+        sentences::TimeForm::Day => flat::InSentencesTimeForm::Day,
+        sentences::TimeForm::Left => flat::InSentencesTimeForm::Left,
+    }
 }
 
 pub(crate) fn check_for<'a>(
@@ -2244,21 +2239,21 @@ pub(crate) fn in_causes_trouble<'a>(
         computer: its_computer,
     } = from;
     let args = flat::InCausesTroubleArgs {
-        says: Some(in_causes_sentence(to, its_says)),
+        says: Some(in_sentences_sentence(to, its_says)),
         short_it: match its_short {
-            Some(it) => Some(in_causes_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         help: match its_help {
-            Some(it) => Some(in_causes_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         doubt: match its_doubt {
-            Some(it) => Some(in_causes_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         reason: match its_reason {
-            Some(it) => Some(in_causes_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         command: match its_command {
@@ -2297,53 +2292,6 @@ pub(crate) fn in_causes_trouble<'a>(
     flat::InCausesTrouble::create(to, &args)
 }
 
-pub(crate) fn in_causes_sentence<'a>(
-    to: &mut To<'a>,
-    from: &phone_causes::Sentence,
-) -> WIPOffset<flat::InCausesSentence<'a>> {
-    let phone_causes::Sentence { parts: its_parts } = from;
-    let args = flat::InCausesSentenceArgs {
-        parts: if its_parts.is_empty() {
-            None
-        } else {
-            Some(vector(to, its_parts.iter(), |to, it| {
-                in_causes_piece(to, it)
-            }))
-        },
-    };
-    flat::InCausesSentence::create(to, &args)
-}
-
-pub(crate) fn in_causes_piece<'a>(
-    to: &mut To<'a>,
-    from: &phone_causes::Piece,
-) -> WIPOffset<flat::InCausesPiece<'a>> {
-    let mut args = flat::InCausesPieceArgs::default();
-    match from {
-        phone_causes::Piece::Approval { part: its_part } => {
-            args.variant = flat::InCausesPieceVariant::Approval;
-            args.part = Some(in_approvalwords_part(to, its_part));
-        }
-        phone_causes::Piece::Duration { millis: its_millis } => {
-            args.variant = flat::InCausesPieceVariant::Duration;
-            args.millis = *its_millis;
-        }
-        phone_causes::Piece::Size { bytes: its_bytes } => {
-            args.variant = flat::InCausesPieceVariant::Size;
-            args.bytes = *its_bytes;
-        }
-        phone_causes::Piece::Money {
-            nanos: its_nanos,
-            currency: its_currency,
-        } => {
-            args.variant = flat::InCausesPieceVariant::Money;
-            args.nanos = *its_nanos;
-            args.currency = Some(to.create_string(its_currency));
-        }
-    }
-    flat::InCausesPiece::create(to, &args)
-}
-
 pub(crate) fn in_causes_command<'a>(
     to: &mut To<'a>,
     from: &phone_causes::Command,
@@ -2353,7 +2301,7 @@ pub(crate) fn in_causes_command<'a>(
         text: its_text,
     } = from;
     let args = flat::InCausesCommandArgs {
-        title: Some(in_causes_sentence(to, its_title)),
+        title: Some(in_sentences_sentence(to, its_title)),
         text: Some(to.create_string(its_text)),
     };
     flat::InCausesCommand::create(to, &args)
@@ -2368,7 +2316,7 @@ pub(crate) fn in_causes_link<'a>(
         address: its_address,
     } = from;
     let args = flat::InCausesLinkArgs {
-        title: Some(in_causes_sentence(to, its_title)),
+        title: Some(in_sentences_sentence(to, its_title)),
         address: Some(to.create_string(its_address)),
     };
     flat::InCausesLink::create(to, &args)
@@ -3716,6 +3664,7 @@ pub(crate) fn in_programs_program<'a>(
 
 pub(crate) fn held_back(from: &phone_views::HeldBack) -> flat::HeldBack {
     match from {
+        phone_views::HeldBack::SpendCheck => flat::HeldBack::SpendCheck,
         phone_views::HeldBack::NeedsPermission => flat::HeldBack::NeedsPermission,
         phone_views::HeldBack::Starting => flat::HeldBack::Starting,
         phone_views::HeldBack::CouldntStart => flat::HeldBack::CouldntStart,
@@ -4339,11 +4288,11 @@ pub(crate) fn in_approvalwords_glance_words<'a>(
         asked_on: its_asked_on,
     } = from;
     let args = flat::InApprovalwordsGlanceWordsArgs {
-        above: Some(in_approvalwords_sentence(to, its_above)),
+        above: Some(in_sentences_sentence(to, its_above)),
         line: Some(in_approvalwords_headline(to, its_line)),
-        place: Some(in_approvalwords_sentence(to, its_place)),
+        place: Some(in_sentences_sentence(to, its_place)),
         asked_on: match its_asked_on {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
     };
@@ -4362,7 +4311,7 @@ pub(crate) fn in_approvalwords_headline<'a>(
         }
         approval_words::Headline::App(its_sentence) => {
             args.variant = flat::InApprovalwordsHeadlineVariant::App;
-            args.sentence = Some(in_approvalwords_sentence(to, its_sentence));
+            args.sentence = Some(in_sentences_sentence(to, its_sentence));
         }
     }
     flat::InApprovalwordsHeadline::create(to, &args)
@@ -6094,6 +6043,9 @@ pub(crate) fn in_outbox_for_now<'a>(
         chat_outbox::ForNow::AccountBusy => {
             args.variant = flat::InOutboxForNowVariant::AccountBusy;
         }
+        chat_outbox::ForNow::SpendCheck => {
+            args.variant = flat::InOutboxForNowVariant::SpendCheck;
+        }
         chat_outbox::ForNow::ModelList(its_model_list) => {
             args.variant = flat::InOutboxForNowVariant::ModelList;
             args.model_list = in_outbox_model_list(its_model_list);
@@ -6156,6 +6108,9 @@ pub(crate) fn in_outbox_paused_by<'a>(
         }
         chat_outbox::PausedBy::SpendLimit => {
             args.variant = flat::InOutboxPausedByVariant::SpendLimit;
+        }
+        chat_outbox::PausedBy::SpendCheck => {
+            args.variant = flat::InOutboxPausedByVariant::SpendCheck;
         }
         chat_outbox::PausedBy::HeldTool => {
             args.variant = flat::InOutboxPausedByVariant::HeldTool;
@@ -6257,6 +6212,9 @@ pub(crate) fn in_outbox_why<'a>(
         }
         chat_outbox::Why::SpendingPlacementChanged => {
             args.variant = flat::InOutboxWhyVariant::SpendingPlacementChanged;
+        }
+        chat_outbox::Why::SpendCheckUnavailable => {
+            args.variant = flat::InOutboxWhyVariant::SpendCheckUnavailable;
         }
         chat_outbox::Why::NoProgram {
             harness: its_harness,
@@ -13053,7 +13011,7 @@ pub(crate) fn in_approvalwords_shown<'a>(
             None => None,
         },
         line: match its_line {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         question: match its_question {
@@ -13061,15 +13019,15 @@ pub(crate) fn in_approvalwords_shown<'a>(
             None => None,
         },
         end: match its_end {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         continue_until: match its_continue_until {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         silence: match its_silence {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         details: Some(in_approvalwords_details(to, its_details)),
@@ -13085,7 +13043,7 @@ pub(crate) fn in_approvalwords_shown<'a>(
             }))
         },
         lookalikes: match its_lookalikes {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         field: match its_field {
@@ -13119,7 +13077,7 @@ pub(crate) fn in_approvalwords_shown<'a>(
             }))
         },
         only_decline: match its_only_decline {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         danger: match its_danger {
@@ -13131,15 +13089,15 @@ pub(crate) fn in_approvalwords_shown<'a>(
             None => None,
         },
         try_again: match its_try_again {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         send_again: match its_send_again {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         open_permissions: match its_open_permissions {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
     };
@@ -13159,22 +13117,22 @@ pub(crate) fn in_approvalwords_head<'a>(
         filed_by: its_filed_by,
     } = from;
     let args = flat::InApprovalwordsHeadArgs {
-        title: Some(in_approvalwords_sentence(to, its_title)),
+        title: Some(in_sentences_sentence(to, its_title)),
         work: match its_work {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
-        place: Some(in_approvalwords_sentence(to, its_place)),
+        place: Some(in_sentences_sentence(to, its_place)),
         asked_on: match its_asked_on {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         calls_itself: match its_calls_itself {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         filed_by: match its_filed_by {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
     };
@@ -13191,13 +13149,13 @@ pub(crate) fn in_approvalwords_heading<'a>(
         spoken: its_spoken,
     } = from;
     let args = flat::InApprovalwordsHeadingArgs {
-        title: Some(in_approvalwords_sentence(to, its_title)),
+        title: Some(in_sentences_sentence(to, its_title)),
         line: match its_line {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         spoken: match its_spoken {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
     };
@@ -13216,19 +13174,19 @@ pub(crate) fn in_approvalwords_settled_words<'a>(
     } = from;
     let args = flat::InApprovalwordsSettledWordsArgs {
         at: match its_at {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         always_allowed: match its_always_allowed {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         replaced: match its_replaced {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         open_newer: match its_open_newer {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
     };
@@ -13250,19 +13208,19 @@ pub(crate) fn in_approvalwords_details<'a>(
     } = from;
     let args = flat::InApprovalwordsDetailsArgs {
         in_their_words: match its_in_their_words {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         keeps_running: match its_keeps_running {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         source: match its_source {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         trial: match its_trial {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         sign_in: match its_sign_in {
@@ -13274,7 +13232,7 @@ pub(crate) fn in_approvalwords_details<'a>(
             None => None,
         },
         capabilities: match its_capabilities {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
     };
@@ -13291,7 +13249,7 @@ pub(crate) fn in_approvalwords_comparison_words<'a>(
         rest: its_rest,
     } = from;
     let args = flat::InApprovalwordsComparisonWordsArgs {
-        title: Some(in_approvalwords_sentence(to, its_title)),
+        title: Some(in_sentences_sentence(to, its_title)),
         rows: {
             let crossing = crate::shown::approval_sentence_slots(its_rows);
             if (&crossing).is_empty() {
@@ -13302,7 +13260,7 @@ pub(crate) fn in_approvalwords_comparison_words<'a>(
                 }))
             }
         },
-        rest: Some(in_approvalwords_sentence(to, its_rest)),
+        rest: Some(in_sentences_sentence(to, its_rest)),
     };
     flat::InApprovalwordsComparisonWords::create(to, &args)
 }
@@ -13316,7 +13274,7 @@ pub(crate) fn approval_sentence_slot<'a>(
     } = from;
     let args = flat::ApprovalSentenceSlotArgs {
         sentence: match its_sentence {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
     };
@@ -13339,7 +13297,7 @@ pub(crate) fn in_approvalwords_media_words<'a>(
         only_this_one: its_only_this_one,
     } = from;
     let args = flat::InApprovalwordsMediaWordsArgs {
-        kind: Some(in_approvalwords_sentence(to, its_kind)),
+        kind: Some(in_sentences_sentence(to, its_kind)),
         model: Some(in_approvalwords_labelled_words(to, its_model)),
         cost: Some(in_approvalwords_labelled_words(to, its_cost)),
         project: match its_project {
@@ -13348,7 +13306,7 @@ pub(crate) fn in_approvalwords_media_words<'a>(
         },
         asked_by: Some(in_approvalwords_labelled_words(to, its_asked_by)),
         crossed_title: match its_crossed_title {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         crossed: if its_crossed.is_empty() {
@@ -13359,11 +13317,11 @@ pub(crate) fn in_approvalwords_media_words<'a>(
             }))
         },
         may_cost_more: match its_may_cost_more {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         only_this_one: match its_only_this_one {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
     };
@@ -13379,8 +13337,8 @@ pub(crate) fn in_approvalwords_labelled_words<'a>(
         value: its_value,
     } = from;
     let args = flat::InApprovalwordsLabelledWordsArgs {
-        label: Some(in_approvalwords_sentence(to, its_label)),
-        value: Some(in_approvalwords_sentence(to, its_value)),
+        label: Some(in_sentences_sentence(to, its_label)),
+        value: Some(in_sentences_sentence(to, its_value)),
     };
     flat::InApprovalwordsLabelledWords::create(to, &args)
 }
@@ -13396,8 +13354,8 @@ pub(crate) fn in_approvalwords_crossed_row<'a>(
     } = from;
     let args = flat::InApprovalwordsCrossedRowArgs {
         covers: Some(in_approvalwords_covers(to, its_covers)),
-        title: Some(in_approvalwords_sentence(to, its_title)),
-        amounts: Some(in_approvalwords_sentence(to, its_amounts)),
+        title: Some(in_sentences_sentence(to, its_title)),
+        amounts: Some(in_sentences_sentence(to, its_amounts)),
     };
     flat::InApprovalwordsCrossedRow::create(to, &args)
 }
@@ -13449,7 +13407,7 @@ pub(crate) fn in_approvalwords_spends_for<'a>(
     } = from;
     let args = flat::InApprovalwordsSpendsForArgs {
         covers: Some(in_approvalwords_covers(to, its_covers)),
-        title: Some(in_approvalwords_sentence(to, its_title)),
+        title: Some(in_sentences_sentence(to, its_title)),
     };
     flat::InApprovalwordsSpendsFor::create(to, &args)
 }
@@ -13464,10 +13422,10 @@ pub(crate) fn in_approvalwords_field_words<'a>(
         note: its_note,
     } = from;
     let args = flat::InApprovalwordsFieldWordsArgs {
-        hint: Some(in_approvalwords_sentence(to, its_hint)),
-        sealed: Some(in_approvalwords_sentence(to, its_sealed)),
+        hint: Some(in_sentences_sentence(to, its_hint)),
+        sealed: Some(in_sentences_sentence(to, its_sealed)),
         note: match its_note {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
     };
@@ -13485,13 +13443,13 @@ pub(crate) fn in_approvalwords_section_words<'a>(
         rows: its_rows,
     } = from;
     let args = flat::InApprovalwordsSectionWordsArgs {
-        limit: Some(in_approvalwords_sentence(to, its_limit)),
+        limit: Some(in_sentences_sentence(to, its_limit)),
         missing: match its_missing {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         full: match its_full {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         rows: if its_rows.is_empty() {
@@ -13516,15 +13474,15 @@ pub(crate) fn in_approvalwords_row_words<'a>(
     } = from;
     let args = flat::InApprovalwordsRowWordsArgs {
         stays_out: match its_stays_out {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         more: match its_more {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         no_longer_follows: match its_no_longer_follows {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
     };
@@ -13542,11 +13500,11 @@ pub(crate) fn in_approvalwords_ticks_words<'a>(
     } = from;
     let args = flat::InApprovalwordsTicksWordsArgs {
         title: match its_title {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         reason: match its_reason {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         permissions: if its_permissions.is_empty() {
@@ -13570,11 +13528,11 @@ pub(crate) fn in_approvalwords_permission_words<'a>(
     } = from;
     let args = flat::InApprovalwordsPermissionWordsArgs {
         computers: match its_computers {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         replaces: match its_replaces {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
     };
@@ -13590,9 +13548,9 @@ pub(crate) fn in_approvalwords_text_words<'a>(
         status: its_status,
     } = from;
     let args = flat::InApprovalwordsTextWordsArgs {
-        label: Some(in_approvalwords_sentence(to, its_label)),
+        label: Some(in_sentences_sentence(to, its_label)),
         status: match its_status {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
     };
@@ -13611,15 +13569,15 @@ pub(crate) fn in_approvalwords_program_words<'a>(
         note: its_note,
     } = from;
     let args = flat::InApprovalwordsProgramWordsArgs {
-        title: Some(in_approvalwords_sentence(to, its_title)),
-        project: Some(in_approvalwords_sentence(to, its_project)),
-        programs: Some(in_approvalwords_sentence(to, its_programs)),
+        title: Some(in_sentences_sentence(to, its_title)),
+        project: Some(in_sentences_sentence(to, its_project)),
+        programs: Some(in_sentences_sentence(to, its_programs)),
         worktrees: match its_worktrees {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         note: match its_note {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
     };
@@ -13640,23 +13598,23 @@ pub(crate) fn in_approvalwords_option_words<'a>(
     } = from;
     let args = flat::InApprovalwordsOptionWordsArgs {
         title: match its_title {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         hint: match its_hint {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         pale: match its_pale {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         then_a_tap: match its_then_a_tap {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         waits: match its_waits {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         permission: match its_permission {
@@ -13691,7 +13649,7 @@ pub(crate) fn in_approvalwords_signed_words<'a>(
     let args = flat::InApprovalwordsSignedWordsArgs {
         question: Some(in_approvalwords_heading(to, its_question)),
         asker_note: match its_asker_note {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         requests: if its_requests.is_empty() {
@@ -13712,18 +13670,18 @@ pub(crate) fn in_approvalwords_signed_words<'a>(
             }
         },
         lengths_title: match its_lengths_title {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         reach: match its_reach {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         covers: if its_covers.is_empty() {
             None
         } else {
             Some(vector(to, its_covers.iter(), |to, it| {
-                in_approvalwords_sentence(to, it)
+                in_sentences_sentence(to, it)
             }))
         },
         lasts_long: match its_lasts_long {
@@ -13731,18 +13689,18 @@ pub(crate) fn in_approvalwords_signed_words<'a>(
             None => None,
         },
         yes: match its_yes {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         no_yes: if its_no_yes.is_empty() {
             None
         } else {
             Some(vector(to, its_no_yes.iter(), |to, it| {
-                in_approvalwords_sentence(to, it)
+                in_sentences_sentence(to, it)
             }))
         },
         open_settings: match its_open_settings {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         permissions: if its_permissions.is_empty() {
@@ -13784,11 +13742,11 @@ pub(crate) fn in_approvalwords_request_words<'a>(
     } = from;
     let args = flat::InApprovalwordsRequestWordsArgs {
         unreadable: match its_unreadable {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         switch_it: match its_switch {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         destination: match its_destination {
@@ -13796,23 +13754,23 @@ pub(crate) fn in_approvalwords_request_words<'a>(
             None => None,
         },
         undoable: match its_undoable {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         why: match its_why {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         expects: match its_expects {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         asked_from: match its_asked_from {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         signs_in: match its_signs_in {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
     };
@@ -13828,9 +13786,9 @@ pub(crate) fn in_approvalwords_destination_words<'a>(
         key_place: its_key_place,
     } = from;
     let args = flat::InApprovalwordsDestinationWordsArgs {
-        title: Some(in_approvalwords_sentence(to, its_title)),
+        title: Some(in_sentences_sentence(to, its_title)),
         key_place: match its_key_place {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
     };
@@ -13856,15 +13814,15 @@ pub(crate) fn in_approvalwords_signed_permission<'a>(
             }))
         },
         computers: match its_computers {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         lasts: match its_lasts {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         replaces: match its_replaces {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
     };
@@ -13886,25 +13844,25 @@ pub(crate) fn in_approvalwords_permission_row<'a>(
         signs_in: its_signs_in,
     } = from;
     let args = flat::InApprovalwordsPermissionRowArgs {
-        holder: Some(in_approvalwords_sentence(to, its_holder)),
-        subject: Some(in_approvalwords_sentence(to, its_subject)),
+        holder: Some(in_sentences_sentence(to, its_holder)),
+        subject: Some(in_sentences_sentence(to, its_subject)),
         unnamed: match its_unnamed {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         resource: match its_resource {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         effects: if its_effects.is_empty() {
             None
         } else {
             Some(vector(to, its_effects.iter(), |to, it| {
-                in_approvalwords_sentence(to, it)
+                in_sentences_sentence(to, it)
             }))
         },
         methods: match its_methods {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         destination: match its_destination {
@@ -13912,7 +13870,7 @@ pub(crate) fn in_approvalwords_permission_row<'a>(
             None => None,
         },
         signs_in: match its_signs_in {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
     };
@@ -13950,21 +13908,19 @@ pub(crate) fn in_approvalwords_settings_words<'a>(
             }))
         },
         exact: match its_exact {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         safety: match its_safety {
-            Some(it) => Some(
-                pair_of_in_approvalwords_sentence_and_in_approvalwords_sentence(
-                    to,
-                    (&it.0),
-                    (&it.1),
-                ),
-            ),
+            Some(it) => Some(pair_of_in_sentences_sentence_and_in_sentences_sentence(
+                to,
+                (&it.0),
+                (&it.1),
+            )),
             None => None,
         },
         replaces: match its_replaces {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         policies: if its_policies.is_empty() {
@@ -13975,7 +13931,7 @@ pub(crate) fn in_approvalwords_settings_words<'a>(
             }))
         },
         programs_title: match its_programs_title {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         starts: if its_starts.is_empty() {
@@ -13986,40 +13942,36 @@ pub(crate) fn in_approvalwords_settings_words<'a>(
             }))
         },
         files_title: match its_files_title {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         files: if its_files.is_empty() {
             None
         } else {
             Some(vector(to, its_files.iter(), |to, it| {
-                pair_of_in_approvalwords_sentence_and_in_approvalwords_sentence(
-                    to,
-                    (&it.0),
-                    (&it.1),
-                )
+                pair_of_in_sentences_sentence_and_in_sentences_sentence(to, (&it.0), (&it.1))
             }))
         },
         projects_title: match its_projects_title {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         effects_title: match its_effects_title {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         effects: if its_effects.is_empty() {
             None
         } else {
             Some(vector(to, its_effects.iter(), |to, it| {
-                in_approvalwords_sentence(to, it)
+                in_sentences_sentence(to, it)
             }))
         },
         modules: if its_modules.is_empty() {
             None
         } else {
             Some(vector(to, its_modules.iter(), |to, it| {
-                pair_of_in_approvalwords_sentence_and_list_named13_in_order(to, (&it.0), (&it.1))
+                pair_of_in_sentences_sentence_and_list_named13_in_order(to, (&it.0), (&it.1))
             }))
         },
         rollback: if its_rollback.is_empty() {
@@ -14030,11 +13982,11 @@ pub(crate) fn in_approvalwords_settings_words<'a>(
             }))
         },
         not_shown: match its_not_shown {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         no_note: match its_no_note {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
     };
@@ -14055,7 +14007,7 @@ pub(crate) fn in_approvalwords_change_words<'a>(
     } = from;
     let args = flat::InApprovalwordsChangeWordsArgs {
         module: match its_module {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         values: match its_values {
@@ -14069,21 +14021,19 @@ pub(crate) fn in_approvalwords_change_words<'a>(
             None => None,
         },
         sources: match its_sources {
-            Some(it) => Some(
-                pair_of_in_approvalwords_sentence_and_in_approvalwords_sentence(
-                    to,
-                    (&it.0),
-                    (&it.1),
-                ),
-            ),
+            Some(it) => Some(pair_of_in_sentences_sentence_and_in_sentences_sentence(
+                to,
+                (&it.0),
+                (&it.1),
+            )),
             None => None,
         },
         applies: match its_applies {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         loosens: match its_loosens {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         changed_by: match its_changed_by {
@@ -14102,7 +14052,7 @@ pub(crate) fn in_approvalwords_setting_value<'a>(
     match from {
         approval_words::SettingValue::App(its_sentence) => {
             args.variant = flat::InApprovalwordsSettingValueVariant::App;
-            args.sentence = Some(in_approvalwords_sentence(to, its_sentence));
+            args.sentence = Some(in_sentences_sentence(to, its_sentence));
         }
         approval_words::SettingValue::Own(its_text) => {
             args.variant = flat::InApprovalwordsSettingValueVariant::Own;
@@ -14129,7 +14079,7 @@ pub(crate) fn in_approvalwords_changed_by_words<'a>(
             }))
         },
         others: match its_others {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
     };
@@ -14145,9 +14095,9 @@ pub(crate) fn in_approvalwords_author_words<'a>(
         wrote: its_wrote,
     } = from;
     let args = flat::InApprovalwordsAuthorWordsArgs {
-        line: Some(in_approvalwords_sentence(to, its_line)),
+        line: Some(in_sentences_sentence(to, its_line)),
         wrote: match its_wrote {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
     };
@@ -14165,9 +14115,9 @@ pub(crate) fn in_approvalwords_policy_words<'a>(
         programs: its_programs,
     } = from;
     let args = flat::InApprovalwordsPolicyWordsArgs {
-        title: Some(in_approvalwords_sentence(to, its_title)),
+        title: Some(in_sentences_sentence(to, its_title)),
         note: match its_note {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         entries: if its_entries.is_empty() {
@@ -14202,7 +14152,7 @@ pub(crate) fn in_approvalwords_entry_words<'a>(
     } = from;
     let args = flat::InApprovalwordsEntryWordsArgs {
         title: match its_title {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         before: match its_before {
@@ -14227,16 +14177,16 @@ pub(crate) fn in_approvalwords_start_words<'a>(
         programs: its_programs,
     } = from;
     let args = flat::InApprovalwordsStartWordsArgs {
-        title: Some(in_approvalwords_sentence(to, its_title)),
+        title: Some(in_sentences_sentence(to, its_title)),
         note: match its_note {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         programs: if its_programs.is_empty() {
             None
         } else {
             Some(vector(to, its_programs.iter(), |to, it| {
-                pair_of_list_named525_in_order_and_list_named525_in_order(to, (&it.0), (&it.1))
+                pair_of_list_named524_in_order_and_list_named524_in_order(to, (&it.0), (&it.1))
             }))
         },
     };
@@ -14253,7 +14203,7 @@ pub(crate) fn in_approvalwords_rollback_words<'a>(
         on_disk_now: its_on_disk_now,
     } = from;
     let args = flat::InApprovalwordsRollbackWordsArgs {
-        title: Some(in_approvalwords_sentence(to, its_title)),
+        title: Some(in_sentences_sentence(to, its_title)),
         approved_then: Some(in_approvalwords_setting_value(to, its_approved_then)),
         on_disk_now: Some(in_approvalwords_setting_value(to, its_on_disk_now)),
     };
@@ -14276,10 +14226,10 @@ pub(crate) fn in_approvalwords_install_words<'a>(
         capabilities: its_capabilities,
     } = from;
     let args = flat::InApprovalwordsInstallWordsArgs {
-        runs_on: Some(in_approvalwords_sentence(to, its_runs_on)),
-        version: Some(in_approvalwords_sentence(to, its_version)),
+        runs_on: Some(in_sentences_sentence(to, its_runs_on)),
+        version: Some(in_sentences_sentence(to, its_version)),
         allows: match its_allows {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         requests: if its_requests.is_empty() {
@@ -14290,15 +14240,15 @@ pub(crate) fn in_approvalwords_install_words<'a>(
             }))
         },
         says_itself: match its_says_itself {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         source: match its_source {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         trial: match its_trial {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         comparison: match its_comparison {
@@ -14306,7 +14256,7 @@ pub(crate) fn in_approvalwords_install_words<'a>(
             None => None,
         },
         capabilities: match its_capabilities {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
     };
@@ -14324,13 +14274,13 @@ pub(crate) fn in_approvalwords_install_request_words<'a>(
         lasts: its_lasts,
     } = from;
     let args = flat::InApprovalwordsInstallRequestWordsArgs {
-        subject: Some(in_approvalwords_sentence(to, its_subject)),
+        subject: Some(in_sentences_sentence(to, its_subject)),
         destination: Some(in_approvalwords_destination_words(to, its_destination)),
         methods: match its_methods {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
-        lasts: Some(in_approvalwords_sentence(to, its_lasts)),
+        lasts: Some(in_sentences_sentence(to, its_lasts)),
     };
     flat::InApprovalwordsInstallRequestWords::create(to, &args)
 }
@@ -14349,14 +14299,14 @@ pub(crate) fn in_approvalwords_vault_words<'a>(
             None
         } else {
             Some(vector(to, its_grants.iter(), |to, it| {
-                in_approvalwords_sentence(to, it)
+                in_sentences_sentence(to, it)
             }))
         },
         asked_name: match its_asked_name {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
-        lasts: Some(in_approvalwords_sentence(to, its_lasts)),
+        lasts: Some(in_sentences_sentence(to, its_lasts)),
     };
     flat::InApprovalwordsVaultWords::create(to, &args)
 }
@@ -32016,6 +31966,7 @@ pub(crate) fn in_features_hiring_at<'a>(
             form: its_form,
             creature: its_creature,
             models: its_models,
+            models_trouble: its_models_trouble,
             computer: its_computer,
             saved: its_saved,
         } => {
@@ -32034,6 +31985,10 @@ pub(crate) fn in_features_hiring_at<'a>(
             args.form_same = last_form.is_some_and(|last| std::sync::Arc::ptr_eq(its_form, last));
             args.creature = Some(face(to, its_creature));
             args.models = in_features_read_now(its_models);
+            args.models_trouble = match its_models_trouble {
+                Some(it) => Some(in_causes_trouble(to, (&**it))),
+                None => None,
+            };
             args.computer = Some(to.create_string(its_computer.as_str()));
             args.saved = {
                 let crossing = crate::shown::saved_form(its_saved);
@@ -32808,6 +32763,7 @@ pub(crate) fn in_features_setup_page<'a>(
         its: its_its,
         faces: its_faces,
         models: its_models,
+        models_trouble: its_models_trouble,
         refused: its_refused,
     } = from;
     let (last_its, last_faces, last_models, last_refused) = match last {
@@ -32874,6 +32830,10 @@ pub(crate) fn in_features_setup_page<'a>(
             }
         },
         models_same: last_models.is_some_and(|last| std::sync::Arc::ptr_eq(its_models, last)),
+        models_trouble: match its_models_trouble {
+            Some(it) => Some(in_causes_trouble(to, (&**it))),
+            None => None,
+        },
         refused: if last_refused.is_some_and(|last| std::sync::Arc::ptr_eq(its_refused, last)) {
             None
         } else {
@@ -50822,36 +50782,6 @@ fn pair_of_i64_and_i64<'a>(
     flat::PairOfI64AndI64::create(to, &args)
 }
 
-fn pair_of_in_approvalwords_sentence_and_in_approvalwords_sentence<'a>(
-    to: &mut To<'a>,
-    first: &approval_words::Sentence,
-    second: &approval_words::Sentence,
-) -> WIPOffset<flat::PairOfInApprovalwordsSentenceAndInApprovalwordsSentence<'a>> {
-    let args = flat::PairOfInApprovalwordsSentenceAndInApprovalwordsSentenceArgs {
-        first: Some(in_approvalwords_sentence(to, first)),
-        second: Some(in_approvalwords_sentence(to, second)),
-    };
-    flat::PairOfInApprovalwordsSentenceAndInApprovalwordsSentence::create(to, &args)
-}
-
-fn pair_of_in_approvalwords_sentence_and_list_named13_in_order<'a>(
-    to: &mut To<'a>,
-    first: &approval_words::Sentence,
-    second: &Vec<approval_words::Sentence>,
-) -> WIPOffset<flat::PairOfInApprovalwordsSentenceAndListNamed13InOrder<'a>> {
-    let args = flat::PairOfInApprovalwordsSentenceAndListNamed13InOrderArgs {
-        first: Some(in_approvalwords_sentence(to, first)),
-        second: if second.is_empty() {
-            None
-        } else {
-            Some(vector(to, second.iter(), |to, it| {
-                in_approvalwords_sentence(to, it)
-            }))
-        },
-    };
-    flat::PairOfInApprovalwordsSentenceAndListNamed13InOrder::create(to, &args)
-}
-
 fn pair_of_in_approvalwords_setting_value_and_in_approvalwords_setting_value<'a>(
     to: &mut To<'a>,
     first: &approval_words::SettingValue,
@@ -50900,6 +50830,36 @@ fn pair_of_in_notes_draft_id_and_in_notes_note_key<'a>(
     flat::PairOfInNotesDraftIdAndInNotesNoteKey::create(to, &args)
 }
 
+fn pair_of_in_sentences_sentence_and_in_sentences_sentence<'a>(
+    to: &mut To<'a>,
+    first: &sentences::Sentence,
+    second: &sentences::Sentence,
+) -> WIPOffset<flat::PairOfInSentencesSentenceAndInSentencesSentence<'a>> {
+    let args = flat::PairOfInSentencesSentenceAndInSentencesSentenceArgs {
+        first: Some(in_sentences_sentence(to, first)),
+        second: Some(in_sentences_sentence(to, second)),
+    };
+    flat::PairOfInSentencesSentenceAndInSentencesSentence::create(to, &args)
+}
+
+fn pair_of_in_sentences_sentence_and_list_named13_in_order<'a>(
+    to: &mut To<'a>,
+    first: &sentences::Sentence,
+    second: &Vec<sentences::Sentence>,
+) -> WIPOffset<flat::PairOfInSentencesSentenceAndListNamed13InOrder<'a>> {
+    let args = flat::PairOfInSentencesSentenceAndListNamed13InOrderArgs {
+        first: Some(in_sentences_sentence(to, first)),
+        second: if second.is_empty() {
+            None
+        } else {
+            Some(vector(to, second.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+    };
+    flat::PairOfInSentencesSentenceAndListNamed13InOrder::create(to, &args)
+}
+
 fn pair_of_in_setup_model_and_in_setup_model<'a>(
     to: &mut To<'a>,
     first: &phone_setup::Model,
@@ -50924,12 +50884,12 @@ fn pair_of_in_words_target_and_in_documents_opens<'a>(
     flat::PairOfInWordsTargetAndInDocumentsOpens::create(to, &args)
 }
 
-fn pair_of_list_named525_in_order_and_list_named525_in_order<'a>(
+fn pair_of_list_named524_in_order_and_list_named524_in_order<'a>(
     to: &mut To<'a>,
     first: &Vec<approval_words::SettingValue>,
     second: &Vec<approval_words::SettingValue>,
-) -> WIPOffset<flat::PairOfListNamed525InOrderAndListNamed525InOrder<'a>> {
-    let args = flat::PairOfListNamed525InOrderAndListNamed525InOrderArgs {
+) -> WIPOffset<flat::PairOfListNamed524InOrderAndListNamed524InOrder<'a>> {
+    let args = flat::PairOfListNamed524InOrderAndListNamed524InOrderArgs {
         first: if first.is_empty() {
             None
         } else {
@@ -50945,7 +50905,7 @@ fn pair_of_list_named525_in_order_and_list_named525_in_order<'a>(
             }))
         },
     };
-    flat::PairOfListNamed525InOrderAndListNamed525InOrder::create(to, &args)
+    flat::PairOfListNamed524InOrderAndListNamed524InOrder::create(to, &args)
 }
 
 fn pair_of_maybe_text_plain_and_text<'a>(
