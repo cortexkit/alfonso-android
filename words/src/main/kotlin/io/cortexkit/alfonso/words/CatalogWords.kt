@@ -106,15 +106,18 @@ object CatalogWords {
         is Used.By -> countLine(used, nameOf(soleFonso))
     }
 
+    internal fun usedByFonsos(fonsos: Long, isAll: Boolean): Sentence =
+        count(if (isAll) R.plurals.cat_used_by_fonsos else R.plurals.cat_used_at_least_fonsos, fonsos)
+
     private fun countLine(used: Used.By, soleFonso: Filling?): Sentence? {
         val (fonsos, projects, computers, isAll) = used
-        val counts = buildList<Filling> {
-            if (fonsos > 0) add(soleFonso ?: Filling.Words(count(R.plurals.cat_used_fonsos, fonsos)))
-            if (projects > 0) add(Filling.Words(count(R.plurals.cat_used_projects, projects)))
+        if (fonsos > 0 && projects > 0) return when {
+            soleFonso != null -> count(if (isAll) R.plurals.cat_used_by_name_and_projects else R.plurals.cat_used_at_least_name_and_projects, projects, soleFonso)
+            fonsos == 1L -> count(if (isAll) R.plurals.cat_used_by_one_fonso_and_projects else R.plurals.cat_used_at_least_one_fonso_and_projects, projects)
+            else -> count(if (isAll) R.plurals.cat_used_by_fonsos_and_projects else R.plurals.cat_used_at_least_fonsos_and_projects, projects, number(fonsos))
         }
-        listed(counts)?.let { joined ->
-            return say(if (isAll) R.string.cat_used_by else R.string.cat_used_at_least, joined)
-        }
+        if (fonsos > 0) return soleFonso?.let { say(if (isAll) R.string.cat_used_by else R.string.cat_used_at_least, it) } ?: usedByFonsos(fonsos, isAll)
+        if (projects > 0) return count(if (isAll) R.plurals.cat_used_by_projects else R.plurals.cat_used_at_least_projects, projects)
         val personal = computers.map { personalUse(it) }.reduceOrNull { all, next -> all.then(next) }
         if (personal != null) return personal
         return if (isAll) say(R.string.cat_not_in_use) else say(R.string.cat_use_unknown)
@@ -261,7 +264,7 @@ object CatalogWords {
         )
         State.NeedsApproval -> say(R.string.cat_state_needs_approval)
         is State.NotReady -> {
-            val names = state.waitsFor.map { Filling.Words(serviceInside(it.id)) }
+            val names = state.waitsFor.map { serviceCalled(it.id) }
             val joined = listed(names)
             if (joined == null) say(R.string.cat_state_not_ready)
             else say(R.string.cat_not_ready_waiting, joined)
@@ -286,29 +289,23 @@ object CatalogWords {
     fun blocker(blocker: Blocker?): Sentence? = blocker?.let { trouble(it.what, it.module) }
 
     fun trouble(trouble: Trouble, module: Module? = null): Sentence = when (trouble) {
-        Trouble.ServiceSilent -> say(R.string.cat_trouble_silent, Filling.Words(serviceInsideOrA(module)))
-        Trouble.ServiceRefused -> say(R.string.cat_trouble_refused, Filling.Words(serviceInsideOrA(module)))
-        Trouble.ServiceUnclear -> say(R.string.cat_trouble_unclear, Filling.Words(serviceInsideOrA(module)))
+        Trouble.ServiceSilent -> module?.let { say(R.string.cat_trouble_silent, part(it.id)) } ?: say(R.string.cat_trouble_silent_unknown)
+        Trouble.ServiceRefused -> module?.let { say(R.string.cat_trouble_refused, part(it.id)) } ?: say(R.string.cat_trouble_refused_unknown)
+        Trouble.ServiceUnclear -> module?.let { say(R.string.cat_trouble_unclear, part(it.id)) } ?: say(R.string.cat_trouble_unclear_unknown)
         Trouble.RegistrySilent -> say(R.string.cat_trouble_registry)
         Trouble.PublisherNotApproved -> say(R.string.cat_trouble_publisher)
         Trouble.ChosenAnew -> say(R.string.cat_trouble_chosen)
         is Trouble.Other -> say(R.string.cat_trouble_other)
     }
 
-    /** A service of CortexKit by its id. The five that take packages have names; any other is "another service". */
-    fun service(id: String): Sentence = when (id) {
-        "basal", "automations" -> say(R.string.part_of_basal)
-        "prefrontal" -> say(R.string.part_of_prefrontal)
-        "plexus" -> say(R.string.part_of_plexus)
-        "cerebellum" -> say(R.string.part_of_cerebellum)
-        "magic-context" -> say(R.string.part_of_magic_context)
-        else -> say(R.string.part_of_other)
+    /** A service of CortexKit by its id. The five that take packages have names; any other is "Unnamed service". */
+    fun service(id: String): Sentence = say(R.string.name_alone, serviceCalled(id))
+
+    private fun serviceCalled(id: String): Filling = when (id) {
+        "automations" -> part("basal")
+        "basal", "prefrontal", "plexus", "cerebellum", "magic-context" -> part(id)
+        else -> calledService(null)
     }
-
-    private fun serviceInside(id: String): Sentence = service(id)
-
-    private fun serviceInsideOrA(module: Module?): Sentence =
-        if (module == null) say(R.string.cat_a_service) else partName(module.id)
 
     fun newerLine(newer: Newer): Sentence? = when (newer) {
         is Newer.Available -> say(R.string.cat_update_version, nameOf(newer.version) ?: Filling.Name("…"))

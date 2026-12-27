@@ -1,0 +1,277 @@
+#!/usr/bin/env python3
+"""The app's own sentences on their way to a translator, and their translations on the way back.
+
+scripts/app-texts.py export <folder>              writes <folder>/en/<area>.json: each sentence with its note
+scripts/app-texts.py import <folder> <language>   makes words/src/main/res/values-<language>/strings.xml of <folder>/<language>/*.json
+scripts/app-texts.py changed <commit>             says as JSON whose English was another one in that commit
+
+A translator gets a sentence with names between braces for what the app puts in, "Waiting for {computer}", and without Android's own signs.
+How the English, its notes and its areas are written stands at the top of words/src/main/res/values/strings.xml.
+"""
+import json
+import re
+import subprocess
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+RESOURCES = Path("words/src/main/res")
+ENGLISH = RESOURCES / "values/strings.xml"
+PLACE_TAG = "{urn:oasis:names:tc:xliff:document:1.2}g"
+PLACE = re.compile(r"%(\d+)\$([sd])")
+NAME = re.compile(r"\{([a-z_]+)\}")
+AREA = re.compile(r"\[([a-z][a-z-]*)\] (.+)", re.S)
+OURS_ALONE = "Not for translators:"
+# This sentence isn't one: it says of which language a file is, and the app asks for it.
+LANGUAGE = "app_language"
+# The forms that a count can need, for each language that the apps have.
+FORMS = {"tr": ("one", "other"), "de": ("one", "other"), "es": ("one", "many", "other"), "fr": ("one", "many", "other"), "zh-Hans": ("other",)}
+ESCAPES = {"n": "\n", "t": "\t", "'": "'", '"': '"', "\\": "\\", "@": "@", "?": "?"}
+
+
+class Text:
+    """One form of a sentence: as a translator reads it, and which of Android's places belongs to each name."""
+
+    def __init__(self, element, key):
+        self.android = "".join(element.itertext())
+        self.places = []
+        parts = [unescaped(element.text or "", key)]
+        for child in element:
+            place = PLACE.fullmatch("".join(child.itertext()))
+            if child.tag != PLACE_TAG or not place or not child.get("id"):
+                raise SystemExit(f"{key}: only a place with a name can stand inside a sentence")
+            self.places.append((child.get("id"), place[0]))
+            parts += ["{" + child.get("id") + "}", unescaped(child.tail or "", key)]
+        self.text = "".join(parts)
+        if PLACE.search(self.text):
+            raise SystemExit(f"{key}: a place has no name")
+
+
+class Sentence:
+    def __init__(self, key, element, area, notes):
+        self.key, self.area, self.note = key, area, " ".join(notes)
+        self.is_translated = element.get("translatable") != "false"
+        if element.tag == "string":
+            self.forms = {None: Text(element, key)}
+        else:
+            self.forms = {item.get("quantity"): Text(item, key) for item in element if item.tag == "item"}
+
+    @property
+    def english(self):
+        return self.forms[None].text if None in self.forms else {form: text.text for form, text in self.forms.items()}
+
+    @property
+    def android(self):
+        return self.forms[None].android if None in self.forms else {form: text.android for form, text in self.forms.items()}
+
+
+def unescaped(text, key):
+    if "{" in text or "}" in text:
+        raise SystemExit(f"{key}: braces are only for the names of places")
+
+    def sign(match):
+        if match[1]:
+            return chr(int(match[1], 16))
+        if match[2] not in ESCAPES:
+            raise SystemExit(f"{key}: \\{match[2]} isn't known here")
+        return ESCAPES[match[2]]
+
+    return re.sub(r"\\(?:u([0-9A-Fa-f]{4})|(.))", sign, text, flags=re.S)
+
+
+def escaped(text):
+    text = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    text = re.sub(r"""[\\'"]""", lambda sign: "\\" + sign[0], text).replace("\n", "\\n").replace("\t", "\\t")
+    if text[:1] in ("@", "?"):
+        text = "\\" + text
+    # Android makes one space of several and takes those at an end away.
+    return re.sub(r"^ | $|(?<= ) ", r"\\u0020", text)
+
+
+def parsed(xml):
+    """All sentences in the order of the file. A file from an old commit names no areas, and its sentences have None there."""
+    root = ET.fromstring(xml, ET.XMLParser(target=ET.TreeBuilder(insert_comments=True)))
+    sentences, area, about, own = {}, None, "", []
+    for element in root:
+        if element.tag is ET.Comment:
+            comment = " ".join(element.text.split())
+            if start := AREA.fullmatch(comment):
+                area, about = start[1], start[2]
+            elif not comment.startswith(OURS_ALONE):
+                own.append(comment)
+            continue
+        key = element.get("name")
+        if key in sentences:
+            raise SystemExit(f"{key} is there twice")
+        if key != LANGUAGE:
+            sentences[key] = Sentence(key, element, area, [about, *own] if about else own)
+        own = []
+    return sentences
+
+
+def ours():
+    return parsed((ROOT / ENGLISH).read_text())
+
+
+def dump(value):
+    return json.dumps(value, ensure_ascii=False, indent=1) + "\n"
+
+
+def export(folder):
+    areas = {}
+    for sentence in ours().values():
+        if not sentence.is_translated:
+            continue
+        if not sentence.area:
+            raise SystemExit(f"{sentence.key} is in no area")
+        areas.setdefault(sentence.area, {})[sentence.key] = {"en": sentence.english, **({"note": sentence.note} if sentence.note else {})}
+    place = Path(folder) / "en"
+    place.mkdir(parents=True, exist_ok=True)
+    for area, sentences in sorted(areas.items()):
+        (place / f"{area}.json").write_text(dump(sentences))
+        print(f"{len(sentences):5} {area}")
+    print(f"{sum(map(len, areas.values()))} sentences in {len(areas)} areas")
+
+
+def in_android(text, english):
+    """The translation with Android's places. A sentence can say one thing twice, so the second {computer} gets the second place."""
+    places = {}
+    for name, place in english.places:
+        places.setdefault(name, []).append(place)
+    used = {name: 0 for name in places}
+
+    def place(match):
+        name = match[1]
+        if name not in places:
+            raise ValueError(f"it has a place {{{name}}} that the English hasn't")
+        at = min(used[name], len(places[name]) - 1)
+        used[name] += 1
+        return places[name][at]
+
+    if PLACE.search(text):
+        raise ValueError("it has one of Android's places in place of a name")
+    pieces = NAME.split(text)
+    if any("{" in piece or "}" in piece for piece in pieces[::2]):
+        raise ValueError("it has a brace that belongs to no place")
+    # The signs of the text are escaped first. Those of a place mean something to Android.
+    done = NAME.sub(place, escaped(text))
+    return done, [name for name, times in used.items() if not times]
+
+
+def translated(sentence, entry, language):
+    """The finished forms. Raises a ValueError with the reason if this translation can't be taken."""
+    if entry.get("en") != sentence.english:
+        raise ValueError("its English has changed")
+    text = entry.get("is")
+    if not text:
+        raise ValueError("it has no translation yet")
+    if None in sentence.forms:
+        if not isinstance(text, str):
+            raise ValueError("it has forms for a count, and the English has none")
+        done, missing = in_android(text, sentence.forms[None])
+        if missing:
+            raise ValueError(f"{{{missing[0]}}} is missing")
+        return {None: done}
+    if not isinstance(text, dict):
+        raise ValueError("it needs a form for each count")
+    if missing := [form for form in FORMS[language] if not text.get(form)]:
+        raise ValueError(f"the form \"{missing[0]}\" is missing")
+    if more := [form for form in text if form not in FORMS[language]]:
+        raise ValueError(f"{language} has no form \"{more[0]}\"")
+    forms = {}
+    for form in FORMS[language]:
+        done, missing = in_android(text[form], sentence.forms.get(form, sentence.forms["other"]))
+        # "One file" needs no number. Everything else has to be said in each form.
+        count = next((name for name, place in sentence.forms["other"].places if PLACE.fullmatch(place)[1] == "1"), None)
+        if missing := [name for name in missing if form != "one" or name != count]:
+            raise ValueError(f"{{{missing[0]}}} is missing in \"{form}\"")
+        forms[form] = done
+    return forms
+
+
+def folder_of(language):
+    """Android writes a language with a script or a region in a form of its own."""
+    return RESOURCES / ("values-" + (f"b+{language.replace('-', '+')}" if "-" in language else language))
+
+
+def written(language, taken):
+    lines = [
+        '<?xml version="1.0" encoding="utf-8"?>',
+        "<!-- Written by scripts/app-texts.py import. A change belongs into the translation that it was made of. -->",
+        "<resources>",
+        f'    <string name="{LANGUAGE}">{language}</string>',
+    ]
+    for key, forms in taken.items():
+        if None in forms:
+            lines.append(f'    <string name="{key}">{forms[None]}</string>')
+        else:
+            items = [f'        <item quantity="{form}">{text}</item>' for form, text in forms.items()]
+            lines += [f'    <plurals name="{key}">', *items, "    </plurals>"]
+    return "\n".join([*lines, "</resources>", ""])
+
+
+def bring_in(folder, language):
+    if language not in FORMS:
+        raise SystemExit(f"the forms of {language} aren't known: add them to FORMS in scripts/app-texts.py")
+    files = sorted((Path(folder) / language).glob("*.json"))
+    if not files:
+        raise SystemExit(f"there are no translations in {Path(folder) / language}")
+    # The iPhone's areas have sentences that both apps share. A translation in one of Android's areas goes before one in those.
+    entries, elsewhere = {}, set()
+    sentences = ours()
+    for file in sorted(files, key=lambda file: file.name.startswith("iphone-")):
+        for key, entry in json.loads(file.read_text()).items():
+            if key not in sentences and file.name.startswith("iphone-"):
+                elsewhere.add(key)
+            else:
+                entries.setdefault(key, []).append((file.name, entry))
+    taken, left = {}, {}
+    for key, sentence in sentences.items():
+        if not sentence.is_translated:
+            continue
+        reasons = []
+        for name, entry in entries.get(key, []):
+            try:
+                taken[key] = translated(sentence, entry, language)
+                break
+            except ValueError as reason:
+                reasons.append(f"{name}: {reason}")
+        else:
+            left[key] = "; ".join(reasons) or "nobody has translated it"
+    for key in entries:
+        if key not in sentences:
+            left[key] = "the app has no such sentence"
+        elif not sentences[key].is_translated:
+            left[key] = "it isn't translated"
+    target = ROOT / folder_of(language) / "strings.xml"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(written(language, taken))
+    for key, reason in left.items():
+        print(f"left out: {key}: {reason}")
+    print(f"{len(taken)} sentences in {folder_of(language) / 'strings.xml'}, {len(left)} left out, {len(elsewhere)} are the iPhone's alone")
+
+
+def changed(commit):
+    """As Android has them, because an older file has no names for its places. null where a side has no such sentence."""
+    old = subprocess.run(["git", "show", f"{commit}:{ENGLISH.as_posix()}"], cwd=ROOT, check=True, stdout=subprocess.PIPE, text=True).stdout
+    was, now = ({key: sentence.android for key, sentence in side.items()} for side in (older(old), ours()))
+    print(dump({key: {"was": was.get(key), "now": now.get(key)} for key in [*was, *(key for key in now if key not in was)] if was.get(key) != now.get(key)}), end="")
+
+
+def older(xml):
+    """A file from before the places had names is read like one of today."""
+    if "urn:oasis:names:tc:xliff:document:1.2" not in xml:
+        xml = PLACE.sub(lambda place: f'<g xmlns="{PLACE_TAG[1:-2]}" id="place">{place[0]}</g>', re.sub(r"<!--.*?-->", "", xml, flags=re.S))
+    return parsed(xml)
+
+
+def main(words):
+    known = {"export": (export, 1), "import": (bring_in, 2), "changed": (changed, 1)}
+    if not words or words[0] not in known or len(words) - 1 != known[words[0]][1]:
+        raise SystemExit(__doc__)
+    known[words[0]][0](*words[1:])
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

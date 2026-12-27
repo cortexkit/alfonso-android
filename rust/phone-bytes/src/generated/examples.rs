@@ -13142,6 +13142,7 @@ pub(crate) fn make_in_hiring_change(random: &mut Random) -> phone_hiring::Change
         kind: make_in_hiring_part_kind(random),
         title: random.text(),
         on: random.yes(),
+        delivery: random.maybe(|random| make_in_hiring_delivery(random)),
     }
 }
 
@@ -13150,6 +13151,7 @@ pub(crate) fn text_in_hiring_change(out: &mut String, from: &phone_hiring::Chang
         kind: its_kind,
         title: its_title,
         on: its_on,
+        delivery: its_delivery,
     } = from;
     out.push_str("Change(");
     out.push_str("kind=");
@@ -13158,7 +13160,36 @@ pub(crate) fn text_in_hiring_change(out: &mut String, from: &phone_hiring::Chang
     out.push_str(its_title);
     out.push_str(", on=");
     let _ = write!(out, "{}", its_on);
+    out.push_str(", delivery=");
+    match its_delivery {
+        Some(it) => {
+            text_in_hiring_delivery(out, it);
+        }
+        _ => out.push_str("null"),
+    }
     out.push(')');
+}
+
+pub(crate) fn make_in_hiring_delivery(random: &mut Random) -> phone_hiring::Delivery {
+    match random.variant("phone_hiring::Delivery", 3) {
+        0 => phone_hiring::Delivery::Direct,
+        1 => phone_hiring::Delivery::Pinned,
+        _ => phone_hiring::Delivery::Search,
+    }
+}
+
+pub(crate) fn text_in_hiring_delivery(out: &mut String, from: &phone_hiring::Delivery) {
+    match from {
+        phone_hiring::Delivery::Direct => {
+            out.push_str("Direct");
+        }
+        phone_hiring::Delivery::Pinned => {
+            out.push_str("Pinned");
+        }
+        phone_hiring::Delivery::Search => {
+            out.push_str("Search");
+        }
+    }
 }
 
 pub(crate) fn make_in_hiring_cannot_hire(random: &mut Random) -> phone_hiring::CannotHire {
@@ -30760,6 +30791,7 @@ pub(crate) fn make_in_chat_facts(random: &mut Random) -> phone_chat::Facts {
         whose: make_in_chat_whose(random),
         level: make_in_chat_level(random),
         shows: make_in_chat_shows(random),
+        trouble: random.maybe(|random| make_in_causes_trouble(random)),
         not_answering: random.yes(),
         taking_in: random.yes(),
         host_unknown: random.yes(),
@@ -30780,6 +30812,7 @@ pub(crate) fn text_in_chat_facts(out: &mut String, from: &phone_chat::Facts) {
         whose: its_whose,
         level: its_level,
         shows: its_shows,
+        trouble: its_trouble,
         not_answering: its_not_answering,
         taking_in: its_taking_in,
         host_unknown: its_host_unknown,
@@ -30800,6 +30833,13 @@ pub(crate) fn text_in_chat_facts(out: &mut String, from: &phone_chat::Facts) {
     text_in_chat_level(out, its_level);
     out.push_str(", shows=");
     text_in_chat_shows(out, its_shows);
+    out.push_str(", trouble=");
+    match its_trouble {
+        Some(it) => {
+            text_in_causes_trouble(out, it);
+        }
+        _ => out.push_str("null"),
+    }
     out.push_str(", notAnswering=");
     let _ = write!(out, "{}", its_not_answering);
     out.push_str(", takingIn=");
@@ -30988,6 +31028,225 @@ pub(crate) fn text_in_chat_why(out: &mut String, from: &phone_chat::Why) {
         }
         phone_chat::Why::Failed => {
             out.push_str("Failed");
+        }
+    }
+}
+
+pub(crate) fn make_in_causes_trouble(random: &mut Random) -> phone_causes::Trouble {
+    phone_causes::Trouble {
+        says: make_in_approvalwords_sentence(random),
+        short: random.maybe(|random| make_in_approvalwords_sentence(random)),
+        help: random.maybe(|random| make_in_approvalwords_sentence(random)),
+        doubt: random.maybe(|random| make_in_approvalwords_sentence(random)),
+        reason: random.maybe(|random| make_in_approvalwords_sentence(random)),
+        command: random.maybe(|random| make_in_causes_command(random)),
+        link: random.maybe(|random| random.text()),
+        quotes: random.some(|random| make_in_causes_quoted(random)),
+        step: random.maybe(|random| make_in_causes_leads(random)),
+        can_try_again: random.yes(),
+        code: random.maybe(|random| random.text()),
+        details: random.maybe(|random| random.text()),
+    }
+}
+
+pub(crate) fn text_in_causes_trouble(out: &mut String, from: &phone_causes::Trouble) {
+    let phone_causes::Trouble {
+        says: its_says,
+        short: its_short,
+        help: its_help,
+        doubt: its_doubt,
+        reason: its_reason,
+        command: its_command,
+        link: its_link,
+        quotes: its_quotes,
+        step: its_step,
+        can_try_again: its_can_try_again,
+        code: its_code,
+        details: its_details,
+    } = from;
+    out.push_str("Trouble(");
+    out.push_str("says=");
+    text_in_approvalwords_sentence(out, its_says);
+    out.push_str(", short=");
+    match its_short {
+        Some(it) => {
+            text_in_approvalwords_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", help=");
+    match its_help {
+        Some(it) => {
+            text_in_approvalwords_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", doubt=");
+    match its_doubt {
+        Some(it) => {
+            text_in_approvalwords_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", reason=");
+    match its_reason {
+        Some(it) => {
+            text_in_approvalwords_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", command=");
+    match its_command {
+        Some(it) => {
+            text_in_causes_command(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", link=");
+    match its_link {
+        Some(it) => {
+            out.push_str(it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", quotes=");
+    crate::examples::list(out, its_quotes.iter(), |out, it| {
+        text_in_causes_quoted(out, it);
+    });
+    out.push_str(", step=");
+    match its_step {
+        Some(it) => {
+            text_in_causes_leads(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", canTryAgain=");
+    let _ = write!(out, "{}", its_can_try_again);
+    out.push_str(", code=");
+    match its_code {
+        Some(it) => {
+            out.push_str(it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", details=");
+    match its_details {
+        Some(it) => {
+            out.push_str(it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_causes_command(random: &mut Random) -> phone_causes::Command {
+    phone_causes::Command {
+        title: make_in_approvalwords_sentence(random),
+        text: random.text(),
+    }
+}
+
+pub(crate) fn text_in_causes_command(out: &mut String, from: &phone_causes::Command) {
+    let phone_causes::Command {
+        title: its_title,
+        text: its_text,
+    } = from;
+    out.push_str("Command(");
+    out.push_str("title=");
+    text_in_approvalwords_sentence(out, its_title);
+    out.push_str(", text=");
+    out.push_str(its_text);
+    out.push(')');
+}
+
+pub(crate) fn make_in_causes_quoted(random: &mut Random) -> phone_causes::Quoted {
+    phone_causes::Quoted {
+        text: random.text(),
+        from: random.maybe(|random| random.text()),
+    }
+}
+
+pub(crate) fn text_in_causes_quoted(out: &mut String, from: &phone_causes::Quoted) {
+    let phone_causes::Quoted {
+        text: its_text,
+        from: its_from,
+    } = from;
+    out.push_str("Quoted(");
+    out.push_str("text=");
+    out.push_str(its_text);
+    out.push_str(", from=");
+    match its_from {
+        Some(it) => {
+            out.push_str(it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_causes_leads(random: &mut Random) -> phone_causes::Leads {
+    match random.variant("phone_causes::Leads", 7) {
+        0 => phone_causes::Leads::SignIns {
+            provider: random.maybe(|random| random.text()),
+        },
+        1 => phone_causes::Leads::UnlockVault,
+        2 => phone_causes::Leads::Permissions,
+        3 => phone_causes::Leads::Automations,
+        4 => phone_causes::Leads::Provider {
+            page: random.text(),
+        },
+        5 => phone_causes::Leads::InstallProgram {
+            program: random.text(),
+        },
+        _ => phone_causes::Leads::ChooseModel {
+            fonso: random.text(),
+        },
+    }
+}
+
+pub(crate) fn text_in_causes_leads(out: &mut String, from: &phone_causes::Leads) {
+    match from {
+        phone_causes::Leads::SignIns {
+            provider: its_provider,
+        } => {
+            out.push_str("SignIns(");
+            out.push_str("provider=");
+            match its_provider {
+                Some(it) => {
+                    out.push_str(it);
+                }
+                _ => out.push_str("null"),
+            }
+            out.push(')');
+        }
+        phone_causes::Leads::UnlockVault => {
+            out.push_str("UnlockVault");
+        }
+        phone_causes::Leads::Permissions => {
+            out.push_str("Permissions");
+        }
+        phone_causes::Leads::Automations => {
+            out.push_str("Automations");
+        }
+        phone_causes::Leads::Provider { page: its_page } => {
+            out.push_str("Provider(");
+            out.push_str("page=");
+            out.push_str(its_page);
+            out.push(')');
+        }
+        phone_causes::Leads::InstallProgram {
+            program: its_program,
+        } => {
+            out.push_str("InstallProgram(");
+            out.push_str("program=");
+            out.push_str(its_program);
+            out.push(')');
+        }
+        phone_causes::Leads::ChooseModel { fonso: its_fonso } => {
+            out.push_str("ChooseModel(");
+            out.push_str("fonso=");
+            out.push_str(its_fonso);
+            out.push(')');
         }
     }
 }
@@ -63802,6 +64061,7 @@ pub(crate) fn text_in_quotas_together(out: &mut String, from: &phone_quotas::Tog
 
 pub(crate) fn make_in_quotas_account_row(random: &mut Random) -> phone_quotas::AccountRow {
     phone_quotas::AccountRow {
+        trouble: random.maybe(|random| make_in_causes_trouble(random)),
         key: make_in_quotas_account_key(random),
         name: random.maybe(|random| random.text()),
         person: random.maybe(|random| make_in_quotas_person(random)),
@@ -63817,6 +64077,7 @@ pub(crate) fn make_in_quotas_account_row(random: &mut Random) -> phone_quotas::A
 
 pub(crate) fn text_in_quotas_account_row(out: &mut String, from: &phone_quotas::AccountRow) {
     let phone_quotas::AccountRow {
+        trouble: its_trouble,
         key: its_key,
         name: its_name,
         person: its_person,
@@ -63829,7 +64090,14 @@ pub(crate) fn text_in_quotas_account_row(out: &mut String, from: &phone_quotas::
         credit: its_credit,
     } = from;
     out.push_str("AccountRow(");
-    out.push_str("key=");
+    out.push_str("trouble=");
+    match its_trouble {
+        Some(it) => {
+            text_in_causes_trouble(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", key=");
     text_in_quotas_account_key(out, its_key);
     out.push_str(", name=");
     match its_name {
@@ -64508,6 +64776,7 @@ pub(crate) fn text_in_quotas_saved_resets(out: &mut String, from: &phone_quotas:
 
 pub(crate) fn make_in_quotas_reset_row(random: &mut Random) -> phone_quotas::ResetRow {
     phone_quotas::ResetRow {
+        trouble: random.maybe(|random| make_in_causes_trouble(random)),
         kind: random.maybe(|random| make_in_quotas_reset_kind(random)),
         available: (random.count() as u32),
         expires_at: random.maybe(|random| random.number()),
@@ -64518,6 +64787,7 @@ pub(crate) fn make_in_quotas_reset_row(random: &mut Random) -> phone_quotas::Res
 
 pub(crate) fn text_in_quotas_reset_row(out: &mut String, from: &phone_quotas::ResetRow) {
     let phone_quotas::ResetRow {
+        trouble: its_trouble,
         kind: its_kind,
         available: its_available,
         expires_at: its_expires_at,
@@ -64525,7 +64795,14 @@ pub(crate) fn text_in_quotas_reset_row(out: &mut String, from: &phone_quotas::Re
         outcome: its_outcome,
     } = from;
     out.push_str("ResetRow(");
-    out.push_str("kind=");
+    out.push_str("trouble=");
+    match its_trouble {
+        Some(it) => {
+            text_in_causes_trouble(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", kind=");
     match its_kind {
         Some(it) => {
             text_in_quotas_reset_kind(out, it);

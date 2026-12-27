@@ -210,7 +210,13 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
             Broken.OtherComputer -> add(say(R.string.secret_restored_elsewhere))
             is Broken.Because -> add(say(R.string.secret_cant_use, at.calledComputer()))
         }
-        listed(card.waiting.map(::called))?.let { add(say(R.string.secret_not_on_yet, it)) }
+        val behind: List<Filling> = card.waiting.filterIsInstance<WaitingOn.Computer>().map { called(it.at) }
+        when {
+            WaitingOn.NotPaired !in card.waiting -> listed(behind)?.let { add(say(R.string.secret_not_on_yet, it)) }
+            behind.isEmpty() -> add(say(R.string.secret_not_on_yet_unpaired))
+            // The computer without a name closes the list, so the others stand before it with commas.
+            else -> add(say(R.string.secret_not_on_yet_and_unpaired, behind.reduce { all, next -> words(R.string.list_comma, all, next) }))
+        }
     }
 
     /**
@@ -395,7 +401,11 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
     fun afterwards(question: RevokeQuestion): List<Sentence> {
         val on = question.computer?.let(::called)
         val holder = when (val holder = question.holder) {
-            is Holder.Fonso, is Holder.Worker, Holder.Other -> say(R.string.perm_ask_must_ask, Filling.Words(holder(holder)))
+            is Holder.Fonso -> holder.id?.let { id ->
+                say(if (holder.workers) R.string.perm_ask_must_ask_with_workers else R.string.perm_ask_must_ask, calledFonso(fonso(id)))
+            } ?: say(if (holder.workers) R.string.perm_ask_must_ask_with_workers_unknown else R.string.perm_ask_must_ask_unknown)
+            is Holder.Worker -> holder.of?.let(fonso)?.let(::nameOf)?.let { say(R.string.perm_ask_must_ask_worker, it) } ?: say(R.string.perm_ask_must_ask_worker_unknown)
+            Holder.Other -> say(R.string.perm_ask_must_ask_something)
             is Holder.Automation -> null
         }
         return listOfNotNull(
@@ -685,8 +695,4 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
 
     private fun named(at: At?): PairedName? = at?.let { computer(it.key) ?: PairedName(it.name, null) }
     private fun called(at: At): Filling = named(at).calledComputer()
-    private fun called(waiting: WaitingOn): Filling = when (waiting) {
-        is WaitingOn.Computer -> called(waiting.at)
-        WaitingOn.NotPaired -> words(R.string.secret_unpaired)
-    }
 }

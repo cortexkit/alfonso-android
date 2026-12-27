@@ -48,6 +48,7 @@ struct Server {
     is_paired: bool,
     is_here: bool,
     offers: Offers,
+    has_new_causes: bool,
     /// The accounts that are signed in there.
     seen: BTreeMap<usize, Seen>,
     /// It doesn't know the people of the workspace.
@@ -269,6 +270,7 @@ impl World {
             is_paired: true,
             is_here: true,
             offers: ALL,
+            has_new_causes: false,
             seen: BTreeMap::new(),
             is_merged: self.random.once_in(3),
             is_locked: self.random.once_in(6),
@@ -347,6 +349,12 @@ impl World {
         }
     }
 
+    pub fn updates(&mut self, place: usize) {
+        self.goes_away(place);
+        self.servers[place].has_new_causes = true;
+        self.comes_back(place);
+    }
+
     fn tell_computers(&mut self) {
         let servers = (1..).zip(&self.servers);
         let paired = servers.filter(|(_, server)| server.is_paired);
@@ -354,6 +362,7 @@ impl World {
             key: key_of(ComputerId(number)),
             number: ComputerId(number),
             is_here: server.is_here,
+            clock_ahead: Some(REAL),
             offers: Some(server.offers),
         });
         let computers = computers.collect();
@@ -1047,7 +1056,19 @@ impl World {
                 }
                 person = None;
             }
-            accounts.push(seen.json(provider, id, person));
+            let mut row = seen.json(provider, id, person);
+            if seen.is_stale {
+                row["causes"] = if server.has_new_causes {
+                    json!([{"code":"new_provider_limit","group":"new_group"}])
+                } else if (*account + place).is_multiple_of(3) {
+                    json!([{"code":"provider_has_a_fault","group":"provider","values":{"provider":{"id":provider}}}])
+                } else if (*account + place).is_multiple_of(2) {
+                    json!([false])
+                } else {
+                    json!([{"code":"future_code","group":"provider"}])
+                };
+            }
+            accounts.push(row);
         }
         // What isn't shown, and what has no number.
         accounts.push(json!({"provider": "jetbrains", "errorClass": "no_quota_reported"}));
@@ -1545,9 +1566,18 @@ fn hold_end(end: &End, answer: Option<&Answer>) -> HoldEnd {
     match (end, answer) {
         (End::NotSent | End::TakenBack, _) => HoldEnd::NotSent,
         (_, Some(Answer::Body(body))) => HoldEnd::Answer(body.clone()),
-        (_, Some(Answer::Refused { code, detail, .. })) => HoldEnd::Refused {
+        (
+            _,
+            Some(Answer::Refused {
+                code,
+                detail,
+                message,
+                ..
+            }),
+        ) => HoldEnd::Refused {
             code: code.clone(),
             detail: detail.clone(),
+            message: message.clone(),
         },
         (End::Refused(refused), None) => HoldEnd::NotStored {
             is_full: refused.why == Why::StorageFull,

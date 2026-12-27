@@ -18,6 +18,7 @@ use serde_json::value::RawValue;
 
 use super::ends::{age, end_for_an_approval, signed};
 use super::facts::Number;
+use super::spending::NamesOf;
 use super::taps::{Owner, PageTap};
 use super::{Do, Doing, SeenApprovals, SeenComputer, SignFor};
 use crate::calls::Call;
@@ -35,6 +36,7 @@ pub(super) struct Approvals {
     /// here can be shown as answered on another device.
     own_device: Option<String>,
     open: Option<OpenCard>,
+    pub(super) spending_names: super::spending::NamedSpending,
     app_proofs: std::collections::BTreeMap<ComputerKey, phone_approval::AppProof>,
     /// Android checks the person for this.
     check: Option<CheckId>,
@@ -84,6 +86,7 @@ impl Approvals {
             machine: Approval::new(of_approval(now)),
             own_device: None,
             open: None,
+            spending_names: Default::default(),
             app_proofs: std::collections::BTreeMap::new(),
             check: None,
             answers: Vec::new(),
@@ -221,6 +224,89 @@ pub(super) fn mark_in(id: u64) -> u32 {
 }
 
 impl Doing {
+    /// Once for this card, and only for the lists its unnamed spending subjects need.
+    pub fn asks_for_spending_names(&mut self, facts: &phone_feature::Facts) -> bool {
+        let Some(open) = &self.approvals.open else {
+            return false;
+        };
+        let Some(spends) = self
+            .approvals
+            .page
+            .as_ref()
+            .and_then(|page| page.what.as_ref()?.spending.as_ref())
+        else {
+            return false;
+        };
+        let computer = &open.key.computer;
+        let Some(there) = facts
+            .computer_with_key(computer)
+            .filter(|it| it.session.is_some())
+        else {
+            return false;
+        };
+        let known = &mut self.approvals.spending_names;
+        let ask = [
+            spends.project_id.as_deref().is_some_and(|id| {
+                !self.seen.approval_places.projects.contains_key(id)
+                    && !facts.projects.contains_key(id)
+                    && !known
+                        .projects
+                        .get(computer)
+                        .is_some_and(|names| names.contains_key(id))
+            }),
+            spends.credential_id.as_deref().is_some_and(|id| {
+                !known
+                    .saved
+                    .get(computer)
+                    .is_some_and(|names| names.contains_key(id))
+            }),
+        ];
+        if !ask.into_iter().any(|missing| missing) {
+            return false;
+        }
+        let tried = known.asked.entry(open.key.clone()).or_default();
+        let mut reads = Vec::new();
+        for (i, which) in NamesOf::ALL.into_iter().enumerate() {
+            let call = which.call();
+            if ask[i]
+                && !tried[i]
+                && there.offers.of(call.service, call.operation) == phone_feature::Offer::Yes
+            {
+                tried[i] = true;
+                reads.push((computer.clone(), which, call));
+            }
+        }
+        let is_reading = !reads.is_empty();
+        for (computer, which, call) in reads {
+            self.look_for_spending_names(computer, which, call, READING);
+        }
+        is_reading
+    }
+
+    pub(super) fn spending_names_were_read(
+        &mut self,
+        computer: ComputerKey,
+        pairing: Number,
+        which: NamesOf,
+        answer: Option<Answer>,
+    ) {
+        if self.number_of(&computer) == Some(pairing)
+            && let Some(Answer::Body(body)) = answer
+            && self
+                .approvals
+                .spending_names
+                .read(computer.clone(), which, &body)
+            && self.approvals.wanted().as_ref() == Some(&computer)
+        {
+            self.approvals.has_news = true;
+        }
+    }
+
+    /// Labels already read from the paired vaults.
+    pub fn saved_labels(&self) -> Arc<phone_feature::SavedLabels> {
+        self.approvals.spending_names.saved.clone()
+    }
+
     /// Device wording can change while a card is on screen, independently of its facts.
     pub fn changes_phone_speech(&mut self, speech: PhoneSpeech) {
         if self.approvals.speech != speech {
@@ -248,12 +334,29 @@ impl Doing {
                 .map(|it| it.name.clone())
         };
         let project = |id: &str| {
-            self.seen
-                .approval_places
-                .projects
-                .get(id)
+            self.approvals
+                .wanted()
+                .as_ref()
+                .and_then(|computer| self.approvals.spending_names.projects.get(computer))
+                .and_then(|projects| projects.get(id))
+                .or_else(|| self.seen.approval_places.projects.get(id))
                 .map(ToString::to_string)
         };
+        let computer_of_card = self.approvals.wanted();
+        let saved = |id: &str| {
+            let names = self
+                .approvals
+                .spending_names
+                .saved
+                .get(computer_of_card.as_ref()?)?;
+            names.get(id).map(ToString::to_string)
+        };
+        let names_spending = self.approvals.page.as_ref().is_some_and(|page| {
+            page.what
+                .as_ref()
+                .is_some_and(|what| what.spending.is_some())
+        });
+        let provider = |id: &str| names_spending.then(|| provider_name(id)).flatten();
         let workspace = |id: &str| {
             self.seen
                 .approval_places
@@ -268,15 +371,15 @@ impl Doing {
             None => approval_words::CheckBy::ThenVerify,
         };
         show(&approval_words::App {
-            language: approval_words::Language::English,
+            language: phone_feature::causes::approval_language(),
             check,
             device: approval_words::Device::AndroidPhone,
             computer: &computer,
             fonso: &fonso,
             project: &project,
             workspace: &workspace,
-            provider: &provider_name,
-            saved: &|_| None,
+            provider: &provider,
+            saved: &saved,
         })
     }
 
@@ -824,9 +927,9 @@ pub(super) fn name_of(its: &SeenComputer) -> String {
     }
 }
 
-fn provider_name(_id: &str) -> Option<String> {
-    // Unknown providers use the language table's neutral wording, never their internal ids.
-    None
+fn provider_name(id: &str) -> Option<String> {
+    use phone_feature::causes::{Language, Of, known_name};
+    known_name(Of::Provider, id, Language::English)
 }
 
 fn call_of(call: phone_approval::Call) -> Call {

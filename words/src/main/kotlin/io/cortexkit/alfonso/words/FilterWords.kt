@@ -43,7 +43,15 @@ object FilterWords {
     fun more(count: Long): Sentence = say(R.string.filter_more, number(count))
 
     /** What the button does that takes the choices of one kind back, for somebody who hears it. */
-    fun clear(value: FilterValue): Sentence = say(R.string.filter_clear_kind, Filling.Words(kind(value)))
+    fun clear(value: FilterValue): Sentence = say(
+        when (value) {
+            is FilterValue.Workspace -> R.string.filter_clear_workspace
+            is FilterValue.Program -> R.string.filter_clear_program
+            is FilterValue.Label -> R.string.filter_clear_label
+            is FilterValue.Computer -> R.string.filter_clear_computer
+            is FilterValue.Project -> R.string.filter_clear_project
+        },
+    )
 
     /** The button behind which the values are that have no room at first. */
     fun showAll(count: Long): Sentence = say(R.string.cat_show_all, number(count))

@@ -39,6 +39,13 @@ internal fun calledProject(name: String?): Filling.Name = nameOf(name) ?: Fillin
 internal fun calledWorkspace(name: String?): Filling.Name = nameOf(name) ?: Filling.Name(Filling.Name.Unnamed.Workspace)
 internal fun calledProvider(name: String?): Filling.Name = nameOf(name) ?: Filling.Name(Filling.Name.Unnamed.Provider)
 internal fun calledPersona(name: String?): Filling.Name = nameOf(name) ?: Filling.Name(Filling.Name.Unnamed.Persona)
+internal fun calledService(name: String?): Filling.Name = nameOf(name) ?: Filling.Name(Filling.Name.Unnamed.Service)
+
+/** Among those who have permissions: a Fonso that this phone knows nothing about, not one whose name is empty. */
+internal fun calledUnknownFonso(name: String?): Filling.Name = nameOf(name) ?: Filling.Name(Filling.Name.Unnamed.UnknownFonso)
+
+/** A person or a Fonso in a room of whom nobody has said a name. "Someone" stands at the place of the name everywhere. */
+internal fun calledSomeone(name: String?): Filling.Name = nameOf(name) ?: Filling.Name(Filling.Name.Unnamed.Person)
 internal fun calledModel(name: String?): Filling.Name = nameOf(name) ?: Filling.Name(Filling.Name.Unnamed.Model)
 
 /** A remote computer with no reported name can still be distinguished by the end of its id. */

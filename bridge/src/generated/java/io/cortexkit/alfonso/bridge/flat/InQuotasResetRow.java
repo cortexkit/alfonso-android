@@ -27,37 +27,42 @@ public final class InQuotasResetRow extends Table {
   public void __init(int _i, ByteBuffer _bb) { __reset(_i, _bb); }
   public InQuotasResetRow __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
+  public io.cortexkit.alfonso.bridge.flat.InCausesTrouble trouble() { return trouble(new io.cortexkit.alfonso.bridge.flat.InCausesTrouble()); }
+  public io.cortexkit.alfonso.bridge.flat.InCausesTrouble trouble(io.cortexkit.alfonso.bridge.flat.InCausesTrouble obj) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InQuotasResetKind kind() { return kind(new io.cortexkit.alfonso.bridge.flat.InQuotasResetKind()); }
-  public io.cortexkit.alfonso.bridge.flat.InQuotasResetKind kind(io.cortexkit.alfonso.bridge.flat.InQuotasResetKind obj) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public long available() { int o = __offset(6); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
-  public boolean hasExpiresAt() { return 0 != __offset(8); }
-  public long expiresAt() { int o = __offset(8); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public io.cortexkit.alfonso.bridge.flat.InQuotasResetKind kind(io.cortexkit.alfonso.bridge.flat.InQuotasResetKind obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public long available() { int o = __offset(8); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
+  public boolean hasExpiresAt() { return 0 != __offset(10); }
+  public long expiresAt() { int o = __offset(10); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
   public io.cortexkit.alfonso.bridge.flat.InQuotasButton button() { return button(new io.cortexkit.alfonso.bridge.flat.InQuotasButton()); }
-  public io.cortexkit.alfonso.bridge.flat.InQuotasButton button(io.cortexkit.alfonso.bridge.flat.InQuotasButton obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InQuotasButton button(io.cortexkit.alfonso.bridge.flat.InQuotasButton obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InQuotasResetOutcome outcome() { return outcome(new io.cortexkit.alfonso.bridge.flat.InQuotasResetOutcome()); }
-  public io.cortexkit.alfonso.bridge.flat.InQuotasResetOutcome outcome(io.cortexkit.alfonso.bridge.flat.InQuotasResetOutcome obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InQuotasResetOutcome outcome(io.cortexkit.alfonso.bridge.flat.InQuotasResetOutcome obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInQuotasResetRow(FlatBufferBuilder builder,
+      int troubleOffset,
       int kindOffset,
       long available,
       long expiresAt,
       int buttonOffset,
       int outcomeOffset) {
-    builder.startTable(5);
+    builder.startTable(6);
     InQuotasResetRow.addExpiresAt(builder, expiresAt);
     InQuotasResetRow.addOutcome(builder, outcomeOffset);
     InQuotasResetRow.addButton(builder, buttonOffset);
     InQuotasResetRow.addAvailable(builder, available);
     InQuotasResetRow.addKind(builder, kindOffset);
+    InQuotasResetRow.addTrouble(builder, troubleOffset);
     return InQuotasResetRow.endInQuotasResetRow(builder);
   }
 
-  public static void startInQuotasResetRow(FlatBufferBuilder builder) { builder.startTable(5); }
-  public static void addKind(FlatBufferBuilder builder, int kindOffset) { builder.addOffset(0, kindOffset, 0); }
-  public static void addAvailable(FlatBufferBuilder builder, long available) { builder.addInt(1, (int) available, (int) 0L); }
-  public static void addExpiresAt(FlatBufferBuilder builder, long expiresAt) { builder.addLong(2, expiresAt, 0L); }
-  public static void addButton(FlatBufferBuilder builder, int buttonOffset) { builder.addOffset(3, buttonOffset, 0); }
-  public static void addOutcome(FlatBufferBuilder builder, int outcomeOffset) { builder.addOffset(4, outcomeOffset, 0); }
+  public static void startInQuotasResetRow(FlatBufferBuilder builder) { builder.startTable(6); }
+  public static void addTrouble(FlatBufferBuilder builder, int troubleOffset) { builder.addOffset(0, troubleOffset, 0); }
+  public static void addKind(FlatBufferBuilder builder, int kindOffset) { builder.addOffset(1, kindOffset, 0); }
+  public static void addAvailable(FlatBufferBuilder builder, long available) { builder.addInt(2, (int) available, (int) 0L); }
+  public static void addExpiresAt(FlatBufferBuilder builder, long expiresAt) { builder.addLong(3, expiresAt, 0L); }
+  public static void addButton(FlatBufferBuilder builder, int buttonOffset) { builder.addOffset(4, buttonOffset, 0); }
+  public static void addOutcome(FlatBufferBuilder builder, int outcomeOffset) { builder.addOffset(5, outcomeOffset, 0); }
   public static int endInQuotasResetRow(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

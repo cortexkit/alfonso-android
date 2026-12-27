@@ -21,7 +21,7 @@ class ReachWords(private val page: ReachPage) {
     fun service(row: ServiceRow): Line = knownPart(row.id)?.let { Line.Ours(say(R.string.name_alone, it)) } ?: name(row.title)
 
     /** Any other name. One that is [Title.Code] is drawn as code. */
-    fun name(title: Title): Line = own(text(title)) ?: Line.Ours(say(R.string.part_of_other_first))
+    fun name(title: Title): Line = own(text(title)) ?: Line.Ours(say(R.string.name_alone, calledService(null)))
 
     private fun text(title: Title) = when (title) {
         is Title.Words -> title.text

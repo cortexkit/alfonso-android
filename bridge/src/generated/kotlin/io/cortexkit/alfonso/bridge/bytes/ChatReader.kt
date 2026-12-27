@@ -61,6 +61,7 @@ import io.cortexkit.alfonso.bridge.chat.Whole as WholeOfChat
 import io.cortexkit.alfonso.bridge.chat.Whose as WhoseOfChat
 import io.cortexkit.alfonso.bridge.chat.Why as WhyOfChat
 import io.cortexkit.alfonso.bridge.chat.Words as WordsOfChat
+import io.cortexkit.alfonso.bridge.flat.InCausesTrouble as FlatInCausesTrouble
 import io.cortexkit.alfonso.bridge.flat.InChatAnswer as FlatInChatAnswer
 import io.cortexkit.alfonso.bridge.flat.InChatArrivalOpens as FlatInChatArrivalOpens
 import io.cortexkit.alfonso.bridge.flat.InChatArrivalOpensVariant as FlatInChatArrivalOpensVariant
@@ -165,6 +166,7 @@ internal class ChatReader(private val all: DownReader) {
     private val inChatFactsFonsos = FlatInChatNamedFonso()
     private val inChatFactsShows = FlatInChatShows()
     private val inChatFactsStops = FlatInChatStops()
+    private val inChatFactsTrouble = FlatInCausesTrouble()
     private val inChatFactsWhose = FlatInChatWhose()
     private val inChatFieldValue = FlatInShellsText()
     private val inChatFileChangeLines = FlatInShellsText()
@@ -552,6 +554,7 @@ internal class ChatReader(private val all: DownReader) {
         whose = inChatWhose(from.whose(inChatFactsWhose)),
         level = inChatLevel(from.level()),
         shows = inChatShows(from.shows(inChatFactsShows)),
+        trouble = from.trouble(inChatFactsTrouble)?.let { all.causes.inCausesTrouble(it) },
         notAnswering = from.notAnswering(),
         takingIn = from.takingIn(),
         hostUnknown = from.hostUnknown(),

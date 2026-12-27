@@ -10,6 +10,42 @@ use alfonso_chat::refusal::{Refusal, moved_away, not_offered};
 use alfonso_chat::transcript::{NOT_BACKED_UP, Restoring, Unlocking, archived_chat_id};
 use subc_protocol::ErrorBody;
 
+use phone_causes::{Reasons, Trouble, View};
+
+/// A refusal's reasons before the app puts them into its own words.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct Explanation {
+    reasons: Reasons,
+    message: Option<String>,
+    old_code: bool,
+}
+
+impl Explanation {
+    pub fn from_failure(failure: &Failure) -> Option<Self> {
+        let Failure::Refused {
+            code,
+            detail,
+            message,
+        } = failure
+        else {
+            return None;
+        };
+        let reasons = detail.as_ref().and_then(Reasons::in_value);
+        let old_code = reasons.is_none();
+        Some(Self {
+            reasons: reasons.or_else(|| Reasons::for_code("occipital", code))?,
+            message: Some(message.clone()),
+            old_code,
+        })
+    }
+
+    pub fn show(&self, view: &View<'_>) -> Option<Trouble> {
+        self.reasons
+            .show(view, self.message.as_deref())
+            .filter(|shown| !self.old_code || shown.code.is_none())
+    }
+}
+
 /// Why a chat can't be read.
 ///
 /// The cases are those in which the shared rules have a sentence of their own (`alfonso_chat::list::words`), so all apps tell the
@@ -149,6 +185,59 @@ mod tests {
 
     use super::*;
     use crate::refused;
+
+    #[test]
+    fn a_recorded_chat_refusal_keeps_its_notice_with_or_without_causes() {
+        let view = View {
+            module: "occipital",
+            computer: "studio",
+            computer_id: Some("computer-1"),
+            clock_ahead: None,
+            app_version: "1.0",
+            language: Default::default(),
+            names: &(),
+            fonso: None,
+            may_unlock: false,
+            may_install: false,
+            changes: false,
+            same_again: false,
+        };
+        for bytes in [
+            include_bytes!("../fixtures/phone-reader-chat-not-readable-v3/02-details.json")
+                .as_slice(),
+            include_bytes!("../fixtures/phone-reader-chat-not-readable-v3/03-exact-read.json"),
+            include_bytes!("../fixtures/phone-reader-chat-not-readable-v3/04-chat-watch.json"),
+            include_bytes!("../fixtures/phone-reader-chat-not-readable-v3/05-chat-read.json"),
+        ] {
+            let body: ErrorBody = serde_json::from_slice(bytes).expect("a recorded refusal");
+            let failure = refused(body.code, body.message, body.detail);
+            assert_eq!(Why::of(&failure), Why::Private);
+            let trouble = Explanation::from_failure(&failure)
+                .unwrap()
+                .show(&view)
+                .unwrap();
+            assert_eq!(
+                approval_words::text(&trouble.says),
+                "This chat doesn’t allow the app to read its messages."
+            );
+            assert!(!trouble.can_try_again);
+        }
+        for code in [
+            "session_unknown",
+            "chat_unavailable",
+            "module_stopping",
+            "watch_capacity",
+        ] {
+            assert!(
+                Explanation::from_failure(&refused(code, "no", None))
+                    .unwrap()
+                    .show(&view)
+                    .is_some(),
+                "{code}"
+            );
+        }
+        assert!(Explanation::from_failure(&refused("future_code", "no", None)).is_none());
+    }
 
     /// Two failures are the same case here if and only if the shared rules have the same sentence for them.
     #[test]

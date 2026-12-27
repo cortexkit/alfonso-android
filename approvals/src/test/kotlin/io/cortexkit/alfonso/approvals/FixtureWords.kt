@@ -18,6 +18,7 @@ import io.cortexkit.alfonso.bridge.signed.Wants
 import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.words.Ages
 import io.cortexkit.alfonso.approvals.legacy.ApprovalWords
+import io.cortexkit.alfonso.approvals.legacy.legacyPartName
 import io.cortexkit.alfonso.approvals.legacy.SettingsWords as OldSettings
 import io.cortexkit.alfonso.approvals.legacy.SignedWords as OldSigned
 import io.cortexkit.alfonso.words.Clock
@@ -27,7 +28,6 @@ import io.cortexkit.alfonso.words.Sentence as AndroidSentence
 import io.cortexkit.alfonso.words.Texts
 import io.cortexkit.alfonso.words.clockOf
 import io.cortexkit.alfonso.words.textsOf
-import io.cortexkit.alfonso.words.partName
 import io.cortexkit.alfonso.words.then
 import java.time.Instant
 import io.cortexkit.alfonso.bridge.approvalwords.Part as SharedPart
@@ -192,7 +192,7 @@ private class FixtureWords(private val texts: Texts, private val clock: Clock) {
     private fun settings(settings: Settings, signed: Signed, page: Page) = SettingsWords(
         changes = signed.changes.map { row ->
             val change = settings.changes.getOrNull(row.change.toInt())
-            ChangeWords(change?.let { partName(it.moduleId).shared() }, change?.let { OldSettings.values(it).let { (a, b) -> value(a) to value(b) } },
+            ChangeWords(change?.let { legacyPartName(it.moduleId).shared() }, change?.let { OldSettings.values(it).let { (a, b) -> value(a) to value(b) } },
                 change?.let { OldSettings.source(it.oldSource).shared() to OldSettings.source(it.newSource).shared() },
                 change?.let { OldSettings.applies(it, page.computer).shared() }, if (row.loosens) string(R.string.settings_loosens) else null)
         },
@@ -213,15 +213,15 @@ private class FixtureWords(private val texts: Texts, private val clock: Clock) {
                 EntryWords(OldSettings.entry(it).shared(), before?.let(::value), after?.let(::value))
             }, programs)
         }, programsTitle = string(R.string.settings_programs),
-        starts = settings.starts.map { start -> StartWords(partName(start.moduleId).shared(), OldSettings.start(start)?.shared(),
+        starts = settings.starts.map { start -> StartWords(legacyPartName(start.moduleId).shared(), OldSettings.start(start)?.shared(),
             start.programs.map { OldSettings.program(it.old).map(::value) to OldSettings.program(it.new).map(::value) }) },
         filesTitle = string(R.string.settings_files), files = settings.files.map { OldSettings.file(it).shared() to OldSettings.scope(it.scope).shared() },
         projectsTitle = string(R.string.folders_projects), effectsTitle = settings.effect?.takeIf {
             OldSettings.effect(it).isNotEmpty() || it.modules.isNotEmpty()
         }?.let { string(R.string.settings_when) },
         effects = settings.effect?.let { OldSettings.effect(it).map { line -> line.shared() } }.orEmpty(),
-        modules = settings.effect?.modules.orEmpty().map { partName(it.moduleId).shared() to OldSettings.effect(it, page.computer).map { line -> line.shared() } },
-        rollback = settings.effect?.programs.orEmpty().map { RollbackWords(partName(it.moduleId).shared(), value(OldSettings.program(it.approvedThen)), value(OldSettings.program(it.onDiskNow))) },
+        modules = settings.effect?.modules.orEmpty().map { legacyPartName(it.moduleId).shared() to OldSettings.effect(it, page.computer).map { line -> line.shared() } },
+        rollback = settings.effect?.programs.orEmpty().map { RollbackWords(legacyPartName(it.moduleId).shared(), value(OldSettings.program(it.approvedThen)), value(OldSettings.program(it.onDiskNow))) },
         notShown = string(R.string.settings_not_shown),
     )
 }

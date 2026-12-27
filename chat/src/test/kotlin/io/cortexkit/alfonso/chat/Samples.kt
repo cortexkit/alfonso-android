@@ -87,6 +87,7 @@ internal val offered = OfferedInChat(calls = true, quotes = true, takesBackWaiti
 
 internal val facts = Facts(
     whose = io.cortexkit.alfonso.bridge.chat.Whose.Fonso, stillAsleep = false,
+    trouble = null,
     shows = Shows.Chat, notAnswering = false, takingIn = false, hostUnknown = false, above = Edge.Whole, below = Edge.Whole, works = false, thinks = false, stops = null, isCurrent = true,
     looking = Looking.No, fonsos = emptyList(), level = Level.Conversation,
 )

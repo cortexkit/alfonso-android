@@ -18,10 +18,10 @@ object WritingWords {
     fun photo(name: String?): Sentence = nameOf(name)?.let { say(R.string.writing_photo_named, it) } ?: say(R.string.writing_photo)
 
     /** The same for a photo or a file that isn't ready yet. Its name isn't known then. */
-    fun preparing(): Sentence = say(R.string.writing_preparing, words(R.string.attachment_other))
+    fun preparing(): Sentence = say(R.string.writing_preparing_attachment)
 
     /** What the cross on a photo or a file does. */
-    fun remove(name: String?): Sentence = say(R.string.writing_remove, nameOf(name) ?: words(R.string.attachment_other))
+    fun remove(name: String?): Sentence = nameOf(name)?.let { say(R.string.writing_remove, it) } ?: say(R.string.writing_remove_unknown)
 
     /** That nothing more can be added. [most] is all that one message takes. */
     fun full(most: Long): Sentence = say(R.string.writing_full, number(most))

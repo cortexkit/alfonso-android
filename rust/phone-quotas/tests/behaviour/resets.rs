@@ -63,6 +63,7 @@ fn refused(code: &str, detail: Option<Value>) -> HoldEnd {
     HoldEnd::Refused {
         code: code.into(),
         detail: detail.map(|detail| detail.to_string().into_bytes()),
+        message: None,
     }
 }
 
@@ -75,6 +76,7 @@ const IN_DOUBT: ResetState = ResetState::InDoubt {
 fn guarded(last_sent_at: i64, is_untold: bool) -> ResetState {
     ResetState::Guarded {
         last_sent_at,
+        last_sent_lasting: last_sent_at,
         is_untold,
     }
 }

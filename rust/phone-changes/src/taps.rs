@@ -45,7 +45,7 @@ pub(crate) struct OpenTap {
     goes_with: Option<OwedLine>,
     step: Step,
     /// The time of day of the last send.
-    sent_at: Option<Millis>,
+    sent_at: Option<crate::Now>,
     /// How often it was sent.
     sends: u32,
     /// How often in a row it wasn't done, or a look brought nothing.
@@ -499,7 +499,7 @@ impl OpenTap {
                         self.line = Line::Asked;
                         // The store writes what is owed along with the next write, and that's the one of the command.
                         if let Some(mut line) = self.goes_with.take() {
-                            line.since = turn.now.real;
+                            crate::resets::at_write(&mut line, turn.now);
                             turn.act(Action::StoreOwed(self.computer, line));
                         }
                         turn.act(Action::StoreLine {
@@ -611,7 +611,7 @@ impl OpenTap {
             // minutes for its answer, so it begins before the last moment and isn't cut short.
             time = time.min(last.saturating_sub(turn.now.steady));
         }
-        self.sent_at = Some(turn.now.real);
+        self.sent_at = Some(turn.now);
         let change = turn.change_number();
         turn.act(Action::Send {
             change,

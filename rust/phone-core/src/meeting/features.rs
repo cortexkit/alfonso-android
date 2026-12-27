@@ -1,6 +1,6 @@
 //! What the features have to know from the lists and the connections.
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 
 use phone_approval::{NotHere, SigningHere};
@@ -13,6 +13,19 @@ type Waiting = Arc<[(ComputerKey, Arc<str>)]>;
 type Questions = Arc<[(FonsoId, QuestionId)]>;
 
 impl Meeting {
+    /// What the lists already call the projects. Keep the same piece when nothing changed.
+    pub fn project_names_for_features(
+        &self,
+        known: &Arc<BTreeMap<Arc<str>, Arc<str>>>,
+    ) -> Arc<BTreeMap<Arc<str>, Arc<str>>> {
+        let projects = self.views.approval_places().projects;
+        if projects == **known {
+            known.clone()
+        } else {
+            Arc::new(projects)
+        }
+    }
+
     /// Whether the Fonsos can be others since the last call. It looks at nothing.
     pub fn fonsos_may_differ(&mut self) -> bool {
         std::mem::take(&mut self.fonsos_may_differ)

@@ -178,7 +178,7 @@ class MakeupWords(private val fonso: String?, private val computer: ComputerName
     }
 
     private fun trouble(trouble: Trouble, tab: Tab): Sentence {
-        val part = partFirst(
+        val part = part(
             when (tab) {
                 Tab.Plugins -> PLUGINS
                 Tab.Abilities -> ABILITIES
@@ -279,7 +279,7 @@ class MakeupWords(private val fonso: String?, private val computer: ComputerName
         service(clash.services.firstOrNull()), marked(clash.name), part(clash.services.getOrNull(1).orEmpty()), marked(clash.titles.getOrNull(1)),
     )
 
-    private fun service(id: String?): Filling = partFirst(id.orEmpty())
+    private fun service(id: String?): Filling = part(id.orEmpty())
 
     // ---- Flows ----
 
@@ -315,6 +315,13 @@ class MakeupWords(private val fonso: String?, private val computer: ComputerName
         Use.Pinned -> say(R.string.makeup_way_pinned)
     }
 
+    /** The sentence about one of the three ways to use a skill. */
+    private fun pick(use: Use, off: Int, search: Int, pinned: Int): Int = when (use) {
+        Use.Off -> off
+        Use.Search -> search
+        Use.Pinned -> pinned
+    }
+
     /**
      * Everything below the name of a skill, from top to bottom: where it's from, how much the persona wants it, why it stands as it
      * does, and how far its shortcut is.
@@ -331,7 +338,7 @@ class MakeupWords(private val fonso: String?, private val computer: ComputerName
         if (row.isUnavailable) Line.Ours(say(R.string.makeup_unavailable)) else null,
         if (row.isOverTheLimit) Line.Ours(say(R.string.makeup_saved_as_pinned)) else null,
         own(row.reason) ?: if (row.needsAReason) Line.Ours(skillReason(row.reasonCode, R.string.makeup_why_other)) else null,
-        row.resetsTo?.let { Line.Ours(say(R.string.makeup_resets, Filling.Words(use(it)))) },
+        row.resetsTo?.let { Line.Ours(say(pick(it, R.string.makeup_resets_off, R.string.makeup_resets_search, R.string.makeup_resets_pinned))) },
         when (row.shortcut) {
             Shortcut.Settled -> null
             Shortcut.WillBeAdded -> Line.Ours(say(R.string.makeup_shortcut_added))
@@ -346,12 +353,12 @@ class MakeupWords(private val fonso: String?, private val computer: ComputerName
 
     /** The button that saves what counts already. */
     fun confirm(confirm: Confirm): Sentence = when (confirm) {
-        is Confirm.Keep -> say(R.string.makeup_keep, Filling.Words(use(confirm.use)))
-        is Confirm.Use -> say(R.string.makeup_use, Filling.Words(use(confirm.use)))
+        is Confirm.Keep -> say(pick(confirm.use, R.string.makeup_keep_off, R.string.makeup_keep_search, R.string.makeup_keep_pinned))
+        is Confirm.Use -> say(pick(confirm.use, R.string.makeup_use_off, R.string.makeup_use_search, R.string.makeup_use_pinned))
     }
 
     /** What the arrow back does, for somebody who listens. Null when there's no arrow. */
-    fun reset(row: SkillRow): Sentence? = row.backTo?.let { say(R.string.makeup_reset, marked(row.title), Filling.Words(use(it))) }
+    fun reset(row: SkillRow): Sentence? = row.backTo?.let { say(pick(it, R.string.makeup_reset_off, R.string.makeup_reset_search, R.string.makeup_reset_pinned), marked(row.title)) }
 
     // ---- Workers and memory ----
 
@@ -436,7 +443,7 @@ class MakeupWords(private val fonso: String?, private val computer: ComputerName
         val title = marked(name)
         val stays = words(if (why.turningOn) R.string.settings_no else R.string.settings_yes)
         return when (why.code) {
-            null -> say(R.string.makeup_not_reached, title, stays, partFirst(PLUGINS))
+            null -> say(R.string.makeup_not_reached, title, stays, part(PLUGINS))
             "operator_confirmation_declined" -> say(R.string.makeup_no_check, title, stays)
             "operator_confirmation_unavailable" ->
                 say(if (why.reason == "route_closed" && why.turningOn) R.string.makeup_no_check_again else R.string.makeup_no_check, title, stays)
@@ -506,7 +513,7 @@ class MakeupWords(private val fonso: String?, private val computer: ComputerName
         )
         val here = computer.calledComputer()
         return when (why.code) {
-            null -> say(R.string.makeup_not_reached, title, stays, partFirst(ABILITIES))
+            null -> say(R.string.makeup_not_reached, title, stays, part(ABILITIES))
             "operator_confirmation_declined" -> say(R.string.makeup_no_check, title, stays)
             "operator_confirmation_unavailable" -> say(R.string.makeup_ability_check, title, stays)
             "ability_changed" -> say(R.string.makeup_choices_changed, title, here)
@@ -571,8 +578,8 @@ class MakeupWords(private val fonso: String?, private val computer: ComputerName
             else say(R.string.makeup_choose_many, number(maxOf(1, hold.missing.least)), marked(hold.ability))
         }
         is Hold.TooManyAbilities -> count(R.plurals.makeup_at_most, hold.number)
-        Hold.NoPlugins -> say(R.string.makeup_silent_part, partFirst(PLUGINS), computer.calledComputer())
-        Hold.NoAbilities -> say(R.string.makeup_silent_part, partFirst(ABILITIES), computer.calledComputer())
+        Hold.NoPlugins -> say(R.string.makeup_silent_part, part(PLUGINS), computer.calledComputer())
+        Hold.NoAbilities -> say(R.string.makeup_silent_part, part(ABILITIES), computer.calledComputer())
         Hold.NotPossible -> say(R.string.makeup_not_possible)
     }
 

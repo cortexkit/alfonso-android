@@ -97,7 +97,7 @@ import io.cortexkit.alfonso.bridge.flat.InApprovalwordsWhoseVariant as FlatInApp
 import io.cortexkit.alfonso.bridge.flat.PairOfInApprovalwordsSentenceAndInApprovalwordsSentence as FlatPairOfInApprovalwordsSentenceAndInApprovalwordsSentence
 import io.cortexkit.alfonso.bridge.flat.PairOfInApprovalwordsSentenceAndListNamed13InOrder as FlatPairOfInApprovalwordsSentenceAndListNamed13InOrder
 import io.cortexkit.alfonso.bridge.flat.PairOfInApprovalwordsSettingValueAndInApprovalwordsSettingValue as FlatPairOfInApprovalwordsSettingValueAndInApprovalwordsSettingValue
-import io.cortexkit.alfonso.bridge.flat.PairOfListNamed514InOrderAndListNamed514InOrder as FlatPairOfListNamed514InOrderAndListNamed514InOrder
+import io.cortexkit.alfonso.bridge.flat.PairOfListNamed515InOrderAndListNamed515InOrder as FlatPairOfListNamed515InOrderAndListNamed515InOrder
 
 /**
  * It keeps the accessors of the generated code, one for each place that needs one, instead of making a new one for each row. So
@@ -283,7 +283,7 @@ internal class ApprovalwordsReader(private val all: DownReader) {
     private val inApprovalwordsSpendsForCovers = FlatInApprovalwordsCovers()
     private val inApprovalwordsSpendsForTitle = FlatInApprovalwordsSentence()
     private val inApprovalwordsStartWordsNote = FlatInApprovalwordsSentence()
-    private val inApprovalwordsStartWordsPrograms = FlatPairOfListNamed514InOrderAndListNamed514InOrder()
+    private val inApprovalwordsStartWordsPrograms = FlatPairOfListNamed515InOrderAndListNamed515InOrder()
     private val inApprovalwordsStartWordsTitle = FlatInApprovalwordsSentence()
     private val inApprovalwordsTextWordsLabel = FlatInApprovalwordsSentence()
     private val inApprovalwordsTextWordsStatus = FlatInApprovalwordsSentence()
@@ -299,8 +299,8 @@ internal class ApprovalwordsReader(private val all: DownReader) {
     private val pairOfInApprovalwordsSentenceAndListNamed13InOrderSecond = FlatInApprovalwordsSentence()
     private val pairOfInApprovalwordsSettingValueAndInApprovalwordsSettingValueFirst = FlatInApprovalwordsSettingValue()
     private val pairOfInApprovalwordsSettingValueAndInApprovalwordsSettingValueSecond = FlatInApprovalwordsSettingValue()
-    private val pairOfListNamed514InOrderAndListNamed514InOrderFirst = FlatInApprovalwordsSettingValue()
-    private val pairOfListNamed514InOrderAndListNamed514InOrderSecond = FlatInApprovalwordsSettingValue()
+    private val pairOfListNamed515InOrderAndListNamed515InOrderFirst = FlatInApprovalwordsSettingValue()
+    private val pairOfListNamed515InOrderAndListNamed515InOrderSecond = FlatInApprovalwordsSettingValue()
 
     fun inApprovalwordsCheckWords(from: FlatInApprovalwordsCheckWords): CheckWordsOfApprovalwords = CheckWordsOfApprovalwords(
         title = inApprovalwordsCheckTitle(from.title(inApprovalwordsCheckWordsTitle)),
@@ -624,7 +624,7 @@ internal class ApprovalwordsReader(private val all: DownReader) {
     fun inApprovalwordsStartWords(from: FlatInApprovalwordsStartWords): StartWordsOfApprovalwords = StartWordsOfApprovalwords(
         title = inApprovalwordsSentence(from.title(inApprovalwordsStartWordsTitle)),
         note = from.note(inApprovalwordsStartWordsNote)?.let { inApprovalwordsSentence(it) },
-        programs = list(from.programsLength()) { pairOfListNamed514InOrderAndListNamed514InOrder(from.programs(inApprovalwordsStartWordsPrograms, it)) },
+        programs = list(from.programsLength()) { pairOfListNamed515InOrderAndListNamed515InOrder(from.programs(inApprovalwordsStartWordsPrograms, it)) },
     )
 
     fun inApprovalwordsRollbackWords(from: FlatInApprovalwordsRollbackWords): RollbackWordsOfApprovalwords = RollbackWordsOfApprovalwords(
@@ -664,5 +664,5 @@ internal class ApprovalwordsReader(private val all: DownReader) {
 
     private fun pairOfInApprovalwordsSettingValueAndInApprovalwordsSettingValue(from: FlatPairOfInApprovalwordsSettingValueAndInApprovalwordsSettingValue) = Pair(inApprovalwordsSettingValue(from.first(pairOfInApprovalwordsSettingValueAndInApprovalwordsSettingValueFirst)), inApprovalwordsSettingValue(from.second(pairOfInApprovalwordsSettingValueAndInApprovalwordsSettingValueSecond)))
 
-    private fun pairOfListNamed514InOrderAndListNamed514InOrder(from: FlatPairOfListNamed514InOrderAndListNamed514InOrder) = Pair(list(from.firstLength()) { inApprovalwordsSettingValue(from.first(pairOfListNamed514InOrderAndListNamed514InOrderFirst, it)) }, list(from.secondLength()) { inApprovalwordsSettingValue(from.second(pairOfListNamed514InOrderAndListNamed514InOrderSecond, it)) })
+    private fun pairOfListNamed515InOrderAndListNamed515InOrder(from: FlatPairOfListNamed515InOrderAndListNamed515InOrder) = Pair(list(from.firstLength()) { inApprovalwordsSettingValue(from.first(pairOfListNamed515InOrderAndListNamed515InOrderFirst, it)) }, list(from.secondLength()) { inApprovalwordsSettingValue(from.second(pairOfListNamed515InOrderAndListNamed515InOrderSecond, it)) })
 }

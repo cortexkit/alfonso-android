@@ -2,6 +2,7 @@
 package io.cortexkit.alfonso.bridge.quotas
 
 import io.cortexkit.alfonso.bridge.ComputerKey
+import io.cortexkit.alfonso.bridge.causes.Trouble
 
 /** The whole page. */
 data class Page(
@@ -105,6 +106,8 @@ data class Together(
 
 /** One account on its provider's card. */
 data class AccountRow(
+    /** What the service said about numbers it couldn't read afresh. */
+    val trouble: Trouble?,
     /** For `Event::Open`. */
     val key: AccountKey,
     /**
@@ -413,6 +416,8 @@ data class SavedResets(
 
 /** One kind of saved reset. */
 data class ResetRow(
+    /** The service's reason beside what the phone knows of the outcome. */
+    val trouble: Trouble?,
     /** What it restores. `null` for a provider without kinds. */
     val kind: ResetKind?,
     /** How many there are of this kind. */

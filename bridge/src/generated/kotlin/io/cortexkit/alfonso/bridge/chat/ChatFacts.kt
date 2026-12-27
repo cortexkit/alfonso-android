@@ -1,6 +1,8 @@
 // Made by rust/phone-mirror from rust/phone-chat/src/facts.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.chat
 
+import io.cortexkit.alfonso.bridge.causes.Trouble
+
 /** The few things that the page shows beside its rows. They always come whole. */
 data class Facts(
     /** Whose chat it is, and so whether anybody can write in it. */
@@ -9,6 +11,8 @@ data class Facts(
     val level: Level,
     /** What there is to see. */
     val shows: Shows,
+    /** The service's explanation for a chat refusal, where it has one. */
+    val trouble: Trouble?,
     /** The computer is there, but the service that has the chat has been silent for ten seconds. */
     val notAnswering: Boolean,
     /** The computer is still taking in the chat's history, so the newest messages may be missing. */

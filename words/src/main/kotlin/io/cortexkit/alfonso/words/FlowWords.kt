@@ -66,7 +66,8 @@ class FlowWords(private val fonso: (FonsoId) -> String?, private val computer: (
      * What a flow is called, in one piece. A list can also put the parts together itself, to set found words in bold: then it writes
      * their texts as they are and takes [moment] for the others.
      */
-    fun name(name: Name, now: Long): Timed = named(name, now).let { (words, changesAt) -> Timed(say(R.string.name_alone, words), changesAt) }
+    fun name(name: Name, now: Long): Timed =
+        named(name, now).let { (words, changesAt) -> Timed(words?.let { say(R.string.name_alone, it) } ?: say(R.string.flow_name_unknown), changesAt) }
 
     /** A moment inside of a name. The word before it is in the name already: "18:00", "07:30 tomorrow", "09:00 on 27 Dec". */
     fun moment(at: Long, now: Long): Timed {
@@ -81,7 +82,8 @@ class FlowWords(private val fonso: (FonsoId) -> String?, private val computer: (
         return Timed(words, day.changesAt)
     }
 
-    private fun named(name: Name, now: Long, isInside: Boolean = false): Pair<Filling, Long?> {
+    /** Without words when nothing of the name can be seen. */
+    private fun named(name: Name, now: Long, isInside: Boolean = false): Pair<Filling?, Long?> {
         var changesAt: Long? = null
         val pieces = name.parts.map { part ->
             when (part) {
@@ -93,7 +95,7 @@ class FlowWords(private val fonso: (FonsoId) -> String?, private val computer: (
             }
         }
         val isEmpty = pieces.all { (it is Filling.Quoted && it.text.isBlank()) || (it is Filling.Name && it.text.isBlank()) }
-        return if (isEmpty) words(R.string.flow_name_unknown) to null else Filling.Pieces(pieces) to changesAt
+        return if (isEmpty) null to null else Filling.Pieces(pieces) to changesAt
     }
 
     /** "Waiting · Reaches Juniper · last run succeeded 2h ago", the last line of a card. */
@@ -129,8 +131,8 @@ class FlowWords(private val fonso: (FonsoId) -> String?, private val computer: (
     /** Below [standing] on the sheet: what a move changed about running it, with the way back where one is offered. Null for all others. */
     fun moved(sheet: Sheet): Sentence? = when (val standing = sheet.card.standing) {
         Standing.WaitsAfterMove -> {
-            val who = (sheet.card.reaches as? Reaches.Fonso)?.let { nameOf(fonso(it.fonso)) } ?: words(R.string.flow_its_fonso)
-            say(R.string.flow_moved_here, who, called(sheet.computer))
+            (sheet.card.reaches as? Reaches.Fonso)?.let { nameOf(fonso(it.fonso)) }?.let { say(R.string.flow_moved_here, it, called(sheet.computer)) }
+                ?: say(R.string.flow_moved_here_unknown, called(sheet.computer))
         }
         // The computer's finished sentence says why it doesn't run here and what helps, and stays whole.
         is Standing.AfterMove -> reported(standing.says.text)
@@ -160,13 +162,13 @@ class FlowWords(private val fonso: (FonsoId) -> String?, private val computer: (
     /** "last run succeeded 2h ago". It never stands at the beginning of a line. */
     fun lastRun(run: LastRun, now: Long): Timed = Ages.changed(run.at, now).inside { age ->
         val how = when (run.outcome) {
-            Outcome.Succeeded -> R.string.flow_ran_succeeded
-            Outcome.Failed -> R.string.flow_ran_failed
-            Outcome.Cancelled -> R.string.flow_ran_cancelled
-            Outcome.NeedsReconciling -> R.string.flow_ran_reconcile
-            Outcome.Pending, is Outcome.Other -> null
+            Outcome.Succeeded -> R.string.flow_last_run_succeeded
+            Outcome.Failed -> R.string.flow_last_run_failed
+            Outcome.Cancelled -> R.string.flow_last_run_cancelled
+            Outcome.NeedsReconciling -> R.string.flow_last_run_reconcile
+            Outcome.Pending, is Outcome.Other -> R.string.flow_ran_somehow
         }
-        if (how == null) say(R.string.flow_ran_somehow, age) else say(R.string.flow_ran, words(how), age)
+        say(how, age)
     }
 
     /** "Version 2", for a flow that runs. */
@@ -255,7 +257,8 @@ class FlowWords(private val fonso: (FonsoId) -> String?, private val computer: (
     fun question(question: Question, now: Long): Heading {
         val (name, changesAt) = named(question.name, now, isInside = true)
         val stops = if (question.forEveryFonso) R.string.flow_uninstall_stops_every else R.string.flow_uninstall_stops
-        return Heading(say(R.string.flow_uninstall_ask, name), say(stops, called(question.computer)), changesAt)
+        val ask = name?.let { say(R.string.flow_uninstall_ask, it) } ?: say(R.string.flow_uninstall_ask_unknown)
+        return Heading(ask, say(stops, called(question.computer)), changesAt)
     }
 
     // ---- Groups and templates ----
@@ -291,11 +294,11 @@ class FlowWords(private val fonso: (FonsoId) -> String?, private val computer: (
         Makers.NoFonso -> say(R.string.template_no_fonso)
         is Makers.Personas -> {
             val names = makers.list.mapNotNull { nameOf(it.title?.text) }
-            val all = if (names.size < makers.list.size) names + words(R.string.flow_another) else names
             when {
                 makers.list.isEmpty() -> say(R.string.template_no_fonso)
                 names.isEmpty() -> say(R.string.template_some_persona)
-                else -> say(R.string.template_persona, listed(all, alternatives = true)!!)
+                names.size < makers.list.size -> say(R.string.template_persona_or_other, names.reduce<Filling, Filling> { all, next -> words(R.string.list_comma, all, next) })
+                else -> say(R.string.template_persona, listed(names, alternatives = true)!!)
             }
         }
     }
@@ -361,7 +364,9 @@ class FlowWords(private val fonso: (FonsoId) -> String?, private val computer: (
         is Note.Unreadable -> Heading(say(R.string.flow_note_unreadable, number(note.count), called(note.computer)))
         is Note.NoTemplates -> Heading(say(R.string.flow_note_no_templates, called(note.computer)))
         is Note.TemplatesUnreadable -> Heading(count(R.plurals.flow_note_templates, note.count, called(note.computer)))
-        is Note.MayReach -> Heading(count(R.plurals.flow_note_may_reach, note.count, filter?.let { nameOf(fonso(it)) } ?: words(R.string.this_fonso)))
+        is Note.MayReach -> Heading(
+            filter?.let { nameOf(fonso(it)) }?.let { count(R.plurals.flow_note_may_reach, note.count, it) } ?: count(R.plurals.flow_note_may_reach_this, note.count),
+        )
     }
 
     /** What stands in place of the lines. */
@@ -403,11 +408,11 @@ class FlowWords(private val fonso: (FonsoId) -> String?, private val computer: (
     fun cameFrom(sheet: Sheet, now: Long): Timed? = when (val from = sheet.cameFrom) {
         is CameFrom.Persona -> (persona(from.personaName)?.let { say(R.string.flow_from_persona, it) } ?: say(R.string.flow_from_a_persona)).always()
         is CameFrom.Template -> {
-            val template = nameOf(from.title?.text) ?: words(R.string.flow_a_template)
+            val template = nameOf(from.title?.text)
             when (val by = from.by) {
-                null -> say(R.string.flow_from_template, template)
-                Maker.You -> say(R.string.flow_from_template_you, template)
-                is Maker.Fonso -> say(R.string.flow_from_template_by, template, called(by.fonso))
+                null -> template?.let { say(R.string.flow_from_template, it) } ?: say(R.string.flow_from_a_template)
+                Maker.You -> template?.let { say(R.string.flow_from_template_you, it) } ?: say(R.string.flow_from_a_template_you)
+                is Maker.Fonso -> template?.let { say(R.string.flow_from_template_by, it, called(by.fonso)) } ?: say(R.string.flow_from_a_template_by, called(by.fonso))
             }.always()
         }
         is CameFrom.Installed -> from.approvedAt?.let { clock.date(it, now) }?.let {
@@ -477,7 +482,7 @@ class FlowWords(private val fonso: (FonsoId) -> String?, private val computer: (
     fun keptBy(sheet: Sheet): Sentence? = when (val by = sheet.keptBy) {
         null -> null
         is KeptBy.Persona -> persona(by.personaName)?.let { say(R.string.flow_kept_by_persona, it) } ?: say(R.string.flow_kept_by_a_persona)
-        is KeptBy.Module -> say(R.string.flow_kept_by, partFirst(by.text))
+        is KeptBy.Module -> say(R.string.flow_kept_by, part(by.text))
         KeptBy.Other -> say(R.string.flow_kept_by_other, called(sheet.computer))
     }
 
@@ -557,7 +562,7 @@ class FlowWords(private val fonso: (FonsoId) -> String?, private val computer: (
     fun asked(install: Install): Sentence? {
         val by = when (val by = install.askedBy) {
             null -> null
-            Maker.You -> say(R.string.flow_asked_by, words(R.string.flow_by_you))
+            Maker.You -> say(R.string.flow_asked_by_you)
             is Maker.Fonso -> say(R.string.flow_asked_by, called(by.fonso))
         }
         val how = when (val approval = install.approval) {

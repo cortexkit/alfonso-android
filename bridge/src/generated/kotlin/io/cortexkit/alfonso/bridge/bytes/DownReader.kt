@@ -43,6 +43,9 @@ internal class DownReader() {
     private var cachedCatalog: CatalogReader? = null
     internal val catalog: CatalogReader
         get() = cachedCatalog ?: CatalogReader(this).also { cachedCatalog = it }
+    private var cachedCauses: CausesReader? = null
+    internal val causes: CausesReader
+        get() = cachedCauses ?: CausesReader(this).also { cachedCauses = it }
     private var cachedChanges: ChangesReader? = null
     internal val changes: ChangesReader
         get() = cachedChanges ?: ChangesReader(this).also { cachedChanges = it }

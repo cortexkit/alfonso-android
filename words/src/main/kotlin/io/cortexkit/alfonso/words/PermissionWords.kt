@@ -67,7 +67,7 @@ object PermissionWords {
         HolderKey.Others -> say(R.string.perm_others)
     }
 
-    private fun fonsoIn(name: String?): Filling = nameOf(name) ?: words(R.string.perm_unknown_fonso)
+    private fun fonsoIn(name: String?): Filling = calledUnknownFonso(name)
 
     /** "3 permissions". */
     fun count(row: HolderRow): Sentence = count(R.plurals.perm_count, row.count)
@@ -170,7 +170,7 @@ object PermissionWords {
                     is MailTo.RepliesTo -> say(R.string.perm_mail_replies, address(to.address))
                 },
             )
-            rule.sentFrom?.let { add(say(R.string.perm_mail_sent_from, inside(it, isAsked))) }
+            rule.sentFrom?.let { add(on(it, isAsked, R.string.perm_mail_sent_from, R.string.perm_mail_sent_from_unknown, R.string.perm_mail_sent_from_unknown_with_id)) }
             if (rule.readsLikeAnother) add(say(R.string.perm_mail_same))
         }
     }
@@ -297,12 +297,14 @@ object PermissionWords {
      * @param isAsked it stands in a question or on a sheet, see [inside].
      */
     fun elsewhere(elsewhere: Elsewhere, effect: Effect, isAsked: Boolean): Sentence {
-        val computer = inside(elsewhere.computer, isAsked)
+        fun on(named: Int, unknown: Int, withId: Int) = on(elsewhere.computer, isAsked, named, unknown, withId)
+        fun refused() = on(R.string.perm_also_refused, R.string.perm_also_refused_unknown, R.string.perm_also_refused_unknown_with_id)
         val isRefusal = effect == Effect.Refused
         return when (elsewhere.why) {
-            NotHere.NotPaired -> say(if (isRefusal) R.string.perm_also_refused_not_paired else R.string.perm_also_not_paired, computer)
-            NotHere.NotRead -> say(if (isRefusal) R.string.perm_also_refused else R.string.perm_also_not_read, computer)
-            NotHere.NotKnown -> say(if (isRefusal) R.string.perm_also_refused else R.string.perm_also, computer)
+            NotHere.NotPaired -> if (isRefusal) on(R.string.perm_also_refused_not_paired, R.string.perm_also_refused_not_paired_unknown, R.string.perm_also_refused_not_paired_unknown_with_id)
+                else on(R.string.perm_also_not_paired, R.string.perm_also_not_paired_unknown, R.string.perm_also_not_paired_unknown_with_id)
+            NotHere.NotRead -> if (isRefusal) refused() else on(R.string.perm_also_not_read, R.string.perm_also_not_read_unknown, R.string.perm_also_not_read_unknown_with_id)
+            NotHere.NotKnown -> if (isRefusal) refused() else on(R.string.perm_also, R.string.perm_also_unknown, R.string.perm_also_unknown_with_id)
             NotHere.NotThereYet -> say(R.string.perm_state_on, first(elsewhere.computer, isAsked), words(R.string.perm_state_not_there_yet))
         }
     }
@@ -366,8 +368,14 @@ object PermissionWords {
         fun saysIt(place: Place) = row.effect == Effect.Refused && place.state is PlaceState.Pending
         val here = row.places.filter { isPlain(it) && isUnderWay(it.state) && !saysIt(it) }.map { inside(it.computer) }
         val others = row.places.mapNotNull { ((it.state as? PlaceState.Kept)?.kept as? Kept.Removing)?.on }.flatten()
-        val there = others.filter { it.state != RemovalState.Removed }.map { inside(it.computer) }
-        return listed((here + there).distinct())?.let { say(R.string.perm_still_counts, it) }
+        val there = others.filter { it.state != RemovalState.Removed }.map { known(it.computer) }
+        val names: List<Filling> = (here + there.filterNotNull()).distinct()
+        return when {
+            null !in there -> listed(names)?.let { say(R.string.perm_still_counts, it) }
+            names.isEmpty() -> say(R.string.perm_still_counts_another)
+            // The computer without a name closes the list, so the others stand before it with commas.
+            else -> say(R.string.perm_still_counts_and_another, names.reduce { some, next -> words(R.string.list_comma, some, next) })
+        }
     }
 
     /** It's in force on this computer, and nothing keeps it from counting. */
@@ -409,7 +417,7 @@ object PermissionWords {
         else from(say(R.string.bell_computer_silent, first(note.computer)), note.since, R.string.perm_note_from, now, clock)
         is Note.NotAllowed -> Heading(notAllowed(note.computer))
         is Note.ModuleOff ->
-            from(say(R.string.perm_note_off, name(note.module, true), inside(note.computer)), note.readAt, R.string.perm_note_off_from, now, clock)
+            from(say(R.string.perm_note_off, name(note.module), inside(note.computer)), note.readAt, R.string.perm_note_off_from, now, clock)
         is Note.ModuleUnread -> Heading(unread(note.module, note.computer))
         is Note.NotKept -> Heading(count(R.plurals.perm_note_not_kept, note.count, inside(note.computer)))
         is Note.ModuleIncomplete -> Heading(say(R.string.perm_note_incomplete, name(note.module), inside(note.computer)))
@@ -426,9 +434,9 @@ object PermissionWords {
     fun computer(computer: ComputerName): Sentence = computerName(paired(computer))
 
     /** The name of the part of CortexKit that watches over a permission. */
-    fun module(module: Module): Sentence = say(R.string.name_alone, name(module, true))
+    fun module(module: Module): Sentence = say(R.string.name_alone, name(module))
 
-    private fun name(module: Module, isFirst: Boolean = false) = if (isFirst) partFirst(module.id, module.name) else part(module.id, module.name)
+    private fun name(module: Module) = part(module.id, module.name)
 
     // ---- The question before something is removed ----
 
@@ -441,7 +449,7 @@ object PermissionWords {
 
     private fun leftOut(why: WhyLeftOut): Sentence = when (why) {
         WhyLeftOut.Changed -> say(R.string.perm_ask_changed)
-        is WhyLeftOut.ModuleAway -> say(R.string.perm_ask_module_away, name(why.module, true), inside(why.computer))
+        is WhyLeftOut.ModuleAway -> say(R.string.perm_ask_module_away, name(why.module), inside(why.computer))
         WhyLeftOut.NotReady -> say(R.string.perm_ask_not_ready)
         is WhyLeftOut.NotBefore -> say(R.string.perm_ask_not_yet)
         WhyLeftOut.NotPossible -> say(R.string.perm_ask_cant_sign)
@@ -515,13 +523,13 @@ object PermissionWords {
     fun title(sheet: Sheet): Sentence = when (sheet.change) {
         SignedChange.Confirm -> say(if (sheet.parts.size > 1) R.string.perm_sheet_confirm_many else R.string.perm_sheet_confirm)
         SignedChange.AllowAgain ->
-            if (sheet.asksAgain) say(R.string.perm_sheet_again, Filling.Words(holder(sheet))) else say(R.string.perm_ask_again)
+            if (sheet.asksAgain) holder(sheet)?.let { say(R.string.perm_sheet_again, it) } ?: say(R.string.perm_sheet_again_unknown) else say(R.string.perm_ask_again)
     }
 
-    private fun holder(sheet: Sheet): Sentence = when (sheet.holder) {
-        is HolderKey.Fonso, is HolderKey.FonsoAndWorkers -> say(R.string.name_alone, calledFonso(sheet.holderName))
+    private fun holder(sheet: Sheet): Filling? = when (sheet.holder) {
+        is HolderKey.Fonso, is HolderKey.FonsoAndWorkers -> calledFonso(sheet.holderName)
         HolderKey.AnyFonso, is HolderKey.Project, HolderKey.Modules, is HolderKey.Installed, HolderKey.Programs, HolderKey.Flows,
-        HolderKey.Yours, HolderKey.Others -> nameOf(sheet.holderName)?.let { say(R.string.name_alone, it) } ?: say(R.string.a_fonso)
+        HolderKey.Yours, HolderKey.Others -> nameOf(sheet.holderName)
     }
 
     /** Below the lines of one part: on which computers it counts then, and when it ends. The lines are the owner's own sentences. */
@@ -582,24 +590,26 @@ object PermissionWords {
     private fun first(computer: ComputerName?) = computer?.let(::paired).calledComputer()
 
     /**
-     * A computer as another one has named it.
+     * A computer as another one has named it. Null when it has no name.
      *
      * @param isAsked the person is about to press on something because of these words. The name of a computer that isn't paired is only
      *   somebody's word, and one that somebody has taken over could call itself "studio". So its id stands beside it. The rows of the page
      *   leave it out: nothing is decided by them.
      */
-    private fun inside(computer: WhichComputer, isAsked: Boolean = false) = called(computer, R.string.another_computer, isAsked)
-    private fun first(computer: WhichComputer, isAsked: Boolean = false) = called(computer, R.string.another_computer_title, isAsked)
-
-    private fun called(computer: WhichComputer, another: Int, isAsked: Boolean): Filling {
+    private fun known(computer: WhichComputer, isAsked: Boolean = false): Filling.Name? {
         computer.paired?.let { return paired(it).calledComputer() }
-        val name = nameOf(computer.name)
-        val id = if (isAsked) nameOf(computer.shortId) else null
-        return when {
-            name != null && id != null -> Filling.Name(name.text, id.text)
-            name != null -> name
-            id != null -> words(R.string.computer_marked, words(another), id)
-            else -> words(another)
-        }
+        val name = nameOf(computer.name) ?: return null
+        return idOf(computer, isAsked)?.let { Filling.Name(name.text, it.text) } ?: name
     }
+
+    private fun idOf(computer: WhichComputer, isAsked: Boolean) = if (isAsked) nameOf(computer.shortId) else null
+
+    /** The sentence about it: with its name, or one of the two that say "another computer". */
+    private fun on(computer: WhichComputer, isAsked: Boolean, named: Int, unknown: Int, unknownWithId: Int): Sentence =
+        known(computer, isAsked)?.let { say(named, it) } ?: idOf(computer, isAsked)?.let { say(unknownWithId, it) } ?: say(unknown)
+
+    /** Only for a place where it stands alone, such as before a colon. */
+    private fun first(computer: WhichComputer, isAsked: Boolean = false): Filling = known(computer, isAsked)
+        ?: idOf(computer, isAsked)?.let { words(R.string.computer_marked, words(R.string.another_computer_title), it) }
+        ?: words(R.string.another_computer_title)
 }

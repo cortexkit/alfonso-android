@@ -1483,6 +1483,13 @@ impl Chats {
             let is_program = |why: &Shows| matches!(why, Shows::Trouble(Why::ProgramIsOff(_)));
             let why = follow.and_then(why);
             let why = why.filter(|why| !(has_rows && is_program(why)));
+            page.refusal = if why.is_some() && !page.is_out_of_reach() {
+                follow
+                    .and_then(|follow| follow.refused().or_else(|| follow.trouble()))
+                    .and_then(crate::why::Explanation::from_failure)
+            } else {
+                None
+            };
             let stands = screens.now(&sheet.key);
             // Whoever keeps the connections calls a computer silent only after a while. A connection that breaks for a moment changes
             // nothing about the Fonso.
@@ -1510,6 +1517,7 @@ impl Chats {
                     false => shows(has_rows, drawn, why.or(program)),
                 },
                 not_answering,
+                trouble: None,
                 taking_in: stands.is_some_and(|stands| stands.intake),
                 host_unknown: stands.is_some_and(|stands| stands.host_unknown),
                 above: drawn.map(|drawn| drawn.shown().above()).unwrap_or_default(),
@@ -1892,6 +1900,31 @@ impl Chats {
     pub fn has_news(&self) -> Option<&PageId> {
         let page = self.shown_page()?;
         page.has_news().then_some(&page.id)
+    }
+
+    /// The answering computer of the refusal that the open page explains.
+    pub fn refusal_at(&self) -> Option<ComputerId> {
+        let page = self.shown_page()?;
+        page.refusal.as_ref()?;
+        page.at.as_ref()?.computer
+    }
+
+    /// New names can change the explanation without changing what the chat should read.
+    pub fn refusal_names_changed(&mut self) {
+        let Some(shown) = self.shown.as_ref() else {
+            return;
+        };
+        if let Some(page) = self.pages.iter_mut().find(|page| page.id == *shown) {
+            page.refusal_names_changed();
+        }
+    }
+
+    /// The open refusal's words, made for the batch going to the screen now.
+    pub fn words_for_refusal(
+        &self,
+        view: &phone_causes::View<'_>,
+    ) -> Option<phone_causes::Trouble> {
+        self.shown_page()?.refusal.as_ref()?.show(view)
     }
 
     /// What is new on the shown page. None when there is nothing.

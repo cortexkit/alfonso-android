@@ -58,7 +58,7 @@ object ShellsWords {
             Timed(say(R.string.step_running).then(ran.words), ran.changesAt)
         }
         is How.Quiet -> Spans.runs(how.since, now, seconds = false).let { quiet ->
-            Timed(say(R.string.shells_quiet, Filling.Words(quiet.words)), quiet.changesAt)
+            Timed(say(R.string.shells_quiet, Filling.Span(quiet.words)), quiet.changesAt)
         }
         How.Waiting -> say(R.string.shells_waiting).always()
         How.Open -> null
@@ -114,7 +114,7 @@ object ShellsWords {
             return Timed(how.words.then(say(R.string.shells_since, Filling.Time(began.text))), earliest(how.changesAt, began.changesAt))
         }
         val took = took(row) ?: return how
-        return Timed(how.words.then(say(R.string.shells_after, Filling.Words(took))), how.changesAt)
+        return Timed(how.words.then(say(R.string.shells_after, Filling.Span(took))), how.changesAt)
     }
 
     /** The line below the output of one that is over: "Finished · exit 0 · 2m 14s". Null while it isn't over. */
@@ -143,8 +143,7 @@ object ShellsWords {
     /** Beside the heading of the output: "9 lines so far". */
     fun output(output: ShellOutput, how: How): Sentence {
         if (output.isScreen) return say(R.string.step_screen)
-        val lines = count(R.plurals.step_lines, output.text.lines)
-        return if (isOver(how)) lines else say(R.string.step_so_far, Filling.Words(lines))
+        return count(if (isOver(how)) R.plurals.step_lines else R.plurals.step_lines_so_far, output.text.lines)
     }
 
     /** What was printed before the first line that is here. Null when nothing was. */

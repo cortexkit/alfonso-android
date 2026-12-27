@@ -148,7 +148,7 @@ class PagesTest {
     @Test
     fun `a part of CortexKit has its name, and never its id`() {
         assertEquals("Model Runner", Finished.text(partName("broca")))
-        assertEquals("Another service", Finished.text(partName("some-new-part")))
+        assertEquals("Unnamed service", Finished.text(partName("some-new-part")))
     }
 
     private fun bar(toSend: Count, unfinished: Count = Count(0, 0, 0), notes: Long = 3, answers: Long = 0, open: Long = 0) =

@@ -370,19 +370,19 @@ class SignInWords(private val clock: Clock) {
     private fun loses(allowance: Allowance): Sentence? {
         val amount = allowance.amount.toBigDecimalOrNull()?.takeIf { it.scale() in 0..MOST_DIGITS && it.precision() <= MOST_DIGITS } ?: return null
         val isOne = amount.compareTo(BigDecimal.ONE) == 0
-        fun of(one: Int, many: Int) = say(R.string.sign_in_loses, words(if (isOne) one else many, Filling.Amount(amount)))
+        fun of(one: Int, many: Int) = say(if (isOne) one else many, Filling.Amount(amount))
         return when (allowance.unit) {
             "usd" -> amount(amount.unscaledValue().toLong(), amount.scale().toLong(), "USD")?.let { say(R.string.sign_in_loses_dollars, Filling.Words(it)) }
-            "token" -> of(R.string.allowance_token_one, R.string.allowance_token_many)
-            "second" -> of(R.string.allowance_second_one, R.string.allowance_second_many)
-            "character" -> of(R.string.allowance_character_one, R.string.allowance_character_many)
-            "image" -> of(R.string.allowance_image_one, R.string.allowance_image_many)
-            "request" -> of(R.string.allowance_request_one, R.string.allowance_request_many)
-            "result" -> of(R.string.allowance_result_one, R.string.allowance_result_many)
-            "video" -> of(R.string.allowance_video_one, R.string.allowance_video_many)
-            "utf8_byte" -> of(R.string.allowance_utf8_one, R.string.allowance_utf8_many)
-            "utf16_unit" -> of(R.string.allowance_utf16_one, R.string.allowance_utf16_many)
-            else -> quoted(allowance.unit)?.let { say(R.string.sign_in_loses, words(R.string.amount_other, Filling.Amount(amount), it)) }
+            "token" -> of(R.string.sign_in_loses_token_one, R.string.sign_in_loses_token_many)
+            "second" -> of(R.string.sign_in_loses_second_one, R.string.sign_in_loses_second_many)
+            "character" -> of(R.string.sign_in_loses_character_one, R.string.sign_in_loses_character_many)
+            "image" -> of(R.string.sign_in_loses_image_one, R.string.sign_in_loses_image_many)
+            "request" -> of(R.string.sign_in_loses_request_one, R.string.sign_in_loses_request_many)
+            "result" -> of(R.string.sign_in_loses_result_one, R.string.sign_in_loses_result_many)
+            "video" -> of(R.string.sign_in_loses_video_one, R.string.sign_in_loses_video_many)
+            "utf8_byte" -> of(R.string.sign_in_loses_utf8_one, R.string.sign_in_loses_utf8_many)
+            "utf16_unit" -> of(R.string.sign_in_loses_utf16_one, R.string.sign_in_loses_utf16_many)
+            else -> quoted(allowance.unit)?.let { say(R.string.sign_in_loses_other, Filling.Amount(amount), it) }
         }
     }
 

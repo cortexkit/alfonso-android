@@ -27,6 +27,43 @@ fn reader() -> Phone {
     phone
 }
 
+#[test]
+fn paid_extras_do_not_add_to_spending_or_change_the_page() {
+    fn omit(value: &mut Value) -> usize {
+        match value {
+            Value::Object(object) => {
+                let had = usize::from(object.remove("paid_extras").is_some());
+                had + object.values_mut().map(omit).sum::<usize>()
+            }
+            Value::Array(values) => values.iter_mut().map(omit).sum(),
+            _ => 0,
+        }
+    }
+    for (file, spent) in [
+        ("budget-status.json", 256_000_000),
+        ("fleet-budget-status.json", 303_000_000),
+    ] {
+        let bytes = fs::read(fixtures().join("paid-extras-v1").join(file)).unwrap();
+        let sample: Value = serde_json::from_slice(&bytes).unwrap();
+        assert_eq!(sample["request"]["method"], STATUS);
+        let reply = &sample["reply"]["result"];
+        assert!(reply.is_object(), "{file}");
+        let mut before = reply.clone();
+        assert!(omit(&mut before) > 0, "{file}");
+        let reads = |reply: &Value| {
+            let mut phone = reader();
+            phone.says(0, reply);
+            let shown = phone.shown();
+            let project = shown.rows.iter().find(|row| {
+                matches!(&row.what, What::Project { name: Some(name), .. } if &**name == "spring-launch")
+            }).expect("the status names the project");
+            assert_eq!(project.amounts.unwrap().today.spent, Some(spent), "{file}");
+            (shown, phone.budgets.check())
+        };
+        assert_eq!(reads(reply), reads(&before), "{file}");
+    }
+}
+
 fn page(phone: &Phone) -> String {
     let shown = phone.shown();
     let mut out = format!(

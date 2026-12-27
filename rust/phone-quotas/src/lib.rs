@@ -14,6 +14,7 @@
 //! let mut quotas = Quotas::new(now);
 //! let studio = Computer {
 //!     key: "the key of studio".into(), number: ComputerId(1), is_here: true,
+//!     clock_ahead: Some(now.real),
 //!     offers: Some(Offers { reading: true, watch: true, reset: true }),
 //! };
 //! quotas.handle(Event::Computers(vec![studio]), now);
@@ -88,6 +89,7 @@ mod view;
 pub use events::{Came, Computer, Event, HoldEnd, HoldId, Offers, Order, ReadId, WatchId};
 pub use quotas::Quotas;
 pub use rows::*;
+pub use view::{CauseOf, SayTrouble};
 
 /// The types of the crates below that the events and pages are made of.
 pub use phone_changes::{

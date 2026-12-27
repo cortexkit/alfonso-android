@@ -227,6 +227,7 @@ internal class QuotasDownWriter(private val all: DownWriter, to: FlatBufferBuild
     }
 
     fun inQuotasAccountRow(from: AccountRowOfQuotas): Int {
+        val trouble = from.trouble?.let { all.causes.inCausesTrouble(it) } ?: 0
         val key = inQuotasAccountKey(from.key)
         val name = from.name?.let { text(it) } ?: 0
         val person = from.person?.let { inQuotasPerson(it) } ?: 0
@@ -236,6 +237,7 @@ internal class QuotasDownWriter(private val all: DownWriter, to: FlatBufferBuild
         val unmetered = places(from.unmetered) { inQuotasUnmeteredPool(it) }
         val credit = places(from.credit) { inQuotasCreditPool(it) }
         FlatInQuotasAccountRow.startInQuotasAccountRow(to)
+        FlatInQuotasAccountRow.addTrouble(to, trouble)
         FlatInQuotasAccountRow.addKey(to, key)
         FlatInQuotasAccountRow.addName(to, name)
         FlatInQuotasAccountRow.addPerson(to, person)
@@ -477,10 +479,12 @@ internal class QuotasDownWriter(private val all: DownWriter, to: FlatBufferBuild
     }
 
     fun inQuotasResetRow(from: ResetRowOfQuotas): Int {
+        val trouble = from.trouble?.let { all.causes.inCausesTrouble(it) } ?: 0
         val kind = from.kind?.let { inQuotasResetKind(it) } ?: 0
         val button = from.button?.let { inQuotasButton(it) } ?: 0
         val outcome = from.outcome?.let { inQuotasResetOutcome(it) } ?: 0
         FlatInQuotasResetRow.startInQuotasResetRow(to)
+        FlatInQuotasResetRow.addTrouble(to, trouble)
         FlatInQuotasResetRow.addKind(to, kind)
         FlatInQuotasResetRow.addAvailable(to, from.available)
         from.expiresAt?.let { present { FlatInQuotasResetRow.addExpiresAt(to, it) } }

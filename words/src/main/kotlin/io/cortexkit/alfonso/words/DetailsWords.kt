@@ -38,7 +38,16 @@ object DetailsWords {
 
     /** What stands in place of an empty list. */
     fun empty(tab: Tab, list: ListFacts, chosen: WorkKind?): Sentence = when (list.first) {
-        First.Reading -> if (tab == Tab.Work && chosen != null) say(R.string.details_reading_kind, Filling.Words(choice(chosen))) else say(R.string.details_reading)
+        First.Reading -> say(
+            when (chosen.takeIf { tab == Tab.Work }) {
+                null -> R.string.details_reading
+                WorkKind.Mason -> R.string.details_reading_masons
+                WorkKind.Sidekick -> R.string.details_reading_sidekicks
+                WorkKind.Consult -> R.string.details_reading_consult
+                WorkKind.Campaign -> R.string.details_reading_campaigns
+                is WorkKind.Other -> R.string.details_reading_other
+            },
+        )
         First.NotRead -> say(R.string.details_not_read)
         First.Read -> when (tab) {
             Tab.Work -> say(R.string.details_no_work)
@@ -147,7 +156,7 @@ object DetailsWords {
      * The first number can be smaller than the time between the two others, because it leaves out the pauses.
      */
     fun tookFromTo(took: WorkTime.Took, now: Long, clock: Clock): Timed {
-        val how = Filling.Words(took(took.time))
+        val how = Filling.Span(took(took.time))
         if (clock.isSameDay(took.began, took.ended)) {
             return say(R.string.work_took_from_to, how, Filling.Time(clock.time(took.began)), Filling.Time(clock.time(took.ended))).always()
         }

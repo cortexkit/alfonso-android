@@ -30,6 +30,8 @@ enum Whose {
     Copy(PageNumber, (u64, u64)),
     /// An approval, its computer, and when the look went out.
     Card(phone_approval::ReadId, Option<Number>, Millis),
+    /// Names needed by a spending card, from this pairing's lists.
+    Spending(ComputerKey, Number, super::spending::NamesOf),
     /// The text that has to be read before a yes to the open approval.
     Text(phone_approval::TextId),
     /// Whether a computer has the approval key.
@@ -54,6 +56,23 @@ pub(super) struct Looks {
 }
 
 impl Doing {
+    pub(super) fn look_for_spending_names(
+        &mut self,
+        computer: ComputerKey,
+        which: super::spending::NamesOf,
+        call: Call,
+        time: Millis,
+    ) {
+        if let Some(pairing) = self.number_of(&computer) {
+            self.look(
+                Whose::Spending(computer.clone(), pairing, which),
+                computer,
+                call,
+                time,
+            );
+        }
+    }
+
     fn look(
         &mut self,
         whose: Whose,
@@ -298,6 +317,9 @@ impl Doing {
                 self.approval_was_read(id, asked, answer, now);
             }
             Some(Whose::Text(id)) => self.text_was_opened(id, answer, now),
+            Some(Whose::Spending(computer, pairing, which)) => {
+                self.spending_names_were_read(computer, pairing, which, answer)
+            }
             Some(Whose::Key(number, run)) => self.key_was_looked_for(number, run, answer, now),
             Some(Whose::SecondKey(number, run)) => {
                 self.second_key_was_looked_for(number, run, answer, now);

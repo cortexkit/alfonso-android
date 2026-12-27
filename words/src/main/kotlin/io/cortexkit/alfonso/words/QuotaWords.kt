@@ -72,7 +72,9 @@ class QuotaWords(private val computer: (ComputerKey) -> ComputerName?, private v
 
     private fun left(name: LimitName): Sentence = when (name) {
         is LimitName.Named -> quoted(name.text)?.let { say(R.string.quota_named_left, it) } ?: say(R.string.quota_unnamed_left)
-        is LimitName.Minutes, is LimitName.Hours, is LimitName.Days -> say(R.string.quota_left, Filling.Words(limit(name)))
+        is LimitName.Minutes -> count(R.plurals.quota_minutes_left, name.number)
+        is LimitName.Hours -> count(R.plurals.quota_hours_left, name.number)
+        is LimitName.Days -> count(R.plurals.quota_days_left, name.number)
         LimitName.Day -> say(R.string.quota_day_left)
         LimitName.Week -> say(R.string.quota_week_left)
         LimitName.Month -> say(R.string.quota_month_left)
@@ -100,7 +102,16 @@ class QuotaWords(private val computer: (ComputerKey) -> ComputerName?, private v
     }
 
     /** "Week together". */
-    fun together(together: Together): Sentence = say(R.string.quota_together, Filling.Words(limit(together.name)))
+    fun together(together: Together): Sentence = when (val name = together.name) {
+        is LimitName.Named -> nameOf(name.text)?.let { say(R.string.quota_together, it) } ?: say(R.string.quota_unnamed_together)
+        is LimitName.Minutes -> count(R.plurals.quota_minutes_together, name.number)
+        is LimitName.Hours -> count(R.plurals.quota_hours_together, name.number)
+        is LimitName.Days -> count(R.plurals.quota_days_together, name.number)
+        LimitName.Day -> say(R.string.quota_day_together)
+        LimitName.Week -> say(R.string.quota_week_together)
+        LimitName.Month -> say(R.string.quota_month_together)
+        LimitName.Unnamed -> say(R.string.quota_unnamed_together)
+    }
 
     /** Beside it: "0.9 of 2 left". It says none and all only when that is so. */
     fun left(together: Together): Sentence {
@@ -133,7 +144,7 @@ class QuotaWords(private val computer: (ComputerKey) -> ComputerName?, private v
         Age.Fresh -> null
         is Age.Stale -> {
             val why = age.why?.let(::why)
-            age.readAt?.let { Ages.spelled(it, now) }?.let { Timed(say(R.string.quota_last_reading, Filling.Words(it.words)).then(why), it.changesAt) }
+            age.readAt?.let { Ages.spelled(it, now) }?.inside { say(R.string.quota_last_reading, it).then(why) }
                 ?: say(R.string.quota_refresh_failing).then(why).always()
         }
         is Age.Old -> age.readAt?.let { Ages.spelled(it, now) }?.inside { say(R.string.quota_last_reading, it) } ?: say(R.string.quota_age_unknown).always()

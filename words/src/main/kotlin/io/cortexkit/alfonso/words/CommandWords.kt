@@ -60,8 +60,8 @@ class CommandWords(private val fonso: String?, private val computer: ComputerNam
         "queued_in_recent_tail" -> say(R.string.command_cant_recent, calledFonso(fonso))
         "thinking_hold" -> say(R.string.command_cant_thinking, calledFonso(fonso))
         "summary_running" -> say(R.string.command_cant_summary)
-        "not_managed" -> say(R.string.command_cant_not_managed, partFirst(service))
-        "not_bound" -> say(R.string.command_cant_not_there, partFirst(service))
+        "not_managed" -> say(R.string.command_cant_not_managed, part(service))
+        "not_bound" -> say(R.string.command_cant_not_there, part(service))
         else -> say(R.string.command_cant_other)
     }
 

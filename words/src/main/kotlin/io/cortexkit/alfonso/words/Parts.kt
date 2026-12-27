@@ -39,13 +39,15 @@ private fun partOf(id: String): Int? = when (id) {
 
 internal fun knownPart(id: String): Filling? = partOf(id)?.let { words(it) }
 
-/** @param name what its computer calls it. An id in its place isn't a name. */
-internal fun part(id: String, name: String? = null): Filling = knownPart(id) ?: nameOf(name.takeIf { it != id }) ?: words(R.string.part_of_other)
-internal fun partFirst(id: String, name: String? = null): Filling =
-    knownPart(id) ?: nameOf(name.takeIf { it != id }) ?: words(R.string.part_of_other_first)
+/**
+ * A part of CortexKit in a sentence. One that this version doesn't know has a name, too: "Unnamed service".
+ *
+ * @param name what its computer calls it. An id in its place isn't a name.
+ */
+internal fun part(id: String, name: String? = null): Filling = knownPart(id) ?: calledService(name.takeIf { it != id })
 
 /** The name of a part of CortexKit as it stands by itself, as above the settings that belong to it. */
-fun partName(id: String): Sentence = say(R.string.name_alone, partFirst(id))
+fun partName(id: String): Sentence = say(R.string.name_alone, part(id))
 
 /**
  * "0:14" on the steady clock and the moment its seconds digit changes next. `changesAt` is only given when it is after

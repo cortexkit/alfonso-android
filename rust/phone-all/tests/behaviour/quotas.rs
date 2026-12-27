@@ -120,6 +120,7 @@ impl Ledger {
             }
             its.open.state = ResetState::Guarded {
                 last_sent_at,
+                last_sent_lasting: last_sent_at,
                 is_untold,
             };
         }
@@ -134,8 +135,15 @@ impl Ledger {
     fn leaves(&mut self, number: Number, computer: ComputerId, tap: &UseSavedReset, now: Now) {
         let id = phone_quotas::ComputerId(computer.0);
         let open = self.open();
-        let may = open.may_use(id, &tap.reset, tap.read_at, now.real);
-        let is_repeat = *tap == UseSavedReset::again(tap.reset.clone(), tap.read_at);
+        let clocks = phone_changes::Now {
+            steady: now.steady,
+            real: now.real,
+            lasting: now.real,
+        };
+        let may = open.may_use(id, &tap.reset, tap.read_lasting, clocks);
+        let mut again = UseSavedReset::again(tap.reset.clone(), tap.read_at);
+        again.read_lasting = tap.read_lasting;
+        let is_repeat = *tap == again;
         match may {
             MayUse::New if !is_repeat => {
                 self.requests += 1;
@@ -186,6 +194,7 @@ impl Ledger {
             Settles::ThisComputer => {
                 its.open.state = ResetState::Guarded {
                     last_sent_at: its.last_sent_at,
+                    last_sent_lasting: its.last_sent_at,
                     is_untold: false,
                 }
             }
@@ -907,6 +916,7 @@ fn with_resets(session: u64, state: ResetState) -> Facts {
 fn only_what_stood_on_the_page_was_read() {
     let untold = ResetState::Guarded {
         last_sent_at: NOW.real,
+        last_sent_lasting: NOW.real,
         is_untold: true,
     };
     let mut phone = Phone::new(Quotas::new(Random::system()), studio(1));

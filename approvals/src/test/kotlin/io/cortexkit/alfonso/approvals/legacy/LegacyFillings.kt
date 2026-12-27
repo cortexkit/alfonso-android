@@ -48,8 +48,10 @@ internal fun ComputerName?.first(): Filling = named() ?: words(R.string.the_comp
 internal fun theFonsoFirst(name: String?): Filling = nameOf(name) ?: words(R.string.the_fonso_first)
 internal fun aFonso(name: String?): Filling = nameOf(name) ?: words(R.string.a_fonso)
 
-internal fun partFirst(id: String): Filling = partName(id).with.single()
-internal fun knownPart(id: String): Filling? = partFirst(id).takeUnless { (it as? Filling.Words)?.sentence?.resource == R.string.part_of_other_first }
+// The shared approval sentences say "another service" where the app's own pages say "Unnamed service".
+internal fun knownPart(id: String): Filling? = partName(id).with.single() as? Filling.Words
+internal fun partFirst(id: String): Filling = knownPart(id) ?: words(R.string.part_of_other_first)
+internal fun legacyPartName(id: String): Sentence = say(R.string.name_alone, partFirst(id))
 internal fun part(id: String): Filling = knownPart(id) ?: words(R.string.part_of_other)
 
 internal fun listed(parts: List<Filling>): Filling? = when (parts.size) {

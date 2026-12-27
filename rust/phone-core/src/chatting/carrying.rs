@@ -407,10 +407,15 @@ impl Work {
         let Some(chatting) = &mut self.chats.chatting else {
             return;
         };
-        if chatting.has_news()
-            && self.shared.has_room(&View::Chat)
-            && let Some((number, batch)) = chatting.batch()
+        let has_room = self.shared.has_room(&View::Chat);
+        if has_room {
+            chatting.check_refusal_names(self.features.facts());
+        }
+        if has_room
+            && chatting.has_news()
+            && let Some((number, mut batch)) = chatting.batch()
         {
+            batch.facts.trouble = chatting.words_for_refusal(self.features.facts());
             self.chats.revision += 1;
             self.shared.tell(Batch {
                 view: View::Chat,

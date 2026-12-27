@@ -420,3 +420,24 @@ impl Refusal {
         }
     }
 }
+
+#[cfg(test)]
+#[test]
+fn recorded_causes_leave_the_voice_refusal_reader_unchanged() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures/cause-refusals-v1");
+    let subdir = "phone-voice-message";
+    let read = |file: &std::path::Path| {
+        let sample: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(file).unwrap()).unwrap();
+        let answer = &sample["answer"];
+        let detail = answer.get("detail").map(serde_json::Value::to_string);
+        Refusal::read(answer["code"].as_str().unwrap(), detail.as_deref())
+    };
+    for file in std::fs::read_dir(dir.join("after").join(subdir)).unwrap() {
+        let file = file.unwrap();
+        assert_eq!(
+            read(&dir.join("before").join(subdir).join(file.file_name())),
+            read(&file.path())
+        );
+    }
+}

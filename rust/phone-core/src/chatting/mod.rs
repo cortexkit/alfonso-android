@@ -224,6 +224,8 @@ pub(crate) struct Renamed {
 
 pub(crate) struct Chatting {
     chats: Chats,
+    /// Names last seen by the cause view, not the words rendered from them.
+    refusal_names: Option<RefusalNames>,
     /// The page that is shown, with the number of this opening.
     open: Option<(PageId, PageNumber)>,
     /// The step and the search, over the chat or under it.
@@ -254,6 +256,16 @@ pub(crate) struct Chatting {
     /// When the keeper last heard that a computer has said something.
     signed: BTreeMap<ComputerId, Millis>,
     list: Vec<ToDo>,
+}
+
+#[derive(PartialEq, Eq)]
+struct RefusalNames {
+    computer: Arc<phone_feature::ComputerName>,
+    fonsos: Arc<[phone_feature::Fonso]>,
+    projects: Arc<phone_feature::KeyLabels>,
+    saved: Arc<phone_feature::SavedLabels>,
+    language: phone_feature::causes::Language,
+    version: Arc<str>,
 }
 
 fn now_of(time: Time) -> Now {
@@ -291,6 +303,7 @@ impl Chatting {
     ) -> Self {
         Self {
             chats: Chats::new(zone),
+            refusal_names: None,
             open: None,
             behind: behind::Behind::default(),
             near: near::Near::default(),
@@ -939,6 +952,40 @@ impl Chatting {
 
     pub fn has_news(&self) -> bool {
         self.open.is_some() && self.chats.has_news().is_some()
+    }
+
+    pub fn check_refusal_names(&mut self, facts: &phone_feature::Facts) {
+        let names = self
+            .chats
+            .refusal_at()
+            .and_then(|at| facts.computer(at))
+            .map(|its| RefusalNames {
+                computer: its.name.clone(),
+                fonsos: facts.fonsos.clone(),
+                projects: facts.projects.clone(),
+                saved: facts.saved.clone(),
+                language: facts.language,
+                version: facts.app_version.clone(),
+            });
+        if self.refusal_names != names {
+            self.refusal_names = names;
+            self.chats.refusal_names_changed();
+        }
+    }
+
+    /// What a refusal says now, independently of when the chat is read again.
+    pub fn words_for_refusal(
+        &self,
+        facts: &phone_feature::Facts,
+    ) -> Option<phone_feature::causes::Trouble> {
+        let key = &facts.computer(self.chats.refusal_at()?)?.key;
+        let names = phone_feature::causes::KnownNames::new(facts, key);
+        let mut view = names.view("occipital");
+        view.fonso = self
+            .whose_is_open()
+            .and_then(Whose::fonso)
+            .map(FonsoId::as_str);
+        self.chats.words_for_refusal(&view)
     }
 
     /// What is new on the page, and the number of its opening.

@@ -139,15 +139,17 @@ object HomeWords {
 
     /** "Couldn't read the board and asks from studio." Null when everything could be read. */
     fun notRead(row: HomeRow): Sentence? {
-        // In the order of the page, whatever the order in which the computer has named them.
-        val parts = RowPart.entries.filter { it in row.unreadableParts }.map { part ->
-            when (part) {
-                RowPart.Board -> words(R.string.part_board)
-                RowPart.Questions -> words(R.string.part_asks)
-                RowPart.Work -> words(R.string.part_work)
-            }
+        val (named, unknown) = when (row.unreadableParts.toSet()) {
+            emptySet<RowPart>() -> return null
+            setOf(RowPart.Board) -> R.string.not_read_board to R.string.not_read_board_unknown
+            setOf(RowPart.Questions) -> R.string.not_read_asks to R.string.not_read_asks_unknown
+            setOf(RowPart.Work) -> R.string.not_read_work to R.string.not_read_work_unknown
+            setOf(RowPart.Board, RowPart.Questions) -> R.string.not_read_board_asks to R.string.not_read_board_asks_unknown
+            setOf(RowPart.Board, RowPart.Work) -> R.string.not_read_board_work to R.string.not_read_board_work_unknown
+            setOf(RowPart.Questions, RowPart.Work) -> R.string.not_read_asks_work to R.string.not_read_asks_work_unknown
+            else -> R.string.not_read_all to R.string.not_read_all_unknown
         }
-        return listed(parts)?.let { if (row.computer == null) say(R.string.not_read_from_unknown, it) else say(R.string.not_read_from, it, row.computer.calledComputer()) }
+        return if (row.computer == null) say(unknown) else say(named, row.computer.calledComputer())
     }
 
     /** The dot at "Rooms" in the menu, for somebody who hears the page. Null when there's none. */

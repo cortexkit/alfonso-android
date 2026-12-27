@@ -218,12 +218,18 @@ impl Quotas {
             return;
         };
         let read_at = account.entry.fetched_at;
+        let clock = self
+            .lanes
+            .iter()
+            .find(|lane| lane.computer.key == account.from)
+            .and_then(|lane| lane.computer.clock_ahead);
         let read = self.not_known(account).filter(|open| kind_of(open) == kind);
         let read = read.map(|open| open.reset.clone()).collect();
         let tap = match offer.button {
             Button::HoldAgain { .. } => UseSavedReset::again(offer.reset.clone(), read_at),
             _ => UseSavedReset::new(offer.reset.clone(), read_at),
-        };
+        }
+        .timed(self.now, clock);
         self.are_read(read, turn);
         let id = HoldId(turn.next());
         self.told
@@ -272,10 +278,30 @@ impl Quotas {
                 lane.reads_now(turn);
             }
         }
+        let (reasons, message) = match end {
+            HoldEnd::Refused {
+                detail, message, ..
+            } => (
+                detail.as_deref().and_then(phone_causes::Reasons::of),
+                message.clone(),
+            ),
+            HoldEnd::Answer(body) => {
+                let reasons = serde_json::from_slice::<serde_json::Value>(body)
+                    .ok()
+                    .and_then(|answer| {
+                        phone_causes::Reasons::in_value(answer.get("result").unwrap_or(&answer))
+                    });
+                (reasons, None)
+            }
+            _ => (None, None),
+        };
         self.told.push(Told {
             account: hold.account,
             kind: hold.kind,
             outcome,
+            computer: hold.computer,
+            reasons,
+            message,
         });
     }
 
@@ -283,7 +309,7 @@ impl Quotas {
     fn wakes_for_a_button(&self, turn: &mut Turn) {
         let moments = (self.resets.0.iter()).filter_map(|open| match open.state {
             ResetState::InDoubt { repeat_until } => Some(repeat_until),
-            state => state.guarded_until(),
+            state => state.guarded_until(self.now),
         });
         for until in moments.filter(|until| *until > self.now.real) {
             turn.has_come(self.now.steady + (until - self.now.real));

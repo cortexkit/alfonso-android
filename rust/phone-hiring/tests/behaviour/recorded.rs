@@ -409,6 +409,32 @@ fn the_changes_of_a_proposal_have_their_titles() {
     }
 }
 
+#[test]
+fn the_recorded_delivery_is_visible_and_sent_back_unchanged() {
+    use phone_hiring::Delivery;
+    let record = sample(APP, "catalog-card-with-changes")["reply"]["result"].clone();
+    let proposal = Proposal::read(&record).expect("a proposal");
+    let Proposed::Hire(hire) = proposal.page(&names()).proposed else {
+        panic!("a hire")
+    };
+    assert_eq!(hire.hidden, 0);
+    assert_eq!(hire.changes.len(), 4);
+    let change = &hire.changes[1];
+    assert_eq!(
+        (&*change.title, change.on, change.delivery),
+        ("Review skill", true, Some(Delivery::Pinned))
+    );
+    assert_ne!(hire.can_hire, Err(CannotHire::NotAllShown));
+
+    let mut phone = Phone::ready(change_first(&record));
+    assert_eq!(phone.hiring.page().changes, hire.changes);
+    let request = params(&phone.presses().expect("it goes"));
+    assert_eq!(
+        request["configuration"][1],
+        serde_json::json!({"delivery": "pinned", "id": "@cortexkit/review-skill", "kind": "skill"})
+    );
+}
+
 /// The cases that no part of this crate reads, each with whose they are.
 #[test]
 fn nothing_recorded_is_forgotten() {
@@ -453,6 +479,7 @@ fn nothing_recorded_is_forgotten() {
         "ask-list-open-proposals",
         "ask-watch-hire-proposal",
         "catalog-approve-with-picks",
+        "catalog-card-with-changes",
         "catalog-card-with-picks",
         "configuration-titles-answered-phone",
         "configuration-titles-legacy-ask",
@@ -465,7 +492,7 @@ fn nothing_recorded_is_forgotten() {
         "persona-choices-before-hire",
         "persona-choices-paired-desktop",
     ];
-    assert_eq!(samples(APP).len(), 96);
+    assert_eq!(samples(APP).len(), 97);
     for (name, case) in samples(APP).iter().chain(&samples(PERSONA)) {
         let is_known = case["request"]["method"] == "agent.hire"
             || elsewhere.contains(&name.as_str())

@@ -44,7 +44,7 @@ object BoardWords {
     /** How old the board is, "Last read 12m ago", for a page whose computer doesn't answer. Null when the board is so now. */
     fun age(board: BoardFacts, now: Long): Timed? = board.asOf?.let { at -> Ages.ago(at, now).inside { say(R.string.board_as_of, it) } }
 
-    internal fun empty(fonso: String?): Sentence = say(R.string.board_empty, nameOf(fonso) ?: words(R.string.this_fonso))
+    internal fun empty(fonso: String?): Sentence = nameOf(fonso)?.let { say(R.string.board_empty, it) } ?: say(R.string.board_empty_unknown)
 
     /** How many lanes this version can't read. Null when it can read all. */
     fun unreadableLanes(board: BoardFacts): Sentence? = board.unreadableLanes.takeIf { it > 0 }?.let { count(R.plurals.board_unreadable_lanes, it) }
@@ -114,20 +114,21 @@ object BoardWords {
 
     private fun waits(target: Target, since: Long?, now: Long): Timed {
         val age = since?.let { Ages.short(it, now) }
+        fun alone(sentence: Int) = say(sentence).then(age?.words).let { Timed(it, age?.changesAt) }
         val what = when (target) {
             is Target.YourAnswer -> return yourAnswer(target.parked, since, now)
-            is Target.Described -> quoted(target.words.text)?.let { words(R.string.quoted, it) } ?: words(R.string.wait_outside)
-            Target.Outside -> words(R.string.wait_outside)
+            is Target.Described -> quoted(target.words.text)?.let { words(R.string.quoted, it) } ?: return alone(R.string.item_waiting_outside)
+            Target.Outside -> return alone(R.string.item_waiting_outside)
             is Target.Fonso -> nameOf(target.fonso.name) ?: return age?.insideSpan { say(R.string.item_waiting_since_unknown, it) }
                 ?: say(R.string.item_waiting_unknown).always()
-            Target.Worker -> words(R.string.wait_worker)
-            Target.Consult -> words(R.string.wait_consult)
-            Target.Ci -> words(R.string.wait_ci)
-            Target.Timer -> words(R.string.wait_timer)
-            Target.GitHub -> words(R.string.wait_github)
-            Target.Git -> words(R.string.wait_git)
-            Target.File -> words(R.string.wait_file)
-            Target.Watcher -> words(R.string.wait_watcher)
+            Target.Worker -> return alone(R.string.item_waiting_worker)
+            Target.Consult -> return alone(R.string.item_waiting_consult)
+            Target.Ci -> return alone(R.string.item_waiting_ci)
+            Target.Timer -> return alone(R.string.item_waiting_timer)
+            Target.GitHub -> return alone(R.string.item_waiting_github)
+            Target.Git -> return alone(R.string.item_waiting_git)
+            Target.File -> return alone(R.string.item_waiting_file)
+            Target.Watcher -> return alone(R.string.item_waiting_watcher)
         }
         return age?.insideSpan { say(R.string.item_waiting_since, what, it) } ?: say(R.string.item_waiting, what).always()
     }

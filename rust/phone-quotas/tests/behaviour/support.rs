@@ -33,6 +33,7 @@ pub fn computer(number: u32, name: &str) -> Computer {
         key: name.into(),
         number: ComputerId(number),
         is_here: true,
+        clock_ahead: Some(REAL),
         offers: Some(ALL),
     }
 }

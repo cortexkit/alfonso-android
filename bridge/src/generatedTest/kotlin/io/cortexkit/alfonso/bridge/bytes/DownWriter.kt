@@ -39,6 +39,9 @@ internal class DownWriter(private val to: FlatBufferBuilder) {
     private var cachedCatalog: CatalogDownWriter? = null
     internal val catalog: CatalogDownWriter
         get() = cachedCatalog ?: CatalogDownWriter(this, to).also { cachedCatalog = it }
+    private var cachedCauses: CausesDownWriter? = null
+    internal val causes: CausesDownWriter
+        get() = cachedCauses ?: CausesDownWriter(this, to).also { cachedCauses = it }
     private var cachedChanges: ChangesDownWriter? = null
     internal val changes: ChangesDownWriter
         get() = cachedChanges ?: ChangesDownWriter(this, to).also { cachedChanges = it }

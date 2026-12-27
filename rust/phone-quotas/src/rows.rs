@@ -105,6 +105,8 @@ pub struct Together {
 /// One account on its provider's card.
 #[derive(Clone, Debug, PartialEq)]
 pub struct AccountRow {
+    /// What the service said about numbers it couldn't read afresh.
+    pub trouble: Option<phone_causes::Trouble>,
     /// For [`Event::Open`](crate::Event::Open).
     pub key: AccountKey,
     /// Its name. Without one, the provider's stands for it. A key that the person has given a name has both: "DeepSeek · server".
@@ -461,6 +463,8 @@ pub struct SavedResets {
 /// One kind of saved reset.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ResetRow {
+    /// The service's reason beside what the phone knows of the outcome.
+    pub trouble: Option<phone_causes::Trouble>,
     /// What it restores. `None` for a provider without kinds.
     pub kind: Option<ResetKind>,
     /// How many there are of this kind.

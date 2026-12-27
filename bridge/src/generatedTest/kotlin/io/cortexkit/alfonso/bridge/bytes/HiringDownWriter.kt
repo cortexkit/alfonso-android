@@ -193,6 +193,7 @@ internal class HiringDownWriter(private val all: DownWriter, to: FlatBufferBuild
         FlatInHiringChange.addKind(to, from.kind.ordinal)
         FlatInHiringChange.addTitle(to, title)
         FlatInHiringChange.addOn(to, from.on)
+        from.delivery?.let { present { FlatInHiringChange.addDelivery(to, it.ordinal) } }
         return FlatInHiringChange.endInHiringChange(to)
     }
 

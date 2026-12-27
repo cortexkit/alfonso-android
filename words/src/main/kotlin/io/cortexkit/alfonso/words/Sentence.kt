@@ -44,6 +44,9 @@ sealed interface Filling {
             Provider(R.string.unnamed_provider),
             Persona(R.string.unnamed_persona),
             Model(R.string.unnamed_model),
+            Service(R.string.unnamed_service),
+            Person(R.string.room_someone),
+            UnknownFonso(R.string.perm_unknown_fonso),
         }
     }
 

@@ -117,6 +117,18 @@ impl Work {
                 .unwrap_or_else(|| Arc::new(work))
         });
         Some(Facts {
+            language: phone_feature::causes::Language::choose(self.app_language),
+            app_version: if *known.app_version == self.app_version {
+                known.app_version.clone()
+            } else {
+                self.app_version.as_str().into()
+            },
+            projects: if may_differ {
+                meeting.project_names_for_features(&known.projects)
+            } else {
+                known.projects.clone()
+            },
+            saved: doing.map_or_else(|| known.saved.clone(), Doing::saved_labels),
             lasting_offset: Some(now.lasting_offset()),
             owed,
             not_owed,

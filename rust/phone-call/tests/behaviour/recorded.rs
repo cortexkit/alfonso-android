@@ -142,6 +142,53 @@ fn a_refused_token_ends_the_call_and_still_gets_an_end() {
 }
 
 #[test]
+fn recorded_causes_do_not_change_a_refused_call() {
+    let sums = std::fs::read_to_string(folder("cause-refusals-v1").join("SHA256SUMS")).unwrap();
+    let mut pairs = 0;
+    for line in sums.lines() {
+        let (sum, path) = line.split_once("  ").unwrap();
+        let bytes = std::fs::read(folder("cause-refusals-v1").join(path)).unwrap();
+        assert_eq!(format!("{:x}", Sha256::digest(&bytes)), sum, "{path}");
+        let Some(file) = path.strip_prefix("after/") else {
+            continue;
+        };
+        let before: Value = serde_json::from_slice(
+            &std::fs::read(folder("cause-refusals-v1/before").join(file)).unwrap(),
+        )
+        .unwrap();
+        let after: Value = serde_json::from_slice(&bytes).unwrap();
+        assert!(after["answer"]["detail"]["causes"].is_array(), "{file}");
+        let google = file.starts_with("phone-gemini");
+        let operation = after["request"]["method"].as_str().unwrap();
+        let run = |sample: &Value| {
+            let mut phone = match operation {
+                "realtime.token" if google => asks_google(),
+                "realtime.token" => Phone::asks(),
+                _ => Phone::runs(),
+            };
+            let answer = outcome(sample);
+            let actions = match operation {
+                "realtime.call_started" => {
+                    // This protocol doesn't report starts, so it has no page transition to refuse.
+                    assert!(phone.asked(operation).is_none());
+                    Vec::new()
+                }
+                "realtime.call_ended" => {
+                    phone.does(Event::HangUp(CALL));
+                    phone.answers(operation, answer)
+                }
+                "realtime.token" => phone.answers(operation, answer),
+                _ => panic!("{operation}"),
+            };
+            (phone.page(), actions)
+        };
+        assert_eq!(run(&before), run(&after), "{file}");
+        pairs += 1;
+    }
+    assert_eq!(pairs, 6);
+}
+
+#[test]
 fn an_offer_that_the_computer_would_refuse_is_never_sent() {
     let recorded = live("token_offer_invalid");
     let sdp = recorded["request"]["params"]["offer_sdp"].as_str().unwrap();

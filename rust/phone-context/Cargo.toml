@@ -11,6 +11,7 @@ phone-link = { path = "../phone-link" }
 phone-merge = { path = "../phone-merge" }
 # For the names of the services.
 phone-wire = { path = "../phone-wire" }
+phone-words = { path = "../phone-words" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["raw_value"] }
 

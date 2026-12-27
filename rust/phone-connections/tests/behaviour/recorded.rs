@@ -20,7 +20,7 @@ fn every_recorded_answer_shows_its_page() {
     let list =
         fs::read_to_string(root.join("fixtures/SHA256SUMS")).expect("the list of the samples");
     let files: Vec<&str> = list.lines().map(|line| &line[66..]).collect();
-    assert_eq!(files.len(), 45);
+    assert_eq!(files.len(), 49);
     let mut seen: Vec<String> = Vec::new();
     for file in files {
         let mut parts = Vec::new();

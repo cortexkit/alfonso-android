@@ -318,8 +318,7 @@ fn a_summary_is_read_with_each_notice_and_without_a_watch_every_five_seconds() {
     assert!(phone.find(CONTEXT_WATCH).is_some());
 }
 
-/// The computer says why no model may make the summary, and that goes before what it waits for. Another reason than the one that this
-/// version knows counts as none.
+/// No model goes before what the summary waits for; other words belong beside the usual waiting notice.
 #[test]
 fn a_summary_that_no_model_may_make_says_what_the_person_can_do() {
     let mut phone = asking();
@@ -341,7 +340,48 @@ fn a_summary_that_no_model_may_make_says_what_the_person_can_do() {
     phone.answers_summary(row("from_a_later_version"));
     let summary = phone.facts().summary.clone().expect("it waits");
     assert_eq!(summary.stands, SummaryStands::WaitsForModel);
-    assert_eq!(summary.message, None);
+    assert_eq!(
+        summary.message.as_deref(),
+        Some("Allow it in the settings.")
+    );
+    assert_eq!(summary.next_try, Some(99));
+}
+
+#[test]
+fn a_summary_pause_uses_a_readable_reason_even_when_the_code_is_new() {
+    let cases = [
+        ("The earlier approval no longer applies.".to_owned(), true),
+        ("x".repeat(500), true),
+        ("x".repeat(501), false),
+        (" ".to_owned(), false),
+        ("\u{200D}".to_owned(), false),
+        ("hidden\u{200B}".to_owned(), false),
+    ];
+    for (message, readable) in cases {
+        let mut phone = asking();
+        phone.answers_summary(json!({
+            "state": "paused", "until_ms": 99,
+            "cause": {"code": "spending_changed", "message": message},
+        }));
+        let summary = phone
+            .facts()
+            .summary
+            .as_ref()
+            .expect("the summary is paused");
+        assert_eq!(summary.next_try, Some(99));
+        assert_eq!(
+            summary.message.as_deref(),
+            readable.then_some(message.as_str())
+        );
+        assert_eq!(
+            summary.stands,
+            if readable {
+                SummaryStands::Paused
+            } else {
+                SummaryStands::PausedAfterFailure
+            }
+        );
+    }
 }
 
 fn session_of(name: &str) -> Value {
@@ -465,6 +505,27 @@ fn waits_for_a_message() -> Failure {
         "store_unavailable",
         &json!({"reason": "waits_for_next_message"}),
     )
+}
+
+#[test]
+fn recorded_causes_do_not_change_a_context_read_refusal() {
+    let sample: Value = serde_json::from_slice(include_bytes!(
+        "fixtures/mc-causes-v1/chat_ready_with_next_message.json"
+    ))
+    .unwrap();
+    let response = &sample["response"]["error"];
+    let code = response["code"].as_str().unwrap();
+    let detail = response["detail"].clone();
+    let mut before = detail.clone();
+    assert!(before.as_object_mut().unwrap().remove("causes").is_some());
+    for detail in [&before, &detail] {
+        let mut phone = asking();
+        phone.fails(SECTION, refused_with(code, detail));
+        phone.waits(500 * SECOND);
+        assert_eq!(*fills(&phone), Fills::StartsWithNextMessage);
+        assert!(!phone.facts().fills_failed);
+        assert_eq!(asked_what_fills(&phone), 1);
+    }
 }
 
 /// A chat with one step from before it was moved. Magic Context was asked before the steps were there.

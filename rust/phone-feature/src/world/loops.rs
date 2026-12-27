@@ -285,6 +285,15 @@ impl<T: Toy> World<T> {
         if self.is_patient && self.dice.once_in(3) && self.comes_back() {
             return Ok(());
         }
+        let right = self.now.steady + self.lasting_offset;
+        if self.now.real != right && self.clock_dice.once_in(15) {
+            self.now.real = right;
+            self.notes("the phone sets its date right while the app runs".to_owned());
+            self.facts_may_differ();
+            self.events.push_back(Event::Wakes);
+            // Deliver the time change before the screen opens or closes another page.
+            self.settle()?;
+        }
         let what = match self.dice.below(28) {
             // Whoever stays touches the page instead of opening another one or leaving.
             9..=12 | 18 if self.is_patient && self.page.is_some() && !self.dice.once_in(8) => 13,
@@ -782,10 +791,14 @@ impl<T: Toy> World<T> {
             });
         let on_top = self.page.as_ref().filter(|page| page.is_on_top);
         Facts {
+            language: Default::default(),
+            app_version: "0.1.0".into(),
             lasting_offset: Some(self.lasting_offset),
             computers: computers.collect(),
             account_members: Default::default(),
             fonsos: fonsos.collect(),
+            projects: Arc::default(),
+            saved: Arc::default(),
             in_front: self.in_front,
             on_top: on_top.map(|page| page.number),
             has_network: true,

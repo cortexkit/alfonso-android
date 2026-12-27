@@ -84,6 +84,7 @@ mod settled;
 mod shares;
 mod signing;
 mod speech;
+mod spending;
 mod taps;
 #[cfg(test)]
 mod tests;
@@ -504,6 +505,7 @@ impl Doing {
             is_one_gone = true;
             self.has_no_session(*number);
             self.forget_approval_app_proof(key);
+            self.approvals.spending_names.forget(key);
             self.updating.retain(|its| its != number);
             self.signs_nothing_for(*number);
             let gone = phone_changes::Event::Unpaired(ComputerId(*number));

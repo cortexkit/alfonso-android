@@ -11,6 +11,7 @@ import io.cortexkit.alfonso.bridge.features.ReadNow
 import io.cortexkit.alfonso.bridge.hiring.AlsoOn
 import io.cortexkit.alfonso.bridge.hiring.CannotHire
 import io.cortexkit.alfonso.bridge.hiring.Change
+import io.cortexkit.alfonso.bridge.hiring.Delivery
 import io.cortexkit.alfonso.bridge.hiring.Ended
 import io.cortexkit.alfonso.bridge.hiring.Exists
 import io.cortexkit.alfonso.bridge.hiring.Field
@@ -76,8 +77,7 @@ object HiringWords {
         }
         is PersonaShown.Written -> {
             val workspace = nameOf(hire.place?.name)?.takeIf { hire.isWorkspace }
-            val place = workspace?.let { words(R.string.hire_the_workspace, it) } ?: words(R.string.hire_its_workspace)
-            say(R.string.hire_persona_new, calledFonso(head), place)
+            workspace?.let { say(R.string.hire_persona_new_in, calledFonso(head), it) } ?: say(R.string.hire_persona_new_unknown, calledFonso(head))
         }
     }
 
@@ -101,8 +101,15 @@ object HiringWords {
      * "Code reading: off". The computer names the thing. Where it has no name, its technical one stands there, so that a person can
      * judge every change.
      */
-    fun change(change: Change): Sentence =
-        say(if (change.on) R.string.hire_change_on else R.string.hire_change_off, nameOf(change.title) ?: words(R.string.hire_a_change))
+    fun change(change: Change): Sentence {
+        val line = if (!change.on) R.string.hire_change_off else when (change.delivery) {
+            Delivery.Direct -> R.string.hire_change_direct
+            Delivery.Pinned -> R.string.hire_change_pinned
+            Delivery.Search -> R.string.hire_change_search
+            null -> R.string.hire_change_on
+        }
+        return say(line, nameOf(change.title) ?: words(R.string.hire_a_change))
+    }
 
     /** "2 changes from the persona's defaults", above the changes. The ones that can't be shown count, too. Null when there are none. */
     fun changed(hire: ToHire): Sentence? = (hire.changes.size + hire.hidden).takeIf { it > 0 }?.let { count(R.plurals.hire_changes, it) }
@@ -189,17 +196,18 @@ object HiringWords {
         calledFonso(name),
         calledProgram(hire?.runner?.name),
         calledModel(hire?.model?.name),
-        nameOf(hire?.reportsTo?.name) ?: words(R.string.hire_its_head),
+        nameOf(hire?.reportsTo?.name),
         computer,
     )
 
     /** The reason for a code of a hire, whether on a proposal or on the page of a hire from this phone. */
-    private fun reasonFor(reason: Reason, who: Filling, program: Filling, model: Filling, head: Filling, computer: ComputerName?): Sentence = when (reason.code) {
+    /** @property program null when it has no name that this version knows, and the same with [head]. */
+    private fun reasonFor(reason: Reason, who: Filling, program: Filling?, model: Filling, head: Filling?, computer: ComputerName?): Sentence = when (reason.code) {
         "caller_not_admitted" -> say(R.string.hire_not_offered, computer.calledComputer())
         "folder_missing" -> say(R.string.hire_why_folder_missing, computer.calledComputer())
         "folder_not_on_this_computer" -> say(R.string.hire_why_folder_elsewhere, computer.calledComputer())
         "folder_not_approved" -> say(R.string.hire_why_folder_not_approved)
-        "harness_not_supported" -> say(R.string.hire_why_harness, program)
+        "harness_not_supported" -> program?.let { say(R.string.hire_why_harness, it) } ?: say(R.string.hire_why_harness_unknown)
         "hire_catalog_pick_required" -> say(R.string.hire_has_choices)
         "identity_key_conflict" -> say(R.string.hire_why_clash)
         "identity_pending" -> say(R.string.hire_why_name_pending, who)
@@ -207,7 +215,7 @@ object HiringWords {
         "name_conflict" -> say(R.string.hire_why_name_taken)
         "invalid_params" -> say(R.string.hire_why_unreadable)
         "invalid_supervisor" -> say(R.string.hire_why_supervisor)
-        "model_not_offered" -> say(R.string.hire_why_model, program, model)
+        "model_not_offered" -> program?.let { say(R.string.hire_why_model, it, model) } ?: say(R.string.hire_why_model_unknown, model)
         "persona_failed" -> say(R.string.hire_why_persona)
         "persona_not_head_persona" -> say(R.string.hire_why_not_head)
         "placement_taken" -> say(R.string.hire_why_taken)
@@ -216,12 +224,12 @@ object HiringWords {
         "proposal_not_open" -> say(R.string.hire_why_not_open)
         "purpose_required" -> say(R.string.hire_why_purpose)
         "request_key_conflict", "request_key_reserved" -> say(R.string.hire_why_again)
-        "runner_unsupported" -> say(R.string.hire_why_cant_run, program, model)
+        "runner_unsupported" -> program?.let { say(R.string.hire_why_cant_run, it, model) } ?: say(R.string.hire_why_cant_run_unknown, model)
         "start_failed" -> say(R.string.hire_why_chat)
         "rootless_workspace_unavailable" -> say(R.string.hire_why_own_folder, computer.calledComputer())
         "store_error" -> say(R.string.hire_why_store)
         "note_failed" -> say(R.string.hire_why_note)
-        "notice_failed" -> say(R.string.hire_why_notice, head)
+        "notice_failed" -> head?.let { say(R.string.hire_why_notice, it) } ?: say(R.string.hire_why_notice_unknown)
         "unknown_op" -> say(R.string.hire_why_reports, computer.calledComputer())
         "placement_root_changed" -> say(R.string.hire_why_folders_changed)
         "supervisor_cycle" -> say(R.string.hire_why_loop)
@@ -436,7 +444,7 @@ object HiringWords {
         val titles = listOf(
             say(R.string.hire_step_make, nameOf(page.name) ?: Filling.Name("…")),
             say(R.string.hire_step_persona),
-            say(R.string.hire_step_start, runnerFilling(page.runner.name)),
+            runnerFilling(page.runner.name)?.let { say(R.string.hire_step_start, it) } ?: say(R.string.hire_step_start_unknown),
             say(R.string.hire_step_tell),
         )
         return titles.zip(marks.take(titles.size)) { text, mark -> HireStep(text, mark) }
@@ -459,7 +467,7 @@ object HiringWords {
             calledFonso(page.name),
             runnerFilling(page.runner.name),
             calledModel(page.model.name),
-            nameOf(page.head?.name) ?: words(R.string.hire_its_head),
+            nameOf(page.head?.name),
             computer,
         )
         Said.Lost -> say(R.string.hire_lost_answer)
@@ -493,7 +501,7 @@ object HiringWords {
     fun hireRowNotes(page: HiringPage): List<Sentence> = page.hires.map(::hireRowNote)
 
     /** The core names each program that this version knows. */
-    private fun runnerFilling(name: String?): Filling = nameOf(name) ?: words(R.string.hire_the_program)
+    private fun runnerFilling(name: String?): Filling? = nameOf(name)
 
     private fun placeName(text: String?): Filling = nameOf(text?.takeIf { '/' !in it }) ?: Filling.Name("…")
 

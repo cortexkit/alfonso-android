@@ -375,15 +375,25 @@ as above
 -- 
   plugin-cortexkit__cloudflare: Cloudflare · mcp.example.test | Active, may ask for access: false, for 2 Fonsos
 
-== reasons-v1/overview-certificate.json
+== reasons-v1.1/install-refusal-legacy.json
+
+== reasons-v1.1/install-refusal-with-causes.json
+
+== reasons-v1.1/overview-certificate.json
 -- 
 as above
 
-== reasons-v1/rules-add-check-incomplete.json
+== reasons-v1.1/plugin-access-refusal.json
+
+== reasons-v1.1/rules-add-check-incomplete.json
 -- 
 as above
 
-== reasons-v1/rules-add-stopped.json
+== reasons-v1.1/rules-add-disk-full.json
+-- 
+  AddRule -> Some(Refused(Other { code: Some("store_failure") }))
+
+== reasons-v1.1/rules-add-stopped.json
 -- 
 as above
 

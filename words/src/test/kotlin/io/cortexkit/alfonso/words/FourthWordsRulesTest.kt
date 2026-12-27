@@ -95,8 +95,8 @@ class FourthWordsRulesTest {
             assertEquals(expected2, Finished.text(count(resource, 2, *with)))
         }
 
-        checkPlural(R.plurals.cat_used_fonsos, "0 Fonsos", "1 Fonso", "2 Fonsos")
-        checkPlural(R.plurals.cat_used_projects, "0 projects", "1 project", "2 projects")
+        checkPlural(R.plurals.cat_used_by_fonsos, "Used by 0 Fonsos", "Used by 1 Fonso", "Used by 2 Fonsos")
+        checkPlural(R.plurals.cat_used_by_projects, "Used by 0 projects", "Used by 1 project", "Used by 2 projects")
         assertEquals("studio couldn’t check everything: 0 packages are missing.", Finished.text(InstallWords.noYes(NoYes.Incomplete(0), null, "studio")!!))
         assertEquals("studio couldn’t check everything: 1 package is missing.", Finished.text(InstallWords.noYes(NoYes.Incomplete(1), null, "studio")!!))
         assertEquals("studio couldn’t check everything: 2 packages are missing.", Finished.text(InstallWords.noYes(NoYes.Incomplete(2), null, "studio")!!))

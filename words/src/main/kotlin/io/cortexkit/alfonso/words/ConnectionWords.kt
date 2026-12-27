@@ -458,7 +458,13 @@ object ConnectionWords {
     // ---- Changes of a setting, a rule, tools or access ----
 
     fun changeKind(kind: ChangeKind): Sentence = when (kind) {
-        is ChangeKind.Set -> say(R.string.conn_ck_set, Filling.Words(effect(kind.effect)))
+        is ChangeKind.Set -> say(
+            when (kind.effect) {
+                Effect.AskFirst -> R.string.conn_ck_set_ask
+                Effect.Allow -> R.string.conn_ck_set_allow
+                Effect.Block -> R.string.conn_ck_set_block
+            },
+        )
         is ChangeKind.AddRule -> draftEffect(kind.effect)
         is ChangeKind.ApproveTools -> count(R.plurals.conn_ck_tools, kind.count)
         is ChangeKind.SwitchTool -> say(
@@ -564,23 +570,50 @@ object ConnectionWords {
     }
 
     fun preview(rule: RuleSentence, connectionName: String? = null): Sentence {
-        val who = Filling.Words(whoMay(rule.who, rule.effect))
+        val mayAct = rule.effect == RuleEffect.Allow
+        // Who may do it governs the verb in other languages, so each combination is a sentence of its own.
+        fun ruled(anyone: Int, nobody: Int, may: Int, mayNot: Int, vararg with: Filling): Sentence = when (rule.who) {
+            Who.AnyFonso -> say(if (mayAct) anyone else nobody, *with)
+            is Who.Fonso, Who.Module, is Who.OtherComputer, Who.Unknown -> say(if (mayAct) may else mayNot, whoAlone(rule.who), *with)
+        }
         return when (val action = rule.action) {
             is RuleAction.Every -> {
-                val hasName = !connectionName.isNullOrBlank()
+                val name = connectionName?.ifBlank { null }?.let(::marked)
                 when {
-                    action.exceptMail && hasName -> say(
-                        R.string.conn_prev_all_except_named, who, marked(connectionName),
+                    action.exceptMail && name != null -> ruled(
+                        R.string.conn_prev_any_all_except_named, R.string.conn_prev_no_all_except_named, R.string.conn_prev_may_all_except_named, R.string.conn_prev_may_not_all_except_named, name,
                     )
-                    action.exceptMail -> say(R.string.conn_prev_all_except_plain, who)
-                    hasName -> say(R.string.conn_prev_all_named, who, marked(connectionName))
-                    else -> say(R.string.conn_prev_all_plain, who)
+                    action.exceptMail -> ruled(
+                        R.string.conn_prev_any_all_except_plain, R.string.conn_prev_no_all_except_plain, R.string.conn_prev_may_all_except_plain, R.string.conn_prev_may_not_all_except_plain,
+                    )
+                    name != null -> ruled(R.string.conn_prev_any_all_named, R.string.conn_prev_no_all_named, R.string.conn_prev_may_all_named, R.string.conn_prev_may_not_all_named, name)
+                    else -> ruled(R.string.conn_prev_any_all_plain, R.string.conn_prev_no_all_plain, R.string.conn_prev_may_all_plain, R.string.conn_prev_may_not_all_plain)
                 }
             }
-            is RuleAction.One -> if (rule.reach is Reach.Everything) {
-                say(R.string.conn_prev_every_time, who, marked(action.title.text))
-            } else {
-                say(R.string.conn_prev_for, who, marked(action.title.text), Filling.Words(reachInner(rule.reach)))
+            is RuleAction.One -> {
+                val title = marked(action.title.text)
+                when (val reach = rule.reach) {
+                    Reach.Everything -> ruled(
+                        R.string.conn_prev_any_every_time, R.string.conn_prev_no_every_time, R.string.conn_prev_may_every_time, R.string.conn_prev_may_not_every_time, title,
+                    )
+                    is Reach.Address -> ruled(
+                        R.string.conn_prev_any_for, R.string.conn_prev_no_for, R.string.conn_prev_may_for, R.string.conn_prev_may_not_for, title, marked(reach.address.text),
+                    )
+                    is Reach.Site -> ruled(
+                        R.string.conn_prev_any_for, R.string.conn_prev_no_for, R.string.conn_prev_may_for, R.string.conn_prev_may_not_for, title, marked(reach.site.text),
+                    )
+                    is Reach.AnyoneAt -> ruled(
+                        R.string.conn_prev_any_for_anyone_at, R.string.conn_prev_no_for_anyone_at, R.string.conn_prev_may_for_anyone_at, R.string.conn_prev_may_not_for_anyone_at,
+                        title, marked(reach.domain.text),
+                    )
+                    is Reach.SiteAndBelow -> ruled(
+                        R.string.conn_prev_any_for_site_below, R.string.conn_prev_no_for_site_below, R.string.conn_prev_may_for_site_below, R.string.conn_prev_may_not_for_site_below,
+                        title, marked(reach.site.text),
+                    )
+                    Reach.Unknown -> ruled(
+                        R.string.conn_prev_any_for_unknown, R.string.conn_prev_no_for_unknown, R.string.conn_prev_may_for_unknown, R.string.conn_prev_may_not_for_unknown, title,
+                    )
+                }
             }
         }
     }
@@ -588,28 +621,13 @@ object ConnectionWords {
     fun draftPreview(draft: DraftPage, connectionName: String? = null): Sentence? =
         draft.rule?.let { preview(it, connectionName) }
 
-    private fun whoMay(who: Who, effect: RuleEffect): Sentence = when (who) {
-        Who.AnyFonso -> say(if (effect == RuleEffect.Allow) R.string.conn_any_fonso_may else R.string.conn_no_fonso_may)
-        is Who.Fonso, Who.Module, is Who.OtherComputer, Who.Unknown ->
-            say(if (effect == RuleEffect.Allow) R.string.conn_who_may else R.string.conn_who_may_not, Filling.Words(whoPhrase(who)))
-    }
-
-    private fun whoPhrase(who: Who): Sentence = when (who) {
-        is Who.Fonso -> nameOf(who.name)?.let { say(R.string.name_alone, it) } ?: say(R.string.a_fonso_first)
-        Who.AnyFonso -> say(R.string.conn_any_fonso)
-        Who.Module -> say(R.string.conn_who_service)
-        is Who.OtherComputer -> who.name?.text?.let { say(R.string.quoted, marked(it)) }
-            ?: say(R.string.another_computer_title)
-        Who.Unknown -> say(R.string.conn_unknown_source)
-    }
-
-    private fun reachInner(reach: Reach): Sentence = when (reach) {
-        Reach.Everything -> say(R.string.name_alone, Filling.Name("everything"))
-        is Reach.Address -> say(R.string.quoted, marked(reach.address.text))
-        is Reach.AnyoneAt -> say(R.string.conn_in_anyone_at, marked(reach.domain.text))
-        is Reach.Site -> say(R.string.quoted, marked(reach.site.text))
-        is Reach.SiteAndBelow -> say(R.string.conn_in_site_below, marked(reach.site.text))
-        Reach.Unknown -> say(R.string.conn_in_unknown_target)
+    /** Always the subject at the beginning of its sentence, so it has the form in which it stands alone. */
+    private fun whoAlone(who: Who): Filling = when (who) {
+        is Who.Fonso -> nameOf(who.name) ?: words(R.string.a_fonso_first)
+        Who.AnyFonso -> words(R.string.conn_any_fonso)
+        Who.Module -> words(R.string.conn_who_service)
+        is Who.OtherComputer -> who.name?.text?.let { words(R.string.quoted, marked(it)) } ?: words(R.string.another_computer_title)
+        Who.Unknown -> words(R.string.conn_unknown_source)
     }
 
     // ---- Done in your name ----

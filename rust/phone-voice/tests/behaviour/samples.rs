@@ -218,6 +218,10 @@ fn refuses(bench: &mut Bench, operation: &str, body: &Value) -> Value {
 
 /// What comes of a job that is refused like this.
 fn when_refused(answer: &Value) -> (Why, Option<String>) {
+    end_of(refused_job(answer))
+}
+
+fn refused_job(answer: &Value) -> Bench {
     let mut bench = that_asks();
     refuses(&mut bench, "media.submit", answer);
     if bench.is_working() {
@@ -225,7 +229,25 @@ fn when_refused(answer: &Value) -> (Why, Option<String>) {
         bench.answers("route.select", engine("d2", false));
         refuses(&mut bench, "media.submit", answer);
     }
-    end_of(bench)
+    bench
+}
+
+#[test]
+fn recorded_causes_do_not_change_a_refused_voice_message() {
+    for file in [
+        "submit_input_too_large",
+        "submit_missing_decision",
+        "submit_privacy_local_only",
+        "submit_routing_refused",
+    ] {
+        let before = sample("cause-refusals-v1/before/phone-voice-message", file);
+        let after = sample("cause-refusals-v1/after/phone-voice-message", file);
+        assert!(after["answer"]["detail"]["causes"].is_array(), "{file}");
+        let before = refused_job(&before["answer"]);
+        let after = refused_job(&after["answer"]);
+        assert_eq!(before.strip(), after.strip(), "{file}");
+        assert_eq!(end_of(before), end_of(after), "{file}");
+    }
 }
 
 /// What comes of a job that ends like this.

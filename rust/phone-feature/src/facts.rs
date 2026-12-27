@@ -1,6 +1,6 @@
 //! What everybody needs to know.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 pub use phone_approval::{NotHere, SigningHere};
@@ -21,9 +21,19 @@ use crate::hires::OpenHire;
 use crate::owed::{NotOwed, OwedThere};
 use crate::told::AllTold;
 
+/// Saved-key labels by the vault's id for each key.
+pub type KeyLabels = BTreeMap<Arc<str>, Arc<str>>;
+
+/// The saved-key labels known from each computer's own vault.
+pub type SavedLabels = BTreeMap<ComputerKey, KeyLabels>;
+
 /// The facts of one moment, the same for all features.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Facts {
+    /// What language the app's own pages speak.
+    pub language: phone_causes::Language,
+    /// The version of the app that draws these pages.
+    pub app_version: Arc<str>,
     /// What is added to steady time to age records kept across starts of the app.
     pub lasting_offset: Option<Millis>,
     /// The paired computers, in the order of pairing.
@@ -32,6 +42,10 @@ pub struct Facts {
     pub account_members: AccountMembers,
     /// Every Fonso that some computer names, in the order of the home page's list.
     pub fonsos: Arc<[Fonso]>,
+    /// The names of projects that the app already knows.
+    pub projects: Arc<BTreeMap<Arc<str>, Arc<str>>>,
+    /// The names of saved keys already read from each computer's vault.
+    pub saved: Arc<SavedLabels>,
     /// The app is in front. Android's own prompt over it doesn't count as the back.
     pub in_front: bool,
     /// The page of a feature that lies uppermost. `None` when it's a page of the core. A list under a sheet is open and not on top.
@@ -90,10 +104,14 @@ impl Default for Facts {
     /// Nothing is known. A new Fonso gets the kind that every version of the app can draw.
     fn default() -> Self {
         Self {
+            language: Default::default(),
+            app_version: "".into(),
             lasting_offset: None,
             computers: Arc::new([]),
             account_members: Arc::new([]),
             fonsos: Arc::new([]),
+            projects: Arc::default(),
+            saved: Arc::default(),
             in_front: false,
             on_top: None,
             has_network: false,

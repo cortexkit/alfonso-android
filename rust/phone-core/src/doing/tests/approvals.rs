@@ -94,6 +94,100 @@ fn approval_phone_speech_changes_only_the_wording() {
 }
 
 #[test]
+fn a_spending_card_reads_only_its_missing_names_once() {
+    use crate::kotlin::{Content, View};
+    use phone_feature::{Facts, world::computer};
+
+    let subject = "apikey:openrouter:fixture";
+    let facts = Facts {
+        computers: [
+            phone_feature::Computer {
+                key: STUDIO.into(),
+                ..computer(1, "studio", Some(1))
+            },
+            computer(2, "meadow", Some(2)),
+        ]
+        .into(),
+        ..Facts::default()
+    };
+    for (scope, method) in [
+        (
+            json!({"limit":"project", "project_id":"garden"}),
+            "enumerate",
+        ),
+        (
+            json!({"limit":"sign_in", "credential_id":subject}),
+            "connectors.list",
+        ),
+    ] {
+        let mut bench = Bench::new();
+        let mut spend = card(false);
+        spend["requesterLabel"] = json!("reserved:astrocyte");
+        spend["target"] = json!({"kind":"spend"});
+        spend["scope"] = scope;
+        bench.lists_cards(&[spend.clone()]);
+        bench.opens_card("el-1");
+        while !bench.looks.is_empty() {
+            bench.look_ends(Some(&spend));
+        }
+        let bits = |bench: &mut Bench| {
+            let Content::Approval { words, .. } =
+                bench.doing.take_page(View::Approval, 1).unwrap().content
+            else {
+                panic!("a card")
+            };
+            words
+                .spends_for
+                .iter()
+                .map(|one| approval_words::text(&one.title))
+                .collect::<Vec<_>>()
+        };
+        for reply in [false, true] {
+            if reply {
+                bench.opens_card("el-1");
+                while !bench.looks.is_empty() {
+                    bench.look_ends(Some(&spend));
+                }
+                bench.does(|doing, _| assert!(!doing.asks_for_spending_names(&facts)));
+                spend["elicitationId"] = json!("el-2");
+                bench.lists_cards(&[spend.clone()]);
+                bench.opens_card("el-2");
+            }
+            while !bench.looks.is_empty() {
+                bench.look_ends(Some(&spend));
+            }
+            bench.does(|doing, _| assert!(doing.asks_for_spending_names(&facts)));
+            assert_eq!(
+                bench
+                    .looks
+                    .iter()
+                    .map(|(_, what)| what.as_str())
+                    .collect::<Vec<_>>(),
+                [method]
+            );
+            bench.does(|doing, _| assert!(!doing.asks_for_spending_names(&facts)));
+            let body = if method == "enumerate" {
+                json!({"workspaces": [], "projects": [{"projectId":"garden", "name":"Courtyard"}]})
+            } else {
+                json!({"rows":[{"id":subject, "incarnation":"fixture", "kind":"api_key", "name":"OpenRouter", "label":"Garden key", "status":{"state":"ok"}}]})
+            };
+            bench.look_ends(reply.then_some(&body));
+            bench.does(|doing, _| assert!(!doing.asks_for_spending_names(&facts)));
+            if reply {
+                let expected = if method == "enumerate" {
+                    "Courtyard"
+                } else {
+                    "Garden key"
+                };
+                assert!(bits(&mut bench).iter().any(|line| line.contains(expected)));
+            } else if method == "connectors.list" {
+                assert!(bits(&mut bench).iter().any(|line| line == "OpenRouter"));
+            }
+        }
+    }
+}
+
+#[test]
 fn app_proof_changes_the_open_sandbox_card() {
     use phone_approval::{AppProof, OnlyDecline};
 

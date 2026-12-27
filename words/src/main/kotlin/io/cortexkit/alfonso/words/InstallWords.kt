@@ -257,21 +257,22 @@ object InstallWords {
         }
     }
 
-    private fun limitText(least: Long, most: Long, options: Long): Sentence = when {
-        least == 0L && most == 0L -> say(R.string.pick_none)
-        least == 0L -> say(R.string.pick_up_to, number(most))
-        least == most -> say(R.string.pick_exactly, number(least))
-        least == 1L && most == 2L -> say(R.string.pick_one_or_two)
-        most >= options && options > 0 -> say(R.string.pick_at_least, number(least))
-        else -> say(R.string.pick_between, number(least), number(most))
+    /** @param list the heading of the list, where the sentence stands away from it. */
+    private fun limitText(least: Long, most: Long, options: Long, list: Filling? = null): Sentence {
+        fun limit(alone: Int, inList: Int, vararg numbers: Filling) = if (list == null) say(alone, *numbers) else say(inList, *numbers, list)
+        return when {
+            least == 0L && most == 0L -> limit(R.string.pick_none, R.string.pkg_pick_none_in)
+            least == 0L -> limit(R.string.pick_up_to, R.string.pkg_pick_up_to_in, number(most))
+            least == most -> limit(R.string.pick_exactly, R.string.pkg_pick_exactly_in, number(least))
+            least == 1L && most == 2L -> limit(R.string.pick_one_or_two, R.string.pkg_pick_one_or_two_in)
+            most >= options && options > 0 -> limit(R.string.pick_at_least, R.string.pkg_pick_at_least_in, number(least))
+            else -> limit(R.string.pick_between, R.string.pkg_pick_between_in, number(least), number(most))
+        }
     }
 
     private fun chooseNoYes(why: NoYes.Choose, review: Review?): Sentence {
         val list = review?.choices?.firstOrNull { it.key == why.list }
-        val limit = limitText(why.least, why.most, list?.options?.size?.toLong() ?: maxOf(why.most, 1L))
-        return list?.label?.let { label ->
-            say(R.string.pkg_choose_in, Filling.Words(limit), marked(label))
-        } ?: limit
+        return limitText(why.least, why.most, list?.options?.size?.toLong() ?: maxOf(why.most, 1L), list?.label?.let(::marked))
     }
 
     // ---- The line at the bottom of the sheet ----
@@ -329,17 +330,14 @@ object InstallWords {
         Refusal.Applying -> say(R.string.pkg_refusal_applying)
         Refusal.KeyWasUsed -> say(R.string.pkg_refusal_key)
         is Refusal.TooLarge -> say(R.string.pkg_refusal_too_large)
-        is Refusal.ModuleSilent -> say(R.string.pkg_refusal_mod_silent, moduleFilling(why.module))
-        is Refusal.ModuleRefused -> say(R.string.pkg_refusal_mod_refused, moduleFilling(why.module))
-        is Refusal.ModuleBroken -> say(R.string.pkg_refusal_mod_broken, moduleFilling(why.module))
+        is Refusal.ModuleSilent -> why.module?.let { say(R.string.pkg_refusal_mod_silent, part(it)) } ?: say(R.string.pkg_refusal_mod_silent_unknown)
+        is Refusal.ModuleRefused -> why.module?.let { say(R.string.pkg_refusal_mod_refused, part(it)) } ?: say(R.string.pkg_refusal_mod_refused_unknown)
+        is Refusal.ModuleBroken -> why.module?.let { say(R.string.pkg_refusal_mod_broken, part(it)) } ?: say(R.string.pkg_refusal_mod_broken_unknown)
         is Refusal.HeldByAnother -> say(R.string.pkg_refusal_held)
         is Refusal.NeedsNewerApp -> say(R.string.pkg_refusal_needs_newer)
         Refusal.NotAllowed -> say(R.string.pkg_refusal_not_allowed, computerName(computer).calledComputer())
         is Refusal.Other -> say(R.string.pkg_refusal_other)
     }
-
-    private fun moduleFilling(module: String?): Filling =
-        if (module == null) words(R.string.pkg_a_service) else partFirst(module)
 
     fun refusalPackages(packages: List<Pair<String, String>>): List<Line> =
         packages.map { (name, version) -> packageVersionLine(name, version) }
@@ -363,17 +361,17 @@ object InstallWords {
         val mod = item.module
         return when (item.code) {
             "capability_missing" -> if (mod != null) {
-                say(R.string.pkg_check_too_old, partFirst(mod), computerInside, pkg, version)
+                say(R.string.pkg_check_too_old, part(mod), computerInside, pkg, version)
             } else {
                 say(R.string.pkg_check_cant_on, pkg, version, computerInside)
             }
             "consumer_unavailable" -> if (mod != null) {
-                say(R.string.pkg_check_unavailable, partFirst(mod), pkg, version)
+                say(R.string.pkg_check_unavailable, part(mod), pkg, version)
             } else {
                 say(R.string.pkg_check_cant_on, pkg, version, computerInside)
             }
             "module_off" -> if (mod != null) {
-                say(R.string.pkg_check_off, partFirst(mod), computerInside, pkg, version)
+                say(R.string.pkg_check_off, part(mod), computerInside, pkg, version)
             } else {
                 say(R.string.pkg_check_cant_on, pkg, version, computerInside)
             }
@@ -461,7 +459,7 @@ object InstallWords {
     fun choiceId(choice: Choice): Line? = if (choice.needsItsId) own(choice.id) else null
 
     fun choiceKind(kind: ChoiceKind): Sentence = when (kind) {
-        is ChoiceKind.Ability -> say(R.string.name_alone, partFirst(kind.module))
+        is ChoiceKind.Ability -> say(R.string.name_alone, part(kind.module))
         ChoiceKind.Destination -> say(R.string.pkg_choice_dest)
         ChoiceKind.Fonsos -> say(R.string.pkg_choice_fonsos)
         is ChoiceKind.Other -> say(R.string.pkg_choices_heading)
@@ -589,8 +587,7 @@ object InstallWords {
     /** The heading above them. It counts each Fonso once, and says "at least" when the computer hasn't named all of them. */
     fun usedByHeading(usedBy: UsedBy?): Sentence {
         usedBy ?: return say(R.string.cat_used_by_label)
-        val fonsos = count(R.plurals.cat_used_fonsos, usedBy.users.distinctBy { it.fonso }.size.toLong())
-        return say(if (usedBy.isCut) R.string.cat_used_at_least else R.string.cat_used_by, Filling.Words(fonsos))
+        return CatalogWords.usedByFonsos(usedBy.users.distinctBy { it.fonso }.size.toLong(), isAll = !usedBy.isCut)
     }
 
     fun showAll(usedBy: UsedBy): Sentence = say(R.string.cat_show_all, number(usedBy.users.distinctBy { it.fonso }.size.toLong()))
@@ -677,12 +674,24 @@ object InstallWords {
         More.SilentSummary -> say(R.string.pkg_more_digest_silent)
         More.OwnerNotices -> say(R.string.pkg_more_notice_sink)
         More.AttentionNotices -> say(R.string.pkg_more_notice_louder)
-        is More.BreakThrough -> say(R.string.pkg_more_break, Filling.Words(recipient(more.recipient)))
+        is More.BreakThrough -> when (val whom = more.recipient) {
+            Recipient.Running -> say(R.string.pkg_more_break_self)
+            Recipient.Audience -> say(R.string.pkg_more_break_audience)
+            is Recipient.Named -> say(R.string.pkg_more_break_named, marked(whom.name))
+        }
         is More.RoomMentions -> say(R.string.pkg_more_mentions, marked(more.room))
         More.ReadFacts -> say(R.string.pkg_more_facts)
-        is More.FactsAbout -> say(R.string.pkg_more_facts_target, Filling.Words(recipient(more.recipient)))
+        is More.FactsAbout -> when (val whom = more.recipient) {
+            Recipient.Running -> say(R.string.pkg_more_facts_target_self)
+            Recipient.Audience -> say(R.string.pkg_more_facts_target_audience)
+            is Recipient.Named -> say(R.string.pkg_more_facts_target_named, marked(whom.name))
+        }
         More.ReadFactsText -> say(R.string.pkg_more_facts_text)
-        is More.Claim -> say(R.string.pkg_more_claims, marked(more.sourceKind), Filling.Words(recipient(more.recipient)))
+        is More.Claim -> when (val whom = more.recipient) {
+            Recipient.Running -> say(R.string.pkg_more_claims_self, marked(more.sourceKind))
+            Recipient.Audience -> say(R.string.pkg_more_claims_audience, marked(more.sourceKind))
+            is Recipient.Named -> say(R.string.pkg_more_claims_named, marked(more.sourceKind), marked(whom.name))
+        }
         is More.FolderAdded -> say(R.string.pkg_more_root_added, marked(more.folder))
         is More.FolderWider -> say(R.string.pkg_more_root_wider, marked(more.folder))
         is More.FolderWrite -> say(R.string.pkg_more_root_write, marked(more.folder))
@@ -719,12 +728,6 @@ object InstallWords {
         textOf(operation.text)?.let { say(withText, it) } ?: say(withName, marked(nameOf(operation)))
 
     private fun textOf(text: Prose?): Filling? = text?.let { nameOf(prose(it).filterIsInstance<Line.Own>().joinToString(" ") { line -> line.text }) }
-
-    private fun recipient(recipient: Recipient): Sentence = when (recipient) {
-        Recipient.Running -> say(R.string.pkg_recipient_self)
-        Recipient.Audience -> say(R.string.pkg_recipient_audience)
-        is Recipient.Named -> say(R.string.quoted, marked(recipient.name))
-    }
 
     // ---- Plugins in a review ----
 

@@ -57,6 +57,7 @@ const IN_DOUBT: ResetState = ResetState::InDoubt {
 fn guarded(last_sent_at: Millis, is_untold: bool) -> ResetState {
     ResetState::Guarded {
         last_sent_at,
+        last_sent_lasting: last_sent_at,
         is_untold,
     }
 }
@@ -239,7 +240,12 @@ fn a_refusal_that_says_nothing_about_the_first_try_keeps_the_others_waiting() {
         // The refused one counts, too: every send that has left does.
         let last = REAL + 5 * MINUTE;
         assert_eq!(state(&phone), guarded(last, false));
-        assert_eq!(state(&phone).guarded_until(), Some(last + 30 * MINUTE));
+        let now = phone_changes::Now {
+            steady: phone.now,
+            real: REAL + phone.now,
+            lasting: REAL + phone.now,
+        };
+        assert_eq!(state(&phone).guarded_until(now), Some(last + 30 * MINUTE));
 
         // Half an hour alone isn't enough, and neither are new numbers.
         phone.wait(30 * MINUTE - 1);
@@ -611,13 +617,61 @@ fn a_clock_that_was_set_back_makes_no_guard_longer() {
     lost(&mut phone);
     let mut lines = stored(phone.event(Event::Unpaired(MAC)));
     lines[0].1.since = REAL + 90 * DAY;
+    let mut legacy: serde_json::Value = serde_json::from_str(&lines[0].1.content).unwrap();
+    assert!(
+        legacy
+            .as_object_mut()
+            .unwrap()
+            .remove("last_sent_lasting")
+            .is_some()
+    );
+    lines[0].1.content = legacy.to_string();
     let (phone, _) = Phone::found(Found {
         lines: Vec::new(),
         owed: lines,
     });
     let now = REAL + 30 * MINUTE;
     let open = phone.changes.resets();
-    assert_eq!(open.may_use(PC, &weekly(), Some(now), now), MayUse::New);
+    let clocks = phone_changes::Now {
+        steady: 30 * MINUTE,
+        real: now,
+        lasting: now,
+    };
+    let before = phone_changes::Now {
+        lasting: clocks.lasting - 1,
+        ..clocks
+    };
+    assert!(matches!(
+        open.may_use(PC, &weekly(), Some(clocks.lasting), before),
+        MayUse::No(_)
+    ));
+    assert_eq!(open.may_use(PC, &weekly(), Some(now), clocks), MayUse::New);
+}
+
+#[test]
+fn a_saved_reset_guard_uses_the_age_of_the_read_on_a_slow_and_fast_phone() {
+    for difference in [-2 * HOUR, 2 * HOUR] {
+        let mut phone = connected();
+        phone.clock = difference;
+        lost(&mut phone);
+        let lines = stored(phone.event(Event::Unpaired(MAC)));
+        let (after, _) = Phone::found_after(only(lines), 31 * MINUTE, -difference);
+        let open = after.changes.resets();
+        let now = phone_changes::Now {
+            steady: 31 * MINUTE,
+            real: REAL + 31 * MINUTE - difference,
+            lasting: REAL + 31 * MINUTE,
+        };
+        let from = |read| phone_changes::reading_lasting(Some(read), now, Some(REAL));
+        assert!(matches!(
+            open.may_use(PC, &weekly(), from(REAL - MINUTE), now),
+            MayUse::No(_)
+        ));
+        assert_eq!(
+            open.may_use(PC, &weekly(), from(REAL + MINUTE), now),
+            MayUse::New
+        );
+    }
 }
 
 #[test]

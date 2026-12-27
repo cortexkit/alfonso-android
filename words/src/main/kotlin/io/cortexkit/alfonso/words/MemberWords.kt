@@ -57,7 +57,7 @@ object MemberWords {
 
     fun name(member: MemberRow): Sentence = if (member.isYou) say(R.string.talk_you) else name(member.name)
 
-    fun name(name: String?): Sentence = say(R.string.name_alone, nameOf(name) ?: words(R.string.room_someone))
+    fun name(name: String?): Sentence = say(R.string.name_alone, calledSomeone(name))
 
     /** Below the name: "Chair · Invited". Null when there's nothing to say. */
     fun stands(member: MemberRow): Sentence? {
@@ -76,7 +76,7 @@ object MemberWords {
 
     /** What has become of the last tap. */
     fun note(note: Note, kind: RoomKind, computer: ComputerName?): Sentence {
-        val whom = nameOf(note.whom?.name) ?: words(R.string.room_someone)
+        val whom = calledSomeone(note.whom?.name)
         return when (val how = note.how) {
             How.Done -> when (note.deed) {
                 Deed.Invite -> say(if (kind == RoomKind.Meeting) R.string.member_was_invited else R.string.member_was_added, whom)
@@ -97,13 +97,13 @@ object MemberWords {
 
     // ---- What is asked before something is done ----
 
-    fun remove(whom: String?, room: String?): Heading = (nameOf(whom) ?: words(R.string.room_someone)).let { name ->
+    fun remove(whom: String?, room: String?): Heading = calledSomeone(whom).let { name ->
         val title = nameOf(room)?.let { say(R.string.member_remove_title, name, it) } ?: say(R.string.member_remove_title_unknown, name)
         Heading(title, say(R.string.member_remove_text, name))
     }
 
     /** The button below it. */
-    fun removes(whom: String?): Sentence = say(R.string.member_remove_yes, nameOf(whom) ?: words(R.string.room_someone))
+    fun removes(whom: String?): Sentence = say(R.string.member_remove_yes, calledSomeone(whom))
 
     fun leave(room: String?) = Heading(
         nameOf(room)?.let { say(R.string.member_leave_title, it) } ?: say(R.string.member_leave_title_unknown), say(R.string.member_leave_text),

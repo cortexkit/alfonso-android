@@ -185,16 +185,19 @@ read: {"section":"summarizer","session":{"runner":"thalamus-harness","harness":"
 == mc-app-read-samples-v42/watch.json
 read: {"section":"summarizer","session":{"runner":"thalamus-harness","harness":"opencode2","session":"s"}}
 
-== mc-app-read-summarizer-cause-v1/changed.watch.update.json
+== mc-app-read-summarizer-cause-v2/changed.watch.update.json
 read: {"section":"summarizer","session":{"runner":"thalamus-harness","harness":"opencode2","session":"s"}}
 
-== mc-app-read-summarizer-cause-v1/cleared.session-data.reply.json
+== mc-app-read-summarizer-cause-v2/cleared.session-data.reply.json
 None
 
-== mc-app-read-summarizer-cause-v1/paused.session-data.reply.json
+== mc-app-read-summarizer-cause-v2/paused.session-data.reply.json
 Some(Summary { stands: NoModel, message: Some("The pay-per-use key for \"example-provider\" could take this job, but it is used only when a model is named; this can be allowed in the AI Model Routing settings."), progress: Some(Progress { done: 0, all: 30 }), waiting: None, run: None, began_at: Some(1799999998000), next_try: Some(1800000060000), ended_at: None })
 
-== mc-app-read-summarizer-cause-v1/waiting.session-data.reply.json
+== mc-app-read-summarizer-cause-v2/spending-placement-changed.session-data.reply.json
+Some(Summary { stands: Paused, message: Some("The earlier spending approval no longer covers this summary. The next one asks for the current cost."), progress: None, waiting: Some(36), run: None, began_at: None, next_try: Some(1800000600000), ended_at: None })
+
+== mc-app-read-summarizer-cause-v2/waiting.session-data.reply.json
 Some(Summary { stands: NoModel, message: Some("The pay-per-use key for \"example-provider\" could take this job, but it is used only when a model is named; this can be allowed in the AI Model Routing settings."), progress: None, waiting: Some(36), run: None, began_at: None, next_try: Some(1800001200000), ended_at: None })
 
 == mc-app-read-waiting-v1/cache-why-waits.json

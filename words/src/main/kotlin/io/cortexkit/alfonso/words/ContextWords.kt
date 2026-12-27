@@ -122,7 +122,7 @@ object ContextWords {
 
     // ---- The summary under way ----
 
-    /** The computer's own sentence below that, when no model may write the summary: what the person can do about it. */
+    /** The computer's own words about why a summary is waiting or paused. */
     fun summaryMessage(summary: Summary): Line? = own(summary.message)
 
     /** How the summary of older messages stands, and below that what comes next. */
@@ -257,18 +257,15 @@ object ContextWords {
 
     private fun rebuilt(rebuilt: Rebuilt): List<Sentence> = listOfNotNull(
         say(
-            if (rebuilt.inAnEmergency) R.string.context_built_emergency else R.string.context_built,
-            words(
-                when (rebuilt.why) {
-                    RebuiltFor.Full -> R.string.context_built_full
-                    RebuiltFor.CacheLost -> R.string.context_built_cache
-                    RebuiltFor.HistoryChanged -> R.string.context_built_changed
-                    RebuiltFor.Refresh -> R.string.context_built_refresh
-                    RebuiltFor.OwnChanges -> R.string.context_built_own
-                    RebuiltFor.Asked -> R.string.context_built_asked
-                    is RebuiltFor.Other -> R.string.context_built_other
-                },
-            ),
+            when (rebuilt.why) {
+                RebuiltFor.Full -> if (rebuilt.inAnEmergency) R.string.context_built_full_emergency else R.string.context_built_full
+                RebuiltFor.CacheLost -> if (rebuilt.inAnEmergency) R.string.context_built_cache_emergency else R.string.context_built_cache
+                RebuiltFor.HistoryChanged -> if (rebuilt.inAnEmergency) R.string.context_built_changed_emergency else R.string.context_built_changed
+                RebuiltFor.Refresh -> if (rebuilt.inAnEmergency) R.string.context_built_refresh_emergency else R.string.context_built_refresh
+                RebuiltFor.OwnChanges -> if (rebuilt.inAnEmergency) R.string.context_built_own_emergency else R.string.context_built_own
+                RebuiltFor.Asked -> if (rebuilt.inAnEmergency) R.string.context_built_asked_emergency else R.string.context_built_asked
+                is RebuiltFor.Other -> if (rebuilt.inAnEmergency) R.string.context_built_other_emergency else R.string.context_built_other
+            },
         ),
         when (rebuilt.fate) {
             null -> null

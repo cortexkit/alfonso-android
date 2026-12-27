@@ -38,15 +38,15 @@ internal class QuotaSamples(now: Long) {
     private val week = LimitName.Week
     val chat = AccountKey.Shared("codex", mila, "mila")
     val claude = AccountKey.Shared("claude", mila, null)
-    val chatRow = AccountRow(chat, mila, null, "Pro", Tone.Plenty, 2, Age.Fresh,
+    val chatRow = AccountRow(null, chat, mila, null, "Pro", Tone.Plenty, 2, Age.Fresh,
         listOf(Limit("five", fiveHours, 37.5, Tone.Plenty, later + 7_980_000), Limit("week", week, 10.0, Tone.Plenty, later + 518_400_000)), emptyList(), emptyList())
-    private val claudeRow = AccountRow(claude, mila, null, "Max", Tone.Plenty, 0, Age.Fresh,
+    private val claudeRow = AccountRow(null, claude, mila, null, "Max", Tone.Plenty, 0, Age.Fresh,
         listOf(Limit("five", fiveHours, 41.0, Tone.Plenty, later + 7_980_000), Limit("week", week, 88.0, Tone.Tight, later + 108_000_000)), emptyList(), emptyList())
     private val studioRow = claudeRow.copy(
         key = AccountKey.Shared("claude", "studio@harbour.example", null), name = "studio@harbour.example", plan = "Pro",
         limits = listOf(Limit("five", fiveHours, 7.0, Tone.Plenty, later + 14_520_000), Limit("week", week, 22.0, Tone.Plenty, later + 432_000_000)),
     )
-    private val gemini = AccountRow(AccountKey.Shared("gemini", "wren@harbour.example", null), "wren@harbour.example", null, "Pro", Tone.Plenty, 0, Age.Fresh,
+    private val gemini = AccountRow(null, AccountKey.Shared("gemini", "wren@harbour.example", null), "wren@harbour.example", null, "Pro", Tone.Plenty, 0, Age.Fresh,
         listOf(Limit("day", LimitName.Day, 12.0, Tone.Plenty, later + 40_000_000)), emptyList(), emptyList())
     private val tiles = listOf(Tile("claude", "Claude", Shows.Limit(week, 0.12, Tone.Tight)), Tile("codex", "ChatGPT", Shows.Limit(fiveHours, 0.625, Tone.Plenty)),
         Tile("gemini", "Gemini", Shows.Limit(LimitName.Day, 0.88, Tone.Plenty)))
@@ -54,13 +54,13 @@ internal class QuotaSamples(now: Long) {
         Card("codex", "ChatGPT", emptyList(), listOf(chatRow), 1, 0), Card("gemini", "Gemini", emptyList(), listOf(gemini), 1, 0))
     val computers = listOf(QuotasComputer(studio, ComputerName("studio", null)), QuotasComputer(homePc, ComputerName("home-pc", null)))
     val ready = QuotasPage(Page(PageState.Ready, tiles, cards, false, 0), null, computers)
-    val resetRow = ResetRow(null, 2, null, Button.Hold, null)
+    val resetRow = ResetRow(null, null, 2, null, Button.Hold, null)
     val resets = SavedResets(2, listOf(at("2027-01-12T12:00:00Z"), at("2027-02-02T12:00:00Z")), listOf(resetRow), ResetUse.ByHand)
     val detail = AccountPage(Standing.Here, "codex", "ChatGPT", chatRow, null, studio, now - 240_000, listOf(studio, homePc), resets)
 
     /** Nobody knows whether both keys belong to one account, so nothing stands there for both together. */
     val withKeys = run {
-        fun row(id: String, name: String?, used: Double, tone: Tone) = AccountRow(AccountKey.SameKey("deepseek", id), name, null, null, tone, 0, Age.Fresh,
+        fun row(id: String, name: String?, used: Double, tone: Tone) = AccountRow(null, AccountKey.SameKey("deepseek", id), name, null, null, tone, 0, Age.Fresh,
             listOf(Limit("hour", LimitName.Hours(1), used, tone, later + 2_400_000)), emptyList(), emptyList())
         val rows = listOf(row("a", null, 10.0, Tone.Plenty), row("b", "DeepSeek · server", 82.0, Tone.Tight))
         ready.copy(list = Page(PageState.Ready, listOf(Tile("deepseek", "DeepSeek", Shows.Limit(LimitName.Hours(1), 0.18, Tone.Tight))),

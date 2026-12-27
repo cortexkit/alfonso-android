@@ -184,18 +184,27 @@ object RoomWords {
     }
 
     private fun happened(happened: Happened): Sentence = when (happened) {
-        is Happened.Came -> say(R.string.room_joined, names(happened.names))
-        is Happened.Invited -> say(R.string.room_invited, person(happened.by), names(happened.whom, isInside = true))
-        is Happened.Left -> say(R.string.room_left, names(happened.names))
-        is Happened.Removed -> say(R.string.room_removed, names(happened.names, isInside = true))
+        is Happened.Came -> if (isOnlyYou(happened.names)) say(R.string.room_you_joined) else say(R.string.room_joined, names(happened.names))
+        is Happened.Invited -> when {
+            happened.by.who == Who.You -> say(R.string.room_you_invited, names(happened.whom, isObject = true))
+            isOnlyYou(happened.whom) -> say(R.string.room_invited_you, person(happened.by))
+            else -> say(R.string.room_invited, person(happened.by), names(happened.whom, isObject = true))
+        }
+        is Happened.Left -> if (isOnlyYou(happened.names)) say(R.string.room_you_left) else say(R.string.room_left, names(happened.names))
+        is Happened.Removed -> say(R.string.room_removed, names(happened.names, isObject = true))
         Happened.Began -> say(R.string.room_began)
-        is Happened.Ended -> if (isSomebody(happened.author)) say(R.string.room_adjourned_by, person(happened.author)) else say(R.string.room_was_adjourned)
+        is Happened.Ended -> when {
+            happened.author.who == Who.You -> say(R.string.room_you_adjourned)
+            isSomebody(happened.author) -> say(R.string.room_adjourned_by, person(happened.author))
+            else -> say(R.string.room_was_adjourned)
+        }
         is Happened.Cancelled -> say(R.string.room_cancelled)
         is Happened.Agreed -> agreed(happened.agreement)
     }
 
     /** "Moss agreed". What they have added stands behind it, in their own words. */
-    fun agreed(agreement: Agreement): Sentence = say(R.string.room_agreed, person(agreement.author))
+    fun agreed(agreement: Agreement): Sentence =
+        if (agreement.author.who == Who.You) say(R.string.room_you_agreed) else say(R.string.room_agreed, person(agreement.author))
 
     /** "Moss and Tally", on the small sign below a post. Null when nobody has agreed. */
     fun agreed(post: PostRow): Sentence? = if (post.agreed.isEmpty()) null
@@ -216,17 +225,26 @@ object RoomWords {
         Who.Room, Who.Unknown -> nameOf(author.name) != null
     }
 
-    private fun person(author: Author, isInside: Boolean = false): Filling = when (author.who) {
-        Who.You -> words(if (isInside) R.string.room_you_inside else R.string.talk_you)
-        is Who.Member, Who.Room, Who.Unknown -> nameOf(author.name) ?: words(R.string.room_someone)
+    /** The verb of a sentence about the person alone has another form in most languages, so it is a sentence of its own. */
+    private fun isOnlyYou(names: Names) = names.others <= 0 && names.first.isNotEmpty() && names.first.all { it.who == Who.You }
+
+    /** @param you how the person is called at this place of the sentence. */
+    private fun person(author: Author, you: Int = R.string.talk_you): Filling = when (author.who) {
+        Who.You -> words(you)
+        is Who.Member, Who.Room, Who.Unknown -> calledSomeone(author.name)
     }
 
-    /** Up to three by their names, and of more only two. */
-    private fun names(names: Names, isInside: Boolean = false): Filling {
-        val all = names.first.mapIndexed { place, author -> person(author, isInside || place > 0) }.distinct()
-        if (names.others <= 0 && all.size <= NAMED) return listed(all) ?: words(R.string.room_someone)
+    /**
+     * Up to three by their names, and of more only two.
+     *
+     * @param isObject something is done to them: "Moss invited you and Tally". Many languages have another word for "you" there.
+     */
+    private fun names(names: Names, isObject: Boolean = false): Filling {
+        val inside = if (isObject) R.string.room_you_object else R.string.room_you_inside
+        val all = names.first.mapIndexed { place, author -> person(author, if (isObject || place > 0) inside else R.string.talk_you) }.distinct()
+        if (names.others <= 0 && all.size <= NAMED) return listed(all) ?: calledSomeone(null)
         val named = all.take(NAMED - 1)
-        val list = named.reduceOrNull { one, next -> words(R.string.list_comma, one, next) } ?: words(R.string.room_someone)
+        val list = named.reduceOrNull { one, next -> words(R.string.list_comma, one, next) } ?: calledSomeone(null)
         return Filling.Words(count(R.plurals.room_and_others, names.others + all.size - named.size, list))
     }
 

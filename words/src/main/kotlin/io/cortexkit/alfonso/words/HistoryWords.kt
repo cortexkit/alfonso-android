@@ -136,7 +136,9 @@ class HistoryWords(private val clock: Clock) {
             Device.ThisPhone -> say(if (isFirst) R.string.history_this_phone_first else R.string.history_this_phone)
             is Device.Other -> named(device.name, device.kind) ?: say(unknown)
             is Device.AlfonsoOn -> nameOf(device.text)?.let { say(R.string.history_alfonso_on, it) } ?: say(unknown)
-            is Device.NoLongerPaired -> named(device.name, device.kind)?.let { say(R.string.history_unpaired_named, Filling.Words(it)) }
+            is Device.NoLongerPaired -> nameOf(device.name)?.let {
+                say(if (device.kind == DeviceKind.Computer) R.string.history_unpaired_alfonso_on else R.string.history_unpaired_named, it)
+            }
                 ?: say(if (isFirst) R.string.history_unpaired_first else R.string.history_unpaired)
             Device.NotKnown -> say(unknown)
         }
@@ -187,8 +189,15 @@ class HistoryWords(private val clock: Clock) {
     // ---- One answer ----
 
     /** "Juniper asked, on studio". */
-    fun head(answer: Answer): Sentence = who(answer.who)?.let { say(R.string.history_asked_on, Filling.Words(it), answer.computer.calledComputer()) }
-        ?: say(R.string.history_on, answer.computer.calledComputer())
+    fun head(answer: Answer): Sentence {
+        val on = answer.computer.calledComputer()
+        return when (val who = answer.who) {
+            is Who.Fonso -> say(R.string.history_asked_on, called(who.named), on)
+            is Who.Worker -> say(R.string.history_worker_asked_on, calledFonso(who.of.name), on)
+            is Who.Other -> nameOf(who.text.text)?.let { say(R.string.history_asked_on, it, on) }
+            Who.NotNamed -> null
+        } ?: say(R.string.history_on, on)
+    }
 
     /** The heading over the answer: "Your answer", "Cedar's answer". */
     fun heading(answer: Answer): Sentence = when (val by = answer.by) {

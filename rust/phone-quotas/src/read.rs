@@ -59,6 +59,8 @@ pub(crate) struct Entry {
     pub saved: Option<Saved>,
     pub stale: Option<Stale>,
     pub error: Option<WhyNoReading>,
+    pub reasons: Option<phone_causes::Reasons>,
+    pub message: Option<Arc<str>>,
 }
 
 /// A limit, and with which ones of other accounts it's added up.
@@ -219,6 +221,7 @@ struct Wire {
     stale: Option<Old>,
     error_class: Option<String>,
     error: Option<String>,
+    causes: Option<serde_json::Value>,
 }
 
 #[derive(Deserialize)]
@@ -339,9 +342,15 @@ impl From<Wire> for Entry {
         // With a sign-in, this text is one for the log. Whoever has nothing to see still isn't on the page.
         let has_no_sign_in = account.is_none() && wire.credential_ref.is_none();
         let has_nothing = matches!(error, Some(WhyNoReading::NoSignIn | WhyNoReading::NoQuota));
-        let says = (wire.error).filter(|_| has_no_sign_in && !has_nothing && !is_connected);
-        let says = says.as_deref().and_then(names::text);
+        let says = wire
+            .error
+            .as_deref()
+            .filter(|_| has_no_sign_in && !has_nothing && !is_connected);
+        let says = says.and_then(names::text);
         let says = says.map(|says| WhyNoReading::Says(names::cut(says, limits::EXPLAINED)));
+        let reasons = wire.causes.and_then(|causes| {
+            phone_causes::Reasons::in_value(&serde_json::json!({"causes": causes}))
+        });
         let (limits, unmetered) = wire.usage.map(Usage::into_parts).unwrap_or_default();
         let label = wire.label.as_deref().and_then(names::text);
         Self {
@@ -365,6 +374,8 @@ impl From<Wire> for Entry {
                 why: stale.class.map(WhyStale::of),
             }),
             error: says.or(error),
+            message: reasons.as_ref().and(wire.error.map(Into::into)),
+            reasons,
         }
     }
 }

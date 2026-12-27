@@ -223,7 +223,11 @@ class ProgramWords(private val computer: ComputerName?) {
     }
 
     /** "Anthropic’s terms apply.", at the end of [Page.Asks]. The words of [terms] in it are the link. Null when nobody has named any. */
-    fun termsApply(program: Program): Sentence? = terms(program)?.let { say(R.string.programs_terms_apply, Filling.Words(it)) }
+    fun termsApply(program: Program): Sentence? = when (program) {
+        Program.ClaudeCode -> say(R.string.programs_terms_apply_anthropic)
+        Program.Antigravity -> say(R.string.programs_terms_apply_google)
+        Program.OpenCode, Program.Pi, Program.ModelRunner, is Program.Other -> null
+    }
 
     fun terms(program: Program): Sentence? = when (program) {
         Program.ClaudeCode -> say(R.string.programs_terms_anthropic)

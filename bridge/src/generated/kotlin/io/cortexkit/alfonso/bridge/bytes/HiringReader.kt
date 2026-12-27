@@ -52,6 +52,7 @@ import io.cortexkit.alfonso.bridge.hiring.AlsoOn as AlsoOnOfHiring
 import io.cortexkit.alfonso.bridge.hiring.AtWork as AtWorkOfHiring
 import io.cortexkit.alfonso.bridge.hiring.CannotHire as CannotHireOfHiring
 import io.cortexkit.alfonso.bridge.hiring.Change as ChangeOfHiring
+import io.cortexkit.alfonso.bridge.hiring.Delivery as DeliveryOfHiring
 import io.cortexkit.alfonso.bridge.hiring.Ended as EndedOfHiring
 import io.cortexkit.alfonso.bridge.hiring.Exists as ExistsOfHiring
 import io.cortexkit.alfonso.bridge.hiring.FormPage as FormPageOfHiring
@@ -210,7 +211,10 @@ internal class HiringReader(private val all: DownReader) {
         kind = inHiringPartKind(from.kind()),
         title = from.title(),
         on = from.on(),
+        delivery = if (from.hasDelivery()) inHiringDelivery(from.delivery()) else null,
     )
+
+    fun inHiringDelivery(number: Int): DeliveryOfHiring = DeliveryOfHiring.entries[number]
 
     fun inHiringCannotHire(number: Int): CannotHireOfHiring = CannotHireOfHiring.entries[number]
 

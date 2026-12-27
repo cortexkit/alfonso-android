@@ -42,7 +42,7 @@
   },
   {
    "name": "alfonso-chat",
-   "version": "0.21.0",
+   "version": "0.23.0",
    "license": "MIT",
    "texts": [
     286
@@ -50,7 +50,7 @@
   },
   {
    "name": "alfonso-chat-facts",
-   "version": "0.21.0",
+   "version": "0.23.0",
    "license": "MIT",
    "texts": [
     286
@@ -58,7 +58,7 @@
   },
   {
    "name": "alfonso-chat-rows",
-   "version": "0.21.0",
+   "version": "0.23.0",
    "license": "MIT",
    "texts": [
     286
@@ -1107,7 +1107,7 @@
   },
   {
    "name": "approval-words",
-   "version": "0.21.0",
+   "version": "0.23.0",
    "license": "MIT",
    "texts": [
     286
@@ -1253,6 +1253,14 @@
    ]
   },
   {
+   "name": "cause-words",
+   "version": "0.23.0",
+   "license": "MIT",
+   "texts": [
+    284
+   ]
+  },
+  {
    "name": "cfg-if",
    "version": "1.0.5",
    "license": "MIT",
@@ -1294,7 +1302,7 @@
   },
   {
    "name": "chat-outbox",
-   "version": "0.21.0",
+   "version": "0.23.0",
    "license": "MIT",
    "texts": [
     286
@@ -2057,6 +2065,14 @@
   {
    "name": "cortexkit-avatar-wild-plus",
    "version": "0.4.0",
+   "license": "MIT",
+   "texts": [
+    286
+   ]
+  },
+  {
+   "name": "cortexkit-causes",
+   "version": "0.1.3",
    "license": "MIT",
    "texts": [
     286
@@ -2891,14 +2907,14 @@
   },
   {
    "name": "link-words",
-   "version": "0.21.0",
+   "version": "0.23.0",
    "license": "MIT AND MPL-2.0",
    "texts": [
     286,
     293,
     331
    ],
-   "source": "https://github.com/cortexkit/alfonso-rules/tree/fc129619bb5cd80677c6af989f96fe0a26184edf"
+   "source": "https://github.com/cortexkit/alfonso-rules/tree/7c06dfea88022cf26b0a932e2dc98f6fda95d376"
   },
   {
    "name": "linux-raw-sys",
@@ -3176,7 +3192,7 @@
   },
   {
    "name": "phone-approval",
-   "version": "0.21.0",
+   "version": "0.23.0",
    "license": "MIT",
    "texts": [
     286
@@ -3184,7 +3200,7 @@
   },
   {
    "name": "phone-signed",
-   "version": "0.21.0",
+   "version": "0.23.0",
    "license": "MIT",
    "texts": [
     286
@@ -3192,7 +3208,7 @@
   },
   {
    "name": "phone-worker",
-   "version": "0.21.0",
+   "version": "0.23.0",
    "license": "MIT",
    "texts": [
     286
@@ -3605,6 +3621,14 @@
    ]
   },
   {
+   "name": "sentences",
+   "version": "0.23.0",
+   "license": "MIT",
+   "texts": [
+    286
+   ]
+  },
+  {
    "name": "serde",
    "version": "1.0.230",
    "license": "MIT",
@@ -3646,7 +3670,7 @@
   },
   {
    "name": "service-answers",
-   "version": "0.21.0",
+   "version": "0.23.0",
    "license": "MIT",
    "texts": [
     286
@@ -3686,7 +3710,7 @@
   },
   {
    "name": "signed-answers",
-   "version": "0.21.0",
+   "version": "0.23.0",
    "license": "MIT",
    "texts": [
     286
@@ -3862,7 +3886,7 @@
   },
   {
    "name": "tick-list",
-   "version": "0.21.0",
+   "version": "0.23.0",
    "license": "MIT",
    "texts": [
     286

@@ -24,6 +24,7 @@ phone-board = { path = "../phone-board" }
 phone-budgets = { path = "../phone-budgets" }
 phone-call = { path = "../phone-call" }
 phone-catalog = { path = "../phone-catalog" }
+phone-causes = { path = "../phone-causes" }
 phone-changes = { path = "../phone-changes" }
 phone-chat = { path = "../phone-chat" }
 phone-commands = { path = "../phone-commands" }

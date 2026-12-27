@@ -86,7 +86,7 @@ class BudgetWords(private val computer: (ComputerKey) -> PairedName?, private va
     /** The first line of a row. Null for [What.About] and [What.AboutMedia], which are only [text]. */
     fun title(what: What, shown: Shown): Sentence? = when (what) {
         is What.About, is What.AboutMedia -> null
-        is What.Uncounted -> say(R.string.name_alone, key(what.name))
+        is What.Uncounted -> key(what.name)?.let { say(R.string.name_alone, it) } ?: say(R.string.budget_another_key)
         What.Overall -> say(R.string.budget_all_usage)
         is What.Computer -> reportedName(what.computer)?.let { say(R.string.name_alone, it) } ?: say(R.string.another_computer_title)
         What.EveryFonso -> say(R.string.budget_every_fonso)
@@ -149,10 +149,11 @@ class BudgetWords(private val computer: (ComputerKey) -> PairedName?, private va
         clock.zoneName(id)?.let { say(known, it) } ?: quoted(id)?.let { say(unknown, it) }
 
     /** A single key that no limit counts, in one sentence. Several stand as rows below a heading of their own. */
-    fun uncounted(uncounted: What.Uncounted): Sentence = count(R.plurals.budget_uncounted, uncounted.calls, key(uncounted.name))
+    fun uncounted(uncounted: What.Uncounted): Sentence = 
+        key(uncounted.name)?.let { count(R.plurals.budget_uncounted, uncounted.calls, it) } ?: count(R.plurals.budget_uncounted_unknown, uncounted.calls)
 
-    private fun key(name: SignInName?): Filling {
-        val provider = nameOf(name?.name) ?: return words(R.string.budget_another_key)
+    private fun key(name: SignInName?): Filling? {
+        val provider = nameOf(name?.name) ?: return null
         return nameOf(name?.label)?.let { words(R.string.parts, provider, it) } ?: provider
     }
 
@@ -192,7 +193,8 @@ class BudgetWords(private val computer: (ComputerKey) -> PairedName?, private va
             is Who.Fonso -> calledFonso(whose.name)
             is Who.Project -> marked(whose.name) ?: calledProject(null)
             is Who.Workspace -> marked(whose.name) ?: calledWorkspace(null)
-            is Who.SignIn -> nameOf(whose.name?.name) ?: words(R.string.budget_a_sign_in)
+            is Who.SignIn -> nameOf(whose.name?.name)
+                ?: return say(if (isDay) R.string.budget_sign_in_reached_day else R.string.budget_sign_in_reached_month, limit)
         }
         return say(if (isDay) R.string.budget_reached_day else R.string.budget_reached_month, who, limit)
     }

@@ -176,8 +176,8 @@ object DocumentWords {
      */
     fun leftOut(page: WebPage): Sentence? {
         val files = page.leftOut
-        if (files.size == 1) return say(R.string.left_out_one, file(files[0]), Filling.Words(reason(files[0].reason)))
-        val named = files.take(NAMED).map { words(R.string.left_out_file, file(it), Filling.Words(reason(it.reason))) }
+        if (files.size == 1) return alone(files[0])
+        val named = files.take(NAMED).map<_, Filling> { Filling.Words(listed(it)) }
             .reduceOrNull { all, next -> words(R.string.list_comma, all, next) } ?: return null
         val all = number(files.size.toLong())
         return if (files.size <= NAMED) say(R.string.left_out_many, all, named)
@@ -189,22 +189,47 @@ object DocumentWords {
         return quoted(path.substringAfterLast('/')) ?: Filling.Quoted("…")
     }
 
-    private fun reason(reason: OmissionReason): Sentence = when (reason) {
-        OmissionReason.Denied -> say(R.string.left_denied)
-        OmissionReason.Missing -> say(R.string.left_missing)
-        OmissionReason.NotInAttachment -> say(R.string.left_not_attached)
-        OmissionReason.NotRelative -> say(R.string.left_not_in_folder)
-        OmissionReason.OverFileLimit -> say(R.string.left_too_large)
-        OmissionReason.OverTotalLimit -> say(R.string.left_page_too_large)
-        OmissionReason.OverCountLimit -> say(R.string.left_too_many)
-        OmissionReason.DepthLimit -> say(R.string.left_too_deep)
-        OmissionReason.Deadline -> say(R.string.left_too_long)
-        OmissionReason.Remote -> say(R.string.left_remote)
-        OmissionReason.SourceMissing -> say(R.string.left_source_missing)
-        OmissionReason.SourceChanged -> say(R.string.left_source_changed)
-        OmissionReason.SourceUnavailable -> say(R.string.left_source_unread)
-        is OmissionReason.Other -> say(R.string.left_other)
-    }
+    /** The only file that is missing, and why. */
+    private fun alone(omission: PageOmission): Sentence = say(
+        when (omission.reason) {
+            OmissionReason.Denied -> R.string.left_out_one_denied
+            OmissionReason.Missing -> R.string.left_out_one_missing
+            OmissionReason.NotInAttachment -> R.string.left_out_one_not_attached
+            OmissionReason.NotRelative -> R.string.left_out_one_not_in_folder
+            OmissionReason.OverFileLimit -> R.string.left_out_one_too_large
+            OmissionReason.OverTotalLimit -> R.string.left_out_one_page_too_large
+            OmissionReason.OverCountLimit -> R.string.left_out_one_too_many
+            OmissionReason.DepthLimit -> R.string.left_out_one_too_deep
+            OmissionReason.Deadline -> R.string.left_out_one_too_long
+            OmissionReason.Remote -> R.string.left_out_one_remote
+            OmissionReason.SourceMissing -> R.string.left_out_one_source_missing
+            OmissionReason.SourceChanged -> R.string.left_out_one_source_changed
+            OmissionReason.SourceUnavailable -> R.string.left_out_one_source_unread
+            is OmissionReason.Other -> R.string.left_out_one_other
+        },
+        file(omission),
+    )
+
+    /** One of several, with the reason in brackets. */
+    private fun listed(omission: PageOmission): Sentence = say(
+        when (omission.reason) {
+            OmissionReason.Denied -> R.string.left_out_file_denied
+            OmissionReason.Missing -> R.string.left_out_file_missing
+            OmissionReason.NotInAttachment -> R.string.left_out_file_not_attached
+            OmissionReason.NotRelative -> R.string.left_out_file_not_in_folder
+            OmissionReason.OverFileLimit -> R.string.left_out_file_too_large
+            OmissionReason.OverTotalLimit -> R.string.left_out_file_page_too_large
+            OmissionReason.OverCountLimit -> R.string.left_out_file_too_many
+            OmissionReason.DepthLimit -> R.string.left_out_file_too_deep
+            OmissionReason.Deadline -> R.string.left_out_file_too_long
+            OmissionReason.Remote -> R.string.left_out_file_remote
+            OmissionReason.SourceMissing -> R.string.left_out_file_source_missing
+            OmissionReason.SourceChanged -> R.string.left_out_file_source_changed
+            OmissionReason.SourceUnavailable -> R.string.left_out_file_source_unread
+            is OmissionReason.Other -> R.string.left_out_file_other
+        },
+        file(omission),
+    )
 
     /** With more names the line would be longer than the page that it stands below. The others are only counted. */
     private const val NAMED = 3

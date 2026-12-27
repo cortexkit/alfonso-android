@@ -445,7 +445,7 @@ pub struct Stretch {
 pub struct Summary {
     /// How it stands.
     pub stands: SummaryStands,
-    /// Only with [`SummaryStands::NoModel`]: the computer's own sentence for the person, which says what they can do. To be shown as it is.
+    /// The computer's own words about why a summary is waiting or paused. To be shown as they are.
     pub message: Option<Arc<str>>,
     /// "34 of 120" messages.
     pub progress: Option<Progress>,

@@ -1,0 +1,218 @@
+use approval_words::text;
+
+use super::*;
+
+fn view() -> View<'static> {
+    View {
+        module: "insula",
+        computer: "studio",
+        computer_id: Some("computer-1"),
+        clock_ahead: None,
+        app_version: "1.2.3",
+        language: Language::English,
+        names: &(),
+        fonso: None,
+        may_unlock: false,
+        may_install: false,
+        changes: false,
+        same_again: false,
+    }
+}
+
+#[test]
+fn only_the_second_known_cause_can_be_a_reason() {
+    let detail = |second: &str| {
+        json!({"causes": [
+            {"code": "kind_needed", "group": "other"},
+            {"code": second, "group": "other"},
+            {"code": "account_gone", "group": "other"}
+        ]})
+    };
+    let detail_known = detail("vault_locked");
+    let reasons = Reasons::in_value(&detail_known).unwrap();
+    assert_eq!(
+        Some(reasons.clone()),
+        Reasons::of(&serde_json::to_vec(&detail_known).unwrap())
+    );
+    let known = reasons.show(&view(), None).unwrap();
+    assert_eq!(
+        text(&known.says),
+        "This account has several kinds of saved resets."
+    );
+    assert_eq!(
+        text(&known.reason.unwrap()),
+        "The Credential Vault is locked, so limits are missing or old."
+    );
+    let unknown = Reasons::in_value(&detail("future_reason"))
+        .unwrap()
+        .show(&view(), None)
+        .unwrap();
+    assert!(unknown.reason.is_none());
+}
+
+#[test]
+fn future_codes_keep_details_and_unknown_groups_still_have_words() {
+    let show = |group| {
+        Reasons::in_value(&json!({"causes": [{"code": "future_reason", "group": group}]}))
+            .unwrap()
+            .show(&view(), Some("sample text"))
+            .unwrap()
+    };
+    let limit = show("limit");
+    let other = show("new_group");
+    assert_eq!(limit.code.as_deref(), Some("future_reason"));
+    assert_ne!(text(&limit.says), text(&other.says));
+    assert_eq!(
+        other.details.as_deref(),
+        Some(
+            "insula: future_reason (new_group)\nMessage: sample text\nComputer: studio\nApp version: 1.2.3"
+        )
+    );
+}
+
+#[test]
+fn a_forwarded_cause_uses_its_own_words_and_the_answering_computers_current_name() {
+    let reasons = Reasons::in_value(&json!({"causes": [{
+        "module": "insula", "code": "local_login_ended", "group": "sign_in",
+        "values": {"provider": {"id": "claude"}, "program": {"id": "claude-code"}}
+    }]}))
+    .unwrap();
+    let mut at = View {
+        module: "occipital",
+        ..view()
+    };
+    let help = |at: &View<'_>| text(&reasons.show(at, None).unwrap().help.unwrap());
+    let before = help(&at);
+    at.computer = "meadow";
+    let after = help(&at);
+    assert!(before.contains("on studio"), "{before}");
+    assert!(after.contains("on meadow"), "{after}");
+    assert!(!before.contains("this computer"));
+    assert_eq!(reasons.show(&at, None).unwrap().code, None);
+}
+
+#[test]
+fn unreadable_causes_dont_become_reasons() {
+    for bad in [
+        "{}",
+        "{",
+        "null",
+        r#"{"causes": []}"#,
+        r#"{"causes": 3}"#,
+        r#"{"causes": [{"code":"kind_needed","group":"other"},false]}"#,
+    ] {
+        assert_eq!(Reasons::of(bad.as_bytes()), None, "{bad}");
+    }
+}
+
+#[test]
+fn every_shared_step_has_a_phone_destination_or_none() {
+    use Step::*;
+    let cases = [
+        (
+            SignInAgain,
+            Some(Leads::SignIns {
+                provider: Some("claude".into()),
+            }),
+        ),
+        (
+            OpenSignIns,
+            Some(Leads::SignIns {
+                provider: Some("claude".into()),
+            }),
+        ),
+        (UnlockVault, Some(Leads::UnlockVault)),
+        (
+            ReplaceKey,
+            Some(Leads::SignIns {
+                provider: Some("claude".into()),
+            }),
+        ),
+        (
+            RemoveOneKey,
+            Some(Leads::SignIns {
+                provider: Some("claude".into()),
+            }),
+        ),
+        (OpenSettings, None),
+        (OpenPermissions, Some(Leads::Permissions)),
+        (OpenApprovals, None),
+        (SignInToCortexkit, None),
+        (OpenUpdates, None),
+        (UpdateApp, None),
+        (RestartModule, None),
+        (
+            InstallProgram,
+            Some(Leads::InstallProgram {
+                program: "claude-code".into(),
+            }),
+        ),
+        (
+            ChooseModel,
+            Some(Leads::ChooseModel {
+                fonso: "ada".into(),
+            }),
+        ),
+        (DownloadModel, None),
+        (RaiseLimit, None),
+        (OpenProvider, None),
+        (OpenFonsos, None),
+        (OpenAutomations, Some(Leads::Automations)),
+        (RepairRoom, None),
+    ];
+    let input = |values| {
+        Reasons::in_value(&json!({"causes": [{
+            "code": "sample", "group": "other", "values": values
+        }]}))
+        .unwrap()
+    };
+    let reasons = input(
+        json!({"provider": {"id": "claude"}, "program": {"id": "claude-code"}, "fonso": {"id": "ada"}, "url": "https://example.test/"}),
+    );
+    let cause = reasons.0.first();
+    let allowed = View {
+        may_install: true,
+        may_unlock: true,
+        ..view()
+    };
+    assert_eq!(Step::ALL.len(), cases.len());
+    for step in Step::ALL {
+        let (_, expected) = cases.iter().find(|(row, _)| row == step).unwrap();
+        assert_eq!(&allowed.leads(*step, cause), expected, "{step:?}");
+    }
+    assert_eq!(view().leads(UnlockVault, cause), None);
+    assert_eq!(view().leads(InstallProgram, cause), None);
+    let no_values = input(json!({}));
+    let cause = no_values.0.first();
+    assert_eq!(view().leads(ChooseModel, cause), None);
+    assert_eq!(
+        View {
+            fonso: Some("ash"),
+            ..view()
+        }
+        .leads(ChooseModel, cause),
+        Some(Leads::ChooseModel {
+            fonso: "ash".into()
+        })
+    );
+}
+
+#[test]
+fn a_provider_opens_only_at_the_address_of_the_shared_rules() {
+    let step = |provider: &str| {
+        let reasons = Reasons::in_value(&json!({"causes": [{
+            "module": "colliculus", "code": "provider_credit_used_up", "group": "provider",
+            "values": {"provider": {"id": provider}, "url": "https://example.test/pay", "page": "https://example.test/pay"}
+        }]}))
+        .unwrap();
+        reasons.show(&view(), None).unwrap().step
+    };
+    let Some(Leads::Provider { page }) = step("openai") else {
+        panic!("OpenAI has a page")
+    };
+    assert!(
+        page.starts_with("https://") && page.contains("openai.com"),
+        "{page}"
+    );
+    assert_eq!(step("a-provider-that-nobody-knows"), None);
+}

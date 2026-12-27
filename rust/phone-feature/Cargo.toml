@@ -16,6 +16,7 @@ getrandom = "0.4"
 phone-approval.workspace = true
 # For the form of a call.
 phone-changes = { path = "../phone-changes" }
+phone-causes = { path = "../phone-causes" }
 # For what a hire is about and how it stands.
 phone-hiring = { path = "../phone-hiring" }
 phone-link = { path = "../phone-link" }

@@ -1384,6 +1384,12 @@ enum InHiringPartKind : ubyte {
   Option,
 }
 
+enum InHiringDelivery : ubyte {
+  Direct,
+  Pinned,
+  Search,
+}
+
 enum InHiringCannotHire : ubyte {
   HasChoices,
   StillReading,
@@ -2918,6 +2924,16 @@ enum InChatWhyVariant : ubyte {
   NotRunning,
   Unreachable,
   Failed,
+}
+
+enum InCausesLeadsVariant : ubyte {
+  SignIns,
+  UnlockVault,
+  Permissions,
+  Automations,
+  Provider,
+  InstallProgram,
+  ChooseModel,
 }
 
 enum InChatEdge : ubyte {
@@ -9972,6 +9988,7 @@ table InHiringChange {
   kind: InHiringPartKind;
   title: string (required);
   on: bool;
+  delivery: InHiringDelivery = null;
 }
 
 table InHiringToRetire {
@@ -11321,7 +11338,7 @@ table InApprovalwordsEntryWords {
 table InApprovalwordsStartWords {
   title: InApprovalwordsSentence (required);
   note: InApprovalwordsSentence;
-  programs: [PairOfListNamed514InOrderAndListNamed514InOrder];
+  programs: [PairOfListNamed515InOrderAndListNamed515InOrder];
 }
 
 table InApprovalwordsRollbackWords {
@@ -12511,6 +12528,7 @@ table InChatFacts {
   whose: InChatWhose (required);
   level: InChatLevel;
   shows: InChatShows (required);
+  trouble: InCausesTrouble;
   not_answering: bool;
   taking_in: bool;
   host_unknown: bool;
@@ -12539,6 +12557,39 @@ table InChatWhy {
   variant: InChatWhyVariant;
   text: string;
   name: string;
+}
+
+table InCausesTrouble {
+  says: InApprovalwordsSentence (required);
+  short_it: InApprovalwordsSentence;
+  help: InApprovalwordsSentence;
+  doubt: InApprovalwordsSentence;
+  reason: InApprovalwordsSentence;
+  command: InCausesCommand;
+  link: string;
+  quotes: [InCausesQuoted];
+  step: InCausesLeads;
+  can_try_again: bool;
+  code: string;
+  details: string;
+}
+
+table InCausesCommand {
+  title: InApprovalwordsSentence (required);
+  text: string (required);
+}
+
+table InCausesQuoted {
+  text: string (required);
+  from: string;
+}
+
+table InCausesLeads {
+  variant: InCausesLeadsVariant;
+  provider: string;
+  page: string;
+  program: string;
+  fonso: string;
 }
 
 table InChatStops {
@@ -17362,6 +17413,7 @@ table InQuotasTogether {
 }
 
 table InQuotasAccountRow {
+  trouble: InCausesTrouble;
   key: InQuotasAccountKey (required);
   name: string;
   person: InQuotasPerson;
@@ -17468,6 +17520,7 @@ table InQuotasSavedResets {
 }
 
 table InQuotasResetRow {
+  trouble: InCausesTrouble;
   kind: InQuotasResetKind;
   available: uint;
   expires_at: long = null;
@@ -20562,7 +20615,7 @@ table PairOfInWordsTargetAndInDocumentsOpens {
   second: InDocumentsOpens (required);
 }
 
-table PairOfListNamed514InOrderAndListNamed514InOrder {
+table PairOfListNamed515InOrderAndListNamed515InOrder {
   first: [InApprovalwordsSettingValue];
   second: [InApprovalwordsSettingValue];
 }

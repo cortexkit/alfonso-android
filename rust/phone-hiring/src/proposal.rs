@@ -167,6 +167,19 @@ pub struct Change {
     pub title: Arc<str>,
     /// Whether it's on.
     pub on: bool,
+    /// How the thing is given, when the computer names a way.
+    pub delivery: Option<Delivery>,
+}
+
+/// How something from the persona is made available to the Fonso.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Delivery {
+    /// It is there to use directly.
+    Direct,
+    /// A shortcut to it is pinned.
+    Pinned,
+    /// The Fonso finds it with search when needed.
+    Search,
 }
 
 /// The page of a proposal.
@@ -771,7 +784,10 @@ fn part(row: &Value) -> Option<Arc<str>> {
 impl Change {
     /// `None` if it can't be shown whole: a kind or a member that this version doesn't know, or no id.
     fn read(row: &Value) -> Option<Self> {
-        if !has_only(row.as_object()?, &["kind", "id", "checked", "title"]) {
+        if !has_only(
+            row.as_object()?,
+            &["kind", "id", "checked", "title", "delivery"],
+        ) {
             return None;
         }
         let kind = match row.get("kind").and_then(Value::as_str)? {
@@ -781,6 +797,19 @@ impl Change {
             _ => return None,
         };
         let id = word(row, "id")?;
+        let delivery = match row.get("delivery") {
+            None => None,
+            Some(word) => Some(match word.as_str()? {
+                "direct" => Delivery::Direct,
+                "pinned" => Delivery::Pinned,
+                "search" => Delivery::Search,
+                _ => return None,
+            }),
+        };
+        let on = match row.get("checked") {
+            Some(checked) => checked.as_bool()?,
+            None => delivery.is_some().then_some(true)?,
+        };
         let title = match there(row, "title") {
             None => id,
             Some(title) => title.as_str()?.to_owned(),
@@ -791,7 +820,8 @@ impl Change {
                 true => word(row, "id")?.into(),
                 false => title.into(),
             },
-            on: row.get("checked")?.as_bool()?,
+            on,
+            delivery,
         })
     }
 }

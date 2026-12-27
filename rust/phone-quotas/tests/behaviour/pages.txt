@@ -1,0 +1,14 @@
+usage-get.json: OpenAI doesn’t accept this key.
+  Save a new key.
+usage-get.json: Claude has a problem at the moment.
+error-kind_needed.json: This account has several kinds of saved resets.
+  Choose which one to use.
+error-reset_not_on_plan.json: Anthropic doesn’t allow a saved reset with this account’s plan. Nothing was used.
+error-reset_refused.json: Anthropic refused to use the reset.
+  "Saved resets are paused for this account."
+error-reset_answer_missing.json: No clear answer came from Anthropic.
+  It may have gone through. Look before you try again.
+nothing-to-reset.json: This Claude account has no saved reset left.
+bus-failed.json: OpenAI doesn’t accept this key.
+  Save a new key.
+bus-stale.json: Claude has a problem at the moment.

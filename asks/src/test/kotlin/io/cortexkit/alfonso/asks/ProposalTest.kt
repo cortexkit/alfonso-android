@@ -63,7 +63,7 @@ class ProposalTest : ScreenTest() {
     private val hire = ToHire(
         "Harbour-signs", null, Named("p", "Harbour walk"), isWorkspace = false, Named("j", "Juniper"), "/Users/mila/harbour-walk/signs",
         Words("The signs along the walk: their texts in three languages, their sizes, and the printer’s questions."),
-        PersonaShown.Written(Written("Sign writer", null, null, emptyList(), listOf(0))), listOf(Change(PartKind.Capability, "Code search", false), Change(PartKind.Capability, "Web search", true)), 0,
+        PersonaShown.Written(Written("Sign writer", null, null, emptyList(), listOf(0))), listOf(Change(PartKind.Capability, "Code search", false, null), Change(PartKind.Capability, "Web search", true, null)), 0,
         Named("broca", "Model Runner"), Named("opus", "Claude Opus 5.6"), Allowed.Yes,
     )
     private val retire = ToRetire("Harbour-signs", asker("Harbour-signs"), AtWork(hire.purpose, "Harbour walk", false, "Juniper", isBusy = null), canRetire = true, isReading = false)

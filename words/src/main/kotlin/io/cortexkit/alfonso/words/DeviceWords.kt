@@ -73,24 +73,24 @@ object DeviceWords {
      * @param now the time of day.
      */
     fun silence(silence: Silence, who: Who, now: Long, clock: Clock): Timed {
-        val what = words(
-            when (silence.then) {
-                Then.Joins -> R.string.then_joins
-                Then.IsRemoved -> if (who == Who.ThisPhone) R.string.then_removes_this else R.string.then_removes
-                Then.GetsNewToken -> R.string.then_replaces
-                Then.Links -> R.string.then_links
-            },
-        )
-        val links = silence.then == Then.Links
         val time = clock.atOrOn(silence.at, now)
-        val at = time.filling
-        val words = when {
+        fun which(then: Int, soon: Int, earliest: Int) = when {
             // The time was only the earliest one, so nothing has happened at it, and nobody may be told "soon".
-            silence.isEarliest && silence.isDue -> say(R.string.earliest_is_over, at)
-            silence.isEarliest -> say(if (links) R.string.earliest_unless_stopped else R.string.earliest_unless_cancelled, what, at)
-            silence.isDue -> say(if (links) R.string.soon_unless_stopped else R.string.soon_unless_cancelled, what, at)
-            else -> say(if (links) R.string.unless_stopped else R.string.unless_cancelled, what, at)
+            silence.isEarliest && silence.isDue -> R.string.earliest_is_over
+            silence.isEarliest -> earliest
+            silence.isDue -> soon
+            else -> then
         }
+        val words = say(
+            when (silence.then) {
+                Then.Joins -> which(R.string.silence_joins, R.string.silence_joins_soon, R.string.silence_joins_earliest)
+                Then.IsRemoved -> if (who == Who.ThisPhone) which(R.string.silence_removes_this, R.string.silence_removes_this_soon, R.string.silence_removes_this_earliest)
+                    else which(R.string.silence_removes, R.string.silence_removes_soon, R.string.silence_removes_earliest)
+                Then.GetsNewToken -> which(R.string.silence_replaces, R.string.silence_replaces_soon, R.string.silence_replaces_earliest)
+                Then.Links -> which(R.string.silence_links, R.string.silence_links_soon, R.string.silence_links_earliest)
+            },
+            time.filling,
+        )
         return Timed(words, time.changesAt)
     }
 
@@ -103,21 +103,23 @@ object DeviceWords {
 
     /** That a yes removes another device, too. Null when it doesn't. */
     fun replaces(page: Page): Sentence? = page.replaces?.let { other ->
-        val name = quoted(other.name)?.let { words(R.string.quoted, it) }
-            ?: words(if (other.isComputer) R.string.device_the_computer else R.string.device_the_device)
-        say(if (page.who == Who.ThisPhone) R.string.device_also_removes_this else R.string.device_also_removes, name)
+        val isThis = page.who == Who.ThisPhone
+        quoted(other.name)?.let { say(if (isThis) R.string.device_also_removes_this_named else R.string.device_also_removes_named, it) } ?: say(
+            if (other.isComputer) { if (isThis) R.string.device_also_removes_this_computer else R.string.device_also_removes_computer }
+            else if (isThis) R.string.device_also_removes_this_device else R.string.device_also_removes_device,
+        )
     }
 
     fun signedIn(signIn: SignIn): Sentence = when (signIn) {
-        SignIn.Email -> with(R.string.sign_in_way_email)
-        SignIn.GitHub -> with(R.string.name_github)
-        SignIn.Passkey -> with(R.string.sign_in_way_passkey)
-        SignIn.Apple -> with(R.string.name_apple)
-        SignIn.Google -> with(R.string.name_google)
+        SignIn.Email -> say(R.string.device_signed_in_email)
+        SignIn.GitHub -> with("GitHub")
+        SignIn.Passkey -> say(R.string.device_signed_in_passkey)
+        SignIn.Apple -> with("Apple")
+        SignIn.Google -> with("Google")
         SignIn.NotRecorded -> say(R.string.sign_in_way_other)
     }
 
-    private fun with(way: Int) = say(R.string.device_signed_in, words(way))
+    private fun with(service: String) = say(R.string.device_signed_in, Filling.Name(service))
 
     fun system(system: System): Sentence = when (system) {
         System.MacOs -> say(R.string.system_mac)

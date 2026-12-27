@@ -41,6 +41,29 @@ fn asked(desk: &mut Desk, words: &str) -> Number {
 }
 
 #[test]
+fn recorded_causes_do_not_change_a_search_refusal() {
+    let sample: Value = serde_json::from_slice(include_bytes!(
+        "fixtures/mc-causes-v1/search_unreadable.json"
+    ))
+    .unwrap();
+    assert_eq!(sample["request"]["method"], SEARCH);
+    let response = &sample["response"]["error"];
+    let code = response["code"].as_str().unwrap();
+    let message = response["message"].as_str().unwrap();
+    let detail = response["detail"].clone();
+    let mut before = detail.clone();
+    assert!(before.as_object_mut().unwrap().remove("causes").is_some());
+    let run = |detail| {
+        let mut desk = desk();
+        let number = asked(&mut desk, "hello");
+        desk.answer(number, Err(refused(code, message, Some(detail))));
+        assert_eq!(shown(&desk).state, Finding::Failed);
+        shown(&desk).clone()
+    };
+    assert_eq!(run(before), run(detail));
+}
+
+#[test]
 fn the_question_goes_out_after_the_last_letter_and_a_newer_one_ends_it() {
     let mut desk = desk();
     for words in ["r", "ra", "ram"] {

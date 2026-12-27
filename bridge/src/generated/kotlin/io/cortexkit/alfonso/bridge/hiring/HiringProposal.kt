@@ -50,7 +50,21 @@ data class Change(
     val title: String,
     /** Whether it's on. */
     val on: Boolean,
+    /** How the thing is given, when the computer names a way. */
+    val delivery: Delivery?,
 )
+
+/** How something from the persona is made available to the Fonso. */
+enum class Delivery {
+    /** It is there to use directly. */
+    Direct,
+
+    /** A shortcut to it is pinned. */
+    Pinned,
+
+    /** The Fonso finds it with search when needed. */
+    Search,
+}
 
 /** The page of a proposal. */
 data class ProposalPage(

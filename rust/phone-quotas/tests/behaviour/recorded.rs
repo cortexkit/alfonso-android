@@ -77,7 +77,7 @@ fn they_are_the_recorded_ones() {
                     entry.file_name().display(),
                     file.file_name().display()
                 );
-                if name.ends_with(".json") {
+                if name.ends_with(".json") && !name.starts_with("quota-wire-v7/") {
                     there.insert(name);
                 }
             }
@@ -342,6 +342,15 @@ fn the_kinds_of_saved_resets_stand_apart() {
 
 /// Holds a button and gives the recorded answer to it.
 fn hold(phone: &mut Phone, key: &AccountKey, kind: Option<ResetKind>, file: &str) -> Value {
+    hold_answer(phone, key, kind, json_of(file))
+}
+
+fn hold_answer(
+    phone: &mut Phone,
+    key: &AccountKey,
+    kind: Option<ResetKind>,
+    answer: Value,
+) -> Value {
     let account = key.clone();
     phone.event(Event::Held { account, kind });
     let [Order::UseReset { id, tap, .. }] = &phone.orders[..] else {
@@ -350,17 +359,105 @@ fn hold(phone: &mut Phone, key: &AccountKey, kind: Option<ResetKind>, file: &str
     let request = json!({"provider": tap.reset.provider, "account": tap.reset.account,
         "person_id": tap.reset.person, "kind": tap.reset.kind});
     let id = *id;
-    let answer = json_of(file);
     let end = match answer.get("code").and_then(Value::as_str) {
         Some(code) => HoldEnd::Refused {
             code: code.into(),
             detail: answer.get("detail").map(|it| it.to_string().into_bytes()),
+            message: answer
+                .get("message")
+                .and_then(Value::as_str)
+                .map(str::to_owned),
         },
-        None => HoldEnd::Answer(text(file).into_bytes()),
+        None => HoldEnd::Answer(serde_json::to_vec(&answer).expect("an answer")),
     };
     let open = OpenResets::default();
     phone.event(Event::HoldEnded { id, end, open });
     request
+}
+
+#[test]
+fn recorded_v7_causes_only_add_words_to_the_page() {
+    use std::fmt::Write as _;
+
+    const SET: &str = "quota-wire-v7";
+    fn remove_causes(value: &mut Value) {
+        match value {
+            Value::Object(object) => {
+                object.remove("causes");
+                object.values_mut().for_each(remove_causes);
+            }
+            Value::Array(values) => values.iter_mut().for_each(remove_causes),
+            _ => {}
+        }
+    }
+    fn words(out: &mut String, file: &str, trouble: phone_causes::Trouble) {
+        use approval_words::text;
+        writeln!(out, "{file}: {}", text(&trouble.says)).unwrap();
+        for line in [trouble.short, trouble.help, trouble.reason, trouble.doubt]
+            .into_iter()
+            .flatten()
+        {
+            writeln!(out, "  {}", text(&line)).unwrap();
+        }
+        for quote in trouble.quotes {
+            writeln!(out, "  \"{}\"", quote.text).unwrap();
+        }
+    }
+
+    let mut pages = String::new();
+    for line in text(&format!("{SET}/SHA256SUMS")).lines() {
+        let (sum, file) = line.split_once("  ").unwrap();
+        let path = format!("{SET}/{file}");
+        assert_eq!(
+            format!(
+                "{:x}",
+                Sha256::digest(fs::read(folder().join(&path)).unwrap())
+            ),
+            sum,
+            "{file}"
+        );
+        if !file.ends_with(".json") {
+            continue;
+        }
+        let mut answer = json_of(&path);
+        if let Some(body) = answer.get("body") {
+            // The watch wakes a read; the sample's body is the entry in that read.
+            answer = usage(std::slice::from_ref(body));
+        }
+        let mut stripped = answer.clone();
+        remove_causes(&mut stripped);
+        if file.starts_with("error-") || file == "nothing-to-reset.json" {
+            let draw = |answer| {
+                let (mut phone, key) = with_claude();
+                hold_answer(&mut phone, &key, Some(ResetKind::Session), answer);
+                phone.quotas.account().unwrap()
+            };
+            let mut shown = draw(answer);
+            let row = &mut shown.resets.as_mut().unwrap().rows[0];
+            let trouble = row.trouble.take().expect(file);
+            if file == "error-reset_answer_missing.json" {
+                assert!(!trouble.can_try_again && trouble.doubt.is_some());
+            }
+            words(&mut pages, file, trouble);
+            assert_eq!(shown, draw(stripped), "{file}");
+        } else {
+            let mut shown = Phone::that_has_read(&[answer]).page();
+            let mut count = 0;
+            for row in shown.cards.iter_mut().flat_map(|card| &mut card.accounts) {
+                if let Some(trouble) = row.trouble.take() {
+                    words(&mut pages, file, trouble);
+                    count += 1;
+                }
+            }
+            assert_eq!(
+                count,
+                if file == "usage-get.json" { 2 } else { 1 },
+                "{file}"
+            );
+            assert_eq!(shown, Phone::that_has_read(&[stripped]).page(), "{file}");
+        }
+    }
+    assert_eq!(pages, include_str!("pages.txt"));
 }
 
 fn outcome(phone: &Phone, kind: Option<&ResetKind>) -> ResetOutcome {

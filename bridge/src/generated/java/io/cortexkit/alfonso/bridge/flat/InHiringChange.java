@@ -32,22 +32,27 @@ public final class InHiringChange extends Table {
   public ByteBuffer titleAsByteBuffer() { return __vector_as_bytebuffer(6, 1); }
   public ByteBuffer titleInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 6, 1); }
   public boolean on() { int o = __offset(8); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean hasDelivery() { return 0 != __offset(10); }
+  public int delivery() { int o = __offset(10); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
 
   public static int createInHiringChange(FlatBufferBuilder builder,
       int kind,
       int titleOffset,
-      boolean on) {
-    builder.startTable(3);
+      boolean on,
+      int delivery) {
+    builder.startTable(4);
     InHiringChange.addTitle(builder, titleOffset);
+    InHiringChange.addDelivery(builder, delivery);
     InHiringChange.addOn(builder, on);
     InHiringChange.addKind(builder, kind);
     return InHiringChange.endInHiringChange(builder);
   }
 
-  public static void startInHiringChange(FlatBufferBuilder builder) { builder.startTable(3); }
+  public static void startInHiringChange(FlatBufferBuilder builder) { builder.startTable(4); }
   public static void addKind(FlatBufferBuilder builder, int kind) { builder.addByte(0, (byte) kind, (byte) 0); }
   public static void addTitle(FlatBufferBuilder builder, int titleOffset) { builder.addOffset(1, titleOffset, 0); }
   public static void addOn(FlatBufferBuilder builder, boolean on) { builder.addBoolean(2, on, false); }
+  public static void addDelivery(FlatBufferBuilder builder, int delivery) { builder.addByte(3, (byte) delivery, (byte) 0); }
   public static int endInHiringChange(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 6);  // title

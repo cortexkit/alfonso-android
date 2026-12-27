@@ -126,7 +126,7 @@ object StepWords {
         val lines = count(R.plurals.step_lines, output.text.lines)
         return when (output.from) {
             Origin.Stored -> if (output.hasFailed) say(R.string.step_said_failed).then(lines) else lines
-            Origin.Running -> say(R.string.step_so_far, Filling.Words(lines))
+            Origin.Running -> count(R.plurals.step_lines_so_far, output.text.lines)
             Origin.Screen -> say(R.string.step_screen)
         }
     }
@@ -218,7 +218,11 @@ object StepWords {
     fun showing(shown: Long?, total: Long?): Sentence? = if (shown == null || total == null || shown >= total) null else say(R.string.card_showing, number(shown), number(total))
 
     /** "Lines 4–31 of 120". */
-    fun range(from: Long, to: Long, of: Long?): Sentence = lines(from, to).let { if (of == null) it else say(R.string.card_lines_of, Filling.Words(it), number(of)) }
+    fun range(from: Long, to: Long, of: Long?): Sentence = when {
+        of == null -> lines(from, to)
+        to <= from -> say(R.string.card_line_of, number(from), number(of))
+        else -> say(R.string.card_range_of, number(from), number(to), number(of))
+    }
 
     /** Above what a command has printed: "Output · 12 lines · Exit 1". */
     fun printed(lines: Long?, exit: Long?, runs: Boolean): Sentence = say(R.string.step_output).then(lines?.let { count(R.plurals.step_lines, it) })
@@ -226,8 +230,14 @@ object StepWords {
 
     /** Between the beginning and the end of a long output. */
     fun omitted(lines: Long?, bytes: Long?): Sentence {
-        val missing = listOfNotNull(lines?.takeIf { it > 0 }?.let { count(R.plurals.step_lines, it) }, bytes?.takeIf { it > 0 }?.let(::size)).reduceOrNull(Sentence::then)
-        return if (missing == null) say(R.string.card_output_omitted) else say(R.string.card_omitted, Filling.Words(missing))
+        val many = lines?.takeIf { it > 0 }
+        val size = bytes?.takeIf { it > 0 }?.let(::sized)
+        return when {
+            many != null && size != null -> count(R.plurals.card_lines_and_size_omitted, many, size)
+            many != null -> count(R.plurals.card_lines_omitted, many)
+            size != null -> say(R.string.card_omitted, size)
+            else -> say(R.string.card_output_omitted)
+        }
     }
 
     fun errors(): Sentence = say(R.string.card_error_output)

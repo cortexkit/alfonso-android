@@ -549,13 +549,23 @@ pub(crate) fn summary(body: &[u8]) -> Result<Option<Summary>, Unexpected> {
     let moment = |name: &str| run.as_ref().and_then(|run| run.moment(name));
     let count = |name: &str| run.as_ref().and_then(|run| run.count(name));
     let next_try = from.moment("until_ms");
-    // Another code than this one counts as no reason at all.
-    let cause =
-        (from.object("cause")).filter(|cause| cause.text("code").as_deref() == Some("no_model"));
+    let cause = from.object("cause");
+    let no_model = cause
+        .as_ref()
+        .and_then(|cause| cause.text("code"))
+        .as_deref()
+        == Some("no_model");
+    let message = if matches!(&*state, "waiting" | "paused") {
+        cause
+            .and_then(|cause| cause.text("message"))
+            .filter(|text| is_summary_message(text))
+    } else {
+        None
+    };
     let stands = match (&*state, ended.as_deref()) {
         ("running", _) => SummaryStands::Running,
         // It goes before whatever it waits for: nothing goes on before the person has done something.
-        ("waiting" | "paused", _) if cause.is_some() => SummaryStands::NoModel,
+        ("waiting" | "paused", _) if no_model => SummaryStands::NoModel,
         ("waiting", _) => match from.text("on").as_deref() {
             Some("account") => SummaryStands::WaitsForAccount,
             Some("person") => SummaryStands::WaitsForSignIn,
@@ -563,7 +573,9 @@ pub(crate) fn summary(body: &[u8]) -> Result<Option<Summary>, Unexpected> {
             _ => SummaryStands::Waits,
         },
         // Only after a run that has failed there is a moment for the next one.
-        ("paused", _) if next_try.is_some() => SummaryStands::PausedAfterFailure,
+        ("paused", _) if next_try.is_some() && message.is_none() => {
+            SummaryStands::PausedAfterFailure
+        }
         ("paused", _) => SummaryStands::Paused,
         ("idle", Some("finished")) => SummaryStands::Finished,
         ("idle", Some("stopped")) if is_history_changed(run.as_ref()) => {
@@ -575,8 +587,7 @@ pub(crate) fn summary(body: &[u8]) -> Result<Option<Summary>, Unexpected> {
     };
     Ok(Some(Summary {
         stands,
-        message: (cause.filter(|_| stands == SummaryStands::NoModel))
-            .and_then(|cause| Some(cause.text("message")?.as_ref().into())),
+        message: message.map(|text| text.as_ref().into()),
         progress: (count("done_messages").zip(count("total_messages")))
             .map(|(done, all)| Progress { done, all }),
         waiting: from
@@ -589,6 +600,15 @@ pub(crate) fn summary(body: &[u8]) -> Result<Option<Summary>, Unexpected> {
         next_try: next_try.filter(|_| !is_idle),
         ended_at: moment("ended_ms"),
     }))
+}
+
+fn is_summary_message(text: &str) -> bool {
+    use phone_words::signs::{belongs_to_the_last, is_control, is_invisible};
+    text.chars().take(501).count() <= 500
+        && text
+            .chars()
+            .any(|c| !c.is_whitespace() && !belongs_to_the_last(c))
+        && !text.chars().any(|c| is_control(c) || is_invisible(c))
 }
 
 fn is_history_changed(run: Option<&Members<'_>>) -> bool {

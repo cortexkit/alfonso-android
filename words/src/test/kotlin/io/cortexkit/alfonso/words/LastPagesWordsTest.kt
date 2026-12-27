@@ -105,6 +105,8 @@ class LastPagesWordsTest : RowChecks(seed = 9) {
         LastPageSamples.hiringAll(sink)
         LastPageSamples.setupAll(sink)
         LastPageSamples.recoveryAll(sink)
+        val unnamed = LastPageSamples.hireTemplate().copy(runner = Named("some-new-program", null), steps = List(4) { Mark.Waits })
+        for (step in HiringWords.steps(unnamed)) sink.sentence(step.text)
         for (n in listOf(0L, 1L, 2L, 7L)) sink.sentence(AppWords.lostRecordings(n))
         assertEquals("", wrong.values.joinToString("\n"))
         assertTrue("the block of strings wasn't found", blockKeys.size > 250)

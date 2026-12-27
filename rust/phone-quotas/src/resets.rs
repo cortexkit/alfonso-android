@@ -16,6 +16,7 @@ use crate::quotas::Quotas;
 use crate::rows::{
     AccountKey, Blocked, Button, ProviderRefusal, ResetKind, ResetOutcome, ResetRow, SavedResets,
 };
+use crate::view::{CauseOf, SayTrouble};
 
 const CLAUDE: &str = "claude";
 
@@ -36,6 +37,9 @@ pub(crate) struct Told {
     pub account: AccountKey,
     pub kind: Option<ResetKind>,
     pub outcome: ResetOutcome,
+    pub computer: ComputerKey,
+    pub reasons: Option<phone_causes::Reasons>,
+    pub message: Option<String>,
 }
 
 /// A computer has said that it names this account otherwise. Its row counts for no hold until the computer was read anew.
@@ -56,7 +60,12 @@ pub(crate) struct Offer {
 
 impl Quotas {
     /// The saved resets on the page of an account. Without `offers`, no row has a button: nobody can say whose account it is by now.
-    pub(crate) fn resets_of(&self, account: &Account, offers: bool) -> Option<SavedResets> {
+    pub(crate) fn resets_of(
+        &self,
+        account: &Account,
+        offers: bool,
+        say: &SayTrouble<'_>,
+    ) -> Option<SavedResets> {
         let entry = &account.entry;
         let saved = entry.saved.clone().unwrap_or_default();
         let told = || (self.told.iter()).filter(|told| told.account == account.key);
@@ -79,7 +88,7 @@ impl Quotas {
             }
             kinds.sort_by(|one, other| one.0.cmp(&other.0));
             rows.extend(kinds.into_iter().map(|(kind, available, expires_at)| {
-                self.reset_row(account, Some(kind), available, expires_at)
+                self.reset_row(account, Some(kind), available, expires_at, say)
             }));
         } else if saved.available > 0
             || told().next().is_some()
@@ -87,7 +96,7 @@ impl Quotas {
             || self.not_known(account).next().is_some()
         {
             let expires_at = saved.expiries.first().copied();
-            rows.push(self.reset_row(account, None, saved.available, expires_at));
+            rows.push(self.reset_row(account, None, saved.available, expires_at, say));
         }
         let by_itself = (self.lane(&account.from))
             .and_then(|lane| lane.reading.as_ref())
@@ -114,12 +123,31 @@ impl Quotas {
         kind: Option<ResetKind>,
         available: u32,
         expires_at: Option<Millis>,
+        say: &SayTrouble<'_>,
     ) -> ResetRow {
+        let told = self
+            .told
+            .iter()
+            .find(|told| told.account == account.key && told.kind == kind);
+        let outcome = self.outcome_of(account, kind.as_ref()).cloned();
+        let trouble = told.and_then(|told| {
+            let reasons = told.reasons.as_ref()?;
+            let cause_of = if matches!(
+                outcome,
+                Some(ResetOutcome::NobodyKnows | ResetOutcome::NotConfirmed)
+            ) {
+                CauseOf::UnconfirmedReset
+            } else {
+                CauseOf::Reset
+            };
+            say(&told.computer, reasons, told.message.as_deref(), cause_of)
+        });
         ResetRow {
             available,
             expires_at,
             button: (self.offer(account, kind.as_ref())).map(|offer| offer.button),
-            outcome: self.outcome_of(account, kind.as_ref()).cloned(),
+            outcome,
+            trouble,
             kind,
         }
     }
@@ -232,12 +260,12 @@ impl Quotas {
             return None;
         }
         let number = lane.computer.number;
-        let may = self
-            .resets
-            .may_use(number, &reset, entry.fetched_at, self.now.real);
+        let read_lasting =
+            phone_changes::reading_lasting(entry.fetched_at, self.now, lane.computer.clock_ahead);
+        let may = self.resets.may_use(number, &reset, read_lasting, self.now);
         Some(offer(match may {
             MayUse::New | MayUse::Again => Button::Hold,
-            MayUse::No(open) => Button::Blocked(match open.state.guarded_until() {
+            MayUse::No(open) => Button::Blocked(match open.state.guarded_until(self.now) {
                 Some(at) => Blocked::Until { at },
                 None => Blocked::ByAnother,
             }),
@@ -277,7 +305,9 @@ impl ResetOutcome {
     pub(crate) fn of(end: &HoldEnd, hold: &Hold, is_in_doubt: bool) -> Self {
         let reply = match end {
             HoldEnd::Answer(body) => SavedResetReply::read(body, hold.reset.person.as_deref()),
-            HoldEnd::Refused { code, detail } => SavedResetReply::refused(code, detail.as_deref()),
+            HoldEnd::Refused { code, detail, .. } => {
+                SavedResetReply::refused(code, detail.as_deref())
+            }
             HoldEnd::NotSent if !is_in_doubt => return Self::NotReached,
             HoldEnd::NotStored { is_full } => return Self::NotStored { is_full: *is_full },
             HoldEnd::NotSent | HoldEnd::NotKnown => return Self::NotConfirmed,

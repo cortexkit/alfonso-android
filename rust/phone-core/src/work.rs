@@ -150,7 +150,7 @@ pub(crate) struct Work {
     pub(crate) phone_name: String,
     pub(crate) app_language: Option<&'static str>,
     /// What the app says of its version.
-    app_version: String,
+    pub(crate) app_version: String,
     files_folder: PathBuf,
     pub(crate) membership: Membership,
     place: Place,
@@ -472,6 +472,11 @@ impl Work {
         self.look_at_alerts(has_joined, now);
         self.features.begins_a_moment();
         self.look_at_features(now);
+        if let Some(doing) = &mut self.doing
+            && doing.asks_for_spending_names(self.features.facts())
+        {
+            self.carry(now);
+        }
         if let Some(meeting) = &mut self.meeting {
             meeting.look_at_shells_offer(&self.features);
         }
@@ -1840,7 +1845,7 @@ impl Work {
                 }
             }
             Signal::AppLanguage { code } => {
-                self.app_language = phone_join::supported_language(&code)
+                self.app_language = phone_feature::causes::app_language(&code)
             }
             Signal::LocalNetwork(may) => self.may_use_the_home_network(may),
             Signal::Alerts(said) => self.alerts_are(said, now),

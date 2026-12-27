@@ -8,6 +8,7 @@ import io.cortexkit.alfonso.bridge.voice.Offers
 import io.cortexkit.alfonso.bridge.voice.Stopped
 import io.cortexkit.alfonso.bridge.voice.Strip
 import io.cortexkit.alfonso.bridge.voice.Why
+import java.util.Locale
 
 /**
  * The words for a voice message in a field: the strip while it is recorded and while it becomes text, what went wrong,
@@ -101,7 +102,9 @@ object VoiceWords {
         Why.WordListRefused -> say(R.string.voice_word_list_refused, computer.calledComputer())
         Why.NoEngine -> say(R.string.voice_no_engine, computer.calledComputer())
         Why.NoEngineForThis -> say(R.string.voice_no_engine_for_this)
-        is Why.LanguageNotSupported -> say(R.string.voice_language_not_supported, Filling.Language(why.language, say(R.string.voice_this_language)))
+        is Why.LanguageNotSupported -> languageName(why.language, Locale.ENGLISH)
+            ?.let { say(R.string.voice_language_not_supported, Filling.Language(why.language, say(R.string.name_alone, Filling.Name(it)))) }
+            ?: say(R.string.voice_language_not_supported_unknown)
         Why.NotAnswering -> say(R.string.voice_not_answering, computer.calledComputer())
         Why.NotPaired -> say(R.string.voice_not_paired, computer.calledComputer())
         Why.NotOffered -> say(R.string.voice_not_offered, computer.calledComputer())

@@ -152,6 +152,9 @@ import io.cortexkit.alfonso.bridge.shells.Choice
 import io.cortexkit.alfonso.bridge.shells.Commands
 import io.cortexkit.alfonso.bridge.shells.How
 import io.cortexkit.alfonso.bridge.shells.ListState
+import io.cortexkit.alfonso.bridge.hiring.Change as HireChange
+import io.cortexkit.alfonso.bridge.hiring.Delivery
+import io.cortexkit.alfonso.bridge.hiring.PartKind
 import io.cortexkit.alfonso.bridge.shells.Phase
 import io.cortexkit.alfonso.bridge.shells.Place
 import io.cortexkit.alfonso.bridge.shells.ShellRow
@@ -173,6 +176,15 @@ class BesideTheCoreTest {
     private val now = Instant.parse("2026-12-23T14:06:00Z").toEpochMilli()
     private val studio = ComputerName("studio", null)
     private val key = ComputerKey("k")
+
+    @Test
+    fun hireDeliveryIsAWayUnlessTheChangeIsOff() {
+        val change = HireChange(PartKind.Skill, "Review skill", true, Delivery.Pinned)
+        assertEquals("Review skill: Pinned", Finished.text(HiringWords.change(change)))
+        assertEquals("Review skill: Direct", Finished.text(HiringWords.change(change.copy(delivery = Delivery.Direct))))
+        assertEquals("Review skill: Search", Finished.text(HiringWords.change(change.copy(delivery = Delivery.Search))))
+        assertEquals("Review skill: off", Finished.text(HiringWords.change(change.copy(on = false))))
+    }
 
     /** What a page says, line by line, and what it has to be. */
     private class Told {

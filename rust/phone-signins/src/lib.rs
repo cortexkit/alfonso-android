@@ -96,6 +96,19 @@
 
 mod change;
 mod held;
+
+/// Saved credentials by id and the label the person gave each in this vault's list.
+pub fn saved_labels(
+    body: &[u8],
+) -> Option<std::collections::BTreeMap<std::sync::Arc<str>, std::sync::Arc<str>>> {
+    let list = held::read_list(body).ok()?.ok()?;
+    Some(
+        list.rows
+            .into_iter()
+            .filter_map(|row| Some((row.id, row.label?)))
+            .collect(),
+    )
+}
 mod join;
 mod json;
 mod limits;

@@ -42,6 +42,17 @@ Every sentence of the app, in `src/main/res/values/strings.xml`, and a function 
 
 Words that stand on a page whatever has happened, such as a heading or a button, have no function. A screen takes them from the resources of this module.
 
+## For translators
+
+A translator reads the sentences without the app and without its code. So `strings.xml` says it all, and its first lines say how a note is written:
+
+- **Each place has a name and an example:** `<xliff:g id="computer" example="Studio">%1$s</xliff:g>`. The same thing has the same name everywhere. Names and examples are made up.
+- **A label of one to three words has a note** that says what it is and where it stands. A longer sentence has one if somebody could read it in two ways. A note says what the translator can't see and never repeats the English.
+- **A comment that begins with `[home]`** opens an area. Everything below it belongs there, up to the next one. A new sentence needs no more than to stand in the right group.
+- **`translatable="false"`** is for names of products and for sentences of places and signs that are the same in every language. Quotation marks, brackets, and the space before a colon aren't.
+
+`NotesTest` holds this. `scripts/app-texts.py export <folder>` writes the areas as JSON, `import <folder> <language>` makes `values-<language>/strings.xml` of what came back, and `changed <commit>` says whose English is another one since then.
+
 ## from-the-iphone.json
 
 The apps for Android and for the iPhone say the same thing in the same words. This file says for each sentence where the iPhone has it. One line for each, in the order of `strings.xml`:

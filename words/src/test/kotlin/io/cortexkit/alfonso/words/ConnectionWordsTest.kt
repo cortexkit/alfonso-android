@@ -328,7 +328,7 @@ class ConnectionWordsTest {
 
         // Changes and refusals.
         val ckinds = listOf<ChangeKind>(
-            ChangeKind.Set("act", Effect.Allow), ChangeKind.AddRule(RuleEffect.Allow), ChangeKind.AddRule(RuleEffect.Deny),
+            ChangeKind.Set("act", Effect.Allow), ChangeKind.Set("act", Effect.AskFirst), ChangeKind.Set("act", Effect.Block), ChangeKind.AddRule(RuleEffect.Allow), ChangeKind.AddRule(RuleEffect.Deny),
             ChangeKind.ApproveTools(1), ChangeKind.ApproveTools(3), ChangeKind.SwitchTool("delete_page", true),
             ChangeKind.SwitchTool("delete_page", false), ChangeKind.AskForAccess(true), ChangeKind.AskForAccess(false),
         )

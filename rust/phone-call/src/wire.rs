@@ -517,6 +517,33 @@ impl Refusal {
     }
 }
 
+#[cfg(test)]
+#[test]
+fn recorded_causes_leave_the_call_refusal_reader_unchanged() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures/cause-refusals-v1");
+    let sums = std::fs::read_to_string(dir.join("SHA256SUMS")).unwrap();
+    let read = |file: &std::path::Path| {
+        let sample: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(file).unwrap()).unwrap();
+        let answer = &sample["answer"];
+        let detail = answer.get("detail").map(serde_json::Value::to_string);
+        Refusal::read(
+            answer["code"].as_str().unwrap().to_owned(),
+            detail.as_deref().map(str::as_bytes),
+        )
+    };
+    for file in sums
+        .lines()
+        .filter_map(|line| line.split_once("  ")?.1.strip_prefix("after/"))
+    {
+        assert_eq!(
+            read(&dir.join("before").join(file)),
+            read(&dir.join("after").join(file)),
+            "{file}"
+        );
+    }
+}
+
 #[derive(Deserialize)]
 struct Failure<'a> {
     code: String,

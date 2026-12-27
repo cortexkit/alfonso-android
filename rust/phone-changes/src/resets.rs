@@ -29,7 +29,7 @@ use serde_json::Value;
 use serde_json::value::RawValue;
 
 use crate::ends::{Done, End, Refused};
-use crate::events::{Action, CommandId, ComputerId, Millis};
+use crate::events::{Action, CommandId, ComputerId, Millis, Now};
 use crate::limits::{GUARD, OWED_LIFE, REPEATED};
 use crate::owed::{Gone, OwedLine};
 use crate::reading::Read;
@@ -47,6 +47,8 @@ pub struct UseSavedReset {
     /// When the numbers on the page were read at the provider, in Unix milliseconds. After a use that nobody can ask about any more,
     /// another computer is only asked if they are newer.
     pub read_at: Option<Millis>,
+    /// The same reading on the clock used to guard the reset.
+    pub read_lasting: Option<Millis>,
     /// The person was offered a repeat, which can't use a second one. So it never goes as a new request.
     is_repeat: bool,
     /// The request's id. It's the one of the first hold.
@@ -59,9 +61,16 @@ impl UseSavedReset {
         Self {
             reset,
             read_at,
+            read_lasting: read_at,
             is_repeat: false,
             request: String::new(),
         }
+    }
+
+    /// Attach the reading's time on the lasting clock, if the computer's clock is known.
+    pub fn timed(mut self, now: Now, clock_ahead: Option<Millis>) -> Self {
+        self.read_lasting = reading_lasting(self.read_at, now, clock_ahead);
+        self
     }
 
     /// The same, for a button that offers to ask once more what became of an open one.
@@ -114,6 +123,8 @@ pub enum ResetState {
     Guarded {
         /// When it was sent last, in Unix milliseconds. That send may have used one, too.
         last_sent_at: Millis,
+        /// When the send left on the clock that a change to the phone's date cannot move.
+        last_sent_lasting: Millis,
         /// The person has to be told that nobody knows whether it was used. [`Event::ResetIsRead`](crate::Event::ResetIsRead) ends it.
         is_untold: bool,
     },
@@ -135,22 +146,22 @@ pub enum MayUse<'a> {
 }
 
 impl OpenResets {
-    /// Whether this one may be used at this computer now, beside numbers that were read at `read_at`. `now` is the time of day.
+    /// Whether this one may be used beside numbers read at `read_lasting`, on the lasting clock.
     ///
     /// The page asks here for its buttons, and [`Changes`](crate::Changes) before it sends anything.
     pub fn may_use(
         &self,
         computer: ComputerId,
         reset: &SavedReset,
-        read_at: Option<Millis>,
-        now: Millis,
+        read_lasting: Option<Millis>,
+        now: Now,
     ) -> MayUse<'_> {
         let its = || (self.0.iter()).filter(|open| open.reset.may_be_of_one_account(reset));
         let is_it = |open: &OpenReset| open.computer == Some(computer) && open.reset == *reset;
         let mut same = None;
         for open in its() {
             match open.state {
-                ResetState::InDoubt { repeat_until } if is_it(open) && now < repeat_until => {
+                ResetState::InDoubt { repeat_until } if is_it(open) && now.real < repeat_until => {
                     same = Some(open);
                 }
                 ResetState::Running | ResetState::InDoubt { .. } => return MayUse::No(open),
@@ -161,9 +172,11 @@ impl OpenResets {
             return MayUse::Again;
         }
         let blocks = |open: &&OpenReset| match open.state {
-            ResetState::Guarded { last_sent_at, .. } => {
-                let is_over = now >= last_sent_at.saturating_add(GUARD)
-                    && read_at.is_some_and(|read_at| read_at > last_sent_at);
+            ResetState::Guarded {
+                last_sent_lasting, ..
+            } => {
+                let is_over = now.lasting >= last_sent_lasting.saturating_add(GUARD)
+                    && read_lasting.is_some_and(|read| read > last_sent_lasting);
                 open.computer != Some(computer) && !is_over
             }
             ResetState::Running | ResetState::InDoubt { .. } => false,
@@ -172,11 +185,29 @@ impl OpenResets {
     }
 }
 
+/// A reading's age comes from the computer that supplied it, not from the phone's date.
+pub fn reading_lasting(
+    read_at: Option<Millis>,
+    now: Now,
+    clock_ahead: Option<Millis>,
+) -> Option<Millis> {
+    let computer_now = now.steady.saturating_add(clock_ahead?);
+    let age = computer_now.saturating_sub(read_at?).max(0);
+    Some(now.lasting.saturating_sub(age))
+}
+
 impl ResetState {
     /// When a [`Guarded`](Self::Guarded) one stops standing in the way, if the numbers are newer than it by then.
-    pub fn guarded_until(self) -> Option<Millis> {
+    pub fn guarded_until(self, now: Now) -> Option<Millis> {
         match self {
-            Self::Guarded { last_sent_at, .. } => Some(last_sent_at.saturating_add(GUARD)),
+            Self::Guarded {
+                last_sent_lasting, ..
+            } => {
+                let left = last_sent_lasting
+                    .saturating_add(GUARD)
+                    .saturating_sub(now.lasting);
+                Some(now.real.saturating_add(left))
+            }
             Self::Running | Self::InDoubt { .. } => None,
         }
     }
@@ -193,6 +224,8 @@ struct Content {
     is_untold: bool,
     /// The computer of the line is the one that can be asked about the request.
     is_its: bool,
+    #[serde(default)]
+    last_sent_lasting: Option<Millis>,
 }
 
 /// A request whose end isn't known.
@@ -207,6 +240,7 @@ struct Request {
     repeat_until: Millis,
     /// The last send that has left.
     last_sent_at: Millis,
+    last_sent_lasting: Millis,
     /// The computers under which it has a line.
     lines: BTreeSet<ComputerId>,
     /// Its lines have moments that are still to come. They are written anew, or each start would count from the beginning.
@@ -218,8 +252,8 @@ struct Request {
 pub(crate) struct HoldEnd {
     pub command: CommandId,
     pub end: End,
-    /// When this hold was sent last, on the clock of the day.
-    pub sent_at: Option<Millis>,
+    /// When this hold was sent last, on both clocks.
+    pub sent_at: Option<Now>,
     /// Its request has got its line.
     pub has_line: bool,
 }
@@ -246,7 +280,7 @@ impl Resets {
     ) -> Result<OwedLine, ()> {
         let now = turn.now.real;
         let open = self.open();
-        match open.may_use(computer, &tap.reset, tap.read_at, now) {
+        match open.may_use(computer, &tap.reset, tap.read_lasting, turn.now) {
             MayUse::No(_) => Err(()),
             MayUse::Again => {
                 let same = self.list.iter_mut().find(|it| {
@@ -274,6 +308,7 @@ impl Resets {
                     first_held_at: now,
                     repeat_until: turn.after(REPEATED),
                     last_sent_at: now,
+                    last_sent_lasting: turn.now.lasting,
                     lines: BTreeSet::new(),
                     is_ahead: false,
                 };
@@ -299,6 +334,14 @@ impl Resets {
         let now = turn.now.real;
         let is_ahead = line.since > now || content.first_held_at > now;
         let last_sent_at = line.since.min(now);
+        let last_sent_lasting = content.last_sent_lasting.map_or_else(
+            || {
+                turn.now
+                    .lasting
+                    .saturating_sub(now.saturating_sub(last_sent_at))
+            },
+            |sent| sent.min(turn.now.lasting),
+        );
         let first_held_at = content.first_held_at.min(last_sent_at);
         let its = content.is_its.then_some(computer);
         let known = self.list.iter_mut().find(|it| it.id == content.request);
@@ -316,6 +359,7 @@ impl Resets {
                 state: match content.guard {
                     true => ResetState::Guarded {
                         last_sent_at,
+                        last_sent_lasting,
                         is_untold: content.is_untold,
                     },
                     false => in_doubt(first_held_at),
@@ -325,6 +369,7 @@ impl Resets {
             first_held_at,
             repeat_until: turn.after(first_held_at.saturating_add(REPEATED) - now),
             last_sent_at,
+            last_sent_lasting,
             lines: [computer].into(),
             is_ahead,
         });
@@ -357,7 +402,8 @@ impl Resets {
             End::Refused(refused) => refusal(refused).is_some(),
         };
         if let Some(sent_at) = hold.sent_at.filter(|_| has_left) {
-            it.last_sent_at = sent_at;
+            it.last_sent_at = sent_at.real;
+            it.last_sent_lasting = sent_at.lasting;
         }
         let nothing_happened = match was_in_doubt {
             // This repeat hasn't left, and that says nothing about the tries before it.
@@ -436,7 +482,7 @@ impl Resets {
     /// old that no numbers can be older ends, unless the person still has to hear of it.
     pub fn go_on(&mut self, computers: impl Iterator<Item = ComputerId> + Clone, turn: &mut Turn) {
         self.drop_the_old(turn);
-        let now = turn.now.real;
+        let now = turn.now.lasting;
         let old = self.list.extract_if(.., |it| {
             let is_told = matches!(
                 it.open.state,
@@ -445,7 +491,7 @@ impl Resets {
                     ..
                 }
             );
-            is_told && now >= it.last_sent_at.saturating_add(OWED_LIFE)
+            is_told && now >= it.last_sent_lasting.saturating_add(OWED_LIFE)
         });
         for it in old {
             it.delete_lines(turn);
@@ -493,6 +539,7 @@ impl Request {
                 }
             ),
             is_its,
+            last_sent_lasting: Some(self.last_sent_lasting),
         };
         OwedLine {
             key: self.key(),
@@ -506,6 +553,7 @@ impl Request {
     fn is_guarded(&mut self, is_untold: bool, turn: &mut Turn) {
         self.open.state = ResetState::Guarded {
             last_sent_at: self.last_sent_at,
+            last_sent_lasting: self.last_sent_lasting,
             is_untold,
         };
         if let Some(computer) = self.open.computer {
@@ -530,4 +578,15 @@ impl Request {
             });
         }
     }
+}
+
+/// The store writes this just before the command can go. A crash then has to count it as sent.
+pub(crate) fn at_write(line: &mut OwedLine, now: Now) {
+    if let Ok(mut content) = serde_json::from_str::<Content>(&line.content) {
+        content.last_sent_lasting = Some(now.lasting);
+        if let Ok(written) = serde_json::to_string(&content) {
+            line.content = written;
+        }
+    }
+    line.since = now.real;
 }

@@ -16,6 +16,8 @@ pub struct Facts {
     pub level: crate::Level,
     /// What there is to see.
     pub shows: Shows,
+    /// The service's explanation for a chat refusal, where it has one.
+    pub trouble: Option<phone_causes::Trouble>,
     /// The computer is there, but the service that has the chat has been silent for ten seconds.
     pub not_answering: bool,
     /// The computer is still taking in the chat's history, so the newest messages may be missing.

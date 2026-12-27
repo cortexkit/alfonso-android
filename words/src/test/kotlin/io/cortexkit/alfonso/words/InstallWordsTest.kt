@@ -175,6 +175,15 @@ class InstallWordsTest {
             NoYes.TooLarge, NoYes.Choose("pick", 1, 3, 0), NoYes.Choose("other", 2, 4, 1),
         )
         noYesList.forEach { ny -> out.show("NoYes $ny", InstallWords.noYes(ny, reviewWithChoices, "studio")) }
+        // The sentence at the button names the list, because it stands away from it. Ten things can be chosen there.
+        val rooms = reviewWithChoices.copy(choices = listOf(reviewWithChoices.choices.single().copy(options = List(10) { Choice("r$it", "Room $it", false) })))
+        fun rooms(least: Long, most: Long) = out.show("Choose $least to $most", InstallWords.noYes(NoYes.Choose("pick", least, most, 0), rooms, "studio"))
+        rooms(0, 0)
+        rooms(0, 3)
+        rooms(2, 2)
+        rooms(1, 2)
+        rooms(1, 10)
+        assertEquals("Choose 2 to 4 in “Pick your rooms”", rooms(2, 4))
         assertEquals(
             "studio couldn’t check everything: 1 package is missing.",
             sayText(InstallWords.noYes(NoYes.Incomplete(1), null, "studio")!!),
@@ -388,6 +397,7 @@ class InstallWordsTest {
             More.AdditionalStatus, More.MoreFonsosPerRun(25), More.DifferentFonso, More.NewWorkspace, More.AllWorkspaces, More.AdditionalSummaryRecipient, More.AdditionalRoom,
             More.EndWaits, More.WakeForSummary, More.SummaryWithMessage, More.SilentSummary, More.OwnerNotices, More.AttentionNotices, More.BreakThrough(Recipient.Running),
             More.BreakThrough(Recipient.Audience), More.BreakThrough(named), More.RoomMentions("#tidepool"), More.ReadFacts, More.FactsAbout(named), More.ReadFactsText,
+            More.FactsAbout(Recipient.Running), More.FactsAbout(Recipient.Audience), More.Claim(Recipient.Audience, "task"), More.Claim(named, "task"),
             More.Claim(Recipient.Running, "task"), More.FolderAdded("/Users/mila/harbour"), More.FolderWider("/Users/mila/harbour"), More.FolderWrite("/Users/mila/harbour"),
             More.SiteAdded("api.example.com"), More.SiteMethod("api.example.com", "POST"), More.KeyAdded, More.KeyWider, More.PrivateProvider("external-model"),
             More.SpendingLimitRemoved, More.MoreSpendingPerRun, More.MoreSpending, More.ShorterSpendingWindow, More.EventTrigger("orders"), More.TemplateSettingsChanged, More.TemplateChanged,

@@ -29,6 +29,7 @@ import io.cortexkit.alfonso.bridge.features.VerifyPage
 import io.cortexkit.alfonso.bridge.features.WorkerPage
 import io.cortexkit.alfonso.bridge.history.Whose
 import io.cortexkit.alfonso.bridge.journey.Busy
+import io.cortexkit.alfonso.bridge.journey.Card as MoveCard
 import io.cortexkit.alfonso.bridge.journey.CardState
 import io.cortexkit.alfonso.bridge.journey.Costs
 import io.cortexkit.alfonso.bridge.journey.List as Computers
@@ -36,9 +37,13 @@ import io.cortexkit.alfonso.bridge.journey.Refusal
 import io.cortexkit.alfonso.bridge.journey.Says
 import io.cortexkit.alfonso.bridge.journey.Start
 import io.cortexkit.alfonso.bridge.journey.StartState
+import io.cortexkit.alfonso.bridge.journey.StepIs
 import io.cortexkit.alfonso.bridge.journey.StepNote
+import io.cortexkit.alfonso.bridge.journey.Stop
 import io.cortexkit.alfonso.bridge.journey.Target
 import io.cortexkit.alfonso.bridge.quotas.AccountRow
+import io.cortexkit.alfonso.bridge.quotas.Blocked
+import io.cortexkit.alfonso.bridge.quotas.Button
 import io.cortexkit.alfonso.bridge.quotas.ProviderRefusal
 import io.cortexkit.alfonso.bridge.quotas.ResetOutcome
 import io.cortexkit.alfonso.bridge.secrets.AddressTrouble
@@ -216,6 +221,8 @@ class EveryFeatureRowTest {
             // The examples have no names of services and events that exist, no zones and few round spans. FeatureWordsTest has these.
             "flow_on_feedback", "flow_on_proposal", "flow_on_review", "flow_daily", "flow_weekdays", "flow_weekly", "flow_in_zone", "flow_every_minutes",
             "flow_every_hours", "flow_every_days",
+            // Its Fonso has a name in no example of a moved flow. FeatureWordsTest has it.
+            "flow_moved_here",
         ),
     )
 
@@ -251,6 +258,13 @@ class EveryFeatureRowTest {
             ours(words.available(resets))
             ours(words.byItself(account, resets))
             ours { words.expiries(resets, it) }
+            // A blocked row only names the computer if another row is waiting for its answer.
+            resets.rows.firstOrNull()?.let { row ->
+                val blocked = row.copy(button = Button.Blocked(Blocked.ByAnother))
+                val waiting = row.copy(button = Button.HoldAgain(account.readBy))
+                val two = account.copy(resets = resets.copy(rows = listOf(blocked, waiting)))
+                ours { words.below(blocked, two, it) }
+            }
             for (row in resets.rows) {
                 ours(words.kind(row))
                 ours(words.kindNote(row))
@@ -292,7 +306,7 @@ class EveryFeatureRowTest {
         "quotas", QuotasRead(), setOf("quotas_", "quota_"),
         labels = setOf(
             "quotas_title", "quotas_limits", "quotas_pools", "quotas_credit_heading", "quotas_saved_resets", "quotas_reading_heading", "quotas_plan",
-            "quotas_read", "quotas_refresh", "quotas_why", "quotas_on", "quotas_see_budgets", "quota_hold_hint",
+            "quotas_read", "quotas_refresh", "quotas_why", "quotas_on", "quotas_see_budgets",
         ),
     )
 
@@ -343,8 +357,8 @@ class EveryFeatureRowTest {
         read(
             "budgets", reads, setOf("budgets_", "budget_"),
             labels = setOf(
-                "budgets_title", "budgets_about", "budget_uncounted_many", "budget_say_how", "budget_subscriptions", "budget_today", "budget_this_month",
-                "budget_media_change", "budget_check", "budget_check_fonso", "budget_check_project",
+                "budgets_title", "budgets_about", "budget_uncounted_many", "budget_today", "budget_this_month",
+                "budget_check", "budget_check_fonso", "budget_check_project",
             ),
         )
     }
@@ -428,7 +442,10 @@ class EveryFeatureRowTest {
             "sign_in_kept_on", "sign_in_cost_withdrawn", "sign_in_choose_version", "sign_in_let_find", "sign_in_set_plan",
             "sign_in_cost_note", "sign_in_save", "sign_in_versions_intro", "sign_in_versions_outcome", "sign_in_versions_offline", "sign_in_versions_keep",
             // These need an amount or a period that a computer really sends, and the examples have any text there. FeatureWordsTest has them.
-            "sign_in_price_month", "sign_in_price_year", "sign_in_loses", "sign_in_loses_dollars",
+            "sign_in_price_month", "sign_in_price_year", "sign_in_loses_dollars", "sign_in_loses_other",
+            "sign_in_loses_token_one", "sign_in_loses_token_many", "sign_in_loses_second_one", "sign_in_loses_second_many", "sign_in_loses_character_one", "sign_in_loses_character_many",
+            "sign_in_loses_image_one", "sign_in_loses_image_many", "sign_in_loses_request_one", "sign_in_loses_request_many", "sign_in_loses_result_one", "sign_in_loses_result_many",
+            "sign_in_loses_video_one", "sign_in_loses_video_many", "sign_in_loses_utf8_one", "sign_in_loses_utf8_many", "sign_in_loses_utf16_one", "sign_in_loses_utf16_many",
         ),
         others = setOf(
             "sign_in_title", "sign_in_text", "sign_in_new", "sign_in_this_phone", "sign_in_change", "sign_in_google", "sign_in_github", "sign_in_apple",
@@ -552,7 +569,7 @@ class EveryFeatureRowTest {
         private fun form(form: FormPage, list: SecretList?, words: SecretWords) {
             for (kind in SecretKind.entries) {
                 AddressTrouble.entries.forEach { ours(words.trouble(TextTrouble.Address(it), form.copy(kind = kind))) }
-                val rare = listOf(Saving.Editing(Why.NoSeveral), Saving.Editing(Why.Refused), Saving.Editing(Why.NotWritten), Saving.Waits(Why.NoAnswer))
+                val rare = listOf(Saving.Editing(Why.NoSeveral), Saving.Editing(Why.Refused), Saving.Editing(Why.NotWritten), Saving.Editing(Why.NoKeyToSeal), Saving.Waits(Why.NoAnswer))
                 rare.forEach { ours(words.saving(it, form.computer, kind)) }
             }
             for (place in PlaceKind.entries) for (trouble in listOf(PlaceTrouble.Form, PlaceTrouble.Forbidden)) {
@@ -590,8 +607,8 @@ class EveryFeatureRowTest {
     fun `saved keys`() = read(
         "saved-keys", SecretsRead().apply { remoteComputers() }, setOf("secrets_", "secret_"),
         labels = setOf(
-            "secrets_search", "secret_kind_ssh", "secret_on_others", "secret_only_elsewhere", "secret_flow", "secret_add", "secret_save", "secret_kind",
-            "secret_name", "secret_name_hint", "secret_used_heading", "secret_path_hint", "secret_add_host", "secret_remove", "secret_place_heading",
+            "secrets_search", "secret_kind_ssh", "secret_on_others", "secret_only_elsewhere", "secret_flow", "secret_add", "secret_save",
+            "secret_name", "secret_name_hint", "secret_used_heading", "secret_add_host", "secret_remove", "secret_place_heading",
             "secret_sites", "secret_add_site", "secret_start_over", "secret_service_get", "secret_service_media_choice", "secret_delete_elsewhere",
             "secret_file_choose", "secret_file_change", "secret_file_not_read",
         ),
@@ -687,6 +704,8 @@ class EveryFeatureRowTest {
             val target = Target("m", null, Says.CannotTakeIt, Costs(false, null, listOf("wernicke", "magic-context")))
             words.costs(target).forEach(::ours)
             words.costs(target.copy(name = ComputerName("home-pc", null))).forEach(::ours)
+            val away = MoveCard("move-1", from, null, CardState.Moves(emptyList(), null, Stop.Nothing))
+            ours(words.step(StepIs.Waits, true, away))
         }
 
         override fun journey(page: JourneyPage) {

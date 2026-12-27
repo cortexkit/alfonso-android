@@ -355,7 +355,7 @@ internal object LastPageSamples {
         readForm(sink, richForm.copy(reportsTo = ReportsTo(FonsoId("unknown"), listOf(t.asker)), runners = emptyList(), models = emptyList()))
         readForm(sink, baseForm.copy(personas = emptyList(), runners = emptyList(), models = emptyList(), proposedPersona = null, model = null, knownAs = "issue-triage"))
         readForm(sink, baseForm.copy(knownAs = "   ", can = Allowed.Yes))
-        readForm(sink, baseForm.copy(changes = listOf(io.cortexkit.alfonso.bridge.hiring.Change(io.cortexkit.alfonso.bridge.hiring.PartKind.Capability, "Code search", false), io.cortexkit.alfonso.bridge.hiring.Change(io.cortexkit.alfonso.bridge.hiring.PartKind.Skill, "Web search", true))))
+        readForm(sink, baseForm.copy(changes = listOf(io.cortexkit.alfonso.bridge.hiring.Change(io.cortexkit.alfonso.bridge.hiring.PartKind.Capability, "Code search", false, null), io.cortexkit.alfonso.bridge.hiring.Change(io.cortexkit.alfonso.bridge.hiring.PartKind.Skill, "Web search", true, null))))
         for (n in listOf("Harbour-letters", "", "  ")) {
             sink.sentence(HiringWords.hireButton(baseForm.copy(name = baseForm.name.copy(text = io.cortexkit.alfonso.bridge.hiring.Words(n)))))
         }

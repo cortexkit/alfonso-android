@@ -2,6 +2,7 @@
 package io.cortexkit.alfonso.bridge.bytes
 
 import io.cortexkit.alfonso.bridge.ComputerKey
+import io.cortexkit.alfonso.bridge.flat.InCausesTrouble as FlatInCausesTrouble
 import io.cortexkit.alfonso.bridge.flat.InQuotasAccountKey as FlatInQuotasAccountKey
 import io.cortexkit.alfonso.bridge.flat.InQuotasAccountKeyVariant as FlatInQuotasAccountKeyVariant
 import io.cortexkit.alfonso.bridge.flat.InQuotasAccountPage as FlatInQuotasAccountPage
@@ -81,6 +82,7 @@ internal class QuotasReader(private val all: DownReader) {
     private val inQuotasAccountRowKey = FlatInQuotasAccountKey()
     private val inQuotasAccountRowLimits = FlatInQuotasLimit()
     private val inQuotasAccountRowPerson = FlatInQuotasPerson()
+    private val inQuotasAccountRowTrouble = FlatInCausesTrouble()
     private val inQuotasAccountRowUnmetered = FlatInQuotasUnmeteredPool()
     private val inQuotasAgeNoReadingWhyNoReading = FlatInQuotasWhyNoReading()
     private val inQuotasAgeStaleWhy = FlatInQuotasWhyStale()
@@ -96,6 +98,7 @@ internal class QuotasReader(private val all: DownReader) {
     private val inQuotasResetRowButton = FlatInQuotasButton()
     private val inQuotasResetRowKind = FlatInQuotasResetKind()
     private val inQuotasResetRowOutcome = FlatInQuotasResetOutcome()
+    private val inQuotasResetRowTrouble = FlatInCausesTrouble()
     private val inQuotasSavedResetsRows = FlatInQuotasResetRow()
     private val inQuotasShowsLimitName = FlatInQuotasLimitName()
     private val inQuotasTileShows = FlatInQuotasShows()
@@ -171,6 +174,7 @@ internal class QuotasReader(private val all: DownReader) {
     )
 
     fun inQuotasAccountRow(from: FlatInQuotasAccountRow): AccountRowOfQuotas = AccountRowOfQuotas(
+        trouble = from.trouble(inQuotasAccountRowTrouble)?.let { all.causes.inCausesTrouble(it) },
         key = inQuotasAccountKey(from.key(inQuotasAccountRowKey)),
         name = from.name(),
         person = from.person(inQuotasAccountRowPerson)?.let { inQuotasPerson(it) },
@@ -297,6 +301,7 @@ internal class QuotasReader(private val all: DownReader) {
     )
 
     fun inQuotasResetRow(from: FlatInQuotasResetRow): ResetRowOfQuotas = ResetRowOfQuotas(
+        trouble = from.trouble(inQuotasResetRowTrouble)?.let { all.causes.inCausesTrouble(it) },
         kind = from.kind(inQuotasResetRowKind)?.let { inQuotasResetKind(it) },
         available = from.available(),
         expiresAt = if (from.hasExpiresAt()) from.expiresAt() else null,

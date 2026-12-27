@@ -2120,10 +2120,20 @@ fn the_guard_of_a_saved_reset_is_there_for_a_computer_that_was_not_seen() {
     let may_use = |scene: &Scene| {
         let facts = scene.facts();
         let attic = facts.computer_with_key(&key_of(1).into()).expect("paired");
-        let now = phone_core::Clock::now(&*scene.clock).real;
+        let now = phone_core::Clock::now(&*scene.clock);
+        let clocks = phone_changes::Now {
+            steady: now.steady,
+            real: now.real,
+            lasting: facts.lasting(phone_feature::Now {
+                steady: now.steady,
+                real: now.real,
+            }),
+        };
         let id = phone_changes::ComputerId(attic.id.0);
         !matches!(
-            facts.saved_resets.may_use(id, &reset, Some(now), now),
+            facts
+                .saved_resets
+                .may_use(id, &reset, Some(clocks.lasting), clocks),
             MayUse::No(_)
         )
     };

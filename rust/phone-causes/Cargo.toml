@@ -1,0 +1,15 @@
+[package]
+name = "phone-causes"
+description = "What a service said went wrong, and what the phone can do about it"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+approval-words.workspace = true
+cause-words.workspace = true
+sentences.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

@@ -107,11 +107,11 @@ abstract class RowChecks(seed: Int) {
     private companion object {
         /** What stands in place of a name has a form of its own for the beginning of a sentence. */
         val SMALL_BEGINNING = Regex(
-            "^(the computer|the Fonso|the room|a Fonso|this Fonso|another Fonso|another computer|another service|its program|its Fonso|a template|" +
+            "^(the computer|the Fonso|the room|a Fonso|this Fonso|another Fonso|another computer|its program|its Fonso|a template|" +
                 "a computer that|a device that|one of)\\b",
         )
         val CAPITAL_INSIDE = Regex(
-            "[a-z,] (The computer|The Fonso|Another Fonso|A Fonso|Another computer|Another service|Its program|One of|You|A computer that|A device that)\\b",
+            "[a-z,] (The computer|The Fonso|Another Fonso|A Fonso|Another computer|Its program|One of|You|A computer that|A device that)\\b",
         )
     }
 }

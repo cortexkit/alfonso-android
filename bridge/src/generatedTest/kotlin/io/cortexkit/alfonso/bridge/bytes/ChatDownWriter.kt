@@ -810,12 +810,14 @@ internal class ChatDownWriter(private val all: DownWriter, to: FlatBufferBuilder
     fun inChatFacts(from: FactsOfChat): Int {
         val whose = inChatWhose(from.whose)
         val shows = inChatShows(from.shows)
+        val trouble = from.trouble?.let { all.causes.inCausesTrouble(it) } ?: 0
         val stops = from.stops?.let { inChatStops(it) } ?: 0
         val fonsos = places(from.fonsos) { inChatNamedFonso(it) }
         FlatInChatFacts.startInChatFacts(to)
         FlatInChatFacts.addWhose(to, whose)
         FlatInChatFacts.addLevel(to, from.level.ordinal)
         FlatInChatFacts.addShows(to, shows)
+        FlatInChatFacts.addTrouble(to, trouble)
         FlatInChatFacts.addNotAnswering(to, from.notAnswering)
         FlatInChatFacts.addTakingIn(to, from.takingIn)
         FlatInChatFacts.addHostUnknown(to, from.hostUnknown)

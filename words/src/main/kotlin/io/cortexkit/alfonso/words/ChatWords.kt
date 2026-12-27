@@ -57,7 +57,7 @@ object ChatWords {
         Why.NotRunning -> say(R.string.chat_not_running, computer.calledComputer())
         Why.Unreachable -> say(R.string.chat_unreachable, computer.calledComputer())
         Why.Failed -> say(R.string.chat_failed, computer.calledComputer())
-        is Why.ProgramIsOff -> say(R.string.chat_program_off, nameOf(why.name) ?: words(R.string.chat_program_first))
+        is Why.ProgramIsOff -> nameOf(why.name)?.let { say(R.string.chat_program_off, it) } ?: say(R.string.chat_program_off_unknown)
     }
 
     fun notBackedUp(computer: ComputerName?): Sentence = say(R.string.chat_not_backed_up, computer.calledComputer())

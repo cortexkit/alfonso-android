@@ -21,6 +21,7 @@
 
 mod android;
 mod boxed;
+pub mod causes;
 mod events;
 mod facts;
 mod feature;
@@ -44,8 +45,9 @@ pub use events::{
     Tap, TapEnd,
 };
 pub use facts::{
-    Computer, Creature, Facts, Fonso, NextModel, NotHere, Offer, Offers, OpenReview, OpenWork,
-    Portrait, PortraitSize, Removable, ServiceRules, SigningHere, StandIn, Whose,
+    Computer, Creature, Facts, Fonso, KeyLabels, NextModel, NotHere, Offer, Offers, OpenReview,
+    OpenWork, Portrait, PortraitSize, Removable, SavedLabels, ServiceRules, SigningHere, StandIn,
+    Whose,
 };
 pub use feature::{Feature, MessageWords};
 pub use hires::OpenHire;

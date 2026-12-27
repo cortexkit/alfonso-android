@@ -72,6 +72,16 @@ class CatalogWordsTest {
         assertEquals("Used by Juniper", out.show("Used by one", CatalogWords.used(Used.By(1, 0, emptyList(), isAll = true), "Juniper")))
         assertEquals("Used by Juniper and 2 projects", Finished.text(CatalogWords.used(usedCases[4], "Juniper")!!))
         assertEquals("a name that can't be seen", "Used by 1 Fonso", Finished.text(CatalogWords.used(Used.By(1, 0, emptyList(), isAll = true), " ")!!))
+        // Fonsos and projects each decide a form, and a computer that hasn't answered changes the beginning.
+        for (isAll in listOf(true, false)) for (fonsos in 0L..2L) for (projects in 0L..2L) {
+            if (fonsos + projects == 0L) continue
+            val used = Used.By(fonsos, projects, emptyList(), isAll)
+            out.show("Used by $fonsos and $projects all=$isAll", CatalogWords.used(used))
+            if (fonsos == 1L) out.show("Used by a name and $projects all=$isAll", CatalogWords.used(used, "Juniper"))
+        }
+        assertEquals("Used by 1 Fonso and 1 project", Finished.text(CatalogWords.used(Used.By(1, 1, emptyList(), isAll = true))!!))
+        assertEquals("Used by 2 projects", Finished.text(CatalogWords.used(Used.By(0, 2, emptyList(), isAll = true))!!))
+        assertEquals("Used by at least 2 Fonsos and 1 project", Finished.text(CatalogWords.used(Used.By(2, 1, emptyList(), isAll = false))!!))
         val plugin = Row(
             PackageId("plugin", "@samira-k/tide-tables"), Kind.Plugin, null, io.cortexkit.alfonso.bridge.catalog.Title("Tide tables", null), null, null, null, Used.NotInstalled, null, 2, null, false,
         )
@@ -178,6 +188,9 @@ class CatalogWordsTest {
             Trouble.ServiceSilent to Module("basal", null),
             Trouble.ServiceRefused to Module("cerebellum", null),
             Trouble.ServiceUnclear to null,
+            Trouble.ServiceSilent to null,
+            Trouble.ServiceRefused to null,
+            Trouble.ServiceUnclear to Module("plexus", null),
             Trouble.RegistrySilent to null,
             Trouble.PublisherNotApproved to null,
             Trouble.ChosenAnew to null,
@@ -186,6 +199,9 @@ class CatalogWordsTest {
         listOf("basal", "prefrontal", "plexus", "cerebellum", "magic-context", "unknown-part").forEach { id ->
             out.show("Service $id", CatalogWords.service(id))
         }
+
+        assertEquals("Unnamed service", Finished.text(CatalogWords.service("unknown-part")))
+        assertEquals("A service didn’t answer about this package. It tries again by itself.", Finished.text(CatalogWords.trouble(Trouble.ServiceSilent)))
 
         val newer = listOf<Newer>(
             Newer.Available("1.3.0", UpdateHow.ByItself, false),

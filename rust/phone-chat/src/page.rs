@@ -132,6 +132,8 @@ pub(crate) struct Page {
     pub is_sure: bool,
     /// Nothing comes from the program that runs the chat, by the chat's own entry or by the refusal of its watch.
     pub off: Option<Off>,
+    pub refusal: Option<crate::why::Explanation>,
+    refusal_told: Option<crate::why::Explanation>,
     /// The watch goes on. Right before a refusal comes one answer, too, so the first one alone doesn't say it.
     pub stands: bool,
     /// Goes up whenever the list has changed.
@@ -207,6 +209,8 @@ impl Page {
             loading: None,
             is_sure: false,
             off: None,
+            refusal: None,
+            refusal_told: None,
             stands: false,
             revision_of_list: 0,
             left: None,
@@ -681,7 +685,14 @@ impl Page {
             && !self.near.waits()
             && (self.list.has_news()
                 || self.opens_now().is_some()
+                || self.refusal_told != self.refusal
                 || self.facts_told.as_ref() != Some(&self.facts))
+    }
+
+    pub fn refusal_names_changed(&mut self) {
+        if self.refusal.is_some() {
+            self.facts_told = None;
+        }
     }
 
     /// Where the page opens, when that is to be said now.
@@ -735,6 +746,7 @@ impl Page {
             }
         }
         self.facts_told = Some(self.facts.clone());
+        self.refusal_told.clone_from(&self.refusal);
         self.revision += 1;
         Some(Batch {
             page: self.id.clone(),

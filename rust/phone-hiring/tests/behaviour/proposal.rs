@@ -138,7 +138,7 @@ fn anything_that_isnt_on_the_page_takes_the_yes_away() {
         (
             "configuration",
             change(
-                json!({ "kind": "capability", "id": "code.read/v1", "checked": true, "delivery": "pinned" }),
+                json!({ "kind": "capability", "id": "code.read/v1", "checked": true, "delivery": "by_post" }),
             ),
         ),
         (

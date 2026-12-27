@@ -110,8 +110,8 @@ pub use limits::REPLY;
 pub use names::{AtWork, Named, Names};
 pub use places::{AlsoOn, Around, ComputerThere, Place, PlaceKind, PlaceRow, places};
 pub use proposal::{
-    CannotHire, Change, Ended, NO, Part, PartKind, PersonaShown, Proposal, ProposalPage, Proposed,
-    ToHire, ToRetire, Written, YES,
+    CannotHire, Change, Delivery, Ended, NO, Part, PartKind, PersonaShown, Proposal, ProposalPage,
+    Proposed, ToHire, ToRetire, Written, YES,
 };
 pub use wire::{
     Elsewhere, From, Inventory, Machine, Member, PersonaChoice, WorkspaceThere, read_elsewhere,

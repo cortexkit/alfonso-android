@@ -109,13 +109,13 @@ class JourneyWords(private val fonso: String?) {
     fun details(start: Start): Line? = own((start.state as? StartState.Refused)?.why?.let { it as? Refusal.Other }?.message)
 
     private fun refusal(why: Refusal, from: ComputerName?, to: ComputerName?): Sentence = when (why) {
-        is Refusal.Busy -> say(R.string.journey_busy, itsFirst, Filling.Words(busy(why.busy, from)))
+        is Refusal.Busy -> busy(why.busy, from)
         Refusal.MovedAway -> say(R.string.journey_moved_away, itsFirst, from.calledComputer())
         Refusal.TargetIsGone -> (to?.calledComputer()?.let { destination -> say(R.string.journey_target_gone, destination) } ?: say(R.string.journey_target_gone_unknown))
         Refusal.MovesAlready -> say(R.string.journey_moves_already, itsFirst)
         is Refusal.StillArrives -> why.service?.let(::knownPart)?.let { say(R.string.journey_still_arrives, itsFirst, it) } ?: say(R.string.journey_still_arrives_somehow, itsFirst)
         Refusal.TooManyMoves -> say(R.string.journey_too_many_moves, from.calledComputer())
-        is Refusal.NotReady -> why.service?.let { say(R.string.journey_not_ready, partFirst(it), its) } ?: say(R.string.journey_not_ready_part, its)
+        is Refusal.NotReady -> why.service?.let { say(R.string.journey_not_ready, part(it), its) } ?: say(R.string.journey_not_ready_part, its)
         is Refusal.TargetCannotRead -> why.service?.let { (to?.calledComputer()?.let { destination -> say(R.string.journey_target_cannot_read, destination, part(it), its) } ?: say(R.string.journey_target_cannot_read_unknown, part(it), its)) }
             ?: (to?.calledComputer()?.let { destination -> say(R.string.journey_target_cannot_read_all, destination, its) } ?: say(R.string.journey_target_cannot_read_all_unknown, its))
         is Refusal.NoProjectFolder -> nameOf(why.name)?.let { (to?.calledComputer()?.let { destination -> say(R.string.journey_no_project_folder, destination, it, destination) } ?: say(R.string.journey_no_project_folder_unknown, it)) } ?: say(R.string.setup_move_start_other)
@@ -130,11 +130,11 @@ class JourneyWords(private val fonso: String?) {
     }
 
     private fun busy(busy: Busy, from: ComputerName?): Sentence = when (busy) {
-        Busy.Writing -> say(R.string.journey_busy_writing)
-        Busy.ChatIsOpen -> say(R.string.journey_busy_open)
-        Busy.CannotTell -> say(R.string.journey_busy_unknown, from.calledComputer())
-        is Busy.With -> say(R.string.journey_busy_with, part(busy.service))
-        Busy.Something -> say(R.string.journey_busy_something)
+        Busy.Writing -> say(R.string.journey_busy_writing, itsFirst)
+        Busy.ChatIsOpen -> say(R.string.journey_busy_open, itsFirst)
+        Busy.CannotTell -> say(R.string.journey_busy_unknown, itsFirst, from.calledComputer())
+        is Busy.With -> say(R.string.journey_busy_with, itsFirst, part(busy.service))
+        Busy.Something -> say(R.string.journey_busy_something, itsFirst)
     }
 
     // ---- The card ----
@@ -198,7 +198,7 @@ class JourneyWords(private val fonso: String?) {
         is CardState.Moves -> emptyList()
         is CardState.StopIsStuck -> listOf(
             say(R.string.journey_stop_stuck, its, card.from.calledComputer()),
-            state.service?.let { say(R.string.journey_stop_stuck_service, partFirst(it), card.from.calledComputer()) } ?: say(R.string.journey_stop_stuck_part, card.from.calledComputer()),
+            state.service?.let { say(R.string.journey_stop_stuck_service, part(it), card.from.calledComputer()) } ?: say(R.string.journey_stop_stuck_part, card.from.calledComputer()),
         )
         is CardState.Moved -> listOf((card.to?.calledComputer()?.let { destination -> say(R.string.journey_lives_on, itsFirst, destination) } ?: say(R.string.journey_lives_on_unknown, itsFirst)))
         is CardState.Stopped -> listOf(say(R.string.journey_stays, itsFirst, card.from.calledComputer()), whyStopped(state.why, card))
@@ -214,7 +214,7 @@ class JourneyWords(private val fonso: String?) {
         WhyStopped.ByPerson -> (card.to?.calledComputer()?.let { destination -> say(R.string.journey_stopped_by_you, destination) } ?: say(R.string.journey_stopped_by_you_unknown))
         WhyStopped.CouldntFinish -> (card.to?.calledComputer()?.let { destination -> say(R.string.journey_stopped_itself, destination) } ?: say(R.string.journey_stopped_itself_unknown))
         is WhyStopped.ByService -> {
-            val service = partFirst(why.service)
+            val service = part(why.service)
             when (why.said) {
                 ServiceSaid.HasNewerData -> (card.to?.calledComputer()?.let { destination -> say(R.string.journey_service_newer, service, its, destination) } ?: say(R.string.journey_service_newer_unknown, service, its))
                 ServiceSaid.CouldntVerify -> (card.to?.calledComputer()?.let { destination -> say(R.string.journey_service_not_verified, service, its, destination) } ?: say(R.string.journey_service_not_verified_unknown, service, its))
@@ -228,7 +228,7 @@ class JourneyWords(private val fonso: String?) {
     fun losses(card: Card): List<Sentence> = (card.state as? CardState.Moved)?.losses.orEmpty().map { loss ->
         when (val what = loss.what) {
             Lost.StayedBehind -> (card.to?.calledComputer()?.let { destination -> say(R.string.journey_lost_stayed, destination, part(loss.service), its, card.from.calledComputer(), destination) } ?: say(R.string.journey_lost_stayed_unknown, part(loss.service), its, card.from.calledComputer()))
-            is Lost.NotCarried -> (card.to?.calledComputer()?.let { destination -> say(R.string.journey_lost_some, partFirst(loss.service), destination, number(what.count)) } ?: say(R.string.journey_lost_some_unknown, partFirst(loss.service), number(what.count)))
+            is Lost.NotCarried -> (card.to?.calledComputer()?.let { destination -> say(R.string.journey_lost_some, part(loss.service), destination, number(what.count)) } ?: say(R.string.journey_lost_some_unknown, part(loss.service), number(what.count)))
         }
     }
 
