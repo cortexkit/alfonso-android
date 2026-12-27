@@ -1463,6 +1463,47 @@ fn only_the_page_that_lies_uppermost_gets_the_key_for_a_seal() {
     assert_eq!(scene.heard(0), [Event::Closed(page), none(3)]);
 }
 
+/// Android stops the app right after the person's finger, and it goes on later. By then somebody else can have the phone.
+#[test]
+fn what_the_person_agrees_to_counts_for_ten_seconds() {
+    for (span, counts) in [(9 * SECOND, true), (10 * SECOND, false)] {
+        let mut scene = Scene::new();
+        let page = scene.open(0);
+        scene.on_top(Some(page));
+        scene.heard(0);
+        let goes_on_after = |scene: &mut Scene, question, answer| {
+            let command = scene.screens.new_command(Kind::Answer(question, answer));
+            scene.core().command(command);
+            scene.clock.sleep_through(span);
+            scene.settle();
+        };
+
+        scene.orders(page, vec![sign(1)]);
+        let (question, ..) = scene.screens.prompts.remove(0);
+        let signature = b"the signature".to_vec();
+        goes_on_after(&mut scene, question, Answer::Signed(signature.clone()));
+        let end = match counts {
+            true => SignEnd::Signature(signature),
+            false => SignEnd::Cancelled,
+        };
+        assert_eq!(scene.heard(0), [Event::Signed(Number(1), end)], "{span}");
+
+        let what = CheckFor::DeleteHistory(scene.facts().computers[0].name.clone());
+        let check = Does::Check {
+            number: Number(2),
+            what,
+        };
+        scene.orders(page, vec![check]);
+        let (question, _) = scene.screens.checks_for.remove(0);
+        goes_on_after(&mut scene, question, Answer::Checked(Checked::Verified));
+        let end = match counts {
+            true => Checked::Verified,
+            false => Checked::Cancelled,
+        };
+        assert_eq!(scene.heard(0), [Event::Checked(Number(2), end)], "{span}");
+    }
+}
+
 /// The history of answers on a computer is deleted only by the person, and nothing of that is signed.
 #[test]
 fn a_check_of_the_person_is_a_prompt_like_one_for_a_signature() {

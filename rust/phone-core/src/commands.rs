@@ -489,6 +489,11 @@ impl Work {
         let Some(asked) = self.was_asked(number) else {
             return false;
         };
+        let answer = if asked.is_the_persons_word() {
+            as_long_as_it_counts(answer, given, now)
+        } else {
+            answer
+        };
         match asked {
             AskedFor::Keys => self.answered(answer, now),
             AskedFor::AlertsKey => self.alerts_key_was_wrapped(answer, now),
@@ -513,7 +518,7 @@ impl Work {
             AskedFor::LookAtApprovalKey => self.approval_key_was_looked_at(&answer, now),
             AskedFor::ApprovalKey(call) => self.approval_key_was_made(call, &answer, now),
             AskedFor::KeyForCards => self.approval_key_is(&answer, now),
-            AskedFor::YesSignature(number) => self.yes_was_signed(number, answer, now),
+            AskedFor::YesSignature(number) => self.yes_was_signed(number, answer, given, now),
             AskedFor::TapKey => self.second_key_was_made(&answer),
             AskedFor::TapKeyStatement => {
                 let signature = match &answer {
@@ -767,10 +772,10 @@ impl Work {
     }
 
     /// Android's prompt for the yes to a card, or on the page of the permissions, has ended.
-    fn yes_was_signed(&mut self, number: SignFor, answer: Answer, now: Time) {
+    fn yes_was_signed(&mut self, number: SignFor, answer: Answer, given: Time, now: Time) {
         let end = signed(answer);
         if let Some(doing) = &mut self.doing {
-            doing.signed(number, end, now.now());
+            doing.signed(number, end, given.now().steady, now.now());
         }
     }
 
@@ -799,6 +804,21 @@ impl Work {
 
     pub(crate) fn reply(&self, id: CommandId, end: End) {
         self.shared.reply(Reply { id, end });
+    }
+}
+
+/// What the person has just agreed to, by a check or with a signature, counts for a few seconds. When Android stops the app right after the
+/// prompt, the answer only arrives when the app runs again, and by then somebody else can have the phone. So it's as if the prompt had been
+/// closed.
+fn as_long_as_it_counts(answer: Answer, given: Time, now: Time) -> Answer {
+    let (given, now) = (given.now().steady, now.now().steady);
+    let counts = given <= now && now < given.saturating_add(phone_approval::CHECK_COUNTS_FOR);
+    match answer {
+        Answer::Signed(_) if !counts => Answer::Cancelled,
+        Answer::Checked(phone_approval::Checked::Verified) if !counts => {
+            Answer::Checked(phone_approval::Checked::Cancelled)
+        }
+        answer => answer,
     }
 }
 

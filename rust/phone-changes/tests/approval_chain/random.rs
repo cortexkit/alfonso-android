@@ -195,6 +195,8 @@ enum Way {
     Arrives(Event),
     /// Android's check ends.
     Checked(CheckId, Checked),
+    /// Android's prompt for a signature ends, or the second key has signed.
+    Signed(SignId, SignEnd),
     /// A notice arrives. Its age counts from now.
     Notice(String, Value),
 }
@@ -1523,6 +1525,14 @@ impl World {
                     self.happens(event);
                 }
             }
+            Way::Signed(id, end) => {
+                let event = Event::Signed(id, end, self.now());
+                if self.random.one_in(10) {
+                    self.sends(Way::Arrives(event));
+                } else {
+                    self.happens(event);
+                }
+            }
             Way::Arrives(event) => {
                 // Some things come twice.
                 if self.random.one_in(10) {
@@ -1605,6 +1615,7 @@ impl World {
             }
             Action::ToTheVault(yes) => {
                 let before = before.expect("a page was there");
+                self.judge_the_moment(event, self.now());
                 self.judge_signed(event, before);
                 self.judge_for_the_vault(&yes);
                 let key = (yes.computer.clone(), yes.id.clone());
@@ -1642,6 +1653,7 @@ impl World {
                 let key = self.open.clone().expect("a page is open");
                 let params: Value = serde_json::from_str(&call.params).expect("it's JSON");
                 let before = before.expect("a page was there");
+                self.judge_the_moment(event, until);
                 if before.signed.is_none() && matches!(event, Event::Signed(..)) {
                     let ceremony = self.ceremony.take().expect("a tap was before it");
                     self.judge_the_signed_choice(&ceremony, &params, before);
@@ -1898,7 +1910,7 @@ impl World {
         });
         let end = end.unwrap_or_else(|| SignEnd::Signature(Key::new(self.key).sign(&sign.bytes)));
         if self.is_well || !self.random.one_in(12) {
-            self.sends(Way::Arrives(Event::Signed(sign.id, end)));
+            self.sends(Way::Signed(sign.id, end));
         }
     }
 
@@ -1953,9 +1965,22 @@ impl World {
         self.judge_that_it_is_the_only_one(self.open.as_ref().expect("a page"), page);
     }
 
+    /// A finger counts for ten seconds, and what it has allowed can't leave later either. The second key asks for none.
+    fn judge_the_moment(&self, event: &Event, until: Millis) {
+        if let Event::Signed(_, _, at) = event
+            && !self.ceremony.as_ref().is_some_and(|it| it.is_tapped)
+        {
+            assert!(
+                self.now() < at + 10_000 && until <= at + 10_000,
+                "the finger is too old\n{}",
+                self.story()
+            );
+        }
+    }
+
     /// Something signed leaves: with a signature by the right hand, and nothing has changed since the tap.
     fn judge_signed(&mut self, event: &Event, before: &Page) {
-        let Event::Signed(id, SignEnd::Signature(_)) = event else {
+        let Event::Signed(id, SignEnd::Signature(_), _) = event else {
             panic!("only a signature sends a signed yes, not {event:?}")
         };
         let ceremony = self.ceremony.take().expect("a tap was before it");
@@ -2490,10 +2515,13 @@ impl World {
         self.hears_of_newer_ones(&event);
         let actions = self.phone.does(event.clone());
         self.follows_the_page(&event, before.as_ref());
-        if let Event::Signed(id, end) = &event
+        if let Event::Signed(id, end, at) = &event
             && self.ceremony.as_ref().is_some_and(|it| it.prompt == *id)
         {
             let is_tapped = self.ceremony.as_ref().is_some_and(|it| it.is_tapped);
+            if !is_tapped && matches!(end, SignEnd::Signature(_)) && self.now() >= at + 10_000 {
+                self.reached.insert("a finger too late");
+            }
             if matches!(end, SignEnd::KeyGone) && is_tapped {
                 self.second_key_is_gone();
             } else if matches!(end, SignEnd::KeyGone) {
@@ -2846,7 +2874,8 @@ impl World {
             self.happens(Event::Checked(number, Checked::Cancelled, self.now()));
         }
         if let Some(ceremony) = &self.ceremony {
-            self.happens(Event::Signed(ceremony.prompt, SignEnd::Cancelled));
+            let ended = Event::Signed(ceremony.prompt, SignEnd::Cancelled, self.now());
+            self.happens(ended);
         }
         self.sends(Way::Lists(key.0.clone(), self.now()));
         self.passes(SECOND);
@@ -3146,6 +3175,7 @@ fn a_random_world_with_signatures() {
     let reached = worlds("a_random_world_with_signatures", 2_000, Cards::Signed);
     let all = [
         "a request of another vault",
+        "a finger too late",
         "Signing",
         "Sending",
         "Unsure",

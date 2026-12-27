@@ -131,7 +131,7 @@ impl World {
             2 => {
                 // The phone is locked.
                 if let Some(ceremony) = &self.ceremony {
-                    let event = Event::Signed(ceremony.prompt, SignEnd::Cancelled);
+                    let event = Event::Signed(ceremony.prompt, SignEnd::Cancelled, self.now());
                     self.happens(event);
                 }
             }
@@ -262,7 +262,7 @@ impl World {
 
     /// The finger was given for the introduction. Nothing has left yet.
     pub(super) fn introduces(&mut self, its: &Introduce, event: &Event) {
-        assert!(matches!(event, Event::Signed(id, SignEnd::Signature(_)) if *id == its.id));
+        assert!(matches!(event, Event::Signed(id, SignEnd::Signature(_), _) if *id == its.id));
         let now = self.now();
         let (Some(ceremony), Some((seed, false))) = (&mut self.ceremony, self.taps.key) else {
             panic!("nobody has given a finger for it");
@@ -337,7 +337,7 @@ impl World {
             ..self.ceremony_for(sign.id, page)
         });
         if self.is_well || !self.random.one_in(12) {
-            self.sends(Way::Arrives(Event::Signed(sign.id, end)));
+            self.sends(Way::Signed(sign.id, end));
         }
     }
 
@@ -358,7 +358,7 @@ impl World {
                 let is_told = matches!(
                     event,
                     Event::Introduced(_, Introduced::NotTaken)
-                        | Event::Signed(_, SignEnd::NotPossible(_) | SignEnd::KeyGone)
+                        | Event::Signed(_, SignEnd::NotPossible(_) | SignEnd::KeyGone, _)
                 );
                 let is_late = self.now() >= finger + WAITS;
                 assert!(is_told || is_late, "{event:?}\n{}", self.story());

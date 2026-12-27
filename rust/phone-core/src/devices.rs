@@ -563,7 +563,8 @@ impl Work {
             // The phone has just left its account, and the page mustn't wait for ever.
             None => {
                 let end = SignEnd::NotPossible(NoCheck::Other);
-                self.doing(|doing| doing.signed(number, end, now.now()));
+                let now = now.now();
+                self.doing(|doing| doing.signed(number, end, now.steady, now));
             }
         }
     }
