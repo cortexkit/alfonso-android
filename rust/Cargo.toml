@@ -156,18 +156,18 @@ jni = "=0.22.5"
 libc = "0.2"
 # The rules that the three apps share have a repository of their own. All crates from there name one commit: with two, one type would
 # be two. scripts/rules-from-disk.sh tries a change before it's there.
-alfonso-chat = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "a3d6fd724c659b7d84ad6253384613e64de0e9f0" }
-approval-words = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "a3d6fd724c659b7d84ad6253384613e64de0e9f0" }
-chat-outbox = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "a3d6fd724c659b7d84ad6253384613e64de0e9f0" }
-link-words = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "a3d6fd724c659b7d84ad6253384613e64de0e9f0" }
-phone-approval = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "a3d6fd724c659b7d84ad6253384613e64de0e9f0" }
-phone-approval-fakes = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "a3d6fd724c659b7d84ad6253384613e64de0e9f0" }
-phone-signed = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "a3d6fd724c659b7d84ad6253384613e64de0e9f0" }
-phone-signed-fakes = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "a3d6fd724c659b7d84ad6253384613e64de0e9f0" }
-phone-worker = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "a3d6fd724c659b7d84ad6253384613e64de0e9f0" }
-service-answers = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "a3d6fd724c659b7d84ad6253384613e64de0e9f0" }
-signed-answers = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "a3d6fd724c659b7d84ad6253384613e64de0e9f0" }
-tick-list = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "a3d6fd724c659b7d84ad6253384613e64de0e9f0" }
+alfonso-chat = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85a6a106297c0bda25c0bad55478c7693d92a2ac" }
+approval-words = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85a6a106297c0bda25c0bad55478c7693d92a2ac" }
+chat-outbox = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85a6a106297c0bda25c0bad55478c7693d92a2ac" }
+link-words = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85a6a106297c0bda25c0bad55478c7693d92a2ac" }
+phone-approval = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85a6a106297c0bda25c0bad55478c7693d92a2ac" }
+phone-approval-fakes = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85a6a106297c0bda25c0bad55478c7693d92a2ac" }
+phone-signed = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85a6a106297c0bda25c0bad55478c7693d92a2ac" }
+phone-signed-fakes = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85a6a106297c0bda25c0bad55478c7693d92a2ac" }
+phone-worker = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85a6a106297c0bda25c0bad55478c7693d92a2ac" }
+service-answers = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85a6a106297c0bda25c0bad55478c7693d92a2ac" }
+signed-answers = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85a6a106297c0bda25c0bad55478c7693d92a2ac" }
+tick-list = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85a6a106297c0bda25c0bad55478c7693d92a2ac" }
 # Reads code in 80 languages. It's no crate on crates.io. The commit is the one that the diagrams are drawn with, too
 # (diagram/rust/Cargo.toml), so that nobody has to look after two.
 rune-highlights = { git = "https://github.com/cortexkit/rune.git", rev = "dd427b5145a846a42d254faba550c169150fe6b4" }

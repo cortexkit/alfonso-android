@@ -12819,10 +12819,10 @@ impl flatbuffers::SimpleToVerifyInSlice for InOutboxWithoutEndVariant {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_IN_OUTBOX_WHY_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_IN_OUTBOX_WHY_VARIANT: u8 = 31;
+pub const ENUM_MAX_IN_OUTBOX_WHY_VARIANT: u8 = 32;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_IN_OUTBOX_WHY_VARIANT: [InOutboxWhyVariant; 32] = [
+pub const ENUM_VALUES_IN_OUTBOX_WHY_VARIANT: [InOutboxWhyVariant; 33] = [
   InOutboxWhyVariant::MayHaveArrived,
   InOutboxWhyVariant::Refused,
   InOutboxWhyVariant::TakenBack,
@@ -12846,6 +12846,7 @@ pub const ENUM_VALUES_IN_OUTBOX_WHY_VARIANT: [InOutboxWhyVariant; 32] = [
   InOutboxWhyVariant::Released,
   InOutboxWhyVariant::NotAllowed,
   InOutboxWhyVariant::RunnerRefused,
+  InOutboxWhyVariant::NotChecked,
   InOutboxWhyVariant::Invalid,
   InOutboxWhyVariant::TooLarge,
   InOutboxWhyVariant::RequestTooLong,
@@ -12885,18 +12886,19 @@ impl InOutboxWhyVariant {
   pub const Released: Self = Self(20);
   pub const NotAllowed: Self = Self(21);
   pub const RunnerRefused: Self = Self(22);
-  pub const Invalid: Self = Self(23);
-  pub const TooLarge: Self = Self(24);
-  pub const RequestTooLong: Self = Self(25);
-  pub const IdConflict: Self = Self(26);
-  pub const Files: Self = Self(27);
-  pub const File: Self = Self(28);
-  pub const RoomEnded: Self = Self(29);
-  pub const NotInRoom: Self = Self(30);
-  pub const Unknown: Self = Self(31);
+  pub const NotChecked: Self = Self(23);
+  pub const Invalid: Self = Self(24);
+  pub const TooLarge: Self = Self(25);
+  pub const RequestTooLong: Self = Self(26);
+  pub const IdConflict: Self = Self(27);
+  pub const Files: Self = Self(28);
+  pub const File: Self = Self(29);
+  pub const RoomEnded: Self = Self(30);
+  pub const NotInRoom: Self = Self(31);
+  pub const Unknown: Self = Self(32);
 
   pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 31;
+  pub const ENUM_MAX: u8 = 32;
   pub const ENUM_VALUES: &'static [Self] = &[
     Self::MayHaveArrived,
     Self::Refused,
@@ -12921,6 +12923,7 @@ impl InOutboxWhyVariant {
     Self::Released,
     Self::NotAllowed,
     Self::RunnerRefused,
+    Self::NotChecked,
     Self::Invalid,
     Self::TooLarge,
     Self::RequestTooLong,
@@ -12957,6 +12960,7 @@ impl InOutboxWhyVariant {
       Self::Released => Some("Released"),
       Self::NotAllowed => Some("NotAllowed"),
       Self::RunnerRefused => Some("RunnerRefused"),
+      Self::NotChecked => Some("NotChecked"),
       Self::Invalid => Some("Invalid"),
       Self::TooLarge => Some("TooLarge"),
       Self::RequestTooLong => Some("RequestTooLong"),

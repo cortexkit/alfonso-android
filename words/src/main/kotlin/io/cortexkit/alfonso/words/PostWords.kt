@@ -213,6 +213,7 @@ class PostWords(
                 },
             )
             Why.RunnerRefused -> Heading(title, say(R.string.stop_runner))
+            Why.NotChecked -> Heading(title, say(R.string.stop_not_checked))
             Why.Invalid -> Heading(title, say(R.string.stop_invalid, computer.calledComputer()))
             Why.TooLarge -> Heading(say(R.string.stop_too_large), say(R.string.stop_too_large_text))
             Why.IdConflict -> Heading(title, say(R.string.stop_conflict, computer.calledComputer()))

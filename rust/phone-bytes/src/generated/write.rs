@@ -6063,6 +6063,9 @@ pub(crate) fn in_outbox_why<'a>(
         chat_outbox::Why::RunnerRefused => {
             args.variant = flat::InOutboxWhyVariant::RunnerRefused;
         }
+        chat_outbox::Why::NotChecked => {
+            args.variant = flat::InOutboxWhyVariant::NotChecked;
+        }
         chat_outbox::Why::Invalid => {
             args.variant = flat::InOutboxWhyVariant::Invalid;
         }

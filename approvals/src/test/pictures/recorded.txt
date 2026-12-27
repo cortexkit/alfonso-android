@@ -1786,7 +1786,7 @@ text “Video”
 text “Model, example-model · a provider this phone doesn’t know”
 text “Estimated cost, $1.12 · $1.68 to reserve”
 text “Project, Harbour”
-text “Asked by, Mara · Video · One-off $2.00 · $0.12 left”
+text “Why you’re asked, Mara · Video · One-off $2.00 · $0.12 left”
 text “This request exceeds two allowances and a spending limit.”
 text “Mara · Video, One-off $2.00 · $0.12 left”
 text “Harbour · All generated media, $3.00 a month · $1.12 left”
@@ -1803,7 +1803,7 @@ text “Expires in 23 h 59 min”
 text “Model, example-model · a provider this phone doesn’t know”
 text “Estimated cost, $1.12 · $1.68 to reserve”
 text “Project, Harbour”
-text “Asked by, Mara · Video · One-off $2.00 · $0.12 left”
+text “Why you’re asked, Mara · Video · One-off $2.00 · $0.12 left”
 text “This request exceeds two allowances and a spending limit.”
 text “Mara · Video, One-off $2.00 · $0.12 left”
 text “Harbour · All generated media, $3.00 a month · $1.12 left”
@@ -1811,7 +1811,7 @@ text “Everyone · Spending limit, $2.00 a day · $0.12 left”
 text “From Spending Tracker”
 text “The provider may charge more than the reserved amount.”
 button “Approve once, Verify it’s you to approve”
-button “Deny”
+button “Decline”
 text “Approve once covers this request only.”
 
 == phone-approval consent-requester-astrocyte-media-v1.3 default-ask-phone-get-reply 0
@@ -1823,11 +1823,11 @@ text “Expires in 23 h 59 min”
 text “Model, example-model · a provider this phone doesn’t know”
 text “Estimated cost, $1.12 · $1.68 to reserve”
 text “Project, Harbour”
-text “Asked by, No allowance set · Ask every time (default)”
+text “Why you’re asked, No allowance set · Ask every time (default)”
 text “From Spending Tracker”
 text “The provider may charge more than the reserved amount.”
 button “Approve once”
-button “Deny”
+button “Decline”
 text “Approve once covers this request only.”
 
 == phone-approval consent-requester-astrocyte-media-v1.3 ordinary-limit-only-phone-get-reply 0
@@ -1839,12 +1839,12 @@ text “Expires in 23 h 59 min”
 text “Model, example-model · a provider this phone doesn’t know”
 text “Cost, $1.12”
 text “Project, Harbour”
-text “Asked by, Spending limit”
+text “Why you’re asked, Spending limit”
 text “This request exceeds a spending limit.”
 text “Everyone · Spending limit, $1.00 a day · $1.00 left”
 text “From Spending Tracker”
 button “Approve once, Verify it’s you to approve”
-button “Deny”
+button “Decline”
 text “Approve once covers this request only.”
 
 == phone-approval consent-requester-astrocyte-media-v1.3 rule-ask-phone-answer-reply 0
@@ -1855,7 +1855,7 @@ text “Video”
 text “Model, example-model · a provider this phone doesn’t know”
 text “Estimated cost, $1.12 · $1.68 to reserve”
 text “Project, Harbour”
-text “Asked by, Harbour · Video · Ask every time”
+text “Why you’re asked, Harbour · Video · Ask every time”
 text “From Spending Tracker”
 text “Allowed, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
@@ -1868,11 +1868,11 @@ text “Expires in 23 h 59 min”
 text “Model, example-model · a provider this phone doesn’t know”
 text “Estimated cost, $1.12 · $1.68 to reserve”
 text “Project, Harbour”
-text “Asked by, Harbour · Video · Ask every time”
+text “Why you’re asked, Harbour · Video · Ask every time”
 text “From Spending Tracker”
 text “The provider may charge more than the reserved amount.”
 button “Approve once”
-button “Deny”
+button “Decline”
 text “Approve once covers this request only.”
 
 == phone-approval consent-requester-astrocyte-media-v1.3 scoped-limit-phone-get-reply 0
@@ -1884,12 +1884,12 @@ text “Expires in 23 h 59 min”
 text “Model, example-model · a provider this phone doesn’t know”
 text “Cost, $1.12”
 text “Project, Harbour”
-text “Asked by, Spending limit”
+text “Why you’re asked, Spending limit”
 text “This request exceeds a spending limit.”
 text “Harbour · Spending limit, $1.00 a day · $1.00 left”
 text “From Spending Tracker”
 button “Approve once, Verify it’s you to approve”
-button “Deny”
+button “Decline”
 text “Approve once covers this request only.”
 
 == phone-approval consent-requester-astrocyte-run-v1 once-phone-answer-reply 0

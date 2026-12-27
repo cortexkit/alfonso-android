@@ -1172,6 +1172,7 @@ enum InOutboxWhyVariant : ubyte {
   Released,
   NotAllowed,
   RunnerRefused,
+  NotChecked,
   Invalid,
   TooLarge,
   RequestTooLong,

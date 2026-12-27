@@ -534,6 +534,11 @@ internal class OutboxDownWriter(private val all: DownWriter, to: FlatBufferBuild
             FlatInOutboxWhy.addVariant(to, FlatInOutboxWhyVariant.RunnerRefused)
             FlatInOutboxWhy.endInOutboxWhy(to)
         }
+        WhyOfOutbox.NotChecked -> {
+            FlatInOutboxWhy.startInOutboxWhy(to)
+            FlatInOutboxWhy.addVariant(to, FlatInOutboxWhyVariant.NotChecked)
+            FlatInOutboxWhy.endInOutboxWhy(to)
+        }
         WhyOfOutbox.Invalid -> {
             FlatInOutboxWhy.startInOutboxWhy(to)
             FlatInOutboxWhy.addVariant(to, FlatInOutboxWhyVariant.Invalid)

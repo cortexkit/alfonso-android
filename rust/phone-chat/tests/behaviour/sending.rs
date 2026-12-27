@@ -986,11 +986,11 @@ fn a_run_that_has_ended_because_its_model_is_gone_says_so_itself() {
     for (code, says) in [
         (
             "provider_not_signed_in",
-            "No answer: no key or sign-in is left for this Fonso’s model.",
+            "No answer: no key or sign-in for OpenAI Platform is left.",
         ),
         (
             "model_unknown",
-            "No answer: this Fonso’s model isn’t available any more.",
+            "No answer: GPT-6 Luna isn’t available any more.",
         ),
     ] {
         let world = world(|chat| {

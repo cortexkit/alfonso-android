@@ -242,6 +242,7 @@ internal class OutboxReader(private val all: DownReader) {
         FlatInOutboxWhyVariant.Released -> WhyOfOutbox.Released(deletedAt = if (from.hasDeletedAt()) from.deletedAt() else null)
         FlatInOutboxWhyVariant.NotAllowed -> WhyOfOutbox.NotAllowed
         FlatInOutboxWhyVariant.RunnerRefused -> WhyOfOutbox.RunnerRefused
+        FlatInOutboxWhyVariant.NotChecked -> WhyOfOutbox.NotChecked
         FlatInOutboxWhyVariant.Invalid -> WhyOfOutbox.Invalid
         FlatInOutboxWhyVariant.TooLarge -> WhyOfOutbox.TooLarge
         FlatInOutboxWhyVariant.RequestTooLong -> WhyOfOutbox.RequestTooLong(
