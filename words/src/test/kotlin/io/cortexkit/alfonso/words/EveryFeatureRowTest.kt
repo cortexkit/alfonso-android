@@ -651,7 +651,8 @@ class EveryFeatureRowTest {
         fun rare() {
             val words = JourneyWords("Juniper")
             val from = ComputerName("studio", null)
-            for (why in listOf(Refusal.Busy(Busy.Writing), Refusal.Busy(Busy.CannotTell), Refusal.StillArrives("wernicke"))) {
+            val busy = listOf(Busy.Writing, Busy.ChatIsOpen, Busy.CannotTell, Busy.With("wernicke"), Busy.Something)
+            for (why in busy.map(Refusal::Busy) + Refusal.StillArrives("wernicke")) {
                 ours(words.start(Start(from, ComputerName("home-pc", null), StartState.Refused(why))))
             }
             words.costs(Target("m", null, Says.CannotTakeIt, Costs(false, null, listOf("wernicke", "magic-context")))).forEach(::ours)
