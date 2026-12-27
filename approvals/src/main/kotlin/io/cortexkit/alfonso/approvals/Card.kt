@@ -105,7 +105,7 @@ internal fun PageScope.approval(
         val facts = facts(what)
         if (what.target != null || what.tool != null || facts.isNotEmpty()) item("about") { About(what, facts) }
         what.command?.reason?.takeIf { it.isSeen }?.let { reason -> item("reason") { InTheirWords(words.details.inTheirWords?.let { say(it) }, reason.text) } }
-        what.note?.takeIf { note -> facts.none { it.value == note } }?.let { note -> item("note") { InTheirWords(words.details.inTheirWords?.let { say(it) }, note.text) } }
+        what.note?.takeIf { note -> facts.none { it.value.text == note.text } }?.let { note -> item("note") { InTheirWords(words.details.inTheirWords?.let { say(it) }, note.text) } }
         toRead(page, text, lines, taps, words)
         page.sections.forEachIndexed { at, choosing -> choosing(choosing, words?.sections?.getOrNull(at), faces, taps, expanded, unfolds) }
         ticksAllow(page, taps, words)
@@ -144,7 +144,7 @@ private fun Question(page: Page, what: What, words: Shown, faces: (String) -> Fa
     if (page.saysNothing && words.question == null) return Unreadable(page, words)
     Wash(null) {
         val title = words.question?.title?.let { say(it) } ?: what.title?.takeIf { it.isSeen }?.let { own(it.text) }
-        val meaning = words.question?.line?.let { say(it) } ?: what.prompt?.takeIf { it.isSeen && it != what.title }?.let { own(it.text) }
+        val meaning = words.question?.line?.let { say(it) } ?: what.prompt?.takeIf { it.isSeen && it.text != what.title?.text }?.let { own(it.text) }
         if (title != null) Box(Modifier.semantics(mergeDescendants = true) { heading() }) { Paragraph(title, Letters.Large) }
         if (meaning != null) Paragraph(meaning, if (title == null) Letters.Body else Letters.Second, if (title == null) Tone.Ink else Tone.Soft)
         // The card itself says only “This Fonso” or “This sign-in”.

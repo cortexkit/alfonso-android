@@ -226,7 +226,7 @@
     <string name="starts_changed_target">Its program changed since that version. It restarts on the program now on disk.</string>
     <string name="starts_changed_active">It is running an older program. It restarts on this plan’s program.</string>
     <string name="file_writes">Changes this file</string>
-    <string name="file_adopts">Accepts this file as it was changed by hand</string>
+    <string name="file_adopts">Accepts this file as it is now</string>
     <string name="file_gone">Accepts that this file is gone</string>
     <string name="safety_from_to">%1$s → %2$s</string>
     <string name="safety_open">Open</string>

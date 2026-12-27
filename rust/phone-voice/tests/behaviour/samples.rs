@@ -265,6 +265,8 @@ fn end_of(bench: Bench) -> (Why, Option<String>) {
     assert!(failure.offers().try_again);
     if let Why::SpendingLimit { card } = &failure.why {
         assert_eq!(failure.offers().card, *card);
+    } else {
+        assert_eq!(failure.offers().card, None);
     }
     (failure.why, failure.code)
 }
@@ -320,6 +322,36 @@ fn every_refusal_and_every_failure_of_voice_and_media_has_a_meaning() {
             "spend_limit_reached",
         ),
         (
+            MONEY,
+            "voice-message-refused-unsynced",
+            limit(None),
+            "spend_limit_reached",
+        ),
+        (
+            MONEY,
+            "voice-message-not-checked",
+            Why::SpendingNotChecked { unsettled: false },
+            "spend_check_unavailable",
+        ),
+        (
+            MONEY,
+            "voice-message-unsettled",
+            Why::SpendingNotChecked { unsettled: true },
+            "spending_unsettled",
+        ),
+        (
+            MONEY,
+            "call-key-not-checked",
+            Why::SpendingNotChecked { unsettled: false },
+            "spend_check_unavailable",
+        ),
+        (
+            MONEY,
+            "call-key-unsettled",
+            Why::SpendingNotChecked { unsettled: true },
+            "spending_unsettled",
+        ),
+        (
             TRUST,
             "voice-message-withdrawn",
             Why::ModelListWithdrawn,
@@ -358,6 +390,30 @@ fn every_refusal_and_every_failure_of_voice_and_media_has_a_meaning() {
             "spend_limit_reached",
         ),
         (MONEY, "dictation-ended", limit(None), "spend_limit_reached"),
+        (
+            MONEY,
+            "dictation-ended-unsynced",
+            limit(None),
+            "spend_limit_reached",
+        ),
+        (
+            MONEY,
+            "voice-message-key-limit",
+            limit(None),
+            "spend_limit_reached",
+        ),
+        (
+            MONEY,
+            "call-ended-not-checked",
+            Why::SpendingNotChecked { unsettled: false },
+            "spend_check_unavailable",
+        ),
+        (
+            MONEY,
+            "call-ended-unsettled",
+            Why::SpendingNotChecked { unsettled: true },
+            "spending_unsettled",
+        ),
         (
             TRUST,
             "voice-message-failed",

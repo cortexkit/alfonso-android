@@ -14,10 +14,10 @@ use fed_core::identity::{DeviceKeypair, PublicKey};
 use fed_core::session::{
     CloseReason, FEATURE_ECHO_V1, FEATURE_EFFECTS_V1, FEATURE_EFFECTS_V2, FEATURE_FRAMED_CALLS_V1,
     FEATURE_MGMT_V1, FEATURE_PRESENCE_MARKS_V1, FEATURE_PRESENCE_REVIEW_V1, FEATURE_SUBSCRIBE_V1,
-    HelloParams, NegotiatedSession, OutboundFrame, SessionDriver, SessionEvent, SessionHandle,
-    call_frame_header, catalog_header, effect_status_list_result_frame,
-    effect_status_result_header, effect_status_running_header, encode_hello,
-    exchange_hello_announcing, send_standalone_frame_bounded,
+    HelloParams, NegotiatedSession, OutboundFrame, RECIPIENT_TOMBSTONED_BYE, SessionDriver,
+    SessionEvent, SessionHandle, bye_header, call_frame_header, catalog_header,
+    effect_status_list_result_frame, effect_status_result_header, effect_status_running_header,
+    encode_hello, exchange_hello_announcing, send_standalone_frame_bounded,
 };
 use serde_json::{Value, json};
 use tokio::io::{AsyncRead, AsyncReadExt as _, AsyncWrite};
@@ -148,6 +148,7 @@ pub(super) struct State {
     address: String,
     listener: Option<AbortHandle>,
     pub phones: HashSet<PublicKey>,
+    removed_phones: HashSet<PublicKey>,
     /// The code that it shows.
     pub window: Option<Window>,
     /// How many it has shown.
@@ -236,6 +237,7 @@ impl FakeComputer {
                 address: String::new(),
                 listener: None,
                 phones: HashSet::new(),
+                removed_phones: HashSet::new(),
                 window: None,
                 codes: 0,
                 pairing: None,
@@ -293,7 +295,9 @@ impl FakeComputer {
 
     /// It accepts this phone from now on.
     pub fn knows(&self, phone: PublicKey) {
-        self.state().phones.insert(phone);
+        let mut state = self.state();
+        state.removed_phones.remove(&phone);
+        state.phones.insert(phone);
     }
 
     /// It has removed this phone: the next connection is closed without a word, and those that are open end.
@@ -309,6 +313,13 @@ impl FakeComputer {
         for session in &state.sessions {
             session.send(Out::Goodbye("fed_tombstoned"));
         }
+    }
+
+    /// Remembers an earlier removal and tells the phone at its next handshake, before sending hello.
+    pub fn remembers_removing(&self, phone: PublicKey) {
+        let mut state = self.state();
+        state.phones.remove(&phone);
+        state.removed_phones.insert(phone);
     }
 
     /// It speaks these versions of the protocol from now on, or, with `None`, the same as this app. All connections end.
@@ -609,7 +620,11 @@ impl Inside {
             let state = lock(&self.state);
             (
                 state.is_mute,
-                state.phones.iter().copied().collect::<Vec<_>>(),
+                state
+                    .phones
+                    .union(&state.removed_phones)
+                    .copied()
+                    .collect::<Vec<_>>(),
             )
         };
         if is_mute {
@@ -620,6 +635,17 @@ impl Inside {
         let Some(mut noise) = self.shakes_hands(&mut stream, &phones).await else {
             return;
         };
+        let was_removed = lock(&self.state)
+            .removed_phones
+            .contains(&noise.peer_static());
+        if was_removed {
+            let header = bye_header(RECIPIENT_TOMBSTONED_BYE, "");
+            let frame = encode_frame(&header, &[]).expect("the goodbye is short");
+            let soon = Instant::now() + Duration::from_secs(5);
+            let _ = send_standalone_frame_bounded(&mut stream, &mut noise, &frame, soon).await;
+            let _ = stream.read_to_end(&mut Vec::new()).await;
+            return;
+        }
         let (ours, announcement, speaks) = {
             let state = lock(&self.state);
             let mut ours = hello(state.incarnation, state.ledger_epoch);

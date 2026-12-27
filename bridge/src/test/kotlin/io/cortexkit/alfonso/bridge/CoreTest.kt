@@ -8,6 +8,7 @@ import io.cortexkit.alfonso.bridge.alerts.Fixed
 import io.cortexkit.alfonso.bridge.alerts.Show
 import io.cortexkit.alfonso.bridge.alerts.Tells
 import io.cortexkit.alfonso.bridge.alerts.Ticket
+import io.cortexkit.alfonso.bridge.approval.At as CardAt
 import io.cortexkit.alfonso.bridge.approval.CardText
 import io.cortexkit.alfonso.bridge.approval.Check
 import io.cortexkit.alfonso.bridge.approval.CheckAbout
@@ -704,8 +705,8 @@ class CoreTest {
 
     // ---- What Android shows over the app ----
 
-    private val check = Ask.Check(Check(CardText("Really?"), Who.NotNamed, ComputerPlace.On("Workshop"), CardText("Yes"), CheckAbout.TheCard),
-        io.cortexkit.alfonso.bridge.approvalwords.CheckWords(io.cortexkit.alfonso.bridge.approvalwords.CheckTitle.Card(CardText("Really?")),
+    private val check = Ask.Check(Check(CardText("Really?", CardAt.Piece), Who.NotNamed, ComputerPlace.On("Workshop"), CardText("Yes", CardAt.Piece), CheckAbout.TheCard),
+        io.cortexkit.alfonso.bridge.approvalwords.CheckWords(io.cortexkit.alfonso.bridge.approvalwords.CheckTitle.Card(CardText("Really?", CardAt.Piece)),
             io.cortexkit.alfonso.bridge.sentences.Sentence(io.cortexkit.alfonso.bridge.sentences.Language.English, emptyList())))
     private val signIn = Ask.SignIn(io.cortexkit.alfonso.bridge.join.Ask.Google(Secret("nonce")))
 

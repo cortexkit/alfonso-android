@@ -334,7 +334,7 @@ fn approval(
         who.name = Some(known);
     }
     let shown = approval_words::glance(
-        &glance,
+        &phone_approval::GlanceReading::without_served(glance),
         &approval_words::App {
             language,
             check: approval_words::CheckBy::ThenVerify,

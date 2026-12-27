@@ -176,7 +176,7 @@ fn a_signed_approval_lends_nothing_from_outside_its_signed_text() {
 
     let row = phone.need("open");
     assert!(
-        matches!(row.words, Words::Approval { line: phone_approval::GlanceLine::Question(ref text), .. } if text.0 == "Harmless title")
+        matches!(row.words, Words::Approval { line: phone_approval::GlanceLine::Question(ref text), .. } if text.text == "Harmless title")
     );
     assert_eq!(row.ends_at, Some(START + HOUR));
     assert_eq!(

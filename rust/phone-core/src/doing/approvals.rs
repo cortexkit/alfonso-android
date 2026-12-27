@@ -579,12 +579,12 @@ impl Doing {
                 Action::Check(check) => {
                     self.approvals.check = Some(check.number);
                     let words = self.with_approval_words(|app| {
-                        let about = self.approvals.machine.page();
-                        approval_words::check(
-                            &check,
-                            about.as_ref().and_then(|page| page.what.as_deref()),
-                            app,
-                        )
+                        let about = self
+                            .approvals
+                            .machine
+                            .page()
+                            .map(phone_approval::PageReading::without_served);
+                        approval_words::check(&check, about.as_ref(), app)
                     });
                     self.act(Do::Ask(Ask::Check {
                         check: Box::new(check),

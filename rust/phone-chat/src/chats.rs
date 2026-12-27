@@ -97,6 +97,7 @@ macro_rules! turn {
 /// All open chats. See the crate's own page for how it's used.
 pub struct Chats {
     zone: Zone,
+    language: sentences::Language,
     lists: Lists,
     screens: Screens,
     /// The shown one is the last, if there is one.
@@ -172,8 +173,15 @@ impl Beside for Around<'_> {
 
     fn ending(&self, now: &Stands) -> Option<Arc<Item>> {
         let run = now.ending_run()?;
-        let computer = computer_label(None, true);
-        let line = run_ending(run, self.setting.now, self.setting.zone, computer)?;
+        let language = self.setting.language;
+        let computer = computer_label(None, true, language);
+        let line = run_ending(
+            run,
+            self.setting.now,
+            self.setting.zone,
+            &computer,
+            language,
+        )?;
         Some(Arc::new(Item::Line(line)))
     }
 }
@@ -228,12 +236,13 @@ fn spot(part: &Part) -> Spot<'_> {
 
 impl Chats {
     /// No chat is open yet. Times are written in the time zone `zone`.
-    pub fn new(zone: Zone) -> Self {
+    pub fn new(zone: Zone, language: sentences::Language) -> Self {
         let mut lists = Lists::new(ROOM);
         // Each chat has a computer of its own, so each is told by itself when there's a way to that one.
         lists.connection(false, 0);
         Self {
             zone,
+            language: chat_language(language),
             lists,
             screens: Screens::default(),
             pages: Vec::new(),
@@ -286,6 +295,7 @@ impl Chats {
                 | Event::Tick
         );
         match event {
+            Event::Language(language) => self.use_language(chat_language(language), now),
             Event::Open {
                 page,
                 at,
@@ -518,7 +528,7 @@ impl Chats {
                         &self.screens,
                         &self.known,
                         page,
-                        (now.real, self.zone),
+                        (now.real, self.zone, self.language),
                     )
                 {
                     self.behind.step(act, &page.id, source, &mut turn);
@@ -673,7 +683,7 @@ impl Chats {
                 }
                 follow::Event::Ended(_, Err(failure @ Failure::Refused { .. })) => {
                     page.stands = false;
-                    match Why::of(failure) {
+                    match Why::of(failure, self.language) {
                         why @ Why::ProgramIsOff(_) => page.is_off(Some(why), now.display),
                         _ => page.off = None,
                     }
@@ -752,7 +762,7 @@ impl Chats {
         } else {
             let left = self.left.remove(&page);
             let left = left.filter(|left| now.display.saturating_sub(left.since) < PLACE_STAYS);
-            let mut its = Page::new(page.clone(), work, level, aim, left);
+            let mut its = Page::new(page.clone(), work, level, aim, left, self.language);
             for (name, fonso) in &self.called {
                 its.list.is_called(name, fonso.clone());
             }
@@ -1138,6 +1148,7 @@ impl Chats {
 
     fn has_own(&mut self, page: PageId, messages: Vec<OwnMessage>, now: Now, out: &mut Output) {
         let zone = self.zone;
+        let language = self.language;
         let Self { pages, .. } = self;
         let before = self.own.get(&page);
         let is_there = |new: &OwnMessage| {
@@ -1167,7 +1178,7 @@ impl Chats {
             }
         }
         if let Some(its) = pages.iter_mut().find(|its| its.id == page) {
-            let own = its.mine.set(messages.clone(), now, zone);
+            let own = its.mine.set(messages.clone(), now, zone, language);
             for (from, to) in own.renamed {
                 its.list.renames(from, to);
             }
@@ -1464,9 +1475,14 @@ impl Chats {
                     sheet.part.clone_from(&draws.part);
                 }
                 let held = held(lists, page.sheet.as_ref());
-                page.draw(Draft { drawn, held }, anew, now);
-                page.list
-                    .account_waits(held, self.known.speaker(&page.id), now, self.zone);
+                page.draw(Draft { drawn, held }, anew, now, self.language);
+                page.list.account_waits(
+                    held,
+                    self.known.speaker(&page.id),
+                    now,
+                    self.zone,
+                    self.language,
+                );
                 if let Some(held) = held {
                     page.finds_its_row(drawn, held, now);
                 }
@@ -1488,7 +1504,7 @@ impl Chats {
             // The shared rules name a refusal after the second try. While there are rows, it's the same sentence with the same time. Whoever
             // has none would only see an empty page until then.
             let is_program = |why: &Shows| matches!(why, Shows::Trouble(Why::ProgramIsOff(_)));
-            let why = follow.and_then(why);
+            let why = follow.and_then(|follow| why(follow, self.language));
             let why = why.filter(|why| !(has_rows && is_program(why)));
             page.refusal = if why.is_some() && !page.is_out_of_reach() {
                 follow
@@ -1567,7 +1583,7 @@ impl Chats {
                 continue;
             };
             if trouble(chat).is_some() {
-                page.is_off(Why::said_by(chat), now.display);
+                page.is_off(Why::said_by(chat, self.language), now.display);
             } else if page.stands {
                 page.off = None;
             }
@@ -1594,6 +1610,7 @@ impl Chats {
             lists,
             known,
             zone,
+            language,
             ..
         } = self;
         let mut around = Vec::new();
@@ -1622,6 +1639,7 @@ impl Chats {
                         prompts: false,
                         chat: Some(sheet.key.clone()),
                         zone: *zone,
+                        language: *language,
                         now: now.real,
                     },
                     known,
@@ -1669,12 +1687,16 @@ impl Chats {
     /// message has another name now.
     fn keep_rows_without_entries(&mut self, now: Now) -> bool {
         let Self {
-            pages, lists, zone, ..
+            pages,
+            lists,
+            zone,
+            language,
+            ..
         } = self;
         let mut has_others = false;
         for page in pages.iter_mut().filter(|page| page.is_shown()) {
             if let Some(held) = held(lists, page.sheet.as_ref())
-                && let Some(own) = page.mine.lose_their_entries(held, now, *zone)
+                && let Some(own) = page.mine.lose_their_entries(held, now, *zone, *language)
             {
                 for (from, to) in own.renamed {
                     page.list.renames(from, to);
@@ -1736,7 +1758,7 @@ impl Chats {
                 &self.screens,
                 &self.known,
                 page,
-                (now.real, self.zone),
+                (now.real, self.zone, self.language),
             )
         });
         // A page whose kept copy is still being read has nothing for them yet, and nothing can be open over it.
@@ -1764,7 +1786,7 @@ impl Chats {
                 &self.screens,
                 &self.known,
                 page,
-                (now.real, self.zone),
+                (now.real, self.zone, self.language),
             )
         });
         let (Some(chat), Some(source)) = (chat, source) else {
@@ -1874,14 +1896,30 @@ impl Chats {
         self.reword_queued_waits(now);
     }
 
+    fn use_language(&mut self, language: sentences::Language, now: Now) {
+        if self.language != language {
+            self.language = language;
+            for page in &mut self.pages {
+                let own = page.mine.reword(now, self.zone, language);
+                page.list.set_own(own.rows);
+            }
+            self.draw_at = Some(now.display);
+        }
+    }
+
     fn reword_queued_waits(&mut self, now: Now) {
         if self.is_in_front
             && let Some(page) = self.pages.iter_mut().find(|page| page.is_shown())
             && page.list.has_account_candidates()
         {
             let held = held(&self.lists, page.sheet.as_ref());
-            page.list
-                .account_waits(held, self.known.speaker(&page.id), now, self.zone);
+            page.list.account_waits(
+                held,
+                self.known.speaker(&page.id),
+                now,
+                self.zone,
+                self.language,
+            );
         }
     }
 
@@ -2224,6 +2262,14 @@ impl Chats {
     }
 }
 
+fn chat_language(language: sentences::Language) -> sentences::Language {
+    if chat_words::has(language) {
+        language
+    } else {
+        sentences::Language::English
+    }
+}
+
 /// The person's time zone by its name, such as `Europe/Madrid`. It's asked for each time, because it can change while the app lives.
 fn zone_name(zone: Zone) -> String {
     let name = match zone {
@@ -2256,7 +2302,7 @@ fn source<'a>(
     screens: &'a Screens,
     known: &'a Known,
     page: &'a Page,
-    (now, zone): (i64, Zone),
+    (now, zone, language): (i64, Zone, sentences::Language),
 ) -> Option<Source<'a>> {
     let sheet = page.sheet.as_ref()?;
     let drawn = screens.of(sheet.screen);
@@ -2271,15 +2317,16 @@ fn source<'a>(
         known,
         now,
         zone,
+        language,
     })
 }
 
 /// Why nothing new comes, if that is so.
-fn why(follow: &Follow) -> Option<Shows> {
+fn why(follow: &Follow, language: sentences::Language) -> Option<Shows> {
     let refused = follow
         .refused()
-        .map(|failure| Shows::Closed(Why::of(failure)));
-    refused.or_else(|| Some(Shows::Trouble(Why::of(follow.trouble()?))))
+        .map(|failure| Shows::Closed(Why::of(failure, language)));
+    refused.or_else(|| Some(Shows::Trouble(Why::of(follow.trouble()?, language))))
 }
 
 /// Whether this answer has the entry of the chat itself.

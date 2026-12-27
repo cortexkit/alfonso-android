@@ -132,6 +132,7 @@ class BellTest : ScreenTest() {
             approval("1", "Tally", Words.Approval(GlanceLine.Permission(Decision.Use, 1), GlanceAsker.Issuer("claustrum")), 9 * MINUTE).copy(
                 byWorker = true,
                 approvalWords = io.cortexkit.alfonso.bridge.approvalwords.GlanceWords(
+                    card = null,
                     bellSentence("Claustrum asks"),
                     io.cortexkit.alfonso.bridge.approvalwords.Headline.App(bellSentence("Allow this permission?")),
                     bellSentence("On home-pc"), null,

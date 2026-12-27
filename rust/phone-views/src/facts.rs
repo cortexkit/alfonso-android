@@ -644,7 +644,7 @@ pub(crate) fn approval(row: &ApprovalRow, real: Millis) -> Option<Approval<Arc<A
     if row.state != ApprovalState::Pending {
         return None;
     }
-    let glance = phone_approval::glance(&row.raw, &phone_approval::Names::default());
+    let glance = phone_approval::glance(&row.raw, &phone_approval::Names::default()).into_glance();
     let protected = glance.protected || row.signed;
     let (glanced_fonso, worker) = match &glance.asker {
         phone_approval::GlanceAsker::Person {
@@ -701,7 +701,7 @@ pub(crate) fn has_ended(approval: &ApprovalFacts, real: Millis) -> bool {
 
 /// See [`unreadable_question`].
 pub(crate) fn unreadable_approval(row: &Unreadable, place: usize) -> Approval<Arc<ApprovalFacts>> {
-    let glance = phone_approval::glance(&row.raw, &phone_approval::Names::default());
+    let glance = phone_approval::glance(&row.raw, &phone_approval::Names::default()).into_glance();
     let shows_fonso = !glance.protected;
     let fonso = row.agent_id.as_deref().map(Into::into);
     Approval {

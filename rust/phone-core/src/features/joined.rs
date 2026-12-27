@@ -91,6 +91,7 @@ impl Work {
             computer.offers = announced.offers;
             computer.reviews_presence = announced.reviews_presence;
             computer.marks_presence = announced.marks_presence;
+            computer.words_presence = announced.words_presence;
             computer.extras = self.features.extras(computer.session);
             if let Some(doing) = &self.doing {
                 let number = computer.id.0;

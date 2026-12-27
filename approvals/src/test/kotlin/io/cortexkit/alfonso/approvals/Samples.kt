@@ -1,6 +1,7 @@
 package io.cortexkit.alfonso.approvals
 
 import io.cortexkit.alfonso.bridge.Face
+import io.cortexkit.alfonso.bridge.approval.At as CardAt
 import io.cortexkit.alfonso.bridge.approval.*
 import io.cortexkit.alfonso.bridge.approval.Target
 import io.cortexkit.alfonso.bridge.signed.Ability
@@ -60,13 +61,13 @@ internal val juniperFace = Face("juniper.png", null)
 
 private fun fonso(name: String) = Who.Fonso(Fonso("agent_${name.lowercase()}", name, needsId = false))
 
-internal fun words(text: String) = CardText(text)
+internal fun words(text: String) = CardText(text, CardAt.Piece)
 
 internal fun offer(id: String, label: String, allows: Boolean = true, check: Boolean = false) =
-    Offer(id, CardText(label), null, allows, isDangerous = false, takesTwoTaps = false, isArmed = false, needsCheck = check, signs = null, pale = null, isReady = true, thenATapIsEnough = false, waitsForTheEnd = false)
+    Offer(id, CardText(label, CardAt.Piece), null, allows, isDangerous = false, takesTwoTaps = false, isArmed = false, needsCheck = check, signs = null, pale = null, isReady = true, thenATapIsEnough = false, waitsForTheEnd = false)
 
 internal fun what(kind: Kind = Kind.Consent, title: String? = null, prompt: String? = null, facts: List<Fact> = emptyList(), target: Target? = null, command: Command? = null) = What(
-    kind, media = null, spending = null, title?.let(::CardText), prompt?.let(::CardText), target, command, null, null, facts,
+    kind, media = null, spending = null, title?.let(::words), prompt?.let(::words), target, command, null, null, facts,
     explanation = null, changes = null, warnings = emptyList(), comparison = null, capabilities = emptyList(), preview = null, source = null,
     dryRun = null, field = null, hasSignIn = false,
 )
@@ -126,9 +127,9 @@ internal fun mail(how: TextIs): Page {
     val yes = offer("send", "Send it", check = true).copy(isReady = isRead)
     return page(
         fonso("Juniper"), "home-pc",
-        what(title = "Send this email?", prompt = "Juniper wants to send it from your account mila@example.com.", target = Target("service", CardText("Mail, through Service Connections"), null)),
+        what(title = "Send this email?", prompt = "Juniper wants to send it from your account mila@example.com.", target = Target("service", CardText("Mail, through Service Connections", CardAt.Piece), null)),
         listOfNotNull(yes.takeIf { !isGone }, offer("no", "Don’t send", allows = false)),
-    ).copy(text = ToRead(CardText("Email"), how))
+    ).copy(text = ToRead(CardText("Email", CardAt.Piece), how))
 }
 
 internal val mailRead = mail(TextIs.Here(TextId(7), wasRead = true))
@@ -141,7 +142,7 @@ internal fun longCommand(end: String = "rm -r /home/mira/garden") = (1..40).join
 
 internal fun commandOf(text: String) = page(
     fonso("Tally"), "home-pc",
-    what(title = "Run this command?", command = Command(CardText(text), CardText("/home/mira/garden"), CardText("/bin/zsh"), commandParts(text, "/home/mira/garden", "/bin/zsh"), "standard", keepsRunning = false, CardText(""), note = null)),
+    what(title = "Run this command?", command = Command(CardText(text, CardAt.Piece), CardText("/home/mira/garden", CardAt.Piece), CardText("/bin/zsh", CardAt.Piece), commandParts(text, "/home/mira/garden", "/bin/zsh"), "standard", keepsRunning = false, CardText("", CardAt.Piece), note = null)),
     listOf(offer("once", "Run it once"), offer("no", "Don’t run it", allows = false)),
 )
 
@@ -153,14 +154,14 @@ internal fun escape(isTicked: Boolean = false, isArmed: Boolean = false, are: Pr
         fonso("Tally"), "home-pc",
         what(
             Kind.SandboxEscape, "Run outside the sandbox", "Run this command with your full access?",
-            command = Command(CardText("make report"), CardText("/Users/mila/garden"), CardText("/bin/zsh"), commandParts("make report", "/Users/mila/garden", "/bin/zsh"), "standard", keepsRunning = false, CardText("The report needs a font that only your own folder has."), note = null),
+            command = Command(CardText("make report", CardAt.Piece), CardText("/Users/mila/garden", CardAt.Piece), CardText("/bin/zsh", CardAt.Piece), commandParts("make report", "/Users/mila/garden", "/bin/zsh"), "standard", keepsRunning = false, CardText("The report needs a font that only your own folder has.", CardAt.Piece), note = null),
         ),
         listOfNotNull(offer("run_once", "Run once", check = true), always.takeIf { are == ProgramsAre.Offered }, offer("no", "Don’t run", allows = false)),
     ).copy(
         programs = Programs(
-            CardText("/Users/mila/garden"), sampleParagraph("/Users/mila/garden"),
-            listOf(CardText("/usr/bin/make"), CardText("/opt/tools/bin/pandoc")), listOf(sampleParagraph("/usr/bin/make"), sampleParagraph("/opt/tools/bin/pandoc")),
-            Worktrees(listOf(CardText("/Users/mila/garden-spring")), listOf(sampleParagraph("/Users/mila/garden-spring")), isTicked), are,
+            CardText("/Users/mila/garden", CardAt.Piece), sampleParagraph("/Users/mila/garden"),
+            listOf(CardText("/usr/bin/make", CardAt.Piece), CardText("/opt/tools/bin/pandoc", CardAt.Piece)), listOf(sampleParagraph("/usr/bin/make"), sampleParagraph("/opt/tools/bin/pandoc")),
+            Worktrees(listOf(CardText("/Users/mila/garden-spring", CardAt.Piece)), listOf(sampleParagraph("/Users/mila/garden-spring")), isTicked), are,
         ),
     )
 }
@@ -183,7 +184,7 @@ private fun lasting(id: String, line: String, check: Boolean) =
     offer(id, "", check = check).copy(signs = Signs(forGood(line, mailTo), null))
 
 internal val site = page(
-    fonso("Juniper"), "home-pc", what(title = "Open a page on tides.example?", prompt = "Juniper wants to read the tide table for the handout.", target = Target("site", CardText("tides.example/harbour/october"), null)),
+    fonso("Juniper"), "home-pc", what(title = "Open a page on tides.example?", prompt = "Juniper wants to read the tide table for the handout.", target = Target("site", CardText("tides.example/harbour/october", CardAt.Piece), null)),
     listOf(offer("once", "Open it once"), lasting("always", "Juniper may read pages on tides.example.", check = false), offer("no", "Not now", allows = false)),
 )
 
@@ -191,7 +192,7 @@ internal val mailForGood = page(
     fonso("Juniper"), "home-pc",
     what(
         title = "Send this email?", prompt = "Juniper wants to send it from your account mila@example.com.",
-        facts = listOf(Fact(CardText("Subject"), CardText("Times for the handout")), Fact(CardText("To"), CardText("anna@harbour-print.example"))),
+        facts = listOf(Fact(CardText("Subject", CardAt.Piece), CardText("Times for the handout", CardAt.Piece)), Fact(CardText("To", CardAt.Piece), CardText("anna@harbour-print.example", CardAt.Piece))),
     ),
     listOf(
         offer("once", "Send it once"), lasting("anna", "Juniper may send email with Gmail to anna@harbour-print.example.", check = true),
@@ -201,11 +202,11 @@ internal val mailForGood = page(
 
 private val notion = Subject(SubjectKind.Package, Named("@cortexkit/plugin-notion", "Notion", "guard", false), null)
 
-private fun thing(name: String) = Thing("agent_${name.lowercase()}", CardText(name), CardText(name), detail = null, within = null, staysOut = false, more = null)
+private fun thing(name: String) = Thing("agent_${name.lowercase()}", CardText(name, CardAt.Piece), CardText(name, CardAt.Piece), detail = null, within = null, staysOut = false, more = null)
 
 internal fun picking(ticks: TicksAllow?, chosen: List<String> = listOf("agent_juniper", "agent_wren"), isReady: Boolean = ticks is TicksAllow.These): Page {
     val fonsos = listOf("Juniper", "Wren", "Ember")
-    val section = Section("fonsos", CardText("Which Fonsos may use it?"), "Fonso", 1, 3, fonsos.map(::thing), signsGrants = true)
+    val section = Section("fonsos", CardText("Which Fonsos may use it?", CardAt.Piece), "Fonso", 1, 3, fonsos.map(::thing), signsGrants = true)
     val rows = section.options.map { Ticked(if (it.id in chosen) Mark.On else Mark.Off, canChange = true, noLongerFollows = false) }
     return page(
         fonso("Juniper"), "studio", what(title = "Install Notion?", prompt = "A plugin by CortexKit. It connects a Fonso to your Notion pages."),
@@ -312,10 +313,10 @@ internal val flow: Page
         val request = InstallRequest("r1", InstallWants.Secret("tide-table", "1"), key("tides.example", "/v2"), listOf("GET", "HEAD"), Lasts.WhileInstalled, STEADY)
         val choice = Choice("allow", null, null, Reach.EachPart, false, null)
         val says = SaysItself(
-            CardText("Tide report"), Labeled(CardText("What it does"), CardText("Reads the tides each morning and sends you a mail with the best hours for the walk.")),
+            CardText("Tide report", CardAt.Piece), Labeled(CardText("What it does", CardAt.Piece), CardText("Reads the tides each morning and sends you a mail with the best hours for the walk.", CardAt.Piece)),
             changes = null, warnings = emptyList(), comparison = null, capabilities = emptyList(), preview = null,
-            source = Source("typescript", CardText("const tides = await read(\"tides.example\")\n\nif (tides.low < 0.4) {\n\tawait mail(\"mila@example.com\", best(tides))\n}")),
-            dryRun = DryRun(CardText("One mail would go out."), listOf(CardText("Send 1 email to mila@example.com")), listOf(CardText("The table for Sunday was empty."))), facts = emptyList(),
+            source = Source("typescript", CardText("const tides = await read(\"tides.example\")\n\nif (tides.low < 0.4) {\n\tawait mail(\"mila@example.com\", best(tides))\n}", CardAt.Piece)),
+            dryRun = DryRun(CardText("One mail would go out.", CardAt.Piece), listOf(CardText("Send 1 email to mila@example.com", CardAt.Piece)), listOf(CardText("The table for Sunday was empty.", CardAt.Piece))), facts = emptyList(),
         )
         return page(null, "studio", what(Kind.Install), signedNo, signed = signed(
             Facts.Install(Install(automation, RunsOn.ThisComputer, listOf(InstallPermission("p1", permission(byFlow))), listOf(request), VAULT)), lengths = listOf(choice), length = "allow", yes = Yes(choice, emptyList(), false),
@@ -341,7 +342,7 @@ private fun row(at: Long, module: String, title: String, from: String, to: Strin
 }
 
 private fun byTool(name: String) = Author(fonso(name), byCommand = false, wrote = null)
-private fun byCommand(who: Who, wrote: String?) = Author(who, byCommand = true, wrote?.let(::CardText))
+private fun byCommand(who: Who, wrote: String?) = Author(who, byCommand = true, wrote?.let(::words))
 
 internal val cedar = ChangedBy(listOf(byTool("Cedar")), others = false)
 internal val cedarAndMaple = ChangedBy(listOf(byTool("Cedar"), byCommand(fonso("Maple"), "Tidy up the settings")), others = true)

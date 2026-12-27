@@ -386,13 +386,48 @@ pub(crate) fn text_in_approval_check(out: &mut String, from: &phone_approval::Ch
 }
 
 pub(crate) fn make_in_approval_card_text(random: &mut Random) -> phone_approval::CardText {
-    phone_approval::CardText(random.text())
+    phone_approval::CardText {
+        text: random.text(),
+        at: make_in_approval_at(random),
+    }
 }
 
 pub(crate) fn text_in_approval_card_text(out: &mut String, from: &phone_approval::CardText) {
-    out.push_str("CardText(text=");
-    out.push_str((&from.0));
+    let phone_approval::CardText {
+        text: its_text,
+        at: its_at,
+    } = from;
+    out.push_str("CardText(");
+    out.push_str("text=");
+    out.push_str(its_text);
+    out.push_str(", at=");
+    text_in_approval_at(out, its_at);
     out.push(')');
+}
+
+pub(crate) fn make_in_approval_at(random: &mut Random) -> phone_approval::At {
+    match random.variant("phone_approval::At", 3) {
+        0 => phone_approval::At::Card(random.text()),
+        1 => phone_approval::At::Piece,
+        _ => phone_approval::At::AsWritten,
+    }
+}
+
+pub(crate) fn text_in_approval_at(out: &mut String, from: &phone_approval::At) {
+    match from {
+        phone_approval::At::Card(its_path) => {
+            out.push_str("Card(");
+            out.push_str("path=");
+            out.push_str(its_path);
+            out.push(')');
+        }
+        phone_approval::At::Piece => {
+            out.push_str("Piece");
+        }
+        phone_approval::At::AsWritten => {
+            out.push_str("AsWritten");
+        }
+    }
 }
 
 pub(crate) fn make_in_approval_who(random: &mut Random) -> phone_approval::Who {
@@ -7190,6 +7225,7 @@ pub(crate) fn make_in_approvalwords_glance_words(
     random: &mut Random,
 ) -> approval_words::GlanceWords {
     approval_words::GlanceWords {
+        card: None,
         above: make_in_sentences_sentence(random),
         line: make_in_approvalwords_headline(random),
         place: make_in_sentences_sentence(random),
@@ -7202,13 +7238,24 @@ pub(crate) fn text_in_approvalwords_glance_words(
     from: &approval_words::GlanceWords,
 ) {
     let approval_words::GlanceWords {
+        card: its_card,
         above: its_above,
         line: its_line,
         place: its_place,
         asked_on: its_asked_on,
     } = from;
     out.push_str("GlanceWords(");
-    out.push_str("above=");
+    out.push_str("card=");
+    {
+        let crossing = crate::shown::approval_card(its_card);
+        match (&crossing) {
+            Some(it) => {
+                text_approval_card(out, it);
+            }
+            _ => out.push_str("null"),
+        }
+    }
+    out.push_str(", above=");
     text_in_sentences_sentence(out, its_above);
     out.push_str(", line=");
     text_in_approvalwords_headline(out, its_line);
@@ -7221,6 +7268,91 @@ pub(crate) fn text_in_approvalwords_glance_words(
         }
         _ => out.push_str("null"),
     }
+    out.push(')');
+}
+
+pub(crate) fn make_approval_card(random: &mut Random) -> crate::ApprovalCard {
+    crate::ApprovalCard {
+        language: "a fixed text",
+        lines: random.some(|random| make_approval_card_line(random)),
+    }
+}
+
+pub(crate) fn text_approval_card(out: &mut String, from: &crate::ApprovalCard) {
+    let crate::ApprovalCard {
+        language: its_language,
+        lines: its_lines,
+    } = from;
+    out.push_str("ApprovalCard(");
+    out.push_str("language=");
+    out.push_str(its_language);
+    out.push_str(", lines=");
+    crate::examples::list(out, its_lines.iter(), |out, it| {
+        text_approval_card_line(out, it);
+    });
+    out.push(')');
+}
+
+pub(crate) fn make_approval_card_line(random: &mut Random) -> crate::ApprovalCardLine {
+    crate::ApprovalCardLine {
+        path: random.text(),
+        wording: make_card_wording(random),
+    }
+}
+
+pub(crate) fn text_approval_card_line(out: &mut String, from: &crate::ApprovalCardLine) {
+    let crate::ApprovalCardLine {
+        path: its_path,
+        wording: its_wording,
+    } = from;
+    out.push_str("ApprovalCardLine(");
+    out.push_str("path=");
+    out.push_str(its_path);
+    out.push_str(", wording=");
+    text_card_wording(out, its_wording);
+    out.push(')');
+}
+
+pub(crate) fn make_card_wording(random: &mut Random) -> crate::CardWording {
+    match random.variant("crate::CardWording", 2) {
+        0 => crate::CardWording::Ours {
+            paragraphs: random.some(|random| make_in_causes_paragraph(random)),
+        },
+        _ => crate::CardWording::AsWritten,
+    }
+}
+
+pub(crate) fn text_card_wording(out: &mut String, from: &crate::CardWording) {
+    match from {
+        crate::CardWording::Ours {
+            paragraphs: its_paragraphs,
+        } => {
+            out.push_str("Ours(");
+            out.push_str("paragraphs=");
+            crate::examples::list(out, its_paragraphs.iter(), |out, it| {
+                text_in_causes_paragraph(out, it);
+            });
+            out.push(')');
+        }
+        crate::CardWording::AsWritten => {
+            out.push_str("AsWritten");
+        }
+    }
+}
+
+pub(crate) fn make_in_causes_paragraph(random: &mut Random) -> phone_causes::filed::Paragraph {
+    phone_causes::filed::Paragraph {
+        lines: random.some(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_causes_paragraph(out: &mut String, from: &phone_causes::filed::Paragraph) {
+    let phone_causes::filed::Paragraph { lines: its_lines } = from;
+    out.push_str("Paragraph(");
+    out.push_str("lines=");
+    crate::examples::list(out, its_lines.iter(), |out, it| {
+        text_in_sentences_sentence(out, it);
+    });
     out.push(')');
 }
 
@@ -20934,6 +21066,7 @@ pub(crate) fn text_in_approval_left_out(out: &mut String, from: &phone_approval:
 
 pub(crate) fn make_in_approvalwords_shown(random: &mut Random) -> approval_words::Shown {
     approval_words::Shown {
+        card: None,
         head: make_in_approvalwords_head(random),
         state: random.maybe(|random| make_in_approvalwords_heading(random)),
         settled: random.maybe(|random| make_in_approvalwords_settled_words(random)),
@@ -20963,6 +21096,7 @@ pub(crate) fn make_in_approvalwords_shown(random: &mut Random) -> approval_words
 
 pub(crate) fn text_in_approvalwords_shown(out: &mut String, from: &approval_words::Shown) {
     let approval_words::Shown {
+        card: its_card,
         head: its_head,
         state: its_state,
         settled: its_settled,
@@ -20989,7 +21123,17 @@ pub(crate) fn text_in_approvalwords_shown(out: &mut String, from: &approval_word
         open_permissions: its_open_permissions,
     } = from;
     out.push_str("Shown(");
-    out.push_str("head=");
+    out.push_str("card=");
+    {
+        let crossing = crate::shown::approval_card(its_card);
+        match (&crossing) {
+            Some(it) => {
+                text_approval_card(out, it);
+            }
+            _ => out.push_str("null"),
+        }
+    }
+    out.push_str(", head=");
     text_in_approvalwords_head(out, its_head);
     out.push_str(", state=");
     match its_state {
@@ -27454,6 +27598,7 @@ pub(crate) fn text_in_chat_change(out: &mut String, from: &phone_chat::Change) {
 pub(crate) fn make_in_chat_row(random: &mut Random) -> phone_chat::Row {
     phone_chat::Row {
         key: random.text(),
+        language: "a fixed text",
         at: random.maybe(|random| random.number()),
         above: make_in_chat_above(random),
         under: random.maybe(|random| random.text()),
@@ -27465,6 +27610,7 @@ pub(crate) fn make_in_chat_row(random: &mut Random) -> phone_chat::Row {
 pub(crate) fn text_in_chat_row(out: &mut String, from: &phone_chat::Row) {
     let phone_chat::Row {
         key: its_key,
+        language: its_language,
         at: its_at,
         above: its_above,
         under: its_under,
@@ -27474,6 +27620,8 @@ pub(crate) fn text_in_chat_row(out: &mut String, from: &phone_chat::Row) {
     out.push_str("Row(");
     out.push_str("key=");
     out.push_str(its_key);
+    out.push_str(", language=");
+    out.push_str(its_language);
     out.push_str(", at=");
     match its_at {
         Some(it) => {
@@ -27537,7 +27685,7 @@ pub(crate) fn make_in_chat_says(random: &mut Random) -> phone_chat::Says {
         },
         7 => phone_chat::Says::Note(make_in_chat_note(random)),
         8 => phone_chat::Says::Arrivals {
-            delivery: random.maybe(|random| ("a fixed text", random.text())),
+            delivery: random.maybe(|random| (random.text(), random.text())),
             rows: random.some(|random| make_in_chat_letter(random)),
         },
         9 => phone_chat::Says::Notice((make_in_chat_notice(random)).into()),
@@ -30604,7 +30752,7 @@ pub(crate) fn make_in_chat_who(random: &mut Random) -> phone_chat::Who {
     match random.variant("phone_chat::Who", 3) {
         0 => phone_chat::Who::Fonso(random.text(), random.maybe(|random| random.text())),
         1 => phone_chat::Who::Worker(random.text()),
-        _ => phone_chat::Who::Other("a fixed text", random.maybe(|random| random.text())),
+        _ => phone_chat::Who::Other(random.text(), random.maybe(|random| random.text())),
     }
 }
 
@@ -30653,7 +30801,7 @@ pub(crate) fn make_in_chat_arrival_opens(random: &mut Random) -> phone_chat::Arr
             message: random.text(),
         },
         1 => phone_chat::ArrivalOpens::Sent {
-            to: random.text(),
+            to: random.maybe(|random| random.text()),
             message: random.maybe(|random| random.text()),
         },
         2 => phone_chat::ArrivalOpens::Room {
@@ -30696,7 +30844,12 @@ pub(crate) fn text_in_chat_arrival_opens(out: &mut String, from: &phone_chat::Ar
         } => {
             out.push_str("Sent(");
             out.push_str("to=");
-            out.push_str(its_to);
+            match its_to {
+                Some(it) => {
+                    out.push_str(it);
+                }
+                _ => out.push_str("null"),
+            }
             out.push_str(", message=");
             match its_message {
                 Some(it) => {
@@ -30795,7 +30948,7 @@ pub(crate) fn text_in_chat_peer_thread(out: &mut String, from: &phone_chat::Peer
 
 pub(crate) fn make_in_chat_notice(random: &mut Random) -> phone_chat::Notice {
     phone_chat::Notice {
-        delivery: random.maybe(|random| ("a fixed text", random.text())),
+        delivery: random.maybe(|random| (random.text(), random.text())),
         letter: make_in_chat_letter(random),
         form: make_in_display_form(random),
         card: random.maybe(|random| (make_in_display_row_card(random)).into()),
@@ -33720,7 +33873,7 @@ pub(crate) fn make_in_chat_conversation(random: &mut Random) -> phone_chat::Conv
     phone_chat::Conversation {
         title: random.text(),
         heading: random.text(),
-        missing: random.maybe(|random| "a fixed text"),
+        missing: random.maybe(|random| random.text()),
         lines: random.some(|random| make_in_chat_spoken_line(random)),
         passed_on_title: random.maybe(|random| random.text()),
         passed_on: random.some(|random| make_in_chat_passed_on(random)),
@@ -34665,22 +34818,6 @@ pub(crate) fn text_in_permissions_permission_text(
         removal_note: its_removal_note,
     } = from;
     out.push_str("PermissionText(..)");
-}
-
-pub(crate) fn make_in_causes_paragraph(random: &mut Random) -> phone_causes::filed::Paragraph {
-    phone_causes::filed::Paragraph {
-        lines: random.some(|random| make_in_sentences_sentence(random)),
-    }
-}
-
-pub(crate) fn text_in_causes_paragraph(out: &mut String, from: &phone_causes::filed::Paragraph) {
-    let phone_causes::filed::Paragraph { lines: its_lines } = from;
-    out.push_str("Paragraph(");
-    out.push_str("lines=");
-    crate::examples::list(out, its_lines.iter(), |out, it| {
-        text_in_sentences_sentence(out, it);
-    });
-    out.push(')');
 }
 
 pub(crate) fn make_in_permissions_effect(random: &mut Random) -> phone_permissions::Effect {

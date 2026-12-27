@@ -300,12 +300,13 @@ impl Chatting {
     /// No chat is open yet. `kept` are those in the storage.
     pub fn new(
         zone: Zone,
+        language: sentences::Language,
         kept: Vec<KeptChat>,
         levels: Vec<(String, String)>,
         technical: Option<Technical>,
     ) -> Self {
         Self {
-            chats: Chats::new(zone),
+            chats: Chats::new(zone, language),
             refusal_names: None,
             open: None,
             behind: behind::Behind::default(),
@@ -951,6 +952,10 @@ impl Chatting {
         self.chats.time_changed(now_of(now));
     }
 
+    pub fn use_language(&mut self, language: sentences::Language, now: Time) {
+        self.tell(Event::Language(language), now);
+    }
+
     // The page
 
     pub fn has_news(&self) -> bool {
@@ -1046,7 +1051,13 @@ mod tests {
     #[test]
     fn a_profile_changes_inherited_levels_but_not_explicit_picks() {
         let now = Time::unanchored(0, 0, 0);
-        let mut chats = Chatting::new(Zone::Local, Vec::new(), Vec::new(), None);
+        let mut chats = Chatting::new(
+            Zone::Local,
+            sentences::Language::English,
+            Vec::new(),
+            Vec::new(),
+            None,
+        );
         let open = |chats: &mut Chatting, fonso: &str, number| {
             chats.opens(
                 OpenChat {

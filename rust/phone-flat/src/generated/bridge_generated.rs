@@ -422,6 +422,95 @@ impl<'a> flatbuffers::Verifiable for AskVariant {
 
 impl flatbuffers::SimpleToVerifyInSlice for AskVariant {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_IN_APPROVAL_AT_VARIANT: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_IN_APPROVAL_AT_VARIANT: u8 = 2;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_IN_APPROVAL_AT_VARIANT: [InApprovalAtVariant; 3] = [
+  InApprovalAtVariant::Card,
+  InApprovalAtVariant::Piece,
+  InApprovalAtVariant::AsWritten,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct InApprovalAtVariant(pub u8);
+#[allow(non_upper_case_globals)]
+impl InApprovalAtVariant {
+  pub const Card: Self = Self(0);
+  pub const Piece: Self = Self(1);
+  pub const AsWritten: Self = Self(2);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 2;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::Card,
+    Self::Piece,
+    Self::AsWritten,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::Card => Some("Card"),
+      Self::Piece => Some("Piece"),
+      Self::AsWritten => Some("AsWritten"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for InApprovalAtVariant {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for InApprovalAtVariant {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for InApprovalAtVariant {
+    type Output = InApprovalAtVariant;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for InApprovalAtVariant {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for InApprovalAtVariant {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for InApprovalAtVariant {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_IN_APPROVAL_WHO_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MAX_IN_APPROVAL_WHO_VARIANT: u8 = 4;
@@ -9472,6 +9561,91 @@ impl<'a> flatbuffers::Verifiable for InApprovalGlanceAskerVariant {
 }
 
 impl flatbuffers::SimpleToVerifyInSlice for InApprovalGlanceAskerVariant {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_CARD_WORDING_VARIANT: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_CARD_WORDING_VARIANT: u8 = 1;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_CARD_WORDING_VARIANT: [CardWordingVariant; 2] = [
+  CardWordingVariant::Ours,
+  CardWordingVariant::AsWritten,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct CardWordingVariant(pub u8);
+#[allow(non_upper_case_globals)]
+impl CardWordingVariant {
+  pub const Ours: Self = Self(0);
+  pub const AsWritten: Self = Self(1);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 1;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::Ours,
+    Self::AsWritten,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::Ours => Some("Ours"),
+      Self::AsWritten => Some("AsWritten"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for CardWordingVariant {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for CardWordingVariant {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for CardWordingVariant {
+    type Output = CardWordingVariant;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for CardWordingVariant {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for CardWordingVariant {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for CardWordingVariant {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_IN_APPROVALWORDS_HEADLINE_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
@@ -98695,11 +98869,11 @@ impl<'a> InApprovalCheck<'a> {
 
 
   #[inline]
-  pub fn question(&self) -> &'a str {
+  pub fn question(&self) -> InApprovalCardText<'a> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalCheck::VT_QUESTION, None).unwrap()}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalCheck::VT_QUESTION, None).unwrap()}
   }
   #[inline]
   pub fn who(&self) -> InApprovalWho<'a> {
@@ -98716,11 +98890,11 @@ impl<'a> InApprovalCheck<'a> {
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalPlace>>(InApprovalCheck::VT_PLACE, None).unwrap()}
   }
   #[inline]
-  pub fn option(&self) -> &'a str {
+  pub fn option(&self) -> InApprovalCardText<'a> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalCheck::VT_OPTION, None).unwrap()}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalCheck::VT_OPTION, None).unwrap()}
   }
   #[inline]
   pub fn about(&self) -> InApprovalCheckAbout<'a> {
@@ -98738,20 +98912,20 @@ impl flatbuffers::Verifiable for InApprovalCheck<'_> {
   ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
     use self::flatbuffers::Verifiable;
     v.visit_table(pos)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("question", Self::VT_QUESTION, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("question", Self::VT_QUESTION, true)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalWho>>("who", Self::VT_WHO, true)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalPlace>>("place", Self::VT_PLACE, true)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("option", Self::VT_OPTION, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("option", Self::VT_OPTION, true)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCheckAbout>>("about", Self::VT_ABOUT, true)?
      .finish();
     Ok(())
   }
 }
 pub struct InApprovalCheckArgs<'a> {
-    pub question: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub question: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
     pub who: Option<flatbuffers::WIPOffset<InApprovalWho<'a>>>,
     pub place: Option<flatbuffers::WIPOffset<InApprovalPlace<'a>>>,
-    pub option: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub option: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
     pub about: Option<flatbuffers::WIPOffset<InApprovalCheckAbout<'a>>>,
 }
 impl<'a> Default for InApprovalCheckArgs<'a> {
@@ -98773,8 +98947,8 @@ pub struct InApprovalCheckBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
 }
 impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalCheckBuilder<'a, 'b, A> {
   #[inline]
-  pub fn add_question(&mut self, question: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalCheck::VT_QUESTION, question);
+  pub fn add_question(&mut self, question: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalCheck::VT_QUESTION, question);
   }
   #[inline]
   pub fn add_who(&mut self, who: flatbuffers::WIPOffset<InApprovalWho<'b >>) {
@@ -98785,8 +98959,8 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalCheckBuilder<'a, 'b, 
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalPlace>>(InApprovalCheck::VT_PLACE, place);
   }
   #[inline]
-  pub fn add_option(&mut self, option: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalCheck::VT_OPTION, option);
+  pub fn add_option(&mut self, option: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalCheck::VT_OPTION, option);
   }
   #[inline]
   pub fn add_about(&mut self, about: flatbuffers::WIPOffset<InApprovalCheckAbout<'b >>) {
@@ -98820,6 +98994,236 @@ impl core::fmt::Debug for InApprovalCheck<'_> {
       ds.field("place", &self.place());
       ds.field("option", &self.option());
       ds.field("about", &self.about());
+      ds.finish()
+  }
+}
+pub enum InApprovalCardTextOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InApprovalCardText<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InApprovalCardText<'a> {
+  type Inner = InApprovalCardText<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InApprovalCardText<'a> {
+  pub const VT_TEXT: flatbuffers::VOffsetT = 4;
+  pub const VT_AT: flatbuffers::VOffsetT = 6;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InApprovalCardText { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InApprovalCardTextArgs<'args>
+  ) -> flatbuffers::WIPOffset<InApprovalCardText<'bldr>> {
+    let mut builder = InApprovalCardTextBuilder::new(_fbb);
+    if let Some(x) = args.at { builder.add_at(x); }
+    if let Some(x) = args.text { builder.add_text(x); }
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn text(&self) -> &'a str {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalCardText::VT_TEXT, None).unwrap()}
+  }
+  #[inline]
+  pub fn at(&self) -> InApprovalAt<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalAt>>(InApprovalCardText::VT_AT, None).unwrap()}
+  }
+}
+
+impl flatbuffers::Verifiable for InApprovalCardText<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("text", Self::VT_TEXT, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalAt>>("at", Self::VT_AT, true)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InApprovalCardTextArgs<'a> {
+    pub text: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub at: Option<flatbuffers::WIPOffset<InApprovalAt<'a>>>,
+}
+impl<'a> Default for InApprovalCardTextArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InApprovalCardTextArgs {
+      text: None, // required field
+      at: None, // required field
+    }
+  }
+}
+
+pub struct InApprovalCardTextBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalCardTextBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_text(&mut self, text: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalCardText::VT_TEXT, text);
+  }
+  #[inline]
+  pub fn add_at(&mut self, at: flatbuffers::WIPOffset<InApprovalAt<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalAt>>(InApprovalCardText::VT_AT, at);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InApprovalCardTextBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InApprovalCardTextBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InApprovalCardText<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, InApprovalCardText::VT_TEXT,"text");
+    self.fbb_.required(o, InApprovalCardText::VT_AT,"at");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InApprovalCardText<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InApprovalCardText");
+      ds.field("text", &self.text());
+      ds.field("at", &self.at());
+      ds.finish()
+  }
+}
+pub enum InApprovalAtOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InApprovalAt<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InApprovalAt<'a> {
+  type Inner = InApprovalAt<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InApprovalAt<'a> {
+  pub const VT_VARIANT: flatbuffers::VOffsetT = 4;
+  pub const VT_PATH: flatbuffers::VOffsetT = 6;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InApprovalAt { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InApprovalAtArgs<'args>
+  ) -> flatbuffers::WIPOffset<InApprovalAt<'bldr>> {
+    let mut builder = InApprovalAtBuilder::new(_fbb);
+    if let Some(x) = args.path { builder.add_path(x); }
+    builder.add_variant(args.variant);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn variant(&self) -> InApprovalAtVariant {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InApprovalAtVariant>(InApprovalAt::VT_VARIANT, Some(InApprovalAtVariant::Card)).unwrap()}
+  }
+  #[inline]
+  pub fn path(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalAt::VT_PATH, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InApprovalAt<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<InApprovalAtVariant>("variant", Self::VT_VARIANT, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("path", Self::VT_PATH, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InApprovalAtArgs<'a> {
+    pub variant: InApprovalAtVariant,
+    pub path: Option<flatbuffers::WIPOffset<&'a str>>,
+}
+impl<'a> Default for InApprovalAtArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InApprovalAtArgs {
+      variant: InApprovalAtVariant::Card,
+      path: None,
+    }
+  }
+}
+
+pub struct InApprovalAtBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalAtBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_variant(&mut self, variant: InApprovalAtVariant) {
+    self.fbb_.push_slot::<InApprovalAtVariant>(InApprovalAt::VT_VARIANT, variant, InApprovalAtVariant::Card);
+  }
+  #[inline]
+  pub fn add_path(&mut self, path: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalAt::VT_PATH, path);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InApprovalAtBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InApprovalAtBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InApprovalAt<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InApprovalAt<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InApprovalAt");
+      ds.field("variant", &self.variant());
+      ds.field("path", &self.path());
       ds.finish()
   }
 }
@@ -98888,25 +99292,25 @@ impl<'a> InApprovalWho<'a> {
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalFonso>>(InApprovalWho::VT_OF, None)}
   }
   #[inline]
-  pub fn title(&self) -> Option<&'a str> {
+  pub fn title(&self) -> Option<InApprovalCardText<'a>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalWho::VT_TITLE, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalWho::VT_TITLE, None)}
   }
   #[inline]
-  pub fn project(&self) -> Option<&'a str> {
+  pub fn project(&self) -> Option<InApprovalCardText<'a>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalWho::VT_PROJECT, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalWho::VT_PROJECT, None)}
   }
   #[inline]
-  pub fn text(&self) -> Option<&'a str> {
+  pub fn text(&self) -> Option<InApprovalCardText<'a>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalWho::VT_TEXT, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalWho::VT_TEXT, None)}
   }
 }
 
@@ -98920,9 +99324,9 @@ impl flatbuffers::Verifiable for InApprovalWho<'_> {
      .visit_field::<InApprovalWhoVariant>("variant", Self::VT_VARIANT, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalFonso>>("fonso", Self::VT_FONSO, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalFonso>>("of", Self::VT_OF, false)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("title", Self::VT_TITLE, false)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("project", Self::VT_PROJECT, false)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("text", Self::VT_TEXT, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("title", Self::VT_TITLE, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("project", Self::VT_PROJECT, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("text", Self::VT_TEXT, false)?
      .finish();
     Ok(())
   }
@@ -98931,9 +99335,9 @@ pub struct InApprovalWhoArgs<'a> {
     pub variant: InApprovalWhoVariant,
     pub fonso: Option<flatbuffers::WIPOffset<InApprovalFonso<'a>>>,
     pub of: Option<flatbuffers::WIPOffset<InApprovalFonso<'a>>>,
-    pub title: Option<flatbuffers::WIPOffset<&'a str>>,
-    pub project: Option<flatbuffers::WIPOffset<&'a str>>,
-    pub text: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub title: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
+    pub project: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
+    pub text: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
 }
 impl<'a> Default for InApprovalWhoArgs<'a> {
   #[inline]
@@ -98967,16 +99371,16 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalWhoBuilder<'a, 'b, A>
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalFonso>>(InApprovalWho::VT_OF, of);
   }
   #[inline]
-  pub fn add_title(&mut self, title: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalWho::VT_TITLE, title);
+  pub fn add_title(&mut self, title: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalWho::VT_TITLE, title);
   }
   #[inline]
-  pub fn add_project(&mut self, project: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalWho::VT_PROJECT, project);
+  pub fn add_project(&mut self, project: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalWho::VT_PROJECT, project);
   }
   #[inline]
-  pub fn add_text(&mut self, text: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalWho::VT_TEXT, text);
+  pub fn add_text(&mut self, text: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalWho::VT_TEXT, text);
   }
   #[inline]
   pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InApprovalWhoBuilder<'a, 'b, A> {
@@ -99543,11 +99947,11 @@ impl<'a> InApprovalwordsCheckTitle<'a> {
     unsafe { self._tab.get::<InApprovalwordsCheckTitleVariant>(InApprovalwordsCheckTitle::VT_VARIANT, Some(InApprovalwordsCheckTitleVariant::Card)).unwrap()}
   }
   #[inline]
-  pub fn title(&self) -> Option<&'a str> {
+  pub fn title(&self) -> Option<InApprovalCardText<'a>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalwordsCheckTitle::VT_TITLE, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalwordsCheckTitle::VT_TITLE, None)}
   }
   #[inline]
   pub fn sentence(&self) -> Option<InSentencesSentence<'a>> {
@@ -99566,7 +99970,7 @@ impl flatbuffers::Verifiable for InApprovalwordsCheckTitle<'_> {
     use self::flatbuffers::Verifiable;
     v.visit_table(pos)?
      .visit_field::<InApprovalwordsCheckTitleVariant>("variant", Self::VT_VARIANT, false)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("title", Self::VT_TITLE, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("title", Self::VT_TITLE, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("sentence", Self::VT_SENTENCE, false)?
      .finish();
     Ok(())
@@ -99574,7 +99978,7 @@ impl flatbuffers::Verifiable for InApprovalwordsCheckTitle<'_> {
 }
 pub struct InApprovalwordsCheckTitleArgs<'a> {
     pub variant: InApprovalwordsCheckTitleVariant,
-    pub title: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub title: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
     pub sentence: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
 }
 impl<'a> Default for InApprovalwordsCheckTitleArgs<'a> {
@@ -99598,8 +100002,8 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalwordsCheckTitleBuilde
     self.fbb_.push_slot::<InApprovalwordsCheckTitleVariant>(InApprovalwordsCheckTitle::VT_VARIANT, variant, InApprovalwordsCheckTitleVariant::Card);
   }
   #[inline]
-  pub fn add_title(&mut self, title: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalwordsCheckTitle::VT_TITLE, title);
+  pub fn add_title(&mut self, title: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalwordsCheckTitle::VT_TITLE, title);
   }
   #[inline]
   pub fn add_sentence(&mut self, sentence: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
@@ -115881,11 +116285,11 @@ impl<'a> InApprovalGlanceLine<'a> {
     unsafe { self._tab.get::<InApprovalGlanceLineVariant>(InApprovalGlanceLine::VT_VARIANT, Some(InApprovalGlanceLineVariant::Question)).unwrap()}
   }
   #[inline]
-  pub fn question(&self) -> Option<&'a str> {
+  pub fn question(&self) -> Option<InApprovalCardText<'a>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalGlanceLine::VT_QUESTION, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalGlanceLine::VT_QUESTION, None)}
   }
   #[inline]
   pub fn kind(&self) -> InApprovalMediaKind {
@@ -115895,11 +116299,11 @@ impl<'a> InApprovalGlanceLine<'a> {
     unsafe { self._tab.get::<InApprovalMediaKind>(InApprovalGlanceLine::VT_KIND, Some(InApprovalMediaKind::Image)).unwrap()}
   }
   #[inline]
-  pub fn output(&self) -> Option<&'a str> {
+  pub fn output(&self) -> Option<InApprovalCardText<'a>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalGlanceLine::VT_OUTPUT, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalGlanceLine::VT_OUTPUT, None)}
   }
   #[inline]
   pub fn estimate_nanos(&self) -> u64 {
@@ -115967,9 +116371,9 @@ impl flatbuffers::Verifiable for InApprovalGlanceLine<'_> {
     use self::flatbuffers::Verifiable;
     v.visit_table(pos)?
      .visit_field::<InApprovalGlanceLineVariant>("variant", Self::VT_VARIANT, false)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("question", Self::VT_QUESTION, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("question", Self::VT_QUESTION, false)?
      .visit_field::<InApprovalMediaKind>("kind", Self::VT_KIND, false)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("output", Self::VT_OUTPUT, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("output", Self::VT_OUTPUT, false)?
      .visit_field::<u64>("estimate_nanos", Self::VT_ESTIMATE_NANOS, false)?
      .visit_field::<u64>("reservation_nanos", Self::VT_RESERVATION_NANOS, false)?
      .visit_field::<InSignedDecision>("decision", Self::VT_DECISION, false)?
@@ -115984,9 +116388,9 @@ impl flatbuffers::Verifiable for InApprovalGlanceLine<'_> {
 }
 pub struct InApprovalGlanceLineArgs<'a> {
     pub variant: InApprovalGlanceLineVariant,
-    pub question: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub question: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
     pub kind: InApprovalMediaKind,
-    pub output: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub output: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
     pub estimate_nanos: u64,
     pub reservation_nanos: Option<u64>,
     pub decision: InSignedDecision,
@@ -116026,16 +116430,16 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalGlanceLineBuilder<'a,
     self.fbb_.push_slot::<InApprovalGlanceLineVariant>(InApprovalGlanceLine::VT_VARIANT, variant, InApprovalGlanceLineVariant::Question);
   }
   #[inline]
-  pub fn add_question(&mut self, question: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalGlanceLine::VT_QUESTION, question);
+  pub fn add_question(&mut self, question: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalGlanceLine::VT_QUESTION, question);
   }
   #[inline]
   pub fn add_kind(&mut self, kind: InApprovalMediaKind) {
     self.fbb_.push_slot::<InApprovalMediaKind>(InApprovalGlanceLine::VT_KIND, kind, InApprovalMediaKind::Image);
   }
   #[inline]
-  pub fn add_output(&mut self, output: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalGlanceLine::VT_OUTPUT, output);
+  pub fn add_output(&mut self, output: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalGlanceLine::VT_OUTPUT, output);
   }
   #[inline]
   pub fn add_estimate_nanos(&mut self, estimate_nanos: u64) {
@@ -116545,10 +116949,11 @@ impl<'a> flatbuffers::Follow<'a> for InApprovalwordsGlanceWords<'a> {
 }
 
 impl<'a> InApprovalwordsGlanceWords<'a> {
-  pub const VT_ABOVE: flatbuffers::VOffsetT = 4;
-  pub const VT_LINE: flatbuffers::VOffsetT = 6;
-  pub const VT_PLACE: flatbuffers::VOffsetT = 8;
-  pub const VT_ASKED_ON: flatbuffers::VOffsetT = 10;
+  pub const VT_CARD: flatbuffers::VOffsetT = 4;
+  pub const VT_ABOVE: flatbuffers::VOffsetT = 6;
+  pub const VT_LINE: flatbuffers::VOffsetT = 8;
+  pub const VT_PLACE: flatbuffers::VOffsetT = 10;
+  pub const VT_ASKED_ON: flatbuffers::VOffsetT = 12;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -116564,10 +116969,18 @@ impl<'a> InApprovalwordsGlanceWords<'a> {
     if let Some(x) = args.place { builder.add_place(x); }
     if let Some(x) = args.line { builder.add_line(x); }
     if let Some(x) = args.above { builder.add_above(x); }
+    if let Some(x) = args.card { builder.add_card(x); }
     builder.finish()
   }
 
 
+  #[inline]
+  pub fn card(&self) -> Option<ApprovalCard<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<ApprovalCard>>(InApprovalwordsGlanceWords::VT_CARD, None)}
+  }
   #[inline]
   pub fn above(&self) -> InSentencesSentence<'a> {
     // Safety:
@@ -116605,6 +117018,7 @@ impl flatbuffers::Verifiable for InApprovalwordsGlanceWords<'_> {
   ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
     use self::flatbuffers::Verifiable;
     v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<ApprovalCard>>("card", Self::VT_CARD, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("above", Self::VT_ABOVE, true)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalwordsHeadline>>("line", Self::VT_LINE, true)?
      .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("place", Self::VT_PLACE, true)?
@@ -116614,6 +117028,7 @@ impl flatbuffers::Verifiable for InApprovalwordsGlanceWords<'_> {
   }
 }
 pub struct InApprovalwordsGlanceWordsArgs<'a> {
+    pub card: Option<flatbuffers::WIPOffset<ApprovalCard<'a>>>,
     pub above: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
     pub line: Option<flatbuffers::WIPOffset<InApprovalwordsHeadline<'a>>>,
     pub place: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
@@ -116623,6 +117038,7 @@ impl<'a> Default for InApprovalwordsGlanceWordsArgs<'a> {
   #[inline]
   fn default() -> Self {
     InApprovalwordsGlanceWordsArgs {
+      card: None,
       above: None, // required field
       line: None, // required field
       place: None, // required field
@@ -116636,6 +117052,10 @@ pub struct InApprovalwordsGlanceWordsBuilder<'a: 'b, 'b, A: flatbuffers::Allocat
   start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
 }
 impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalwordsGlanceWordsBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_card(&mut self, card: flatbuffers::WIPOffset<ApprovalCard<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<ApprovalCard>>(InApprovalwordsGlanceWords::VT_CARD, card);
+  }
   #[inline]
   pub fn add_above(&mut self, above: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InApprovalwordsGlanceWords::VT_ABOVE, above);
@@ -116673,10 +117093,453 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalwordsGlanceWordsBuild
 impl core::fmt::Debug for InApprovalwordsGlanceWords<'_> {
   fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
     let mut ds = f.debug_struct("InApprovalwordsGlanceWords");
+      ds.field("card", &self.card());
       ds.field("above", &self.above());
       ds.field("line", &self.line());
       ds.field("place", &self.place());
       ds.field("asked_on", &self.asked_on());
+      ds.finish()
+  }
+}
+pub enum ApprovalCardOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct ApprovalCard<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for ApprovalCard<'a> {
+  type Inner = ApprovalCard<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> ApprovalCard<'a> {
+  pub const VT_LANGUAGE: flatbuffers::VOffsetT = 4;
+  pub const VT_LINES: flatbuffers::VOffsetT = 6;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    ApprovalCard { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args ApprovalCardArgs<'args>
+  ) -> flatbuffers::WIPOffset<ApprovalCard<'bldr>> {
+    let mut builder = ApprovalCardBuilder::new(_fbb);
+    if let Some(x) = args.lines { builder.add_lines(x); }
+    if let Some(x) = args.language { builder.add_language(x); }
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn language(&self) -> &'a str {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(ApprovalCard::VT_LANGUAGE, None).unwrap()}
+  }
+  #[inline]
+  pub fn lines(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<ApprovalCardLine<'a>>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<ApprovalCardLine>>>>(ApprovalCard::VT_LINES, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for ApprovalCard<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("language", Self::VT_LANGUAGE, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<ApprovalCardLine>>>>("lines", Self::VT_LINES, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct ApprovalCardArgs<'a> {
+    pub language: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub lines: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<ApprovalCardLine<'a>>>>>,
+}
+impl<'a> Default for ApprovalCardArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    ApprovalCardArgs {
+      language: None, // required field
+      lines: None,
+    }
+  }
+}
+
+pub struct ApprovalCardBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> ApprovalCardBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_language(&mut self, language: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(ApprovalCard::VT_LANGUAGE, language);
+  }
+  #[inline]
+  pub fn add_lines(&mut self, lines: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<ApprovalCardLine<'b >>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(ApprovalCard::VT_LINES, lines);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> ApprovalCardBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    ApprovalCardBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<ApprovalCard<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, ApprovalCard::VT_LANGUAGE,"language");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for ApprovalCard<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("ApprovalCard");
+      ds.field("language", &self.language());
+      ds.field("lines", &self.lines());
+      ds.finish()
+  }
+}
+pub enum ApprovalCardLineOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct ApprovalCardLine<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for ApprovalCardLine<'a> {
+  type Inner = ApprovalCardLine<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> ApprovalCardLine<'a> {
+  pub const VT_PATH: flatbuffers::VOffsetT = 4;
+  pub const VT_WORDING: flatbuffers::VOffsetT = 6;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    ApprovalCardLine { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args ApprovalCardLineArgs<'args>
+  ) -> flatbuffers::WIPOffset<ApprovalCardLine<'bldr>> {
+    let mut builder = ApprovalCardLineBuilder::new(_fbb);
+    if let Some(x) = args.wording { builder.add_wording(x); }
+    if let Some(x) = args.path { builder.add_path(x); }
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn path(&self) -> &'a str {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(ApprovalCardLine::VT_PATH, None).unwrap()}
+  }
+  #[inline]
+  pub fn wording(&self) -> CardWording<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<CardWording>>(ApprovalCardLine::VT_WORDING, None).unwrap()}
+  }
+}
+
+impl flatbuffers::Verifiable for ApprovalCardLine<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("path", Self::VT_PATH, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<CardWording>>("wording", Self::VT_WORDING, true)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct ApprovalCardLineArgs<'a> {
+    pub path: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub wording: Option<flatbuffers::WIPOffset<CardWording<'a>>>,
+}
+impl<'a> Default for ApprovalCardLineArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    ApprovalCardLineArgs {
+      path: None, // required field
+      wording: None, // required field
+    }
+  }
+}
+
+pub struct ApprovalCardLineBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> ApprovalCardLineBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_path(&mut self, path: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(ApprovalCardLine::VT_PATH, path);
+  }
+  #[inline]
+  pub fn add_wording(&mut self, wording: flatbuffers::WIPOffset<CardWording<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<CardWording>>(ApprovalCardLine::VT_WORDING, wording);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> ApprovalCardLineBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    ApprovalCardLineBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<ApprovalCardLine<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, ApprovalCardLine::VT_PATH,"path");
+    self.fbb_.required(o, ApprovalCardLine::VT_WORDING,"wording");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for ApprovalCardLine<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("ApprovalCardLine");
+      ds.field("path", &self.path());
+      ds.field("wording", &self.wording());
+      ds.finish()
+  }
+}
+pub enum CardWordingOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct CardWording<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for CardWording<'a> {
+  type Inner = CardWording<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> CardWording<'a> {
+  pub const VT_VARIANT: flatbuffers::VOffsetT = 4;
+  pub const VT_PARAGRAPHS: flatbuffers::VOffsetT = 6;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    CardWording { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args CardWordingArgs<'args>
+  ) -> flatbuffers::WIPOffset<CardWording<'bldr>> {
+    let mut builder = CardWordingBuilder::new(_fbb);
+    if let Some(x) = args.paragraphs { builder.add_paragraphs(x); }
+    builder.add_variant(args.variant);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn variant(&self) -> CardWordingVariant {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<CardWordingVariant>(CardWording::VT_VARIANT, Some(CardWordingVariant::Ours)).unwrap()}
+  }
+  #[inline]
+  pub fn paragraphs(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InCausesParagraph<'a>>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InCausesParagraph>>>>(CardWording::VT_PARAGRAPHS, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for CardWording<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<CardWordingVariant>("variant", Self::VT_VARIANT, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InCausesParagraph>>>>("paragraphs", Self::VT_PARAGRAPHS, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct CardWordingArgs<'a> {
+    pub variant: CardWordingVariant,
+    pub paragraphs: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InCausesParagraph<'a>>>>>,
+}
+impl<'a> Default for CardWordingArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    CardWordingArgs {
+      variant: CardWordingVariant::Ours,
+      paragraphs: None,
+    }
+  }
+}
+
+pub struct CardWordingBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> CardWordingBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_variant(&mut self, variant: CardWordingVariant) {
+    self.fbb_.push_slot::<CardWordingVariant>(CardWording::VT_VARIANT, variant, CardWordingVariant::Ours);
+  }
+  #[inline]
+  pub fn add_paragraphs(&mut self, paragraphs: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InCausesParagraph<'b >>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(CardWording::VT_PARAGRAPHS, paragraphs);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> CardWordingBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    CardWordingBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<CardWording<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for CardWording<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("CardWording");
+      ds.field("variant", &self.variant());
+      ds.field("paragraphs", &self.paragraphs());
+      ds.finish()
+  }
+}
+pub enum InCausesParagraphOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InCausesParagraph<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InCausesParagraph<'a> {
+  type Inner = InCausesParagraph<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InCausesParagraph<'a> {
+  pub const VT_LINES: flatbuffers::VOffsetT = 4;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InCausesParagraph { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InCausesParagraphArgs<'args>
+  ) -> flatbuffers::WIPOffset<InCausesParagraph<'bldr>> {
+    let mut builder = InCausesParagraphBuilder::new(_fbb);
+    if let Some(x) = args.lines { builder.add_lines(x); }
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn lines(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSentencesSentence<'a>>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSentencesSentence>>>>(InCausesParagraph::VT_LINES, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InCausesParagraph<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InSentencesSentence>>>>("lines", Self::VT_LINES, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InCausesParagraphArgs<'a> {
+    pub lines: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSentencesSentence<'a>>>>>,
+}
+impl<'a> Default for InCausesParagraphArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InCausesParagraphArgs {
+      lines: None,
+    }
+  }
+}
+
+pub struct InCausesParagraphBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InCausesParagraphBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_lines(&mut self, lines: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InSentencesSentence<'b >>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InCausesParagraph::VT_LINES, lines);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InCausesParagraphBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InCausesParagraphBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InCausesParagraph<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InCausesParagraph<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InCausesParagraph");
+      ds.field("lines", &self.lines());
       ds.finish()
   }
 }
@@ -116725,11 +117588,11 @@ impl<'a> InApprovalwordsHeadline<'a> {
     unsafe { self._tab.get::<InApprovalwordsHeadlineVariant>(InApprovalwordsHeadline::VT_VARIANT, Some(InApprovalwordsHeadlineVariant::Card)).unwrap()}
   }
   #[inline]
-  pub fn title(&self) -> Option<&'a str> {
+  pub fn title(&self) -> Option<InApprovalCardText<'a>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalwordsHeadline::VT_TITLE, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalwordsHeadline::VT_TITLE, None)}
   }
   #[inline]
   pub fn sentence(&self) -> Option<InSentencesSentence<'a>> {
@@ -116748,7 +117611,7 @@ impl flatbuffers::Verifiable for InApprovalwordsHeadline<'_> {
     use self::flatbuffers::Verifiable;
     v.visit_table(pos)?
      .visit_field::<InApprovalwordsHeadlineVariant>("variant", Self::VT_VARIANT, false)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("title", Self::VT_TITLE, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("title", Self::VT_TITLE, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("sentence", Self::VT_SENTENCE, false)?
      .finish();
     Ok(())
@@ -116756,7 +117619,7 @@ impl flatbuffers::Verifiable for InApprovalwordsHeadline<'_> {
 }
 pub struct InApprovalwordsHeadlineArgs<'a> {
     pub variant: InApprovalwordsHeadlineVariant,
-    pub title: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub title: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
     pub sentence: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
 }
 impl<'a> Default for InApprovalwordsHeadlineArgs<'a> {
@@ -116780,8 +117643,8 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalwordsHeadlineBuilder<
     self.fbb_.push_slot::<InApprovalwordsHeadlineVariant>(InApprovalwordsHeadline::VT_VARIANT, variant, InApprovalwordsHeadlineVariant::Card);
   }
   #[inline]
-  pub fn add_title(&mut self, title: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalwordsHeadline::VT_TITLE, title);
+  pub fn add_title(&mut self, title: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalwordsHeadline::VT_TITLE, title);
   }
   #[inline]
   pub fn add_sentence(&mut self, sentence: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
@@ -141017,18 +141880,18 @@ impl<'a> InApprovalPage<'a> {
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalWho>>(InApprovalPage::VT_WHO, None)}
   }
   #[inline]
-  pub fn request_calls_itself(&self) -> Option<&'a str> {
+  pub fn request_calls_itself(&self) -> Option<InApprovalCardText<'a>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalPage::VT_REQUEST_CALLS_ITSELF, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalPage::VT_REQUEST_CALLS_ITSELF, None)}
   }
   #[inline]
-  pub fn filed_by(&self) -> Option<&'a str> {
+  pub fn filed_by(&self) -> Option<InApprovalCardText<'a>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalPage::VT_FILED_BY, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalPage::VT_FILED_BY, None)}
   }
   #[inline]
   pub fn what(&self) -> Option<InApprovalWhat<'a>> {
@@ -141136,8 +141999,8 @@ impl flatbuffers::Verifiable for InApprovalPage<'_> {
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalState>>("state", Self::VT_STATE, true)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalPlace>>("place", Self::VT_PLACE, true)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalWho>>("who", Self::VT_WHO, false)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("request_calls_itself", Self::VT_REQUEST_CALLS_ITSELF, false)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("filed_by", Self::VT_FILED_BY, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("request_calls_itself", Self::VT_REQUEST_CALLS_ITSELF, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("filed_by", Self::VT_FILED_BY, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalWhat>>("what", Self::VT_WHAT, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalEnd>>("end", Self::VT_END, true)?
      .visit_field::<i64>("continue_until", Self::VT_CONTINUE_UNTIL, false)?
@@ -141162,8 +142025,8 @@ pub struct InApprovalPageArgs<'a> {
     pub state: Option<flatbuffers::WIPOffset<InApprovalState<'a>>>,
     pub place: Option<flatbuffers::WIPOffset<InApprovalPlace<'a>>>,
     pub who: Option<flatbuffers::WIPOffset<InApprovalWho<'a>>>,
-    pub request_calls_itself: Option<flatbuffers::WIPOffset<&'a str>>,
-    pub filed_by: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub request_calls_itself: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
+    pub filed_by: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
     pub what: Option<flatbuffers::WIPOffset<InApprovalWhat<'a>>>,
     pub end: Option<flatbuffers::WIPOffset<InApprovalEnd<'a>>>,
     pub continue_until: Option<i64>,
@@ -141237,12 +142100,12 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalPageBuilder<'a, 'b, A
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalWho>>(InApprovalPage::VT_WHO, who);
   }
   #[inline]
-  pub fn add_request_calls_itself(&mut self, request_calls_itself: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalPage::VT_REQUEST_CALLS_ITSELF, request_calls_itself);
+  pub fn add_request_calls_itself(&mut self, request_calls_itself: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalPage::VT_REQUEST_CALLS_ITSELF, request_calls_itself);
   }
   #[inline]
-  pub fn add_filed_by(&mut self, filed_by: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalPage::VT_FILED_BY, filed_by);
+  pub fn add_filed_by(&mut self, filed_by: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalPage::VT_FILED_BY, filed_by);
   }
   #[inline]
   pub fn add_what(&mut self, what: flatbuffers::WIPOffset<InApprovalWhat<'b >>) {
@@ -141768,11 +142631,11 @@ impl<'a> InApprovalEnding<'a> {
     unsafe { self._tab.get::<InApprovalEndingVariant>(InApprovalEnding::VT_VARIANT, Some(InApprovalEndingVariant::Allowed)).unwrap()}
   }
   #[inline]
-  pub fn text(&self) -> Option<&'a str> {
+  pub fn text(&self) -> Option<InApprovalCardText<'a>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalEnding::VT_TEXT, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalEnding::VT_TEXT, None)}
   }
 }
 
@@ -141784,14 +142647,14 @@ impl flatbuffers::Verifiable for InApprovalEnding<'_> {
     use self::flatbuffers::Verifiable;
     v.visit_table(pos)?
      .visit_field::<InApprovalEndingVariant>("variant", Self::VT_VARIANT, false)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("text", Self::VT_TEXT, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("text", Self::VT_TEXT, false)?
      .finish();
     Ok(())
   }
 }
 pub struct InApprovalEndingArgs<'a> {
     pub variant: InApprovalEndingVariant,
-    pub text: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub text: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
 }
 impl<'a> Default for InApprovalEndingArgs<'a> {
   #[inline]
@@ -141813,8 +142676,8 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalEndingBuilder<'a, 'b,
     self.fbb_.push_slot::<InApprovalEndingVariant>(InApprovalEnding::VT_VARIANT, variant, InApprovalEndingVariant::Allowed);
   }
   #[inline]
-  pub fn add_text(&mut self, text: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalEnding::VT_TEXT, text);
+  pub fn add_text(&mut self, text: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalEnding::VT_TEXT, text);
   }
   #[inline]
   pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InApprovalEndingBuilder<'a, 'b, A> {
@@ -142178,18 +143041,18 @@ impl<'a> InApprovalWhat<'a> {
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalSpendingFor>>(InApprovalWhat::VT_SPENDING, None)}
   }
   #[inline]
-  pub fn title(&self) -> Option<&'a str> {
+  pub fn title(&self) -> Option<InApprovalCardText<'a>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalWhat::VT_TITLE, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalWhat::VT_TITLE, None)}
   }
   #[inline]
-  pub fn prompt(&self) -> Option<&'a str> {
+  pub fn prompt(&self) -> Option<InApprovalCardText<'a>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalWhat::VT_PROMPT, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalWhat::VT_PROMPT, None)}
   }
   #[inline]
   pub fn target(&self) -> Option<InApprovalTarget<'a>> {
@@ -142213,11 +143076,11 @@ impl<'a> InApprovalWhat<'a> {
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalTool>>(InApprovalWhat::VT_TOOL, None)}
   }
   #[inline]
-  pub fn note(&self) -> Option<&'a str> {
+  pub fn note(&self) -> Option<InApprovalCardText<'a>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalWhat::VT_NOTE, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalWhat::VT_NOTE, None)}
   }
   #[inline]
   pub fn facts(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalFact<'a>>>> {
@@ -142241,11 +143104,11 @@ impl<'a> InApprovalWhat<'a> {
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalLabeled>>(InApprovalWhat::VT_CHANGES, None)}
   }
   #[inline]
-  pub fn warnings(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>> {
+  pub fn warnings(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalCardText<'a>>>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>>(InApprovalWhat::VT_WARNINGS, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalCardText>>>>(InApprovalWhat::VT_WARNINGS, None)}
   }
   #[inline]
   pub fn comparison(&self) -> Option<InApprovalComparison<'a>> {
@@ -142308,16 +143171,16 @@ impl flatbuffers::Verifiable for InApprovalWhat<'_> {
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalKind>>("kind", Self::VT_KIND, true)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalMedia>>("media", Self::VT_MEDIA, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalSpendingFor>>("spending", Self::VT_SPENDING, false)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("title", Self::VT_TITLE, false)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("prompt", Self::VT_PROMPT, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("title", Self::VT_TITLE, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("prompt", Self::VT_PROMPT, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalTarget>>("target", Self::VT_TARGET, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCommand>>("command", Self::VT_COMMAND, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalTool>>("tool", Self::VT_TOOL, false)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("note", Self::VT_NOTE, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("note", Self::VT_NOTE, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InApprovalFact>>>>("facts", Self::VT_FACTS, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalLabeled>>("explanation", Self::VT_EXPLANATION, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalLabeled>>("changes", Self::VT_CHANGES, false)?
-     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<&'_ str>>>>("warnings", Self::VT_WARNINGS, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InApprovalCardText>>>>("warnings", Self::VT_WARNINGS, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalComparison>>("comparison", Self::VT_COMPARISON, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InApprovalFact>>>>("capabilities", Self::VT_CAPABILITIES, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalLabeled>>("preview", Self::VT_PREVIEW, false)?
@@ -142333,16 +143196,16 @@ pub struct InApprovalWhatArgs<'a> {
     pub kind: Option<flatbuffers::WIPOffset<InApprovalKind<'a>>>,
     pub media: Option<flatbuffers::WIPOffset<InApprovalMedia<'a>>>,
     pub spending: Option<flatbuffers::WIPOffset<InApprovalSpendingFor<'a>>>,
-    pub title: Option<flatbuffers::WIPOffset<&'a str>>,
-    pub prompt: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub title: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
+    pub prompt: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
     pub target: Option<flatbuffers::WIPOffset<InApprovalTarget<'a>>>,
     pub command: Option<flatbuffers::WIPOffset<InApprovalCommand<'a>>>,
     pub tool: Option<flatbuffers::WIPOffset<InApprovalTool<'a>>>,
-    pub note: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub note: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
     pub facts: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalFact<'a>>>>>,
     pub explanation: Option<flatbuffers::WIPOffset<InApprovalLabeled<'a>>>,
     pub changes: Option<flatbuffers::WIPOffset<InApprovalLabeled<'a>>>,
-    pub warnings: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub warnings: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalCardText<'a>>>>>,
     pub comparison: Option<flatbuffers::WIPOffset<InApprovalComparison<'a>>>,
     pub capabilities: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalFact<'a>>>>>,
     pub preview: Option<flatbuffers::WIPOffset<InApprovalLabeled<'a>>>,
@@ -142397,12 +143260,12 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalWhatBuilder<'a, 'b, A
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalSpendingFor>>(InApprovalWhat::VT_SPENDING, spending);
   }
   #[inline]
-  pub fn add_title(&mut self, title: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalWhat::VT_TITLE, title);
+  pub fn add_title(&mut self, title: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalWhat::VT_TITLE, title);
   }
   #[inline]
-  pub fn add_prompt(&mut self, prompt: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalWhat::VT_PROMPT, prompt);
+  pub fn add_prompt(&mut self, prompt: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalWhat::VT_PROMPT, prompt);
   }
   #[inline]
   pub fn add_target(&mut self, target: flatbuffers::WIPOffset<InApprovalTarget<'b >>) {
@@ -142417,8 +143280,8 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalWhatBuilder<'a, 'b, A
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalTool>>(InApprovalWhat::VT_TOOL, tool);
   }
   #[inline]
-  pub fn add_note(&mut self, note: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalWhat::VT_NOTE, note);
+  pub fn add_note(&mut self, note: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalWhat::VT_NOTE, note);
   }
   #[inline]
   pub fn add_facts(&mut self, facts: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InApprovalFact<'b >>>>) {
@@ -142433,7 +143296,7 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalWhatBuilder<'a, 'b, A
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalLabeled>>(InApprovalWhat::VT_CHANGES, changes);
   }
   #[inline]
-  pub fn add_warnings(&mut self, warnings: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<&'b  str>>>) {
+  pub fn add_warnings(&mut self, warnings: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InApprovalCardText<'b >>>>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalWhat::VT_WARNINGS, warnings);
   }
   #[inline]
@@ -142715,25 +143578,25 @@ impl<'a> InApprovalMedia<'a> {
     unsafe { self._tab.get::<InApprovalMediaKind>(InApprovalMedia::VT_KIND, Some(InApprovalMediaKind::Image)).unwrap()}
   }
   #[inline]
-  pub fn output(&self) -> &'a str {
+  pub fn output(&self) -> InApprovalCardText<'a> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalMedia::VT_OUTPUT, None).unwrap()}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalMedia::VT_OUTPUT, None).unwrap()}
   }
   #[inline]
-  pub fn provider(&self) -> &'a str {
+  pub fn provider(&self) -> InApprovalCardText<'a> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalMedia::VT_PROVIDER, None).unwrap()}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalMedia::VT_PROVIDER, None).unwrap()}
   }
   #[inline]
-  pub fn model(&self) -> &'a str {
+  pub fn model(&self) -> InApprovalCardText<'a> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalMedia::VT_MODEL, None).unwrap()}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalMedia::VT_MODEL, None).unwrap()}
   }
   #[inline]
   pub fn estimate_nanos(&self) -> u64 {
@@ -142791,9 +143654,9 @@ impl flatbuffers::Verifiable for InApprovalMedia<'_> {
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("workspace_id", Self::VT_WORKSPACE_ID, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("request_id", Self::VT_REQUEST_ID, false)?
      .visit_field::<InApprovalMediaKind>("kind", Self::VT_KIND, false)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("output", Self::VT_OUTPUT, true)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("provider", Self::VT_PROVIDER, true)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("model", Self::VT_MODEL, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("output", Self::VT_OUTPUT, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("provider", Self::VT_PROVIDER, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("model", Self::VT_MODEL, true)?
      .visit_field::<u64>("estimate_nanos", Self::VT_ESTIMATE_NANOS, false)?
      .visit_field::<u64>("maximum_nanos", Self::VT_MAXIMUM_NANOS, false)?
      .visit_field::<InApprovalMediaReason>("reason", Self::VT_REASON, false)?
@@ -142810,9 +143673,9 @@ pub struct InApprovalMediaArgs<'a> {
     pub workspace_id: Option<flatbuffers::WIPOffset<&'a str>>,
     pub request_id: Option<flatbuffers::WIPOffset<&'a str>>,
     pub kind: InApprovalMediaKind,
-    pub output: Option<flatbuffers::WIPOffset<&'a str>>,
-    pub provider: Option<flatbuffers::WIPOffset<&'a str>>,
-    pub model: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub output: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
+    pub provider: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
+    pub model: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
     pub estimate_nanos: u64,
     pub maximum_nanos: Option<u64>,
     pub reason: InApprovalMediaReason,
@@ -142868,16 +143731,16 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalMediaBuilder<'a, 'b, 
     self.fbb_.push_slot::<InApprovalMediaKind>(InApprovalMedia::VT_KIND, kind, InApprovalMediaKind::Image);
   }
   #[inline]
-  pub fn add_output(&mut self, output: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalMedia::VT_OUTPUT, output);
+  pub fn add_output(&mut self, output: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalMedia::VT_OUTPUT, output);
   }
   #[inline]
-  pub fn add_provider(&mut self, provider: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalMedia::VT_PROVIDER, provider);
+  pub fn add_provider(&mut self, provider: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalMedia::VT_PROVIDER, provider);
   }
   #[inline]
-  pub fn add_model(&mut self, model: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalMedia::VT_MODEL, model);
+  pub fn add_model(&mut self, model: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalMedia::VT_MODEL, model);
   }
   #[inline]
   pub fn add_estimate_nanos(&mut self, estimate_nanos: u64) {
@@ -143573,11 +144436,11 @@ impl<'a> InApprovalTarget<'a> {
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalTarget::VT_KIND, None).unwrap()}
   }
   #[inline]
-  pub fn label(&self) -> &'a str {
+  pub fn label(&self) -> InApprovalCardText<'a> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalTarget::VT_LABEL, None).unwrap()}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalTarget::VT_LABEL, None).unwrap()}
   }
   #[inline]
   pub fn id(&self) -> Option<&'a str> {
@@ -143596,7 +144459,7 @@ impl flatbuffers::Verifiable for InApprovalTarget<'_> {
     use self::flatbuffers::Verifiable;
     v.visit_table(pos)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("kind", Self::VT_KIND, true)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("label", Self::VT_LABEL, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("label", Self::VT_LABEL, true)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("id", Self::VT_ID, false)?
      .finish();
     Ok(())
@@ -143604,7 +144467,7 @@ impl flatbuffers::Verifiable for InApprovalTarget<'_> {
 }
 pub struct InApprovalTargetArgs<'a> {
     pub kind: Option<flatbuffers::WIPOffset<&'a str>>,
-    pub label: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub label: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
     pub id: Option<flatbuffers::WIPOffset<&'a str>>,
 }
 impl<'a> Default for InApprovalTargetArgs<'a> {
@@ -143628,8 +144491,8 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalTargetBuilder<'a, 'b,
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalTarget::VT_KIND, kind);
   }
   #[inline]
-  pub fn add_label(&mut self, label: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalTarget::VT_LABEL, label);
+  pub fn add_label(&mut self, label: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalTarget::VT_LABEL, label);
   }
   #[inline]
   pub fn add_id(&mut self, id: flatbuffers::WIPOffset<&'b  str>) {
@@ -143709,25 +144572,25 @@ impl<'a> InApprovalCommand<'a> {
 
 
   #[inline]
-  pub fn text(&self) -> &'a str {
+  pub fn text(&self) -> InApprovalCardText<'a> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalCommand::VT_TEXT, None).unwrap()}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalCommand::VT_TEXT, None).unwrap()}
   }
   #[inline]
-  pub fn folder(&self) -> &'a str {
+  pub fn folder(&self) -> InApprovalCardText<'a> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalCommand::VT_FOLDER, None).unwrap()}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalCommand::VT_FOLDER, None).unwrap()}
   }
   #[inline]
-  pub fn shell(&self) -> &'a str {
+  pub fn shell(&self) -> InApprovalCardText<'a> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalCommand::VT_SHELL, None).unwrap()}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalCommand::VT_SHELL, None).unwrap()}
   }
   #[inline]
   pub fn marked(&self) -> InApprovalCommandParts<'a> {
@@ -143751,18 +144614,18 @@ impl<'a> InApprovalCommand<'a> {
     unsafe { self._tab.get::<bool>(InApprovalCommand::VT_KEEPS_RUNNING, Some(false)).unwrap()}
   }
   #[inline]
-  pub fn reason(&self) -> &'a str {
+  pub fn reason(&self) -> InApprovalCardText<'a> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalCommand::VT_REASON, None).unwrap()}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalCommand::VT_REASON, None).unwrap()}
   }
   #[inline]
-  pub fn note(&self) -> Option<&'a str> {
+  pub fn note(&self) -> Option<InApprovalCardText<'a>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalCommand::VT_NOTE, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalCommand::VT_NOTE, None)}
   }
 }
 
@@ -143773,27 +144636,27 @@ impl flatbuffers::Verifiable for InApprovalCommand<'_> {
   ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
     use self::flatbuffers::Verifiable;
     v.visit_table(pos)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("text", Self::VT_TEXT, true)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("folder", Self::VT_FOLDER, true)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("shell", Self::VT_SHELL, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("text", Self::VT_TEXT, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("folder", Self::VT_FOLDER, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("shell", Self::VT_SHELL, true)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCommandParts>>("marked", Self::VT_MARKED, true)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("level", Self::VT_LEVEL, true)?
      .visit_field::<bool>("keeps_running", Self::VT_KEEPS_RUNNING, false)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("reason", Self::VT_REASON, true)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("note", Self::VT_NOTE, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("reason", Self::VT_REASON, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("note", Self::VT_NOTE, false)?
      .finish();
     Ok(())
   }
 }
 pub struct InApprovalCommandArgs<'a> {
-    pub text: Option<flatbuffers::WIPOffset<&'a str>>,
-    pub folder: Option<flatbuffers::WIPOffset<&'a str>>,
-    pub shell: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub text: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
+    pub folder: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
+    pub shell: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
     pub marked: Option<flatbuffers::WIPOffset<InApprovalCommandParts<'a>>>,
     pub level: Option<flatbuffers::WIPOffset<&'a str>>,
     pub keeps_running: bool,
-    pub reason: Option<flatbuffers::WIPOffset<&'a str>>,
-    pub note: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub reason: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
+    pub note: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
 }
 impl<'a> Default for InApprovalCommandArgs<'a> {
   #[inline]
@@ -143817,16 +144680,16 @@ pub struct InApprovalCommandBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> 
 }
 impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalCommandBuilder<'a, 'b, A> {
   #[inline]
-  pub fn add_text(&mut self, text: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalCommand::VT_TEXT, text);
+  pub fn add_text(&mut self, text: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalCommand::VT_TEXT, text);
   }
   #[inline]
-  pub fn add_folder(&mut self, folder: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalCommand::VT_FOLDER, folder);
+  pub fn add_folder(&mut self, folder: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalCommand::VT_FOLDER, folder);
   }
   #[inline]
-  pub fn add_shell(&mut self, shell: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalCommand::VT_SHELL, shell);
+  pub fn add_shell(&mut self, shell: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalCommand::VT_SHELL, shell);
   }
   #[inline]
   pub fn add_marked(&mut self, marked: flatbuffers::WIPOffset<InApprovalCommandParts<'b >>) {
@@ -143841,12 +144704,12 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalCommandBuilder<'a, 'b
     self.fbb_.push_slot::<bool>(InApprovalCommand::VT_KEEPS_RUNNING, keeps_running, false);
   }
   #[inline]
-  pub fn add_reason(&mut self, reason: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalCommand::VT_REASON, reason);
+  pub fn add_reason(&mut self, reason: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalCommand::VT_REASON, reason);
   }
   #[inline]
-  pub fn add_note(&mut self, note: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalCommand::VT_NOTE, note);
+  pub fn add_note(&mut self, note: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalCommand::VT_NOTE, note);
   }
   #[inline]
   pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InApprovalCommandBuilder<'a, 'b, A> {
@@ -144265,25 +145128,25 @@ impl<'a> InApprovalTool<'a> {
 
 
   #[inline]
-  pub fn command(&self) -> Option<&'a str> {
+  pub fn command(&self) -> Option<InApprovalCardText<'a>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalTool::VT_COMMAND, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalTool::VT_COMMAND, None)}
   }
   #[inline]
-  pub fn paths(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>> {
+  pub fn paths(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalCardText<'a>>>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>>(InApprovalTool::VT_PATHS, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalCardText>>>>(InApprovalTool::VT_PATHS, None)}
   }
   #[inline]
-  pub fn covers(&self) -> Option<&'a str> {
+  pub fn covers(&self) -> Option<InApprovalCardText<'a>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalTool::VT_COVERS, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalTool::VT_COVERS, None)}
   }
 }
 
@@ -144294,17 +145157,17 @@ impl flatbuffers::Verifiable for InApprovalTool<'_> {
   ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
     use self::flatbuffers::Verifiable;
     v.visit_table(pos)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("command", Self::VT_COMMAND, false)?
-     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<&'_ str>>>>("paths", Self::VT_PATHS, false)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("covers", Self::VT_COVERS, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("command", Self::VT_COMMAND, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InApprovalCardText>>>>("paths", Self::VT_PATHS, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("covers", Self::VT_COVERS, false)?
      .finish();
     Ok(())
   }
 }
 pub struct InApprovalToolArgs<'a> {
-    pub command: Option<flatbuffers::WIPOffset<&'a str>>,
-    pub paths: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>>,
-    pub covers: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub command: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
+    pub paths: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalCardText<'a>>>>>,
+    pub covers: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
 }
 impl<'a> Default for InApprovalToolArgs<'a> {
   #[inline]
@@ -144323,16 +145186,16 @@ pub struct InApprovalToolBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
 }
 impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalToolBuilder<'a, 'b, A> {
   #[inline]
-  pub fn add_command(&mut self, command: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalTool::VT_COMMAND, command);
+  pub fn add_command(&mut self, command: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalTool::VT_COMMAND, command);
   }
   #[inline]
-  pub fn add_paths(&mut self, paths: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<&'b  str>>>) {
+  pub fn add_paths(&mut self, paths: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InApprovalCardText<'b >>>>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalTool::VT_PATHS, paths);
   }
   #[inline]
-  pub fn add_covers(&mut self, covers: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalTool::VT_COVERS, covers);
+  pub fn add_covers(&mut self, covers: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalTool::VT_COVERS, covers);
   }
   #[inline]
   pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InApprovalToolBuilder<'a, 'b, A> {
@@ -144394,18 +145257,18 @@ impl<'a> InApprovalFact<'a> {
 
 
   #[inline]
-  pub fn label(&self) -> &'a str {
+  pub fn label(&self) -> InApprovalCardText<'a> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalFact::VT_LABEL, None).unwrap()}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalFact::VT_LABEL, None).unwrap()}
   }
   #[inline]
-  pub fn value(&self) -> &'a str {
+  pub fn value(&self) -> InApprovalCardText<'a> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalFact::VT_VALUE, None).unwrap()}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalFact::VT_VALUE, None).unwrap()}
   }
 }
 
@@ -144416,15 +145279,15 @@ impl flatbuffers::Verifiable for InApprovalFact<'_> {
   ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
     use self::flatbuffers::Verifiable;
     v.visit_table(pos)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("label", Self::VT_LABEL, true)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("value", Self::VT_VALUE, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("label", Self::VT_LABEL, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("value", Self::VT_VALUE, true)?
      .finish();
     Ok(())
   }
 }
 pub struct InApprovalFactArgs<'a> {
-    pub label: Option<flatbuffers::WIPOffset<&'a str>>,
-    pub value: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub label: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
+    pub value: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
 }
 impl<'a> Default for InApprovalFactArgs<'a> {
   #[inline]
@@ -144442,12 +145305,12 @@ pub struct InApprovalFactBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
 }
 impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalFactBuilder<'a, 'b, A> {
   #[inline]
-  pub fn add_label(&mut self, label: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalFact::VT_LABEL, label);
+  pub fn add_label(&mut self, label: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalFact::VT_LABEL, label);
   }
   #[inline]
-  pub fn add_value(&mut self, value: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalFact::VT_VALUE, value);
+  pub fn add_value(&mut self, value: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalFact::VT_VALUE, value);
   }
   #[inline]
   pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InApprovalFactBuilder<'a, 'b, A> {
@@ -144510,18 +145373,18 @@ impl<'a> InApprovalLabeled<'a> {
 
 
   #[inline]
-  pub fn label(&self) -> &'a str {
+  pub fn label(&self) -> InApprovalCardText<'a> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalLabeled::VT_LABEL, None).unwrap()}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalLabeled::VT_LABEL, None).unwrap()}
   }
   #[inline]
-  pub fn text(&self) -> &'a str {
+  pub fn text(&self) -> InApprovalCardText<'a> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalLabeled::VT_TEXT, None).unwrap()}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalLabeled::VT_TEXT, None).unwrap()}
   }
 }
 
@@ -144532,15 +145395,15 @@ impl flatbuffers::Verifiable for InApprovalLabeled<'_> {
   ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
     use self::flatbuffers::Verifiable;
     v.visit_table(pos)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("label", Self::VT_LABEL, true)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("text", Self::VT_TEXT, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("label", Self::VT_LABEL, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("text", Self::VT_TEXT, true)?
      .finish();
     Ok(())
   }
 }
 pub struct InApprovalLabeledArgs<'a> {
-    pub label: Option<flatbuffers::WIPOffset<&'a str>>,
-    pub text: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub label: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
+    pub text: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
 }
 impl<'a> Default for InApprovalLabeledArgs<'a> {
   #[inline]
@@ -144558,12 +145421,12 @@ pub struct InApprovalLabeledBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> 
 }
 impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalLabeledBuilder<'a, 'b, A> {
   #[inline]
-  pub fn add_label(&mut self, label: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalLabeled::VT_LABEL, label);
+  pub fn add_label(&mut self, label: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalLabeled::VT_LABEL, label);
   }
   #[inline]
-  pub fn add_text(&mut self, text: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalLabeled::VT_TEXT, text);
+  pub fn add_text(&mut self, text: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalLabeled::VT_TEXT, text);
   }
   #[inline]
   pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InApprovalLabeledBuilder<'a, 'b, A> {
@@ -144628,18 +145491,18 @@ impl<'a> InApprovalComparison<'a> {
 
 
   #[inline]
-  pub fn against(&self) -> &'a str {
+  pub fn against(&self) -> InApprovalCardText<'a> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalComparison::VT_AGAINST, None).unwrap()}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalComparison::VT_AGAINST, None).unwrap()}
   }
   #[inline]
-  pub fn note(&self) -> Option<&'a str> {
+  pub fn note(&self) -> Option<InApprovalCardText<'a>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalComparison::VT_NOTE, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalComparison::VT_NOTE, None)}
   }
   #[inline]
   pub fn rows(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalDifference<'a>>>> {
@@ -144657,16 +145520,16 @@ impl flatbuffers::Verifiable for InApprovalComparison<'_> {
   ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
     use self::flatbuffers::Verifiable;
     v.visit_table(pos)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("against", Self::VT_AGAINST, true)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("note", Self::VT_NOTE, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("against", Self::VT_AGAINST, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("note", Self::VT_NOTE, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InApprovalDifference>>>>("rows", Self::VT_ROWS, false)?
      .finish();
     Ok(())
   }
 }
 pub struct InApprovalComparisonArgs<'a> {
-    pub against: Option<flatbuffers::WIPOffset<&'a str>>,
-    pub note: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub against: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
+    pub note: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
     pub rows: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalDifference<'a>>>>>,
 }
 impl<'a> Default for InApprovalComparisonArgs<'a> {
@@ -144686,12 +145549,12 @@ pub struct InApprovalComparisonBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + '
 }
 impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalComparisonBuilder<'a, 'b, A> {
   #[inline]
-  pub fn add_against(&mut self, against: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalComparison::VT_AGAINST, against);
+  pub fn add_against(&mut self, against: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalComparison::VT_AGAINST, against);
   }
   #[inline]
-  pub fn add_note(&mut self, note: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalComparison::VT_NOTE, note);
+  pub fn add_note(&mut self, note: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalComparison::VT_NOTE, note);
   }
   #[inline]
   pub fn add_rows(&mut self, rows: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InApprovalDifference<'b >>>>) {
@@ -144758,11 +145621,11 @@ impl<'a> InApprovalDifference<'a> {
 
 
   #[inline]
-  pub fn label(&self) -> &'a str {
+  pub fn label(&self) -> InApprovalCardText<'a> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalDifference::VT_LABEL, None).unwrap()}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalDifference::VT_LABEL, None).unwrap()}
   }
   #[inline]
   pub fn change(&self) -> InApprovalChange<'a> {
@@ -144780,14 +145643,14 @@ impl flatbuffers::Verifiable for InApprovalDifference<'_> {
   ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
     use self::flatbuffers::Verifiable;
     v.visit_table(pos)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("label", Self::VT_LABEL, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("label", Self::VT_LABEL, true)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalChange>>("change", Self::VT_CHANGE, true)?
      .finish();
     Ok(())
   }
 }
 pub struct InApprovalDifferenceArgs<'a> {
-    pub label: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub label: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
     pub change: Option<flatbuffers::WIPOffset<InApprovalChange<'a>>>,
 }
 impl<'a> Default for InApprovalDifferenceArgs<'a> {
@@ -144806,8 +145669,8 @@ pub struct InApprovalDifferenceBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + '
 }
 impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalDifferenceBuilder<'a, 'b, A> {
   #[inline]
-  pub fn add_label(&mut self, label: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalDifference::VT_LABEL, label);
+  pub fn add_label(&mut self, label: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalDifference::VT_LABEL, label);
   }
   #[inline]
   pub fn add_change(&mut self, change: flatbuffers::WIPOffset<InApprovalChange<'b >>) {
@@ -144887,32 +145750,32 @@ impl<'a> InApprovalChange<'a> {
     unsafe { self._tab.get::<InApprovalChangeVariant>(InApprovalChange::VT_VARIANT, Some(InApprovalChangeVariant::Changed)).unwrap()}
   }
   #[inline]
-  pub fn before(&self) -> Option<&'a str> {
+  pub fn before(&self) -> Option<InApprovalCardText<'a>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalChange::VT_BEFORE, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalChange::VT_BEFORE, None)}
   }
   #[inline]
-  pub fn after(&self) -> Option<&'a str> {
+  pub fn after(&self) -> Option<InApprovalCardText<'a>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalChange::VT_AFTER, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalChange::VT_AFTER, None)}
   }
   #[inline]
-  pub fn text(&self) -> Option<&'a str> {
+  pub fn text(&self) -> Option<InApprovalCardText<'a>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalChange::VT_TEXT, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalChange::VT_TEXT, None)}
   }
   #[inline]
-  pub fn list(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>> {
+  pub fn list(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalCardText<'a>>>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>>(InApprovalChange::VT_LIST, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalCardText>>>>(InApprovalChange::VT_LIST, None)}
   }
 }
 
@@ -144924,20 +145787,20 @@ impl flatbuffers::Verifiable for InApprovalChange<'_> {
     use self::flatbuffers::Verifiable;
     v.visit_table(pos)?
      .visit_field::<InApprovalChangeVariant>("variant", Self::VT_VARIANT, false)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("before", Self::VT_BEFORE, false)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("after", Self::VT_AFTER, false)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("text", Self::VT_TEXT, false)?
-     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<&'_ str>>>>("list", Self::VT_LIST, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("before", Self::VT_BEFORE, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("after", Self::VT_AFTER, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("text", Self::VT_TEXT, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InApprovalCardText>>>>("list", Self::VT_LIST, false)?
      .finish();
     Ok(())
   }
 }
 pub struct InApprovalChangeArgs<'a> {
     pub variant: InApprovalChangeVariant,
-    pub before: Option<flatbuffers::WIPOffset<&'a str>>,
-    pub after: Option<flatbuffers::WIPOffset<&'a str>>,
-    pub text: Option<flatbuffers::WIPOffset<&'a str>>,
-    pub list: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub before: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
+    pub after: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
+    pub text: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
+    pub list: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalCardText<'a>>>>>,
 }
 impl<'a> Default for InApprovalChangeArgs<'a> {
   #[inline]
@@ -144962,19 +145825,19 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalChangeBuilder<'a, 'b,
     self.fbb_.push_slot::<InApprovalChangeVariant>(InApprovalChange::VT_VARIANT, variant, InApprovalChangeVariant::Changed);
   }
   #[inline]
-  pub fn add_before(&mut self, before: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalChange::VT_BEFORE, before);
+  pub fn add_before(&mut self, before: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalChange::VT_BEFORE, before);
   }
   #[inline]
-  pub fn add_after(&mut self, after: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalChange::VT_AFTER, after);
+  pub fn add_after(&mut self, after: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalChange::VT_AFTER, after);
   }
   #[inline]
-  pub fn add_text(&mut self, text: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalChange::VT_TEXT, text);
+  pub fn add_text(&mut self, text: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalChange::VT_TEXT, text);
   }
   #[inline]
-  pub fn add_list(&mut self, list: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<&'b  str>>>) {
+  pub fn add_list(&mut self, list: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InApprovalCardText<'b >>>>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalChange::VT_LIST, list);
   }
   #[inline]
@@ -145046,11 +145909,11 @@ impl<'a> InApprovalSource<'a> {
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalSource::VT_LANGUAGE, None).unwrap()}
   }
   #[inline]
-  pub fn text(&self) -> &'a str {
+  pub fn text(&self) -> InApprovalCardText<'a> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalSource::VT_TEXT, None).unwrap()}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalSource::VT_TEXT, None).unwrap()}
   }
 }
 
@@ -145062,14 +145925,14 @@ impl flatbuffers::Verifiable for InApprovalSource<'_> {
     use self::flatbuffers::Verifiable;
     v.visit_table(pos)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("language", Self::VT_LANGUAGE, true)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("text", Self::VT_TEXT, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("text", Self::VT_TEXT, true)?
      .finish();
     Ok(())
   }
 }
 pub struct InApprovalSourceArgs<'a> {
     pub language: Option<flatbuffers::WIPOffset<&'a str>>,
-    pub text: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub text: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
 }
 impl<'a> Default for InApprovalSourceArgs<'a> {
   #[inline]
@@ -145091,8 +145954,8 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalSourceBuilder<'a, 'b,
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalSource::VT_LANGUAGE, language);
   }
   #[inline]
-  pub fn add_text(&mut self, text: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalSource::VT_TEXT, text);
+  pub fn add_text(&mut self, text: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalSource::VT_TEXT, text);
   }
   #[inline]
   pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InApprovalSourceBuilder<'a, 'b, A> {
@@ -145157,25 +146020,25 @@ impl<'a> InApprovalDryRun<'a> {
 
 
   #[inline]
-  pub fn summary(&self) -> &'a str {
+  pub fn summary(&self) -> InApprovalCardText<'a> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalDryRun::VT_SUMMARY, None).unwrap()}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalDryRun::VT_SUMMARY, None).unwrap()}
   }
   #[inline]
-  pub fn would(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>> {
+  pub fn would(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalCardText<'a>>>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>>(InApprovalDryRun::VT_WOULD, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalCardText>>>>(InApprovalDryRun::VT_WOULD, None)}
   }
   #[inline]
-  pub fn problems(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>> {
+  pub fn problems(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalCardText<'a>>>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>>(InApprovalDryRun::VT_PROBLEMS, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalCardText>>>>(InApprovalDryRun::VT_PROBLEMS, None)}
   }
 }
 
@@ -145186,17 +146049,17 @@ impl flatbuffers::Verifiable for InApprovalDryRun<'_> {
   ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
     use self::flatbuffers::Verifiable;
     v.visit_table(pos)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("summary", Self::VT_SUMMARY, true)?
-     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<&'_ str>>>>("would", Self::VT_WOULD, false)?
-     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<&'_ str>>>>("problems", Self::VT_PROBLEMS, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("summary", Self::VT_SUMMARY, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InApprovalCardText>>>>("would", Self::VT_WOULD, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InApprovalCardText>>>>("problems", Self::VT_PROBLEMS, false)?
      .finish();
     Ok(())
   }
 }
 pub struct InApprovalDryRunArgs<'a> {
-    pub summary: Option<flatbuffers::WIPOffset<&'a str>>,
-    pub would: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>>,
-    pub problems: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub summary: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
+    pub would: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalCardText<'a>>>>>,
+    pub problems: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalCardText<'a>>>>>,
 }
 impl<'a> Default for InApprovalDryRunArgs<'a> {
   #[inline]
@@ -145215,15 +146078,15 @@ pub struct InApprovalDryRunBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
 }
 impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalDryRunBuilder<'a, 'b, A> {
   #[inline]
-  pub fn add_summary(&mut self, summary: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalDryRun::VT_SUMMARY, summary);
+  pub fn add_summary(&mut self, summary: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalDryRun::VT_SUMMARY, summary);
   }
   #[inline]
-  pub fn add_would(&mut self, would: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<&'b  str>>>) {
+  pub fn add_would(&mut self, would: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InApprovalCardText<'b >>>>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalDryRun::VT_WOULD, would);
   }
   #[inline]
-  pub fn add_problems(&mut self, problems: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<&'b  str>>>) {
+  pub fn add_problems(&mut self, problems: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InApprovalCardText<'b >>>>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalDryRun::VT_PROBLEMS, problems);
   }
   #[inline]
@@ -145302,18 +146165,18 @@ impl<'a> InApprovalField<'a> {
     unsafe { self._tab.get::<u64>(InApprovalField::VT_VERSION, Some(0)).unwrap()}
   }
   #[inline]
-  pub fn label(&self) -> &'a str {
+  pub fn label(&self) -> InApprovalCardText<'a> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalField::VT_LABEL, None).unwrap()}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalField::VT_LABEL, None).unwrap()}
   }
   #[inline]
-  pub fn requester(&self) -> Option<&'a str> {
+  pub fn requester(&self) -> Option<InApprovalCardText<'a>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalField::VT_REQUESTER, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalField::VT_REQUESTER, None)}
   }
   #[inline]
   pub fn max_bytes(&self) -> u64 {
@@ -145346,8 +146209,8 @@ impl flatbuffers::Verifiable for InApprovalField<'_> {
     use self::flatbuffers::Verifiable;
     v.visit_table(pos)?
      .visit_field::<u64>("version", Self::VT_VERSION, false)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("label", Self::VT_LABEL, true)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("requester", Self::VT_REQUESTER, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("label", Self::VT_LABEL, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("requester", Self::VT_REQUESTER, false)?
      .visit_field::<u64>("max_bytes", Self::VT_MAX_BYTES, false)?
      .visit_field::<InApprovalFieldState>("state", Self::VT_STATE, false)?
      .visit_field::<bool>("cleared", Self::VT_CLEARED, false)?
@@ -145357,8 +146220,8 @@ impl flatbuffers::Verifiable for InApprovalField<'_> {
 }
 pub struct InApprovalFieldArgs<'a> {
     pub version: u64,
-    pub label: Option<flatbuffers::WIPOffset<&'a str>>,
-    pub requester: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub label: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
+    pub requester: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
     pub max_bytes: u64,
     pub state: InApprovalFieldState,
     pub cleared: bool,
@@ -145387,12 +146250,12 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalFieldBuilder<'a, 'b, 
     self.fbb_.push_slot::<u64>(InApprovalField::VT_VERSION, version, 0);
   }
   #[inline]
-  pub fn add_label(&mut self, label: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalField::VT_LABEL, label);
+  pub fn add_label(&mut self, label: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalField::VT_LABEL, label);
   }
   #[inline]
-  pub fn add_requester(&mut self, requester: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalField::VT_REQUESTER, requester);
+  pub fn add_requester(&mut self, requester: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalField::VT_REQUESTER, requester);
   }
   #[inline]
   pub fn add_max_bytes(&mut self, max_bytes: u64) {
@@ -145591,11 +146454,11 @@ impl<'a> InApprovalSilence<'a> {
     unsafe { self._tab.get::<InApprovalSilenceVariant>(InApprovalSilence::VT_VARIANT, Some(InApprovalSilenceVariant::Words)).unwrap()}
   }
   #[inline]
-  pub fn text(&self) -> Option<&'a str> {
+  pub fn text(&self) -> Option<InApprovalCardText<'a>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalSilence::VT_TEXT, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalSilence::VT_TEXT, None)}
   }
 }
 
@@ -145607,14 +146470,14 @@ impl flatbuffers::Verifiable for InApprovalSilence<'_> {
     use self::flatbuffers::Verifiable;
     v.visit_table(pos)?
      .visit_field::<InApprovalSilenceVariant>("variant", Self::VT_VARIANT, false)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("text", Self::VT_TEXT, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("text", Self::VT_TEXT, false)?
      .finish();
     Ok(())
   }
 }
 pub struct InApprovalSilenceArgs<'a> {
     pub variant: InApprovalSilenceVariant,
-    pub text: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub text: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
 }
 impl<'a> Default for InApprovalSilenceArgs<'a> {
   #[inline]
@@ -145636,8 +146499,8 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalSilenceBuilder<'a, 'b
     self.fbb_.push_slot::<InApprovalSilenceVariant>(InApprovalSilence::VT_VARIANT, variant, InApprovalSilenceVariant::Words);
   }
   #[inline]
-  pub fn add_text(&mut self, text: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalSilence::VT_TEXT, text);
+  pub fn add_text(&mut self, text: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalSilence::VT_TEXT, text);
   }
   #[inline]
   pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InApprovalSilenceBuilder<'a, 'b, A> {
@@ -145864,11 +146727,11 @@ impl<'a> InApprovalSection<'a> {
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalSection::VT_KEY, None).unwrap()}
   }
   #[inline]
-  pub fn label(&self) -> &'a str {
+  pub fn label(&self) -> InApprovalCardText<'a> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalSection::VT_LABEL, None).unwrap()}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalSection::VT_LABEL, None).unwrap()}
   }
   #[inline]
   pub fn item_noun(&self) -> Option<&'a str> {
@@ -145915,7 +146778,7 @@ impl flatbuffers::Verifiable for InApprovalSection<'_> {
     use self::flatbuffers::Verifiable;
     v.visit_table(pos)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("key", Self::VT_KEY, true)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("label", Self::VT_LABEL, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("label", Self::VT_LABEL, true)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("item_noun", Self::VT_ITEM_NOUN, false)?
      .visit_field::<u64>("min", Self::VT_MIN, false)?
      .visit_field::<u64>("max", Self::VT_MAX, false)?
@@ -145927,7 +146790,7 @@ impl flatbuffers::Verifiable for InApprovalSection<'_> {
 }
 pub struct InApprovalSectionArgs<'a> {
     pub key: Option<flatbuffers::WIPOffset<&'a str>>,
-    pub label: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub label: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
     pub item_noun: Option<flatbuffers::WIPOffset<&'a str>>,
     pub min: u64,
     pub max: u64,
@@ -145959,8 +146822,8 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalSectionBuilder<'a, 'b
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalSection::VT_KEY, key);
   }
   #[inline]
-  pub fn add_label(&mut self, label: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalSection::VT_LABEL, label);
+  pub fn add_label(&mut self, label: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalSection::VT_LABEL, label);
   }
   #[inline]
   pub fn add_item_noun(&mut self, item_noun: flatbuffers::WIPOffset<&'b  str>) {
@@ -146065,25 +146928,25 @@ impl<'a> InApprovalThing<'a> {
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalThing::VT_ID, None).unwrap()}
   }
   #[inline]
-  pub fn label(&self) -> &'a str {
+  pub fn label(&self) -> InApprovalCardText<'a> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalThing::VT_LABEL, None).unwrap()}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalThing::VT_LABEL, None).unwrap()}
   }
   #[inline]
-  pub fn title(&self) -> &'a str {
+  pub fn title(&self) -> InApprovalCardText<'a> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalThing::VT_TITLE, None).unwrap()}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalThing::VT_TITLE, None).unwrap()}
   }
   #[inline]
-  pub fn detail(&self) -> Option<&'a str> {
+  pub fn detail(&self) -> Option<InApprovalCardText<'a>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalThing::VT_DETAIL, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalThing::VT_DETAIL, None)}
   }
   #[inline]
   pub fn within(&self) -> Option<&'a str> {
@@ -146116,9 +146979,9 @@ impl flatbuffers::Verifiable for InApprovalThing<'_> {
     use self::flatbuffers::Verifiable;
     v.visit_table(pos)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("id", Self::VT_ID, true)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("label", Self::VT_LABEL, true)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("title", Self::VT_TITLE, true)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("detail", Self::VT_DETAIL, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("label", Self::VT_LABEL, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("title", Self::VT_TITLE, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("detail", Self::VT_DETAIL, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("within", Self::VT_WITHIN, false)?
      .visit_field::<bool>("stays_out", Self::VT_STAYS_OUT, false)?
      .visit_field::<u64>("more", Self::VT_MORE, false)?
@@ -146128,9 +146991,9 @@ impl flatbuffers::Verifiable for InApprovalThing<'_> {
 }
 pub struct InApprovalThingArgs<'a> {
     pub id: Option<flatbuffers::WIPOffset<&'a str>>,
-    pub label: Option<flatbuffers::WIPOffset<&'a str>>,
-    pub title: Option<flatbuffers::WIPOffset<&'a str>>,
-    pub detail: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub label: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
+    pub title: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
+    pub detail: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
     pub within: Option<flatbuffers::WIPOffset<&'a str>>,
     pub stays_out: bool,
     pub more: Option<u64>,
@@ -146160,16 +147023,16 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalThingBuilder<'a, 'b, 
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalThing::VT_ID, id);
   }
   #[inline]
-  pub fn add_label(&mut self, label: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalThing::VT_LABEL, label);
+  pub fn add_label(&mut self, label: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalThing::VT_LABEL, label);
   }
   #[inline]
-  pub fn add_title(&mut self, title: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalThing::VT_TITLE, title);
+  pub fn add_title(&mut self, title: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalThing::VT_TITLE, title);
   }
   #[inline]
-  pub fn add_detail(&mut self, detail: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalThing::VT_DETAIL, detail);
+  pub fn add_detail(&mut self, detail: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalThing::VT_DETAIL, detail);
   }
   #[inline]
   pub fn add_within(&mut self, within: flatbuffers::WIPOffset<&'b  str>) {
@@ -149147,11 +150010,11 @@ impl<'a> InApprovalToRead<'a> {
 
 
   #[inline]
-  pub fn label(&self) -> &'a str {
+  pub fn label(&self) -> InApprovalCardText<'a> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalToRead::VT_LABEL, None).unwrap()}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalToRead::VT_LABEL, None).unwrap()}
   }
   #[inline]
   pub fn is_it(&self) -> InApprovalTextIs<'a> {
@@ -149169,14 +150032,14 @@ impl flatbuffers::Verifiable for InApprovalToRead<'_> {
   ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
     use self::flatbuffers::Verifiable;
     v.visit_table(pos)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("label", Self::VT_LABEL, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("label", Self::VT_LABEL, true)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalTextIs>>("is_it", Self::VT_IS_IT, true)?
      .finish();
     Ok(())
   }
 }
 pub struct InApprovalToReadArgs<'a> {
-    pub label: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub label: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
     pub is_it: Option<flatbuffers::WIPOffset<InApprovalTextIs<'a>>>,
 }
 impl<'a> Default for InApprovalToReadArgs<'a> {
@@ -149195,8 +150058,8 @@ pub struct InApprovalToReadBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
 }
 impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalToReadBuilder<'a, 'b, A> {
   #[inline]
-  pub fn add_label(&mut self, label: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalToRead::VT_LABEL, label);
+  pub fn add_label(&mut self, label: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalToRead::VT_LABEL, label);
   }
   #[inline]
   pub fn add_is_it(&mut self, is_it: flatbuffers::WIPOffset<InApprovalTextIs<'b >>) {
@@ -149402,11 +150265,11 @@ impl<'a> InApprovalPrograms<'a> {
 
 
   #[inline]
-  pub fn project(&self) -> &'a str {
+  pub fn project(&self) -> InApprovalCardText<'a> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalPrograms::VT_PROJECT, None).unwrap()}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalPrograms::VT_PROJECT, None).unwrap()}
   }
   #[inline]
   pub fn marked_project(&self) -> InApprovalParagraph<'a> {
@@ -149416,11 +150279,11 @@ impl<'a> InApprovalPrograms<'a> {
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalParagraph>>(InApprovalPrograms::VT_MARKED_PROJECT, None).unwrap()}
   }
   #[inline]
-  pub fn programs(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>> {
+  pub fn programs(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalCardText<'a>>>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>>(InApprovalPrograms::VT_PROGRAMS, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalCardText>>>>(InApprovalPrograms::VT_PROGRAMS, None)}
   }
   #[inline]
   pub fn marked_programs(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalParagraph<'a>>>> {
@@ -149452,9 +150315,9 @@ impl flatbuffers::Verifiable for InApprovalPrograms<'_> {
   ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
     use self::flatbuffers::Verifiable;
     v.visit_table(pos)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("project", Self::VT_PROJECT, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("project", Self::VT_PROJECT, true)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalParagraph>>("marked_project", Self::VT_MARKED_PROJECT, true)?
-     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<&'_ str>>>>("programs", Self::VT_PROGRAMS, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InApprovalCardText>>>>("programs", Self::VT_PROGRAMS, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InApprovalParagraph>>>>("marked_programs", Self::VT_MARKED_PROGRAMS, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalWorktrees>>("worktrees", Self::VT_WORKTREES, false)?
      .visit_field::<InApprovalProgramsAre>("are", Self::VT_ARE, false)?
@@ -149463,9 +150326,9 @@ impl flatbuffers::Verifiable for InApprovalPrograms<'_> {
   }
 }
 pub struct InApprovalProgramsArgs<'a> {
-    pub project: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub project: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
     pub marked_project: Option<flatbuffers::WIPOffset<InApprovalParagraph<'a>>>,
-    pub programs: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub programs: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalCardText<'a>>>>>,
     pub marked_programs: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalParagraph<'a>>>>>,
     pub worktrees: Option<flatbuffers::WIPOffset<InApprovalWorktrees<'a>>>,
     pub are: InApprovalProgramsAre,
@@ -149490,15 +150353,15 @@ pub struct InApprovalProgramsBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a>
 }
 impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalProgramsBuilder<'a, 'b, A> {
   #[inline]
-  pub fn add_project(&mut self, project: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalPrograms::VT_PROJECT, project);
+  pub fn add_project(&mut self, project: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalPrograms::VT_PROJECT, project);
   }
   #[inline]
   pub fn add_marked_project(&mut self, marked_project: flatbuffers::WIPOffset<InApprovalParagraph<'b >>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalParagraph>>(InApprovalPrograms::VT_MARKED_PROJECT, marked_project);
   }
   #[inline]
-  pub fn add_programs(&mut self, programs: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<&'b  str>>>) {
+  pub fn add_programs(&mut self, programs: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InApprovalCardText<'b >>>>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalPrograms::VT_PROGRAMS, programs);
   }
   #[inline]
@@ -149580,11 +150443,11 @@ impl<'a> InApprovalWorktrees<'a> {
 
 
   #[inline]
-  pub fn folders(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>> {
+  pub fn folders(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalCardText<'a>>>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>>(InApprovalWorktrees::VT_FOLDERS, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalCardText>>>>(InApprovalWorktrees::VT_FOLDERS, None)}
   }
   #[inline]
   pub fn marked_folders(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalParagraph<'a>>>> {
@@ -149609,7 +150472,7 @@ impl flatbuffers::Verifiable for InApprovalWorktrees<'_> {
   ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
     use self::flatbuffers::Verifiable;
     v.visit_table(pos)?
-     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<&'_ str>>>>("folders", Self::VT_FOLDERS, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InApprovalCardText>>>>("folders", Self::VT_FOLDERS, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InApprovalParagraph>>>>("marked_folders", Self::VT_MARKED_FOLDERS, false)?
      .visit_field::<bool>("is_ticked", Self::VT_IS_TICKED, false)?
      .finish();
@@ -149617,7 +150480,7 @@ impl flatbuffers::Verifiable for InApprovalWorktrees<'_> {
   }
 }
 pub struct InApprovalWorktreesArgs<'a> {
-    pub folders: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub folders: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalCardText<'a>>>>>,
     pub marked_folders: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalParagraph<'a>>>>>,
     pub is_ticked: bool,
 }
@@ -149638,7 +150501,7 @@ pub struct InApprovalWorktreesBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a
 }
 impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalWorktreesBuilder<'a, 'b, A> {
   #[inline]
-  pub fn add_folders(&mut self, folders: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<&'b  str>>>) {
+  pub fn add_folders(&mut self, folders: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InApprovalCardText<'b >>>>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalWorktrees::VT_FOLDERS, folders);
   }
   #[inline]
@@ -149738,18 +150601,18 @@ impl<'a> InApprovalOffer<'a> {
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalOffer::VT_ID, None).unwrap()}
   }
   #[inline]
-  pub fn label(&self) -> &'a str {
+  pub fn label(&self) -> InApprovalCardText<'a> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalOffer::VT_LABEL, None).unwrap()}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalOffer::VT_LABEL, None).unwrap()}
   }
   #[inline]
-  pub fn detail(&self) -> Option<&'a str> {
+  pub fn detail(&self) -> Option<InApprovalCardText<'a>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalOffer::VT_DETAIL, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalOffer::VT_DETAIL, None)}
   }
   #[inline]
   pub fn allows(&self) -> bool {
@@ -149831,8 +150694,8 @@ impl flatbuffers::Verifiable for InApprovalOffer<'_> {
     use self::flatbuffers::Verifiable;
     v.visit_table(pos)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("id", Self::VT_ID, true)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("label", Self::VT_LABEL, true)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("detail", Self::VT_DETAIL, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("label", Self::VT_LABEL, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("detail", Self::VT_DETAIL, false)?
      .visit_field::<bool>("allows", Self::VT_ALLOWS, false)?
      .visit_field::<bool>("is_dangerous", Self::VT_IS_DANGEROUS, false)?
      .visit_field::<bool>("takes_two_taps", Self::VT_TAKES_TWO_TAPS, false)?
@@ -149849,8 +150712,8 @@ impl flatbuffers::Verifiable for InApprovalOffer<'_> {
 }
 pub struct InApprovalOfferArgs<'a> {
     pub id: Option<flatbuffers::WIPOffset<&'a str>>,
-    pub label: Option<flatbuffers::WIPOffset<&'a str>>,
-    pub detail: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub label: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
+    pub detail: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
     pub allows: bool,
     pub is_dangerous: bool,
     pub takes_two_taps: bool,
@@ -149893,12 +150756,12 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalOfferBuilder<'a, 'b, 
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalOffer::VT_ID, id);
   }
   #[inline]
-  pub fn add_label(&mut self, label: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalOffer::VT_LABEL, label);
+  pub fn add_label(&mut self, label: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalOffer::VT_LABEL, label);
   }
   #[inline]
-  pub fn add_detail(&mut self, detail: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalOffer::VT_DETAIL, detail);
+  pub fn add_detail(&mut self, detail: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalOffer::VT_DETAIL, detail);
   }
   #[inline]
   pub fn add_allows(&mut self, allows: bool) {
@@ -156639,11 +157502,11 @@ impl<'a> InApprovalSaysItself<'a> {
 
 
   #[inline]
-  pub fn title(&self) -> Option<&'a str> {
+  pub fn title(&self) -> Option<InApprovalCardText<'a>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalSaysItself::VT_TITLE, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalSaysItself::VT_TITLE, None)}
   }
   #[inline]
   pub fn explanation(&self) -> Option<InApprovalLabeled<'a>> {
@@ -156660,11 +157523,11 @@ impl<'a> InApprovalSaysItself<'a> {
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalLabeled>>(InApprovalSaysItself::VT_CHANGES, None)}
   }
   #[inline]
-  pub fn warnings(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>> {
+  pub fn warnings(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalCardText<'a>>>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>>(InApprovalSaysItself::VT_WARNINGS, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalCardText>>>>(InApprovalSaysItself::VT_WARNINGS, None)}
   }
   #[inline]
   pub fn comparison(&self) -> Option<InApprovalComparison<'a>> {
@@ -156717,10 +157580,10 @@ impl flatbuffers::Verifiable for InApprovalSaysItself<'_> {
   ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
     use self::flatbuffers::Verifiable;
     v.visit_table(pos)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("title", Self::VT_TITLE, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("title", Self::VT_TITLE, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalLabeled>>("explanation", Self::VT_EXPLANATION, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalLabeled>>("changes", Self::VT_CHANGES, false)?
-     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<&'_ str>>>>("warnings", Self::VT_WARNINGS, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InApprovalCardText>>>>("warnings", Self::VT_WARNINGS, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalComparison>>("comparison", Self::VT_COMPARISON, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InApprovalFact>>>>("capabilities", Self::VT_CAPABILITIES, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalLabeled>>("preview", Self::VT_PREVIEW, false)?
@@ -156732,10 +157595,10 @@ impl flatbuffers::Verifiable for InApprovalSaysItself<'_> {
   }
 }
 pub struct InApprovalSaysItselfArgs<'a> {
-    pub title: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub title: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
     pub explanation: Option<flatbuffers::WIPOffset<InApprovalLabeled<'a>>>,
     pub changes: Option<flatbuffers::WIPOffset<InApprovalLabeled<'a>>>,
-    pub warnings: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub warnings: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalCardText<'a>>>>>,
     pub comparison: Option<flatbuffers::WIPOffset<InApprovalComparison<'a>>>,
     pub capabilities: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalFact<'a>>>>>,
     pub preview: Option<flatbuffers::WIPOffset<InApprovalLabeled<'a>>>,
@@ -156767,8 +157630,8 @@ pub struct InApprovalSaysItselfBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + '
 }
 impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalSaysItselfBuilder<'a, 'b, A> {
   #[inline]
-  pub fn add_title(&mut self, title: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalSaysItself::VT_TITLE, title);
+  pub fn add_title(&mut self, title: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalSaysItself::VT_TITLE, title);
   }
   #[inline]
   pub fn add_explanation(&mut self, explanation: flatbuffers::WIPOffset<InApprovalLabeled<'b >>) {
@@ -156779,7 +157642,7 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalSaysItselfBuilder<'a,
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalLabeled>>(InApprovalSaysItself::VT_CHANGES, changes);
   }
   #[inline]
-  pub fn add_warnings(&mut self, warnings: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<&'b  str>>>) {
+  pub fn add_warnings(&mut self, warnings: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InApprovalCardText<'b >>>>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalSaysItself::VT_WARNINGS, warnings);
   }
   #[inline]
@@ -157299,11 +158162,11 @@ impl<'a> InApprovalAuthor<'a> {
     unsafe { self._tab.get::<bool>(InApprovalAuthor::VT_BY_COMMAND, Some(false)).unwrap()}
   }
   #[inline]
-  pub fn wrote(&self) -> Option<&'a str> {
+  pub fn wrote(&self) -> Option<InApprovalCardText<'a>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalAuthor::VT_WROTE, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InApprovalAuthor::VT_WROTE, None)}
   }
 }
 
@@ -157316,7 +158179,7 @@ impl flatbuffers::Verifiable for InApprovalAuthor<'_> {
     v.visit_table(pos)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalWho>>("who", Self::VT_WHO, true)?
      .visit_field::<bool>("by_command", Self::VT_BY_COMMAND, false)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("wrote", Self::VT_WROTE, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("wrote", Self::VT_WROTE, false)?
      .finish();
     Ok(())
   }
@@ -157324,7 +158187,7 @@ impl flatbuffers::Verifiable for InApprovalAuthor<'_> {
 pub struct InApprovalAuthorArgs<'a> {
     pub who: Option<flatbuffers::WIPOffset<InApprovalWho<'a>>>,
     pub by_command: bool,
-    pub wrote: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub wrote: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
 }
 impl<'a> Default for InApprovalAuthorArgs<'a> {
   #[inline]
@@ -157351,8 +158214,8 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalAuthorBuilder<'a, 'b,
     self.fbb_.push_slot::<bool>(InApprovalAuthor::VT_BY_COMMAND, by_command, false);
   }
   #[inline]
-  pub fn add_wrote(&mut self, wrote: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalAuthor::VT_WROTE, wrote);
+  pub fn add_wrote(&mut self, wrote: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InApprovalAuthor::VT_WROTE, wrote);
   }
   #[inline]
   pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InApprovalAuthorBuilder<'a, 'b, A> {
@@ -158401,11 +159264,11 @@ impl<'a> InApprovalLine<'a> {
     unsafe { self._tab.get::<InApprovalLineVariant>(InApprovalLine::VT_VARIANT, Some(InApprovalLineVariant::Changed)).unwrap()}
   }
   #[inline]
-  pub fn names(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>> {
+  pub fn names(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalCardText<'a>>>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>>(InApprovalLine::VT_NAMES, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalCardText>>>>(InApprovalLine::VT_NAMES, None)}
   }
   #[inline]
   pub fn more(&self) -> u64 {
@@ -158445,7 +159308,7 @@ impl flatbuffers::Verifiable for InApprovalLine<'_> {
     use self::flatbuffers::Verifiable;
     v.visit_table(pos)?
      .visit_field::<InApprovalLineVariant>("variant", Self::VT_VARIANT, false)?
-     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<&'_ str>>>>("names", Self::VT_NAMES, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InApprovalCardText>>>>("names", Self::VT_NAMES, false)?
      .visit_field::<u64>("more", Self::VT_MORE, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("section", Self::VT_SECTION, false)?
      .visit_field::<InApprovalNoCheck>("why", Self::VT_WHY, false)?
@@ -158456,7 +159319,7 @@ impl flatbuffers::Verifiable for InApprovalLine<'_> {
 }
 pub struct InApprovalLineArgs<'a> {
     pub variant: InApprovalLineVariant,
-    pub names: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub names: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalCardText<'a>>>>>,
     pub more: u64,
     pub section: Option<flatbuffers::WIPOffset<&'a str>>,
     pub why: InApprovalNoCheck,
@@ -158486,7 +159349,7 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalLineBuilder<'a, 'b, A
     self.fbb_.push_slot::<InApprovalLineVariant>(InApprovalLine::VT_VARIANT, variant, InApprovalLineVariant::Changed);
   }
   #[inline]
-  pub fn add_names(&mut self, names: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<&'b  str>>>) {
+  pub fn add_names(&mut self, names: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InApprovalCardText<'b >>>>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalLine::VT_NAMES, names);
   }
   #[inline]
@@ -158943,30 +159806,31 @@ impl<'a> flatbuffers::Follow<'a> for InApprovalwordsShown<'a> {
 }
 
 impl<'a> InApprovalwordsShown<'a> {
-  pub const VT_HEAD: flatbuffers::VOffsetT = 4;
-  pub const VT_STATE: flatbuffers::VOffsetT = 6;
-  pub const VT_SETTLED: flatbuffers::VOffsetT = 8;
-  pub const VT_LINE: flatbuffers::VOffsetT = 10;
-  pub const VT_QUESTION: flatbuffers::VOffsetT = 12;
-  pub const VT_END: flatbuffers::VOffsetT = 14;
-  pub const VT_CONTINUE_UNTIL: flatbuffers::VOffsetT = 16;
-  pub const VT_SILENCE: flatbuffers::VOffsetT = 18;
-  pub const VT_DETAILS: flatbuffers::VOffsetT = 20;
-  pub const VT_MEDIA: flatbuffers::VOffsetT = 22;
-  pub const VT_SPENDS_FOR: flatbuffers::VOffsetT = 24;
-  pub const VT_LOOKALIKES: flatbuffers::VOffsetT = 26;
-  pub const VT_FIELD: flatbuffers::VOffsetT = 28;
-  pub const VT_SECTIONS: flatbuffers::VOffsetT = 30;
-  pub const VT_TICKS: flatbuffers::VOffsetT = 32;
-  pub const VT_TO_READ: flatbuffers::VOffsetT = 34;
-  pub const VT_PROGRAMS: flatbuffers::VOffsetT = 36;
-  pub const VT_OPTIONS: flatbuffers::VOffsetT = 38;
-  pub const VT_ONLY_DECLINE: flatbuffers::VOffsetT = 40;
-  pub const VT_DANGER: flatbuffers::VOffsetT = 42;
-  pub const VT_SIGNED: flatbuffers::VOffsetT = 44;
-  pub const VT_TRY_AGAIN: flatbuffers::VOffsetT = 46;
-  pub const VT_SEND_AGAIN: flatbuffers::VOffsetT = 48;
-  pub const VT_OPEN_PERMISSIONS: flatbuffers::VOffsetT = 50;
+  pub const VT_CARD: flatbuffers::VOffsetT = 4;
+  pub const VT_HEAD: flatbuffers::VOffsetT = 6;
+  pub const VT_STATE: flatbuffers::VOffsetT = 8;
+  pub const VT_SETTLED: flatbuffers::VOffsetT = 10;
+  pub const VT_LINE: flatbuffers::VOffsetT = 12;
+  pub const VT_QUESTION: flatbuffers::VOffsetT = 14;
+  pub const VT_END: flatbuffers::VOffsetT = 16;
+  pub const VT_CONTINUE_UNTIL: flatbuffers::VOffsetT = 18;
+  pub const VT_SILENCE: flatbuffers::VOffsetT = 20;
+  pub const VT_DETAILS: flatbuffers::VOffsetT = 22;
+  pub const VT_MEDIA: flatbuffers::VOffsetT = 24;
+  pub const VT_SPENDS_FOR: flatbuffers::VOffsetT = 26;
+  pub const VT_LOOKALIKES: flatbuffers::VOffsetT = 28;
+  pub const VT_FIELD: flatbuffers::VOffsetT = 30;
+  pub const VT_SECTIONS: flatbuffers::VOffsetT = 32;
+  pub const VT_TICKS: flatbuffers::VOffsetT = 34;
+  pub const VT_TO_READ: flatbuffers::VOffsetT = 36;
+  pub const VT_PROGRAMS: flatbuffers::VOffsetT = 38;
+  pub const VT_OPTIONS: flatbuffers::VOffsetT = 40;
+  pub const VT_ONLY_DECLINE: flatbuffers::VOffsetT = 42;
+  pub const VT_DANGER: flatbuffers::VOffsetT = 44;
+  pub const VT_SIGNED: flatbuffers::VOffsetT = 46;
+  pub const VT_TRY_AGAIN: flatbuffers::VOffsetT = 48;
+  pub const VT_SEND_AGAIN: flatbuffers::VOffsetT = 50;
+  pub const VT_OPEN_PERMISSIONS: flatbuffers::VOffsetT = 52;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -159002,10 +159866,18 @@ impl<'a> InApprovalwordsShown<'a> {
     if let Some(x) = args.settled { builder.add_settled(x); }
     if let Some(x) = args.state { builder.add_state(x); }
     if let Some(x) = args.head { builder.add_head(x); }
+    if let Some(x) = args.card { builder.add_card(x); }
     builder.finish()
   }
 
 
+  #[inline]
+  pub fn card(&self) -> Option<ApprovalCard<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<ApprovalCard>>(InApprovalwordsShown::VT_CARD, None)}
+  }
   #[inline]
   pub fn head(&self) -> InApprovalwordsHead<'a> {
     // Safety:
@@ -159183,6 +160055,7 @@ impl flatbuffers::Verifiable for InApprovalwordsShown<'_> {
   ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
     use self::flatbuffers::Verifiable;
     v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<ApprovalCard>>("card", Self::VT_CARD, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalwordsHead>>("head", Self::VT_HEAD, true)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalwordsHeading>>("state", Self::VT_STATE, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalwordsSettledWords>>("settled", Self::VT_SETTLED, false)?
@@ -159212,6 +160085,7 @@ impl flatbuffers::Verifiable for InApprovalwordsShown<'_> {
   }
 }
 pub struct InApprovalwordsShownArgs<'a> {
+    pub card: Option<flatbuffers::WIPOffset<ApprovalCard<'a>>>,
     pub head: Option<flatbuffers::WIPOffset<InApprovalwordsHead<'a>>>,
     pub state: Option<flatbuffers::WIPOffset<InApprovalwordsHeading<'a>>>,
     pub settled: Option<flatbuffers::WIPOffset<InApprovalwordsSettledWords<'a>>>,
@@ -159241,6 +160115,7 @@ impl<'a> Default for InApprovalwordsShownArgs<'a> {
   #[inline]
   fn default() -> Self {
     InApprovalwordsShownArgs {
+      card: None,
       head: None, // required field
       state: None,
       settled: None,
@@ -159274,6 +160149,10 @@ pub struct InApprovalwordsShownBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + '
   start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
 }
 impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalwordsShownBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_card(&mut self, card: flatbuffers::WIPOffset<ApprovalCard<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<ApprovalCard>>(InApprovalwordsShown::VT_CARD, card);
+  }
   #[inline]
   pub fn add_head(&mut self, head: flatbuffers::WIPOffset<InApprovalwordsHead<'b >>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalwordsHead>>(InApprovalwordsShown::VT_HEAD, head);
@@ -159390,6 +160269,7 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalwordsShownBuilder<'a,
 impl core::fmt::Debug for InApprovalwordsShown<'_> {
   fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
     let mut ds = f.debug_struct("InApprovalwordsShown");
+      ds.field("card", &self.card());
       ds.field("head", &self.head());
       ds.field("state", &self.state());
       ds.field("settled", &self.settled());
@@ -163331,11 +164211,11 @@ impl<'a> InApprovalwordsSettingsWords<'a> {
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSentencesSentence>>>>(InApprovalwordsSettingsWords::VT_EFFECTS, None)}
   }
   #[inline]
-  pub fn modules(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<PairOfInSentencesSentenceAndListNamed13InOrder<'a>>>> {
+  pub fn modules(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<PairOfInSentencesSentenceAndListNamed14InOrder<'a>>>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<PairOfInSentencesSentenceAndListNamed13InOrder>>>>(InApprovalwordsSettingsWords::VT_MODULES, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<PairOfInSentencesSentenceAndListNamed14InOrder>>>>(InApprovalwordsSettingsWords::VT_MODULES, None)}
   }
   #[inline]
   pub fn rollback(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalwordsRollbackWords<'a>>>> {
@@ -163379,7 +164259,7 @@ impl flatbuffers::Verifiable for InApprovalwordsSettingsWords<'_> {
      .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("projects_title", Self::VT_PROJECTS_TITLE, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("effects_title", Self::VT_EFFECTS_TITLE, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InSentencesSentence>>>>("effects", Self::VT_EFFECTS, false)?
-     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<PairOfInSentencesSentenceAndListNamed13InOrder>>>>("modules", Self::VT_MODULES, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<PairOfInSentencesSentenceAndListNamed14InOrder>>>>("modules", Self::VT_MODULES, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InApprovalwordsRollbackWords>>>>("rollback", Self::VT_ROLLBACK, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("not_shown", Self::VT_NOT_SHOWN, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("no_note", Self::VT_NO_NOTE, false)?
@@ -163400,7 +164280,7 @@ pub struct InApprovalwordsSettingsWordsArgs<'a> {
     pub projects_title: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
     pub effects_title: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
     pub effects: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSentencesSentence<'a>>>>>,
-    pub modules: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<PairOfInSentencesSentenceAndListNamed13InOrder<'a>>>>>,
+    pub modules: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<PairOfInSentencesSentenceAndListNamed14InOrder<'a>>>>>,
     pub rollback: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalwordsRollbackWords<'a>>>>>,
     pub not_shown: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
     pub no_note: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
@@ -163483,7 +164363,7 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalwordsSettingsWordsBui
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalwordsSettingsWords::VT_EFFECTS, effects);
   }
   #[inline]
-  pub fn add_modules(&mut self, modules: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<PairOfInSentencesSentenceAndListNamed13InOrder<'b >>>>) {
+  pub fn add_modules(&mut self, modules: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<PairOfInSentencesSentenceAndListNamed14InOrder<'b >>>>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalwordsSettingsWords::VT_MODULES, modules);
   }
   #[inline]
@@ -164409,11 +165289,11 @@ impl<'a> InApprovalwordsStartWords<'a> {
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(InApprovalwordsStartWords::VT_NOTE, None)}
   }
   #[inline]
-  pub fn programs(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<PairOfListNamed524InOrderAndListNamed524InOrder<'a>>>> {
+  pub fn programs(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<PairOfListNamed529InOrderAndListNamed529InOrder<'a>>>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<PairOfListNamed524InOrderAndListNamed524InOrder>>>>(InApprovalwordsStartWords::VT_PROGRAMS, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<PairOfListNamed529InOrderAndListNamed529InOrder>>>>(InApprovalwordsStartWords::VT_PROGRAMS, None)}
   }
 }
 
@@ -164426,7 +165306,7 @@ impl flatbuffers::Verifiable for InApprovalwordsStartWords<'_> {
     v.visit_table(pos)?
      .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("title", Self::VT_TITLE, true)?
      .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("note", Self::VT_NOTE, false)?
-     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<PairOfListNamed524InOrderAndListNamed524InOrder>>>>("programs", Self::VT_PROGRAMS, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<PairOfListNamed529InOrderAndListNamed529InOrder>>>>("programs", Self::VT_PROGRAMS, false)?
      .finish();
     Ok(())
   }
@@ -164434,7 +165314,7 @@ impl flatbuffers::Verifiable for InApprovalwordsStartWords<'_> {
 pub struct InApprovalwordsStartWordsArgs<'a> {
     pub title: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
     pub note: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
-    pub programs: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<PairOfListNamed524InOrderAndListNamed524InOrder<'a>>>>>,
+    pub programs: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<PairOfListNamed529InOrderAndListNamed529InOrder<'a>>>>>,
 }
 impl<'a> Default for InApprovalwordsStartWordsArgs<'a> {
   #[inline]
@@ -164461,7 +165341,7 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalwordsStartWordsBuilde
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InApprovalwordsStartWords::VT_NOTE, note);
   }
   #[inline]
-  pub fn add_programs(&mut self, programs: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<PairOfListNamed524InOrderAndListNamed524InOrder<'b >>>>) {
+  pub fn add_programs(&mut self, programs: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<PairOfListNamed529InOrderAndListNamed529InOrder<'b >>>>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalwordsStartWords::VT_PROGRAMS, programs);
   }
   #[inline]
@@ -177722,11 +178602,12 @@ impl<'a> flatbuffers::Follow<'a> for InChatRow<'a> {
 
 impl<'a> InChatRow<'a> {
   pub const VT_KEY: flatbuffers::VOffsetT = 4;
-  pub const VT_AT: flatbuffers::VOffsetT = 6;
-  pub const VT_ABOVE: flatbuffers::VOffsetT = 8;
-  pub const VT_UNDER: flatbuffers::VOffsetT = 10;
-  pub const VT_IS_STOPPED: flatbuffers::VOffsetT = 12;
-  pub const VT_SAYS: flatbuffers::VOffsetT = 14;
+  pub const VT_LANGUAGE: flatbuffers::VOffsetT = 6;
+  pub const VT_AT: flatbuffers::VOffsetT = 8;
+  pub const VT_ABOVE: flatbuffers::VOffsetT = 10;
+  pub const VT_UNDER: flatbuffers::VOffsetT = 12;
+  pub const VT_IS_STOPPED: flatbuffers::VOffsetT = 14;
+  pub const VT_SAYS: flatbuffers::VOffsetT = 16;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -177741,6 +178622,7 @@ impl<'a> InChatRow<'a> {
     if let Some(x) = args.at { builder.add_at(x); }
     if let Some(x) = args.says { builder.add_says(x); }
     if let Some(x) = args.under { builder.add_under(x); }
+    if let Some(x) = args.language { builder.add_language(x); }
     if let Some(x) = args.key { builder.add_key(x); }
     builder.add_is_stopped(args.is_stopped);
     builder.add_above(args.above);
@@ -177754,6 +178636,13 @@ impl<'a> InChatRow<'a> {
     // Created from valid Table for this object
     // which contains a valid value in this slot
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InChatRow::VT_KEY, None).unwrap()}
+  }
+  #[inline]
+  pub fn language(&self) -> &'a str {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InChatRow::VT_LANGUAGE, None).unwrap()}
   }
   #[inline]
   pub fn at(&self) -> Option<i64> {
@@ -177800,6 +178689,7 @@ impl flatbuffers::Verifiable for InChatRow<'_> {
     use self::flatbuffers::Verifiable;
     v.visit_table(pos)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("key", Self::VT_KEY, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("language", Self::VT_LANGUAGE, true)?
      .visit_field::<i64>("at", Self::VT_AT, false)?
      .visit_field::<InChatAbove>("above", Self::VT_ABOVE, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("under", Self::VT_UNDER, false)?
@@ -177811,6 +178701,7 @@ impl flatbuffers::Verifiable for InChatRow<'_> {
 }
 pub struct InChatRowArgs<'a> {
     pub key: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub language: Option<flatbuffers::WIPOffset<&'a str>>,
     pub at: Option<i64>,
     pub above: InChatAbove,
     pub under: Option<flatbuffers::WIPOffset<&'a str>>,
@@ -177822,6 +178713,7 @@ impl<'a> Default for InChatRowArgs<'a> {
   fn default() -> Self {
     InChatRowArgs {
       key: None, // required field
+      language: None, // required field
       at: None,
       above: InChatAbove::Apart,
       under: None,
@@ -177839,6 +178731,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InChatRowBuilder<'a, 'b, A> {
   #[inline]
   pub fn add_key(&mut self, key: flatbuffers::WIPOffset<&'b  str>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InChatRow::VT_KEY, key);
+  }
+  #[inline]
+  pub fn add_language(&mut self, language: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InChatRow::VT_LANGUAGE, language);
   }
   #[inline]
   pub fn add_at(&mut self, at: i64) {
@@ -177872,6 +178768,7 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InChatRowBuilder<'a, 'b, A> {
   pub fn finish(self) -> flatbuffers::WIPOffset<InChatRow<'a>> {
     let o = self.fbb_.end_table(self.start_);
     self.fbb_.required(o, InChatRow::VT_KEY,"key");
+    self.fbb_.required(o, InChatRow::VT_LANGUAGE,"language");
     self.fbb_.required(o, InChatRow::VT_SAYS,"says");
     flatbuffers::WIPOffset::new(o.value())
   }
@@ -177881,6 +178778,7 @@ impl core::fmt::Debug for InChatRow<'_> {
   fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
     let mut ds = f.debug_struct("InChatRow");
       ds.field("key", &self.key());
+      ds.field("language", &self.language());
       ds.field("at", &self.at());
       ds.field("above", &self.above());
       ds.field("under", &self.under());
@@ -178040,11 +178938,11 @@ impl<'a> InChatSays<'a> {
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InChatNote>>(InChatSays::VT_NOTE, None)}
   }
   #[inline]
-  pub fn delivery(&self) -> Option<PairOfFixedTextAndText<'a>> {
+  pub fn delivery(&self) -> Option<PairOfTextAndText<'a>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<PairOfFixedTextAndText>>(InChatSays::VT_DELIVERY, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<PairOfTextAndText>>(InChatSays::VT_DELIVERY, None)}
   }
   #[inline]
   pub fn rows(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InChatLetter<'a>>>> {
@@ -178129,7 +179027,7 @@ impl flatbuffers::Verifiable for InChatSays<'_> {
      .visit_field::<flatbuffers::ForwardsUOffset<InWordsWritten>>("thinking_words", Self::VT_THINKING_WORDS, false)?
      .visit_field::<bool>("dropped", Self::VT_DROPPED, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InChatNote>>("note", Self::VT_NOTE, false)?
-     .visit_field::<flatbuffers::ForwardsUOffset<PairOfFixedTextAndText>>("delivery", Self::VT_DELIVERY, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<PairOfTextAndText>>("delivery", Self::VT_DELIVERY, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InChatLetter>>>>("rows", Self::VT_ROWS, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InChatNotice>>("notice", Self::VT_NOTICE, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InChatVoiceCall>>("voice_call", Self::VT_VOICE_CALL, false)?
@@ -178155,7 +179053,7 @@ pub struct InChatSaysArgs<'a> {
     pub thinking_words: Option<flatbuffers::WIPOffset<InWordsWritten<'a>>>,
     pub dropped: bool,
     pub note: Option<flatbuffers::WIPOffset<InChatNote<'a>>>,
-    pub delivery: Option<flatbuffers::WIPOffset<PairOfFixedTextAndText<'a>>>,
+    pub delivery: Option<flatbuffers::WIPOffset<PairOfTextAndText<'a>>>,
     pub rows: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InChatLetter<'a>>>>>,
     pub notice: Option<flatbuffers::WIPOffset<InChatNotice<'a>>>,
     pub voice_call: Option<flatbuffers::WIPOffset<InChatVoiceCall<'a>>>,
@@ -178245,8 +179143,8 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InChatSaysBuilder<'a, 'b, A> {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InChatNote>>(InChatSays::VT_NOTE, note);
   }
   #[inline]
-  pub fn add_delivery(&mut self, delivery: flatbuffers::WIPOffset<PairOfFixedTextAndText<'b >>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<PairOfFixedTextAndText>>(InChatSays::VT_DELIVERY, delivery);
+  pub fn add_delivery(&mut self, delivery: flatbuffers::WIPOffset<PairOfTextAndText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<PairOfTextAndText>>(InChatSays::VT_DELIVERY, delivery);
   }
   #[inline]
   pub fn add_rows(&mut self, rows: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InChatLetter<'b >>>>) {
@@ -186958,13 +187856,14 @@ impl<'a> InChatArrivalOpens<'a> {
   pub const VT_FROM: flatbuffers::VOffsetT = 6;
   pub const VT_TO: flatbuffers::VOffsetT = 8;
   pub const VT_MESSAGE: flatbuffers::VOffsetT = 10;
-  pub const VT_SENT_MESSAGE: flatbuffers::VOffsetT = 12;
-  pub const VT_ROOM: flatbuffers::VOffsetT = 14;
-  pub const VT_SEQ: flatbuffers::VOffsetT = 16;
-  pub const VT_ITEM: flatbuffers::VOffsetT = 18;
-  pub const VT_TASK: flatbuffers::VOffsetT = 20;
-  pub const VT_ID: flatbuffers::VOffsetT = 22;
-  pub const VT_COMMAND_TASK: flatbuffers::VOffsetT = 24;
+  pub const VT_SENT_TO: flatbuffers::VOffsetT = 12;
+  pub const VT_SENT_MESSAGE: flatbuffers::VOffsetT = 14;
+  pub const VT_ROOM: flatbuffers::VOffsetT = 16;
+  pub const VT_SEQ: flatbuffers::VOffsetT = 18;
+  pub const VT_ITEM: flatbuffers::VOffsetT = 20;
+  pub const VT_TASK: flatbuffers::VOffsetT = 22;
+  pub const VT_ID: flatbuffers::VOffsetT = 24;
+  pub const VT_COMMAND_TASK: flatbuffers::VOffsetT = 26;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -186983,6 +187882,7 @@ impl<'a> InChatArrivalOpens<'a> {
     if let Some(x) = args.item { builder.add_item(x); }
     if let Some(x) = args.room { builder.add_room(x); }
     if let Some(x) = args.sent_message { builder.add_sent_message(x); }
+    if let Some(x) = args.sent_to { builder.add_sent_to(x); }
     if let Some(x) = args.message { builder.add_message(x); }
     if let Some(x) = args.to { builder.add_to(x); }
     if let Some(x) = args.from { builder.add_from(x); }
@@ -187018,6 +187918,13 @@ impl<'a> InChatArrivalOpens<'a> {
     // Created from valid Table for this object
     // which contains a valid value in this slot
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InChatArrivalOpens::VT_MESSAGE, None)}
+  }
+  #[inline]
+  pub fn sent_to(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InChatArrivalOpens::VT_SENT_TO, None)}
   }
   #[inline]
   pub fn sent_message(&self) -> Option<&'a str> {
@@ -187081,6 +187988,7 @@ impl flatbuffers::Verifiable for InChatArrivalOpens<'_> {
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("from", Self::VT_FROM, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("to", Self::VT_TO, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("message", Self::VT_MESSAGE, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("sent_to", Self::VT_SENT_TO, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("sent_message", Self::VT_SENT_MESSAGE, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("room", Self::VT_ROOM, false)?
      .visit_field::<u64>("seq", Self::VT_SEQ, false)?
@@ -187097,6 +188005,7 @@ pub struct InChatArrivalOpensArgs<'a> {
     pub from: Option<flatbuffers::WIPOffset<&'a str>>,
     pub to: Option<flatbuffers::WIPOffset<&'a str>>,
     pub message: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub sent_to: Option<flatbuffers::WIPOffset<&'a str>>,
     pub sent_message: Option<flatbuffers::WIPOffset<&'a str>>,
     pub room: Option<flatbuffers::WIPOffset<&'a str>>,
     pub seq: u64,
@@ -187113,6 +188022,7 @@ impl<'a> Default for InChatArrivalOpensArgs<'a> {
       from: None,
       to: None,
       message: None,
+      sent_to: None,
       sent_message: None,
       room: None,
       seq: 0,
@@ -187144,6 +188054,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InChatArrivalOpensBuilder<'a, '
   #[inline]
   pub fn add_message(&mut self, message: flatbuffers::WIPOffset<&'b  str>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InChatArrivalOpens::VT_MESSAGE, message);
+  }
+  #[inline]
+  pub fn add_sent_to(&mut self, sent_to: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InChatArrivalOpens::VT_SENT_TO, sent_to);
   }
   #[inline]
   pub fn add_sent_message(&mut self, sent_message: flatbuffers::WIPOffset<&'b  str>) {
@@ -187195,6 +188109,7 @@ impl core::fmt::Debug for InChatArrivalOpens<'_> {
       ds.field("from", &self.from());
       ds.field("to", &self.to());
       ds.field("message", &self.message());
+      ds.field("sent_to", &self.sent_to());
       ds.field("sent_message", &self.sent_message());
       ds.field("room", &self.room());
       ds.field("seq", &self.seq());
@@ -187362,11 +188277,11 @@ impl<'a> InChatNotice<'a> {
 
 
   #[inline]
-  pub fn delivery(&self) -> Option<PairOfFixedTextAndText<'a>> {
+  pub fn delivery(&self) -> Option<PairOfTextAndText<'a>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<PairOfFixedTextAndText>>(InChatNotice::VT_DELIVERY, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<PairOfTextAndText>>(InChatNotice::VT_DELIVERY, None)}
   }
   #[inline]
   pub fn letter(&self) -> InChatLetter<'a> {
@@ -187405,7 +188320,7 @@ impl flatbuffers::Verifiable for InChatNotice<'_> {
   ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
     use self::flatbuffers::Verifiable;
     v.visit_table(pos)?
-     .visit_field::<flatbuffers::ForwardsUOffset<PairOfFixedTextAndText>>("delivery", Self::VT_DELIVERY, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<PairOfTextAndText>>("delivery", Self::VT_DELIVERY, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InChatLetter>>("letter", Self::VT_LETTER, true)?
      .visit_field::<flatbuffers::ForwardsUOffset<InDisplayForm>>("form", Self::VT_FORM, true)?
      .visit_field::<flatbuffers::ForwardsUOffset<InDisplayRowCard>>("card", Self::VT_CARD, false)?
@@ -187415,7 +188330,7 @@ impl flatbuffers::Verifiable for InChatNotice<'_> {
   }
 }
 pub struct InChatNoticeArgs<'a> {
-    pub delivery: Option<flatbuffers::WIPOffset<PairOfFixedTextAndText<'a>>>,
+    pub delivery: Option<flatbuffers::WIPOffset<PairOfTextAndText<'a>>>,
     pub letter: Option<flatbuffers::WIPOffset<InChatLetter<'a>>>,
     pub form: Option<flatbuffers::WIPOffset<InDisplayForm<'a>>>,
     pub card: Option<flatbuffers::WIPOffset<InDisplayRowCard<'a>>>,
@@ -187440,8 +188355,8 @@ pub struct InChatNoticeBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
 }
 impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InChatNoticeBuilder<'a, 'b, A> {
   #[inline]
-  pub fn add_delivery(&mut self, delivery: flatbuffers::WIPOffset<PairOfFixedTextAndText<'b >>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<PairOfFixedTextAndText>>(InChatNotice::VT_DELIVERY, delivery);
+  pub fn add_delivery(&mut self, delivery: flatbuffers::WIPOffset<PairOfTextAndText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<PairOfTextAndText>>(InChatNotice::VT_DELIVERY, delivery);
   }
   #[inline]
   pub fn add_letter(&mut self, letter: flatbuffers::WIPOffset<InChatLetter<'b >>) {
@@ -201103,103 +202018,6 @@ impl core::fmt::Debug for InPermissionsPermissionText<'_> {
       ds.field("scope", &self.scope());
       ds.field("line", &self.line());
       ds.field("removal_note", &self.removal_note());
-      ds.finish()
-  }
-}
-pub enum InCausesParagraphOffset {}
-#[derive(Copy, Clone, PartialEq)]
-
-pub struct InCausesParagraph<'a> {
-  pub _tab: flatbuffers::Table<'a>,
-}
-
-impl<'a> flatbuffers::Follow<'a> for InCausesParagraph<'a> {
-  type Inner = InCausesParagraph<'a>;
-  #[inline]
-  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
-    Self { _tab: flatbuffers::Table::new(buf, loc) }
-  }
-}
-
-impl<'a> InCausesParagraph<'a> {
-  pub const VT_LINES: flatbuffers::VOffsetT = 4;
-
-  #[inline]
-  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
-    InCausesParagraph { _tab: table }
-  }
-  #[allow(unused_mut)]
-  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
-    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
-    args: &'args InCausesParagraphArgs<'args>
-  ) -> flatbuffers::WIPOffset<InCausesParagraph<'bldr>> {
-    let mut builder = InCausesParagraphBuilder::new(_fbb);
-    if let Some(x) = args.lines { builder.add_lines(x); }
-    builder.finish()
-  }
-
-
-  #[inline]
-  pub fn lines(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSentencesSentence<'a>>>> {
-    // Safety:
-    // Created from valid Table for this object
-    // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSentencesSentence>>>>(InCausesParagraph::VT_LINES, None)}
-  }
-}
-
-impl flatbuffers::Verifiable for InCausesParagraph<'_> {
-  #[inline]
-  fn run_verifier(
-    v: &mut flatbuffers::Verifier, pos: usize
-  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
-    use self::flatbuffers::Verifiable;
-    v.visit_table(pos)?
-     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InSentencesSentence>>>>("lines", Self::VT_LINES, false)?
-     .finish();
-    Ok(())
-  }
-}
-pub struct InCausesParagraphArgs<'a> {
-    pub lines: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSentencesSentence<'a>>>>>,
-}
-impl<'a> Default for InCausesParagraphArgs<'a> {
-  #[inline]
-  fn default() -> Self {
-    InCausesParagraphArgs {
-      lines: None,
-    }
-  }
-}
-
-pub struct InCausesParagraphBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
-  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
-  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
-}
-impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InCausesParagraphBuilder<'a, 'b, A> {
-  #[inline]
-  pub fn add_lines(&mut self, lines: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InSentencesSentence<'b >>>>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InCausesParagraph::VT_LINES, lines);
-  }
-  #[inline]
-  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InCausesParagraphBuilder<'a, 'b, A> {
-    let start = _fbb.start_table();
-    InCausesParagraphBuilder {
-      fbb_: _fbb,
-      start_: start,
-    }
-  }
-  #[inline]
-  pub fn finish(self) -> flatbuffers::WIPOffset<InCausesParagraph<'a>> {
-    let o = self.fbb_.end_table(self.start_);
-    flatbuffers::WIPOffset::new(o.value())
-  }
-}
-
-impl core::fmt::Debug for InCausesParagraph<'_> {
-  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-    let mut ds = f.debug_struct("InCausesParagraph");
-      ds.field("lines", &self.lines());
       ds.finish()
   }
 }
@@ -241546,11 +242364,11 @@ impl<'a> InHistoryRow<'a> {
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InHistoryWhat>>(InHistoryRow::VT_WHAT, None).unwrap()}
   }
   #[inline]
-  pub fn asked(&self) -> Option<&'a str> {
+  pub fn asked(&self) -> Option<InApprovalCardText<'a>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InHistoryRow::VT_ASKED, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InHistoryRow::VT_ASKED, None)}
   }
   #[inline]
   pub fn given(&self) -> InHistoryGiven<'a> {
@@ -241587,7 +242405,7 @@ impl flatbuffers::Verifiable for InHistoryRow<'_> {
      .visit_field::<flatbuffers::ForwardsUOffset<InHistoryWho>>("who", Self::VT_WHO, true)?
      .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InHistoryNamed>>>>("for_whom", Self::VT_FOR_WHOM, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InHistoryWhat>>("what", Self::VT_WHAT, true)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("asked", Self::VT_ASKED, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("asked", Self::VT_ASKED, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InHistoryGiven>>("given", Self::VT_GIVEN, true)?
      .visit_field::<flatbuffers::ForwardsUOffset<InHistoryBy>>("by", Self::VT_BY, true)?
      .visit_field::<flatbuffers::ForwardsUOffset<InPermissionsComputerName>>("computer", Self::VT_COMPUTER, false)?
@@ -241601,7 +242419,7 @@ pub struct InHistoryRowArgs<'a> {
     pub who: Option<flatbuffers::WIPOffset<InHistoryWho<'a>>>,
     pub for_whom: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InHistoryNamed<'a>>>>>,
     pub what: Option<flatbuffers::WIPOffset<InHistoryWhat<'a>>>,
-    pub asked: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub asked: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
     pub given: Option<flatbuffers::WIPOffset<InHistoryGiven<'a>>>,
     pub by: Option<flatbuffers::WIPOffset<InHistoryBy<'a>>>,
     pub computer: Option<flatbuffers::WIPOffset<InPermissionsComputerName<'a>>>,
@@ -241649,8 +242467,8 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InHistoryRowBuilder<'a, 'b, A> 
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InHistoryWhat>>(InHistoryRow::VT_WHAT, what);
   }
   #[inline]
-  pub fn add_asked(&mut self, asked: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InHistoryRow::VT_ASKED, asked);
+  pub fn add_asked(&mut self, asked: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InHistoryRow::VT_ASKED, asked);
   }
   #[inline]
   pub fn add_given(&mut self, given: flatbuffers::WIPOffset<InHistoryGiven<'b >>) {
@@ -241762,18 +242580,18 @@ impl<'a> InHistoryWho<'a> {
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InHistoryNamed>>(InHistoryWho::VT_OF, None)}
   }
   #[inline]
-  pub fn title(&self) -> Option<&'a str> {
+  pub fn title(&self) -> Option<InApprovalCardText<'a>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InHistoryWho::VT_TITLE, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InHistoryWho::VT_TITLE, None)}
   }
   #[inline]
-  pub fn text(&self) -> Option<&'a str> {
+  pub fn text(&self) -> Option<InApprovalCardText<'a>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InHistoryWho::VT_TEXT, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InHistoryWho::VT_TEXT, None)}
   }
 }
 
@@ -241787,8 +242605,8 @@ impl flatbuffers::Verifiable for InHistoryWho<'_> {
      .visit_field::<InHistoryWhoVariant>("variant", Self::VT_VARIANT, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InHistoryNamed>>("named", Self::VT_NAMED, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InHistoryNamed>>("of", Self::VT_OF, false)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("title", Self::VT_TITLE, false)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("text", Self::VT_TEXT, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("title", Self::VT_TITLE, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("text", Self::VT_TEXT, false)?
      .finish();
     Ok(())
   }
@@ -241797,8 +242615,8 @@ pub struct InHistoryWhoArgs<'a> {
     pub variant: InHistoryWhoVariant,
     pub named: Option<flatbuffers::WIPOffset<InHistoryNamed<'a>>>,
     pub of: Option<flatbuffers::WIPOffset<InHistoryNamed<'a>>>,
-    pub title: Option<flatbuffers::WIPOffset<&'a str>>,
-    pub text: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub title: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
+    pub text: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
 }
 impl<'a> Default for InHistoryWhoArgs<'a> {
   #[inline]
@@ -241831,12 +242649,12 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InHistoryWhoBuilder<'a, 'b, A> 
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InHistoryNamed>>(InHistoryWho::VT_OF, of);
   }
   #[inline]
-  pub fn add_title(&mut self, title: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InHistoryWho::VT_TITLE, title);
+  pub fn add_title(&mut self, title: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InHistoryWho::VT_TITLE, title);
   }
   #[inline]
-  pub fn add_text(&mut self, text: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InHistoryWho::VT_TEXT, text);
+  pub fn add_text(&mut self, text: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InHistoryWho::VT_TEXT, text);
   }
   #[inline]
   pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InHistoryWhoBuilder<'a, 'b, A> {
@@ -242136,11 +242954,11 @@ impl<'a> InHistoryGiven<'a> {
     unsafe { self._tab.get::<InHistoryEffect>(InHistoryGiven::VT_EFFECT, Some(InHistoryEffect::Allowed)).unwrap()}
   }
   #[inline]
-  pub fn answer(&self) -> Option<&'a str> {
+  pub fn answer(&self) -> Option<InApprovalCardText<'a>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InHistoryGiven::VT_ANSWER, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InHistoryGiven::VT_ANSWER, None)}
   }
 }
 
@@ -242152,14 +242970,14 @@ impl flatbuffers::Verifiable for InHistoryGiven<'_> {
     use self::flatbuffers::Verifiable;
     v.visit_table(pos)?
      .visit_field::<InHistoryEffect>("effect", Self::VT_EFFECT, false)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("answer", Self::VT_ANSWER, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("answer", Self::VT_ANSWER, false)?
      .finish();
     Ok(())
   }
 }
 pub struct InHistoryGivenArgs<'a> {
     pub effect: InHistoryEffect,
-    pub answer: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub answer: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
 }
 impl<'a> Default for InHistoryGivenArgs<'a> {
   #[inline]
@@ -242181,8 +242999,8 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InHistoryGivenBuilder<'a, 'b, A
     self.fbb_.push_slot::<InHistoryEffect>(InHistoryGiven::VT_EFFECT, effect, InHistoryEffect::Allowed);
   }
   #[inline]
-  pub fn add_answer(&mut self, answer: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InHistoryGiven::VT_ANSWER, answer);
+  pub fn add_answer(&mut self, answer: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InHistoryGiven::VT_ANSWER, answer);
   }
   #[inline]
   pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InHistoryGivenBuilder<'a, 'b, A> {
@@ -243374,18 +244192,18 @@ impl<'a> InHistoryAnswer<'a> {
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InHistoryWhat>>(InHistoryAnswer::VT_WHAT, None).unwrap()}
   }
   #[inline]
-  pub fn summary(&self) -> Option<&'a str> {
+  pub fn summary(&self) -> Option<InApprovalCardText<'a>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InHistoryAnswer::VT_SUMMARY, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InHistoryAnswer::VT_SUMMARY, None)}
   }
   #[inline]
-  pub fn title(&self) -> Option<&'a str> {
+  pub fn title(&self) -> Option<InApprovalCardText<'a>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InHistoryAnswer::VT_TITLE, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InHistoryAnswer::VT_TITLE, None)}
   }
   #[inline]
   pub fn prompt(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalParagraph<'a>>>> {
@@ -243423,11 +244241,11 @@ impl<'a> InHistoryAnswer<'a> {
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InHistoryDetail>>>>(InHistoryAnswer::VT_REFUSED, None)}
   }
   #[inline]
-  pub fn picked(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>> {
+  pub fn picked(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalCardText<'a>>>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>>(InHistoryAnswer::VT_PICKED, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalCardText>>>>(InHistoryAnswer::VT_PICKED, None)}
   }
   #[inline]
   pub fn given(&self) -> InHistoryGiven<'a> {
@@ -243486,14 +244304,14 @@ impl flatbuffers::Verifiable for InHistoryAnswer<'_> {
      .visit_field::<flatbuffers::ForwardsUOffset<InHistoryWho>>("who", Self::VT_WHO, true)?
      .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InHistoryNamed>>>>("for_whom", Self::VT_FOR_WHOM, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InHistoryWhat>>("what", Self::VT_WHAT, true)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("summary", Self::VT_SUMMARY, false)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("title", Self::VT_TITLE, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("summary", Self::VT_SUMMARY, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("title", Self::VT_TITLE, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InApprovalParagraph>>>>("prompt", Self::VT_PROMPT, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalTarget>>("target", Self::VT_TARGET, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InHistoryDetail>>>>("facts", Self::VT_FACTS, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InHistoryDetail>>>>("details", Self::VT_DETAILS, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InHistoryDetail>>>>("refused", Self::VT_REFUSED, false)?
-     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<&'_ str>>>>("picked", Self::VT_PICKED, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InApprovalCardText>>>>("picked", Self::VT_PICKED, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InHistoryGiven>>("given", Self::VT_GIVEN, true)?
      .visit_field::<flatbuffers::ForwardsUOffset<InHistoryBy>>("by", Self::VT_BY, true)?
      .visit_field::<bool>("is_verified", Self::VT_IS_VERIFIED, false)?
@@ -243511,14 +244329,14 @@ pub struct InHistoryAnswerArgs<'a> {
     pub who: Option<flatbuffers::WIPOffset<InHistoryWho<'a>>>,
     pub for_whom: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InHistoryNamed<'a>>>>>,
     pub what: Option<flatbuffers::WIPOffset<InHistoryWhat<'a>>>,
-    pub summary: Option<flatbuffers::WIPOffset<&'a str>>,
-    pub title: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub summary: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
+    pub title: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
     pub prompt: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalParagraph<'a>>>>>,
     pub target: Option<flatbuffers::WIPOffset<InApprovalTarget<'a>>>,
     pub facts: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InHistoryDetail<'a>>>>>,
     pub details: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InHistoryDetail<'a>>>>>,
     pub refused: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InHistoryDetail<'a>>>>>,
-    pub picked: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub picked: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalCardText<'a>>>>>,
     pub given: Option<flatbuffers::WIPOffset<InHistoryGiven<'a>>>,
     pub by: Option<flatbuffers::WIPOffset<InHistoryBy<'a>>>,
     pub is_verified: bool,
@@ -243584,12 +244402,12 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InHistoryAnswerBuilder<'a, 'b, 
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InHistoryWhat>>(InHistoryAnswer::VT_WHAT, what);
   }
   #[inline]
-  pub fn add_summary(&mut self, summary: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InHistoryAnswer::VT_SUMMARY, summary);
+  pub fn add_summary(&mut self, summary: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InHistoryAnswer::VT_SUMMARY, summary);
   }
   #[inline]
-  pub fn add_title(&mut self, title: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InHistoryAnswer::VT_TITLE, title);
+  pub fn add_title(&mut self, title: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InHistoryAnswer::VT_TITLE, title);
   }
   #[inline]
   pub fn add_prompt(&mut self, prompt: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InApprovalParagraph<'b >>>>) {
@@ -243612,7 +244430,7 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InHistoryAnswerBuilder<'a, 'b, 
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InHistoryAnswer::VT_REFUSED, refused);
   }
   #[inline]
-  pub fn add_picked(&mut self, picked: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<&'b  str>>>) {
+  pub fn add_picked(&mut self, picked: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InApprovalCardText<'b >>>>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InHistoryAnswer::VT_PICKED, picked);
   }
   #[inline]
@@ -243724,11 +244542,11 @@ impl<'a> InHistoryDetail<'a> {
 
 
   #[inline]
-  pub fn label(&self) -> Option<&'a str> {
+  pub fn label(&self) -> Option<InApprovalCardText<'a>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InHistoryDetail::VT_LABEL, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalCardText>>(InHistoryDetail::VT_LABEL, None)}
   }
   #[inline]
   pub fn text(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalParagraph<'a>>>> {
@@ -243753,7 +244571,7 @@ impl flatbuffers::Verifiable for InHistoryDetail<'_> {
   ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
     use self::flatbuffers::Verifiable;
     v.visit_table(pos)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("label", Self::VT_LABEL, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalCardText>>("label", Self::VT_LABEL, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InApprovalParagraph>>>>("text", Self::VT_TEXT, false)?
      .visit_field::<bool>("is_command", Self::VT_IS_COMMAND, false)?
      .finish();
@@ -243761,7 +244579,7 @@ impl flatbuffers::Verifiable for InHistoryDetail<'_> {
   }
 }
 pub struct InHistoryDetailArgs<'a> {
-    pub label: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub label: Option<flatbuffers::WIPOffset<InApprovalCardText<'a>>>,
     pub text: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalParagraph<'a>>>>>,
     pub is_command: bool,
 }
@@ -243782,8 +244600,8 @@ pub struct InHistoryDetailBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
 }
 impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InHistoryDetailBuilder<'a, 'b, A> {
   #[inline]
-  pub fn add_label(&mut self, label: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InHistoryDetail::VT_LABEL, label);
+  pub fn add_label(&mut self, label: flatbuffers::WIPOffset<InApprovalCardText<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalCardText>>(InHistoryDetail::VT_LABEL, label);
   }
   #[inline]
   pub fn add_text(&mut self, text: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InApprovalParagraph<'b >>>>) {
@@ -360037,122 +360855,6 @@ impl core::fmt::Debug for PairOfComputerKeyAndInProgramsProgram<'_> {
       ds.finish()
   }
 }
-pub enum PairOfFixedTextAndTextOffset {}
-#[derive(Copy, Clone, PartialEq)]
-
-pub struct PairOfFixedTextAndText<'a> {
-  pub _tab: flatbuffers::Table<'a>,
-}
-
-impl<'a> flatbuffers::Follow<'a> for PairOfFixedTextAndText<'a> {
-  type Inner = PairOfFixedTextAndText<'a>;
-  #[inline]
-  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
-    Self { _tab: flatbuffers::Table::new(buf, loc) }
-  }
-}
-
-impl<'a> PairOfFixedTextAndText<'a> {
-  pub const VT_FIRST: flatbuffers::VOffsetT = 4;
-  pub const VT_SECOND: flatbuffers::VOffsetT = 6;
-
-  #[inline]
-  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
-    PairOfFixedTextAndText { _tab: table }
-  }
-  #[allow(unused_mut)]
-  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
-    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
-    args: &'args PairOfFixedTextAndTextArgs<'args>
-  ) -> flatbuffers::WIPOffset<PairOfFixedTextAndText<'bldr>> {
-    let mut builder = PairOfFixedTextAndTextBuilder::new(_fbb);
-    if let Some(x) = args.second { builder.add_second(x); }
-    if let Some(x) = args.first { builder.add_first(x); }
-    builder.finish()
-  }
-
-
-  #[inline]
-  pub fn first(&self) -> &'a str {
-    // Safety:
-    // Created from valid Table for this object
-    // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(PairOfFixedTextAndText::VT_FIRST, None).unwrap()}
-  }
-  #[inline]
-  pub fn second(&self) -> &'a str {
-    // Safety:
-    // Created from valid Table for this object
-    // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(PairOfFixedTextAndText::VT_SECOND, None).unwrap()}
-  }
-}
-
-impl flatbuffers::Verifiable for PairOfFixedTextAndText<'_> {
-  #[inline]
-  fn run_verifier(
-    v: &mut flatbuffers::Verifier, pos: usize
-  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
-    use self::flatbuffers::Verifiable;
-    v.visit_table(pos)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("first", Self::VT_FIRST, true)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("second", Self::VT_SECOND, true)?
-     .finish();
-    Ok(())
-  }
-}
-pub struct PairOfFixedTextAndTextArgs<'a> {
-    pub first: Option<flatbuffers::WIPOffset<&'a str>>,
-    pub second: Option<flatbuffers::WIPOffset<&'a str>>,
-}
-impl<'a> Default for PairOfFixedTextAndTextArgs<'a> {
-  #[inline]
-  fn default() -> Self {
-    PairOfFixedTextAndTextArgs {
-      first: None, // required field
-      second: None, // required field
-    }
-  }
-}
-
-pub struct PairOfFixedTextAndTextBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
-  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
-  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
-}
-impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> PairOfFixedTextAndTextBuilder<'a, 'b, A> {
-  #[inline]
-  pub fn add_first(&mut self, first: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(PairOfFixedTextAndText::VT_FIRST, first);
-  }
-  #[inline]
-  pub fn add_second(&mut self, second: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(PairOfFixedTextAndText::VT_SECOND, second);
-  }
-  #[inline]
-  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> PairOfFixedTextAndTextBuilder<'a, 'b, A> {
-    let start = _fbb.start_table();
-    PairOfFixedTextAndTextBuilder {
-      fbb_: _fbb,
-      start_: start,
-    }
-  }
-  #[inline]
-  pub fn finish(self) -> flatbuffers::WIPOffset<PairOfFixedTextAndText<'a>> {
-    let o = self.fbb_.end_table(self.start_);
-    self.fbb_.required(o, PairOfFixedTextAndText::VT_FIRST,"first");
-    self.fbb_.required(o, PairOfFixedTextAndText::VT_SECOND,"second");
-    flatbuffers::WIPOffset::new(o.value())
-  }
-}
-
-impl core::fmt::Debug for PairOfFixedTextAndText<'_> {
-  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-    let mut ds = f.debug_struct("PairOfFixedTextAndText");
-      ds.field("first", &self.first());
-      ds.field("second", &self.second());
-      ds.finish()
-  }
-}
 pub enum PairOfFonsoIdAndFaceOffset {}
 #[derive(Copy, Clone, PartialEq)]
 
@@ -361194,35 +361896,35 @@ impl core::fmt::Debug for PairOfInSentencesSentenceAndInSentencesSentence<'_> {
       ds.finish()
   }
 }
-pub enum PairOfInSentencesSentenceAndListNamed13InOrderOffset {}
+pub enum PairOfInSentencesSentenceAndListNamed14InOrderOffset {}
 #[derive(Copy, Clone, PartialEq)]
 
-pub struct PairOfInSentencesSentenceAndListNamed13InOrder<'a> {
+pub struct PairOfInSentencesSentenceAndListNamed14InOrder<'a> {
   pub _tab: flatbuffers::Table<'a>,
 }
 
-impl<'a> flatbuffers::Follow<'a> for PairOfInSentencesSentenceAndListNamed13InOrder<'a> {
-  type Inner = PairOfInSentencesSentenceAndListNamed13InOrder<'a>;
+impl<'a> flatbuffers::Follow<'a> for PairOfInSentencesSentenceAndListNamed14InOrder<'a> {
+  type Inner = PairOfInSentencesSentenceAndListNamed14InOrder<'a>;
   #[inline]
   unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
     Self { _tab: flatbuffers::Table::new(buf, loc) }
   }
 }
 
-impl<'a> PairOfInSentencesSentenceAndListNamed13InOrder<'a> {
+impl<'a> PairOfInSentencesSentenceAndListNamed14InOrder<'a> {
   pub const VT_FIRST: flatbuffers::VOffsetT = 4;
   pub const VT_SECOND: flatbuffers::VOffsetT = 6;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
-    PairOfInSentencesSentenceAndListNamed13InOrder { _tab: table }
+    PairOfInSentencesSentenceAndListNamed14InOrder { _tab: table }
   }
   #[allow(unused_mut)]
   pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
     _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
-    args: &'args PairOfInSentencesSentenceAndListNamed13InOrderArgs<'args>
-  ) -> flatbuffers::WIPOffset<PairOfInSentencesSentenceAndListNamed13InOrder<'bldr>> {
-    let mut builder = PairOfInSentencesSentenceAndListNamed13InOrderBuilder::new(_fbb);
+    args: &'args PairOfInSentencesSentenceAndListNamed14InOrderArgs<'args>
+  ) -> flatbuffers::WIPOffset<PairOfInSentencesSentenceAndListNamed14InOrder<'bldr>> {
+    let mut builder = PairOfInSentencesSentenceAndListNamed14InOrderBuilder::new(_fbb);
     if let Some(x) = args.second { builder.add_second(x); }
     if let Some(x) = args.first { builder.add_first(x); }
     builder.finish()
@@ -361234,18 +361936,18 @@ impl<'a> PairOfInSentencesSentenceAndListNamed13InOrder<'a> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(PairOfInSentencesSentenceAndListNamed13InOrder::VT_FIRST, None).unwrap()}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(PairOfInSentencesSentenceAndListNamed14InOrder::VT_FIRST, None).unwrap()}
   }
   #[inline]
   pub fn second(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSentencesSentence<'a>>>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSentencesSentence>>>>(PairOfInSentencesSentenceAndListNamed13InOrder::VT_SECOND, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSentencesSentence>>>>(PairOfInSentencesSentenceAndListNamed14InOrder::VT_SECOND, None)}
   }
 }
 
-impl flatbuffers::Verifiable for PairOfInSentencesSentenceAndListNamed13InOrder<'_> {
+impl flatbuffers::Verifiable for PairOfInSentencesSentenceAndListNamed14InOrder<'_> {
   #[inline]
   fn run_verifier(
     v: &mut flatbuffers::Verifier, pos: usize
@@ -361258,52 +361960,52 @@ impl flatbuffers::Verifiable for PairOfInSentencesSentenceAndListNamed13InOrder<
     Ok(())
   }
 }
-pub struct PairOfInSentencesSentenceAndListNamed13InOrderArgs<'a> {
+pub struct PairOfInSentencesSentenceAndListNamed14InOrderArgs<'a> {
     pub first: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
     pub second: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSentencesSentence<'a>>>>>,
 }
-impl<'a> Default for PairOfInSentencesSentenceAndListNamed13InOrderArgs<'a> {
+impl<'a> Default for PairOfInSentencesSentenceAndListNamed14InOrderArgs<'a> {
   #[inline]
   fn default() -> Self {
-    PairOfInSentencesSentenceAndListNamed13InOrderArgs {
+    PairOfInSentencesSentenceAndListNamed14InOrderArgs {
       first: None, // required field
       second: None,
     }
   }
 }
 
-pub struct PairOfInSentencesSentenceAndListNamed13InOrderBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+pub struct PairOfInSentencesSentenceAndListNamed14InOrderBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
   fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
   start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
 }
-impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> PairOfInSentencesSentenceAndListNamed13InOrderBuilder<'a, 'b, A> {
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> PairOfInSentencesSentenceAndListNamed14InOrderBuilder<'a, 'b, A> {
   #[inline]
   pub fn add_first(&mut self, first: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(PairOfInSentencesSentenceAndListNamed13InOrder::VT_FIRST, first);
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(PairOfInSentencesSentenceAndListNamed14InOrder::VT_FIRST, first);
   }
   #[inline]
   pub fn add_second(&mut self, second: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InSentencesSentence<'b >>>>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(PairOfInSentencesSentenceAndListNamed13InOrder::VT_SECOND, second);
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(PairOfInSentencesSentenceAndListNamed14InOrder::VT_SECOND, second);
   }
   #[inline]
-  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> PairOfInSentencesSentenceAndListNamed13InOrderBuilder<'a, 'b, A> {
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> PairOfInSentencesSentenceAndListNamed14InOrderBuilder<'a, 'b, A> {
     let start = _fbb.start_table();
-    PairOfInSentencesSentenceAndListNamed13InOrderBuilder {
+    PairOfInSentencesSentenceAndListNamed14InOrderBuilder {
       fbb_: _fbb,
       start_: start,
     }
   }
   #[inline]
-  pub fn finish(self) -> flatbuffers::WIPOffset<PairOfInSentencesSentenceAndListNamed13InOrder<'a>> {
+  pub fn finish(self) -> flatbuffers::WIPOffset<PairOfInSentencesSentenceAndListNamed14InOrder<'a>> {
     let o = self.fbb_.end_table(self.start_);
-    self.fbb_.required(o, PairOfInSentencesSentenceAndListNamed13InOrder::VT_FIRST,"first");
+    self.fbb_.required(o, PairOfInSentencesSentenceAndListNamed14InOrder::VT_FIRST,"first");
     flatbuffers::WIPOffset::new(o.value())
   }
 }
 
-impl core::fmt::Debug for PairOfInSentencesSentenceAndListNamed13InOrder<'_> {
+impl core::fmt::Debug for PairOfInSentencesSentenceAndListNamed14InOrder<'_> {
   fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-    let mut ds = f.debug_struct("PairOfInSentencesSentenceAndListNamed13InOrder");
+    let mut ds = f.debug_struct("PairOfInSentencesSentenceAndListNamed14InOrder");
       ds.field("first", &self.first());
       ds.field("second", &self.second());
       ds.finish()
@@ -361541,35 +362243,35 @@ impl core::fmt::Debug for PairOfInWordsTargetAndInDocumentsOpens<'_> {
       ds.finish()
   }
 }
-pub enum PairOfListNamed524InOrderAndListNamed524InOrderOffset {}
+pub enum PairOfListNamed529InOrderAndListNamed529InOrderOffset {}
 #[derive(Copy, Clone, PartialEq)]
 
-pub struct PairOfListNamed524InOrderAndListNamed524InOrder<'a> {
+pub struct PairOfListNamed529InOrderAndListNamed529InOrder<'a> {
   pub _tab: flatbuffers::Table<'a>,
 }
 
-impl<'a> flatbuffers::Follow<'a> for PairOfListNamed524InOrderAndListNamed524InOrder<'a> {
-  type Inner = PairOfListNamed524InOrderAndListNamed524InOrder<'a>;
+impl<'a> flatbuffers::Follow<'a> for PairOfListNamed529InOrderAndListNamed529InOrder<'a> {
+  type Inner = PairOfListNamed529InOrderAndListNamed529InOrder<'a>;
   #[inline]
   unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
     Self { _tab: flatbuffers::Table::new(buf, loc) }
   }
 }
 
-impl<'a> PairOfListNamed524InOrderAndListNamed524InOrder<'a> {
+impl<'a> PairOfListNamed529InOrderAndListNamed529InOrder<'a> {
   pub const VT_FIRST: flatbuffers::VOffsetT = 4;
   pub const VT_SECOND: flatbuffers::VOffsetT = 6;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
-    PairOfListNamed524InOrderAndListNamed524InOrder { _tab: table }
+    PairOfListNamed529InOrderAndListNamed529InOrder { _tab: table }
   }
   #[allow(unused_mut)]
   pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
     _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
-    args: &'args PairOfListNamed524InOrderAndListNamed524InOrderArgs<'args>
-  ) -> flatbuffers::WIPOffset<PairOfListNamed524InOrderAndListNamed524InOrder<'bldr>> {
-    let mut builder = PairOfListNamed524InOrderAndListNamed524InOrderBuilder::new(_fbb);
+    args: &'args PairOfListNamed529InOrderAndListNamed529InOrderArgs<'args>
+  ) -> flatbuffers::WIPOffset<PairOfListNamed529InOrderAndListNamed529InOrder<'bldr>> {
+    let mut builder = PairOfListNamed529InOrderAndListNamed529InOrderBuilder::new(_fbb);
     if let Some(x) = args.second { builder.add_second(x); }
     if let Some(x) = args.first { builder.add_first(x); }
     builder.finish()
@@ -361581,18 +362283,18 @@ impl<'a> PairOfListNamed524InOrderAndListNamed524InOrder<'a> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalwordsSettingValue>>>>(PairOfListNamed524InOrderAndListNamed524InOrder::VT_FIRST, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalwordsSettingValue>>>>(PairOfListNamed529InOrderAndListNamed529InOrder::VT_FIRST, None)}
   }
   #[inline]
   pub fn second(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalwordsSettingValue<'a>>>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalwordsSettingValue>>>>(PairOfListNamed524InOrderAndListNamed524InOrder::VT_SECOND, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalwordsSettingValue>>>>(PairOfListNamed529InOrderAndListNamed529InOrder::VT_SECOND, None)}
   }
 }
 
-impl flatbuffers::Verifiable for PairOfListNamed524InOrderAndListNamed524InOrder<'_> {
+impl flatbuffers::Verifiable for PairOfListNamed529InOrderAndListNamed529InOrder<'_> {
   #[inline]
   fn run_verifier(
     v: &mut flatbuffers::Verifier, pos: usize
@@ -361605,51 +362307,51 @@ impl flatbuffers::Verifiable for PairOfListNamed524InOrderAndListNamed524InOrder
     Ok(())
   }
 }
-pub struct PairOfListNamed524InOrderAndListNamed524InOrderArgs<'a> {
+pub struct PairOfListNamed529InOrderAndListNamed529InOrderArgs<'a> {
     pub first: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalwordsSettingValue<'a>>>>>,
     pub second: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalwordsSettingValue<'a>>>>>,
 }
-impl<'a> Default for PairOfListNamed524InOrderAndListNamed524InOrderArgs<'a> {
+impl<'a> Default for PairOfListNamed529InOrderAndListNamed529InOrderArgs<'a> {
   #[inline]
   fn default() -> Self {
-    PairOfListNamed524InOrderAndListNamed524InOrderArgs {
+    PairOfListNamed529InOrderAndListNamed529InOrderArgs {
       first: None,
       second: None,
     }
   }
 }
 
-pub struct PairOfListNamed524InOrderAndListNamed524InOrderBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+pub struct PairOfListNamed529InOrderAndListNamed529InOrderBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
   fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
   start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
 }
-impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> PairOfListNamed524InOrderAndListNamed524InOrderBuilder<'a, 'b, A> {
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> PairOfListNamed529InOrderAndListNamed529InOrderBuilder<'a, 'b, A> {
   #[inline]
   pub fn add_first(&mut self, first: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InApprovalwordsSettingValue<'b >>>>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(PairOfListNamed524InOrderAndListNamed524InOrder::VT_FIRST, first);
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(PairOfListNamed529InOrderAndListNamed529InOrder::VT_FIRST, first);
   }
   #[inline]
   pub fn add_second(&mut self, second: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InApprovalwordsSettingValue<'b >>>>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(PairOfListNamed524InOrderAndListNamed524InOrder::VT_SECOND, second);
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(PairOfListNamed529InOrderAndListNamed529InOrder::VT_SECOND, second);
   }
   #[inline]
-  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> PairOfListNamed524InOrderAndListNamed524InOrderBuilder<'a, 'b, A> {
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> PairOfListNamed529InOrderAndListNamed529InOrderBuilder<'a, 'b, A> {
     let start = _fbb.start_table();
-    PairOfListNamed524InOrderAndListNamed524InOrderBuilder {
+    PairOfListNamed529InOrderAndListNamed529InOrderBuilder {
       fbb_: _fbb,
       start_: start,
     }
   }
   #[inline]
-  pub fn finish(self) -> flatbuffers::WIPOffset<PairOfListNamed524InOrderAndListNamed524InOrder<'a>> {
+  pub fn finish(self) -> flatbuffers::WIPOffset<PairOfListNamed529InOrderAndListNamed529InOrder<'a>> {
     let o = self.fbb_.end_table(self.start_);
     flatbuffers::WIPOffset::new(o.value())
   }
 }
 
-impl core::fmt::Debug for PairOfListNamed524InOrderAndListNamed524InOrder<'_> {
+impl core::fmt::Debug for PairOfListNamed529InOrderAndListNamed529InOrder<'_> {
   fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-    let mut ds = f.debug_struct("PairOfListNamed524InOrderAndListNamed524InOrder");
+    let mut ds = f.debug_struct("PairOfListNamed529InOrderAndListNamed529InOrder");
       ds.field("first", &self.first());
       ds.field("second", &self.second());
       ds.finish()

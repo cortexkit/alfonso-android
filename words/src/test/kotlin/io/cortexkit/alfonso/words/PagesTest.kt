@@ -13,6 +13,7 @@ import io.cortexkit.alfonso.bridge.OmissionReason
 import io.cortexkit.alfonso.bridge.PageOmission
 import io.cortexkit.alfonso.bridge.Prompt
 import io.cortexkit.alfonso.bridge.Refused
+import io.cortexkit.alfonso.bridge.approval.At as CardAt
 import io.cortexkit.alfonso.bridge.approval.CardText
 import io.cortexkit.alfonso.bridge.approval.Check
 import io.cortexkit.alfonso.bridge.approval.CheckAbout
@@ -208,7 +209,7 @@ class PagesTest {
     @Test
     fun `what Android asks before a yes says what the person has just read and tapped`() {
         fun check(question: String, about: CheckAbout): List<String?> {
-            val check = Check(CardText(question), Asker.NotNamed, CardPlace.On("workshop"), CardText("Allow once"), about)
+            val check = Check(CardText(question, CardAt.Piece), Asker.NotNamed, CardPlace.On("workshop"), CardText("Allow once", CardAt.Piece), about)
             return page(PromptPage(ApprovalWords.checkTitle(check), Line.Ours(ApprovalWords.checkLine(check))))
         }
         val second = "“Allow once” · on workshop"

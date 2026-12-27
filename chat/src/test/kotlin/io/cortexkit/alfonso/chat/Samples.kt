@@ -134,7 +134,7 @@ internal fun bullets(vararg items: String) = Block.List(null, items.map { ListIt
 
 internal val still = Flow(grows = false, fresh = null)
 
-internal fun row(key: String, says: Says, above: Above = Above.Apart, under: String? = null, isStopped: Boolean = false) = Row(key, at = null, above, under, isStopped, says)
+internal fun row(key: String, says: Says, above: Above = Above.Apart, under: String? = null, isStopped: Boolean = false) = Row(key, language = "en", at = null, above, under, isStopped, says)
 internal infix fun Row.at(moment: Long) = copy(at = moment)
 
 internal fun me(

@@ -171,6 +171,8 @@ impl fmt::Debug for OfAWork {
 /// Something that has happened.
 #[derive(Debug)]
 pub enum Event {
+    /// The app's language changed without closing the chat.
+    Language(sentences::Language),
     /// The person opens a page. Another one that is open is left.
     Open {
         /// Whose page.

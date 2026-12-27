@@ -236,7 +236,7 @@ impl Work {
             self.job(Job::Chat(ChatJob::Forget(chat)));
         }
         let technical = self.features.facts().told.technical;
-        let mut chatting = Chatting::new(Zone::Local, kept, levels, technical);
+        let mut chatting = Chatting::new(Zone::Local, self.app_language, kept, levels, technical);
         chatting.finds_cards(cards, now);
         self.chats.chatting = Some(chatting);
     }

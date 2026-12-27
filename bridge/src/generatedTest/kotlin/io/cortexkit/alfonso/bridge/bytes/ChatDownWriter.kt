@@ -106,7 +106,6 @@ import io.cortexkit.alfonso.bridge.flat.InChatWhoseVariant as FlatInChatWhoseVar
 import io.cortexkit.alfonso.bridge.flat.InChatWhy as FlatInChatWhy
 import io.cortexkit.alfonso.bridge.flat.InChatWhyVariant as FlatInChatWhyVariant
 import io.cortexkit.alfonso.bridge.flat.InChatWords as FlatInChatWords
-import io.cortexkit.alfonso.bridge.flat.PairOfFixedTextAndText as FlatPairOfFixedTextAndText
 import io.cortexkit.alfonso.bridge.flat.PairOfI64AndI64 as FlatPairOfI64AndI64
 import io.cortexkit.alfonso.bridge.flat.PairOfMaybeTextPlainAndText as FlatPairOfMaybeTextPlainAndText
 import io.cortexkit.alfonso.bridge.flat.PairOfTextAndText as FlatPairOfTextAndText
@@ -189,10 +188,12 @@ internal class ChatDownWriter(private val all: DownWriter, to: FlatBufferBuilder
 
     fun inChatRow(from: RowOfChat): Int {
         val key = text(from.key)
+        val language = text(from.language)
         val under = from.under?.let { text(it) } ?: 0
         val says = inChatSays(from.says)
         FlatInChatRow.startInChatRow(to)
         FlatInChatRow.addKey(to, key)
+        FlatInChatRow.addLanguage(to, language)
         from.at?.let { present { FlatInChatRow.addAt(to, it) } }
         FlatInChatRow.addAbove(to, from.above.ordinal)
         FlatInChatRow.addUnder(to, under)
@@ -264,7 +265,7 @@ internal class ChatDownWriter(private val all: DownWriter, to: FlatBufferBuilder
             FlatInChatSays.endInChatSays(to)
         }
         is SaysOfChat.Arrivals -> {
-            val delivery = from.delivery?.let { pairOfFixedTextAndText(it) } ?: 0
+            val delivery = from.delivery?.let { pairOfTextAndText(it) } ?: 0
             val rows = places(from.rows) { inChatLetter(it) }
             FlatInChatSays.startInChatSays(to)
             FlatInChatSays.addVariant(to, FlatInChatSaysVariant.Arrivals)
@@ -631,11 +632,11 @@ internal class ChatDownWriter(private val all: DownWriter, to: FlatBufferBuilder
             FlatInChatArrivalOpens.endInChatArrivalOpens(to)
         }
         is ArrivalOpensOfChat.Sent -> {
-            val itsTo = text(from.to)
+            val sentTo = from.to?.let { text(it) } ?: 0
             val sentMessage = from.message?.let { text(it) } ?: 0
             FlatInChatArrivalOpens.startInChatArrivalOpens(to)
             FlatInChatArrivalOpens.addVariant(to, FlatInChatArrivalOpensVariant.Sent)
-            FlatInChatArrivalOpens.addTo(to, itsTo)
+            FlatInChatArrivalOpens.addSentTo(to, sentTo)
             FlatInChatArrivalOpens.addSentMessage(to, sentMessage)
             FlatInChatArrivalOpens.endInChatArrivalOpens(to)
         }
@@ -701,7 +702,7 @@ internal class ChatDownWriter(private val all: DownWriter, to: FlatBufferBuilder
     }
 
     fun inChatNotice(from: NoticeOfChat): Int {
-        val delivery = from.delivery?.let { pairOfFixedTextAndText(it) } ?: 0
+        val delivery = from.delivery?.let { pairOfTextAndText(it) } ?: 0
         val letter = inChatLetter(from.letter)
         val form = all.display.inDisplayForm(from.form)
         val card = from.card?.let { all.display.inDisplayRowCard(it) } ?: 0
@@ -1201,15 +1202,6 @@ internal class ChatDownWriter(private val all: DownWriter, to: FlatBufferBuilder
         FlatInChatHit.addMarks(to, marks)
         FlatInChatHit.addIsCut(to, from.isCut)
         return FlatInChatHit.endInChatHit(to)
-    }
-
-    private fun pairOfFixedTextAndText(from: Pair<String, String>): Int {
-        val first = text(from.first)
-        val second = text(from.second)
-        FlatPairOfFixedTextAndText.startPairOfFixedTextAndText(to)
-        FlatPairOfFixedTextAndText.addFirst(to, first)
-        FlatPairOfFixedTextAndText.addSecond(to, second)
-        return FlatPairOfFixedTextAndText.endPairOfFixedTextAndText(to)
     }
 
     private fun pairOfI64AndI64(from: Pair<Long, Long>): Int {

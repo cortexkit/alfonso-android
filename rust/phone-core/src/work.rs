@@ -1853,6 +1853,7 @@ impl Work {
                 let language = phone_feature::causes::app_language(&code);
                 if self.app_language != language {
                     self.app_language = language;
+                    self.chatting(|chatting| chatting.use_language(language, now));
                     self.joining_uses_language();
                     self.asking_uses_language();
                     self.doing(|doing| doing.changes_app_language(language));

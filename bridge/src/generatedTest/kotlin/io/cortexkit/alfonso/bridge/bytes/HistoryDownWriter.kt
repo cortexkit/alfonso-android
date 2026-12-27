@@ -70,7 +70,7 @@ internal class HistoryDownWriter(private val all: DownWriter, to: FlatBufferBuil
         val who = inHistoryWho(from.who)
         val forWhom = places(from.forWhom) { inHistoryNamed(it) }
         val what = inHistoryWhat(from.what)
-        val asked = from.asked?.let { text(it.text) } ?: 0
+        val asked = from.asked?.let { all.approval.inApprovalCardText(it) } ?: 0
         val given = inHistoryGiven(from.given)
         val by = inHistoryBy(from.by)
         val computer = from.computer?.let { all.permissions.inPermissionsComputerName(it) } ?: 0
@@ -97,7 +97,7 @@ internal class HistoryDownWriter(private val all: DownWriter, to: FlatBufferBuil
         }
         is WhoOfHistory.Worker -> {
             val of = inHistoryNamed(from.of)
-            val title = from.title?.let { text(it.text) } ?: 0
+            val title = from.title?.let { all.approval.inApprovalCardText(it) } ?: 0
             FlatInHistoryWho.startInHistoryWho(to)
             FlatInHistoryWho.addVariant(to, FlatInHistoryWhoVariant.Worker)
             FlatInHistoryWho.addOf(to, of)
@@ -105,7 +105,7 @@ internal class HistoryDownWriter(private val all: DownWriter, to: FlatBufferBuil
             FlatInHistoryWho.endInHistoryWho(to)
         }
         is WhoOfHistory.Other -> {
-            val text = text(from.text.text)
+            val text = all.approval.inApprovalCardText(from.text)
             FlatInHistoryWho.startInHistoryWho(to)
             FlatInHistoryWho.addVariant(to, FlatInHistoryWhoVariant.Other)
             FlatInHistoryWho.addText(to, text)
@@ -158,7 +158,7 @@ internal class HistoryDownWriter(private val all: DownWriter, to: FlatBufferBuil
     }
 
     fun inHistoryGiven(from: GivenOfHistory): Int {
-        val answer = from.answer?.let { text(it.text) } ?: 0
+        val answer = from.answer?.let { all.approval.inApprovalCardText(it) } ?: 0
         FlatInHistoryGiven.startInHistoryGiven(to)
         FlatInHistoryGiven.addEffect(to, from.effect.ordinal)
         FlatInHistoryGiven.addAnswer(to, answer)
@@ -349,14 +349,14 @@ internal class HistoryDownWriter(private val all: DownWriter, to: FlatBufferBuil
         val who = inHistoryWho(from.who)
         val forWhom = places(from.forWhom) { inHistoryNamed(it) }
         val what = inHistoryWhat(from.what)
-        val summary = from.summary?.let { text(it.text) } ?: 0
-        val title = from.title?.let { text(it.text) } ?: 0
+        val summary = from.summary?.let { all.approval.inApprovalCardText(it) } ?: 0
+        val title = from.title?.let { all.approval.inApprovalCardText(it) } ?: 0
         val prompt = places(from.prompt) { all.approval.inApprovalParagraph(it) }
         val target = from.target?.let { all.approval.inApprovalTarget(it) } ?: 0
         val facts = places(from.facts) { inHistoryDetail(it) }
         val details = places(from.details) { inHistoryDetail(it) }
         val refused = places(from.refused) { inHistoryDetail(it) }
-        val picked = places(from.picked) { text(it.text) }
+        val picked = places(from.picked) { all.approval.inApprovalCardText(it) }
         val given = inHistoryGiven(from.given)
         val by = inHistoryBy(from.by)
         val permissionsOf = places(from.permissionsOf) { inHistoryNamed(it) }
@@ -385,7 +385,7 @@ internal class HistoryDownWriter(private val all: DownWriter, to: FlatBufferBuil
     }
 
     fun inHistoryDetail(from: DetailOfHistory): Int {
-        val label = from.label?.let { text(it.text) } ?: 0
+        val label = from.label?.let { all.approval.inApprovalCardText(it) } ?: 0
         val text = places(from.text) { all.approval.inApprovalParagraph(it) }
         FlatInHistoryDetail.startInHistoryDetail(to)
         FlatInHistoryDetail.addLabel(to, label)

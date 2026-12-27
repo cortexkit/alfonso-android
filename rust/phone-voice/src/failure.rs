@@ -24,6 +24,11 @@ pub enum Why {
         /// The approval that would lift it, if there is one.
         card: Option<String>,
     },
+    /// Spending limits couldn't be checked; no limit was known to have been reached.
+    SpendingNotChecked {
+        /// Spending Tracker is still adding up earlier spending, rather than not answering.
+        unsettled: bool,
+    },
     /// CortexKit, which makes the list of models that the computers use, doesn't trust it any more.
     ModelListWithdrawn,
     /// It can't be checked just now whether the list of models is still good.
@@ -91,6 +96,9 @@ impl Failure {
         let why = match (&refusal.code[..], reason) {
             ("spend_limit_reached", _) => Why::SpendingLimit {
                 card: refusal.card.clone(),
+            },
+            ("spend_check_unavailable" | "spending_unsettled", _) => Why::SpendingNotChecked {
+                unsettled: refusal.code == "spending_unsettled",
             },
             ("engine_unavailable", Some("catalog_withdrawn")) => Why::ModelListWithdrawn,
             ("engine_unavailable", Some("catalog_unchecked")) => Why::ModelListUnchecked,

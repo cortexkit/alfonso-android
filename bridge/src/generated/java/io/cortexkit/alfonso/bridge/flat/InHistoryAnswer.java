@@ -42,12 +42,10 @@ public final class InHistoryAnswer extends Table {
   public io.cortexkit.alfonso.bridge.flat.InHistoryNamed.Vector forWhomVector(io.cortexkit.alfonso.bridge.flat.InHistoryNamed.Vector obj) { int o = __offset(12); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InHistoryWhat what() { return what(new io.cortexkit.alfonso.bridge.flat.InHistoryWhat()); }
   public io.cortexkit.alfonso.bridge.flat.InHistoryWhat what(io.cortexkit.alfonso.bridge.flat.InHistoryWhat obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public String summary() { int o = __offset(16); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer summaryAsByteBuffer() { return __vector_as_bytebuffer(16, 1); }
-  public ByteBuffer summaryInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 16, 1); }
-  public String title() { int o = __offset(18); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer titleAsByteBuffer() { return __vector_as_bytebuffer(18, 1); }
-  public ByteBuffer titleInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 18, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText summary() { return summary(new io.cortexkit.alfonso.bridge.flat.InApprovalCardText()); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText summary(io.cortexkit.alfonso.bridge.flat.InApprovalCardText obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText title() { return title(new io.cortexkit.alfonso.bridge.flat.InApprovalCardText()); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText title(io.cortexkit.alfonso.bridge.flat.InApprovalCardText obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalParagraph prompt(int j) { return prompt(new io.cortexkit.alfonso.bridge.flat.InApprovalParagraph(), j); }
   public io.cortexkit.alfonso.bridge.flat.InApprovalParagraph prompt(io.cortexkit.alfonso.bridge.flat.InApprovalParagraph obj, int j) { int o = __offset(20); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
   public int promptLength() { int o = __offset(20); return o != 0 ? __vector_len(o) : 0; }
@@ -70,10 +68,11 @@ public final class InHistoryAnswer extends Table {
   public int refusedLength() { int o = __offset(28); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InHistoryDetail.Vector refusedVector() { return refusedVector(new io.cortexkit.alfonso.bridge.flat.InHistoryDetail.Vector()); }
   public io.cortexkit.alfonso.bridge.flat.InHistoryDetail.Vector refusedVector(io.cortexkit.alfonso.bridge.flat.InHistoryDetail.Vector obj) { int o = __offset(28); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
-  public String picked(int j) { int o = __offset(30); return o != 0 ? __string(__vector(o) + j * 4) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText picked(int j) { return picked(new io.cortexkit.alfonso.bridge.flat.InApprovalCardText(), j); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText picked(io.cortexkit.alfonso.bridge.flat.InApprovalCardText obj, int j) { int o = __offset(30); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
   public int pickedLength() { int o = __offset(30); return o != 0 ? __vector_len(o) : 0; }
-  public StringVector pickedVector() { return pickedVector(new StringVector()); }
-  public StringVector pickedVector(StringVector obj) { int o = __offset(30); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText.Vector pickedVector() { return pickedVector(new io.cortexkit.alfonso.bridge.flat.InApprovalCardText.Vector()); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText.Vector pickedVector(io.cortexkit.alfonso.bridge.flat.InApprovalCardText.Vector obj) { int o = __offset(30); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InHistoryGiven given() { return given(new io.cortexkit.alfonso.bridge.flat.InHistoryGiven()); }
   public io.cortexkit.alfonso.bridge.flat.InHistoryGiven given(io.cortexkit.alfonso.bridge.flat.InHistoryGiven obj) { int o = __offset(32); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InHistoryBy by() { return by(new io.cortexkit.alfonso.bridge.flat.InHistoryBy()); }

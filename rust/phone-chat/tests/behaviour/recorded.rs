@@ -49,6 +49,18 @@ fn play_on(mut desk: Desk, answers: &[Value]) -> Desk {
 }
 
 #[test]
+fn chat_keeps_english_when_its_catalog_has_no_app_language() {
+    let answer = recorded!("chat-list-account-wait-v1/delivered");
+    let mut desk = play_on_desk(&[answer], Level::Everything);
+    let before = desk.chats.rows();
+    assert!(!before.is_empty());
+    assert!(before.iter().all(|row| row.language == "en"));
+    desk.give(Event::Language(sentences::Language::German));
+    desk.wait(250);
+    assert_eq!(desk.chats.rows(), before);
+}
+
+#[test]
 fn spend_check_chat_words_follow_the_clock_without_network_news() {
     const SHORT: &str = "Waiting: your spending can’t be checked right now.";
     const LONG: &str = "Waiting: your spending can’t be checked right now. The Spending Tracker may need attention. While it’s switched off, work goes on without limits.";
@@ -102,6 +114,15 @@ fn spend_check_chat_words_follow_the_clock_without_network_news() {
     assert_eq!(waiting(&queued).as_deref(), Some(BOUNDED));
     queued.wait(59_750);
     assert_eq!(waiting(&queued).as_deref(), Some(SHORT));
+
+    let mut unsettled: Value = serde_json::from_str(bounded).unwrap();
+    let run = &mut unsettled["entries"][3]["content"]["lastRun"];
+    run["reason"] = json!("spending_unsettled");
+    run["awaits"]["reason"] = json!("spending_unsettled");
+    has(
+        &play(&unsettled.to_string(), 0),
+        "Waiting: earlier spending is still being added up.",
+    );
 
     let mut ended: Value = serde_json::from_str(bounded).unwrap();
     let at = ended["atMs"].as_i64().unwrap();

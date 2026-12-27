@@ -4162,7 +4162,7 @@ heading “Settings on studio”
 text “Expires in 4 min”
 heading “Settings files, SETTINGS FILES”
 text “/home/example/repos/project/.cortexkit/example-module.jsonc, Project, Accepts that this file was already removed”
-text “/home/example/repos/project-second-checkout/.cortexkit/example-module.jsonc, Project, Accepts this file as it was changed by hand”
+text “/home/example/repos/project-second-checkout/.cortexkit/example-module.jsonc, Project, Accepts this file as it is now”
 button “Approve with your fingerprint”
 button “Decline”
 
@@ -4184,7 +4184,7 @@ heading “Settings on studio”
 text “Expires in 4 min”
 heading “Settings files, SETTINGS FILES”
 text “/home/example/repos/project/.cortexkit/example-module.jsonc, Project, Changes this file”
-text “/home/example/repos/.cortexkit/example-module.jsonc, Workspace, Accepts this file as it was changed by hand”
+text “/home/example/repos/.cortexkit/example-module.jsonc, Workspace, Accepts this file as it is now”
 text “/home/example/repos/project/.cortexkit/another-module.jsonc, Project, Accepts that this file was already removed”
 button “Approve with your fingerprint”
 button “Decline”
@@ -4207,7 +4207,7 @@ text “/home/example/.config/example/settings.jsonc”
 text “The settings file isn't valid JSON: expected a comma on line 3.”
 heading “Settings files, SETTINGS FILES”
 text “/home/example/repos/project/.cortexkit/example-module.jsonc, Project, Changes this file”
-text “/home/example/repos/.cortexkit/example-module.jsonc, Workspace, Accepts this file as it was changed by hand”
+text “/home/example/repos/.cortexkit/example-module.jsonc, Workspace, Accepts this file as it is now”
 text “/home/example/repos/project/.cortexkit/another-module.jsonc, Project, Accepts that this file was already removed”
 text “Allowed, The computer checks the approval before it changes anything., Jan 1, 12:00 AM”
 
@@ -4231,7 +4231,7 @@ text “/home/example/.config/example/settings.jsonc”
 text “The settings file isn't valid JSON: expected a comma on line 3.”
 heading “Settings files, SETTINGS FILES”
 text “/home/example/repos/project/.cortexkit/example-module.jsonc, Project, Changes this file”
-text “/home/example/repos/.cortexkit/example-module.jsonc, Workspace, Accepts this file as it was changed by hand”
+text “/home/example/repos/.cortexkit/example-module.jsonc, Workspace, Accepts this file as it is now”
 text “/home/example/repos/project/.cortexkit/another-module.jsonc, Project, Accepts that this file was already removed”
 button “Approve with your fingerprint”
 button “Undo the change”
@@ -4254,7 +4254,7 @@ text “/home/example/.config/example/settings.jsonc”
 text “The settings file isn't valid JSON: expected a comma on line 3.”
 heading “Settings files, SETTINGS FILES”
 text “/home/example/repos/project/.cortexkit/example-module.jsonc, Project, Changes this file”
-text “/home/example/repos/.cortexkit/example-module.jsonc, Workspace, Accepts this file as it was changed by hand”
+text “/home/example/repos/.cortexkit/example-module.jsonc, Workspace, Accepts this file as it is now”
 text “/home/example/repos/project/.cortexkit/another-module.jsonc, Project, Accepts that this file was already removed”
 text “Declined, Jan 1, 12:00 AM”
 

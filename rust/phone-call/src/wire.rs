@@ -486,6 +486,9 @@ impl Refusal {
             ("spend_limit_reached", _) => Why::SpendLimit {
                 card: self.card.clone(),
             },
+            ("spend_check_unavailable" | "spending_unsettled", _) => Why::SpendingNotChecked {
+                unsettled: self.code == "spending_unsettled",
+            },
             ("engine_unavailable", Some("catalog_withdrawn")) => Why::ModelsWithdrawn,
             ("engine_unavailable", Some("catalog_unchecked")) => Why::ModelsUnchecked,
             ("privacy_local_only", _) => Why::VoiceStaysHome,

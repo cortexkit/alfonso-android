@@ -27,6 +27,7 @@ import io.cortexkit.alfonso.bridge.OnApproval
 import io.cortexkit.alfonso.bridge.approval.Allow
 import io.cortexkit.alfonso.bridge.approval.AtVault
 import io.cortexkit.alfonso.bridge.approval.By
+import io.cortexkit.alfonso.bridge.approval.At as CardAt
 import io.cortexkit.alfonso.bridge.approval.CardText
 import io.cortexkit.alfonso.bridge.approval.Ending
 import io.cortexkit.alfonso.bridge.approval.FieldState
@@ -245,7 +246,7 @@ class ApprovalTest : AllowingTest() {
     @Test fun checking() = looks("checking", site2.copy(state = State.Checking("once"), options = emptyList()))
     @Test fun sending() = looks("sending", site2.copy(state = State.Sending("once")))
     @Test fun lost() = looks("not-known", site2.copy(state = State.NotKnown, options = emptyList()))
-    @Test fun allowed() = looks("allowed", ended(Ending.Allowed(CardText("Open it once")), outcome = Outcome.Done))
+    @Test fun allowed() = looks("allowed", ended(Ending.Allowed(CardText("Open it once", CardAt.Piece)), outcome = Outcome.Done))
     @Test fun `allowed for good`() =
         looks("allowed-for-good", ended(Ending.Allowed(null), outcome = null, lasting = listOf(PermissionLine("Juniper may read pages on tides.example.", emptyList()))))
     @Test fun declined() = looks("declined-elsewhere", ended(Ending.Declined(null), By.AnotherDevice))

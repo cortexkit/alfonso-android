@@ -105,6 +105,11 @@ pub enum Why {
         /// the computer of the call. Without a usable card the end asks the person for nothing they could open here.
         card: Option<String>,
     },
+    /// Spending limits couldn't be checked; no limit was known to have been reached.
+    SpendingNotChecked {
+        /// Spending Tracker is still adding up earlier spending, rather than not answering.
+        unsettled: bool,
+    },
     /// CortexKit doesn't trust its list of models any more.
     ModelsWithdrawn,
     /// CortexKit can't check its list of models at the moment.
@@ -166,6 +171,7 @@ impl Why {
         !matches!(
             self,
             Self::SpendLimit { .. }
+                | Self::SpendingNotChecked { .. }
                 | Self::ModelsWithdrawn
                 | Self::ModelsUnchecked
                 | Self::VoiceStaysHome

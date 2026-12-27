@@ -55,8 +55,8 @@ fn who(who: &Who) -> String {
         Who::Worker {
             of,
             title: Some(title),
-        } => format!("{}'s worker \"{}\"", fonso(of), title.0),
-        Who::Other(words) => format!("\"{}\"", words.0),
+        } => format!("{}'s worker \"{}\"", fonso(of), title.text),
+        Who::Other(words) => format!("\"{}\"", words.text),
         Who::NotNamed => "(nobody that is named)".to_owned(),
     }
 }
@@ -78,7 +78,8 @@ fn by(by: &By) -> String {
 
 /// A row as a person reads it: who, what, the answer and from where.
 fn line(row: &Row) -> [String; 4] {
-    let words = |text: &Option<CardText>| text.as_ref().map_or("(none)", |text| &text.0).to_owned();
+    let words =
+        |text: &Option<CardText>| text.as_ref().map_or("(none)", |text| &text.text).to_owned();
     let mut asked = who(&row.who);
     if !row.for_whom.is_empty() {
         let names: Vec<String> = row.for_whom.iter().map(fonso).collect();
@@ -110,14 +111,14 @@ fn shown(phone: &mut Phone) -> String {
         writeln!(out, "    {:?}, {:?}", one.what, one.given.effect).unwrap();
         for (name, text) in [("title", &one.title), ("summary", &one.summary)] {
             if let Some(text) = text {
-                writeln!(out, "    {name}: {}", text.0).unwrap();
+                writeln!(out, "    {name}: {}", text.text).unwrap();
             }
         }
         if !one.prompt.is_empty() {
             writeln!(out, "    prompt: {}", text(&one.prompt)).unwrap();
         }
         if let Some(target) = &one.target {
-            writeln!(out, "    about: {} \"{}\"", target.kind, target.label.0).unwrap();
+            writeln!(out, "    about: {} \"{}\"", target.kind, target.label.text).unwrap();
         }
         if let Some(id) = one.target.as_ref().and_then(|target| target.id.as_ref()) {
             writeln!(out, "    in the catalog: {id}").unwrap();
@@ -128,13 +129,13 @@ fn shown(phone: &mut Phone) -> String {
             ("not allowed", &one.refused),
         ] {
             for detail in details {
-                let label = detail.label.as_ref().map_or("(none)", |label| &label.0);
+                let label = detail.label.as_ref().map_or("(none)", |label| &label.text);
                 let kind = if detail.is_command { ", one width" } else { "" };
                 writeln!(out, "    {name}{kind}: {label}: {}", text(&detail.text)).unwrap();
             }
         }
         for picked in &one.picked {
-            writeln!(out, "    picked: {}", picked.0).unwrap();
+            writeln!(out, "    picked: {}", picked.text).unwrap();
         }
         for (is_so, words) in [
             (one.is_verified, "verified"),
@@ -363,7 +364,10 @@ fn the_rarer_members_are_read() {
     assert_eq!(open(0).for_whom, rows[0].for_whom);
     let plugin = open(1).target.expect("it's about a plugin");
     assert_eq!(plugin.id.as_deref(), Some("@example/plugin-mail"));
-    let picked = ["Garden beds", "Garden Club"].map(|text| CardText(text.to_owned()));
+    let picked = ["Garden beds", "Garden Club"].map(|text| CardText {
+        text: text.to_owned(),
+        at: phone_approval::At::AsWritten,
+    });
     assert_eq!(open(2).picked, picked);
     let shortened: Vec<bool> = (0..5).map(|at| open(at).is_shortened).collect();
     assert_eq!(shortened, [false, false, false, true, false]);

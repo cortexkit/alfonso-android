@@ -192,8 +192,9 @@ impl Doing {
             View::Approval => {
                 self.approvals.has_news = false;
                 let (number, page) = self.approvals.page()?;
+                let reading = phone_approval::PageReading::without_served(page.clone());
                 let words =
-                    Box::new(self.with_approval_words(|app| approval_words::page(page, app)));
+                    Box::new(self.with_approval_words(|app| approval_words::page(&reading, app)));
                 let (page, face) = (Box::new(page.clone()), self.approvals.face.clone());
                 Content::Approval {
                     number,
