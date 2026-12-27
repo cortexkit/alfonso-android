@@ -128,7 +128,7 @@ internal fun AtHome(core: Core, navigator: Navigator, open: OpenPages, facts: Ap
             },
             goes = {
                 when (it) {
-                    is ToHome.Menu -> navigator.goesHomeWay(it.way)
+                    is ToHome.Menu -> it.way.page()?.let(navigator::open) ?: navigator.showAll()
                     ToHome.Filter -> navigator.open(Sheet.Filter)
                     is ToHome.Question -> navigator.open(Destination.Question(it.question, null))
                     is ToHome.Approval -> navigator.open(Destination.Approval(it.approval.computer, it.approval.id))
@@ -180,7 +180,7 @@ internal fun AtDeskRail(core: Core, navigator: Navigator, open: OpenPages, home:
     val badge = bell?.facts?.let { it.approvals + it.questions + it.account + it.features + it.notices } ?: 0L
     DeskRail(
         shownHome(home, open.requestedFonso), remember { Around(ways) }, where.isAll, badge, screens::picksAtDesk,
-        screens::showsAllAtDesk, { navigator.open(Sheet.Bell) }, { if (it == Way.Fonsos) screens.showsAllAtDesk() else navigator.goesHomeWay(it) },
+        screens::showsAllAtDesk, { navigator.open(Sheet.Bell) }, { way -> way.page()?.let(screens::opensAtDesk) ?: screens.showsAllAtDesk() },
     )
 }
 
@@ -199,18 +199,19 @@ private fun shownHome(home: HomePage?, requested: FonsoId?) = remember(home, req
     }
 }
 
-private fun Navigator.goesHomeWay(way: Way) = when (way) {
-    Way.Fonsos -> showAll()
-    Way.Catalog -> open(Destination.Catalog)
-    Way.Hiring -> open(Destination.Hiring())
-    Way.Computers -> open(Destination.Computers)
-    Way.SignIns -> open(Destination.SignIns())
-    Way.Flows -> open(Destination.Flows(allFlows))
-    Way.Settings -> open(Destination.Settings(SettingsPage.All))
-    Way.Budgets -> open(Destination.Budgets)
-    Way.Quotas -> open(Destination.Quotas)
-    Way.Permissions -> open(Destination.Permissions())
-    Way.Rooms -> open(Destination.Rooms)
+/** The page to which this way leads. Null for the Fonsos, which lie below all pages. */
+private fun Way.page(): Destination? = when (this) {
+    Way.Fonsos -> null
+    Way.Catalog -> Destination.Catalog
+    Way.Hiring -> Destination.Hiring()
+    Way.Computers -> Destination.Computers
+    Way.SignIns -> Destination.SignIns()
+    Way.Flows -> Destination.Flows(allFlows)
+    Way.Settings -> Destination.Settings(SettingsPage.All)
+    Way.Budgets -> Destination.Budgets
+    Way.Quotas -> Destination.Quotas
+    Way.Permissions -> Destination.Permissions()
+    Way.Rooms -> Destination.Rooms
 }
 
 /** The sheet with which somebody chooses who stands in the dock. */

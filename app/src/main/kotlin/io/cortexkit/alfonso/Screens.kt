@@ -138,6 +138,9 @@ internal class Screens(private val application: AlfonsoApplication, private val 
 
     fun picksAtDesk(fonso: FonsoId) = leavesMakeupAtDesk { picks(fonso) }
 
+    fun opensAtDesk(page: Destination) =
+        if (navigator.where.value.losesMakeupTo(page)) leavesMakeupAtDesk { navigator.open(page) } else navigator.open(page)
+
     private fun picks(fonso: FonsoId) {
         if (fonso != (open.requestedFonso ?: core.pages.home.value?.facts?.chosen)) {
             focusedChat = null
@@ -329,6 +332,9 @@ internal class Screens(private val application: AlfonsoApplication, private val 
         core.onScreen = { if (writings.hasBegun) ScreenNote(navigator.note(core.timeOfDay()), place = "", words = writings.words()) else null }
     }
 }
+
+/** Whether what a Fonso is made of closes when [page] opens, because that lies below it and comes to the top. */
+internal fun Where.losesMakeupTo(page: Destination): Boolean = above.dropWhile { it.name != page.name }.any { it is Destination.MadeOf }
 
 /** Whether the chat beside the board counts as read. With [isCovered] something lies over it that isn't in [where]. */
 internal fun deskLayoutFor(where: Where, fonso: FonsoId?, attention: FonsoId?, isCovered: Boolean): DeskLayout {

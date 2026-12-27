@@ -26,6 +26,7 @@ import io.cortexkit.alfonso.bridge.features.OpenSecrets
 import io.cortexkit.alfonso.bridge.features.OpenSetup
 import io.cortexkit.alfonso.bridge.features.OpenShells
 import io.cortexkit.alfonso.bridge.features.OpenWorker
+import io.cortexkit.alfonso.bridge.makeup.Tab
 import io.cortexkit.alfonso.bridge.notes.Document
 import io.cortexkit.alfonso.bridge.notices.NoticeKey
 import io.cortexkit.alfonso.bridge.setup.Place
@@ -106,6 +107,15 @@ class OpenPagesTest {
 
     /** The home page is open, and the core knows it. */
     private fun begins() = assertEquals(listOf(View.Fonso(juniper)), goes())
+
+    @Test
+    fun `the page of a Fonso's makeup closes only for a page that lies below it`() {
+        val makeup = Destination.MadeOf(FonsoId("juniper"), Tab.Tools)
+        val where = Where(above = listOf(Destination.Catalog, makeup))
+        assertTrue("the catalog comes to the top", where.losesMakeupTo(Destination.Catalog))
+        assertFalse("the budgets lie over it", where.losesMakeupTo(Destination.Budgets))
+        assertFalse(Where(above = listOf(makeup, Destination.Catalog)).losesMakeupTo(Destination.Catalog))
+    }
 
     @Test
     fun `desk layout is sent before pages and presence alone opens nothing`() {
