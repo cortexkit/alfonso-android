@@ -7,6 +7,7 @@ use crate::support::*;
 const INSTALL: &str = "thalamus-harness-install-v1.6";
 const PHONE: &str = "thalamus-harness-install-phone-v1.1";
 const SWITCHED_OFF: &str = "thalamus-harness-switched-off-v1";
+const WITH_CAUSES: &str = "thalamus-causes-health-v1";
 const NOT_INSTALLED: &str = "thalamus-harness-not-installed-v1.1/";
 
 fn sample(file: &str) -> Vec<u8> {
@@ -414,6 +415,40 @@ fn every_answer_about_an_install_has_its_page() {
     assert!(matches!(line.kind, InstallKind::BesideOpenCode1(_)));
     seen.insert(name);
     assert_eq!(seen, recorded_replies(folder));
+}
+
+/// The page goes by the codes that it has always had. The exact cause beside them changes nothing on it.
+#[test]
+fn an_answer_that_names_its_cause_gives_the_same_page() {
+    let own: Vec<String> = files()
+        .into_iter()
+        .filter(|file| file.starts_with(WITH_CAUSES))
+        .collect();
+    let mut pages = BTreeSet::new();
+    for file in &own {
+        let body: Value = serde_json::from_slice(&sample(file)).expect("JSON");
+        let mut without = body.clone();
+        let is_row = file.ends_with(".row.json");
+        let at = if is_row { "" } else { "/detail" };
+        let place = without.pointer_mut(at).and_then(Value::as_object_mut);
+        assert!(
+            place.expect("an object").remove("causes").is_some(),
+            "{file}"
+        );
+        let page = |body: &Value| {
+            if is_row {
+                return read(&status(std::slice::from_ref(body)), Program::ClaudeCode);
+            }
+            let mut phone = pressed(Program::ClaudeCode, false);
+            phone.ended(answer(body.to_string().as_bytes()));
+            assert_eq!(phone.notes, 0);
+            told(phone.sheet())
+        };
+        assert_eq!(page(&body), page(&without), "{file}");
+        pages.insert(page(&body));
+    }
+    assert_eq!(own.len(), 7);
+    assert!(pages.len() > 4, "{pages:?}");
 }
 
 fn recorded_replies(folder: &str) -> BTreeSet<String> {

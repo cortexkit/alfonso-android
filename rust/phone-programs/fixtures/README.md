@@ -1,6 +1,6 @@
 # Recorded answers about programs
 
-Unchanged copies of four sets of Third-Party Harnesses (the repository `thalamus` at `8eeef9cb5e`, folder
+Unchanged copies of five sets of Third-Party Harnesses (the repository `thalamus` at `8eeef9cb5e`, folder
 `crates/thalamus-harness-module/test-vectors/`), under the same names. The service has made them with its real handlers. The
 programs, paths and sign-ins in them are the recorder's own, and no real person's computer is in them. The README in each folder
 says what every file is about, and is a part of the contract.
@@ -11,6 +11,7 @@ says what every file is about, and is a part of the contract.
 | `thalamus-harness-switched-off-v1` | the rows of a program that the person has switched off in the computer's settings |
 | `thalamus-harness-install-phone-v1.1` | the same as a paired phone gets it, with the person's no and a check that couldn't be done |
 | `thalamus-harness-not-installed-v1.1` | what is refused while a program is missing or broken, and which name the refusal has for it |
+| `thalamus-causes-health-v1` | rows and refusals that also name their exact cause, from before the service's release has them. Only those that a phone reads; the bodies about the service's own health stay out |
 
 Three things to know when reading them:
 

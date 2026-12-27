@@ -1,3 +1,10 @@
+d1e6115bffcf39cdda9ec1f1a3d4d28c4ffa9afaa1a7e792b2665a8f843547cf  thalamus-causes-health-v1/clock-wrong.refusal.json
+81f1dd5a88ee5e123d102148ccc3d11c333373f79167502b96708a48ad8f18e0  thalamus-causes-health-v1/download-damaged.row.json
+e6a6b2cfb8e79bacee471cfcb54d53833239510c5bba1043fa197fbe0d7e1b55  thalamus-causes-health-v1/download-failed.row.json
+612924a4313cd3260def4c36c1a15c41ca9d804d1507b6cab659ba280f0f187f  thalamus-causes-health-v1/program-has-fault.row.json
+32bd7ed14d109c21d64a25846374cbecc78f6808cc696021fda2b36fbf18361e  thalamus-causes-health-v1/program-in-use.refusal.json
+958e2779a3629136b72daad12a2af768a7dbdde804757c394982c5aafdecf9bb  thalamus-causes-health-v1/program-missing.row.json
+25a3eef88db30d820747f58bdbadcbc0eedb3e9a2f02cdefbfb4e428327e5ad8  thalamus-causes-health-v1/version-list-old.refusal.json
 065fdc48c38494348a485fc302c00a2698f70e84423cdaeed5f10c890e976b80  thalamus-harness-install-phone-v1.1/README.md
 61d17fffd49a93b602ef637e2343d007cd305e5ccda7df81ceb5b7bb5b663a11  thalamus-harness-install-phone-v1.1/SHA256SUMS
 337da223f01954e44ceaa7cdc771b91d590de0d5cd2cfe79936ef398db8271cb  thalamus-harness-install-phone-v1.1/install-again.params.json
