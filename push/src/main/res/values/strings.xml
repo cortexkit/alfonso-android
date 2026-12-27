@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- The groups, as Android's settings show them. -->
-    <string name="alerts_asks">Asks</string>
-    <string name="alerts_approvals">Approvals</string>
-    <string name="alerts_notices">Notices</string>
-</resources>

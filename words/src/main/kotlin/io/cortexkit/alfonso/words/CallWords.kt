@@ -14,7 +14,7 @@ import io.cortexkit.alfonso.bridge.call.Why as CallWhy
 /**
  * The words of a call with a Fonso: its page, the bar over other pages, and what Android's call notification says.
  *
- * The notification's two texts are the ones of `call/` ("Connecting…", "Voice call"), so one thing has one name there and
+ * The notification's two texts are the ones that `call/` shows ("Connecting…", "Voice call"), so one thing has one name there and
  * here. What was said on the call stands as [Line.Own], never inside our sentence. The card of an ended call and the page
  * of its whole conversation get their finished sentences from `phone-chat`.
  */

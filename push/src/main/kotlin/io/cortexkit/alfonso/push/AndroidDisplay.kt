@@ -126,10 +126,10 @@ internal class AndroidDisplay(private val context: Context, private val pictures
         manager.createNotificationChannels(
             listOf(
                 // With a sound, and on top of whatever is on the screen.
-                group(Group.Asks, R.string.alerts_asks, NotificationManager.IMPORTANCE_HIGH),
-                group(Group.Approvals, R.string.alerts_approvals, NotificationManager.IMPORTANCE_HIGH),
+                group(Group.Asks, WordsR.string.notif_asks, NotificationManager.IMPORTANCE_HIGH),
+                group(Group.Approvals, WordsR.string.notif_approvals, NotificationManager.IMPORTANCE_HIGH),
                 // Only with a sound.
-                group(Group.Notices, R.string.alerts_notices, NotificationManager.IMPORTANCE_DEFAULT),
+                group(Group.Notices, WordsR.string.notif_notices, NotificationManager.IMPORTANCE_DEFAULT),
             ),
         )
         hasGroups = true

@@ -62,6 +62,11 @@ class CommandWords(private val fonso: String?, private val computer: ComputerNam
         "summary_running" -> say(R.string.command_cant_summary)
         "not_managed" -> say(R.string.command_cant_not_managed, part(service))
         "not_bound" -> say(R.string.command_cant_not_there, part(service))
+        "nothing_running" -> say(R.string.command_nothing_running)
+        "program_not_answering" -> say(R.string.command_program_silent)
+        "not_supported_here" -> say(R.string.command_program_cant)
+        "already_on" -> say(R.string.command_already_on)
+        "already_off" -> say(R.string.command_already_off)
         else -> say(R.string.command_cant_other)
     }
 
@@ -92,6 +97,7 @@ class CommandWords(private val fonso: String?, private val computer: ComputerNam
         Notice.Hold -> say(R.string.command_hold)
         Notice.NotChecked -> say(R.string.command_not_checked)
         Notice.CheckNotPossible -> say(R.string.command_no_check)
+        Notice.ReplyNotEnded -> say(R.string.command_reply_not_ended)
         Notice.HasChanged -> say(R.string.command_changed)
     }
 
@@ -109,6 +115,8 @@ class CommandWords(private val fonso: String?, private val computer: ComputerNam
             "approval_busy" -> say(R.string.command_other_approval)
             "device_proof_required" -> say(R.string.command_no_proof)
             "request_conflict" -> say(R.string.command_conflict)
+            // Not why: a stop can also have been refused or overtaken, and then something may still be running.
+            "not_applied" -> say(R.string.command_nothing_changed)
             else -> say(R.string.command_refused)
         }
         is WhyNothing.Refused -> say(R.string.command_refused)
@@ -119,6 +127,8 @@ class CommandWords(private val fonso: String?, private val computer: ComputerNam
         How.Applied -> say(R.string.command_done)
         How.Scheduled -> say(R.string.command_scheduled, calledFonso(fonso))
         How.Started -> say(R.string.command_started)
+        How.StopIncomplete -> say(R.string.command_stop_incomplete)
+        How.ReplyNotEnded -> say(R.string.command_reply_not_ended)
         is How.NothingRan -> nothing(how.why, ended.key)
         is How.OtherWord -> say(R.string.command_other_end)
         How.Open -> say(R.string.command_uncertain, calledFonso(fonso))

@@ -234,6 +234,10 @@ impl Card {
         match came {
             Came::Answer(body) => match read_preview(&body) {
                 Some(preview) => {
+                    if self.notice == Some(Notice::ReplyNotEnded) && !preview.look.is_possible {
+                        // It has ended by itself meanwhile, and the preview says why there's nothing to run.
+                        self.notice = None;
+                    }
                     if was_pressed
                         && let Some(shown) = &mut self.shown
                         && shown.args == args
@@ -407,6 +411,14 @@ impl Card {
             self.unseen = Some(press);
             let since = turn.now.steady;
             self.phase = Phase::Summarizes { since, before };
+            return None;
+        }
+        if reply.how == How::ReplyNotEnded && !self.is_of_before {
+            self.unseen = Some(press);
+            self.rests_with(Notice::ReplyNotEnded, turn);
+            // The next run is a new one, and it begins with what it would do now.
+            self.shown = None;
+            self.reads_at(turn.now.steady, turn);
             return None;
         }
         let again = match &reply.how {

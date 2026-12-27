@@ -2158,13 +2158,14 @@ impl flatbuffers::SimpleToVerifyInSlice for InChangesDoneVariant {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_IN_CHANGES_RUN_STATE: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_IN_CHANGES_RUN_STATE: u8 = 2;
+pub const ENUM_MAX_IN_CHANGES_RUN_STATE: u8 = 3;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_IN_CHANGES_RUN_STATE: [InChangesRunState; 3] = [
+pub const ENUM_VALUES_IN_CHANGES_RUN_STATE: [InChangesRunState; 4] = [
   InChangesRunState::Applied,
   InChangesRunState::Scheduled,
   InChangesRunState::Started,
+  InChangesRunState::StopIncomplete,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -2175,13 +2176,15 @@ impl InChangesRunState {
   pub const Applied: Self = Self(0);
   pub const Scheduled: Self = Self(1);
   pub const Started: Self = Self(2);
+  pub const StopIncomplete: Self = Self(3);
 
   pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 2;
+  pub const ENUM_MAX: u8 = 3;
   pub const ENUM_VALUES: &'static [Self] = &[
     Self::Applied,
     Self::Scheduled,
     Self::Started,
+    Self::StopIncomplete,
   ];
   /// Returns the variant's name or "" if unknown.
   pub fn variant_name(self) -> Option<&'static str> {
@@ -2189,6 +2192,7 @@ impl InChangesRunState {
       Self::Applied => Some("Applied"),
       Self::Scheduled => Some("Scheduled"),
       Self::Started => Some("Started"),
+      Self::StopIncomplete => Some("StopIncomplete"),
       _ => None,
     }
   }
@@ -35397,14 +35401,15 @@ impl flatbuffers::SimpleToVerifyInSlice for InCommandsSummaryStepVariant {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_IN_COMMANDS_NOTICE_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_IN_COMMANDS_NOTICE_VARIANT: u8 = 4;
+pub const ENUM_MAX_IN_COMMANDS_NOTICE_VARIANT: u8 = 5;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_IN_COMMANDS_NOTICE_VARIANT: [InCommandsNoticeVariant; 5] = [
+pub const ENUM_VALUES_IN_COMMANDS_NOTICE_VARIANT: [InCommandsNoticeVariant; 6] = [
   InCommandsNoticeVariant::NothingRan,
   InCommandsNoticeVariant::Hold,
   InCommandsNoticeVariant::NotChecked,
   InCommandsNoticeVariant::CheckNotPossible,
+  InCommandsNoticeVariant::ReplyNotEnded,
   InCommandsNoticeVariant::HasChanged,
 ];
 
@@ -35417,15 +35422,17 @@ impl InCommandsNoticeVariant {
   pub const Hold: Self = Self(1);
   pub const NotChecked: Self = Self(2);
   pub const CheckNotPossible: Self = Self(3);
-  pub const HasChanged: Self = Self(4);
+  pub const ReplyNotEnded: Self = Self(4);
+  pub const HasChanged: Self = Self(5);
 
   pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 4;
+  pub const ENUM_MAX: u8 = 5;
   pub const ENUM_VALUES: &'static [Self] = &[
     Self::NothingRan,
     Self::Hold,
     Self::NotChecked,
     Self::CheckNotPossible,
+    Self::ReplyNotEnded,
     Self::HasChanged,
   ];
   /// Returns the variant's name or "" if unknown.
@@ -35435,6 +35442,7 @@ impl InCommandsNoticeVariant {
       Self::Hold => Some("Hold"),
       Self::NotChecked => Some("NotChecked"),
       Self::CheckNotPossible => Some("CheckNotPossible"),
+      Self::ReplyNotEnded => Some("ReplyNotEnded"),
       Self::HasChanged => Some("HasChanged"),
       _ => None,
     }
@@ -35603,13 +35611,15 @@ impl flatbuffers::SimpleToVerifyInSlice for InCommandsWhyNothingVariant {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_IN_COMMANDS_HOW_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_IN_COMMANDS_HOW_VARIANT: u8 = 5;
+pub const ENUM_MAX_IN_COMMANDS_HOW_VARIANT: u8 = 7;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_IN_COMMANDS_HOW_VARIANT: [InCommandsHowVariant; 6] = [
+pub const ENUM_VALUES_IN_COMMANDS_HOW_VARIANT: [InCommandsHowVariant; 8] = [
   InCommandsHowVariant::Applied,
   InCommandsHowVariant::Scheduled,
   InCommandsHowVariant::Started,
+  InCommandsHowVariant::StopIncomplete,
+  InCommandsHowVariant::ReplyNotEnded,
   InCommandsHowVariant::NothingRan,
   InCommandsHowVariant::OtherWord,
   InCommandsHowVariant::Open,
@@ -35623,16 +35633,20 @@ impl InCommandsHowVariant {
   pub const Applied: Self = Self(0);
   pub const Scheduled: Self = Self(1);
   pub const Started: Self = Self(2);
-  pub const NothingRan: Self = Self(3);
-  pub const OtherWord: Self = Self(4);
-  pub const Open: Self = Self(5);
+  pub const StopIncomplete: Self = Self(3);
+  pub const ReplyNotEnded: Self = Self(4);
+  pub const NothingRan: Self = Self(5);
+  pub const OtherWord: Self = Self(6);
+  pub const Open: Self = Self(7);
 
   pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 5;
+  pub const ENUM_MAX: u8 = 7;
   pub const ENUM_VALUES: &'static [Self] = &[
     Self::Applied,
     Self::Scheduled,
     Self::Started,
+    Self::StopIncomplete,
+    Self::ReplyNotEnded,
     Self::NothingRan,
     Self::OtherWord,
     Self::Open,
@@ -35643,6 +35657,8 @@ impl InCommandsHowVariant {
       Self::Applied => Some("Applied"),
       Self::Scheduled => Some("Scheduled"),
       Self::Started => Some("Started"),
+      Self::StopIncomplete => Some("StopIncomplete"),
+      Self::ReplyNotEnded => Some("ReplyNotEnded"),
       Self::NothingRan => Some("NothingRan"),
       Self::OtherWord => Some("OtherWord"),
       Self::Open => Some("Open"),

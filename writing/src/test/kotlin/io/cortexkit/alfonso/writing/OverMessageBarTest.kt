@@ -80,6 +80,12 @@ class OverMessageBarTest : ScreenTest() {
             ),
             most,
         )
+        val stops = card.copy(
+            key = stopAll, title = "Stop everything", rows = emptyList(), run = RunButton(HowPressed(isHeld = true, isChecked = false), isOn = true),
+            preview = Preview(PreviewState.IsThere, shown.copy(effect = "Ends the reply and stops everything this chat started. What is already done stays done.", facts = listOf(fact("Replies being written", "1")))),
+        )
+        stands("over-card-stop", stops)
+        stands("over-card-reply-not-ended", stops.copy(notice = Notice.ReplyNotEnded))
         val summary = Summary(SummaryStep.Runs, 1_199, 340, 1, now - 120_000, 859)
         stands("over-summary", runs.copy(canBeDropped = true, run = null, doing = Doing.Summarizes(summary)), Display.all)
         stands("over-summary-done", runs.copy(canBeDropped = true, run = null, doing = Doing.Summarizes(summary.copy(step = SummaryStep.Finished(now), done = 1_199, runs = 4, started = now - 240_000))))
@@ -107,6 +113,8 @@ class OverMessageBarTest : ScreenTest() {
         ended("over-end-open", How.Open)
         ended("over-end-nothing", How.NothingRan(WhyNothing.Said("approval_declined")))
         ended("over-end-other-word", How.OtherWord("parked"))
+        val left = listOf(fact("Stopped", "3"), fact("Paused, can go on later", "1"), fact("May still be running", "1"))
+        looks("over-end-stop-incomplete", most) { Stand(rest, over = OverPage.AnEnd(Ended(stopAll, "Stop everything", How.StopIncomplete, left, null))) }
     }
 
     @Test

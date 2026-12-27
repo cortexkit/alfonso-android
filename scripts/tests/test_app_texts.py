@@ -42,6 +42,14 @@ SMALL = f"""<?xml version="1.0" encoding="utf-8"?>
 </resources>
 """
 
+# The small file of the module that shows a web page.
+PAGE = f"""<resources {NAMES}>
+    <!-- [garden] Around a web page. -->
+    <!-- Button. A command. -->
+    <string name="page_open">Open</string>
+</resources>
+"""
+
 
 class Small(unittest.TestCase):
     def setUp(self):
@@ -49,13 +57,15 @@ class Small(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.root)
         self.folder = self.root / "texts"
         self.write(SMALL)
+        self.write("<resources />", texts.OF_PAGES)
         patch = mock.patch.object(texts, "ROOT", self.root)
         patch.start()
         self.addCleanup(patch.stop)
 
-    def write(self, xml):
-        (self.root / texts.ENGLISH).parent.mkdir(parents=True, exist_ok=True)
-        (self.root / texts.ENGLISH).write_text(xml)
+    def write(self, xml, resources=texts.RESOURCES):
+        file = self.root / resources / "values/strings.xml"
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(xml)
 
     def run_it(self, *words):
         said = io.StringIO()
@@ -118,6 +128,22 @@ class Small(unittest.TestCase):
         file = self.root / "words/src/main/res" / folder / "strings.xml"
         done = subprocess.run([newest / "aapt2", "compile", "-o", self.root, file], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         self.assertEqual((0, ""), (done.returncode, done.stdout))
+
+    def test_the_sentences_around_a_web_page_go_the_same_way_and_come_back_into_their_own_file(self):
+        self.write(PAGE, texts.OF_PAGES)
+        self.run_it("export", self.folder)
+        self.assertEqual({"en": "Open", "note": "Around a web page. Button. A command."}, self.english("garden")["page_open"])
+        self.translate("de", garden={"open": {"en": "Open", "is": "Öffnen"}, "page_open": {"en": "Open", "is": "Aufmachen"}})
+        self.run_it("import", self.folder, "de")
+        its = (self.root / "words/src/page/res/values-de/strings.xml").read_text()
+        self.assertIn('<string name="page_open">Aufmachen</string>', its)
+        self.assertNotIn('name="open"', its)
+        # Two marks for the language in one app would be one too many.
+        self.assertNotIn("app_language", its)
+        self.assertNotIn("page_open", self.result("values-de"))
+        self.write(PAGE.replace("page_open", "open"), texts.OF_PAGES)
+        with self.assertRaisesRegex(SystemExit, "open is there twice"):
+            self.run_it("export", self.folder)
 
     def test_chinese_has_a_folder_and_one_form_of_its_own(self):
         self.run_it("export", self.folder)
@@ -187,10 +213,12 @@ class Small(unittest.TestCase):
         self.write("""<resources><string name="app_language">en</string><!-- Moves --><string name="move">Send %1$s to %2$s</string>
             <string name="twice">%2$s is %3$s, says %1$s</string><string name="gone">Gone</string><string name="open">Open</string></resources>""")
         git("init", "-q")
-        git("add", ".")
+        git("add", "words/src/main")
         git("commit", "-qm", "before")
         self.write(SMALL)
+        self.write(PAGE, texts.OF_PAGES)
         self.assertEqual({
+            "page_open": {"was": None, "now": "Open"},
             "move": {"was": "Send %1$s to %2$s", "now": "Move %1$s to %2$s & don\\'t wait\\nHere"},
             "gone": {"was": "Gone", "now": None},
             "both": {"was": None, "now": "%1$s · %2$s"},
@@ -205,6 +233,7 @@ class TheRealOne(unittest.TestCase):
             areas = {file.stem: json.loads(file.read_text()) for file in Path(folder, "en").iterdir()}
         going = {key: sentence for key, sentence in texts.ours().items() if sentence.is_translated}
         self.assertEqual(sorted(going), sorted(key for area in areas.values() for key in area))
+        self.assertIn("page_run_ask", areas["documents"])
         # The English is its own translation here, so each place has to land where it was.
         for area in areas.values():
             for key, entry in area.items():

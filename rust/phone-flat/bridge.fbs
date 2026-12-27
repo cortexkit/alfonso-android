@@ -193,6 +193,7 @@ enum InChangesRunState : ubyte {
   Applied,
   Scheduled,
   Started,
+  StopIncomplete,
 }
 
 enum InOutboxFileTroubleVariant : ubyte {
@@ -3060,6 +3061,7 @@ enum InCommandsNoticeVariant : ubyte {
   Hold,
   NotChecked,
   CheckNotPossible,
+  ReplyNotEnded,
   HasChanged,
 }
 
@@ -3078,6 +3080,8 @@ enum InCommandsHowVariant : ubyte {
   Applied,
   Scheduled,
   Started,
+  StopIncomplete,
+  ReplyNotEnded,
   NothingRan,
   OtherWord,
   Open,

@@ -884,6 +884,7 @@ pub(crate) fn in_changes_run_state(from: &phone_changes::RunState) -> flat::InCh
         phone_changes::RunState::Applied => flat::InChangesRunState::Applied,
         phone_changes::RunState::Scheduled => flat::InChangesRunState::Scheduled,
         phone_changes::RunState::Started => flat::InChangesRunState::Started,
+        phone_changes::RunState::StopIncomplete => flat::InChangesRunState::StopIncomplete,
     }
 }
 
@@ -20321,6 +20322,9 @@ pub(crate) fn in_commands_notice<'a>(
         phone_commands::Notice::CheckNotPossible => {
             args.variant = flat::InCommandsNoticeVariant::CheckNotPossible;
         }
+        phone_commands::Notice::ReplyNotEnded => {
+            args.variant = flat::InCommandsNoticeVariant::ReplyNotEnded;
+        }
         phone_commands::Notice::HasChanged => {
             args.variant = flat::InCommandsNoticeVariant::HasChanged;
         }
@@ -20408,6 +20412,12 @@ pub(crate) fn in_commands_how<'a>(
         }
         phone_commands::How::Started => {
             args.variant = flat::InCommandsHowVariant::Started;
+        }
+        phone_commands::How::StopIncomplete => {
+            args.variant = flat::InCommandsHowVariant::StopIncomplete;
+        }
+        phone_commands::How::ReplyNotEnded => {
+            args.variant = flat::InCommandsHowVariant::ReplyNotEnded;
         }
         phone_commands::How::NothingRan(its_why) => {
             args.variant = flat::InCommandsHowVariant::NothingRan;

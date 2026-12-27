@@ -2,11 +2,12 @@
 """The app's own sentences on their way to a translator, and their translations on the way back.
 
 scripts/app-texts.py export <folder>              writes <folder>/en/<area>.json: each sentence with its note
-scripts/app-texts.py import <folder> <language>   makes words/src/main/res/values-<language>/strings.xml of <folder>/<language>/*.json
+scripts/app-texts.py import <folder> <language>   makes values-<language>/strings.xml in both folders of words/ of <folder>/<language>/*.json
 scripts/app-texts.py changed <commit>             says as JSON whose English was another one in that commit
 
 A translator gets a sentence with names between braces for what the app puts in, "Waiting for {computer}", and without Android's own signs.
-How the English, its notes and its areas are written stands at the top of words/src/main/res/values/strings.xml.
+How the English, its notes and its areas are written stands at the top of words/src/main/res/values/strings.xml. The sentences of page/ stand in
+a small file of their own, words/src/page/res/values/strings.xml, and go the same way.
 """
 import json
 import re
@@ -17,7 +18,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RESOURCES = Path("words/src/main/res")
-ENGLISH = RESOURCES / "values/strings.xml"
+# Those of page/, whose build takes only this folder. Its process shows a web page and loads as little as possible.
+OF_PAGES = Path("words/src/page/res")
+FOLDERS = (RESOURCES, OF_PAGES)
 PLACE_TAG = "{urn:oasis:names:tc:xliff:document:1.2}g"
 PLACE = re.compile(r"%(\d+)\$([sd])")
 NAME = re.compile(r"\{([a-z_]+)\}")
@@ -110,8 +113,23 @@ def parsed(xml):
     return sentences
 
 
+def english_of(resources):
+    return resources / "values/strings.xml"
+
+
+def ours_in(resources):
+    return parsed((ROOT / english_of(resources)).read_text())
+
+
 def ours():
-    return parsed((ROOT / ENGLISH).read_text())
+    """Both files as one. The app has one table of sentences, so a key can't be in both."""
+    sentences = {}
+    for resources in FOLDERS:
+        its = ours_in(resources)
+        if twice := sentences.keys() & its.keys():
+            raise SystemExit(f"{min(twice)} is there twice")
+        sentences.update(its)
+    return sentences
 
 
 def dump(value):
@@ -190,17 +208,19 @@ def translated(sentence, entry, language):
     return forms
 
 
-def folder_of(language):
+def folder_of(resources, language):
     """Android writes a language with a script or a region in a form of its own."""
-    return RESOURCES / ("values-" + (f"b+{language.replace('-', '+')}" if "-" in language else language))
+    return resources / ("values-" + (f"b+{language.replace('-', '+')}" if "-" in language else language))
 
 
-def written(language, taken):
+def written(resources, language, taken):
+    # Only the large file says which language it is in: the app asks for one, and has one table for both files.
+    marks = [f'    <string name="{LANGUAGE}">{language}</string>'] if resources == RESOURCES else []
     lines = [
         '<?xml version="1.0" encoding="utf-8"?>',
         "<!-- Written by scripts/app-texts.py import. A change belongs into the translation that it was made of. -->",
         "<resources>",
-        f'    <string name="{LANGUAGE}">{language}</string>',
+        *marks,
     ]
     for key, forms in taken.items():
         if None in forms:
@@ -244,18 +264,26 @@ def bring_in(folder, language):
             left[key] = "the app has no such sentence"
         elif not sentences[key].is_translated:
             left[key] = "it isn't translated"
-    target = ROOT / folder_of(language) / "strings.xml"
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(written(language, taken))
     for key, reason in left.items():
         print(f"left out: {key}: {reason}")
-    print(f"{len(taken)} sentences in {folder_of(language) / 'strings.xml'}, {len(left)} left out, {len(elsewhere)} are the iPhone's alone")
+    for resources in FOLDERS:
+        its = {key: taken[key] for key in ours_in(resources) if key in taken}
+        target = folder_of(resources, language) / "strings.xml"
+        (ROOT / target).parent.mkdir(parents=True, exist_ok=True)
+        (ROOT / target).write_text(written(resources, language, its))
+        print(f"{len(its)} sentences in {target}")
+    print(f"{len(left)} left out, {len(elsewhere)} are the iPhone's alone")
 
 
 def changed(commit):
     """As Android has them, because an older file has no names for its places. null where a side has no such sentence."""
-    old = subprocess.run(["git", "show", f"{commit}:{ENGLISH.as_posix()}"], cwd=ROOT, check=True, stdout=subprocess.PIPE, text=True).stdout
-    was, now = ({key: sentence.android for key, sentence in side.items()} for side in (older(old), ours()))
+    old = {}
+    for resources in FOLDERS:
+        file = english_of(resources).as_posix()
+        # An older commit has no file for page/ yet.
+        if resources == RESOURCES or subprocess.run(["git", "ls-tree", "--name-only", commit, file], cwd=ROOT, check=True, stdout=subprocess.PIPE).stdout:
+            old.update(older(subprocess.run(["git", "show", f"{commit}:{file}"], cwd=ROOT, check=True, stdout=subprocess.PIPE, text=True).stdout))
+    was, now = ({key: sentence.android for key, sentence in side.items()} for side in (old, ours()))
     print(dump({key: {"was": was.get(key), "now": now.get(key)} for key in [*was, *(key for key in now if key not in was)] if was.get(key) != now.get(key)}), end="")
 
 

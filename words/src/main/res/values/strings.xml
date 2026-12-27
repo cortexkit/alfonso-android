@@ -15,6 +15,8 @@
 
      A Fonso is one of the person's AI partners. It has a name and work of its own. The word isn't translated.
 
+     A few sentences stand in a small file of their own, words/src/page/res/values/strings.xml, which is written in the same way.
+
      How a note is written: a comment that begins with a word in square brackets says to which area the sentences below it belong, and what
      they are about. A comment directly above a sentence is about that one alone. One that begins with "Not for translators:" stays here.
 -->
@@ -1186,6 +1188,8 @@
     <string name="approvals_no_sensor_ok">OK</string>
 
     <!-- [app] The app as a whole: its start, what it couldn’t open, and its connection to the account. -->
+    <!-- Not for translators: the app’s name below its icon and in Android’s settings. The debug app and the one for measuring have names of their own. -->
+    <string name="app_name" translatable="false">Alfonso</string>
     <!-- In place of the pages while the app starts. -->
     <string name="app_starting">Opening Alfonso…</string>
     <!-- “This” is the start. -->
@@ -4550,6 +4554,16 @@
     <string name="command_cant_summary">A summary is being written. Try again when it’s done.</string>
     <string name="command_cant_not_managed"><xliff:g id="service" example="Credential Vault">%1$s</xliff:g> doesn’t manage this chat.</string>
     <string name="command_cant_not_there"><xliff:g id="service" example="Credential Vault">%1$s</xliff:g> isn’t working in this chat yet.</string>
+    <!-- Why the command can’t run now. It would stop everything that runs in the chat. -->
+    <string name="command_nothing_running">Nothing is running in this chat.</string>
+    <!-- Why the command can’t run now. The program is the one on the computer in which the chat runs, such as OpenCode or Claude Code. -->
+    <string name="command_program_silent">The program that runs this chat isn’t answering. Try again in a moment.</string>
+    <!-- Why the command can’t run now. The program is the one on the computer in which the chat runs, such as OpenCode or Claude Code. A later version of it can. -->
+    <string name="command_program_cant">The program that runs this chat can’t do this yet.</string>
+    <!-- Why the command can’t run now. It would turn something on, such as “Do not disturb”. -->
+    <string name="command_already_on">This is already on.</string>
+    <!-- Why the command can’t run now. It would turn something off, such as “Do not disturb”. -->
+    <string name="command_already_off">This is already off.</string>
     <string name="command_cant_other">This command can’t run right now.</string>
     <string name="command_joins">Context and Memory Manager is already summarizing this chat</string>
     <!-- “Run”: one round of the work. A noun. -->
@@ -4585,6 +4599,12 @@
     <string name="command_scheduled">Takes effect on <xliff:g id="fonso" example="Mila">%1$s</xliff:g>’s next request.</string>
     <!-- What became of the command: it goes on without the card. -->
     <string name="command_started">Started.</string>
+    <!-- What became of the command: it was refused, or something else came first. For one that stops things, something may still be running, so don’t say why, and don’t say that all is well. -->
+    <string name="command_nothing_changed">Nothing was changed.</string>
+    <!-- What became of the command that stops everything in a chat. Lines below it say how much was stopped, and how much may still run. Don’t say that it’s done. -->
+    <string name="command_stop_incomplete">Stopped, but something may still be running.</string>
+    <!-- What became of the command that stops everything in a chat: the Fonso goes on writing its reply. “It” in “Run it again” is the command. -->
+    <string name="command_reply_not_ended">The reply hasn’t ended yet. Run it again.</string>
     <!-- “It” is the command. -->
     <string name="command_other_end">It ended with an answer this app doesn’t know.</string>
     <!-- “It” is the command. -->
@@ -8843,11 +8863,11 @@
     <string name="voice_hold_mic_busy">Another app is using the microphone.</string>
     <string name="voice_hold_no_space">There isn’t enough free space on this phone for a recording.</string>
     <!-- [calls] A voice call with a Fonso. -->
-    <!-- Below the name of the Fonso, before and after the call. -->
+    <!-- Below the name of the Fonso: before and after the call on its page, and during it in the phone’s own notification. -->
     <string name="call_voice_call_label">Voice call</string>
     <!-- Below the name of the Fonso during the call. -->
     <string name="call_running_line">Voice call · <xliff:g id="time" example="03:25">%1$s</xliff:g></string>
-    <!-- State of the call. -->
+    <!-- State of the call, also in the phone’s own notification of it. -->
     <string name="call_notice_connecting">Connecting…</string>
     <!-- Button in the phone’s own notification of a call. -->
     <string name="call_hang_up_label">Hang up</string>
@@ -9304,13 +9324,15 @@
     <!-- Name of a color for the app’s icon, read aloud. -->
     <string name="icon_plum">Plum</string>
 
-    <!-- [settings] Notifications: three groups that Android shows with a switch for each. -->
+    <!-- [settings] Notifications: groups with a switch for each. The first three stand on the app’s own page, and Android’s settings show all of them under these names. -->
     <!-- A group: questions of Fonsos. -->
     <string name="notif_asks">Asks</string>
     <!-- A group: requests to allow something. -->
     <string name="notif_approvals">Approvals</string>
     <!-- A group: messages that need no answer. -->
     <string name="notif_notices">Notices</string>
+    <!-- A group, only in Android’s settings: the notification that stands there during a voice call. A noun. -->
+    <string name="notif_calls">Calls</string>
     <string name="notif_not_available">Notifications can’t reach this phone, because it has no Google services.</string>
 
     <!-- [storage] What the app keeps on the phone. -->

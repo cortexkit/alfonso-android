@@ -9,10 +9,14 @@ import java.time.ZoneOffset
 import java.util.Locale
 import javax.xml.parsers.DocumentBuilderFactory
 
-/** The sentences of `strings.xml`, read by the tests themselves: `Resources` exists only on a phone. */
+/** The sentences of `strings.xml` and of the small file for `page/`, read by the tests themselves: `Resources` exists only on a phone. */
 object Finished : Texts() {
     /** Each form by its key and, for a plural, its quantity. */
-    val all = read("alfonso.sentences")
+    val all = read("alfonso.sentences").let { large ->
+        val ofPages = read("alfonso.pageSentences")
+        check(large.keys.none(ofPages::containsKey)) { "the app has one table, and a key that is in both files loses one sentence there" }
+        large + ofPages
+    }
     private val reference = all + read("alfonso.fixtureSentences")
 
     private fun read(property: String): Map<Pair<String, String?>, String> {

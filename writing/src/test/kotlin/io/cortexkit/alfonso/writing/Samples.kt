@@ -120,6 +120,7 @@ internal fun Stand(
 
 private const val CONTEXT = "magic-context"
 internal val summarize = CommandKey(CONTEXT, "summarize")
+internal val stopAll = CommandKey("prefrontal", "stop_everything")
 internal fun fact(label: String, text: String?, tone: Tone = Tone.Neutral) = Fact(label, text, tone, if (text == null) null else FactKind.State)
 internal val facts = listOf(
     fact("To summarize", "1,199 messages"), fact("Whole history", "about 1.2M tokens"), fact("Stay as they are", "20 messages"), fact("Summarizer", "Ready", Tone.Success),

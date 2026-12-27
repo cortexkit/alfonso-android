@@ -206,6 +206,8 @@ pub enum Notice {
     NotChecked,
     /// This phone can't check anybody, so nothing has run.
     CheckNotPossible,
+    /// The run was to stop everything, and the Fonso's reply hasn't ended yet. Another run can end it.
+    ReplyNotEnded,
     /// The preview was old, and what it says now is something else. It stands there now, and nothing has run.
     HasChanged,
 }
@@ -255,6 +257,11 @@ pub enum How {
     Scheduled,
     /// It works now.
     Started,
+    /// It was to stop things, and has stopped what it could. Something may still be running, and the facts say how much.
+    StopIncomplete,
+    /// It was to stop everything, and the Fonso's reply hasn't ended yet. Another run can end it. The open card says it as a
+    /// [`Notice::ReplyNotEnded`], and here it only stands when that card is gone.
+    ReplyNotEnded,
     /// Nothing has run.
     NothingRan(WhyNothing),
     /// It has ended with a word that this version doesn't know. That can mean everything.

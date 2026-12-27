@@ -876,11 +876,12 @@ fn the_words_of_a_command_that_has_run_or_not() {
         phone.ends(change, ran(&json!({ "outcome": outcome }).to_string()));
         phone.replied()
     };
-    for outcome in ["applied", "scheduled", "started"] {
+    for outcome in ["applied", "scheduled", "started", "stop_incomplete"] {
         assert!(is_done(&after(outcome)), "{outcome}");
     }
     for outcome in [
         "preview_stale",
+        "not_applied",
         "not_ready",
         "approval_declined",
         "approval_expired",

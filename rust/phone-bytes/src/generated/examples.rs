@@ -1387,10 +1387,11 @@ pub(crate) fn text_in_changes_done(out: &mut String, from: &phone_changes::Done)
 }
 
 pub(crate) fn make_in_changes_run_state(random: &mut Random) -> phone_changes::RunState {
-    match random.variant("phone_changes::RunState", 3) {
+    match random.variant("phone_changes::RunState", 4) {
         0 => phone_changes::RunState::Applied,
         1 => phone_changes::RunState::Scheduled,
-        _ => phone_changes::RunState::Started,
+        2 => phone_changes::RunState::Started,
+        _ => phone_changes::RunState::StopIncomplete,
     }
 }
 
@@ -1404,6 +1405,9 @@ pub(crate) fn text_in_changes_run_state(out: &mut String, from: &phone_changes::
         }
         phone_changes::RunState::Started => {
             out.push_str("Started");
+        }
+        phone_changes::RunState::StopIncomplete => {
+            out.push_str("StopIncomplete");
         }
     }
 }
@@ -32818,11 +32822,12 @@ pub(crate) fn text_in_commands_summary_step(out: &mut String, from: &phone_comma
 }
 
 pub(crate) fn make_in_commands_notice(random: &mut Random) -> phone_commands::Notice {
-    match random.variant("phone_commands::Notice", 5) {
+    match random.variant("phone_commands::Notice", 6) {
         0 => phone_commands::Notice::NothingRan(make_in_commands_why_nothing(random)),
         1 => phone_commands::Notice::Hold,
         2 => phone_commands::Notice::NotChecked,
         3 => phone_commands::Notice::CheckNotPossible,
+        4 => phone_commands::Notice::ReplyNotEnded,
         _ => phone_commands::Notice::HasChanged,
     }
 }
@@ -32843,6 +32848,9 @@ pub(crate) fn text_in_commands_notice(out: &mut String, from: &phone_commands::N
         }
         phone_commands::Notice::CheckNotPossible => {
             out.push_str("CheckNotPossible");
+        }
+        phone_commands::Notice::ReplyNotEnded => {
+            out.push_str("ReplyNotEnded");
         }
         phone_commands::Notice::HasChanged => {
             out.push_str("HasChanged");
@@ -32938,12 +32946,14 @@ pub(crate) fn text_in_commands_ended(out: &mut String, from: &phone_commands::En
 }
 
 pub(crate) fn make_in_commands_how(random: &mut Random) -> phone_commands::How {
-    match random.variant("phone_commands::How", 6) {
+    match random.variant("phone_commands::How", 8) {
         0 => phone_commands::How::Applied,
         1 => phone_commands::How::Scheduled,
         2 => phone_commands::How::Started,
-        3 => phone_commands::How::NothingRan(make_in_commands_why_nothing(random)),
-        4 => phone_commands::How::OtherWord(random.text()),
+        3 => phone_commands::How::StopIncomplete,
+        4 => phone_commands::How::ReplyNotEnded,
+        5 => phone_commands::How::NothingRan(make_in_commands_why_nothing(random)),
+        6 => phone_commands::How::OtherWord(random.text()),
         _ => phone_commands::How::Open,
     }
 }
@@ -32958,6 +32968,12 @@ pub(crate) fn text_in_commands_how(out: &mut String, from: &phone_commands::How)
         }
         phone_commands::How::Started => {
             out.push_str("Started");
+        }
+        phone_commands::How::StopIncomplete => {
+            out.push_str("StopIncomplete");
+        }
+        phone_commands::How::ReplyNotEnded => {
+            out.push_str("ReplyNotEnded");
         }
         phone_commands::How::NothingRan(its_why) => {
             out.push_str("NothingRan(");
