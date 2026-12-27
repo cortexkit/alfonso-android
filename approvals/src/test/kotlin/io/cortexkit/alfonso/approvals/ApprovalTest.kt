@@ -37,6 +37,8 @@ import io.cortexkit.alfonso.bridge.approval.NoCheck
 import io.cortexkit.alfonso.bridge.approval.NoYes
 import io.cortexkit.alfonso.bridge.approval.NotHere
 import io.cortexkit.alfonso.bridge.approval.OpenedText
+import io.cortexkit.alfonso.bridge.approval.Fact
+import io.cortexkit.alfonso.bridge.approval.Fonso
 import io.cortexkit.alfonso.bridge.approval.Outcome
 import io.cortexkit.alfonso.bridge.approval.Page
 import io.cortexkit.alfonso.bridge.approval.Paragraph
@@ -50,6 +52,9 @@ import io.cortexkit.alfonso.bridge.approval.TextId
 import io.cortexkit.alfonso.bridge.approval.TextIs
 import io.cortexkit.alfonso.bridge.approval.TicksAllow
 import io.cortexkit.alfonso.bridge.approval.Version
+import io.cortexkit.alfonso.bridge.approval.Who
+import io.cortexkit.alfonso.bridge.approvalwords.Covers
+import io.cortexkit.alfonso.bridge.approvalwords.SpendsFor
 import io.cortexkit.alfonso.bridge.signed.PermissionLine
 import io.cortexkit.alfonso.ui.checks.Display
 import io.cortexkit.alfonso.words.Means
@@ -78,6 +83,23 @@ class ApprovalTest : AllowingTest() {
     @Test fun `mail at its end`() = looks("81-mail-read", before = { toTheEnd() }) { Shown(mailRead, mailText) }
     @Test fun `mail opening`() = looks("82-mail-opening", mail(TextIs.Opening))
     @Test fun `mail failed`() = looks("83-mail-failed", mail(TextIs.Failed))
+    @Test
+    fun `whose spending limit it is, and who has filed the request`() {
+        fun limit(title: String, of: String, spent: String) = page(
+            Who.Fonso(Fonso("agent_juniper", "Juniper", needsId = false)), "studio",
+            what(title = title, facts = listOf(Fact(words("Daily limit"), words(of)), Fact(words("Spent today"), words(spent)))),
+            listOf(offer("once", "Allow once"), offer("no", "Decline", allows = false)),
+        )
+        fun said(text: String) = io.cortexkit.alfonso.bridge.approvalwords.Sentence(listOf(io.cortexkit.alfonso.bridge.approvalwords.Part.Words(text)))
+        fun looks(name: String, page: Page, covers: Covers, whose: String) = looks(name, before = { draw() }) {
+            val words = fixtureWords(page)
+            val more = words.copy(head = words.head.copy(filedBy = said("From Spending Tracker")), spendsFor = listOf(SpendsFor(covers, said(whose))))
+            ApprovalScreen(page, null, juniperFace, Means.Fingerprint, faces, {}, {}, more)
+        }
+        looks("311-limit", limit("This Fonso reached its $5.00 daily limit. This needs about $2.00 more. Allow it once?", "$5.00", "$4.10"), Covers.Fonso("agent_juniper"), "For Juniper")
+        looks("312-limit-key", limit("This sign-in reached its $15.00 daily limit. This needs about $0.40 more. Allow it once?", "$15.00", "$14.92"), Covers.SignIn, "OpenRouter · work")
+    }
+
     @Test fun `mail with a sign that nobody sees`() = looks("mail-trick", mailRead, trickText)
     @Test fun `a command outside`() = looks("84-escape", escape(), on = listOf(Display.Light, Display.Large, Display.Small))
 

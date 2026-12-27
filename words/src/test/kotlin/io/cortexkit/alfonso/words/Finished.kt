@@ -50,9 +50,15 @@ object Finished : Texts() {
         val text = write(sentence)
         // Somebody else's words between quotation marks can say anything.
         assertFalse("${keyOf(sentence)}: $text", FORBIDDEN.containsMatchIn(write(withoutForeignWords(sentence))))
-        assertTrue("nothing to read: ${keyOf(sentence)}", text.isNotBlank())
+        assertTrue("nothing to read: ${keyOf(sentence)}", text.isNotBlank() || isShared(sentence))
         return text
     }
+
+    /**
+     * A sentence of the rules that all Alfonso apps share, in pieces. It has the marks around somebody else's words in its own words, and always
+     * has something to read. Their tests see to both, and an example of chance has neither.
+     */
+    private fun isShared(sentence: Sentence) = sentence.resource == R.string.name_alone && sentence.with.singleOrNull() is Filling.Pieces
 
     fun text(timed: Timed?) = timed?.let { text(it.words) }
     fun text(heading: Heading?) = heading?.let { listOfNotNull(text(it.title), it.text?.let(::text)).joinToString(" | ") }
@@ -89,8 +95,7 @@ object Finished : Texts() {
             // It looks like no words of the app. Those that do bring their marks along as a sentence of their own.
             is Filling.Plain -> assertFalse("${filling.text} isn't plain", filling.text.any(Char::isWhitespace))
             is Filling.Words -> marksForeignWords(filling.sentence)
-            // Alone it's a sentence of the rules that all Alfonso apps share. That has the marks in its own words, and their tests see to it.
-            is Filling.Pieces -> if (sentence.resource != R.string.name_alone) filling.pieces.forEach { marksForeignWords(sentence, place, it) }
+            is Filling.Pieces -> if (!isShared(sentence)) filling.pieces.forEach { marksForeignWords(sentence, place, it) }
             is Filling.Name, is Filling.Folder, is Filling.Number, is Filling.Decimal, is Filling.Amount, is Filling.Time, is Filling.Language, is Filling.Exact, is Filling.LocalNumber -> {}
         }
     }

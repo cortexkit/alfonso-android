@@ -209,6 +209,14 @@ fun Fact(sign: Sign, words: Words, tone: Tone = Tone.Soft) = Row(Modifier.semant
     Text(words, TextLook.second, tone.color(colors), Modifier.weight(1f))
 }
 
+/** The same about a Fonso, with its face in place of a sign. */
+@Composable
+fun Fact(face: FaceOf, words: Words, tone: Tone = Tone.Soft) =
+    Row(Modifier.semantics(mergeDescendants = true) {}.padding(vertical = 4.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
+        Face(face, FaceSize.Choice)
+        Text(words, TextLook.second, tone.color(colors), Modifier.weight(1f))
+    }
+
 /** The last piece of a [Card] that is about one thing, such as a permission: why that doesn't work. A line parts it from the rest of the card. */
 @Composable
 fun Problem(words: Words, marks: List<Mark> = emptyList()) {

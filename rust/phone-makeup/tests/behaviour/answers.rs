@@ -850,7 +850,7 @@ fn after(operation: &str, reply: &Value) -> String {
         ..Answers::default()
     });
     phone.event(Event::Opens(Tab::Abilities));
-    let mut comes = |phone: &mut Phone, operation: &str| {
+    let comes = |phone: &mut Phone, operation: &str| {
         let read = phone.takes_read(operation);
         let body = reply.to_string();
         let detail = reply.get("detail").map(|detail| detail.to_string());

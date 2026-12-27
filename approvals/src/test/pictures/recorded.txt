@@ -1103,6 +1103,7 @@ button “Close”
 heading “Use garden.example”
 text “Let ALF browse garden.example?”
 text “garden.example”
+text “From Browser and Computer Use”
 text “Already answered: “Allow”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
 == phone-approval card-check-setting-v1 phone 8
@@ -1113,6 +1114,7 @@ text “Let ALF browse garden.example?”
 text “Expires in 9 min”
 text “If you don’t answer: “Don't allow””
 text “garden.example”
+text “From Browser and Computer Use”
 button “Allow”
 button “Don't allow”
 
@@ -1124,6 +1126,7 @@ text “Let ALF browse garden.example?”
 text “Expires in 9 min”
 text “If you don’t answer: “Don't allow””
 text “garden.example”
+text “From Browser and Computer Use”
 button “Allow, Verify it’s you to approve”
 button “Don't allow”
 
@@ -1341,6 +1344,7 @@ text “Install Alfonso on every computer in your fleet?”
 text “Expires in 1 s”
 text “If you don’t answer: “Not now””
 text “Alfonso”
+text “From Service Connections”
 button “Allow”
 button “Not now”
 
@@ -1369,6 +1373,7 @@ text “Choose at least one calendar first.”
 heading “Chats for Sky Example, CHATS FOR SKY EXAMPLE”
 box “Garden Club”, off
 text “Choose up to 1”
+text “From Fonsos and Projects”
 button “Approve, Verify it’s you to approve”, Choose at least one calendar first., can't be pressed
 button “Decline”
 
@@ -1378,6 +1383,7 @@ button “Close”
 heading “Install Garden Planner”
 text “Let Garden Planner use these calendars and chats?”
 text “Garden Planner”
+text “From Fonsos and Projects”
 text “Answered on another device: “Decline”, Jan 15, 8:00 AM”
 
 == phone-approval consent-card-picks-v2 cases 10
@@ -1386,6 +1392,7 @@ button “Close”
 heading “Install Garden Planner”
 text “Let Garden Planner use these calendars and chats?”
 text “Garden Planner”
+text “From Fonsos and Projects”
 text “Answered on another device: “Approve”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-approval consent-card-picks-v2 cases 12
@@ -1402,6 +1409,7 @@ text “Choose at least one calendar first.”
 heading “Chats for Sky Example, CHATS FOR SKY EXAMPLE”
 box “Garden Club”, off
 text “Choose up to 1”
+text “From Fonsos and Projects”
 button “Approve, Verify it’s you to approve”, Choose at least one calendar first., can't be pressed
 button “Decline”
 
@@ -1411,6 +1419,7 @@ button “Close”
 heading “Install Garden Planner”
 text “Let Garden Planner use these calendars and chats?”
 text “Garden Planner”
+text “From Fonsos and Projects”
 text “Already answered: “Approve”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-approval consent-card-picks-v3 account-and-junk-phone-answer-reply 0
@@ -1419,6 +1428,7 @@ button “Close”
 heading “Let Cedar read mail?”
 text “Cedar wants to read mail from the accounts and mailboxes that you pick.”
 text “Mail”
+text “From Browser and Computer Use”
 text “Already answered: “Allow”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
 == phone-approval consent-card-picks-v3 account-and-junk-phone-get-reply 0
@@ -1434,6 +1444,7 @@ box “iCloud”, off
 button “Google, ada@example.org, 120 more mailboxes, only with the whole account.”
 box “Google”, off
 text “Choose at least one mailbox first.”
+text “From Browser and Computer Use”
 button “Allow”, Choose at least one mailbox first., can't be pressed
 button “Don't allow”
 
@@ -1658,6 +1669,7 @@ text “https://docs.example.org, Origin”
 text “Action, Read page”
 heading “Page preview, PAGE PREVIEW”
 text “Documentation index”
+text “From Browser and Computer Use”
 button “Allow once”
 button “Not now”
 
@@ -1718,6 +1730,7 @@ heading “Spending Tracker asks, On studio”
 button “Close”
 heading “Spending limit reached”
 text “Your $1.00 daily limit is reached. This needs about $2.00 more. Allow once runs this search. If the agent has stopped waiting, it runs when the agent resumes it.”
+text “For Mara”
 text “Spending Tracker”
 text “$1.00, Daily limit”
 text “$0.00, Spent today”
@@ -1729,6 +1742,7 @@ heading “Spending Tracker asks, On studio”
 button “Close”
 heading “Spending limit reached”
 text “Your $1.00 daily limit is reached. This needs about $2.00 more. Allow once runs this search. If the agent has stopped waiting, it runs when the agent resumes it.”
+text “For Mara”
 text “Expires in 23 h 59 min”
 text “The spend stays blocked while it exceeds the limit.”
 text “Spending Tracker”
@@ -1743,6 +1757,7 @@ heading “Spending Tracker asks, On studio”
 button “Close”
 heading “Spending limit reached”
 text “Your $1.00 daily limit is reached. This needs about $2.00 more. Allow once runs this search. If the agent has stopped waiting, it runs when the agent resumes it.”
+text “For Mara”
 text “Spending Tracker”
 text “$1.00, Daily limit”
 text “$0.00, Spent today”
@@ -1776,6 +1791,7 @@ text “This request exceeds two allowances and a spending limit.”
 text “Mara · Video, One-off $2.00 · $0.12 left”
 text “Harbour · All generated media, $3.00 a month · $1.12 left”
 text “Everyone · Spending limit, $2.00 a day · $0.12 left”
+text “From Spending Tracker”
 text “Allowed, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
 == phone-approval consent-requester-astrocyte-media-v1.3 allowance-exhausted-phone-get-reply 0
@@ -1792,6 +1808,7 @@ text “This request exceeds two allowances and a spending limit.”
 text “Mara · Video, One-off $2.00 · $0.12 left”
 text “Harbour · All generated media, $3.00 a month · $1.12 left”
 text “Everyone · Spending limit, $2.00 a day · $0.12 left”
+text “From Spending Tracker”
 text “The provider may charge more than the reserved amount.”
 button “Approve once, Verify it’s you to approve”
 button “Deny”
@@ -1807,6 +1824,7 @@ text “Model, example-model · a provider this phone doesn’t know”
 text “Estimated cost, $1.12 · $1.68 to reserve”
 text “Project, Harbour”
 text “Asked by, No allowance set · Ask every time (default)”
+text “From Spending Tracker”
 text “The provider may charge more than the reserved amount.”
 button “Approve once”
 button “Deny”
@@ -1824,6 +1842,7 @@ text “Project, Harbour”
 text “Asked by, Spending limit”
 text “This request exceeds a spending limit.”
 text “Everyone · Spending limit, $1.00 a day · $1.00 left”
+text “From Spending Tracker”
 button “Approve once, Verify it’s you to approve”
 button “Deny”
 text “Approve once covers this request only.”
@@ -1837,6 +1856,7 @@ text “Model, example-model · a provider this phone doesn’t know”
 text “Estimated cost, $1.12 · $1.68 to reserve”
 text “Project, Harbour”
 text “Asked by, Harbour · Video · Ask every time”
+text “From Spending Tracker”
 text “Allowed, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
 == phone-approval consent-requester-astrocyte-media-v1.3 rule-ask-phone-get-reply 0
@@ -1849,6 +1869,7 @@ text “Model, example-model · a provider this phone doesn’t know”
 text “Estimated cost, $1.12 · $1.68 to reserve”
 text “Project, Harbour”
 text “Asked by, Harbour · Video · Ask every time”
+text “From Spending Tracker”
 text “The provider may charge more than the reserved amount.”
 button “Approve once”
 button “Deny”
@@ -1866,6 +1887,7 @@ text “Project, Harbour”
 text “Asked by, Spending limit”
 text “This request exceeds a spending limit.”
 text “Harbour · Spending limit, $1.00 a day · $1.00 left”
+text “From Spending Tracker”
 button “Approve once, Verify it’s you to approve”
 button “Deny”
 text “Approve once covers this request only.”
@@ -2061,6 +2083,7 @@ button “Close”
 heading “Allow app access”
 text “Allow interaction with this app?”
 text “TextEdit”
+text “From Browser and Computer Use”
 text “Already answered: “Allow once”, Approved, but it didn’t run: the Fonso’s chat ended first., Jan 1, 12:00 AM”
 
 == phone-approval consent-sign-in-asked-by-v1 filed 0
@@ -2072,6 +2095,7 @@ text “If you don’t answer: “Not now””
 text “Gmail”
 text “gmail.modify, Missing”
 text “Counts for, Every Fonso that may use this service”
+text “From Service Connections”
 button “Not now”
 button “Don't ask again, Fonsos then see only the tools that this sign-in allows.”
 
@@ -2084,6 +2108,7 @@ text “If you don’t answer: “Not now””
 text “Gmail”
 text “gmail.modify, Missing”
 text “Counts for, Every Fonso that may use this service”
+text “From Service Connections”
 button “Not now”
 button “Don't ask again, Fonsos then see only the tools that this sign-in allows.”
 
@@ -2096,6 +2121,7 @@ text “If you don’t answer: “Not now””
 text “Gmail”
 text “gmail.modify, Missing”
 text “Counts for, Every Fonso that may use this service”
+text “From Service Connections”
 button “Not now”
 button “Don't ask again, Fonsos then see only the tools that this sign-in allows.”
 
@@ -2254,6 +2280,7 @@ button “Close”
 heading “Allow TextEdit”
 text “ALF wants to use TextEdit.”
 text “TextEdit”
+text “From Browser and Computer Use”
 text “Already answered: “Use the whole computer for 30 minutes”, Waiting for the Fonso to act on it., Jan 1, 12:16 AM”
 
 == phone-approval danger-option-group-v1 get-declared 0
@@ -2264,6 +2291,7 @@ text “ALF wants to use TextEdit.”
 text “Expires in 1 s”
 text “If you don’t answer: “Don't allow””
 text “TextEdit”
+text “From Browser and Computer Use”
 heading “Danger zone, DANGER ZONE”
 text “These allow much more than this request asks for.”
 button “Use the whole computer for 30 minutes, Includes taking over your mouse and keyboard.”
@@ -2280,6 +2308,7 @@ text “ALF wants to use TextEdit.”
 text “Expires in 1 s”
 text “If you don’t answer: “Don't allow””
 text “TextEdit”
+text “From Browser and Computer Use”
 button “Use TextEdit for 30 minutes”
 button “Always allow TextEdit”
 button “Don't allow”
@@ -2306,6 +2335,7 @@ text “Can read, Health findings and events of the chosen module”
 text “Can change, No module data. It only reads findings and events.”
 text “Wakes, This agent for new, worse or growing findings, at most once per four hours for the same finding”
 text “Can be set up for, synapse”
+text “From Agent Coordination”
 button “Approve”
 button “Decline”
 
@@ -2334,6 +2364,7 @@ text “Can read, Added Health findings and events of the chosen module”
 text “Can be set up for, Before prefrontal, striatum, basal, synapse, broca, aft · After synapse”
 text “Script, After New version. Source shows it.”
 text “Everything else is the same as “version 2, which you approved”.”
+text “From Agent Coordination”
 button “Approve”
 button “Decline”
 
@@ -2387,6 +2418,7 @@ heading “Send email with Gmail”
 text “Send this email with Gmail?”
 text “Gmail”
 text “Signature, None added”
+text “From Service Connections”
 text “Already answered: “Send”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
 == phone-approval gmail-send-card-served-v2 always-allow-phone-answer-unverified 0
@@ -2400,6 +2432,7 @@ text “Gmail”
 text “Signature, None added”
 heading “Email · Shown only here, EMAIL · SHOWN ONLY HERE”
 text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, t”
+text “From Service Connections”
 button “Send”
 button “Always allow emails to zoe@example.com, Verify it’s you to approve”
 button “Don't send”
@@ -2411,6 +2444,7 @@ heading “Send email with Gmail”
 text “Send this email with Gmail?”
 text “Gmail”
 text “Signature, None added”
+text “From Service Connections”
 text “Already answered: “Always allow emails to zoe@example.com”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
 == phone-approval gmail-send-card-served-v2 federated-phone-get 0
@@ -2441,6 +2475,7 @@ text “Gmail”
 text “Signature, None added”
 heading “Email · Shown only here, EMAIL · SHOWN ONLY HERE”
 text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the ”
+text “From Service Connections”
 button “Send”
 button “Don't send”
 
@@ -2455,6 +2490,7 @@ text “Gmail”
 text “Signature, None added”
 heading “Email · Shown only here, EMAIL · SHOWN ONLY HERE”
 text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, t”
+text “From Service Connections”
 button “Send”
 button “Don't send”
 
@@ -2468,6 +2504,7 @@ text “If you don’t answer: “Decline””
 text “alice@example.test”
 text “Command, ssh alice@example.test”
 text “/work/project, Folder”
+text “From Agent Foundational Toolkit”
 field “Passphrase for key /home/alice/.ssh/fake_ed25519, Type it here, Sealed on this phone. Only Agent Foundational Toolkit on studio can open it., ”
 button “Show”
 button “Send”, Type it first., can't be pressed
@@ -2486,6 +2523,7 @@ text “/work/project, Folder”
 text “The Fonso says, Inspect the fake deployment”
 text “The Fonso expects, The fake change succeeds”
 text “The Fonso says it can be undone, unknown”
+text “From Agent Foundational Toolkit”
 field “Password for alice on fake-computer, Type it here, Sealed on this phone. Only Agent Foundational Toolkit on studio can open it., ”
 button “Show”
 button “Send”, Type it first., can't be pressed
@@ -2497,6 +2535,7 @@ button “Close”
 heading “Send email with Gmail”
 text “Send this email with Gmail?”
 text “Gmail”
+text “From Service Connections”
 text “Already answered: “Always allow emails to zoe@example.com”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
 == phone-approval option-presence-v1 phone 1
@@ -2509,6 +2548,7 @@ text “If you don’t answer: “Don't send””
 text “Gmail”
 heading “Email · Shown only here, EMAIL · SHOWN ONLY HERE”
 text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear ”
+text “From Service Connections”
 button “Send”
 button “Always allow emails to zoe@example.com, Verify it’s you to approve”
 button “Don't send”
@@ -2523,6 +2563,7 @@ text “If you don’t answer: “Don't send””
 text “Gmail”
 heading “Email · Shown only here, EMAIL · SHOWN ONLY HERE”
 text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear ”
+text “From Service Connections”
 button “Send”
 button “Don't send”
 
@@ -2535,6 +2576,7 @@ text “Expires in 1 s”
 text “If you don’t answer: “Don't allow””
 text “Cedar Browser”
 text “orchard.example, Site”
+text “From Browser and Computer Use”
 button “Allow once”
 button “Don't allow”
 
@@ -2545,6 +2587,7 @@ heading “Open the orchard notes in Cedar Browser?”
 text “Let Cedar open the orchard notes page in Cedar Browser?”
 text “Cedar Browser”
 text “orchard.example, Site”
+text “From Browser and Computer Use”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-approval phone-ordinary-cards-v1 consent 3
@@ -2554,6 +2597,7 @@ heading “Share the orchard list with Cedar?”
 text “Let Cedar share your orchard shopping list?”
 text “Cedar Browser”
 text “orchard.example, Site”
+text “From Browser and Computer Use”
 text “Already answered: “Don't allow”, Jan 15, 8:00 AM”
 
 == phone-approval phone-ordinary-cards-v1 consent 4
@@ -2565,6 +2609,7 @@ text “Expires in 1 s”
 text “If you don’t answer: “Don't allow””
 text “Cedar Browser”
 text “orchard.example, Site”
+text “From Browser and Computer Use”
 button “Allow once, Verify it’s you to approve”
 button “Don't allow”
 
@@ -2575,6 +2620,7 @@ heading “Change the orchard watering schedule?”
 text “Allow Cedar to change the watering schedule?”
 text “Cedar Browser”
 text “orchard.example, Site”
+text “From Browser and Computer Use”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-approval phone-ordinary-cards-v1 consent 7
@@ -2584,6 +2630,7 @@ heading “Change the orchard watering schedule?”
 text “Allow Cedar to change the watering schedule?”
 text “Cedar Browser”
 text “orchard.example, Site”
+text “From Browser and Computer Use”
 text “Already answered: “Don't allow”, Jan 15, 8:00 AM”
 
 == phone-approval phone-ordinary-cards-v1 consent 8
@@ -2593,6 +2640,7 @@ heading “Read the orchard weather log?”
 text “Allow Cedar to read the orchard weather log?”
 text “Cedar Browser”
 text “orchard.example, Site”
+text “From Browser and Computer Use”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-approval phone-ordinary-cards-v1 consent 11
@@ -2602,6 +2650,7 @@ heading “Download the orchard soil report?”
 text “Allow Cedar to download the soil report?”
 text “Cedar Browser”
 text “orchard.example, Site”
+text “From Browser and Computer Use”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-approval phone-ordinary-cards-v1 consent 13
@@ -2611,6 +2660,7 @@ heading “Rename the orchard notes file?”
 text “Allow Cedar to rename the orchard notes file?”
 text “Cedar Browser”
 text “orchard.example, Site”
+text “From Browser and Computer Use”
 text “Withdrawn before you answered, Jan 15, 8:00 AM”
 
 == phone-approval phone-ordinary-cards-v1 consent 14
@@ -2620,6 +2670,7 @@ heading “Export the orchard calendar?”
 text “Allow Cedar to export the orchard calendar?”
 text “Cedar Browser”
 text “orchard.example, Site”
+text “From Browser and Computer Use”
 text “Expired without an answer, Jan 15, 8:00 AM”
 
 == phone-approval phone-ordinary-cards-v1 consent 16
@@ -2629,6 +2680,7 @@ heading “Open the spring orchard notes”
 text “Let Cedar open the spring orchard notes in Cedar Browser?”
 text “Cedar Browser”
 text “orchard.example, Site”
+text “From Browser and Computer Use”
 text “Withdrawn before you answered, Jan 15, 8:00 AM”
 
 == phone-approval phone-ordinary-cards-v1 consent 17
@@ -2640,6 +2692,7 @@ text “Expires in 1 s”
 text “If you don’t answer: “Don't allow””
 text “Cedar Browser”
 text “orchard.example, Site”
+text “From Browser and Computer Use”
 button “Allow once”
 button “Don't allow”
 
@@ -2652,6 +2705,7 @@ text “Expires in 1 s”
 text “If you don’t answer: “Don't allow””
 text “Cedar Browser”
 text “orchard.example, Site”
+text “From Browser and Computer Use”
 button “Allow once”
 button “Don't allow”
 
@@ -2664,6 +2718,7 @@ text “Expires in 2 min”
 text “If you don’t answer: “Don't allow””
 text “Cedar Browser”
 text “orchard.example, Site”
+text “From Browser and Computer Use”
 button “Allow once”
 button “Don't allow”
 
@@ -2676,6 +2731,7 @@ text “Expires in 1 s”
 text “If you don't answer, the dashboard stays closed.”
 text “Cedar Browser”
 text “orchard.example, Site”
+text “From Browser and Computer Use”
 button “Allow once”
 button “Don't allow”
 
@@ -2688,6 +2744,7 @@ text “Expires in 1 s”
 text “If you don’t answer: “Don't allow””
 text “Cedar Browser”
 text “orchard.example, Site”
+text “From Browser and Computer Use”
 button “Allow once”
 button “Don't allow”
 
@@ -2700,6 +2757,7 @@ text “Expires in 1 s”
 text “If you don’t answer: “Don't allow””
 text “Cedar Browser”
 text “orchard.example, Site”
+text “From Browser and Computer Use”
 button “Allow once”
 button “Don't allow”
 
@@ -2710,6 +2768,7 @@ heading “macOS permission”
 text “Cedar Sync needs macOS permission to access /protected/cedar-vault”
 text “/protected/cedar-vault, Folder”
 text “Reason, Open System Settings, Privacy & Security, Files and Folders, then enable Cedar Sync.”
+text “From Agent Foundational Toolkit”
 text “Nothing to answer here. The details below say what to do.”
 
 == phone-approval phone-ordinary-cards-v1 macos-permission 3
@@ -2719,6 +2778,7 @@ heading “macOS permission”
 text “Cedar Sync needs macOS permission to access /protected/cedar-vault”
 text “/protected/cedar-vault, Folder”
 text “Reason, Open System Settings, Privacy & Security, Files and Folders, then enable Cedar Sync.”
+text “From Agent Foundational Toolkit”
 text “Withdrawn before you answered, Jan 15, 8:00 AM”
 
 == phone-approval phone-ordinary-cards-v1 refusals 0
@@ -2730,6 +2790,7 @@ text “Expires in 1 s”
 text “If you don’t answer: “Don't allow””
 text “Cedar Browser”
 text “orchard.example, Site”
+text “From Browser and Computer Use”
 button “Allow once”
 button “Don't allow”
 
@@ -2742,6 +2803,7 @@ text “If you don’t answer: “Don't allow””
 text “Action, Reads files”
 text “/example/orchard/ledger.csv, Paths”
 text “Reason, Read the orchard ledger”
+text “From Agent Foundational Toolkit”
 button “Allow once”
 button “Allow for this task”
 button “Don't allow”
@@ -2755,6 +2817,7 @@ text “Expires in 1 s”
 text “If you don’t answer: “Don't allow””
 text “Cedar Browser”
 text “orchard.example, Site”
+text “From Browser and Computer Use”
 button “Allow once”
 button “Don't allow”
 
@@ -2888,6 +2951,7 @@ text “Expires in 1 s”
 text “If you don’t answer: “Don't allow””
 text “Mail”
 text “Subject, Harvest list”
+text “From Service Connections”
 button “Allow once”
 button “Don't allow”
 
@@ -2900,6 +2964,7 @@ text “Expires in 1 s”
 text “If you don’t answer: “Don't allow””
 text “Mail”
 text “Subject, Harvest list”
+text “From Service Connections”
 button “Allow once”
 button “Don't allow”
 
@@ -2912,6 +2977,7 @@ text “If you don’t answer: “Don't allow””
 text “Action, Reads files”
 text “/example/orchard/plan.md, Paths”
 text “Reason, Read the watering plan”
+text “From Agent Foundational Toolkit”
 button “Allow once”
 button “Allow for this task”
 button “Don't allow”
@@ -2924,6 +2990,7 @@ text “Cedar wants to read 1 path: /example/orchard/plan.md”
 text “Action, Reads files”
 text “/example/orchard/plan.md, Paths”
 text “Reason, Read the watering plan”
+text “From Agent Foundational Toolkit”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-approval phone-ordinary-cards-v1 tool-permission 2
@@ -2935,6 +3002,7 @@ text “If you don’t answer: “Don't allow””
 text “Action, Changes files”
 text “/example/orchard/notes.md, Paths”
 text “Reason, Update the harvest notes”
+text “From Agent Foundational Toolkit”
 button “Allow once”
 button “Allow for this task”
 button “Don't allow”
@@ -2947,6 +3015,7 @@ text “Cedar wants to write 1 path: /example/orchard/notes.md”
 text “Action, Changes files”
 text “/example/orchard/notes.md, Paths”
 text “Reason, Update the harvest notes”
+text “From Agent Foundational Toolkit”
 text “Already answered: “Allow for this task”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-approval phone-ordinary-cards-v1 tool-permission 4
@@ -2959,6 +3028,7 @@ text “Action, Runs a command”
 text “Command, ls -la /example/cedar-orchard”
 text “Reason, Prune the orchard branches”
 text “Covers, *”
+text “From Agent Foundational Toolkit”
 button “Allow once”
 button “Allow for this task”
 button “Don't allow”
@@ -2972,6 +3042,7 @@ text “Action, Runs a command”
 text “Command, ls -la /example/cedar-orchard”
 text “Reason, Prune the orchard branches”
 text “Covers, *”
+text “From Agent Foundational Toolkit”
 text “Already answered: “Don't allow”, Jan 15, 8:00 AM”
 
 == phone-approval phone-ordinary-cards-v1 tool-permission 6
@@ -2984,6 +3055,7 @@ text “Action, Reads files”
 text “/example/orchard/seeds.csv, Paths”
 text “Reason, Read the seed inventory”
 text “Fonso's note, River needs the seed inventory for the spring plan”
+text “From Agent Foundational Toolkit”
 button “Allow once”
 button “Allow for this task”
 button “Don't allow”
@@ -2997,6 +3069,7 @@ text “Action, Reads files”
 text “/example/orchard/seeds.csv, Paths”
 text “Reason, Read the seed inventory”
 text “Fonso's note, River needs the seed inventory for the spring plan”
+text “From Agent Foundational Toolkit”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-approval phone-ordinary-cards-v1 tool-permission 8
@@ -3007,6 +3080,7 @@ text “Cedar wants to read 1 path: /example/orchard/repeat.md”
 text “Action, Reads files”
 text “/example/orchard/repeat.md, Paths”
 text “Reason, Read the pruning notes”
+text “From Agent Foundational Toolkit”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-approval phone-ordinary-cards-v1 tool-permission 10
@@ -3017,6 +3091,7 @@ text “Cedar wants to read 1 path: /example/orchard/withdrawn.md”
 text “Action, Reads files”
 text “/example/orchard/withdrawn.md, Paths”
 text “Reason, Read the compost log”
+text “From Agent Foundational Toolkit”
 text “Withdrawn before you answered, Jan 15, 8:00 AM”
 
 == phone-approval phone-ordinary-cards-v1 tool-permission 11
@@ -3028,6 +3103,7 @@ text “If you don’t answer: “Don't allow””
 text “Action, Reads files”
 text “/example/orchard/summary.txt, Paths”
 text “Reason, Read today's orchard summary”
+text “From Agent Foundational Toolkit”
 button “Allow once”
 button “Don't allow”
 
@@ -3039,6 +3115,7 @@ text “A quick session wants to read 1 path: /example/orchard/summary.txt”
 text “Action, Reads files”
 text “/example/orchard/summary.txt, Paths”
 text “Reason, Read today's orchard summary”
+text “From Agent Foundational Toolkit”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-approval phone-ordinary-cards-v1 tool-permission 14
@@ -3050,6 +3127,7 @@ text “If you don’t answer: “Don't allow””
 text “Action, Changes files”
 text “/example/orchard/irrigation.conf, Paths”
 text “Reason, Change the irrigation configuration”
+text “From Agent Foundational Toolkit”
 button “Allow once, Verify it’s you to approve”
 button “Allow for this task, Verify it’s you to approve”
 button “Don't allow”
@@ -3062,6 +3140,7 @@ text “Cedar wants to write 1 path: /example/orchard/irrigation.conf”
 text “Action, Changes files”
 text “/example/orchard/irrigation.conf, Paths”
 text “Reason, Change the irrigation configuration”
+text “From Agent Foundational Toolkit”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-approval sandbox-escape-v1 always 0
@@ -3256,6 +3335,7 @@ button “Close”
 heading “Type a one-use sudo password”
 text “Only AFT can open the sealed password. It will use it once.”
 text “TextEdit”
+text “From Agent Foundational Toolkit”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
 == phone-approval sealed-text-v1.2 decline-reply 0
@@ -3264,6 +3344,7 @@ button “Close”
 heading “Type a one-use sudo password”
 text “Only AFT can open the sealed password. It will use it once.”
 text “TextEdit”
+text “From Agent Foundational Toolkit”
 text “Already answered: “Not now”, Jan 1, 12:00 AM”
 
 == phone-approval sealed-text-v1.2 phone-card-reply 0
@@ -3274,6 +3355,7 @@ text “Only AFT can open the sealed password. It will use it once.”
 text “Expires in 1 s”
 text “If you don’t answer: “Not now””
 text “TextEdit”
+text “From Agent Foundational Toolkit”
 field “Sudo password, Type it here, Sealed on this phone. Only Agent Foundational Toolkit on studio can open it., ”
 button “Show”
 button “Allow once”, Type it first., can't be pressed
@@ -3285,6 +3367,7 @@ button “Close”
 heading “Allow app access”
 text “Allow interaction with this app?”
 text “TextEdit”
+text “From Service Connections”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
 == phone-approval served-time-v1 phone-consent 3
@@ -3295,6 +3378,7 @@ text “Allow interaction with this app?”
 text “Expires in 10 min”
 text “If you don’t answer: “Not now””
 text “TextEdit”
+text “From Service Connections”
 button “Allow once”
 button “Not now”
 
@@ -3306,6 +3390,7 @@ text “Allow interaction with this app?”
 text “Expires in 9 min”
 text “If you don’t answer: “Not now””
 text “TextEdit”
+text “From Service Connections”
 button “Allow once”
 button “Not now”
 
@@ -3317,6 +3402,7 @@ text “Allow interaction with this app?”
 text “Expires in 10 min”
 text “If you don’t answer: “Not now””
 text “TextEdit”
+text “From Service Connections”
 button “Allow once”
 button “Not now”
 
@@ -3328,6 +3414,7 @@ text “Allow interaction with this app?”
 text “Expires in 10 min”
 text “If you don’t answer: “Not now””
 text “TextEdit”
+text “From Service Connections”
 button “Allow once”
 button “Not now”
 
@@ -3339,6 +3426,7 @@ text “ALF wants to read 1 path: /example/orchard/inventory.txt”
 text “Action, Reads files”
 text “/example/orchard/inventory.txt, Paths”
 text “Reason, Read the garden inventory.”
+text “From Agent Foundational Toolkit”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
 == phone-approval served-time-v1 phone-tool-permission 2
@@ -3350,6 +3438,7 @@ text “If you don’t answer: “Don't allow””
 text “Action, Reads files”
 text “/example/orchard/inventory.txt, Paths”
 text “Reason, Read the garden inventory.”
+text “From Agent Foundational Toolkit”
 button “Allow once”
 button “Allow for this task”
 button “Don't allow”
@@ -3363,6 +3452,7 @@ text “If you don’t answer: “Don't allow””
 text “Action, Reads files”
 text “/example/orchard/inventory.txt, Paths”
 text “Reason, Read the garden inventory.”
+text “From Agent Foundational Toolkit”
 button “Allow once”
 button “Don't allow”
 
@@ -3374,6 +3464,7 @@ text “A quick session wants to read 1 path: /example/orchard/inventory.txt”
 text “Action, Reads files”
 text “/example/orchard/inventory.txt, Paths”
 text “Reason, Read the garden inventory.”
+text “From Agent Foundational Toolkit”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
 == phone-approval session-cards-v1 sandbox-answer-once-reply 0
@@ -3416,6 +3507,7 @@ text “Action, Reads files”
 text “/x/y, Paths”
 text “Reason, Inspect the requested path”
 text “Fonso's note, Please approve this read”
+text “From Agent Foundational Toolkit”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
 == phone-approval tool-permission-v1.1 access-escalated-phone-get-after-head-deny-reply 0
@@ -3427,6 +3519,7 @@ text “Action, Reads files”
 text “/tmp/alternative, Paths”
 text “Reason, Inspect file”
 text “Fonso's note, Please decide”
+text “From Agent Foundational Toolkit”
 text “A Fonso declined it, Jan 1, 12:00 AM”
 
 == phone-approval tool-permission-v1.1 access-escalated-phone-get-after-worker-withdraw-reply 0
@@ -3437,6 +3530,7 @@ text “A Fonso wants to read 1 path: /x/y”
 text “Action, Reads files”
 text “/x/y, Paths”
 text “Reason, Inspect the requested path”
+text “From Agent Foundational Toolkit”
 text “Withdrawn before you answered, Jan 1, 12:00 AM”
 
 == phone-approval tool-permission-v1.1 named-head-phone-get-reply 0
@@ -3448,6 +3542,7 @@ text “If you don’t answer: “Don't allow””
 text “Action, Reads files”
 text “/example/notes, Paths”
 text “Reason, Inspect notes”
+text “From Agent Foundational Toolkit”
 button “Allow once”
 button “Allow for this task”
 button “Don't allow”
@@ -3461,6 +3556,7 @@ text “Action, Runs a command”
 text “Command, pwd”
 text “Reason, Inspect directory”
 text “Covers, pwd”
+text “From Agent Foundational Toolkit”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
 == phone-approval tool-permission-v1.1 phone-get-escalated-reply 0
@@ -3473,6 +3569,7 @@ text “Action, Reads files”
 text “/tmp/file, Paths”
 text “Reason, Inspect file”
 text “Fonso's note, Please decide”
+text “From Agent Foundational Toolkit”
 button “Allow once”
 button “Allow for this task”
 button “Don't allow”
@@ -3484,6 +3581,7 @@ heading “macOS permission”
 text “Terminal needs macOS permission to access /protected”
 text “/protected, Folder”
 text “Reason, Open System Settings, Privacy & Security, Files and Folders”
+text “From Agent Foundational Toolkit”
 text “Nothing to answer here. The details below say what to do.”
 
 == phone-approval tool-permission-v1.1 phone-settled-reply 0
@@ -3495,6 +3593,7 @@ text “Action, Reads files”
 text “/tmp/file, Paths”
 text “Reason, Inspect file”
 text “Fonso's note, Please decide”
+text “From Agent Foundational Toolkit”
 text “Already answered: “Allow for this task”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
 == phone-approval transient-preview-once-v1 decline 0
@@ -3503,6 +3602,7 @@ button “Close”
 heading “Send an email”
 text “Send this email?”
 text “Mail”
+text “From Service Connections”
 text “Already answered: “Don't send”, Jan 1, 12:00 AM”
 
 == phone-approval transient-preview-once-v1 phone 0
@@ -3511,6 +3611,7 @@ button “Close”
 heading “Send an email”
 text “Send this email?”
 text “Mail”
+text “From Service Connections”
 text “Already answered: “Send”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
 == phone-approval transient-preview-once-v1 phone 1
@@ -3523,6 +3624,7 @@ text “If you don’t answer: “Don't send””
 text “Mail”
 heading “Email · Shown only here, EMAIL · SHOWN ONLY HERE”
 text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear ”
+text “From Service Connections”
 button “Send”
 button “Don't send”
 
@@ -3537,6 +3639,7 @@ text “Mail”
 text “Sync, Mail may sync the draft to the mail account”
 heading “Draft · Shown only here, DRAFT · SHOWN ONLY HERE”
 text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear ”
+text “From Service Connections”
 button “Create draft once”
 button “Don't allow”
 
@@ -3547,6 +3650,7 @@ heading “Create a Mail draft”
 text “Create this draft in Mail once?”
 text “Mail”
 text “Sync, Mail may sync the draft to the mail account”
+text “From Service Connections”
 text “Expired without an answer, Jan 1, 12:01 AM”
 
 == phone-approval transient-preview-v1 approve-refusals 3
@@ -3556,6 +3660,7 @@ heading “Create a Mail draft”
 text “Create this draft in Mail once?”
 text “Mail”
 text “Sync, Mail may sync the draft to the mail account”
+text “From Service Connections”
 text “Already answered: “Create draft once”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
 == phone-approval transient-preview-v1 approve-refusals 4
@@ -3569,6 +3674,7 @@ text “Mail”
 text “Sync, Mail may sync the draft to the mail account”
 heading “Draft · Shown only here, DRAFT · SHOWN ONLY HERE”
 text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables ”
+text “From Service Connections”
 button “Create draft once”
 button “Don't allow”
 
@@ -3699,6 +3805,7 @@ text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are rea
 text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. ”
 text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. ”
 text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are”
+text “From Service Connections”
 text “Scroll to the end to see what you allow.”
 button “Scroll down to allow”
 button “Don't allow”
@@ -3710,6 +3817,7 @@ heading “Create a Mail draft”
 text “Create this draft in Mail once?”
 text “Mail”
 text “Sync, Mail may sync the draft to the mail account”
+text “From Service Connections”
 text “Already answered: “Don't allow”, Jan 1, 12:00 AM”
 
 == phone-approval transient-preview-v1 restart 0
@@ -3719,6 +3827,7 @@ heading “Create a Mail draft”
 text “Create this draft in Mail once?”
 text “Mail”
 text “Sync, Mail may sync the draft to the mail account”
+text “From Service Connections”
 text “Withdrawn before you answered, Jan 1, 12:00 AM”
 
 == phone-approval windows-paths-v1 sandbox-escape 0
@@ -3783,6 +3892,7 @@ text “Folder, C:\Users\zoe\garden”
 text “Command, wc -l report.txt”
 text “Reason, Bring the garden report up to date.”
 text “Covers, wc *”
+text “From Agent Foundational Toolkit”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
 == phone-approval windows-paths-v1 tool-exec 1
@@ -3796,6 +3906,7 @@ text “Folder, C:\Users\zoe\garden”
 text “Command, wc -l report.txt”
 text “Reason, Bring the garden report up to date.”
 text “Covers, wc *”
+text “From Agent Foundational Toolkit”
 button “Allow once”
 button “Allow for this task”
 button “Don't allow”
@@ -3808,6 +3919,7 @@ text “ALF wants to read 1 path: C:\Users\zoe\report.txt”
 text “Action, Reads files”
 text “C:\Users\zoe\report.txt, Paths”
 text “Reason, Bring the garden report up to date.”
+text “From Agent Foundational Toolkit”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
 == phone-approval windows-paths-v1 tool-read 1
@@ -3819,6 +3931,7 @@ text “If you don’t answer: “Don't allow””
 text “Action, Reads files”
 text “C:\Users\zoe\report.txt, Paths”
 text “Reason, Bring the garden report up to date.”
+text “From Agent Foundational Toolkit”
 button “Allow once”
 button “Allow for this task”
 button “Don't allow”
@@ -3832,6 +3945,7 @@ text “Action, Changes files”
 text “Paths, \\server\share\folder\a.txt / \\server\share\folder\b.txt”
 text “Reason, Bring the garden report up to date.”
 text “\\server\share\folder\*.txt, Covers”
+text “From Agent Foundational Toolkit”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
 == phone-approval windows-paths-v1 tool-write 1
@@ -3844,6 +3958,7 @@ text “Action, Changes files”
 text “Paths, \\server\share\folder\a.txt / \\server\share\folder\b.txt”
 text “Reason, Bring the garden report up to date.”
 text “\\server\share\folder\*.txt, Covers”
+text “From Agent Foundational Toolkit”
 button “Allow once”
 button “Allow for this task”
 button “Don't allow”
@@ -7301,6 +7416,7 @@ button “Close”
 heading “Send an email”
 text “Cedar wants to send an email with Gmail.”
 text “Gmail”
+text “From Service Connections”
 text “Allowed on another device, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 text “Always allowed”
 text “Cedar ‹agent-cedar› may send an email with Gmail.”
@@ -7314,6 +7430,7 @@ text “Cedar wants to send an email with Gmail.”
 text “Expires in 9 min”
 text “If you don’t answer: “Don't send””
 text “Gmail”
+text “From Service Connections”
 button “Send”
 button “@example/plugin-gmail, Always allow, Cedar ‹agent-cedar› may send an email with Mail., On Studio · 10000000 and Laptop · 20000000, Verify it’s you to approve”
 button “Don't send”
@@ -7326,6 +7443,7 @@ text “Cedar wants to send an email with Gmail.”
 text “Expires in 9 min”
 text “If you don’t answer: “Don't send””
 text “Gmail”
+text “From Service Connections”
 button “Send”
 button “@example/plugin-gmail, Always allow, Cedar ‹agent-cedar› may send an email with Gmail., On Studio · 10000000 and Laptop · 20000000, Verify it’s you to approve”
 button “Don't send”
@@ -7336,6 +7454,7 @@ button “Close”
 heading “Install Gmail”
 text “Install Gmail and choose who may use it.”
 text “Gmail”
+text “From Service Connections”
 text “Answered on another device: “Install”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
 == phone-signed option-grant-v1 local-desktop 4
@@ -7391,6 +7510,7 @@ box “Cedar”, off
 box “Marble”, off
 box “Birch”, off
 text “Choose up to 3”
+text “From Service Connections”
 button “Install”
 button “Don't install”
 
@@ -7447,6 +7567,7 @@ box “Cedar”, off
 box “Marble”, off
 box “Birch”, off
 text “Choose up to 3”
+text “From Service Connections”
 button “Install”
 button “Don't install”
 
@@ -7458,6 +7579,7 @@ text “Cedar wants to send an email with Gmail.”
 text “Expires in 9 min”
 text “If you don’t answer: “Don't send””
 text “Gmail”
+text “From Service Connections”
 button “Send”
 button “Always allow emails to anna@example.com on this computer”
 button “Don't send”
@@ -7468,6 +7590,7 @@ button “Close”
 heading “Send an email”
 text “Cedar wants to send an email with Gmail.”
 text “Gmail”
+text “From Service Connections”
 text “Answered on another device: “Always allow emails to anna@example.com on this computer”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
 == phone-signed option-grant-v1 local-desktop 15
@@ -7476,6 +7599,7 @@ button “Close”
 heading “Send an email”
 text “Cedar wants to send an email with Gmail.”
 text “Gmail”
+text “From Service Connections”
 text “Answered on another device: “Don't send”, Jan 1, 12:00 AM”
 
 == phone-signed option-grant-v1 local-desktop 18
@@ -7486,6 +7610,7 @@ text “Cedar wants to send an email with Gmail.”
 text “Expires in 9 min”
 text “If you don’t answer: “Don't send””
 text “Gmail”
+text “From Service Connections”
 button “Send”
 button “@example/plugin-gmail, Always allow, Cedar ‹agent-cedar› may send an email with Gmail., Replaces an earlier permission, On Studio · 10000000 and Laptop · 20000000, Verify it’s you to approve”
 button “Don't send”
@@ -7496,6 +7621,7 @@ button “Close”
 heading “Read two websites”
 text “Cedar wants to read example.com and example.org.”
 text “Gmail”
+text “From Service Connections”
 text “Allowed on another device, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 text “Always allowed”
 text “Cedar ‹agent-cedar› may send an email with example.com.”
@@ -7510,6 +7636,7 @@ text “Cedar wants to read example.com and example.org.”
 text “Expires in 9 min”
 text “If you don’t answer: “Don't send””
 text “Gmail”
+text “From Service Connections”
 button “Send”
 button “@example/site-a, @example/site-b, Always allow, Cedar ‹agent-cedar› may send an email with example.com., Cedar ‹agent-cedar› may send an email with example.org., On Studio · 10000000 and Laptop · 20000000, Verify it’s you to approve”
 button “Don't send”
@@ -7527,6 +7654,7 @@ box “Cedar”, off
 box “Marble”, off
 box “Birch”, off
 text “Choose up to 3”
+text “From Service Connections”
 button “Install”
 button “Don't install”
 
@@ -7543,6 +7671,7 @@ box “Cedar”, off
 box “Marble”, off
 box “Birch”, off
 text “Choose up to 3”
+text “From Service Connections”
 button “Install”
 button “Don't install”
 
@@ -7563,6 +7692,7 @@ heading “Which Fonsos may use chat?, WHICH FONSOS MAY USE CHAT?”
 box “Cedar”, off
 box “Marble”, off
 text “Choose up to 2”
+text “From Service Connections”
 button “Install”
 button “Don't install”
 
@@ -7572,6 +7702,7 @@ button “Close”
 heading “Send an email”
 text “Cedar wants to send an email with Gmail.”
 text “Gmail”
+text “From Service Connections”
 text “Allowed, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 text “Always allowed”
 text “Cedar ‹agent-cedar› may send an email with Gmail.”
@@ -7583,6 +7714,7 @@ button “Close”
 heading “Install Gmail”
 text “Install Gmail and choose who may use it.”
 text “Gmail”
+text “From Service Connections”
 text “Already answered: “Install”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
 == phone-signed option-grant-v1 paired-desktop 13
@@ -7591,6 +7723,7 @@ button “Close”
 heading “Send an email”
 text “Cedar wants to send an email with Gmail.”
 text “Gmail”
+text “From Service Connections”
 text “Already answered: “Always allow emails to anna@example.com on this computer”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
 == phone-signed option-grant-v1 paired-desktop 15
@@ -7599,6 +7732,7 @@ button “Close”
 heading “Send an email”
 text “Cedar wants to send an email with Gmail.”
 text “Gmail”
+text “From Service Connections”
 text “Already answered: “Don't send”, Jan 1, 12:00 AM”
 
 == phone-signed option-grant-v1 paired-desktop 22
@@ -7607,6 +7741,7 @@ button “Close”
 heading “Read two websites”
 text “Cedar wants to read example.com and example.org.”
 text “Gmail”
+text “From Service Connections”
 text “Allowed, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 text “Always allowed”
 text “Cedar ‹agent-cedar› may send an email with example.com.”
@@ -7621,6 +7756,7 @@ text “Cedar wants to send an email with Gmail.”
 text “Expires in 9 min”
 text “If you don’t answer: “Don't send””
 text “Gmail”
+text “From Service Connections”
 button “Send, Verify it’s you to approve”
 button “@example/plugin-gmail, Always allow, Cedar ‹agent-cedar› may send an email with Gmail., On Studio · 10000000 and Laptop · 20000000, Verify it’s you to approve”
 button “Don't send”
@@ -7643,6 +7779,7 @@ box “Cedar”, off
 box “Marble”, off
 box “Birch”, off
 text “Choose up to 3”
+text “From Service Connections”
 button “Install”
 button “Don't install”
 

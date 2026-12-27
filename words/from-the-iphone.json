@@ -5310,5 +5310,16 @@
   {"key": "chat_program_first", "file": "Alfonso/Chat/ChatLoadProblem.swift", "iphone": "The chat's program", "same": true},
   {"key": "link_open_title", "file": null, "iphone": null, "same": false, "why": "the iPhone doesn't have it yet; the sentence is from the documentation of the shared crate link-words"},
   {"key": "link_says_leads", "file": null, "iphone": null, "same": false, "why": "the iPhone doesn't have it yet; the sentence is from the documentation of the shared crate link-words"},
-  {"key": "link_open_leads", "file": null, "iphone": null, "same": false, "why": "the iPhone doesn't have it yet; the sentence is from the documentation of the shared crate link-words"}
+  {"key": "link_open_leads", "file": null, "iphone": null, "same": false, "why": "the iPhone doesn't have it yet; the sentence is from the documentation of the shared crate link-words"},
+  {"key": "approvals_no_finger", "file": null, "iphone": null, "same": false, "why": "new: the iPhone has no sentence for this"},
+  {"key": "approvals_no_sensor_title", "file": null, "iphone": null, "same": false, "why": "new: the iPhone has no sentence for this"},
+  {"key": "approvals_no_sensor", "file": null, "iphone": null, "same": false, "why": "new: the iPhone has no sentence for this"},
+  {"key": "approvals_no_sensor_ok", "file": null, "iphone": null, "same": false, "why": "new: the iPhone has no sentence for this"},
+  {"key": "secret_file_choose", "file": "Alfonso/Catalog/CatalogKeyFields.swift", "iphone": "Choose file…", "same": true},
+  {"key": "secret_file_change", "file": "Alfonso/Catalog/CatalogKeyFields.swift", "iphone": "Change file…", "same": false, "why": "the row says already that it is a file"},
+  {"key": "secret_file_not_read", "file": "Alfonso/Catalog/CatalogKeyFields.swift", "iphone": "Couldn’t read this file. Choose a .p8 key file up to 4 KB.", "same": false, "why": "the service says how large its file can be, and files of other kinds are taken, too"},
+  {"key": "recovery_not_saved_outside", "file": "Alfonso/Elicitations/RecoveryPasskeyPhoneCardView.swift", "iphone": "Not saved yet. The file is only on this screen until you save it.", "same": false, "why": "our app keeps the file while the screen is away"},
+  {"key": "recovery_left_behind", "file": null, "iphone": null, "same": false, "why": "new: the iPhone has no sentence for this"},
+  {"key": "recovery_left_behind_named", "file": null, "iphone": null, "same": false, "why": "new: the iPhone has no sentence for this"},
+  {"key": "recovery_left_behind_unnamed", "file": null, "iphone": null, "same": false, "why": "new: the iPhone has no sentence for this"}
 ]

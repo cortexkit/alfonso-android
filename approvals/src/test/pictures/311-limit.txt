@@ -1,0 +1,22 @@
+heading “Juniper asks, On studio”  16,40.7 282x39
+    64,40.7 93x21 Juniper asks
+    83,61.7 55.7x18 On studio
+button “Close”  300,38 44x44
+heading “This Fonso reached its $5.00 daily limit. This needs about $2.00 more. Allow it once?”  30,104 300x75
+    30,104 300x75 in 3 lines This Fonso reached its $5.00 daily limit. This needs about $2.00 more. Allow it once?
+text “For Juniper”  30,184 300x30
+    62,189 268x20 For Juniper
+text “Expires in 9 min”  30,219 300x28
+    57,223 273x20 Expires in 9 min
+text “$5.00, Daily limit”  16,271 328x50
+    32,285.7 70x21 Daily limit
+    292.3,286.7 35.7x19 $5.00
+text “$4.10, Spent today”  16,321 328x50
+    32,335.7 85x21 Spent today
+    292.3,336.7 35.7x19 $4.10
+text “From Spending Tracker”  24,383 134x18
+    24,383 134x18 From Spending Tracker
+button “Allow once”  16,666 328x52
+    140.7,681.7 79x21 Allow once
+button “Decline”  16,728 328x52
+    153.3,743.7 53.7x21 Decline

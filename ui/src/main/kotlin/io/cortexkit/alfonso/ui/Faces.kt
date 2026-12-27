@@ -56,7 +56,7 @@ enum class FaceSize(internal val size: Dp) {
     /** In a line of small letters. */
     Line(18.dp),
 
-    /** In a row of a [Menu]. */
+    /** In a row of a [Menu], and beside a [Fact]. */
     Choice(22.dp), Small(32.dp),
 
     /** On the round button beside a [BarField]. */

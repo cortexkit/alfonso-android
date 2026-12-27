@@ -23,6 +23,8 @@ button “Google, ada@example.org, 120 more mailboxes, only with the whole accou
 box “Google”, off  292,411.7 48x48
 text “Choose at least one mailbox first.”  24,497 192.7x18
     24,497 192.7x18 Choose at least one mailbox first.
+text “From Browser and Computer Use”  24,529 191.7x18
+    24,529 191.7x18 From Browser and Computer Use
 button “Allow”, Choose at least one mailbox first., can't be pressed  16,666 328x52
     160,681.7 40x21 Allow
 button “Don't allow”  16,728 328x52

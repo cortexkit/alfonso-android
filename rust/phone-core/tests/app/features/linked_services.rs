@@ -23,7 +23,7 @@ fn vault() -> Value {
 
 fn overview() -> Value {
     let recorded: Value = serde_json::from_str(include_str!(
-        "../../../../phone-connections/fixtures/connections-app-v1.24/phone-overview.json"
+        "../../../../phone-connections/fixtures/connections-app-v1.25/phone-overview.json"
     ))
     .unwrap();
     let mut body = recorded["reply"]["body"].clone();

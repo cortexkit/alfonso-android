@@ -34,6 +34,7 @@ import io.cortexkit.alfonso.bridge.approval.Tool
 import io.cortexkit.alfonso.bridge.approval.What
 import io.cortexkit.alfonso.ui.Card
 import io.cortexkit.alfonso.ui.CodeBox
+import io.cortexkit.alfonso.ui.FaceOf
 import io.cortexkit.alfonso.ui.Letters
 import io.cortexkit.alfonso.ui.Line
 import io.cortexkit.alfonso.ui.PageScope
@@ -60,6 +61,8 @@ import io.cortexkit.alfonso.words.R
 import io.cortexkit.alfonso.ui.Fact as FactLine
 import io.cortexkit.alfonso.bridge.approvalwords.Shown
 import io.cortexkit.alfonso.bridge.approvalwords.ComparisonWords
+import io.cortexkit.alfonso.bridge.approvalwords.Covers
+import io.cortexkit.alfonso.bridge.approvalwords.SpendsFor
 import io.cortexkit.alfonso.bridge.approvalwords.Sentence
 import io.cortexkit.alfonso.words.applicationSentence
 
@@ -78,6 +81,7 @@ internal fun PageScope.approval(
     val media = words.media
     if (media != null) {
         mediaCard(page, words, media, faces)
+        filedBy(words)
         endsHere(end)
         return
     }
@@ -89,13 +93,14 @@ internal fun PageScope.approval(
         if (title != null || prompt != null) item("question") { GivenQuestion(title, prompt) }
         val facts = facts(what)
         if (facts.isNotEmpty()) item("about") { RowsCard { for (fact in facts) Line(own(fact.label.text), own(fact.value.text)) } }
+        filedBy(words)
         endsHere(end)
         return
     }
     val signed = page.signed
     if (signed != null) signed(page, signed, isExact, turnsExact, taps, end, words)
     else {
-        item("question") { Question(page, what, words) }
+        item("question") { Question(page, what, words, faces) }
         what.command?.let { item("command") { ACommand(it, words) } }
         val facts = facts(what)
         if (what.target != null || what.tool != null || facts.isNotEmpty()) item("about") { About(what, facts) }
@@ -111,12 +116,18 @@ internal fun PageScope.approval(
         labeled("preview", what.preview)
         what.dryRun?.let { trial(it, words?.details?.trial) }
         what.source?.let { source(it, words?.details?.source) }
+        filedBy(words)
         endsHere(end)
         page.programs?.let { programs(it, page, foot, taps, words) }
         dangerous(page, foot, words)
     }
     // The request supplies this name, so it stays separate from the facts the person can approve.
     words.head.callsItself?.let { note(say(it.applicationSentence())) }
+}
+
+/** The part of CortexKit that has filed the request, where the head names only the Fonso. */
+private fun PageScope.filedBy(words: Shown) {
+    words.head.filedBy?.let { note(say(it.applicationSentence())) }
 }
 
 /** Everything that a yes allows stands above this. */
@@ -129,16 +140,28 @@ private fun facts(what: What) = what.facts.filter { it.value.isSeen || it.label.
 
 /** What is asked for, how long there is for an answer, and what comes without one. */
 @Composable
-private fun Question(page: Page, what: What, words: Shown) {
+private fun Question(page: Page, what: What, words: Shown, faces: (String) -> Face?) {
     if (page.saysNothing && words.question == null) return Unreadable(page, words)
     Wash(null) {
         val title = words.question?.title?.let { say(it) } ?: what.title?.takeIf { it.isSeen }?.let { own(it.text) }
         val meaning = words.question?.line?.let { say(it) } ?: what.prompt?.takeIf { it.isSeen && it != what.title }?.let { own(it.text) }
         if (title != null) Box(Modifier.semantics(mergeDescendants = true) { heading() }) { Paragraph(title, Letters.Large) }
         if (meaning != null) Paragraph(meaning, if (title == null) Letters.Body else Letters.Second, if (title == null) Tone.Ink else Tone.Soft)
+        // The card itself says only “This Fonso” or “This sign-in”.
+        for (one in words.spendsFor) SpendsFor(one, faces)
         for (warning in what.warnings) Paragraph(own(warning.text), Letters.Second, Tone.Amber)
         Times(page, words)
     }
+}
+
+/** Whose limit it is. */
+@Composable
+private fun SpendsFor(one: SpendsFor, faces: (String) -> Face?) = when (val covers = one.covers) {
+    is Covers.Fonso -> FactLine(covers.id?.let(faces)?.shown() ?: FaceOf(null), say(one.title), Tone.Ink)
+    is Covers.Project -> FactLine(Sign.Folder, say(one.title), Tone.Ink)
+    is Covers.Workspace -> FactLine(Sign.Box, say(one.title), Tone.Ink)
+    Covers.SignIn -> FactLine(Sign.Key, say(one.title), Tone.Ink)
+    Covers.Everyone -> FactLine(Sign.Globe, say(one.title), Tone.Ink)
 }
 
 @Composable

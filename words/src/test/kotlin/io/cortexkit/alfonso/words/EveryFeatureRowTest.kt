@@ -565,6 +565,7 @@ class EveryFeatureRowTest {
             "secrets_search", "secret_kind_ssh", "secret_on_others", "secret_only_elsewhere", "secret_flow", "secret_add", "secret_save", "secret_kind",
             "secret_name", "secret_name_hint", "secret_used_heading", "secret_path_hint", "secret_add_host", "secret_remove", "secret_place_heading",
             "secret_sites", "secret_add_site", "secret_start_over", "secret_service_get", "secret_service_media_choice", "secret_delete_elsewhere",
+            "secret_file_choose", "secret_file_change", "secret_file_not_read",
         ),
         others = setOf("secret_never_seen", "secrets_never_seen", "secret_sent_only", "secret_signs_in", "secret_sudo_on"),
     )

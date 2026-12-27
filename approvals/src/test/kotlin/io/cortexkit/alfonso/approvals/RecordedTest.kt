@@ -72,7 +72,8 @@ class RecordedTest : AllowingTest() {
 
     /** Without what the page says in another way on purpose. */
     private fun mustStandThere(page: Page): Page {
-        val what = page.what?.let {
+        // The ids of `spending` only find a name, and this phone knows none.
+        val what = page.what?.copy(spending = null)?.let {
             when {
                 it.kind == Kind.SandboxEscape -> it.copy(title = null, prompt = null)
                 // The typed media question speaks for the request; the transport target isn't an additional fact.

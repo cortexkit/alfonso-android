@@ -186,7 +186,9 @@ fn only_what_is_on_the_screen_and_known_is_named() {
     let mut phone = with_a_question();
     let show = phone.screen.remove("q").unwrap();
     assert_eq!(over(&phone, STUDIO, questions(1)), NONE);
-    phone.alerts.tap(&show.ticket.unwrap().to_hex()).unwrap();
+    let ticket = show.ticket.unwrap().to_hex();
+    phone.alerts.tap(&ticket).unwrap();
+    phone.alerts.was_opened(&ticket).unwrap();
     phone.screen.insert("q".into(), show);
     assert_eq!(over(&phone, STUDIO, questions(1)), NONE);
 }

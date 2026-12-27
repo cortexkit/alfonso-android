@@ -158,7 +158,9 @@ fn what_is_stored_opens_nothing_by_itself() {
     let names: Vec<&String> = kept.as_object().unwrap().keys().collect();
     assert_eq!(
         names,
-        ["card", "key", "expires", "written", "aged", "params", "file"]
+        [
+            "card", "key", "expires", "written", "aged", "params", "file"
+        ]
     );
     let names: Vec<&String> = kept["file"].as_object().unwrap().keys().collect();
     assert_eq!(

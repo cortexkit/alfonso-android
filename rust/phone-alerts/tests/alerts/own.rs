@@ -73,6 +73,7 @@ fn a_message_that_has_stopped_is_told_once_and_leads_to_its_chat() {
     assert!(phone.stops(&[("one", NOW - 5)]).is_none());
     let ticket = show.ticket.unwrap().to_hex();
     assert!(phone.alerts.tap(&ticket) == Some(chat));
+    phone.alerts.was_opened(&ticket).unwrap();
     assert!(phone.alerts.tap(&ticket).is_none());
 
     // Two more, and the first one was sent again and has stopped again. It's still one notification.
