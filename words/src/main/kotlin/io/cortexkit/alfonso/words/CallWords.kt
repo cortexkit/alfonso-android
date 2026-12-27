@@ -2,6 +2,7 @@ package io.cortexkit.alfonso.words
 
 import io.cortexkit.alfonso.bridge.CallPage
 import io.cortexkit.alfonso.bridge.ComputerName
+import io.cortexkit.alfonso.bridge.causes.Trouble
 import io.cortexkit.alfonso.bridge.call.CameraPage
 import io.cortexkit.alfonso.bridge.call.CameraTrouble
 import io.cortexkit.alfonso.bridge.call.Doing
@@ -56,7 +57,7 @@ object CallWords {
 
     /** The one line for what happens on the call page ("Connecting…", "Looking it up", "Passed to Juniper", an end). */
     fun status(page: CallPage, computer: ComputerName? = null): Sentence? = when (val state = page.state) {
-        is CallState.Over -> why(state.why, state.wasRunning, page.name, computer)
+        is CallState.Over -> why(page, computer)
         CallState.Connecting -> say(R.string.call_notice_connecting)
         is CallState.Running -> runningStatus(page, state, computer)
     }
@@ -119,8 +120,10 @@ object CallWords {
 
     // ---- Why a call is over, or couldn't start ----
 
-    fun why(page: CallPage, computer: ComputerName? = null): Sentence? =
-        (page.state as? CallState.Over)?.let { why(it.why, it.wasRunning, page.name, computer) }
+    fun cause(page: CallPage): Trouble? = page.trouble.takeIf { page.state is CallState.Over }
+
+    fun why(page: CallPage, computer: ComputerName? = null): Sentence? = cause(page)?.says?.applicationSentence()
+        ?: (page.state as? CallState.Over)?.let { why(it.why, it.wasRunning, page.name, computer) }
 
     fun why(why: CallWhy, wasRunning: Boolean, name: String? = null, computer: ComputerName? = null): Sentence = when (why) {
         CallWhy.HungUp, CallWhy.ComputerEnded -> say(R.string.call_ended)

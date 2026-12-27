@@ -22914,6 +22914,7 @@ pub(crate) fn field_facts<'a>(
         edition: its_edition,
         strip: its_strip,
         offers: its_offers,
+        trouble: its_trouble,
         has_button: its_has_button,
         in_room: its_in_room,
         left: its_left,
@@ -22928,6 +22929,10 @@ pub(crate) fn field_facts<'a>(
         },
         offers: match its_offers {
             Some(it) => Some(in_voice_offers(to, it)),
+            None => None,
+        },
+        trouble: match its_trouble {
+            Some(it) => Some(in_causes_trouble(to, it)),
             None => None,
         },
         has_button: *its_has_button,
@@ -23069,6 +23074,7 @@ pub(crate) fn in_voice_failure<'a>(
     let phone_voice::Failure {
         why: its_why,
         code: its_code,
+        ..
     } = from;
     let args = flat::InVoiceFailureArgs {
         why: Some(in_voice_why(to, its_why)),
@@ -23241,6 +23247,7 @@ pub(crate) fn call_page<'a>(
         name: its_name,
         computer: its_computer,
         card: its_card,
+        trouble: its_trouble,
         state: its_state,
         face: its_face,
         is_muted: its_is_muted,
@@ -23265,6 +23272,10 @@ pub(crate) fn call_page<'a>(
         },
         card: match its_card {
             Some(it) => Some(approval_key(to, it)),
+            None => None,
+        },
+        trouble: match its_trouble {
+            Some(it) => Some(in_causes_trouble(to, it)),
             None => None,
         },
         state: Some(in_call_state(to, its_state)),

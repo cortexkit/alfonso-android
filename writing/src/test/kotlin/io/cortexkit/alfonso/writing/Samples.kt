@@ -97,9 +97,9 @@ internal fun levels() = Levels().apply { for (at in 0..80) add((0.18f + 0.7f * (
 internal fun Stand(
     page: BarPage, text: TextFieldState = TextFieldState(), over: OverPage? = null, touches: Touches = NoTouches, field: OnBarField = InTheField(),
     names: NamesIn = NamesOf { people }, levels: Levels = levels(), onOver: (OnOver) -> Unit = {}, panel: (@Composable () -> Unit)? = null, seesCovered: (Covered) -> Unit = {},
-    does: (OnBar) -> Unit = {},
+    troubleActions: io.cortexkit.alfonso.ui.things.TroubleActions? = null, does: (OnBar) -> Unit = {},
 ) = WithBar(
-    bar = { MessageBar(page, text, levels, touches, names, field, SamplePhotos, does) },
+    bar = { MessageBar(page, text, levels, touches, names, field, SamplePhotos, does, troubleActions = troubleActions) },
     over = panel ?: over?.let { { OverMessageBar(it, page.to, onOver) } },
     isOverBar = panel != null,
 ) { covered ->

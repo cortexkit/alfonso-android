@@ -755,6 +755,8 @@ impl Truth {
         sort: Sort,
         wait: Option<Millis>,
     ) -> String {
+        // The vault gives such a request a day.
+        let wait = wait.or((sort == Sort::KeyForAnHour).then_some(DAY));
         // A plugin asks its own vault, and permissions stand only beside requests of the vault on the same computer.
         let is_local = match sort {
             Sort::Access => true,

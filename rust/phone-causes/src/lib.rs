@@ -53,6 +53,11 @@ impl Reasons {
         (count != 0 && causes.len() == count).then_some(Self(causes))
     }
 
+    /// Reads a list saved on its own rather than in the service's answer.
+    pub fn in_list(causes: &Value) -> Option<Self> {
+        Self::in_value(&json!({"causes": causes}))
+    }
+
     /// Reads the optional causes of a refusal that stands inside of an answer: in its detail, or beside its code if it has none.
     pub fn in_refusal(refusal: &Value) -> Option<Self> {
         (refusal.get("detail").and_then(Self::in_value)).or_else(|| Self::in_value(refusal))
@@ -126,6 +131,17 @@ impl Reasons {
             details,
             computer: view.computer_id.map(str::to_owned),
         })
+    }
+
+    /// For a page that already has a fallback sentence and decides itself whether to offer another try.
+    pub fn show_known(&self, view: &View<'_>) -> Option<Trouble> {
+        let mut trouble = self.show(view, None)?;
+        if trouble.code.is_some() {
+            return None;
+        }
+        trouble.doubt = None;
+        trouble.can_try_again = false;
+        Some(trouble)
     }
 
     /// A page that knows a change may have happened must not borrow a retry promise from a cause.

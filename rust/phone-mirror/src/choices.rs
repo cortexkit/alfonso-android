@@ -466,6 +466,8 @@ const LEFT_OUT: &[(&str, Option<&str>, Option<&str>)] = &[
     ("phone_makeup::NotSaved::reasons", None, Some("None")),
     ("phone_makeup::Said::Refused::reasons", None, Some("None")),
     ("phone_setup::Refusal::Code::reasons", None, Some("None")),
+    ("phone_voice::Failure::causes", None, Some("None")),
+    ("phone_voice::Failure::answered_on", None, Some("None")),
     // Rust counts in bytes and a screen in letters, which are in the tint of the note.
     ("phone_notes::Place::bytes", None, None),
     // Only `phone-all` knows what is in them, and so the bridge gives it beside them, see `phone_bytes::OfFeature`.

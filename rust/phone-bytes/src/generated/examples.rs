@@ -36112,6 +36112,7 @@ pub(crate) fn make_field_facts(random: &mut Random) -> phone_core::FieldFacts {
         edition: (random.count() as u32),
         strip: random.maybe(|random| make_in_voice_strip(random)),
         offers: random.maybe(|random| make_in_voice_offers(random)),
+        trouble: random.maybe(|random| make_in_causes_trouble(random)),
         has_button: random.yes(),
         in_room: random.maybe(|random| make_field_in_room(random)),
         left: random.maybe(|random| (random.count() as i32)),
@@ -36125,6 +36126,7 @@ pub(crate) fn text_field_facts(out: &mut String, from: &phone_core::FieldFacts) 
         edition: its_edition,
         strip: its_strip,
         offers: its_offers,
+        trouble: its_trouble,
         has_button: its_has_button,
         in_room: its_in_room,
         left: its_left,
@@ -36146,6 +36148,13 @@ pub(crate) fn text_field_facts(out: &mut String, from: &phone_core::FieldFacts) 
     match its_offers {
         Some(it) => {
             text_in_voice_offers(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", trouble=");
+    match its_trouble {
+        Some(it) => {
+            text_in_causes_trouble(out, it);
         }
         _ => out.push_str("null"),
     }
@@ -36371,6 +36380,8 @@ pub(crate) fn make_in_voice_failure(random: &mut Random) -> phone_voice::Failure
     phone_voice::Failure {
         why: make_in_voice_why(random),
         code: random.maybe(|random| random.text()),
+        causes: None,
+        answered_on: None,
     }
 }
 
@@ -36378,6 +36389,7 @@ pub(crate) fn text_in_voice_failure(out: &mut String, from: &phone_voice::Failur
     let phone_voice::Failure {
         why: its_why,
         code: its_code,
+        ..
     } = from;
     out.push_str("Failure(");
     out.push_str("why=");
@@ -36616,6 +36628,7 @@ pub(crate) fn make_call_page(random: &mut Random) -> phone_core::CallPage {
         name: random.maybe(|random| random.text()),
         computer: random.maybe(|random| make_computer_key(random)),
         card: random.maybe(|random| make_approval_key(random)),
+        trouble: random.maybe(|random| make_in_causes_trouble(random)),
         state: make_in_call_state(random),
         face: make_face(random),
         is_muted: random.yes(),
@@ -36636,6 +36649,7 @@ pub(crate) fn text_call_page(out: &mut String, from: &phone_core::CallPage) {
         name: its_name,
         computer: its_computer,
         card: its_card,
+        trouble: its_trouble,
         state: its_state,
         face: its_face,
         is_muted: its_is_muted,

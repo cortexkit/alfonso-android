@@ -2390,6 +2390,7 @@ dependencies = [
 name = "phone-call"
 version = "0.1.0"
 dependencies = [
+ "phone-causes",
  "phone-wire",
  "serde",
  "serde_json",
@@ -3267,6 +3268,7 @@ name = "phone-voice"
 version = "0.1.0"
 dependencies = [
  "chat-outbox",
+ "phone-causes",
  "phone-pieces",
  "phone-wire",
  "serde",

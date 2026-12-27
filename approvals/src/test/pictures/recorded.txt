@@ -7787,7 +7787,7 @@ button “Decline”
 == phone-signed grant-card-alternatives-v1 cases 19
 heading “Approval needed, On studio”
 button “Close”
-heading “Answer this on another device.”
+heading “This request can only be declined.”
 text “Expires in 9 min”
 text “This request contradicts itself, so it can’t be allowed. Decline it.”
 button “Decline”
@@ -9121,6 +9121,274 @@ text “Until you revoke it”
 button “Allow until revoked”
 button “Decline”
 
+== phone-signed grant-hour-v1-pretag app-without-the-feature 0
+heading “Cedar asks, On studio, agent-A”
+button “Close”
+heading “Allow this access?”
+text “agent-A, Cedar”
+text “Secret, key”
+text “Send, Use this secret”
+text “Sent only to api.example.test”
+text “Key goes in the Authorization header, as a bearer token”
+text “On Study computer · 22222222”
+heading “How long, HOW LONG”
+one of several “Once”, chosen
+one of several “For an hour after you allow it”, not chosen
+one of several “For a day”, not chosen
+one of several “Until you revoke it · Covers only this Fonso, not its workers.”, not chosen
+one of several “Until you revoke it · Covers the Fonso and all its workers.”, not chosen
+text “Covers only this Fonso, not its workers.”
+text “Only on studio”
+text “Declined on another device, Nov 14, 10:13 PM”
+
+== phone-signed grant-hour-v1-pretag app-without-the-feature 1
+heading “Cedar asks, On studio, agent-A”
+button “Close”
+heading “Allow this access?”
+text “Expires in 24 h”
+text “agent-A, Cedar”
+text “Secret, key”
+text “Send, Use this secret”
+text “Sent only to api.example.test”
+text “Key goes in the Authorization header, as a bearer token”
+text “On Study computer · 22222222”
+heading “How long, HOW LONG”
+one of several “Once”, chosen
+one of several “For an hour after you allow it”, not chosen
+one of several “For a day”, not chosen
+one of several “Until you revoke it · Covers only this Fonso, not its workers.”, not chosen
+one of several “Until you revoke it · Covers the Fonso and all its workers.”, not chosen
+text “Covers only this Fonso, not its workers.”
+text “Only on studio”
+button “Allow once with your fingerprint”
+button “Decline”
+
+== phone-signed grant-hour-v1-pretag app-without-the-feature 2
+heading “Cedar asks, On studio, agent-A”
+button “Close”
+heading “Allow this access?”
+text “agent-A, Cedar”
+text “Secret, key”
+text “Send, Use this secret”
+text “Sent only to api.example.test”
+text “Key goes in the Authorization header, as a bearer token”
+text “On Study computer · 22222222”
+heading “How long, HOW LONG”
+one of several “Once”, chosen
+one of several “For an hour after you allow it”, not chosen
+one of several “For a day”, not chosen
+one of several “Until you revoke it · Covers only this Fonso, not its workers.”, not chosen
+one of several “Until you revoke it · Covers the Fonso and all its workers.”, not chosen
+text “Covers only this Fonso, not its workers.”
+text “Only on studio”
+text “Declined, Nov 14, 10:13 PM”
+
+== phone-signed grant-hour-v1-pretag key-card-other-choices 0
+heading “Cedar asks, On studio, agent-A”
+button “Close”
+heading “Allow this access?”
+text “agent-A, Cedar”
+text “Secret, key”
+text “Send, Use this secret”
+text “Sent only to api.example.test”
+text “Key goes in the Authorization header, as a bearer token”
+text “On Study computer · 22222222”
+heading “How long, HOW LONG”
+one of several “Once”, chosen
+one of several “For an hour after you allow it”, not chosen
+one of several “For a day”, not chosen
+one of several “Until you revoke it · Covers only this Fonso, not its workers.”, not chosen
+one of several “Until you revoke it · Covers the Fonso and all its workers.”, not chosen
+text “Covers only this Fonso, not its workers.”
+text “Only on studio”
+text “Declined on another device, Nov 14, 10:18 PM”
+
+== phone-signed grant-hour-v1-pretag key-card-other-choices 1
+heading “Cedar asks, On studio, agent-A”
+button “Close”
+heading “Allow this access?”
+text “agent-A, Cedar”
+text “Secret, key”
+text “Send, Use this secret”
+text “Sent only to api.example.test”
+text “Key goes in the Authorization header, as a bearer token”
+text “On Study computer · 22222222”
+heading “How long, HOW LONG”
+one of several “Once”, chosen
+one of several “For an hour after you allow it”, not chosen
+one of several “For a day”, not chosen
+one of several “Until you revoke it · Covers only this Fonso, not its workers.”, not chosen
+one of several “Until you revoke it · Covers the Fonso and all its workers.”, not chosen
+text “Covers only this Fonso, not its workers.”
+text “Only on studio”
+text “Allowed on another device, Waiting for the Fonso to act on it., Nov 14, 10:18 PM”
+
+== phone-signed grant-hour-v1-pretag key-card-other-choices 5
+heading “Cedar asks, On studio, agent-A”
+button “Close”
+heading “Allow this access?”
+text “agent-A, Cedar”
+text “Secret, key”
+text “Send, Use this secret”
+text “Sent only to api.example.test”
+text “Key goes in the Authorization header, as a bearer token”
+text “On Study computer · 22222222”
+heading “How long, HOW LONG”
+one of several “Once”, chosen
+one of several “For an hour after you allow it”, not chosen
+one of several “For a day”, not chosen
+one of several “Until you revoke it · Covers only this Fonso, not its workers.”, not chosen
+one of several “Until you revoke it · Covers the Fonso and all its workers.”, not chosen
+text “Covers only this Fonso, not its workers.”
+text “Only on studio”
+text “Declined, Nov 14, 10:18 PM”
+
+== phone-signed grant-hour-v1-pretag key-card-other-choices 6
+heading “Cedar asks, On studio, agent-A”
+button “Close”
+heading “Allow this access?”
+text “agent-A, Cedar”
+text “Secret, key”
+text “Send, Use this secret”
+text “Sent only to api.example.test”
+text “Key goes in the Authorization header, as a bearer token”
+text “On Study computer · 22222222”
+heading “How long, HOW LONG”
+one of several “Once”, chosen
+one of several “For an hour after you allow it”, not chosen
+one of several “For a day”, not chosen
+one of several “Until you revoke it · Covers only this Fonso, not its workers.”, not chosen
+one of several “Until you revoke it · Covers the Fonso and all its workers.”, not chosen
+text “Covers only this Fonso, not its workers.”
+text “Only on studio”
+text “Allowed, Waiting for the Fonso to act on it., Nov 14, 10:18 PM”
+
+== phone-signed grant-hour-v1-pretag key-card 2
+heading “Cedar asks, On studio, agent-A”
+button “Close”
+heading “Allow this access?”
+text “Expires in 23 h 55 min”
+text “agent-A, Cedar”
+text “Secret, key”
+text “Send, Use this secret”
+text “Sent only to api.example.test”
+text “Key goes in the Authorization header, as a bearer token”
+text “On Study computer · 22222222”
+heading “How long, HOW LONG”
+one of several “Once”, chosen
+one of several “For an hour after you allow it”, not chosen
+one of several “For a day”, not chosen
+one of several “Until you revoke it · Covers only this Fonso, not its workers.”, not chosen
+one of several “Until you revoke it · Covers the Fonso and all its workers.”, not chosen
+text “Covers only this Fonso, not its workers.”
+text “Only on studio”
+button “Allow once with your fingerprint”
+button “Decline”
+
+== phone-signed grant-hour-v1-pretag login-card-in-its-last-hour 0
+heading “Cedar asks, On studio, agent-A”
+button “Close”
+heading “Sign in to login.example.test with the saved login “example-login”?”
+text “agent-A, Cedar”
+text “example-login, Secret”
+text “Send, Sign in with this login”
+text “Signs in at https://login.example.test”
+text “The Fonso never sees the password. The computer types it into the sign-in form and presses the sign-in button.”
+text “On Study computer · 22222222”
+heading “How long, HOW LONG”
+one of several “Once”, chosen
+one of several “For an hour after you allow it”, not chosen
+one of several “For a day”, not chosen
+one of several “Until you revoke it · Covers only this Fonso, not its workers.”, not chosen
+one of several “Until you revoke it · Covers the Fonso and all its workers.”, not chosen
+text “Covers only this Fonso, not its workers.”
+text “Only on studio”
+text “Allowed on another device, Waiting for the Fonso to act on it., Nov 15, 9:43 PM”
+
+== phone-signed grant-hour-v1-pretag login-card-in-its-last-hour 2
+heading “Cedar asks, On studio, agent-A”
+button “Close”
+heading “Sign in to login.example.test with the saved login “example-login”?”
+text “Expires in 30 min”
+text “agent-A, Cedar”
+text “example-login, Secret”
+text “Send, Sign in with this login”
+text “Signs in at https://login.example.test”
+text “The Fonso never sees the password. The computer types it into the sign-in form and presses the sign-in button.”
+text “On Study computer · 22222222”
+heading “How long, HOW LONG”
+one of several “Once”, chosen
+one of several “For an hour after you allow it”, not chosen
+one of several “For a day”, not chosen
+one of several “Until you revoke it · Covers only this Fonso, not its workers.”, not chosen
+one of several “Until you revoke it · Covers the Fonso and all its workers.”, not chosen
+text “Covers only this Fonso, not its workers.”
+text “Only on studio”
+button “Allow once with your fingerprint”
+button “Decline”
+
+== phone-signed grant-hour-v1-pretag login-card-in-its-last-hour 4
+heading “Cedar asks, On studio, agent-A”
+button “Close”
+heading “Sign in to login.example.test with the saved login “example-login”?”
+text “agent-A, Cedar”
+text “example-login, Secret”
+text “Send, Sign in with this login”
+text “Signs in at https://login.example.test”
+text “The Fonso never sees the password. The computer types it into the sign-in form and presses the sign-in button.”
+text “On Study computer · 22222222”
+heading “How long, HOW LONG”
+one of several “Once”, chosen
+one of several “For an hour after you allow it”, not chosen
+one of several “For a day”, not chosen
+one of several “Until you revoke it · Covers only this Fonso, not its workers.”, not chosen
+one of several “Until you revoke it · Covers the Fonso and all its workers.”, not chosen
+text “Covers only this Fonso, not its workers.”
+text “Only on studio”
+text “Allowed, Waiting for the Fonso to act on it., Nov 15, 9:43 PM”
+
+== phone-signed grant-hour-v1-pretag time-refusals 0
+heading “Cedar asks, On studio, agent-A”
+button “Close”
+heading “Allow this access?”
+text “Expires in 22 h”
+text “agent-A, Cedar”
+text “Secret, key”
+text “Send, Use this secret”
+text “Sent only to api.example.test”
+text “Key goes in the Authorization header, as a bearer token”
+text “On Study computer · 22222222”
+heading “How long, HOW LONG”
+one of several “Once”, chosen
+one of several “For an hour after you allow it”, not chosen
+one of several “For a day”, not chosen
+one of several “Until you revoke it · Covers only this Fonso, not its workers.”, not chosen
+one of several “Until you revoke it · Covers the Fonso and all its workers.”, not chosen
+text “Covers only this Fonso, not its workers.”
+text “Only on studio”
+button “Allow once with your fingerprint”
+button “Decline”
+
+== phone-signed grant-hour-v1-pretag time-refusals 1
+heading “Cedar asks, On studio, agent-A”
+button “Close”
+heading “Allow this access?”
+text “agent-A, Cedar”
+text “Secret, key”
+text “Send, Use this secret”
+text “Sent only to api.example.test”
+text “Key goes in the Authorization header, as a bearer token”
+text “On Study computer · 22222222”
+heading “How long, HOW LONG”
+one of several “Once”, chosen
+one of several “For an hour after you allow it”, not chosen
+one of several “For a day”, not chosen
+one of several “Until you revoke it · Covers only this Fonso, not its workers.”, not chosen
+one of several “Until you revoke it · Covers the Fonso and all its workers.”, not chosen
+text “Covers only this Fonso, not its workers.”
+text “Only on studio”
+text “Allowed, Waiting for the Fonso to act on it., Nov 15, 12:13 AM”
+
 == phone-signed local-secret-cards-served-v1.3 ssh-vault-get-pending 0
 heading “Approval needed, On studio”
 button “Close”
@@ -9552,65 +9820,23 @@ button “Install”
 button “Don't install”
 
 == phone-signed secret-hour-v1 main-agent-card 0
-heading “Cedar asks, On studio, agent-A”
+heading “Approval needed, On studio”
 button “Close”
-heading “Allow this access?”
-text “agent-A, Cedar”
-text “Secret, key”
-text “Send, Use this secret”
-text “Sent only to api.example.test”
-text “Key goes in the Authorization header, as a bearer token”
-text “On Study computer · 22222222”
-heading “How long, HOW LONG”
-one of several “Once”, chosen
-one of several “For an hour after you allow it”, not chosen
-one of several “For a day”, not chosen
-one of several “Until you revoke it · Covers only this Fonso, not its workers.”, not chosen
-one of several “Until you revoke it · Covers the Fonso and all its workers.”, not chosen
-text “Covers only this Fonso, not its workers.”
-text “Only on studio”
+heading “Answer this on another device.”
 text “Allowed on another device, Waiting for the Fonso to act on it., Nov 14, 10:13 PM”
 
 == phone-signed secret-hour-v1 main-agent-card 1
-heading “Cedar asks, On studio, agent-A”
+heading “Approval needed, On studio”
 button “Close”
-heading “Allow this access?”
+heading “Answer this on another device.”
 text “Expires in 9 min”
-text “agent-A, Cedar”
-text “Secret, key”
-text “Send, Use this secret”
-text “Sent only to api.example.test”
-text “Key goes in the Authorization header, as a bearer token”
-text “On Study computer · 22222222”
-heading “How long, HOW LONG”
-one of several “Once”, chosen
-one of several “For an hour after you allow it”, not chosen
-one of several “For a day”, not chosen
-one of several “Until you revoke it · Covers only this Fonso, not its workers.”, not chosen
-one of several “Until you revoke it · Covers the Fonso and all its workers.”, not chosen
-text “Covers only this Fonso, not its workers.”
-text “Only on studio”
-button “Allow once with your fingerprint”
+text “This request can’t be read here, so it can’t be allowed.”
 button “Decline”
 
 == phone-signed secret-hour-v1 main-agent-card 2
-heading “Cedar asks, On studio, agent-A”
+heading “Approval needed, On studio”
 button “Close”
-heading “Allow this access?”
-text “agent-A, Cedar”
-text “Secret, key”
-text “Send, Use this secret”
-text “Sent only to api.example.test”
-text “Key goes in the Authorization header, as a bearer token”
-text “On Study computer · 22222222”
-heading “How long, HOW LONG”
-one of several “Once”, chosen
-one of several “For an hour after you allow it”, not chosen
-one of several “For a day”, not chosen
-one of several “Until you revoke it · Covers only this Fonso, not its workers.”, not chosen
-one of several “Until you revoke it · Covers the Fonso and all its workers.”, not chosen
-text “Covers only this Fonso, not its workers.”
-text “Only on studio”
+heading “Answer this on another device.”
 text “Allowed, Waiting for the Fonso to act on it., Nov 14, 10:13 PM”
 
 == phone-signed secret-hour-v1 worker-card 0

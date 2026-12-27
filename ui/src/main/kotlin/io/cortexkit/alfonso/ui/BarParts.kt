@@ -466,7 +466,7 @@ fun SpeakingStrip(levels: Levels, time: Words, said: Words, buttons: (@Composabl
 fun BarWords(words: Words, said: Words = words, sign: BarSign? = null, end: (@Composable () -> Unit)? = null) {
     val look = colors
     val isWarning = sign == BarSign.Throws
-    InPlaceOfField(end, { first, width -> width >= first.minIntrinsicWidth(Constraints.Infinity) && first.minIntrinsicHeight(width) <= 42.dp.toPx() * fontScale }) {
+    BarContent(end) {
         Row(Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }, Arrangement.spacedBy(9.dp), Alignment.CenterVertically) {
             when (sign) {
                 BarSign.Works -> Wheel()
@@ -480,6 +480,12 @@ fun BarWords(words: Words, said: Words = words, sign: BarSign? = null, end: (@Co
             )
         }
     }
+}
+
+/** Use the field's width to decide whether its actions go beside the text or below it. */
+@Composable
+fun BarContent(end: (@Composable () -> Unit)?, content: @Composable () -> Unit) {
+    InPlaceOfField(end, { first, width -> width >= first.minIntrinsicWidth(Constraints.Infinity) && first.minIntrinsicHeight(width) <= 42.dp.toPx() * fontScale }, content)
 }
 
 /** The quiet way out beside the button that somebody most likely wants: "Cancel", "Discard". */

@@ -22,7 +22,7 @@ class CallWordsTest {
     private val now = 1_795_000_000_000L
     private val studio = ComputerName("studio", null)
     private val base = CallPage(
-        call = CallNumber(1L, 2L), fonso = FonsoId("fonso-juniper"), name = "Juniper", computer = ComputerKey("ck-studio"), card = null,
+        call = CallNumber(1L, 2L), fonso = FonsoId("fonso-juniper"), name = "Juniper", computer = ComputerKey("ck-studio"), card = null, trouble = null,
         state = CallState.Running(since = now - 84_000L), face = Face(null, null), isMuted = false, isOnHold = false,
         camera = CameraPage.NotOffered, said = null, doing = null,
         isConnectingAgain = false, closesByItself = false, canTryAgain = true,

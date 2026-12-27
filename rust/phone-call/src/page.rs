@@ -1,5 +1,7 @@
 //! What the page of a call shows. The words for the codes are the page's own.
 
+use phone_causes::{Reasons, Trouble, View};
+
 use crate::events::{CallNumber, CameraTrouble, ComputerId, Lens, Millis};
 use crate::words::Said;
 
@@ -31,6 +33,40 @@ pub struct Page {
     pub closes_by_itself: bool,
     /// The call is over, and "Try again" helps. It's a new call with a new number.
     pub can_try_again: bool,
+    /// What Voice and Media said about the failure, to be put into words when shown.
+    pub causes: Option<Reasons>,
+}
+
+impl Page {
+    /// Only a general explanation can be replaced. The end of a call keeps its own rules for actions.
+    pub fn trouble(&self, view: &View<'_>) -> Option<Trouble> {
+        if !matches!(
+            self.state,
+            State::Over {
+                why: Why::CouldNotStart | Why::NotNow | Why::ComputerEnded | Why::SpendLimit { .. },
+                ..
+            }
+        ) {
+            return None;
+        }
+        let view = View {
+            module: phone_wire::services::COLLICULUS,
+            ..*view
+        };
+        self.causes.as_ref()?.show_known(&view)
+    }
+}
+
+/// A reason to end the call, and the causes from the same answer when there are any.
+pub(crate) struct Failure {
+    pub why: Why,
+    pub causes: Option<Reasons>,
+}
+
+impl From<Why> for Failure {
+    fn from(why: Why) -> Self {
+        Self { why, causes: None }
+    }
 }
 
 /// How far a call is.

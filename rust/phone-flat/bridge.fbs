@@ -13599,6 +13599,7 @@ table FieldFacts {
   edition: uint;
   strip: InVoiceStrip;
   offers: InVoiceOffers;
+  trouble: InCausesTrouble;
   has_button: bool;
   in_room: FieldInRoom;
   left: long = null;
@@ -13667,6 +13668,7 @@ table CallPage {
   name: string;
   computer: string;
   card: ApprovalKey;
+  trouble: InCausesTrouble;
   state: InCallState (required);
   face: Face (required);
   is_muted: bool;

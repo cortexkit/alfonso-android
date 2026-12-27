@@ -183,7 +183,13 @@ fn recorded_causes_do_not_change_a_refused_call() {
             };
             (phone.page(), actions)
         };
-        assert_eq!(run(&before), run(&after), "{file}");
+        let (mut page, actions) = run(&after);
+        assert_eq!(
+            page.causes.take().is_some(),
+            operation == "realtime.token" && matches!(page.state, State::Over { .. }),
+            "{file}"
+        );
+        assert_eq!(run(&before), (page, actions), "{file}");
         pairs += 1;
     }
     assert_eq!(pairs, 6);

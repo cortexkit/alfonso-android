@@ -207168,10 +207168,11 @@ impl<'a> FieldFacts<'a> {
   pub const VT_EDITION: flatbuffers::VOffsetT = 6;
   pub const VT_STRIP: flatbuffers::VOffsetT = 8;
   pub const VT_OFFERS: flatbuffers::VOffsetT = 10;
-  pub const VT_HAS_BUTTON: flatbuffers::VOffsetT = 12;
-  pub const VT_IN_ROOM: flatbuffers::VOffsetT = 14;
-  pub const VT_LEFT: flatbuffers::VOffsetT = 16;
-  pub const VT_TOO_MANY_BYTES: flatbuffers::VOffsetT = 18;
+  pub const VT_TROUBLE: flatbuffers::VOffsetT = 12;
+  pub const VT_HAS_BUTTON: flatbuffers::VOffsetT = 14;
+  pub const VT_IN_ROOM: flatbuffers::VOffsetT = 16;
+  pub const VT_LEFT: flatbuffers::VOffsetT = 18;
+  pub const VT_TOO_MANY_BYTES: flatbuffers::VOffsetT = 20;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -207186,6 +207187,7 @@ impl<'a> FieldFacts<'a> {
     if let Some(x) = args.too_many_bytes { builder.add_too_many_bytes(x); }
     if let Some(x) = args.left { builder.add_left(x); }
     if let Some(x) = args.in_room { builder.add_in_room(x); }
+    if let Some(x) = args.trouble { builder.add_trouble(x); }
     if let Some(x) = args.offers { builder.add_offers(x); }
     if let Some(x) = args.strip { builder.add_strip(x); }
     builder.add_edition(args.edition);
@@ -207222,6 +207224,13 @@ impl<'a> FieldFacts<'a> {
     // Created from valid Table for this object
     // which contains a valid value in this slot
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InVoiceOffers>>(FieldFacts::VT_OFFERS, None)}
+  }
+  #[inline]
+  pub fn trouble(&self) -> Option<InCausesTrouble<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InCausesTrouble>>(FieldFacts::VT_TROUBLE, None)}
   }
   #[inline]
   pub fn has_button(&self) -> bool {
@@ -207264,6 +207273,7 @@ impl flatbuffers::Verifiable for FieldFacts<'_> {
      .visit_field::<u32>("edition", Self::VT_EDITION, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InVoiceStrip>>("strip", Self::VT_STRIP, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InVoiceOffers>>("offers", Self::VT_OFFERS, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InCausesTrouble>>("trouble", Self::VT_TROUBLE, false)?
      .visit_field::<bool>("has_button", Self::VT_HAS_BUTTON, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<FieldInRoom>>("in_room", Self::VT_IN_ROOM, false)?
      .visit_field::<i64>("left", Self::VT_LEFT, false)?
@@ -207277,6 +207287,7 @@ pub struct FieldFactsArgs<'a> {
     pub edition: u32,
     pub strip: Option<flatbuffers::WIPOffset<InVoiceStrip<'a>>>,
     pub offers: Option<flatbuffers::WIPOffset<InVoiceOffers<'a>>>,
+    pub trouble: Option<flatbuffers::WIPOffset<InCausesTrouble<'a>>>,
     pub has_button: bool,
     pub in_room: Option<flatbuffers::WIPOffset<FieldInRoom<'a>>>,
     pub left: Option<i64>,
@@ -207290,6 +207301,7 @@ impl<'a> Default for FieldFactsArgs<'a> {
       edition: 0,
       strip: None,
       offers: None,
+      trouble: None,
       has_button: false,
       in_room: None,
       left: None,
@@ -207318,6 +207330,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> FieldFactsBuilder<'a, 'b, A> {
   #[inline]
   pub fn add_offers(&mut self, offers: flatbuffers::WIPOffset<InVoiceOffers<'b >>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InVoiceOffers>>(FieldFacts::VT_OFFERS, offers);
+  }
+  #[inline]
+  pub fn add_trouble(&mut self, trouble: flatbuffers::WIPOffset<InCausesTrouble<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InCausesTrouble>>(FieldFacts::VT_TROUBLE, trouble);
   }
   #[inline]
   pub fn add_has_button(&mut self, has_button: bool) {
@@ -207358,6 +207374,7 @@ impl core::fmt::Debug for FieldFacts<'_> {
       ds.field("edition", &self.edition());
       ds.field("strip", &self.strip());
       ds.field("offers", &self.offers());
+      ds.field("trouble", &self.trouble());
       ds.field("has_button", &self.has_button());
       ds.field("in_room", &self.in_room());
       ds.field("left", &self.left());
@@ -208600,16 +208617,17 @@ impl<'a> CallPage<'a> {
   pub const VT_NAME: flatbuffers::VOffsetT = 8;
   pub const VT_COMPUTER: flatbuffers::VOffsetT = 10;
   pub const VT_CARD: flatbuffers::VOffsetT = 12;
-  pub const VT_STATE: flatbuffers::VOffsetT = 14;
-  pub const VT_FACE: flatbuffers::VOffsetT = 16;
-  pub const VT_IS_MUTED: flatbuffers::VOffsetT = 18;
-  pub const VT_IS_ON_HOLD: flatbuffers::VOffsetT = 20;
-  pub const VT_CAMERA: flatbuffers::VOffsetT = 22;
-  pub const VT_SAID: flatbuffers::VOffsetT = 24;
-  pub const VT_DOING: flatbuffers::VOffsetT = 26;
-  pub const VT_IS_CONNECTING_AGAIN: flatbuffers::VOffsetT = 28;
-  pub const VT_CLOSES_BY_ITSELF: flatbuffers::VOffsetT = 30;
-  pub const VT_CAN_TRY_AGAIN: flatbuffers::VOffsetT = 32;
+  pub const VT_TROUBLE: flatbuffers::VOffsetT = 14;
+  pub const VT_STATE: flatbuffers::VOffsetT = 16;
+  pub const VT_FACE: flatbuffers::VOffsetT = 18;
+  pub const VT_IS_MUTED: flatbuffers::VOffsetT = 20;
+  pub const VT_IS_ON_HOLD: flatbuffers::VOffsetT = 22;
+  pub const VT_CAMERA: flatbuffers::VOffsetT = 24;
+  pub const VT_SAID: flatbuffers::VOffsetT = 26;
+  pub const VT_DOING: flatbuffers::VOffsetT = 28;
+  pub const VT_IS_CONNECTING_AGAIN: flatbuffers::VOffsetT = 30;
+  pub const VT_CLOSES_BY_ITSELF: flatbuffers::VOffsetT = 32;
+  pub const VT_CAN_TRY_AGAIN: flatbuffers::VOffsetT = 34;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -208625,6 +208643,7 @@ impl<'a> CallPage<'a> {
     if let Some(x) = args.camera { builder.add_camera(x); }
     if let Some(x) = args.face { builder.add_face(x); }
     if let Some(x) = args.state { builder.add_state(x); }
+    if let Some(x) = args.trouble { builder.add_trouble(x); }
     if let Some(x) = args.card { builder.add_card(x); }
     if let Some(x) = args.computer { builder.add_computer(x); }
     if let Some(x) = args.name { builder.add_name(x); }
@@ -208674,6 +208693,13 @@ impl<'a> CallPage<'a> {
     // Created from valid Table for this object
     // which contains a valid value in this slot
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<ApprovalKey>>(CallPage::VT_CARD, None)}
+  }
+  #[inline]
+  pub fn trouble(&self) -> Option<InCausesTrouble<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InCausesTrouble>>(CallPage::VT_TROUBLE, None)}
   }
   #[inline]
   pub fn state(&self) -> InCallState<'a> {
@@ -208759,6 +208785,7 @@ impl flatbuffers::Verifiable for CallPage<'_> {
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("name", Self::VT_NAME, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("computer", Self::VT_COMPUTER, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<ApprovalKey>>("card", Self::VT_CARD, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InCausesTrouble>>("trouble", Self::VT_TROUBLE, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InCallState>>("state", Self::VT_STATE, true)?
      .visit_field::<flatbuffers::ForwardsUOffset<Face>>("face", Self::VT_FACE, true)?
      .visit_field::<bool>("is_muted", Self::VT_IS_MUTED, false)?
@@ -208779,6 +208806,7 @@ pub struct CallPageArgs<'a> {
     pub name: Option<flatbuffers::WIPOffset<&'a str>>,
     pub computer: Option<flatbuffers::WIPOffset<&'a str>>,
     pub card: Option<flatbuffers::WIPOffset<ApprovalKey<'a>>>,
+    pub trouble: Option<flatbuffers::WIPOffset<InCausesTrouble<'a>>>,
     pub state: Option<flatbuffers::WIPOffset<InCallState<'a>>>,
     pub face: Option<flatbuffers::WIPOffset<Face<'a>>>,
     pub is_muted: bool,
@@ -208799,6 +208827,7 @@ impl<'a> Default for CallPageArgs<'a> {
       name: None,
       computer: None,
       card: None,
+      trouble: None,
       state: None, // required field
       face: None, // required field
       is_muted: false,
@@ -208837,6 +208866,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> CallPageBuilder<'a, 'b, A> {
   #[inline]
   pub fn add_card(&mut self, card: flatbuffers::WIPOffset<ApprovalKey<'b >>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<ApprovalKey>>(CallPage::VT_CARD, card);
+  }
+  #[inline]
+  pub fn add_trouble(&mut self, trouble: flatbuffers::WIPOffset<InCausesTrouble<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InCausesTrouble>>(CallPage::VT_TROUBLE, trouble);
   }
   #[inline]
   pub fn add_state(&mut self, state: flatbuffers::WIPOffset<InCallState<'b >>) {
@@ -208906,6 +208939,7 @@ impl core::fmt::Debug for CallPage<'_> {
       ds.field("name", &self.name());
       ds.field("computer", &self.computer());
       ds.field("card", &self.card());
+      ds.field("trouble", &self.trouble());
       ds.field("state", &self.state());
       ds.field("face", &self.face());
       ds.field("is_muted", &self.is_muted());

@@ -2,6 +2,7 @@ package io.cortexkit.alfonso.words
 
 import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.FieldFacts
+import io.cortexkit.alfonso.bridge.causes.Trouble
 import io.cortexkit.alfonso.bridge.voice.Failure
 import io.cortexkit.alfonso.bridge.voice.NotBegun
 import io.cortexkit.alfonso.bridge.voice.Offers
@@ -17,6 +18,11 @@ import java.util.Locale
  * `stripSpoken` is what somebody hears from TalkBack. Moments of `Strip.Recording` are on the steady clock, as `steady` is.
  */
 object VoiceWords {
+    sealed interface FailureText {
+        data class Cause(val trouble: Trouble) : FailureText
+        data class Fallback(val says: Sentence, val spoken: Sentence) : FailureText
+    }
+
     /** The time on the strip, such as "0:14". */
     fun time(strip: Strip, steady: Long): Timed? {
         val recording = strip as? Strip.Recording ?: return null
@@ -80,6 +86,11 @@ object VoiceWords {
     /** What TalkBack says for a failure (the longer sentence where there is one). */
     fun failureSpoken(failure: Failure, computer: ComputerName? = null): Sentence =
         routingFailure(failure) ?: spokenFailure(failure.why, computer)
+
+    /** A shared cause replaces both versions of the fallback, so TalkBack reads the same advice that is drawn. */
+    fun failure(failure: Failure, computer: ComputerName?, trouble: Trouble?): FailureText =
+        if (trouble == null) FailureText.Fallback(failure(failure, computer), failureSpoken(failure, computer))
+        else FailureText.Cause(trouble)
 
     private fun routingFailure(failure: Failure): Sentence? =
         if (failure.code == "routing_not_ready") say(R.string.voice_routing_not_ready) else null

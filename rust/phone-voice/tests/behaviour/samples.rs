@@ -5,7 +5,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use chat_outbox::{Outcome, Standing};
-use phone_voice::{Event, Why};
+use phone_voice::{Event, Strip, Why};
 use phone_wire::operations::{Kind, OPERATIONS, kind_of};
 use phone_wire::services::{COLLICULUS, STRIATUM};
 use serde_json::{Value, json};
@@ -245,7 +245,16 @@ fn recorded_causes_do_not_change_a_refused_voice_message() {
         assert!(after["answer"]["detail"]["causes"].is_array(), "{file}");
         let before = refused_job(&before["answer"]);
         let after = refused_job(&after["answer"]);
-        assert_eq!(before.strip(), after.strip(), "{file}");
+        let Some(Strip::Failed { id, mut failure }) = after.strip() else {
+            panic!("the recorded refusal should fail: {file}");
+        };
+        assert!(failure.causes.take().is_some(), "{file}");
+        assert_eq!(failure.answered_on.take(), Some(studio()), "{file}");
+        assert_eq!(
+            before.strip(),
+            Some(Strip::Failed { id, failure }),
+            "{file}"
+        );
         assert_eq!(end_of(before), end_of(after), "{file}");
     }
 }

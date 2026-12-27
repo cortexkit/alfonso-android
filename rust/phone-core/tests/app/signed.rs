@@ -854,7 +854,8 @@ fn an_hour_begins_with_the_yes_by_the_clock_of_the_computer() {
         world.open();
         world.run(5 * SECOND);
         let id = world.opens_a_signed(0, 0, Sort::KeyForAnHour);
-        world.run(10 * MINUTE);
+        // Long enough that a clock that goes back is still later than the card.
+        world.run(30 * MINUTE);
         let page = world.approval();
         let signed = page.signed.as_ref().expect("it's a signed one");
         let hour = (signed.lengths.iter()).find(|its| its.lasts == Some(Lasts::HourFromNow));
