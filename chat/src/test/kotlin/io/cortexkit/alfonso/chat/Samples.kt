@@ -89,7 +89,7 @@ internal val facts = Facts(
     whose = io.cortexkit.alfonso.bridge.chat.Whose.Fonso, stillAsleep = false,
     trouble = null,
     shows = Shows.Chat, notAnswering = false, takingIn = false, hostUnknown = false, above = Edge.Whole, below = Edge.Whole, works = false, thinks = false, stops = null, isCurrent = true,
-    looking = Looking.No, fonsos = emptyList(), level = Level.Conversation,
+    looking = Looking.No, fonsos = emptyList(), level = Level.Conversation, approvals = emptyList(),
 )
 
 /** A page as a test writes it down. What leads from one to the next is found by comparing the two, which only a test may do. */

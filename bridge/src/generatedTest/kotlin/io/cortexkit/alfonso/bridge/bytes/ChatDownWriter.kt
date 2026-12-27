@@ -2,6 +2,7 @@
 package io.cortexkit.alfonso.bridge.bytes
 
 import com.google.flatbuffers.FlatBufferBuilder
+import io.cortexkit.alfonso.bridge.approvalwords.GlanceWords as GlanceWordsOfApprovalwords
 import io.cortexkit.alfonso.bridge.chat.Answer as AnswerOfChat
 import io.cortexkit.alfonso.bridge.chat.ArrivalOpens as ArrivalOpensOfChat
 import io.cortexkit.alfonso.bridge.chat.Batch as BatchOfChat
@@ -108,6 +109,7 @@ import io.cortexkit.alfonso.bridge.flat.InChatWhyVariant as FlatInChatWhyVariant
 import io.cortexkit.alfonso.bridge.flat.InChatWords as FlatInChatWords
 import io.cortexkit.alfonso.bridge.flat.PairOfI64AndI64 as FlatPairOfI64AndI64
 import io.cortexkit.alfonso.bridge.flat.PairOfMaybeTextPlainAndText as FlatPairOfMaybeTextPlainAndText
+import io.cortexkit.alfonso.bridge.flat.PairOfTextAndInApprovalwordsGlanceWords as FlatPairOfTextAndInApprovalwordsGlanceWords
 import io.cortexkit.alfonso.bridge.flat.PairOfTextAndText as FlatPairOfTextAndText
 import io.cortexkit.alfonso.bridge.flat.PairOfU32AndU32 as FlatPairOfU32AndU32
 import io.cortexkit.alfonso.bridge.flat.PairOfU64AndMaybeWholeu64 as FlatPairOfU64AndMaybeWholeu64
@@ -814,6 +816,7 @@ internal class ChatDownWriter(private val all: DownWriter, to: FlatBufferBuilder
         val trouble = from.trouble?.let { all.causes.inCausesTrouble(it) } ?: 0
         val stops = from.stops?.let { inChatStops(it) } ?: 0
         val fonsos = places(from.fonsos) { inChatNamedFonso(it) }
+        val approvals = places(from.approvals) { pairOfTextAndInApprovalwordsGlanceWords(it) }
         FlatInChatFacts.startInChatFacts(to)
         FlatInChatFacts.addWhose(to, whose)
         FlatInChatFacts.addLevel(to, from.level.ordinal)
@@ -831,6 +834,7 @@ internal class ChatDownWriter(private val all: DownWriter, to: FlatBufferBuilder
         FlatInChatFacts.addIsCurrent(to, from.isCurrent)
         FlatInChatFacts.addLooking(to, from.looking.ordinal)
         FlatInChatFacts.addFonsos(to, fonsos)
+        FlatInChatFacts.addApprovals(to, approvals)
         return FlatInChatFacts.endInChatFacts(to)
     }
 
@@ -1218,6 +1222,15 @@ internal class ChatDownWriter(private val all: DownWriter, to: FlatBufferBuilder
         FlatPairOfMaybeTextPlainAndText.addFirst(to, first)
         FlatPairOfMaybeTextPlainAndText.addSecond(to, second)
         return FlatPairOfMaybeTextPlainAndText.endPairOfMaybeTextPlainAndText(to)
+    }
+
+    private fun pairOfTextAndInApprovalwordsGlanceWords(from: Pair<String, GlanceWordsOfApprovalwords>): Int {
+        val first = text(from.first)
+        val second = all.approvalwords.inApprovalwordsGlanceWords(from.second)
+        FlatPairOfTextAndInApprovalwordsGlanceWords.startPairOfTextAndInApprovalwordsGlanceWords(to)
+        FlatPairOfTextAndInApprovalwordsGlanceWords.addFirst(to, first)
+        FlatPairOfTextAndInApprovalwordsGlanceWords.addSecond(to, second)
+        return FlatPairOfTextAndInApprovalwordsGlanceWords.endPairOfTextAndInApprovalwordsGlanceWords(to)
     }
 
     private fun pairOfTextAndText(from: Pair<String, String>): Int {

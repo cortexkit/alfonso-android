@@ -61,6 +61,7 @@ import io.cortexkit.alfonso.bridge.chat.Whole as WholeOfChat
 import io.cortexkit.alfonso.bridge.chat.Whose as WhoseOfChat
 import io.cortexkit.alfonso.bridge.chat.Why as WhyOfChat
 import io.cortexkit.alfonso.bridge.chat.Words as WordsOfChat
+import io.cortexkit.alfonso.bridge.flat.InApprovalwordsGlanceWords as FlatInApprovalwordsGlanceWords
 import io.cortexkit.alfonso.bridge.flat.InCausesTrouble as FlatInCausesTrouble
 import io.cortexkit.alfonso.bridge.flat.InChatAnswer as FlatInChatAnswer
 import io.cortexkit.alfonso.bridge.flat.InChatArrivalOpens as FlatInChatArrivalOpens
@@ -134,6 +135,7 @@ import io.cortexkit.alfonso.bridge.flat.InWordsChange as FlatInWordsChange
 import io.cortexkit.alfonso.bridge.flat.InWordsWritten as FlatInWordsWritten
 import io.cortexkit.alfonso.bridge.flat.PairOfI64AndI64 as FlatPairOfI64AndI64
 import io.cortexkit.alfonso.bridge.flat.PairOfMaybeTextPlainAndText as FlatPairOfMaybeTextPlainAndText
+import io.cortexkit.alfonso.bridge.flat.PairOfTextAndInApprovalwordsGlanceWords as FlatPairOfTextAndInApprovalwordsGlanceWords
 import io.cortexkit.alfonso.bridge.flat.PairOfTextAndText as FlatPairOfTextAndText
 import io.cortexkit.alfonso.bridge.flat.PairOfU32AndU32 as FlatPairOfU32AndU32
 import io.cortexkit.alfonso.bridge.flat.PairOfU64AndMaybeWholeu64 as FlatPairOfU64AndMaybeWholeu64
@@ -162,6 +164,7 @@ internal class ChatReader(private val all: DownReader) {
     private val inChatChangesFiles = FlatInChatChangedFile()
     private val inChatConversationLines = FlatInChatSpokenLine()
     private val inChatConversationPassedOn = FlatInChatPassedOn()
+    private val inChatFactsApprovals = FlatPairOfTextAndInApprovalwordsGlanceWords()
     private val inChatFactsFonsos = FlatInChatNamedFonso()
     private val inChatFactsShows = FlatInChatShows()
     private val inChatFactsStops = FlatInChatStops()
@@ -239,6 +242,7 @@ internal class ChatReader(private val all: DownReader) {
     private val inChatStretchFromTo = FlatPairOfI64AndI64()
     private val inChatWordsFlow = FlatInChatFlow()
     private val inChatWordsWords = FlatInWordsWritten()
+    private val pairOfTextAndInApprovalwordsGlanceWordsSecond = FlatInApprovalwordsGlanceWords()
 
     fun inChatBatch(from: FlatInChatBatch): BatchOfChat = BatchOfChat(
         page = from.page(),
@@ -567,6 +571,7 @@ internal class ChatReader(private val all: DownReader) {
         isCurrent = from.isCurrent(),
         looking = inChatLooking(from.looking()),
         fonsos = list(from.fonsosLength()) { inChatNamedFonso(from.fonsos(inChatFactsFonsos, it)) },
+        approvals = list(from.approvalsLength()) { pairOfTextAndInApprovalwordsGlanceWords(from.approvals(inChatFactsApprovals, it)) },
     )
 
     fun inChatWhose(from: FlatInChatWhose): WhoseOfChat = when (val variant = from.variant()) {
@@ -748,6 +753,8 @@ internal class ChatReader(private val all: DownReader) {
     private fun pairOfI64AndI64(from: FlatPairOfI64AndI64) = Pair(from.first(), from.second())
 
     private fun pairOfMaybeTextPlainAndText(from: FlatPairOfMaybeTextPlainAndText) = Pair(from.first(), from.second())
+
+    private fun pairOfTextAndInApprovalwordsGlanceWords(from: FlatPairOfTextAndInApprovalwordsGlanceWords) = Pair(from.first(), all.approvalwords.inApprovalwordsGlanceWords(from.second(pairOfTextAndInApprovalwordsGlanceWordsSecond)))
 
     private fun pairOfTextAndText(from: FlatPairOfTextAndText) = Pair(from.first(), from.second())
 

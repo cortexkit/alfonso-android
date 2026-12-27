@@ -50,7 +50,6 @@ import io.cortexkit.alfonso.ui.Wash
 import io.cortexkit.alfonso.ui.exact
 import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.plus
-import io.cortexkit.alfonso.ui.revealed
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.ui.things.say
 import io.cortexkit.alfonso.words.R
@@ -108,8 +107,8 @@ private fun PageScope.requests(signed: Signed, use: SecretUse, taps: Taps, words
     use.requests.forEachIndexed { at, one ->
         val sudo = one.says?.wants as? Wants.Sudo ?: return@forEachIndexed
         val requestWords = words?.getOrNull(at)
-        if (sudo.purpose.isNotBlank()) item("why $at") { InTheirWords(requestWords?.why?.let { say(it) }, sudo.purpose) }
-        if (sudo.expects.isNotBlank()) item("expects $at") { InTheirWords(requestWords?.expects?.let { say(it) }, sudo.expects) }
+        if (sudo.purpose.isNotBlank()) item("why $at") { InTheirWords(requestWords?.why?.let { say(it) }, own(sudo.purpose)) }
+        if (sudo.expects.isNotBlank()) item("expects $at") { InTheirWords(requestWords?.expects?.let { say(it) }, own(sudo.expects)) }
     }
 }
 
@@ -305,14 +304,13 @@ private fun PageScope.saysItself(itself: SaysItself, words: InstallWords?) {
     val facts = itself.facts.filter { it.value.isSeen }
     if (title != null || facts.isNotEmpty() || itself.warnings.isNotEmpty()) item("itself") {
         RowsCard {
-            if (title != null) Row(own(title.text))
-            for (warning in itself.warnings) Row(own(warning.text), tone = Tone.Amber)
-            for (fact in facts) Line(own(fact.label.text), wordsOf(fact.value.text))
+            if (title != null) Row(title.cardWords())
+            for (warning in itself.warnings) Row(warning.cardWords(), tone = Tone.Amber)
+            for (fact in facts) Line(fact.label.cardWords(), fact.value.cardWords(::wordsOf))
         }
     }
-    for ((key, text) in listOf("explanation" to itself.explanation, "changes" to itself.changes, "preview" to itself.preview)) if (text != null && text.text.isSeen) {
-        section(own(text.label.text))
-        textCard("itself $key", revealed(text.text.text), Letters.Second)
+    for ((key, text) in listOf("explanation" to itself.explanation, "changes" to itself.changes, "preview" to itself.preview)) {
+        labeled("itself $key", text, null)
     }
     itself.comparison?.let { comparison(it, words?.comparison) }
     capabilities(itself.capabilities, words?.capabilities)

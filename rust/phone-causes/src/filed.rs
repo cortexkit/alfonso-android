@@ -94,6 +94,31 @@ pub fn row(
     card_words::read_row(value, kept_by, &on, &reader)
 }
 
+/// Read a history entry for display, using the phone's name for the computer that keeps it.
+pub fn entry(
+    value: &Value,
+    kept_by: &str,
+    name: &str,
+    id: Option<&str>,
+    language: Language,
+) -> Option<RowWords> {
+    struct Keeper<'a> {
+        id: Option<&'a str>,
+        name: &'a str,
+    }
+    impl cause_words::Names for Keeper<'_> {
+        fn name(&self, of: crate::Of, id: &str) -> Option<String> {
+            (of == crate::Of::Computer && self.id == Some(id)).then(|| self.name.to_owned())
+        }
+    }
+    let reader = Reader {
+        language,
+        names: &Keeper { id, name },
+    };
+    let on = on_computer(name, id, language);
+    card_words::read_entry(value, kept_by, &on, &reader)
+}
+
 /// A replacement for the service's original text, or `None` when it should stand as written.
 pub fn paragraphs(text: &Text) -> Option<Paragraphs> {
     match text {

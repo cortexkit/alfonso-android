@@ -127,6 +127,11 @@ impl Approvals {
         Some((self.number()?, self.page.as_ref()?))
     }
 
+    /// The original page and the card it came from. The card supplies display words only.
+    pub(super) fn reading(&self) -> Option<phone_approval::PageReading<'_>> {
+        self.machine.reading()
+    }
+
     /// The card with which the open page was opened. It's known before anything has been read, and whatever becomes of the card.
     pub fn opened(&self) -> Option<&ApprovalKey> {
         self.open.as_ref().map(|open| &open.opened)
@@ -579,11 +584,7 @@ impl Doing {
                 Action::Check(check) => {
                     self.approvals.check = Some(check.number);
                     let words = self.with_approval_words(|app| {
-                        let about = self
-                            .approvals
-                            .machine
-                            .page()
-                            .map(phone_approval::PageReading::without_served);
+                        let about = self.approvals.reading();
                         approval_words::check(&check, about.as_ref(), app)
                     });
                     self.act(Do::Ask(Ask::Check {

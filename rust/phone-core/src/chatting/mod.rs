@@ -79,7 +79,6 @@ const FOLLOWED: usize = 2;
 const OF_ALL_WORKS: &str = "work";
 
 // Keep the chat's wording together in English until the shared rules can translate its rows and steps.
-const CHAT_LANGUAGE: phone_feature::causes::Language = phone_feature::causes::Language::English;
 
 /// What a chat has to know of a paired computer.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -962,6 +961,16 @@ impl Chatting {
         self.open.is_some() && self.chats.has_news().is_some()
     }
 
+    pub fn approval_glances(&mut self, meeting: Option<&crate::meeting::Meeting>) {
+        let glances = self
+            .chats
+            .approval_computer()
+            .zip(meeting)
+            .map(|(computer, meeting)| meeting.approval_glances(computer))
+            .unwrap_or_default();
+        self.chats.approval_glances(glances);
+    }
+
     pub fn check_refusal_names(&mut self, facts: &phone_feature::Facts) {
         let names = self
             .chats
@@ -972,7 +981,7 @@ impl Chatting {
                 fonsos: facts.fonsos.clone(),
                 projects: facts.projects.clone(),
                 saved: facts.saved.clone(),
-                language: CHAT_LANGUAGE,
+                language: self.chats.language(),
                 version: facts.app_version.clone(),
             });
         if self.refusal_names != names {
@@ -989,7 +998,7 @@ impl Chatting {
         let key = &facts.computer(self.chats.refusal_at()?)?.key;
         let names = phone_feature::causes::KnownNames::new(facts, key);
         let mut view = names.view("occipital");
-        view.language = CHAT_LANGUAGE;
+        view.language = self.chats.language();
         view.fonso = self
             .whose_is_open()
             .and_then(Whose::fonso)

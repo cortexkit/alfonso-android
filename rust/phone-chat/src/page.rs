@@ -17,7 +17,8 @@ use alfonso_chat::transcript::{Key as ChatKey, NoFacts, moving_words};
 
 use crate::cards::{Near, Seen};
 use crate::events::{
-    Address, Aim, Detail, Level, Millis, Now, Number, OfAWork, Opens, PageId, Place, Window,
+    Address, Aim, ComputerId, Detail, Level, Millis, Now, Number, OfAWork, Opens, PageId, Place,
+    Window,
 };
 use crate::facts::{Edge, Facts, Looking, Shows, Whose};
 use crate::known::Known;
@@ -32,6 +33,7 @@ impl Sheet {
         Self {
             // No harness has an empty name.
             key: (String::new(), page.to_string()),
+            computer: None,
             view,
             screen,
             part: Part::End,
@@ -97,6 +99,8 @@ impl Draft<'_> {
 #[derive(Clone, Debug)]
 pub(crate) struct Sheet {
     pub key: ChatKey,
+    /// Whose entries the page is drawing, independently of where the chat is going next.
+    pub computer: Option<ComputerId>,
     pub view: Entries,
     pub screen: Screen,
     pub part: Part,

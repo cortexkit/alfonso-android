@@ -57,6 +57,7 @@ rustix = { version = "1.1", default-features = false, features = ["fs", "process
 
 # The tests compare a page with what the board says at that moment.
 [dev-dependencies]
+card-words.workspace = true
 phone-feature = { path = "../phone-feature", features = ["world"] }
 hpke = { version = "0.14.1", default-features = false, features = ["alloc", "chacha", "x25519"] }
 # The computer that prepares and takes signed permissions, and the recorded cards.

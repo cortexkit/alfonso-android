@@ -152,7 +152,7 @@ internal class Foot(
         Column {
             MainButton(
                 titleOf(one), { if (one.opensRows) opensRows(one.id) else answers(one.id) }, press(one), if (one.isArmed) ButtonLook.Armed else if (one.allows) ButtonLook.DangerPlain else ButtonLook.Plain,
-                if (one.needsCheck) Sign.Finger else null, below = listOfNotNull(one.detail?.text?.let(::own)) + allowedBy(one),
+                if (one.needsCheck) Sign.Finger else null, below = listOfNotNull(one.detail?.cardWords()) + allowedBy(one),
             )
             // Below the button and not on it: so nothing moves under a finger that is about to press again.
             hintOf(one)?.let { News { Box(Modifier.padding(horizontal = 24.dp).padding(bottom = 10.dp)) { Paragraph(it, Letters.Second, if (one.isArmed) Tone.Amber else Tone.Soft) } } }
@@ -164,11 +164,11 @@ internal class Foot(
     @Composable
     private fun titleOf(one: Offer): Words {
         optionWords(one)?.title?.let { return say(it) }
-        return own(one.label.text)
+        return one.label.cardWords()
     }
 
     @Composable
-    private fun belowOf(one: Offer) = listOfNotNull(one.detail?.text?.let(::own)) + allowedBy(one) + listOfNotNull(hintOf(one), thenATap(one))
+    private fun belowOf(one: Offer) = listOfNotNull(one.detail?.cardWords()) + allowedBy(one) + listOfNotNull(hintOf(one), thenATap(one))
 
     /** The sentences are made of the bytes that this press signs, and the computers stand there with their names, all of them. */
     @Composable

@@ -12796,6 +12796,7 @@ table InChatFacts {
   is_current: bool;
   looking: InChatLooking;
   fonsos: [InChatNamedFonso];
+  approvals: [PairOfTextAndInApprovalwordsGlanceWords];
 }
 
 table InChatWhose {
@@ -15295,6 +15296,7 @@ table InHistoryRow {
   given: InHistoryGiven (required);
   by: InHistoryBy (required);
   computer: InPermissionsComputerName;
+  wording: InHistoryEntryWording;
 }
 
 table InHistoryWho {
@@ -15332,6 +15334,11 @@ table InHistoryDevice {
   kind: InHistoryDeviceKind;
   text: string;
   no_longer_paired_name: string;
+}
+
+table InHistoryEntryWording {
+  language: string (required);
+  texts: [PairOfTextAndMaybeListNamed170InOrder];
 }
 
 table InHistoryChoices {
@@ -15389,6 +15396,7 @@ table InHistoryAnswer {
   is_shortened: bool;
   is_incomplete: bool;
   permissions_of: [InHistoryNamed];
+  wording: InHistoryEntryWording;
 }
 
 table InHistoryDetail {
@@ -21013,6 +21021,11 @@ table PairOfTextAndBool {
   second: bool;
 }
 
+table PairOfTextAndInApprovalwordsGlanceWords {
+  first: string (required);
+  second: InApprovalwordsGlanceWords (required);
+}
+
 table PairOfTextAndInChangesFormAnswer {
   first: string (required);
   second: InChangesFormAnswer (required);
@@ -21021,6 +21034,11 @@ table PairOfTextAndInChangesFormAnswer {
 table PairOfTextAndInSignedValue {
   first: string (required);
   second: InSignedValue (required);
+}
+
+table PairOfTextAndMaybeListNamed170InOrder {
+  first: string (required);
+  second: [InCausesParagraph];
 }
 
 table PairOfTextAndText {

@@ -85,6 +85,8 @@ public final class InHistoryAnswer extends Table {
   public int permissionsOfLength() { int o = __offset(42); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InHistoryNamed.Vector permissionsOfVector() { return permissionsOfVector(new io.cortexkit.alfonso.bridge.flat.InHistoryNamed.Vector()); }
   public io.cortexkit.alfonso.bridge.flat.InHistoryNamed.Vector permissionsOfVector(io.cortexkit.alfonso.bridge.flat.InHistoryNamed.Vector obj) { int o = __offset(42); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InHistoryEntryWording wording() { return wording(new io.cortexkit.alfonso.bridge.flat.InHistoryEntryWording()); }
+  public io.cortexkit.alfonso.bridge.flat.InHistoryEntryWording wording(io.cortexkit.alfonso.bridge.flat.InHistoryEntryWording obj) { int o = __offset(44); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInHistoryAnswer(FlatBufferBuilder builder,
       int keyOffset,
@@ -106,9 +108,11 @@ public final class InHistoryAnswer extends Table {
       boolean isVerified,
       boolean isShortened,
       boolean isIncomplete,
-      int permissionsOfOffset) {
-    builder.startTable(20);
+      int permissionsOfOffset,
+      int wordingOffset) {
+    builder.startTable(21);
     InHistoryAnswer.addAt(builder, at);
+    InHistoryAnswer.addWording(builder, wordingOffset);
     InHistoryAnswer.addPermissionsOf(builder, permissionsOfOffset);
     InHistoryAnswer.addBy(builder, byOffset);
     InHistoryAnswer.addGiven(builder, givenOffset);
@@ -131,7 +135,7 @@ public final class InHistoryAnswer extends Table {
     return InHistoryAnswer.endInHistoryAnswer(builder);
   }
 
-  public static void startInHistoryAnswer(FlatBufferBuilder builder) { builder.startTable(20); }
+  public static void startInHistoryAnswer(FlatBufferBuilder builder) { builder.startTable(21); }
   public static void addKey(FlatBufferBuilder builder, int keyOffset) { builder.addOffset(0, keyOffset, 0); }
   public static void addAt(FlatBufferBuilder builder, long at) { builder.addLong(1, at, 0L); }
   public static void addComputer(FlatBufferBuilder builder, int computerOffset) { builder.addOffset(2, computerOffset, 0); }
@@ -166,6 +170,7 @@ public final class InHistoryAnswer extends Table {
   public static void addPermissionsOf(FlatBufferBuilder builder, int permissionsOfOffset) { builder.addOffset(19, permissionsOfOffset, 0); }
   public static int createPermissionsOfVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startPermissionsOfVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addWording(FlatBufferBuilder builder, int wordingOffset) { builder.addOffset(20, wordingOffset, 0); }
   public static int endInHistoryAnswer(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // key

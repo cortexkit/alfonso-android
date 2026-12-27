@@ -48,6 +48,8 @@ public final class InHistoryRow extends Table {
   public io.cortexkit.alfonso.bridge.flat.InHistoryBy by(io.cortexkit.alfonso.bridge.flat.InHistoryBy obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InPermissionsComputerName computer() { return computer(new io.cortexkit.alfonso.bridge.flat.InPermissionsComputerName()); }
   public io.cortexkit.alfonso.bridge.flat.InPermissionsComputerName computer(io.cortexkit.alfonso.bridge.flat.InPermissionsComputerName obj) { int o = __offset(20); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InHistoryEntryWording wording() { return wording(new io.cortexkit.alfonso.bridge.flat.InHistoryEntryWording()); }
+  public io.cortexkit.alfonso.bridge.flat.InHistoryEntryWording wording(io.cortexkit.alfonso.bridge.flat.InHistoryEntryWording obj) { int o = __offset(22); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInHistoryRow(FlatBufferBuilder builder,
       int keyOffset,
@@ -58,9 +60,11 @@ public final class InHistoryRow extends Table {
       int askedOffset,
       int givenOffset,
       int byOffset,
-      int computerOffset) {
-    builder.startTable(9);
+      int computerOffset,
+      int wordingOffset) {
+    builder.startTable(10);
     InHistoryRow.addAt(builder, at);
+    InHistoryRow.addWording(builder, wordingOffset);
     InHistoryRow.addComputer(builder, computerOffset);
     InHistoryRow.addBy(builder, byOffset);
     InHistoryRow.addGiven(builder, givenOffset);
@@ -72,7 +76,7 @@ public final class InHistoryRow extends Table {
     return InHistoryRow.endInHistoryRow(builder);
   }
 
-  public static void startInHistoryRow(FlatBufferBuilder builder) { builder.startTable(9); }
+  public static void startInHistoryRow(FlatBufferBuilder builder) { builder.startTable(10); }
   public static void addKey(FlatBufferBuilder builder, int keyOffset) { builder.addOffset(0, keyOffset, 0); }
   public static void addAt(FlatBufferBuilder builder, long at) { builder.addLong(1, at, 0L); }
   public static void addWho(FlatBufferBuilder builder, int whoOffset) { builder.addOffset(2, whoOffset, 0); }
@@ -84,6 +88,7 @@ public final class InHistoryRow extends Table {
   public static void addGiven(FlatBufferBuilder builder, int givenOffset) { builder.addOffset(6, givenOffset, 0); }
   public static void addBy(FlatBufferBuilder builder, int byOffset) { builder.addOffset(7, byOffset, 0); }
   public static void addComputer(FlatBufferBuilder builder, int computerOffset) { builder.addOffset(8, computerOffset, 0); }
+  public static void addWording(FlatBufferBuilder builder, int wordingOffset) { builder.addOffset(9, wordingOffset, 0); }
   public static int endInHistoryRow(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // key

@@ -167,7 +167,7 @@ pub use alfonso_chat::transcript::{FallbackRound, NextModel};
 pub use cards::CardJob;
 pub use chats::Chats;
 pub use events::*;
-pub use facts::{Edge, Facts, Looking, NamedFonso, Shows, Stops, Whose};
+pub use facts::{ApprovalGlances, Edge, Facts, Looking, NamedFonso, Shows, Stops, Whose};
 pub use names::NOT_ANSWERING;
 pub use open::{Ready, Recipe};
 pub use page::Batch;

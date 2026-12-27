@@ -19494,6 +19494,7 @@ pub(crate) fn in_chat_facts<'a>(
         is_current: its_is_current,
         looking: its_looking,
         fonsos: its_fonsos,
+        approvals: its_approvals,
     } = from;
     let args = flat::InChatFactsArgs {
         whose: Some(in_chat_whose(to, its_whose)),
@@ -19522,6 +19523,13 @@ pub(crate) fn in_chat_facts<'a>(
         } else {
             Some(vector(to, its_fonsos.iter(), |to, it| {
                 in_chat_named_fonso(to, it)
+            }))
+        },
+        approvals: if its_approvals.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_approvals.iter(), |to, it| {
+                pair_of_text_and_in_approvalwords_glance_words(to, (&it.0), (&it.1))
             }))
         },
     };
@@ -31025,6 +31033,7 @@ pub(crate) fn in_history_row<'a>(
         given: its_given,
         by: its_by,
         computer: its_computer,
+        wording: its_wording,
     } = from;
     let args = flat::InHistoryRowArgs {
         key: Some(to.create_string(its_key.as_str())),
@@ -31046,6 +31055,10 @@ pub(crate) fn in_history_row<'a>(
         by: Some(in_history_by(to, its_by)),
         computer: match its_computer {
             Some(it) => Some(in_permissions_computer_name(to, (&**it))),
+            None => None,
+        },
+        wording: match its_wording {
+            Some(it) => Some(in_history_entry_wording(to, it)),
             None => None,
         },
     };
@@ -31226,6 +31239,27 @@ pub(crate) fn in_history_device_kind(
         phone_history::DeviceKind::Phone => flat::InHistoryDeviceKind::Phone,
         phone_history::DeviceKind::NotKnown => flat::InHistoryDeviceKind::NotKnown,
     }
+}
+
+pub(crate) fn in_history_entry_wording<'a>(
+    to: &mut To<'a>,
+    from: &phone_history::EntryWording,
+) -> WIPOffset<flat::InHistoryEntryWording<'a>> {
+    let phone_history::EntryWording {
+        language: its_language,
+        texts: its_texts,
+    } = from;
+    let args = flat::InHistoryEntryWordingArgs {
+        language: Some(to.create_string(its_language)),
+        texts: if its_texts.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_texts.iter(), |to, it| {
+                pair_of_text_and_maybe_list_named170_in_order(to, (&it.0), (&it.1))
+            }))
+        },
+    };
+    flat::InHistoryEntryWording::create(to, &args)
 }
 
 pub(crate) fn in_history_choices<'a>(
@@ -31424,6 +31458,7 @@ pub(crate) fn in_history_answer<'a>(
         is_shortened: its_is_shortened,
         is_incomplete: its_is_incomplete,
         permissions_of: its_permissions_of,
+        wording: its_wording,
     } = from;
     let args = flat::InHistoryAnswerArgs {
         key: Some(to.create_string(its_key.as_str())),
@@ -31496,6 +31531,10 @@ pub(crate) fn in_history_answer<'a>(
             Some(vector(to, its_permissions_of.iter(), |to, it| {
                 in_history_named(to, it)
             }))
+        },
+        wording: match its_wording {
+            Some(it) => Some(in_history_entry_wording(to, it)),
+            None => None,
         },
     };
     flat::InHistoryAnswer::create(to, &args)
@@ -51416,6 +51455,18 @@ fn pair_of_text_and_bool<'a>(
     flat::PairOfTextAndBool::create(to, &args)
 }
 
+fn pair_of_text_and_in_approvalwords_glance_words<'a>(
+    to: &mut To<'a>,
+    first: &str,
+    second: &approval_words::GlanceWords,
+) -> WIPOffset<flat::PairOfTextAndInApprovalwordsGlanceWords<'a>> {
+    let args = flat::PairOfTextAndInApprovalwordsGlanceWordsArgs {
+        first: Some(to.create_string(first)),
+        second: Some(in_approvalwords_glance_words(to, second)),
+    };
+    flat::PairOfTextAndInApprovalwordsGlanceWords::create(to, &args)
+}
+
 fn pair_of_text_and_in_signed_value<'a>(
     to: &mut To<'a>,
     first: &str,
@@ -51426,6 +51477,21 @@ fn pair_of_text_and_in_signed_value<'a>(
         second: Some(in_signed_value(to, second)),
     };
     flat::PairOfTextAndInSignedValue::create(to, &args)
+}
+
+fn pair_of_text_and_maybe_list_named170_in_order<'a>(
+    to: &mut To<'a>,
+    first: &str,
+    second: &Option<Vec<phone_causes::filed::Paragraph>>,
+) -> WIPOffset<flat::PairOfTextAndMaybeListNamed170InOrder<'a>> {
+    let args = flat::PairOfTextAndMaybeListNamed170InOrderArgs {
+        first: Some(to.create_string(first)),
+        second: match second {
+            Some(it) => Some(vector(to, it.iter(), |to, it| in_causes_paragraph(to, it))),
+            None => None,
+        },
+    };
+    flat::PairOfTextAndMaybeListNamed170InOrder::create(to, &args)
 }
 
 fn pair_of_text_and_text<'a>(

@@ -156,6 +156,7 @@ class RecordedTest : AllowingTest() {
         val NOT_FOR_PEOPLE = setOf(
             // What a tap gives back, and what finds something.
             "approval.Page.id", "approval.Offer.id", "approval.Thing.id", "approval.Section.key", "approval.Switch.id", "approval.Yes.things", "approval.Signed.length",
+            "approval.At\$Card.path",
             "approval.Target.id", "signed.Choice.id", "signed.Choice.grantId", "signed.Request.id", "signed.InstallRequest.id", "signed.InstallPermission.requestId",
             "signed.VaultAccess.requestId", "signed.Install.vault",
             // Codes for which there is a sentence or a sign.

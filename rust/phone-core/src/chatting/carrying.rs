@@ -410,6 +410,7 @@ impl Work {
         let has_room = self.shared.has_room(&View::Chat);
         if has_room {
             chatting.check_refusal_names(self.features.facts());
+            chatting.approval_glances(self.meeting.as_ref());
         }
         if has_room
             && chatting.has_news()

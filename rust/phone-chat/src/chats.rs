@@ -933,11 +933,12 @@ impl Chats {
             return;
         };
         page.loading = None;
-        let Some(key) = page.at.as_ref().map(key_of) else {
+        let Some(at) = page.at.as_ref() else {
             return;
         };
         let before = page.draws_from(Sheet {
-            key,
+            key: key_of(at),
+            computer: at.computer,
             view: page.entries(),
             screen,
             part: Part::End,
@@ -983,6 +984,7 @@ impl Chats {
         let part = same.map_or(Part::End, |sheet| sheet.part.clone());
         let other = its.coming.replace(Sheet {
             key,
+            computer: its.at.as_ref().and_then(|at| at.computer),
             view,
             screen,
             part,
@@ -1904,6 +1906,28 @@ impl Chats {
                 page.list.set_own(own.rows);
             }
             self.draw_at = Some(now.display);
+        }
+    }
+
+    /// The language the chat catalog can use to word this chat.
+    pub fn language(&self) -> sentences::Language {
+        self.language
+    }
+
+    /// The computer behind visible wake rows, once the screen draws the chat at its current address.
+    pub fn approval_computer(&self) -> Option<ComputerId> {
+        let page = self.shown_page()?;
+        let source = page.sheet.as_ref()?.computer?;
+        (page.at.as_ref()?.computer == Some(source)).then_some(source)
+    }
+
+    /// Make the available approval questions part of the chat's display, without changing its entries or taps.
+    pub fn approval_glances(&mut self, glances: crate::ApprovalGlances) {
+        if let Some(shown) = &self.shown
+            && let Some(page) = self.pages.iter_mut().find(|page| &page.id == shown)
+            && page.facts.approvals != glances
+        {
+            page.facts.approvals = glances;
         }
     }
 

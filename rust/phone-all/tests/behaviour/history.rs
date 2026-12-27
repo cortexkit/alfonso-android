@@ -194,6 +194,7 @@ impl Written {
             },
             by,
             computer: None,
+            wording: None,
         }
     }
 

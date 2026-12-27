@@ -31517,6 +31517,8 @@ pub(crate) fn make_in_chat_facts(random: &mut Random) -> phone_chat::Facts {
         is_current: random.yes(),
         looking: make_in_chat_looking(random),
         fonsos: random.some(|random| make_in_chat_named_fonso(random)),
+        approvals: random
+            .some(|random| (random.text(), make_in_approvalwords_glance_words(random))),
     }
 }
 
@@ -31538,6 +31540,7 @@ pub(crate) fn text_in_chat_facts(out: &mut String, from: &phone_chat::Facts) {
         is_current: its_is_current,
         looking: its_looking,
         fonsos: its_fonsos,
+        approvals: its_approvals,
     } = from;
     out.push_str("Facts(");
     out.push_str("whose=");
@@ -31583,6 +31586,14 @@ pub(crate) fn text_in_chat_facts(out: &mut String, from: &phone_chat::Facts) {
     out.push_str(", fonsos=");
     crate::examples::list(out, its_fonsos.iter(), |out, it| {
         text_in_chat_named_fonso(out, it);
+    });
+    out.push_str(", approvals=");
+    crate::examples::list(out, its_approvals.iter(), |out, it| {
+        out.push('(');
+        out.push_str((&it.0));
+        out.push_str(", ");
+        text_in_approvalwords_glance_words(out, (&it.1));
+        out.push(')');
     });
     out.push(')');
 }
@@ -48349,6 +48360,7 @@ pub(crate) fn make_in_history_row(random: &mut Random) -> phone_history::Row {
         given: make_in_history_given(random),
         by: make_in_history_by(random),
         computer: random.maybe(|random| (make_in_permissions_computer_name(random)).into()),
+        wording: random.maybe(|random| make_in_history_entry_wording(random)),
     }
 }
 
@@ -48363,6 +48375,7 @@ pub(crate) fn text_in_history_row(out: &mut String, from: &phone_history::Row) {
         given: its_given,
         by: its_by,
         computer: its_computer,
+        wording: its_wording,
     } = from;
     out.push_str("Row(");
     out.push_str("key=");
@@ -48392,6 +48405,13 @@ pub(crate) fn text_in_history_row(out: &mut String, from: &phone_history::Row) {
     match its_computer {
         Some(it) => {
             text_in_permissions_computer_name(out, (&**it));
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", wording=");
+    match its_wording {
+        Some(it) => {
+            text_in_history_entry_wording(out, it);
         }
         _ => out.push_str("null"),
     }
@@ -48675,6 +48695,44 @@ pub(crate) fn text_in_history_device_kind(out: &mut String, from: &phone_history
             out.push_str("NotKnown");
         }
     }
+}
+
+pub(crate) fn make_in_history_entry_wording(random: &mut Random) -> phone_history::EntryWording {
+    phone_history::EntryWording {
+        language: "a fixed text",
+        texts: random.some(|random| {
+            (
+                random.text(),
+                random.maybe(|random| random.some(|random| make_in_causes_paragraph(random))),
+            )
+        }),
+    }
+}
+
+pub(crate) fn text_in_history_entry_wording(out: &mut String, from: &phone_history::EntryWording) {
+    let phone_history::EntryWording {
+        language: its_language,
+        texts: its_texts,
+    } = from;
+    out.push_str("EntryWording(");
+    out.push_str("language=");
+    out.push_str(its_language);
+    out.push_str(", texts=");
+    crate::examples::list(out, its_texts.iter(), |out, it| {
+        out.push('(');
+        out.push_str((&it.0));
+        out.push_str(", ");
+        match (&it.1) {
+            Some(it) => {
+                crate::examples::list(out, it.iter(), |out, it| {
+                    text_in_causes_paragraph(out, it);
+                });
+            }
+            _ => out.push_str("null"),
+        }
+        out.push(')');
+    });
+    out.push(')');
 }
 
 pub(crate) fn make_in_history_choices(random: &mut Random) -> phone_history::Choices {
@@ -48974,6 +49032,7 @@ pub(crate) fn make_in_history_answer(random: &mut Random) -> phone_history::Answ
         is_shortened: random.yes(),
         is_incomplete: random.yes(),
         permissions_of: random.some(|random| make_in_history_named(random)),
+        wording: random.maybe(|random| make_in_history_entry_wording(random)),
     }
 }
 
@@ -48999,6 +49058,7 @@ pub(crate) fn text_in_history_answer(out: &mut String, from: &phone_history::Ans
         is_shortened: its_is_shortened,
         is_incomplete: its_is_incomplete,
         permissions_of: its_permissions_of,
+        wording: its_wording,
     } = from;
     out.push_str("Answer(");
     out.push_str("key=");
@@ -49070,6 +49130,13 @@ pub(crate) fn text_in_history_answer(out: &mut String, from: &phone_history::Ans
     crate::examples::list(out, its_permissions_of.iter(), |out, it| {
         text_in_history_named(out, it);
     });
+    out.push_str(", wording=");
+    match its_wording {
+        Some(it) => {
+            text_in_history_entry_wording(out, it);
+        }
+        _ => out.push_str("null"),
+    }
     out.push(')');
 }
 

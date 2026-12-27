@@ -240,10 +240,16 @@ fun revealed(text: String): List<Revealed> = text.split('\n').map { Revealed(if 
 
 /** The words of a [Revealed], with the codes in the color of a warning. An empty paragraph is an empty line, and TalkBack goes past it. */
 @Composable
-fun Paragraph(of: Revealed, letters: Letters = Letters.Code, tone: Tone = Tone.Ink) {
+fun Paragraph(of: Revealed, letters: Letters = Letters.Code, tone: Tone = Tone.Ink, spokenIn: String? = null) {
     val style = LocalLook.current.style(letters.look)
     val warns = colors.amber
-    val text = remember(of, warns) { of.text(warns) }
+    val text = remember(of, warns, spokenIn) {
+        val text = of.text(warns)
+        if (spokenIn == null) text else buildAnnotatedString {
+            append(text)
+            addStyle(SpanStyle(localeList = LocaleList(spokenIn)), 0, length)
+        }
+    }
     BasicText(text, if (text.isEmpty()) Modifier.clearAndSetSemantics {} else Modifier.across(isFromRight(text)), style.merge(color = tone.color(colors)).byFirstLetter())
 }
 

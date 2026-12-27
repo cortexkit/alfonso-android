@@ -278,6 +278,9 @@ interface PageScope {
      * @param key what the text is. [endOf] says how its last paragraph is called for [Watched].
      */
     fun textCard(key: String, text: List<Revealed>, letters: Letters = Letters.Code)
+
+    /** A card whose paragraphs can be drawn independently as they come into view. */
+    fun textCard(key: String, count: Int, paragraph: @Composable (Int) -> Unit)
 }
 
 /** The key of the last paragraph of a [PageScope.textCard]. */
@@ -392,12 +395,14 @@ internal class OnPage(private val list: LazyListScope, private val texts: Texts)
 
     override fun note(words: Words) = list.item("note ${notes++}", "note") { Note(words) }
 
-    override fun textCard(key: String, text: List<Revealed>, letters: Letters) = list.items(text.size, { "$key $it" }, { "paragraph" }) { at ->
-        val piece = pieceOf(at, text.size)
+    override fun textCard(key: String, text: List<Revealed>, letters: Letters) = textCard(key, text.size) { at -> Paragraph(text[at], letters) }
+
+    override fun textCard(key: String, count: Int, paragraph: @Composable (Int) -> Unit) = list.items(count, { "$key $it" }, { "paragraph" }) { at ->
+        val piece = pieceOf(at, count)
         Box(
             Modifier.padding(start = 16.dp, end = 16.dp, bottom = if (piece.isLast) 12.dp else 0.dp).fillMaxWidth().cardBack(LocalLook.current, piece = piece)
                 .padding(start = 16.dp, end = 16.dp, top = if (at == 0) 14.dp else 0.dp, bottom = if (piece.isLast) 14.dp else 0.dp),
-        ) { Paragraph(text[at], letters) }
+        ) { paragraph(at) }
     }
 
     private fun pieceOf(at: Int, count: Int) = when {
