@@ -2,7 +2,7 @@ package io.cortexkit.alfonso.ui.things
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import io.cortexkit.alfonso.bridge.sentences.Piece
 import io.cortexkit.alfonso.bridge.sentences.Sentence
 import io.cortexkit.alfonso.ui.Words
@@ -23,7 +23,7 @@ import io.cortexkit.alfonso.words.words
 fun filed(read: List<List<Sentence>>?, written: String?, englishFallback: Boolean = true, excerpt: Boolean = false): Words? {
     if (read == null) {
         val text = written ?: return null
-        val marksEnglish = englishFallback && LocalContext.current.getString(R.string.app_language) != "en"
+        val marksEnglish = englishFallback && stringResource(R.string.app_language) != "en"
         return own(text).let { if (marksEnglish) it.spokenIn("en") else it }
     }
     val paragraphs = if (excerpt) read.take(1) else read
