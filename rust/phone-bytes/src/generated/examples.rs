@@ -10011,7 +10011,7 @@ pub(crate) fn text_in_outbox_without_end(out: &mut String, from: &chat_outbox::W
 }
 
 pub(crate) fn make_in_outbox_why(random: &mut Random) -> chat_outbox::Why {
-    match random.variant("chat_outbox::Why", 32) {
+    match random.variant("chat_outbox::Why", 33) {
         0 => chat_outbox::Why::MayHaveArrived,
         1 => chat_outbox::Why::Refused {
             by: make_in_outbox_for_now(random),
@@ -10054,14 +10054,15 @@ pub(crate) fn make_in_outbox_why(random: &mut Random) -> chat_outbox::Why {
         },
         21 => chat_outbox::Why::NotAllowed,
         22 => chat_outbox::Why::RunnerRefused,
-        23 => chat_outbox::Why::Invalid,
-        24 => chat_outbox::Why::TooLarge,
-        25 => chat_outbox::Why::RequestTooLong(make_in_outbox_request_too_long(random)),
-        26 => chat_outbox::Why::IdConflict,
-        27 => chat_outbox::Why::Files,
-        28 => chat_outbox::Why::File(make_in_outbox_file_trouble(random)),
-        29 => chat_outbox::Why::RoomEnded,
-        30 => chat_outbox::Why::NotInRoom,
+        23 => chat_outbox::Why::NotChecked,
+        24 => chat_outbox::Why::Invalid,
+        25 => chat_outbox::Why::TooLarge,
+        26 => chat_outbox::Why::RequestTooLong(make_in_outbox_request_too_long(random)),
+        27 => chat_outbox::Why::IdConflict,
+        28 => chat_outbox::Why::Files,
+        29 => chat_outbox::Why::File(make_in_outbox_file_trouble(random)),
+        30 => chat_outbox::Why::RoomEnded,
+        31 => chat_outbox::Why::NotInRoom,
         _ => chat_outbox::Why::Unknown,
     }
 }
@@ -10240,6 +10241,9 @@ pub(crate) fn text_in_outbox_why(out: &mut String, from: &chat_outbox::Why) {
         }
         chat_outbox::Why::RunnerRefused => {
             out.push_str("RunnerRefused");
+        }
+        chat_outbox::Why::NotChecked => {
+            out.push_str("NotChecked");
         }
         chat_outbox::Why::Invalid => {
             out.push_str("Invalid");

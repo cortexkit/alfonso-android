@@ -840,6 +840,7 @@
   {"key": "stop_released_at", "file": "Alfonso/Chat/SendProblem.swift", "iphone": "This chat is ending. It takes no new messages and is deleted at {time}.", "same": true},
   {"key": "stop_not_allowed", "file": "Alfonso/Chat/SendProblem.swift", "iphone": "{computer} doesn't allow this phone to send messages to this Fonso.", "same": true},
   {"key": "stop_not_allowed_room", "file": "Alfonso/Rooms/SharedRoomModels.swift", "iphone": "You don't have permission to do that here.", "same": true},
+  {"key": "stop_not_checked", "file": "Alfonso/Chat/SendProblem.swift", "iphone": "A part of CortexKit couldn’t check your message.", "same": true},
   {"key": "stop_runner", "file": "Alfonso/Chat/SendProblem.swift", "iphone": "This Fonso's runner refused the message.", "same": true},
   {"key": "stop_invalid", "file": "Alfonso/Chat/SendProblem.swift", "iphone": "{computer} couldn't accept this message's words or attachments.", "same": true},
   {"key": "stop_too_large", "file": "Alfonso/Chat/SendProblem.swift", "iphone": "Message too large", "same": true},
@@ -5478,6 +5479,5 @@
   {"key": "recovery_not_saved_outside", "file": "Alfonso/Elicitations/RecoveryPasskeyPhoneCardView.swift", "iphone": "Not saved yet. The file is only on this screen until you save it.", "same": false, "why": "our app keeps the file while the screen is away"},
   {"key": "recovery_left_behind", "file": null, "iphone": null, "same": false, "why": "new: the iPhone has no sentence for this"},
   {"key": "recovery_left_behind_named", "file": null, "iphone": null, "same": false, "why": "new: the iPhone has no sentence for this"},
-  {"key": "recovery_left_behind_unnamed", "file": null, "iphone": null, "same": false, "why": "new: the iPhone has no sentence for this"},
-  {"key": "approval_media_why", "file": null, "iphone": null, "same": false, "why": "the Android media approval labels this row with Why you’re asked"}
+  {"key": "recovery_left_behind_unnamed", "file": null, "iphone": null, "same": false, "why": "new: the iPhone has no sentence for this"}
 ]

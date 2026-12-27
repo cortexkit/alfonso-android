@@ -889,6 +889,7 @@
     <string name="stop_not_allowed">%1$s doesn’t allow this phone to send messages to this Fonso.</string>
     <string name="stop_not_allowed_room">You don’t have permission to do that here.</string>
     <string name="stop_runner">This Fonso’s runner refused the message.</string>
+    <string name="stop_not_checked">A part of CortexKit couldn’t check your message.</string>
     <string name="stop_invalid">%1$s couldn’t accept this message’s words or attachments.</string>
     <string name="stop_too_large">Message too large</string>
     <string name="stop_too_large_text">This message is too large to send. Shorten it or remove an attachment.</string>
@@ -2283,7 +2284,6 @@
     <string name="kind_stop_move">Stopping a Fonso’s move to another harness</string>
     <string name="kind_other">Something else you asked for</string>
     <string name="act_decline">Decline</string>
-    <string name="approval_media_why">Why you’re asked</string>
     <string name="alerts_cant_reach">Alerts can’t reach this phone. Sign in again to repair it.</string>
     <plurals name="file_count">
         <item quantity="one">%1$d file</item>

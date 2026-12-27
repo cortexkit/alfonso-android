@@ -28,17 +28,18 @@ public final class InOutboxWhyVariant {
   public static final int Released = 20;
   public static final int NotAllowed = 21;
   public static final int RunnerRefused = 22;
-  public static final int Invalid = 23;
-  public static final int TooLarge = 24;
-  public static final int RequestTooLong = 25;
-  public static final int IdConflict = 26;
-  public static final int Files = 27;
-  public static final int File = 28;
-  public static final int RoomEnded = 29;
-  public static final int NotInRoom = 30;
-  public static final int Unknown = 31;
+  public static final int NotChecked = 23;
+  public static final int Invalid = 24;
+  public static final int TooLarge = 25;
+  public static final int RequestTooLong = 26;
+  public static final int IdConflict = 27;
+  public static final int Files = 28;
+  public static final int File = 29;
+  public static final int RoomEnded = 30;
+  public static final int NotInRoom = 31;
+  public static final int Unknown = 32;
 
-  public static final String[] names = { "MayHaveArrived", "Refused", "TakenBack", "TooLong", "Moved", "NotPaired", "ChatNotRunning", "Paused", "NoAccount", "SpendingPlacementChanged", "NoProgram", "ProgramSwitchedOff", "NoFolder", "NotRestored", "NotBackedUp", "WasMoving", "ModelGone", "NotDelivered", "HostRefused", "Archived", "Released", "NotAllowed", "RunnerRefused", "Invalid", "TooLarge", "RequestTooLong", "IdConflict", "Files", "File", "RoomEnded", "NotInRoom", "Unknown", };
+  public static final String[] names = { "MayHaveArrived", "Refused", "TakenBack", "TooLong", "Moved", "NotPaired", "ChatNotRunning", "Paused", "NoAccount", "SpendingPlacementChanged", "NoProgram", "ProgramSwitchedOff", "NoFolder", "NotRestored", "NotBackedUp", "WasMoving", "ModelGone", "NotDelivered", "HostRefused", "Archived", "Released", "NotAllowed", "RunnerRefused", "NotChecked", "Invalid", "TooLarge", "RequestTooLong", "IdConflict", "Files", "File", "RoomEnded", "NotInRoom", "Unknown", };
 
   public static String name(int e) { return names[e]; }
 }
