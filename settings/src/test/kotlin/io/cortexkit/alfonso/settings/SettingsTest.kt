@@ -48,6 +48,9 @@ class SettingsTest : ScreenTest() {
     @Test
     fun settings() {
         looks("22-settings", Display.all) { SettingsScreen(facts, {}) {} }
+        looks("22-settings-before-pairing", Display.all + listOf(Display.LargeDark, Display.Side, Display.Tablet)) {
+            SettingsScreen(facts.copy(hasComputer = false, stored = 4_000_000), {}) {}
+        }
         looks("22-settings-little-known") { SettingsScreen(little, {}) {} }
         fun with(card: AccountCard) = facts.copy(account = card, notifications = false)
         looks("22-settings-sign-in-again") { SettingsScreen(with(account.copy(trouble = AccountTrouble.SignInAgain)), {}) {} }
@@ -151,7 +154,8 @@ class SettingsTest : ScreenTest() {
         val rows = listOf(
             "Personalization" to ToSettings.Personalization, "Look & Feel" to ToSettings.Look, "Notifications" to ToSettings.Notifications,
             "App permissions" to ToSettings.Permissions, "Storage" to ToSettings.Storage, "Diagnostics" to ToSettings.Diagnostics, "Licenses" to ToSettings.Licenses,
-            "Privacy" to ToSettings.Privacy, "Remove this phone" to ToSettings.RemovePhone, "Delete account" to ToSettings.DeleteAccount,
+            "Vault recovery" to ToSettings.Recovery, "Privacy" to ToSettings.Privacy, "Terms" to ToSettings.Terms,
+            "Remove this phone" to ToSettings.RemovePhone, "Delete account" to ToSettings.DeleteAccount,
         )
         screen({ SettingsScreen(facts, {}) { heard += it } }) {
             for ((words, _) in rows) inSight(words).performTouchInput { click() }
@@ -167,6 +171,24 @@ class SettingsTest : ScreenTest() {
             onNodeWithContentDescription("Back").performTouchInput { click() }
             assertEquals(listOf(ToSettings.SignInAgain, ToSettings.Back), heard)
             assertEquals(listOf(OnAccount.LookAgain, OnAccount.CancelDeletion(deletion.id)), told)
+        }
+    }
+
+    @Test
+    fun `only the computer rows disappear before pairing`() {
+        val heard = ArrayList<ToSettings>()
+        val rows = listOf(
+            "Look & Feel" to ToSettings.Look, "Notifications" to ToSettings.Notifications, "App permissions" to ToSettings.Permissions,
+            "Storage" to ToSettings.Storage, "Diagnostics" to ToSettings.Diagnostics, "Licenses" to ToSettings.Licenses,
+            "Privacy" to ToSettings.Privacy, "Terms" to ToSettings.Terms, "Remove this phone" to ToSettings.RemovePhone,
+            "Delete account" to ToSettings.DeleteAccount,
+        )
+        screen({ SettingsScreen(facts.copy(hasComputer = false), {}) { heard += it } }, Display.Long) {
+            onNodeWithText("Personalization").assertDoesNotExist()
+            onNodeWithText("Vault recovery").assertDoesNotExist()
+            for ((words, _) in rows) inSight(words).performTouchInput { click() }
+            onNodeWithContentDescription("Back").performTouchInput { click() }
+            assertEquals(rows.map { it.second } + ToSettings.Back, heard)
         }
     }
 

@@ -74,6 +74,53 @@ class NavigatorTest {
     private fun isReady() = navigator.stands(app(), isAsked = false)
 
     @Test
+    fun `settings back stack survives pairing and process restart`() {
+        val unpaired = app(Stage.NoComputer, JoinPage.NoComputer(false))
+        val settings = Destination.Settings(SettingsPage.All)
+        val diagnostics = Destination.Settings(SettingsPage.Diagnostics)
+        navigator.stands(unpaired, isAsked = false)
+        navigator.opensSettingsBeforePairing()
+        navigator.opensSettingsBeforePairing()
+        assertEquals(listOf(settings), where.above)
+        navigator.open(diagnostics)
+        // A tap delivered by the setup page as it moves away cannot reopen Settings over its subpage.
+        navigator.opensSettingsBeforePairing()
+        assertEquals(listOf(settings, diagnostics), where.above)
+        isReady()
+        assertEquals(listOf(settings, diagnostics), where.above)
+        assertTrue(navigator.back())
+        assertEquals(listOf(settings), where.above)
+        assertTrue(navigator.back())
+        assertFalse(navigator.back())
+
+        navigator.stands(unpaired, isAsked = false)
+        navigator.opensSettingsBeforePairing()
+        navigator.open(diagnostics)
+        val next = Navigator {}
+        next.goesOn(navigator.note(10), 11, endedItself = false)
+        next.stands(unpaired, isAsked = false)
+        assertEquals(listOf(settings, diagnostics), next.where.value.above)
+        next.startsOver()
+        next.opensSettingsBeforePairing()
+        assertEquals(emptyList<Destination>(), next.where.value.above)
+    }
+
+    @Test
+    fun `restoring settings without a pairing does not reopen a computer page`() {
+        val settings = Destination.Settings(SettingsPage.All)
+        for (page in listOf(Destination.Settings(SettingsPage.Personalization), Destination.Recovery(OpenRecovery.File))) {
+            val before = Navigator {}
+            before.open(settings)
+            before.open(page)
+            val next = Navigator {}
+            next.goesOn(before.note(10), 11, endedItself = false, stage = Stage.NoComputer)
+            assertEquals(listOf(settings), next.where.value.above)
+            assertTrue(next.back())
+            assertFalse(next.back())
+        }
+    }
+
+    @Test
     fun `back closes the sheet, then the pages from the last one on, then leads to the board and out`() {
         navigator.show(Pane.Chat)
         navigator.open(Destination.Computers)
