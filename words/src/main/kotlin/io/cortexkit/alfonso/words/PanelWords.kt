@@ -50,14 +50,14 @@ object PanelWords {
 
     private fun notChanged(why: NotChanged, fonso: String?, computer: ComputerName?): Sentence = when (why) {
         NotChanged.NotFromThePhone -> say(R.string.panel_not_from_phone)
-        NotChanged.NotYet -> say(R.string.panel_not_yet, computer.inside())
+        NotChanged.NotYet -> say(R.string.panel_not_yet, computer.calledComputer())
         NotChanged.HasANewChat -> say(R.string.panel_new_chat)
-        NotChanged.NoSuchSpeed -> say(R.string.panel_no_speed, theFonso(fonso))
-        NotChanged.NoSuchModel -> say(R.string.panel_no_model, theFonsoFirst(fonso))
-        NotChanged.Moves -> say(R.string.setup_fonso_moves, theFonsoFirst(fonso))
-        NotChanged.HasMoved -> say(R.string.stop_moved, theFonsoFirst(fonso))
+        NotChanged.NoSuchSpeed -> say(R.string.panel_no_speed, calledFonso(fonso))
+        NotChanged.NoSuchModel -> say(R.string.panel_no_model, calledFonso(fonso))
+        NotChanged.Moves -> say(R.string.setup_fonso_moves, calledFonso(fonso))
+        NotChanged.HasMoved -> say(R.string.stop_moved, calledFonso(fonso))
         NotChanged.Refused -> say(R.string.panel_refused)
-        NotChanged.NotSent -> say(R.string.panel_not_sent, computer.inside())
+        NotChanged.NotSent -> say(R.string.panel_not_sent, computer.calledComputer())
         is NotChanged.Storage -> say(if (why.isFull) R.string.refused_storage_full else R.string.refused_storage)
         NotChanged.NotKnown -> say(R.string.panel_not_known)
     }

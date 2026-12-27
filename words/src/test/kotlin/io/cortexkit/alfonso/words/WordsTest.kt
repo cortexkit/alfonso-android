@@ -100,9 +100,39 @@ class WordsTest {
     }
 
     @Test
-    fun `two computers with one name are told apart, and one without a name is the computer`() {
+    fun `computer names keep their mark and use the same name when unnamed`() {
         assertEquals("studio · 4f1c", Finished.text(computerName(ComputerName("studio", "4f1c"))))
-        assertEquals("The computer", Finished.text(computerName(ComputerName(" \n", null))))
+        assertEquals("\u2068استوديو\u2069 · 4f1c", Finished.text(computerName(ComputerName("استوديو", "4f1c"))))
+        assertEquals("Unnamed computer", Finished.text(computerName(ComputerName(" \n", null))))
+        assertEquals("The computer", Finished.text(computerName(null)))
+        assertEquals("Waiting for Unnamed computer…", Finished.text(say(R.string.pairing_waiting, ComputerName(" \n", null).calledComputer())))
+    }
+
+    @Test
+    fun `waiting during pairing does not assume the computer has a name yet`() {
+        assertEquals("Waiting for studio…", Finished.text(JoinWords.waitingFor("studio")))
+        assertEquals("Waiting for the computer…", Finished.text(JoinWords.waitingFor(null)))
+        assertEquals("pairing_waiting_unknown", Finished.keyOf(JoinWords.waitingFor(null)))
+    }
+
+    @Test
+    fun `an identified Fonso without a name uses the same name anywhere`() {
+        assertEquals("Unnamed Fonso", Finished.text(fonsoName(" \n")))
+        assertEquals("Paused by Unnamed Fonso", Finished.text(say(R.string.worker_paused_by_fonso, calledFonso(" \n"))))
+    }
+
+    @Test
+    fun `name lists preserve their English and keep each right to left name apart`() {
+        val names = listOf("a", "b", "c", "d", "e").map { Filling.Name(it) }
+        fun text(items: List<Filling>, alternatives: Boolean = false) =
+            Finished.text(say(R.string.name_alone, listed(items, alternatives)!!))
+        assertEquals(null, listed(emptyList()))
+        assertEquals("a", text(names.take(1)))
+        assertEquals("a and b", text(names.take(2)))
+        assertEquals("a, b and c", text(names.take(3)))
+        assertEquals("a, b, c, d and e", text(names))
+        assertEquals("a, b or c", text(names.take(3), alternatives = true))
+        assertEquals("a or \u2068استوديو\u2069", text(listOf(names.first(), Filling.Name("استوديو")), alternatives = true))
     }
 
     @Test
@@ -227,6 +257,8 @@ class WordsTest {
         fun ended(why: PairingEnd, name: String? = "home-pc") = Finished.text(JoinWords.ended(why, name))
         assertEquals("home-pc didn’t accept this phone.", ended(PairingEnd.Declined))
         assertEquals("The computer didn’t confirm in time. Show a new code on it and scan again.", ended(PairingEnd.ExpiredAfterWords, null))
+        assertEquals("It’s taking longer than usual. The computer appears under Computers when it’s done.", ended(PairingEnd.StillSaving, null))
+        assertEquals("It’s taking longer than usual. home-pc appears under Computers when it’s done.", ended(PairingEnd.StillSaving))
         assertEquals("This code has expired. Show a new one on the computer you’re adding and scan again.", ended(PairingEnd.ExpiredBeforeWords(PhoneClock.Right)))
         assertEquals(
             "home-pc couldn’t accept this phone’s proof. Pair it once more. If the same message comes again, this phone can’t approve on home-pc.",
@@ -267,6 +299,10 @@ class WordsTest {
         )
         val limit = WaitsFor.Refusal(ForNow.AccountLimit, now + HOUR, now + 2 * HOUR)
         val fonso = To.Fonso(FonsoId("f"), null)
+        val restore = waiting(WaitsFor.Restore(ComputerKey("k")))
+        assertEquals("studio isn’t ready | A service on studio is starting or busy. The message sends when it’s ready.", post(restore, fonso))
+        val missing = PostWords({ null }, { "Juniper" }, false, utc).state(restore, fonso, now)
+        assertEquals("Unnamed computer isn’t ready | A service on Unnamed computer is starting or busy. The message sends when it’s ready.", Finished.text(missing))
         assertEquals("Waiting for an account | The Fonso’s account is at its usage limit. This message sends by itself at 15:06.", post(waiting(limit), fonso))
         assertEquals(
             "Waiting for an account | The Fonso’s account is at its usage limit. The app keeps trying to send this message until 25 Dec 2026 at 14:06.",
@@ -288,7 +324,7 @@ class WordsTest {
         val restoring = ForNow.Restoring(io.cortexkit.alfonso.bridge.outbox.NotBack.NeedsFolder, "/work/handout")
         val held = vault.copy(withoutEnd = io.cortexkit.alfonso.bridge.outbox.WithoutEnd.Refusal(restoring))
         assertEquals(
-            "Waiting for this chat to come back | This chat comes back once its folder is chosen on the computer. It was /work/handout. Your message goes out when the chat is back.",
+            "Waiting for this chat to come back | This chat comes back once its folder is chosen on Unnamed computer. It was /work/handout. Your message goes out when the chat is back.",
             post(State.Taken(held), fonso),
         )
         assertEquals(

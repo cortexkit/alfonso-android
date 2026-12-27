@@ -13,7 +13,6 @@ import io.cortexkit.alfonso.bridge.Meta
 import io.cortexkit.alfonso.bridge.Parked
 import io.cortexkit.alfonso.bridge.Running
 import io.cortexkit.alfonso.bridge.Target
-import io.cortexkit.alfonso.bridge.WhichFonso
 import io.cortexkit.alfonso.bridge.WorkKind
 
 /** The words for a Fonso's board. The titles, the states and the steps themselves are the Fonso's own and don't come from here. */
@@ -30,7 +29,7 @@ object BoardWords {
             null -> say(R.string.board_reading)
             BoardTrouble.Fails -> say(R.string.board_unreadable)
             BoardTrouble.CantBeRead -> say(R.string.board_cant_be_read)
-            BoardTrouble.NotOffered -> say(R.string.board_not_offered, on.first())
+            BoardTrouble.NotOffered -> say(R.string.board_not_offered, on.calledComputer())
         }
         BoardState.NoBoard -> say(R.string.board_none)
         BoardState.Board -> when (board.trouble) {
@@ -38,7 +37,7 @@ object BoardWords {
             null -> if (hasLanes || board.unreadableLanes > 0) null else empty(fonso)
             BoardTrouble.Fails -> say(R.string.board_old)
             BoardTrouble.CantBeRead -> say(R.string.board_old_cant_be_read)
-            BoardTrouble.NotOffered -> say(R.string.board_old_not_offered, on.first())
+            BoardTrouble.NotOffered -> say(R.string.board_old_not_offered, on.calledComputer())
         }
     }
 
@@ -114,11 +113,13 @@ object BoardWords {
         if (target is Target.YourAnswer) say(R.string.bead_waits_for_you) else waits(target, null, 0).words
 
     private fun waits(target: Target, since: Long?, now: Long): Timed {
+        val age = since?.let { Ages.short(it, now) }
         val what = when (target) {
             is Target.YourAnswer -> return yourAnswer(target.parked, since, now)
             is Target.Described -> quoted(target.words.text)?.let { words(R.string.quoted, it) } ?: words(R.string.wait_outside)
             Target.Outside -> words(R.string.wait_outside)
-            is Target.Fonso -> target.fonso.inside()
+            is Target.Fonso -> nameOf(target.fonso.name) ?: return age?.insideSpan { say(R.string.item_waiting_since_unknown, it) }
+                ?: say(R.string.item_waiting_unknown).always()
             Target.Worker -> words(R.string.wait_worker)
             Target.Consult -> words(R.string.wait_consult)
             Target.Ci -> words(R.string.wait_ci)
@@ -128,8 +129,7 @@ object BoardWords {
             Target.File -> words(R.string.wait_file)
             Target.Watcher -> words(R.string.wait_watcher)
         }
-        if (since == null) return say(R.string.item_waiting, what).always()
-        return Ages.short(since, now).inside { say(R.string.item_waiting_since, what, it) }
+        return age?.insideSpan { say(R.string.item_waiting_since, what, it) } ?: say(R.string.item_waiting, what).always()
     }
 
     /** A question to the person: it waits for them, or they have put it off. */
@@ -142,7 +142,8 @@ object BoardWords {
 
     private fun ended(meta: Meta.WaitEnded): Sentence = when (val target = meta.target) {
         is Target.YourAnswer -> say(if (meta.removed) R.string.removed_you else R.string.ended_you)
-        is Target.Fonso -> say(if (meta.removed) R.string.removed_fonso else R.string.ended_fonso, target.fonso.first())
+        is Target.Fonso -> nameOf(target.fonso.name)?.let { say(if (meta.removed) R.string.removed_fonso else R.string.ended_fonso, it) }
+            ?: say(if (meta.removed) R.string.removed_fonso_unknown else R.string.ended_fonso_unknown)
         is Target.Described, Target.Outside -> other(meta, R.string.ended_outside)
         Target.Worker -> other(meta, R.string.ended_worker)
         Target.Consult -> other(meta, R.string.ended_consult)
@@ -158,14 +159,17 @@ object BoardWords {
 
     /** The core says whether it's late. The clock on the screen may be a moment ahead of it and never contradicts it. */
     private fun due(due: Meta.Due, now: Long): Timed {
-        if (due.overdue) return Spans.since(due.at, now).inside { say(R.string.item_overdue, it) }
-        return Spans.until(due.at, now)?.inside { say(R.string.item_due_in, it) } ?: say(R.string.item_due_now).always()
+        if (due.overdue) return Spans.since(due.at, now, overdue)
+        return Spans.until(due.at, now, dueIn) ?: say(R.string.item_due_now).always()
     }
+
+    private val overdue = SpanForms(R.plurals.item_overdue_minutes, R.plurals.item_overdue_hours, R.plurals.item_overdue_days)
+    private val dueIn = SpanForms(R.plurals.item_due_in_minutes, R.plurals.item_due_in_hours, R.plurals.item_due_in_days)
 
     /** What the wait of a step waits for in the end, in a second line. */
     fun chainEnd(end: ChainEnd, now: Long): Timed = when (val target = end.target) {
         is ChainTarget.Question -> yourAnswer(target.parked, end.since, now)
-        is ChainTarget.Fonso -> say(R.string.name_alone, target.fonso.inside()).behind(end.since, now)
+        is ChainTarget.Fonso -> (nameOf(target.fonso.name)?.let { say(R.string.name_alone, it) } ?: say(R.string.another_fonso)).behind(end.since, now)
     }
 
     private fun Sentence.behind(since: Long?, now: Long): Timed {
@@ -184,6 +188,4 @@ object BoardWords {
         Bead.Unknown -> say(R.string.bead_unknown)
     }
 
-    private fun WhichFonso.inside(): Filling = nameOf(name) ?: words(R.string.another_fonso)
-    private fun WhichFonso.first(): Filling = nameOf(name) ?: words(R.string.another_fonso_first)
 }

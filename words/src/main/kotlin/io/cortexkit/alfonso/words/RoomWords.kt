@@ -95,7 +95,7 @@ object RoomWords {
             when (state.reason) {
                 "already_exists" -> say(R.string.room_exists)
                 "forbidden" -> say(R.string.room_no_right)
-                else -> say(R.string.room_not_accepted, computer.first())
+                else -> computer?.let { say(R.string.room_not_accepted, it.calledComputer()) } ?: say(R.string.room_not_accepted_unknown)
             },
         )
         MakingState.Unknown -> Heading(say(R.string.room_not_known))
@@ -103,8 +103,8 @@ object RoomWords {
 
     /** Why posts to rooms on several computers wait. */
     fun hub(trouble: HubTrouble, computer: ComputerName?): Sentence = when (trouble) {
-        HubTrouble.NotSetUp -> say(R.string.room_hub_none, computer.first())
-        HubTrouble.Unreachable -> say(R.string.room_hub_away, computer.first())
+        HubTrouble.NotSetUp -> computer?.let { say(R.string.room_hub_none, it.calledComputer()) } ?: say(R.string.room_hub_none_unknown)
+        HubTrouble.Unreachable -> computer?.let { say(R.string.room_hub_away, it.calledComputer()) } ?: say(R.string.room_hub_away_unknown)
         HubTrouble.Moving -> say(R.string.room_hub_moving)
         HubTrouble.Unknown -> say(R.string.room_hub_waits)
     }
@@ -143,7 +143,7 @@ object RoomWords {
         facts.trouble != null -> when (facts.trouble!!) {
             BoardTrouble.Fails -> say(R.string.room_unavailable)
             BoardTrouble.CantBeRead -> say(R.string.room_cant_read)
-            BoardTrouble.NotOffered -> say(R.string.room_not_offered, facts.computerName.first())
+            BoardTrouble.NotOffered -> say(R.string.room_not_offered, facts.computerName.calledComputer())
         }
         facts.hub != null -> hub(facts.hub!!, facts.computerName)
         facts.isBehind -> say(R.string.room_behind)

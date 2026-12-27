@@ -122,7 +122,7 @@ object CatalogWords {
 
     private fun personalUse(computer: WhichComputer): Sentence {
         val paired = computer.paired
-        return if (paired != null) say(R.string.cat_personal_on, paired.bridge().inside())
+        return if (paired != null) say(R.string.cat_personal_on, paired.bridge().calledComputer())
         else say(R.string.cat_personal_unknown)
     }
 
@@ -147,9 +147,9 @@ object CatalogWords {
     fun note(note: Note, clock: Clock): Sentence = when (note) {
         is Note.Checking -> say(R.string.cat_computer_stale)
         is Note.Silent -> note.since?.let {
-            say(R.string.cat_computer_silent_at, note.computer.bridge().first(), Filling.Time(clock.time(it)))
-        } ?: say(R.string.cat_computer_silent, note.computer.bridge().first())
-        is Note.Refused -> say(R.string.cat_computer_refused, note.computer.bridge().first())
+            say(R.string.cat_computer_silent_at, note.computer.bridge().calledComputer(), Filling.Time(clock.time(it)))
+        } ?: say(R.string.cat_computer_silent, note.computer.bridge().calledComputer())
+        is Note.Refused -> say(R.string.cat_computer_refused, note.computer.bridge().calledComputer())
         is Note.Unreadable -> say(R.string.cat_computer_partial)
     }
 
@@ -422,7 +422,7 @@ object CatalogWords {
 
     /** The way to a review on one computer that needs approval: "Review on attic…". */
     fun reviewOn(computer: CatalogComputerName): Sentence =
-        say(R.string.cat_review_on, computer.bridge().inside())
+        say(R.string.cat_review_on, computer.bridge().calledComputer())
 }
 
 private fun CatalogComputerName.bridge() = BridgeComputerName(name, mark)

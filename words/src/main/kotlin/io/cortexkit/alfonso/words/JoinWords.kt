@@ -32,10 +32,14 @@ object JoinWords {
         else Heading(say(R.string.no_computer_title), say(R.string.no_computer_text))
         is Page.Pairing -> pairing(page)
         is Page.Paired -> paired(page)
-        is Page.PairingEnded -> Heading(if (page.why == PairingEnd.StillSaving) say(R.string.pairing_title, inside(page.name)) else say(R.string.ended_title), ended(page.why, page.name))
+        is Page.PairingEnded -> {
+            val title = if (page.why == PairingEnd.StillSaving) nameOf(page.name)?.let { say(R.string.pairing_title, it) }
+                ?: say(R.string.pairing_title_unknown) else say(R.string.ended_title)
+            Heading(title, ended(page.why, page.name))
+        }
         is Page.Confirming -> confirming(page.phase, page.name)
         // Where nobody knows what has become of it, the title must not say that it's over.
-        is Page.ConfirmingEnded -> Heading(if (isSettled(page.why)) say(R.string.ended_title) else say(R.string.pairing_title, inside(page.name)), ended(page.why, page.name))
+        is Page.ConfirmingEnded -> Heading(if (isSettled(page.why)) say(R.string.ended_title) else say(R.string.pairing_title, called(page.name)), ended(page.why, page.name))
         Page.Done -> null
     }
 
@@ -100,7 +104,9 @@ object JoinWords {
                 Way.Apple -> Filling.Name("Apple")
             }
         }
-        val either = named.reduceRightOrNull { one, rest -> words(R.string.flow_or, one, rest) } ?: return say(R.string.trouble_has_account)
+        // The recovery hint presents each known sign-in method as a separate alternative.
+        val either = named.reduceRightOrNull { one, rest -> Filling.Listed(listOf(one, rest), alternatives = true) }
+            ?: return say(R.string.trouble_has_account)
         return say(R.string.trouble_has_account_with, either)
     }
 
@@ -122,7 +128,7 @@ object JoinWords {
     fun code(page: Page.EmailCode, steady: Long): Timed? = when {
         page.checking -> say(R.string.code_checking).always()
         page.sending -> say(R.string.code_sending).always()
-        else -> Spans.countdown(page.sendAgainAt, steady, seconds = true)?.inside { say(R.string.code_again_in, it) }
+        else -> Spans.countdown(page.sendAgainAt, steady, seconds = true)?.insideSpan { say(R.string.code_again_in, it) }
     }
 
     /** Where the code went. Also when the person signs in once more before their account is deleted. */
@@ -137,46 +143,50 @@ object JoinWords {
     }
 
     private fun pairing(page: Page.Pairing): Heading {
-        val title = nameOf(page.name)?.let { say(R.string.pairing_title, it) } ?: say(R.string.scan_title)
+        val name = nameOf(page.name)
+        val title = name?.let { say(R.string.pairing_title, it) } ?: say(R.string.scan_title)
         return Heading(
             title,
             when (page.phase) {
                 Phase.LookingAtTheCode -> say(R.string.pairing_checking_code)
-                Phase.Connecting, Phase.ConnectingAgain -> say(R.string.pairing_connecting, inside(page.name))
+                Phase.Connecting, Phase.ConnectingAgain -> name?.let { say(R.string.pairing_connecting, it) } ?: say(R.string.pairing_connecting_unknown)
                 Phase.GettingReady -> say(R.string.pairing_getting_ready)
-                is Phase.Words -> say(R.string.pairing_words, inside(page.name))
-                Phase.DidItAccept -> say(R.string.pairing_did_it_accept, first(page.name))
+                is Phase.Words -> name?.let { say(R.string.pairing_words, it) } ?: say(R.string.pairing_words_unknown)
+                Phase.DidItAccept -> name?.let { say(R.string.pairing_did_it_accept, it) } ?: say(R.string.pairing_did_it_accept_unknown)
             },
         )
     }
 
     /** The smaller line below: why the phone needs a moment, or what to do when the computer doesn't ask for the words. */
-    fun pairingNote(page: Page.Pairing): Sentence? = when (page.phase) {
-        Phase.GettingReady -> say(R.string.pairing_getting_ready_text, inside(page.name))
-        is Phase.Words -> say(R.string.pairing_no_prompt, inside(page.name))
-        Phase.LookingAtTheCode, Phase.Connecting, Phase.DidItAccept, Phase.ConnectingAgain -> null
+    fun pairingNote(page: Page.Pairing): Sentence? {
+        val name = nameOf(page.name)
+        return when (page.phase) {
+            Phase.GettingReady -> name?.let { say(R.string.pairing_getting_ready_text, it) } ?: say(R.string.pairing_getting_ready_text_unknown)
+            is Phase.Words -> name?.let { say(R.string.pairing_no_prompt, it) } ?: say(R.string.pairing_no_prompt_unknown)
+            Phase.LookingAtTheCode, Phase.Connecting, Phase.DidItAccept, Phase.ConnectingAgain -> null
+        }
     }
 
     private fun paired(page: Page.Paired): Heading = when (page.proof) {
-        Proof.NotKnownYet, Proof.Accepted -> Heading(say(R.string.paired_title, first(page.name)), say(R.string.paired_text, first(page.name)))
-        is Proof.NotAccepted -> Heading(say(R.string.proof_title, first(page.name)), say(R.string.proof_text, inside(page.name)))
+        Proof.NotKnownYet, Proof.Accepted -> Heading(say(R.string.paired_title, called(page.name)), say(R.string.paired_text, called(page.name)))
+        is Proof.NotAccepted -> Heading(say(R.string.proof_title, called(page.name)), say(R.string.proof_text, called(page.name)))
     }
 
     // ---- Pairing by comparing codes, which another computer confirms ----
 
     private fun confirming(phase: ConfirmPhase, computer: String): Heading = when (phase) {
-        ConfirmPhase.Connecting -> Heading(say(R.string.pairing_title, inside(computer)), say(R.string.pairing_connecting, inside(computer)))
-        ConfirmPhase.GettingReady -> Heading(say(R.string.pairing_title, inside(computer)), say(R.string.pairing_getting_ready))
-        is ConfirmPhase.Compare -> Heading(say(R.string.compare_title), say(R.string.compare_text, inside(phase.confirmer)))
-        is ConfirmPhase.Waiting -> Heading(say(R.string.pairing_title, inside(computer)), say(R.string.confirm_waiting, inside(computer)))
+        ConfirmPhase.Connecting -> Heading(say(R.string.pairing_title, called(computer)), say(R.string.pairing_connecting, called(computer)))
+        ConfirmPhase.GettingReady -> Heading(say(R.string.pairing_title, called(computer)), say(R.string.pairing_getting_ready))
+        is ConfirmPhase.Compare -> Heading(say(R.string.compare_title), say(R.string.compare_text, called(phase.confirmer)))
+        is ConfirmPhase.Waiting -> Heading(say(R.string.pairing_title, called(computer)), say(R.string.confirm_waiting, called(computer)))
     }
 
     /** The smaller line of each step: why the phone needs a moment, between which computers the code is compared, or what is still to be done. */
     fun confirmingNote(page: Page.Confirming): Sentence? = when (val phase = page.phase) {
         ConfirmPhase.Connecting -> null
-        ConfirmPhase.GettingReady -> say(R.string.pairing_getting_ready_text, inside(page.name))
-        is ConfirmPhase.Compare -> say(R.string.compare_between, first(page.name), inside(phase.confirmer))
-        is ConfirmPhase.Waiting -> say(R.string.confirm_there, inside(phase.confirmer))
+        ConfirmPhase.GettingReady -> say(R.string.pairing_getting_ready_text, called(page.name))
+        is ConfirmPhase.Compare -> say(R.string.compare_between, called(page.name), called(phase.confirmer))
+        is ConfirmPhase.Waiting -> say(R.string.confirm_there, called(phase.confirmer))
     }
 
     /** Whether everybody knows that the phone wasn't paired. */
@@ -202,50 +212,53 @@ object JoinWords {
      */
     fun confirmFirst(row: AccountRow): Sentence = say(
         if (row.command == null) R.string.confirm_first_no_command else R.string.confirm_first,
-        words(R.string.pair_app_computers), words(R.string.confirm_add), row.name.inside(),
+        words(R.string.pair_app_computers), words(R.string.confirm_add), row.name.calledComputer(),
     )
 
     /** Whether a computer of the account can be reached just now. */
     fun online(row: AccountRow): Sentence = say(if (row.isOnline) R.string.account_online else R.string.account_offline)
 
     /** Above "Check again", when a computer's answer has never come. */
-    fun unfinished(pairing: Unfinished): Sentence = say(R.string.unfinished_title, inside(pairing.name))
+    fun unfinished(pairing: Unfinished): Sentence = say(R.string.unfinished_title, called(pairing.name))
 
     /** Why such a pairing has come to nothing, or why nobody knows whether it has. */
-    fun ended(why: ConfirmEnd, computer: String?): Sentence = when (why) {
+    fun ended(why: ConfirmEnd, computer: String): Sentence = when (why) {
         ConfirmEnd.DidntMatch -> say(R.string.confirm_didnt_match)
         ConfirmEnd.Cancelled -> say(R.string.confirm_cancelled)
-        ConfirmEnd.NotAdded -> say(R.string.confirm_not_added, first(computer))
-        ConfirmEnd.NoConnection -> say(R.string.confirm_no_connection, inside(computer))
-        ConfirmEnd.PhonesNotAccepted -> say(R.string.confirm_no_phones, first(computer))
-        ConfirmEnd.Refused -> say(R.string.confirm_refused, first(computer))
+        ConfirmEnd.NotAdded -> say(R.string.confirm_not_added, called(computer))
+        ConfirmEnd.NoConnection -> say(R.string.confirm_no_connection, called(computer))
+        ConfirmEnd.PhonesNotAccepted -> say(R.string.confirm_no_phones, called(computer))
+        ConfirmEnd.Refused -> say(R.string.confirm_refused, called(computer))
         ConfirmEnd.NotSaved -> say(R.string.confirm_not_saved)
-        ConfirmEnd.Failed -> say(R.string.confirm_failed, inside(computer))
-        ConfirmEnd.Stopped -> say(R.string.confirm_stopped, inside(computer))
-        ConfirmEnd.NoAnswer -> say(R.string.confirm_no_answer, first(computer))
+        ConfirmEnd.Failed -> say(R.string.confirm_failed, called(computer))
+        ConfirmEnd.Stopped -> say(R.string.confirm_stopped, called(computer))
+        ConfirmEnd.NoAnswer -> say(R.string.confirm_no_answer, called(computer))
         ConfirmEnd.NothingLeft -> say(R.string.confirm_nothing_left)
     }
 
     /** What is known when the page stops waiting. */
-    fun ended(why: PairingEnd, computer: String?): Sentence = when (why) {
-        PairingEnd.NotConfirmed -> say(R.string.ended_not_saved, first(computer))
-        PairingEnd.NotInAccount -> say(R.string.ended_not_in_account)
-        PairingEnd.NotReady -> say(R.string.ended_not_ready)
-        PairingEnd.Declined -> say(R.string.ended_declined, first(computer))
-        is PairingEnd.ExpiredBeforeWords -> when (why.clock) {
-            PhoneClock.Wrong -> say(R.string.ended_expired_clock)
-            PhoneClock.Right, PhoneClock.NotKnown -> say(R.string.ended_expired)
+    fun ended(why: PairingEnd, computer: String?): Sentence {
+        val name = nameOf(computer)
+        return when (why) {
+            PairingEnd.NotConfirmed -> name?.let { say(R.string.ended_not_saved, it) } ?: say(R.string.ended_not_saved_unknown)
+            PairingEnd.NotInAccount -> say(R.string.ended_not_in_account)
+            PairingEnd.NotReady -> say(R.string.ended_not_ready)
+            PairingEnd.Declined -> name?.let { say(R.string.ended_declined, it) } ?: say(R.string.ended_declined_unknown)
+            is PairingEnd.ExpiredBeforeWords -> when (why.clock) {
+                PhoneClock.Wrong -> say(R.string.ended_expired_clock)
+                PhoneClock.Right, PhoneClock.NotKnown -> say(R.string.ended_expired)
+            }
+            PairingEnd.ExpiredAfterWords -> name?.let { say(R.string.ended_expired_words, it) } ?: say(R.string.ended_expired_words_unknown)
+            PairingEnd.DidntFinish, PairingEnd.TookTooLong -> name?.let { say(R.string.ended_didnt_finish, it) } ?: say(R.string.ended_didnt_finish_unknown)
+            PairingEnd.StillSaving -> name?.let { say(R.string.ended_still_saving, it) } ?: say(R.string.ended_still_saving_unknown)
+            PairingEnd.ComputerOffline -> name?.let { say(R.string.ended_offline, it) } ?: say(R.string.ended_offline_unknown)
+            PairingEnd.NoNetworkPath -> name?.let { say(R.string.ended_no_path, it) } ?: say(R.string.ended_no_path_unknown)
+            PairingEnd.LocalNetworkNotAllowed -> say(R.string.ended_not_allowed)
+            PairingEnd.NotAPairingCode -> say(R.string.ended_not_a_code)
+            PairingEnd.NewerVersion -> say(R.string.ended_newer)
+            PairingEnd.AlreadyUsed -> say(R.string.ended_used)
+            PairingEnd.SameName -> name?.let { say(R.string.ended_same_name, it) } ?: say(R.string.ended_same_name_unnamed)
         }
-        PairingEnd.ExpiredAfterWords -> say(R.string.ended_expired_words, first(computer))
-        PairingEnd.DidntFinish, PairingEnd.TookTooLong -> say(R.string.ended_didnt_finish, inside(computer))
-        PairingEnd.StillSaving -> say(R.string.ended_still_saving, first(computer))
-        PairingEnd.ComputerOffline -> say(R.string.ended_offline, first(computer))
-        PairingEnd.NoNetworkPath -> say(R.string.ended_no_path, inside(computer))
-        PairingEnd.LocalNetworkNotAllowed -> say(R.string.ended_not_allowed)
-        PairingEnd.NotAPairingCode -> say(R.string.ended_not_a_code)
-        PairingEnd.NewerVersion -> say(R.string.ended_newer)
-        PairingEnd.AlreadyUsed -> say(R.string.ended_used)
-        PairingEnd.SameName -> nameOf(computer)?.let { say(R.string.ended_same_name, it) } ?: say(R.string.ended_same_name_unnamed)
     }
 
     /** What to do about it, in a paragraph of its own. Only after a code that may be a fake. */
@@ -271,16 +284,16 @@ object JoinWords {
             when (proof.why) {
                 ProofReason.RevokedLater -> say(R.string.proof_withdrawn_title)
                 // The computer may still confirm it: by itself, or when the phone is paired once more.
-                ProofReason.ListTooOld, ProofReason.Invalid -> say(R.string.proof_not_yet_title, computer.first())
+                ProofReason.ListTooOld, ProofReason.Invalid -> say(R.string.proof_not_yet_title, computer.calledComputer())
                 ProofReason.Unlocked, ProofReason.NotHardware, ProofReason.Revoked, ProofReason.OtherApp, ProofReason.Other ->
-                    say(R.string.proof_title, computer.first())
+                    say(R.string.proof_title, computer.calledComputer())
             },
             why(proof.why, computer),
         )
     }
 
     /** What it means that a computer doesn't trust this phone, on the home page of somebody who has only that one. */
-    fun notConfirmed(computer: ComputerName?): Sentence = say(R.string.proof_text, computer.inside())
+    fun notConfirmed(computer: ComputerName?): Sentence = say(R.string.proof_text, computer.calledComputer())
 
     /** Why a computer doesn't trust this phone. */
     fun why(reason: ProofReason, computer: ComputerName?): Sentence = when (reason) {
@@ -289,26 +302,27 @@ object JoinWords {
         ProofReason.Revoked -> say(R.string.proof_revoked)
         ProofReason.RevokedLater -> say(R.string.proof_revoked_later)
         ProofReason.OtherApp -> say(R.string.proof_other_app)
-        ProofReason.ListTooOld -> say(R.string.proof_list_too_old, computer.first())
-        ProofReason.Invalid -> say(R.string.proof_invalid, computer.first(), computer.inside())
-        ProofReason.Other -> say(R.string.proof_other, computer.first())
+        ProofReason.ListTooOld -> say(R.string.proof_list_too_old, computer.calledComputer())
+        ProofReason.Invalid -> say(R.string.proof_invalid, computer.calledComputer(), computer.calledComputer())
+        ProofReason.Other -> say(R.string.proof_other, computer.calledComputer())
     }
 
     /** What stands above the command that confirms the app to a computer. */
-    fun confirmWith(computer: ComputerName?): Sentence = say(R.string.proof_not_yet_text, computer.inside())
+    fun confirmWith(computer: ComputerName?): Sentence = say(R.string.proof_not_yet_text, computer.calledComputer())
 
     /** How a computer that isn't paired yet shows its code. The two names in it are what the person looks for on the computer's screen. */
     fun showCode(): Sentence = say(R.string.pair_app_text, words(R.string.pair_app_computers), words(R.string.pair_app_add))
 
     /** The same when the account has only one computer that isn't paired, so that everybody knows which one it is. */
     fun showCodeOf(computer: ComputerName): Heading =
-        Heading(say(R.string.pair_one_title, computer.inside()), say(R.string.pair_one_text, computer.inside(), words(R.string.pair_app_computers), words(R.string.pair_app_add)))
+        Heading(say(R.string.pair_one_title, computer.calledComputer()), say(R.string.pair_one_text, computer.calledComputer(), words(R.string.pair_app_computers), words(R.string.pair_app_add)))
 
     /** The same for a computer that has only a command line. The command is to be shown in letters of one width. */
     fun showCodeWithoutApp(command: String): Sentence = say(R.string.pair_no_app, Filling.Name(command))
 
     /** Beside the four words, while nobody has typed them yet. */
-    fun waitingFor(computer: String?): Sentence = say(R.string.pairing_waiting, inside(computer))
+    fun waitingFor(computer: String?): Sentence =
+        nameOf(computer)?.let { say(R.string.pairing_waiting, it) } ?: say(R.string.pairing_waiting_unknown)
 
     /** So many digits are still missing in a code that the person types. */
     fun digitsMissing(count: Int): Sentence = count(R.plurals.code_missing, count.toLong())
@@ -323,6 +337,5 @@ object JoinWords {
         Means.ScreenLock -> say(R.string.approvals_title_screen_lock)
     }
 
-    private fun inside(name: String?) = name?.let { ComputerName(it, null) }.inside()
-    private fun first(name: String?) = name?.let { ComputerName(it, null) }.first()
+    private fun called(name: String) = ComputerName(name, null).calledComputer()
 }

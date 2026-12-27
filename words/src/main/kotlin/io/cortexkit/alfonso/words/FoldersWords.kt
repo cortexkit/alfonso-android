@@ -25,16 +25,16 @@ class FoldersWords(private val page: FoldersPage) {
             if (its.wasChanged) say(R.string.folders_changed) else null,
             if (its.isReading && !hasRows && its.trouble == null) say(R.string.project_reading_folders) else null,
             if (its.nothing && its.unreadable <= 0) say(R.string.folders_none) else null,
-            if (its.unreadable > 0) count(R.plurals.folders_unreadable, its.unreadable, computer.inside()) else null,
+            if (its.unreadable > 0) count(R.plurals.folders_unreadable, its.unreadable, computer.calledComputer()) else null,
         )
     }
 
     /** Null while the services of the computer are still starting, because it may well offer it in a moment. */
     private fun trouble(trouble: Trouble): Sentence? = when (trouble) {
-        Trouble.Away -> say(R.string.version_no_answer, computer.first())
-        Trouble.NotOffered -> if (page.isStarting) null else say(R.string.folders_too_old, computer.first())
+        Trouble.Away -> say(R.string.version_no_answer, computer.calledComputer())
+        Trouble.NotOffered -> if (page.isStarting) null else say(R.string.folders_too_old, computer.calledComputer())
         Trouble.NoAnswer, Trouble.Unreadable -> say(R.string.project_folders_not_read)
-        Trouble.Refused -> say(R.string.folders_not_shown, computer.first())
+        Trouble.Refused -> say(R.string.folders_not_shown, computer.calledComputer())
     }
 
     /** At the end of a row: "Approved", or the button "Approve…". */
@@ -46,8 +46,8 @@ class FoldersWords(private val page: FoldersPage) {
         State.CannotVerify -> say(R.string.folders_cant_verify)
         is State.NotNow -> when (state.notNow) {
             // Above the list it's said already.
-            NotNow.Away -> say(R.string.version_no_answer, computer.first())
-            NotNow.NotOffered -> if (page.isStarting) null else say(R.string.folders_on_computer, computer.inside())
+            NotNow.Away -> say(R.string.version_no_answer, computer.calledComputer())
+            NotNow.NotOffered -> if (page.isStarting) null else say(R.string.folders_on_computer, computer.calledComputer())
             NotNow.NotRead -> say(R.string.project_folders_not_read)
         }
     }
@@ -57,9 +57,9 @@ class FoldersWords(private val page: FoldersPage) {
         Why.Changed -> say(R.string.folders_changed)
         Why.Declined -> say(R.string.folders_declined)
         Why.NoCheck -> say(R.string.folders_no_check)
-        Why.Refused -> say(R.string.folders_refused, computer.first())
-        Why.NotSent -> say(R.string.folders_not_sent, computer.inside())
-        Why.NotConfirmed -> say(R.string.folders_not_confirmed, computer.first())
+        Why.Refused -> say(R.string.folders_refused, computer.calledComputer())
+        Why.NotSent -> say(R.string.folders_not_sent, computer.calledComputer())
+        Why.NotConfirmed -> say(R.string.folders_not_confirmed, computer.calledComputer())
     }
 
     /** How far an approval is whose folder has no row anymore. */
@@ -70,7 +70,7 @@ class FoldersWords(private val page: FoldersPage) {
     }
 
     /** "Project folder · On studio", at the top of the sheet. A yes is for a folder on this computer. */
-    fun title(sheet: Sheet): Sentence = kind(sheet.kind).then(say(R.string.approval_on, computer.inside()))
+    fun title(sheet: Sheet): Sentence = kind(sheet.kind).then(say(R.string.approval_on, computer.calledComputer()))
 
     fun kind(kind: Kind): Sentence = when (kind) {
         Kind.Workspace -> say(R.string.folders_workspace)
@@ -82,8 +82,8 @@ class FoldersWords(private val page: FoldersPage) {
         SheetState.Reading -> say(R.string.folders_checking_one)
         SheetState.Ready -> null
         SheetState.NotRead -> say(R.string.project_folders_not_read)
-        SheetState.Away -> say(R.string.version_no_answer, computer.first())
-        SheetState.NotOffered -> say(R.string.folders_on_computer, computer.inside())
+        SheetState.Away -> say(R.string.version_no_answer, computer.calledComputer())
+        SheetState.NotOffered -> say(R.string.folders_on_computer, computer.calledComputer())
         SheetState.Changed -> say(R.string.folders_changed)
         SheetState.CannotVerify -> say(R.string.folders_cant_verify)
     }

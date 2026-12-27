@@ -45,11 +45,11 @@ object NoteWords {
         is OpenedNotes.Cannot -> when (opened.why) {
             CannotOpen.Gone -> gone(computer)
             CannotOpen.NotOnThePhone -> say(R.string.notes_not_on_phone)
-            CannotOpen.NoAnswer -> say(R.string.notes_no_answer, computer.first())
+            CannotOpen.NoAnswer -> say(R.string.notes_no_answer, computer.calledComputer())
         }
     }
 
-    private fun gone(computer: ComputerName?) = say(R.string.notes_gone, computer.inside())
+    private fun gone(computer: ComputerName?) = say(R.string.notes_gone, computer.calledComputer())
 
     /**
      * One line in the bar: why no notes can be written, or what isn't as it should be. The most important one. Null when all is well.
@@ -102,7 +102,7 @@ object NoteWords {
     }
 
     /** Below the field for an answer, which goes nowhere by itself. */
-    fun goesAlong(fonso: String?): Sentence = say(R.string.note_goes_along, theFonso(fonso))
+    fun goesAlong(fonso: String?): Sentence = say(R.string.note_goes_along, calledFonso(fonso))
 
     /** Above the talk about a note: "Open · 1 answer". An answer that isn't sent says so itself and isn't counted. */
     fun status(row: Row): Sentence = mark(row).then(answers(row))
@@ -145,12 +145,12 @@ object NoteWords {
             return if (it.isMarked) say(R.string.notes_fix_marked)
             else say(R.string.not_done, words(R.string.notes_not_sent_alone), Filling.Words(problem(it.problem, computer)))
         }
-        return if (bar.isSent) say(R.string.notes_sent_to, theFonso(fonso)) else null
+        return if (bar.isSent) say(R.string.notes_sent_to, calledFonso(fonso)) else null
     }
 
     private fun way(way: Way, fonso: String?, computer: ComputerName?): Sentence = when (way) {
         Way.Sending -> say(R.string.post_sending)
-        is Way.Waits -> if (way.isMoving) say(R.string.moves_elsewhere, theFonsoFirst(fonso)) else say(R.string.notes_wait, computer.inside())
+        is Way.Waits -> if (way.isMoving) say(R.string.moves_elsewhere, calledFonso(fonso)) else say(R.string.notes_wait, computer.calledComputer())
         is Way.NotChecked -> say(R.string.notes_not_checked)
         is Way.Unsure -> say(R.string.notes_unsure)
     }
@@ -162,11 +162,11 @@ object NoteWords {
     }
 
     /** "Send to Juniper". */
-    fun send(fonso: String?): Sentence = say(R.string.notes_send_to, theFonso(fonso))
+    fun send(fonso: String?): Sentence = say(R.string.notes_send_to, calledFonso(fonso))
 
     /** Above the notes in the list that this phone still has, and above those that the Fonso has. */
     fun notSentYet(): Sentence = say(R.string.note_not_sent)
-    fun sentTo(fonso: String?): Sentence = say(R.string.notes_sent_to, theFonso(fonso))
+    fun sentTo(fonso: String?): Sentence = say(R.string.notes_sent_to, calledFonso(fonso))
 
     /** "1 note, 2 replies and 1 mark not sent". Null when there's nothing. */
     fun notSent(count: Count): Sentence? = counted(count)?.let { say(R.string.notes_not_sent, it) }
@@ -187,15 +187,15 @@ object NoteWords {
             TooLong.Quote -> say(R.string.note_quote_too_long)
             null -> say(R.string.notes_too_long)
         }
-        Problem.NoteGone -> say(R.string.note_gone, computer.first())
-        Problem.ReviewGone -> say(R.string.notes_begin_anew, computer.first())
+        Problem.NoteGone -> say(R.string.note_gone, computer.calledComputer())
+        Problem.ReviewGone -> say(R.string.notes_begin_anew, computer.calledComputer())
         Problem.MarkUnknown -> say(R.string.note_mark_unknown)
         Problem.AttachmentChanged -> say(R.string.note_attachment_changed)
         Problem.NotText -> say(R.string.notes_only_text)
-        Problem.WhichQuestion -> say(R.string.note_which_question, computer.first())
+        Problem.WhichQuestion -> say(R.string.note_which_question, computer.calledComputer())
         Problem.NotStored -> say(R.string.why_not_stored)
         Problem.NotWithTheAnswer -> say(R.string.notes_answer_without)
-        is Problem.Refused -> say(R.string.notes_refused, computer.first())
+        is Problem.Refused -> say(R.string.notes_refused, computer.calledComputer())
     }
 
     /** What sort of note it is. */
@@ -291,10 +291,10 @@ object NoteWords {
         CannotShow.Mismatch -> say(R.string.version_mismatch)
         CannotShow.NotText -> say(R.string.version_not_text)
         CannotShow.TooLarge -> say(R.string.version_too_large)
-        CannotShow.Gone -> say(R.string.version_gone, computer.first())
-        CannotShow.NotShared -> say(R.string.version_not_shared, computer.first())
-        CannotShow.Refused -> say(R.string.version_refused, computer.first())
-        CannotShow.NotReachable -> say(R.string.version_no_answer, computer.first())
+        CannotShow.Gone -> say(R.string.version_gone, computer.calledComputer())
+        CannotShow.NotShared -> say(R.string.version_not_shared, computer.calledComputer())
+        CannotShow.Refused -> say(R.string.version_refused, computer.calledComputer())
+        CannotShow.NotReachable -> say(R.string.version_no_answer, computer.calledComputer())
         CannotShow.Interrupted -> say(R.string.version_interrupted)
     }
 

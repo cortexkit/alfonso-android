@@ -39,13 +39,13 @@ object PhoneWords {
     }
 
     /** "On studio", below the title of a page about something on this computer. */
-    fun on(computer: ComputerName?): Sentence = say(R.string.approval_on, computer.inside())
+    fun on(computer: ComputerName?): Sentence = say(R.string.approval_on, computer.calledComputer())
 
     /** The card with the command and the camera, for a computer that would trust this phone after another look at it. */
-    fun confirm(computer: ComputerName?): Heading = Heading(say(R.string.proof_not_yet_title, computer.first()), JoinWords.confirmWith(computer))
+    fun confirm(computer: ComputerName?): Heading = Heading(say(R.string.proof_not_yet_title, computer.calledComputer()), JoinWords.confirmWith(computer))
 
     /** What it means when the bell isn't to say that this computer has stopped answering. */
-    fun withoutAlerts(computer: ComputerName?): Sentence = say(R.string.computer_alerts_text, computer.inside())
+    fun withoutAlerts(computer: ComputerName?): Sentence = say(R.string.computer_alerts_text, computer.calledComputer())
 
     /** "Alfonso 1.0 (12)" */
     fun version(version: String): Sentence? = nameOf(version)?.let { say(R.string.set_version, it) }

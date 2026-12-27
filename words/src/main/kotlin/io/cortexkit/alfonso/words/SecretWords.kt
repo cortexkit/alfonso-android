@@ -70,7 +70,7 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
 
     /** The first lines of the page: what secrets are, or why none can be shown. */
     fun kept(page: Page): Sentence = when (val kept = page.kept) {
-        is Kept.At -> if (kept.everywhere) say(R.string.secrets_about) else say(R.string.secrets_about_one, inside(kept.computer))
+        is Kept.At -> if (kept.everywhere) say(R.string.secrets_about) else say(R.string.secrets_about_one, called(kept.computer))
         is Kept.NoAgreement -> say(R.string.secrets_disagree)
         Kept.NotFound -> say(if (page.asking.isEmpty()) R.string.secrets_not_found else R.string.secrets_finding)
         Kept.Nowhere -> say(R.string.secrets_nowhere)
@@ -78,11 +78,11 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
 
     /** What one computer says about it, when they contradict each other. */
     fun says(line: SaysLine): Sentence {
-        val who = first(line.computer)
+        val who = called(line.computer)
         return when (val says = line.says) {
             Says.Itself -> say(R.string.secrets_says_itself, who)
             Says.Everywhere -> say(R.string.secrets_says_all, who)
-            is Says.Other -> say(R.string.secrets_says_other, who, inside(says.at))
+            is Says.Other -> say(R.string.secrets_says_other, who, called(says.at))
             Says.Unpaired -> say(R.string.secrets_says_unpaired, who)
             Says.Somebody -> say(R.string.secrets_says_somebody, who)
             Says.CantTell -> say(R.string.secrets_says_cant_tell, who)
@@ -91,19 +91,19 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
     }
 
     /** "Still asking studio…". Null when nobody is asked. */
-    fun asking(page: Page): Sentence? = listed(page.asking.map(::inside))?.let { say(R.string.secrets_asking, it) }
+    fun asking(page: Page): Sentence? = listed(page.asking.map(::called))?.let { say(R.string.secrets_asking, it) }
 
     /** "studio couldn't be asked just now." Null when all have answered. */
     fun silent(page: Page): Sentence? =
-        listed(page.silent.mapIndexed { place, at -> if (place == 0) first(at) else inside(at) })?.let { say(R.string.secrets_silent, it) }
+        listed(page.silent.mapIndexed { place, at -> if (place == 0) called(at) else called(at) })?.let { say(R.string.secrets_silent, it) }
 
     /** Why nothing can be changed from this phone. Null when something can. */
     fun noChanges(page: Page): Sentence? = page.noChanges?.let { noChanges(it, (page.kept as? Kept.At)?.computer) }
 
     private fun noChanges(why: NoChanges, at: At?): Sentence = when (why) {
-        NoChanges.OtherKeys -> say(R.string.secrets_other_keys, named(at).inside())
-        NoChanges.NotAccepted -> say(R.string.secrets_not_accepted, named(at).first())
-        NoChanges.KeyNotProven -> say(R.string.secrets_key_not_proven, named(at).first())
+        NoChanges.OtherKeys -> say(R.string.secrets_other_keys, named(at).calledComputer())
+        NoChanges.NotAccepted -> say(R.string.secrets_not_accepted, named(at).calledComputer())
+        NoChanges.KeyNotProven -> say(R.string.secrets_key_not_proven, named(at).calledComputer())
     }
 
     /** Why a "Delete" would come to nothing on this phone, in the words of the signed cards. */
@@ -118,26 +118,26 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
     fun list(page: Page): Heading? {
         val at = (page.kept as? Kept.At)?.computer ?: return null
         val shown = page.list
-        if (page.isReading) return if (shown == null) Heading(say(R.string.secrets_reading, inside(at))) else null
+        if (page.isReading) return if (shown == null) Heading(say(R.string.secrets_reading, called(at))) else null
         val why = when (val trouble = page.trouble) {
-            null -> return if (shown == null) Heading(say(R.string.secrets_reading, inside(at))) else null
-            ListTrouble.NoAnswer -> say(R.string.secrets_no_answer, inside(at))
+            null -> return if (shown == null) Heading(say(R.string.secrets_reading, called(at))) else null
+            ListTrouble.NoAnswer -> say(R.string.secrets_no_answer, called(at))
             is ListTrouble.Refused -> why(trouble.why, at)
-            ListTrouble.Unreadable -> say(R.string.secrets_unreadable_list, inside(at))
+            ListTrouble.Unreadable -> say(R.string.secrets_unreadable_list, called(at))
         }
         return if (shown == null) Heading(why) else Heading(say(R.string.secrets_old), why)
     }
 
     /** That permissions are missing because the computer isn't up to date yet. Null when it is. */
     fun catchingUp(page: Page): Sentence? =
-        if (page.list?.isCatchingUp == true) say(R.string.secrets_catching_up, named((page.kept as? Kept.At)?.computer).first()) else null
+        if (page.list?.isCatchingUp == true) say(R.string.secrets_catching_up, named((page.kept as? Kept.At)?.computer).calledComputer()) else null
 
     /** What stands in place of the cards. Null when there are some. @param search the words that the list was searched for. */
     fun empty(page: Page, shown: Shown, search: String): Sentence? {
         if (shown.cards.isNotEmpty() || shown.sshKeys.isNotEmpty() || shown.elsewhere.isNotEmpty()) return null
         if (shown.isEmpty) {
             val kept = page.kept as? Kept.At
-            return if (kept == null || kept.everywhere) say(R.string.secrets_none) else say(R.string.secrets_none_on, inside(kept.computer))
+            return if (kept == null || kept.everywhere) say(R.string.secrets_none) else say(R.string.secrets_none_on, called(kept.computer))
         }
         return quoted(search)?.let { say(R.string.secrets_no_match, it) }
     }
@@ -147,7 +147,7 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
 
     /** The line at the top for one that is still being saved. The reason stands below, if there's one. */
     fun saving(saving: StillSaving): Heading =
-        Heading(say(R.string.secret_still_saving, plainOrMarked(saving.name), inside(saving.computer)), saving.why?.let { why(it, saving.computer, waits = true) })
+        Heading(say(R.string.secret_still_saving, plainOrMarked(saving.name), called(saving.computer)), saving.why?.let { why(it, saving.computer, waits = true) })
 
     // ---- One secret ----
 
@@ -187,9 +187,12 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
     } ?: say(R.string.key_place_unknown)
 
     /** "Only on studio". Null for one that all computers share. */
-    fun onlyOn(card: Card): Sentence? = card.onlyOn?.let { say(R.string.perm_only_on, inside(it)) }
+    fun onlyOn(card: Card): Sentence? = card.onlyOn?.let { say(R.string.perm_only_on, called(it)) }
 
-    fun reportedOn(computer: io.cortexkit.alfonso.bridge.MemberComputer): Sentence = say(R.string.approval_on, memberName(computer))
+    fun reportedOn(computer: io.cortexkit.alfonso.bridge.MemberComputer): Sentence =
+        nameOf(computer.name)?.let { say(R.string.approval_on, it) }
+            ?: reportedComputerMark(computer)?.let { say(R.string.secret_reported_on_unknown_with_id, it) }
+            ?: say(R.string.secret_reported_on_unknown)
 
     /**
      * What has to be said about a card besides: that its computer doesn't answer or isn't up to date, that it can't be used, or isn't on all
@@ -197,17 +200,17 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
      */
     fun notes(card: Card, shown: Shown): List<Sentence> = buildList {
         val at = computer(card.key.vault)
-        if (card.isSilent) add(say(R.string.bell_computer_silent, at.first()))
+        if (card.isSilent) add(say(R.string.bell_computer_silent, at.calledComputer()))
         // For the computer of the page it's said once, above all cards.
-        if (card.isCatchingUp && !shown.isCatchingUp) add(say(R.string.secrets_catching_up, at.first()))
+        if (card.isCatchingUp && !shown.isCatchingUp) add(say(R.string.secrets_catching_up, at.calledComputer()))
         when (card.broken) {
             null -> {}
-            Broken.CantRead -> add(say(R.string.secret_cant_read, at.first()))
+            Broken.CantRead -> add(say(R.string.secret_cant_read, at.calledComputer()))
             Broken.AddressRefused -> add(say(R.string.secret_address_refused))
             Broken.OtherComputer -> add(say(R.string.secret_restored_elsewhere))
-            is Broken.Because -> add(say(R.string.secret_cant_use, at.first()))
+            is Broken.Because -> add(say(R.string.secret_cant_use, at.calledComputer()))
         }
-        listed(card.waiting.map(::inside))?.let { add(say(R.string.secret_not_on_yet, it)) }
+        listed(card.waiting.map(::called))?.let { add(say(R.string.secret_not_on_yet, it)) }
     }
 
     /**
@@ -228,24 +231,24 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
      * @param card the card on which they stand. Null when only other computers have the secret, so that it's compared with none.
      */
     fun other(on: OnOther, page: Page, card: CardKey? = null): Heading = Heading(
-        say(R.string.name_alone, on.computer?.let(::first) ?: words(R.string.secret_unpaired_first)),
-        if (on.mayDiffer) say(R.string.secret_may_differ, (card?.let { computer(it.vault) } ?: named((page.kept as? Kept.At)?.computer)).inside()) else null,
+        other(on),
+        if (on.mayDiffer) say(R.string.secret_may_differ, (card?.let { computer(it.vault) } ?: named((page.kept as? Kept.At)?.computer)).calledComputer()) else null,
     )
 
     /** The one computer on which a secret of other computers is: "On studio". */
-    fun only(on: OnOther): Sentence = on.computer?.let { say(R.string.approval_on, inside(it)) } ?: other(on)
+    fun only(on: OnOther): Sentence = on.computer?.let { say(R.string.approval_on, called(it)) } ?: other(on)
 
-    private fun other(on: OnOther) = say(R.string.name_alone, firstOf(on))
+    private fun other(on: OnOther) = on.computer?.let { say(R.string.name_alone, called(it)) } ?: say(R.string.secret_unpaired_title)
 
     /** Who may use it: "Juniper and its workers". */
     fun holder(holder: Holder): Sentence = when (holder) {
-        is Holder.Fonso -> called(holder.id).let { if (holder.workers) say(R.string.holder_with_workers, it) else say(R.string.name_alone, it) }
+        is Holder.Fonso -> holder.id?.let { id ->
+            say(if (holder.workers) R.string.holder_with_workers else R.string.name_alone, calledFonso(fonso(id)))
+        } ?: say(if (holder.workers) R.string.holder_with_workers_unknown else R.string.a_fonso_first)
         is Holder.Worker -> holder.of?.let(fonso)?.let(::nameOf)?.let { say(R.string.bell_worker, it) } ?: say(R.string.secret_a_worker)
         is Holder.Automation -> say(R.string.secret_flow_may, plainOrMarked(holder.id))
         Holder.Other -> say(R.string.secret_something)
     }
-
-    private fun called(id: FonsoId?): Filling = aFonsoFirst(id?.let(fonso))
 
     /** "Until revoked · Last used 2 hours ago", or "Version 2 · GET only" for a flow. */
     fun details(row: Row, now: Long): Timed {
@@ -258,16 +261,19 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
             Lasts.Other -> say(R.string.secret_lasts_other)
         }
         val ends = row.endsAt?.let { end ->
-            Spans.left(end, now)?.takeIf { !row.hasEnded }?.inside { say(R.string.secret_ends_in, it) } ?: say(R.string.secret_ended).always()
+            Spans.left(end, now, endsIn)?.takeIf { !row.hasEnded } ?: say(R.string.secret_ended).always()
         }
         val used = row.usedAt?.let { at ->
-            Spans.passed(at, now)?.inside { say(R.string.secret_last_used, it) } ?: Timed(say(R.string.secret_last_used_now), plus(at, MINUTE))
+            Spans.passed(at, now, lastUsed) ?: Timed(say(R.string.secret_last_used_now), plus(at, MINUTE))
         }
         val methods = row.methods.mapNotNull(::nameOf).reduceOrNull<Filling, Filling> { all, next -> words(R.string.list_comma, all, next) }
             ?.let { say(R.string.secret_methods, it) }
         val words = listOfNotNull(ends?.words, methods, used?.words).fold(lasts) { all, next -> all.then(next) }
         return Timed(words, earliest(ends?.changesAt, used?.changesAt))
     }
+
+    private val endsIn = SpanForms(R.plurals.secret_ends_in_minutes, R.plurals.secret_ends_in_hours, R.plurals.secret_ends_in_days)
+    private val lastUsed = SpanForms(R.plurals.secret_last_used_minutes, R.plurals.secret_last_used_hours, R.plurals.secret_last_used_days)
 
     /** What a permission for a program lets it do. Null for all others. */
     fun program(program: Program?): Sentence? = when (program) {
@@ -286,23 +292,20 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
      * @param on the group in which it stands. Null for a permission on the vault's own computer.
      */
     fun state(row: Row, on: OnOther?): Heading? {
-        val elsewhere = on?.let { it.computer?.let(::inside) ?: words(R.string.secret_unpaired) }
-        val here = computer(row.key.vault)
+        val name = if (on == null) computer(row.key.vault).calledComputer() else on.computer?.let(::called)
         return when (val state = row.state) {
-            RowState.Active -> elsewhere?.let { say(R.string.secret_allowed_on, it) }
-            RowState.NotYet -> elsewhere?.let { say(R.string.secret_not_yet_on, it) } ?: say(R.string.secret_not_yet)
-            RowState.NotConfirmed -> say(R.string.secret_not_confirmed, elsewhere ?: here.inside())
+            RowState.Active -> if (on == null) null else name?.let { say(R.string.secret_allowed_on, it) } ?: say(R.string.secret_allowed_on_unknown)
+            RowState.NotYet -> if (on == null) say(R.string.secret_not_yet) else name?.let { say(R.string.secret_not_yet_on, it) } ?: say(R.string.secret_not_yet_on_unknown)
+            RowState.NotConfirmed -> name?.let { say(R.string.secret_not_confirmed, it) } ?: say(R.string.secret_not_confirmed_unknown)
             RowState.Revoking -> say(R.string.perm_revoking)
-            RowState.Removing -> elsewhere?.let { say(R.string.secret_removing_on, it) } ?: say(R.string.secret_removing)
-            RowState.RemovalNotConfirmed -> say(R.string.secret_removal_not_confirmed, on?.let(::firstOf) ?: here.first())
+            RowState.Removing -> if (on == null) say(R.string.secret_removing) else name?.let { say(R.string.secret_removing_on, it) } ?: say(R.string.secret_removing_on_unknown)
+            RowState.RemovalNotConfirmed -> name?.let { say(R.string.secret_removal_not_confirmed, it) } ?: say(R.string.secret_removal_not_confirmed_unknown)
             RowState.Removed -> say(R.string.secret_removed)
             RowState.NotKnown -> say(R.string.perm_not_known)
-            is RowState.NotRevoked -> return Heading(say(R.string.perm_not_revoked), why(state.why, here, null, waits = true))
+            is RowState.NotRevoked -> return Heading(say(R.string.perm_not_revoked), why(state.why, computer(row.key.vault), null, waits = true))
             RowState.Other -> say(R.string.perm_state_other)
         }?.let { Heading(it) }
     }
-
-    private fun firstOf(on: OnOther): Filling = on.computer?.let(::first) ?: words(R.string.secret_unpaired_first)
 
     /** What stands on the button for deleting, or in its place. */
     fun delete(card: Card): Sentence = when (card.delete) {
@@ -331,14 +334,14 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
         KeepOffer.Share -> say(R.string.sign_in_share_again)
     }
 
-    private fun keepOnlyOn(at: At): Sentence = say(R.string.sign_in_keep_here, inside(at))
+    private fun keepOnlyOn(at: At): Sentence = say(R.string.sign_in_keep_here, called(at))
 
     /** What becomes of keeping a secret on one computer, or of sharing it again. */
     fun change(change: KeepChange, card: Card): Sentence = when (val howFar = change.howFar) {
         HowFar.Checking -> say(R.string.folders_checking)
         is HowFar.UnderWay -> say(if (howFar.waitsForPerson) R.string.approval_verifying else R.string.sign_in_saving)
         HowFar.Done -> say(R.string.sign_in_saved)
-        HowFar.NotHeardHere -> say(R.string.secret_kept_not_heard, inside(change.computer), computer(card.key.vault).first())
+        HowFar.NotHeardHere -> say(R.string.secret_kept_not_heard, called(change.computer), computer(card.key.vault).calledComputer())
         HowFar.NotKnown -> say(R.string.sign_in_unconfirmed)
     }
 
@@ -350,15 +353,15 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
         return when (val what = said.what) {
             Ended.Deleted -> say(R.string.secret_deleted, secret)
             Ended.NotDeletedChanged -> say(R.string.secret_not_deleted_changed, secret)
-            is Ended.NotDeleted -> say(R.string.secret_not_deleted, on.first(), secret, because(what.why))
+            is Ended.NotDeleted -> say(R.string.secret_not_deleted, on.calledComputer(), secret, because(what.why))
             Ended.NotDeletedNotVerified -> say(R.string.secret_not_verified)
             Ended.NotDeletedNotSigned -> say(R.string.secret_not_signed)
-            Ended.NotConfirmedStillThere -> say(R.string.secret_still_there, on.first(), secret)
+            Ended.NotConfirmedStillThere -> say(R.string.secret_still_there, on.calledComputer(), secret)
             Ended.NotKnown -> say(R.string.secret_not_known, secret)
             Ended.RevokedBefore -> say(R.string.secret_revoked_before, secret)
             Ended.NotSaved -> say(R.string.secret_not_saved, secret)
             Ended.DeletedSince -> say(R.string.secret_deleted_since, secret)
-            is Ended.SavingRefused -> say(R.string.secret_saving_refused, secret, on.inside(), because(what.why))
+            is Ended.SavingRefused -> say(R.string.secret_saving_refused, secret, on.calledComputer(), because(what.why))
             is Ended.KeptOnOne -> kept(what.end, said.name, on)
             is Ended.SharedAgain -> kept(what.end, said.name, on)
         }
@@ -367,7 +370,7 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
     /** How it has ended to keep a secret on one computer, or to share it with all of them again. */
     private fun kept(end: KeepEnd, name: String, on: PairedName): Sentence = when (end) {
         KeepEnd.Done -> say(R.string.sign_in_saved)
-        KeepEnd.NotConfirmedStillAsBefore -> say(R.string.sign_in_not_happened, on.first())
+        KeepEnd.NotConfirmedStillAsBefore -> say(R.string.sign_in_not_happened, on.calledComputer())
         KeepEnd.RowChanged -> say(R.string.sign_in_why_changed, plainOrMarked(name))
         is KeepEnd.NotTheSame -> notTheSame(end.notTheSame, name, on)
         KeepEnd.Gone -> say(R.string.sign_in_why_gone)
@@ -378,9 +381,9 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
     private fun notTheSame(what: NotTheSame, name: String, on: PairedName?): Sentence = when (what) {
         NotTheSame.Gone -> say(R.string.sign_in_why_gone)
         NotTheSame.Another -> say(R.string.sign_in_why_changed, plainOrMarked(name))
-        NotTheSame.OnlyThereAlready -> say(R.string.perm_only_on, on.inside())
+        NotTheSame.OnlyThereAlready -> say(R.string.perm_only_on, on.calledComputer())
         NotTheSame.ChooseVersionFirst -> say(R.string.secret_why_versions)
-        NotTheSame.CantBeRead -> say(R.string.secret_cant_read, on.first())
+        NotTheSame.CantBeRead -> say(R.string.secret_cant_read, on.calledComputer())
     }
 
 
@@ -390,15 +393,15 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
 
     /** What it leads to, one sentence for each thing. The yes is "Revoke". */
     fun afterwards(question: RevokeQuestion): List<Sentence> {
-        val on = question.computer?.let(::inside) ?: words(R.string.secret_unpaired)
+        val on = question.computer?.let(::called)
         val holder = when (val holder = question.holder) {
             is Holder.Fonso, is Holder.Worker, Holder.Other -> say(R.string.perm_ask_must_ask, Filling.Words(holder(holder)))
             is Holder.Automation -> null
         }
         return listOfNotNull(
             holder,
-            say(R.string.secret_revoke_on, on),
-            if (question.isHere) null else say(R.string.secret_revoke_on_other, on),
+            on?.let { say(R.string.secret_revoke_on, it) } ?: say(R.string.secret_revoke_on_unknown),
+            if (question.isHere) null else on?.let { say(R.string.secret_revoke_on_other, it) } ?: say(R.string.secret_revoke_on_other_unknown),
             if (question.versions > 1) count(R.plurals.secret_revoke_versions, question.versions) else null,
         )
     }
@@ -408,10 +411,24 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
         val name = plainOrMarked(question.name)
         val other = question.ofAnother
         return when {
-            other != null -> Heading(say(R.string.secret_delete_elsewhere_ask, name, memberName(other)), say(R.string.secret_delete_elsewhere_text, memberName(other)))
+            other != null -> deleteElsewhere(name, other)
             question.everywhere != null -> Heading(say(R.string.secret_delete_ask_all, name), say(R.string.secret_delete_text_all))
-            else -> Heading(say(R.string.secret_delete_ask, name), say(R.string.secret_delete_text, first(question.computer)))
+            else -> Heading(say(R.string.secret_delete_ask, name), say(R.string.secret_delete_text, called(question.computer)))
         }
+    }
+
+    private fun deleteElsewhere(password: Filling, computer: io.cortexkit.alfonso.bridge.MemberComputer): Heading {
+        val name = nameOf(computer.name)
+        val mark = reportedComputerMark(computer)
+        if (name != null || computer.paired != null) {
+            val called = name ?: calledComputerName(null, mark?.text)
+            return Heading(say(R.string.secret_delete_elsewhere_ask, password, called), say(R.string.secret_delete_elsewhere_text, called))
+        }
+        return if (mark == null) Heading(
+            say(R.string.secret_delete_elsewhere_ask_unknown, password), say(R.string.secret_delete_elsewhere_text_unknown),
+        ) else Heading(
+            say(R.string.secret_delete_elsewhere_ask_unknown_with_id, password, mark), say(R.string.secret_delete_elsewhere_text_unknown_with_id, mark),
+        )
     }
 
     fun question(question: KeepQuestion): Heading = Heading(say(R.string.secret_keep_ask, plainOrMarked(question.name)), say(R.string.secret_keep_text))
@@ -419,7 +436,7 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
     /** The button of that sheet, once a computer is picked: "Keep only on studio". */
     fun yes(choice: KeepChoice): Sentence = keepOnlyOn(choice.computer)
 
-    fun name(choice: KeepChoice): Sentence = say(R.string.name_alone, first(choice.computer))
+    fun name(choice: KeepChoice): Sentence = say(R.string.name_alone, called(choice.computer))
 
     /** Why a computer can't keep the secret, or can't yet. Null when nothing stands against it. */
     fun state(choice: KeepChoice, question: KeepQuestion): Sentence? {
@@ -427,12 +444,12 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
         return when (val state = choice.state) {
             ChoiceState.Free, ChoiceState.Ready -> null
             ChoiceState.NotConnected -> say(R.string.secret_keep_not_connected)
-            ChoiceState.NotKnownYet -> say(R.string.perm_note_not_yet, at.first())
+            ChoiceState.NotKnownYet -> say(R.string.perm_note_not_yet, at.calledComputer())
             is ChoiceState.NoChanges -> noChanges(state.noChanges, choice.computer)
             ChoiceState.Checking -> say(R.string.folders_checking)
             is ChoiceState.NotTheSame ->
                 // Nothing was sent yet, so nothing was refused either.
-                if (state.notTheSame == NotTheSame.Another) say(R.string.secret_keep_another, at.inside()) else notTheSame(state.notTheSame, question.name, at)
+                if (state.notTheSame == NotTheSame.Another) say(R.string.secret_keep_another, at.calledComputer()) else notTheSame(state.notTheSame, question.name, at)
             is ChoiceState.NoList -> why(state.why, at, null, waits = true)
         }
     }
@@ -483,17 +500,17 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
         if ((page?.kept as? Kept.At)?.everywhere == true) say(R.string.secret_sealed) else sealed(form.computer)
 
     /** The same for the key of a service, which only one computer gets. */
-    fun sealed(on: At): Sentence = say(R.string.secret_sealed_one, inside(on))
+    fun sealed(on: At): Sentence = say(R.string.secret_sealed_one, called(on))
 
     /** Below the fields for a login: that it counts for nothing else. */
     fun sites(form: FormPage): Sentence = say(if (form.sites.size > 1) R.string.secret_sites_many else R.string.secret_sites_one)
 
     /** Over the field for the password of `sudo`. */
-    fun sudo(form: FormPage): Sentence = say(R.string.secret_sudo_title, inside(form.computer))
+    fun sudo(form: FormPage): Sentence = say(R.string.secret_sudo_title, called(form.computer))
 
     /** Below a number as an address. Null when there's none. */
     fun certificate(form: FormPage): Sentence? =
-        if (form.needsCertificate) say(R.string.secret_certificate, inside(form.computer)) else null
+        if (form.needsCertificate) say(R.string.secret_certificate, called(form.computer)) else null
 
     /** Why nothing can be saved yet. */
     fun cantSave(form: FormPage): Sentence = cantSave(
@@ -537,7 +554,7 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
         AddressTrouble.PublicDomain -> say(R.string.secret_trouble_public)
         AddressTrouble.Port -> say(R.string.secret_trouble_port)
         AddressTrouble.NoPortHere -> say(R.string.secret_trouble_no_port)
-        AddressTrouble.NoPortsYet -> say(R.string.secret_trouble_no_ports_yet, first(form.computer))
+        AddressTrouble.NoPortsYet -> say(R.string.secret_trouble_no_ports_yet, called(form.computer))
         AddressTrouble.UseTheName -> say(R.string.secret_trouble_use_name)
         AddressTrouble.NumberForm -> say(R.string.secret_trouble_number)
         AddressTrouble.NumberRefused -> say(R.string.secret_trouble_number_refused)
@@ -593,9 +610,9 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
         is Saving.Editing -> saving.why?.let { why ->
             Heading(why(why, at, kind), if (why == Why.NotWritten || why == Why.DeletedSince) null else say(if (kind.isNoKey) R.string.secret_cleared_no_key else R.string.secret_cleared))
         }
-        Saving.Under -> Heading(say(R.string.secret_saving_on, inside(at)))
+        Saving.Under -> Heading(say(R.string.secret_saving_on, called(at)))
         is Saving.Waits -> Heading(
-            if (saving.why == Why.NoAnswer) say(R.string.secret_why_no_answer_again, first(at)) else why(saving.why, at, kind, waits = true),
+            if (saving.why == Why.NoAnswer) say(R.string.secret_why_no_answer_again, called(at)) else why(saving.why, at, kind, waits = true),
             if (saving.why is Why.SyncDisabled) null else say(if (kind.isNoKey) R.string.secret_try_again_text_no_key else R.string.secret_try_again_text),
         )
         Saving.StartingOver -> Heading(say(R.string.secret_starting_over))
@@ -608,9 +625,9 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
         val name = nameOf(page.about?.name)
         val title = if (name == null) say(R.string.flow_key_needed) else say(R.string.secret_service_title, name)
         val text = when {
-            page.isSaved -> say(R.string.secret_service_saved, inside(page.computer))
+            page.isSaved -> say(R.string.secret_service_saved, called(page.computer))
             page.about != null -> null
-            else -> page.trouble?.let { why(it, page.computer) } ?: say(R.string.secret_service_asking, inside(page.computer))
+            else -> page.trouble?.let { why(it, page.computer) } ?: say(R.string.secret_service_asking, called(page.computer))
         }
         return Heading(title, text)
     }
@@ -621,34 +638,34 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
 
     /** @param waits whether the same can go again, so that nothing has to be typed anew. */
     private fun why(why: Why, on: PairedName?, kind: SecretKind?, waits: Boolean): Sentence = when (why) {
-        Why.NoAnswer -> say(R.string.secret_why_no_answer, on.first())
-        Why.NotReached -> say(R.string.secret_why_not_reached, on.inside())
+        Why.NoAnswer -> say(R.string.secret_why_no_answer, on.calledComputer())
+        Why.NotReached -> say(R.string.secret_why_not_reached, on.calledComputer())
         Why.NotNow -> say(R.string.code_store)
         Why.NotReady -> say(R.string.code_setup)
         is Why.NoChanges -> when (why.noChanges) {
-            NoChanges.OtherKeys -> say(R.string.secrets_other_keys, on.inside())
-            NoChanges.NotAccepted -> say(R.string.secrets_not_accepted, on.first())
-            NoChanges.KeyNotProven -> say(R.string.secrets_key_not_proven, on.first())
+            NoChanges.OtherKeys -> say(R.string.secrets_other_keys, on.calledComputer())
+            NoChanges.NotAccepted -> say(R.string.secrets_not_accepted, on.calledComputer())
+            NoChanges.KeyNotProven -> say(R.string.secrets_key_not_proven, on.calledComputer())
         }
         Why.NotRegistered -> say(R.string.code_no_keys)
         Why.KeptElsewhere -> say(R.string.code_home_elsewhere)
         Why.NameTaken -> say(R.string.secret_why_name_taken)
         Why.Declined -> say(R.string.sign_in_why_declined)
         Why.NotAnswered -> say(R.string.sign_in_why_timed_out)
-        Why.SyncOff -> say(R.string.sign_in_why_sync, on.first())
+        Why.SyncOff -> say(R.string.sign_in_why_sync, on.calledComputer())
         is Why.SyncDisabled -> reported(why.message) ?: say(R.string.sign_in_why_other)
-        Why.ComputerTooOld -> say(R.string.programs_too_old, on.inside())
+        Why.ComputerTooOld -> say(R.string.programs_too_old, on.calledComputer())
         Why.NeverShared -> say(R.string.sign_in_why_other)
-        Why.PhoneNotListed -> say(R.string.sign_in_why_not_listed, on.first())
+        Why.PhoneNotListed -> say(R.string.sign_in_why_not_listed, on.calledComputer())
         is Why.Unusable -> why.valueTrouble?.let(::trouble) ?: say(R.string.secret_why_unusable)
         Why.NoSeveral -> say(if (kind == SecretKind.Login) R.string.secret_why_no_several_sites else R.string.secret_why_no_several)
-        Why.NoSignIn -> say(R.string.secret_why_no_tokens, on.first())
-        Why.NoSudo -> say(R.string.code_no_programs, on.first())
+        Why.NoSignIn -> say(R.string.secret_why_no_tokens, on.calledComputer())
+        Why.NoSudo -> say(R.string.code_no_programs, on.calledComputer())
         Why.Refused -> say(if (kind == SecretKind.Key) R.string.secret_why_refused_key else R.string.secret_why_refused)
         Why.TooLong -> say(R.string.secret_why_too_long)
-        Why.SealNotOpened -> say(R.string.secret_why_seal, on.first())
+        Why.SealNotOpened -> say(R.string.secret_why_seal, on.calledComputer())
         Why.DeletedSince -> say(R.string.secret_why_deleted_since)
-        Why.NoKeyToSeal -> say(if (kind.isNoKey) R.string.secret_why_no_key_to_lock else R.string.secret_why_no_key, on.first())
+        Why.NoKeyToSeal -> say(if (kind.isNoKey) R.string.secret_why_no_key_to_lock else R.string.secret_why_no_key, on.calledComputer())
         Why.NotWritten -> say(
             when {
                 waits -> R.string.secret_why_storage
@@ -658,8 +675,8 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
         )
         Why.DifferentVersions -> say(R.string.secret_why_versions)
         Why.AlreadyConnected -> say(R.string.secret_why_connected)
-        Why.KeyExists -> say(R.string.secret_why_key_exists, on.first())
-        Why.NoSuchService -> say(R.string.secret_why_no_service, on.first())
+        Why.KeyExists -> say(R.string.secret_why_key_exists, on.calledComputer())
+        Why.NoSuchService -> say(R.string.secret_why_no_service, on.calledComputer())
         is Why.Other -> say(R.string.code_other)
     }
 
@@ -667,10 +684,9 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
     private val SecretKind?.isNoKey get() = this == SecretKind.Login || this == SecretKind.Sudo
 
     private fun named(at: At?): PairedName? = at?.let { computer(it.key) ?: PairedName(it.name, null) }
-    private fun first(at: At): Filling = named(at).first()
-    private fun inside(at: At): Filling = named(at).inside()
-    private fun inside(waiting: WaitingOn): Filling = when (waiting) {
-        is WaitingOn.Computer -> inside(waiting.at)
+    private fun called(at: At): Filling = named(at).calledComputer()
+    private fun called(waiting: WaitingOn): Filling = when (waiting) {
+        is WaitingOn.Computer -> called(waiting.at)
         WaitingOn.NotPaired -> words(R.string.secret_unpaired)
     }
 }

@@ -36,15 +36,15 @@ object RecoveryWords {
     fun cardNow(card: CardPage): Heading? = when (card.now) {
         is CardNow.Is -> null
         CardNow.Reading -> Heading(say(R.string.approval_opening))
-        CardNow.NotRead -> Heading(say(R.string.cant_reach, card.name.inside()), say(R.string.approval_away, card.name.inside()))
-        CardNow.NoLongerOpen -> Heading(say(R.string.approval_gone), say(R.string.approval_gone_from, card.name.first()))
+        CardNow.NotRead -> Heading(say(R.string.cant_reach, card.name.calledComputer()), say(R.string.approval_away, card.name.calledComputer()))
+        CardNow.NoLongerOpen -> Heading(say(R.string.approval_gone), say(R.string.approval_gone_from, card.name.calledComputer()))
     }
 
     /** That this file holds the key and not the vault. Never leave it out of a screen that offers or celebrates a file. */
     fun notVault(): Sentence = say(R.string.recovery_not_vault)
 
     /** On the card before the person answers: what the computer asks for and where the person can keep the file. */
-    fun askedText(card: CardPage): Sentence = say(R.string.recovery_asked_text, card.name.first())
+    fun askedText(card: CardPage): Sentence = say(R.string.recovery_asked_text, card.name.calledComputer())
 
     /** Under "Make it with your fingerprint": the person will be asked more than once, for the passkey and to approve. */
     fun verifyNote(make: Make): Sentence? = when (make) {
@@ -56,7 +56,7 @@ object RecoveryWords {
     fun expiry(making: MakingNow, steady: Long): Timed? {
         if (making.page.stage != Stage.Asked) return null
         val at = making.page.endsAt ?: return null
-        return Spans.countdown(at, steady, seconds = true)?.inside { say(R.string.approval_expires_in, it) }
+        return Spans.countdown(at, steady, seconds = true)?.insideSpan { say(R.string.approval_expires_in, it) }
             ?: say(R.string.approval_expired).always()
     }
 
@@ -86,7 +86,7 @@ object RecoveryWords {
     private fun three(first: RecoveryMark, second: RecoveryMark, third: RecoveryMark, computer: ComputerName?) = listOf(
         RecoveryStep(say(R.string.sign_in_way_passkey), first),
         RecoveryStep(say(R.string.recovery_step_approval), second),
-        RecoveryStep(say(R.string.recovery_sealing, computer.inside()), third),
+        RecoveryStep(say(R.string.recovery_sealing, computer.calledComputer()), third),
     )
 
     /** A step's mark in words for somebody who listens. */
@@ -107,7 +107,7 @@ object RecoveryWords {
     /** "This passkey can’t lock a recovery file" with what the person can do instead. */
     fun cannotLock(card: CardPage): Heading = Heading(
         say(R.string.recovery_cant_lock),
-        say(R.string.recovery_cant_lock_text, card.name.inside()),
+        say(R.string.recovery_cant_lock_text, card.name.calledComputer()),
     )
 
     /** A partial copy at a provider that wouldn't let the app delete it. */
@@ -143,7 +143,7 @@ object RecoveryWords {
      */
     fun passkeyNote(card: CardPage): Sentence? {
         val page = (card.now as? CardNow.Is)?.making?.page ?: return null
-        if (page.mayExist) return say(R.string.recovery_may_exist, card.name.first())
+        if (page.mayExist) return say(R.string.recovery_may_exist, card.name.calledComputer())
         if (!page.passkeyIsLeft) return null
         val passkey = (card.now as? CardNow.Is)?.making?.passkey
         return if (passkey != null) {
@@ -157,7 +157,7 @@ object RecoveryWords {
     fun leaveQuestion(card: CardPage): Heading? {
         val page = (card.now as? CardNow.Is)?.making?.page ?: return null
         if (!page.asksToLeave) return null
-        return Heading(say(R.string.recovery_leave_title), say(R.string.recovery_leave_text, card.name.first()))
+        return Heading(say(R.string.recovery_leave_title), say(R.string.recovery_leave_text, card.name.calledComputer()))
     }
 
     /** "Make it with your fingerprint". */
@@ -187,7 +187,7 @@ object RecoveryWords {
     private fun noMake(why: NoMake, computer: ComputerName?, declines: Boolean): Sentence = when (why) {
         NoMake.CannotBeRead -> say(R.string.recovery_unreadable_card)
         is NoMake.Over -> when (why.clock) {
-            SignedClock.Computer -> say(R.string.recovery_time_over, computer.inside())
+            SignedClock.Computer -> say(R.string.recovery_time_over, computer.calledComputer())
             SignedClock.Phone -> say(R.string.recovery_phone_clock)
         }
         NoMake.MayBeDeclined -> say(R.string.recovery_may_be_declined)
@@ -199,12 +199,12 @@ object RecoveryWords {
         ApprovalNotHere.Preparing -> OutsideApprovalWords.notHere(why, computer, computer)
         ApprovalNotHere.NoScreenLock, ApprovalNotHere.NoFinger, ApprovalNotHere.NoSensor -> OutsideApprovalWords.notHere(why, computer, computer)
         ApprovalNotHere.NotAccepted ->
-            if (declines) OutsideApprovalWords.notHere(why, computer, computer) else say(R.string.recovery_not_accepted, computer.inside())
+            if (declines) OutsideApprovalWords.notHere(why, computer, computer) else say(R.string.recovery_not_accepted, computer.calledComputer())
         ApprovalNotHere.NotAcceptedAtTheVault -> OutsideApprovalWords.notHere(why, computer, computer)
         ApprovalNotHere.VaultTakesNoPhones -> OutsideApprovalWords.notHere(why, computer, computer)
         ApprovalNotHere.VaultRefusesThisPhone -> OutsideApprovalWords.notHere(why, computer, computer)
         // Without the command line that an approval card shows below its sentence.
-        is ApprovalNotHere.VaultWantsAWord -> say(R.string.recovery_confirm_first, computer.inside())
+        is ApprovalNotHere.VaultWantsAWord -> say(R.string.recovery_confirm_first, computer.calledComputer())
         ApprovalNotHere.VaultIsElsewhere -> OutsideApprovalWords.notHere(why, computer, computer)
         ApprovalNotHere.VaultIsAway -> OutsideApprovalWords.notHere(why, computer, computer)
     }
@@ -216,7 +216,7 @@ object RecoveryWords {
         RecoveryLine.NotApproved -> say(R.string.line_nothing_approved)
         is RecoveryLine.NoCheck -> OutsideApprovalWords.noCheck(line.why)
         RecoveryLine.NotStored -> say(R.string.recovery_not_stored)
-        is RecoveryLine.NoFileYet -> say(R.string.recovery_no_file_yet, computer.first())
+        is RecoveryLine.NoFileYet -> say(R.string.recovery_no_file_yet, computer.calledComputer())
         RecoveryLine.NotDeclined -> say(R.string.line_not_answered)
     }
 
@@ -225,16 +225,16 @@ object RecoveryWords {
 
     /** How a card has ended, or null for [End.Left], where the page closes and shows nothing. */
     fun end(end: End, card: CardPage): Sentence? = when (end) {
-        End.Expired -> say(R.string.recovery_expired, card.name.inside())
+        End.Expired -> say(R.string.recovery_expired, card.name.calledComputer())
         End.Withdrawn -> say(R.string.approval_withdrawn)
         End.AnsweredElsewhere -> say(R.string.device_elsewhere)
         End.Declined -> say(R.string.approval_you_declined)
         End.NoLongerOpen -> say(R.string.approval_gone)
         is End.Refused -> refusal(end.refusal, (card.now as? CardNow.Is)?.making?.remedy, card.name)
-        End.WrongFile -> say(R.string.recovery_cant_make_ask, card.name.inside())
-        End.NoAnswer -> say(R.string.recovery_no_answer, card.name.first())
+        End.WrongFile -> say(R.string.recovery_cant_make_ask, card.name.calledComputer())
+        End.NoAnswer -> say(R.string.recovery_no_answer, card.name.calledComputer())
         End.Left -> null
-        End.WasApproved -> say(R.string.recovery_was_approved, card.name.inside())
+        End.WasApproved -> say(R.string.recovery_was_approved, card.name.calledComputer())
     }
 
     /**
@@ -243,19 +243,19 @@ object RecoveryWords {
      */
     fun refusal(refusal: Refusal, remedy: ComputerName?, computer: ComputerName?): Sentence = when (val code = refusal.code) {
         Code.HomeElsewhere -> if (remedy != null) {
-            say(R.string.recovery_home_on, computer.first(), remedy.inside())
+            say(R.string.recovery_home_on, computer.calledComputer(), remedy.calledComputer())
         } else {
-            say(R.string.recovery_home_other, computer.first())
+            say(R.string.recovery_home_other, computer.calledComputer())
         }
-        Code.SetupIncomplete -> say(R.string.recovery_setup_incomplete, computer.first(), computer.inside())
-        Code.NoRecoveryKey -> say(R.string.recovery_no_key, computer.first(), computer.inside())
-        Code.ChangeUnfinished -> say(R.string.recovery_changing_key, computer.first(), computer.inside())
-        Code.KeyChanged -> say(R.string.recovery_key_changed, computer.first(), computer.inside())
+        Code.SetupIncomplete -> say(R.string.recovery_setup_incomplete, computer.calledComputer(), computer.calledComputer())
+        Code.NoRecoveryKey -> say(R.string.recovery_no_key, computer.calledComputer(), computer.calledComputer())
+        Code.ChangeUnfinished -> say(R.string.recovery_changing_key, computer.calledComputer(), computer.calledComputer())
+        Code.KeyChanged -> say(R.string.recovery_key_changed, computer.calledComputer(), computer.calledComputer())
         Code.CarrierRequired, Code.NotFound, Code.PhoneNotAttested, Code.InvalidParams, Code.PairingUnavailable,
         Code.PhoneNotRegistered, Code.ApprovalKeyUnproven, Code.ApprovalInvalid, Code.RequestUnknown, Code.InProgress,
         Code.TransportInvalid, Code.KeyUnreadable, Code.StoreError, Code.NoAnswerInTime, Code.ProviderUnavailable,
         Code.Warming, Code.Reloading, Code.TargetUnavailable, is Code.Other ->
-            say(R.string.recovery_cant_make_ask, computer.inside())
+            say(R.string.recovery_cant_make_ask, computer.calledComputer())
     }
 
     // ---- Opening a file from Settings ----
@@ -299,7 +299,7 @@ object RecoveryWords {
     fun wordsKeyLine(opening: OpeningPage, computer: ComputerName? = null): Sentence? = when (opening) {
         is OpeningPage.Start -> null
         is OpeningPage.Words -> if (nameOf(computer?.name) != null) {
-            say(R.string.recovery_for_vault_key, computer.inside(), nameOf(opening.shortKey) ?: Filling.Name("…"))
+            say(R.string.recovery_for_vault_key, computer.calledComputer(), nameOf(opening.shortKey) ?: Filling.Name("…"))
         } else {
             say(R.string.recovery_key_line, nameOf(opening.shortKey) ?: Filling.Name("…"))
         }
@@ -326,7 +326,7 @@ object RecoveryWords {
 
     /** Below [unfinishedTitle]: "Made with studio, 21:40". */
     fun unfinishedNote(file: UnfinishedFile, clock: Clock): Sentence =
-        say(R.string.recovery_unfinished_note, file.name.inside(), Filling.Time(clock.time(file.since)))
+        say(R.string.recovery_unfinished_note, file.name.calledComputer(), Filling.Time(clock.time(file.since)))
 }
 
 enum class RecoveryMark { Done, Now, Waits }

@@ -68,9 +68,9 @@ object DetailsWords {
      */
     fun note(facts: DetailsFacts, isEmpty: Boolean, now: Long): Timed? {
         val silent = facts.silent
-        if (silent != null && isEmpty) return say(R.string.details_silent, theFonsoFirst(facts.row?.name), silent.inside()).always()
+        if (silent != null && isEmpty) return say(R.string.details_silent, calledFonso(facts.row?.name), silent.calledComputer()).always()
         if (silent != null) {
-            val title = say(R.string.bell_computer_silent, silent.first())
+            val title = say(R.string.bell_computer_silent, silent.calledComputer())
             val age = facts.asOf?.let { at -> Ages.ago(at, now).inside { say(R.string.board_as_of, it) } } ?: return title.always()
             return Timed(title.then(age.words), age.changesAt)
         }
@@ -180,7 +180,7 @@ object DetailsWords {
     fun points(score: Score): Sentence = say(R.string.name_alone, Filling.Decimal(score.tenths / 10.0))
 
     /** Above the request on the card: "What Juniper asked for". */
-    fun askedFor(fonso: String?): Sentence = say(R.string.work_asked_for, theFonso(fonso))
+    fun askedFor(fonso: String?): Sentence = say(R.string.work_asked_for, calledFonso(fonso))
 
     /** What stands on the card in place of what was asked for. Null when that is there. */
     fun request(request: WholeRequest): Sentence? = when (request) {

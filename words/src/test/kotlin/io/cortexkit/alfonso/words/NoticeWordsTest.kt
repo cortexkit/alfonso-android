@@ -44,6 +44,17 @@ class NoticeWordsTest {
     }
 
     @Test
+    fun `a notice can arrive before the phone knows the Fonso who sent it`() {
+        val who = Who.Fonso(FonsoId("moss"), "\n")
+        assertEquals("Fonso", text(NoticeWords.who(who)))
+        assertEquals("From a Fonso about stuck work", text(NoticeWords.like(who, stuck)))
+        assertEquals("Some notices from a Fonso", text(NoticeWords.choice(who, nameless, MuteScope.Kind)))
+        assertEquals("Notices about stuck work from a Fonso", text(NoticeWords.choice(who, stuck, MuteScope.Kind)))
+        assertEquals("All notices from a Fonso", text(NoticeWords.choice(who, stuck, MuteScope.Sender)))
+        assertEquals("notices_about_unknown", Finished.keyOf(NoticeWords.choice(who, stuck, MuteScope.Kind)))
+    }
+
+    @Test
     fun `how long ago, and when that changes`() {
         fun age(ago: Long) = Ages.worded(now - ago, now)
         assertEquals(listOf("just now", "5 min ago", "1 hr ago", "23 hr ago", "1 day ago", "9 days ago"), listOf(30 * SECOND, 5 * MINUTE, HOUR, 23 * HOUR, DAY, 9 * DAY).map { text(age(it)) })

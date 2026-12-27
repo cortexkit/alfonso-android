@@ -53,14 +53,14 @@ class BudgetWords(private val computer: (ComputerKey) -> PairedName?, private va
             Why.NotAnswering -> Heading(
                 when {
                     cannot.computers > 1 -> time?.let { say(R.string.budgets_all_silent_since, it) } ?: say(R.string.budgets_all_silent)
-                    else -> time?.let { say(R.string.budgets_silent_since, on.first(), it) } ?: say(R.string.budgets_silent, on.first())
+                    else -> time?.let { say(R.string.budgets_silent_since, on.calledComputer(), it) } ?: say(R.string.budgets_silent, on.calledComputer())
                 },
                 changesAt = asOf?.changesAt,
             )
             Why.TrackerDown ->
-                Heading(time?.let { say(R.string.budgets_down_since, on.first(), it) } ?: say(R.string.budgets_down, on.first()), changesAt = asOf?.changesAt)
-            Why.Older -> Heading(say(R.string.budgets_older, on.first(), on.inside()), late(), asOf?.changesAt)
-            Why.NotOffered -> Heading(say(R.string.budgets_closed, on.inside()), late(), asOf?.changesAt)
+                Heading(time?.let { say(R.string.budgets_down_since, on.calledComputer(), it) } ?: say(R.string.budgets_down, on.calledComputer()), changesAt = asOf?.changesAt)
+            Why.Older -> Heading(say(R.string.budgets_older, on.calledComputer(), on.calledComputer()), late(), asOf?.changesAt)
+            Why.NotOffered -> Heading(say(R.string.budgets_closed, on.calledComputer()), late(), asOf?.changesAt)
         }
     }
 
@@ -88,10 +88,10 @@ class BudgetWords(private val computer: (ComputerKey) -> PairedName?, private va
         is What.About, is What.AboutMedia -> null
         is What.Uncounted -> say(R.string.name_alone, key(what.name))
         What.Overall -> say(R.string.budget_all_usage)
-        is What.Computer -> say(R.string.name_alone, first(what.computer))
+        is What.Computer -> reportedName(what.computer)?.let { say(R.string.name_alone, it) } ?: say(R.string.another_computer_title)
         What.EveryFonso -> say(R.string.budget_every_fonso)
-        is What.Fonso -> say(R.string.name_alone, nameOf(what.name) ?: words(R.string.another_fonso_first))
-        is What.Project -> say(R.string.name_alone, nameOf(what.name) ?: words(R.string.budget_another_project))
+        is What.Fonso -> nameOf(what.name)?.let { say(R.string.name_alone, it) } ?: say(R.string.another_fonso_title)
+        is What.Project -> say(R.string.name_alone, calledProject(what.name))
         is What.SignIn -> say(R.string.name_alone, nameOf(what.name?.name) ?: words(R.string.budget_another_sign_in))
         is What.More -> count(R.plurals.budget_folded, what.count)
         What.NoMediaRule -> say(R.string.budget_media_default)
@@ -102,7 +102,7 @@ class BudgetWords(private val computer: (ComputerKey) -> PairedName?, private va
                 WhenUnreachable.KeepsGoing -> R.string.budget_goes_on
                 WhenUnreachable.StopsPaidWork -> R.string.budget_stops
             },
-            named(shown.computer).inside(),
+            named(shown.computer).calledComputer(),
         )
         is What.Reached -> reached(what)
     }
@@ -132,17 +132,17 @@ class BudgetWords(private val computer: (ComputerKey) -> PairedName?, private va
             is What.WhenUnreachable -> when (what.does) {
                 WhenUnreachable.KeepsGoing -> listOf(say(R.string.budget_goes_on_text))
                 WhenUnreachable.StopsPaidWork ->
-                    listOfNotNull(say(R.string.budget_stops_text, on.inside()), if (what.mediaGoesOn) say(R.string.budget_stops_media) else null)
+                    listOfNotNull(say(R.string.budget_stops_text, on.calledComputer()), if (what.mediaGoesOn) say(R.string.budget_stops_media) else null)
             }.map(Sentence::always)
             is What.Reached -> listOf(at(what, now))
         }
     }
 
     private fun about(about: What.About, on: PairedName?): List<Sentence> = buildList {
-        if (about.noLimits) add(say(R.string.budgets_no_limits, on.inside()))
-        add(say(R.string.budgets_apply_on, on.inside()))
+        if (about.noLimits) add(say(R.string.budgets_no_limits, on.calledComputer()))
+        add(say(R.string.budgets_apply_on, on.calledComputer()))
         zone(about.timeZone, R.string.budgets_zone, R.string.budgets_zone_id)?.let(::add)
-        about.differ.forEach { add(say(R.string.budgets_differ, inside(it))) }
+        about.differ.forEach { add(reportedName(it)?.let { name -> say(R.string.budgets_differ, name) } ?: say(R.string.budgets_differ_unknown)) }
     }
 
     private fun zone(id: String, known: Int, unknown: Int): Sentence? =
@@ -189,9 +189,9 @@ class BudgetWords(private val computer: (ComputerKey) -> PairedName?, private va
         val who = when (val whose = reached.whose) {
             Who.Everyone -> return say(if (isDay) R.string.budget_all_reached_day else R.string.budget_all_reached_month, limit)
             Who.Some -> return say(if (isDay) R.string.budget_some_reached_day else R.string.budget_some_reached_month, limit)
-            is Who.Fonso -> aFonsoFirst(whose.name)
-            is Who.Project -> marked(whose.name) ?: words(R.string.budget_a_project)
-            is Who.Workspace -> marked(whose.name) ?: words(R.string.budget_a_workspace)
+            is Who.Fonso -> calledFonso(whose.name)
+            is Who.Project -> marked(whose.name) ?: calledProject(null)
+            is Who.Workspace -> marked(whose.name) ?: calledWorkspace(null)
             is Who.SignIn -> nameOf(whose.name?.name) ?: words(R.string.budget_a_sign_in)
         }
         return say(if (isDay) R.string.budget_reached_day else R.string.budget_reached_month, who, limit)
@@ -243,7 +243,7 @@ class BudgetWords(private val computer: (ComputerKey) -> PairedName?, private va
     }
 
     /** Below what happens at a limit: where one changes it. */
-    fun change(shown: Shown): Sentence = say(R.string.budget_change_on, named(shown.computer).inside())
+    fun change(shown: Shown): Sentence = say(R.string.budget_change_on, named(shown.computer).calledComputer())
 
     // ---- Generated media ----
 
@@ -255,7 +255,7 @@ class BudgetWords(private val computer: (ComputerKey) -> PairedName?, private va
                     false -> R.string.budget_media_alone
                     null -> R.string.budget_media_on
                 },
-                on.inside(),
+                on.calledComputer(),
             ),
         )
         if (about.isUnreadable) add(say(R.string.budget_media_unreadable))
@@ -266,9 +266,9 @@ class BudgetWords(private val computer: (ComputerKey) -> PairedName?, private va
     private fun subject(rule: MediaRule): Sentence {
         val who = when (val who = rule.who) {
             Who.Everyone -> say(R.string.budget_everyone)
-            is Who.Fonso -> say(R.string.name_alone, aFonsoFirst(who.name))
-            is Who.Project -> say(R.string.name_alone, nameOf(who.name) ?: words(R.string.budget_a_project))
-            is Who.Workspace -> say(R.string.name_alone, nameOf(who.name) ?: words(R.string.budget_a_workspace))
+            is Who.Fonso -> say(R.string.name_alone, calledFonso(who.name))
+            is Who.Project -> say(R.string.name_alone, calledProject(who.name))
+            is Who.Workspace -> say(R.string.name_alone, calledWorkspace(who.name))
             is Who.SignIn -> say(R.string.name_alone, nameOf(who.name?.name) ?: words(R.string.budget_a_sign_in))
             Who.Some -> say(R.string.budget_some)
         }
@@ -310,14 +310,14 @@ class BudgetWords(private val computer: (ComputerKey) -> PairedName?, private va
 
     /** What the check does, above the two choices. */
     fun about(check: CheckPage): Sentence =
-        check.computer?.let { say(R.string.budget_check_text, named(it).inside()) } ?: say(R.string.budget_check_text_somewhere)
+        check.computer?.let { say(R.string.budget_check_text, named(it).calledComputer()) } ?: say(R.string.budget_check_text_somewhere)
 
     /** What stands on the button for the Fonso. */
     fun fonso(check: CheckPage): Sentence =
-        check.fonso?.let { say(R.string.name_alone, aFonsoFirst(it.name)) } ?: say(R.string.budget_choose_fonso)
+        check.fonso?.let { say(R.string.name_alone, calledFonso(it.name)) } ?: say(R.string.budget_choose_fonso)
 
     fun project(check: CheckPage): Sentence =
-        check.project?.let { say(R.string.name_alone, nameOf(it.name) ?: words(R.string.budget_a_project)) } ?: say(R.string.budget_no_project)
+        check.project?.let { say(R.string.name_alone, calledProject(it.name)) } ?: say(R.string.budget_no_project)
 
     /** What stands in place of the answer. Null when it's there. */
     fun state(check: CheckPage): Sentence? {
@@ -329,10 +329,10 @@ class BudgetWords(private val computer: (ComputerKey) -> PairedName?, private va
             CheckState.Checking -> say(R.string.budget_checking)
             CheckState.Unreadable -> say(R.string.budget_check_unreadable)
             is CheckState.CannotRead -> when (state.why) {
-                Why.NotAnswering -> say(R.string.budget_check_silent, on.first())
-                Why.TrackerDown -> say(R.string.budget_check_down, on.first())
-                Why.Older -> say(R.string.budget_check_older, on.first(), on.inside())
-                Why.NotOffered -> say(R.string.budget_check_closed, on.inside())
+                Why.NotAnswering -> say(R.string.budget_check_silent, on.calledComputer())
+                Why.TrackerDown -> say(R.string.budget_check_down, on.calledComputer())
+                Why.Older -> say(R.string.budget_check_older, on.calledComputer(), on.calledComputer())
+                Why.NotOffered -> say(R.string.budget_check_closed, on.calledComputer())
             }
             is CheckState.Checked -> null
         }
@@ -357,6 +357,5 @@ class BudgetWords(private val computer: (ComputerKey) -> PairedName?, private va
     }
 
     private fun named(computer: ComputerName): PairedName = this.computer(computer.key) ?: PairedName(computer.name, null)
-    private fun first(which: WhichComputer): Filling = which.paired?.let(::named).named() ?: nameOf(which.reported) ?: words(R.string.another_computer_first)
-    private fun inside(which: WhichComputer): Filling = which.paired?.let(::named).named() ?: nameOf(which.reported) ?: words(R.string.another_computer)
+    private fun reportedName(which: WhichComputer): Filling.Name? = which.paired?.let { named(it).calledComputer() } ?: nameOf(which.reported)
 }

@@ -1,5 +1,7 @@
 package io.cortexkit.alfonso.words
 
+import io.cortexkit.alfonso.bridge.ComputerName
+import io.cortexkit.alfonso.bridge.approval.NotHere
 import io.cortexkit.alfonso.bridge.approvalwords.Moment
 import io.cortexkit.alfonso.bridge.approvalwords.Part
 import io.cortexkit.alfonso.bridge.approvalwords.Sentence as SharedSentence
@@ -27,6 +29,12 @@ class ApprovalPartsTest {
     @Test fun `Android isolates a right-to-left name not isolated by the table`() {
         val name = SharedSentence(listOf(Part.Words("By "), Part.Name("مريم", Whose.Thing), Part.Words(".")))
         assertEquals("By \u2068مريم\u2069.", Finished.write(name.applicationSentence()))
+    }
+
+    @Test fun `standalone refusal knows whether the vault was identified`() {
+        val why = NotHere.VaultIsAway
+        assertEquals("The computer can’t be reached.", Finished.text(OutsideApprovalWords.notHere(why, null, null)))
+        assertEquals("Unnamed computer can’t be reached.", Finished.text(OutsideApprovalWords.notHere(why, ComputerName("", null), null)))
     }
 
     @Test fun `the two clock parts keep their own next change`() {

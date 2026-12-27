@@ -28,5 +28,5 @@ object ThreadWords {
         Phase.Refused -> say(R.string.thread_refused)
     }
 
-    private fun name(name: String?): Filling = nameOf(name) ?: words(R.string.fonso)
+    private fun name(name: String?): Filling = calledFonso(name)
 }

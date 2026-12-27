@@ -36,7 +36,7 @@ class ProjectWords(private val page: ProjectPage) {
     fun title(): Line = own(page.page.name) ?: Line.Ours(say(R.string.scope_project))
 
     /** That the computer doesn't have it anymore. Then nothing else counts. */
-    fun gone(): Sentence? = if (page.page.isGone) say(R.string.project_gone, computer.first()) else null
+    fun gone(): Sentence? = if (page.page.isGone) say(R.string.project_gone, computer.calledComputer()) else null
 
     /** What has to be said about the folders. Null when they simply stand there. */
     fun folders(): Sentence? = when (val fact = page.page.folders) {
@@ -44,7 +44,7 @@ class ProjectWords(private val page: ProjectPage) {
         is FactOfFolders.Is -> when {
             fact.value.paths.isNotEmpty() -> null
             fact.value.neverHasAny -> say(R.string.project_no_folders)
-            else -> say(R.string.project_no_folders_here, computer.inside())
+            else -> say(R.string.project_no_folders_here, computer.calledComputer())
         }
         is FactOfFolders.CantRead -> say(if (fact.last?.paths.isNullOrEmpty()) R.string.project_folders_not_read else R.string.project_folders_old)
     }
@@ -145,7 +145,7 @@ class ProjectWords(private val page: ProjectPage) {
     private fun status(status: PackStatus): Sentence? = when (status) {
         PackStatus.Ready -> null
         PackStatus.Blocked -> say(R.string.project_pack_blocked)
-        PackStatus.NotHere -> say(R.string.project_pack_missing, computer.inside())
+        PackStatus.NotHere -> say(R.string.project_pack_missing, computer.calledComputer())
         PackStatus.NotKnown -> say(R.string.makeup_state_unknown)
     }
 
@@ -230,7 +230,7 @@ class ProjectWords(private val page: ProjectPage) {
         is Step.Ask -> null
         is Step.CantCheck -> say(R.string.project_cant_check)
         Step.NoReplacement -> say(R.string.project_no_replacement)
-        is Step.Sending -> say(R.string.pairing_waiting, computer.inside())
+        is Step.Sending -> say(R.string.pairing_waiting, computer.calledComputer())
         is Step.NotKnown -> say(if (step.isLooking) R.string.project_looking else R.string.project_reply_lost)
         is Step.Ended -> ending(step.ending)
     }
@@ -244,14 +244,14 @@ class ProjectWords(private val page: ProjectPage) {
     }
 
     private fun refused(why: Refusal): Sentence = when (why) {
-        Refusal.ProjectGone -> say(R.string.project_gone, computer.first())
-        Refusal.NotInstalled -> say(R.string.project_no_pack, computer.inside())
+        Refusal.ProjectGone -> say(R.string.project_gone, computer.calledComputer())
+        Refusal.NotInstalled -> say(R.string.project_no_pack, computer.calledComputer())
         Refusal.VersionBlocked -> say(R.string.project_pack_blocked)
         Refusal.NotForProjects -> say(R.string.project_not_for_projects)
-        Refusal.PublisherNotTrusted -> say(R.string.project_not_trusted, computer.first())
-        Refusal.CantVerify -> say(R.string.project_cant_verify, computer.first())
-        Refusal.VerifyingAnother -> say(R.string.project_verifying_another, computer.first())
-        Refusal.NotAllowed -> say(R.string.project_not_allowed, computer.inside())
+        Refusal.PublisherNotTrusted -> say(R.string.project_not_trusted, computer.calledComputer())
+        Refusal.CantVerify -> say(R.string.project_cant_verify, computer.calledComputer())
+        Refusal.VerifyingAnother -> say(R.string.project_verifying_another, computer.calledComputer())
+        Refusal.NotAllowed -> say(R.string.project_not_allowed, computer.calledComputer())
         Refusal.Other -> say(R.string.project_refused)
     }
 

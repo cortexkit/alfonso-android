@@ -190,14 +190,14 @@ object ContextWords {
                     NoSteps.CannotFilter -> R.string.context_cannot_filter
                     NoSteps.NotOffered -> R.string.context_not_kept
                 },
-                computer.first(),
+                computer.calledComputer(),
             ).always()
         }
     }
 
     /** At the foot of the steps. Null while the older ones come by themselves. Below [Older.NotLoaded] stands "Try again". */
     fun older(older: Older, computer: ComputerName?): Sentence? = when (older) {
-        Older.Unknown -> say(R.string.context_older_unknown, computer.first())
+        Older.Unknown -> say(R.string.context_older_unknown, computer.calledComputer())
         Older.Nothing -> say(R.string.context_oldest)
         Older.Exist -> null
         Older.Loading -> say(R.string.context_older_loading)

@@ -105,12 +105,12 @@ object AppWords {
 
     /** Something from before the start of which nobody can say whether it was done. */
     fun mayHaveRun(what: MayHaveRun, computers: (ComputerKey) -> ComputerName?): Heading =
-        Heading(TapWords.kind(what.kind), say(R.string.may_have_run, what.computer?.let(computers).inside()))
+        Heading(TapWords.kind(what.kind), say(R.string.may_have_run, what.computer?.let(computers).calledComputer()))
 
     /** The question before something is thrown away, and what it means. */
     fun leaving(leaving: LeavingFacts, computers: (ComputerKey) -> ComputerName?): Heading = when (val what = leaving.what) {
         Leaves.Phone -> Heading(say(R.string.leave_phone), say(R.string.leave_phone_text))
-        is Leaves.Computer -> Heading(say(R.string.leave_computer, computers(what.computer).inside()), say(R.string.leave_computer_text))
+        is Leaves.Computer -> Heading(say(R.string.leave_computer, computers(what.computer).calledComputer()), say(R.string.leave_computer_text))
     }
 
     /** The button that does it. */
@@ -124,7 +124,7 @@ object AppWords {
         LeavingStep.Asks -> null
         LeavingStep.UnderWay -> when (val what = leaving.what) {
             Leaves.Phone -> say(R.string.leave_phone_going)
-            is Leaves.Computer -> say(R.string.leave_computer_going, computers(what.computer).inside())
+            is Leaves.Computer -> say(R.string.leave_computer_going, computers(what.computer).calledComputer())
         }
         is LeavingStep.Refused -> say(R.string.refusal_other)
         LeavingStep.NotConfirmed -> say(R.string.leave_not_confirmed)
@@ -139,7 +139,7 @@ object AppWords {
     /** Above what exists nowhere but on this phone. */
     fun lostTitle(what: Leaves, computers: (ComputerKey) -> ComputerName?): Sentence = when (what) {
         Leaves.Phone -> say(R.string.leave_lost_phone)
-        is Leaves.Computer -> say(R.string.leave_lost_computer, computers(what.computer).inside())
+        is Leaves.Computer -> say(R.string.leave_lost_computer, computers(what.computer).calledComputer())
     }
 
     /**
@@ -148,18 +148,22 @@ object AppWords {
      */
     fun lost(lost: WouldBeLost, fonsos: (FonsoId) -> String?): List<Sentence> = buildList {
         for (post in lost.posts) if (!post.mayHaveArrived) add(line(null, post.words, 0))
-        for (message in lost.messages) if (!message.mayHaveArrived) add(line(aFonso(fonsos(message.fonso)), message.words, message.files))
-        for (draft in lost.drafts) add(line((draft.field as? Field.Fonso)?.let { aFonso(fonsos(it.fonso)) }, draft.words, draft.files))
-        for (notes in lost.notes) NoteWords.counted(notes.drafts)?.let { add(say(R.string.leave_notes_not_sent, aFonso(notes.fonso?.let(fonsos)), it)) }
+        for (message in lost.messages) if (!message.mayHaveArrived) add(line(nameOf(fonsos(message.fonso)), message.words, message.files, toFonso = true))
+        for (draft in lost.drafts) {
+            val to = draft.field as? Field.Fonso
+            add(line(to?.let { nameOf(fonsos(it.fonso)) }, draft.words, draft.files, toFonso = to != null))
+        }
+        for (notes in lost.notes) NoteWords.counted(notes.drafts)?.let { add(say(R.string.leave_notes_not_sent, calledFonso(notes.fonso?.let(fonsos)), it)) }
         repeat(lost.answers.size) { add(say(R.string.leave_half_answer)) }
         lostRecordings(lost.recordings)?.let(::add)
     }
 
-    /** "To Moss: The bridge is closed until". [to] is null for a room. The files are named only when there are no words. */
-    private fun line(to: Filling?, words: Beginning, files: Long): Sentence {
+    /** "To Moss: The bridge is closed until". The files are named only when there are no words. */
+    private fun line(to: Filling.Name?, words: Beginning, files: Long, toFonso: Boolean = false): Sentence {
         // It stands in one line, so it's cleaned like a name. Behind "To Moss:" nobody takes it for words of the app.
         val behind = nameOf(words.text) ?: if (files > 0) Filling.Words(count(R.plurals.file_count, files)) else null
         return when {
+            to == null && toFonso -> if (behind == null) say(R.string.leave_to_fonso) else say(R.string.leave_to_fonso_with, behind)
             to == null -> if (behind == null) say(R.string.leave_to_room) else say(R.string.leave_to_room_with, behind)
             behind == null -> say(R.string.leave_to, to)
             else -> say(R.string.leave_to_with, to, behind)
@@ -170,10 +174,10 @@ object AppWords {
     fun onTheWay(lost: WouldBeLost, fonsos: (FonsoId) -> String?): Sentence? {
         val approvals = lost.approvals + lost.changes.count { it.kind == Kind.Approve }
         val things = buildList {
-            for (message in lost.messages) if (message.mayHaveArrived) add(say(R.string.way_message, aFonso(fonsos(message.fonso))))
+            for (message in lost.messages) if (message.mayHaveArrived) add(say(R.string.way_message, calledFonso(fonsos(message.fonso))))
             for (post in lost.posts) if (post.mayHaveArrived) add(say(R.string.way_post))
             for (change in lost.changes) if (change.kind != Kind.Approve) add(onTheWay(change.kind))
-            for (notes in lost.notes) NoteWords.counted(notes.onTheirWay)?.let { add(say(R.string.way_notes, it, aFonso(notes.fonso?.let(fonsos)))) }
+            for (notes in lost.notes) NoteWords.counted(notes.onTheirWay)?.let { add(say(R.string.way_notes, it, calledFonso(notes.fonso?.let(fonsos)))) }
         }
         val each = things.groupingBy { it }.eachCount().map { (thing, many) -> if (many == 1) thing else say(R.string.way_many, Filling.Words(thing), number(many.toLong())) }
         val all = (if (approvals > 0) listOf(count(R.plurals.way_approvals, approvals)) else emptyList()) + each

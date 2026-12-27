@@ -87,7 +87,7 @@ object ConnectionWords {
         State.SwitchedOff -> say(R.string.conn_state_off)
         State.NeedsSignIn -> {
             val comp = bridgeOf(computer)
-            if (comp != null) say(R.string.conn_needs_signin_on, comp.inside()) else say(R.string.conn_needs_signin)
+            if (comp != null) say(R.string.conn_needs_signin_on, comp.calledComputer()) else say(R.string.conn_needs_signin)
         }
         State.NotWorking -> say(R.string.conn_state_not_working)
         State.BeingSetUp -> say(R.string.conn_state_setting_up)
@@ -266,7 +266,7 @@ object ConnectionWords {
         is Who.Fonso -> own(who.name) ?: Line.Ours(say(R.string.a_fonso_first))
         Who.AnyFonso -> Line.Ours(say(R.string.conn_any_fonso))
         Who.Module -> Line.Ours(say(R.string.conn_who_service))
-        is Who.OtherComputer -> own(who.name?.text) ?: Line.Ours(say(R.string.another_computer_first))
+        is Who.OtherComputer -> own(who.name?.text) ?: Line.Ours(say(R.string.another_computer_title))
         Who.Unknown -> Line.Ours(say(R.string.conn_unknown_source))
     }
 
@@ -599,7 +599,7 @@ object ConnectionWords {
         Who.AnyFonso -> say(R.string.conn_any_fonso)
         Who.Module -> say(R.string.conn_who_service)
         is Who.OtherComputer -> who.name?.text?.let { say(R.string.quoted, marked(it)) }
-            ?: say(R.string.another_computer_first)
+            ?: say(R.string.another_computer_title)
         Who.Unknown -> say(R.string.conn_unknown_source)
     }
 
@@ -728,6 +728,6 @@ object ConnectionWords {
 private fun bridgeOf(computer: ConnectionComputerName?): BridgeComputerName? =
     computer?.let { BridgeComputerName(it.name, it.mark) }
 
-private fun insideComputer(computer: ConnectionComputerName?): Filling = bridgeOf(computer).inside()
+private fun insideComputer(computer: ConnectionComputerName?): Filling = bridgeOf(computer).calledComputer()
 
-private fun firstComputer(computer: ConnectionComputerName?): Filling = bridgeOf(computer).first()
+private fun firstComputer(computer: ConnectionComputerName?): Filling = bridgeOf(computer).calledComputer()

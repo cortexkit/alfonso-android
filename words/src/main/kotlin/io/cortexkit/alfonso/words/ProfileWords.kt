@@ -93,7 +93,7 @@ class ProfileWords(private val computer: (ComputerKey) -> ComputerName?) {
                 // The row itself says that it's being saved.
                 Locked.Saving, null -> null
             },
-            notRead?.let { say(if (page.lines == null) R.string.profile_not_read else R.string.profile_maybe_old, it.inside) },
+            notRead?.let { say(if (page.lines == null) R.string.profile_not_read else R.string.profile_maybe_old, it) },
             if (page.lines == null && page.locked == null && notRead == null) say(R.string.makeup_reading) else null,
         )
     }
@@ -139,17 +139,11 @@ class ProfileWords(private val computer: (ComputerKey) -> ComputerName?) {
         return listOfNotNull(
             if (known.isReading && known.places.isEmpty()) say(R.string.makeup_reading) else null,
             if (isWhole && known.places.isEmpty()) say(R.string.profile_no_places) else null,
-            notRead?.let { say(R.string.profile_places_not_read, it.inside) },
-            away?.let { say(if (known.away.size == 1) R.string.profile_places_away_one else R.string.profile_places_away, it.first) },
+            notRead?.let { say(R.string.profile_places_not_read, it) },
+            away?.let { say(if (known.away.size == 1) R.string.profile_places_away_one else R.string.profile_places_away, it) },
         )
     }
 
-    private class Names(val inside: Filling, val first: Filling)
-
     /** Null when there are none. */
-    private fun names(computers: List<ComputerKey>): Names? {
-        val names = computers.map(computer)
-        val inside = listed(names.map { it.inside() }) ?: return null
-        return Names(inside, listed(names.mapIndexed { place, name -> if (place == 0) name.first() else name.inside() })!!)
-    }
+    private fun names(computers: List<ComputerKey>): Filling? = listed(computers.map { computer(it).calledComputer() })
 }

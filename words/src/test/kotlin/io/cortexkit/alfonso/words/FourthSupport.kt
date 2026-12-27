@@ -77,15 +77,18 @@ class FourthSupport {
     private fun takeForms(sentence: Sentence) {
         val quantity = sentence.count?.let { if (it.toInt() == 1) "one" else "other" }
         forms += Finished.keyOf(sentence) to quantity
-        sentence.with.forEach { filling ->
-            when (filling) {
-                is Filling.Words -> takeForms(filling.sentence)
-                is Filling.Language -> takeForms(filling.fallback)
-                is Filling.Pieces -> filling.pieces.forEach { piece ->
-                    if (piece is Filling.Words) takeForms(piece.sentence)
-                }
-                else -> Unit
-            }
+        sentence.with.forEach(::takeForms)
+    }
+
+    private fun takeForms(filling: Filling) {
+        when (filling) {
+            is Filling.Words -> takeForms(filling.sentence)
+            is Filling.Language -> takeForms(filling.fallback)
+            is Filling.Pieces -> filling.pieces.forEach(::takeForms)
+            is Filling.Listed -> filling.items.forEach(::takeForms)
+            is Filling.Span -> takeForms(filling.sentence)
+            is Filling.Relative -> takeForms(filling.fallback)
+            else -> Unit
         }
     }
 }

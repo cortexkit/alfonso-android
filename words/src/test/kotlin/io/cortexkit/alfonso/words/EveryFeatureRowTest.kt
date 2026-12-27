@@ -2,6 +2,8 @@ package io.cortexkit.alfonso.words
 
 import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.ComputerName
+import io.cortexkit.alfonso.bridge.MemberComputer
+import io.cortexkit.alfonso.bridge.VaultCode
 import io.cortexkit.alfonso.bridge.automations.Action
 import io.cortexkit.alfonso.bridge.automations.Card
 import io.cortexkit.alfonso.bridge.automations.Details
@@ -84,6 +86,8 @@ class EveryFeatureRowTest {
         private fun readable(filling: Filling): Filling = when (filling) {
             is Filling.Name, is Filling.Quoted, is Filling.Reported, is Filling.Plain, is Filling.Folder -> Filling.Name("‹…›")
             is Filling.Pieces -> Filling.Name("‹…›")
+            is Filling.Listed -> filling.copy(items = filling.items.map(::readable))
+            is Filling.Span, is Filling.Relative -> filling
             is Filling.Words -> Filling.Words(readable(filling.sentence))
             is Filling.Number, is Filling.Decimal, is Filling.Amount, is Filling.Time, is Filling.Language, is Filling.Exact, is Filling.LocalNumber -> filling
         }
@@ -207,9 +211,11 @@ class EveryFeatureRowTest {
             "flows_title", "flows_templates", "flows_search", "flows_search_templates", "flow_came_from", "flow_reaches", "flow_stops", "flow_computer",
             "flow_current_version", "flow_version_label", "flow_what_changed", "flow_what_it_does", "flow_recent_runs", "flow_installs", "flow_manifest",
             "flow_key_needed", "template_asks_for", "template_newest",
+            // Texts writes this separator before Android 13; WordsTest exercises that list formatter directly.
+            "flow_or",
             // The examples have no names of services and events that exist, no zones and few round spans. FeatureWordsTest has these.
-            "flow_on_feedback", "flow_on_proposal", "flow_on_review", "flow_daily", "flow_weekdays", "flow_weekly", "flow_in_zone", "flow_every_minute", "flow_every_minutes",
-            "flow_every_hour", "flow_every_hours", "flow_every_day", "flow_every_days", "flow_every_second",
+            "flow_on_feedback", "flow_on_proposal", "flow_on_review", "flow_daily", "flow_weekdays", "flow_weekly", "flow_in_zone", "flow_every_minutes",
+            "flow_every_hours", "flow_every_days",
         ),
     )
 
@@ -346,6 +352,8 @@ class EveryFeatureRowTest {
     // ---- Sign-ins and keys ----
 
     private class SignInsRead : Reads() {
+        fun withoutVault() = ours(OutsideApprovalWords.code(VaultCode.SyncNotReady, null))
+
         override fun signIns(page: SignInsPage) {
             val words = SignInWords(utc)
             GroupKind.entries.forEach { ours(words.group(it)) }
@@ -414,7 +422,7 @@ class EveryFeatureRowTest {
 
     @Test
     fun `sign-ins and keys`() = read(
-        "sign-ins", SignInsRead(), setOf("sign_ins_", "sign_in_"),
+        "sign-ins", SignInsRead().apply { withoutVault() }, setOf("sign_ins_", "sign_in_"),
         labels = setOf(
             "sign_ins_title", "sign_ins_secrets", "sign_ins_search", "sign_ins_connections", "sign_in_services", "sign_in_services_incomplete", "sign_in_as", "sign_in_plan", "sign_in_cost", "sign_in_access", "sign_in_label",
             "sign_in_kept_on", "sign_in_cost_withdrawn", "sign_in_choose_version", "sign_in_let_find", "sign_in_set_plan",
@@ -431,6 +439,15 @@ class EveryFeatureRowTest {
     // ---- Saved keys ----
 
     private class SecretsRead : Reads() {
+        private var coveredSpans = false
+
+        fun remoteComputers() {
+            val words = SecretWords({ null }, { null })
+            val computer = MemberComputer("fed-computer:01234567", null, null)
+            ours(words.reportedOn(computer))
+            ours(words.reportedOn(computer.copy(id = "")))
+        }
+
         override fun secrets(page: SecretsPage) {
             val words = SecretWords({ key -> page.computers.find { it.first == key }?.second }, { id -> page.fonsos.find { it.id == id }?.name })
             page.list?.let { list(it, page, words) }
@@ -441,8 +458,12 @@ class EveryFeatureRowTest {
                     words.afterwards(sheet.revokeQuestion).forEach(::ours)
                 }
                 is SecretSheet.Delete -> {
-                    ours(words.question(sheet.deleteQuestion))
-                    Means.entries.forEach { ours(words.yes(sheet.deleteQuestion, it)) }
+                    val question = sheet.deleteQuestion
+                    ours(words.question(question))
+                    val other = MemberComputer("fed-computer:01234567", null, null)
+                    ours(words.question(question.copy(ofAnother = other)))
+                    ours(words.question(question.copy(ofAnother = other.copy(id = ""))))
+                    Means.entries.forEach { ours(words.yes(question, it)) }
                 }
                 is SecretSheet.Add -> form(sheet.formPage, page.list, words)
                 is SecretSheet.Keep -> {
@@ -516,6 +537,13 @@ class EveryFeatureRowTest {
         private fun row(row: SecretRow, on: OnOther?, list: SecretList, words: SecretWords) {
             ours(words.holder(row.holder))
             ours { words.details(row, it) }
+            if (!coveredSpans) {
+                coveredSpans = true
+                val now = 1_798_000_000_000L
+                for (span in listOf(3 * MINUTE, 4 * HOUR, 5 * DAY)) {
+                    ours(words.details(row.copy(endsAt = now + span, usedAt = now - span, hasEnded = false), now).words)
+                }
+            }
             ours(words.program(row.program))
             ours(words.state(row, on))
         }
@@ -560,7 +588,7 @@ class EveryFeatureRowTest {
 
     @Test
     fun `saved keys`() = read(
-        "saved-keys", SecretsRead(), setOf("secrets_", "secret_"),
+        "saved-keys", SecretsRead().apply { remoteComputers() }, setOf("secrets_", "secret_"),
         labels = setOf(
             "secrets_search", "secret_kind_ssh", "secret_on_others", "secret_only_elsewhere", "secret_flow", "secret_add", "secret_save", "secret_kind",
             "secret_name", "secret_name_hint", "secret_used_heading", "secret_path_hint", "secret_add_host", "secret_remove", "secret_place_heading",
@@ -656,7 +684,9 @@ class EveryFeatureRowTest {
             for (why in busy.map(Refusal::Busy) + Refusal.StillArrives("wernicke")) {
                 ours(words.start(Start(from, ComputerName("home-pc", null), StartState.Refused(why))))
             }
-            words.costs(Target("m", null, Says.CannotTakeIt, Costs(false, null, listOf("wernicke", "magic-context")))).forEach(::ours)
+            val target = Target("m", null, Says.CannotTakeIt, Costs(false, null, listOf("wernicke", "magic-context")))
+            words.costs(target).forEach(::ours)
+            words.costs(target.copy(name = ComputerName("home-pc", null))).forEach(::ours)
         }
 
         override fun journey(page: JourneyPage) {

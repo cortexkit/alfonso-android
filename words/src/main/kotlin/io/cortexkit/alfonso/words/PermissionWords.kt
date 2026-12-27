@@ -93,7 +93,7 @@ object PermissionWords {
 
     fun wentBack(notice: WentBackNotice, clock: Clock, now: Long): Timed {
         val day = clock.date(notice.toMs, now, fullMonth = true)
-        return Timed(say(R.string.perm_went_back, paired(notice.computer).inside(), Filling.Time(day.text)), day.changesAt)
+        return Timed(say(R.string.perm_went_back, paired(notice.computer).calledComputer(), Filling.Time(day.text)), day.changesAt)
     }
 
     /** What stands in place of an empty list: that nothing is allowed, if every computer has said so, or that it's being read. */
@@ -116,7 +116,7 @@ object PermissionWords {
     fun counts(row: Row): Sentence? = if (row.counts) null else say(R.string.perm_doesnt_count)
 
     /** "One of Juniper's workers", when it isn't the Fonso itself. */
-    fun worker(row: Row, fonso: String?): Sentence? = if (row.throughWorker) say(R.string.bell_worker, aFonso(fonso)) else null
+    fun worker(row: Row, fonso: String?): Sentence? = if (row.throughWorker) say(R.string.bell_worker, calledFonso(fonso)) else null
 
     /** "Only GET and HEAD requests". Null when there's no such limit. */
     fun methods(row: Row): Sentence? = OutsideApprovalWords.methods(row.methods)
@@ -148,7 +148,7 @@ object PermissionWords {
     fun left(row: Row, fonso: String?): Sentence? {
         val now = row.fonsoIsOn ?: return null
         val here = row.places.firstOrNull()?.computer
-        return say(R.string.perm_left, inside(here), theFonsoFirst(fonso), inside(now))
+        return say(R.string.perm_left, inside(here), calledFonso(fonso), inside(now))
     }
 
     /**
@@ -318,7 +318,7 @@ object PermissionWords {
     fun where(row: Row): Sentence? {
         val on = if (isStoppedAlike(row)) row.places else row.places.filter(::isPlain)
         if (row.everywhere && on.size == row.places.size) return say(R.string.perm_all_computers)
-        val names = on.mapIndexed { at, place -> if (at == 0) first(place.computer) else inside(place.computer) }
+        val names: List<Filling> = on.map { inside(it.computer) }
         return names.reduceOrNull { some, next -> words(R.string.list_comma, some, next) }?.let { say(R.string.name_alone, it) }
     }
 
@@ -477,7 +477,7 @@ object PermissionWords {
                 Change.Revoke -> R.string.perm_ask_must_ask
                 Change.AllowAgain -> R.string.perm_ask_will_ask
             },
-            theFonsoFirst(question.holderName),
+            calledFonso(question.holderName),
         ),
         if (question.countsAgain.isEmpty()) null else say(R.string.perm_ask_counts_again),
         // It stays there whatever is chosen, so nobody may believe that it ends everywhere.
@@ -519,7 +519,7 @@ object PermissionWords {
     }
 
     private fun holder(sheet: Sheet): Sentence = when (sheet.holder) {
-        is HolderKey.Fonso, is HolderKey.FonsoAndWorkers -> say(R.string.name_alone, theFonso(sheet.holderName))
+        is HolderKey.Fonso, is HolderKey.FonsoAndWorkers -> say(R.string.name_alone, calledFonso(sheet.holderName))
         HolderKey.AnyFonso, is HolderKey.Project, HolderKey.Modules, is HolderKey.Installed, HolderKey.Programs, HolderKey.Flows,
         HolderKey.Yours, HolderKey.Others -> nameOf(sheet.holderName)?.let { say(R.string.name_alone, it) } ?: say(R.string.a_fonso)
     }
@@ -542,9 +542,9 @@ object PermissionWords {
             if (sheet.belongsTogether) say(R.string.perm_sheet_whole_again) else null,
             sheet.parts.singleOrNull()?.let { part ->
                 if (part.computers == null) say(R.string.perm_sheet_goes_away_all)
-                else OutsideApprovalWords.where(part.computers.orEmpty(), areAll = true)?.let { say(R.string.perm_sheet_goes_away, it) }
+                else OutsideApprovalWords.where(part.computers.orEmpty())?.let { say(R.string.perm_sheet_goes_away, it) }
             },
-            if (sheet.asksAgain) say(R.string.perm_ask_will_ask, theFonsoFirst(sheet.holderName)) else null,
+            if (sheet.asksAgain) say(R.string.perm_ask_will_ask, calledFonso(sheet.holderName)) else null,
             if (sheet.countsAgain.isEmpty()) null else say(R.string.perm_ask_counts_again),
         )
     }
@@ -578,8 +578,8 @@ object PermissionWords {
         listed(computers.mapIndexed { place, computer -> if (place == 0) first(computer) else inside(computer) })
 
     private fun paired(computer: ComputerName) = PairedName(computer.name, computer.mark)
-    private fun inside(computer: ComputerName?) = computer?.let(::paired).inside()
-    private fun first(computer: ComputerName?) = computer?.let(::paired).first()
+    private fun inside(computer: ComputerName?) = computer?.let(::paired).calledComputer()
+    private fun first(computer: ComputerName?) = computer?.let(::paired).calledComputer()
 
     /**
      * A computer as another one has named it.
@@ -589,12 +589,17 @@ object PermissionWords {
      *   leave it out: nothing is decided by them.
      */
     private fun inside(computer: WhichComputer, isAsked: Boolean = false) = called(computer, R.string.another_computer, isAsked)
-    private fun first(computer: WhichComputer, isAsked: Boolean = false) = called(computer, R.string.another_computer_first, isAsked)
+    private fun first(computer: WhichComputer, isAsked: Boolean = false) = called(computer, R.string.another_computer_title, isAsked)
 
     private fun called(computer: WhichComputer, another: Int, isAsked: Boolean): Filling {
-        computer.paired?.let(::paired).named()?.let { return it }
-        val name = nameOf(computer.name) ?: words(another)
+        computer.paired?.let { return paired(it).calledComputer() }
+        val name = nameOf(computer.name)
         val id = if (isAsked) nameOf(computer.shortId) else null
-        return if (id == null) name else words(R.string.computer_marked, name, id)
+        return when {
+            name != null && id != null -> Filling.Name(name.text, id.text)
+            name != null -> name
+            id != null -> words(R.string.computer_marked, words(another), id)
+            else -> words(another)
+        }
     }
 }

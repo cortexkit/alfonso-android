@@ -55,17 +55,17 @@ class PostWords(
         ) return dropped(to)
         return when (what) {
             is WaitsFor.Computer -> if (isOffline) Heading(say(R.string.post_offline), say(R.string.post_offline_text))
-            else name(what.computer).inside().let { Heading(say(R.string.cant_reach, it), say(R.string.post_cant_reach_text, it)) }
+            else name(what.computer).calledComputer().let { Heading(say(R.string.cant_reach, it), say(R.string.post_cant_reach_text, it)) }
             // A restore can take hours, and only the computer itself can say that it's restoring.
             is WaitsFor.Service, is WaitsFor.Restore -> {
                 val computer = (what as? WaitsFor.Service)?.computer ?: (what as WaitsFor.Restore).computer
-                name(computer).let { Heading(say(R.string.post_not_ready, it.first()), say(R.string.post_not_ready_text, it.inside())) }
+                name(computer).calledComputer().let { Heading(say(R.string.post_not_ready, it), say(R.string.post_not_ready_text, it)) }
             }
             is WaitsFor.Answer -> dropped(to)
-            WaitsFor.Place -> Heading(say(R.string.post_waiting_fonso), say(R.string.post_place_text, inside(to)))
-            WaitsFor.Move -> Heading(say(R.string.post_waiting_fonso), say(R.string.post_move_text, first(to)))
+            WaitsFor.Place -> Heading(say(R.string.post_waiting_fonso), say(R.string.post_place_text, recipientName(to)))
+            WaitsFor.Move -> Heading(say(R.string.post_waiting_fonso), say(R.string.post_move_text, recipientName(to)))
             is WaitsFor.Agreement -> Heading(
-                say(R.string.post_agree, first(to)), say(R.string.post_agree_text, inside(to), name(what.computer).inside()),
+                say(R.string.post_agree, recipientName(to)), say(R.string.post_agree_text, recipientName(to), name(what.computer).calledComputer()),
             )
             is WaitsFor.Refusal -> refusal(what, to, now)
             WaitsFor.Files -> Heading(say(R.string.post_files))
@@ -104,7 +104,7 @@ class PostWords(
         ForNow.VaultNotOpen -> say(R.string.post_waiting_vault)
         is ForNow.Restoring -> say(R.string.post_waiting_restore)
         is ForNow.ReplyPaused -> say(R.string.details_paused)
-        ForNow.Busy -> say(R.string.post_not_ready, computer.first())
+        ForNow.Busy -> say(R.string.post_not_ready, computer.calledComputer())
     }
 
     private fun now(by: ForNow, to: To): Sentence = when (by) {
@@ -113,32 +113,32 @@ class PostWords(
         ForNow.AccountBusy -> say(R.string.post_busy_account)
         is ForNow.ModelList -> when (by.modelList) {
             ModelList.Withdrawn -> say(R.string.post_models_withdrawn)
-            ModelList.Unchecked -> say(R.string.post_models_unchecked, computerOf(to).first())
+            ModelList.Unchecked -> say(R.string.post_models_unchecked, computerOf(to).calledComputer())
             ModelList.Replaced -> say(R.string.post_models_changed)
             ModelList.Other -> say(R.string.post_models_other)
         }
         ForNow.VaultNotOpen, is ForNow.Restoring, is ForNow.ReplyPaused -> checkNotNull(waitsForSomething(by, to, atComputer = false))
-        ForNow.Busy -> say(R.string.post_busy, computerOf(to).inside())
+        ForNow.Busy -> say(R.string.post_busy, computerOf(to).calledComputer())
     }
 
     /** The computer has the message, and it waits there. All of its words can be new ones. */
     private fun taken(awaits: Awaits, to: To): Heading = when (val held = awaits.withoutEnd) {
-        WithoutEnd.Asleep -> Heading(say(R.string.post_waiting_asleep, inside(to)))
+        WithoutEnd.Asleep -> Heading(say(R.string.post_waiting_asleep, recipientName(to)))
         is WithoutEnd.Refusal -> held.by.let { by ->
             Heading(waitingTitle(by, computerOf(to)), waitsForSomething(by, to, atComputer = true) ?: now(by, to))
         }
         null -> when {
             awaits.party == "runner" && awaits.reason == "runner_restart" -> Heading(say(R.string.post_restarting))
-            awaits.party == "runner" && awaits.reason == VAULT_IS_AWAY -> Heading(say(R.string.post_vault, computerOf(to).inside()))
+            awaits.party == "runner" && awaits.reason == VAULT_IS_AWAY -> Heading(say(R.string.post_vault, computerOf(to).calledComputer()))
             awaits.party == "rooms_hub" -> Heading(say(R.string.post_hub))
-            else -> Heading(say(R.string.post_taken_waits, computerOf(to).first(), inside(to)))
+            else -> Heading(say(R.string.post_taken_waits, computerOf(to).calledComputer(), recipientName(to)))
         }
     }
 
     private fun waitsForSomething(by: ForNow, to: To, atComputer: Boolean): Sentence? {
         val computer = computerOf(to)
         return when (by) {
-            ForNow.VaultNotOpen -> say(if (atComputer) R.string.post_vault_wait_computer else R.string.post_vault_wait_phone, computer.inside())
+            ForNow.VaultNotOpen -> say(if (atComputer) R.string.post_vault_wait_computer else R.string.post_vault_wait_phone, computer.calledComputer())
             is ForNow.Restoring -> say(
                 if (atComputer) R.string.post_restore_wait_computer else R.string.post_restore_wait_phone,
                 Filling.Words(notBack(by.reason, by.path, computer)),
@@ -155,17 +155,17 @@ class PostWords(
         val computer = computerOf(to)
         val title = say(R.string.stop_title)
         return when (why) {
-            Why.MayHaveArrived -> Heading(say(R.string.stop_maybe), say(R.string.stop_maybe_text, computer.inside()))
+            Why.MayHaveArrived -> Heading(say(R.string.stop_maybe), say(R.string.stop_maybe_text, computer.calledComputer()))
             is Why.Refused -> {
                 val reason = then(why.by, computer, fonsoOf(to))
                 val until = why.until?.let { clock.exactly(it, now) }
                 Heading(
-                    say(R.string.stop_not_reached, inside(to)),
+                    unreachableTitle(to),
                     if (until == null) reason else say(R.string.stop_until, Filling.Words(reason), until.filling),
                     until?.changesAt,
                 )
             }
-            Why.TakenBack -> Heading(say(R.string.stop_taken_back), say(R.string.stop_taken_back_text, inside(to)))
+            Why.TakenBack -> Heading(say(R.string.stop_taken_back), say(R.string.stop_taken_back_text, recipientName(to)))
             Why.TooLong -> Heading(title, say(R.string.stop_too_long))
             is Why.NoFolder -> Heading(title, folderOf(why.path)?.let { say(R.string.stop_no_folder_at, it) } ?: say(R.string.stop_no_folder))
             is Why.NotRestored -> Heading(title, notBack(why.reason, why.path, computer))
@@ -173,34 +173,34 @@ class PostWords(
             Why.WasMoving -> Heading(title, say(R.string.stop_was_moving))
             is Why.ModelGone -> Heading(title, modelGone(why, computer))
             is Why.RequestTooLong -> Heading(title, TapWords.tooLong(why.size))
-            Why.Moved -> Heading(title, say(R.string.stop_moved, first(to)))
+            Why.Moved -> Heading(title, say(R.string.stop_moved, recipientName(to)))
             Why.NotPaired -> Heading(say(R.string.stop_not_paired), say(R.string.stop_not_paired_text))
-            Why.ChatNotRunning -> Heading(title, say(R.string.stop_not_running, first(to)))
-            Why.Paused -> Heading(title, say(R.string.stop_paused, first(to)))
+            Why.ChatNotRunning -> Heading(title, say(R.string.stop_not_running, recipientName(to)))
+            Why.Paused -> Heading(title, say(R.string.stop_paused, recipientName(to)))
             Why.NoAccount -> Heading(title, say(R.string.stop_no_account))
             Why.SpendingPlacementChanged -> Heading(title, say(R.string.stop_spending_placement_changed))
             is Why.NoProgram -> Heading(
                 title,
                 say(
                     if (why.isBroken) R.string.stop_program_broken else R.string.stop_no_program,
-                    why.harness?.let(HomeWords::program) ?: words(R.string.program_its),
-                    computer.inside(),
+                    why.harness?.let(HomeWords::program) ?: calledProgram(null),
+                    computer.calledComputer(),
                 ),
             )
             is Why.ProgramSwitchedOff -> Heading(
                 title,
-                say(R.string.stop_program_switched_off, why.harness?.let(HomeWords::program) ?: words(R.string.program_its), computer.inside()),
+                say(R.string.stop_program_switched_off, why.harness?.let(HomeWords::program) ?: calledProgram(null), computer.calledComputer()),
             )
             is Why.NotDelivered -> Heading(
-                say(R.string.stop_not_reached, inside(to)),
+                unreachableTitle(to),
                 when (why.reason) {
-                    "runner_unavailable" -> say(R.string.stop_restarted, first(to))
-                    VAULT_IS_AWAY -> say(R.string.stop_vault, computer.inside())
-                    else -> say(R.string.stop_not_reached_text, inside(to))
+                    "runner_unavailable" -> say(R.string.stop_restarted, recipientName(to))
+                    VAULT_IS_AWAY -> say(R.string.stop_vault, computer.calledComputer())
+                    else -> say(R.string.stop_not_reached_text, recipientName(to))
                 },
             )
             is Why.HostRefused -> Heading(title, host(why.cause, to))
-            Why.Archived -> Heading(title, say(R.string.stop_archived, first(to)))
+            Why.Archived -> Heading(title, say(R.string.stop_archived, recipientName(to)))
             is Why.Released -> {
                 val end = why.deletedAt?.let { clock.exactly(it, now) }
                 Heading(title, if (end == null) say(R.string.stop_released) else say(R.string.stop_released_at, end.filling), end?.changesAt)
@@ -209,18 +209,18 @@ class PostWords(
                 title,
                 when (to) {
                     is To.Room -> say(R.string.stop_not_allowed_room)
-                    is To.Fonso, is To.Chat -> say(R.string.stop_not_allowed, computer.first())
+                    is To.Fonso, is To.Chat -> say(R.string.stop_not_allowed, computer.calledComputer())
                 },
             )
             Why.RunnerRefused -> Heading(title, say(R.string.stop_runner))
-            Why.Invalid -> Heading(title, say(R.string.stop_invalid, computer.first()))
+            Why.Invalid -> Heading(title, say(R.string.stop_invalid, computer.calledComputer()))
             Why.TooLarge -> Heading(say(R.string.stop_too_large), say(R.string.stop_too_large_text))
-            Why.IdConflict -> Heading(title, say(R.string.stop_conflict, computer.first()))
-            Why.Files -> Heading(say(R.string.stop_files), say(R.string.stop_files_text, computer.first()))
+            Why.IdConflict -> Heading(title, say(R.string.stop_conflict, computer.calledComputer()))
+            Why.Files -> Heading(say(R.string.stop_files), say(R.string.stop_files_text, computer.calledComputer()))
             is Why.File -> file(why.why, computer, to)
             Why.RoomEnded -> Heading(title, say(R.string.stop_room_closed))
             Why.NotInRoom -> Heading(title, say(R.string.stop_not_in_room))
-            Why.Unknown -> Heading(title, say(R.string.stop_unknown, computer.first()))
+            Why.Unknown -> Heading(title, say(R.string.stop_unknown, computer.calledComputer()))
         }
     }
 
@@ -231,42 +231,42 @@ class PostWords(
         ForNow.AccountBusy -> say(R.string.stop_busy_account)
         is ForNow.ModelList -> when (by.modelList) {
             ModelList.Withdrawn -> say(R.string.post_models_withdrawn)
-            ModelList.Unchecked -> say(R.string.stop_models_unchecked, computer.first())
+            ModelList.Unchecked -> say(R.string.stop_models_unchecked, computer.calledComputer())
             ModelList.Replaced -> say(R.string.stop_models_changed)
             ModelList.Other -> say(R.string.post_models_other)
         }
-        ForNow.VaultNotOpen -> say(R.string.stop_vault, computer.inside())
+        ForNow.VaultNotOpen -> say(R.string.stop_vault, computer.calledComputer())
         is ForNow.Restoring -> notBack(by.reason, by.path, computer)
         is ForNow.ReplyPaused -> paused(by.by, fonso)
-        ForNow.Busy -> say(R.string.stop_busy, computer.inside())
+        ForNow.Busy -> say(R.string.stop_busy, computer.calledComputer())
     }
 
     private fun notBack(reason: NotBack, path: String?, computer: ComputerName?): Sentence = when (reason) {
         NotBack.Underway -> say(R.string.chat_restore_underway)
-        NotBack.NeedsFolder -> folderOf(path)?.let { say(R.string.chat_restore_needs_folder_at, computer.inside(), it) }
-            ?: say(R.string.chat_restore_needs_folder, computer.inside())
+        NotBack.NeedsFolder -> folderOf(path)?.let { say(R.string.chat_restore_needs_folder_at, computer.calledComputer(), it) }
+            ?: say(R.string.chat_restore_needs_folder, computer.calledComputer())
         NotBack.StillUsed -> say(R.string.chat_restore_still_used)
         NotBack.Failing -> say(R.string.chat_restore_failing)
-        NotBack.NeedsOwner -> say(R.string.chat_restore_needs_owner, computer.inside())
+        NotBack.NeedsOwner -> say(R.string.chat_restore_needs_owner, computer.calledComputer())
     }
 
     private fun paused(by: PausedBy, fonso: String?): Sentence = when (by) {
-        PausedBy.SignIn -> say(R.string.post_reply_sign_in, theFonsoFirst(fonso))
-        PausedBy.AccountLimit -> say(R.string.post_reply_account_limit, theFonsoFirst(fonso))
-        PausedBy.SpendLimit -> say(R.string.post_reply_spend_limit, theFonso(fonso))
-        PausedBy.HeldTool -> say(R.string.post_reply_approval, theFonsoFirst(fonso))
-        PausedBy.Restart -> say(R.string.post_reply_restart, theFonsoFirst(fonso))
-        is PausedBy.Other -> say(R.string.post_reply_paused, theFonsoFirst(fonso))
+        PausedBy.SignIn -> say(R.string.post_reply_sign_in, calledFonso(fonso))
+        PausedBy.AccountLimit -> say(R.string.post_reply_account_limit, calledFonso(fonso))
+        PausedBy.SpendLimit -> say(R.string.post_reply_spend_limit, calledFonso(fonso))
+        PausedBy.HeldTool -> say(R.string.post_reply_approval, calledFonso(fonso))
+        PausedBy.Restart -> say(R.string.post_reply_restart, calledFonso(fonso))
+        is PausedBy.Other -> say(R.string.post_reply_paused, calledFonso(fonso))
     }
 
     private fun modelGone(why: Why.ModelGone, computer: ComputerName?): Sentence = when (why.end) {
-        ModelEnd.NotSignedIn -> knownProviderName(why.provider)?.let { say(R.string.stop_model_provider_no_sign_in, it, computer.inside()) }
-            ?: say(R.string.stop_model_no_sign_in, computer.inside())
+        ModelEnd.NotSignedIn -> knownProviderName(why.provider)?.let { say(R.string.stop_model_provider_no_sign_in, it, computer.calledComputer()) }
+            ?: say(R.string.stop_model_no_sign_in, computer.calledComputer())
         ModelEnd.Unknown -> {
             val provider = why.provider
             val model = why.model
             val name = if (provider != null && model != null) nameOf(modelName(provider, model)?.takeUnless { it == model || it == "$provider/$model" }) else null
-            name?.let { say(R.string.stop_named_model_gone, it, computer.inside()) } ?: say(R.string.stop_model_gone)
+            name?.let { say(R.string.stop_named_model_gone, it, computer.calledComputer()) } ?: say(R.string.stop_model_gone)
         }
     }
 
@@ -276,7 +276,7 @@ class PostWords(
         "host_configuration_invalid" -> say(R.string.stop_host_setup)
         "host_version_unsupported" -> say(R.string.stop_host_version)
         "host_policy_refused" -> say(R.string.stop_host_policy)
-        else -> say(R.string.stop_host_other, inside(to))
+        else -> say(R.string.stop_host_other, recipientName(to))
     }
 
     private fun file(trouble: FileTrouble, computer: ComputerName?, to: To): Heading {
@@ -284,15 +284,15 @@ class PostWords(
         return when (trouble) {
             is FileTrouble.TooLarge -> Heading(
                 say(R.string.stop_file_too_large),
-                trouble.limit?.let { say(R.string.stop_file_too_large_limit, computer.first(), sized(it)) } ?: say(R.string.stop_file_too_large_text),
+                trouble.limit?.let { say(R.string.stop_file_too_large_limit, computer.calledComputer(), sized(it)) } ?: say(R.string.stop_file_too_large_text),
             )
-            FileTrouble.NoSpace -> Heading(title, say(R.string.stop_file_no_space, computer.first()))
-            FileTrouble.NotTaken -> Heading(title, say(R.string.stop_file_not_taken, first(to)))
+            FileTrouble.NoSpace -> Heading(title, say(R.string.stop_file_no_space, computer.calledComputer()))
+            FileTrouble.NotTaken -> Heading(title, say(R.string.stop_file_not_taken, recipientName(to)))
             FileTrouble.Damaged -> Heading(title, say(R.string.stop_file_damaged))
-            FileTrouble.Lost -> Heading(title, say(R.string.stop_file_lost, computer.first()))
-            FileTrouble.NotPermitted -> Heading(title, say(R.string.stop_file_not_permitted, computer.first()))
+            FileTrouble.Lost -> Heading(title, say(R.string.stop_file_lost, computer.calledComputer()))
+            FileTrouble.NotPermitted -> Heading(title, say(R.string.stop_file_not_permitted, computer.calledComputer()))
             FileTrouble.FolderChanged -> Heading(title, say(R.string.stop_file_folder_changed))
-            FileTrouble.FolderUnsafe -> Heading(title, say(R.string.stop_file_folder_unsafe, computer.first()))
+            FileTrouble.FolderUnsafe -> Heading(title, say(R.string.stop_file_folder_unsafe, computer.calledComputer()))
             FileTrouble.NotOnThisDevice -> Heading(say(R.string.stop_file_gone), say(R.string.stop_file_gone_text))
             FileTrouble.TooMany -> Heading(say(R.string.stop_too_many_files), say(R.string.stop_too_many_files_text))
             is FileTrouble.TooLargeTogether -> Heading(
@@ -316,6 +316,11 @@ class PostWords(
         is To.Chat, is To.Room -> null
     }
 
-    private fun inside(to: To): Filling = if (to is To.Room) words(R.string.the_room) else theFonso(fonsoOf(to))
-    private fun first(to: To): Filling = if (to is To.Room) words(R.string.the_room_first) else theFonsoFirst(fonsoOf(to))
+    private fun unreachableTitle(to: To): Sentence = when (to) {
+        is To.Chat -> say(R.string.stop_not_reached_sender_unknown)
+        is To.Fonso -> say(R.string.stop_not_reached, calledFonso(fonsoOf(to)))
+        is To.Room -> say(R.string.stop_not_reached_room)
+    }
+
+    private fun recipientName(to: To): Filling.Name = if (to is To.Room) calledRoom(null) else calledFonso(fonsoOf(to))
 }

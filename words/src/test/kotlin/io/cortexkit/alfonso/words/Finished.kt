@@ -76,6 +76,9 @@ object Finished : Texts() {
         is Filling.Quoted, is Filling.Reported, is Filling.Plain, is Filling.Folder -> Filling.Quoted("…")
         is Filling.Words -> Filling.Words(withoutForeignWords(filling.sentence))
         is Filling.Pieces -> Filling.Pieces(filling.pieces.map(::withoutForeignWords))
+        is Filling.Listed -> filling.copy(items = filling.items.map(::withoutForeignWords))
+        is Filling.Span -> filling.copy(sentence = withoutForeignWords(filling.sentence))
+        is Filling.Relative -> filling.copy(fallback = withoutForeignWords(filling.fallback))
         is Filling.Name, is Filling.Number, is Filling.Decimal, is Filling.Amount, is Filling.Time, is Filling.Language, is Filling.Exact, is Filling.LocalNumber -> filling
     }
 
@@ -96,6 +99,9 @@ object Finished : Texts() {
             is Filling.Plain -> assertFalse("${filling.text} isn't plain", filling.text.any(Char::isWhitespace))
             is Filling.Words -> marksForeignWords(filling.sentence)
             is Filling.Pieces -> if (!isShared(sentence)) filling.pieces.forEach { marksForeignWords(sentence, place, it) }
+            is Filling.Listed -> filling.items.forEach { marksForeignWords(sentence, place, it) }
+            is Filling.Span -> marksForeignWords(filling.sentence)
+            is Filling.Relative -> marksForeignWords(filling.fallback)
             is Filling.Name, is Filling.Folder, is Filling.Number, is Filling.Decimal, is Filling.Amount, is Filling.Time, is Filling.Language, is Filling.Exact, is Filling.LocalNumber -> {}
         }
     }

@@ -26,7 +26,26 @@ sealed interface Filling {
      * and takes out what a name must not have.
      */
     @ConsistentCopyVisibility
-    data class Name internal constructor(val text: String) : Filling
+    data class Name private constructor(
+        val text: String,
+        internal val mark: String?,
+        internal val unnamed: Unnamed?,
+    ) : Filling {
+        internal constructor(text: String, mark: String? = null) : this(text, mark, null)
+        internal constructor(kind: Unnamed, mark: String? = null) : this("", mark, kind)
+
+        internal enum class Unnamed(val resource: Int) {
+            Computer(R.string.hire_unnamed_computer),
+            Fonso(R.string.unnamed_fonso),
+            Room(R.string.unnamed_room),
+            Program(R.string.unnamed_program),
+            Project(R.string.unnamed_project),
+            Workspace(R.string.unnamed_workspace),
+            Provider(R.string.unnamed_provider),
+            Persona(R.string.unnamed_persona),
+            Model(R.string.unnamed_model),
+        }
+    }
 
     /**
      * What a Fonso, a program or the person has written. **The sentence has to have quotation marks around it,** so that nobody
@@ -71,8 +90,23 @@ sealed interface Filling {
     /** Several of these, one directly behind the other, such as the name of a flow with a moment in it. The spaces are in the pieces. */
     data class Pieces(val pieces: List<Filling>) : Filling
 
+    /** A list whose conjunction belongs to the language of the sentence. */
+    data class Listed internal constructor(val items: List<Filling>, val alternatives: Boolean) : Filling
+
     /** A moment or a day, written by a [Clock] already. */
     data class Time(val text: String) : Filling
+
+    /** A duration in one or two units, independent of the words around it. */
+    data class Span internal constructor(val sentence: Sentence) : Filling
+
+    /** A relative time whose English may already be supplied by the system. */
+    data class Relative internal constructor(
+        val fallback: Sentence,
+        val count: Long,
+        val unit: RelativeUnit,
+        val upcoming: Boolean,
+        val style: RelativeStyle,
+    ) : Filling
 
     /** A language named by its tag, to be written in the language of the sentence. */
     data class Language(val tag: String?, val fallback: Sentence) : Filling
@@ -116,12 +150,6 @@ fun Sentence.then(next: Sentence?): Sentence =
  * of writing would turn everything behind it, too. So they are taken out.
  */
 internal fun nameOf(text: String?): Filling.Name? = visible(text)?.let(Filling::Name)
-
-/** A vault reported by another member may not have a name, but it still has to be distinguishable. */
-internal fun memberName(member: io.cortexkit.alfonso.bridge.MemberComputer?): Filling =
-    nameOf(member?.name) ?: member?.id?.removePrefix("fed-computer:")?.takeLast(8)?.let(::nameOf)?.let {
-        words(R.string.another_computer_with_id, it)
-    } ?: words(R.string.another_computer)
 
 internal fun folderOf(text: String?): Filling.Folder? = visible(text)?.let(Filling::Folder)
 
@@ -175,6 +203,25 @@ abstract class Texts {
     /** How an amount is written, with a mark between the thousands and exactly as many digits behind the point as it has. */
     protected abstract fun amount(amount: BigDecimal): String
 
+    protected open fun relative(time: Filling.Relative): String = write(time.fallback)
+
+    protected open fun list(items: List<String>, alternatives: Boolean): String {
+        fun join(resource: Int, vararg with: String) = PLACE.replace(string(resource)) { with[it.groupValues[1].toInt() - 1] }
+        if (alternatives) {
+            val before = items.dropLast(1).reduce { all, next -> join(R.string.list_comma, all, next) }
+            return join(R.string.flow_or, before, items.last())
+        }
+        return when (items.size) {
+            2 -> join(R.string.list_two, items[0], items[1])
+            3 -> join(R.string.list_three, items[0], items[1], items[2])
+            else -> {
+                val last = items.takeLast(4)
+                val end = join(R.string.list_four, last[0], last[1], last[2], last[3])
+                items.dropLast(4).foldRight(end) { one, rest -> join(R.string.list_comma, one, rest) }
+            }
+        }
+    }
+
     protected open val languageLocale: Locale get() = Locale.ENGLISH
 
     /** The finished text. */
@@ -192,7 +239,7 @@ abstract class Texts {
     }
 
     private fun write(filling: Filling): String = when (filling) {
-        is Filling.Name -> apart(filling.text)
+        is Filling.Name -> writeName(filling)
         is Filling.Quoted -> apart(filling.text)
         is Filling.Reported -> apart(filling.text)
         is Filling.Plain -> filling.text
@@ -203,9 +250,21 @@ abstract class Texts {
         is Filling.Decimal -> decimal(filling.number)
         is Filling.Amount -> amount(filling.amount)
         is Filling.Pieces -> filling.pieces.joinToString("", transform = ::write)
+        is Filling.Listed -> list(filling.items.map(::write), filling.alternatives)
         is Filling.Time -> filling.text
+        is Filling.Span -> write(filling.sentence)
+        is Filling.Relative -> relative(filling)
         is Filling.Language -> languageName(filling.tag, languageLocale)?.let(::apart) ?: write(filling.fallback)
         is Filling.Words -> write(filling.sentence)
+    }
+
+    private fun writeName(name: Filling.Name): String {
+        val text = name.unnamed?.let { string(it.resource) } ?: name.text
+        val mark = name.mark ?: return apart(text)
+        // A computer's distinguishing mark stays outside the direction of its name.
+        return PLACE.replace(string(R.string.computer_marked)) {
+            apart(if (it.groupValues[1] == "1") text else mark)
+        }
     }
 
     /**

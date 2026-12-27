@@ -36,7 +36,7 @@ object ChatWords {
         is Shows.Trouble -> why(shows.why, fonso, computer)
         // Nothing is tried again here, so a sentence that promises it would be wrong.
         is Shows.Closed -> when (shows.why) {
-            Why.Unlocking, Why.Busy, Why.NotRunning, Why.Unreachable, Why.Failed -> say(R.string.chat_cant_read, computer.inside())
+            Why.Unlocking, Why.Busy, Why.NotRunning, Why.Unreachable, Why.Failed -> say(R.string.chat_cant_read, computer.calledComputer())
             Why.NotPaired, Why.NotBackedUp, is Why.Restoring -> why(shows.why, fonso, computer)
             Why.Private, Why.Archived, Why.LivesElsewhere, Why.TooOld, Why.NoLongerKept, Why.NotAllowed, is Why.ProgramIsOff -> why(shows.why, fonso, computer)
         }
@@ -48,27 +48,27 @@ object ChatWords {
         Why.NotBackedUp -> notBackedUp(computer)
         Why.Private -> say(R.string.chat_private)
         Why.Archived -> say(R.string.chat_archived)
-        Why.LivesElsewhere -> say(R.string.stop_moved, theFonsoFirst(fonso))
-        Why.TooOld -> say(R.string.chat_too_old, computer.inside())
+        Why.LivesElsewhere -> say(R.string.stop_moved, calledFonso(fonso))
+        Why.TooOld -> say(R.string.chat_too_old, computer.calledComputer())
         Why.Unlocking -> say(R.string.chat_unlocking)
-        Why.NoLongerKept -> say(R.string.chat_not_kept, computer.inside())
-        Why.NotAllowed -> say(R.string.chat_not_allowed, computer.first())
-        Why.Busy -> say(R.string.chat_busy, computer.first())
-        Why.NotRunning -> say(R.string.chat_not_running, computer.inside())
-        Why.Unreachable -> say(R.string.chat_unreachable, computer.first())
-        Why.Failed -> say(R.string.chat_failed, computer.inside())
+        Why.NoLongerKept -> say(R.string.chat_not_kept, computer.calledComputer())
+        Why.NotAllowed -> say(R.string.chat_not_allowed, computer.calledComputer())
+        Why.Busy -> say(R.string.chat_busy, computer.calledComputer())
+        Why.NotRunning -> say(R.string.chat_not_running, computer.calledComputer())
+        Why.Unreachable -> say(R.string.chat_unreachable, computer.calledComputer())
+        Why.Failed -> say(R.string.chat_failed, computer.calledComputer())
         is Why.ProgramIsOff -> say(R.string.chat_program_off, nameOf(why.name) ?: words(R.string.chat_program_first))
     }
 
-    fun notBackedUp(computer: ComputerName?): Sentence = say(R.string.chat_not_backed_up, computer.inside())
+    fun notBackedUp(computer: ComputerName?): Sentence = say(R.string.chat_not_backed_up, computer.calledComputer())
 
-    fun stillAsleep(fonso: String?): Sentence = say(R.string.chat_still_asleep, theFonsoFirst(fonso))
+    fun stillAsleep(fonso: String?): Sentence = say(R.string.chat_still_asleep, calledFonso(fonso))
 
     /** One quiet line about the chat, although its rows are there: what may be missing or old. Null when there's nothing to say. */
     fun note(facts: Facts, fonso: String?, computer: ComputerName?): Sentence? = when {
-        facts.notAnswering -> say(R.string.chat_no_news, computer.first())
-        facts.takingIn -> say(R.string.chat_taking_in, computer.first())
-        facts.hostUnknown -> say(R.string.chat_host_unknown, theFonso(fonso))
+        facts.notAnswering -> say(R.string.chat_no_news, computer.calledComputer())
+        facts.takingIn -> say(R.string.chat_taking_in, computer.calledComputer())
+        facts.hostUnknown -> say(R.string.chat_host_unknown, calledFonso(fonso))
         else -> null
     }
 
@@ -118,9 +118,9 @@ object ChatWords {
      * computer's own sentence, as it is.
      */
     fun held(held: Standing.Held, fonso: String?): Sentence = when (held.why) {
-        HeldBack.NeedsPermission -> say(R.string.held_permission, theFonsoFirst(fonso))
-        HeldBack.Starting -> say(R.string.held_starting, theFonsoFirst(fonso))
-        HeldBack.CouldntStart -> say(R.string.held_couldnt_start, theFonsoFirst(fonso))
+        HeldBack.NeedsPermission -> say(R.string.held_permission, calledFonso(fonso))
+        HeldBack.Starting -> say(R.string.held_starting, calledFonso(fonso))
+        HeldBack.CouldntStart -> say(R.string.held_couldnt_start, calledFonso(fonso))
     }
 
     /** "+3" and "−1": lines that are new, and lines that went. */
@@ -134,7 +134,7 @@ object ChatWords {
     fun runs(since: Long, now: Long): Timed = Spans.runs(since, now, seconds = false)
 
     /** What stands beside "Send again" for a message of which nobody knows whether it has arrived. */
-    fun twoCopies(fonso: String?): Sentence = say(R.string.chat_two_copies, theFonso(fonso))
+    fun twoCopies(fonso: String?): Sentence = say(R.string.chat_two_copies, calledFonso(fonso))
 
     /** "2 failed", at the end of the line of a stretch of work. Null when nothing has. */
     fun failed(stretch: Stretch): Sentence? = if (stretch.failed > 0) say(R.string.chat_failed_steps, number(stretch.failed)) else null
@@ -152,14 +152,14 @@ object ChatWords {
 
     /** What the chat shows at this level, below its name. */
     fun about(level: Level, fonso: String?): Sentence = when (level) {
-        Level.Conversation -> say(R.string.level_conversation_about, theFonso(fonso))
+        Level.Conversation -> say(R.string.level_conversation_about, calledFonso(fonso))
         Level.Activity -> say(R.string.level_activity_about)
         Level.Work -> say(R.string.level_work_about)
         Level.Everything -> say(R.string.level_everything_about)
     }
 
     /** What the choice of the level is about. */
-    fun levels(fonso: String?): Sentence = say(R.string.chat_detail_about, theFonso(fonso))
+    fun levels(fonso: String?): Sentence = say(R.string.chat_detail_about, calledFonso(fonso))
 
     /**
      * What stands below the field of the search in place of hits. Null when there are some.

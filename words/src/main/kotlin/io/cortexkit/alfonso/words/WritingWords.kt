@@ -45,7 +45,8 @@ object WritingWords {
     fun tooLongBy(bytes: Long): Sentence = say(R.string.writing_too_long_by, sized(bytes))
 
     /** For the line above the field while a post answers another one. */
-    fun replyTo(name: String?): Sentence = say(R.string.writing_reply_to, nameOf(name) ?: words(R.string.a_fonso))
+    fun replyTo(name: String?): Sentence =
+        nameOf(name)?.let { say(R.string.writing_reply_to, it) } ?: say(R.string.writing_reply_to_unknown)
 
     private const val LONGEST_ROOM = 24
     private const val WORDS_OF_QUOTE = 6

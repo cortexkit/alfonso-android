@@ -82,9 +82,9 @@ object SetupWords {
     fun detailsNote(page: SetupCorePage?, isStarting: Boolean, computer: ComputerName?, now: Long, clock: Clock): Timed? {
         if (isStarting || page == null) return null
         return when (page.details) {
-            Known.NotOffered -> Timed(say(R.string.setup_details_not_offered, computer.first()), null)
+            Known.NotOffered -> Timed(say(R.string.setup_details_not_offered, computer.calledComputer()), null)
             Known.NotYet -> staleNote(page, now, clock)
-            Known.Failed -> staleNote(page, now, clock) ?: Timed(say(R.string.setup_computer_away, computer.first()), null)
+            Known.Failed -> staleNote(page, now, clock) ?: Timed(say(R.string.setup_computer_away, computer.calledComputer()), null)
             Known.Yes -> staleNote(page, now, clock)
         }
     }
@@ -109,7 +109,7 @@ object SetupWords {
 
     /** Below the card "Reports to": "Change it on studio.", or "Change it on its computer." when the computer has no name. */
     fun changeReportsTo(computer: ComputerName?): Sentence =
-        if (nameOf(computer?.name) != null) say(R.string.setup_change_on, computer.inside()) else say(R.string.setup_change_on_its)
+        if (nameOf(computer?.name) != null) say(R.string.setup_change_on, computer.calledComputer()) else say(R.string.setup_change_on_its)
 
     fun memberName(member: Member): Sentence = fonsoName(member.name)
 
@@ -133,7 +133,7 @@ object SetupWords {
     fun workspaceMemory(workspace: String?): Sentence? = workspace?.let { say(R.string.setup_workspace_memory_text, nameFilling(it)) }
 
     /** The last row of a workspace head's reports: "Hire under Tally…". */
-    fun hireUnder(head: String?): Sentence = say(R.string.setup_hire_under, theFonso(head))
+    fun hireUnder(head: String?): Sentence = say(R.string.setup_hire_under, calledFonso(head))
 
     // ---- The Setup tab's rows ----
 
@@ -150,7 +150,7 @@ object SetupWords {
     }
 
     /** "studio isn’t answering." */
-    fun computerAway(computer: ComputerName?): Sentence = say(R.string.setup_computer_away, computer.first())
+    fun computerAway(computer: ComputerName?): Sentence = say(R.string.setup_computer_away, computer.calledComputer())
 
     /** "SWE head · Built in", below "Persona". Null when the computer says nothing about it. */
     fun persona(persona: PersonaInfo?): Sentence? {
@@ -171,7 +171,7 @@ object SetupWords {
             Known.Yes -> null
             Known.NotYet -> say(R.string.setup_targets_reading)
             Known.Failed -> say(R.string.setup_targets_failed)
-            Known.NotOffered -> say(R.string.setup_targets_not_offered, computer.first())
+            Known.NotOffered -> say(R.string.setup_targets_not_offered, computer.calledComputer())
         }
     }
 
@@ -190,15 +190,15 @@ object SetupWords {
     // ---- The sheet "New plan" ----
 
     /** "Juniper's next plan". */
-    fun planSheetTitle(fonso: String?): Sentence = say(R.string.setup_plan_title, theFonsoFirst(fonso))
+    fun planSheetTitle(fonso: String?): Sentence = say(R.string.setup_plan_title, calledFonso(fonso))
 
     /** What a plan sheet says instead of a plan: reading, couldn't load, not offered, latest, nothing waits. Null for a waiting plan. */
     fun planSheetNote(sheet: PlanSheet?, fonso: String?, computer: ComputerName?): Sentence? = when (sheet) {
         null, is PlanSheet.Waits -> null
         PlanSheet.Reading -> say(R.string.makeup_reading)
         PlanSheet.Failed -> say(R.string.setup_plan_unreadable)
-        PlanSheet.NotOffered -> say(R.string.setup_plan_not_offered, computer.inside())
-        PlanSheet.Latest -> say(R.string.setup_plan_latest, theFonsoFirst(fonso))
+        PlanSheet.NotOffered -> say(R.string.setup_plan_not_offered, computer.calledComputer())
+        PlanSheet.Latest -> say(R.string.setup_plan_latest, calledFonso(fonso))
         PlanSheet.NothingWaits -> say(R.string.setup_plan_nothing_waits)
     }
 
@@ -211,7 +211,7 @@ object SetupWords {
         return when (val begins = plan.begins) {
             null -> emptyList()
             is Begins.AtRebuild -> {
-                val base = Timed(say(R.string.setup_plan_rebuild, theFonsoFirst(fonso)), null)
+                val base = Timed(say(R.string.setup_plan_rebuild, calledFonso(fonso)), null)
                 val also = begins.also ?: return listOf(base)
                 val after = clock.point(also.after, now)
                 val second = say(
@@ -220,12 +220,12 @@ object SetupWords {
                 )
                 listOf(base, Timed(second, after.changesAt))
             }
-            Begins.AtReduction -> listOf(Timed(say(R.string.setup_plan_reduction, theFonsoFirst(fonso)), null))
-            Begins.CannotWait -> listOf(Timed(say(R.string.setup_plan_fallback, theFonsoFirst(fonso)), null))
+            Begins.AtReduction -> listOf(Timed(say(R.string.setup_plan_reduction, calledFonso(fonso)), null))
+            Begins.CannotWait -> listOf(Timed(say(R.string.setup_plan_fallback, calledFonso(fonso)), null))
             is Begins.WithNextMessage -> if (begins.afterThisTurn) {
-                listOf(Timed(say(R.string.setup_plan_after_turn, theFonsoFirst(fonso)), null))
+                listOf(Timed(say(R.string.setup_plan_after_turn, calledFonso(fonso)), null))
             } else {
-                listOf(Timed(say(R.string.setup_plan_next_message, theFonso(fonso)), null))
+                listOf(Timed(say(R.string.setup_plan_next_message, calledFonso(fonso)), null))
             }
         }
     }
@@ -235,11 +235,11 @@ object SetupWords {
 
     /** The sentence about the cost of applying now. Stands while there are buttons to tap. */
     fun planCost(plan: Plan, fonso: String?): Sentence? =
-        if (plan.buttons.isNotEmpty()) say(R.string.setup_plan_cost, theFonso(fonso)) else null
+        if (plan.buttons.isNotEmpty()) say(R.string.setup_plan_cost, calledFonso(fonso)) else null
 
     /** That thinking of earlier turns may be lost with the new tools. Null when that doesn't apply. */
     fun planThinking(plan: Plan, fonso: String?): Sentence? =
-        if (plan.mayLoseThinking) say(R.string.setup_plan_thinking, theFonsoFirst(fonso)) else null
+        if (plan.mayLoseThinking) say(R.string.setup_plan_thinking, calledFonso(fonso)) else null
 
     /** That nothing begins before this turn ends, while the Fonso works and there are buttons. Null otherwise. */
     fun planBusy(plan: Plan): Sentence? {
@@ -263,7 +263,7 @@ object SetupWords {
         plan.changes.model?.let { (before, after) -> say(R.string.setup_model_change, modelFilling(before, models), modelFilling(after, models)) }
 
     /** Above the model that the Fonso has now: "What Juniper sees now". */
-    fun seesNow(fonso: String?): Sentence = say(R.string.setup_plan_sees_now, theFonso(fonso))
+    fun seesNow(fonso: String?): Sentence = say(R.string.setup_plan_sees_now, calledFonso(fonso))
 
     /** A tool's name, as the computer calls it. */
     fun planToolTitle(tool: ToolChange): Line = Line.Own(tool.name)
@@ -323,7 +323,7 @@ object SetupWords {
             instructions -> R.string.setup_still_using_instructions
             else -> return null
         }
-        return say(resource, theFonsoFirst(fonso))
+        return say(resource, calledFonso(fonso))
     }
 
     fun applyButton(button: ApplyButton): Sentence = when (button) {
@@ -364,9 +364,9 @@ object SetupWords {
     private fun noModels(why: ModelsWhy, program: Filling?, computer: ComputerName?): Sentence = when (why) {
         // The same words as below a sign-in that needs it.
         is ModelsWhy.Program -> ProgramWords(computer).line(why.line)
-        ModelsWhy.Pending -> say(R.string.models_pending, program ?: words(R.string.programs_other_first))
-        ModelsWhy.NoLoginFits -> say(R.string.models_no_login, program ?: words(R.string.programs_other), computer.inside())
-        ModelsWhy.SwitchedOff -> say(R.string.models_switched_off, program ?: words(R.string.programs_other), computer.inside())
+        ModelsWhy.Pending -> say(R.string.models_pending, program ?: calledProgram(null))
+        ModelsWhy.NoLoginFits -> say(R.string.models_no_login, program ?: calledProgram(null), computer.calledComputer())
+        ModelsWhy.SwitchedOff -> say(R.string.models_switched_off, program ?: calledProgram(null), computer.calledComputer())
     }
 
     /** The models of a chosen harness as choices in the sheet. Empty until they are here. */
@@ -386,24 +386,24 @@ object SetupWords {
     fun targetNotice(target: Target): Line? = (target.offer as? Offered.Yes)?.notice?.let(::own)
 
     private fun whyNot(why: WhyNot, harness: Harness, fonso: String?, computer: ComputerName?): Sentence = when (why) {
-        WhyNot.RunsOnIt -> say(R.string.setup_move_already_runs, theFonsoFirst(fonso), harnessFilling(harness))
+        WhyNot.RunsOnIt -> say(R.string.setup_move_already_runs, calledFonso(fonso), harnessFilling(harness))
         WhyNot.NotSupported -> say(R.string.setup_move_not_supported)
         is WhyNot.NotReady -> notReadyNote(why.services, computer)
-        WhyNot.FonsoMoves -> say(R.string.setup_fonso_moves, theFonsoFirst(fonso))
-        WhyNot.HistoryCannotLeave -> say(R.string.setup_why_cannot_leave, theFonsoFirst(fonso))
-        WhyNot.HistoryCannotArrive -> say(R.string.setup_why_cannot_arrive, theFonso(fonso))
-        WhyNot.HistoryUnreadable -> say(R.string.setup_why_unreadable, theFonso(fonso))
-        WhyNot.MemoryCannotFollow -> say(R.string.setup_why_memory, theFonsoFirst(fonso))
+        WhyNot.FonsoMoves -> say(R.string.setup_fonso_moves, calledFonso(fonso))
+        WhyNot.HistoryCannotLeave -> say(R.string.setup_why_cannot_leave, calledFonso(fonso))
+        WhyNot.HistoryCannotArrive -> say(R.string.setup_why_cannot_arrive, calledFonso(fonso))
+        WhyNot.HistoryUnreadable -> say(R.string.setup_why_unreadable, calledFonso(fonso))
+        WhyNot.MemoryCannotFollow -> say(R.string.setup_why_memory, calledFonso(fonso))
         WhyNot.Other -> say(R.string.setup_why_other_move)
     }
 
     private fun notReadyNote(services: List<String>, computer: ComputerName?): Sentence {
         // Only services that this app has a name for are named. An id the app doesn't know is never shown.
         val names = services.mapNotNull(::knownPart).distinct()
-        val list = listed(names) ?: return say(R.string.setup_move_not_available_on, computer.inside())
+        val list = listed(names) ?: return say(R.string.setup_move_not_available_on, computer.calledComputer())
         return say(
             if (names.size == 1) R.string.setup_move_not_ready_one else R.string.setup_move_not_ready_many,
-            computer.inside(),
+            computer.calledComputer(),
             list,
         )
     }
@@ -411,19 +411,19 @@ object SetupWords {
     // ---- The question before a move ----
 
     fun moveQuestionTitle(question: MoveQuestion, fonso: String?): Sentence =
-        say(R.string.setup_move_question_title, theFonso(fonso), harnessFilling(question.to))
+        say(R.string.setup_move_question_title, calledFonso(fonso), harnessFilling(question.to))
 
     /** What happens to the chat and its memory, and whether a second move can bring it back. */
     fun moveQuestionBody(question: MoveQuestion, fonso: String?, models: List<NameOfModel>): Sentence {
         val to = harnessFilling(question.to)
         val model = modelFilling(question.model, models)
         return when (val history = question.history) {
-            History.StaysBehind -> say(R.string.setup_move_question_stays, theFonsoFirst(fonso), to, model)
+            History.StaysBehind -> say(R.string.setup_move_question_stays, calledFonso(fonso), to, model)
             is History.Copied -> when (history.wayBack) {
-                WayBack.ComesBack -> say(R.string.setup_move_question_copied, theFonsoFirst(fonso), to, model)
-                WayBack.OneWay -> say(R.string.setup_move_question_one_way, theFonsoFirst(fonso), to, model)
+                WayBack.ComesBack -> say(R.string.setup_move_question_copied, calledFonso(fonso), to, model)
+                WayBack.OneWay -> say(R.string.setup_move_question_one_way, calledFonso(fonso), to, model)
                 // For a harness this app doesn't know nobody can say whether a second move brings it back, so say nothing of it.
-                WayBack.Unknown -> say(R.string.setup_move_question_unknown_way, theFonsoFirst(fonso), to, model)
+                WayBack.Unknown -> say(R.string.setup_move_question_unknown_way, calledFonso(fonso), to, model)
             }
         }
     }
@@ -433,7 +433,7 @@ object SetupWords {
 
     /** That the computer's words about the move changed since the person looked. Null when they didn't. */
     fun moveChanged(question: MoveQuestion, computer: ComputerName?): Sentence? =
-        if (question.hasChanged) say(R.string.setup_move_changed, computer.first()) else null
+        if (question.hasChanged) say(R.string.setup_move_changed, computer.calledComputer()) else null
 
     fun moveYes(question: MoveQuestion): Sentence = say(R.string.setup_move_yes, harnessFilling(question.to))
 
@@ -454,9 +454,9 @@ object SetupWords {
     private fun ourMoveTitle(card: MoveCard, fonso: String?): Sentence = when (card.state) {
         MoveState.Moves -> say(R.string.setup_move_to, harnessFilling(card.to))
         MoveState.GoesBack -> say(R.string.setup_move_going_back, harnessFilling(card.to))
-        is MoveState.Stuck -> say(R.string.setup_move_stuck, theFonsoFirst(fonso))
-        MoveState.Done -> say(R.string.setup_move_done, theFonsoFirst(fonso), harnessFilling(card.to))
-        is MoveState.Stopped -> say(R.string.setup_move_stopped, theFonsoFirst(fonso))
+        is MoveState.Stuck -> say(R.string.setup_move_stuck, calledFonso(fonso))
+        MoveState.Done -> say(R.string.setup_move_done, calledFonso(fonso), harnessFilling(card.to))
+        is MoveState.Stopped -> say(R.string.setup_move_stopped, calledFonso(fonso))
     }
 
     /** Below "The move stopped": "You stopped the move.", or in which step it stopped. Null for every other state or an unknown step. */
@@ -471,7 +471,7 @@ object SetupWords {
 
     fun moveStepName(name: StepName, to: Harness, fonso: String?): Sentence = when (name) {
         StepName.PrepareOlder -> say(R.string.setup_step_prepare_older)
-        StepName.Pause -> say(R.string.setup_step_pause, theFonso(fonso))
+        StepName.Pause -> say(R.string.setup_step_pause, calledFonso(fonso))
         StepName.Summarize -> say(R.string.setup_step_summarize)
         StepName.Translate -> say(R.string.setup_step_translate)
         StepName.Collect -> say(R.string.setup_step_collect)
@@ -487,7 +487,7 @@ object SetupWords {
 
     private fun stepDuring(name: StepName, to: Harness, fonso: String?): Sentence? = when (name) {
         StepName.PrepareOlder -> say(R.string.setup_stopped_while_prepare)
-        StepName.Pause -> say(R.string.setup_stopped_while_pause, theFonso(fonso))
+        StepName.Pause -> say(R.string.setup_stopped_while_pause, calledFonso(fonso))
         StepName.Summarize -> say(R.string.setup_stopped_while_summarize)
         StepName.Translate -> say(R.string.setup_stopped_while_translate)
         StepName.Collect -> say(R.string.setup_stopped_while_collect)
@@ -574,7 +574,7 @@ object SetupWords {
             QuietKind.DoNotDisturb -> state.until?.let { say(R.string.setup_quiet_on_until, Filling.Time(clock.time(it))) }
                 ?: say(R.string.setup_quiet_on_turn_off)
         }
-        is Quiet.ByItself -> say(R.string.setup_quiet_by_itself, theFonsoFirst(fonso), Filling.Time(clock.time(state.until)))
+        is Quiet.ByItself -> say(R.string.setup_quiet_by_itself, calledFonso(fonso), Filling.Time(clock.time(state.until)))
         is Quiet.ForAll -> state.until?.let { say(R.string.setup_quiet_all_until, Filling.Time(clock.time(it))) }
             ?: say(R.string.setup_quiet_all_off)
         Quiet.UntilRestart -> say(R.string.quiet_restart)
@@ -597,7 +597,7 @@ object SetupWords {
 
     /** The last choice when it can be ended: "Wake Juniper" or "Turn off Do not disturb". */
     fun endQuiet(kind: QuietKind, fonso: String?): Sentence = when (kind) {
-        QuietKind.Sleep -> say(R.string.setup_quiet_wake, theFonso(fonso))
+        QuietKind.Sleep -> say(R.string.setup_quiet_wake, calledFonso(fonso))
         QuietKind.DoNotDisturb -> say(R.string.setup_quiet_end_dnd)
     }
 
@@ -611,13 +611,13 @@ object SetupWords {
     private fun trouble(t: Trouble, where: TroubleWhere, to: Harness?, kind: QuietKind?, fonso: String?, computer: ComputerName?): Sentence = when (t) {
         Trouble.NotSent -> say(R.string.setup_not_sent)
         Trouble.NotKnown -> when (where) {
-            TroubleWhere.Plan -> say(R.string.setup_plan_not_known, computer.first())
-            TroubleWhere.MoveStart -> say(R.string.setup_move_not_known, computer.first())
-            TroubleWhere.MoveStop -> say(R.string.setup_stop_not_known, computer.first())
-            TroubleWhere.Quiet -> say(R.string.setup_quiet_refuse_other, theFonso(fonso))
+            TroubleWhere.Plan -> say(R.string.setup_plan_not_known, computer.calledComputer())
+            TroubleWhere.MoveStart -> say(R.string.setup_move_not_known, computer.calledComputer())
+            TroubleWhere.MoveStop -> say(R.string.setup_stop_not_known, computer.calledComputer())
+            TroubleWhere.Quiet -> say(R.string.setup_quiet_refuse_other, calledFonso(fonso))
         }
         is Trouble.Refused -> when (val refusal = t.refusal) {
-            Refusal.FonsoMoves -> say(R.string.setup_fonso_moves, theFonsoFirst(fonso))
+            Refusal.FonsoMoves -> say(R.string.setup_fonso_moves, calledFonso(fonso))
             Refusal.Storage -> say(R.string.refused_storage)
             is Refusal.Code -> refusalCode(refusal.code, where, to, kind, null, fonso, computer)
         }
@@ -644,20 +644,20 @@ object SetupWords {
     }
 
     private fun moveCode(code: String, where: TroubleWhere, to: Harness?, model: String?, fonso: String?, computer: ComputerName?): Sentence = when (code) {
-        "agent_moving" -> say(R.string.setup_fonso_moves, theFonsoFirst(fonso))
-        "agent_archived" -> say(R.string.setup_move_refuse_archived, theFonsoFirst(fonso))
-        "switch_in_progress" -> say(R.string.setup_move_refuse_in_progress, theFonsoFirst(fonso))
-        "same_harness" -> say(R.string.setup_move_already_runs, theFonsoFirst(fonso), harnessFilling(to))
-        "harness_unsupported" -> say(R.string.setup_move_refuse_unsupported, theFonsoFirst(fonso), harnessFilling(to))
-        "move_unavailable" -> say(R.string.setup_move_refuse_unavailable, computer.inside())
-        "agent_unknown" -> say(R.string.setup_move_refuse_unknown, theFonsoFirst(fonso), computer.inside())
+        "agent_moving" -> say(R.string.setup_fonso_moves, calledFonso(fonso))
+        "agent_archived" -> say(R.string.setup_move_refuse_archived, calledFonso(fonso))
+        "switch_in_progress" -> say(R.string.setup_move_refuse_in_progress, calledFonso(fonso))
+        "same_harness" -> say(R.string.setup_move_already_runs, calledFonso(fonso), harnessFilling(to))
+        "harness_unsupported" -> say(R.string.setup_move_refuse_unsupported, calledFonso(fonso), harnessFilling(to))
+        "move_unavailable" -> say(R.string.setup_move_refuse_unavailable, computer.calledComputer())
+        "agent_unknown" -> say(R.string.setup_move_refuse_unknown, calledFonso(fonso), computer.calledComputer())
         "store_unavailable" -> say(R.string.setup_move_refuse_store)
-        "sealed_history_source_unsupported" -> say(R.string.setup_move_refuse_source, theFonsoFirst(fonso), computer.inside())
+        "sealed_history_source_unsupported" -> say(R.string.setup_move_refuse_source, calledFonso(fonso), computer.calledComputer())
         "sealed_history_destination_unsupported" ->
-            say(R.string.setup_move_refuse_dest, harnessFilling(to), theFonso(fonso), computer.inside())
-        "sealed_history_parts_unreadable" -> say(R.string.setup_move_refuse_parts, harnessFilling(to), theFonso(fonso))
+            say(R.string.setup_move_refuse_dest, harnessFilling(to), calledFonso(fonso), computer.calledComputer())
+        "sealed_history_parts_unreadable" -> say(R.string.setup_move_refuse_parts, harnessFilling(to), calledFonso(fonso))
         "sealed_history_compaction_unsupported" ->
-            say(R.string.setup_move_refuse_memory, theFonsoFirst(fonso), harnessFilling(to), computer.inside())
+            say(R.string.setup_move_refuse_memory, calledFonso(fonso), harnessFilling(to), computer.calledComputer())
         "move_check_unavailable" -> say(R.string.setup_move_refuse_check)
         "model_not_served" -> if (model != null) {
             say(R.string.setup_move_refuse_model, harnessFilling(to), nameFilling(model))
@@ -675,16 +675,16 @@ object SetupWords {
             QuietKind.DoNotDisturb -> say(R.string.setup_quiet_refuse_person)
         }
         "operator_required" -> say(R.string.setup_quiet_refuse_person)
-        "unknown_head" -> say(R.string.setup_quiet_refuse_unknown, theFonso(fonso))
+        "unknown_head" -> say(R.string.setup_quiet_refuse_unknown, calledFonso(fonso))
         "invalid_request" -> say(R.string.setup_quiet_refuse_choice)
-        "storage_error" -> say(R.string.setup_quiet_refuse_save, theFonso(fonso))
-        else -> say(R.string.setup_quiet_refuse_other, theFonso(fonso))
+        "storage_error" -> say(R.string.setup_quiet_refuse_save, calledFonso(fonso))
+        else -> say(R.string.setup_quiet_refuse_other, calledFonso(fonso))
     }
 
     // ---- Shared helpers ----
 
     private fun harnessFilling(harness: Harness?): Filling {
-        if (harness == null) return words(R.string.program_other)
+        if (harness == null) return calledProgram(null)
         nameOf(harness.name?.takeIf { '/' !in it })?.let { return it }
         return when (harness.id) {
             "opencode2" -> words(R.string.program_opencode)
@@ -692,7 +692,7 @@ object SetupWords {
             "broca" -> words(R.string.program_model_runner)
             "antigravity" -> words(R.string.program_antigravity)
             "pi" -> words(R.string.program_pi)
-            else -> words(R.string.program_other)
+            else -> calledProgram(null)
         }
     }
 

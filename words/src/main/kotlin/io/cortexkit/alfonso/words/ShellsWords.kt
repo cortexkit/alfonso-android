@@ -34,14 +34,14 @@ object ShellsWords {
      */
     fun note(list: Commands?, computer: ComputerName?, fonso: String?): Sentence? = when {
         list == null -> say(R.string.shells_reading)
-        list.computer == null -> say(R.string.shells_nowhere, theFonso(fonso))
-        list.isSilent -> say(if (list.runs == null) R.string.version_no_answer else R.string.shells_silent, computer.first())
+        list.computer == null -> say(R.string.shells_nowhere, calledFonso(fonso))
+        list.isSilent -> say(if (list.runs == null) R.string.version_no_answer else R.string.shells_silent, computer.calledComputer())
         else -> when (list.state) {
             ListState.Reading -> say(R.string.shells_reading)
             ListState.Current -> if (list.rows.isEmpty()) say(R.string.shells_none) else null
             ListState.Older -> null
-            ListState.Failed -> if (list.runs == null) say(R.string.shells_not_read, computer.inside()) else say(R.string.shells_old)
-            ListState.NotOffered -> say(R.string.shells_not_offered, computer.first())
+            ListState.Failed -> if (list.runs == null) say(R.string.shells_not_read, computer.calledComputer()) else say(R.string.shells_old)
+            ListState.NotOffered -> say(R.string.shells_not_offered, computer.calledComputer())
         }
     }
 
@@ -152,7 +152,7 @@ object ShellsWords {
 
     /** What stands in place of an output of which no line is there. */
     fun noOutput(page: ShellPage, computer: ComputerName?): Sentence = when {
-        page.hasNoOutput -> say(R.string.shells_no_output, computer.first())
+        page.hasNoOutput -> say(R.string.shells_no_output, computer.calledComputer())
         isOver(page.row.how) -> say(R.string.shells_nothing_printed)
         else -> say(R.string.shells_no_output_yet)
     }
@@ -167,18 +167,18 @@ object ShellsWords {
     /** What stands at the place of the button, or on it, and below that what it does. Null when there's nothing to stop. */
     fun stop(button: StopButton, computer: ComputerName?, fonso: String?): Heading? = when (button) {
         StopButton.Offered ->
-            Heading(say(R.string.shells_hold), say(R.string.shells_stop_means, computer.inside(), theFonsoFirst(fonso)))
+            Heading(say(R.string.shells_hold), say(R.string.shells_stop_means, computer.calledComputer(), calledFonso(fonso)))
         StopButton.Stopping -> Heading(say(R.string.shells_stopping))
-        StopButton.Silent -> Heading(say(R.string.shells_stop_silent, computer.first()))
-        StopButton.OnlyLooks -> Heading(say(R.string.shells_only_looks, computer.inside()))
+        StopButton.Silent -> Heading(say(R.string.shells_stop_silent, computer.calledComputer()))
+        StopButton.OnlyLooks -> Heading(say(R.string.shells_only_looks, computer.calledComputer()))
         StopButton.Nothing -> null
     }
 
     /** What came of a stop, where the row doesn't say it. */
     fun said(said: StopSaid, computer: ComputerName?): Sentence = when (said) {
         StopSaid.AlreadyEnded -> say(R.string.shells_had_ended)
-        StopSaid.NotConfirmed -> say(R.string.shells_not_confirmed, computer.first())
-        StopSaid.NoAnswer -> say(R.string.shells_no_answer, computer.first())
+        StopSaid.NotConfirmed -> say(R.string.shells_not_confirmed, computer.calledComputer())
+        StopSaid.NoAnswer -> say(R.string.shells_no_answer, computer.calledComputer())
         StopSaid.NotListed -> say(R.string.shells_not_listed)
     }
 }

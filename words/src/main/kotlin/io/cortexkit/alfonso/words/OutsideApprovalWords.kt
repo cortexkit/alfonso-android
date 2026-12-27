@@ -56,33 +56,31 @@ object OutsideApprovalWords {
      *
      * @param areAll whether all of them are named. Otherwise it's "On studio, home-pc and 2 more" when there are more than three.
      */
-    internal fun on(computers: List<Computer>, areAll: Boolean): Sentence? = where(computers, areAll)?.let { say(R.string.perm_sheet_on, it) }
-
-    internal fun where(computers: List<Computer>, areAll: Boolean): Filling? {
-        val names = computers.map { computer ->
-            val name = nameOf(computer.name) ?: words(R.string.another_computer)
-            if (computer.needsId) nameOf(computer.shortId)?.let { words(R.string.computer_marked, name, it) } ?: name else name
-        }
-        if (areAll || names.size <= MOST_NAMED) return listed(names)
-        return words(R.string.perm_sheet_and_more, words(R.string.list_comma, names[0], names[1]), number((names.size - 2).toLong()))
+    internal fun on(computers: List<Computer>, areAll: Boolean): Sentence? {
+        if (areAll || computers.size <= MOST_NAMED) return where(computers)?.let { say(R.string.perm_sheet_on, it) }
+        return say(R.string.perm_sheet_on_and_more, name(computers[0]), name(computers[1]), number((computers.size - 2).toLong()))
     }
+
+    internal fun where(computers: List<Computer>): Filling? = listed(computers.map(::name))
+
+    private fun name(computer: Computer) = calledComputerName(computer.name, computer.shortId.takeIf { computer.needsId })
 
     private const val MOST_NAMED = 3
 
     /** Why this phone can't sign for a computer or its vault. */
     fun notHere(why: NotHere, vault: ComputerName?, computer: ComputerName?): Sentence = when (why) {
-        NotHere.Preparing -> say(R.string.here_preparing, computer.inside())
+        NotHere.Preparing -> aboutComputer(computer, R.string.here_preparing, R.string.here_preparing_unknown)
         NotHere.NoScreenLock -> say(R.string.here_no_lock)
         NotHere.NoFinger -> say(R.string.approvals_no_finger)
         NotHere.NoSensor -> say(R.string.approvals_no_sensor)
-        NotHere.NotAccepted -> say(R.string.here_not_accepted, computer.inside())
-        NotHere.NotAcceptedAtTheVault -> say(R.string.here_not_accepted, vault.inside())
-        NotHere.VaultTakesNoPhones -> say(R.string.here_no_phones, (vault ?: computer).inside())
+        NotHere.NotAccepted -> aboutComputer(computer, R.string.here_not_accepted, R.string.here_not_accepted_unknown)
+        NotHere.NotAcceptedAtTheVault -> aboutComputer(vault, R.string.here_not_accepted, R.string.here_not_accepted_unknown)
+        NotHere.VaultTakesNoPhones -> aboutComputer(vault ?: computer, R.string.here_no_phones, R.string.here_no_phones_unknown)
         NotHere.VaultRefusesThisPhone -> say(R.string.here_refused)
         // The command for it stands below, with this phone's fingerprint.
-        is NotHere.VaultWantsAWord -> say(R.string.here_confirm, (vault ?: computer).inside())
+        is NotHere.VaultWantsAWord -> aboutComputer(vault ?: computer, R.string.here_confirm, R.string.here_confirm_unknown)
         NotHere.VaultIsElsewhere -> say(R.string.here_elsewhere)
-        NotHere.VaultIsAway -> say(R.string.here_away, vault.first())
+        NotHere.VaultIsAway -> aboutComputer(vault, R.string.here_away, R.string.here_away_unknown)
     }
 
     /** Why the permission can only be declined, whatever the person does. */
@@ -110,7 +108,7 @@ object OutsideApprovalWords {
         is SignedLine.VaultNotAllowed -> say(if (line.granted.isEmpty()) R.string.signed_vault_refused else R.string.signed_vault_not_all)
         is SignedLine.VaultRefused -> say(R.string.nothing_allowed, Filling.Words(code(line.code, vault)))
         SignedLine.VaultNotReached -> say(R.string.signed_vault_away)
-        SignedLine.TapNotSetUp -> say(R.string.signed_tap_not_set_up, computer.inside())
+        SignedLine.TapNotSetUp -> aboutComputer(computer, R.string.signed_tap_not_set_up, R.string.signed_tap_not_set_up_unknown)
     }
 
     /** Why something can't be signed at this moment. */
@@ -133,9 +131,9 @@ object OutsideApprovalWords {
         VaultCode.PairingUnavailable -> say(R.string.code_no_pairing)
         VaultCode.StoreError -> say(R.string.code_store)
         VaultCode.NotFound -> say(R.string.code_not_found)
-        VaultCode.PhoneAccessOff -> say(R.string.here_no_phones, vault.inside())
-        VaultCode.SyncNotReady -> say(R.string.sign_in_why_sync, vault.first())
-        VaultCode.LocalProgramsDisabled -> say(R.string.code_no_programs, vault.first())
+        VaultCode.PhoneAccessOff -> aboutComputer(vault, R.string.here_no_phones, R.string.here_no_phones_unknown)
+        VaultCode.SyncNotReady -> aboutComputer(vault, R.string.sign_in_why_sync, R.string.sign_in_why_sync_unknown)
+        VaultCode.LocalProgramsDisabled -> aboutComputer(vault, R.string.code_no_programs, R.string.code_no_programs_unknown)
         VaultCode.HomeElsewhere -> say(R.string.code_home_elsewhere)
         VaultCode.SetupIncomplete -> say(R.string.code_setup)
         VaultCode.RemoteSetupIncomplete -> say(R.string.code_remote_setup)
@@ -150,6 +148,9 @@ object OutsideApprovalWords {
         VaultCode.InvalidParams, VaultCode.UnknownMethod -> say(R.string.code_not_understood)
         is VaultCode.Other -> say(R.string.code_other)
     }
+
+    private fun aboutComputer(computer: ComputerName?, named: Int, unknown: Int): Sentence =
+        if (computer == null) say(unknown) else say(named, computer.calledComputer())
 }
 
 /** With what this phone finds out whether it's the person. Only Android knows it. */

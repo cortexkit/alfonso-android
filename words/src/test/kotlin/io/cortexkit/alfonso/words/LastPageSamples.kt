@@ -8,6 +8,11 @@ import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.PersonaInfo
 import io.cortexkit.alfonso.bridge.features.CardNow
 import io.cortexkit.alfonso.bridge.features.CardPage
+import io.cortexkit.alfonso.bridge.journey.Card as JourneyCard
+import io.cortexkit.alfonso.bridge.journey.CardState as JourneyState
+import io.cortexkit.alfonso.bridge.journey.Costs as JourneyCosts
+import io.cortexkit.alfonso.bridge.journey.Says as JourneyAvailability
+import io.cortexkit.alfonso.bridge.journey.Target as JourneyTarget
 import io.cortexkit.alfonso.bridge.features.ComputerOfPlaces
 import io.cortexkit.alfonso.bridge.features.HireOf
 import io.cortexkit.alfonso.bridge.features.HiringAt
@@ -646,6 +651,10 @@ internal object LastPageSamples {
         val names = base.models + listOf(io.cortexkit.alfonso.bridge.features.NameOfModel("anthropic/claude", "Claude Opus 5.6"))
         val fonsoNames = listOf<String?>("Juniper", null)
         val computerNames = listOf<ComputerName?>(studio, null)
+
+        val journey = JourneyWords("Juniper")
+        sink.sentence(journey.button(JourneyTarget("far", null, JourneyAvailability.CannotTakeIt, JourneyCosts(false, null, emptyList()))))
+        sink.sentence(journey.cardTitle(JourneyCard("move", studio, null, JourneyState.StopIsStuck(null))))
 
         for (place in io.cortexkit.alfonso.bridge.setup.Place.entries) sink.sentence(SetupWords.tab(place))
         for (starting in listOf(false, true)) for (computer in computerNames) for (now in listOf(0L, 1_798_000_000_000L)) {

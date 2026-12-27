@@ -15,7 +15,7 @@ class ReachWords(private val page: ReachPage) {
     private val computer = page.on
 
     /** At the foot of the list of the services. */
-    fun footer(): Sentence = say(R.string.reach_footer, computer.inside())
+    fun footer(): Sentence = say(R.string.reach_footer, computer.calledComputer())
 
     /** The name of a service: ours for each that belongs to CortexKit, so that it's the same in the whole app. */
     fun service(row: ServiceRow): Line = knownPart(row.id)?.let { Line.Ours(say(R.string.name_alone, it)) } ?: name(row.title)
@@ -70,16 +70,16 @@ class ReachWords(private val page: ReachPage) {
         val since = reading.checkedAt?.let { clock.near(it, now) }?.let { Timed(say(R.string.perm_not_since, Filling.Time(it.text)), it.changesAt) }
         val trouble = when (reading.trouble) {
             null -> return if (page.its.services == null) say(R.string.makeup_reading).always() else null
-            Trouble.Away, Trouble.NoAnswer -> return since ?: say(R.string.version_no_answer, computer.first()).always()
-            Trouble.NotOffered -> if (page.isStarting) return null else say(R.string.reach_too_old, computer.first())
-            Trouble.Refused -> say(R.string.reach_refused, computer.first())
-            Trouble.Unreadable -> say(R.string.reach_unreadable, computer.first())
+            Trouble.Away, Trouble.NoAnswer -> return since ?: say(R.string.version_no_answer, computer.calledComputer()).always()
+            Trouble.NotOffered -> if (page.isStarting) return null else say(R.string.reach_too_old, computer.calledComputer())
+            Trouble.Refused -> say(R.string.reach_refused, computer.calledComputer())
+            Trouble.Unreadable -> say(R.string.reach_unreadable, computer.calledComputer())
         }
         return Timed(trouble.then(since?.words), since?.changesAt)
     }
 
     /** That the computer has nothing for this phone. Null when it has something, or hasn't answered. */
-    fun nothing(): Sentence? = if (page.its.services?.isEmpty() == true) say(R.string.reach_nothing, computer.first()) else null
+    fun nothing(): Sentence? = if (page.its.services?.isEmpty() == true) say(R.string.reach_nothing, computer.calledComputer()) else null
 
     /** How many things of the answer aren't shown. */
     fun unreadable(reading: Reading): Sentence? = if (reading.unreadable > 0) count(R.plurals.details_unreadable, reading.unreadable) else null

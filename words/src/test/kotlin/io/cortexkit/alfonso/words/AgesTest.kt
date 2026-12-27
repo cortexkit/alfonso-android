@@ -49,6 +49,20 @@ class AgesTest {
     }
 
     @Test
+    fun `a single unit inflects the complete expiration sentence without changing its next update`() {
+        val endsIn = SpanForms(R.plurals.secret_ends_in_minutes, R.plurals.secret_ends_in_hours, R.plurals.secret_ends_in_days)
+        val end = now + HOUR
+        val exact = Spans.left(end, now, endsIn)!!
+        val next = Spans.left(end, now + 1, endsIn)!!
+        assertEquals("secret_ends_in_hours", Finished.keyOf(exact.words))
+        assertEquals("Ends in 1 hour", Finished.text(exact))
+        assertEquals(now + 1, exact.changesAt)
+        assertEquals("secret_ends_in_minutes", Finished.keyOf(next.words))
+        assertEquals("Ends in 59 min", Finished.text(next))
+        assertEquals("Ends in 3 days", Finished.text(Spans.left(now + 3 * DAY, now, endsIn)))
+    }
+
+    @Test
     fun `clock times are as short as they can be`() {
         assertEquals("09:30", utc.point(at("2026-12-23T09:30:00Z"), now).text)
         assertEquals("Thu 09:30", utc.point(at("2026-12-17T09:30:00Z"), now).text)
