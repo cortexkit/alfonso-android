@@ -1741,6 +1741,7 @@
     <string name="doc_large_share">This file is too large to show here. Load all of it to share it.</string>
     <!-- “Written”: made, not written with words. -->
     <string name="doc_being_written">This video is still being written. It plays once your Fonso has finished it.</string>
+    <!-- “Goes on”: it plays on. The person is watching it. -->
     <string name="doc_stuck"><xliff:g id="computer" example="Studio">%1$s</xliff:g> isn’t answering. The video goes on by itself when it’s back.</string>
     <!-- “Written”: made. “This” and “it” are the file. -->
     <string name="doc_growing">This was still being written when it was loaded, so there may be more of it by now.</string>
@@ -4237,6 +4238,7 @@
     <!-- On the card: which round it is. A noun. -->
     <string name="context_summary_run_first">Run <xliff:g id="number" example="2">%1$d</xliff:g></string>
     <string name="context_summary_until">Summarizing history waits until <xliff:g id="time" example="14:05">%1$s</xliff:g></string>
+    <!-- The limit of the account is used up. It goes on when the limit resets or another account can be used. -->
     <string name="context_summary_account">Summarizing history · waits for an account’s limit</string>
     <string name="context_summary_sign_in">Summarizing history · waits for an account sign-in</string>
     <string name="context_summary_model">Summarizing history · waits for a model to be free</string>
@@ -5166,10 +5168,8 @@
     <!-- “That” is trying again. -->
     <string name="flow_unsure_uninstall"><xliff:g id="computer" example="Studio">%1$s</xliff:g>’s reply was lost. It isn’t known whether this was uninstalled. Try again, that does no harm.</string>
     <string name="flow_not_reached">Couldn’t reach <xliff:g id="computer" example="Studio">%1$s</xliff:g>. Nothing was changed.</string>
-    <!-- “That” is what the persona or the package brings. -->
-    <string name="flow_refused_managed">Comes with a Fonso’s persona or a package, so it can’t be uninstalled here. Change that on <xliff:g id="computer" example="Studio">%1$s</xliff:g> instead.</string>
-    <!-- “That” is what the persona or the package brings. -->
-    <string name="flow_refused_managed_other">Comes with a Fonso’s persona or a package, so it can’t be changed here. Change that on <xliff:g id="computer" example="Studio">%1$s</xliff:g> instead.</string>
+    <string name="flow_refused_managed">Comes with a Fonso’s persona or a package, so it can’t be uninstalled here. Change the persona or the package on <xliff:g id="computer" example="Studio">%1$s</xliff:g> instead.</string>
+    <string name="flow_refused_managed_other">Comes with a Fonso’s persona or a package, so it can’t be changed here. Change the persona or the package on <xliff:g id="computer" example="Studio">%1$s</xliff:g> instead.</string>
     <!-- “It” is the flow. -->
     <string name="flow_refused_persona_off">It’s switched off for all Fonsos with this persona. Switch it on there first.</string>
     <!-- “Its Fonso”: the Fonso to which the flow belongs. “Retired”: put away for good. -->
@@ -6749,7 +6749,7 @@
     <string name="history_incomplete">This version of Alfonso can’t show all of this.</string>
     <!-- In place of the list. -->
     <string name="history_reading">Reading answers…</string>
-    <string name="history_nothing">Nothing here yet. When you answer a request, it appears here.</string>
+    <string name="history_nothing">Nothing here yet. When you answer a request, your answer appears here.</string>
     <!-- In place of the list, with a filter. -->
     <string name="history_none">No answers here.</string>
     <!-- Button that takes the filter away. -->
@@ -6768,7 +6768,7 @@
     <!-- Entry of a menu. The dots say that a question follows. -->
     <string name="history_delete">Delete history…</string>
     <string name="history_delete_ask">Delete the history on <xliff:g id="computer" example="Studio">%1$s</xliff:g>?</string>
-    <string name="history_delete_text">All answers that <xliff:g id="computer" example="Studio">%1$s</xliff:g> has kept are deleted. Permissions stay as they are. Backups keep the answers until newer ones replace them.</string>
+    <string name="history_delete_text">All answers that <xliff:g id="computer" example="Studio">%1$s</xliff:g> has kept are deleted. Permissions stay as they are. Backups keep the answers until newer backups replace them.</string>
     <string name="history_deleting">Deleting the history on <xliff:g id="computer" example="Studio">%1$s</xliff:g>…</string>
     <string name="history_checking"><xliff:g id="computer" example="Studio">%1$s</xliff:g>’s reply was lost. Checking whether the history was deleted…</string>
     <string name="history_done">The history on <xliff:g id="computer" example="Studio">%1$s</xliff:g> was deleted.</string>
