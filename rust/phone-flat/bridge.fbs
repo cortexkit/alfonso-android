@@ -3570,6 +3570,7 @@ enum InFeaturesPageVariant : ubyte {
   Artifacts,
   Members,
   Worker,
+  Restore,
 }
 
 enum InProgramsSaysVariant : ubyte {
@@ -7083,6 +7084,44 @@ enum InWorkerNoticeVariant : ubyte {
   NoAnswer,
 }
 
+enum InRestoreState : ubyte {
+  Running,
+  Stopped,
+  Partial,
+  Done,
+  Undone,
+  Expired,
+  Other,
+}
+
+enum InRestorePhase : ubyte {
+  Here,
+  Prepare,
+  Check,
+  Place,
+  Start,
+  Undo,
+  Other,
+}
+
+enum InRestorePartState : ubyte {
+  Waiting,
+  Held,
+  Preparing,
+  Prepared,
+  Placing,
+  Back,
+  LeftOut,
+  AsBefore,
+  Other,
+}
+
+enum InRestoreNotice : ubyte {
+  NotSent,
+  Refused,
+  MayHaveRun,
+}
+
 enum InFeaturesOpenVariant : ubyte {
   Programs,
   Run,
@@ -7113,6 +7152,7 @@ enum InFeaturesOpenVariant : ubyte {
   Artifacts,
   Members,
   Worker,
+  Restore,
 }
 
 enum InProgramsShownVariant : ubyte {
@@ -7684,6 +7724,7 @@ enum InFeaturesInputVariant : ubyte {
   Artifacts,
   Members,
   Worker,
+  Restore,
 }
 
 enum InFeaturesOnProgramsVariant : ubyte {
@@ -8069,6 +8110,10 @@ enum InFeaturesOnWorkerVariant : ubyte {
   Press,
   Dismiss,
   Confirm,
+}
+
+enum InFeaturesOnRestoreVariant : ubyte {
+  SetDone,
 }
 
 enum AnswerVariant : ubyte {
@@ -13625,6 +13670,7 @@ table InFeaturesPage {
   page: InArtifactsPage;
   members_page: InFeaturesMembersPage;
   worker_page: InFeaturesWorkerPage;
+  restore_page: InFeaturesRestorePage;
 }
 
 table InFeaturesProgramsPage {
@@ -19214,6 +19260,54 @@ table InWorkerNotice {
   code: string;
 }
 
+table InFeaturesRestorePage {
+  computer: string (required);
+  card: InRestoreCard;
+  card_same: bool;
+  notice: InRestoreNotice = null;
+  trouble: InCausesTrouble;
+  trouble_same: bool;
+}
+
+table InRestoreCard {
+  run: InRestoreRun;
+  todo: [InRestoreTask];
+}
+
+table InRestoreRun {
+  state: InRestoreState = null;
+  phase: InRestorePhase = null;
+  step_part: string;
+  undoing: bool = null;
+  bytes: InRestoreBytes;
+  alive: bool = null;
+  changed: bool = null;
+  lost_removed: bool = null;
+  lost_name: string;
+  lost_this_computer: bool = null;
+  parts: [InRestorePart];
+  trouble: InCausesTrouble;
+}
+
+table InRestoreBytes {
+  done: long;
+  total: long;
+}
+
+table InRestorePart {
+  id: string;
+  name: string;
+  state: InRestorePartState = null;
+  trouble: InCausesTrouble;
+}
+
+table InRestoreTask {
+  id: string;
+  done: bool = null;
+  pending: bool;
+  cause: InCausesTrouble;
+}
+
 table InFeaturesOpen {
   variant: InFeaturesOpenVariant;
   open_programs: InFeaturesOpenPrograms;
@@ -19244,6 +19338,7 @@ table InFeaturesOpen {
   open_artifacts: InFeaturesOpenArtifacts;
   open: InMembersOpen;
   open_worker: InFeaturesOpenWorker;
+  open_restore: InFeaturesOpenRestore;
 }
 
 table InFeaturesOpenPrograms {
@@ -19396,6 +19491,10 @@ table InMembersOpen {
   variant: InMembersOpenVariant;
   draft: InMembersDraft;
   room: string;
+}
+
+table InFeaturesOpenRestore {
+  computer: string (required);
 }
 
 table AlertSays {
@@ -20108,6 +20207,7 @@ table InFeaturesInput {
   on_artifacts: InFeaturesOnArtifacts;
   did: InMembersDid;
   on_worker: InFeaturesOnWorker;
+  on_restore: InFeaturesOnRestore;
 }
 
 table InFeaturesOnPrograms {
@@ -20418,6 +20518,12 @@ table InFeaturesOnWorker {
   action: InWorkerAction;
   mark: ulong;
   loss: InWorkerLoss;
+}
+
+table InFeaturesOnRestore {
+  variant: InFeaturesOnRestoreVariant;
+  id: string;
+  done: bool;
 }
 
 table Answer {

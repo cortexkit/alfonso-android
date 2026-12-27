@@ -1,0 +1,15 @@
+{
+  "recent": [],
+  "todo": {
+    "run": "rr_demo_garden",
+    "rows": [
+      {
+        "id": "rr_demo_garden_todo_1",
+        "module": "subc",
+        "code": "switch_on",
+        "group": "settings",
+        "done": false
+      }
+    ]
+  }
+}

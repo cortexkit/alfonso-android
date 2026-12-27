@@ -23912,6 +23912,18 @@ pub(crate) fn in_features_page<'a>(
             args.variant = flat::InFeaturesPageVariant::Worker;
             args.worker_page = Some(in_features_worker_page(to, its_worker_page));
         }
+        phone_all::Page::Restore(its_restore_page) => {
+            args.variant = flat::InFeaturesPageVariant::Restore;
+            let (last_restore_page,) = match last {
+                Some(phone_all::Page::Restore(last_restore_page, ..)) => (Some(last_restore_page),),
+                _ => (None,),
+            };
+            args.restore_page = Some(in_features_restore_page(
+                to,
+                its_restore_page,
+                last_restore_page,
+            ));
+        }
         #[allow(unreachable_patterns)]
         _ => unreachable!("a feature that isn't in the app"),
     }
@@ -49302,6 +49314,243 @@ pub(crate) fn in_worker_notice<'a>(
     flat::InWorkerNotice::create(to, &args)
 }
 
+pub(crate) fn in_features_restore_page<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::RestorePage,
+    last: Option<&phone_all::RestorePage>,
+) -> WIPOffset<flat::InFeaturesRestorePage<'a>> {
+    let phone_all::RestorePage {
+        computer: its_computer,
+        card: its_card,
+        notice: its_notice,
+        trouble: its_trouble,
+    } = from;
+    let (last_card, last_trouble) = match last {
+        Some(phone_all::RestorePage {
+            card: last_card,
+            trouble: last_trouble,
+            ..
+        }) => (Some(last_card), Some(last_trouble)),
+        _ => (None, None),
+    };
+    let args = flat::InFeaturesRestorePageArgs {
+        computer: Some(to.create_string(its_computer.as_str())),
+        card: if matches!((its_card, last_card), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other))
+        {
+            None
+        } else {
+            match its_card {
+                Some(it) => Some(in_restore_card(to, (&**it))),
+                None => None,
+            }
+        },
+        card_same: matches!((its_card, last_card), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other)),
+        notice: its_notice.as_ref().map(|it| in_restore_notice(it)),
+        trouble: if matches!((its_trouble, last_trouble), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other))
+        {
+            None
+        } else {
+            match its_trouble {
+                Some(it) => Some(in_causes_trouble(to, (&**it))),
+                None => None,
+            }
+        },
+        trouble_same: matches!((its_trouble, last_trouble), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other)),
+    };
+    flat::InFeaturesRestorePage::create(to, &args)
+}
+
+pub(crate) fn in_restore_card<'a>(
+    to: &mut To<'a>,
+    from: &phone_restore::Card,
+) -> WIPOffset<flat::InRestoreCard<'a>> {
+    let phone_restore::Card {
+        run: its_run,
+        todo: its_todo,
+    } = from;
+    let args = flat::InRestoreCardArgs {
+        run: match its_run {
+            Some(it) => Some(in_restore_run(to, it)),
+            None => None,
+        },
+        todo: if its_todo.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_todo.iter(), |to, it| {
+                in_restore_task(to, it)
+            }))
+        },
+    };
+    flat::InRestoreCard::create(to, &args)
+}
+
+pub(crate) fn in_restore_run<'a>(
+    to: &mut To<'a>,
+    from: &phone_restore::Run,
+) -> WIPOffset<flat::InRestoreRun<'a>> {
+    let phone_restore::Run {
+        state: its_state,
+        phase: its_phase,
+        step_part: its_step_part,
+        undoing: its_undoing,
+        bytes: its_bytes,
+        alive: its_alive,
+        changed: its_changed,
+        lost_removed: its_lost_removed,
+        lost_name: its_lost_name,
+        lost_this_computer: its_lost_this_computer,
+        parts: its_parts,
+        trouble: its_trouble,
+    } = from;
+    let args = flat::InRestoreRunArgs {
+        state: its_state.as_ref().map(|it| in_restore_state(it)),
+        phase: its_phase.as_ref().map(|it| in_restore_phase(it)),
+        step_part: match its_step_part {
+            Some(it) => Some(to.create_string(it)),
+            None => None,
+        },
+        undoing: its_undoing.as_ref().map(|it| *it),
+        bytes: match its_bytes {
+            Some(it) => Some(in_restore_bytes(to, it)),
+            None => None,
+        },
+        alive: its_alive.as_ref().map(|it| *it),
+        changed: its_changed.as_ref().map(|it| *it),
+        lost_removed: its_lost_removed.as_ref().map(|it| *it),
+        lost_name: match its_lost_name {
+            Some(it) => Some(to.create_string(it)),
+            None => None,
+        },
+        lost_this_computer: its_lost_this_computer.as_ref().map(|it| *it),
+        parts: if its_parts.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_parts.iter(), |to, it| {
+                in_restore_part(to, it)
+            }))
+        },
+        trouble: match its_trouble {
+            Some(it) => Some(in_causes_trouble(to, it)),
+            None => None,
+        },
+    };
+    flat::InRestoreRun::create(to, &args)
+}
+
+pub(crate) fn in_restore_state(from: &phone_restore::State) -> flat::InRestoreState {
+    match from {
+        phone_restore::State::Running => flat::InRestoreState::Running,
+        phone_restore::State::Stopped => flat::InRestoreState::Stopped,
+        phone_restore::State::Partial => flat::InRestoreState::Partial,
+        phone_restore::State::Done => flat::InRestoreState::Done,
+        phone_restore::State::Undone => flat::InRestoreState::Undone,
+        phone_restore::State::Expired => flat::InRestoreState::Expired,
+        phone_restore::State::Other => flat::InRestoreState::Other,
+    }
+}
+
+pub(crate) fn in_restore_phase(from: &phone_restore::Phase) -> flat::InRestorePhase {
+    match from {
+        phone_restore::Phase::Here => flat::InRestorePhase::Here,
+        phone_restore::Phase::Prepare => flat::InRestorePhase::Prepare,
+        phone_restore::Phase::Check => flat::InRestorePhase::Check,
+        phone_restore::Phase::Place => flat::InRestorePhase::Place,
+        phone_restore::Phase::Start => flat::InRestorePhase::Start,
+        phone_restore::Phase::Undo => flat::InRestorePhase::Undo,
+        phone_restore::Phase::Other => flat::InRestorePhase::Other,
+    }
+}
+
+pub(crate) fn in_restore_bytes<'a>(
+    to: &mut To<'a>,
+    from: &phone_restore::Bytes,
+) -> WIPOffset<flat::InRestoreBytes<'a>> {
+    let phone_restore::Bytes {
+        done: its_done,
+        total: its_total,
+    } = from;
+    let args = flat::InRestoreBytesArgs {
+        done: *its_done,
+        total: *its_total,
+    };
+    flat::InRestoreBytes::create(to, &args)
+}
+
+pub(crate) fn in_restore_part<'a>(
+    to: &mut To<'a>,
+    from: &phone_restore::Part,
+) -> WIPOffset<flat::InRestorePart<'a>> {
+    let phone_restore::Part {
+        id: its_id,
+        name: its_name,
+        state: its_state,
+        trouble: its_trouble,
+    } = from;
+    let args = flat::InRestorePartArgs {
+        id: match its_id {
+            Some(it) => Some(to.create_string(it)),
+            None => None,
+        },
+        name: match its_name {
+            Some(it) => Some(to.create_string(it)),
+            None => None,
+        },
+        state: its_state.as_ref().map(|it| in_restore_part_state(it)),
+        trouble: match its_trouble {
+            Some(it) => Some(in_causes_trouble(to, it)),
+            None => None,
+        },
+    };
+    flat::InRestorePart::create(to, &args)
+}
+
+pub(crate) fn in_restore_part_state(from: &phone_restore::PartState) -> flat::InRestorePartState {
+    match from {
+        phone_restore::PartState::Waiting => flat::InRestorePartState::Waiting,
+        phone_restore::PartState::Held => flat::InRestorePartState::Held,
+        phone_restore::PartState::Preparing => flat::InRestorePartState::Preparing,
+        phone_restore::PartState::Prepared => flat::InRestorePartState::Prepared,
+        phone_restore::PartState::Placing => flat::InRestorePartState::Placing,
+        phone_restore::PartState::Back => flat::InRestorePartState::Back,
+        phone_restore::PartState::LeftOut => flat::InRestorePartState::LeftOut,
+        phone_restore::PartState::AsBefore => flat::InRestorePartState::AsBefore,
+        phone_restore::PartState::Other => flat::InRestorePartState::Other,
+    }
+}
+
+pub(crate) fn in_restore_task<'a>(
+    to: &mut To<'a>,
+    from: &phone_restore::Task,
+) -> WIPOffset<flat::InRestoreTask<'a>> {
+    let phone_restore::Task {
+        id: its_id,
+        done: its_done,
+        pending: its_pending,
+        cause: its_cause,
+    } = from;
+    let args = flat::InRestoreTaskArgs {
+        id: match its_id {
+            Some(it) => Some(to.create_string(it)),
+            None => None,
+        },
+        done: its_done.as_ref().map(|it| *it),
+        pending: *its_pending,
+        cause: match its_cause {
+            Some(it) => Some(in_causes_trouble(to, it)),
+            None => None,
+        },
+    };
+    flat::InRestoreTask::create(to, &args)
+}
+
+pub(crate) fn in_restore_notice(from: &phone_restore::Notice) -> flat::InRestoreNotice {
+    match from {
+        phone_restore::Notice::NotSent => flat::InRestoreNotice::NotSent,
+        phone_restore::Notice::Refused => flat::InRestoreNotice::Refused,
+        phone_restore::Notice::MayHaveRun => flat::InRestoreNotice::MayHaveRun,
+    }
+}
+
 pub(crate) fn in_features_open<'a>(
     to: &mut To<'a>,
     from: &phone_all::Open,
@@ -49423,6 +49672,10 @@ pub(crate) fn in_features_open<'a>(
         phone_all::Open::Worker(its_open_worker) => {
             args.variant = flat::InFeaturesOpenVariant::Worker;
             args.open_worker = Some(in_features_open_worker(to, its_open_worker));
+        }
+        phone_all::Open::Restore(its_open_restore) => {
+            args.variant = flat::InFeaturesOpenVariant::Restore;
+            args.open_restore = Some(in_features_open_restore(to, its_open_restore));
         }
         #[allow(unreachable_patterns)]
         _ => unreachable!("a feature that isn't in the app"),
@@ -49964,6 +50217,19 @@ pub(crate) fn in_members_open<'a>(
         }
     }
     flat::InMembersOpen::create(to, &args)
+}
+
+pub(crate) fn in_features_open_restore<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::OpenRestore,
+) -> WIPOffset<flat::InFeaturesOpenRestore<'a>> {
+    let phone_all::OpenRestore {
+        computer: its_computer,
+    } = from;
+    let args = flat::InFeaturesOpenRestoreArgs {
+        computer: Some(to.create_string(its_computer.as_str())),
+    };
+    flat::InFeaturesOpenRestore::create(to, &args)
 }
 
 pub(crate) fn alert_says<'a>(

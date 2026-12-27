@@ -61,6 +61,7 @@ import io.cortexkit.alfonso.bridge.features.OpenProject as OpenProjectOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenQuotas as OpenQuotasOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenReach as OpenReachOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenRecovery as OpenRecoveryOfFeatures
+import io.cortexkit.alfonso.bridge.features.OpenRestore as OpenRestoreOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenRun as OpenRunOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenSecrets as OpenSecretsOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenSetup as OpenSetupOfFeatures
@@ -87,6 +88,7 @@ import io.cortexkit.alfonso.bridge.features.ReachPage as ReachPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.ReadNow as ReadNowOfFeatures
 import io.cortexkit.alfonso.bridge.features.RecoveryPage as RecoveryPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.RefusedMessage as RefusedMessageOfFeatures
+import io.cortexkit.alfonso.bridge.features.RestorePage as RestorePageOfFeatures
 import io.cortexkit.alfonso.bridge.features.RunPage as RunPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.RunsOn as RunsOnOfFeatures
 import io.cortexkit.alfonso.bridge.features.SecretsFonso as SecretsFonsoOfFeatures
@@ -120,6 +122,7 @@ import io.cortexkit.alfonso.bridge.flat.InCatalogList as FlatInCatalogList
 import io.cortexkit.alfonso.bridge.flat.InCatalogPackage as FlatInCatalogPackage
 import io.cortexkit.alfonso.bridge.flat.InCatalogPackageId as FlatInCatalogPackageId
 import io.cortexkit.alfonso.bridge.flat.InCatalogView as FlatInCatalogView
+import io.cortexkit.alfonso.bridge.flat.InCausesTrouble as FlatInCausesTrouble
 import io.cortexkit.alfonso.bridge.flat.InConnectionsConnectionKey as FlatInConnectionsConnectionKey
 import io.cortexkit.alfonso.bridge.flat.InConnectionsConnectionPage as FlatInConnectionsConnectionPage
 import io.cortexkit.alfonso.bridge.flat.InConnectionsDraftPage as FlatInConnectionsDraftPage
@@ -193,6 +196,7 @@ import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenQuotas as FlatInFeaturesOp
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenReach as FlatInFeaturesOpenReach
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenRecovery as FlatInFeaturesOpenRecovery
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenRecoveryVariant as FlatInFeaturesOpenRecoveryVariant
+import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenRestore as FlatInFeaturesOpenRestore
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenRun as FlatInFeaturesOpenRun
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenSecrets as FlatInFeaturesOpenSecrets
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenSecretsVariant as FlatInFeaturesOpenSecretsVariant
@@ -225,6 +229,7 @@ import io.cortexkit.alfonso.bridge.flat.InFeaturesReachPage as FlatInFeaturesRea
 import io.cortexkit.alfonso.bridge.flat.InFeaturesRecoveryPage as FlatInFeaturesRecoveryPage
 import io.cortexkit.alfonso.bridge.flat.InFeaturesRecoveryPageVariant as FlatInFeaturesRecoveryPageVariant
 import io.cortexkit.alfonso.bridge.flat.InFeaturesRefusedMessage as FlatInFeaturesRefusedMessage
+import io.cortexkit.alfonso.bridge.flat.InFeaturesRestorePage as FlatInFeaturesRestorePage
 import io.cortexkit.alfonso.bridge.flat.InFeaturesRunPage as FlatInFeaturesRunPage
 import io.cortexkit.alfonso.bridge.flat.InFeaturesRunsOn as FlatInFeaturesRunsOn
 import io.cortexkit.alfonso.bridge.flat.InFeaturesSecretsFonso as FlatInFeaturesSecretsFonso
@@ -287,6 +292,7 @@ import io.cortexkit.alfonso.bridge.flat.InReachPage as FlatInReachPage
 import io.cortexkit.alfonso.bridge.flat.InReachServicePage as FlatInReachServicePage
 import io.cortexkit.alfonso.bridge.flat.InRecoveryOpeningPage as FlatInRecoveryOpeningPage
 import io.cortexkit.alfonso.bridge.flat.InRecoveryPage as FlatInRecoveryPage
+import io.cortexkit.alfonso.bridge.flat.InRestoreCard as FlatInRestoreCard
 import io.cortexkit.alfonso.bridge.flat.InRunShown as FlatInRunShown
 import io.cortexkit.alfonso.bridge.flat.InRunStands as FlatInRunStands
 import io.cortexkit.alfonso.bridge.flat.InSecretsPage as FlatInSecretsPage
@@ -448,6 +454,7 @@ internal class FeaturesReader(private val all: DownReader) {
     private val inFeaturesOpenReachAt = FlatInFeaturesReachAt()
     private val inFeaturesOpenReachOpenReach = FlatInFeaturesOpenReach()
     private val inFeaturesOpenRecoveryOpenRecovery = FlatInFeaturesOpenRecovery()
+    private val inFeaturesOpenRestoreOpenRestore = FlatInFeaturesOpenRestore()
     private val inFeaturesOpenRunOpenRun = FlatInFeaturesOpenRun()
     private val inFeaturesOpenSecretsOpenSecrets = FlatInFeaturesOpenSecrets()
     private val inFeaturesOpenSetupOpenSetup = FlatInFeaturesOpenSetup()
@@ -485,6 +492,7 @@ internal class FeaturesReader(private val all: DownReader) {
     private val inFeaturesPageQuotasQuotasPage = FlatInFeaturesQuotasPage()
     private val inFeaturesPageReachReachPage = FlatInFeaturesReachPage()
     private val inFeaturesPageRecoveryRecoveryPage = FlatInFeaturesRecoveryPage()
+    private val inFeaturesPageRestoreRestorePage = FlatInFeaturesRestorePage()
     private val inFeaturesPageRunRunPage = FlatInFeaturesRunPage()
     private val inFeaturesPageSecretsSecretsPage = FlatInFeaturesSecretsPage()
     private val inFeaturesPageSetupSetupPage = FlatInFeaturesSetupPage()
@@ -519,6 +527,8 @@ internal class FeaturesReader(private val all: DownReader) {
     private val inFeaturesRecoveryPageCardCardPage = FlatInFeaturesCardPage()
     private val inFeaturesRecoveryPageFileFilePage = FlatInFeaturesFilePage()
     private val inFeaturesRefusedMessageProgram = FlatInProgramsProgram()
+    private val inFeaturesRestorePageCard = FlatInRestoreCard()
+    private val inFeaturesRestorePageTrouble = FlatInCausesTrouble()
     private val inFeaturesRunPageBy = FlatInFeaturesStartedBy()
     private val inFeaturesRunPageComputer = FlatInFeaturesRunsOn()
     private val inFeaturesRunPageShown = FlatInRunShown()
@@ -661,6 +671,9 @@ internal class FeaturesReader(private val all: DownReader) {
         )
         FlatInFeaturesPageVariant.Worker -> PageOfFeatures.Worker(
             workerPage = inFeaturesWorkerPage(from.workerPage(inFeaturesPageWorkerWorkerPage)),
+        )
+        FlatInFeaturesPageVariant.Restore -> PageOfFeatures.Restore(
+            restorePage = inFeaturesRestorePage(from.restorePage(inFeaturesPageRestoreRestorePage), (last as? PageOfFeatures.Restore)?.restorePage),
         )
         else -> throw BadBytes("PageOfFeatures $variant")
     }
@@ -1190,6 +1203,13 @@ internal class FeaturesReader(private val all: DownReader) {
         work = all.details.inDetailsWorkKey(from.work(inFeaturesOpenWorkerWork)),
     )
 
+    fun inFeaturesRestorePage(from: FlatInFeaturesRestorePage, last: RestorePageOfFeatures? = null): RestorePageOfFeatures = RestorePageOfFeatures(
+        computer = ComputerKey(from.computer()),
+        card = if (from.cardSame()) before(last).card else from.card(inFeaturesRestorePageCard)?.let { all.restore.inRestoreCard(it) },
+        notice = if (from.hasNotice()) all.restore.inRestoreNotice(from.notice()) else null,
+        trouble = if (from.troubleSame()) before(last).trouble else from.trouble(inFeaturesRestorePageTrouble)?.let { all.causes.inCausesTrouble(it) },
+    )
+
     fun inFeaturesOpen(from: FlatInFeaturesOpen): OpenOfFeatures = when (val variant = from.variant()) {
         FlatInFeaturesOpenVariant.Programs -> OpenOfFeatures.Programs(
             openPrograms = inFeaturesOpenPrograms(from.openPrograms(inFeaturesOpenProgramsOpenPrograms)),
@@ -1271,6 +1291,9 @@ internal class FeaturesReader(private val all: DownReader) {
         )
         FlatInFeaturesOpenVariant.Worker -> OpenOfFeatures.Worker(
             openWorker = inFeaturesOpenWorker(from.openWorker(inFeaturesOpenWorkerOpenWorker)),
+        )
+        FlatInFeaturesOpenVariant.Restore -> OpenOfFeatures.Restore(
+            openRestore = inFeaturesOpenRestore(from.openRestore(inFeaturesOpenRestoreOpenRestore)),
         )
         else -> throw BadBytes("OpenOfFeatures $variant")
     }
@@ -1412,6 +1435,10 @@ internal class FeaturesReader(private val all: DownReader) {
     fun inFeaturesOpenArtifacts(from: FlatInFeaturesOpenArtifacts): OpenArtifactsOfFeatures = OpenArtifactsOfFeatures(
         fonso = FonsoId(from.fonso()),
         isInFront = from.isInFront(),
+    )
+
+    fun inFeaturesOpenRestore(from: FlatInFeaturesOpenRestore): OpenRestoreOfFeatures = OpenRestoreOfFeatures(
+        computer = ComputerKey(from.computer()),
     )
 
     private fun pairOfComputerKeyAndComputerName(from: FlatPairOfComputerKeyAndComputerName) = Pair(ComputerKey(from.first()), all.views.computerName(from.second(pairOfComputerKeyAndComputerNameSecond)))

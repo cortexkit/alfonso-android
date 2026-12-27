@@ -756,6 +756,9 @@ impl Walk {
                     id: "wi_demo_lower_loop".into(),
                 },
             }),
+            Open::Restore(all::OpenRestore {
+                computer: computer.clone(),
+            }),
         ];
 
         let mut visited = BTreeSet::new();
@@ -770,6 +773,15 @@ impl Walk {
                     self.feature_tap(feature, page, Input::Context(all::OnContext::NearTheEnd))
                 }
                 "notices" => self.notice_taps(page),
+                "restore" => {
+                    let phone_all::Page::Restore(restore) = self.feature_page(feature, page) else {
+                        panic!("the restore card didn't open");
+                    };
+                    let card = restore.card.expect("the computer has a to-do list");
+                    assert_eq!(card.todo.len(), 1);
+                    assert_eq!(card.todo[0].done, Some(false));
+                    assert!(card.todo[0].cause.is_some());
+                }
                 "makeup" => {
                     for tab in [
                         phone_makeup::Tab::Flows,

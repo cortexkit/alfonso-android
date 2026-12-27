@@ -2173,6 +2173,7 @@ dependencies = [
  "phone-quotas",
  "phone-reach",
  "phone-recovery",
+ "phone-restore",
  "phone-rooms",
  "phone-run",
  "phone-secrets",
@@ -2320,6 +2321,7 @@ dependencies = [
  "phone-quotas",
  "phone-reach",
  "phone-recovery",
+ "phone-restore",
  "phone-rooms",
  "phone-run",
  "phone-secrets",
@@ -2999,6 +3001,15 @@ dependencies = [
  "serde_json",
  "sha2 0.10.9",
  "zeroize",
+]
+
+[[package]]
+name = "phone-restore"
+version = "0.1.0"
+dependencies = [
+ "phone-causes",
+ "phone-wire",
+ "serde_json",
 ]
 
 [[package]]

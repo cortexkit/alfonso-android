@@ -41,6 +41,7 @@ phone-history = { path = "../phone-history" }
 phone-journey = { path = "../phone-journey" }
 phone-profile = { path = "../phone-profile" }
 phone-reach = { path = "../phone-reach" }
+phone-restore = { path = "../phone-restore" }
 phone-recovery = { path = "../phone-recovery" }
 phone-automations = { path = "../phone-automations" }
 phone-feature = { path = "../phone-feature" }

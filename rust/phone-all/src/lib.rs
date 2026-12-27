@@ -32,6 +32,7 @@ mod project;
 mod quotas;
 mod reach;
 mod recovery;
+mod restore;
 mod run;
 mod secrets;
 mod setup;
@@ -75,6 +76,7 @@ features! {
     Artifacts: artifacts::Artifacts;
     Members: members::Members;
     Worker: worker::Worker;
+    Restore: restore::Restore;
     #[cfg(feature = "small")]
     Small: small::Small;
 }
@@ -123,6 +125,7 @@ pub use recovery::{
     CardNow, CardPage, FilePage, MakingNow, OnRecovery, OpenRecovery, Recovery, RecoveryPage,
     UnfinishedFile,
 };
+pub use restore::{OnRestore, OpenRestore, Restore, RestorePage};
 pub use run::{OnRun, OpenRun, Run, RunPage, RunsOn, StartedBy};
 pub use secrets::{OnSecrets, OpenSecrets, Secrets, SecretsFonso, SecretsPage};
 pub use setup::{OnSetup, OpenSetup, Setup, SetupPage};

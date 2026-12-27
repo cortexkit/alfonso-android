@@ -147,6 +147,9 @@ internal class DownWriter(private val to: FlatBufferBuilder) {
     private var cachedRecovery: RecoveryDownWriter? = null
     internal val recovery: RecoveryDownWriter
         get() = cachedRecovery ?: RecoveryDownWriter(this, to).also { cachedRecovery = it }
+    private var cachedRestore: RestoreDownWriter? = null
+    internal val restore: RestoreDownWriter
+        get() = cachedRestore ?: RestoreDownWriter(this, to).also { cachedRestore = it }
     private var cachedRooms: RoomsDownWriter? = null
     internal val rooms: RoomsDownWriter
         get() = cachedRooms ?: RoomsDownWriter(this, to).also { cachedRooms = it }

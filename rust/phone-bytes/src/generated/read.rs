@@ -1801,6 +1801,9 @@ pub(crate) fn in_features_open(
         flat::InFeaturesOpenVariant::Worker => phone_all::Open::Worker(in_features_open_worker(
             from.open_worker().ok_or(Malformed)?,
         )?),
+        flat::InFeaturesOpenVariant::Restore => phone_all::Open::Restore(in_features_open_restore(
+            from.open_restore().ok_or(Malformed)?,
+        )?),
         _ => return Err(Malformed),
     })
 }
@@ -2167,6 +2170,14 @@ pub(crate) fn in_members_open(
             phone_members::Open::Room(from.room().ok_or(Malformed)?.into())
         }
         _ => return Err(Malformed),
+    })
+}
+
+pub(crate) fn in_features_open_restore(
+    from: flat::InFeaturesOpenRestore<'_>,
+) -> Result<phone_all::OpenRestore, Malformed> {
+    Ok(phone_all::OpenRestore {
+        computer: from.computer().into(),
     })
 }
 
@@ -3996,6 +4007,9 @@ pub(crate) fn in_features_input(
         flat::InFeaturesInputVariant::Worker => {
             phone_all::Input::Worker(in_features_on_worker(from.on_worker().ok_or(Malformed)?)?)
         }
+        flat::InFeaturesInputVariant::Restore => {
+            phone_all::Input::Restore(in_features_on_restore(from.on_restore().ok_or(Malformed)?)?)
+        }
         _ => return Err(Malformed),
     })
 }
@@ -5023,6 +5037,18 @@ pub(crate) fn in_features_on_worker(
                 Some(it) => Some(in_worker_loss(it)?),
                 None => None,
             },
+        },
+        _ => return Err(Malformed),
+    })
+}
+
+pub(crate) fn in_features_on_restore(
+    from: flat::InFeaturesOnRestore<'_>,
+) -> Result<phone_all::OnRestore, Malformed> {
+    Ok(match from.variant() {
+        flat::InFeaturesOnRestoreVariant::SetDone => phone_all::OnRestore::SetDone {
+            id: from.id().ok_or(Malformed)?.into(),
+            done: from.done(),
         },
         _ => return Err(Malformed),
     })

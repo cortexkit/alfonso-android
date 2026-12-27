@@ -41432,10 +41432,10 @@ impl flatbuffers::SimpleToVerifyInSlice for OfFeatureVariant {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_IN_FEATURES_PAGE_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_IN_FEATURES_PAGE_VARIANT: u8 = 28;
+pub const ENUM_MAX_IN_FEATURES_PAGE_VARIANT: u8 = 29;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_IN_FEATURES_PAGE_VARIANT: [InFeaturesPageVariant; 29] = [
+pub const ENUM_VALUES_IN_FEATURES_PAGE_VARIANT: [InFeaturesPageVariant; 30] = [
   InFeaturesPageVariant::Programs,
   InFeaturesPageVariant::Run,
   InFeaturesPageVariant::Budgets,
@@ -41465,6 +41465,7 @@ pub const ENUM_VALUES_IN_FEATURES_PAGE_VARIANT: [InFeaturesPageVariant; 29] = [
   InFeaturesPageVariant::Artifacts,
   InFeaturesPageVariant::Members,
   InFeaturesPageVariant::Worker,
+  InFeaturesPageVariant::Restore,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -41501,9 +41502,10 @@ impl InFeaturesPageVariant {
   pub const Artifacts: Self = Self(26);
   pub const Members: Self = Self(27);
   pub const Worker: Self = Self(28);
+  pub const Restore: Self = Self(29);
 
   pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 28;
+  pub const ENUM_MAX: u8 = 29;
   pub const ENUM_VALUES: &'static [Self] = &[
     Self::Programs,
     Self::Run,
@@ -41534,6 +41536,7 @@ impl InFeaturesPageVariant {
     Self::Artifacts,
     Self::Members,
     Self::Worker,
+    Self::Restore,
   ];
   /// Returns the variant's name or "" if unknown.
   pub fn variant_name(self) -> Option<&'static str> {
@@ -41567,6 +41570,7 @@ impl InFeaturesPageVariant {
       Self::Artifacts => Some("Artifacts"),
       Self::Members => Some("Members"),
       Self::Worker => Some("Worker"),
+      Self::Restore => Some("Restore"),
       _ => None,
     }
   }
@@ -84007,12 +84011,424 @@ impl<'a> flatbuffers::Verifiable for InWorkerNoticeVariant {
 
 impl flatbuffers::SimpleToVerifyInSlice for InWorkerNoticeVariant {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MIN_IN_FEATURES_OPEN_VARIANT: u8 = 0;
+pub const ENUM_MIN_IN_RESTORE_STATE: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_IN_FEATURES_OPEN_VARIANT: u8 = 28;
+pub const ENUM_MAX_IN_RESTORE_STATE: u8 = 6;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_IN_FEATURES_OPEN_VARIANT: [InFeaturesOpenVariant; 29] = [
+pub const ENUM_VALUES_IN_RESTORE_STATE: [InRestoreState; 7] = [
+  InRestoreState::Running,
+  InRestoreState::Stopped,
+  InRestoreState::Partial,
+  InRestoreState::Done,
+  InRestoreState::Undone,
+  InRestoreState::Expired,
+  InRestoreState::Other,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct InRestoreState(pub u8);
+#[allow(non_upper_case_globals)]
+impl InRestoreState {
+  pub const Running: Self = Self(0);
+  pub const Stopped: Self = Self(1);
+  pub const Partial: Self = Self(2);
+  pub const Done: Self = Self(3);
+  pub const Undone: Self = Self(4);
+  pub const Expired: Self = Self(5);
+  pub const Other: Self = Self(6);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 6;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::Running,
+    Self::Stopped,
+    Self::Partial,
+    Self::Done,
+    Self::Undone,
+    Self::Expired,
+    Self::Other,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::Running => Some("Running"),
+      Self::Stopped => Some("Stopped"),
+      Self::Partial => Some("Partial"),
+      Self::Done => Some("Done"),
+      Self::Undone => Some("Undone"),
+      Self::Expired => Some("Expired"),
+      Self::Other => Some("Other"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for InRestoreState {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for InRestoreState {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for InRestoreState {
+    type Output = InRestoreState;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for InRestoreState {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for InRestoreState {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for InRestoreState {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_IN_RESTORE_PHASE: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_IN_RESTORE_PHASE: u8 = 6;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_IN_RESTORE_PHASE: [InRestorePhase; 7] = [
+  InRestorePhase::Here,
+  InRestorePhase::Prepare,
+  InRestorePhase::Check,
+  InRestorePhase::Place,
+  InRestorePhase::Start,
+  InRestorePhase::Undo,
+  InRestorePhase::Other,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct InRestorePhase(pub u8);
+#[allow(non_upper_case_globals)]
+impl InRestorePhase {
+  pub const Here: Self = Self(0);
+  pub const Prepare: Self = Self(1);
+  pub const Check: Self = Self(2);
+  pub const Place: Self = Self(3);
+  pub const Start: Self = Self(4);
+  pub const Undo: Self = Self(5);
+  pub const Other: Self = Self(6);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 6;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::Here,
+    Self::Prepare,
+    Self::Check,
+    Self::Place,
+    Self::Start,
+    Self::Undo,
+    Self::Other,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::Here => Some("Here"),
+      Self::Prepare => Some("Prepare"),
+      Self::Check => Some("Check"),
+      Self::Place => Some("Place"),
+      Self::Start => Some("Start"),
+      Self::Undo => Some("Undo"),
+      Self::Other => Some("Other"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for InRestorePhase {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for InRestorePhase {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for InRestorePhase {
+    type Output = InRestorePhase;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for InRestorePhase {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for InRestorePhase {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for InRestorePhase {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_IN_RESTORE_PART_STATE: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_IN_RESTORE_PART_STATE: u8 = 8;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_IN_RESTORE_PART_STATE: [InRestorePartState; 9] = [
+  InRestorePartState::Waiting,
+  InRestorePartState::Held,
+  InRestorePartState::Preparing,
+  InRestorePartState::Prepared,
+  InRestorePartState::Placing,
+  InRestorePartState::Back,
+  InRestorePartState::LeftOut,
+  InRestorePartState::AsBefore,
+  InRestorePartState::Other,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct InRestorePartState(pub u8);
+#[allow(non_upper_case_globals)]
+impl InRestorePartState {
+  pub const Waiting: Self = Self(0);
+  pub const Held: Self = Self(1);
+  pub const Preparing: Self = Self(2);
+  pub const Prepared: Self = Self(3);
+  pub const Placing: Self = Self(4);
+  pub const Back: Self = Self(5);
+  pub const LeftOut: Self = Self(6);
+  pub const AsBefore: Self = Self(7);
+  pub const Other: Self = Self(8);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 8;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::Waiting,
+    Self::Held,
+    Self::Preparing,
+    Self::Prepared,
+    Self::Placing,
+    Self::Back,
+    Self::LeftOut,
+    Self::AsBefore,
+    Self::Other,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::Waiting => Some("Waiting"),
+      Self::Held => Some("Held"),
+      Self::Preparing => Some("Preparing"),
+      Self::Prepared => Some("Prepared"),
+      Self::Placing => Some("Placing"),
+      Self::Back => Some("Back"),
+      Self::LeftOut => Some("LeftOut"),
+      Self::AsBefore => Some("AsBefore"),
+      Self::Other => Some("Other"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for InRestorePartState {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for InRestorePartState {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for InRestorePartState {
+    type Output = InRestorePartState;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for InRestorePartState {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for InRestorePartState {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for InRestorePartState {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_IN_RESTORE_NOTICE: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_IN_RESTORE_NOTICE: u8 = 2;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_IN_RESTORE_NOTICE: [InRestoreNotice; 3] = [
+  InRestoreNotice::NotSent,
+  InRestoreNotice::Refused,
+  InRestoreNotice::MayHaveRun,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct InRestoreNotice(pub u8);
+#[allow(non_upper_case_globals)]
+impl InRestoreNotice {
+  pub const NotSent: Self = Self(0);
+  pub const Refused: Self = Self(1);
+  pub const MayHaveRun: Self = Self(2);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 2;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::NotSent,
+    Self::Refused,
+    Self::MayHaveRun,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::NotSent => Some("NotSent"),
+      Self::Refused => Some("Refused"),
+      Self::MayHaveRun => Some("MayHaveRun"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for InRestoreNotice {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for InRestoreNotice {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for InRestoreNotice {
+    type Output = InRestoreNotice;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for InRestoreNotice {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for InRestoreNotice {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for InRestoreNotice {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_IN_FEATURES_OPEN_VARIANT: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_IN_FEATURES_OPEN_VARIANT: u8 = 29;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_IN_FEATURES_OPEN_VARIANT: [InFeaturesOpenVariant; 30] = [
   InFeaturesOpenVariant::Programs,
   InFeaturesOpenVariant::Run,
   InFeaturesOpenVariant::Budgets,
@@ -84042,6 +84458,7 @@ pub const ENUM_VALUES_IN_FEATURES_OPEN_VARIANT: [InFeaturesOpenVariant; 29] = [
   InFeaturesOpenVariant::Artifacts,
   InFeaturesOpenVariant::Members,
   InFeaturesOpenVariant::Worker,
+  InFeaturesOpenVariant::Restore,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -84078,9 +84495,10 @@ impl InFeaturesOpenVariant {
   pub const Artifacts: Self = Self(26);
   pub const Members: Self = Self(27);
   pub const Worker: Self = Self(28);
+  pub const Restore: Self = Self(29);
 
   pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 28;
+  pub const ENUM_MAX: u8 = 29;
   pub const ENUM_VALUES: &'static [Self] = &[
     Self::Programs,
     Self::Run,
@@ -84111,6 +84529,7 @@ impl InFeaturesOpenVariant {
     Self::Artifacts,
     Self::Members,
     Self::Worker,
+    Self::Restore,
   ];
   /// Returns the variant's name or "" if unknown.
   pub fn variant_name(self) -> Option<&'static str> {
@@ -84144,6 +84563,7 @@ impl InFeaturesOpenVariant {
       Self::Artifacts => Some("Artifacts"),
       Self::Members => Some("Members"),
       Self::Worker => Some("Worker"),
+      Self::Restore => Some("Restore"),
       _ => None,
     }
   }
@@ -90453,10 +90873,10 @@ impl flatbuffers::SimpleToVerifyInSlice for OnFeatureVariant {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_IN_FEATURES_INPUT_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_IN_FEATURES_INPUT_VARIANT: u8 = 28;
+pub const ENUM_MAX_IN_FEATURES_INPUT_VARIANT: u8 = 29;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_IN_FEATURES_INPUT_VARIANT: [InFeaturesInputVariant; 29] = [
+pub const ENUM_VALUES_IN_FEATURES_INPUT_VARIANT: [InFeaturesInputVariant; 30] = [
   InFeaturesInputVariant::Programs,
   InFeaturesInputVariant::Run,
   InFeaturesInputVariant::Budgets,
@@ -90486,6 +90906,7 @@ pub const ENUM_VALUES_IN_FEATURES_INPUT_VARIANT: [InFeaturesInputVariant; 29] = 
   InFeaturesInputVariant::Artifacts,
   InFeaturesInputVariant::Members,
   InFeaturesInputVariant::Worker,
+  InFeaturesInputVariant::Restore,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -90522,9 +90943,10 @@ impl InFeaturesInputVariant {
   pub const Artifacts: Self = Self(26);
   pub const Members: Self = Self(27);
   pub const Worker: Self = Self(28);
+  pub const Restore: Self = Self(29);
 
   pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 28;
+  pub const ENUM_MAX: u8 = 29;
   pub const ENUM_VALUES: &'static [Self] = &[
     Self::Programs,
     Self::Run,
@@ -90555,6 +90977,7 @@ impl InFeaturesInputVariant {
     Self::Artifacts,
     Self::Members,
     Self::Worker,
+    Self::Restore,
   ];
   /// Returns the variant's name or "" if unknown.
   pub fn variant_name(self) -> Option<&'static str> {
@@ -90588,6 +91011,7 @@ impl InFeaturesInputVariant {
       Self::Artifacts => Some("Artifacts"),
       Self::Members => Some("Members"),
       Self::Worker => Some("Worker"),
+      Self::Restore => Some("Restore"),
       _ => None,
     }
   }
@@ -94588,6 +95012,87 @@ impl<'a> flatbuffers::Verifiable for InFeaturesOnWorkerVariant {
 }
 
 impl flatbuffers::SimpleToVerifyInSlice for InFeaturesOnWorkerVariant {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_IN_FEATURES_ON_RESTORE_VARIANT: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_IN_FEATURES_ON_RESTORE_VARIANT: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_IN_FEATURES_ON_RESTORE_VARIANT: [InFeaturesOnRestoreVariant; 1] = [
+  InFeaturesOnRestoreVariant::SetDone,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct InFeaturesOnRestoreVariant(pub u8);
+#[allow(non_upper_case_globals)]
+impl InFeaturesOnRestoreVariant {
+  pub const SetDone: Self = Self(0);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 0;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::SetDone,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::SetDone => Some("SetDone"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for InFeaturesOnRestoreVariant {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for InFeaturesOnRestoreVariant {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for InFeaturesOnRestoreVariant {
+    type Output = InFeaturesOnRestoreVariant;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for InFeaturesOnRestoreVariant {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for InFeaturesOnRestoreVariant {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for InFeaturesOnRestoreVariant {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_ANSWER_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
@@ -208724,6 +209229,7 @@ impl<'a> InFeaturesPage<'a> {
   pub const VT_PAGE: flatbuffers::VOffsetT = 58;
   pub const VT_MEMBERS_PAGE: flatbuffers::VOffsetT = 60;
   pub const VT_WORKER_PAGE: flatbuffers::VOffsetT = 62;
+  pub const VT_RESTORE_PAGE: flatbuffers::VOffsetT = 64;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -208735,6 +209241,7 @@ impl<'a> InFeaturesPage<'a> {
     args: &'args InFeaturesPageArgs<'args>
   ) -> flatbuffers::WIPOffset<InFeaturesPage<'bldr>> {
     let mut builder = InFeaturesPageBuilder::new(_fbb);
+    if let Some(x) = args.restore_page { builder.add_restore_page(x); }
     if let Some(x) = args.worker_page { builder.add_worker_page(x); }
     if let Some(x) = args.members_page { builder.add_members_page(x); }
     if let Some(x) = args.page { builder.add_page(x); }
@@ -208979,6 +209486,13 @@ impl<'a> InFeaturesPage<'a> {
     // which contains a valid value in this slot
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InFeaturesWorkerPage>>(InFeaturesPage::VT_WORKER_PAGE, None)}
   }
+  #[inline]
+  pub fn restore_page(&self) -> Option<InFeaturesRestorePage<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InFeaturesRestorePage>>(InFeaturesPage::VT_RESTORE_PAGE, None)}
+  }
 }
 
 impl flatbuffers::Verifiable for InFeaturesPage<'_> {
@@ -209018,6 +209532,7 @@ impl flatbuffers::Verifiable for InFeaturesPage<'_> {
      .visit_field::<flatbuffers::ForwardsUOffset<InArtifactsPage>>("page", Self::VT_PAGE, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InFeaturesMembersPage>>("members_page", Self::VT_MEMBERS_PAGE, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InFeaturesWorkerPage>>("worker_page", Self::VT_WORKER_PAGE, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InFeaturesRestorePage>>("restore_page", Self::VT_RESTORE_PAGE, false)?
      .finish();
     Ok(())
   }
@@ -209053,6 +209568,7 @@ pub struct InFeaturesPageArgs<'a> {
     pub page: Option<flatbuffers::WIPOffset<InArtifactsPage<'a>>>,
     pub members_page: Option<flatbuffers::WIPOffset<InFeaturesMembersPage<'a>>>,
     pub worker_page: Option<flatbuffers::WIPOffset<InFeaturesWorkerPage<'a>>>,
+    pub restore_page: Option<flatbuffers::WIPOffset<InFeaturesRestorePage<'a>>>,
 }
 impl<'a> Default for InFeaturesPageArgs<'a> {
   #[inline]
@@ -209088,6 +209604,7 @@ impl<'a> Default for InFeaturesPageArgs<'a> {
       page: None,
       members_page: None,
       worker_page: None,
+      restore_page: None,
     }
   }
 }
@@ -209218,6 +209735,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InFeaturesPageBuilder<'a, 'b, A
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InFeaturesWorkerPage>>(InFeaturesPage::VT_WORKER_PAGE, worker_page);
   }
   #[inline]
+  pub fn add_restore_page(&mut self, restore_page: flatbuffers::WIPOffset<InFeaturesRestorePage<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InFeaturesRestorePage>>(InFeaturesPage::VT_RESTORE_PAGE, restore_page);
+  }
+  #[inline]
   pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InFeaturesPageBuilder<'a, 'b, A> {
     let start = _fbb.start_table();
     InFeaturesPageBuilder {
@@ -209265,6 +209786,7 @@ impl core::fmt::Debug for InFeaturesPage<'_> {
       ds.field("page", &self.page());
       ds.field("members_page", &self.members_page());
       ds.field("worker_page", &self.worker_page());
+      ds.field("restore_page", &self.restore_page());
       ds.finish()
   }
 }
@@ -327025,6 +327547,997 @@ impl core::fmt::Debug for InWorkerNotice<'_> {
       ds.finish()
   }
 }
+pub enum InFeaturesRestorePageOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InFeaturesRestorePage<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InFeaturesRestorePage<'a> {
+  type Inner = InFeaturesRestorePage<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InFeaturesRestorePage<'a> {
+  pub const VT_COMPUTER: flatbuffers::VOffsetT = 4;
+  pub const VT_CARD: flatbuffers::VOffsetT = 6;
+  pub const VT_CARD_SAME: flatbuffers::VOffsetT = 8;
+  pub const VT_NOTICE: flatbuffers::VOffsetT = 10;
+  pub const VT_TROUBLE: flatbuffers::VOffsetT = 12;
+  pub const VT_TROUBLE_SAME: flatbuffers::VOffsetT = 14;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InFeaturesRestorePage { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InFeaturesRestorePageArgs<'args>
+  ) -> flatbuffers::WIPOffset<InFeaturesRestorePage<'bldr>> {
+    let mut builder = InFeaturesRestorePageBuilder::new(_fbb);
+    if let Some(x) = args.trouble { builder.add_trouble(x); }
+    if let Some(x) = args.card { builder.add_card(x); }
+    if let Some(x) = args.computer { builder.add_computer(x); }
+    builder.add_trouble_same(args.trouble_same);
+    if let Some(x) = args.notice { builder.add_notice(x); }
+    builder.add_card_same(args.card_same);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn computer(&self) -> &'a str {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InFeaturesRestorePage::VT_COMPUTER, None).unwrap()}
+  }
+  #[inline]
+  pub fn card(&self) -> Option<InRestoreCard<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InRestoreCard>>(InFeaturesRestorePage::VT_CARD, None)}
+  }
+  #[inline]
+  pub fn card_same(&self) -> bool {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(InFeaturesRestorePage::VT_CARD_SAME, Some(false)).unwrap()}
+  }
+  #[inline]
+  pub fn notice(&self) -> Option<InRestoreNotice> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InRestoreNotice>(InFeaturesRestorePage::VT_NOTICE, None)}
+  }
+  #[inline]
+  pub fn trouble(&self) -> Option<InCausesTrouble<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InCausesTrouble>>(InFeaturesRestorePage::VT_TROUBLE, None)}
+  }
+  #[inline]
+  pub fn trouble_same(&self) -> bool {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(InFeaturesRestorePage::VT_TROUBLE_SAME, Some(false)).unwrap()}
+  }
+}
+
+impl flatbuffers::Verifiable for InFeaturesRestorePage<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("computer", Self::VT_COMPUTER, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InRestoreCard>>("card", Self::VT_CARD, false)?
+     .visit_field::<bool>("card_same", Self::VT_CARD_SAME, false)?
+     .visit_field::<InRestoreNotice>("notice", Self::VT_NOTICE, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InCausesTrouble>>("trouble", Self::VT_TROUBLE, false)?
+     .visit_field::<bool>("trouble_same", Self::VT_TROUBLE_SAME, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InFeaturesRestorePageArgs<'a> {
+    pub computer: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub card: Option<flatbuffers::WIPOffset<InRestoreCard<'a>>>,
+    pub card_same: bool,
+    pub notice: Option<InRestoreNotice>,
+    pub trouble: Option<flatbuffers::WIPOffset<InCausesTrouble<'a>>>,
+    pub trouble_same: bool,
+}
+impl<'a> Default for InFeaturesRestorePageArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InFeaturesRestorePageArgs {
+      computer: None, // required field
+      card: None,
+      card_same: false,
+      notice: None,
+      trouble: None,
+      trouble_same: false,
+    }
+  }
+}
+
+pub struct InFeaturesRestorePageBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InFeaturesRestorePageBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_computer(&mut self, computer: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InFeaturesRestorePage::VT_COMPUTER, computer);
+  }
+  #[inline]
+  pub fn add_card(&mut self, card: flatbuffers::WIPOffset<InRestoreCard<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InRestoreCard>>(InFeaturesRestorePage::VT_CARD, card);
+  }
+  #[inline]
+  pub fn add_card_same(&mut self, card_same: bool) {
+    self.fbb_.push_slot::<bool>(InFeaturesRestorePage::VT_CARD_SAME, card_same, false);
+  }
+  #[inline]
+  pub fn add_notice(&mut self, notice: InRestoreNotice) {
+    self.fbb_.push_slot_always::<InRestoreNotice>(InFeaturesRestorePage::VT_NOTICE, notice);
+  }
+  #[inline]
+  pub fn add_trouble(&mut self, trouble: flatbuffers::WIPOffset<InCausesTrouble<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InCausesTrouble>>(InFeaturesRestorePage::VT_TROUBLE, trouble);
+  }
+  #[inline]
+  pub fn add_trouble_same(&mut self, trouble_same: bool) {
+    self.fbb_.push_slot::<bool>(InFeaturesRestorePage::VT_TROUBLE_SAME, trouble_same, false);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InFeaturesRestorePageBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InFeaturesRestorePageBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InFeaturesRestorePage<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, InFeaturesRestorePage::VT_COMPUTER,"computer");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InFeaturesRestorePage<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InFeaturesRestorePage");
+      ds.field("computer", &self.computer());
+      ds.field("card", &self.card());
+      ds.field("card_same", &self.card_same());
+      ds.field("notice", &self.notice());
+      ds.field("trouble", &self.trouble());
+      ds.field("trouble_same", &self.trouble_same());
+      ds.finish()
+  }
+}
+pub enum InRestoreCardOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InRestoreCard<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InRestoreCard<'a> {
+  type Inner = InRestoreCard<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InRestoreCard<'a> {
+  pub const VT_RUN: flatbuffers::VOffsetT = 4;
+  pub const VT_TODO: flatbuffers::VOffsetT = 6;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InRestoreCard { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InRestoreCardArgs<'args>
+  ) -> flatbuffers::WIPOffset<InRestoreCard<'bldr>> {
+    let mut builder = InRestoreCardBuilder::new(_fbb);
+    if let Some(x) = args.todo { builder.add_todo(x); }
+    if let Some(x) = args.run { builder.add_run(x); }
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn run(&self) -> Option<InRestoreRun<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InRestoreRun>>(InRestoreCard::VT_RUN, None)}
+  }
+  #[inline]
+  pub fn todo(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InRestoreTask<'a>>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InRestoreTask>>>>(InRestoreCard::VT_TODO, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InRestoreCard<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InRestoreRun>>("run", Self::VT_RUN, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InRestoreTask>>>>("todo", Self::VT_TODO, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InRestoreCardArgs<'a> {
+    pub run: Option<flatbuffers::WIPOffset<InRestoreRun<'a>>>,
+    pub todo: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InRestoreTask<'a>>>>>,
+}
+impl<'a> Default for InRestoreCardArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InRestoreCardArgs {
+      run: None,
+      todo: None,
+    }
+  }
+}
+
+pub struct InRestoreCardBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InRestoreCardBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_run(&mut self, run: flatbuffers::WIPOffset<InRestoreRun<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InRestoreRun>>(InRestoreCard::VT_RUN, run);
+  }
+  #[inline]
+  pub fn add_todo(&mut self, todo: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InRestoreTask<'b >>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InRestoreCard::VT_TODO, todo);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InRestoreCardBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InRestoreCardBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InRestoreCard<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InRestoreCard<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InRestoreCard");
+      ds.field("run", &self.run());
+      ds.field("todo", &self.todo());
+      ds.finish()
+  }
+}
+pub enum InRestoreRunOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InRestoreRun<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InRestoreRun<'a> {
+  type Inner = InRestoreRun<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InRestoreRun<'a> {
+  pub const VT_STATE: flatbuffers::VOffsetT = 4;
+  pub const VT_PHASE: flatbuffers::VOffsetT = 6;
+  pub const VT_STEP_PART: flatbuffers::VOffsetT = 8;
+  pub const VT_UNDOING: flatbuffers::VOffsetT = 10;
+  pub const VT_BYTES: flatbuffers::VOffsetT = 12;
+  pub const VT_ALIVE: flatbuffers::VOffsetT = 14;
+  pub const VT_CHANGED: flatbuffers::VOffsetT = 16;
+  pub const VT_LOST_REMOVED: flatbuffers::VOffsetT = 18;
+  pub const VT_LOST_NAME: flatbuffers::VOffsetT = 20;
+  pub const VT_LOST_THIS_COMPUTER: flatbuffers::VOffsetT = 22;
+  pub const VT_PARTS: flatbuffers::VOffsetT = 24;
+  pub const VT_TROUBLE: flatbuffers::VOffsetT = 26;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InRestoreRun { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InRestoreRunArgs<'args>
+  ) -> flatbuffers::WIPOffset<InRestoreRun<'bldr>> {
+    let mut builder = InRestoreRunBuilder::new(_fbb);
+    if let Some(x) = args.trouble { builder.add_trouble(x); }
+    if let Some(x) = args.parts { builder.add_parts(x); }
+    if let Some(x) = args.lost_name { builder.add_lost_name(x); }
+    if let Some(x) = args.bytes { builder.add_bytes(x); }
+    if let Some(x) = args.step_part { builder.add_step_part(x); }
+    if let Some(x) = args.lost_this_computer { builder.add_lost_this_computer(x); }
+    if let Some(x) = args.lost_removed { builder.add_lost_removed(x); }
+    if let Some(x) = args.changed { builder.add_changed(x); }
+    if let Some(x) = args.alive { builder.add_alive(x); }
+    if let Some(x) = args.undoing { builder.add_undoing(x); }
+    if let Some(x) = args.phase { builder.add_phase(x); }
+    if let Some(x) = args.state { builder.add_state(x); }
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn state(&self) -> Option<InRestoreState> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InRestoreState>(InRestoreRun::VT_STATE, None)}
+  }
+  #[inline]
+  pub fn phase(&self) -> Option<InRestorePhase> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InRestorePhase>(InRestoreRun::VT_PHASE, None)}
+  }
+  #[inline]
+  pub fn step_part(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InRestoreRun::VT_STEP_PART, None)}
+  }
+  #[inline]
+  pub fn undoing(&self) -> Option<bool> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(InRestoreRun::VT_UNDOING, None)}
+  }
+  #[inline]
+  pub fn bytes(&self) -> Option<InRestoreBytes<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InRestoreBytes>>(InRestoreRun::VT_BYTES, None)}
+  }
+  #[inline]
+  pub fn alive(&self) -> Option<bool> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(InRestoreRun::VT_ALIVE, None)}
+  }
+  #[inline]
+  pub fn changed(&self) -> Option<bool> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(InRestoreRun::VT_CHANGED, None)}
+  }
+  #[inline]
+  pub fn lost_removed(&self) -> Option<bool> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(InRestoreRun::VT_LOST_REMOVED, None)}
+  }
+  #[inline]
+  pub fn lost_name(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InRestoreRun::VT_LOST_NAME, None)}
+  }
+  #[inline]
+  pub fn lost_this_computer(&self) -> Option<bool> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(InRestoreRun::VT_LOST_THIS_COMPUTER, None)}
+  }
+  #[inline]
+  pub fn parts(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InRestorePart<'a>>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InRestorePart>>>>(InRestoreRun::VT_PARTS, None)}
+  }
+  #[inline]
+  pub fn trouble(&self) -> Option<InCausesTrouble<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InCausesTrouble>>(InRestoreRun::VT_TROUBLE, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InRestoreRun<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<InRestoreState>("state", Self::VT_STATE, false)?
+     .visit_field::<InRestorePhase>("phase", Self::VT_PHASE, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("step_part", Self::VT_STEP_PART, false)?
+     .visit_field::<bool>("undoing", Self::VT_UNDOING, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InRestoreBytes>>("bytes", Self::VT_BYTES, false)?
+     .visit_field::<bool>("alive", Self::VT_ALIVE, false)?
+     .visit_field::<bool>("changed", Self::VT_CHANGED, false)?
+     .visit_field::<bool>("lost_removed", Self::VT_LOST_REMOVED, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("lost_name", Self::VT_LOST_NAME, false)?
+     .visit_field::<bool>("lost_this_computer", Self::VT_LOST_THIS_COMPUTER, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InRestorePart>>>>("parts", Self::VT_PARTS, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InCausesTrouble>>("trouble", Self::VT_TROUBLE, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InRestoreRunArgs<'a> {
+    pub state: Option<InRestoreState>,
+    pub phase: Option<InRestorePhase>,
+    pub step_part: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub undoing: Option<bool>,
+    pub bytes: Option<flatbuffers::WIPOffset<InRestoreBytes<'a>>>,
+    pub alive: Option<bool>,
+    pub changed: Option<bool>,
+    pub lost_removed: Option<bool>,
+    pub lost_name: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub lost_this_computer: Option<bool>,
+    pub parts: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InRestorePart<'a>>>>>,
+    pub trouble: Option<flatbuffers::WIPOffset<InCausesTrouble<'a>>>,
+}
+impl<'a> Default for InRestoreRunArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InRestoreRunArgs {
+      state: None,
+      phase: None,
+      step_part: None,
+      undoing: None,
+      bytes: None,
+      alive: None,
+      changed: None,
+      lost_removed: None,
+      lost_name: None,
+      lost_this_computer: None,
+      parts: None,
+      trouble: None,
+    }
+  }
+}
+
+pub struct InRestoreRunBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InRestoreRunBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_state(&mut self, state: InRestoreState) {
+    self.fbb_.push_slot_always::<InRestoreState>(InRestoreRun::VT_STATE, state);
+  }
+  #[inline]
+  pub fn add_phase(&mut self, phase: InRestorePhase) {
+    self.fbb_.push_slot_always::<InRestorePhase>(InRestoreRun::VT_PHASE, phase);
+  }
+  #[inline]
+  pub fn add_step_part(&mut self, step_part: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InRestoreRun::VT_STEP_PART, step_part);
+  }
+  #[inline]
+  pub fn add_undoing(&mut self, undoing: bool) {
+    self.fbb_.push_slot_always::<bool>(InRestoreRun::VT_UNDOING, undoing);
+  }
+  #[inline]
+  pub fn add_bytes(&mut self, bytes: flatbuffers::WIPOffset<InRestoreBytes<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InRestoreBytes>>(InRestoreRun::VT_BYTES, bytes);
+  }
+  #[inline]
+  pub fn add_alive(&mut self, alive: bool) {
+    self.fbb_.push_slot_always::<bool>(InRestoreRun::VT_ALIVE, alive);
+  }
+  #[inline]
+  pub fn add_changed(&mut self, changed: bool) {
+    self.fbb_.push_slot_always::<bool>(InRestoreRun::VT_CHANGED, changed);
+  }
+  #[inline]
+  pub fn add_lost_removed(&mut self, lost_removed: bool) {
+    self.fbb_.push_slot_always::<bool>(InRestoreRun::VT_LOST_REMOVED, lost_removed);
+  }
+  #[inline]
+  pub fn add_lost_name(&mut self, lost_name: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InRestoreRun::VT_LOST_NAME, lost_name);
+  }
+  #[inline]
+  pub fn add_lost_this_computer(&mut self, lost_this_computer: bool) {
+    self.fbb_.push_slot_always::<bool>(InRestoreRun::VT_LOST_THIS_COMPUTER, lost_this_computer);
+  }
+  #[inline]
+  pub fn add_parts(&mut self, parts: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InRestorePart<'b >>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InRestoreRun::VT_PARTS, parts);
+  }
+  #[inline]
+  pub fn add_trouble(&mut self, trouble: flatbuffers::WIPOffset<InCausesTrouble<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InCausesTrouble>>(InRestoreRun::VT_TROUBLE, trouble);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InRestoreRunBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InRestoreRunBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InRestoreRun<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InRestoreRun<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InRestoreRun");
+      ds.field("state", &self.state());
+      ds.field("phase", &self.phase());
+      ds.field("step_part", &self.step_part());
+      ds.field("undoing", &self.undoing());
+      ds.field("bytes", &self.bytes());
+      ds.field("alive", &self.alive());
+      ds.field("changed", &self.changed());
+      ds.field("lost_removed", &self.lost_removed());
+      ds.field("lost_name", &self.lost_name());
+      ds.field("lost_this_computer", &self.lost_this_computer());
+      ds.field("parts", &self.parts());
+      ds.field("trouble", &self.trouble());
+      ds.finish()
+  }
+}
+pub enum InRestoreBytesOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InRestoreBytes<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InRestoreBytes<'a> {
+  type Inner = InRestoreBytes<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InRestoreBytes<'a> {
+  pub const VT_DONE: flatbuffers::VOffsetT = 4;
+  pub const VT_TOTAL: flatbuffers::VOffsetT = 6;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InRestoreBytes { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InRestoreBytesArgs
+  ) -> flatbuffers::WIPOffset<InRestoreBytes<'bldr>> {
+    let mut builder = InRestoreBytesBuilder::new(_fbb);
+    builder.add_total(args.total);
+    builder.add_done(args.done);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn done(&self) -> i64 {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<i64>(InRestoreBytes::VT_DONE, Some(0)).unwrap()}
+  }
+  #[inline]
+  pub fn total(&self) -> i64 {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<i64>(InRestoreBytes::VT_TOTAL, Some(0)).unwrap()}
+  }
+}
+
+impl flatbuffers::Verifiable for InRestoreBytes<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<i64>("done", Self::VT_DONE, false)?
+     .visit_field::<i64>("total", Self::VT_TOTAL, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InRestoreBytesArgs {
+    pub done: i64,
+    pub total: i64,
+}
+impl<'a> Default for InRestoreBytesArgs {
+  #[inline]
+  fn default() -> Self {
+    InRestoreBytesArgs {
+      done: 0,
+      total: 0,
+    }
+  }
+}
+
+pub struct InRestoreBytesBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InRestoreBytesBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_done(&mut self, done: i64) {
+    self.fbb_.push_slot::<i64>(InRestoreBytes::VT_DONE, done, 0);
+  }
+  #[inline]
+  pub fn add_total(&mut self, total: i64) {
+    self.fbb_.push_slot::<i64>(InRestoreBytes::VT_TOTAL, total, 0);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InRestoreBytesBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InRestoreBytesBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InRestoreBytes<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InRestoreBytes<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InRestoreBytes");
+      ds.field("done", &self.done());
+      ds.field("total", &self.total());
+      ds.finish()
+  }
+}
+pub enum InRestorePartOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InRestorePart<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InRestorePart<'a> {
+  type Inner = InRestorePart<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InRestorePart<'a> {
+  pub const VT_ID: flatbuffers::VOffsetT = 4;
+  pub const VT_NAME: flatbuffers::VOffsetT = 6;
+  pub const VT_STATE: flatbuffers::VOffsetT = 8;
+  pub const VT_TROUBLE: flatbuffers::VOffsetT = 10;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InRestorePart { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InRestorePartArgs<'args>
+  ) -> flatbuffers::WIPOffset<InRestorePart<'bldr>> {
+    let mut builder = InRestorePartBuilder::new(_fbb);
+    if let Some(x) = args.trouble { builder.add_trouble(x); }
+    if let Some(x) = args.name { builder.add_name(x); }
+    if let Some(x) = args.id { builder.add_id(x); }
+    if let Some(x) = args.state { builder.add_state(x); }
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn id(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InRestorePart::VT_ID, None)}
+  }
+  #[inline]
+  pub fn name(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InRestorePart::VT_NAME, None)}
+  }
+  #[inline]
+  pub fn state(&self) -> Option<InRestorePartState> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InRestorePartState>(InRestorePart::VT_STATE, None)}
+  }
+  #[inline]
+  pub fn trouble(&self) -> Option<InCausesTrouble<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InCausesTrouble>>(InRestorePart::VT_TROUBLE, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InRestorePart<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("id", Self::VT_ID, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("name", Self::VT_NAME, false)?
+     .visit_field::<InRestorePartState>("state", Self::VT_STATE, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InCausesTrouble>>("trouble", Self::VT_TROUBLE, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InRestorePartArgs<'a> {
+    pub id: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub name: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub state: Option<InRestorePartState>,
+    pub trouble: Option<flatbuffers::WIPOffset<InCausesTrouble<'a>>>,
+}
+impl<'a> Default for InRestorePartArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InRestorePartArgs {
+      id: None,
+      name: None,
+      state: None,
+      trouble: None,
+    }
+  }
+}
+
+pub struct InRestorePartBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InRestorePartBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_id(&mut self, id: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InRestorePart::VT_ID, id);
+  }
+  #[inline]
+  pub fn add_name(&mut self, name: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InRestorePart::VT_NAME, name);
+  }
+  #[inline]
+  pub fn add_state(&mut self, state: InRestorePartState) {
+    self.fbb_.push_slot_always::<InRestorePartState>(InRestorePart::VT_STATE, state);
+  }
+  #[inline]
+  pub fn add_trouble(&mut self, trouble: flatbuffers::WIPOffset<InCausesTrouble<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InCausesTrouble>>(InRestorePart::VT_TROUBLE, trouble);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InRestorePartBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InRestorePartBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InRestorePart<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InRestorePart<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InRestorePart");
+      ds.field("id", &self.id());
+      ds.field("name", &self.name());
+      ds.field("state", &self.state());
+      ds.field("trouble", &self.trouble());
+      ds.finish()
+  }
+}
+pub enum InRestoreTaskOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InRestoreTask<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InRestoreTask<'a> {
+  type Inner = InRestoreTask<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InRestoreTask<'a> {
+  pub const VT_ID: flatbuffers::VOffsetT = 4;
+  pub const VT_DONE: flatbuffers::VOffsetT = 6;
+  pub const VT_PENDING: flatbuffers::VOffsetT = 8;
+  pub const VT_CAUSE: flatbuffers::VOffsetT = 10;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InRestoreTask { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InRestoreTaskArgs<'args>
+  ) -> flatbuffers::WIPOffset<InRestoreTask<'bldr>> {
+    let mut builder = InRestoreTaskBuilder::new(_fbb);
+    if let Some(x) = args.cause { builder.add_cause(x); }
+    if let Some(x) = args.id { builder.add_id(x); }
+    builder.add_pending(args.pending);
+    if let Some(x) = args.done { builder.add_done(x); }
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn id(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InRestoreTask::VT_ID, None)}
+  }
+  #[inline]
+  pub fn done(&self) -> Option<bool> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(InRestoreTask::VT_DONE, None)}
+  }
+  #[inline]
+  pub fn pending(&self) -> bool {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(InRestoreTask::VT_PENDING, Some(false)).unwrap()}
+  }
+  #[inline]
+  pub fn cause(&self) -> Option<InCausesTrouble<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InCausesTrouble>>(InRestoreTask::VT_CAUSE, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InRestoreTask<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("id", Self::VT_ID, false)?
+     .visit_field::<bool>("done", Self::VT_DONE, false)?
+     .visit_field::<bool>("pending", Self::VT_PENDING, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InCausesTrouble>>("cause", Self::VT_CAUSE, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InRestoreTaskArgs<'a> {
+    pub id: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub done: Option<bool>,
+    pub pending: bool,
+    pub cause: Option<flatbuffers::WIPOffset<InCausesTrouble<'a>>>,
+}
+impl<'a> Default for InRestoreTaskArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InRestoreTaskArgs {
+      id: None,
+      done: None,
+      pending: false,
+      cause: None,
+    }
+  }
+}
+
+pub struct InRestoreTaskBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InRestoreTaskBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_id(&mut self, id: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InRestoreTask::VT_ID, id);
+  }
+  #[inline]
+  pub fn add_done(&mut self, done: bool) {
+    self.fbb_.push_slot_always::<bool>(InRestoreTask::VT_DONE, done);
+  }
+  #[inline]
+  pub fn add_pending(&mut self, pending: bool) {
+    self.fbb_.push_slot::<bool>(InRestoreTask::VT_PENDING, pending, false);
+  }
+  #[inline]
+  pub fn add_cause(&mut self, cause: flatbuffers::WIPOffset<InCausesTrouble<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InCausesTrouble>>(InRestoreTask::VT_CAUSE, cause);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InRestoreTaskBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InRestoreTaskBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InRestoreTask<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InRestoreTask<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InRestoreTask");
+      ds.field("id", &self.id());
+      ds.field("done", &self.done());
+      ds.field("pending", &self.pending());
+      ds.field("cause", &self.cause());
+      ds.finish()
+  }
+}
 pub enum InFeaturesOpenOffset {}
 #[derive(Copy, Clone, PartialEq)]
 
@@ -327070,6 +328583,7 @@ impl<'a> InFeaturesOpen<'a> {
   pub const VT_OPEN_ARTIFACTS: flatbuffers::VOffsetT = 56;
   pub const VT_OPEN: flatbuffers::VOffsetT = 58;
   pub const VT_OPEN_WORKER: flatbuffers::VOffsetT = 60;
+  pub const VT_OPEN_RESTORE: flatbuffers::VOffsetT = 62;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -327081,6 +328595,7 @@ impl<'a> InFeaturesOpen<'a> {
     args: &'args InFeaturesOpenArgs<'args>
   ) -> flatbuffers::WIPOffset<InFeaturesOpen<'bldr>> {
     let mut builder = InFeaturesOpenBuilder::new(_fbb);
+    if let Some(x) = args.open_restore { builder.add_open_restore(x); }
     if let Some(x) = args.open_worker { builder.add_open_worker(x); }
     if let Some(x) = args.open { builder.add_open(x); }
     if let Some(x) = args.open_artifacts { builder.add_open_artifacts(x); }
@@ -327317,6 +328832,13 @@ impl<'a> InFeaturesOpen<'a> {
     // which contains a valid value in this slot
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InFeaturesOpenWorker>>(InFeaturesOpen::VT_OPEN_WORKER, None)}
   }
+  #[inline]
+  pub fn open_restore(&self) -> Option<InFeaturesOpenRestore<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InFeaturesOpenRestore>>(InFeaturesOpen::VT_OPEN_RESTORE, None)}
+  }
 }
 
 impl flatbuffers::Verifiable for InFeaturesOpen<'_> {
@@ -327355,6 +328877,7 @@ impl flatbuffers::Verifiable for InFeaturesOpen<'_> {
      .visit_field::<flatbuffers::ForwardsUOffset<InFeaturesOpenArtifacts>>("open_artifacts", Self::VT_OPEN_ARTIFACTS, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InMembersOpen>>("open", Self::VT_OPEN, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InFeaturesOpenWorker>>("open_worker", Self::VT_OPEN_WORKER, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InFeaturesOpenRestore>>("open_restore", Self::VT_OPEN_RESTORE, false)?
      .finish();
     Ok(())
   }
@@ -327389,6 +328912,7 @@ pub struct InFeaturesOpenArgs<'a> {
     pub open_artifacts: Option<flatbuffers::WIPOffset<InFeaturesOpenArtifacts<'a>>>,
     pub open: Option<flatbuffers::WIPOffset<InMembersOpen<'a>>>,
     pub open_worker: Option<flatbuffers::WIPOffset<InFeaturesOpenWorker<'a>>>,
+    pub open_restore: Option<flatbuffers::WIPOffset<InFeaturesOpenRestore<'a>>>,
 }
 impl<'a> Default for InFeaturesOpenArgs<'a> {
   #[inline]
@@ -327423,6 +328947,7 @@ impl<'a> Default for InFeaturesOpenArgs<'a> {
       open_artifacts: None,
       open: None,
       open_worker: None,
+      open_restore: None,
     }
   }
 }
@@ -327549,6 +329074,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InFeaturesOpenBuilder<'a, 'b, A
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InFeaturesOpenWorker>>(InFeaturesOpen::VT_OPEN_WORKER, open_worker);
   }
   #[inline]
+  pub fn add_open_restore(&mut self, open_restore: flatbuffers::WIPOffset<InFeaturesOpenRestore<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InFeaturesOpenRestore>>(InFeaturesOpen::VT_OPEN_RESTORE, open_restore);
+  }
+  #[inline]
   pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InFeaturesOpenBuilder<'a, 'b, A> {
     let start = _fbb.start_table();
     InFeaturesOpenBuilder {
@@ -327595,6 +329124,7 @@ impl core::fmt::Debug for InFeaturesOpen<'_> {
       ds.field("open_artifacts", &self.open_artifacts());
       ds.field("open", &self.open());
       ds.field("open_worker", &self.open_worker());
+      ds.field("open_restore", &self.open_restore());
       ds.finish()
   }
 }
@@ -330983,6 +332513,104 @@ impl core::fmt::Debug for InMembersOpen<'_> {
       ds.field("variant", &self.variant());
       ds.field("draft", &self.draft());
       ds.field("room", &self.room());
+      ds.finish()
+  }
+}
+pub enum InFeaturesOpenRestoreOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InFeaturesOpenRestore<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InFeaturesOpenRestore<'a> {
+  type Inner = InFeaturesOpenRestore<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InFeaturesOpenRestore<'a> {
+  pub const VT_COMPUTER: flatbuffers::VOffsetT = 4;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InFeaturesOpenRestore { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InFeaturesOpenRestoreArgs<'args>
+  ) -> flatbuffers::WIPOffset<InFeaturesOpenRestore<'bldr>> {
+    let mut builder = InFeaturesOpenRestoreBuilder::new(_fbb);
+    if let Some(x) = args.computer { builder.add_computer(x); }
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn computer(&self) -> &'a str {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InFeaturesOpenRestore::VT_COMPUTER, None).unwrap()}
+  }
+}
+
+impl flatbuffers::Verifiable for InFeaturesOpenRestore<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("computer", Self::VT_COMPUTER, true)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InFeaturesOpenRestoreArgs<'a> {
+    pub computer: Option<flatbuffers::WIPOffset<&'a str>>,
+}
+impl<'a> Default for InFeaturesOpenRestoreArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InFeaturesOpenRestoreArgs {
+      computer: None, // required field
+    }
+  }
+}
+
+pub struct InFeaturesOpenRestoreBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InFeaturesOpenRestoreBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_computer(&mut self, computer: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InFeaturesOpenRestore::VT_COMPUTER, computer);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InFeaturesOpenRestoreBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InFeaturesOpenRestoreBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InFeaturesOpenRestore<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, InFeaturesOpenRestore::VT_COMPUTER,"computer");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InFeaturesOpenRestore<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InFeaturesOpenRestore");
+      ds.field("computer", &self.computer());
       ds.finish()
   }
 }
@@ -345075,6 +346703,7 @@ impl<'a> InFeaturesInput<'a> {
   pub const VT_ON_ARTIFACTS: flatbuffers::VOffsetT = 58;
   pub const VT_DID: flatbuffers::VOffsetT = 60;
   pub const VT_ON_WORKER: flatbuffers::VOffsetT = 62;
+  pub const VT_ON_RESTORE: flatbuffers::VOffsetT = 64;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -345086,6 +346715,7 @@ impl<'a> InFeaturesInput<'a> {
     args: &'args InFeaturesInputArgs<'args>
   ) -> flatbuffers::WIPOffset<InFeaturesInput<'bldr>> {
     let mut builder = InFeaturesInputBuilder::new(_fbb);
+    if let Some(x) = args.on_restore { builder.add_on_restore(x); }
     if let Some(x) = args.on_worker { builder.add_on_worker(x); }
     if let Some(x) = args.did { builder.add_did(x); }
     if let Some(x) = args.on_artifacts { builder.add_on_artifacts(x); }
@@ -345330,6 +346960,13 @@ impl<'a> InFeaturesInput<'a> {
     // which contains a valid value in this slot
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InFeaturesOnWorker>>(InFeaturesInput::VT_ON_WORKER, None)}
   }
+  #[inline]
+  pub fn on_restore(&self) -> Option<InFeaturesOnRestore<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InFeaturesOnRestore>>(InFeaturesInput::VT_ON_RESTORE, None)}
+  }
 }
 
 impl flatbuffers::Verifiable for InFeaturesInput<'_> {
@@ -345369,6 +347006,7 @@ impl flatbuffers::Verifiable for InFeaturesInput<'_> {
      .visit_field::<flatbuffers::ForwardsUOffset<InFeaturesOnArtifacts>>("on_artifacts", Self::VT_ON_ARTIFACTS, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InMembersDid>>("did", Self::VT_DID, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InFeaturesOnWorker>>("on_worker", Self::VT_ON_WORKER, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InFeaturesOnRestore>>("on_restore", Self::VT_ON_RESTORE, false)?
      .finish();
     Ok(())
   }
@@ -345404,6 +347042,7 @@ pub struct InFeaturesInputArgs<'a> {
     pub on_artifacts: Option<flatbuffers::WIPOffset<InFeaturesOnArtifacts<'a>>>,
     pub did: Option<flatbuffers::WIPOffset<InMembersDid<'a>>>,
     pub on_worker: Option<flatbuffers::WIPOffset<InFeaturesOnWorker<'a>>>,
+    pub on_restore: Option<flatbuffers::WIPOffset<InFeaturesOnRestore<'a>>>,
 }
 impl<'a> Default for InFeaturesInputArgs<'a> {
   #[inline]
@@ -345439,6 +347078,7 @@ impl<'a> Default for InFeaturesInputArgs<'a> {
       on_artifacts: None,
       did: None,
       on_worker: None,
+      on_restore: None,
     }
   }
 }
@@ -345569,6 +347209,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InFeaturesInputBuilder<'a, 'b, 
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InFeaturesOnWorker>>(InFeaturesInput::VT_ON_WORKER, on_worker);
   }
   #[inline]
+  pub fn add_on_restore(&mut self, on_restore: flatbuffers::WIPOffset<InFeaturesOnRestore<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InFeaturesOnRestore>>(InFeaturesInput::VT_ON_RESTORE, on_restore);
+  }
+  #[inline]
   pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InFeaturesInputBuilder<'a, 'b, A> {
     let start = _fbb.start_table();
     InFeaturesInputBuilder {
@@ -345616,6 +347260,7 @@ impl core::fmt::Debug for InFeaturesInput<'_> {
       ds.field("on_artifacts", &self.on_artifacts());
       ds.field("did", &self.did());
       ds.field("on_worker", &self.on_worker());
+      ds.field("on_restore", &self.on_restore());
       ds.finish()
   }
 }
@@ -351874,6 +353519,137 @@ impl core::fmt::Debug for InFeaturesOnWorker<'_> {
       ds.field("action", &self.action());
       ds.field("mark", &self.mark());
       ds.field("loss", &self.loss());
+      ds.finish()
+  }
+}
+pub enum InFeaturesOnRestoreOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InFeaturesOnRestore<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InFeaturesOnRestore<'a> {
+  type Inner = InFeaturesOnRestore<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InFeaturesOnRestore<'a> {
+  pub const VT_VARIANT: flatbuffers::VOffsetT = 4;
+  pub const VT_ID: flatbuffers::VOffsetT = 6;
+  pub const VT_DONE: flatbuffers::VOffsetT = 8;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InFeaturesOnRestore { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InFeaturesOnRestoreArgs<'args>
+  ) -> flatbuffers::WIPOffset<InFeaturesOnRestore<'bldr>> {
+    let mut builder = InFeaturesOnRestoreBuilder::new(_fbb);
+    if let Some(x) = args.id { builder.add_id(x); }
+    builder.add_done(args.done);
+    builder.add_variant(args.variant);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn variant(&self) -> InFeaturesOnRestoreVariant {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InFeaturesOnRestoreVariant>(InFeaturesOnRestore::VT_VARIANT, Some(InFeaturesOnRestoreVariant::SetDone)).unwrap()}
+  }
+  #[inline]
+  pub fn id(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InFeaturesOnRestore::VT_ID, None)}
+  }
+  #[inline]
+  pub fn done(&self) -> bool {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(InFeaturesOnRestore::VT_DONE, Some(false)).unwrap()}
+  }
+}
+
+impl flatbuffers::Verifiable for InFeaturesOnRestore<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<InFeaturesOnRestoreVariant>("variant", Self::VT_VARIANT, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("id", Self::VT_ID, false)?
+     .visit_field::<bool>("done", Self::VT_DONE, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InFeaturesOnRestoreArgs<'a> {
+    pub variant: InFeaturesOnRestoreVariant,
+    pub id: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub done: bool,
+}
+impl<'a> Default for InFeaturesOnRestoreArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InFeaturesOnRestoreArgs {
+      variant: InFeaturesOnRestoreVariant::SetDone,
+      id: None,
+      done: false,
+    }
+  }
+}
+
+pub struct InFeaturesOnRestoreBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InFeaturesOnRestoreBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_variant(&mut self, variant: InFeaturesOnRestoreVariant) {
+    self.fbb_.push_slot::<InFeaturesOnRestoreVariant>(InFeaturesOnRestore::VT_VARIANT, variant, InFeaturesOnRestoreVariant::SetDone);
+  }
+  #[inline]
+  pub fn add_id(&mut self, id: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InFeaturesOnRestore::VT_ID, id);
+  }
+  #[inline]
+  pub fn add_done(&mut self, done: bool) {
+    self.fbb_.push_slot::<bool>(InFeaturesOnRestore::VT_DONE, done, false);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InFeaturesOnRestoreBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InFeaturesOnRestoreBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InFeaturesOnRestore<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InFeaturesOnRestore<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InFeaturesOnRestore");
+      ds.field("variant", &self.variant());
+      ds.field("id", &self.id());
+      ds.field("done", &self.done());
       ds.finish()
   }
 }

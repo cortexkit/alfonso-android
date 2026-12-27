@@ -37122,7 +37122,7 @@ pub(crate) fn text_of_feature(out: &mut String, from: &crate::OfFeature) {
 }
 
 pub(crate) fn make_in_features_page(random: &mut Random) -> phone_all::Page {
-    match random.variant("phone_all::Page", 29) {
+    match random.variant("phone_all::Page", 30) {
         0 => phone_all::Page::Programs(make_in_features_programs_page(random)),
         1 => phone_all::Page::Run(make_in_features_run_page(random)),
         2 => phone_all::Page::Budgets(make_in_features_budgets_page(random)),
@@ -37151,7 +37151,8 @@ pub(crate) fn make_in_features_page(random: &mut Random) -> phone_all::Page {
         25 => phone_all::Page::Threads(make_in_features_threads_page(random)),
         26 => phone_all::Page::Artifacts(make_in_artifacts_page(random)),
         27 => phone_all::Page::Members(make_in_features_members_page(random)),
-        _ => phone_all::Page::Worker(make_in_features_worker_page(random)),
+        28 => phone_all::Page::Worker(make_in_features_worker_page(random)),
+        _ => phone_all::Page::Restore(make_in_features_restore_page(random)),
     }
 }
 
@@ -37331,6 +37332,12 @@ pub(crate) fn text_in_features_page(out: &mut String, from: &phone_all::Page) {
             text_in_features_worker_page(out, its_worker_page);
             out.push(')');
         }
+        phone_all::Page::Restore(its_restore_page) => {
+            out.push_str("Restore(");
+            out.push_str("restorePage=");
+            text_in_features_restore_page(out, its_restore_page);
+            out.push(')');
+        }
         #[allow(unreachable_patterns)]
         _ => unreachable!("a feature that isn't in the app"),
     }
@@ -37507,6 +37514,12 @@ pub(crate) fn keep_in_features_page(
             phone_all::Page::Members(last_members_page, ..),
         ) => {
             keep_in_features_members_page(random, new_members_page, last_members_page);
+        }
+        (
+            phone_all::Page::Restore(new_restore_page, ..),
+            phone_all::Page::Restore(last_restore_page, ..),
+        ) => {
+            keep_in_features_restore_page(random, new_restore_page, last_restore_page);
         }
         #[allow(unreachable_patterns)]
         _ => {}
@@ -76604,8 +76617,480 @@ pub(crate) fn text_in_worker_notice(out: &mut String, from: &phone_worker::Notic
     }
 }
 
+pub(crate) fn make_in_features_restore_page(random: &mut Random) -> phone_all::RestorePage {
+    phone_all::RestorePage {
+        computer: make_computer_key(random),
+        card: random.maybe(|random| (make_in_restore_card(random)).into()),
+        notice: random.maybe(|random| make_in_restore_notice(random)),
+        trouble: random.maybe(|random| (make_in_causes_trouble(random)).into()),
+    }
+}
+
+pub(crate) fn text_in_features_restore_page(out: &mut String, from: &phone_all::RestorePage) {
+    let phone_all::RestorePage {
+        computer: its_computer,
+        card: its_card,
+        notice: its_notice,
+        trouble: its_trouble,
+    } = from;
+    out.push_str("RestorePage(");
+    out.push_str("computer=");
+    text_computer_key(out, its_computer);
+    out.push_str(", card=");
+    match its_card {
+        Some(it) => {
+            text_in_restore_card(out, (&**it));
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", notice=");
+    match its_notice {
+        Some(it) => {
+            text_in_restore_notice(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", trouble=");
+    match its_trouble {
+        Some(it) => {
+            text_in_causes_trouble(out, (&**it));
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn keep_in_features_restore_page(
+    random: &mut Random,
+    new: &mut phone_all::RestorePage,
+    last: &phone_all::RestorePage,
+) {
+    match (new, last) {
+        (
+            phone_all::RestorePage {
+                card: new_card,
+                trouble: new_trouble,
+                ..
+            },
+            phone_all::RestorePage {
+                card: last_card,
+                trouble: last_trouble,
+                ..
+            },
+        ) => {
+            if random.yes() {
+                *new_card = last_card.clone();
+            } else {
+            }
+            if random.yes() {
+                *new_trouble = last_trouble.clone();
+            } else {
+            }
+        }
+    }
+}
+
+pub(crate) fn make_in_restore_card(random: &mut Random) -> phone_restore::Card {
+    phone_restore::Card {
+        run: random.maybe(|random| make_in_restore_run(random)),
+        todo: random.some(|random| make_in_restore_task(random)),
+    }
+}
+
+pub(crate) fn text_in_restore_card(out: &mut String, from: &phone_restore::Card) {
+    let phone_restore::Card {
+        run: its_run,
+        todo: its_todo,
+    } = from;
+    out.push_str("Card(");
+    out.push_str("run=");
+    match its_run {
+        Some(it) => {
+            text_in_restore_run(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", todo=");
+    crate::examples::list(out, its_todo.iter(), |out, it| {
+        text_in_restore_task(out, it);
+    });
+    out.push(')');
+}
+
+pub(crate) fn make_in_restore_run(random: &mut Random) -> phone_restore::Run {
+    phone_restore::Run {
+        state: random.maybe(|random| make_in_restore_state(random)),
+        phase: random.maybe(|random| make_in_restore_phase(random)),
+        step_part: random.maybe(|random| random.text()),
+        undoing: random.maybe(|random| random.yes()),
+        bytes: random.maybe(|random| make_in_restore_bytes(random)),
+        alive: random.maybe(|random| random.yes()),
+        changed: random.maybe(|random| random.yes()),
+        lost_removed: random.maybe(|random| random.yes()),
+        lost_name: random.maybe(|random| random.text()),
+        lost_this_computer: random.maybe(|random| random.yes()),
+        parts: random.some(|random| make_in_restore_part(random)),
+        trouble: random.maybe(|random| make_in_causes_trouble(random)),
+    }
+}
+
+pub(crate) fn text_in_restore_run(out: &mut String, from: &phone_restore::Run) {
+    let phone_restore::Run {
+        state: its_state,
+        phase: its_phase,
+        step_part: its_step_part,
+        undoing: its_undoing,
+        bytes: its_bytes,
+        alive: its_alive,
+        changed: its_changed,
+        lost_removed: its_lost_removed,
+        lost_name: its_lost_name,
+        lost_this_computer: its_lost_this_computer,
+        parts: its_parts,
+        trouble: its_trouble,
+    } = from;
+    out.push_str("Run(");
+    out.push_str("state=");
+    match its_state {
+        Some(it) => {
+            text_in_restore_state(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", phase=");
+    match its_phase {
+        Some(it) => {
+            text_in_restore_phase(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", stepPart=");
+    match its_step_part {
+        Some(it) => {
+            out.push_str(it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", undoing=");
+    match its_undoing {
+        Some(it) => {
+            let _ = write!(out, "{}", it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", bytes=");
+    match its_bytes {
+        Some(it) => {
+            text_in_restore_bytes(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", alive=");
+    match its_alive {
+        Some(it) => {
+            let _ = write!(out, "{}", it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", changed=");
+    match its_changed {
+        Some(it) => {
+            let _ = write!(out, "{}", it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", lostRemoved=");
+    match its_lost_removed {
+        Some(it) => {
+            let _ = write!(out, "{}", it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", lostName=");
+    match its_lost_name {
+        Some(it) => {
+            out.push_str(it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", lostThisComputer=");
+    match its_lost_this_computer {
+        Some(it) => {
+            let _ = write!(out, "{}", it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", parts=");
+    crate::examples::list(out, its_parts.iter(), |out, it| {
+        text_in_restore_part(out, it);
+    });
+    out.push_str(", trouble=");
+    match its_trouble {
+        Some(it) => {
+            text_in_causes_trouble(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_restore_state(random: &mut Random) -> phone_restore::State {
+    match random.variant("phone_restore::State", 7) {
+        0 => phone_restore::State::Running,
+        1 => phone_restore::State::Stopped,
+        2 => phone_restore::State::Partial,
+        3 => phone_restore::State::Done,
+        4 => phone_restore::State::Undone,
+        5 => phone_restore::State::Expired,
+        _ => phone_restore::State::Other,
+    }
+}
+
+pub(crate) fn text_in_restore_state(out: &mut String, from: &phone_restore::State) {
+    match from {
+        phone_restore::State::Running => {
+            out.push_str("Running");
+        }
+        phone_restore::State::Stopped => {
+            out.push_str("Stopped");
+        }
+        phone_restore::State::Partial => {
+            out.push_str("Partial");
+        }
+        phone_restore::State::Done => {
+            out.push_str("Done");
+        }
+        phone_restore::State::Undone => {
+            out.push_str("Undone");
+        }
+        phone_restore::State::Expired => {
+            out.push_str("Expired");
+        }
+        phone_restore::State::Other => {
+            out.push_str("Other");
+        }
+    }
+}
+
+pub(crate) fn make_in_restore_phase(random: &mut Random) -> phone_restore::Phase {
+    match random.variant("phone_restore::Phase", 7) {
+        0 => phone_restore::Phase::Here,
+        1 => phone_restore::Phase::Prepare,
+        2 => phone_restore::Phase::Check,
+        3 => phone_restore::Phase::Place,
+        4 => phone_restore::Phase::Start,
+        5 => phone_restore::Phase::Undo,
+        _ => phone_restore::Phase::Other,
+    }
+}
+
+pub(crate) fn text_in_restore_phase(out: &mut String, from: &phone_restore::Phase) {
+    match from {
+        phone_restore::Phase::Here => {
+            out.push_str("Here");
+        }
+        phone_restore::Phase::Prepare => {
+            out.push_str("Prepare");
+        }
+        phone_restore::Phase::Check => {
+            out.push_str("Check");
+        }
+        phone_restore::Phase::Place => {
+            out.push_str("Place");
+        }
+        phone_restore::Phase::Start => {
+            out.push_str("Start");
+        }
+        phone_restore::Phase::Undo => {
+            out.push_str("Undo");
+        }
+        phone_restore::Phase::Other => {
+            out.push_str("Other");
+        }
+    }
+}
+
+pub(crate) fn make_in_restore_bytes(random: &mut Random) -> phone_restore::Bytes {
+    phone_restore::Bytes {
+        done: random.number(),
+        total: random.number(),
+    }
+}
+
+pub(crate) fn text_in_restore_bytes(out: &mut String, from: &phone_restore::Bytes) {
+    let phone_restore::Bytes {
+        done: its_done,
+        total: its_total,
+    } = from;
+    out.push_str("Bytes(");
+    out.push_str("done=");
+    let _ = write!(out, "{}", its_done);
+    out.push_str(", total=");
+    let _ = write!(out, "{}", its_total);
+    out.push(')');
+}
+
+pub(crate) fn make_in_restore_part(random: &mut Random) -> phone_restore::Part {
+    phone_restore::Part {
+        id: random.maybe(|random| random.text()),
+        name: random.maybe(|random| random.text()),
+        state: random.maybe(|random| make_in_restore_part_state(random)),
+        trouble: random.maybe(|random| make_in_causes_trouble(random)),
+    }
+}
+
+pub(crate) fn text_in_restore_part(out: &mut String, from: &phone_restore::Part) {
+    let phone_restore::Part {
+        id: its_id,
+        name: its_name,
+        state: its_state,
+        trouble: its_trouble,
+    } = from;
+    out.push_str("Part(");
+    out.push_str("id=");
+    match its_id {
+        Some(it) => {
+            out.push_str(it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", name=");
+    match its_name {
+        Some(it) => {
+            out.push_str(it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", state=");
+    match its_state {
+        Some(it) => {
+            text_in_restore_part_state(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", trouble=");
+    match its_trouble {
+        Some(it) => {
+            text_in_causes_trouble(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_restore_part_state(random: &mut Random) -> phone_restore::PartState {
+    match random.variant("phone_restore::PartState", 9) {
+        0 => phone_restore::PartState::Waiting,
+        1 => phone_restore::PartState::Held,
+        2 => phone_restore::PartState::Preparing,
+        3 => phone_restore::PartState::Prepared,
+        4 => phone_restore::PartState::Placing,
+        5 => phone_restore::PartState::Back,
+        6 => phone_restore::PartState::LeftOut,
+        7 => phone_restore::PartState::AsBefore,
+        _ => phone_restore::PartState::Other,
+    }
+}
+
+pub(crate) fn text_in_restore_part_state(out: &mut String, from: &phone_restore::PartState) {
+    match from {
+        phone_restore::PartState::Waiting => {
+            out.push_str("Waiting");
+        }
+        phone_restore::PartState::Held => {
+            out.push_str("Held");
+        }
+        phone_restore::PartState::Preparing => {
+            out.push_str("Preparing");
+        }
+        phone_restore::PartState::Prepared => {
+            out.push_str("Prepared");
+        }
+        phone_restore::PartState::Placing => {
+            out.push_str("Placing");
+        }
+        phone_restore::PartState::Back => {
+            out.push_str("Back");
+        }
+        phone_restore::PartState::LeftOut => {
+            out.push_str("LeftOut");
+        }
+        phone_restore::PartState::AsBefore => {
+            out.push_str("AsBefore");
+        }
+        phone_restore::PartState::Other => {
+            out.push_str("Other");
+        }
+    }
+}
+
+pub(crate) fn make_in_restore_task(random: &mut Random) -> phone_restore::Task {
+    phone_restore::Task {
+        id: random.maybe(|random| random.text()),
+        done: random.maybe(|random| random.yes()),
+        pending: random.yes(),
+        cause: random.maybe(|random| make_in_causes_trouble(random)),
+    }
+}
+
+pub(crate) fn text_in_restore_task(out: &mut String, from: &phone_restore::Task) {
+    let phone_restore::Task {
+        id: its_id,
+        done: its_done,
+        pending: its_pending,
+        cause: its_cause,
+    } = from;
+    out.push_str("Task(");
+    out.push_str("id=");
+    match its_id {
+        Some(it) => {
+            out.push_str(it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", done=");
+    match its_done {
+        Some(it) => {
+            let _ = write!(out, "{}", it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", pending=");
+    let _ = write!(out, "{}", its_pending);
+    out.push_str(", cause=");
+    match its_cause {
+        Some(it) => {
+            text_in_causes_trouble(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_restore_notice(random: &mut Random) -> phone_restore::Notice {
+    match random.variant("phone_restore::Notice", 3) {
+        0 => phone_restore::Notice::NotSent,
+        1 => phone_restore::Notice::Refused,
+        _ => phone_restore::Notice::MayHaveRun,
+    }
+}
+
+pub(crate) fn text_in_restore_notice(out: &mut String, from: &phone_restore::Notice) {
+    match from {
+        phone_restore::Notice::NotSent => {
+            out.push_str("NotSent");
+        }
+        phone_restore::Notice::Refused => {
+            out.push_str("Refused");
+        }
+        phone_restore::Notice::MayHaveRun => {
+            out.push_str("MayHaveRun");
+        }
+    }
+}
+
 pub(crate) fn make_in_features_open(random: &mut Random) -> phone_all::Open {
-    match random.variant("phone_all::Open", 29) {
+    match random.variant("phone_all::Open", 30) {
         0 => phone_all::Open::Programs(make_in_features_open_programs(random)),
         1 => phone_all::Open::Run(make_in_features_open_run(random)),
         2 => phone_all::Open::Budgets(()),
@@ -76634,7 +77119,8 @@ pub(crate) fn make_in_features_open(random: &mut Random) -> phone_all::Open {
         25 => phone_all::Open::Threads(make_in_features_open_thread(random)),
         26 => phone_all::Open::Artifacts(make_in_features_open_artifacts(random)),
         27 => phone_all::Open::Members(make_in_members_open(random)),
-        _ => phone_all::Open::Worker(make_in_features_open_worker(random)),
+        28 => phone_all::Open::Worker(make_in_features_open_worker(random)),
+        _ => phone_all::Open::Restore(make_in_features_open_restore(random)),
     }
 }
 
@@ -76809,6 +77295,12 @@ pub(crate) fn text_in_features_open(out: &mut String, from: &phone_all::Open) {
             out.push_str("Worker(");
             out.push_str("openWorker=");
             text_in_features_open_worker(out, its_open_worker);
+            out.push(')');
+        }
+        phone_all::Open::Restore(its_open_restore) => {
+            out.push_str("Restore(");
+            out.push_str("openRestore=");
+            text_in_features_open_restore(out, its_open_restore);
             out.push(')');
         }
         #[allow(unreachable_patterns)]
@@ -77564,6 +78056,22 @@ pub(crate) fn text_in_members_open(out: &mut String, from: &phone_members::Open)
             out.push(')');
         }
     }
+}
+
+pub(crate) fn make_in_features_open_restore(random: &mut Random) -> phone_all::OpenRestore {
+    phone_all::OpenRestore {
+        computer: make_computer_key(random),
+    }
+}
+
+pub(crate) fn text_in_features_open_restore(out: &mut String, from: &phone_all::OpenRestore) {
+    let phone_all::OpenRestore {
+        computer: its_computer,
+    } = from;
+    out.push_str("OpenRestore(");
+    out.push_str("computer=");
+    text_computer_key(out, its_computer);
+    out.push(')');
 }
 
 pub(crate) fn make_alert_says(random: &mut Random) -> crate::AlertSays {
@@ -81104,7 +81612,7 @@ pub(crate) fn text_on_feature(out: &mut String, from: &crate::OnFeature) {
 }
 
 pub(crate) fn make_in_features_input(random: &mut Random) -> phone_all::Input {
-    match random.variant("phone_all::Input", 29) {
+    match random.variant("phone_all::Input", 30) {
         0 => phone_all::Input::Programs(make_in_features_on_programs(random)),
         1 => phone_all::Input::Run(make_in_features_on_run(random)),
         2 => phone_all::Input::Budgets(make_in_features_on_budgets(random)),
@@ -81133,7 +81641,8 @@ pub(crate) fn make_in_features_input(random: &mut Random) -> phone_all::Input {
         25 => phone_all::Input::Threads(make_in_threads_on_thread(random)),
         26 => phone_all::Input::Artifacts(make_in_features_on_artifacts(random)),
         27 => phone_all::Input::Members(make_in_members_did(random)),
-        _ => phone_all::Input::Worker(make_in_features_on_worker(random)),
+        28 => phone_all::Input::Worker(make_in_features_on_worker(random)),
+        _ => phone_all::Input::Restore(make_in_features_on_restore(random)),
     }
 }
 
@@ -81311,6 +81820,12 @@ pub(crate) fn text_in_features_input(out: &mut String, from: &phone_all::Input) 
             out.push_str("Worker(");
             out.push_str("onWorker=");
             text_in_features_on_worker(out, its_on_worker);
+            out.push(')');
+        }
+        phone_all::Input::Restore(its_on_restore) => {
+            out.push_str("Restore(");
+            out.push_str("onRestore=");
+            text_in_features_on_restore(out, its_on_restore);
             out.push(')');
         }
         #[allow(unreachable_patterns)]
@@ -83787,6 +84302,31 @@ pub(crate) fn text_in_features_on_worker(out: &mut String, from: &phone_all::wor
                 }
                 _ => out.push_str("null"),
             }
+            out.push(')');
+        }
+    }
+}
+
+pub(crate) fn make_in_features_on_restore(random: &mut Random) -> phone_all::OnRestore {
+    match random.variant("phone_all::OnRestore", 1) {
+        _ => phone_all::OnRestore::SetDone {
+            id: random.text(),
+            done: random.yes(),
+        },
+    }
+}
+
+pub(crate) fn text_in_features_on_restore(out: &mut String, from: &phone_all::OnRestore) {
+    match from {
+        phone_all::OnRestore::SetDone {
+            id: its_id,
+            done: its_done,
+        } => {
+            out.push_str("SetDone(");
+            out.push_str("id=");
+            out.push_str(its_id);
+            out.push_str(", done=");
+            let _ = write!(out, "{}", its_done);
             out.push(')');
         }
     }

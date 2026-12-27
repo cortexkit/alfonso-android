@@ -151,6 +151,9 @@ internal class DownReader() {
     private var cachedRecovery: RecoveryReader? = null
     internal val recovery: RecoveryReader
         get() = cachedRecovery ?: RecoveryReader(this).also { cachedRecovery = it }
+    private var cachedRestore: RestoreReader? = null
+    internal val restore: RestoreReader
+        get() = cachedRestore ?: RestoreReader(this).also { cachedRestore = it }
     private var cachedRooms: RoomsReader? = null
     internal val rooms: RoomsReader
         get() = cachedRooms ?: RoomsReader(this).also { cachedRooms = it }

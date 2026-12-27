@@ -379,6 +379,7 @@
    "answers": {
     "callosum.own_proof_read": "menu/proof.json",
     "callosum.own_declared_operations_read": "menu/phone.json",
+    "callosum.restore_read": "menu/restore.json",
     "flow.overview": "menu/automations.json",
     "flow.details": "menu/automation.json",
     "flow.templates": "menu/templates.json",
