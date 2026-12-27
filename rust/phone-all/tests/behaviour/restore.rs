@@ -375,6 +375,23 @@ fn restore_refusal_and_no_connection_never_leave_a_false_tick() {
 }
 
 #[test]
+fn restore_a_lost_answer_is_in_doubt_only_until_the_next_reading() {
+    let mut phone = phone(&[READ, WATCH, TODO_SET]);
+    let watch = watching(&open(&mut phone));
+    let status = &case("done")["response"];
+    frame(&mut phone, watch, status);
+    let tick = tap(
+        &set(&mut phone, "todo_1", true),
+        &case("tick")["request"]["params"],
+    );
+    let ask = reading(&phone.hears(Event::Tapped(tick, TapEnd::MayHaveRun)));
+    assert_eq!(phone.page().notice, Some(Notice::MayHaveRun));
+    watching(&answer(&mut phone, ask, status));
+    assert_eq!(phone.page().notice, None);
+    assert_eq!(tick_shown(&phone), (Some(false), false));
+}
+
+#[test]
 fn restore_completed_rows_stay_until_the_page_closes_but_a_new_run_replaces_them() {
     let mut phone = phone(&[READ, WATCH, TODO_SET]);
     let watch = watching(&open(&mut phone));

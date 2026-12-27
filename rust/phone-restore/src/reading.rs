@@ -1,6 +1,6 @@
 use phone_wire::restore as wire;
 
-use crate::{Bytes, Order, Restore, Source};
+use crate::{Bytes, Order, Problem, Restore, Source};
 
 const PAUSE: i64 = 5_000;
 
@@ -158,6 +158,10 @@ impl Restore {
             self.ticks
                 .retain(|tick| tick.flying || tick.number > through);
             self.drop_retained = false;
+            // This reading says what became of the tick whose answer was lost.
+            if matches!(self.problem, Some(Problem::MayHaveRun)) {
+                self.problem = None;
+            }
         }
         self.status = status;
     }
