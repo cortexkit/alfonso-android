@@ -972,6 +972,10 @@ impl Meeting {
 
     // The page
 
+    pub fn permissions_use_language(&mut self, language: phone_feature::causes::Language) {
+        self.allowed.is_old |= self.allowed.rules.set_language(language);
+    }
+
     /// Whether the page may be another one than the screen has. Never before the storage has spoken: otherwise it would say for a
     /// moment that nothing is known.
     pub fn permissions_have_news(&mut self) -> bool {

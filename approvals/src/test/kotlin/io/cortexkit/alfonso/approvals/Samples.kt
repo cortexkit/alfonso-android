@@ -249,7 +249,7 @@ private val signedNo = listOf(offer("decline", "", allows = false))
 
 internal fun secret(): Page {
     val request = Request("r1", Use(Wants.Secret("Printer’s website", "1", key("api.printer.example")), signsIn = false, asks("Tally"), workers = false, Vault(VAULT, "home-pc"), null, listOf(Lasts.Once), STEADY), null)
-    return page(fonso("Tally"), "home-pc", what(Kind.SecretUse), signedNo, signed = signed(Facts.SecretUse(SecretUse(listOf(request))), listOf(Switch("r1", true, null, null)), lengths, "once", Yes(lengths[0], listOf("r1"), false)))
+    return page(fonso("Tally"), "home-pc", what(Kind.SecretUse), signedNo, signed = signed(Facts.SecretUse(SecretUse(listOf(request))), listOf(Switch("r1", true, false, null, null)), lengths, "once", Yes(lengths[0], listOf("r1"), false)))
 }
 
 /** @param on how many of the two are switched on. */
@@ -267,7 +267,7 @@ private fun several(vararg requests: Request, on: Int = requests.size, length: S
     val yes = Yes(lengths.first { it.id == length }, requests.take(on).map { it.id!! }, isArmed)
     return page(
         fonso("Juniper"), "studio", what(Kind.SecretUse), signedNo,
-        signed = signed(Facts.SecretUse(SecretUse(requests.asList())), requests.mapIndexed { at, one -> Switch(one.id, at < on, null, null) }, lengths, length, yes),
+        signed = signed(Facts.SecretUse(SecretUse(requests.asList())), requests.mapIndexed { at, one -> Switch(one.id, at < on, true, null, null) }, lengths, length, yes),
     )
 }
 
@@ -277,14 +277,14 @@ internal fun sudo(state: State = State.Open(null), command: String = "apt-get in
     val isOpen = state is State.Open
     return page(
         fonso("Tally"), "home-pc", what(Kind.SecretUse), if (isOpen) signedNo else emptyList(), state,
-        signed(Facts.SecretUse(SecretUse(listOf(request))), listOf(Switch("r1", true, null, null)), listOf(lengths[0]), "once", if (isOpen) Yes(lengths[0], listOf("r1"), false) else null),
+        signed(Facts.SecretUse(SecretUse(listOf(request))), listOf(Switch("r1", true, false, null, null)), listOf(lengths[0]), "once", if (isOpen) Yes(lengths[0], listOf("r1"), false) else null),
     )
 }
 
 internal fun ssh(): Page {
     val wants = Wants.Ssh("k1", "1", "SHA256:q1w2e3r4t5y6u7i8o9p0a1s2d3f4g5h6j7k8l9z0x1c", "mila", "print.harbour.example", 2222, "git push origin main", "/home/mila/print")
     val requests = listOf(Request("r1", Use(wants, signsIn = false, asks("Tally"), workers = true, Vault(VAULT, "home-pc"), "fed-computer:${"3".repeat(32)}", listOf(Lasts.Once), STEADY), null))
-    return page(fonso("Tally"), "home-pc", what(Kind.SecretUse), signedNo, signed = signed(Facts.SecretUse(SecretUse(requests)), listOf(Switch("r1", true, null, null)), lengths.take(2), "once", Yes(lengths[0], listOf("r1"), false)))
+    return page(fonso("Tally"), "home-pc", what(Kind.SecretUse), signedNo, signed = signed(Facts.SecretUse(SecretUse(requests)), listOf(Switch("r1", true, false, null, null)), lengths.take(2), "once", Yes(lengths[0], listOf("r1"), false)))
 }
 
 // ---- Permissions, automations, access to the vault ----

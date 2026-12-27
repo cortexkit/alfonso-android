@@ -1031,6 +1031,11 @@ internal class QuestionDownWriter(private val all: DownWriter, to: FlatBufferBui
             FlatInQuestionWhy.addVariant(to, FlatInQuestionWhyVariant.Unreachable)
             FlatInQuestionWhy.endInQuestionWhy(to)
         }
+        WhyOfQuestion.NotPaired -> {
+            FlatInQuestionWhy.startInQuestionWhy(to)
+            FlatInQuestionWhy.addVariant(to, FlatInQuestionWhyVariant.NotPaired)
+            FlatInQuestionWhy.endInQuestionWhy(to)
+        }
         WhyOfQuestion.Updating -> {
             FlatInQuestionWhy.startInQuestionWhy(to)
             FlatInQuestionWhy.addVariant(to, FlatInQuestionWhyVariant.Updating)

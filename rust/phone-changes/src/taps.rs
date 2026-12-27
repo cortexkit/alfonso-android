@@ -255,6 +255,26 @@ impl OpenTap {
         self.give_up();
     }
 
+    /// Don't try an answer after an explicit refusal. An answer already out can still have arrived.
+    fn phone_was_refused(&mut self, turn: &mut Turn) {
+        if !matches!(
+            self.tap.kind(),
+            Kind::Answer | Kind::Clarify | Kind::Dismiss | Kind::Approve
+        ) {
+            return;
+        }
+        match self.step {
+            Step::Over(_) | Step::Out(..) => return,
+            Step::Looking(look, _) => turn.act(Action::ForgetLook(look)),
+            _ => {}
+        }
+        if self.doubt {
+            self.give_up();
+        } else {
+            self.step = Step::Over(End::Refused(Why::NotPaired.into()));
+        }
+    }
+
     /// The person doesn't want it any more. If something of it is out or in doubt, nobody can promise that.
     pub fn taken_back(&mut self) {
         if self.can_be_taken_back() {
@@ -484,7 +504,17 @@ impl OpenTap {
     ///
     /// `is_here` says that there's a session, `is_updating` that the computer or one of its services is being updated, and
     /// `is_free` that it may go as soon as there's a session, see [`waits_for`](Self::waits_for).
-    pub fn go_on(&mut self, is_here: bool, is_updating: bool, is_free: bool, turn: &mut Turn) {
+    pub fn go_on(
+        &mut self,
+        is_here: bool,
+        is_updating: bool,
+        refuses_phone: bool,
+        is_free: bool,
+        turn: &mut Turn,
+    ) {
+        if refuses_phone {
+            self.phone_was_refused(turn);
+        }
         if is_updating {
             self.waits_for_an_update();
         }
@@ -545,6 +575,9 @@ impl OpenTap {
                         return;
                     }
                     self.ended(&Outcome::Unknown, turn);
+                    if refuses_phone {
+                        self.phone_was_refused(turn);
+                    }
                 }
                 Step::ReadyToLook if is_here => {
                     // Every kind that looks has a call for it.

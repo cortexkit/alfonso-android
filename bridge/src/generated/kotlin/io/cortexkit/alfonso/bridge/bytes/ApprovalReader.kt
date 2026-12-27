@@ -855,6 +855,7 @@ internal class ApprovalReader(private val all: DownReader) {
     fun inApprovalSwitch(from: FlatInApprovalSwitch): SwitchOfApproval = SwitchOfApproval(
         id = from.id(),
         isOn = from.isOn(),
+        canChange = from.canChange(),
         staysOff = from.staysOff(inApprovalSwitchStaysOff)?.let { inApprovalStaysOff(it) },
         leftOut = from.leftOut(inApprovalSwitchLeftOut)?.let { all.wire.vaultCode(it) },
     )

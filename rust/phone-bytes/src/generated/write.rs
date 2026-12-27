@@ -1317,6 +1317,7 @@ pub(crate) fn content<'a>(
             words: its_words,
             face: its_face,
             text: its_text,
+            computer_refuses_phone: its_computer_refuses_phone,
         } => {
             args.variant = flat::ContentVariant::Approval;
             args.number = *its_number;
@@ -1328,6 +1329,7 @@ pub(crate) fn content<'a>(
                 Some(it) => Some(in_approval_opened_text(to, (&**it))),
                 None => None,
             };
+            args.computer_refuses_phone = *its_computer_refuses_phone;
         }
         phone_core::Content::Notes(its_news) => {
             args.variant = flat::ContentVariant::Notes;
@@ -8879,6 +8881,7 @@ pub(crate) fn in_question_not_yet(from: &phone_question::NotYet) -> flat::InQues
         phone_question::NotYet::Moving => flat::InQuestionNotYet::Moving,
         phone_question::NotYet::Checking => flat::InQuestionNotYet::Checking,
         phone_question::NotYet::Unreachable => flat::InQuestionNotYet::Unreachable,
+        phone_question::NotYet::NotPaired => flat::InQuestionNotYet::NotPaired,
         phone_question::NotYet::Nothing => flat::InQuestionNotYet::Nothing,
         phone_question::NotYet::HasProblems => flat::InQuestionNotYet::HasProblems,
         phone_question::NotYet::PhotosNotTaken => flat::InQuestionNotYet::PhotosNotTaken,
@@ -9120,6 +9123,9 @@ pub(crate) fn in_question_why<'a>(
     match from {
         phone_question::Why::Unreachable => {
             args.variant = flat::InQuestionWhyVariant::Unreachable;
+        }
+        phone_question::Why::NotPaired => {
+            args.variant = flat::InQuestionWhyVariant::NotPaired;
         }
         phone_question::Why::Updating => {
             args.variant = flat::InQuestionWhyVariant::Updating;
@@ -12617,6 +12623,7 @@ pub(crate) fn in_approval_switch<'a>(
     let phone_approval::Switch {
         id: its_id,
         is_on: its_is_on,
+        can_change: its_can_change,
         stays_off: its_stays_off,
         left_out: its_left_out,
     } = from;
@@ -12626,6 +12633,7 @@ pub(crate) fn in_approval_switch<'a>(
             None => None,
         },
         is_on: *its_is_on,
+        can_change: *its_can_change,
         stays_off: match its_stays_off {
             Some(it) => Some(in_approval_stays_off(to, it)),
             None => None,
@@ -21547,6 +21555,7 @@ pub(crate) fn in_permissions_row<'a>(
         subject: its_subject,
         sentence: its_sentence,
         line: its_line,
+        read: its_read,
         module: its_module,
         broad: its_broad,
         effect: its_effect,
@@ -21576,6 +21585,10 @@ pub(crate) fn in_permissions_row<'a>(
         },
         line: match its_line {
             Some(it) => Some(to.create_string(it.as_str())),
+            None => None,
+        },
+        read: match its_read {
+            Some(it) => Some(in_permissions_permission_text(to, it)),
             None => None,
         },
         module: Some(in_permissions_module(to, (&**its_module))),
@@ -21617,6 +21630,54 @@ pub(crate) fn in_permissions_row<'a>(
         offer: in_permissions_offer(its_offer),
     };
     flat::InPermissionsRow::create(to, &args)
+}
+
+pub(crate) fn in_permissions_permission_text<'a>(
+    to: &mut To<'a>,
+    from: &phone_permissions::PermissionText,
+) -> WIPOffset<flat::InPermissionsPermissionText<'a>> {
+    let phone_permissions::PermissionText {
+        subject: its_subject,
+        scope: its_scope,
+        line: its_line,
+        removal_note: its_removal_note,
+    } = from;
+    let args = flat::InPermissionsPermissionTextArgs {
+        subject: match its_subject {
+            Some(it) => Some(vector(to, it.iter(), |to, it| in_causes_paragraph(to, it))),
+            None => None,
+        },
+        scope: match its_scope {
+            Some(it) => Some(vector(to, it.iter(), |to, it| in_causes_paragraph(to, it))),
+            None => None,
+        },
+        line: match its_line {
+            Some(it) => Some(vector(to, it.iter(), |to, it| in_causes_paragraph(to, it))),
+            None => None,
+        },
+        removal_note: match its_removal_note {
+            Some(it) => Some(vector(to, it.iter(), |to, it| in_causes_paragraph(to, it))),
+            None => None,
+        },
+    };
+    flat::InPermissionsPermissionText::create(to, &args)
+}
+
+pub(crate) fn in_causes_paragraph<'a>(
+    to: &mut To<'a>,
+    from: &phone_causes::filed::Paragraph,
+) -> WIPOffset<flat::InCausesParagraph<'a>> {
+    let phone_causes::filed::Paragraph { lines: its_lines } = from;
+    let args = flat::InCausesParagraphArgs {
+        lines: if its_lines.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_lines.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+    };
+    flat::InCausesParagraph::create(to, &args)
 }
 
 pub(crate) fn in_permissions_effect(from: &phone_permissions::Effect) -> flat::InPermissionsEffect {
@@ -21765,6 +21826,7 @@ pub(crate) fn in_permissions_place<'a>(
         waiting: its_waiting,
         can_confirm: its_can_confirm,
         problem: its_problem,
+        read_problem: its_read_problem,
     } = from;
     let args = flat::InPermissionsPlaceArgs {
         computer: Some(in_permissions_computer_name(to, (&**its_computer))),
@@ -21778,6 +21840,10 @@ pub(crate) fn in_permissions_place<'a>(
         can_confirm: *its_can_confirm,
         problem: match its_problem {
             Some(it) => Some(to.create_string(it.as_str())),
+            None => None,
+        },
+        read_problem: match its_read_problem {
+            Some(it) => Some(vector(to, it.iter(), |to, it| in_causes_paragraph(to, it))),
             None => None,
         },
     };
@@ -23605,9 +23671,9 @@ pub(crate) fn in_alerts_show<'a>(
     let args = flat::InAlertsShowArgs {
         tag: Some(to.create_string(its_tag)),
         group: in_alerts_group(its_group),
-        title: Some(to.create_string(its_title)),
-        text: Some(to.create_string(its_text)),
-        public_text: Some(to.create_string(its_public_text)),
+        title: Some(in_alerts_alert_text(to, its_title)),
+        text: Some(in_alerts_alert_text(to, its_text)),
+        public_text: Some(in_alerts_alert_text(to, its_public_text)),
         face: match its_face {
             Some(it) => Some(to.create_string(it)),
             None => None,
@@ -23632,6 +23698,211 @@ pub(crate) fn in_alerts_group(from: &phone_alerts::Group) -> flat::InAlertsGroup
         phone_alerts::Group::Approvals => flat::InAlertsGroup::Approvals,
         phone_alerts::Group::Notices => flat::InAlertsGroup::Notices,
     }
+}
+
+pub(crate) fn in_alerts_alert_text<'a>(
+    to: &mut To<'a>,
+    from: &phone_alerts::AlertText,
+) -> WIPOffset<flat::InAlertsAlertText<'a>> {
+    let mut args = flat::InAlertsAlertTextArgs::default();
+    match from {
+        phone_alerts::AlertText::Fixed(its_fixed) => {
+            args.variant = flat::InAlertsAlertTextVariant::Fixed;
+            args.fixed = Some(in_alerts_fixed(to, its_fixed));
+        }
+        phone_alerts::AlertText::Written { text: its_text } => {
+            args.variant = flat::InAlertsAlertTextVariant::Written;
+            args.text = Some(to.create_string(its_text));
+        }
+        phone_alerts::AlertText::Read {
+            text: its_text,
+            written_title: its_written_title,
+            written_body: its_written_body,
+        } => {
+            args.variant = flat::InAlertsAlertTextVariant::Read;
+            args.read_text = Some(in_causes_notice_text(to, its_text));
+            args.written_title = Some(to.create_string(its_written_title));
+            args.written_body = match its_written_body {
+                Some(it) => Some(to.create_string(it)),
+                None => None,
+            };
+        }
+    }
+    flat::InAlertsAlertText::create(to, &args)
+}
+
+pub(crate) fn in_alerts_fixed<'a>(
+    to: &mut To<'a>,
+    from: &phone_alerts::Fixed,
+) -> WIPOffset<flat::InAlertsFixed<'a>> {
+    let mut args = flat::InAlertsFixedArgs::default();
+    match from {
+        phone_alerts::Fixed::App => {
+            args.variant = flat::InAlertsFixedVariant::App;
+        }
+        phone_alerts::Fixed::Security => {
+            args.variant = flat::InAlertsFixedVariant::Security;
+        }
+        phone_alerts::Fixed::Decision => {
+            args.variant = flat::InAlertsFixedVariant::Decision;
+        }
+        phone_alerts::Fixed::Update => {
+            args.variant = flat::InAlertsFixedVariant::Update;
+        }
+        phone_alerts::Fixed::Mention => {
+            args.variant = flat::InAlertsFixedVariant::Mention;
+        }
+        phone_alerts::Fixed::Notice => {
+            args.variant = flat::InAlertsFixedVariant::Notice;
+        }
+        phone_alerts::Fixed::Notices => {
+            args.variant = flat::InAlertsFixedVariant::Notices;
+        }
+        phone_alerts::Fixed::Confirmation => {
+            args.variant = flat::InAlertsFixedVariant::Confirmation;
+        }
+        phone_alerts::Fixed::Something => {
+            args.variant = flat::InAlertsFixedVariant::Something;
+        }
+        phone_alerts::Fixed::InRoom {
+            name: its_name,
+            room: its_room,
+        } => {
+            args.variant = flat::InAlertsFixedVariant::InRoom;
+            args.name = Some(to.create_string(its_name));
+            args.room = Some(to.create_string(its_room));
+        }
+        phone_alerts::Fixed::AForm {
+            title: its_title,
+            questions: its_questions,
+            is_later: its_is_later,
+        } => {
+            args.variant = flat::InAlertsFixedVariant::AForm;
+            args.title = Some(to.create_string(its_title));
+            args.questions = *its_questions;
+            args.is_later = *its_is_later;
+        }
+        phone_alerts::Fixed::OnQuestion {
+            question: its_question,
+            excerpt: its_excerpt,
+        } => {
+            args.variant = flat::InAlertsFixedVariant::OnQuestion;
+            args.question = Some(to.create_string(its_question));
+            args.excerpt = Some(to.create_string(its_excerpt));
+        }
+        phone_alerts::Fixed::Repository { name: its_name } => {
+            args.variant = flat::InAlertsFixedVariant::Repository;
+            args.repository_name = match its_name {
+                Some(it) => Some(to.create_string(it)),
+                None => None,
+            };
+        }
+        phone_alerts::Fixed::Settings => {
+            args.variant = flat::InAlertsFixedVariant::Settings;
+        }
+        phone_alerts::Fixed::EscapeBy { asker: its_asker } => {
+            args.variant = flat::InAlertsFixedVariant::EscapeBy;
+            args.asker = Some(in_alerts_asker(to, its_asker));
+        }
+        phone_alerts::Fixed::Approve {
+            kind: its_kind,
+            subject: its_subject,
+        } => {
+            args.variant = flat::InAlertsFixedVariant::Approve;
+            args.kind = in_alerts_approval_kind(its_kind);
+            args.subject = match its_subject {
+                Some(it) => Some(to.create_string(it)),
+                None => None,
+            };
+        }
+        phone_alerts::Fixed::Replied {
+            file: its_file,
+            notes: its_notes,
+        } => {
+            args.variant = flat::InAlertsFixedVariant::Replied;
+            args.file = Some(to.create_string(its_file));
+            args.notes = *its_notes;
+        }
+        phone_alerts::Fixed::NoticesFrom {
+            count: its_count,
+            names: its_names,
+            has_more: its_has_more,
+        } => {
+            args.variant = flat::InAlertsFixedVariant::NoticesFrom;
+            args.count = *its_count;
+            args.names = if its_names.is_empty() {
+                None
+            } else {
+                Some(vector(to, its_names.iter(), |to, it| to.create_string(it)))
+            };
+            args.has_more = *its_has_more;
+        }
+        phone_alerts::Fixed::UnsentTo { name: its_name } => {
+            args.variant = flat::InAlertsFixedVariant::UnsentTo;
+            args.unsent_to_name = match its_name {
+                Some(it) => Some(to.create_string(it)),
+                None => None,
+            };
+        }
+    }
+    flat::InAlertsFixed::create(to, &args)
+}
+
+pub(crate) fn in_alerts_asker<'a>(
+    to: &mut To<'a>,
+    from: &phone_alerts::Asker,
+) -> WIPOffset<flat::InAlertsAsker<'a>> {
+    let mut args = flat::InAlertsAskerArgs::default();
+    match from {
+        phone_alerts::Asker::Worker { of: its_of } => {
+            args.variant = flat::InAlertsAskerVariant::Worker;
+            args.of = match its_of {
+                Some(it) => Some(to.create_string(it)),
+                None => None,
+            };
+        }
+        phone_alerts::Asker::Fonso { name: its_name } => {
+            args.variant = flat::InAlertsAskerVariant::Fonso;
+            args.name = match its_name {
+                Some(it) => Some(to.create_string(it)),
+                None => None,
+            };
+        }
+    }
+    flat::InAlertsAsker::create(to, &args)
+}
+
+pub(crate) fn in_alerts_approval_kind(
+    from: &phone_alerts::ApprovalKind,
+) -> flat::InAlertsApprovalKind {
+    match from {
+        phone_alerts::ApprovalKind::Secret => flat::InAlertsApprovalKind::Secret,
+        phone_alerts::ApprovalKind::Automation => flat::InAlertsApprovalKind::Automation,
+        phone_alerts::ApprovalKind::View => flat::InAlertsApprovalKind::View,
+        phone_alerts::ApprovalKind::OnThisPhone => flat::InAlertsApprovalKind::OnThisPhone,
+        phone_alerts::ApprovalKind::Other => flat::InAlertsApprovalKind::Other,
+    }
+}
+
+pub(crate) fn in_causes_notice_text<'a>(
+    to: &mut To<'a>,
+    from: &phone_causes::filed::NoticeText,
+) -> WIPOffset<flat::InCausesNoticeText<'a>> {
+    let phone_causes::filed::NoticeText {
+        title: its_title,
+        body: its_body,
+    } = from;
+    let args = flat::InCausesNoticeTextArgs {
+        title: match its_title {
+            Some(it) => Some(vector(to, it.iter(), |to, it| in_causes_paragraph(to, it))),
+            None => None,
+        },
+        body: match its_body {
+            Some(it) => Some(vector(to, it.iter(), |to, it| in_causes_paragraph(to, it))),
+            None => None,
+        },
+    };
+    flat::InCausesNoticeText::create(to, &args)
 }
 
 pub(crate) fn in_alerts_target<'a>(
@@ -40876,6 +41147,8 @@ pub(crate) fn in_notices_row<'a>(
         who: its_who,
         title: its_title,
         text: its_text,
+        read: its_read,
+        filed_in_english: its_filed_in_english,
         is_said: its_is_said,
         is_urgent: its_is_urgent,
         is_unread: its_is_unread,
@@ -40883,12 +41156,13 @@ pub(crate) fn in_notices_row<'a>(
         attachments: its_attachments,
         updated_at: its_updated_at,
     } = from;
-    let (last_attachments,) = match last {
+    let (last_read, last_attachments) = match last {
         Some(phone_notices::Row {
+            read: last_read,
             attachments: last_attachments,
             ..
-        }) => (Some(last_attachments),),
-        _ => (None,),
+        }) => (Some(last_read), Some(last_attachments)),
+        _ => (None, None),
     };
     let args = flat::InNoticesRowArgs {
         key: Some(in_notices_notice_key(to, its_key)),
@@ -40901,6 +41175,17 @@ pub(crate) fn in_notices_row<'a>(
             Some(it) => Some(to.create_string(it)),
             None => None,
         },
+        read: if matches!((its_read, last_read), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other))
+        {
+            None
+        } else {
+            match its_read {
+                Some(it) => Some(in_causes_notice_text(to, (&**it))),
+                None => None,
+            }
+        },
+        read_same: matches!((its_read, last_read), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other)),
+        filed_in_english: *its_filed_in_english,
         is_said: *its_is_said,
         is_urgent: *its_is_urgent,
         is_unread: *its_is_unread,

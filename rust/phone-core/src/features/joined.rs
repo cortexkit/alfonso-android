@@ -117,7 +117,7 @@ impl Work {
                 .unwrap_or_else(|| Arc::new(work))
         });
         Some(Facts {
-            language: phone_feature::causes::Language::choose(self.app_language),
+            language: self.app_language,
             app_version: if *known.app_version == self.app_version {
                 known.app_version.clone()
             } else {

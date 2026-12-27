@@ -5377,6 +5377,7 @@ pub(crate) fn arrived(from: flat::Arrived<'_>) -> Result<crate::Arrived, Malform
                 .collect::<Result<_, Malformed>>()?,
             None => Default::default(),
         },
+        language: from.language().into(),
     })
 }
 

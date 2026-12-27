@@ -634,6 +634,7 @@ const NAMES: &[(&str, &str)] = &[
     ("phone_bytes::OnFeature::Close::0", "page"),
     ("phone_bytes::OnFeature::OnTop::0", "page"),
     ("phone_feature::GoTo::Web::0", "address"),
+    ("phone_alerts::AlertText::Fixed::0", "fixed"),
     ("phone_alerts::Tells::Review::0", "review"),
     ("phone_bytes::Came::Message::0", "fields"),
     ("phone_core::WritingField::Question::0", "question"),

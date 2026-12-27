@@ -972,6 +972,7 @@ internal class CoreDownWriter(private val all: DownWriter, to: FlatBufferBuilder
             FlatContent.addWords(to, words)
             FlatContent.addFace(to, face)
             FlatContent.addText(to, text)
+            FlatContent.addComputerRefusesPhone(to, from.computerRefusesPhone)
             FlatContent.endContent(to)
         }
         is Content.Notes -> {

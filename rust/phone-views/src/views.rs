@@ -40,6 +40,7 @@ use crate::{
 ///
 /// See the [crate] for how it's used.
 pub struct Views {
+    language: phone_causes::Language,
     /// The paired computers in the order of pairing.
     pub(crate) said: Vec<Said>,
     /// The same computers in the same order, as the merge reads them.
@@ -182,6 +183,7 @@ impl Views {
         // is paired yet.
         let (merged, _) = merge(&known, &memory);
         Self {
+            language: Default::default(),
             said: Vec::new(),
             known,
             memory,
@@ -1242,6 +1244,10 @@ impl Views {
                     }
                 }
             }
+            Input::Language(language) => {
+                effect.pages = self.language != language;
+                self.language = language;
+            }
             Input::Leaving | Input::Tick => {}
         }
         effect
@@ -1545,7 +1551,7 @@ impl Views {
             find,
             &computers,
             &self.faces,
-            self.bell_order,
+            (self.bell_order, self.language),
             real,
         );
         let facts = bell::beside(

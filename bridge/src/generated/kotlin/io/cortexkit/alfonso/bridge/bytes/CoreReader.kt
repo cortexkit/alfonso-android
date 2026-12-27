@@ -781,6 +781,7 @@ internal class CoreReader(private val all: DownReader) {
             words = all.approvalwords.inApprovalwordsShown(from.words(contentApprovalWords)),
             face = all.views.face(from.face(contentApprovalFace)),
             text = from.text(contentApprovalText)?.let { all.approval.inApprovalOpenedText(it) },
+            computerRefusesPhone = from.computerRefusesPhone(),
         )
         FlatContentVariant.Notes -> Content.Notes(news = notesNews(from.notesNews(contentNotesNotesNews)))
         FlatContentVariant.Version -> Content.Version(page = versionContent(from.versionPage(contentVersionVersionPage)))

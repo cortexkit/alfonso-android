@@ -3,6 +3,8 @@ package io.cortexkit.alfonso.bridge
 import io.cortexkit.alfonso.bridge.FakeLibrary.Moment
 import io.cortexkit.alfonso.bridge.alerts.Gone
 import io.cortexkit.alfonso.bridge.alerts.Group
+import io.cortexkit.alfonso.bridge.alerts.AlertText
+import io.cortexkit.alfonso.bridge.alerts.Fixed
 import io.cortexkit.alfonso.bridge.alerts.Show
 import io.cortexkit.alfonso.bridge.alerts.Tells
 import io.cortexkit.alfonso.bridge.alerts.Ticket
@@ -1429,7 +1431,7 @@ class CoreTest {
     fun `what the core says about notifications reaches them in its order`() {
         val screen = OnTheScreen()
         startWith(screen)
-        val show = Show("own", Group.Notices, "Alfonso", "Your message to Mila couldn't be sent", "You have a new notice", null, null, null, null, true)
+        val show = Show("own", Group.Notices, AlertText.Fixed(Fixed.App), AlertText.Fixed(Fixed.UnsentTo("Mila")), AlertText.Fixed(Fixed.Notice), null, null, null, null, true)
         library.change {
             last.out += Given.Alert(show, 7)
             last.out += Given.TakeAway(listOf(Gone("a", Ticket("1")), Gone("b", Ticket("2"))))

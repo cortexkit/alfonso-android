@@ -1393,6 +1393,7 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
         FlatInApprovalSwitch.startInApprovalSwitch(to)
         FlatInApprovalSwitch.addId(to, id)
         FlatInApprovalSwitch.addIsOn(to, from.isOn)
+        FlatInApprovalSwitch.addCanChange(to, from.canChange)
         FlatInApprovalSwitch.addStaysOff(to, staysOff)
         FlatInApprovalSwitch.addLeftOut(to, leftOut)
         return FlatInApprovalSwitch.endInApprovalSwitch(to)

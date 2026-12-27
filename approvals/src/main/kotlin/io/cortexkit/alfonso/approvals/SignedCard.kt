@@ -74,7 +74,7 @@ internal fun PageScope.signed(page: Page, signed: Signed, isExact: Boolean, turn
     val words = shown.signed
     item("question") { Question(page, facts, shown) }
     when (facts) {
-        is Facts.SecretUse -> requests(page, signed, facts.secretUse, taps, words?.requests)
+        is Facts.SecretUse -> requests(signed, facts.secretUse, taps, words?.requests)
         is Facts.Permission -> permission("permission", facts.permission, signed, isAlone = true, words?.permissions?.singleOrNull())
         is Facts.Permissions -> facts.permissions.forEachIndexed { at, one -> permission("permission $at", one, signed, isAlone = false, words?.permissions?.getOrNull(at)) }
         is Facts.Install -> install(page, signed, facts.install, words)
@@ -101,9 +101,9 @@ private fun Question(page: Page, facts: Facts?, shown: Shown) = Wash(null) {
 
 // ---- What a Fonso wants to use ----
 
-private fun PageScope.requests(page: Page, signed: Signed, use: SecretUse, taps: Taps, words: List<RequestWords>?) {
+private fun PageScope.requests(signed: Signed, use: SecretUse, taps: Taps, words: List<RequestWords>?) {
     item("requests") {
-        RowsCard { use.requests.forEachIndexed { at, one -> ARequest(page, signed, one, at, use, taps, words?.getOrNull(at)) } }
+        RowsCard { use.requests.forEachIndexed { at, one -> ARequest(signed, one, at, taps, words?.getOrNull(at)) } }
     }
     use.requests.forEachIndexed { at, one ->
         val sudo = one.says?.wants as? Wants.Sudo ?: return@forEachIndexed
@@ -114,7 +114,7 @@ private fun PageScope.requests(page: Page, signed: Signed, use: SecretUse, taps:
 }
 
 @Composable
-private fun ARequest(page: Page, signed: Signed, request: Request, at: Int, all: SecretUse, taps: Taps, words: RequestWords?) {
+private fun ARequest(signed: Signed, request: Request, at: Int, taps: Taps, words: RequestWords?) {
     val switch = signed.things.getOrNull(at)
     val says = request.says
     val note = words?.switch?.let { say(it) }
@@ -126,9 +126,8 @@ private fun ARequest(page: Page, signed: Signed, request: Request, at: Int, all:
     }
     val start = Start.ASign(Sign.Key, Tone.Amber)
     val id = switch?.id
-    val canSwitch = all.requests.size > 1 && id != null && switch.staysOff == null && switch.leftOut == null && page.state is State.Open
     Column {
-        if (canSwitch) ActionRow(title, Action.Switch(switch.isOn) { taps.switch(id, it) }, start = start, note = note)
+        if (id != null && switch.canChange) ActionRow(title, Action.Switch(switch.isOn) { taps.switch(id, it) }, start = start, note = note)
         else Row(title, start = start, note = note)
         if (says != null) Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)) { WhatFor(says, words) }
     }

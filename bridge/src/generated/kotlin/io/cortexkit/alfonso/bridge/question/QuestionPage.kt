@@ -680,6 +680,9 @@ enum class NotYet {
     /** Its computer doesn't answer. */
     Unreachable,
 
+    /** Its computer said that it no longer knows this phone. */
+    NotPaired,
+
     /** There is nothing to send. */
     Nothing,
 
@@ -894,6 +897,9 @@ enum class What {
 sealed interface Why {
     /** The computer couldn't be reached. */
     data object Unreachable : Why
+
+    /** The computer said that it no longer knows this phone. */
+    data object NotPaired : Why
 
     /** The computer is being updated. */
     data object Updating : Why

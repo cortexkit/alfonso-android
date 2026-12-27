@@ -28,6 +28,7 @@ pub(crate) fn end_of(end: Ended) -> End {
             Why::Storage => Refused::Storage,
             Why::Moving => Refused::Moving,
             Why::MovedAway => Refused::MovedAway,
+            Why::NotPaired => Refused::NotPaired,
             Why::Photos(_) => Refused::WithoutPhotos,
             Why::Code(code) => Refused::Code(code),
         }),

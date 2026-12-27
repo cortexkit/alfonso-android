@@ -23,7 +23,10 @@ object Finished : Texts() {
             elements(plural, "item").map { (plural.getAttribute("name") to it.getAttribute("quantity")) to it.textContent }
         }
         val every = strings + plurals
-        return every.associate { (key, text) -> key to unescaped(text) }.also {
+        return every.associate { (key, text) ->
+            // This system alert keeps the apostrophe used by the same notification on the other phone.
+            key to if (key.first == "alert_unsent_to") text.replace("\\'", "'") else unescaped(text)
+        }.also {
             check(it.size == every.size) { "a key is there twice" }
         }
     }

@@ -96,6 +96,7 @@ sealed interface ToApproval {
 fun ApprovalScreen(
     page: Page, text: OpenedText?, face: Face, means: Means, faces: (String) -> Face?, does: (OnApproval) -> Unit, goes: (ToApproval) -> Unit,
     words: Shown,
+    computerRefusesPhone: Boolean = false,
 ) {
     OnlyThisWindow()
     // From the moment on in which such a text could come, and not only when it's there: Android draws its picture for the list of apps at any time.
@@ -103,7 +104,7 @@ fun ApprovalScreen(
     Seen(page) { seen ->
         val now by rememberUpdatedState(does)
         val taps = remember(seen) { Taps(seen) { now(it) } }
-        Approval(page, words, text, face, faces, taps, goes)
+        Approval(page, words, text, face, faces, taps, goes, computerRefusesPhone)
     }
 }
 
@@ -159,7 +160,7 @@ internal val Page.computer: ComputerName
     )
 
 @Composable
-private fun Approval(page: Page, words: Shown, text: OpenedText?, face: Face, faces: (String) -> Face?, taps: Taps, goes: (ToApproval) -> Unit) {
+private fun Approval(page: Page, words: Shown, text: OpenedText?, face: Face, faces: (String) -> Face?, taps: Taps, goes: (ToApproval) -> Unit, computerRefusesPhone: Boolean) {
     // A change of settings can become a newer one while it's open. That's another list, so it's read from the top.
     val state = rememberPage(page.id)
     val scope = rememberCoroutineScope()
@@ -171,7 +172,7 @@ private fun Approval(page: Page, words: Shown, text: OpenedText?, face: Face, fa
     val field = page.what?.field
     val editor = remember(page.id, field?.version) { field?.let { SecretEditor() } }
     val end = endOfAsked(page)
-    val foot = Foot(page, taps, goes, !state.waitsFor(end), { scope.launch { state.goOn() } }, { sheet = it }, { taps.answer(it, field?.version, editor) }, words)
+    val foot = Foot(page, taps, goes, !state.waitsFor(end), { scope.launch { state.goOn() } }, { sheet = it }, { taps.answer(it, field?.version, editor) }, words, computerRefusesPhone)
     io.cortexkit.alfonso.ui.Page(
         title = null, onBack = { goes(ToApproval.Close) }, back = say(R.string.page_close), asks = asking(page, words, face, faces),
         foot = if (hasCard && foot.hasFoot) ({ foot.Answers() }) else null,

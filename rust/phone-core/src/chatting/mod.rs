@@ -78,6 +78,9 @@ const FOLLOWED: usize = 2;
 /// Under this name the storage keeps how much all transcripts together show. The ids of Fonsos begin with `agent_`.
 const OF_ALL_WORKS: &str = "work";
 
+// Keep the chat's wording together in English until the shared rules can translate its rows and steps.
+const CHAT_LANGUAGE: phone_feature::causes::Language = phone_feature::causes::Language::English;
+
 /// What a chat has to know of a paired computer.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct SeenComputer {
@@ -964,7 +967,7 @@ impl Chatting {
                 fonsos: facts.fonsos.clone(),
                 projects: facts.projects.clone(),
                 saved: facts.saved.clone(),
-                language: facts.language,
+                language: CHAT_LANGUAGE,
                 version: facts.app_version.clone(),
             });
         if self.refusal_names != names {
@@ -981,6 +984,7 @@ impl Chatting {
         let key = &facts.computer(self.chats.refusal_at()?)?.key;
         let names = phone_feature::causes::KnownNames::new(facts, key);
         let mut view = names.view("occipital");
+        view.language = CHAT_LANGUAGE;
         view.fonso = self
             .whose_is_open()
             .and_then(Whose::fonso)

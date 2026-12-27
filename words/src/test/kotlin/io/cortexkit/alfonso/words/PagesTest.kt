@@ -255,10 +255,10 @@ class PagesTest {
     }
 
     private fun place(name: String, state: PlaceState = PlaceState.Allowed, waiting: Waiting? = null) =
-        Place(PermissionComputer(ComputerKey(name), name, null), Seen.WithTheList, state, null, waiting, waiting != null, null)
+        Place(PermissionComputer(ComputerKey(name), name, null), Seen.WithTheList, state, null, waiting, waiting != null, null, readProblem = null)
 
     private fun permission(vararg places: Place, effect: Effect = Effect.Allowed) = PermissionRow(
-        RowKey("r"), HolderKey.AnyFonso, null, false, TheirWords("The key"), null, null, Module("vault", "Vault"), false, effect, false, true, emptyList(), null,
+        RowKey("r"), HolderKey.AnyFonso, null, false, TheirWords("The key"), null, null, null, Module("vault", "Vault"), false, effect, false, true, emptyList(), null,
         Ends(null, false, null), null, places.asList(), emptyList(), false, Offer.Revoke,
     )
 

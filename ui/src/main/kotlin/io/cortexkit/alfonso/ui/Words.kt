@@ -15,6 +15,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -37,9 +38,19 @@ import java.text.Bidi
 @ConsistentCopyVisibility
 data class Words internal constructor(
     internal val shown: String, internal val said: String, internal val marks: List<ExactMark> = emptyList(), internal val isOwn: Boolean = false,
+    internal val languages: List<LanguageMark> = emptyList(),
 )
 
 internal data class ExactMark(val start: Int, val end: Int, val isCode: Boolean)
+internal data class LanguageMark(val start: Int, val end: Int, val tag: String)
+
+/** Names the voice for a text whose language is known, without changing its words. */
+fun Words.spokenIn(tag: String): Words = copy(languages = listOf(LanguageMark(0, shown.length, tag)))
+
+internal fun Words.annotated() = buildAnnotatedString {
+    append(shown)
+    languages.forEach { addStyle(SpanStyle(localeList = LocaleList(it.tag)), it.start, it.end) }
+}
 
 /** A sentence of `words/` as a text. */
 @Composable
@@ -115,7 +126,11 @@ private fun joined(all: List<Words>, between: String): Words {
     val parts = if (areOwn) all else all.map {
         if (it.isOwn && Bidi.requiresBidi(it.shown.toCharArray(), 0, it.shown.length)) Words(isolated(it.shown), isolated(it.said)) else it
     }
-    return Words(parts.joinToString(between) { it.shown }, parts.joinToString(between) { it.said }, isOwn = areOwn)
+    var start = 0
+    val languages = parts.flatMap { part ->
+        part.languages.map { it.copy(start = it.start + start, end = it.end + start) }.also { start += part.shown.length + between.length }
+    }
+    return Words(parts.joinToString(between) { it.shown }, parts.joinToString(between) { it.said }, isOwn = areOwn, languages = languages)
 }
 
 private val BREAKS = Regex("[/@.\\-_](?=.)")
@@ -156,10 +171,10 @@ internal fun Text(
     minLines: Int = 1,
 ) {
     val style = LocalLook.current.style(look)
-    if (words.marks.isNotEmpty()) {
+    if (words.marks.isNotEmpty() || words.languages.isNotEmpty()) {
         val warns = colors.amber
         val marked = remember(words, warns) { buildAnnotatedString {
-            append(words.shown)
+            append(words.annotated())
             for (mark in words.marks) addStyle(partStyle(mark.isCode, warns), mark.start, mark.end)
         } }
         BasicText(marked, modifier.says(words), style.merge(color = color, textAlign = align, textDirection = words.direction), maxLines = lines, minLines = minLines,
@@ -259,6 +274,7 @@ private fun marked(words: Words, marks: List<Mark>, ink: Color, brick: Color): A
     var text = words.shown
     for (mark in marks) if (mark.isCode) text = text.replace(mark.words.shown, whole(mark.words.shown))
     append(text)
+    if (text == words.shown) words.languages.forEach { addStyle(SpanStyle(localeList = LocaleList(it.tag)), it.start, it.end) }
     for (mark in marks) {
         val its = if (mark.isCode) whole(mark.words.shown) else mark.words.shown
         val from = text.indexOf(its)

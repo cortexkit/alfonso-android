@@ -471,13 +471,8 @@ impl Question {
         let mut computers = self.around.computers.iter();
         let computer = computers.find(|computer| self.place.as_ref() == Some(&computer.key));
         match computer.map(|computer| computer.reach) {
-            None
-            | Some(
-                Reach::Silent { .. }
-                | Reach::Refused { .. }
-                | Reach::NotPaired { .. }
-                | Reach::TooOld { .. },
-            ) => {
+            Some(Reach::NotPaired { .. }) => return Err(NotYet::NotPaired),
+            None | Some(Reach::Silent { .. } | Reach::Refused { .. } | Reach::TooOld { .. }) => {
                 return Err(NotYet::Unreachable);
             }
             // It's there in a moment, and what is sent waits for it.

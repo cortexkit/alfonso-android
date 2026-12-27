@@ -946,7 +946,7 @@ impl Voice {
         let Some(its) = self.recordings.get_mut(id) else {
             return;
         };
-        if standing == Standing::NotPaired && its.kept.job.as_ref().is_some_and(Job::may_run) {
+        if standing == Standing::NotPaired {
             return its.fails(Why::NotPaired);
         }
         // Without a job, the file is needed first. That takes a moment for a long one.

@@ -98,6 +98,33 @@ fn approval_phone_speech_changes_only_the_wording() {
 }
 
 #[test]
+fn an_open_approval_reads_its_words_again_after_a_language_change() {
+    use crate::kotlin::{Content, View};
+
+    let (mut bench, _) = on_a_card(true);
+    let shown = |bench: &mut Bench| {
+        let Content::Approval { page, words, .. } =
+            bench.doing.take_page(View::Approval, 1).unwrap().content
+        else {
+            panic!("the approval page");
+        };
+        (page, words)
+    };
+    let (before, english) = shown(&mut bench);
+    let language = phone_feature::causes::app_language("de");
+    assert_eq!(language, sentences::Language::German);
+    bench.doing.changes_app_language(language);
+    assert!(bench.doing.has_news(&View::Approval));
+    let (after, german) = shown(&mut bench);
+    assert_eq!(before, after);
+    assert_ne!(english, german);
+    bench
+        .doing
+        .changes_app_language(phone_feature::causes::app_language("unknown"));
+    assert_eq!(shown(&mut bench).1, english);
+}
+
+#[test]
 fn a_spending_card_reads_only_its_missing_names_once() {
     use crate::kotlin::{Content, View};
     use phone_feature::{Facts, world::computer};
@@ -414,6 +441,32 @@ fn without_its_line_no_answer_leaves() {
     bench.storage_says(&Err(phone_store::Error::Full));
     assert!(bench.changes.is_empty());
     assert_eq!(bench.card_page().line, Some(Line::NotSent));
+}
+
+#[test]
+fn a_phone_refused_marks_the_unsent_approval_until_the_computer_accepts_it() {
+    use crate::kotlin::{Content, View};
+
+    let (mut bench, number) = on_a_card(false);
+    bench.stores = false;
+    bench.taps_option(number, "allow");
+    bench.hear(Fact::RefusesPhone(1));
+    assert!(bench.changes.is_empty());
+    assert_eq!(bench.card_page().line, Some(Line::NotSent));
+    let flag = |bench: &mut Bench| {
+        let Content::Approval {
+            computer_refuses_phone,
+            ..
+        } = bench.doing.take_page(View::Approval, 1).unwrap().content
+        else {
+            panic!("the approval page");
+        };
+        computer_refuses_phone
+    };
+    assert!(flag(&mut bench));
+    bench.hear(Fact::SessionUp(1));
+    assert!(!flag(&mut bench));
+    assert!(bench.changes.is_empty());
 }
 
 /// After nobody knows, the card itself is read. The answer never goes a second time.

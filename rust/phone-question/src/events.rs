@@ -479,6 +479,8 @@ pub struct AnswerError {
 pub enum NotSent {
     /// The computer couldn't be reached.
     Unreachable,
+    /// The computer said that it no longer knows this phone.
+    NotPaired,
     /// The computer is being updated.
     Updating,
     /// The computer is being brought back from a backup and takes nothing until that's done.

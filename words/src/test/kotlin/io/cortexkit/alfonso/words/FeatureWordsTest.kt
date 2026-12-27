@@ -384,7 +384,7 @@ class FeatureWordsTest {
     @Test
     fun `a permission that doesn't count on a computer yet`() {
         fun waits(waiting: Waiting?) =
-            PermissionWords.waiting(Place(PermissionComputer(ComputerKey("k"), "home-pc", null), Seen.WithTheList, PlaceState.Allowed, null, waiting, true, null))
+            PermissionWords.waiting(Place(PermissionComputer(ComputerKey("k"), "home-pc", null), Seen.WithTheList, PlaceState.Allowed, null, waiting, true, null, readProblem = null))
         assertEquals("Needs your confirmation on home-pc", Finished.text(waits(Waiting.NeedsCheck)!!))
         assertEquals("Doesn’t count on home-pc yet", Finished.text(waits(Waiting.Other)!!))
         assertNull(waits(null))

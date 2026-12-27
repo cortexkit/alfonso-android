@@ -64,6 +64,7 @@ internal class Foot(
     private val page: Page, private val taps: Taps, private val goes: (ToApproval) -> Unit, private val wasSeen: Boolean, private val goesOn: () -> Unit,
     private val opensRows: (String) -> Unit, private val answers: (String) -> Unit,
     private val words: Shown,
+    private val computerRefusesPhone: Boolean,
 ) {
     /** While a newer card is on its way the page stands as it was, and the core does nothing with what is pressed. */
     private val isOpen = page.state is State.Open || page.state == State.GivesWay
@@ -83,7 +84,8 @@ internal class Foot(
 
     @Composable
     fun Answers() {
-        val said = words.line?.takeUnless { page.line == Line.NotSent && page.what?.field?.cleared == true }?.let { say(it) }
+        val said = if (page.line == Line.NotSent && computerRefusesPhone) say(R.string.refused_not_paired)
+            else words.line?.takeUnless { page.line == Line.NotSent && page.what?.field?.cleared == true }?.let { say(it) }
         if (said != null) News { Noted(Sign.Warning, said, Tone.Amber) }
         val state = words.state
         if (state != null) return Stands(say(state.title).let { title -> state.spoken?.let { title.saidAs(say(it)) } ?: title }, state.line?.let { say(it) })

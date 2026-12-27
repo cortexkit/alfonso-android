@@ -221,7 +221,12 @@ impl Work {
             return;
         };
         let computers = meeting.computers_for_chats().into_iter();
-        let computers = computers.map(|its| (its.key, its.session)).collect();
+        let computers = computers
+            .map(|its| {
+                let refuses_phone = meeting.refuses_phone(&its.key);
+                (its.key, its.session, refuses_phone)
+            })
+            .collect();
         let computer_of = |fonso: &FonsoId| {
             let on = meeting.chat_of(&fonso.as_str().into()).on?;
             Some(ComputerId::new(on.as_str()))

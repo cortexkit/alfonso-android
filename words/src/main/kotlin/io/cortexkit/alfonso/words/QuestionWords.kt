@@ -313,6 +313,7 @@ object QuestionWords {
         NotYet.Moving -> moving(page)
         NotYet.Checking -> say(R.string.cant_checking)
         NotYet.Unreachable -> page.computer?.let { say(R.string.cant_reach, it.calledComputer()) } ?: say(R.string.cant_reach_unknown)
+        NotYet.NotPaired -> say(R.string.refused_not_paired)
         NotYet.Nothing -> say(
             if (what == What.AskBack) R.string.cant_nothing_back
             else if ((page.answering as? Answering.Plain)?.options?.isEmpty() == true) R.string.cant_nothing_typed
@@ -361,6 +362,7 @@ object QuestionWords {
     }
 
     private fun notDone(what: What, why: Why, computer: ComputerName?, fonso: String?): Sentence = when (why) {
+        Why.NotPaired -> notDone(what, say(R.string.refused_not_paired))
         Why.Unreachable -> when (what) {
             What.Answer -> say(R.string.not_done_answer_unreachable)
             What.Dismiss -> say(R.string.not_done_dismiss_unreachable)

@@ -202,6 +202,7 @@ impl Doing {
                     words,
                     face,
                     text: self.approvals.take_text(),
+                    computer_refuses_phone: self.approvals.computer_refuses_phone(),
                 }
             }
             View::Notes => Content::Notes(Box::new(self.takes_notes()?)),

@@ -2,6 +2,12 @@
 
 #[cfg(feature = "fakes")]
 pub mod fakes;
+pub mod filed;
+
+/// The application resource language, shared by pages and by notifications from a background process.
+pub fn app_language(code: &str) -> Language {
+    Language::choose([code])
+}
 mod pieces;
 #[cfg(test)]
 mod tests;
@@ -12,9 +18,6 @@ use serde_json::{Value, json};
 
 pub use cause_words::{Names, known_name};
 pub use sentences::{Language, Of, Piece, Sentence};
-
-/// The language of the Android app's own words.
-pub const APP_LANGUAGE: Language = Language::English;
 
 /// A service's causes, in order and without any rendered words.
 #[derive(Clone, Debug, PartialEq)]

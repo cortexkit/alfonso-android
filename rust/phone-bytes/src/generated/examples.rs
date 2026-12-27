@@ -2002,6 +2002,7 @@ pub(crate) fn make_content(random: &mut Random) -> phone_core::Content {
             words: (make_in_approvalwords_shown(random)).into(),
             face: make_face(random),
             text: random.maybe(|random| (make_in_approval_opened_text(random)).into()),
+            computer_refuses_phone: random.yes(),
         },
         11 => phone_core::Content::Notes((make_notes_news(random)).into()),
         12 => phone_core::Content::Version((make_version_content(random)).into()),
@@ -2148,6 +2149,7 @@ pub(crate) fn text_content(out: &mut String, from: &phone_core::Content) {
             words: its_words,
             face: its_face,
             text: its_text,
+            computer_refuses_phone: its_computer_refuses_phone,
         } => {
             out.push_str("Approval(");
             out.push_str("number=");
@@ -2167,6 +2169,8 @@ pub(crate) fn text_content(out: &mut String, from: &phone_core::Content) {
                 }
                 _ => out.push_str("null"),
             }
+            out.push_str(", computerRefusesPhone=");
+            let _ = write!(out, "{}", its_computer_refuses_phone);
             out.push(')');
         }
         phone_core::Content::Notes(its_news) => {
@@ -14718,7 +14722,7 @@ pub(crate) fn text_in_question_can(out: &mut String, from: &phone_question::Can)
 }
 
 pub(crate) fn make_in_question_not_yet(random: &mut Random) -> phone_question::NotYet {
-    match random.variant("phone_question::NotYet", 12) {
+    match random.variant("phone_question::NotYet", 13) {
         0 => phone_question::NotYet::NotOpen,
         1 => phone_question::NotYet::ForAnotherFonso,
         2 => phone_question::NotYet::CannotAnswer,
@@ -14727,9 +14731,10 @@ pub(crate) fn make_in_question_not_yet(random: &mut Random) -> phone_question::N
         5 => phone_question::NotYet::Moving,
         6 => phone_question::NotYet::Checking,
         7 => phone_question::NotYet::Unreachable,
-        8 => phone_question::NotYet::Nothing,
-        9 => phone_question::NotYet::HasProblems,
-        10 => phone_question::NotYet::PhotosNotTaken,
+        8 => phone_question::NotYet::NotPaired,
+        9 => phone_question::NotYet::Nothing,
+        10 => phone_question::NotYet::HasProblems,
+        11 => phone_question::NotYet::PhotosNotTaken,
         _ => phone_question::NotYet::TooManyPhotos,
     }
 }
@@ -14759,6 +14764,9 @@ pub(crate) fn text_in_question_not_yet(out: &mut String, from: &phone_question::
         }
         phone_question::NotYet::Unreachable => {
             out.push_str("Unreachable");
+        }
+        phone_question::NotYet::NotPaired => {
+            out.push_str("NotPaired");
         }
         phone_question::NotYet::Nothing => {
             out.push_str("Nothing");
@@ -15145,21 +15153,22 @@ pub(crate) fn text_in_question_notice(out: &mut String, from: &phone_question::N
 }
 
 pub(crate) fn make_in_question_why(random: &mut Random) -> phone_question::Why {
-    match random.variant("phone_question::Why", 15) {
+    match random.variant("phone_question::Why", 16) {
         0 => phone_question::Why::Unreachable,
-        1 => phone_question::Why::Updating,
-        2 => phone_question::Why::Restoring,
-        3 => phone_question::Why::NotStored,
-        4 => phone_question::Why::Moving,
-        5 => phone_question::Why::MovedAway,
-        6 => phone_question::Why::WithoutPhotos,
-        7 => phone_question::Why::OnlyPhotos,
-        8 => phone_question::Why::TakesNoPhotos,
-        9 => phone_question::Why::Unknown,
-        10 => phone_question::Why::NeedsChanges,
-        11 => phone_question::Why::Ended,
-        12 => phone_question::Why::Notes,
-        13 => phone_question::Why::NewNotes,
+        1 => phone_question::Why::NotPaired,
+        2 => phone_question::Why::Updating,
+        3 => phone_question::Why::Restoring,
+        4 => phone_question::Why::NotStored,
+        5 => phone_question::Why::Moving,
+        6 => phone_question::Why::MovedAway,
+        7 => phone_question::Why::WithoutPhotos,
+        8 => phone_question::Why::OnlyPhotos,
+        9 => phone_question::Why::TakesNoPhotos,
+        10 => phone_question::Why::Unknown,
+        11 => phone_question::Why::NeedsChanges,
+        12 => phone_question::Why::Ended,
+        13 => phone_question::Why::Notes,
+        14 => phone_question::Why::NewNotes,
         _ => phone_question::Why::Refused(random.text()),
     }
 }
@@ -15168,6 +15177,9 @@ pub(crate) fn text_in_question_why(out: &mut String, from: &phone_question::Why)
     match from {
         phone_question::Why::Unreachable => {
             out.push_str("Unreachable");
+        }
+        phone_question::Why::NotPaired => {
+            out.push_str("NotPaired");
         }
         phone_question::Why::Updating => {
             out.push_str("Updating");
@@ -20364,6 +20376,7 @@ pub(crate) fn make_in_approval_switch(random: &mut Random) -> phone_approval::Sw
     phone_approval::Switch {
         id: random.maybe(|random| random.text()),
         is_on: random.yes(),
+        can_change: random.yes(),
         stays_off: random.maybe(|random| make_in_approval_stays_off(random)),
         left_out: random.maybe(|random| make_vault_code(random)),
     }
@@ -20373,6 +20386,7 @@ pub(crate) fn text_in_approval_switch(out: &mut String, from: &phone_approval::S
     let phone_approval::Switch {
         id: its_id,
         is_on: its_is_on,
+        can_change: its_can_change,
         stays_off: its_stays_off,
         left_out: its_left_out,
     } = from;
@@ -20386,6 +20400,8 @@ pub(crate) fn text_in_approval_switch(out: &mut String, from: &phone_approval::S
     }
     out.push_str(", isOn=");
     let _ = write!(out, "{}", its_is_on);
+    out.push_str(", canChange=");
+    let _ = write!(out, "{}", its_can_change);
     out.push_str(", staysOff=");
     match its_stays_off {
         Some(it) => {
@@ -34559,6 +34575,7 @@ pub(crate) fn make_in_permissions_row(random: &mut Random) -> phone_permissions:
         subject: make_in_permissions_their_words(random),
         sentence: random.maybe(|random| make_in_permissions_their_words(random)),
         line: random.maybe(|random| make_in_permissions_their_words(random)),
+        read: random.maybe(|random| make_in_permissions_permission_text(random)),
         module: (make_in_permissions_module(random)).into(),
         broad: random.yes(),
         effect: make_in_permissions_effect(random),
@@ -34584,6 +34601,7 @@ pub(crate) fn text_in_permissions_row(out: &mut String, from: &phone_permissions
         subject: its_subject,
         sentence: its_sentence,
         line: its_line,
+        read: its_read,
         module: its_module,
         broad: its_broad,
         effect: its_effect,
@@ -34607,6 +34625,46 @@ pub(crate) fn make_in_permissions_row_key(random: &mut Random) -> phone_permissi
 
 pub(crate) fn text_in_permissions_row_key(out: &mut String, from: &phone_permissions::RowKey) {
     out.push_str("RowKey(..)");
+}
+
+pub(crate) fn make_in_permissions_permission_text(
+    random: &mut Random,
+) -> phone_permissions::PermissionText {
+    phone_permissions::PermissionText {
+        subject: random.maybe(|random| random.some(|random| make_in_causes_paragraph(random))),
+        scope: random.maybe(|random| random.some(|random| make_in_causes_paragraph(random))),
+        line: random.maybe(|random| random.some(|random| make_in_causes_paragraph(random))),
+        removal_note: random.maybe(|random| random.some(|random| make_in_causes_paragraph(random))),
+    }
+}
+
+pub(crate) fn text_in_permissions_permission_text(
+    out: &mut String,
+    from: &phone_permissions::PermissionText,
+) {
+    let phone_permissions::PermissionText {
+        subject: its_subject,
+        scope: its_scope,
+        line: its_line,
+        removal_note: its_removal_note,
+    } = from;
+    out.push_str("PermissionText(..)");
+}
+
+pub(crate) fn make_in_causes_paragraph(random: &mut Random) -> phone_causes::filed::Paragraph {
+    phone_causes::filed::Paragraph {
+        lines: random.some(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_causes_paragraph(out: &mut String, from: &phone_causes::filed::Paragraph) {
+    let phone_causes::filed::Paragraph { lines: its_lines } = from;
+    out.push_str("Paragraph(");
+    out.push_str("lines=");
+    crate::examples::list(out, its_lines.iter(), |out, it| {
+        text_in_sentences_sentence(out, it);
+    });
+    out.push(')');
 }
 
 pub(crate) fn make_in_permissions_effect(random: &mut Random) -> phone_permissions::Effect {
@@ -34768,6 +34826,7 @@ pub(crate) fn make_in_permissions_place(random: &mut Random) -> phone_permission
         waiting: random.maybe(|random| make_in_permissions_waiting(random)),
         can_confirm: random.yes(),
         problem: random.maybe(|random| make_in_permissions_their_words(random)),
+        read_problem: random.maybe(|random| random.some(|random| make_in_causes_paragraph(random))),
     }
 }
 
@@ -34780,6 +34839,7 @@ pub(crate) fn text_in_permissions_place(out: &mut String, from: &phone_permissio
         waiting: its_waiting,
         can_confirm: its_can_confirm,
         problem: its_problem,
+        read_problem: its_read_problem,
     } = from;
     out.push_str("Place(..)");
 }
@@ -37236,9 +37296,9 @@ pub(crate) fn text_in_alerts_ticket(out: &mut String, from: &phone_alerts::Ticke
 pub(crate) fn make_in_alerts_show(random: &mut Random) -> phone_alerts::Show {
     let tag = random.text();
     let group = make_in_alerts_group(random);
-    let title = random.text();
-    let text = random.text();
-    let public_text = "a fixed text";
+    let title = make_in_alerts_alert_text(random);
+    let text = make_in_alerts_alert_text(random);
+    let public_text = make_in_alerts_alert_text(random);
     let face = random.maybe(|random| random.text());
     let ticket = random.maybe(|random| make_in_alerts_ticket(random));
     let target = random.maybe(|random| make_in_alerts_target(random));
@@ -37297,6 +37357,256 @@ pub(crate) fn text_in_alerts_group(out: &mut String, from: &phone_alerts::Group)
             out.push_str("Notices");
         }
     }
+}
+
+pub(crate) fn make_in_alerts_alert_text(random: &mut Random) -> phone_alerts::AlertText {
+    match random.variant("phone_alerts::AlertText", 3) {
+        0 => phone_alerts::AlertText::Fixed(make_in_alerts_fixed(random)),
+        1 => phone_alerts::AlertText::Written {
+            text: random.text(),
+        },
+        _ => phone_alerts::AlertText::Read {
+            text: make_in_causes_notice_text(random),
+            written_title: random.text(),
+            written_body: random.maybe(|random| random.text()),
+        },
+    }
+}
+
+pub(crate) fn text_in_alerts_alert_text(out: &mut String, from: &phone_alerts::AlertText) {
+    match from {
+        phone_alerts::AlertText::Fixed(its_fixed) => {
+            out.push_str("Fixed(..)");
+        }
+        phone_alerts::AlertText::Written { text: its_text } => {
+            out.push_str("Written(..)");
+        }
+        phone_alerts::AlertText::Read {
+            text: its_text,
+            written_title: its_written_title,
+            written_body: its_written_body,
+        } => {
+            out.push_str("Read(..)");
+        }
+    }
+}
+
+pub(crate) fn make_in_alerts_fixed(random: &mut Random) -> phone_alerts::Fixed {
+    match random.variant("phone_alerts::Fixed", 19) {
+        0 => phone_alerts::Fixed::App,
+        1 => phone_alerts::Fixed::Security,
+        2 => phone_alerts::Fixed::Decision,
+        3 => phone_alerts::Fixed::Update,
+        4 => phone_alerts::Fixed::Mention,
+        5 => phone_alerts::Fixed::Notice,
+        6 => phone_alerts::Fixed::Notices,
+        7 => phone_alerts::Fixed::Confirmation,
+        8 => phone_alerts::Fixed::Something,
+        9 => phone_alerts::Fixed::InRoom {
+            name: random.text(),
+            room: random.text(),
+        },
+        10 => phone_alerts::Fixed::AForm {
+            title: random.text(),
+            questions: (random.number() as u64),
+            is_later: random.yes(),
+        },
+        11 => phone_alerts::Fixed::OnQuestion {
+            question: random.text(),
+            excerpt: random.text(),
+        },
+        12 => phone_alerts::Fixed::Repository {
+            name: random.maybe(|random| random.text()),
+        },
+        13 => phone_alerts::Fixed::Settings,
+        14 => phone_alerts::Fixed::EscapeBy {
+            asker: make_in_alerts_asker(random),
+        },
+        15 => phone_alerts::Fixed::Approve {
+            kind: make_in_alerts_approval_kind(random),
+            subject: random.maybe(|random| random.text()),
+        },
+        16 => phone_alerts::Fixed::Replied {
+            file: random.text(),
+            notes: (random.number() as u64),
+        },
+        17 => phone_alerts::Fixed::NoticesFrom {
+            count: (random.number() as u64),
+            names: random.some(|random| random.text()),
+            has_more: random.yes(),
+        },
+        _ => phone_alerts::Fixed::UnsentTo {
+            name: random.maybe(|random| random.text()),
+        },
+    }
+}
+
+pub(crate) fn text_in_alerts_fixed(out: &mut String, from: &phone_alerts::Fixed) {
+    match from {
+        phone_alerts::Fixed::App => {
+            out.push_str("App");
+        }
+        phone_alerts::Fixed::Security => {
+            out.push_str("Security");
+        }
+        phone_alerts::Fixed::Decision => {
+            out.push_str("Decision");
+        }
+        phone_alerts::Fixed::Update => {
+            out.push_str("Update");
+        }
+        phone_alerts::Fixed::Mention => {
+            out.push_str("Mention");
+        }
+        phone_alerts::Fixed::Notice => {
+            out.push_str("Notice");
+        }
+        phone_alerts::Fixed::Notices => {
+            out.push_str("Notices");
+        }
+        phone_alerts::Fixed::Confirmation => {
+            out.push_str("Confirmation");
+        }
+        phone_alerts::Fixed::Something => {
+            out.push_str("Something");
+        }
+        phone_alerts::Fixed::InRoom {
+            name: its_name,
+            room: its_room,
+        } => {
+            out.push_str("InRoom(..)");
+        }
+        phone_alerts::Fixed::AForm {
+            title: its_title,
+            questions: its_questions,
+            is_later: its_is_later,
+        } => {
+            out.push_str("AForm(..)");
+        }
+        phone_alerts::Fixed::OnQuestion {
+            question: its_question,
+            excerpt: its_excerpt,
+        } => {
+            out.push_str("OnQuestion(..)");
+        }
+        phone_alerts::Fixed::Repository { name: its_name } => {
+            out.push_str("Repository(..)");
+        }
+        phone_alerts::Fixed::Settings => {
+            out.push_str("Settings");
+        }
+        phone_alerts::Fixed::EscapeBy { asker: its_asker } => {
+            out.push_str("EscapeBy(..)");
+        }
+        phone_alerts::Fixed::Approve {
+            kind: its_kind,
+            subject: its_subject,
+        } => {
+            out.push_str("Approve(..)");
+        }
+        phone_alerts::Fixed::Replied {
+            file: its_file,
+            notes: its_notes,
+        } => {
+            out.push_str("Replied(..)");
+        }
+        phone_alerts::Fixed::NoticesFrom {
+            count: its_count,
+            names: its_names,
+            has_more: its_has_more,
+        } => {
+            out.push_str("NoticesFrom(..)");
+        }
+        phone_alerts::Fixed::UnsentTo { name: its_name } => {
+            out.push_str("UnsentTo(..)");
+        }
+    }
+}
+
+pub(crate) fn make_in_alerts_asker(random: &mut Random) -> phone_alerts::Asker {
+    match random.variant("phone_alerts::Asker", 2) {
+        0 => phone_alerts::Asker::Worker {
+            of: random.maybe(|random| random.text()),
+        },
+        _ => phone_alerts::Asker::Fonso {
+            name: random.maybe(|random| random.text()),
+        },
+    }
+}
+
+pub(crate) fn text_in_alerts_asker(out: &mut String, from: &phone_alerts::Asker) {
+    match from {
+        phone_alerts::Asker::Worker { of: its_of } => {
+            out.push_str("Worker(..)");
+        }
+        phone_alerts::Asker::Fonso { name: its_name } => {
+            out.push_str("Fonso(..)");
+        }
+    }
+}
+
+pub(crate) fn make_in_alerts_approval_kind(random: &mut Random) -> phone_alerts::ApprovalKind {
+    match random.variant("phone_alerts::ApprovalKind", 5) {
+        0 => phone_alerts::ApprovalKind::Secret,
+        1 => phone_alerts::ApprovalKind::Automation,
+        2 => phone_alerts::ApprovalKind::View,
+        3 => phone_alerts::ApprovalKind::OnThisPhone,
+        _ => phone_alerts::ApprovalKind::Other,
+    }
+}
+
+pub(crate) fn text_in_alerts_approval_kind(out: &mut String, from: &phone_alerts::ApprovalKind) {
+    match from {
+        phone_alerts::ApprovalKind::Secret => {
+            out.push_str("Secret");
+        }
+        phone_alerts::ApprovalKind::Automation => {
+            out.push_str("Automation");
+        }
+        phone_alerts::ApprovalKind::View => {
+            out.push_str("View");
+        }
+        phone_alerts::ApprovalKind::OnThisPhone => {
+            out.push_str("OnThisPhone");
+        }
+        phone_alerts::ApprovalKind::Other => {
+            out.push_str("Other");
+        }
+    }
+}
+
+pub(crate) fn make_in_causes_notice_text(random: &mut Random) -> phone_causes::filed::NoticeText {
+    phone_causes::filed::NoticeText {
+        title: random.maybe(|random| random.some(|random| make_in_causes_paragraph(random))),
+        body: random.maybe(|random| random.some(|random| make_in_causes_paragraph(random))),
+    }
+}
+
+pub(crate) fn text_in_causes_notice_text(out: &mut String, from: &phone_causes::filed::NoticeText) {
+    let phone_causes::filed::NoticeText {
+        title: its_title,
+        body: its_body,
+    } = from;
+    out.push_str("NoticeText(");
+    out.push_str("title=");
+    match its_title {
+        Some(it) => {
+            crate::examples::list(out, it.iter(), |out, it| {
+                text_in_causes_paragraph(out, it);
+            });
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", body=");
+    match its_body {
+        Some(it) => {
+            crate::examples::list(out, it.iter(), |out, it| {
+                text_in_causes_paragraph(out, it);
+            });
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
 }
 
 pub(crate) fn make_in_alerts_target(random: &mut Random) -> phone_alerts::Target {
@@ -63737,6 +64047,8 @@ pub(crate) fn make_in_notices_row(random: &mut Random) -> phone_notices::Row {
         who: make_in_notices_who(random),
         title: random.maybe(|random| random.text()),
         text: random.maybe(|random| random.text()),
+        read: random.maybe(|random| (make_in_causes_notice_text(random)).into()),
+        filed_in_english: random.yes(),
         is_said: random.yes(),
         is_urgent: random.yes(),
         is_unread: random.yes(),
@@ -63752,6 +64064,8 @@ pub(crate) fn text_in_notices_row(out: &mut String, from: &phone_notices::Row) {
         who: its_who,
         title: its_title,
         text: its_text,
+        read: its_read,
+        filed_in_english: its_filed_in_english,
         is_said: its_is_said,
         is_urgent: its_is_urgent,
         is_unread: its_is_unread,
@@ -63778,6 +64092,15 @@ pub(crate) fn text_in_notices_row(out: &mut String, from: &phone_notices::Row) {
         }
         _ => out.push_str("null"),
     }
+    out.push_str(", read=");
+    match its_read {
+        Some(it) => {
+            text_in_causes_notice_text(out, (&**it));
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", filedInEnglish=");
+    let _ = write!(out, "{}", its_filed_in_english);
     out.push_str(", isSaid=");
     let _ = write!(out, "{}", its_is_said);
     out.push_str(", isUrgent=");
@@ -63808,14 +64131,20 @@ pub(crate) fn keep_in_notices_row(
     match (new, last) {
         (
             phone_notices::Row {
+                read: new_read,
                 attachments: new_attachments,
                 ..
             },
             phone_notices::Row {
+                read: last_read,
                 attachments: last_attachments,
                 ..
             },
         ) => {
+            if random.yes() {
+                *new_read = last_read.clone();
+            } else {
+            }
             if random.yes() {
                 *new_attachments = last_attachments.clone();
             } else {
@@ -85564,6 +85893,7 @@ pub(crate) fn make_arrived(random: &mut Random) -> crate::Arrived {
     crate::Arrived {
         what: make_came(random),
         on_screen: random.some(|random| random.text()),
+        language: random.text(),
     }
 }
 
@@ -85571,6 +85901,7 @@ pub(crate) fn text_arrived(out: &mut String, from: &crate::Arrived) {
     let crate::Arrived {
         what: its_what,
         on_screen: its_on_screen,
+        language: its_language,
     } = from;
     out.push_str("Arrived(");
     out.push_str("what=");
@@ -85579,6 +85910,8 @@ pub(crate) fn text_arrived(out: &mut String, from: &crate::Arrived) {
     crate::examples::list(out, its_on_screen.iter(), |out, it| {
         out.push_str(it);
     });
+    out.push_str(", language=");
+    out.push_str(its_language);
     out.push(')');
 }
 

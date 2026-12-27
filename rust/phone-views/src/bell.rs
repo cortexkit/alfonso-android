@@ -204,7 +204,7 @@ pub(crate) fn rows(
     fonso: impl Fn(&FonsoId) -> Option<usize>,
     computers: &Computers<'_>,
     faces: &Faces,
-    order: BellOrder,
+    (order, language): (BellOrder, phone_causes::Language),
     real: Millis,
 ) -> Vec<NeedsRow> {
     let asker = |id: Option<&FonsoId>| {
@@ -222,7 +222,7 @@ pub(crate) fn rows(
     let mut approvals: Vec<NeedsRow> = (merged.approvals.iter())
         .map(|row| {
             let shown = row.fonso.as_ref().filter(|_| row.carry.shows_fonso);
-            approval(row, asker(shown), computers, real)
+            approval(row, asker(shown), computers, real, language)
         })
         .collect();
     approvals.sort_by_cached_key(|row| place_in_order(row, order));
@@ -302,6 +302,7 @@ fn approval(
     fonso: Option<Asker>,
     computers: &Computers<'_>,
     real: Millis,
+    language: phone_causes::Language,
 ) -> NeedsRow {
     let facts = &from.carry;
     let computer = computers.find(&from.key.computer);
@@ -335,7 +336,7 @@ fn approval(
     let shown = approval_words::glance(
         &glance,
         &approval_words::App {
-            language: phone_causes::APP_LANGUAGE,
+            language,
             check: approval_words::CheckBy::ThenVerify,
             device: approval_words::Device::AndroidPhone,
             computer: &|_| None,
