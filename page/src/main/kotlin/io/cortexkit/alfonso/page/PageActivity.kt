@@ -54,7 +54,8 @@ open class PageActivity : Activity() {
             PageProcess.prepare(this)
             main.post {
                 ready = true
-                show()
+                // Only a page waits for this. Everything else is shown already, and a button that was made anew forgets the finger on it.
+                if (state is PageState.Ready) show()
             }
         }
     }
