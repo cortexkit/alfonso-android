@@ -34298,10 +34298,10 @@ impl flatbuffers::SimpleToVerifyInSlice for InChatShowsVariant {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_IN_CHAT_WHY_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_IN_CHAT_WHY_VARIANT: u8 = 14;
+pub const ENUM_MAX_IN_CHAT_WHY_VARIANT: u8 = 15;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_IN_CHAT_WHY_VARIANT: [InChatWhyVariant; 15] = [
+pub const ENUM_VALUES_IN_CHAT_WHY_VARIANT: [InChatWhyVariant; 16] = [
   InChatWhyVariant::NotPaired,
   InChatWhyVariant::Private,
   InChatWhyVariant::Archived,
@@ -34316,6 +34316,7 @@ pub const ENUM_VALUES_IN_CHAT_WHY_VARIANT: [InChatWhyVariant; 15] = [
   InChatWhyVariant::Busy,
   InChatWhyVariant::NotRunning,
   InChatWhyVariant::Unreachable,
+  InChatWhyVariant::RefusesPhone,
   InChatWhyVariant::Failed,
 ];
 
@@ -34338,10 +34339,11 @@ impl InChatWhyVariant {
   pub const Busy: Self = Self(11);
   pub const NotRunning: Self = Self(12);
   pub const Unreachable: Self = Self(13);
-  pub const Failed: Self = Self(14);
+  pub const RefusesPhone: Self = Self(14);
+  pub const Failed: Self = Self(15);
 
   pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 14;
+  pub const ENUM_MAX: u8 = 15;
   pub const ENUM_VALUES: &'static [Self] = &[
     Self::NotPaired,
     Self::Private,
@@ -34357,6 +34359,7 @@ impl InChatWhyVariant {
     Self::Busy,
     Self::NotRunning,
     Self::Unreachable,
+    Self::RefusesPhone,
     Self::Failed,
   ];
   /// Returns the variant's name or "" if unknown.
@@ -34376,6 +34379,7 @@ impl InChatWhyVariant {
       Self::Busy => Some("Busy"),
       Self::NotRunning => Some("NotRunning"),
       Self::Unreachable => Some("Unreachable"),
+      Self::RefusesPhone => Some("RefusesPhone"),
       Self::Failed => Some("Failed"),
       _ => None,
     }

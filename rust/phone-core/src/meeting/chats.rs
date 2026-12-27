@@ -57,6 +57,7 @@ impl Meeting {
             session: (its.session).filter(|_| !self.apart.held.contains(&its.id.0)),
             answers: (reaches.iter())
                 .any(|(key, _, reach)| *key == its.key && *reach == Reach::Answering),
+            refuses_phone: its.refuses_phone,
         });
         computers.collect()
     }

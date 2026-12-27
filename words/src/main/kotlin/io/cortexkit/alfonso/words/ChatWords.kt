@@ -38,13 +38,14 @@ object ChatWords {
         // Nothing is tried again here, so a sentence that promises it would be wrong.
         is Shows.Closed -> when (shows.why) {
             Why.Unlocking, Why.Busy, Why.NotRunning, Why.Unreachable, Why.Failed -> say(if (hasRows) R.string.news_cant_read else R.string.chat_cant_read, computer.calledComputer())
-            Why.NotPaired, Why.NotBackedUp, is Why.Restoring -> why(shows.why, fonso, computer, hasRows)
+            Why.NotPaired, Why.RefusesPhone, Why.NotBackedUp, is Why.Restoring -> why(shows.why, fonso, computer, hasRows)
             Why.Private, Why.Archived, Why.LivesElsewhere, Why.TooOld, Why.NoLongerKept, Why.NotAllowed, is Why.ProgramIsOff -> why(shows.why, fonso, computer, hasRows)
         }
     }
 
     private fun why(why: Why, fonso: String?, computer: ComputerName?, hasRows: Boolean): Sentence = when (why) {
         Why.NotPaired -> say(R.string.chat_transcript_not_paired)
+        Why.RefusesPhone -> say(if (hasRows) R.string.news_refuses_phone else R.string.chat_refuses_phone, computer.calledComputer())
         is Why.Restoring -> reported(why.text) ?: say(R.string.chat_restore_underway)
         Why.NotBackedUp -> notBackedUp(computer)
         Why.Private -> say(if (hasRows) R.string.news_private else R.string.chat_private)

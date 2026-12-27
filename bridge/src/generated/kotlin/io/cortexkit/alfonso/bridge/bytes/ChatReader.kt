@@ -606,6 +606,7 @@ internal class ChatReader(private val all: DownReader) {
         FlatInChatWhyVariant.Busy -> WhyOfChat.Busy
         FlatInChatWhyVariant.NotRunning -> WhyOfChat.NotRunning
         FlatInChatWhyVariant.Unreachable -> WhyOfChat.Unreachable
+        FlatInChatWhyVariant.RefusesPhone -> WhyOfChat.RefusesPhone
         FlatInChatWhyVariant.Failed -> WhyOfChat.Failed
         else -> throw BadBytes("WhyOfChat $variant")
     }

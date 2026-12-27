@@ -346,6 +346,9 @@ impl Chats {
             Event::Answers { computer, answers } => {
                 self.computers.entry(computer).or_default().answers = answers;
             }
+            Event::RefusesPhone { computer, refuses } => {
+                self.computers.entry(computer).or_default().refuses_phone = refuses;
+            }
             Event::Answer { number, result } => {
                 let mut turn = turn!(self, now, out);
                 if self.behind.answer(number, &result, &mut turn) {
@@ -1537,9 +1540,12 @@ impl Chats {
             let facts = Facts {
                 thinks,
                 still_asleep: page.facts.still_asleep,
-                shows: match page.is_out_of_reach() {
-                    true => Shows::Closed(Why::NotPaired),
-                    false => shows(has_rows, drawn, why.or(program)),
+                shows: if page.is_out_of_reach() {
+                    Shows::Closed(Why::NotPaired)
+                } else if computer.is_some_and(|its| its.refuses_phone) {
+                    Shows::Closed(Why::RefusesPhone)
+                } else {
+                    shows(has_rows, drawn, why.or(program))
                 },
                 not_answering,
                 trouble: None,

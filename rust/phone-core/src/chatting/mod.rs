@@ -87,6 +87,7 @@ pub(crate) struct SeenComputer {
     pub key: ComputerKey,
     pub session: Option<SessionId>,
     pub answers: bool,
+    pub refuses_phone: bool,
 }
 
 /// Whose chat a page is.
@@ -619,6 +620,10 @@ impl Chatting {
             if known.is_some_and(|known| known.answers) != its.answers {
                 let (computer, answers) = (its.id, its.answers);
                 self.tell(Event::Answers { computer, answers }, now);
+            }
+            if known.is_some_and(|known| known.refuses_phone) != its.refuses_phone {
+                let (computer, refuses) = (its.id, its.refuses_phone);
+                self.tell(Event::RefusesPhone { computer, refuses }, now);
             }
         }
         if !names.is_empty() {

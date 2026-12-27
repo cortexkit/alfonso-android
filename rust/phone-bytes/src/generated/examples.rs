@@ -31681,7 +31681,7 @@ pub(crate) fn text_in_chat_shows(out: &mut String, from: &phone_chat::Shows) {
 }
 
 pub(crate) fn make_in_chat_why(random: &mut Random) -> phone_chat::Why {
-    match random.variant("phone_chat::Why", 15) {
+    match random.variant("phone_chat::Why", 16) {
         0 => phone_chat::Why::NotPaired,
         1 => phone_chat::Why::Private,
         2 => phone_chat::Why::Archived,
@@ -31696,6 +31696,7 @@ pub(crate) fn make_in_chat_why(random: &mut Random) -> phone_chat::Why {
         11 => phone_chat::Why::Busy,
         12 => phone_chat::Why::NotRunning,
         13 => phone_chat::Why::Unreachable,
+        14 => phone_chat::Why::RefusesPhone,
         _ => phone_chat::Why::Failed,
     }
 }
@@ -31749,6 +31750,9 @@ pub(crate) fn text_in_chat_why(out: &mut String, from: &phone_chat::Why) {
         }
         phone_chat::Why::Unreachable => {
             out.push_str("Unreachable");
+        }
+        phone_chat::Why::RefusesPhone => {
+            out.push_str("RefusesPhone");
         }
         phone_chat::Why::Failed => {
             out.push_str("Failed");

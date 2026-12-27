@@ -19639,6 +19639,9 @@ pub(crate) fn in_chat_why<'a>(
         phone_chat::Why::Unreachable => {
             args.variant = flat::InChatWhyVariant::Unreachable;
         }
+        phone_chat::Why::RefusesPhone => {
+            args.variant = flat::InChatWhyVariant::RefusesPhone;
+        }
         phone_chat::Why::Failed => {
             args.variant = flat::InChatWhyVariant::Failed;
         }

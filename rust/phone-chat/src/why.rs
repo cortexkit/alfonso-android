@@ -85,6 +85,8 @@ pub enum Why {
     NotRunning,
     /// Chat Views can't be reached, or it says nothing.
     Unreachable,
+    /// The computer is there and doesn't know this phone any more. Nothing comes until the person has paired the two again.
+    RefusesPhone,
     /// Anything else. The code is in the record.
     Failed,
 }

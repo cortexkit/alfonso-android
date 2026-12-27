@@ -234,6 +234,13 @@ pub enum Event {
         /// Whether it answers.
         answers: bool,
     },
+    /// Whether a computer has said that it doesn't know this phone any more.
+    RefusesPhone {
+        /// The computer.
+        computer: ComputerId,
+        /// Whether it has said so. It's over when it lets the phone in again.
+        refuses: bool,
+    },
     /// A call was answered.
     Answer {
         /// The call.

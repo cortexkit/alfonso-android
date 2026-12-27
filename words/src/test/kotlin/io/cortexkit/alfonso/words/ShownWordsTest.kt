@@ -33,7 +33,7 @@ class ShownWordsTest {
         assertEquals("studio can’t be reached right now, so this chat can’t be read. It tries again by itself.", chat(Shows.Trouble(Why.Unreachable), hasRows = false))
         val every = listOf(
             Why.Private, Why.Archived, Why.LivesElsewhere, Why.TooOld, Why.Unlocking, Why.NotBackedUp, Why.NoLongerKept, Why.NotAllowed, Why.ProgramIsOff("Model Runner"), Why.Busy,
-            Why.NotRunning, Why.Unreachable, Why.Failed,
+            Why.NotRunning, Why.Unreachable, Why.RefusesPhone, Why.Failed,
         )
         for (why in every) for (shows in listOf(Shows.Trouble(why), Shows.Closed(why))) {
             val says = chat(shows, hasRows = true)

@@ -107,6 +107,9 @@ class ChatTest : ScreenTest() {
     fun `nothing new comes`() = looks("04-trouble", conversation, facts.copy(shows = Shows.Trouble(Why.Unreachable)))
 
     @Test
+    fun `the computer doesn't know this phone any more`() = looks("chat-refuses-phone", conversation, facts.copy(shows = Shows.Closed(Why.RefusesPhone)))
+
+    @Test
     fun `the program of the chat is off`() = looks("04-program-off", conversation, facts.copy(shows = Shows.Trouble(Why.ProgramIsOff("Model Runner"))))
 
     @Test

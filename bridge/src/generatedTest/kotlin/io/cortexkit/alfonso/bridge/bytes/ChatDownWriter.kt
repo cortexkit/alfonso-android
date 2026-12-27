@@ -960,6 +960,11 @@ internal class ChatDownWriter(private val all: DownWriter, to: FlatBufferBuilder
             FlatInChatWhy.addVariant(to, FlatInChatWhyVariant.Unreachable)
             FlatInChatWhy.endInChatWhy(to)
         }
+        WhyOfChat.RefusesPhone -> {
+            FlatInChatWhy.startInChatWhy(to)
+            FlatInChatWhy.addVariant(to, FlatInChatWhyVariant.RefusesPhone)
+            FlatInChatWhy.endInChatWhy(to)
+        }
         WhyOfChat.Failed -> {
             FlatInChatWhy.startInChatWhy(to)
             FlatInChatWhy.addVariant(to, FlatInChatWhyVariant.Failed)

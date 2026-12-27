@@ -869,6 +869,7 @@ impl Meeting {
                 {
                     computer.refuses_phone = true;
                     self.may_differ = true;
+                    self.chats_may_differ = true;
                     self.facts.push(Fact::RefusesPhone(computer.id.0));
                 }
                 self.tell(Event::LinkAway(link, reason), now);
