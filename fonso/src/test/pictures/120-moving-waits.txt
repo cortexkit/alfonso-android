@@ -24,9 +24,9 @@ text “Model, Claude Opus 5.6”  16,346 328x50
     226,361.7 102x19 Claude Opus 5.6
 text “Moving to Claude Code”  32,422 166.3x21
     32,422 166.3x21 Moving to Claude Code
-text “Pausing Juniper, Waits until 2:16 PM / Waiting for a tool call”, Waiting  32,453 296x57
+text “Pausing Juniper, Waits until 2:16 PM / Waiting for a tool call to finish”, Waiting  32,453 296x57
     62,453 117.7x21 Pausing Juniper
-    62,474 121.7x36 in 2 lines Waits until 2:16 PM / Waiting for a tool call
+    62,474 171.3x36 in 2 lines Waits until 2:16 PM / Waiting for a tool call to finish
 button “Stopping the move…”, can't be pressed, under way  32,523 180.7x34
     71,532 128.7x16.3 Stopping the move…
 text “Persona, SWE head · Built in”  16,590 328x63

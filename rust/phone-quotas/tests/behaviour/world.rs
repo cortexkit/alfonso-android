@@ -362,7 +362,6 @@ impl World {
             key: key_of(ComputerId(number)),
             number: ComputerId(number),
             is_here: server.is_here,
-            clock_ahead: Some(REAL),
             offers: Some(server.offers),
         });
         let computers = computers.collect();
@@ -728,7 +727,7 @@ impl World {
                 let command = CommandId(self.commands);
                 let held = Held {
                     id,
-                    read_at: tap.read_at,
+                    read_at: self.quotas.account().and_then(|page| page.read_at),
                     at: REAL + self.now,
                 };
                 self.holds.insert(command, held);

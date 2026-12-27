@@ -17,8 +17,8 @@ heading “On studio, ON STUDIO, 0 of 1 on”  22,186 133.7x18
     106.3,186 49.3x18 0 of 1 on
 text “Choose what Juniper can access. To turn an ability on, verify it’s you.”  24,212 312x36
     24,212 312x36 in 2 lines Choose what Juniper can access. To turn an ability on, verify it’s you.
-text “Tides, @cortexkit · version 1.0.0 · It can read., The publisher withdrew this version., Remove it, or install a fixed version from the Catalog page.”, off  16,262 328x117
+text “Tides, @cortexkit · version 1.0.0 · It can read., The publisher withdrew this version., Remove this ability, or install a fixed version from the Catalog page.”, off  16,262 328x117
     64,274 40.3x21 Tides
     64,295 220.7x18 @cortexkit · version 1.0.0 · It can read.
     64,313 206.7x18 The publisher withdrew this version.
-    64,331 264x36 in 2 lines Remove it, or install a fixed version from the Catalog page.
+    64,331 264x36 in 2 lines Remove this ability, or install a fixed version from the Catalog page.

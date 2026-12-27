@@ -1965,7 +1965,7 @@
     <string name="note_not_sent">Not sent</string>
     <!-- Beside a note: it’s about the whole file. -->
     <string name="note_whole">Whole file</string>
-    <!-- Beside a note: its words aren’t in the version that is seen. -->
+    <!-- Heading above notes, and a mark beside one: their words aren’t in the version that is seen. -->
     <string name="note_not_here">Not in this version</string>
     <!-- Beside a note: the app didn’t find the words that it’s about. -->
     <string name="note_not_placed">Not placed</string>
@@ -5056,7 +5056,7 @@
     <string name="flow_at_tomorrow"><xliff:g id="time" example="09:00">%1$s</xliff:g> tomorrow</string>
     <!-- A piece of the name of a flow. What stands before it is always English. -->
     <string name="flow_at_yesterday"><xliff:g id="time" example="09:00">%1$s</xliff:g> yesterday</string>
-    <!-- A piece of the name of a flow. What stands before it is always English. -->
+    <!-- A piece of the name of a flow. What stands before it is always English. {time} is only the time, {date} a day without a word before it. -->
     <string name="flow_at_day"><xliff:g id="time" example="09:00">%1$s</xliff:g> on <xliff:g id="date" example="24 Dec">%2$s</xliff:g></string>
     <!-- State of a flow. -->
     <string name="flow_removed">Removed</string>
@@ -5318,7 +5318,7 @@
     <string name="flow_version_label">Version</string>
     <!-- When a flow runs. -->
     <string name="flow_daily">Daily at <xliff:g id="time" example="14:05">%1$s</xliff:g></string>
-    <!-- When a flow runs. -->
+    <!-- When a flow runs. {day} is only the name of the day, {time} only the time. -->
     <string name="flow_weekly">Every <xliff:g id="day" example="Monday">%1$s</xliff:g> at <xliff:g id="time" example="09:00">%2$s</xliff:g></string>
     <!-- When a flow runs: from Monday to Friday. -->
     <string name="flow_weekdays">Weekdays at <xliff:g id="time" example="14:05">%1$s</xliff:g></string>
@@ -5675,7 +5675,7 @@
     <string name="quota_blocked"><xliff:g id="computer" example="Studio">%1$s</xliff:g> is still finding out about another reset for this account.</string>
     <!-- “Settled”: known how it ended. -->
     <string name="quota_blocked_somewhere">Another reset for this account isn’t settled yet.</string>
-    <!-- “Gone through”: been done. -->
+    <!-- “Gone through”: been done. {time} is a day with a time, or only a time if it’s today. -->
     <string name="quota_blocked_until">The last reset may have gone through. You can use another one after <xliff:g id="time" example="24 Dec, 14:05">%1$s</xliff:g>.</string>
     <!-- “Gone through”: been done. -->
     <string name="quota_blocked_reading">The last reset may have gone through. You can use another one once there are new numbers.</string>
@@ -5986,7 +5986,8 @@
     <string name="sign_in_added">added <xliff:g id="date" example="24 Dec">%1$s</xliff:g></string>
     <!-- What an entry is, between other facts in one line, so without a full stop. The computer has the original. -->
     <string name="sign_in_copy">A copy of the one on <xliff:g id="computer" example="Studio">%1$s</xliff:g></string>
-    <string name="sign_in_copy_unknown">A copy. The original is on another computer.</string>
+    <!-- What an entry is, between other facts in one line, so without a full stop. That computer has the original. -->
+    <string name="sign_in_copy_unknown">A copy of the one on another computer</string>
     <!-- Where something is or counts. -->
     <string name="sign_in_only_on">Only on <xliff:g id="computer" example="Studio">%1$s</xliff:g></string>
     <!-- State of an entry: it can be used. -->
@@ -6753,7 +6754,7 @@
         <item quantity="one"><xliff:g id="count" example="1">%1$d</xliff:g> answer on <xliff:g id="computer" example="Studio">%2$s</xliff:g> can’t be shown by this version.</item>
         <item quantity="other"><xliff:g id="count" example="3">%1$d</xliff:g> answers on <xliff:g id="computer" example="Studio">%2$s</xliff:g> can’t be shown by this version.</item>
     </plurals>
-    <!-- “Its” is the computer’s. -->
+    <!-- “Its” is the computer’s. {date} is a day without a word before it. -->
     <string name="history_missing_before">Its answers from before <xliff:g id="date" example="24 Dec">%1$s</xliff:g> are missing here.</string>
     <!-- Entry of a menu. The dots say that a question follows. -->
     <string name="history_delete">Delete history…</string>
@@ -6969,7 +6970,7 @@
     <!-- “Turn”: a message and its answer. -->
     <string name="setup_plan_after_turn"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> will finish this turn and use the new plan with the next message.</string>
     <!-- “Applies”: the new plan counts. -->
-    <string name="setup_plan_next_message">Applies with <xliff:g id="fonso" example="Mila">%1$s</xliff:g>’s next message.</string>
+    <string name="setup_plan_next_message">Applies with the next message to <xliff:g id="fonso" example="Mila">%1$s</xliff:g>.</string>
     <!-- “Runner”: the program that runs the Fonso. -->
     <string name="setup_plan_cant_wait">This runner can’t wait for a context reduction.</string>
     <!-- “Runner”: the program that runs the Fonso. -->
@@ -7015,7 +7016,7 @@
     <string name="setup_plan_refuse_other">The computer didn’t accept the change.</string>
     <!-- [moving-program] A Fonso moves to another harness, the program in which it runs: the choice, the question, the steps and what became of it. “It” is the Fonso, if nothing else is said. -->
     <string name="setup_fonso_moves"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> is moving to another computer. Try again once it’s there.</string>
-    <!-- Title of a card. {name} is a program or a computer. -->
+    <!-- Title of a card. {name} is a program, such as Claude Code. -->
     <string name="setup_move_to">Moving to <xliff:g id="name" example="Claude Code">%1$s</xliff:g></string>
     <string name="setup_move_to_unknown">Moving to another computer</string>
     <!-- Title of a card: the move is being undone. -->
@@ -7128,6 +7129,7 @@
     <!-- “Archived”: put away for good. -->
     <string name="setup_move_refuse_archived"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> is archived.</string>
     <string name="setup_move_refuse_in_progress"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> is already moving to another harness.</string>
+    <!-- “From here”: from the program in which it runs now. -->
     <string name="setup_move_refuse_unsupported"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> can’t move to <xliff:g id="program" example="OpenCode 2">%2$s</xliff:g> from here.</string>
     <string name="setup_move_refuse_unavailable">Moving to another harness isn’t ready on <xliff:g id="computer" example="Studio">%1$s</xliff:g> yet.</string>
     <!-- Why the move hasn’t begun. -->
@@ -7152,7 +7154,7 @@
     <string name="setup_move_question_one_way"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> pauses while its whole history moves to a new chat on <xliff:g id="program" example="OpenCode 2">%2$s</xliff:g> with <xliff:g id="model" example="Claude Opus">%3$s</xliff:g>. Its memory goes with it. Then it carries on there. Messages you send meanwhile wait and arrive afterwards. It can’t move off <xliff:g id="program" example="OpenCode 2">%2$s</xliff:g> yet.</string>
     <string name="setup_move_question_unknown_way"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> pauses while its whole history moves to a new chat on <xliff:g id="program" example="OpenCode 2">%2$s</xliff:g> with <xliff:g id="model" example="Claude Opus">%3$s</xliff:g>. Its memory goes with it. Then it carries on there. Messages you send meanwhile wait and arrive afterwards.</string>
     <string name="setup_move_changed"><xliff:g id="computer" example="Studio">%1$s</xliff:g> says something new about this move. Please read it again.</string>
-    <!-- Button. {name} is a program or a computer. A command. -->
+    <!-- Button. {name} is a program, such as Claude Code. A command. -->
     <string name="setup_move_yes">Move to <xliff:g id="name" example="Claude Code">%1$s</xliff:g></string>
     <!-- Button. A command. -->
     <string name="setup_move_yes_unknown">Move to another computer</string>
@@ -7343,29 +7345,33 @@
     <!-- “Until it is”: until it’s connected. -->
     <string name="journey_cost_away"><xliff:g id="computer" example="Studio">%1$s</xliff:g> isn’t connected. Until it is, <xliff:g id="fonso" example="Mila">%2$s</xliff:g> can’t answer. You can stop the move until then.</string>
     <!-- “Until it is”: until it’s connected. -->
-    <string name="journey_cost_away_unknown">Another computer isn’t connected. Until it is, <xliff:g id="fonso" example="Mila">%1$s</xliff:g> can’t answer. You can stop the move until then.</string>
+    <string name="journey_cost_away_unknown">The other computer isn’t connected. Until it is, <xliff:g id="fonso" example="Mila">%1$s</xliff:g> can’t answer. You can stop the move until then.</string>
     <!-- “It” is the computer. -->
     <string name="journey_cost_stranger">This phone isn’t paired with <xliff:g id="computer" example="Studio">%1$s</xliff:g>. After the move you can’t reach <xliff:g id="fonso" example="Mila">%2$s</xliff:g> from here until you add it.</string>
     <!-- “It” is the computer. -->
-    <string name="journey_cost_stranger_unknown">This phone isn’t paired with another computer. After the move you can’t reach <xliff:g id="fonso" example="Mila">%1$s</xliff:g> from here until you add it.</string>
+    <string name="journey_cost_stranger_unknown">This phone isn’t paired with the other computer. After the move you can’t reach <xliff:g id="fonso" example="Mila">%1$s</xliff:g> from here until you add it.</string>
     <!-- “It” is the computer. -->
     <string name="journey_cost_maybe_stranger">This phone may not be paired with <xliff:g id="computer" example="Studio">%1$s</xliff:g>. If it isn’t, you can’t reach <xliff:g id="fonso" example="Mila">%2$s</xliff:g> from here after the move until you add it.</string>
     <!-- “It” is the computer. -->
-    <string name="journey_cost_maybe_stranger_unknown">This phone may not be paired with another computer. If it isn’t, you can’t reach <xliff:g id="fonso" example="Mila">%1$s</xliff:g> from here after the move until you add it.</string>
+    <string name="journey_cost_maybe_stranger_unknown">This phone may not be paired with the other computer. If it isn’t, you can’t reach <xliff:g id="fonso" example="Mila">%1$s</xliff:g> from here after the move until you add it.</string>
     <!-- “It” is CortexKit. -->
     <string name="journey_cost_old_computer">CortexKit on <xliff:g id="computer" example="Studio">%1$s</xliff:g> is too old for this app. After the move you can’t reach <xliff:g id="fonso" example="Mila">%2$s</xliff:g> from here until it’s updated there.</string>
     <!-- “It” is CortexKit. -->
-    <string name="journey_cost_old_computer_unknown">CortexKit on another computer is too old for this app. After the move you can’t reach <xliff:g id="fonso" example="Mila">%1$s</xliff:g> from here until it’s updated there.</string>
+    <string name="journey_cost_old_computer_unknown">CortexKit on the other computer is too old for this app. After the move you can’t reach <xliff:g id="fonso" example="Mila">%1$s</xliff:g> from here until it’s updated there.</string>
     <string name="journey_cost_old_app">This app is too old for CortexKit on <xliff:g id="computer" example="Studio">%1$s</xliff:g>. After the move you can’t reach <xliff:g id="fonso" example="Mila">%2$s</xliff:g> from here until you update the app.</string>
-    <string name="journey_cost_old_app_unknown">This app is too old for CortexKit on another computer. After the move you can’t reach <xliff:g id="fonso" example="Mila">%1$s</xliff:g> from here until you update the app.</string>
-    <!-- “Until it does”: until the computer runs the service. -->
-    <string name="journey_cost_waits_one"><xliff:g id="computer" example="Studio">%1$s</xliff:g> doesn’t run <xliff:g id="service" example="Credential Vault">%2$s</xliff:g>. What that service keeps for <xliff:g id="fonso" example="Mila">%3$s</xliff:g> waits there until it does.</string>
-    <!-- “Until it does”: until the computer runs the service. -->
-    <string name="journey_cost_waits_one_unknown">Another computer doesn’t run <xliff:g id="service" example="Credential Vault">%1$s</xliff:g>. What that service keeps for <xliff:g id="fonso" example="Mila">%2$s</xliff:g> waits there until it does.</string>
-    <!-- “Until they do”: until the services run there. -->
-    <string name="journey_cost_waits_many"><xliff:g id="computer" example="Studio">%1$s</xliff:g> doesn’t run <xliff:g id="services" example="Automations and Credential Vault">%2$s</xliff:g>. What those services keep for <xliff:g id="fonso" example="Mila">%3$s</xliff:g> waits there until they do.</string>
-    <!-- “Until they do”: until the services run there. -->
-    <string name="journey_cost_waits_many_unknown">Another computer doesn’t run <xliff:g id="services" example="Automations and Credential Vault">%1$s</xliff:g>. What those services keep for <xliff:g id="fonso" example="Mila">%2$s</xliff:g> waits there until they do.</string>
+    <string name="journey_cost_old_app_unknown">This app is too old for CortexKit on the other computer. After the move you can’t reach <xliff:g id="fonso" example="Mila">%1$s</xliff:g> from here until you update the app.</string>
+    <!-- Title of a card: a Fonso is moving to this computer. -->
+    <string name="journey_moving_to">Moving to <xliff:g id="computer" example="Studio">%1$s</xliff:g></string>
+    <!-- Button. A command. -->
+    <string name="journey_move_yes">Move to <xliff:g id="computer" example="Studio">%1$s</xliff:g></string>
+    <!-- “Until then”: until the services run there. -->
+    <string name="journey_cost_waits_one"><xliff:g id="computer" example="Studio">%1$s</xliff:g> doesn’t run <xliff:g id="service" example="Credential Vault">%2$s</xliff:g>. What that service keeps for <xliff:g id="fonso" example="Mila">%3$s</xliff:g> stays on the old computer until then.</string>
+    <!-- “Until then”: until the services run there. -->
+    <string name="journey_cost_waits_one_unknown">The other computer doesn’t run <xliff:g id="service" example="Credential Vault">%1$s</xliff:g>. What that service keeps for <xliff:g id="fonso" example="Mila">%2$s</xliff:g> stays on the old computer until then.</string>
+    <!-- “Until then”: until the services run there. -->
+    <string name="journey_cost_waits_many"><xliff:g id="computer" example="Studio">%1$s</xliff:g> doesn’t run <xliff:g id="services" example="Automations and Credential Vault">%2$s</xliff:g>. What those services keep for <xliff:g id="fonso" example="Mila">%3$s</xliff:g> stays on the old computer until then.</string>
+    <!-- “Until then”: until the services run there. -->
+    <string name="journey_cost_waits_many_unknown">The other computer doesn’t run <xliff:g id="services" example="Automations and Credential Vault">%1$s</xliff:g>. What those services keep for <xliff:g id="fonso" example="Mila">%2$s</xliff:g> stays on the old computer until then.</string>
     <!-- In place of the steps. -->
     <string name="journey_checking">Checking with <xliff:g id="computer" example="Studio">%1$s</xliff:g>…</string>
     <string name="journey_didnt_start">The move didn’t start. Try again.</string>
@@ -7377,7 +7383,7 @@
     <!-- “Lives”: is. -->
     <string name="journey_moved_away"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> doesn’t live on <xliff:g id="computer" example="Studio">%2$s</xliff:g> any more, so it can’t move from here.</string>
     <string name="journey_target_gone"><xliff:g id="computer" example="Studio">%1$s</xliff:g> isn’t one of your computers any more.</string>
-    <string name="journey_target_gone_unknown">Another computer isn’t one of your computers any more.</string>
+    <string name="journey_target_gone_unknown">The other computer isn’t one of your computers any more.</string>
     <string name="journey_moves_already"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> is already moving to another computer.</string>
     <string name="journey_still_arrives"><xliff:g id="fonso" example="Mila">%1$s</xliff:g>’s last move isn’t finished yet: <xliff:g id="service" example="Credential Vault">%2$s</xliff:g> still takes over its part. Try again in a few minutes.</string>
     <string name="journey_still_arrives_somehow"><xliff:g id="fonso" example="Mila">%1$s</xliff:g>’s last move isn’t finished yet. Try again in a few minutes.</string>
@@ -7385,17 +7391,17 @@
     <string name="journey_not_ready"><xliff:g id="service" example="Credential Vault">%1$s</xliff:g> isn’t ready, so <xliff:g id="fonso" example="Mila">%2$s</xliff:g> can’t move yet.</string>
     <string name="journey_not_ready_part">Part of <xliff:g id="fonso" example="Mila">%1$s</xliff:g> can’t be moved yet.</string>
     <string name="journey_target_cannot_read"><xliff:g id="computer" example="Studio">%1$s</xliff:g> can’t read what <xliff:g id="service" example="Credential Vault">%2$s</xliff:g> keeps for <xliff:g id="fonso" example="Mila">%3$s</xliff:g> yet.</string>
-    <string name="journey_target_cannot_read_unknown">Another computer can’t read what <xliff:g id="service" example="Credential Vault">%1$s</xliff:g> keeps for <xliff:g id="fonso" example="Mila">%2$s</xliff:g> yet.</string>
+    <string name="journey_target_cannot_read_unknown">The other computer can’t read what <xliff:g id="service" example="Credential Vault">%1$s</xliff:g> keeps for <xliff:g id="fonso" example="Mila">%2$s</xliff:g> yet.</string>
     <string name="journey_target_cannot_read_all"><xliff:g id="computer" example="Studio">%1$s</xliff:g> can’t read all of <xliff:g id="fonso" example="Mila">%2$s</xliff:g> yet.</string>
-    <string name="journey_target_cannot_read_all_unknown">Another computer can’t read all of <xliff:g id="fonso" example="Mila">%1$s</xliff:g> yet.</string>
+    <string name="journey_target_cannot_read_all_unknown">The other computer can’t read all of <xliff:g id="fonso" example="Mila">%1$s</xliff:g> yet.</string>
     <!-- “Projects & Workspaces” is the name of a page. -->
     <string name="journey_no_project_folder"><xliff:g id="computer" example="Studio">%1$s</xliff:g> has no folder for the project <xliff:g id="project" example="Garden">%2$s</xliff:g> yet. Choose one there first: open Alfonso on <xliff:g id="computer" example="Studio">%3$s</xliff:g>, then Projects &amp; Workspaces.</string>
     <!-- “Projects & Workspaces” is the name of a page. -->
-    <string name="journey_no_project_folder_unknown">Another computer has no folder for the project <xliff:g id="project" example="Garden">%1$s</xliff:g> yet. Choose one there first: open Alfonso on that computer, then Projects &amp; Workspaces.</string>
+    <string name="journey_no_project_folder_unknown">The other computer has no folder for the project <xliff:g id="project" example="Garden">%1$s</xliff:g> yet. Choose one there first: open Alfonso on that computer, then Projects &amp; Workspaces.</string>
     <!-- “Projects & Workspaces” is the name of a page. -->
     <string name="journey_no_workspace_folder"><xliff:g id="computer" example="Studio">%1$s</xliff:g> has no folder for the workspace <xliff:g id="workspace" example="Home">%2$s</xliff:g> yet. Choose one there first: open Alfonso on <xliff:g id="computer" example="Studio">%3$s</xliff:g>, then Projects &amp; Workspaces.</string>
     <!-- “Projects & Workspaces” is the name of a page. -->
-    <string name="journey_no_workspace_folder_unknown">Another computer has no folder for the workspace <xliff:g id="workspace" example="Home">%1$s</xliff:g> yet. Choose one there first: open Alfonso on that computer, then Projects &amp; Workspaces.</string>
+    <string name="journey_no_workspace_folder_unknown">The other computer has no folder for the workspace <xliff:g id="workspace" example="Home">%1$s</xliff:g> yet. Choose one there first: open Alfonso on that computer, then Projects &amp; Workspaces.</string>
     <string name="journey_too_many_chats"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> has more chats than one move can carry.</string>
     <string name="journey_declined">You didn’t confirm, so <xliff:g id="fonso" example="Mila">%1$s</xliff:g> didn’t move.</string>
     <string name="journey_couldnt_ask"><xliff:g id="computer" example="Studio">%1$s</xliff:g> couldn’t ask you to confirm, so <xliff:g id="fonso" example="Mila">%2$s</xliff:g> didn’t move.</string>
@@ -7411,14 +7417,14 @@
     <!-- One of the steps of a move. “It” is what moves. -->
     <string name="journey_step_waits">Waiting for <xliff:g id="computer" example="Studio">%1$s</xliff:g> to take it</string>
     <!-- One of the steps of a move. “It” is what moves. -->
-    <string name="journey_step_waits_unknown">Waiting for another computer to take it</string>
+    <string name="journey_step_waits_unknown">Waiting for the other computer to take it</string>
     <!-- One of the steps of a move. {name} is a computer or a part of CortexKit. -->
     <string name="journey_step_waits_away">Waiting for <xliff:g id="name" example="Studio">%1$s</xliff:g></string>
-    <string name="journey_step_waits_away_unknown">Waiting for another computer</string>
+    <string name="journey_step_waits_away_unknown">Waiting for the other computer</string>
     <!-- One of the steps of a move. -->
     <string name="journey_step_hands_over">Handing <xliff:g id="fonso" example="Mila">%1$s</xliff:g> over to <xliff:g id="computer" example="Studio">%2$s</xliff:g></string>
     <!-- One of the steps of a move. -->
-    <string name="journey_step_hands_over_unknown">Handing <xliff:g id="fonso" example="Mila">%1$s</xliff:g> over to another computer</string>
+    <string name="journey_step_hands_over_unknown">Handing <xliff:g id="fonso" example="Mila">%1$s</xliff:g> over to the other computer</string>
     <!-- One of the steps of a move. “Its copy”: what is left there of the Fonso. -->
     <string name="journey_step_clears">Clearing its copy on <xliff:g id="computer" example="Studio">%1$s</xliff:g></string>
     <!-- “It” is the other computer. -->
@@ -7430,7 +7436,7 @@
     <!-- Below a step that failed. -->
     <string name="journey_didnt_finish">Didn’t finish</string>
     <string name="journey_stuck_take_over">The move is stuck: <xliff:g id="service" example="Credential Vault">%1$s</xliff:g> on <xliff:g id="computer" example="Studio">%2$s</xliff:g> couldn’t take <xliff:g id="fonso" example="Mila">%3$s</xliff:g> over, so it waits for a repair.</string>
-    <string name="journey_stuck_take_over_unknown">The move is stuck: <xliff:g id="service" example="Credential Vault">%1$s</xliff:g> on another computer couldn’t take <xliff:g id="fonso" example="Mila">%2$s</xliff:g> over, so it waits for a repair.</string>
+    <string name="journey_stuck_take_over_unknown">The move is stuck: <xliff:g id="service" example="Credential Vault">%1$s</xliff:g> on the other computer couldn’t take <xliff:g id="fonso" example="Mila">%2$s</xliff:g> over, so it waits for a repair.</string>
     <string name="journey_stuck_broke_word">The move is stuck: <xliff:g id="service" example="Credential Vault">%1$s</xliff:g> answered in a way it shouldn’t, so it waits for a repair.</string>
     <string name="journey_stuck">The move is stuck and waits for a repair.</string>
     <!-- “It” in the beginning is the move, “it over” the Fonso. -->
@@ -7452,33 +7458,33 @@
     <string name="journey_lives_on"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> now lives on <xliff:g id="computer" example="Studio">%2$s</xliff:g>.</string>
     <string name="journey_lives_on_unknown"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> now lives on another computer.</string>
     <string name="journey_not_paired">This phone isn’t paired with <xliff:g id="computer" example="Studio">%1$s</xliff:g>.</string>
-    <string name="journey_not_paired_unknown">This phone isn’t paired with another computer.</string>
+    <string name="journey_not_paired_unknown">This phone isn’t paired with the other computer.</string>
     <!-- “Part”: what the service keeps for the Fonso. “It” is that part, except in “if it comes back”, where it is the Fonso. -->
     <string name="journey_lost_stayed"><xliff:g id="computer" example="Studio">%1$s</xliff:g> doesn’t run <xliff:g id="service" example="Credential Vault">%2$s</xliff:g>, so <xliff:g id="service" example="Credential Vault">%2$s</xliff:g>’s part of <xliff:g id="fonso" example="Mila">%3$s</xliff:g> stayed on <xliff:g id="other_computer" example="Attic">%4$s</xliff:g>. It goes with <xliff:g id="fonso" example="Mila">%3$s</xliff:g> if it comes back there, or once <xliff:g id="computer" example="Studio">%5$s</xliff:g> runs <xliff:g id="service" example="Credential Vault">%2$s</xliff:g>.</string>
     <!-- “Part”: what the service keeps for the Fonso. “It” is that part, except in “if it comes back”, where it is the Fonso. -->
-    <string name="journey_lost_stayed_unknown">Another computer doesn’t run <xliff:g id="service" example="Credential Vault">%1$s</xliff:g>, so <xliff:g id="service" example="Credential Vault">%1$s</xliff:g>’s part of <xliff:g id="fonso" example="Mila">%2$s</xliff:g> stayed on <xliff:g id="computer" example="Studio">%3$s</xliff:g>. It goes with <xliff:g id="fonso" example="Mila">%2$s</xliff:g> if it comes back there, or once the other computer runs <xliff:g id="service" example="Credential Vault">%1$s</xliff:g>.</string>
+    <string name="journey_lost_stayed_unknown">The other computer doesn’t run <xliff:g id="service" example="Credential Vault">%1$s</xliff:g>, so <xliff:g id="service" example="Credential Vault">%1$s</xliff:g>’s part of <xliff:g id="fonso" example="Mila">%2$s</xliff:g> stayed on <xliff:g id="computer" example="Studio">%3$s</xliff:g>. It goes with <xliff:g id="fonso" example="Mila">%2$s</xliff:g> if it comes back there, or once the other computer runs <xliff:g id="service" example="Credential Vault">%1$s</xliff:g>.</string>
     <!-- “For it”: for the Fonso. {count} is a number of things, such as notes. -->
     <string name="journey_lost_some"><xliff:g id="service" example="Credential Vault">%1$s</xliff:g> on <xliff:g id="computer" example="Studio">%2$s</xliff:g> couldn’t carry <xliff:g id="count" example="3">%3$d</xliff:g> of what it keeps for it.</string>
     <!-- “For it”: for the Fonso. {count} is a number of things, such as notes. -->
-    <string name="journey_lost_some_unknown"><xliff:g id="service" example="Credential Vault">%1$s</xliff:g> on another computer couldn’t carry <xliff:g id="count" example="3">%2$d</xliff:g> of what it keeps for it.</string>
+    <string name="journey_lost_some_unknown"><xliff:g id="service" example="Credential Vault">%1$s</xliff:g> on the other computer couldn’t carry <xliff:g id="count" example="3">%2$d</xliff:g> of what it keeps for it.</string>
     <!-- Title of a card. -->
     <string name="journey_stopped">The move stopped</string>
     <string name="journey_stays"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> stays on <xliff:g id="computer" example="Studio">%2$s</xliff:g> and works as before.</string>
     <!-- “It” is the Fonso. -->
     <string name="journey_stopped_by_you">You stopped the move before <xliff:g id="computer" example="Studio">%1$s</xliff:g> took it over.</string>
     <!-- “It” is the Fonso. -->
-    <string name="journey_stopped_by_you_unknown">You stopped the move before another computer took it over.</string>
+    <string name="journey_stopped_by_you_unknown">You stopped the move before the other computer took it over.</string>
     <!-- “It” in the beginning is the move, “it over” the Fonso. -->
     <string name="journey_stopped_itself">It couldn’t finish, so it stopped before <xliff:g id="computer" example="Studio">%1$s</xliff:g> took it over.</string>
     <!-- “It” in the beginning is the move, “it over” the Fonso. -->
-    <string name="journey_stopped_itself_unknown">It couldn’t finish, so it stopped before another computer took it over.</string>
+    <string name="journey_stopped_itself_unknown">It couldn’t finish, so it stopped before the other computer took it over.</string>
     <string name="journey_service_newer"><xliff:g id="service" example="Credential Vault">%1$s</xliff:g> has newer data for <xliff:g id="fonso" example="Mila">%2$s</xliff:g> on <xliff:g id="computer" example="Studio">%3$s</xliff:g>.</string>
-    <string name="journey_service_newer_unknown"><xliff:g id="service" example="Credential Vault">%1$s</xliff:g> has newer data for <xliff:g id="fonso" example="Mila">%2$s</xliff:g> on another computer.</string>
+    <string name="journey_service_newer_unknown"><xliff:g id="service" example="Credential Vault">%1$s</xliff:g> has newer data for <xliff:g id="fonso" example="Mila">%2$s</xliff:g> on the other computer.</string>
     <string name="journey_service_not_verified"><xliff:g id="service" example="Credential Vault">%1$s</xliff:g> couldn’t verify <xliff:g id="fonso" example="Mila">%2$s</xliff:g>’s data on <xliff:g id="computer" example="Studio">%3$s</xliff:g>.</string>
-    <string name="journey_service_not_verified_unknown"><xliff:g id="service" example="Credential Vault">%1$s</xliff:g> couldn’t verify <xliff:g id="fonso" example="Mila">%2$s</xliff:g>’s data on another computer.</string>
+    <string name="journey_service_not_verified_unknown"><xliff:g id="service" example="Credential Vault">%1$s</xliff:g> couldn’t verify <xliff:g id="fonso" example="Mila">%2$s</xliff:g>’s data on the other computer.</string>
     <string name="journey_service_not_prepared"><xliff:g id="service" example="Credential Vault">%1$s</xliff:g> couldn’t prepare <xliff:g id="fonso" example="Mila">%2$s</xliff:g>’s data for the move.</string>
     <string name="journey_service_refused"><xliff:g id="service" example="Credential Vault">%1$s</xliff:g> refused the move to <xliff:g id="computer" example="Studio">%2$s</xliff:g>.</string>
-    <string name="journey_service_refused_unknown"><xliff:g id="service" example="Credential Vault">%1$s</xliff:g> refused the move to another computer.</string>
+    <string name="journey_service_refused_unknown"><xliff:g id="service" example="Credential Vault">%1$s</xliff:g> refused the move to the other computer.</string>
     <!-- [catalog] The catalog: packages that can be installed for the Fonsos, and the page of one of them. A plugin connects a service, a skill is a set of instructions, a flow is work that runs by itself, a persona is a ready set of behavior, a memory pack says what a project remembers, an ability lets a Fonso use something on the computer. -->
     <!-- Filter above the list: every kind. -->
     <string name="cat_filter_all">All</string>
@@ -7881,8 +7887,7 @@
     <string name="pkg_refusal_mod_refused_unknown">A service didn’t accept the packages.</string>
     <string name="pkg_refusal_mod_broken"><xliff:g id="service" example="Credential Vault">%1$s</xliff:g> answered something that can’t be used.</string>
     <string name="pkg_refusal_mod_broken_unknown">A service answered something that can’t be used.</string>
-    <!-- “Holds at its version”: needs just this version. -->
-    <string name="pkg_refusal_held">Another installed package holds this one at its version. Change it on the computer first.</string>
+    <string name="pkg_refusal_held">Another installed package needs this one at its version. Change that other package on the computer first.</string>
     <string name="pkg_refusal_needs_newer">This review needs a newer version of Alfonso.</string>
     <string name="pkg_refusal_not_allowed">This phone isn’t allowed to do this on <xliff:g id="computer" example="Studio">%1$s</xliff:g>.</string>
     <string name="pkg_refusal_other">The computer didn’t accept this request.</string>

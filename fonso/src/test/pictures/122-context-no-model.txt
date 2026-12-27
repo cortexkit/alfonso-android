@@ -44,18 +44,18 @@ text “Recent messages, ≈24.6k”  32,499 296x25
 text “Tool calls and results, ≈32.7k”  32,524 296x25
     50,526.7 131.7x20 Tool calls and results
     285.3,527 42.7x19 ≈32.7k
-text “Summarizing history is paused., Context and Memory Manager may use no model on studio. Allow one in its settings, and the older messages are summarized again., 5 waiting”  16,575 328x138
-    32,587 227.3x42 in 2 lines Summarizing history is paused.
-    32,629 227.3x72 in 4 lines Context and Memory Manager may use no model on studio. Allow one in its settings, and the older messages are summarized again.
-    271.3,634.3 56.7x19 5 waiting
-heading “Cache, CACHE”  22,741 47.3x18
-    22,741 47.3x18 CACHE
-text “94%, Read from cache”  32,781 98.7x39
-    63.3,783 36x25 94%
-    36,808 90.7x34 in 2 lines Read from cache
-text “1, Bust”  130.7,781 98.7x39
-    174.7,783 11x25 1
-    167.3,808 25.7x18 Bust
-text “212, Steps”  229.3,781 98.7x39
-    262.3,783 33x25 212
-    262.3,808 33x18 Steps
+text “Summarizing history is paused, Context and Memory Manager may use no model on studio. Allow one in its settings, and the older messages are summarized again., 5 waiting”  16,575 328x117
+    32,587 223.7x21 Summarizing history is paused
+    32,608 227.3x72 in 4 lines Context and Memory Manager may use no model on studio. Allow one in its settings, and the older messages are summarized again.
+    271.3,624 56.7x19 5 waiting
+heading “Cache, CACHE”  22,720 47.3x18
+    22,720 47.3x18 CACHE
+text “94%, Read from cache”  32,760 98.7x60
+    63.3,762 36x25 94%
+    36,787 90.7x34 in 2 lines Read from cache
+text “1, Bust”  130.7,760 98.7x47
+    174.7,762 11x25 1
+    167.3,787 25.7x18 Bust
+text “212, Steps”  229.3,760 98.7x47
+    262.3,762 33x25 212
+    262.3,787 33x18 Steps
