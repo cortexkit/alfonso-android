@@ -9,7 +9,7 @@ checksums. The services have made them with their real handlers. All names, addr
 | `agent-configuration-v1` | `prefrontal` | `e4355ad1bd` (0.1.1, not under a tag yet) | tools and flows of a Fonso, changing them, and every refusal |
 | `agent-configuration-skills-v1` | `prefrontal` | the same | the list of the skills, choices, and a list that changes meanwhile |
 | `worker-roles-v1` | `prefrontal` | the same | whose roles the workers have |
-| `plugin-access-v1` | `plexus`, there in `crates/plexus-module/tests/fixtures` | the tag `plugin-access-v1.13` | which plugins a Fonso may use, and turning one on |
+| `plugin-access-v1` | `plexus`, there in `crates/plexus-module/tests/fixtures` | the tag `plugin-access-v1.13`, and four files from Service Connections 0.1.5 before its release, where refusals say why (`causes`) | which plugins a Fonso may use, and turning one on |
 | `shared-permissions-writing-v1` | `plexus`, there in `crates/plexus-module/tests/fixtures` | the tag `shared-permissions-writing-v1.2` | a plugin that is turned on for all computers of a person |
 | `ability-access-v1` | `cerebellum` | `d7868ecf52576040630a31986fdea19b7f50ea9f` | abilities, what each may reach, and every refusal |
 | `ability-access-grant-items-v1` | `cerebellum` | the same | several abilities in one request |

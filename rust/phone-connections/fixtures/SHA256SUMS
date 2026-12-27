@@ -31,7 +31,7 @@ d145894ef613b01edfd866681c28acbac2948df55606875055cf1e3473b6c0c2  connections-lo
 2c653b28921ca24c824fb93901db997e405a9b14474249092c0f07a2f6e57b0c  connections-local-mcp-v1.6/start-errors.json
 969f2354d2e9ea5a4ae58ed72e76439955c43eb07b0587d5678eb33471ee7485  connections-missing-scopes-v1/overview.json
 ef13a03a22b0c790f7cd2e0f58a14526518499b92be1b48f7bb4ce5ae2ff61dd  connections-missing-scopes-v1/watch-permission-added.json
-e1bff9a56197bafbfcbb4eb9413c5cec35be8d267549d7a6075453c707bb7630  person-action-rules-v1.12/app-ops.json
+e841cf2090d2bbe7f3cea831c8a8edf139162b797b17e762c4e43c9fae511413  person-action-rules-v1.12/app-ops.json
 84eb55d86ccdb85937b8faf124e425b86381ea8f0991919a84be2fbd89caf9b4  person-action-rules-v1.12/rule-id-join.json
 412eb61d64992a09e0813c4eceaaaa3c6523354e2966198c3daf6c8be8c5442e  person-action-rules-v1.12/unavailable-actions.json
 836fcd492f4db256c466559fc5f5b567b90429765e0251db5ce304fd61fd03db  person-action-rules-v1.12/wildcard-action-rule.json
