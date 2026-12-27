@@ -58,7 +58,7 @@ fn the_row_in_the_list_knows_the_same_cards_as_signed() {
             (&what.title, &what.prompt, what.facts.len()),
             (&None, &None, 0)
         );
-        assert_eq!(page.options[0].label.0, "");
+        assert_eq!(page.options[0].label.text, "");
         let is_install = matches!(signed.facts.as_deref(), Some(Facts::Install(_)));
         assert_eq!(signed.says_itself.is_some(), is_install);
     }
