@@ -16,7 +16,7 @@
 //!
 //! let studio = ComputerKey::from("the key of studio");
 //! let mut budgets = Budgets::new();
-//! let computer = Computer { key: studio.clone(), name: "studio".into(), machine: None };
+//! let computer = Computer { key: studio.clone(), name: "studio".into(), machine: None, has_small_answers: false };
 //! let _ = budgets.on(Event::Computers(vec![computer]), Now { steady: 0, real: 0 });
 //!
 //! // The page opens: every computer is asked and watched.
