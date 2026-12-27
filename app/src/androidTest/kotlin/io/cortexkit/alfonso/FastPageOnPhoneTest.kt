@@ -1,7 +1,7 @@
 package io.cortexkit.alfonso
 
 import androidx.compose.ui.test.hasSetTextAction
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -26,6 +26,7 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class FastPageOnPhoneTest {
+    // The older rule of the same name composes on whichever thread has just changed something, and here the core has one of its own.
     @get:Rule val phone = createAndroidComposeRule<MainActivity>()
 
     @Test

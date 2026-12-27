@@ -1,6 +1,6 @@
 package io.cortexkit.alfonso
 
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.cortexkit.alfonso.bridge.features.ShellsPage
 import io.cortexkit.alfonso.bridge.features.Taken
@@ -15,6 +15,7 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class ClipboardOnPhoneTest {
+    // The older rule of the same name composes on whichever thread has just changed something, and here the core has one of its own.
     @get:Rule val phone = createAndroidComposeRule<MainActivity>()
 
     @Test
