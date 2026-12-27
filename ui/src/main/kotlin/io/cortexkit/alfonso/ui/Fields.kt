@@ -506,13 +506,14 @@ private fun utf8(text: CharSequence): ByteArray {
  * @param takesAll nothing is left out, whatever is typed or pasted, because one digit too many must never become a right code. Then the page says what
  *   is wrong, [text] isn't looked at, and Android doesn't keep what was typed.
  * @param isFirst the page is there for this field: see [comesFirst].
+ * @param field what is typed, for a page that has to know when it's empty. Null when nobody else needs it.
  */
 @Composable
 fun DigitsField(
     label: Words, count: Int, text: String, onType: (String) -> Unit, wrong: Words? = null, press: Press = Press.Yes, takesAll: Boolean = false, onDone: (() -> Unit)? = null,
-    isFirst: Boolean = false,
+    isFirst: Boolean = false, field: TextFieldState? = null,
 ) {
-    val state = if (takesAll) remember { TextFieldState() } else rememberTextFieldState(text)
+    val state = field ?: if (takesAll) remember { TextFieldState() } else rememberTextFieldState(text)
     val touches = remember { MutableInteractionSource() }
     val isWriting by touches.collectIsFocusedAsState()
     Follows(state, text.takeIf { !takesAll }, isWriting, onType)

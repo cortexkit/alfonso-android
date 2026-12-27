@@ -1,5 +1,6 @@
 package io.cortexkit.alfonso
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.State
@@ -35,13 +36,19 @@ internal class LinksInTexts(private val follow: (String) -> Unit) {
     fun cancel() {
         askedNow.value = null
     }
+
+    /** Android makes the screen anew when the phone turns, and the question is still the same one then. */
+    fun leaves(isChangingConfigurations: Boolean) {
+        if (!isChangingConfigurations) cancel()
+    }
 }
 
 /** The sheet of the one door, laid over whatever page asked for it. */
 @Composable
 internal fun LinksInTextsOver(app: AlfonsoApplication) {
     val door = app.linksInTexts
-    DisposableEffect(door) { onDispose { door.cancel() } }
+    val activity = LocalActivity.current
+    DisposableEffect(door, activity) { onDispose { door.leaves(activity?.isChangingConfigurations == true) } }
     val target = door.asked.value ?: return
     val misled = target.misled ?: return
     OpenLinkSheet(

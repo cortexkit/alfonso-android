@@ -229,6 +229,56 @@ class SwitchboardTest {
     }
 
     @Test
+    fun aSystemResumeStartsTheNotificationWhenAndroidFirstRefusedTheSound() {
+        getReady()
+        give(Order.MakeOffer(ONE, Kind.OpenAi))
+        parts.connection.events.offer(Sdp("v=0"))
+        give(Order.Connect(ONE, Sdp("v=0 answer")))
+        give(Order.Activate(ONE))
+        parts.system.events.onHold()
+        told()
+
+        parts.system.events.active()
+
+        assertEquals(listOf(Report.Active(ONE)), told())
+        assertEquals("the notification still says Connecting after Android resumes the call", 1, parts.service.runs)
+    }
+
+    @Test
+    fun aVoiceThatConnectsOnHoldDoesNotAskForSound() {
+        getReady()
+        takeWay(SoundWay.Kind.Earpiece)
+        parts.system.events.onHold()
+        give(Order.VoiceReady(ONE))
+        assertEquals(0, parts.system.activations)
+        assertEquals(0, parts.service.runs)
+        assertFalse(parts.isDarkAtEar)
+
+        parts.system.events.active()
+        assertEquals(1, parts.service.runs)
+        assertTrue(parts.isDarkAtEar)
+        give(Order.VoiceReady(ONE))
+
+        assertEquals(listOf(Report.OnHold(ONE), Report.Active(ONE)), told())
+        assertEquals(1, parts.service.runs)
+    }
+
+    @Test
+    fun systemSoundCanArriveBeforeTheRunningPage() {
+        getReady()
+        parts.system.events.active()
+        assertEquals(0, parts.service.runs)
+
+        give(Order.VoiceReady(TWO))
+        assertEquals(0, parts.service.runs)
+        give(Order.VoiceReady(ONE))
+
+        assertEquals(listOf(Report.Active(ONE)), told())
+        assertEquals(0, parts.system.activations)
+        assertEquals(1, parts.service.runs)
+    }
+
+    @Test
     fun eachWishForTheSoundIsAnswered() {
         begin()
         parts.system.events.onHold()

@@ -1,5 +1,6 @@
 package io.cortexkit.alfonso.files
 
+import android.content.ContextWrapper
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
@@ -299,7 +300,7 @@ class OutgoingFilesOnPhoneTest {
 
     @Test
     fun aPhotoOfTheCameraApp() {
-        val (address, camera) = answer<Pair<Uri, android.content.Intent>> { then -> files.prepareCamera { address, camera -> then(address to camera) } }
+        val (address, camera) = answer<Pair<Uri, android.content.Intent>> { then -> files.prepareCamera(::cameraFileMissing) { address, camera -> then(address to camera) } }
         assertEquals(MediaStore.ACTION_IMAGE_CAPTURE, camera.action)
         val folder = File(context.filesDir, "camera")
         // What the camera app does with the address.
@@ -310,14 +311,34 @@ class OutgoingFilesOnPhoneTest {
         assertEquals(listOf("Photo.jpg", "image/jpeg", 400), listOf(kept.shownName, kept.type, kept.width))
         assertEquals("the camera's file is gone", 0, folder.list()!!.size)
 
-        repeat(2) { answer<Uri> { then -> files.prepareCamera { next, _ -> then(next) } } }
+        repeat(2) { answer<Uri> { then -> files.prepareCamera(::cameraFileMissing) { next, _ -> then(next) } } }
         assertEquals("one at a time", 1, folder.list()!!.size)
     }
 
     @Test
     fun aCameraThatWroteNothing() {
         outgoing.mkdirs()
-        assertEquals(Trouble.Gone, notKept(answer { then -> files.prepareCamera { address, _ -> then(address) } }))
+        assertEquals(Trouble.Gone, notKept(answer { then -> files.prepareCamera(::cameraFileMissing) { address, _ -> then(address) } }))
+    }
+
+    private fun cameraFileMissing(): Unit = error("the test needs a file for the camera")
+
+    @Test
+    fun theAppStaysOpenWhenItCannotCreateTheCameraOutput() {
+        val isolated = object : ContextWrapper(context) {
+            override fun getApplicationContext() = this
+            override fun getFilesDir() = scratch
+        }
+        scratch("camera").writeText("a file where the camera folder should be")
+        val local = OutgoingFiles(isolated)
+        val cameraStarted = CompletableFuture<Uri>()
+        val notMade = CompletableFuture<Unit>()
+        local.prepareCamera({ notMade.complete(Unit) }) { address, _ -> cameraStarted.complete(address) }
+
+        val next = answer<KeepResult> { then -> local.keepDrawn("missing", null, then) }
+        assertTrue("the app must still answer after camera setup fails", next is KeepResult.NotKept)
+        assertFalse("the camera must not start without a writable destination", cameraStarted.isDone)
+        assertTrue("the draft gets a failure callback", notMade.isDone)
     }
 
     @Test
@@ -348,7 +369,7 @@ class OutgoingFilesOnPhoneTest {
                 files.keep(listOf("content://nobody.has.this/1".toUri()), 1) { _, _ -> }.cancel()
                 files.makeAnew(photo, 1, 1, BOTH) {}
                 files.littlePicture("none") {}
-                files.prepareCamera { _, _ -> }
+                files.prepareCamera({}) { _, _ -> }
                 files.delete("none")
             } finally {
                 StrictMode.setThreadPolicy(before)

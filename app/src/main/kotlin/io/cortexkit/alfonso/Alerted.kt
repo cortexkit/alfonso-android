@@ -62,9 +62,10 @@ internal fun placeOf(alert: Target): Outside? = when (alert) {
  *
  * @param seen the posts that can be seen now, and of which room.
  * @param reads whose chat stands at its newest message, also while another pane or page is in front.
+ * @param isCovered something lies over all pages that isn't in [where], such as the page of a call.
  */
-internal fun isInFront(alert: Target, where: Where, seen: SeenPosts?, reads: FonsoId?, atDesk: Boolean = false, picked: FonsoId? = null): Boolean {
-    if (where.sheet != null) return false
+internal fun isInFront(alert: Target, where: Where, seen: SeenPosts?, reads: FonsoId?, atDesk: Boolean = false, picked: FonsoId? = null, isCovered: Boolean = false): Boolean {
+    if (isCovered || where.sheet != null) return false
     val page = where.above.lastOrNull()
     if (page == null) {
         val chat = (alert as? Target.Message)?.fonso ?: (alert as? Target.Chat)?.fonso
