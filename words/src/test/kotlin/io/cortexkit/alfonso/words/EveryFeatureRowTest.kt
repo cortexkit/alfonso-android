@@ -703,7 +703,7 @@ class EveryFeatureRowTest {
                 ours(words.start(Start(from, ComputerName("home-pc", null), StartState.Refused(why))))
             }
             for (to in listOf(ComputerName("home-pc", null), null)) {
-                for (why in listOf(Refusal.NoProjectFolder("Garden"), Refusal.NoWorkspaceFolder("Home"), Refusal.TargetCannotRead("claustrum"), Refusal.TargetCannotRead(null))) {
+                for (why in listOf(Refusal.TargetIsGone, Refusal.NoProjectFolder("Garden"), Refusal.NoWorkspaceFolder("Home"), Refusal.TargetCannotRead("claustrum"), Refusal.TargetCannotRead(null))) {
                     ours(words.start(Start(from, to, StartState.Refused(why))))
                 }
             }

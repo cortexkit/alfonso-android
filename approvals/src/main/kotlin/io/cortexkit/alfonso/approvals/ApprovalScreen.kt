@@ -1,7 +1,5 @@
 package io.cortexkit.alfonso.approvals
 
-import androidx.compose.ui.platform.LocalContext
-
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -16,6 +14,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -166,7 +165,7 @@ internal val Page.computer: ComputerName
 @Composable
 private fun Approval(page: Page, words: Shown, text: OpenedText?, face: Face, faces: (String) -> Face?, taps: Taps, goes: (ToApproval) -> Unit, computerRefusesPhone: Boolean) {
     // A newer settings request or a different language needs another look from the top.
-    val language = LocalContext.current.getString(R.string.app_language) to words.head.title.language
+    val language = LocalResources.current.getString(R.string.app_language) to words.head.title.language
     val state = rememberPage(page.id to language)
     val scope = rememberCoroutineScope()
     var sheet by rememberSaveable(page.id, language) { mutableStateOf<String?>(null) }

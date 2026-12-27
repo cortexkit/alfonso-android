@@ -1596,14 +1596,14 @@
     <!-- “It” in the second sentence is the app. -->
     <string name="chat_failed">Couldn’t read this conversation from <xliff:g id="computer" example="Studio">%1$s</xliff:g>. It tries again by itself.</string>
     <!-- “Know”: the computer has removed this phone from its list. Under “Computers” the person can pair the two again. -->
-    <string name="chat_refuses_phone"><xliff:g id="computer" example="Studio">%1$s</xliff:g> doesn’t know this phone anymore, so this chat can’t be read. Pair it again under Computers.</string>
+    <string name="chat_refuses_phone"><xliff:g id="computer" example="Studio">%1$s</xliff:g> doesn’t know this phone anymore, so this chat can’t be read. Pair the two again under Computers.</string>
     <string name="chat_cant_read">This chat can’t be read from <xliff:g id="computer" example="Studio">%1$s</xliff:g> with this version of Alfonso.</string>
     <!-- Above messages that are there already: only new ones don’t come. “It” is the computer. -->
     <string name="news_unreachable"><xliff:g id="computer" example="Studio">%1$s</xliff:g> can’t be reached right now. New messages come when it answers again.</string>
     <!-- Above messages that are there already: only new ones don’t come. “It” is the computer. -->
     <string name="news_unreachable_unknown">The computer can’t be reached right now. New messages come when it answers again.</string>
     <!-- Above messages that are there already. “Know”: the computer has removed this phone from its list. Under “Computers” the person can pair the two again. -->
-    <string name="news_refuses_phone"><xliff:g id="computer" example="Studio">%1$s</xliff:g> doesn’t know this phone anymore, so no new messages come. Pair it again under Computers.</string>
+    <string name="news_refuses_phone"><xliff:g id="computer" example="Studio">%1$s</xliff:g> doesn’t know this phone anymore, so no new messages come. Pair the two again under Computers.</string>
     <!-- Above messages that are there already. “It” is the computer. -->
     <string name="news_busy"><xliff:g id="computer" example="Studio">%1$s</xliff:g> is busy right now. New messages come when it’s ready again.</string>
     <!-- Above messages that are there already. “It” in the second sentence is the app. -->

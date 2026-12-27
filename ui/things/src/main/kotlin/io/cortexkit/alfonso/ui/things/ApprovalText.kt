@@ -1,7 +1,7 @@
 package io.cortexkit.alfonso.ui.things
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import io.cortexkit.alfonso.bridge.ApprovalCard
 import io.cortexkit.alfonso.bridge.CardWording
 import io.cortexkit.alfonso.bridge.approval.At
@@ -33,5 +33,5 @@ fun CardText.approvalText(card: ApprovalCard?, asWritten: (String) -> Words = ::
         }
     }
     val original = asWritten(text)
-    return if (LocalContext.current.getString(R.string.app_language) == "en") original else original.spokenIn("en")
+    return if (LocalResources.current.getString(R.string.app_language) == "en") original else original.spokenIn("en")
 }

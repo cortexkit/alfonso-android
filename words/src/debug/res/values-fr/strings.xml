@@ -3,6 +3,65 @@
 <!-- Lint's list of German misspellings has "seit dem", which is right before a noun. And French says "one" also of zero, but nothing happens every 0 hours. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="ImpliedQuantity,Typos">
     <string name="app_language">fr</string>
+    <string name="alert_app">Alfonso</string>
+    <string name="alert_security">Action de sécurité à vérifier</string>
+    <string name="alert_decision">Une décision vous attend</string>
+    <string name="alert_update">Du nouveau sur une question</string>
+    <string name="alert_mention">On vous a mentionné dans un salon</string>
+    <string name="alert_notice">Nouvel avis</string>
+    <string name="alert_notices">Nouveaux avis</string>
+    <string name="alert_confirmation">Une demande attend votre confirmation</string>
+    <string name="alert_new">Du nouveau dans Alfonso</string>
+    <string name="alert_in_room">%1$s dans %2$s</string>
+    <plurals name="alert_form">
+        <item quantity="one">%2$s · %1$s question</item>
+        <item quantity="many">%2$s · %1$s de questions</item>
+        <item quantity="other">%2$s · %1$s questions</item>
+    </plurals>
+    <plurals name="alert_form_again">
+        <item quantity="one">%2$s · %1$s nouvelle question</item>
+        <item quantity="many">%2$s · %1$s de nouvelles questions</item>
+        <item quantity="other">%2$s · %1$s nouvelles questions</item>
+    </plurals>
+    <string name="alert_on_question">À propos de « %1$s » : %2$s</string>
+    <string name="alert_repository">Dépôt à approuver</string>
+    <string name="alert_repository_for">Dépôt à approuver pour %1$s</string>
+    <string name="alert_settings">Changement de réglages à approuver</string>
+    <string name="alert_escape_worker_of">Commande hors du bac à sable : demande d’un agent auxiliaire lancé par %1$s</string>
+    <string name="alert_escape_worker">Commande hors du bac à sable : demande d’un agent auxiliaire</string>
+    <string name="alert_escape_fonso_named">Commande hors du bac à sable : demande de %1$s</string>
+    <string name="alert_escape_fonso">Commande hors du bac à sable : demande d’un Fonso</string>
+    <string name="alert_secret">Utilisation d’un secret à approuver</string>
+    <string name="alert_automation">Installation d’une automatisation à approuver</string>
+    <string name="alert_view">Affichage d’une page à approuver</string>
+    <string name="alert_this_phone">À approuver sur ce téléphone</string>
+    <string name="alert_approval">Approbation nécessaire</string>
+    <plurals name="alert_replied">
+        <item quantity="one">Une réponse à votre note sur %2$s</item>
+        <item quantity="many">Réponse à %1$s de notes sur %2$s</item>
+        <item quantity="other">Réponse à %1$s notes sur %2$s</item>
+    </plurals>
+    <plurals name="alert_from_none">
+        <item quantity="one">%1$s avis.</item>
+        <item quantity="many">%1$s d’avis.</item>
+        <item quantity="other">%1$s avis.</item>
+    </plurals>
+    <plurals name="alert_from_one">
+        <item quantity="one">%1$s avis envoyé par %2$s.</item>
+        <item quantity="many">%1$s d’avis envoyés par %2$s.</item>
+        <item quantity="other">%1$s avis envoyés par %2$s.</item>
+    </plurals>
+    <plurals name="alert_from_two">
+        <item quantity="one">%1$s avis envoyé par %2$s et %3$s.</item>
+        <item quantity="many">%1$s d’avis envoyés par %2$s et %3$s.</item>
+        <item quantity="other">%1$s avis envoyés par %2$s et %3$s.</item>
+    </plurals>
+    <plurals name="alert_from_more">
+        <item quantity="one">%1$s avis envoyé par %2$s, %3$s et d’autres.</item>
+        <item quantity="many">%1$s d’avis envoyés par %2$s, %3$s et d’autres.</item>
+        <item quantity="other">%1$s avis envoyés par %2$s, %3$s et d’autres.</item>
+    </plurals>
+    <string name="alert_unsent_to">Votre message pour %1$s n’a pas pu être envoyé</string>
     <string name="quoted">« %1$s »</string>
     <string name="list_two">%1$s et %2$s</string>
     <string name="list_three">%1$s, %2$s et %3$s</string>
@@ -164,8 +223,11 @@
     <string name="home_empty_do">Créez votre premier Fonso dans l’application Alfonso sur %1$s. Il s’affichera ici automatiquement.</string>
     <string name="bell_title">À traiter</string>
     <string name="bell_tab_all">Tout %1$d</string>
+    <string name="bell_tab_all_none">Tout</string>
     <string name="bell_tab_approvals">Approbations %1$d</string>
+    <string name="bell_tab_approvals_none">Approbations</string>
     <string name="bell_tab_asks">Questions %1$d</string>
+    <string name="bell_tab_asks_none">Questions</string>
     <string name="bell_heading_approvals">Demandes d’approbation</string>
     <string name="bell_heading_asks">Questions</string>
     <string name="bell_heading_others">Autres demandes</string>
@@ -637,6 +699,7 @@
     <string name="open_card">Ouvrir la carte</string>
     <string name="proof_title">%1$s ne peut pas confirmer ce téléphone</string>
     <string name="proof_text">Le téléphone est associé, mais %1$s n’a pas pu confirmer qu’il s’agit de la véritable application Alfonso. Vous ne pouvez donc pas utiliser vos Fonsos d’ici.</string>
+    <string name="proof_text_only">Le téléphone est associé, mais %1$s n’a pas pu confirmer qu’il s’agit de la véritable application Alfonso.</string>
     <string name="proof_withdrawn_title">Google a révoqué la clé de sécurité de ce téléphone</string>
     <string name="proof_why">Pourquoi</string>
     <string name="proof_show_why">Voir pourquoi</string>
@@ -921,7 +984,18 @@
     <string name="chat_not_running">Le service de discussion sur %1$s démarre ou est à l’arrêt. Un nouvel essai se fera automatiquement.</string>
     <string name="chat_unreachable">%1$s est injoignable pour le moment. Impossible de lire cette discussion. Un nouvel essai se fera automatiquement.</string>
     <string name="chat_failed">Impossible de lire cette discussion depuis %1$s. Un nouvel essai se fera automatiquement.</string>
+    <string name="chat_refuses_phone">%1$s ne reconnaît plus ce téléphone. Vous ne pouvez donc pas lire cette discussion. Associez de nouveau le téléphone et l’ordinateur dans « Ordinateurs ».</string>
     <string name="chat_cant_read">Cette version d’Alfonso ne peut pas lire cette discussion depuis %1$s.</string>
+    <string name="news_unreachable">%1$s est injoignable pour le moment. Les nouveaux messages arriveront quand cet ordinateur répondra à nouveau.</string>
+    <string name="news_unreachable_unknown">L’ordinateur est injoignable pour le moment. Les nouveaux messages arriveront quand il répondra à nouveau.</string>
+    <string name="news_refuses_phone">%1$s ne reconnaît plus ce téléphone. Il n’y aura donc pas de nouveaux messages. Associez de nouveau le téléphone et l’ordinateur dans « Ordinateurs ».</string>
+    <string name="news_busy">%1$s est occupé. Les nouveaux messages arriveront quand l’ordinateur sera de nouveau disponible.</string>
+    <string name="news_failed">Impossible de lire les nouveaux messages de cette discussion depuis %1$s. Un nouvel essai se fera automatiquement.</string>
+    <string name="news_too_old">Mettez CortexKit à jour sur %1$s pour recevoir les nouveaux messages de cette discussion.</string>
+    <string name="news_not_allowed">%1$s n’autorise pas ce téléphone à lire les nouveaux messages de cette discussion.</string>
+    <string name="news_private">Les nouveaux messages de cette discussion ne peuvent pas s’afficher dans l’application.</string>
+    <string name="news_archived">Ce Fonso est archivé. Il n’y aura donc pas de nouveaux messages ici.</string>
+    <string name="news_cant_read">Cette version d’Alfonso ne peut pas lire les nouveaux messages de cette discussion depuis %1$s.</string>
     <string name="chat_no_news">%1$s n’envoie rien de nouveau sur cette discussion pour le moment.</string>
     <string name="chat_taking_in">%1$s n’a pas fini de récupérer l’historique de cette discussion. Il manque peut-être les messages les plus récents.</string>
     <string name="chat_host_unknown">Ce téléphone ne peut pas savoir si %1$s travaille encore.</string>
@@ -956,6 +1030,8 @@
     <string name="search_looking">Recherche…</string>
     <string name="search_nothing">Aucun résultat</string>
     <string name="search_failed">Impossible de rechercher dans cette discussion.</string>
+    <string name="search_unreachable">%1$s est injoignable pour le moment. La recherche ne porte donc pas sur les messages plus anciens.</string>
+    <string name="search_unreachable_unknown">L’ordinateur est injoignable pour le moment. La recherche ne porte donc pas sur les messages plus anciens.</string>
     <string name="search_not_there">La recherche n’est pas disponible pour ce Fonso.</string>
     <string name="search_more">Plus de résultats</string>
     <string name="search_no_time">Heure inconnue</string>
@@ -1177,6 +1253,10 @@
     <string name="notes_send_to">Envoyer à %1$s</string>
     <string name="notes_sent_to">Envoyées à %1$s</string>
     <string name="notes_wait">L’envoi se fera dès que %1$s sera joignable.</string>
+    <string name="notes_last_unsure">Votre dernière note est peut-être arrivée.</string>
+    <string name="notes_last_unsure_several">Votre dernier envoi est peut-être arrivé : %1$s.</string>
+    <string name="notes_delete_last">Supprimer la note</string>
+    <string name="notes_delete_last_several">Les supprimer</string>
     <string name="moves_elsewhere">%1$s change d’ordinateur.</string>
     <string name="moves_elsewhere_sender_unknown">Le Fonso change d’ordinateur.</string>
     <string name="notes_not_checked">Impossible de vérifier si ce fichier a déjà des notes.</string>
@@ -1887,6 +1967,7 @@
     <string name="perm_ask_not_yet">Ce refus ne peut pas encore être retiré. L’appareil qui a refusé n’est pas à l’heure.</string>
     <string name="perm_ask_no_answer">Impossible de joindre %1$s. Rien n’a été modifié.</string>
     <string name="perm_all_computers">Sur tous les ordinateurs</string>
+    <string name="perm_these_computers">Sur ces ordinateurs</string>
     <string name="perm_only_on">Seulement sur %1$s</string>
     <string name="perm_keeps">%1$s garde cette autorisation.</string>
     <string name="perm_keep">%1$s gardent cette autorisation.</string>
@@ -1894,8 +1975,10 @@
     <string name="perm_still_allowed">Toujours autorisé sur %1$s (impossible à joindre).</string>
     <string name="perm_still_refused">Toujours non autorisé sur %1$s (impossible à joindre).</string>
     <string name="perm_yes_all">Révoquer sur tous les ordinateurs</string>
+    <string name="perm_yes_these">Révoquer sur ces ordinateurs</string>
     <string name="perm_yes_on">Révoquer sur %1$s</string>
     <string name="perm_yes_again_all">Autoriser à nouveau sur tous les ordinateurs</string>
+    <string name="perm_yes_again_these">Autoriser à nouveau sur ces ordinateurs</string>
     <string name="perm_yes_again_on">Autoriser à nouveau sur %1$s</string>
     <string name="room_channel">Canal</string>
     <string name="room_meeting">Réunion</string>
@@ -2002,6 +2085,7 @@
     <string name="room_behind">Chargement de messages plus récents…</string>
     <string name="room_unavailable">Impossible de lire ce salon pour le moment. Les messages s’afficheront automatiquement.</string>
     <string name="room_cant_read">Cette version d’Alfonso ne peut pas lire ce salon.</string>
+    <string name="room_cant_read_new">Cette version d’Alfonso ne peut pas lire les nouveaux messages de ce salon.</string>
     <string name="room_not_offered">%1$s ne partage pas ses salons avec ce téléphone.</string>
     <string name="new_room">Nouveau salon</string>
     <string name="new_room_computer">Ordinateur</string>
@@ -2080,6 +2164,7 @@
     <string name="thread_newer_coming">Chargement des messages plus récents…</string>
     <string name="thread_failed">Impossible de charger la discussion.</string>
     <string name="thread_refused">L’ordinateur n’a pas autorisé l’ouverture de cette discussion.</string>
+    <string name="thread_refused_new">L’ordinateur n’autorise pas ce téléphone à lire les nouveaux messages de cette discussion.</string>
     <string name="thread_open">Ouvrir la discussion avec %1$s</string>
     <string name="details_work">Travail</string>
     <string name="details_asks">Questions</string>
@@ -2264,6 +2349,7 @@
     <string name="refusal_unconfirmed">On ne sait pas si ce téléphone fait maintenant partie de votre compte. Regardez la liste de vos appareils sur un autre appareil avant de vous reconnecter.</string>
     <string name="refusal_other_account">Ce téléphone appartient encore à un autre compte. Retirez-le d’abord de ce compte.</string>
     <string name="refusal_account_full">Votre compte n’a plus de place pour un autre appareil. Retirez-en un que vous n’utilisez pas, puis connectez-vous à nouveau.</string>
+    <string name="waiting_already_in">Ce téléphone a été approuvé avant que vous cessiez d’attendre, mais il ne peut pas utiliser votre compte. Déconnectez-vous pour retirer le téléphone de votre compte, puis reconnectez-vous.</string>
     <string name="after_all_title">Ce téléphone fait partie de votre compte</string>
     <string name="after_all_text">Quelqu’un l’a approuvé avant que vous cessiez d’attendre. Si vous ne le souhaitez pas, retirez ce téléphone. Sinon, continuez et ajoutez un ordinateur.</string>
     <string name="ended_offline">%1$s n’est pas connecté. L’ordinateur est peut-être éteint, en veille ou sans accès à Internet. Vérifiez-le, puis réessayez.</string>
@@ -2730,6 +2816,7 @@
         <item quantity="other">%1$d étapes n’ont pas d’heure et ne figurent pas dans la liste.</item>
     </plurals>
     <string name="command_run">Exécuter %1$s</string>
+    <string name="command_run_short">Exécuter</string>
     <string name="command_running">Exécution…</string>
     <string name="command_remove">Retirer la commande</string>
     <string name="command_was">%1$s (avant : %2$s)</string>
@@ -2748,6 +2835,8 @@
     <string name="command_cant_not_managed">« %1$s » ne gère pas cette discussion.</string>
     <string name="command_cant_not_there">« %1$s » ne fonctionne pas encore dans cette discussion.</string>
     <string name="command_nothing_running">Rien n’est en cours dans cette discussion.</string>
+    <string name="command_program_silent">Le programme qui exécute cette discussion ne répond pas. Réessayez dans un instant.</string>
+    <string name="command_program_cant">Le programme qui exécute cette discussion ne peut pas encore faire cela.</string>
     <string name="command_already_on">C’est déjà activé.</string>
     <string name="command_already_off">C’est déjà désactivé.</string>
     <string name="command_cant_other">Cette commande ne peut pas s’exécuter pour le moment.</string>
@@ -2777,6 +2866,7 @@
     <string name="command_started">Lancée.</string>
     <string name="command_nothing_changed">Rien n’a été modifié.</string>
     <string name="command_stop_incomplete">Arrêté, mais quelque chose est peut-être encore en cours.</string>
+    <string name="command_reply_not_ended">La réponse n’est pas encore terminée. Exécutez à nouveau la commande.</string>
     <string name="command_other_end">La commande a pris fin. L’application ne reconnaît pas la réponse.</string>
     <string name="command_uncertain">Impossible de confirmer l’exécution. Vérifiez du côté du Fonso %1$s avant de relancer la commande.</string>
     <string name="command_open_question">Ouvrir la question</string>
@@ -3437,7 +3527,26 @@
     <string name="quota_week_together">Semaine · tous comptes</string>
     <string name="quota_month_together">Mois · tous comptes</string>
     <string name="quota_unnamed_together">Limite · tous comptes</string>
+    <plurals name="quota_minutes_left">
+        <item quantity="one">Lim. %1$d min restante</item>
+        <item quantity="many">Lim. %1$d min restante</item>
+        <item quantity="other">Lim. %1$d min restante</item>
+    </plurals>
+    <plurals name="quota_hours_left">
+        <item quantity="one">Lim. %1$d h restante</item>
+        <item quantity="many">Lim. %1$d h restante</item>
+        <item quantity="other">Lim. %1$d h restante</item>
+    </plurals>
+    <plurals name="quota_days_left">
+        <item quantity="one">Lim. %1$d j restante</item>
+        <item quantity="many">Lim. %1$d j restante</item>
+        <item quantity="other">Lim. %1$d j restante</item>
+    </plurals>
+    <string name="quota_day_left">Limite quotidienne restante</string>
+    <string name="quota_week_left">Limite hebdomadaire restante</string>
+    <string name="quota_month_left">Limite mensuelle restante</string>
     <string name="quota_named_left">Restant · « %1$s »</string>
+    <string name="quota_unnamed_left">Limite restante</string>
     <string name="quota_unknown">Quota inconnu</string>
     <string name="quota_pay_as_you_go">Paiement à l’usage</string>
     <string name="quota_credit">Crédit</string>
@@ -5022,6 +5131,9 @@
     <string name="pkg_more_digest_silent">Peut enregistrer un résumé sans le signaler.</string>
     <string name="pkg_more_notice_sink">Peut envoyer des avis au propriétaire.</string>
     <string name="pkg_more_notice_louder">Peut signaler que des avis demandent votre attention.</string>
+    <string name="pkg_more_break_named">Peut réveiller « %1$s » pendant ses heures de silence.</string>
+    <string name="pkg_more_break_self">Peut réveiller le Fonso qui exécute cette automatisation pendant ses heures de silence.</string>
+    <string name="pkg_more_break_audience">Peut réveiller les Fonsos auxquels elle s’adresse pendant leurs heures de silence.</string>
     <string name="pkg_more_mentions">Peut mentionner d’autres Fonsos dans le salon « %1$s ».</string>
     <string name="pkg_more_facts">Peut lire des informations sur des Fonsos.</string>
     <string name="pkg_more_facts_target_named">Peut lire des informations sur « %1$s ».</string>
@@ -5414,6 +5526,8 @@
     <string name="voice_generic">Impossible de convertir l’enregistrement en texte.</string>
     <string name="voice_routing_not_ready">Votre ordinateur n’est pas encore prêt. Réessayez dans un instant.</string>
     <string name="voice_spending_limit">Limite de dépenses atteinte.</string>
+    <string name="voice_spend_not_checked">Vos limites de dépenses n’ont pas pu être vérifiées.</string>
+    <string name="voice_spend_unsettled">Les dépenses précédentes n’ont pas été additionnées à temps.</string>
     <string name="voice_model_list_withdrawn">CortexKit ne fait plus confiance à sa liste de modèles d’IA.</string>
     <string name="voice_model_list_unchecked">Impossible de vérifier la liste des modèles d’IA.</string>
     <string name="voice_stays_on_devices">Votre voix reste sur vos appareils.</string>
@@ -5472,6 +5586,10 @@
     <string name="call_end_spend">Fin de l’appel : une limite de dépenses est atteinte.</string>
     <string name="call_start_spend_card">L’appel n’a pas pu démarrer : une limite de dépenses est atteinte. Approuvez la demande de dépassement, puis rappelez.</string>
     <string name="call_start_spend">L’appel n’a pas pu démarrer : une limite de dépenses est atteinte.</string>
+    <string name="call_end_spend_not_checked">L’appel a pris fin : vos limites de dépenses n’ont pas pu être vérifiées.</string>
+    <string name="call_start_spend_not_checked">L’appel n’a pas pu démarrer : vos limites de dépenses n’ont pas pu être vérifiées. Réessayez dans un instant.</string>
+    <string name="call_end_spend_unsettled">L’appel a pris fin : les dépenses précédentes n’ont pas été additionnées à temps.</string>
+    <string name="call_start_spend_unsettled">L’appel n’a pas pu démarrer : les dépenses précédentes n’ont pas été additionnées à temps. Réessayez dans un instant.</string>
     <string name="call_end_stays_home">L’appel a pris fin : un réglage empêche d’envoyer votre voix en dehors de vos appareils.</string>
     <string name="call_start_stays_home">Appels désactivés ici : un réglage empêche d’envoyer votre voix en dehors de vos appareils.</string>
     <string name="call_mic_denied">Alfonso a besoin du micro pour les appels. Autorisez l’accès dans les paramètres du téléphone.</string>
@@ -5697,6 +5815,7 @@
     <string name="notif_asks">Questions</string>
     <string name="notif_approvals">Approbations</string>
     <string name="notif_notices">Avis</string>
+    <string name="notif_calls">Appels</string>
     <string name="notif_not_available">Les notifications ne peuvent pas parvenir à ce téléphone, car il n’a pas les services Google.</string>
     <string name="store_kept">Conservé sur ce téléphone</string>
     <string name="store_counting">Calcul…</string>
@@ -5731,6 +5850,7 @@
     <string name="diag_share">Partager le journal de connexion</string>
     <string name="diag_empty">Aucune connexion enregistrée au cours des 30 dernières minutes</string>
     <string name="diag_failed">Impossible de préparer le journal de connexion</string>
+    <string name="diag_missing">Il manque ici quelques lignes du journal de connexion.</string>
     <string name="diag_share_failed">Impossible de préparer le fichier à partager.</string>
     <string name="lic_text">Alfonso contient des logiciels open source issus de ces projets.</string>
     <string name="lic_failed">Impossible de charger les licences.</string>
@@ -5833,6 +5953,7 @@
     <string name="filter_clear_all">Tout effacer</string>
     <string name="filter_is_on">activé</string>
     <string name="bell_tab_notices">Avis %1$d</string>
+    <string name="bell_tab_notices_none">Avis</string>
     <string name="notices_title">Avis</string>
     <string name="notices_none">Aucun avis.</string>
     <string name="notices_heading_unread">Avis non lus</string>

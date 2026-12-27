@@ -5,6 +5,7 @@ import io.cortexkit.alfonso.bridge.approval.ChoicesVersion
 import io.cortexkit.alfonso.bridge.approval.FieldState
 import io.cortexkit.alfonso.bridge.approval.Fonso
 import io.cortexkit.alfonso.bridge.approval.Kind
+import io.cortexkit.alfonso.bridge.approval.Offer
 import io.cortexkit.alfonso.bridge.approval.Page
 import io.cortexkit.alfonso.bridge.approval.TextIs
 import io.cortexkit.alfonso.bridge.approval.Version
@@ -78,6 +79,8 @@ class RecordedTest : AllowingTest() {
                 it.kind == Kind.SandboxEscape -> it.copy(title = null, prompt = null)
                 // The typed media question speaks for the request; the transport target isn't an additional fact.
                 it.media != null -> it.copy(target = null)
+                // What a lasting yes would cover. Where no yes lasts, it says nothing.
+                it.tool?.covers != null && page.options.count(Offer::allows) < 2 -> it.copy(tool = it.tool!!.copy(covers = null))
                 else -> it
             }
         }

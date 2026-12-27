@@ -1,7 +1,5 @@
 package io.cortexkit.alfonso.approvals
 
-import io.cortexkit.alfonso.bridge.ApprovalCard
-
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -14,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.cortexkit.alfonso.bridge.ApprovalCard
 import io.cortexkit.alfonso.bridge.Face
 import io.cortexkit.alfonso.bridge.approval.CardText
 import io.cortexkit.alfonso.bridge.approval.Change

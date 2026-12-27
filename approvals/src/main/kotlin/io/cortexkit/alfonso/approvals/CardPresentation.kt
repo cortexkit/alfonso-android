@@ -2,7 +2,7 @@ package io.cortexkit.alfonso.approvals
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import io.cortexkit.alfonso.bridge.ApprovalCard
 import io.cortexkit.alfonso.bridge.CardWording
 import io.cortexkit.alfonso.bridge.approval.At
@@ -39,7 +39,7 @@ internal fun PageScope.cardText(key: String, text: CardText, card: ApprovalCard?
     } else {
         val lines = revealed(text.text)
         textCard(key, lines.size) { at ->
-            val english = origin != At.AsWritten && read != CardWording.AsWritten && LocalContext.current.getString(R.string.app_language) != "en"
+            val english = origin != At.AsWritten && read != CardWording.AsWritten && LocalResources.current.getString(R.string.app_language) != "en"
             Paragraph(lines[at], letters, spokenIn = "en".takeIf { english })
         }
     }

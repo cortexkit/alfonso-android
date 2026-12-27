@@ -3,6 +3,51 @@
 <!-- Lint's list of German misspellings has "seit dem", which is right before a noun. And French says "one" also of zero, but nothing happens every 0 hours. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="ImpliedQuantity,Typos">
     <string name="app_language">zh-Hans</string>
+    <string name="alert_app">Alfonso</string>
+    <string name="alert_security">安全操作待检查</string>
+    <string name="alert_decision">有件事等你决定</string>
+    <string name="alert_update">有个问题更新了</string>
+    <string name="alert_mention">有人在聊天室里提到了你</string>
+    <string name="alert_notice">你有一条新提示</string>
+    <string name="alert_notices">你有新提示</string>
+    <string name="alert_confirmation">有一项操作等待你确认</string>
+    <string name="alert_new">Alfonso 有新内容</string>
+    <string name="alert_in_room">%1$s（%2$s）</string>
+    <plurals name="alert_form">
+        <item quantity="other">%2$s · %1$s 个问题</item>
+    </plurals>
+    <plurals name="alert_form_again">
+        <item quantity="other">%2$s · %1$s 个新问题</item>
+    </plurals>
+    <string name="alert_on_question">关于“%1$s”：%2$s</string>
+    <string name="alert_repository">待批准：代码仓库</string>
+    <string name="alert_repository_for">待批准：供 %1$s 使用的代码仓库</string>
+    <string name="alert_settings">待批准：更改设置</string>
+    <string name="alert_escape_worker_of">沙盒外命令：%1$s 的辅助智能体请求运行</string>
+    <string name="alert_escape_worker">沙盒外命令：有辅助智能体请求运行</string>
+    <string name="alert_escape_fonso_named">沙盒外命令：%1$s 请求运行</string>
+    <string name="alert_escape_fonso">沙盒外命令：有 Fonso 请求运行</string>
+    <string name="alert_secret">待批准：使用机密信息</string>
+    <string name="alert_automation">待批准：安装自动化</string>
+    <string name="alert_view">待批准：显示视图</string>
+    <string name="alert_this_phone">请在这部手机上批准</string>
+    <string name="alert_approval">需要批准</string>
+    <plurals name="alert_replied">
+        <item quantity="other">回复了你在 %2$s 上的 %1$s 条批注</item>
+    </plurals>
+    <plurals name="alert_from_none">
+        <item quantity="other">%1$s 条提示。</item>
+    </plurals>
+    <plurals name="alert_from_one">
+        <item quantity="other">来自 %2$s 的 %1$s 条提示。</item>
+    </plurals>
+    <plurals name="alert_from_two">
+        <item quantity="other">来自 %2$s 和 %3$s 的 %1$s 条提示。</item>
+    </plurals>
+    <plurals name="alert_from_more">
+        <item quantity="other">来自 %2$s、%3$s 和其他发送者的 %1$s 条提示。</item>
+    </plurals>
+    <string name="alert_unsent_to">你发给 %1$s 的消息未能发送</string>
     <string name="quoted">“%1$s”</string>
     <string name="list_two">%1$s 和 %2$s</string>
     <string name="list_three">%1$s、%2$s 和 %3$s</string>
@@ -140,8 +185,11 @@
     <string name="home_empty_do">请在 %1$s 上的 Alfonso 应用中创建第一个 Fonso。它会自动显示在这里。</string>
     <string name="bell_title">需要你处理</string>
     <string name="bell_tab_all">全部 %1$d</string>
+    <string name="bell_tab_all_none">全部</string>
     <string name="bell_tab_approvals">批准 %1$d</string>
+    <string name="bell_tab_approvals_none">批准</string>
     <string name="bell_tab_asks">问题 %1$d</string>
+    <string name="bell_tab_asks_none">问题</string>
     <string name="bell_heading_approvals">批准</string>
     <string name="bell_heading_asks">问题</string>
     <string name="bell_heading_others">其他请求</string>
@@ -585,6 +633,7 @@
     <string name="open_card">打开卡片</string>
     <string name="proof_title">%1$s 无法确认这部手机</string>
     <string name="proof_text">手机已配对，但 %1$s 无法确认这是真正的 Alfonso 应用。因此，你无法在这里使用你的 Fonso。</string>
+    <string name="proof_text_only">手机已配对，但 %1$s 无法确认这是真正的 Alfonso 应用。</string>
     <string name="proof_withdrawn_title">Google 已撤回这部手机的安全密钥</string>
     <string name="proof_why">原因</string>
     <string name="proof_show_why">显示原因</string>
@@ -861,7 +910,18 @@
     <string name="chat_not_running">%1$s 上的聊天服务正在启动，或没有运行。应用会自动重试。</string>
     <string name="chat_unreachable">目前无法连接 %1$s，无法读取这段聊天。应用会自动重试。</string>
     <string name="chat_failed">无法读取 %1$s 上的这段聊天。应用会自动重试。</string>
+    <string name="chat_refuses_phone">%1$s 已不再识别这部手机，因此无法读取这段聊天。请在“电脑”中将两台设备重新配对。</string>
     <string name="chat_cant_read">当前版本的 Alfonso 无法读取 %1$s 上的这段聊天。</string>
+    <string name="news_unreachable">目前无法连接 %1$s。它恢复响应后，新消息就会显示。</string>
+    <string name="news_unreachable_unknown">目前无法连接电脑。电脑恢复响应后，新消息就会显示。</string>
+    <string name="news_refuses_phone">%1$s 已不再识别这部手机，因此不会收到新消息。请在“电脑”中将两台设备重新配对。</string>
+    <string name="news_busy">%1$s 正忙。等电脑空闲后，新消息就会显示。</string>
+    <string name="news_failed">无法读取 %1$s 上这段聊天的新消息。应用会自动重试。</string>
+    <string name="news_too_old">要接收这段聊天的新消息，请更新 %1$s 上的 CortexKit。</string>
+    <string name="news_not_allowed">%1$s 不允许这部手机读取这段聊天的新消息。</string>
+    <string name="news_private">这段聊天的新消息无法在应用中显示。</string>
+    <string name="news_archived">这个 Fonso 已归档，因此这里不会有新消息。</string>
+    <string name="news_cant_read">当前版本的 Alfonso 无法读取 %1$s 上这段聊天的新消息。</string>
     <string name="chat_no_news">%1$s 目前没有发送这段聊天的新内容。</string>
     <string name="chat_taking_in">%1$s 仍在导入这段聊天的历史记录，因此可能缺少最新的消息。</string>
     <string name="chat_host_unknown">这部手机无法判断 %1$s 是否仍在工作。</string>
@@ -896,6 +956,8 @@
     <string name="search_looking">正在搜索…</string>
     <string name="search_nothing">没有结果</string>
     <string name="search_failed">无法搜索这段聊天。</string>
+    <string name="search_unreachable">目前无法连接 %1$s，因此未搜索更早的消息。</string>
+    <string name="search_unreachable_unknown">目前无法连接电脑，因此未搜索更早的消息。</string>
     <string name="search_not_there">无法搜索这个 Fonso 的聊天。</string>
     <string name="search_more">更多结果</string>
     <string name="search_no_time">时间未知</string>
@@ -1093,6 +1155,10 @@
     <string name="notes_send_to">发送给 %1$s</string>
     <string name="notes_sent_to">已发送给 %1$s</string>
     <string name="notes_wait">能连接到 %1$s 后会自动发送。</string>
+    <string name="notes_last_unsure">你上次发送的批注可能已送达。</string>
+    <string name="notes_last_unsure_several">你上次发送的内容可能已送达：%1$s。</string>
+    <string name="notes_delete_last">删除批注</string>
+    <string name="notes_delete_last_several">删除这些内容</string>
     <string name="moves_elsewhere">%1$s 正在迁移到另一台电脑。</string>
     <string name="moves_elsewhere_sender_unknown">这个 Fonso 正在迁移到另一台电脑。</string>
     <string name="notes_not_checked">无法查看这个文件是否已有批注。</string>
@@ -1771,6 +1837,7 @@
     <string name="perm_ask_not_yet">暂时无法解除。当初选择“不允许”的设备时间不正确。</string>
     <string name="perm_ask_no_answer">无法连接 %1$s。没有任何更改。</string>
     <string name="perm_all_computers">在所有电脑上</string>
+    <string name="perm_these_computers">在这些电脑上</string>
     <string name="perm_only_on">仅在 %1$s 上</string>
     <string name="perm_keeps">%1$s 会保留这项权限。</string>
     <string name="perm_keep">%1$s 会保留这项权限。</string>
@@ -1778,8 +1845,10 @@
     <string name="perm_still_allowed">无法连接 %1$s，那里仍然允许。</string>
     <string name="perm_still_refused">无法连接 %1$s，那里仍然不允许。</string>
     <string name="perm_yes_all">在所有电脑上撤销</string>
+    <string name="perm_yes_these">在这些电脑上撤销</string>
     <string name="perm_yes_on">在 %1$s 上撤销</string>
     <string name="perm_yes_again_all">在所有电脑上再次允许</string>
+    <string name="perm_yes_again_these">在这些电脑上再次允许</string>
     <string name="perm_yes_again_on">在 %1$s 上再次允许</string>
     <string name="room_channel">频道</string>
     <string name="room_meeting">会议</string>
@@ -1878,6 +1947,7 @@
     <string name="room_behind">较新的消息正在传来…</string>
     <string name="room_unavailable">刚才无法读取这个聊天室。消息会自动显示出来。</string>
     <string name="room_cant_read">这个版本的 Alfonso 无法读取这个聊天室。</string>
+    <string name="room_cant_read_new">这个版本的 Alfonso 无法读取这个聊天室的新消息。</string>
     <string name="room_not_offered">%1$s 未向这部手机共享其聊天室。</string>
     <string name="new_room">新聊天室</string>
     <string name="new_room_computer">电脑</string>
@@ -1954,6 +2024,7 @@
     <string name="thread_newer_coming">正在读取较新的消息…</string>
     <string name="thread_failed">无法加载对话。</string>
     <string name="thread_refused">电脑不允许打开这段对话。</string>
+    <string name="thread_refused_new">电脑不允许这部手机读取这段对话的新消息。</string>
     <string name="thread_open">打开 %1$s</string>
     <string name="details_work">工作</string>
     <string name="details_asks">问题</string>
@@ -2124,6 +2195,7 @@
     <string name="refusal_unconfirmed">不清楚这部手机现在是否在你的账户中。请先在另一台设备上查看你的设备，然后再重新登录。</string>
     <string name="refusal_other_account">这部手机仍属于另一个账户。请先从那个账户中移除这部手机。</string>
     <string name="refusal_account_full">你的账户无法再添加设备。请移除一台不用的设备，然后重新登录。</string>
+    <string name="waiting_already_in">在你停止等待之前，这部手机已获得批准，但它无法使用你的账户。请退出登录，将这部手机从账户中移除，然后重新登录。</string>
     <string name="after_all_title">这部手机已在你的账户中</string>
     <string name="after_all_text">在你停止等待之前，有人批准了它。如果你不希望这样，请移除这部手机。否则请继续，并添加一台电脑。</string>
     <string name="ended_offline">%1$s 没有连接。它可能已关机、正在休眠或没有联网。请检查后再试一次。</string>
@@ -2570,6 +2642,7 @@
         <item quantity="other">有 %1$d 个步骤没有时间信息，因此未列出。</item>
     </plurals>
     <string name="command_run">运行 %1$s</string>
+    <string name="command_run_short">运行</string>
     <string name="command_running">正在运行…</string>
     <string name="command_remove">移除命令</string>
     <string name="command_was">%1$s（之前为 %2$s）</string>
@@ -2588,6 +2661,8 @@
     <string name="command_cant_not_managed">这段聊天不由“%1$s”管理。</string>
     <string name="command_cant_not_there">“%1$s”还未在这段聊天中运行。</string>
     <string name="command_nothing_running">这个聊天里没有正在运行的内容。</string>
+    <string name="command_program_silent">运行这个聊天的程序没有响应。请稍后再试。</string>
+    <string name="command_program_cant">运行这个聊天的程序还不支持此操作。</string>
     <string name="command_already_on">已经开启。</string>
     <string name="command_already_off">已经关闭。</string>
     <string name="command_cant_other">目前无法运行这个命令。</string>
@@ -2617,6 +2692,7 @@
     <string name="command_started">已开始。</string>
     <string name="command_nothing_changed">没有进行任何更改。</string>
     <string name="command_stop_incomplete">已停止，但可能还有内容在运行。</string>
+    <string name="command_reply_not_ended">回复还没有结束。请再运行一次。</string>
     <string name="command_other_end">命令已结束，但这个应用无法识别返回的结果。</string>
     <string name="command_uncertain">无法确认命令是否已运行。再次运行之前，请先查看 %1$s。</string>
     <string name="command_open_question">打开问题</string>
@@ -3241,7 +3317,20 @@
     <string name="quota_week_together">每周限额合计</string>
     <string name="quota_month_together">每月限额合计</string>
     <string name="quota_unnamed_together">限额合计</string>
+    <plurals name="quota_minutes_left">
+        <item quantity="other">%1$d 分钟限额剩余</item>
+    </plurals>
+    <plurals name="quota_hours_left">
+        <item quantity="other">%1$d 小时限额剩余</item>
+    </plurals>
+    <plurals name="quota_days_left">
+        <item quantity="other">%1$d 天限额剩余</item>
+    </plurals>
+    <string name="quota_day_left">每日限额剩余</string>
+    <string name="quota_week_left">每周限额剩余</string>
+    <string name="quota_month_left">每月限额剩余</string>
     <string name="quota_named_left">“%1$s”剩余</string>
+    <string name="quota_unnamed_left">限额剩余</string>
     <string name="quota_unknown">额度未知</string>
     <string name="quota_pay_as_you_go">按量付费</string>
     <string name="quota_credit">余额</string>
@@ -4750,6 +4839,9 @@
     <string name="pkg_more_digest_silent">可以静默保存摘要。</string>
     <string name="pkg_more_notice_sink">可以向所有者发送提示。</string>
     <string name="pkg_more_notice_louder">可以把提示标为需要留意。</string>
+    <string name="pkg_more_break_named">可以在安静时段唤醒“%1$s”。</string>
+    <string name="pkg_more_break_self">可以在安静时段唤醒运行这项自动化的 Fonso。</string>
+    <string name="pkg_more_break_audience">可以在安静时段唤醒它所面向的 Fonso。</string>
     <string name="pkg_more_mentions">可以在“%1$s”中提及更多 Fonso。</string>
     <string name="pkg_more_facts">可以读取有关 Fonso 的信息记录。</string>
     <string name="pkg_more_facts_target_named">可以读取有关“%1$s”的信息记录。</string>
@@ -5120,6 +5212,8 @@
     <string name="voice_generic">无法将录音转换为文字。</string>
     <string name="voice_routing_not_ready">你的电脑尚未就绪。请稍后再试一次。</string>
     <string name="voice_spending_limit">已达到支出限额。</string>
+    <string name="voice_spend_not_checked">无法检查你的支出限额。</string>
+    <string name="voice_spend_unsettled">之前的支出未能及时汇总。</string>
     <string name="voice_model_list_withdrawn">CortexKit 不再信任当前的 AI 模型列表。</string>
     <string name="voice_model_list_unchecked">无法检查 AI 模型列表。</string>
     <string name="voice_stays_on_devices">你的语音只保留在你的设备上。</string>
@@ -5178,6 +5272,10 @@
     <string name="call_end_spend">通话已结束：一项支出限额已用完。</string>
     <string name="call_start_spend_card">无法开始通话：已达到支出限额。请先在批准卡片上批准请求，再发起通话。</string>
     <string name="call_start_spend">无法开始通话：已达到支出限额。</string>
+    <string name="call_end_spend_not_checked">通话已结束：无法检查你的支出限额。</string>
+    <string name="call_start_spend_not_checked">无法开始通话：无法检查你的支出限额。请稍后再试。</string>
+    <string name="call_end_spend_unsettled">通话已结束：之前的支出未能及时汇总。</string>
+    <string name="call_start_spend_unsettled">无法开始通话：之前的支出未能及时汇总。请稍后再试。</string>
     <string name="call_end_stays_home">通话已结束：按你的设置，语音不会传到你的设备以外。</string>
     <string name="call_start_stays_home">这里无法通话：按你的设置，语音不会传到你的设备以外。</string>
     <string name="call_mic_denied">Alfonso 需要使用麦克风才能通话。请在“设置”中允许访问麦克风。</string>
@@ -5401,6 +5499,7 @@
     <string name="notif_asks">问题</string>
     <string name="notif_approvals">批准</string>
     <string name="notif_notices">提示</string>
+    <string name="notif_calls">通话</string>
     <string name="notif_not_available">这部手机没有 Google 服务，因此无法收到通知。</string>
     <string name="store_kept">保存在这部手机上</string>
     <string name="store_counting">正在计算…</string>
@@ -5435,6 +5534,7 @@
     <string name="diag_share">共享连接日志</string>
     <string name="diag_empty">最近 30 分钟没有连接记录</string>
     <string name="diag_failed">无法生成连接日志</string>
+    <string name="diag_missing">这里缺少几行连接日志。</string>
     <string name="diag_share_failed">无法准备要共享的文件。</string>
     <string name="lic_text">Alfonso 包含来自以下项目的开源软件。</string>
     <string name="lic_failed">无法加载许可证。</string>
@@ -5535,6 +5635,7 @@
     <string name="filter_clear_all">全部清除</string>
     <string name="filter_is_on">开启</string>
     <string name="bell_tab_notices">提示 %1$d</string>
+    <string name="bell_tab_notices_none">提示</string>
     <string name="notices_title">提示</string>
     <string name="notices_none">没有提示。</string>
     <string name="notices_heading_unread">未读提示</string>
@@ -5592,9 +5693,9 @@
     <string name="panel_refused">电脑没有更换模型。</string>
     <string name="panel_not_sent">手机无法连接 %1$s，因此模型没有更换。</string>
     <string name="panel_not_known">还无法确认模型是否已更换。请重新打开面板查看。</string>
-    <string name="writing_urgent_now">会立即唤醒聊天室中的 Fonso，免打扰时段也不例外。</string>
+    <string name="writing_urgent_now">会立即唤醒聊天室中的 Fonso，安静时段也不例外。</string>
     <string name="writing_urgent_everybody">各个 Fonso 下次开始工作时，就会收到这条消息。</string>
-    <string name="writing_urgent_members">会唤醒聊天室中的 Fonso，但免打扰时段除外。</string>
+    <string name="writing_urgent_members">会唤醒聊天室中的 Fonso，但安静时段除外。</string>
     <string name="writing_everybody">这个聊天室中的所有成员</string>
     <string name="writing_mention_everybody">提及这个聊天室中的所有成员</string>
     <string name="writing_quote">引用：“%1$s”</string>
