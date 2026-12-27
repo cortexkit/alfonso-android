@@ -171,7 +171,9 @@ pub use plan::{ApplyPlan, When};
 pub use questions::{
     AnswerQuestion, Answers, Choice, Clarify, Dismiss, FormAnswer, Keep, KeepForLater, Notes, Photo,
 };
-pub use resets::{MayUse, OpenReset, OpenResets, ResetState, UseSavedReset, reading_lasting};
+pub use resets::{
+    MayUse, OpenReset, OpenResets, ResetState, UseSavedReset, reading_after_question,
+};
 pub use revoke::Revoke;
 pub use rooms::{AgreeToPost, CreateRoom, EndRoom, Invite, Leave, Member, Remove};
 pub use signed_answers::{

@@ -2097,7 +2097,7 @@ fn new_numbers_give_a_saved_reset_back_without_an_approval() {
     use phone_all::{OnQuotas, OpenQuotas, Page, Quotas};
     use phone_wire::services::INSULA;
 
-    for has_card in [false, true] {
+    for (has_card, ahead) in [(false, 0), (true, 0), (true, -2 * crate::support::MINUTE)] {
         let mut scene = Scene::new();
         let page = scene.open(0);
         let reset = SavedReset {
@@ -2133,6 +2133,7 @@ fn new_numbers_give_a_saved_reset_back_without_an_approval() {
         scene.command(Kind::Unpair(OnLeaving::Yes), Some(0));
         scene.says(Report::Membership(member_of([1])));
 
+        scene.clock.advance(SECOND);
         scene.registered = || {
             phone_all::all()
                 .into_iter()
@@ -2142,6 +2143,7 @@ fn new_numbers_give_a_saved_reset_back_without_an_approval() {
         let mut truth = Truth::default();
         truth.guards.real = scene.clock.time().real;
         if has_card {
+            truth.guards.at(1).ahead = ahead;
             let fonso = truth.hire(1);
             truth.file_a_lasting_one(1, &fonso, true);
         }
@@ -2192,7 +2194,7 @@ fn new_numbers_give_a_saved_reset_back_without_an_approval() {
             panic!("the quotas page");
         };
         let account = quotas.list.cards[0].accounts[0].key.clone();
-        let input = phone_all::Input::Quotas(OnQuotas::Open(account)).parcel();
+        let input = phone_all::Input::Quotas(OnQuotas::Open(account.clone())).parcel();
         scene.command(Kind::Feature(OnFeature::Input(page, input)), None);
         let button = |scene: &Scene| {
             let Page::Quotas(quotas) = &scene.registered_pages[Quotas::NAME] else {
@@ -2207,9 +2209,43 @@ fn new_numbers_give_a_saved_reset_back_without_an_approval() {
         let refresh = phone_all::Input::Quotas(OnQuotas::Refresh).parcel();
         scene.command(Kind::Feature(OnFeature::Input(page, refresh)), None);
         let order = read(&mut scene);
-        body["result"][0]["fetchedAt"] = json!("2027-01-15T08:32:00Z");
+        body["result"][0]["fetchedAt"] = json!(if ahead == 0 {
+            "2027-01-15T08:32:00Z"
+        } else {
+            "2027-01-15T08:30:00Z"
+        });
         scene.says(answered(&order, Ok(body.to_string().into_bytes())));
-        assert_eq!(button(&scene), "Some(Hold)", "waiting card: {has_card}");
+        assert_eq!(
+            button(&scene),
+            "Some(Hold)",
+            "waiting card: {has_card}, clock: {ahead}"
+        );
+        let input = phone_all::Input::Quotas(OnQuotas::Held {
+            account,
+            kind: None,
+        })
+        .parcel();
+        scene.command(Kind::Feature(OnFeature::Input(page, input)), None);
+        let orders = std::mem::take(&mut scene.driver().orders);
+        let changes = orders
+            .iter()
+            .filter_map(|order| match order {
+                Order::Change { computer, call, .. }
+                    if call.operation == "usage.use_saved_reset" =>
+                {
+                    Some(computer)
+                }
+                _ => None,
+            })
+            .collect::<Vec<_>>();
+        let [sent_to] = changes.as_slice() else {
+            panic!(
+                "the new hold was sent once (waiting card: {has_card}, clock: {ahead}); button: {}; resets: {:?}; orders: {orders:?}",
+                button(&scene),
+                scene.facts().saved_resets
+            );
+        };
+        assert_eq!(sent_to.as_str(), key_of(1));
     }
 }
 
