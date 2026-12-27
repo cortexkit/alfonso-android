@@ -781,6 +781,20 @@ impl AlertStore {
         })
     }
 
+    /// Whether each of these computers still has a key here. [`forget`](Self::forget) takes the keys of a computer away together with
+    /// everything else that is known about it.
+    pub fn have_keys(&self, computers: &[ComputerKey]) -> Result<bool, Error> {
+        self.read(|connection| {
+            let query = "SELECT EXISTS (SELECT 1 FROM sender_keys WHERE computer = ?1)";
+            for computer in computers {
+                if !connection.query_row(query, [computer.as_str()], |row| row.get(0))? {
+                    return Ok(false);
+                }
+            }
+            Ok(true)
+        })
+    }
+
     /// The time of the newest event of an item that is known for any of these computers.
     pub fn newest(&self, computers: &[ComputerKey], item: &str) -> Result<Option<Millis>, Error> {
         self.read(|connection| {

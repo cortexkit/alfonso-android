@@ -1,6 +1,6 @@
 //! What the core of the app puts in and takes out.
 
-use phone_alerts::{Alerts, KeysRefused, NotOpened, SenderKey, SenderKeys, Why};
+use phone_alerts::{Action, Alerts, KeysRefused, NotOpened, SenderKey, SenderKeys, Why};
 
 use crate::support::*;
 
@@ -326,4 +326,47 @@ fn the_alerts_of_the_account_are_named_when_they_came_before_it_was_asked() {
     assert_eq!(tags(asked - 1), [""; 0], "it can have come just then");
     assert_eq!(tags(asked), ["first"]);
     assert_eq!(tags(asked + 5), ["first", "second"]);
+}
+
+/// The core forgets a computer while the same alert of it arrives once more. Whoever has read the computer's key a moment before must not
+/// take the alert for a new one, because the time of the first showing has gone together with the key.
+#[test]
+fn an_alert_that_comes_again_while_its_computer_is_forgotten_stays_as_it_is() {
+    let phone = Phone::unpaired();
+    let alerts = &phone.alerts;
+    let sent = message("delivery", "a", &question("a", 5, "Which?"));
+    let id = FIRST.id();
+    let keys = [SenderKey {
+        id: &id,
+        public_key: FIRST.public,
+    }];
+    let mut looks = 0;
+    for pairing in PAIRING..PAIRING + 150 {
+        let answer = SenderKeys {
+            computer: &computer(STUDIO),
+            pairing,
+            machine: Some(MACHINE),
+            keys: &keys,
+            takes_seal_key: false,
+            steady: THEN.steady,
+        };
+        alerts.put_sender_keys(&answer).unwrap();
+        let first = alerts.alert(&sent, Some(&known_key()), &[] as &[&str], THEN);
+        assert_eq!(shown(first.action).text, "Which?");
+        alerts.done(first.receipt).unwrap();
+        std::thread::scope(|scope| {
+            let forgets = scope.spawn(|| alerts.forget_computer(&computer(STUDIO), pairing));
+            loop {
+                let is_over = forgets.is_finished();
+                let again = alerts.alert(&sent, Some(&known_key()), &["a"], THEN);
+                assert!(matches!(again.action, Action::Nothing(_)), "{again:?}");
+                looks += 1;
+                if is_over {
+                    break;
+                }
+            }
+            assert_eq!(forgets.join().unwrap().unwrap().len(), 1);
+        });
+    }
+    assert!(looks > 150, "{looks}");
 }

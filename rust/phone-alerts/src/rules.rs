@@ -168,6 +168,13 @@ fn look(case: &Case<'_>, tells: &mut Option<Tells>) -> Answer {
             Err(error) => return refuse(NotOpened::File(error)),
         }
     }
+    // The pairing can end, or the person can sign out, after the key was read above. What was known about the alerts of that computer has gone
+    // with its keys then, so this one would look new: it would show once more, or show the words of a computer that the phone has just let go.
+    match store.have_keys(&computers) {
+        Ok(true) => {}
+        Ok(false) => return look(case, tells),
+        Err(error) => return refuse(NotOpened::File(error)),
+    }
     let mut handled = Handled {
         computers: computers.clone(),
         item: id.clone(),
@@ -350,6 +357,12 @@ impl Case<'_> {
                 return nothing(Why::NotNewer);
             }
             Ok(_) => {}
+            Err(error) => return self.refuse(Some(kind), NotOpened::File(error)),
+        }
+        // As for the kinds that are known: the pairing can have ended since the key was read.
+        match self.store.have_keys(computers) {
+            Ok(true) => {}
+            Ok(false) => return self.refuse(Some(kind), NotOpened::UnknownSender),
             Err(error) => return self.refuse(Some(kind), NotOpened::File(error)),
         }
         // For the same reason it never takes the place of something that is there.
