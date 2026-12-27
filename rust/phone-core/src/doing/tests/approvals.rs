@@ -294,7 +294,7 @@ fn project_titles(bench: &mut Bench) -> Vec<String> {
     words
         .spends_for
         .iter()
-        .map(|one| approval_words::text(&one.title))
+        .map(|one| sentences::text(&one.title))
         .collect()
 }
 

@@ -194,7 +194,10 @@ enum class NotBack {
 
 /** What a paused reply waits for. */
 sealed interface PausedBy {
-    /** The person has to sign in to the model's provider. */
+    /**
+     * The person has to sign in to the model's provider, or to replace a key that it has refused. The computer gives
+     * the same cause for both, so words for it have to be true for both.
+     */
     data object SignIn : PausedBy
 
     /** The account that it runs on is at its limit. */

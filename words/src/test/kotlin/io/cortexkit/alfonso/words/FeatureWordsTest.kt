@@ -167,7 +167,7 @@ class FeatureWordsTest {
         assertEquals("Remind Juniper at 18:00", called("2026-12-24T18:00:00Z"))
         assertEquals("Remind Juniper at 07:30 tomorrow", called("2026-12-25T07:30:00Z"))
         assertEquals("Remind Juniper at 09:00 on 27 Dec", called("2026-12-27T09:00:00Z"))
-        assertEquals("A flow", Finished.text(flows.name(Name(listOf(NamePart.Text(TheirWords(" \n")))), now)))
+        assertEquals("An automation", Finished.text(flows.name(Name(listOf(NamePart.Text(TheirWords(" \n")))), now)))
         val question = examples.flowQuestion!!.copy(name = name("Remind Juniper at ", "2026-12-24T18:00:00Z"), computer = home, forEveryFonso = false)
         assertEquals("Uninstall “Remind Juniper at 18:00”? | It stops running on home-pc. Its history stays.", Finished.text(flows.question(question, now)))
     }

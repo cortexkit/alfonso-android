@@ -549,7 +549,7 @@ class HomeTest : ScreenTest() {
             onNodeWithContentDescription("Menu").performTouchInput { longClick() }
             assertEquals(1, held)
             onNodeWithContentDescription("Menu").performTouchInput { click() }
-            onAllNodesWithText("Flows").assertCountEquals(0)
+            onAllNodesWithText("Automations").assertCountEquals(0)
             onNodeWithText("Rooms").performTouchInput { click() }
             assertEquals(listOf<Any>(ToHome.Filter, ToHome.Menu(Way.Rooms)), heard)
         }

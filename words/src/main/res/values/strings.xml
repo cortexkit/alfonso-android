@@ -811,7 +811,7 @@
     <string name="approval_always_allowed">Always allowed</string>
     <!-- What became of a request: whoever asked took it back. -->
     <string name="approval_withdrawn">Withdrawn before you answered</string>
-    <!-- Heading above what a trial of a flow has done. A flow is work that runs by itself. -->
+    <!-- Heading above what a trial of an automation has done. An automation is work that runs by itself. -->
     <string name="approval_trial">What a trial has shown</string>
     <!-- Button that leads to the page “Permissions”. “Open” is a command. -->
     <string name="approval_open_permissions">Open Permissions</string>
@@ -2223,10 +2223,10 @@
         <item quantity="one"><xliff:g id="count" example="1">%1$d</xliff:g> capability</item>
         <item quantity="other"><xliff:g id="count" example="3">%1$d</xliff:g> capabilities</item>
     </plurals>
-    <!-- One of a list of counts. A flow is work that runs by itself. -->
+    <!-- One of a list of counts. An automation is work that runs by itself. -->
     <plurals name="part_flows">
-        <item quantity="one"><xliff:g id="count" example="1">%1$d</xliff:g> flow</item>
-        <item quantity="other"><xliff:g id="count" example="3">%1$d</xliff:g> flows</item>
+        <item quantity="one"><xliff:g id="count" example="1">%1$d</xliff:g> automation</item>
+        <item quantity="other"><xliff:g id="count" example="3">%1$d</xliff:g> automations</item>
     </plurals>
     <!-- One of a list of counts. A skill is a set of instructions for one sort of work. -->
     <plurals name="part_skills">
@@ -2513,7 +2513,7 @@
     <string name="no_more_than_shown">There’s more in this request than this version of Alfonso can show, so it can’t be allowed here.</string>
     <string name="no_needs_more">This request needs something besides your approval, and this version of Alfonso can’t ask for it.</string>
     <string name="no_too_many">This needs <xliff:g id="count" example="3">%1$d</xliff:g> signatures. Answer it on a computer.</string>
-    <string name="no_other_computer">This flow runs on another computer, so it can’t be allowed here.</string>
+    <string name="no_other_computer">This automation runs on another computer, so it can’t be allowed here.</string>
     <string name="no_other_vault">This request names the vault of another computer, so you can only decline it.</string>
     <string name="no_fonso">This request doesn’t say which Fonso asks, so it can’t be allowed.</string>
     <string name="no_too_old">Update CortexKit on <xliff:g id="computer" example="Studio">%1$s</xliff:g> to approve this here.</string>
@@ -2545,7 +2545,7 @@
     <string name="signed_delivery_over">The delivery deadline has passed.</string>
     <string name="signed_not_verified">The approval couldn’t be verified. Nothing was changed.</string>
     <string name="signed_vault_refused">The vault didn’t allow this. Nothing changed.</string>
-    <string name="signed_vault_not_all">The vault didn’t allow everything that this flow needs, so it wasn’t installed.</string>
+    <string name="signed_vault_not_all">The vault didn’t allow everything that this automation needs, so it wasn’t installed.</string>
     <string name="signed_vault_away">The vault couldn’t be reached in time. Nothing was allowed.</string>
     <!-- “This”: that a tap on this phone is enough from now on. -->
     <string name="signed_tap_not_set_up">Couldn’t set this up on <xliff:g id="computer" example="Studio">%1$s</xliff:g>. Try again.</string>
@@ -2798,8 +2798,8 @@
     <string name="perm_services">Services of CortexKit</string>
     <!-- Heading above permissions of other programs on the computer. -->
     <string name="perm_programs">Programs</string>
-    <!-- Heading above permissions of flows. A flow is work that runs by itself. -->
-    <string name="perm_flows">Flows</string>
+    <!-- Heading above permissions of automations. An automation is work that runs by itself. -->
+    <string name="perm_flows">Automations</string>
     <!-- Heading above what the person has allowed themselves. -->
     <string name="perm_yours">Yours</string>
     <!-- Heading above all other permissions. -->
@@ -3756,23 +3756,23 @@
     <string name="makeup_outside">Not in the persona</string>
     <!-- Heading above all other tools. -->
     <string name="makeup_other_tools">Other tools</string>
-    <!-- Heading above flows that work for the Fonso. A flow is work that runs by itself. -->
+    <!-- Heading above automations that work for the Fonso. An automation is work that runs by itself. -->
     <string name="makeup_active_for">Active for <xliff:g id="fonso" example="Mila">%1$s</xliff:g></string>
-    <!-- Heading above flows that are turned off. -->
+    <!-- Heading above automations that are turned off. -->
     <string name="makeup_not_active">Not active</string>
-    <!-- Heading above flows that the persona suggests. -->
+    <!-- Heading above automations that the persona suggests. -->
     <string name="makeup_ready">Ready to add</string>
-    <!-- Heading above flows that the Fonso may use. -->
+    <!-- Heading above automations that the Fonso may use. -->
     <string name="makeup_available_to">Available to <xliff:g id="fonso" example="Mila">%1$s</xliff:g></string>
-    <!-- Name of a group of flows: they begin by themselves. -->
+    <!-- Name of a group of automations: they begin by themselves. -->
     <string name="makeup_automatic">Automatic</string>
-    <!-- Name of a group of flows: they begin when the Fonso wants it. -->
+    <!-- Name of a group of automations: they begin when the Fonso wants it. -->
     <string name="makeup_on_demand">On demand</string>
-    <!-- Name of the last group of flows. -->
-    <string name="makeup_other_flows">Other flows</string>
-    <!-- “These” are flows. -->
+    <!-- Name of the last group of automations. -->
+    <string name="makeup_other_flows">Other automations</string>
+    <!-- “These” are automations. -->
     <string name="makeup_automatic_hint">CortexKit sets these up for <xliff:g id="fonso" example="Mila">%1$s</xliff:g>.</string>
-    <string name="makeup_on_demand_hint"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> can use the same flow more than once.</string>
+    <string name="makeup_on_demand_hint"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> can use the same automation more than once.</string>
     <!-- Heading. “It” is the Fonso. -->
     <string name="makeup_workers">Workers it starts</string>
     <string name="makeup_plugins_hint">Choose which services <xliff:g id="fonso" example="Mila">%1$s</xliff:g> can use.</string>
@@ -3784,8 +3784,8 @@
     <!-- In place of a list. -->
     <string name="makeup_reading">Reading…</string>
     <!-- In place of a list. -->
-    <string name="makeup_reading_flows">Reading flows…</string>
-    <string name="makeup_flows_not_read">The flows could not be read yet.</string>
+    <string name="makeup_reading_flows">Reading automations…</string>
+    <string name="makeup_flows_not_read">The automations could not be read yet.</string>
     <string name="makeup_memory_not_read">The memory pack can’t be read right now.</string>
     <string name="makeup_silent_part"><xliff:g id="service" example="Credential Vault">%1$s</xliff:g> on <xliff:g id="computer" example="Studio">%2$s</xliff:g> isn’t answering right now.</string>
     <string name="makeup_refused_part"><xliff:g id="service" example="Credential Vault">%1$s</xliff:g> on <xliff:g id="computer" example="Studio">%2$s</xliff:g> refused to show this.</string>
@@ -3795,14 +3795,14 @@
     <!-- In place of a list. -->
     <string name="makeup_no_tools">No tools.</string>
     <!-- “Reach”: work for. -->
-    <string name="makeup_no_flows">No flows reach this Fonso.</string>
+    <string name="makeup_no_flows">No automations reach this Fonso.</string>
     <string name="makeup_no_skills">No skills are available.</string>
     <string name="makeup_no_plugins">No plugin is installed on <xliff:g id="computer" example="Studio">%1$s</xliff:g> yet. Plugins come from the Catalog.</string>
     <string name="makeup_no_abilities">No ability is installed yet.</string>
     <string name="makeup_no_skills_now">Skills aren’t available right now.</string>
-    <string name="makeup_flows_not_shared"><xliff:g id="computer" example="Studio">%1$s</xliff:g> doesn’t share its flows with this phone.</string>
-    <string name="makeup_flows_old">Showing the last flows read. The latest refresh failed.</string>
-    <string name="makeup_flows_incomplete"><xliff:g id="computer" example="Studio">%1$s</xliff:g> couldn’t tell which workspace this Fonso is in, so flows that reach it only through a workspace are missing.</string>
+    <string name="makeup_flows_not_shared"><xliff:g id="computer" example="Studio">%1$s</xliff:g> doesn’t share its automations with this phone.</string>
+    <string name="makeup_flows_old">Showing the last automations read. The latest refresh failed.</string>
+    <string name="makeup_flows_incomplete"><xliff:g id="computer" example="Studio">%1$s</xliff:g> couldn’t tell which workspace this Fonso is in, so automations that reach it only through a workspace are missing.</string>
     <!-- Where a skill comes from: a folder for all Fonsos. -->
     <string name="makeup_source_shared">Shared folder</string>
     <!-- Where a skill comes from: the folder of the project. -->
@@ -3856,15 +3856,15 @@
     <string name="makeup_state_refused"><xliff:g id="computer" example="Studio">%1$s</xliff:g> refused it.</string>
     <!-- State of a plugin. -->
     <string name="makeup_state_unknown">Status unknown</string>
-    <!-- State of a flow: the person has to set something first. -->
+    <!-- State of an automation: the person has to set something first. -->
     <string name="makeup_needs_setup">Needs setup</string>
     <string name="makeup_needs_part">Needs <xliff:g id="service" example="Credential Vault">%1$s</xliff:g>, which <xliff:g id="computer" example="Studio">%2$s</xliff:g> doesn’t run.</string>
     <!-- Below a tool: an ability has brought it. -->
     <string name="makeup_comes_with">Comes with “<xliff:g id="title" example="Calendar">%1$s</xliff:g>”</string>
     <string name="makeup_comes_with_one">Comes with an ability</string>
-    <!-- Beside a heading: how many of the flows are turned on. -->
+    <!-- Beside a heading: how many of the automations are turned on. -->
     <string name="makeup_active"><xliff:g id="count" example="3">%1$d</xliff:g> active</string>
-    <!-- State of a flow. -->
+    <!-- State of an automation. -->
     <string name="makeup_being_set_up">Waiting for setup</string>
     <!-- Choice for a skill: the Fonso doesn’t get it. Three stand beside each other: at most 12 letters. -->
     <string name="makeup_skill_off">Off</string>
@@ -4035,7 +4035,7 @@
     <string name="makeup_not_saved">Not saved. Your changes are still here.</string>
     <string name="makeup_not_verified">Not saved. Your changes are still here. Verifying it’s you didn’t complete.</string>
     <!-- “Save” is the name of a button. -->
-    <string name="makeup_set_up_later">Turning this flow on is still waiting for setup. Press Save again to check.</string>
+    <string name="makeup_set_up_later">Turning this automation on is still waiting for setup. Press Save again to check.</string>
     <string name="makeup_maybe_saved">It isn’t known whether everything was saved. What wasn’t stays marked.</string>
     <string name="makeup_no_source">The skill source is unavailable. Nothing was saved.</string>
     <!-- “Ways”: “Direct”, “Pinned” and “Search”. -->
@@ -4045,11 +4045,11 @@
     <!-- “Clash”: two tools with one name. -->
     <string name="makeup_no_clash">Two tools would have the same name. Nothing was saved.</string>
     <string name="makeup_no_right">Only you can change this, in Alfonso on a computer or on a paired phone. Nothing was saved.</string>
-    <string name="makeup_no_pending">This flow is already waiting for setup.</string>
-    <string name="makeup_no_alone">Save this flow separately from other changes.</string>
-    <string name="makeup_no_flow_there">Install this flow in the Catalog first.</string>
-    <string name="makeup_no_flow_now">This flow isn’t available right now.</string>
-    <string name="makeup_no_flow_refused">Automations refused to turn on this flow.</string>
+    <string name="makeup_no_pending">This automation is already waiting for setup.</string>
+    <string name="makeup_no_alone">Save this automation separately from other changes.</string>
+    <string name="makeup_no_flow_there">Install this automation in the Catalog first.</string>
+    <string name="makeup_no_flow_now">This automation isn’t available right now.</string>
+    <string name="makeup_no_flow_refused">The Automations service refused to turn this on.</string>
     <string name="makeup_no_change"><xliff:g id="computer" example="Studio">%1$s</xliff:g> refused the change. Nothing was saved.</string>
     <!-- “It” is the change. -->
     <string name="makeup_no_change_here"><xliff:g id="computer" example="Studio">%1$s</xliff:g> refused this change. It wasn’t saved.</string>
@@ -5052,61 +5052,61 @@
     <!-- Units that a service sells in place of money. -->
     <string name="amount_credits"><xliff:g id="count" example="120">%1$s</xliff:g> credits</string>
 
-    <!-- [flows] Flows: work that runs by itself on a computer, at a time or when something happens. A template is a pattern from which Fonsos make flows. A run is one time that a flow does its work. -->
+    <!-- [flows] Automations: work that runs by itself on a computer, at a time or when something happens. A template is a pattern from which Fonsos make automations. A run is one time that an automation does its work. -->
     <!-- Title of the page. -->
-    <string name="flows_title">Flows</string>
-    <!-- Tab and title: patterns for flows. -->
+    <string name="flows_title">Automations</string>
+    <!-- Tab and title: patterns for automations. -->
     <string name="flows_templates">Templates</string>
     <!-- Placeholder in the field that searches. A command. -->
-    <string name="flows_search">Search flows</string>
+    <string name="flows_search">Search automations</string>
     <!-- Placeholder in the field that searches. A command. -->
     <string name="flows_search_templates">Search templates</string>
     <string name="flow_at_today" translatable="false"><xliff:g id="time" example="14:05">%1$s</xliff:g></string>
-    <!-- A piece of the name of a flow, such as “Remind Mila at 09:00 tomorrow”. What stands before it is always English. -->
+    <!-- A piece of the name of an automation, such as “Remind Mila at 09:00 tomorrow”. What stands before it is always English. -->
     <string name="flow_at_tomorrow"><xliff:g id="time" example="09:00">%1$s</xliff:g> tomorrow</string>
-    <!-- A piece of the name of a flow. What stands before it is always English. -->
+    <!-- A piece of the name of an automation. What stands before it is always English. -->
     <string name="flow_at_yesterday"><xliff:g id="time" example="09:00">%1$s</xliff:g> yesterday</string>
-    <!-- A piece of the name of a flow. What stands before it is always English. {time} is only the time, {date} a day without a word before it. -->
+    <!-- A piece of the name of an automation. What stands before it is always English. {time} is only the time, {date} a day without a word before it. -->
     <string name="flow_at_day"><xliff:g id="time" example="09:00">%1$s</xliff:g> on <xliff:g id="date" example="24 Dec">%2$s</xliff:g></string>
-    <!-- State of a flow. -->
+    <!-- State of an automation. -->
     <string name="flow_removed">Removed</string>
-    <!-- State of a flow. -->
+    <!-- State of an automation. -->
     <string name="flow_turned_off_for">Turned off for <xliff:g id="fonso" example="Mila">%1$s</xliff:g></string>
-    <!-- State of a flow. -->
+    <!-- State of an automation. -->
     <string name="flow_turned_off">Turned off</string>
-    <!-- State of a flow. -->
+    <!-- State of an automation. -->
     <string name="flow_paused_by">Paused by <xliff:g id="fonso" example="Mila">%1$s</xliff:g></string>
-    <!-- State of a flow. -->
+    <!-- State of an automation. -->
     <string name="flow_paused">Paused</string>
-    <!-- State of a flow: the person has to allow it. -->
+    <!-- State of an automation: the person has to allow it. -->
     <string name="flow_waits_approval">Waiting for approval</string>
-    <!-- State of a flow that came with its Fonso to another computer. -->
+    <!-- State of an automation that came with its Fonso to another computer. -->
     <string name="flow_waits_after_move">Waits for your approval</string>
-    <!-- State of a flow: it needs a key for a service. -->
+    <!-- State of an automation: it needs a key for a service. -->
     <string name="flow_waits_key">Waiting for key access</string>
-    <!-- State of a flow. -->
+    <!-- State of an automation. -->
     <string name="flow_not_installed">Not installed</string>
     <string name="flow_not_installed_key">Not installed. Access to a required key ended or was refused.</string>
     <string name="flow_not_installed_late">Not installed. The time to get key access ran out.</string>
-    <!-- State of a flow: nobody knows how a run ended, and the person has to look and say what happened. -->
+    <!-- State of an automation: nobody knows how a run ended, and the person has to look and say what happened. -->
     <string name="flow_reconcile">Needs reconciling</string>
-    <!-- State of a flow. -->
+    <!-- State of an automation. -->
     <string name="flow_last_failed">Last run failed</string>
-    <!-- State of a flow: its time hasn’t come. -->
+    <!-- State of an automation: its time hasn’t come. -->
     <string name="flow_waiting">Waiting</string>
-    <!-- State of a flow: it’s switched on. It doesn’t say that something runs at this moment. -->
+    <!-- State of an automation: it’s switched on. It doesn’t say that something runs at this moment. -->
     <string name="flow_running">Running</string>
-    <!-- “It” is the flow. -->
+    <!-- “It” is the automation. -->
     <string name="flow_moved_here">It moved here with <xliff:g id="fonso" example="Mila">%1$s</xliff:g>. Approve it on <xliff:g id="computer" example="Studio">%2$s</xliff:g> to let it run again.</string>
-    <!-- “It” is the flow. -->
+    <!-- “It” is the automation. -->
     <string name="flow_moved_here_unknown">It moved here with its Fonso. Approve it on <xliff:g id="computer" example="Studio">%1$s</xliff:g> to let it run again.</string>
-    <!-- State of a flow. -->
+    <!-- State of an automation. -->
     <string name="flow_doesnt_run_here">Doesn’t run here</string>
-    <!-- For whom a flow works. Also a choice in the filter. -->
+    <!-- For whom an automation works. Also a choice in the filter. -->
     <string name="flow_every_fonso">Every Fonso</string>
-    <!-- For whom a flow works. Its name isn’t known. -->
+    <!-- For whom an automation works. Its name isn’t known. -->
     <string name="flow_a_workspace">A workspace</string>
-    <!-- For whom a flow works: nobody is named. -->
+    <!-- For whom an automation works: nobody is named. -->
     <string name="flow_nobody">No set audience</string>
     <!-- “Reaches”: works for. -->
     <string name="flow_reaches_name">Reaches <xliff:g id="fonso" example="Mila">%1$s</xliff:g></string>
@@ -5116,30 +5116,30 @@
     <string name="flow_reaches_workspace">Reaches “<xliff:g id="workspace" example="Home">%1$s</xliff:g>”</string>
     <!-- “Reaches”: works for all Fonsos of a workspace. -->
     <string name="flow_reaches_a_workspace">Reaches a workspace</string>
-    <!-- “It” is the flow. “Reaches”: to whom it writes. -->
+    <!-- “It” is the automation. “Reaches”: to whom it writes. -->
     <string name="flow_reaches_unknown">It isn’t known whom it reaches</string>
-    <!-- The number of a flow’s version. -->
+    <!-- The number of an automation’s version. -->
     <string name="flow_version">Version <xliff:g id="version" example="3">%1$d</xliff:g></string>
-    <!-- Part of a line below a flow. Small at the beginning, because it stands behind other words. -->
+    <!-- Part of a line below an automation. Small at the beginning, because it stands behind other words. -->
     <string name="flow_last_run_succeeded">last run succeeded <xliff:g id="age" example="2 h ago">%1$s</xliff:g></string>
-    <!-- Part of a line below a flow. Small at the beginning, because it stands behind other words. -->
+    <!-- Part of a line below an automation. Small at the beginning, because it stands behind other words. -->
     <string name="flow_last_run_failed">last run failed <xliff:g id="age" example="2 h ago">%1$s</xliff:g></string>
-    <!-- Part of a line below a flow: somebody has stopped the run. -->
+    <!-- Part of a line below an automation: somebody has stopped the run. -->
     <string name="flow_last_run_cancelled">last run cancelled <xliff:g id="age" example="2 h ago">%1$s</xliff:g></string>
-    <!-- Part of a line below a flow: nobody knows how the run ended, and somebody has to look. -->
+    <!-- Part of a line below an automation: nobody knows how the run ended, and somebody has to look. -->
     <string name="flow_last_run_reconcile">last run needs reconciling <xliff:g id="age" example="2 h ago">%1$s</xliff:g></string>
-    <!-- Part of a line below a flow. Small at the beginning, because it stands behind other words. -->
+    <!-- Part of a line below an automation. Small at the beginning, because it stands behind other words. -->
     <string name="flow_ran_somehow">last run <xliff:g id="age" example="2 h ago">%1$s</xliff:g></string>
     <string name="flow_update_waits_key">Version <xliff:g id="version" example="3">%1$d</xliff:g> is waiting for key access.</string>
     <string name="flow_update_waits_approval">Version <xliff:g id="version" example="3">%1$d</xliff:g> is waiting for approval.</string>
     <string name="flow_update_needs_key">Version <xliff:g id="version" example="3">%1$d</xliff:g> needs a key from the vault.</string>
     <string name="flow_update_not_asked">Version <xliff:g id="version" example="3">%1$d</xliff:g> couldn’t request approval.</string>
-    <!-- Below a flow: it stays as it was. -->
+    <!-- Below an automation: it stays as it was. -->
     <string name="flow_update_not_installed">Update not installed.</string>
     <string name="flow_update_not_installed_key">Update not installed. Access to a required key ended or was refused.</string>
     <string name="flow_update_not_installed_late">Update not installed. The time to get key access ran out.</string>
     <string name="flow_hold">Waiting for <xliff:g id="computer" example="Studio">%1$s</xliff:g> to confirm this version</string>
-    <!-- State of a flow that is held back. -->
+    <!-- State of an automation that is held back. -->
     <string name="flow_hold_other">Not running for now</string>
     <string name="flow_hold_until">Nothing runs until then.</string>
     <!-- “Held”: kept from running. -->
@@ -5148,9 +5148,9 @@
     <string name="flow_hold_since">Held since <xliff:g id="time" example="24 Dec, 14:05">%1$s</xliff:g>.</string>
     <!-- Button. A command. -->
     <string name="flow_pause">Pause</string>
-    <!-- Button: the flow runs again. A command. -->
+    <!-- Button: the automation runs again. A command. -->
     <string name="flow_resume">Resume</string>
-    <!-- Button: removes the flow. A command. -->
+    <!-- Button: removes the automation. A command. -->
     <string name="flow_uninstall">Uninstall</string>
     <string name="flow_pause_note">Pausing also stops a run that’s under way.</string>
     <!-- “Resume” is the name of a button. -->
@@ -5170,57 +5170,57 @@
     <string name="flow_not_reached">Couldn’t reach <xliff:g id="computer" example="Studio">%1$s</xliff:g>. Nothing was changed.</string>
     <string name="flow_refused_managed">Comes with a Fonso’s persona or a package, so it can’t be uninstalled here. Change the persona or the package on <xliff:g id="computer" example="Studio">%1$s</xliff:g> instead.</string>
     <string name="flow_refused_managed_other">Comes with a Fonso’s persona or a package, so it can’t be changed here. Change the persona or the package on <xliff:g id="computer" example="Studio">%1$s</xliff:g> instead.</string>
-    <!-- “It” is the flow. -->
+    <!-- “It” is the automation. -->
     <string name="flow_refused_persona_off">It’s switched off for all Fonsos with this persona. Switch it on there first.</string>
-    <!-- “Its Fonso”: the Fonso to which the flow belongs. “Retired”: put away for good. -->
+    <!-- “Its Fonso”: the Fonso to which the automation belongs. “Retired”: put away for good. -->
     <string name="flow_refused_retired">Its Fonso has retired, so it can’t run again.</string>
-    <!-- “It” is the flow. -->
+    <!-- “It” is the automation. -->
     <string name="flow_refused_removed">It was uninstalled, so it can’t be turned back on.</string>
-    <!-- “It” is the flow. -->
+    <!-- “It” is the automation. -->
     <string name="flow_refused_already_removed">It was already uninstalled.</string>
-    <!-- “It” is the flow. -->
+    <!-- “It” is the automation. -->
     <string name="flow_refused_gone"><xliff:g id="computer" example="Studio">%1$s</xliff:g> no longer has it.</string>
-    <string name="flow_refused_owner"><xliff:g id="computer" example="Studio">%1$s</xliff:g> lets only its owner manage flows, and didn’t accept this request as theirs.</string>
+    <string name="flow_refused_owner"><xliff:g id="computer" example="Studio">%1$s</xliff:g> lets only its owner manage automations, and didn’t accept this request as theirs.</string>
     <string name="flow_refused_unconfirmed"><xliff:g id="computer" example="Studio">%1$s</xliff:g> couldn’t confirm this request came from your paired phone, so it refused it.</string>
     <!-- Below the buttons. -->
     <string name="flow_refused_other"><xliff:g id="computer" example="Studio">%1$s</xliff:g> refused the request.</string>
-    <!-- Mark of a group: flows that come from one template. -->
+    <!-- Mark of a group: automations that come from one template. -->
     <string name="flow_template">Template</string>
-    <!-- Mark of a flow: a persona has brought it. -->
+    <!-- Mark of an automation: a persona has brought it. -->
     <string name="flow_persona"><xliff:g id="persona" example="Gardener">%1$s</xliff:g> persona</string>
-    <!-- In place of the name of a flow. -->
-    <string name="flow_name_unknown">A flow</string>
+    <!-- In place of the name of an automation. -->
+    <string name="flow_name_unknown">An automation</string>
     <!-- “Refresh”: when the Fonso gets its instructions anew. -->
     <string name="makeup_next_persona"><xliff:g id="persona" example="Gardener">%1$s</xliff:g> now, <xliff:g id="other_persona" example="Harbour master">%2$s</xliff:g> from the next refresh on.</string>
     <!-- “Refresh”: when the Fonso gets its instructions anew. -->
     <string name="makeup_next_persona_unnamed"><xliff:g id="persona" example="Gardener">%1$s</xliff:g> now, another one from the next refresh on.</string>
     <!-- “Refresh”: when the Fonso gets its instructions anew. -->
     <string name="makeup_next_persona_version">Another version of <xliff:g id="persona" example="Gardener">%1$s</xliff:g> from the next refresh on.</string>
-    <!-- Mark of a flow: a persona has brought it. -->
+    <!-- Mark of an automation: a persona has brought it. -->
     <string name="flow_a_persona">Persona</string>
-    <!-- Beside a group: how many of its flows have failed. -->
+    <!-- Beside a group: how many of its automations have failed. -->
     <string name="flows_failed"><xliff:g id="count" example="3">%1$d</xliff:g> failed</string>
-    <!-- Beside a group: how many of its flows have failed. -->
+    <!-- Beside a group: how many of its automations have failed. -->
     <string name="flows_failed_of"><xliff:g id="count" example="3">%1$d</xliff:g> of <xliff:g id="total" example="12">%2$d</xliff:g> failed</string>
-    <!-- Beside a template: how many flows were made from it. -->
+    <!-- Beside a template: how many automations were made from it. -->
     <string name="template_made"><xliff:g id="count" example="3">%1$d</xliff:g> made</string>
-    <!-- Beside a template: no flow was made from it. -->
+    <!-- Beside a template: no automation was made from it. -->
     <string name="template_none_made">None made</string>
-    <!-- “One”: a flow from this template. -->
+    <!-- “One”: an automation from this template. -->
     <string name="template_every_fonso">Every Fonso may make one</string>
-    <!-- “One”: a flow from this template. -->
+    <!-- “One”: an automation from this template. -->
     <string name="template_no_fonso">No Fonso may make one</string>
-    <!-- “One”: a flow from this template. {persona} can also be several names, such as “Gardener or Cook”. -->
+    <!-- “One”: an automation from this template. {persona} can also be several names, such as “Gardener or Cook”. -->
     <string name="template_persona">Every Fonso with the <xliff:g id="persona" example="Gardener">%1$s</xliff:g> persona may make one</string>
-    <!-- “One”: a flow from this template. {persona} can be several names with commas. -->
+    <!-- “One”: an automation from this template. {persona} can be several names with commas. -->
     <string name="template_persona_or_other">Every Fonso with the <xliff:g id="persona" example="Gardener, Cook">%1$s</xliff:g> persona may make one, and so may those with a persona that this phone doesn’t know</string>
-    <!-- “One”: a flow from this template. -->
+    <!-- “One”: an automation from this template. -->
     <string name="template_some_persona">Only a Fonso with a certain persona may make one</string>
     <!-- Two things of which one is meant. {first} can be a list with commas. -->
     <string name="flow_or"><xliff:g id="first" example="Google">%1$s</xliff:g> or <xliff:g id="second" example="a passkey">%2$s</xliff:g></string>
-    <!-- Heading above what one has to fill in when a flow is made from the template. -->
+    <!-- Heading above what one has to fill in when an automation is made from the template. -->
     <string name="template_asks_for">What a copy asks for</string>
-    <!-- Heading above flows that were made from the template. -->
+    <!-- Heading above automations that were made from the template. -->
     <string name="template_newest">Newest copies</string>
     <!-- What one has to fill in: one of the words below. -->
     <string name="template_one_of">One of these:</string>
@@ -5237,7 +5237,7 @@
     <string name="template_something">Something this app can’t describe</string>
     <!-- Mark of something that one needn’t fill in. -->
     <string name="template_optional">Optional</string>
-    <!-- Entry that leads to the flows that were removed. -->
+    <!-- Entry that leads to the automations that were removed. -->
     <string name="flows_removed">Removed · <xliff:g id="count" example="3">%1$d</xliff:g></string>
     <string name="flows_removed_shown">Showing the newest <xliff:g id="count" example="3">%1$d</xliff:g> of <xliff:g id="total" example="12">%2$d</xliff:g>.</string>
     <!-- Button at the end of the list. -->
@@ -5246,77 +5246,77 @@
     <string name="flows_removed_reading">Reading more…</string>
     <!-- At the end of the list. -->
     <string name="flows_removed_unread">Couldn’t read more.</string>
-    <string name="flow_note_silent"><xliff:g id="computer" example="Studio">%1$s</xliff:g> isn’t answering, so its flows aren’t listed here.</string>
+    <string name="flow_note_silent"><xliff:g id="computer" example="Studio">%1$s</xliff:g> isn’t answering, so its automations aren’t listed here.</string>
     <!-- “Its” is the computer’s. The list is an old one. -->
-    <string name="flow_note_from">Its flows are from <xliff:g id="time" example="Fri 14:05">%1$s</xliff:g>.</string>
-    <string name="flow_note_closed"><xliff:g id="computer" example="Studio">%1$s</xliff:g> doesn’t share its flows with this phone.</string>
-    <!-- {count} is a number of flows. -->
+    <string name="flow_note_from">Its automations are from <xliff:g id="time" example="Fri 14:05">%1$s</xliff:g>.</string>
+    <string name="flow_note_closed"><xliff:g id="computer" example="Studio">%1$s</xliff:g> doesn’t share its automations with this phone.</string>
+    <!-- {count} is a number of automations. -->
     <string name="flow_note_unreadable"><xliff:g id="count" example="3">%1$d</xliff:g> on <xliff:g id="computer" example="Studio">%2$s</xliff:g> can’t be read.</string>
     <string name="flow_note_no_templates">Templates aren’t available on <xliff:g id="computer" example="Studio">%1$s</xliff:g>.</string>
     <plurals name="flow_note_templates">
         <item quantity="one"><xliff:g id="count" example="1">%1$d</xliff:g> template on <xliff:g id="computer" example="Studio">%2$s</xliff:g> can’t be read.</item>
         <item quantity="other"><xliff:g id="count" example="3">%1$d</xliff:g> templates on <xliff:g id="computer" example="Studio">%2$s</xliff:g> can’t be read.</item>
     </plurals>
-    <!-- Flows whose text can’t be read. -->
+    <!-- Automations whose text can’t be read. -->
     <plurals name="flow_note_may_reach">
         <item quantity="one"><xliff:g id="count" example="1">%1$d</xliff:g> more may be for <xliff:g id="fonso" example="Mila">%2$s</xliff:g>. Who it’s for can’t be read.</item>
         <item quantity="other"><xliff:g id="count" example="3">%1$d</xliff:g> more may be for <xliff:g id="fonso" example="Mila">%2$s</xliff:g>. Who they’re for can’t be read.</item>
     </plurals>
-    <!-- Flows whose text can’t be read. -->
+    <!-- Automations whose text can’t be read. -->
     <plurals name="flow_note_may_reach_this">
         <item quantity="one"><xliff:g id="count" example="1">%1$d</xliff:g> more may be for this Fonso. Who it’s for can’t be read.</item>
         <item quantity="other"><xliff:g id="count" example="3">%1$d</xliff:g> more may be for this Fonso. Who they’re for can’t be read.</item>
     </plurals>
     <!-- In place of the list. -->
-    <string name="flows_reading">Reading flows…</string>
-    <string name="flows_none">No flows are installed.</string>
+    <string name="flows_reading">Reading automations…</string>
+    <string name="flows_none">No automations are installed.</string>
     <!-- In place of the list. -->
-    <string name="flows_none_here">No flows.</string>
+    <string name="flows_none_here">No automations.</string>
     <!-- In place of the list. -->
     <string name="flows_no_templates">No templates.</string>
     <!-- In place of the list. -->
-    <string name="flows_no_match">No flows match “<xliff:g id="query" example="morning">%1$s</xliff:g>”</string>
+    <string name="flows_no_match">No automations match “<xliff:g id="query" example="morning">%1$s</xliff:g>”</string>
     <!-- In place of the list. -->
     <string name="flows_no_template_match">No templates match “<xliff:g id="query" example="morning">%1$s</xliff:g>”</string>
     <!-- “Reach”: work for. -->
-    <string name="flows_none_reach">No flows reach this Fonso.</string>
-    <string name="flows_none_fit">No flows here fit this filter.</string>
-    <string name="flows_unread">The flows could not be read.</string>
+    <string name="flows_none_reach">No automations reach this Fonso.</string>
+    <string name="flows_none_fit">No automations here fit this filter.</string>
+    <string name="flows_unread">The automations could not be read.</string>
     <!-- On the button of the filter: nothing is filtered. -->
-    <string name="flows_all">All flows</string>
-    <!-- Choice in the filter: every flow. -->
+    <string name="flows_all">All automations</string>
+    <!-- Choice in the filter: every automation. -->
     <string name="flows_filter_all">All</string>
-    <!-- Choice in the filter: flows that are switched on. Not those that run at this moment. -->
+    <!-- Choice in the filter: automations that are switched on. Not those that run at this moment. -->
     <string name="flows_filter_running">Running</string>
     <!-- Choice in the filter. -->
     <string name="flows_filter_paused">Paused</string>
-    <!-- Choice in the filter: flows whose last run failed. -->
+    <!-- Choice in the filter: automations whose last run failed. -->
     <string name="flows_filter_failed">Failed</string>
-    <!-- Label before where a flow is from, such as “Made from Reminders by you”. -->
+    <!-- Label before where an automation is from, such as “Made from Reminders by you”. -->
     <string name="flow_came_from">Came from</string>
     <string name="flow_from_persona">Comes with the <xliff:g id="persona" example="Gardener">%1$s</xliff:g> persona</string>
     <string name="flow_from_a_persona">Comes with a persona</string>
-    <!-- Where a flow is from. -->
+    <!-- Where an automation is from. -->
     <string name="flow_from_template">Made from <xliff:g id="template" example="Morning report">%1$s</xliff:g></string>
     <string name="flow_from_a_template">Made from a template</string>
-    <!-- Where a flow is from. -->
+    <!-- Where an automation is from. -->
     <string name="flow_from_template_you">Made from <xliff:g id="template" example="Morning report">%1$s</xliff:g> by you</string>
     <string name="flow_from_a_template_you">Made from a template by you</string>
-    <!-- Where a flow is from. -->
+    <!-- Where an automation is from. -->
     <string name="flow_from_template_by">Made from <xliff:g id="template" example="Morning report">%1$s</xliff:g> by <xliff:g id="fonso" example="Mila">%2$s</xliff:g></string>
-    <!-- Where a flow is from. -->
+    <!-- Where an automation is from. -->
     <string name="flow_from_a_template_by">Made from a template by <xliff:g id="fonso" example="Mila">%1$s</xliff:g></string>
-    <!-- Where a flow is from. -->
+    <!-- Where an automation is from. -->
     <string name="flow_installed_by">Installed by <xliff:g id="fonso" example="Mila">%1$s</xliff:g></string>
-    <!-- Where a flow is from. -->
+    <!-- Where an automation is from. -->
     <string name="flow_installed_approved">Installed by <xliff:g id="fonso" example="Mila">%1$s</xliff:g>, approved by you on <xliff:g id="date" example="24 Dec">%2$s</xliff:g></string>
-    <!-- Label before for whom a flow works. A verb: it reaches them. -->
+    <!-- Label before for whom an automation works. A verb: it reaches them. -->
     <string name="flow_reaches">Reaches</string>
-    <!-- Label before what makes a flow run, such as “Every 6 hours”. -->
+    <!-- Label before what makes an automation run, such as “Every 6 hours”. -->
     <string name="flow_runs_on">Runs on</string>
-    <!-- Label before the one time at which a flow runs. A verb: it goes off like an alarm clock. -->
+    <!-- Label before the one time at which an automation runs. A verb: it goes off like an alarm clock. -->
     <string name="flow_fires">Fires</string>
-    <!-- Label before what ends a flow, such as “After the first match”. A verb: it stops. -->
+    <!-- Label before what ends an automation, such as “After the first match”. A verb: it stops. -->
     <string name="flow_stops">Stops</string>
     <!-- Label before the name of the computer. -->
     <string name="flow_computer">Computer</string>
@@ -5324,54 +5324,54 @@
     <string name="flow_current_version">Current version</string>
     <!-- Label before a number. -->
     <string name="flow_version_label">Version</string>
-    <!-- When a flow runs. -->
+    <!-- When an automation runs. -->
     <string name="flow_daily">Daily at <xliff:g id="time" example="14:05">%1$s</xliff:g></string>
-    <!-- When a flow runs. {day} is only the name of the day, {time} only the time. -->
+    <!-- When an automation runs. {day} is only the name of the day, {time} only the time. -->
     <string name="flow_weekly">Every <xliff:g id="day" example="Monday">%1$s</xliff:g> at <xliff:g id="time" example="09:00">%2$s</xliff:g></string>
-    <!-- When a flow runs: from Monday to Friday. -->
+    <!-- When an automation runs: from Monday to Friday. -->
     <string name="flow_weekdays">Weekdays at <xliff:g id="time" example="14:05">%1$s</xliff:g></string>
     <!-- A time and its time zone. Chinese has brackets of its own. -->
     <string name="flow_in_zone"><xliff:g id="when" example="Daily at 09:00">%1$s</xliff:g> (<xliff:g id="zone" example="New York">%2$s</xliff:g>)</string>
-    <!-- When a flow runs. -->
+    <!-- When an automation runs. -->
     <plurals name="flow_every_seconds">
         <item quantity="one">Every second</item>
         <item quantity="other">Every <xliff:g id="count" example="3">%1$d</xliff:g> seconds</item>
     </plurals>
-    <!-- When a flow runs. -->
+    <!-- When an automation runs. -->
     <plurals name="flow_every_minutes">
         <item quantity="one">Every minute</item>
         <item quantity="other">Every <xliff:g id="count" example="3">%1$d</xliff:g> minutes</item>
     </plurals>
-    <!-- When a flow runs. -->
+    <!-- When an automation runs. -->
     <plurals name="flow_every_hours">
         <item quantity="one">Every hour</item>
         <item quantity="other">Every <xliff:g id="count" example="3">%1$d</xliff:g> hours</item>
     </plurals>
-    <!-- When a flow runs. -->
+    <!-- When an automation runs. -->
     <plurals name="flow_every_days">
         <item quantity="one">Every day</item>
         <item quantity="other">Every <xliff:g id="count" example="3">%1$d</xliff:g> days</item>
     </plurals>
-    <!-- When a flow runs. A pull request is a change to a program that others are to look at. -->
+    <!-- When an automation runs. A pull request is a change to a program that others are to look at. -->
     <string name="flow_on_feedback">A pull request gets feedback</string>
-    <!-- When a flow runs. Context and Memory Manager is a part of CortexKit. -->
+    <!-- When an automation runs. Context and Memory Manager is a part of CortexKit. -->
     <string name="flow_on_proposal">New proposal from Context and Memory Manager</string>
-    <!-- When a flow runs. “Has items”: there is something to look at. -->
+    <!-- When an automation runs. “Has items”: there is something to look at. -->
     <string name="flow_on_review">When Context and Memory Manager’s memory review has items</string>
-    <!-- When a flow runs. -->
+    <!-- When an automation runs. -->
     <string name="flow_on_event">On an event of <xliff:g id="service" example="Credential Vault">%1$s</xliff:g></string>
-    <!-- “It” is the flow. -->
+    <!-- “It” is the automation. -->
     <string name="flow_when_unknown">It isn’t known when it runs</string>
-    <!-- What ends a flow: it has found once what it looks for. -->
+    <!-- What ends an automation: it has found once what it looks for. -->
     <string name="flow_stops_match">After the first match</string>
-    <string name="flow_kept_by"><xliff:g id="service" example="Credential Vault">%1$s</xliff:g> puts this flow back if it’s removed.</string>
-    <string name="flow_kept_by_persona">The <xliff:g id="persona" example="Gardener">%1$s</xliff:g> persona puts this flow back if it’s removed.</string>
-    <!-- “Its persona”: the persona that has brought the flow along. “It’s” is the flow. -->
-    <string name="flow_kept_by_a_persona">Its persona puts this flow back if it’s removed.</string>
-    <string name="flow_kept_by_other">Something on <xliff:g id="computer" example="Studio">%1$s</xliff:g> puts this flow back if it’s removed.</string>
-    <!-- Heading above the keys that a flow needs. A key lets it use a service. -->
+    <string name="flow_kept_by"><xliff:g id="service" example="Credential Vault">%1$s</xliff:g> puts this automation back if it’s removed.</string>
+    <string name="flow_kept_by_persona">The <xliff:g id="persona" example="Gardener">%1$s</xliff:g> persona puts this automation back if it’s removed.</string>
+    <!-- “Its persona”: the persona that has brought the automation along. “It’s” is the automation. -->
+    <string name="flow_kept_by_a_persona">Its persona puts this automation back if it’s removed.</string>
+    <string name="flow_kept_by_other">Something on <xliff:g id="computer" example="Studio">%1$s</xliff:g> puts this automation back if it’s removed.</string>
+    <!-- Heading above the keys that an automation needs. A key lets it use a service. -->
     <string name="flow_key_needed">Key needed</string>
-    <!-- A key lets the flow use a service. -->
+    <!-- A key lets the automation use a service. -->
     <string name="flow_key_of">Key for “<xliff:g id="provider" example="Weather service">%1$s</xliff:g>”</string>
     <!-- Button. The dots say that a page follows. -->
     <string name="flow_key_add">Add key…</string>
@@ -5380,9 +5380,9 @@
     <!-- “It” is the key. -->
     <string name="flow_key_over">The time to add it is over.</string>
     <!-- In place of the page. -->
-    <string name="flow_details_reading">Reading the flow…</string>
-    <string name="flow_details_unread">The flow’s details could not be read.</string>
-    <!-- “It’s” is the flow. -->
+    <string name="flow_details_reading">Reading the automation…</string>
+    <string name="flow_details_unread">The automation’s details could not be read.</string>
+    <!-- “It’s” is the automation. -->
     <string name="flow_details_later">Its runs show here once it’s installed.</string>
     <!-- Heading above what is different in the new version. -->
     <string name="flow_what_changed">What changed</string>
@@ -5392,7 +5392,7 @@
     <string name="flow_recent_runs">Recent runs</string>
     <!-- Heading above the versions that were installed. A noun. -->
     <string name="flow_installs">Installs</string>
-    <!-- Heading above the technical description of the flow. The usual word for it. -->
+    <!-- Heading above the technical description of the automation. The usual word for it. -->
     <string name="flow_manifest">Manifest</string>
     <!-- In place of the list. -->
     <string name="flow_no_runs">No runs yet.</string>
@@ -5412,7 +5412,7 @@
     <string name="flow_run_ended">Ended</string>
     <!-- “It” is the run. -->
     <string name="flow_run_unknown">It isn’t known how it went</string>
-    <!-- What made a run begin: its time had come. “Its” is the flow’s. -->
+    <!-- What made a run begin: its time had come. “Its” is the automation’s. -->
     <string name="flow_began_schedule">On its schedule</string>
     <!-- What made a run begin: a person. -->
     <string name="flow_began_by_hand">Started by hand</string>
@@ -5432,7 +5432,7 @@
     <!-- State of a version. -->
     <string name="flow_install_rejected">Not accepted by <xliff:g id="computer" example="Studio">%1$s</xliff:g></string>
     <string name="flow_install_stale">Replaced by a newer version</string>
-    <!-- “This” is a version of the flow. -->
+    <!-- “This” is a version of the automation. -->
     <string name="flow_install_unknown">It isn’t known how this stands</string>
     <!-- Who wanted this version. -->
     <string name="flow_asked_by">Asked by <xliff:g id="fonso" example="Mila">%1$s</xliff:g></string>
@@ -5450,11 +5450,11 @@
     <string name="flow_by_a_rule">by a rule</string>
     <!-- Title of the question before it’s done. -->
     <string name="flow_uninstall_ask">Uninstall “<xliff:g id="flow" example="Morning report">%1$s</xliff:g>”?</string>
-    <!-- Title of the question before it’s done. The flow has no name that can be shown. -->
-    <string name="flow_uninstall_ask_unknown">Uninstall this flow?</string>
-    <!-- “It” is the flow. -->
+    <!-- Title of the question before it’s done. The automation has no name that can be shown. -->
+    <string name="flow_uninstall_ask_unknown">Uninstall this automation?</string>
+    <!-- “It” is the automation. -->
     <string name="flow_uninstall_stops">It stops running on <xliff:g id="computer" example="Studio">%1$s</xliff:g>. Its history stays.</string>
-    <!-- “It” is the flow. -->
+    <!-- “It” is the automation. -->
     <string name="flow_uninstall_stops_every">It stops for every Fonso on <xliff:g id="computer" example="Studio">%1$s</xliff:g>. Its history stays.</string>
 
     <!-- [quotas] How much of a subscription with an AI company is left. A subscription has limits for some hours, a day or a week, and each limit fills up and then begins anew. -->
@@ -6306,9 +6306,9 @@
     <!-- Who may use it: a helper that a Fonso has started. -->
     <string name="secret_a_worker">A worker</string>
     <string name="secret_something">Something on the computer</string>
-    <string name="secret_flow_may">The flow <xliff:g id="flow" example="morning-report">%1$s</xliff:g> may use it</string>
-    <!-- Button that leads to the flow. A noun: work that runs by itself. -->
-    <string name="secret_flow">Flow</string>
+    <string name="secret_flow_may">The automation <xliff:g id="flow" example="morning-report">%1$s</xliff:g> may use it</string>
+    <!-- Button that leads to the automation. A noun: work that runs by itself. -->
+    <string name="secret_flow">Automation</string>
     <!-- For how long a permission counts. -->
     <string name="secret_once">Once</string>
     <!-- For how long a permission counts. -->
@@ -6601,7 +6601,7 @@
     <string name="secret_why_storage_again_no_key">This phone’s storage couldn’t write it down, so nothing was sent. Enter it again.</string>
     <!-- “It” is the secret. -->
     <string name="secret_why_versions">Your computers hold different versions of it. Choose the one to keep on a computer first.</string>
-    <string name="secret_why_connected">This flow already uses this service with a different name, key or connection.</string>
+    <string name="secret_why_connected">This automation already uses this service with a different name, key or connection.</string>
     <string name="secret_why_key_exists"><xliff:g id="computer" example="Studio">%1$s</xliff:g> already has a key for this service.</string>
     <string name="secret_why_no_service"><xliff:g id="computer" example="Studio">%1$s</xliff:g> doesn’t know this service, or signs in to it another way.</string>
 
@@ -7494,7 +7494,7 @@
     <string name="journey_service_not_prepared"><xliff:g id="service" example="Credential Vault">%1$s</xliff:g> couldn’t prepare <xliff:g id="fonso" example="Mila">%2$s</xliff:g>’s data for the move.</string>
     <string name="journey_service_refused"><xliff:g id="service" example="Credential Vault">%1$s</xliff:g> refused the move to <xliff:g id="computer" example="Studio">%2$s</xliff:g>.</string>
     <string name="journey_service_refused_unknown"><xliff:g id="service" example="Credential Vault">%1$s</xliff:g> refused the move to the other computer.</string>
-    <!-- [catalog] The catalog: packages that can be installed for the Fonsos, and the page of one of them. A plugin connects a service, a skill is a set of instructions, a flow is work that runs by itself, a persona is a ready set of behavior, a memory pack says what a project remembers, an ability lets a Fonso use something on the computer. -->
+    <!-- [catalog] The catalog: packages that can be installed for the Fonsos, and the page of one of them. A plugin connects a service, a skill is a set of instructions, an automation is work that runs by itself, a persona is a ready set of behavior, a memory pack says what a project remembers, an ability lets a Fonso use something on the computer. -->
     <!-- Filter above the list: every kind. -->
     <string name="cat_filter_all">All</string>
     <!-- Filter above the list: only this kind. -->
@@ -7502,7 +7502,7 @@
     <!-- Filter above the list: only this kind. -->
     <string name="cat_filter_skills">Skills</string>
     <!-- Filter above the list: only this kind. -->
-    <string name="cat_filter_flows">Flows</string>
+    <string name="cat_filter_flows">Automations</string>
     <!-- Filter above the list: only this kind. -->
     <string name="cat_filter_personas">Personas</string>
     <!-- Filter above the list: only this kind. -->
@@ -7514,7 +7514,7 @@
     <!-- What kind of package it is. -->
     <string name="cat_kind_skill">Skill</string>
     <!-- What kind of package it is. -->
-    <string name="cat_kind_flow">Flow</string>
+    <string name="cat_kind_flow">Automation</string>
     <!-- What kind of package it is. -->
     <string name="cat_kind_persona">Persona</string>
     <!-- What kind of package it is. -->
@@ -7765,7 +7765,7 @@
     <!-- Title of the page. -->
     <string name="pkg_title_add_skill">Install this skill?</string>
     <!-- Title of the page. -->
-    <string name="pkg_title_add_flow">Install this flow?</string>
+    <string name="pkg_title_add_flow">Install this automation?</string>
     <!-- Title of the page. -->
     <string name="pkg_title_add_persona">Install this persona?</string>
     <!-- Title of the page. -->
@@ -7779,7 +7779,7 @@
     <!-- Title of the page. -->
     <string name="pkg_title_update_skill">Update this skill?</string>
     <!-- Title of the page. -->
-    <string name="pkg_title_update_flow">Update this flow?</string>
+    <string name="pkg_title_update_flow">Update this automation?</string>
     <!-- Title of the page. -->
     <string name="pkg_title_update_persona">Update this persona?</string>
     <!-- Title of the page. -->
@@ -7793,7 +7793,7 @@
     <!-- Title of the page. -->
     <string name="pkg_title_allow_skill">Allow this skill on <xliff:g id="computer" example="Studio">%1$s</xliff:g>?</string>
     <!-- Title of the page. -->
-    <string name="pkg_title_allow_flow">Allow this flow on <xliff:g id="computer" example="Studio">%1$s</xliff:g>?</string>
+    <string name="pkg_title_allow_flow">Allow this automation on <xliff:g id="computer" example="Studio">%1$s</xliff:g>?</string>
     <!-- Title of the page. -->
     <string name="pkg_title_allow_persona">Allow this persona on <xliff:g id="computer" example="Studio">%1$s</xliff:g>?</string>
     <!-- Title of the page. -->
@@ -7844,7 +7844,7 @@
         <item quantity="one"><xliff:g id="computer" example="Studio">%2$s</xliff:g> couldn’t check everything: <xliff:g id="count" example="1">%1$d</xliff:g> package is missing.</item>
         <item quantity="other"><xliff:g id="computer" example="Studio">%2$s</xliff:g> couldn’t check everything: <xliff:g id="count" example="3">%1$d</xliff:g> packages are missing.</item>
     </plurals>
-    <string name="pkg_flow_erases">This update deletes what the flow has saved. Approve it in Alfonso on a computer.</string>
+    <string name="pkg_flow_erases">This update deletes what the automation has saved. Approve it in Alfonso on a computer.</string>
     <string name="pkg_flow_not_compared"><xliff:g id="computer" example="Studio">%1$s</xliff:g> couldn’t compare what this update may do. Approve it in Alfonso on a computer.</string>
     <!-- “Holds”: is right. -->
     <string name="pkg_no_yes_over">This review is over. Check again to see what holds now.</string>
@@ -7965,9 +7965,9 @@
     <string name="pkg_requested_by_unknown">Requested by a Fonso</string>
     <!-- Stands behind “Can read”, “Can change”, “Before:” or “Now:”. -->
     <string name="pkg_nothing_value">Nothing</string>
-    <!-- Label before what a flow can read. -->
+    <!-- Label before what an automation can read. -->
     <string name="pkg_can_read">Can read</string>
-    <!-- Label before what a flow can change. -->
+    <!-- Label before what an automation can change. -->
     <string name="pkg_can_change">Can change</string>
     <!-- Label before how it was. -->
     <string name="pkg_before">Before</string>
@@ -7975,7 +7975,7 @@
     <string name="pkg_after">After</string>
     <!-- Button that leads to more, and title of that page. -->
     <string name="pkg_details">Details</string>
-    <!-- Button and title of a page: the text of a flow as a program. -->
+    <!-- Button and title of a page: the text of an automation as a program. -->
     <string name="pkg_source_title">Source code</string>
     <!-- Button and title of a page: what is different in the new version. A command. -->
     <string name="pkg_compare_title">Compare files</string>
@@ -8014,14 +8014,14 @@
     <!-- Mark of a line: this app doesn’t know the change. -->
     <string name="pkg_change_other">Other change</string>
     <string name="pkg_access_unknown">We couldn’t check what access changes in this version.</string>
-    <string name="pkg_access_erases">This flow will erase its saved data the first time it runs after the update.</string>
-    <!-- Heading above what a flow can do after the update. -->
+    <string name="pkg_access_erases">This automation will erase its saved data the first time it runs after the update.</string>
+    <!-- Heading above what an automation can do after the update. -->
     <string name="pkg_access_new">New access</string>
-    <!-- Below a flow: it can’t do more than before. -->
+    <!-- Below an automation: it can’t do more than before. -->
     <string name="pkg_access_no_more">No additional access.</string>
     <!-- “Operation”: one thing that a program does. -->
     <string name="pkg_more_op_added">Can use a new operation: “<xliff:g id="name" example="send_mail">%1$s</xliff:g>”</string>
-    <!-- A new line about what a flow may do. -->
+    <!-- A new line about what an automation may do. -->
     <string name="pkg_more_op_mutate">Can now change data with “<xliff:g id="name" example="send_mail">%1$s</xliff:g>”</string>
     <string name="pkg_more_spend_money">Can spend money on model calls.</string>
     <!-- “Model calls”: questions to an AI model. -->
@@ -8046,22 +8046,22 @@
     <string name="pkg_more_notice_sink">Can send notices to the owner.</string>
     <string name="pkg_more_notice_louder">Can mark notices as needing attention.</string>
     <string name="pkg_more_break_named">Can wake “<xliff:g id="fonso" example="Mila">%1$s</xliff:g>” during Do not disturb.</string>
-    <string name="pkg_more_break_self">Can wake the Fonso running this flow during Do not disturb.</string>
-    <!-- “Its audience”: the Fonsos for whom the flow works. -->
+    <string name="pkg_more_break_self">Can wake the Fonso running this automation during Do not disturb.</string>
+    <!-- “Its audience”: the Fonsos for whom the automation works. -->
     <string name="pkg_more_break_audience">Can wake the Fonsos in its audience during Do not disturb.</string>
     <!-- “Mention”: name in a post. -->
     <string name="pkg_more_mentions">Can mention additional Fonsos in “<xliff:g id="room" example="Planning">%1$s</xliff:g>”.</string>
     <!-- “Facts”: what is written down about a Fonso. -->
     <string name="pkg_more_facts">Can read facts about Fonsos.</string>
     <string name="pkg_more_facts_target_named">Can read facts about “<xliff:g id="fonso" example="Mila">%1$s</xliff:g>”.</string>
-    <string name="pkg_more_facts_target_self">Can read facts about the Fonso running this flow.</string>
-    <!-- “Its audience”: the Fonsos for whom the flow works. -->
+    <string name="pkg_more_facts_target_self">Can read facts about the Fonso running this automation.</string>
+    <!-- “Its audience”: the Fonsos for whom the automation works. -->
     <string name="pkg_more_facts_target_audience">Can read facts about the Fonsos in its audience.</string>
     <string name="pkg_more_facts_text">Can read the private text of facts.</string>
     <!-- “Claim”: saying that a piece of work belongs to somebody. -->
     <string name="pkg_more_claims_named">Requests a claim for “<xliff:g id="kind" example="mail">%1$s</xliff:g>” for “<xliff:g id="fonso" example="Mila">%2$s</xliff:g>”. Agent Coordination does not act on this claim.</string>
     <!-- “Claim”: saying that a piece of work belongs to somebody. -->
-    <string name="pkg_more_claims_self">Requests a claim for “<xliff:g id="kind" example="mail">%1$s</xliff:g>” for the Fonso running this flow. Agent Coordination does not act on this claim.</string>
+    <string name="pkg_more_claims_self">Requests a claim for “<xliff:g id="kind" example="mail">%1$s</xliff:g>” for the Fonso running this automation. Agent Coordination does not act on this claim.</string>
     <!-- “Claim”: saying that a piece of work belongs to somebody. -->
     <string name="pkg_more_claims_audience">Requests a claim for “<xliff:g id="kind" example="mail">%1$s</xliff:g>” for the Fonsos in its audience. Agent Coordination does not act on this claim.</string>
     <string name="pkg_more_root_added">Can access an additional folder: “<xliff:g id="path" example="/Users/mila/garden">%1$s</xliff:g>”</string>
@@ -8081,7 +8081,7 @@
     <!-- “Event”: something that happens. -->
     <string name="pkg_more_event">Can start when “<xliff:g id="name" example="mail">%1$s</xliff:g>” reports an event.</string>
     <string name="pkg_more_template_params">The template settings changed.</string>
-    <string name="pkg_more_template_body">The flow template changed.</string>
+    <string name="pkg_more_template_body">The automation template changed.</string>
     <!-- “Connection”: with a service such as Google. -->
     <string name="pkg_no_connection">Adds no service connection.</string>
     <!-- How many of a plugin’s actions only read. A noun. -->
@@ -8636,9 +8636,9 @@
     <string name="pkg_before_value">Before: <xliff:g id="value" example="4 per day">%1$s</xliff:g></string>
     <!-- How a setting is now. -->
     <string name="pkg_now_value">Now: <xliff:g id="value" example="8 per day">%1$s</xliff:g></string>
-    <!-- Label before when a flow runs, such as “every day at 09:00”. A verb: it runs. -->
+    <!-- Label before when an automation runs, such as “every day at 09:00”. A verb: it runs. -->
     <string name="pkg_runs">Runs</string>
-    <!-- Label before what the maker of a flow says about it. -->
+    <!-- Label before what the maker of an automation says about it. -->
     <string name="pkg_explanation">Explanation</string>
     <!-- Label before a long number that changes with the files. -->
     <string name="pkg_checksum">Checksum</string>
@@ -9523,7 +9523,7 @@
     <string name="writing_urgent_now">Wakes them now, even in quiet hours.</string>
     <!-- What a message does without the switch: each Fonso reads it when it next begins to work, whenever that is. -->
     <string name="writing_urgent_everybody">Reaches everyone at their next wake.</string>
-    <!-- What the switch “Urgent” does. “Them”: the Fonsos in the room. -->
+    <!-- What a message does while the switch “Urgent” is off: it wakes the Fonsos that it names, but not in their quiet hours. -->
     <string name="writing_urgent_members">Wakes them outside quiet hours.</string>
     <string name="writing_everybody">Everyone in this room</string>
     <string name="writing_mention_everybody">Mention everyone in this room</string>
