@@ -446,6 +446,8 @@ opt-level = 3
 opt-level = 3
 [profile.dev.package.cortexkit-avatar-drawn-heads]
 opt-level = 3
+[profile.dev.package.cortexkit-avatar-folded-paper]
+opt-level = 3
 [profile.dev.package.cortexkit-avatar-genome]
 opt-level = 3
 [profile.dev.package.cortexkit-avatar-knitted-toys]
