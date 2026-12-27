@@ -316,6 +316,7 @@ fn every_recorded_proposal_has_its_page() {
     for (record, page) in [
         (&list[0], HIRE.to_owned()),
         (&watched, HIRE.to_owned()),
+        (&app("ask-hire-workspace-head"), "hire proposed-alfonso as SWE head under Tally".to_owned()),
         (&list[1], "retire hiree (true)".to_owned()),
         (&app("ask-answered-hire-started"), format!("{HIRE} => hired agent_00000017")),
         (
@@ -477,6 +478,7 @@ fn nothing_recorded_is_forgotten() {
         "ask-change-first-resolved-paired-desktop",
         "ask-decline-with-reply",
         "ask-decline-without-reply",
+        "ask-hire-workspace-head",
         "ask-list-open-proposals",
         "ask-watch-hire-proposal",
         "catalog-approve-with-picks",
@@ -493,7 +495,7 @@ fn nothing_recorded_is_forgotten() {
         "persona-choices-before-hire",
         "persona-choices-paired-desktop",
     ];
-    assert_eq!(samples(APP).len(), 97);
+    assert_eq!(samples(APP).len(), 98);
     for (name, case) in samples(APP).iter().chain(&samples(PERSONA)) {
         let is_known = case["request"]["method"] == "agent.hire"
             || elsewhere.contains(&name.as_str())
