@@ -3246,6 +3246,23 @@ text “Keeps running after you answer.”
 text “Shell command”
 text “Why, in Lark’s words”
 text “Show the inventory report in the example folder.”
+button “Run once, Verify it’s you to approve”
+button “Don't run”
+
+== phone-approval sandbox-escape-v1 cases 2
+heading “One of Lark’s workers asks, On studio”
+button “Close”
+heading “Run one command outside the sandbox?”
+text “Runs outside the sandbox, with full access to your logins and files.”
+text “Expires in 9 min”
+text “If you don’t answer: “Don't run””
+text “  printf '%s\n' 'Garden inventory' / 	printf '%s\n' 'End of example'  ”
+text “/example/orchard”
+text “/example/bin/sh”
+text “Keeps running after you answer.”
+text “Shell command”
+text “Why, in Lark’s words”
+text “Show the inventory report in the example folder.”
 button “Run once”
 button “Don't run”
 
@@ -3277,7 +3294,7 @@ text “Keeps running after you answer.”
 text “Shell command”
 text “Why, in Lark’s words”
 text “Show the inventory report in the example folder.”
-button “Run once”
+button “Run once, Verify it’s you to approve”
 button “Don't run”
 
 == phone-approval sandbox-escape-v1 development 1
@@ -3295,6 +3312,24 @@ text “Show the inventory report in the example folder.”
 text “Already answered: “Run once”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-approval sandbox-escape-v1 partly-read 0
+heading “Lark asks, On studio”
+button “Close”
+heading “Run one command outside the sandbox?”
+text “Runs outside the sandbox, with full access to your logins and files.”
+text “Expires in 9 min”
+text “If you don’t answer: “Don't run””
+text “  printf '%s\n' 'Garden inventory' / 	printf '%s\n' 'End of example'  ”
+text “AFT couldn't read every part of this command, so it may use files that aren't shown here.”
+text “/example/orchard”
+text “/example/bin/sh”
+text “Keeps running after you answer.”
+text “Shell command”
+text “Why, in Lark’s words”
+text “Show the inventory report in the example folder.”
+button “Run once, Verify it’s you to approve”
+button “Don't run”
+
+== phone-approval sandbox-escape-v1 partly-read 1
 heading “Lark asks, On studio”
 button “Close”
 heading “Run one command outside the sandbox?”
@@ -3861,8 +3896,9 @@ text “Project, C:\Users\zoe\garden”
 text “C:\Program Files\Git\usr\bin\make.exe, Programs”
 box “C:\Users\zoe\garden-spring / \\server\share\garden, Also in this project’s other worktrees”, off
 button “Always allow these programs for this project”
+text “Verify it’s you to approve”
 text “The Fonso can make these programs run any code, through their options or the project’s build files, with your full access.”
-button “Run once”
+button “Run once, Verify it’s you to approve”
 button “Don't run”
 
 == phone-approval windows-paths-v1 sandbox-escape 2
@@ -3881,6 +3917,28 @@ text “Project, C:\Users\zoe\garden”
 text “C:\Program Files\Git\usr\bin\make.exe, Programs”
 text “C:\Users\zoe\garden-spring / \\server\share\garden, Also in this project’s other worktrees”
 text “Already answered: “Always allow these programs for this project”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
+
+== phone-approval windows-paths-v1 sandbox-escape 3
+heading “ALF asks, On studio”
+button “Close”
+heading “Run one command outside the sandbox?”
+text “Runs outside the sandbox, with full access to your logins and files.”
+text “Expires in 9 min”
+text “If you don’t answer: “Don't run””
+text “make report”
+text “C:\Users\zoe\garden”
+text “C:\Program Files\Git\bin\bash.exe”
+text “Shell command”
+text “Why, in ALF’s words”
+text “Build the garden report.”
+heading “From now on, FROM NOW ON”
+text “Project, C:\Users\zoe\garden”
+text “C:\Program Files\Git\usr\bin\make.exe, Programs”
+box “C:\Users\zoe\garden-spring / \\server\share\garden, Also in this project’s other worktrees”, off
+button “Always allow these programs for this project”
+text “The Fonso can make these programs run any code, through their options or the project’s build files, with your full access.”
+button “Run once”
+button “Don't run”
 
 == phone-approval windows-paths-v1 tool-exec 0
 heading “ALF asks, On studio”
