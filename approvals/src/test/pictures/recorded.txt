@@ -1130,6 +1130,86 @@ text “From Browser and Computer Use”
 button “Allow, Verify it’s you to approve”
 button “Don't allow”
 
+== phone-approval config-plan-authors-v1 a-change-without-authors 0
+heading “Approval needed, On studio”
+button “Close”
+heading “3 settings were changed in CortexKit’s files”
+text “They don’t count until you approve them.”
+heading “Another service, ANOTHER SERVICE”
+text “example-tools /show_labels”
+text “off, on”
+text “Default, Your setting”
+text “Applies right away”
+text “example-tools /wait”
+text “1800, 8100”
+text “Default, Project setting”
+text “Applies right away”
+text “garden”
+text “example-tools /show_status”
+text “on, off”
+text “Default, Your setting”
+text “Applies right away”
+heading “Projects, PROJECTS”
+text “garden”
+button “Approve with your fingerprint”
+button “Undo the changes”
+
+== phone-approval config-plan-authors-v1 added-in-place 0
+heading “Approval needed, On studio”
+button “Close”
+heading “2 settings were changed in CortexKit’s files”
+text “They don’t count until you approve them.”
+heading “Another service, ANOTHER SERVICE”
+text “example-tools /show_labels”
+text “off, on”
+text “Default, Your setting”
+text “Applies right away”
+text “example-tools /wait”
+text “1800, 8100”
+text “Default, Project setting”
+text “Applies right away”
+text “garden”
+heading “Projects, PROJECTS”
+text “garden”
+button “Approve with your fingerprint”
+button “Undo the changes”
+
+== phone-approval config-plan-authors-v1 approve 0
+heading “Approval needed, On studio”
+button “Close”
+heading “2 settings were changed in CortexKit’s files”
+heading “Another service, ANOTHER SERVICE”
+text “example-tools /show_labels”
+text “off, on”
+text “Default, Your setting”
+text “Applies right away”
+text “example-tools /wait”
+text “1800, 8100”
+text “Default, Project setting”
+text “Applies right away”
+text “garden”
+heading “Projects, PROJECTS”
+text “garden”
+text “Allowed, The computer checks the approval before it changes anything., Jan 1, 12:00 AM”
+
+== phone-approval config-plan-authors-v1 decline 0
+heading “Approval needed, On studio”
+button “Close”
+heading “2 settings were changed in CortexKit’s files”
+heading “Another service, ANOTHER SERVICE”
+text “example-tools /show_labels”
+text “off, on”
+text “Default, Your setting”
+text “Applies right away”
+text “example-tools /wait”
+text “1800, 8100”
+text “Default, Project setting”
+text “Applies right away”
+text “garden”
+heading “Projects, PROJECTS”
+text “garden”
+text “Declined, Jan 1, 12:00 AM”
+
 == phone-approval config-plan-local-v1.1 local-approve 0
 heading “Approval needed, On studio”
 button “Close”
