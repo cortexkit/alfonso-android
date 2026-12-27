@@ -525,6 +525,13 @@ enum InJoinConfirmAgain : ubyte {
   CheckAgain,
 }
 
+enum InCausesPieceVariant : ubyte {
+  Approval,
+  Duration,
+  Size,
+  Money,
+}
+
 enum InCausesLeadsVariant : ubyte {
   SignIns,
   UnlockVault,
@@ -2942,23 +2949,6 @@ enum InChatWhyVariant : ubyte {
   NotRunning,
   Unreachable,
   Failed,
-}
-
-enum InCausesPieceVariant : ubyte {
-  Approval,
-  Duration,
-  Size,
-  Money,
-}
-
-enum InCausesLeadsVariant : ubyte {
-  SignIns,
-  UnlockVault,
-  Permissions,
-  Automations,
-  Provider,
-  InstallProgram,
-  ChooseModel,
 }
 
 enum InChatEdge : ubyte {
@@ -8731,23 +8721,42 @@ table InJoinConfirmPhase {
 }
 
 table InCausesTrouble {
-  says: InApprovalwordsSentence (required);
-  short_it: InApprovalwordsSentence;
-  help: InApprovalwordsSentence;
-  doubt: InApprovalwordsSentence;
-  reason: InApprovalwordsSentence;
+  says: InCausesSentence (required);
+  short_it: InCausesSentence;
+  help: InCausesSentence;
+  doubt: InCausesSentence;
+  reason: InCausesSentence;
   command: InCausesCommand;
-  link: string;
+  link: InCausesLink;
   quotes: [InCausesQuoted];
   step: InCausesLeads;
   can_try_again: bool;
   code: string;
   details: string;
+  computer: string;
+}
+
+table InCausesSentence {
+  parts: [InCausesPiece];
+}
+
+table InCausesPiece {
+  variant: InCausesPieceVariant;
+  part: InApprovalwordsPart;
+  millis: long;
+  bytes: ulong;
+  nanos: ulong;
+  currency: string;
 }
 
 table InCausesCommand {
-  title: InApprovalwordsSentence (required);
+  title: InCausesSentence (required);
   text: string (required);
+}
+
+table InCausesLink {
+  title: InCausesSentence (required);
+  address: string (required);
 }
 
 table InCausesQuoted {
@@ -8758,6 +8767,7 @@ table InCausesQuoted {
 table InCausesLeads {
   variant: InCausesLeadsVariant;
   provider: string;
+  company: string;
   page: string;
   program: string;
   fonso: string;
@@ -11488,8 +11498,7 @@ table InApprovalwordsEntryWords {
 table InApprovalwordsStartWords {
   title: InApprovalwordsSentence (required);
   note: InApprovalwordsSentence;
-  programs: [PairOfListNamed518InOrderAndListNamed518InOrder];
-  programs: [PairOfListNamed519InOrderAndListNamed519InOrder];
+  programs: [PairOfListNamed525InOrderAndListNamed525InOrder];
 }
 
 table InApprovalwordsRollbackWords {
@@ -12708,59 +12717,6 @@ table InChatWhy {
   variant: InChatWhyVariant;
   text: string;
   name: string;
-}
-
-table InCausesTrouble {
-  says: InCausesSentence (required);
-  short_it: InCausesSentence;
-  help: InCausesSentence;
-  doubt: InCausesSentence;
-  reason: InCausesSentence;
-  command: InCausesCommand;
-  link: InCausesLink;
-  quotes: [InCausesQuoted];
-  step: InCausesLeads;
-  can_try_again: bool;
-  code: string;
-  details: string;
-  computer: string;
-}
-
-table InCausesSentence {
-  parts: [InCausesPiece];
-}
-
-table InCausesPiece {
-  variant: InCausesPieceVariant;
-  part: InApprovalwordsPart;
-  millis: long;
-  bytes: ulong;
-  nanos: ulong;
-  currency: string;
-}
-
-table InCausesCommand {
-  title: InCausesSentence (required);
-  text: string (required);
-}
-
-table InCausesLink {
-  title: InCausesSentence (required);
-  address: string (required);
-}
-
-table InCausesQuoted {
-  text: string (required);
-  from: string;
-}
-
-table InCausesLeads {
-  variant: InCausesLeadsVariant;
-  provider: string;
-  company: string;
-  page: string;
-  program: string;
-  fonso: string;
 }
 
 table InChatStops {
@@ -20882,8 +20838,7 @@ table PairOfInWordsTargetAndInDocumentsOpens {
   second: InDocumentsOpens (required);
 }
 
-table PairOfListNamed518InOrderAndListNamed518InOrder {
-table PairOfListNamed519InOrderAndListNamed519InOrder {
+table PairOfListNamed525InOrderAndListNamed525InOrder {
   first: [InApprovalwordsSettingValue];
   second: [InApprovalwordsSettingValue];
 }

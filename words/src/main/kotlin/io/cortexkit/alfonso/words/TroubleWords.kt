@@ -12,7 +12,7 @@ object TroubleWords {
         say(R.string.name_alone, Filling.Pieces(cause.parts.mapNotNull { piece ->
             when (piece) {
                 is Piece.Approval -> piece.part.filling(moment)
-                is Piece.Duration -> Filling.Words(Ages.length(piece.millis))
+                is Piece.Duration -> Filling.Words(Spans.length(piece.millis))
                 is Piece.Size -> sized(piece.bytes.coerceAtLeast(0))
                 is Piece.Money -> amount(piece.nanos, 9L, piece.currency)?.let(Filling::Words)
             }

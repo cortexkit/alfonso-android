@@ -411,7 +411,7 @@
   "zlib-rs 0.6.10",
   "zmij 1.0.23"
  ],
- "sums of the crates": "1c3e76cec75b953b31622e122f81764db306834306712999d60b71a5f27752c2",
+ "sums of the crates": "366561f9a4319779a5ab965539e97c7586998a2b3b9e4d4af4cd253ec0813050",
  "Android's libraries": [
   "androidx.activity:activity:1.13.1",
   "androidx.activity:activity-compose:1.13.1",
@@ -609,7 +609,7 @@
   "design/licenses/Lucide-ISC.txt": "3c57143f22dac950efebf84002e360bba5458c7b90fe583b0667aaaef1a7256e",
   "design/licenses/models.dev-MIT.txt": "dc2dc41c9fea2fd3c41c21c6f484844cab367800b88ff24781f980ad3a9d160a"
  },
- "page": "d14271dad894b8ab903f417d6f636b04175bad37ca05248797b585c90eb1fe55",
+ "page": "ffa575e4783f171df48b2ae66db02d1ecc26464de612735032f05b001fd1cfec",
  "parts": {
   "io.github.webrtc-sdk:android": "bf8ecc1743437161a291d5dfc44c97dfa8740335c263e358c9031f41fad88603"
  }

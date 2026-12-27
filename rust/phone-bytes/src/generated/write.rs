@@ -2241,23 +2241,24 @@ pub(crate) fn in_causes_trouble<'a>(
         can_try_again: its_can_try_again,
         code: its_code,
         details: its_details,
+        computer: its_computer,
     } = from;
     let args = flat::InCausesTroubleArgs {
-        says: Some(in_approvalwords_sentence(to, its_says)),
+        says: Some(in_causes_sentence(to, its_says)),
         short_it: match its_short {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_causes_sentence(to, it)),
             None => None,
         },
         help: match its_help {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_causes_sentence(to, it)),
             None => None,
         },
         doubt: match its_doubt {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_causes_sentence(to, it)),
             None => None,
         },
         reason: match its_reason {
-            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            Some(it) => Some(in_causes_sentence(to, it)),
             None => None,
         },
         command: match its_command {
@@ -2265,7 +2266,7 @@ pub(crate) fn in_causes_trouble<'a>(
             None => None,
         },
         link: match its_link {
-            Some(it) => Some(to.create_string(it)),
+            Some(it) => Some(in_causes_link(to, it)),
             None => None,
         },
         quotes: if its_quotes.is_empty() {
@@ -2288,8 +2289,59 @@ pub(crate) fn in_causes_trouble<'a>(
             Some(it) => Some(to.create_string(it)),
             None => None,
         },
+        computer: match its_computer {
+            Some(it) => Some(to.create_string(it)),
+            None => None,
+        },
     };
     flat::InCausesTrouble::create(to, &args)
+}
+
+pub(crate) fn in_causes_sentence<'a>(
+    to: &mut To<'a>,
+    from: &phone_causes::Sentence,
+) -> WIPOffset<flat::InCausesSentence<'a>> {
+    let phone_causes::Sentence { parts: its_parts } = from;
+    let args = flat::InCausesSentenceArgs {
+        parts: if its_parts.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_parts.iter(), |to, it| {
+                in_causes_piece(to, it)
+            }))
+        },
+    };
+    flat::InCausesSentence::create(to, &args)
+}
+
+pub(crate) fn in_causes_piece<'a>(
+    to: &mut To<'a>,
+    from: &phone_causes::Piece,
+) -> WIPOffset<flat::InCausesPiece<'a>> {
+    let mut args = flat::InCausesPieceArgs::default();
+    match from {
+        phone_causes::Piece::Approval { part: its_part } => {
+            args.variant = flat::InCausesPieceVariant::Approval;
+            args.part = Some(in_approvalwords_part(to, its_part));
+        }
+        phone_causes::Piece::Duration { millis: its_millis } => {
+            args.variant = flat::InCausesPieceVariant::Duration;
+            args.millis = *its_millis;
+        }
+        phone_causes::Piece::Size { bytes: its_bytes } => {
+            args.variant = flat::InCausesPieceVariant::Size;
+            args.bytes = *its_bytes;
+        }
+        phone_causes::Piece::Money {
+            nanos: its_nanos,
+            currency: its_currency,
+        } => {
+            args.variant = flat::InCausesPieceVariant::Money;
+            args.nanos = *its_nanos;
+            args.currency = Some(to.create_string(its_currency));
+        }
+    }
+    flat::InCausesPiece::create(to, &args)
 }
 
 pub(crate) fn in_causes_command<'a>(
@@ -2301,10 +2353,25 @@ pub(crate) fn in_causes_command<'a>(
         text: its_text,
     } = from;
     let args = flat::InCausesCommandArgs {
-        title: Some(in_approvalwords_sentence(to, its_title)),
+        title: Some(in_causes_sentence(to, its_title)),
         text: Some(to.create_string(its_text)),
     };
     flat::InCausesCommand::create(to, &args)
+}
+
+pub(crate) fn in_causes_link<'a>(
+    to: &mut To<'a>,
+    from: &phone_causes::Link,
+) -> WIPOffset<flat::InCausesLink<'a>> {
+    let phone_causes::Link {
+        title: its_title,
+        address: its_address,
+    } = from;
+    let args = flat::InCausesLinkArgs {
+        title: Some(in_causes_sentence(to, its_title)),
+        address: Some(to.create_string(its_address)),
+    };
+    flat::InCausesLink::create(to, &args)
 }
 
 pub(crate) fn in_causes_quoted<'a>(
@@ -2349,8 +2416,12 @@ pub(crate) fn in_causes_leads<'a>(
         phone_causes::Leads::Automations => {
             args.variant = flat::InCausesLeadsVariant::Automations;
         }
-        phone_causes::Leads::Provider { page: its_page } => {
+        phone_causes::Leads::Provider {
+            company: its_company,
+            page: its_page,
+        } => {
             args.variant = flat::InCausesLeadsVariant::Provider;
+            args.company = Some(to.create_string(its_company));
             args.page = Some(to.create_string(its_page));
         }
         phone_causes::Leads::InstallProgram {
@@ -14165,8 +14236,7 @@ pub(crate) fn in_approvalwords_start_words<'a>(
             None
         } else {
             Some(vector(to, its_programs.iter(), |to, it| {
-                pair_of_list_named518_in_order_and_list_named518_in_order(to, (&it.0), (&it.1))
-                pair_of_list_named519_in_order_and_list_named519_in_order(to, (&it.0), (&it.1))
+                pair_of_list_named525_in_order_and_list_named525_in_order(to, (&it.0), (&it.1))
             }))
         },
     };
@@ -19466,220 +19536,6 @@ pub(crate) fn in_chat_why<'a>(
         }
     }
     flat::InChatWhy::create(to, &args)
-}
-
-pub(crate) fn in_causes_trouble<'a>(
-    to: &mut To<'a>,
-    from: &phone_causes::Trouble,
-) -> WIPOffset<flat::InCausesTrouble<'a>> {
-    let phone_causes::Trouble {
-        says: its_says,
-        short: its_short,
-        help: its_help,
-        doubt: its_doubt,
-        reason: its_reason,
-        command: its_command,
-        link: its_link,
-        quotes: its_quotes,
-        step: its_step,
-        can_try_again: its_can_try_again,
-        code: its_code,
-        details: its_details,
-        computer: its_computer,
-    } = from;
-    let args = flat::InCausesTroubleArgs {
-        says: Some(in_causes_sentence(to, its_says)),
-        short_it: match its_short {
-            Some(it) => Some(in_causes_sentence(to, it)),
-            None => None,
-        },
-        help: match its_help {
-            Some(it) => Some(in_causes_sentence(to, it)),
-            None => None,
-        },
-        doubt: match its_doubt {
-            Some(it) => Some(in_causes_sentence(to, it)),
-            None => None,
-        },
-        reason: match its_reason {
-            Some(it) => Some(in_causes_sentence(to, it)),
-            None => None,
-        },
-        command: match its_command {
-            Some(it) => Some(in_causes_command(to, it)),
-            None => None,
-        },
-        link: match its_link {
-            Some(it) => Some(in_causes_link(to, it)),
-            None => None,
-        },
-        quotes: if its_quotes.is_empty() {
-            None
-        } else {
-            Some(vector(to, its_quotes.iter(), |to, it| {
-                in_causes_quoted(to, it)
-            }))
-        },
-        step: match its_step {
-            Some(it) => Some(in_causes_leads(to, it)),
-            None => None,
-        },
-        can_try_again: *its_can_try_again,
-        code: match its_code {
-            Some(it) => Some(to.create_string(it)),
-            None => None,
-        },
-        details: match its_details {
-            Some(it) => Some(to.create_string(it)),
-            None => None,
-        },
-        computer: match its_computer {
-            Some(it) => Some(to.create_string(it)),
-            None => None,
-        },
-    };
-    flat::InCausesTrouble::create(to, &args)
-}
-
-pub(crate) fn in_causes_sentence<'a>(
-    to: &mut To<'a>,
-    from: &phone_causes::Sentence,
-) -> WIPOffset<flat::InCausesSentence<'a>> {
-    let phone_causes::Sentence { parts: its_parts } = from;
-    let args = flat::InCausesSentenceArgs {
-        parts: if its_parts.is_empty() {
-            None
-        } else {
-            Some(vector(to, its_parts.iter(), |to, it| {
-                in_causes_piece(to, it)
-            }))
-        },
-    };
-    flat::InCausesSentence::create(to, &args)
-}
-
-pub(crate) fn in_causes_piece<'a>(
-    to: &mut To<'a>,
-    from: &phone_causes::Piece,
-) -> WIPOffset<flat::InCausesPiece<'a>> {
-    let mut args = flat::InCausesPieceArgs::default();
-    match from {
-        phone_causes::Piece::Approval { part: its_part } => {
-            args.variant = flat::InCausesPieceVariant::Approval;
-            args.part = Some(in_approvalwords_part(to, its_part));
-        }
-        phone_causes::Piece::Duration { millis: its_millis } => {
-            args.variant = flat::InCausesPieceVariant::Duration;
-            args.millis = *its_millis;
-        }
-        phone_causes::Piece::Size { bytes: its_bytes } => {
-            args.variant = flat::InCausesPieceVariant::Size;
-            args.bytes = *its_bytes;
-        }
-        phone_causes::Piece::Money {
-            nanos: its_nanos,
-            currency: its_currency,
-        } => {
-            args.variant = flat::InCausesPieceVariant::Money;
-            args.nanos = *its_nanos;
-            args.currency = Some(to.create_string(its_currency));
-        }
-    }
-    flat::InCausesPiece::create(to, &args)
-}
-
-pub(crate) fn in_causes_command<'a>(
-    to: &mut To<'a>,
-    from: &phone_causes::Command,
-) -> WIPOffset<flat::InCausesCommand<'a>> {
-    let phone_causes::Command {
-        title: its_title,
-        text: its_text,
-    } = from;
-    let args = flat::InCausesCommandArgs {
-        title: Some(in_causes_sentence(to, its_title)),
-        text: Some(to.create_string(its_text)),
-    };
-    flat::InCausesCommand::create(to, &args)
-}
-
-pub(crate) fn in_causes_link<'a>(
-    to: &mut To<'a>,
-    from: &phone_causes::Link,
-) -> WIPOffset<flat::InCausesLink<'a>> {
-    let phone_causes::Link {
-        title: its_title,
-        address: its_address,
-    } = from;
-    let args = flat::InCausesLinkArgs {
-        title: Some(in_causes_sentence(to, its_title)),
-        address: Some(to.create_string(its_address)),
-    };
-    flat::InCausesLink::create(to, &args)
-}
-
-pub(crate) fn in_causes_quoted<'a>(
-    to: &mut To<'a>,
-    from: &phone_causes::Quoted,
-) -> WIPOffset<flat::InCausesQuoted<'a>> {
-    let phone_causes::Quoted {
-        text: its_text,
-        from: its_from,
-    } = from;
-    let args = flat::InCausesQuotedArgs {
-        text: Some(to.create_string(its_text)),
-        from: match its_from {
-            Some(it) => Some(to.create_string(it)),
-            None => None,
-        },
-    };
-    flat::InCausesQuoted::create(to, &args)
-}
-
-pub(crate) fn in_causes_leads<'a>(
-    to: &mut To<'a>,
-    from: &phone_causes::Leads,
-) -> WIPOffset<flat::InCausesLeads<'a>> {
-    let mut args = flat::InCausesLeadsArgs::default();
-    match from {
-        phone_causes::Leads::SignIns {
-            provider: its_provider,
-        } => {
-            args.variant = flat::InCausesLeadsVariant::SignIns;
-            args.provider = match its_provider {
-                Some(it) => Some(to.create_string(it)),
-                None => None,
-            };
-        }
-        phone_causes::Leads::UnlockVault => {
-            args.variant = flat::InCausesLeadsVariant::UnlockVault;
-        }
-        phone_causes::Leads::Permissions => {
-            args.variant = flat::InCausesLeadsVariant::Permissions;
-        }
-        phone_causes::Leads::Automations => {
-            args.variant = flat::InCausesLeadsVariant::Automations;
-        }
-        phone_causes::Leads::Provider {
-            company: its_company,
-            page: its_page,
-        } => {
-            args.variant = flat::InCausesLeadsVariant::Provider;
-            args.company = Some(to.create_string(its_company));
-            args.page = Some(to.create_string(its_page));
-        }
-        phone_causes::Leads::InstallProgram {
-            program: its_program,
-        } => {
-            args.variant = flat::InCausesLeadsVariant::InstallProgram;
-            args.program = Some(to.create_string(its_program));
-        }
-        phone_causes::Leads::ChooseModel { fonso: its_fonso } => {
-            args.variant = flat::InCausesLeadsVariant::ChooseModel;
-            args.fonso = Some(to.create_string(its_fonso));
-        }
-    }
-    flat::InCausesLeads::create(to, &args)
 }
 
 pub(crate) fn in_chat_edge(from: &phone_chat::Edge) -> flat::InChatEdge {
@@ -51068,18 +50924,12 @@ fn pair_of_in_words_target_and_in_documents_opens<'a>(
     flat::PairOfInWordsTargetAndInDocumentsOpens::create(to, &args)
 }
 
-fn pair_of_list_named518_in_order_and_list_named518_in_order<'a>(
+fn pair_of_list_named525_in_order_and_list_named525_in_order<'a>(
     to: &mut To<'a>,
     first: &Vec<approval_words::SettingValue>,
     second: &Vec<approval_words::SettingValue>,
-) -> WIPOffset<flat::PairOfListNamed518InOrderAndListNamed518InOrder<'a>> {
-    let args = flat::PairOfListNamed518InOrderAndListNamed518InOrderArgs {
-fn pair_of_list_named519_in_order_and_list_named519_in_order<'a>(
-    to: &mut To<'a>,
-    first: &Vec<approval_words::SettingValue>,
-    second: &Vec<approval_words::SettingValue>,
-) -> WIPOffset<flat::PairOfListNamed519InOrderAndListNamed519InOrder<'a>> {
-    let args = flat::PairOfListNamed519InOrderAndListNamed519InOrderArgs {
+) -> WIPOffset<flat::PairOfListNamed525InOrderAndListNamed525InOrder<'a>> {
+    let args = flat::PairOfListNamed525InOrderAndListNamed525InOrderArgs {
         first: if first.is_empty() {
             None
         } else {
@@ -51095,8 +50945,7 @@ fn pair_of_list_named519_in_order_and_list_named519_in_order<'a>(
             }))
         },
     };
-    flat::PairOfListNamed518InOrderAndListNamed518InOrder::create(to, &args)
-    flat::PairOfListNamed519InOrderAndListNamed519InOrder::create(to, &args)
+    flat::PairOfListNamed525InOrderAndListNamed525InOrder::create(to, &args)
 }
 
 fn pair_of_maybe_text_plain_and_text<'a>(
