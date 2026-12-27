@@ -119,6 +119,7 @@ internal class PermissionsReader(private val all: DownReader) {
     private val inPermissionsAskingNothingLeftList = FlatInPermissionsLeftOut()
     private val inPermissionsAskingSignSheet = FlatInPermissionsSheet()
     private val inPermissionsChoiceOnlyComputer = FlatInPermissionsComputerName()
+    private val inPermissionsChoiceTheseComputers = FlatInPermissionsComputerName()
     private val inPermissionsConfirmAllComputer = FlatInPermissionsComputerName()
     private val inPermissionsElsewhereComputer = FlatInPermissionsWhichComputer()
     private val inPermissionsFoundHolder = FlatInPermissionsHolderRow()
@@ -520,6 +521,9 @@ internal class PermissionsReader(private val all: DownReader) {
 
     fun inPermissionsChoice(from: FlatInPermissionsChoice): ChoiceOfPermissions = when (val variant = from.variant()) {
         FlatInPermissionsChoiceVariant.Everywhere -> ChoiceOfPermissions.Everywhere
+        FlatInPermissionsChoiceVariant.These -> ChoiceOfPermissions.These(
+            computers = list(from.computersLength()) { inPermissionsComputerName(from.computers(inPermissionsChoiceTheseComputers, it)) },
+        )
         FlatInPermissionsChoiceVariant.Only -> ChoiceOfPermissions.Only(
             computer = inPermissionsComputerName(from.computer(inPermissionsChoiceOnlyComputer)),
         )

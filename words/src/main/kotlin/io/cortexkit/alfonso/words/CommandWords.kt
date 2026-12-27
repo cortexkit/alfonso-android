@@ -65,9 +65,12 @@ class CommandWords(private val fonso: String?, private val computer: ComputerNam
         else -> say(R.string.command_cant_other)
     }
 
-    /** What stands on the button. It names the command, so that nobody presses it for another one. */
+    /** What TalkBack says for the button. It names the command, so that nobody presses it for another one. */
     fun run(card: Card): Sentence = nameOf(card.title)?.takeIf { card.doing !is Doing.Runs }?.let { say(R.string.command_run, it) }
         ?: say(R.string.command_running)
+
+    /** What stands on the button, right beside the name of the command. */
+    fun runShort(card: Card): Sentence = say(if (card.doing is Doing.Runs) R.string.command_running else R.string.command_run_short)
 
     /** Above "Run" while Context and Memory Manager already does by itself what the command asks for. */
     fun joins(card: Card): Heading? =

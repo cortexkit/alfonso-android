@@ -460,6 +460,7 @@ class BesideTheCoreTest {
         says("—", words.fact(fact(null)))
         says("61% (was 78%)", words.figure(Figure(fact("61%"), "78%")))
         says("Run Summarize history", words.run(card(Preview(PreviewState.Reads, null))))
+        says("Run", words.runShort(card(Preview(PreviewState.Reads, null))))
         says("Loading the preview…", words.preview(card(Preview(PreviewState.Reads, null))))
         says("Fill in the values first.", words.preview(card(Preview(PreviewState.NeedsValues, null))))
         part("Why it can't run now")

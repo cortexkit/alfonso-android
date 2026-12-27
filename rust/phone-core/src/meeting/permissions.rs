@@ -438,7 +438,10 @@ impl Meeting {
             OnPermissions::Again => self.presses(Permissions::again, now),
             OnPermissions::Confirm(question, on) => {
                 let choice = match on {
-                    None => Some(Choice::Everywhere),
+                    None => match self.allowed.rules.asking() {
+                        Some(phone_permissions::Asking::Ask(asked)) => asked.on_several().cloned(),
+                        _ => None,
+                    },
                     Some(computer) => self.name_of(&computer).map(Choice::Only),
                 };
                 let calls = choice.map(|choice| self.allowed.rules.confirm(question, &choice));

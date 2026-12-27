@@ -244,6 +244,11 @@ class PagesTest {
         assertEquals("Only on home-pc | studio keeps this permission.", Finished.text(PermissionWords.choice(revoke.choices[1], revoke)))
         assertEquals("Revoke on all computers", Finished.text(PermissionWords.yes(revoke.choices[0], revoke)))
         assertEquals(listOf("Juniper will have to ask again."), PermissionWords.afterwards(revoke).map(Finished::text))
+        for ((change, words) in listOf(Change.Revoke to "Revoke on these computers", Change.AllowAgain to "Allow again on these computers")) {
+            val some = question(change, "home-pc", "studio").run { copy(choices = listOf(Choice.These(choices.drop(1).map { (it as Choice.Only).computer })) + choices.drop(1)) }
+            assertEquals("On these computers | home-pc and studio", Finished.text(PermissionWords.choice(some.choices[0], some)))
+            assertEquals(words, Finished.text(PermissionWords.yes(some.choices[0], some)))
+        }
         val again = question(Change.AllowAgain, "home-pc")
         assertEquals("Allow again on home-pc", Finished.text(PermissionWords.yes(again.choices.single(), again)))
         assertEquals("the other way round, more is allowed", listOf("Juniper will ask you the next time."), PermissionWords.afterwards(again).map(Finished::text))

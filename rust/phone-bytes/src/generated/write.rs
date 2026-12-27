@@ -8848,12 +8848,17 @@ pub(crate) fn in_question_can<'a>(
 ) -> WIPOffset<flat::InQuestionCan<'a>> {
     let phone_question::Can {
         send: its_send,
+        send_words: its_send_words,
         ask_back: its_ask_back,
         keep: its_keep,
         dismiss: its_dismiss,
     } = from;
     let args = flat::InQuestionCanArgs {
         send: its_send.as_ref().err().map(|it| in_question_not_yet(it)),
+        send_words: its_send_words
+            .as_ref()
+            .err()
+            .map(|it| in_question_not_yet(it)),
         ask_back: its_ask_back
             .as_ref()
             .err()
@@ -14629,11 +14634,13 @@ pub(crate) fn in_notes_way<'a>(
         phone_notes::Way::Waits {
             number: its_number,
             end: its_end,
+            holds: its_holds,
             is_moving: its_is_moving,
         } => {
             args.variant = flat::InNotesWayVariant::Waits;
             args.number = Some(to.create_string(its_number.as_str()));
             args.end = in_notes_way_out(its_end);
+            args.holds = Some(in_notes_count(to, its_holds));
             args.is_moving = *its_is_moving;
         }
         phone_notes::Way::NotChecked { number: its_number } => {
@@ -22325,6 +22332,18 @@ pub(crate) fn in_permissions_choice<'a>(
     match from {
         phone_permissions::Choice::Everywhere => {
             args.variant = flat::InPermissionsChoiceVariant::Everywhere;
+        }
+        phone_permissions::Choice::These {
+            computers: its_computers,
+        } => {
+            args.variant = flat::InPermissionsChoiceVariant::These;
+            args.computers = if its_computers.is_empty() {
+                None
+            } else {
+                Some(vector(to, its_computers.iter(), |to, it| {
+                    in_permissions_computer_name(to, (&**it))
+                }))
+            };
         }
         phone_permissions::Choice::Only(its_computer) => {
             args.variant = flat::InPermissionsChoiceVariant::Only;

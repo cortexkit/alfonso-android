@@ -277,6 +277,7 @@ fn event_of(input: OnQuestion) -> Event {
         OnQuestion::OwnWords { question, on } => Event::OwnWords { question, on },
         OnQuestion::Stepped { question, up } => Event::Stepped { question, up },
         OnQuestion::Send { page } => Event::Send { page },
+        OnQuestion::SendWords { page } => Event::SendWords { page },
         OnQuestion::Approve { page } => Event::Approve { page },
         OnQuestion::Decline { page } => Event::Decline { page },
         OnQuestion::AskBack { page } => Event::AskBack { page },

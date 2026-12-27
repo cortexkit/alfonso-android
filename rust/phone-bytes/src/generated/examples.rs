@@ -14637,6 +14637,11 @@ pub(crate) fn make_in_question_can(random: &mut Random) -> phone_question::Can {
         } else {
             Err(make_in_question_not_yet(random))
         },
+        send_words: if random.yes() {
+            Ok(())
+        } else {
+            Err(make_in_question_not_yet(random))
+        },
         ask_back: if random.yes() {
             Ok(())
         } else {
@@ -14658,6 +14663,7 @@ pub(crate) fn make_in_question_can(random: &mut Random) -> phone_question::Can {
 pub(crate) fn text_in_question_can(out: &mut String, from: &phone_question::Can) {
     let phone_question::Can {
         send: its_send,
+        send_words: its_send_words,
         ask_back: its_ask_back,
         keep: its_keep,
         dismiss: its_dismiss,
@@ -14665,6 +14671,15 @@ pub(crate) fn text_in_question_can(out: &mut String, from: &phone_question::Can)
     out.push_str("Can(");
     out.push_str("send=");
     match its_send {
+        Err(it) => {
+            out.push_str("No(why=");
+            text_in_question_not_yet(out, it);
+            out.push(')');
+        }
+        _ => out.push_str("Yes"),
+    }
+    out.push_str(", sendWords=");
+    match its_send_words {
         Err(it) => {
             out.push_str("No(why=");
             text_in_question_not_yet(out, it);
@@ -23489,6 +23504,7 @@ pub(crate) fn make_in_notes_way(random: &mut Random) -> phone_notes::Way {
         1 => phone_notes::Way::Waits {
             number: make_in_notes_set_number(random),
             end: make_in_notes_way_out(random),
+            holds: make_in_notes_count(random),
             is_moving: random.yes(),
         },
         2 => phone_notes::Way::NotChecked {
@@ -23509,6 +23525,7 @@ pub(crate) fn text_in_notes_way(out: &mut String, from: &phone_notes::Way) {
         phone_notes::Way::Waits {
             number: its_number,
             end: its_end,
+            holds: its_holds,
             is_moving: its_is_moving,
         } => {
             out.push_str("Waits(");
@@ -23516,6 +23533,8 @@ pub(crate) fn text_in_notes_way(out: &mut String, from: &phone_notes::Way) {
             text_in_notes_set_number(out, its_number);
             out.push_str(", end=");
             text_in_notes_way_out(out, its_end);
+            out.push_str(", holds=");
+            text_in_notes_count(out, its_holds);
             out.push_str(", isMoving=");
             let _ = write!(out, "{}", its_is_moving);
             out.push(')');
@@ -35431,8 +35450,11 @@ pub(crate) fn text_in_permissions_change(out: &mut String, from: &phone_permissi
 }
 
 pub(crate) fn make_in_permissions_choice(random: &mut Random) -> phone_permissions::Choice {
-    match random.variant("phone_permissions::Choice", 2) {
+    match random.variant("phone_permissions::Choice", 3) {
         0 => phone_permissions::Choice::Everywhere,
+        1 => phone_permissions::Choice::These {
+            computers: random.some(|random| (make_in_permissions_computer_name(random)).into()),
+        },
         _ => phone_permissions::Choice::Only((make_in_permissions_computer_name(random)).into()),
     }
 }
@@ -35441,6 +35463,11 @@ pub(crate) fn text_in_permissions_choice(out: &mut String, from: &phone_permissi
     match from {
         phone_permissions::Choice::Everywhere => {
             out.push_str("Everywhere");
+        }
+        phone_permissions::Choice::These {
+            computers: its_computers,
+        } => {
+            out.push_str("These(..)");
         }
         phone_permissions::Choice::Only(its_computer) => {
             out.push_str("Only(..)");
@@ -79730,7 +79757,7 @@ pub(crate) fn text_page_input(out: &mut String, from: &phone_core::PageInput) {
 }
 
 pub(crate) fn make_on_question(random: &mut Random) -> phone_core::OnQuestion {
-    match random.variant("phone_core::OnQuestion", 16) {
+    match random.variant("phone_core::OnQuestion", 17) {
         0 => phone_core::OnQuestion::Typed {
             field: make_in_question_field(random),
             number: (random.count() as u32),
@@ -79756,25 +79783,28 @@ pub(crate) fn make_on_question(random: &mut Random) -> phone_core::OnQuestion {
         5 => phone_core::OnQuestion::Send {
             page: (random.number() as u64),
         },
-        6 => phone_core::OnQuestion::Approve {
+        6 => phone_core::OnQuestion::SendWords {
             page: (random.number() as u64),
         },
-        7 => phone_core::OnQuestion::Decline {
+        7 => phone_core::OnQuestion::Approve {
             page: (random.number() as u64),
         },
-        8 => phone_core::OnQuestion::AskBack {
+        8 => phone_core::OnQuestion::Decline {
             page: (random.number() as u64),
         },
-        9 => phone_core::OnQuestion::Keep,
-        10 => phone_core::OnQuestion::TakeBack,
-        11 => phone_core::OnQuestion::Dismiss {
+        9 => phone_core::OnQuestion::AskBack {
             page: (random.number() as u64),
         },
-        12 => phone_core::OnQuestion::Recall,
-        13 => phone_core::OnQuestion::DeleteWords {
+        10 => phone_core::OnQuestion::Keep,
+        11 => phone_core::OnQuestion::TakeBack,
+        12 => phone_core::OnQuestion::Dismiss {
             page: (random.number() as u64),
         },
-        14 => phone_core::OnQuestion::WithoutNotes,
+        13 => phone_core::OnQuestion::Recall,
+        14 => phone_core::OnQuestion::DeleteWords {
+            page: (random.number() as u64),
+        },
+        15 => phone_core::OnQuestion::WithoutNotes,
         _ => phone_core::OnQuestion::TryNow,
     }
 }
@@ -79815,6 +79845,9 @@ pub(crate) fn text_on_question(out: &mut String, from: &phone_core::OnQuestion) 
         }
         phone_core::OnQuestion::Send { page: its_page } => {
             out.push_str("Send(..)");
+        }
+        phone_core::OnQuestion::SendWords { page: its_page } => {
+            out.push_str("SendWords(..)");
         }
         phone_core::OnQuestion::Approve { page: its_page } => {
             out.push_str("Approve(..)");

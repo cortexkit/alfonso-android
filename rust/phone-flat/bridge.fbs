@@ -3333,6 +3333,7 @@ enum InPermissionsChange : ubyte {
 
 enum InPermissionsChoiceVariant : ubyte {
   Everywhere,
+  These,
   Only,
 }
 
@@ -7396,6 +7397,7 @@ enum OnQuestionVariant : ubyte {
   OwnWords,
   Stepped,
   Send,
+  SendWords,
   Approve,
   Decline,
   AskBack,
@@ -10298,6 +10300,7 @@ table InQuestionWay {
 
 table InQuestionCan {
   send: InQuestionNotYet = null;
+  send_words: InQuestionNotYet = null;
   ask_back: InQuestionNotYet = null;
   keep: InQuestionNotYet = null;
   dismiss: InQuestionNotYet = null;
@@ -11601,6 +11604,7 @@ table InNotesWay {
   variant: InNotesWayVariant;
   number: string;
   end: InNotesWayOut;
+  holds: InNotesCount;
   is_moving: bool;
   question: string;
 }
@@ -13391,6 +13395,7 @@ table InPermissionsQuestion {
 
 table InPermissionsChoice {
   variant: InPermissionsChoiceVariant;
+  computers: [InPermissionsComputerName];
   computer: InPermissionsComputerName;
 }
 

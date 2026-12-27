@@ -64,7 +64,8 @@ class OverMessageBarTest : ScreenTest() {
         stands("over-card-reads", card.copy(preview = Preview(PreviewState.Reads, null), run = card.run!!.copy(isOn = false)))
         stands("over-card-not-read", card.copy(preview = Preview(PreviewState.Failed, null), run = card.run!!.copy(isOn = false)))
         stands("over-card-needs-values", card.copy(rows = listOf(card.rows[0].copy(field = Field.Number("0"), isNotTaken = true)), preview = Preview(PreviewState.NeedsValues, null), run = null))
-        stands("over-card-cannot", card.copy(preview = Preview(PreviewState.IsThere, shown.copy(isPossible = false, reason = "summary_running")), run = card.run!!.copy(isOn = false), joinsSummary = true))
+        stands("over-card-cannot", card.copy(preview = Preview(PreviewState.IsThere, shown.copy(isPossible = false, reason = "summary_running")), run = card.run!!.copy(isOn = false)))
+        stands("over-card-joins", card.copy(joinsSummary = true))
         stands("over-card-held", card.copy(run = RunButton(HowPressed(isHeld = true, isChecked = true), isOn = true), notice = Notice.Hold))
         stands("over-card-approval", runs.copy(doing = Doing.WaitsForApproval))
         stands("over-card-nothing-ran", card.copy(notice = Notice.NothingRan(WhyNothing.NotReached)), most)
@@ -150,7 +151,9 @@ class OverMessageBarTest : ScreenTest() {
             waitForIdle()
             assertEquals(listOf(OnOver.Sets("keep", Given.Text("30"))), heard)
             heard.clear()
-            onNodeWithText("Run Summarize history").performTouchInput { click() }
+            // The name stands beside the button, and TalkBack hears it with the button.
+            onNodeWithText("Summarize history", substring = true, useUnmergedTree = true).assertExists()
+            onNodeWithContentDescription("Run Summarize history").performTouchInput { click() }
             onNodeWithContentDescription("Remove command").performTouchInput { click() }
             waitForIdle()
             assertEquals(listOf(OnBar.Runs(shown.id, wasHeld = false), OnBar.DropsCommand), heard)

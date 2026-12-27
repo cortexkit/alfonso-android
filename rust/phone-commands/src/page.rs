@@ -61,7 +61,7 @@ pub struct Card {
     pub doing: Option<Doing>,
     /// A line about the last press. It goes with the next change or press.
     pub notice: Option<Notice>,
-    /// Magic Context is already summarizing this chat by itself, and a run now would join that.
+    /// Magic Context is already summarizing this chat by itself, and a run now would join that. Not when the command can't run now.
     pub joins_summary: bool,
     /// The person can take the command out of the field.
     pub can_be_dropped: bool,

@@ -299,10 +299,16 @@
     <string name="bell_title">Needs you</string>
     <!-- Tab: everything. Room for at most 12 letters with the number. -->
     <string name="bell_tab_all">All <xliff:g id="count" example="3">%1$d</xliff:g></string>
+    <!-- Tab: everything, when nothing is there. -->
+    <string name="bell_tab_all_none">All</string>
     <!-- Tab: requests to allow something. Room for at most 16 letters with the number. -->
     <string name="bell_tab_approvals">Approvals <xliff:g id="count" example="3">%1$d</xliff:g></string>
+    <!-- Tab: requests to allow something, when there is none. A noun. -->
+    <string name="bell_tab_approvals_none">Approvals</string>
     <!-- Tab: questions of Fonsos. Room for at most 14 letters with the number. -->
     <string name="bell_tab_asks">Asks <xliff:g id="count" example="3">%1$d</xliff:g></string>
+    <!-- Tab: questions of Fonsos, when there is none. A noun. -->
+    <string name="bell_tab_asks_none">Asks</string>
     <!-- Heading above requests to allow something. A noun. -->
     <string name="bell_heading_approvals">Approvals</string>
     <!-- Heading above questions of Fonsos. A noun. -->
@@ -1051,6 +1057,8 @@
     <!-- “Confirm”: be sure that the app on this phone is the real one. -->
     <string name="proof_title"><xliff:g id="computer" example="Studio">%1$s</xliff:g> can’t confirm this phone</string>
     <string name="proof_text">The phone is paired, but <xliff:g id="computer" example="Studio">%1$s</xliff:g> couldn’t confirm that this is the real Alfonso app. So you can’t use your Fonsos from here.</string>
+    <!-- “This”: the app on this phone. -->
+    <string name="proof_text_only">The phone is paired, but <xliff:g id="computer" example="Studio">%1$s</xliff:g> couldn’t confirm that this is the real Alfonso app.</string>
     <string name="proof_withdrawn_title">Google has withdrawn this phone’s security key</string>
     <!-- Heading above the reasons. -->
     <string name="proof_why">Why</string>
@@ -1506,6 +1514,24 @@
     <!-- “It” in the second sentence is the app. -->
     <string name="chat_failed">Couldn’t read this conversation from <xliff:g id="computer" example="Studio">%1$s</xliff:g>. It tries again by itself.</string>
     <string name="chat_cant_read">This chat can’t be read from <xliff:g id="computer" example="Studio">%1$s</xliff:g> with this version of Alfonso.</string>
+    <!-- Above messages that are there already: only new ones don’t come. “It” is the computer. -->
+    <string name="news_unreachable"><xliff:g id="computer" example="Studio">%1$s</xliff:g> can’t be reached right now. New messages come when it answers again.</string>
+    <!-- Above messages that are there already: only new ones don’t come. “It” is the computer. -->
+    <string name="news_unreachable_unknown">The computer can’t be reached right now. New messages come when it answers again.</string>
+    <!-- Above messages that are there already. “It” is the computer. -->
+    <string name="news_busy"><xliff:g id="computer" example="Studio">%1$s</xliff:g> is busy right now. New messages come when it’s ready again.</string>
+    <!-- Above messages that are there already. “It” in the second sentence is the app. -->
+    <string name="news_failed">New messages of this chat couldn’t be read from <xliff:g id="computer" example="Studio">%1$s</xliff:g>. It tries again by itself.</string>
+    <!-- Above messages that are there already. -->
+    <string name="news_too_old">Update CortexKit on <xliff:g id="computer" example="Studio">%1$s</xliff:g> to get new messages of this chat.</string>
+    <!-- Above messages that are there already. -->
+    <string name="news_not_allowed"><xliff:g id="computer" example="Studio">%1$s</xliff:g> doesn’t let this phone read new messages of this chat.</string>
+    <!-- Above messages that are there already. -->
+    <string name="news_private">New messages of this chat can’t be shown in the app.</string>
+    <!-- Above messages that are there already. -->
+    <string name="news_archived">This Fonso is archived, so no new messages come here.</string>
+    <!-- Above messages that are there already. -->
+    <string name="news_cant_read">New messages of this chat can’t be read from <xliff:g id="computer" example="Studio">%1$s</xliff:g> with this version of Alfonso.</string>
     <string name="chat_no_news"><xliff:g id="computer" example="Studio">%1$s</xliff:g> isn’t sending anything new of this chat right now.</string>
     <string name="chat_taking_in"><xliff:g id="computer" example="Studio">%1$s</xliff:g> is still taking in this chat’s history, so the newest messages may be missing.</string>
     <string name="chat_host_unknown">This phone can’t tell whether <xliff:g id="fonso" example="Mila">%1$s</xliff:g> is still working.</string>
@@ -1572,6 +1598,10 @@
     <!-- In place of the results. -->
     <string name="search_nothing">No results</string>
     <string name="search_failed">Couldn’t search this chat.</string>
+    <!-- Below messages that were found already: there may be more that are older. -->
+    <string name="search_unreachable"><xliff:g id="computer" example="Studio">%1$s</xliff:g> can’t be reached right now, so older messages aren’t searched.</string>
+    <!-- Below messages that were found already: there may be more that are older. -->
+    <string name="search_unreachable_unknown">The computer can’t be reached right now, so older messages aren’t searched.</string>
     <string name="search_not_there">Search isn’t available for this Fonso.</string>
     <!-- Button below the results. -->
     <string name="search_more">More results</string>
@@ -1919,6 +1949,14 @@
     <string name="notes_sent_to">Sent to <xliff:g id="fonso" example="Mila">%1$s</xliff:g></string>
     <!-- “Sends”: the notes are sent without a tap. -->
     <string name="notes_wait">Sends as soon as <xliff:g id="computer" example="Studio">%1$s</xliff:g> can be reached.</string>
+    <!-- “It” isn’t known: the note may be on the computer already, or not. Another sentence follows that says what it waits for. -->
+    <string name="notes_last_unsure">Your last note may have arrived.</string>
+    <!-- {counts} is a list of what may be on the computer already. Another sentence follows that says what it waits for. -->
+    <string name="notes_last_unsure_several">What you sent last may have arrived: <xliff:g id="counts" example="2 notes and 1 reply">%1$s</xliff:g>.</string>
+    <!-- Button: deletes the note that may have arrived, and no other. A command. -->
+    <string name="notes_delete_last">Delete note</string>
+    <!-- Button: deletes all that may have arrived with what was sent last, such as two notes and a reply. A command. -->
+    <string name="notes_delete_last_several">Delete them</string>
     <string name="moves_elsewhere"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> is moving to another computer.</string>
     <string name="moves_elsewhere_sender_unknown">The Fonso is moving to another computer.</string>
     <string name="notes_not_checked">Couldn’t check for earlier notes on this file.</string>
@@ -3020,6 +3058,8 @@
     <string name="perm_ask_no_answer"><xliff:g id="computer" example="Studio">%1$s</xliff:g> couldn’t be reached. Nothing was changed.</string>
     <!-- Where something counts. Also a choice. -->
     <string name="perm_all_computers">On all computers</string>
+    <!-- A choice: on several computers, whose names stand below it. There are more that have it and can’t be reached now. -->
+    <string name="perm_these_computers">On these computers</string>
     <!-- A choice: where something counts. -->
     <string name="perm_only_on">Only on <xliff:g id="computer" example="Studio">%1$s</xliff:g></string>
     <!-- Below a choice: the permission still counts there. -->
@@ -3032,9 +3072,13 @@
     <!-- “Which” can be one computer or several. -->
     <string name="perm_still_refused">Still not allowed on <xliff:g id="computers" example="Studio and Attic">%1$s</xliff:g>, which can’t be reached.</string>
     <string name="perm_yes_all">Revoke on all computers</string>
+    <!-- Button. “Revoke” is a command. The names of the computers stand above it. -->
+    <string name="perm_yes_these">Revoke on these computers</string>
     <!-- Button. “Revoke” is a command. -->
     <string name="perm_yes_on">Revoke on <xliff:g id="computer" example="Studio">%1$s</xliff:g></string>
     <string name="perm_yes_again_all">Allow again on all computers</string>
+    <!-- Button. “Allow” is a command. The names of the computers stand above it. -->
+    <string name="perm_yes_again_these">Allow again on these computers</string>
     <!-- Button. “Allow” is a command. -->
     <string name="perm_yes_again_on">Allow again on <xliff:g id="computer" example="Studio">%1$s</xliff:g></string>
 
@@ -3209,6 +3253,8 @@
     <!-- “It fills in by itself”: the posts appear without a tap. -->
     <string name="room_unavailable">This room couldn’t be read just now. It fills in by itself.</string>
     <string name="room_cant_read">This version of Alfonso can’t read this room.</string>
+    <!-- Above posts that are there already. A post is a message in a room. -->
+    <string name="room_cant_read_new">This version of Alfonso can’t read new posts in this room.</string>
     <string name="room_not_offered"><xliff:g id="computer" example="Studio">%1$s</xliff:g> doesn’t share its rooms with this phone.</string>
 
     <!-- [rooms] The page on which the person makes a new room. -->
@@ -3341,6 +3387,8 @@
     <string name="thread_newer_coming">Reading newer messages…</string>
     <string name="thread_failed">Couldn’t load the conversation.</string>
     <string name="thread_refused">The computer didn’t allow this conversation to open.</string>
+    <!-- Above messages that are there already. -->
+    <string name="thread_refused_new">The computer doesn’t let this phone read new messages of this conversation.</string>
     <!-- Button that leads to the chat of the other Fonso. A command. -->
     <string name="thread_open">Open <xliff:g id="fonso" example="Mila">%1$s</xliff:g></string>
 
@@ -3642,7 +3690,7 @@
     <string name="refusal_unconfirmed">It isn’t known whether this phone is in your account now. Look at your devices on another device before you sign in again.</string>
     <string name="refusal_other_account">This phone still belongs to another account. Remove it there first.</string>
     <string name="refusal_account_full">Your account has no room for another device. Remove one you don’t use, then sign in again.</string>
-    <string name="waiting_already_in">This phone was approved before you stopped waiting, but it can’t use your account. Remove it on another device, then sign in again.</string>
+    <string name="waiting_already_in">This phone was approved before you stopped waiting, but it can’t use your account. Sign out to take it off your account, then sign in again.</string>
     <string name="after_all_title">This phone is in your account</string>
     <!-- “It” is this phone. -->
     <string name="after_all_text">Somebody approved it before you stopped waiting. If you don’t want that, remove this phone. Otherwise go on and add a computer.</string>
@@ -4392,8 +4440,10 @@
     </plurals>
 
     <!-- [commands] Commands in a chat, such as /compact: a card above the field shows what the command would do, and then what became of it. -->
-    <!-- Button that runs the command. “Run” is a command. -->
+    <!-- Read aloud for the button that runs the command. On the button itself stands only “Run”. A command. -->
     <string name="command_run">Run <xliff:g id="command" example="Flush">%1$s</xliff:g></string>
+    <!-- Button that runs the command. The name of the command stands beside it. “Run” is a command. -->
+    <string name="command_run_short">Run</string>
     <!-- State of the button while the command runs. -->
     <string name="command_running">Running…</string>
     <!-- Button with a cross, read aloud: takes the command out of the field. -->
@@ -5537,31 +5587,31 @@
     <string name="quota_month_together">Month together</string>
     <!-- Label of a limit on all accounts together. Its length isn’t known. -->
     <string name="quota_unnamed_together">Limit together</string>
-    <!-- Small label below a large number such as “62%”: so much is left of the limit for these minutes. It isn’t a span of time that is left. -->
+    <!-- Small label below a large number such as “62%”: so much of a limit is left that begins anew after these minutes. What is left is the limit, not the time. -->
     <plurals name="quota_minutes_left">
-        <item quantity="one"><xliff:g id="count" example="1">%1$d</xliff:g> minute left</item>
-        <item quantity="other"><xliff:g id="count" example="3">%1$d</xliff:g> minutes left</item>
+        <item quantity="one"><xliff:g id="count" example="1">%1$d</xliff:g>-minute limit left</item>
+        <item quantity="other"><xliff:g id="count" example="3">%1$d</xliff:g>-minute limit left</item>
     </plurals>
-    <!-- Small label below a large number such as “62%”: so much is left of the limit for these hours. It isn’t a span of time that is left. -->
+    <!-- Small label below a large number such as “62%”: so much of a limit is left that begins anew after these hours. What is left is the limit, not the time. -->
     <plurals name="quota_hours_left">
-        <item quantity="one"><xliff:g id="count" example="1">%1$d</xliff:g> hour left</item>
-        <item quantity="other"><xliff:g id="count" example="3">%1$d</xliff:g> hours left</item>
+        <item quantity="one"><xliff:g id="count" example="1">%1$d</xliff:g>-hour limit left</item>
+        <item quantity="other"><xliff:g id="count" example="3">%1$d</xliff:g>-hour limit left</item>
     </plurals>
-    <!-- Small label below a large number such as “62%”: so much is left of the limit for these days. It isn’t a span of time that is left. -->
+    <!-- Small label below a large number such as “62%”: so much of a limit is left that begins anew after these days. What is left is the limit, not the time. -->
     <plurals name="quota_days_left">
-        <item quantity="one"><xliff:g id="count" example="1">%1$d</xliff:g> day left</item>
-        <item quantity="other"><xliff:g id="count" example="3">%1$d</xliff:g> days left</item>
+        <item quantity="one"><xliff:g id="count" example="1">%1$d</xliff:g>-day limit left</item>
+        <item quantity="other"><xliff:g id="count" example="3">%1$d</xliff:g>-day limit left</item>
     </plurals>
     <!-- Small label below a large number such as “62%”: so much is left of the daily limit. -->
-    <string name="quota_day_left">day left</string>
+    <string name="quota_day_left">Daily limit left</string>
     <!-- Small label below a large number such as “62%”: so much is left of the weekly limit. -->
-    <string name="quota_week_left">week left</string>
+    <string name="quota_week_left">Weekly limit left</string>
     <!-- Small label below a large number such as “62%”: so much is left of the monthly limit. -->
-    <string name="quota_month_left">month left</string>
+    <string name="quota_month_left">Monthly limit left</string>
     <!-- Small label below a large number such as “62%”: so much is left of this limit. -->
     <string name="quota_named_left">“<xliff:g id="limit" example="Weekly">%1$s</xliff:g>” left</string>
-    <!-- Small label below a large number such as “62%”: so much is left. -->
-    <string name="quota_unnamed_left">left</string>
+    <!-- Small label below a large number such as “62%”: so much is left of a limit whose length isn’t known. -->
+    <string name="quota_unnamed_left">Limit left</string>
     <!-- In place of a number. -->
     <string name="quota_unknown">Quota unknown</string>
     <!-- In place of a number: each use costs money. -->
@@ -5610,6 +5660,8 @@
     <string name="quota_no_reading_short">No reading</string>
     <!-- A reading has never been received. This line is followed by a middle dot and the reason. -->
     <string name="quota_no_reading_row">No reading yet</string>
+    <!-- Beside a limit and above its bar: so much of it is gone. {percent} is a finished share. Behind a point it stands when the limit begins anew. -->
+    <string name="quota_used"><xliff:g id="percent" example="41%">%1$s</xliff:g> used</string>
     <!-- Stands behind the label “Refresh”. -->
     <string name="quota_failing">failing</string>
     <!-- Stands behind the label “Refresh”. {age} has its “ago” in it already. -->
@@ -9239,6 +9291,8 @@
     <string name="diag_share">Share connection log</string>
     <string name="diag_empty">No connections logged in the last 30 minutes</string>
     <string name="diag_failed">Couldn’t prepare the connection log</string>
+    <!-- Between lines of the log that are there. -->
+    <string name="diag_missing">Some lines of the connection log are missing here.</string>
     <string name="diag_share_failed">Couldn’t prepare the file for sharing.</string>
 
     <!-- [settings] The page “Licenses”. -->
@@ -9417,6 +9471,8 @@
     <!-- [notices] Notices: messages of Fonsos and programs that need no answer. To mute them is to stop getting them. -->
     <!-- Tab. Room for at most 14 letters with the number. -->
     <string name="bell_tab_notices">Notices <xliff:g id="count" example="3">%1$d</xliff:g></string>
+    <!-- Tab: messages that need no answer, when none is unread. -->
+    <string name="bell_tab_notices_none">Notices</string>
     <!-- Title of the page. -->
     <string name="notices_title">Notices</string>
     <!-- In place of the list. -->
@@ -9546,8 +9602,8 @@
     <string name="pair_one_title">Pair <xliff:g id="computer" example="Studio">%1$s</xliff:g></string>
     <!-- {menu} and {button} are the words on the computer’s screen. -->
     <string name="pair_one_text">On <xliff:g id="computer" example="Studio">%1$s</xliff:g>, open Alfonso and choose <xliff:g id="menu" example="Computers">%2$s</xliff:g>, then <xliff:g id="button" example="Add a phone">%3$s</xliff:g>. Then scan the code it shows.</string>
-    <!-- A second way: pairing by comparing codes. -->
-    <string name="account_confirm">Or confirm on another computer</string>
+    <!-- Heading above the computers that this phone can be paired with in a second way: by comparing codes, instead of scanning one. -->
+    <string name="account_confirm">Or pair without a code</string>
     <!-- State of a computer. -->
     <string name="account_online">Online</string>
     <!-- State of a computer. -->

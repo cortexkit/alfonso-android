@@ -189,8 +189,8 @@ private fun InWidth(
     if (choosesLevel && !noTranscript) Levels(facts?.level, around.name, does) { choosesLevel = false }
     val shown = facts?.shows
     val why = shown?.why
-    val instead = (why as? Why.Restoring)?.text?.let(::own) ?: facts?.let { ChatWords.shows(it.shows, around.name, around.computer)?.let { words -> say(words) } }
     val rows = list?.pieces.orEmpty()
+    val instead = (why as? Why.Restoring)?.text?.let(::own) ?: facts?.let { ChatWords.shows(it.shows, around.name, around.computer, rows.isNotEmpty())?.let { words -> say(words) } }
     val trouble = facts?.trouble?.takeIf { work == null && rows.isEmpty() }
     val atFoot = why == Why.NotBackedUp && rows.isNotEmpty()
     CompositionLocalProvider(LocalLifts provides rememberLifts()) {

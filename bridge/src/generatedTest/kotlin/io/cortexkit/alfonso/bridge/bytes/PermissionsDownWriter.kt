@@ -755,6 +755,13 @@ internal class PermissionsDownWriter(private val all: DownWriter, to: FlatBuffer
             FlatInPermissionsChoice.addVariant(to, FlatInPermissionsChoiceVariant.Everywhere)
             FlatInPermissionsChoice.endInPermissionsChoice(to)
         }
+        is ChoiceOfPermissions.These -> {
+            val computers = places(from.computers) { inPermissionsComputerName(it) }
+            FlatInPermissionsChoice.startInPermissionsChoice(to)
+            FlatInPermissionsChoice.addVariant(to, FlatInPermissionsChoiceVariant.These)
+            FlatInPermissionsChoice.addComputers(to, computers)
+            FlatInPermissionsChoice.endInPermissionsChoice(to)
+        }
         is ChoiceOfPermissions.Only -> {
             val computer = inPermissionsComputerName(from.computer)
             FlatInPermissionsChoice.startInPermissionsChoice(to)

@@ -953,6 +953,10 @@ pub(crate) fn on_question<'a>(
             args.variant = flat::OnQuestionVariant::Send;
             args.page = *its_page;
         }
+        phone_core::OnQuestion::SendWords { page: its_page } => {
+            args.variant = flat::OnQuestionVariant::SendWords;
+            args.page = *its_page;
+        }
         phone_core::OnQuestion::Approve { page: its_page } => {
             args.variant = flat::OnQuestionVariant::Approve;
             args.page = *its_page;

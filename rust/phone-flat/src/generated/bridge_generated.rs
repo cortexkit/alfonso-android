@@ -38841,11 +38841,12 @@ impl flatbuffers::SimpleToVerifyInSlice for InPermissionsChange {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_IN_PERMISSIONS_CHOICE_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_IN_PERMISSIONS_CHOICE_VARIANT: u8 = 1;
+pub const ENUM_MAX_IN_PERMISSIONS_CHOICE_VARIANT: u8 = 2;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_IN_PERMISSIONS_CHOICE_VARIANT: [InPermissionsChoiceVariant; 2] = [
+pub const ENUM_VALUES_IN_PERMISSIONS_CHOICE_VARIANT: [InPermissionsChoiceVariant; 3] = [
   InPermissionsChoiceVariant::Everywhere,
+  InPermissionsChoiceVariant::These,
   InPermissionsChoiceVariant::Only,
 ];
 
@@ -38855,18 +38856,21 @@ pub struct InPermissionsChoiceVariant(pub u8);
 #[allow(non_upper_case_globals)]
 impl InPermissionsChoiceVariant {
   pub const Everywhere: Self = Self(0);
-  pub const Only: Self = Self(1);
+  pub const These: Self = Self(1);
+  pub const Only: Self = Self(2);
 
   pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 1;
+  pub const ENUM_MAX: u8 = 2;
   pub const ENUM_VALUES: &'static [Self] = &[
     Self::Everywhere,
+    Self::These,
     Self::Only,
   ];
   /// Returns the variant's name or "" if unknown.
   pub fn variant_name(self) -> Option<&'static str> {
     match self {
       Self::Everywhere => Some("Everywhere"),
+      Self::These => Some("These"),
       Self::Only => Some("Only"),
       _ => None,
     }
@@ -87313,16 +87317,17 @@ impl flatbuffers::SimpleToVerifyInSlice for PageInputVariant {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_ON_QUESTION_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_ON_QUESTION_VARIANT: u8 = 15;
+pub const ENUM_MAX_ON_QUESTION_VARIANT: u8 = 16;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_ON_QUESTION_VARIANT: [OnQuestionVariant; 16] = [
+pub const ENUM_VALUES_ON_QUESTION_VARIANT: [OnQuestionVariant; 17] = [
   OnQuestionVariant::Typed,
   OnQuestionVariant::Chose,
   OnQuestionVariant::Ticked,
   OnQuestionVariant::OwnWords,
   OnQuestionVariant::Stepped,
   OnQuestionVariant::Send,
+  OnQuestionVariant::SendWords,
   OnQuestionVariant::Approve,
   OnQuestionVariant::Decline,
   OnQuestionVariant::AskBack,
@@ -87346,19 +87351,20 @@ impl OnQuestionVariant {
   pub const OwnWords: Self = Self(3);
   pub const Stepped: Self = Self(4);
   pub const Send: Self = Self(5);
-  pub const Approve: Self = Self(6);
-  pub const Decline: Self = Self(7);
-  pub const AskBack: Self = Self(8);
-  pub const Keep: Self = Self(9);
-  pub const TakeBack: Self = Self(10);
-  pub const Dismiss: Self = Self(11);
-  pub const Recall: Self = Self(12);
-  pub const DeleteWords: Self = Self(13);
-  pub const WithoutNotes: Self = Self(14);
-  pub const TryNow: Self = Self(15);
+  pub const SendWords: Self = Self(6);
+  pub const Approve: Self = Self(7);
+  pub const Decline: Self = Self(8);
+  pub const AskBack: Self = Self(9);
+  pub const Keep: Self = Self(10);
+  pub const TakeBack: Self = Self(11);
+  pub const Dismiss: Self = Self(12);
+  pub const Recall: Self = Self(13);
+  pub const DeleteWords: Self = Self(14);
+  pub const WithoutNotes: Self = Self(15);
+  pub const TryNow: Self = Self(16);
 
   pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 15;
+  pub const ENUM_MAX: u8 = 16;
   pub const ENUM_VALUES: &'static [Self] = &[
     Self::Typed,
     Self::Chose,
@@ -87366,6 +87372,7 @@ impl OnQuestionVariant {
     Self::OwnWords,
     Self::Stepped,
     Self::Send,
+    Self::SendWords,
     Self::Approve,
     Self::Decline,
     Self::AskBack,
@@ -87386,6 +87393,7 @@ impl OnQuestionVariant {
       Self::OwnWords => Some("OwnWords"),
       Self::Stepped => Some("Stepped"),
       Self::Send => Some("Send"),
+      Self::SendWords => Some("SendWords"),
       Self::Approve => Some("Approve"),
       Self::Decline => Some("Decline"),
       Self::AskBack => Some("AskBack"),
@@ -138968,9 +138976,10 @@ impl<'a> flatbuffers::Follow<'a> for InQuestionCan<'a> {
 
 impl<'a> InQuestionCan<'a> {
   pub const VT_SEND: flatbuffers::VOffsetT = 4;
-  pub const VT_ASK_BACK: flatbuffers::VOffsetT = 6;
-  pub const VT_KEEP: flatbuffers::VOffsetT = 8;
-  pub const VT_DISMISS: flatbuffers::VOffsetT = 10;
+  pub const VT_SEND_WORDS: flatbuffers::VOffsetT = 6;
+  pub const VT_ASK_BACK: flatbuffers::VOffsetT = 8;
+  pub const VT_KEEP: flatbuffers::VOffsetT = 10;
+  pub const VT_DISMISS: flatbuffers::VOffsetT = 12;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -138985,6 +138994,7 @@ impl<'a> InQuestionCan<'a> {
     if let Some(x) = args.dismiss { builder.add_dismiss(x); }
     if let Some(x) = args.keep { builder.add_keep(x); }
     if let Some(x) = args.ask_back { builder.add_ask_back(x); }
+    if let Some(x) = args.send_words { builder.add_send_words(x); }
     if let Some(x) = args.send { builder.add_send(x); }
     builder.finish()
   }
@@ -138996,6 +139006,13 @@ impl<'a> InQuestionCan<'a> {
     // Created from valid Table for this object
     // which contains a valid value in this slot
     unsafe { self._tab.get::<InQuestionNotYet>(InQuestionCan::VT_SEND, None)}
+  }
+  #[inline]
+  pub fn send_words(&self) -> Option<InQuestionNotYet> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InQuestionNotYet>(InQuestionCan::VT_SEND_WORDS, None)}
   }
   #[inline]
   pub fn ask_back(&self) -> Option<InQuestionNotYet> {
@@ -139028,6 +139045,7 @@ impl flatbuffers::Verifiable for InQuestionCan<'_> {
     use self::flatbuffers::Verifiable;
     v.visit_table(pos)?
      .visit_field::<InQuestionNotYet>("send", Self::VT_SEND, false)?
+     .visit_field::<InQuestionNotYet>("send_words", Self::VT_SEND_WORDS, false)?
      .visit_field::<InQuestionNotYet>("ask_back", Self::VT_ASK_BACK, false)?
      .visit_field::<InQuestionNotYet>("keep", Self::VT_KEEP, false)?
      .visit_field::<InQuestionNotYet>("dismiss", Self::VT_DISMISS, false)?
@@ -139037,6 +139055,7 @@ impl flatbuffers::Verifiable for InQuestionCan<'_> {
 }
 pub struct InQuestionCanArgs {
     pub send: Option<InQuestionNotYet>,
+    pub send_words: Option<InQuestionNotYet>,
     pub ask_back: Option<InQuestionNotYet>,
     pub keep: Option<InQuestionNotYet>,
     pub dismiss: Option<InQuestionNotYet>,
@@ -139046,6 +139065,7 @@ impl<'a> Default for InQuestionCanArgs {
   fn default() -> Self {
     InQuestionCanArgs {
       send: None,
+      send_words: None,
       ask_back: None,
       keep: None,
       dismiss: None,
@@ -139061,6 +139081,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InQuestionCanBuilder<'a, 'b, A>
   #[inline]
   pub fn add_send(&mut self, send: InQuestionNotYet) {
     self.fbb_.push_slot_always::<InQuestionNotYet>(InQuestionCan::VT_SEND, send);
+  }
+  #[inline]
+  pub fn add_send_words(&mut self, send_words: InQuestionNotYet) {
+    self.fbb_.push_slot_always::<InQuestionNotYet>(InQuestionCan::VT_SEND_WORDS, send_words);
   }
   #[inline]
   pub fn add_ask_back(&mut self, ask_back: InQuestionNotYet) {
@@ -139093,6 +139117,7 @@ impl core::fmt::Debug for InQuestionCan<'_> {
   fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
     let mut ds = f.debug_struct("InQuestionCan");
       ds.field("send", &self.send());
+      ds.field("send_words", &self.send_words());
       ds.field("ask_back", &self.ask_back());
       ds.field("keep", &self.keep());
       ds.field("dismiss", &self.dismiss());
@@ -166113,8 +166138,9 @@ impl<'a> InNotesWay<'a> {
   pub const VT_VARIANT: flatbuffers::VOffsetT = 4;
   pub const VT_NUMBER: flatbuffers::VOffsetT = 6;
   pub const VT_END: flatbuffers::VOffsetT = 8;
-  pub const VT_IS_MOVING: flatbuffers::VOffsetT = 10;
-  pub const VT_QUESTION: flatbuffers::VOffsetT = 12;
+  pub const VT_HOLDS: flatbuffers::VOffsetT = 10;
+  pub const VT_IS_MOVING: flatbuffers::VOffsetT = 12;
+  pub const VT_QUESTION: flatbuffers::VOffsetT = 14;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -166127,6 +166153,7 @@ impl<'a> InNotesWay<'a> {
   ) -> flatbuffers::WIPOffset<InNotesWay<'bldr>> {
     let mut builder = InNotesWayBuilder::new(_fbb);
     if let Some(x) = args.question { builder.add_question(x); }
+    if let Some(x) = args.holds { builder.add_holds(x); }
     if let Some(x) = args.number { builder.add_number(x); }
     builder.add_is_moving(args.is_moving);
     builder.add_end(args.end);
@@ -166157,6 +166184,13 @@ impl<'a> InNotesWay<'a> {
     unsafe { self._tab.get::<InNotesWayOut>(InNotesWay::VT_END, Some(InNotesWayOut::TakeBack)).unwrap()}
   }
   #[inline]
+  pub fn holds(&self) -> Option<InNotesCount<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InNotesCount>>(InNotesWay::VT_HOLDS, None)}
+  }
+  #[inline]
   pub fn is_moving(&self) -> bool {
     // Safety:
     // Created from valid Table for this object
@@ -166182,6 +166216,7 @@ impl flatbuffers::Verifiable for InNotesWay<'_> {
      .visit_field::<InNotesWayVariant>("variant", Self::VT_VARIANT, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("number", Self::VT_NUMBER, false)?
      .visit_field::<InNotesWayOut>("end", Self::VT_END, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InNotesCount>>("holds", Self::VT_HOLDS, false)?
      .visit_field::<bool>("is_moving", Self::VT_IS_MOVING, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("question", Self::VT_QUESTION, false)?
      .finish();
@@ -166192,6 +166227,7 @@ pub struct InNotesWayArgs<'a> {
     pub variant: InNotesWayVariant,
     pub number: Option<flatbuffers::WIPOffset<&'a str>>,
     pub end: InNotesWayOut,
+    pub holds: Option<flatbuffers::WIPOffset<InNotesCount<'a>>>,
     pub is_moving: bool,
     pub question: Option<flatbuffers::WIPOffset<&'a str>>,
 }
@@ -166202,6 +166238,7 @@ impl<'a> Default for InNotesWayArgs<'a> {
       variant: InNotesWayVariant::Sending,
       number: None,
       end: InNotesWayOut::TakeBack,
+      holds: None,
       is_moving: false,
       question: None,
     }
@@ -166224,6 +166261,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InNotesWayBuilder<'a, 'b, A> {
   #[inline]
   pub fn add_end(&mut self, end: InNotesWayOut) {
     self.fbb_.push_slot::<InNotesWayOut>(InNotesWay::VT_END, end, InNotesWayOut::TakeBack);
+  }
+  #[inline]
+  pub fn add_holds(&mut self, holds: flatbuffers::WIPOffset<InNotesCount<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InNotesCount>>(InNotesWay::VT_HOLDS, holds);
   }
   #[inline]
   pub fn add_is_moving(&mut self, is_moving: bool) {
@@ -166254,6 +166295,7 @@ impl core::fmt::Debug for InNotesWay<'_> {
       ds.field("variant", &self.variant());
       ds.field("number", &self.number());
       ds.field("end", &self.end());
+      ds.field("holds", &self.holds());
       ds.field("is_moving", &self.is_moving());
       ds.field("question", &self.question());
       ds.finish()
@@ -203497,7 +203539,8 @@ impl<'a> flatbuffers::Follow<'a> for InPermissionsChoice<'a> {
 
 impl<'a> InPermissionsChoice<'a> {
   pub const VT_VARIANT: flatbuffers::VOffsetT = 4;
-  pub const VT_COMPUTER: flatbuffers::VOffsetT = 6;
+  pub const VT_COMPUTERS: flatbuffers::VOffsetT = 6;
+  pub const VT_COMPUTER: flatbuffers::VOffsetT = 8;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -203510,6 +203553,7 @@ impl<'a> InPermissionsChoice<'a> {
   ) -> flatbuffers::WIPOffset<InPermissionsChoice<'bldr>> {
     let mut builder = InPermissionsChoiceBuilder::new(_fbb);
     if let Some(x) = args.computer { builder.add_computer(x); }
+    if let Some(x) = args.computers { builder.add_computers(x); }
     builder.add_variant(args.variant);
     builder.finish()
   }
@@ -203521,6 +203565,13 @@ impl<'a> InPermissionsChoice<'a> {
     // Created from valid Table for this object
     // which contains a valid value in this slot
     unsafe { self._tab.get::<InPermissionsChoiceVariant>(InPermissionsChoice::VT_VARIANT, Some(InPermissionsChoiceVariant::Everywhere)).unwrap()}
+  }
+  #[inline]
+  pub fn computers(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InPermissionsComputerName<'a>>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InPermissionsComputerName>>>>(InPermissionsChoice::VT_COMPUTERS, None)}
   }
   #[inline]
   pub fn computer(&self) -> Option<InPermissionsComputerName<'a>> {
@@ -203539,6 +203590,7 @@ impl flatbuffers::Verifiable for InPermissionsChoice<'_> {
     use self::flatbuffers::Verifiable;
     v.visit_table(pos)?
      .visit_field::<InPermissionsChoiceVariant>("variant", Self::VT_VARIANT, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InPermissionsComputerName>>>>("computers", Self::VT_COMPUTERS, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InPermissionsComputerName>>("computer", Self::VT_COMPUTER, false)?
      .finish();
     Ok(())
@@ -203546,6 +203598,7 @@ impl flatbuffers::Verifiable for InPermissionsChoice<'_> {
 }
 pub struct InPermissionsChoiceArgs<'a> {
     pub variant: InPermissionsChoiceVariant,
+    pub computers: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InPermissionsComputerName<'a>>>>>,
     pub computer: Option<flatbuffers::WIPOffset<InPermissionsComputerName<'a>>>,
 }
 impl<'a> Default for InPermissionsChoiceArgs<'a> {
@@ -203553,6 +203606,7 @@ impl<'a> Default for InPermissionsChoiceArgs<'a> {
   fn default() -> Self {
     InPermissionsChoiceArgs {
       variant: InPermissionsChoiceVariant::Everywhere,
+      computers: None,
       computer: None,
     }
   }
@@ -203566,6 +203620,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InPermissionsChoiceBuilder<'a, 
   #[inline]
   pub fn add_variant(&mut self, variant: InPermissionsChoiceVariant) {
     self.fbb_.push_slot::<InPermissionsChoiceVariant>(InPermissionsChoice::VT_VARIANT, variant, InPermissionsChoiceVariant::Everywhere);
+  }
+  #[inline]
+  pub fn add_computers(&mut self, computers: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InPermissionsComputerName<'b >>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InPermissionsChoice::VT_COMPUTERS, computers);
   }
   #[inline]
   pub fn add_computer(&mut self, computer: flatbuffers::WIPOffset<InPermissionsComputerName<'b >>) {
@@ -203590,6 +203648,7 @@ impl core::fmt::Debug for InPermissionsChoice<'_> {
   fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
     let mut ds = f.debug_struct("InPermissionsChoice");
       ds.field("variant", &self.variant());
+      ds.field("computers", &self.computers());
       ds.field("computer", &self.computer());
       ds.finish()
   }

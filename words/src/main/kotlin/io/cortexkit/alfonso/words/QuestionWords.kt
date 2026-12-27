@@ -294,6 +294,12 @@ object QuestionWords {
         }
     }
 
+    /** Why the person's own words can't be sent now, whether an option is chosen or not. Null when they can. */
+    fun cantSendWords(page: Page): Sentence? = when (val allowed = page.can.sendWords) {
+        Allowed.Yes -> null
+        is Allowed.No -> notYet(allowed.why, What.Answer, page)
+    }
+
     private fun notYet(why: NotYet, what: What, page: Page): Sentence? = when (why) {
         NotYet.NotOpen -> say(R.string.cant_not_open)
         NotYet.CannotAnswer -> page.answering?.let(::cannot)

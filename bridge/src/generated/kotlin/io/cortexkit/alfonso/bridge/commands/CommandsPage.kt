@@ -53,7 +53,10 @@ data class Card(
     val doing: Doing?,
     /** A line about the last press. It goes with the next change or press. */
     val notice: Notice?,
-    /** Magic Context is already summarizing this chat by itself, and a run now would join that. */
+    /**
+     * Magic Context is already summarizing this chat by itself, and a run now would join that. Not when the command
+     * can't run now.
+     */
     val joinsSummary: Boolean,
     /** The person can take the command out of the field. */
     val canBeDropped: Boolean,

@@ -272,13 +272,18 @@ class FeatureWordsTest {
     @Test
     fun `how much of a subscription is left`() {
         fun used(percent: Double, tone: Tone, resetsAt: Long?) = Finished.text(quotas.used(Limit("l", LimitName.Week, percent, tone, resetsAt), now))
-        assertEquals("37.5% · in 2h 13m", used(37.5, Tone.Plenty, now + 2 * HOUR + 13 * MINUTE))
-        assertEquals("88% · in 1d 6h", used(88.0, Tone.Tight, now + 30 * HOUR))
-        assertEquals("10% · in 6d", used(10.0, Tone.Plenty, now + 6 * DAY))
+        assertEquals("37.5% used · in 2h 13m", used(37.5, Tone.Plenty, now + 2 * HOUR + 13 * MINUTE))
+        assertEquals("88% used · in 1d 6h", used(88.0, Tone.Tight, now + 30 * HOUR))
+        assertEquals("10% used · in 6d", used(10.0, Tone.Plenty, now + 6 * DAY))
         assertEquals("Used up · back in 2h", used(100.0, Tone.UsedUp, now + 2 * HOUR))
-        assertEquals("no time stands beside a number that is old", "100%", used(100.0, Tone.Tight, now - 1))
+        assertEquals("no time stands beside a number that is old", "100% used", used(100.0, Tone.Tight, now - 1))
         fun below(name: LimitName) = Finished.text(quotas.below(Shows.Limit(name, 0.5, Tone.Plenty)))
-        assertEquals(listOf("week left", "5 hours left", "day left", "“Opus” left"), listOf(LimitName.Week, LimitName.Hours(5), LimitName.Day, LimitName.Named("Opus")).map(::below))
+        assertEquals(
+            listOf("Weekly limit left", "5-hour limit left", "1-hour limit left", "Daily limit left", "3-day limit left", "Monthly limit left", "90-minute limit left", "“Opus” left", "Limit left"),
+            listOf(
+                LimitName.Week, LimitName.Hours(5), LimitName.Hours(1), LimitName.Day, LimitName.Days(3), LimitName.Month, LimitName.Minutes(90), LimitName.Named("Opus"), LimitName.Unnamed,
+            ).map(::below),
+        )
         val together = Together(LimitName.Week, 2, 0.94, listOf(0.6, 0.46), Tone.Plenty)
         assertEquals("Week together", Finished.text(quotas.together(together)))
         assertEquals("0.9 of 2 left", Finished.text(quotas.left(together)))

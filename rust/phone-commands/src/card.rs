@@ -551,6 +551,8 @@ impl Card {
             let section = place.heard.and_then(|heard| heard.section.as_ref());
             section.is_some_and(Section::would_be_joined)
         };
+        // The preview says why there can be no run now, so nothing is said of what one would join.
+        let is_refused = (self.shown.as_ref()).is_some_and(|shown| !shown.preview.look.is_possible);
         page::Card {
             key: self.command.key.clone(),
             title: self.command.title.clone(),
@@ -566,7 +568,7 @@ impl Card {
             }),
             doing,
             notice: self.notice.clone(),
-            joins_summary: self.rests() && self.is_summary() && would_join(),
+            joins_summary: self.rests() && self.is_summary() && !is_refused && would_join(),
             can_be_dropped: self.run().is_none(),
         }
     }

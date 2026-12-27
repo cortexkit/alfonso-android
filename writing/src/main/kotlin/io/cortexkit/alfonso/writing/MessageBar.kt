@@ -272,6 +272,8 @@ private fun InField(card: Card, to: To, does: (OnBar) -> Unit) {
     val seen = card.preview.shown?.id
     CommandInBar(
         own(card.title), if (card.canBeDropped) say(R.string.command_remove) else null, { does(OnBar.DropsCommand) },
-        if (run == null) null else ({ RunButton(say(words.run(card)), run.press.isHeld, { wasHeld -> if (seen != null) does(OnBar.Runs(seen, wasHeld)) }, isOn = run.isOn && seen != null) }),
+        if (run == null) null else ({
+            RunButton(say(words.runShort(card)), run.press.isHeld, { wasHeld -> if (seen != null) does(OnBar.Runs(seen, wasHeld)) }, isOn = run.isOn && seen != null, said = say(words.run(card)))
+        }),
     )
 }
