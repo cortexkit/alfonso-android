@@ -44,8 +44,12 @@ abstract class RowChecks(seed: Int) {
     }
 
     private fun takeKeys(filling: Filling) {
+        if (filling is Filling.Name) filling.unnamed?.let { takeKeys(say(it.resource)) }
         if (filling is Filling.Words) takeKeys(filling.sentence)
         if (filling is Filling.Pieces) filling.pieces.forEach(::takeKeys)
+        if (filling is Filling.Listed) filling.items.forEach(::takeKeys)
+        if (filling is Filling.Span) takeKeys(filling.sentence)
+        if (filling is Filling.Relative) takeKeys(filling.fallback)
     }
 
     /** Hears of each sentence and of each one inside of it. */

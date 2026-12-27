@@ -57,8 +57,8 @@ class CommandWords(private val fonso: String?, private val computer: ComputerNam
     /** New reasons can come at any time. The person never sees one, only that it can't run. */
     private fun cannot(reason: String?, service: String): Sentence = when (reason) {
         "nothing_to_land" -> say(R.string.command_cant_nothing)
-        "queued_in_recent_tail" -> say(R.string.command_cant_recent, theFonso(fonso))
-        "thinking_hold" -> say(R.string.command_cant_thinking, theFonsoFirst(fonso))
+        "queued_in_recent_tail" -> say(R.string.command_cant_recent, calledFonso(fonso))
+        "thinking_hold" -> say(R.string.command_cant_thinking, calledFonso(fonso))
         "summary_running" -> say(R.string.command_cant_summary)
         "not_managed" -> say(R.string.command_cant_not_managed, partFirst(service))
         "not_bound" -> say(R.string.command_cant_not_there, partFirst(service))
@@ -95,9 +95,9 @@ class CommandWords(private val fonso: String?, private val computer: ComputerNam
     private fun nothing(why: WhyNothing, key: CommandKey): Sentence = when (why) {
         WhyNothing.Stale -> say(R.string.command_changed)
         WhyNothing.NotReady -> say(R.string.command_not_ready)
-        WhyNothing.NotReached -> say(R.string.command_not_reached, part(key.service), computer.inside())
+        WhyNothing.NotReached -> say(R.string.command_not_reached, part(key.service), computer.calledComputer())
         WhyNothing.NotStored -> say(R.string.command_not_stored)
-        WhyNothing.NotAllowed -> say(R.string.command_not_allowed, computer.inside())
+        WhyNothing.NotAllowed -> say(R.string.command_not_allowed, computer.calledComputer())
         WhyNothing.ValueNotTaken -> say(R.string.command_value_refused)
         is WhyNothing.Said -> when (why.word) {
             "approval_declined" -> say(R.string.command_declined)
@@ -114,11 +114,11 @@ class CommandWords(private val fonso: String?, private val computer: ComputerNam
     /** How a run has ended, in no other sense than its service has said it. */
     fun ended(ended: Ended): Sentence = when (val how = ended.how) {
         How.Applied -> say(R.string.command_done)
-        How.Scheduled -> say(R.string.command_scheduled, theFonso(fonso))
+        How.Scheduled -> say(R.string.command_scheduled, calledFonso(fonso))
         How.Started -> say(R.string.command_started)
         is How.NothingRan -> nothing(how.why, ended.key)
         is How.OtherWord -> say(R.string.command_other_end)
-        How.Open -> say(R.string.command_uncertain, theFonso(fonso))
+        How.Open -> say(R.string.command_uncertain, calledFonso(fonso))
     }
 
     /** The button that opens what a run has made. */
@@ -163,7 +163,7 @@ class CommandWords(private val fonso: String?, private val computer: ComputerNam
 
     private fun finished(summary: Summary, step: SummaryStep.Finished, now: Long, clock: Clock): Heading {
         val title = summary.done?.let { say(R.string.command_summarized, Filling.Words(count(R.plurals.lost_posts, it))) } ?: say(R.string.context_summarized)
-        val means = say(R.string.command_summary_means, theFonso(fonso))
+        val means = say(R.string.command_summary_means, calledFonso(fonso))
         val began = summary.started?.let { clock.near(it, now) } ?: return Heading(title, means)
         val ended = step.ended?.let { clock.near(it, now) } ?: return Heading(title, means)
         val text = say(R.string.command_summary_from_to, Filling.Time(began.text), Filling.Time(ended.text), Filling.Words(means))

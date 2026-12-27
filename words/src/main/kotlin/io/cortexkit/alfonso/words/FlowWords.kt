@@ -130,19 +130,19 @@ class FlowWords(private val fonso: (FonsoId) -> String?, private val computer: (
     fun moved(sheet: Sheet): Sentence? = when (val standing = sheet.card.standing) {
         Standing.WaitsAfterMove -> {
             val who = (sheet.card.reaches as? Reaches.Fonso)?.let { nameOf(fonso(it.fonso)) } ?: words(R.string.flow_its_fonso)
-            say(R.string.flow_moved_here, who, inside(sheet.computer))
+            say(R.string.flow_moved_here, who, called(sheet.computer))
         }
         // The computer's finished sentence says why it doesn't run here and what helps, and stays whole.
         is Standing.AfterMove -> reported(standing.says.text)
         else -> null
     }
 
-    private fun called(fonso: FonsoId): Filling = aFonso(this.fonso(fonso))
+    private fun called(fonso: FonsoId): Filling = calledFonso(this.fonso(fonso))
 
     /** Whom it serves, beside the label "Reaches". */
     fun reaches(reaches: Reaches): Sentence = when (reaches) {
         Reaches.EveryFonso -> say(R.string.flow_every_fonso)
-        is Reaches.Fonso -> say(R.string.name_alone, aFonsoFirst(fonso(reaches.fonso)))
+        is Reaches.Fonso -> say(R.string.name_alone, calledFonso(fonso(reaches.fonso)))
         is Reaches.Workspace -> nameOf(reaches.name?.text)?.let { say(R.string.name_alone, it) } ?: say(R.string.flow_a_workspace)
         Reaches.Nobody -> say(R.string.flow_nobody)
         Reaches.Unknown -> say(R.string.flow_reaches_unknown)
@@ -193,7 +193,7 @@ class FlowWords(private val fonso: (FonsoId) -> String?, private val computer: (
         val time = since?.let { Filling.Time(it.text) }
         val (title, text) = if (hold.waitsForComputer) {
             val until = if (time == null) say(R.string.flow_hold_until) else say(R.string.flow_hold_until_since, time)
-            say(R.string.flow_hold, computer(on).inside()) to until
+            say(R.string.flow_hold, computer(on).calledComputer()) to until
         } else {
             say(R.string.flow_hold_other) to time?.let { say(R.string.flow_hold_since, it) }
         }
@@ -228,16 +228,16 @@ class FlowWords(private val fonso: (FonsoId) -> String?, private val computer: (
                 Action.Resume -> R.string.flow_unsure_resume
                 Action.Uninstall -> R.string.flow_unsure_uninstall
             },
-            computer(on).first(),
+            computer(on).calledComputer(),
         )
-        is Tapped.NotReached -> say(R.string.flow_not_reached, computer(on).inside())
+        is Tapped.NotReached -> say(R.string.flow_not_reached, computer(on).calledComputer())
         is Tapped.Refused -> refusal(tapped.refusal, tapped.action, computer(on))
     }
 
     private fun refusal(refusal: Refusal, action: Action, computer: PairedName?): Sentence = when (refusal) {
         Refusal.ManagedByCore -> when (action) {
-            Action.Uninstall -> say(R.string.flow_refused_managed, computer.inside())
-            Action.Pause, Action.Resume -> say(R.string.flow_refused_managed_other, computer.inside())
+            Action.Uninstall -> say(R.string.flow_refused_managed, computer.calledComputer())
+            Action.Pause, Action.Resume -> say(R.string.flow_refused_managed_other, computer.calledComputer())
         }
         Refusal.PersonaOff -> say(R.string.flow_refused_persona_off)
         Refusal.FonsoRetired -> say(R.string.flow_refused_retired)
@@ -245,17 +245,17 @@ class FlowWords(private val fonso: (FonsoId) -> String?, private val computer: (
             Action.Resume -> say(R.string.flow_refused_removed)
             Action.Pause, Action.Uninstall -> say(R.string.flow_refused_already_removed)
         }
-        Refusal.NotFound -> say(R.string.flow_refused_gone, computer.first())
-        Refusal.NotPermitted -> say(R.string.flow_refused_owner, computer.first())
-        Refusal.NotConfirmed -> say(R.string.flow_refused_unconfirmed, computer.first())
-        is Refusal.Other -> say(R.string.flow_refused_other, computer.first())
+        Refusal.NotFound -> say(R.string.flow_refused_gone, computer.calledComputer())
+        Refusal.NotPermitted -> say(R.string.flow_refused_owner, computer.calledComputer())
+        Refusal.NotConfirmed -> say(R.string.flow_refused_unconfirmed, computer.calledComputer())
+        is Refusal.Other -> say(R.string.flow_refused_other, computer.calledComputer())
     }
 
     /** The question before something is uninstalled. The yes is [action], the no is "Cancel". */
     fun question(question: Question, now: Long): Heading {
         val (name, changesAt) = named(question.name, now, isInside = true)
         val stops = if (question.forEveryFonso) R.string.flow_uninstall_stops_every else R.string.flow_uninstall_stops
-        return Heading(say(R.string.flow_uninstall_ask, name), say(stops, inside(question.computer)), changesAt)
+        return Heading(say(R.string.flow_uninstall_ask, name), say(stops, called(question.computer)), changesAt)
     }
 
     // ---- Groups and templates ----
@@ -295,15 +295,9 @@ class FlowWords(private val fonso: (FonsoId) -> String?, private val computer: (
             when {
                 makers.list.isEmpty() -> say(R.string.template_no_fonso)
                 names.isEmpty() -> say(R.string.template_some_persona)
-                else -> say(R.string.template_persona, either(all))
+                else -> say(R.string.template_persona, listed(all, alternatives = true)!!)
             }
         }
-    }
-
-    /** "Alfonso, Writer or Tester". */
-    private fun either(names: List<Filling>): Filling {
-        if (names.size == 1) return names.single()
-        return words(R.string.flow_or, names.dropLast(1).reduce { all, next -> words(R.string.list_comma, all, next) }, names.last())
     }
 
     /** What kind of thing a template asks for. The values of a choice stand below as they are. */
@@ -323,7 +317,7 @@ class FlowWords(private val fonso: (FonsoId) -> String?, private val computer: (
 
     private fun within(seconds: Long): Sentence {
         val end = if (seconds > Long.MAX_VALUE / SECOND) null else Spans.inWords(seconds * SECOND, 0)
-        return end?.let { say(R.string.template_moment_within, Filling.Words(it.words)) } ?: say(R.string.template_moment)
+        return end?.let { say(R.string.template_moment_within, Filling.Span(it.words)) } ?: say(R.string.template_moment)
     }
 
     /** That a copy can do without it. Null when it can't. */
@@ -351,22 +345,22 @@ class FlowWords(private val fonso: (FonsoId) -> String?, private val computer: (
 
     /** Something that the person has to know about the list. @param filter the Fonso of the filter, for [Note.MayReach]. */
     fun note(note: Note, filter: FonsoId?, now: Long): Heading = when (note) {
-        is Note.NotYetRead -> Heading(say(R.string.perm_note_not_yet, first(note.computer)))
+        is Note.NotYetRead -> Heading(say(R.string.perm_note_not_yet, called(note.computer)))
         is Note.Silent -> note.since?.let { clock.near(it, now) }?.let {
-            Heading(say(R.string.bell_computer_silent, first(note.computer)), say(R.string.flow_note_from, Filling.Time(it.text)), it.changesAt)
-        } ?: Heading(say(R.string.flow_note_silent, first(note.computer)))
+            Heading(say(R.string.bell_computer_silent, called(note.computer)), say(R.string.flow_note_from, Filling.Time(it.text)), it.changesAt)
+        } ?: Heading(say(R.string.flow_note_silent, called(note.computer)))
         is Note.NotAllowed -> Heading(
             when (note.why) {
-                Refusal.NotPermitted -> say(R.string.flow_refused_owner, first(note.computer))
-                Refusal.NotConfirmed -> say(R.string.flow_refused_unconfirmed, first(note.computer))
+                Refusal.NotPermitted -> say(R.string.flow_refused_owner, called(note.computer))
+                Refusal.NotConfirmed -> say(R.string.flow_refused_unconfirmed, called(note.computer))
                 Refusal.ManagedByCore, Refusal.PersonaOff, Refusal.FonsoRetired, Refusal.Removed, Refusal.NotFound, is Refusal.Other ->
-                    say(R.string.flow_note_closed, first(note.computer))
+                    say(R.string.flow_note_closed, called(note.computer))
             },
         )
-        is Note.NotOffered -> Heading(say(R.string.flow_note_closed, first(note.computer)))
-        is Note.Unreadable -> Heading(say(R.string.flow_note_unreadable, number(note.count), inside(note.computer)))
-        is Note.NoTemplates -> Heading(say(R.string.flow_note_no_templates, inside(note.computer)))
-        is Note.TemplatesUnreadable -> Heading(count(R.plurals.flow_note_templates, note.count, inside(note.computer)))
+        is Note.NotOffered -> Heading(say(R.string.flow_note_closed, called(note.computer)))
+        is Note.Unreadable -> Heading(say(R.string.flow_note_unreadable, number(note.count), called(note.computer)))
+        is Note.NoTemplates -> Heading(say(R.string.flow_note_no_templates, called(note.computer)))
+        is Note.TemplatesUnreadable -> Heading(count(R.plurals.flow_note_templates, note.count, called(note.computer)))
         is Note.MayReach -> Heading(count(R.plurals.flow_note_may_reach, note.count, filter?.let { nameOf(fonso(it)) } ?: words(R.string.this_fonso)))
     }
 
@@ -399,7 +393,7 @@ class FlowWords(private val fonso: (FonsoId) -> String?, private val computer: (
 
     /** What stands on the button of the filter: "All flows", "Failed · Juniper". */
     fun filter(filter: Filter): Sentence {
-        val who = filter.fonso?.let { say(R.string.name_alone, aFonsoFirst(fonso(it))) }
+        val who = filter.fonso?.let { say(R.string.name_alone, calledFonso(fonso(it))) }
         return if (filter.which == Which.All) who ?: say(R.string.flows_all) else which(filter.which).then(who)
     }
 
@@ -456,14 +450,14 @@ class FlowWords(private val fonso: (FonsoId) -> String?, private val computer: (
     }
 
     private fun every(seconds: Long): Sentence? {
-        val (unit, one, many) = when {
+        val (unit, words) = when {
             seconds <= 0 -> return null
-            seconds % (DAY / SECOND) == 0L -> Triple(DAY / SECOND, R.string.flow_every_day, R.string.flow_every_days)
-            seconds % (HOUR / SECOND) == 0L -> Triple(HOUR / SECOND, R.string.flow_every_hour, R.string.flow_every_hours)
-            seconds % (MINUTE / SECOND) == 0L -> Triple(MINUTE / SECOND, R.string.flow_every_minute, R.string.flow_every_minutes)
-            else -> Triple(1L, R.string.flow_every_second, R.string.flow_every_seconds)
+            seconds % (DAY / SECOND) == 0L -> (DAY / SECOND) to R.plurals.flow_every_days
+            seconds % (HOUR / SECOND) == 0L -> (HOUR / SECOND) to R.plurals.flow_every_hours
+            seconds % (MINUTE / SECOND) == 0L -> (MINUTE / SECOND) to R.plurals.flow_every_minutes
+            else -> 1L to R.plurals.flow_every_seconds
         }
-        return if (seconds == unit) say(one) else say(many, number(seconds / unit))
+        return count(words, seconds / unit)
     }
 
     private fun event(event: FiresOn.Event): Sentence? = when (event.module to event.name) {
@@ -484,7 +478,7 @@ class FlowWords(private val fonso: (FonsoId) -> String?, private val computer: (
         null -> null
         is KeptBy.Persona -> persona(by.personaName)?.let { say(R.string.flow_kept_by_persona, it) } ?: say(R.string.flow_kept_by_a_persona)
         is KeptBy.Module -> say(R.string.flow_kept_by, partFirst(by.text))
-        KeptBy.Other -> say(R.string.flow_kept_by_other, inside(sheet.computer))
+        KeptBy.Other -> say(R.string.flow_kept_by_other, called(sheet.computer))
     }
 
     /** A key that is missing. The name of the connection stands below as it is. */
@@ -504,7 +498,7 @@ class FlowWords(private val fonso: (FonsoId) -> String?, private val computer: (
         Details.Reading -> say(R.string.flow_details_reading)
         Details.NotRead -> say(R.string.flow_details_unread)
         Details.NotYet -> say(R.string.flow_details_later)
-        Details.Gone -> say(R.string.flow_refused_gone, first(sheet.computer))
+        Details.Gone -> say(R.string.flow_refused_gone, called(sheet.computer))
         is Details.Here -> null
     }
 
@@ -550,7 +544,7 @@ class FlowWords(private val fonso: (FonsoId) -> String?, private val computer: (
                 },
             )
             InstallState.Expired -> say(R.string.flow_install_expired)
-            InstallState.Rejected -> say(R.string.flow_install_rejected, inside(on))
+            InstallState.Rejected -> say(R.string.flow_install_rejected, called(on))
             InstallState.Stale -> say(R.string.flow_install_stale)
             is InstallState.Other -> say(R.string.flow_install_unknown)
         }
@@ -575,6 +569,5 @@ class FlowWords(private val fonso: (FonsoId) -> String?, private val computer: (
         return by?.then(how) ?: how
     }
 
-    private fun first(computer: ComputerName) = PairedName(computer.name, computer.mark).first()
-    private fun inside(computer: ComputerName) = PairedName(computer.name, computer.mark).inside()
+    private fun called(computer: ComputerName) = PairedName(computer.name, computer.mark).calledComputer()
 }

@@ -21,7 +21,7 @@ object DocumentWords {
     fun state(page: Page, computer: ComputerName?): Sentence? = when (val state = page.state) {
         State.Loading -> say(R.string.doc_loading)
         is State.Large -> say(if (state.mayBeOpened) R.string.doc_large else R.string.doc_large_share)
-        is State.Playing -> if (state.isStuck) say(R.string.doc_stuck, computer.first()) else null
+        is State.Playing -> if (state.isStuck) say(R.string.doc_stuck, computer.calledComputer()) else null
         State.BeingWritten -> say(R.string.doc_being_written)
         is State.Ready -> when (state.kind) {
             is Kind.Other -> say(R.string.doc_other_app)
@@ -38,15 +38,15 @@ object DocumentWords {
 
     private fun trouble(why: Trouble, size: Long?, computer: ComputerName?): Sentence = when (why) {
         Trouble.Gone -> say(R.string.doc_gone)
-        Trouble.Denied -> say(R.string.doc_denied, computer.first())
+        Trouble.Denied -> say(R.string.doc_denied, computer.calledComputer())
         Trouble.TooLarge -> size?.let { say(R.string.doc_too_large_at, sized(it)) } ?: say(R.string.doc_too_large)
-        Trouble.NotReachable -> say(R.string.doc_not_reachable, computer.first())
+        Trouble.NotReachable -> say(R.string.doc_not_reachable, computer.calledComputer())
         Trouble.KeepsChanging -> say(R.string.doc_keeps_changing)
         Trouble.Damaged -> say(R.string.doc_damaged)
         Trouble.NotStored -> say(R.string.doc_not_stored)
-        Trouble.NotOffered -> say(R.string.doc_not_offered, computer.first())
-        Trouble.Unpaired -> say(R.string.doc_unpaired, computer.first())
-        is Trouble.Refused -> say(R.string.doc_refused, computer.first())
+        Trouble.NotOffered -> say(R.string.doc_not_offered, computer.calledComputer())
+        Trouble.Unpaired -> say(R.string.doc_unpaired, computer.calledComputer())
+        is Trouble.Refused -> say(R.string.doc_refused, computer.calledComputer())
     }
 
     // What became of a file that goes out of the app.
@@ -80,7 +80,7 @@ object DocumentWords {
     fun pdfUnreadable(pages: Int): Sentence? = if (pages > 0) count(R.plurals.pdf_pages_unreadable, pages.toLong()) else null
 
     /** That the computer has another version by now. Beside it stands "Show the newer version". */
-    fun newer(page: Page, computer: ComputerName?): Sentence? = if (page.newer && !page.sourceIsGone) say(R.string.doc_newer, computer.first()) else null
+    fun newer(page: Page, computer: ComputerName?): Sentence? = if (page.newer && !page.sourceIsGone) say(R.string.doc_newer, computer.calledComputer()) else null
 
     /**
      * Above a document whose file has gone from its computer while the page was open. Null as long as it's there. A newer version of it was seen before that
@@ -137,35 +137,35 @@ object DocumentWords {
         WebState.NotAsked, WebState.Preparing, is WebState.There -> null
         is WebState.Refused -> noPage(state.why, computer)
         is WebState.Failed -> when (state.why) {
-            PageTrouble.Busy -> say(R.string.web_busy, computer.first())
+            PageTrouble.Busy -> say(R.string.web_busy, computer.calledComputer())
             PageTrouble.FilesUnreadable -> say(R.string.web_files_unreadable)
-            PageTrouble.NoCopy -> say(R.string.web_no_copy, computer.first())
-            PageTrouble.NotReachable -> say(R.string.doc_not_reachable, computer.first())
+            PageTrouble.NoCopy -> say(R.string.web_no_copy, computer.calledComputer())
+            PageTrouble.NotReachable -> say(R.string.doc_not_reachable, computer.calledComputer())
             PageTrouble.Damaged -> say(R.string.web_damaged)
             PageTrouble.NotStored -> say(R.string.doc_not_stored)
-            PageTrouble.Other -> say(R.string.web_failed, computer.first())
+            PageTrouble.Other -> say(R.string.web_failed, computer.calledComputer())
         }
     }
 
     private fun noPage(why: NoPage, computer: ComputerName?): Sentence = when (why) {
-        NoPage.SessionUnknown -> say(R.string.web_session_unknown, computer.first())
+        NoPage.SessionUnknown -> say(R.string.web_session_unknown, computer.calledComputer())
         NoPage.NotOffered -> say(R.string.web_not_offered)
         NoPage.NotReadable -> say(R.string.web_not_readable)
         NoPage.TooLarge -> say(R.string.web_too_large)
         NoPage.NotAPage -> say(R.string.web_not_a_page)
         NoPage.NotConnected -> say(R.string.web_not_connected)
-        NoPage.WhichSession -> say(R.string.web_which_session, computer.first())
-        NoPage.NotUnderstood -> say(R.string.web_not_understood, computer.first())
-        NoPage.ReaderRefused -> say(R.string.web_reader_refused, computer.inside())
-        NoPage.NotPaired -> say(R.string.web_not_paired, computer.first())
+        NoPage.WhichSession -> say(R.string.web_which_session, computer.calledComputer())
+        NoPage.NotUnderstood -> say(R.string.web_not_understood, computer.calledComputer())
+        NoPage.ReaderRefused -> say(R.string.web_reader_refused, computer.calledComputer())
+        NoPage.NotPaired -> say(R.string.web_not_paired, computer.calledComputer())
         NoPage.QuestionGone -> say(R.string.web_question_gone)
-        NoPage.ArtifactGone -> say(R.string.web_artifact_gone, computer.first())
+        NoPage.ArtifactGone -> say(R.string.web_artifact_gone, computer.calledComputer())
         is NoPage.OnlyALink -> say(if (why.onAQuestion) R.string.web_link_attached else R.string.web_link)
         NoPage.NotOnTheQuestion -> say(R.string.web_not_on_question)
         // Which rule it breaks says nothing to a person.
-        is NoPage.NotAccepted -> say(R.string.web_not_accepted, computer.inside())
-        NoPage.Unpaired -> say(R.string.doc_unpaired, computer.first())
-        is NoPage.Other -> say(R.string.web_failed, computer.first())
+        is NoPage.NotAccepted -> say(R.string.web_not_accepted, computer.calledComputer())
+        NoPage.Unpaired -> say(R.string.doc_unpaired, computer.calledComputer())
+        is NoPage.Other -> say(R.string.web_failed, computer.calledComputer())
     }
 
     /**

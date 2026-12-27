@@ -48,12 +48,12 @@ import io.cortexkit.alfonso.bridge.hiring.Written
 object HiringWords {
     /** "Juniper proposes hiring a Fonso". It takes the place of [QuestionWords.title]. */
     fun title(proposed: Proposed, head: String?): Sentence = when (proposed) {
-        is Proposed.Hire -> say(R.string.hire_proposes, aFonsoFirst(head))
-        is Proposed.Retire -> say(R.string.retire_proposes, aFonsoFirst(head), aFonso(proposed.toRetire.name))
+        is Proposed.Hire -> say(R.string.hire_proposes, calledFonso(head))
+        is Proposed.Retire -> say(R.string.retire_proposes, calledFonso(head), calledFonso(proposed.toRetire.name))
     }
 
     /** The heading above the reason, which is the Fonso's own. */
-    fun reason(head: String?): Sentence = say(R.string.hire_reason, theFonsoFirst(head))
+    fun reason(head: String?): Sentence = say(R.string.hire_reason, calledFonso(head))
 
     /** Where it would work: a project by its name, or "Harbour workspace". Null when nobody knows the name. */
     fun place(hire: ToHire): Sentence? = place(hire.place?.name, hire.isWorkspace)
@@ -71,13 +71,13 @@ object HiringWords {
     /** The persona: its title, or that Juniper has written a new one. */
     fun persona(persona: PersonaShown, hire: ToHire, head: String?): Sentence = when (persona) {
         is PersonaShown.Known -> {
-            val name = nameOf(persona.persona.name) ?: words(R.string.hire_other_persona)
+            val name = calledPersona(persona.persona.name)
             nameOf(persona.version)?.let { say(R.string.hire_persona_version, name, it) } ?: say(R.string.name_alone, name)
         }
         is PersonaShown.Written -> {
             val workspace = nameOf(hire.place?.name)?.takeIf { hire.isWorkspace }
             val place = workspace?.let { words(R.string.hire_the_workspace, it) } ?: words(R.string.hire_its_workspace)
-            say(R.string.hire_persona_new, theFonso(head), place)
+            say(R.string.hire_persona_new, calledFonso(head), place)
         }
     }
 
@@ -130,24 +130,24 @@ object HiringWords {
         CannotHire.HasChoices -> say(R.string.hire_has_choices)
         CannotHire.NotAllShown -> say(R.string.hire_not_all_shown)
         CannotHire.StillReading -> say(R.string.hire_still_reading)
-        CannotHire.NotOffered -> say(R.string.hire_not_offered, computer.inside())
+        CannotHire.NotOffered -> computer?.let { say(R.string.hire_not_offered, it.calledComputer()) } ?: say(R.string.hire_not_offered_unknown)
     }
 
     /** What retiring means, or that it can't be done here or not yet. It stands above the button. */
     fun retiring(retire: ToRetire): Sentence = when {
-        retire.canRetire -> say(R.string.retire_permanent, theFonsoFirst(retire.name))
+        retire.canRetire -> say(R.string.retire_permanent, calledFonso(retire.name))
         retire.isReading -> say(R.string.hire_still_reading)
-        else -> say(R.string.retire_not_here, theFonsoFirst(retire.name))
+        else -> say(R.string.retire_not_here, calledFonso(retire.name))
     }
 
     /** The yes. For a retirement it has to be held. */
     fun yes(proposed: Proposed): Sentence = when (proposed) {
-        is Proposed.Hire -> say(R.string.hire_button, aFonso(proposed.toHire.name))
-        is Proposed.Retire -> say(R.string.retire_hold, theFonso(proposed.toRetire.name))
+        is Proposed.Hire -> say(R.string.hire_button, calledFonso(proposed.toHire.name))
+        is Proposed.Retire -> say(R.string.retire_hold, calledFonso(proposed.toRetire.name))
     }
 
     /** "Tell Juniper why (optional)", in the field for a no. */
-    fun tellWhy(head: String?): Sentence = say(R.string.hire_tell_why, theFonso(head))
+    fun tellWhy(head: String?): Sentence = say(R.string.hire_tell_why, calledFonso(head))
 
     /** How it has ended, and what there is all the same. Null while it waits for the person. */
     fun ended(page: ProposalPage, computer: ComputerName?): Heading? {
@@ -156,9 +156,9 @@ object HiringWords {
             is Proposed.Hire -> proposed.toHire.name to proposed.toHire
             is Proposed.Retire -> proposed.toRetire.name to null
         }
-        val who = theFonsoFirst(name)
+        val who = calledFonso(name)
         return when (ended) {
-            Ended.UnderWay -> Heading(say(if (hire != null) R.string.hire_under_way else R.string.retire_under_way, theFonso(name)))
+            Ended.UnderWay -> Heading(say(if (hire != null) R.string.hire_under_way else R.string.retire_under_way, calledFonso(name)))
             is Ended.Hired -> Heading(say(R.string.hire_done, who))
             is Ended.Declined -> Heading(say(R.string.proposal_declined))
             is Ended.Stopped -> Heading(
@@ -186,18 +186,18 @@ object HiringWords {
     /** Why a hire has stopped. A computer can have new codes at any time, and then it's only said that it didn't work. */
     private fun stopped(code: String, name: String, hire: ToHire?, computer: ComputerName?): Sentence = reasonFor(
         Reason(code, false),
-        theFonsoFirst(name),
-        nameOf(hire?.runner?.name) ?: words(R.string.hire_the_program),
-        nameOf(hire?.model?.name) ?: words(R.string.hire_the_model),
+        calledFonso(name),
+        calledProgram(hire?.runner?.name),
+        calledModel(hire?.model?.name),
         nameOf(hire?.reportsTo?.name) ?: words(R.string.hire_its_head),
         computer,
     )
 
     /** The reason for a code of a hire, whether on a proposal or on the page of a hire from this phone. */
     private fun reasonFor(reason: Reason, who: Filling, program: Filling, model: Filling, head: Filling, computer: ComputerName?): Sentence = when (reason.code) {
-        "caller_not_admitted" -> say(R.string.hire_not_offered, computer.inside())
-        "folder_missing" -> say(R.string.hire_why_folder_missing, computer.inside())
-        "folder_not_on_this_computer" -> say(R.string.hire_why_folder_elsewhere, computer.inside())
+        "caller_not_admitted" -> say(R.string.hire_not_offered, computer.calledComputer())
+        "folder_missing" -> say(R.string.hire_why_folder_missing, computer.calledComputer())
+        "folder_not_on_this_computer" -> say(R.string.hire_why_folder_elsewhere, computer.calledComputer())
         "folder_not_approved" -> say(R.string.hire_why_folder_not_approved)
         "harness_not_supported" -> say(R.string.hire_why_harness, program)
         "hire_catalog_pick_required" -> say(R.string.hire_has_choices)
@@ -212,17 +212,17 @@ object HiringWords {
         "persona_not_head_persona" -> say(R.string.hire_why_not_head)
         "placement_taken" -> say(R.string.hire_why_taken)
         "project_has_no_head" -> say(R.string.hire_why_no_head)
-        "project_unknown" -> say(R.string.hire_why_project_unknown, computer.inside())
+        "project_unknown" -> say(R.string.hire_why_project_unknown, computer.calledComputer())
         "proposal_not_open" -> say(R.string.hire_why_not_open)
         "purpose_required" -> say(R.string.hire_why_purpose)
         "request_key_conflict", "request_key_reserved" -> say(R.string.hire_why_again)
         "runner_unsupported" -> say(R.string.hire_why_cant_run, program, model)
         "start_failed" -> say(R.string.hire_why_chat)
-        "rootless_workspace_unavailable" -> say(R.string.hire_why_own_folder, computer.inside())
+        "rootless_workspace_unavailable" -> say(R.string.hire_why_own_folder, computer.calledComputer())
         "store_error" -> say(R.string.hire_why_store)
         "note_failed" -> say(R.string.hire_why_note)
         "notice_failed" -> say(R.string.hire_why_notice, head)
-        "unknown_op" -> say(R.string.hire_why_reports, computer.inside())
+        "unknown_op" -> say(R.string.hire_why_reports, computer.calledComputer())
         "placement_root_changed" -> say(R.string.hire_why_folders_changed)
         "supervisor_cycle" -> say(R.string.hire_why_loop)
         "workspace_head_hierarchy_unavailable" -> say(R.string.hire_why_hierarchy)
@@ -237,7 +237,7 @@ object HiringWords {
 
     /** What a row of places is called: "Into Harbour walk · reports to Juniper", or "A workspace head for the Harbour workspace". */
     fun placeTitle(place: Place): Sentence = when (val kind = place.kind) {
-        is PlaceKind.Project -> say(R.string.hire_into_project, placeName(place.name), theFonso(kind.head.name))
+        is PlaceKind.Project -> say(R.string.hire_into_project, placeName(place.name), calledFonso(kind.head.name))
         is PlaceKind.Workspace -> say(R.string.hire_workspace_head_for, placeName(place.name))
     }
 
@@ -249,30 +249,30 @@ object HiringWords {
 
     /** The small lines under a place on the list: the computer, the others that also have it, and what is missing. */
     fun placeRowNote(row: PlaceRow): List<Sentence> = buildList {
-        add(say(R.string.approval_on, row.computerName.inside()))
+        add(say(R.string.approval_on, row.computerName.calledComputer()))
         row.alsoOn.forEach { add(alsoOn(it)) }
         if (!row.canBeChosen) add(say(R.string.hire_why_workspace_unset))
     }
 
     /** The computers of a place share one line; the reason for a disabled row stands separately. */
-    fun placeComputers(row: PlaceRow): Sentence = row.alsoOn.fold(say(R.string.approval_on, row.computerName.inside())) { line, other ->
+    fun placeComputers(row: PlaceRow): Sentence = row.alsoOn.fold(say(R.string.approval_on, row.computerName.calledComputer())) { line, other ->
         say(R.string.parts, Filling.Words(line), Filling.Words(alsoOn(other)))
     }
 
     private fun alsoOn(also: AlsoOn): Sentence {
-        val name: Filling = nameOf(also.name) ?: words(R.string.hire_unnamed_computer)
+        val name = ComputerName(also.name.orEmpty(), null).calledComputer()
         return say(if (also.isAway) R.string.hire_also_on_away else R.string.hire_also_on, name)
     }
 
     /** Why the places of one computer are missing or it has no rows at all. Null when its places are here and it can hire. */
     fun computerPlaceNote(row: ComputerOfPlaces): Sentence? {
-        if (row.cannotHire) return say(R.string.hire_not_offered, row.name.inside())
+        if (row.cannotHire) return say(R.string.hire_not_offered, row.name.calledComputer())
         return when (row.read) {
             ReadNow.Yes -> null
-            ReadNow.NotYet -> say(R.string.hire_places_reading, row.name.inside())
-            ReadNow.NotRead -> say(R.string.hire_places_not_read, row.name.inside())
-            ReadNow.NotOffered -> say(R.string.hire_places_not_offered, row.name.first())
-            ReadNow.Away -> say(R.string.hire_places_away, row.name.first())
+            ReadNow.NotYet -> say(R.string.hire_places_reading, row.name.calledComputer())
+            ReadNow.NotRead -> say(R.string.hire_places_not_read, row.name.calledComputer())
+            ReadNow.NotOffered -> say(R.string.hire_places_not_offered, row.name.calledComputer())
+            ReadNow.Away -> say(R.string.hire_places_away, row.name.calledComputer())
         }
     }
 
@@ -348,15 +348,15 @@ object HiringWords {
     }
 
     /** "On studio", the second line under the place on the form. */
-    fun formComputerLine(form: FormPage): Sentence = say(R.string.approval_on, form.computer.inside())
+    fun formComputerLine(form: FormPage): Sentence = say(R.string.approval_on, form.computer.calledComputer())
 
     /** Why the model list of the chosen runner is empty (HiringAt.Form.models), or null once its models are listed. */
     fun modelsNote(read: ReadNow, computer: ComputerName? = null): Sentence? = when (read) {
         ReadNow.Yes -> null
         ReadNow.NotYet -> say(R.string.setup_models_reading)
         ReadNow.NotRead -> say(R.string.setup_models_failed)
-        ReadNow.NotOffered -> say(R.string.hire_models_not_offered, computer.first())
-        ReadNow.Away -> say(R.string.hire_models_away, computer.first())
+        ReadNow.NotOffered -> say(R.string.hire_models_not_offered, computer.calledComputer())
+        ReadNow.Away -> say(R.string.hire_models_away, computer.calledComputer())
     }
 
     /** Why the chosen runner has no model on this computer. Null when it has some, or when nobody knows. */
@@ -388,7 +388,7 @@ object HiringWords {
 
     /** What stands below the folders: whose folders they are and what a Fonso there does. */
     fun folderNote(place: Place): Sentence = when (val kind = place.kind) {
-        is PlaceKind.Project -> say(R.string.hire_project_folders_note, theFonso(kind.head.name))
+        is PlaceKind.Project -> say(R.string.hire_project_folders_note, calledFonso(kind.head.name))
         is PlaceKind.Workspace -> say(R.string.hire_workspace_folders_note)
     }
 
@@ -414,14 +414,14 @@ object HiringWords {
     }
 
     private fun overEnded(ended: Ended): Sentence = when (ended) {
-        Ended.UnderWay -> say(R.string.hire_under_way, theFonso(null))
-        is Ended.Hired -> say(R.string.hire_done, theFonsoFirst(null))
+        Ended.UnderWay -> say(R.string.hire_under_way, calledFonso(null))
+        is Ended.Hired -> say(R.string.hire_done, calledFonso(null))
         is Ended.Declined -> say(R.string.proposal_declined)
         is Ended.Stopped -> say(R.string.hire_stopped, Filling.Words(stopped(ended.code, "", null, null)))
-        Ended.Retired -> say(R.string.retire_done, theFonsoFirst(null))
-        Ended.WasMerged -> say(R.string.retire_merged, theFonsoFirst(null))
-        is Ended.HasReports -> say(R.string.retire_has_reports, theFonsoFirst(null))
-        Ended.NotRetired -> say(R.string.retire_not, theFonsoFirst(null))
+        Ended.Retired -> say(R.string.retire_done, calledFonso(null))
+        Ended.WasMerged -> say(R.string.retire_merged, calledFonso(null))
+        is Ended.HasReports -> say(R.string.retire_has_reports, calledFonso(null))
+        Ended.NotRetired -> say(R.string.retire_not, calledFonso(null))
         Ended.Closed -> say(R.string.cant_not_open)
     }
 
@@ -456,9 +456,9 @@ object HiringWords {
         Said.ClosingIsFine -> say(R.string.hire_closing_fine)
         is Said.Reason -> reasonFor(
             said.reason,
-            theFonsoFirst(page.name),
+            calledFonso(page.name),
             runnerFilling(page.runner.id, page.runner.name),
-            nameOf(page.model.name) ?: words(R.string.hire_the_model),
+            calledModel(page.model.name),
             nameOf(page.head?.name) ?: words(R.string.hire_its_head),
             computer,
         )
@@ -477,7 +477,7 @@ object HiringWords {
 
     /** That the hire is waiting for its computer and goes on by itself. Null when there is a session with it. */
     fun waitsForComputer(page: HirePage, computer: ComputerName?): Sentence? =
-        if (page.waitsForComputer) say(R.string.hire_wait_computer, computer.inside()) else null
+        if (page.waitsForComputer) say(R.string.hire_wait_computer, computer.calledComputer()) else null
 
     /** "Open Harbour-letters", when the new Fonso can be opened from this page. Null otherwise. */
     fun openButton(page: HirePage): Sentence? =

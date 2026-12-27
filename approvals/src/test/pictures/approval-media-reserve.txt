@@ -20,8 +20,6 @@ text “Project, Harbour”  16,369 328x50
 text “Asked by, No allowance set · Ask every time (default)”  16,419 328x64
     32,431 65.7x21 Asked by
     32,452 264.3x19 No allowance set · Ask every time (default)
-text “From Spending Tracker”  24,495 134x18
-    24,495 134x18 From Spending Tracker
 text “The provider may charge more than the reserved amount.”  24,588 312x40
     24,588 312x40 in 2 lines The provider may charge more than the reserved amount.
 button “Approve once”  16,634 328x52

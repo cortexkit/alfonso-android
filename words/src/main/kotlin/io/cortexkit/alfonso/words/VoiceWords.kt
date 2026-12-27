@@ -98,13 +98,13 @@ object VoiceWords {
         Why.ModelListWithdrawn -> say(R.string.voice_model_list_withdrawn)
         Why.ModelListUnchecked, Why.ModelListMissing -> say(R.string.voice_model_list_unchecked)
         Why.StaysOnDevices -> say(R.string.voice_stays_on_devices)
-        Why.WordListRefused -> say(R.string.voice_word_list_refused, computer.first())
-        Why.NoEngine -> say(R.string.voice_no_engine, computer.first())
+        Why.WordListRefused -> say(R.string.voice_word_list_refused, computer.calledComputer())
+        Why.NoEngine -> say(R.string.voice_no_engine, computer.calledComputer())
         Why.NoEngineForThis -> say(R.string.voice_no_engine_for_this)
         is Why.LanguageNotSupported -> say(R.string.voice_language_not_supported, Filling.Language(why.language, say(R.string.voice_this_language)))
-        Why.NotAnswering -> say(R.string.voice_not_answering, computer.first())
-        Why.NotPaired -> say(R.string.voice_not_paired, computer.inside())
-        Why.NotOffered -> say(R.string.voice_not_offered, computer.first())
+        Why.NotAnswering -> say(R.string.voice_not_answering, computer.calledComputer())
+        Why.NotPaired -> say(R.string.voice_not_paired, computer.calledComputer())
+        Why.NotOffered -> say(R.string.voice_not_offered, computer.calledComputer())
         Why.TakesLong -> say(R.string.voice_takes_long)
         Why.TooLarge -> say(R.string.voice_too_large)
         Why.FileGone -> say(R.string.voice_file_gone)
@@ -116,7 +116,7 @@ object VoiceWords {
         )
         Why.ModelListWithdrawn -> say(R.string.voice_spoken_withdrawn)
         Why.ModelListUnchecked, Why.ModelListMissing -> say(R.string.voice_spoken_unchecked)
-        Why.StaysOnDevices -> say(R.string.voice_spoken_stays, computer.inside())
+        Why.StaysOnDevices -> say(R.string.voice_spoken_stays, computer.calledComputer())
         Why.NothingSaid, Why.Damaged, Why.Ended, Why.Unreadable, Why.Refused, Why.NoEngineForThis,
         Why.TakesLong, Why.TooLarge, Why.FileGone, Why.WordListRefused, Why.NoEngine, Why.NotAnswering,
         Why.NotPaired, Why.NotOffered, is Why.LanguageNotSupported,

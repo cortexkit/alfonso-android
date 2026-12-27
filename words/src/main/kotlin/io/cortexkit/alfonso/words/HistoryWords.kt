@@ -42,7 +42,7 @@ class HistoryWords(private val clock: Clock) {
     /** What stands on the button for the Fonsos. */
     fun fonso(choices: Choices, page: Page): Sentence {
         val chosen = choices.fonso ?: return say(R.string.history_all_fonsos)
-        return say(R.string.name_alone, aFonsoFirst(page.fonsos.find { it.id == chosen }?.name))
+        return say(R.string.name_alone, calledFonso(page.fonsos.find { it.id == chosen }?.name))
     }
 
     /** The heading over the answers of a day: "Today". */
@@ -81,7 +81,7 @@ class HistoryWords(private val clock: Clock) {
     private fun got(fonsos: List<Named>): Sentence = when (fonsos.size) {
         0 -> say(R.string.history_on_the_page)
         1 -> name(fonsos[0])
-        2 -> say(R.string.name_alone, listed(listOf(called(fonsos[0]), aFonso(fonsos[1].name)))!!)
+        2 -> say(R.string.name_alone, listed(listOf(called(fonsos[0]), calledFonso(fonsos[1].name)))!!)
         else -> count(R.plurals.room_and_others, fonsos.size - 1L, called(fonsos[0]))
     }
 
@@ -99,7 +99,7 @@ class HistoryWords(private val clock: Clock) {
 
     private fun who(who: Who): Sentence? = when (who) {
         is Who.Fonso -> say(R.string.name_alone, called(who.named))
-        is Who.Worker -> say(R.string.bell_worker, aFonso(who.of.name))
+        is Who.Worker -> say(R.string.bell_worker, calledFonso(who.of.name))
         is Who.Other -> nameOf(who.text.text)?.let { say(R.string.name_alone, it) }
         Who.NotNamed -> null
     }
@@ -109,7 +109,7 @@ class HistoryWords(private val clock: Clock) {
 
     fun forWhom(answer: Answer): Sentence? = forWhom(answer.forWhom)
 
-    private fun forWhom(fonsos: List<Named>): Sentence? = listed(fonsos.map { aFonso(it.name) })?.let { say(R.string.history_for, it) }
+    private fun forWhom(fonsos: List<Named>): Sentence? = listed(fonsos.map { calledFonso(it.name) })?.let { say(R.string.history_for, it) }
 
     /** The answer: the computer's word for it, or what the app knows of it. */
     fun answer(given: Given): Line = given.answer?.text?.ifBlank { null }?.let(Line::Own) ?: Line.Ours(
@@ -126,7 +126,7 @@ class HistoryWords(private val clock: Clock) {
     /** Behind the answer, never at the beginning of a line: "this phone", "Alfonso on studio", "by Cedar". */
     fun by(row: Row): Sentence = when (val by = row.by) {
         is By.You -> device(by.device, isFirst = false)
-        is By.Fonso -> say(R.string.history_by, aFonso(by.named.name))
+        is By.Fonso -> say(R.string.history_by, calledFonso(by.named.name))
         By.NotKnown -> say(R.string.history_by_unknown)
     }
 
@@ -151,7 +151,7 @@ class HistoryWords(private val clock: Clock) {
     }
 
     /** The computer, where two rows would read the same without it. */
-    fun computer(row: Row): Sentence? = row.computer?.let { say(R.string.history_on, it.inside()) }
+    fun computer(row: Row): Sentence? = row.computer?.let { say(R.string.history_on, it.calledComputer()) }
 
     /** Below the last row. Null when there's nothing to say. */
     fun more(more: More): Sentence? = when (more) {
@@ -174,11 +174,11 @@ class HistoryWords(private val clock: Clock) {
     /** That answers of a computer are missing. Once below all of these stands "Pull down to try again." */
     fun note(note: Note, now: Long): Heading {
         val title = when (val why = note.why) {
-            Missing.Unreached -> say(R.string.history_not_read, note.computer.first())
-            Missing.NeedsUpdate -> say(R.string.history_needs_update, note.computer.first())
-            is Missing.Refused, Missing.Unreadable -> say(R.string.history_not_shown, note.computer.first())
-            Missing.Reading -> say(R.string.history_still_reading, note.computer.inside())
-            is Missing.Entries -> return Heading(count(R.plurals.history_unreadable, why.number, note.computer.inside()))
+            Missing.Unreached -> say(R.string.history_not_read, note.computer.calledComputer())
+            Missing.NeedsUpdate -> say(R.string.history_needs_update, note.computer.calledComputer())
+            is Missing.Refused, Missing.Unreadable -> say(R.string.history_not_shown, note.computer.calledComputer())
+            Missing.Reading -> say(R.string.history_still_reading, note.computer.calledComputer())
+            is Missing.Entries -> return Heading(count(R.plurals.history_unreadable, why.number, note.computer.calledComputer()))
         }
         val downTo = note.downTo?.takeIf { note.why != Missing.Reading }?.let { clock.near(it, now) } ?: return Heading(title)
         return Heading(title, say(R.string.history_missing_before, Filling.Time(downTo.text)), downTo.changesAt)
@@ -187,13 +187,13 @@ class HistoryWords(private val clock: Clock) {
     // ---- One answer ----
 
     /** "Juniper asked, on studio". */
-    fun head(answer: Answer): Sentence = who(answer.who)?.let { say(R.string.history_asked_on, Filling.Words(it), answer.computer.inside()) }
-        ?: say(R.string.history_on, answer.computer.inside())
+    fun head(answer: Answer): Sentence = who(answer.who)?.let { say(R.string.history_asked_on, Filling.Words(it), answer.computer.calledComputer()) }
+        ?: say(R.string.history_on, answer.computer.calledComputer())
 
     /** The heading over the answer: "Your answer", "Cedar's answer". */
     fun heading(answer: Answer): Sentence = when (val by = answer.by) {
         is By.You -> say(R.string.history_your_answer)
-        is By.Fonso -> say(R.string.history_its_answer, aFonsoFirst(by.named.name))
+        is By.Fonso -> say(R.string.history_its_answer, calledFonso(by.named.name))
         By.NotKnown -> say(R.string.history_answer)
     }
 
@@ -203,7 +203,7 @@ class HistoryWords(private val clock: Clock) {
     /** Beside "From". */
     fun from(answer: Answer): Sentence = when (val by = answer.by) {
         is By.You -> device(by.device, isFirst = true)
-        is By.Fonso -> say(R.string.name_alone, aFonsoFirst(by.named.name))
+        is By.Fonso -> say(R.string.name_alone, calledFonso(by.named.name))
         By.NotKnown -> say(R.string.history_by_unknown_first)
     }
 
@@ -217,13 +217,13 @@ class HistoryWords(private val clock: Clock) {
     )
 
     /** The way to what a Fonso may do now: "Cedar's permissions". */
-    fun permissions(fonso: Named): Sentence = say(R.string.history_permissions, aFonsoFirst(fonso.name))
+    fun permissions(fonso: Named): Sentence = say(R.string.history_permissions, calledFonso(fonso.name))
 
     // ---- Deleting ----
 
     /** The question before the history of one computer is deleted. The yes is [yes]. */
     fun question(question: Question): Heading =
-        Heading(say(R.string.history_delete_ask, question.computer.inside()), say(R.string.history_delete_text, question.computer.inside()))
+        Heading(say(R.string.history_delete_ask, question.computer.calledComputer()), say(R.string.history_delete_text, question.computer.calledComputer()))
 
     /** "Delete with your fingerprint". */
     fun yes(means: Means): Sentence = means.with(R.string.secret_delete_yes)
@@ -231,18 +231,17 @@ class HistoryWords(private val clock: Clock) {
     /** What became of it. */
     fun deletion(deletion: Deletion): Heading = when (val state = deletion.state) {
         Deleting.Verifying -> Heading(say(R.string.approval_verifying))
-        Deleting.Sending -> Heading(say(R.string.history_deleting, deletion.computer.inside()))
-        Deleting.Checking -> Heading(say(R.string.history_checking, deletion.computer.first()))
-        Deleting.Done -> Heading(say(R.string.history_done, deletion.computer.inside()))
+        Deleting.Sending -> Heading(say(R.string.history_deleting, deletion.computer.calledComputer()))
+        Deleting.Checking -> Heading(say(R.string.history_checking, deletion.computer.calledComputer()))
+        Deleting.Done -> Heading(say(R.string.history_done, deletion.computer.calledComputer()))
         Deleting.NotVerified -> Heading(say(R.string.history_not_verified))
         is Deleting.NoCheck -> Heading(say(R.string.history_no_check), OutsideApprovalWords.noCheck(state.why))
-        Deleting.NotReached -> Heading(say(R.string.history_not_reached, deletion.computer.first()))
-        Deleting.StillThere -> Heading(say(R.string.history_still_there, deletion.computer.inside()))
-        Deleting.NotKnown -> Heading(say(R.string.history_not_known, deletion.computer.inside()))
-        is Deleting.Refused -> Heading(say(R.string.history_refused, deletion.computer.first()))
+        Deleting.NotReached -> Heading(say(R.string.history_not_reached, deletion.computer.calledComputer()))
+        Deleting.StillThere -> Heading(say(R.string.history_still_there, deletion.computer.calledComputer()))
+        Deleting.NotKnown -> Heading(say(R.string.history_not_known, deletion.computer.calledComputer()))
+        is Deleting.Refused -> Heading(say(R.string.history_refused, deletion.computer.calledComputer()))
     }
 
-    private fun called(fonso: Named): Filling = aFonsoFirst(fonso.name)
-    private fun ComputerName.first(): Filling = PairedName(name, mark).first()
-    private fun ComputerName.inside(): Filling = PairedName(name, mark).inside()
+    private fun called(fonso: Named): Filling = calledFonso(fonso.name)
+    private fun ComputerName.calledComputer(): Filling = PairedName(name, mark).calledComputer()
 }

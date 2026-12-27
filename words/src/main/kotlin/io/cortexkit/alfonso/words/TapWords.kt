@@ -24,8 +24,8 @@ object TapWords {
         End.Done, is End.Draft, is End.Staged, is End.RecordPiece, is End.Shared -> null
         is End.Did -> done(end.done, computer)
         is End.Refused -> refused(end.why, computer, fonso)
-        End.NotSent -> say(R.string.end_not_sent, computer.first())
-        is End.MaybeArrived -> say(if (end.looked) R.string.end_maybe_looked else R.string.end_maybe, computer.first())
+        End.NotSent -> say(R.string.end_not_sent, computer.calledComputer())
+        is End.MaybeArrived -> say(if (end.looked) R.string.end_maybe_looked else R.string.end_maybe, computer.calledComputer())
     }
 
     private fun done(done: Done, computer: ComputerName?): Sentence? = when (done) {
@@ -33,7 +33,7 @@ object TapWords {
         // How a move goes on stands on the row of the Fonso.
         Done.Plain, Done.Kept, is Done.Moves -> null
         is Done.Stopped -> if (done.wasRunning) null else say(R.string.done_reply_over)
-        is Done.Room -> if (done.finished) null else say(R.string.done_room_later, computer.first())
+        is Done.Room -> if (done.finished) null else say(R.string.done_room_later, computer.calledComputer())
         is Done.Ran -> when (done.how) {
             RunState.Applied -> say(R.string.done_command)
             RunState.Scheduled -> say(R.string.done_command_later)
@@ -51,8 +51,8 @@ object TapWords {
         is Refused.Code -> code(why.code, fonso)
         Refused.NotNow -> say(R.string.refused_not_now)
         Refused.Gone -> say(R.string.refused_gone)
-        Refused.Moving -> say(R.string.refused_moving, theFonsoFirst(fonso))
-        Refused.MovedAway -> say(R.string.refused_moved_away, theFonsoFirst(fonso))
+        Refused.Moving -> say(R.string.refused_moving, calledFonso(fonso))
+        Refused.MovedAway -> say(R.string.refused_moved_away, calledFonso(fonso))
         Refused.WithoutPhotos -> say(R.string.photos_nothing_sent)
         is Refused.Files -> files(why.why, computer, fonso)
         is Refused.Photo -> QuestionWords.photo(why.why)
@@ -69,15 +69,15 @@ object TapWords {
 
     /** Why a message can't take these files. It hasn't left, and everything is still in the field. */
     private fun files(why: FileTrouble, computer: ComputerName?, fonso: String?): Sentence = when (why) {
-        is FileTrouble.TooLarge -> why.limit?.let { say(R.string.stop_file_too_large_limit, computer.first(), sized(it)) }
+        is FileTrouble.TooLarge -> why.limit?.let { say(R.string.stop_file_too_large_limit, computer.calledComputer(), sized(it)) }
             ?: say(R.string.stop_file_too_large_text)
-        FileTrouble.NoSpace -> say(R.string.stop_file_no_space, computer.first())
-        FileTrouble.NotTaken -> say(R.string.stop_file_not_taken, theFonsoFirst(fonso))
+        FileTrouble.NoSpace -> say(R.string.stop_file_no_space, computer.calledComputer())
+        FileTrouble.NotTaken -> say(R.string.stop_file_not_taken, calledFonso(fonso))
         FileTrouble.Damaged -> say(R.string.refused_file_damaged)
         FileTrouble.Lost, FileTrouble.NotOnThisDevice -> say(R.string.refused_file_gone)
-        FileTrouble.NotPermitted -> say(R.string.stop_file_not_permitted, computer.first())
+        FileTrouble.NotPermitted -> say(R.string.stop_file_not_permitted, computer.calledComputer())
         FileTrouble.FolderChanged -> say(R.string.refused_file_folder)
-        FileTrouble.FolderUnsafe -> say(R.string.stop_file_folder_unsafe, computer.first())
+        FileTrouble.FolderUnsafe -> say(R.string.stop_file_folder_unsafe, computer.calledComputer())
         FileTrouble.TooMany -> say(R.string.stop_too_many_files_text)
         is FileTrouble.TooLargeTogether -> why.limit?.let { say(R.string.stop_files_too_large_limit, sized(it)) }
             ?: say(R.string.stop_files_too_large_text)
@@ -87,9 +87,9 @@ object TapWords {
     private fun code(code: String, fonso: String?): Sentence = when (code) {
         "until_not_in_future" -> say(R.string.refused_past)
         "person_route_required", "operator_required" -> say(R.string.refused_no_right)
-        "unknown_head" -> say(R.string.refused_no_fonso, theFonso(fonso))
+        "unknown_head" -> say(R.string.refused_no_fonso, calledFonso(fonso))
         "invalid_request" -> say(R.string.refused_choice)
-        "storage_error" -> say(R.string.refused_not_saved, theFonso(fonso))
+        "storage_error" -> say(R.string.refused_not_saved, calledFonso(fonso))
         else -> say(R.string.refused_code)
     }
 

@@ -22,12 +22,12 @@ import io.cortexkit.alfonso.bridge.verify.Stage
 object VerifyWords {
     /** "Approvals on home-pc asks:". The computer's name is this phone's own. */
     fun asks(sheet: Sheet, computer: ComputerName?): Sentence =
-        nameOf(sheet.askedBy)?.let { say(R.string.verify_asks, it, computer.inside()) } ?: say(R.string.verify_asks_unknown, computer.inside())
+        nameOf(sheet.askedBy)?.let { say(R.string.verify_asks, it, computer.calledComputer()) } ?: say(R.string.verify_asks_unknown, computer.calledComputer())
 
     /** What stands in place of the request when it can't be shown. Null when it can. */
     fun cannotShow(sheet: Sheet, computer: ComputerName?): Sentence? = when (sheet.asks) {
         is Asks.Text, is Asks.Review -> null
-        Asks.CannotBeShown -> say(R.string.verify_cannot_show, computer.inside())
+        Asks.CannotBeShown -> say(R.string.verify_cannot_show, computer.calledComputer())
     }
 
     /** "Expires in 4:41.", with each second. Null when no time is shown, and when it's over. */
@@ -77,7 +77,7 @@ object VerifyWords {
     /** What the sheet waits for, besides the person. Null when it's for nothing. */
     fun waits(sheet: Sheet, computer: ComputerName?): Sentence? = when (sheet.stage) {
         Stage.Connecting -> say(R.string.verify_connecting)
-        Stage.Over -> say(R.string.verify_over, computer.inside())
+        Stage.Over -> say(R.string.verify_over, computer.calledComputer())
         Stage.Open, Stage.Checking, Stage.Approving, Stage.Declining -> null
     }
 
@@ -94,14 +94,14 @@ object VerifyWords {
         Failure.CouldNotCheckRequest -> say(R.string.verify_not_checked)
         Failure.NothingSent -> say(R.string.verify_nothing_sent)
         Failure.NotThroughYet -> say(R.string.verify_sending_again)
-        Failure.BadStatement -> say(R.string.verify_bad_statement, computer.first())
+        Failure.BadStatement -> say(R.string.verify_bad_statement, computer.calledComputer())
         is Failure.Refused -> say(R.string.verify_refused)
     }
 
     /** What there is to say once a sheet is gone, or about an alert that was tapped. */
     fun said(said: Said, computer: ComputerName?): Sentence = when (said) {
         Said.Expired -> say(R.string.verify_expired)
-        Said.ExpiredWithoutAWord -> say(R.string.verify_expired_silent, computer.inside())
+        Said.ExpiredWithoutAWord -> say(R.string.verify_expired_silent, computer.calledComputer())
         Said.Withdrawn -> say(R.string.verify_withdrawn)
         Said.NoLongerOpen -> say(R.string.verify_no_longer_open)
         Said.AnsweredOrNoLongerOpen -> say(R.string.verify_answered)
@@ -113,7 +113,7 @@ object VerifyWords {
 
     /** The title of Android's page for something on an open page. */
     fun check(check: CheckFor): Sentence = when (check) {
-        is CheckFor.DeleteHistory -> say(R.string.history_delete_ask, check.computerName.inside())
+        is CheckFor.DeleteHistory -> say(R.string.history_delete_ask, check.computerName.calledComputer())
     }
 
     /** Android's page before a command runs that costs something or can't be undone. What the command is called is its service's word. */

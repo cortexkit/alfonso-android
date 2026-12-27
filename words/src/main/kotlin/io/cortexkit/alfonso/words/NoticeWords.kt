@@ -15,12 +15,13 @@ import io.cortexkit.alfonso.bridge.notices.Who
 object NoticeWords {
     /** Who has sent it, as it stands above a notice. */
     fun who(who: Who): Sentence = when (who) {
-        is Who.Fonso -> fonsoName(who.name)
-        is Who.Automation, is Who.Other, Who.App -> say(R.string.name_alone, sender(who))
+        is Who.Fonso -> nameOf(who.name)?.let { say(R.string.name_alone, it) } ?: say(R.string.fonso)
+        Who.App -> say(R.string.notices_from_app)
+        is Who.Automation, is Who.Other -> say(R.string.name_alone, sender(who) ?: UNREADABLE)
     }
 
-    private fun sender(who: Who): Filling = when (who) {
-        is Who.Fonso -> aFonso(who.name)
+    private fun sender(who: Who): Filling? = when (who) {
+        is Who.Fonso -> nameOf(who.name)
         is Who.Automation -> nameOf(who.name) ?: UNREADABLE
         is Who.Other -> nameOf(who.name) ?: UNREADABLE
         // The computer itself speaks as the app.
@@ -41,7 +42,9 @@ object NoticeWords {
     }
 
     /** Small, below "Mute notices like this": what that would be about. */
-    fun like(who: Who, kind: NoticeKind?): Sentence = nameOf(kind?.label)?.let { say(R.string.notices_like_about, sender(who), it) } ?: which(who, kind)
+    fun like(who: Who, kind: NoticeKind?): Sentence = nameOf(kind?.label)?.let { label ->
+        sender(who)?.let { say(R.string.notices_like_about, it, label) } ?: say(R.string.notices_like_about_unknown, label)
+    } ?: which(who, kind)
 
     /** Which notices are muted by this choice. */
     fun choice(who: Who, kind: NoticeKind?, scope: MuteScope): Sentence = which(who, kind.takeIf { scope == MuteScope.Kind })
@@ -50,9 +53,12 @@ object NoticeWords {
     fun muted(muted: Muted): Sentence = which(muted.who, muted.kind)
 
     /** @param kind null for all of the sender. A kind without a readable name is only "some notices": what its computer calls it says nothing to a person. */
-    private fun which(who: Who, kind: NoticeKind?): Sentence = when {
-        kind == null -> say(R.string.notices_all_from, sender(who))
-        else -> nameOf(kind.label)?.let { say(R.string.notices_about, it, sender(who)) } ?: say(R.string.notices_some_from, sender(who))
+    private fun which(who: Who, kind: NoticeKind?): Sentence {
+        val sender = sender(who)
+        if (kind == null) return sender?.let { say(R.string.notices_all_from, it) } ?: say(R.string.notices_all_from_unknown)
+        val label = nameOf(kind.label)
+        if (label == null) return sender?.let { say(R.string.notices_some_from, it) } ?: say(R.string.notices_some_from_unknown)
+        return sender?.let { say(R.string.notices_about, label, it) } ?: say(R.string.notices_about_unknown, label)
     }
 
     /** For how long, as a choice. */
@@ -72,14 +78,14 @@ object NoticeWords {
     fun mutedCount(many: Int): Sentence = say(R.string.notices_muted, number(many.toLong()))
 
     /** A computer that hasn't said what it has. What was read of it before still stands there. */
-    fun unread(computer: ComputerName): Sentence = say(R.string.notices_not_read, computer.inside())
+    fun unread(computer: ComputerName): Sentence = say(R.string.notices_not_read, computer.calledComputer())
 
     /** What became of the last thing that the person did. */
     fun told(told: Told): Sentence = when (told) {
         Told.NotThere -> say(R.string.notices_gone)
         Told.NotMuted -> say(R.string.notices_not_muted)
         Told.NotChanged -> say(R.string.notices_not_changed)
-        is Told.NotSent -> say(R.string.notices_not_sent, told.computer.inside())
+        is Told.NotSent -> say(R.string.notices_not_sent, told.computer.calledComputer())
     }
 
     private val UNREADABLE = Filling.Name("…")

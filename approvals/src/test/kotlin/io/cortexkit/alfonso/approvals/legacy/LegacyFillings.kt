@@ -22,7 +22,7 @@ internal fun say(resource: Int, vararg with: Filling) = Sentence(resource, null,
 internal fun count(resource: Int, count: Long, vararg with: Filling) = Sentence(resource, count, with.asList())
 internal fun words(resource: Int, vararg with: Filling) = Filling.Words(say(resource, *with))
 internal fun number(number: Long) = Filling.Number(number)
-internal fun nameOf(text: String?): Filling.Name? = fonsoName(text).with.singleOrNull() as? Filling.Name
+internal fun nameOf(text: String?): Filling.Name? = (fonsoName(text).with.singleOrNull() as? Filling.Name)?.takeIf { it.text.isNotEmpty() }
 internal fun quoted(text: String?): Filling? = nameOf(text)?.text?.let { filling(Part.Quoted(it)) }
 internal fun own(text: String?): Line? = text?.takeIf { nameOf(it) != null }?.let(Line::Own)
 internal fun marked(text: String?): Filling = quoted(text) ?: filling(Part.Quoted("…"))

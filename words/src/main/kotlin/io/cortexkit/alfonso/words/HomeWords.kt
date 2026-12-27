@@ -26,7 +26,7 @@ object HomeWords {
 
     /** @param on the computer that the Fonso is on, if the page names it. */
     fun standing(standing: Standing, on: ComputerName?, now: Long): Timed = when (standing) {
-        is Standing.Refused -> say(R.string.standing_refused, on.first()).always()
+        is Standing.Refused -> (if (on == null) say(R.string.standing_refused_unknown) else say(R.string.standing_refused, on.calledComputer())).always()
         is Standing.TooOld -> tooOld(standing.older, on).always()
         is Standing.NotAnswering -> notAnswering(standing.lastAnswer, now)
         is Standing.Connecting -> say(R.string.computer_connecting).always()
@@ -35,12 +35,14 @@ object HomeWords {
         is Standing.SwitchingTo -> say(R.string.standing_switching, program(standing.harness)).always()
         is Standing.SwitchStuck -> say(R.string.standing_switch_stuck, program(standing.harness)).always()
         is Standing.MovingTo -> {
-            val to = standing.computer.named() ?: words(R.string.another_computer)
-            say(if (standing.waiting) R.string.standing_move_waits else R.string.standing_moving, to).always()
+            val to = standing.computer
+            if (to == null) say(if (standing.waiting) R.string.standing_move_waits_unknown else R.string.standing_moving_unknown).always()
+            else say(if (standing.waiting) R.string.standing_move_waits else R.string.standing_moving, to.calledComputer()).always()
         }
         is Standing.Elsewhere -> {
-            val where = nameOf(standing.name) ?: words(R.string.another_computer)
-            say(if (standing.notPaired) R.string.standing_elsewhere_not_paired else R.string.standing_elsewhere, where).always()
+            val where = nameOf(standing.name)
+            if (where == null) say(if (standing.notPaired) R.string.standing_elsewhere_not_paired_unknown else R.string.standing_elsewhere_unknown).always()
+            else say(if (standing.notPaired) R.string.standing_elsewhere_not_paired else R.string.standing_elsewhere, where).always()
         }
         Standing.Unknown -> say(R.string.standing_unknown).always()
         Standing.NotReadYet -> say(R.string.standing_not_read).always()
@@ -73,13 +75,13 @@ object HomeWords {
     /** A longer explanation that's only shown on the computer's own page. */
     fun whySilent(reach: Reach, on: ComputerName): Sentence? = when ((reach as? Reach.Silent)?.reason) {
         SilentReason.MayBeUnpaired -> say(R.string.computer_may_be_unpaired)
-        SilentReason.AccountUnreachable -> say(R.string.computer_account_unreachable, on.inside())
+        SilentReason.AccountUnreachable -> if (on == null) say(R.string.computer_account_unreachable_unknown) else say(R.string.computer_account_unreachable, on.calledComputer())
         SilentReason.NoAnswer, SilentReason.Failed, null -> null
     }
 
     internal fun tooOld(older: Older, on: ComputerName?): Sentence = when (older) {
         Older.ThisApp -> say(R.string.computer_update_app)
-        Older.TheOther -> say(R.string.computer_update_it, on.inside())
+        Older.TheOther -> if (on == null) say(R.string.computer_update_it_unknown) else say(R.string.computer_update_it, on.calledComputer())
     }
 
     /** "Connected · 2 Fonsos". */
@@ -134,7 +136,7 @@ object HomeWords {
                 RowPart.Work -> words(R.string.part_work)
             }
         }
-        return listed(parts)?.let { say(R.string.not_read_from, it, row.computer.inside()) }
+        return listed(parts)?.let { if (row.computer == null) say(R.string.not_read_from_unknown, it) else say(R.string.not_read_from, it, row.computer.calledComputer()) }
     }
 
     /** The dot at "Rooms" in the menu, for somebody who hears the page. Null when there's none. */
@@ -164,7 +166,7 @@ object HomeWords {
     fun empty(facts: HomeFacts, computer: ComputerName?): Heading = when {
         // There are Fonsos then, and only the filter hides them.
         facts.filter == DockFilter.FitsNobody -> Heading(say(R.string.filter_none_home))
-        facts.namesRead -> Heading(say(R.string.home_empty), say(R.string.home_empty_do, computer.inside()))
+        facts.namesRead -> Heading(say(R.string.home_empty), say(R.string.home_empty_do, computer.calledComputer()))
         facts.offline -> Heading(say(R.string.home_offline))
         else -> Heading(say(R.string.home_reading))
     }
@@ -184,7 +186,7 @@ object HomeWords {
         if (at == null) say(alone).always() else Ages.ago(at, now).inside { say(with, it) }
 
     /** The program that a Fonso runs in, by the computer's word for it. The words of new ones never reach the screen. */
-    internal fun program(harness: String): Filling = knownProgram(harness) ?: words(R.string.program_other)
+    internal fun program(harness: String): Filling = knownProgram(harness) ?: calledProgram(null)
 
     /** Null for one that this version doesn't know. */
     internal fun knownProgram(harness: String): Filling? = when (harness) {
@@ -198,11 +200,8 @@ object HomeWords {
 }
 
 /** "the board, asks and work". Null when there is nothing to name. */
-internal fun listed(parts: List<Filling>): Filling? = when (parts.size) {
+internal fun listed(parts: List<Filling>, alternatives: Boolean = false): Filling? = when (parts.size) {
     0 -> null
     1 -> parts[0]
-    2 -> words(R.string.list_two, parts[0], parts[1])
-    3 -> words(R.string.list_three, parts[0], parts[1], parts[2])
-    4 -> words(R.string.list_four, parts[0], parts[1], parts[2], parts[3])
-    else -> words(R.string.list_comma, parts[0], listed(parts.drop(1))!!)
+    else -> Filling.Listed(parts, alternatives)
 }

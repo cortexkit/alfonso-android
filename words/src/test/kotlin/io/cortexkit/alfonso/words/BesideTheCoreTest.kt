@@ -813,7 +813,7 @@ class BesideTheCoreTest {
         says("Mila waits for a permission", held(HeldBack.NeedsPermission))
         says("Mila is starting its chat", held(HeldBack.Starting))
         says("Mila couldn’t start", held(HeldBack.CouldntStart))
-        says("The Fonso couldn’t start", held(HeldBack.CouldntStart, null))
+        says("Unnamed Fonso couldn’t start", held(HeldBack.CouldntStart, null))
     }
 
     // ---- On one line ----

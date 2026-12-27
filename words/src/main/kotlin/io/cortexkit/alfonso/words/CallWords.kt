@@ -72,7 +72,7 @@ object CallWords {
 
     fun doing(doing: Doing, name: String? = null): Sentence = when (doing) {
         Doing.LookingUp -> say(R.string.call_looking_up)
-        Doing.PassedOn -> say(R.string.call_passed_to, theFonso(name))
+        Doing.PassedOn -> say(R.string.call_passed_to, calledFonso(name))
     }
 
     /** The last thing said, by the person or by the voice: their own words. */
@@ -130,7 +130,7 @@ object CallWords {
         CallWhy.Silence, CallWhy.OnHoldTooLong, CallWhy.TooLong ->
             say(if (wasRunning) R.string.call_ended else R.string.call_cant_start)
         CallWhy.PermissionOver -> say(if (wasRunning) R.string.call_end_permission else R.string.call_start_permission)
-        CallWhy.Unpaired -> say(R.string.call_unpaired, computer.inside())
+        CallWhy.Unpaired -> say(R.string.call_unpaired, computer.calledComputer())
         is CallWhy.SpendLimit -> when {
             wasRunning -> say(R.string.call_end_spend)
             why.card != null -> say(R.string.call_start_spend_card)
@@ -143,13 +143,13 @@ object CallWords {
         CallWhy.AndroidRefused -> say(R.string.call_android_refused)
         CallWhy.NoConnection -> say(
             if (wasRunning) R.string.call_end_no_connection else R.string.call_start_no_connection,
-            computer.first(),
+            computer.calledComputer(),
         )
-        CallWhy.ComputerTooOld -> say(R.string.computer_update_it, computer.inside())
-        CallWhy.CannotYet -> say(R.string.call_cannot_yet, theFonsoFirst(name))
-        CallWhy.NotNow -> say(R.string.call_not_now, theFonsoFirst(name))
-        CallWhy.NotThisMoment -> say(R.string.call_not_this_moment, theFonsoFirst(name))
-        CallWhy.Moving -> say(R.string.call_moving, theFonsoFirst(name))
+        CallWhy.ComputerTooOld -> say(R.string.computer_update_it, computer.calledComputer())
+        CallWhy.CannotYet -> say(R.string.call_cannot_yet, calledFonso(name))
+        CallWhy.NotNow -> say(R.string.call_not_now, calledFonso(name))
+        CallWhy.NotThisMoment -> say(R.string.call_not_this_moment, calledFonso(name))
+        CallWhy.Moving -> say(R.string.call_moving, calledFonso(name))
         CallWhy.NotStored -> say(if (wasRunning) R.string.call_end_not_stored else R.string.call_start_not_stored)
         CallWhy.CouldNotStart -> say(if (wasRunning) R.string.call_ended else R.string.call_cant_start)
     }

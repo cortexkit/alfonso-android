@@ -63,13 +63,13 @@ class SignInWords(private val clock: Clock) {
 
     /** What isn't known about one computer. */
     fun note(note: Note, now: Long): Heading = when (note) {
-        is Note.NotYetRead -> Heading(say(R.string.perm_note_not_yet, first(note.computerName)))
-        is Note.Silent -> since(note.since, now, say(R.string.bell_computer_silent, first(note.computer)))
-            ?: Heading(say(R.string.sign_ins_not_listed, first(note.computer)))
-        is Note.CantRead -> say(R.string.sign_ins_unread, inside(note.computer)).let { since(note.since, now, it) ?: Heading(it) }
-        is Note.PhoneAccessOff -> Heading(say(R.string.here_no_phones, inside(note.computerName)))
-        is Note.NotOffered -> Heading(say(R.string.sign_ins_no_vault, first(note.computerName)))
-        is Note.RowsUnreadable -> Heading(say(R.string.sign_ins_incomplete, inside(note.computer)))
+        is Note.NotYetRead -> Heading(say(R.string.perm_note_not_yet, called(note.computerName)))
+        is Note.Silent -> since(note.since, now, say(R.string.bell_computer_silent, called(note.computer)))
+            ?: Heading(say(R.string.sign_ins_not_listed, called(note.computer)))
+        is Note.CantRead -> say(R.string.sign_ins_unread, called(note.computer)).let { since(note.since, now, it) ?: Heading(it) }
+        is Note.PhoneAccessOff -> Heading(say(R.string.here_no_phones, called(note.computerName)))
+        is Note.NotOffered -> Heading(say(R.string.sign_ins_no_vault, called(note.computerName)))
+        is Note.RowsUnreadable -> Heading(say(R.string.sign_ins_incomplete, called(note.computer)))
     }
 
     private fun since(at: Long?, now: Long, title: Sentence): Heading? =
@@ -77,8 +77,8 @@ class SignInWords(private val clock: Clock) {
 
     /** "home-pc, studio · API key · added 11 Dec": where a row is, and what it is there. */
     fun line(row: Row, now: Long): Timed {
-        val computers = row.lines.mapIndexed { place, line -> if (place == 0) first(line.computer) else inside(line.computer) }
-            .reduceOrNull { all, next -> words(R.string.list_comma, all, next) } ?: words(R.string.the_computer_first)
+        val names: List<Filling> = row.lines.map { paired(it.computer).calledComputer() }
+        val computers = names.reduceOrNull { all, next -> words(R.string.list_comma, all, next) } ?: return say(R.string.computers_none_name).always()
         // The computer that keeps a sign-in knows more about it than one that has only a copy.
         val what = (row.lines.firstOrNull { it.what !is What.Copy } ?: row.lines.firstOrNull())?.let { what(it.what, now) }
         return Timed(say(R.string.name_alone, computers).then(what?.words), what?.changesAt)
@@ -92,25 +92,25 @@ class SignInWords(private val clock: Clock) {
             val key = say(R.string.sign_in_api_key).then(label(what.label))
             what.addedAt?.let { clock.date(it, now) }?.let { Timed(key.then(say(R.string.sign_in_added, Filling.Time(it.text))), it.changesAt) } ?: key.always()
         }
-        is What.Copy -> say(R.string.sign_in_copy, what.home.computer?.let(::inside) ?: words(R.string.another_computer)).always()
+        is What.Copy -> (what.home.computer?.let { say(R.string.sign_in_copy, called(it)) } ?: say(R.string.sign_in_copy_unknown)).always()
     }
 
     private fun label(label: String?): Sentence? = nameOf(label)?.let { say(R.string.name_alone, it) }
 
     /** Null when it's the same on all computers. */
-    fun onlyHere(line: Line): Sentence? = if (line.onlyHere) say(R.string.sign_in_only_on, inside(line.computer)) else null
+    fun onlyHere(line: Line): Sentence? = if (line.onlyHere) say(R.string.sign_in_only_on, called(line.computer)) else null
 
     /** "Needs a new sign-in · Sign in again on studio", in the list. Null when it works everywhere. */
     fun trouble(row: Row): Sentence? {
         val state = trouble(row.standing, row.names.firstOrNull()) ?: return null
         val broken = row.lines.filter { it.standing == row.standing && it.fix != null }
         val fix = broken.firstOrNull()?.fix ?: return state
-        return state.then(listed(broken.filter { it.fix == fix }.map { inside(it.computer) })?.let { say(fixed(fix), it) })
+        return state.then(listed(broken.filter { it.fix == fix }.map { called(it.computer) })?.let { say(fixed(fix), it) })
     }
 
     /** The same for one computer. */
     fun trouble(line: Line, name: String): Sentence? =
-        trouble(line.standing, name)?.then(line.fix?.let { say(fixed(it), inside(line.computer)) })
+        trouble(line.standing, name)?.then(line.fix?.let { say(fixed(it), called(line.computer)) })
 
     private fun fixed(fix: Fix): Int = when (fix) {
         Fix.SignInAgain -> R.string.sign_in_again_on
@@ -137,13 +137,16 @@ class SignInWords(private val clock: Clock) {
 
     private fun called(name: String?): Filling = nameOf(name) ?: Filling.Name("…")
 
-    private fun moving(standing: Standing.Moving) = say(R.string.standing_moving, memberName(standing.to))
+    private fun moving(standing: Standing.Moving): Sentence =
+        nameOf(standing.to?.name)?.let { say(R.string.standing_moving, it) }
+            ?: reportedComputerMark(standing.to)?.let { say(R.string.standing_moving_unknown_with_id, it) }
+            ?: say(R.string.standing_moving_unknown)
 
     // ---- One sign-in or key on its computer ----
 
     /** "mila@example.com · on home-pc", below its name: what it is, and where. */
     fun whose(details: Details, on: ComputerName?, now: Long): Timed {
-        val where = say(if (details.onlyHere) R.string.sign_in_only_on else R.string.check_on, paired(on).inside())
+        val where = say(if (details.onlyHere) R.string.sign_in_only_on else R.string.check_on, paired(on).calledComputer())
         val what = (details.what as? What.Account)?.let { label(details.signedInAs)?.always() } ?: what(details.what, now)
         return Timed(what?.words?.then(where) ?: where, what?.changesAt)
     }
@@ -173,7 +176,7 @@ class SignInWords(private val clock: Clock) {
     }
 
     /** What only the computer itself can do. Null when there's nothing. */
-    fun fix(details: Details, on: ComputerName?): Sentence? = details.fix?.let { say(fixed(it), paired(on).inside()) }
+    fun fix(details: Details, on: ComputerName?): Sentence? = details.fix?.let { say(fixed(it), paired(on).calledComputer()) }
 
     /** The way to the provider's page. Null without one. */
     fun link(details: Details): Sentence? {
@@ -212,11 +215,11 @@ class SignInWords(private val clock: Clock) {
 
     /** That no phone can change anything there. Null when one can. */
     fun readOnly(details: Details, on: ComputerName?): Sentence? =
-        if (details.readOnly) say(R.string.sign_in_read_only, paired(on).inside()) else null
+        if (details.readOnly) say(R.string.sign_in_read_only, paired(on).calledComputer()) else null
 
     /** That another computer keeps the key alone, or is about to. Null when none does. */
     fun keptOn(details: Details, on: ComputerName?): Sentence? = details.keptOn?.let {
-        if (it.isDone) say(R.string.secret_kept_not_heard, inside(it.computer), paired(on).first()) else say(R.string.pairing_waiting, inside(it.computer))
+        if (it.isDone) say(R.string.secret_kept_not_heard, called(it.computer), paired(on).calledComputer()) else say(R.string.pairing_waiting, called(it.computer))
     }
 
     /** What stands on a row of the card at the bottom. @param on the computer of the page. */
@@ -226,12 +229,12 @@ class SignInWords(private val clock: Clock) {
         Action.SignOut -> say(R.string.sign_in_sign_out)
         Action.Delete -> say(R.string.sign_in_delete, called(name))
         is Action.RemoveAccess -> say(R.string.sign_in_remove_access)
-        Action.KeepOnlyHere -> say(R.string.sign_in_keep_here, paired(on).inside())
+        Action.KeepOnlyHere -> say(R.string.sign_in_keep_here, paired(on).calledComputer())
         Action.ShareAgain -> say(R.string.sign_in_share_again)
     }
 
     /** Beside "Kept on", for a copy. */
-    fun keptOn(home: Home): Sentence = say(R.string.name_alone, home.computer?.let(::first) ?: words(R.string.another_computer_first))
+    fun keptOn(home: Home): Sentence = home.computer?.let { say(R.string.name_alone, called(it)) } ?: say(R.string.another_computer_title)
 
     fun check(check: HomeCheck): Sentence = when (check) {
         HomeCheck.Done -> say(R.string.sign_in_home_checked)
@@ -241,10 +244,10 @@ class SignInWords(private val clock: Clock) {
 
     /** Where a copy is changed. */
     fun changesOn(home: Home): Sentence =
-        home.computer?.let { say(R.string.sign_in_changes_on, inside(it)) } ?: say(R.string.sign_in_changes_elsewhere)
+        home.computer?.let { say(R.string.sign_in_changes_on, called(it)) } ?: say(R.string.sign_in_changes_elsewhere)
 
     /** The way to it. Null when that computer isn't paired with this phone. */
-    fun open(home: Home): Sentence? = home.computer?.takeIf { home.place != null }?.let { say(R.string.sign_in_open_on, inside(it)) }
+    fun open(home: Home): Sentence? = home.computer?.takeIf { home.place != null }?.let { say(R.string.sign_in_open_on, called(it)) }
 
     /** What stands in place of an access that isn't there. Null when it is. */
     fun access(page: AccessPage): Sentence? = when {
@@ -266,7 +269,7 @@ class SignInWords(private val clock: Clock) {
         }
         ChangeState.Done, ChangeState.Happened -> say(R.string.sign_in_saved)
         ChangeState.NotKnown -> say(R.string.sign_in_unconfirmed)
-        ChangeState.DidNotHappen -> say(R.string.sign_in_not_happened, paired(on).first())
+        ChangeState.DidNotHappen -> say(R.string.sign_in_not_happened, paired(on).calledComputer())
         is ChangeState.NotDone -> notDone(state.notDone, name, paired(on))
     }
 
@@ -276,19 +279,19 @@ class SignInWords(private val clock: Clock) {
         NotDone.RowChanged -> say(R.string.sign_in_why_changed, called(name))
         NotDone.Gone -> say(R.string.sign_in_why_gone)
         is NotDone.HomeElsewhere ->
-            why.home.computer?.let { say(R.string.sign_in_why_elsewhere, inside(it)) } ?: say(R.string.sign_in_why_elsewhere_unknown)
+            why.home.computer?.let { say(R.string.sign_in_why_elsewhere, called(it)) } ?: say(R.string.sign_in_why_elsewhere_unknown)
         NotDone.ChooseVersionFirst -> say(R.string.sign_in_why_conflict)
-        NotDone.SyncNotReady -> say(R.string.sign_in_why_sync, on.first())
+        NotDone.SyncNotReady -> say(R.string.sign_in_why_sync, on.calledComputer())
         is NotDone.SyncDisabled -> reported(why.message) ?: say(R.string.sign_in_why_other)
-        NotDone.ComputerTooOld -> say(R.string.programs_too_old, on.inside())
-        NotDone.PairingNotRead -> say(R.string.sign_in_why_pairing, on.first())
-        NotDone.PhoneNotListed -> say(R.string.sign_in_why_not_listed, on.first())
-        NotDone.PhoneNotAccepted -> say(R.string.sign_in_why_not_accepted, on.first())
-        NotDone.PhoneAccessOff -> say(R.string.here_no_phones, on.inside())
+        NotDone.ComputerTooOld -> say(R.string.programs_too_old, on.calledComputer())
+        NotDone.PairingNotRead -> say(R.string.sign_in_why_pairing, on.calledComputer())
+        NotDone.PhoneNotListed -> say(R.string.sign_in_why_not_listed, on.calledComputer())
+        NotDone.PhoneNotAccepted -> say(R.string.sign_in_why_not_accepted, on.calledComputer())
+        NotDone.PhoneAccessOff -> say(R.string.here_no_phones, on.calledComputer())
         NotDone.NotAccepted -> say(R.string.sign_in_why_invalid)
         NotDone.StoreFailed -> say(R.string.sign_in_why_store)
         NotDone.SignInFirst -> say(R.string.sign_in_why_sign_in)
-        NotDone.NotReached -> say(R.string.perm_ask_no_answer, on.first())
+        NotDone.NotReached -> say(R.string.perm_ask_no_answer, on.calledComputer())
         NotDone.PricesChanged -> say(R.string.sign_in_why_prices_changed)
         NotDone.PricesNotChecked -> say(R.string.sign_in_why_prices)
         NotDone.PricesWithdrawn -> say(R.string.sign_in_plans_withdrawn)
@@ -385,7 +388,7 @@ class SignInWords(private val clock: Clock) {
 
     /** Which computer has saved a version, and when. */
     fun version(version: VersionChoice, now: Long): Heading {
-        val on = say(R.string.name_alone, version.computer?.let(::first) ?: words(R.string.another_computer_first))
+        val on = version.computer?.let { say(R.string.name_alone, called(it)) } ?: say(R.string.another_computer_title)
         val time = version.createdAt?.let { clock.exactly(it, now) } ?: return Heading(on)
         return Heading(on, say(R.string.sign_in_created, time.filling), time.changesAt)
     }
@@ -393,8 +396,7 @@ class SignInWords(private val clock: Clock) {
     fun inUse(version: VersionChoice): Sentence? = if (version.inUse) say(R.string.sign_in_in_use) else null
 
     private fun paired(computer: ComputerName?) = computer?.let { PairedName(it.name, it.mark) }
-    private fun first(computer: ComputerName) = paired(computer).first()
-    private fun inside(computer: ComputerName) = paired(computer).inside()
+    private fun called(computer: ComputerName) = paired(computer).calledComputer()
 
     private companion object {
         /** More digits than that are no allowance, and would tear the line apart. */

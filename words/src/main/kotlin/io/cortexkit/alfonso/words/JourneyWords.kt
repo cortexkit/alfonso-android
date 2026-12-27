@@ -29,12 +29,8 @@ import io.cortexkit.alfonso.bridge.journey.WhyStopped
  * @param fonso its name.
  */
 class JourneyWords(private val fonso: String?) {
-    private val its get() = theFonso(fonso)
-    private val itsFirst get() = theFonsoFirst(fonso)
-
-    /** The computer to which it goes. Another one than "the computer", which it leaves. */
-    private fun ComputerName?.other(): Filling = named() ?: words(R.string.another_computer)
-    private fun ComputerName?.otherFirst(): Filling = named() ?: words(R.string.another_computer_first)
+    private val its get() = calledFonso(fonso)
+    private val itsFirst get() = calledFonso(fonso)
 
     // ---- Choosing the computer ----
 
@@ -69,35 +65,41 @@ class JourneyWords(private val fonso: String?) {
     }
 
     /** What a move to this computer does. */
-    fun text(from: ComputerName?, to: Target): Sentence = say(R.string.journey_text, itsFirst, from.inside(), to.name.other())
+    fun text(from: ComputerName?, to: Target): Sentence = to.name?.let { say(R.string.journey_text, itsFirst, from.calledComputer(), it.calledComputer()) }
+        ?: say(R.string.journey_text_unknown, itsFirst, from.calledComputer())
 
     /** What it costs the person, each a paragraph. */
     fun costs(to: Target): List<Sentence> {
-        val first = to.name.otherFirst()
-        val inside = to.name.other()
+        val name = to.name?.calledComputer()
+        fun cost(named: Int, unknown: Int, vararg with: Filling) =
+            if (name == null) say(unknown, *with) else say(named, name, *with)
         val costs = to.costs
         val waits = costs.waitsFor.map(::part).distinct()
         return listOfNotNull(
-            if (costs.isNotConnected) say(R.string.journey_cost_away, first, its) else null,
+            if (costs.isNotConnected) cost(R.string.journey_cost_away, R.string.journey_cost_away_unknown, its) else null,
             when (val why = costs.outOfReach) {
                 null -> null
-                OutOfReach.NotPaired -> say(R.string.journey_cost_stranger, inside, its)
-                OutOfReach.MaybeNotPaired -> say(R.string.journey_cost_maybe_stranger, inside, its)
-                is OutOfReach.TooOld -> say(if (why.older == Older.ThisApp) R.string.journey_cost_old_app else R.string.journey_cost_old_computer, inside, its)
+                OutOfReach.NotPaired -> cost(R.string.journey_cost_stranger, R.string.journey_cost_stranger_unknown, its)
+                OutOfReach.MaybeNotPaired -> cost(R.string.journey_cost_maybe_stranger, R.string.journey_cost_maybe_stranger_unknown, its)
+                is OutOfReach.TooOld -> if (why.older == Older.ThisApp) cost(R.string.journey_cost_old_app, R.string.journey_cost_old_app_unknown, its)
+                    else cost(R.string.journey_cost_old_computer, R.string.journey_cost_old_computer_unknown, its)
             },
-            listed(waits)?.let { say(if (waits.size == 1) R.string.journey_cost_waits_one else R.string.journey_cost_waits_many, first, it, its) },
+            listed(waits)?.let {
+                if (waits.size == 1) cost(R.string.journey_cost_waits_one, R.string.journey_cost_waits_one_unknown, it, its)
+                else cost(R.string.journey_cost_waits_many, R.string.journey_cost_waits_many_unknown, it, its)
+            },
         )
     }
 
     /** "Move to home-pc" */
-    fun button(to: Target): Sentence = say(R.string.setup_move_yes, to.name.other())
+    fun button(to: Target): Sentence = to.name?.let { say(R.string.setup_move_yes, it.calledComputer()) } ?: say(R.string.setup_move_yes_unknown)
 
     // ---- The start ----
 
     /** What has become of the tap on the button. Null while it's on its way: the wheel says that. */
     fun start(start: Start): Sentence? = when (val state = start.state) {
         StartState.Underway -> null
-        StartState.InDoubt -> say(R.string.journey_checking, start.from.inside())
+        StartState.InDoubt -> say(R.string.journey_checking, start.from.calledComputer())
         StartState.DidntStart -> say(R.string.journey_didnt_start)
         is StartState.NotStored -> say(if (state.isFull) R.string.refused_storage_full else R.string.refused_storage)
         is StartState.Refused -> refusal(state.why, start.from, start.to)
@@ -108,29 +110,29 @@ class JourneyWords(private val fonso: String?) {
 
     private fun refusal(why: Refusal, from: ComputerName?, to: ComputerName?): Sentence = when (why) {
         is Refusal.Busy -> say(R.string.journey_busy, itsFirst, Filling.Words(busy(why.busy, from)))
-        Refusal.MovedAway -> say(R.string.journey_moved_away, itsFirst, from.inside())
-        Refusal.TargetIsGone -> say(R.string.journey_target_gone, to.otherFirst())
+        Refusal.MovedAway -> say(R.string.journey_moved_away, itsFirst, from.calledComputer())
+        Refusal.TargetIsGone -> (to?.calledComputer()?.let { destination -> say(R.string.journey_target_gone, destination) } ?: say(R.string.journey_target_gone_unknown))
         Refusal.MovesAlready -> say(R.string.journey_moves_already, itsFirst)
         is Refusal.StillArrives -> why.service?.let(::knownPart)?.let { say(R.string.journey_still_arrives, itsFirst, it) } ?: say(R.string.journey_still_arrives_somehow, itsFirst)
-        Refusal.TooManyMoves -> say(R.string.journey_too_many_moves, from.first())
+        Refusal.TooManyMoves -> say(R.string.journey_too_many_moves, from.calledComputer())
         is Refusal.NotReady -> why.service?.let { say(R.string.journey_not_ready, partFirst(it), its) } ?: say(R.string.journey_not_ready_part, its)
-        is Refusal.TargetCannotRead -> why.service?.let { say(R.string.journey_target_cannot_read, to.otherFirst(), part(it), its) }
-            ?: say(R.string.journey_target_cannot_read_all, to.otherFirst(), its)
-        is Refusal.NoProjectFolder -> nameOf(why.name)?.let { say(R.string.journey_no_project_folder, to.otherFirst(), it, to.other()) } ?: say(R.string.setup_move_start_other)
-        is Refusal.NoWorkspaceFolder -> nameOf(why.name)?.let { say(R.string.journey_no_workspace_folder, to.otherFirst(), it, to.other()) } ?: say(R.string.setup_move_start_other)
+        is Refusal.TargetCannotRead -> why.service?.let { (to?.calledComputer()?.let { destination -> say(R.string.journey_target_cannot_read, destination, part(it), its) } ?: say(R.string.journey_target_cannot_read_unknown, part(it), its)) }
+            ?: (to?.calledComputer()?.let { destination -> say(R.string.journey_target_cannot_read_all, destination, its) } ?: say(R.string.journey_target_cannot_read_all_unknown, its))
+        is Refusal.NoProjectFolder -> nameOf(why.name)?.let { (to?.calledComputer()?.let { destination -> say(R.string.journey_no_project_folder, destination, it, destination) } ?: say(R.string.journey_no_project_folder_unknown, it)) } ?: say(R.string.setup_move_start_other)
+        is Refusal.NoWorkspaceFolder -> nameOf(why.name)?.let { (to?.calledComputer()?.let { destination -> say(R.string.journey_no_workspace_folder, destination, it, destination) } ?: say(R.string.journey_no_workspace_folder_unknown, it)) } ?: say(R.string.setup_move_start_other)
         Refusal.TooManyChats -> say(R.string.journey_too_many_chats, itsFirst)
         Refusal.Declined -> say(R.string.journey_declined, its)
-        Refusal.CouldntAsk -> say(R.string.journey_couldnt_ask, from.first(), its)
+        Refusal.CouldntAsk -> say(R.string.journey_couldnt_ask, from.calledComputer(), its)
         Refusal.NotConnected -> say(R.string.journey_hub_not_ready)
         Refusal.SharingIsOff -> say(R.string.journey_sharing_off, its)
-        Refusal.NotThere -> say(R.string.journey_not_there, itsFirst, from.inside())
+        Refusal.NotThere -> say(R.string.journey_not_there, itsFirst, from.calledComputer())
         is Refusal.Other -> say(R.string.setup_move_start_other)
     }
 
     private fun busy(busy: Busy, from: ComputerName?): Sentence = when (busy) {
         Busy.Writing -> say(R.string.journey_busy_writing)
         Busy.ChatIsOpen -> say(R.string.journey_busy_open)
-        Busy.CannotTell -> say(R.string.journey_busy_unknown, from.inside())
+        Busy.CannotTell -> say(R.string.journey_busy_unknown, from.calledComputer())
         is Busy.With -> say(R.string.journey_busy_with, part(busy.service))
         Busy.Something -> say(R.string.journey_busy_something)
     }
@@ -138,14 +140,14 @@ class JourneyWords(private val fonso: String?) {
     // ---- The card ----
 
     fun cardTitle(card: Card): Sentence = when (card.state) {
-        is CardState.Moves, is CardState.StopIsStuck -> say(R.string.setup_move_to, card.to.other())
-        is CardState.Moved -> say(R.string.journey_moved, card.to.other())
+        is CardState.Moves, is CardState.StopIsStuck -> (card.to?.calledComputer()?.let { destination -> say(R.string.setup_move_to, destination) } ?: say(R.string.setup_move_to_unknown))
+        is CardState.Moved -> (card.to?.calledComputer()?.let { destination -> say(R.string.journey_moved, destination) } ?: say(R.string.journey_moved_unknown))
         is CardState.Stopped -> say(R.string.journey_stopped)
     }
 
     /** Above the steps, when the move is stuck. */
     fun stuck(stuck: Stuck, card: Card): Sentence = when (stuck) {
-        is Stuck.CouldntTakeOver -> say(R.string.journey_stuck_take_over, part(stuck.service), card.to.other(), its)
+        is Stuck.CouldntTakeOver -> (card.to?.calledComputer()?.let { destination -> say(R.string.journey_stuck_take_over, part(stuck.service), destination, its) } ?: say(R.string.journey_stuck_take_over_unknown, part(stuck.service), its))
         is Stuck.BrokeItsWord -> say(R.string.journey_stuck_broke_word, part(stuck.service))
         Stuck.WaitsForRepair -> say(R.string.journey_stuck)
     }
@@ -154,9 +156,10 @@ class JourneyWords(private val fonso: String?) {
     fun step(what: StepIs, isAway: Boolean, card: Card): Sentence = when (what) {
         StepIs.Gathers -> say(R.string.journey_step_gathers, its)
         StepIs.Seals -> say(R.string.journey_step_seals)
-        StepIs.Waits -> say(if (isAway) R.string.journey_step_waits_away else R.string.journey_step_waits, card.to.other())
-        StepIs.HandsOver -> say(R.string.journey_step_hands_over, its, card.to.other())
-        StepIs.Clears -> say(R.string.journey_step_clears, card.from.inside())
+        StepIs.Waits -> card.to?.calledComputer()?.let { say(if (isAway) R.string.journey_step_waits_away else R.string.journey_step_waits, it) }
+            ?: say(if (isAway) R.string.journey_step_waits_away_unknown else R.string.journey_step_waits_unknown)
+        StepIs.HandsOver -> (card.to?.calledComputer()?.let { destination -> say(R.string.journey_step_hands_over, its, destination) } ?: say(R.string.journey_step_hands_over_unknown, its))
+        StepIs.Clears -> say(R.string.journey_step_clears, card.from.calledComputer())
     }
 
     /** What the mark of a step means, for TalkBack. */
@@ -181,12 +184,12 @@ class JourneyWords(private val fonso: String?) {
     }
 
     /** That it can't be stopped any more. Null for the rest, which is a button or nothing. */
-    fun stop(stop: Stop, card: Card): Sentence? = if (stop == Stop.TooLate) say(R.string.journey_too_late, card.to.other()) else null
+    fun stop(stop: Stop, card: Card): Sentence? = if (stop == Stop.TooLate) (card.to?.calledComputer()?.let { destination -> say(R.string.journey_too_late, destination) } ?: say(R.string.journey_too_late_unknown)) else null
 
     fun stopFailed(failed: StopFailed): Sentence = when (failed.why) {
         StopRefusal.Declined -> say(R.string.journey_stop_declined)
-        StopRefusal.CouldntAsk -> say(R.string.journey_stop_couldnt_ask, failed.from.first())
-        StopRefusal.NoSuchMove -> say(R.string.journey_stop_no_move, failed.from.first(), its)
+        StopRefusal.CouldntAsk -> say(R.string.journey_stop_couldnt_ask, failed.from.calledComputer())
+        StopRefusal.NoSuchMove -> say(R.string.journey_stop_no_move, failed.from.calledComputer(), its)
         StopRefusal.Failed -> say(R.string.setup_move_stop_other)
     }
 
@@ -194,29 +197,29 @@ class JourneyWords(private val fonso: String?) {
     fun end(card: Card): List<Sentence> = when (val state = card.state) {
         is CardState.Moves -> emptyList()
         is CardState.StopIsStuck -> listOf(
-            say(R.string.journey_stop_stuck, its, card.from.inside()),
-            state.service?.let { say(R.string.journey_stop_stuck_service, partFirst(it), card.from.inside()) } ?: say(R.string.journey_stop_stuck_part, card.from.inside()),
+            say(R.string.journey_stop_stuck, its, card.from.calledComputer()),
+            state.service?.let { say(R.string.journey_stop_stuck_service, partFirst(it), card.from.calledComputer()) } ?: say(R.string.journey_stop_stuck_part, card.from.calledComputer()),
         )
-        is CardState.Moved -> listOf(say(R.string.journey_lives_on, itsFirst, card.to.other()))
-        is CardState.Stopped -> listOf(say(R.string.journey_stays, itsFirst, card.from.inside()), whyStopped(state.why, card))
+        is CardState.Moved -> listOf((card.to?.calledComputer()?.let { destination -> say(R.string.journey_lives_on, itsFirst, destination) } ?: say(R.string.journey_lives_on_unknown, itsFirst)))
+        is CardState.Stopped -> listOf(say(R.string.journey_stays, itsFirst, card.from.calledComputer()), whyStopped(state.why, card))
     }
 
     /**
      * That the Fonso can't be reached from here any more. Null while it can, and as long as nobody can say it: somebody who has paired the computer
      * already mustn't be asked to add it.
      */
-    fun notPaired(card: Card): Sentence? = if ((card.state as? CardState.Moved)?.isPaired == false) say(R.string.journey_not_paired, card.to.other()) else null
+    fun notPaired(card: Card): Sentence? = if ((card.state as? CardState.Moved)?.isPaired == false) (card.to?.calledComputer()?.let { destination -> say(R.string.journey_not_paired, destination) } ?: say(R.string.journey_not_paired_unknown)) else null
 
     private fun whyStopped(why: WhyStopped, card: Card): Sentence = when (why) {
-        WhyStopped.ByPerson -> say(R.string.journey_stopped_by_you, card.to.other())
-        WhyStopped.CouldntFinish -> say(R.string.journey_stopped_itself, card.to.other())
+        WhyStopped.ByPerson -> (card.to?.calledComputer()?.let { destination -> say(R.string.journey_stopped_by_you, destination) } ?: say(R.string.journey_stopped_by_you_unknown))
+        WhyStopped.CouldntFinish -> (card.to?.calledComputer()?.let { destination -> say(R.string.journey_stopped_itself, destination) } ?: say(R.string.journey_stopped_itself_unknown))
         is WhyStopped.ByService -> {
             val service = partFirst(why.service)
             when (why.said) {
-                ServiceSaid.HasNewerData -> say(R.string.journey_service_newer, service, its, card.to.other())
-                ServiceSaid.CouldntVerify -> say(R.string.journey_service_not_verified, service, its, card.to.other())
+                ServiceSaid.HasNewerData -> (card.to?.calledComputer()?.let { destination -> say(R.string.journey_service_newer, service, its, destination) } ?: say(R.string.journey_service_newer_unknown, service, its))
+                ServiceSaid.CouldntVerify -> (card.to?.calledComputer()?.let { destination -> say(R.string.journey_service_not_verified, service, its, destination) } ?: say(R.string.journey_service_not_verified_unknown, service, its))
                 ServiceSaid.CouldntPrepare -> say(R.string.journey_service_not_prepared, service, its)
-                ServiceSaid.Refused -> say(R.string.journey_service_refused, service, card.to.other())
+                ServiceSaid.Refused -> (card.to?.calledComputer()?.let { destination -> say(R.string.journey_service_refused, service, destination) } ?: say(R.string.journey_service_refused_unknown, service))
             }
         }
     }
@@ -224,8 +227,8 @@ class JourneyWords(private val fonso: String?) {
     /** What didn't come along, each a paragraph. */
     fun losses(card: Card): List<Sentence> = (card.state as? CardState.Moved)?.losses.orEmpty().map { loss ->
         when (val what = loss.what) {
-            Lost.StayedBehind -> say(R.string.journey_lost_stayed, card.to.otherFirst(), part(loss.service), its, card.from.inside(), card.to.other())
-            is Lost.NotCarried -> say(R.string.journey_lost_some, partFirst(loss.service), card.to.other(), number(what.count))
+            Lost.StayedBehind -> (card.to?.calledComputer()?.let { destination -> say(R.string.journey_lost_stayed, destination, part(loss.service), its, card.from.calledComputer(), destination) } ?: say(R.string.journey_lost_stayed_unknown, part(loss.service), its, card.from.calledComputer()))
+            is Lost.NotCarried -> (card.to?.calledComputer()?.let { destination -> say(R.string.journey_lost_some, partFirst(loss.service), destination, number(what.count)) } ?: say(R.string.journey_lost_some_unknown, partFirst(loss.service), number(what.count)))
         }
     }
 

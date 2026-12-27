@@ -42,7 +42,7 @@ class QuotaWords(private val computer: (ComputerKey) -> ComputerName?, private v
     /** What stands in place of the cards. Null when there are some. Beside [PageState.NotRead] stands "Try again". */
     fun state(state: PageState): Sentence? = when (state) {
         PageState.Loading -> say(R.string.quotas_reading)
-        is PageState.NotOffered -> state.computers.singleOrNull()?.let { say(R.string.quotas_not_offered, computer(it).first()) }
+        is PageState.NotOffered -> state.computers.singleOrNull()?.let { say(R.string.quotas_not_offered, computer(it).calledComputer()) }
             ?: say(R.string.quotas_not_offered_any)
         PageState.NotRead -> say(R.string.quotas_unread)
         PageState.Nothing -> say(R.string.quotas_none)
@@ -162,7 +162,7 @@ class QuotaWords(private val computer: (ComputerKey) -> ComputerName?, private v
         val isUsedUp = limit.tone == Tone.UsedUp
         val words = if (isUsedUp) say(R.string.quota_used_up) else percentUsed(limit.usedPercent)
         val left = limit.resetsAt?.let { Spans.ahead(it, now) } ?: return words.always()
-        return Timed(words.then(if (isUsedUp) say(R.string.quota_back, Filling.Words(left.words)) else left.words), left.changesAt)
+        return Timed(words.then(if (isUsedUp) say(R.string.quota_back, Filling.Span(left.words)) else left.words), left.changesAt)
     }
 
     /** Below it on the page of the account: "Starts over 24 Dec, 16:19". Null when nobody says it, or when it has passed. */
@@ -192,7 +192,7 @@ class QuotaWords(private val computer: (ComputerKey) -> ComputerName?, private v
             Funding.Granted -> say(R.string.quota_funding_granted)
         }
         val ends = pool.expiresAt?.let { expires(it, now, isFirst = from == null) }
-        val fills = pool.resetsAt?.let { Spans.ahead(it, now) }?.inside {
+        val fills = pool.resetsAt?.let { Spans.ahead(it, now) }?.insideSpan {
             say(if (from == null && ends == null) R.string.quota_tops_up_first else R.string.quota_tops_up, it)
         }
         val words = listOfNotNull(from, ends?.words, fills?.words).reduceOrNull { all, next -> all.then(next) } ?: return null
@@ -214,7 +214,7 @@ class QuotaWords(private val computer: (ComputerKey) -> ComputerName?, private v
     /** That the account isn't there any more, or has to be chosen anew. Null when it's there. */
     fun standing(page: AccountPage): Sentence? = when (page.standing) {
         Standing.Here -> null
-        Standing.ChooseAgain -> say(R.string.quota_choose_again, computer(page.readBy).first())
+        Standing.ChooseAgain -> say(R.string.quota_choose_again, computer(page.readBy).calledComputer())
         Standing.Gone -> say(R.string.quota_account_gone)
     }
 
@@ -235,8 +235,10 @@ class QuotaWords(private val computer: (ComputerKey) -> ComputerName?, private v
     }
 
     /** Beside "On": "studio, home-pc". */
-    fun on(page: AccountPage): Sentence? = page.computers.mapIndexed { place, key -> computer(key).let { if (place == 0) it.first() else it.inside() } }
-        .reduceOrNull { all, next -> words(R.string.list_comma, all, next) }?.let { say(R.string.name_alone, it) }
+    fun on(page: AccountPage): Sentence? {
+        val names: List<Filling> = page.computers.map { computer(it).calledComputer() }
+        return names.reduceOrNull { all, next -> words(R.string.list_comma, all, next) }?.let { say(R.string.name_alone, it) }
+    }
 
     // ---- Saved resets ----
 
@@ -266,8 +268,8 @@ class QuotaWords(private val computer: (ComputerKey) -> ComputerName?, private v
     /** Whether the computer uses them by itself. */
     fun byItself(page: AccountPage, resets: SavedResets): Sentence = when (resets.byItself) {
         ResetUse.ByHand -> say(R.string.quota_by_hand)
-        ResetUse.BeforeExpiry -> say(R.string.quota_before_expiry, computer(page.readBy).first())
-        ResetUse.WhenWorkStops -> say(R.string.quota_when_work_stops, computer(page.readBy).first())
+        ResetUse.BeforeExpiry -> say(R.string.quota_before_expiry, computer(page.readBy).calledComputer())
+        ResetUse.WhenWorkStops -> say(R.string.quota_when_work_stops, computer(page.readBy).calledComputer())
     }
 
     /** What stands on the button of a saved reset. One that can't be held now keeps its words and is pale. */
@@ -288,11 +290,11 @@ class QuotaWords(private val computer: (ComputerKey) -> ComputerName?, private v
             row.available == 1L -> say(R.string.quota_uses_last, provider(page))
             else -> say(R.string.quota_uses_one, provider(page), number(row.available))
         }.always()
-        is Button.HoldAgain -> say(R.string.quota_hold_again_text, computer(button.computer).inside()).always()
+        is Button.HoldAgain -> say(R.string.quota_hold_again_text, computer(button.computer).calledComputer()).always()
         is Button.Blocked -> when (val by = button.blocked) {
             // Only the row that waits for its answer names the computer.
             Blocked.ByAnother -> (page.resets?.rows?.firstNotNullOfOrNull { it.button as? Button.HoldAgain }
-                ?.let { say(R.string.quota_blocked, computer(it.computer).first()) } ?: say(R.string.quota_blocked_somewhere)).always()
+                ?.let { say(R.string.quota_blocked, computer(it.computer).calledComputer()) } ?: say(R.string.quota_blocked_somewhere)).always()
             is Blocked.Until ->
                 if (by.at <= now) say(R.string.quota_blocked_reading).always()
                 else clock.near(by.at, now).let {
@@ -301,7 +303,7 @@ class QuotaWords(private val computer: (ComputerKey) -> ComputerName?, private v
         }
     }
 
-    private fun provider(page: AccountPage): Filling = nameOf(page.providerName) ?: Filling.Name("…")
+    private fun provider(page: AccountPage): Filling = calledProvider(page.providerName)
 
     /** What became of the last hold. */
     fun outcome(outcome: ResetOutcome, page: AccountPage, now: Long): Timed {
@@ -312,16 +314,16 @@ class QuotaWords(private val computer: (ComputerKey) -> ComputerName?, private v
             ResetOutcome.NobodyKnows -> say(R.string.quota_reset_nobody_knows).always()
             ResetOutcome.NoneLeft -> say(R.string.quota_reset_none_left).always()
             ResetOutcome.NothingToReset -> say(R.string.quota_reset_nothing).always()
-            ResetOutcome.NotUnderstood -> say(R.string.quota_reset_not_understood, on.first()).always()
+            ResetOutcome.NotUnderstood -> say(R.string.quota_reset_not_understood, on.calledComputer()).always()
             is ResetOutcome.RecentlyReset -> recently(outcome, now)
             is ResetOutcome.ProviderRefused -> refused(outcome, page).always()
             ResetOutcome.ProviderSilent -> say(R.string.quota_reset_silent, company(page)).always()
             ResetOutcome.Forbidden -> say(R.string.quota_reset_forbidden).always()
-            ResetOutcome.AccountGone -> say(R.string.quota_reset_gone, on.first(), provider(page)).always()
-            ResetOutcome.PersonNeeded -> say(R.string.quota_choose_again, on.first()).always()
+            ResetOutcome.AccountGone -> say(R.string.quota_reset_gone, on.calledComputer(), provider(page)).always()
+            ResetOutcome.PersonNeeded -> say(R.string.quota_choose_again, on.calledComputer()).always()
             ResetOutcome.ProviderNotSupported -> say(R.string.quota_reset_not_here).always()
-            ResetOutcome.RequestRefused, is ResetOutcome.Refused -> say(R.string.quota_reset_refused, on.first()).always()
-            ResetOutcome.NotReached -> say(R.string.quota_reset_not_reached, on.inside()).always()
+            ResetOutcome.RequestRefused, is ResetOutcome.Refused -> say(R.string.quota_reset_refused, on.calledComputer()).always()
+            ResetOutcome.NotReached -> say(R.string.quota_reset_not_reached, on.calledComputer()).always()
             is ResetOutcome.NotStored -> say(if (outcome.isFull) R.string.quota_reset_storage_full else R.string.quota_reset_storage).always()
             ResetOutcome.NotConfirmed -> say(R.string.quota_reset_unsure).always()
         }

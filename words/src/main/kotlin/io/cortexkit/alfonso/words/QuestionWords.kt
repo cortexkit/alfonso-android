@@ -57,7 +57,8 @@ object QuestionWords {
     fun state(page: Page): Heading? = when (val state = page.state) {
         State.Open -> null
         State.Looking -> Heading(say(R.string.ask_opening))
-        is State.Away -> Heading(say(R.string.cant_reach, state.computer.inside()), say(R.string.ask_away, state.computer.inside()))
+        is State.Away -> state.computer?.calledComputer()?.let { Heading(say(R.string.cant_reach, it), say(R.string.ask_away, it)) }
+            ?: Heading(say(R.string.cant_reach_unknown), say(R.string.ask_away_unknown))
         is State.Gone -> Heading(
             say(R.string.ask_gone),
             state.computer.named()?.let { say(R.string.ask_gone_from, it) } ?: say(R.string.ask_gone_everywhere),
@@ -72,7 +73,7 @@ object QuestionWords {
             when (settled.by) {
                 AnsweredBy.Elsewhere -> say(R.string.ask_answered_elsewhere)
                 AnsweredBy.Here, null -> say(R.string.ask_answered)
-                AnsweredBy.AnotherFonso -> say(R.string.ask_another_answered, recipientFirst(page))
+                AnsweredBy.AnotherFonso -> recipient(page)?.let { say(R.string.ask_another_answered, it) } ?: say(R.string.ask_another_answered_unknown)
             },
             if (settled.isDelivered) null else say(R.string.ask_delivering),
         )
@@ -82,9 +83,11 @@ object QuestionWords {
             say(R.string.ask_cancelled),
             when (settled.canceled) {
                 Canceled.WorkEnded ->
-                    if (page.recipient == null) say(R.string.ask_cancelled_work_ended) else say(R.string.ask_another_work_ended, recipient(page))
+                    if (page.recipient == null) say(R.string.ask_cancelled_work_ended)
+                    else recipient(page)?.let { say(R.string.ask_another_work_ended, it) } ?: say(R.string.ask_another_work_ended_unknown)
                 Canceled.Unsaid, is Canceled.Other ->
-                    if (page.recipient == null) say(R.string.ask_cancelled_before) else say(R.string.ask_another_cancelled, recipient(page))
+                    if (page.recipient == null) say(R.string.ask_cancelled_before)
+                    else recipient(page)?.let { say(R.string.ask_another_cancelled, it) } ?: say(R.string.ask_another_cancelled_unknown)
             },
         )
     }
@@ -103,7 +106,7 @@ object QuestionWords {
     fun stops(page: Page): Sentence? = when {
         page.about?.stops != true -> null
         page.recipient == null -> say(R.string.ask_stops)
-        else -> say(R.string.ask_another_stops, recipient(page))
+        else -> recipient(page)?.let { say(R.string.ask_another_stops, it) } ?: say(R.string.ask_another_stops_unknown)
     }
 
     fun age(about: About, now: Long): Timed? = about.askedAt?.let { Ages.short(it, now) }
@@ -120,7 +123,7 @@ object QuestionWords {
     fun silence(silence: Silence, now: Long): Timed? = when (silence) {
         Silence.Waits -> null
         Silence.NeverAhead -> say(R.string.ask_never_ahead).always()
-        is Silence.AheadAt -> Spans.inWords(silence.at, now)?.inside { say(R.string.ask_ahead_in, it) } ?: say(R.string.ask_ahead_any_time).always()
+        is Silence.AheadAt -> Spans.inWords(silence.at, now)?.insideSpan { say(R.string.ask_ahead_in, it) } ?: say(R.string.ask_ahead_any_time).always()
         Silence.AheadAnyTime -> say(R.string.ask_ahead_any_time).always()
     }
 
@@ -193,7 +196,7 @@ object QuestionWords {
         Problem.OwnEmpty -> say(R.string.problem_own_empty)
         is Problem.OwnTooLong -> say(R.string.problem_own_too_long, number(problem.limit))
         Problem.OwnRepeated -> say(R.string.problem_own_repeated)
-        Problem.OwnNotTaken -> say(R.string.problem_own_not_taken, computer.first())
+        Problem.OwnNotTaken -> computer?.let { say(R.string.problem_own_not_taken, it.calledComputer()) } ?: say(R.string.problem_own_not_taken_unknown)
         Problem.NotAnOption -> say(R.string.problem_not_an_option)
         is Problem.Refused -> say(R.string.problem_refused)
     }
@@ -230,8 +233,13 @@ object QuestionWords {
         Way.Sent -> say(R.string.talk_sent)
         is Way.Reached -> {
             val time = Filling.Time(clock.time(way.at))
-            if (clock.isToday(way.at, now)) say(R.string.talk_reached, theFonso(fonso), time)
-            else say(R.string.talk_reached_day, theFonso(fonso), Filling.Time(clock.day(way.at)), time)
+            val name = nameOf(fonso)
+            if (clock.isToday(way.at, now)) {
+                if (name == null) say(R.string.talk_reached_unknown, time) else say(R.string.talk_reached, name, time)
+            } else {
+                val day = Filling.Time(clock.day(way.at))
+                if (name == null) say(R.string.talk_reached_day_unknown, day, time) else say(R.string.talk_reached_day, name, day, time)
+            }
         }
     }
 
@@ -262,11 +270,15 @@ object QuestionWords {
     }
 
     /** "Ask Juniper a question". */
-    fun askBackTitle(page: Page): Sentence = say(R.string.talk_ask, theFonso(page.who?.fonso?.name))
+    fun askBackTitle(page: Page): Sentence =
+        nameOf(page.who?.fonso?.name)?.let { say(R.string.talk_ask, it) } ?: say(R.string.talk_ask_unknown)
 
     /** What parking does. Longer when the field for the note is open. */
-    fun parking(page: Page, isFormOpen: Boolean): Sentence =
-        say(if (isFormOpen) R.string.park_form_explained else R.string.park_explained, theFonso(page.who?.fonso?.name))
+    fun parking(page: Page, isFormOpen: Boolean): Sentence {
+        val name = nameOf(page.who?.fonso?.name)
+        return if (name == null) say(if (isFormOpen) R.string.park_form_explained_unknown else R.string.park_explained_unknown)
+        else say(if (isFormOpen) R.string.park_form_explained else R.string.park_explained, name)
+    }
 
     /** Why something can't be done now. Null when it can. */
     fun cant(what: What, page: Page): Sentence? {
@@ -288,13 +300,13 @@ object QuestionWords {
         NotYet.NotOffered -> when (what) {
             What.Answer -> say(R.string.cant_answer_not_offered)
             What.AskBack -> say(R.string.cant_ask_back_not_offered)
-            What.Keep, What.TakeBack -> say(R.string.cant_park_not_offered, page.computer.first())
-            What.Dismiss -> say(R.string.cant_dismiss_not_offered, page.computer.first())
+            What.Keep, What.TakeBack -> page.computer?.let { say(R.string.cant_park_not_offered, it.calledComputer()) } ?: say(R.string.cant_park_not_offered_unknown)
+            What.Dismiss -> page.computer?.let { say(R.string.cant_dismiss_not_offered, it.calledComputer()) } ?: say(R.string.cant_dismiss_not_offered_unknown)
         }
         NotYet.Busy -> say(R.string.cant_busy)
         NotYet.Moving -> moving(page)
         NotYet.Checking -> say(R.string.cant_checking)
-        NotYet.Unreachable -> say(R.string.cant_reach, page.computer.inside())
+        NotYet.Unreachable -> page.computer?.let { say(R.string.cant_reach, it.calledComputer()) } ?: say(R.string.cant_reach_unknown)
         NotYet.Nothing -> say(if (what == What.AskBack) R.string.cant_nothing_back else R.string.cant_nothing)
         NotYet.HasProblems -> say(R.string.cant_problems)
         NotYet.PhotosNotTaken -> say(R.string.photos_not_here)
@@ -303,15 +315,20 @@ object QuestionWords {
     }
 
     /** Above the foot of a question that went to another Fonso. The person can only read it. */
-    fun forAnother(page: Page): Sentence =
-        say(R.string.ask_for_another, theFonsoFirst(page.who?.fonso?.name), recipient(page), recipientFirst(page))
+    fun forAnother(page: Page): Sentence {
+        val who = nameOf(page.who?.fonso?.name)
+        val recipient = recipient(page)
+        if (who == null) return if (recipient == null) say(R.string.ask_for_another_neither_known)
+            else say(R.string.ask_for_another_sender_unknown, recipient)
+        return if (recipient == null) say(R.string.ask_for_another_recipient_unknown, who)
+        else say(R.string.ask_for_another, who, recipient, recipient)
+    }
 
-    private fun recipient(page: Page): Filling = nameOf(page.recipient?.name) ?: words(R.string.another_fonso)
-
-    private fun recipientFirst(page: Page): Filling = nameOf(page.recipient?.name) ?: words(R.string.another_fonso_first)
+    private fun recipient(page: Page): Filling.Name? = nameOf(page.recipient?.name)
 
     /** For a page whose Fonso is moving, see [Page.moving]. */
-    fun moving(page: Page): Sentence = say(R.string.cant_moving, theFonsoFirst(page.who?.fonso?.name))
+    fun moving(page: Page): Sentence =
+        nameOf(page.who?.fonso?.name)?.let { say(R.string.cant_moving, it) } ?: say(R.string.cant_moving_sender_unknown)
 
     /**
      * What has just happened.
@@ -337,9 +354,9 @@ object QuestionWords {
         Why.Unreachable -> when (what) {
             What.Answer -> say(R.string.not_done_answer_unreachable)
             What.Dismiss -> say(R.string.not_done_dismiss_unreachable)
-            What.AskBack, What.Keep, What.TakeBack -> notDone(what, say(R.string.why_unreachable, computer.first()))
+            What.AskBack, What.Keep, What.TakeBack -> notDone(what, computer?.let { say(R.string.why_unreachable, it.calledComputer()) } ?: say(R.string.why_unreachable_unknown))
         }
-        Why.Updating -> notDone(what, say(R.string.why_updating, computer.first()))
+        Why.Updating -> notDone(what, computer?.let { say(R.string.why_updating, it.calledComputer()) } ?: say(R.string.why_updating_unknown))
         Why.NotStored -> notDone(what, say(R.string.why_not_stored))
         // It may arrive after all, so this one must not say that it wasn't done.
         Why.Unknown -> when (what) {
@@ -351,8 +368,8 @@ object QuestionWords {
         }
         Why.NeedsChanges -> say(R.string.cant_problems)
         Why.Ended -> notDone(what, say(R.string.cant_not_open))
-        Why.Moving -> notDone(what, say(R.string.moves_elsewhere, theFonsoFirst(fonso)))
-        Why.MovedAway -> notDone(what, say(R.string.moved_away_answer, theFonsoFirst(fonso)))
+        Why.Moving -> notDone(what, nameOf(fonso)?.let { say(R.string.moves_elsewhere, it) } ?: say(R.string.moves_elsewhere_sender_unknown))
+        Why.MovedAway -> notDone(what, nameOf(fonso)?.let { say(R.string.moved_away_answer, it) } ?: say(R.string.moved_away_answer_sender_unknown))
         Why.WithoutPhotos -> when (what) {
             What.Answer -> say(R.string.photos_nothing_answered)
             What.AskBack -> say(R.string.photos_nothing_asked)
@@ -423,14 +440,14 @@ object QuestionWords {
     fun photo(problem: PhotoProblem, computer: ComputerName?): Sentence = when (problem) {
         PhotoProblem.NotOnThePhone -> say(R.string.photo_gone)
         PhotoProblem.Damaged -> say(R.string.photo_damaged)
-        PhotoProblem.TooLarge -> say(R.string.photo_smaller, computer.first())
-        PhotoProblem.NotTaken -> say(R.string.photo_not_taken, computer.first())
-        is PhotoProblem.Refused -> say(R.string.photo_refused, computer.first())
+        PhotoProblem.TooLarge -> computer?.let { say(R.string.photo_smaller, it.calledComputer()) } ?: say(R.string.photo_smaller_unknown)
+        PhotoProblem.NotTaken -> computer?.let { say(R.string.photo_not_taken, it.calledComputer()) } ?: say(R.string.photo_not_taken_unknown)
+        is PhotoProblem.Refused -> computer?.let { say(R.string.photo_refused, it.calledComputer()) } ?: say(R.string.photo_refused_unknown)
     }
 
     /** What is on its way: "Sending photo 1 of 3…". Beside it stands "Stop" as long as [Sending.canBeTakenBack]. */
     fun sending(sending: Sending, fonso: String?): Sentence {
-        if (sending.waitsForAMove) return say(R.string.ask_waits_for_move, theFonsoFirst(fonso))
+        if (sending.waitsForAMove) return nameOf(fonso)?.let { say(R.string.ask_waits_for_move, it) } ?: say(R.string.ask_waits_for_move_sender_unknown)
         sending.bringsPhotos?.let { return say(R.string.photo_sending, number(it.number), number(it.of)) }
         return when (sending.what) {
             What.Answer -> say(R.string.ask_sending)

@@ -22,6 +22,22 @@ fun earliest(vararg changes: Long?): Long? = changes.filterNotNull().minOrNull()
 
 internal fun Sentence.always() = Timed(this, null)
 internal inline fun Timed.inside(put: (Filling) -> Sentence) = Timed(put(Filling.Words(words)), changesAt)
+internal inline fun Timed.insideSpan(put: (Filling) -> Sentence) = Timed(put(Filling.Span(words)), changesAt)
+
+/** The shape of a relative time, independently of when its number next changes. */
+enum class RelativeStyle { Compact, Abbreviated, SpelledOut }
+
+enum class RelativeUnit { Minute, Hour, Day }
+
+private fun relative(fallback: Sentence, count: Long, unit: Long, upcoming: Boolean, style: RelativeStyle): Sentence = say(
+    R.string.name_alone,
+    Filling.Relative(fallback, count, when (unit) {
+        MINUTE -> RelativeUnit.Minute
+        HOUR -> RelativeUnit.Hour
+        DAY -> RelativeUnit.Day
+        else -> error("Relative time must be in minutes, hours or days")
+    }, upcoming, style),
+)
 
 /**
  * How long ago something was, in as few letters as possible.
@@ -49,7 +65,10 @@ object Ages {
             since < DAY -> HOUR to R.string.age_h_ago
             else -> DAY to R.string.age_d_ago
         }
-        return Timed(say(words, number(since / unit)), plus(at, (since / unit + 1) * unit))
+        val many = since / unit
+        val fallback = say(words, number(many))
+        val text = if (unit == MINUTE) relative(fallback, many, unit, upcoming = false, RelativeStyle.Abbreviated) else fallback
+        return Timed(text, plus(at, (many + 1) * unit))
     }
 
     /** The same with the longer words that stand above a notice: "just now", "5 min ago", "2 hr ago", "1 day ago". */
@@ -58,7 +77,9 @@ object Ages {
         if (since < HOUR) return spelled(at, now)
         val unit = if (since < DAY) HOUR else DAY
         val many = since / unit
-        return Timed(if (unit == HOUR) say(R.string.age_hr_ago, number(many)) else count(R.plurals.age_days_ago, many), plus(at, (many + 1) * unit))
+        val fallback = if (unit == HOUR) say(R.string.age_hr_ago, number(many)) else count(R.plurals.age_days_ago, many)
+        val text = relative(fallback, many, unit, upcoming = false, if (unit == HOUR) RelativeStyle.Abbreviated else RelativeStyle.SpelledOut)
+        return Timed(text, plus(at, (many + 1) * unit))
     }
 
     /**
@@ -69,23 +90,21 @@ object Ages {
 
     private fun of(at: Long, now: Long, new: Int, isAgo: Boolean): Timed {
         val step = step(at, now)
-        val age = step.words ?: return Timed(say(new), step.changesAt)
-        return Timed(if (isAgo) say(R.string.age_ago, Filling.Words(age)) else age, step.changesAt)
+        val unit = step.unit ?: return Timed(say(new), step.changesAt)
+        val age = say(unitOf(unit).second, number(step.count))
+        val text = if (isAgo) relative(say(R.string.age_ago, Filling.Words(age)), step.count, unit, upcoming = false, RelativeStyle.Compact) else age
+        return Timed(text, step.changesAt)
     }
 
-    /** Null words stand for "now". */
-    private class Step(val words: Sentence?, val changesAt: Long?)
+    /** A null unit stands for "now". */
+    private class Step(val unit: Long?, val count: Long, val changesAt: Long?)
 
     private fun step(at: Long, now: Long): Step {
         val since = between(at, now)
-        if (since < NEW) return Step(null, plus(at, NEW))
-        val (unit, words) = when {
-            since < HOUR -> MINUTE to R.string.age_minutes
-            since < DAY -> HOUR to R.string.age_hours
-            else -> DAY to R.string.age_days
-        }
+        if (since < NEW) return Step(null, 0, plus(at, NEW))
+        val unit = unitOf(since).first
         val count = since / unit
-        return Step(say(words, number(count)), plus(at, (count + 1) * unit))
+        return Step(unit, count, plus(at, (count + 1) * unit))
     }
 
     /** For this long, something is new. */
@@ -123,6 +142,16 @@ object Running {
     private const val FIRST = 3 * SECOND
 }
 
+/** Complete plural sentences for the seconds-free spans that always display exactly one unit. */
+internal class SpanForms(private val minutes: Int, private val hours: Int, private val days: Int) {
+    fun with(unit: Long, many: Long): Sentence = count(when (unit) {
+        MINUTE -> minutes
+        HOUR -> hours
+        DAY -> days
+        else -> error("A single-unit span must be in minutes, hours or days")
+    }, many)
+}
+
 /** How long something still takes, or how much it's late. */
 internal object Spans {
     /**
@@ -147,14 +176,14 @@ internal object Spans {
     }
 
     /** What is left, as an age is written: "3h". At least a minute. Null when it's over. */
-    fun until(at: Long, now: Long): Timed? {
+    fun until(at: Long, now: Long, forms: SpanForms? = null): Timed? {
         val left = between(now, at)
         if (left <= 0) return null
         val (unit, words) = unitOf(left)
         val count = maxOf(1, left / unit)
         // It says "2m" as long as two whole minutes are left, and not a moment longer.
         val changesAt = if (left < 2 * MINUTE) at else at - count * unit + 1
-        return Timed(say(words, number(count)), changesAt)
+        return Timed(forms?.with(unit, count) ?: say(words, number(count)), changesAt)
     }
 
     /** When something starts over: "in under a minute", "in 45m", "in 2h 13m", "in 1d 6h". Null when that has passed. */
@@ -167,42 +196,42 @@ internal object Spans {
         val whole = left / large
         val rest = left % large / small
         val words = when {
-            whole == 0L -> say(R.string.ahead_minutes, number(rest))
-            rest == 0L -> say(if (isDays) R.string.ahead_days else R.string.ahead_hours, number(whole))
+            whole == 0L -> relative(say(R.string.ahead_minutes, number(rest)), rest, small, upcoming = true, RelativeStyle.Compact)
+            rest == 0L -> relative(say(if (isDays) R.string.ahead_days else R.string.ahead_hours, number(whole)), whole, large, upcoming = true, RelativeStyle.Compact)
             else -> say(if (isDays) R.string.ahead_days_hours else R.string.ahead_hours_minutes, number(whole), number(rest))
         }
         return Timed(words, at - whole * large - rest * small + 1)
     }
 
     /** What is left, with whole words: "5 min", "2 hours", "3 days". At least a minute. Null when it's over. */
-    fun left(end: Long, now: Long): Timed? {
+    fun left(end: Long, now: Long, forms: SpanForms): Timed? {
         val left = between(now, end)
         if (left <= 0) return null
-        val (unit, words) = worded(left)
+        val unit = wordedUnit(left)
         val count = maxOf(1, left / unit)
-        return Timed(words(count), if (left < 2 * MINUTE) end else end - count * unit + 1)
+        return Timed(forms.with(unit, count), if (left < 2 * MINUTE) end else end - count * unit + 1)
     }
 
     /** How long ago something was, in the same words. Null in the first minute. */
-    fun passed(at: Long, now: Long): Timed? {
+    fun passed(at: Long, now: Long, forms: SpanForms): Timed? {
         val since = between(at, now)
         if (since < MINUTE) return null
-        val (unit, words) = worded(since)
-        return Timed(words(since / unit), plus(at, (since / unit + 1) * unit))
+        val unit = wordedUnit(since)
+        return Timed(forms.with(unit, since / unit), plus(at, (since / unit + 1) * unit))
     }
 
-    private fun worded(span: Long): Pair<Long, (Long) -> Sentence> = when {
-        span < HOUR -> MINUTE to { many -> say(R.string.countdown_minutes, number(many)) }
-        span < 2 * DAY -> HOUR to { many -> count(R.plurals.span_hours, many) }
-        else -> DAY to { many -> count(R.plurals.span_days, many) }
+    private fun wordedUnit(span: Long): Long = when {
+        span < HOUR -> MINUTE
+        span < 2 * DAY -> HOUR
+        else -> DAY
     }
 
     /** How much something is late, as an age is written. At least a minute. */
-    fun since(at: Long, now: Long): Timed {
+    fun since(at: Long, now: Long, forms: SpanForms? = null): Timed {
         val late = between(at, now)
         val (unit, words) = unitOf(late)
         val count = maxOf(1, late / unit)
-        return Timed(say(words, number(count)), plus(at, (count + 1) * unit))
+        return Timed(forms?.with(unit, count) ?: say(words, number(count)), plus(at, (count + 1) * unit))
     }
 
     /** What is left in whole words and at most two units: "2 hours, 5 minutes". Null when it's over. */
@@ -217,7 +246,7 @@ internal object Spans {
         val shown = large * unit + if (next == null) 0 else small * next.first
         val words = count(name, large)
         return Timed(
-            if (next == null || small == 0L) words else say(R.string.span_two, Filling.Words(words), Filling.Words(count(next.second, small))),
+            if (next == null || small == 0L) words else say(R.string.span_two, Filling.Span(words), Filling.Span(count(next.second, small))),
             end - shown + 1,
         )
     }
@@ -254,18 +283,18 @@ internal object Spans {
         DAY to R.string.age_days, HOUR to R.string.age_hours, MINUTE to R.string.age_minutes, SECOND to R.string.span_short_seconds,
     )
 
-    private fun unitOf(span: Long) = when {
-        span < HOUR -> MINUTE to R.string.age_minutes
-        span < DAY -> HOUR to R.string.age_hours
-        else -> DAY to R.string.age_days
-    }
-
     private fun up(span: Long, unit: Long) = (span - 1) / unit + 1
 
     private val UNITS = listOf(
         7 * DAY to R.plurals.span_weeks, DAY to R.plurals.span_days, HOUR to R.plurals.span_hours,
         MINUTE to R.plurals.span_minutes, SECOND to R.plurals.span_seconds,
     )
+}
+
+private fun unitOf(span: Long) = when {
+    span < HOUR -> MINUTE to R.string.age_minutes
+    span < DAY -> HOUR to R.string.age_hours
+    else -> DAY to R.string.age_days
 }
 
 /**

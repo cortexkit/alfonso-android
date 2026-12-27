@@ -84,7 +84,7 @@ object InstallWords {
     fun title(what: What, kind: PackageKind, computer: String? = null): Sentence = when (what) {
         What.Add -> say(addTitle(kind))
         is What.Update -> say(updateTitle(kind))
-        What.ApproveHere -> say(approveHereTitle(kind), computerName(computer).inside())
+        What.ApproveHere -> say(approveHereTitle(kind), computerName(computer).calledComputer())
     }
 
     private fun addTitle(kind: PackageKind): Int = when (kind) {
@@ -133,7 +133,7 @@ object InstallWords {
         val base = when (what) {
             What.Add -> say(R.string.pkg_yes_base_install)
             is What.Update -> say(R.string.pkg_yes_base_update)
-            What.ApproveHere -> say(R.string.pkg_yes_base_allow_on, computerName(computer).inside())
+            What.ApproveHere -> say(R.string.pkg_yes_base_allow_on, computerName(computer).calledComputer())
         }
         val once = means.with(base)
         return if (asksTwice) say(R.string.pkg_yes_twice, Filling.Words(once)) else once
@@ -141,13 +141,13 @@ object InstallWords {
 
     /** Above or below the button when the person will be asked twice. Null when once is enough. */
     fun twiceNote(asksTwice: Boolean, computer: String?): Sentence? =
-        if (asksTwice) say(R.string.pkg_asks_twice_note, computerName(computer).inside()) else null
+        if (asksTwice) say(R.string.pkg_asks_twice_note, computerName(computer).calledComputer()) else null
 
     /** "Expires in 5 min." with whole minutes rounded up. Null when no time is shown or the review is over. */
     fun expires(end: InstallEnd?, steady: Long): Timed? {
         val at = (end as? InstallEnd.At)?.at ?: return null
         val left = Spans.countdown(at, steady, seconds = false) ?: return null
-        return Timed(say(R.string.verify_expires, Filling.Words(left.words)), left.changesAt)
+        return left.insideSpan { say(R.string.verify_expires, it) }
     }
 
     fun endNote(end: InstallEnd?): Sentence? = when (end) {
@@ -175,11 +175,11 @@ object InstallWords {
             say(R.string.pkg_you_can_close),
         )
         is InstallState.NoReply -> listOf(
-            say(R.string.pkg_no_reply, computerName(computer).first()),
+            say(R.string.pkg_no_reply, computerName(computer).calledComputer()),
             say(if (state.isAsking) R.string.pkg_no_reply_looking else R.string.pkg_no_reply_check),
         )
         InstallState.NeverArrived -> listOf(
-            say(R.string.pkg_never_arrived, computerName(computer).inside()),
+            say(R.string.pkg_never_arrived, computerName(computer).calledComputer()),
         )
         is InstallState.Saved -> savedLines(state.saved, kind)
         is InstallState.Refused -> listOf(refusal(state.refusal, computer), say(R.string.pkg_nothing_installed))
@@ -205,9 +205,9 @@ object InstallWords {
     }
 
     fun failureLines(failure: Failure, computer: String? = null): List<Sentence> = when (failure) {
-        Failure.NoAnswer -> listOf(say(R.string.pkg_failure_no_answer, computerName(computer).inside()))
+        Failure.NoAnswer -> listOf(say(R.string.pkg_failure_no_answer, computerName(computer).calledComputer()))
         Failure.NotReadable -> listOf(say(R.string.pkg_not_readable))
-        Failure.OldReview -> listOf(say(R.string.pkg_failure_old, computerName(computer).first()))
+        Failure.OldReview -> listOf(say(R.string.pkg_failure_old, computerName(computer).calledComputer()))
         is Failure.FileMismatch -> listOf(say(R.string.pkg_file_mismatch))
         is Failure.Refused -> listOf(refusal(failure.refusal, computer), say(R.string.pkg_nothing_installed))
     }
@@ -216,7 +216,7 @@ object InstallWords {
 
     fun notSent(notSent: NotSent, computer: String? = null): Sentence = when (notSent) {
         NotSent.NotStored -> say(R.string.pkg_not_sent_stored)
-        NotSent.NoWay -> say(R.string.pkg_not_sent_way, computerName(computer).inside())
+        NotSent.NoWay -> say(R.string.pkg_not_sent_way, computerName(computer).calledComputer())
         NotSent.Expired -> say(R.string.pkg_not_sent_over)
     }
 
@@ -231,7 +231,7 @@ object InstallWords {
         is NoYes.UpdateTheApp -> say(R.string.pkg_no_yes_update_app)
         is NoYes.NotClear -> say(R.string.pkg_no_yes_not_clear)
         is NoYes.Hidden -> say(R.string.pkg_no_yes_hidden)
-        is NoYes.Incomplete -> count(R.plurals.pkg_no_yes_incomplete, noYes.packages, computerName(computer).first())
+        is NoYes.Incomplete -> count(R.plurals.pkg_no_yes_incomplete, noYes.packages, computerName(computer).calledComputer())
         is NoYes.FlowUpdate -> flowUpdateWhy(noYes.why, computer)
         // The box that isn't ticked yet has its own words, so the button needs none.
         NoYes.AllowMoreAccess -> null
@@ -244,15 +244,15 @@ object InstallWords {
 
     fun flowUpdateWhy(why: FlowUpdateWhy, computer: String? = null): Sentence = when (why) {
         FlowUpdateWhy.ErasesValues -> say(R.string.pkg_flow_erases)
-        FlowUpdateWhy.NotCompared -> say(R.string.pkg_flow_not_compared, computerName(computer).first())
+        FlowUpdateWhy.NotCompared -> say(R.string.pkg_flow_not_compared, computerName(computer).calledComputer())
     }
 
     private fun cannotSign(pale: Pale, computer: String?): Sentence {
         val comp = computerName(computer)
         return when (pale) {
             is Pale.CannotBeSigned -> say(R.string.choice_unreadable)
-            Pale.ComputerTooOld -> say(R.string.no_too_old, comp.inside())
-            Pale.NotReadYet -> say(R.string.no_not_read_yet, comp.inside())
+            Pale.ComputerTooOld -> say(R.string.no_too_old, comp.calledComputer())
+            Pale.NotReadYet -> say(R.string.no_not_read_yet, comp.calledComputer())
             is Pale.NotHere -> OutsideApprovalWords.notHere(pale.why, comp, comp)
         }
     }
@@ -279,7 +279,7 @@ object InstallWords {
     fun line(line: InstallLine, computer: String? = null): Sentence = when (line) {
         InstallLine.ReviewChanged -> say(R.string.pkg_review_changed)
         is InstallLine.NotSent -> notSent(line.notSent, computer)
-        InstallLine.NoAnswer -> say(R.string.pkg_line_no_answer, computerName(computer).first())
+        InstallLine.NoAnswer -> say(R.string.pkg_line_no_answer, computerName(computer).calledComputer())
         InstallLine.PermissionsChanged -> say(R.string.pkg_permissions_changed)
         InstallLine.NothingApproved -> say(R.string.line_nothing_approved)
         is InstallLine.NoCheck -> OutsideApprovalWords.noCheck(line.why)
@@ -307,7 +307,7 @@ object InstallWords {
 
     /** "Only on studio" under a chosen Fonso whose permission counts on this computer only. Null for the others. */
     fun onlyHere(choosing: Choosing, choiceId: String, computer: String?): Sentence? =
-        if (choiceId in choosing.onlyHere) say(R.string.perm_only_on, computerName(computer).inside()) else null
+        if (choiceId in choosing.onlyHere) say(R.string.perm_only_on, computerName(computer).calledComputer()) else null
 
     fun underWay(underWay: UnderWay): Sentence? =
         if (underWay.isInstalling) say(R.string.pkg_installing) else null
@@ -323,7 +323,7 @@ object InstallWords {
         Refusal.ForAProposal -> say(R.string.pkg_for_proposal)
         Refusal.Declined -> say(R.string.pkg_refusal_declined)
         is Refusal.NobodyToAsk -> say(R.string.pkg_refusal_nobody)
-        Refusal.NotNeeded -> say(R.string.pkg_refusal_not_needed, computerName(computer).inside())
+        Refusal.NotNeeded -> say(R.string.pkg_refusal_not_needed, computerName(computer).calledComputer())
         is Refusal.WrongChoice -> say(R.string.pkg_refusal_wrong_choice)
         Refusal.OtherPermissions -> say(R.string.pkg_refusal_permissions)
         Refusal.Applying -> say(R.string.pkg_refusal_applying)
@@ -334,7 +334,7 @@ object InstallWords {
         is Refusal.ModuleBroken -> say(R.string.pkg_refusal_mod_broken, moduleFilling(why.module))
         is Refusal.HeldByAnother -> say(R.string.pkg_refusal_held)
         is Refusal.NeedsNewerApp -> say(R.string.pkg_refusal_needs_newer)
-        Refusal.NotAllowed -> say(R.string.pkg_refusal_not_allowed, computerName(computer).inside())
+        Refusal.NotAllowed -> say(R.string.pkg_refusal_not_allowed, computerName(computer).calledComputer())
         is Refusal.Other -> say(R.string.pkg_refusal_other)
     }
 
@@ -359,7 +359,7 @@ object InstallWords {
     fun notCheckedLine(item: NotChecked, computer: BridgeComputerName?): Sentence {
         val pkg = marked(item.`package`)
         val version = nameOf(item.version) ?: Filling.Name("…")
-        val computerInside = computer.inside()
+        val computerInside = computer.calledComputer()
         val mod = item.module
         return when (item.code) {
             "capability_missing" -> if (mod != null) {
@@ -596,7 +596,7 @@ object InstallWords {
     fun showAll(usedBy: UsedBy): Sentence = say(R.string.cat_show_all, number(usedBy.users.distinctBy { it.fonso }.size.toLong()))
 
     fun usedByCutNote(usedBy: UsedBy?, computer: String?): Sentence? =
-        if (usedBy?.isCut == true) say(R.string.pkg_used_by_cut, computerName(computer).inside()) else null
+        if (usedBy?.isCut == true) say(R.string.pkg_used_by_cut, computerName(computer).calledComputer()) else null
 
     fun userName(user: User, fonsoName: (String) -> String? = { null }): Line =
         own(fonsoName(user.fonso)) ?: Line.Ours(say(R.string.a_fonso_first))

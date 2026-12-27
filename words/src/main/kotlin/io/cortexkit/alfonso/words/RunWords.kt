@@ -72,10 +72,10 @@ object RunWords {
             Stands.Good -> if (hasPicture) null else say(R.string.run_reading)
             Stands.NotRefreshed -> say(if (hasPicture) R.string.run_old else R.string.run_not_read)
             is Stands.Over -> when (stands.over) {
-                Over.NoRecord -> say(R.string.run_no_record, computer.first())
-                Over.NotOffered -> say(R.string.run_not_offered, computer.first())
-                Over.NotThisPhone -> say(R.string.run_not_this_phone, computer.first())
-                Over.NotUnderstood -> say(R.string.run_not_understood, computer.first())
+                Over.NoRecord -> say(R.string.run_no_record, computer.calledComputer())
+                Over.NotOffered -> say(R.string.run_not_offered, computer.calledComputer())
+                Over.NotThisPhone -> say(R.string.run_not_this_phone, computer.calledComputer())
+                Over.NotUnderstood -> say(R.string.run_not_understood, computer.calledComputer())
             }
         }
     }

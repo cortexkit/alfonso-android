@@ -27,7 +27,11 @@ import io.cortexkit.alfonso.bridge.join.Proof
 import io.cortexkit.alfonso.bridge.join.ProxyTrouble
 import io.cortexkit.alfonso.bridge.join.Trouble
 import io.cortexkit.alfonso.bridge.join.Way
+import io.cortexkit.alfonso.bridge.programs.InstallKind
+import io.cortexkit.alfonso.bridge.programs.Line as ProgramLine
+import io.cortexkit.alfonso.bridge.programs.OpenWith
 import io.cortexkit.alfonso.bridge.programs.Program
+import io.cortexkit.alfonso.bridge.programs.Says
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -97,6 +101,8 @@ class PhoneWordsTest {
         assertEquals("On studio", Finished.text(PhoneWords.on(studio)))
         assertEquals("Claude Code", Finished.text(ProgramWords(studio).name(Program.ClaudeCode)))
         assertEquals("Another program", Finished.text(ProgramWords(studio).name(Program.Other("x"))))
+        val missing = ProgramLine(ComputerKey("k"), Program.Other("x"), Says.Missing, InstallKind.Install, OpenWith.Install, null)
+        assertEquals("Needs another program, which isn’t on studio.", Finished.text(ProgramWords(studio).line(missing)))
     }
 
     private val sunday = Instant.parse("2026-12-27T14:02:00Z").toEpochMilli()

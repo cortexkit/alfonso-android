@@ -15,7 +15,7 @@ object ShareWords {
      * @param name the name of the Fonso or the room.
      */
     fun became(became: Became, name: String?): Sentence {
-        val to = nameOf(name) ?: words(R.string.fonso)
+        val to = nameOf(name) ?: return becameWithoutName(became)
         return when (became) {
             Became.Sending -> say(R.string.share_sending, to)
             is Became.Later -> became.computer.named()?.let { say(R.string.share_later, to, it) } ?: say(R.string.share_later_somewhere, to)
@@ -24,6 +24,15 @@ object ShareWords {
             Became.MayHaveArrived -> say(R.string.share_maybe, to)
             Became.Gone -> say(R.string.share_gone, to)
         }
+    }
+
+    private fun becameWithoutName(became: Became): Sentence = when (became) {
+        Became.Sending -> say(R.string.share_sending_unknown)
+        is Became.Later -> became.computer.named()?.let { say(R.string.share_later_unknown, it) } ?: say(R.string.share_later_somewhere_unknown)
+        Became.Sent -> say(R.string.share_sent_unknown)
+        is Became.Refused -> say(R.string.share_refused_unknown)
+        Became.MayHaveArrived -> say(R.string.share_maybe_unknown)
+        Became.Gone -> say(R.string.share_gone_unknown)
     }
 
     /** The same below its name, when something went to several at once. */

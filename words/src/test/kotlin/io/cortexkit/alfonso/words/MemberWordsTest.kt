@@ -54,5 +54,7 @@ class MemberWordsTest {
         assertEquals("Repaired. This room now lives only on studio.", text(MemberWords.repaired(RepairEnd.KeptLocal, studio)))
         assertEquals("Repairing. studio is copying the room again.", text(MemberWords.repairing(studio)))
         assertEquals("Leave this room?", text(MemberWords.leave(null).title))
+        assertEquals("Remove Juniper from this room?", text(MemberWords.remove("Juniper", null).title))
+        assertEquals("Adjourn this room?", text(MemberWords.end(null).title))
     }
 }

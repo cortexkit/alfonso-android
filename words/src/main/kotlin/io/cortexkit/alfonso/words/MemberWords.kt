@@ -42,7 +42,7 @@ object MemberWords {
     fun invites(chosen: Int): Sentence = if (chosen == 0) say(R.string.new_room_fonsos) else say(R.string.new_room_fonsos_chosen, number(chosen.toLong()))
 
     /** Below a computer that surely lets nobody make a room from a phone. */
-    fun cannot(computer: ComputerName?): Sentence = say(R.string.new_room_cannot, computer.inside())
+    fun cannot(computer: ComputerName?): Sentence = say(R.string.new_room_cannot, computer.calledComputer())
 
     /** Why there's no room after a try. */
     fun notMade(why: NotMade, computer: ComputerName?): Sentence = when (why) {
@@ -98,30 +98,35 @@ object MemberWords {
     // ---- What is asked before something is done ----
 
     fun remove(whom: String?, room: String?): Heading = (nameOf(whom) ?: words(R.string.room_someone)).let { name ->
-        Heading(say(R.string.member_remove_title, name, called(room)), say(R.string.member_remove_text, name))
+        val title = nameOf(room)?.let { say(R.string.member_remove_title, name, it) } ?: say(R.string.member_remove_title_unknown, name)
+        Heading(title, say(R.string.member_remove_text, name))
     }
 
     /** The button below it. */
     fun removes(whom: String?): Sentence = say(R.string.member_remove_yes, nameOf(whom) ?: words(R.string.room_someone))
 
-    fun leave(room: String?) = Heading(say(R.string.member_leave_title, called(room)), say(R.string.member_leave_text))
-    fun end(room: String?) = Heading(say(R.string.member_adjourn_title, called(room)), say(R.string.member_adjourn_text))
-    fun repair(computer: ComputerName?) = Heading(say(R.string.member_repair_title), say(R.string.member_repair_text, computer.first(), computer.inside()))
+    fun leave(room: String?) = Heading(
+        nameOf(room)?.let { say(R.string.member_leave_title, it) } ?: say(R.string.member_leave_title_unknown), say(R.string.member_leave_text),
+    )
+
+    fun end(room: String?) = Heading(
+        nameOf(room)?.let { say(R.string.member_adjourn_title, it) } ?: say(R.string.member_adjourn_title_unknown), say(R.string.member_adjourn_text),
+    )
+    fun repair(computer: ComputerName?) = Heading(say(R.string.member_repair_title), say(R.string.member_repair_text, computer.calledComputer(), computer.calledComputer()))
 
     // ---- The repair ----
 
-    fun repairing(computer: ComputerName?): Sentence = say(R.string.member_repairing, computer.first())
+    fun repairing(computer: ComputerName?): Sentence = say(R.string.member_repairing, computer.calledComputer())
 
     fun repaired(end: RepairEnd, computer: ComputerName?): Sentence = when (end) {
-        RepairEnd.KeptLocal -> say(R.string.member_repaired, computer.inside())
+        RepairEnd.KeptLocal -> say(R.string.member_repaired, computer.calledComputer())
         RepairEnd.NotNeeded -> say(R.string.member_no_repair)
         RepairEnd.AlreadyRunning -> say(R.string.member_repair_runs)
         is RepairEnd.Refused -> refusal(end.why, null, null, computer)
         RepairEnd.NotKnown -> notKnown(computer)
     }
 
-    private fun called(room: String?): Filling = nameOf(room) ?: words(R.string.member_this_room)
-    private fun notKnown(computer: ComputerName?) = say(R.string.member_not_known, computer.inside())
+    private fun notKnown(computer: ComputerName?) = say(R.string.member_not_known, computer.calledComputer())
 
     /**
      * Why something wasn't done.
@@ -134,8 +139,8 @@ object MemberWords {
         return when (why) {
             Refusal.TitleEmpty -> say(R.string.new_room_title_empty)
             Refusal.TitleTooLong -> say(R.string.new_room_title_long)
-            Refusal.NotReady -> say(R.string.new_room_not_ready, computer.inside())
-            Refusal.NotKnownThere -> if (name == null) other else say(R.string.member_unknown_there, computer.first(), name)
+            Refusal.NotReady -> say(R.string.new_room_not_ready, computer.calledComputer())
+            Refusal.NotKnownThere -> if (name == null) other else say(R.string.member_unknown_there, computer.calledComputer(), name)
             Refusal.NotRightNow -> if (name == null) other else say(R.string.member_not_now, name)
             Refusal.NeedsSharedRoom -> say(R.string.member_needs_shared)
             Refusal.NotAllowed -> when {
@@ -146,7 +151,7 @@ object MemberWords {
             Refusal.HasEnded -> say(R.string.member_ended_before)
             Refusal.RoomCannot -> say(R.string.member_room_cannot)
             Refusal.Other -> other
-            Refusal.NotSent -> say(R.string.member_not_sent, computer.inside())
+            Refusal.NotSent -> say(R.string.member_not_sent, computer.calledComputer())
             is Refusal.NotStored -> TapWords.end(End.Refused(if (why.isFull) Refused.StorageFull else Refused.Storage), computer, null)!!
         }
     }

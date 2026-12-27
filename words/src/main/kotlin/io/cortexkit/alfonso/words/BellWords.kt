@@ -56,7 +56,7 @@ object BellWords {
         }
         val who = when {
             row.fonso == null -> say(R.string.approval_needed)
-            row.byWorker -> say(R.string.bell_worker, aFonso(row.fonso?.name))
+            row.byWorker -> workerName(row.fonso?.name)
             else -> fonsoName(row.fonso?.name)
         }
         return if (row.computerName == null) who else who.then(computerName(row.computerName))
@@ -66,8 +66,10 @@ object BellWords {
     fun group(row: NeedsRow): Sentence = row.fonso?.let { fonsoName(it.name) } ?: say(R.string.bell_heading_others)
 
     /** "One of Juniper's workers", for a question. Null when the Fonso asks itself. */
-    fun worker(row: NeedsRow): Sentence? =
-        if (row.byWorker) say(R.string.bell_worker, aFonso(row.fonso?.name)) else null
+    fun worker(row: NeedsRow): Sentence? = if (row.byWorker) workerName(row.fonso?.name) else null
+
+    private fun workerName(fonso: String?): Sentence =
+        nameOf(fonso)?.let { say(R.string.bell_worker, it) } ?: say(R.string.bell_worker_unknown)
 
     /** The small marks at the foot of a card. The name of a draft is the last one, and it's somebody's own word. */
     fun marks(row: NeedsRow): List<Line> = buildList {
@@ -86,13 +88,15 @@ object BellWords {
         // The core has said that it's over, or the clock says so a moment earlier.
         if (row.ended) return say(R.string.approval_expired).always()
         row.endsAt?.let { end ->
-            return Spans.countdown(end, now, seconds = false)?.inside { say(R.string.approval_expires_in, it) }
+            return Spans.countdown(end, now, seconds = false)?.insideSpan { say(R.string.approval_expires_in, it) }
                 ?: say(R.string.approval_expired).always()
         }
         return row.decidesAt?.let { at ->
-            Spans.until(at, now)?.inside { say(R.string.bell_goes_ahead, it) } ?: say(R.string.ask_ahead_any_time).always()
+            Spans.until(at, now, goesAhead) ?: say(R.string.ask_ahead_any_time).always()
         }
     }
+
+    private val goesAhead = SpanForms(R.plurals.bell_goes_ahead_minutes, R.plurals.bell_goes_ahead_hours, R.plurals.bell_goes_ahead_days)
 
     /** "Asks from studio can't be read". Something may wait in a list that can't be read as a whole. */
     fun unreadable(computer: UnreadableComputer): Sentence = say(
@@ -101,7 +105,7 @@ object BellWords {
             BellPart.Approvals !in computer.parts -> R.string.bell_unread_asks
             else -> R.string.bell_unread_both
         },
-        computer.name.inside(),
+        computer.name.calledComputer(),
     )
 
     /** Below it: that nothing of it stands in the bell. */
@@ -115,12 +119,12 @@ object BellWords {
 
     /** The card of a computer that doesn't answer or doesn't accept this phone any more. */
     fun silent(computer: SilentComputer, now: Long): Heading {
-        if (computer.refused) return Heading(say(R.string.standing_refused, computer.name.first()), say(R.string.bell_computer_shows_last))
+        if (computer.refused) return Heading(say(R.string.standing_refused, computer.name.calledComputer()), say(R.string.bell_computer_shows_last))
         computer.tooOld?.let { return Heading(HomeWords.tooOld(it, computer.name), say(R.string.bell_computer_shows_last)) }
-        val title = say(R.string.bell_computer_silent, computer.name.first())
+        val title = say(R.string.bell_computer_silent, computer.name.calledComputer())
         val age = computer.lastAnswer?.let { Ages.ago(it, now) }
         val text = if (age == null || age.words == say(R.string.age_now)) say(R.string.bell_computer_shows_last)
-        else say(R.string.bell_computer_last_seen, Filling.Words(age.words))
+        else say(R.string.bell_computer_last_seen, Filling.Span(age.words))
         return Heading(title, text, age?.changesAt)
     }
 

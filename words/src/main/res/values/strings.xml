@@ -12,19 +12,25 @@
     <string name="the_computer">the computer</string>
     <string name="the_computer_first">The computer</string>
     <string name="computer_marked">%1$s · %2$s</string>
-    <string name="the_room">the room</string>
-    <string name="the_room_first">The room</string>
     <string name="name_alone">%1$s</string>
     <string name="another_computer">another computer</string>
     <string name="fonso">Fonso</string>
     <string name="a_fonso">a Fonso</string>
-    <string name="another_computer_first">Another computer</string>
+    <string name="unnamed_fonso">Unnamed Fonso</string>
+    <string name="unnamed_room">Unnamed room</string>
+    <string name="unnamed_program">Unnamed program</string>
+    <string name="unnamed_project">Unnamed project</string>
+    <string name="unnamed_workspace">Unnamed workspace</string>
+    <string name="unnamed_provider">Unnamed provider</string>
+    <string name="unnamed_persona">Unnamed persona</string>
+    <string name="unnamed_model">Unnamed model</string>
+    <string name="another_computer_title">Another computer</string>
     <string name="a_fonso_first">A Fonso</string>
     <string name="the_fonso">the Fonso</string>
     <string name="the_fonso_first">The Fonso</string>
     <string name="this_fonso">this Fonso</string>
     <string name="another_fonso">another Fonso</string>
-    <string name="another_fonso_first">Another Fonso</string>
+    <string name="another_fonso_title">Another Fonso</string>
 
     <!-- Ages and spans of time -->
     <string name="age_now">now</string>
@@ -37,6 +43,7 @@
     <string name="countdown_minutes">%1$d min</string>
     <string name="countdown_hours">%1$d h</string>
     <string name="countdown_hours_minutes">%1$d h %2$d min</string>
+    <!-- A duration is one value, possibly with two units. Use abbreviated units if the surrounding grammar would change their endings. -->
     <plurals name="span_weeks">
         <item quantity="one">%1$d week</item>
         <item quantity="other">%1$d weeks</item>
@@ -78,6 +85,7 @@
 
     <!-- Where a Fonso stands -->
     <string name="standing_refused">%1$s doesn’t know this phone anymore</string>
+    <string name="standing_refused_unknown">The computer doesn’t know this phone anymore</string>
     <string name="standing_archived">Archived</string>
     <string name="standing_switching">Moving to %1$s</string>
     <string name="standing_switch_stuck">Couldn’t move to %1$s</string>
@@ -87,11 +95,15 @@
     <string name="program_model_runner">Model Runner</string>
     <string name="program_antigravity">Antigravity</string>
     <string name="program_pi">Pi</string>
-    <string name="program_other">another harness</string>
     <string name="standing_moving">Moving to %1$s</string>
+    <string name="standing_moving_unknown">Moving to another computer</string>
+    <string name="standing_moving_unknown_with_id">Moving to another computer (%1$s)</string>
     <string name="standing_move_waits">Waiting for %1$s to take over</string>
+    <string name="standing_move_waits_unknown">Waiting for another computer to take over</string>
     <string name="standing_elsewhere">On %1$s · status unknown</string>
+    <string name="standing_elsewhere_unknown">On another computer · status unknown</string>
     <string name="standing_elsewhere_not_paired">On %1$s · not paired with this phone</string>
+    <string name="standing_elsewhere_not_paired_unknown">On another computer · not paired with this phone</string>
     <string name="standing_unknown">Location unknown</string>
     <string name="standing_not_read">Checking…</string>
     <string name="standing_unreadable">This version of Alfonso can’t show its status</string>
@@ -123,6 +135,7 @@
     <string name="lane_no_items">No items</string>
     <string name="lane_overdue">%1$d overdue</string>
     <string name="not_read_from">Couldn’t read the %1$s from %2$s.</string>
+    <string name="not_read_from_unknown">Couldn’t read the %1$s from the computer.</string>
     <string name="part_board">board</string>
     <string name="part_asks">asks</string>
     <string name="part_work">work</string>
@@ -167,9 +180,21 @@
     <string name="bell_recovery_unsaved">Your recovery file isn’t saved yet</string>
     <string name="bell_recovery_unfinished">Your recovery file isn’t finished yet</string>
     <string name="bell_worker">One of %1$s’s workers</string>
+    <string name="bell_worker_unknown">One of a Fonso’s workers</string>
     <string name="bell_blocking">Blocking</string>
     <string name="bell_hard_to_undo">Hard to undo</string>
-    <string name="bell_goes_ahead">Goes ahead in %1$s</string>
+    <plurals name="bell_goes_ahead_minutes">
+        <item quantity="one">Goes ahead in %1$dm</item>
+        <item quantity="other">Goes ahead in %1$dm</item>
+    </plurals>
+    <plurals name="bell_goes_ahead_hours">
+        <item quantity="one">Goes ahead in %1$dh</item>
+        <item quantity="other">Goes ahead in %1$dh</item>
+    </plurals>
+    <plurals name="bell_goes_ahead_days">
+        <item quantity="one">Goes ahead in %1$dd</item>
+        <item quantity="other">Goes ahead in %1$dd</item>
+    </plurals>
     <string name="bell_moving">Moving to another computer</string>
 
     <!-- A board -->
@@ -220,6 +245,8 @@
     <string name="item_parked_since">Parked for later · %1$s</string>
     <string name="item_waiting">Waiting on %1$s</string>
     <string name="item_waiting_since">Waiting on %1$s · %2$s</string>
+    <string name="item_waiting_unknown">Waiting on another Fonso</string>
+    <string name="item_waiting_since_unknown">Waiting on another Fonso · %1$s</string>
     <string name="wait_outside">something outside</string>
     <string name="wait_ci">CI</string>
     <string name="wait_worker">a worker</string>
@@ -233,6 +260,7 @@
     <string name="ended_ci">CI finished</string>
     <string name="ended_outside">The outside wait is over</string>
     <string name="ended_fonso">%1$s’s part is done</string>
+    <string name="ended_fonso_unknown">Another Fonso’s part is done</string>
     <string name="ended_worker">The worker is done</string>
     <string name="ended_consult">The consult is done</string>
     <string name="ended_timer">The set time has come</string>
@@ -242,10 +270,33 @@
     <string name="ended_watcher">The automatic check is over</string>
     <string name="removed_you">The ask was withdrawn</string>
     <string name="removed_fonso">%1$s’s part was removed, not finished</string>
+    <string name="removed_fonso_unknown">Another Fonso’s part was removed, not finished</string>
     <string name="removed_other">What it waited on was removed, not finished</string>
     <string name="item_due_now">due now</string>
-    <string name="item_due_in">due in %1$s</string>
-    <string name="item_overdue">overdue %1$s</string>
+    <plurals name="item_due_in_minutes">
+        <item quantity="one">due in %1$dm</item>
+        <item quantity="other">due in %1$dm</item>
+    </plurals>
+    <plurals name="item_due_in_hours">
+        <item quantity="one">due in %1$dh</item>
+        <item quantity="other">due in %1$dh</item>
+    </plurals>
+    <plurals name="item_due_in_days">
+        <item quantity="one">due in %1$dd</item>
+        <item quantity="other">due in %1$dd</item>
+    </plurals>
+    <plurals name="item_overdue_minutes">
+        <item quantity="one">overdue %1$dm</item>
+        <item quantity="other">overdue %1$dm</item>
+    </plurals>
+    <plurals name="item_overdue_hours">
+        <item quantity="one">overdue %1$dh</item>
+        <item quantity="other">overdue %1$dh</item>
+    </plurals>
+    <plurals name="item_overdue_days">
+        <item quantity="one">overdue %1$dd</item>
+        <item quantity="other">overdue %1$dd</item>
+    </plurals>
     <string name="bead_done">Done</string>
     <string name="bead_waits_for_you">Waits for you</string>
     <string name="bead_overdue">Overdue</string>
@@ -261,7 +312,9 @@
     <string name="who_a_worker_asks">A worker asks</string>
     <string name="ask_opening">Opening ask</string>
     <string name="cant_reach">Can’t reach %1$s</string>
+    <string name="cant_reach_unknown">Can’t reach the computer</string>
     <string name="ask_away">This ask opens as soon as %1$s answers again.</string>
+    <string name="ask_away_unknown">This ask opens as soon as the computer answers again.</string>
     <string name="try_now">Try now</string>
     <string name="ask_gone">This ask isn’t available</string>
     <string name="ask_gone_from">%1$s no longer has it. It may have been withdrawn.</string>
@@ -291,6 +344,7 @@
     <string name="ask_silence">If you don’t answer</string>
     <string name="ask_silence_form">The Fonso goes ahead with the recommended answers.</string>
     <string name="ask_never_ahead">Waits for you — material damage never auto-proceeds.</string>
+    <!-- %1$s is a duration such as 2 hours, 1 minute. If its units would need different endings here, let it stand alone after a colon. -->
     <string name="ask_ahead_in">Auto-proceeds %1$s from now</string>
     <string name="ask_ahead_any_time">Silence deadline passed — may auto-proceed at any moment.</string>
     <string name="ask_your_answer">Your answer</string>
@@ -337,10 +391,12 @@
     <string name="problem_own_too_long">Keep it to %1$d characters.</string>
     <string name="problem_own_repeated">Only one answer of your own.</string>
     <string name="problem_own_not_taken">%1$s can’t take an answer of your own yet. Pick an option.</string>
+    <string name="problem_own_not_taken_unknown">The computer can’t take an answer of your own yet. Pick an option.</string>
     <string name="problem_not_an_option">That choice is no longer offered. Choose again.</string>
     <string name="problem_refused">The computer refused this answer.</string>
     <string name="talk_title">Clarification</string>
     <string name="talk_ask">Ask %1$s a question</string>
+    <string name="talk_ask_unknown">Ask the Fonso a question</string>
     <string name="talk_field">Ask for clarification</string>
     <string name="talk_explained">This asks for more information without sending an answer or closing the question.</string>
     <string name="talk_send">Send question</string>
@@ -349,7 +405,9 @@
     <string name="talk_on_its_way">Sending…</string>
     <string name="talk_sent">Sent</string>
     <string name="talk_reached">Reached %1$s at %2$s</string>
+    <string name="talk_reached_unknown">Reached the Fonso at %1$s</string>
     <string name="talk_reached_day">Reached %1$s on %2$s at %3$s</string>
+    <string name="talk_reached_day_unknown">Reached the Fonso on %1$s at %2$s</string>
     <string name="attachment_file">File</string>
     <string name="attachment_artifact">Artifact</string>
     <string name="attachment_link">Link</string>
@@ -358,7 +416,9 @@
     <string name="attachment_no_place">This attachment cannot be opened: the ask did not say where it lives.</string>
     <string name="park">Park for later</string>
     <string name="park_explained">Stops the reminders to %1$s. You can still answer it.</string>
+    <string name="park_explained_unknown">Stops the reminders to the Fonso. You can still answer it.</string>
     <string name="park_form_explained">Parking it stops the reminders to %1$s. The question stays open, and you can still answer it.</string>
+    <string name="park_form_explained_unknown">Parking it stops the reminders to the Fonso. The question stays open, and you can still answer it.</string>
     <string name="park_note">A note for later, if you want one</string>
     <string name="park_back">Unpark</string>
     <string name="cancel">Cancel</string>
@@ -366,11 +426,14 @@
     <string name="dismiss_explained">Ends the request without an answer. Use it when the ask has gone stale.</string>
     <string name="cant_not_open">This ask is no longer open.</string>
     <string name="cant_dismiss_not_offered">%1$s needs an update before it can dismiss this question safely. The question stays open.</string>
+    <string name="cant_dismiss_not_offered_unknown">The computer needs an update before it can dismiss this question safely. The question stays open.</string>
     <string name="cant_ask_back_not_offered">The computer does not accept clarification questions from this device.</string>
     <string name="cant_park_not_offered">%1$s needs an update before it can park an ask.</string>
+    <string name="cant_park_not_offered_unknown">The computer needs an update before it can park an ask.</string>
     <string name="cant_answer_not_offered">The computer doesn’t accept answers from this phone.</string>
     <string name="cant_busy">Wait until the last one has been sent.</string>
     <string name="cant_moving">%1$s is moving. You can answer once the move is done.</string>
+    <string name="cant_moving_sender_unknown">The Fonso is moving. You can answer once the move is done.</string>
     <string name="cant_checking">Checking what happened</string>
     <string name="cant_nothing">Choose an answer first.</string>
     <string name="cant_nothing_back">Type a question first.</string>
@@ -396,7 +459,9 @@
     <string name="not_done_unpark">The ask is still parked.</string>
     <string name="not_done_dismiss">The ask wasn’t dismissed.</string>
     <string name="why_unreachable">%1$s couldn’t be reached. Try again.</string>
+    <string name="why_unreachable_unknown">The computer couldn’t be reached. Try again.</string>
     <string name="why_updating">%1$s is being updated. Try again in a minute.</string>
+    <string name="why_updating_unknown">The computer is being updated. Try again in a minute.</string>
     <string name="why_not_stored">The phone couldn’t save it. Try again.</string>
     <string name="why_refused">The computer refused it.</string>
     <string name="unknown_answer">It’s not known whether your answer arrived. The ask doesn’t show it.</string>
@@ -486,6 +551,7 @@
     <string name="code_change">Change it</string>
     <string name="code_sending">Sending a new code…</string>
     <string name="code_checking">Checking the code…</string>
+    <!-- %1$s is a short duration such as 40 s or 2 h 5 min. It can stand after a colon if the units cannot be inflected here. -->
     <string name="code_again_in">You can ask for a new code in %1$s.</string>
     <string name="joining_title">Joining your account…</string>
     <string name="joining_no_connection">Couldn’t reach your account. Try again.</string>
@@ -537,32 +603,45 @@
     <string name="scan_text">Alfonso uses the camera only to read the pairing code.</string>
     <string name="scan_paste">Paste the code instead</string>
     <string name="pairing_title">Pairing with %1$s</string>
+    <string name="pairing_title_unknown">Pairing with the computer</string>
     <string name="pairing_checking_code">Checking the code…</string>
     <string name="pairing_connecting">Connecting to %1$s…</string>
+    <string name="pairing_connecting_unknown">Connecting to the computer…</string>
     <string name="pairing_getting_ready">Getting this phone ready…</string>
     <string name="pairing_getting_ready_text">It makes a key, so that %1$s can check that this is the real Alfonso app.</string>
+    <string name="pairing_getting_ready_text_unknown">It makes a key, so that the computer can check that this is the real Alfonso app.</string>
     <string name="pairing_words">Type these four words on %1$s.</string>
+    <string name="pairing_words_unknown">Type these four words on the computer.</string>
     <string name="pairing_waiting">Waiting for %1$s…</string>
+    <string name="pairing_waiting_unknown">Waiting for the computer…</string>
     <string name="pairing_no_prompt">If %1$s shows no prompt for the words, this phone reached some other computer. Cancel, and don’t add it.</string>
+    <string name="pairing_no_prompt_unknown">If the computer shows no prompt for the words, this phone reached some other computer. Cancel, and don’t add it.</string>
     <string name="pairing_did_it_accept">%1$s says it accepted this phone. Did it accept the words you typed there?</string>
+    <string name="pairing_did_it_accept_unknown">The computer says it accepted this phone. Did it accept the words you typed there?</string>
     <string name="pairing_yes">Yes, it accepted them</string>
     <string name="pairing_no">No, it didn’t</string>
     <string name="paired_title">%1$s is paired</string>
     <string name="paired_text">%1$s is paired. Its Fonsos appear on the home screen once the phone has connected.</string>
     <string name="ended_title">Pairing stopped</string>
     <string name="ended_not_saved">%1$s wasn’t saved on this phone.</string>
+    <string name="ended_not_saved_unknown">The computer wasn’t saved on this phone.</string>
     <string name="ended_fake_code">If your own computer didn’t ask for the words, the code came from another computer. Don’t scan it again. Show a new code on your own computer.</string>
     <string name="ended_scan_new">Scan a new code</string>
     <string name="ended_scan_again">Scan again</string>
     <string name="ended_not_in_account">This code isn’t from a computer on your account.</string>
     <string name="ended_not_ready">Couldn’t check your account, so this code wasn’t used. Scan it again.</string>
     <string name="ended_declined">%1$s didn’t accept this phone.</string>
+    <string name="ended_declined_unknown">The computer didn’t accept this phone.</string>
     <string name="ended_expired">This code has expired. Show a new one on the computer you’re adding and scan again.</string>
     <string name="ended_expired_clock">This code looks expired, but this phone’s clock is wrong. Set the right time in Android’s settings, then scan again.</string>
     <string name="ended_expired_words">%1$s didn’t confirm in time. Show a new code on it and scan again.</string>
+    <string name="ended_expired_words_unknown">The computer didn’t confirm in time. Show a new code on it and scan again.</string>
     <string name="ended_didnt_finish">Pairing with %1$s didn’t finish. Show a new code on it and scan again.</string>
+    <string name="ended_didnt_finish_unknown">Pairing with the computer didn’t finish. Show a new code on it and scan again.</string>
     <string name="ended_still_saving">It’s taking longer than usual. %1$s appears under Computers when it’s done.</string>
+    <string name="ended_still_saving_unknown">It’s taking longer than usual. The computer appears under Computers when it’s done.</string>
     <string name="ended_no_path">Couldn’t reach %1$s. Check that it’s online, show a new code on it, and scan again.</string>
+    <string name="ended_no_path_unknown">Couldn’t reach the computer. Check that it’s online, show a new code on it, and scan again.</string>
     <string name="ended_not_allowed">Alfonso isn’t allowed to connect to devices on your network. Allow it in Android’s settings and scan again.</string>
     <string name="ended_not_a_code">This isn’t a computer’s pairing code.</string>
     <string name="ended_newer">This pairing code is newer than this app. Update Alfonso and scan again.</string>
@@ -636,6 +715,7 @@
     <string name="computer_not_in_account">Isn’t in your account anymore</string>
     <string name="computer_may_be_unpaired">This phone may have been unpaired there.</string>
     <string name="computer_account_unreachable">Couldn’t ask for the way to %1$s. Your account can’t be reached right now.</string>
+    <string name="computer_account_unreachable_unknown">Couldn’t ask for the way to the computer. Your account can’t be reached right now.</string>
     <string name="signed_out_listed">This phone may still be on your account’s list. Remove it there on another device.</string>
     <string name="signed_out_lost">Not sent, and now lost: %1$s.</string>
     <plurals name="lost_posts">
@@ -683,6 +763,7 @@
     <string name="leave_computer_yes">Remove from this phone</string>
     <string name="leave_keep">Keep it</string>
     <string name="leave_to">To %1$s</string>
+    <string name="leave_to_fonso">To a Fonso</string>
     <string name="leave_to_room">To a room</string>
     <string name="leave_half_answer">An answer you had begun</string>
     <string name="leave_phone_going">Removing this phone…</string>
@@ -774,6 +855,8 @@
     <!-- A message or a post that has stopped -->
     <string name="stop_title">Couldn’t be sent</string>
     <string name="stop_not_reached">Didn’t reach %1$s</string>
+    <string name="stop_not_reached_sender_unknown">Didn’t reach the Fonso</string>
+    <string name="stop_not_reached_room">Didn’t reach the room</string>
     <string name="stop_not_reached_text">The message didn’t reach %1$s. Nothing ran. Send again sends the same words as a new message.</string>
     <string name="stop_maybe">May not have arrived</string>
     <string name="stop_maybe_text">The connection dropped while this message was sending, so %1$s may already have it. It disappears from here when %1$s shows it arrived.</string>
@@ -1104,6 +1187,7 @@
     <string name="notes_sent_to">Sent to %1$s</string>
     <string name="notes_wait">Sends as soon as %1$s can be reached.</string>
     <string name="moves_elsewhere">%1$s is moving to another computer.</string>
+    <string name="moves_elsewhere_sender_unknown">The Fonso is moving to another computer.</string>
     <string name="notes_not_checked">Couldn’t check for earlier notes on this file.</string>
     <string name="notes_unsure">The notes went with your answer. It isn’t known yet whether it has arrived.</string>
     <string name="notes_not_sent_alone">Not sent.</string>
@@ -1256,17 +1340,22 @@
     <string name="photo_gone">This photo isn’t on the phone anymore. Remove it, or attach it again.</string>
     <string name="photo_damaged">The photo arrived damaged. Try sending it again.</string>
     <string name="photo_smaller">%1$s takes only smaller photos. Remove this one, or attach a smaller one.</string>
+    <string name="photo_smaller_unknown">The computer takes only smaller photos. Remove this one, or attach a smaller one.</string>
     <string name="photo_not_taken">%1$s doesn’t take this kind of photo. Remove it to go on.</string>
+    <string name="photo_not_taken_unknown">The computer doesn’t take this kind of photo. Remove it to go on.</string>
     <string name="photo_refused">%1$s refused this photo. Remove it, or try again.</string>
+    <string name="photo_refused_unknown">The computer refused this photo. Remove it, or try again.</string>
     <string name="photo_remove">Remove photo</string>
     <string name="photo_not_added">This photo couldn’t be added. Try again, or pick another one.</string>
     <string name="photo_sending">Sending photo %1$d of %2$d…</string>
     <string name="ask_sending_back">Sending your question…</string>
     <string name="ask_sending_dismiss">Dismissing this question…</string>
     <string name="ask_waits_for_move">%1$s is moving to another computer. This goes out by itself once the move is done.</string>
+    <string name="ask_waits_for_move_sender_unknown">The Fonso is moving to another computer. This goes out by itself once the move is done.</string>
     <string name="stop">Stop</string>
     <string name="own_words_reply">Your reason</string>
     <string name="moved_away_answer">%1$s is on a computer now that this phone isn’t paired with.</string>
+    <string name="moved_away_answer_sender_unknown">The Fonso is on a computer now that this phone isn’t paired with.</string>
 
     <!-- A proposal to hire or to retire a Fonso -->
     <string name="hire_proposes">%1$s proposes hiring a Fonso</string>
@@ -1283,7 +1372,6 @@
     <string name="hire_known_as">Known as @%1$s</string>
     <string name="hire_workspace">%1$s workspace</string>
     <string name="hire_reports_to">Reports to %1$s</string>
-    <string name="hire_other_persona">Another persona</string>
     <string name="hire_other_runner">Another runner</string>
     <string name="hire_persona_version">%1$s · version %2$s</string>
     <string name="hire_persona_new">New persona, written by %1$s. Saved in %2$s if you hire.</string>
@@ -1323,6 +1411,7 @@
     <string name="hire_not_all_shown">You can’t approve a hire until you can review every change.</string>
     <string name="hire_still_reading">Checking…</string>
     <string name="hire_not_offered">This app isn’t allowed to hire on %1$s.</string>
+    <string name="hire_not_offered_unknown">This app isn’t allowed to hire on the computer.</string>
     <string name="hire_button">Hire %1$s</string>
     <string name="hire_change_first">Change first…</string>
     <string name="hire_decline">Decline…</string>
@@ -1379,7 +1468,6 @@
     <string name="hire_why_abandoned">This hire was stopped, so it won’t carry on.</string>
     <string name="hire_why_other">The hire couldn’t be made.</string>
     <string name="hire_the_program">Its harness</string>
-    <string name="hire_the_model">its model</string>
 
     <!-- The parts of CortexKit -->
     <string name="part_of_aft">Agent Foundational Toolkit</string>
@@ -1450,6 +1538,7 @@
         <item quantity="other">Replaces %1$d earlier permissions</item>
     </plurals>
     <string name="holder_with_workers">%1$s and its workers</string>
+    <string name="holder_with_workers_unknown">A Fonso and its workers</string>
     <string name="holder_project">Everyone in “%1$s”</string>
     <string name="subject_package">Package</string>
     <string name="only_methods">Only %1$s requests</string>
@@ -1484,13 +1573,18 @@
     <string name="no_too_old">Update CortexKit on %1$s to approve this here.</string>
     <string name="no_not_read_yet">Checking the request on %1$s…</string>
     <string name="here_preparing">Setting this phone up to approve on %1$s…</string>
+    <string name="here_preparing_unknown">Setting this phone up to approve on the computer…</string>
     <string name="here_no_lock">To approve this, set up a screen lock on this phone.</string>
     <string name="here_not_accepted">This phone isn’t set up to approve permissions on %1$s yet. You can still decline.</string>
+    <string name="here_not_accepted_unknown">This phone isn’t set up to approve permissions on the computer yet. You can still decline.</string>
     <string name="here_no_phones">Phone access is off for the vault on %1$s.</string>
+    <string name="here_no_phones_unknown">Phone access is off for the vault on the computer.</string>
     <string name="here_refused">This phone can’t approve for this vault. Use a computer.</string>
     <string name="here_confirm">Confirm this phone on %1$s first. Until then, its secrets can’t be used from this phone. On %1$s, open Computers and allow vault use for this phone, or run the command below.</string>
+    <string name="here_confirm_unknown">Confirm this phone on the computer first. Until then, its secrets can’t be used from this phone. On the computer, open Computers and allow vault use for this phone, or run the command below.</string>
     <string name="here_elsewhere">This is on a computer that this phone isn’t paired with. Answer on a computer.</string>
     <string name="here_away">%1$s can’t be reached.</string>
+    <string name="here_away_unknown">The computer can’t be reached.</string>
     <string name="signed_changed">The request changed. Nothing was sent.</string>
     <string name="signed_wrong">The signature didn’t work. Nothing was sent.</string>
     <string name="signed_cannot">This can’t be approved on this phone.</string>
@@ -1502,6 +1596,7 @@
     <string name="signed_vault_not_all">The vault didn’t allow everything that this flow needs, so it wasn’t installed.</string>
     <string name="signed_vault_away">The vault couldn’t be reached in time. Nothing was allowed.</string>
     <string name="signed_tap_not_set_up">Couldn’t set this up on %1$s. Try again.</string>
+    <string name="signed_tap_not_set_up_unknown">Couldn’t set this up on the computer. Try again.</string>
 
     <!-- What a vault says -->
     <string name="nothing_allowed">Nothing was allowed. %1$s</string>
@@ -1514,6 +1609,7 @@
     <string name="code_store">The computer couldn’t save that. Nothing changed. Try again.</string>
     <string name="code_not_found">The computer has no such secret, or doesn’t let this phone use secrets.</string>
     <string name="code_no_programs">%1$s doesn’t accept sudo passwords yet.</string>
+    <string name="code_no_programs_unknown">The computer doesn’t accept sudo passwords yet.</string>
     <string name="code_home_elsewhere">The secrets are kept on another computer.</string>
     <string name="code_setup">The computer isn’t set up to store secrets yet.</string>
     <string name="code_remote_setup">The computer can’t tell which computer keeps the secrets.</string>
@@ -1811,7 +1907,9 @@
     <string name="room_not_syncing">Not syncing with your other computers</string>
     <string name="room_stopped_syncing">This room stopped syncing with your other computers.</string>
     <string name="room_hub_none">%1$s has no hub set up yet. Shared rooms wait for one.</string>
+    <string name="room_hub_none_unknown">The computer has no hub set up yet. Shared rooms wait for one.</string>
     <string name="room_hub_away">%1$s can’t reach the hub. Shared rooms wait until it can.</string>
+    <string name="room_hub_away_unknown">The computer can’t reach the hub. Shared rooms wait until it can.</string>
     <string name="room_hub_moving">The hub is moving to another computer. Shared rooms wait until it’s done.</string>
     <string name="room_hub_waits">Shared rooms are waiting for the hub.</string>
     <string name="room_creating">Creating…</string>
@@ -1820,6 +1918,7 @@
     <string name="room_exists">It already exists with different settings.</string>
     <string name="room_no_right">You don’t have permission to do that here.</string>
     <string name="room_not_accepted">%1$s didn’t accept it.</string>
+    <string name="room_not_accepted_unknown">The computer didn’t accept it.</string>
     <string name="room_names_you">@%1$d</string>
     <string name="room_many">99+</string>
     <string name="room_names_you_many">@99+</string>
@@ -1935,13 +2034,15 @@
     <string name="member_leave">Leave room</string>
     <string name="member_adjourn">Adjourn room</string>
     <string name="member_remove_title">Remove %1$s from %2$s?</string>
+    <string name="member_remove_title_unknown">Remove %1$s from this room?</string>
     <string name="member_remove_text" tools:ignore="Typos">%1$s stops hearing this room. Its next wake tells it it was removed.</string>
     <string name="member_remove_yes">Remove %1$s</string>
     <string name="member_leave_title">Leave %1$s?</string>
+    <string name="member_leave_title_unknown">Leave this room?</string>
     <string name="member_leave_text">You stop taking part in this room. Its conversation stays available to read.</string>
     <string name="member_adjourn_title">Adjourn %1$s?</string>
+    <string name="member_adjourn_title_unknown">Adjourn this room?</string>
     <string name="member_adjourn_text">This ends the room for everyone. It can’t be undone.</string>
-    <string name="member_this_room">this room</string>
     <string name="member_was_added">%1$s was added.</string>
     <string name="member_was_invited">%1$s was invited.</string>
     <string name="member_is_in">%1$s is already a member.</string>
@@ -2033,9 +2134,11 @@
     <string name="worker_since">Since</string>
     <string name="worker_paused_by_you">Paused by you</string>
     <string name="worker_paused_by_fonso">Paused by %1$s</string>
+    <string name="worker_paused_by_fonso_unknown">Paused by the Fonso</string>
     <string name="worker_waits_account">Waits for a free account</string>
     <string name="worker_busy">The computer is busy with this worker. Try again in a moment.</string>
     <string name="worker_only_fonso">Only %1$s can start it again.</string>
+    <string name="worker_only_fonso_unknown">Only the Fonso can start it again.</string>
     <string name="worker_unsupported">This kind of work can’t be paused.</string>
     <string name="worker_not_found">This worker isn’t on %1$s any more.</string>
     <string name="worker_only_looks">This phone may only look at workers on %1$s. What each device may do is set on the computer.</string>
@@ -2044,10 +2147,11 @@
     <string name="worker_no_answer">%1$s hasn’t answered. Look at its state before you try again.</string>
     <string name="worker_campaign">This is one step of a larger plan. Its Fonso can pause or stop the whole plan.</string>
     <string name="worker_campaign_paused">This is one step of a larger plan, and the plan is paused. It goes on when %1$s resumes the plan.</string>
+    <string name="worker_campaign_paused_unknown">This is one step of a larger plan, and the plan is paused. It goes on when the Fonso resumes the plan.</string>
     <string name="worker_confirm_title">Stop this mason?</string>
     <string name="worker_unknown_loss">What it hasn’t handed over yet may be lost.</string>
     <string name="worker_uncommitted">files that aren’t committed yet</string>
-    <string name="worker_loss_files">This is lost: %1$s.</string>
+    <string name="worker_loss_files">This is lost: files that aren’t committed yet.</string>
     <plurals name="worker_commit_count">
         <item quantity="one">%1$s commit</item>
         <item quantity="other">%1$s commits</item>
@@ -2057,10 +2161,11 @@
         <item quantity="other">This is lost: %1$s commits that are only in its own copy of the project.</item>
     </plurals>
     <plurals name="worker_loss_both">
-        <item quantity="one">This is lost: %1$s commit that is only in its own copy of the project, and %2$s.</item>
-        <item quantity="other">This is lost: %1$s commits that are only in its own copy of the project, and %2$s.</item>
+        <item quantity="one">This is lost: %1$s commit that is only in its own copy of the project, and files that aren’t committed yet.</item>
+        <item quantity="other">This is lost: %1$s commits that are only in its own copy of the project, and files that aren’t committed yet.</item>
     </plurals>
     <string name="worker_fonso_sees">%1$s sees that you stopped it, and won’t start it again unless you ask.</string>
+    <string name="worker_fonso_sees_unknown">The Fonso sees that you stopped it, and won’t start it again unless you ask.</string>
     <string name="worker_stop_lose">Stop and lose it</string>
     <string name="worker_dont_stop">Don’t stop</string>
     <string name="took_none">&lt;1m</string>
@@ -2085,12 +2190,19 @@
 
     <!-- Sharing from another app -->
     <string name="share_sending">Sending to %1$s…</string>
+    <string name="share_sending_unknown">Sending to Fonso…</string>
     <string name="share_sent">Sent to %1$s</string>
+    <string name="share_sent_unknown">Sent to Fonso</string>
     <string name="share_later">Alfonso sends it to %1$s as soon as %2$s can be reached</string>
+    <string name="share_later_unknown">Alfonso sends it to Fonso as soon as %1$s can be reached</string>
     <string name="share_later_somewhere">Alfonso sends it to %1$s as soon as its computer can be reached</string>
+    <string name="share_later_somewhere_unknown">Alfonso sends it to Fonso as soon as its computer can be reached</string>
     <string name="share_refused">Couldn’t send to %1$s</string>
+    <string name="share_refused_unknown">Couldn’t send to Fonso</string>
     <string name="share_maybe">It isn’t known whether it reached %1$s. Look in the chat.</string>
+    <string name="share_maybe_unknown">It isn’t known whether it reached Fonso. Look in the chat.</string>
     <string name="share_gone">What you shared with %1$s isn’t on this phone anymore.</string>
+    <string name="share_gone_unknown">What you shared with Fonso isn’t on this phone anymore.</string>
     <string name="share_no_fonsos">No Fonsos to share with yet.</string>
     <string name="share_no_match">Nothing matches “%1$s”.</string>
     <string name="share_was_sent">This was sent already.</string>
@@ -2142,6 +2254,7 @@
     <!-- New cases of what was there before -->
     <string name="computer_update_app">Update the app to use this computer</string>
     <string name="computer_update_it">Update CortexKit on %1$s</string>
+    <string name="computer_update_it_unknown">Update CortexKit on the computer</string>
     <string name="sign_in_apple">Sign in with Apple</string>
     <string name="trouble_no_apple">This phone can’t sign in with Apple. Sign in another way.</string>
     <string name="refusal_unconfirmed">It isn’t known whether this phone is in your account now. Look at your devices on another device before you sign in again.</string>
@@ -2151,12 +2264,12 @@
     <string name="after_all_title">This phone is in your account</string>
     <string name="after_all_text">Somebody approved it before you stopped waiting. If you don’t want that, remove this phone. Otherwise go on and add a computer.</string>
     <string name="ended_offline">%1$s isn’t connected. It may be off, asleep or without internet. Check it, then try again.</string>
+    <string name="ended_offline_unknown">The computer isn’t connected. It may be off, asleep or without internet. Check it, then try again.</string>
     <string name="stop_taken_back">Taken back</string>
     <string name="stop_taken_back_text">It won’t reach %1$s. The words and files are still here.</string>
     <string name="stop_no_program">This chat needs %1$s, and %2$s doesn’t have it. Install it there, then send again.</string>
     <string name="stop_program_switched_off">This chat needs %1$s, and it’s switched off on %2$s. Switch it on in Alfonso there, in the settings under Third-Party Harnesses, then send again. Your message stays here.</string>
     <string name="stop_program_broken">This chat needs %1$s, and it doesn’t run on %2$s. Repair it there, then send again.</string>
-    <string name="program_its">its harness</string>
     <string name="refused_moving">%1$s is moving to another computer, so nothing was sent. Try again once it’s there.</string>
     <string name="refused_moved_away">%1$s is on a computer now that this phone isn’t paired with, so nothing was sent.</string>
     <string name="refused_file_gone">The file isn’t on the phone anymore. Add it again.</string>
@@ -2903,9 +3016,6 @@
     <string name="programs_set_up">Set up…</string>
     <string name="programs_set_up_now">Set up</string>
     <string name="programs_close">Close</string>
-    <string name="programs_other">another program</string>
-    <string name="programs_other_first">Another program</string>
-    <string name="programs_unknown">program</string>
     <string name="programs_not_installed">%1$s isn’t installed</string>
     <string name="programs_switched_off">%1$s is switched off on %2$s</string>
     <string name="programs_switch_on">Switch it on in Alfonso on %1$s, in the settings under Third-Party Harnesses.</string>
@@ -2916,6 +3026,8 @@
     <string name="programs_chat_ready">%1$s has it now. Your message can go out.</string>
     <string name="programs_not_read">Couldn’t check whether %1$s is on %2$s.</string>
     <string name="programs_needs">Needs %1$s, which isn’t on %2$s.</string>
+    <string name="programs_needs_unknown">Needs another program, which isn’t on %1$s.</string>
+    <string name="programs_other_title">Another program</string>
     <string name="programs_saved_sign_in_needs">You need %1$s to use this sign-in.</string>
     <string name="programs_needs_setup">Needs %1$s, and yours on %2$s isn’t set up for CortexKit yet.</string>
     <string name="programs_needs_broken">Needs %1$s, and the copy on %2$s doesn’t work.</string>
@@ -3127,6 +3239,7 @@
     <string name="template_number_least">A whole number, at least %1$d</string>
     <string name="template_number_most">A whole number, at most %1$d</string>
     <string name="template_moment">A time</string>
+    <!-- %1$s is a duration such as 2 hours, 1 minute. If its units would need different endings here, let it stand alone after a colon. -->
     <string name="template_moment_within">A time within the next %1$s</string>
     <string name="template_something">Something this app can’t describe</string>
     <string name="template_optional">Optional</string>
@@ -3182,14 +3295,22 @@
     <string name="flow_weekly">Every %1$s at %2$s</string>
     <string name="flow_weekdays">Weekdays at %1$s</string>
     <string name="flow_in_zone">%1$s (%2$s)</string>
-    <string name="flow_every_second">Every second</string>
-    <string name="flow_every_minute">Every minute</string>
-    <string name="flow_every_hour">Every hour</string>
-    <string name="flow_every_day">Every day</string>
-    <string name="flow_every_seconds">Every %1$d seconds</string>
-    <string name="flow_every_minutes">Every %1$d minutes</string>
-    <string name="flow_every_hours">Every %1$d hours</string>
-    <string name="flow_every_days">Every %1$d days</string>
+    <plurals name="flow_every_seconds">
+        <item quantity="one">Every second</item>
+        <item quantity="other">Every %1$d seconds</item>
+    </plurals>
+    <plurals name="flow_every_minutes">
+        <item quantity="one">Every minute</item>
+        <item quantity="other">Every %1$d minutes</item>
+    </plurals>
+    <plurals name="flow_every_hours">
+        <item quantity="one">Every hour</item>
+        <item quantity="other">Every %1$d hours</item>
+    </plurals>
+    <plurals name="flow_every_days">
+        <item quantity="one">Every day</item>
+        <item quantity="other">Every %1$d days</item>
+    </plurals>
     <string name="flow_on_feedback">A pull request gets feedback</string>
     <string name="flow_on_proposal">New proposal from Magic Context</string>
     <string name="flow_on_review">When Magic Context’s memory review has items</string>
@@ -3396,6 +3517,7 @@
     <string name="budgets_zone_id">Days and months follow the time zone “%1$s”.</string>
     <string name="budgets_no_limits">No general spending limits are set on %1$s. Media rules are separate.</string>
     <string name="budgets_differ">Limits differ on %1$s</string>
+    <string name="budgets_differ_unknown">Limits differ on another computer</string>
     <string name="budgets_silent">%1$s isn’t answering, so spending can’t be shown.</string>
     <string name="budgets_silent_since">%1$s isn’t answering, so these are the amounts as of %2$s.</string>
     <string name="budgets_all_silent">No computer is answering, so spending can’t be shown.</string>
@@ -3428,7 +3550,6 @@
     <string name="budget_all_usage_text">Every Fonso, project and sign-in together</string>
     <string name="budget_every_fonso">Every Fonso</string>
     <string name="budget_every_fonso_text">For a Fonso with no limit of its own</string>
-    <string name="budget_another_project">Another project</string>
     <string name="budget_another_sign_in">Another sign-in</string>
     <string name="budget_own_limits">Its own limits</string>
     <string name="budget_uses_default">Uses the limit for every Fonso</string>
@@ -3490,8 +3611,6 @@
     <string name="budget_stops">When %1$s can’t reach the others: Stop paid work</string>
     <string name="budget_stops_text">If %1$s hasn’t synced for 60 seconds, work covered by a regular spending limit stops until %1$s syncs.</string>
     <string name="budget_stops_media">Media allowances alone use the last known totals.</string>
-    <string name="budget_a_project">A project</string>
-    <string name="budget_a_workspace">A workspace</string>
     <string name="budget_a_sign_in">A sign-in</string>
     <string name="budget_everyone">Everyone</string>
     <string name="budget_some">Some Fonsos</string>
@@ -3561,6 +3680,7 @@
     <string name="sign_in_api_key">API key</string>
     <string name="sign_in_added">added %1$s</string>
     <string name="sign_in_copy">A copy kept on %1$s</string>
+    <string name="sign_in_copy_unknown">A copy kept on another computer</string>
     <string name="sign_in_only_on">Only on %1$s</string>
     <string name="sign_in_works">Works</string>
     <string name="sign_in_needs">Needs a new sign-in</string>
@@ -3642,6 +3762,7 @@
     <string name="sign_in_why_gone">This is no longer in the vault.</string>
     <string name="sign_in_why_conflict">Two computers saved different keys under this name. Choose one first.</string>
     <string name="sign_in_why_sync">%1$s isn’t sharing keys with your other computers yet.</string>
+    <string name="sign_in_why_sync_unknown">The computer isn’t sharing keys with your other computers yet.</string>
     <string name="sign_in_why_pairing">%1$s couldn’t check this phone in time. Try again.</string>
     <string name="sign_in_why_not_listed">%1$s doesn’t list this phone. Pair it again from its page.</string>
     <string name="sign_in_why_not_accepted">%1$s doesn’t accept this version of Alfonso.</string>
@@ -3738,7 +3859,8 @@
     <string name="secret_login_at">Signs in at %1$s</string>
     <string name="secret_can_sign_in_to">Can sign in to %1$s</string>
     <string name="secret_can_sign_in">Can sign in</string>
-    <string name="another_computer_with_id">another computer (%1$s)</string>
+    <string name="secret_reported_on_unknown">On another computer</string>
+    <string name="secret_reported_on_unknown_with_id">On another computer (%1$s)</string>
     <string name="secret_for_sudo">For sudo as %1$s</string>
     <string name="secret_used_unknown">This app can’t show where it’s used.</string>
     <string name="secret_cant_read">%1$s can’t read this secret. Delete it and save it again.</string>
@@ -3747,7 +3869,7 @@
     <string name="secret_cant_use">%1$s can’t use this secret.</string>
     <string name="secret_not_on_yet">Not on %1$s yet, because CortexKit there is too old.</string>
     <string name="secret_unpaired">a computer that isn’t paired here</string>
-    <string name="secret_unpaired_first">A computer that isn’t paired here</string>
+    <string name="secret_unpaired_title">A computer that isn’t paired here</string>
     <string name="secret_nobody">No Fonso may use it yet. A Fonso asks first, and you approve here.</string>
     <plurals name="secret_permissions_unreadable">
         <item quantity="one">%1$d permission can’t be shown here.</item>
@@ -3766,19 +3888,46 @@
     <string name="secret_until_revoked">Until revoked</string>
     <string name="secret_lasts_other">It isn’t known for how long</string>
     <string name="secret_ended">Ended</string>
-    <string name="secret_ends_in">Ends in %1$s</string>
-    <string name="secret_last_used">Last used %1$s ago</string>
+    <plurals name="secret_ends_in_minutes">
+        <item quantity="one">Ends in %1$d min</item>
+        <item quantity="other">Ends in %1$d min</item>
+    </plurals>
+    <plurals name="secret_ends_in_hours">
+        <item quantity="one">Ends in %1$d hour</item>
+        <item quantity="other">Ends in %1$d hours</item>
+    </plurals>
+    <plurals name="secret_ends_in_days">
+        <item quantity="one">Ends in %1$d day</item>
+        <item quantity="other">Ends in %1$d days</item>
+    </plurals>
+    <plurals name="secret_last_used_minutes">
+        <item quantity="one">Last used %1$d min ago</item>
+        <item quantity="other">Last used %1$d min ago</item>
+    </plurals>
+    <plurals name="secret_last_used_hours">
+        <item quantity="one">Last used %1$d hour ago</item>
+        <item quantity="other">Last used %1$d hours ago</item>
+    </plurals>
+    <plurals name="secret_last_used_days">
+        <item quantity="one">Last used %1$d day ago</item>
+        <item quantity="other">Last used %1$d days ago</item>
+    </plurals>
     <string name="secret_last_used_now">Last used just now</string>
     <string name="secret_methods">%1$s only</string>
     <string name="secret_runs_sudo">Run sudo as %1$s</string>
     <string name="secret_logs_in">Log in to %1$s with ssh</string>
     <string name="secret_allowed_on">Allowed on %1$s</string>
+    <string name="secret_allowed_on_unknown">Allowed on a computer that isn’t paired here</string>
     <string name="secret_not_yet">Not active yet</string>
     <string name="secret_not_yet_on">Not active yet on %1$s</string>
+    <string name="secret_not_yet_on_unknown">Not active yet on a computer that isn’t paired here</string>
     <string name="secret_not_confirmed">Not confirmed by %1$s</string>
+    <string name="secret_not_confirmed_unknown">Not confirmed by a computer that isn’t paired here</string>
     <string name="secret_removing">Removing…</string>
     <string name="secret_removing_on">Removing… It still counts on %1$s until %1$s has heard of it.</string>
+    <string name="secret_removing_on_unknown">Removing… It still counts on a computer that isn’t paired here until a computer that isn’t paired here has heard of it.</string>
     <string name="secret_removal_not_confirmed">%1$s hasn’t confirmed this yet.</string>
+    <string name="secret_removal_not_confirmed_unknown">A computer that isn’t paired here hasn’t confirmed this yet.</string>
     <string name="secret_removed">Removed</string>
     <string name="secret_delete">Delete %1$s</string>
     <string name="secret_delete_checking">Checking…</string>
@@ -3797,7 +3946,9 @@
     <string name="secret_saving_refused">%1$s wasn’t saved on %2$s. %3$s</string>
     <string name="secret_revoke_ask">Revoke access to %1$s?</string>
     <string name="secret_revoke_on">This ends it on %1$s.</string>
+    <string name="secret_revoke_on_unknown">This ends it on a computer that isn’t paired here.</string>
     <string name="secret_revoke_on_other">It still counts on %1$s until %1$s has heard of it.</string>
+    <string name="secret_revoke_on_other_unknown">It still counts on a computer that isn’t paired here until a computer that isn’t paired here has heard of it.</string>
     <plurals name="secret_revoke_versions">
         <item quantity="one">%1$d version of this permission ends.</item>
         <item quantity="other">%1$d versions of this permission end together.</item>
@@ -3806,7 +3957,11 @@
     <string name="secret_delete_ask_all">Delete %1$s on all your computers?</string>
     <string name="secret_delete_elsewhere">Delete…</string>
     <string name="secret_delete_elsewhere_ask">Delete the saved password %1$s for %2$s?</string>
+    <string name="secret_delete_elsewhere_ask_unknown">Delete the saved password %1$s for another computer?</string>
+    <string name="secret_delete_elsewhere_ask_unknown_with_id">Delete the saved password %1$s for another computer (%2$s)?</string>
     <string name="secret_delete_elsewhere_text">It’s deleted from all of your computers. When %1$s syncs again, it removes this version but keeps a newer one. This doesn’t change the password with which you sign in to %1$s.</string>
+    <string name="secret_delete_elsewhere_text_unknown">It’s deleted from all of your computers. When another computer syncs again, it removes this version but keeps a newer one. This doesn’t change the password with which you sign in to another computer.</string>
+    <string name="secret_delete_elsewhere_text_unknown_with_id">It’s deleted from all of your computers. When another computer (%1$s) syncs again, it removes this version but keeps a newer one. This doesn’t change the password with which you sign in to another computer (%1$s).</string>
     <string name="secret_delete_text">%1$s removes it for good, with every permission on it.</string>
     <string name="secret_delete_text_all">Every computer removes it for good, with every permission on it. Computers that are off now remove it when they’re back.</string>
     <string name="secret_delete_yes">Delete</string>
@@ -3935,6 +4090,7 @@
     <string name="verify_asks">%1$s on %2$s asks:</string>
     <string name="verify_asks_unknown">A service on %1$s asks:</string>
     <string name="verify_cannot_show">This phone can’t show this request. Approve it on %1$s.</string>
+    <!-- %1$s is a short duration such as 2 h 5 min. It can stand after a colon if the unit needs to stay outside the sentence. -->
     <string name="verify_expires">Expires in %1$s.</string>
     <string name="verify_code">Check code %1$s</string>
     <string name="verify_approve">Approve</string>
@@ -4047,6 +4203,7 @@
     <string name="perm_sheet_confirm">Confirm this permission?</string>
     <string name="perm_sheet_confirm_many">Confirm these permissions?</string>
     <string name="perm_sheet_on">On %1$s</string>
+    <string name="perm_sheet_on_and_more">On %1$s, %2$s and %3$d more</string>
     <string name="perm_sheet_and_more">%1$s and %2$d more</string>
     <string name="perm_sheet_goes_away">This “no” goes away on %1$s.</string>
     <string name="perm_sheet_goes_away_all">This “no” goes away on all your computers.</string>
@@ -4182,6 +4339,7 @@
     <string name="setup_plan_refuse_other">The computer didn’t accept the change.</string>
     <string name="setup_fonso_moves">%1$s is moving to another computer. Try again once it’s there.</string>
     <string name="setup_move_to">Moving to %1$s</string>
+    <string name="setup_move_to_unknown">Moving to another computer</string>
     <string name="setup_move_going_back">Going back to %1$s</string>
     <string name="setup_move_stuck">The move didn’t finish. %1$s is paused until it does.</string>
     <string name="setup_move_done">%1$s now runs on %2$s.</string>
@@ -4261,6 +4419,7 @@
     <string name="setup_move_question_unknown_way">%1$s pauses while its whole history moves to a new chat on %2$s with %3$s. Its memory goes with it. Then it carries on there. Messages you send meanwhile wait and arrive afterwards.</string>
     <string name="setup_move_changed">%1$s says something new about this move. Please read it again.</string>
     <string name="setup_move_yes">Move to %1$s</string>
+    <string name="setup_move_yes_unknown">Move to another computer</string>
     <string name="setup_sleep">Sleep</string>
     <string name="setup_quiet_asleep_until">Asleep until %1$s</string>
     <string name="setup_quiet_asleep_wake">Asleep until you wake it</string>
@@ -4375,13 +4534,21 @@
     <string name="journey_doesnt_run">Doesn’t run %1$s</string>
     <string name="journey_cannot_take">Can’t take it yet</string>
     <string name="journey_text" tools:ignore="Typos">%1$s stops on %2$s and carries on on %3$s. Its chats, memory, notes and settings move with it. It moves only while it’s idle.</string>
+    <string name="journey_text_unknown" tools:ignore="Typos">%1$s stops on %2$s and carries on on another computer. Its chats, memory, notes and settings move with it. It moves only while it’s idle.</string>
     <string name="journey_cost_away">%1$s isn’t connected. Until it is, %2$s can’t answer. You can stop the move at any time.</string>
+    <string name="journey_cost_away_unknown">Another computer isn’t connected. Until it is, %1$s can’t answer. You can stop the move at any time.</string>
     <string name="journey_cost_stranger">This phone isn’t paired with %1$s. After the move you can’t reach %2$s from here until you add it.</string>
+    <string name="journey_cost_stranger_unknown">This phone isn’t paired with another computer. After the move you can’t reach %1$s from here until you add it.</string>
     <string name="journey_cost_maybe_stranger">This phone may not be paired with %1$s. If it isn’t, you can’t reach %2$s from here after the move until you add it.</string>
+    <string name="journey_cost_maybe_stranger_unknown">This phone may not be paired with another computer. If it isn’t, you can’t reach %1$s from here after the move until you add it.</string>
     <string name="journey_cost_old_computer">CortexKit on %1$s is too old for this app. After the move you can’t reach %2$s from here until it’s updated there.</string>
+    <string name="journey_cost_old_computer_unknown">CortexKit on another computer is too old for this app. After the move you can’t reach %1$s from here until it’s updated there.</string>
     <string name="journey_cost_old_app">This app is too old for CortexKit on %1$s. After the move you can’t reach %2$s from here until you update the app.</string>
+    <string name="journey_cost_old_app_unknown">This app is too old for CortexKit on another computer. After the move you can’t reach %1$s from here until you update the app.</string>
     <string name="journey_cost_waits_one">%1$s doesn’t run %2$s. What that service keeps for %3$s waits there until it does.</string>
+    <string name="journey_cost_waits_one_unknown">Another computer doesn’t run %1$s. What that service keeps for %2$s waits there until it does.</string>
     <string name="journey_cost_waits_many">%1$s doesn’t run %2$s. What those services keep for %3$s waits there until they do.</string>
+    <string name="journey_cost_waits_many_unknown">Another computer doesn’t run %1$s. What those services keep for %2$s waits there until they do.</string>
     <string name="journey_checking">Checking with %1$s…</string>
     <string name="journey_didnt_start">The move didn’t start. Try again.</string>
     <string name="journey_busy">%1$s is busy, so it can’t move now: %2$s. Try again once it’s idle.</string>
@@ -4392,6 +4559,7 @@
     <string name="journey_busy_something">something is still working for it</string>
     <string name="journey_moved_away">%1$s doesn’t live on %2$s any more, so it can’t move from here.</string>
     <string name="journey_target_gone">%1$s isn’t one of your computers any more.</string>
+    <string name="journey_target_gone_unknown">Another computer isn’t one of your computers any more.</string>
     <string name="journey_moves_already">%1$s is already moving to another computer.</string>
     <string name="journey_still_arrives">%1$s’s last move isn’t finished yet: %2$s still takes over its part. Try again in a few minutes.</string>
     <string name="journey_still_arrives_somehow">%1$s’s last move isn’t finished yet. Try again in a few minutes.</string>
@@ -4399,9 +4567,13 @@
     <string name="journey_not_ready">%1$s isn’t ready, so %2$s can’t move yet.</string>
     <string name="journey_not_ready_part">Part of %1$s can’t be moved yet.</string>
     <string name="journey_target_cannot_read">%1$s can’t read what %2$s keeps for %3$s yet.</string>
+    <string name="journey_target_cannot_read_unknown">Another computer can’t read what %1$s keeps for %2$s yet.</string>
     <string name="journey_target_cannot_read_all">%1$s can’t read all of %2$s yet.</string>
+    <string name="journey_target_cannot_read_all_unknown">Another computer can’t read all of %1$s yet.</string>
     <string name="journey_no_project_folder">%1$s has no folder for the project %2$s yet. Choose one there first: open Alfonso on %3$s, then Projects &amp; Workspaces.</string>
+    <string name="journey_no_project_folder_unknown">Another computer has no folder for the project %1$s yet. Choose one there first: open Alfonso on another computer, then Projects &amp; Workspaces.</string>
     <string name="journey_no_workspace_folder">%1$s has no folder for the workspace %2$s yet. Choose one there first: open Alfonso on %3$s, then Projects &amp; Workspaces.</string>
+    <string name="journey_no_workspace_folder_unknown">Another computer has no folder for the workspace %1$s yet. Choose one there first: open Alfonso on another computer, then Projects &amp; Workspaces.</string>
     <string name="journey_too_many_chats">%1$s has more chats than one move can carry.</string>
     <string name="journey_declined">You didn’t confirm, so %1$s didn’t move.</string>
     <string name="journey_couldnt_ask">%1$s couldn’t ask you to confirm, so %2$s didn’t move.</string>
@@ -4411,17 +4583,22 @@
     <string name="journey_step_gathers">Pausing %1$s and gathering what moves</string>
     <string name="journey_step_seals">Sealing it for the trip</string>
     <string name="journey_step_waits">Waiting for %1$s to take it</string>
+    <string name="journey_step_waits_unknown">Waiting for another computer to take it</string>
     <string name="journey_step_waits_away">Waiting for %1$s</string>
+    <string name="journey_step_waits_away_unknown">Waiting for another computer</string>
     <string name="journey_step_hands_over">Handing %1$s over to %2$s</string>
+    <string name="journey_step_hands_over_unknown">Handing %1$s over to another computer</string>
     <string name="journey_step_clears">Clearing its copy on %1$s</string>
     <string name="journey_note_away">It isn’t connected, and %1$s can’t answer until it is.</string>
     <string name="journey_note_gets_ready">Waiting for %1$s to get ready. Trying again…</string>
     <string name="journey_note_cannot_reach">Can’t reach it</string>
     <string name="journey_didnt_finish">Didn’t finish</string>
     <string name="journey_stuck_take_over">The move is stuck: %1$s on %2$s couldn’t take %3$s over, so it waits for a repair.</string>
+    <string name="journey_stuck_take_over_unknown">The move is stuck: %1$s on another computer couldn’t take %2$s over, so it waits for a repair.</string>
     <string name="journey_stuck_broke_word">The move is stuck: %1$s answered in a way it shouldn’t, so it waits for a repair.</string>
     <string name="journey_stuck">The move is stuck and waits for a repair.</string>
     <string name="journey_too_late">It can’t be stopped now: %1$s has started taking it over. It finishes on %1$s.</string>
+    <string name="journey_too_late_unknown">It can’t be stopped now: another computer has started taking it over. It finishes on another computer.</string>
     <string name="journey_stop_declined">You didn’t confirm, so nothing changed.</string>
     <string name="journey_stop_couldnt_ask">%1$s couldn’t ask you to confirm, so nothing changed.</string>
     <string name="journey_stop_no_move">%1$s has no move of %2$s any more.</string>
@@ -4429,18 +4606,28 @@
     <string name="journey_stop_stuck_service">%1$s wouldn’t undo its part. Once it’s fixed, try again in Alfonso on %2$s.</string>
     <string name="journey_stop_stuck_part">Part of the move wouldn’t undo itself. Once it’s fixed, try again in Alfonso on %1$s.</string>
     <string name="journey_moved">Moved to %1$s</string>
+    <string name="journey_moved_unknown">Moved to another computer</string>
     <string name="journey_lives_on">%1$s now lives on %2$s.</string>
+    <string name="journey_lives_on_unknown">%1$s now lives on another computer.</string>
     <string name="journey_not_paired">This phone isn’t paired with %1$s.</string>
+    <string name="journey_not_paired_unknown">This phone isn’t paired with another computer.</string>
     <string name="journey_lost_stayed">%1$s doesn’t run %2$s, so %2$s’s part of %3$s stayed on %4$s. It goes with %3$s if it comes back there, or once %5$s runs %2$s.</string>
+    <string name="journey_lost_stayed_unknown">Another computer doesn’t run %1$s, so %1$s’s part of %2$s stayed on %3$s. It goes with %2$s if it comes back there, or once another computer runs %1$s.</string>
     <string name="journey_lost_some">%1$s on %2$s couldn’t carry %3$d of what it keeps for it.</string>
+    <string name="journey_lost_some_unknown">%1$s on another computer couldn’t carry %2$d of what it keeps for it.</string>
     <string name="journey_stopped">The move stopped</string>
     <string name="journey_stays">%1$s stays on %2$s and works as before.</string>
     <string name="journey_stopped_by_you">You stopped the move before %1$s took it over.</string>
+    <string name="journey_stopped_by_you_unknown">You stopped the move before another computer took it over.</string>
     <string name="journey_stopped_itself">It couldn’t finish, so it stopped before %1$s took it over.</string>
+    <string name="journey_stopped_itself_unknown">It couldn’t finish, so it stopped before another computer took it over.</string>
     <string name="journey_service_newer">%1$s has newer data for %2$s on %3$s.</string>
+    <string name="journey_service_newer_unknown">%1$s has newer data for %2$s on another computer.</string>
     <string name="journey_service_not_verified">%1$s couldn’t verify %2$s’s data on %3$s.</string>
+    <string name="journey_service_not_verified_unknown">%1$s couldn’t verify %2$s’s data on another computer.</string>
     <string name="journey_service_not_prepared">%1$s couldn’t prepare %2$s’s data for the move.</string>
     <string name="journey_service_refused">%1$s refused the move to %2$s.</string>
+    <string name="journey_service_refused_unknown">%1$s refused the move to another computer.</string>
     <!-- Words fourth round, part B: catalog, installing from it, connections, voice messages and calls -->
     <string name="cat_filter_all">All</string>
     <string name="cat_filter_plugins">Plugins</string>
@@ -5241,6 +5428,7 @@
     <string name="writing_mention">Mention %1$s</string>
     <string name="writing_commands">Commands</string>
     <string name="writing_reply_to">Reply to %1$s</string>
+    <string name="writing_reply_to_unknown">Reply to a Fonso</string>
     <string name="writing_only_first">Only the first picture is sent.</string>
     <string name="writing_says_place">This picture says where it was taken, and that couldn’t be removed.</string>
     <string name="writing_photo_unreadable">The photo couldn’t be read.</string>
@@ -5601,9 +5789,13 @@
     <string name="notices_mute_like">Mute notices like this</string>
     <string name="notices_mute">Mute</string>
     <string name="notices_like_about">From %1$s about %2$s</string>
+    <string name="notices_like_about_unknown">From a Fonso about %1$s</string>
     <string name="notices_all_from">All notices from %1$s</string>
+    <string name="notices_all_from_unknown">All notices from a Fonso</string>
     <string name="notices_some_from">Some notices from %1$s</string>
+    <string name="notices_some_from_unknown">Some notices from a Fonso</string>
     <string name="notices_about">Notices about %1$s from %2$s</string>
+    <string name="notices_about_unknown">Notices about %1$s from a Fonso</string>
     <string name="notices_until_off">Until you turn it off</string>
     <string name="notices_not_read">Couldn’t read notices from %1$s. Trying again.</string>
     <string name="notices_gone">This notice is no longer available.</string>
@@ -5728,6 +5920,7 @@
     <string name="leave_lost_phone">Lost if you remove this phone</string>
     <string name="leave_lost_computer">Lost if you remove %1$s</string>
     <string name="leave_to_with">To %1$s: %2$s</string>
+    <string name="leave_to_fonso_with">To a Fonso: %1$s</string>
     <string name="leave_to_room_with">To a room: %1$s</string>
     <string name="leave_on_the_way">Still on the way. This phone won’t hear what comes of it: %1$s.</string>
     <plurals name="way_approvals">
@@ -5782,10 +5975,17 @@
 
     <!-- A question that went to another Fonso, and why a message was refused -->
     <string name="ask_for_another">%1$s asked %2$s, not you. %3$s answers it.</string>
+    <string name="ask_for_another_sender_unknown">The Fonso asked %1$s, not you. %1$s answers it.</string>
+    <string name="ask_for_another_recipient_unknown">%1$s asked another Fonso, not you. Another Fonso answers it.</string>
+    <string name="ask_for_another_neither_known">The Fonso asked another Fonso, not you. Another Fonso answers it.</string>
     <string name="ask_another_answered">%1$s answered</string>
+    <string name="ask_another_answered_unknown">Another Fonso answered</string>
     <string name="ask_another_stops">Stopped until %1$s answers</string>
+    <string name="ask_another_stops_unknown">Stopped until another Fonso answers</string>
     <string name="ask_another_work_ended">The work it was for ended before %1$s answered.</string>
+    <string name="ask_another_work_ended_unknown">The work it was for ended before another Fonso answered.</string>
     <string name="ask_another_cancelled">It was cancelled before %1$s answered.</string>
+    <string name="ask_another_cancelled_unknown">It was cancelled before another Fonso answered.</string>
     <string name="stop_no_folder_at">This chat works in %1$s, and that folder isn’t there any more. Put it back, then send again.</string>
     <string name="stop_no_folder">This chat’s folder isn’t there any more. Put it back, then send again.</string>
     <string name="stop_model_no_sign_in">No key or sign-in is left for this Fonso’s model. Add one on %1$s or choose another model, then send again.</string>

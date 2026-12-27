@@ -51,7 +51,7 @@ import io.cortexkit.alfonso.bridge.makeup.WhyNotSaved
  * @property computer the computer that has said what is on the page.
  */
 class MakeupWords(private val fonso: String?, private val computer: ComputerName?) {
-    fun title(): Sentence = say(R.string.makeup_title, theFonso(fonso))
+    fun title(): Sentence = say(R.string.makeup_title, calledFonso(fonso))
 
     /** "SWE head persona", below the title. Null when the computer gives it no name. */
     fun persona(persona: PersonaInfo?): Sentence? = nameOf(persona?.title)?.let { say(R.string.flow_persona, it) }
@@ -70,9 +70,9 @@ class MakeupWords(private val fonso: String?, private val computer: ComputerName
     fun preview(state: PreviewState): Sentence? = when (state) {
         PreviewState.Ready -> null
         PreviewState.Reading -> say(R.string.makeup_reading)
-        PreviewState.PersonaGone -> say(R.string.makeup_persona_gone, computer.inside())
-        PreviewState.NotOffered -> say(R.string.makeup_persona_not_offered, computer.first())
-        PreviewState.NotRead -> say(R.string.makeup_persona_not_read, computer.first())
+        PreviewState.PersonaGone -> say(R.string.makeup_persona_gone, computer.calledComputer())
+        PreviewState.NotOffered -> say(R.string.makeup_persona_not_offered, computer.calledComputer())
+        PreviewState.NotRead -> say(R.string.makeup_persona_not_read, computer.calledComputer())
     }
 
     /** "24 capabilities, 3 flows, 2 skills", in the row of Setup. The skills are left out when their number isn't known. */
@@ -101,26 +101,26 @@ class MakeupWords(private val fonso: String?, private val computer: ComputerName
     fun above(frame: Frame, now: Long, clock: Clock): Timed? {
         place(frame.place)?.let { return it.always() }
         frame.silent?.let { silent ->
-            val at = silent.saidAt ?: return say(R.string.version_no_answer, computer.first()).always()
-            return clock.near(at, now).let { Timed(say(R.string.makeup_said_at, computer.inside(), Filling.Time(it.text)), it.changesAt) }
+            val at = silent.saidAt ?: return say(R.string.version_no_answer, computer.calledComputer()).always()
+            return clock.near(at, now).let { Timed(say(R.string.makeup_said_at, computer.calledComputer(), Filling.Time(it.text)), it.changesAt) }
         }
-        return frame.refused?.let { say(R.string.makeup_refused, computer.first(), theFonso(fonso)).always() }
+        return frame.refused?.let { say(R.string.makeup_refused, computer.calledComputer(), calledFonso(fonso)).always() }
     }
 
     private fun place(place: Place): Sentence? = when (place) {
         Place.Here -> null
-        Place.Moving -> say(R.string.makeup_moving, theFonsoFirst(fonso))
-        Place.Elsewhere -> say(R.string.makeup_elsewhere, theFonsoFirst(fonso))
+        Place.Moving -> say(R.string.makeup_moving, calledFonso(fonso))
+        Place.Elsewhere -> say(R.string.makeup_elsewhere, calledFonso(fonso))
     }
 
     /** Above the first [Group.Available], whose own [heading] is a smaller one. */
-    fun available(): Sentence = say(R.string.makeup_available_to, theFonso(fonso))
+    fun available(): Sentence = say(R.string.makeup_available_to, calledFonso(fonso))
 
     /** The heading of some rows. */
     fun heading(group: Group): Sentence = when (group) {
         is Group.Tools -> need(group.need)
         Group.OtherTools -> say(R.string.makeup_other_tools)
-        Group.Active -> say(R.string.makeup_active_for, theFonso(fonso))
+        Group.Active -> say(R.string.makeup_active_for, calledFonso(fonso))
         Group.NotActive -> say(R.string.makeup_not_active)
         Group.ReadyToAdd -> say(R.string.makeup_ready)
         is Group.Available -> when (group.starts) {
@@ -131,22 +131,22 @@ class MakeupWords(private val fonso: String?, private val computer: ComputerName
         Group.Skills -> say(R.string.makeup_tab_skills)
         Group.Workers -> say(R.string.makeup_workers)
         Group.Plugins -> say(R.string.makeup_tab_plugins)
-        Group.Abilities -> say(R.string.approval_on, computer.inside())
+        Group.Abilities -> say(R.string.approval_on, computer.calledComputer())
         Group.Memory -> say(R.string.makeup_memory)
     }
 
     /** What stands below a heading, one sentence for each thing. Those of the skills begin with the word of the button that they explain. */
     fun hints(group: Group): List<Sentence> = when (group) {
         is Group.Available -> when (group.starts) {
-            Starts.Automatic -> listOf(say(R.string.makeup_automatic_hint, theFonso(fonso)))
-            Starts.OnDemand -> listOf(say(R.string.makeup_on_demand_hint, theFonsoFirst(fonso)))
+            Starts.Automatic -> listOf(say(R.string.makeup_automatic_hint, calledFonso(fonso)))
+            Starts.OnDemand -> listOf(say(R.string.makeup_on_demand_hint, calledFonso(fonso)))
             Starts.Other -> emptyList()
         }
         Group.Skills -> listOf(
-            say(R.string.makeup_off_means), say(R.string.makeup_skill_search_means, theFonso(fonso)), say(R.string.makeup_skill_pinned_means),
+            say(R.string.makeup_off_means), say(R.string.makeup_skill_search_means, calledFonso(fonso)), say(R.string.makeup_skill_pinned_means),
         )
-        Group.Plugins -> listOf(say(R.string.makeup_plugins_hint, theFonso(fonso)))
-        Group.Abilities -> listOf(say(R.string.makeup_abilities_hint, theFonso(fonso)))
+        Group.Plugins -> listOf(say(R.string.makeup_plugins_hint, calledFonso(fonso)))
+        Group.Abilities -> listOf(say(R.string.makeup_abilities_hint, calledFonso(fonso)))
         is Group.Tools, Group.OtherTools, Group.Active, Group.NotActive, Group.ReadyToAdd, Group.Workers, Group.Memory -> emptyList()
     }
 
@@ -165,16 +165,16 @@ class MakeupWords(private val fonso: String?, private val computer: ComputerName
             Tab.Tools -> say(R.string.makeup_no_tools)
             Tab.Flows -> say(R.string.makeup_no_flows)
             Tab.Skills -> say(R.string.makeup_no_skills)
-            Tab.Plugins -> say(R.string.makeup_no_plugins, computer.inside())
+            Tab.Plugins -> say(R.string.makeup_no_plugins, computer.calledComputer())
             Tab.Abilities -> say(R.string.makeup_no_abilities)
             // The core has other words for these two: the kinds of workers are always the same, and a missing pack is a row.
             Tab.Workers, Tab.Memory -> say(R.string.makeup_nothing)
         }
         is Remark.Unreadable -> count(R.plurals.details_unreadable, remark.number)
         Remark.NoSkillsNow -> say(R.string.makeup_no_skills_now)
-        Remark.FlowsNotShared -> say(R.string.makeup_flows_not_shared, computer.first())
+        Remark.FlowsNotShared -> say(R.string.makeup_flows_not_shared, computer.calledComputer())
         Remark.FlowsAreOld -> say(R.string.makeup_flows_old)
-        Remark.FlowsIncomplete -> say(R.string.makeup_flows_incomplete, computer.first())
+        Remark.FlowsIncomplete -> say(R.string.makeup_flows_incomplete, computer.calledComputer())
     }
 
     private fun trouble(trouble: Trouble, tab: Tab): Sentence {
@@ -189,10 +189,10 @@ class MakeupWords(private val fonso: String?, private val computer: ComputerName
             Trouble.NoAnswer -> when (tab) {
                 Tab.Flows -> say(R.string.makeup_flows_not_read)
                 Tab.Memory -> say(R.string.makeup_memory_not_read)
-                Tab.Tools, Tab.Skills, Tab.Workers, Tab.Plugins, Tab.Abilities -> say(R.string.makeup_silent_part, part, computer.inside())
+                Tab.Tools, Tab.Skills, Tab.Workers, Tab.Plugins, Tab.Abilities -> say(R.string.makeup_silent_part, part, computer.calledComputer())
             }
-            is Trouble.Refused -> say(R.string.makeup_refused_part, part, computer.inside())
-            Trouble.Unreadable -> say(R.string.makeup_unreadable_part, part, computer.inside())
+            is Trouble.Refused -> say(R.string.makeup_refused_part, part, computer.calledComputer())
+            Trouble.Unreadable -> say(R.string.makeup_unreadable_part, part, computer.calledComputer())
         }
     }
 
@@ -238,19 +238,19 @@ class MakeupWords(private val fonso: String?, private val computer: ComputerName
 
     /** What a way means, below "How tools work" and on the page of a tool. */
     fun meaning(way: Way): Sentence = when (way) {
-        Way.Direct -> say(R.string.makeup_direct_means, theFonsoFirst(fonso))
-        Way.Pinned -> say(R.string.makeup_pinned_means, theFonso(fonso))
-        Way.Search -> say(R.string.makeup_search_means, theFonsoFirst(fonso))
+        Way.Direct -> say(R.string.makeup_direct_means, calledFonso(fonso))
+        Way.Pinned -> say(R.string.makeup_pinned_means, calledFonso(fonso))
+        Way.Search -> say(R.string.makeup_search_means, calledFonso(fonso))
     }
 
     /** What has to be said about a tool below what it does, one line for each thing. Empty when it's simply there. */
     fun tool(row: ToolRow): List<Sentence> = listOfNotNull(
-        if (row.otherWay == null) null else say(R.string.makeup_way_unknown, theFonsoFirst(fonso)),
+        if (row.otherWay == null) null else say(R.string.makeup_way_unknown, calledFonso(fonso)),
         when (row.state) {
             State.Fine -> null
-            State.ProviderMissing -> say(R.string.makeup_not_here, computer.inside())
+            State.ProviderMissing -> say(R.string.makeup_not_here, computer.calledComputer())
             State.ProviderDown -> say(R.string.makeup_not_running, service(row.service))
-            State.Refused -> say(R.string.makeup_state_refused, computer.first())
+            State.Refused -> say(R.string.makeup_state_refused, computer.calledComputer())
             State.CatalogUnavailable -> say(R.string.makeup_not_listable)
             State.NeedsSetup -> say(R.string.makeup_needs_setup)
             is State.Other -> say(R.string.makeup_state_unknown)
@@ -258,7 +258,7 @@ class MakeupWords(private val fonso: String?, private val computer: ComputerName
     )
 
     /** The heading above the buttons with the ways. */
-    fun howItGetsIt(): Sentence = say(R.string.makeup_how, theFonso(fonso))
+    fun howItGetsIt(): Sentence = say(R.string.makeup_how, calledFonso(fonso))
 
     /** What a tool's own page says about how the Fonso gets it. Null when [tool] says it already. */
     fun how(page: ToolPage): Sentence? = when {
@@ -268,7 +268,7 @@ class MakeupWords(private val fonso: String?, private val computer: ComputerName
     }
 
     /** What stands in place of a tool's page when the computer has no such tool. */
-    fun noTool(): Sentence = say(R.string.makeup_tool_not_listed, computer.first())
+    fun noTool(): Sentence = say(R.string.makeup_tool_not_listed, computer.calledComputer())
 
     /** The name of a service that has a tool. */
     fun servedBy(service: String): Sentence = partName(service)
@@ -292,15 +292,15 @@ class MakeupWords(private val fonso: String?, private val computer: ComputerName
         },
         when (row.state) {
             State.Fine -> null
-            State.ProviderMissing -> say(R.string.makeup_needs_part, part(row.module.orEmpty()), computer.inside())
+            State.ProviderMissing -> say(R.string.makeup_needs_part, part(row.module.orEmpty()), computer.calledComputer())
             State.ProviderDown -> say(R.string.makeup_not_running, service(row.module))
-            State.Refused -> say(R.string.makeup_state_refused, computer.first())
+            State.Refused -> say(R.string.makeup_state_refused, computer.calledComputer())
             State.CatalogUnavailable -> say(R.string.makeup_not_listable)
             State.NeedsSetup -> say(R.string.makeup_needs_setup)
             is State.Other -> say(R.string.makeup_state_unknown)
         },
         if (row.isBeingSetUp) say(R.string.makeup_being_set_up) else null,
-        row.notSaved?.let { refused(it.code) ?: say(R.string.makeup_no_change_here, computer.first()) },
+        row.notSaved?.let { refused(it.code) ?: say(R.string.makeup_no_change_here, computer.calledComputer()) },
     )
 
     /** "1 active", at the end of the row. */
@@ -373,7 +373,7 @@ class MakeupWords(private val fonso: String?, private val computer: ComputerName
         Line.Ours(
             when (role.from) {
                 RoleFrom.BuiltIn -> say(R.string.makeup_built_in)
-                RoleFrom.Computer -> say(R.string.makeup_picked_for, computer.inside())
+                RoleFrom.Computer -> say(R.string.makeup_picked_for, computer.calledComputer())
                 RoleFrom.Persona -> say(R.string.makeup_from_persona)
                 RoleFrom.Unknown -> say(R.string.makeup_from_unknown)
             },
@@ -407,7 +407,7 @@ class MakeupWords(private val fonso: String?, private val computer: ComputerName
             PluginProblem.SharedPermission -> add(Line.Ours(say(R.string.makeup_plugin_shared)))
         }
         when (val note = row.note) {
-            null -> if (row.isChanged && row.checked == true) add(Line.Ours(say(R.string.makeup_plugin_check, computer.inside(), marked(row.name))))
+            null -> if (row.isChanged && row.checked == true) add(Line.Ours(say(R.string.makeup_plugin_check, computer.calledComputer(), marked(row.name))))
             is PluginNote.NotSaved -> add(Line.Ours(pluginRefused(note.notSaved, row.name)))
             PluginNote.TurningOff -> add(Line.Ours(say(R.string.makeup_plugin_leaving)))
             is PluginNote.NotOffYet -> {
@@ -415,22 +415,22 @@ class MakeupWords(private val fonso: String?, private val computer: ComputerName
                 own(note.message)?.let(::add)
             }
             PluginNote.StillOn -> add(Line.Ours(say(R.string.makeup_plugin_still_on, marked(row.name))))
-            PluginNote.CannotRevokeAll -> add(Line.Ours(say(R.string.makeup_plugin_cannot_revoke_all, computer.first())))
-            PluginNote.UnclearRevokeTarget -> add(Line.Ours(say(R.string.makeup_plugin_unclear_revoke_target, computer.first())))
+            PluginNote.CannotRevokeAll -> add(Line.Ours(say(R.string.makeup_plugin_cannot_revoke_all, computer.calledComputer())))
+            PluginNote.UnclearRevokeTarget -> add(Line.Ours(say(R.string.makeup_plugin_unclear_revoke_target, computer.calledComputer())))
             PluginNote.NotKnown -> add(Line.Ours(say(R.string.makeup_not_known)))
             PluginNote.HasChanged -> add(Line.Ours(say(R.string.makeup_plugin_changed)))
-            PluginNote.OnlyHereNow -> add(Line.Ours(say(R.string.makeup_plugin_only_here, marked(row.name), computer.inside())))
+            PluginNote.OnlyHereNow -> add(Line.Ours(say(R.string.makeup_plugin_only_here, marked(row.name), computer.calledComputer())))
             PluginNote.CantConfirm -> add(Line.Ours(say(R.string.perm_ask_cant_sign)))
         }
         if (turnsOffElsewhere(row)) add(Line.Ours(say(R.string.makeup_plugin_off_elsewhere)))
-        if (row.onlyHere) add(Line.Ours(say(R.string.perm_only_on, computer.inside())))
+        if (row.onlyHere) add(Line.Ours(say(R.string.perm_only_on, computer.calledComputer())))
     }
 
     /** The person takes back a permission that counts on other computers as well, and hasn't saved that yet. */
     private fun turnsOffElsewhere(row: PluginRow): Boolean = row.isShared && row.isChanged && row.checked == false
 
     /** What is asked before [plugins] are turned on for all computers. */
-    fun turnOn(plugins: Int): Sentence = count(R.plurals.makeup_sheet_title, plugins.toLong(), theFonso(fonso))
+    fun turnOn(plugins: Int): Sentence = count(R.plurals.makeup_sheet_title, plugins.toLong(), calledFonso(fonso))
 
     private fun pluginRefused(why: NotSaved, name: String): Sentence {
         val title = marked(name)
@@ -440,14 +440,14 @@ class MakeupWords(private val fonso: String?, private val computer: ComputerName
             "operator_confirmation_declined" -> say(R.string.makeup_no_check, title, stays)
             "operator_confirmation_unavailable" ->
                 say(if (why.reason == "route_closed" && why.turningOn) R.string.makeup_no_check_again else R.string.makeup_no_check, title, stays)
-            "plugin_not_installed" -> say(R.string.makeup_not_installed, title, stays, computer.inside())
+            "plugin_not_installed" -> say(R.string.makeup_not_installed, title, stays, computer.calledComputer())
             "plugin_install_changed" -> say(R.string.makeup_install_changed, title, stays)
             "unknown_agent" -> say(R.string.makeup_fonso_unknown, title, stays)
             "fleet_unavailable" -> say(R.string.makeup_fonsos_not_read, title, stays)
             "store_failure" -> say(R.string.makeup_not_stored, title, stays)
-            "store_busy" -> say(R.string.makeup_busy, computer.inside())
+            "store_busy" -> say(R.string.makeup_busy, computer.calledComputer())
             "operator_authority_required", "plugin_access_service_required", "not_exposed" ->
-                say(R.string.makeup_no_plugins_here, title, stays, computer.first())
+                say(R.string.makeup_no_plugins_here, title, stays, computer.calledComputer())
             else -> say(R.string.makeup_plugin_refused, title, stays)
         }
     }
@@ -479,18 +479,18 @@ class MakeupWords(private val fonso: String?, private val computer: ComputerName
             }
             is AbilityNote.NotSaved -> add(Line.Ours(abilityRefused(note.notSaved, row)))
             is AbilityNote.NotRead -> add(Line.Ours(say(R.string.makeup_reach_not_read, marked(row.title))))
-            AbilityNote.ChooseAgain -> add(Line.Ours(say(R.string.makeup_choices_changed, marked(row.title), computer.inside())))
+            AbilityNote.ChooseAgain -> add(Line.Ours(say(R.string.makeup_choices_changed, marked(row.title), computer.calledComputer())))
             AbilityNote.NotKnown -> add(Line.Ours(say(R.string.makeup_not_known)))
         }
     }
 
     /** New reasons can come at any time. */
     private fun unavailable(code: String): List<Sentence> = when (code) {
-        "ability_changed" -> listOf(say(R.string.makeup_gone_changing, computer.inside()))
+        "ability_changed" -> listOf(say(R.string.makeup_gone_changing, computer.calledComputer()))
         "ability_host_unavailable" -> listOf(say(R.string.makeup_gone_host), say(R.string.makeup_gone_host_text))
         "ability_version_revoked" -> listOf(say(R.string.makeup_gone_withdrawn), say(R.string.makeup_gone_withdrawn_text))
-        "platform_unlisted" -> listOf(say(R.string.makeup_gone_platform, computer.inside()), say(R.string.makeup_gone_platform_text))
-        "reach_unenforceable" -> listOf(say(R.string.makeup_gone_limits, computer.inside()), say(R.string.makeup_gone_limits_text))
+        "platform_unlisted" -> listOf(say(R.string.makeup_gone_platform, computer.calledComputer()), say(R.string.makeup_gone_platform_text))
+        "reach_unenforceable" -> listOf(say(R.string.makeup_gone_limits, computer.calledComputer()), say(R.string.makeup_gone_limits_text))
         else -> listOf(say(R.string.makeup_gone_other))
     }
 
@@ -504,7 +504,7 @@ class MakeupWords(private val fonso: String?, private val computer: ComputerName
                 else -> R.string.settings_no
             },
         )
-        val here = computer.inside()
+        val here = computer.calledComputer()
         return when (why.code) {
             null -> say(R.string.makeup_not_reached, title, stays, partFirst(ABILITIES))
             "operator_confirmation_declined" -> say(R.string.makeup_no_check, title, stays)
@@ -554,13 +554,13 @@ class MakeupWords(private val fonso: String?, private val computer: ComputerName
     )
 
     /** What to ask before everything that isn't saved is given up. */
-    fun discard(bar: Bar): Heading = Heading(count(R.plurals.makeup_discard, bar.changes), say(R.string.makeup_discard_text, theFonso(fonso)))
+    fun discard(bar: Bar): Heading = Heading(count(R.plurals.makeup_discard, bar.changes), say(R.string.makeup_discard_text, calledFonso(fonso)))
 
     /** What holds the save back, in the place of [changes]. */
     fun hold(hold: Hold): Sentence = when (hold) {
-        Hold.Silent -> say(R.string.version_no_answer, computer.first())
+        Hold.Silent -> say(R.string.version_no_answer, computer.calledComputer())
         is Hold.Moved -> place(hold.place) ?: say(R.string.makeup_not_possible)
-        Hold.Compares -> say(R.string.makeup_compares, computer.inside())
+        Hold.Compares -> say(R.string.makeup_compares, computer.calledComputer())
         is Hold.WaitsForTools -> say(R.string.makeup_waits_for_tools, marked(hold.tool))
         is Hold.Clash -> say(R.string.makeup_uncheck_one, marked(hold.clash.name))
         is Hold.ReadsChoices -> say(R.string.makeup_reading_reach, marked(hold.ability))
@@ -571,14 +571,14 @@ class MakeupWords(private val fonso: String?, private val computer: ComputerName
             else say(R.string.makeup_choose_many, number(maxOf(1, hold.missing.least)), marked(hold.ability))
         }
         is Hold.TooManyAbilities -> count(R.plurals.makeup_at_most, hold.number)
-        Hold.NoPlugins -> say(R.string.makeup_silent_part, partFirst(PLUGINS), computer.inside())
-        Hold.NoAbilities -> say(R.string.makeup_silent_part, partFirst(ABILITIES), computer.inside())
+        Hold.NoPlugins -> say(R.string.makeup_silent_part, partFirst(PLUGINS), computer.calledComputer())
+        Hold.NoAbilities -> say(R.string.makeup_silent_part, partFirst(ABILITIES), computer.calledComputer())
         Hold.NotPossible -> say(R.string.makeup_not_possible)
     }
 
     /** Why one change can't be saved. Its row can be on another tab, so the sentence names it. */
     fun cantSave(change: CantSave): Sentence = when (val why = change.why) {
-        WhyNotSaved.NoRevision -> say(R.string.programs_too_old, computer.inside())
+        WhyNotSaved.NoRevision -> say(R.string.programs_too_old, computer.calledComputer())
         WhyNotSaved.NotOffered -> say(R.string.makeup_not_offered, plainOrMarked(change.name))
         is WhyNotSaved.ProviderDown -> say(R.string.makeup_not_running, service(why.name))
     }
@@ -596,7 +596,7 @@ class MakeupWords(private val fonso: String?, private val computer: ComputerName
             val names = said.list.map { words(R.string.quoted, marked(it)) }
             say(R.string.makeup_fell_out, names.reduceRightOrNull { one, rest -> words(R.string.list_comma, one, rest) } ?: Filling.Name("…"))
         }
-        is Said.Refused -> refused(said.code) ?: say(R.string.makeup_no_change, computer.first())
+        is Said.Refused -> refused(said.code) ?: say(R.string.makeup_no_change, computer.calledComputer())
         Said.NotSaved -> say(R.string.makeup_not_saved)
         Said.NotVerified -> say(R.string.makeup_not_verified)
         is Said.AtMost -> count(R.plurals.makeup_at_most, said.most)
@@ -609,11 +609,11 @@ class MakeupWords(private val fonso: String?, private val computer: ComputerName
         "configuration_changed" -> say(R.string.makeup_changed)
         "skill_inventory_stale" -> say(R.string.makeup_skills_changed)
         "skill_source_unavailable" -> say(R.string.makeup_no_source)
-        "agent_moving" -> say(R.string.makeup_moving, theFonsoFirst(fonso))
-        "agent_held_elsewhere" -> say(R.string.makeup_elsewhere, theFonsoFirst(fonso))
+        "agent_moving" -> say(R.string.makeup_moving, calledFonso(fonso))
+        "agent_held_elsewhere" -> say(R.string.makeup_elsewhere, calledFonso(fonso))
         "delivery_not_allowed", "invalid" -> say(R.string.makeup_no_way)
         "item_locked", "hire_in_progress" -> say(R.string.makeup_no_item)
-        "served_by_unknown" -> say(R.string.makeup_no_service, computer.inside())
+        "served_by_unknown" -> say(R.string.makeup_no_service, computer.calledComputer())
         "tool_name_clash" -> say(R.string.makeup_no_clash)
         "operator_carrier_required" -> say(R.string.makeup_no_right)
         "flow_change_pending" -> say(R.string.makeup_no_pending)
@@ -621,7 +621,7 @@ class MakeupWords(private val fonso: String?, private val computer: ComputerName
         "flow_not_installed" -> say(R.string.makeup_no_flow_there)
         "flow_unavailable" -> say(R.string.makeup_no_flow_now)
         "flow_change_refused" -> say(R.string.makeup_no_flow_refused)
-        "store_busy" -> say(R.string.makeup_busy, computer.inside())
+        "store_busy" -> say(R.string.makeup_busy, computer.calledComputer())
         else -> null
     }
 
