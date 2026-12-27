@@ -15,14 +15,14 @@ use phone_feature::{
 };
 use phone_setup::{
     ApplyButton, Known as Read, ModelList, ModelsWhy, MoveSheet, MoveState, Offered, Place,
-    PlanNews, PlanRow, PlanSheet, Quiet, QuietKind, ReportsTo, Role, SetupTab, StartState, Until,
-    Zone,
+    PlanNews, PlanRow, PlanSheet, Quiet, QuietKind, Refused, ReportsTo, Role, SetupTab, StartState,
+    Until, Zone,
 };
 use phone_wire::FleetRow;
 use serde_json::{Value, json};
 
 use crate::answers;
-use crate::by_hand::{PAGE, Phone, facts, fleet_row};
+use crate::by_hand::{PAGE, Phone, TOO_OLD, facts, fleet_row, refused_with_a_reason, words};
 
 /// The answers of the toy computers have the form of these samples.
 const DETAILS: &str =
@@ -1081,6 +1081,35 @@ fn a_refusal_inside_an_answer_is_one() {
     let row = &phone.page().its.as_ref().expect("a page").setup.quiet[0];
     let trouble = phone_setup::Trouble::Refused(phone_setup::Refusal::FonsoMoves);
     assert_eq!((row.state, &row.news), (None, &Some(trouble)));
+}
+
+/// The page has a sentence for the codes that it knows. For any other one it says only that it didn't work, and there stands why.
+#[test]
+fn a_refusal_without_a_sentence_of_its_own_says_what_the_computer_says() {
+    for (code, expected) in [
+        ("a_code_of_tomorrow", vec![(Refused::DoNotDisturb, TOO_OLD)]),
+        ("until_not_in_future", vec![]),
+    ] {
+        let (mut phone, _) = opened(Place::Setup, &[computer(1, "studio", Some(5))]);
+        let quiet = OnSetup::Quieten(QuietKind::DoNotDisturb, Until::IEndIt);
+        let orders = phone.hears(Event::Input(PAGE, quiet));
+        let [Order::Tap(tap)] = &orders[..] else {
+            panic!("{orders:?}");
+        };
+        phone.hears(Event::Tapped(tap.number, refused_with_a_reason(code)));
+        assert!(
+            phone.page().its.as_ref().expect("a page").setup.quiet[0]
+                .news
+                .is_some()
+        );
+        let said: Vec<_> = (phone.page().refused.iter())
+            .map(|its| (its.of, words(&its.trouble)))
+            .collect();
+        let expected: Vec<_> = (expected.into_iter())
+            .map(|(of, text)| (of, text.to_owned()))
+            .collect();
+        assert_eq!(said, expected, "{code}");
+    }
 }
 
 // Why no models are offered in the move sheet, and the ten-second reading while a program starts.

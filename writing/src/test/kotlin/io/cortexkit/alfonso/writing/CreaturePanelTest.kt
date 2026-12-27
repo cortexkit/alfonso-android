@@ -78,7 +78,7 @@ class CreaturePanelTest : ScreenTest() {
     private val bar = Bar(Tokens(124_000, false), 200_000, Share(0.62, false), false, now, stretches)
     private val all = CreaturePage(isOpen = true, page(its), PlanRow.Waits, PanelFills.Bar(bar))
 
-    private fun page(its: Page) = PanelPage(FonsoId("juniper"), "Juniper", Face("juniper.png", Rgb(0x6a9a5b)), home, its)
+    private fun page(its: Page) = PanelPage(FonsoId("juniper"), "Juniper", Face("juniper.png", Rgb(0x6a9a5b)), home, its, trouble = null)
     private fun with(its: Page) = all.copy(model = page(its), plan = null)
     private fun listed(what: ListIs, some: List<Row> = emptyList()) = with(its.copy(list = io.cortexkit.alfonso.bridge.panel.List(isOpen = true, what, some)))
 

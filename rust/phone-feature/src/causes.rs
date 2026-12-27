@@ -5,7 +5,44 @@ pub use phone_causes::{
     Command, Language, Leads, Names, Of, Quoted, Reasons, Trouble, View, known_name,
 };
 
+use std::sync::Arc;
+
+use phone_views::ComputerName;
+
 use crate::{ComputerKey, Facts, Offer};
+
+/// What is wrong with one of the computers of a page that shows several.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CauseOn {
+    /// The computer, by the same name and mark as in the page's own note about it.
+    pub computer: Arc<ComputerName>,
+    /// What is wrong.
+    pub trouble: Trouble,
+}
+
+/// What a page asked for when it was refused.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Wanted {
+    /// To read something.
+    Reading,
+    /// To change something.
+    Change,
+}
+
+/// Puts the reasons of a refusal into words, about the computer that was asked. For a place on a page that has only a general sentence for
+/// it.
+pub fn say(
+    facts: &Facts,
+    computer: &ComputerKey,
+    module: &str,
+    wanted: Wanted,
+    reasons: &Reasons,
+) -> Option<Trouble> {
+    let names = KnownNames::new(facts, computer);
+    let mut view = names.view(module);
+    view.changes = wanted == Wanted::Change;
+    reasons.show(&view, None)
+}
 
 /// A name is looked up in the app's existing lists, never by reading for the cause.
 pub struct KnownNames<'a> {

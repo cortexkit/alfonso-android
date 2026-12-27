@@ -35,6 +35,7 @@ import io.cortexkit.alfonso.bridge.features.LinkedServices as LinkedServicesOfFe
 import io.cortexkit.alfonso.bridge.features.MadeOn as MadeOnOfFeatures
 import io.cortexkit.alfonso.bridge.features.MakeupPage as MakeupPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.MakeupPreviewPage as MakeupPreviewPageOfFeatures
+import io.cortexkit.alfonso.bridge.features.MakeupRefused as MakeupRefusedOfFeatures
 import io.cortexkit.alfonso.bridge.features.MakingNow as MakingNowOfFeatures
 import io.cortexkit.alfonso.bridge.features.MembersComputer as MembersComputerOfFeatures
 import io.cortexkit.alfonso.bridge.features.MembersPage as MembersPageOfFeatures
@@ -92,6 +93,7 @@ import io.cortexkit.alfonso.bridge.features.RunsOn as RunsOnOfFeatures
 import io.cortexkit.alfonso.bridge.features.SecretsFonso as SecretsFonsoOfFeatures
 import io.cortexkit.alfonso.bridge.features.SecretsPage as SecretsPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.SetupPage as SetupPageOfFeatures
+import io.cortexkit.alfonso.bridge.features.SetupRefused as SetupRefusedOfFeatures
 import io.cortexkit.alfonso.bridge.features.ShellsPage as ShellsPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.SignInsAt as SignInsAtOfFeatures
 import io.cortexkit.alfonso.bridge.features.SignInsPage as SignInsPageOfFeatures
@@ -136,6 +138,7 @@ import io.cortexkit.alfonso.bridge.flat.InFeaturesLinkedServices as FlatInFeatur
 import io.cortexkit.alfonso.bridge.flat.InFeaturesMadeOn as FlatInFeaturesMadeOn
 import io.cortexkit.alfonso.bridge.flat.InFeaturesMakeupPage as FlatInFeaturesMakeupPage
 import io.cortexkit.alfonso.bridge.flat.InFeaturesMakeupPreviewPage as FlatInFeaturesMakeupPreviewPage
+import io.cortexkit.alfonso.bridge.flat.InFeaturesMakeupRefused as FlatInFeaturesMakeupRefused
 import io.cortexkit.alfonso.bridge.flat.InFeaturesMakingNow as FlatInFeaturesMakingNow
 import io.cortexkit.alfonso.bridge.flat.InFeaturesMembersComputer as FlatInFeaturesMembersComputer
 import io.cortexkit.alfonso.bridge.flat.InFeaturesMembersPage as FlatInFeaturesMembersPage
@@ -204,6 +207,7 @@ import io.cortexkit.alfonso.bridge.flat.InFeaturesRunsOn as FlatInFeaturesRunsOn
 import io.cortexkit.alfonso.bridge.flat.InFeaturesSecretsFonso as FlatInFeaturesSecretsFonso
 import io.cortexkit.alfonso.bridge.flat.InFeaturesSecretsPage as FlatInFeaturesSecretsPage
 import io.cortexkit.alfonso.bridge.flat.InFeaturesSetupPage as FlatInFeaturesSetupPage
+import io.cortexkit.alfonso.bridge.flat.InFeaturesSetupRefused as FlatInFeaturesSetupRefused
 import io.cortexkit.alfonso.bridge.flat.InFeaturesShellsPage as FlatInFeaturesShellsPage
 import io.cortexkit.alfonso.bridge.flat.InFeaturesSignInsAt as FlatInFeaturesSignInsAt
 import io.cortexkit.alfonso.bridge.flat.InFeaturesSignInsAtVariant as FlatInFeaturesSignInsAtVariant
@@ -529,6 +533,7 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
         val access = from.access?.let { all.signins.inSigninsAccessPage(it) } ?: 0
         val sheet = from.sheet?.let { all.signins.inSigninsSheet(it) } ?: 0
         val linkedServices = from.linkedServices?.let { inFeaturesLinkedServices(it) } ?: 0
+        val troubles = places(from.troubles) { all.feature.causeOn(it) }
         FlatInFeaturesSignInsPage.startInFeaturesSignInsPage(to)
         FlatInFeaturesSignInsPage.addAt(to, at)
         FlatInFeaturesSignInsPage.addSearch(to, search)
@@ -538,6 +543,7 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
         FlatInFeaturesSignInsPage.addAccess(to, access)
         FlatInFeaturesSignInsPage.addSheet(to, sheet)
         FlatInFeaturesSignInsPage.addLinkedServices(to, linkedServices)
+        FlatInFeaturesSignInsPage.addTroubles(to, troubles)
         return FlatInFeaturesSignInsPage.endInFeaturesSignInsPage(to)
     }
 
@@ -727,11 +733,13 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
         val answer = from.answer?.let { inFeaturesOpenAnswer(it) } ?: 0
         val question = from.question?.let { all.history.inHistoryQuestion(it) } ?: 0
         val faces = places(from.faces) { inFeaturesFaceOf(it) }
+        val troubles = places(from.troubles) { all.feature.causeOn(it) }
         FlatInFeaturesHistoryPage.startInFeaturesHistoryPage(to)
         FlatInFeaturesHistoryPage.addIts(to, its)
         FlatInFeaturesHistoryPage.addAnswer(to, answer)
         FlatInFeaturesHistoryPage.addQuestion(to, question)
         FlatInFeaturesHistoryPage.addFaces(to, faces)
+        FlatInFeaturesHistoryPage.addTroubles(to, troubles)
         return FlatInFeaturesHistoryPage.endInFeaturesHistoryPage(to)
     }
 
@@ -806,10 +814,12 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
         val at = inFeaturesHiringAt(from.at)
         val hires = places(from.hires) { inFeaturesHireOf(it) }
         val faces = places(from.faces) { inFeaturesFaceOf(it) }
+        val refused = from.refused?.let { all.causes.inCausesTrouble(it) } ?: 0
         FlatInFeaturesHiringPage.startInFeaturesHiringPage(to)
         FlatInFeaturesHiringPage.addAt(to, at)
         FlatInFeaturesHiringPage.addHires(to, hires)
         FlatInFeaturesHiringPage.addFaces(to, faces)
+        FlatInFeaturesHiringPage.addRefused(to, refused)
         return FlatInFeaturesHiringPage.endInFeaturesHiringPage(to)
     }
 
@@ -916,6 +926,7 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
         val its = from.its?.let { all.setup.inSetupPage(it) } ?: 0
         val faces = places(from.faces) { inFeaturesFaceOf(it) }
         val models = places(from.models) { inFeaturesNameOfModel(it) }
+        val refused = places(from.refused) { inFeaturesSetupRefused(it) }
         FlatInFeaturesSetupPage.startInFeaturesSetupPage(to)
         FlatInFeaturesSetupPage.addPlace(to, from.place.ordinal)
         FlatInFeaturesSetupPage.addName(to, name)
@@ -925,6 +936,7 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
         FlatInFeaturesSetupPage.addIts(to, its)
         FlatInFeaturesSetupPage.addFaces(to, faces)
         FlatInFeaturesSetupPage.addModels(to, models)
+        FlatInFeaturesSetupPage.addRefused(to, refused)
         return FlatInFeaturesSetupPage.endInFeaturesSetupPage(to)
     }
 
@@ -935,6 +947,14 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
         FlatInFeaturesNameOfModel.addId(to, id)
         FlatInFeaturesNameOfModel.addName(to, name)
         return FlatInFeaturesNameOfModel.endInFeaturesNameOfModel(to)
+    }
+
+    fun inFeaturesSetupRefused(from: SetupRefusedOfFeatures): Int {
+        val trouble = all.causes.inCausesTrouble(from.trouble)
+        FlatInFeaturesSetupRefused.startInFeaturesSetupRefused(to)
+        FlatInFeaturesSetupRefused.addOf(to, from.of.ordinal)
+        FlatInFeaturesSetupRefused.addTrouble(to, trouble)
+        return FlatInFeaturesSetupRefused.endInFeaturesSetupRefused(to)
     }
 
     fun inFeaturesJourneyPage(from: JourneyPageOfFeatures): Int {
@@ -987,6 +1007,7 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
         val cannotSign = from.cannotSign?.let { all.approval.inApprovalNotHere(it) } ?: 0
         val running = places(from.running) { all.automations.inAutomationsCard(it) }
         val owners = places(from.owners) { inFeaturesWhom(it) }
+        val refused = places(from.refused) { inFeaturesMakeupRefused(it) }
         val draft = from.draft?.let { bytes(it) } ?: 0
         FlatInFeaturesMakeupPage.startInFeaturesMakeupPage(to)
         FlatInFeaturesMakeupPage.addFonso(to, fonso)
@@ -1002,6 +1023,7 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
         FlatInFeaturesMakeupPage.addCannotSign(to, cannotSign)
         FlatInFeaturesMakeupPage.addRunning(to, running)
         FlatInFeaturesMakeupPage.addOwners(to, owners)
+        FlatInFeaturesMakeupPage.addRefused(to, refused)
         FlatInFeaturesMakeupPage.addDraft(to, draft)
         return FlatInFeaturesMakeupPage.endInFeaturesMakeupPage(to)
     }
@@ -1033,6 +1055,15 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
         FlatInFeaturesOpenTool.addTag(to, tag)
         FlatInFeaturesOpenTool.addPage(to, page)
         return FlatInFeaturesOpenTool.endInFeaturesOpenTool(to)
+    }
+
+    fun inFeaturesMakeupRefused(from: MakeupRefusedOfFeatures): Int {
+        val at = all.makeup.inMakeupRefusedAt(from.at)
+        val trouble = all.causes.inCausesTrouble(from.trouble)
+        FlatInFeaturesMakeupRefused.startInFeaturesMakeupRefused(to)
+        FlatInFeaturesMakeupRefused.addAt(to, at)
+        FlatInFeaturesMakeupRefused.addTrouble(to, trouble)
+        return FlatInFeaturesMakeupRefused.endInFeaturesMakeupRefused(to)
     }
 
     fun inFeaturesMakeupPreviewPage(from: MakeupPreviewPageOfFeatures): Int {
@@ -1158,12 +1189,14 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
         val face = all.views.face(from.face)
         val on = from.on?.let { all.views.computerName(it) } ?: 0
         val its = all.panel.inPanelPage(from.its)
+        val trouble = from.trouble?.let { all.causes.inCausesTrouble(it) } ?: 0
         FlatInFeaturesPanelPage.startInFeaturesPanelPage(to)
         FlatInFeaturesPanelPage.addFonso(to, fonso)
         FlatInFeaturesPanelPage.addName(to, name)
         FlatInFeaturesPanelPage.addFace(to, face)
         FlatInFeaturesPanelPage.addOn(to, on)
         FlatInFeaturesPanelPage.addIts(to, its)
+        FlatInFeaturesPanelPage.addTrouble(to, trouble)
         return FlatInFeaturesPanelPage.endInFeaturesPanelPage(to)
     }
 
@@ -1396,11 +1429,15 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
         val its = all.members.inMembersPage(from.its)
         val computers = places(from.computers) { inFeaturesMembersComputer(it) }
         val faces = places(from.faces) { inFeaturesFaceOf(it) }
+        val refused = from.refused?.let { all.causes.inCausesTrouble(it) } ?: 0
+        val repairRefused = from.repairRefused?.let { all.causes.inCausesTrouble(it) } ?: 0
         FlatInFeaturesMembersPage.startInFeaturesMembersPage(to)
         FlatInFeaturesMembersPage.addIts(to, its)
         FlatInFeaturesMembersPage.addComputers(to, computers)
         FlatInFeaturesMembersPage.addFaces(to, faces)
         from.trouble?.let { present { FlatInFeaturesMembersPage.addTrouble(to, it.ordinal) } }
+        FlatInFeaturesMembersPage.addRefused(to, refused)
+        FlatInFeaturesMembersPage.addRepairRefused(to, repairRefused)
         return FlatInFeaturesMembersPage.endInFeaturesMembersPage(to)
     }
 

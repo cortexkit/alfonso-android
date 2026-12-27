@@ -164,6 +164,18 @@ pub enum Refusal {
     },
 }
 
+impl Refusal {
+    /// Whether the screen can say only that it didn't work. A sentence about one Fonso needs its name, and without it this is the one that is
+    /// left.
+    pub(crate) fn has_no_words(self, whom: Option<&Named>) -> bool {
+        match self {
+            Self::Other => true,
+            Self::NotKnownThere | Self::NotRightNow => whom.is_none_or(|its| its.name.is_none()),
+            _ => false,
+        }
+    }
+}
+
 /// Which sheet is open over the page of a room.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum Look {

@@ -100,7 +100,7 @@ class DeskTest : ScreenTest() {
         val picks = mutableListOf<FonsoId>()
         var chosen by mutableStateOf<FonsoId?>(null)
         val choose: (FonsoId) -> Unit = { picks += it; chosen = it }
-        screen({ overview(chosen, choose) }, Display.Desk720) {
+        screen({ Overview(chosen, choose) }, Display.Desk720) {
             onNodeWithText("Harbour").performClick()
             onNodeWithContentDescription("Harbour").assertIsSelected()
             onNodeWithContentDescription("Tally").performClick()
@@ -110,7 +110,7 @@ class DeskTest : ScreenTest() {
 
     @Test fun `the ring of the chosen Fonso leaves its number free`() {
         var ink = 0
-        screen({ ink = colors.ink.toArgb(); overview(harbour.fonso) }, Display.Desk720) {
+        screen({ ink = colors.ink.toArgb(); Overview(harbour.fonso) }, Display.Desk720) {
             val place = onNodeWithContentDescription("Harbour").fetchSemanticsNode().boundsInRoot
             val drawn = runOnUiThread {
                 val view = checkNotNull(activity).window.decorView
@@ -124,7 +124,7 @@ class DeskTest : ScreenTest() {
         }
     }
 
-    @Test fun `wide overview`() = looks("desk-overview", Display.desks) { overview() }
+    @Test fun `wide overview`() = looks("desk-overview", Display.desks) { Overview() }
 
     @Test fun `board beside the chat`() = looks("desk-board-and-chat", Display.desks) { besideChat() }
 
@@ -140,7 +140,7 @@ class DeskTest : ScreenTest() {
     }
 
     @Test fun `the same filter in the middle of a desk`() = looks("desk-filter", listOf(Display.Desk840, Display.Desk840Dark)) {
-        overview()
+        Overview()
         val size = LocalConfiguration.current
         CompositionLocalProvider(LocalWindowLayout provides windowLayout(size.screenWidthDp.dp, size.screenHeightDp.dp)) {
             FilterSheet(choices(4, "k"), rows, {}, {})
@@ -150,10 +150,10 @@ class DeskTest : ScreenTest() {
     @Test fun `opening needs on a narrow desk puts the matching rows above the cards`() = looks(
         "desk-needs", listOf(Display.Desk720, Display.Desk720Dark),
         before = { onNodeWithText("Needs you", substring = true).performClick() },
-    ) { overview() }
+    ) { Overview() }
 
     @Test fun `the narrow waiting cards use the grid's edges and spacing`() {
-        screen({ overview() }, Display.Desk720) {
+        screen({ Overview() }, Display.Desk720) {
             onNodeWithText("Needs you", substring = true).performClick()
             onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading) and hasText("Harbour") and hasText("2")).assertExists()
             val first = onNodeWithText("Allow using the key for the printer’s website?").fetchSemanticsNode().boundsInRoot
@@ -168,7 +168,7 @@ class DeskTest : ScreenTest() {
     }
 
     @Composable
-    private fun overview(chosen: FonsoId? = null, choose: (FonsoId) -> Unit = {}) {
+    private fun Overview(chosen: FonsoId? = null, choose: (FonsoId) -> Unit = {}) {
         val size = LocalConfiguration.current
         val desk = windowLayout(size.screenWidthDp.dp, size.screenHeightDp.dp) as WindowLayout.Desk
         val home = homeOf(rows, rows.firstOrNull { it.fonso == chosen })

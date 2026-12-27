@@ -3,6 +3,7 @@ package io.cortexkit.alfonso.approvals
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import io.cortexkit.alfonso.bridge.approval.*
 import io.cortexkit.alfonso.bridge.approvalwords.*
 import io.cortexkit.alfonso.bridge.approvalwords.ChangeWords
@@ -36,7 +37,8 @@ import io.cortexkit.alfonso.bridge.approvalwords.Part as SharedPart
 @Composable
 internal fun fixtureWords(page: Page): Shown {
     val context = LocalContext.current
-    return remember(context, page) { FixtureWords(textsOf(context.resources), clockOf(context)).of(page) }
+    val resources = LocalResources.current
+    return remember(context, resources, page) { FixtureWords(textsOf(resources), clockOf(context)).of(page) }
 }
 
 private class FixtureWords(private val texts: Texts, private val clock: Clock) {

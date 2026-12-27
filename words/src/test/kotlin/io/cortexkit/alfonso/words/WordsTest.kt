@@ -305,9 +305,11 @@ class WordsTest {
         val limit = WaitsFor.Refusal(ForNow.AccountLimit, now + HOUR, now + 2 * HOUR)
         val fonso = To.Fonso(FonsoId("f"), null)
         val restore = waiting(WaitsFor.Restore(ComputerKey("k")))
-        assertEquals("studio isn’t ready | A service on studio is starting or busy. The message sends when it’s ready.", post(restore, fonso))
+        assertEquals("studio is being brought back from a backup | Your message goes out when that’s done.", post(restore, fonso))
+        val service = waiting(WaitsFor.Service(ComputerKey("k")))
+        assertEquals("studio isn’t ready | A service on studio is starting or busy. The message sends when it’s ready.", post(service, fonso))
         val missing = PostWords({ null }, { "Juniper" }, false, utc).state(restore, fonso, now)
-        assertEquals("Unnamed computer isn’t ready | A service on Unnamed computer is starting or busy. The message sends when it’s ready.", Finished.text(missing))
+        assertEquals("Unnamed computer is being brought back from a backup | Your message goes out when that’s done.", Finished.text(missing))
         assertEquals("Waiting for an account | The Fonso’s account is at its usage limit. This message sends by itself at 15:06.", post(waiting(limit), fonso))
         assertEquals(
             "Waiting for an account | The Fonso’s account is at its usage limit. The app keeps trying to send this message until 25 Dec 2026 at 14:06.",
@@ -348,6 +350,16 @@ class WordsTest {
         assertEquals("The computer couldn’t use this choice.", code("invalid_request"))
         assertEquals("This phone doesn’t have permission to change this.", code("operator_required"))
         assertNull(TapWords.end(End.Done, studio, null))
+    }
+
+    @Test
+    fun `a tap and an answer while the computer is being brought back`() {
+        val sentence = "Not sent: studio is being brought back from a backup. Try again when that’s done."
+        assertEquals(sentence, Finished.text(TapWords.end(End.Restoring, studio, null)!!))
+        for (what in io.cortexkit.alfonso.bridge.question.What.entries) {
+            val notice = io.cortexkit.alfonso.bridge.question.Notice.NotDone(what, io.cortexkit.alfonso.bridge.question.Why.Restoring)
+            assertEquals(sentence, Finished.text(QuestionWords.notice(notice, isForm = false, studio, "Juniper")))
+        }
     }
 
     /** Each is a word that a computer may send tomorrow. */

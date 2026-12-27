@@ -1,6 +1,7 @@
 // Made by rust/phone-mirror from rust/phone-all/src/signins.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.features
 
+import io.cortexkit.alfonso.bridge.CauseOn
 import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.connections.ConnectionKey
 import io.cortexkit.alfonso.bridge.signins.AccessPage
@@ -100,4 +101,9 @@ data class SignInsPage(
     val sheet: Sheet?,
     /** The services that use this sign-in, across its copies. Only on the sign-in detail. */
     val linkedServices: LinkedServices?,
+    /**
+     * More about the notes of the list that a computer is silent or that its vault couldn't be read, where the computer
+     * has said why. By the same names.
+     */
+    val troubles: List<CauseOn>,
 )

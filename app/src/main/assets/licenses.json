@@ -2080,7 +2080,7 @@
   },
   {
    "name": "cortexkit-fed-client",
-   "version": "0.23.0",
+   "version": "0.24.1",
    "license": "MIT",
    "texts": [
     286
@@ -2088,7 +2088,7 @@
   },
   {
    "name": "cortexkit-fed-core",
-   "version": "0.18.0",
+   "version": "0.18.1",
    "license": "MIT",
    "texts": [
     286

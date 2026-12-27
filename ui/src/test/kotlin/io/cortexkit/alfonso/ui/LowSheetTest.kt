@@ -84,7 +84,7 @@ class LowSheetTest : ScreenTest() {
     /** One picture is drawn after the other, and each begins without the text of the one before. */
     @Composable
     private fun Empty(content: @Composable () -> Unit) {
-        remember { text = "" }
+        remember { "".also { text = it } }
         content()
     }
 

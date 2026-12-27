@@ -357,6 +357,7 @@ object QuestionWords {
             What.AskBack, What.Keep, What.TakeBack -> notDone(what, computer?.let { say(R.string.why_unreachable, it.calledComputer()) } ?: say(R.string.why_unreachable_unknown))
         }
         Why.Updating -> notDone(what, computer?.let { say(R.string.why_updating, it.calledComputer()) } ?: say(R.string.why_updating_unknown))
+        Why.Restoring -> say(R.string.end_restoring, computer.calledComputer())
         Why.NotStored -> notDone(what, say(R.string.why_not_stored))
         // It may arrive after all, so this one must not say that it wasn't done.
         Why.Unknown -> when (what) {

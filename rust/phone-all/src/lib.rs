@@ -31,6 +31,7 @@ mod programs;
 mod project;
 mod quotas;
 mod reach;
+mod reasoned;
 mod recovery;
 mod restore;
 mod run;
@@ -100,7 +101,7 @@ pub use hiring::{
 };
 pub use history::{History, HistoryPage, OnHistory, OpenAnswer, OpenHistory};
 pub use journey::{Journey, JourneyPage, OnJourney, OpenJourney};
-pub use makeup::{MadeOn, Makeup, MakeupPage, OnMakeup, OpenMakeup, OpenTool, Whom};
+pub use makeup::{MadeOn, Makeup, MakeupPage, MakeupRefused, OnMakeup, OpenMakeup, OpenTool, Whom};
 pub use makeup_preview::{
     MakeupPreview, MakeupPreviewPage, OnMakeupPreview, OpenMakeupPreview, PreviewState,
 };
@@ -128,7 +129,7 @@ pub use recovery::{
 pub use restore::{OnRestore, OpenRestore, Restore, RestorePage};
 pub use run::{OnRun, OpenRun, Run, RunPage, RunsOn, StartedBy};
 pub use secrets::{OnSecrets, OpenSecrets, Secrets, SecretsFonso, SecretsPage};
-pub use setup::{OnSetup, OpenSetup, Setup, SetupPage};
+pub use setup::{OnSetup, OpenSetup, Setup, SetupPage, SetupRefused};
 pub use signins::{LinkedServices, OnSignIns, SignIns, SignInsAt, SignInsPage};
 pub use threads::{OnThread, OpenThread, Threads, ThreadsPage};
 

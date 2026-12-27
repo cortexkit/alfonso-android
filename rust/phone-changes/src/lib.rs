@@ -155,7 +155,7 @@ pub use dnd::{ClearDnd, SetDnd, Whom};
 pub use ends::{Done, End, Problem, QuestionNow, QuestionState, Refused, Reply, RunState, Why};
 pub use events::{
     Action, Answer, Call, ChangeId, Command, CommandId, ComputerId, Event, Given, LookId, Millis,
-    NotBrought, Now, Outcome, Progress, Runs, StorageTrouble, Ticket, Untold,
+    NotBrought, Now, Outcome, Progress, Runs, StorageTrouble, Ticket, Untold, WhyNot,
 };
 pub use feature::OfAFeature;
 pub use harness::{EarlierMove, Model, StartMove, StopMove};

@@ -296,6 +296,23 @@ mod tests {
             assert_eq!(read_choices(answer.as_bytes()), Some(Vec::new()));
             assert_eq!(read_empty(answer.as_bytes()), why, "{name}");
         }
+        // The same answers from a computer that also says its causes.
+        for (name, why) in [
+            ("05-picker-withheld", WhyEmpty::KeysWithheld),
+            ("06-picker-pending", WhyEmpty::Pending),
+            ("07-picker-login", WhyEmpty::NoLoginFits),
+            ("08-picker-settings", WhyEmpty::SwitchedOff),
+        ] {
+            for age in ["old", "new"] {
+                let folder = concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../phone-panel/fixtures/route-open-causes-v1-preview"
+                );
+                let answer = std::fs::read(format!("{folder}/{name}.{age}.json")).expect(name);
+                assert_eq!(read_choices(&answer), Some(Vec::new()), "{name} {age}");
+                assert_eq!(read_empty(&answer), Some(why), "{name} {age}");
+            }
+        }
         let pending = json!({"reason": "list_pending"});
         let model = json!({"provider": "openai", "model": "sol"});
         for other in [

@@ -701,6 +701,7 @@ class EveryFeatureRowTest {
             for (why in busy.map(Refusal::Busy) + Refusal.StillArrives("wernicke")) {
                 ours(words.start(Start(from, ComputerName("home-pc", null), StartState.Refused(why))))
             }
+            ours(words.start(Start(from, null, StartState.Refused(Refusal.NoWorkspaceFolder("Home")))))
             val target = Target("m", null, Says.CannotTakeIt, Costs(false, null, listOf("wernicke", "magic-context")))
             words.costs(target).forEach(::ours)
             words.costs(target.copy(name = ComputerName("home-pc", null))).forEach(::ours)

@@ -101,6 +101,7 @@ import io.cortexkit.alfonso.bridge.flat.PairOfInApprovalwordsSentenceAndInApprov
 import io.cortexkit.alfonso.bridge.flat.PairOfInApprovalwordsSentenceAndListNamed13InOrder as FlatPairOfInApprovalwordsSentenceAndListNamed13InOrder
 import io.cortexkit.alfonso.bridge.flat.PairOfInApprovalwordsSettingValueAndInApprovalwordsSettingValue as FlatPairOfInApprovalwordsSettingValueAndInApprovalwordsSettingValue
 import io.cortexkit.alfonso.bridge.flat.PairOfListNamed518InOrderAndListNamed518InOrder as FlatPairOfListNamed518InOrderAndListNamed518InOrder
+import io.cortexkit.alfonso.bridge.flat.PairOfListNamed519InOrderAndListNamed519InOrder as FlatPairOfListNamed519InOrderAndListNamed519InOrder
 
 /** Each function puts one value into the buffer and returns its place there. */
 internal class ApprovalwordsDownWriter(private val all: DownWriter, to: FlatBufferBuilder) : Writing(to) {
@@ -812,6 +813,7 @@ internal class ApprovalwordsDownWriter(private val all: DownWriter, to: FlatBuff
         val title = inApprovalwordsSentence(from.title)
         val note = from.note?.let { inApprovalwordsSentence(it) } ?: 0
         val programs = places(from.programs) { pairOfListNamed518InOrderAndListNamed518InOrder(it) }
+        val programs = places(from.programs) { pairOfListNamed519InOrderAndListNamed519InOrder(it) }
         FlatInApprovalwordsStartWords.startInApprovalwordsStartWords(to)
         FlatInApprovalwordsStartWords.addTitle(to, title)
         FlatInApprovalwordsStartWords.addNote(to, note)
@@ -911,5 +913,12 @@ internal class ApprovalwordsDownWriter(private val all: DownWriter, to: FlatBuff
         FlatPairOfListNamed518InOrderAndListNamed518InOrder.addFirst(to, first)
         FlatPairOfListNamed518InOrderAndListNamed518InOrder.addSecond(to, second)
         return FlatPairOfListNamed518InOrderAndListNamed518InOrder.endPairOfListNamed518InOrderAndListNamed518InOrder(to)
+    private fun pairOfListNamed519InOrderAndListNamed519InOrder(from: Pair<List<SettingValueOfApprovalwords>, List<SettingValueOfApprovalwords>>): Int {
+        val first = places(from.first) { inApprovalwordsSettingValue(it) }
+        val second = places(from.second) { inApprovalwordsSettingValue(it) }
+        FlatPairOfListNamed519InOrderAndListNamed519InOrder.startPairOfListNamed519InOrderAndListNamed519InOrder(to)
+        FlatPairOfListNamed519InOrderAndListNamed519InOrder.addFirst(to, first)
+        FlatPairOfListNamed519InOrderAndListNamed519InOrder.addSecond(to, second)
+        return FlatPairOfListNamed519InOrderAndListNamed519InOrder.endPairOfListNamed519InOrderAndListNamed519InOrder(to)
     }
 }

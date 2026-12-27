@@ -137,8 +137,8 @@ publish = false
 
 [workspace.dependencies]
 cortexkit-agent-identity = "0.2.0"
-cortexkit-fed-client = "0.23.0"
-cortexkit-fed-core = "0.18.0"
+cortexkit-fed-client = "0.24.1"
+cortexkit-fed-core = "0.18.1"
 # Lays Markdown out for all three apps.
 cortexkit-occipital-blocks = "0.1.0"
 # Checks the tags of a reply, and the cards of the tools. The shared chat rules pin the same versions: all of the app draws one

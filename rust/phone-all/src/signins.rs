@@ -3,19 +3,23 @@
 use std::sync::Arc;
 
 use phone_connections::{ConnectionKey, Seen as ConnectionSeen};
+use phone_feature::causes::CauseOn;
 use phone_feature::{
-    Call, Change, ComputerKey, Event, Facts, Failure, Feature, GoTo, Lane, Millis, Now, Number,
-    Numbers, Offer, Order, PageNumber, Random, Session, Tap, TapEnd,
+    Call, Change, ComputerKey, ComputerName, Event, Facts, Failure, Feature, GoTo, Lane, Millis,
+    Now, Number, Numbers, Offer, Order, PageNumber, Random, Session, Tap, TapEnd,
 };
 use phone_signins::{
     AccessPage, Action, Ask, AskId, Asked, CallId, Came, ChangeKind, Computer, Cost, End, Heard,
-    Offers, Orders as Wanted, Page, Place, Row, Seen, Sheet, SheetId, SignInPage, SignIns as Rules,
+    Note, Offers, Orders as Wanted, Page, Place, Row, Seen, Sheet, SheetId, SignInPage,
+    SignIns as Rules,
 };
 use phone_wire::services::CLAUSTRUM;
 use serde_json::{Value, json};
 
 mod links;
 use links::LinkReader;
+
+use crate::reasoned::Reasoned;
 pub use links::LinkedServices;
 
 /// So long a computer may take for a list or for its plans, and so long one without a session is waited for.
@@ -122,6 +126,9 @@ pub struct SignInsPage {
     pub sheet: Option<Arc<Sheet>>,
     /// The services that use this sign-in, across its copies. Only on the sign-in detail.
     pub linked_services: Option<LinkedServices>,
+    /// More about the notes of the list that a computer is silent or that its vault couldn't be read, where the computer has said why. By
+    /// the same names.
+    pub troubles: Arc<[CauseOn]>,
 }
 
 /// What a number of ours stands for. The ids are the crate's own.
@@ -157,6 +164,8 @@ pub struct SignIns {
     /// The computers as the rules know them.
     computers: Vec<Computer>,
     readings: Vec<Reading>,
+    /// For the lists only.
+    reasoned: Reasoned,
     /// Plans were lost, and are asked for again at this moment.
     again_at: Option<Millis>,
     /// On the steady clock: the list is another one then, although nothing has happened.
@@ -483,10 +492,15 @@ impl SignIns {
                 its.ask.what == Asked::List && its.ask.computer == ask.computer && its.ask.id < id
             }));
         }
+        if let Some(ask) = ask.as_ref().filter(|ask| ask.what == Asked::List) {
+            self.reasoned.heard(&ask.computer, &result);
+        }
         let came = match &result {
             Ok(body) => Came::Answer(body),
             Err(Failure::Refused { code, .. }) => Came::Refused(code),
-            Err(Failure::TooSlow | Failure::Lost | Failure::NotSent) => Came::NoAnswer,
+            Err(Failure::TooSlow | Failure::Lost | Failure::NotThere(_) | Failure::NotSent) => {
+                Came::NoAnswer
+            }
         };
         let is_prices = ask.is_some_and(|ask| ask.what == Asked::Prices);
         if came == Came::NoAnswer && is_prices && self.rules.forgets(id) {
@@ -547,7 +561,16 @@ impl SignIns {
             .as_ref()
             .and(self.at.services_at())
             .map(|place| self.links.shown(self.rules.service_copies(place), facts));
+        let is_missing = |name: &ComputerName| {
+            (list.notes.iter()).any(|note| match note {
+                Note::Silent { computer, .. } | Note::CantRead { computer, .. } => {
+                    (&computer.name, &computer.mark) == (&name.name, &name.mark)
+                }
+                _ => false,
+            })
+        };
         let shown = SignInsPage {
+            troubles: self.reasoned.show(facts, CLAUSTRUM, is_missing),
             search: self.search.clone(),
             list: Arc::new(list),
             row: row.map(Arc::new),
@@ -587,6 +610,7 @@ impl Feature for SignIns {
     // It needs no chance: a change that may have run isn't sent again, and the next list says what became of it.
     fn new(_: Random) -> Self {
         Self {
+            reasoned: Reasoned::default(),
             rules: Rules::new(),
             numbers: Numbers::default(),
             page: None,

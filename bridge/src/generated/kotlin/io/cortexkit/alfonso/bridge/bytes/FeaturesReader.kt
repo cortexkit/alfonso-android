@@ -35,6 +35,7 @@ import io.cortexkit.alfonso.bridge.features.LinkedServices as LinkedServicesOfFe
 import io.cortexkit.alfonso.bridge.features.MadeOn as MadeOnOfFeatures
 import io.cortexkit.alfonso.bridge.features.MakeupPage as MakeupPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.MakeupPreviewPage as MakeupPreviewPageOfFeatures
+import io.cortexkit.alfonso.bridge.features.MakeupRefused as MakeupRefusedOfFeatures
 import io.cortexkit.alfonso.bridge.features.MakingNow as MakingNowOfFeatures
 import io.cortexkit.alfonso.bridge.features.MembersComputer as MembersComputerOfFeatures
 import io.cortexkit.alfonso.bridge.features.MembersPage as MembersPageOfFeatures
@@ -94,6 +95,7 @@ import io.cortexkit.alfonso.bridge.features.RunsOn as RunsOnOfFeatures
 import io.cortexkit.alfonso.bridge.features.SecretsFonso as SecretsFonsoOfFeatures
 import io.cortexkit.alfonso.bridge.features.SecretsPage as SecretsPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.SetupPage as SetupPageOfFeatures
+import io.cortexkit.alfonso.bridge.features.SetupRefused as SetupRefusedOfFeatures
 import io.cortexkit.alfonso.bridge.features.ShellsPage as ShellsPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.SignInsAt as SignInsAtOfFeatures
 import io.cortexkit.alfonso.bridge.features.SignInsPage as SignInsPageOfFeatures
@@ -106,6 +108,7 @@ import io.cortexkit.alfonso.bridge.features.VerifyPage as VerifyPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.Whole as WholeOfFeatures
 import io.cortexkit.alfonso.bridge.features.Whom as WhomOfFeatures
 import io.cortexkit.alfonso.bridge.features.WorkerPage as WorkerPageOfFeatures
+import io.cortexkit.alfonso.bridge.flat.CauseOn as FlatCauseOn
 import io.cortexkit.alfonso.bridge.flat.ComputerName as FlatComputerName
 import io.cortexkit.alfonso.bridge.flat.Face as FlatFace
 import io.cortexkit.alfonso.bridge.flat.Fonso as FlatFonso
@@ -167,6 +170,7 @@ import io.cortexkit.alfonso.bridge.flat.InFeaturesLinkedServices as FlatInFeatur
 import io.cortexkit.alfonso.bridge.flat.InFeaturesMadeOn as FlatInFeaturesMadeOn
 import io.cortexkit.alfonso.bridge.flat.InFeaturesMakeupPage as FlatInFeaturesMakeupPage
 import io.cortexkit.alfonso.bridge.flat.InFeaturesMakeupPreviewPage as FlatInFeaturesMakeupPreviewPage
+import io.cortexkit.alfonso.bridge.flat.InFeaturesMakeupRefused as FlatInFeaturesMakeupRefused
 import io.cortexkit.alfonso.bridge.flat.InFeaturesMakingNow as FlatInFeaturesMakingNow
 import io.cortexkit.alfonso.bridge.flat.InFeaturesMembersComputer as FlatInFeaturesMembersComputer
 import io.cortexkit.alfonso.bridge.flat.InFeaturesMembersPage as FlatInFeaturesMembersPage
@@ -235,6 +239,7 @@ import io.cortexkit.alfonso.bridge.flat.InFeaturesRunsOn as FlatInFeaturesRunsOn
 import io.cortexkit.alfonso.bridge.flat.InFeaturesSecretsFonso as FlatInFeaturesSecretsFonso
 import io.cortexkit.alfonso.bridge.flat.InFeaturesSecretsPage as FlatInFeaturesSecretsPage
 import io.cortexkit.alfonso.bridge.flat.InFeaturesSetupPage as FlatInFeaturesSetupPage
+import io.cortexkit.alfonso.bridge.flat.InFeaturesSetupRefused as FlatInFeaturesSetupRefused
 import io.cortexkit.alfonso.bridge.flat.InFeaturesShellsPage as FlatInFeaturesShellsPage
 import io.cortexkit.alfonso.bridge.flat.InFeaturesSignInsAt as FlatInFeaturesSignInsAt
 import io.cortexkit.alfonso.bridge.flat.InFeaturesSignInsAtVariant as FlatInFeaturesSignInsAtVariant
@@ -267,6 +272,7 @@ import io.cortexkit.alfonso.bridge.flat.InMakeupBar as FlatInMakeupBar
 import io.cortexkit.alfonso.bridge.flat.InMakeupFrame as FlatInMakeupFrame
 import io.cortexkit.alfonso.bridge.flat.InMakeupPage as FlatInMakeupPage
 import io.cortexkit.alfonso.bridge.flat.InMakeupPersonaChange as FlatInMakeupPersonaChange
+import io.cortexkit.alfonso.bridge.flat.InMakeupRefusedAt as FlatInMakeupRefusedAt
 import io.cortexkit.alfonso.bridge.flat.InMakeupSignSheet as FlatInMakeupSignSheet
 import io.cortexkit.alfonso.bridge.flat.InMakeupSummary as FlatInMakeupSummary
 import io.cortexkit.alfonso.bridge.flat.InMakeupToolPage as FlatInMakeupToolPage
@@ -383,10 +389,12 @@ internal class FeaturesReader(private val all: DownReader) {
     private val inFeaturesHiringPageAt = FlatInFeaturesHiringAt()
     private val inFeaturesHiringPageFaces = FlatInFeaturesFaceOf()
     private val inFeaturesHiringPageHires = FlatInFeaturesHireOf()
+    private val inFeaturesHiringPageRefused = FlatInCausesTrouble()
     private val inFeaturesHistoryPageAnswer = FlatInFeaturesOpenAnswer()
     private val inFeaturesHistoryPageFaces = FlatInFeaturesFaceOf()
     private val inFeaturesHistoryPageIts = FlatInHistoryPage()
     private val inFeaturesHistoryPageQuestion = FlatInHistoryQuestion()
+    private val inFeaturesHistoryPageTroubles = FlatCauseOn()
     private val inFeaturesJourneyPageIts = FlatInJourneyPage()
     private val inFeaturesLastWordComputer = FlatComputerName()
     private val inFeaturesLinesLines = FlatInShellsStepLines()
@@ -402,6 +410,7 @@ internal class FeaturesReader(private val all: DownReader) {
     private val inFeaturesMakeupPageOwners = FlatInFeaturesWhom()
     private val inFeaturesMakeupPagePersona = FlatPersonaInfo()
     private val inFeaturesMakeupPagePersonaChange = FlatInMakeupPersonaChange()
+    private val inFeaturesMakeupPageRefused = FlatInFeaturesMakeupRefused()
     private val inFeaturesMakeupPageRows = FlatInMakeupPage()
     private val inFeaturesMakeupPageRunning = FlatInAutomationsCard()
     private val inFeaturesMakeupPageSheet = FlatInMakeupSignSheet()
@@ -410,6 +419,8 @@ internal class FeaturesReader(private val all: DownReader) {
     private val inFeaturesMakeupPreviewPageComputer = FlatComputerName()
     private val inFeaturesMakeupPreviewPagePersona = FlatPersonaInfo()
     private val inFeaturesMakeupPreviewPageRows = FlatInMakeupPage()
+    private val inFeaturesMakeupRefusedAt = FlatInMakeupRefusedAt()
+    private val inFeaturesMakeupRefusedTrouble = FlatInCausesTrouble()
     private val inFeaturesMakingNowPage = FlatInRecoveryPage()
     private val inFeaturesMakingNowRemedy = FlatComputerName()
     private val inFeaturesMembersComputerName = FlatComputerName()
@@ -417,6 +428,8 @@ internal class FeaturesReader(private val all: DownReader) {
     private val inFeaturesMembersPageComputers = FlatInFeaturesMembersComputer()
     private val inFeaturesMembersPageFaces = FlatInFeaturesFaceOf()
     private val inFeaturesMembersPageIts = FlatInMembersPage()
+    private val inFeaturesMembersPageRefused = FlatInCausesTrouble()
+    private val inFeaturesMembersPageRepairRefused = FlatInCausesTrouble()
     private val inFeaturesNeedsOfSignInNeeds = FlatInProgramsNeeds()
     private val inFeaturesNoticesPageFaces = FlatInFeaturesFaceOf()
     private val inFeaturesNoticesPageIts = FlatInNoticesPage()
@@ -504,6 +517,7 @@ internal class FeaturesReader(private val all: DownReader) {
     private val inFeaturesPanelPageFace = FlatFace()
     private val inFeaturesPanelPageIts = FlatInPanelPage()
     private val inFeaturesPanelPageOn = FlatComputerName()
+    private val inFeaturesPanelPageTrouble = FlatInCausesTrouble()
     private val inFeaturesPlacesPageComputers = FlatInFeaturesComputerOfPlaces()
     private val inFeaturesPlacesPageRows = FlatInHiringPlaceRow()
     private val inFeaturesProfilePageIts = FlatInProfilePage()
@@ -548,6 +562,8 @@ internal class FeaturesReader(private val all: DownReader) {
     private val inFeaturesSetupPageIts = FlatInSetupPage()
     private val inFeaturesSetupPageModels = FlatInFeaturesNameOfModel()
     private val inFeaturesSetupPageOn = FlatComputerName()
+    private val inFeaturesSetupPageRefused = FlatInFeaturesSetupRefused()
+    private val inFeaturesSetupRefusedTrouble = FlatInCausesTrouble()
     private val inFeaturesShellsPageComputer = FlatComputerName()
     private val inFeaturesShellsPageLines = FlatInFeaturesLines()
     private val inFeaturesShellsPageList = FlatInShellsCommands()
@@ -563,6 +579,7 @@ internal class FeaturesReader(private val all: DownReader) {
     private val inFeaturesSignInsPageOne = FlatInSigninsSignInPage()
     private val inFeaturesSignInsPageRow = FlatInSigninsRow()
     private val inFeaturesSignInsPageSheet = FlatInSigninsSheet()
+    private val inFeaturesSignInsPageTroubles = FlatCauseOn()
     private val inFeaturesStartedByFace = FlatFace()
     private val inFeaturesStepsPieceSteps = FlatInContextStepRow()
     private val inFeaturesTakenWhat = FlatInFeaturesWhole()
@@ -730,6 +747,7 @@ internal class FeaturesReader(private val all: DownReader) {
         access = from.access(inFeaturesSignInsPageAccess)?.let { all.signins.inSigninsAccessPage(it) },
         sheet = if (from.sheetSame()) before(last).sheet else from.sheet(inFeaturesSignInsPageSheet)?.let { all.signins.inSigninsSheet(it) },
         linkedServices = from.linkedServices(inFeaturesSignInsPageLinkedServices)?.let { inFeaturesLinkedServices(it) },
+        troubles = if (from.troublesSame()) before(last).troubles else list(from.troublesLength()) { all.feature.causeOn(from.troubles(inFeaturesSignInsPageTroubles, it)) },
     )
 
     fun inFeaturesSignInsAt(from: FlatInFeaturesSignInsAt): SignInsAtOfFeatures = when (val variant = from.variant()) {
@@ -827,6 +845,7 @@ internal class FeaturesReader(private val all: DownReader) {
         answer = if (from.answerSame()) before(last).answer else from.answer(inFeaturesHistoryPageAnswer)?.let { inFeaturesOpenAnswer(it) },
         question = from.question(inFeaturesHistoryPageQuestion)?.let { all.history.inHistoryQuestion(it) },
         faces = if (from.facesSame()) before(last).faces else list(from.facesLength()) { inFeaturesFaceOf(from.faces(inFeaturesHistoryPageFaces, it)) },
+        troubles = if (from.troublesSame()) before(last).troubles else list(from.troublesLength()) { all.feature.causeOn(from.troubles(inFeaturesHistoryPageTroubles, it)) },
     )
 
     fun inFeaturesOpenAnswer(from: FlatInFeaturesOpenAnswer): OpenAnswerOfFeatures = OpenAnswerOfFeatures(
@@ -864,6 +883,7 @@ internal class FeaturesReader(private val all: DownReader) {
         at = inFeaturesHiringAt(from.at(inFeaturesHiringPageAt), last?.at),
         hires = if (from.hiresSame()) before(last).hires else list(from.hiresLength()) { inFeaturesHireOf(from.hires(inFeaturesHiringPageHires, it)) },
         faces = if (from.facesSame()) before(last).faces else list(from.facesLength()) { inFeaturesFaceOf(from.faces(inFeaturesHiringPageFaces, it)) },
+        refused = from.refused(inFeaturesHiringPageRefused)?.let { all.causes.inCausesTrouble(it) },
     )
 
     fun inFeaturesHiringAt(from: FlatInFeaturesHiringAt, last: HiringAtOfFeatures? = null): HiringAtOfFeatures = when (val variant = from.variant()) {
@@ -925,11 +945,17 @@ internal class FeaturesReader(private val all: DownReader) {
         its = if (from.itsSame()) before(last).its else from.its(inFeaturesSetupPageIts)?.let { all.setup.inSetupPage(it, last?.its) },
         faces = if (from.facesSame()) before(last).faces else list(from.facesLength()) { inFeaturesFaceOf(from.faces(inFeaturesSetupPageFaces, it)) },
         models = if (from.modelsSame()) before(last).models else list(from.modelsLength()) { inFeaturesNameOfModel(from.models(inFeaturesSetupPageModels, it)) },
+        refused = if (from.refusedSame()) before(last).refused else list(from.refusedLength()) { inFeaturesSetupRefused(from.refused(inFeaturesSetupPageRefused, it)) },
     )
 
     fun inFeaturesNameOfModel(from: FlatInFeaturesNameOfModel): NameOfModelOfFeatures = NameOfModelOfFeatures(
         id = from.id(),
         name = from.name(),
+    )
+
+    fun inFeaturesSetupRefused(from: FlatInFeaturesSetupRefused): SetupRefusedOfFeatures = SetupRefusedOfFeatures(
+        of = all.setup.inSetupRefused(from.of()),
+        trouble = all.causes.inCausesTrouble(from.trouble(inFeaturesSetupRefusedTrouble)),
     )
 
     fun inFeaturesJourneyPage(from: FlatInFeaturesJourneyPage, last: JourneyPageOfFeatures? = null): JourneyPageOfFeatures = JourneyPageOfFeatures(
@@ -966,6 +992,7 @@ internal class FeaturesReader(private val all: DownReader) {
         cannotSign = from.cannotSign(inFeaturesMakeupPageCannotSign)?.let { all.approval.inApprovalNotHere(it) },
         running = if (from.runningSame()) before(last).running else list(from.runningLength()) { all.automations.inAutomationsCard(from.running(inFeaturesMakeupPageRunning, it)) },
         owners = if (from.ownersSame()) before(last).owners else list(from.ownersLength()) { inFeaturesWhom(from.owners(inFeaturesMakeupPageOwners, it)) },
+        refused = if (from.refusedSame()) before(last).refused else list(from.refusedLength()) { inFeaturesMakeupRefused(from.refused(inFeaturesMakeupPageRefused, it)) },
         draft = from.draftAsByteBuffer()?.let { bytes(it) },
     )
 
@@ -983,6 +1010,11 @@ internal class FeaturesReader(private val all: DownReader) {
     fun inFeaturesOpenTool(from: FlatInFeaturesOpenTool, last: OpenToolOfFeatures? = null): OpenToolOfFeatures = OpenToolOfFeatures(
         tag = from.tag(),
         page = if (from.pageSame()) before(last).page else from.page(inFeaturesOpenToolPage)?.let { all.makeup.inMakeupToolPage(it) },
+    )
+
+    fun inFeaturesMakeupRefused(from: FlatInFeaturesMakeupRefused): MakeupRefusedOfFeatures = MakeupRefusedOfFeatures(
+        at = all.makeup.inMakeupRefusedAt(from.at(inFeaturesMakeupRefusedAt)),
+        trouble = all.causes.inCausesTrouble(from.trouble(inFeaturesMakeupRefusedTrouble)),
     )
 
     fun inFeaturesMakeupPreviewPage(from: FlatInFeaturesMakeupPreviewPage, last: MakeupPreviewPageOfFeatures? = null): MakeupPreviewPageOfFeatures = MakeupPreviewPageOfFeatures(
@@ -1060,6 +1092,7 @@ internal class FeaturesReader(private val all: DownReader) {
         face = all.views.face(from.face(inFeaturesPanelPageFace)),
         on = from.on(inFeaturesPanelPageOn)?.let { all.views.computerName(it) },
         its = if (from.itsSame()) before(last).its else all.panel.inPanelPage(from.its(inFeaturesPanelPageIts), last?.its),
+        trouble = from.trouble(inFeaturesPanelPageTrouble)?.let { all.causes.inCausesTrouble(it) },
     )
 
     fun inFeaturesCatalogPage(from: FlatInFeaturesCatalogPage, last: CatalogPageOfFeatures? = null): CatalogPageOfFeatures = CatalogPageOfFeatures(
@@ -1184,6 +1217,8 @@ internal class FeaturesReader(private val all: DownReader) {
         computers = if (from.computersSame()) before(last).computers else list(from.computersLength()) { inFeaturesMembersComputer(from.computers(inFeaturesMembersPageComputers, it)) },
         faces = if (from.facesSame()) before(last).faces else list(from.facesLength()) { inFeaturesFaceOf(from.faces(inFeaturesMembersPageFaces, it)) },
         trouble = if (from.hasTrouble()) all.views.boardTrouble(from.trouble()) else null,
+        refused = from.refused(inFeaturesMembersPageRefused)?.let { all.causes.inCausesTrouble(it) },
+        repairRefused = from.repairRefused(inFeaturesMembersPageRepairRefused)?.let { all.causes.inCausesTrouble(it) },
     )
 
     fun inFeaturesMembersComputer(from: FlatInFeaturesMembersComputer): MembersComputerOfFeatures = MembersComputerOfFeatures(

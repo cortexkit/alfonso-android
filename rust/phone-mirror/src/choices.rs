@@ -450,6 +450,12 @@ const LEFT_OUT: &[(&str, Option<&str>, Option<&str>)] = &[
     ("phone_approval::Check::number", None, None),
     // Only the rules of the page need it.
     ("phone_approval::Section::preselected", None, None),
+    // What a computer says about a refusal gets its words in Rust, and the page has them beside it.
+    ("phone_join::WhyNotPaired::Failed::0", None, Some("None")),
+    ("phone_hiring::Reason::reasons", None, Some("None")),
+    ("phone_makeup::NotSaved::reasons", None, Some("None")),
+    ("phone_makeup::Said::Refused::reasons", None, Some("None")),
+    ("phone_setup::Refusal::Code::reasons", None, Some("None")),
     // Rust counts in bytes and a screen in letters, which are in the tint of the note.
     ("phone_notes::Place::bytes", None, None),
     // Only `phone-all` knows what is in them, and so the bridge gives it beside them, see `phone_bytes::OfFeature`.

@@ -8,11 +8,13 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
+use phone_feature::causes::{self, Trouble, Wanted};
 use phone_feature::{
     Call, Computer, ComputerKey, ComputerName, Event, Face, Facts, Failure, Feature, FonsoId,
     Millis, Now, Number, Numbers, Offer, OpenHire, Order, PageNumber, Patience, Portrait,
     PortraitSize, QuestionId, Random, Reach, Session, Whose,
 };
+use phone_hiring::Said;
 use phone_hiring::{
     Action, Around, Ask, CannotHire, ComputerThere, Creature, Elsewhere, Ended, Event as Its,
     Field, FormPage, HirePage, HireRequest, Hiring as Form, Inventory, Listed, MadeOf, Member,
@@ -137,6 +139,9 @@ pub struct HiringPage {
     pub hires: Arc<[HireOf]>,
     /// The pictures of all Fonsos that the page names, in the size of a row. The places and the form have them, too.
     pub faces: Arc<[FaceOf]>,
+    /// More about the open hire, also about the one over the form, where its page says only that it couldn't be made and the computer has said
+    /// why.
+    pub refused: Option<Box<Trouble>>,
 }
 
 /// One of the pages.
@@ -569,7 +574,7 @@ impl Hiring {
         match &result {
             Ok(_) | Err(Failure::Refused { .. }) => patience.learn(since, now.steady),
             Err(Failure::TooSlow) => patience.was_too_short(),
-            Err(Failure::Lost | Failure::NotSent) => {}
+            Err(Failure::Lost | Failure::NotThere(_) | Failure::NotSent) => {}
         }
         let (what, computer) = match its {
             Ordered::Reading(what, computer) => (what, computer),
@@ -1307,6 +1312,20 @@ impl Hiring {
             HiringAt::Form { form, .. } => form.hire.as_ref(),
             _ => None,
         };
+        let on = match &at {
+            HiringAt::Form { computer, .. } => Some(computer),
+            HiringAt::Hire(Some(its)) => (facts.computers.iter())
+                .find(|computer| computer.name == its.on)
+                .map(|computer| &computer.key),
+            _ => None,
+        };
+        let why = shown.and_then(|page| match &page.said {
+            Some(Said::Reason(why)) => why.unknown(),
+            _ => None,
+        });
+        let refused = on.zip(why).and_then(|(computer, reasons)| {
+            causes::say(facts, computer, PREFRONTAL, Wanted::Change, reasons).map(Box::new)
+        });
         for page in hires.iter().map(|its| &its.page).chain(shown) {
             fonsos.extend(page.head.iter().map(|head| FonsoId::from(&*head.id)));
             fonsos.extend(page.offers.open.clone());
@@ -1318,6 +1337,7 @@ impl Hiring {
             orders.push(Order::Portraits(number, portraits));
         }
         let page = HiringPage {
+            refused,
             at,
             hires: hires.into(),
             faces: faces.into(),

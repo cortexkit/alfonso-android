@@ -48,6 +48,12 @@ public final class InFeaturesSignInsPage extends Table {
   public boolean sheetSame() { int o = __offset(24); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public io.cortexkit.alfonso.bridge.flat.InFeaturesLinkedServices linkedServices() { return linkedServices(new io.cortexkit.alfonso.bridge.flat.InFeaturesLinkedServices()); }
   public io.cortexkit.alfonso.bridge.flat.InFeaturesLinkedServices linkedServices(io.cortexkit.alfonso.bridge.flat.InFeaturesLinkedServices obj) { int o = __offset(26); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.CauseOn troubles(int j) { return troubles(new io.cortexkit.alfonso.bridge.flat.CauseOn(), j); }
+  public io.cortexkit.alfonso.bridge.flat.CauseOn troubles(io.cortexkit.alfonso.bridge.flat.CauseOn obj, int j) { int o = __offset(28); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int troublesLength() { int o = __offset(28); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.CauseOn.Vector troublesVector() { return troublesVector(new io.cortexkit.alfonso.bridge.flat.CauseOn.Vector()); }
+  public io.cortexkit.alfonso.bridge.flat.CauseOn.Vector troublesVector(io.cortexkit.alfonso.bridge.flat.CauseOn.Vector obj) { int o = __offset(28); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public boolean troublesSame() { int o = __offset(30); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createInFeaturesSignInsPage(FlatBufferBuilder builder,
       int atOffset,
@@ -61,8 +67,11 @@ public final class InFeaturesSignInsPage extends Table {
       int accessOffset,
       int sheetOffset,
       boolean sheetSame,
-      int linkedServicesOffset) {
-    builder.startTable(12);
+      int linkedServicesOffset,
+      int troublesOffset,
+      boolean troublesSame) {
+    builder.startTable(14);
+    InFeaturesSignInsPage.addTroubles(builder, troublesOffset);
     InFeaturesSignInsPage.addLinkedServices(builder, linkedServicesOffset);
     InFeaturesSignInsPage.addSheet(builder, sheetOffset);
     InFeaturesSignInsPage.addAccess(builder, accessOffset);
@@ -71,6 +80,7 @@ public final class InFeaturesSignInsPage extends Table {
     InFeaturesSignInsPage.addList(builder, listOffset);
     InFeaturesSignInsPage.addSearch(builder, searchOffset);
     InFeaturesSignInsPage.addAt(builder, atOffset);
+    InFeaturesSignInsPage.addTroublesSame(builder, troublesSame);
     InFeaturesSignInsPage.addSheetSame(builder, sheetSame);
     InFeaturesSignInsPage.addOneSame(builder, oneSame);
     InFeaturesSignInsPage.addRowSame(builder, rowSame);
@@ -78,7 +88,7 @@ public final class InFeaturesSignInsPage extends Table {
     return InFeaturesSignInsPage.endInFeaturesSignInsPage(builder);
   }
 
-  public static void startInFeaturesSignInsPage(FlatBufferBuilder builder) { builder.startTable(12); }
+  public static void startInFeaturesSignInsPage(FlatBufferBuilder builder) { builder.startTable(14); }
   public static void addAt(FlatBufferBuilder builder, int atOffset) { builder.addOffset(0, atOffset, 0); }
   public static void addSearch(FlatBufferBuilder builder, int searchOffset) { builder.addOffset(1, searchOffset, 0); }
   public static void addList(FlatBufferBuilder builder, int listOffset) { builder.addOffset(2, listOffset, 0); }
@@ -91,6 +101,10 @@ public final class InFeaturesSignInsPage extends Table {
   public static void addSheet(FlatBufferBuilder builder, int sheetOffset) { builder.addOffset(9, sheetOffset, 0); }
   public static void addSheetSame(FlatBufferBuilder builder, boolean sheetSame) { builder.addBoolean(10, sheetSame, false); }
   public static void addLinkedServices(FlatBufferBuilder builder, int linkedServicesOffset) { builder.addOffset(11, linkedServicesOffset, 0); }
+  public static void addTroubles(FlatBufferBuilder builder, int troublesOffset) { builder.addOffset(12, troublesOffset, 0); }
+  public static int createTroublesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startTroublesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addTroublesSame(FlatBufferBuilder builder, boolean troublesSame) { builder.addBoolean(13, troublesSame, false); }
   public static int endInFeaturesSignInsPage(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // at

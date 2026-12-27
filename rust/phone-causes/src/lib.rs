@@ -1,12 +1,15 @@
 //! Structured service causes, kept as facts and put into words only when a page is drawn.
 
+#[cfg(feature = "fakes")]
+pub mod fakes;
 mod pieces;
 #[cfg(test)]
 mod tests;
 
 pub use approval_words::Language as ApprovalLanguage;
 use approval_words::Sentence;
-use cause_words::{Asked, Cause, Causes, Reader, Started, Step, on_computer, tell};
+pub use cause_words::Cause;
+use cause_words::{Asked, Causes, Reader, Started, Step, on_computer, tell};
 use serde_json::{Value, json};
 
 pub use cause_words::{Names, known_name};
@@ -19,7 +22,20 @@ pub struct Reasons(Causes);
 // Causes contain only JSON values, whose numbers are finite.
 impl Eq for Reasons {}
 
+/// The part whose words the federation library uses for its own causes.
+const LIBRARY: &str = "callosum";
+
 impl Reasons {
+    /// A cause that the federation library has made itself, on this phone.
+    pub fn of_the_library(cause: Cause) -> Self {
+        Self(cause.with_module(LIBRARY).into())
+    }
+
+    /// Puts them into the JSON detail of a refusal, beside what stands there already.
+    pub fn add_to(&self, detail: Option<Value>) -> Value {
+        self.0.add_to_detail(detail)
+    }
+
     /// Reads the optional causes in a refusal's JSON detail.
     pub fn of(detail: &[u8]) -> Option<Self> {
         Self::in_value(&serde_json::from_slice(detail).ok()?)
@@ -31,6 +47,17 @@ impl Reasons {
         let causes = Causes::from_object(entry)?;
         // The shared reader can recover individual entries; a page doesn't guess at a partial list.
         (count != 0 && causes.len() == count).then_some(Self(causes))
+    }
+
+    /// Reads the optional causes of a refusal that stands inside of an answer: in its detail, or beside its code if it has none.
+    pub fn in_refusal(refusal: &Value) -> Option<Self> {
+        (refusal.get("detail").and_then(Self::in_value)).or_else(|| Self::in_value(refusal))
+    }
+
+    /// Whether the service says that something was changed all the same, or that it doesn't know. Then no page may say that nothing was.
+    pub fn may_have_changed(&self) -> bool {
+        let started = self.0.first().started.as_ref();
+        started.is_some_and(|started| started.as_str() != Started::NO)
     }
 
     /// Uses an older service's own refusal code, but only where the shared table has words for it.

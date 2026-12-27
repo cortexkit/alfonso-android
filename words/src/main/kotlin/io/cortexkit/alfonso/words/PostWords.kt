@@ -56,11 +56,11 @@ class PostWords(
         return when (what) {
             is WaitsFor.Computer -> if (isOffline) Heading(say(R.string.post_offline), say(R.string.post_offline_text))
             else name(what.computer).calledComputer().let { Heading(say(R.string.cant_reach, it), say(R.string.post_cant_reach_text, it)) }
-            // A restore can take hours, and only the computer itself can say that it's restoring.
-            is WaitsFor.Service, is WaitsFor.Restore -> {
-                val computer = (what as? WaitsFor.Service)?.computer ?: (what as WaitsFor.Restore).computer
-                name(computer).calledComputer().let { Heading(say(R.string.post_not_ready, it), say(R.string.post_not_ready_text, it)) }
-            }
+            is WaitsFor.Service ->
+                name(what.computer).calledComputer().let { Heading(say(R.string.post_not_ready, it), say(R.string.post_not_ready_text, it)) }
+            is WaitsFor.Restore -> Heading(
+                say(R.string.post_computer_restored, name(what.computer).calledComputer()), say(R.string.post_computer_restored_text),
+            )
             is WaitsFor.Answer -> dropped(to)
             WaitsFor.Place -> Heading(say(R.string.post_waiting_fonso), say(R.string.post_place_text, recipientName(to)))
             WaitsFor.Move -> Heading(say(R.string.post_waiting_fonso), say(R.string.post_move_text, recipientName(to)))

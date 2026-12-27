@@ -368,6 +368,7 @@ object SetupWords {
         ModelsWhy.Pending -> say(R.string.models_pending, program ?: calledProgram(null))
         ModelsWhy.NoLoginFits -> say(R.string.models_no_login, program ?: calledProgram(null), computer.calledComputer())
         ModelsWhy.SwitchedOff -> say(R.string.models_switched_off, program ?: calledProgram(null), computer.calledComputer())
+        ModelsWhy.KeysWithheld -> say(R.string.models_keys_withheld, computer.calledComputer())
     }
 
     /** The models of a chosen harness as choices in the sheet. Empty until they are here. */

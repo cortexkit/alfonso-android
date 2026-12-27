@@ -254,7 +254,5 @@
     <string name="the_fonso">the Fonso</string>
     <string name="the_fonso_first">The Fonso</string>
     <string name="perm_sheet_and_more" tools:ignore="PluralsCandidate">%1$s and %2$d more</string>
-    <string name="part_of_other">another service</string>
-    <string name="part_of_other_first">Another service</string>
     <string name="amount_other">%1$s “%2$s”</string>
 </resources>

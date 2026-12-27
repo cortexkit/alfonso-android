@@ -419,6 +419,7 @@ internal object LastPageSamples {
             HiringAt.Hire(HireOf("k", studio, baseHire.copy(rests = false))),
             listOf(HireOf("k", studio, baseHire.copy(rests = false)), HireOf("k2", studio, baseHire)),
             emptyList(),
+            refused = null,
         )
         readHiringPage(sink, hp)
     }

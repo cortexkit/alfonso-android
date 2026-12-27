@@ -1117,7 +1117,7 @@
     <string name="network_certificate_untrusted">Something in this network looks into your connections, and this phone doesn’t trust it. Use another network.</string>
     <string name="network_certificate_expired">The certificate has expired or isn’t valid yet. Check this phone’s date and time.</string>
     <!-- “In the account’s place”: somebody else than our server answered. Many a Wi-Fi first wants a name or a yes on a page of its own, which opens in the browser. -->
-    <string name="network_certificate_wrong_host">This network answered in the account’s place. A Wi-Fi may want a sign-in in the browser first.</string>
+    <string name="network_certificate_wrong_host">This network answered in the account’s place. A Wi-Fi may ask you to sign in with the browser first.</string>
 
     <!-- [app] A computer and this phone in the account, and what was lost when the phone left it. -->
     <!-- State below the name of a computer. -->
@@ -1243,6 +1243,8 @@
     <!-- A post is a message in a room. -->
     <string name="refused_gone">This post isn’t waiting anymore. It has arrived or was deleted.</string>
     <string name="end_not_sent">Nothing was sent. <xliff:g id="computer" example="Studio">%1$s</xliff:g> couldn’t be reached.</string>
+    <!-- What the person has just tapped or answered wasn’t sent. The computer’s data is being copied back from a backup, which can take hours. “That”: bringing it back. -->
+    <string name="end_restoring">Not sent: <xliff:g id="computer" example="Studio">%1$s</xliff:g> is being brought back from a backup. Try again when that’s done.</string>
     <!-- “It” is what the person asked for. -->
     <string name="end_maybe"><xliff:g id="computer" example="Studio">%1$s</xliff:g> didn’t confirm it, so it’s not known whether this was done.</string>
     <!-- “It” is what the person asked for. -->
@@ -1269,6 +1271,10 @@
     <!-- Title of the card. -->
     <string name="post_not_ready"><xliff:g id="computer" example="Studio">%1$s</xliff:g> isn’t ready</string>
     <string name="post_not_ready_text">A service on <xliff:g id="computer" example="Studio">%1$s</xliff:g> is starting or busy. The message sends when it’s ready.</string>
+    <!-- Title of the card, and “Your message goes out when that’s done.” stands below it. The computer’s data is being copied back from a backup, which can take hours. -->
+    <string name="post_computer_restored"><xliff:g id="computer" example="Studio">%1$s</xliff:g> is being brought back from a backup</string>
+    <!-- Stands below “Studio is being brought back from a backup”. “That”: bringing the computer back. -->
+    <string name="post_computer_restored_text">Your message goes out when that’s done.</string>
     <!-- Title of the card. -->
     <string name="post_dropped">Connection dropped</string>
     <string name="post_dropped_text">The connection dropped while this message was sending. Your phone keeps trying, and the Fonso won’t get it twice.</string>
@@ -9287,6 +9293,8 @@
     <string name="models_no_login">No sign-in or key on <xliff:g id="computer" example="Studio">%2$s</xliff:g> works with <xliff:g id="program" example="OpenCode 2">%1$s</xliff:g>. Add one there, or sign in again.</string>
     <!-- “Leave no model”: none is turned on. -->
     <string name="models_switched_off">The model settings on <xliff:g id="computer" example="Studio">%2$s</xliff:g> leave no model for <xliff:g id="program" example="OpenCode 2">%1$s</xliff:g>. Change them there.</string>
+    <!-- Stands where the list of AI models would be. “AI Model Routing” is the part of CortexKit that chooses the models. The “saved keys” are the person’s API keys. “It”: letting that part see them. -->
+    <string name="models_keys_withheld">AI Model Routing on <xliff:g id="computer" example="Studio">%1$s</xliff:g> isn’t allowed to see some of the saved keys. Allow it on that computer, in the settings of AI Model Routing.</string>
     <!-- “It” is the file. -->
     <string name="recovery_passkey_again">Your file is here. Use its passkey once more to check it.</string>
 

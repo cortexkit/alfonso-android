@@ -161,6 +161,7 @@ enum EndVariant : ubyte {
   Shared,
   Refused,
   NotSent,
+  Restoring,
   MaybeArrived,
 }
 
@@ -524,6 +525,16 @@ enum InJoinConfirmAgain : ubyte {
   CheckAgain,
 }
 
+enum InCausesLeadsVariant : ubyte {
+  SignIns,
+  UnlockVault,
+  Permissions,
+  Automations,
+  Provider,
+  InstallProgram,
+  ChooseModel,
+}
+
 enum InJoinOfferStepVariant : ubyte {
   Asks,
   Pairs,
@@ -540,7 +551,7 @@ enum InJoinOfferStateVariant : ubyte {
   NoAnswer,
 }
 
-enum InJoinWhyNotPaired : ubyte {
+enum InJoinWhyNotPairedVariant : ubyte {
   Intercepted,
   NotAllowed,
   PhonesNotAccepted,
@@ -1567,6 +1578,7 @@ enum InQuestionNoticeVariant : ubyte {
 enum InQuestionWhyVariant : ubyte {
   Unreachable,
   Updating,
+  Restoring,
   NotStored,
   Moving,
   MovedAway,
@@ -2930,16 +2942,6 @@ enum InChatWhyVariant : ubyte {
   NotRunning,
   Unreachable,
   Failed,
-}
-
-enum InCausesLeadsVariant : ubyte {
-  SignIns,
-  UnlockVault,
-  Permissions,
-  Automations,
-  Provider,
-  InstallProgram,
-  ChooseModel,
 }
 
 enum InChatEdge : ubyte {
@@ -4802,6 +4804,7 @@ enum InProgramsModelsWhyVariant : ubyte {
   Pending,
   NoLoginFits,
   SwitchedOff,
+  KeysWithheld,
 }
 
 enum InHiringNotYet : ubyte {
@@ -5038,6 +5041,14 @@ enum InSetupModelListVariant : ubyte {
   Models,
   NothingToChoose,
   Failed,
+}
+
+enum InSetupRefused : ubyte {
+  Plan,
+  StartMove,
+  StopMove,
+  DoNotDisturb,
+  Sleep,
 }
 
 enum InJourneyStartStateVariant : ubyte {
@@ -5803,6 +5814,11 @@ enum InMakeupWhyNotSavedVariant : ubyte {
   NoRevision,
   NotOffered,
   ProviderDown,
+}
+
+enum InMakeupRefusedAtVariant : ubyte {
+  Bar,
+  Row,
 }
 
 enum InMakeupPreviewTab : ubyte {
@@ -8663,6 +8679,7 @@ table InJoinPage {
   confirming_ended_why: InJoinConfirmEnd;
   confirming_ended_again: InJoinConfirmAgain;
   is_checking: bool;
+  confirming_ended_trouble: InCausesTrouble;
 }
 
 table InJoinTrouble {
@@ -8693,6 +8710,39 @@ table InJoinConfirmPhase {
   variant: InJoinConfirmPhaseVariant;
   code: string;
   confirmer: string;
+}
+
+table InCausesTrouble {
+  says: InApprovalwordsSentence (required);
+  short_it: InApprovalwordsSentence;
+  help: InApprovalwordsSentence;
+  doubt: InApprovalwordsSentence;
+  reason: InApprovalwordsSentence;
+  command: InCausesCommand;
+  link: string;
+  quotes: [InCausesQuoted];
+  step: InCausesLeads;
+  can_try_again: bool;
+  code: string;
+  details: string;
+}
+
+table InCausesCommand {
+  title: InApprovalwordsSentence (required);
+  text: string (required);
+}
+
+table InCausesQuoted {
+  text: string (required);
+  from: string;
+}
+
+table InCausesLeads {
+  variant: InCausesLeadsVariant;
+  provider: string;
+  page: string;
+  program: string;
+  fonso: string;
 }
 
 table AccountComputers {
@@ -8729,11 +8779,16 @@ table InJoinOfferRow {
   computer: string (required);
   name: string (required);
   state: InJoinOfferState (required);
+  trouble: InCausesTrouble;
 }
 
 table InJoinOfferState {
   variant: InJoinOfferStateVariant;
   why: InJoinWhyNotPaired;
+}
+
+table InJoinWhyNotPaired {
+  variant: InJoinWhyNotPairedVariant;
 }
 
 table InJoinLeftOut {
@@ -11416,6 +11471,7 @@ table InApprovalwordsStartWords {
   title: InApprovalwordsSentence (required);
   note: InApprovalwordsSentence;
   programs: [PairOfListNamed518InOrderAndListNamed518InOrder];
+  programs: [PairOfListNamed519InOrderAndListNamed519InOrder];
 }
 
 table InApprovalwordsRollbackWords {
@@ -12634,39 +12690,6 @@ table InChatWhy {
   variant: InChatWhyVariant;
   text: string;
   name: string;
-}
-
-table InCausesTrouble {
-  says: InApprovalwordsSentence (required);
-  short_it: InApprovalwordsSentence;
-  help: InApprovalwordsSentence;
-  doubt: InApprovalwordsSentence;
-  reason: InApprovalwordsSentence;
-  command: InCausesCommand;
-  link: string;
-  quotes: [InCausesQuoted];
-  step: InCausesLeads;
-  can_try_again: bool;
-  code: string;
-  details: string;
-}
-
-table InCausesCommand {
-  title: InApprovalwordsSentence (required);
-  text: string (required);
-}
-
-table InCausesQuoted {
-  text: string (required);
-  from: string;
-}
-
-table InCausesLeads {
-  variant: InCausesLeadsVariant;
-  provider: string;
-  page: string;
-  program: string;
-  fonso: string;
 }
 
 table InChatStops {
@@ -14148,6 +14171,8 @@ table InFeaturesSignInsPage {
   sheet: InSigninsSheet;
   sheet_same: bool;
   linked_services: InFeaturesLinkedServices;
+  troubles: [CauseOn];
+  troubles_same: bool;
 }
 
 table InFeaturesSignInsAt {
@@ -14414,6 +14439,11 @@ table InConnectionsComputerName {
   key: string (required);
   name: string (required);
   mark: string;
+}
+
+table CauseOn {
+  computer: ComputerName (required);
+  trouble: InCausesTrouble (required);
 }
 
 table InFeaturesSecretsPage {
@@ -15051,6 +15081,8 @@ table InFeaturesHistoryPage {
   question: InHistoryQuestion;
   faces: [InFeaturesFaceOf];
   faces_same: bool;
+  troubles: [CauseOn];
+  troubles_same: bool;
 }
 
 table InHistoryPage {
@@ -15379,6 +15411,7 @@ table InFeaturesHiringPage {
   hires_same: bool;
   faces: [InFeaturesFaceOf];
   faces_same: bool;
+  refused: InCausesTrouble;
 }
 
 table InFeaturesHiringAt {
@@ -15602,6 +15635,8 @@ table InFeaturesSetupPage {
   faces_same: bool;
   models: [InFeaturesNameOfModel];
   models_same: bool;
+  refused: [InFeaturesSetupRefused];
+  refused_same: bool;
 }
 
 table InSetupPage {
@@ -15862,6 +15897,11 @@ table InSetupMoveQuestion {
 table InFeaturesNameOfModel {
   id: string (required);
   name: string (required);
+}
+
+table InFeaturesSetupRefused {
+  of: InSetupRefused;
+  trouble: InCausesTrouble (required);
 }
 
 table InFeaturesJourneyPage {
@@ -16784,6 +16824,8 @@ table InFeaturesMakeupPage {
   running_same: bool;
   owners: [InFeaturesWhom];
   owners_same: bool;
+  refused: [InFeaturesMakeupRefused];
+  refused_same: bool;
   draft: [ubyte];
 }
 
@@ -17118,6 +17160,16 @@ table InMakeupWhyNotSaved {
 table InMakeupSignSheet {
   sheet: InPermissionsSheet (required);
   has_changed: bool;
+}
+
+table InFeaturesMakeupRefused {
+  at: InMakeupRefusedAt (required);
+  trouble: InCausesTrouble (required);
+}
+
+table InMakeupRefusedAt {
+  variant: InMakeupRefusedAtVariant;
+  key: InMakeupKey;
 }
 
 table InFeaturesMakeupPreviewPage {
@@ -17648,6 +17700,7 @@ table InFeaturesPanelPage {
   on: ComputerName;
   its: InPanelPage;
   its_same: bool;
+  trouble: InCausesTrouble;
 }
 
 table InPanelPage {
@@ -19123,6 +19176,8 @@ table InFeaturesMembersPage {
   faces: [InFeaturesFaceOf];
   faces_same: bool;
   trouble: BoardTrouble = null;
+  refused: InCausesTrouble;
+  repair_refused: InCausesTrouble;
 }
 
 table InMembersPage {
@@ -20754,6 +20809,7 @@ table PairOfInWordsTargetAndInDocumentsOpens {
 }
 
 table PairOfListNamed518InOrderAndListNamed518InOrder {
+table PairOfListNamed519InOrderAndListNamed519InOrder {
   first: [InApprovalwordsSettingValue];
   second: [InApprovalwordsSettingValue];
 }

@@ -775,12 +775,10 @@ impl Walk {
                 "notices" => self.notice_taps(page),
                 "restore" => {
                     let phone_all::Page::Restore(restore) = self.feature_page(feature, page) else {
-                        panic!("the restore card didn't open");
+                        panic!("the page of a restore didn't open");
                     };
-                    let card = restore.card.expect("the computer has a to-do list");
-                    assert_eq!(card.todo.len(), 1);
-                    assert_eq!(card.todo[0].done, Some(false));
-                    assert!(card.todo[0].cause.is_some());
+                    // This computer was never lost, and its world comes from the iPhone's app and isn't changed here.
+                    assert!(restore.card.is_none());
                 }
                 "makeup" => {
                     for tab in [

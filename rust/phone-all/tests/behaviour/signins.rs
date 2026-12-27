@@ -18,7 +18,9 @@ use phone_signins::{
 };
 use serde_json::{Value, json};
 
-use crate::by_hand::{NOW, PAGE, Phone, computer, differences, facts, key, later};
+use crate::by_hand::{
+    NOW, PAGE, Phone, computer, differences, facts, key, later, not_there, words,
+};
 
 const LIST: &str = "connectors.list";
 const PRICES: &str = "plan.prices";
@@ -455,6 +457,7 @@ impl Vaults {
             access,
             sheet: page.sheet.clone(),
             linked_services: None,
+            troubles: Arc::default(),
         }
     }
 }
@@ -1201,6 +1204,39 @@ fn a_refusal_names_the_computer_that_keeps_a_sign_in() {
 
 /// The person leaves before any computer has answered, and comes back at once. Nobody has waited for the computers in between, so
 /// nobody can call them silent.
+/// The page itself says only that the computer is silent. Why its vault isn't there stands beside it, until a list comes.
+#[test]
+fn a_vault_that_isnt_there_says_why_until_its_list_comes() {
+    let mut desk = Desk::new();
+    let orders = desk.phone.hears(Event::Opened(PAGE, SignInsAt::List));
+    let mut left = Vec::new();
+    for order in orders {
+        let Order::Ask {
+            number, session, ..
+        } = order
+        else {
+            continue;
+        };
+        let its = desk.phone.facts.computer_in(session).expect("a session");
+        if &*its.name.name == "studio" {
+            let not_there = Failure::NotThere(not_there("claustrum"));
+            left.extend(desk.phone.hears(Event::Answered(number, Err(not_there))));
+        }
+    }
+    let troubles = desk.phone.page().troubles.clone();
+    let [one] = &*troubles else {
+        panic!("one computer: {troubles:?}");
+    };
+    assert_eq!(&*one.computer.name, "studio");
+    assert_eq!(
+        words(&one.trouble),
+        "Credential Vault doesn’t answer on studio."
+    );
+    let orders = desk.phone.hears(Event::Input(PAGE, OnSignIns::Read));
+    desk.answers(orders);
+    assert!(desk.phone.page().troubles.is_empty());
+}
+
 #[test]
 fn a_page_that_opens_again_calls_nobody_silent() {
     let mut desk = Desk::new();

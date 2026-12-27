@@ -398,7 +398,7 @@ impl Resets {
         };
         let has_left = match &hold.end {
             End::Done(_) | End::MaybeArrived { .. } => true,
-            End::NotSent | End::TakenBack => false,
+            End::NotSent | End::Restoring | End::TakenBack => false,
             End::Refused(refused) => refusal(refused).is_some(),
         };
         if let Some(sent_at) = hold.sent_at.filter(|_| has_left) {
@@ -413,7 +413,7 @@ impl Resets {
         let settles = match &hold.end {
             End::Done(_) => Settles::Everywhere,
             End::MaybeArrived { .. } => Settles::Not,
-            End::NotSent | End::TakenBack => nothing_happened,
+            End::NotSent | End::Restoring | End::TakenBack => nothing_happened,
             End::Refused(refused) => match refusal(refused) {
                 // Without an earlier try, a refusal says all that there is to know.
                 Some(Settles::ThisComputer) if !was_in_doubt => Settles::Everywhere,

@@ -51,6 +51,12 @@ public final class InFeaturesSetupPage extends Table {
   public io.cortexkit.alfonso.bridge.flat.InFeaturesNameOfModel.Vector modelsVector() { return modelsVector(new io.cortexkit.alfonso.bridge.flat.InFeaturesNameOfModel.Vector()); }
   public io.cortexkit.alfonso.bridge.flat.InFeaturesNameOfModel.Vector modelsVector(io.cortexkit.alfonso.bridge.flat.InFeaturesNameOfModel.Vector obj) { int o = __offset(22); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public boolean modelsSame() { int o = __offset(24); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesSetupRefused refused(int j) { return refused(new io.cortexkit.alfonso.bridge.flat.InFeaturesSetupRefused(), j); }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesSetupRefused refused(io.cortexkit.alfonso.bridge.flat.InFeaturesSetupRefused obj, int j) { int o = __offset(26); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int refusedLength() { int o = __offset(26); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesSetupRefused.Vector refusedVector() { return refusedVector(new io.cortexkit.alfonso.bridge.flat.InFeaturesSetupRefused.Vector()); }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesSetupRefused.Vector refusedVector(io.cortexkit.alfonso.bridge.flat.InFeaturesSetupRefused.Vector obj) { int o = __offset(26); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public boolean refusedSame() { int o = __offset(28); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createInFeaturesSetupPage(FlatBufferBuilder builder,
       int place,
@@ -63,14 +69,18 @@ public final class InFeaturesSetupPage extends Table {
       int facesOffset,
       boolean facesSame,
       int modelsOffset,
-      boolean modelsSame) {
-    builder.startTable(11);
+      boolean modelsSame,
+      int refusedOffset,
+      boolean refusedSame) {
+    builder.startTable(13);
+    InFeaturesSetupPage.addRefused(builder, refusedOffset);
     InFeaturesSetupPage.addModels(builder, modelsOffset);
     InFeaturesSetupPage.addFaces(builder, facesOffset);
     InFeaturesSetupPage.addIts(builder, itsOffset);
     InFeaturesSetupPage.addOn(builder, onOffset);
     InFeaturesSetupPage.addFace(builder, faceOffset);
     InFeaturesSetupPage.addName(builder, nameOffset);
+    InFeaturesSetupPage.addRefusedSame(builder, refusedSame);
     InFeaturesSetupPage.addModelsSame(builder, modelsSame);
     InFeaturesSetupPage.addFacesSame(builder, facesSame);
     InFeaturesSetupPage.addItsSame(builder, itsSame);
@@ -79,7 +89,7 @@ public final class InFeaturesSetupPage extends Table {
     return InFeaturesSetupPage.endInFeaturesSetupPage(builder);
   }
 
-  public static void startInFeaturesSetupPage(FlatBufferBuilder builder) { builder.startTable(11); }
+  public static void startInFeaturesSetupPage(FlatBufferBuilder builder) { builder.startTable(13); }
   public static void addPlace(FlatBufferBuilder builder, int place) { builder.addByte(0, (byte) place, (byte) 0); }
   public static void addName(FlatBufferBuilder builder, int nameOffset) { builder.addOffset(1, nameOffset, 0); }
   public static void addFace(FlatBufferBuilder builder, int faceOffset) { builder.addOffset(2, faceOffset, 0); }
@@ -95,6 +105,10 @@ public final class InFeaturesSetupPage extends Table {
   public static int createModelsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startModelsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addModelsSame(FlatBufferBuilder builder, boolean modelsSame) { builder.addBoolean(10, modelsSame, false); }
+  public static void addRefused(FlatBufferBuilder builder, int refusedOffset) { builder.addOffset(11, refusedOffset, 0); }
+  public static int createRefusedVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startRefusedVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addRefusedSame(FlatBufferBuilder builder, boolean refusedSame) { builder.addBoolean(12, refusedSame, false); }
   public static int endInFeaturesSetupPage(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 8);  // face
