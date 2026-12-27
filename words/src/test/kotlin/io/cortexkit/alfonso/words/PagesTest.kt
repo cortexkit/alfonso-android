@@ -100,7 +100,7 @@ class PagesTest {
     @Test
     fun `files that are missing on a page of the web`() {
         assertEquals("“style.css” was left out: the Fonso isn’t allowed to read it.", leftOut("style.css" to OmissionReason.Denied))
-        assertEquals("a new reason has no words, and isn't shown", "“style.css” was left out: left out.", leftOut("style.css" to OmissionReason.Other("moved_away")))
+        assertEquals("a new reason has no words, and isn't shown", "“style.css” was left out. The reason isn’t known.", leftOut("style.css" to OmissionReason.Other("moved_away")))
         assertEquals(
             "4 files were left out: “a.js” (not found), “b.css” (not found), “c.png” (not found), and 1 more.",
             leftOut("a.js" to OmissionReason.Missing, "b.css" to OmissionReason.Missing, "c.png" to OmissionReason.Missing, "d.js" to OmissionReason.Missing),

@@ -86,11 +86,11 @@
     <string name="age_now">now</string>
     <!-- How long ago something was: less than a minute. Stands by itself or behind words such as “Updated”. -->
     <string name="age_just_now">just now</string>
-    <!-- A number of minutes, as short as it can be, such as 5m. At most 5 letters with the number. -->
+    <!-- A number of minutes, as short as it can be, such as 5m. Room for at most 6 letters with the number. -->
     <string name="age_minutes"><xliff:g id="count" example="3">%1$d</xliff:g>m</string>
-    <!-- A number of hours, as short as it can be, such as 3h. At most 5 letters with the number. -->
+    <!-- A number of hours, as short as it can be, such as 3h. Room for at most 6 letters with the number. -->
     <string name="age_hours"><xliff:g id="count" example="3">%1$d</xliff:g>h</string>
-    <!-- A number of days, as short as it can be, such as 2d. At most 5 letters with the number. -->
+    <!-- A number of days, as short as it can be, such as 2d. Room for at most 6 letters with the number. -->
     <string name="age_days"><xliff:g id="count" example="3">%1$d</xliff:g>d</string>
     <!-- How long ago something was, in small letters. {age} is one of the short forms, such as 5m or 3h. -->
     <string name="age_ago"><xliff:g id="age" example="3h">%1$s</xliff:g> ago</string>
@@ -297,11 +297,11 @@
     <!-- [bell] The page behind the bell: everything that needs the person. An ask is a question of a Fonso, an approval is a request to allow something. -->
     <!-- Title of the page. A verb without its subject: these things need you. -->
     <string name="bell_title">Needs you</string>
-    <!-- Tab: everything. At most 12 letters with the number. -->
+    <!-- Tab: everything. Room for at most 12 letters with the number. -->
     <string name="bell_tab_all">All <xliff:g id="count" example="3">%1$d</xliff:g></string>
-    <!-- Tab: requests to allow something. At most 16 letters with the number. -->
+    <!-- Tab: requests to allow something. Room for at most 16 letters with the number. -->
     <string name="bell_tab_approvals">Approvals <xliff:g id="count" example="3">%1$d</xliff:g></string>
-    <!-- Tab: questions of Fonsos. At most 14 letters with the number. -->
+    <!-- Tab: questions of Fonsos. Room for at most 14 letters with the number. -->
     <string name="bell_tab_asks">Asks <xliff:g id="count" example="3">%1$d</xliff:g></string>
     <!-- Heading above requests to allow something. A noun. -->
     <string name="bell_heading_approvals">Approvals</string>
@@ -344,21 +344,8 @@
     <string name="bell_blocking">Blocking</string>
     <!-- Mark on a question: what is decided is difficult to take back. -->
     <string name="bell_hard_to_undo">Hard to undo</string>
-    <!-- Mark on a question: without an answer the Fonso goes on by itself after this time. “m” is minutes. -->
-    <plurals name="bell_goes_ahead_minutes">
-        <item quantity="one">Goes ahead in <xliff:g id="count" example="1">%1$d</xliff:g>m</item>
-        <item quantity="other">Goes ahead in <xliff:g id="count" example="3">%1$d</xliff:g>m</item>
-    </plurals>
-    <!-- The same with hours. -->
-    <plurals name="bell_goes_ahead_hours">
-        <item quantity="one">Goes ahead in <xliff:g id="count" example="1">%1$d</xliff:g>h</item>
-        <item quantity="other">Goes ahead in <xliff:g id="count" example="3">%1$d</xliff:g>h</item>
-    </plurals>
-    <!-- The same with days. -->
-    <plurals name="bell_goes_ahead_days">
-        <item quantity="one">Goes ahead in <xliff:g id="count" example="1">%1$d</xliff:g>d</item>
-        <item quantity="other">Goes ahead in <xliff:g id="count" example="3">%1$d</xliff:g>d</item>
-    </plurals>
+    <!-- Mark on a question: without an answer the Fonso goes on by itself after this time. -->
+    <string name="bell_goes_ahead">Goes ahead <xliff:g id="countdown" example="in 1h 59m">%1$s</xliff:g></string>
     <!-- Mark on a question whose Fonso is moving, so it can’t be answered now. -->
     <string name="bell_moving">Moving to another computer</string>
 
@@ -733,6 +720,8 @@
     <string name="cant_checking">Checking what happened</string>
     <!-- Below a button that can’t be pressed yet. -->
     <string name="cant_nothing">Choose an answer first.</string>
+    <!-- The same where there are no ready answers to choose from, only a text field. -->
+    <string name="cant_nothing_typed">Type an answer first.</string>
     <string name="cant_nothing_back">Type a question first.</string>
     <string name="cant_problems">Some answers need a change before the form can be sent.</string>
     <!-- A short message at the edge of the screen. -->
@@ -776,12 +765,12 @@
     <string name="unknown_answer">It’s not known whether your answer arrived. The ask doesn’t show it.</string>
     <!-- “It” in the second sentence is the arrived question. -->
     <string name="unknown_back">It’s not known whether your question arrived. The ask doesn’t show it.</string>
-    <!-- “It” in the second sentence is the question. -->
-    <string name="unknown_park">It’s not known whether the ask was parked. It doesn’t show it.</string>
+    <!-- “Parked”: put off for later. -->
+    <string name="unknown_park">It’s not known whether the ask was parked. The computer doesn’t show it as parked so far.</string>
     <!-- “Taken back”: no longer put off for later. -->
-    <string name="unknown_unpark">It’s not known whether the ask was taken back. It doesn’t show it.</string>
-    <!-- “Dismissed”: closed without an answer. “It” in the second sentence is the ask. -->
-    <string name="unknown_dismiss">It’s not known whether the ask was dismissed. It’s still open.</string>
+    <string name="unknown_unpark">It’s not known whether the ask was taken back. The computer still shows it as parked.</string>
+    <!-- “Dismissed”: closed without an answer. -->
+    <string name="unknown_dismiss">It’s not known whether the ask was dismissed. The computer still shows it as open.</string>
     <!-- Above words that the person typed. “It” are these words. -->
     <string name="own_words_kept">You wrote this, and it wasn’t sent.</string>
     <!-- Above what the person typed as an answer. A noun. -->
@@ -790,7 +779,7 @@
     <string name="own_words_answer_to">Your answer to “<xliff:g id="question" example="Which color?">%1$s</xliff:g>”</string>
     <!-- Above what the person typed as a question to the Fonso. A noun. -->
     <string name="own_words_back">Your question</string>
-    <!-- Above what the person typed as a note. A noun. -->
+    <!-- Above what the person typed beside an answer or when putting a question off. A noun. -->
     <string name="own_words_note">Your note</string>
     <!-- Button that puts a text on the clipboard. A command. -->
     <string name="copy">Copy</string>
@@ -1530,7 +1519,7 @@
     <string name="chat_cant_take_back">Messages in this chat can’t be taken back right now. This one goes on waiting.</string>
     <!-- In the line about a stretch of work: how many of its steps have failed. -->
     <string name="chat_failed_steps"><xliff:g id="count" example="3">%1$d</xliff:g> failed</string>
-    <!-- “tok” is short for tokens, the pieces in which an AI model reads. At most 10 letters with the number. -->
+    <!-- “tok” is short for tokens, the pieces in which an AI model reads. Room for at most 10 letters with the number. -->
     <string name="chat_tokens">~<xliff:g id="count" example="12k">%1$d</xliff:g> tok</string>
     <!-- Mark of a step: the AI model will soon no longer read its result. -->
     <string name="chat_dropped">To be dropped</string>
@@ -1844,8 +1833,7 @@
     <string name="left_out_one_source_changed">“<xliff:g id="file" example="photo.png">%1$s</xliff:g>” was left out: the page’s original file has changed since it was saved.</string>
     <!-- Why a file of the page is missing. {file} is its name. -->
     <string name="left_out_one_source_unread">“<xliff:g id="file" example="photo.png">%1$s</xliff:g>” was left out: the Fonso’s files can’t be read right now.</string>
-    <!-- The reason isn’t known. It may say so in another way. -->
-    <string name="left_out_one_other">“<xliff:g id="file" example="photo.png">%1$s</xliff:g>” was left out: left out.</string>
+    <string name="left_out_one_other">“<xliff:g id="file" example="photo.png">%1$s</xliff:g>” was left out. The reason isn’t known.</string>
     <!-- Why some files of the page are missing: always two or more. {files} are their names. -->
     <string name="left_out_many"><xliff:g id="count" example="3">%1$d</xliff:g> files were left out: <xliff:g id="files" example="“a.png” (too large), “b.css” (not found)">%2$s</xliff:g>.</string>
     <!-- Why some files of the page are missing: always four or more. {files} are the first names, and {more} is how many follow. -->
@@ -2000,7 +1988,7 @@
     <string name="notes_answer_without">Your answer arrived without these notes. Send them again.</string>
     <!-- On the bar. -->
     <string name="notes_refused"><xliff:g id="computer" example="Studio">%1$s</xliff:g> refused the notes.</string>
-    <!-- Button above a document: the newest version. At most 12 letters. -->
+    <!-- Button above a document: the newest version. Room for at most 12 letters. -->
     <string name="version_now">Now</string>
     <!-- Button above a document: the version on which the person has written notes. -->
     <string name="version_yours">Your notes · <xliff:g id="time" example="14:05">%1$s</xliff:g></string>
@@ -2100,9 +2088,9 @@
     <!-- Button at the end of a part of a long document. -->
     <string name="document_below">Show more below</string>
     <string name="document_empty">This file is empty.</string>
-    <!-- Tab above a web page: how it looks. At most 14 letters. -->
+    <!-- Tab above a web page: how it looks. Room for at most 14 letters. -->
     <string name="document_page">Page</string>
-    <!-- Tab above a web page: the text from which it’s made. At most 14 letters. -->
+    <!-- Tab above a web page: the text from which it’s made. Room for at most 14 letters. -->
     <string name="document_source">Source</string>
     <string name="picture_unreadable">This picture can’t be shown here.</string>
     <string name="pdf_password">This PDF needs a password.</string>
@@ -2182,7 +2170,7 @@
     <string name="moved_away_answer"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> is on a computer now that this phone isn’t paired with.</string>
     <string name="moved_away_answer_sender_unknown">The Fonso is on a computer now that this phone isn’t paired with.</string>
 
-    <!-- [hiring] A Fonso proposes to hire a new Fonso or to retire one, and the person decides. A Fonso is an AI partner, and hiring means making one. “It” is the new Fonso. A head is the Fonso that leads a project or a workspace. -->
+    <!-- [hiring] A Fonso proposes to hire a new Fonso or to retire one, and the person decides. A Fonso is an AI partner, and hiring means making one. Where nothing else is said, “it” is the new Fonso. A head is the Fonso that leads a project or a workspace. -->
     <!-- Title of the page. -->
     <string name="hire_proposes"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> proposes hiring a Fonso</string>
     <!-- Title of the page. Retiring closes a Fonso for good. -->
@@ -2302,9 +2290,9 @@
     <!-- “Merged”: two Fonsos were made one. -->
     <string name="retire_merged"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> had been merged into another Fonso, so there was nothing to retire.</string>
     <!-- “Heads reporting to it”: Fonsos that get their work from it. -->
-    <string name="retire_has_reports"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> still has heads reporting to it. Move or retire them first.</string>
+    <string name="retire_has_reports"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> still has heads reporting to it. Let them report to another Fonso, or retire them first.</string>
     <!-- “Heads reporting to it”: Fonsos that get their work from it. -->
-    <string name="retire_has_reports_named"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> still has heads reporting to it: <xliff:g id="names" example="Juniper, Cedar">%2$s</xliff:g>. Move or retire them first.</string>
+    <string name="retire_has_reports_named"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> still has heads reporting to it: <xliff:g id="names" example="Juniper, Cedar">%2$s</xliff:g>. Let them report to another Fonso, or retire them first.</string>
     <!-- What became of the proposal. -->
     <string name="retire_not"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> wasn’t retired.</string>
     <string name="hire_why_folder_missing">The project’s folder can’t be found on <xliff:g id="computer" example="Studio">%1$s</xliff:g>.</string>
@@ -2598,7 +2586,7 @@
     <string name="prompt_replace_token">Replace the device’s access token</string>
     <string name="prompt_cancel_removal">Cancel the device removal</string>
     <!-- “Account merge”: two accounts become one. -->
-    <string name="prompt_stop_link">Stop the account merge</string>
+    <string name="prompt_stop_link">Stop linking the accounts</string>
     <string name="prompt_leave">Verify it’s you to sign out</string>
     <string name="prompt_leave_text">This phone leaves your CortexKit account.</string>
     <!-- What the person confirms. -->
@@ -2890,8 +2878,8 @@
     <string name="perm_pending">Revoke pending. Access may still be allowed.</string>
     <!-- “Revoked”: taken back. “It” in the second sentence is whether that happened. -->
     <string name="perm_not_known">It isn’t known whether this was revoked.</string>
-    <!-- “It” in the second sentence is who has the permission, in the third the computer. -->
-    <string name="perm_not_reached"><xliff:g id="computer" example="Studio">%1$s</xliff:g> hasn’t confirmed this yet. It may still have access.</string>
+    <!-- After a permission was revoked. “There”: on that computer. -->
+    <string name="perm_not_reached"><xliff:g id="computer" example="Studio">%1$s</xliff:g> hasn’t confirmed this yet. The permission may still count there.</string>
     <string name="perm_not_verified">Nothing was changed. Verifying it’s you didn’t complete.</string>
     <string name="perm_changed">This changed meanwhile, so nothing was done. Look at it again.</string>
     <string name="perm_unavailable"><xliff:g id="computer" example="Studio">%1$s</xliff:g> can’t do that right now, so nothing was changed. Try again later.</string>
@@ -3348,11 +3336,11 @@
     <string name="thread_open">Open <xliff:g id="fonso" example="Mila">%1$s</xliff:g></string>
 
     <!-- [work] The page about a Fonso’s work: what it has given to its workers, what it has asked the person, and what happened day by day. A worker is a helper that a Fonso starts for one piece of work. -->
-    <!-- Tab: what the Fonso has given to its workers. A noun. At most 14 letters. -->
+    <!-- Tab: what the Fonso has given to its workers. A noun. Room for at most 14 letters. -->
     <string name="details_work">Work</string>
-    <!-- Tab: what the Fonso has asked the person. A noun. At most 14 letters. -->
+    <!-- Tab: what the Fonso has asked the person. A noun. Room for at most 14 letters. -->
     <string name="details_asks">Asks</string>
-    <!-- Tab: what happened day by day. A noun. At most 14 letters. -->
+    <!-- Tab: what happened day by day. A noun. Room for at most 14 letters. -->
     <string name="details_timeline">Timeline</string>
     <!-- Heading above work that goes on now. -->
     <string name="details_running">Running</string>
@@ -3618,6 +3606,8 @@
     <string name="share_not_sent">Not sent. <xliff:g id="reason" example="The phone’s storage is full.">%1$s</xliff:g></string>
     <string name="share_is_in_chat">What wasn’t sent is in the chat. You can change it or send it again there.</string>
     <string name="share_is_in_room">What wasn’t sent is in the room. You can change it or send it again there.</string>
+    <!-- The room has closed, so nothing can be sent there any more. -->
+    <string name="share_stays_in_room">What wasn’t sent is in the room.</string>
     <string name="share_empty">There’s nothing here that Alfonso can send.</string>
     <!-- Button. -->
     <string name="share_open_app">Open Alfonso</string>
@@ -3729,17 +3719,17 @@
     <!-- [makeup] What a Fonso is made of: its tools, skills, workers, plugins, abilities and memory. A persona is the ready set of them from which a Fonso is made. “Direct”, “Pinned”, “Search” and “Off” are choices, and have the same word wherever they are named. -->
     <!-- Title of the page. “What” isn’t a question. -->
     <string name="makeup_title">What <xliff:g id="fonso" example="Mila">%1$s</xliff:g> is made of</string>
-    <!-- Tab: single things that a Fonso can do. At most 14 letters. -->
+    <!-- Tab: single things that a Fonso can do. Room for at most 14 letters. -->
     <string name="makeup_tab_tools">Tools</string>
-    <!-- Tab: written instructions for one sort of work. At most 14 letters. -->
+    <!-- Tab: written instructions for one sort of work. Room for at most 14 letters. -->
     <string name="makeup_tab_skills">Skills</string>
-    <!-- Tab: the helpers that a Fonso can start. At most 14 letters. -->
+    <!-- Tab: the helpers that a Fonso can start. Room for at most 14 letters. -->
     <string name="makeup_tab_workers">Workers</string>
-    <!-- Tab: what connects a Fonso with a service such as Notion. At most 14 letters. -->
+    <!-- Tab: what connects a Fonso with a service such as Notion. Room for at most 14 letters. -->
     <string name="makeup_tab_plugins">Plugins</string>
-    <!-- Tab: what a Fonso may read or change on the computer, such as the calendar. At most 14 letters. -->
+    <!-- Tab: what a Fonso may read or change on the computer, such as the calendar. Room for at most 14 letters. -->
     <string name="makeup_tab_abilities">Abilities</string>
-    <!-- Tab: what a project remembers. At most 14 letters. -->
+    <!-- Tab: what a project remembers. Room for at most 14 letters. -->
     <string name="makeup_tab_memory">Memory</string>
     <string name="makeup_said_at">Showing what <xliff:g id="computer" example="Studio">%1$s</xliff:g> said at <xliff:g id="time" example="14:05">%2$s</xliff:g>.</string>
     <string name="makeup_moving"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> is moving to another computer. Make the change after the move.</string>
@@ -4093,7 +4083,7 @@
     <!-- A length of time in seconds, as short as it can be. -->
     <string name="span_short_seconds"><xliff:g id="count" example="12">%1$d</xliff:g>s</string>
     <string name="span_short_two" translatable="false"><xliff:g id="large" example="2m">%1$s</xliff:g> <xliff:g id="small" example="5s">%2$s</xliff:g></string>
-    <!-- Tab with the running commands. “Shell” is the usual word for the program in which they run. At most 14 letters. -->
+    <!-- Tab with the running commands. “Shell” is the usual word for the program in which they run. Room for at most 14 letters. -->
     <string name="shells_tab">Shells</string>
     <!-- Choice above the list: only commands of the Fonso itself. -->
     <string name="shells_own">This Fonso</string>
@@ -4164,7 +4154,7 @@
     <!-- Button that goes to the end of the output. -->
     <string name="shells_newest">Newest</string>
 
-    <!-- [context] What fills the context of a chat, that is everything an AI model reads before it answers. It’s counted in tokens, which are pieces of words. Context and Memory Manager is the part of CortexKit that keeps it small by writing summaries. A name. -->
+    <!-- [context] What fills the context of a chat, that is everything an AI model reads before it answers. It’s counted in tokens, which are pieces of words. Context and Memory Manager is the name of the part of CortexKit that keeps it small by writing summaries. -->
     <!-- A short number: thousands. As short as it can be. -->
     <string name="tokens_thousands"><xliff:g id="count" example="124">%1$s</xliff:g>k</string>
     <!-- A short number: millions. As short as it can be. -->
@@ -4818,7 +4808,7 @@
     <string name="run_after">after <xliff:g id="names" example="“Read the plan”">%1$s</xliff:g></string>
     <!-- What a tap on a card does, read aloud. “It” is the tap, “its” is the step’s. -->
     <string name="run_opens_chat">Opens its chat</string>
-    <!-- Heading above the steps that run now. -->
+    <!-- Button that leads to the steps that run now. -->
     <string name="run_whats_running">What’s running</string>
     <!-- What kind of step it is: none of the others. A noun. -->
     <string name="run_kind_run">Run</string>
@@ -5215,7 +5205,7 @@
     <!-- “One”: a flow from this template. {persona} can also be several names, such as “Gardener or Cook”. -->
     <string name="template_persona">Every Fonso with the <xliff:g id="persona" example="Gardener">%1$s</xliff:g> persona may make one</string>
     <!-- “One”: a flow from this template. {persona} can be several names with commas. -->
-    <string name="template_persona_or_other">Every Fonso with the <xliff:g id="persona" example="Gardener, Cook">%1$s</xliff:g> or another persona may make one</string>
+    <string name="template_persona_or_other">Every Fonso with the <xliff:g id="persona" example="Gardener, Cook">%1$s</xliff:g> persona may make one, and so may those with a persona that this phone doesn’t know</string>
     <!-- “One”: a flow from this template. -->
     <string name="template_some_persona">Only a Fonso with a certain persona may make one</string>
     <!-- Two things of which one is meant. {first} can be a list with commas. -->
@@ -5453,7 +5443,7 @@
     <!-- Title of the question before it’s done. -->
     <string name="flow_uninstall_ask">Uninstall “<xliff:g id="flow" example="Morning report">%1$s</xliff:g>”?</string>
     <!-- Title of the question before it’s done. The flow has no name that can be shown. -->
-    <string name="flow_uninstall_ask_unknown">Uninstall “A flow”?</string>
+    <string name="flow_uninstall_ask_unknown">Uninstall this flow?</string>
     <!-- “It” is the flow. -->
     <string name="flow_uninstall_stops">It stops running on <xliff:g id="computer" example="Studio">%1$s</xliff:g>. Its history stays.</string>
     <!-- “It” is the flow. -->
@@ -5759,7 +5749,7 @@
     <string name="budgets_sign_ins">Sign-ins that charge per use</string>
     <!-- Heading above the rules for media. -->
     <string name="budgets_media">Generated media</string>
-    <!-- Mark of a limit that is used up. -->
+    <!-- Heading above what happens when a limit is used up. -->
     <string name="budgets_at_limit">At a limit</string>
     <!-- Heading above when limits were used up. “Reached” isn’t a command. -->
     <string name="budgets_reached">Limits reached</string>
@@ -5768,10 +5758,10 @@
         <item quantity="one">No limit counts <xliff:g id="name" example="OpenAI · work">%2$s</xliff:g>: <xliff:g id="count" example="1">%1$d</xliff:g> call this month, and nobody said how it is paid.</item>
         <item quantity="other">No limit counts <xliff:g id="name" example="OpenAI · work">%2$s</xliff:g>: <xliff:g id="count" example="3">%1$d</xliff:g> calls this month, and nobody said how it is paid.</item>
     </plurals>
-    <!-- “Counts”: includes. “Another API key” stands in place of a name. -->
+    <!-- “Counts”: includes. The key has no name that can be shown. -->
     <plurals name="budget_uncounted_unknown">
-        <item quantity="one">No limit counts Another API key: <xliff:g id="count" example="1">%1$d</xliff:g> call this month, and nobody said how it is paid.</item>
-        <item quantity="other">No limit counts Another API key: <xliff:g id="count" example="3">%1$d</xliff:g> calls this month, and nobody said how it is paid.</item>
+        <item quantity="one">No limit counts one of the API keys: <xliff:g id="count" example="1">%1$d</xliff:g> call this month, and nobody said how it is paid.</item>
+        <item quantity="other">No limit counts one of the API keys: <xliff:g id="count" example="3">%1$d</xliff:g> calls this month, and nobody said how it is paid.</item>
     </plurals>
     <string name="budget_uncounted_many">No limit counts these keys, because nobody said how they are paid:</string>
     <!-- How often a key was used. -->
@@ -5966,7 +5956,7 @@
     <!-- [sign-ins] Accounts and keys with which AI models and services are used. A sign-in is such an account, not the act of signing in. The vault keeps them on a computer. A provider is the company behind an account. -->
     <!-- Title of the page, and its first tab. -->
     <string name="sign_ins_title">Sign-ins &amp; keys</string>
-    <!-- The second tab: passwords and keys that the person has saved. At most 14 letters. -->
+    <!-- The second tab: passwords and keys that the person has saved. Room for at most 14 letters. -->
     <string name="sign_ins_secrets">Secrets</string>
     <!-- Placeholder in the field that searches. A command. -->
     <string name="sign_ins_search">Search sign-ins and keys</string>
@@ -5996,8 +5986,7 @@
     <string name="sign_in_added">added <xliff:g id="date" example="24 Dec">%1$s</xliff:g></string>
     <!-- What an entry is, between other facts in one line, so without a full stop. The computer has the original. -->
     <string name="sign_in_copy">A copy of the one on <xliff:g id="computer" example="Studio">%1$s</xliff:g></string>
-    <!-- The original is on another computer. -->
-    <string name="sign_in_copy_unknown">A copy kept on another computer</string>
+    <string name="sign_in_copy_unknown">A copy. The original is on another computer.</string>
     <!-- Where something is or counts. -->
     <string name="sign_in_only_on">Only on <xliff:g id="computer" example="Studio">%1$s</xliff:g></string>
     <!-- State of an entry: it can be used. -->
@@ -6370,8 +6359,8 @@
     <!-- “It” is the permission. -->
     <string name="secret_removing_on">Revoking… It still counts on <xliff:g id="computer" example="Studio">%1$s</xliff:g> until <xliff:g id="computer" example="Studio">%1$s</xliff:g> has heard of it.</string>
     <!-- “It” is the permission. Both times it’s the same computer: the second time you may say “it”. -->
-    <string name="secret_removing_on_unknown">Revoking… It still counts on a computer that isn’t paired here until a computer that isn’t paired here has heard of it.</string>
-    <string name="secret_removal_not_confirmed"><xliff:g id="computer" example="Studio">%1$s</xliff:g> hasn’t confirmed this yet. It may still have access.</string>
+    <string name="secret_removing_on_unknown">Revoking… It still counts on a computer that isn’t paired here until that computer has heard of it.</string>
+    <string name="secret_removal_not_confirmed"><xliff:g id="computer" example="Studio">%1$s</xliff:g> hasn’t confirmed this yet. The permission may still count there.</string>
     <string name="secret_removal_not_confirmed_unknown">A computer that isn’t paired here hasn’t confirmed this yet.</string>
     <!-- State of a permission. -->
     <string name="secret_revoked_on">Revoked on <xliff:g id="computer" example="Studio">%1$s</xliff:g></string>
@@ -6406,7 +6395,7 @@
     <!-- “It” is the permission. -->
     <string name="secret_revoke_on_other">It still counts on <xliff:g id="computer" example="Studio">%1$s</xliff:g> until <xliff:g id="computer" example="Studio">%1$s</xliff:g> has heard of it.</string>
     <!-- “It” is the permission. Both times it’s the same computer: the second time you may say “it”. -->
-    <string name="secret_revoke_on_other_unknown">It still counts on a computer that isn’t paired here until a computer that isn’t paired here has heard of it.</string>
+    <string name="secret_revoke_on_other_unknown">It still counts on a computer that isn’t paired here until that computer has heard of it.</string>
     <plurals name="secret_revoke_versions">
         <item quantity="one"><xliff:g id="count" example="1">%1$d</xliff:g> version of this permission ends.</item>
         <item quantity="other"><xliff:g id="count" example="3">%1$d</xliff:g> versions of this permission end together.</item>
@@ -6422,9 +6411,9 @@
     <!-- “Syncs”: hears what is new from the others. -->
     <string name="secret_delete_elsewhere_text">It’s deleted from all of your computers. When <xliff:g id="computer" example="Studio">%1$s</xliff:g> syncs again, it removes this version but keeps a newer one. This doesn’t change the password with which you sign in to <xliff:g id="computer" example="Studio">%1$s</xliff:g>.</string>
     <!-- “Syncs”: hears what is new from the others. All three times it’s the same computer. -->
-    <string name="secret_delete_elsewhere_text_unknown">It’s deleted from all of your computers. When another computer syncs again, it removes this version but keeps a newer one. This doesn’t change the password with which you sign in to another computer.</string>
+    <string name="secret_delete_elsewhere_text_unknown">It’s deleted from all of your computers. When another computer syncs again, it removes this version but keeps a newer one. This doesn’t change the password with which you sign in to that computer.</string>
     <!-- “Syncs”: hears what is new from the others. All three times it’s the same computer. -->
-    <string name="secret_delete_elsewhere_text_unknown_with_id">It’s deleted from all of your computers. When another computer (<xliff:g id="id" example="4F2A">%1$s</xliff:g>) syncs again, it removes this version but keeps a newer one. This doesn’t change the password with which you sign in to another computer (<xliff:g id="id" example="4F2A">%1$s</xliff:g>).</string>
+    <string name="secret_delete_elsewhere_text_unknown_with_id">It’s deleted from all of your computers. When another computer (<xliff:g id="id" example="4F2A">%1$s</xliff:g>) syncs again, it removes this version but keeps a newer one. This doesn’t change the password with which you sign in to that computer.</string>
     <!-- “It” is the secret. -->
     <string name="secret_delete_text"><xliff:g id="computer" example="Studio">%1$s</xliff:g> removes it for good, with every permission on it.</string>
     <string name="secret_delete_text_all">Every computer removes it for good, with every permission on it. Computers that are off now remove it when they’re back.</string>
@@ -6830,7 +6819,7 @@
     <!-- “Its” is a computer’s. -->
     <string name="bell_none_of_both">None of its asks and approvals are on show.</string>
 
-    <!-- [hiring] Hiring a new Fonso from this phone: where it will work, its form, and what becomes of the hire. “It” is the new Fonso. A head is the Fonso that leads a project or a workspace. A persona is a ready set of behavior and skills. -->
+    <!-- [hiring] Hiring a new Fonso from this phone: where it will work, its form, and what becomes of the hire. Where nothing else is said, “it” is the new Fonso. A head is the Fonso that leads a project or a workspace. A persona is a ready set of behavior and skills. -->
     <!-- Not for translators: Fourth round, part A: hiring a Fonso, team and setup, vault recovery, and recordings that would be lost -->
     <!-- Title of the page. A command. -->
     <string name="hire_a_fonso_title">Hire a Fonso</string>
@@ -6896,8 +6885,8 @@
     <string name="hire_step_persona">Give it its persona and purpose</string>
     <!-- One of four steps. -->
     <string name="hire_step_start">Start its first chat on <xliff:g id="program" example="OpenCode 2">%1$s</xliff:g></string>
-    <!-- One of four steps. A harness is the program in which a Fonso runs. -->
-    <string name="hire_step_start_unknown">Start its first chat on Its harness</string>
+    <!-- One of four steps. “It” is the new Fonso. -->
+    <string name="hire_step_start_unknown">Start its first chat</string>
     <!-- One of four steps. -->
     <string name="hire_step_tell">Tell it who hired it and who it reports to</string>
     <!-- “This” is the page. -->
@@ -6916,9 +6905,9 @@
     <string name="hire_proposal_not_offered">The computer doesn’t offer this proposal to this phone.</string>
     <string name="hire_proposal_away">The computer isn’t answering. The phone tries again by itself.</string>
     <!-- [setup] The pages “Team” and “Setup” of a Fonso: to whom it reports, its AI model, its program and its rest. A harness is the program in which a Fonso runs, such as OpenCode or Claude Code. A plan is what the AI model reads before each answer. -->
-    <!-- Tab: with whom the Fonso works. At most 14 letters. -->
+    <!-- Tab: with whom the Fonso works. Room for at most 14 letters. -->
     <string name="setup_tab_team">Team</string>
-    <!-- Tab: how the Fonso is set. A noun. At most 14 letters. -->
+    <!-- Tab: how the Fonso is set. A noun. Room for at most 14 letters. -->
     <string name="setup_tab_setup">Setup</string>
     <!-- “Its” is the Fonso’s. -->
     <string name="setup_details_not_offered"><xliff:g id="computer" example="Studio">%1$s</xliff:g> doesn’t share its details with this phone.</string>
@@ -7402,11 +7391,11 @@
     <!-- “Projects & Workspaces” is the name of a page. -->
     <string name="journey_no_project_folder"><xliff:g id="computer" example="Studio">%1$s</xliff:g> has no folder for the project <xliff:g id="project" example="Garden">%2$s</xliff:g> yet. Choose one there first: open Alfonso on <xliff:g id="computer" example="Studio">%3$s</xliff:g>, then Projects &amp; Workspaces.</string>
     <!-- “Projects & Workspaces” is the name of a page. -->
-    <string name="journey_no_project_folder_unknown">Another computer has no folder for the project <xliff:g id="project" example="Garden">%1$s</xliff:g> yet. Choose one there first: open Alfonso on another computer, then Projects &amp; Workspaces.</string>
+    <string name="journey_no_project_folder_unknown">Another computer has no folder for the project <xliff:g id="project" example="Garden">%1$s</xliff:g> yet. Choose one there first: open Alfonso on that computer, then Projects &amp; Workspaces.</string>
     <!-- “Projects & Workspaces” is the name of a page. -->
     <string name="journey_no_workspace_folder"><xliff:g id="computer" example="Studio">%1$s</xliff:g> has no folder for the workspace <xliff:g id="workspace" example="Home">%2$s</xliff:g> yet. Choose one there first: open Alfonso on <xliff:g id="computer" example="Studio">%3$s</xliff:g>, then Projects &amp; Workspaces.</string>
     <!-- “Projects & Workspaces” is the name of a page. -->
-    <string name="journey_no_workspace_folder_unknown">Another computer has no folder for the workspace <xliff:g id="workspace" example="Home">%1$s</xliff:g> yet. Choose one there first: open Alfonso on another computer, then Projects &amp; Workspaces.</string>
+    <string name="journey_no_workspace_folder_unknown">Another computer has no folder for the workspace <xliff:g id="workspace" example="Home">%1$s</xliff:g> yet. Choose one there first: open Alfonso on that computer, then Projects &amp; Workspaces.</string>
     <string name="journey_too_many_chats"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> has more chats than one move can carry.</string>
     <string name="journey_declined">You didn’t confirm, so <xliff:g id="fonso" example="Mila">%1$s</xliff:g> didn’t move.</string>
     <string name="journey_couldnt_ask"><xliff:g id="computer" example="Studio">%1$s</xliff:g> couldn’t ask you to confirm, so <xliff:g id="fonso" example="Mila">%2$s</xliff:g> didn’t move.</string>
@@ -7447,7 +7436,7 @@
     <!-- “It” in the beginning is the move, “it over” the Fonso. -->
     <string name="journey_too_late">It can’t be stopped now: <xliff:g id="computer" example="Studio">%1$s</xliff:g> has started taking it over. It finishes on <xliff:g id="computer" example="Studio">%1$s</xliff:g>.</string>
     <!-- “It” in the beginning is the move, “it over” the Fonso. Both times it’s the same computer. -->
-    <string name="journey_too_late_unknown">It can’t be stopped now: another computer has started taking it over. It finishes on another computer.</string>
+    <string name="journey_too_late_unknown">It can’t be stopped now: another computer has started taking it over. It finishes there.</string>
     <string name="journey_stop_declined">You didn’t confirm, so nothing changed.</string>
     <string name="journey_stop_couldnt_ask"><xliff:g id="computer" example="Studio">%1$s</xliff:g> couldn’t ask you to confirm, so nothing changed.</string>
     <string name="journey_stop_no_move"><xliff:g id="computer" example="Studio">%1$s</xliff:g> has no move of <xliff:g id="fonso" example="Mila">%2$s</xliff:g> any more.</string>
@@ -7467,7 +7456,7 @@
     <!-- “Part”: what the service keeps for the Fonso. “It” is that part, except in “if it comes back”, where it is the Fonso. -->
     <string name="journey_lost_stayed"><xliff:g id="computer" example="Studio">%1$s</xliff:g> doesn’t run <xliff:g id="service" example="Credential Vault">%2$s</xliff:g>, so <xliff:g id="service" example="Credential Vault">%2$s</xliff:g>’s part of <xliff:g id="fonso" example="Mila">%3$s</xliff:g> stayed on <xliff:g id="other_computer" example="Attic">%4$s</xliff:g>. It goes with <xliff:g id="fonso" example="Mila">%3$s</xliff:g> if it comes back there, or once <xliff:g id="computer" example="Studio">%5$s</xliff:g> runs <xliff:g id="service" example="Credential Vault">%2$s</xliff:g>.</string>
     <!-- “Part”: what the service keeps for the Fonso. “It” is that part, except in “if it comes back”, where it is the Fonso. -->
-    <string name="journey_lost_stayed_unknown">Another computer doesn’t run <xliff:g id="service" example="Credential Vault">%1$s</xliff:g>, so <xliff:g id="service" example="Credential Vault">%1$s</xliff:g>’s part of <xliff:g id="fonso" example="Mila">%2$s</xliff:g> stayed on <xliff:g id="computer" example="Studio">%3$s</xliff:g>. It goes with <xliff:g id="fonso" example="Mila">%2$s</xliff:g> if it comes back there, or once another computer runs <xliff:g id="service" example="Credential Vault">%1$s</xliff:g>.</string>
+    <string name="journey_lost_stayed_unknown">Another computer doesn’t run <xliff:g id="service" example="Credential Vault">%1$s</xliff:g>, so <xliff:g id="service" example="Credential Vault">%1$s</xliff:g>’s part of <xliff:g id="fonso" example="Mila">%2$s</xliff:g> stayed on <xliff:g id="computer" example="Studio">%3$s</xliff:g>. It goes with <xliff:g id="fonso" example="Mila">%2$s</xliff:g> if it comes back there, or once the other computer runs <xliff:g id="service" example="Credential Vault">%1$s</xliff:g>.</string>
     <!-- “For it”: for the Fonso. {count} is a number of things, such as notes. -->
     <string name="journey_lost_some"><xliff:g id="service" example="Credential Vault">%1$s</xliff:g> on <xliff:g id="computer" example="Studio">%2$s</xliff:g> couldn’t carry <xliff:g id="count" example="3">%3$d</xliff:g> of what it keeps for it.</string>
     <!-- “For it”: for the Fonso. {count} is a number of things, such as notes. -->
@@ -7672,7 +7661,8 @@
     <string name="cat_state_not_ready">Not ready yet</string>
     <!-- State of a version on one computer. -->
     <string name="cat_not_ready_waiting">Not ready yet · Waiting for <xliff:g id="services" example="Automations and Credential Vault">%1$s</xliff:g></string>
-    <string name="cat_state_not_available">Not available on this computer</string>
+    <!-- How a package stands on one computer. Its name stands above. -->
+    <string name="cat_state_not_available">Not available there</string>
     <!-- State of a version: its computer can’t be reached. -->
     <string name="cat_state_offline">Offline</string>
     <!-- State of a version, or of a memory pack. -->
@@ -7698,10 +7688,12 @@
     <string name="cat_trouble_unclear_unknown">A service gave an answer that couldn’t be used. It tries again by itself.</string>
     <!-- “Package source”: the server from which packages come. “It” is the computer. -->
     <string name="cat_trouble_registry">The package source didn’t answer in time. It tries again by itself.</string>
-    <string name="cat_trouble_publisher">The publisher isn’t approved on this computer yet.</string>
-    <string name="cat_trouble_chosen">The choice on this computer changed meanwhile. The next try is about the new choice.</string>
-    <!-- “It” is the computer. -->
-    <string name="cat_trouble_other">This package isn’t ready on this computer yet. It tries again by itself.</string>
+    <!-- “There”: on the computer whose name stands above. Whoever made the package has to be approved, not to approve. -->
+    <string name="cat_trouble_publisher">The publisher isn’t approved there yet.</string>
+    <!-- “There”: on the computer whose name stands above. The choice is the chosen version. -->
+    <string name="cat_trouble_chosen">The choice there changed meanwhile. The next try is about the new choice.</string>
+    <!-- “There”: on the computer whose name stands above. -->
+    <string name="cat_trouble_other">This package isn’t ready there yet. The computer tries again by itself.</string>
     <!-- Below a version. -->
     <string name="cat_update_version">Update available · <xliff:g id="version" example="1.4.0">%1$s</xliff:g></string>
     <string name="cat_update_unknown">It isn’t known whether there’s a newer version</string>
@@ -8405,7 +8397,7 @@
     <!-- Mark of a tool that waits for a yes: it’s different. -->
     <string name="conn_wait_changed">Changed</string>
     <!-- “It” is the tool. -->
-    <string name="conn_wait_keys">It gives out keys, so it can’t be approved.</string>
+    <string name="conn_wait_keys">It gives out passwords or keys, so it can’t be approved.</string>
     <!-- “It” is the tool. -->
     <string name="conn_wait_recipients">It isn’t clear whom it reaches, so it can’t be approved.</string>
     <!-- “It” is a tool of a server. -->
@@ -8516,8 +8508,8 @@
     <string name="conn_choose_action">Choose an action</string>
     <!-- Button. A command. -->
     <string name="conn_add_rule_base">Add the rule</string>
-    <string name="conn_prev_any_all_except_named">Any Fonso may use every action on “<xliff:g id="connection" example="Google Mail">%1$s</xliff:g>” except sending email.</string>
-    <string name="conn_prev_any_all_except_plain">Any Fonso may use every action except sending email.</string>
+    <string name="conn_prev_any_all_except_named">Any Fonso may use every action on “<xliff:g id="connection" example="Google Mail">%1$s</xliff:g>”. This doesn’t cover sending email.</string>
+    <string name="conn_prev_any_all_except_plain">Any Fonso may use every action. This doesn’t cover sending email.</string>
     <string name="conn_prev_any_all_named">Any Fonso may use every action on “<xliff:g id="connection" example="Google Mail">%1$s</xliff:g>”.</string>
     <string name="conn_prev_any_all_plain">Any Fonso may use every action.</string>
     <!-- “Every time”: for any address or website. -->
@@ -8529,8 +8521,8 @@
     <string name="conn_prev_any_for_site_below">Any Fonso may use “<xliff:g id="action" example="Read pages">%1$s</xliff:g>” for “<xliff:g id="site" example="example.com">%2$s</xliff:g>” and its subdomains.</string>
     <!-- “Target”: an address or a website. -->
     <string name="conn_prev_any_for_unknown">Any Fonso may use “<xliff:g id="action" example="Send email">%1$s</xliff:g>” for an unknown target.</string>
-    <string name="conn_prev_no_all_except_named">No Fonso may use any action on “<xliff:g id="connection" example="Google Mail">%1$s</xliff:g>” except sending email.</string>
-    <string name="conn_prev_no_all_except_plain">No Fonso may use any action except sending email.</string>
+    <string name="conn_prev_no_all_except_named">No Fonso may use any action on “<xliff:g id="connection" example="Google Mail">%1$s</xliff:g>”. This doesn’t cover sending email.</string>
+    <string name="conn_prev_no_all_except_plain">No Fonso may use any action. This doesn’t cover sending email.</string>
     <string name="conn_prev_no_all_named">No Fonso may use any action on “<xliff:g id="connection" example="Google Mail">%1$s</xliff:g>”.</string>
     <string name="conn_prev_no_all_plain">No Fonso may use any action.</string>
     <!-- “Every time”: for any address or website. -->
@@ -8542,8 +8534,8 @@
     <string name="conn_prev_no_for_site_below">No Fonso may use “<xliff:g id="action" example="Read pages">%1$s</xliff:g>” for “<xliff:g id="site" example="example.com">%2$s</xliff:g>” and its subdomains.</string>
     <!-- “Target”: an address or a website. -->
     <string name="conn_prev_no_for_unknown">No Fonso may use “<xliff:g id="action" example="Send email">%1$s</xliff:g>” for an unknown target.</string>
-    <string name="conn_prev_may_all_except_named"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> may use every action on “<xliff:g id="connection" example="Google Mail">%2$s</xliff:g>” except sending email.</string>
-    <string name="conn_prev_may_all_except_plain"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> may use every action except sending email.</string>
+    <string name="conn_prev_may_all_except_named"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> may use every action on “<xliff:g id="connection" example="Google Mail">%2$s</xliff:g>”. This doesn’t cover sending email.</string>
+    <string name="conn_prev_may_all_except_plain"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> may use every action. This doesn’t cover sending email.</string>
     <string name="conn_prev_may_all_named"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> may use every action on “<xliff:g id="connection" example="Google Mail">%2$s</xliff:g>”.</string>
     <string name="conn_prev_may_all_plain"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> may use every action.</string>
     <!-- “Every time”: for any address or website. -->
@@ -8556,8 +8548,8 @@
     <string name="conn_prev_may_for_site_below"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> may use “<xliff:g id="action" example="Read pages">%2$s</xliff:g>” for “<xliff:g id="site" example="example.com">%3$s</xliff:g>” and its subdomains.</string>
     <!-- “Target”: an address or a website. -->
     <string name="conn_prev_may_for_unknown"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> may use “<xliff:g id="action" example="Send email">%2$s</xliff:g>” for an unknown target.</string>
-    <string name="conn_prev_may_not_all_except_named"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> may not use any action on “<xliff:g id="connection" example="Google Mail">%2$s</xliff:g>” except sending email.</string>
-    <string name="conn_prev_may_not_all_except_plain"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> may not use any action except sending email.</string>
+    <string name="conn_prev_may_not_all_except_named"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> may not use any action on “<xliff:g id="connection" example="Google Mail">%2$s</xliff:g>”. This doesn’t cover sending email.</string>
+    <string name="conn_prev_may_not_all_except_plain"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> may not use any action. This doesn’t cover sending email.</string>
     <string name="conn_prev_may_not_all_named"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> may not use any action on “<xliff:g id="connection" example="Google Mail">%2$s</xliff:g>”.</string>
     <string name="conn_prev_may_not_all_plain"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> may not use any action.</string>
     <!-- “Every time”: for any address or website. -->
@@ -8723,7 +8715,7 @@
     <string name="call_looking_up">Looking it up</string>
     <!-- State of the call: the Fonso works on what was asked. Past tense. -->
     <string name="call_passed_to">Passed to <xliff:g id="fonso" example="Mila">%1$s</xliff:g></string>
-    <!-- Name below a button: the camera on or off. At most 12 letters. -->
+    <!-- Name below a button: the camera on or off. Room for at most 12 letters. -->
     <string name="call_camera">Camera</string>
     <string name="call_camera_denied">To use the camera, allow access in Settings.</string>
     <!-- “Camera” is the name of a button. -->
@@ -8756,22 +8748,23 @@
     <string name="call_unpaired">This phone isn’t paired with <xliff:g id="computer" example="Studio">%1$s</xliff:g> anymore.</string>
     <string name="call_android_refused">This phone didn’t allow this call. Try again.</string>
     <string name="call_end_forgot">The call ended: the computer no longer knows it.</string>
-    <string name="call_start_forgot">Couldn’t start the call: the computer no longer knows it.</string>
+    <!-- The computer had agreed to this call, and lost it before it began, for example by a restart. -->
+    <string name="call_start_forgot">Couldn’t start the call: the computer no longer has it.</string>
     <string name="call_end_provider">The call ended: the connection was lost.</string>
     <string name="call_start_provider">Couldn’t start the call: the connection was lost.</string>
-    <string name="call_end_permission">The call ended: the computer’s permission ran out.</string>
+    <string name="call_end_permission">The call ended: the time that the computer had allowed for it is over.</string>
     <string name="call_start_permission">Couldn’t start the call: the computer didn’t give permission for it.</string>
     <string name="call_end_no_connection"><xliff:g id="computer" example="Studio">%1$s</xliff:g> isn’t connected, so the call ended.</string>
     <string name="call_start_no_connection"><xliff:g id="computer" example="Studio">%1$s</xliff:g> isn’t connected. Try again.</string>
     <string name="call_end_not_stored">The call ended because this phone’s storage failed.</string>
     <string name="call_start_not_stored">Couldn’t start the call because this phone’s storage failed.</string>
-    <!-- Name below a button: the microphone on. A command. At most 12 letters. -->
+    <!-- Name below a button: the microphone on. A command. Room for at most 12 letters. -->
     <string name="call_unmute">Unmute</string>
-    <!-- Name below a button: the microphone off. A command. At most 12 letters. -->
+    <!-- Name below a button: the microphone off. A command. Room for at most 12 letters. -->
     <string name="call_mute">Mute</string>
     <!-- State of the call: the microphone is off. -->
     <string name="call_muted">Muted</string>
-    <!-- Name below a button: the loudspeaker of the phone. At most 12 letters. -->
+    <!-- Name below a button: the loudspeaker of the phone. Room for at most 12 letters. -->
     <string name="call_speaker">Speaker</string>
     <!-- In a list of what the sound comes from: the part of the phone that is held to the ear. Headphones and cars have their own names. -->
     <string name="call_way_phone">Phone</string>
@@ -8919,9 +8912,9 @@
     <string name="drawing_box">Box</string>
     <!-- A tool: puts words on the photo. -->
     <string name="drawing_text">Text</string>
-    <!-- Choice for a box: only its edge. At most 12 letters. -->
+    <!-- Choice for a box: only its edge. Room for at most 12 letters. -->
     <string name="drawing_outline">Outline</string>
-    <!-- Choice for a box: it hides what is below. At most 12 letters. -->
+    <!-- Choice for a box: it hides what is below. Room for at most 12 letters. -->
     <string name="drawing_cover">Cover</string>
     <!-- How thick a line is. -->
     <string name="drawing_thin">Thin</string>
@@ -9339,9 +9332,9 @@
     <string name="deletion_title">Your account will be deleted</string>
 
     <!-- [artifacts] The tabs of a Fonso, and what it has made. An artifact is a page or a document of a Fonso. -->
-    <!-- Tab: what the Fonso works on. At most 14 letters. -->
+    <!-- Tab: what the Fonso works on. Room for at most 14 letters. -->
     <string name="board_tab">Board</string>
-    <!-- Tab: what the Fonso has made. At most 14 letters. -->
+    <!-- Tab: what the Fonso has made. Room for at most 14 letters. -->
     <string name="artifacts_tab">Artifacts</string>
     <string name="artifacts_and_more" translatable="false"><xliff:g id="count" example="3">%1$d</xliff:g>+</string>
     <!-- Heading above documents with new answers to the person’s notes. -->
@@ -9407,7 +9400,7 @@
     <string name="filter_is_on">on</string>
 
     <!-- [notices] Notices: messages of Fonsos and programs that need no answer. To mute them is to stop getting them. -->
-    <!-- Tab. At most 14 letters with the number. -->
+    <!-- Tab. Room for at most 14 letters with the number. -->
     <string name="bell_tab_notices">Notices <xliff:g id="count" example="3">%1$d</xliff:g></string>
     <!-- Title of the page. -->
     <string name="notices_title">Notices</string>
@@ -9481,11 +9474,11 @@
     <string name="panel_per_token">Pay per token</string>
     <!-- Which model has really answered. -->
     <string name="panel_instead">Answered by <xliff:g id="model" example="Claude Opus">%1$s</xliff:g> instead of <xliff:g id="other_model" example="Claude Sonnet">%2$s</xliff:g></string>
-    <!-- How fast a model works. At most 12 letters. -->
+    <!-- How fast a model works. Room for at most 12 letters. -->
     <string name="panel_fast">Fast</string>
-    <!-- How fast a model works. At most 12 letters. -->
+    <!-- How fast a model works. Room for at most 12 letters. -->
     <string name="panel_standard">Standard</string>
-    <!-- How fast a model works. At most 12 letters. -->
+    <!-- How fast a model works. Room for at most 12 letters. -->
     <string name="panel_ultrafast">Ultrafast</string>
     <!-- Mark of the choice that counts when nobody chooses. Small at the beginning. -->
     <string name="panel_default">default</string>
