@@ -24,11 +24,13 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.bridge.Asker
 import io.cortexkit.alfonso.bridge.FonsoId
@@ -64,8 +66,10 @@ import io.cortexkit.alfonso.ui.rememberTalk
 import io.cortexkit.alfonso.ui.things.shown
 import io.cortexkit.alfonso.ui.windowLayout
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.robolectric.shadows.ShadowInstrumentation
 
 // A test has no window around its screen, so the size is the one that the display was given.
 @SuppressLint("ConfigurationScreenWidthHeight")
@@ -130,6 +134,22 @@ class DeskTest : ScreenTest() {
     @Test fun `wide overview`() = looks("desk-overview", Display.desks) { Overview() }
 
     @Test fun `board beside the chat`() = looks("desk-board-and-chat", Display.desks) { BesideChat() }
+
+    @Test fun `who goes through the rail with a keyboard sees at which Fonso they are`() {
+        // Android knows a finger and keys, and a button only gets the focus with keys.
+        ShadowInstrumentation.getInstrumentation().setInTouchMode(false)
+        screen({ overview(harbour.fonso, {}) }, Display.Desk720) {
+            for (name in listOf("Harbour", "Tally")) {
+                val place = onNodeWithContentDescription(name).getUnclippedBoundsInRoot()
+                // Between the ring of the chosen one and the picture.
+                val colorBeside = { colorAt(place.left.value.toInt() + 4, ((place.top + place.bottom) / 2).value.toInt()) }
+                val before = colorBeside()
+                onNodeWithContentDescription(name).requestFocus()
+                waitForIdle()
+                assertNotEquals(name, before, colorBeside())
+            }
+        }
+    }
 
     @Test fun `the keyboard lifts the composer but not the rail`() {
         val display = Display.Desk840Keyboard
