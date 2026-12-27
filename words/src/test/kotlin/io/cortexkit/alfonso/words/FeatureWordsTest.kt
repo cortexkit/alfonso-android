@@ -42,6 +42,7 @@ import io.cortexkit.alfonso.bridge.features.QuotasPage
 import io.cortexkit.alfonso.bridge.features.SecretsPage
 import io.cortexkit.alfonso.bridge.features.SignInsPage
 import io.cortexkit.alfonso.bridge.features.VerifyPage
+import io.cortexkit.alfonso.bridge.features.WorkerPage
 import io.cortexkit.alfonso.bridge.history.By
 import io.cortexkit.alfonso.bridge.history.Device
 import io.cortexkit.alfonso.bridge.history.DeviceKind
@@ -98,6 +99,7 @@ class FeatureWordsTest {
         override fun quotas(page: QuotasPage) {}
         override fun secrets(page: SecretsPage) {}
         override fun signIns(page: SignInsPage) {}
+        override fun worker(page: WorkerPage) {}
     }
 
     private val examples by lazy {

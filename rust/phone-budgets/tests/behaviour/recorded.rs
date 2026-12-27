@@ -296,6 +296,7 @@ fn the_smaller_answers_make_the_same_page() {
         other => panic!("{other:?}"),
     };
     let times: Vec<_> = rows.iter().map(at).collect();
-    assert_eq!(times, [1_767_340_799_996, 1_767_340_799_998]);
+    // The clock of that computer went back between the two. The page goes by the time that a person reads.
+    assert_eq!(times, [1_767_340_799_998, 1_767_340_799_996]);
     assert_eq!(phone.asked(0, EVENTS), None);
 }

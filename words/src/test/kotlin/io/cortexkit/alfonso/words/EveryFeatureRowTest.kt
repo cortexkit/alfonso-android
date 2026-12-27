@@ -24,6 +24,7 @@ import io.cortexkit.alfonso.bridge.features.QuotasPage
 import io.cortexkit.alfonso.bridge.features.SecretsPage
 import io.cortexkit.alfonso.bridge.features.SignInsPage
 import io.cortexkit.alfonso.bridge.features.VerifyPage
+import io.cortexkit.alfonso.bridge.features.WorkerPage
 import io.cortexkit.alfonso.bridge.history.Whose
 import io.cortexkit.alfonso.bridge.journey.Busy
 import io.cortexkit.alfonso.bridge.journey.CardState
@@ -57,6 +58,7 @@ import io.cortexkit.alfonso.bridge.signins.GroupKind
 import io.cortexkit.alfonso.bridge.signins.SheetShows
 import io.cortexkit.alfonso.bridge.signins.Shows as SignInShows
 import io.cortexkit.alfonso.bridge.signins.What as SignInWhat
+import io.cortexkit.alfonso.bridge.worker.Action as WorkerAction
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -99,6 +101,7 @@ class EveryFeatureRowTest {
         override fun secrets(page: SecretsPage) {}
         override fun signIns(page: SignInsPage) {}
         override fun verify(page: VerifyPage) {}
+        override fun worker(page: WorkerPage) {}
     }
 
     // ---- Flows ----
@@ -701,6 +704,33 @@ class EveryFeatureRowTest {
 
     @Test
     fun `what a persona is made of`() = read("persona", PersonaRead(), setOf("makeup_persona_"), labels = emptySet())
+
+    // ---- Pausing and stopping a worker ----
+
+    private class WorkerRead : Reads() {
+        private var count = 0
+
+        override fun worker(page: WorkerPage) {
+            // Every other page belongs to a Fonso without a name.
+            val fonso = "Juniper".takeIf { count++ % 2 == 0 }
+            val controls = page.controls
+            ours(WorkerWords.state(controls.state, fonso))
+            for (action in WorkerAction.entries) ours(WorkerWords.action(action, action == controls.sending))
+            controls.notice?.let { ours(WorkerWords.notice(it, fonso, page.computer)) }
+            controls.question?.let {
+                ours(WorkerWords.loss(it.loss))
+                WorkerWords.lossesToMark(it.loss).forEach(::ours)
+                ours(WorkerWords.fonsoSees(fonso))
+            }
+        }
+    }
+
+    @Test
+    fun `pausing and stopping a worker`() = read(
+        "worker", WorkerRead(), setOf("worker_"),
+        labels = setOf("worker_confirm_title", "worker_copy_details", "worker_dont_stop", "worker_since", "worker_stop_lose"),
+        others = setOf("worker_inside"),
+    )
 
     // ---- What is the same for all pages ----
 
