@@ -29,19 +29,23 @@ public final class RoomListFacts extends Table {
 
   public boolean isRead() { int o = __offset(4); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public boolean isWhole() { int o = __offset(6); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean mayCome() { int o = __offset(8); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createRoomListFacts(FlatBufferBuilder builder,
       boolean isRead,
-      boolean isWhole) {
-    builder.startTable(2);
+      boolean isWhole,
+      boolean mayCome) {
+    builder.startTable(3);
+    RoomListFacts.addMayCome(builder, mayCome);
     RoomListFacts.addIsWhole(builder, isWhole);
     RoomListFacts.addIsRead(builder, isRead);
     return RoomListFacts.endRoomListFacts(builder);
   }
 
-  public static void startRoomListFacts(FlatBufferBuilder builder) { builder.startTable(2); }
+  public static void startRoomListFacts(FlatBufferBuilder builder) { builder.startTable(3); }
   public static void addIsRead(FlatBufferBuilder builder, boolean isRead) { builder.addBoolean(0, isRead, false); }
   public static void addIsWhole(FlatBufferBuilder builder, boolean isWhole) { builder.addBoolean(1, isWhole, false); }
+  public static void addMayCome(FlatBufferBuilder builder, boolean mayCome) { builder.addBoolean(2, mayCome, false); }
   public static int endRoomListFacts(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

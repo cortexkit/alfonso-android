@@ -129,3 +129,23 @@ fn a_reading_of_the_fleet_that_its_watch_makes_needless_opens_no_second_watch() 
     );
     assert_eq!(world.tally.watches[&Service::Fleet], 1);
 }
+
+/// Before the first list, whoever looks at the rooms has to know whether one is on its way or only comes with a computer that comes back.
+#[test]
+fn whether_a_first_list_may_come_follows_the_computers() {
+    let mut world = World::new(1, 1);
+    world.change_truth(|truth| {
+        truth.hire(0);
+        truth.rooms.insert((0, "rm_1".into()), 1);
+    });
+    world.vanish(0, 0);
+    world.open();
+    world.show(View::Rooms);
+    world.run(MINUTE);
+    let facts = |world: &World| world.screens.room_list.facts.expect("the page is there");
+    assert!(!facts(&world).is_read && !facts(&world).may_come);
+
+    world.come_back(0);
+    world.run(MINUTE);
+    assert!(facts(&world).is_read && facts(&world).may_come);
+}

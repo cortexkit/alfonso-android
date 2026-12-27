@@ -5,6 +5,7 @@ import io.cortexkit.alfonso.bridge.PersonaInfo
 import io.cortexkit.alfonso.bridge.PersonaSource
 import io.cortexkit.alfonso.bridge.features.NameOfModel
 import io.cortexkit.alfonso.bridge.programs.ModelsWhy
+import io.cortexkit.alfonso.bridge.programs.Program
 import io.cortexkit.alfonso.bridge.setup.ApplyButton
 import io.cortexkit.alfonso.bridge.setup.Begins
 import io.cortexkit.alfonso.bridge.setup.Change
@@ -350,7 +351,7 @@ object SetupWords {
     fun modelsNote(models: ModelList?, program: Harness? = null, computer: ComputerName? = null): Sentence? = when (models) {
         // OpenCode's program has "2" in its name, also when the computer calls the harness only "OpenCode".
         is ModelList.NothingToChoose -> noModels(
-            models.why, program?.let { if (it.id == "opencode2") words(R.string.program_opencode) else harnessFilling(it) }, computer,
+            models.why, program?.let { if (it.program == Program.OpenCode) words(R.string.program_opencode) else harnessFilling(it) }, computer,
         )
         null -> say(R.string.setup_models_reading)
         ModelList.Failed -> say(R.string.setup_models_failed)
@@ -685,15 +686,7 @@ object SetupWords {
 
     private fun harnessFilling(harness: Harness?): Filling {
         if (harness == null) return calledProgram(null)
-        nameOf(harness.name?.takeIf { '/' !in it })?.let { return it }
-        return when (harness.id) {
-            "opencode2" -> words(R.string.program_opencode)
-            "claude-code" -> words(R.string.program_claude_code)
-            "broca" -> words(R.string.program_model_runner)
-            "antigravity" -> words(R.string.program_antigravity)
-            "pi" -> words(R.string.program_pi)
-            else -> calledProgram(null)
-        }
+        return nameOf(harness.name?.takeIf { '/' !in it }) ?: HomeWords.program(harness.program)
     }
 
     private fun modelFilling(model: Model, models: List<NameOfModel>): Filling {

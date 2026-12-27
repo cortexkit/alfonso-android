@@ -544,7 +544,7 @@ impl Lane {
     pub fn cannot_say(&self, program: &Program) -> bool {
         let is_shut = self.offers.is_some_and(|offers| !offers.status) || self.status_is_closed;
         is_shut
-            || matches!(program, Program::Other(_))
+            || matches!(program, Program::ModelRunner | Program::Other(_))
             || matches!(self.knows(program), Knows::Strange)
     }
 

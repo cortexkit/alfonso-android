@@ -9,8 +9,8 @@ use phone_all::{Members, MembersPage};
 use phone_changes::{Member, Tap};
 use phone_feature::world::{Dice, Said, Toy, run};
 use phone_feature::{
-    Call, Change, ComputerKey, Event, Facts, Feature, FonsoId, Millis, Now, OpenRoom, Order, Owed,
-    PendingChange, Random, RoomId, RoomMember, RoomPending, Rsvp, TapEnd,
+    BoardTrouble, Call, Change, ComputerKey, Event, Facts, Feature, FonsoId, Millis, Now, OpenRoom,
+    Order, Owed, PendingChange, Random, RoomId, RoomMember, RoomPending, Rsvp, TapEnd,
 };
 use phone_members::{
     Act, Deed, Did, Draft, How, Joins, Look, NotMade, Open, Page, Refusal, RepairEnd, RoomPage,
@@ -743,6 +743,39 @@ fn the_sheet_ends_with_the_room_that_was_made() {
     };
     assert_eq!((made.room.as_str(), made.is_there), ("rm_1", true));
     assert_eq!(phone.hears(Event::Closed(PAGE)), []);
+}
+
+/// While nobody knows the members, the sheet can only say what stands in the way, and it has that from the room's page.
+#[test]
+fn the_page_says_why_nothing_comes_of_the_room() {
+    let mut dice = Dice::new(1);
+    let theirs = Theirs {
+        computer: computer(1, "studio", None).key,
+        state: RoomState::Active,
+        ..Theirs::new(&mut dice)
+    };
+    let room: RoomId = "rm_1".into();
+    let unread = OpenRoom {
+        members: None,
+        ..theirs.as_read(&room, 0)
+    };
+    let with = |trouble| Facts {
+        room_trouble: trouble,
+        ..studio(Some(unread.clone()))
+    };
+    let refused = with(Some(BoardTrouble::NotOffered));
+    let mut phone = Phone::new(Members::new(Random::system()), refused);
+    phone.hears(Event::Opened(PAGE, Open::Room(room)));
+    assert_eq!(phone.page().trouble, Some(BoardTrouble::NotOffered));
+    // With the reason alone the page is another one, and the screen gets it.
+    phone.facts = Arc::new(with(None));
+    phone.hears(Event::Facts);
+    assert_eq!(phone.page().trouble, None);
+
+    // A new room has nothing to do with the one below it.
+    phone.facts = Arc::new(with(Some(BoardTrouble::Fails)));
+    phone.hears(Event::Opened(PAGE, Open::NewRoom(Draft::default())));
+    assert_eq!(phone.page().trouble, None);
 }
 
 #[test]

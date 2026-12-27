@@ -1,12 +1,16 @@
 // Made by rust/phone-mirror from rust/phone-setup/src/moves.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.setup
 
+import io.cortexkit.alfonso.bridge.programs.Program
+
 /** A program that runs Fonsos. */
 data class Harness(
-    /** What the computers call it. */
+    /** What its computer calls it. That's what goes back to the computer. */
     val id: String,
     /** Its name. `null` for one that this version of the app doesn't know and whose computer hasn't said it. */
     val name: String?,
+    /** Which program that is. Two words can mean the same one, so whoever compares or names a harness takes this. */
+    val program: Program,
 )
 
 /** A harness on the first page of the sheet "Move to another harness…". */

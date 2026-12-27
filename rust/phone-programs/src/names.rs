@@ -1,4 +1,5 @@
-//! The programs, by the names that the computers have for them.
+//! The programs, by the names that the computers have for them. **This is the only place that knows these words,** because one program can have two
+//! of them. What goes back to a computer is the word that it has used itself, and not one from here.
 
 use std::sync::Arc;
 
@@ -13,6 +14,8 @@ pub enum Program {
     OpenCode,
     /// Pi. CortexKit can set up the person's own copy, not install another one.
     Pi,
+    /// Our own one, that needs nothing installed. The computers call it `broca`, and it's called Model Runner.
+    ModelRunner,
     /// One that this version doesn't know, by the computer's name for it. There are no sentences about it, so it's never
     /// installed from here.
     Other(Arc<str>),
@@ -29,7 +32,48 @@ impl Program {
             "antigravity" => Self::Antigravity,
             "opencode" | "opencode2" => Self::OpenCode,
             "pi" => Self::Pi,
+            "broca" => Self::ModelRunner,
             other => Self::Other(other.into()),
+        }
+    }
+
+    /// Whether two words of computers mean the same program.
+    pub fn are_one(one: &str, other: &str) -> bool {
+        Self::named(one) == Self::named(other)
+    }
+
+    /// Its name for a person. `None` for one that this version doesn't know.
+    pub fn name(&self) -> Option<&'static str> {
+        Some(match self {
+            Self::ClaudeCode => "Claude Code",
+            Self::Antigravity => "Antigravity",
+            Self::OpenCode => "OpenCode 2",
+            Self::Pi => "Pi",
+            Self::ModelRunner => "Model Runner",
+            Self::Other(_) => return None,
+        })
+    }
+
+    /// The word under which this phone keeps it, whichever one a computer has used. Never for a call.
+    pub fn word(&self) -> &str {
+        match self {
+            Self::ClaudeCode => "claude-code",
+            Self::Antigravity => "antigravity",
+            Self::OpenCode => "opencode2",
+            Self::Pi => "pi",
+            Self::ModelRunner => "broca",
+            Self::Other(word) => word,
+        }
+    }
+
+    /// The service of a computer that runs its chats. `None` for one that this version doesn't know.
+    pub fn module(&self) -> Option<&'static str> {
+        match self {
+            Self::ClaudeCode | Self::Antigravity | Self::OpenCode | Self::Pi => {
+                Some("thalamus-harness")
+            }
+            Self::ModelRunner => Some("broca"),
+            Self::Other(_) => None,
         }
     }
 
@@ -40,7 +84,7 @@ impl Program {
             Self::Antigravity => Some("antigravity"),
             Self::OpenCode => Some("opencode"),
             Self::Pi => Some("pi"),
-            Self::Other(_) => None,
+            Self::ModelRunner | Self::Other(_) => None,
         }
     }
 }

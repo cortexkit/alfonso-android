@@ -50,6 +50,7 @@ import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.design.Face
@@ -212,7 +213,7 @@ private fun WritingField(desk: Desk, writes: Writes, onHigh: (Int) -> Unit) {
     val focus = remember(writes) { FocusRequester() }
     LaunchedEffect(writes) { focus.requestFocus() }
     val style = with(density) {
-        TextStyle(color, (desk.chosen.width.letters * view.scale).toSp(), FontWeight(Face.PHONE.weightFor(LETTERS)), platformStyle = PlatformTextStyle(includeFontPadding = false))
+        TextStyle(color, (desk.chosen.width.letters * view.scale).toSp(), FontWeight(Face.PHONE.weightFor(LETTERS)), platformStyle = PlatformTextStyle(includeFontPadding = false), textDirection = TextDirection.Content)
     }
     BasicTextField(
         writes.field,

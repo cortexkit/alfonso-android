@@ -116,7 +116,7 @@ class NotesTest : ScreenTest() {
     @Test
     fun writing() {
         looks("66-writing", Display.all + Display.Keyboard, { opens("Say that") }) { Shown(notes()) }
-        looks("67-suggesting", Display.all + Display.Keyboard, { opens("People asked") }) { Shown(notes(listOf(suggestion, railNote, stoneNote))) }
+        looks("67-suggesting", Display.all + Display.Keyboard + Display.Side + Display.SideKeyboard, { opens("People asked") }) { Shown(notes(listOf(suggestion, railNote, stoneNote))) }
         looks("writing-empty", before = { opens("The rail is on") }) { Shown(notes(listOf(NoteRow(note("one", Kind.Question, "", RAIL, Stands.Draft), emptyList())))) }
         looks("writing-too-long", before = { opens("Say that") }) {
             Shown(notes(listOf(NoteRow(upperNote.row.copy(problem = Problem.TooLong(io.cortexkit.alfonso.bridge.notes.TooLong.Words, 65_536)), emptyList())), about = about.copy(kept = Kept.Failed)))

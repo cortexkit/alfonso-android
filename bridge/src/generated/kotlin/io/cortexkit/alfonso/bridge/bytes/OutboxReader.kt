@@ -25,6 +25,7 @@ import io.cortexkit.alfonso.bridge.flat.InOutboxWhy as FlatInOutboxWhy
 import io.cortexkit.alfonso.bridge.flat.InOutboxWhyVariant as FlatInOutboxWhyVariant
 import io.cortexkit.alfonso.bridge.flat.InOutboxWithoutEnd as FlatInOutboxWithoutEnd
 import io.cortexkit.alfonso.bridge.flat.InOutboxWithoutEndVariant as FlatInOutboxWithoutEndVariant
+import io.cortexkit.alfonso.bridge.flat.InProgramsProgram as FlatInProgramsProgram
 import io.cortexkit.alfonso.bridge.outbox.Address as AddressOfOutbox
 import io.cortexkit.alfonso.bridge.outbox.Awaits as AwaitsOfOutbox
 import io.cortexkit.alfonso.bridge.outbox.FileId as FileIdOfOutbox
@@ -66,6 +67,8 @@ internal class OutboxReader(private val all: DownReader) {
     private val inOutboxToRoomRoom = FlatInOutboxRoom()
     private val inOutboxWaitsForRefusalBy = FlatInOutboxForNow()
     private val inOutboxWhyFileWhy = FlatInOutboxFileTrouble()
+    private val inOutboxWhyNoProgramHarness = FlatInProgramsProgram()
+    private val inOutboxWhyProgramSwitchedOffHarness = FlatInProgramsProgram()
     private val inOutboxWhyRefusedBy = FlatInOutboxForNow()
     private val inOutboxWhyRequestTooLongSize = FlatInOutboxRequestTooLong()
     private val inOutboxWithoutEndRefusalBy = FlatInOutboxForNow()
@@ -225,8 +228,13 @@ internal class OutboxReader(private val all: DownReader) {
         FlatInOutboxWhyVariant.Paused -> WhyOfOutbox.Paused
         FlatInOutboxWhyVariant.NoAccount -> WhyOfOutbox.NoAccount
         FlatInOutboxWhyVariant.SpendingPlacementChanged -> WhyOfOutbox.SpendingPlacementChanged
-        FlatInOutboxWhyVariant.NoProgram -> WhyOfOutbox.NoProgram(harness = from.harness(), isBroken = from.isBroken())
-        FlatInOutboxWhyVariant.ProgramSwitchedOff -> WhyOfOutbox.ProgramSwitchedOff(harness = from.harness())
+        FlatInOutboxWhyVariant.NoProgram -> WhyOfOutbox.NoProgram(
+            harness = from.harness(inOutboxWhyNoProgramHarness)?.let { all.programs.inProgramsProgram(it) },
+            isBroken = from.isBroken(),
+        )
+        FlatInOutboxWhyVariant.ProgramSwitchedOff -> WhyOfOutbox.ProgramSwitchedOff(
+            harness = from.harness(inOutboxWhyProgramSwitchedOffHarness)?.let { all.programs.inProgramsProgram(it) },
+        )
         FlatInOutboxWhyVariant.NoFolder -> WhyOfOutbox.NoFolder(path = from.path())
         FlatInOutboxWhyVariant.NotRestored -> WhyOfOutbox.NotRestored(reason = inOutboxNotBack(from.reason()), path = from.path())
         FlatInOutboxWhyVariant.NotBackedUp -> WhyOfOutbox.NotBackedUp

@@ -533,6 +533,12 @@ impl Views {
         self.open_rooms.whole()
     }
 
+    /// Why nothing newer comes of the shown room although its computer answers, see
+    /// [`RoomPageFacts::trouble`](crate::RoomPageFacts::trouble).
+    pub fn room_trouble(&self) -> Option<crate::BoardTrouble> {
+        self.open_rooms.trouble()
+    }
+
     /// The work whose card is shown in this Fonso's details.
     pub fn open_work(&self, fonso: &FonsoId) -> Option<&crate::WorkCard> {
         self.details
@@ -610,6 +616,12 @@ impl Views {
         let facts = RoomListFacts {
             is_read: self.said.iter().any(Said::rooms_are_read),
             is_whole: !reaches.is_empty() && reaches.iter().all(|answers| *answers),
+            may_come: (self.said.iter()).any(|said| {
+                matches!(
+                    said.reach,
+                    Reach::Answering | Reach::Connecting { .. } | Reach::Updating
+                )
+            }),
         };
         if !self.rooms.is_stale && !is_due {
             return self.rooms.set_facts(facts);

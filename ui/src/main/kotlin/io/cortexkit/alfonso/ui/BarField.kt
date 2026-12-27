@@ -76,6 +76,7 @@ import androidx.compose.ui.platform.AndroidClipboard
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.Clipboard
 import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -175,7 +176,7 @@ fun BarField(
             rest
         }
     }
-    val style = remember(look) { look.style(TextLook.body).merge(color = look.colors.ink) }
+    val style = remember(look) { look.style(TextLook.body).merge(color = look.colors.ink).byFirstLetter() }
     val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
     val asked = remember { intArrayOf(asks) }
@@ -228,7 +229,7 @@ fun BarField(
             decorator = { inner ->
                 Box(Modifier.padding(start = 16.dp, top = 10.dp, bottom = 10.dp).clipToBounds().drawWithContent { pills.draw(this, state, scroll.value) }) {
                     if (state.text.isEmpty()) Text(hint, TextLook.body, look.colors.faint, Modifier.clearAndSetSemantics {})
-                    inner()
+                    TypedLetters(state, letters = inner)
                     Cards(state, pills, scroll, quotes, removesQuote) { focus.requestFocus() }
                 }
             },
@@ -250,7 +251,9 @@ private fun BoxScope.Cards(state: TextFieldState, pills: Pills, scroll: ScrollSt
     Layout(
         {
             passages.forEachIndexed { at, passage ->
-                CardOfQuote(
+                // Its line and its cross change sides with the words, so that the line stands where they begin.
+                val side = if (isFromRight(passage)) LayoutDirection.Rtl else LocalLayoutDirection.current
+                CompositionLocalProvider(LocalLayoutDirection provides side) { CardOfQuote(
                     passage, say(quotes(passage)), remove, { pills.cards(state).getOrNull(at)?.let { state.selection.min <= it.start && state.selection.max >= it.end } == true },
                     onTap = {
                         pills.cards(state).getOrNull(at)?.let { card ->
@@ -263,7 +266,7 @@ private fun BoxScope.Cards(state: TextFieldState, pills: Pills, scroll: ScrollSt
                         }
                         onTap()
                     },
-                ) { pills.cards(state).getOrNull(at)?.let { card -> state.edit { replace(card.start, card.goesUpTo(length), "") } } }
+                ) { pills.cards(state).getOrNull(at)?.let { card -> state.edit { replace(card.start, card.goesUpTo(length), "") } } } }
             }
         },
         Modifier.matchParentSize(),
@@ -459,9 +462,10 @@ private class Pills(private val names: NamesIn, private val faces: Faces, privat
             val last = minOf(name.to, result.getLineEnd(line)) - 1
             if (last < from) continue
             val first = result.getBoundingBox(from)
-            val end = result.getBoundingBox(last)
-            val left = minOf(first.left, end.left) - 2.dp.toPx()
-            val right = maxOf(first.right, end.right) + 3.dp.toPx()
+            // Among words from the right its first and its last letter can stand beside each other, with the others behind them.
+            val letters = (from..last).map(result::getBoundingBox)
+            val left = letters.minOf { it.left } - 2.dp.toPx()
+            val right = letters.maxOf { it.right } + 3.dp.toPx()
             val high = minOf(first.height, 24.sp.toPx())
             val top = first.center.y - high / 2 - scrolled
             drawRoundRect(colorsOf(name.face).fill, Offset(left, top), Size(right - left, high), CornerRadius(high / 2))
@@ -510,7 +514,7 @@ fun SmallField(name: Words, text: String, onType: (String) -> Unit, isNumber: Bo
         state,
         Modifier.fillMaxWidth().focusRequester(focus).semantics { contentDescription = name.said },
         enabled = !isOff,
-        textStyle = LocalLook.current.style(TextLook.lineName).merge(color = if (isOff) look.soft else look.ink, textAlign = if (isNumber) TextAlign.End else TextAlign.Start),
+        textStyle = LocalLook.current.style(TextLook.lineName).merge(color = if (isOff) look.soft else look.ink, textAlign = if (isNumber) TextAlign.End else TextAlign.Start).byFirstLetter(),
         keyboardOptions = if (isNumber) KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done) else KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Done),
         lineLimits = TextFieldLineLimits.SingleLine,
         interactionSource = touches,
@@ -520,7 +524,7 @@ fun SmallField(name: Words, text: String, onType: (String) -> Unit, isNumber: Bo
                 Modifier.fillMaxWidth().box(look.paper, 10.dp, if (isWrong) look.brick else if (isWriting) look.ink else look.hairline, if (isWrong || isWriting) 1.5.dp else 0.75.dp, inside = 5.dp)
                     .heightIn(min = 48.dp).padding(horizontal = 11.dp, vertical = 8.dp),
                 Alignment.CenterStart,
-            ) { inner() }
+            ) { if (isNumber) inner() else TypedLetters(state, letters = inner) }
         },
     )
 }

@@ -1,6 +1,7 @@
 // Made by rust/phone-mirror from rust/phone-all/src/members.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.features
 
+import io.cortexkit.alfonso.bridge.BoardTrouble
 import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.Reach
@@ -16,6 +17,13 @@ data class MembersPage(
     val computers: List<MembersComputer>,
     /** The pictures of all Fonsos that the open sheet shows, in the size of a row. */
     val faces: List<FaceOf>,
+    /**
+     * Why nothing newer comes of the open room although its computer answers. It's the word of the room's own page, so
+     * that the members say the same as that one. While the members aren't known, it stands in their place, and so does
+     * a computer whose [MembersComputer.reach] says that it doesn't answer. It goes by itself as soon as the room was
+     * read again.
+     */
+    val trouble: BoardTrouble?,
 )
 
 /** A computer that can make a room or has one. */

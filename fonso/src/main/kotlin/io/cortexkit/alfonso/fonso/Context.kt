@@ -14,6 +14,7 @@ import io.cortexkit.alfonso.bridge.context.Fills
 import io.cortexkit.alfonso.bridge.context.Older
 import io.cortexkit.alfonso.bridge.context.Part
 import io.cortexkit.alfonso.bridge.context.StepRow
+import io.cortexkit.alfonso.bridge.context.StepsStand
 import io.cortexkit.alfonso.bridge.context.Summary
 import io.cortexkit.alfonso.bridge.context.Verdict
 import io.cortexkit.alfonso.bridge.features.ContextPage
@@ -47,6 +48,7 @@ import io.cortexkit.alfonso.ui.things.shareOf
 import io.cortexkit.alfonso.ui.things.shown
 import io.cortexkit.alfonso.ui.timed
 import io.cortexkit.alfonso.words.ContextWords
+import io.cortexkit.alfonso.words.HomeWords
 import io.cortexkit.alfonso.words.R
 import io.cortexkit.alfonso.words.Timed
 
@@ -56,7 +58,11 @@ internal fun PageScope.context(page: ContextPage, does: (OnContext) -> Unit) {
     val tab = (page.shown as? ContextShown.Tab)?.contextTab ?: return
     val facts = tab.facts
     section(say(R.string.ask_context))
-    item("fills") { Filled(facts) }
+    // Without its computer nothing is on its way, so there's neither a wheel nor "Reading…".
+    item("fills") {
+        val away = timed { now -> HomeWords.away(page.on?.reach, page.on?.name, now) }
+        if (facts.fills == Fills.Reading && away != null) Card { Paragraph(away) } else Filled(facts)
+    }
     facts.summary?.let { item("summary") { Summarized(it) } }
     if (facts.cache.steps > 0) {
         section(say(R.string.context_cache))
@@ -68,6 +74,7 @@ internal fun PageScope.context(page: ContextPage, does: (OnContext) -> Unit) {
         val clock = clock()
         val words = timed { now -> ContextWords.steps(page, tab, now, clock) }
         when {
+            tab.facts.steps == StepsStand.Reading && HomeWords.away(page.on?.reach, page.on?.name, 0) != null -> Unit
             words != null -> Note(words)
             // While the services of the computer start, nobody can say yet that there are none.
             steps.isEmpty() && page.isStarting -> RowsCard { Row(say(R.string.context_steps_reading), start = Start.AWheel) }

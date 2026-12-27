@@ -332,6 +332,7 @@ internal class FeaturesUpReader(private val all: UpReader) {
     private val inFeaturesOpenVerifyOpenVerify = FlatInFeaturesOpenVerify()
     private val inFeaturesOpenWorkerOpenWorker = FlatInFeaturesOpenWorker()
     private val inFeaturesOpenWorkerWork = FlatInDetailsWorkKey()
+    private val inFeaturesRefusedMessageProgram = FlatInProgramsProgram()
     private val inFeaturesSignInsAtAccessPlace = FlatInSigninsPlace()
     private val inFeaturesSignInsAtComputersPlace = FlatInSigninsPlace()
     private val inFeaturesSignInsAtOnePlace = FlatInSigninsPlace()
@@ -492,6 +493,7 @@ internal class FeaturesUpReader(private val all: UpReader) {
     fun inFeaturesRefusedMessage(from: FlatInFeaturesRefusedMessage): RefusedMessageOfFeatures = RefusedMessageOfFeatures(
         card = CardIdOfPrograms(from.card()),
         computer = ComputerKey(from.computer()),
+        program = from.program(inFeaturesRefusedMessageProgram)?.let { all.programs.inProgramsProgram(it) },
         harness = from.harness(),
         isBroken = from.isBroken(),
     )

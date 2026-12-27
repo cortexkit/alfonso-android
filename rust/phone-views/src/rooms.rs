@@ -81,6 +81,9 @@ pub struct RoomListFacts {
     pub is_read: bool,
     /// Every paired computer answers, and has said it since the start of the app. Only then an empty list means "no room".
     pub is_whole: bool,
+    /// A paired computer answers, or is there in a moment. Otherwise no list is on its way, and whoever waits for the first one waits for a
+    /// computer to come back.
+    pub may_come: bool,
 }
 
 /// Everything about the list of rooms.

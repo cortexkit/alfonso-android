@@ -459,7 +459,7 @@ fun Section(words: Words, count: Long? = null, action: SectionAction? = null, to
     val name = @Composable {
         Row(Modifier.padding(top = 16.dp, bottom = 8.dp).semantics(mergeDescendants = true) { heading() }, Arrangement.spacedBy(6.dp)) {
             // TalkBack reads words in capitals letter by letter, so it gets the words as they are.
-            Text(Words(words.shown.uppercase(), words.said), TextLook.section, tone.color(colors), Modifier.weight(1f, fill = false))
+            Text(Words(words.shown.uppercase(), words.said, isOwn = words.isOwn), TextLook.section, tone.color(colors), Modifier.weight(1f, fill = false))
             (figure ?: count?.let { own(it.toString()) })?.let { Text(it, TextLook.meta, if (tone == Tone.Soft) colors.faint else tone.color(colors)) }
         }
     }

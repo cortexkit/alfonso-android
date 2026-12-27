@@ -45,6 +45,7 @@ import io.cortexkit.alfonso.words.R
 import io.cortexkit.alfonso.words.Sentence
 import io.cortexkit.alfonso.words.computerName
 import io.cortexkit.alfonso.words.nameOf
+import io.cortexkit.alfonso.words.isFromRight
 import io.cortexkit.alfonso.words.textsOf
 import java.io.File
 import java.io.FileNotFoundException
@@ -237,7 +238,7 @@ internal class Documents(private val application: AlfonsoApplication, private va
         now.wantsSource = false
         val texts = textsOf(application.resources)
         val name = texts.write(computerName(computerOf(page)))
-        now.web = Pages.open(application, page.news.page.name ?: texts.write(DocumentWords.unnamed(page.news.page)), name, name, OfPage(now))
+        now.web = Pages.open(application, page.news.page.name ?: texts.write(DocumentWords.unnamed(page.news.page)), name, name, isFromRight(application.resources), OfPage(now))
         does(OnPaper.Document(OnDocument.ShowWeb))
     }
 

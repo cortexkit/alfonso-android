@@ -195,8 +195,8 @@ pub use phone_views::{
     FilterNews, FilterRow, FilterValue, FonsoFacts, FonsoId, FonsoNews, Goal, HeldBack, HomeFacts,
     HomeRow, Item, Keyed, Lane, LaneRow, Lanes, ListChange, ListFacts, Meta, Millis, Mood,
     NeedsKey, NeedsRow, Older, OnDetails, OnRoom, OwnAgreement, OwnWords, PairedComputer, Parked,
-    Part, QuestionId, Quiet, Reach, RoomEntry, RoomLine, RoomListFacts, RoomNews, RoomPageFacts,
-    RoomPageRow, RoomPart, RowPart, Running, ShareFonso, ShareRoom, SilentComputer, Speech,
-    Standing, Target, UnreadKind, Unsent, WaitsKey, WhichFonso, Words, WorkFacts, WorkKind,
+    Part, Program, QuestionId, Quiet, Reach, RoomEntry, RoomLine, RoomListFacts, RoomNews,
+    RoomPageFacts, RoomPageRow, RoomPart, RowPart, Running, ShareFonso, ShareRoom, SilentComputer,
+    Speech, Standing, Target, UnreadKind, Unsent, WaitsKey, WhichFonso, Words, WorkFacts, WorkKind,
     WorkLine, WorkPart,
 };

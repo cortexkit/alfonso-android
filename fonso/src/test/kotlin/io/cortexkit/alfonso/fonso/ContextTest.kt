@@ -47,6 +47,7 @@ import io.cortexkit.alfonso.bridge.features.StepsPiece
 import io.cortexkit.alfonso.bridge.setup.Known
 import io.cortexkit.alfonso.bridge.setup.Model
 import io.cortexkit.alfonso.bridge.setup.Page
+import io.cortexkit.alfonso.bridge.SilentReason
 import io.cortexkit.alfonso.bridge.setup.Place
 import io.cortexkit.alfonso.bridge.setup.SetupTab
 import io.cortexkit.alfonso.bridge.setup.Team
@@ -109,6 +110,9 @@ class ContextTest : ScreenTest() {
         looks("122-context-no-model", content = shows(page(facts.copy(summary = noModel))))
         looks("122-context-not-managed", content = shows(page(facts.copy(fills = Fills.NotManaged(Tokens(88_000, false)), steps = StepsStand.Unavailable(NoSteps.NotOffered), cache = Cache(null, 0, 0)), emptyList())))
         looks("122-context-reading", content = shows(page(facts.copy(fills = Fills.Reading, steps = StepsStand.Unavailable(NoSteps.NotOffered), cache = Cache(null, 0, 0)), emptyList(), isStarting = true)))
+        val silent = Reach.Silent(now - 2 * 60 * minute, SilentReason.NoAnswer)
+        val unread = page(facts.copy(fills = Fills.Reading, steps = StepsStand.Reading, older = Older.Exist, cache = Cache(null, 0, 0)), emptyList())
+        looks("122-context-silent", content = shows(unread.copy(on = ContextOn(ComputerName("studio", null), silent))))
         looks("122-context-nowhere", content = shows(page(facts).copy(on = null)))
         looks("122-context-not-yet", content = shows(null))
     }

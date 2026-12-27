@@ -43,7 +43,7 @@ fun together(parts: List<Found>): Found {
         part.places.mapTo(places) { it.first + length..it.last + length }
         length += part.words.shown.length
     }
-    return Found(Words(parts.joinToString("") { it.words.shown }, parts.joinToString("") { it.words.said }), places)
+    return Found(Words(parts.joinToString("") { it.words.shown }, parts.joinToString("") { it.words.said }, isOwn = parts.all { it.words.isOwn }), places)
 }
 
 /** One small line at the end of a [ThingCard]: that a new version waits, or who may do something with it. */
@@ -134,5 +134,5 @@ private fun Marked(found: Found, look: TextLook, color: Color, lines: Int, modif
             }
         }
     }
-    BasicText(text, modifier, LocalLook.current.style(look).merge(color = color), maxLines = lines, overflow = TextOverflow.Ellipsis)
+    BasicText(text, modifier, LocalLook.current.style(look).merge(color = color, textDirection = found.words.direction), maxLines = lines, overflow = TextOverflow.Ellipsis)
 }

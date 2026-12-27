@@ -341,7 +341,10 @@ fn card(card: Option<MoveCard>) -> String {
 
 fn start(fonso: &str, params: &Value, reply: &Value) -> String {
     let harness = params["harness"].as_str().expect("a harness");
-    let mut phone = phone(fonso, &json!({}));
+    // It comes from another one, because nobody moves to where they are.
+    let from = ["opencode2", "pi"].into_iter().find(|its| *its != harness);
+    let residence = json!({"residence": {"harness": from, "state": "active"}});
+    let mut phone = phone(fonso, &residence);
     phone.answers("agent.switch_status", &json!({"switch": null}));
     phone.answers(
         "agent.switch_targets",

@@ -55,6 +55,24 @@ fn a_whole_proposal_can_be_approved_and_shows_every_value() {
     );
 }
 
+/// A proposal can have either word of a program, and no list of the phone has the other one.
+#[test]
+fn a_runner_has_its_name_by_each_of_its_words() {
+    for word in ["opencode", "opencode2"] {
+        let record = with(hire(), "harness", json!(word));
+        let read = Proposal::read(&record).expect("a proposal");
+        let page = read.page(&phone_hiring::Names::default());
+        let Proposed::Hire(hire) = page.proposed else {
+            panic!("it hires");
+        };
+        let runner = hire.runner.expect("a runner");
+        assert_eq!(
+            (&*runner.id, runner.name.as_deref()),
+            (word, Some("OpenCode 2"))
+        );
+    }
+}
+
 #[test]
 fn anything_that_isnt_on_the_page_takes_the_yes_away() {
     let change =

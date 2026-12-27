@@ -251,7 +251,8 @@ abstract class Texts {
         is Filling.Amount -> amount(filling.amount)
         is Filling.Pieces -> filling.pieces.joinToString("", transform = ::write)
         is Filling.Listed -> list(filling.items.map(::write), filling.alternatives)
-        is Filling.Time -> filling.text
+        // It has the month and the day in the language of the phone.
+        is Filling.Time -> apart(filling.text)
         is Filling.Span -> write(filling.sentence)
         is Filling.Relative -> relative(filling)
         is Filling.Language -> languageName(filling.tag, languageLocale)?.let(::apart) ?: write(filling.fallback)

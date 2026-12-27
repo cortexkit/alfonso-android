@@ -476,7 +476,7 @@ impl Proposal {
             persona,
             changes: hire.changes.clone(),
             hidden: hire.hidden,
-            runner: hire.harness.as_ref().map(|id| named(&names.runners, id)),
+            runner: hire.harness.as_ref().map(|id| names.runner(id)),
             model,
             can_hire: if hire.has_picks {
                 Err(CannotHire::HasChoices)

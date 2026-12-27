@@ -2,6 +2,7 @@
 package io.cortexkit.alfonso.bridge.outbox
 
 import io.cortexkit.alfonso.bridge.ComputerKey
+import io.cortexkit.alfonso.bridge.programs.Program
 
 /** A message as a page shows it. */
 data class Message(
@@ -284,7 +285,7 @@ sealed interface Why {
          * The program by the computer's name for it, for example `claude-code`. Without it, it's the one that the chat
          * runs on.
          */
-        val harness: String?,
+        val harness: Program?,
         /** There is a copy, and it's known not to work. */
         val isBroken: Boolean,
     ) : Why
@@ -295,7 +296,7 @@ sealed interface Why {
      */
     data class ProgramSwitchedOff(
         /** The computer's name for the program, if it named one. */
-        val harness: String?,
+        val harness: Program?,
     ) : Why
 
     /**

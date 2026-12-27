@@ -1,0 +1,6 @@
+sheet “Members”  0,64 360x756
+button “Close”  302,96 44x44
+heading “Members”  143.3,108 73x19.7
+    143.3,108 73x19.7 Members
+heading “studio doesn’t share its rooms with this phone.”  24,266 312x56.7
+    24,266 312x56.7 in 2 lines studio doesn’t share its rooms with this phone.

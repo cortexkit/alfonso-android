@@ -296,9 +296,11 @@ fn fonso_row(row: &HomeRow) -> Value {
         _ => None,
     };
     let to = match &row.standing {
-        Standing::SwitchingTo { harness } | Standing::SwitchStuck { harness } => Some(harness),
-        Standing::MovingTo { computer, .. } => computer.as_ref().map(|its| &its.name),
-        Standing::Elsewhere { name, .. } => name.as_ref(),
+        Standing::SwitchingTo { program } | Standing::SwitchStuck { program } => {
+            Some(program.word())
+        }
+        Standing::MovingTo { computer, .. } => computer.as_ref().map(|its| &*its.name),
+        Standing::Elsewhere { name, .. } => name.as_deref(),
         _ => None,
     };
     let says = match (&row.standing, &row.speech) {
@@ -329,7 +331,7 @@ fn fonso_row(row: &HomeRow) -> Value {
         "project": row.project.as_deref(),
         "is": code(&row.standing),
         "since_ms": age(since),
-        "to": to.map(|its| &**its),
+        "to": to,
         "mood": code(&row.mood),
         "quiet": row.quiet.map(|its| code(&its)),
         "waiting": row.badge.waiting,

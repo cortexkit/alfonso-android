@@ -450,7 +450,7 @@ internal class OutboxDownWriter(private val all: DownWriter, to: FlatBufferBuild
             FlatInOutboxWhy.endInOutboxWhy(to)
         }
         is WhyOfOutbox.NoProgram -> {
-            val harness = from.harness?.let { text(it) } ?: 0
+            val harness = from.harness?.let { all.programs.inProgramsProgram(it) } ?: 0
             FlatInOutboxWhy.startInOutboxWhy(to)
             FlatInOutboxWhy.addVariant(to, FlatInOutboxWhyVariant.NoProgram)
             FlatInOutboxWhy.addHarness(to, harness)
@@ -458,7 +458,7 @@ internal class OutboxDownWriter(private val all: DownWriter, to: FlatBufferBuild
             FlatInOutboxWhy.endInOutboxWhy(to)
         }
         is WhyOfOutbox.ProgramSwitchedOff -> {
-            val harness = from.harness?.let { text(it) } ?: 0
+            val harness = from.harness?.let { all.programs.inProgramsProgram(it) } ?: 0
             FlatInOutboxWhy.startInOutboxWhy(to)
             FlatInOutboxWhy.addVariant(to, FlatInOutboxWhyVariant.ProgramSwitchedOff)
             FlatInOutboxWhy.addHarness(to, harness)

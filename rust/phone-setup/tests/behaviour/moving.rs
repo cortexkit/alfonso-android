@@ -1,5 +1,6 @@
 //! The move to another harness: the sheet, the yes, the way and the end.
 
+use phone_programs::Program;
 use phone_setup::{
     Came, End, Event, History, Model, ModelList, MoveCard, MoveQuestion, MoveSheet, MoveState,
     Offered, OnItsWay, Order, Place, Refusal, Runner, StartState, StepName, StopNews, Tap, Trouble,
@@ -88,6 +89,72 @@ fn question(phone: &Phone) -> MoveQuestion {
         Some(MoveSheet::Question(question)) => question,
         sheet => panic!("no question: {sheet:?}"),
     }
+}
+
+/// Computers have two words for OpenCode 2. Whichever one a chat has, the page knows the program, also before anything was read of the harnesses, and
+/// nobody is offered a move to where they are.
+#[test]
+fn both_words_of_a_program_are_one_harness() {
+    for (home, other) in [("opencode", "opencode2"), ("opencode2", "opencode")] {
+        let row = json!({"residence": {"harness": home, "state": "active"}});
+        let mut phone = Phone::at(Place::Setup, &row);
+        let harness = phone.tab().harness.expect("it runs somewhere");
+        assert_eq!((&*harness.id, &harness.program), (home, &Program::OpenCode));
+        assert_eq!(harness.name.as_deref(), Some("OpenCode 2"));
+
+        let all = [target(other, &json!({})), target("pi", &json!({}))];
+        phone.answers(TARGETS, &json!({ "targets": all }));
+        phone.answers(STATUS, &never());
+        phone.event(Event::OpenMove);
+        let Some(MoveSheet::Harnesses { targets }) = phone.tab().move_sheet else {
+            panic!("the sheet is open");
+        };
+        assert_eq!(targets[0].offer, Offered::No(WhyNot::RunsOnIt), "{other}");
+        assert!(matches!(targets[1].offer, Offered::Yes { .. }));
+        phone.event(Event::ChooseHarness(other.into()));
+        assert!(matches!(
+            phone.tab().move_sheet,
+            Some(MoveSheet::Harnesses { .. })
+        ));
+    }
+}
+
+/// The computer gets the word back that it has used itself, and its record may have the other one.
+#[test]
+fn a_move_goes_out_with_the_word_of_the_computer() {
+    let row = json!({"residence": {"harness": "claude-code", "state": "active"}});
+    let mut phone = Phone::at(Place::Setup, &row);
+    phone.answers(
+        TARGETS,
+        &json!({"targets": [target("opencode", &json!({}))]}),
+    );
+    phone.answers(STATUS, &never());
+    phone.event(Event::OpenMove);
+    phone.event(Event::ChooseHarness("opencode".into()));
+    let id = models_read_id(&phone);
+    let asks = |order: &Order| matches!(order, Order::ReadModels { runner: its, .. } if *its == runner("opencode"));
+    assert!(phone.said.iter().any(asks), "{:?}", phone.said);
+    phone.event(Event::Models(
+        id,
+        ModelList::Models {
+            models: [model()].into(),
+        },
+    ));
+    phone.event(Event::ChooseModel(model()));
+    phone.event(Event::Confirm(question(&phone).id));
+    let (id, tap) = phone.tapped();
+    assert!(
+        matches!(&tap, Tap::StartMove { harness, .. } if &**harness == "opencode"),
+        "{tap:?}"
+    );
+
+    // The answer is lost, and the state of the move says how it ended.
+    phone.event(Event::Ended(id, End::NotKnown));
+    let model = json!({"provider": "anthropic", "model": "claude"});
+    let to = json!({"to": {"harness": "opencode2", "model": model}});
+    phone.answers(STATUS, &record("sw_1", "running", &to));
+    assert_eq!(card(&phone).to.program, Program::OpenCode);
+    assert_eq!(phone.tab().move_sheet, None);
 }
 
 /// The question about a move to Pi stands on the screen.

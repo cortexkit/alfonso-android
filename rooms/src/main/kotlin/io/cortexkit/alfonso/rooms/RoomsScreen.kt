@@ -52,7 +52,7 @@ import io.cortexkit.alfonso.words.RoomWords
 fun RoomsScreen(page: RoomsShown?, known: Known, does: (OnPost) -> Unit, goes: (ToRooms) -> Unit) {
     var showsEnded by rememberSaveable { mutableStateOf(false) }
     val rooms = page?.rooms.orEmpty()
-    val hasCome = page != null && (page.facts.isRead || rooms.isNotEmpty())
+    val hasCome = page != null && (page.facts.isRead || rooms.isNotEmpty() || !page.facts.mayCome)
     val clock = clock()
     val words = remember(known, clock) { PostWords(known.computers, { null }, known.isOffline, clock) }
     val unsent = remember(page) { page?.posts?.posts.orEmpty().groupBy(::roomOf) }

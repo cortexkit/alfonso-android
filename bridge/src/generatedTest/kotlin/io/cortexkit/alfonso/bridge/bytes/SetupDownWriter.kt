@@ -221,9 +221,11 @@ internal class SetupDownWriter(private val all: DownWriter, to: FlatBufferBuilde
     fun inSetupHarness(from: HarnessOfSetup): Int {
         val id = text(from.id)
         val name = from.name?.let { text(it) } ?: 0
+        val program = all.programs.inProgramsProgram(from.program)
         FlatInSetupHarness.startInSetupHarness(to)
         FlatInSetupHarness.addId(to, id)
         FlatInSetupHarness.addName(to, name)
+        FlatInSetupHarness.addProgram(to, program)
         return FlatInSetupHarness.endInSetupHarness(to)
     }
 

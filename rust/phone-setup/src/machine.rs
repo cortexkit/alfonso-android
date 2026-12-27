@@ -232,7 +232,7 @@ fn on_the_page(held: &mut Held, event: Event, zone: Option<&Zone>, desk: &mut De
                 held.moving.opens();
             }
         }
-        Event::ChooseHarness(harness) => held.moving.chooses(&harness, &computer, desk),
+        Event::ChooseHarness(harness) => held.moving.chooses(&harness, row, &computer, desk),
         Event::BackInMove => held.moving.goes_back(&computer, desk),
         Event::Confirm(id) => held.moving.is_confirmed(id, fonso, &computer, desk),
         Event::TryAgain(switch) => held.moving.tries_again(&switch, fonso, &computer, desk),

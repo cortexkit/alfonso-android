@@ -259,15 +259,15 @@ mod tests {
 
     #[test]
     fn the_words_for_a_fonso_are_those_of_the_page() {
-        let harness = || "opencode".into();
+        let program = || phone_core::Program::OpenCode;
         let every = [
             Standing::Refused { last_answer: None },
             Standing::NotAnswering { last_answer: None },
             Standing::Connecting { last_answer: None },
             Standing::Updating,
             Standing::Archived,
-            Standing::SwitchingTo { harness: harness() },
-            Standing::SwitchStuck { harness: harness() },
+            Standing::SwitchingTo { program: program() },
+            Standing::SwitchStuck { program: program() },
             Standing::MovingTo {
                 computer: None,
                 waiting: false,

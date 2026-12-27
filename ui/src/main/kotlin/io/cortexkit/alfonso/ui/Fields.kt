@@ -18,6 +18,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicSecureTextField
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
@@ -46,6 +49,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameMillis
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -61,6 +65,7 @@ import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -77,6 +82,9 @@ import java.nio.charset.CodingErrorAction
 import java.util.UUID
 import java.util.WeakHashMap
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 
 /** What is typed into a field, and so which keyboard comes and whether it helps. */
 enum class Typed(internal val options: KeyboardOptions) {
@@ -221,6 +229,32 @@ private fun Modifier.comesFirst(isFirst: Boolean): Modifier {
     return focusRequester(focus)
 }
 
+/**
+ * While a sheet has little room, it's scrolled to the field that somebody writes in, again each time that the room changes: when the keyboard comes, the
+ * field had the cursor already, and what scrolls keeps only what was in sight as a whole before. While somebody types, the field does it by itself.
+ *
+ * @param more scrolls further, to the line with the cursor, for a field that can be higher than the room.
+ */
+@Composable
+private fun Modifier.staysInSight(isWriting: Boolean, more: suspend () -> Unit = {}): Modifier {
+    val room = LocalSheetRoom.current
+    val sight = remember { BringIntoViewRequester() }
+    val goesOn by rememberUpdatedState(more)
+    if (isWriting) LaunchedEffect(room) {
+        snapshotFlow { if (room.isLow) room.high else null }.collectLatest { high ->
+            if (high == null) return@collectLatest
+            // The sheet has its new height from the next frame on.
+            withFrameNanos {}
+            // Each on its own, because a finger that scrolls meanwhile ends only that one, and not what waits for the next change of the room.
+            coroutineScope {
+                launch { sight.bringIntoView() }.join()
+                launch { goesOn() }
+            }
+        }
+    }
+    return bringIntoViewRequester(sight)
+}
+
 /** What all fields with plain words have in common. */
 @Composable
 internal fun Writes(
@@ -228,18 +262,27 @@ internal fun Writes(
     isPale: Boolean = press != Press.Yes, around: @Composable (inner: @Composable () -> Unit) -> Unit,
 ) {
     val look = colors
+    val isWriting by touches.collectIsFocusedAsState()
+    val scroll = rememberScrollState()
+    val line = remember { BringIntoViewRequester() }
+    val laid = remember { arrayOfNulls<() -> TextLayoutResult?>(1) }
     val options = remember(typed, onDone == null, isLong) { typed.options.copy(imeAction = if (onDone != null) ImeAction.Go else if (isLong) ImeAction.Default else ImeAction.Done) }
     BasicTextField(
         state,
-        modifier.fillMaxWidth().alpha(if (isPale) 0.42f else 1f).then(if (wrong == null) Modifier else Modifier.semantics { error(wrong.said) }),
+        modifier.staysInSight(isWriting) {
+            val text = laid[0]?.invoke() ?: return@staysInSight
+            line.bringIntoView(text.getCursorRect(state.selection.end.coerceIn(0, text.layoutInput.text.length)).translate(0f, -scroll.value.toFloat()))
+        }.fillMaxWidth().alpha(if (isPale) 0.42f else 1f).then(if (wrong == null) Modifier else Modifier.semantics { error(wrong.said) }),
         enabled = press == Press.Yes,
-        textStyle = LocalLook.current.style(TextLook.lineName).merge(color = look.ink, fontWeight = FontWeight.Normal),
+        textStyle = LocalLook.current.style(TextLook.lineName).merge(color = look.ink, fontWeight = FontWeight.Normal).byFirstLetter(),
         keyboardOptions = options,
         onKeyboardAction = onDone?.let { done -> { done() } },
         lineLimits = if (isLong) TextFieldLineLimits.MultiLine(maxHeightInLines = 8) else TextFieldLineLimits.SingleLine,
+        onTextLayout = { laid[0] = it },
         interactionSource = touches,
         cursorBrush = SolidColor(look.amber),
-        decorator = { inner -> around(inner) },
+        decorator = { inner -> around { TypedLetters(state, Modifier.bringIntoViewRequester(line), inner) } },
+        scrollState = scroll,
     )
 }
 
@@ -393,7 +436,7 @@ fun SecretField(
     val look = colors
     BasicSecureTextField(
         state,
-        Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp).fillMaxWidth().alpha(if (press == Press.Yes) 1f else 0.42f)
+        Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp).staysInSight(isWriting).fillMaxWidth().alpha(if (press == Press.Yes) 1f else 0.42f)
             .semantics {
                 if (wrong != null) error(wrong.said)
                 // Compose gives the letters themselves to each accessibility service, and only the screen shows dots. This gives the services dots, too:
@@ -535,7 +578,7 @@ fun DigitsField(
     }
     BasicTextField(
         state,
-        Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp).fillMaxWidth().comesFirst(isFirst).semantics {
+        Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp).staysInSight(isWriting).fillMaxWidth().comesFirst(isFirst).semantics {
             contentDescription = label.said
             if (wrong != null) error(wrong.said)
         },
@@ -592,12 +635,12 @@ internal fun Searching(hint: Words, text: String, onType: (String) -> Unit, long
     val first = if (isFirst) Modifier.comesFirst(true) else Modifier
     BasicTextField(
         state,
-        Modifier.fillMaxWidth().then(first),
+        Modifier.staysInSight(isWriting).fillMaxWidth().then(first),
         inputTransformation = if (longest == Int.MAX_VALUE) null else InputTransformation {
             val typed = asCharSequence()
             if (typed.length > longest && Character.codePointCount(typed, 0, typed.length) > longest) replace(Character.offsetByCodePoints(typed, 0, longest), typed.length, "")
         },
-        textStyle = LocalLook.current.style(TextLook.lineName).merge(color = look.ink, fontWeight = FontWeight.Normal),
+        textStyle = LocalLook.current.style(TextLook.lineName).merge(color = look.ink, fontWeight = FontWeight.Normal).byFirstLetter(),
         keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
         lineLimits = TextFieldLineLimits.SingleLine,
         interactionSource = touches,
@@ -611,7 +654,7 @@ internal fun Searching(hint: Words, text: String, onType: (String) -> Unit, long
                 Drawn(Sign.Search, 20.dp, look.soft)
                 Box(Modifier.weight(1f)) {
                     if (state.text.isEmpty()) Text(hint, TextLook.body, look.soft)
-                    inner()
+                    TypedLetters(state, letters = inner)
                 }
                 if (state.text.isNotEmpty()) {
                     val name = say(R.string.field_empty)

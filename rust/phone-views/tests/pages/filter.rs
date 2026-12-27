@@ -3,8 +3,8 @@
 use std::collections::BTreeSet;
 
 use phone_views::{
-    Content, DockCommand, DockFilter, FilterFacts, FilterRow, FilterValue, Input, Part, Reach,
-    Saved, StoreAction, ViewId,
+    Content, DockCommand, DockFilter, FilterFacts, FilterRow, FilterValue, Input, Part, Program,
+    Reach, Saved, StoreAction, ViewId,
 };
 
 use crate::start::saved;
@@ -210,6 +210,16 @@ fn programs_stand_in_the_order_of_their_names() {
     rows.retain(|row| row.starts_with("program"));
     let expected = ["claude-code 1", "broca 1", "opencode2 2", "pi 1"];
     assert_eq!(rows, expected.map(|row| format!("program {row}")));
+    // The screen gets the program itself, and needn't know a word.
+    let programs = page(&mut phone).0.into_iter().filter_map(|row| row.program);
+    let programs: Vec<Program> = programs.collect();
+    let expected = [
+        Program::ClaudeCode,
+        Program::ModelRunner,
+        Program::OpenCode,
+        Program::Pi,
+    ];
+    assert_eq!(programs, expected);
 }
 
 #[test]

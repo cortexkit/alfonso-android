@@ -3,6 +3,7 @@
 use std::sync::Arc;
 
 use phone_merge::Millis;
+use phone_programs::Program;
 use phone_wire::SwitchState;
 use phone_words::signs::plain;
 use serde::Deserialize;
@@ -14,54 +15,26 @@ use crate::json::{Unexpected, answer, filled, object};
 /// A program that runs Fonsos.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Harness {
-    /// What the computers call it.
+    /// What its computer calls it. That's what goes back to the computer.
     pub id: Arc<str>,
     /// Its name. `None` for one that this version of the app doesn't know and whose computer hasn't said it.
     pub name: Option<Arc<str>>,
-}
-
-/// The harnesses that this version knows: what the computers call them, their names, and the services that run them.
-const KNOWN: [(&str, &str, &str); 5] = [
-    ("opencode2", "OpenCode 2", "thalamus-harness"),
-    ("claude-code", "Claude Code", "thalamus-harness"),
-    ("broca", "Model Runner", "broca"),
-    ("antigravity", "Antigravity", "thalamus-harness"),
-    ("pi", "Pi", "thalamus-harness"),
-];
-
-/// The service that runs this harness, as far as this version knows it.
-pub(crate) fn module_of(harness: &str) -> Option<&'static str> {
-    KNOWN
-        .iter()
-        .find(|(id, ..)| *id == harness)
-        .map(|(.., module)| *module)
-}
-
-/// What this harness is called, as far as this version knows it. For a page that has no word of a computer about it.
-pub fn name_of(harness: &str) -> Option<&'static str> {
-    let mut known = KNOWN.iter();
-    let (_, name, _) = known.find(|(id, ..)| *id == harness)?;
-    Some(name)
+    /// Which program that is. Two words can mean the same one, so whoever compares or names a harness takes this.
+    pub program: Program,
 }
 
 impl Harness {
     /// A harness by its id. The computer's own name for it counts, if it's in this list.
     pub(crate) fn named(id: &str, targets: Option<&[Target]>) -> Self {
-        let told = targets
-            .unwrap_or_default()
-            .iter()
-            .find(|target| &*target.harness.id == id);
-        let known = || {
-            KNOWN
-                .iter()
-                .find(|(its, ..)| *its == id)
-                .map(|(_, name, _)| (*name).into())
-        };
+        let program = Program::named(id);
+        let mut targets = targets.unwrap_or_default().iter();
+        let told = targets.find(|target| target.harness.program == program);
         Self {
             id: id.into(),
             name: told
                 .and_then(|target| target.harness.name.clone())
-                .or_else(known),
+                .or_else(|| program.name().map(Into::into)),
+            program,
         }
     }
 }
@@ -114,11 +87,11 @@ pub enum WayBack {
 
 impl WayBack {
     fn from(harness: &str) -> Self {
-        match harness {
-            "opencode2" | "claude-code" => Self::ComesBack,
+        match Program::named(harness) {
+            Program::OpenCode | Program::ClaudeCode => Self::ComesBack,
             // Nothing can bring a chat out of these as a copy.
-            "broca" | "antigravity" => Self::OneWay,
-            _ => Self::Unknown,
+            Program::ModelRunner | Program::Antigravity => Self::OneWay,
+            Program::Pi | Program::Other(_) => Self::Unknown,
         }
     }
 }
@@ -182,6 +155,7 @@ pub(crate) fn read_targets(body: &[u8]) -> Result<Arc<[Target]>, Unexpected> {
         Target {
             harness: Harness {
                 name: filled(Some(&wire.title)).map(Into::into),
+                program: Program::named(&wire.harness),
                 id: wire.harness.into(),
             },
             module: wire.runner_module.into(),
@@ -224,6 +198,23 @@ fn why_not(reason: Option<&str>, detail: Option<&RawValue>) -> WhyNot {
     }
 }
 
+/// The targets as the page shows them to a Fonso that runs on `home`. They are the same piece unless that one is offered to it, see
+/// [`Target::is_offered`].
+pub(crate) fn seen_from(home: Option<&Program>, targets: &Arc<[Target]>) -> Arc<[Target]> {
+    let is_wrong = |its: &Target| its.is_home(home) && matches!(its.offer, Offered::Yes { .. });
+    if !targets.iter().any(is_wrong) {
+        return targets.clone();
+    }
+    let seen = targets.iter().map(|its| Target {
+        offer: match is_wrong(its) {
+            true => Offered::No(WhyNot::RunsOnIt),
+            false => its.offer.clone(),
+        },
+        ..its.clone()
+    });
+    seen.collect()
+}
+
 /// The services that a refusal names, each once. They only add words to it.
 fn missing(detail: Option<&RawValue>) -> Vec<Arc<str>> {
     #[derive(Deserialize)]
@@ -245,8 +236,14 @@ fn missing(detail: Option<&RawValue>) -> Vec<Arc<str>> {
 }
 
 impl Target {
-    pub(crate) fn is_offered(&self) -> bool {
-        matches!(self.offer, Offered::Yes { .. })
+    /// Whether it can be chosen by a Fonso that runs on `home`. **A computer can offer the program on which it runs already under that one's other
+    /// word,** and nobody moves to where they are.
+    pub(crate) fn is_offered(&self, home: Option<&Program>) -> bool {
+        matches!(self.offer, Offered::Yes { .. }) && !self.is_home(home)
+    }
+
+    fn is_home(&self, home: Option<&Program>) -> bool {
+        home == Some(&self.harness.program)
     }
 
     pub(crate) fn runner(&self) -> Runner {

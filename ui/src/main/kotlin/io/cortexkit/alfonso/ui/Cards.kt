@@ -85,7 +85,7 @@ fun HeadedCard(title: Words, isVoice: Boolean = false, action: SectionAction? = 
             Box(Modifier.heightIn(min = 48.dp).semantics { heading() }, Alignment.CenterStart) {
                 if (isVoice) Text(title, TextLook.questionInList, colors.ink)
                 // TalkBack reads words in capitals letter by letter, so it gets the words as they are.
-                else Text(Words(title.shown.uppercase(), title.said), TextLook.section, colors.soft)
+                else Text(Words(title.shown.uppercase(), title.said, isOwn = title.isOwn), TextLook.section, colors.soft)
             }
         },
         end = {
@@ -177,7 +177,7 @@ fun Paragraph(
     words: Words, letters: Letters = Letters.Second, tone: Tone = if (letters == Letters.Second || letters == Letters.Small) Tone.Soft else Tone.Ink,
     marks: List<Mark> = emptyList(), isCentered: Boolean = false, color: Int? = null,
 ) = Text(
-    words, marks, letters.look, color?.let { colors.forWords(Color(it)) } ?: tone.color(colors), if (isCentered) Modifier.fillMaxWidth() else Modifier, if (isCentered) TextAlign.Center else TextAlign.Unspecified,
+    words, marks, letters.look, color?.let { colors.forWords(Color(it)) } ?: tone.color(colors), if (isCentered) Modifier.fillMaxWidth() else Modifier.across(words), if (isCentered) TextAlign.Center else TextAlign.Unspecified,
 )
 
 /** One line of a list, cut at its end. TalkBack says all of it. */
@@ -501,7 +501,7 @@ fun CodeBox(lines: List<Revealed>) {
     }
     val said = remember(lines) { lines.joinToString("\n") { line -> line.parts.joinToString("") { it.text } } }
     Box(Modifier.fillMaxWidth().box(look.reply, 8.dp)) {
-        BasicText(set, Modifier.semantics { contentDescription = said }.padding(10.dp), LocalLook.current.style(TextLook.code).merge(color = look.ink))
+        BasicText(set, Modifier.semantics { contentDescription = said }.padding(10.dp), LocalLook.current.style(TextLook.code).merge(color = look.ink).byFirstLetter())
     }
 }
 
@@ -513,7 +513,7 @@ private fun Whole(text: String) {
             for (line in text.split('\n')) withStyle(ParagraphStyle(textIndent = TextIndent(restLine = 18.sp))) { append(line.replace("\t", "    ").ifEmpty { " " }) }
         }
     }
-    BasicText(set, Modifier.semantics { contentDescription = text }.padding(10.dp), LocalLook.current.style(TextLook.code).merge(color = colors.ink))
+    BasicText(set, Modifier.semantics { contentDescription = text }.padding(10.dp), LocalLook.current.style(TextLook.code).merge(color = colors.ink).byFirstLetter())
 }
 
 /** Why a page has nothing on it, and what brings something. */

@@ -356,11 +356,11 @@ private fun Titled(title: Words, letters: Letters, tone: Tone, aside: Words?, ma
             buildAnnotatedString {
                 append(title.shown)
                 append("  ")
-                withStyle(small) { append(aside.shown) }
+                withStyle(small) { append(aside.behind(title)) }
             }
         },
         if (both.shown == both.said) Modifier else Modifier.semantics { contentDescription = both.said },
-        LocalLook.current.style(letters.look).merge(color = tone.color(colors)),
+        LocalLook.current.style(letters.look).merge(color = tone.color(colors), textDirection = title.direction),
     )
 }
 

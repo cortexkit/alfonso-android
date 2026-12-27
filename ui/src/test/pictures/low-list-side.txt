@@ -1,0 +1,12 @@
+sheet “New room”  125.7,64 600x329
+button “Close”  663.7,92 44x44
+heading “New room”  147.7,101.3 86.7x25
+    147.7,101.3 86.7x25 New room
+field “Name, After lunch”  141.7,150 568x71
+    141.7,150 113.3x21 After lunch
+    147.7,150 34.7x18 Name
+text “Fonso 0”  141.7,233 568x50
+    157.7,247.7 57.3x21 Fonso 0
+text “Fonso 1”  141.7,283 568x14
+button “Create”  141.7,297 568x52
+    402,312.7 47.7x21 Create

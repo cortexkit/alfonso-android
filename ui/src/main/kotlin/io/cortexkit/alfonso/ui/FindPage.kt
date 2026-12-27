@@ -73,6 +73,6 @@ fun FoundCard(who: Words, time: Words, words: String, found: List<IntRange>, onT
         Arrangement.spacedBy(7.dp),
     ) {
         WordsAndEnd({ Text(who, TextLook.option, look.colors.ink) }, { Text(time, TextLook.meta, look.colors.soft) })
-        BasicText(marked, style = look.style(TextLook.body).merge(color = look.colors.ink))
+        BasicText(marked, Modifier.across(isFromRight(words)), look.style(TextLook.body).merge(color = look.colors.ink).byFirstLetter())
     }
 }

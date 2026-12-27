@@ -803,6 +803,7 @@ impl<T: Toy> World<T> {
             told: self.told.clone(),
             service_rules: self.rules_now().map(Arc::new),
             open_room: self.toy.open_room(),
+            room_trouble: None,
             open_work: self.toy.open_work(),
         }
     }

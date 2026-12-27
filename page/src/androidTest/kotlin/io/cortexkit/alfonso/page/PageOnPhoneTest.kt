@@ -90,7 +90,7 @@ class PageOnPhoneTest {
         val pages = SamplePages(context)
         val opening = onMain {
             Pages.files = pages
-            Pages.open(TestPage.page!!, "harmless.html", "home-pc", "home-pc", object : PageEvents {
+            Pages.open(TestPage.page!!, "harmless.html", "home-pc", "home-pc", isFromRight = false, object : PageEvents {
                 override fun wish(wish: PageWish) = Unit
                 override fun closed() = Unit
             }).also { pages.ready(it, "harmless", network = false, fully = false) }

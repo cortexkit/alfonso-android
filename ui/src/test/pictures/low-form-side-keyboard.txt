@@ -1,0 +1,5 @@
+sheet “Add a secret”  125.7,24 600x369
+field “Name, Fonsos ask for it by this name., After lunch”  141.7,50 568x84
+    141.7,50 113.3x21 After lunch
+    147.7,50 34.7x18 Name
+    147.7,127 177x18 Fonsos ask for it by this name.

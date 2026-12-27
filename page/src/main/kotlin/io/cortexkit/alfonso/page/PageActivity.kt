@@ -189,10 +189,19 @@ open class PageActivity : Activity() {
     private fun ask(make: () -> PageSheet) {
         // One question at a time. A page could ask again and again, and move the address away under the person's finger.
         if (sheet?.isShowing == true || isFinishing) return
-        sheet = make().also { it.show() }
+        sheet = make().also {
+            it.window?.decorView?.goesOurWay()
+            it.show()
+        }
+    }
+
+    /** Every window would take the direction of the phone's language. The small menu takes that of the button at which it opens. */
+    private fun View.goesOurWay() {
+        layoutDirection = if (intent.getBooleanExtra(FROM_RIGHT, false)) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
     }
 
     private fun makeScreen() {
+        window.decorView.goesOurWay()
         screen = PageScreen(this, intent.getStringExtra(TITLE).orEmpty(), intent.getStringExtra(DETAIL).orEmpty(), actions)
         setContentView(screen)
     }
@@ -297,6 +306,7 @@ open class PageActivity : Activity() {
         const val TITLE = "title"
         const val DETAIL = "detail"
         const val COMPUTER = "computer"
+        const val FROM_RIGHT = "from-right"
         private const val MILLISECONDS_WITHOUT_ANSWER = 10_000L
 
         /** How many of them this process has. A second one can be there for a moment when a person opens two pages quickly. */

@@ -3351,16 +3351,16 @@ pub(crate) fn standing<'a>(
             args.variant = flat::StandingVariant::Archived;
         }
         phone_views::Standing::SwitchingTo {
-            harness: its_harness,
+            program: its_program,
         } => {
             args.variant = flat::StandingVariant::SwitchingTo;
-            args.harness = Some(to.create_string(its_harness));
+            args.program = Some(in_programs_program(to, its_program));
         }
         phone_views::Standing::SwitchStuck {
-            harness: its_harness,
+            program: its_program,
         } => {
             args.variant = flat::StandingVariant::SwitchStuck;
-            args.harness = Some(to.create_string(its_harness));
+            args.program = Some(in_programs_program(to, its_program));
         }
         phone_views::Standing::MovingTo {
             computer: its_computer,
@@ -3435,6 +3435,35 @@ pub(crate) fn standing<'a>(
         }
     }
     flat::Standing::create(to, &args)
+}
+
+pub(crate) fn in_programs_program<'a>(
+    to: &mut To<'a>,
+    from: &phone_programs::Program,
+) -> WIPOffset<flat::InProgramsProgram<'a>> {
+    let mut args = flat::InProgramsProgramArgs::default();
+    match from {
+        phone_programs::Program::ClaudeCode => {
+            args.variant = flat::InProgramsProgramVariant::ClaudeCode;
+        }
+        phone_programs::Program::Antigravity => {
+            args.variant = flat::InProgramsProgramVariant::Antigravity;
+        }
+        phone_programs::Program::OpenCode => {
+            args.variant = flat::InProgramsProgramVariant::OpenCode;
+        }
+        phone_programs::Program::Pi => {
+            args.variant = flat::InProgramsProgramVariant::Pi;
+        }
+        phone_programs::Program::ModelRunner => {
+            args.variant = flat::InProgramsProgramVariant::ModelRunner;
+        }
+        phone_programs::Program::Other(its_word) => {
+            args.variant = flat::InProgramsProgramVariant::Other;
+            args.word = Some(to.create_string(its_word));
+        }
+    }
+    flat::InProgramsProgram::create(to, &args)
 }
 
 pub(crate) fn held_back(from: &phone_views::HeldBack) -> flat::HeldBack {
@@ -4214,6 +4243,7 @@ pub(crate) fn filter_row<'a>(
 ) -> WIPOffset<flat::FilterRow<'a>> {
     let phone_views::FilterRow {
         value: its_value,
+        program: its_program,
         name: its_name,
         mark: its_mark,
         is_chosen: its_is_chosen,
@@ -4221,6 +4251,10 @@ pub(crate) fn filter_row<'a>(
     } = from;
     let args = flat::FilterRowArgs {
         value: Some(filter_value(to, its_value)),
+        program: match its_program {
+            Some(it) => Some(in_programs_program(to, it)),
+            None => None,
+        },
         name: match its_name {
             Some(it) => Some(to.create_string(it)),
             None => None,
@@ -5545,10 +5579,12 @@ pub(crate) fn room_list_facts<'a>(
     let phone_views::RoomListFacts {
         is_read: its_is_read,
         is_whole: its_is_whole,
+        may_come: its_may_come,
     } = from;
     let args = flat::RoomListFactsArgs {
         is_read: *its_is_read,
         is_whole: *its_is_whole,
+        may_come: *its_may_come,
     };
     flat::RoomListFacts::create(to, &args)
 }
@@ -5979,9 +6015,12 @@ pub(crate) fn in_outbox_why<'a>(
             is_broken: its_is_broken,
         } => {
             args.variant = flat::InOutboxWhyVariant::NoProgram;
-            args.harness = match its_harness {
-                Some(it) => Some(to.create_string(it)),
-                None => None,
+            args.harness = {
+                let crossing = (its_harness).as_deref().map(phone_programs::Program::named);
+                match (&crossing) {
+                    Some(it) => Some(in_programs_program(to, it)),
+                    None => None,
+                }
             };
             args.is_broken = *its_is_broken;
         }
@@ -5989,9 +6028,12 @@ pub(crate) fn in_outbox_why<'a>(
             harness: its_harness,
         } => {
             args.variant = flat::InOutboxWhyVariant::ProgramSwitchedOff;
-            args.harness = match its_harness {
-                Some(it) => Some(to.create_string(it)),
-                None => None,
+            args.harness = {
+                let crossing = (its_harness).as_deref().map(phone_programs::Program::named);
+                match (&crossing) {
+                    Some(it) => Some(in_programs_program(to, it)),
+                    None => None,
+                }
             };
         }
         chat_outbox::Why::NoFolder { path: its_path } => {
@@ -13825,7 +13867,7 @@ pub(crate) fn in_approvalwords_start_words<'a>(
             None
         } else {
             Some(vector(to, its_programs.iter(), |to, it| {
-                pair_of_list_named513_in_order_and_list_named513_in_order(to, (&it.0), (&it.1))
+                pair_of_list_named514_in_order_and_list_named514_in_order(to, (&it.0), (&it.1))
             }))
         },
     };
@@ -23843,32 +23885,6 @@ pub(crate) fn in_programs_line<'a>(
     flat::InProgramsLine::create(to, &args)
 }
 
-pub(crate) fn in_programs_program<'a>(
-    to: &mut To<'a>,
-    from: &phone_programs::Program,
-) -> WIPOffset<flat::InProgramsProgram<'a>> {
-    let mut args = flat::InProgramsProgramArgs::default();
-    match from {
-        phone_programs::Program::ClaudeCode => {
-            args.variant = flat::InProgramsProgramVariant::ClaudeCode;
-        }
-        phone_programs::Program::Antigravity => {
-            args.variant = flat::InProgramsProgramVariant::Antigravity;
-        }
-        phone_programs::Program::OpenCode => {
-            args.variant = flat::InProgramsProgramVariant::OpenCode;
-        }
-        phone_programs::Program::Pi => {
-            args.variant = flat::InProgramsProgramVariant::Pi;
-        }
-        phone_programs::Program::Other(its_word) => {
-            args.variant = flat::InProgramsProgramVariant::Other;
-            args.word = Some(to.create_string(its_word));
-        }
-    }
-    flat::InProgramsProgram::create(to, &args)
-}
-
 pub(crate) fn in_programs_says<'a>(
     to: &mut To<'a>,
     from: &phone_programs::Says,
@@ -32669,6 +32685,7 @@ pub(crate) fn in_setup_harness<'a>(
     let phone_setup::Harness {
         id: its_id,
         name: its_name,
+        program: its_program,
     } = from;
     let args = flat::InSetupHarnessArgs {
         id: Some(to.create_string(its_id)),
@@ -32676,6 +32693,7 @@ pub(crate) fn in_setup_harness<'a>(
             Some(it) => Some(to.create_string(it)),
             None => None,
         },
+        program: Some(in_programs_program(to, its_program)),
     };
     flat::InSetupHarness::create(to, &args)
 }
@@ -48354,6 +48372,7 @@ pub(crate) fn in_features_members_page<'a>(
         its: its_its,
         computers: its_computers,
         faces: its_faces,
+        trouble: its_trouble,
     } = from;
     let (last_its, last_computers, last_faces) = match last {
         Some(phone_all::MembersPage {
@@ -48397,6 +48416,7 @@ pub(crate) fn in_features_members_page<'a>(
             }
         },
         faces_same: last_faces.is_some_and(|last| std::sync::Arc::ptr_eq(its_faces, last)),
+        trouble: its_trouble.as_ref().map(|it| board_trouble(it)),
     };
     flat::InFeaturesMembersPage::create(to, &args)
 }
@@ -49285,12 +49305,17 @@ pub(crate) fn in_features_refused_message<'a>(
     let phone_all::RefusedMessage {
         card: its_card,
         computer: its_computer,
+        program: its_program,
         harness: its_harness,
         is_broken: its_is_broken,
     } = from;
     let args = flat::InFeaturesRefusedMessageArgs {
         card: Some(to.create_string((&its_card.0))),
         computer: Some(to.create_string(its_computer.as_str())),
+        program: match its_program {
+            Some(it) => Some(in_programs_program(to, it)),
+            None => None,
+        },
         harness: Some(to.create_string(its_harness)),
         is_broken: *its_is_broken,
     };
@@ -50062,12 +50087,12 @@ fn pair_of_in_words_target_and_in_documents_opens<'a>(
     flat::PairOfInWordsTargetAndInDocumentsOpens::create(to, &args)
 }
 
-fn pair_of_list_named513_in_order_and_list_named513_in_order<'a>(
+fn pair_of_list_named514_in_order_and_list_named514_in_order<'a>(
     to: &mut To<'a>,
     first: &Vec<approval_words::SettingValue>,
     second: &Vec<approval_words::SettingValue>,
-) -> WIPOffset<flat::PairOfListNamed513InOrderAndListNamed513InOrder<'a>> {
-    let args = flat::PairOfListNamed513InOrderAndListNamed513InOrderArgs {
+) -> WIPOffset<flat::PairOfListNamed514InOrderAndListNamed514InOrder<'a>> {
+    let args = flat::PairOfListNamed514InOrderAndListNamed514InOrderArgs {
         first: if first.is_empty() {
             None
         } else {
@@ -50083,7 +50108,7 @@ fn pair_of_list_named513_in_order_and_list_named513_in_order<'a>(
             }))
         },
     };
-    flat::PairOfListNamed513InOrderAndListNamed513InOrder::create(to, &args)
+    flat::PairOfListNamed514InOrderAndListNamed514InOrder::create(to, &args)
 }
 
 fn pair_of_maybe_text_plain_and_text<'a>(

@@ -7,6 +7,7 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use phone_merge::FonsoId;
+use phone_programs::Program;
 use phone_views::Asker;
 
 use crate::words::Words;
@@ -22,7 +23,8 @@ pub struct Names {
     pub fonsos: BTreeMap<FonsoId, Asker>,
     /// The head of each project.
     pub heads: BTreeMap<String, FonsoId>,
-    /// The runners, by the word that a hire has for them, such as `opencode2`.
+    /// The runners that somebody has named, by the word that stands in a request to hire somebody, such as `opencode2`. The app knows the
+    /// usual ones itself.
     pub runners: BTreeMap<String, Arc<str>>,
     /// The models, as `provider/model`.
     pub models: BTreeMap<String, Arc<str>>,
@@ -64,6 +66,18 @@ impl Names {
         Named {
             id: id.into(),
             name: known.and_then(|asker| asker.name.clone()),
+        }
+    }
+}
+
+impl Names {
+    /// The program that shall run a new Fonso, with its name. A computer can have written either of its words into a proposal.
+    pub(crate) fn runner(&self, id: &str) -> Named {
+        let its = named(&self.runners, id);
+        let known = || Program::named(id).name().map(Into::into);
+        Named {
+            name: its.name.or_else(known),
+            ..its
         }
     }
 }

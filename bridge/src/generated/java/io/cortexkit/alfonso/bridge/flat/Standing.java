@@ -31,9 +31,8 @@ public final class Standing extends Table {
   public boolean hasLastAnswer() { return 0 != __offset(6); }
   public long lastAnswer() { int o = __offset(6); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
   public int older() { int o = __offset(8); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public String harness() { int o = __offset(10); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer harnessAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
-  public ByteBuffer harnessInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InProgramsProgram program() { return program(new io.cortexkit.alfonso.bridge.flat.InProgramsProgram()); }
+  public io.cortexkit.alfonso.bridge.flat.InProgramsProgram program(io.cortexkit.alfonso.bridge.flat.InProgramsProgram obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.ComputerName computer() { return computer(new io.cortexkit.alfonso.bridge.flat.ComputerName()); }
   public io.cortexkit.alfonso.bridge.flat.ComputerName computer(io.cortexkit.alfonso.bridge.flat.ComputerName obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public boolean waiting() { int o = __offset(14); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
@@ -57,7 +56,7 @@ public final class Standing extends Table {
       int variant,
       long lastAnswer,
       int older,
-      int harnessOffset,
+      int programOffset,
       int computerOffset,
       boolean waiting,
       int nameOffset,
@@ -77,7 +76,7 @@ public final class Standing extends Table {
     Standing.addSays(builder, saysOffset);
     Standing.addName(builder, nameOffset);
     Standing.addComputer(builder, computerOffset);
-    Standing.addHarness(builder, harnessOffset);
+    Standing.addProgram(builder, programOffset);
     Standing.addWhy(builder, why);
     Standing.addNotPaired(builder, notPaired);
     Standing.addWaiting(builder, waiting);
@@ -90,7 +89,7 @@ public final class Standing extends Table {
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addLastAnswer(FlatBufferBuilder builder, long lastAnswer) { builder.addLong(1, lastAnswer, 0L); }
   public static void addOlder(FlatBufferBuilder builder, int older) { builder.addByte(2, (byte) older, (byte) 0); }
-  public static void addHarness(FlatBufferBuilder builder, int harnessOffset) { builder.addOffset(3, harnessOffset, 0); }
+  public static void addProgram(FlatBufferBuilder builder, int programOffset) { builder.addOffset(3, programOffset, 0); }
   public static void addComputer(FlatBufferBuilder builder, int computerOffset) { builder.addOffset(4, computerOffset, 0); }
   public static void addWaiting(FlatBufferBuilder builder, boolean waiting) { builder.addBoolean(5, waiting, false); }
   public static void addName(FlatBufferBuilder builder, int nameOffset) { builder.addOffset(6, nameOffset, 0); }

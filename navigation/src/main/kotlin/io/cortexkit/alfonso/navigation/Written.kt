@@ -206,6 +206,7 @@ internal data class Written(val at: Long, val where: Where, val used: List<Strin
             Program.Antigravity -> "google"
             Program.OpenCode -> "opencode"
             Program.Pi -> "pi"
+            Program.ModelRunner -> "runner"
             is Program.Other -> "other"
         }
 
@@ -216,6 +217,7 @@ internal data class Written(val at: Long, val where: Where, val used: List<Strin
                 "google" -> Program.Antigravity
                 "opencode" -> Program.OpenCode
                 "pi" -> Program.Pi
+                "runner" -> Program.ModelRunner
                 "other" -> Program.Other(parts.getOrNull(2) ?: throw IllegalArgumentException("an unnamed program"))
                 else -> throw IllegalArgumentException("no such program")
             }

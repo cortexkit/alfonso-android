@@ -12,6 +12,7 @@ phone-approval.workspace = true
 phone-board = { path = "../phone-board" }
 phone-details = { path = "../phone-details" }
 phone-merge = { path = "../phone-merge" }
+phone-programs = { path = "../phone-programs" }
 phone-rooms = { path = "../phone-rooms" }
 phone-wire = { path = "../phone-wire" }
 phone-words = { path = "../phone-words" }

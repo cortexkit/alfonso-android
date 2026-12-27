@@ -110,3 +110,28 @@ fn the_calls_are_those_of_the_list_of_operations() {
     };
     assert_eq!(kind_of(call.service, call.operation), Some(Kind::Change));
 }
+
+/// Every word that a computer has for a program leads to one name and one service, and the word that the phone keeps leads back to the same program.
+#[test]
+fn a_program_is_known_by_each_of_its_words() {
+    let all = [
+        ("opencode", "OpenCode 2", "thalamus-harness"),
+        ("opencode2", "OpenCode 2", "thalamus-harness"),
+        ("claude-code", "Claude Code", "thalamus-harness"),
+        ("antigravity", "Antigravity", "thalamus-harness"),
+        ("pi", "Pi", "thalamus-harness"),
+        ("broca", "Model Runner", "broca"),
+    ];
+    for (word, name, module) in all {
+        let program = Program::named(word);
+        assert_eq!(
+            (program.name(), program.module()),
+            (Some(name), Some(module))
+        );
+        assert_eq!(Program::named(program.word()), program);
+    }
+    assert!(Program::are_one("opencode", "opencode2"));
+    assert!(!Program::are_one("opencode2", "pi"));
+    let new = Program::named("loom");
+    assert_eq!((new.name(), new.module(), new.word()), (None, None, "loom"));
+}

@@ -64,11 +64,12 @@ fun NoticeCard(by: SentBy, title: Words?, text: Words?, onTap: () -> Unit, end: 
             Modifier.fillMaxWidth().then(unfolds).pressed(Press.Yes, 18.dp, onPress = onTap).padding(start = 15.dp, end = 15.dp, top = 12.dp, bottom = if (along == null) 13.dp else 0.dp),
         ) {
             By(by)
-            if (title != null) Text(title, TextLook.cardTitle, colors.ink, Modifier.padding(top = 8.dp))
+            if (title != null) Text(title, TextLook.cardTitle, colors.ink, Modifier.padding(top = 8.dp).across(title))
             if (text != null) {
                 val look = if (title == null) TextLook.cardTitle else TextLook.second
                 BasicText(
-                    text.shown, Modifier.padding(top = if (title == null) 8.dp else 3.dp).says(text), LocalLook.current.style(look).merge(color = if (title == null) colors.ink else colors.soft),
+                    text.shown, Modifier.padding(top = if (title == null) 8.dp else 3.dp).across(text).says(text),
+                    LocalLook.current.style(look).merge(color = if (title == null) colors.ink else colors.soft, textDirection = text.direction),
                     onTextLayout = { isCut = it.hasVisualOverflow }, maxLines = if (title == null) 3 else 2, overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -92,7 +93,7 @@ fun WholeNotice(by: SentBy, title: Words?, text: Words?, end: Words?, times: Wor
     Column(Modifier.padding(horizontal = 16.dp)) {
         Box(Modifier.semantics(mergeDescendants = true) {}) { By(by) }
         if (title != null) Text(title, TextLook.sheetTitle, colors.ink, Modifier.padding(top = 14.dp))
-        if (text != null) Text(text, TextLook.body, colors.ink, Modifier.padding(top = if (title == null) 14.dp else 8.dp))
+        if (text != null) Text(text, TextLook.body, colors.ink, Modifier.padding(top = if (title == null) 14.dp else 8.dp).across(text))
         if (end != null) Text(end, TextLook.toolDetail, colors.soft, Modifier.padding(top = 8.dp))
         if (along != null) Alongs(along)
         if (times != null) Text(times, TextLook.toolDetail, colors.soft, Modifier.padding(top = 8.dp))

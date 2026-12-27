@@ -26,7 +26,7 @@ internal class Opened(
         TrialWatcher.orders(context).writeText("log=yes\nlift=${if (lift) "yes" else "no"}\n")
         opening = onMain {
             Pages.files = pages
-            Pages.open(TestPage.page!!, "$name.html", "home-pc · ${pages.list(name).size} files", "home-pc", this)
+            Pages.open(TestPage.page!!, "$name.html", "home-pc · ${pages.list(name).size} files", "home-pc", isFromRight = false, this)
         }
         onMain { if (state == null) pages.ready(opening, name, network, fully, words, leftOut) else opening.show(state) }
     }

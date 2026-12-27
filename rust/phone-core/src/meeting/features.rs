@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use phone_approval::{NotHere, SigningHere};
 use phone_feature::{Computer, Fonso, NextModel, Offers, OpenRoom};
-use phone_views::{ApprovalKey, ComputerKey, FonsoId, QuestionId};
+use phone_views::{ApprovalKey, BoardTrouble, ComputerKey, FonsoId, QuestionId};
 
 use super::Meeting;
 
@@ -76,6 +76,11 @@ impl Meeting {
     /// The room whose page is open. A page of a feature that lies over it leaves it open.
     pub fn open_room_for_features(&self) -> Option<Arc<OpenRoom>> {
         self.views.whole_room().cloned()
+    }
+
+    /// Why nothing newer comes of it, as its page says.
+    pub fn room_trouble_for_features(&self) -> Option<BoardTrouble> {
+        self.views.room_trouble()
     }
 
     /// The paired computers. What they offer and whether the phone may sign for them, others know.

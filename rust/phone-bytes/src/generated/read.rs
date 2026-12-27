@@ -264,6 +264,22 @@ pub(crate) fn person_is(from: flat::PersonIs<'_>) -> Result<phone_wire::PersonIs
     })
 }
 
+pub(crate) fn in_programs_program(
+    from: flat::InProgramsProgram<'_>,
+) -> Result<phone_programs::Program, Malformed> {
+    Ok(match from.variant() {
+        flat::InProgramsProgramVariant::ClaudeCode => phone_programs::Program::ClaudeCode,
+        flat::InProgramsProgramVariant::Antigravity => phone_programs::Program::Antigravity,
+        flat::InProgramsProgramVariant::OpenCode => phone_programs::Program::OpenCode,
+        flat::InProgramsProgramVariant::Pi => phone_programs::Program::Pi,
+        flat::InProgramsProgramVariant::ModelRunner => phone_programs::Program::ModelRunner,
+        flat::InProgramsProgramVariant::Other => {
+            phone_programs::Program::Other(from.word().ok_or(Malformed)?.into())
+        }
+        _ => return Err(Malformed),
+    })
+}
+
 pub(crate) fn in_words_target(
     from: flat::InWordsTarget<'_>,
 ) -> Result<phone_words::Target, Malformed> {
@@ -785,21 +801,6 @@ pub(crate) fn storage_row(from: flat::StorageRow) -> Result<phone_core::StorageR
         flat::StorageRow::Creatures => phone_core::StorageRow::Creatures,
         flat::StorageRow::WaitingToSend => phone_core::StorageRow::WaitingToSend,
         flat::StorageRow::Record => phone_core::StorageRow::Record,
-        _ => return Err(Malformed),
-    })
-}
-
-pub(crate) fn in_programs_program(
-    from: flat::InProgramsProgram<'_>,
-) -> Result<phone_programs::Program, Malformed> {
-    Ok(match from.variant() {
-        flat::InProgramsProgramVariant::ClaudeCode => phone_programs::Program::ClaudeCode,
-        flat::InProgramsProgramVariant::Antigravity => phone_programs::Program::Antigravity,
-        flat::InProgramsProgramVariant::OpenCode => phone_programs::Program::OpenCode,
-        flat::InProgramsProgramVariant::Pi => phone_programs::Program::Pi,
-        flat::InProgramsProgramVariant::Other => {
-            phone_programs::Program::Other(from.word().ok_or(Malformed)?.into())
-        }
         _ => return Err(Malformed),
     })
 }
@@ -1835,6 +1836,10 @@ pub(crate) fn in_features_refused_message(
     Ok(phone_all::RefusedMessage {
         card: phone_programs::CardId(from.card().into()),
         computer: from.computer().into(),
+        program: match from.program() {
+            Some(it) => Some(in_programs_program(it)?),
+            None => None,
+        },
         harness: from.harness().into(),
         is_broken: from.is_broken(),
     })

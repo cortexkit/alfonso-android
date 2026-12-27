@@ -36,7 +36,7 @@ internal fun List<Row>.programRefusals(): List<ProgramRefusal> = mapNotNull { ro
     val stopped = message.state as? State.Stopped ?: return@mapNotNull null
     val why = stopped.why as? Why.NoProgram ?: return@mapNotNull null
     val address = message.refusedBy ?: return@mapNotNull null
-    ProgramRefusal(RefusedMessage(CardId(message.id.text), address.computer, why.harness ?: address.harness, why.isBroken), stopped.since)
+    ProgramRefusal(RefusedMessage(CardId(message.id.text), address.computer, why.harness, address.harness, why.isBroken), stopped.since)
 }
 
 /** Remembers which refusal belongs to this Programs opening, even while the chat is covered. */

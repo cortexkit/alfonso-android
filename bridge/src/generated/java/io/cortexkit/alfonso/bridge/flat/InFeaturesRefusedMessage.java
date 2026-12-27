@@ -33,34 +33,39 @@ public final class InFeaturesRefusedMessage extends Table {
   public String computer() { int o = __offset(6); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer computerAsByteBuffer() { return __vector_as_bytebuffer(6, 1); }
   public ByteBuffer computerInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 6, 1); }
-  public String harness() { int o = __offset(8); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer harnessAsByteBuffer() { return __vector_as_bytebuffer(8, 1); }
-  public ByteBuffer harnessInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 8, 1); }
-  public boolean isBroken() { int o = __offset(10); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InProgramsProgram program() { return program(new io.cortexkit.alfonso.bridge.flat.InProgramsProgram()); }
+  public io.cortexkit.alfonso.bridge.flat.InProgramsProgram program(io.cortexkit.alfonso.bridge.flat.InProgramsProgram obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public String harness() { int o = __offset(10); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer harnessAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
+  public ByteBuffer harnessInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
+  public boolean isBroken() { int o = __offset(12); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createInFeaturesRefusedMessage(FlatBufferBuilder builder,
       int cardOffset,
       int computerOffset,
+      int programOffset,
       int harnessOffset,
       boolean isBroken) {
-    builder.startTable(4);
+    builder.startTable(5);
     InFeaturesRefusedMessage.addHarness(builder, harnessOffset);
+    InFeaturesRefusedMessage.addProgram(builder, programOffset);
     InFeaturesRefusedMessage.addComputer(builder, computerOffset);
     InFeaturesRefusedMessage.addCard(builder, cardOffset);
     InFeaturesRefusedMessage.addIsBroken(builder, isBroken);
     return InFeaturesRefusedMessage.endInFeaturesRefusedMessage(builder);
   }
 
-  public static void startInFeaturesRefusedMessage(FlatBufferBuilder builder) { builder.startTable(4); }
+  public static void startInFeaturesRefusedMessage(FlatBufferBuilder builder) { builder.startTable(5); }
   public static void addCard(FlatBufferBuilder builder, int cardOffset) { builder.addOffset(0, cardOffset, 0); }
   public static void addComputer(FlatBufferBuilder builder, int computerOffset) { builder.addOffset(1, computerOffset, 0); }
-  public static void addHarness(FlatBufferBuilder builder, int harnessOffset) { builder.addOffset(2, harnessOffset, 0); }
-  public static void addIsBroken(FlatBufferBuilder builder, boolean isBroken) { builder.addBoolean(3, isBroken, false); }
+  public static void addProgram(FlatBufferBuilder builder, int programOffset) { builder.addOffset(2, programOffset, 0); }
+  public static void addHarness(FlatBufferBuilder builder, int harnessOffset) { builder.addOffset(3, harnessOffset, 0); }
+  public static void addIsBroken(FlatBufferBuilder builder, boolean isBroken) { builder.addBoolean(4, isBroken, false); }
   public static int endInFeaturesRefusedMessage(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // card
     builder.required(o, 6);  // computer
-    builder.required(o, 8);  // harness
+    builder.required(o, 10);  // harness
     return o;
   }
 

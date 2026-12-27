@@ -113,7 +113,10 @@ data class Details(
     val source: Sentence?,
     /** The heading above the results of a trial. */
     val trial: Sentence?,
-    /** The button to sign in on the computer, and the line that says where that button is. */
+    /**
+     * The button to sign in on the computer, and the line that says where that button is. The computer takes the button
+     * away when the request ends, so an ended one has no such words.
+     */
     val signIn: Heading?,
     /** The words around what an automation could do until now and what is different. */
     val comparison: ComparisonWords?,

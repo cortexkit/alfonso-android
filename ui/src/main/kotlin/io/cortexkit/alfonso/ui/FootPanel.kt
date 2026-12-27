@@ -43,6 +43,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -89,7 +90,7 @@ fun PanelHead(face: FaceOf, close: Words, onClose: () -> Unit, name: Words?, how
                 append(name?.shown.orEmpty())
                 if (name != null && how != null) {
                     append("  ")
-                    withStyle(SpanStyle(look.colors.soft, 14.sp, FontWeight.Normal)) { append(how.shown) }
+                    withStyle(SpanStyle(look.colors.soft, 14.sp, FontWeight.Normal)) { append(if (name == null) how.shown else how.behind(name)) }
                 }
             }
         }
@@ -97,7 +98,7 @@ fun PanelHead(face: FaceOf, close: Words, onClose: () -> Unit, name: Words?, how
             (if (onOpen == null) Modifier else Modifier.pressed(Press.Yes, 12.dp, onPress = onOpen)).heightIn(min = 48.dp),
             Arrangement.spacedBy(6.dp), Alignment.CenterVertically,
         ) {
-            BasicText(both, if (name == null) Modifier.clearAndSetSemantics {} else Modifier.weight(1f, fill = false), look.style(TextLook.cardTitle).merge(color = look.colors.ink))
+            BasicText(both, if (name == null) Modifier.clearAndSetSemantics {} else Modifier.weight(1f, fill = false), look.style(TextLook.cardTitle).merge(color = look.colors.ink, textDirection = (name ?: how)?.direction ?: TextDirection.Unspecified))
             if (onOpen != null) Drawn(Sign.Down, 18.dp, look.colors.ink)
         }
         notes()

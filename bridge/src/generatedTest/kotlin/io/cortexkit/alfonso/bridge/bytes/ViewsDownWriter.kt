@@ -296,17 +296,17 @@ internal class ViewsDownWriter(private val all: DownWriter, to: FlatBufferBuilde
             FlatStanding.endStanding(to)
         }
         is Standing.SwitchingTo -> {
-            val harness = text(from.harness)
+            val program = all.programs.inProgramsProgram(from.program)
             FlatStanding.startStanding(to)
             FlatStanding.addVariant(to, FlatStandingVariant.SwitchingTo)
-            FlatStanding.addHarness(to, harness)
+            FlatStanding.addProgram(to, program)
             FlatStanding.endStanding(to)
         }
         is Standing.SwitchStuck -> {
-            val harness = text(from.harness)
+            val program = all.programs.inProgramsProgram(from.program)
             FlatStanding.startStanding(to)
             FlatStanding.addVariant(to, FlatStandingVariant.SwitchStuck)
-            FlatStanding.addHarness(to, harness)
+            FlatStanding.addProgram(to, program)
             FlatStanding.endStanding(to)
         }
         is Standing.MovingTo -> {
@@ -581,10 +581,12 @@ internal class ViewsDownWriter(private val all: DownWriter, to: FlatBufferBuilde
 
     fun filterRow(from: FilterRow): Int {
         val value = filterValue(from.value)
+        val program = from.program?.let { all.programs.inProgramsProgram(it) } ?: 0
         val name = from.name?.let { text(it) } ?: 0
         val mark = from.mark?.let { text(it) } ?: 0
         FlatFilterRow.startFilterRow(to)
         FlatFilterRow.addValue(to, value)
+        FlatFilterRow.addProgram(to, program)
         FlatFilterRow.addName(to, name)
         FlatFilterRow.addMark(to, mark)
         FlatFilterRow.addIsChosen(to, from.isChosen)
@@ -786,6 +788,7 @@ internal class ViewsDownWriter(private val all: DownWriter, to: FlatBufferBuilde
         FlatRoomListFacts.startRoomListFacts(to)
         FlatRoomListFacts.addIsRead(to, from.isRead)
         FlatRoomListFacts.addIsWhole(to, from.isWhole)
+        FlatRoomListFacts.addMayCome(to, from.mayCome)
         return FlatRoomListFacts.endRoomListFacts(to)
     }
 

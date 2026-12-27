@@ -69,5 +69,5 @@ private fun Bar.part(): Float? = when (this) {
 private fun Program.terms(): String? = when (this) {
     Program.ClaudeCode -> "https://code.claude.com/docs/en/legal-and-compliance"
     Program.Antigravity -> "https://antigravity.google/terms"
-    Program.OpenCode, Program.Pi, is Program.Other -> null
+    Program.OpenCode, Program.Pi, Program.ModelRunner, is Program.Other -> null
 }

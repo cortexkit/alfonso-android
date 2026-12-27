@@ -726,6 +726,6 @@ impl Automations {
     }
 }
 
-fn is_silent(lane: &Lane) -> bool {
+pub(crate) fn is_silent(lane: &Lane) -> bool {
     lane.reach == crate::automations::Reach::Silent
 }

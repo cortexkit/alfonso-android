@@ -5,22 +5,22 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, Mutex, MutexGuard};
 
 use phone_core::phone_feature::{
-    AllTold, AndroidEnd, AskAndroid, Boxed, Call, Change, CheckFor, Checked, Creature, Event,
-    Facts, Failure, Feature, Fetched, Found, GoTo, Heard as HeardOfHire, HireNow, HireRequest, Key,
-    Lane, MayUse, NotOwed, Now, Number, Offer, Offers, Order as Does, Owed as Small, OwedThere,
-    PageNumber, Parcel, Portrait, PortraitSize, ResetState, SavedReset, SawNotices, Sentence,
-    Session, SignEnd, SigningHere, Stage, Standing, Tap, TapEnd, Technical, Told, ToldKind, Waits,
-    Whose, WipedBytes,
+    AllTold, AndroidEnd, AskAndroid, BoardTrouble, Boxed, Call, Change, CheckFor, Checked,
+    Creature, Event, Facts, Failure, Feature, Fetched, Found, GoTo, Heard as HeardOfHire, HireNow,
+    HireRequest, Key, Lane, MayUse, NotOwed, Now, Number, Offer, Offers, Order as Does,
+    Owed as Small, OwedThere, PageNumber, Parcel, Portrait, PortraitSize, ResetState, SavedReset,
+    SawNotices, Sentence, Session, SignEnd, SigningHere, Stage, Standing, Tap, TapEnd, Technical,
+    Told, ToldKind, Waits, Whose, WipedBytes,
 };
 use phone_core::{
     Announced, Answer, Batch, ChangeEnd, ChangeNumber, ChatOrder, ChatRefusal, ChatReport,
     CommandId, ComputerKey, Computers, Config, Content, DemoKeys, Driver, End, Given, Kind, LinkId,
-    Millis, Note, OnFeature, OnLeaving, Order, Outside, Prompt, Report, Reports, Said, SessionId,
-    Signal, Stepped, View,
+    Millis, Note, OnFeature, OnLeaving, Order, Outside, Prompt, Refusal, Report, Reports, Said,
+    SessionId, Signal, Stepped, View, WatchEnd,
 };
 use serde_json::{Value, json};
 
-use crate::computer::Computer;
+use crate::computer::{Computer, Service, service_of};
 use crate::entrance::{is_member, joined, names_of_the_phone};
 use crate::paintings::Brush;
 use crate::screens::Screens;
@@ -113,6 +113,8 @@ struct AtDriver {
     /// The test itself says what a computer offers. Else each says right behind its session that nothing more comes, as every driver
     /// does sooner or later.
     is_quiet: bool,
+    /// The computers don't offer their open rooms to this phone, though the list still names them.
+    keeps_its_rooms: bool,
     /// The computers, when they answer to what the lists ask. Else they say nothing.
     computers: Option<(Truth, Vec<Computer>)>,
 }
@@ -148,7 +150,18 @@ impl AtDriver {
         let links = &self.links;
         let of = |session: &SessionId| links.iter().find(|its| its.2 == session.0);
         let of = |session| of(session).and_then(|(key, ..)| named(key));
+        let is_kept = |call| self.keeps_its_rooms && service_of(call).0 == Service::Room;
         match order {
+            Order::OpenWatch { watch, call, .. } if is_kept(call) => {
+                vec![Report::WatchEnded(*watch, WatchEnd::NotAllowed)]
+            }
+            Order::Read { reading, calls, .. } if calls.iter().any(is_kept) => {
+                vec![Report::Refused(
+                    *reading,
+                    Refusal::NotAllowed,
+                    String::new(),
+                )]
+            }
             Order::OpenWatch {
                 watch,
                 session,
@@ -2380,6 +2393,45 @@ fn whatever_two_features_order_everything_ends_once() {
             assert!(owed.taps.is_empty(), "{:?}", owed.taps);
         }
     });
+}
+
+/// Who is in a room can't be read from a computer that doesn't share its rooms. A sheet over the room hears why, as the page does, and it
+/// ends when the computer offers them.
+#[test]
+fn why_an_open_room_cant_be_read_is_in_the_facts_until_it_can() {
+    const ROOM: &str = "rm_1";
+    let mut truth = Truth::default();
+    truth.rooms.insert((0, ROOM.to_owned()), 3);
+    let computers = (0..2).map(|at| Computer::new(at, &truth)).collect();
+    let mut scene = Scene::with(Some((truth, computers)));
+    scene.driver().keeps_its_rooms = true;
+    let sheet = scene.open(0);
+    scene.command(Kind::Show(View::Room(ROOM.into())), None);
+    scene.on_top(Some(sheet));
+    // The watch is refused first. The reading that takes its place comes a little later.
+    for _ in 0..40 {
+        scene.clock.advance(SECOND);
+        scene.settle();
+    }
+    let facts = scene.facts();
+    let room = facts.open_room.as_ref().expect("the list names it");
+    assert_eq!(room.members, None);
+    assert_eq!(facts.room_trouble, Some(BoardTrouble::NotOffered));
+
+    scene.driver().keeps_its_rooms = false;
+    let link = scene.link(0);
+    scene.says(Report::OperationsChanged(link));
+    for _ in 0..5 {
+        scene.clock.advance(SECOND);
+        scene.settle();
+    }
+    let facts = scene.facts();
+    let room = facts.open_room.as_ref().expect("it's open");
+    assert!(room.members.is_some());
+    assert_eq!(facts.room_trouble, None);
+
+    scene.command(Kind::Show(View::Home), None);
+    assert_eq!(scene.facts().room_trouble, None);
 }
 
 /// Whoever changes a room sees it as its page does, also from a sheet over that page, and never one that isn't open.

@@ -102,7 +102,7 @@ class BehindChatTest : ScreenTest() {
     private val juniper = FonsoId("juniper")
     private val tally = FonsoId("tally")
     private val opus = Model("anthropic", "claude-opus-5-6", null, null)
-    private val claudeCode = Harness("claude-code", null)
+    private val claudeCode = Harness("claude-code", null, Program.ClaudeCode)
     private val names = listOf(NameOfModel("anthropic/claude-opus-5-6", "Claude Opus 5.6"), NameOfModel("anthropic/claude-sonnet-5", "Claude Sonnet 5"))
     private val team = Team(
         "Harbour walk", null, "Makes the printed handout for the harbour walk and keeps it true to the tide.", ReportsTo.Fonso(Member(tally, "Tally", Role.WorkspaceHead, null, null)),
@@ -115,7 +115,7 @@ class BehindChatTest : ScreenTest() {
     )
     private val sleep = QuietRow(QuietKind.Sleep, null, listOf(Until.OneHour, Until.Morning, Until.IEndIt), canEnd = false, isSending = false, news = null)
     private val disturb = sleep.copy(kind = QuietKind.DoNotDisturb, state = Quiet.ByPerson(now + 3_240_000), canEnd = true)
-    private val tab = SetupTab(PersonaInfo("SWE head", PersonaSource.BuiltIn), Harness("opencode2", "OpenCode"), opus, PlanRow.Waits, true, Known.Yes, null, null, listOf(disturb, sleep), null, null)
+    private val tab = SetupTab(PersonaInfo("SWE head", PersonaSource.BuiltIn), Harness("opencode2", "OpenCode", Program.OpenCode), opus, PlanRow.Waits, true, Known.Yes, null, null, listOf(disturb, sleep), null, null)
     private val its = Page(juniper, ComputerKey("studio"), Known.Yes, now, isCurrent = true, team = team, setup = tab)
     private val page = SetupPage(
         Place.Setup, "Juniper", Face("juniper.png", Rgb(0x4f9c8a)), ComputerName("studio", null), false, its,
@@ -189,8 +189,8 @@ class BehindChatTest : ScreenTest() {
     fun move() {
         looks("119-move", Display.all, content = asks(question))
         val harnesses = listOf(
-            Target(claudeCode, "corpus", Offered.Yes(History.Copied(WayBack.ComesBack), null)), Target(Harness("opencode2", "OpenCode"), "corpus", Offered.No(WhyNot.RunsOnIt)),
-            Target(Harness("broca", null), "broca", Offered.No(WhyNot.NotReady(listOf("hippocampus")))),
+            Target(claudeCode, "corpus", Offered.Yes(History.Copied(WayBack.ComesBack), null)), Target(Harness("opencode2", "OpenCode", Program.OpenCode), "corpus", Offered.No(WhyNot.RunsOnIt)),
+            Target(Harness("broca", null, Program.ModelRunner), "broca", Offered.No(WhyNot.NotReady(listOf("hippocampus")))),
         )
         looks("119-harnesses", content = shows(with(tab.copy(moveSheet = MoveSheet.Harnesses(harnesses)))))
         looks("119-models", content = shows(with(tab.copy(moveSheet = MoveSheet.Models(claudeCode, ModelList.Models(listOf(opus, Model("anthropic", "claude-sonnet-5", null, null))))))))
@@ -198,7 +198,7 @@ class BehindChatTest : ScreenTest() {
         val openCodeLine = ProgramLine(ComputerKey("studio"), Program.OpenCode, Says.Found, InstallKind.SetUp("1.2"), OpenWith.SetUp, null)
         looks(
             "119-models-program", Display.all,
-            content = shows(with(tab.copy(moveSheet = MoveSheet.Models(Harness("opencode2", "OpenCode 2"), ModelList.NothingToChoose(ModelsWhy.Program(openCodeLine)))))),
+            content = shows(with(tab.copy(moveSheet = MoveSheet.Models(Harness("opencode2", "OpenCode 2", Program.OpenCode), ModelList.NothingToChoose(ModelsWhy.Program(openCodeLine)))))),
         )
         looks("119-models-reading", content = shows(with(tab.copy(moveSheet = MoveSheet.Models(claudeCode, null)))))
         looks("119-move-notice", content = asks(question.copy(notice = LONG, canConfirm = false, hasChanged = true)))
@@ -207,7 +207,7 @@ class BehindChatTest : ScreenTest() {
     @Test
     fun `a move sheet for a missing program opens the sheet over it and keeps the move open`() {
         val line = ProgramLine(ComputerKey("studio"), Program.OpenCode, Says.Found, InstallKind.SetUp("1.2"), OpenWith.SetUp, null)
-        val harness = Harness("opencode2", "OpenCode 2")
+        val harness = Harness("opencode2", "OpenCode 2", Program.OpenCode)
         var moveSheet by mutableStateOf<MoveSheet>(MoveSheet.Models(harness, ModelList.NothingToChoose(ModelsWhy.Program(line))))
         val opened = ArrayList<Pair<ComputerKey, Program>>()
         val heard = ArrayList<Any>()

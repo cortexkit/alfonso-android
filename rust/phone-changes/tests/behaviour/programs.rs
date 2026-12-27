@@ -211,6 +211,15 @@ fn what_a_look_after_a_start_means() {
         // This one was there before.
         assert_eq!(seen(start(Some(("s1", false))), &found), Some(LOOKED));
     }
+    // The computer can say the other word of the same program.
+    let Tap::StartMove(mut to_opencode) = start(None) else {
+        unreachable!("it's a start");
+    };
+    to_opencode.harness = "opencode".into();
+    let model = json!({"provider": "anthropic", "model": "claude"});
+    let there = json!({"to": {"harness": "opencode2", "model": model}});
+    let found = record("s1", "running", there);
+    assert_eq!(seen(Tap::StartMove(to_opencode), &found), moves("s1"));
     // "Try again": the same move goes on under its id, or a new one begins.
     let again = || start(Some(("s1", true)));
     let stuck = record("s1", "stuck", none.clone());

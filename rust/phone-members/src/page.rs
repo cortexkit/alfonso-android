@@ -191,7 +191,8 @@ pub struct RoomPage {
     pub state: RoomState,
     /// The sheet over it.
     pub look: Look,
-    /// Everybody in it, as the room says it: the chair first, then by name, the person last. `None` until all of them are known.
+    /// Everybody in it, as the room says it: the chair first, then by name, the person last. `None` until all of them are known. **They may never
+    /// be,** when the computer doesn't answer or doesn't offer its rooms, and whoever shows this says why instead of waiting.
     pub members: Option<Vec<MemberRow>>,
     /// Whom the person has invited and who isn't in it yet, by name. They stand above the members.
     pub inviting: Vec<Inviting>,

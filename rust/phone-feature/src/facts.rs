@@ -10,8 +10,8 @@ use phone_merge::AccountMembers;
 pub use phone_pictures::Creature;
 use phone_rooms::OpenRoom;
 use phone_views::{
-    ChatOf, ComputerKey, ComputerName, Doing, Face, FonsoId, Millis, QuestionId, Reach, WhereNow,
-    WorkKey,
+    BoardTrouble, ChatOf, ComputerKey, ComputerName, Doing, Face, FonsoId, Millis, QuestionId,
+    Reach, WhereNow, WorkKey,
 };
 use phone_wire::FleetRow;
 use phone_wire::parts::{PARTS, Part};
@@ -79,6 +79,9 @@ pub struct Facts {
     /// as the page. `None` while no room is open, and as long as nobody has said anything of it. **A sheet of a feature over that page changes
     /// nothing about it.** [`Order::ReadsRoom`](crate::Order::ReadsRoom) has it read once more.
     pub open_room: Option<Arc<OpenRoom>>,
+    /// Why nothing newer comes of the open room although its computer answers, in the word that its page has for it. `None` when all is well,
+    /// and as long as nobody knows. Whether the computer answers at all is said by its own [`reach`](Computer::reach).
+    pub room_trouble: Option<BoardTrouble>,
     /// The work whose card is open in a Fonso's details. A feature over the card leaves it open and sees the same readings.
     pub open_work: Option<Arc<OpenWork>>,
 }
@@ -108,6 +111,7 @@ impl Default for Facts {
             told: AllTold::default(),
             service_rules: None,
             open_room: None,
+            room_trouble: None,
             open_work: None,
         }
     }

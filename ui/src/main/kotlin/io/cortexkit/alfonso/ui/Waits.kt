@@ -54,7 +54,7 @@ fun AskCard(
         Arrangement.spacedBy(5.dp),
     ) {
         if (by != null) Text(by, TextLook.meta, look.colors.soft)
-        Text(question, TextLook.questionInList, look.colors.ink)
+        Text(question, TextLook.questionInList, look.colors.ink, Modifier.across(question))
         if (why != null) Text(why, TextLook.toolDetail, look.colors.soft)
         Foot(marks, end, age, onTap != null)
     }
@@ -81,7 +81,7 @@ fun ApprovalCard(
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f), Arrangement.spacedBy(5.dp)) {
             if (by != null) Text(by, TextLook.meta, look.colors.soft)
-            Text(question, TextLook.questionInList, look.colors.ink)
+            Text(question, TextLook.questionInList, look.colors.ink, Modifier.across(question))
             if (why != null) Text(why, TextLook.toolDetail, look.colors.soft)
             Foot(marks, end, age, onTap != null)
         }
@@ -111,7 +111,7 @@ fun ClosedAskCard(question: Words, answer: Words?, outcome: Words?, isAnswered: 
                 Text(question, TextLook.questionInList, look.colors.ink, Modifier.weight(1f))
                 Drawn(Sign.Arrow, 16.dp, look.colors.faint)
             }
-        } else Text(question, TextLook.questionInList, look.colors.ink)
+        } else Text(question, TextLook.questionInList, look.colors.ink, Modifier.across(question))
         if (answer != null) {
             Box(Modifier.align(Alignment.End).padding(start = 36.dp, top = 10.dp, bottom = 2.dp).box(if (quiet) look.colors.paper else look.colors.chosen, 16.dp).padding(horizontal = 13.dp, vertical = 8.dp)) {
                 Text(answer, TextLook.second, look.colors.ink)

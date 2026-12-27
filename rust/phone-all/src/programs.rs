@@ -50,7 +50,9 @@ pub struct RefusedMessage {
     pub card: CardId,
     /// The computer that has refused it.
     pub computer: ComputerKey,
-    /// The program that the refusal names. If it names none, the one that the chat runs on.
+    /// The program that the refusal names, if it names one.
+    pub program: Option<Program>,
+    /// What the computer calls the program that the chat runs on. It's the missing one when the refusal names none.
     pub harness: Arc<str>,
     /// There is a copy, and it doesn't work.
     pub is_broken: bool,
@@ -281,7 +283,10 @@ impl Programs {
                 Its::Refused {
                     card: its.card,
                     computer: its.computer,
-                    harness: its.harness,
+                    harness: match &its.program {
+                        Some(program) => program.word().into(),
+                        None => its.harness,
+                    },
                     is_broken: its.is_broken,
                 }
             }

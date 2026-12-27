@@ -43,7 +43,7 @@ class ChatProgramsTest : ScreenTest() {
         nothing.copy(sendAgain = true, edit = true, delete = true), refusedBy = Address(studio, "claude-code", "harbour").takeIf { isKnown },
     )
 
-    private val missingRow = stopped(Why.NoProgram("claude-code", false))
+    private val missingRow = stopped(Why.NoProgram(Program.ClaudeCode, false))
     private val missing = Card(Line(studio, Program.ClaudeCode, Says.Missing, InstallKind.Install, OpenWith.Install, null), couldNotBeRead = false, sendAgain = false)
     private fun page(card: Card) = ProgramsPage(listOf(CardOfMessage(id, card)), emptyList(), null, listOf(studio to studioName))
 
@@ -108,7 +108,7 @@ class ChatProgramsTest : ScreenTest() {
     @Test fun `old switched-off and unavailable refusals offer no install`() {
         val denied = missing.copy(line = missing.line.copy(button = null, noInstall = NoInstall.NoList))
         for ((row, card) in listOf(stopped(Why.NoProgram(null, false), isKnown = false) to page(missing),
-            stopped(Why.ProgramSwitchedOff("claude-code")) to page(missing), missingRow to page(denied))) {
+            stopped(Why.ProgramSwitchedOff(Program.ClaudeCode)) to page(missing), missingRow to page(denied))) {
             screen({ Chat(Shown(listOf(row)), programs = ChatPrograms(card, { _, _ -> }, {}, { _, _ -> })) }) {
                 onNodeWithContentDescription("Couldn’t be sent").performTouchInput { click() }
                 onNodeWithText("Install…").assertDoesNotExist()

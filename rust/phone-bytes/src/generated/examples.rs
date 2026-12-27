@@ -5480,10 +5480,10 @@ pub(crate) fn make_standing(random: &mut Random) -> phone_views::Standing {
         4 => phone_views::Standing::Updating,
         5 => phone_views::Standing::Archived,
         6 => phone_views::Standing::SwitchingTo {
-            harness: random.text(),
+            program: make_in_programs_program(random),
         },
         7 => phone_views::Standing::SwitchStuck {
-            harness: random.text(),
+            program: make_in_programs_program(random),
         },
         8 => phone_views::Standing::MovingTo {
             computer: random.maybe(|random| (make_computer_name(random)).into()),
@@ -5582,19 +5582,19 @@ pub(crate) fn text_standing(out: &mut String, from: &phone_views::Standing) {
             out.push_str("Archived");
         }
         phone_views::Standing::SwitchingTo {
-            harness: its_harness,
+            program: its_program,
         } => {
             out.push_str("SwitchingTo(");
-            out.push_str("harness=");
-            out.push_str(its_harness);
+            out.push_str("program=");
+            text_in_programs_program(out, its_program);
             out.push(')');
         }
         phone_views::Standing::SwitchStuck {
-            harness: its_harness,
+            program: its_program,
         } => {
             out.push_str("SwitchStuck(");
-            out.push_str("harness=");
-            out.push_str(its_harness);
+            out.push_str("program=");
+            text_in_programs_program(out, its_program);
             out.push(')');
         }
         phone_views::Standing::MovingTo {
@@ -5702,6 +5702,43 @@ pub(crate) fn text_standing(out: &mut String, from: &phone_views::Standing) {
                 }
                 _ => out.push_str("null"),
             }
+            out.push(')');
+        }
+    }
+}
+
+pub(crate) fn make_in_programs_program(random: &mut Random) -> phone_programs::Program {
+    match random.variant("phone_programs::Program", 6) {
+        0 => phone_programs::Program::ClaudeCode,
+        1 => phone_programs::Program::Antigravity,
+        2 => phone_programs::Program::OpenCode,
+        3 => phone_programs::Program::Pi,
+        4 => phone_programs::Program::ModelRunner,
+        _ => phone_programs::Program::Other(random.text()),
+    }
+}
+
+pub(crate) fn text_in_programs_program(out: &mut String, from: &phone_programs::Program) {
+    match from {
+        phone_programs::Program::ClaudeCode => {
+            out.push_str("ClaudeCode");
+        }
+        phone_programs::Program::Antigravity => {
+            out.push_str("Antigravity");
+        }
+        phone_programs::Program::OpenCode => {
+            out.push_str("OpenCode");
+        }
+        phone_programs::Program::Pi => {
+            out.push_str("Pi");
+        }
+        phone_programs::Program::ModelRunner => {
+            out.push_str("ModelRunner");
+        }
+        phone_programs::Program::Other(its_word) => {
+            out.push_str("Other(");
+            out.push_str("word=");
+            out.push_str(its_word);
             out.push(')');
         }
     }
@@ -7057,6 +7094,7 @@ pub(crate) fn text_filter_news(out: &mut String, from: &phone_views::FilterNews)
 pub(crate) fn make_filter_row(random: &mut Random) -> phone_views::FilterRow {
     phone_views::FilterRow {
         value: make_filter_value(random),
+        program: random.maybe(|random| make_in_programs_program(random)),
         name: random.maybe(|random| random.text()),
         mark: random.maybe(|random| random.text()),
         is_chosen: random.yes(),
@@ -7067,6 +7105,7 @@ pub(crate) fn make_filter_row(random: &mut Random) -> phone_views::FilterRow {
 pub(crate) fn text_filter_row(out: &mut String, from: &phone_views::FilterRow) {
     let phone_views::FilterRow {
         value: its_value,
+        program: its_program,
         name: its_name,
         mark: its_mark,
         is_chosen: its_is_chosen,
@@ -7075,6 +7114,13 @@ pub(crate) fn text_filter_row(out: &mut String, from: &phone_views::FilterRow) {
     out.push_str("FilterRow(");
     out.push_str("value=");
     text_filter_value(out, its_value);
+    out.push_str(", program=");
+    match its_program {
+        Some(it) => {
+            text_in_programs_program(out, it);
+        }
+        _ => out.push_str("null"),
+    }
     out.push_str(", name=");
     match its_name {
         Some(it) => {
@@ -9337,6 +9383,7 @@ pub(crate) fn make_room_list_facts(random: &mut Random) -> phone_views::RoomList
     phone_views::RoomListFacts {
         is_read: random.yes(),
         is_whole: random.yes(),
+        may_come: random.yes(),
     }
 }
 
@@ -9344,12 +9391,15 @@ pub(crate) fn text_room_list_facts(out: &mut String, from: &phone_views::RoomLis
     let phone_views::RoomListFacts {
         is_read: its_is_read,
         is_whole: its_is_whole,
+        may_come: its_may_come,
     } = from;
     out.push_str("RoomListFacts(");
     out.push_str("isRead=");
     let _ = write!(out, "{}", its_is_read);
     out.push_str(", isWhole=");
     let _ = write!(out, "{}", its_is_whole);
+    out.push_str(", mayCome=");
+    let _ = write!(out, "{}", its_may_come);
     out.push(')');
 }
 
@@ -10118,11 +10168,14 @@ pub(crate) fn text_in_outbox_why(out: &mut String, from: &chat_outbox::Why) {
         } => {
             out.push_str("NoProgram(");
             out.push_str("harness=");
-            match its_harness {
-                Some(it) => {
-                    out.push_str(it);
+            {
+                let crossing = (its_harness).as_deref().map(phone_programs::Program::named);
+                match (&crossing) {
+                    Some(it) => {
+                        text_in_programs_program(out, it);
+                    }
+                    _ => out.push_str("null"),
                 }
-                _ => out.push_str("null"),
             }
             out.push_str(", isBroken=");
             let _ = write!(out, "{}", its_is_broken);
@@ -10133,11 +10186,14 @@ pub(crate) fn text_in_outbox_why(out: &mut String, from: &chat_outbox::Why) {
         } => {
             out.push_str("ProgramSwitchedOff(");
             out.push_str("harness=");
-            match its_harness {
-                Some(it) => {
-                    out.push_str(it);
+            {
+                let crossing = (its_harness).as_deref().map(phone_programs::Program::named);
+                match (&crossing) {
+                    Some(it) => {
+                        text_in_programs_program(out, it);
+                    }
+                    _ => out.push_str("null"),
                 }
-                _ => out.push_str("null"),
             }
             out.push(')');
         }
@@ -37382,39 +37438,6 @@ pub(crate) fn text_in_programs_line(out: &mut String, from: &phone_programs::Lin
     out.push(')');
 }
 
-pub(crate) fn make_in_programs_program(random: &mut Random) -> phone_programs::Program {
-    match random.variant("phone_programs::Program", 5) {
-        0 => phone_programs::Program::ClaudeCode,
-        1 => phone_programs::Program::Antigravity,
-        2 => phone_programs::Program::OpenCode,
-        3 => phone_programs::Program::Pi,
-        _ => phone_programs::Program::Other(random.text()),
-    }
-}
-
-pub(crate) fn text_in_programs_program(out: &mut String, from: &phone_programs::Program) {
-    match from {
-        phone_programs::Program::ClaudeCode => {
-            out.push_str("ClaudeCode");
-        }
-        phone_programs::Program::Antigravity => {
-            out.push_str("Antigravity");
-        }
-        phone_programs::Program::OpenCode => {
-            out.push_str("OpenCode");
-        }
-        phone_programs::Program::Pi => {
-            out.push_str("Pi");
-        }
-        phone_programs::Program::Other(its_word) => {
-            out.push_str("Other(");
-            out.push_str("word=");
-            out.push_str(its_word);
-            out.push(')');
-        }
-    }
-}
-
 pub(crate) fn make_in_programs_says(random: &mut Random) -> phone_programs::Says {
     match random.variant("phone_programs::Says", 8) {
         0 => phone_programs::Says::SwitchedOff {
@@ -50983,6 +51006,7 @@ pub(crate) fn make_in_setup_harness(random: &mut Random) -> phone_setup::Harness
     phone_setup::Harness {
         id: random.text(),
         name: random.maybe(|random| random.text()),
+        program: make_in_programs_program(random),
     }
 }
 
@@ -50990,6 +51014,7 @@ pub(crate) fn text_in_setup_harness(out: &mut String, from: &phone_setup::Harnes
     let phone_setup::Harness {
         id: its_id,
         name: its_name,
+        program: its_program,
     } = from;
     out.push_str("Harness(");
     out.push_str("id=");
@@ -51001,6 +51026,8 @@ pub(crate) fn text_in_setup_harness(out: &mut String, from: &phone_setup::Harnes
         }
         _ => out.push_str("null"),
     }
+    out.push_str(", program=");
+    text_in_programs_program(out, its_program);
     out.push(')');
 }
 
@@ -75108,6 +75135,7 @@ pub(crate) fn make_in_features_members_page(random: &mut Random) -> phone_all::M
         its: (make_in_members_page(random)).into(),
         computers: random.some(|random| make_in_features_members_computer(random)),
         faces: random.some(|random| make_in_features_face_of(random)),
+        trouble: random.maybe(|random| make_board_trouble(random)),
     }
 }
 
@@ -75116,6 +75144,7 @@ pub(crate) fn text_in_features_members_page(out: &mut String, from: &phone_all::
         its: its_its,
         computers: its_computers,
         faces: its_faces,
+        trouble: its_trouble,
     } = from;
     out.push_str("MembersPage(");
     out.push_str("its=");
@@ -75128,6 +75157,13 @@ pub(crate) fn text_in_features_members_page(out: &mut String, from: &phone_all::
     crate::examples::list(out, its_faces.iter(), |out, it| {
         text_in_features_face_of(out, it);
     });
+    out.push_str(", trouble=");
+    match its_trouble {
+        Some(it) => {
+            text_board_trouble(out, it);
+        }
+        _ => out.push_str("null"),
+    }
     out.push(')');
 }
 
@@ -76544,6 +76580,7 @@ pub(crate) fn make_in_features_refused_message(random: &mut Random) -> phone_all
     phone_all::RefusedMessage {
         card: make_in_programs_card_id(random),
         computer: make_computer_key(random),
+        program: random.maybe(|random| make_in_programs_program(random)),
         harness: random.text(),
         is_broken: random.yes(),
     }
@@ -76553,6 +76590,7 @@ pub(crate) fn text_in_features_refused_message(out: &mut String, from: &phone_al
     let phone_all::RefusedMessage {
         card: its_card,
         computer: its_computer,
+        program: its_program,
         harness: its_harness,
         is_broken: its_is_broken,
     } = from;
@@ -76561,6 +76599,13 @@ pub(crate) fn text_in_features_refused_message(out: &mut String, from: &phone_al
     text_in_programs_card_id(out, its_card);
     out.push_str(", computer=");
     text_computer_key(out, its_computer);
+    out.push_str(", program=");
+    match its_program {
+        Some(it) => {
+            text_in_programs_program(out, it);
+        }
+        _ => out.push_str("null"),
+    }
     out.push_str(", harness=");
     out.push_str(its_harness);
     out.push_str(", isBroken=");

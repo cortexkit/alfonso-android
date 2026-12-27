@@ -214,7 +214,8 @@ data class RoomPage(
     val look: Look,
     /**
      * Everybody in it, as the room says it: the chair first, then by name, the person last. `null` until all of them
-     * are known.
+     * are known. **They may never be,** when the computer doesn't answer or doesn't offer its rooms, and whoever shows
+     * this says why instead of waiting.
      */
     val members: List<MemberRow>?,
     /** Whom the person has invited and who isn't in it yet, by name. They stand above the members. */

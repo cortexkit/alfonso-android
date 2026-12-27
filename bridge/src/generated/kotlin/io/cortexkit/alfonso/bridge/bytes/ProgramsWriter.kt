@@ -32,6 +32,11 @@ internal class ProgramsWriter(private val all: UpWriter, to: FlatBufferBuilder) 
             FlatInProgramsProgram.addVariant(to, FlatInProgramsProgramVariant.Pi)
             FlatInProgramsProgram.endInProgramsProgram(to)
         }
+        ProgramOfPrograms.ModelRunner -> {
+            FlatInProgramsProgram.startInProgramsProgram(to)
+            FlatInProgramsProgram.addVariant(to, FlatInProgramsProgramVariant.ModelRunner)
+            FlatInProgramsProgram.endInProgramsProgram(to)
+        }
         is ProgramOfPrograms.Other -> {
             val word = text(from.word)
             FlatInProgramsProgram.startInProgramsProgram(to)
