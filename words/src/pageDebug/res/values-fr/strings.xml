@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by scripts/app-texts.py import. A change belongs into the translation that it was made of. -->
+<!-- Lint's list of German misspellings has "seit dem", which is right before a noun. And French says "one" also of zero, but nothing happens every 0 hours. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="ImpliedQuantity,Typos">
+    <string name="page_preparing">Préparation de la page sur %1$s</string>
+    <string name="page_stopped">L’affichage de la page a été interrompu.</string>
+    <string name="page_stopped_do">Réessayez pour rouvrir la page.</string>
+    <string name="page_run_fully">Tout exécuter</string>
+    <string name="page_run_ask">Tout exécuter sur cette page ?</string>
+    <string name="page_run_risk">Ce choix active les graphismes 3D, WebAssembly et des scripts plus rapides. Ces fonctions du navigateur sont les plus exploitées dans les attaques contre les téléphones. Ne choisissez « Tout exécuter » que pour les pages de confiance.</string>
+    <string name="page_run_remembered">Votre choix sera enregistré pour cette page. Si elle change, le téléphone vous redemandera de choisir.</string>
+    <string name="page_address_ask">Ouvrir cette adresse dans votre navigateur ?</string>
+    <string name="page_address_note">La page a demandé à ouvrir cette adresse. Le navigateur utilisera vos sessions habituelles.</string>
+    <string name="page_open">Ouvrir</string>
+</resources>

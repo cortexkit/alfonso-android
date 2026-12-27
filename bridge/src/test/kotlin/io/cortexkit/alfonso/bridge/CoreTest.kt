@@ -1292,13 +1292,16 @@ class CoreTest {
         val language = AtomicReference("en")
         process = Process(appLanguage = language::get)
         start()
-        assertEquals(listOf(Signal.AppLanguage("en")), library.look { last.signals.filterIsInstance<Signal.AppLanguage>() })
-        language.set("fr")
-        core.appLanguageChanged()
-        assertEquals(listOf(Signal.AppLanguage("en"), Signal.AppLanguage("fr")), library.look { last.signals.filterIsInstance<Signal.AppLanguage>() })
+        val heard = listOf("en", "de", "zh-Hans").map { Signal.AppLanguage(it) }
+        for (many in 2..heard.size) {
+            assertEquals(heard.take(many - 1), library.look { last.signals.filterIsInstance<Signal.AppLanguage>() })
+            language.set(heard[many - 1].code)
+            core.appLanguageChanged()
+        }
+        assertEquals(heard, library.look { last.signals.filterIsInstance<Signal.AppLanguage>() })
         library.change { last.isStopped = true }
         isOpen(2)
-        eventually("the new core knows the current language") { library.look { Signal.AppLanguage("fr") in last.signals } }
+        eventually("the new core knows the current language") { library.look { Signal.AppLanguage("zh-Hans") in last.signals } }
     }
 
     @Test

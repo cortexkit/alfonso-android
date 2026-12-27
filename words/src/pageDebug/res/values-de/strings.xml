@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by scripts/app-texts.py import. A change belongs into the translation that it was made of. -->
+<!-- Lint's list of German misspellings has "seit dem", which is right before a noun. And French says "one" also of zero, but nothing happens every 0 hours. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="ImpliedQuantity,Typos">
+    <string name="page_preparing">Seite wird auf %1$s vorbereitet</string>
+    <string name="page_stopped">Die Seite wurde beendet.</string>
+    <string name="page_stopped_do">Versuch es noch einmal, um sie wieder zu sehen.</string>
+    <string name="page_run_fully">Voll ausführen</string>
+    <string name="page_run_ask">Diese Seite voll ausführen?</string>
+    <string name="page_run_risk">Damit werden 3D-Grafik, WebAssembly und schnellere Skripte eingeschaltet. Über diese Teile des Browsers werden Telefone am häufigsten angegriffen. Führe deshalb nur Seiten voll aus, denen du vertraust.</string>
+    <string name="page_run_remembered">Das Telefon merkt sich deine Entscheidung für diese Seite. Ändert sich die Seite, fragt es erneut.</string>
+    <string name="page_address_ask">Diese Adresse in deinem Browser öffnen?</string>
+    <string name="page_address_note">Die Seite möchte diese Adresse öffnen. Dabei bleiben deine Anmeldungen im Browser bestehen.</string>
+    <string name="page_open">Öffnen</string>
+</resources>

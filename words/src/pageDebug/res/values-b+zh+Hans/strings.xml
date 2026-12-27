@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by scripts/app-texts.py import. A change belongs into the translation that it was made of. -->
+<!-- Lint's list of German misspellings has "seit dem", which is right before a noun. And French says "one" also of zero, but nothing happens every 0 hours. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="ImpliedQuantity,Typos">
+    <string name="page_preparing">正在 %1$s 上准备网页</string>
+    <string name="page_stopped">网页已停止运行。</string>
+    <string name="page_stopped_do">请轻点“再试一次”重新显示网页。</string>
+    <string name="page_run_fully">完整运行</string>
+    <string name="page_run_ask">完整运行这个网页吗？</string>
+    <string name="page_run_risk">这会开启 3D 图形和 WebAssembly，并让脚本运行得更快。这些浏览器功能最常被用来攻击手机。请只对你信任的网页使用“完整运行”。</string>
+    <string name="page_run_remembered">手机会记住对这个网页的选择。如果网页发生变化，会再次询问。</string>
+    <string name="page_address_ask">在浏览器中打开这个地址吗？</string>
+    <string name="page_address_note">这个网页请求打开上述地址。浏览器会沿用你平时的登录状态打开该地址。</string>
+    <string name="page_open">打开</string>
+</resources>

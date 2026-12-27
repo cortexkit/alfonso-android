@@ -53,7 +53,20 @@ A translator reads the sentences without the app and without its code. So `strin
 
 **The sentences of `page/`** stand in a small file of their own, `src/page/res/values/strings.xml`. That module shows a web page in a process that loads as little as possible, so its build takes only this folder and doesn't depend on `words/`. For translators and for the tests both files are one: a key is only in one of them, and a language is written into both.
 
-`NotesTest` holds this. `scripts/app-texts.py export <folder>` writes the areas as JSON, `import <folder> <language>` makes `values-<language>/strings.xml` beside each of the two English files of what came back, and `changed <commit>` says whose English is another one since then.
+`NotesTest` holds this. `scripts/app-texts.py export <folder>` writes the areas as JSON, `import <folder> <language>` makes `values-<language>/strings.xml` for each of the two English files of what came back, and `changed <commit>` says whose English is another one since then.
+
+## The languages
+
+| Folder | Who gets the language |
+|---|---|
+| `src/debug/res/values-<language>`, `src/pageDebug/res/values-<language>` | only the test builds |
+| `src/main/res/values-<language>`, `src/page/res/values-<language>` | everybody |
+
+- **A new language goes to the first.** Some sentences protect somebody: what a yes allows, what can't be undone, whom a key belongs to. A person who speaks the language reads those before anybody relies on them.
+- **`import <folder> <language> --for-people` moves it to the second.** From then on every import goes there.
+- **The folders are the only list.** The build takes the languages of a package from them, and so do Android's page "App languages" and `scripts/check-app.py`.
+- **A language that people have has every sentence.** `AppLanguageTest` names one that is missing. A language of the test builds may lag behind, and says the new sentence in English until the next import. So whoever adds an English sentence needs no translator.
+- **`AppLanguageTest` also names,** for both, a sentence that the English hasn't (delete it in each language, too) and a form for a count that the language needs.
 
 ## from-the-iphone.json
 

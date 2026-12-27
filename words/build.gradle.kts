@@ -31,7 +31,7 @@ tasks.withType<Test>().configureEach {
     outputs.dir(written).withPropertyName("written")
     inputs.files(library).withPropertyName("rust").withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.files(list, sentences, ofPages, fixtures).withPropertyName("sentences").withPathSensitivity(PathSensitivity.RELATIVE)
-    inputs.files(fileTree("src/main/res") { include("values*/**/*.xml") }).withPropertyName("resourceLanguages").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files(fileTree("src") { include("*/res/values*/**/*.xml") }).withPropertyName("resourceLanguages").withPathSensitivity(PathSensitivity.RELATIVE)
     jvmArgs("--enable-native-access=ALL-UNNAMED")
     jvmArgumentProviders.add {
         listOf(

@@ -140,6 +140,14 @@ private val PATH_BEGINS = Regex("(?<![^\\s“])/\u200B?(?=[^\\s/])")
 
 private fun String.withWholePaths() = if ('/' in this) replace(PATH_BEGINS, "/$NO_BREAK_HERE") else this
 
+/**
+ * After the hyphen of a long German word, such as "Zugangsdaten-Tresor". Android ends no line at a hyphen by itself, so where such a word doesn't
+ * fit it would break it anywhere. In a name such as "home-pc" no big letter comes behind the hyphen, and that stays whole.
+ */
+private val LONG_WORD = Regex("(?<=\\p{L}{3}-)(?=\\p{Lu}\\p{L}{3})")
+
+private fun String.withPartsOfLongWords() = if ('-' in this) replace(LONG_WORD, BREAK_HERE) else this
+
 /** A space without width. */
 private const val BREAK_HERE = "\u200B"
 
@@ -151,7 +159,8 @@ internal fun Texts.say(sentence: Sentence): Words {
     // A sentence that is nothing but a name from the right. Alone it's no longer kept apart from anything.
     val isName = text.startsWith(ISOLATE) && text.indexOf(ISOLATE_ENDS) == text.lastIndex
     val said = if (isName) text.substring(1, text.lastIndex) else text
-    return Words(said.withWholePaths(), said, isOwn = isName)
+    val shown = said.withWholePaths()
+    return Words(if (isName || languageLocale.language != "de") shown else shown.withPartsOfLongWords(), said, isOwn = isName)
 }
 
 internal fun Texts.say(line: Line): Words = when (line) {
