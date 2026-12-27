@@ -78,7 +78,7 @@ a756a7426a1de812fd555d65bb72ec5fb658a401a34d1f3e8f2c0649674d17c4  harness-switch
 93f2bd0006e33269d19c995e8adc610e16319b779d44c3a969c1e9a5256c1a35  harness-switch-app-v1/status-wrap-up-waiting.json
 8886089497cee9b0b4276494bf2837802ed5b25531a2b8b16301f35640fa8065  harness-switch-app-v1/switch-status-watch.json
 4dddff537b0fc703487466149c071a7193bc5669a1498d047735a7d178af9419  harness-switch-app-v2/README.md
-7df3ef83b8f4046cd8e3d1b25085e37556e8a8b1690dee14f173cf88cbe8a23c  harness-switch-app-v2/SHA256SUMS
+8c3179831ac23086a9cb5f3d3bab25dc3901488957be444743990f39537d151d  harness-switch-app-v2/SHA256SUMS
 fe4e17e859b420ef33e9c5b5fdd0f4293b29cac8a7b130a4cc4b98f1e978b0fe  harness-switch-app-v2/cancel-before-point-of-no-return.json
 aa26ff3d6c10fbb6cca69b8fa792f2275cf413eed9c882156e0058897a96d715  harness-switch-app-v2/cancel-chain-started.json
 418ac826a743ef0dc2a9aa7db16c22c14e6fe783468abf7d4dbc68f93e7bf3a4  harness-switch-app-v2/start-harness-unsupported.json
