@@ -17956,6 +17956,7 @@ pub(crate) fn make_in_approval_signed(random: &mut Random) -> phone_approval::Si
         only_no: random.some(|random| make_in_signed_only_no(random)),
         says_itself: random.maybe(|random| (make_in_approval_says_itself(random)).into()),
         changes: random.some(|random| make_in_approval_change_row(random)),
+        no_does: make_in_approval_no_does(random),
         things: random.some(|random| make_in_approval_switch(random)),
         lengths: random.some(|random| make_in_signed_choice(random)),
         length: random.maybe(|random| random.text()),
@@ -17971,6 +17972,7 @@ pub(crate) fn text_in_approval_signed(out: &mut String, from: &phone_approval::S
         only_no: its_only_no,
         says_itself: its_says_itself,
         changes: its_changes,
+        no_does: its_no_does,
         things: its_things,
         lengths: its_lengths,
         length: its_length,
@@ -18001,6 +18003,8 @@ pub(crate) fn text_in_approval_signed(out: &mut String, from: &phone_approval::S
     crate::examples::list(out, its_changes.iter(), |out, it| {
         text_in_approval_change_row(out, it);
     });
+    out.push_str(", noDoes=");
+    text_in_approval_no_does(out, its_no_does);
     out.push_str(", things=");
     crate::examples::list(out, its_things.iter(), |out, it| {
         text_in_approval_switch(out, it);
@@ -19844,6 +19848,7 @@ pub(crate) fn make_in_approval_change_row(random: &mut Random) -> phone_approval
         change: (random.count() as usize),
         loosens: random.yes(),
         words: random.maybe(|random| make_in_approval_change_words(random)),
+        changed_by: random.maybe(|random| make_in_approval_changed_by(random)),
     }
 }
 
@@ -19852,6 +19857,7 @@ pub(crate) fn text_in_approval_change_row(out: &mut String, from: &phone_approva
         change: its_change,
         loosens: its_loosens,
         words: its_words,
+        changed_by: its_changed_by,
     } = from;
     out.push_str("ChangeRow(");
     out.push_str("change=");
@@ -19862,6 +19868,13 @@ pub(crate) fn text_in_approval_change_row(out: &mut String, from: &phone_approva
     match its_words {
         Some(it) => {
             text_in_approval_change_words(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", changedBy=");
+    match its_changed_by {
+        Some(it) => {
+            text_in_approval_changed_by(out, it);
         }
         _ => out.push_str("null"),
     }
@@ -19902,6 +19915,79 @@ pub(crate) fn text_in_approval_change_words(out: &mut String, from: &phone_appro
         text_in_approval_part(out, it);
     });
     out.push(')');
+}
+
+pub(crate) fn make_in_approval_changed_by(random: &mut Random) -> phone_approval::ChangedBy {
+    phone_approval::ChangedBy {
+        authors: random.some(|random| make_in_approval_author(random)),
+        others: random.yes(),
+    }
+}
+
+pub(crate) fn text_in_approval_changed_by(out: &mut String, from: &phone_approval::ChangedBy) {
+    let phone_approval::ChangedBy {
+        authors: its_authors,
+        others: its_others,
+    } = from;
+    out.push_str("ChangedBy(");
+    out.push_str("authors=");
+    crate::examples::list(out, its_authors.iter(), |out, it| {
+        text_in_approval_author(out, it);
+    });
+    out.push_str(", others=");
+    let _ = write!(out, "{}", its_others);
+    out.push(')');
+}
+
+pub(crate) fn make_in_approval_author(random: &mut Random) -> phone_approval::Author {
+    phone_approval::Author {
+        who: make_in_approval_who(random),
+        by_command: random.yes(),
+        wrote: random.maybe(|random| make_in_approval_card_text(random)),
+    }
+}
+
+pub(crate) fn text_in_approval_author(out: &mut String, from: &phone_approval::Author) {
+    let phone_approval::Author {
+        who: its_who,
+        by_command: its_by_command,
+        wrote: its_wrote,
+    } = from;
+    out.push_str("Author(");
+    out.push_str("who=");
+    text_in_approval_who(out, its_who);
+    out.push_str(", byCommand=");
+    let _ = write!(out, "{}", its_by_command);
+    out.push_str(", wrote=");
+    match its_wrote {
+        Some(it) => {
+            text_in_approval_card_text(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_approval_no_does(random: &mut Random) -> phone_approval::NoDoes {
+    match random.variant("phone_approval::NoDoes", 3) {
+        0 => phone_approval::NoDoes::PutsBack,
+        1 => phone_approval::NoDoes::LeavesTheFile,
+        _ => phone_approval::NoDoes::NotKnown,
+    }
+}
+
+pub(crate) fn text_in_approval_no_does(out: &mut String, from: &phone_approval::NoDoes) {
+    match from {
+        phone_approval::NoDoes::PutsBack => {
+            out.push_str("PutsBack");
+        }
+        phone_approval::NoDoes::LeavesTheFile => {
+            out.push_str("LeavesTheFile");
+        }
+        phone_approval::NoDoes::NotKnown => {
+            out.push_str("NotKnown");
+        }
+    }
 }
 
 pub(crate) fn make_in_approval_switch(random: &mut Random) -> phone_approval::Switch {
@@ -21884,6 +21970,7 @@ pub(crate) fn make_in_approvalwords_settings_words(
         }),
         rollback: random.some(|random| make_in_approvalwords_rollback_words(random)),
         not_shown: random.maybe(|random| make_in_approvalwords_sentence(random)),
+        no_note: random.maybe(|random| make_in_approvalwords_sentence(random)),
     }
 }
 
@@ -21907,6 +21994,7 @@ pub(crate) fn text_in_approvalwords_settings_words(
         modules: its_modules,
         rollback: its_rollback,
         not_shown: its_not_shown,
+        no_note: its_no_note,
     } = from;
     out.push_str("SettingsWords(");
     out.push_str("changes=");
@@ -22007,6 +22095,13 @@ pub(crate) fn text_in_approvalwords_settings_words(
         }
         _ => out.push_str("null"),
     }
+    out.push_str(", noNote=");
+    match its_no_note {
+        Some(it) => {
+            text_in_approvalwords_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
     out.push(')');
 }
 
@@ -22029,6 +22124,7 @@ pub(crate) fn make_in_approvalwords_change_words(
         }),
         applies: random.maybe(|random| make_in_approvalwords_sentence(random)),
         loosens: random.maybe(|random| make_in_approvalwords_sentence(random)),
+        changed_by: random.maybe(|random| make_in_approvalwords_changed_by_words(random)),
     }
 }
 
@@ -22042,6 +22138,7 @@ pub(crate) fn text_in_approvalwords_change_words(
         sources: its_sources,
         applies: its_applies,
         loosens: its_loosens,
+        changed_by: its_changed_by,
     } = from;
     out.push_str("ChangeWords(");
     out.push_str("module=");
@@ -22087,6 +22184,13 @@ pub(crate) fn text_in_approvalwords_change_words(
         }
         _ => out.push_str("null"),
     }
+    out.push_str(", changedBy=");
+    match its_changed_by {
+        Some(it) => {
+            text_in_approvalwords_changed_by_words(out, it);
+        }
+        _ => out.push_str("null"),
+    }
     out.push(')');
 }
 
@@ -22117,6 +22221,68 @@ pub(crate) fn text_in_approvalwords_setting_value(
             out.push(')');
         }
     }
+}
+
+pub(crate) fn make_in_approvalwords_changed_by_words(
+    random: &mut Random,
+) -> approval_words::ChangedByWords {
+    approval_words::ChangedByWords {
+        authors: random.some(|random| make_in_approvalwords_author_words(random)),
+        others: random.maybe(|random| make_in_approvalwords_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_approvalwords_changed_by_words(
+    out: &mut String,
+    from: &approval_words::ChangedByWords,
+) {
+    let approval_words::ChangedByWords {
+        authors: its_authors,
+        others: its_others,
+    } = from;
+    out.push_str("ChangedByWords(");
+    out.push_str("authors=");
+    crate::examples::list(out, its_authors.iter(), |out, it| {
+        text_in_approvalwords_author_words(out, it);
+    });
+    out.push_str(", others=");
+    match its_others {
+        Some(it) => {
+            text_in_approvalwords_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_approvalwords_author_words(
+    random: &mut Random,
+) -> approval_words::AuthorWords {
+    approval_words::AuthorWords {
+        line: make_in_approvalwords_sentence(random),
+        wrote: random.maybe(|random| make_in_approvalwords_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_approvalwords_author_words(
+    out: &mut String,
+    from: &approval_words::AuthorWords,
+) {
+    let approval_words::AuthorWords {
+        line: its_line,
+        wrote: its_wrote,
+    } = from;
+    out.push_str("AuthorWords(");
+    out.push_str("line=");
+    text_in_approvalwords_sentence(out, its_line);
+    out.push_str(", wrote=");
+    match its_wrote {
+        Some(it) => {
+            text_in_approvalwords_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
 }
 
 pub(crate) fn make_in_approvalwords_policy_words(
@@ -47615,12 +47781,13 @@ pub(crate) fn text_in_history_given(out: &mut String, from: &phone_history::Give
 }
 
 pub(crate) fn make_in_history_effect(random: &mut Random) -> phone_history::Effect {
-    match random.variant("phone_history::Effect", 6) {
+    match random.variant("phone_history::Effect", 7) {
         0 => phone_history::Effect::Allowed,
         1 => phone_history::Effect::NotAllowed,
         2 => phone_history::Effect::AllowedAgain,
-        3 => phone_history::Effect::Removed,
-        4 => phone_history::Effect::Deleted,
+        3 => phone_history::Effect::Revoked,
+        4 => phone_history::Effect::Removed,
+        5 => phone_history::Effect::Deleted,
         _ => phone_history::Effect::NotKnown,
     }
 }
@@ -47635,6 +47802,9 @@ pub(crate) fn text_in_history_effect(out: &mut String, from: &phone_history::Eff
         }
         phone_history::Effect::AllowedAgain => {
             out.push_str("AllowedAgain");
+        }
+        phone_history::Effect::Revoked => {
+            out.push_str("Revoked");
         }
         phone_history::Effect::Removed => {
             out.push_str("Removed");

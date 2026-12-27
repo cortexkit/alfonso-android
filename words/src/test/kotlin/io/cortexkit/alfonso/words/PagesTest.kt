@@ -274,9 +274,9 @@ class PagesTest {
         val half = permission(place("home-pc", revoked), place("studio", pending))
         assertEquals("studio", where(half))
         assertEquals(listOf("home-pc: Revoked", "studio: Revoke pending"), says(half))
-        assertEquals("It still counts on studio until that’s confirmed there.", still(half))
+        assertEquals("It still counts on studio until the change is confirmed there.", still(half))
         val none = permission(place("home-pc", PlaceState.Revoking(false)), place("studio", PlaceState.NotKnown))
-        assertEquals("It still counts on home-pc and studio until that’s confirmed there.", still(none))
+        assertEquals("It still counts on home-pc and studio until the change is confirmed there.", still(none))
         // Taken back here only, because the person wanted it so. Nothing is on its way to the other one.
         val here = permission(place("home-pc", revoked), place("studio"))
         assertEquals("studio", where(here))
@@ -290,9 +290,9 @@ class PagesTest {
         assertEquals(listOf("Revoking…"), says(permission(place("home-pc", PlaceState.Revoking(false)), place("studio", PlaceState.Revoking(false)))))
         // What was signed isn't there yet, and the others are asked by the computer itself.
         val lifted = permission(place("studio", PlaceState.Signed(SignedChange.AllowAgain, SignedState.Telling)), effect = Effect.Refused)
-        assertEquals("It still counts on studio until that’s confirmed there.", still(lifted))
+        assertEquals("It still counts on studio until the change is confirmed there.", still(lifted))
         val kept = Kept.Removing(listOf(RemovalOn(which("attic"), RemovalState.Queued), RemovalOn(which("studio"), RemovalState.Removed)))
-        assertEquals("It still counts on attic until that’s confirmed there.", still(permission(place("home-pc", PlaceState.Kept(kept)))))
+        assertEquals("It still counts on attic until the change is confirmed there.", still(permission(place("home-pc", PlaceState.Kept(kept)))))
         // What stops it everywhere is said without a name, so the names stand here. Otherwise each has a line with its name.
         val stopped = place("home-pc").copy(stoppedBy = StoppedBy.Another)
         assertEquals("home-pc", where(permission(stopped)))

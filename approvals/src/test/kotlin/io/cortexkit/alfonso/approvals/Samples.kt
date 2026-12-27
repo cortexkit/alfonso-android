@@ -243,7 +243,7 @@ private fun length(id: String, lasts: Lasts, far: Boolean = false) = Choice(id, 
 private val lengths = listOf(length("once", Lasts.Once), length("hour", Lasts.HourFromNow), length("day", Lasts.Day), length("permanent", Lasts.UntilRevoked, far = true))
 
 private fun signed(facts: Facts, things: List<Switch> = emptyList(), lengths: List<Choice> = emptyList(), length: String? = null, yes: Yes? = null, noYes: NoYes? = null) =
-    Signed(facts, emptyList(), null, emptyList(), things, lengths, length, yes, noYes, VaultPlace(null, null))
+    Signed(facts, emptyList(), null, emptyList(), NoDoes.PutsBack, things, lengths, length, yes, noYes, VaultPlace(null, null))
 
 private val signedNo = listOf(offer("decline", "", allows = false))
 
@@ -337,7 +337,7 @@ private fun change(module: String, path: String, old: Value, new: Value) =
 
 private fun row(at: Long, module: String, title: String, from: String, to: String, loosens: Boolean = false): ChangeRow {
     fun part(text: String) = listOf(Part.Words(text))
-    return ChangeRow(at, loosens, ChangeWords(part(module), part(title), part(from), part(to)))
+    return ChangeRow(at, loosens, ChangeWords(part(module), part(title), part(from), part(to)), changedBy = null)
 }
 
 internal fun settings(line: Line? = null): Page {

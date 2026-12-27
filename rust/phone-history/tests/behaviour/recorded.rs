@@ -270,7 +270,7 @@ fn the_three_pages_are_one_list_with_the_rows_of_the_table() {
         [
             "Marble",
             "Change /Users/zoe/garden/plan.md",
-            "Allowed for this task",
+            "Always allowed",
             "Alfonso on studio",
         ],
         [

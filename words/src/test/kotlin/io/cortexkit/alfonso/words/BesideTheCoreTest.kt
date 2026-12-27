@@ -725,7 +725,7 @@ class BesideTheCoreTest {
         title("Install Claude Code on studio?", asks)
         text(
             asks, "Your Claude subscription works only through Claude Code, Anthropic’s own program. It isn’t on studio yet.",
-            "studio downloads a version that CortexKit has tested, 162 MB, and keeps it for itself.",
+            "studio downloads a version that CortexKit has tested, 162 MB. Only CortexKit uses it.",
         )
         says("Anthropic’s terms apply.", words.termsApply(Program.ClaudeCode))
         val again = sheet(SheetPage.Asks(null), kind = InstallKind.Beside(Broken("2.1.9", TheirWords("exit status 1"))))
@@ -733,7 +733,7 @@ class BesideTheCoreTest {
         ours(
             listOf(
                 "The Claude Code 2.1.9 on studio doesn’t work with CortexKit.",
-                "studio downloads a version that CortexKit has tested, and keeps it for itself.", "Yours stays as it is.",
+                "studio downloads a version that CortexKit has tested. Only CortexKit uses it.", "Yours stays as it is.",
             ),
             words.text(again),
         )
@@ -798,7 +798,7 @@ class BesideTheCoreTest {
         ours(
             listOf(
                 "Pi 0.62.1 is on studio, and CortexKit doesn’t use it yet.",
-                "CortexKit downloads what it adds, 12 MB, and keeps it for itself. Your Pi stays as it is.",
+                "CortexKit downloads what it adds, 12 MB. Only CortexKit uses it. Your Pi stays as it is.",
             ),
             words.text(asks),
         )
@@ -810,7 +810,7 @@ class BesideTheCoreTest {
         ours(
             listOf(
                 "studio has OpenCode 1, and CortexKit needs OpenCode 2.",
-                "studio downloads a version that CortexKit has tested, and keeps it for itself.", "Your OpenCode 1 and its chats stay as they are.",
+                "studio downloads a version that CortexKit has tested. Only CortexKit uses it.", "Your OpenCode 1 and its chats stay as they are.",
             ),
             words.text(beside),
         )

@@ -194,7 +194,7 @@ private class FixtureWords(private val texts: Texts, private val clock: Clock) {
             val change = settings.changes.getOrNull(row.change.toInt())
             ChangeWords(change?.let { legacyPartName(it.moduleId).shared() }, change?.let { OldSettings.values(it).let { (a, b) -> value(a) to value(b) } },
                 change?.let { OldSettings.source(it.oldSource).shared() to OldSettings.source(it.newSource).shared() },
-                change?.let { OldSettings.applies(it, page.computer).shared() }, if (row.loosens) string(R.string.settings_loosens) else null)
+                change?.let { OldSettings.applies(it, page.computer).shared() }, if (row.loosens) string(R.string.settings_loosens) else null, changedBy = null)
         },
         exact = string(R.string.settings_exact), safety = settings.safetyLevel?.let { string(R.string.settings_safety) to OldSettings.safetyLevel(it).shared() },
         replaces = settings.replaces?.let { OldSettings.replaces(it, page.computer).shared() },
@@ -222,6 +222,6 @@ private class FixtureWords(private val texts: Texts, private val clock: Clock) {
         effects = settings.effect?.let { OldSettings.effect(it).map { line -> line.shared() } }.orEmpty(),
         modules = settings.effect?.modules.orEmpty().map { legacyPartName(it.moduleId).shared() to OldSettings.effect(it, page.computer).map { line -> line.shared() } },
         rollback = settings.effect?.programs.orEmpty().map { RollbackWords(legacyPartName(it.moduleId).shared(), value(OldSettings.program(it.approvedThen)), value(OldSettings.program(it.onDiskNow))) },
-        notShown = string(R.string.settings_not_shown),
+        notShown = string(R.string.settings_not_shown), noNote = null,
     )
 }

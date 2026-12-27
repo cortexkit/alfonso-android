@@ -1,12 +1,12 @@
 == ability-reduced
 None, empty: None, missing: []
-* 1798355470000 | (no name) | Removed: Calendar: Work and Home | Removed | NotKnown
-    PermissionRemoved, Removed
-    summary: Removed: Calendar: Work and Home
-    detail: Removed with: Keeping fewer choices for the ability
+* 1798355470000 | (no name) | Revoked: Calendar: Work and Home | Revoked | NotKnown
+    PermissionRemoved, Revoked
+    summary: Revoked: Calendar: Work and Home
+    detail: Revoked with: Keeping fewer choices for the ability
     detail: Permission: Calendar: Work and Home
     detail: Kept by: Browser and Computer Use
-    detail: Removed on: This computer
+    detail: Revoked on: This computer
     verified
 
 == denial-removed
@@ -21,30 +21,30 @@ None, empty: None, missing: []
 
 == plugin-off
 None, empty: None, missing: []
-* 1798355470000 | (no name) | Removed: Cedar may use Mail | Removed | NotKnown
-    PermissionRemoved, Removed
-    summary: Removed: Cedar may use Mail
-    detail: Removed with: Switching the plugin off
+* 1798355470000 | (no name) | Revoked: Cedar may use Mail | Revoked | NotKnown
+    PermissionRemoved, Revoked
+    summary: Revoked: Cedar may use Mail
+    detail: Revoked with: Switching the plugin off
     detail: Permission: Cedar may use Mail
     detail: Kept by: Service Connections
-    detail: Removed on: All computers
+    detail: Revoked on: All computers
 
 == without-by
 None, empty: None, missing: []
-* 1798355470000 | (no name) | Removed: Birch may use Maps | Removed | NotKnown
-    PermissionRemoved, Removed
-    summary: Removed: Birch may use Maps
-    detail: Removed with: Switching the ability off
+* 1798355470000 | (no name) | Revoked: Birch may use Maps | Revoked | NotKnown
+    PermissionRemoved, Revoked
+    summary: Revoked: Birch may use Maps
+    detail: Revoked with: Switching the ability off
     detail: Permission: Birch may use Maps
     detail: Kept by: Browser and Computer Use
-    detail: Removed on: This computer
+    detail: Revoked on: This computer
 
 == server-removed
 None, empty: None, missing: []
-* 1798355470000 | (nobody that is named) for (no name) and (no name) and (no name) | Removed: Cedar may use Map tool 1, and 69 more | Removed | NotKnown
-    PermissionRemoved, Removed
-    summary: Removed: Cedar may use Map tool 1, and 69 more
-    detail: Removed with: Removing the tool server
+* 1798355470000 | (nobody that is named) for (no name) and (no name) and (no name) | Revoked: Cedar may use Map tool 1, and 69 more | Revoked | NotKnown
+    PermissionRemoved, Revoked
+    summary: Revoked: Cedar may use Map tool 1, and 69 more
+    detail: Revoked with: Removing the tool server
     detail: Permission: Cedar may use Map tool 1
     detail: Permission: Birch may use Map tool 2
     detail: Permission: Alder may use Map tool 3
@@ -111,5 +111,5 @@ None, empty: None, missing: []
     detail: Permission: Cedar may use Map tool 64
     detail: Permission: and 6 more
     detail: Kept by: Service Connections
-    detail: Removed on: All computers
+    detail: Revoked on: All computers
 

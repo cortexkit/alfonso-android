@@ -1969,6 +1969,12 @@ enum InSignedVaultRight : ubyte {
   List,
 }
 
+enum InApprovalNoDoes : ubyte {
+  PutsBack,
+  LeavesTheFile,
+  NotKnown,
+}
+
 enum InApprovalStaysOffVariant : ubyte {
   CannotBeAllowed,
   Over,
@@ -4583,6 +4589,7 @@ enum InHistoryEffect : ubyte {
   Allowed,
   NotAllowed,
   AllowedAgain,
+  Revoked,
   Removed,
   Deleted,
   NotKnown,
@@ -10742,6 +10749,7 @@ table InApprovalSigned {
   only_no: [InSignedOnlyNo];
   says_itself: InApprovalSaysItself;
   changes: [InApprovalChangeRow];
+  no_does: InApprovalNoDoes;
   things: [InApprovalSwitch];
   lengths: [InSignedChoice];
   length: string;
@@ -11049,6 +11057,7 @@ table InApprovalChangeRow {
   change: ulong;
   loosens: bool;
   words: InApprovalChangeWords;
+  changed_by: InApprovalChangedBy;
 }
 
 table InApprovalChangeWords {
@@ -11056,6 +11065,17 @@ table InApprovalChangeWords {
   title: [InApprovalPart];
   from: [InApprovalPart];
   to: [InApprovalPart];
+}
+
+table InApprovalChangedBy {
+  authors: [InApprovalAuthor];
+  others: bool;
+}
+
+table InApprovalAuthor {
+  who: InApprovalWho (required);
+  by_command: bool;
+  wrote: string;
 }
 
 table InApprovalSwitch {
@@ -11351,6 +11371,7 @@ table InApprovalwordsSettingsWords {
   modules: [PairOfInApprovalwordsSentenceAndListNamed13InOrder];
   rollback: [InApprovalwordsRollbackWords];
   not_shown: InApprovalwordsSentence;
+  no_note: InApprovalwordsSentence;
 }
 
 table InApprovalwordsChangeWords {
@@ -11359,12 +11380,23 @@ table InApprovalwordsChangeWords {
   sources: PairOfInApprovalwordsSentenceAndInApprovalwordsSentence;
   applies: InApprovalwordsSentence;
   loosens: InApprovalwordsSentence;
+  changed_by: InApprovalwordsChangedByWords;
 }
 
 table InApprovalwordsSettingValue {
   variant: InApprovalwordsSettingValueVariant;
   sentence: InApprovalwordsSentence;
   text: string;
+}
+
+table InApprovalwordsChangedByWords {
+  authors: [InApprovalwordsAuthorWords];
+  others: InApprovalwordsSentence;
+}
+
+table InApprovalwordsAuthorWords {
+  line: InApprovalwordsSentence (required);
+  wrote: InApprovalwordsSentence;
 }
 
 table InApprovalwordsPolicyWords {
@@ -11383,7 +11415,7 @@ table InApprovalwordsEntryWords {
 table InApprovalwordsStartWords {
   title: InApprovalwordsSentence (required);
   note: InApprovalwordsSentence;
-  programs: [PairOfListNamed515InOrderAndListNamed515InOrder];
+  programs: [PairOfListNamed518InOrderAndListNamed518InOrder];
 }
 
 table InApprovalwordsRollbackWords {
@@ -20721,7 +20753,7 @@ table PairOfInWordsTargetAndInDocumentsOpens {
   second: InDocumentsOpens (required);
 }
 
-table PairOfListNamed515InOrderAndListNamed515InOrder {
+table PairOfListNamed518InOrderAndListNamed518InOrder {
   first: [InApprovalwordsSettingValue];
   second: [InApprovalwordsSettingValue];
 }

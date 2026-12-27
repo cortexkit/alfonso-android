@@ -78,6 +78,8 @@ public final class InApprovalwordsSettingsWords extends Table {
   public io.cortexkit.alfonso.bridge.flat.InApprovalwordsRollbackWords.Vector rollbackVector(io.cortexkit.alfonso.bridge.flat.InApprovalwordsRollbackWords.Vector obj) { int o = __offset(30); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence notShown() { return notShown(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence()); }
   public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence notShown(io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence obj) { int o = __offset(32); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence noNote() { return noNote(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence noNote(io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence obj) { int o = __offset(34); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInApprovalwordsSettingsWords(FlatBufferBuilder builder,
       int changesOffset,
@@ -94,8 +96,10 @@ public final class InApprovalwordsSettingsWords extends Table {
       int effectsOffset,
       int modulesOffset,
       int rollbackOffset,
-      int notShownOffset) {
-    builder.startTable(15);
+      int notShownOffset,
+      int noNoteOffset) {
+    builder.startTable(16);
+    InApprovalwordsSettingsWords.addNoNote(builder, noNoteOffset);
     InApprovalwordsSettingsWords.addNotShown(builder, notShownOffset);
     InApprovalwordsSettingsWords.addRollback(builder, rollbackOffset);
     InApprovalwordsSettingsWords.addModules(builder, modulesOffset);
@@ -114,7 +118,7 @@ public final class InApprovalwordsSettingsWords extends Table {
     return InApprovalwordsSettingsWords.endInApprovalwordsSettingsWords(builder);
   }
 
-  public static void startInApprovalwordsSettingsWords(FlatBufferBuilder builder) { builder.startTable(15); }
+  public static void startInApprovalwordsSettingsWords(FlatBufferBuilder builder) { builder.startTable(16); }
   public static void addChanges(FlatBufferBuilder builder, int changesOffset) { builder.addOffset(0, changesOffset, 0); }
   public static int createChangesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startChangesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
@@ -144,6 +148,7 @@ public final class InApprovalwordsSettingsWords extends Table {
   public static int createRollbackVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startRollbackVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addNotShown(FlatBufferBuilder builder, int notShownOffset) { builder.addOffset(14, notShownOffset, 0); }
+  public static void addNoNote(FlatBufferBuilder builder, int noNoteOffset) { builder.addOffset(15, noNoteOffset, 0); }
   public static int endInApprovalwordsSettingsWords(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

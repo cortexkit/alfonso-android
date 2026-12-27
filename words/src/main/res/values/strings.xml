@@ -2968,7 +2968,7 @@
     <string name="perm_ask_over">This is over already.</string>
     <string name="perm_ask_gone">This rule is gone already.</string>
     <string name="perm_ask_cant_sign">This version of Alfonso can’t confirm this. Do it on a computer.</string>
-    <string name="perm_ask_changed">This has changed meanwhile.</string>
+    <string name="perm_ask_changed">This rule has changed in the meantime.</string>
     <!-- {service} is a part of CortexKit. -->
     <string name="perm_ask_module_away"><xliff:g id="service" example="Credential Vault">%1$s</xliff:g>’s service on <xliff:g id="computer" example="Studio">%2$s</xliff:g> doesn’t answer right now. Try again in a moment.</string>
     <!-- “Lifted”: the rule that says no is taken away. -->
@@ -4892,14 +4892,14 @@
     <string name="programs_found_version"><xliff:g id="program" example="OpenCode 2">%1$s</xliff:g> <xliff:g id="version" example="1.4.0">%2$s</xliff:g> is on <xliff:g id="computer" example="Studio">%3$s</xliff:g>, and CortexKit doesn’t use it yet.</string>
     <string name="programs_copy_broken">The <xliff:g id="program" example="OpenCode 2">%1$s</xliff:g> on <xliff:g id="computer" example="Studio">%2$s</xliff:g> doesn’t work with CortexKit.</string>
     <string name="programs_version_broken">The <xliff:g id="program" example="OpenCode 2">%1$s</xliff:g> <xliff:g id="version" example="1.4.0">%3$s</xliff:g> on <xliff:g id="computer" example="Studio">%2$s</xliff:g> doesn’t work with CortexKit.</string>
-    <string name="programs_download"><xliff:g id="computer" example="Studio">%1$s</xliff:g> downloads a version that CortexKit has tested, and keeps it for itself.</string>
-    <string name="programs_download_size"><xliff:g id="computer" example="Studio">%1$s</xliff:g> downloads a version that CortexKit has tested, <xliff:g id="size" example="40 MB">%2$s</xliff:g>, and keeps it for itself.</string>
+    <string name="programs_download"><xliff:g id="computer" example="Studio">%1$s</xliff:g> downloads a version that CortexKit has tested. Only CortexKit uses it.</string>
+    <string name="programs_download_size"><xliff:g id="computer" example="Studio">%1$s</xliff:g> downloads a version that CortexKit has tested, <xliff:g id="size" example="40 MB">%2$s</xliff:g>. Only CortexKit uses it.</string>
     <!-- “Yours”: the copy of the program that the person has. -->
     <string name="programs_yours_stays">Yours stays as it is.</string>
     <string name="programs_opencode_1"><xliff:g id="computer" example="Studio">%1$s</xliff:g> has OpenCode 1, and CortexKit needs OpenCode 2.</string>
     <string name="programs_opencode_1_stays">Your OpenCode 1 and its chats stay as they are.</string>
-    <string name="programs_set_up_adds">CortexKit downloads what it adds, and keeps it for itself. Your <xliff:g id="program" example="OpenCode 2">%1$s</xliff:g> stays as it is.</string>
-    <string name="programs_set_up_adds_size">CortexKit downloads what it adds, <xliff:g id="program" example="OpenCode 2">%2$s</xliff:g>, and keeps it for itself. Your <xliff:g id="size" example="40 MB">%1$s</xliff:g> stays as it is.</string>
+    <string name="programs_set_up_adds">CortexKit downloads what it adds. Only CortexKit uses it. Your <xliff:g id="program" example="OpenCode 2">%1$s</xliff:g> stays as it is.</string>
+    <string name="programs_set_up_adds_size">CortexKit downloads what it adds, <xliff:g id="size" example="40 MB">%2$s</xliff:g>. Only CortexKit uses it. Your <xliff:g id="program" example="OpenCode 2">%1$s</xliff:g> stays as it is.</string>
     <!-- Below the button. “Terms”: the rules of that company. -->
     <string name="programs_terms_apply_anthropic">Anthropic’s terms apply.</string>
     <!-- Below the button. “Terms”: the rules of that company. -->
@@ -6658,6 +6658,8 @@
     <!-- What the answer was. -->
     <string name="history_allowed_again">Allowed again</string>
     <!-- What the answer was: a permission was taken back. -->
+    <string name="history_revoked">Revoked</string>
+    <!-- What the answer was: a “Don’t allow” was taken away. Computers with an older version also say it for a permission. -->
     <string name="history_removed">Removed</string>
     <!-- What the answer was: something was deleted. -->
     <string name="history_deleted">Deleted</string>
@@ -7308,9 +7310,9 @@
     <!-- “Idle”: does nothing just now. -->
     <string name="journey_text_unknown" tools:ignore="Typos"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> stops on <xliff:g id="computer" example="Studio">%2$s</xliff:g> and carries on on another computer. Its chats, memory, notes and settings move with it. It moves only while it’s idle.</string>
     <!-- “Until it is”: until it’s connected. -->
-    <string name="journey_cost_away"><xliff:g id="computer" example="Studio">%1$s</xliff:g> isn’t connected. Until it is, <xliff:g id="fonso" example="Mila">%2$s</xliff:g> can’t answer. You can stop the move at any time.</string>
+    <string name="journey_cost_away"><xliff:g id="computer" example="Studio">%1$s</xliff:g> isn’t connected. Until it is, <xliff:g id="fonso" example="Mila">%2$s</xliff:g> can’t answer. You can stop the move until then.</string>
     <!-- “Until it is”: until it’s connected. -->
-    <string name="journey_cost_away_unknown">Another computer isn’t connected. Until it is, <xliff:g id="fonso" example="Mila">%1$s</xliff:g> can’t answer. You can stop the move at any time.</string>
+    <string name="journey_cost_away_unknown">Another computer isn’t connected. Until it is, <xliff:g id="fonso" example="Mila">%1$s</xliff:g> can’t answer. You can stop the move until then.</string>
     <!-- “It” is the computer. -->
     <string name="journey_cost_stranger">This phone isn’t paired with <xliff:g id="computer" example="Studio">%1$s</xliff:g>. After the move you can’t reach <xliff:g id="fonso" example="Mila">%2$s</xliff:g> from here until you add it.</string>
     <!-- “It” is the computer. -->
@@ -7572,7 +7574,7 @@
     <string name="cat_switch_unconfirmed">Couldn’t confirm the change.</string>
     <!-- State below the switch. -->
     <string name="cat_switch_not_changed">Not changed.</string>
-    <string name="cat_switch_not_ready">Not changed. The computer isn’t up to date yet.</string>
+    <string name="cat_switch_not_ready">Not changed. The connection between your computers isn’t ready yet. Try again in a moment.</string>
     <string name="cat_switch_not_verified">Not changed. Verifying it’s you didn’t complete.</string>
     <string name="cat_package_unavailable">Package details are unavailable.</string>
     <!-- “Says about itself”: the description of the package. -->
@@ -7664,7 +7666,7 @@
     <!-- Why an update isn’t installed by itself: it’s a large step, such as from 1 to 2. -->
     <string name="cat_reason_major">Major version change</string>
     <!-- From when an update can be installed by itself. -->
-    <string name="cat_reason_too_new">Eligible after <xliff:g id="time" example="24 Dec 2026 at 14:05">%1$s</xliff:g></string>
+    <string name="cat_reason_too_new">Can update automatically after <xliff:g id="time" example="24 Dec 2026 at 14:05">%1$s</xliff:g></string>
     <!-- Why an update isn’t installed by itself: somebody has to decide. -->
     <string name="cat_reason_person">Needs a person</string>
     <!-- Why an update isn’t installed by itself. -->
@@ -7700,7 +7702,7 @@
     <!-- State of the button. -->
     <string name="cat_checking">Checking…</string>
     <string name="cat_no_button_not_listed">This package isn’t in the catalog anymore.</string>
-    <string name="cat_no_button_old">This package can be installed again when the catalog has been read.</string>
+    <string name="cat_no_button_old">This package can be installed once the catalog has been read again.</string>
     <string name="cat_no_button_no_answer">No computer answers right now.</string>
     <string name="cat_no_button_no_computer">Add a computer to install packages.</string>
     <string name="cat_no_button_not_phone">Update CortexKit on your computer to install from this phone.</string>
@@ -7813,7 +7815,7 @@
     <string name="pkg_review_changed">The review changed. This is what holds now.</string>
     <!-- Below the button. -->
     <string name="pkg_line_no_answer"><xliff:g id="computer" example="Studio">%1$s</xliff:g> didn’t answer.</string>
-    <string name="pkg_permissions_changed">This has changed meanwhile. Nothing has been installed.</string>
+    <string name="pkg_permissions_changed">The permissions have changed in the meantime. Nothing has been installed.</string>
     <!-- State of the button. -->
     <string name="pkg_installing">Installing…</string>
     <string name="pkg_nothing_installed">Nothing has been installed.</string>
@@ -8483,12 +8485,12 @@
     <string name="conn_prev_any_for_site_below">Any Fonso may use “<xliff:g id="action" example="Read pages">%1$s</xliff:g>” for “<xliff:g id="site" example="example.com">%2$s</xliff:g>” and its subdomains.</string>
     <!-- “Target”: an address or a website. -->
     <string name="conn_prev_any_for_unknown">Any Fonso may use “<xliff:g id="action" example="Send email">%1$s</xliff:g>” for an unknown target.</string>
-    <string name="conn_prev_no_all_except_named">No Fonso may use every action on “<xliff:g id="connection" example="Google Mail">%1$s</xliff:g>” except sending email.</string>
-    <string name="conn_prev_no_all_except_plain">No Fonso may use every action except sending email.</string>
-    <string name="conn_prev_no_all_named">No Fonso may use every action on “<xliff:g id="connection" example="Google Mail">%1$s</xliff:g>”.</string>
-    <string name="conn_prev_no_all_plain">No Fonso may use every action.</string>
+    <string name="conn_prev_no_all_except_named">No Fonso may use any action on “<xliff:g id="connection" example="Google Mail">%1$s</xliff:g>” except sending email.</string>
+    <string name="conn_prev_no_all_except_plain">No Fonso may use any action except sending email.</string>
+    <string name="conn_prev_no_all_named">No Fonso may use any action on “<xliff:g id="connection" example="Google Mail">%1$s</xliff:g>”.</string>
+    <string name="conn_prev_no_all_plain">No Fonso may use any action.</string>
     <!-- “Every time”: for any address or website. -->
-    <string name="conn_prev_no_every_time">No Fonso may use “<xliff:g id="action" example="Send email">%1$s</xliff:g>” every time.</string>
+    <string name="conn_prev_no_every_time">No Fonso may ever use “<xliff:g id="action" example="Send email">%1$s</xliff:g>”.</string>
     <string name="conn_prev_no_for">No Fonso may use “<xliff:g id="action" example="Send email">%1$s</xliff:g>” for “<xliff:g id="address" example="mila@example.com">%2$s</xliff:g>”.</string>
     <!-- All addresses that end with this name. -->
     <string name="conn_prev_no_for_anyone_at">No Fonso may use “<xliff:g id="action" example="Send email">%1$s</xliff:g>” for anyone at “<xliff:g id="site" example="example.com">%2$s</xliff:g>”.</string>
@@ -8510,12 +8512,12 @@
     <string name="conn_prev_may_for_site_below"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> may use “<xliff:g id="action" example="Read pages">%2$s</xliff:g>” for “<xliff:g id="site" example="example.com">%3$s</xliff:g>” and its subdomains.</string>
     <!-- “Target”: an address or a website. -->
     <string name="conn_prev_may_for_unknown"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> may use “<xliff:g id="action" example="Send email">%2$s</xliff:g>” for an unknown target.</string>
-    <string name="conn_prev_may_not_all_except_named"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> may not use every action on “<xliff:g id="connection" example="Google Mail">%2$s</xliff:g>” except sending email.</string>
-    <string name="conn_prev_may_not_all_except_plain"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> may not use every action except sending email.</string>
-    <string name="conn_prev_may_not_all_named"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> may not use every action on “<xliff:g id="connection" example="Google Mail">%2$s</xliff:g>”.</string>
-    <string name="conn_prev_may_not_all_plain"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> may not use every action.</string>
+    <string name="conn_prev_may_not_all_except_named"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> may not use any action on “<xliff:g id="connection" example="Google Mail">%2$s</xliff:g>” except sending email.</string>
+    <string name="conn_prev_may_not_all_except_plain"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> may not use any action except sending email.</string>
+    <string name="conn_prev_may_not_all_named"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> may not use any action on “<xliff:g id="connection" example="Google Mail">%2$s</xliff:g>”.</string>
+    <string name="conn_prev_may_not_all_plain"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> may not use any action.</string>
     <!-- “Every time”: for any address or website. -->
-    <string name="conn_prev_may_not_every_time"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> may not use “<xliff:g id="action" example="Send email">%2$s</xliff:g>” every time.</string>
+    <string name="conn_prev_may_not_every_time"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> may never use “<xliff:g id="action" example="Send email">%2$s</xliff:g>”.</string>
     <string name="conn_prev_may_not_for"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> may not use “<xliff:g id="action" example="Send email">%2$s</xliff:g>” for “<xliff:g id="address" example="mila@example.com">%3$s</xliff:g>”.</string>
     <!-- All addresses that end with this name. -->
     <string name="conn_prev_may_not_for_anyone_at"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> may not use “<xliff:g id="action" example="Send email">%2$s</xliff:g>” for anyone at “<xliff:g id="site" example="example.com">%3$s</xliff:g>”.</string>
@@ -8836,11 +8838,11 @@
     <string name="perm_none">No permissions.</string>
     <string name="perm_none_here">No permissions are listed here.</string>
     <!-- “It” is the permission. -->
-    <string name="perm_still_counts">It still counts on <xliff:g id="computers" example="Studio and Attic">%1$s</xliff:g> until that’s confirmed there.</string>
+    <string name="perm_still_counts">It still counts on <xliff:g id="computers" example="Studio and Attic">%1$s</xliff:g> until the change is confirmed there.</string>
     <!-- “It” is the permission. -->
-    <string name="perm_still_counts_and_another">It still counts on <xliff:g id="computers" example="Studio, Attic">%1$s</xliff:g> and another computer until that’s confirmed there.</string>
+    <string name="perm_still_counts_and_another">It still counts on <xliff:g id="computers" example="Studio, Attic">%1$s</xliff:g> and another computer until the change is confirmed there.</string>
     <!-- “It” is the permission. -->
-    <string name="perm_still_counts_another">It still counts on another computer until that’s confirmed there.</string>
+    <string name="perm_still_counts_another">It still counts on another computer until the change is confirmed there.</string>
     <!-- A name before a sentence of this computer. Only the colon and its spaces are the language’s. -->
     <string name="perm_says"><xliff:g id="computer" example="Studio">%1$s</xliff:g>:</string>
     <string name="perm_here_not_accepted">This phone isn’t set up to approve permissions on <xliff:g id="computer" example="Studio">%1$s</xliff:g> yet.</string>
