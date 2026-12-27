@@ -1624,12 +1624,16 @@ impl World {
                     "a second one\n{}",
                     self.story()
                 );
+                let named = (yes.vault.as_ref())
+                    .and_then(|vault| VAULTS.iter().position(|its| its == vault));
+                let vault = named.unwrap_or_else(|| place_of(&yes.computer));
                 if !self.is_well && self.random.one_in(6) {
                     // Just now the vault takes nothing from any phone.
-                    let named = (yes.vault.as_ref())
-                        .and_then(|vault| VAULTS.iter().position(|its| its == vault));
-                    let vault = named.unwrap_or_else(|| place_of(&yes.computer));
                     self.vaults[vault].trouble = Some(*self.random.of(&TROUBLES));
+                }
+                if !self.is_well && self.sessions[vault].is_some() && self.random.one_in(10) {
+                    // The connection has ended while the person was asked for the finger. By the time it's back, the yes can be too old.
+                    self.session_ends(vault);
                 }
                 let wants = self.chain.takes(&yes, self.phone.now);
                 self.chain_wants(wants);
