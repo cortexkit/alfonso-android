@@ -105,9 +105,13 @@ fun PageOfCall(
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
         val inTheMiddle = loose.copy(maxWidth = minOf(wide, WIDEST.roundToPx()))
         val above = bar.measure(loose)
-        val title = head.measure(inTheMiddle)
+        // On a phone on its side each line counts, and there's room for the name beside the button.
+        val isBeside = wide > constraints.maxHeight
+        val title = head.measure(if (isBeside) inTheMiddle.copy(maxWidth = minOf(inTheMiddle.maxWidth, wide - 2 * above.width).coerceAtLeast(0)) else inTheMiddle)
+        val row = if (isBeside) minOf(above.height, 56.dp.roundToPx()) else 0
         val below = keys.measure(inTheMiddle.copy(maxHeight = (constraints.maxHeight - above.height - title.height).coerceAtLeast(0) * 7 / 10))
-        val top = above.height + title.height
+        val nameAt = above.height - row + (row - title.height).coerceAtLeast(0) / 2
+        val top = maxOf(above.height, nameAt + title.height)
         val room = (constraints.maxHeight - top - below.height).coerceAtLeast(0)
 
         val gap = 10.dp.roundToPx()
@@ -127,7 +131,7 @@ fun PageOfCall(
         val seen = camera.measure(Constraints.fixed(pictureHeight * 4 / 3, pictureHeight))
         layout(wide, constraints.maxHeight) {
             above.placeRelative(0, 0)
-            title.place((wide - title.width) / 2, above.height)
+            title.place((wide - title.width) / 2, nameAt)
             drawn.place((wide - side) / 2, top + gap + (high - side) / 2)
             val from = if (isOver) constraints.maxHeight - below.height - spoken.height - 2 * gap else top + gap + high
             spoken.place((wide - spoken.width) / 2, maxOf(from, top))
@@ -169,7 +173,9 @@ private fun LastWords(words: @Composable ColumnScope.() -> Unit) {
         Modifier.fillMaxWidth().graphicsLayer { compositingStrategy = if (scroll.canScrollBackward || scroll.canScrollForward) CompositingStrategy.Offscreen else CompositingStrategy.Auto }
             .drawWithContent {
                 drawContent()
-                val height = 20.dp.toPx()
+                // The last line stays whole, also where there's hardly room for more than that one.
+                val height = (size.height - 26.sp.toPx() - 12.dp.toPx()).coerceIn(0f, 20.dp.toPx())
+                if (height == 0f) return@drawWithContent
                 val edge = listOf(Color.Transparent, Color.Black)
                 if (scroll.canScrollBackward) drawRect(Brush.verticalGradient(edge, 0f, height), size = Size(size.width, height), blendMode = BlendMode.DstIn)
                 if (scroll.canScrollForward) {

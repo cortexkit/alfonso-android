@@ -57,7 +57,7 @@ class CallTest : ScreenTest() {
     fun `it's being made`() = looksLike("159-connecting", connecting.copy(camera = CameraPage.NotOffered))
 
     @Test
-    fun `the Fonso speaks`() = looksLike("160-speaks", speaks, on = Display.all)
+    fun `the Fonso speaks`() = looksLike("160-speaks", speaks, on = Display.all + Display.Side)
 
     @Test
     fun `something is looked up`() = looksLike("161-looks-up", asks.copy(doing = Doing.LookingUp), around.copy(sound = aloud))
@@ -69,7 +69,14 @@ class CallTest : ScreenTest() {
     fun `with the camera`() = looksLike(
         "162-camera",
         speaks.copy(state = running(3, 41), camera = CameraPage.On(Lens.Back), said = Said(Side.Fonso, "I see the sign at the fork. The upper path is the one to the right.")),
-        around.copy(sound = aloud), Display.all,
+        around.copy(sound = aloud), Display.all + Display.Side,
+    )
+
+    @Test
+    fun `with the camera, muted, on a phone on its side`() = looksLike(
+        "162e-camera-muted",
+        speaks.copy(state = running(3, 41), isMuted = true, camera = CameraPage.On(Lens.Back), doing = Doing.LookingUp, said = Said(Side.Fonso, "I see the sign at the fork. The upper path is the one to the right.")),
+        around.copy(sound = aloud), listOf(Display.Side),
     )
 
     @Test
