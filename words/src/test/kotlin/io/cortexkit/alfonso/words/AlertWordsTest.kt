@@ -32,7 +32,7 @@ class AlertWordsTest {
             Fixed.Approve(ApprovalKind.OnThisPhone, null) to "Approve on this phone",
             Fixed.Approve(ApprovalKind.Other, null) to "Approval needed",
             Fixed.Replied("plan.md", 1) to "Replied to your note on plan.md", Fixed.Replied("plan.md", 2) to "Replied to 2 notes on plan.md",
-            Fixed.UnsentTo("Mila") to "Your message to Mila couldn't be sent", Fixed.UnsentTo(null) to "Your message to Alfonso couldn't be sent",
+            Fixed.UnsentTo("Mila") to "Your message to Mila couldn’t be sent", Fixed.UnsentTo(null) to "Your message to Alfonso couldn’t be sent",
         )
         for ((fixed, expected) in words) assertEquals(expected, text(fixed))
         val names = listOf("Juniper", "Cedar")

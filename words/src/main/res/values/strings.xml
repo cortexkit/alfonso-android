@@ -22,71 +22,83 @@
     <!-- Not for translators: the language of this file. scripts/app-texts.py writes it for each language. -->
     <string name="app_language">en</string>
 
-    <!-- Application name used as the title when an alert has no named sender. -->
+    <!-- [alerts] What stands on a locked phone or in the list of alerts when something waits or has happened, also while the app is closed. Each is a line of its own, so it's short and says what it is about without the app around it. -->
+    <!-- The app’s name, as the title of an alert whose sender has no name. Don’t translate it. -->
     <string name="alert_app">Alfonso</string>
-    <!-- A background alert when the account asks for a security review. -->
+    <!-- The account wants the person to look at something about its security. -->
     <string name="alert_security">A security action is waiting for review</string>
-    <!-- Public alerts say only the kind of event, never who or what it was about. -->
+    <!-- These say only what kind of thing it is, because they can stand on a locked phone. Never add who or what it was about. -->
     <string name="alert_decision">A decision needs you</string>
+    <!-- Something was added to a question that was asked before. -->
     <string name="alert_update">An ask has an update</string>
     <string name="alert_mention">You were mentioned in a room</string>
     <string name="alert_notice">You have a new notice</string>
     <string name="alert_notices">You have new notices</string>
+    <!-- “Verify it’s you” waits: the person has to confirm something with this phone. -->
     <string name="alert_confirmation">A confirmation is waiting</string>
+    <!-- Something came that this version of the app doesn’t know. -->
     <string name="alert_new">Something new in Alfonso</string>
-    <!-- Title of a mention: %1$s is the sender and %2$s is the room. -->
-    <string name="alert_in_room">%1$s in %2$s</string>
-    <!-- First round of a form: %1$s is the number of questions and %2$s is the form title. -->
+    <!-- Title: who mentioned the person, and in which room. -->
+    <string name="alert_in_room"><xliff:g id="sender" example="Mila">%1$s</xliff:g> in <xliff:g id="room" example="Harbour">%2$s</xliff:g></string>
+    <!-- A form with several questions waits: its title, then how many. -->
     <plurals name="alert_form">
-        <item quantity="one">%2$s · %1$s question</item>
-        <item quantity="other">%2$s · %1$s questions</item>
+        <item quantity="one"><xliff:g id="title" example="Papers for the trip">%2$s</xliff:g> · <xliff:g id="count" example="1">%1$s</xliff:g> question</item>
+        <item quantity="other"><xliff:g id="title" example="Papers for the trip">%2$s</xliff:g> · <xliff:g id="count" example="3">%1$s</xliff:g> questions</item>
     </plurals>
-    <!-- A later round of a form: %1$s is the number of new questions and %2$s is the form title. -->
+    <!-- The same form has been answered once, and now it has more questions. -->
     <plurals name="alert_form_again">
-        <item quantity="one">%2$s · %1$s new question</item>
-        <item quantity="other">%2$s · %1$s new questions</item>
+        <item quantity="one"><xliff:g id="title" example="Papers for the trip">%2$s</xliff:g> · <xliff:g id="count" example="1">%1$s</xliff:g> new question</item>
+        <item quantity="other"><xliff:g id="title" example="Papers for the trip">%2$s</xliff:g> · <xliff:g id="count" example="3">%1$s</xliff:g> new questions</item>
     </plurals>
-    <!-- The update on %1$s, the original question, followed by %2$s, its new answer or excerpt. -->
-    <string name="alert_on_question">On “%1$s”: %2$s</string>
-    <!-- Approval kind only; do not mention the repository, settings or command itself. -->
+    <!-- Something was written on a question: first the question, then what was written. -->
+    <string name="alert_on_question">On “<xliff:g id="question" example="Which harbour?">%1$s</xliff:g>”: <xliff:g id="text" example="The small one is closed in winter.">%2$s</xliff:g></string>
+    <!-- An approval waits. Which repository isn’t said, because the alert can stand on a locked phone. -->
     <string name="alert_repository">Approve a repository</string>
-    <string name="alert_repository_for">Approve a repository for %1$s</string>
+    <string name="alert_repository_for">Approve a repository for <xliff:g id="fonso" example="Mila">%1$s</xliff:g></string>
+    <!-- The same, for changed settings. -->
     <string name="alert_settings">Approve a settings change</string>
-    <!-- %1$s, when present, is the Fonso who asks or whose worker asks. -->
-    <string name="alert_escape_worker_of">A worker of %1$s asks to run a command outside its sandbox</string>
+    <!-- A command wants to run outside the sandbox, where it could reach everything on the computer. A worker is a helper that a Fonso has started. -->
+    <string name="alert_escape_worker_of">A worker of <xliff:g id="fonso" example="Mila">%1$s</xliff:g> asks to run a command outside its sandbox</string>
     <string name="alert_escape_worker">A worker asks to run a command outside its sandbox</string>
-    <string name="alert_escape_fonso_named">%1$s asks to run a command outside its sandbox</string>
+    <string name="alert_escape_fonso_named"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> asks to run a command outside its sandbox</string>
     <string name="alert_escape_fonso">A Fonso asks to run a command outside its sandbox</string>
-    <!-- First line of an approval alert. The request's own subject, if any, stands on the next line. -->
+    <!-- First line of an approval that waits. What it’s about stands in the line below, if it may be said. -->
     <string name="alert_secret">Approve secret use</string>
+    <!-- The same: somebody wants to install an automation. -->
     <string name="alert_automation">Approve an automation install</string>
+    <!-- The same: a view is a small page that a Fonso shows in the chat. -->
     <string name="alert_view">Approve a view</string>
+    <!-- The same: something that only this phone can approve. -->
     <string name="alert_this_phone">Approve on this phone</string>
+    <!-- The same, if the app knows no more about it. -->
     <string name="alert_approval">Approval needed</string>
-    <!-- A review reply. %1$s counts notes and %2$s is a file name. -->
+    <!-- A Fonso has answered notes that the person pinned to a file. -->
     <plurals name="alert_replied">
-        <item quantity="one">Replied to your note on %2$s</item>
-        <item quantity="other">Replied to %1$s notes on %2$s</item>
+        <item quantity="one">Replied to your note on <xliff:g id="file" example="plan.md">%2$s</xliff:g></item>
+        <item quantity="other">Replied to <xliff:g id="count" example="3">%1$s</xliff:g> notes on <xliff:g id="file" example="plan.md">%2$s</xliff:g></item>
     </plurals>
-    <!-- A summary of notices: %1$s counts notices. The other values are the first two sender names when known. -->
+    <!-- Several notices in one alert: how many. A notice is a message that needs no answer. -->
     <plurals name="alert_from_none">
-        <item quantity="one">%1$s notice.</item>
-        <item quantity="other">%1$s notices.</item>
+        <item quantity="one"><xliff:g id="count" example="1">%1$s</xliff:g> notice.</item>
+        <item quantity="other"><xliff:g id="count" example="5">%1$s</xliff:g> notices.</item>
     </plurals>
+    <!-- The same, with who sent them. -->
     <plurals name="alert_from_one">
-        <item quantity="one">%1$s notice from %2$s.</item>
-        <item quantity="other">%1$s notices from %2$s.</item>
+        <item quantity="one"><xliff:g id="count" example="1">%1$s</xliff:g> notice from <xliff:g id="sender" example="Juniper">%2$s</xliff:g>.</item>
+        <item quantity="other"><xliff:g id="count" example="5">%1$s</xliff:g> notices from <xliff:g id="sender" example="Juniper">%2$s</xliff:g>.</item>
     </plurals>
+    <!-- The same, from two. -->
     <plurals name="alert_from_two">
-        <item quantity="one">%1$s notice from %2$s and %3$s.</item>
-        <item quantity="other">%1$s notices from %2$s and %3$s.</item>
+        <item quantity="one"><xliff:g id="count" example="1">%1$s</xliff:g> notice from <xliff:g id="sender" example="Juniper">%2$s</xliff:g> and <xliff:g id="second_sender" example="Cedar">%3$s</xliff:g>.</item>
+        <item quantity="other"><xliff:g id="count" example="5">%1$s</xliff:g> notices from <xliff:g id="sender" example="Juniper">%2$s</xliff:g> and <xliff:g id="second_sender" example="Cedar">%3$s</xliff:g>.</item>
     </plurals>
+    <!-- The same, from more than two. -->
     <plurals name="alert_from_more">
-        <item quantity="one">%1$s notice from %2$s, %3$s and others.</item>
-        <item quantity="other">%1$s notices from %2$s, %3$s and others.</item>
+        <item quantity="one"><xliff:g id="count" example="1">%1$s</xliff:g> notice from <xliff:g id="sender" example="Juniper">%2$s</xliff:g>, <xliff:g id="second_sender" example="Cedar">%3$s</xliff:g> and others.</item>
+        <item quantity="other"><xliff:g id="count" example="5">%1$s</xliff:g> notices from <xliff:g id="sender" example="Juniper">%2$s</xliff:g>, <xliff:g id="second_sender" example="Cedar">%3$s</xliff:g> and others.</item>
     </plurals>
-    <!-- A message that stopped before delivery: %1$s is who was to receive it. -->
-    <string name="alert_unsent_to">Your message to %1$s couldn’t be sent</string>
+    <!-- The app has given up on a message of the person’s. -->
+    <string name="alert_unsent_to">Your message to <xliff:g id="fonso" example="Mila">%1$s</xliff:g> couldn’t be sent</string>
 
     <!-- [shared] Pieces that many pages use. -->
     <!-- Somebody else’s words. Only the quotation marks are translated: use those of the language. -->
@@ -7285,7 +7297,7 @@
     <string name="setup_move_yes">Move to <xliff:g id="name" example="Claude Code">%1$s</xliff:g></string>
     <!-- Button. A command. -->
     <string name="setup_move_yes_unknown">Move to another computer</string>
-    <!-- [setup] Do not disturb and Sleep. A Fonso that sleeps does nothing until somebody wakes it. With “Do not disturb” it works and takes no messages. -->
+    <!-- [setup] Do not disturb and Sleep. A Fonso that sleeps does nothing until somebody wakes it. With “Do not disturb” it goes on working, and only the person’s own messages reach it. -->
     <!-- Name of a switch and a button. A noun. -->
     <string name="setup_sleep">Sleep</string>
     <!-- State of the switch “Sleep”. -->

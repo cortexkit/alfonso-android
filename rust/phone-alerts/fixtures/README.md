@@ -26,6 +26,7 @@ A public tag for them is to follow. Until then these are the digests of their li
 |---|---|
 | `agent-message-push-v1/SHA256SUMS` | `7299a78e93dfd25ecf9d8b822823662af8606d7ad83af0f7e54a31199cf77c30` |
 | `elicitation-push-scope-v1/SHA256SUMS` | `0faf278660b33ae5c1fe5b455059590943c77c1963b8e059d89d027eaddce86e` |
+| `notice-words-v1/SHA256SUMS` | `daeafa232dabf7ea14df0e48b74a364475792255e46796155a69576591ddb5a8` |
 | `push-auth-v1/SHA256SUMS` | `02a820b00adbc2d0ec66f220eb5552f78e7bc2ba709acd423e52b9b93ea9c49c` |
 | `push-confirmation-waiting-v1/SHA256SUMS` | `498fbb74ed528b320f32e376b98140762ceaf3f4ef2d1acf6bf19f5d311681b5` |
 | `push-fcm-v1.1/SHA256SUMS` | `f0985872542dc7f4a7f9d6823dfa51468f56e08df8fafd0febda78799b15f425` |
