@@ -417,6 +417,15 @@ Current, older Nothing, undated 0, unreadable 0, whole down to None, Cache { rea
 Current, older Nothing, undated 0, unreadable 0, whole down to None, Cache { read: None, busts: 0, steps: 1 }
 [runner-then-file] at 3999999999990: Unknown
 
+== usage-steps-context-v1/cases.json
+newest: ["third", "second"]
+older: ["third", "second", "first"]
+updated: ["fourth", "third", "second", "first"]
+whole: ["fourth", "third", "second", "first"]
+unmanaged: ["outside"]
+quiet: []
+failed: ["failed-2", "failed-1"], 64
+
 == usage-steps-estimated-v1/notice-feed-subscribe.json
 the feed is read after "c1"
 

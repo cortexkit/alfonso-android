@@ -31,7 +31,15 @@ pub(crate) fn begin(
         let begun = Instant::now();
         let asked = async {
             let _place = computer.places.take(Who::Reading).await;
-            let answer = call(&shared, &session.wire, &its, deadline(patience)).await;
+            let answer = call(
+                &shared,
+                &session.wire,
+                &its,
+                deadline(patience),
+                #[cfg(feature = "traffic")]
+                None,
+            )
+            .await;
             meanings::answer(answer).map(Zeroizing::new)
         };
         let answer = tokio::select! {

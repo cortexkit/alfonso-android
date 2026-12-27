@@ -582,6 +582,45 @@ The notices of all computers, as the bell shows them. The page is open only as l
 
 Errors: `no_computer` (none that is paired has this name), `gone` (the computer doesn't have the notice), `closed` (another `notices` has begun). As long as a computer can't be read, `open` and `dismiss` wait for it. A `timeout` has the page.
 
+### `budgets`
+
+Opens Budgets and waits for a computer's figures, or the page's reason it couldn't show them. `computer` names the source of the
+reply; `totals_from` names the computers with amounts in it. The amounts are decimal strings in billionths of a dollar, or `null`
+if nobody reported them. `sections` counts the rows of each section that the page shows, and `reached` counts the rows of reached limits.
+The page stays open until it is closed or the phone goes somewhere else.
+
+```
+> {"id":20,"op":"budgets"}
+< {"id":20,"ok":{"page":"budgets","computer":"home-pc","answers":true,"cannot_read":null,"totals_from":["home-pc"],"today_nanos":"25000000","month_nanos":"98000000","sections":{"about":1,"overall":1,"fonsos":3},"reached":0}}
+> {"id":21,"op":"budgets","closed":true}
+< {"id":21,"ok":{"closed":true}}
+```
+
+### `context`
+
+Opens the Context tab of the named Fonso and waits for the readings to settle. `steps_stand` says how the list was read, `older` says
+whether there are earlier steps and whether they can be loaded, and `fills` says what is known of how full the context is.
+`used` and `cache.read` are fractions, where `1.0` means the whole.
+`older:true` requests one page of older steps and waits for it. `closed:true` closes the tab instead of reading it.
+
+```
+> {"id":22,"op":"context","fonso":"Ada"}
+> {"id":23,"op":"context","fonso":"Ada","older":true}
+< {"id":23,"ok":{"page":"context","fonso":"ag_ada","computer":"home-pc","steps_stand":"current","unavailable":null,"fills":"measured","fills_failed":false,"total_tokens":14000,"window_tokens":100000,"used":0.14,"steps":381,"cache":{"read":0.85,"read_is_estimate":false,"busts":5,"steps":381},"older":"nothing","has_older":false}}
+```
+
+### `traffic`
+
+Takes and clears the measurements since the previous `traffic`. Each ended question and each successful watch opening contributes once,
+in the order measured by the driver. Notices are not counted. `computer` is the computer's number in this run of the driver;
+`took_ms` is the elapsed time in the driver and `bytes` is the reply body as received, before a page reads it. A standing watch has
+no reply body. The end is `answer`, `refused:<code>` or `none`. Only Spending Tracker calls include `params`; no response text is kept.
+
+```
+> {"id":24,"op":"traffic"}
+< {"id":24,"ok":{"entries":[{"computer":1,"service":"astrocyte","operation":"usage.steps.subscribe","took_ms":15,"bytes":0,"end":"answer","params":{"harness":"pi","session":"chat"}},{"computer":1,"service":"astrocyte","operation":"usage.steps.context","took_ms":23,"bytes":41732,"end":"answer","params":{"harness":"pi","session":"chat"}}]}}
+```
+
 ### `front`, `back`, `network`
 
 ```

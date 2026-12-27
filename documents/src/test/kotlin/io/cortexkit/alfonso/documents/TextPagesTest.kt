@@ -102,7 +102,7 @@ class TextPagesTest : ScreenTest() {
         looks("other-large") { Shown(paper(page("harbour.tiff", State.Large(Kind.Other(OfKind.Picture), true), 96_000_000), offers = null)) }
         looks("other-large-share") { Shown(paper(page("walk.apk", State.Large(Kind.AppPackage, false), 96_000_000), offers = null)) }
         looks("other-being-written") { Shown(paper(page("harbour-morning.mp4", State.BeingWritten, null), offers = null)) }
-        looks("other-link") { Shown(paper(page("Tide tables", State.Leads("https://tides.example/harbour/2026"), null), offers = null)) }
+        looks("other-link") { Shown(paper(page("Tide tables", State.Leads("https://tides.example/harbour/2026", null), null), offers = null)) }
         looks("other-gone") { Shown(paper(page(name, State.Failed(Trouble.Gone, canPass = false), null), offers = null)) }
         looks("other-away", listOf(Display.Light, Display.Large)) { Shown(paper(page(name, State.Failed(Trouble.NotReachable, canPass = true), null), offers = null)) }
         looks("other-refused") { Shown(paper(page(null, State.Failed(Trouble.Refused("later"), canPass = true), null), offers = null)) }

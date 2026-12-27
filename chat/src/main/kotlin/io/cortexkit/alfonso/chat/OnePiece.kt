@@ -61,7 +61,7 @@ import kotlinx.coroutines.delay
 @Immutable
 internal class InPieces(
     val around: AroundChat, val offered: OfferedInChat, val pictures: ChatPicturesFrom, val faces: FacesOf, val texts: WordsInList, val slide: TalkSlide, val posts: PostWords, val keeps: (String) -> Unit,
-    val does: (OnChatPage) -> Unit, val goes: (ToChat) -> Unit,
+    val does: (OnChatPage) -> Unit, val goes: (ToChat) -> Unit, val programs: ChatPrograms? = null,
 )
 
 @Composable
@@ -113,7 +113,7 @@ private fun OnIts(row: Row, on: OnGround, known: InPieces, isLit: Boolean, isEnd
     val density = LocalDensity.current
     val isOwn = on.ground == TalkGround.Own
     TalkPiece(
-        on.ground, on.isFirst, on.isLast, on.width, with(density) { on.above.toDp() }, held = if (isOwn) heldBy(row, known) else emptyList(), isLit = isLit,
+        on.ground, on.isFirst, on.isLast, on.width, with(density) { on.above.toDp() }, held = if (isOwn) heldBy(row, known) else emptyList(), whose = row.key, isLit = isLit,
         start = if (isOwn && isEnd && hasProblem(row.says)) ({ ProblemOf(row, known) }) else null, content = content,
     )
 }

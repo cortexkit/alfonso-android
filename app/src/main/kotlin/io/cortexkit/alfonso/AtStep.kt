@@ -187,7 +187,7 @@ private fun AtStep(place: Destination.Step, core: Core, navigator: Navigator, ho
                 navigator.back()
                 navigator.showFonso(to.fonso)
             }
-            is ToStep.Web -> application.exchange.follow(context, to.address)
+            is ToStep.Web -> application.linksInTexts.open(to.target)
             is ToStep.Copies -> said = if (application.exchange.copy(to.text)) DocumentWords.copied(Copied.Text(to.text, 0)) else DocumentWords.notCopied(to.text.length.toLong())
         }
     }

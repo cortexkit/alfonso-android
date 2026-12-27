@@ -58,7 +58,7 @@ impl DemoKeys {
                     .map_or(Answer::Gone, |key| Answer::Key(key.clone()))
             }
             // An approval in a demo needs no check. A real one for something invented would teach the wrong thing.
-            Ask::Check(_) | Ask::CheckFor(_) | Ask::CheckToRun(_) => {
+            Ask::Check { .. } | Ask::CheckFor(_) | Ask::CheckToRun(_) => {
                 Answer::Checked(Checked::NotPossible(NoCheck::Other))
             }
             Ask::SignIn(_) => Answer::SignIn(AndroidAnswer::NotAvailable),

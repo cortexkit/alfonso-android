@@ -48,8 +48,8 @@ public final class InAlertsShow extends Table {
   public ByteBuffer ticketInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 16, 1); }
   public io.cortexkit.alfonso.bridge.flat.InAlertsTarget target() { return target(new io.cortexkit.alfonso.bridge.flat.InAlertsTarget()); }
   public io.cortexkit.alfonso.bridge.flat.InAlertsTarget target(io.cortexkit.alfonso.bridge.flat.InAlertsTarget obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public boolean hasEndsAt() { return 0 != __offset(20); }
-  public long endsAt() { int o = __offset(20); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public boolean hasTimeout() { return 0 != __offset(20); }
+  public long timeout() { int o = __offset(20); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
   public boolean quiet() { int o = __offset(22); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createInAlertsShow(FlatBufferBuilder builder,
@@ -61,10 +61,10 @@ public final class InAlertsShow extends Table {
       int faceOffset,
       int ticketOffset,
       int targetOffset,
-      long endsAt,
+      long timeout,
       boolean quiet) {
     builder.startTable(10);
-    InAlertsShow.addEndsAt(builder, endsAt);
+    InAlertsShow.addTimeout(builder, timeout);
     InAlertsShow.addTarget(builder, targetOffset);
     InAlertsShow.addTicket(builder, ticketOffset);
     InAlertsShow.addFace(builder, faceOffset);
@@ -86,7 +86,7 @@ public final class InAlertsShow extends Table {
   public static void addFace(FlatBufferBuilder builder, int faceOffset) { builder.addOffset(5, faceOffset, 0); }
   public static void addTicket(FlatBufferBuilder builder, int ticketOffset) { builder.addOffset(6, ticketOffset, 0); }
   public static void addTarget(FlatBufferBuilder builder, int targetOffset) { builder.addOffset(7, targetOffset, 0); }
-  public static void addEndsAt(FlatBufferBuilder builder, long endsAt) { builder.addLong(8, endsAt, 0L); }
+  public static void addTimeout(FlatBufferBuilder builder, long timeout) { builder.addLong(8, timeout, 0L); }
   public static void addQuiet(FlatBufferBuilder builder, boolean quiet) { builder.addBoolean(9, quiet, false); }
   public static int endInAlertsShow(FlatBufferBuilder builder) {
     int o = builder.endTable();

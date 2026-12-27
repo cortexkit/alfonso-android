@@ -103,8 +103,8 @@ class AlertDeskTest {
     private val key = OpenedKey { unwraps++; it.reversedArray() }
     private val desk = AlertDesk(file, screen, key, around)
 
-    private fun show(tag: String, ticket: String = "1", group: Group = Group.Asks, face: String? = null, endsAt: Long? = null) =
-        Show(tag, group, "Mila", "Which one?", "A decision needs you", face, Ticket(ticket), Target.Chat(FonsoId(tag)), endsAt, false)
+    private fun show(tag: String, ticket: String = "1", group: Group = Group.Asks, face: String? = null, timeout: Long? = null) =
+        Show(tag, group, "Mila", "Which one?", "A decision needs you", face, Ticket(ticket), Target.Chat(FonsoId(tag)), timeout, false)
 
     private fun arrives(does: Does, tells: Tells? = null): Tells? {
         says = AlertSays(does, 7, tells)
@@ -115,7 +115,7 @@ class AlertDeskTest {
 
     @Test
     fun `it's remembered only after it's on the screen`() {
-        assertEquals(Tells.Account, arrives(Does.Show(show("a", endsAt = 1_500)), Tells.Account))
+        assertEquals(Tells.Account, arrives(Does.Show(show("a", timeout = 500)), Tells.Account))
         assertEquals(listOf("asked with []", "show a for 500", "done 7"), steps())
         assertNull(arrives(Does.Remove("a")))
         assertEquals(listOf("asked with [a]", "remove a", "done 7"), steps())

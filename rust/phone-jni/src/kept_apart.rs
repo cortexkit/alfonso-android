@@ -200,6 +200,7 @@ fn opening(home: &Path, computers: Computers) -> Opening {
     let size = 48;
     Opening {
         config: Config {
+            starts: 0,
             phone: phone_core::phone_join::GivenNames::default(),
             computers,
             folder: home.join("store"),

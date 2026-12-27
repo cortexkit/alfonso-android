@@ -5,7 +5,7 @@ use std::ops::Range;
 use std::sync::Arc;
 
 use phone_merge::{ComputerKey, Millis};
-use phone_words::{Link, Target};
+use phone_words::{Link, Misled, Target};
 
 use crate::events::{
     Answer, Chat, FileName, Opens, PictureKey, Rank, Row, RowId, Shape, Source, Video,
@@ -168,8 +168,8 @@ impl Thing {
     fn of(target: &Target) -> Option<Self> {
         match target {
             Target::File { path, .. } => Some(Self::File(Arc::clone(path))),
-            Target::Artifact(id) => Some(Self::Artifact(Arc::clone(id))),
-            Target::Web(_) | Target::Question(_) | Target::Nothing => None,
+            Target::Artifact { id, .. } => Some(Self::Artifact(Arc::clone(id))),
+            Target::Web { .. } | Target::Question(_) | Target::Nothing => None,
         }
     }
 }
@@ -191,7 +191,10 @@ impl Documents {
             _ => None,
         };
         match target {
-            Target::Web(address) => Opens::Web(Arc::clone(address)),
+            Target::Web { address, misled } => Opens::Web {
+                address: Arc::clone(address),
+                misled: misled.clone(),
+            },
             Target::Question(id) if self.questions.contains(id) => Opens::Question(Arc::clone(id)),
             Target::Question(_) | Target::Nothing => Opens::Not,
             Target::File { path, line } => match check(&Thing::File(Arc::clone(path))) {
@@ -206,11 +209,16 @@ impl Documents {
                 },
                 None => Opens::Not,
             },
-            Target::Artifact(id) => match check(&Thing::Artifact(Arc::clone(id))) {
+            Target::Artifact { id, words } => match check(&Thing::Artifact(Arc::clone(id))) {
                 Some(There {
                     leads: Some(address),
                     ..
-                }) => Opens::Web(Arc::clone(address)),
+                }) => Opens::Web {
+                    address: Arc::clone(address),
+                    misled: words
+                        .as_deref()
+                        .and_then(|words| Misled::between(words, address)),
+                },
                 Some(there) => Opens::Document {
                     source: Source::Artifact {
                         computer: (there.computer.as_ref()).unwrap_or(&chat.computer).clone(),

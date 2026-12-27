@@ -372,6 +372,7 @@ mod tests {
         let now = Now {
             steady: 0,
             real: at,
+            lasting: at,
         };
         let (mut changes, _) = Changes::start(phone_changes::Found::default(), now);
         changes.handle(Event::SessionUp(ComputerId(1)), now);

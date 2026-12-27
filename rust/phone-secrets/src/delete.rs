@@ -14,7 +14,7 @@ use serde_json::json;
 use crate::{
     list::{List, Secret},
     orders::{NotSigned, Order, Params},
-    rows::{CardKey, ChangeBlocked, Delete, DeleteQuestion, Ended, SheetId},
+    rows::{CardKey, ChangeBlocked, Delete, DeleteQuestion, ElsewhereKey, Ended, SheetId},
     secrets::{For, Heard, Open, Secrets, Sheet},
     why::Why,
 };
@@ -22,8 +22,7 @@ use crate::{
 /// A delete that the person hasn't signed yet.
 #[derive(Clone, Debug)]
 pub(crate) struct DeleteSheet {
-    pub card: CardKey,
-    kind: Arc<str>,
+    pub target: Subject,
     /// `None` until the vault has said what it would delete.
     statement: Option<DeleteStatement>,
     is_signing: bool,
@@ -33,10 +32,39 @@ pub(crate) struct DeleteSheet {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Deletion {
     pub vault: ComputerKey,
-    pub card: CardKey,
+    pub target: Subject,
     request: Arc<str>,
     is_everywhere: bool,
     state: DeletionState,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) enum Subject {
+    Here { card: CardKey, kind: Arc<str> },
+    Elsewhere(ElsewhereKey),
+}
+
+impl Subject {
+    fn name(&self) -> &Arc<str> {
+        match self {
+            Self::Here { card, .. } => &card.name,
+            Self::Elsewhere(key) => &key.name,
+        }
+    }
+
+    pub fn card(&self) -> Option<&CardKey> {
+        match self {
+            Self::Here { card, .. } => Some(card),
+            Self::Elsewhere(_) => None,
+        }
+    }
+
+    fn vault(&self) -> &ComputerKey {
+        match self {
+            Self::Here { card, .. } => &card.vault,
+            Self::Elsewhere(key) => &key.vault,
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -68,22 +96,42 @@ impl Secrets {
         if self.delete_offer(card) != Delete::Offered {
             return None;
         }
-        let vault = card.vault.clone();
+        Some(self.prepare_delete(
+            Subject::Here {
+                card: card.clone(),
+                kind,
+            },
+            json!({"name": card.name}),
+        ))
+    }
+
+    /// Ask the reporting vault about this exact set of versions, never about a password by name alone.
+    pub fn press_delete_elsewhere(&mut self, key: &ElsewhereKey) -> Option<SheetId> {
+        if !self.offers_elsewhere(key) {
+            return None;
+        }
+        let items: Vec<_> = (key.items.iter())
+            .map(|one| json!({"item_id": one.item_id, "version": one.version}))
+            .collect();
+        let params = json!({"name": key.name, "computer": key.computer, "items": items});
+        Some(self.prepare_delete(Subject::Elsewhere(key.clone()), params))
+    }
+
+    fn prepare_delete(&mut self, target: Subject, params: serde_json::Value) -> SheetId {
+        let vault = target.vault().clone();
         let sheet = Sheet::Delete(DeleteSheet {
-            card: card.clone(),
-            kind,
+            target,
             statement: None,
             is_signing: false,
         });
         let id = self.opens(vault.clone(), sheet);
-        let params = json!({"name": card.name}).to_string();
         self.call(
             &vault,
             "secret.delete",
-            Params(params.into()),
+            Params(params.to_string().into()),
             For::Statement(id),
         );
-        Some(id)
+        id
     }
 
     /// `None` while the vault hasn't answered. The card says so.
@@ -96,9 +144,13 @@ impl Secrets {
         let statement = sheet.statement.as_ref()?;
         Some(DeleteQuestion {
             id,
-            name: sheet.card.name.clone(),
+            name: sheet.target.name().clone(),
             computer: self.lane(&open.vault)?.at.clone(),
             everywhere: statement.versions().map(<[_]>::len),
+            of_another: match &sheet.target {
+                Subject::Here { .. } => None,
+                Subject::Elsewhere(key) => Some(self.program_computer(&key.computer)),
+            },
             ends_at: statement.ends_at_ms(),
             is_signing: sheet.is_signing,
         })
@@ -124,11 +176,17 @@ impl Secrets {
         if *id != sheet {
             return;
         }
-        let (card, vault) = (open.card.clone(), vault.clone());
+        let (target, vault) = (open.target.clone(), vault.clone());
         let Heard::Done(raw) = heard else {
             let why = heard.why();
             self.end_sheet();
-            self.says(&card.name, &vault, Ended::NotDeleted(why));
+            let end = match (&target, &heard) {
+                (Subject::Elsewhere(_), Heard::Refused(refusal)) if refusal.code == "not_found" => {
+                    Ended::NotDeletedChanged
+                }
+                _ => Ended::NotDeleted(why),
+            };
+            self.says(target.name(), &vault, end);
             // Asking has changed nothing, but the vault may not know the secret any more.
             return self.read_after_a_change(&vault);
         };
@@ -155,7 +213,7 @@ impl Secrets {
             _ => {
                 // Something else would be deleted than what the person sees. Nothing is asked.
                 self.end_sheet();
-                self.says(&card.name, &vault, Ended::NotDeletedChanged);
+                self.says(target.name(), &vault, Ended::NotDeletedChanged);
                 self.read_after_a_change(&vault);
             }
         }
@@ -163,26 +221,40 @@ impl Secrets {
 
     /// Whether the statement is about the card that the person has in front of them, at the vault from whose list it comes.
     fn is_about(&self, statement: &DeleteStatement, sheet: &DeleteSheet) -> bool {
-        let Some((lane, list)) = self.changeable_at(&sheet.card.vault) else {
+        let Some((lane, list)) = self.changeable_at(sheet.target.vault()) else {
             return false;
         };
-        let Some(secret) = (list.secrets.iter()).find(|one| is_it(one, &sheet.card)) else {
+        if statement.vault() != &*lane.computer.vault || statement.name() != &**sheet.target.name()
+        {
             return false;
-        };
+        }
         let versions = statement.versions().map(|versions| {
             let mut versions = versions.to_vec();
             versions.sort();
             versions
         });
-        statement.vault() == &*lane.computer.vault
-            && statement.name() == &*secret.name
-            && statement.kind() == &*secret.kind
-            && secret.kind == sheet.kind
-            && statement.incarnation() == &*secret.incarnation
-            // Not every vault says on the card which versions there are.
-            && (secret.versions.is_none() || secret.versions == versions)
-            // This one never leaves its computer.
-            && !(secret.only_here && versions.is_some())
+        match &sheet.target {
+            Subject::Here { card, kind } => list
+                .secrets
+                .iter()
+                .find(|one| is_it(one, card))
+                .is_some_and(|secret| {
+                    statement.computer().is_none()
+                    && statement.kind() == &*secret.kind
+                    && secret.kind == *kind
+                    && statement.incarnation() == Some(&*secret.incarnation)
+                    // Not every vault says on the card which versions there are.
+                    && (secret.versions.is_none() || secret.versions == versions)
+                    && !(secret.only_here && versions.is_some())
+                }),
+            Subject::Elsewhere(key) => {
+                self.can_delete_elsewhere(key)
+                    && statement.computer() == Some(&*key.computer)
+                    && statement.kind() == "local_program"
+                    && statement.incarnation().is_none()
+                    && versions.as_ref() == Some(&key.items)
+            }
+        }
     }
 
     /// The list is another one. The question ends if it's about something that isn't there any more.
@@ -197,11 +269,14 @@ impl Secrets {
         };
         let is_there = match &sheet.statement {
             Some(statement) => self.is_about(statement, sheet),
-            None => (self.changeable_at(vault))
-                .is_some_and(|(_, list)| list.secrets.iter().any(|one| is_it(one, &sheet.card))),
+            None => match &sheet.target {
+                Subject::Here { card, .. } => (self.changeable_at(vault))
+                    .is_some_and(|(_, list)| list.secrets.iter().any(|one| is_it(one, card))),
+                Subject::Elsewhere(key) => self.can_delete_elsewhere(key),
+            },
         };
         if !is_there {
-            let (name, vault) = (sheet.card.name.clone(), vault.clone());
+            let (name, vault) = (sheet.target.name().clone(), vault.clone());
             self.end_sheet();
             self.says(&name, &vault, Ended::NotDeletedChanged);
         }
@@ -212,6 +287,9 @@ impl Secrets {
     /// A "Revoke" goes out. For a "Delete" the person is asked who they are, and then
     /// [`signed`](Self::signed) brings the signature.
     pub fn confirm(&mut self, sheet: SheetId) {
+        if self.sheet.as_ref().is_some_and(|open| open.id == sheet) {
+            self.look_at_delete();
+        }
         let Some(open) = self.sheet.take_if(|open| open.id == sheet) else {
             return;
         };
@@ -240,6 +318,9 @@ impl Secrets {
     /// The person has signed the delete of [`Order::Sign`], or not. The parameters are those of
     /// [`DeleteToSign::params`](phone_signed::DeleteToSign::params).
     pub fn signed(&mut self, sheet: SheetId, params: Result<String, NotSigned>) {
+        if self.sheet.as_ref().is_some_and(|open| open.id == sheet) {
+            self.look_at_delete();
+        }
         let is_it = |open: &mut Open| {
             open.id == sheet && matches!(&open.what, Sheet::Delete(sheet) if sheet.is_signing)
         };
@@ -248,7 +329,7 @@ impl Secrets {
             return;
         };
         let Sheet::Delete(DeleteSheet {
-            card,
+            target,
             statement: Some(statement),
             ..
         }) = open.what
@@ -262,14 +343,14 @@ impl Secrets {
                     NotSigned::NotVerified => Ended::NotDeletedNotVerified,
                     NotSigned::CantSign => Ended::NotDeletedNotSigned,
                 };
-                return self.says(&card.name, &open.vault, what);
+                return self.says(target.name(), &open.vault, what);
             }
         };
         let request: Arc<str> = statement.request_id().into();
-        self.deletions.retain(|one| one.card != card);
+        self.deletions.retain(|one| one.target != target);
         self.deletions.push(Deletion {
             vault: open.vault.clone(),
-            card,
+            target,
             request: request.clone(),
             is_everywhere: statement.versions().is_some(),
             state: DeletionState::Out,
@@ -300,7 +381,7 @@ impl Secrets {
         };
         let (vault, name) = {
             let one = &self.deletions[place];
-            (one.vault.clone(), one.card.name.clone())
+            (one.vault.clone(), one.target.name().clone())
         };
         let refused = |why: Why, code: &str, is_everywhere: bool| match code {
             // The set of versions that the person has seen isn't the one that is there now.
@@ -346,7 +427,6 @@ impl Secrets {
 
     /// Lets the list of a computer decide what became of the deletes there.
     pub(crate) fn settle_deletions(&mut self, computer: &ComputerKey, list: &List, asked: u64) {
-        let secrets = &list.secrets;
         // A row that couldn't be read may be the one that nobody finds.
         let is_whole = list.unreadable == 0;
         let mut said = Vec::new();
@@ -354,7 +434,26 @@ impl Secrets {
             if one.vault != *computer {
                 return true;
             }
-            let is_there = secrets.iter().any(|secret| is_it(secret, &one.card));
+            let (is_there, is_whole) = match &one.target {
+                Subject::Here { card, .. } => (
+                    list.secrets.iter().any(|secret| is_it(secret, card)),
+                    is_whole,
+                ),
+                Subject::Elsewhere(key) => {
+                    let mut matching = list
+                        .programs_elsewhere
+                        .iter()
+                        .filter(|row| row.computer == key.computer && row.name == key.name);
+                    match (matching.next(), matching.next()) {
+                        (None, _) => (false, is_whole),
+                        (Some(row), None) => match &row.versions {
+                            Some(items) => (items == &key.items, true),
+                            None => (false, false),
+                        },
+                        _ => (false, false),
+                    }
+                }
+            };
             match one.state {
                 DeletionState::Out => true,
                 DeletionState::NotKnown(after) if asked <= after => true,
@@ -364,7 +463,7 @@ impl Secrets {
                         (false, true) => Ended::Deleted,
                         (false, false) => Ended::NotKnown,
                     };
-                    said.push((one.card.name.clone(), one.vault.clone(), end));
+                    said.push((one.target.name().clone(), one.vault.clone(), end));
                     false
                 }
                 DeletionState::Done => false,
@@ -385,7 +484,7 @@ impl Secrets {
             DeletionState::Out => true,
             DeletionState::Done => false,
             DeletionState::NotKnown(_) => {
-                said.push((one.card.name.clone(), one.vault.clone()));
+                said.push((one.target.name().clone(), one.vault.clone()));
                 false
             }
         });
@@ -395,7 +494,10 @@ impl Secrets {
     }
 
     pub(crate) fn delete_offer(&self, card: &CardKey) -> Delete {
-        let deletion = self.deletions.iter().find(|one| one.card == *card);
+        let deletion = self
+            .deletions
+            .iter()
+            .find(|one| one.target.card() == Some(card));
         match deletion.map(|one| &one.state) {
             Some(DeletionState::NotKnown(_)) => return Delete::NotKnown,
             Some(_) => return Delete::Deleting,
@@ -406,7 +508,7 @@ impl Secrets {
             ..
         }) = &self.sheet
         {
-            return if sheet.card == *card && sheet.statement.is_none() {
+            return if sheet.target.card() == Some(card) && sheet.statement.is_none() {
                 Delete::Checking
             } else {
                 Delete::NotNow(ChangeBlocked::Deleting)
@@ -424,6 +526,39 @@ impl Secrets {
         }
         self.keeping_blocks_delete(card)
             .map_or(Delete::Offered, Delete::NotNow)
+    }
+
+    pub(crate) fn offers_elsewhere(&self, key: &ElsewhereKey) -> bool {
+        self.offers_visible_elsewhere(key) && self.can_delete_elsewhere(key)
+    }
+
+    /// What an already selected row can show without looking through the lists again.
+    pub(crate) fn offers_visible_elsewhere(&self, key: &ElsewhereKey) -> bool {
+        self.sheet.is_none()
+            && !self.deletions.iter().any(|one| {
+                one.state == DeletionState::Out || matches!(&one.target, Subject::Elsewhere(old) if old.computer == key.computer && old.name == key.name)
+            })
+            && self.ready_for_elsewhere(&key.vault).is_some()
+    }
+
+    fn ready_for_elsewhere(&self, vault: &ComputerKey) -> Option<()> {
+        let (lane, _) = self.changeable_at(vault)?;
+        (self.is_open
+            && lane.is_here
+            && lane.computer.deletes_elsewhere
+            && (self.vault.as_ref() != Some(vault) || self.trouble.is_none()))
+        .then_some(())
+    }
+
+    fn can_delete_elsewhere(&self, key: &ElsewhereKey) -> bool {
+        !key.items.is_empty()
+            && self.ready_for_elsewhere(&key.vault).is_some()
+            && self.reports().any(|(lane, one)| {
+                lane.computer.key == key.vault
+                    && one.computer == key.computer
+                    && one.name == key.name
+                    && one.versions.as_ref() == Some(&key.items)
+            })
     }
 }
 

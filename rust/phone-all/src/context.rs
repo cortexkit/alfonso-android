@@ -200,6 +200,7 @@ impl Steps {
 struct Told {
     id: ComputerId,
     session: Option<Session>,
+    steps_summary: bool,
     /// What it has refused in this session, and hadn't offered when it was asked.
     refused: Vec<Operation>,
 }
@@ -433,6 +434,7 @@ impl Context {
             self.told.push(Told {
                 id,
                 session: None,
+                steps_summary: false,
                 refused: Vec::new(),
             });
             self.told.len() - 1
@@ -441,12 +443,15 @@ impl Context {
         let says_nothing = SERVICES.iter().all(|what| is_unknown(computer, *what));
         let counts = |its: &Session| told.session == Some(*its) || !says_nothing;
         let session = computer.session.filter(counts);
+        let steps_summary = session.is_some()
+            && computer.extras.usage_steps_summary
+            && offer(computer, (ASTROCYTE, "usage.steps.context")) == Offer::Yes;
         let is_more = (told.refused.iter()).any(|what| offer(computer, *what) == Offer::Yes);
         let is_the_same = session == told.session;
-        if is_the_same && !(session.is_some() && is_more) {
+        if is_the_same && told.steps_summary == steps_summary && !(session.is_some() && is_more) {
             return Vec::new();
         }
-        (told.session, told.refused) = (session, Vec::new());
+        (told.session, told.steps_summary, told.refused) = (session, steps_summary, Vec::new());
         let mut orders = Vec::new();
         if is_the_same {
             // Whenever the rules hear of a session, they take whatever was open at that computer for over. This session goes on, so what is
@@ -457,7 +462,15 @@ impl Context {
             orders.extend(numbers.map(Order::Forget));
         }
         let computer = id;
-        orders.extend(self.tells(Its::Session { computer, session }, facts, now));
+        orders.extend(self.tells(
+            Its::Session {
+                computer,
+                session,
+                steps_summary,
+            },
+            facts,
+            now,
+        ));
         if is_the_same {
             // The one reading of a panel may have been the one that was refused.
             orders.extend(self.opens_the_panel(id, facts, now));

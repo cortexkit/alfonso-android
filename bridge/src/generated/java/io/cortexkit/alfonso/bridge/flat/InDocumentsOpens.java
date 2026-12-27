@@ -31,46 +31,51 @@ public final class InDocumentsOpens extends Table {
   public String address() { int o = __offset(6); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer addressAsByteBuffer() { return __vector_as_bytebuffer(6, 1); }
   public ByteBuffer addressInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 6, 1); }
-  public String question() { int o = __offset(8); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer questionAsByteBuffer() { return __vector_as_bytebuffer(8, 1); }
-  public ByteBuffer questionInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 8, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InWordsMisled misled() { return misled(new io.cortexkit.alfonso.bridge.flat.InWordsMisled()); }
+  public io.cortexkit.alfonso.bridge.flat.InWordsMisled misled(io.cortexkit.alfonso.bridge.flat.InWordsMisled obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public String question() { int o = __offset(10); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer questionAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
+  public ByteBuffer questionInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
   public io.cortexkit.alfonso.bridge.flat.InDocumentsSource source() { return source(new io.cortexkit.alfonso.bridge.flat.InDocumentsSource()); }
-  public io.cortexkit.alfonso.bridge.flat.InDocumentsSource source(io.cortexkit.alfonso.bridge.flat.InDocumentsSource obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public boolean hasLine() { return 0 != __offset(12); }
-  public long line() { int o = __offset(12); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
-  public boolean hasSize() { return 0 != __offset(14); }
-  public long size() { int o = __offset(14); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
-  public String name() { int o = __offset(16); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer nameAsByteBuffer() { return __vector_as_bytebuffer(16, 1); }
-  public ByteBuffer nameInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 16, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InDocumentsSource source(io.cortexkit.alfonso.bridge.flat.InDocumentsSource obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean hasLine() { return 0 != __offset(14); }
+  public long line() { int o = __offset(14); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public boolean hasSize() { return 0 != __offset(16); }
+  public long size() { int o = __offset(16); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public String name() { int o = __offset(18); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer nameAsByteBuffer() { return __vector_as_bytebuffer(18, 1); }
+  public ByteBuffer nameInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 18, 1); }
 
   public static int createInDocumentsOpens(FlatBufferBuilder builder,
       int variant,
       int addressOffset,
+      int misledOffset,
       int questionOffset,
       int sourceOffset,
       long line,
       long size,
       int nameOffset) {
-    builder.startTable(7);
+    builder.startTable(8);
     InDocumentsOpens.addSize(builder, size);
     InDocumentsOpens.addLine(builder, line);
     InDocumentsOpens.addName(builder, nameOffset);
     InDocumentsOpens.addSource(builder, sourceOffset);
     InDocumentsOpens.addQuestion(builder, questionOffset);
+    InDocumentsOpens.addMisled(builder, misledOffset);
     InDocumentsOpens.addAddress(builder, addressOffset);
     InDocumentsOpens.addVariant(builder, variant);
     return InDocumentsOpens.endInDocumentsOpens(builder);
   }
 
-  public static void startInDocumentsOpens(FlatBufferBuilder builder) { builder.startTable(7); }
+  public static void startInDocumentsOpens(FlatBufferBuilder builder) { builder.startTable(8); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addAddress(FlatBufferBuilder builder, int addressOffset) { builder.addOffset(1, addressOffset, 0); }
-  public static void addQuestion(FlatBufferBuilder builder, int questionOffset) { builder.addOffset(2, questionOffset, 0); }
-  public static void addSource(FlatBufferBuilder builder, int sourceOffset) { builder.addOffset(3, sourceOffset, 0); }
-  public static void addLine(FlatBufferBuilder builder, long line) { builder.addLong(4, line, 0L); }
-  public static void addSize(FlatBufferBuilder builder, long size) { builder.addLong(5, size, 0L); }
-  public static void addName(FlatBufferBuilder builder, int nameOffset) { builder.addOffset(6, nameOffset, 0); }
+  public static void addMisled(FlatBufferBuilder builder, int misledOffset) { builder.addOffset(2, misledOffset, 0); }
+  public static void addQuestion(FlatBufferBuilder builder, int questionOffset) { builder.addOffset(3, questionOffset, 0); }
+  public static void addSource(FlatBufferBuilder builder, int sourceOffset) { builder.addOffset(4, sourceOffset, 0); }
+  public static void addLine(FlatBufferBuilder builder, long line) { builder.addLong(5, line, 0L); }
+  public static void addSize(FlatBufferBuilder builder, long size) { builder.addLong(6, size, 0L); }
+  public static void addName(FlatBufferBuilder builder, int nameOffset) { builder.addOffset(7, nameOffset, 0); }
   public static int endInDocumentsOpens(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

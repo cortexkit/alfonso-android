@@ -214,6 +214,8 @@ impl Maker<'_> {
                 first,
                 lines,
                 more,
+                // For a page that says how many lines there are, or which ones. Here each line has its number beside it.
+                some_of_file: _,
             } => {
                 let numbered = (lines.iter().enumerate())
                     .map(|(nth, text)| (first.checked_add(nth as u64), &**text));

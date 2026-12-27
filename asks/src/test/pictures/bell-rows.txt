@@ -14,9 +14,9 @@ one of several “Notices 0”, not chosen  256.3,153 86x34
 heading “Approvals, APPROVALS, 2”  22,214 95.3x18
     22,214 82.7x18 APPROVALS
     110.7,214 6.7x16 2
-button “Credential Vault asks · home-pc, Allow this access?, Expires in 9 min”  16,240 328x94.3
-    67,253 184.3x18 Credential Vault asks · home-pc
-    67,276 136.7x23.3 Allow this access?
+button “Claustrum asks · On home-pc, Allow this permission?, Expires in 9 min”  16,240 328x94.3
+    67,253 171.7x18 Claustrum asks · On home-pc
+    67,276 173.7x23.3 Allow this permission?
     67,304.3 90.3x18 Expires in 9 min
 text “Approval needed · home-pc, An approval this app can’t read, This version of Alfonso can’t show the details., Expired”  16,346.3 328x135.3
     67,359.3 162.3x18 Approval needed · home-pc

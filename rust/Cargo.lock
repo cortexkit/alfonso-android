@@ -73,6 +73,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "approval-words"
+version = "0.11.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=a2c15b500ea602ee427ab27ca02556b132adfc1f#a2c15b500ea602ee427ab27ca02556b132adfc1f"
+dependencies = [
+ "phone-approval",
+ "phone-signed",
+ "service-answers",
+]
+
+[[package]]
 name = "arrayref"
 version = "0.3.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -298,7 +308,8 @@ dependencies = [
 
 [[package]]
 name = "chat-outbox"
-version = "0.1.0"
+version = "0.11.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=a2c15b500ea602ee427ab27ca02556b132adfc1f#a2c15b500ea602ee427ab27ca02556b132adfc1f"
 dependencies = [
  "serde",
  "serde_json",
@@ -594,9 +605,9 @@ dependencies = [
 
 [[package]]
 name = "cortexkit-fed-client"
-version = "0.21.0"
+version = "0.23.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e082ec363bd36b17faf024e9014841b6205d083efc99f366bc12061b6d1ceaa1"
+checksum = "11816f0e1486f479c4d0f9c40b8d25a6d23cf5f57c9aa0de298bc470af73f76a"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
@@ -621,9 +632,9 @@ dependencies = [
 
 [[package]]
 name = "cortexkit-fed-core"
-version = "0.17.0"
+version = "0.18.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "094f5903af830ab983b3fda4dc039f1dfda13959c9c20c03b8806e62adb80706"
+checksum = "476576c8209bccde467ac963eba7c4245d40c420469abaae27c3a804063c2cd3"
 dependencies = [
  "aws-lc-rs",
  "base64 0.22.1",
@@ -673,9 +684,9 @@ dependencies = [
 
 [[package]]
 name = "cortexkit-lease"
-version = "0.1.13"
+version = "0.1.16"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7a4a46ca954fc15e69e89ab660911f6597d67006d9d4a2ed40136e6810e9fb3b"
+checksum = "7995aefd2a636a1b3edd7b63fd26695754f84cf2dfc2bde682deea6ae131677f"
 dependencies = [
  "fs2",
  "libc",
@@ -1915,6 +1926,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "link-words"
+version = "0.11.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=a2c15b500ea602ee427ab27ca02556b132adfc1f#a2c15b500ea602ee427ab27ca02556b132adfc1f"
+dependencies = [
+ "url",
+]
+
+[[package]]
 name = "linux-raw-sys"
 version = "0.12.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2108,6 +2127,7 @@ dependencies = [
  "phone-verify",
  "phone-views",
  "phone-wire",
+ "phone-worker",
  "serde_json",
  "sha2 0.10.9",
  "zeroize",
@@ -2115,14 +2135,27 @@ dependencies = [
 
 [[package]]
 name = "phone-approval"
-version = "0.1.0"
+version = "0.11.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=a2c15b500ea602ee427ab27ca02556b132adfc1f#a2c15b500ea602ee427ab27ca02556b132adfc1f"
+dependencies = [
+ "phone-signed",
+ "serde",
+ "serde_json",
+ "service-answers",
+ "tick-list",
+]
+
+[[package]]
+name = "phone-approval-fakes"
+version = "0.11.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=a2c15b500ea602ee427ab27ca02556b132adfc1f#a2c15b500ea602ee427ab27ca02556b132adfc1f"
 dependencies = [
  "base64 0.22.1",
  "cingulate-grant",
  "p256 0.13.2",
+ "phone-approval",
  "phone-signed",
  "phone-signed-fakes",
- "serde",
  "serde_json",
  "service-answers",
  "sha2 0.10.9",
@@ -2179,6 +2212,7 @@ dependencies = [
 name = "phone-bytes"
 version = "0.1.0"
 dependencies = [
+ "approval-words",
  "chat-outbox",
  "phone-alerts",
  "phone-all",
@@ -2240,7 +2274,9 @@ dependencies = [
  "phone-voice",
  "phone-wire",
  "phone-words",
+ "phone-worker",
  "serde_json",
+ "tick-list",
 ]
 
 [[package]]
@@ -2272,6 +2308,7 @@ dependencies = [
  "cingulate-grant",
  "p256 0.13.2",
  "phone-approval",
+ "phone-approval-fakes",
  "phone-hiring",
  "phone-signed",
  "phone-signed-fakes",
@@ -2281,6 +2318,7 @@ dependencies = [
  "serde_json",
  "service-answers",
  "sha2 0.10.9",
+ "signed-answers",
 ]
 
 [[package]]
@@ -2349,6 +2387,7 @@ dependencies = [
 name = "phone-core"
 version = "0.1.0"
 dependencies = [
+ "approval-words",
  "base64 0.22.1",
  "chat-outbox",
  "cingulate-grant",
@@ -2912,6 +2951,7 @@ dependencies = [
  "base64 0.22.1",
  "hpke",
  "phone-approval",
+ "phone-approval-fakes",
  "serde_json",
  "zeroize",
 ]
@@ -2962,8 +3002,8 @@ dependencies = [
 
 [[package]]
 name = "phone-signed"
-version = "0.2.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=5b5aee0241b1f89e0c0f5f390e10bf6b207d434f#5b5aee0241b1f89e0c0f5f390e10bf6b207d434f"
+version = "0.11.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=a2c15b500ea602ee427ab27ca02556b132adfc1f#a2c15b500ea602ee427ab27ca02556b132adfc1f"
 dependencies = [
  "base64 0.22.1",
  "cingulate-grant",
@@ -2977,8 +3017,8 @@ dependencies = [
 
 [[package]]
 name = "phone-signed-fakes"
-version = "0.2.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=5b5aee0241b1f89e0c0f5f390e10bf6b207d434f#5b5aee0241b1f89e0c0f5f390e10bf6b207d434f"
+version = "0.11.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=a2c15b500ea602ee427ab27ca02556b132adfc1f#a2c15b500ea602ee427ab27ca02556b132adfc1f"
 dependencies = [
  "base64 0.22.1",
  "cingulate-grant",
@@ -3054,6 +3094,7 @@ dependencies = [
 name = "phone-views"
 version = "0.1.0"
 dependencies = [
+ "approval-words",
  "chat-outbox",
  "phone-approval",
  "phone-board",
@@ -3097,11 +3138,19 @@ dependencies = [
  "cortexkit-occipital-lang",
  "cortexkit-occipital-refs",
  "cortexkit-rich-ui-syntax",
+ "link-words",
  "phone-wire",
  "pulldown-cmark",
  "serde_json",
  "sha2 0.10.9",
  "unicode-segmentation",
+]
+
+[[package]]
+name = "phone-worker"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
 ]
 
 [[package]]
@@ -3720,7 +3769,8 @@ dependencies = [
 
 [[package]]
 name = "service-answers"
-version = "0.1.0"
+version = "0.11.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=a2c15b500ea602ee427ab27ca02556b132adfc1f#a2c15b500ea602ee427ab27ca02556b132adfc1f"
 dependencies = [
  "serde",
  "serde_json",
@@ -3782,6 +3832,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "28d567dcbaf0049cb8ac2608a76cd95ff9e4412e1899d389ee400918ca7537f5"
 dependencies = [
  "rand_core 0.10.1",
+]
+
+[[package]]
+name = "signed-answers"
+version = "0.11.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=a2c15b500ea602ee427ab27ca02556b132adfc1f#a2c15b500ea602ee427ab27ca02556b132adfc1f"
+dependencies = [
+ "serde",
+ "serde_json",
+ "service-answers",
 ]
 
 [[package]]
@@ -4039,6 +4099,11 @@ dependencies = [
  "quote",
  "syn 3.0.10",
 ]
+
+[[package]]
+name = "tick-list"
+version = "0.11.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=a2c15b500ea602ee427ab27ca02556b132adfc1f#a2c15b500ea602ee427ab27ca02556b132adfc1f"
 
 [[package]]
 name = "tiny-skia"

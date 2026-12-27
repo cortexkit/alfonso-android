@@ -239,6 +239,7 @@ fn at_changes(now: Millis) -> phone_changes::Now {
     phone_changes::Now {
         steady: now,
         real: REAL + now,
+        lasting: REAL + now,
     }
 }
 

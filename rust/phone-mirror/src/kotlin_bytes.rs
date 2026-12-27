@@ -1,14 +1,122 @@
 //! Writes Kotlin's readers and writers of the bytes.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 
 use crate::kotlin_types::{PACKAGE, Scope, full_name, small_first};
 use crate::model::{Id, List, Member, Model, Shape, Ty, camel};
 use crate::schema::{BLOB, Form, Place, large, same};
 
+/// A facade keeps the bridge's entry points; each crate has its own cache of table accessors.
+pub fn codecs(
+    model: &Model,
+    ids: &BTreeSet<Id>,
+    roots: &[Id],
+    class: &str,
+    suffix: &str,
+    from: &str,
+    writes: bool,
+) -> Result<BTreeMap<String, String>, String> {
+    let mut groups = BTreeMap::<String, BTreeSet<Id>>::new();
+    for &id in ids {
+        if matches!(model.types[id].shape, Shape::Leaf(_) | Shape::Wrapper(_))
+            || writes && matches!(model.types[id].shape, Shape::Words(_))
+        {
+            continue;
+        }
+        groups.entry(group(model, id)).or_default().insert(id);
+    }
+    let mut files = BTreeMap::new();
+    let mut names = Names::new(model, "", class);
+    let mut entries = String::new();
+    for &id in roots {
+        let reader = small_first(&group(model, id));
+        let function = names.function(id);
+        let ty = names.ty(id);
+        if writes {
+            let _ = writeln!(
+                entries,
+                "    fun {function}(from: {ty}): Int = {reader}.{function}(from)"
+            );
+        } else {
+            let flat = names.flat(&model.flat_name(id));
+            let last = last_parameter(&names, id, &ty);
+            let args = if last.is_empty() {
+                "from"
+            } else {
+                "from, last"
+            };
+            let _ = writeln!(
+                entries,
+                "    fun {function}(from: {flat}{last}): {ty} = {reader}.{function}({args})"
+            );
+        }
+    }
+    if writes {
+        names
+            .imports
+            .insert("com.google.flatbuffers.FlatBufferBuilder".to_owned());
+    }
+    let mut facade = names.head(from);
+    let args = if writes {
+        "private val to: FlatBufferBuilder"
+    } else {
+        ""
+    };
+    let buffer = if writes { ", to" } else { "" };
+    let _ = writeln!(facade, "internal class {class}({args}) {{");
+    for (group, ids) in groups {
+        let codec = format!("{group}{suffix}");
+        let property = small_first(&group);
+        let _ = writeln!(
+            facade,
+            "    private var cached{group}: {codec}? = null\n    internal val {property}: {codec}\n        get() = cached{group} ?: {codec}(this{buffer}).also {{ cached{group} = it }}"
+        );
+        let names = Names::new(model, &group, class);
+        let text = if writes {
+            writer(names, &ids, &codec, from)
+        } else {
+            reader(names, &ids, &codec, from)
+        }?;
+        files.insert(format!("{codec}.kt"), text);
+    }
+    let _ = write!(facade, "\n{entries}}}\n");
+    files.insert(format!("{class}.kt"), facade);
+    Ok(files)
+}
+
+fn group(model: &Model, id: Id) -> String {
+    let ty = &model.types[id];
+    let krate = ty.path.split("::").next().unwrap();
+    ty.package.map(large).unwrap_or_else(|| {
+        krate
+            .trim_start_matches("phone_")
+            .split('_')
+            .map(large)
+            .collect()
+    })
+}
+
+fn fits_jvm(class: &str, body: &str, accessors: usize, imports: usize) -> Result<(), String> {
+    let functions = body
+        .lines()
+        .filter(|line| line.starts_with("    fun ") || line.starts_with("    private fun "))
+        .count();
+    // Field and method references, names and descriptors dominate the pool. Repeated instructions share their entries.
+    let estimated_pool = accessors * 12 + functions * 16 + imports * 4 + body.len() / 20;
+    if functions > 2_500 || estimated_pool > 32_767 {
+        Err(format!(
+            "{class} is too large for the JVM: {functions} functions, approximately {estimated_pool} constant pool entries"
+        ))
+    } else {
+        Ok(())
+    }
+}
+
 struct Names<'a> {
     model: &'a Model,
+    group: &'a str,
+    facade: &'a str,
     /// The types are in many packages, and many of their names are in more than one. So each stands with its package.
     imports: BTreeSet<String>,
     /// The accessors that are used again and again, one for each place where one is needed.
@@ -18,9 +126,11 @@ struct Names<'a> {
 }
 
 impl<'a> Names<'a> {
-    fn new(model: &'a Model) -> Self {
+    fn new(model: &'a Model, group: &'a str, facade: &'a str) -> Self {
         Self {
             model,
+            group,
+            facade,
             imports: BTreeSet::new(),
             accessors: Vec::new(),
             last: None,
@@ -88,6 +198,16 @@ impl<'a> Names<'a> {
         small_first(&self.model.flat_name(id))
     }
 
+    fn calls(&self, id: Id) -> String {
+        let function = self.function(id);
+        let group = group(self.model, id);
+        if group == self.group {
+            function
+        } else {
+            format!("all.{}.{function}", small_first(&group))
+        }
+    }
+
     fn by_hand(&mut self, name: &str) -> String {
         self.imports.insert(format!("{PACKAGE}.{name}"));
         name.to_owned()
@@ -106,8 +226,13 @@ impl<'a> Names<'a> {
 
 // ---- Reading ----
 
-pub fn reader(model: &Model, ids: &BTreeSet<Id>, class: &str, says: &str, from: &str) -> String {
-    let mut names = Names::new(model);
+fn reader(
+    mut names: Names<'_>,
+    ids: &BTreeSet<Id>,
+    class: &str,
+    from: &str,
+) -> Result<String, String> {
+    let model = names.model;
     let mut body = String::new();
     for id in ids {
         let ty = &model.types[*id];
@@ -118,7 +243,7 @@ pub fn reader(model: &Model, ids: &BTreeSet<Id>, class: &str, says: &str, from: 
                 let its = names.ty(*id);
                 let _ = writeln!(
                     body,
-                    "\n    private fun {function}(number: Int) = {its}.entries[number]"
+                    "\n    fun {function}(number: Int): {its} = {its}.entries[number]"
                 );
             }
             Shape::Struct(members) => {
@@ -243,7 +368,7 @@ pub fn reader(model: &Model, ids: &BTreeSet<Id>, class: &str, says: &str, from: 
             &Ty::Maybe(Box::new(key.clone())),
             &place("after", true),
         );
-        let row_function = names.function(*row);
+        let row_function = names.calls(*row);
         let _ = write!(
             body,
             "\n    private fun {function}(from: {list_class}): {changes}<{its}> {{\n\
@@ -263,13 +388,18 @@ pub fn reader(model: &Model, ids: &BTreeSet<Id>, class: &str, says: &str, from: 
              \x20   }}\n"
         );
     }
+    fits_jvm(class, &body, names.accessors.len(), names.imports.len())?;
     let mut out = names.head(from);
-    let _ = write!(out, "/**\n * {says}\n *\n");
+    out.push_str("/**\n");
     out.push_str(
         " * It keeps the accessors of the generated code, one for each place that needs one, instead of making a new one for each row. So\n \
          * only one thread may use it. Only a type that can hold itself gets a new one each time.\n */\n",
     );
-    let _ = writeln!(out, "internal class {class} {{");
+    let _ = writeln!(
+        out,
+        "internal class {class}(private val all: {}) {{",
+        names.facade
+    );
     let mut lines: Vec<String> = names
         .accessors
         .iter()
@@ -280,7 +410,7 @@ pub fn reader(model: &Model, ids: &BTreeSet<Id>, class: &str, says: &str, from: 
     out.extend(lines);
     out.push_str(&body);
     out.push_str("}\n");
-    out
+    Ok(out)
 }
 
 /// A page of a feature is read with the one before it beside it.
@@ -415,8 +545,8 @@ fn read(names: &mut Names<'_>, ty: &Ty, from: &str) -> String {
             }
             Shape::Leaf(_) => format!("{}({from})", names.ty(*id)),
             _ => match names.last.take() {
-                Some(last) => format!("{}({from}, {last})", names.function(*id)),
-                None => format!("{}({from})", names.function(*id)),
+                Some(last) => format!("{}({from}, {last})", names.calls(*id)),
+                None => format!("{}({from})", names.calls(*id)),
             },
         },
         Ty::Pair(first, second) => format!(
@@ -430,8 +560,13 @@ fn read(names: &mut Names<'_>, ty: &Ty, from: &str) -> String {
 
 // ---- Writing ----
 
-pub fn writer(model: &Model, ids: &BTreeSet<Id>, class: &str, says: &str, from: &str) -> String {
-    let mut names = Names::new(model);
+fn writer(
+    mut names: Names<'_>,
+    ids: &BTreeSet<Id>,
+    class: &str,
+    from: &str,
+) -> Result<String, String> {
+    let model = names.model;
     let mut body = String::new();
     for id in ids {
         let ty = &model.types[*id];
@@ -537,7 +672,7 @@ pub fn writer(model: &Model, ids: &BTreeSet<Id>, class: &str, says: &str, from: 
             name
         };
         let write_key = write_apart(&names, key, "it", "");
-        let row_function = names.function(row);
+        let row_function = names.calls(row);
         let _ = write!(
             body,
             "\n    private fun {function}(from: {changes}<{its}>): Int {{\n\
@@ -571,17 +706,19 @@ pub fn writer(model: &Model, ids: &BTreeSet<Id>, class: &str, says: &str, from: 
     names
         .imports
         .insert("com.google.flatbuffers.FlatBufferBuilder".to_owned());
+    fits_jvm(class, &body, 0, names.imports.len())?;
     let mut out = names.head(from);
     let _ = write!(
         out,
-        "/** {says} Each function puts one value into the buffer and returns its place there. */\n\
-         internal class {class}(to: FlatBufferBuilder) : Writing(to) {{"
+        "/** Each function puts one value into the buffer and returns its place there. */\n\
+         internal class {class}(private val all: {}, to: FlatBufferBuilder) : Writing(to) {{",
+        names.facade,
     );
     // The first function follows the brace at once.
     out.push('\n');
     out.push_str(body.trim_start_matches('\n'));
     out.push_str("}\n");
-    out
+    Ok(out)
 }
 
 fn write_table(
@@ -699,7 +836,7 @@ fn write_apart(names: &Names<'_>, ty: &Ty, from: &str, end: &str) -> String {
                     let name = crate::kotlin_types::wrapped_name(names.model, its);
                     write_apart(names, inner, &format!("{from}.{name}"), end)
                 }
-                _ => format!("{}({from})", names.function(*id)),
+                _ => format!("{}({from})", names.calls(*id)),
             }
         }
         Ty::Pair(first, second) => format!(

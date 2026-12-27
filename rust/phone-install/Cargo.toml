@@ -10,7 +10,7 @@ base64 = "0.22"
 # For the canonical JSON over which a computer makes the digest of a comparison.
 cingulate-grant = "0.6.5"
 # For its strict reader of JSON, and for characters that nobody can see. A review and an approval mustn't differ in either.
-phone-approval = { path = "../phone-approval" }
+phone-approval.workspace = true
 phone-wire = { path = "../phone-wire" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["raw_value"] }

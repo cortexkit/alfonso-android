@@ -61,8 +61,8 @@ data class Show(
      * just that on the screen. **It never goes into the notification,** see [Ticket].
      */
     val target: Target?,
-    /** When it disappears by itself. */
-    val endsAt: Long?,
+    /** How many milliseconds Android leaves it on the screen, independent of the phone's date. */
+    val timeout: Long?,
     /** It stands there without a sound and without lighting up the screen. */
     val quiet: Boolean,
 ) {

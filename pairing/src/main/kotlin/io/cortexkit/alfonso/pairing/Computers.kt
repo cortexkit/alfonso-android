@@ -271,9 +271,13 @@ internal fun EndedPage(
     FullPage(
         say(heading.title),
         foot = {
-            if (page.why == PairingEnd.LocalNetworkNotAllowed) MainButton(say(R.string.open_settings), { goes(ToJoining.Settings) })
-            else MainButton(say(JoinWords.again(page.again)), { if (page.again == Again.PairItToo) does(OnJoining.PairItToo) else isAdding = true })
-            MainButton(say(R.string.not_now), { does(OnJoining.Close) }, look = ButtonLook.Plain)
+            if (page.again == Again.Done) {
+                MainButton(say(JoinWords.again(page.again)), { does(OnJoining.Close) })
+            } else {
+                if (page.why == PairingEnd.LocalNetworkNotAllowed) MainButton(say(R.string.open_settings), { goes(ToJoining.Settings) })
+                else MainButton(say(JoinWords.again(page.again)), { if (page.again == Again.PairItToo) does(OnJoining.PairItToo) else isAdding = true })
+                MainButton(say(R.string.not_now), { does(OnJoining.Close) }, look = ButtonLook.Plain)
+            }
         },
     ) {
         heading.text?.let { FullWords(say(it)) }

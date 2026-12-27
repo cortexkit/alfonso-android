@@ -27,7 +27,7 @@ impl Work {
             return;
         }
         self.features.are_held(self.is_leaving());
-        if let Some(facts) = self.facts_for_features() {
+        if let Some(facts) = self.facts_for_features(now) {
             self.features.knows(facts);
         }
         loop {
@@ -43,7 +43,7 @@ impl Work {
             }
             // A tap goes on from here, and its end can be there already. A page that was closed may have lain on top.
             self.carry(now);
-            if let Some(facts) = self.facts_for_features() {
+            if let Some(facts) = self.facts_for_features(now) {
                 self.features.knows(facts);
             }
         }
@@ -63,7 +63,7 @@ impl Work {
         }
     }
 
-    fn facts_for_features(&mut self) -> Option<Facts> {
+    fn facts_for_features(&mut self, now: Time) -> Option<Facts> {
         let (in_front, has_network) = (self.counts_as_front(), self.has_network());
         let is_ours = |asked: &AskedFor| {
             matches!(
@@ -91,6 +91,7 @@ impl Work {
             computer.offers = announced.offers;
             computer.reviews_presence = announced.reviews_presence;
             computer.marks_presence = announced.marks_presence;
+            computer.extras = self.features.extras(computer.session);
             if let Some(doing) = &self.doing {
                 let number = computer.id.0;
                 (computer.signing, computer.clock_ahead) = doing.signs_for_a_feature(number);
@@ -107,7 +108,16 @@ impl Work {
         let resets = self.doing.as_ref().map(Doing::resets).unwrap_or_default();
         let doing = self.doing.as_ref();
         let (owed, not_owed) = doing.map(Doing::owed_for_features).unwrap_or_default();
+        let open_work = meeting.open_work_for_features().map(|work| {
+            known
+                .open_work
+                .as_ref()
+                .filter(|known| ***known == work)
+                .cloned()
+                .unwrap_or_else(|| Arc::new(work))
+        });
         Some(Facts {
+            lasting_offset: Some(now.lasting_offset()),
             owed,
             not_owed,
             portraits: match portraits[..] == known.portraits[..] {
@@ -135,6 +145,7 @@ impl Work {
             told: known.told.clone(),
             service_rules: meeting.rules_for_a_feature(known.service_rules.as_ref()),
             open_room: meeting.open_room_for_features(),
+            open_work,
             is_asked_elsewhere,
             computers: computers.into(),
             account_members: self.entrance.account_members.clone(),
@@ -183,6 +194,11 @@ impl Work {
                     meeting.input(Input::LookAtRoom { room, mark }, now.now());
                 }
             }
+            Does::ReadsWork(fonso, work) => {
+                if let Some(meeting) = &mut self.meeting {
+                    meeting.reads_open_work(&fonso, &work);
+                }
+            }
             Does::Job(job) => self.job(Job::Feature(job)),
             Does::Tap(number, feature, tap) => {
                 let change = change_of(feature, tap.change);
@@ -207,6 +223,7 @@ impl Work {
                         let ask = Ask::SignApproval {
                             key,
                             what,
+                            words: None,
                             message: bytes,
                         };
                         return self.ask_for(AskedFor::FeatureSignature(number), ask);

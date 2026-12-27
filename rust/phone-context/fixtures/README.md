@@ -12,6 +12,7 @@ invented. The files are byte for byte those of the services, under the same fold
 | `usage-cache-steps-v1`, `usage-cache-steps-estimated-v1`, `usage-cache-steps-antigravity-v1` | the Spending Tracker | `usage.cache.steps`, and for Antigravity the feed, too |
 | `usage-cache-steps-history-v1` | the Spending Tracker, the tag of the same name | `usage.cache.steps` with `before_cursor`, back to the first step |
 | `usage-cache-causes-v1.1` | the Spending Tracker | `usage.cache.steps` and `usage.steps.read` |
+| `usage-steps-context-v1` | the Spending Tracker, not yet tagged | `usage.steps.context` and `usage.steps.read` |
 
 The repositories have one folder for each set of samples, with a README and a `SHA256SUMS` of its own, and all copies agree with
 those. The folders of the Spending Tracker were handed over without the number of a commit.

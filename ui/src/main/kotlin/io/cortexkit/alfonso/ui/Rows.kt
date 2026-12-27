@@ -20,6 +20,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -84,7 +86,7 @@ sealed interface End {
     /** A small quiet sign for how somebody stands. @property says the same for TalkBack. */
     data class ASign(val sign: Sign, val says: Words) : One
     data class Value(val words: Words, val tone: Tone = Tone.Soft) : One
-    data class Check(val on: Boolean) : One
+    data class Check(val on: Boolean, val paleTick: Boolean = false) : One
     data class Tick(val on: Boolean) : One
     data class Dot(val stands: Stands) : One
 
@@ -154,6 +156,29 @@ fun CheckRow(
         Modifier.weight(1f).stateOf(null, end, onTap).pressed(Press.Yes, 13.dp, onPress = onTap).heightIn(min = 50.dp).padding(end = 16.dp, top = 12.dp, bottom = 12.dp),
         Alignment.CenterStart,
     ) { Ended(end) { RowWords(title, second, Tone.Ink, null, null, Tone.Amber, null, more = more) } }
+}
+
+/** An expanding row with a separate three-state box. Expanding it doesn't change what is ticked. */
+@Composable
+fun ExpandingCheckRow(
+    title: Words, second: Words?, more: List<Marked>, state: ToggleableState, partly: Words, change: (() -> Unit)?,
+    open: Boolean, expand: Words, unfolds: () -> Unit,
+) = androidx.compose.foundation.layout.Row(Modifier.heightIn(min = 50.dp).padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+    Box(
+        Modifier.weight(1f).then(Modifier.semantics { onClick(label = expand.said) { unfolds(); true } })
+            .pressed(Press.Yes, 13.dp, onPress = unfolds).heightIn(min = 50.dp).padding(start = 16.dp, top = 12.dp, bottom = 12.dp),
+        Alignment.CenterStart,
+    ) { Ended(End.Unfolds(open)) { RowWords(title, second, Tone.Ink, null, null, Tone.Amber, null, more = more) } }
+    val box = Modifier.semantics {
+        contentDescription = title.said
+        toggleableState = state
+        if (state == ToggleableState.Indeterminate) stateDescription = partly.said
+        role = Role.Checkbox
+    }
+    val touch = if (change == null) box.semantics { disabled() } else box.pressed(Press.Yes, 13.dp, Role.Checkbox, onPress = change)
+    Box(touch.size(48.dp).alpha(if (change == null) 0.45f else 1f), Alignment.Center) {
+        CheckBox(state == ToggleableState.On, state == ToggleableState.Indeterminate)
+    }
 }
 
 /** A row about somebody or something with a name, with everything that belongs to the name: a face, a sign, an id. */
@@ -375,7 +400,7 @@ private fun Signed(end: End.One) = when (end) {
     End.Down -> Drawn(Sign.Down, 16.dp, colors.faint)
     is End.Unfolds -> Drawn(if (end.isOpen) Sign.Down else Sign.Arrow, 17.dp, colors.faint)
     is End.ASign -> Drawn(end.sign, 16.dp, colors.faint)
-    is End.Check -> CheckBox(end.on)
+    is End.Check -> CheckBox(end.on, paleTick = end.paleTick)
     is End.Tick -> TickMark(end.on)
     is End.Dot -> Dot(end.stands)
     is End.HowItCame -> CameSign(end.came, 28.dp)

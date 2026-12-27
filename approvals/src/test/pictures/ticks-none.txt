@@ -16,12 +16,10 @@ box “Wren”, off  16,335 328x62
     82,355.7 37.7x21 Wren
 box “Ember”, off  16,397 328x62
     82,417.7 46.7x21 Ember
-text “Choose at least 1”  24,471 100.3x18
-    24,471 100.3x18 Choose at least 1
-button “Install, Verify it’s you to approve”, can't be pressed  16,627 328x63
-    172,638 44.7x21 Install
-    123.7,661 141x18 Verify it’s you to approve
-text “Choose at least one Fonso first.”  24,696 183.3x18
-    24,696 183.3x18 Choose at least one Fonso first.
+text “Choose at least one Fonso first.”  24,471 183.3x18
+    24,471 183.3x18 Choose at least one Fonso first.
+button “Install, Verify it’s you to approve”, Choose at least one Fonso first., can't be pressed  16,655 328x63
+    172,666 44.7x21 Install
+    123.7,689 141x18 Verify it’s you to approve
 button “Not now”  16,728 328x52
     150.3,743.7 59.3x21 Not now

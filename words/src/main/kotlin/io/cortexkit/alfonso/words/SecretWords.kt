@@ -107,7 +107,7 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
     }
 
     /** Why a "Delete" would come to nothing on this phone, in the words of the signed cards. */
-    fun cantSign(why: NotHere, at: At): Sentence = named(at).let { SignedWords.notHere(why, it, it) }
+    fun cantSign(why: NotHere, at: At): Sentence = named(at).let { OutsideApprovalWords.notHere(why, it, it) }
 
     // ---- The list ----
 
@@ -404,9 +404,15 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
     }
 
     /** The question before a secret is deleted. The yes is [yes]. */
-    fun question(question: DeleteQuestion): Heading =
-        if (question.everywhere != null) Heading(say(R.string.secret_delete_ask_all, plainOrMarked(question.name)), say(R.string.secret_delete_text_all))
-        else Heading(say(R.string.secret_delete_ask, plainOrMarked(question.name)), say(R.string.secret_delete_text, first(question.computer)))
+    fun question(question: DeleteQuestion): Heading {
+        val name = plainOrMarked(question.name)
+        val other = question.ofAnother
+        return when {
+            other != null -> Heading(say(R.string.secret_delete_elsewhere_ask, name, memberName(other)), say(R.string.secret_delete_elsewhere_text, memberName(other)))
+            question.everywhere != null -> Heading(say(R.string.secret_delete_ask_all, name), say(R.string.secret_delete_text_all))
+            else -> Heading(say(R.string.secret_delete_ask, name), say(R.string.secret_delete_text, first(question.computer)))
+        }
+    }
 
     fun question(question: KeepQuestion): Heading = Heading(say(R.string.secret_keep_ask, plainOrMarked(question.name)), say(R.string.secret_keep_text))
 

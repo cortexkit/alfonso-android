@@ -9,8 +9,8 @@ use crate::{
     home, limits,
     list::{Grant, Grants, List, Other, Secret},
     rows::{
-        Card, CardKey, Elsewhere, Holder, Kept, OnOther, Page, ProgramElsewhere, Row, RowKey,
-        Sheet, Shown, SshKey, Used,
+        Card, CardKey, Elsewhere, ElsewhereKey, Holder, Kept, OnOther, Page, ProgramElsewhere, Row,
+        RowKey, Sheet, Shown, SshKey, Used,
     },
     secrets::{self, Lane, Secrets},
 };
@@ -142,29 +142,24 @@ impl Secrets {
             .collect();
         names.sort_by_cached_key(|name| (folded(name), (*name).clone()));
         names.dedup();
-        // An empty own list is as conclusive as one that still contains the password.
-        let sources = || std::iter::once((lane, list)).chain(beside());
-        let read: BTreeSet<&str> = sources().map(|(lane, _)| &*lane.computer.vault).collect();
-        let mut seen = BTreeSet::new();
-        let programs = (sources().flat_map(|(_, list)| &list.programs_elsewhere)).filter(|one| {
-            !read.contains(&*one.computer) && seen.insert((&*one.computer, &*one.name))
-        });
-        let mut programs: Vec<_> = programs.collect();
+        let mut programs: Vec<_> = self.reports().collect();
         let has_programs_elsewhere = !programs.is_empty();
-        programs.retain(|one| self.fits(&[&one.name]));
-        programs.sort_by_cached_key(|one| (folded(&one.name), &*one.name, &*one.computer));
+        programs.retain(|(_, one)| self.fits(&[&one.name]));
+        programs.sort_by_cached_key(|(_, one)| (folded(&one.name), &*one.name, &*one.computer));
         let programs_elsewhere = programs
             .into_iter()
-            .map(|one| {
-                let pairing = self.of_vault(&one.computer).map(|at| (at.key, at.name));
+            .map(|(source, one)| {
+                let delete = one.versions.as_ref().map(|items| ElsewhereKey {
+                    vault: source.computer.key.clone(),
+                    computer: one.computer.clone(),
+                    name: one.name.clone(),
+                    items: items.clone(),
+                });
                 ProgramElsewhere {
-                    computer: MemberComputer::resolve(
-                        one.computer.clone(),
-                        pairing,
-                        &self.account_members,
-                    ),
+                    computer: self.program_computer(&one.computer),
                     name: one.name.clone(),
                     targets: one.targets.clone(),
+                    delete: delete.filter(|key| self.offers_visible_elsewhere(key)),
                 }
             })
             .collect();
@@ -188,6 +183,29 @@ impl Secrets {
                 && !has_programs_elsewhere
                 && list.unreadable == 0,
         }
+    }
+
+    pub(crate) fn reports(&self) -> impl Iterator<Item = (&Lane, &crate::list::OtherProgram)> {
+        let primary = self.vault.as_ref().and_then(|vault| self.list_of(vault));
+        let sources = || {
+            primary.into_iter().chain(
+                self.others_with_lists()
+                    .map(|(lane, held)| (lane, &held.list)),
+            )
+        };
+        // An empty own list is as conclusive as one that still contains the password.
+        let read: BTreeSet<&str> = sources().map(|(lane, _)| &*lane.computer.vault).collect();
+        let mut seen = BTreeSet::new();
+        sources()
+            .flat_map(|(lane, list)| list.programs_elsewhere.iter().map(move |one| (lane, one)))
+            .filter(move |(_, one)| {
+                !read.contains(&*one.computer) && seen.insert((&*one.computer, &*one.name))
+            })
+    }
+
+    pub(crate) fn program_computer(&self, id: &Arc<str>) -> MemberComputer {
+        let pairing = self.of_vault(id).map(|at| (at.key, at.name));
+        MemberComputer::resolve(id.clone(), pairing, &self.account_members)
     }
 
     fn card(&self, list: &List, secret: &Secret, lane: &Lane, now: Millis) -> Card {

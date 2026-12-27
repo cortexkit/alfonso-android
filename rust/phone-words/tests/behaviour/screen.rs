@@ -302,6 +302,7 @@ fn blocks_drawn(blocks: &[&Block]) -> String {
                 host,
                 title,
                 about,
+                ..
             } => {
                 let about = about.as_ref().map(text_drawn).unwrap_or_default();
                 format!(
@@ -327,7 +328,7 @@ fn text_drawn(text: &phone_words::StyledText) -> String {
         Style::Code => "c".to_owned(),
         Style::Link { target, bare } => {
             let target = match target {
-                phone_words::Target::Web(it) => it.to_string(),
+                phone_words::Target::Web { address: it, .. } => it.to_string(),
                 target => format!("{target:?}"),
             };
             format!("a{}={target}", if *bare { "!" } else { "" })

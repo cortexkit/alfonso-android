@@ -386,6 +386,14 @@ pub(crate) struct Histories {
 }
 
 impl Histories {
+    pub(crate) fn still_reads_from(&self, fonso: &FonsoId, computer: &ComputerKey) -> bool {
+        self.all.iter().any(|history| {
+            history.details.fonso() == fonso
+                && !history.has_moved
+                && history.from.as_ref() == Some(computer)
+        })
+    }
+
     fn find(&mut self, fonso: &FonsoId) -> Option<&mut History> {
         let mut all = self.all.iter_mut();
         all.find(|history| history.details.fonso() == fonso)
@@ -649,6 +657,10 @@ impl DetailsPage {
         true
     }
 
+    pub(crate) fn open_work(&self) -> Option<&Card> {
+        self.work.facts().card.as_deref()
+    }
+
     /// Does what the person wants on the page. Gives what has to be asked for it.
     pub(crate) fn on(
         &mut self,
@@ -720,7 +732,10 @@ impl DetailsPage {
         });
         let answers = holder.is_some_and(|holder| holder.reach == Reach::Answering);
         let is_silent = holder.is_some_and(|holder| {
-            matches!(holder.reach, Reach::Silent { .. } | Reach::Refused { .. })
+            matches!(
+                holder.reach,
+                Reach::Silent { .. } | Reach::Refused { .. } | Reach::NotPaired { .. }
+            )
         });
         let fresh_until = (history.fresh_until()).filter(|until| answers && *until > now.steady);
         let fails_at =

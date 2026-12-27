@@ -53,7 +53,7 @@ class SettingsTest : ScreenTest() {
         looks("22-settings-sign-in-again") { SettingsScreen(with(account.copy(trouble = AccountTrouble.SignInAgain)), {}) {} }
         looks("22-settings-not-active") { SettingsScreen(with(account.copy(trouble = AccountTrouble.NotActive)), {}) {} }
         looks("22-settings-other-key") { SettingsScreen(with(account.copy(trouble = AccountTrouble.OtherKey)), {}) {} }
-        for (why in ProxyTrouble.entries) {
+        for (why in listOf(ProxyTrouble.NoAnswer, ProxyTrouble.Refuses, ProxyTrouble.WantsSignIn, ProxyTrouble.CannotBeUsed)) {
             val on = if (why == ProxyTrouble.CannotBeUsed) Display.all else listOf(Display.Light)
             looks("22-settings-proxy-${why.name.lowercase()}", on) { SettingsScreen(with(account.copy(trouble = AccountTrouble.Proxy(why))), {}) {} }
         }

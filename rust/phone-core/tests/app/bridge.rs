@@ -262,6 +262,7 @@ impl Test {
 
     fn config(&self, folder: &Path) -> Config {
         Config {
+            starts: 1,
             phone: phone_core::phone_join::GivenNames::default(),
             computers: Computers::Real,
             folder: folder.into(),

@@ -184,6 +184,7 @@ impl World {
         let now = Now {
             steady: 0,
             real: REAL,
+            lasting: REAL,
         };
         let (changes, _) = Changes::start(Found::default(), now);
         let mut world = Self {
@@ -216,6 +217,7 @@ impl World {
         let now = Now {
             steady: self.now,
             real: REAL + self.now,
+            lasting: REAL + self.now,
         };
         let said = self.changes.handle(event, now);
         self.to_do.extend(said);
@@ -226,6 +228,7 @@ impl World {
         let now = Now {
             steady: self.now,
             real: REAL + self.now,
+            lasting: REAL + self.now,
         };
         (self.changes, _) = Changes::start(Found::default(), now);
         self.to_do.clear();

@@ -594,6 +594,7 @@ fn whatever_happens_the_last_copy_stays_and_the_named_computer_has_it() {
         let paired: Vec<Computer> = (0..3)
             .map(|index| Computer {
                 keeps_alone: Some(can[index]),
+                deletes_elsewhere: false,
                 ..computer(index)
             })
             .collect();
@@ -770,7 +771,7 @@ fn whatever_happens_the_last_copy_stays_and_the_named_computer_has_it() {
                         });
                     }
                 }
-                assert_eq!(all.ended(flight.call.id, end, NOW), None);
+                assert_eq!(all.ended(flight.call.id, end, clocks(NOW)), None);
             }
 
             let later = all.orders();

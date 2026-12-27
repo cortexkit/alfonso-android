@@ -196,6 +196,65 @@ fn what_was_said_before_the_app_has_ended_is_offered() {
     assert_eq!(world.in_the_field(&ada), "spoken1");
 }
 
+#[test]
+fn a_clock_set_ahead_does_not_erase_a_fresh_recording() {
+    let (mut world, ada) = speaking(4);
+    let id = world.holds_the_button().expect("there's a button");
+    goes_on(&mut world, 3);
+    world.the_app_ends();
+    let files = world.recordings_on_the_disk();
+    assert!(!files.is_empty(), "the stopped app left a recording");
+    world.clock.set_real(world.real() + 2 * 24 * HOUR);
+    world.go_front_unopened();
+    world.open();
+    world.looks_into(&ada);
+    goes_on(&mut world, 5);
+    assert_eq!(
+        world.strip(&ada),
+        Some(Strip::Stopped {
+            id,
+            why: Stopped::AppEnded
+        })
+    );
+    assert_eq!(world.recordings_on_the_disk(), files);
+}
+
+#[test]
+fn a_young_recording_survives_random_date_changes_between_app_starts() {
+    for seed in 0..16 {
+        let (mut world, ada) = speaking(9_000 + seed);
+        let id = world.holds_the_button().expect("there's a button");
+        goes_on(&mut world, 3);
+        world.the_app_ends();
+        for _ in 0..3 {
+            let jump = world.random.between(2 * 24 * HOUR, 3 * 24 * HOUR);
+            world.sets_the_clock_ahead(jump);
+            world.go_front_unopened();
+            world.open();
+            world.looks_into(&ada);
+            goes_on(&mut world, 5);
+            assert_eq!(
+                world.strip(&ada),
+                Some(Strip::Stopped {
+                    id: id.clone(),
+                    why: Stopped::AppEnded
+                })
+            );
+            world.the_app_ends();
+        }
+        if world.random.once_in(2) {
+            world.starts += 1;
+            // A boot makes the new date count; unlike an app restart, it can put the recording past its day.
+            world.clock.reboot(1_000, world.real() + SECOND);
+            world.go_front_unopened();
+            world.open();
+            world.looks_into(&ada);
+            goes_on(&mut world, 5);
+            assert!(world.strip(&ada).is_none());
+        }
+    }
+}
+
 /// Everything on the page of the storage is cleared again and again, from the first sound to the words in the field.
 #[test]
 fn clearing_the_storage_takes_no_recording() {

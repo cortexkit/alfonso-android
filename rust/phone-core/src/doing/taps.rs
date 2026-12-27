@@ -92,10 +92,12 @@ pub(super) enum Out {
     /// A call about a voice message.
     Voice(phone_voice::CallId),
     Wake(FonsoId),
+    WentBackSeen(phone_permissions::SeenWentBack),
 }
 
 pub(super) struct Taps {
     changes: Changes,
+    lasting_offset: Millis,
     pub open: BTreeMap<CommandId, OpenTap>,
     /// Commands that were given again, until the storage has said what it knows of them.
     again: BTreeMap<CommandId, (ComputerKey, Tap, Option<FonsoId>)>,
@@ -120,10 +122,15 @@ pub(super) struct PageTap {
 }
 
 impl Taps {
-    pub fn start(left: phone_changes::Found, now: Now) -> (Self, Vec<Action>) {
-        let (changes, first) = Changes::start(left, of_changes(now));
+    pub fn start(
+        left: phone_changes::Found,
+        now: Now,
+        lasting_offset: Millis,
+    ) -> (Self, Vec<Action>) {
+        let (changes, first) = Changes::start(left, of_changes(now, lasting_offset));
         let taps = Self {
             changes,
+            lasting_offset,
             open: BTreeMap::new(),
             again: BTreeMap::new(),
             last: 0,
@@ -160,10 +167,11 @@ impl Taps {
     }
 }
 
-fn of_changes(now: Now) -> phone_changes::Now {
+fn of_changes(now: Now, lasting_offset: Millis) -> phone_changes::Now {
     phone_changes::Now {
         steady: now.steady,
         real: now.real,
+        lasting: now.steady.saturating_add(lasting_offset),
     }
 }
 
@@ -338,7 +346,10 @@ impl Doing {
 
     /// Gives an event to `phone_changes` and does what it says. `answer` is the one that the event has brought.
     pub(super) fn tell_changes(&mut self, event: Event, answer: Option<Answer>, now: Now) {
-        let actions = self.taps.changes.handle(event, of_changes(now));
+        let actions = self
+            .taps
+            .changes
+            .handle(event, of_changes(now, self.taps.lasting_offset));
         self.carry_out(actions, answer.as_ref(), now);
     }
 
@@ -584,6 +595,10 @@ impl Doing {
             None => {}
             Some(Out::Ticket(ticket)) => self.ticket_ended(ticket, end, now),
             Some(Out::Wake(fonso)) => self.wake_ended(fonso, change, end),
+            Some(Out::WentBackSeen(seen)) => self.act(Do::WentBackSeen(
+                seen,
+                matches!(end, ChangeEnd::Ran(Answer::Body(_))),
+            )),
             Some(Out::Voice(call)) => self.act(Do::TellVoice(VoiceNews::Ended(call, end))),
             Some(Out::Chat(number)) => self.act(Do::TellTheChat(end_of_change(number, end))),
             Some(Out::Signed(change)) => {

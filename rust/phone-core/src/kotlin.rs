@@ -62,6 +62,8 @@ pub enum Computers {
 /// What a new core has to know at once.
 #[derive(Clone, Debug)]
 pub struct Config {
+    /// The phone's boot count, or zero when Android cannot read it.
+    pub starts: i32,
     /// Which computers it has.
     pub computers: Computers,
     /// What Android calls the phone, unchanged. The core makes the name of it under which the account and the computers see the phone,
@@ -276,6 +278,11 @@ pub enum Signal {
     Metered(bool),
     /// Somebody has changed the phone's time of day. Nothing else says so, and the pages compare moments with it.
     TimeChanged,
+    /// The language marker from the app's own resource table, not the phone's language setting.
+    AppLanguage {
+        /// A language tag such as `en` or `zh-Hans`.
+        code: String,
+    },
     /// Whether Android lets the app connect to devices in the network at home. To be said after each start of a core and
     /// whenever the person has decided about it. Until it's said, it counts as allowed.
     ///
@@ -434,6 +441,8 @@ pub struct Command {
 pub enum Kind {
     /// The person looks at this page now. A question, an approval or a card that was open is closed with it.
     Show(View),
+    /// Ask an existing link to try reaching this computer now.
+    CheckComputer,
     /// The person opens the page of a question, an approval, a card or the permissions, and looks at it now. One that was open is
     /// closed.
     ///
@@ -623,6 +632,26 @@ pub enum Kind {
     Malformed,
     /// How the open pages fit in the window. Send at the start of each core and whenever it changes. It is not saved and gets no reply.
     Layout(Layout),
+    /// What Android knows about how the phone should word its pages. This does not change what an approval can do.
+    PhoneSpeech(PhoneSpeech),
+}
+
+/// Device information used only when writing app sentences.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct PhoneSpeech {
+    /// How Android checks the person, if it has said so.
+    pub check: Option<ApprovalCheck>,
+}
+
+/// What Android uses in a prompt, for wording only.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ApprovalCheck {
+    /// A fingerprint.
+    Fingerprint,
+    /// A face scan.
+    Face,
+    /// The phone's screen lock.
+    ScreenLock,
 }
 
 /// How many pages the window can show together.
@@ -705,8 +734,10 @@ impl fmt::Debug for Kind {
             Self::KeysAgain => f.write_str("KeysAgain"),
             Self::SendWhatWaits => f.write_str("SendWhatWaits"),
             Self::Answer(number, answer) => write!(f, "Answer({number}, {answer:?})"),
+            Self::CheckComputer => f.write_str("CheckComputer"),
             Self::Malformed => f.write_str("Malformed"),
             Self::Layout(layout) => write!(f, "Layout({layout:?})"),
+            Self::PhoneSpeech(speech) => write!(f, "PhoneSpeech({speech:?})"),
         }
     }
 }
@@ -801,7 +832,12 @@ pub enum Ask {
     WrapKey(Zeroizing<Vec<u8>>),
     /// Find out whether it's the person: by a fingerprint, a face or the screen lock. They take as long as they like. The
     /// words for Android's page are those that the person has on the screen. [`Given::TakeBack`] closes it.
-    Check(Box<Check>),
+    Check {
+        /// The check the page has asked for.
+        check: Box<Check>,
+        /// The title and second line to show in Android's prompt.
+        words: Box<approval_words::CheckWords>,
+    },
     /// The same for something on the open page of a feature, with what it's for. The app has a sentence for each.
     CheckFor(CheckFor),
     /// Open one of Android's own pages for the open page of a feature: a passkey, a new file, or a file that the person chooses. The answer
@@ -856,8 +892,8 @@ pub enum Ask {
         /// the same each time for this name, and with another one no computer would take the key.
         challenge: [u8; 32],
     },
-    /// Show Android's prompt and sign with the approval key, `SHA256withECDSA`. The prompt has a fixed sentence for each
-    /// [`Prompt`] and **nothing that came from outside,** least of all the name of a device. The answer is [`Answer::Signed`],
+    /// Show Android's prompt and sign with the approval key, `SHA256withECDSA`. The approval page supplies prompt wording from
+    /// what is signed and the app's computer names; other prompts use fixed app sentences. The answer is [`Answer::Signed`],
     /// [`Answer::Cancelled`], [`Answer::Gone`] when the key can't be used any more, or [`Answer::Failed`]. The person takes as long as
     /// they like, and [`Given::TakeBack`] closes the prompt.
     SignApproval {
@@ -865,6 +901,8 @@ pub enum Ask {
         key: String,
         /// What the prompt is for.
         what: Prompt,
+        /// The wording of a signed approval card, if it supplied the request.
+        words: Option<Box<approval_words::CheckWords>>,
         /// What has to be signed, unchanged.
         message: Vec<u8>,
     },
@@ -909,7 +947,7 @@ impl fmt::Debug for Ask {
         f.write_str(match self {
             Self::UnwrapKeys(_) => "UnwrapKeys(..)",
             Self::WrapKey(_) => "WrapKey(..)",
-            Self::Check(_) => "Check(..)",
+            Self::Check { .. } => "Check(..)",
             Self::CheckFor(_) => "CheckFor(..)",
             Self::ForAFeature(what) => return write!(f, "ForAFeature({what:?})"),
             Self::CheckToRun(_) => "CheckToRun(..)",
@@ -1098,6 +1136,8 @@ pub enum Content {
         opened: ApprovalKey,
         /// The page.
         page: Box<phone_approval::Page>,
+        /// The app's wording, separate from the page's facts and actions.
+        words: Box<approval_words::Shown>,
         /// The face of the Fonso that asks, or for whose worker it is. It has nothing to do with the version of the page, so
         /// a new face never refuses a tap.
         face: Face,

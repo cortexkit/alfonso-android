@@ -21,6 +21,8 @@ pub(crate) const FEED: &str = "usage.steps.read";
 pub(crate) const FEED_WATCH: &str = "usage.steps.subscribe";
 /// The older steps. They reach further back than the feed.
 pub(crate) const HISTORY: &str = "usage.cache.steps";
+/// A snapshot of the steps of one chat, with a matching live position.
+pub(crate) const SNAPSHOT: &str = "usage.steps.context";
 /// The sections of a chat's data, at Magic Context.
 pub(crate) const SECTION: &str = "session_data.read";
 /// Says that something about a chat has changed at Magic Context.
@@ -59,6 +61,13 @@ fn session(at: &Address, runner: &str) -> Value {
 pub(crate) fn earlier(at: &Address, before: ListNumber) -> Value {
     let mut params = chat(at);
     params["before_cursor"] = before.0.into();
+    params["limit"] = EARLIER.into();
+    params
+}
+
+pub(crate) fn earlier_snapshot(at: &Address, before: &str) -> Value {
+    let mut params = chat(at);
+    params["before"] = before.into();
     params["limit"] = EARLIER.into();
     params
 }
@@ -112,6 +121,13 @@ pub(crate) fn runner(body: &[u8]) -> Result<Option<Arc<str>>, Unexpected> {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct ListNumber(u64);
 
+/// Where a page of older steps can begin. Each operation understands only its own kind.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) enum Back {
+    Number(ListNumber),
+    Text(Arc<str>),
+}
+
 /// One step as it came.
 #[derive(Clone, Debug)]
 pub(crate) struct Step {
@@ -148,11 +164,24 @@ pub(crate) struct FeedPage {
 #[derive(Debug)]
 pub(crate) struct History {
     pub steps: Vec<Sent>,
-    /// The number of its oldest step, also if the step itself can't be read.
-    pub oldest: Option<ListNumber>,
+    /// The place before this page, even if its oldest step can't be read.
+    pub before: Option<Back>,
     /// There are more before them.
     pub has_earlier: bool,
     pub undated: u64,
+}
+
+#[derive(Debug)]
+pub(crate) struct Snapshot {
+    pub history: History,
+    pub through: Arc<str>,
+    pub latest_prompt: Option<LatestPrompt>,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct LatestPrompt {
+    pub at: i64,
+    pub tokens: Tokens,
 }
 
 pub(crate) fn feed_page(body: &[u8], at: &Address) -> Result<FeedPage, Unexpected> {
@@ -189,9 +218,63 @@ pub(crate) fn history(body: &[u8], at: &Address, full: usize) -> Result<History,
     Ok(History {
         has_earlier: (answer.read("earlier_steps")).unwrap_or(steps.len() >= full),
         undated: answer.count("undated_steps").unwrap_or(0),
-        oldest,
+        before: oldest.map(Back::Number),
         steps,
     })
+}
+
+pub(crate) fn snapshot(body: &[u8], at: &Address) -> Result<Snapshot, Unexpected> {
+    let answer = Members::of_answer(body)?;
+    let (history, latest_prompt) = snapshot_parts(&answer, at)?;
+    Ok(Snapshot {
+        history,
+        latest_prompt,
+        through: cursor(&answer, "through")?,
+    })
+}
+
+pub(crate) fn snapshot_earlier(
+    body: &[u8],
+    at: &Address,
+) -> Result<(History, Option<LatestPrompt>), Unexpected> {
+    snapshot_parts(&Members::of_answer(body)?, at)
+}
+
+fn snapshot_parts(
+    answer: &Members<'_>,
+    at: &Address,
+) -> Result<(History, Option<LatestPrompt>), Unexpected> {
+    if answer
+        .text("harness")
+        .is_some_and(|harness| harness != at.harness.as_ref())
+        || answer
+            .text("session")
+            .is_some_and(|session| session != at.session.as_ref())
+    {
+        return Err(Unexpected::new("an answer for another chat"));
+    }
+    let steps = list(answer, "steps")?
+        .into_iter()
+        .map(|raw| sent_step(Members::of(raw).as_ref(), raw, at))
+        .collect();
+    let latest_prompt = answer.object("latest_prompt").and_then(|prompt| {
+        let tokens = prompt_tokens(&prompt).filter(|tokens| tokens.count > 0)?;
+        Some(LatestPrompt {
+            at: prompt.moment("occurred_at_ms")?,
+            tokens,
+        })
+    });
+    Ok((
+        History {
+            steps,
+            before: answer.text("next").map(|next| Back::Text(next.into())),
+            has_earlier: answer
+                .read("earlier_steps")
+                .ok_or_else(|| Unexpected::missing("earlier_steps"))?,
+            undated: answer.count("undated_steps").unwrap_or(0),
+        },
+        latest_prompt,
+    ))
 }
 
 /// How far the feed goes, by its notice.
@@ -245,13 +328,6 @@ fn step(from: &Members<'_>) -> Option<Step> {
         })
     };
     const WRITTEN: [&str; 3] = ["cache_write", "cache_write_5m", "cache_write_1h"];
-    const SENT: [&str; 5] = [
-        "input",
-        "cache_read",
-        "cache_write",
-        "cache_write_5m",
-        "cache_write_1h",
-    ];
     let cause = (from.text("cause")).filter(|_| verdict.has_lost_cache());
     let cause = cause.map(|cause| match &*cause {
         "account_or_model_changed" => Cause::AccountOrModel,
@@ -286,6 +362,24 @@ fn step(from: &Members<'_>) -> Option<Step> {
             cause,
             rebuilt: None,
         },
+    })
+}
+
+const SENT: [&str; 5] = [
+    "input",
+    "cache_read",
+    "cache_write",
+    "cache_write_5m",
+    "cache_write_1h",
+];
+
+fn prompt_tokens(from: &Members<'_>) -> Option<Tokens> {
+    let estimated: Vec<Name<'_>> = from.read("estimated").unwrap_or_default();
+    Some(Tokens {
+        count: from.count("prompt")?,
+        is_estimate: estimated
+            .iter()
+            .any(|Name(name)| SENT.contains(&name.as_ref())),
     })
 }
 

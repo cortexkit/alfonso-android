@@ -246,3 +246,57 @@ fn the_differences_are_those_that_the_contract_lists() {
         assert_eq!(differs, expected, "{name}");
     }
 }
+
+/// The page looks the same from the smaller answers, and it asks for them as they were recorded.
+#[test]
+fn the_smaller_answers_make_the_same_page() {
+    let bytes = fs::read(fixtures().join("budget-screen-v1/exchanges.json")).unwrap();
+    let exchanges: Vec<Value> = serde_json::from_slice(&bytes).unwrap();
+    let find = |params: &Value| {
+        let its = exchanges
+            .iter()
+            .find(|one| one["request"]["params"] == *params);
+        let its = its.unwrap_or_else(|| panic!("nothing is recorded for {params}"));
+        (its["request"].clone(), its["reply"]["result"].clone())
+    };
+    let whole = {
+        let mut phone = reader();
+        phone.says(0, &find(&json!({})).1);
+        page(&phone)
+    };
+    let mut phone = reader();
+    let newer = |index| Computer {
+        has_small_answers: true,
+        ..computer(index)
+    };
+    phone.on(Event::Computers(vec![newer(0), newer(1)]));
+    phone.on(Event::Session(key(0)));
+    let asked = phone.asked(0, STATUS).unwrap();
+    let (request, reply) = find(&json!({"view": "budgets"}));
+    assert_eq!(
+        json!({"method": asked.operation, "params": asked.params}),
+        request
+    );
+    phone.says(0, &reply);
+    assert_eq!(page(&phone), whole);
+    assert!(whole.contains("Computer {"), "{whole}");
+
+    // The recorded page has room for two.
+    let asked = phone.asked(0, EVENTS).unwrap();
+    let (request, reply) = find(&json!({"newest": true, "limit": 2}));
+    let params = with(asked.params, json!({"limit": 2}));
+    assert_eq!(
+        json!({"method": asked.operation, "params": params}),
+        request
+    );
+    phone.ends(0, EVENTS, answer(&reply));
+    let rows = phone.rows(Section::Reached);
+    let at = |row: &Row| match &row.what {
+        What::Reached { at, .. } => *at,
+        other => panic!("{other:?}"),
+    };
+    let times: Vec<_> = rows.iter().map(at).collect();
+    // The clock of that computer went back between the two. The page goes by the time that a person reads.
+    assert_eq!(times, [1_767_340_799_998, 1_767_340_799_996]);
+    assert_eq!(phone.asked(0, EVENTS), None);
+}

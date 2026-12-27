@@ -112,7 +112,14 @@ class BellTest : ScreenTest() {
     @Test
     fun `each state of a row`() = looks("bell-rows") {
         val rows = listOf(
-            approval("1", "Tally", Words.Approval(GlanceLine.Permission(Decision.Use, 1), GlanceAsker.Issuer("claustrum")), 9 * MINUTE).copy(byWorker = true),
+            approval("1", "Tally", Words.Approval(GlanceLine.Permission(Decision.Use, 1), GlanceAsker.Issuer("claustrum")), 9 * MINUTE).copy(
+                byWorker = true,
+                approvalWords = io.cortexkit.alfonso.bridge.approvalwords.GlanceWords(
+                    bellSentence("Claustrum asks"),
+                    io.cortexkit.alfonso.bridge.approvalwords.Headline.App(bellSentence("Allow this permission?")),
+                    bellSentence("On home-pc"), null,
+                ),
+            ),
             approval("2", null, Words.Missing, -MINUTE).copy(ended = true, readable = false),
             ask("a", "Juniper", "", 12 * MINUTE).copy(words = Words.Missing, readable = false),
             ask("b", "Juniper", "May the ramp get its own picture?", HOUR).copy(byWorker = true, moving = true, decidesAt = NOW + 3 * HOUR + MINUTE),
@@ -120,6 +127,8 @@ class BellTest : ScreenTest() {
         )
         Shown(Bell(rows, facts(rows), null))
     }
+
+    private fun bellSentence(text: String) = io.cortexkit.alfonso.bridge.approvalwords.Sentence(listOf(io.cortexkit.alfonso.bridge.approvalwords.Part.Words(text)))
 
     @Test
     fun `computers that can't be asked`() = looks("bell-computers") {

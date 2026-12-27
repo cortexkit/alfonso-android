@@ -116,7 +116,7 @@ fn word(what: &Do) -> Option<String> {
         Do::TellTheChat(_) => "tell the chat".into(),
         // Voice messages have tests of their own.
         Do::TellVoice(_) => return None,
-        Do::Ask(Ask::Check(_)) => "check the person".into(),
+        Do::Ask(Ask::Check { .. }) => "check the person".into(),
         Do::Ask(other) => panic!("{other:?}"),
         Do::TakeBack => "take the check back".into(),
         Do::MakeSmaller(file, _) => format!("make {file} smaller"),
@@ -161,6 +161,12 @@ fn word(what: &Do) -> Option<String> {
             RevokeEnd::NotSent => format!("nothing went to {computer}"),
             RevokeEnd::NotKnown => format!("nobody knows about {computer}"),
         },
+        Do::WentBackSeen(seen, answered) => {
+            format!(
+                "{} answered restore acknowledgement: {answered}",
+                seen.computer
+            )
+        }
         Do::RunEnded(id, end) => format!("run {id} has ended: {end:?}"),
         Do::RunIsInDoubt(id, is) => format!("run {id} is in doubt: {is}"),
         Do::DetailsCame(_, answer) => format!("details came: {}", answer.is_some()),
@@ -205,6 +211,7 @@ impl Bench {
             real: 1_800_000_000_000,
         };
         let beginning = Beginning {
+            lasting_offset: now.real - now.steady,
             found,
             paired: vec![(1, STUDIO.into())],
             decimal_mark: DecimalMark::Point,

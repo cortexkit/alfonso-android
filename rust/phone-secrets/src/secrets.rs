@@ -44,6 +44,8 @@ pub struct Computer {
     pub keeps_secrets: Option<bool>,
     /// Whether it offers `manage.secret_set_this_computer_only`. `None` while that isn't known.
     pub keeps_alone: Option<bool>,
+    /// Whether this vault's current session offers deletion of passwords saved on another computer.
+    pub deletes_elsewhere: bool,
 }
 
 #[derive(Debug)]
@@ -181,6 +183,15 @@ struct Memory {
 
 const FORMAT: u32 = 1;
 
+/// A date for vault answers and a separate age reading for retries of local saves.
+#[derive(Clone, Copy)]
+pub struct Now {
+    /// The date recorded beside a vault answer and compared with vault deadlines.
+    pub real: Millis,
+    /// The moment from which this phone counts the age of a pending save.
+    pub lasting: Millis,
+}
+
 impl Secrets {
     /// Names for computers that no current pairing can name.
     pub fn set_account_members(&mut self, members: AccountMembers) {
@@ -246,6 +257,7 @@ impl Secrets {
             self.ask_homes(false);
         }
         self.look_where(now);
+        self.look_at_delete();
     }
 
     fn unpaired(&mut self, computer: &Computer) {
@@ -298,7 +310,11 @@ impl Secrets {
             return;
         };
         let was_here = std::mem::replace(&mut lane.is_here, is_here);
-        if was_here || !is_here {
+        if !is_here {
+            self.look_at_delete();
+            return;
+        }
+        if was_here {
             return;
         }
         // The keys may have been told by now, or the app been proven.
@@ -408,7 +424,7 @@ impl Secrets {
     }
 
     /// How a call has ended. Returns why its answer couldn't be read, for the record.
-    pub fn ended(&mut self, call: CallId, end: End<'_>, now: Millis) -> Option<Unexpected> {
+    pub fn ended(&mut self, call: CallId, end: End<'_>, now: Now) -> Option<Unexpected> {
         let out = self.out.remove(&call)?;
         let mut unexpected = None;
         let heard = match end {
@@ -452,7 +468,7 @@ impl Secrets {
             }
         }
         self.has_ended(call, out, heard, now, &mut unexpected);
-        self.look_where(now);
+        self.look_where(now.lasting);
         unexpected
     }
 
@@ -461,7 +477,7 @@ impl Secrets {
         call: CallId,
         out: Out,
         heard: Heard<'_>,
-        now: Millis,
+        now: Now,
         unexpected: &mut Option<Unexpected>,
     ) {
         match out.what {
@@ -485,18 +501,18 @@ impl Secrets {
                     lane.said = Some(said);
                 }
             }
-            For::List => self.has_list(call, &out.computer, heard, now, unexpected),
+            For::List => self.has_list(call, &out.computer, heard, now.real, unexpected),
             // The page may live from this computer by now, and then it's the page's list.
             For::Beside
                 if self.vault.as_ref() == Some(&out.computer)
                     && matches!(heard, Heard::Done(_)) =>
             {
-                self.has_list(call, &out.computer, heard, now, unexpected);
+                self.has_list(call, &out.computer, heard, now.real, unexpected);
             }
-            For::Beside => self.has_list_beside(call, &out.computer, &heard, now, unexpected),
+            For::Beside => self.has_list_beside(call, &out.computer, &heard, now.real, unexpected),
             For::Keys(id) => self.has_keys(&id, heard),
-            For::Deposit(id) => self.has_deposited(&id, heard, now),
-            For::Revoke(row) => self.has_revoked(&row, heard, now),
+            For::Deposit(id) => self.has_deposited(&id, heard, now.lasting),
+            For::Revoke(row) => self.has_revoked(&row, heard, now.real),
             For::Statement(sheet) => self.has_statement(sheet, heard),
             For::Delete(request) => self.has_deleted(&request, heard),
             For::About(sheet) => self.has_about(sheet, heard),
@@ -505,12 +521,7 @@ impl Secrets {
     }
 
     /// The vault knows this phone's keys now, or why it doesn't. `None` for the reason: there was no answer.
-    pub fn registered(
-        &mut self,
-        computer: &ComputerKey,
-        end: Result<(), Option<&str>>,
-        now: Millis,
-    ) {
+    pub fn registered(&mut self, computer: &ComputerKey, end: Result<(), Option<&str>>, now: Now) {
         if let Some(lane) = self.lane_mut(computer) {
             match end {
                 Ok(()) => lane.no_changes = None,
@@ -525,7 +536,8 @@ impl Secrets {
         self.unregistered = others;
         for (old, mut out) in its {
             // It may have taken long. What was sealed a day ago doesn't go out any more, not even now.
-            let is_too_late = matches!(&out.what, For::Deposit(id) if self.is_too_late(id, now));
+            let is_too_late =
+                matches!(&out.what, For::Deposit(id) if self.is_too_late(id, now.lasting));
             match end {
                 Ok(()) if is_too_late => {
                     self.has_ended(old, out, Heard::NotSent, now, &mut None);
@@ -559,7 +571,7 @@ impl Secrets {
                 }
             }
         }
-        self.look_where(now);
+        self.look_where(now.lasting);
     }
 
     // Which vault

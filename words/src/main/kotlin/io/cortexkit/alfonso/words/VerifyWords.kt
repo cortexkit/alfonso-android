@@ -58,7 +58,7 @@ object VerifyWords {
 
     /** Why this phone can't say yes, in the words of the signed cards. Null when it can. */
     fun cannotApprove(sheet: Sheet, computer: ComputerName?): Sentence? =
-        (sheet.approve as? Approve.NotHere)?.let { SignedWords.notHere(it.why, computer, computer) }
+        (sheet.approve as? Approve.NotHere)?.let { OutsideApprovalWords.notHere(it.why, computer, computer) }
 
     /** What stands on the button for the no. Null when there's none. */
     fun decline(sheet: Sheet): Sentence? = when (sheet.decline) {
@@ -90,7 +90,7 @@ object VerifyWords {
     /** What has gone wrong last. The code of [Failure.Refused] stands only below "Details". */
     fun failure(failure: Failure, computer: ComputerName?): Sentence = when (failure) {
         Failure.NotVerified -> say(R.string.verify_incomplete)
-        is Failure.CheckNotPossible -> ApprovalWords.noCheck(failure.why)
+        is Failure.CheckNotPossible -> OutsideApprovalWords.noCheck(failure.why)
         Failure.CouldNotCheckRequest -> say(R.string.verify_not_checked)
         Failure.NothingSent -> say(R.string.verify_nothing_sent)
         Failure.NotThroughYet -> say(R.string.verify_sending_again)

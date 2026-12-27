@@ -26,10 +26,16 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import io.cortexkit.alfonso.bridge.Allowed
+import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.MemberComputer
 import io.cortexkit.alfonso.bridge.approval.NotHere
 import io.cortexkit.alfonso.bridge.features.OnSecrets
 import io.cortexkit.alfonso.bridge.features.SecretsPage
+import io.cortexkit.alfonso.bridge.programs.InstallKind
+import io.cortexkit.alfonso.bridge.programs.Line as ProgramLine
+import io.cortexkit.alfonso.bridge.programs.OpenWith
+import io.cortexkit.alfonso.bridge.programs.Program as NeededProgram
+import io.cortexkit.alfonso.bridge.programs.Says as ProgramSays
 import io.cortexkit.alfonso.bridge.secrets.About
 import io.cortexkit.alfonso.bridge.secrets.AddressField
 import io.cortexkit.alfonso.bridge.secrets.AddressTrouble
@@ -104,7 +110,7 @@ class SecretsTest : ScreenTest() {
 
     @Test
     fun `a password reported elsewhere opens only its read-only details`() {
-        val report = ProgramElsewhere(MemberComputer("fed-computer:0123456789", atStudio.key, "studio"), "garden password", listOf(Program.Sudo("mira")))
+        val report = ProgramElsewhere(MemberComputer("fed-computer:0123456789", atStudio.key, "studio"), "garden password", listOf(Program.Sudo("mira")), delete = null)
         val listWithoutReport = all.shown.copy(cards = emptyList())
         var page by mutableStateOf(secrets(list(listWithoutReport.copy(programsElsewhere = listOf(report)))))
         val heard = ArrayList<OnSecrets>()
@@ -192,6 +198,20 @@ class SecretsTest : ScreenTest() {
     }
 
     @Test
+    fun `the saved key sheet opens the existing install sheet for the needed program`() {
+        val needed = ProgramLine(atStudio.key, NeededProgram.ClaudeCode, ProgramSays.Missing, InstallKind.Install, OpenWith.Install, null)
+        val saved = secrets(null, sheet = Sheet.Service(service.copy(computer = atStudio, isSaved = true)))
+            .copy(savedPrograms = listOf(needed))
+        val opened = mutableListOf<Pair<ComputerKey, NeededProgram>>()
+        screen({ ServiceKeySheet(saved, {}, {}, { computer, program -> opened += computer to program }) }) {
+            onNodeWithText("You need Claude Code to use this sign-in.").assertExists()
+            onNodeWithText("Done").assertExists()
+            onNodeWithText("Install…").performTouchInput { click() }
+            assertEquals(listOf(atStudio.key to NeededProgram.ClaudeCode), opened)
+        }
+    }
+
+    @Test
     fun `when sharing is switched off the vault's sentence stands without try again`() {
         val text = "Turn on secret sharing on Studio."
         val off = service.copy(about = null, trouble = Why.SyncDisabled(text))
@@ -215,7 +235,29 @@ class SecretsTest : ScreenTest() {
     // ---- The two questions ----
 
     private val revoke = Sheet.Revoke(RevokeQuestion(sheetId(1), "printer-api", Holder.Fonso(fonsos[0].id, true), atStudio, false, 2))
-    private val delete = DeleteQuestion(sheetId(2), "printer-api", atHome, 1, 0, false)
+    private val delete = DeleteQuestion(sheetId(2), "printer-api", atHome, 1, ofAnother = null, endsAt = 0, isSigning = false)
+
+    @Test
+    fun `a reported password can be deleted without naming the reporting vault in the sheet`() {
+        val member = MemberComputer("fed-computer:00000000000000000000000000000041", atStudio.key, "studio")
+        val key = io.cortexkit.alfonso.bridge.secrets.ElsewhereKey(atHome.key, member.id, "sudo", listOf(
+            io.cortexkit.alfonso.bridge.signed.SyncedVersion("00000000000000000000000000000001", 1),
+        ))
+        val report = ProgramElsewhere(member, "sudo", listOf(Program.Sudo("mira")), key)
+        val list = list(all.shown.copy(cards = emptyList(), programsElsewhere = listOf(report)))
+        val question = Sheet.Delete(delete.copy(name = "sudo", ofAnother = member))
+        val heard = ArrayList<OnSecrets>()
+        var page by mutableStateOf(secrets(list))
+        screen({ SecretsScreen(page, Means.Fingerprint, { heard += it }, {}) }) {
+            onNodeWithText("Delete…").performTouchInput { click() }
+            assertEquals(listOf<OnSecrets>(OnSecrets.DeleteElsewhere(key)), heard)
+            runOnIdle { page = secrets(list, sheet = question) }
+            onNodeWithText("Delete the saved password sudo for studio?").assertExists()
+            onNodeWithText("When studio syncs again", substring = true).assertExists()
+        }
+        looks("110-delete-elsewhere-row", secrets(list))
+        looks("110-delete-elsewhere-question", secrets(list, sheet = question))
+    }
 
     @Test
     fun `the two questions`() {
@@ -464,7 +506,7 @@ class SecretsTest : ScreenTest() {
                 if (event is OnSecrets.Types) {
                     current = current.copy(sealed = current.sealed.map { it.copy(isFilled = event.typed.bytes.array.isNotEmpty()) })
                 } else heard += event
-            }) { closed++ }
+            }, onClose = { closed++ })
         }) {
             mainClock.advanceTimeBy(1_000)
             fun tap(words: String) {

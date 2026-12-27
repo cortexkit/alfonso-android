@@ -6,6 +6,7 @@ import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.MemberComputer
 import io.cortexkit.alfonso.bridge.WaitingOn
+import io.cortexkit.alfonso.bridge.signed.SyncedVersion
 
 /** A computer that is paired with this phone. */
 data class At(
@@ -122,7 +123,7 @@ data class Shown(
     val isEmpty: Boolean,
 )
 
-/** A read-only password row, identified by both computer and name. */
+/** A password row reported by another vault, identified by both computer and name. */
 data class ProgramElsewhere(
     /** The computer where the password works. */
     val computer: MemberComputer,
@@ -130,6 +131,20 @@ data class ProgramElsewhere(
     val name: String,
     /** The program and users for which it can be used. */
     val targets: List<Program>,
+    /** What a tap must name to delete this exact row; absent when the reporting vault can't do that. */
+    val delete: ElsewhereKey?,
+)
+
+/** The versions shown by one vault for a password saved on another computer. */
+data class ElsewhereKey(
+    /** The vault from whose list the row came. */
+    val vault: ComputerKey,
+    /** The id where the password works. */
+    val computer: String,
+    /** What the password is called on that computer. */
+    val name: String,
+    /** Exactly the versions in the reporting vault's list, sorted by item id. */
+    val items: List<SyncedVersion>,
 )
 
 /** One secret. */
@@ -655,6 +670,8 @@ data class DeleteQuestion(
     val computer: At,
     /** All computers remove it, and so many saved versions of it go. `null`: only this one has it. */
     val everywhere: Long?,
+    /** The computer where the password works, if it isn't the vault doing the deletion. */
+    val ofAnother: MemberComputer?,
     /** When the vault forgets that it was asked, by its own clock. */
     val endsAt: Long,
     /** The person has said yes, and the check is open. */

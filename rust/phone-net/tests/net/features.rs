@@ -14,6 +14,85 @@ const SECOND: Duration = Duration::from_secs(1);
 const LIST: (&str, &str) = ("prefrontal", "rooms.list_for_user");
 const WATCH: (&str, &str) = ("prefrontal", "rooms.watch_for_user");
 
+#[test]
+#[cfg(feature = "traffic")]
+fn traffic_counts_a_question_and_a_standing_watch_once_in_each_connection() {
+    use phone_net::{TrafficEnd, TrafficTicket};
+    use std::sync::{Arc, mpsc};
+
+    let (seen, traffic) = mpsc::channel();
+    let mut scene = Scene::with_traffic(Arc::new(move |sample| {
+        let _ = seen.send(sample);
+    }));
+    let mut at = scene.connected();
+    at.computer.offers(&[
+        Offer::Reads(LIST.0, LIST.1),
+        Offer::Watches(WATCH.0, WATCH.1),
+    ]);
+    assert_eq!(scene.next(), Report::OperationsChanged(at.link));
+    let body = b" {\n \"count\": 7\n} ";
+    at.computer
+        .answers(LIST.1, move |_| Reply::Body(body.to_vec()));
+    for pass in 0..2 {
+        let question = 2 * pass + 1;
+        let watch = question + 1;
+        scene.order(Order::Feature(asks(&at, question, LIST)));
+        assert_eq!(
+            scene.next(),
+            Report::Feature(ChatReport::Answered(Number(question), Ok(body.to_vec())))
+        );
+        let said = traffic
+            .try_recv()
+            .expect("the answer has crossed the driver");
+        assert_eq!(said.ticket, TrafficTicket::Feature(question));
+        assert_eq!(
+            (said.service, said.operation, said.is_watch),
+            (LIST.0, LIST.1, false)
+        );
+        assert_eq!(said.bytes_back, body.len());
+        assert!(said.bytes_out > 2);
+        assert_eq!(said.end, TrafficEnd::Answer);
+
+        scene.order(Order::Feature(ChatOrder::Watch {
+            number: Number(watch),
+            computer: at.key.clone(),
+            session: at.session,
+            call: call(WATCH),
+        }));
+        assert_eq!(
+            scene.next(),
+            Report::Feature(ChatReport::WatchStands(Number(watch)))
+        );
+        let stood = traffic
+            .try_recv()
+            .expect("the watch has crossed the driver");
+        assert_eq!(stood.ticket, TrafficTicket::FeatureWatch(watch));
+        assert_eq!(
+            (stood.service, stood.operation, stood.is_watch),
+            (WATCH.0, WATCH.1, true)
+        );
+        assert_eq!(
+            (stood.bytes_back, stood.bytes_out, stood.computer),
+            (0, 2, said.computer)
+        );
+        at.computer.notify(WATCH.1, b"a notice");
+        assert_eq!(
+            scene.next(),
+            Report::Feature(ChatReport::Notice(Number(watch), b"a notice".to_vec()))
+        );
+        assert!(
+            traffic.try_recv().is_err(),
+            "a notice is not another watch or question"
+        );
+        if pass == 0 {
+            at.computer.breaks();
+            assert_eq!(scene.next(), Report::SessionDown(at.link));
+            scene.pass(2 * SECOND);
+            at.session = scene.up(at.link);
+        }
+    }
+}
+
 fn call((service, operation): (&'static str, &'static str)) -> Call {
     Call {
         service,

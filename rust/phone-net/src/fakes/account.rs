@@ -339,6 +339,16 @@ impl Inside {
                 lock(&self.state).is_asked_for_the_deletion(method, asked)
             }
             (method @ ("POST" | "DELETE"), "push/route") => self.routes(method, asked),
+            ("PUT", "device/name") => (|| {
+                if let Some(refused) = lock(&self.state).refuses(&asked.bearer) {
+                    return Ok(refused);
+                }
+                let body: Value =
+                    serde_json::from_slice(&asked.body).map_err(|_| (400, "bad_request"))?;
+                let name = body["name"].as_str().ok_or((400, "bad_request"))?;
+                self.log.push(ServiceSeen::Renamed(name.to_owned()));
+                Ok((200, r#"{"ok":true}"#.to_owned()))
+            })(),
             ("POST", route) if route.starts_with("login/") => self.signs_in(asked),
             (_, route) if route.starts_with("device/") => self.enrolls(asked),
             _ => Err((404, "not_found")),

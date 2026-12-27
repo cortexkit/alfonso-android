@@ -173,6 +173,7 @@ impl Tally {
 
 pub struct World {
     pub clock: Arc<TestClock>,
+    pub starts: i32,
     pub random: Random,
     pub truth: Truth,
     pub computers: Vec<Computer>,
@@ -379,6 +380,7 @@ impl World {
         let truth = Truth::default();
         Self {
             clock: TestClock::new(),
+            starts: 1,
             random: Random::new(seed),
             computers: (0..computers).map(|at| Computer::new(at, &truth)).collect(),
             truth,
@@ -505,6 +507,7 @@ impl World {
 
     pub fn config(&self) -> Config {
         Config {
+            starts: self.starts,
             phone: phone_core::phone_join::GivenNames {
                 by_person: Some("A phone".into()),
                 maker: "Maker".into(),
@@ -2310,8 +2313,9 @@ impl World {
     fn last_seen_is_true(&self, is_whole: bool) {
         let last_seen = |reach: Reach| match reach {
             Reach::Connecting { last_answer }
-            | Reach::Silent { last_answer }
+            | Reach::Silent { last_answer, .. }
             | Reach::Refused { last_answer }
+            | Reach::NotPaired { last_answer }
             | Reach::TooOld { last_answer, .. } => last_answer,
             Reach::Answering | Reach::Updating => None,
         };

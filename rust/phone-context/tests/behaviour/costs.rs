@@ -128,6 +128,7 @@ impl Long {
             oldest: 1_000_000,
         };
         long.happens(Event::Session {
+            steps_summary: false,
             computer: COMPUTER,
             session: Some(1),
         });

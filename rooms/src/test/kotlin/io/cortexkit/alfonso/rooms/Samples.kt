@@ -115,7 +115,7 @@ private fun styled(text: String): StyledText {
 
 internal val sizes = Target.File("/home/moss/harbour/sizes.md", null)
 internal val pier = Target.File("/home/tally/pier/planks.csv", null)
-private val tides = Target.Web("https://tides.example/harbour")
+private val tides = Target.Web("https://tides.example/harbour", null)
 
 /** Two sentences and a link that stands by itself. */
 internal fun naming(target: Target, name: String, text: String) = Written(
@@ -163,7 +163,7 @@ internal fun happened(seq: Long, at: Long, what: Happened) = there(RowKey.Event(
 internal fun names(vararg names: String, others: Long = 0) = Names(names.map(::fonso), others)
 
 internal fun waits(id: String, text: String, state: State, offers: Offers = Offers(false, false, false, false, false), at: Long = at(14, 5)) = RoomPageRow.Waits(
-    RowKey.Sent(id), Message(MessageId(id), MessageId(id), To.Room(Room(studio, harbour.text), answers = null, urgent = false), null, text, emptyList(), at, state, null, offers), written(text), answers = null,
+    RowKey.Sent(id), Message(MessageId(id), MessageId(id), To.Room(Room(studio, harbour.text), answers = null, urgent = false), wentTo = null, refusedBy = null, text, emptyList(), at, state, null, offers), written(text), answers = null,
 )
 
 internal val firstPost = "The printer needs the sizes by four. Is the wide sign decided?"

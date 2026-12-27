@@ -43,7 +43,7 @@ use features::name_of_feature;
 pub use features::{OfFeature, OnFeature, Sent};
 pub use phone::{AlertSays, Arrived, Came, Does, Down, Opening};
 pub use shown::{
-    CanAdd, CardCell, CardRow, LastKind, LineColors, RecoveryWords, SavedForm, TypedSecret,
-    WaitingOn, WipedBytes,
+    ApprovalSentenceSlot, CanAdd, CardCell, CardRow, LastKind, LineColors, RecoveryWords,
+    SavedForm, TypedSecret, WaitingOn, WipedBytes,
 };
 pub use up::{Malformed, arrived, command, opening, signal, view};

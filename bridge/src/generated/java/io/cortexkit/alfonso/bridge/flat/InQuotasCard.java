@@ -43,13 +43,19 @@ public final class InQuotasCard extends Table {
   public int accountsLength() { int o = __offset(10); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InQuotasAccountRow.Vector accountsVector() { return accountsVector(new io.cortexkit.alfonso.bridge.flat.InQuotasAccountRow.Vector()); }
   public io.cortexkit.alfonso.bridge.flat.InQuotasAccountRow.Vector accountsVector(io.cortexkit.alfonso.bridge.flat.InQuotasAccountRow.Vector obj) { int o = __offset(10); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public long known() { int o = __offset(12); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
+  public long keys() { int o = __offset(14); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
 
   public static int createInQuotasCard(FlatBufferBuilder builder,
       int providerOffset,
       int nameOffset,
       int togetherOffset,
-      int accountsOffset) {
-    builder.startTable(4);
+      int accountsOffset,
+      long known,
+      long keys) {
+    builder.startTable(6);
+    InQuotasCard.addKeys(builder, keys);
+    InQuotasCard.addKnown(builder, known);
     InQuotasCard.addAccounts(builder, accountsOffset);
     InQuotasCard.addTogether(builder, togetherOffset);
     InQuotasCard.addName(builder, nameOffset);
@@ -57,7 +63,7 @@ public final class InQuotasCard extends Table {
     return InQuotasCard.endInQuotasCard(builder);
   }
 
-  public static void startInQuotasCard(FlatBufferBuilder builder) { builder.startTable(4); }
+  public static void startInQuotasCard(FlatBufferBuilder builder) { builder.startTable(6); }
   public static void addProvider(FlatBufferBuilder builder, int providerOffset) { builder.addOffset(0, providerOffset, 0); }
   public static void addName(FlatBufferBuilder builder, int nameOffset) { builder.addOffset(1, nameOffset, 0); }
   public static void addTogether(FlatBufferBuilder builder, int togetherOffset) { builder.addOffset(2, togetherOffset, 0); }
@@ -66,6 +72,8 @@ public final class InQuotasCard extends Table {
   public static void addAccounts(FlatBufferBuilder builder, int accountsOffset) { builder.addOffset(3, accountsOffset, 0); }
   public static int createAccountsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startAccountsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addKnown(FlatBufferBuilder builder, long known) { builder.addInt(4, (int) known, (int) 0L); }
+  public static void addKeys(FlatBufferBuilder builder, long keys) { builder.addInt(5, (int) keys, (int) 0L); }
   public static int endInQuotasCard(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // provider

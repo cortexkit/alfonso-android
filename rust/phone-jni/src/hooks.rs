@@ -399,15 +399,18 @@ extern "system" fn card<'a>(
     vault: JByteArray<'a>,
     real: jlong,
     steady: jlong,
+    picks: JByteArray<'a>,
 ) -> JByteArray<'a> {
     env.with_env(|env: &mut Env<'a>| -> Result<_> {
         let card = bytes(env, &card)?;
         let vault = bytes(env, &vault)?;
+        let picks = bytes(env, &picks)?;
         let recorded = cards::Recorded {
             card: &card,
             vault: &String::from_utf8_lossy(&vault),
             real,
             steady,
+            picks: &picks,
         };
         let words = "Dear Anna, the tide tables are ready. ";
         let made = cards::open(&recorded, |size| words.chars().cycle().take(size).collect());

@@ -45,15 +45,22 @@ public final class InPermissionsPage extends Table {
   public int saidLength() { int o = __offset(12); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InPermissionsSaid.Vector saidVector() { return saidVector(new io.cortexkit.alfonso.bridge.flat.InPermissionsSaid.Vector()); }
   public io.cortexkit.alfonso.bridge.flat.InPermissionsSaid.Vector saidVector(io.cortexkit.alfonso.bridge.flat.InPermissionsSaid.Vector obj) { int o = __offset(12); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InPermissionsWentBackNotice wentBack(int j) { return wentBack(new io.cortexkit.alfonso.bridge.flat.InPermissionsWentBackNotice(), j); }
+  public io.cortexkit.alfonso.bridge.flat.InPermissionsWentBackNotice wentBack(io.cortexkit.alfonso.bridge.flat.InPermissionsWentBackNotice obj, int j) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int wentBackLength() { int o = __offset(14); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InPermissionsWentBackNotice.Vector wentBackVector() { return wentBackVector(new io.cortexkit.alfonso.bridge.flat.InPermissionsWentBackNotice.Vector()); }
+  public io.cortexkit.alfonso.bridge.flat.InPermissionsWentBackNotice.Vector wentBackVector(io.cortexkit.alfonso.bridge.flat.InPermissionsWentBackNotice.Vector obj) { int o = __offset(14); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createInPermissionsPage(FlatBufferBuilder builder,
       int holdersOffset,
       boolean nothing,
       long checkedAt,
       int notesOffset,
-      int saidOffset) {
-    builder.startTable(5);
+      int saidOffset,
+      int wentBackOffset) {
+    builder.startTable(6);
     InPermissionsPage.addCheckedAt(builder, checkedAt);
+    InPermissionsPage.addWentBack(builder, wentBackOffset);
     InPermissionsPage.addSaid(builder, saidOffset);
     InPermissionsPage.addNotes(builder, notesOffset);
     InPermissionsPage.addHolders(builder, holdersOffset);
@@ -61,7 +68,7 @@ public final class InPermissionsPage extends Table {
     return InPermissionsPage.endInPermissionsPage(builder);
   }
 
-  public static void startInPermissionsPage(FlatBufferBuilder builder) { builder.startTable(5); }
+  public static void startInPermissionsPage(FlatBufferBuilder builder) { builder.startTable(6); }
   public static void addHolders(FlatBufferBuilder builder, int holdersOffset) { builder.addOffset(0, holdersOffset, 0); }
   public static int createHoldersVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startHoldersVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
@@ -73,6 +80,9 @@ public final class InPermissionsPage extends Table {
   public static void addSaid(FlatBufferBuilder builder, int saidOffset) { builder.addOffset(4, saidOffset, 0); }
   public static int createSaidVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startSaidVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addWentBack(FlatBufferBuilder builder, int wentBackOffset) { builder.addOffset(5, wentBackOffset, 0); }
+  public static int createWentBackVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startWentBackVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endInPermissionsPage(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

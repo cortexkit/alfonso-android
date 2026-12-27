@@ -19,7 +19,9 @@ fn every_recorded_answer_shows_its_page() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let list =
         fs::read_to_string(root.join("fixtures/SHA256SUMS")).expect("the list of the samples");
-    let files: Vec<&str> = list.lines().map(|line| &line[66..]).collect();
+    let files: Vec<&str> = (list.lines().map(|line| &line[66..]))
+        .filter(|file| !file.starts_with(WITH_CAUSES))
+        .collect();
     assert_eq!(files.len(), 42);
     let mut seen: Vec<String> = Vec::new();
     for file in files {
@@ -46,6 +48,43 @@ fn every_recorded_answer_shows_its_page() {
         );
     }
     assert_eq!(pages.len(), expected.len());
+}
+
+/// Answers of a newer computer that also say why.
+const WITH_CAUSES: &str = "reasons-v1-pretag";
+
+fn without_causes(of: &Value) -> Value {
+    match of {
+        Value::Object(members) => (members.iter())
+            .filter(|(name, _)| *name != "causes")
+            .map(|(name, value)| (name.clone(), without_causes(value)))
+            .collect(),
+        Value::Array(all) => all.iter().map(without_causes).collect(),
+        other => other.clone(),
+    }
+}
+
+/// That the computer says why, beside everything else, takes nothing away from what a page shows today.
+#[test]
+fn an_answer_with_causes_shows_the_same_page() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let list =
+        fs::read_to_string(root.join("fixtures/SHA256SUMS")).expect("the list of the samples");
+    let mut seen = 0;
+    for file in list.lines().map(|line| &line[66..]) {
+        if !file.starts_with(WITH_CAUSES) {
+            continue;
+        }
+        let with = sample(file);
+        let before = without_causes(&with);
+        assert_ne!(with, before, "{file}");
+        let mut parts = [Vec::new(), Vec::new()];
+        walk(&with, "", &mut parts[0]);
+        walk(&before, "", &mut parts[1]);
+        assert_eq!(parts[0], parts[1], "{file}");
+        seen += parts[0].len();
+    }
+    assert!(seen > 10, "{seen}");
 }
 
 /// Finds each answer in a sample. The samples have several shapes.
@@ -396,8 +435,8 @@ fn changed(exchange: &Value) -> Option<String> {
 /// The recorded watch of a phone: it begins with the digest of the list, and a notice reads the list anew.
 #[test]
 fn the_recorded_watch_of_a_phone() {
-    let watch = sample("connections-app-v1.23/phone-watch.json");
-    let list = sample("connections-app-v1.23/phone-overview.json");
+    let watch = sample("connections-app-v1.24/phone-watch.json");
+    let list = sample("connections-app-v1.24/phone-overview.json");
     let mut bench = Bench::new(1);
     bench.does(Event::Front(Some(Front::List)));
     bench.hears("connections.overview", &list["reply"]["body"]);
@@ -465,7 +504,7 @@ fn the_recorded_questions_are_ours() {
         count += 1;
     };
     for file in ["tools", "phone-tools-held", "phone-tools-pinned"] {
-        look(&sample(&format!("connections-app-v1.23/{file}.json")));
+        look(&sample(&format!("connections-app-v1.24/{file}.json")));
     }
     for (file, name) in [
         ("app-ops", "policies_list"),
@@ -473,7 +512,7 @@ fn the_recorded_questions_are_ours() {
         ("wildcard-action-rule", "policies_list"),
         ("rule-id-join", "policies_list_before"),
     ] {
-        look(&sample(&format!("person-action-rules-v1.10/{file}.json"))[name]);
+        look(&sample(&format!("person-action-rules-v1.11/{file}.json"))[name]);
     }
     assert_eq!(count, 7);
 }
@@ -481,7 +520,7 @@ fn the_recorded_questions_are_ours() {
 /// The id of a rule is the same in the list of the permissions, so removing it there removes it here.
 #[test]
 fn a_recorded_rule_is_removed_under_its_own_id() {
-    let sample = sample("person-action-rules-v1.10/rule-id-join.json");
+    let sample = sample("person-action-rules-v1.11/rule-id-join.json");
     let its = row("shared");
     let mut bench = Bench::opened(&its, &sample["policies_list_before"]["reply"]["body"]);
     let rules = bench.policies().rules;

@@ -5,6 +5,7 @@ import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.documents.Opening
 import io.cortexkit.alfonso.bridge.notes.Document
 import io.cortexkit.alfonso.bridge.notes.ReviewId
+import io.cortexkit.alfonso.bridge.words.Misled
 
 /** The tab "Artifacts" on the page of a Fonso. */
 data class Page(
@@ -99,7 +100,12 @@ sealed interface Opens {
     data class WebPage(val opening: Opening) : Opens
 
     /** An address in the browser. */
-    data class Web(val address: String) : Opens
+    data class Web(
+        /** The address that opens, even if the title names another site. */
+        val address: String,
+        /** The warning to show if the title and the address name different sites. */
+        val misled: Misled?,
+    ) : Opens
 
     /** Nothing that this phone can show. */
     data object Nothing : Opens

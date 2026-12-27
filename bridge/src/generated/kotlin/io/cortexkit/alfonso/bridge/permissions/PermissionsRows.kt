@@ -884,8 +884,28 @@ data class Page(
     val notes: List<Note>,
     /** What modules said after a revoke. */
     val said: List<Said>,
+    /** Notices of restored permissions, in pairing order. */
+    val wentBack: List<WentBackNotice>,
 ) {
     override fun toString() = "Page(..)"
+}
+
+/**
+ * A computer restored an older copy of its permissions.
+ *
+ * Its text says nothing about what it holds, because that belongs into no record.
+ */
+data class WentBackNotice(
+    /** The paired computer named on the card. */
+    val computer: ComputerName,
+    /** The day of the restored copy, in Unix milliseconds. */
+    val toMs: Long,
+    /** When the computer noticed the restore, in Unix milliseconds. This identifies the notice. */
+    val noticedAtMs: Long,
+    /** The computer offers the operation that acknowledges this notice. */
+    val canDismiss: Boolean,
+) {
+    override fun toString() = "WentBackNotice(..)"
 }
 
 /**

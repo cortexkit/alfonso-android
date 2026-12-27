@@ -253,7 +253,7 @@ object InstallWords {
             is Pale.CannotBeSigned -> say(R.string.choice_unreadable)
             Pale.ComputerTooOld -> say(R.string.no_too_old, comp.inside())
             Pale.NotReadYet -> say(R.string.no_not_read_yet, comp.inside())
-            is Pale.NotHere -> SignedWords.notHere(pale.why, comp, comp)
+            is Pale.NotHere -> OutsideApprovalWords.notHere(pale.why, comp, comp)
         }
     }
 
@@ -282,9 +282,9 @@ object InstallWords {
         InstallLine.NoAnswer -> say(R.string.pkg_line_no_answer, computerName(computer).first())
         InstallLine.PermissionsChanged -> say(R.string.pkg_permissions_changed)
         InstallLine.NothingApproved -> say(R.string.line_nothing_approved)
-        is InstallLine.NoCheck -> ApprovalWords.noCheck(line.why)
+        is InstallLine.NoCheck -> OutsideApprovalWords.noCheck(line.why)
         // A review is signed for the computer that has made it, so the vault in these sentences is always that computer's.
-        is InstallLine.Signed -> computerName(computer).takeIf { !computer.isNullOrBlank() }.let { SignedWords.line(line.line, it, it) }
+        is InstallLine.Signed -> computerName(computer).takeIf { !computer.isNullOrBlank() }.let { OutsideApprovalWords.line(line.line, it, it) }
     }
 
     fun changedBanner(page: InstallPage): Sentence? = if (page.changed != null) say(R.string.pkg_review_changed) else null

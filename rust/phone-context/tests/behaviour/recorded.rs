@@ -2,7 +2,7 @@
 
 use std::{fmt::Write, fs, path::Path};
 
-use phone_context::{Event, StepRow};
+use phone_context::{Event, Fills, Older, StepRow, StepsStand, Tokens};
 
 use crate::support::*;
 
@@ -55,6 +55,9 @@ fn every_recorded_answer_shows_its_page() {
 fn shown(name: &str, as_it_came: &str, sample: &Value) -> String {
     let folder = name;
     let (_, file) = name.rsplit_once('/').expect("a folder");
+    if folder.starts_with("usage-steps-context-v1/") {
+        return snapshots(sample);
+    }
     if folder.starts_with("mc-") {
         return match sample["request"]["method"].as_str().expect("a method") {
             "context.watch" => context_notice(sample),
@@ -91,6 +94,119 @@ fn shown(name: &str, as_it_came: &str, sample: &Value) -> String {
     assert!(file.starts_with("row-"), "nobody reads {name}");
     let page = format!(r#"{{"rows":[{as_it_came}],"next":null,"through":"c1"}}"#);
     feed(&page, sample.clone())
+}
+
+fn snapshots(sample: &Value) -> String {
+    let cases = sample.as_array().expect("recorded exchanges");
+    assert_eq!(cases.len(), 7);
+    let parts = |case: usize| (&cases[case]["request"], &cases[case]["reply"]);
+    let (first, latest_two) = parts(0);
+    assert_eq!(first["params"]["limit"], 2);
+    let mut phone = snapshot_phone("chat");
+    assert_eq!(phone.last(SNAPSHOT), &parts(3).0["params"]);
+    phone.notice(FEED_WATCH, &json!({"through": "c3"}));
+    phone.answers(SNAPSHOT, latest_two);
+    assert_eq!(phone.screen.ids(), ["third", "second"]);
+    assert_eq!(phone.facts().steps, StepsStand::Current);
+    assert_eq!(phone.count(FEED), 0);
+    assert_eq!(phone.facts().older, Older::Exist);
+
+    phone.nears_the_end();
+    let (older, first_step) = parts(1);
+    assert_eq!(phone.last(SNAPSHOT), &older["params"]);
+    phone.answers(SNAPSHOT, first_step);
+    assert_eq!(phone.facts().older, Older::Nothing);
+    assert_eq!(phone.screen.ids(), ["third", "second", "first"]);
+    phone.notice(FEED_WATCH, &json!({"through": "c6"}));
+    let (feed, more) = parts(2);
+    let sent = with(feed["params"].clone(), json!({"limit": 200}));
+    assert_eq!(
+        phone.last(FEED),
+        &sent,
+        "the older page's through is not a live position"
+    );
+    phone.answers(FEED, more);
+    assert_eq!(phone.screen.ids(), ["fourth", "third", "second", "first"]);
+
+    let (request, all) = parts(3);
+    let mut full = snapshot_phone("chat");
+    assert_eq!(full.last(SNAPSHOT), &request["params"]);
+    full.answers(SNAPSHOT, all);
+    assert_eq!(phone.screen.rows, full.screen.rows);
+
+    let (request, unmanaged) = parts(4);
+    assert_eq!(request["params"]["origin"], "unmanaged");
+    let mut outside = snapshot_phone("chat");
+    assert!(outside.last(SNAPSHOT).get("origin").is_none());
+    outside.answers(SNAPSHOT, unmanaged);
+    assert_eq!(outside.screen.ids(), ["outside"]);
+
+    let (request, empty) = parts(5);
+    let quiet = quiet_snapshot(request, empty);
+
+    let (request, failed) = parts(6);
+    let mut stops = snapshot_phone("stops");
+    assert_eq!(
+        stops.last(SNAPSHOT)["session"],
+        request["params"]["session"]
+    );
+    stops.answers(SNAPSHOT, failed);
+    assert_eq!(stops.screen.ids(), ["failed-2", "failed-1"]);
+    stops.answers(RUNNER, &runner("runs"));
+    stops.answers(SECTION, &not_managed());
+    assert_eq!(
+        stops.facts().fills,
+        Fills::NotManaged {
+            provider: Some(Tokens {
+                count: 64,
+                is_estimate: true
+            }),
+        }
+    );
+    assert_eq!(stops.facts().cache.steps, 2);
+
+    format!(
+        "newest: {:?}\nolder: {:?}\nupdated: {:?}\nwhole: {:?}\nunmanaged: {:?}\nquiet: {:?}\nfailed: {:?}, {}",
+        ["third", "second"],
+        ["third", "second", "first"],
+        phone.screen.ids(),
+        full.screen.ids(),
+        outside.screen.ids(),
+        quiet.screen.ids(),
+        stops.screen.ids(),
+        64
+    )
+}
+
+fn snapshot_phone(session: &str) -> Phone {
+    let mut phone = Phone::alone();
+    phone.tracker_session(Some(1), true);
+    phone.opens("ag_fay", "pi", session);
+    phone.stands(FEED_WATCH);
+    phone
+}
+
+fn quiet_snapshot(request: &Value, answer: &Value) -> Phone {
+    let mut phone = snapshot_phone("quiet");
+    assert_eq!(phone.last(SNAPSHOT), &request["params"]);
+    phone.answers(SNAPSHOT, answer);
+    assert!(phone.screen.rows.is_empty());
+    assert_eq!(phone.facts().steps, StepsStand::Current);
+    let asked: Vec<_> = phone
+        .asked
+        .iter()
+        .map(|(op, _)| *op)
+        .filter(|op| [FEED_WATCH, SNAPSHOT, FEED, HISTORY].contains(op))
+        .collect();
+    assert_eq!(asked, [FEED_WATCH, SNAPSHOT]);
+    phone
+}
+
+#[test]
+fn a_quiet_chat_costs_one_watch_and_one_question() {
+    let text = include_str!("../../fixtures/usage-steps-context-v1/cases.json");
+    let cases: Value = serde_json::from_str(text).expect("recorded exchanges");
+    quiet_snapshot(&cases[5]["request"], &cases[5]["reply"]);
 }
 
 fn text(value: &Value, or: &str) -> String {

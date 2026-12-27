@@ -7,7 +7,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.bridge.approval.ChangeRow
-import io.cortexkit.alfonso.bridge.approval.Page
 import io.cortexkit.alfonso.bridge.approval.Part
 import io.cortexkit.alfonso.bridge.approval.Signed
 import io.cortexkit.alfonso.bridge.signed.Change
@@ -19,11 +18,9 @@ import io.cortexkit.alfonso.ui.Card
 import io.cortexkit.alfonso.ui.Fact
 import io.cortexkit.alfonso.ui.InLine
 import io.cortexkit.alfonso.ui.Letters
-import io.cortexkit.alfonso.ui.Line
 import io.cortexkit.alfonso.ui.PageScope
 import io.cortexkit.alfonso.ui.Paragraph
 import io.cortexkit.alfonso.ui.Row
-import io.cortexkit.alfonso.ui.RowsCard
 import io.cortexkit.alfonso.ui.Sign
 import io.cortexkit.alfonso.ui.SignOf
 import io.cortexkit.alfonso.ui.Start
@@ -34,10 +31,16 @@ import io.cortexkit.alfonso.ui.exact
 import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.plus
 import io.cortexkit.alfonso.ui.say
+import io.cortexkit.alfonso.ui.things.say
 import io.cortexkit.alfonso.words.R
-import io.cortexkit.alfonso.words.SettingsWords
 import io.cortexkit.alfonso.words.partName
-import io.cortexkit.alfonso.words.Line as Said
+import io.cortexkit.alfonso.bridge.approvalwords.ChangeWords
+import io.cortexkit.alfonso.bridge.approvalwords.EntryWords
+import io.cortexkit.alfonso.bridge.approvalwords.PolicyWords
+import io.cortexkit.alfonso.bridge.approvalwords.SettingValue
+import io.cortexkit.alfonso.bridge.approvalwords.StartWords
+import io.cortexkit.alfonso.bridge.approvalwords.SettingsWords as SharedSettings
+import io.cortexkit.alfonso.words.applicationSentence
 
 /**
  * The changes of a computer's settings, those that loosen a protection first. The computer says them in words, and nobody has signed the words. So
@@ -45,22 +48,25 @@ import io.cortexkit.alfonso.words.Line as Said
  *
  * Then everything else that a yes does: a part that this page left out would be one that nobody has allowed.
  */
-internal fun PageScope.settings(page: Page, signed: Signed, settings: Settings, isExact: Boolean, turnsExact: () -> Unit) {
+internal fun PageScope.settings(signed: Signed, settings: Settings, isExact: Boolean, turnsExact: () -> Unit, shared: SharedSettings?) {
     val rows = signed.changes
     // The rows stand in the order of the core. A module begins a card each time it comes.
     var at = 0
     while (at < rows.size) {
         val module = moduleOf(rows[at], settings)
         val end = (at until rows.size).firstOrNull { moduleOf(rows[it], settings) != module } ?: rows.size
-        val some = rows.subList(at, end)
-        section(some.first().words?.module?.let { own(it.written()) } ?: say(partName(module)))
-        rowsCard(some, { "change ${it.change}" }) { row -> AChange(row, settings.changes.getOrNull(row.change.toInt()), isExact, page) }
+        val some = (at until end).toList()
+        section(rows[at].words?.module?.let { own(it.written()) } ?: shared?.changes?.getOrNull(at)?.module?.let { say(it.applicationSentence()) } ?: say(partName(module)))
+        rowsCard(some, { "change ${rows[it].change}" }) { position ->
+            val row = rows[position]
+            AChange(row, settings.changes.getOrNull(row.change.toInt()), isExact, shared?.changes?.getOrNull(position))
+        }
         at = end
     }
     if (rows.any { it.words != null }) item("exact") {
-        Column(Modifier.padding(horizontal = 22.dp)) { TextLink(say(R.string.settings_exact), turnsExact) }
+        Column(Modifier.padding(horizontal = 22.dp)) { TextLink(shared?.exact?.let { say(it) } ?: say(R.string.settings_exact), turnsExact) }
     }
-    also(page, settings)
+    also(settings, shared)
 }
 
 private fun moduleOf(row: ChangeRow, settings: Settings) = settings.changes.getOrNull(row.change.toInt())?.moduleId.orEmpty()
@@ -73,9 +79,8 @@ internal fun List<Part>.written() = joinToString("") {
         is Part.Lookalike -> it.text
     }
 }
-
 @Composable
-private fun AChange(row: ChangeRow, change: Change?, isExact: Boolean, page: Page) = Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+private fun AChange(row: ChangeRow, change: Change?, isExact: Boolean, shared: ChangeWords?) = Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
     val words = row.words
     if (words != null) {
         Paragraph(own(words.title.written()), Letters.Title)
@@ -84,13 +89,18 @@ private fun AChange(row: ChangeRow, change: Change?, isExact: Boolean, page: Pag
     if (change != null && (words == null || isExact)) {
         // Without the computer's words nothing else says which module it is, if the app has no name for it.
         Paragraph(if (words == null) exact(change.moduleId) + exact(change.path) else exact(change.path), Letters.Code, if (words == null) Tone.Ink else Tone.Soft)
-        val (from, to) = SettingsWords.values(change)
-        FromTo(say(from), say(to))
-        FromTo(say(SettingsWords.source(change.oldSource)), say(SettingsWords.source(change.newSource)), isSmall = true)
+        shared?.values?.let { (from, to) -> FromTo(value(from), value(to)) }
+        shared?.sources?.let { (from, to) -> FromTo(say(from), say(to), isSmall = true) }
+        shared?.applies?.let { Paragraph(say(it), Letters.Small) }
         change.projectId?.let { Fact(Sign.Folder, exact(it)) }
-        Paragraph(say(SettingsWords.applies(change, page.computer)), Letters.Small)
     }
-    if (row.loosens) Fact(Sign.Warning, say(R.string.settings_loosens), Tone.Amber)
+    if (row.loosens) Fact(Sign.Warning, shared?.loosens?.let { say(it) } ?: say(R.string.settings_loosens), Tone.Amber)
+}
+
+@Composable
+private fun value(value: SettingValue): Words = when (value) {
+    is SettingValue.App -> say(value.sentence)
+    is SettingValue.Own -> exact(value.text)
 }
 
 /** The value before and the one after it, as one thing for TalkBack. */
@@ -103,16 +113,15 @@ private fun FromTo(from: Words, to: Words, isSmall: Boolean = false) = Column(Mo
     }
 }
 
-private fun PageScope.also(page: Page, settings: Settings) {
-    val computer = page.computer
-    settings.safetyLevel?.let { level ->
-        section(say(R.string.settings_safety))
-        item("safety") { Card { Paragraph(say(SettingsWords.safetyLevel(level)), Letters.Title) } }
+private fun PageScope.also(settings: Settings, words: SharedSettings?) {
+    words?.safety?.let { (title, value) ->
+        section(say(title.applicationSentence()))
+        item("safety") { Card { Paragraph(say(value), Letters.Title) } }
     }
     settings.replaces?.let { one ->
         item("replaces") {
             Card {
-                Fact(Sign.Warning, say(SettingsWords.replaces(one, computer)), Tone.Amber)
+                words?.replaces?.let { Fact(Sign.Warning, say(it), Tone.Amber) }
                 Fact(Sign.Box, exact(one.moduleId))
                 one.path?.let { Fact(Sign.File, exact(it)) }
                 if (one.message.isNotBlank()) Paragraph(own(one.message), Letters.Code, Tone.Soft)
@@ -120,29 +129,33 @@ private fun PageScope.also(page: Page, settings: Settings) {
         }
     }
     settings.policies.forEachIndexed { at, policy ->
-        section(say(SettingsWords.policy(policy)))
-        item("policy $at") { APolicy(policy) }
+        val said = words?.policies?.getOrNull(at)
+        said?.title?.let { section(say(it.applicationSentence())) }
+        item("policy $at") { APolicy(policy, said) }
     }
-    if (settings.starts.isNotEmpty()) section(say(R.string.settings_programs))
-    settings.starts.forEachIndexed { at, start -> item("start $at") { AStart(start) } }
+    if (settings.starts.isNotEmpty()) section(words?.programsTitle?.let { say(it.applicationSentence()) } ?: say(R.string.settings_programs))
+    settings.starts.forEachIndexed { at, start -> item("start $at") { AStart(start, words?.starts?.getOrNull(at)) } }
     if (settings.files.isNotEmpty()) {
-        section(say(R.string.settings_files))
-        rowsCard(settings.files.withIndex().toList(), { "file ${it.index}" }) { (_, file) ->
-            Row(say(SettingsWords.file(file)), exact("${file.folder}/${file.file}"), Start.ASign(Sign.File), over = say(SettingsWords.scope(file.scope)))
+        section(words?.filesTitle?.let { say(it.applicationSentence()) } ?: say(R.string.settings_files))
+        rowsCard(settings.files.withIndex().toList(), { "file ${it.index}" }) { (at, file) ->
+            val said = words?.files?.getOrNull(at)
+            Row(said?.first?.let { say(it) }, exact("${file.folder}/${file.file}"), Start.ASign(Sign.File), over = said?.second?.let { say(it) })
         }
     }
     if (settings.projects.isNotEmpty()) {
-        section(say(R.string.folders_projects))
+        section(words?.projectsTitle?.let { say(it.applicationSentence()) } ?: say(R.string.folders_projects))
         item("projects") { Card { for (one in settings.projects) Fact(Sign.Folder, exact(one)) } }
     }
     settings.effect?.let { effect ->
-        val whole = SettingsWords.effect(effect)
-        if (whole.isNotEmpty() || effect.modules.isNotEmpty()) section(say(R.string.settings_when))
-        if (whole.isNotEmpty()) item("effect") { Card { for (one in whole) Fact(Sign.Clock, say(one)) } }
-        rowsCard(effect.modules.withIndex().toList(), { "module ${it.index}" }) { (_, module) ->
+        words?.effectsTitle?.let { section(say(it.applicationSentence())) }
+        if (words?.effects?.isNotEmpty() == true) item("effect") {
+            Card { for (one in words.effects) Fact(Sign.Clock, say(one)) }
+        }
+        rowsCard(effect.modules.withIndex().toList(), { "module ${it.index}" }) { (at, module) ->
             Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-                Paragraph(say(partName(module.moduleId)), Letters.Title)
-                for (one in SettingsWords.effect(module, computer)) Paragraph(say(one))
+                val said = words?.modules?.getOrNull(at)
+                said?.first?.let { Paragraph(say(it), Letters.Title) }
+                for (one in said?.second.orEmpty()) Paragraph(say(one))
                 for (one in module.held) Paragraph(exact(one), Letters.Code, Tone.Soft)
                 if (module.explanation.isNotBlank()) Paragraph(own(module.explanation), Letters.Small)
             }
@@ -150,26 +163,27 @@ private fun PageScope.also(page: Page, settings: Settings) {
         effect.programs.forEachIndexed { at, one ->
             item("back $at") {
                 Card {
-                    Paragraph(say(partName(one.moduleId)), Letters.Title)
+                    val said = words?.rollback?.getOrNull(at)
+                    said?.title?.let { Paragraph(say(it), Letters.Title) }
                     Paragraph(own(one.input), Letters.Small)
-                    FromTo(say(SettingsWords.program(one.approvedThen)), say(SettingsWords.program(one.onDiskNow)))
+                    said?.let { FromTo(value(it.approvedThen), value(it.onDiskNow)) }
                 }
             }
         }
     }
     if (settings.notShown.isNotEmpty()) {
-        section(say(R.string.settings_not_shown))
+        section(words?.notShown?.let { say(it.applicationSentence()) } ?: say(R.string.settings_not_shown))
         item("not shown") { Card { for (one in settings.notShown) Fact(Sign.Warning, own(one), Tone.Ink) } }
     }
 }
 
 @Composable
-private fun APolicy(policy: Policy) = Card {
-    SettingsWords.policyNote(policy)?.let { Paragraph(say(it), Letters.Body) }
+private fun APolicy(policy: Policy, words: PolicyWords?) = Card {
+    words?.note?.let { Paragraph(say(it), Letters.Body) }
     when (policy) {
-        is Policy.Declaration -> for (one in policy.entries) AnEntry(one)
-        is Policy.OwnSettings -> for (one in policy.entries.orEmpty()) AnEntry(one)
-        is Policy.ReviewedProgram -> FromTo(policy.old?.let(::exact) ?: say(R.string.program_none), policy.new?.let(::exact) ?: say(R.string.program_none))
+        is Policy.Declaration -> policy.entries.forEachIndexed { at, one -> AnEntry(one, words?.entries?.getOrNull(at)) }
+        is Policy.OwnSettings -> policy.entries.orEmpty().forEachIndexed { at, one -> AnEntry(one, words?.entries?.getOrNull(at)) }
+        is Policy.ReviewedProgram -> words?.programs?.let { (from, to) -> FromTo(value(from), value(to)) }
         is Policy.LayerFile -> Unit
     }
     val reason = when (policy) {
@@ -182,28 +196,30 @@ private fun APolicy(policy: Policy) = Card {
 }
 
 @Composable
-private fun AnEntry(entry: Entry) = Column(Modifier.padding(vertical = 4.dp)) {
+private fun AnEntry(entry: Entry, words: EntryWords?) = Column(Modifier.padding(vertical = 4.dp)) {
     Paragraph(exact(entry.path.joinToString(".")), Letters.Code)
-    val (from, to) = SettingsWords.values(entry)
-    if (from != null && to != null) FromTo(say(from), say(to))
-    else {
-        Paragraph(say(SettingsWords.entry(entry)), Letters.Small)
-        (from ?: to)?.let { Paragraph(say(it)) }
+    if (words != null) {
+        val from = words.before?.let { value(it) }
+        val to = words.after?.let { value(it) }
+        if (from != null && to != null) FromTo(from, to)
+        else {
+            words.title?.let { Paragraph(say(it), Letters.Small) }
+            (from ?: to)?.let { Paragraph(it) }
+        }
     }
 }
 
 @Composable
-private fun AStart(start: ModuleStart) = Card {
-    Paragraph(say(partName(start.moduleId)), Letters.Title)
-    SettingsWords.start(start)?.let { Paragraph(say(it)) }
-    for (one in start.programs) {
+private fun AStart(start: ModuleStart, words: StartWords?) = Card {
+    words?.title?.let { Paragraph(say(it), Letters.Title) }
+    words?.note?.let { Paragraph(say(it)) }
+    for ((at, one) in start.programs.withIndex()) {
         Paragraph(own(one.input), Letters.Small)
-        for ((launch, tone) in listOf(one.old to Tone.Soft, one.new to Tone.Ink)) Launched(SettingsWords.program(launch), tone)
+        val programs = words?.programs?.getOrNull(at)
+        if (programs != null) for ((launch, tone) in listOf(programs.first to Tone.Soft, programs.second to Tone.Ink)) {
+            Column(Modifier.padding(vertical = 4.dp)) {
+                for (part in launch) Paragraph(value(part), if (part is SettingValue.Own) Letters.Code else Letters.Body, tone)
+            }
+        }
     }
-}
-
-/** Each part that a program is started with on a line of its own: one can have spaces in it. */
-@Composable
-private fun Launched(parts: List<Said>, tone: Tone) = Column(Modifier.padding(vertical = 4.dp)) {
-    for (part in parts) if (part is Said.Own) Paragraph(exact(part.text), Letters.Code, tone) else Paragraph(say(part), tone = tone)
 }

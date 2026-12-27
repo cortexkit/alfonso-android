@@ -31,7 +31,7 @@
 //! ```
 //! use phone_install::{Action, Asked, ComputerName, Event, Install, Now, PackageKind, State, What};
 //!
-//! let now = Now { steady: 0, real: 1_800_000_000_000 };
+//! let now = Now { steady: 0, real: 1_800_000_000_000, lasting: 1_800_000_000_000 };
 //! let (mut install, _) = Install::start(Vec::new(), now);
 //! let studio = ComputerName { id: "studio's id".into(), name: "studio".into() };
 //! install.handle(Event::Computers(vec![studio]), now);

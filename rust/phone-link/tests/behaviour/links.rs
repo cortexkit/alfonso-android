@@ -469,3 +469,31 @@ fn a_computer_that_is_too_old_or_too_new_stands_so_until_the_next_session() {
         assert!(!matches!(stands(&said), None | Some(Standing::TooOld(_))));
     }
 }
+
+#[test]
+fn the_unpair_hint_waits_a_minute_without_an_interruption_or_sleep() {
+    use phone_link::{Away, Event, Keeper};
+
+    let mut keeper = Keeper::new(1);
+    keeper.handle(Event::SignedIn(true), 0);
+    keeper.handle(Event::Paired(vec![ONE]), 0);
+    let link = keeper
+        .handle(Event::Front, 0)
+        .into_iter()
+        .find_map(|action| match action {
+            Action::Connect(_, link) => Some(link),
+            _ => None,
+        })
+        .unwrap();
+    let hint = Action::Stands(ONE, Standing::MayBeUnpaired);
+    let closed = Event::LinkAway(link, Some(Away::ClosedWithoutAnswer));
+    keeper.handle(closed.clone(), 1_000);
+    assert!(!keeper.handle(Event::Tick, 60_999).contains(&hint));
+    keeper.handle(Event::LinkAway(link, None), 61_000);
+    keeper.handle(closed.clone(), 62_000);
+    assert!(!keeper.handle(Event::PhoneSlept, 125_000).contains(&hint));
+    assert!(!keeper.handle(Event::Tick, 184_999).contains(&hint));
+    assert!(keeper.handle(Event::Tick, 185_000).contains(&hint));
+    keeper.handle(Event::SessionUp(link), 185_001);
+    assert!(!keeper.handle(closed, 186_000).contains(&hint));
+}

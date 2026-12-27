@@ -32,12 +32,11 @@ import io.cortexkit.alfonso.ui.OnlyThisWindow
 import io.cortexkit.alfonso.ui.rememberSheet
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.ui.timed
-import io.cortexkit.alfonso.words.ApprovalWords
+import io.cortexkit.alfonso.words.OutsideApprovalWords
 import io.cortexkit.alfonso.words.MakeupWords
 import io.cortexkit.alfonso.words.Means
 import io.cortexkit.alfonso.words.PermissionWords
 import io.cortexkit.alfonso.words.R
-import io.cortexkit.alfonso.words.SignedWords
 import kotlinx.coroutines.launch
 
 /**
@@ -62,7 +61,7 @@ internal fun PluginSheet(asked: SignSheet, cannotSign: NotHere?, computer: Compu
         foot = {
             if (cannotSign == null) {
                 if (isSigning) MainButton(say(R.string.approval_verifying), {}, Press.UnderWay)
-                else if (isRead) MainButton(say(ApprovalWords.allowWith(means)), { does(OnMakeup.Signs(sheet.id)) }, sign = Sign.Finger)
+                else if (isRead) MainButton(say(OutsideApprovalWords.allowWith(means)), { does(OnMakeup.Signs(sheet.id)) }, sign = Sign.Finger)
                 else MainButton(say(R.string.text_scroll), { scope.launch { state.goOn() } }, look = ButtonLook.Quiet)
             }
             MainButton(say(R.string.cancel), closes, look = ButtonLook.Plain)
@@ -80,7 +79,7 @@ internal fun PluginSheet(asked: SignSheet, cannotSign: NotHere?, computer: Compu
             }
         }
         Paragraphs(PermissionWords.afterwards(sheet).map { say(it) })
-        val why = cannotSign?.let { SignedWords.notHere(it, computer, computer) } ?: PermissionWords.notSigned(sheet)
+        val why = cannotSign?.let { OutsideApprovalWords.notHere(it, computer, computer) } ?: PermissionWords.notSigned(sheet)
         if (why != null) Wash(null) { Paragraph(say(why), tone = Tone.Ink) }
     }
 }

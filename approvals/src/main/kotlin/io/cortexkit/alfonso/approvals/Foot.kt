@@ -15,7 +15,6 @@ import io.cortexkit.alfonso.bridge.AppPart
 import io.cortexkit.alfonso.bridge.approval.AtVault
 import io.cortexkit.alfonso.bridge.approval.Ending
 import io.cortexkit.alfonso.bridge.approval.FieldState
-import io.cortexkit.alfonso.bridge.approval.Kind
 import io.cortexkit.alfonso.bridge.approval.Line
 import io.cortexkit.alfonso.bridge.approval.NoYes
 import io.cortexkit.alfonso.bridge.approval.NotHere
@@ -26,7 +25,6 @@ import io.cortexkit.alfonso.bridge.approval.Settled
 import io.cortexkit.alfonso.bridge.approval.State
 import io.cortexkit.alfonso.bridge.approval.TextIs
 import io.cortexkit.alfonso.bridge.approval.TicksAllow
-import io.cortexkit.alfonso.bridge.signed.Facts
 import io.cortexkit.alfonso.ui.ButtonLook
 import io.cortexkit.alfonso.ui.Card
 import io.cortexkit.alfonso.ui.CodeBox
@@ -41,19 +39,14 @@ import io.cortexkit.alfonso.ui.Sign
 import io.cortexkit.alfonso.ui.Start
 import io.cortexkit.alfonso.ui.Tone
 import io.cortexkit.alfonso.ui.Words
-import io.cortexkit.alfonso.ui.clock
 import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.say
+import io.cortexkit.alfonso.ui.things.say
+import io.cortexkit.alfonso.ui.saidAs
 import io.cortexkit.alfonso.ui.things.packagesOf
 import io.cortexkit.alfonso.ui.things.rememberOffers
-import io.cortexkit.alfonso.ui.timed
-import io.cortexkit.alfonso.words.Ages
-import io.cortexkit.alfonso.words.ApprovalWords
-import io.cortexkit.alfonso.words.Heading
-import io.cortexkit.alfonso.words.Means
 import io.cortexkit.alfonso.words.R
-import io.cortexkit.alfonso.words.SettingsWords
-import io.cortexkit.alfonso.words.SignedWords
+import io.cortexkit.alfonso.bridge.approvalwords.Shown
 
 /**
  * Everything at the foot of an approval: the answers, or how it stands once one was given.
@@ -68,8 +61,9 @@ import io.cortexkit.alfonso.words.SignedWords
  */
 @Immutable
 internal class Foot(
-    private val page: Page, private val means: Means, private val taps: Taps, private val goes: (ToApproval) -> Unit, private val wasSeen: Boolean, private val goesOn: () -> Unit,
+    private val page: Page, private val taps: Taps, private val goes: (ToApproval) -> Unit, private val wasSeen: Boolean, private val goesOn: () -> Unit,
     private val opensRows: (String) -> Unit, private val answers: (String) -> Unit,
+    private val words: Shown,
 ) {
     /** While a newer card is on its way the page stands as it was, and the core does nothing with what is pressed. */
     private val isOpen = page.state is State.Open || page.state == State.GivesWay
@@ -79,21 +73,20 @@ internal class Foot(
     private val yeses = offers.filter { it.allows && !it.isDangerous }
     val dangerous = offers.filter { it.isDangerous }
     val noes = offers.filter { !it.allows && !it.isDangerous }
-    private val heading = ApprovalWords.state(page)
     private val waits = page.text?.takeIf { isOpen && offers.any { one -> one.allows } }?.`is`
     private val signed = page.signed?.takeIf { isOpen }
 
-    val hasFoot = page.line != null || heading != null || yeses.isNotEmpty() || page.onlyDecline != null || signed?.let { it.yes != null || it.noYes != null } == true || waits != null
+    val hasFoot = page.line != null || words.state != null || yeses.isNotEmpty() || page.onlyDecline != null || signed?.let { it.yes != null || it.noYes != null } == true || waits != null
 
     @Composable
     fun Answers() {
-        val line = page.line?.takeUnless { it == Line.NotSent && page.what?.field?.cleared == true }
-            ?.let { ApprovalWords.line(it, page) }?.takeIf { it != heading?.title }
-        if (line != null) News { Noted(Sign.Warning, say(line), Tone.Amber) }
-        if (heading != null) return Stands(heading)
-        page.onlyDecline?.takeUnless { page.saysNothing }?.let { why -> Because(say(ApprovalWords.onlyDecline(why, page.who))) }
+        val said = words.line?.takeUnless { page.line == Line.NotSent && page.what?.field?.cleared == true }?.let { say(it) }
+        if (said != null) News { Noted(Sign.Warning, said, Tone.Amber) }
+        val state = words.state
+        if (state != null) return Stands(say(state.title).let { title -> state.spoken?.let { title.saidAs(say(it)) } ?: title }, state.line?.let { say(it) })
+        if (!page.saysNothing && page.onlyDecline != io.cortexkit.alfonso.bridge.approval.OnlyDecline.NotReadable) words.onlyDecline?.let { Because(say(it)) }
         when (waits) {
-            TextIs.Opening -> return MainButton(say(R.string.text_opening), {}, Press.UnderWay, ButtonLook.Quiet)
+            TextIs.Opening -> return MainButton(words?.toRead?.status?.let { say(it) } ?: say(R.string.text_opening), {}, Press.UnderWay, ButtonLook.Quiet)
             // Without the text there's only the no. The page says why, where the text would stand.
             TextIs.Failed, TextIs.NotOnThisPhone -> return
             is TextIs.Here -> if (!waits.wasRead) return GoesOn()
@@ -104,9 +97,11 @@ internal class Foot(
         val (unread, others) = yeses.partition { !wasSeen || it.waitsForTheEnd && it.signs?.rows?.onASheet == false }
         val signsLater = !wasSeen && signed?.yes != null
         if (unread.isNotEmpty() || signsLater) {
-            Noted(Sign.Down, say(R.string.ticks_to_the_end), Tone.Soft)
+            val wait = unread.firstNotNullOfOrNull { one -> optionWords(one)?.waits.takeIf { one.waitsForTheEnd } }
+            Noted(Sign.Down, wait?.let { say(it) } ?: say(R.string.ticks_to_the_end), Tone.Soft)
             GoesOn()
         }
+        words.media?.mayCostMore?.let { ApprovalNote(it) }
         others.forEachIndexed { at, one -> key(one.id) { Yes(one, isFirst = at == 0 && unread.isEmpty()) } }
         if (signed != null && !signsLater) Signs(signed)
     }
@@ -142,7 +137,7 @@ internal class Foot(
     /** The yes itself, on the sheet with everything that it allows. */
     @Composable
     fun YesOnSheet(one: Offer) = key(one.id) {
-        MainButton(titleOf(one), { answers(one.id) }, if (one.isReady) Press.Yes else press(one), if (one.isArmed) ButtonLook.Armed else ButtonLook.Dark, if (one.needsCheck) Sign.Finger else null, below = listOfNotNull(hintOf(one), ApprovalWords.thenATap(one)?.let { say(it) }))
+        MainButton(titleOf(one), { answers(one.id) }, if (one.isReady) Press.Yes else press(one), if (one.isArmed) ButtonLook.Armed else ButtonLook.Dark, if (one.needsCheck) Sign.Finger else null, below = listOfNotNull(hintOf(one), thenATap(one)))
     }
 
     /** One that stands apart. The first press only arms it, and then its words say what the next one does. */
@@ -162,50 +157,51 @@ internal class Foot(
 
     @Composable
     private fun titleOf(one: Offer): Words {
-        val lasting = one.signs?.choice ?: return own(one.label.text)
-        val clock = clock()
-        return timed { ApprovalWords.forGood(lasting, it, clock) } ?: say(R.string.choice_always)
+        optionWords(one)?.title?.let { return say(it) }
+        return own(one.label.text)
     }
 
     @Composable
-    private fun belowOf(one: Offer) = listOfNotNull(one.detail?.text?.let(::own)) + allowedBy(one) + listOfNotNull(hintOf(one), ApprovalWords.thenATap(one)?.let { say(it) })
+    private fun belowOf(one: Offer) = listOfNotNull(one.detail?.text?.let(::own)) + allowedBy(one) + listOfNotNull(hintOf(one), thenATap(one))
 
     /** The sentences are made of the bytes that this press signs, and the computers stand there with their names, all of them. */
     @Composable
     private fun allowedBy(one: Offer): List<Words> {
         val lasting = one.signs?.choice ?: return emptyList()
-        return lasting.lines.flatMap { line -> listOf(own(line.text)) + line.leavesOut.map(::own) } + packagesOf(lasting) +
-            listOfNotNull(SignedWords.replaces(lasting.permission)?.let { say(it) }, ApprovalWords.computers(lasting, areAll = true)?.let { say(it) })
+        val extra = listOfNotNull(optionWords(one)?.permission?.replaces, optionWords(one)?.permission?.computers).map { say(it) }
+        return lasting.lines.flatMap { line -> listOf(own(line.text)) + line.leavesOut.map(::own) } + packagesOf(lasting) + extra
     }
 
     @Composable
-    private fun hintOf(one: Offer) = ApprovalWords.hint(one)?.let { say(it) }
+    private fun hintOf(one: Offer) = optionWords(one)?.hint?.let { say(it) }
 
     @Composable
-    private fun noOf(one: Offer): Words {
-        if (one.label.text.isNotBlank()) return own(one.label.text)
-        val changes = (page.signed?.facts as? Facts.Settings)?.settings?.changes?.size?.toLong() ?: 0
-        return say(if (page.what?.kind == Kind.Settings && changes > 0) SettingsWords.undo(changes) else ApprovalWords.no())
-    }
+    private fun thenATap(one: Offer) = optionWords(one)?.thenATap?.let { say(it) }
+
+    private fun optionWords(one: Offer) = words.options.getOrNull(page.options.indexOfFirst { it.id == one.id })
+
+    @Composable
+    private fun noOf(one: Offer): Words = titleOf(one)
 
     /** Why an option can't be pressed. The core says that it can't, and each reason has its place on the page. */
     @Composable
     private fun press(one: Offer): Press {
         val pale = one.pale
-        val missing = page.sections.firstOrNull { !it.fits }?.let(ApprovalWords::missing)
-        val ticks = page.ticksAllow?.let(ApprovalWords::ticks)
-        val unread = page.text?.let(ApprovalWords::text)
+        val reason = (optionWords(one)?.pale ?: optionWords(one)?.waits)?.let { say(it) }
+        fun cannot() = Press.Not(reason)
+        fun unsure() = reason?.let { Press.Unsure(it) } ?: Press.UnderWay
         return when {
             one.isReady || page.state == State.GivesWay || !one.allows -> Press.Yes
-            pale is Pale.NotReadYet || (pale as? Pale.NotHere)?.why == NotHere.Preparing -> Press.Unsure(say(ApprovalWords.pale(pale, page)))
-            pale != null -> Press.Not(say(ApprovalWords.pale(pale, page)))
-            missing != null -> Press.Not(say(missing))
-            ticks != null -> if (page.ticksAllow == TicksAllow.Reading) Press.Unsure(say(ticks)) else Press.Not(say(ticks))
-            unread != null -> Press.Not(say(unread))
+            pale is Pale.NotReadYet || (pale as? Pale.NotHere)?.why == NotHere.Preparing -> unsure()
+            pale != null -> cannot()
+            page.sections.any { !it.fits } -> Press.Not(words.sections.firstNotNullOfOrNull { it.missing }?.let { say(it) } ?: reason, isSaidElsewhere = true)
+            page.ticksAllow == TicksAllow.Reading -> unsure()
+            page.ticksAllow == TicksAllow.NotRead || page.ticksAllow is TicksAllow.CannotBeSigned -> cannot()
+            (page.text?.`is` as? TextIs.Here)?.wasRead == false -> cannot()
             // It opens the sheet with everything that it allows, and the yes stands there.
             one.opensRows -> Press.Yes
-            page.what?.field?.state == FieldState.Empty -> Press.Not(say(R.string.approval_type_first), isSaidElsewhere = true)
-            page.what?.field?.state == FieldState.TooLong -> Press.Not(say(R.string.approval_field_too_long), isSaidElsewhere = true)
+            page.what?.field?.state == FieldState.Empty || page.what?.field?.state == FieldState.TooLong ->
+                Press.Not(reason ?: say(R.string.approval_type_first), isSaidElsewhere = true)
             else -> Press.UnderWay
         }
     }
@@ -215,11 +211,10 @@ internal class Foot(
         val yes = signed.yes
         val noYes = signed.noYes
         if (yes != null) key("yes ${yes.choice.id}") {
-            MainButton(say(SignedWords.yes(yes, signed, means)), taps::allow, look = if (yes.isArmed) ButtonLook.Armed else ButtonLook.Dark, sign = Sign.Finger)
+            words.signed?.yes?.let { MainButton(say(it), taps::allow, look = if (yes.isArmed) ButtonLook.Armed else ButtonLook.Dark, sign = Sign.Finger) }
         } else if (noYes != null) {
             val isWorking = noYes == NoYes.NotReadYet || (noYes as? NoYes.NotHere)?.why == NotHere.Preparing
-            if (noYes == NoYes.OnlyNo && signed.onlyNo.isNotEmpty()) signed.onlyNo.map(SignedWords::onlyNo).distinct().forEach { Because(say(it)) }
-            else Because(say(SignedWords.noYes(noYes, signed, page.computer)), isWorking)
+            words.signed?.noYes.orEmpty().forEach { Because(say(it), isWorking) }
             when (val why = (noYes as? NoYes.NotHere)?.why) {
                 NotHere.NoScreenLock -> SetsUpLock()
                 // The sentence above speaks of the command below it.
@@ -233,38 +228,39 @@ internal class Foot(
     }
 
     @Composable
-    private fun SetsUpLock() = MainButton(say(R.string.open_settings), { goes(ToApproval.LockSettings) }, look = ButtonLook.Plain)
+    private fun SetsUpLock() = MainButton(words?.signed?.openSettings?.let { say(it) } ?: say(R.string.open_settings), { goes(ToApproval.LockSettings) }, look = ButtonLook.Plain)
 
     /** How it stands once there's nothing to answer any more, or not at the moment. */
     @Composable
-    private fun Stands(heading: Heading) {
+    private fun Stands(title: Words, note: Words?) {
         val state = page.state
         val settled = (state as? State.Settled)?.settled
         News {
             RowsCard {
                 Row(
-                    say(heading.title), heading.text?.let { say(it) }, start = startOf(state),
-                    note = settled?.at?.let { at -> timed { Ages.spelled(at, it) } }, noteTone = Tone.Faint,
+                    title, note, start = startOf(state),
+                    note = words.settled?.at?.let { say(it) }, noteTone = Tone.Faint,
                 )
                 // What it allows from now on, and nothing about where: only the page of the permissions knows that.
                 if (settled != null && settled.lasting.isNotEmpty()) Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-                    Paragraph(say(R.string.approval_always_allowed), Letters.Title)
+                    Paragraph(words?.settled?.alwaysAllowed?.let { say(it) } ?: say(R.string.approval_always_allowed), Letters.Title)
                     for (line in settled.lasting) for (one in listOf(line.text) + line.leavesOut) Paragraph(own(one))
                 }
             }
         }
         if (settled != null) Newer(settled)
-        if (state == State.Away || state == State.NotKnown) MainButton(say(R.string.try_again), taps::lookAgain, look = ButtonLook.Plain)
+        if (state == State.Away || state == State.NotKnown) MainButton(words?.tryAgain?.let { say(it) } ?: say(R.string.try_again), taps::lookAgain, look = ButtonLook.Plain)
         val hasPermissions = rememberOffers().has(AppPart.Permissions)
         val isAllowedSomehow = state == State.AtTheVault(AtVault.NotHeard) || state == State.AtTheVault(AtVault.MayBeAllowed)
-        if (hasPermissions && (isAllowedSomehow || settled?.lasting?.isNotEmpty() == true)) MainButton(say(R.string.approval_open_permissions), { goes(ToApproval.Permissions) }, look = ButtonLook.Plain)
+        if (hasPermissions && (isAllowedSomehow || settled?.lasting?.isNotEmpty() == true)) MainButton(words?.openPermissions?.let { say(it) } ?: say(R.string.approval_open_permissions), { goes(ToApproval.Permissions) }, look = ButtonLook.Plain)
     }
 
     @Composable
     private fun Newer(settled: Settled) {
         val newer = settled.replacedBy ?: return
-        ApprovalWords.replaced(settled)?.let { Because(say(it)) }
-        MainButton(say(R.string.approval_open_newer), { goes(ToApproval.Newer(newer)) })
+        val reason = words.settled?.replaced?.let { say(it) }
+        if (reason != null) Because(reason)
+        MainButton(words?.settled?.openNewer?.let { say(it) } ?: say(R.string.approval_open_newer), { goes(ToApproval.Newer(newer)) })
     }
 
     private fun startOf(state: State): Start = when (state) {

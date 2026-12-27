@@ -119,6 +119,9 @@ impl SeenNotices {
 }
 
 pub(crate) fn of_read_rooms(store: &AlertStore, read: &[RoomRead]) -> Result<Vec<Gone>, Error> {
+    if !read.is_empty() {
+        store.keep_rooms_read(read.iter().map(|read| (read.room.as_str(), read.through)))?;
+    }
     about(store, |target| match target {
         Target::Room { id, post, .. } => {
             let mut read = read.iter();

@@ -30,6 +30,7 @@ macro_rules! sample {
 }
 
 const STEPS: &str = "usage.steps.read";
+const SNAPSHOT: &str = "usage.steps.context";
 const OLDER: &str = "usage.cache.steps";
 const STEPS_WATCH: &str = "usage.steps.subscribe";
 const SECTION: &str = "session_data.read";
@@ -457,6 +458,11 @@ impl Toy for Computers {
         let samples = self.samples.clone();
         let chat = self.chat(computer, &session);
         let answer = match call.operation {
+            SNAPSHOT => {
+                assert_eq!(params, json!({"harness": "pi", "session": "quiet"}));
+                let cases = sample!("usage-steps-context-v1/cases");
+                cases[5]["reply"].clone()
+            }
             OLDER => chat.older(&params, &samples),
             STEPS => chat.feed(&params, &samples),
             SECTION => return chat.section(&params, &samples),
@@ -762,6 +768,37 @@ fn what_a_computer_refuses_while_it_starts_is_asked_for_again_when_it_offers_it(
         let fewer = Offers::new(only(MAGIC_CONTEXT).chain(only(ASTROCYTE)), true);
         beside.learns(fay(&[studio(fewer)], &session));
         assert!(beside.asked.is_empty(), "{:?}", beside.asked);
+    }
+}
+
+#[test]
+fn context_requires_the_tracker_word_and_the_phone_offer() {
+    for word in [false, true] {
+        for exposed in [false, true] {
+            let mut studio = computer(1, "studio", Some(1));
+            studio.extras.usage_steps_summary = word;
+            studio.offers = Offers::new(
+                OPERATIONS.iter().filter_map(|&(service, operation, _)| {
+                    (exposed || operation != SNAPSHOT).then_some((service, operation))
+                }),
+                true,
+            );
+            let beside = Beside::new(fay(&[studio], "quiet"), ContextView::Tab);
+            let tracker: Vec<_> = beside
+                .asked
+                .into_iter()
+                .filter(|op| [STEPS_WATCH, SNAPSHOT, OLDER, STEPS].contains(op))
+                .collect();
+            if word && exposed {
+                assert_eq!(tracker, [STEPS_WATCH, SNAPSHOT]);
+            } else {
+                assert!(
+                    tracker.starts_with(&[STEPS_WATCH, OLDER, STEPS]),
+                    "{tracker:?}"
+                );
+                assert!(!tracker.contains(&SNAPSHOT));
+            }
+        }
     }
 }
 

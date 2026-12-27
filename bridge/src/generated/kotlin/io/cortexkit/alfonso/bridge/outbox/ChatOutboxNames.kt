@@ -1,4 +1,4 @@
-// Made by rust/phone-mirror from rust/chat-outbox/src/names.rs. To change it, change the type there and run scripts/mirror.sh.
+// Made by rust/phone-mirror from alfonso-rules/crates/chat-outbox/src/names.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.outbox
 
 import io.cortexkit.alfonso.bridge.ComputerKey

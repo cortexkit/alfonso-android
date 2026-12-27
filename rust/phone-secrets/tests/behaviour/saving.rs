@@ -33,7 +33,7 @@ fn what_is_stored_closes_the_form() {
 #[test]
 fn a_lost_answer_leaves_the_same_bytes() {
     let (mut all, _, id, call) = begun();
-    all.ended(call.id, End::NotKnown, NOW);
+    all.ended(call.id, End::NotKnown, clocks(NOW));
     assert_eq!(form(&all).saving, Saving::Waits(Why::NoAnswer));
     assert_eq!(all.orders(), [], "nothing goes by itself");
     all.try_again(&id, NOW);
@@ -47,7 +47,7 @@ fn a_lost_answer_leaves_the_same_bytes() {
 #[test]
 fn what_the_phone_could_not_write_down_says_so_and_can_go_again() {
     let (mut all, _, id, call) = begun();
-    all.ended(call.id, End::NotStored, NOW);
+    all.ended(call.id, End::NotStored, clocks(NOW));
     assert_eq!(form(&all).saving, Saving::Waits(Why::NotWritten));
     all.try_again(&id, NOW);
     let again = only_call(&all.orders(), "secret.deposit");
@@ -58,14 +58,14 @@ fn what_the_phone_could_not_write_down_says_so_and_can_go_again() {
 #[test]
 fn the_bytes_go_only_to_the_vault_that_they_are_sealed_for() {
     let (mut all, _, _, call) = begun();
-    all.ended(call.id, End::NotKnown, NOW);
+    all.ended(call.id, End::NotKnown, clocks(NOW));
     all.open(NOW);
     let orders = all.orders();
     let again = only_call(&orders, "secret.deposit");
     assert_eq!((&again.computer, &again.params), (&key(0), &call.params));
-    all.ended(again.id, End::NotSent, NOW);
+    all.ended(again.id, End::NotSent, clocks(NOW));
     let list = the_list_of_the_page(&all, &orders);
-    all.ended(list.id, End::NotKnown, NOW);
+    all.ended(list.id, End::NotKnown, clocks(NOW));
     assert!(matches!(all.page(NOW).kept, Kept::At { computer, .. } if computer == at(1)));
     assert_eq!(all.sheet(), None);
     let line = all.page(NOW).saving.remove(0);
@@ -123,7 +123,7 @@ fn a_new_start_of_the_app_goes_on_with_the_same_bytes() {
 fn after_a_day_it_is_over() {
     let ends_with = |body: &[u8]| {
         let (mut all, _, id, call) = begun();
-        all.ended(call.id, End::NotKnown, NOW);
+        all.ended(call.id, End::NotKnown, clocks(NOW));
         assert_eq!(all.wake_at(), Some(NOW + DAY));
         all.tick(NOW + DAY - 1);
         assert_eq!(all.orders(), []);
@@ -147,7 +147,7 @@ fn a_day_is_a_day_also_while_the_keys_are_told() {
         let (mut all, _, _, call) = begun();
         ends(&mut all, &call, &refusal("phone_not_registered"));
         assert_eq!(all.orders(), [Order::Register(key(0))]);
-        all.registered(&key(0), Ok(()), NOW + passed);
+        all.registered(&key(0), Ok(()), clocks(NOW + passed));
         calls(&all.orders(), "secret.deposit").len()
     };
     assert_eq!(sent_after(DAY - 1), 1);
@@ -160,7 +160,7 @@ fn starting_over_takes_the_bytes_away_first() {
     let (mut all, sheet, id, call) = begun();
     all.start_over(&id);
     assert_eq!(all.orders(), [], "it's on its way");
-    all.ended(call.id, End::NotKnown, NOW);
+    all.ended(call.id, End::NotKnown, clocks(NOW));
     all.start_over(&id);
     assert_eq!(all.orders(), [Order::Forget(id.clone())]);
     assert_eq!(form(&all).saving, Saving::StartingOver);
@@ -277,7 +277,7 @@ fn before_the_seal_the_value_stays() {
         let sheet = filled(&mut all, "map-api");
         all.save(sheet, FIRST, NOW);
         let call = only_call(&all.orders(), "secret.deposit_keys");
-        all.ended(call.id, end, NOW);
+        all.ended(call.id, end, clocks(NOW));
         let page = form(&all);
         assert!(matches!(page.saving, Saving::Editing(Some(_))), "{end:?}");
         assert!(page.sealed[0].is_filled && page.can_save, "{end:?}");

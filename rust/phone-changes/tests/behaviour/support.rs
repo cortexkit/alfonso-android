@@ -48,6 +48,7 @@ impl Phone {
         let now = Now {
             steady: after,
             real: REAL + after + clock,
+            lasting: REAL + after + clock,
         };
         let (mut changes, said) = Changes::start(found, now);
         assert_eq!(changes.handle(Event::VaultFound(Vec::new()), now), []);
@@ -76,6 +77,7 @@ impl Phone {
         let now = Now {
             steady: self.now,
             real: REAL + self.now + self.clock,
+            lasting: REAL + self.now + self.clock,
         };
         self.said = self.changes.handle(event, now);
         if self.stores {

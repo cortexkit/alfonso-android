@@ -149,6 +149,7 @@ pub fn at(now: Millis) -> Now {
     Now {
         steady: now,
         real: REAL + now,
+        lasting: REAL + now,
     }
 }
 

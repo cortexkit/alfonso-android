@@ -98,7 +98,7 @@ fn the_value_is_in_nothing_that_comes_out() {
             all.kept(id, true, NOW);
             let orders = seen.all(&mut all);
             // An answer with the value in it: a computer that says it back must not bring it into a log.
-            let unexpected = all.ended(only_call(&orders, "secret.deposit").id, end, NOW);
+            let unexpected = all.ended(only_call(&orders, "secret.deposit").id, end, clocks(NOW));
             seen.debug(&unexpected);
             if let Some(unexpected) = unexpected {
                 seen.0.push_str(&unexpected.to_string());

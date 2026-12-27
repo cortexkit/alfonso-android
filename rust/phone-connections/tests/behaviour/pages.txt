@@ -1,16 +1,16 @@
-== connections-app-v1.23/development-phone-tools-approve.json
+== connections-app-v1.24/development-phone-tools-approve.json
 -- 
   ApproveTools -> Some(Refused(NotAllowedHere))
 
-== connections-app-v1.23/development-phone-tools-set.json
+== connections-app-v1.24/development-phone-tools-set.json
 -- 
   SetTool -> Some(Refused(NotAllowedHere))
 
-== connections-app-v1.23/mcp-overview-row.json
+== connections-app-v1.24/mcp-overview-row.json
 -- 
   plugin-added__teamdocs: Team docs | NeedsSignIn, added https://Docs.Example.test:443/MCP?team=dev, for 0 Fonsos
 
-== connections-app-v1.23/overview-enabled-for.json
+== connections-app-v1.24/overview-enabled-for.json
 -- 
   brave: brave_rest · work | Active
   disabled-connection: example | SwitchedOff
@@ -21,7 +21,7 @@
   plugin-ck__linear: Linear | Active, for 0 Fonsos
   plugin-ck__notes: Notes | Active, for 3 Fonsos
 
-== connections-app-v1.23/overview-github-app.json
+== connections-app-v1.24/overview-github-app.json
 -- 
   brave: brave_rest · work | Active
   disabled-connection: example | SwitchedOff
@@ -29,7 +29,7 @@
   pending-connection: example | BeingSetUp
   plugin-ck__linear: Linear | Active, for 0 Fonsos
 
-== connections-app-v1.23/overview-github-purposes.json
+== connections-app-v1.24/overview-github-purposes.json
 -- 
   conn-github: GitHub · Issues | Active
   conn-github-actions: GitHub Actions | Active
@@ -38,7 +38,7 @@
   conn-github-prs: GitHub · Pull requests | Active
   conn-github-releases: GitHub · Releases | Active
 
-== connections-app-v1.23/overview-problems.json
+== connections-app-v1.24/overview-problems.json
 -- 
   brave: brave_rest · work | Active
   disabled-connection: example | SwitchedOff
@@ -47,24 +47,24 @@
   plugin-ck__linear: Linear | NotWorking, for 0 Fonsos, "The proxy that this computer is set to use doesn't answer. Check its address in the network settings, or ask whoever runs your network."
   plugin-ck__mcp: Demo MCP | NotWorking, for 0 Fonsos, "The certificate of this connection isn't trusted. If your network or an antivirus program inspects connections, its certificate has to be on this computer's list."
 
-== connections-app-v1.23/overview-tools-changed.json
+== connections-app-v1.24/overview-tools-changed.json
 -- 
   plugin-ck__demo_mcp: Demo MCP · demo | Active, 135 tools to use, may ask for access: true, for 0 Fonsos
 
-== connections-app-v1.23/overview-tools-held.json
+== connections-app-v1.24/overview-tools-held.json
 -- 
   server-demo: Linear | Active, 135 new tools wait, 0 tools to use
 
-== connections-app-v1.23/overview-tools-none-held.json
+== connections-app-v1.24/overview-tools-none-held.json
 -- 
   server-demo: Linear | Active, 135 tools to use
 
-== connections-app-v1.23/overview-two-addresses.json
+== connections-app-v1.24/overview-two-addresses.json
 -- 
   plugin-ck__mcp_team_a: Team A · team-a | Active, may ask for access: true, for 0 Fonsos
   plugin-ck__mcp_team_b: Team B | NeedsSignIn, for 0 Fonsos
 
-== connections-app-v1.23/overview.json
+== connections-app-v1.24/overview.json
 -- 
   brave: brave_rest · work | Active
   disabled-connection: example | SwitchedOff
@@ -73,37 +73,37 @@
   plugin-ck__linear: Linear | Active, for 0 Fonsos
   plugin-ck__mcp: Demo MCP | Active, for 0 Fonsos
 
-== connections-app-v1.23/phone-overview.json
+== connections-app-v1.24/phone-overview.json
 -- /reply/body
 as above
 
-== connections-app-v1.23/phone-tools-approve.json
+== connections-app-v1.24/phone-tools-approve.json
 -- 
   ApproveTools -> Some(Saving { asks_the_person: false })
 
-== connections-app-v1.23/phone-tools-held.json
+== connections-app-v1.24/phone-tools-held.json
 -- /reply/body
   Listed, approve 1
   Remove an item | Changes { destroys: true } | Waits { because: Changed, can_be_approved: true, chosen: true, is_new_here: false } | "Remove an item in the demo service"
   Search | Reads | Usable | switches Off | "Search in the demo service"
 
-== connections-app-v1.23/phone-tools-pinned.json
+== connections-app-v1.24/phone-tools-pinned.json
 -- /reply/body
   Listed, approve 0
   Remove an item | Changes { destroys: true } | Usable | switches Off | "Remove an item in the demo service"
   Search | Reads | Usable | switches Off | "Search in the demo service"
 
-== connections-app-v1.23/phone-tools-set.json
+== connections-app-v1.24/phone-tools-set.json
 -- 
   SetTool -> Some(Saving { asks_the_person: false })
 
-== connections-app-v1.23/phone-tools-stale-revision.json
+== connections-app-v1.24/phone-tools-stale-revision.json
 -- 
   ApproveTools -> Some(Refused(ToolChanged { tool: Some(TheirWords("remove")) }))
 
-== connections-app-v1.23/phone-watch.json
+== connections-app-v1.24/phone-watch.json
 
-== connections-app-v1.23/plugin-sign-in-watch.json
+== connections-app-v1.24/plugin-sign-in-watch.json
 -- /overview/reply/body
   plugin-ck__demo_mcp: Demo MCP | NeedsSignIn, for 0 Fonsos
 -- /steps/0/overview/body
@@ -117,7 +117,7 @@ as above
   Create a note | Changes { destroys: false } | Usable | switches Off | "Create a note in the demo service"
   Search notes | Reads | Usable | switches Off | "Search notes in the demo service"
 
-== connections-app-v1.23/plugin-tools-listing.json
+== connections-app-v1.24/plugin-tools-listing.json
 -- /address_change/tools/reply/body
 as above
 -- /empty_success/before/reply/body
@@ -131,15 +131,15 @@ as above
 -- /first_failure/tools/reply/body
   Failed, approve 0
 
-== connections-app-v1.23/tools-approve-many.json
+== connections-app-v1.24/tools-approve-many.json
 -- 
 as above
 
-== connections-app-v1.23/tools-approve.json
+== connections-app-v1.24/tools-approve.json
 -- 
 as above
 
-== connections-app-v1.23/tools-not-offered.json
+== connections-app-v1.24/tools-not-offered.json
 -- /overview_row
   plugin-cortexkit__linear: linear | Active, 1 tools to use, for 1 Fonsos
 -- /tools/reply/body
@@ -149,61 +149,19 @@ as above
   docs find | Reads | Usable | switches Off | NOT OFFERED NameTaken
   search | Reads | Usable | switches Off
 
-== connections-app-v1.23/tools-set.json
+== connections-app-v1.24/tools-set.json
 -- 
 as above
 
-== connections-app-v1.23/tools-stale-revision.json
+== connections-app-v1.24/tools-stale-revision.json
 -- 
 as above
 
-== connections-app-v1.23/tools.json
+== connections-app-v1.24/tools.json
 -- /reply/body
   Listed, approve 1
   Remove an item | Changes { destroys: true } | Waits { because: New, can_be_approved: true, chosen: true, is_new_here: false } | "Remove an item in the demo service"
   Search | Reads | Usable | switches Off | "Search in the demo service"
-
-== connections-local-mcp-v1/overview.json
--- 
-  plugin-added__acme_files: Files | Active, 2 tools to use, for 0 Fonsos
-
-== connections-local-mcp-v1/rehold.json
--- /approval
-as above
--- /row_after
-  plugin-added__acme_files: Files | NotWorking, Changed, 2 new tools wait, 0 tools to use, for 1 Fonsos
--- /row_after_approval
-  plugin-added__acme_files: Files | Active, 1 new tools wait, 1 tools to use, for 1 Fonsos
--- /stale_approval
-  ApproveTools -> Some(Refused(ToolChanged { tool: Some(TheirWords("write_note")) }))
--- /tools_after
-  Listed, approve 2
-  Read note | Reads | Waits { because: Changed, can_be_approved: true, chosen: true, is_new_here: false }
-  Write note | Changes { destroys: false } | Waits { because: Changed, can_be_approved: true, chosen: true, is_new_here: false }
--- /tools_after_approval
-  Listed, approve 1
-  Read note | Reads | Waits { because: Changed, can_be_approved: true, chosen: true, is_new_here: false }
-  Write note | Changes { destroys: false } | Usable | switches Off
--- /tools_before
-  Listed, approve 0
-  Read note | Reads | Usable | switches Off
-  Write note | Changes { destroys: false } | Usable | switches Off
-
-== connections-local-mcp-v1/start-errors.json
--- /credential_unavailable
-  plugin-added__acme_files: Files | NotWorking, Credential { variable: Some(TheirWords("FILES_TOKEN")) }, 2 tools to use, for 0 Fonsos
--- /entry_removed
-  plugin-added__acme_files: Files | NotWorking, NotConfigured, 2 tools to use, for 0 Fonsos
--- /initialize_failed
-  plugin-added__acme_files: Files | NotWorking, StartFailed, 2 tools to use, for 0 Fonsos
--- /recovered
-as above
--- /server_disabled
-  plugin-added__acme_files: Files | NotWorking, SwitchedOff, 2 tools to use, for 0 Fonsos
--- /server_unknown
-as above
--- /start_failed
-as above
 
 == connections-local-mcp-v1.5/accept-change.json
 -- /accepted_program_does_not_start/row
@@ -221,7 +179,9 @@ as above
 -- /corrected_after_tools_were_listed/after/row
   plugin-added__acme_files: Files | Active, 2 tools to use, for 1 Fonsos
 -- /corrected_after_tools_were_listed/after/tools
-as above
+  Listed, approve 0
+  Read note | Reads | Usable | switches Off
+  Write note | Changes { destroys: false } | Usable | switches Off
 -- /corrected_after_tools_were_listed/before/row
   plugin-added__acme_files: Files | NotWorking, Changed, for 1 Fonsos
 -- /corrected_after_tools_were_listed/before/tools
@@ -231,7 +191,7 @@ as above
 -- /corrected_after_tools_were_listed/while_reading/tools
 as above
 -- /corrected_before_the_first_list/after/row
-as above
+  plugin-added__acme_files: Files | Active, 2 tools to use, for 0 Fonsos
 -- /corrected_before_the_first_list/after/tools
 as above
 -- /corrected_before_the_first_list/before/row
@@ -255,6 +215,46 @@ as above
 -- /rows/only_a_variable_changed
 as above
 
+== connections-local-mcp-v1.5/overview.json
+-- 
+as above
+
+== connections-local-mcp-v1.5/rehold.json
+-- /approval
+as above
+-- /row_after
+  plugin-added__acme_files: Files | NotWorking, Changed, 2 new tools wait, 0 tools to use, for 1 Fonsos
+-- /row_after_approval
+  plugin-added__acme_files: Files | Active, 1 new tools wait, 1 tools to use, for 1 Fonsos
+-- /stale_approval
+  ApproveTools -> Some(Refused(ToolChanged { tool: Some(TheirWords("write_note")) }))
+-- /tools_after
+  Listed, approve 2
+  Read note | Reads | Waits { because: Changed, can_be_approved: true, chosen: true, is_new_here: false }
+  Write note | Changes { destroys: false } | Waits { because: Changed, can_be_approved: true, chosen: true, is_new_here: false }
+-- /tools_after_approval
+  Listed, approve 1
+  Read note | Reads | Waits { because: Changed, can_be_approved: true, chosen: true, is_new_here: false }
+  Write note | Changes { destroys: false } | Usable | switches Off
+-- /tools_before
+as above
+
+== connections-local-mcp-v1.5/start-errors.json
+-- /credential_unavailable
+  plugin-added__acme_files: Files | NotWorking, Credential { variable: Some(TheirWords("FILES_TOKEN")) }, 2 tools to use, for 0 Fonsos
+-- /entry_removed
+  plugin-added__acme_files: Files | NotWorking, NotConfigured, 2 tools to use, for 0 Fonsos
+-- /initialize_failed
+  plugin-added__acme_files: Files | NotWorking, StartFailed, 2 tools to use, for 0 Fonsos
+-- /recovered
+as above
+-- /server_disabled
+  plugin-added__acme_files: Files | NotWorking, SwitchedOff, 2 tools to use, for 0 Fonsos
+-- /server_unknown
+as above
+-- /start_failed
+as above
+
 == connections-missing-scopes-v1/overview.json
 -- 
   plugin-cortexkit__google_calendar: Google Calendar | Active, 2 tools to use, may ask for access: true, for 2 Fonsos
@@ -265,7 +265,7 @@ as above
   plugin-cortexkit__google_calendar: Google Calendar | Active, 2 tools to use, may ask for access: true, for 2 Fonsos
   plugin-cortexkit__google_gmail: Gmail | Active, 2 tools to use, may ask for access: true, for 2 Fonsos
 
-== person-action-rules-v1.10/app-ops.json
+== person-action-rules-v1.11/app-ops.json
 -- /audit_list/reply/body
   UsePage { row: UseRow { id: UseId(8), action: TheirWords("Send mail"), reached: One { name: Some(TheirWords("bob@example.com")) }, who: Fonso { id: "agent-a", name: None }, at: 1767484800000, verdict: Refused, because: Some(ConsentWithdrawn), reason: Some(TheirWords("The approval was withdrawn")) }, targets: [UseTarget { kind: Some(Address), value: Some(TheirWords("bob@example.com")), by_rule: None }], by_rule: None, ending: NotRecorded, code: Some(TheirWords("consent_withdrawn")) }
   UsePage { row: UseRow { id: UseId(7), action: TheirWords("Send mail"), reached: One { name: Some(TheirWords("bob@example.com")) }, who: Fonso { id: "agent-a", name: None }, at: 1767484800000, verdict: Refused, because: Some(ConsentExpired), reason: Some(TheirWords("The approval expired")) }, targets: [UseTarget { kind: Some(Address), value: Some(TheirWords("bob@example.com")), by_rule: None }], by_rule: None, ending: NotRecorded, code: Some(TheirWords("consent_expired")) }
@@ -310,7 +310,7 @@ as above
 -- /target_kind_not_declared
   AddRule -> Some(Refused(WrongTargetKind))
 
-== person-action-rules-v1.10/rule-id-join.json
+== person-action-rules-v1.11/rule-id-join.json
 -- /policies_list_after/reply/body
   Inspect | Is(Allow) from Default | [AskFirst, Allow, Block]
   Navigate | Is(AskFirst) from Default | [AskFirst, Allow, Block]
@@ -327,7 +327,7 @@ as above
 -- /rules_add_any_local
 as above
 
-== person-action-rules-v1.10/unavailable-actions.json
+== person-action-rules-v1.11/unavailable-actions.json
 -- /policies_list/reply/body
   Inspect | Is(Allow) from OtherActions | [AskFirst, Allow, Block]
   Send mail | Unavailable { saved: Some(Allow) } | [AskFirst, Block]
@@ -346,7 +346,7 @@ as above
 -- /rules_add_unavailable
   AddRule -> Some(Refused(ActionOff))
 
-== person-action-rules-v1.10/wildcard-action-rule.json
+== person-action-rules-v1.11/wildcard-action-rule.json
 -- /policies_list/reply/body
   Inspect | Is(Allow) from Default | [AskFirst, Allow, Block]
   Navigate | Is(AskFirst) from Default | [AskFirst, Allow, Block]
@@ -355,23 +355,23 @@ as above
 -- /rules_add_wildcard
 as above
 
-== plugin-more-access-v1.1/ask-for-access-set.json
+== plugin-more-access-v1.2/ask-for-access-set.json
 -- 
   AskForAccess -> Some(Saving { asks_the_person: false })
 
-== plugin-more-access-v1.1/overview-hidden-tool.json
+== plugin-more-access-v1.2/overview-hidden-tool.json
 -- 
   plugin-cortexkit__sentry: Sentry | Active, 2 tools to use, may ask for access: true, a Fonso needs: Triage Issues (card el_1), for 2 Fonsos
 
-== plugin-more-access-v1.1/overview-nothing-open.json
+== plugin-more-access-v1.2/overview-nothing-open.json
 -- 
   plugin-cortexkit__cloudflare: Cloudflare · mcp.example.test | Active, may ask for access: true, for 2 Fonsos
 
-== plugin-more-access-v1.1/overview-open-request.json
+== plugin-more-access-v1.2/overview-open-request.json
 -- 
   plugin-cortexkit__cloudflare: Cloudflare · mcp.example.test | Active, may ask for access: true, a Fonso needs: workers:write (card el_1), for 2 Fonsos
 
-== plugin-more-access-v1.1/overview-switched-off.json
+== plugin-more-access-v1.2/overview-switched-off.json
 -- 
   plugin-cortexkit__cloudflare: Cloudflare · mcp.example.test | Active, may ask for access: false, for 2 Fonsos
 

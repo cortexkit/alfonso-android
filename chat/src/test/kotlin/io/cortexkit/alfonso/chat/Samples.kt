@@ -39,6 +39,7 @@ import io.cortexkit.alfonso.bridge.chat.Stands
 import io.cortexkit.alfonso.bridge.chat.Stays
 import io.cortexkit.alfonso.bridge.chat.Words
 import io.cortexkit.alfonso.bridge.documents.Stored
+import io.cortexkit.alfonso.bridge.outbox.Address
 import io.cortexkit.alfonso.bridge.outbox.FileId
 import io.cortexkit.alfonso.bridge.outbox.MessageId
 import io.cortexkit.alfonso.bridge.outbox.Offers
@@ -82,7 +83,7 @@ internal val juniper = FonsoId("juniper")
 internal val around = AroundChat(
     juniper, "Juniper", FaceOf("juniper.png", 0x4f9c8a or (0xff shl 24)), studioName, { if (it == studio) studioName else null }, isOffline = false, waiting = 3,
 )
-internal val offered = OfferedInChat(calls = true, quotes = true, takesBackWaiting = false)
+internal val offered = OfferedInChat(calls = true, quotes = true, takesBackWaiting = true)
 
 internal val facts = Facts(
     whose = io.cortexkit.alfonso.bridge.chat.Whose.Fonso, stillAsleep = false,
@@ -144,8 +145,8 @@ internal val nothing = Offers(tryNow = false, sendAgain = false, edit = false, d
 
 internal fun mine(
     key: String, text: String, state: State, offers: Offers = nothing, showsState: Boolean = true, takingBack: TakingBack? = null, files: List<File> = emptyList(), quote: String? = null,
-    offersModels: Boolean = false,
-) = row(key, Says.Own(Own(MessageId(key), text, quote, files, state, takingBack, showsState, offers, offersModels, "14:05")))
+    offersModels: Boolean = false, refusedBy: Address? = null,
+) = row(key, Says.Own(Own(MessageId(key), text, quote, files, state, refusedBy, takingBack, showsState, offers, offersModels, "14:05")))
 
 internal fun said(key: String, words: Written, bubble: Boolean = true, time: String = "14:02", flow: Flow = still, quote: String? = null, about: String? = null, isStopped: Boolean = false, above: Above = Above.Apart) =
     row(key, Says.Words(Words(words, bubble, quote, about, time, flow)), above, isStopped = isStopped)
@@ -191,10 +192,10 @@ internal fun InBar(typed: String = "", works: Boolean = false, note: (@Composabl
 internal fun Chat(
     page: ChatShown?, around: AroundChat = io.cortexkit.alfonso.chat.around, offered: OfferedInChat = io.cortexkit.alfonso.chat.offered, remark: Sentence? = null, typed: String = "",
     does: (OnChatPage) -> Unit = {}, goes: (ToChat) -> Unit = {}, onNewest: (Boolean) -> Unit = {},
-    note: (@Composable () -> Unit)? = null,
+    note: (@Composable () -> Unit)? = null, programs: ChatPrograms? = null,
 ) = CompositionLocalProvider(LocalMeasuring provides EmptyCoroutineContext) {
     InBar(typed, page?.facts?.works == true, note) { covered ->
-        ChatScreen(page, around, offered, remark, covered, SamplePictures, does, goes, onNewest = onNewest) { RoundButton(Sign.Menu, own("Menu"), {}) }
+        ChatScreen(page, around, offered, remark, covered, SamplePictures, does, goes, onNewest = onNewest, programs = programs) { RoundButton(Sign.Menu, own("Menu"), {}) }
     }
 }
 

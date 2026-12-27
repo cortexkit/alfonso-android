@@ -990,11 +990,7 @@ mod tests {
 
     #[test]
     fn a_profile_changes_inherited_levels_but_not_explicit_picks() {
-        let now = Time {
-            steady: 0,
-            awake: 0,
-            real: 0,
-        };
+        let now = Time::unanchored(0, 0, 0);
         let mut chats = Chatting::new(Zone::Local, Vec::new(), Vec::new(), None);
         let open = |chats: &mut Chatting, fonso: &str, number| {
             chats.opens(

@@ -32,7 +32,7 @@ object JoinWords {
         else Heading(say(R.string.no_computer_title), say(R.string.no_computer_text))
         is Page.Pairing -> pairing(page)
         is Page.Paired -> paired(page)
-        is Page.PairingEnded -> Heading(say(R.string.ended_title), ended(page.why, page.name))
+        is Page.PairingEnded -> Heading(if (page.why == PairingEnd.StillSaving) say(R.string.pairing_title, inside(page.name)) else say(R.string.ended_title), ended(page.why, page.name))
         is Page.Confirming -> confirming(page.phase, page.name)
         // Where nobody knows what has become of it, the title must not say that it's over.
         is Page.ConfirmingEnded -> Heading(if (isSettled(page.why)) say(R.string.ended_title) else say(R.string.pairing_title, inside(page.name)), ended(page.why, page.name))
@@ -226,7 +226,7 @@ object JoinWords {
         ConfirmEnd.NothingLeft -> say(R.string.confirm_nothing_left)
     }
 
-    /** Why a pairing has come to nothing. */
+    /** What is known when the page stops waiting. */
     fun ended(why: PairingEnd, computer: String?): Sentence = when (why) {
         PairingEnd.NotConfirmed -> say(R.string.ended_not_saved, first(computer))
         PairingEnd.NotInAccount -> say(R.string.ended_not_in_account)
@@ -238,6 +238,7 @@ object JoinWords {
         }
         PairingEnd.ExpiredAfterWords -> say(R.string.ended_expired_words, first(computer))
         PairingEnd.DidntFinish, PairingEnd.TookTooLong -> say(R.string.ended_didnt_finish, inside(computer))
+        PairingEnd.StillSaving -> say(R.string.ended_still_saving, first(computer))
         PairingEnd.ComputerOffline -> say(R.string.ended_offline, first(computer))
         PairingEnd.NoNetworkPath -> say(R.string.ended_no_path, inside(computer))
         PairingEnd.LocalNetworkNotAllowed -> say(R.string.ended_not_allowed)
@@ -252,11 +253,12 @@ object JoinWords {
         PairingEnd.NotConfirmed -> say(R.string.ended_fake_code)
         PairingEnd.NotInAccount, PairingEnd.NotReady, PairingEnd.Declined, is PairingEnd.ExpiredBeforeWords, PairingEnd.ExpiredAfterWords,
         PairingEnd.DidntFinish, PairingEnd.TookTooLong, PairingEnd.ComputerOffline, PairingEnd.NoNetworkPath, PairingEnd.LocalNetworkNotAllowed,
-        PairingEnd.NotAPairingCode, PairingEnd.NewerVersion, PairingEnd.AlreadyUsed, PairingEnd.SameName -> null
+        PairingEnd.NotAPairingCode, PairingEnd.NewerVersion, PairingEnd.AlreadyUsed, PairingEnd.SameName, PairingEnd.StillSaving -> null
     }
 
     /** The main button after it. */
     fun again(again: Again): Sentence = when (again) {
+        Again.Done -> say(R.string.done)
         Again.ThisCode, Again.AfterUpdate -> say(R.string.ended_scan_again)
         Again.NewCode -> say(R.string.ended_scan_new)
         Again.PairItToo -> say(R.string.ended_pair_too)

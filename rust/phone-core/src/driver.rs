@@ -12,7 +12,7 @@ use phone_documents::Rank;
 use phone_feature::{Failure, Fetched, Offers};
 use phone_files::PieceForm;
 use phone_join::{Account, Action as JoinAction, Event as JoinEvent, PairingId};
-use phone_link::{LinkId, Millis, ReadingId, Refusal, WatchEnd, WatchId};
+use phone_link::{Away, LinkId, Millis, ReadingId, Refusal, WatchEnd, WatchId};
 use phone_store::{LibraryStore, Zeroizing};
 use phone_views::{ComputerKey, Older};
 use phone_wire::operations::{self, Kind};
@@ -537,6 +537,8 @@ pub enum Report {
     LinkAlive(LinkId),
     /// The computer has refused this phone for good.
     LinkRefused(LinkId),
+    /// What a link knows about why it has no session. `None` clears the previous reason.
+    LinkAway(LinkId, Option<Away>),
     /// This computer and the app have no version of their protocol in common. The link goes on trying, and the next
     /// [`SessionUp`](Self::SessionUp) says that it's over.
     NoCommonVersion(LinkId, Older),

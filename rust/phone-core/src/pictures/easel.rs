@@ -52,6 +52,7 @@ pub(crate) struct Done {
 pub(crate) struct Artist {
     pub folder: Folder,
     pub painter: Arc<dyn Painter>,
+    pub clock: Arc<dyn crate::clock::Clock>,
 }
 
 impl Artist {
@@ -121,14 +122,19 @@ impl Artist {
                 let note = Note::CannotBeDrawn { kind, version };
                 (Drawn::CannotBeDrawn, Some(note))
             }
-            Some(colors) => match self.folder.write(&file, pixels, &colors) {
-                Ok(()) => (Drawn::Written { color }, None),
-                Err(error) => {
-                    // The words of the system would name the file, and with it the Fonso's picture.
-                    let note = Note::PictureNotWritten(error.kind().to_string());
-                    (Drawn::NotWritten { color }, Some(note))
+            Some(colors) => {
+                match self
+                    .folder
+                    .write(&file, pixels, &colors, self.clock.now().lasting)
+                {
+                    Ok(()) => (Drawn::Written { color }, None),
+                    Err(error) => {
+                        // The words of the system would name the file, and with it the Fonso's picture.
+                        let note = Note::PictureNotWritten(error.kind().to_string());
+                        (Drawn::NotWritten { color }, Some(note))
+                    }
                 }
-            },
+            }
         };
         Done {
             event: Some(Event::Drawn(file, end)),

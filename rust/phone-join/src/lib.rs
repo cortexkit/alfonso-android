@@ -115,4 +115,4 @@ pub use page::{
 };
 pub use record::Record;
 pub use secret::{Address, RandomBytes, Secret};
-pub use service::{Answer, Request, Route};
+pub use service::{Answer, Request, Route, supported_language};

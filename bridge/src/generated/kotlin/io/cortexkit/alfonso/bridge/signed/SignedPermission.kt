@@ -52,8 +52,12 @@ data class Row(
     /** What may be done, sets of actions first. */
     val abilities: List<Ability>,
     /**
-     * A yes to this row also presses the sign-in button. Show "Sign in with this login" instead of "Use this secret".
-     * The Fonso never sees the password. The computer types it into the sign-in form and presses the sign-in button.
+     * The row is about signing in with this login, not only filling the login in: the computer types the password into
+     * the sign-in form and presses the sign-in button, so the Fonso never sees the password.
+     *
+     * What a yes does comes from the permission's [Permission.decision]. Where a yes allows this action it also presses
+     * the sign-in button: show "Sign in with this login" instead of "Use this secret". On a card that forbids
+     * something, a yes forbids it and presses no button.
      */
     val signsIn: Boolean,
     /** The HTTP methods an automation may use with a key. Empty where it isn't about that. */

@@ -30,23 +30,27 @@ public final class Reach extends Table {
   public int variant() { int o = __offset(4); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
   public boolean hasLastAnswer() { return 0 != __offset(6); }
   public long lastAnswer() { int o = __offset(6); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
-  public int older() { int o = __offset(8); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public int reason() { int o = __offset(8); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public int older() { int o = __offset(10); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
 
   public static int createReach(FlatBufferBuilder builder,
       int variant,
       long lastAnswer,
+      int reason,
       int older) {
-    builder.startTable(3);
+    builder.startTable(4);
     Reach.addLastAnswer(builder, lastAnswer);
     Reach.addOlder(builder, older);
+    Reach.addReason(builder, reason);
     Reach.addVariant(builder, variant);
     return Reach.endReach(builder);
   }
 
-  public static void startReach(FlatBufferBuilder builder) { builder.startTable(3); }
+  public static void startReach(FlatBufferBuilder builder) { builder.startTable(4); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addLastAnswer(FlatBufferBuilder builder, long lastAnswer) { builder.addLong(1, lastAnswer, 0L); }
-  public static void addOlder(FlatBufferBuilder builder, int older) { builder.addByte(2, (byte) older, (byte) 0); }
+  public static void addReason(FlatBufferBuilder builder, int reason) { builder.addByte(2, (byte) reason, (byte) 0); }
+  public static void addOlder(FlatBufferBuilder builder, int older) { builder.addByte(3, (byte) older, (byte) 0); }
   public static int endReach(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

@@ -9,7 +9,10 @@ use std::time::Duration;
 
 use phone_views::{Millis, Now};
 
-/// One moment on the three clocks, in milliseconds.
+mod lasting;
+pub(crate) use lasting::AgeClock;
+
+/// One moment on the phone's clocks, in milliseconds.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Time {
     /// A clock that only runs forward, also while the phone sleeps. On Android `CLOCK_BOOTTIME`.
@@ -19,9 +22,25 @@ pub struct Time {
     pub awake: Millis,
     /// The time of day in Unix milliseconds. It can jump.
     pub real: Millis,
+    /// An epoch-shaped clock for the age of locally kept work, never for dates shown on a page.
+    pub lasting: Millis,
 }
 
 impl Time {
+    pub(crate) fn lasting_offset(self) -> Millis {
+        self.lasting.saturating_sub(self.steady)
+    }
+
+    /// The physical clock readings, before the core anchors the age clock in storage.
+    pub fn unanchored(steady: Millis, awake: Millis, real: Millis) -> Self {
+        Self {
+            steady,
+            awake,
+            real,
+            lasting: real,
+        }
+    }
+
     pub(crate) fn now(self) -> Now {
         Now {
             steady: self.steady,

@@ -102,40 +102,57 @@ fn run() -> Result<(), Trouble> {
     }
     let pages = kotlin_pages::pages(&model)?;
     write(&to, &format!("{kotlin}/Pages.kt"), &pages)?;
-    let reader = kotlin_bytes::reader(
-        &model,
-        &down,
-        "DownReader",
-        "Reads what the core gives.",
-        "the types that go down",
-    );
-    write(&to, &format!("{kotlin}/bytes/DownReader.kt"), &reader)?;
-    let writer = kotlin_bytes::writer(
-        &model,
-        &up,
-        "UpWriter",
-        "Writes what goes to the core.",
-        "the types that come up",
-    );
-    write(&to, &format!("{kotlin}/bytes/UpWriter.kt"), &writer)?;
-    let says =
-        "Reads what goes to the core, so that a test can compare it with what Rust has made.";
-    let reader = kotlin_bytes::reader(
-        &model,
-        &up,
-        "UpReader",
-        says,
-        "the types that come up, for tests",
-    );
-    write(&to, &format!("{for_tests}/UpReader.kt"), &reader)?;
-    let writer = kotlin_bytes::writer(
-        &model,
-        &down,
-        "DownWriter",
-        "Writes what the core gives, for a core that is made for tests.",
-        "the types that go down, for tests",
-    );
-    write(&to, &format!("{for_tests}/DownWriter.kt"), &writer)?;
+    // The bridge also reads a stored file by itself and peeks at the view of a batch.
+    let mut down_roots = model.down.clone();
+    down_roots.extend(down.iter().copied().filter(|&id| {
+        matches!(
+            model.types[id].path.as_str(),
+            "phone_documents::Stored" | "phone_core::View"
+        )
+    }));
+    let bytes = format!("{kotlin}/bytes");
+    for (ids, roots, class, suffix, folder, from, writes) in [
+        (
+            &down,
+            &down_roots,
+            "DownReader",
+            "Reader",
+            bytes.as_str(),
+            "the types that go down",
+            false,
+        ),
+        (
+            &up,
+            &model.up,
+            "UpWriter",
+            "Writer",
+            bytes.as_str(),
+            "the types that come up",
+            true,
+        ),
+        (
+            &up,
+            &model.up,
+            "UpReader",
+            "UpReader",
+            for_tests,
+            "the types that come up, for tests",
+            false,
+        ),
+        (
+            &down,
+            &down_roots,
+            "DownWriter",
+            "DownWriter",
+            for_tests,
+            "the types that go down, for tests",
+            true,
+        ),
+    ] {
+        for (name, text) in kotlin_bytes::codecs(&model, ids, roots, class, suffix, from, writes)? {
+            write(&to, &format!("{folder}/{name}"), &text)?;
+        }
+    }
     // The generated code names the types by their crates, so phone-bytes has to have exactly these.
     let used = (model.types.iter()).filter_map(|ty| ty.path.split("::").next());
     let used = used.filter(|its| crates.all.contains_key(*its) && *its != "phone_bytes");

@@ -242,7 +242,10 @@ fn a_page_is_read_with_the_rights_of_the_place_where_it_was_opened() {
     }
     // What isn't a document can't be opened as one.
     let from = LinkIn::Elsewhere;
-    let link = Box::new(Opens::Web("https://example.com".into()));
+    let link = Box::new(Opens::Web {
+        address: "https://example.com".into(),
+        misled: None,
+    });
     let web = OpenPage::Document(OpenDocument::Linked { from, link });
     let refused = world.command(Kind::Open(web));
     world.settle();

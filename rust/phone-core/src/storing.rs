@@ -45,7 +45,7 @@ use crate::calling::{
     storing::{CallJob, CallStored},
 };
 use crate::chatting::{self, ChatJob, ChatStored};
-use crate::clock::Clock;
+use crate::clock::{AgeClock, Clock};
 use crate::commanding::looking::what_became_of;
 use crate::devices::{approval_key_of, tap_key_of};
 use crate::documents::{self, folder::Shelf};
@@ -73,6 +73,7 @@ const PAGES_AT_ONCE: u32 = 256;
 pub(crate) enum Job {
     /// Open the folder, or open it again.
     Open,
+    NoteAge,
     /// Take the key that Android has unwrapped.
     Unlock(Zeroizing<Vec<u8>>),
     /// Make a key for a store that has none.
@@ -160,6 +161,7 @@ pub(crate) enum Job {
     AccountAddress,
     /// Keep the name that the person has given the phone.
     KeepPhoneName(String),
+    KeepPreferredPhoneName(String),
     /// Keep how much a chat shows, for this account. It names the Fonso, or all transcripts of works together.
     KeepChatLevel(String, &'static str),
     KeepSeenFailure(FonsoId, Millis),
@@ -643,6 +645,7 @@ pub(crate) struct Unlocked {
     pub sign_in: Option<SignIn>,
     /// The name that the person has given the phone.
     pub phone_name: Option<String>,
+    pub preferred_phone_name: Option<String>,
     pub own_device: Option<String>,
     /// See [`AppFacts::account_address`](crate::AppFacts::account_address).
     pub account_address: Option<Address>,
@@ -719,7 +722,8 @@ pub(crate) struct Storing {
     app_version: String,
     fresh_cache: bool,
     computers: Computers,
-    clock: Arc<dyn Clock>,
+    clock: Arc<AgeClock>,
+    kept_clock: Option<Millis>,
     pictures: Folder,
     left: Left,
     /// Android's cache folder, for the documents and the copies for other apps.
@@ -766,7 +770,7 @@ struct OpenStore {
 impl Storing {
     pub fn new(
         config: &Config,
-        clock: Arc<dyn Clock>,
+        clock: Arc<AgeClock>,
         alerts: Arc<Alerts>,
         shelf: Shelf,
         left: Left,
@@ -777,6 +781,7 @@ impl Storing {
             fresh_cache: config.fresh_cache,
             computers: config.computers,
             clock,
+            kept_clock: None,
             pictures: Folder::below(&config.cache_folder, left.clone()),
             left,
             cache_folder: config.cache_folder.clone(),
@@ -799,6 +804,18 @@ impl Storing {
     }
 
     pub fn work(&mut self, job: Job) -> Option<Stored> {
+        if matches!(
+            job,
+            Job::NoteAge
+                | Job::Owe(_)
+                | Job::KeepHire { .. }
+                | Job::Call(CallJob::Keep(..))
+                | Job::Voice(VoiceJob::Write(_))
+                | Job::Feature(FeatureJob::KeepLasting(_) | FeatureJob::KeepSealed(_))
+        ) && let Some(open) = &self.open
+        {
+            Self::note_age(&self.clock, &mut self.kept_clock, &open.sent);
+        }
         let has_words = matches!(
             job,
             Job::ForCommand(..)
@@ -817,6 +834,7 @@ impl Storing {
         }
         Some(match job {
             Job::Open => Stored::Opened(self.open().map(Box::new)),
+            Job::NoteAge => return None,
             Job::Unlock(key) => match self.unlock(key) {
                 Ok(None) => self.put_the_unreadable_aside(),
                 Ok(Some(unlocked)) => Stored::Unlocked(Ok(unlocked)),
@@ -1105,6 +1123,12 @@ impl Storing {
             Job::AccountAddress => Stored::AccountAddress(self.account_address()),
             Job::KeepPhoneName(name) => {
                 let kept = self.sent().and_then(|sent| sent.keep_phone_name(&name));
+                return kept.err().map(|error| Stored::Written(Err(error)));
+            }
+            Job::KeepPreferredPhoneName(name) => {
+                let kept = self
+                    .sent()
+                    .and_then(|sent| sent.keep_preferred_phone_name(&name));
                 return kept.err().map(|error| Stored::Written(Err(error)));
             }
             Job::KeepChatLevel(of, level) => {
@@ -1414,6 +1438,7 @@ impl Storing {
             library: open.library.clone(),
             sign_in: sign_in.map(|kept| SignIn::new(kept.to_vec())),
             phone_name: self.sent()?.phone_name()?,
+            preferred_phone_name: self.sent()?.preferred_phone_name()?,
             own_device: library.own_fingerprint()?,
             account_address: self.account_address(),
             own: match library.members()?.0.signed_in {
@@ -1938,7 +1963,20 @@ impl Storing {
         })
     }
 
+    fn note_age(clock: &AgeClock, kept: &mut Option<Millis>, sent: &Sent) {
+        if let Some((at, text)) = clock.to_keep(*kept)
+            && sent.keep_age_clock(&text).is_ok()
+        {
+            *kept = Some(at);
+        }
+    }
+
     fn keep_open(&mut self, sent: Sent, cache: Arc<Cache>) {
+        let kept = sent.age_clock().ok().flatten();
+        self.kept_clock = self.clock.open(kept.as_deref());
+        if self.kept_clock.is_none() {
+            Self::note_age(&self.clock, &mut self.kept_clock, &sent);
+        }
         let sent = Arc::new(sent);
         self.shelf.opens(cache.clone());
         let clock = self.clock.clone();

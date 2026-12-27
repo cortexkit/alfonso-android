@@ -13,7 +13,7 @@ world = []
 # The random numbers of the system. phone-store uses the same.
 getrandom = "0.4"
 # For what a phone signs with, and how a signature ends.
-phone-approval = { path = "../phone-approval" }
+phone-approval.workspace = true
 # For the form of a call.
 phone-changes = { path = "../phone-changes" }
 # For what a hire is about and how it stands.

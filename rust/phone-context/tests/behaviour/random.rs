@@ -29,6 +29,10 @@ struct World {
     heard: HashMap<String, Value>,
     /// The last word about what fills the context.
     heard_total: Option<Value>,
+    /// What a snapshot said about a prompt outside its rows.
+    heard_prompt: Option<(i64, u64)>,
+    /// What the Tracker has shown since the latest snapshot replaced its live position.
+    heard_since_snapshot: HashSet<String>,
     /// How far the feed was read to its end.
     heard_to: u64,
     session: Option<u64>,
@@ -84,6 +88,8 @@ impl World {
             watches: BTreeMap::new(),
             heard: HashMap::new(),
             heard_total: None,
+            heard_prompt: None,
+            heard_since_snapshot: HashSet::new(),
             heard_to: 0,
             session: None,
             is_open: false,
@@ -111,13 +117,19 @@ impl World {
     fn after(&mut self) {
         let mut pages = 0;
         for (operation, params) in &self.phone.asked[self.looked_at..] {
-            if params.get("before_cursor").is_some() {
+            if params.get("before_cursor").is_some() || params.get("before").is_some() {
                 assert!(
                     std::mem::take(&mut self.has_said),
                     "nobody has scrolled there"
                 );
                 self.told.clear();
                 pages += 1;
+            }
+            if self.computer.has_snapshots && self.computer.has_steps && *operation == FEED {
+                assert!(
+                    params["after"].is_string(),
+                    "the snapshot is the beginning of the feed"
+                );
             }
             let services = ["astrocyte", "entorhinal", "magic-context"];
             let kinds: Vec<Kind> = services
@@ -183,7 +195,12 @@ impl World {
     /// The same, and now and then the store is made anew while a page is on its way.
     fn scrolls_at_a_bad_moment(&mut self) {
         self.scrolls();
-        let is_page = self.phone.find(HISTORY).is_some() && !self.computer.is_between;
+        let is_page = if self.computer.has_snapshots {
+            self.phone.facts().older == Older::Loading
+        } else {
+            self.phone.find(HISTORY).is_some() && !self.computer.is_between
+        };
+        let is_page = is_page && !self.computer.is_between;
         if is_page && self.random.once_in(10) {
             self.computer.makes_its_store_anew();
             self.tells((true, true));
@@ -275,9 +292,14 @@ impl World {
             };
             // What the feed doesn't have any more and nobody has stored, nobody can tell. And the feed's last word about a step can
             // be one that the phone hasn't read yet.
+            let was_shown = if self.computer.has_snapshots {
+                self.heard_since_snapshot.contains(&step.id)
+            } else {
+                self.heard.contains_key(&step.id)
+            };
             let is_told = self.computer.can_show(step)
                 && !step.has_no_time
-                && (step.cursor <= until || self.heard.contains_key(&step.id));
+                && (step.cursor <= until || was_shown);
             assert!(
                 may_be_missing || !is_told || ids.contains(&*step.id),
                 "{} is missing, and the page says {:?} {:?}",
@@ -323,6 +345,8 @@ impl World {
         let body = answer.as_ref().ok().map(|body| &body["result"]);
         let params: Value = serde_json::from_str(&call.params).expect("JSON");
         let before = params["before_cursor"].as_u64();
+        let is_earlier = before.is_some() || params["before"].is_string();
+        let is_snapshot = call.operation == SNAPSHOT && !is_earlier;
         let mut is_taken = true;
         if call.operation == HISTORY
             && let Some(body) = body
@@ -330,6 +354,9 @@ impl World {
             is_taken = self.hears_older(before, epoch, body["steps"].as_array().expect("a list"));
         }
         if let Some(body) = body.filter(|_| is_taken) {
+            if is_snapshot {
+                self.heard_since_snapshot.clear();
+            }
             if call.operation == FEED {
                 self.computer.is_between = false;
             }
@@ -341,16 +368,26 @@ impl World {
                 let id = row["step_ref"].as_str().expect("an id");
                 if row.get("occurred_at_ms").is_none()
                     // What the feed has said meanwhile is newer than the page.
-                    || (before.is_some() && self.told.contains(id))
+                    || (is_earlier && self.told.contains(id))
                 {
                     continue;
                 }
                 if call.operation == FEED {
                     self.told.insert(id.to_owned());
                 }
+                if self.computer.has_snapshots {
+                    self.heard_since_snapshot.insert(id.to_owned());
+                }
+                if row["prompt"].as_u64().is_some_and(|tokens| tokens > 0)
+                    && self
+                        .heard_prompt
+                        .is_some_and(|(at, _)| Some(at) <= row["occurred_at_ms"].as_i64())
+                {
+                    self.heard_prompt = None;
+                }
                 self.heard.insert(id.to_owned(), row.clone());
             }
-            if call.operation == FEED && body["next"].is_null() {
+            if is_snapshot || (call.operation == FEED && body["next"].is_null()) {
                 let through = body["through"].as_str().expect("a cursor");
                 self.heard_to = through
                     .split_once('-')
@@ -358,6 +395,20 @@ impl World {
                     .1
                     .parse()
                     .expect("a number");
+            }
+            if is_snapshot {
+                self.heard_prompt = None;
+            }
+            if call.operation == SNAPSHOT {
+                let prompt = &body["latest_prompt"];
+                if let Some(at) = prompt["occurred_at_ms"].as_i64()
+                    && self.heard_prompt.is_none_or(|(before, _)| before <= at)
+                {
+                    self.heard_prompt = Some((at, prompt["prompt"].as_u64().expect("a prompt")));
+                }
+                if is_earlier {
+                    self.unknown = 0;
+                }
             }
             if body["row"].get("total").is_some() {
                 self.heard_total = Some(body["row"]["total"]["tokens"].clone());
@@ -380,6 +431,9 @@ impl World {
         if let Err(Failure::Refused { code, .. }) = &answer {
             match code.as_str() {
                 "cursor_expired" => {
+                    if call.operation == SNAPSHOT {
+                        self.number_is_unknown();
+                    }
                     self.is_misled = false;
                     self.sees("expired");
                 }
@@ -403,7 +457,7 @@ impl World {
         let rows = self.phone.screen.rows.len();
         self.phone.happens(Event::Answer { number, result });
         // Only the newest ones, when they don't reach down to what was here, may drop something.
-        let is_newest = call.operation == HISTORY && before.is_none();
+        let is_newest = (call.operation == HISTORY || call.operation == SNAPSHOT) && !is_earlier;
         if !is_newest && self.phone.facts().older != Older::Unknown {
             assert!(self.phone.screen.rows.len() >= rows, "a step has gone");
         }
@@ -431,7 +485,8 @@ impl World {
                 self.watches.clear();
                 self.unknown = 0;
                 self.has_given_up = false;
-                self.phone.session(self.session);
+                self.phone
+                    .tracker_session(self.session, self.computer.has_snapshots);
             }
             12 if random.once_in(6) => {
                 if self.is_open {
@@ -547,7 +602,8 @@ impl World {
         }
         if self.session.is_none() {
             self.session = Some(1);
-            self.phone.session(Some(1));
+            self.phone
+                .tracker_session(Some(1), self.computer.has_snapshots);
         }
         // A runner that changes again just when it was asked for isn't asked for a third time until the tab comes back.
         if self.is_open && std::mem::take(&mut self.has_other_runner) {
@@ -593,7 +649,12 @@ impl World {
 
     /// The person scrolls down for as long as older steps come.
     fn goes_to_the_start(&mut self) {
-        let end = self.phone.count(HISTORY) + 500;
+        let operation = if self.computer.has_snapshots {
+            SNAPSHOT
+        } else {
+            HISTORY
+        };
+        let end = self.phone.count(operation) + 500;
         loop {
             match self.phone.facts().older {
                 Older::Exist | Older::NotLoaded => self.scrolls(),
@@ -601,16 +662,18 @@ impl World {
                 Older::Nothing | Older::NotShown | Older::Unknown => break,
             }
             self.after();
-            while let Some(number) = self.phone.find(HISTORY) {
+            while let Some(number) = self.phone.find(operation) {
                 self.moves(number, true);
                 self.after();
             }
             let steady = self.phone.now.steady + SECOND;
             self.goes_to(steady);
             self.after();
-            assert!(self.phone.count(HISTORY) < end, "the way has no end");
+            assert!(self.phone.count(operation) < end, "the way has no end");
         }
-        let can = self.computer.has_history && self.computer.goes_back && !self.has_given_up;
+        let can = (self.computer.has_history || self.computer.has_snapshots)
+            && self.computer.goes_back
+            && !self.has_given_up;
         if can {
             assert_eq!(self.phone.facts().older, Older::Nothing);
             self.sees("start");
@@ -628,6 +691,14 @@ impl World {
         if computer.has_steps {
             assert_eq!(facts.steps, StepsStand::Current);
             self.nothing_is_missing(computer.head);
+            let down_to = facts.whole_down_to.as_ref().and_then(|key| {
+                self.phone
+                    .screen
+                    .rows
+                    .iter()
+                    .find(|row| row.key == *key)
+                    .map(|row| row.at)
+            });
             for step in computer
                 .steps
                 .iter()
@@ -636,21 +707,35 @@ impl World {
                 let rows = &self.phone.screen.rows;
                 let row = rows.iter().find(|row| *row.key.0 == *step.id);
                 let Some(row) = row else {
+                    // Snapshots leave the older end of the feed for a scroll, and count undated steps in the page.
+                    if computer.has_snapshots
+                        && (facts.older != Older::Nothing || facts.whole_down_to.is_some())
+                    {
+                        continue;
+                    }
                     // Only one without a time can be missing: the feed itself has the others.
                     assert!(step.has_no_time, "{} is missing", step.id);
-                    assert!(facts.unreadable > 0);
+                    assert!(facts.unreadable > 0 || (computer.has_snapshots && facts.undated > 0));
                     continue;
                 };
-                assert_eq!(
-                    (row.at, row.new.expect("a number").count),
-                    (step.at, step.input),
-                    "{}",
-                    step.id
-                );
+                // Below a marked gap a retained snapshot row may also predate an update in the lost stretch of feed.
+                let is_fresh =
+                    !computer.has_snapshots || down_to.is_none_or(|at| step.at > at && row.at > at);
+                if is_fresh {
+                    assert_eq!(
+                        (row.at, row.new.expect("a number").count),
+                        (step.at, step.input),
+                        "{}",
+                        step.id
+                    );
+                }
+                let view = if is_fresh {
+                    step.view
+                } else {
+                    self.heard[&step.id]["view_version"].as_u64()
+                };
                 if computer.has_context
-                    && step
-                        .view
-                        .is_some_and(|view| !computer.forgotten.contains(&view))
+                    && view.is_some_and(|view| !computer.forgotten.contains(&view))
                 {
                     assert!(row.rebuilt.is_some(), "nobody has explained {}", step.id);
                 }
@@ -672,13 +757,18 @@ impl World {
             }
             Fills::NotManaged { provider } => {
                 assert!(computer.has_context && !computer.is_managed);
-                let sent = self.phone.screen.rows.iter().map(|row| {
+                let sent = self.phone.screen.rows.iter().find_map(|row| {
                     let word = &self.heard[&*row.key.0];
-                    word["prompt"].as_u64().expect("a number")
+                    let sent = word["prompt"].as_u64().expect("a number");
+                    (sent > 0).then_some((row.at, sent))
                 });
+                let expected = self
+                    .heard_prompt
+                    .filter(|(at, _)| sent.is_none_or(|(row, _)| row < *at))
+                    .or(sent);
                 assert_eq!(
                     provider.map(|one| one.count),
-                    sent.into_iter().find(|sent| *sent > 0)
+                    expected.map(|(_, sent)| sent)
                 );
             }
             other => panic!("it's quiet, and the page says {other:?}"),
@@ -793,5 +883,54 @@ fn a_chat_with_thousands_of_steps_is_read_back_to_its_start() {
             "unknown number",
         ];
         is_not_dull(&seen, &expected, 2);
+    }
+}
+
+#[test]
+fn snapshot_world_keeps_its_promises_through_races_and_reconnects() {
+    let seen = seen_in(cases(), "the snapshot chat of seed", |seed| {
+        let mut world = World::new(seed);
+        world.computer.has_snapshots = true;
+        world
+    });
+    if cases().count() >= 40 {
+        is_not_dull(&seen, &["break", "expired", "page", "reasons", "start"], 6);
+    }
+}
+
+#[test]
+fn both_ways_through_the_same_tracker_ledger_give_the_same_rows() {
+    for seed in cases().step_by(5) {
+        let mut computer = Computer::with_a_long_chat(&mut Random::new(seed));
+        computer.has_snapshots = true;
+        computer.goes_back = true;
+        // Compare both ways once the entire ledger is in view, not just the first window.
+        let read = |use_snapshot| {
+            let mut world = World::of(computer.clone(), Random::new(seed));
+            world.is_long = true;
+            world.session = Some(1);
+            world.phone.tracker_session(world.session, use_snapshot);
+            world.computer.has_snapshots = use_snapshot;
+            world.is_quiet();
+            assert_eq!(world.phone.facts().older, Older::Nothing);
+            while let Some(number) = world.phone.find(WHY) {
+                world.moves(number, true);
+                world.after();
+            }
+            let cache = world.phone.facts().cache;
+            let fills = world.phone.facts().fills.clone();
+            let mut rows = world.phone.screen.rows;
+            // Legacy can place a tied feed row on the opposite side of the page boundary. Compare the rows, not their insertion order.
+            rows.sort_by(|a, b| a.at.cmp(&b.at).then_with(|| a.key.cmp(&b.key)));
+            (rows, cache, fills)
+        };
+        let (legacy, legacy_cache, legacy_fills) = read(false);
+        let (snapshots, cache, fills) = read(true);
+        assert_eq!(legacy.len(), snapshots.len(), "seed {seed}");
+        for (old, new) in legacy.iter().zip(&snapshots) {
+            assert_eq!(old, new, "seed {seed}");
+        }
+        assert_eq!(legacy_cache, cache, "seed {seed}");
+        assert_eq!(legacy_fills, fills, "seed {seed}");
     }
 }

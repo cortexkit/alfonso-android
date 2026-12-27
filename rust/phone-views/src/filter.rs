@@ -252,6 +252,18 @@ fn belongs_in_the_dock(row: &FonsoRow<Facts>) -> bool {
 }
 
 impl Filter {
+    pub(crate) fn approval_places(&self) -> crate::ApprovalPlaces {
+        let mut places = crate::ApprovalPlaces::default();
+        for (value, name) in &self.names.0 {
+            match value {
+                FilterValue::Project(id) => places.projects.insert(id.clone(), name.clone()),
+                FilterValue::Workspace(id) => places.workspaces.insert(id.clone(), name.clone()),
+                _ => continue,
+            };
+        }
+        places
+    }
+
     /// The filter after a start. The Fonso that was chosen last stands in the dock in any case: the person comes back to it.
     pub(crate) fn new(chosen: BTreeSet<FilterValue>, shown_last: Option<FonsoId>) -> Self {
         Self {

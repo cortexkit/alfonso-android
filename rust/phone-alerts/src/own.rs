@@ -109,7 +109,7 @@ pub(crate) fn unsent(
             face: store.face(fonso).unwrap_or(None),
             ticket,
             target: Some(target),
-            ends_at: None,
+            timeout: None,
             quiet: true,
             not_opened: None,
         })),

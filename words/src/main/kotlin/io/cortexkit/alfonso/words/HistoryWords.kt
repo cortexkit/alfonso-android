@@ -235,7 +235,7 @@ class HistoryWords(private val clock: Clock) {
         Deleting.Checking -> Heading(say(R.string.history_checking, deletion.computer.first()))
         Deleting.Done -> Heading(say(R.string.history_done, deletion.computer.inside()))
         Deleting.NotVerified -> Heading(say(R.string.history_not_verified))
-        is Deleting.NoCheck -> Heading(say(R.string.history_no_check), ApprovalWords.noCheck(state.why))
+        is Deleting.NoCheck -> Heading(say(R.string.history_no_check), OutsideApprovalWords.noCheck(state.why))
         Deleting.NotReached -> Heading(say(R.string.history_not_reached, deletion.computer.first()))
         Deleting.StillThere -> Heading(say(R.string.history_still_there, deletion.computer.inside()))
         Deleting.NotKnown -> Heading(say(R.string.history_not_known, deletion.computer.inside()))

@@ -375,6 +375,7 @@ impl World {
         let now = Now {
             steady: 0,
             real: 1_800_000_000_000,
+            lasting: 1_800_000_000_000,
         };
         let (install, _) = Install::start(Vec::new(), now);
         let server = |name| Server {

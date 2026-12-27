@@ -17,6 +17,7 @@ pub const COMPUTER: ComputerId = ComputerId(1);
 pub const FEED: &str = "usage.steps.read";
 pub const FEED_WATCH: &str = "usage.steps.subscribe";
 pub const HISTORY: &str = "usage.cache.steps";
+pub const SNAPSHOT: &str = "usage.steps.context";
 pub const SECTION: &str = "session_data.read";
 pub const CONTEXT_WATCH: &str = "context.watch";
 pub const WHY: &str = "context.cache_why";
@@ -281,10 +282,15 @@ impl Phone {
     }
 
     pub fn session(&mut self, session: Option<u64>) {
+        self.tracker_session(session, false);
+    }
+
+    pub fn tracker_session(&mut self, session: Option<u64>, steps_summary: bool) {
         self.open.clear();
         self.happens(Event::Session {
             computer: COMPUTER,
             session,
+            steps_summary,
         });
     }
 

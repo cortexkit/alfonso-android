@@ -1,6 +1,9 @@
 package io.cortexkit.alfonso.permissions
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row as Across
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -18,19 +21,25 @@ import io.cortexkit.alfonso.bridge.permissions.HolderRow
 import io.cortexkit.alfonso.bridge.permissions.Note
 import io.cortexkit.alfonso.bridge.permissions.OtherRow
 import io.cortexkit.alfonso.bridge.permissions.RowKey
+import io.cortexkit.alfonso.bridge.permissions.WentBackNotice
+import io.cortexkit.alfonso.ui.Button44
+import io.cortexkit.alfonso.ui.Card
 import io.cortexkit.alfonso.ui.Empty
 import io.cortexkit.alfonso.ui.End
 import io.cortexkit.alfonso.ui.Note
 import io.cortexkit.alfonso.ui.Page
 import io.cortexkit.alfonso.ui.PageScope
+import io.cortexkit.alfonso.ui.Paragraph
 import io.cortexkit.alfonso.ui.Row
 import io.cortexkit.alfonso.ui.RowsCard
 import io.cortexkit.alfonso.ui.SearchField
 import io.cortexkit.alfonso.ui.Sign
+import io.cortexkit.alfonso.ui.SignOf
 import io.cortexkit.alfonso.ui.Start
 import io.cortexkit.alfonso.ui.Tabs
 import io.cortexkit.alfonso.ui.Tone
 import io.cortexkit.alfonso.ui.Waiting
+import io.cortexkit.alfonso.ui.clock
 import io.cortexkit.alfonso.ui.exact
 import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.say
@@ -78,6 +87,7 @@ fun PermissionsScreen(shown: PermissionsShown?, faces: Map<FonsoId, Face>, does:
             }
         }
         item("intro") { timed { now -> PermissionWords.intro(checkedAt, now) }?.let { Note(it) } }
+        for (notice in page?.wentBack.orEmpty()) item("went back ${notice.computer.key}") { WentBackCard(notice, does) }
         // It stays the same piece in both forms, so that somebody can go on writing while the list below becomes another one.
         item("search") {
             SearchField(
@@ -91,6 +101,23 @@ fun PermissionsScreen(shown: PermissionsShown?, faces: Map<FonsoId, Face>, does:
         // That no computer has answered yet is said by the wheel already.
         val isReading = page != null && page.holders.isEmpty() && !page.nothing && areBeingRead(page.notes)
         if (isReading) item("reading") { Waiting(say(PermissionWords.empty(false))) } else unknown(page?.notes ?: found?.notes.orEmpty())
+    }
+}
+
+@Composable
+private fun WentBackCard(notice: WentBackNotice, does: (OnPermissions) -> Unit) {
+    val clock = clock()
+    val words = timed { now -> PermissionWords.wentBack(notice, clock, now) } ?: return
+    Card {
+        Across(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Box(Modifier.padding(top = 2.dp)) { SignOf(Sign.Warning, 18.dp, Tone.Amber) }
+            Column {
+                Paragraph(words)
+                if (notice.canDismiss) Button44(say(R.string.perm_went_back_dismiss), {
+                    does(OnPermissions.DismissWentBack(notice.computer.key, notice.noticedAtMs))
+                })
+            }
+        }
     }
 }
 

@@ -1,5 +1,9 @@
 package io.cortexkit.alfonso.words
 
+import io.cortexkit.alfonso.approvals.legacy.ApprovalWords
+import io.cortexkit.alfonso.approvals.legacy.SettingsWords
+import io.cortexkit.alfonso.approvals.legacy.SignedWords
+
 import io.cortexkit.alfonso.bridge.Became
 import io.cortexkit.alfonso.bridge.AccountFacts
 import io.cortexkit.alfonso.bridge.AppFacts

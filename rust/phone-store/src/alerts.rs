@@ -46,10 +46,16 @@ use crate::sent::lock;
 pub(crate) const ALERTS: Shape = Shape {
     file: "alerts.db",
     versions_of: "alerts",
-    migrations: &[Migration {
-        version: 1,
-        statements: include_str!("alerts-1.sql"),
-    }],
+    migrations: &[
+        Migration {
+            version: 1,
+            statements: include_str!("alerts-1.sql"),
+        },
+        Migration {
+            version: 2,
+            statements: include_str!("alerts-2.sql"),
+        },
+    ],
     commit: Commit::WithSystem,
     // Looking through the whole file would take time that an alert doesn't have. Damage shows when a row is read.
     every_row: None,
@@ -60,8 +66,11 @@ pub(crate) const ALERTS: Shape = Shape {
 const TRIES: u32 = 80;
 const PAUSE: Duration = Duration::from_millis(25);
 
-/// How long the time of an event, a confirmation and a ticket are kept. A message waits seven days at most.
+/// How long the time of an event and a ticket are kept. A message waits seven days at most.
 const KEPT: Millis = 30 * 24 * 60 * 60 * 1_000;
+// Room ids belong to the account, not to the computer that sent a particular mention.
+const ROOM_READ: &str = "";
+const END_KEPT: Millis = 10 * 60 * 1_000;
 
 /// How far back the file of the alerts remembers. Whoever wants to compare something with it needn't keep anything older either.
 pub const ALERTS_KEPT: Millis = KEPT;
@@ -168,15 +177,6 @@ pub struct Sender {
     pub key: [u8; 32],
 }
 
-/// What is known of a request to confirm something.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Confirmation {
-    /// Until when it can be answered. `None` when only its end has arrived.
-    pub expires: Option<Millis>,
-    /// Whether it has ended before that.
-    pub ended: bool,
-}
-
 /// What a tap opens, before its notification is shown.
 #[derive(Clone, Copy)]
 pub struct NewTicket<'a> {
@@ -218,8 +218,8 @@ pub struct Handled {
     pub item: String,
     /// When it happened there.
     pub event: Option<Millis>,
-    /// For a confirmation, what is known of it now. An expiry that was known before isn't forgotten.
-    pub confirmation: Option<Confirmation>,
+    /// The steady clock when a confirmation's end arrived, even when its waiting alert hasn't arrived yet.
+    pub confirmation_end: Option<Millis>,
     /// The tag whose earlier tickets are worth nothing any more, because its notification is gone or was replaced.
     pub tag: Option<String>,
     /// The ticket of the notification that is there now.
@@ -796,22 +796,48 @@ impl AlertStore {
         })
     }
 
-    /// What is known of a confirmation.
-    pub fn confirmation(
+    /// How far this phone already knows the person has read a room.
+    pub fn room_read(&self, room: &str) -> Result<Option<u64>, Error> {
+        self.read(|connection| {
+            let query = "SELECT event FROM newest WHERE computer = ?1 AND item = ?2";
+            let through: Option<i64> = connection
+                .query_row(query, [ROOM_READ, room], |row| row.get(0))
+                .optional()?;
+            Ok(through.map(|through| (through as u64) ^ (1 << 63)))
+        })
+    }
+
+    /// Remembers the furthest read position, even if an older list or a delayed page arrives next.
+    pub fn keep_rooms_read<'a>(
+        &self,
+        read: impl IntoIterator<Item = (&'a str, u64)> + Clone,
+    ) -> Result<(), Error> {
+        self.write(|transaction| {
+            let mut upsert = transaction.prepare_cached(
+                "INSERT INTO newest (computer, item, event, seen) VALUES (?1, ?2, ?3, 0)
+                 ON CONFLICT DO UPDATE SET event = excluded.event WHERE excluded.event > event",
+            )?;
+            for (room, through) in read.clone() {
+                // Flip the high bit so SQLite's signed integer order preserves the full sequence-number order.
+                upsert.execute(params![ROOM_READ, room, (through ^ (1 << 63)) as i64])?;
+            }
+            Ok(())
+        })
+    }
+
+    /// Whether a confirmation ended in the last ten minutes of this boot.
+    pub fn confirmation_ended(
         &self,
         computer: &ComputerKey,
         item: &str,
-    ) -> Result<Option<Confirmation>, Error> {
+        steady: Millis,
+    ) -> Result<bool, Error> {
         self.read(|connection| {
-            let query =
-                "SELECT expires, ended FROM confirmations WHERE computer = ?1 AND item = ?2";
-            let known = connection.query_row(query, [computer.as_str(), item], |row| {
-                Ok(Confirmation {
-                    expires: row.get(0)?,
-                    ended: row.get(1)?,
-                })
-            });
-            Ok(known.optional()?)
+            let query = "SELECT ended_at FROM confirmations WHERE computer = ?1 AND item = ?2";
+            let ended: Option<Millis> = connection
+                .query_row(query, [computer.as_str(), item], |row| row.get(0))
+                .optional()?;
+            Ok(ended.is_some_and(|then| then <= steady && steady.saturating_sub(then) < END_KEPT))
         })
     }
 
@@ -827,13 +853,15 @@ impl AlertStore {
                         params![computer, handled.item, event, handled.at],
                     )?;
                 }
-                if let Some(Confirmation { expires, ended }) = handled.confirmation {
+                if let Some(ended_at) = handled.confirmation_end {
                     transaction.execute(
-                        "INSERT INTO confirmations (computer, item, expires, ended, seen)
-                         VALUES (?1, ?2, ?3, ?4, ?5)
-                         ON CONFLICT DO UPDATE SET expires = coalesce(excluded.expires, expires),
-                                                   ended = excluded.ended, seen = excluded.seen",
-                        params![computer, handled.item, expires, ended, handled.at],
+                        "DELETE FROM confirmations WHERE ended_at <= ?1 OR ended_at > ?2",
+                        params![ended_at.saturating_sub(END_KEPT), ended_at],
+                    )?;
+                    transaction.execute(
+                        "INSERT INTO confirmations (computer, item, ended_at) VALUES (?1, ?2, ?3)
+                         ON CONFLICT DO UPDATE SET ended_at = excluded.ended_at",
+                        params![computer, handled.item, ended_at],
                     )?;
                 }
             }
@@ -844,9 +872,8 @@ impl AlertStore {
                 )?;
             }
             let too_old = handled.at.saturating_sub(KEPT);
+            transaction.execute("DELETE FROM newest WHERE computer <> ?1 AND seen < ?2", params![ROOM_READ, too_old])?;
             for (table, moment) in [
-                ("newest", "seen"),
-                ("confirmations", "seen"),
                 ("tickets", "at"),
                 ("to_take_away", "at"),
             ] {
@@ -1129,7 +1156,7 @@ const EVERY_COLUMN: [&str; 14] = [
     "SELECT number, key_id, computer FROM removed_senders",
     "SELECT until FROM counted",
     "SELECT computer, item, event, seen FROM newest",
-    "SELECT computer, item, expires, ended, seen FROM confirmations",
+    "SELECT computer, item, ended_at FROM confirmations",
     "SELECT number, ticket, tag, computer, kind, target, at, arrived FROM tickets",
     "SELECT tag, ticket, at FROM to_take_away",
     "SELECT public, number, over_for FROM phone_key_order",

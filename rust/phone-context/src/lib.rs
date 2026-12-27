@@ -22,7 +22,7 @@
 //! let mut contexts = Contexts::new();
 //! let now = Now { steady: 0, real: 1_700_000_000_000 };
 //! let computer = ComputerId(1);
-//! contexts.handle(now, Event::Session { computer, session: Some(7) });
+//! contexts.handle(now, Event::Session { computer, session: Some(7), steps_summary: false });
 //! let at = Some(Address { computer, harness: "pi".into(), session: "s1".into() });
 //! let out = contexts.handle(now, Event::Open { fonso: "ag_fay".into(), at });
 //! // The watch goes first, so that no step is lost between it and the reading.

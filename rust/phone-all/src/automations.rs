@@ -133,9 +133,10 @@ impl Automations {
                 Reach::Answering | Reach::Connecting { .. } | Reach::Updating => {
                     rules::Reach::Connecting
                 }
-                Reach::Silent { .. } | Reach::Refused { .. } | Reach::TooOld { .. } => {
-                    rules::Reach::Silent
-                }
+                Reach::Silent { .. }
+                | Reach::Refused { .. }
+                | Reach::NotPaired { .. }
+                | Reach::TooOld { .. } => rules::Reach::Silent,
             };
         };
         let is_known = Cell::new(true);

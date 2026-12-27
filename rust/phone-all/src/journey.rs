@@ -136,7 +136,11 @@ impl Journey {
         let mut orders = Vec::new();
         let mut events = VecDeque::from([event]);
         while let Some(event) = events.pop_front() {
-            for its in self.rules.handle(event, now) {
+            let age = Now {
+                real: facts.lasting(now),
+                ..now
+            };
+            for its in self.rules.handle(event, age) {
                 match self.order(its, facts, now) {
                     Ok(order) => orders.extend(order),
                     // The computer isn't there, so the core would never answer this. The rules hear at once that it has failed.

@@ -281,6 +281,7 @@ impl Scene {
         self.driver().is_off = self.is_off.map(|at| key_of(at).into());
         let path = self.folder.path();
         let config = Config {
+            starts: 1,
             phone: phone_core::phone_join::GivenNames::default(),
             computers: Computers::Real,
             folder: path.into(),

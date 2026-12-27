@@ -79,7 +79,10 @@ fn told_of(computer: &Computer) -> Told {
         session: computer.session,
         may_come: match computer.reach {
             Reach::Answering | Reach::Connecting { .. } | Reach::Updating => true,
-            Reach::Silent { .. } | Reach::Refused { .. } | Reach::TooOld { .. } => false,
+            Reach::Silent { .. }
+            | Reach::Refused { .. }
+            | Reach::NotPaired { .. }
+            | Reach::TooOld { .. } => false,
         },
         offers: match offers {
             [Offer::Yes, Offer::Yes] => Some(true),

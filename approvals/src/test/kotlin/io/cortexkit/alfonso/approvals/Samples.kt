@@ -46,6 +46,7 @@ import io.cortexkit.alfonso.bridge.signed.VaultEntries
 import io.cortexkit.alfonso.bridge.signed.VaultGrant
 import io.cortexkit.alfonso.bridge.signed.VaultRight
 import io.cortexkit.alfonso.bridge.signed.Wants
+import io.cortexkit.alfonso.bridge.ticklist.Mark
 import io.cortexkit.alfonso.bridge.signed.Part as AskingPart
 import io.cortexkit.alfonso.bridge.signed.Source as SettingSource
 import io.cortexkit.alfonso.bridge.signed.Who as InVault
@@ -65,7 +66,7 @@ internal fun offer(id: String, label: String, allows: Boolean = true, check: Boo
     Offer(id, CardText(label), null, allows, isDangerous = false, takesTwoTaps = false, isArmed = false, needsCheck = check, signs = null, pale = null, isReady = true, thenATapIsEnough = false, waitsForTheEnd = false)
 
 internal fun what(kind: Kind = Kind.Consent, title: String? = null, prompt: String? = null, facts: List<Fact> = emptyList(), target: Target? = null, command: Command? = null) = What(
-    kind, title?.let(::CardText), prompt?.let(::CardText), target, command, null, null, facts,
+    kind, media = null, title?.let(::CardText), prompt?.let(::CardText), target, command, null, null, facts,
     explanation = null, changes = null, warnings = emptyList(), comparison = null, capabilities = emptyList(), preview = null, source = null,
     dryRun = null, field = null, hasSignIn = false,
 )
@@ -78,7 +79,7 @@ internal fun page(who: Who?, computer: String, what: What?, options: List<Offer>
 private fun sampleParagraph(text: String) = Paragraph(listOf(Part.Words(text)))
 
 private fun commandParts(command: String, folder: String, shell: String) =
-    CommandParts(listOf(sampleParagraph(command)), sampleParagraph(folder), sampleParagraph(shell))
+    CommandParts(command.split('\n').map(::sampleParagraph), sampleParagraph(folder), sampleParagraph(shell))
 
 internal fun typed(state: io.cortexkit.alfonso.bridge.approval.FieldState, cleared: Boolean = false): Page {
     val field = io.cortexkit.alfonso.bridge.approval.Field(Version(2), words("Passphrase for key garden"), words("Code Tools"), 16, state, cleared)
@@ -147,14 +148,14 @@ internal fun commandOf(text: String) = page(
 // ---- 84, 85: a command outside the sandbox ----
 
 internal fun escape(isTicked: Boolean = false, isArmed: Boolean = false, are: ProgramsAre = ProgramsAre.Offered): Page {
-    val always = offer("always", "Always allow these programs for this project", check = true).copy(isDangerous = true, takesTwoTaps = true, isArmed = isArmed)
+    val always = offer("always_programs", "Always allow these programs for this project", check = true).copy(isDangerous = true, takesTwoTaps = true, isArmed = isArmed)
     return page(
         fonso("Tally"), "home-pc",
         what(
             Kind.SandboxEscape, "Run outside the sandbox", "Run this command with your full access?",
             command = Command(CardText("make report"), CardText("/Users/mila/garden"), CardText("/bin/zsh"), commandParts("make report", "/Users/mila/garden", "/bin/zsh"), "standard", keepsRunning = false, CardText("The report needs a font that only your own folder has."), note = null),
         ),
-        listOfNotNull(offer("once", "Run once", check = true), always.takeIf { are == ProgramsAre.Offered }, offer("no", "Don’t run", allows = false)),
+        listOfNotNull(offer("run_once", "Run once", check = true), always.takeIf { are == ProgramsAre.Offered }, offer("no", "Don’t run", allows = false)),
     ).copy(
         programs = Programs(
             CardText("/Users/mila/garden"), sampleParagraph("/Users/mila/garden"),
@@ -200,13 +201,16 @@ internal val mailForGood = page(
 
 private val notion = Subject(SubjectKind.Package, Named("@cortexkit/plugin-notion", "Notion", "guard", false), null)
 
+private fun thing(name: String) = Thing("agent_${name.lowercase()}", CardText(name), CardText(name), detail = null, within = null, staysOut = false, more = null)
+
 internal fun picking(ticks: TicksAllow?, chosen: List<String> = listOf("agent_juniper", "agent_wren"), isReady: Boolean = ticks is TicksAllow.These): Page {
     val fonsos = listOf("Juniper", "Wren", "Ember")
-    val section = Section("fonsos", CardText("Which Fonsos may use it?"), "Fonso", 1, 3, fonsos.map { Thing("agent_${it.lowercase()}", CardText(it)) }, signsGrants = true)
+    val section = Section("fonsos", CardText("Which Fonsos may use it?"), "Fonso", 1, 3, fonsos.map(::thing), signsGrants = true)
+    val rows = section.options.map { Ticked(if (it.id in chosen) Mark.On else Mark.Off, canChange = true, noLongerFollows = false) }
     return page(
         fonso("Juniper"), "studio", what(title = "Install Notion?", prompt = "A plugin by CortexKit. It connects a Fonso to your Notion pages."),
         listOf(offer("install", "Install", check = true).copy(isReady = isReady), offer("no", "Not now", allows = false)),
-    ).copy(sections = listOf(Choosing(section, chosen, fits = chosen.isNotEmpty())), ticksAllow = ticks)
+    ).copy(sections = listOf(Choosing(section, chosen, rows, fits = chosen.isNotEmpty())), ticksAllow = ticks)
 }
 
 /** @param wasRead the last thing that the ticks allow was on the screen. */

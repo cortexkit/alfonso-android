@@ -1,0 +1,22 @@
+sheet “Measure the lower loop again”  0,64 360x756
+heading “Measure the lower loop again”  22,90 316x84.7
+    22,90 316x84.7 in 2 lines Measure the lower loop again
+text “Mason, Running”  16,190.7 328x61
+    32,202.7 85.7x37 Mason
+    233.7,203.3 94.3x35.3 Running
+text “Since, 1:54 PM · 12m”  16,251.7 328x61
+    32,263.7 69.7x37 Since
+    161,264.3 167x35.3 1:54 PM · 12m
+text “Model, Claude Opus 5.6 · high”  16,312.7 328x96.3
+    32,324.7 78.7x37 Model
+    32,361.7 258.3x35.3 Claude Opus 5.6 · high
+text “What Juniper asked for”  22,421 257.7x34.7
+    22,421 257.7x34.7 What Juniper asked for
+text “Walk the lower loop on the map again and measure it. Take the way behind the boathouse, which is open since Monday, and note where the path gets steeper than six percent.”  22,465.7 316x202.3
+    22,465.7 316x261.3 in 7 lines Walk the lower loop on the map again and measure it. Take the way behind the boathouse, which is open since Monday, and note where the path gets steeper than six percent.
+button “Live transcript”  16,668 328x52
+    90,675.7 180.3x37 Live transcript
+button “Pause”  16,730 159x48
+    58,736 75.3x36 Pause
+button “Stop…”  185,730 159x48
+    226.7,736 76x36 Stop…

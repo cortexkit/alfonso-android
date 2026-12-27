@@ -48,7 +48,7 @@ internal class Screens(private val application: AlfonsoApplication, private val 
     val moments = Moments(core::timeOfDay, SystemClock::elapsedRealtime)
     val faces = facesOf(application.resources, core::picturesFolder, worker, core::pictureIsGone)
     val navigator: Navigator = Navigator { open.chooses(it) }
-    val says = AndroidSays(application, worker, main)
+    val says = AndroidSays(application, worker, main) { core.command(Kind.PhoneSpeech(it)) }
     val putOff = PutOff(application, worker, main)
     val settings = AppSettings(application, worker, main)
     val lastTime = LastTime(application, worker, main)
@@ -76,7 +76,14 @@ internal class Screens(private val application: AlfonsoApplication, private val 
         if (now != null) boards.put(now.of, now)
         return boards[fonso]
     }
-    val open: OpenPages = OpenPages({ kind -> core.command(kind) { if (it is End.Refused) refused(kind) } }, chats::opens, ::needsAtHome, ::needs, ::needsInBell)
+    val open: OpenPages = OpenPages({ kind -> core.command(kind) { if (it is End.Refused) refused(kind) } }, chats::opens, ::needsAtHome, ::needs, ::needsInBell) { its ->
+        val chat = its.about as? ProgramsOfChat
+        val form = its.open as? io.cortexkit.alfonso.bridge.features.Open.Programs
+        if (chat == null || form == null) its.open else {
+            val page = core.pages.chat.value?.takeIf { chats.isOf(it, chat.fonso) }
+            form.copy(openPrograms = form.openPrograms.copy(refused = page?.rows.orEmpty().programRefusals().map { it.message }))
+        }
+    }
 
     private fun refused(kind: Kind) = open.refused(kind)
 

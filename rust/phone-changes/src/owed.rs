@@ -2,11 +2,7 @@
 //!
 //! The page shows each of them as done at once. Twice changes nothing, so a doubt is no trouble.
 //!
-//! One of them isn't small: a card has to hear that a vault has granted what it asks for. A Fonso waits for it. So it goes
-//! as early as an answer, waits for none of the others, and no page shows it from here: it's the last step of a
-//! [`VaultYes`](crate::VaultYes), and the page has its [`VaultState`].
-//!
-//! Another one isn't the person's: which keys for alerts the phone has. It's of no use to a later session, because each
+//! One of them is not the person’s: which keys for alerts the phone has. It's of no use to a later session, because each
 //! session reads the keys anew and makes its own. And it could do harm there: the phone keeps the keys in `alerts.db`, which
 //! can be damaged and begun anew at any time. An old acknowledgement would then name keys that the phone doesn't have any
 //! more, and nobody could open an alert that is sealed with one of them. So it's never written down, and it ends with its
@@ -24,18 +20,16 @@ use phone_wire::{
 };
 use serde::{Deserialize, Serialize};
 use serde_json::json;
-use serde_json::value::RawValue;
 
+use crate::NotGranted;
 use crate::ends::Refused;
-use crate::events::{Action, Answer, Call, ChangeId, CommandId, ComputerId, Millis, Outcome};
+use crate::events::{Action, Answer, Call, ChangeId, ComputerId, Millis, Outcome};
 use crate::lanes::Order;
 use crate::limits::{
-    CARD_LIFE, DAY, FIRST_PAUSE, FIRST_REST, HERE_SEND, LONGEST_REST, LONGEST_VAULT_PAUSE,
-    OWED_LIFE, OWED_SEND, REPORT, growing,
+    DAY, FIRST_REST, HERE_SEND, LONGEST_REST, OWED_LIFE, OWED_SEND, REPORT, growing,
 };
-use crate::reading::{Read, body, object, refusal};
+use crate::reading::{Read, body, refusal};
 use crate::turn::Turn;
-use crate::vault::{Card, NotGranted, VaultEnd, VaultState};
 
 /// Something that is owed to a computer.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -77,6 +71,7 @@ pub enum Owed {
     ///
     /// It comes from a [`VaultYes`](crate::VaultYes) and is never given with an [`Event::Owe`](crate::Event::Owe).
     /// [`Changes::owed`](crate::Changes::owed) leaves it out, because the page of the card has its [`VaultState`].
+    // Keep this variant for Android's store and DeleteOwed. SignedAnswers owns all retries.
     CardAllowed {
         /// The card's id.
         card: String,
@@ -235,7 +230,7 @@ pub enum Gone {
 }
 
 impl Thing {
-    fn key(&self) -> String {
+    pub(crate) fn key(&self) -> String {
         match self {
             Self::Notice(id) => format!("notice:{id}"),
             Self::Mute(id, MuteScope::Sender) => format!("mute:{id}:sender"),
@@ -267,15 +262,9 @@ impl Owed {
 
     fn goes(&self) -> Goes {
         match self {
-            Self::CardAllowed { .. } => Goes::AtOnce,
             Self::Here { .. } => Goes::Alone,
             _ => Goes::InTurn,
         }
-    }
-
-    /// A Fonso waits for it.
-    fn is_urgent(&self) -> bool {
-        self.goes() == Goes::AtOnce
     }
 
     /// Whether it means nothing to a computer without a session.
@@ -355,15 +344,12 @@ impl Owed {
 
     /// How long it's owed. The computer counts the time of a mute from the moment at which it hears of it, so a mute for
     /// one day would otherwise begin when that day is long over.
-    fn life(&self, since: Millis) -> Millis {
+    fn life(&self) -> Millis {
         match self {
             Self::NoticeMuted {
                 time: MuteTime::Day,
                 ..
             } => DAY,
-            Self::CardAllowed { until, .. } => {
-                until.saturating_sub(since).max(0).saturating_add(CARD_LIFE)
-            }
             _ => OWED_LIFE,
         }
     }
@@ -377,8 +363,7 @@ impl Owed {
             (Self::RoomRead { through, .. }, Self::RoomRead { through: later, .. }) => {
                 through >= later
             }
-            (Self::PostSettled { .. }, Self::PostSettled { .. })
-            | (Self::CardAllowed { .. }, Self::CardAllowed { .. }) => true,
+            (Self::PostSettled { .. }, Self::PostSettled { .. }) => true,
             (Self::SenderKeys { .. }, Self::SenderKeys { .. })
             | (Self::Here { .. }, Self::Here { .. }) => self == later,
             // The time of a second mute begins anew.
@@ -390,8 +375,6 @@ impl Owed {
 /// What an owed thing waits for.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Goes {
-    /// For nothing.
-    AtOnce,
     /// For the one before it, whatever that was about.
     InTurn,
     /// Only for an earlier one about the same thing.
@@ -432,60 +415,6 @@ impl Heard {
             }
         }
     }
-}
-
-/// The codes that say that a card doesn't wait for an answer any more, or isn't there any more. Then nobody has to be told.
-const CARD_IS_OVER: [&str; 4] = [
-    "conflict",
-    "elicitation_expired",
-    "elicitation_not_found",
-    "not_found",
-];
-
-/// The codes with which the approvals of a computer say that they can't at the moment, or that nobody knows whether they
-/// have.
-const CARD_LATER: [&str; 3] = [
-    "consent_unavailable",
-    "elicitation_store_error",
-    "cancelled",
-];
-
-impl Heard {
-    /// The end of the answer to a card.
-    ///
-    /// Unlike with the small things, only an answer that says so ends it. The Fonso would wait in vain otherwise. The same
-    /// answer twice is no trouble: the second time it's `alreadyAnswered`.
-    fn of_a_card(outcome: &Outcome) -> Self {
-        let code = match outcome {
-            // Also when only its answer was too long. The second one says `alreadyAnswered` and nothing more.
-            Outcome::DidNotRun { .. } | Outcome::Unknown | Outcome::LeftOut => return Self::Lost,
-            Outcome::Ran(Answer::Body(bytes)) => {
-                let raw = body(bytes);
-                match raw.and_then(Answer::refusal_in_the_body) {
-                    Some(code) => code,
-                    None if raw.is_some_and(says_ok) => return Self::Done,
-                    None => return Self::Lost,
-                }
-            }
-            Outcome::Ran(Answer::Refused { code, .. }) => code.clone(),
-        };
-        match code.as_str() {
-            code if CARD_IS_OVER.contains(&code) => Self::Done,
-            code if CARD_LATER.contains(&code) => Self::Lost,
-            _ => match Self::of(outcome) {
-                Self::Done => Self::Refused(code),
-                heard => heard,
-            },
-        }
-    }
-}
-
-fn says_ok(raw: &RawValue) -> bool {
-    #[derive(Deserialize)]
-    struct Said {
-        ok: bool,
-    }
-    object::<Said>(raw).is_some_and(|said| said.ok)
 }
 
 impl KeysHeard {
@@ -601,7 +530,6 @@ impl Debt {
     fn send(&mut self, computer: ComputerId, turn: &mut Turn) {
         let change = turn.change_number();
         let (order, time) = match self.owed.goes() {
-            Goes::AtOnce => (Order::Now, OWED_SEND),
             Goes::InTurn => (Order::SMALL_THINGS, OWED_SEND),
             Goes::Alone => (Order::WHERE_THE_PERSON_IS, HERE_SEND),
         };
@@ -634,47 +562,17 @@ impl Debts {
 
     /// What the pages show as done.
     pub fn iter(&self) -> impl Iterator<Item = &Owed> {
-        (self.list.iter().map(|debt| &debt.owed))
-            .filter(|owed| !owed.ends_with_the_session() && !owed.is_urgent())
-    }
-
-    /// The cards that have to hear it, each with the command that it was.
-    pub fn cards(&self) -> impl Iterator<Item = (Card, CommandId)> {
-        self.list.iter().filter_map(|debt| match &debt.owed {
-            Owed::CardAllowed {
-                card,
-                round,
-                command,
-                ..
-            } => Some((self.card(card, *round), CommandId(*command))),
-            _ => None,
-        })
-    }
-
-    /// If this is about a card, its page hears that the Fonso is being told now.
-    fn tells_a_card(&self, owed: &Owed, turn: &mut Turn) {
-        if let Owed::CardAllowed { card, round, .. } = owed {
-            turn.act(Action::Vault(self.card(card, *round), VaultState::Telling));
-        }
-    }
-
-    fn card(&self, id: &str, round: u64) -> Card {
-        Card {
-            computer: self.computer,
-            id: id.to_owned(),
-            round,
-        }
+        (self.list.iter().map(|debt| &debt.owed)).filter(|owed| !owed.ends_with_the_session())
     }
 
     /// Takes over a line from before the start.
-    pub fn found(&mut self, line: OwedLine, turn: &mut Turn) {
-        let Ok(owed) = serde_json::from_str::<Owed>(&line.content) else {
+    pub fn found(&mut self, line: OwedLine, owed: Option<Owed>, turn: &mut Turn) {
+        let Some(owed) = owed else {
             return self.delete(line.key, Gone::Unreadable, turn);
         };
         // Somebody may have set the clock back meanwhile. So what is left is never more than there was at first.
-        let life = owed.life(line.since);
-        let age = turn.now.real.saturating_sub(line.since).max(0);
-        self.tells_a_card(&owed, turn);
+        let life = owed.life();
+        let age = turn.now.lasting.saturating_sub(line.since).max(0);
         self.list.push(Debt {
             until: turn.after(life.saturating_sub(age)),
             owed,
@@ -687,6 +585,9 @@ impl Debts {
 
     /// The person has done something, or the phone has new keys.
     pub fn owe(&mut self, owed: Owed, turn: &mut Turn) {
+        if matches!(owed, Owed::CardAllowed { .. }) {
+            return;
+        }
         if let Owed::SenderKeys {
             ids,
             seal_key,
@@ -697,14 +598,13 @@ impl Debts {
             return;
         }
         let thing = owed.thing();
-        let until = turn.after(owed.life(turn.now.real));
+        let until = turn.after(owed.life());
         let line = (!owed.ends_with_the_session()).then(|| OwedLine {
             key: thing.key(),
             // It has only numbers, words and names of its own, so it can always be written.
             content: serde_json::to_string(&owed).unwrap_or_default(),
-            since: turn.now.real,
+            since: turn.now.lasting,
         });
-        let said = owed.clone();
         let older = (self.list.iter_mut()).find(|debt| debt.owed.thing() == thing);
         match older {
             Some(older) if older.owed.covers(&owed) && !older.is_over => return,
@@ -730,7 +630,11 @@ impl Debts {
         if let Some(line) = line {
             turn.act(Action::StoreOwed(self.computer, line));
         }
-        self.tells_a_card(&said, turn);
+    }
+
+    /// An answer from the same computer shows that it is no longer losing every send.
+    pub fn heard_from_computer(&mut self) {
+        self.lost = 0;
     }
 
     pub fn session_up(&mut self) {
@@ -738,9 +642,6 @@ impl Debts {
         self.lost = 0;
         for debt in &mut self.list {
             debt.not_before = None;
-            if debt.owed.is_urgent() {
-                debt.vain = 0;
-            }
         }
     }
 
@@ -793,8 +694,6 @@ impl Debts {
                 return;
             }
             answer.map_or(Heard::Lost, |_| Heard::Done)
-        } else if debt.owed.is_urgent() {
-            Heard::of_a_card(outcome)
         } else {
             Heard::of(outcome)
         };
@@ -815,11 +714,6 @@ impl Debts {
                 debt.vain += 1;
                 let wait = wait.max(growing(FIRST_REST, LONGEST_REST, debt.vain));
                 debt.not_before = Some(turn.after(wait));
-            }
-            Heard::Lost if debt.owed.is_urgent() => {
-                debt.vain += 1;
-                let pause = growing(FIRST_PAUSE, LONGEST_VAULT_PAUSE, debt.vain);
-                debt.not_before = Some(turn.after(pause));
             }
             Heard::Lost => {
                 debt.vain += 1;
@@ -853,8 +747,7 @@ impl Debts {
         }
     }
 
-    /// Deletes what is too old, and sends what can go: every card that has to hear something, where the person is, and one small
-    /// thing after the other.
+    /// Deletes what is too old and sends what can go: where the person is, and one small thing after the other.
     ///
     /// The small ones wait here and not in the library, because after a lost answer the others rest, too, and what was given
     /// to the library can't be taken back.
@@ -885,10 +778,7 @@ impl Debts {
         }
         let computer = self.computer;
         for debt in &mut self.list {
-            if debt.is_ready(Goes::Alone)
-                || (debt.is_ready(Goes::AtOnce)
-                    && debt.not_before.is_none_or(|at| turn.has_come(at)))
-            {
+            if debt.is_ready(Goes::Alone) {
                 debt.send(computer, turn);
             }
         }
@@ -918,35 +808,12 @@ impl Debts {
             | Gone::Unpaired(owed) => !owed.ends_with_the_session(),
             Gone::ResetSettled | Gone::Unreadable => true,
         };
-        let told = match &gone {
-            Gone::Done(owed) => Some((owed, true)),
-            Gone::Refused(owed, _) | Gone::TooOld(owed) | Gone::Unpaired(owed) => {
-                Some((owed, false))
-            }
-            Gone::ResetSettled | Gone::Unreadable => None,
-        };
-        let told = told.and_then(|(owed, heard)| match owed {
-            Owed::CardAllowed {
-                card,
-                round,
-                left_out,
-                ..
-            } => {
-                let left_out = left_out.clone();
-                let end = VaultEnd::Allowed { left_out, heard };
-                Some((self.card(card, *round), end))
-            }
-            _ => None,
-        });
         if has_a_line {
             turn.act(Action::DeleteOwed {
                 computer: self.computer,
                 key,
                 gone,
             });
-        }
-        if let Some((card, end)) = told {
-            turn.act(Action::Vault(card, VaultState::Over(end)));
         }
     }
 }

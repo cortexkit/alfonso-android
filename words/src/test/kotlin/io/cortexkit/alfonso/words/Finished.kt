@@ -12,18 +12,20 @@ import javax.xml.parsers.DocumentBuilderFactory
 /** The sentences of `strings.xml`, read by the tests themselves: `Resources` exists only on a phone. */
 object Finished : Texts() {
     /** Each form by its key and, for a plural, its quantity. */
-    val all: Map<Pair<String, String?>, String>
+    val all = read("alfonso.sentences")
+    private val reference = all + read("alfonso.fixtureSentences")
 
-    init {
-        val document = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(File(System.getProperty("alfonso.sentences")!!))
+    private fun read(property: String): Map<Pair<String, String?>, String> {
+        val document = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(File(checkNotNull(System.getProperty(property))))
         fun elements(of: Element, name: String) = of.getElementsByTagName(name).let { found -> List(found.length) { found.item(it) as Element } }
         val strings = elements(document.documentElement, "string").map { (it.getAttribute("name") to null) to it.textContent }
         val plurals = elements(document.documentElement, "plurals").flatMap { plural ->
             elements(plural, "item").map { (plural.getAttribute("name") to it.getAttribute("quantity")) to it.textContent }
         }
         val every = strings + plurals
-        all = every.associate { (key, text) -> key to unescaped(text) }
-        check(all.size == every.size) { "a key is there twice" }
+        return every.associate { (key, text) -> key to unescaped(text) }.also {
+            check(it.size == every.size) { "a key is there twice" }
+        }
     }
 
     private fun unescaped(text: String): String {
@@ -35,8 +37,8 @@ object Finished : Texts() {
     private val keys: Map<Int, String> =
         (R.string::class.java.fields + R.plurals::class.java.fields).associate { it.getInt(null) to it.name }
 
-    override fun string(resource: Int) = all.getValue(keys.getValue(resource) to null)
-    override fun plural(resource: Int, count: Int) = all.getValue(keys.getValue(resource) to if (count == 1) "one" else "other")
+    override fun string(resource: Int) = reference.getValue(keys.getValue(resource) to null)
+    override fun plural(resource: Int, count: Int) = reference.getValue(keys.getValue(resource) to if (count == 1) "one" else "other")
     override fun decimal(number: Double) = decimalIn(Locale.UK, number)
     override fun amount(amount: BigDecimal) = amountIn(Locale.UK, amount)
 
@@ -68,7 +70,7 @@ object Finished : Texts() {
         is Filling.Quoted, is Filling.Reported, is Filling.Plain, is Filling.Folder -> Filling.Quoted("…")
         is Filling.Words -> Filling.Words(withoutForeignWords(filling.sentence))
         is Filling.Pieces -> Filling.Pieces(filling.pieces.map(::withoutForeignWords))
-        is Filling.Name, is Filling.Number, is Filling.Decimal, is Filling.Amount, is Filling.Time, is Filling.Language -> filling
+        is Filling.Name, is Filling.Number, is Filling.Decimal, is Filling.Amount, is Filling.Time, is Filling.Language, is Filling.Exact, is Filling.LocalNumber -> filling
     }
 
     private fun marksForeignWords(sentence: Sentence) {
@@ -80,15 +82,16 @@ object Finished : Texts() {
         when (filling) {
             is Filling.Quoted -> {
                 val mark = "%$place\$s"
-                val forms = all.filterKeys { it.first == keyOf(sentence) }.values
+                val forms = reference.filterKeys { it.first == keyOf(sentence) }.values
                 assertTrue("${keyOf(sentence)} doesn't mark somebody else's words", forms.all { "“$mark”" in it || "‹$mark›" in it || "«$mark»" in it })
             }
             is Filling.Reported -> assertTrue("${keyOf(sentence)} doesn't show the computer's sentence on its own", sentence.resource == R.string.name_alone)
             // It looks like no words of the app. Those that do bring their marks along as a sentence of their own.
             is Filling.Plain -> assertFalse("${filling.text} isn't plain", filling.text.any(Char::isWhitespace))
             is Filling.Words -> marksForeignWords(filling.sentence)
-            is Filling.Pieces -> filling.pieces.forEach { marksForeignWords(sentence, place, it) }
-            is Filling.Name, is Filling.Folder, is Filling.Number, is Filling.Decimal, is Filling.Amount, is Filling.Time, is Filling.Language -> {}
+            // Alone it's a sentence of the rules that all Alfonso apps share. That has the marks in its own words, and their tests see to it.
+            is Filling.Pieces -> if (sentence.resource != R.string.name_alone) filling.pieces.forEach { marksForeignWords(sentence, place, it) }
+            is Filling.Name, is Filling.Folder, is Filling.Number, is Filling.Decimal, is Filling.Amount, is Filling.Time, is Filling.Language, is Filling.Exact, is Filling.LocalNumber -> {}
         }
     }
 

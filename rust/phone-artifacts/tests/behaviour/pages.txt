@@ -50,7 +50,7 @@ page.bundle is none of the two lists
 agent_bbbbbbbb: 1 rows, more: false
 RECENT artifact:art_0000000000000002 "Document 2" at Some(200): Link
     Link(Some("example.com"))
-    opens Web("https://example.com/document")
+    opens Web { address: "https://example.com/document", misled: None }
 
 == phone-artifacts/fixtures/content-list-for-user-v1/artifact-empty.json
 agent_juniper: 0 rows, more: false
@@ -59,30 +59,30 @@ agent_juniper: 0 rows, more: false
 agent_aaaaaaaa: 1 rows, more: true
 RECENT artifact:art_0000000000000003 "Document 3" at Some(200): Link
     Link(Some("example.com"))
-    opens Web("https://example.com/document")
+    opens Web { address: "https://example.com/document", misled: None }
 agent_bbbbbbbb: 1 rows, more: true
 RECENT artifact:art_0000000000000002 "Document 2" at Some(200): Link
     Link(Some("example.com"))
-    opens Web("https://example.com/document")
+    opens Web { address: "https://example.com/document", misled: None }
 
 == phone-artifacts/fixtures/content-list-for-user-v1/artifact-next-page.json
 agent_aaaaaaaa: 1 rows, more: false
 RECENT artifact:art_0000000000000001 "Document 1" at Some(100): Link
     Link(Some("example.com"))
-    opens Web("https://example.com/document")
+    opens Web { address: "https://example.com/document", misled: None }
 agent_cccccccc: 1 rows, more: false
 RECENT artifact:art_0000000000000004 "Document 4" at Some(150): Link
     Link(Some("example.com"))
-    opens Web("https://example.com/document")
+    opens Web { address: "https://example.com/document", misled: None }
 
 == phone-artifacts/fixtures/content-list-for-user-v1/artifact-project-filter.json
 agent_aaaaaaaa: 2 rows, more: false
 RECENT artifact:art_0000000000000003 "Document 3" at Some(200): Link
     Link(Some("example.com"))
-    opens Web("https://example.com/document")
+    opens Web { address: "https://example.com/document", misled: None }
 RECENT artifact:art_0000000000000001 "Document 1" at Some(100): Link
     Link(Some("example.com"))
-    opens Web("https://example.com/document")
+    opens Web { address: "https://example.com/document", misled: None }
 
 == phone-artifacts/fixtures/content-list-for-user-v1/artifact-refused-agent.json
 refused with operator_required: is there false
@@ -91,14 +91,14 @@ refused with operator_required: is there false
 agent_aaaaaaaa: 2 rows, more: false
 RECENT artifact:art_0000000000000003 "Document 3" at Some(200): Link
     Link(Some("example.com"))
-    opens Web("https://example.com/document")
+    opens Web { address: "https://example.com/document", misled: None }
 RECENT artifact:art_0000000000000001 "Document 1" at Some(100): Link
     Link(Some("example.com"))
-    opens Web("https://example.com/document")
+    opens Web { address: "https://example.com/document", misled: None }
 agent_cccccccc: 1 rows, more: false
 RECENT artifact:art_0000000000000004 "Document 4" at Some(150): Link
     Link(Some("example.com"))
-    opens Web("https://example.com/document")
+    opens Web { address: "https://example.com/document", misled: None }
 
 == phone-artifacts/fixtures/content-list-for-user-v1/review-agent-filter.json
 agent_bbbbbbbb: 1 rows, more: false

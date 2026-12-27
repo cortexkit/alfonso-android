@@ -44,8 +44,8 @@ pub use events::{
     Tap, TapEnd,
 };
 pub use facts::{
-    Computer, Creature, Facts, Fonso, NextModel, NotHere, Offer, Offers, OpenReview, Portrait,
-    PortraitSize, Removable, ServiceRules, SigningHere, StandIn, Whose,
+    Computer, Creature, Facts, Fonso, NextModel, NotHere, Offer, Offers, OpenReview, OpenWork,
+    Portrait, PortraitSize, Removable, ServiceRules, SigningHere, StandIn, Whose,
 };
 pub use feature::{Feature, MessageWords};
 pub use hires::OpenHire;
@@ -65,8 +65,8 @@ pub use phone_recovery::{AskPasskey, Which};
 pub use phone_rooms::{OpenRoom, PendingChange, RoomMember, RoomPending, Rsvp};
 /// The types that the facts and the orders are made of.
 pub use phone_views::{
-    ChatOf, ComputerKey, ComputerName, Face, FonsoId, Millis, Now, Older, OnTheWay, QuestionId,
-    Reach, RoomId, WhereNow,
+    ChatOf, ComputerKey, ComputerName, Doing, Face, FonsoId, Millis, Now, Older, OnTheWay,
+    QuestionId, Reach, RoomId, WhereNow, WorkKey,
 };
 pub use phone_wire::FleetRow;
 pub use random::Random;

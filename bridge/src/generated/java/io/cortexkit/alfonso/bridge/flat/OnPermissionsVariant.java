@@ -14,8 +14,9 @@ public final class OnPermissionsVariant {
   public static final int Sign = 6;
   public static final int Dismiss = 7;
   public static final int PutAway = 8;
+  public static final int DismissWentBack = 9;
 
-  public static final String[] names = { "Look", "Press", "PressConfirm", "PressConfirmAll", "Again", "Confirm", "Sign", "Dismiss", "PutAway", };
+  public static final String[] names = { "Look", "Press", "PressConfirm", "PressConfirmAll", "Again", "Confirm", "Sign", "Dismiss", "PutAway", "DismissWentBack", };
 
   public static String name(int e) { return names[e]; }
 }

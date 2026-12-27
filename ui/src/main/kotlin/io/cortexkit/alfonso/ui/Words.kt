@@ -16,6 +16,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Density
@@ -32,7 +33,11 @@ import io.cortexkit.alfonso.words.Texts
  */
 @Immutable
 @ConsistentCopyVisibility
-data class Words internal constructor(internal val shown: String, internal val said: String)
+data class Words internal constructor(
+    internal val shown: String, internal val said: String, internal val marks: List<ExactMark> = emptyList(),
+)
+
+internal data class ExactMark(val start: Int, val end: Int, val isCode: Boolean)
 
 /** A sentence of `words/` as a text. */
 @Composable
@@ -60,6 +65,26 @@ fun own(text: String): Words = Words(text, text)
  * behind the `/` with which a path begins, and nothing of it is ever cut off.
  */
 fun exact(text: String): Words = Words(text.replace(BREAKS) { it.value + BREAK_HERE }.withWholePaths(), text)
+
+/** File paths with escapes and lookalikes marked, even where an invisible break lets a path wrap. */
+fun exact(lines: List<Revealed>): Words {
+    val parts = lines.flatMapIndexed { at, line ->
+        if (at == 0) line.parts else listOf(Revealed.Part("\n", false)) + line.parts
+    }
+    val plain = exact(parts.joinToString("") { it.text })
+    if (parts.none { it.isCode || it.isLookalike }) return plain
+    val marks = buildList {
+        var end = 0
+        for (part in parts) {
+            if (part.text.isEmpty()) continue
+            val start = plain.shown.indexOf(part.text.first(), end)
+            end = start + 1
+            for (char in part.text.drop(1)) end = plain.shown.indexOf(char, end) + 1
+            if (part.isCode || part.isLookalike) add(ExactMark(start, end, part.isCode))
+        }
+    }
+    return plain.copy(marks = marks)
+}
 
 /** A code to compare, such as "012 345". TalkBack says each digit by itself and makes a pause between the groups, so it can be followed on the other screen. */
 fun digits(code: String): Words = Words(code, code.trim().split(' ').joinToString(", ") { group -> group.toList().joinToString(" ") })
@@ -110,6 +135,16 @@ internal fun Text(
     minLines: Int = 1,
 ) {
     val style = LocalLook.current.style(look)
+    if (words.marks.isNotEmpty()) {
+        val warns = colors.amber
+        val marked = remember(words, warns) { buildAnnotatedString {
+            append(words.shown)
+            for (mark in words.marks) addStyle(partStyle(mark.isCode, warns), mark.start, mark.end)
+        } }
+        BasicText(marked, modifier.says(words), style.merge(color = color, textAlign = align), maxLines = lines, minLines = minLines,
+            overflow = if (lines == Int.MAX_VALUE) TextOverflow.Clip else TextOverflow.Ellipsis)
+        return
+    }
     BasicText(
         words.shown,
         modifier.says(words),
@@ -157,7 +192,7 @@ enum class MarkLook {
 @Immutable
 data class Revealed(internal val parts: List<Part>) {
     /** @property isCode it stands for a sign that can't be seen. */
-    data class Part(val text: String, val isCode: Boolean) {
+    data class Part(val text: String, val isCode: Boolean, val isLookalike: Boolean = false) {
         override fun toString() = "Part(..)"
     }
 
@@ -178,11 +213,15 @@ fun Paragraph(of: Revealed, letters: Letters = Letters.Code, tone: Tone = Tone.I
 
 internal fun Revealed.text(warns: Color): AnnotatedString = buildAnnotatedString {
     for (part in parts) {
-        if (part.isCode) withStyle(SpanStyle(color = warns, fontWeight = strong)) { append(part.text) }
         // Compose gives a tab the width of half a letter, and lines that are set in would look as if they weren't.
-        else append(part.text.replace(TAB, "    "))
+        val visible = part.text.replace(TAB, "    ")
+        if (part.isCode || part.isLookalike) withStyle(partStyle(part.isCode, warns)) { append(visible) }
+        else append(visible)
     }
 }
+
+private fun partStyle(isCode: Boolean, warns: Color) = if (isCode) SpanStyle(color = warns, fontWeight = strong)
+    else SpanStyle(textDecoration = TextDecoration.Underline)
 
 private const val TAB = "\t"
 

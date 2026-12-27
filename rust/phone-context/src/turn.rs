@@ -50,6 +50,9 @@ pub(crate) enum What {
     History,
     /// A page of those before them.
     Earlier,
+    /// A snapshot of the newest steps with its live position, or a page before them.
+    NewestSnapshot,
+    EarlierSnapshot,
     Feed,
     ContextWatch,
     Filling,
@@ -63,6 +66,7 @@ impl What {
             Self::Runner => (ENTORHINAL, wire::FIND_RUNNER),
             Self::FeedWatch => (ASTROCYTE, wire::FEED_WATCH),
             Self::History | Self::Earlier => (ASTROCYTE, wire::HISTORY),
+            Self::NewestSnapshot | Self::EarlierSnapshot => (ASTROCYTE, wire::SNAPSHOT),
             Self::Feed => (ASTROCYTE, wire::FEED),
             Self::ContextWatch => (MAGIC_CONTEXT, wire::CONTEXT_WATCH),
             Self::Filling | Self::Summarizer => (MAGIC_CONTEXT, wire::SECTION),
@@ -93,6 +97,7 @@ pub(crate) struct Open {
 #[derive(Debug, Default)]
 pub(crate) struct Computer {
     pub session: Option<Session>,
+    steps_summary: bool,
     /// It doesn't show steps.
     pub no_steps: Option<NoSteps>,
     /// Operations that it doesn't offer.
@@ -131,9 +136,14 @@ impl Computer {
         !self.refused.contains(what.operation())
     }
 
+    pub fn uses_snapshot(&self) -> bool {
+        self.steps_summary && self.offers(What::NewestSnapshot)
+    }
+
     /// Whether it can read the older steps of this chat.
     pub fn has_older(&self, at: &Address) -> bool {
-        self.offers(What::History) && !self.no_older.iter().any(|which| which.has(at))
+        (self.uses_snapshot() || self.offers(What::History))
+            && !self.no_older.iter().any(|which| which.has(at))
     }
 
     /// Whether it can read them further back than the newest ones.
@@ -198,6 +208,12 @@ impl Turn<'_> {
     pub fn goes_back(&self, at: &Address) -> bool {
         let known = self.computers.get(&at.computer);
         known.is_none_or(|known| known.goes_back(at))
+    }
+
+    pub fn uses_snapshot(&self, at: &Address) -> bool {
+        self.computers
+            .get(&at.computer)
+            .is_some_and(Computer::uses_snapshot)
     }
 
     pub fn has_no_older(&mut self, at: &Address, which: Which) {
@@ -294,12 +310,26 @@ impl Turn<'_> {
 
     /// Everything that was open with a computer is over without a word, and what it has refused in its last session may be
     /// different now.
-    pub fn new_session(&mut self, computer: ComputerId, session: Option<Session>) {
+    pub fn new_session(
+        &mut self,
+        computer: ComputerId,
+        session: Option<Session>,
+        steps_summary: bool,
+    ) {
         self.open.retain(|_, open| open.computer != computer);
-        let known = Computer {
+        let mut known = Computer {
             session,
+            steps_summary,
             ..Computer::default()
         };
+        // The adapter can report new offers without reconnecting. A snapshot refused in this session stays refused.
+        if self
+            .computers
+            .get(&computer)
+            .is_some_and(|before| before.session == session && !before.offers(What::NewestSnapshot))
+        {
+            known.refused.insert(wire::SNAPSHOT);
+        }
         self.computers.insert(computer, known);
     }
 }

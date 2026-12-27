@@ -258,6 +258,7 @@ impl Work {
     /// An event for `phone_join`, whoever it comes from.
     pub(crate) fn tell_joining(&mut self, event: Event, now: Time) {
         if let Some(machine) = &mut self.entrance.machine {
+            machine.set_language(self.app_language);
             let actions = machine.handle(event, of_joining(now));
             self.entrance.todo.extend(actions);
             self.do_what_joining_wants(now);
@@ -278,7 +279,7 @@ impl Work {
                 Next::Keeper(pairing) => self.connects_anew(pairing, now),
                 Next::Name(name) => {
                     self.phone_name.clone_from(&name);
-                    self.job(Job::KeepPhoneName(name.clone()));
+                    self.job(Job::KeepPreferredPhoneName(name.clone()));
                     // Before whatever the person does next, so the account gets what stands on the page.
                     self.order(Order::Named(name));
                 }

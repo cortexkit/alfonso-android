@@ -4,7 +4,7 @@ use std::fs;
 
 use phone_merge::ComputerKey;
 use phone_store::{
-    AlertStore, Confirmation, Error, Handled, NamedKey, NamedKeys, NewTicket, PhoneKey, Zeroizing,
+    AlertStore, Error, Handled, NamedKey, NamedKeys, NewTicket, PhoneKey, Zeroizing,
 };
 
 use crate::support::*;
@@ -168,46 +168,34 @@ fn after_thirty_days_nothing_is_left_of_an_alert() {
     let folder = Folder::new();
     let alerts = alerts(&folder);
     let studio = studio();
-    let ended = Confirmation {
-        expires: None,
-        ended: true,
-    };
-    let old = Handled {
-        confirmation: Some(ended),
-        ..handled("a", 5, 0)
-    };
-    alerts.remember(&old).unwrap();
+    alerts.remember(&handled("a", 5, 0)).unwrap();
     let number = alerts.new_ticket(&ticket("a", &studio, 0)).unwrap();
     alerts.remember(&handled("b", 5, 30 * DAY)).unwrap();
     assert_eq!(
         alerts.newest(std::slice::from_ref(&studio), "a"),
         Ok(Some(5))
     );
-    assert_eq!(alerts.confirmation(&studio, "a"), Ok(Some(ended)));
     assert!(alerts.shown("a").unwrap().is_some());
     alerts.remember(&handled("b", 6, 30 * DAY + 1)).unwrap();
     assert_eq!(alerts.newest(std::slice::from_ref(&studio), "a"), Ok(None));
-    assert_eq!(alerts.confirmation(&studio, "a"), Ok(None));
     assert_eq!(alerts.shown("a"), Ok(None));
     assert_eq!(alerts.take_ticket(number), Ok(None));
 }
 
 #[test]
-fn the_expiry_of_a_confirmation_isnt_forgotten_by_its_end() {
+fn a_confirmation_end_is_kept_for_ten_minutes_on_the_steady_clock() {
     let folder = Folder::new();
     let alerts = alerts(&folder);
-    for (expires, ended) in [(Some(9), false), (None, true)] {
-        let now = Handled {
-            confirmation: Some(Confirmation { expires, ended }),
-            ..handled("a", 5, 1)
-        };
-        alerts.remember(&now).unwrap();
-    }
-    let known = Confirmation {
-        expires: Some(9),
-        ended: true,
+    let end = Handled {
+        confirmation_end: Some(42),
+        ..handled("a", 5, 0)
     };
-    assert_eq!(alerts.confirmation(&studio(), "a"), Ok(Some(known)));
+    alerts.remember(&end).unwrap();
+    let ended = |steady| alerts.confirmation_ended(&studio(), "a", steady);
+    assert_eq!(ended(41), Ok(false));
+    assert_eq!(ended(42), Ok(true));
+    assert_eq!(ended(42 + 600_000 - 1), Ok(true));
+    assert_eq!(ended(42 + 600_000), Ok(false));
 }
 
 #[test]

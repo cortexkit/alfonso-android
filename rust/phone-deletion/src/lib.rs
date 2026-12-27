@@ -46,6 +46,6 @@ mod limits;
 mod machine;
 mod page;
 
-pub use events::{Action, CallId, Event, HoldId, Pass};
+pub use events::{Action, CallId, Event, HoldId, Pass, Target};
 pub use machine::Asking;
 pub use page::{Apple, For, Line, Page, Step};

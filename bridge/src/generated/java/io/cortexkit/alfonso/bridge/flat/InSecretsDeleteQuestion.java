@@ -35,33 +35,38 @@ public final class InSecretsDeleteQuestion extends Table {
   public io.cortexkit.alfonso.bridge.flat.InSecretsAt computer(io.cortexkit.alfonso.bridge.flat.InSecretsAt obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public boolean hasEverywhere() { return 0 != __offset(10); }
   public long everywhere() { int o = __offset(10); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
-  public long endsAt() { int o = __offset(12); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
-  public boolean isSigning() { int o = __offset(14); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.MemberComputer ofAnother() { return ofAnother(new io.cortexkit.alfonso.bridge.flat.MemberComputer()); }
+  public io.cortexkit.alfonso.bridge.flat.MemberComputer ofAnother(io.cortexkit.alfonso.bridge.flat.MemberComputer obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public long endsAt() { int o = __offset(14); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public boolean isSigning() { int o = __offset(16); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createInSecretsDeleteQuestion(FlatBufferBuilder builder,
       long id,
       int nameOffset,
       int computerOffset,
       long everywhere,
+      int ofAnotherOffset,
       long endsAt,
       boolean isSigning) {
-    builder.startTable(6);
+    builder.startTable(7);
     InSecretsDeleteQuestion.addEndsAt(builder, endsAt);
     InSecretsDeleteQuestion.addEverywhere(builder, everywhere);
     InSecretsDeleteQuestion.addId(builder, id);
+    InSecretsDeleteQuestion.addOfAnother(builder, ofAnotherOffset);
     InSecretsDeleteQuestion.addComputer(builder, computerOffset);
     InSecretsDeleteQuestion.addName(builder, nameOffset);
     InSecretsDeleteQuestion.addIsSigning(builder, isSigning);
     return InSecretsDeleteQuestion.endInSecretsDeleteQuestion(builder);
   }
 
-  public static void startInSecretsDeleteQuestion(FlatBufferBuilder builder) { builder.startTable(6); }
+  public static void startInSecretsDeleteQuestion(FlatBufferBuilder builder) { builder.startTable(7); }
   public static void addId(FlatBufferBuilder builder, long id) { builder.addLong(0, id, 0L); }
   public static void addName(FlatBufferBuilder builder, int nameOffset) { builder.addOffset(1, nameOffset, 0); }
   public static void addComputer(FlatBufferBuilder builder, int computerOffset) { builder.addOffset(2, computerOffset, 0); }
   public static void addEverywhere(FlatBufferBuilder builder, long everywhere) { builder.addLong(3, everywhere, 0L); }
-  public static void addEndsAt(FlatBufferBuilder builder, long endsAt) { builder.addLong(4, endsAt, 0L); }
-  public static void addIsSigning(FlatBufferBuilder builder, boolean isSigning) { builder.addBoolean(5, isSigning, false); }
+  public static void addOfAnother(FlatBufferBuilder builder, int ofAnotherOffset) { builder.addOffset(4, ofAnotherOffset, 0); }
+  public static void addEndsAt(FlatBufferBuilder builder, long endsAt) { builder.addLong(5, endsAt, 0L); }
+  public static void addIsSigning(FlatBufferBuilder builder, boolean isSigning) { builder.addBoolean(6, isSigning, false); }
   public static int endInSecretsDeleteQuestion(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 6);  // name

@@ -4,7 +4,7 @@ use std::time::Duration;
 
 use cortexkit_fed_client::CredentialStore as _;
 use phone_core::{AccountEnd, AccountTrouble, Membership, Older, Order, PhoneAddress, Report};
-use phone_net::fakes::{Device, Seen, ServiceSeen};
+use phone_net::fakes::{Device, Instead, Seen, ServiceSeen};
 use phone_net::{AccountLine, Line, LinkLine};
 
 use crate::scene::*;
@@ -69,6 +69,7 @@ fn only_what_is_new_in_a_list_is_told() {
 #[test]
 fn a_computer_that_is_removed_while_its_link_is_open_leaves_the_list() {
     let mut scene = Scene::still();
+    scene.hears_away = true;
     let at = scene.connected();
     scene
         .service
@@ -85,7 +86,10 @@ fn a_computer_that_is_removed_while_its_link_is_open_leaves_the_list() {
         log.iter().any(|line| matches!(line, Seen::Goodbye(..)))
     });
     let link = scene.connect(&at.key);
-    assert_eq!(scene.next(), Report::LinkRefused(link));
+    assert_eq!(
+        scene.next(),
+        Report::LinkAway(link, Some(phone_core::Away::NotPaired))
+    );
 }
 
 /// How often the account was asked whether it still has the phone. Nothing here renews the token.
@@ -95,14 +99,104 @@ fn questions(scene: &Scene) -> usize {
     log.iter().filter(|line| **line == route).count()
 }
 
+#[test]
+fn the_account_only_gets_a_new_name_when_it_differs_from_its_last_yes() {
+    let mut scene = Scene::real();
+    scene.order(Order::Named("Work phone".to_owned()));
+    scene.order(Order::Account(true));
+    scene.service_sees(|log| log.contains(&ServiceSeen::Renamed("Work phone".to_owned())));
+    scene.until(async {
+        loop {
+            let (_, name, _) = scene.phone.store.for_device_rename().unwrap().unwrap();
+            if name.as_deref() == Some("Work phone") {
+                break;
+            }
+            tokio::task::yield_now().await;
+        }
+    });
+    scene.starts_again();
+    scene.order(Order::Named("Work phone".to_owned()));
+    scene.order(Order::Account(true));
+    scene.service_sees(|log| connections(log) == 2);
+    scene.order(Order::Named("Studio phone".to_owned()));
+    scene.service_sees(|log| log.contains(&ServiceSeen::Renamed("Studio phone".to_owned())));
+    let log = scene.service.log();
+    let names: Vec<_> = log
+        .iter()
+        .filter_map(|line| match line {
+            ServiceSeen::Renamed(name) => Some(name.as_str()),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(names, ["Work phone", "Studio phone"]);
+}
+
+#[test]
+fn a_refused_device_name_waits_for_a_change() {
+    let mut scene = Scene::still();
+    scene.service.instead(
+        "device/name",
+        Instead::says(400, r#"{"error":"bad_request","message":"not a name"}"#),
+    );
+    scene.order(Order::Named("Work phone".to_owned()));
+    scene.order(Order::Account(true));
+    scene.until(async {
+        loop {
+            let (_, known, refused) = scene.phone.store.for_device_rename().unwrap().unwrap();
+            if refused.as_deref() == Some("Work phone") {
+                assert_eq!(known, None);
+                break;
+            }
+            tokio::task::yield_now().await;
+        }
+    });
+    scene.service.breaks();
+    scene.pass(30 * SECOND);
+    scene.service_sees(|log| connections(log) >= 2);
+    assert_eq!(rename_attempts(&scene.service.log()), 1);
+    scene.order(Order::Named("Studio phone".to_owned()));
+    scene.service_sees(|log| log.contains(&ServiceSeen::Renamed("Studio phone".to_owned())));
+    assert_eq!(rename_attempts(&scene.service.log()), 2);
+}
+
+#[test]
+fn an_unanswered_device_name_waits_for_the_next_connection() {
+    let mut scene = Scene::still();
+    scene.service.instead(
+        "device/name",
+        Instead::says(500, r#"{"error":"internal","message":"try later"}"#),
+    );
+    scene.order(Order::Named("Work phone".to_owned()));
+    scene.order(Order::Account(true));
+    scene.service_sees(|log| rename_attempts(log) == 1);
+    scene.pass(30 * SECOND);
+    assert_eq!(rename_attempts(&scene.service.log()), 1);
+    scene.service.breaks();
+    scene.pass(30 * SECOND);
+    scene.service_sees(|log| log.contains(&ServiceSeen::Renamed("Work phone".to_owned())));
+    assert_eq!(rename_attempts(&scene.service.log()), 2);
+}
+
+fn rename_attempts(log: &[ServiceSeen]) -> usize {
+    log.iter()
+        .filter(|line| matches!(line, ServiceSeen::Asked(path) if path == "device/name"))
+        .count()
+}
+
 /// Whatever the computers say, and however often, only the account decides whether the phone is still in it.
 #[test]
 fn a_computer_that_refuses_the_phone_makes_it_ask_the_account() {
     let mut scene = Scene::still();
+    scene.hears_away = true;
     let is_refused = |scene: &mut Scene| {
-        let computer = scene.computer();
-        let link = scene.connect(&computer.key().to_hex().as_str().into());
-        assert_eq!(scene.next(), Report::LinkRefused(link));
+        let at = scene.connected();
+        at.computer.unpairs(scene.phone.key());
+        let reports = [scene.next(), scene.next()];
+        assert!(reports.contains(&Report::SessionDown(at.link)));
+        assert!(reports.contains(&Report::LinkAway(
+            at.link,
+            Some(phone_core::Away::RemovedByComputer)
+        )));
     };
     is_refused(&mut scene);
     scene.service_sees(|log| {

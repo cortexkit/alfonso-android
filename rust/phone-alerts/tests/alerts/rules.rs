@@ -491,7 +491,7 @@ fn confirmation(at: i64, until: i64) -> Value {
 }
 
 #[test]
-fn a_confirmation_that_has_ended_stays_ended_until_its_expiry() {
+fn a_confirmation_that_has_ended_stays_ended_for_ten_steady_minutes() {
     let ended = |at: i64| json!({"kind": "retraction", "computer": STUDIO, "request_ref": "ref", "notificationId": "c1", "eventAtMs": at});
     let until = NOW + 1_000;
     // The end has an older time than the beginning, because it comes from another clock.
@@ -501,18 +501,20 @@ fn a_confirmation_that_has_ended_stays_ended_until_its_expiry() {
         (&*show.title, &*show.text),
         ("Alfonso", "A confirmation is waiting")
     );
-    assert_eq!(show.ends_at, Some(until));
+    assert_eq!(show.timeout, Some(5 * 60 * 1_000));
     assert!(matches!(
         phone.hear("retraction", "c1", &ended(3)),
         Action::Remove { .. }
     ));
     phone.restart();
+    phone.now += 60 * 24 * 60 * 60 * 1_000;
+    phone.steady += 10 * 60 * 1_000 - 1;
     assert_eq!(
         nothing(phone.hear("confirmation_waiting", "c1", &confirmation(60, until))),
         Why::Ended
     );
-    // After the expiry, a new request under the same id is a new one.
-    phone.now = until;
+    // A request under the same id can arrive again after the guard has elapsed.
+    phone.steady += 1;
     shown(phone.hear(
         "confirmation_waiting",
         "c1",
@@ -531,7 +533,9 @@ fn a_confirmation_that_has_ended_stays_ended_until_its_expiry() {
             Why::Ended
         );
     }
-    phone.now = until;
+    // A reboot puts the steady clock before the end that was remembered.
+    phone.restart();
+    phone.steady = 0;
     shown(phone.hear(
         "confirmation_waiting",
         "c1",
@@ -540,17 +544,22 @@ fn a_confirmation_that_has_ended_stays_ended_until_its_expiry() {
 }
 
 #[test]
-fn a_confirmation_whose_time_is_over_doesnt_show() {
+fn a_confirmation_without_the_computers_deadline_uses_fixed_text() {
     let mut phone = Phone::new();
-    assert_eq!(
-        nothing(phone.hear("confirmation_waiting", "c1", &confirmation(5, NOW))),
-        Why::Expired
-    );
     let without = with(&confirmation(6, NOW + 1), json!({"expires_at_ms": null}));
     assert_eq!(
         why_fixed(phone.hear("confirmation_waiting", "c1", &without)),
         NotOpened::NoTime
     );
+}
+
+#[test]
+fn a_confirmation_shows_even_if_the_phone_date_is_past_its_deadline() {
+    let mut phone = Phone::new();
+    let waiting = confirmation(NOW, NOW + 120_000);
+    phone.now = NOW + 600_000;
+    let show = shown(phone.hear("confirmation_waiting", "c1", &waiting));
+    assert_eq!(show.timeout, Some(120_000));
 }
 
 #[test]
@@ -637,8 +646,8 @@ fn a_fixed_text_has_the_group_of_what_stands_outside() {
             (text, text, group)
         );
         // Nobody can answer a confirmation after five minutes, whatever it was about.
-        let ends_at = (outer == "confirmation_waiting").then_some(phone.now + 5 * 60 * 1000);
-        assert_eq!(show.ends_at, ends_at, "{outer}");
+        let timeout = (outer == "confirmation_waiting").then_some(5 * 60 * 1000);
+        assert_eq!(show.timeout, timeout, "{outer}");
     }
 }
 

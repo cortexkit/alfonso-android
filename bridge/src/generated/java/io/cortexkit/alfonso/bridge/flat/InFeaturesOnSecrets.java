@@ -36,23 +36,25 @@ public final class InFeaturesOnSecrets extends Table {
   public io.cortexkit.alfonso.bridge.flat.InSecretsRowKey row(io.cortexkit.alfonso.bridge.flat.InSecretsRowKey obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InSecretsCardKey card() { return card(new io.cortexkit.alfonso.bridge.flat.InSecretsCardKey()); }
   public io.cortexkit.alfonso.bridge.flat.InSecretsCardKey card(io.cortexkit.alfonso.bridge.flat.InSecretsCardKey obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public String computer() { int o = __offset(14); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer computerAsByteBuffer() { return __vector_as_bytebuffer(14, 1); }
-  public ByteBuffer computerInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 14, 1); }
-  public long sheet() { int o = __offset(16); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public io.cortexkit.alfonso.bridge.flat.InSecretsElsewhereKey key() { return key(new io.cortexkit.alfonso.bridge.flat.InSecretsElsewhereKey()); }
+  public io.cortexkit.alfonso.bridge.flat.InSecretsElsewhereKey key(io.cortexkit.alfonso.bridge.flat.InSecretsElsewhereKey obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public String computer() { int o = __offset(16); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer computerAsByteBuffer() { return __vector_as_bytebuffer(16, 1); }
+  public ByteBuffer computerInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 16, 1); }
+  public long sheet() { int o = __offset(18); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
   public io.cortexkit.alfonso.bridge.flat.InSecretsEdit edit() { return edit(new io.cortexkit.alfonso.bridge.flat.InSecretsEdit()); }
-  public io.cortexkit.alfonso.bridge.flat.InSecretsEdit edit(io.cortexkit.alfonso.bridge.flat.InSecretsEdit obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSecretsEdit edit(io.cortexkit.alfonso.bridge.flat.InSecretsEdit obj) { int o = __offset(20); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InSecretsField field() { return field(new io.cortexkit.alfonso.bridge.flat.InSecretsField()); }
-  public io.cortexkit.alfonso.bridge.flat.InSecretsField field(io.cortexkit.alfonso.bridge.flat.InSecretsField obj) { int o = __offset(20); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public int typed(int j) { int o = __offset(22); return o != 0 ? bb.get(__vector(o) + j * 1) & 0xFF : 0; }
-  public int typedLength() { int o = __offset(22); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InSecretsField field(io.cortexkit.alfonso.bridge.flat.InSecretsField obj) { int o = __offset(22); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public int typed(int j) { int o = __offset(24); return o != 0 ? bb.get(__vector(o) + j * 1) & 0xFF : 0; }
+  public int typedLength() { int o = __offset(24); return o != 0 ? __vector_len(o) : 0; }
   public ByteVector typedVector() { return typedVector(new ByteVector()); }
-  public ByteVector typedVector(ByteVector obj) { int o = __offset(22); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
-  public ByteBuffer typedAsByteBuffer() { return __vector_as_bytebuffer(22, 1); }
-  public ByteBuffer typedInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 22, 1); }
-  public String saving() { int o = __offset(24); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer savingAsByteBuffer() { return __vector_as_bytebuffer(24, 1); }
-  public ByteBuffer savingInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 24, 1); }
+  public ByteVector typedVector(ByteVector obj) { int o = __offset(24); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer typedAsByteBuffer() { return __vector_as_bytebuffer(24, 1); }
+  public ByteBuffer typedInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 24, 1); }
+  public String saving() { int o = __offset(26); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer savingAsByteBuffer() { return __vector_as_bytebuffer(26, 1); }
+  public ByteBuffer savingInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 26, 1); }
 
   public static int createInFeaturesOnSecrets(FlatBufferBuilder builder,
       int variant,
@@ -60,13 +62,14 @@ public final class InFeaturesOnSecrets extends Table {
       long number,
       int rowOffset,
       int cardOffset,
+      int keyOffset,
       int computerOffset,
       long sheet,
       int editOffset,
       int fieldOffset,
       int typedOffset,
       int savingOffset) {
-    builder.startTable(11);
+    builder.startTable(12);
     InFeaturesOnSecrets.addSheet(builder, sheet);
     InFeaturesOnSecrets.addNumber(builder, number);
     InFeaturesOnSecrets.addSaving(builder, savingOffset);
@@ -74,6 +77,7 @@ public final class InFeaturesOnSecrets extends Table {
     InFeaturesOnSecrets.addField(builder, fieldOffset);
     InFeaturesOnSecrets.addEdit(builder, editOffset);
     InFeaturesOnSecrets.addComputer(builder, computerOffset);
+    InFeaturesOnSecrets.addKey(builder, keyOffset);
     InFeaturesOnSecrets.addCard(builder, cardOffset);
     InFeaturesOnSecrets.addRow(builder, rowOffset);
     InFeaturesOnSecrets.addText(builder, textOffset);
@@ -81,21 +85,22 @@ public final class InFeaturesOnSecrets extends Table {
     return InFeaturesOnSecrets.endInFeaturesOnSecrets(builder);
   }
 
-  public static void startInFeaturesOnSecrets(FlatBufferBuilder builder) { builder.startTable(11); }
+  public static void startInFeaturesOnSecrets(FlatBufferBuilder builder) { builder.startTable(12); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addText(FlatBufferBuilder builder, int textOffset) { builder.addOffset(1, textOffset, 0); }
   public static void addNumber(FlatBufferBuilder builder, long number) { builder.addLong(2, number, 0L); }
   public static void addRow(FlatBufferBuilder builder, int rowOffset) { builder.addOffset(3, rowOffset, 0); }
   public static void addCard(FlatBufferBuilder builder, int cardOffset) { builder.addOffset(4, cardOffset, 0); }
-  public static void addComputer(FlatBufferBuilder builder, int computerOffset) { builder.addOffset(5, computerOffset, 0); }
-  public static void addSheet(FlatBufferBuilder builder, long sheet) { builder.addLong(6, sheet, 0L); }
-  public static void addEdit(FlatBufferBuilder builder, int editOffset) { builder.addOffset(7, editOffset, 0); }
-  public static void addField(FlatBufferBuilder builder, int fieldOffset) { builder.addOffset(8, fieldOffset, 0); }
-  public static void addTyped(FlatBufferBuilder builder, int typedOffset) { builder.addOffset(9, typedOffset, 0); }
+  public static void addKey(FlatBufferBuilder builder, int keyOffset) { builder.addOffset(5, keyOffset, 0); }
+  public static void addComputer(FlatBufferBuilder builder, int computerOffset) { builder.addOffset(6, computerOffset, 0); }
+  public static void addSheet(FlatBufferBuilder builder, long sheet) { builder.addLong(7, sheet, 0L); }
+  public static void addEdit(FlatBufferBuilder builder, int editOffset) { builder.addOffset(8, editOffset, 0); }
+  public static void addField(FlatBufferBuilder builder, int fieldOffset) { builder.addOffset(9, fieldOffset, 0); }
+  public static void addTyped(FlatBufferBuilder builder, int typedOffset) { builder.addOffset(10, typedOffset, 0); }
   public static int createTypedVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
   public static int createTypedVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
   public static void startTypedVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
-  public static void addSaving(FlatBufferBuilder builder, int savingOffset) { builder.addOffset(10, savingOffset, 0); }
+  public static void addSaving(FlatBufferBuilder builder, int savingOffset) { builder.addOffset(11, savingOffset, 0); }
   public static int endInFeaturesOnSecrets(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

@@ -272,7 +272,7 @@ pub fn reach_code(reach: Reach) -> &'static str {
         Reach::Connecting { .. } => "connecting",
         Reach::Silent { .. } => "not_answering",
         Reach::Updating => "updating",
-        Reach::Refused { .. } => "refused",
+        Reach::Refused { .. } | Reach::NotPaired { .. } => "refused",
         Reach::TooOld {
             older: Older::ThisApp,
             ..

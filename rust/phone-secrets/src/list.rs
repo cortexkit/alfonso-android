@@ -2,7 +2,7 @@
 //!
 //! The vault never sends a secret, a part of one or a digest of one. What is read here is all that there is.
 
-use std::sync::Arc;
+use std::{collections::BTreeMap, sync::Arc};
 
 use phone_merge::Millis;
 use phone_permissions::readable;
@@ -111,6 +111,7 @@ pub(crate) struct OtherProgram {
     pub computer: Arc<str>,
     pub name: Arc<str>,
     pub targets: Vec<Program>,
+    pub versions: Option<Vec<SyncedVersion>>,
 }
 
 impl Secret {
@@ -758,6 +759,7 @@ fn programs_elsewhere(raw: &RawValue, unreadable: &mut u32) -> Vec<OtherProgram>
         kind: String,
         program: String,
         targets: Vec<Target>,
+        sync: Option<Box<RawValue>>,
     }
     let Ok(groups) = object::<Vec<&RawValue>>(raw, "passwords of other computers") else {
         *unreadable += 1;
@@ -780,16 +782,35 @@ fn programs_elsewhere(raw: &RawValue, unreadable: &mut u32) -> Vec<OtherProgram>
                 let targets = wire.targets.into_iter().take(limits::ROWS);
                 let targets = targets.map(|target| program_target(&wire.program, target));
                 let targets = targets.collect::<Option<Vec<_>>>()?;
+                let versions = wire.sync.as_deref().and_then(versions).filter(|all| {
+                    all.iter()
+                        .all(|one| is_hex(&one.item_id, 32) && one.version >= 1)
+                        && all
+                            .windows(2)
+                            .all(|pair| pair[0].item_id != pair[1].item_id)
+                });
                 (!targets.is_empty()).then_some(OtherProgram {
                     computer: computer.clone(),
                     name: wire.name.into(),
                     targets,
+                    versions,
                 })
             };
             match one() {
                 Some(one) if all.len() < limits::ROWS => all.push(one),
                 _ => *unreadable += 1,
             }
+        }
+    }
+    let mut counts = BTreeMap::new();
+    for row in &all {
+        *counts
+            .entry((row.computer.clone(), row.name.clone()))
+            .or_insert(0_u32) += 1;
+    }
+    for row in &mut all {
+        if counts[&(row.computer.clone(), row.name.clone())] != 1 {
+            row.versions = None;
         }
     }
     all

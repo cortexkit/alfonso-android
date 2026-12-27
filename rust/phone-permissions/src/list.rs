@@ -24,7 +24,26 @@ pub(crate) enum Answer {
     Whole {
         version: Option<Arc<str>>,
         modules: Vec<Sent>,
+        went_back: Option<WentBack>,
     },
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub(crate) struct WentBack {
+    pub to_ms: Millis,
+    pub noticed_at_ms: Millis,
+}
+
+impl WentBack {
+    pub fn read(raw: &RawValue) -> Option<Self> {
+        let notice = Members::of(raw)?;
+        let to_ms = notice.number("to_ms")?;
+        let noticed_at_ms = notice.number("noticed_at_ms")?;
+        (to_ms >= 0 && noticed_at_ms >= 0).then_some(Self {
+            to_ms,
+            noticed_at_ms,
+        })
+    }
 }
 
 /// One module as it stands in an answer.
@@ -90,7 +109,15 @@ pub(crate) fn read_answer(body: &[u8]) -> Result<Answer, Unexpected> {
         .into_iter()
         .map(|(name, entry)| module(&entry, name))
         .collect();
-    Ok(Answer::Whole { version, modules })
+    let went_back = match members.get("went_back") {
+        crate::json::Member::Value(raw) => WentBack::read(raw),
+        _ => None,
+    };
+    Ok(Answer::Whole {
+        version,
+        modules,
+        went_back,
+    })
 }
 
 type Modules<'a> = Vec<(Arc<str>, Members<'a>)>;

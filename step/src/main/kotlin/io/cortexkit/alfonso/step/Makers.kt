@@ -239,7 +239,7 @@ private fun Pieces.written(its: Root.OfWritten, long: LongWords?, of: OfMaker, i
 /** What a tap in finished words does. A block is always whole here, and the core has no page for a diagram of a tool, so those two lead nowhere. */
 internal fun tapsIn(of: OfMaker): (OnWords) -> Unit = { what ->
     when (what) {
-        is OnWords.Opens -> (what.target as? Target.Web)?.let { of.goes(ToStep.Web(it.address)) }
+        is OnWords.Opens -> (what.target as? Target.Web)?.let { of.goes(ToStep.Web(it)) }
         is OnWords.Fonso -> of.goes(ToStep.Fonso(FonsoId(what.id)))
         is OnWords.ShowsAll, is OnWords.Diagram -> Unit
     }

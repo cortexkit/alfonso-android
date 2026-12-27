@@ -6,4 +6,4 @@ heading “Tell Apple about the deletion?”  22,100 316x60
 text “mila@example.com”  22,164 123.7x20
     22,164 123.7x20 mila@example.com
 button “Sign in with Apple”  16,198 328x52
-    115.3,213.7 129.3x21 Sign in with Apple
+    129,213.7 129.3x21 Sign in with Apple

@@ -27,6 +27,7 @@ import io.cortexkit.alfonso.bridge.features.Input
 import io.cortexkit.alfonso.bridge.members.Did
 import io.cortexkit.alfonso.bridge.rooms.Way
 import io.cortexkit.alfonso.bridge.threads.OnThread
+import io.cortexkit.alfonso.bridge.words.Target
 import io.cortexkit.alfonso.navigation.Destination
 import io.cortexkit.alfonso.navigation.Navigator
 import io.cortexkit.alfonso.rooms.Known
@@ -104,13 +105,14 @@ internal fun OpenRoom(core: Core, navigator: Navigator, open: OpenPages, place: 
         is ToRoom.Question -> navigator.open(Destination.Question(to.question, null))
         is ToRoom.Link -> {
             when (val opens = to.opens) {
-                is Opens.Web -> app.exchange.follow(activity, opens.address)
+                is Opens.Web -> app.linksInTexts.open(Target.Web(opens.address, opens.misled))
                 is Opens.Question -> navigator.open(Destination.Question(QuestionId(opens.question), null))
                 is Opens.Document -> navigator.open(Destination.Document(OpenDocument.Linked(to.from, opens)))
                 Opens.Not -> Unit
             }
             Unit
         }
+        is ToRoom.Web -> app.linksInTexts.open(to.target)
         is ToRoom.Fonso -> navigator.showIfThere(core, to.fonso)
         is ToRoom.Whole -> navigator.open(Destination.Document(OpenDocument.RoomWhole(room, to.seq, to.block, to.within)))
         is ToRoom.SentWhole -> navigator.open(Destination.Document(OpenDocument.SentWhole(to.command, to.block, to.within)))
@@ -208,7 +210,7 @@ internal fun OpenThreadPage(core: Core, navigator: Navigator, open: OpenPages, p
             when (to) {
                 ToThread.Back -> navigator.back()
                 is ToThread.Fonso -> navigator.showIfThere(core, to.fonso)
-                is ToThread.Web -> app.exchange.follow(activity, to.address)
+                is ToThread.Web -> app.linksInTexts.open(to.target)
                 is ToThread.Whole -> page?.let { navigator.open(Destination.Document(OpenDocument.ThreadWhole(it.number, to.message, to.block, to.within))) }
             }
         }

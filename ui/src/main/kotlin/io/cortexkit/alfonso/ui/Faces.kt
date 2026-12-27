@@ -7,7 +7,6 @@ import android.graphics.Paint
 import android.graphics.drawable.AdaptiveIconDrawable
 import android.os.Handler
 import android.os.Looper
-import android.util.LruCache
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.heightIn
@@ -21,7 +20,6 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -41,7 +39,6 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.createBitmap
 import io.cortexkit.alfonso.design.TextLook
-import java.lang.ref.WeakReference
 import java.util.concurrent.Executor
 import kotlin.math.roundToInt
 
@@ -85,8 +82,7 @@ interface Faces {
 }
 
 /**
- * The faces that the core has made. The pictures are read away from the main thread, and those that were shown last stay in memory. One that
- * somebody still shows is never read a second time, however many others have come since.
+ * The faces that the core has made.
  *
  * @param read reads the file of this name. Null when it isn't there or isn't a whole picture. The core writes them in a form of its own, which
  *   Android's reader doesn't know.
@@ -96,50 +92,25 @@ interface Faces {
 class PicturesOf(
     private val resources: Resources, private val read: (file: String) -> Bitmap?, private val reads: Executor, private val isGone: (file: String) -> Unit,
 ) : Faces {
-    private class Picture : State<ImageBitmap?> {
-        override var value by mutableStateOf<ImageBitmap?>(null)
-        var isMissing = false
-    }
-
     private val main = Handler(Looper.getMainLooper())
-    private val kept = object : LruCache<String, Picture>(MOST) {
-        override fun sizeOf(key: String, value: Picture) = value.value?.let { it.width * it.height * 4 } ?: 1
-    }
+    private val kept = KeptPictures<String>(MOST)
 
-    /** Every picture that somebody holds. The dock holds those of all Fonsos, and the page above it has to have the same one at once. */
-    private val inUse = HashMap<String, WeakReference<Picture>>()
-
-    override fun picture(file: String): State<ImageBitmap?> {
-        kept[file]?.let { if (!it.isMissing) return it }
-        inUse[file]?.get()?.let { if (!it.isMissing) return it }
-        val new = Picture()
-        kept.put(file, new)
-        inUse.values.removeAll { it.get() == null }
-        inUse[file] = WeakReference(new)
+    override fun picture(file: String): State<ImageBitmap?> = kept.picture(file) { then ->
         reads.execute {
             val bitmap = read(file)
             // The same picture stands large on the board and small in the dock. Without this a small one loses thin lines.
             bitmap?.setHasMipMap(true)
             bitmap?.prepareToDraw()
             main.post {
-                if (bitmap == null) {
-                    new.isMissing = true
-                    isGone(file)
-                } else {
-                    // Out before it and in again after it, because it weighs something only now.
-                    val isKept = kept[file] === new
-                    if (isKept) kept.remove(file)
-                    new.value = bitmap.asImageBitmap()
-                    if (isKept) kept.put(file, new)
-                }
+                then(bitmap?.asImageBitmap())
+                if (bitmap == null) isGone(file)
             }
         }
-        return new
     }
 
     /** Not kept: a page with one is seen once. */
     override fun drawing(resource: Int): State<ImageBitmap?> {
-        val new = Picture()
+        val new = mutableStateOf<ImageBitmap?>(null)
         reads.execute {
             val image = drawn(resources, resource)
             main.post { new.value = image }
@@ -171,10 +142,7 @@ class PicturesOf(
     override fun icons(): State<Icons?> = signs
 
     /** The phone has left its account, and nobody's face may stay. */
-    fun forget() {
-        kept.evictAll()
-        inUse.clear()
-    }
+    fun forget() = kept.forget()
 
     private companion object {
         /** Bytes. That's about fifty faces of a list on a sharp display. */

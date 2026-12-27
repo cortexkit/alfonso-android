@@ -529,14 +529,27 @@ impl Doing {
     // The prompt
 
     pub(super) fn asks_for_the_yes(&mut self, sign: Sign) {
-        self.asks_for_a_signature(SignFor::Card(sign.id), prompt_for(&sign), sign.bytes);
+        let words = self.with_approval_words(|app| approval_words::sign(&sign.words, app));
+        self.asks_for_a_signature(
+            SignFor::Card(sign.id),
+            prompt_for(&sign),
+            Some(Box::new(words)),
+            sign.bytes,
+        );
     }
 
-    pub(super) fn asks_for_a_signature(&mut self, number: SignFor, what: Prompt, message: Vec<u8>) {
+    pub(super) fn asks_for_a_signature(
+        &mut self,
+        number: SignFor,
+        what: Prompt,
+        words: Option<Box<approval_words::CheckWords>>,
+        message: Vec<u8>,
+    ) {
         self.signing.prompt = Some(number);
         self.act(Do::Sign {
             number,
             what,
+            words,
             message,
         });
     }

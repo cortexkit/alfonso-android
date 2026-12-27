@@ -162,7 +162,11 @@ impl Automations {
             }
             details => details.clone(),
         };
-        let card = self.card(&key, &row)?;
+        let mut card = self.card(&key, &row)?;
+        let words = crate::cards::words_of(&row, &card.name, false);
+        if words != card.words {
+            Arc::make_mut(&mut card).words = words;
+        }
         let lane = self.lane(&key.computer)?;
         let full = match &details {
             Details::Here(full) => Some(&**full),

@@ -67,6 +67,8 @@ pub(crate) async fn run(
                     continue;
                 };
                 let begun = Instant::now();
+                #[cfg(feature = "traffic")]
+                let bytes_out = call.params.len();
                 let made = tokio::select! {
                     biased;
                     () = session.over() => continue,
@@ -78,6 +80,10 @@ pub(crate) async fn run(
                     session: session.clone(),
                     id,
                     operation: call.operation,
+                    #[cfg(feature = "traffic")]
+                    service: call.service,
+                    #[cfg(feature = "traffic")]
+                    bytes_out,
                     begun,
                 };
                 match made {
@@ -114,6 +120,10 @@ struct Its {
     session: Arc<Session>,
     id: Whose,
     operation: &'static str,
+    #[cfg(feature = "traffic")]
+    service: &'static str,
+    #[cfg(feature = "traffic")]
+    bytes_out: usize,
     begun: Instant,
 }
 
@@ -140,6 +150,25 @@ impl Its {
         }
         let opened = Line::WatchOpened(self.computer.number, self.operation);
         self.shared.note(opened);
+        #[cfg(feature = "traffic")]
+        if let Some(observe) = &self.shared.traffic {
+            let ticket = match self.id {
+                Whose::Keeper(id) => crate::TrafficTicket::Watch(id),
+                Whose::Chat(number) => crate::TrafficTicket::ChatWatch(number.0),
+                Whose::Feature(number) => crate::TrafficTicket::FeatureWatch(number.0),
+            };
+            observe(crate::Traffic {
+                ticket,
+                computer: self.computer.number,
+                service: self.service,
+                operation: self.operation,
+                is_watch: true,
+                bytes_out: self.bytes_out,
+                bytes_back: 0,
+                took_ms: since(self.begun),
+                end: crate::TrafficEnd::Answer,
+            });
+        }
         if let Some(stands) = self.id.report(ChatReport::WatchStands) {
             self.shared.outlet.tell(stands);
         }

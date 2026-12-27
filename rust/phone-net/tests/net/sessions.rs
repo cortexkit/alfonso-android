@@ -2,7 +2,7 @@
 
 use std::time::Duration;
 
-use phone_core::{Carries, ChangeEnd, Older, Order, Report, UnknownCause};
+use phone_core::{Away, Carries, ChangeEnd, Older, Order, Report, UnknownCause};
 use phone_net::fakes::{Offer, Reply, Seen};
 use phone_net::{Lacks, Line, LinkLine};
 use phone_wire::operations::{Kind, OPERATIONS};
@@ -139,6 +139,106 @@ fn other_operations_are_told_and_a_new_number_of_the_list_isnt() {
         .offers(&[Offer::Reads("prefrontal", "new"), READ, WATCH]);
     assert_eq!(scene.next(), Report::OperationsChanged(at.link));
     scene.nothing();
+}
+
+#[test]
+fn catalog_words_reach_the_core_again_when_only_the_words_change() {
+    use phone_wire::services::{OCCIPITAL, PERSON_WROTE, WAKES_SLEEPING, wakes_sleeping};
+    use serde_json::{Value, json};
+
+    let vectors: Value = serde_json::from_str(include_str!(
+        "../../fixtures/catalog-provides-v1/cases.json"
+    ))
+    .unwrap();
+    let mut scene = Scene::still();
+    let at = scene.connected();
+    let send = |body: &Value| at.computer.sends_catalog(serde_json::to_vec(body).unwrap());
+
+    // The catalog from an older computer has operations but no capability words.
+    send(&vectors["cases"][2]["body"]);
+    assert_eq!(scene.next(), Report::OperationsChanged(at.link));
+    scene.nothing();
+
+    send(&vectors["cases"][0]["body"]);
+    // A word in a fixture for another service cannot enable the chat behaviour.
+    scene.nothing();
+
+    let mut module = vectors["cases"][0]["body"]["modules"][0].clone();
+    module["module_id"] = json!(PREFRONTAL);
+    module["provides"] = json!([PERSON_WROTE]);
+    let mut chat = module.clone();
+    chat["module_id"] = json!(OCCIPITAL);
+    chat["provides"] = json!([WAKES_SLEEPING]);
+    send(&json!({"modules": [module, chat]}));
+    let Report::ServiceWords(session, words) = scene.next() else {
+        panic!("the core must get the new words")
+    };
+    assert_eq!(session, at.session);
+    assert!(wakes_sleeping(&words));
+    scene.nothing();
+
+    // Omitting the words in the next generation takes them back, without changing its operations.
+    module.as_object_mut().unwrap().remove("provides");
+    chat.as_object_mut().unwrap().remove("provides");
+    send(&json!({"modules": [module, chat]}));
+    assert_eq!(
+        scene.next(),
+        Report::ServiceWords(at.session, Default::default())
+    );
+    scene.nothing();
+}
+
+#[test]
+fn only_known_service_words_reach_the_core() {
+    use phone_wire::services::{Extras, ServiceWords, WAKES_SLEEPING, Word, wakes_sleeping};
+    use serde_json::{Value, json};
+
+    let vectors: Value = serde_json::from_str(include_str!(
+        "../../fixtures/catalog-provides-v1/cases.json"
+    ))
+    .unwrap();
+    let mut scene = Scene::still();
+    let at = scene.connected();
+    let send = |body: &Value| at.computer.sends_catalog(serde_json::to_vec(body).unwrap());
+    send(&vectors["cases"][2]["body"]);
+    assert_eq!(scene.next(), Report::OperationsChanged(at.link));
+
+    let mut expected = ServiceWords::new();
+    for word in Word::ALL {
+        let (service, name) = word.pair();
+        expected
+            .entry(service.into())
+            .or_default()
+            .insert(name.into());
+    }
+    let modules: Vec<_> = expected
+        .iter()
+        .map(|(service, words)| {
+            let mut module = vectors["cases"][0]["body"]["modules"][0].clone();
+            module["module_id"] = json!(service);
+            let mut provides = words.clone();
+            provides.insert("never-offered/v1".into());
+            provides.insert(WAKES_SLEEPING.into());
+            module["provides"] = json!(provides);
+            module
+        })
+        .collect();
+    send(&json!({"modules": modules}));
+    let Report::ServiceWords(session, words) = scene.next() else {
+        panic!("the core must get the new words")
+    };
+    assert_eq!(session, at.session);
+    assert_eq!(words, expected);
+    assert!(wakes_sleeping(&words));
+    assert_eq!(
+        Extras::of(&words),
+        Extras {
+            worker_control: true,
+            budget_screen: true,
+            usage_steps_summary: true,
+            deletes_elsewhere: true,
+        }
+    );
 }
 
 /// A call of the wrong kind never arrives at a real computer, and nobody would know why. So the record says it.
@@ -278,10 +378,15 @@ fn a_check_without_a_session_tries_at_once() {
 #[test]
 fn a_connection_that_is_closed_without_a_word_refuses_nobody() {
     let mut scene = Scene::still();
+    scene.hears_away = true;
     let at = scene.connected();
     at.computer.forgets(scene.phone.key());
     assert_eq!(scene.next(), Report::SessionDown(at.link));
     scene.pass(120 * SECOND);
+    assert_eq!(
+        scene.next(),
+        Report::LinkAway(at.link, Some(Away::ClosedWithoutAnswer))
+    );
     let knocks = (at.computer.log().iter())
         .filter(|line| **line == Seen::Knock)
         .count();
@@ -290,15 +395,79 @@ fn a_connection_that_is_closed_without_a_word_refuses_nobody() {
 }
 
 #[test]
-fn a_link_to_a_computer_that_isnt_paired_is_refused_once() {
+fn a_link_to_a_computer_that_isnt_paired_says_so_once() {
     let mut scene = Scene::still();
+    scene.hears_away = true;
     let computer = scene.computer();
     let key = phone_store_key(&computer);
     let link = scene.connect(&key);
-    assert_eq!(scene.next(), Report::LinkRefused(link));
+    assert_eq!(scene.next(), Report::LinkAway(link, Some(Away::NotPaired)));
     scene.pass(120 * SECOND);
     scene.nothing();
     assert_eq!(computer.log(), []);
+}
+
+#[test]
+fn a_computers_goodbye_is_saved_until_it_accepts_the_phone_again() {
+    let mut scene = Scene::real();
+    scene.hears_away = true;
+    let at = scene.connected();
+    at.computer.unpairs(scene.phone.key());
+    let reports = [scene.next(), scene.next()];
+    assert!(reports.contains(&Report::SessionDown(at.link)));
+    assert!(reports.contains(&Report::LinkAway(at.link, Some(Away::RemovedByComputer))));
+    assert!(scene.phone.store.computers().unwrap()[0].removed_by_computer);
+    scene.starts_again();
+    let link = scene.connect(&at.key);
+    assert_eq!(
+        scene.next(),
+        Report::LinkAway(link, Some(Away::RemovedByComputer))
+    );
+    at.computer.knows(scene.phone.key());
+    scene.order(Order::Check(link));
+    assert_eq!(scene.next(), Report::LinkAway(link, None));
+    scene.up(link);
+    assert!(!scene.phone.store.computers().unwrap()[0].removed_by_computer);
+}
+
+#[test]
+fn an_unreadable_store_isnt_an_absent_pairing() {
+    let mut scene = Scene::still();
+    scene.hears_away = true;
+    let computer = scene.computer();
+    computer.calls_its_machine(&"a5".repeat(16));
+    let key = scene.phone.pairs(&computer);
+    let first = scene.connect(&key);
+    let reports = [scene.next(), scene.next()];
+    assert!(
+        reports
+            .iter()
+            .any(|report| matches!(report, Report::SessionUp(link, _) if *link == first))
+    );
+    // The first hello has finished updating the roster. Locking the store now only affects the new dial.
+    assert!(
+        reports
+            .iter()
+            .any(|report| matches!(report, Report::Membership(_)))
+    );
+    scene.order(Order::Disconnect(first));
+    scene.phone.sent.lock_again();
+    let link = scene.connect(&key);
+    assert_eq!(scene.next(), Report::LinkAway(link, Some(Away::Failed)));
+}
+
+#[test]
+fn not_being_able_to_ask_the_account_is_distinct_from_no_answer() {
+    let mut scene = Scene::still();
+    scene.hears_away = true;
+    let computer = scene.computer();
+    let key = scene.phone.pairs_without_address(&computer);
+    let link = scene.connect(&key);
+    scene.pass(8 * SECOND);
+    assert_eq!(
+        scene.next(),
+        Report::LinkAway(link, Some(Away::AccountUnreachable))
+    );
 }
 
 fn phone_store_key(computer: &phone_net::fakes::FakeComputer) -> phone_core::ComputerKey {

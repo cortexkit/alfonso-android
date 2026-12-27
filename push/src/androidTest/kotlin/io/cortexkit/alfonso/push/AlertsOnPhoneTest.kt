@@ -51,8 +51,8 @@ class AlertsOnPhoneTest {
         leavePage()
     }
 
-    private fun show(tag: String, text: String = "Which one?", face: String? = null, endsAt: Long? = null, quiet: Boolean = false) =
-        app.alerts.show(Show(tag, Group.Asks, "Mila", text, "A decision needs you", face, null, Target.Chat(FonsoId("m")), endsAt, quiet), 0)
+    private fun show(tag: String, text: String = "Which one?", face: String? = null, timeout: Long? = null, quiet: Boolean = false) =
+        app.alerts.show(Show(tag, Group.Asks, "Mila", text, "A decision needs you", face, null, Target.Chat(FonsoId("m")), timeout, quiet), 0)
 
     @Test
     fun theThreeGroups() {
@@ -112,7 +112,7 @@ class AlertsOnPhoneTest {
     @Test
     fun anEndByTime() {
         val began = SystemClock.elapsedRealtime()
-        show("ends", endsAt = System.currentTimeMillis() + 3_000)
+        show("ends", timeout = 3_000)
         show("stays")
         one("ends")
         waitUntil("it goes by itself") { showing().map { it.tag } == listOf("stays") }

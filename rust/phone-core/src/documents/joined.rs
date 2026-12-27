@@ -132,6 +132,7 @@ struct OwnPhotos {
 
 /// See the head of this module.
 pub(crate) struct Documenting {
+    lasting_offset: Millis,
     clock: Arc<dyn Clock>,
     inbox: Sender<Message>,
     documents: PathBuf,
@@ -249,6 +250,7 @@ impl Documenting {
             clock,
             inbox,
             documents: cache_folder.join(FOLDER),
+            lasting_offset: 0,
             folder,
             reader,
             videos,
@@ -288,9 +290,10 @@ impl Documenting {
     /// Looks at the folder, once. The store has to be open.
     pub fn begins(&mut self) {
         if !std::mem::replace(&mut self.has_begun, true) {
+            let now = self.clock.now();
+            self.lasting_offset = now.lasting_offset();
             self.in_the_folder(folder::Job::Look);
-            let now = self.clock.now().real;
-            self.reads(reading::Job::ClearCopies(now));
+            self.reads(reading::Job::ClearCopies(now.lasting));
         }
     }
 
@@ -303,7 +306,8 @@ impl Documenting {
         if self.rules.is_some() || !self.has_begun {
             return;
         }
-        let now = self.clock.now().now();
+        let time = self.clock.now();
+        let now = time.now();
         let paired = self.computers.iter().map(|its| its.key.clone()).collect();
         let mut found = Found {
             files,
@@ -315,7 +319,13 @@ impl Documenting {
             found.files.clear();
             found.notes.clear();
         }
-        let (rules, orders) = Documents::start(found, now);
+        let (rules, orders) = Documents::start(
+            found,
+            Now {
+                real: time.lasting,
+                ..now
+            },
+        );
         self.rules = Some(rules);
         self.do_all(orders);
         for event in std::mem::take(&mut self.early) {
@@ -360,9 +370,16 @@ impl Documenting {
     }
 
     fn tell(&mut self, event: Event, now: Now) {
+        let lasting = self.age_time(now);
         match &mut self.rules {
             Some(rules) => {
-                let orders = rules.handle(event, now);
+                let orders = rules.handle(
+                    event,
+                    Now {
+                        real: lasting,
+                        ..now
+                    },
+                );
                 let waits = rules.held();
                 self.do_all(orders);
                 let is_written: u64 = self.writing.values().sum();
@@ -453,7 +470,10 @@ impl Documenting {
                     self.work.writes.0 += 1;
                     self.work.writes.1 += bytes;
                 }
-                self.work.notes += u32::from(matches!(order, Order::Note(..)));
+                if matches!(order, Order::Note(..)) {
+                    self.work.notes += 1;
+                    let _ = self.inbox.send(Message::AgeWrite);
+                }
                 if let Order::Delete(names) = &order {
                     // Nobody needs to know any more what they are.
                     let gone = self.looking.values();
@@ -593,7 +613,8 @@ impl Documenting {
 
     /// The oldest copy that is left was made at this time of day.
     fn the_oldest_copy_is(&mut self, made: Option<Millis>, now: Now) {
-        let goes_in = |made: Millis| made.saturating_add(COPY_LIVES) - now.real;
+        let lasting = self.age_time(now);
+        let goes_in = |made: Millis| made.saturating_add(COPY_LIVES) - lasting;
         let goes_in = made.map(|made| goes_in(made).clamp(0, COPY_LIVES));
         self.copies_go_at = goes_in.map(|span| now.steady.saturating_add(span));
     }
@@ -609,7 +630,7 @@ impl Documenting {
             Some(_) => self.in_the_folder(folder::Job::Count(round)),
             None => self.counts.push(round),
         }
-        self.reads(reading::Job::Count(round, clears, now.real));
+        self.reads(reading::Job::Count(round, clears, self.age_time(now)));
     }
 
     pub fn take_counted(&mut self) -> Vec<(Round, Part)> {
@@ -626,12 +647,12 @@ impl Documenting {
 
     /// Writes a text of another page into a file for another app. What comes of it is in [`take_written`](Self::take_written).
     pub fn writes_a_text(&mut self, text: WriteText, now: Now) {
-        self.reads(reading::Job::Write(text, now.real));
+        self.reads(reading::Job::Write(text, self.age_time(now)));
     }
 
     /// Makes a file of the record. It's in [`take_shared_records`](Self::take_shared_records) when it's there.
     pub fn shares_the_record(&mut self, file: reading::RecordFile, now: Now) {
-        self.reads(reading::Job::WriteTheRecord(file, now.real));
+        self.reads(reading::Job::WriteTheRecord(file, self.age_time(now)));
     }
 
     pub fn take_shared_records(&mut self) -> Vec<(CommandId, Option<PathBuf>)> {
@@ -892,7 +913,13 @@ impl Documenting {
     // The page
 
     /// The person opens a document. The page that was open is closed.
-    pub fn opens(&mut self, number: PageNumber, opening: Opening, now: Now) {
+    pub fn opens(
+        &mut self,
+        number: PageNumber,
+        opening: Opening,
+        words: Option<Arc<str>>,
+        now: Now,
+    ) {
         self.closes(now);
         self.open = Some(OpenPage {
             number,
@@ -914,7 +941,12 @@ impl Documenting {
             // It can be a video, and whether there is room for it has to be known before its size comes.
             self.measures(now);
         }
-        self.tell(Event::Open(ViewId(number), opening), now);
+        let view = ViewId(number);
+        let event = match words {
+            Some(words) => Event::OpenLink(view, opening, words),
+            None => Event::Open(view, opening),
+        };
+        self.tell(event, now);
     }
 
     /// The same for "Show all". The rules hear nothing of it, because there's nothing to load and nothing to keep.
@@ -1043,11 +1075,12 @@ impl Documenting {
         };
         open.copy = CopyIs::Coming;
         open.has_news = true;
-        let now = self.clock.now().real;
+        let now = self.clock.now().lasting;
         self.reads(reading::Job::Write(text, now));
     }
 
     fn copies(&mut self, view: ViewId, now: Now) {
+        let lasting = self.age_time(now);
         let Some(HandOver { file, name, .. }) = self.rules().hand_over(view) else {
             return;
         };
@@ -1065,7 +1098,7 @@ impl Documenting {
             page: open.number,
             from,
             name,
-            now: now.real,
+            now: lasting,
             is_over: open.is_over.clone(),
         };
         self.reads(reading::Job::Copy(copy));
@@ -1413,7 +1446,7 @@ impl Documenting {
     pub fn tick(&mut self, now: Now) {
         let has_come = |at: &mut Millis| *at <= now.steady;
         if self.copies_go_at.take_if(has_come).is_some() {
-            self.reads(reading::Job::ClearCopies(now.real));
+            self.reads(reading::Job::ClearCopies(self.age_time(now)));
         }
         let mut wakes = self.rules.as_ref().and_then(Documents::wake_at);
         if wakes.take_if(has_come).is_some() {
@@ -1422,6 +1455,10 @@ impl Documenting {
     }
 
     // What tests look at
+
+    fn age_time(&self, now: Now) -> Millis {
+        now.steady.saturating_add(self.lasting_offset)
+    }
 
     pub fn work(&self) -> DocumentWork {
         DocumentWork {

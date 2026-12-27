@@ -42,22 +42,22 @@ fn recorded_entries_word_the_wait_or_end_on_either_device() {
 
     let cases = [
         (
-            include_str!("../../../chat-outbox/fixtures/chat-list-asleep-v1/asleep.json"),
+            include_str!("../../fixtures/chat-list-asleep-v1/asleep.json"),
             Some(WithoutEnd::Asleep),
             None,
         ),
         (
-            include_str!("../../../chat-outbox/fixtures/chat-list-asleep-v1/an-hour-later.json"),
+            include_str!("../../fixtures/chat-list-asleep-v1/an-hour-later.json"),
             Some(WithoutEnd::Asleep),
             None,
         ),
         (
-            include_str!("../../../chat-outbox/fixtures/chat-list-asleep-v1/awake.json"),
+            include_str!("../../fixtures/chat-list-asleep-v1/awake.json"),
             None,
             None,
         ),
         (
-            include_str!("../../../chat-outbox/fixtures/chat-list-holds-v1/from-the-backup.json"),
+            include_str!("../../fixtures/chat-list-holds-v1/from-the-backup.json"),
             Some(WithoutEnd::Refusal(ForNow::Restoring {
                 reason: NotBack::NeedsFolder,
                 path: Some("/home/mara/meadow".into()),
@@ -65,36 +65,34 @@ fn recorded_entries_word_the_wait_or_end_on_either_device() {
             None,
         ),
         (
-            include_str!(
-                "../../../chat-outbox/fixtures/chat-list-holds-v1/paused-for-a-sign-in.json"
-            ),
+            include_str!("../../fixtures/chat-list-holds-v1/paused-for-a-sign-in.json"),
             Some(WithoutEnd::Refusal(ForNow::ReplyPaused(PausedBy::SignIn))),
             None,
         ),
         (
-            include_str!("../../../chat-outbox/fixtures/chat-list-holds-v1/paused-at-a-limit.json"),
+            include_str!("../../fixtures/chat-list-holds-v1/paused-at-a-limit.json"),
             Some(WithoutEnd::Refusal(ForNow::ReplyPaused(
                 PausedBy::AccountLimit,
             ))),
             None,
         ),
         (
-            include_str!("../../../chat-outbox/fixtures/chat-list-holds-v1/locked-vault.json"),
+            include_str!("../../fixtures/chat-list-holds-v1/locked-vault.json"),
             Some(WithoutEnd::Refusal(ForNow::VaultNotOpen)),
             None,
         ),
         (
-            include_str!("../../../chat-outbox/fixtures/chat-list-kept-ends-v1/moving.json"),
+            include_str!("../../fixtures/chat-list-kept-ends-v1/moving.json"),
             None,
             Some(Why::WasMoving),
         ),
         (
-            include_str!("../../../chat-outbox/fixtures/chat-list-kept-ends-v1/folder-gone.json"),
+            include_str!("../../fixtures/chat-list-kept-ends-v1/folder-gone.json"),
             None,
             Some(Why::NoFolder { path: None }),
         ),
         (
-            include_str!("../../../chat-outbox/fixtures/chat-list-kept-ends-v1/nobody-there.json"),
+            include_str!("../../fixtures/chat-list-kept-ends-v1/nobody-there.json"),
             None,
             Some(Why::NotDelivered(Some("runner_unavailable".into()))),
         ),

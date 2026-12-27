@@ -162,12 +162,7 @@ impl Programs {
         let Some(lane) = self.lane(computer) else {
             return Needs::default();
         };
-        let lines = lane.is_needed_by(sign_in);
-        let lines = lines.filter_map(|program| lane.line(program, None));
-        Needs {
-            lines: lines.filter(|line| line.says != Says::Ready).collect(),
-            is_known: lane.is_known(),
-        }
+        lane.needs(sign_in)
     }
 
     // The parts of `handle`

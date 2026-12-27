@@ -92,6 +92,7 @@ impl Work {
         let asker = &mut self.devices.asker;
         match (&mut asker.machine, event) {
             (Some(machine), event) => {
+                machine.set_language(self.app_language);
                 let actions = machine.handle(event, of_asking(now));
                 asker.todo.extend(actions);
                 self.does_for_asking(now);
@@ -148,6 +149,9 @@ impl Work {
                 }
                 Action::Pending(view) => {
                     self.tell_devices(DevicesEvent::DeletionAsked(view), now);
+                }
+                Action::NoLongerPending(id, last) => {
+                    self.tell_devices(DevicesEvent::DeletionNoLongerPending(id, last), now);
                 }
                 Action::AccountEnded => self.account_has_ended(AccountEnd::AccountDeleted, now),
             }

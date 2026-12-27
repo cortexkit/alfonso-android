@@ -86,7 +86,10 @@ impl OneComputer<'_> {
     pub(crate) fn is_let_be(&self) -> bool {
         let is_away = matches!(
             self.reach,
-            Reach::Silent { .. } | Reach::Refused { .. } | Reach::TooOld { .. }
+            Reach::Silent { .. }
+                | Reach::Refused { .. }
+                | Reach::NotPaired { .. }
+                | Reach::TooOld { .. }
         );
         self.is_quiet && (is_away || !self.unreadable.is_empty())
     }
@@ -126,8 +129,9 @@ pub(crate) fn silent_since(reach: Reach) -> Option<Millis> {
     match reach {
         Reach::Answering | Reach::Updating => None,
         Reach::Connecting { last_answer }
-        | Reach::Silent { last_answer }
+        | Reach::Silent { last_answer, .. }
         | Reach::Refused { last_answer }
+        | Reach::NotPaired { last_answer }
         | Reach::TooOld { last_answer, .. } => Some(last_answer.unwrap_or_default()),
     }
 }

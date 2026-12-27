@@ -10,7 +10,7 @@
 //! ```
 //! use phone_quotas::*;
 //!
-//! let now = Now { steady: 0, real: 1_800_000_000_000 };
+//! let now = Now { steady: 0, real: 1_800_000_000_000, lasting: 1_800_000_000_000 };
 //! let mut quotas = Quotas::new(now);
 //! let studio = Computer {
 //!     key: "the key of studio".into(), number: ComputerId(1), is_here: true,

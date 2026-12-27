@@ -79,6 +79,8 @@ pub enum Event {
         computer: ComputerId,
         /// The session.
         session: Option<Session>,
+        /// Both the Spending Tracker's word for snapshots and its operation are offered in this session.
+        steps_summary: bool,
     },
     /// A call was answered.
     Answer {

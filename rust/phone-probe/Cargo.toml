@@ -12,7 +12,7 @@ phone-all = { path = "../phone-all" }
 phone-artifacts = { path = "../phone-artifacts" }
 phone-core = { path = "../phone-core" }
 phone-journey = { path = "../phone-journey" }
-phone-net = { path = "../phone-net" }
+phone-net = { path = "../phone-net", features = ["traffic"] }
 phone-notices = { path = "../phone-notices" }
 phone-panel = { path = "../phone-panel" }
 serde.workspace = true

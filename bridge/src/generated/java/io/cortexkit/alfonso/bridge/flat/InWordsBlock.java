@@ -77,14 +77,16 @@ public final class InWordsBlock extends Table {
   public io.cortexkit.alfonso.bridge.flat.InWordsStyledText linkCardTitle(io.cortexkit.alfonso.bridge.flat.InWordsStyledText obj) { int o = __offset(34); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InWordsStyledText about() { return about(new io.cortexkit.alfonso.bridge.flat.InWordsStyledText()); }
   public io.cortexkit.alfonso.bridge.flat.InWordsStyledText about(io.cortexkit.alfonso.bridge.flat.InWordsStyledText obj) { int o = __offset(36); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public int what() { int o = __offset(38); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InWordsMisled misled() { return misled(new io.cortexkit.alfonso.bridge.flat.InWordsMisled()); }
+  public io.cortexkit.alfonso.bridge.flat.InWordsMisled misled(io.cortexkit.alfonso.bridge.flat.InWordsMisled obj) { int o = __offset(38); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public int what() { int o = __offset(40); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
   public io.cortexkit.alfonso.bridge.flat.InWordsStyledText words() { return words(new io.cortexkit.alfonso.bridge.flat.InWordsStyledText()); }
-  public io.cortexkit.alfonso.bridge.flat.InWordsStyledText words(io.cortexkit.alfonso.bridge.flat.InWordsStyledText obj) { int o = __offset(40); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InWordsStyledText words(io.cortexkit.alfonso.bridge.flat.InWordsStyledText obj) { int o = __offset(42); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InWordsStyledText texts(int j) { return texts(new io.cortexkit.alfonso.bridge.flat.InWordsStyledText(), j); }
-  public io.cortexkit.alfonso.bridge.flat.InWordsStyledText texts(io.cortexkit.alfonso.bridge.flat.InWordsStyledText obj, int j) { int o = __offset(42); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
-  public int textsLength() { int o = __offset(42); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InWordsStyledText texts(io.cortexkit.alfonso.bridge.flat.InWordsStyledText obj, int j) { int o = __offset(44); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int textsLength() { int o = __offset(44); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InWordsStyledText.Vector textsVector() { return textsVector(new io.cortexkit.alfonso.bridge.flat.InWordsStyledText.Vector()); }
-  public io.cortexkit.alfonso.bridge.flat.InWordsStyledText.Vector textsVector(io.cortexkit.alfonso.bridge.flat.InWordsStyledText.Vector obj) { int o = __offset(42); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InWordsStyledText.Vector textsVector(io.cortexkit.alfonso.bridge.flat.InWordsStyledText.Vector obj) { int o = __offset(44); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createInWordsBlock(FlatBufferBuilder builder,
       int variant,
@@ -104,13 +106,15 @@ public final class InWordsBlock extends Table {
       int hostOffset,
       int linkCardTitleOffset,
       int aboutOffset,
+      int misledOffset,
       int what,
       int wordsOffset,
       int textsOffset) {
-    builder.startTable(20);
+    builder.startTable(21);
     InWordsBlock.addStart(builder, start);
     InWordsBlock.addTexts(builder, textsOffset);
     InWordsBlock.addWords(builder, wordsOffset);
+    InWordsBlock.addMisled(builder, misledOffset);
     InWordsBlock.addAbout(builder, aboutOffset);
     InWordsBlock.addLinkCardTitle(builder, linkCardTitleOffset);
     InWordsBlock.addHost(builder, hostOffset);
@@ -131,7 +135,7 @@ public final class InWordsBlock extends Table {
     return InWordsBlock.endInWordsBlock(builder);
   }
 
-  public static void startInWordsBlock(FlatBufferBuilder builder) { builder.startTable(20); }
+  public static void startInWordsBlock(FlatBufferBuilder builder) { builder.startTable(21); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addText(FlatBufferBuilder builder, int textOffset) { builder.addOffset(1, textOffset, 0); }
   public static void addLevel(FlatBufferBuilder builder, long level) { builder.addInt(2, (int) level, (int) 0L); }
@@ -160,9 +164,10 @@ public final class InWordsBlock extends Table {
   public static void addHost(FlatBufferBuilder builder, int hostOffset) { builder.addOffset(14, hostOffset, 0); }
   public static void addLinkCardTitle(FlatBufferBuilder builder, int linkCardTitleOffset) { builder.addOffset(15, linkCardTitleOffset, 0); }
   public static void addAbout(FlatBufferBuilder builder, int aboutOffset) { builder.addOffset(16, aboutOffset, 0); }
-  public static void addWhat(FlatBufferBuilder builder, int what) { builder.addByte(17, (byte) what, (byte) 0); }
-  public static void addWords(FlatBufferBuilder builder, int wordsOffset) { builder.addOffset(18, wordsOffset, 0); }
-  public static void addTexts(FlatBufferBuilder builder, int textsOffset) { builder.addOffset(19, textsOffset, 0); }
+  public static void addMisled(FlatBufferBuilder builder, int misledOffset) { builder.addOffset(17, misledOffset, 0); }
+  public static void addWhat(FlatBufferBuilder builder, int what) { builder.addByte(18, (byte) what, (byte) 0); }
+  public static void addWords(FlatBufferBuilder builder, int wordsOffset) { builder.addOffset(19, wordsOffset, 0); }
+  public static void addTexts(FlatBufferBuilder builder, int textsOffset) { builder.addOffset(20, textsOffset, 0); }
   public static int createTextsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startTextsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endInWordsBlock(FlatBufferBuilder builder) {

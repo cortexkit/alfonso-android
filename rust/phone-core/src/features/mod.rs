@@ -88,6 +88,7 @@ pub(super) enum Does {
     Owes(ComputerId, Owed),
     SawNotices(SawNotices),
     ReadsRoom(RoomId, u64),
+    ReadsWork(phone_feature::FonsoId, phone_feature::WorkKey),
     Job(FeatureJob),
     /// With a number that is never used twice.
     Tap(u64, &'static str, Tap),
@@ -193,6 +194,7 @@ pub(crate) struct Features {
     /// What the computers let the phone do, by their sessions.
     offers: BTreeMap<Session, Announced>,
     wakes_sleeping: BTreeSet<Session>,
+    extras: BTreeMap<Session, phone_wire::services::Extras>,
     /// Rises with each word about them, so that nobody has to compare whole lists.
     offers_revision: u64,
     /// The person is signing out.
@@ -227,6 +229,7 @@ impl Features {
             portraits: Vec::new(),
             offers: BTreeMap::new(),
             wakes_sleeping: BTreeSet::new(),
+            extras: BTreeMap::new(),
             offers_revision: 0,
             is_held: false,
             heard: 0,
@@ -428,6 +431,8 @@ impl Features {
         } else {
             self.wakes_sleeping.remove(&session);
         }
+        self.extras
+            .insert(session, phone_wire::services::Extras::of(words));
         wakes_sleeping
     }
 
@@ -435,11 +440,18 @@ impl Features {
         self.wakes_sleeping.contains(&session)
     }
 
+    pub fn extras(&self, session: Option<Session>) -> phone_wire::services::Extras {
+        session
+            .and_then(|session| self.extras.get(&session).copied())
+            .unwrap_or_default()
+    }
+
     /// Keep offers while a paired session exists, even if a feature must temporarily wait to use it.
     /// The driver uses new numbers for new sessions, so an earlier number can't come back.
     pub fn forget_offers_before(&mut self, oldest: Session) {
         self.offers.retain(|session, _| *session >= oldest);
         self.wakes_sleeping.retain(|session| *session >= oldest);
+        self.extras.retain(|session, _| *session >= oldest);
     }
 
     pub fn listed_artifact_is_page(&self, computer: &ComputerKey, id: &str) -> Option<bool> {
@@ -947,6 +959,7 @@ impl Features {
                 }
             }
             Order::ReadsRoom(room, mark) => self.does.push(Does::ReadsRoom(room, mark)),
+            Order::ReadsWork(fonso, work) => self.does.push(Does::ReadsWork(fonso, work)),
             Order::Tells(told) => {
                 if !self.all[at].its.tells.contains(&told.kind()) {
                     return self.is_wrong(at, "it tells something that isn't its own");

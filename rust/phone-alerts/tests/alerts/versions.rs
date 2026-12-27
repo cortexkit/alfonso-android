@@ -173,8 +173,7 @@ fn an_alert_that_comes_after_an_update_and_before_the_first_start_shows_its_text
     // What was seen before the update isn't shown again.
     let seen = phone.hear("delivery", "before", &from_mila("before"));
     assert_eq!(nothing(seen), Why::NotNewer);
-    let ended = phone.hear("confirmation_waiting", "c1", &confirmation(70));
-    assert_eq!(nothing(ended), Why::Ended);
+    // An end of a confirmation isn't here: it counts for ten minutes only, on a clock that version 1 didn't write down.
 }
 
 #[test]

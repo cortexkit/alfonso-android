@@ -297,7 +297,7 @@ pub enum Trouble {
     DidntWork,
     /// The account couldn't be reached.
     NoConnection,
-    /// The proxy prevented the phone from reaching the account.
+    /// The phone's network prevented it from reaching the account.
     Proxy(ProxyTrouble),
     /// The answer about the code from the mail was lost, and the second try found the code used up or too old. So it may have been
     /// right, and nobody knows. Only a new one helps.
@@ -318,7 +318,7 @@ pub enum Trouble {
     AppTooOld,
 }
 
-/// What is wrong with the proxy of the network.
+/// Why the phone can't reach the account through its network.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ProxyTrouble {
     /// It can't be reached or says nothing, or it can't be trusted itself.
@@ -329,6 +329,12 @@ pub enum ProxyTrouble {
     WantsSignIn,
     /// The proxy address or protocol can't be used.
     CannotBeUsed,
+    /// The phone doesn't trust the certificate it received.
+    Untrusted,
+    /// The certificate isn't valid at the time shown by the phone's clock.
+    Expired,
+    /// The certificate belongs to a different host.
+    WrongHost,
 }
 
 /// Why the account doesn't take this phone, or doesn't keep it.
@@ -465,7 +471,7 @@ impl ProofReason {
     }
 }
 
-/// Why a pairing has ended with nothing.
+/// Why the page is no longer waiting for a pairing to finish.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PairingEnd {
     /// The person's computer didn't accept the words. The code may be a fake.
@@ -486,6 +492,8 @@ pub enum PairingEnd {
     ExpiredAfterWords,
     /// It broke off, and nobody can say more. Also when the app was ended in the middle of it.
     DidntFinish,
+    /// The person said yes. The save hasn't given an answer yet and can still finish.
+    StillSaving,
     /// The person was away from the app for too long in the middle of it.
     TookTooLong,
     /// The computer isn't connected to the account's service, and nothing has answered at its addresses. It can be off or asleep, or
@@ -516,7 +524,7 @@ pub enum PhoneClock {
     Wrong,
 }
 
-/// What can be tried again after a pairing that ended with nothing.
+/// What can be done from the page that says how a pairing stopped waiting.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Again {
     /// The same code. No computer has seen it yet.
@@ -527,6 +535,8 @@ pub enum Again {
     PairItToo,
     /// A code, after the app was updated.
     AfterUpdate,
+    /// The save goes on without another press. The person can leave the page.
+    Done,
 }
 
 impl PairingEnd {
@@ -538,6 +548,7 @@ impl PairingEnd {
             | Self::LocalNetworkNotAllowed => Again::ThisCode,
             Self::SameName => Again::PairItToo,
             Self::NewerVersion => Again::AfterUpdate,
+            Self::StillSaving => Again::Done,
             Self::NotConfirmed
             | Self::NotInAccount
             | Self::Declined

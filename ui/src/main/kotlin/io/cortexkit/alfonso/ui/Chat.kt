@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -202,12 +203,13 @@ fun TalkGround.widest(fontScale: Float): Float = when {
  * @param width of the ground in pixels, for [TalkGround.Own] and [TalkGround.Reply]: whoever measures the words knows it for all of its pieces.
  * @param above the room above the first piece.
  * @param held what a long press offers. Without any a long press selects words of the text, as Android does it everywhere.
+ * @param whose the same for all pieces of one message: they come to the front together when it's held.
  * @param isLit the message that somebody was looking for. Its color goes by itself.
  * @param start stands before the last piece of the person's own words, at the lower end: that they haven't gone out.
  */
 @Composable
 fun TalkPiece(
-    ground: TalkGround, isFirst: Boolean, isLast: Boolean, width: Int = 0, above: Dp = 0.dp, held: List<MenuItem> = emptyList(), isLit: Boolean = false,
+    ground: TalkGround, isFirst: Boolean, isLast: Boolean, width: Int = 0, above: Dp = 0.dp, held: List<MenuItem> = emptyList(), whose: String? = null, isLit: Boolean = false,
     start: (@Composable () -> Unit)? = null, content: @Composable () -> Unit,
 ) {
     val look = colors
@@ -229,10 +231,10 @@ fun TalkPiece(
     val lit = if (isLit) Modifier.litFor() else Modifier
     Box(lit.fillMaxWidth().padding(top = room).padding(horizontal = TALK_SIDE), if (ground == TalkGround.Own) Alignment.CenterEnd else Alignment.CenterStart) {
         val wide = if (width == 0) Modifier.fillMaxWidth() else with(LocalDensity.current) { Modifier.width(width.toDp()) }
-        if (start == null) Held(held) { touch -> Box(wide.then(back).then(touch).then(inside)) { content() } }
+        if (start == null) Held(held, whose) { touch, lifts -> Box(wide.then(lifts).then(back).then(touch).then(inside)) { content() } }
         else Row(horizontalArrangement = Arrangement.spacedBy(0.dp), verticalAlignment = Alignment.CenterVertically) {
             start()
-            Held(held) { touch -> Box(wide.then(back).then(touch).then(inside)) { content() } }
+            Held(held, whose) { touch, lifts -> Box(wide.then(lifts).then(back).then(touch).then(inside)) { content() } }
         }
     }
 }
@@ -252,16 +254,35 @@ private fun Modifier.litFor(): Modifier {
     }
 }
 
-/** A long press opens a menu with these. TalkBack has them as actions of everything inside. */
+/**
+ * A long press opens a menu with these. TalkBack has them as actions of everything inside.
+ *
+ * @param whose comes to the front meanwhile, with everything else on the page that has the same, and the menu stands at it. Without it, or outside of
+ *   [LocalLifts], the menu stands at the finger.
+ * @param content gets where a finger is felt, and what draws a picture of it for the front.
+ */
 @Composable
-internal fun Held(items: List<MenuItem>, content: @Composable (Modifier) -> Unit) {
-    if (items.isEmpty()) return content(Modifier)
+internal fun Held(items: List<MenuItem>, whose: String? = null, content: @Composable (touch: Modifier, lifts: Modifier) -> Unit) {
+    if (items.isEmpty()) return content(Modifier, Modifier)
     val hold = remember { Hold() }
     hold.actions = remember(items) { items.filter { it.press == Press.Yes }.map { item -> CustomAccessibilityAction(item.words.said) { item.onPress(); true } } }
     val place = rememberMenuPlace()
     var isOpen by remember { mutableStateOf(false) }
-    CompositionLocalProvider(LocalHold provides hold) { content(Modifier.heldAt(hold, place) { isOpen = true }) }
-    if (isOpen) Menu(items, place, { isOpen = false })
+    val lifts = LocalLifts.current.takeIf { whose != null }
+    val lifted = if (lifts == null || whose == null) Modifier else Modifier.canLift(lifts, whose)
+    CompositionLocalProvider(LocalHold provides hold) {
+        content(Modifier.heldAt(hold, place) {
+            place.brings(whose?.let { lifts?.of(it) })
+            isOpen = true
+        }, lifted)
+    }
+    if (isOpen) {
+        if (lifts != null) DisposableEffect(lifts) {
+            lifts.held = whose
+            onDispose { lifts.held = null }
+        }
+        Menu(items, place, { isOpen = false })
+    }
 }
 
 /** A small line below somebody's own words, at the end of the line: how they stand. */

@@ -353,23 +353,32 @@ internal fun ProblemOf(row: Row, known: InPieces, inStrip: Boolean = false) {
     when (val says = row.says) {
         is Says.Own -> {
             val own = says.own
+            val stopped = own.state as? State.Stopped
+            val cardId = io.cortexkit.alfonso.bridge.programs.CardId(own.id.text)
+            val missing = stopped?.why is Why.NoProgram
+            val programs = known.programs?.takeIf { missing && own.refusedBy != null }
             val title = timed { now -> known.posts.state(own.state, toTheFonso, now)?.let { Timed(it.title, it.changesAt) } } ?: return
             val words = timed { now -> known.posts.state(own.state, toTheFonso, now)?.let { its -> its.text?.let { Timed(it, its.changesAt) } } }
             if (inStrip) TalkWait(words ?: title, place) { isOpen = true } else ProblemMark(title, place) { isOpen = true }
             if (!isOpen) return
-            val stopped = own.state as? State.Stopped
+            val program = programs?.cards?.get(cardId)?.let { programs.problem(it) }
             fun does(what: OnMessage) = { known.does(OnChatPage.Message(own.id, what)) }
             val offers = own.offers
             val buttons = listOfNotNull(
+                program?.button,
                 if (offers.tryNow) ProblemButton(say(R.string.try_now), ButtonLook.Dark, does(OnMessage.TryNow)) else null,
-                if (offers.sendAgain) ProblemButton(say(R.string.offer_send_again), if (offers.tryNow) ButtonLook.Plain else ButtonLook.Dark, does(OnMessage.SendAgain)) else null,
+                if (offers.sendAgain && (!missing || program?.sendAgain == true)) ProblemButton(
+                    say(R.string.offer_send_again), if (offers.tryNow || program?.button != null) ButtonLook.Plain else ButtonLook.Dark, does(OnMessage.SendAgain),
+                ) else null,
                 if (own.offersModels) ProblemButton(say(R.string.offer_choose_model), ButtonLook.Plain) { known.goes(ToChat.Models) } else null,
                 if (offers.edit && (own.state !is State.Taken || known.offered.takesBackWaiting)) ProblemButton(say(R.string.offer_edit), ButtonLook.Plain, does(OnMessage.Edit)) else null,
                 if (offers.delete && (own.state !is State.Taken || known.offered.takesBackWaiting)) ProblemButton(say(R.string.delete), ButtonLook.DangerPlain, does(OnMessage.Delete)) else null,
             )
             ProblemCard(
-                title, words, buttons, place, { isOpen = false }, note = if (stopped?.why == Why.MayHaveArrived && offers.sendAgain) say(ChatWords.twoCopies(known.around.name)) else null,
+                program?.title ?: title, if (program == null) words else program.words, buttons, place, { isOpen = false },
+                note = program?.note ?: if (stopped?.why == Why.MayHaveArrived && offers.sendAgain) say(ChatWords.twoCopies(known.around.name)) else null,
                 detail = stopped?.code?.takeIf { it.isNotBlank() }?.let(::exact), details = say(R.string.details),
+                onSight = programs?.let { { seen -> it.inSight(cardId, seen) } }, progress = program?.progress,
             )
         }
         is Says.Person -> {
@@ -423,7 +432,7 @@ internal fun furtherOffers(row: Row, known: InPieces): List<MenuItem> {
         when (val says = row.says) {
             is Says.Own -> {
                 val own = says.own
-                // It has reached its computer and waits there. Taking it back from there isn't approved yet.
+                // It has reached its computer and waits there.
                 val isThere = own.state is State.Taken
                 val offers = own.offers.takeIf { !isThere || known.offered.takesBackWaiting }
                 fun item(words: Words, sign: Sign, what: OnMessage, tone: Tone = Tone.Ink) = { isApart: Boolean -> MenuItem(words, sign, tone = tone, isApart = isApart) { known.does(OnChatPage.Message(own.id, what)) } }

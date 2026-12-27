@@ -188,17 +188,17 @@ object RecoveryWords {
     }
 
     private fun notHere(why: ApprovalNotHere, computer: ComputerName?, declines: Boolean): Sentence = when (why) {
-        ApprovalNotHere.Preparing -> SignedWords.notHere(why, computer, computer)
-        ApprovalNotHere.NoScreenLock -> SignedWords.notHere(why, computer, computer)
+        ApprovalNotHere.Preparing -> OutsideApprovalWords.notHere(why, computer, computer)
+        ApprovalNotHere.NoScreenLock -> OutsideApprovalWords.notHere(why, computer, computer)
         ApprovalNotHere.NotAccepted ->
-            if (declines) SignedWords.notHere(why, computer, computer) else say(R.string.recovery_not_accepted, computer.inside())
-        ApprovalNotHere.NotAcceptedAtTheVault -> SignedWords.notHere(why, computer, computer)
-        ApprovalNotHere.VaultTakesNoPhones -> SignedWords.notHere(why, computer, computer)
-        ApprovalNotHere.VaultRefusesThisPhone -> SignedWords.notHere(why, computer, computer)
+            if (declines) OutsideApprovalWords.notHere(why, computer, computer) else say(R.string.recovery_not_accepted, computer.inside())
+        ApprovalNotHere.NotAcceptedAtTheVault -> OutsideApprovalWords.notHere(why, computer, computer)
+        ApprovalNotHere.VaultTakesNoPhones -> OutsideApprovalWords.notHere(why, computer, computer)
+        ApprovalNotHere.VaultRefusesThisPhone -> OutsideApprovalWords.notHere(why, computer, computer)
         // Without the command line that an approval card shows below its sentence.
         is ApprovalNotHere.VaultWantsAWord -> say(R.string.recovery_confirm_first, computer.inside())
-        ApprovalNotHere.VaultIsElsewhere -> SignedWords.notHere(why, computer, computer)
-        ApprovalNotHere.VaultIsAway -> SignedWords.notHere(why, computer, computer)
+        ApprovalNotHere.VaultIsElsewhere -> OutsideApprovalWords.notHere(why, computer, computer)
+        ApprovalNotHere.VaultIsAway -> OutsideApprovalWords.notHere(why, computer, computer)
     }
 
     /** What has gone wrong last. */
@@ -206,7 +206,7 @@ object RecoveryWords {
         RecoveryLine.PasskeyFailed -> say(R.string.recovery_passkey_failed)
         RecoveryLine.CouldNotLock, RecoveryLine.WrongSignature -> say(R.string.recovery_phone_went_wrong)
         RecoveryLine.NotApproved -> say(R.string.line_nothing_approved)
-        is RecoveryLine.NoCheck -> ApprovalWords.noCheck(line.why)
+        is RecoveryLine.NoCheck -> OutsideApprovalWords.noCheck(line.why)
         RecoveryLine.NotStored -> say(R.string.recovery_not_stored)
         is RecoveryLine.NoFileYet -> say(R.string.recovery_no_file_yet, computer.first())
         RecoveryLine.NotDeclined -> say(R.string.line_not_answered)

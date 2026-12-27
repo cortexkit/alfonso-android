@@ -1,0 +1,20 @@
+button “Back”  14,38 44x44
+button “Add a secret”  302,38 44x44
+heading “Sign-ins & keys”  120,50 119.7x19.7
+    120,50 119.7x19.7 Sign-ins & keys
+tab “Sign-ins & keys”, not chosen  16,94 164x44
+    49,108 98x16.3 Sign-ins & keys
+tab “Secrets”, chosen  180,94 164x44
+    238,108 48.3x16.3 Secrets
+field “Search secrets, ”  16,140 328x48
+    16,140 113.3x21 
+    60,152.7 105.3x23 Search secrets
+text “Secrets are API keys, website logins and sudo passwords your Fonsos can use without ever seeing them. They’re on all your computers, and a Fonso needs your approval before it can use one.”  24,198 312x72
+    24,198 312x72 in 4 lines Secrets are API keys, website logins and sudo passwords your Fonsos can use without ever seeing them. They’re on all your computers, and a Fonso needs your approval before it can use one.
+heading “On other computers, ON OTHER COMPUTERS”  22,300 164x18
+    22,300 164x18 ON OTHER COMPUTERS
+button “sudo, On studio”  16,326 328x63
+    66,338 35.3x21 sudo
+    66,359 55.7x18 On studio
+button “Delete…”  32,401 102.7x34
+    71,410 50.7x16.3 Delete…

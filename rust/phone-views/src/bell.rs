@@ -55,6 +55,8 @@ pub struct NeedsRow {
     pub by_worker: bool,
     /// What it's about. Always [`Words::Missing`] for a [`NeedsKey::Feature`], which has a code instead.
     pub words: Words,
+    /// The app's heading and headline for an approval, separate from the row's facts.
+    pub approval_words: Option<approval_words::GlanceWords>,
     /// Whoever asks stands still until it's answered.
     pub stops: bool,
     /// The answer can hardly be taken back, or a wrong one does damage. Always `false` for a signed approval, because
@@ -277,6 +279,7 @@ fn question(
         fonso,
         by_worker: facts.by_worker,
         words: facts.words.clone(),
+        approval_words: None,
         stops: from.stops,
         hard_to_undo: facts.hard_to_undo,
         draft: None,
@@ -288,7 +291,7 @@ fn question(
         computer_name: computer
             .filter(|_| computers.are_several())
             .map(|its| its.name.clone()),
-        reach: computer.map_or(Reach::Silent { last_answer: None }, |its| its.reach),
+        reach: computer.map_or(Reach::silent(None), |its| its.reach),
         readable: from.readable,
         moving: !from.listed,
     }
@@ -302,6 +305,46 @@ fn approval(
 ) -> NeedsRow {
     let facts = &from.carry;
     let computer = computers.find(&from.key.computer);
+    let mut glance = facts.glance.clone();
+    if let Some(its) = computer {
+        let name = &its.name;
+        let display = match &name.mark {
+            Some(mark) => format!("{} ({mark})", name.name),
+            None => name.name.to_string(),
+        };
+        match &mut glance.place {
+            phone_approval::Place::On(name)
+            | phone_approval::Place::EveryComputer { asked_on: name } => *name = display,
+        }
+    }
+    let name = |id: &str| {
+        fonso
+            .as_ref()
+            .filter(|it| it.fonso.as_str() == id)?
+            .name
+            .as_ref()
+            .map(ToString::to_string)
+    };
+    if let phone_approval::GlanceAsker::Person {
+        person: phone_approval::Who::Fonso(who) | phone_approval::Who::Worker { of: who, .. },
+    } = &mut glance.asker
+        && let Some(known) = name(&who.id)
+    {
+        who.name = Some(known);
+    }
+    let shown = approval_words::glance(
+        &glance,
+        &approval_words::App {
+            language: approval_words::Language::English,
+            check: approval_words::CheckBy::ThenVerify,
+            device: approval_words::Device::AndroidPhone,
+            computer: &|_| None,
+            fonso: &name,
+            project: &|_| None,
+            workspace: &|_| None,
+            provider: &|_| None,
+        },
+    );
     NeedsRow {
         key: NeedsKey::Approval(from.key.clone()),
         computer: from.key.computer.clone(),
@@ -309,6 +352,7 @@ fn approval(
         fonso,
         by_worker: facts.by_worker,
         words: facts.words.clone(),
+        approval_words: Some(shown),
         stops: from.stops,
         hard_to_undo: facts.hard_to_undo,
         draft: facts.draft.clone(),
@@ -318,7 +362,7 @@ fn approval(
         ends_at: facts.ends_at,
         ended: facts::has_ended(facts, real),
         computer_name: computer.map(|its| its.name.clone()),
-        reach: computer.map_or(Reach::Silent { last_answer: None }, |its| its.reach),
+        reach: computer.map_or(Reach::silent(None), |its| its.reach),
         readable: from.readable,
         moving: false,
     }
@@ -334,6 +378,7 @@ fn at_a_feature(key: &WaitsKey, computers: &Computers<'_>) -> NeedsRow {
         fonso: None,
         by_worker: false,
         words: Words::Missing,
+        approval_words: None,
         stops: false,
         hard_to_undo: false,
         draft: None,
@@ -343,7 +388,7 @@ fn at_a_feature(key: &WaitsKey, computers: &Computers<'_>) -> NeedsRow {
         ends_at: None,
         ended: false,
         computer_name: computer.map(|its| its.name.clone()),
-        reach: computer.map_or(Reach::Silent { last_answer: None }, |its| its.reach),
+        reach: computer.map_or(Reach::silent(None), |its| its.reach),
         readable: true,
         moving: false,
     }
@@ -363,8 +408,10 @@ pub(crate) fn beside(
     let listed = || computers.0.iter().filter(|computer| !computer.is_quiet);
     let silent = listed().filter_map(|computer| {
         let (last_answer, refused, too_old) = match computer.reach {
-            Reach::Silent { last_answer } => (last_answer, false, None),
-            Reach::Refused { last_answer } => (last_answer, true, None),
+            Reach::Silent { last_answer, .. } => (last_answer, false, None),
+            Reach::Refused { last_answer } | Reach::NotPaired { last_answer } => {
+                (last_answer, true, None)
+            }
             Reach::TooOld { older, last_answer } => (last_answer, false, Some(older)),
             Reach::Answering | Reach::Connecting { .. } | Reach::Updating => return None,
         };

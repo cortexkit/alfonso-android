@@ -20,9 +20,7 @@ pub const B: &str = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
 pub const C: &str = "cccccccccccccccccccccccccccccccc";
 pub const CUT: &str = "00000000000000000000000000000001";
 
-pub const AWAY: Reach = Reach::Silent {
-    last_answer: Some(REAL - 180 * MINUTE),
-};
+pub const AWAY: Reach = Reach::silent(Some(REAL - 180 * MINUTE));
 
 pub fn name(name: &str) -> Arc<ComputerName> {
     let (name, mark) = (name.into(), None);

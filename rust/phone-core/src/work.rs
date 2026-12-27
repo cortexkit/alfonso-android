@@ -106,6 +106,7 @@ pub(crate) enum Message {
     Again(View),
     /// Somebody wants to know whether the loop still runs, or it must end.
     Wake,
+    AgeWrite,
     /// Nobody is left who could tell anything about the computers.
     DriverGone,
     /// The thread of the storage has panicked.
@@ -147,6 +148,7 @@ pub(crate) struct Work {
     decimal_mark: DecimalMark,
     /// What the phone is called: what the person has typed, or else what Android says.
     pub(crate) phone_name: String,
+    pub(crate) app_language: Option<&'static str>,
     /// What the app says of its version.
     app_version: String,
     files_folder: PathBuf,
@@ -165,6 +167,7 @@ pub(crate) struct Work {
     is_metered: bool,
     pub(crate) view: View,
     pub(crate) layout: Layout,
+    pub(crate) phone_speech: crate::kotlin::PhoneSpeech,
     /// Who has come into the middle of the dock since the last turn, and whether others went by before. Only the newest counts, and its
     /// page is made once, when nothing more waits to be read or when something else depends on it.
     pub(crate) in_the_middle: Option<(FonsoId, bool)>,
@@ -263,6 +266,7 @@ impl Work {
             computers: config.computers,
             decimal_mark: config.decimal_mark,
             phone_name: config.phone.name(),
+            app_language: None,
             app_version: config.app_version,
             files_folder: config.files_folder,
             // The store says it.
@@ -279,6 +283,7 @@ impl Work {
             is_metered: true,
             view: config.view,
             layout: Layout::One,
+            phone_speech: crate::kotlin::PhoneSpeech::default(),
             in_the_middle: None,
             open: config.open,
             page: AppPage::new(),
@@ -363,6 +368,15 @@ impl Work {
             Message::Stored(stored) => self.stored(stored, now),
             Message::Drawn(done) => {
                 self.easel.is_done();
+                if matches!(
+                    done.event,
+                    Some(phone_pictures::Event::Drawn(
+                        _,
+                        phone_pictures::Drawn::Written { .. }
+                    ))
+                ) {
+                    self.job(Job::NoteAge);
+                }
                 if let Some((round, bytes)) = done.counted {
                     self.has_counted(round, Part::Pictures(bytes));
                 }
@@ -382,6 +396,14 @@ impl Work {
                 self.documents_have_counted();
             }
             Message::ReadADocument(done) => {
+                if matches!(
+                    done,
+                    reading::Done::Copied(_, Some(_))
+                        | reading::Done::Written(_, _, Some(_))
+                        | reading::Done::RecordWritten(_, Some(_))
+                ) {
+                    self.job(Job::NoteAge);
+                }
                 self.papers.documenting.was_read(done, now.now());
                 self.documents_have_counted();
                 for (page, which, is) in self.papers.documenting.take_written() {
@@ -417,6 +439,7 @@ impl Work {
             }
             Message::Again(view) => self.again(view),
             Message::Fetched | Message::Wake => {}
+            Message::AgeWrite => self.job(Job::NoteAge),
             Message::DriverGone => self.driver_is_gone(),
             Message::StoreGone(why) => panic!("the thread of the storage has died: {why}"),
         }
@@ -513,6 +536,16 @@ impl Work {
             (!parts.is_empty()).then_some(Lacks { computer, parts })
         });
         self.page.change().lacks = lacks.collect();
+        let can_dismiss = (self.settled_offers.iter())
+            .filter(|(_, offers)| {
+                offers.of(
+                    phone_wire::services::CINGULATE,
+                    crate::permissions::WENT_BACK_SEEN,
+                ) == phone_feature::Offer::Yes
+            })
+            .map(|(computer, _)| computer.clone())
+            .collect();
+        meeting.offers_went_back_seen(can_dismiss);
     }
 
     /// Gives a word of the driver to the part that it's for.
@@ -755,8 +788,9 @@ impl Work {
             Do::Sign {
                 number,
                 what,
+                words,
                 message,
-            } => self.has_a_yes_signed(number, what, message, now),
+            } => self.has_a_yes_signed(number, what, words, message, now),
             Do::EndSign(number) => {
                 self.take_back_all(|asked| *asked == AskedFor::YesSignature(number));
             }
@@ -777,6 +811,9 @@ impl Work {
             Do::PlacesAreOld => meeting.places_are_old(now.now()),
             Do::Revoked(call, computer, end) => {
                 meeting.revoke_ended(call, &end, &computer, now.now());
+            }
+            Do::WentBackSeen(seen, answered) => {
+                meeting.permissions_went_back_seen(&seen, answered, now.now());
             }
             Do::Prepared(id, computer, answer) => {
                 meeting.permissions_were_prepared(id, &computer, answer.as_ref(), now.now());
@@ -827,8 +864,15 @@ impl Work {
     }
 
     fn runs(&mut self, now: Time) {
+        // The clocks are read separately and rounded to milliseconds. Only a gap beyond that can be time asleep.
+        let steady = now.steady.saturating_sub(self.ran.steady);
+        let awake = now.awake.saturating_sub(self.ran.awake);
+        let slept = steady.saturating_sub(awake) > 2;
         self.ran = now;
         if let Some(meeting) = &mut self.meeting {
+            if slept {
+                meeting.phone_slept(now.now());
+            }
             meeting.runs(now.now());
         }
     }
@@ -880,7 +924,12 @@ impl Work {
         self.does_what_voicing_wants(self.ran);
         self.measuring.rest();
         if let Some(meeting) = &mut self.meeting {
+            let read = meeting.take_rooms_read();
             let (mut actions, whereabouts) = meeting.take_store_actions();
+            self.rooms_were_read(
+                read.into_iter()
+                    .map(|(room, through)| phone_alerts::RoomRead { room, through }),
+            );
             // The command that changes it has written it already.
             actions.retain(|action| !matches!(action, StoreAction::BellOrder(_)));
             if !actions.is_empty() {
@@ -1524,6 +1573,7 @@ impl Work {
         };
         let runs = found.runs.clone();
         let beginning = Beginning {
+            lasting_offset: now.lasting_offset(),
             found,
             paired: meeting.paired(),
             decimal_mark: self.decimal_mark,
@@ -1533,6 +1583,7 @@ impl Work {
             in_back: matches!(self.place, Place::Back { .. }),
         };
         let mut doing = Doing::start(beginning, now.now());
+        doing.changes_phone_speech(self.phone_speech);
         doing.has_news_of_all_messages();
         self.doing = Some(doing);
         self.commanding = Some(Commanding::start(runs, self.decimal_mark, now));
@@ -1593,7 +1644,7 @@ impl Work {
                 &self.membership,
                 self.view.clone(),
                 self.outside.record.clone(),
-                now.now(),
+                now,
             );
             if self.layout.is_desk() {
                 meeting.changes_layout(true, None, now.now());
@@ -1662,10 +1713,13 @@ impl Work {
         if !meeting.is_linked() {
             self.entrance.found(unlocked.sign_in);
             self.devices.found(unlocked.own);
-            if let Some(name) = unlocked.phone_name {
-                if self.membership.signed_in {
-                    self.page.change().own_name = Some(name.clone());
-                }
+            if self.membership.signed_in {
+                self.page.change().own_name = unlocked
+                    .phone_name
+                    .clone()
+                    .or_else(|| unlocked.preferred_phone_name.clone());
+            }
+            if let Some(name) = unlocked.preferred_phone_name.or(unlocked.phone_name) {
                 self.phone_name = name;
             }
             let reports = Reports::new(self.inbox.clone());
@@ -1783,6 +1837,9 @@ impl Work {
                 if let Some(meeting) = &mut self.meeting {
                     meeting.permissions_look_at_the_clock();
                 }
+            }
+            Signal::AppLanguage { code } => {
+                self.app_language = phone_join::supported_language(&code)
             }
             Signal::LocalNetwork(may) => self.may_use_the_home_network(may),
             Signal::Alerts(said) => self.alerts_are(said, now),

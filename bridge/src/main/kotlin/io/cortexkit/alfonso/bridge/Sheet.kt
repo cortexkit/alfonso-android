@@ -1,6 +1,6 @@
 package io.cortexkit.alfonso.bridge
 
-import io.cortexkit.alfonso.bridge.approval.Check
+import io.cortexkit.alfonso.bridge.approvalwords.CheckWords
 import io.cortexkit.alfonso.bridge.join.AndroidAnswer
 
 /**
@@ -15,7 +15,7 @@ sealed class Sheet {
     abstract val number: Long
 
     /** Find out whether it's the person, before a yes. The words are those that the person has just read. */
-    class CheckPerson internal constructor(override val number: Long, val check: Check, override val key: PromptKey) : PersonSheet()
+    class CheckPerson internal constructor(override val number: Long, val words: CheckWords, override val key: PromptKey) : PersonSheet()
 
     /** The same check as [CheckPerson], for something that isn't a card. [what] says for what. */
     class CheckFor internal constructor(
@@ -31,10 +31,9 @@ sealed class Sheet {
     class CheckToRun internal constructor(override val number: Long, val title: String, override val key: PromptKey) : PersonSheet()
 
     /**
-     * Have the person confirm a signature of the approval key. The words of the prompt are fixed ones for each [what]. **Nothing that
-     * came from outside belongs into it,** least of all the name of a device.
+     * Have the person confirm a signature of the approval key. An approval page supplies [words]; other uses have fixed wording for [what].
      */
-    class SignApproval internal constructor(override val number: Long, val what: Prompt, override val key: PromptKey) : PromptSheet() {
+    class SignApproval internal constructor(override val number: Long, val what: Prompt, val words: CheckWords?, override val key: PromptKey) : PromptSheet() {
         override fun cancelled() = key.answered(Answer.Cancelled)
     }
 

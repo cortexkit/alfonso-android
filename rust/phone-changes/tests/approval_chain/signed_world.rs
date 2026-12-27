@@ -244,6 +244,7 @@ pub fn of_chain(now: Now) -> phone_changes::Now {
     phone_changes::Now {
         steady: now.steady,
         real: now.real,
+        lasting: now.real,
     }
 }
 

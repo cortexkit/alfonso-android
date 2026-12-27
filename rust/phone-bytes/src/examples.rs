@@ -770,6 +770,7 @@ impl Pages {
         Content::Approval {
             number: 1,
             opened: made::make_approval_key(random),
+            words: Box::new(made::make_in_approvalwords_shown(random)),
             page: page.into(),
             face: made::make_face(random),
             text: comes.map(Arc::new),
@@ -1338,6 +1339,7 @@ pub fn large() -> Vec<Large> {
     let approval = Content::Approval {
         number: 1,
         opened: made::make_approval_key(random),
+        words: Box::new(made::make_in_approvalwords_shown(random)),
         page: approval.into(),
         face: made::make_face(random),
         text: None,

@@ -167,6 +167,7 @@ pub(super) struct State {
     /// It takes connections and says nothing.
     is_mute: bool,
     offers: Vec<Offer>,
+    words: HashMap<&'static str, Vec<&'static str>>,
     /// The number of the newest list of operations.
     generation: u64,
     incarnation: u64,
@@ -246,6 +247,7 @@ impl FakeComputer {
                 offering: None,
                 is_mute: false,
                 offers: Vec::new(),
+                words: HashMap::new(),
                 generation: 1,
                 incarnation: 1,
                 ledger_epoch: 1,
@@ -300,6 +302,15 @@ impl FakeComputer {
         self.breaks();
     }
 
+    /// Like [`Self::forgets`], but sends the authenticated goodbye before closing.
+    pub fn unpairs(&self, phone: PublicKey) {
+        let mut state = self.state();
+        state.phones.remove(&phone);
+        for session in &state.sessions {
+            session.send(Out::Goodbye("fed_tombstoned"));
+        }
+    }
+
     /// It speaks these versions of the protocol from now on, or, with `None`, the same as this app. All connections end.
     pub fn speaks(&self, versions: Option<&[u64]>) {
         self.state().speaks = versions.map(<[u64]>::to_vec);
@@ -320,9 +331,28 @@ impl FakeComputer {
         state.tell_offers();
     }
 
+    /// Advertises these capability words alongside the operations of the service.
+    pub fn provides(&self, service: &'static str, words: &[&'static str]) {
+        let mut state = self.state();
+        state.words.insert(service, words.to_vec());
+        state.tell_offers();
+    }
+
     /// A service has restarted: the list of operations has a new number and is the same.
     pub fn offers_the_same_again(&self) {
         self.state().tell_offers();
+    }
+
+    /// Sends a catalog fixture through an open session without reserializing its modules.
+    pub fn sends_catalog(&self, body: Vec<u8>) {
+        let mut state = self.state();
+        state.generation += 1;
+        for session in &state.sessions {
+            session.send(Out::Frame(OutboundFrame {
+                header_json: catalog_header(state.generation),
+                body: body.clone(),
+            }));
+        }
     }
 
     /// Says what the service does with the calls of an operation. Without it, every call is answered with `{"result":{}}`.
@@ -529,10 +559,14 @@ impl State {
         }
         let modules: Vec<Value> = (services.iter())
             .map(|service| {
-                json!({
+                let mut module = json!({
                     "module_id": service, "module_version": "1",
                     "management": {"operations": operations[service]},
-                })
+                });
+                if let Some(words) = self.words.get(service) {
+                    module["provides"] = json!(words);
+                }
+                module
             })
             .collect();
         Out::Frame(OutboundFrame {

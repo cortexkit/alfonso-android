@@ -173,3 +173,20 @@ pub(crate) fn line_colors(from: &[Vec<phone_words::Styled>]) -> Vec<LineColors> 
     };
     from.iter().map(line).collect()
 }
+/// A place in a list that may have no app sentence. A row is retained even when its sentence isn't there.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ApprovalSentenceSlot {
+    /// What an approval says at this place, when it has something to say.
+    pub sentence: Option<approval_words::Sentence>,
+}
+
+pub(crate) fn approval_sentence_slots(
+    sentences: &[Option<approval_words::Sentence>],
+) -> Vec<ApprovalSentenceSlot> {
+    sentences
+        .iter()
+        .map(|sentence| ApprovalSentenceSlot {
+            sentence: sentence.clone(),
+        })
+        .collect()
+}

@@ -1,14 +1,14 @@
 //! How the steps of a chat are read and followed.
 //!
 //! The watch is opened first. A step that is made between a reading and the opening would otherwise be lost until the next one.
-//! Then come the older steps, then the feed page by page to its end, and from then on one reading after the last cursor for each
-//! notice. A watch only says how far the feed goes and never brings a step.
+//! Then come the newest steps. A snapshot already includes their feed position; without one the feed is read page by page to
+//! its end. From then on reads continue from the last cursor. A watch only says how far the feed goes and never brings a step.
 //!
 //! Further back than the newest of the older steps it goes page by page, one for each word of the screen that the person is near
 //! the end. Such a page runs beside the feed, so that a slow one never holds up what is new.
 //!
 //! The cursor of the feed has nothing to do with the number that an older step carries. With the one the feed goes on, and from
-//! the other the older steps are read further back. So the number has a type of its own, [`ListNumber`](wire::ListNumber).
+//! the other the older steps are read further back. Each operation has its own kind of place to go back from, [`wire::Back`].
 
 use std::{collections::HashSet, sync::Arc};
 
@@ -73,6 +73,11 @@ pub(crate) struct Follow {
     pub steps: Steps,
     /// Where the next reading of the feed begins.
     cursor: Option<Arc<str>>,
+    /// What kind of reading left the position and the way back.
+    uses_snapshot: Option<bool>,
+    stood_at_snapshot: bool,
+    /// The watch did not cover the whole time around a snapshot, so its live position must be checked at once.
+    catch_up: bool,
 
     watch: Watching,
     in_vain: u8,
@@ -115,6 +120,9 @@ impl Follow {
         Self {
             steps: Steps::default(),
             cursor: None,
+            uses_snapshot: None,
+            stood_at_snapshot: false,
+            catch_up: false,
             watch: Watching::Closed(None),
             in_vain: 0,
             has_spoken: false,
@@ -146,17 +154,18 @@ impl Follow {
         self.steps = before.steps;
         self.steps.listens_no_more();
         self.cursor = before.cursor;
+        self.uses_snapshot = before.uses_snapshot;
         if self.cursor.is_none() {
             // The last reading didn't get anywhere, and nobody knows for how long the feed holds what came after it.
             self.steps.begin_anew();
-        } else if before.older == Older::Here && self.steps.way() != Way::Lost {
+        } else if before.older == Older::Here && self.steps.way() != &Way::Lost {
             self.older = Older::Here;
         }
     }
 
     /// The tab isn't in front any more. Whoever comes back begins at the top.
     pub fn is_left(&mut self) {
-        self.steps.keep_newest();
+        self.steps.keep_newest(self.uses_snapshot == Some(true));
         self.begin();
     }
 
@@ -221,6 +230,16 @@ impl Follow {
                 Watching::GivenUp
             };
         }
+        let uses_snapshot = turn.uses_snapshot(at);
+        if self
+            .uses_snapshot
+            .replace(uses_snapshot)
+            .is_some_and(|before| before != uses_snapshot)
+        {
+            self.steps.forget_numbers();
+            self.steps.forget_prompt();
+            self.begin_anew();
+        }
         if self.older == Older::Owed && !turn.has_older(at) {
             self.has_no_older();
         }
@@ -230,15 +249,33 @@ impl Follow {
             Watching::Opening(since) => turn.has_come(Some(since + OPENING)),
             Watching::Stands(_) | Watching::GivenUp => true,
         };
-        if !reads_already
+        if uses_snapshot && self.older == Older::Owed && self.cursor.is_none() {
+            turn.give_up(fonso, |what| what == What::Feed);
+        }
+        if (!reads_already && !self.catch_up)
             || turn.is_open(fonso, What::History)
+            || turn.is_open(fonso, What::NewestSnapshot)
             || turn.is_open(fonso, What::Feed)
-            || !turn.has_come(self.not_before)
+            || (!self.catch_up && !turn.has_come(self.not_before))
         {
             return;
         }
-        if self.older == Older::Owed && turn.has_come(self.older_at) {
-            return turn.ask(fonso, at, What::History, wire::chat(at));
+        if self.older == Older::Owed {
+            if turn.has_come(self.older_at) {
+                let what = if uses_snapshot {
+                    self.stood_at_snapshot = matches!(self.watch, Watching::Stands(_));
+                    self.is_owed = false;
+                    self.noticed = None;
+                    What::NewestSnapshot
+                } else {
+                    What::History
+                };
+                return turn.ask(fonso, at, what, wire::chat(at));
+            }
+            if uses_snapshot && self.cursor.is_none() {
+                // There is nothing to continue from until the snapshot arrives.
+                return;
+            }
         }
         if self.watch == Watching::GivenUp && !self.is_owed && !self.goes_on {
             self.is_owed = turn.has_come(self.read_at.map(|read| read + OFTEN));
@@ -250,6 +287,7 @@ impl Follow {
                 self.begun_with.clear();
             }
             self.goes_on = false;
+            self.catch_up = false;
             self.begun_with.extend(self.cursor.clone());
             let params = wire::feed(at, self.cursor.as_deref());
             turn.ask(fonso, at, What::Feed, params);
@@ -263,7 +301,9 @@ impl Follow {
             if self.page == Page::Asked {
                 self.page = Page::Unwanted;
                 self.steps.listens_no_more();
-                turn.give_up(fonso, |what| what == What::Earlier);
+                turn.give_up(fonso, |what| {
+                    matches!(what, What::Earlier | What::EarlierSnapshot)
+                });
             }
             return;
         }
@@ -277,10 +317,15 @@ impl Follow {
         if self.older == Older::Unavailable || !turn.goes_back(at) || !self.steps.has_room() {
             self.page = Page::Unwanted;
         } else if turn.has_come(self.page_at) {
+            let (what, params) = match &from.before {
+                wire::Back::Number(number) => (What::Earlier, wire::earlier(at, *number)),
+                wire::Back::Text(before) => {
+                    (What::EarlierSnapshot, wire::earlier_snapshot(at, before))
+                }
+            };
             self.page = Page::Asked;
             self.steps.listens();
-            let params = wire::earlier(at, from.number);
-            turn.ask(fonso, at, What::Earlier, params);
+            turn.ask(fonso, at, what, params);
         }
     }
 
@@ -294,9 +339,22 @@ impl Follow {
         }
     }
 
-    pub fn notice(&mut self, body: &[u8], is_reading: bool, turn: &mut Turn) {
+    pub fn notice(
+        &mut self,
+        body: &[u8],
+        is_reading: bool,
+        snapshot_is_open: bool,
+        turn: &mut Turn,
+    ) {
         self.has_spoken = true;
         match wire::notice(body) {
+            Ok(through) if snapshot_is_open => {
+                // Feed positions are opaque. Two different notices can't both name the snapshot's position.
+                self.is_owed |= self
+                    .noticed
+                    .replace(through.clone())
+                    .is_some_and(|before| before != through);
+            }
             Ok(through) if is_reading || self.goes_on => self.noticed = Some(through),
             // It names what is here already.
             Ok(through) if self.cursor.as_ref() == Some(&through) => {}
@@ -390,23 +448,82 @@ impl Follow {
         false
     }
 
-    /// The page before them has come, or won't.
-    pub fn page_of_older_came(
+    pub fn snapshot_came(
         &mut self,
         result: Result<Vec<u8>, Failure>,
         at: &Address,
         turn: &mut Turn,
     ) -> bool {
+        let code = match result {
+            Ok(body) => match wire::snapshot(&body, at) {
+                Ok(snapshot) => {
+                    if self
+                        .steps
+                        .take_snapshot(snapshot.history, snapshot.latest_prompt)
+                    {
+                        self.page = Page::Unwanted;
+                    }
+                    self.older = Older::Here;
+                    self.older_at = None;
+                    self.older_pause = Pause::new(SECOND);
+                    self.has_failed = false;
+                    self.was_unknown = false;
+                    self.cursor = Some(snapshot.through);
+                    let missed =
+                        !self.stood_at_snapshot || !matches!(self.watch, Watching::Stands(_));
+                    let noticed_another = self
+                        .noticed
+                        .take()
+                        .is_some_and(|it| Some(it) != self.cursor);
+                    self.is_owed |= missed || noticed_another;
+                    self.catch_up = self.is_owed;
+                    if !self.catch_up {
+                        self.finish_reading(turn);
+                    }
+                    return true;
+                }
+                Err(why) => why.to_string(),
+            },
+            Err(Failure::Refused { code, .. }) if is_not_offered(&code) => {
+                turn.is_not_offered(at, What::NewestSnapshot);
+                return false;
+            }
+            Err(Failure::Refused { code, .. }) => code,
+            Err(Failure::WayLost) => "no answer".to_owned(),
+        };
+        turn.log(What::NewestSnapshot, &code);
+        if code == "not_permitted" {
+            turn.has_no_steps(at, NoSteps::NotPermitted);
+        } else {
+            self.older_at = turn.after(self.older_pause.next());
+        }
+        false
+    }
+
+    /// The page before them has come, or won't.
+    pub fn page_of_older_came(
+        &mut self,
+        result: Result<Vec<u8>, Failure>,
+        at: &Address,
+        what: What,
+        turn: &mut Turn,
+    ) -> bool {
         self.page = Page::Unwanted;
         let told = self.steps.listens_no_more();
+        let is_snapshot = what == What::EarlierSnapshot;
         let code = match result {
-            Ok(body) => match wire::history(&body, at, wire::EARLIER) {
-                Ok(list) => {
+            Ok(body) => match if is_snapshot {
+                wire::snapshot_earlier(&body, at)
+            } else {
+                wire::history(&body, at, wire::EARLIER).map(|list| (list, None))
+            } {
+                Ok((list, latest_prompt)) => {
                     if !self.steps.take_earlier(list, &told) {
-                        turn.log(What::Earlier, "a page from another place");
-                        self.number_is_unknown(at, turn);
+                        turn.log(what, "a page from another place");
+                        self.place_is_unknown(at, is_snapshot, turn);
                         return false;
                     }
+                    self.steps.note_prompt(latest_prompt);
                     self.page_at = None;
                     self.page_pause = Pause::new(SECOND);
                     self.page_has_failed = false;
@@ -418,14 +535,19 @@ impl Follow {
             Err(Failure::Refused { code, .. }) => code,
             Err(Failure::WayLost) => "no answer".to_owned(),
         };
-        turn.log(What::Earlier, &code);
+        if is_snapshot && is_not_offered(&code) {
+            turn.is_not_offered(at, what);
+            return false;
+        }
+        turn.log(what, &code);
         match code.as_str() {
             "not_permitted" => turn.has_no_steps(at, NoSteps::NotPermitted),
             // It doesn't know the member. No chat can be read further back there.
             "malformed" => turn.has_no_way_back(at, Which::All),
             "unknown_harness" => turn.has_no_way_back(at, Which::Of(at.harness.clone())),
-            "invalid_request" => self.number_is_unknown(at, turn),
-            code if is_not_offered(code) => turn.is_not_offered(at, What::Earlier),
+            "invalid_request" => self.place_is_unknown(at, is_snapshot, turn),
+            "cursor_expired" if is_snapshot => self.place_is_unknown(at, true, turn),
+            code if is_not_offered(code) => turn.is_not_offered(at, what),
             // It isn't asked for again by itself. Whoever still wants it says so.
             _ => {
                 self.page_has_failed = true;
@@ -437,14 +559,18 @@ impl Follow {
 
     /// The service doesn't know the place to go back from, as after its store was made anew. The newest steps are read once more and
     /// bring another one. If that is refused as well, the service can't do it for this chat.
-    fn number_is_unknown(&mut self, at: &Address, turn: &mut Turn) {
+    fn place_is_unknown(&mut self, at: &Address, is_snapshot: bool, turn: &mut Turn) {
         if std::mem::replace(&mut self.number_was_unknown, true) {
             let one = Which::One(at.harness.clone(), at.session.clone());
             return turn.has_no_way_back(at, one);
         }
         self.steps.forget_numbers();
-        self.older = Older::Owed;
-        self.older_at = None;
+        if is_snapshot {
+            self.begin_anew();
+        } else {
+            self.older = Older::Owed;
+            self.older_at = None;
+        }
     }
 
     fn has_no_older(&mut self) {
@@ -502,6 +628,9 @@ impl Follow {
     /// read as at first.
     fn begin_anew(&mut self) {
         self.cursor = None;
+        self.goes_on = false;
+        self.is_owed = true;
+        self.catch_up = false;
         self.older = Older::Owed;
         self.older_at = None;
         self.is_whole = false;
@@ -520,17 +649,21 @@ impl Follow {
         // A service that names the same page once more would be asked for ever.
         self.goes_on = next.is_some_and(|next| !self.begun_with.contains(&next));
         if !self.goes_on {
-            self.read_at = Some(turn.now.steady);
-            if !std::mem::replace(&mut self.is_whole, true) {
-                self.steps.is_finished();
-            }
+            self.finish_reading(turn);
             self.is_owed |= self
                 .noticed
                 .take()
                 .is_some_and(|it| Some(it) != self.cursor);
-            if self.older == Older::Unavailable {
-                self.steps.is_alone();
-            }
+        }
+    }
+
+    fn finish_reading(&mut self, turn: &Turn) {
+        self.read_at = Some(turn.now.steady);
+        if !std::mem::replace(&mut self.is_whole, true) {
+            self.steps.is_finished();
+        }
+        if self.older == Older::Unavailable {
+            self.steps.is_alone();
         }
     }
 }
@@ -539,6 +672,11 @@ impl Follow {
 pub(crate) fn is_ours(what: What) -> bool {
     matches!(
         what,
-        What::FeedWatch | What::History | What::Earlier | What::Feed
+        What::FeedWatch
+            | What::History
+            | What::Earlier
+            | What::NewestSnapshot
+            | What::EarlierSnapshot
+            | What::Feed
     )
 }

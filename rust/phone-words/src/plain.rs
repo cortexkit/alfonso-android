@@ -6,7 +6,9 @@ use std::ops::Range;
 use occipital_blocks as library;
 use unicode_segmentation::UnicodeSegmentation;
 
-use crate::block::{Align, Block, ListItem, OBJECT, Style, StyledText, TableRow, Tone, byte_at};
+use crate::block::{
+    Align, Block, ListItem, OBJECT, Style, Styled, StyledText, TableRow, Tone, byte_at,
+};
 use crate::make::{Around, Make};
 use crate::tags::{Checked, Tags};
 use crate::{Alone, Undrawn};
@@ -30,34 +32,51 @@ impl StyledText {
 
     /// The same for a part, in units of UTF-16.
     pub fn part(&self, letters: Range<u32>) -> String {
-        let end = byte_at(&self.text, letters.end).unwrap_or(self.text.len());
-        let start = byte_at(&self.text, letters.start).unwrap_or(end).min(end);
-        let mut badges = self.styles.iter().filter_map(|its| match &its.style {
-            Style::Badge { words, .. } if letters.contains(&its.letters.start) => Some(words),
-            _ => None,
-        });
-        if badges.clone().next().is_none() && !self.text[start..end].contains(OBJECT) {
-            return self.text[start..end].to_owned();
-        }
-        let mut out = String::new();
-        let mut unit = letters.start;
-        let mut next = badges.next();
-        let mut places = self.styles.iter().filter_map(|its| match &its.style {
-            Style::Badge { .. } if letters.contains(&its.letters.start) => Some(its.letters.start),
-            _ => None,
-        });
-        let mut at = places.next();
-        for sign in self.text[start..end].chars() {
-            if at == Some(unit) {
-                out.push_str(next.map_or("", |words| words));
-                (at, next) = (places.next(), badges.next());
-            } else if sign != OBJECT {
-                out.push(sign);
-            }
-            unit += sign.len_utf16() as u32;
-        }
-        out
+        words_between(&self.text, &self.styles, letters, 0)
     }
+}
+
+/// The words between two places in units of UTF-16, with badges' words and without signs for what has none. `styles` and
+/// `letters` are in a common count of units, `text` holds them beginning at `base` units.
+pub(crate) fn words_between(
+    text: &str,
+    styles: &[Styled],
+    letters: Range<u32>,
+    base: u32,
+) -> String {
+    let end = byte_at(text, letters.end).unwrap_or(text.len());
+    let start = byte_at(text, letters.start).unwrap_or(end).min(end);
+    let local = |at: u32| at.saturating_sub(base);
+    let mut badges = styles.iter().filter_map(|its| match &its.style {
+        Style::Badge { words, .. } if letters.contains(&local(its.letters.start)) => {
+            Some(words.as_str())
+        }
+        _ => None,
+    });
+    if badges.clone().next().is_none() && !text[start..end].contains(OBJECT) {
+        return text[start..end].to_owned();
+    }
+    let mut out = String::new();
+    let mut unit = letters.start;
+    let mut next = badges.next();
+    let mut places = styles.iter().filter_map(|its| match &its.style {
+        Style::Badge { .. } => {
+            let at = local(its.letters.start);
+            letters.contains(&at).then_some(at)
+        }
+        _ => None,
+    });
+    let mut at = places.next();
+    for sign in text[start..end].chars() {
+        if at == Some(unit) {
+            out.push_str(next.unwrap_or(""));
+            (at, next) = (places.next(), badges.next());
+        } else if sign != OBJECT {
+            out.push(sign);
+        }
+        unit += sign.len_utf16() as u32;
+    }
+    out
 }
 
 /// A text of a block, with what stands before it when it's written down as plain words.

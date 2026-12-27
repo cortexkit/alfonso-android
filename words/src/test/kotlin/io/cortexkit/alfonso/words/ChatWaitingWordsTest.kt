@@ -78,4 +78,12 @@ class ChatWaitingWordsTest {
         assertEquals("Claude Opus 5.6 isn’t available on Studio any more. Choose another model, then send again.", stopped(Why.ModelGone(ModelEnd.Unknown, "anthropic", "claude-opus-5-6")))
         assertEquals("This Fonso’s model isn’t available any more. Choose another model, then send again.", stopped(Why.ModelGone(ModelEnd.Unknown, "anthropic", "raw-id")))
     }
+
+    @Test
+    fun `a changed spending check asks to send again`() {
+        assertEquals(
+            "The spending check was for a different key or cost. Send it again to check the current cost.",
+            says(State.Stopped(Why.SpendingPlacementChanged, null, 0)),
+        )
+    }
 }

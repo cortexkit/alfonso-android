@@ -26,6 +26,7 @@ import io.cortexkit.alfonso.chat.ChatShown
 import io.cortexkit.alfonso.chat.shown
 import io.cortexkit.alfonso.chat.LastChat
 import io.cortexkit.alfonso.navigation.Navigator
+import io.cortexkit.alfonso.ui.KeptPictures
 import io.cortexkit.alfonso.ui.TalkPlace
 import java.io.File
 import java.util.concurrent.Executor
@@ -142,39 +143,20 @@ internal class ChatPlaces(private val core: Core, private val navigator: Navigat
 
 /** The small pictures in the chats. The core has made them small already, or has none, and then the photo of the person is made small here. */
 private class PicturesOfChats(private val core: Core, private val reads: Executor, private val main: Executor) : ChatPicturesFrom {
-    private class Picture : State<ImageBitmap?> {
-        override var value by mutableStateOf<ImageBitmap?>(null)
-    }
-
-    private val kept = object : LruCache<Any, Picture>(MOST) {
-        override fun sizeOf(key: Any, value: Picture) = value.value?.let { it.width * it.height * 4 } ?: 1
-    }
+    private val kept = KeptPictures<Any>(MOST)
 
     override fun picture(stored: Stored): State<ImageBitmap?> = of(stored, { core.placeOf(stored) }) { core.documentIsGone(stored) }
 
     override fun own(id: FileId): State<ImageBitmap?> = of(id, { core.outgoingFolder.listFiles { file -> file.name.substringBefore('.') == id.text }?.firstOrNull() }) {}
 
-    private fun of(key: Any, place: () -> File?, isGone: () -> Unit): State<ImageBitmap?> {
-        kept[key]?.let { return it }
-        val new = Picture()
-        kept.put(key, new)
+    private fun of(key: Any, place: () -> File?, isGone: () -> Unit): State<ImageBitmap?> = kept.picture(key) { then ->
         reads.execute {
             val image = place()?.let(::small)
             main.execute {
-                if (image == null) {
-                    // It's asked for again the next time that somebody sees it.
-                    if (kept[key] === new) kept.remove(key)
-                    isGone()
-                } else {
-                    // Out before it and in again after it, because it weighs something only now.
-                    val isKept = kept[key] === new
-                    if (isKept) kept.remove(key)
-                    new.value = image
-                    if (isKept) kept.put(key, new)
-                }
+                then(image)
+                if (image == null) isGone()
             }
         }
-        return new
     }
 
     private fun small(file: File): ImageBitmap? {
@@ -186,7 +168,7 @@ private class PicturesOfChats(private val core: Core, private val reads: Executo
         return BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = by })?.also { it.prepareToDraw() }?.asImageBitmap()
     }
 
-    fun forget() = kept.evictAll()
+    fun forget() = kept.forget()
 
     private companion object {
         /** In bytes: about ten screens full of pictures. */

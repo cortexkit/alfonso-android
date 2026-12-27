@@ -281,8 +281,9 @@ impl Meeting {
         membership: &Membership,
         view: View,
         record: Record,
-        now: Now,
+        time: crate::clock::Time,
     ) -> Self {
+        let now = time.now();
         let mut meeting = Self {
             views: Views::new(saved),
             linked: None,
@@ -298,7 +299,7 @@ impl Meeting {
             histories: details::Histories::default(),
             rooms: rooms::Rooms::default(),
             allowed: Allowed::new(),
-            faces: Faces::new(pictures, now),
+            faces: Faces::new(pictures, time),
             // Until there is a driver, there's no session whose life could count.
             place: Place::Front(now.steady),
             awake_since: now.steady,
@@ -780,6 +781,21 @@ impl Meeting {
 
     // What the driver tells
 
+    pub fn check_computer(&mut self, computer: &phone_views::ComputerKey) {
+        if let Some(link) = self
+            .computers
+            .iter()
+            .find(|its| &its.key == computer)
+            .and_then(|its| its.link)
+        {
+            self.order(Order::Check(link));
+        }
+    }
+
+    pub fn phone_slept(&mut self, now: Now) {
+        self.tell(Event::PhoneSlept, now);
+    }
+
     pub fn report(&mut self, report: Report, now: Now) {
         match report {
             Report::SessionUp(link, session) => {
@@ -834,6 +850,7 @@ impl Meeting {
                 }
                 self.tell(Event::LinkRefused(link), now);
             }
+            Report::LinkAway(link, reason) => self.tell(Event::LinkAway(link, reason), now),
             Report::NoCommonVersion(link, older) => {
                 let older = match older {
                     phone_views::Older::ThisApp => phone_link::Older::ThisApp,
@@ -1608,9 +1625,22 @@ impl Meeting {
         let reach = match standing {
             Standing::Connecting => Reach::Connecting { last_answer },
             Standing::Answering => Reach::Answering,
-            Standing::Silent => Reach::Silent { last_answer },
+            Standing::Silent => Reach::silent(last_answer),
+            Standing::LinkFailed => Reach::Silent {
+                last_answer,
+                reason: phone_views::SilentReason::Failed,
+            },
+            Standing::MayBeUnpaired => Reach::Silent {
+                last_answer,
+                reason: phone_views::SilentReason::MayBeUnpaired,
+            },
+            Standing::AccountUnreachable => Reach::Silent {
+                last_answer,
+                reason: phone_views::SilentReason::AccountUnreachable,
+            },
             Standing::Updating => Reach::Updating,
             Standing::Refused => Reach::Refused { last_answer },
+            Standing::NotPaired => Reach::NotPaired { last_answer },
             Standing::TooOld(older) => Reach::TooOld {
                 older: match older {
                     phone_link::Older::ThisApp => phone_views::Older::ThisApp,
@@ -1659,6 +1689,10 @@ impl Meeting {
     }
 
     /// What the other half has to hear, in the order in which it has happened.
+    pub fn take_rooms_read(&mut self) -> Vec<(RoomId, u64)> {
+        self.views.take_rooms_read()
+    }
+
     pub fn take_facts(&mut self) -> Vec<Fact> {
         self.permissions_want_something();
         std::mem::take(&mut self.facts)
@@ -1770,6 +1804,11 @@ impl Meeting {
             questions: questions.collect(),
             approvals,
             fonsos: fonsos.collect(),
+            approval_places: wants
+                .approvals
+                .as_ref()
+                .map(|_| views.approval_places())
+                .unwrap_or_default(),
             notes: self.sees_notes(wants),
             places_asked: self.places_asked(),
             forgotten: forgotten.map(|thing| thing.key.clone()).collect(),

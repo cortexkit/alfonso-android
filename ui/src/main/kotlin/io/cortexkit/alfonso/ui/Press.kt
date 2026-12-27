@@ -40,7 +40,7 @@ sealed interface Press {
      * @property isSaidElsewhere [why] stands on the page already, once for several of these or where there's more room than here. Then it isn't
      *   repeated below, and only TalkBack says it with the thing itself, because nobody who can't see finds it otherwise.
      */
-    data class Not(val why: Words, val isSaidElsewhere: Boolean = false) : Press
+    data class Not(val why: Words? = null, val isSaidElsewhere: Boolean = false) : Press
 }
 
 internal val Press.isPale get() = this is Press.Not || this is Press.Unsure
@@ -71,7 +71,7 @@ internal fun Modifier.pressed(press: Press, corners: Dp, role: Role = Role.Butto
     val indication = LocalLook.current.pressed.with(corners, inside)
     val busy = when {
         press == Press.UnderWay -> semantics { progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate }
-        press is Press.Not && press.isSaidElsewhere -> semantics { stateDescription = press.why.said }
+        press is Press.Not && press.why != null && press.isSaidElsewhere -> semantics { stateDescription = press.why.said }
         else -> this
     }
     if (onHold != null) return busy.combinedClickable(interactionSource = null, indication = indication, enabled = press == Press.Yes, role = role, onLongClick = onHold, onClick = onPress)

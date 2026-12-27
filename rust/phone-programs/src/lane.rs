@@ -4,6 +4,7 @@
 //! answer is surely newer than another one only if its question went out after that one had come.
 
 use std::collections::BTreeMap;
+use std::sync::Arc;
 
 use phone_merge::ComputerKey;
 
@@ -12,7 +13,8 @@ use crate::{
     limits::WHILE_INSTALLING,
     names::Program,
     show::{
-        Bar, FailedWhy, InstallKind, Line, NoInstall, OpenWith, Page, ProgramStatus, Refusal, Says,
+        Bar, FailedWhy, InstallKind, Line, Needs, NoInstall, OpenWith, Page, ProgramStatus,
+        Refusal, Says,
     },
     wire::{self, Heard, NOT_FOR_PHONES, State, Target, Unexpected},
 };
@@ -121,15 +123,21 @@ impl Lane {
         body: &[u8],
         offers: Option<Offers>,
     ) -> Option<ProgramStatus> {
-        let mut lane = Self::new(computer);
-        lane.offers = offers;
-        lane.take(wire::read_status(body).ok()?, ReadId(1), 1, None);
+        let lane = Self::from_status(computer, body, offers)?;
         match lane.line(program, None)? {
             Line {
                 says: Says::Ready, ..
             } => Some(ProgramStatus::Ready),
             line => Some(ProgramStatus::Needs(line)),
         }
+    }
+
+    pub fn from_status(computer: ComputerKey, body: &[u8], offers: Option<Offers>) -> Option<Self> {
+        let mut lane = Self::new(computer);
+        lane.offers = offers;
+        lane.take(wire::read_status(body).ok()?, ReadId(1), 1, None);
+        lane.is_read = true;
+        Some(lane)
     }
 
     // What has happened
@@ -392,10 +400,25 @@ impl Lane {
         self.heard(program).is_some_and(|heard| heard.switched_off)
     }
 
+    pub fn needs(&self, sign_in: &str) -> Needs {
+        let lines = self
+            .is_needed_by(sign_in)
+            .filter_map(|program| self.line(program, None));
+        Needs {
+            lines: lines.filter(|line| line.says != Says::Ready).collect(),
+            is_known: self.is_known(),
+        }
+    }
+
     pub fn is_needed_by<'a>(&'a self, sign_in: &'a str) -> impl Iterator<Item = &'a Program> {
-        let is_needed = |row: &Row| {
+        // `oauth:anthropic` names that sign-in and those of further accounts, such as `oauth:anthropic:work`.
+        let is_named = move |one: &Arc<str>| match sign_in.strip_prefix(&**one) {
+            Some(rest) => !one.is_empty() && (rest.is_empty() || rest.starts_with(':')),
+            None => false,
+        };
+        let is_needed = move |row: &Row| {
             let known = row.known.as_ref();
-            known.is_some_and(|known| known.heard.sign_ins.iter().any(|one| **one == *sign_in))
+            known.is_some_and(|known| known.heard.sign_ins.iter().any(is_named))
         };
         (self.rows.iter())
             .filter(move |(_, row)| is_needed(row))

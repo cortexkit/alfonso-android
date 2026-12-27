@@ -110,8 +110,8 @@ pub use fonso::{BoardFacts, BoardState, BoardTrouble, FonsoFacts, FonsoNews, Lan
 pub use home::{HomeFacts, HomeRow, Mood, Standing, Unsent};
 pub use input::{
     Asked, Begun, BellOrder, BoardAsked, BoardNews, BoardSaid, BoardSeen, DockCommand, Input,
-    KeptBoard, Now, Older, Output, PairedComputer, Part, Reach, Saved, StoreAction, Unread,
-    UnreadKind, ViewId, Whereabouts,
+    KeptBoard, Now, Older, Output, PairedComputer, Part, Reach, Saved, SilentReason, StoreAction,
+    Unread, UnreadKind, ViewId, Whereabouts,
 };
 pub use looks::{ChatOf, KnownFonso, ListedQuestion, Runs, WholeList};
 pub use now::{OnTheWay, WhereNow};
@@ -123,7 +123,7 @@ pub use room::{
 pub use rooms::{RoomEntry, RoomLine, RoomListFacts, RoomPart, RoomsNews};
 pub use settled::Settled;
 pub use share::{ShareFonso, ShareRoom, ShareTargets};
-pub use views::Views;
+pub use views::{ApprovalPlaces, Views};
 
 /// The types of the crates below that the rows and inputs are made of. The lane of a board is another one than the
 /// [`Lane`] of the home page, which has only its title and the numbers.
@@ -131,6 +131,7 @@ pub use phone_board::{
     Bead, ChainEnd, ChainTarget, Item, Lane as BoardLane, Meta, OwnWords, Parked, Running, Target,
     WhichFonso, WorkKind,
 };
+pub use phone_details::{Card as WorkCard, Doing, WorkKey};
 pub use phone_merge::{
     ApprovalId, ApprovalKey, Badge, BoxId, Change, ComputerKey, FonsoId, Keyed, Millis, QuestionId,
     RoomId, SavedMemory,

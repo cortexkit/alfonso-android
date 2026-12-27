@@ -74,6 +74,7 @@ pub struct Views {
     /// As [`fonso_revision`](Self::fonso_revision).
     details_revision: u64,
     rooms: Rooms,
+    room_reads_may_differ: bool,
     open_rooms: OpenRooms,
     /// As [`fonso_revision`](Self::fonso_revision), for the list and for all rooms.
     rooms_revision: u64,
@@ -90,6 +91,22 @@ pub struct Views {
     portraits: Portraits,
     /// How often they have changed.
     portraits_revision: u64,
+}
+
+/// Known places that media spending can be charged to.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct ApprovalPlaces {
+    /// Projects with a display name.
+    pub projects: std::collections::BTreeMap<std::sync::Arc<str>, std::sync::Arc<str>>,
+    /// Workspaces with a display name.
+    pub workspaces: std::collections::BTreeMap<std::sync::Arc<str>, std::sync::Arc<str>>,
+}
+
+impl Views {
+    /// Display names already known from the lists; nothing needs to be read to look up a name.
+    pub fn approval_places(&self) -> ApprovalPlaces {
+        self.filter.approval_places()
+    }
 }
 
 /// What is on the disk beside the parts of the computers, or is about to be written.
@@ -192,6 +209,7 @@ impl Views {
             details: None,
             details_revision: 0,
             rooms: Rooms::default(),
+            room_reads_may_differ: false,
             open_rooms: OpenRooms::default(),
             rooms_revision: 0,
             parked: BTreeMap::new(),
@@ -515,6 +533,20 @@ impl Views {
         self.open_rooms.whole()
     }
 
+    /// The work whose card is shown in this Fonso's details.
+    pub fn open_work(&self, fonso: &FonsoId) -> Option<&crate::WorkCard> {
+        self.details
+            .as_ref()
+            .filter(|page| &page.fonso == fonso)?
+            .open_work()
+    }
+
+    /// Where the current work card was read. A move can leave the old words on screen while the new computer is being asked.
+    pub fn computer_of_open_work(&self, fonso: &FonsoId) -> Option<ComputerKey> {
+        self.computer_of(fonso)
+            .filter(|computer| self.histories.still_reads_from(fonso, computer))
+    }
+
     /// Whether an open room needs another watch than the one it has, and whether it has a question.
     pub fn room_needs(&self, room: &RoomId) -> (bool, bool) {
         self.open_rooms.needs(room)
@@ -569,6 +601,7 @@ impl Views {
     fn make_rooms(&mut self, now: Now) {
         if self.rooms.is_stale {
             self.open_rooms.is_stale(false);
+            self.room_reads_may_differ = true;
         }
         let is_due = self.open_rooms.is_due(now);
         let reaches: Vec<bool> = (self.said.iter())
@@ -603,6 +636,21 @@ impl Views {
             faces: &self.faces,
         };
         self.open_rooms.make(&beside, now);
+    }
+
+    /// Read positions the room list has just reported, independent of which room is open.
+    pub fn take_rooms_read(&mut self) -> Vec<(RoomId, u64)> {
+        if !std::mem::take(&mut self.room_reads_may_differ) {
+            return Vec::new();
+        }
+        self.merged
+            .rooms
+            .iter()
+            .filter_map(|row| {
+                let through = row.carry.read_through(row.head_seq)?;
+                (through > 0).then(|| (row.room.clone(), through))
+            })
+            .collect()
     }
 
     /// Whether something about this Fonso is different since the newest page of its history was asked for: its board, its

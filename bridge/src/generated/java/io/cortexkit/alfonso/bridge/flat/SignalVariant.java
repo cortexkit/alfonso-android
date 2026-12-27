@@ -10,20 +10,21 @@ public final class SignalVariant {
   public static final int Network = 2;
   public static final int Metered = 3;
   public static final int TimeChanged = 4;
-  public static final int LocalNetwork = 5;
-  public static final int Alerts = 6;
-  public static final int AccountAlert = 7;
-  public static final int ReviewAlert = 8;
-  public static final int WorkEnds = 9;
-  public static final int LowMemory = 10;
-  public static final int Locked = 11;
-  public static final int Unlocked = 12;
-  public static final int Sizes = 13;
-  public static final int PictureGone = 14;
-  public static final int DocumentGone = 15;
-  public static final int Call = 16;
+  public static final int AppLanguage = 5;
+  public static final int LocalNetwork = 6;
+  public static final int Alerts = 7;
+  public static final int AccountAlert = 8;
+  public static final int ReviewAlert = 9;
+  public static final int WorkEnds = 10;
+  public static final int LowMemory = 11;
+  public static final int Locked = 12;
+  public static final int Unlocked = 13;
+  public static final int Sizes = 14;
+  public static final int PictureGone = 15;
+  public static final int DocumentGone = 16;
+  public static final int Call = 17;
 
-  public static final String[] names = { "Front", "Back", "Network", "Metered", "TimeChanged", "LocalNetwork", "Alerts", "AccountAlert", "ReviewAlert", "WorkEnds", "LowMemory", "Locked", "Unlocked", "Sizes", "PictureGone", "DocumentGone", "Call", };
+  public static final String[] names = { "Front", "Back", "Network", "Metered", "TimeChanged", "AppLanguage", "LocalNetwork", "Alerts", "AccountAlert", "ReviewAlert", "WorkEnds", "LowMemory", "Locked", "Unlocked", "Sizes", "PictureGone", "DocumentGone", "Call", };
 
   public static String name(int e) { return names[e]; }
 }

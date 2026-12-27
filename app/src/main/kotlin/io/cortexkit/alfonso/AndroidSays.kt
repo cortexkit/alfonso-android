@@ -15,6 +15,8 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import io.cortexkit.alfonso.bridge.ApprovalCheck
+import io.cortexkit.alfonso.bridge.PhoneSpeech
 import io.cortexkit.alfonso.pairing.Checks
 import io.cortexkit.alfonso.words.Means
 import java.util.concurrent.Executor
@@ -24,7 +26,9 @@ import java.util.concurrent.Executor
  * return to the app: whatever a person changes in the settings, they come back from there.
  */
 @Stable
-internal class AndroidSays(private val context: Context, private val worker: Executor, private val main: Executor) {
+internal class AndroidSays(
+    private val context: Context, private val worker: Executor, private val main: Executor, private val speaks: (PhoneSpeech) -> Unit,
+) {
     var isNetworkAllowed by mutableStateOf(true)
         private set
 
@@ -41,6 +45,15 @@ internal class AndroidSays(private val context: Context, private val worker: Exe
         val checks = checks()
         main.execute {
             isNetworkAllowed = network
+            if (this.checks != checks) {
+                val check = when ((checks as? Checks.With)?.means) {
+                    Means.Fingerprint -> ApprovalCheck.Fingerprint
+                    Means.Face -> ApprovalCheck.Face
+                    Means.ScreenLock -> ApprovalCheck.ScreenLock
+                    null -> null
+                }
+                speaks(PhoneSpeech(check))
+            }
             this.checks = checks
         }
     }

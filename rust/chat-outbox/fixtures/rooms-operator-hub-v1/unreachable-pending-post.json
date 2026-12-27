@@ -1,9 +1,0 @@
-{
-  "createdAt": 1800000000000,
-  "eventId": "<pending-post-event-id>",
-  "kind": "post",
-  "sendId": "hub-state-post",
-  "state": "sending",
-  "text": "Posting while the hub is away.",
-  "waiting": "unreachable"
-}

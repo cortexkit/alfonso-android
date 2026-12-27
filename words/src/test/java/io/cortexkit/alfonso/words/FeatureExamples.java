@@ -13,6 +13,7 @@ import io.cortexkit.alfonso.bridge.features.QuotasPage;
 import io.cortexkit.alfonso.bridge.features.SecretsPage;
 import io.cortexkit.alfonso.bridge.features.SignInsPage;
 import io.cortexkit.alfonso.bridge.features.VerifyPage;
+import io.cortexkit.alfonso.bridge.features.WorkerPage;
 
 /**
  * Random pages of the features: flows, money, sign-ins and so on. The test build of the Rust library makes them. It's in Java, as
@@ -30,6 +31,7 @@ final class FeatureExamples {
         void secrets(SecretsPage page);
         void signIns(SignInsPage page);
         void verify(VerifyPage page);
+        void worker(WorkerPage page);
     }
 
     private final Reader reader = new Reader();
@@ -59,6 +61,8 @@ final class FeatureExamples {
             taker.signIns(it.getSignInsPage());
         } else if (page instanceof Page.Verify it) {
             taker.verify(it.getVerifyPage());
+        } else if (page instanceof Page.Worker it) {
+            taker.worker(it.getWorkerPage());
         } else if (!(page instanceof Page.Context || page instanceof Page.Folders || page instanceof Page.Makeup || page instanceof Page.Profile
                 || page instanceof Page.Programs || page instanceof Page.Project || page instanceof Page.Reach || page instanceof Page.Run
                 || page instanceof Page.Shells || page instanceof Page.Hiring || page instanceof Page.Setup || page instanceof Page.Recovery

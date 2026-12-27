@@ -277,7 +277,11 @@ struct World {
 
 impl World {
     fn new(seed: u64) -> Self {
-        let now = Now { steady: 0, real: 0 };
+        let now = Now {
+            steady: 0,
+            real: 0,
+            lasting: 0,
+        };
         Self {
             random: Random(seed),
             now: 0,
@@ -303,6 +307,7 @@ impl World {
         let now = Now {
             steady: self.now,
             real: self.now,
+            lasting: self.now,
         };
         for action in self.changes.handle(event, now) {
             match action {

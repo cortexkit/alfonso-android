@@ -12,6 +12,13 @@ pub use serde_json::{Value, json};
 
 /// The moment at which most tests look. The recorded ids of deposits begin with it.
 pub const NOW: Millis = 1_700_000_000_000;
+
+pub fn clocks(at: Millis) -> phone_secrets::Now {
+    phone_secrets::Now {
+        real: at,
+        lasting: at,
+    }
+}
 pub const MINUTE: Millis = 60_000;
 pub const DAY: Millis = 24 * 60 * MINUTE;
 
@@ -39,6 +46,7 @@ pub fn computer(index: usize) -> Computer {
         vault: vault(index).into(),
         keeps_secrets: Some(true),
         keeps_alone: Some(true),
+        deletes_elsewhere: false,
     }
 }
 
@@ -140,7 +148,7 @@ pub fn params(call: &Call) -> Value {
 }
 
 pub fn ends(all: &mut Secrets, call: &Call, body: &[u8]) {
-    assert_eq!(all.ended(call.id, End::Answer(body), NOW), None);
+    assert_eq!(all.ended(call.id, End::Answer(body), clocks(NOW)), None);
 }
 
 /// So many paired computers with a session, and nobody has asked them anything.

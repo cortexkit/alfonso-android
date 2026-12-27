@@ -91,6 +91,7 @@ impl Meeting {
                 session: (self.session_for_all(its.id, its.session)).map(|session| session.0),
                 reach,
                 offers: Offers::default(),
+                extras: Default::default(),
                 reviews_presence: false,
                 marks_presence: false,
                 signing: SigningHere::Not(NotHere::Preparing),

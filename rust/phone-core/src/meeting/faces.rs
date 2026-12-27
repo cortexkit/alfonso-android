@@ -87,6 +87,7 @@ fn place_of(size: PortraitSize) -> (Use, FaceIn) {
 /// What is remembered here between two turns.
 pub(super) struct Faces {
     pictures: Pictures,
+    lasting_offset: Millis,
     /// What was found at the start and has to go.
     left_over: Vec<Action>,
     /// What the last list of wants was made for: how often the pages had changed, the Fonso of the open question or approval, what
@@ -112,10 +113,18 @@ pub(super) struct Faces {
 }
 
 impl Faces {
-    pub fn new(found: Found, now: Now) -> Self {
-        let (pictures, left_over) = Pictures::start(found, now);
+    pub fn new(found: Found, time: crate::clock::Time) -> Self {
+        let lasting_offset = time.lasting_offset();
+        let (pictures, left_over) = Pictures::start(
+            found,
+            Now {
+                steady: time.steady,
+                real: time.lasting,
+            },
+        );
         Self {
             pictures,
+            lasting_offset,
             left_over,
             wanted_for: None,
             creatures: HashMap::new(),
@@ -344,6 +353,10 @@ impl Meeting {
         hears_of_losses: bool,
     ) -> ToDo {
         let now = self.ran;
+        let age = Now {
+            steady: now.steady,
+            real: now.steady.saturating_add(self.faces.lasting_offset),
+        };
         let mut actions = std::mem::take(&mut self.faces.left_over);
         let wanted_for = self.wanted_for(asker, portraits, call);
         if self.faces.wanted_for.as_ref() != Some(&wanted_for) {
@@ -358,16 +371,16 @@ impl Meeting {
                 self.board_beside_chat().is_some(),
             );
             self.faces.wanted_for = Some(wanted_for);
-            actions.extend(self.faces.pictures.handle(Event::Wants(wants), now));
-            actions.extend(self.makes_the_new_ones(portraits, now));
+            actions.extend(self.faces.pictures.handle(Event::Wants(wants), age));
+            actions.extend(self.makes_the_new_ones(portraits, age));
         }
         if hears_of_losses {
             for file in std::mem::take(&mut self.faces.gone) {
-                actions.extend(self.faces.pictures.handle(Event::FileGone(file), now));
+                actions.extend(self.faces.pictures.handle(Event::FileGone(file), age));
             }
         }
         for event in std::mem::take(&mut self.faces.events) {
-            actions.extend(self.faces.pictures.handle(event, now));
+            actions.extend(self.faces.pictures.handle(event, age));
         }
 
         let mut to_do = ToDo::default();

@@ -147,10 +147,20 @@ class AlertFileTest {
                 val began = System.nanoTime()
                 val says = arrives(question)
                 assertEquals("question-$number", says.shows.tag)
-                if (says.shows.text == "Which one?") opened++
+                val couldBeRead = says.shows.text == "Which one?"
+                if (couldBeRead) opened++
                 file.done(says.receipt)
                 times += System.nanoTime() - began
-                assertEquals("$number shows twice", Does.Nothing, arrives(question, onScreen = listOf(says.shows.tag)).does)
+                val onScreen = listOf(says.shows.tag)
+                var again = arrives(question, onScreen)
+                // A core that begins puts its own keys there. An alert that came just then has only the fixed text, and shows its words when it comes
+                // once more.
+                if (!couldBeRead && again.does is Does.Show) {
+                    assertEquals("$number", "Which one?", again.shows.text)
+                    file.done(again.receipt)
+                    again = arrives(question, onScreen)
+                }
+                assertEquals("$number shows twice. It could be read: $couldBeRead", Does.Nothing, again.does)
             }
         } finally {
             isOver.set(true)

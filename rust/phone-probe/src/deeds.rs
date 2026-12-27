@@ -40,6 +40,7 @@ use crate::running::Running;
 use crate::shown::{
     self, approval_end, code, page, proof_code, question_end, trouble_code, web_page,
 };
+use crate::spending::Reading;
 use crate::talking::Talking;
 use crate::until::PhoneStands;
 
@@ -83,6 +84,7 @@ enum Does {
     Move(Moving),
     Over(Box<Over>),
     Notices(Box<Noticing>),
+    Spending(Reading),
     WebPage(Drawing),
     PageFile(FileOfPage, bool),
     Leave(Leaving),
@@ -271,6 +273,8 @@ impl Deed {
             }),
             Op::PageFile(file) => Does::PageFile(file, false),
             Op::Notices(what) => Does::Notices(Box::new(Noticing::new(what))),
+            Op::Budgets(what) => Does::Spending(Reading::budgets(what)),
+            Op::Context(what) => Does::Spending(Reading::context(what)),
             Op::Leave => Does::Leave(Leaving::default()),
             Op::Open(_)
             | Op::State(_)
@@ -279,7 +283,8 @@ impl Deed {
             | Op::Network(_)
             | Op::Lock
             | Op::Unlock
-            | Op::Presence => Does::Open,
+            | Op::Presence
+            | Op::Traffic => Does::Open,
         };
         Self::of(id, time, does)
     }
@@ -341,6 +346,7 @@ impl Deed {
             Does::Move(moving) => moving.goes_on(phone, self.id),
             Does::Over(over) => over.goes_on(phone),
             Does::Notices(noticing) => noticing.goes_on(phone),
+            Does::Spending(reading) => reading.goes_on(phone),
             Does::WebPage(drawing) => drawing.goes_on(phone),
             Does::PageFile(file, is_asked) => gets(phone, self.id, file, is_asked),
             Does::Leave(leaving) => leaving.goes_on(phone, now, &mut self.at),
@@ -382,6 +388,7 @@ impl Deed {
             Does::Command(running) => running.in_the_end(timeout()),
             Does::Model(choosing) => choosing.in_the_end(phone, timeout()),
             Does::Notices(noticing) => timeout().with("page", noticing.shown(&phone.pages)),
+            Does::Spending(reading) => timeout().with("page", reading.shown(&phone.pages)),
             Does::Over(over) => timeout().with("page", page(&phone.pages, &over.page())),
             Does::Artifacts(_) => timeout().with("page", made::open_page(phone)),
             Does::Move(_) => timeout().with("page", moves::open_page(phone)),

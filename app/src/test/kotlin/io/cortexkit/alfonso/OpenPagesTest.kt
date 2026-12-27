@@ -16,6 +16,8 @@ import io.cortexkit.alfonso.bridge.QuestionId
 import io.cortexkit.alfonso.bridge.SavedForm
 import io.cortexkit.alfonso.bridge.View
 import io.cortexkit.alfonso.bridge.chat.Aim
+import io.cortexkit.alfonso.bridge.details.WorkKey
+import io.cortexkit.alfonso.bridge.details.WorkKind
 import io.cortexkit.alfonso.bridge.features.Open
 import io.cortexkit.alfonso.bridge.features.OpenHiring
 import io.cortexkit.alfonso.bridge.features.OpenNotices
@@ -23,6 +25,7 @@ import io.cortexkit.alfonso.bridge.features.OpenQuotas
 import io.cortexkit.alfonso.bridge.features.OpenSecrets
 import io.cortexkit.alfonso.bridge.features.OpenSetup
 import io.cortexkit.alfonso.bridge.features.OpenShells
+import io.cortexkit.alfonso.bridge.features.OpenWorker
 import io.cortexkit.alfonso.bridge.notes.Document
 import io.cortexkit.alfonso.bridge.notices.NoticeKey
 import io.cortexkit.alfonso.bridge.setup.Place
@@ -66,7 +69,9 @@ class OpenPagesTest {
         budgets -> listOf(itsBudgets)
         quotas, otherQuotas -> listOf(itsQuotas(page))
         rooms -> listOf(Needs.OfCore(Kind.Show(View.Rooms)))
-        is Destination.Document, is Destination.Step, is Destination.Flows, is Destination.SignIns, is Destination.SearchInChat, is Destination.FoundInChat -> needs(page)
+        is Destination.Document, is Destination.Step, is Destination.Flows, is Destination.SignIns, is Destination.SearchInChat -> needs(page)
+        // This fixture leaves out the chat's secondary features on both the home and search-result pages.
+        is Destination.FoundInChat -> needs(page).filterNot { it is Needs.OfFeature && it.isPart }
         else -> emptyList()
     }
 
@@ -204,6 +209,21 @@ class OpenPagesTest {
         hears { pages.offersWake(juniper, setup) }
         goes(rooms, pane = Pane.Chat)
         assertNull(pages.openingOf(setup))
+    }
+
+    @Test
+    fun `worker controls belong to an open work card and not to the details list`() {
+        val first = workerOf(OpenWorker(juniper, WorkKey(WorkKind.Mason, "wi_first")))
+        val second = workerOf(OpenWorker(juniper, WorkKey(WorkKind.Mason, "wi_second")))
+        goes(pane = Pane.Details)
+        assertNull(pages.openingOf(first))
+        assertEquals(listOf("Worker"), hears { pages.holdsWorker(juniper, first, true) })
+        val opening = checkNotNull(pages.openingOf(first))
+        assertEquals(listOf("close $opening", "Worker"), hears { pages.holdsWorker(juniper, second, true) })
+        assertEquals(emptyList<Any>(), hears { pages.holdsWorker(juniper, first, false) })
+        val next = checkNotNull(pages.openingOf(second))
+        assertEquals(listOf("close $next"), hears { pages.holdsWorker(juniper, second, false) })
+        assertNull(pages.openingOf(second))
     }
 
     @Test

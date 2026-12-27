@@ -88,7 +88,9 @@ impl Opened {
             Named::Link(Target::File { path, line }) => {
                 linked(Source::File { computer, path }, line)
             }
-            Named::Link(Target::Artifact(id)) => linked(Source::Artifact { computer, id }, None),
+            Named::Link(Target::Artifact { id, .. }) => {
+                linked(Source::Artifact { computer, id }, None)
+            }
             Named::Artifact { id, name, mime } => Ok(OpenDocument::Named(Box::new(Opening {
                 source: Source::Artifact {
                     computer,
@@ -100,7 +102,7 @@ impl Opened {
                 within: Within::Elsewhere,
                 artifact_is_page: None,
             }))),
-            Named::Link(Target::Web(_)) => {
+            Named::Link(Target::Web { .. }) => {
                 Err(no("on_the_web", "it opens in the browser of the phone"))
             }
             Named::Link(Target::Question(_)) => {
@@ -190,7 +192,7 @@ impl Opened {
                 None
             }
             State::BeingWritten => Some(Err(no("being_written", "the video isn't finished yet"))),
-            State::Leads(_) => Some(Err(no("on_the_web", "it's only a link to the web"))),
+            State::Leads { .. } => Some(Err(no("on_the_web", "it's only a link to the web"))),
             State::Failed { trouble: why, .. } => Some(Err(Refusal::new(
                 code(&why),
                 "the document isn't to be had",

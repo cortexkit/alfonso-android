@@ -16,6 +16,8 @@ const WANTED: &[&str] = &[
     phone_all::Artifacts::NAME,
     phone_all::Journey::NAME,
     phone_all::Notices::NAME,
+    phone_all::Budgets::NAME,
+    phone_all::Context::NAME,
 ];
 
 /// A new one of each, for a new core.

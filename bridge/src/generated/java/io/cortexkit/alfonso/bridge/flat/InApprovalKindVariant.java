@@ -10,14 +10,15 @@ public final class InApprovalKindVariant {
   public static final int MacosPermission = 2;
   public static final int SandboxEscape = 3;
   public static final int Install = 4;
-  public static final int Permission = 5;
-  public static final int Settings = 6;
-  public static final int SecretUse = 7;
-  public static final int VaultAccess = 8;
-  public static final int RecoveryFile = 9;
-  public static final int Other = 10;
+  public static final int FlowDecision = 5;
+  public static final int Permission = 6;
+  public static final int Settings = 7;
+  public static final int SecretUse = 8;
+  public static final int VaultAccess = 9;
+  public static final int RecoveryFile = 10;
+  public static final int Other = 11;
 
-  public static final String[] names = { "Consent", "ToolPermission", "MacosPermission", "SandboxEscape", "Install", "Permission", "Settings", "SecretUse", "VaultAccess", "RecoveryFile", "Other", };
+  public static final String[] names = { "Consent", "ToolPermission", "MacosPermission", "SandboxEscape", "Install", "FlowDecision", "Permission", "Settings", "SecretUse", "VaultAccess", "RecoveryFile", "Other", };
 
   public static String name(int e) { return names[e]; }
 }

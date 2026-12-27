@@ -9,8 +9,9 @@ public final class InJoinAgain {
   public static final int NewCode = 1;
   public static final int PairItToo = 2;
   public static final int AfterUpdate = 3;
+  public static final int Done = 4;
 
-  public static final String[] names = { "ThisCode", "NewCode", "PairItToo", "AfterUpdate", };
+  public static final String[] names = { "ThisCode", "NewCode", "PairItToo", "AfterUpdate", "Done", };
 
   public static String name(int e) { return names[e]; }
 }

@@ -10,23 +10,24 @@ public final class InFeaturesOnSecretsVariant {
   public static final int PutAway = 2;
   public static final int Revoke = 3;
   public static final int Delete = 4;
-  public static final int Keep = 5;
-  public static final int KeepOn = 6;
-  public static final int Pick = 7;
-  public static final int KeepPicked = 8;
-  public static final int Share = 9;
-  public static final int Add = 10;
-  public static final int Confirm = 11;
-  public static final int Dismiss = 12;
-  public static final int Edits = 13;
-  public static final int Types = 14;
-  public static final int Save = 15;
-  public static final int TryAgain = 16;
-  public static final int StartOver = 17;
-  public static final int AskAgain = 18;
-  public static final int GetKey = 19;
+  public static final int DeleteElsewhere = 5;
+  public static final int Keep = 6;
+  public static final int KeepOn = 7;
+  public static final int Pick = 8;
+  public static final int KeepPicked = 9;
+  public static final int Share = 10;
+  public static final int Add = 11;
+  public static final int Confirm = 12;
+  public static final int Dismiss = 13;
+  public static final int Edits = 14;
+  public static final int Types = 15;
+  public static final int Save = 16;
+  public static final int TryAgain = 17;
+  public static final int StartOver = 18;
+  public static final int AskAgain = 19;
+  public static final int GetKey = 20;
 
-  public static final String[] names = { "Read", "Search", "PutAway", "Revoke", "Delete", "Keep", "KeepOn", "Pick", "KeepPicked", "Share", "Add", "Confirm", "Dismiss", "Edits", "Types", "Save", "TryAgain", "StartOver", "AskAgain", "GetKey", };
+  public static final String[] names = { "Read", "Search", "PutAway", "Revoke", "Delete", "DeleteElsewhere", "Keep", "KeepOn", "Pick", "KeepPicked", "Share", "Add", "Confirm", "Dismiss", "Edits", "Types", "Save", "TryAgain", "StartOver", "AskAgain", "GetKey", };
 
   public static String name(int e) { return names[e]; }
 }

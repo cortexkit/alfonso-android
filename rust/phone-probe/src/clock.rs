@@ -30,11 +30,7 @@ pub fn real() -> Millis {
 impl Clock for ComputerClock {
     fn now(&self) -> Time {
         let since = millis(self.0.elapsed());
-        Time {
-            steady: since,
-            awake: since,
-            real: real(),
-        }
+        Time::unanchored(since, since, real())
     }
 
     fn sleep(&self, until: Moment, _: &Arc<Alarm>) -> Option<Duration> {

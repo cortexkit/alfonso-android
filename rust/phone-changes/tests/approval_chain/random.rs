@@ -2404,6 +2404,7 @@ impl World {
         face.line = None;
         for section in &mut face.sections {
             section.chosen.clear();
+            section.rows.clear();
             section.fits = true;
         }
         for offer in &mut face.options {

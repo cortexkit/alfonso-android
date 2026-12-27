@@ -643,6 +643,21 @@ pub struct Page {
     pub notes: Arc<[Note]>,
     /// What modules said after a revoke.
     pub said: Vec<Said>,
+    /// Notices of restored permissions, in pairing order.
+    pub went_back: Vec<WentBackNotice>,
+}
+
+/// A computer restored an older copy of its permissions.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct WentBackNotice {
+    /// The paired computer named on the card.
+    pub computer: Arc<ComputerName>,
+    /// The day of the restored copy, in Unix milliseconds.
+    pub to_ms: Millis,
+    /// When the computer noticed the restore, in Unix milliseconds. This identifies the notice.
+    pub noticed_at_ms: Millis,
+    /// The computer offers the operation that acknowledges this notice.
+    pub can_dismiss: bool,
 }
 
 /// The second level: the permissions of one holder.

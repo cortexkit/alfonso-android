@@ -125,12 +125,12 @@ internal val nothingNew = BoardFacts(BoardState.Board, null, null, 0, emptyList(
 internal fun board(of: HomeRow, vararg lanes: LaneRow, needs: List<NeedsRow> = emptyList(), facts: BoardFacts = nothingNew) = Board(of.fonso, needs, lanes.toList(), facts)
 
 internal fun needs(key: NeedsKey, words: Words, readable: Boolean = true, endsAt: Long? = null) = NeedsRow(
-    key, pc, 1, Asker(juniper.fonso, "Juniper", juniper.face), false, words, false, false, null, false, AT - 12 * MINUTE, null, endsAt, false, null, Reach.Answering, readable, false,
+    key, pc, 1, Asker(juniper.fonso, "Juniper", juniper.face), false, words, approvalWords = null, false, false, null, false, AT - 12 * MINUTE, null, endsAt, false, null, Reach.Answering, readable, false,
 )
 internal fun question(id: String, words: String) = needs(NeedsKey.Question(QuestionId(id)), Words.Text(words))
 internal val approval = ApprovalKey(pc, ApprovalId("el_1"))
 
-private fun artifact(key: String, title: String, kind: Kind, about: About, ago: Long, opens: Opens = Opens.Web("https://harbour.example"), without: WithoutNotes? = null) =
+private fun artifact(key: String, title: String, kind: Kind, about: About, ago: Long, opens: Opens = Opens.Web("https://harbour.example", null), without: WithoutNotes? = null) =
     Artifact(key, title, kind, about, AT - ago, opens, without)
 
 internal val handoutNotes = Opens.Review(ReviewId("r1"), pc, Document.File(FonsoId("Juniper"), "/walk/handout.md"))

@@ -30,11 +30,7 @@ struct Now(Mutex<(Millis, Millis)>);
 impl Clock for Now {
     fn now(&self) -> Time {
         let (now, real) = *self.0.lock().expect("nobody panics with it");
-        Time {
-            steady: 1_000 + now,
-            awake: 500 + now,
-            real,
-        }
+        Time::unanchored(1_000 + now, 500 + now, real)
     }
 
     fn sleep(&self, _: Moment, _: &Arc<Alarm>) -> Option<Duration> {
@@ -160,6 +156,7 @@ impl App {
         let reports = Arc::<Mutex<Option<Reports>>>::default();
         let notes = Arc::<Mutex<Vec<Note>>>::default();
         let config = Config {
+            starts: 1,
             phone: phone_core::phone_join::GivenNames::default(),
             computers,
             folder: folder.0.join("store"),
@@ -346,7 +343,7 @@ impl App {
                     Ask::SignApproval { .. } | Ask::SignByTap { .. } => Answer::Signed(vec![1]),
                     Ask::MakeSmaller(_) => Answer::Smaller(None),
                     // The test looks at it and answers.
-                    ask @ (Ask::Check(_)
+                    ask @ (Ask::Check { .. }
                     | Ask::CheckFor(_)
                     | Ask::ForAFeature(_)
                     | Ask::CheckToRun(_)

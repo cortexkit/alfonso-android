@@ -7,7 +7,7 @@ publish.workspace = true
 
 [dependencies]
 # For how a path is shown: the page of an approval and this one must never show the same path in two ways.
-phone-approval = { path = "../phone-approval" }
+phone-approval.workspace = true
 phone-merge = { path = "../phone-merge" }
 serde_json = { workspace = true }
 # For two paths that look the same and aren't: "é" can be written in two ways.

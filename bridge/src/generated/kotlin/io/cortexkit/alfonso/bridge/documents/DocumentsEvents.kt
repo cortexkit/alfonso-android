@@ -4,6 +4,7 @@ package io.cortexkit.alfonso.bridge.documents
 import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.PageOmission
 import io.cortexkit.alfonso.bridge.Part
+import io.cortexkit.alfonso.bridge.words.Misled
 
 /** A chat on a computer. */
 data class Chat(
@@ -120,7 +121,12 @@ sealed interface Opens {
     data object Not : Opens
 
     /** This address on the web, in the browser of the phone. It's what a long press shows. */
-    data class Web(val address: String) : Opens
+    data class Web(
+        /** The address that opens, even if the label names another site. */
+        val address: String,
+        /** The warning to show if the label and the address name different sites. */
+        val misled: Misled?,
+    ) : Opens
 
     /** The page of this question. */
     data class Question(val question: String) : Opens
@@ -341,7 +347,12 @@ sealed interface State {
     ) : State
 
     /** It's only a link to this address on the web, and opens like one. */
-    data class Leads(val address: String) : State
+    data class Leads(
+        /** The address that opens, even if the label names another site. */
+        val address: String,
+        /** The warning to show if the opening label and the address name different sites. */
+        val misled: Misled?,
+    ) : State
 
     /** It can't be shown. */
     data class Failed(

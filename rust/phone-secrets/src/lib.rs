@@ -19,14 +19,14 @@
 //! let mut secrets = Secrets::new();
 //! secrets.set_computers(vec![Computer {
 //!     key: studio.clone(), name: "studio".into(), vault: format!("fed-computer:{}", "1".repeat(32)).into(),
-//!     keeps_secrets: Some(true), keeps_alone: Some(true),
+//!     keeps_secrets: Some(true), keeps_alone: Some(true), deletes_elsewhere: false,
 //! }], 0);
 //!
 //! // The page opens. First the computer is asked where the secrets are, and then for them.
 //! secrets.open(1_000);
 //! let Order::Ask(call) = secrets.orders().remove(0) else { panic!("a question") };
 //! assert_eq!(call.operation, "secret.home");
-//! secrets.ended(call.id, End::Answer(br#"{"home": true, "home_member_id": null, "mode": "fleet"}"#), 2_000);
+//! secrets.ended(call.id, End::Answer(br#"{"home": true, "home_member_id": null, "mode": "fleet"}"#), Now { real: 2_000, lasting: 2_000 });
 //! let list = secrets.orders().into_iter().find_map(|order| match order {
 //!     Order::Ask(call) if call.operation == "secret.list" => Some(call),
 //!     _ => None,
@@ -34,7 +34,7 @@
 //! let answer = br#"{"mode": "fleet", "catch_up": {"complete": true}, "secrets": [{
 //!     "name": "weather-api", "kind": "agent_api_key", "incarnation": "0123456789abcdef0123456789abcdef", "state": "active",
 //!     "host": "api.example.com", "location": "authorization_bearer", "grants": [], "flow_grants": [], "fleet_grants": []}]}"#;
-//! secrets.ended(list.id, End::Answer(answer), 3_000);
+//! secrets.ended(list.id, End::Answer(answer), Now { real: 3_000, lasting: 3_000 });
 //! assert_eq!(&*secrets.page(3_000).list.unwrap().cards[0].key.name, "weather-api");
 //!
 //! // Somebody pastes an address. When they leave the field, it shows what the vault takes.
@@ -121,7 +121,7 @@ mod wire;
 pub use form::Edit;
 pub use orders::{Call, CallId, End, NotSigned, Order, Params};
 pub use rows::*;
-pub use secrets::{Computer, Secrets};
+pub use secrets::{Computer, Now, Secrets};
 pub use wire::Unexpected;
 
 /// The types of the crate below that the rows are made of.

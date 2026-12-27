@@ -6,6 +6,7 @@ mod costs;
 mod fills;
 mod random;
 mod recorded;
+mod snapshots;
 mod steps;
 mod support;
 mod world;

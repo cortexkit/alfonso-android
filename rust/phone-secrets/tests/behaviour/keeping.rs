@@ -287,7 +287,7 @@ fn nothing_goes_out_when_the_other_computer_has_something_else() {
     let sheet = all.press_keep(&card(&all, "map").key).unwrap();
     all.pick(sheet, &key(1));
     let ask = only_call(&all.orders(), "secret.list");
-    all.ended(ask.id, End::NotKnown, NOW);
+    all.ended(ask.id, End::NotKnown, clocks(NOW));
     assert_eq!(state(&all, 1), ChoiceState::NoList(Why::NoAnswer));
     all.pick(sheet, &key(1));
     assert_eq!(calls(&all.orders(), "secret.list").len(), 1);
@@ -368,7 +368,7 @@ fn the_sheet_ends_with_its_row() {
         .into_iter()
         .chain(calls(&orders, "secret.list"));
     for call in of_first.filter(|call| call.computer == key(0)) {
-        all.ended(call.id, End::NotSent, NOW);
+        all.ended(call.id, End::NotSent, clocks(NOW));
     }
     assert_eq!(
         all.page(NOW).kept,
@@ -497,7 +497,7 @@ fn without_a_sheet_the_other_computer_is_asked_for_its_row_first() {
 
     let mut all = start(&theirs);
     let ask = only_call(&all.orders(), "secret.list");
-    all.ended(ask.id, End::NotSent, NOW);
+    all.ended(ask.id, End::NotSent, clocks(NOW));
     assert_eq!(
         ended(&all),
         [Ended::KeptOnOne(KeepEnd::NotDone(Why::NotReached))]
@@ -529,7 +529,7 @@ fn a_list_of_that_computer_decides_after_a_lost_answer() {
         // This one was asked for before the end, and says nothing about it.
         all.open(NOW);
         let early = calls(&all.orders(), "secret.list");
-        all.ended(call.id, End::NotKnown, NOW);
+        all.ended(call.id, End::NotKnown, clocks(NOW));
         assert_eq!(
             how_far(&card_at(&all, "map", 0)),
             Some((at(1), HowFar::NotKnown))
@@ -547,7 +547,7 @@ fn a_list_of_that_computer_decides_after_a_lost_answer() {
         // It doesn't answer, and is asked again as soon as it's there.
         let late = calls(&all.orders(), "secret.list");
         let late = late.iter().find(|ask| ask.computer == key(1)).unwrap();
-        all.ended(late.id, End::NotKnown, NOW);
+        all.ended(late.id, End::NotKnown, clocks(NOW));
         assert_eq!(
             how_far(&card_at(&all, "map", 0)),
             Some((at(1), HowFar::NotKnown))
@@ -825,7 +825,7 @@ fn the_page_never_waits_for_the_other_lists() {
     assert_eq!(shown(&all).cards.len(), 1);
     assert!(!all.page(NOW).is_reading);
     // One that fails says nothing, and costs the page nothing.
-    all.ended(of(1).id, End::NotKnown, NOW);
+    all.ended(of(1).id, End::NotKnown, clocks(NOW));
     let page = all.page(NOW);
     assert_eq!((page.trouble, page.list.unwrap().cards.len()), (None, 1));
     // They are read again when the app comes back.

@@ -35,6 +35,7 @@ import io.cortexkit.alfonso.bridge.approval.TextIs
 import io.cortexkit.alfonso.bridge.approval.TicksAllow
 import io.cortexkit.alfonso.bridge.approval.Version
 import io.cortexkit.alfonso.bridge.approval.Who
+import io.cortexkit.alfonso.bridge.approvalwords.Shown
 import io.cortexkit.alfonso.bridge.signed.Lasts
 import io.cortexkit.alfonso.ui.Asking
 import io.cortexkit.alfonso.ui.Failed
@@ -52,11 +53,13 @@ import io.cortexkit.alfonso.ui.endOf
 import io.cortexkit.alfonso.ui.rememberPage
 import io.cortexkit.alfonso.ui.rememberPieces
 import io.cortexkit.alfonso.ui.say
+import io.cortexkit.alfonso.ui.things.say
+import io.cortexkit.alfonso.ui.dotted
+import io.cortexkit.alfonso.ui.saidAs
 import io.cortexkit.alfonso.ui.things.shown
-import io.cortexkit.alfonso.words.ApprovalWords
 import io.cortexkit.alfonso.words.Means
 import io.cortexkit.alfonso.words.R
-import io.cortexkit.alfonso.words.then
+import io.cortexkit.alfonso.words.namedFonso
 import kotlinx.coroutines.launch
 
 /** Where an approval leads, and what it wants from Android. Everything else goes to the core, as [OnApproval]. */
@@ -90,6 +93,7 @@ sealed interface ToApproval {
 @Composable
 fun ApprovalScreen(
     page: Page, text: OpenedText?, face: Face, means: Means, faces: (String) -> Face?, does: (OnApproval) -> Unit, goes: (ToApproval) -> Unit,
+    words: Shown,
 ) {
     OnlyThisWindow()
     // From the moment on in which such a text could come, and not only when it's there: Android draws its picture for the list of apps at any time.
@@ -97,7 +101,7 @@ fun ApprovalScreen(
     Seen(page) { seen ->
         val now by rememberUpdatedState(does)
         val taps = remember(seen) { Taps(seen) { now(it) } }
-        Approval(page, text, face, means, faces, taps, goes)
+        Approval(page, words, text, face, faces, taps, goes)
     }
 }
 
@@ -153,45 +157,49 @@ internal val Page.computer: ComputerName
     )
 
 @Composable
-private fun Approval(page: Page, text: OpenedText?, face: Face, means: Means, faces: (String) -> Face?, taps: Taps, goes: (ToApproval) -> Unit) {
+private fun Approval(page: Page, words: Shown, text: OpenedText?, face: Face, faces: (String) -> Face?, taps: Taps, goes: (ToApproval) -> Unit) {
     // A change of settings can become a newer one while it's open. That's another list, so it's read from the top.
     val state = rememberPage(page.id)
     val scope = rememberCoroutineScope()
     var sheet by rememberSaveable(page.id) { mutableStateOf<String?>(null) }
     var isExact by rememberSaveable(page.id) { mutableStateOf(false) }
+    var expanded by rememberSaveable(page.id) { mutableStateOf(arrayListOf<String>()) }
     val lines = text?.let { rememberLines(it, state) }
     val hasCard = page.what != null
     val field = page.what?.field
     val editor = remember(page.id, field?.version) { field?.let { SecretEditor() } }
     val end = endOfAsked(page)
-    val foot = Foot(page, means, taps, goes, !state.waitsFor(end), { scope.launch { state.goOn() } }, { sheet = it }, { taps.answer(it, field?.version, editor) })
+    val foot = Foot(page, taps, goes, !state.waitsFor(end), { scope.launch { state.goOn() } }, { sheet = it }, { taps.answer(it, field?.version, editor) }, words)
     io.cortexkit.alfonso.ui.Page(
-        title = null, onBack = { goes(ToApproval.Close) }, back = say(R.string.page_close), asks = asking(page, face),
+        title = null, onBack = { goes(ToApproval.Close) }, back = say(R.string.page_close), asks = asking(page, words, face, faces),
         foot = if (hasCard && foot.hasFoot) ({ foot.Answers() }) else null,
-        last = if (hasCard && foot.noes.isNotEmpty()) ({ foot.Noes() }) else null,
+        last = if (hasCard && foot.noes.isNotEmpty()) ({ foot.Noes(); words.media?.onlyThisOne?.let { ApprovalNote(it) } }) else null,
         state = state,
         watches = watched(page, lines, taps) + Watched(end) {},
         hasCome = hasCard || page.state != State.Looking,
         editorAtEnd = editor != null,
     ) {
-        if (!hasCard) item("instead") { Instead(page, taps, goes) }
-        else approval(page, text, lines, isExact, { isExact = !isExact }, faces, foot, taps, end)
+        if (!hasCard) item("instead") { Instead(page, words, taps, goes) }
+        else approval(page, text, lines, isExact, { isExact = !isExact }, faces, foot, taps, end, words, expanded) { account ->
+            expanded = ArrayList(if (account in expanded) expanded - account else expanded + account)
+        }
         if (field != null && editor != null) item("sealed field") {
             key(editor) {
-                val wrong = if (field.state == FieldState.TooLong) say(R.string.approval_field_too_long) else null
-                val note = if (field.cleared && field.state == FieldState.Empty) say(R.string.approval_field_cleared)
-                    else say(ApprovalWords.sealedFor(field.requester?.text, page.place))
+                val fieldWords = words.field
+                val wrong = if (field.state == FieldState.TooLong) fieldWords?.note?.let { say(it) } ?: say(R.string.approval_field_too_long) else null
+                val note = fieldWords?.sealed?.let { say(it) }
                 // After Android recreates the screen, tell the approval page that the new, unsaved editor is empty.
                 LaunchedEffect(editor) { if (field.state != FieldState.Empty && editor.isEmpty) taps.fieldChanged(field.version, 0) }
                 SecretField(own(field.label.text), { taps.fieldChanged(field.version, it.size) }, note, wrong,
-                    if (page.state is State.Open) Press.Yes else Press.UnderWay, editor = editor, hint = say(R.string.approval_type_here))
+                    if (page.state is State.Open) Press.Yes else Press.UnderWay, editor = editor, hint = fieldWords?.hint?.let { say(it) } ?: say(R.string.approval_type_here))
+                if (wrong == null) fieldWords?.note?.let { ApprovalNote(it) }
                 if (field.cleared && page.line == Line.NotSent) SealedNotSent()
             }
         }
     }
     ShowsWhatLasts(page, state)
     val open = sheet?.let { id -> page.options.find { it.id == id } }
-    if (open?.signs?.rows?.onASheet == true && page.state is State.Open) AllowedSheet(page, open, foot, taps) { sheet = null }
+    if (open?.signs?.rows?.onASheet == true && page.state is State.Open) AllowedSheet(page, open, foot, taps, words) { sheet = null }
 }
 
 /**
@@ -238,29 +246,27 @@ internal fun ticksKey(page: Page): Any = "ticks allow ${page.rowsHere().joinToSt
 internal fun textKey(text: TextId) = "text ${text.number}"
 
 @Composable
-private fun asking(page: Page, face: Face): Asking {
+private fun asking(page: Page, words: Shown, face: Face, faces: (String) -> Face?): Asking {
     val fonso = when (val who = page.who) {
         is Who.Fonso -> who.fonso
         is Who.Worker -> who.of
         is Who.Program, is Who.QuickSession, Who.NotNamed, null -> null
     }
-    // What a worker works on, and the computer that asks when a yes counts on all of them.
-    val work = ApprovalWords.work(page.who)
-    val more = ApprovalWords.askedOn(page.place)?.then(work) ?: work
-    return Asking(
-        say(ApprovalWords.title(page.who)), say(ApprovalWords.place(page.place)), if (fonso == null) null else face.shown(), fonso?.id?.takeIf { fonso.needsId }, more?.let { say(it) },
-    )
+    val head = words.head
+    val more = listOfNotNull(head.askedOn, head.work).map { say(it) }
+    val pictured = head.title.namedFonso()?.let(faces) ?: face.takeIf { fonso != null }
+    return Asking(say(head.title), say(head.place), pictured?.shown(), null, if (more.isEmpty()) null else dotted(more))
 }
 
 /** What stands in place of a card that isn't there: it can't be read, or it's gone. */
 @Composable
-private fun Instead(page: Page, taps: Taps, goes: (ToApproval) -> Unit) {
-    val heading = ApprovalWords.state(page)
-    val title = heading?.title?.let { say(it) } ?: say(R.string.approval_elsewhere)
+private fun Instead(page: Page, words: Shown, taps: Taps, goes: (ToApproval) -> Unit) {
+    val title = words.state?.let { state -> say(state.title).let { title -> state.spoken?.let { title.saidAs(say(it)) } ?: title } }
+        ?: say(R.string.approval_elsewhere)
     val canLookAgain = page.state == State.Away || page.state == State.NotKnown
     Box(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
-        Failed(title, heading?.text?.let { say(it) }) {
-            if (canLookAgain) MainButton(say(R.string.try_again), taps::lookAgain)
+        Failed(title, words.state?.line?.let { say(it) }) {
+            if (canLookAgain) MainButton(words.tryAgain?.let { say(it) } ?: say(R.string.try_again), taps::lookAgain)
             else MainButton(say(R.string.page_close), { goes(ToApproval.Close) }, look = io.cortexkit.alfonso.ui.ButtonLook.Plain)
         }
     }

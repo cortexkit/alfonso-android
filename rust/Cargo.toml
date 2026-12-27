@@ -1,7 +1,5 @@
 # The core of the app: what is true, and what has changed. The screens are Kotlin.
 #
-# chat-outbox   messages and posts that must arrive, once, without connection, clock, thread or file. Nothing of Android
-#               is in it, because the apps for computers and the iPhone will use it, too
 # phone-files   the way of each file from the app's folder to its computer, piece by piece, without connection, clock,
 #               thread or file
 # phone-pieces  what every upload in pieces has in common: how large a piece is, how much is there, and when it's tried again
@@ -32,7 +30,6 @@
 # phone-question  the page of one question: reading, answering, asking back, without connection, clock or files
 # phone-notes   a person's notes on one document, from the first letter to the Fonso's answer, and finding each passage again,
 #               without connection, clock, thread or file
-# phone-approval  the page of one approval and what a tap on it sends, without connection, clock, thread or file
 # phone-sealed  a text that a person types and only one computer can open, without connection, clock, thread or file
 # phone-verify  "Verify it's you", when a computer asks: which request is shown, what is signed and what is sent, without
 #               connection, clock, thread or file
@@ -82,6 +79,7 @@
 #               connection, clock, thread or file
 # phone-shells  the commands of a Fonso: their list, the page of one with its output, and stopping it, without connection,
 #               clock, thread or file
+# phone-worker  pausing, resuming and stopping a worker, without connection, clock, thread or file
 # phone-profile what every Fonso knows about the person, one profile for all computers, and changing it, without connection, clock,
 #               thread or file
 # phone-folders which folders of a computer Fonsos may work in, and approving one, without connection, clock, thread or file
@@ -113,14 +111,22 @@
 #               ordinary Java program on any computer
 #
 # From the repository alfonso-rules, for all three apps:
+# approval-words  the app's words for a page of approval, a bell row and the system prompt
+# chat-outbox   messages and posts that must arrive, and only once, without connection, clock, thread or file
 # phone-signed  approvals that the phone answers with a signature: what they say, the bytes to sign and the answer, without
 #               state, connection, clock, thread or file
 # phone-signed-fakes  only for tests: a computer that prepares permissions and takes the signed ones, and the recorded cards
+# phone-approval  the page of one approval and what a tap on it sends, without connection, clock, thread or file
+# phone-approval-fakes  only for tests: a pretend phone with a clock, and invented cards
+# service-answers  what the answers of several services have in common
+# tick-list     what a tap does in a list of things to tick. The page of an approval has its types, so they cross with it
+# signed-answers  brings signed approvals and records from the storage to their computers, without connection, clock, thread or file
+# link-words    whether a link's words name another site than the web page its address leads to, without state, connection or file
 #
 # All but phone-jni are ordinary Rust. They build and are tested on any computer, without Android.
 [workspace]
 resolver = "3"
-members = ["chat-outbox", "phone-*", "service-answers"]
+members = ["phone-*"]
 # The chat rules that the three apps share, a copy of one commit. scripts/take-chat-rules.sh says why. The library for recovery files is a
 # copy, too: see its line below.
 exclude = ["vendor"]
@@ -133,8 +139,8 @@ publish = false
 [workspace.dependencies]
 alfonso-chat = { path = "vendor/alfonso-chat" }
 cortexkit-agent-identity = "0.2.0"
-cortexkit-fed-client = "0.21.0"
-cortexkit-fed-core = "0.17.0"
+cortexkit-fed-client = "0.23.0"
+cortexkit-fed-core = "0.18.0"
 # Lays Markdown out for all three apps.
 cortexkit-occipital-blocks = "0.1.0"
 # Checks the tags of a reply, and the cards of the tools. The shared chat rules pin the same versions: all of the app draws one
@@ -152,8 +158,16 @@ jni = "=0.22.5"
 libc = "0.2"
 # The rules that the three apps share have a repository of their own. All crates from there name one commit: with two, one type would
 # be two. scripts/rules-from-disk.sh tries a change before it's there.
-phone-signed = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "5b5aee0241b1f89e0c0f5f390e10bf6b207d434f" }
-phone-signed-fakes = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "5b5aee0241b1f89e0c0f5f390e10bf6b207d434f" }
+approval-words = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "a2c15b500ea602ee427ab27ca02556b132adfc1f" }
+chat-outbox = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "a2c15b500ea602ee427ab27ca02556b132adfc1f" }
+link-words = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "a2c15b500ea602ee427ab27ca02556b132adfc1f" }
+phone-approval = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "a2c15b500ea602ee427ab27ca02556b132adfc1f" }
+phone-approval-fakes = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "a2c15b500ea602ee427ab27ca02556b132adfc1f" }
+phone-signed = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "a2c15b500ea602ee427ab27ca02556b132adfc1f" }
+phone-signed-fakes = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "a2c15b500ea602ee427ab27ca02556b132adfc1f" }
+service-answers = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "a2c15b500ea602ee427ab27ca02556b132adfc1f" }
+signed-answers = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "a2c15b500ea602ee427ab27ca02556b132adfc1f" }
+tick-list = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "a2c15b500ea602ee427ab27ca02556b132adfc1f" }
 # Reads code in 80 languages. It's no crate on crates.io. The commit is the one that the diagrams are drawn with, too
 # (diagram/rust/Cargo.toml), so that nobody has to look after two.
 rune-highlights = { git = "https://github.com/cortexkit/rune.git", rev = "dd427b5145a846a42d254faba550c169150fe6b4" }
@@ -163,7 +177,6 @@ serde = { version = "1", features = ["derive"] }
 # With the order of an object's members kept: the shared chat rules need it, and Cargo joins the features of the whole
 # app. Switched on here, every crate is tested the way it ships.
 serde_json = { version = "1", features = ["preserve_order"] }
-service-answers = { path = "service-answers" }
 
 [workspace.lints.rust]
 # Only the crate that talks to Java will need it, and then says so itself.

@@ -42,6 +42,10 @@ pub(crate) struct Entry {
     pub person: Option<Arc<str>>,
     /// The sign-in on this computer. It says nothing about the same account on another one.
     pub sign_in: Option<Arc<str>>,
+    /// The same on every computer that holds this key. Only for a stored key of which nobody can say whose account it is.
+    pub same_key: Option<Arc<str>>,
+    /// What the person has called the key on this computer.
+    pub label: Option<Arc<str>>,
     pub name: Option<Arc<str>>,
     pub organisation: Option<Arc<str>>,
     pub plan: Option<Arc<str>>,
@@ -98,7 +102,22 @@ pub(crate) struct Stale {
     pub why: Option<WhyStale>,
 }
 
+/// Anything else would join two keys for a mistake of somebody.
+fn is_id_of_a_key(id: &str) -> bool {
+    id.len() == 32 && id.bytes().all(|byte| byte.is_ascii_hexdigit())
+}
+
 impl Entry {
+    /// A stored key of which nobody can say whose account it is. Older computers don't give it an id.
+    pub fn is_key(&self) -> bool {
+        let is_stored = || {
+            self.sign_in
+                .as_ref()
+                .is_some_and(|name| name.starts_with("apikey:"))
+        };
+        self.account.is_none() && (self.same_key.is_some() || is_stored())
+    }
+
     /// A person who has never signed in there, or whose plan has no limits, has nothing to see.
     pub fn is_hidden(&self) -> bool {
         matches!(
@@ -190,6 +209,8 @@ struct Wire {
     account: Option<Arc<str>>,
     person_id: Option<Arc<str>>,
     credential_ref: Option<Arc<str>>,
+    same_key: Option<Arc<str>>,
+    label: Option<Arc<str>>,
     account_info: Option<Info>,
     fetched_at: Option<String>,
     usage: Option<Usage>,
@@ -322,8 +343,11 @@ impl From<Wire> for Entry {
         let says = says.as_deref().and_then(names::text);
         let says = says.map(|says| WhyNoReading::Says(names::cut(says, limits::EXPLAINED)));
         let (limits, unmetered) = wire.usage.map(Usage::into_parts).unwrap_or_default();
+        let label = wire.label.as_deref().and_then(names::text);
         Self {
             provider: wire.provider,
+            same_key: (wire.same_key).filter(|key| account.is_none() && is_id_of_a_key(key)),
+            label: label.map(|label| names::cut(label, limits::LABEL)),
             account,
             person: wire.person_id.filter(|id| !id.trim().is_empty()),
             sign_in: wire.credential_ref,

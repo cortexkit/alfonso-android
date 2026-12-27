@@ -139,6 +139,7 @@ pub(crate) enum Do {
     Sign {
         number: SignFor,
         what: Prompt,
+        words: Option<Box<approval_words::CheckWords>>,
         message: Vec<u8>,
     },
     /// Nobody needs this signature any more.
@@ -169,6 +170,8 @@ pub(crate) enum Do {
     HereHeard(Number, phone_changes::HereHeard),
     /// Tell the page of the permissions what became of a revoke. Each has one end.
     Revoked(phone_permissions::CallId, ComputerKey, RevokeEnd),
+    /// The acknowledgement ended; only the next list shows whether the notice is gone.
+    WentBackSeen(phone_permissions::SeenWentBack, bool),
     /// Tell the commands of the chat how a run has ended. Each has one end.
     RunEnded(CommandId, phone_commands::RunEnd),
     /// Tell them whether its answer is lost, and it's being found out what became of it.
@@ -209,6 +212,7 @@ pub(crate) enum Do {
 
 /// What a new one has to know.
 pub(crate) struct Beginning {
+    pub lasting_offset: Millis,
     pub found: Found,
     pub paired: Vec<(Number, ComputerKey)>,
     /// See [`Config`](crate::Config).
@@ -264,6 +268,7 @@ impl Doing {
     /// Takes over what was left at the end of the last core: first the lines and what is owed, then the posts.
     pub fn start(beginning: Beginning, now: Now) -> Self {
         let Beginning {
+            lasting_offset,
             found,
             paired,
             decimal_mark,
@@ -299,7 +304,7 @@ impl Doing {
         let mut messages = messages::Messages::default();
         let in_messages = found.voice.kept.in_messages.iter();
         messages.were_said(in_messages.map(|(id, _)| id.clone()).collect());
-        let (taps, first) = taps::Taps::start(left, now);
+        let (taps, first) = taps::Taps::start(left, now, lasting_offset);
         let (posts, then) = posts::Posts::start(found.outbox, now);
         let mut doing = Self {
             ids: ids::Ids::new(seed, now),
@@ -405,11 +410,13 @@ impl Doing {
                 self.owe(&computer, owed, now);
             }
             Fact::Revoke(call) => self.revokes(call, now),
+            Fact::SeenWentBack(seen) => self.sends_went_back_seen(seen),
             Fact::Prepare(prepare) => self.look_for_a_preparation(prepare),
             Fact::SignsAt(computer) => self.shows_a_sheet_of(computer),
             Fact::Sign(sign) => self.asks_for_a_signature(
                 SignFor::Permission(sign.id),
                 Prompt::Card(CardPrompt::Permission),
+                None,
                 sign.bytes,
             ),
             Fact::SignsNoMore(id) => self.needs_no_signature(SignFor::Permission(id)),
@@ -518,6 +525,9 @@ impl Doing {
     /// How the lists stand now. What hasn't changed for a page isn't told to it.
     pub fn sees(&mut self, seen: Seen, now: Now) {
         self.naming.may_differ |= self.seen.names != seen.names;
+        self.approvals.has_news |= self.approvals.wanted().is_some()
+            && (self.seen.fonsos != seen.fonsos
+                || self.seen.approval_places != seen.approval_places);
         self.seen = seen;
         self.forget_what_no_list_has();
         self.fonsos_were_seen(now);

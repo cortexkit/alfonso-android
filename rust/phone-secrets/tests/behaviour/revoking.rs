@@ -100,7 +100,7 @@ fn one_on_another_computer_is_remembered_until_that_has_heard_of_it() {
     let sheet = all.press_revoke(&row.key, NOW + 10 * MINUTE).unwrap();
     all.confirm(sheet);
     let call = only_call(&all.orders(), "secret.revoke_grant");
-    all.ended(call.id, End::NotSent, NOW + 10 * MINUTE);
+    all.ended(call.id, End::NotSent, clocks(NOW + 10 * MINUTE));
     assert_eq!(only_row(&all).state, RowState::Removing);
 
     looks_again(&mut all, &body("removed"));
@@ -176,7 +176,7 @@ fn what_came_of_it_is_never_more_than_is_known() {
     let after = |end: End<'_>| {
         let mut all = opened(1, &body);
         let call = revokes(&mut all);
-        all.ended(call.id, end, NOW);
+        all.ended(call.id, end, clocks(NOW));
         all
     };
     let mut all = after(End::NotKnown);

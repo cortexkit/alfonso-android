@@ -39,6 +39,7 @@ pub(crate) fn config<'a>(
     from: &phone_core::Config,
 ) -> WIPOffset<flat::Config<'a>> {
     let phone_core::Config {
+        starts: its_starts,
         computers: its_computers,
         phone: its_phone,
         folder: its_folder,
@@ -58,6 +59,7 @@ pub(crate) fn config<'a>(
         on_screen: its_on_screen,
     } = from;
     let args = flat::ConfigArgs {
+        starts: i64::from(*its_starts),
         computers: computers(its_computers),
         phone: Some(in_join_given_names(to, its_phone)),
         folder: Some(to.create_string(&its_folder.to_string_lossy())),
@@ -649,6 +651,9 @@ pub(crate) fn kind<'a>(to: &mut To<'a>, from: &phone_core::Kind) -> WIPOffset<fl
             args.variant = flat::KindVariant::Show;
             args.view = Some(view(to, its_view));
         }
+        phone_core::Kind::CheckComputer => {
+            args.variant = flat::KindVariant::CheckComputer;
+        }
         phone_core::Kind::Open(its_page) => {
             args.variant = flat::KindVariant::Open;
             args.page = Some(open_page(to, its_page));
@@ -829,6 +834,10 @@ pub(crate) fn kind<'a>(to: &mut To<'a>, from: &phone_core::Kind) -> WIPOffset<fl
         phone_core::Kind::Layout(its_layout) => {
             args.variant = flat::KindVariant::Layout;
             args.layout = Some(layout(to, its_layout));
+        }
+        phone_core::Kind::PhoneSpeech(its_phone_speech) => {
+            args.variant = flat::KindVariant::PhoneSpeech;
+            args.phone_speech = Some(phone_speech(to, its_phone_speech));
         }
     }
     flat::Kind::create(to, &args)
@@ -1639,6 +1648,11 @@ pub(crate) fn on_permissions<'a>(
         phone_core::OnPermissions::PutAway(its_said) => {
             args.variant = flat::OnPermissionsVariant::PutAway;
             args.said = *its_said;
+        }
+        phone_core::OnPermissions::DismissWentBack(its_computer, its_number) => {
+            args.variant = flat::OnPermissionsVariant::DismissWentBack;
+            args.computer = Some(to.create_string(its_computer.as_str()));
+            args.number = *its_number;
         }
     }
     flat::OnPermissions::create(to, &args)
@@ -2846,6 +2860,10 @@ pub(crate) fn in_features_input<'a>(
             args.variant = flat::InFeaturesInputVariant::Members;
             args.did = Some(in_members_did(to, its_did));
         }
+        phone_all::Input::Worker(its_on_worker) => {
+            args.variant = flat::InFeaturesInputVariant::Worker;
+            args.on_worker = Some(in_features_on_worker(to, its_on_worker));
+        }
         #[allow(unreachable_patterns)]
         _ => unreachable!("a feature that isn't in the app"),
     }
@@ -3047,6 +3065,10 @@ pub(crate) fn in_features_on_secrets<'a>(
         phone_all::OnSecrets::Delete(its_card) => {
             args.variant = flat::InFeaturesOnSecretsVariant::Delete;
             args.card = Some(in_secrets_card_key(to, its_card));
+        }
+        phone_all::OnSecrets::DeleteElsewhere(its_key) => {
+            args.variant = flat::InFeaturesOnSecretsVariant::DeleteElsewhere;
+            args.key = Some(in_secrets_elsewhere_key(to, its_key));
         }
         phone_all::OnSecrets::Keep(its_card) => {
             args.variant = flat::InFeaturesOnSecretsVariant::Keep;
@@ -4372,6 +4394,38 @@ pub(crate) fn in_members_did<'a>(
     flat::InMembersDid::create(to, &args)
 }
 
+pub(crate) fn in_features_on_worker<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::worker::OnWorker,
+) -> WIPOffset<flat::InFeaturesOnWorker<'a>> {
+    let mut args = flat::InFeaturesOnWorkerArgs::default();
+    match from {
+        phone_all::worker::OnWorker::Press {
+            action: its_action,
+            mark: its_mark,
+        } => {
+            args.variant = flat::InFeaturesOnWorkerVariant::Press;
+            args.action = in_worker_action(its_action);
+            args.mark = *its_mark;
+        }
+        phone_all::worker::OnWorker::Dismiss => {
+            args.variant = flat::InFeaturesOnWorkerVariant::Dismiss;
+        }
+        phone_all::worker::OnWorker::Confirm {
+            mark: its_mark,
+            loss: its_loss,
+        } => {
+            args.variant = flat::InFeaturesOnWorkerVariant::Confirm;
+            args.mark = *its_mark;
+            args.loss = match its_loss {
+                Some(it) => Some(in_worker_loss(to, it)),
+                None => None,
+            };
+        }
+    }
+    flat::InFeaturesOnWorker::create(to, &args)
+}
+
 pub(crate) fn answer<'a>(
     to: &mut To<'a>,
     from: &phone_core::Answer,
@@ -4605,6 +4659,25 @@ pub(crate) fn layout<'a>(
     flat::Layout::create(to, &args)
 }
 
+pub(crate) fn phone_speech<'a>(
+    to: &mut To<'a>,
+    from: &phone_core::PhoneSpeech,
+) -> WIPOffset<flat::PhoneSpeech<'a>> {
+    let phone_core::PhoneSpeech { check: its_check } = from;
+    let args = flat::PhoneSpeechArgs {
+        check: its_check.as_ref().map(|it| approval_check(it)),
+    };
+    flat::PhoneSpeech::create(to, &args)
+}
+
+pub(crate) fn approval_check(from: &phone_core::ApprovalCheck) -> flat::ApprovalCheck {
+    match from {
+        phone_core::ApprovalCheck::Fingerprint => flat::ApprovalCheck::Fingerprint,
+        phone_core::ApprovalCheck::Face => flat::ApprovalCheck::Face,
+        phone_core::ApprovalCheck::ScreenLock => flat::ApprovalCheck::ScreenLock,
+    }
+}
+
 pub(crate) fn signal<'a>(
     to: &mut To<'a>,
     from: &phone_core::Signal,
@@ -4637,6 +4710,10 @@ pub(crate) fn signal<'a>(
         }
         phone_core::Signal::TimeChanged => {
             args.variant = flat::SignalVariant::TimeChanged;
+        }
+        phone_core::Signal::AppLanguage { code: its_code } => {
+            args.variant = flat::SignalVariant::AppLanguage;
+            args.code = Some(to.create_string(its_code));
         }
         phone_core::Signal::LocalNetwork(its_is_allowed) => {
             args.variant = flat::SignalVariant::LocalNetwork;

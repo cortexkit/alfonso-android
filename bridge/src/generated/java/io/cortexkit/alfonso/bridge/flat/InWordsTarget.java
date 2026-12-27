@@ -31,36 +31,47 @@ public final class InWordsTarget extends Table {
   public String address() { int o = __offset(6); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer addressAsByteBuffer() { return __vector_as_bytebuffer(6, 1); }
   public ByteBuffer addressInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 6, 1); }
-  public String path() { int o = __offset(8); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer pathAsByteBuffer() { return __vector_as_bytebuffer(8, 1); }
-  public ByteBuffer pathInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 8, 1); }
-  public boolean hasLine() { return 0 != __offset(10); }
-  public long line() { int o = __offset(10); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
-  public String id() { int o = __offset(12); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer idAsByteBuffer() { return __vector_as_bytebuffer(12, 1); }
-  public ByteBuffer idInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 12, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InWordsMisled misled() { return misled(new io.cortexkit.alfonso.bridge.flat.InWordsMisled()); }
+  public io.cortexkit.alfonso.bridge.flat.InWordsMisled misled(io.cortexkit.alfonso.bridge.flat.InWordsMisled obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public String path() { int o = __offset(10); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer pathAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
+  public ByteBuffer pathInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
+  public boolean hasLine() { return 0 != __offset(12); }
+  public long line() { int o = __offset(12); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public String id() { int o = __offset(14); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer idAsByteBuffer() { return __vector_as_bytebuffer(14, 1); }
+  public ByteBuffer idInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 14, 1); }
+  public String words() { int o = __offset(16); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer wordsAsByteBuffer() { return __vector_as_bytebuffer(16, 1); }
+  public ByteBuffer wordsInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 16, 1); }
 
   public static int createInWordsTarget(FlatBufferBuilder builder,
       int variant,
       int addressOffset,
+      int misledOffset,
       int pathOffset,
       long line,
-      int idOffset) {
-    builder.startTable(5);
+      int idOffset,
+      int wordsOffset) {
+    builder.startTable(7);
     InWordsTarget.addLine(builder, line);
+    InWordsTarget.addWords(builder, wordsOffset);
     InWordsTarget.addId(builder, idOffset);
     InWordsTarget.addPath(builder, pathOffset);
+    InWordsTarget.addMisled(builder, misledOffset);
     InWordsTarget.addAddress(builder, addressOffset);
     InWordsTarget.addVariant(builder, variant);
     return InWordsTarget.endInWordsTarget(builder);
   }
 
-  public static void startInWordsTarget(FlatBufferBuilder builder) { builder.startTable(5); }
+  public static void startInWordsTarget(FlatBufferBuilder builder) { builder.startTable(7); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addAddress(FlatBufferBuilder builder, int addressOffset) { builder.addOffset(1, addressOffset, 0); }
-  public static void addPath(FlatBufferBuilder builder, int pathOffset) { builder.addOffset(2, pathOffset, 0); }
-  public static void addLine(FlatBufferBuilder builder, long line) { builder.addLong(3, line, 0L); }
-  public static void addId(FlatBufferBuilder builder, int idOffset) { builder.addOffset(4, idOffset, 0); }
+  public static void addMisled(FlatBufferBuilder builder, int misledOffset) { builder.addOffset(2, misledOffset, 0); }
+  public static void addPath(FlatBufferBuilder builder, int pathOffset) { builder.addOffset(3, pathOffset, 0); }
+  public static void addLine(FlatBufferBuilder builder, long line) { builder.addLong(4, line, 0L); }
+  public static void addId(FlatBufferBuilder builder, int idOffset) { builder.addOffset(5, idOffset, 0); }
+  public static void addWords(FlatBufferBuilder builder, int wordsOffset) { builder.addOffset(6, wordsOffset, 0); }
   public static int endInWordsTarget(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

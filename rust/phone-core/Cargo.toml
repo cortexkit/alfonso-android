@@ -6,12 +6,13 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+approval-words.workspace = true
 # Draws the Fonsos' pictures. A picture is kept under a name that says nothing of the library's version, so this one is
 # exact: a new version comes in on purpose.
 avatar = { package = "cortexkit-avatar", version = "=0.4.1" }
-chat-outbox = { path = "../chat-outbox" }
+chat-outbox.workspace = true
 phone-alerts = { path = "../phone-alerts" }
-phone-approval = { path = "../phone-approval" }
+phone-approval.workspace = true
 phone-sealed = { path = "../phone-sealed" }
 phone-call = { path = "../phone-call" }
 phone-changes = { path = "../phone-changes" }

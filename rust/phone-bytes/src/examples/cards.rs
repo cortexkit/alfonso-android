@@ -35,6 +35,8 @@ pub struct Recorded<'a> {
     pub real: Millis,
     /// The same moment on the steady clock.
     pub steady: Millis,
+    /// Picks to replay after opening, in the order they were made, as JSON triples of section, thing and mark.
+    pub picks: &'a [u8],
 }
 
 /// The page of this card once it was read, on a phone that may sign. `None` if it's no JSON or has no id.
@@ -126,10 +128,38 @@ pub fn open(recorded: &Recorded<'_>, text: impl Fn(usize) -> String) -> Option<E
     now.steady += 1_000;
     now.real += 1_000;
     approval.handle(Event::Tick, now);
+    let picks: Vec<(String, String, bool)> = serde_json::from_slice(recorded.picks).ok()?;
+    for (section, thing, on) in picks {
+        let version = approval.page()?.version;
+        approval.handle(
+            Event::Pick {
+                version,
+                section,
+                thing,
+                on,
+            },
+            now,
+        );
+    }
+    let page = approval.page()?;
+    let words = approval_words::page(
+        &page,
+        &approval_words::App {
+            language: approval_words::Language::English,
+            check: approval_words::CheckBy::Fingerprint,
+            device: approval_words::Device::AndroidPhone,
+            computer: &|_| None,
+            fonso: &|id| (id == "example-agent").then(|| "Mara".to_owned()),
+            project: &|id| (id == "example-project").then(|| "Harbour".to_owned()),
+            workspace: &|_| None,
+            provider: &|_| None,
+        },
+    );
     let content = Content::Approval {
         number: 1,
         opened,
-        page: approval.page()?.into(),
+        page: page.into(),
+        words: Box::new(words),
         face: phone_core::Face::default(),
         text: shown,
     };

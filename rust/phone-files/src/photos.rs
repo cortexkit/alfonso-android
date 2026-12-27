@@ -28,7 +28,7 @@ pub(crate) fn answered(
             }
         },
         Outcome::Refused { code, .. } => refused(what, load, code, now),
-        Outcome::DidNotRun(NotRun::NoConnection | NotRun::NotReady) => {
+        Outcome::DidNotRun(NotRun::NoConnection | NotRun::NotReady | NotRun::Restoring) => {
             load.way.pause.pauses(now);
             None
         }

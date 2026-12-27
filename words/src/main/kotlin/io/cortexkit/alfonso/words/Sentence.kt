@@ -1,7 +1,9 @@
 package io.cortexkit.alfonso.words
 
 import java.math.BigDecimal
+import java.math.BigInteger
 import java.text.Bidi
+import java.text.NumberFormat
 import java.util.IllformedLocaleException
 import java.util.Locale
 
@@ -50,6 +52,12 @@ sealed interface Filling {
 
     /** A whole number. */
     data class Number(val number: Long) : Filling
+
+    /** A whole number in the language of the phone, including the full range of unsigned values. */
+    data class LocalNumber(val number: ULong) : Filling
+
+    /** Already written by the app's language table; spaces and punctuation are part of the text. */
+    data class Exact(val text: String) : Filling
 
     /** A number that can have decimals. The person's language decides how it's written. */
     data class Decimal(val number: Double) : Filling
@@ -190,6 +198,8 @@ abstract class Texts {
         is Filling.Plain -> filling.text
         is Filling.Folder -> apart(filling.text)
         is Filling.Number -> filling.number.toString()
+        is Filling.LocalNumber -> NumberFormat.getIntegerInstance(languageLocale).format(BigInteger(filling.number.toString()))
+        is Filling.Exact -> filling.text
         is Filling.Decimal -> decimal(filling.number)
         is Filling.Amount -> amount(filling.amount)
         is Filling.Pieces -> filling.pieces.joinToString("", transform = ::write)

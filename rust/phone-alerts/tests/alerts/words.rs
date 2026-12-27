@@ -118,7 +118,7 @@ fn every_recorded_alert_reads_as_on_the_iphone() {
             "{}",
             sample.name
         );
-        assert_eq!(show.ends_at.is_some(), sample.name == "confirmation send");
+        assert_eq!(show.timeout.is_some(), sample.name == "confirmation send");
         seen += 1;
     }
     assert_eq!(seen, EXPECTED.len() + MORE.len());

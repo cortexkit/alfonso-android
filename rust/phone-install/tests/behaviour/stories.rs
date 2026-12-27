@@ -578,7 +578,7 @@ fn an_old_record_and_a_broken_one_are_let_go() {
     let (phone, _, _) = in_doubt();
     let (key, record) = phone.records[0].clone();
     let mut now = phone.now;
-    now.real += 29 * 24 * 60 * MINUTE;
+    now.lasting += 29 * 24 * 60 * MINUTE;
     let records = vec![
         (key.clone(), record),
         ("broken".to_owned(), "{}".to_owned()),

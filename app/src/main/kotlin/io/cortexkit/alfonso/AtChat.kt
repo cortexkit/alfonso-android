@@ -101,8 +101,7 @@ private fun chatWith(fonso: FonsoId, core: Core, navigator: Navigator): OneChat 
     }
     val around = AroundChat(fonso, row?.name, face, row?.computer, remember(computers) { computers::get }, home?.facts?.offline == true, waiting, places.looksFor, row?.on, modelName)
     val canBeCalled = calls?.facts?.canBeCalled?.contains(fonso) == true
-    // Taking back a message that waits at its computer isn't approved.
-    val offered = OfferedInChat(calls = canBeCalled, quotes = true, takesBackWaiting = false)
+    val offered = OfferedInChat(calls = canBeCalled, quotes = true, takesBackWaiting = true)
 
     fun now() = core.pages.chat.value?.takeIf { places.isOf(it, fonso) }
     val does: (OnChatPage) -> Unit = remember(core, fonso, places) {
@@ -143,7 +142,10 @@ private fun chatWith(fonso: FonsoId, core: Core, navigator: Navigator): OneChat 
                 is ToChat.Changes -> now()?.chat?.let { chat ->
                     navigator.open(Destination.Document(OpenDocument.Linked(LinkIn.Chat(chat), Opens.Document(Source.Artifact(chat.computer, to.artifact), null, null, null))))
                 }
-                is ToChat.Link -> now()?.let { follows(to.target, it, fonso, navigator) { address -> app.exchange.follow(activity, address) } }
+                is ToChat.Link -> when (val target = to.target) {
+                    is Target.Web -> app.linksInTexts.open(target)
+                    else -> now()?.let { follows(target, it, fonso, navigator, app.linksInTexts::open) }
+                }
                 is ToChat.Web -> app.exchange.follow(activity, to.address)
                 is ToChat.Fonso -> navigator.showIfThere(core, to.fonso)
                 is ToChat.Question -> navigator.open(Destination.Question(to.question, null))
@@ -195,8 +197,7 @@ private fun TakesBackAgain(core: Core, page: ChatPage?) {
 /** Messages that haven't arrived stand at the end of a chat. */
 private const val MESSAGES_AT_END = 30
 
-private fun follows(target: Target, page: ChatPage, fonso: FonsoId, navigator: Navigator, web: (String) -> Unit) {
-    if (target is Target.Web) return web(target.address)
+private fun follows(target: Target, page: ChatPage, fonso: FonsoId, navigator: Navigator, web: (Target.Web) -> Unit) {
     when (val opens = page.links[target]) {
         is Opens.Document -> {
             val source = opens.source
@@ -205,7 +206,7 @@ private fun follows(target: Target, page: ChatPage, fonso: FonsoId, navigator: N
             navigator.open(Destination.Document(OpenDocument.Linked(page.chat?.let(LinkIn::Chat) ?: return, opens), notes))
         }
         is Opens.Question -> navigator.open(Destination.Question(QuestionId(opens.question), null))
-        is Opens.Web -> web(opens.address)
+        is Opens.Web -> web(Target.Web(opens.address, opens.misled))
         Opens.Not, null -> Unit
     }
 }
@@ -238,8 +239,10 @@ internal fun AtChat(fonso: FonsoId, core: Core, navigator: Navigator, open: Open
     if (isDesk) DisposableEffect(app, fonso) { onDispose { app.screens.chatFocus(fonso, false) } }
     Box(Modifier.fillMaxSize().then(touches)) {
         WithBarOf(fonso, written, core, navigator, open, note = wake, onCursor = { if (isDesk) app.screens.chatFocus(fonso, it) }) { covered ->
-            ChatScreen(shown, chat.around, chat.offered, chat.remark, covered, app.screens.chats.pictures, chat.does, chat.goes,
-                onNewest = onNewest, onDetails = details, retainedPlace = reading, isLive = chat.page != null, start = menu)
+            ChatProgramsPlace(fonso, chat.page, core, open, navigator) { programs ->
+                ChatScreen(shown, chat.around, chat.offered, chat.remark, covered, app.screens.chats.pictures, chat.does, chat.goes,
+                    onNewest = onNewest, onDetails = details, retainedPlace = reading, isLive = chat.page != null, programs = programs, start = menu)
+            }
         }
     }
 }
@@ -278,14 +281,16 @@ internal fun AtSearch(page: Destination.SearchInChat, core: Core, navigator: Nav
 
 /** The chat at a message that was found. */
 @Composable
-internal fun AtFound(page: Destination.FoundInChat, core: Core, navigator: Navigator) {
+internal fun AtFound(page: Destination.FoundInChat, core: Core, navigator: Navigator, open: OpenPages) {
     val app = LocalActivity.current?.application as? AlfonsoApplication ?: return
     val chat = chatWith(page.fonso, core, navigator)
-    ChatAtMessage(
-        remember(chat.page) { chat.page?.shown() }, chat.around, chat.offered, app.screens.chats.pictures, chat.does, chat.goes, onBack = { navigator.back() },
-        onNewest = {
-            chat.does(OnChatPage.Chat(OnChat.ToEnd))
-            navigator.show(Pane.Chat)
-        },
-    )
+    ChatProgramsPlace(page.fonso, chat.page, core, open, navigator, at = page) { programs ->
+        ChatAtMessage(
+            remember(chat.page) { chat.page?.shown() }, chat.around, chat.offered, app.screens.chats.pictures, chat.does, chat.goes, onBack = { navigator.back() },
+            onNewest = {
+                chat.does(OnChatPage.Chat(OnChat.ToEnd))
+                navigator.show(Pane.Chat)
+            }, programs = programs,
+        )
+    }
 }

@@ -276,6 +276,9 @@ struct Computers {
     /// What each has said to a question for a first part since the page was opened, by the words of the question. Newest first, and
     /// all of it, also what stands in later parts.
     said: BTreeMap<(ComputerKey, String), Vec<Vec<Written>>>,
+    /// What somebody holds who has asked for an older part after everything was deleted elsewhere: the entries above it as they were said
+    /// before, and below them only what is still there. The phone hears of the delete when it reads the first part again.
+    left: BTreeMap<(ComputerKey, String), Vec<Vec<Written>>>,
     /// The computers for which a yes was given. `true` while no delete has arrived for it.
     yes: BTreeMap<ComputerKey, bool>,
     wrong: Option<String>,
@@ -294,6 +297,7 @@ impl Computers {
             last: BTreeMap::new(),
             deleted: BTreeMap::new(),
             said: BTreeMap::new(),
+            left: BTreeMap::new(),
             yes: BTreeMap::new(),
             wrong: None,
             reached,
@@ -356,6 +360,7 @@ impl Computers {
             .collect();
         let asked = (computer.clone(), params(&page.choices).to_string());
         let said = self.said.get(&asked).map(Vec::as_slice).unwrap_or_default();
+        let left = self.left.get(&asked).map(Vec::as_slice).unwrap_or_default();
         // A computer that isn't named was read as it was asked last. Only the reading that finds out what became of a delete asks in the
         // same words, and doesn't change the list.
         let is_exact = note.is_none() && !self.yes.contains_key(computer);
@@ -376,7 +381,7 @@ impl Computers {
                 next.is_none_or(|next| note.is_some() || page.more == More::Can && is_below(next));
             starts && is_whole
         };
-        match said.iter().rev().find(fits) {
+        match said.iter().rev().chain(left.iter().rev()).find(fits) {
             Some(all) => Ok((all[..shown.len()].to_vec(), all.len() == shown.len())),
             None if note.is_some() && shown.is_empty() => Ok((Vec::new(), false)),
             None => {
@@ -523,6 +528,7 @@ impl Toy for Computers {
 
     fn opens(&mut self, facts: &Facts, dice: &mut Dice) -> Option<OpenHistory> {
         self.said.clear();
+        self.left.clear();
         let fonso = match dice.once_in(4) {
             true => Some(dice.one_of(&facts.fonsos)?.id.clone()),
             false => None,
@@ -566,13 +572,26 @@ impl Toy for Computers {
         let before = params.as_object_mut().and_then(|its| its.remove("before"));
         let all = self.written.get(computer).into_iter().flatten().rev();
         let all: Vec<Written> = all.filter(|its| its.fits(&params)).copied().collect();
-        if before.is_none() {
-            let asked = (computer.clone(), params.to_string());
-            self.said.entry(asked).or_default().push(all.clone());
-        }
         // The cursor means "older than this entry", also when that one is gone.
         let before = before.as_ref().and_then(Value::as_str);
         let before = before.and_then(|its| its.strip_prefix("before ")?.parse::<u64>().ok());
+        let asked = (computer.clone(), params.to_string());
+        match before {
+            None => {
+                self.left.remove(&asked);
+                self.said.entry(asked).or_default().push(all.clone());
+            }
+            Some(before) => {
+                let is_above = |its: &&Written| its.number >= before;
+                let said = self.said.get(&asked).and_then(|said| said.last());
+                let above = said.into_iter().flatten().filter(is_above);
+                let below = all.iter().filter(|its| its.number < before);
+                let holds: Vec<Written> = above.chain(below).copied().collect();
+                if said.is_some_and(|said| *said != holds) {
+                    self.left.entry(asked).or_default().push(holds);
+                }
+            }
+        }
         let mut older = all
             .iter()
             .filter(|its| before.is_none_or(|before| its.number < before));

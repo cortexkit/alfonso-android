@@ -35,7 +35,8 @@ import java.io.File
  */
 @Composable
 internal fun AtDocument(page: Destination, core: Core, navigator: Navigator, facts: AppFacts?, home: HomePage?, isGone: Boolean) {
-    val documents = (LocalContext.current.applicationContext as AlfonsoApplication).screens.documents
+    val app = LocalContext.current.applicationContext as AlfonsoApplication
+    val documents = app.screens.documents
     ChoosesPlace(documents)
     val document by core.pages.document.collectAsStateWithLifecycle()
     val noted by core.pages.notes.collectAsStateWithLifecycle()
@@ -56,7 +57,7 @@ internal fun AtDocument(page: Destination, core: Core, navigator: Navigator, fac
                     is ToPaper.Share -> documents.share(it.path, it.offers)
                     is ToPaper.OpenWith -> documents.openWith(it.path, it.offers)
                     is ToPaper.Save -> documents.save(it.file, it.offers)
-                    is ToPaper.Web -> documents.follow(it.address)
+                    is ToPaper.Web -> app.linksInTexts.open(it.target)
                     ToPaper.AsPage -> documents.showsAsPage()
                 }
             }

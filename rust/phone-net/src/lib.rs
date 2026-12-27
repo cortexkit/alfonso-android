@@ -120,8 +120,14 @@ mod words;
 pub mod fakes;
 
 pub use driver::{MoreAddresses, NetDriver, Numbered, Parts, maker};
+#[cfg(feature = "traffic")]
+mod traffic;
+#[cfg(feature = "traffic")]
+pub use driver::maker_with_traffic;
 pub use record::{
     AccountLine, ComputerNumber, DevicesLine, JoiningLine, Lacks, Line, LinkLine, ProxyLine,
     Receipt, Record,
 };
+#[cfg(feature = "traffic")]
+pub use traffic::{Traffic, TrafficEnd, TrafficObserver, TrafficTicket};
 pub use words::record;

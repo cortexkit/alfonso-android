@@ -31,6 +31,13 @@ impl Work {
         if let Kind::Layout(layout) = command.kind {
             return self.changes_layout(layout, now);
         }
+        if let Kind::PhoneSpeech(speech) = command.kind {
+            self.phone_speech = speech;
+            if let Some(doing) = &mut self.doing {
+                doing.changes_phone_speech(speech);
+            }
+            return self.reply(id, End::Done);
+        }
         if self.layout.is_desk() && matches!(command.kind, Kind::Dock(DockCommand::Passes(_))) {
             return self.reply(id, End::Done);
         }
@@ -289,6 +296,14 @@ impl Work {
             Kind::BellOrder(order) => {
                 return self.job(Job::ForCommand(id, Wish::BellOrder(order)));
             }
+            Kind::CheckComputer => {
+                let Some(computer) = command.computer else {
+                    return self.malformed(id);
+                };
+                if let Some(meeting) = &mut self.meeting {
+                    meeting.check_computer(&computer);
+                }
+            }
             Kind::AlertsOf(on) => {
                 let Some(computer) = command.computer else {
                     return self.malformed(id);
@@ -455,6 +470,9 @@ impl Work {
             Kind::Malformed => return self.malformed(id),
             Kind::Layout(_) => {
                 unreachable!("layout is handled before commands that can be refused")
+            }
+            Kind::PhoneSpeech(_) => {
+                unreachable!("phone speech is handled before commands that can be refused")
             }
         }
         self.reply(id, End::Done);

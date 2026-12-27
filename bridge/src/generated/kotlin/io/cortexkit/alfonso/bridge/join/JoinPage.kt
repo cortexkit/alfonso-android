@@ -332,7 +332,7 @@ sealed interface Trouble {
     /** The account couldn't be reached. */
     data object NoConnection : Trouble
 
-    /** The proxy prevented the phone from reaching the account. */
+    /** The phone's network prevented it from reaching the account. */
     data class Proxy(val why: ProxyTrouble) : Trouble
 
     /**
@@ -369,7 +369,7 @@ sealed interface Trouble {
     data object AppTooOld : Trouble
 }
 
-/** What is wrong with the proxy of the network. */
+/** Why the phone can't reach the account through its network. */
 enum class ProxyTrouble {
     /** It can't be reached or says nothing, or it can't be trusted itself. */
     NoAnswer,
@@ -382,6 +382,15 @@ enum class ProxyTrouble {
 
     /** The proxy address or protocol can't be used. */
     CannotBeUsed,
+
+    /** The phone doesn't trust the certificate it received. */
+    Untrusted,
+
+    /** The certificate isn't valid at the time shown by the phone's clock. */
+    Expired,
+
+    /** The certificate belongs to a different host. */
+    WrongHost,
 }
 
 /** Why the account doesn't take this phone, or doesn't keep it. */
@@ -533,7 +542,7 @@ enum class ProofReason {
     Other,
 }
 
-/** Why a pairing has ended with nothing. */
+/** Why the page is no longer waiting for a pairing to finish. */
 sealed interface PairingEnd {
     /** The person's computer didn't accept the words. The code may be a fake. */
     data object NotConfirmed : PairingEnd
@@ -561,6 +570,9 @@ sealed interface PairingEnd {
 
     /** It broke off, and nobody can say more. Also when the app was ended in the middle of it. */
     data object DidntFinish : PairingEnd
+
+    /** The person said yes. The save hasn't given an answer yet and can still finish. */
+    data object StillSaving : PairingEnd
 
     /** The person was away from the app for too long in the middle of it. */
     data object TookTooLong : PairingEnd
@@ -605,7 +617,7 @@ enum class PhoneClock {
     Wrong,
 }
 
-/** What can be tried again after a pairing that ended with nothing. */
+/** What can be done from the page that says how a pairing stopped waiting. */
 enum class Again {
     /** The same code. No computer has seen it yet. */
     ThisCode,
@@ -618,4 +630,7 @@ enum class Again {
 
     /** A code, after the app was updated. */
     AfterUpdate,
+
+    /** The save goes on without another press. The person can leave the page. */
+    Done,
 }

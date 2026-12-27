@@ -77,10 +77,10 @@ jobs:
             crates: --package phone-core
           - part: chat and pages
             folder: rust
-            crates: --package phone-chat --package phone-all --package phone-views --package phone-display --package phone-words --package phone-documents --package phone-question --package chat-outbox --package phone-notes --package phone-makeup
+            crates: --package phone-chat --package phone-all --package phone-views --package phone-display --package phone-words --package phone-documents --package phone-question --package phone-notes --package phone-makeup
           - part: everything else
             folder: rust
-            crates: --workspace --exclude phone-core --exclude phone-chat --exclude phone-all --exclude phone-views --exclude phone-display --exclude phone-words --exclude phone-documents --exclude phone-question --exclude chat-outbox --exclude phone-notes --exclude phone-makeup
+            crates: --workspace --exclude phone-core --exclude phone-chat --exclude phone-all --exclude phone-views --exclude phone-display --exclude phone-words --exclude phone-documents --exclude phone-question --exclude phone-notes --exclude phone-makeup
           - part: diagrams
             folder: diagram/rust
             crates: --workspace

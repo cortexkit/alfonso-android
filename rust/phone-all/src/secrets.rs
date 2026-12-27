@@ -38,6 +38,10 @@ const KEEPS: &str = "manage.secret_set_this_computer_only";
 const SAVES_A_SECRET: &str = "secret.deposit";
 const SAVES_FOR_A_SERVICE: &str = "key.deposit";
 
+/// A new sign-in can take a moment to appear under the programs that need it.
+const PROGRAM_WINDOW: Millis = 5_000;
+const BETWEEN_PROGRAM_READS: Millis = 1_000;
+
 /// Room for what lasts, names included. One sealed secret takes up to 16 KB, in the form in which it's written down twice as much, and
 /// it's only there until its computer has answered.
 const ROOM: usize = 128 * 1_024;
@@ -73,6 +77,8 @@ pub enum OnSecrets {
     Revoke(RowKey),
     /// They tap "Delete" on this card. The sheet has the question as soon as the computer has said what it would delete.
     Delete(CardKey),
+    /// They tap "Delete" on a password that only another computer can use.
+    DeleteElsewhere(phone_secrets::ElsewhereKey),
     /// They tap "Keep on one computer" on this card. Then the sheet has the computers.
     Keep(CardKey),
     /// They tap the button with the name of this computer, the only one that could keep it.
@@ -138,6 +144,8 @@ pub struct SecretsPage {
     pub cant_sign: Option<NotHere>,
     /// The same for the other computers from which a card comes, each that has a reason.
     pub cant_sign_beside: Arc<[(ComputerKey, NotHere)]>,
+    /// What the newly saved sign-in needs on its computer, as on the sign-ins page.
+    pub saved_programs: Arc<[phone_programs::Line]>,
 }
 
 /// What was ordered from the core under a [`Number`].
@@ -147,6 +155,7 @@ enum Ordered {
     Change(CallId),
     Register(ComputerKey),
     Sign(SheetId),
+    SavedPrograms,
     /// The key for this seal.
     Seal(SavingId, Box<ToSeal>),
 }
@@ -167,6 +176,14 @@ struct Signing {
     key: PublicKey,
     /// When the vault forgets that it was asked, on the steady clock.
     until: Millis,
+}
+
+struct SavedPrograms {
+    sheet: SheetId,
+    until: Millis,
+    next: Millis,
+    reading: Option<(Number, Session)>,
+    lines: Arc<[phone_programs::Line]>,
 }
 
 /// What was read from the storage at the start.
@@ -200,11 +217,13 @@ pub struct Secrets {
     memory: usize,
     typed: TypedFields,
     readings: Vec<Reading>,
+    saved_programs: Option<SavedPrograms>,
     signing: Option<Signing>,
     /// The parameters of the delete that was signed just now, until it has left.
     signed: Option<String>,
     /// How far the time of day is ahead of the steady clock.
     ahead: Millis,
+    lasting_ahead: Millis,
     /// On the time of day: when a permission runs out, or a computer hasn't confirmed a "Revoke" for too long. Then a row says something
     /// else, although nothing has come from outside.
     changes_at: Option<Millis>,
@@ -309,7 +328,7 @@ fn fonsos_on(list: Option<&Shown>, sheet: Option<&Sheet>) -> Vec<FonsoId> {
 
 impl Secrets {
     /// Does what the rules want, in their order, until they want nothing more.
-    fn does(&mut self, facts: &Facts, now: Now, orders: &mut Orders) {
+    fn does(&mut self, facts: &Facts, now: Time, orders: &mut Orders) {
         loop {
             let wanted = self.rules.orders();
             if wanted.is_empty() {
@@ -326,7 +345,7 @@ impl Secrets {
         &mut self,
         wanted: phone_secrets::Order,
         facts: &Facts,
-        now: Now,
+        now: Time,
         orders: &mut Orders,
     ) {
         use phone_secrets::Order as Wants;
@@ -349,7 +368,7 @@ impl Secrets {
                     number: self.numbers.give(Ordered::Register(computer)),
                     computer: its.id,
                 }),
-                None => self.rules.registered(&computer, Err(None), now.real),
+                None => self.rules.registered(&computer, Err(None), now.of_rules()),
             },
             Wants::Seal(id, to_seal) => {
                 let number = self.numbers.give(Ordered::Seal(id, to_seal));
@@ -362,7 +381,7 @@ impl Secrets {
                 // The line is ordered to be written together with the change that sends it, right in front of that. If it can't be
                 // written, the core doesn't let the change leave.
                 let has_room = self.memory + lines().name.len() + self.written().len() <= ROOM;
-                self.rules.kept(&id, has_room, now.real);
+                self.rules.kept(&id, has_room, now.lasting);
             }
             Wants::Forget(id) => {
                 if self.lines.remove(&*id.0).is_some() {
@@ -404,7 +423,7 @@ impl Secrets {
         &mut self,
         call: &phone_secrets::Call,
         facts: &Facts,
-        now: Now,
+        now: Time,
         orders: &mut Orders,
     ) {
         let signed = self
@@ -464,14 +483,14 @@ impl Secrets {
     }
 
     /// Tells the rules how a call has ended.
-    fn has_ended(&mut self, call: CallId, end: End<'_>, now: Now, orders: &mut Orders) {
-        let unexpected = self.rules.ended(call, end, now.real);
+    fn has_ended(&mut self, call: CallId, end: End<'_>, now: Time, orders: &mut Orders) {
+        let unexpected = self.rules.ended(call, end, now.of_rules());
         orders.extend(unexpected.map(|why| Order::Note(why.to_string())));
     }
 
     /// The rules take no list any more that was ordered before this one. An older question that is still out, or that waits for another
     /// session, would only take a place at the computer.
-    fn gives_up_older_lists(&mut self, call: &phone_secrets::Call, now: Now, orders: &mut Orders) {
+    fn gives_up_older_lists(&mut self, call: &phone_secrets::Call, now: Time, orders: &mut Orders) {
         let is_older = |its: &mut Reading| {
             its.call.operation == LIST
                 && its.call.computer == call.computer
@@ -492,7 +511,7 @@ impl Secrets {
     // The facts
 
     /// Tells the rules what is new in the facts. `false` when nothing is that the page could show.
-    fn looks_at(&mut self, facts: &Arc<Facts>, now: Now, orders: &mut Orders) -> bool {
+    fn looks_at(&mut self, facts: &Arc<Facts>, now: Time, orders: &mut Orders) -> bool {
         if (self.facts.as_ref()).is_some_and(|known| Arc::ptr_eq(known, facts)) {
             return false;
         }
@@ -554,7 +573,7 @@ impl Secrets {
             // First the end of the old one, and then the beginning of the new one.
             let news = [known.map(|_| false), computer.session.map(|_| true)];
             for is_here in news.into_iter().flatten() {
-                self.rules.session(&computer.key, is_here, now.real);
+                self.rules.session(&computer.key, is_here, now.lasting);
                 self.does(facts, now, orders);
             }
         }
@@ -570,7 +589,7 @@ impl Secrets {
         let was_behind = before.as_ref().is_some_and(|before| !before.in_front);
         let is_back = facts.in_front && was_behind;
         if is_back && matches!(self.page, Some((_, OpenSecrets::List))) {
-            self.rules.open(now.real);
+            self.rules.open(now.lasting);
             self.does(facts, now, orders);
         }
         is_back
@@ -603,6 +622,7 @@ impl Secrets {
                     Offer::No => Some(false),
                     Offer::NotKnownYet => known.and_then(|known| known.keeps_alone),
                 },
+                deletes_elsewhere: its.extras.deletes_elsewhere,
             };
             Some((its.id, computer))
         };
@@ -613,12 +633,12 @@ impl Secrets {
         &mut self,
         computers: Vec<(ComputerId, Computer)>,
         facts: &Facts,
-        now: Now,
+        now: Time,
         orders: &mut Orders,
     ) {
         self.computers.clone_from(&computers);
         let computers = computers.into_iter().map(|(_, its)| its).collect();
-        self.rules.set_computers(computers, now.real);
+        self.rules.set_computers(computers, now.lasting);
         self.does(facts, now, orders);
     }
 
@@ -626,7 +646,7 @@ impl Secrets {
 
     /// The rules take over what was written down before the start, as soon as it's read and the first computer is known. Without the
     /// computers they would take every line for one whose computer is unpaired.
-    fn restores(&mut self, facts: &Arc<Facts>, now: Now, orders: &mut Orders) {
+    fn restores(&mut self, facts: &Arc<Facts>, now: Time, orders: &mut Orders) {
         if self.is_restored || facts.computers.is_empty() {
             return;
         }
@@ -641,11 +661,11 @@ impl Secrets {
         let computers = self.computers_of(facts);
         self.computers.clone_from(&computers);
         let computers = computers.into_iter().map(|(_, its)| its).collect();
-        self.rules.set_computers(computers, now.real);
+        self.rules.set_computers(computers, now.lasting);
         let lines = self.lines.iter();
         let lines = lines.map(|(id, line)| (SavingId(id.as_str().into()), line.clone().into()));
         self.rules
-            .restore(memory.as_deref(), lines.collect(), now.real);
+            .restore(memory.as_deref(), lines.collect(), now.lasting);
         self.does(facts, now, orders);
         if let Some((_, what)) = self.page.clone() {
             self.opens(&what, facts, now, orders);
@@ -654,9 +674,9 @@ impl Secrets {
 
     // The page
 
-    fn opens(&mut self, what: &OpenSecrets, facts: &Facts, now: Now, orders: &mut Orders) {
+    fn opens(&mut self, what: &OpenSecrets, facts: &Facts, now: Time, orders: &mut Orders) {
         match what {
-            OpenSecrets::List => self.rules.open(now.real),
+            OpenSecrets::List => self.rules.open(now.lasting),
             OpenSecrets::Service {
                 computer,
                 provider,
@@ -668,7 +688,7 @@ impl Secrets {
         self.does(facts, now, orders);
     }
 
-    fn closes(&mut self, facts: &Facts, now: Now, orders: &mut Orders) {
+    fn closes(&mut self, facts: &Facts, now: Time, orders: &mut Orders) {
         (self.page, self.shown, self.changes_at) = (None, None, None);
         self.portraits.clear();
         // The rules forget it, too.
@@ -687,10 +707,10 @@ impl Secrets {
         }
     }
 
-    fn does_what_the_person_wants(&mut self, input: OnSecrets, now: Now, orders: &mut Orders) {
+    fn does_what_the_person_wants(&mut self, input: OnSecrets, now: Time, orders: &mut Orders) {
         let rules = &mut self.rules;
         match input {
-            OnSecrets::Read => rules.open(now.real),
+            OnSecrets::Read => rules.open(now.lasting),
             OnSecrets::Search(text) => {
                 rules.search(&text);
                 self.search = text.into();
@@ -701,6 +721,9 @@ impl Secrets {
             }
             OnSecrets::Delete(card) => {
                 rules.press_delete(&card);
+            }
+            OnSecrets::DeleteElsewhere(key) => {
+                rules.press_delete_elsewhere(&key);
             }
             OnSecrets::Keep(card) => {
                 rules.press_keep(&card);
@@ -717,8 +740,8 @@ impl Secrets {
             OnSecrets::Edits(_, Edit::Sealed(..)) => {}
             OnSecrets::Edits(sheet, edit) => rules.edit(sheet, edit),
             OnSecrets::Types(sheet, field, typed) => self.types(sheet, field, &typed),
-            OnSecrets::Save(sheet) => rules.save(sheet, self.random.bytes(), now.real),
-            OnSecrets::TryAgain(saving) => rules.try_again(&saving, now.real),
+            OnSecrets::Save(sheet) => rules.save(sheet, self.random.bytes(), now.lasting),
+            OnSecrets::TryAgain(saving) => rules.try_again(&saving, now.lasting),
             OnSecrets::StartOver(saving) => rules.start_over(&saving),
             OnSecrets::AskAgain(sheet) => rules.ask_about(sheet),
             OnSecrets::GetKey(sheet) => {
@@ -780,7 +803,7 @@ impl Secrets {
         sheet: SheetId,
         statement: &DeleteStatement,
         facts: &Facts,
-        now: Now,
+        now: Time,
         orders: &mut Orders,
     ) {
         let mut computers = facts.computers.iter();
@@ -852,9 +875,101 @@ impl Secrets {
         self.rules.signed(sheet, params);
     }
 
+    /// Ask only on the computer that saved the key, and never keep polling after the window or after the sheet closes.
+    fn reads_for_saved_service(&mut self, facts: &Facts, now: Time, orders: &mut Orders) {
+        let saved = self.rules.saved_service();
+        let sheet = saved.map(|(sheet, ..)| sheet);
+        if self.saved_programs.as_ref().map(|read| read.sheet) != sheet {
+            if let Some((number, _)) = self.saved_programs.take().and_then(|read| read.reading) {
+                self.numbers.take(number);
+                orders.push(Order::Forget(number));
+            }
+            self.saved_programs = sheet.map(|sheet| SavedPrograms {
+                sheet,
+                until: now.steady.saturating_add(PROGRAM_WINDOW),
+                next: now.steady,
+                reading: None,
+                lines: Arc::default(),
+            });
+        }
+        let Some(((_, computer, _), read)) = saved.zip(self.saved_programs.as_mut()) else {
+            return;
+        };
+        let status = phone_programs::Call::status();
+        let session = facts
+            .computer_with_key(computer)
+            .filter(|its| {
+                facts.in_front && its.offers.of(status.service, status.operation) == Offer::Yes
+            })
+            .and_then(|its| its.session);
+        if let Some((number, _)) = read
+            .reading
+            .take_if(|(_, asked)| Some(*asked) != session || now.steady >= read.until)
+        {
+            self.numbers.take(number);
+            orders.push(Order::Forget(number));
+        }
+        if now.steady >= read.until {
+            read.next = read.until;
+            return;
+        }
+        if read.reading.is_none() && read.next <= now.steady && facts.in_front {
+            read.next = now.steady.saturating_add(BETWEEN_PROGRAM_READS);
+            if let Some(session) = session {
+                let number = self.numbers.give(Ordered::SavedPrograms);
+                read.reading = Some((number, session));
+                orders.push(Order::Ask {
+                    number,
+                    session,
+                    call: Call {
+                        service: status.service,
+                        operation: status.operation,
+                        params: status.params,
+                    },
+                    patience: read.until - now.steady,
+                });
+            }
+        }
+    }
+
+    fn heard_saved_programs(&mut self, number: Number, body: Option<&[u8]>, now: Time) {
+        let Some(read) = self.saved_programs.as_mut() else {
+            return;
+        };
+        let Some((_, session)) = read.reading.take_if(|(asked, _)| *asked == number) else {
+            return;
+        };
+        if now.steady >= read.until {
+            return;
+        }
+        let Some((sheet, computer, sign_in)) = self.rules.saved_service() else {
+            return;
+        };
+        let Some(its) = self
+            .facts
+            .as_ref()
+            .and_then(|facts| facts.computer_with_key(computer))
+        else {
+            return;
+        };
+        if sheet == read.sheet
+            && its.session == Some(session)
+            && let Some(needs) = body.and_then(|body| {
+                phone_programs::status_needs(
+                    computer.clone(),
+                    sign_in,
+                    body,
+                    crate::programs::offers_on(its),
+                )
+            })
+        {
+            read.lines = needs.lines.into();
+        }
+    }
+
     // What the page shows
 
-    fn shows(&mut self, facts: &Facts, now: Now, orders: &mut Orders) {
+    fn shows(&mut self, facts: &Facts, now: Time, orders: &mut Orders) {
         let Some((number, what)) = &self.page else {
             return;
         };
@@ -905,6 +1020,10 @@ impl Secrets {
                 SigningHere::Not(why) => Some(why.clone()),
             }),
             cant_sign_beside: beside.into(),
+            saved_programs: self
+                .saved_programs
+                .as_ref()
+                .map_or_else(Arc::default, |read| read.lines.clone()),
         };
         if self.portraits != portraits {
             self.portraits.clone_from(&portraits);
@@ -921,7 +1040,7 @@ impl Secrets {
         at.saturating_sub(self.ahead)
     }
 
-    fn hears_an_end(&mut self, number: Number, event: Ended, now: Now, orders: &mut Orders) {
+    fn hears_an_end(&mut self, number: Number, event: Ended, now: Time, orders: &mut Orders) {
         let Some(ordered) = self.numbers.take(number) else {
             return;
         };
@@ -952,12 +1071,16 @@ impl Secrets {
             }
             (Ordered::Register(computer), Ended::Registered(end)) => {
                 let end = end.as_ref().map_err(|code| code.as_deref());
-                self.rules.registered(&computer, end.copied(), now.real);
+                self.rules
+                    .registered(&computer, end.copied(), now.of_rules());
             }
             (Ordered::Sign(sheet), Ended::Signed(end)) => self.was_signed(sheet, end),
+            (Ordered::SavedPrograms, Ended::Answered(result)) => {
+                self.heard_saved_programs(number, result.as_deref().ok(), now);
+            }
             (Ordered::Seal(saving, to_seal), Ended::DepositKey(key)) => {
                 let sealed = self.seals(&saving, &to_seal, key);
-                self.rules.sealed(&saving, sealed, now.real);
+                self.rules.sealed(&saving, sealed, now.lasting);
             }
             _ => {}
         }
@@ -1009,9 +1132,11 @@ impl Feature for Secrets {
             memory: 0,
             typed: TypedFields::default(),
             readings: Vec::new(),
+            saved_programs: None,
             signing: None,
             signed: None,
             ahead: 0,
+            lasting_ahead: 0,
             changes_at: None,
         }
     }
@@ -1023,7 +1148,13 @@ impl Feature for Secrets {
         now: Now,
     ) -> Orders {
         let mut orders = Vec::new();
+        let now = Time {
+            steady: now.steady,
+            real: now.real,
+            lasting: facts.lasting(now),
+        };
         self.ahead = now.real.saturating_sub(now.steady);
+        self.lasting_ahead = now.lasting.saturating_sub(now.steady);
         if !std::mem::replace(&mut self.has_asked, true) {
             orders.extend([Order::Find(memory()), Order::Find(lines())]);
         }
@@ -1072,7 +1203,7 @@ impl Feature for Secrets {
                 self.rules.wiped();
             }
             Event::Wakes => {
-                self.rules.tick(now.real);
+                self.rules.tick(now.lasting);
                 self.does(facts, now, &mut orders);
                 let is_over = |its: &mut Reading| its.session.is_none() && its.until <= now.steady;
                 let over: Vec<Reading> = self.readings.extract_if(.., is_over).collect();
@@ -1090,6 +1221,7 @@ impl Feature for Secrets {
             | Event::Android(..) => {}
         }
         self.does(facts, now, &mut orders);
+        self.reads_for_saved_service(facts, now, &mut orders);
         self.shows(facts, now, &mut orders);
         orders
     }
@@ -1099,8 +1231,38 @@ impl Feature for Secrets {
         // While the app is in the back, nobody sees that a row is another one.
         let is_in_front = self.facts.as_ref().is_some_and(|facts| facts.in_front);
         let changes = self.changes_at.filter(|_| is_in_front);
-        let times = self.rules.wake_at().into_iter().chain(changes);
-        let times = times.map(|at| self.steady(at));
-        waiting.map(|its| its.until).chain(times).min()
+        let saves = self
+            .rules
+            .wake_at()
+            .map(|at| at.saturating_sub(self.lasting_ahead));
+        let times = saves.into_iter().chain(changes.map(|at| self.steady(at)));
+        let saved = self
+            .saved_programs
+            .as_ref()
+            .filter(|_| is_in_front)
+            .and_then(|read| {
+                if read.reading.is_some() {
+                    Some(read.until)
+                } else {
+                    (read.next < read.until).then_some(read.next)
+                }
+            });
+        waiting.map(|its| its.until).chain(times).chain(saved).min()
+    }
+}
+
+#[derive(Clone, Copy)]
+struct Time {
+    steady: Millis,
+    real: Millis,
+    lasting: Millis,
+}
+
+impl Time {
+    fn of_rules(self) -> phone_secrets::Now {
+        phone_secrets::Now {
+            real: self.real,
+            lasting: self.lasting,
+        }
     }
 }

@@ -82,9 +82,7 @@ fn board(state: &str) -> Value {
 /// to the last move carries everything that would give the ones after it.
 #[test]
 fn the_first_line_that_applies_counts() {
-    let silent = Reach::Silent {
-        last_answer: Some(START - HOUR),
-    };
+    let silent = Reach::silent(Some(START - HOUR));
     let connecting = Reach::Connecting {
         last_answer: Some(START - HOUR),
     };

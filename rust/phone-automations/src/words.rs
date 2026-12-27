@@ -85,6 +85,52 @@ pub(crate) fn folded(text: &str) -> String {
     text.chars().flat_map(folded_char).collect()
 }
 
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) enum Repetition {
+    Same,
+    Shortened,
+    Different,
+}
+
+/// A reminder's shortened name is recognizable by the ellipsis and by ending at a word boundary in the note.
+pub(crate) fn note_repetition(name: &str, note: &str) -> Repetition {
+    let name = name.split_whitespace().collect::<Vec<_>>().join(" ");
+    let note = note.split_whitespace().collect::<Vec<_>>().join(" ");
+    if name == note {
+        return Repetition::Same;
+    }
+    if let Some(prefix) = name
+        .strip_suffix('…')
+        .map(str::trim_end)
+        .filter(|prefix| !prefix.is_empty())
+        && let Some(rest) = note.strip_prefix(prefix)
+        && rest
+            .chars()
+            .next()
+            .is_none_or(|next| !next.is_alphanumeric() && !is_combining_mark(next) && next != '_')
+    {
+        return Repetition::Shortened;
+    }
+    Repetition::Different
+}
+
+#[test]
+fn note_repetition_matches_whole_words() {
+    use Repetition::*;
+    assert_eq!(
+        note_repetition("İpek'i öğlen ara", "İpek'i\n öğlen\tara"),
+        Same
+    );
+    assert_eq!(
+        note_repetition("İpek'i öğlen…", "İpek'i \n öğlen ara"),
+        Shortened
+    );
+    assert_eq!(note_repetition("İpek'i öğlen", "Ipek'i öğlen"), Different);
+    assert_eq!(note_repetition("Call", "Calling Mum"), Different);
+    assert_eq!(note_repetition("Call…", "Calling Mum"), Different);
+    assert_eq!(note_repetition("Call…", "Call Mum"), Shortened);
+}
+
 /// Where these folded words stand in the text, in the units of UTF-16, in order and without overlaps: the screen counts a
 /// text like that. No word may be empty.
 pub(crate) fn places(text: &str, words: &[&str]) -> Vec<Range<u32>> {

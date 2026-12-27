@@ -184,6 +184,7 @@ impl Phone {
             Now {
                 steady: 0,
                 real: 100,
+                lasting: 100,
             },
         )
     }

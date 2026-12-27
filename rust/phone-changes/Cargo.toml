@@ -11,13 +11,16 @@ phone-hiring = { path = "../phone-hiring" }
 phone-wire = { path = "../phone-wire" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["raw_value"] }
+signed-answers.workspace = true
 
 # In the random world the hires come from the real form.
 [dev-dependencies]
 base64 = "0.22"
 cingulate-grant = "0.6.5"
 p256 = { version = "0.13", default-features = false, features = ["ecdsa", "std"] }
-phone-approval = { path = "../phone-approval" }
+phone-approval.workspace = true
+# The pretend phone and the invented cards of the page of an approval.
+phone-approval-fakes.workspace = true
 phone-signed.workspace = true
 # The computer that prepares and takes signed permissions, and the recorded cards.
 phone-signed-fakes.workspace = true

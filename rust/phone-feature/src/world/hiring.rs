@@ -28,29 +28,31 @@ pub(super) struct Hiring {
     open: OpenHires,
     /// What outlives the app: each line with its key.
     lines: BTreeMap<String, HireLine>,
+    written_this_boot: BTreeMap<String, Millis>,
+    lasting_offset: Millis,
     paired: Paired,
     in_front: bool,
     last: u64,
     wanted: VecDeque<Wanted>,
 }
 
-fn clocks(now: Now) -> phone_changes::Now {
+fn clocks(now: Now, lasting_offset: Millis) -> phone_changes::Now {
     phone_changes::Now {
         steady: now.steady,
         real: now.real,
+        lasting: now.steady.saturating_add(lasting_offset),
     }
-}
-
-fn new(now: Now) -> Changes {
-    Changes::start(Found::default(), clocks(now)).0
 }
 
 impl Hiring {
     pub fn new(now: Now) -> Self {
+        let lasting_offset = now.real - now.steady;
         Self {
-            changes: new(now),
+            changes: Changes::start(Found::default(), clocks(now, lasting_offset)).0,
             open: OpenHires::default(),
             lines: BTreeMap::new(),
+            written_this_boot: BTreeMap::new(),
+            lasting_offset,
             paired: Paired::new(),
             in_front: false,
             last: 0,
@@ -59,11 +61,18 @@ impl Hiring {
     }
 
     /// The app has ended. Only the lines are left.
-    pub fn starts_anew(&mut self, now: Now) {
+    pub fn starts_anew(&mut self, now: Now, lasting_offset: Millis, phone_restarts: bool) {
         let (lines, last) = (std::mem::take(&mut self.lines), self.last);
         *self = Self {
             lines,
             last,
+            written_this_boot: if phone_restarts {
+                BTreeMap::new()
+            } else {
+                std::mem::take(&mut self.written_this_boot)
+            },
+            lasting_offset,
+            changes: Changes::start(Found::default(), clocks(now, lasting_offset)).0,
             ..Self::new(now)
         };
     }
@@ -81,7 +90,7 @@ impl Hiring {
     }
 
     fn tells(&mut self, event: Event, now: Now) {
-        for action in self.changes.handle(event, clocks(now)) {
+        for action in self.changes.handle(event, clocks(now, self.lasting_offset)) {
             match action {
                 Action::StoreHire {
                     id,
@@ -93,9 +102,10 @@ impl Hiring {
                     }
                     self.wanted.push_back(Wanted::Store(id, line, instead_of));
                 }
-                Action::KeepHire(line) => self.writes(line, None),
+                Action::KeepHire(line) => self.writes(line, None, now.steady),
                 Action::DeleteHire(key) => {
                     self.lines.remove(&key);
+                    self.written_this_boot.remove(&key);
                     self.open.is_gone(&key);
                 }
                 Action::Hire {
@@ -200,14 +210,29 @@ impl Hiring {
     // What the storage and the computers say
 
     pub fn finds(&mut self, now: Now) {
+        let young: Vec<_> = (self.written_this_boot.iter())
+            .filter(|&(_, at)| now.steady - *at < 7 * 24 * 60 * 60 * 1_000)
+            .filter_map(|(key, _)| {
+                let line = self.lines.get(key)?;
+                self.key_of(line.computer).is_some().then_some(key.clone())
+            })
+            .collect();
         let lines = self.lines.values().cloned().collect();
         self.tells(Event::HiresFound(lines), now);
+        assert!(
+            young.iter().all(|key| self.lines.contains_key(key)),
+            "a young hire disappeared after reopening"
+        );
         self.open.are_known();
     }
 
-    pub fn writes(&mut self, line: HireLine, instead_of: Option<String>) {
+    pub fn writes(&mut self, line: HireLine, instead_of: Option<String>, at: Millis) {
         if let Some(old) = instead_of {
             self.lines.remove(&old);
+            self.written_this_boot.remove(&old);
+        }
+        if !self.lines.contains_key(&line.key) {
+            self.written_this_boot.insert(line.key.clone(), at);
         }
         self.lines.insert(line.key.clone(), line);
     }

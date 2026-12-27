@@ -56,6 +56,8 @@ pub(crate) enum Fact {
     /// The person has said yes to ending a permission or taking a refusal away, and this has to go to its computer, once. The
     /// answer is [`Do::Revoked`](super::Do::Revoked).
     Revoke(phone_permissions::Call),
+    /// Send an acknowledgement of a restore notice, without asking for a signature.
+    SeenWentBack(phone_permissions::SeenWentBack),
     /// A computer has to prepare what the person wants to sign on the page of the permissions. It changes nothing there. The
     /// answer is [`Do::Prepared`](super::Do::Prepared).
     Prepare(phone_permissions::Prepare),
@@ -136,6 +138,8 @@ pub(crate) struct Seen {
     pub approvals: Option<SeenApprovals>,
     /// This phone's own names for all Fonsos, while an approval is open. They're there before its list is.
     pub fonsos: Vec<OwnFonso>,
+    /// Names for the text of the open approval.
+    pub approval_places: phone_views::ApprovalPlaces,
     /// Settled things that no list has any more. The list of their computer was asked for after their end.
     pub forgotten: Vec<NeedsKey>,
     /// One for each document that was asked for.

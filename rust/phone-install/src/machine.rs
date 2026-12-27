@@ -131,7 +131,7 @@ impl Install {
         };
         for (key, text) in records {
             let record = Record::from_text(&key, &text);
-            let is_kept = |record: &Record| now.real.saturating_sub(record.at) < REMEMBERED;
+            let is_kept = |record: &Record| now.lasting.saturating_sub(record.at) < REMEMBERED;
             match record.filter(is_kept) {
                 Some(record) => {
                     let containers = match record.grants.is_empty() {
@@ -165,6 +165,7 @@ impl Install {
         turn.now = Now {
             steady: turn.now.steady.max(now.steady),
             real: now.real,
+            lasting: now.lasting,
         };
         turn.is_tick = event == Event::Tick;
         if let Some(sheet) = &mut self.sheet {
@@ -904,7 +905,7 @@ impl Install {
             selections: held.chosen.selections(&held.review.choices),
             grants,
             deliver_until,
-            at: self.turn.now.real,
+            at: self.turn.now.lasting,
         };
         let containers = Containers::Here(containers);
         self.turn.act(Action::Keep {

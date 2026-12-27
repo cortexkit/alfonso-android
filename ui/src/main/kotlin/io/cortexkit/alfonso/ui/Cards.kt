@@ -297,7 +297,7 @@ private fun Tile(on: OnTile, dot: Stands?, isLarge: Boolean) {
         Box(Modifier.size(if (isLarge) 64.dp else 38.dp).box(look.chosen, if (isLarge) 18.dp else 12.dp), Alignment.Center) {
             when (on) {
                 is OnTile.ASign -> Drawn(on.sign, sign, look.ink)
-                is OnTile.ALogo -> Drawn(on.logo, sign)
+                is OnTile.ALogo -> Drawn(on.logo, sign, look.ink)
                 is OnTile.ALetter -> Letter(on.of, isLarge)
                 is OnTile.AFace -> Face(on.face, if (isLarge) FaceSize.Large else FaceSize.Small)
                 is OnTile.AProvider -> {
@@ -476,6 +476,24 @@ fun CodeBox(text: String, copy: Words? = null, isWhole: Boolean = false, onCopy:
             if (isWhole) Whole(text) else Text(own(text), TextLook.code, look.ink, Modifier.horizontalScroll(rememberScrollState()).padding(10.dp))
         }
         if (copy != null) SmallButton(copy, onCopy, sign = Sign.Copy)
+    }
+}
+
+/** A command shown in full, including escaped characters and underlined lookalikes. */
+@Composable
+fun CodeBox(lines: List<Revealed>) {
+    val look = colors
+    val set = remember(lines, look.amber) {
+        buildAnnotatedString {
+            for (line in lines) withStyle(ParagraphStyle(textIndent = TextIndent(restLine = 18.sp))) {
+                val marked = line.text(look.amber)
+                if (marked.isEmpty()) append(' ') else append(marked)
+            }
+        }
+    }
+    val said = remember(lines) { lines.joinToString("\n") { line -> line.parts.joinToString("") { it.text } } }
+    Box(Modifier.fillMaxWidth().box(look.reply, 8.dp)) {
+        BasicText(set, Modifier.semantics { contentDescription = said }.padding(10.dp), LocalLook.current.style(TextLook.code).merge(color = look.ink))
     }
 }
 

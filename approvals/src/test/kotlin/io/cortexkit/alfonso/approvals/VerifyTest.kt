@@ -64,7 +64,7 @@ class VerifyTest : AllowingTest() {
 
     @Composable
     private fun Shown(page: VerifyPage, does: (OnVerify) -> Unit = {}) {
-        ApprovalScreen(site2, null, juniperFace, Means.Fingerprint, { null }, {}, {})
+        ApprovalScreen(site2, null, juniperFace, Means.Fingerprint, { null }, {}, {}, fixtureWords(site2))
         VerifySheet(page, Means.Fingerprint, does, {}, {})
     }
 

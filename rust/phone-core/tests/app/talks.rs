@@ -1498,13 +1498,25 @@ fn a_room_that_was_read_takes_its_alerts_away_and_those_that_come_too_late() {
     world.run(SECOND);
     assert_eq!(world.tags_on_screen(), [other.as_str()]);
     // Google brings one late.
-    world.alert(0, post(5)).unwrap();
-    assert_eq!(world.tags_on_screen().len(), 2);
+    assert_eq!(world.alert(0, post(5)), None);
+    assert_eq!(world.tags_on_screen(), [other.as_str()]);
     world.go_back();
     world.run(SECOND);
     world.go_front();
     world.run(SECOND);
     assert_eq!(world.tags_on_screen(), [other]);
+}
+
+#[test]
+fn a_room_list_can_suppress_a_read_mention_but_not_one_beyond_its_head() {
+    let mut world = with_a_room(&[8]);
+    world.may_alert();
+    world.change_truth(|truth| {
+        truth.read.insert(ROOM.into(), 8);
+    });
+    world.comes_to_rest();
+    assert_eq!(world.alert(0, About::Post(ROOM.into(), 8)), None);
+    assert!(world.alert(0, About::Post(ROOM.into(), 9)).is_some());
 }
 
 #[test]

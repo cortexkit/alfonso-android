@@ -26,9 +26,11 @@ import io.cortexkit.alfonso.bridge.OwnAgreement
 import io.cortexkit.alfonso.bridge.PostLinks
 import io.cortexkit.alfonso.bridge.QuestionId
 import io.cortexkit.alfonso.bridge.Reach
+import io.cortexkit.alfonso.bridge.SilentReason
 import io.cortexkit.alfonso.bridge.RoomPageFacts
 import io.cortexkit.alfonso.bridge.RoomPageRow
 import io.cortexkit.alfonso.bridge.documents.Opens
+import io.cortexkit.alfonso.bridge.words.Target
 import io.cortexkit.alfonso.bridge.features.MembersPage
 import io.cortexkit.alfonso.bridge.members.Act
 import io.cortexkit.alfonso.bridge.members.Did
@@ -109,7 +111,7 @@ class RoomTest : ScreenTest() {
     fun `can't be read, and nothing is on the phone`() = looks("37-cant-read", emptyList(), harbourFacts.copy(trouble = BoardTrouble.CantBeRead))
 
     @Test
-    fun `the computer is away`() = looks("37-away", facts = harbourFacts.copy(reach = Reach.Silent(at(12, 6))))
+    fun `the computer is away`() = looks("37-away", facts = harbourFacts.copy(reach = Reach.Silent(at(12, 6), SilentReason.NoAnswer)))
 
     @Test
     fun `it doesn't come together with the other computers, and can't be repaired from here`() = looks("37-fault", facts = harbourFacts.copy(fault = Fault.Collided, canPost = false))
@@ -451,7 +453,7 @@ class RoomTest : ScreenTest() {
             tapsWords("sizes.md")
             assertEquals(emptyList<ToRoom>(), led)
             tapsWords("Tide tables")
-            assertEquals("the web always opens", listOf<ToRoom>(ToRoom.Link(Opens.Web("https://tides.example/harbour"), LinkIn.Elsewhere)), led)
+            assertEquals("the web always opens", listOf<ToRoom>(ToRoom.Web(Target.Web("https://tides.example/harbour", null))), led)
             led.clear()
             page = RoomShown(naming, harbourFacts, namingLinks)
             waitForIdle()

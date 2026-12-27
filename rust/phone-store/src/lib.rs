@@ -80,8 +80,8 @@ use std::sync::Arc;
 use phone_views::{Input, Saved};
 
 pub use alerts::{
-    ALERTS_KEPT, AlertStore, Confirmation, Handled, KnownSecret, NamedKey, NamedKeys, NewSecret,
-    NewTicket, PhoneKey, Sender, Shown,
+    ALERTS_KEPT, AlertStore, Handled, KnownSecret, NamedKey, NamedKeys, NewSecret, NewTicket,
+    PhoneKey, Sender, Shown,
 };
 pub use cache::{
     Cache, CachePart, CacheSizes, CacheStart, CardBytes, KeptCardView, KeptCards, KeptChat,

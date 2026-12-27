@@ -60,9 +60,14 @@ struct Question {
     is_status: bool,
 }
 
-fn time(now: Now) -> TheirNow {
+fn time(now: Now, facts: &Facts) -> TheirNow {
+    let lasting = facts.lasting(now);
     let Now { steady, real } = now;
-    TheirNow { steady, real }
+    TheirNow {
+        steady,
+        real,
+        lasting,
+    }
 }
 
 fn call(its: TheirCall) -> Call {
@@ -150,7 +155,7 @@ impl Installing {
         let records = records.and_then(|records| serde_json::from_slice(records).ok());
         self.records = records.unwrap_or_default();
         let all = self.records.clone().into_iter().collect();
-        let (rules, actions) = Rules::start(all, time(turn.now));
+        let (rules, actions) = Rules::start(all, time(turn.now, turn.facts));
         self.rules = Some(rules);
         for action in actions {
             // Those that are too old to ask about are forgotten, and nothing else happens here.
@@ -180,7 +185,7 @@ impl Installing {
         let mut events = VecDeque::from([event]);
         while let Some(event) = events.pop_front() {
             let Some(rules) = &mut self.rules else { break };
-            for action in rules.handle(event, time(turn.now)) {
+            for action in rules.handle(event, time(turn.now, turn.facts)) {
                 events.extend(self.does(action, turn));
             }
         }

@@ -441,7 +441,7 @@ impl Screens {
             }
             Given::Question(Question {
                 number,
-                ask: Ask::Check(check),
+                ask: Ask::Check { check, .. },
             }) => self.checks.push((number, *check)),
             Given::Question(Question {
                 number,
@@ -487,7 +487,10 @@ impl Screens {
             }) if self.makes == MakesKeys::Slowly => self.slow.push((number, key)),
             Given::Question(Question {
                 number,
-                ask: Ask::SignApproval { key, what, message },
+                ask:
+                    Ask::SignApproval {
+                        key, what, message, ..
+                    },
             }) => {
                 assert!(self.prompts.is_empty(), "two prompts");
                 self.prompts.push((number, key, what, message));
@@ -718,6 +721,7 @@ impl Screens {
                 page,
                 face,
                 text,
+                ..
             } => {
                 let last = self.approval.as_ref().filter(|(last, _)| *last == number);
                 let before = self.approval_opened.replace(opened.clone());
@@ -773,7 +777,7 @@ impl Screens {
                 }
                 page.links_came += 1;
                 for (target, opens) in news.links {
-                    assert!(!matches!(target, Target::Web(_) | Target::Nothing));
+                    assert!(!matches!(target, Target::Web { .. } | Target::Nothing));
                     page.links.retain(|(its, _)| *its != target);
                     page.links.push((target, opens));
                 }

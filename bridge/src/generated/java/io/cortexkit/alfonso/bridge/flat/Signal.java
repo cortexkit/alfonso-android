@@ -35,28 +35,32 @@ public final class Signal extends Table {
   public io.cortexkit.alfonso.bridge.flat.PhoneNetwork network() { return network(new io.cortexkit.alfonso.bridge.flat.PhoneNetwork()); }
   public io.cortexkit.alfonso.bridge.flat.PhoneNetwork network(io.cortexkit.alfonso.bridge.flat.PhoneNetwork obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public boolean isMetered() { int o = __offset(10); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public boolean isAllowed() { int o = __offset(12); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public String code() { int o = __offset(12); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer codeAsByteBuffer() { return __vector_as_bytebuffer(12, 1); }
+  public ByteBuffer codeInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 12, 1); }
+  public boolean isAllowed() { int o = __offset(14); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public io.cortexkit.alfonso.bridge.flat.AlertsAre how() { return how(new io.cortexkit.alfonso.bridge.flat.AlertsAre()); }
-  public io.cortexkit.alfonso.bridge.flat.AlertsAre how(io.cortexkit.alfonso.bridge.flat.AlertsAre obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public String review() { int o = __offset(16); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer reviewAsByteBuffer() { return __vector_as_bytebuffer(16, 1); }
-  public ByteBuffer reviewInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 16, 1); }
+  public io.cortexkit.alfonso.bridge.flat.AlertsAre how(io.cortexkit.alfonso.bridge.flat.AlertsAre obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public String review() { int o = __offset(18); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer reviewAsByteBuffer() { return __vector_as_bytebuffer(18, 1); }
+  public ByteBuffer reviewInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 18, 1); }
   public io.cortexkit.alfonso.bridge.flat.Sizes sizes() { return sizes(new io.cortexkit.alfonso.bridge.flat.Sizes()); }
-  public io.cortexkit.alfonso.bridge.flat.Sizes sizes(io.cortexkit.alfonso.bridge.flat.Sizes obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public String file() { int o = __offset(20); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer fileAsByteBuffer() { return __vector_as_bytebuffer(20, 1); }
-  public ByteBuffer fileInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 20, 1); }
-  public String name() { int o = __offset(22); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer nameAsByteBuffer() { return __vector_as_bytebuffer(22, 1); }
-  public ByteBuffer nameInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 22, 1); }
+  public io.cortexkit.alfonso.bridge.flat.Sizes sizes(io.cortexkit.alfonso.bridge.flat.Sizes obj) { int o = __offset(20); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public String file() { int o = __offset(22); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer fileAsByteBuffer() { return __vector_as_bytebuffer(22, 1); }
+  public ByteBuffer fileInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 22, 1); }
+  public String name() { int o = __offset(24); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer nameAsByteBuffer() { return __vector_as_bytebuffer(24, 1); }
+  public ByteBuffer nameInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 24, 1); }
   public io.cortexkit.alfonso.bridge.flat.CallReport report() { return report(new io.cortexkit.alfonso.bridge.flat.CallReport()); }
-  public io.cortexkit.alfonso.bridge.flat.CallReport report(io.cortexkit.alfonso.bridge.flat.CallReport obj) { int o = __offset(24); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.CallReport report(io.cortexkit.alfonso.bridge.flat.CallReport obj) { int o = __offset(26); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createSignal(FlatBufferBuilder builder,
       int variant,
       int onScreenOffset,
       int networkOffset,
       boolean isMetered,
+      int codeOffset,
       boolean isAllowed,
       int howOffset,
       int reviewOffset,
@@ -64,13 +68,14 @@ public final class Signal extends Table {
       int fileOffset,
       int nameOffset,
       int reportOffset) {
-    builder.startTable(11);
+    builder.startTable(12);
     Signal.addReport(builder, reportOffset);
     Signal.addName(builder, nameOffset);
     Signal.addFile(builder, fileOffset);
     Signal.addSizes(builder, sizesOffset);
     Signal.addReview(builder, reviewOffset);
     Signal.addHow(builder, howOffset);
+    Signal.addCode(builder, codeOffset);
     Signal.addNetwork(builder, networkOffset);
     Signal.addOnScreen(builder, onScreenOffset);
     Signal.addIsAllowed(builder, isAllowed);
@@ -79,20 +84,21 @@ public final class Signal extends Table {
     return Signal.endSignal(builder);
   }
 
-  public static void startSignal(FlatBufferBuilder builder) { builder.startTable(11); }
+  public static void startSignal(FlatBufferBuilder builder) { builder.startTable(12); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addOnScreen(FlatBufferBuilder builder, int onScreenOffset) { builder.addOffset(1, onScreenOffset, 0); }
   public static int createOnScreenVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startOnScreenVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addNetwork(FlatBufferBuilder builder, int networkOffset) { builder.addOffset(2, networkOffset, 0); }
   public static void addIsMetered(FlatBufferBuilder builder, boolean isMetered) { builder.addBoolean(3, isMetered, false); }
-  public static void addIsAllowed(FlatBufferBuilder builder, boolean isAllowed) { builder.addBoolean(4, isAllowed, false); }
-  public static void addHow(FlatBufferBuilder builder, int howOffset) { builder.addOffset(5, howOffset, 0); }
-  public static void addReview(FlatBufferBuilder builder, int reviewOffset) { builder.addOffset(6, reviewOffset, 0); }
-  public static void addSizes(FlatBufferBuilder builder, int sizesOffset) { builder.addOffset(7, sizesOffset, 0); }
-  public static void addFile(FlatBufferBuilder builder, int fileOffset) { builder.addOffset(8, fileOffset, 0); }
-  public static void addName(FlatBufferBuilder builder, int nameOffset) { builder.addOffset(9, nameOffset, 0); }
-  public static void addReport(FlatBufferBuilder builder, int reportOffset) { builder.addOffset(10, reportOffset, 0); }
+  public static void addCode(FlatBufferBuilder builder, int codeOffset) { builder.addOffset(4, codeOffset, 0); }
+  public static void addIsAllowed(FlatBufferBuilder builder, boolean isAllowed) { builder.addBoolean(5, isAllowed, false); }
+  public static void addHow(FlatBufferBuilder builder, int howOffset) { builder.addOffset(6, howOffset, 0); }
+  public static void addReview(FlatBufferBuilder builder, int reviewOffset) { builder.addOffset(7, reviewOffset, 0); }
+  public static void addSizes(FlatBufferBuilder builder, int sizesOffset) { builder.addOffset(8, sizesOffset, 0); }
+  public static void addFile(FlatBufferBuilder builder, int fileOffset) { builder.addOffset(9, fileOffset, 0); }
+  public static void addName(FlatBufferBuilder builder, int nameOffset) { builder.addOffset(10, nameOffset, 0); }
+  public static void addReport(FlatBufferBuilder builder, int reportOffset) { builder.addOffset(11, reportOffset, 0); }
   public static int endSignal(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

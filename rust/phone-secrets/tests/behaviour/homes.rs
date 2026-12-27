@@ -20,7 +20,7 @@ fn asked(says: &[Option<String>]) -> (Secrets, Kept) {
         let index = (0..3).find(|index| key(*index) == call.computer).unwrap();
         match &says[index] {
             Some(says) => ends(&mut all, &call, says.as_bytes()),
-            None => drop(all.ended(call.id, End::NotSent, NOW)),
+            None => drop(all.ended(call.id, End::NotSent, clocks(NOW))),
         }
     }
     let kept = all.page(NOW).kept;
@@ -102,7 +102,7 @@ fn a_way_to_keep_secrets_of_tomorrow_is_never_taken_for_one_of_today() {
     all.open(NOW);
     let call = only_call(&all.orders(), "secret.home");
     assert!(
-        all.ended(call.id, End::Answer(tomorrow.as_bytes()), NOW)
+        all.ended(call.id, End::Answer(tomorrow.as_bytes()), clocks(NOW))
             .is_some()
     );
     assert_eq!(all.page(NOW).kept, Kept::NotFound);
@@ -114,7 +114,7 @@ fn a_way_to_keep_secrets_of_tomorrow_is_never_taken_for_one_of_today() {
         json!({"mode": "cloud", "secrets": []}),
         json!({"mode": null, "secrets": []}),
     ] {
-        let _ = all.ended(call.id, End::Answer(&answer(body)), NOW);
+        let _ = all.ended(call.id, End::Answer(&answer(body)), clocks(NOW));
         assert_eq!(all.page(NOW).trouble, Some(ListTrouble::Unreadable));
         // The last list stays.
         assert_eq!(shown(&all).cards.len(), 1);
@@ -151,7 +151,7 @@ fn the_page_goes_over_and_its_sheets_end() {
     let orders = all.orders();
     let list = the_list_of_the_page(&all, &orders);
     assert_eq!(list.computer, key(0));
-    all.ended(list.id, End::NotKnown, NOW);
+    all.ended(list.id, End::NotKnown, clocks(NOW));
     assert_eq!(all.page(NOW).kept, keeper(1, true));
     assert_eq!(all.page(NOW).list, None);
     assert_eq!(all.sheet(), None);
@@ -171,7 +171,7 @@ fn the_page_goes_over_and_its_sheets_end() {
     all.open(NOW);
     let orders = all.orders();
     let list = the_list_of_the_page(&all, &orders);
-    all.ended(list.id, End::NotKnown, NOW);
+    all.ended(list.id, End::NotKnown, clocks(NOW));
     for order in all.orders() {
         if let Order::Remember(bytes) = order {
             memory = Some(bytes);
@@ -196,7 +196,7 @@ fn a_list_stays_when_nobody_answers() {
     let mut all = opened(1, &github(&[], &[]));
     all.open(NOW);
     for call in calls(&all.orders(), "secret.home") {
-        all.ended(call.id, End::NotKnown, NOW);
+        all.ended(call.id, End::NotKnown, clocks(NOW));
     }
     let page = all.page(NOW);
     assert_eq!(page.kept, keeper(0, true));
@@ -210,7 +210,7 @@ fn a_computer_that_cannot_tell_is_named_and_asked_again() {
     let mut all = paired(1);
     all.open(NOW);
     let call = only_call(&all.orders(), "secret.home");
-    all.ended(call.id, End::Refused("busy"), NOW);
+    all.ended(call.id, End::Refused("busy"), clocks(NOW));
     let page = all.page(NOW);
     assert_eq!((page.kept, page.silent), (Kept::NotFound, vec![at(0)]));
     all.session(&key(0), false, NOW);
@@ -232,7 +232,7 @@ fn a_vault_that_does_not_know_the_phone_is_told_its_keys_once() {
     ends(&mut all, &list, &refusal("phone_not_registered"));
     assert_eq!(all.orders(), [Order::Register(key(0))]);
     assert!(all.page(NOW).is_reading);
-    all.registered(&key(0), Ok(()), NOW);
+    all.registered(&key(0), Ok(()), clocks(NOW));
     let again = only_call(&all.orders(), "secret.list");
     ends(&mut all, &again, &refusal("phone_not_registered"));
     assert_eq!(all.orders(), []);
@@ -246,7 +246,7 @@ fn a_vault_that_does_not_know_the_phone_is_told_its_keys_once() {
 #[test]
 fn a_page_that_can_only_be_read_offers_nothing() {
     let mut all = opened(1, &github(&[grant('a', "live")], &[]));
-    all.registered(&key(0), Err(Some("phone_key_conflict")), NOW);
+    all.registered(&key(0), Err(Some("phone_key_conflict")), clocks(NOW));
     let page = all.page(NOW);
     assert_eq!(page.no_changes, Some(NoChanges::OtherKeys));
     assert!(!page.can_add);

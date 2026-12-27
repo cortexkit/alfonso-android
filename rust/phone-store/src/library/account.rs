@@ -134,6 +134,63 @@ impl LibraryStore {
         Ok(account.map(|account| account.account.clone()))
     }
 
+    /// Gets the token and the names the account answered about from the same account row.
+    #[allow(clippy::type_complexity)]
+    pub fn for_device_rename(
+        &self,
+    ) -> Result<Option<(Zeroizing<String>, Option<String>, Option<String>)>, Error> {
+        self.sent.with_key(|key| {
+            self.sent.file.read(|connection| {
+                let Some(mut account) = Account::read(connection, key)? else {
+                    return Ok(None);
+                };
+                let (known, refused) = connection.query_row(
+                    "SELECT known_name, refused_name FROM account",
+                    [],
+                    |row| Ok((row.get(0)?, row.get(1)?)),
+                )?;
+                Ok(Some((
+                    Zeroizing::new(std::mem::take(&mut account.token)),
+                    known,
+                    refused,
+                )))
+            })
+        })
+    }
+
+    /// An answer from the service counts only for the sign-in that asked for it.
+    pub fn keep_device_rename_answer(
+        &self,
+        token: &str,
+        name: &str,
+        accepted: bool,
+    ) -> Result<(), Error> {
+        self.sent.with_key(|key| {
+            self.sent.write(|transaction| {
+                if Account::read(transaction, key)?.is_some_and(|account| account.token == token) {
+                    let sql = if accepted {
+                        "UPDATE account SET known_name = ?1, refused_name = NULL"
+                    } else {
+                        "UPDATE account SET refused_name = ?1"
+                    };
+                    transaction.execute(sql, [name])?;
+                }
+                Ok(())
+            })
+        })
+    }
+
+    /// Changing the name lets the phone try the old name again, if the person later changes back.
+    pub fn forget_refused_device_name(&self) -> Result<(), Error> {
+        self.sent.write(|transaction| {
+            transaction.execute(
+                "UPDATE account SET refused_name = NULL WHERE refused_name IS NOT NULL",
+                [],
+            )?;
+            Ok(())
+        })
+    }
+
     fn read_enrollment(&self, name: &str) -> Result<Option<Zeroizing<Vec<u8>>>, StoreError> {
         let read = self.sent.with_key(|key| {
             let sealed = self.sent.file.read(|connection| {

@@ -1,0 +1,27 @@
+heading “Spending Tracker asks, On studio”  16,40.7 282x39
+    16,40.7 165.7x21 Spending Tracker asks
+    35,61.7 55.7x18 On studio
+button “Close”  300,38 44x44
+text “This version of Alfonso can’t read what Spending Tracker asks for, so it can’t be allowed here. You can still decline it.”  24,98 312x60
+    24,98 312x60 in 3 lines This version of Alfonso can’t read what Spending Tracker asks for, so it can’t be allowed here. You can still decline it.
+heading “Approve media spending”  30,176 211.3x25
+    30,176 211.3x25 Approve media spending
+text “Make one 10-second video? Estimated cost $1.12, $1.68 to reserve. No allowance set. Allow it once?”  30,206 300x60
+    30,206 300x60 in 3 lines Make one 10-second video? Estimated cost $1.12, $1.68 to reserve. No allowance set. Allow it once?
+text “Output, one 10-second video”  16,290 328x50
+    32,304.7 48.7x21 Output
+    199.3,305.7 128.7x19 one 10-second video
+text “Provider, example-provider”  16,340 328x50
+    32,354.7 60x21 Provider
+    220.3,355.7 107.7x19 example-provider
+text “Model, example-model”  16,390 328x50
+    32,404.7 44.7x21 Model
+    232,405.7 96x19 example-model
+text “Cost, Estimated $1.12, $1.68 to reserve”  16,440 328x50
+    32,454.7 33x21 Cost
+    119.3,455.7 208.7x19 Estimated $1.12, $1.68 to reserve
+text “Why approval is needed, No allowance set.”  16,490 328x50
+    32,504.7 169.7x21 Why approval is needed
+    217.3,505.7 110.7x19 No allowance set.
+button “Don't allow”  16,728 328x52
+    141,743.7 78x21 Don't allow

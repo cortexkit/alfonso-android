@@ -200,6 +200,11 @@ impl Documents {
                 self.close(view);
                 self.loads.insert(LoadId::Page(view), Load::new(opening));
             }
+            Event::OpenLink(view, opening, words) => {
+                self.close(view);
+                self.loads
+                    .insert(LoadId::Page(view), Load::new(opening).said_as(words));
+            }
             Event::Load(view) => {
                 if let Some(load) = self.loads.get_mut(&LoadId::Page(view)) {
                     load.wants_all = true;

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -39,6 +40,7 @@ import io.cortexkit.alfonso.ui.DeskChatBar
 import io.cortexkit.alfonso.ui.Covered
 import io.cortexkit.alfonso.ui.Empty
 import io.cortexkit.alfonso.ui.GroupButton
+import io.cortexkit.alfonso.ui.LocalLifts
 import io.cortexkit.alfonso.ui.Note
 import io.cortexkit.alfonso.ui.RoundButton
 import io.cortexkit.alfonso.ui.Sign
@@ -50,6 +52,7 @@ import io.cortexkit.alfonso.ui.WithBar
 import io.cortexkit.alfonso.ui.Words
 import io.cortexkit.alfonso.ui.clock
 import io.cortexkit.alfonso.ui.rememberIsCovered
+import io.cortexkit.alfonso.ui.rememberLifts
 import io.cortexkit.alfonso.ui.rememberTalk
 import io.cortexkit.alfonso.ui.rememberTalkSlide
 import io.cortexkit.alfonso.ui.own
@@ -96,7 +99,7 @@ internal const val LIT = 2_400
 fun ChatScreen(
     page: ChatShown?, around: AroundChat, offered: OfferedInChat, remark: Sentence?, covered: Covered?, pictures: ChatPicturesFrom, does: (OnChatPage) -> Unit, goes: (ToChat) -> Unit,
     onBack: (() -> Unit)? = null, onNewest: (Boolean) -> Unit = {}, transcriptTitle: String? = null,
-    onDetails: (() -> Unit)? = null, retainedPlace: TalkPlace? = null, isLive: Boolean = true, start: @Composable () -> Unit = {},
+    onDetails: (() -> Unit)? = null, retainedPlace: TalkPlace? = null, isLive: Boolean = true, programs: ChatPrograms? = null, start: @Composable () -> Unit = {},
 ) = BoxWithConstraints(Modifier.fillMaxSize()) {
     val density = LocalDensity.current
     val direction = LocalLayoutDirection.current
@@ -106,7 +109,7 @@ fun ChatScreen(
     val width = minOf(constraints.maxWidth - edges.getLeft(density, direction) - edges.getRight(density, direction), with(density) { widest.roundToPx() }).coerceAtLeast(1)
     val zone = clock().zone
     val setting = remember(width, density, letters, zone) { Setting(width, density.density, density.fontScale, letters, zone) }
-    InWidth(page, around, offered, remark, covered, pictures, does, goes, onBack, onNewest, start, setting, transcriptTitle, widest, onDetails, retainedPlace, isLive)
+    InWidth(page, around, offered, remark, covered, pictures, does, goes, onBack, onNewest, start, setting, transcriptTitle, widest, onDetails, retainedPlace, isLive, programs)
 }
 
 /** A work uses the chat's rows, but never opens a message field. */
@@ -125,13 +128,14 @@ private val ReadOnly = OfferedInChat(calls = false, quotes = false, takesBackWai
 @Composable
 fun ChatAtMessage(
     page: ChatShown?, around: AroundChat, offered: OfferedInChat, pictures: ChatPicturesFrom, does: (OnChatPage) -> Unit, goes: (ToChat) -> Unit, onBack: () -> Unit, onNewest: () -> Unit,
-) = WithBar({ BarButton(say(R.string.chat_to_newest), onNewest) }) { covered -> ChatScreen(page, around, offered, null, covered, pictures, does, goes, onBack) }
+    programs: ChatPrograms? = null,
+) = WithBar({ BarButton(say(R.string.chat_to_newest), onNewest) }) { covered -> ChatScreen(page, around, offered, null, covered, pictures, does, goes, onBack, programs = programs) }
 
 @Composable
 private fun InWidth(
     page: ChatShown?, around: AroundChat, offered: OfferedInChat, remark: Sentence?, covered: Covered?, pictures: ChatPicturesFrom, does: (OnChatPage) -> Unit, goes: (ToChat) -> Unit,
     onBack: (() -> Unit)?, onNewest: (Boolean) -> Unit, start: @Composable () -> Unit, setting: Setting, transcriptTitle: String?,
-    widest: Dp, onDetails: (() -> Unit)?, retainedPlace: TalkPlace?, isLive: Boolean,
+    widest: Dp, onDetails: (() -> Unit)?, retainedPlace: TalkPlace?, isLive: Boolean, programs: ChatPrograms?,
 ) {
     val facts = page?.facts
     val work = (facts?.whose as? Whose.Work)?.title ?: transcriptTitle
@@ -171,7 +175,7 @@ private fun InWidth(
     }
     val clock = clock()
     val posts = remember(around, clock) { PostWords(around.computers, { around.name }, around.isOffline, clock, around.computer, around.modelName) }
-    val known = remember(around, offered, pictures, faces, texts, slide, posts, talk, does, goes) { InPieces(around, offered, pictures, faces, texts, slide, posts, talk::keeps, does, goes) }
+    val known = remember(around, offered, pictures, faces, texts, slide, posts, talk, does, goes, programs) { InPieces(around, offered, pictures, faces, texts, slide, posts, talk::keeps, does, goes, programs) }
     // Not inside of the bar, whose letters grow less than those of the page.
     var choosesLevel by rememberSaveable { mutableStateOf(false) }
     if (choosesLevel && !noTranscript) Levels(facts?.level, around.name, does) { choosesLevel = false }
@@ -180,19 +184,21 @@ private fun InWidth(
     val instead = (why as? Why.Restoring)?.text?.let(::own) ?: facts?.let { ChatWords.shows(it.shows, around.name, around.computer)?.let { words -> say(words) } }
     val rows = list?.pieces.orEmpty()
     val atFoot = why == Why.NotBackedUp && rows.isNotEmpty()
-    TalkPage(
-        work?.let(::own) ?: say(fonsoName(around.name)), onBack ?: {}, say(R.string.page_back), rows, { it.key }, ::sortOf, covered, talk,
-        bar = if (onBack != null || work != null) null else ({ TopOf(around, offered, start, { choosesLevel = true }, goes, onDetails) }),
-        second = if (work != null && around.computer != null) say(computerName(around.computer)) else null,
-        actions = if (work != null && !noTranscript) ({ GroupButton(Sign.Gear, say(R.string.chat_detail), { choosesLevel = true }) }) else null,
-        under = { Under(remark, facts, around, hasRows = rows.isNotEmpty(), instead.takeUnless { atFoot }) { does(OnChatPage.HasReadRemark) } },
-        empty = { if (instead != null) Empty(instead, if (shown == Shows.NoMessages) Sign.Bubble else Sign.Away) },
-        hasCome = noTranscript || list != null && (rows.isNotEmpty() || shown != Shows.Nothing),
-        over = if (!noTranscript && (onBack == null || work != null) && (talk.isAway || facts?.below == Edge.More)) ({
-            RoundButton(Sign.Down, say(R.string.chat_to_newest), { if (facts?.below == Edge.More) does(OnChatPage.Chat(OnChat.ToEnd)) else talk.toNewest() })
-        }) else null,
-        heightOf = { it.height }, slide = slide, isLow = true, widest = widest,
-    ) { _, piece -> OnePiece(piece, known, isLit = piece.row.key == lit) { lit = null } }
+    CompositionLocalProvider(LocalLifts provides rememberLifts()) {
+        TalkPage(
+            work?.let(::own) ?: say(fonsoName(around.name)), onBack ?: {}, say(R.string.page_back), rows, { it.key }, ::sortOf, covered, talk,
+            bar = if (onBack != null || work != null) null else ({ TopOf(around, offered, start, { choosesLevel = true }, goes, onDetails) }),
+            second = if (work != null && around.computer != null) say(computerName(around.computer)) else null,
+            actions = if (work != null && !noTranscript) ({ GroupButton(Sign.Gear, say(R.string.chat_detail), { choosesLevel = true }) }) else null,
+            under = { Under(remark, facts, around, hasRows = rows.isNotEmpty(), instead.takeUnless { atFoot }) { does(OnChatPage.HasReadRemark) } },
+            empty = { if (instead != null) Empty(instead, if (shown == Shows.NoMessages) Sign.Bubble else Sign.Away) },
+            hasCome = noTranscript || list != null && (rows.isNotEmpty() || shown != Shows.Nothing),
+            over = if (!noTranscript && (onBack == null || work != null) && (talk.isAway || facts?.below == Edge.More)) ({
+                RoundButton(Sign.Down, say(R.string.chat_to_newest), { if (facts?.below == Edge.More) does(OnChatPage.Chat(OnChat.ToEnd)) else talk.toNewest() })
+            }) else null,
+            heightOf = { it.height }, slide = slide, isLow = true, widest = widest,
+        ) { _, piece -> OnePiece(piece, known, isLit = piece.row.key == lit) { lit = null } }
+    }
 }
 
 private val UsualBar = MarkBar()

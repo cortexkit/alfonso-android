@@ -87,6 +87,13 @@ class PageState internal constructor(internal val list: LazyListState) {
     /** Nothing lies above what is seen. */
     val isAtStart: Boolean get() = !list.canScrollBackward
 
+    /** Rows that intersect the viewport, not the ones the list prepared ahead of a scroll. Read from an effect. */
+    fun visibleKeys(): List<Any> = with(list.layoutInfo) {
+        visibleItemsInfo.mapNotNull { item ->
+            item.key.takeIf { item.offset < viewportEndOffset && item.offset + item.size > viewportStartOffset }
+        }
+    }
+
     /** Back to the beginning with the next measuring, without a way there: the page is about somebody else now. */
     fun beginsAnew() = list.requestScrollToItem(0)
 

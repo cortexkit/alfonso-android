@@ -18,6 +18,7 @@ import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.Older
 import io.cortexkit.alfonso.bridge.PairedRow
 import io.cortexkit.alfonso.bridge.Reach
+import io.cortexkit.alfonso.bridge.SilentReason
 import io.cortexkit.alfonso.bridge.join.Proof
 import io.cortexkit.alfonso.bridge.join.ProofReason
 import io.cortexkit.alfonso.bridge.join.ProxyTrouble
@@ -40,7 +41,7 @@ import org.junit.Test
 
 /** The computers, one of them, and installing a program on it. */
 class ComputersTest : ScreenTest() {
-    private val homePc = PairedRow(homeKey, ComputerName("home-pc", null), Reach.Silent(now - 2 * HOUR), 5, Proof.NotKnownYet, alerts = false)
+    private val homePc = PairedRow(homeKey, ComputerName("home-pc", null), Reach.Silent(now - 2 * HOUR, SilentReason.NoAnswer), 5, Proof.NotKnownYet, alerts = false)
     private fun studioIs(reach: Reach) = studio.copy(reach = reach)
 
     @Test
@@ -73,12 +74,37 @@ class ComputersTest : ScreenTest() {
         looks("20-computer-removed-this-phone") { ComputerScreen(studioIs(Reach.Refused(now - HOUR)), beside, {}, {}) }
     }
 
+    @Test
+    fun `what the computer knows about an unavailable connection`() {
+        val states = listOf(
+            "not-in-account" to Reach.NotPaired(null),
+            "may-be-unpaired" to Reach.Silent(null, SilentReason.MayBeUnpaired),
+            "account-unreachable" to Reach.Silent(null, SilentReason.AccountUnreachable),
+            "link-failed" to Reach.Silent(null, SilentReason.Failed),
+        )
+        for ((name, reach) in states) {
+            looks("20-computer-$name") { ComputerScreen(studioIs(reach), beside, {}, {}) }
+            val heard = mutableListOf<Any>()
+            screen({ ComputerScreen(studioIs(reach), beside, { heard += it }, { heard += it }) }) {
+                if (reach is Reach.NotPaired) {
+                    onAllNodesWithText("Try again").assertCountEquals(0)
+                    inSight("Remove from this phone").performTouchInput { click() }
+                    assertEquals(listOf(OnComputer.Remove), heard)
+                } else {
+                    inSight("Try again").performTouchInput { click() }
+                    assertEquals(listOf(OnComputer.Check), heard)
+                }
+                onAllNodesWithText("Pair again").assertCountEquals(if (name == "may-be-unpaired") 1 else 0)
+            }
+        }
+    }
+
     private val proxy = AccountTrouble.Proxy(ProxyTrouble.NoAnswer)
 
     @Test
     fun `a computer out of reach says what is wrong with the phone's network, and one that was reached doesn't`() {
         looks("20-computer-proxy", Display.all) { ComputerScreen(homePc, beside.copy(fonsos = emptyList(), trouble = proxy), {}, {}) }
-        val outOfReach = listOf(Reach.Silent(now - HOUR), Reach.Connecting(null))
+        val outOfReach = listOf(Reach.Silent(now - HOUR, SilentReason.NoAnswer), Reach.Connecting(null))
         val reached = listOf(Reach.Answering, Reach.Updating, Reach.TooOld(Older.TheOther, now), Reach.Refused(now - HOUR))
         for (reach in outOfReach + reached) screen({ ComputerScreen(studioIs(reach), beside.copy(trouble = proxy), {}, {}) }) {
             onAllNodesWithText("The proxy of this phone’s network", substring = true).assertCountEquals(if (reach in outOfReach) 1 else 0)

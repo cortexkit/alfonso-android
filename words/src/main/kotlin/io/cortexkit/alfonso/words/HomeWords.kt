@@ -14,6 +14,7 @@ import io.cortexkit.alfonso.bridge.PairedRow
 import io.cortexkit.alfonso.bridge.Quiet
 import io.cortexkit.alfonso.bridge.Reach
 import io.cortexkit.alfonso.bridge.RowPart
+import io.cortexkit.alfonso.bridge.SilentReason
 import io.cortexkit.alfonso.bridge.Speech
 import io.cortexkit.alfonso.bridge.Standing
 import io.cortexkit.alfonso.bridge.Unsent
@@ -65,7 +66,15 @@ object HomeWords {
         is Reach.Silent -> notAnswering(reach.lastAnswer, now)
         Reach.Updating -> say(R.string.computer_updating).always()
         is Reach.Refused -> say(R.string.computer_refused).always()
+        is Reach.NotPaired -> say(R.string.computer_not_in_account).always()
         is Reach.TooOld -> tooOld(reach.older, on).always()
+    }
+
+    /** A longer explanation that's only shown on the computer's own page. */
+    fun whySilent(reach: Reach, on: ComputerName): Sentence? = when ((reach as? Reach.Silent)?.reason) {
+        SilentReason.MayBeUnpaired -> say(R.string.computer_may_be_unpaired)
+        SilentReason.AccountUnreachable -> say(R.string.computer_account_unreachable, on.inside())
+        SilentReason.NoAnswer, SilentReason.Failed, null -> null
     }
 
     internal fun tooOld(older: Older, on: ComputerName?): Sentence = when (older) {

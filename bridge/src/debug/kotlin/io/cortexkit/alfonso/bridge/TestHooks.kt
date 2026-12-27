@@ -75,7 +75,7 @@ internal object TestHooks {
     external fun exampleText(): ByteArray
 
     /** The page of a recorded card, read at this moment on a phone that may sign, as bytes. Empty when it isn't a card. */
-    external fun card(card: ByteArray, vault: ByteArray, real: Long, steady: Long): ByteArray
+    external fun card(card: ByteArray, vault: ByteArray, real: Long, steady: Long, picks: ByteArray): ByteArray
 
     /** Reads what Kotlin has written, as the app does, and gives it as Rust writes it. Empty when it can't be read. */
     external fun again(which: Int, written: ByteArray): ByteArray

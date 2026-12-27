@@ -116,7 +116,14 @@ pub struct World {
 
 fn at(steady: Millis) -> (Now, phone_changes::Now) {
     let real = REAL + steady;
-    (Now { steady, real }, phone_changes::Now { steady, real })
+    (
+        Now { steady, real },
+        phone_changes::Now {
+            steady,
+            real,
+            lasting: real,
+        },
+    )
 }
 
 fn key(computer: usize) -> ComputerKey {

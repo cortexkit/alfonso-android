@@ -1,5 +1,7 @@
 package io.cortexkit.alfonso.words
 
+import io.cortexkit.alfonso.approvals.legacy.ApprovalWords
+
 import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.approval.Place
 import io.cortexkit.alfonso.bridge.secrets.At

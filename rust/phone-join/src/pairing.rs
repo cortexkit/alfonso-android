@@ -92,6 +92,7 @@ enum Step {
     Words([String; 4]),
     Question,
     Saving,
+    StillSaving,
 }
 
 /// Without the words, as in [`Progress`].
@@ -108,8 +109,12 @@ impl Step {
             Self::GettingReady => 1,
             Self::Words(_) => 2,
             Self::Question => 3,
-            Self::Saving => 4,
+            Self::Saving | Self::StillSaving => 4,
         }
+    }
+
+    fn was_accepted(&self) -> bool {
+        matches!(self, Self::Saving | Self::StillSaving)
     }
 }
 
@@ -141,6 +146,13 @@ impl Pairing {
                 proves_again: code.proves_again,
                 phase: Phase::LookingAtTheCode,
             },
+            Self::Running(running) if matches!(running.step, Step::StillSaving) => {
+                Page::PairingEnded {
+                    name: running.name.clone(),
+                    why: PairingEnd::StillSaving,
+                    again: PairingEnd::StillSaving.again(),
+                }
+            }
             Self::Running(running) => Page::Pairing {
                 name: running.name.clone(),
                 proves_again: running.proves_again,
@@ -149,7 +161,7 @@ impl Pairing {
                     Step::GettingReady => Phase::GettingReady,
                     Step::Words(words) => Phase::Words(words.clone()),
                     Step::Question => Phase::DidItAccept,
-                    Step::Saving => Phase::ConnectingAgain,
+                    Step::Saving | Step::StillSaving => Phase::ConnectingAgain,
                 },
             },
             Self::Confirming(confirming) => confirming.page(),
@@ -178,7 +190,7 @@ impl Pairing {
         };
         running.used.map(|ends| Kept::PairingUsed {
             name: running.name.clone(),
-            accepted: matches!(running.step, Step::Saving),
+            accepted: running.step.was_accepted(),
             ends,
         })
     }
@@ -187,6 +199,7 @@ impl Pairing {
     pub fn is_free(&self) -> bool {
         match self {
             Self::None | Self::Paired { .. } | Self::Ended { .. } => true,
+            Self::Running(running) => matches!(running.step, Step::StillSaving),
             Self::Confirming(confirming) => !confirming.is_running(),
             _ => false,
         }
@@ -386,7 +399,7 @@ impl Pairing {
             return;
         }
         let had_words = running.step.place() >= 2;
-        let was_accepted = matches!(running.step, Step::Saving);
+        let was_accepted = running.step.was_accepted();
         if had_words || matches!(result, PairingResult::Declined | PairingResult::Proved) {
             running.is_used(&mut world.turn);
         }
@@ -461,6 +474,7 @@ impl Pairing {
             match running.step {
                 // The yes was given and can't be taken back. This ends in a moment.
                 Step::Saving => return,
+                Step::StillSaving => {}
                 Step::Question => turn.act(Action::AnswerPairing(running.pairing, false)),
                 _ => turn.act(Action::CancelPairing(running.pairing)),
             }
@@ -476,7 +490,7 @@ impl Pairing {
         let name = match self {
             Self::Looking { .. } | Self::AwaitingList { .. } => None,
             // Only a file has to be written for it.
-            Self::Running(running) if matches!(running.step, Step::Saving) => return,
+            Self::Running(running) if running.step.was_accepted() => return,
             Self::Running(running) => {
                 turn.act(Action::CancelPairing(running.pairing));
                 running.name.take()
@@ -495,7 +509,9 @@ impl Pairing {
 
     /// Ends whatever runs, because the phone doesn't belong to the account any more.
     pub fn drop_all(&mut self, turn: &mut Turn) {
-        if let Self::Running(running) = self {
+        if let Self::Running(running) = self
+            && !running.step.was_accepted()
+        {
             turn.act(Action::CancelPairing(running.pairing));
         }
         if let Self::Confirming(confirming) = self {
@@ -543,8 +559,13 @@ impl Pairing {
             Self::Running(running) => {
                 let is_over = running.until.is_some_and(|at| world.turn.is_overdue(at));
                 if is_over {
-                    world.turn.act(Action::CancelPairing(running.pairing));
-                    *self = Self::ended(running.name.take(), PairingEnd::DidntFinish);
+                    if running.step.was_accepted() {
+                        running.step = Step::StillSaving;
+                        running.until = None;
+                    } else {
+                        world.turn.act(Action::CancelPairing(running.pairing));
+                        *self = Self::ended(running.name.take(), PairingEnd::DidntFinish);
+                    }
                 }
                 is_over
             }

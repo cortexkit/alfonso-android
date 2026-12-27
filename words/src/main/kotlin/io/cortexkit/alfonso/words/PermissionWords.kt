@@ -35,6 +35,7 @@ import io.cortexkit.alfonso.bridge.permissions.SignedChange
 import io.cortexkit.alfonso.bridge.permissions.SignedState
 import io.cortexkit.alfonso.bridge.permissions.StoppedBy
 import io.cortexkit.alfonso.bridge.permissions.Waiting
+import io.cortexkit.alfonso.bridge.permissions.WentBackNotice
 import io.cortexkit.alfonso.bridge.permissions.WhichComputer
 import io.cortexkit.alfonso.bridge.permissions.WhyLeftOut
 import io.cortexkit.alfonso.bridge.ComputerName as PairedName
@@ -90,6 +91,11 @@ object PermissionWords {
     fun intro(checkedAt: Long?, now: Long): Timed =
         checkedAt?.let { checked(it, now) }?.let { Timed(say(R.string.perm_intro_checked, Filling.Words(it.words)), it.changesAt) } ?: say(R.string.perm_intro).always()
 
+    fun wentBack(notice: WentBackNotice, clock: Clock, now: Long): Timed {
+        val day = clock.date(notice.toMs, now, fullMonth = true)
+        return Timed(say(R.string.perm_went_back, paired(notice.computer).inside(), Filling.Time(day.text)), day.changesAt)
+    }
+
     /** What stands in place of an empty list: that nothing is allowed, if every computer has said so, or that it's being read. */
     fun empty(nothing: Boolean): Sentence = say(if (nothing) R.string.perm_nothing else R.string.perm_reading)
 
@@ -113,7 +119,7 @@ object PermissionWords {
     fun worker(row: Row, fonso: String?): Sentence? = if (row.throughWorker) say(R.string.bell_worker, aFonso(fonso)) else null
 
     /** "Only GET and HEAD requests". Null when there's no such limit. */
-    fun methods(row: Row): Sentence? = SignedWords.methods(row.methods)
+    fun methods(row: Row): Sentence? = OutsideApprovalWords.methods(row.methods)
 
     /** When it ends by itself. Null when it doesn't. */
     fun ends(row: Row, now: Long, clock: Clock): Timed? {
@@ -520,7 +526,7 @@ object PermissionWords {
 
     /** Below the lines of one part: on which computers it counts then, and when it ends. The lines are the owner's own sentences. */
     fun where(part: SheetPart, now: Long, clock: Clock): Timed {
-        val on = part.computers?.let { SignedWords.on(it, areAll = true) } ?: say(R.string.perm_all_computers)
+        val on = part.computers?.let { OutsideApprovalWords.on(it, areAll = true) } ?: say(R.string.perm_all_computers)
         val end = part.endsAtMs?.let { clock.near(it, now) } ?: return on.always()
         return Timed(on.then(say(R.string.lasts_until, Filling.Time(end.text))), end.changesAt)
     }
@@ -536,7 +542,7 @@ object PermissionWords {
             if (sheet.belongsTogether) say(R.string.perm_sheet_whole_again) else null,
             sheet.parts.singleOrNull()?.let { part ->
                 if (part.computers == null) say(R.string.perm_sheet_goes_away_all)
-                else SignedWords.where(part.computers.orEmpty(), areAll = true)?.let { say(R.string.perm_sheet_goes_away, it) }
+                else OutsideApprovalWords.where(part.computers.orEmpty(), areAll = true)?.let { say(R.string.perm_sheet_goes_away, it) }
             },
             if (sheet.asksAgain) say(R.string.perm_ask_will_ask, theFonsoFirst(sheet.holderName)) else null,
             if (sheet.countsAgain.isEmpty()) null else say(R.string.perm_ask_counts_again),
@@ -546,7 +552,7 @@ object PermissionWords {
     /** Why this phone can't sign what stands on the sheet. Then the sheet has no button. */
     fun cannotSign(why: CannotSign, sheet: Sheet): Sentence =
         // The sentence of a card goes on with "You can still decline", and here is nothing to decline.
-        if (why == CannotSign.NotAccepted) say(R.string.perm_here_not_accepted, inside(sheet.computer)) else SignedWords.notHere(why, null, paired(sheet.computer))
+        if (why == CannotSign.NotAccepted) say(R.string.perm_here_not_accepted, inside(sheet.computer)) else OutsideApprovalWords.notHere(why, null, paired(sheet.computer))
 
     /** Below the button, until the end of the sheet was in sight. */
     fun scroll(sheet: Sheet): Sentence = say(if (sheet.change == SignedChange.Confirm) R.string.perm_sheet_scroll else R.string.text_scroll)
@@ -562,7 +568,7 @@ object PermissionWords {
         SheetState.Ready, SheetState.Signing -> null
         is SheetState.NotSigned -> when (val why = state.notSigned) {
             NotSigned.NotVerified -> say(R.string.perm_not_verified)
-            is NotSigned.Time -> SignedWords.time(why.timeState)
+            is NotSigned.Time -> OutsideApprovalWords.time(why.timeState)
             NotSigned.NotPossible -> say(R.string.perm_sheet_not_signed)
         }
     }

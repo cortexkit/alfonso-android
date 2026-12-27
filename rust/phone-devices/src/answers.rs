@@ -102,6 +102,7 @@ fn read(status: u16, retry_after: Option<&str>, body: &[u8]) -> Result<Value, De
         (403, Some("account_deleted")) => DeletionError::Terminal(TerminalReason::AccountDeleted),
         (404, Some("deletion_not_found")) => DeletionError::DeletionNotFound,
         (403, Some("step_up_required")) => DeletionError::StepUpRequired,
+        (409, Some("deletion_not_pending")) => DeletionError::DeletionNotPending,
         // Which organizations they are, no page says. So a list that can't be read takes nothing away from it.
         (409, Some("org_admin_required")) => DeletionError::OrgAdminRequired {
             orgs: serde_json::from_value(answer["orgs"].clone()).unwrap_or_default(),
@@ -115,4 +116,21 @@ fn read(status: u16, retry_after: Option<&str>, body: &[u8]) -> Result<Value, De
         },
         _ => DeletionError::Refused { status },
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_conflict_for_a_cancelled_apple_step_is_not_a_generic_refusal() {
+        assert_eq!(
+            deletion_asked(409, None, br#"{"error":"deletion_not_pending"}"#),
+            Err(DeletionError::DeletionNotPending)
+        );
+        assert_eq!(
+            deletion_asked(409, None, br#"{"error":"unknown_conflict"}"#),
+            Err(DeletionError::Refused { status: 409 })
+        );
+    }
 }

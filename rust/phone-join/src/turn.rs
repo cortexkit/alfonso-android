@@ -15,6 +15,7 @@ pub(crate) struct Turn {
     pub is_tick: bool,
     /// What a sign-in that is begun is for.
     pub purpose: Purpose,
+    pub language: Option<&'static str>,
     last_number: u64,
 }
 
@@ -34,6 +35,7 @@ impl Turn {
             actions: Vec::new(),
             is_tick: false,
             purpose,
+            language: None,
             last_number: 0,
         }
     }

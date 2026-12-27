@@ -63,6 +63,9 @@ sealed interface Step {
         /** How it stands with the sign-in with Apple. */
         val apple: Apple,
     ) : Step
+
+    /** A deletion that Apple was signing in for is no longer pending. */
+    data object Finished : Step
 }
 
 /** What a sign-in and a hold are for. */
@@ -106,6 +109,9 @@ sealed interface Line {
 
     /** The request didn't reach the account, and the account has said so. It can be held once more. */
     data object NotArrived : Line
+
+    /** Another device cancelled the deletion before this step could finish. */
+    data object CancelledMeanwhile : Line
 
     /** "Deleting an account isn't available right now." The way isn't open to this account. */
     data object NotAvailable : Line

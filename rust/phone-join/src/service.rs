@@ -367,42 +367,58 @@ impl Reply {
     }
 }
 
-pub(crate) fn email_start(address: &Address, purpose: Purpose) -> Secret {
+/// A language the account service can use for a sign-in page or email.
+pub fn supported_language(code: &str) -> Option<&'static str> {
+    ["en", "tr", "es", "de", "fr", "zh-Hans"]
+        .into_iter()
+        .find(|lang| *lang == code)
+}
+
+pub(crate) fn email_start(address: &Address, purpose: Purpose, lang: Option<&str>) -> Secret {
     #[derive(Serialize)]
     struct Body<'a> {
         email: &'a str,
         #[serde(skip_serializing_if = "Option::is_none")]
         intent: Option<&'static str>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        lang: Option<&'a str>,
     }
     secret_body(&Body {
         email: address.as_str(),
         intent: purpose.intent(),
+        lang: lang.and_then(supported_language),
     })
 }
 
-/// The first request of a way that needs nothing but what the sign-in is for.
-pub(crate) fn start(purpose: Purpose) -> Secret {
+/// The first request for a passkey or Google.
+pub(crate) fn start(purpose: Purpose, lang: Option<&str>) -> Secret {
     #[derive(Serialize)]
-    struct Body {
+    struct Body<'a> {
         #[serde(skip_serializing_if = "Option::is_none")]
         intent: Option<&'static str>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        lang: Option<&'a str>,
     }
     secret_body(&Body {
         intent: purpose.intent(),
+        lang: lang.and_then(supported_language),
     })
 }
 
 /// The first request for GitHub's or Apple's page.
-pub(crate) fn browser_start(verifier: &Secret, purpose: Purpose) -> Secret {
+pub(crate) fn browser_start(verifier: &Secret, purpose: Purpose, lang: Option<&str>) -> Secret {
     #[derive(Serialize)]
     struct Body<'a> {
         code_challenge: &'a str,
         #[serde(skip_serializing_if = "Option::is_none")]
         intent: Option<&'static str>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        lang: Option<&'a str>,
     }
     secret_body(&Body {
         code_challenge: &challenge(verifier),
         intent: purpose.intent(),
+        lang: lang.and_then(supported_language),
     })
 }
 
@@ -555,7 +571,7 @@ mod tests {
             "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"
         );
         assert_eq!(
-            browser_start(&verifier, Purpose::SignIn).expose(),
+            browser_start(&verifier, Purpose::SignIn, None).expose(),
             r#"{"code_challenge":"E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"}"#
         );
     }

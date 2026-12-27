@@ -130,6 +130,11 @@ impl From<Waiting> for State {
 }
 
 impl Joining {
+    /// What language the app uses for sign-ins begun from now on.
+    pub fn set_language(&mut self, language: Option<&'static str>) {
+        self.world.turn.language = language;
+    }
+
     /// Goes on where the app was when it ended, as far as that is possible, and says what to do first.
     ///
     /// The app counts as in the back until the first [`Event::Front`].

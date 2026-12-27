@@ -70,14 +70,19 @@ impl Folder {
     ///
     /// It doesn't wait until the storage has it for good. That would cost a cheap phone up to 50 ms for each picture, and a
     /// file that an empty battery has cut off is found by its length.
-    pub fn write(&self, name: &str, pixels: u32, colors: &[u8]) -> io::Result<()> {
+    pub fn write(&self, name: &str, pixels: u32, colors: &[u8], at: i64) -> io::Result<()> {
         let mut bytes = Vec::with_capacity(HEAD + colors.len());
         bytes.extend_from_slice(MARK);
         bytes.extend_from_slice(&pixels.to_le_bytes());
         bytes.extend_from_slice(colors);
         let new = self.path.join(format!("{name}.new"));
         let write = || {
-            fs::write(&new, &bytes)?;
+            use std::io::Write;
+            let mut file = fs::File::create(&new)?;
+            file.write_all(&bytes)?;
+            // The cache reads this timestamp on reopening. Do not mix the phone's date into its age.
+            let when = UNIX_EPOCH + std::time::Duration::from_millis(at.max(0).unsigned_abs());
+            file.set_modified(when)?;
             fs::rename(&new, self.path.join(name))
         };
         let mut done = write();
@@ -161,14 +166,15 @@ mod tests {
         let folder = &place.1;
         assert!(folder.list().is_empty(), "there is no folder yet");
         let colors: Vec<u8> = (0..2 * 2 * 4).collect();
-        folder.write("one", 2, &colors).expect("it's written");
+        let at = 1_800_000_000_000;
+        folder.write("one", 2, &colors, at).expect("it's written");
         let bytes = fs::read(place.0.join("pictures/one")).expect("it's there");
         assert_eq!(bytes[..8], *b"FACE\x02\0\0\0");
         assert_eq!(bytes[8..], colors);
         assert!(folder.is_whole("one"));
         let found = folder.list();
         assert_eq!((found[0].name.as_str(), found[0].bytes), ("one", 24));
-        assert!(found[0].written > 1_700_000_000_000);
+        assert_eq!(found[0].written, at);
         folder.delete(&["one", "another"]);
         assert!(!folder.is_whole("one") && place.names().is_empty());
     }
@@ -177,7 +183,7 @@ mod tests {
     fn what_isnt_a_whole_picture_counts_as_gone() {
         let place = Place::new("broken");
         let folder = &place.1;
-        folder.write("one", 2, &[7; 16]).expect("it's written");
+        folder.write("one", 2, &[7; 16], 0).expect("it's written");
         let path = place.0.join("pictures/one");
         let good = fs::read(&path).expect("it's there");
         let another = |at: usize, byte: u8| {
@@ -206,12 +212,12 @@ mod tests {
     fn a_picture_that_was_drawn_too_late_isnt_there() {
         let place = Place::new("late");
         let folder = &place.1;
-        folder.write("one", 1, &[0; 4]).expect("it's written");
+        folder.write("one", 1, &[0; 4], 0).expect("it's written");
         // As the storage does it.
         folder.left.now();
         folder.clear();
         folder
-            .write("two", 1, &[0; 4])
+            .write("two", 1, &[0; 4], 0)
             .expect_err("the account is gone");
         assert!(place.names().is_empty());
     }
@@ -222,7 +228,9 @@ mod tests {
         let folder = &place.1;
         // Something is there under the name that no file can take the place of.
         fs::create_dir_all(place.0.join("pictures/one/more")).expect("a folder");
-        folder.write("one", 1, &[0; 4]).expect_err("it's refused");
+        folder
+            .write("one", 1, &[0; 4], 0)
+            .expect_err("it's refused");
         assert_eq!(place.names(), ["one"]);
     }
 }

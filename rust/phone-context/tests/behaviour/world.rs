@@ -46,6 +46,7 @@ impl Truth {
     }
 }
 
+#[derive(Clone)]
 pub struct Computer {
     pub has_steps: bool,
     pub has_context: bool,
@@ -53,6 +54,7 @@ pub struct Computer {
     pub has_context_watch: bool,
     /// It reads this program's stored sessions.
     pub has_history: bool,
+    pub has_snapshots: bool,
     /// It can read a chat back to its start.
     pub goes_back: bool,
     /// After its store was made anew, it gives the same numbers to other steps.
@@ -92,6 +94,7 @@ impl Computer {
             has_feed_watch: !random.once_in(5),
             has_context_watch: !random.once_in(5),
             has_history: !random.once_in(5),
+            has_snapshots: false,
             goes_back: !random.once_in(6),
             uses_numbers_again: random.once_in(2),
             last_number: 0,
@@ -280,6 +283,7 @@ impl Computer {
             }
             FEED if self.has_steps => self.feed(params),
             HISTORY if self.has_steps => self.history(params),
+            SNAPSHOT if self.has_steps && self.has_snapshots => self.snapshot(params),
             SECTION if self.has_context => self.section(params),
             WHY if self.has_context => self.why(params),
             _ => not_offered(),
@@ -380,6 +384,56 @@ impl Computer {
             json!({"result": {"harness": "pi", "session": "s1", "steps": rows, "earlier_steps": from > 0,
             "undated_steps": stored.len() - dated.len()}}),
         )
+    }
+
+    fn snapshot(&self, params: &Value) -> Answer {
+        let mut expected = json!({"harness": "pi", "session": "s1"});
+        let before = params
+            .get("before")
+            .map(|before| before.as_str().expect("a text"));
+        if let Some(before) = before {
+            expected = with(expected, json!({"before": before, "limit": 500}));
+        }
+        assert_eq!(*params, expected);
+        if before.is_some() && !self.goes_back {
+            return Err(refused("malformed"));
+        }
+        let readable: Vec<_> = self
+            .steps
+            .iter()
+            .filter(|step| self.can_show(step))
+            .collect();
+        let mut dated: Vec<_> = readable
+            .iter()
+            .copied()
+            .filter(|step| !step.has_no_time)
+            .collect();
+        dated.sort_by_key(|step| step.at);
+        let token = |step: &Truth| format!("page {} {}", self.epoch, step.id);
+        let (end, most) = match before {
+            None => (dated.len(), self.newest),
+            Some(before) => match dated.iter().position(|step| token(step) == before) {
+                Some(end) => (end, self.earlier),
+                None => return Err(refused("cursor_expired")),
+            },
+        };
+        let from = end.saturating_sub(most);
+        let steps: Vec<_> = dated[from..end].iter().map(|step| step.row()).collect();
+        let mut result = json!({"harness": "pi", "session": "s1", "steps": steps,
+            "earlier_steps": from > 0, "through": self.cursor(self.head), "undated_steps": readable.len() - dated.len()});
+        if from > 0 {
+            result["next"] = token(dated[from]).into();
+        }
+        if dated[from..end].iter().all(|step| step.input == 0)
+            && let Some(prompt) = dated[..from].iter().rev().find(|step| step.input > 0)
+        {
+            let mut latest = json!({"prompt": prompt.input + prompt.read.unwrap_or(0), "occurred_at_ms": prompt.at});
+            if prompt.is_estimate {
+                latest["estimated"] = json!(["input"]);
+            }
+            result["latest_prompt"] = latest;
+        }
+        Ok(json!({"result": result}))
     }
 
     fn section(&self, params: &Value) -> Answer {

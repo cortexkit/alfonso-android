@@ -276,7 +276,7 @@ fn two_computers_with_one_name_get_a_mark() {
             .collect();
         phone.handle(Input::Computers(paired));
         for (key, _) in computers {
-            phone.reach(key, Reach::Silent { last_answer: None });
+            phone.reach(key, Reach::silent(None));
         }
         phone.draws();
         let silent = phone.bell.facts.silent.iter();

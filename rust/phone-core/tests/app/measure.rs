@@ -27,11 +27,7 @@ struct RealClock(Instant);
 impl Clock for RealClock {
     fn now(&self) -> Time {
         let since = self.0.elapsed().as_millis() as i64;
-        Time {
-            steady: since,
-            awake: since,
-            real: START + since,
-        }
+        Time::unanchored(since, since, START + since)
     }
 
     fn sleep(&self, _: Moment, _: &Arc<Alarm>) -> Option<Duration> {
@@ -111,6 +107,7 @@ fn one_turn(features: fn() -> Vec<phone_feature::Boxed>) -> Duration {
     let fleet = Arc::new(Mutex::new(None));
     let its_fleet = fleet.clone();
     let config = Config {
+        starts: 1,
         phone: phone_core::phone_join::GivenNames::default(),
         computers: Computers::Real,
         folder: folder.path().into(),

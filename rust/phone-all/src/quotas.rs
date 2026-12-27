@@ -155,6 +155,7 @@ impl Quotas {
         let clocks = phone_quotas::Now {
             steady: now.steady,
             real: now.real,
+            lasting: facts.lasting(now),
         };
         let wants = self.rules.handle(event, clocks);
         let mut orders = Vec::new();
@@ -333,7 +334,11 @@ impl Feature for Quotas {
     fn new(_: Random) -> Self {
         Self {
             // Each event brings the time with it, and nothing is waited for before the first one.
-            rules: Rules::new(phone_quotas::Now { steady: 0, real: 0 }),
+            rules: Rules::new(phone_quotas::Now {
+                steady: 0,
+                real: 0,
+                lasting: 0,
+            }),
             numbers: Numbers::default(),
             out: Vec::new(),
             page: None,

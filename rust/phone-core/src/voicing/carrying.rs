@@ -17,10 +17,10 @@ use crate::kotlin::{CommandId, End, Refused, View};
 use crate::storing::Job;
 use crate::work::Work;
 
-fn now_of(time: Time) -> Now {
+pub(super) fn now_of(time: Time) -> Now {
     Now {
         steady: time.steady,
-        real: time.real,
+        real: time.lasting,
     }
 }
 
@@ -34,7 +34,7 @@ fn is_a_name(id: &RecordingId) -> bool {
 impl Work {
     fn voicing(&mut self, now: Time, tell: impl FnOnce(&mut Voicing)) {
         if let Some(voicing) = &mut self.voicing {
-            voicing.now = now_of(now);
+            voicing.now = now;
             tell(voicing);
         }
     }
@@ -49,7 +49,7 @@ impl Work {
             gone.extend(sets);
         }
         let folder = self.voice_folder.clone();
-        let voicing = Voicing::start(found, (in_drafts, gone), folder, now_of(now));
+        let voicing = Voicing::start(found, (in_drafts, gone), folder, now);
         self.voicing = Some(voicing);
     }
 
@@ -118,7 +118,7 @@ impl Work {
     pub(crate) fn voice_tick(&mut self, now: Time) {
         let is_due = |voicing: &Voicing| voicing.wake_at().is_some_and(|at| at <= now.steady);
         if self.voicing.as_ref().is_some_and(is_due) {
-            self.voicing(now, |voicing| voicing.tick(now_of(now)));
+            self.voicing(now, |voicing| voicing.tick(now));
         }
     }
 
@@ -227,7 +227,7 @@ impl Work {
             Some(ComputerId::new(on.as_str()))
         };
         if let Some(voicing) = &mut self.voicing {
-            voicing.now = now_of(now);
+            voicing.now = now;
             voicing.sees(computers);
             voicing.follows_the_fonsos(computer_of);
         }

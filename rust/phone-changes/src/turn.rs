@@ -2,7 +2,6 @@
 
 use crate::events::{Action, ChangeId, LookId, Millis, Now};
 use crate::resets::HoldEnd;
-use crate::vault::Granted;
 
 /// One call of the machine.
 #[derive(Debug)]
@@ -10,8 +9,6 @@ pub(crate) struct Turn {
     pub now: Now,
     pub wake: Option<Millis>,
     pub actions: Vec<Action>,
-    /// What vaults have granted just now. The computers that show the cards have to hear it, and those can be others.
-    pub granted: Vec<Granted>,
     /// The holds for a saved reset that have ended just now. What they leave open concerns all computers.
     pub holds: Vec<HoldEnd>,
     /// Nothing else has happened, so nothing is known to wait in the caller's queue.
@@ -25,7 +22,6 @@ impl Turn {
             now,
             wake: None,
             actions: Vec::new(),
-            granted: Vec::new(),
             holds: Vec::new(),
             is_tick: false,
             last_number: 0,

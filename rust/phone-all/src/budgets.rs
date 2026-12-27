@@ -104,6 +104,7 @@ fn computers(facts: &Facts) -> Vec<phone_budgets::Computer> {
         key: its.key.clone(),
         name: its.name.name.clone(),
         machine: its.machine.clone(),
+        has_small_answers: its.extras.budget_screen,
     };
     computers.map(computer).collect()
 }

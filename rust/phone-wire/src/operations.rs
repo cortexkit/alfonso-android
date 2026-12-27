@@ -38,6 +38,7 @@ pub const OPERATIONS: &[(&str, &str, Kind)] = &[
     (ASTROCYTE, "spend.limits.status", Question),
     (ASTROCYTE, "spend.limits.subscribe", Watch),
     (ASTROCYTE, "usage.cache.steps", Question),
+    (ASTROCYTE, "usage.steps.context", Question),
     (ASTROCYTE, "usage.steps.read", Question),
     (ASTROCYTE, "usage.steps.subscribe", Watch),
     (BASAL, "flow.details", Question),
@@ -77,6 +78,7 @@ pub const OPERATIONS: &[(&str, &str, Kind)] = &[
     // It stores nothing. Only what the person signs then changes something.
     (CINGULATE, "permissions.prepare", Question),
     (CINGULATE, "permissions.revoke", Change),
+    (CINGULATE, "permissions.went_back_seen", Change),
     (CINGULATE, "presence.report", Change),
     (CLAUSTRUM, "access.approve", Change),
     (CLAUSTRUM, "connect.describe", Question),
@@ -279,6 +281,8 @@ pub const OPERATIONS: &[(&str, &str, Kind)] = &[
     (PREFRONTAL, "work.graph", Question),
     (PREFRONTAL, "work.graph_watch", Watch),
     (PREFRONTAL, "work.row", Question),
+    (PREFRONTAL, "worker.control", Change),
+    (PREFRONTAL, "worker.control_state", Question),
     (PREFRONTAL, "worker.roles", Question),
     (STRIATUM, "route.head_choices", Question),
     // It writes the choice down, so that the service that does the job can name it.

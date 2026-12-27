@@ -3,6 +3,7 @@ package io.cortexkit.alfonso.bridge.chat
 
 import io.cortexkit.alfonso.bridge.display.Form
 import io.cortexkit.alfonso.bridge.display.RowCard
+import io.cortexkit.alfonso.bridge.outbox.Address
 import io.cortexkit.alfonso.bridge.outbox.FileId
 import io.cortexkit.alfonso.bridge.outbox.MessageId
 import io.cortexkit.alfonso.bridge.outbox.Offers
@@ -269,6 +270,11 @@ data class Own(
     val files: List<File>,
     /** How it stands. The computers in it are named by their public keys. */
     val state: State,
+    /**
+     * The chat that has refused it, see [Message.refusedBy][io.cortexkit.alfonso.bridge.outbox.Message.refusedBy]. What
+     * is missing is missing there.
+     */
+    val refusedBy: Address?,
     /**
      * The person has taken it back while it waited at its computer, and nobody has said yet whether that has worked.
      */

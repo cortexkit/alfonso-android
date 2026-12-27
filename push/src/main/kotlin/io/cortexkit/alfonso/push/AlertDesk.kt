@@ -100,7 +100,7 @@ internal class AlertDesk(private val file: AlertFile, private val display: Displ
             return
         }
         if (isThere) keepTheRate() else makeRoom(showing)
-        val endsIn = show.endsAt?.let { (it - around.timeOfDay()).coerceAtLeast(1) }
+        val endsIn = show.timeout
         calmly("show one") { display.show(show, endsIn) }
             ?: calmly("show one without its picture") { display.show(show.copy(face = null), endsIn) }
             ?: calmly("the last resort") { display.showSomething() }

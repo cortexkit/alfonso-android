@@ -255,6 +255,7 @@ pub(crate) struct QuestionFacts {
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct ApprovalFacts {
     pub words: Words,
+    pub glance: phone_approval::Glance,
     /// The row may show whose it is. Of a signed approval that names nobody, only what stands outside of its signed text says it. That is
     /// good enough to count it at a Fonso, and not to show their face beside a permission.
     pub shows_fonso: bool,
@@ -653,7 +654,8 @@ pub(crate) fn approval(row: &ApprovalRow, real: Millis) -> Option<Approval<Arc<A
     let fonso = glanced_fonso.or(row.agent_id.as_deref()).map(Into::into);
     let facts = ApprovalFacts {
         shows_fonso,
-        words: approval_words(glance),
+        words: approval_words(&glance),
+        glance,
         by_worker: if protected { worker } else { row.by_worker },
         hard_to_undo: !protected && row.material_damage == Some(true),
         draft: row
@@ -677,12 +679,12 @@ pub(crate) fn approval(row: &ApprovalRow, real: Millis) -> Option<Approval<Arc<A
     })
 }
 
-fn approval_words(glance: phone_approval::Glance) -> Words {
-    match glance.line {
+fn approval_words(glance: &phone_approval::Glance) -> Words {
+    match &glance.line {
         phone_approval::GlanceLine::Unreadable if !glance.protected => Words::Missing,
         line => Words::Approval {
-            line,
-            asker: glance.asker,
+            line: line.clone(),
+            asker: glance.asker.clone(),
         },
     }
 }
@@ -706,7 +708,8 @@ pub(crate) fn unreadable_approval(row: &Unreadable, place: usize) -> Approval<Ar
         counts: true,
         carry: Arc::new(ApprovalFacts {
             shows_fonso,
-            words: approval_words(glance),
+            words: approval_words(&glance),
+            glance,
             by_worker: false,
             hard_to_undo: false,
             draft: None,

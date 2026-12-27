@@ -10,6 +10,7 @@ use crate::model::{LeftOut, Model, Shape};
 pub const SHOWN_BY: &[(&str, &str)] = &[
     ("alfonso_chat", "phone_chat"),
     ("service_answers", "phone_wire"),
+    ("signed_answers", "phone_changes"),
 ];
 
 /// Words from crates that aren't ours, which this tool doesn't read. When such a crate gets another word, the code that is written here
@@ -117,7 +118,11 @@ pub const AT_THE_TOP: &[&str] = &[
 ];
 
 /// Packages with another name than their crate.
-pub const PACKAGES: &[(&str, &str)] = &[("chat_outbox", "outbox"), ("phone_all", "features")];
+pub const PACKAGES: &[(&str, &str)] = &[
+    ("approval_words", "approvalwords"),
+    ("chat_outbox", "outbox"),
+    ("phone_all", "features"),
+];
 
 /// The pages of the features. From here on a page is compared with the one before it.
 pub const PAGE_OF_FEATURE: &str = "phone_all::Page";
@@ -181,6 +186,22 @@ pub const TUPLES: &[(&str, &str, &[&str])] = &[(
 
 /// Members that cross as another type than the one they have in Rust.
 pub const CROSS_AS: &[CrossAs] = &[
+    CrossAs {
+        member: "approval_words::ComparisonWords::rows",
+        ty: "Vec<ApprovalSentenceSlot>",
+        seen_from: &["phone_bytes"],
+        how: "phone_bytes::shown::approval_sentence_slots({})",
+        back: None,
+        example: "random.some::<_, Vec<_>>(|random| random.maybe(make_in_approvalwords_sentence))",
+    },
+    CrossAs {
+        member: "approval_words::SignedWords::lengths",
+        ty: "Vec<ApprovalSentenceSlot>",
+        seen_from: &["phone_bytes"],
+        how: "phone_bytes::shown::approval_sentence_slots({})",
+        back: None,
+        example: "random.some::<_, Vec<_>>(|random| random.maybe(make_in_approvalwords_sentence))",
+    },
     // Rust keeps the list closed, so that nobody can look for a file in another way than its own.
     CrossAs {
         member: "phone_documents::WebPage::files",
@@ -390,6 +411,12 @@ pub const GIVEN_BACK: &[&str] = &[
 ///
 /// A whole variant can stand here, too, of a type that only comes up: then Kotlin can't give it.
 const LEFT_OUT: &[(&str, Option<&str>, Option<&str>)] = &[
+    // The pattern is for the language table; the screen renders the finished parts.
+    (
+        "approval_words::Sentence::key",
+        None,
+        Some("approval_words::Key::Parts"),
+    ),
     // The picture is named beside it, and nobody shows the id.
     ("phone_alerts::Show::fonso", None, None),
     // Rust itself writes into the record what has happened.
@@ -447,7 +474,7 @@ pub fn left_out(path: &str) -> Option<LeftOut> {
 pub const MADE_FOR_TESTS: &[(&str, &str)] = &[
     (
         "phone_alerts::Show",
-        "phone_alerts::Show { tag, group, title, text, public_text, face, ticket, target, ends_at, quiet, fonso: None, not_opened: None }",
+        "phone_alerts::Show { tag, group, title, text, public_text, face, ticket, target, timeout, quiet, fonso: None, not_opened: None }",
     ),
     (
         "phone_notes::Place",
@@ -474,6 +501,26 @@ pub const DOCS_FROM: &[(&str, &str)] = &[
 
 /// Names for members that have none in Rust, where the name of their type says too little.
 const NAMES: &[(&str, &str)] = &[
+    ("approval_words::CheckTitle::Card::0", "title"),
+    ("approval_words::CheckTitle::App::0", "sentence"),
+    ("approval_words::Headline::Card::0", "title"),
+    ("approval_words::Headline::App::0", "sentence"),
+    ("approval_words::Part::Words::0", "text"),
+    ("approval_words::Part::Quoted::0", "text"),
+    ("approval_words::Part::Plain::0", "text"),
+    ("approval_words::Part::Number::0", "number"),
+    ("approval_words::Part::Money::0", "text"),
+    ("approval_words::SettingValue::Own::0", "text"),
+    ("approval_words::SettingValue::App::0", "sentence"),
+    ("approval_words::Covers::Fonso::0", "id"),
+    ("approval_words::Covers::Project::0", "id"),
+    ("approval_words::Covers::Workspace::0", "id"),
+    ("approval_words::Whose::Fonso::0", "id"),
+    ("approval_words::Whose::Computer::0", "id"),
+    ("approval_words::Whose::Plugin::0", "id"),
+    ("approval_words::Whose::Service::0", "id"),
+    ("approval_words::Whose::Project::0", "id"),
+    ("approval_words::Whose::Workspace::0", "id"),
     ("phone_chat::Why::ProgramIsOff::0", "name"),
     ("phone_chat::Why::Restoring::0", "text"),
     ("phone_display::Opens::Artifact::0", "id"),
@@ -514,7 +561,6 @@ const NAMES: &[(&str, &str)] = &[
     ("phone_all::OnMakeupPreview::Shows::0", "tab"),
     ("phone_artifacts::ShortType::Named::0", "word"),
     ("phone_artifacts::About::Link::0", "host"),
-    ("phone_artifacts::Opens::Web::0", "address"),
     ("phone_notices::LeadsTo::Web::0", "address"),
     ("phone_panel::Below::NotChanged::0", "why"),
     ("phone_panel::ListIs::NothingFound::0", "search"),
@@ -541,8 +587,10 @@ const NAMES: &[(&str, &str)] = &[
     ("phone_all::OnRun::TextSize::0", "percent"),
     ("phone_all::SignInsAt::Access::1", "grant"),
     ("phone_all::shells::OnShells::Open::0", "command"),
+    ("phone_worker::Notice::Refused::0", "code"),
     ("phone_automations::GroupKey::Template::0", "template"),
     ("phone_all::OnSecrets::Types::2", "typed"),
+    ("phone_all::OnSecrets::DeleteElsewhere::0", "key"),
     ("phone_core::OnApproval::Send::0", "tap"),
     ("phone_core::OnApproval::Send::1", "typed"),
     ("phone_makeup::Key::Tool::0", "tag"),
@@ -596,10 +644,8 @@ const NAMES: &[(&str, &str)] = &[
     ("phone_core::RowsFrom::Before::0", "row"),
     ("phone_core::CopyIs::There::0", "path"),
     ("phone_core::OnChat::TakesBack::0", "key"),
-    ("phone_documents::Opens::Web::0", "address"),
     ("phone_documents::Opens::Question::0", "question"),
     ("phone_documents::Within::Question::0", "question"),
-    ("phone_documents::State::Leads::0", "address"),
     ("phone_documents::Trouble::Refused::0", "code"),
     ("phone_question::PhotoProblem::Refused::0", "code"),
     ("phone_words::Block::Paragraph::0", "text"),
@@ -609,8 +655,6 @@ const NAMES: &[(&str, &str)] = &[
     ("phone_words::Adds::Items::0", "items"),
     ("phone_words::Adds::Rows::0", "rows"),
     ("phone_words::Named::Fonso::0", "id"),
-    ("phone_words::Target::Web::0", "address"),
-    ("phone_words::Target::Artifact::0", "id"),
     ("phone_words::Target::Question::0", "id"),
     ("phone_bytes::CanAdd::More::0", "count"),
     ("phone_signed::Facts::Permissions::0", "permissions"),

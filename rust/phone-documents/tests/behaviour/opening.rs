@@ -665,11 +665,52 @@ fn an_artifact_that_is_only_a_link_opens_like_one() {
     world.all_ends();
     assert_eq!(
         world.page(view).state,
-        State::Leads("https://example.com/run".into())
+        State::Leads {
+            address: "https://example.com/run".into(),
+            misled: None
+        }
     );
     let view = world.open_artifact(0, "art_00000002");
     world.all_ends();
     assert_eq!(world.trouble(view), Trouble::Gone);
+}
+
+#[test]
+fn a_link_resolved_after_opening_remembers_what_the_person_tapped() {
+    let mut world = World::new(1);
+    world.has_artifact(0, ART, "The run", "");
+    world
+        .computers
+        .get_mut(&computer(0))
+        .unwrap()
+        .artifacts
+        .get_mut(ART)
+        .unwrap()
+        .leads = Some("https://example.org/run".into());
+    let opening = Opening {
+        source: Source::Artifact {
+            computer: computer(0),
+            id: ART.into(),
+        },
+        line: None,
+        name: None,
+        mime: None,
+        within: Within::Elsewhere,
+        artifact_is_page: None,
+    };
+    let view = world.open_as_said(opening, Some("example.com"));
+    world.all_ends();
+    let State::Leads {
+        address,
+        misled: Some(warning),
+    } = &world.page(view).state
+    else {
+        panic!("the opened label must be checked")
+    };
+    assert_eq!(
+        (&**address, &*warning.says, &*warning.leads),
+        ("https://example.org/run", "example.com", "example.org")
+    );
 }
 
 #[test]

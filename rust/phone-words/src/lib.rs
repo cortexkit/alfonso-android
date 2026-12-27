@@ -72,4 +72,4 @@ pub use make::{Alone, Around};
 pub use plain::{Aloud, OneLine, Place, aloud, marked, one_line, plain, table, whole};
 pub use reply::{Growing, document, whole_reply};
 pub use tags::Tags;
-pub use target::{ADDRESS, Link, Target, is_id, links};
+pub use target::{ADDRESS, Link, Misled, Target, is_id, links};

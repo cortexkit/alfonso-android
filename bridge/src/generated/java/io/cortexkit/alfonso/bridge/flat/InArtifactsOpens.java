@@ -41,6 +41,8 @@ public final class InArtifactsOpens extends Table {
   public String address() { int o = __offset(14); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer addressAsByteBuffer() { return __vector_as_bytebuffer(14, 1); }
   public ByteBuffer addressInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 14, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InWordsMisled misled() { return misled(new io.cortexkit.alfonso.bridge.flat.InWordsMisled()); }
+  public io.cortexkit.alfonso.bridge.flat.InWordsMisled misled(io.cortexkit.alfonso.bridge.flat.InWordsMisled obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInArtifactsOpens(FlatBufferBuilder builder,
       int variant,
@@ -48,8 +50,10 @@ public final class InArtifactsOpens extends Table {
       int computerOffset,
       int documentOffset,
       int openingOffset,
-      int addressOffset) {
-    builder.startTable(6);
+      int addressOffset,
+      int misledOffset) {
+    builder.startTable(7);
+    InArtifactsOpens.addMisled(builder, misledOffset);
     InArtifactsOpens.addAddress(builder, addressOffset);
     InArtifactsOpens.addOpening(builder, openingOffset);
     InArtifactsOpens.addDocument(builder, documentOffset);
@@ -59,13 +63,14 @@ public final class InArtifactsOpens extends Table {
     return InArtifactsOpens.endInArtifactsOpens(builder);
   }
 
-  public static void startInArtifactsOpens(FlatBufferBuilder builder) { builder.startTable(6); }
+  public static void startInArtifactsOpens(FlatBufferBuilder builder) { builder.startTable(7); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addReview(FlatBufferBuilder builder, int reviewOffset) { builder.addOffset(1, reviewOffset, 0); }
   public static void addComputer(FlatBufferBuilder builder, int computerOffset) { builder.addOffset(2, computerOffset, 0); }
   public static void addDocument(FlatBufferBuilder builder, int documentOffset) { builder.addOffset(3, documentOffset, 0); }
   public static void addOpening(FlatBufferBuilder builder, int openingOffset) { builder.addOffset(4, openingOffset, 0); }
   public static void addAddress(FlatBufferBuilder builder, int addressOffset) { builder.addOffset(5, addressOffset, 0); }
+  public static void addMisled(FlatBufferBuilder builder, int misledOffset) { builder.addOffset(6, misledOffset, 0); }
   public static int endInArtifactsOpens(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

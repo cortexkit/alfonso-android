@@ -8,7 +8,7 @@ use phone_documents::{Opening, Source, Within};
 use phone_merge::{ComputerKey, Millis, QuestionId};
 use phone_notes::{Document, ListedReview, ReviewId, Reviewed};
 use phone_wire::paths::last_part;
-use phone_words::{Target, signs};
+use phone_words::{Misled, Target, signs};
 
 use crate::kind::{Kind, ShortType};
 use crate::reply::Artifact;
@@ -101,7 +101,12 @@ pub enum Opens {
     /// An artifact that is a finished page of the web, and is shown as one.
     WebPage(Opening),
     /// An address in the browser.
-    Web(Arc<str>),
+    Web {
+        /// The address that opens, even if the title names another site.
+        address: Arc<str>,
+        /// The warning to show if the title and the address name different sites.
+        misled: Option<Misled>,
+    },
     /// Nothing that this phone can show.
     Nothing,
 }
@@ -250,12 +255,15 @@ impl Known<'_> {
         let (kind, about, opens) = if artifact.is_link {
             // Only an address of the web goes to the browser, and none that would start another app.
             let url = match artifact.url.as_deref().map(Target::of) {
-                Some(Target::Web(url)) => Some(url),
+                Some(Target::Web { address: url, .. }) => Some(url),
                 _ => None,
             };
             let host = url.as_deref().and_then(host_of);
             let opens = match &host {
-                Some(_) => url.map_or(Opens::Nothing, Opens::Web),
+                Some(_) => url.map_or(Opens::Nothing, |address| Opens::Web {
+                    misled: Misled::between(&title, &address),
+                    address,
+                }),
                 None => Opens::Nothing,
             };
             (Kind::Link, About::Link(host), opens)

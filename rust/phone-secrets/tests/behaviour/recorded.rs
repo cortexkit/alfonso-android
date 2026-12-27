@@ -78,6 +78,10 @@ fn every_recorded_list_shows_its_page() {
             // These replies replace incarnations with placeholders; the focused test supplies real-shaped ids.
             continue;
         }
+        if file.starts_with("secret-delete-elsewhere-v1/") || file.starts_with("vault-causes-v1/") {
+            // These exchanges are replayed with the actions that caused them in their own tests.
+            continue;
+        }
         let mut found = Vec::new();
         lists(&sample(file), "", &mut found);
         for (path, list) in found {
@@ -291,7 +295,7 @@ fn the_vaults_say_where_the_secrets_are() {
         assert_eq!(params(&call), case["request"]["params"]);
         if case["reply_frame_type"] == "error" {
             let code = case["reply"]["code"].as_str().unwrap();
-            all.ended(call.id, End::Refused(code), NOW);
+            all.ended(call.id, End::Refused(code), clocks(NOW));
         } else {
             ends(&mut all, &call, &decode(&case["reply_b64url"]));
         }
@@ -617,6 +621,55 @@ fn a_key_that_no_fonso_could_use_is_refused() {
     let (_, call) = saves(&mut all, sheet, Values::Key(typed(KEY)), 0);
     ends(&mut all, &call, &decode(&stored["reply_b64url"]));
     assert_eq!(all.sheet(), None);
+}
+
+#[test]
+fn vault_causes_keep_the_reason_for_a_secret_refusal() {
+    for (name, trouble) in [
+        ("too_short", ValueTrouble::TooShort { least: 16 }),
+        ("placeholder_text", ValueTrouble::Placeholder),
+        ("unsendable_character", ValueTrouble::CantBeSent),
+    ] {
+        for version in ["0.7.0", "next"] {
+            let recorded = sample(&format!("vault-causes-v1/{version}/deposit.{name}.json"));
+            let mut all = opened(1, &list(&[], &[]));
+            let sheet = filled(&mut all, "service-sample");
+            let (_, call) = saves(&mut all, sheet, Values::Key(typed(KEY)), 0);
+            ends(&mut all, &call, &decode(&recorded["reply_b64url"]));
+            assert_eq!(
+                form(&all).saving,
+                Saving::Editing(Some(Why::Unusable(Some(trouble)))),
+                "{version}/{name}"
+            );
+        }
+    }
+    for version in ["0.7.0", "next"] {
+        let recorded = sample(&format!(
+            "vault-causes-v1/{version}/sync-update-needed.json"
+        ));
+        let listed = recorded["listed"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|exchange| exchange["request"]["method"] == "secret.list")
+            .unwrap();
+        let refused = recorded["refused"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|exchange| exchange["request"]["method"] == "secret.delete")
+            .unwrap();
+        let mut all = opened(1, listed["response"].to_string().as_bytes());
+        let key = card(&all, "sync-listing-secret").key;
+        all.press_delete(&key).expect("asks what it would delete");
+        let call = only_call(&all.orders(), "secret.delete");
+        ends(&mut all, &call, refused["response"].to_string().as_bytes());
+        assert_eq!(
+            ended(&all),
+            [Ended::NotDeleted(Why::ComputerTooOld)],
+            "{version}"
+        );
+    }
 }
 
 #[test]

@@ -10,9 +10,10 @@ public final class ReachVariant {
   public static final int Silent = 2;
   public static final int Updating = 3;
   public static final int Refused = 4;
-  public static final int TooOld = 5;
+  public static final int NotPaired = 5;
+  public static final int TooOld = 6;
 
-  public static final String[] names = { "Answering", "Connecting", "Silent", "Updating", "Refused", "TooOld", };
+  public static final String[] names = { "Answering", "Connecting", "Silent", "Updating", "Refused", "NotPaired", "TooOld", };
 
   public static String name(int e) { return names[e]; }
 }

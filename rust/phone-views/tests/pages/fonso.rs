@@ -612,7 +612,7 @@ fn a_computer_that_doesnt_answer_makes_the_board_old() {
     assert_eq!(pages.board().as_of, None);
     for reach in [
         Reach::Connecting { last_answer: None },
-        Reach::Silent { last_answer: None },
+        Reach::silent(None),
         Reach::Updating,
         Reach::Refused { last_answer: None },
     ] {

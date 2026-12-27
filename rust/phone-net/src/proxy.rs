@@ -47,12 +47,15 @@ pub(crate) fn unusable_for(url: &Url) -> bool {
     })
 }
 
-/// What a fault that belongs to the proxy means, whether it came from control or sign-in.
+/// What a network fault means, whether it came from control or sign-in.
 pub(crate) fn trouble_for(fault: Fault) -> ProxyTrouble {
     match fault {
         Fault::ProxyUnreachable => ProxyTrouble::NoAnswer,
         Fault::ProxyRefused => ProxyTrouble::Refuses,
         Fault::ProxyWantsSignIn => ProxyTrouble::WantsSignIn,
+        Fault::Untrusted => ProxyTrouble::Untrusted,
+        Fault::Expired => ProxyTrouble::Expired,
+        Fault::WrongHost => ProxyTrouble::WrongHost,
         _ => ProxyTrouble::CannotBeUsed,
     }
 }
@@ -60,22 +63,8 @@ pub(crate) fn trouble_for(fault: Fault) -> ProxyTrouble {
 /// Only the tunnel's own diagnostics identify the proxy. The outer connect error can also
 /// come from the destination, including after a tunnel has already been established.
 pub(crate) fn fault_of(error: &reqwest::Error) -> Option<Fault> {
-    let mut source = std::error::Error::source(error);
-    while let Some(error) = source {
-        let fault = match error.to_string().as_str() {
-            "tunnel error: proxy authorization required" => Some(Fault::ProxyWantsSignIn),
-            "tunnel error: failed to create underlying connection"
-            | "tunnel error: unexpected end of file" => Some(Fault::ProxyUnreachable),
-            "tunnel error: proxy response headers too long" => Some(Fault::Other),
-            // An unsuccessful tunnel also covers malformed responses. It does not expose a status.
-            _ => None,
-        };
-        if fault.is_some() {
-            return fault;
-        }
-        source = error.source();
-    }
-    None
+    let fault = cortexkit_tls::fault(error);
+    (fault != Fault::Other).then_some(fault)
 }
 
 /// The proxy to ask, or `None` for the way without one.

@@ -82,7 +82,7 @@ fn a_file_of_somebody_else_or_of_a_newer_version_is_replaced() {
     for change in [
         "UPDATE cortexkit_owner SET module_id = 'other'",
         "UPDATE cortexkit_schema_version SET namespace = 'cache'",
-        "INSERT INTO cortexkit_schema_version VALUES ('alerts', 2, 0)",
+        "INSERT INTO cortexkit_schema_version VALUES ('alerts', 9, 0)",
     ] {
         begins_anew(after(|folder| sql(folder, change)), change);
     }

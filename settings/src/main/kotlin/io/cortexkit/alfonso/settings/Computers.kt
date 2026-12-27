@@ -11,6 +11,7 @@ import io.cortexkit.alfonso.bridge.AppPart
 import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.PairedRow
 import io.cortexkit.alfonso.bridge.Reach
+import io.cortexkit.alfonso.bridge.SilentReason
 import io.cortexkit.alfonso.bridge.join.Proof
 import io.cortexkit.alfonso.bridge.join.ProofReason
 import io.cortexkit.alfonso.bridge.programs.Button
@@ -93,7 +94,7 @@ private fun Reach.stands() = when (this) {
     // It comes back by itself.
     is Reach.Connecting, is Reach.Silent, Reach.Updating -> Stands.Off
     is Reach.TooOld -> Stands.Waits
-    is Reach.Refused -> Stands.Wrong
+    is Reach.Refused, is Reach.NotPaired -> Stands.Wrong
 }
 
 /**
@@ -113,6 +114,9 @@ sealed interface OnComputer {
 
     /** They want to remove it. What would be lost is said before anything happens, on a sheet that lies over every page. */
     data object Remove : OnComputer
+
+    /** Try reaching this computer now instead of waiting for the next attempt. */
+    data object Check : OnComputer
 
     /** They want to see how a program stands there. That installs nothing. */
     data class Program(val program: io.cortexkit.alfonso.bridge.programs.Program) : OnComputer
@@ -145,8 +149,10 @@ fun ComputerScreen(computer: PairedRow?, beside: BesideComputer, does: (OnComput
     val hasFolders = rememberOffers().has(AppPart.Folders, computer?.key)
     Page(computer?.let { say(it.named().name) }, { goes(ToComputer.Back) }, say(R.string.page_back), hasCome = computer != null) {
         if (computer == null) return@Page
-        item("state") { State(computer, beside, goes) }
-        (computer.proof as? Proof.NotAccepted)?.let { item("proof") { NotConfirmed(it, computer, beside.fingerprint, goes) } }
+        item("state") { State(computer, beside, does, goes) }
+        if (computer.reach !is Reach.NotPaired) {
+            (computer.proof as? Proof.NotAccepted)?.let { item("proof") { NotConfirmed(it, computer, beside.fingerprint, goes) } }
+        }
         section(say(R.string.computer_programs))
         item("programs") {
             RowsCard {
@@ -176,19 +182,32 @@ fun ComputerScreen(computer: PairedRow?, beside: BesideComputer, does: (OnComput
 }
 
 @Composable
-private fun State(computer: PairedRow, beside: BesideComputer, goes: (ToComputer) -> Unit) = RowsCard {
+private fun State(computer: PairedRow, beside: BesideComputer, does: (OnComputer) -> Unit, goes: (ToComputer) -> Unit) = RowsCard {
     val isAnswering = computer.reach == Reach.Answering
     // In the phone's own network a computer answers without the proxy. The other states are what a computer has said, so it was reached.
     val isOutOfReach = computer.reach is Reach.Silent || computer.reach is Reach.Connecting
     val network = if (isOutOfReach) AppWords.proxy(beside.trouble)?.let { say(it) } else null
     // What the other pages still show of it is from before.
     val showsLast = if (isAnswering || computer.fonsos == 0L) null else say(R.string.bell_computer_shows_last)
+    val explanation = HomeWords.whySilent(computer.reach, computer.name)?.let { say(it) }
+    val note = listOfNotNull(explanation, showsLast, network).reduceOrNull { before, after -> before.below(after) }
     Row(
         timed { now -> HomeWords.reach(computer.reach, computer.name, now) } ?: say(R.string.computers_none_name),
         say(PhoneWords.fonsos(computer, beside.fonsos)), Start.ADot(computer.reach.stands()),
-        note = if (network == null) showsLast else showsLast?.below(network) ?: network, noteTone = if (network == null) Tone.Soft else Tone.Amber,
+        note = note, noteTone = if (network == null) Tone.Soft else Tone.Amber,
     )
     if (computer.reach is Reach.Refused) PairAgain { goes(ToComputer.PairAgain) }
+    val reason = (computer.reach as? Reach.Silent)?.reason
+    if (reason != null && reason != SilentReason.NoAnswer) {
+        Box(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
+            InLine {
+                SmallButton(say(R.string.try_again), { does(OnComputer.Check) }, look = ButtonLook.Dark)
+                if (reason == SilentReason.MayBeUnpaired) {
+                    SmallButton(say(R.string.computer_pair_again), { goes(ToComputer.PairAgain) }, look = ButtonLook.Dark, sign = Sign.Camera)
+                }
+            }
+        }
+    }
 }
 
 /** The computer doesn't trust that this is the real app on a phone that nobody has tampered with. */

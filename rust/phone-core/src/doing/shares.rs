@@ -423,6 +423,7 @@ impl Doing {
                     what:
                         WaitsFor::Computer(computer)
                         | WaitsFor::Service(computer)
+                        | WaitsFor::Restore(computer)
                         | WaitsFor::Answer(computer),
                     ..
                 },

@@ -178,7 +178,10 @@ fn each_row_says_what_it_is_and_what_opens() {
     assert!(
         matches!(opens("artifact:art_half"), Opens::Artifact(its) if its.artifact_is_page == Some(false))
     );
-    let web = Opens::Web("https://shop.example.com/seeds?q=1".into());
+    let web = Opens::Web {
+        address: "https://shop.example.com/seeds?q=1".into(),
+        misled: None,
+    };
     assert_eq!(opens("artifact:art_link"), &web);
     assert_eq!(opens("artifact:art_script"), &Opens::Nothing);
     let listed = |id| phone.rules.listed_artifact_is_page(&"studio".into(), id);
@@ -191,4 +194,34 @@ fn each_row_says_what_it_is_and_what_opens() {
             .listed_artifact_is_page(&"another".into(), "art_page"),
         None
     );
+}
+
+#[test]
+fn a_link_artifact_checks_the_title_shown_on_its_row() {
+    let mut phone = Phone::new();
+    let artifacts = ["example.com", "example.org", "The run"].map(|title| {
+        let mut row = artifact(title, 1);
+        row["title"] = title.into();
+        row["kind"] = "link".into();
+        row["url"] = "https://example.org/run".into();
+        row
+    });
+    phone.reads(&[], &artifacts);
+    let Opens::Web {
+        address,
+        misled: Some(warning),
+    } = &phone.row("artifact:example.com").opens
+    else {
+        panic!("title names another site")
+    };
+    assert_eq!(
+        (&**address, &*warning.says, &*warning.leads),
+        ("https://example.org/run", "example.com", "example.org")
+    );
+    for key in ["artifact:example.org", "artifact:The run"] {
+        assert!(matches!(
+            phone.row(key).opens,
+            Opens::Web { misled: None, .. }
+        ));
+    }
 }

@@ -135,6 +135,7 @@ impl World {
                 Now {
                     steady: 0,
                     real: NOW,
+                    lasting: NOW,
                 },
             )
             .0,
@@ -615,6 +616,7 @@ impl World {
         let now = Now {
             steady: self.now,
             real: NOW + self.now,
+            lasting: NOW + self.now,
         };
         for action in self.changes.handle(event, now) {
             match action {
@@ -1006,6 +1008,7 @@ impl World {
         let now = Now {
             steady: self.now,
             real: NOW + self.now,
+            lasting: NOW + self.now,
         };
         self.changes = Changes::start(found, now).0;
         self.is_up = false;

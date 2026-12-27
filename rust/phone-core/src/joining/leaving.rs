@@ -274,7 +274,12 @@ impl Work {
         };
         let what = PromptFor::Leave;
         let what = Prompt::Account(what);
-        let ask = Ask::SignApproval { key, what, message };
+        let ask = Ask::SignApproval {
+            key,
+            what,
+            words: None,
+            message,
+        };
         self.ask_for(AskedFor::LeavingSignature, ask);
     }
 

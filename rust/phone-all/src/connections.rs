@@ -264,7 +264,10 @@ fn removal(its: Removable) -> Removal {
 fn may_come(reach: Reach) -> bool {
     match reach {
         Reach::Answering | Reach::Connecting { .. } | Reach::Updating => true,
-        Reach::Silent { .. } | Reach::Refused { .. } | Reach::TooOld { .. } => false,
+        Reach::Silent { .. }
+        | Reach::Refused { .. }
+        | Reach::NotPaired { .. }
+        | Reach::TooOld { .. } => false,
     }
 }
 

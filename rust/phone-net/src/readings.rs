@@ -25,11 +25,25 @@ pub(crate) async fn call(
     wire: &OriginSession,
     call: &Call,
     time: u64,
+    #[cfg(feature = "traffic")] measured: Option<(crate::ComputerNumber, crate::TrafficTicket)>,
 ) -> Result<Terminal, OriginCallError> {
     let body = body_of(call);
-    (shared.library)
+    #[cfg(feature = "traffic")]
+    let measuring = shared
+        .traffic
+        .as_ref()
+        .zip(measured)
+        .map(|(observe, measured)| {
+            crate::traffic::Question::begins(observe, measured, call, body.len())
+        });
+    let result = (shared.library)
         .call_unary(wire, call.service, CallSurface::Management, body, time)
-        .await
+        .await;
+    #[cfg(feature = "traffic")]
+    if let Some(mut measuring) = measuring {
+        measuring.answered(&result);
+    }
+    result
 }
 
 /// Makes all calls of a reading and reports once: all answers, or the first end without one, or nothing at all when the
@@ -49,7 +63,15 @@ pub(crate) fn begin(
     tasks.spawn(async move {
         let begun = Instant::now();
         let operation = calls.first().map_or("", |call| call.operation);
-        let answers = read(&shared, &computer, &session, &calls, deadline(patience));
+        let answers = read(
+            &shared,
+            &computer,
+            &session,
+            &calls,
+            deadline(patience),
+            #[cfg(feature = "traffic")]
+            reading,
+        );
         let result = tokio::select! {
             biased;
             () = session.over() => return,
@@ -94,11 +116,20 @@ async fn read(
     session: &Session,
     calls: &[Call],
     time: u64,
+    #[cfg(feature = "traffic")] reading: ReadingId,
 ) -> Result<Vec<Vec<u8>>, NoAnswer> {
     let mut open: FuturesUnordered<_> = (calls.iter().enumerate())
         .map(|(index, its)| async move {
             let _place = computer.places.take(Who::Reading).await;
-            let result = call(shared, &session.wire, its, time).await;
+            let result = call(
+                shared,
+                &session.wire,
+                its,
+                time,
+                #[cfg(feature = "traffic")]
+                Some((computer.number, crate::TrafficTicket::Read(reading, index))),
+            )
+            .await;
             (index, meanings::answer(result))
         })
         .collect();
@@ -128,7 +159,7 @@ pub(crate) fn look(
         let answer = tokio::select! {
             biased;
             () = given_up.cancelled() => return,
-            answer = look_for(&shared, &computer, &call, deadline(time), who) => answer,
+            answer = look_for(&shared, &computer, &call, deadline(time), who, #[cfg(feature = "traffic")] look) => answer,
         };
         lock(&shared.looks).remove(&look);
         shared.note(Line::Called {
@@ -152,6 +183,7 @@ async fn look_for(
     its: &Call,
     time: u64,
     who: Who,
+    #[cfg(feature = "traffic")] look: LookNumber,
 ) -> Option<Said> {
     let session = computer.session()?;
     let until = Instant::now() + Duration::from_millis(time);
@@ -160,7 +192,17 @@ async fn look_for(
         let _place = timeout_at(until, computer.places.take(who)).await.ok()?;
         let left = until.saturating_duration_since(Instant::now());
         let left = deadline(left.as_millis().try_into().unwrap_or(Millis::MAX));
-        Some(call(shared, &session.wire, its, left).await)
+        Some(
+            call(
+                shared,
+                &session.wire,
+                its,
+                left,
+                #[cfg(feature = "traffic")]
+                Some((computer.number, crate::TrafficTicket::Look(look.0))),
+            )
+            .await,
+        )
     };
     let result = tokio::select! {
         biased;

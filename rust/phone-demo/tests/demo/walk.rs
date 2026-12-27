@@ -749,6 +749,13 @@ impl Walk {
                 is_in_front: true,
             }),
             Open::Members(phone_members::Open::Room(RoomId::from(ROOM))),
+            Open::Worker(all::worker::OpenWorker {
+                fonso: juniper.clone(),
+                work: phone_core::phone_details::WorkKey {
+                    kind: phone_core::phone_details::WorkKind::Mason,
+                    id: "wi_demo_lower_loop".into(),
+                },
+            }),
         ];
 
         let mut visited = BTreeSet::new();

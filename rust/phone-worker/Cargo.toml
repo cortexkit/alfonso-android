@@ -1,0 +1,12 @@
+[package]
+name = "phone-worker"
+description = "The controls for one worker, without a connection, clock, thread or storage"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true

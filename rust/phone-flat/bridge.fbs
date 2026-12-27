@@ -66,6 +66,37 @@ enum InApprovalCheckAboutVariant : ubyte {
   Programs,
 }
 
+enum InApprovalwordsCheckTitleVariant : ubyte {
+  Card,
+  App,
+}
+
+enum InApprovalwordsPartVariant : ubyte {
+  Words,
+  Name,
+  Quoted,
+  Plain,
+  Moment,
+  Number,
+  Money,
+}
+
+enum InApprovalwordsWhoseVariant : ubyte {
+  Fonso,
+  Computer,
+  Plugin,
+  Program,
+  Service,
+  Project,
+  Workspace,
+  Thing,
+}
+
+enum InApprovalwordsMomentVariant : ubyte {
+  Left,
+  At,
+}
+
 enum CheckForVariant : ubyte {
   DeleteHistory,
 }
@@ -290,7 +321,15 @@ enum ReachVariant : ubyte {
   Silent,
   Updating,
   Refused,
+  NotPaired,
   TooOld,
+}
+
+enum SilentReason : ubyte {
+  NoAnswer,
+  Failed,
+  MayBeUnpaired,
+  AccountUnreachable,
 }
 
 enum Older : ubyte {
@@ -388,6 +427,9 @@ enum InJoinProxyTrouble : ubyte {
   Refuses,
   WantsSignIn,
   CannotBeUsed,
+  Untrusted,
+  Expired,
+  WrongHost,
 }
 
 enum InJoinRefusalVariant : ubyte {
@@ -430,6 +472,7 @@ enum InJoinPairingEndVariant : ubyte {
   ExpiredBeforeWords,
   ExpiredAfterWords,
   DidntFinish,
+  StillSaving,
   TookTooLong,
   ComputerOffline,
   NoNetworkPath,
@@ -451,6 +494,7 @@ enum InJoinAgain : ubyte {
   NewCode,
   PairItToo,
   AfterUpdate,
+  Done,
 }
 
 enum InJoinConfirmPhaseVariant : ubyte {
@@ -816,6 +860,11 @@ enum InApprovalGlanceAskerVariant : ubyte {
   ApprovalNeeded,
 }
 
+enum InApprovalwordsHeadlineVariant : ubyte {
+  Card,
+  App,
+}
+
 enum BellOrder : ubyte {
   OldestFirst,
   NewestFirst,
@@ -1049,6 +1098,7 @@ enum InOutboxStateVariant : ubyte {
 enum InOutboxWaitsForVariant : ubyte {
   Computer,
   Service,
+  Restore,
   Answer,
   Place,
   Move,
@@ -1108,6 +1158,7 @@ enum InOutboxWhyVariant : ubyte {
   ChatNotRunning,
   Paused,
   NoAccount,
+  SpendingPlacementChanged,
   NoProgram,
   ProgramSwitchedOff,
   NoFolder,
@@ -1588,12 +1639,20 @@ enum InApprovalKindVariant : ubyte {
   MacosPermission,
   SandboxEscape,
   Install,
+  FlowDecision,
   Permission,
   Settings,
   SecretUse,
   VaultAccess,
   RecoveryFile,
   Other,
+}
+
+enum InApprovalMediaReason : ubyte {
+  DefaultAsk,
+  RuleAsk,
+  Allowance,
+  Limit,
 }
 
 enum InApprovalPartVariant : ubyte {
@@ -1625,6 +1684,13 @@ enum InApprovalSilenceVariant : ubyte {
   Words,
   Option,
   NotSaid,
+}
+
+enum InTicklistMark : ubyte {
+  Off,
+  Partly,
+  On,
+  Through,
 }
 
 enum InApprovalTicksAllowVariant : ubyte {
@@ -1960,6 +2026,19 @@ enum InSignedTimeState : ubyte {
 enum InSignedClock : ubyte {
   Computer,
   Phone,
+}
+
+enum InApprovalwordsCoversVariant : ubyte {
+  Fonso,
+  Project,
+  Workspace,
+  SignIn,
+  Everyone,
+}
+
+enum InApprovalwordsSettingValueVariant : ubyte {
+  App,
+  Own,
 }
 
 enum OpenedNotesVariant : ubyte {
@@ -2442,6 +2521,7 @@ enum InDeletionStepVariant : ubyte {
   Unsure,
   OnlyAdmin,
   Asked,
+  Finished,
 }
 
 enum InJoinAgainPageVariant : ubyte {
@@ -2466,6 +2546,7 @@ enum InDeletionLineVariant : ubyte {
   TookTooLong,
   SignInAgain,
   NotArrived,
+  CancelledMeanwhile,
   NotAvailable,
   TooManyRequests,
   NotNow,
@@ -3456,6 +3537,7 @@ enum InFeaturesPageVariant : ubyte {
   Threads,
   Artifacts,
   Members,
+  Worker,
 }
 
 enum InProgramsProgramVariant : ubyte {
@@ -5885,6 +5967,7 @@ enum InQuotasTone : ubyte {
 
 enum InQuotasAccountKeyVariant : ubyte {
   Shared,
+  SameKey,
   Own,
 }
 
@@ -6947,6 +7030,35 @@ enum InMembersRepairEndVariant : ubyte {
   NotKnown,
 }
 
+enum InWorkerState : ubyte {
+  Running,
+  Paused,
+  PausedByYou,
+  PausedByFonso,
+  WaitsForAccount,
+  Resuming,
+  Ended,
+  Unknown,
+}
+
+enum InWorkerAction : ubyte {
+  Pause,
+  Resume,
+  Cancel,
+}
+
+enum InWorkerNoticeVariant : ubyte {
+  Busy,
+  OnlyFonso,
+  PauseUnsupported,
+  NotFound,
+  OnlyLooks,
+  Campaign,
+  CampaignPaused,
+  Refused,
+  NoAnswer,
+}
+
 enum InFeaturesOpenVariant : ubyte {
   Programs,
   Run,
@@ -6976,6 +7088,7 @@ enum InFeaturesOpenVariant : ubyte {
   Threads,
   Artifacts,
   Members,
+  Worker,
 }
 
 enum InProgramsShownVariant : ubyte {
@@ -7116,6 +7229,7 @@ enum InQuestionDecimalMark : ubyte {
 
 enum KindVariant : ubyte {
   Show,
+  CheckComputer,
   Open,
   OnPage,
   OnDetails,
@@ -7152,6 +7266,7 @@ enum KindVariant : ubyte {
   Answer,
   Malformed,
   Layout,
+  PhoneSpeech,
 }
 
 enum PageInputVariant : ubyte {
@@ -7322,6 +7437,7 @@ enum OnPermissionsVariant : ubyte {
   Sign,
   Dismiss,
   PutAway,
+  DismissWentBack,
 }
 
 enum OnDetailsVariant : ubyte {
@@ -7543,6 +7659,7 @@ enum InFeaturesInputVariant : ubyte {
   Threads,
   Artifacts,
   Members,
+  Worker,
 }
 
 enum InFeaturesOnProgramsVariant : ubyte {
@@ -7589,6 +7706,7 @@ enum InFeaturesOnSecretsVariant : ubyte {
   PutAway,
   Revoke,
   Delete,
+  DeleteElsewhere,
   Keep,
   KeepOn,
   Pick,
@@ -7923,6 +8041,12 @@ enum InMembersDidVariant : ubyte {
   Dismiss,
 }
 
+enum InFeaturesOnWorkerVariant : ubyte {
+  Press,
+  Dismiss,
+  Confirm,
+}
+
 enum AnswerVariant : ubyte {
   Key,
   Failed,
@@ -7983,12 +8107,19 @@ enum LayoutVariant : ubyte {
   Desk,
 }
 
+enum ApprovalCheck : ubyte {
+  Fingerprint,
+  Face,
+  ScreenLock,
+}
+
 enum SignalVariant : ubyte {
   Front,
   Back,
   Network,
   Metered,
   TimeChanged,
+  AppLanguage,
   LocalNetwork,
   Alerts,
   AccountAlert,
@@ -8078,6 +8209,7 @@ table Ask {
   wrapped: [ubyte];
   key: [ubyte];
   check: InApprovalCheck;
+  words: InApprovalwordsCheckWords;
   check_for: CheckFor;
   what: AskAndroid;
   title: string;
@@ -8090,6 +8222,7 @@ table Ask {
   approval_key_key: string;
   sign_approval_key: string;
   sign_approval_what: Prompt;
+  sign_approval_words: InApprovalwordsCheckWords;
   message: [ubyte];
   tap_key_key: string;
   sign_by_tap_key: string;
@@ -8128,6 +8261,42 @@ table InApprovalPlace {
 table InApprovalCheckAbout {
   variant: InApprovalCheckAboutVariant;
   with_worktrees: bool;
+}
+
+table InApprovalwordsCheckWords {
+  title: InApprovalwordsCheckTitle (required);
+  line: InApprovalwordsSentence (required);
+}
+
+table InApprovalwordsCheckTitle {
+  variant: InApprovalwordsCheckTitleVariant;
+  title: string;
+  sentence: InApprovalwordsSentence;
+}
+
+table InApprovalwordsSentence {
+  parts: [InApprovalwordsPart];
+}
+
+table InApprovalwordsPart {
+  variant: InApprovalwordsPartVariant;
+  text: string;
+  of: InApprovalwordsWhose;
+  moment: InApprovalwordsMoment;
+  number: ulong;
+}
+
+table InApprovalwordsWhose {
+  variant: InApprovalwordsWhoseVariant;
+  id: string;
+  plugin_id: string;
+  service_id: string;
+}
+
+table InApprovalwordsMoment {
+  variant: InApprovalwordsMomentVariant;
+  until: long;
+  at: long;
 }
 
 table CheckFor {
@@ -8305,6 +8474,7 @@ table Content {
   page: InQuestionPage;
   opened: ApprovalKey;
   approval_page: InApprovalPage;
+  words: InApprovalwordsShown;
   face: Face;
   text: InApprovalOpenedText;
   notes_news: NotesNews;
@@ -8371,6 +8541,7 @@ table PairedRow {
 table Reach {
   variant: ReachVariant;
   last_answer: long = null;
+  reason: SilentReason;
   older: Older;
 }
 
@@ -8759,9 +8930,17 @@ table InWordsStyle {
 table InWordsTarget {
   variant: InWordsTargetVariant;
   address: string;
+  misled: InWordsMisled;
   path: string;
   line: ulong = null;
   id: string;
+  words: string;
+}
+
+table InWordsMisled {
+  says: string (required);
+  leads: string (required);
+  address: string (required);
 }
 
 table InWordsNamed {
@@ -8801,6 +8980,7 @@ table NeedsRow {
   fonso: Asker;
   by_worker: bool;
   words: Words (required);
+  approval_words: InApprovalwordsGlanceWords;
   stops: bool;
   hard_to_undo: bool;
   draft: string;
@@ -8861,6 +9041,19 @@ table InApprovalGlanceAsker {
   variant: InApprovalGlanceAskerVariant;
   person: InApprovalWho;
   module: string;
+}
+
+table InApprovalwordsGlanceWords {
+  above: InApprovalwordsSentence (required);
+  line: InApprovalwordsHeadline (required);
+  place: InApprovalwordsSentence (required);
+  asked_on: InApprovalwordsSentence;
+}
+
+table InApprovalwordsHeadline {
+  variant: InApprovalwordsHeadlineVariant;
+  title: string;
+  sentence: InApprovalwordsSentence;
 }
 
 table BellFacts {
@@ -9168,6 +9361,8 @@ table InDetailsCard {
   effort: string;
   transcript: InDetailsTranscript;
   sessions: [InDetailsSession];
+  execution: string;
+  campaign_step: bool;
 }
 
 table InDetailsWholeRequest {
@@ -9244,6 +9439,7 @@ table InOutboxMessage {
   first_id: string (required);
   to: InOutboxTo (required);
   went_to: InOutboxAddress;
+  refused_by: InOutboxAddress;
   text: string (required);
   files: [string];
   written: long;
@@ -9438,6 +9634,7 @@ table InWordsBlock {
   host: string;
   link_card_title: InWordsStyledText;
   about: InWordsStyledText;
+  misled: InWordsMisled;
   what: InWordsUndrawn;
   words: InWordsStyledText;
   texts: [InWordsStyledText];
@@ -9563,6 +9760,7 @@ table InDocumentsChat {
 table InDocumentsOpens {
   variant: InDocumentsOpensVariant;
   address: string;
+  misled: InWordsMisled;
   question: string;
   source: InDocumentsSource;
   line: ulong = null;
@@ -10061,6 +10259,7 @@ table InApprovalOutcome {
 
 table InApprovalWhat {
   kind: InApprovalKind (required);
+  media: InApprovalMedia;
   title: string;
   prompt: string;
   target: InApprovalTarget;
@@ -10083,6 +10282,46 @@ table InApprovalWhat {
 table InApprovalKind {
   variant: InApprovalKindVariant;
   word: string;
+}
+
+table InApprovalMedia {
+  agent_id: string (required);
+  project_id: string;
+  workspace_id: string;
+  request_id: string;
+  kind: InApprovalMediaKind;
+  output: string (required);
+  provider: string (required);
+  model: string (required);
+  estimate_nanos: ulong;
+  maximum_nanos: ulong = null;
+  reason: InApprovalMediaReason;
+  rule: InApprovalMediaRule;
+  allowances: [InApprovalMediaRule];
+  limits: [InApprovalMediaLimit];
+}
+
+table InApprovalMediaRule {
+  rule_id: string (required);
+  scope: string (required);
+  id: string;
+  covers: string (required);
+  mode: string (required);
+  period: string;
+  limit_nanos: ulong = null;
+  spent_nanos: ulong = null;
+  remaining_nanos: ulong = null;
+}
+
+table InApprovalMediaLimit {
+  scope: string (required);
+  id: string;
+  period: string (required);
+  limit_nanos: ulong;
+  spent_nanos: ulong = null;
+  remaining_nanos: ulong;
+  resets_at_ms: ulong = null;
+  extensions: string;
 }
 
 table InApprovalTarget {
@@ -10185,6 +10424,7 @@ table InApprovalSilence {
 table InApprovalChoosing {
   section: InApprovalSection (required);
   chosen: [string];
+  rows: [InApprovalTicked];
   fits: bool;
 }
 
@@ -10201,6 +10441,17 @@ table InApprovalSection {
 table InApprovalThing {
   id: string (required);
   label: string (required);
+  title: string (required);
+  detail: string;
+  within: string;
+  stays_out: bool;
+  more: ulong = null;
+}
+
+table InApprovalTicked {
+  mark: InTicklistMark;
+  can_change: bool;
+  no_longer_follows: bool;
 }
 
 table InApprovalTicksAllow {
@@ -10791,6 +11042,287 @@ table InApprovalLeftOut {
   code: VaultCode (required);
 }
 
+table InApprovalwordsShown {
+  head: InApprovalwordsHead (required);
+  state: InApprovalwordsHeading;
+  settled: InApprovalwordsSettledWords;
+  line: InApprovalwordsSentence;
+  question: InApprovalwordsHeading;
+  end: InApprovalwordsSentence;
+  continue_until: InApprovalwordsSentence;
+  silence: InApprovalwordsSentence;
+  details: InApprovalwordsDetails (required);
+  media: InApprovalwordsMediaWords;
+  lookalikes: InApprovalwordsSentence;
+  field: InApprovalwordsFieldWords;
+  sections: [InApprovalwordsSectionWords];
+  ticks: InApprovalwordsTicksWords;
+  to_read: InApprovalwordsTextWords;
+  programs: InApprovalwordsProgramWords;
+  options: [InApprovalwordsOptionWords];
+  only_decline: InApprovalwordsSentence;
+  danger: InApprovalwordsHeading;
+  signed: InApprovalwordsSignedWords;
+  try_again: InApprovalwordsSentence;
+  send_again: InApprovalwordsSentence;
+  open_permissions: InApprovalwordsSentence;
+}
+
+table InApprovalwordsHead {
+  title: InApprovalwordsSentence (required);
+  work: InApprovalwordsSentence;
+  place: InApprovalwordsSentence (required);
+  asked_on: InApprovalwordsSentence;
+  calls_itself: InApprovalwordsSentence;
+}
+
+table InApprovalwordsHeading {
+  title: InApprovalwordsSentence (required);
+  line: InApprovalwordsSentence;
+  spoken: InApprovalwordsSentence;
+}
+
+table InApprovalwordsSettledWords {
+  at: InApprovalwordsSentence;
+  always_allowed: InApprovalwordsSentence;
+  replaced: InApprovalwordsSentence;
+  open_newer: InApprovalwordsSentence;
+}
+
+table InApprovalwordsDetails {
+  in_their_words: InApprovalwordsSentence;
+  keeps_running: InApprovalwordsSentence;
+  source: InApprovalwordsSentence;
+  trial: InApprovalwordsSentence;
+  sign_in: InApprovalwordsHeading;
+  comparison: InApprovalwordsComparisonWords;
+  capabilities: InApprovalwordsSentence;
+}
+
+table InApprovalwordsComparisonWords {
+  title: InApprovalwordsSentence (required);
+  rows: [ApprovalSentenceSlot];
+  rest: InApprovalwordsSentence (required);
+}
+
+table ApprovalSentenceSlot {
+  sentence: InApprovalwordsSentence;
+}
+
+table InApprovalwordsMediaWords {
+  kind: InApprovalwordsSentence (required);
+  model: InApprovalwordsLabelledWords (required);
+  cost: InApprovalwordsLabelledWords (required);
+  project: InApprovalwordsLabelledWords;
+  asked_by: InApprovalwordsLabelledWords (required);
+  crossed_title: InApprovalwordsSentence;
+  crossed: [InApprovalwordsCrossedRow];
+  may_cost_more: InApprovalwordsSentence;
+  only_this_one: InApprovalwordsSentence;
+}
+
+table InApprovalwordsLabelledWords {
+  label: InApprovalwordsSentence (required);
+  value: InApprovalwordsSentence (required);
+}
+
+table InApprovalwordsCrossedRow {
+  covers: InApprovalwordsCovers (required);
+  title: InApprovalwordsSentence (required);
+  amounts: InApprovalwordsSentence (required);
+}
+
+table InApprovalwordsCovers {
+  variant: InApprovalwordsCoversVariant;
+  id: string;
+}
+
+table InApprovalwordsFieldWords {
+  hint: InApprovalwordsSentence (required);
+  sealed: InApprovalwordsSentence (required);
+  note: InApprovalwordsSentence;
+}
+
+table InApprovalwordsSectionWords {
+  limit: InApprovalwordsSentence (required);
+  missing: InApprovalwordsSentence;
+  full: InApprovalwordsSentence;
+  rows: [InApprovalwordsRowWords];
+}
+
+table InApprovalwordsRowWords {
+  stays_out: InApprovalwordsSentence;
+  more: InApprovalwordsSentence;
+  no_longer_follows: InApprovalwordsSentence;
+}
+
+table InApprovalwordsTicksWords {
+  title: InApprovalwordsSentence;
+  reason: InApprovalwordsSentence;
+  permissions: [InApprovalwordsPermissionWords];
+}
+
+table InApprovalwordsPermissionWords {
+  computers: InApprovalwordsSentence;
+  replaces: InApprovalwordsSentence;
+}
+
+table InApprovalwordsTextWords {
+  label: InApprovalwordsSentence (required);
+  status: InApprovalwordsSentence;
+}
+
+table InApprovalwordsProgramWords {
+  title: InApprovalwordsSentence (required);
+  project: InApprovalwordsSentence (required);
+  programs: InApprovalwordsSentence (required);
+  worktrees: InApprovalwordsSentence;
+  note: InApprovalwordsSentence;
+}
+
+table InApprovalwordsOptionWords {
+  title: InApprovalwordsSentence;
+  hint: InApprovalwordsSentence;
+  pale: InApprovalwordsSentence;
+  then_a_tap: InApprovalwordsSentence;
+  waits: InApprovalwordsSentence;
+  permission: InApprovalwordsPermissionWords;
+}
+
+table InApprovalwordsSignedWords {
+  question: InApprovalwordsHeading (required);
+  asker_note: InApprovalwordsSentence;
+  requests: [InApprovalwordsRequestWords];
+  lengths: [ApprovalSentenceSlot];
+  lengths_title: InApprovalwordsSentence;
+  reach: InApprovalwordsSentence;
+  covers: [InApprovalwordsSentence];
+  lasts_long: InApprovalwordsHeading;
+  yes: InApprovalwordsSentence;
+  no_yes: [InApprovalwordsSentence];
+  open_settings: InApprovalwordsSentence;
+  permissions: [InApprovalwordsSignedPermission];
+  settings: InApprovalwordsSettingsWords;
+  install: InApprovalwordsInstallWords;
+  vault: InApprovalwordsVaultWords;
+}
+
+table InApprovalwordsRequestWords {
+  unreadable: InApprovalwordsSentence;
+  switch_it: InApprovalwordsSentence;
+  destination: InApprovalwordsDestinationWords;
+  undoable: InApprovalwordsSentence;
+  why: InApprovalwordsSentence;
+  expects: InApprovalwordsSentence;
+  asked_from: InApprovalwordsSentence;
+  signs_in: InApprovalwordsSentence;
+}
+
+table InApprovalwordsDestinationWords {
+  title: InApprovalwordsSentence (required);
+  key_place: InApprovalwordsSentence;
+}
+
+table InApprovalwordsSignedPermission {
+  rows: [InApprovalwordsPermissionRow];
+  computers: InApprovalwordsSentence;
+  lasts: InApprovalwordsSentence;
+  replaces: InApprovalwordsSentence;
+}
+
+table InApprovalwordsPermissionRow {
+  holder: InApprovalwordsSentence (required);
+  subject: InApprovalwordsSentence (required);
+  unnamed: InApprovalwordsSentence;
+  resource: InApprovalwordsSentence;
+  effects: [InApprovalwordsSentence];
+  methods: InApprovalwordsSentence;
+  destination: InApprovalwordsDestinationWords;
+  signs_in: InApprovalwordsSentence;
+}
+
+table InApprovalwordsSettingsWords {
+  changes: [InApprovalwordsChangeWords];
+  exact: InApprovalwordsSentence;
+  safety: PairOfInApprovalwordsSentenceAndInApprovalwordsSentence;
+  replaces: InApprovalwordsSentence;
+  policies: [InApprovalwordsPolicyWords];
+  programs_title: InApprovalwordsSentence;
+  starts: [InApprovalwordsStartWords];
+  files_title: InApprovalwordsSentence;
+  files: [PairOfInApprovalwordsSentenceAndInApprovalwordsSentence];
+  projects_title: InApprovalwordsSentence;
+  effects_title: InApprovalwordsSentence;
+  effects: [InApprovalwordsSentence];
+  modules: [PairOfInApprovalwordsSentenceAndListNamed13InOrder];
+  rollback: [InApprovalwordsRollbackWords];
+  not_shown: InApprovalwordsSentence;
+}
+
+table InApprovalwordsChangeWords {
+  module: InApprovalwordsSentence;
+  values: PairOfInApprovalwordsSettingValueAndInApprovalwordsSettingValue;
+  sources: PairOfInApprovalwordsSentenceAndInApprovalwordsSentence;
+  applies: InApprovalwordsSentence;
+  loosens: InApprovalwordsSentence;
+}
+
+table InApprovalwordsSettingValue {
+  variant: InApprovalwordsSettingValueVariant;
+  sentence: InApprovalwordsSentence;
+  text: string;
+}
+
+table InApprovalwordsPolicyWords {
+  title: InApprovalwordsSentence (required);
+  note: InApprovalwordsSentence;
+  entries: [InApprovalwordsEntryWords];
+  programs: PairOfInApprovalwordsSettingValueAndInApprovalwordsSettingValue;
+}
+
+table InApprovalwordsEntryWords {
+  title: InApprovalwordsSentence;
+  before: InApprovalwordsSettingValue;
+  after: InApprovalwordsSettingValue;
+}
+
+table InApprovalwordsStartWords {
+  title: InApprovalwordsSentence (required);
+  note: InApprovalwordsSentence;
+  programs: [PairOfListNamed511InOrderAndListNamed511InOrder];
+}
+
+table InApprovalwordsRollbackWords {
+  title: InApprovalwordsSentence (required);
+  approved_then: InApprovalwordsSettingValue (required);
+  on_disk_now: InApprovalwordsSettingValue (required);
+}
+
+table InApprovalwordsInstallWords {
+  runs_on: InApprovalwordsSentence (required);
+  version: InApprovalwordsSentence (required);
+  allows: InApprovalwordsSentence;
+  requests: [InApprovalwordsInstallRequestWords];
+  says_itself: InApprovalwordsSentence;
+  source: InApprovalwordsSentence;
+  trial: InApprovalwordsSentence;
+  comparison: InApprovalwordsComparisonWords;
+  capabilities: InApprovalwordsSentence;
+}
+
+table InApprovalwordsInstallRequestWords {
+  subject: InApprovalwordsSentence (required);
+  destination: InApprovalwordsDestinationWords (required);
+  methods: InApprovalwordsSentence;
+  lasts: InApprovalwordsSentence (required);
+}
+
+table InApprovalwordsVaultWords {
+  grants: [InApprovalwordsSentence];
+  asked_name: InApprovalwordsSentence;
+  lasts: InApprovalwordsSentence (required);
+}
+
 table InApprovalOpenedText {
   number: ulong;
   paragraphs: [InApprovalParagraph];
@@ -11073,6 +11605,7 @@ table InDocumentsState {
   line: ulong = null;
   growing: bool;
   address: string;
+  misled: InWordsMisled;
   trouble: InDocumentsTrouble;
   can_pass: bool;
 }
@@ -11468,6 +12001,7 @@ table InChatOwn {
   quote: string;
   files: [InChatFile];
   state: InOutboxState (required);
+  refused_by: InOutboxAddress;
   taking_back: InOutboxTakingBack = null;
   shows_state: bool;
   offers: InOutboxOffers (required);
@@ -12420,6 +12954,7 @@ table InPermissionsPage {
   checked_at: long = null;
   notes: [InPermissionsNote];
   said: [InPermissionsSaid];
+  went_back: [InPermissionsWentBackNotice];
 }
 
 table InPermissionsHolderRow {
@@ -12461,6 +12996,13 @@ table InPermissionsSaid {
   computer: InPermissionsComputerName (required);
   subject: string (required);
   message: string (required);
+}
+
+table InPermissionsWentBackNotice {
+  computer: InPermissionsComputerName (required);
+  to_ms: long;
+  noticed_at_ms: long;
+  can_dismiss: bool;
 }
 
 table InPermissionsHolderPage {
@@ -12940,7 +13482,7 @@ table InAlertsShow {
   face: string;
   ticket: string;
   target: InAlertsTarget;
-  ends_at: long = null;
+  timeout: long = null;
   quiet: bool;
 }
 
@@ -12998,6 +13540,7 @@ table InFeaturesPage {
   threads_page: InFeaturesThreadsPage;
   page: InArtifactsPage;
   members_page: InFeaturesMembersPage;
+  worker_page: InFeaturesWorkerPage;
 }
 
 table InFeaturesProgramsPage {
@@ -13729,6 +14272,8 @@ table InFeaturesSecretsPage {
   cant_sign: InApprovalNotHere;
   cant_sign_beside: [PairOfComputerKeyAndInApprovalNotHere];
   cant_sign_beside_same: bool;
+  saved_programs: [InProgramsLine];
+  saved_programs_same: bool;
 }
 
 table InSecretsPage {
@@ -13946,6 +14491,19 @@ table InSecretsProgramElsewhere {
   computer: MemberComputer (required);
   name: string (required);
   targets: [InSecretsProgram];
+  delete: InSecretsElsewhereKey;
+}
+
+table InSecretsElsewhereKey {
+  vault: string (required);
+  computer: string (required);
+  name: string (required);
+  items: [InSignedSyncedVersion];
+}
+
+table InSignedSyncedVersion {
+  item_id: string (required);
+  version: long;
 }
 
 table InSecretsListTrouble {
@@ -13995,6 +14553,7 @@ table InSecretsDeleteQuestion {
   name: string (required);
   computer: InSecretsAt (required);
   everywhere: ulong = null;
+  of_another: MemberComputer;
   ends_at: long;
   is_signing: bool;
 }
@@ -16760,6 +17319,8 @@ table InQuotasCard {
   name: string (required);
   together: [InQuotasTogether];
   accounts: [InQuotasAccountRow];
+  known: uint;
+  keys: uint;
 }
 
 table InQuotasTogether {
@@ -16788,6 +17349,7 @@ table InQuotasAccountKey {
   provider: string;
   account: string;
   person: string;
+  key: string;
   computer: string;
   own_account: string;
   sign_in: string;
@@ -18389,6 +18951,7 @@ table InArtifactsOpens {
   document: InNotesDocument;
   opening: InDocumentsOpening;
   address: string;
+  misled: InWordsMisled;
 }
 
 table InFeaturesMembersPage {
@@ -18530,6 +19093,43 @@ table InFeaturesMembersComputer {
   reach: Reach (required);
 }
 
+table InFeaturesWorkerPage {
+  about: InFeaturesOpenWorker (required);
+  computer: ComputerName;
+  controls: InWorkerView (required);
+}
+
+table InFeaturesOpenWorker {
+  fonso: string (required);
+  work: InDetailsWorkKey (required);
+}
+
+table InWorkerView {
+  mark: ulong;
+  reserves: bool;
+  state: InWorkerState = null;
+  actions: [InWorkerAction];
+  sending: InWorkerAction = null;
+  question: InWorkerQuestion;
+  notice: InWorkerNotice;
+}
+
+table InWorkerQuestion {
+  loss: InWorkerLoss;
+  ready: bool;
+  mark: ulong;
+}
+
+table InWorkerLoss {
+  commits: uint;
+  uncommitted: bool;
+}
+
+table InWorkerNotice {
+  variant: InWorkerNoticeVariant;
+  code: string;
+}
+
 table InFeaturesOpen {
   variant: InFeaturesOpenVariant;
   open_programs: InFeaturesOpenPrograms;
@@ -18559,6 +19159,7 @@ table InFeaturesOpen {
   open_thread: InFeaturesOpenThread;
   open_artifacts: InFeaturesOpenArtifacts;
   open: InMembersOpen;
+  open_worker: InFeaturesOpenWorker;
 }
 
 table InFeaturesOpenPrograms {
@@ -18736,6 +19337,7 @@ table Opening {
 }
 
 table Config {
+  starts: long;
   computers: Computers;
   phone: InJoinGivenNames (required);
   folder: string (required);
@@ -18934,6 +19536,7 @@ table Kind {
   question: ulong;
   answer: Answer;
   layout: Layout;
+  phone_speech: PhoneSpeech;
 }
 
 table PageInput {
@@ -19112,6 +19715,7 @@ table OnPermissions {
   question: ulong;
   confirm_computer: string;
   said: ulong;
+  number: long;
 }
 
 table OnDetails {
@@ -19418,6 +20022,7 @@ table InFeaturesInput {
   on_thread: InThreadsOnThread;
   on_artifacts: InFeaturesOnArtifacts;
   did: InMembersDid;
+  on_worker: InFeaturesOnWorker;
 }
 
 table InFeaturesOnPrograms {
@@ -19468,6 +20073,7 @@ table InFeaturesOnSecrets {
   number: ulong;
   row: InSecretsRowKey;
   card: InSecretsCardKey;
+  key: InSecretsElsewhereKey;
   computer: string;
   sheet: ulong;
   edit: InSecretsEdit;
@@ -19722,6 +20328,13 @@ table InMembersDid {
   send_id: string;
 }
 
+table InFeaturesOnWorker {
+  variant: InFeaturesOnWorkerVariant;
+  action: InWorkerAction;
+  mark: ulong;
+  loss: InWorkerLoss;
+}
+
 table Answer {
   variant: AnswerVariant;
   key: [ubyte];
@@ -19774,11 +20387,16 @@ table Layout {
   at_chat: bool;
 }
 
+table PhoneSpeech {
+  check: ApprovalCheck = null;
+}
+
 table Signal {
   variant: SignalVariant;
   on_screen: [string];
   network: PhoneNetwork;
   is_metered: bool;
+  code: string;
   is_allowed: bool;
   how: AlertsAre;
   review: string;
@@ -19872,6 +20490,21 @@ table PairOfI64AndI64 {
   second: long;
 }
 
+table PairOfInApprovalwordsSentenceAndInApprovalwordsSentence {
+  first: InApprovalwordsSentence (required);
+  second: InApprovalwordsSentence (required);
+}
+
+table PairOfInApprovalwordsSentenceAndListNamed13InOrder {
+  first: InApprovalwordsSentence (required);
+  second: [InApprovalwordsSentence];
+}
+
+table PairOfInApprovalwordsSettingValueAndInApprovalwordsSettingValue {
+  first: InApprovalwordsSettingValue (required);
+  second: InApprovalwordsSettingValue (required);
+}
+
 table PairOfInInstallComputerAndInInstallHere {
   first: InInstallComputer (required);
   second: InInstallHere (required);
@@ -19895,6 +20528,11 @@ table PairOfInSetupModelAndInSetupModel {
 table PairOfInWordsTargetAndInDocumentsOpens {
   first: InWordsTarget (required);
   second: InDocumentsOpens (required);
+}
+
+table PairOfListNamed511InOrderAndListNamed511InOrder {
+  first: [InApprovalwordsSettingValue];
+  second: [InApprovalwordsSettingValue];
 }
 
 table PairOfMaybeTextPlainAndText {

@@ -95,6 +95,7 @@ internal fun AppScreens(core: Core, navigator: Navigator, open: OpenPages, says:
         if (offer != null) OfferOver(offer) { core.command(Kind.Joining(it)) }
         if (facts?.leaving != null) Leaves(core, facts)
         VerifyPlace(core, says)
+        LinksInTextsOver(application)
     } }
 }
 

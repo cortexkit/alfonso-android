@@ -64,8 +64,8 @@ sealed interface ToThread {
     data object Back : ToThread
     data class Fonso(val fonso: FonsoId) : ToThread
 
-    /** An address on the web. Nothing else is a link here: a path is one of the computer on which it was written, and that needn't be the person's. */
-    data class Web(val address: String) : ToThread
+    /** An address on the web, through the question door. Nothing else is a link here: a path is one of the computer on which it was written, and that needn't be the person's. */
+    data class Web(val target: Target.Web) : ToThread
 
     /** A diagram or a long table or piece of code, to see all of it. @property block the number of its block in the words of this message. */
     data class Whole(val message: String, val block: Long, val within: List<Long>) : ToThread
@@ -158,7 +158,7 @@ fun ThreadScreen(page: ThreadsPage?, known: Known, does: (OnThread) -> Unit, goe
                         ) {
                             WrittenWords(row.message.words, opens = OpensWhat.WebOnly, people = people, isNarrow = true) { what ->
                                 when (what) {
-                                    is OnWords.Opens -> (what.target as? Target.Web)?.let { goes(ToThread.Web(it.address)) }
+                                    is OnWords.Opens -> (what.target as? Target.Web)?.let { goes(ToThread.Web(it)) }
                                     is OnWords.Fonso -> goes(ToThread.Fonso(FonsoId(what.id)))
                                     is OnWords.ShowsAll -> goes(ToThread.Whole(row.message.id, what.block, what.within))
                                     is OnWords.Diagram -> goes(ToThread.Whole(row.message.id, what.block, what.within))

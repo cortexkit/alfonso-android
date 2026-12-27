@@ -50,8 +50,10 @@ mod rows;
 mod running;
 mod shown;
 mod speaking;
+mod spending;
 mod talking;
 mod threads;
+mod traffic;
 mod until;
 
 use std::fs::OpenOptions;

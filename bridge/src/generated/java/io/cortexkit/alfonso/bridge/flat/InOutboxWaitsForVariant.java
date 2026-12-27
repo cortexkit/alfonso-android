@@ -7,15 +7,16 @@ public final class InOutboxWaitsForVariant {
   private InOutboxWaitsForVariant() { }
   public static final int Computer = 0;
   public static final int Service = 1;
-  public static final int Answer = 2;
-  public static final int Place = 3;
-  public static final int Move = 4;
-  public static final int Agreement = 5;
-  public static final int Refusal = 6;
-  public static final int Files = 7;
-  public static final int Storage = 8;
+  public static final int Restore = 2;
+  public static final int Answer = 3;
+  public static final int Place = 4;
+  public static final int Move = 5;
+  public static final int Agreement = 6;
+  public static final int Refusal = 7;
+  public static final int Files = 8;
+  public static final int Storage = 9;
 
-  public static final String[] names = { "Computer", "Service", "Answer", "Place", "Move", "Agreement", "Refusal", "Files", "Storage", };
+  public static final String[] names = { "Computer", "Service", "Restore", "Answer", "Place", "Move", "Agreement", "Refusal", "Files", "Storage", };
 
   public static String name(int e) { return names[e]; }
 }

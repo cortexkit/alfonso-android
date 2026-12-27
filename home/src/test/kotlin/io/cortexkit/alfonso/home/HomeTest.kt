@@ -129,7 +129,7 @@ class HomeTest : ScreenTest() {
         looks("links", listOf(Display.Light, Display.Dark)) { Shown(homeOf(listOf(says), says), board(juniper, lane), artifacts = artifacts(isThere = false)) }
     }
 
-    private val web = LinkTarget.Web("https://harbour.example/tides")
+    private val web = LinkTarget.Web("https://harbour.example/tides", null)
     private val file = LinkTarget.File("/walk/offer.pdf", null)
     private val toArtifacts: androidx.compose.ui.test.AndroidComposeUiTest<androidx.activity.ComponentActivity>.() -> Unit = { onNodeWithText("Artifacts", substring = true).performTouchInput { click() } }
 

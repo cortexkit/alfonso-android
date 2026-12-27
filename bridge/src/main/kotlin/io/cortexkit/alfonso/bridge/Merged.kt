@@ -419,6 +419,7 @@ class ApprovalPage internal constructor(
     val number: Long,
     val opened: ApprovalKey,
     val page: io.cortexkit.alfonso.bridge.approval.Page,
+    val words: io.cortexkit.alfonso.bridge.approvalwords.Shown,
     val face: Face,
     val text: OpenedText?,
 ) : Page(made)
@@ -428,5 +429,5 @@ internal fun approvalPageAfter(last: ApprovalPage?, made: Made, content: Content
     val text = listOfNotNull(content.text, last?.text).firstOrNull { it.number == named }
     // The core gives it again with a whole page, which is asked for then.
     if (named != null && text == null) throw BadBytes("the page names a text that hasn't come")
-    return ApprovalPage(made, content.number, content.opened, content.page, content.face, text)
+    return ApprovalPage(made, content.number, content.opened, content.page, content.words, content.face, text)
 }

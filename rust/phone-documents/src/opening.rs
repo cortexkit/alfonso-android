@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use phone_merge::{ComputerKey, Millis};
 use phone_wire::{ManifestFile, PageTarget, paths};
-use phone_words::signs::plain;
+use phone_words::{Misled, signs::plain};
 
 use crate::events::{
     Answer, AskId, Call, HandOver, Opening, Order, Page, PictureKey, Rank, Seen, Source, State,
@@ -71,7 +71,10 @@ enum Stage {
         facts: Facts,
         sha256: Option<Arc<str>>,
     },
-    Leads(Arc<str>),
+    Leads {
+        address: Arc<str>,
+        misled: Option<Misled>,
+    },
     Failed {
         trouble: Trouble,
         /// Where it goes on when the computer is back.
@@ -83,6 +86,7 @@ enum Stage {
 #[derive(Debug)]
 pub(crate) struct Load {
     opening: Opening,
+    words: Option<Arc<str>>,
     name: Option<Arc<str>>,
     mime: Option<Arc<str>>,
     /// What a bare id's stat or sealed copy on the phone says, not what the link's title suggests on its own.
@@ -160,6 +164,7 @@ impl Load {
             Source::Media { chat, .. } => chat.computer.clone(),
         };
         Self {
+            words: None,
             name: name.filter(|name| !name.is_empty()),
             mime: opening.mime.clone(),
             sealed_artifact_is_page: false,
@@ -183,6 +188,11 @@ impl Load {
             told: None,
             opening,
         }
+    }
+
+    pub fn said_as(mut self, words: Arc<str>) -> Self {
+        self.words = Some(words);
+        self
     }
 
     /// Something that belongs to a page of the web, if it isn't larger than this.
@@ -593,7 +603,7 @@ impl Load {
     pub fn end(&self) -> Option<End> {
         match &self.stage {
             Stage::Ready { file, facts, .. } => Some(Ok((file.clone(), self.kind(facts)))),
-            Stage::Leads(_) => Some(Err((Trouble::Gone, None))),
+            Stage::Leads { .. } => Some(Err((Trouble::Gone, None))),
             Stage::Failed { trouble, .. } => Some(Err((trouble.clone(), self.size))),
             _ => None,
         }
@@ -676,7 +686,13 @@ impl Documents {
                 (stream.loaded(), state)
             }
             Stage::BeingWritten => (0, State::BeingWritten),
-            Stage::Leads(address) => (0, State::Leads(Arc::clone(address))),
+            Stage::Leads { address, misled } => (
+                0,
+                State::Leads {
+                    address: Arc::clone(address),
+                    misled: misled.clone(),
+                },
+            ),
             Stage::Failed { trouble, rest } => {
                 let loaded = rest.as_deref().map_or(0, loaded);
                 (loaded, State::failed(trouble.clone()))
@@ -1159,7 +1175,13 @@ impl Documents {
                     None => self.lost(load, ask),
                 },
                 Step::Link => match reply::read_link(&body) {
-                    Some(Some(address)) => load.stage = Stage::Leads(address),
+                    Some(Some(address)) => {
+                        let misled = load
+                            .words
+                            .as_deref()
+                            .and_then(|words| Misled::between(words, &address));
+                        load.stage = Stage::Leads { address, misled };
+                    }
                     // It leads to something that no phone can open.
                     Some(None) => load.fail(Trouble::Gone),
                     None => self.lost(load, ask),

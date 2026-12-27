@@ -79,7 +79,7 @@ internal class Secrets(now: Long) {
 internal fun list(shown: Shown?) = Page(Kept.At(atHome, true), emptyList(), emptyList(), null, emptyList(), shown, false, null, true, emptyList(), null)
 
 internal fun secrets(list: Page?, search: String = "", sheet: Sheet? = null, cantSign: NotHere? = null) =
-    SecretsPage(list, search, sheet, fonsos, listOf(home, studio).map { it.key to ComputerName(it.name, it.mark) } + (atLaptop.key to ComputerName("mila-laptop", null)), cantSign, emptyList())
+    SecretsPage(list, search, sheet, fonsos, listOf(home, studio).map { it.key to ComputerName(it.name, it.mark) } + (atLaptop.key to ComputerName("mila-laptop", null)), cantSign, emptyList(), emptyList())
 
 internal fun text(text: String, trouble: TextTrouble? = null) = TextField(text, trouble)
 internal fun sealed(field: Field, isFilled: Boolean = false) = SealedField(field, isFilled, null, null, false)

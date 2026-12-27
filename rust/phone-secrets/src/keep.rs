@@ -191,7 +191,11 @@ impl Secrets {
         let is_ending = |card: &CardKey| is_it(secret, card) && card.vault == *vault;
         let works = if let Some(change) = &change {
             Err(keeping_or_sharing(change.is_kept))
-        } else if self.deletions.iter().any(|one| is_ending(&one.card)) {
+        } else if self
+            .deletions
+            .iter()
+            .any(|one| one.target.card().is_some_and(is_ending))
+        {
             Err(ChangeBlocked::Deleting)
         } else {
             self.change_list_at(vault)
@@ -533,7 +537,10 @@ impl Secrets {
             what: Sheet::Delete(sheet),
             ..
         }) = &self.sheet
-            && sheet.card.name == keep.name
+            && sheet
+                .target
+                .card()
+                .is_some_and(|card| card.name == keep.name)
         {
             self.end_sheet();
         }

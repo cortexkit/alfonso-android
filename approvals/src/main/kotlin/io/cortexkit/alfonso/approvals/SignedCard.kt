@@ -10,24 +10,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.approval.Page
 import io.cortexkit.alfonso.bridge.approval.SaysItself
 import io.cortexkit.alfonso.bridge.approval.Signed
 import io.cortexkit.alfonso.bridge.approval.State
-import io.cortexkit.alfonso.bridge.signed.Choice
 import io.cortexkit.alfonso.bridge.signed.Destination
 import io.cortexkit.alfonso.bridge.signed.Facts
 import io.cortexkit.alfonso.bridge.signed.Holder
 import io.cortexkit.alfonso.bridge.signed.Install
 import io.cortexkit.alfonso.bridge.signed.InstallRequest
 import io.cortexkit.alfonso.bridge.signed.InstallWants
-import io.cortexkit.alfonso.bridge.signed.Lasts
 import io.cortexkit.alfonso.bridge.signed.Named
 import io.cortexkit.alfonso.bridge.signed.Permission
-import io.cortexkit.alfonso.bridge.signed.Reach
 import io.cortexkit.alfonso.bridge.signed.Request
-import io.cortexkit.alfonso.bridge.signed.RunsOn
 import io.cortexkit.alfonso.bridge.signed.SecretUse
 import io.cortexkit.alfonso.bridge.signed.SubjectKind
 import io.cortexkit.alfonso.bridge.signed.Use
@@ -51,92 +46,82 @@ import io.cortexkit.alfonso.ui.SignOf
 import io.cortexkit.alfonso.ui.Start
 import io.cortexkit.alfonso.ui.Tone
 import io.cortexkit.alfonso.ui.Wash
-import io.cortexkit.alfonso.ui.clock
 import io.cortexkit.alfonso.ui.exact
 import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.plus
 import io.cortexkit.alfonso.ui.revealed
 import io.cortexkit.alfonso.ui.say
-import io.cortexkit.alfonso.ui.timed
+import io.cortexkit.alfonso.ui.things.say
 import io.cortexkit.alfonso.words.R
-import io.cortexkit.alfonso.words.SettingsWords
-import io.cortexkit.alfonso.words.SignedWords
 import io.cortexkit.alfonso.words.then
+import io.cortexkit.alfonso.bridge.approvalwords.DestinationWords
+import io.cortexkit.alfonso.bridge.approvalwords.InstallRequestWords
+import io.cortexkit.alfonso.bridge.approvalwords.InstallWords
+import io.cortexkit.alfonso.bridge.approvalwords.RequestWords
+import io.cortexkit.alfonso.bridge.approvalwords.Shown
+import io.cortexkit.alfonso.bridge.approvalwords.SignedPermission
+import io.cortexkit.alfonso.bridge.approvalwords.SignedWords as SharedSigned
+import io.cortexkit.alfonso.bridge.approvalwords.VaultWords
+import io.cortexkit.alfonso.words.applicationSentence
 
 /**
  * The page of a card whose yes is a signature. **Nothing on it comes from the card's own words,** because nobody has signed them: the sentences are
  * made of what is signed. Only what an automation says about itself stands here as well, apart from all else and under a heading of its own.
  */
-internal fun PageScope.signed(page: Page, signed: Signed, isExact: Boolean, turnsExact: () -> Unit, taps: Taps, end: String) {
+internal fun PageScope.signed(page: Page, signed: Signed, isExact: Boolean, turnsExact: () -> Unit, taps: Taps, end: String, shown: Shown) {
     val facts = signed.facts
-    item("question") { Question(page, signed, facts) }
+    val words = shown.signed
+    item("question") { Question(page, facts, shown) }
     when (facts) {
-        is Facts.SecretUse -> requests(page, signed, facts.secretUse, taps)
-        is Facts.Permission -> permission("permission", facts.permission, signed, isAlone = true)
-        is Facts.Permissions -> facts.permissions.forEachIndexed { at, one -> permission("permission $at", one, signed, isAlone = false) }
-        is Facts.Install -> install(page, signed, facts.install)
-        is Facts.VaultAccess -> item("access") { Access(facts.vaultAccess) }
-        is Facts.Settings -> settings(page, signed, facts.settings, isExact, turnsExact)
+        is Facts.SecretUse -> requests(page, signed, facts.secretUse, taps, words?.requests)
+        is Facts.Permission -> permission("permission", facts.permission, signed, isAlone = true, words?.permissions?.singleOrNull())
+        is Facts.Permissions -> facts.permissions.forEachIndexed { at, one -> permission("permission $at", one, signed, isAlone = false, words?.permissions?.getOrNull(at)) }
+        is Facts.Install -> install(page, signed, facts.install, words)
+        is Facts.VaultAccess -> item("access") { Access(facts.vaultAccess, words?.vault) }
+        is Facts.Settings -> settings(signed, facts.settings, isExact, turnsExact, words?.settings)
         null -> Unit
     }
-    if (facts != null) lengths(page, signed, facts, taps)
+    if (facts != null) lengths(page, signed, taps, words)
     endsHere(end)
-    signed.saysItself?.let { saysItself(it) }
+    signed.saysItself?.let { saysItself(it, words?.install) }
 }
 
 @Composable
-private fun Question(page: Page, signed: Signed, facts: Facts?) = Wash(null) {
-    if (facts == null) {
-        Box(Modifier.fillMaxWidth().padding(vertical = 6.dp), Alignment.Center) { SignOf(Sign.Devices, 30.dp, Tone.Amber) }
-        Box(Modifier.semantics(mergeDescendants = true) { heading() }) { Paragraph(say(R.string.approval_elsewhere), Letters.Large, isCentered = true) }
-        return@Wash Times(page)
+private fun Question(page: Page, facts: Facts?, shown: Shown) = Wash(null) {
+    val words = shown.signed
+    if (facts == null) Box(Modifier.fillMaxWidth().padding(vertical = 6.dp), Alignment.Center) { SignOf(Sign.Devices, 30.dp, Tone.Amber) }
+    words?.question?.title?.let { title ->
+        Box(Modifier.semantics(mergeDescendants = true) { heading() }) { Paragraph(say(title), Letters.Large, isCentered = facts == null) }
     }
-    val changes = (facts as? Facts.Settings)?.settings?.takeIf { it.effect?.rollsBackTo == null }?.changes?.size?.toLong() ?: 0
-    val title = if (changes > 0) SettingsWords.changed(changes) else SignedWords.title(facts, page.computer)
-    Box(Modifier.semantics(mergeDescendants = true) { heading() }) { Paragraph(say(title), Letters.Large) }
-    (facts as? Facts.SecretUse)?.secretUse?.requests?.firstNotNullOfOrNull { one -> one.says?.asks?.let(SignedWords::askerNote) }?.let { Paragraph(say(it), tone = Tone.Amber) }
-    val meaning = if (changes > 0) SettingsWords.notYet(changes) else SignedWords.explanation(facts)
-    if (meaning != null) Paragraph(say(meaning))
-    Times(page)
-}
-
-/** This phone's own name for the computer whose vault it is. Null when it isn't paired with it. */
-private fun Signed.nameOfVault(id: String): ComputerName? = vault?.takeIf { it.id == id }?.name?.let { ComputerName(it, null) }
-
-/** The computer of this vault. One that this phone isn't paired with has the card's name for it, which nobody has signed, and so a part of its id. */
-private fun vaultOf(id: String, page: Page, signed: Signed, facts: Facts): ComputerName? {
-    val place = signed.vault
-    if (place == null || place.id == null) return page.computer
-    signed.nameOfVault(id)?.let { return it }
-    val called = (facts as? Facts.SecretUse)?.secretUse?.requests?.firstNotNullOfOrNull { one -> one.says?.vault?.takeIf { it.id == id }?.name }
-    val mark = id.substringAfter(':').take(8)
-    return if (called == null) ComputerName(mark, null) else ComputerName(called, mark)
+    words?.askerNote?.let { Paragraph(say(it), tone = Tone.Amber) }
+    words?.question?.line?.let { Paragraph(say(it)) }
+    Times(page, shown)
 }
 
 // ---- What a Fonso wants to use ----
 
-private fun PageScope.requests(page: Page, signed: Signed, use: SecretUse, taps: Taps) {
+private fun PageScope.requests(page: Page, signed: Signed, use: SecretUse, taps: Taps, words: List<RequestWords>?) {
     item("requests") {
-        RowsCard { use.requests.forEachIndexed { at, one -> ARequest(page, signed, one, at, use, taps) } }
+        RowsCard { use.requests.forEachIndexed { at, one -> ARequest(page, signed, one, at, use, taps, words?.getOrNull(at)) } }
     }
     use.requests.forEachIndexed { at, one ->
         val sudo = one.says?.wants as? Wants.Sudo ?: return@forEachIndexed
-        val asks = one.says?.asks ?: return@forEachIndexed
-        if (sudo.purpose.isNotBlank()) item("why $at") { InTheirWords(say(SignedWords.why(asks)), sudo.purpose) }
-        if (sudo.expects.isNotBlank()) item("expects $at") { InTheirWords(say(SignedWords.expects(asks)), sudo.expects) }
+        val requestWords = words?.getOrNull(at)
+        if (sudo.purpose.isNotBlank()) item("why $at") { InTheirWords(requestWords?.why?.let { say(it) }, sudo.purpose) }
+        if (sudo.expects.isNotBlank()) item("expects $at") { InTheirWords(requestWords?.expects?.let { say(it) }, sudo.expects) }
     }
 }
 
 @Composable
-private fun ARequest(page: Page, signed: Signed, request: Request, at: Int, all: SecretUse, taps: Taps) {
+private fun ARequest(page: Page, signed: Signed, request: Request, at: Int, all: SecretUse, taps: Taps, words: RequestWords?) {
     val switch = signed.things.getOrNull(at)
     val says = request.says
-    val note = switch?.let(SignedWords::switch)?.let { say(it) }
+    val note = words?.switch?.let { say(it) }
     val title = when (val wants = says?.wants) {
         is Wants.Secret -> own(wants.name)
         is Wants.Sudo -> own(wants.name)
         is Wants.Ssh -> exact("${wants.user}@${wants.host}:${wants.port}")
-        null -> say(R.string.no_unreadable)
+        null -> words?.unreadable?.let { say(it) } ?: say(R.string.no_unreadable)
     }
     val start = Start.ASign(Sign.Key, Tone.Amber)
     val id = switch?.id
@@ -144,21 +129,21 @@ private fun ARequest(page: Page, signed: Signed, request: Request, at: Int, all:
     Column {
         if (canSwitch) ActionRow(title, Action.Switch(switch.isOn) { taps.switch(id, it) }, start = start, note = note)
         else Row(title, start = start, note = note)
-        if (says != null) Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)) { WhatFor(signed, says, all) }
+        if (says != null) Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)) { WhatFor(says, words) }
     }
 }
 
 @Composable
-private fun WhatFor(signed: Signed, use: Use, all: SecretUse) {
+private fun WhatFor(use: Use, words: RequestWords?) {
     when (val wants = use.wants) {
         is Wants.Secret -> {
-            GoesTo(wants.goesTo)
-            SignedWords.presses(use, all)?.let { Fact(Sign.Tick, say(it)) }
+            GoesTo(wants.goesTo, words?.destination)
+            words?.signsIn?.let { Fact(Sign.Tick, say(it)) }
         }
         is Wants.Sudo -> {
             CodeBox(wants.command, isWhole = true)
             Box(Modifier.padding(top = 6.dp)) { Fact(Sign.Folder, exact(wants.folder)) }
-            Fact(Sign.Undo, say(SignedWords.undoable(wants.undoable, use.asks)))
+            words?.undoable?.let { Fact(Sign.Undo, say(it)) }
         }
         is Wants.Ssh -> {
             CodeBox(wants.command, isWhole = true)
@@ -166,17 +151,22 @@ private fun WhatFor(signed: Signed, use: Use, all: SecretUse) {
             Fact(Sign.Key, exact(wants.fingerprint))
         }
     }
-    SignedWords.askedFrom(use, use.askedFrom?.let(signed::nameOfVault))?.let { Fact(Sign.Computer, say(it)) }
+    words?.askedFrom?.let { Fact(Sign.Computer, say(it)) }
 }
 
 /** Every place whole, with its port: it's a part of what is allowed. */
 @Composable
-private fun GoesTo(destination: Destination) {
-    val to = SignedWords.destination(destination)
-    val only = to.things.singleOrNull()
-    Fact(Sign.Globe, if (only == null) say(to.label) else say(to.label) + exact(only))
-    if (only == null) for (place in to.things) Box(Modifier.padding(start = 27.dp)) { Paragraph(exact(place), Letters.Second, Tone.Ink) }
-    SignedWords.keyPlace(destination)?.let { Fact(Sign.Lock, say(it)) }
+private fun GoesTo(destination: Destination, words: DestinationWords?) {
+    val things = when (destination) {
+        is Destination.Key -> destination.rules.map { it.text }
+        is Destination.Login -> destination.origins
+        is Destination.Sudo -> destination.users
+    }
+    val only = things.singleOrNull()
+    val title = words?.title?.let { say(it) } ?: return
+    Fact(Sign.Globe, if (only == null) title else title + exact(only))
+    if (only == null) for (place in things) Box(Modifier.padding(start = 27.dp)) { Paragraph(exact(place), Letters.Second, Tone.Ink) }
+    words.keyPlace?.let { Fact(Sign.Lock, say(it)) }
 }
 
 // ---- How long ----
@@ -184,82 +174,69 @@ private fun GoesTo(destination: Destination) {
 /** The key of the piece that says what it means when something lasts until it's revoked. */
 internal const val FAR = "far"
 
-private fun PageScope.lengths(page: Page, signed: Signed, facts: Facts, taps: Taps) {
+private fun PageScope.lengths(page: Page, signed: Signed, taps: Taps, shared: SharedSigned?) {
     val chosen = signed.lengths.find { it.id == signed.length }
     val several = signed.lengths.size > 1
     if (several) {
-        section(say(R.string.how_long))
+        section(shared?.lengthsTitle?.let { say(it.applicationSentence()) } ?: say(R.string.how_long))
         item("lengths") {
-            val clock = clock()
             // Two that last equally long differ in whom they cover, and then it stands on them.
-            val words = signed.lengths.map { one -> timed { lengthOf(one, signed.lengths, it, clock) } ?: say(R.string.how_long) }
+            val words = signed.lengths.mapIndexed { at, _ ->
+                shared?.lengths?.getOrNull(at)?.sentence?.let { say(it) } ?: say(R.string.how_long)
+            }
             Chips(words, setOfNotNull(signed.lengths.indexOf(chosen).takeIf { it >= 0 }), { at -> if (page.state is State.Open) taps.length(signed.lengths[at].id) })
         }
     }
     if (chosen == null) return
     item("reaches") {
         Column(Modifier.padding(start = 20.dp, end = 20.dp, top = if (several) 8.dp else 0.dp, bottom = 12.dp)) {
-            val clock = clock()
-            if (!several) chosen.lasts?.let { lasts -> timed { SignedWords.lasts(lasts, it, clock) } }?.let { Fact(Sign.Clock, it) }
-            coversOf(chosen, facts).forEach { Fact(Sign.People, say(it)) }
-            // Where it counts, if that isn't the list of computers that stands on the page.
-            val vault = (chosen.reach as? Reach.OnlyVault)?.vault?.let { vaultOf(it, page, signed, facts) }
-            if (facts !is Facts.Settings) SignedWords.reach(chosen.reach, vault, page.computer)?.let { Fact(Sign.Computer, say(it)) }
+            if (!several) shared?.lengths?.singleOrNull()?.sentence?.let { Fact(Sign.Clock, say(it)) }
+            shared?.covers.orEmpty().forEach { Fact(Sign.People, say(it)) }
+            shared?.reach?.let { Fact(Sign.Computer, say(it)) }
         }
     }
-    val far = signed.yes?.let { SignedWords.lastsLong(it, facts) } ?: return
-    item(FAR) { Wash(say(far.title)) { far.text?.let { Paragraph(say(it), tone = Tone.Ink) } } }
+    shared?.lastsLong?.let { far -> item(FAR) { Wash(say(far.title)) { far.line?.let { Paragraph(say(it), tone = Tone.Ink) } } } }
 }
-
-private fun lengthOf(one: Choice, all: List<Choice>, now: Long, clock: io.cortexkit.alfonso.words.Clock) = one.lasts?.let { lasts ->
-    val said = SignedWords.lasts(lasts, now, clock)
-    if (all.count { it.lasts == lasts } == 1) said else said.copy(words = said.words.then(SignedWords.workers(one)))
-}
-
-/** Whom a yes covers. The choice says it, or else each request for itself. */
-private fun coversOf(choice: Choice, facts: Facts) = SignedWords.workers(choice)?.takeIf { facts !is Facts.SecretUse }?.let(::listOf)
-    ?: (facts as? Facts.SecretUse)?.secretUse?.requests?.mapNotNull { it.says }?.map(SignedWords::covers)?.distinct().orEmpty()
 
 // ---- Permissions ----
 
-private fun PageScope.permission(key: String, permission: Permission, signed: Signed, isAlone: Boolean) {
+private fun PageScope.permission(key: String, permission: Permission, signed: Signed, isAlone: Boolean, words: SignedPermission?) {
     // Each line is a row of its own for the list, because a permission can have dozens and only those that are seen should be made.
     val lines = buildList<@Composable () -> Unit> {
-        for (row in permission.rows) {
-            add { Holds(row.holder) }
+        for ((at, row) in permission.rows.withIndex()) {
+            val said = words?.rows?.getOrNull(at)
+            add { Holds(row.holder, said?.holder) }
             // A secret has no other name than its id: that's what the person called it.
             val name = row.subject.name
             val isItsName = row.subject.kind == SubjectKind.Secret && name.name == null
-            add { Line(say(SignedWords.subject(row.subject.kind)), if (isItsName) exact(name.id) else say(SignedWords.name(name))) }
+            add {
+                val value = if (isItsName) exact(name.id) else name.name?.let(::own) ?: said?.unnamed?.let { say(it) }
+                said?.subject?.let { if (value == null) Row(say(it)) else Line(say(it), value) }
+            }
             // Nobody signs the name of a package, so its exact id always stands here.
             val id = if (row.subject.kind == SubjectKind.Package) name.id else name.apart
             if (!isItsName && id != null && id != name.name) add { Exactly(id) }
             row.resource?.let { what ->
-                add { Line(say(SignedWords.resource(what.kind)), if (what.label == what.key) exact(what.key) else own(what.label)) }
+                add { said?.resource?.let { Line(say(it), if (what.label == what.key) exact(what.key) else own(what.label)) } }
                 // The label is the guard's word, and the key is what counts.
                 if (what.label != what.key) add { Exactly(what.key) }
             }
-            for (ability in row.abilities) add { Line(say(SignedWords.effect(ability.effect)), own(ability.label)) }
-            SignedWords.methods(row.methods)?.let { add { Inside { Fact(Sign.Filter, say(it)) } } }
-            row.subject.destination?.let { add { Inside { GoesTo(it) } } }
+            for ((effect, ability) in row.abilities.withIndex()) add { said?.effects?.getOrNull(effect)?.let { Line(say(it), own(ability.label)) } }
+            said?.methods?.let { add { Inside { Fact(Sign.Filter, say(it)) } } }
+            row.subject.destination?.let { add { Inside { GoesTo(it, said?.destination) } } }
+            said?.signsIn?.let { add { Inside { Fact(Sign.Tick, say(it)) } } }
         }
-        add { Inside { Reaches(permission, signed, isAlone) } }
+        if (words != null) add { Inside { Reaches(words) } }
     }
     rowsCard(lines.withIndex().toList(), { "$key ${it.index}" }) { it.value() }
 }
 
 /** Where it counts and how long. With a choice of how long, each choice says it for itself below the card. */
 @Composable
-private fun Reaches(permission: Permission, signed: Signed, isAlone: Boolean) {
-    val clock = clock()
-    val counts = signed.lengths.isEmpty() || signed.lengths.any { it.reach == Reach.ListedComputers || it.reach == Reach.EachPart }
-    if (counts) SignedWords.where(permission)?.let { Fact(Sign.Computer, say(it)) }
-    val record = permission.records.singleOrNull()
-    if (record != null && (!isAlone || signed.lengths.none { it.lasts != null })) {
-        val lasts = record.endsAtMs?.let { Lasts.Until(it) } ?: Lasts.UntilRevoked
-        timed { SignedWords.lasts(lasts, it, clock) }?.let { Fact(Sign.Clock, it) }
-    }
-    SignedWords.replaces(permission)?.let { Fact(Sign.Undo, say(it)) }
+private fun Reaches(words: SignedPermission) {
+    words.computers?.let { Fact(Sign.Computer, say(it)) }
+    words.lasts?.let { Fact(Sign.Clock, say(it)) }
+    words.replaces?.let { Fact(Sign.Undo, say(it)) }
 }
 
 @Composable
@@ -269,7 +246,7 @@ private fun Inside(content: @Composable () -> Unit) = Column(Modifier.padding(ho
 private fun Exactly(id: String) = Box(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) { Paragraph(exact(id), Letters.Code, Tone.Soft) }
 
 @Composable
-private fun Holds(holder: Holder) {
+private fun Holds(holder: Holder, words: io.cortexkit.alfonso.bridge.approvalwords.Sentence?) {
     val id = when (holder) {
         is Holder.Fonso -> holder.name.apart
         is Holder.Project -> holder.named.apart
@@ -284,43 +261,46 @@ private fun Holds(holder: Holder) {
         is Holder.Automation -> Sign.Flow
         Holder.Computer -> Sign.Computer
     }
-    Row(say(SignedWords.holder(holder)), id?.let(::exact), Start.ASign(sign))
+    Row(words?.let { say(it) }, id?.let(::exact), Start.ASign(sign))
 }
 
 private val Named.apart get() = id.takeIf { needsId || name == null }
 
 // ---- An automation ----
 
-private fun PageScope.install(page: Page, signed: Signed, install: Install) {
+private fun PageScope.install(page: Page, signed: Signed, install: Install, words: SharedSigned?) {
+    val show = words?.install
     item("install") {
-        val member = (install.runsOn as? RunsOn.Member)?.computer?.let(signed::nameOfVault)
         Card {
-            Fact(Sign.Computer, say(SignedWords.runsOn(install, page.computer, member)))
-            Fact(Sign.Flow, say(SignedWords.version(install)))
+            show?.runsOn?.let { Fact(Sign.Computer, say(it)) }
+            show?.version?.let { Fact(Sign.Flow, say(it)) }
         }
     }
     if (install.permissions.isEmpty() && install.requests.isEmpty()) return
-    section(say(R.string.install_you_allow))
-    install.permissions.forEachIndexed { at, one -> permission("install permission $at", one.permission, signed, isAlone = false) }
-    install.requests.forEachIndexed { at, one -> item("install request $at") { Wanted(one) } }
+    section(show?.allows?.let { say(it.applicationSentence()) } ?: say(R.string.install_you_allow))
+    install.permissions.forEachIndexed { at, one -> permission("install permission $at", one.permission, signed, isAlone = false, words?.permissions?.getOrNull(at)) }
+    install.requests.forEachIndexed { at, one -> item("install request $at") { Wanted(one, show?.requests?.getOrNull(at)) } }
 }
 
 @Composable
-private fun Wanted(request: InstallRequest) = RowsCard {
-    val wants = SignedWords.wants(request.wants)
-    val clock = clock()
-    Row(own(wants.things.first()), say(wants.label), Start.ASign(if (request.wants is InstallWants.Connection) Sign.Plug else Sign.Key, Tone.Amber))
+private fun Wanted(request: InstallRequest, words: InstallRequestWords?) = RowsCard {
+    val name = when (val wants = request.wants) {
+        is InstallWants.Connection -> wants.name
+        is InstallWants.SavedKey -> wants.name
+        is InstallWants.Secret -> wants.name
+    }
+    Row(own(name), words?.subject?.let { say(it) }, Start.ASign(if (request.wants is InstallWants.Connection) Sign.Plug else Sign.Key, Tone.Amber))
     Inside {
-        for (more in wants.things.drop(1)) Fact(Sign.Link, own(more))
-        GoesTo(request.goesTo)
-        SignedWords.methods(request.methods)?.let { Fact(Sign.Filter, say(it)) }
-        timed { SignedWords.lasts(request.lasts, it, clock) }?.let { Fact(Sign.Clock, it) }
+        (request.wants as? InstallWants.Connection)?.provider?.let { Fact(Sign.Link, own(it)) }
+        GoesTo(request.goesTo, words?.destination)
+        words?.methods?.let { Fact(Sign.Filter, say(it)) }
+        words?.lasts?.let { Fact(Sign.Clock, say(it)) }
     }
 }
 
 /** It's no reason for a yes, so it stands last, and nothing of it looks like what is signed. */
-private fun PageScope.saysItself(itself: SaysItself) {
-    section(say(R.string.install_says_itself))
+private fun PageScope.saysItself(itself: SaysItself, words: InstallWords?) {
+    section(words?.saysItself?.let { say(it.applicationSentence()) } ?: say(R.string.install_says_itself))
     val title = itself.title?.takeIf { it.isSeen }
     val facts = itself.facts.filter { it.value.isSeen }
     if (title != null || facts.isNotEmpty() || itself.warnings.isNotEmpty()) item("itself") {
@@ -334,24 +314,24 @@ private fun PageScope.saysItself(itself: SaysItself) {
         section(own(text.label.text))
         textCard("itself $key", revealed(text.text.text), Letters.Second)
     }
-    itself.comparison?.let { comparison(it) }
-    capabilities(itself.capabilities)
-    itself.dryRun?.let { trial(it) }
-    itself.source?.let { source(it) }
+    itself.comparison?.let { comparison(it, words?.comparison) }
+    capabilities(itself.capabilities, words?.capabilities)
+    itself.dryRun?.let { trial(it, words?.trial) }
+    itself.source?.let { source(it, words?.source) }
 }
 
 // ---- Access to the vault ----
 
 @Composable
-private fun Access(access: VaultAccess) = Card {
+private fun Access(access: VaultAccess, words: VaultWords?) = Card {
     when (val change = access.change) {
         is VaultChange.TakesIn -> {
-            for (grant in change.gets) Fact(Sign.Key, say(SignedWords.grant(grant)), Tone.Ink)
-            SignedWords.askedName(access)?.let { Fact(Sign.Plug, say(it)) }
+            for (grant in words?.grants.orEmpty()) Fact(Sign.Key, say(grant), Tone.Ink)
+            words?.askedName?.let { Fact(Sign.Plug, say(it)) }
             // The label is the plugin's own word, so it stands there as its word.
             change.label?.takeIf { it.isNotBlank() }?.let { Fact(Sign.Quote, own(it)) }
         }
-        is VaultChange.Gives -> Fact(Sign.Key, say(SignedWords.grant(change.grant)), Tone.Ink)
+        is VaultChange.Gives -> words?.grants?.singleOrNull()?.let { Fact(Sign.Key, say(it), Tone.Ink) }
     }
-    Fact(Sign.Clock, say(SignedWords.untilRevoked()))
+    words?.lasts?.let { Fact(Sign.Clock, say(it)) }
 }

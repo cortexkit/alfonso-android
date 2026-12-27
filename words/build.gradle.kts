@@ -4,6 +4,8 @@ plugins {
 
 android {
     namespace = "io.cortexkit.alfonso.words"
+    // Keep the old comparison tests on the same fixtures as the hand-built approval pictures.
+    sourceSets.named("test") { kotlin.directories.add("../approvals/src/test/kotlin/io/cortexkit/alfonso/approvals/legacy") }
 }
 
 // The Rust library as it's built for the tests of bridge/: it makes an example of every row, and each of them has to get its words.
@@ -22,16 +24,19 @@ tasks.withType<Test>().configureEach {
     val library: FileCollection = files(rustFolder)
     val list = layout.projectDirectory.file("from-the-iphone.json")
     val sentences = layout.projectDirectory.file("src/main/res/values/strings.xml")
+    val fixtures = layout.projectDirectory.file("src/debug/res/values/approval_fixture_words.xml")
     val written = layout.buildDirectory.dir("written")
     outputs.dir(written).withPropertyName("written")
     inputs.files(library).withPropertyName("rust").withPathSensitivity(PathSensitivity.RELATIVE)
-    inputs.files(list, sentences).withPropertyName("sentences").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files(list, sentences, fixtures).withPropertyName("sentences").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files(fileTree("src/main/res") { include("values*/**/*.xml") }).withPropertyName("resourceLanguages").withPathSensitivity(PathSensitivity.RELATIVE)
     jvmArgs("--enable-native-access=ALL-UNNAMED")
     jvmArgumentProviders.add {
         listOf(
             "-Djava.library.path=${library.singleFile}",
             "-Dalfonso.list=${list.asFile}",
             "-Dalfonso.sentences=${sentences.asFile}",
+            "-Dalfonso.fixtureSentences=${fixtures.asFile}",
             "-Dalfonso.written=${written.get().asFile}",
         )
     }

@@ -1,7 +1,9 @@
 //! The demo as a person goes through it: the whole core with invented computers, and what follows from each thing that they do.
 
+use phone_all::worker::{OnWorker, OpenWorker};
 use phone_core::phone_approval::{State as ApprovalState, Tap as ApprovalTap};
 use phone_core::phone_chat::{Aim, Shows};
+use phone_core::phone_details::{WorkKey, WorkKind};
 use phone_core::phone_question::{Settled, State};
 use phone_core::{
     End, FonsoId, Kind, NeedsKey, OnApproval, OnJoining, OnLeaving, OnQuestion, OpenChat, OpenPage,
@@ -22,6 +24,92 @@ fn demo() -> App {
     let mut app = App::demo(Player::new(World::demo(NOW)));
     app.run_until(3 * SECOND);
     app
+}
+
+#[test]
+fn worker_in_the_demo_can_pause_resume_and_stop() {
+    let mut app = App::demo_with_features(Player::new(World::demo(NOW)));
+    app.run_until(3 * SECOND);
+    let juniper = fonso(&app, "Juniper");
+    let work = WorkKey {
+        id: "wi_demo_lower_loop".into(),
+        kind: WorkKind::Mason,
+    };
+    app.command(None, Kind::Show(View::Details(juniper.clone())));
+    waits(&mut app, 2);
+    app.command(
+        None,
+        Kind::OnDetails(
+            juniper.clone(),
+            phone_core::OnDetails::Card(Some(work.clone())),
+        ),
+    );
+    let (feature, what) = phone_all::Open::Worker(OpenWorker {
+        fonso: juniper,
+        work,
+    })
+    .addressed();
+    let number = app.command(
+        None,
+        Kind::Feature(phone_core::OnFeature::Open { feature, what }),
+    );
+    waits(&mut app, 2);
+    let controls = |app: &App| {
+        let Some(phone_all::Page::Worker(page)) =
+            phone_all::Page::of(feature, app.features[&number].clone())
+        else {
+            panic!("the open card has no controls page");
+        };
+        page.controls
+    };
+    let input = |app: &mut App, input| {
+        app.command(
+            None,
+            Kind::Feature(phone_core::OnFeature::Input(
+                number,
+                phone_all::Input::Worker(input).parcel(),
+            )),
+        );
+        waits(app, 2);
+    };
+    for (before, after) in [
+        ("pause", "resume"),
+        ("resume", "pause"),
+        ("cancel", "cancel"),
+    ] {
+        let shown = controls(&app);
+        let action = *shown
+            .actions
+            .iter()
+            .find(|action| action.word() == before)
+            .expect("the computer offers the action");
+        input(
+            &mut app,
+            OnWorker::Press {
+                action,
+                mark: shown.mark,
+            },
+        );
+        assert!(
+            controls(&app)
+                .actions
+                .iter()
+                .any(|action| action.word() == after)
+        );
+    }
+    let question = controls(&app).question.expect("stop asks first");
+    let loss = question.loss.expect("the demo has something to lose");
+    assert!(question.ready && loss.commits == 1 && loss.uncommitted);
+    input(
+        &mut app,
+        OnWorker::Confirm {
+            mark: question.mark,
+            loss: Some(loss),
+        },
+    );
+    let stopped = controls(&app);
+    assert!(stopped.actions.is_empty() && stopped.question.is_none());
+    assert!(!stopped.reserves, "the work row no longer says it runs");
 }
 
 fn waits(app: &mut App, seconds: i64) {

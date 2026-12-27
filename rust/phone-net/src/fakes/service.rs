@@ -136,6 +136,8 @@ pub enum ServiceSeen {
     OnRelay(PublicKey),
     /// It has confirmed the removal of this computer.
     KnowsRemoval(PublicKey),
+    /// The device name in a successful update request.
+    Renamed(String),
     /// It was turned away.
     TurnedAway,
     /// A phone has sent a request to this route, see [`FakeService::instead`].

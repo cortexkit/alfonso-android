@@ -38,7 +38,7 @@ class OffersTest : ScreenTest() {
     private val onlyWhereOffered = listOf(false, true, true)
 
     @Composable
-    private fun Shown(isSecrets: Boolean = false) = KeysPages(signIns(all.list), 1, null, isSecrets, Means.Fingerprint, {}, {}, null, {})
+    private fun Shown(isSecrets: Boolean = false) = KeysPages(signIns(all.list), 1, null, isSecrets, Means.Fingerprint, {}, {}, null) {}
 
     @Test
     fun `the way to the secrets`() = assertEquals(onlyWhereOffered, isThere("Secrets", AppPart.Secrets, AppPart.Flows) { Shown() })

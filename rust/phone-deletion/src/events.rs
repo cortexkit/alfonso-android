@@ -68,6 +68,29 @@ pub struct Pass {
     pub token: Secret,
     /// The proof, for the header `CK-Step-Up`.
     pub proof: Secret,
+    /// What this proof authorizes at the deletion endpoint.
+    pub target: Target,
+}
+
+/// Creating a deletion and adding a sign-in to an existing one are different requests.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Target {
+    /// Begin a deletion.
+    New,
+    /// Add Apple's sign-in only to the named deletion.
+    Apple(String),
+}
+
+impl Target {
+    /// The JSON sent to the service. Only a new deletion has an empty object.
+    pub fn body(&self) -> Vec<u8> {
+        match self {
+            Self::New => b"{}".to_vec(),
+            Self::Apple(id) => serde_json::json!({"attach_to": id})
+                .to_string()
+                .into_bytes(),
+        }
+    }
 }
 
 /// Something to be done, in the order given.
@@ -89,6 +112,8 @@ pub enum Action {
     Look(CallId, Secret),
     /// The account has taken the request. From now on it's a deletion like any other, and everybody has to see it.
     Pending(Box<DeletionView>),
+    /// The account no longer has the named deletion pending. It may also name the last cancellation.
+    NoLongerPending(String, Option<Box<DeletionView>>),
     /// The account is gone. It's the same as if its connection had said so.
     AccountEnded,
 }

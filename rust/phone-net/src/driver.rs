@@ -89,6 +89,21 @@ pub fn maker(parts: impl Fn(Arc<LibraryStore>) -> Parts + Send + 'static) -> Mak
     Box::new(move |reports, store| Box::new(NetDriver::start(parts(store), reports)))
 }
 
+/// Gives a probe one measurement for each answer and each successful watch opening, without keeping any on the driver.
+#[cfg(feature = "traffic")]
+pub fn maker_with_traffic(
+    parts: impl Fn(Arc<LibraryStore>) -> Parts + Send + 'static,
+    traffic: crate::TrafficObserver,
+) -> MakeDriver {
+    Box::new(move |reports, store| {
+        Box::new(NetDriver::start_with_traffic(
+            parts(store),
+            reports,
+            traffic.clone(),
+        ))
+    })
+}
+
 /// The driver as the work loop sees it: a list of orders. All the work is done on a thread of its own.
 pub struct NetDriver {
     orders: UnboundedSender<Order>,
@@ -118,11 +133,45 @@ fn app_version(said: &str) -> Result<AppVersion, &'static str> {
 impl NetDriver {
     /// Starts the thread. If there is none, the work loop hears that the driver is gone.
     pub fn start(parts: Parts, reports: Reports) -> Self {
+        Self::start_observing(
+            parts,
+            reports,
+            #[cfg(feature = "traffic")]
+            None,
+        )
+    }
+
+    /// Starts the driver with an observer for completed questions and successful watch openings.
+    #[cfg(feature = "traffic")]
+    pub fn start_with_traffic(
+        parts: Parts,
+        reports: Reports,
+        traffic: crate::TrafficObserver,
+    ) -> Self {
+        Self::start_observing(parts, reports, Some(traffic))
+    }
+
+    fn start_observing(
+        parts: Parts,
+        reports: Reports,
+        #[cfg(feature = "traffic")] traffic: Option<crate::TrafficObserver>,
+    ) -> Self {
         let (orders, to_do) = unbounded_channel();
         let outlet = Arc::new(Outlet::new(reports));
         let its = outlet.clone();
         let thread = thread::Builder::new().name("net".to_owned());
-        if thread.spawn(move || work(parts, to_do, &its)).is_err() {
+        if thread
+            .spawn(move || {
+                work(
+                    parts,
+                    to_do,
+                    &its,
+                    #[cfg(feature = "traffic")]
+                    traffic,
+                )
+            })
+            .is_err()
+        {
             outlet.shut();
         }
         Self { orders, outlet }
@@ -135,11 +184,42 @@ impl NetDriver {
         parts: Parts,
         reports: Reports,
     ) -> (Self, impl Future<Output = ()> + Send) {
+        Self::without_thread_observing(
+            parts,
+            reports,
+            #[cfg(feature = "traffic")]
+            None,
+        )
+    }
+
+    /// Lets a test count traffic with the same clock as its fake computer.
+    #[doc(hidden)]
+    #[cfg(feature = "traffic")]
+    pub fn without_thread_with_traffic(
+        parts: Parts,
+        reports: Reports,
+        traffic: crate::TrafficObserver,
+    ) -> (Self, impl Future<Output = ()> + Send) {
+        Self::without_thread_observing(parts, reports, Some(traffic))
+    }
+
+    fn without_thread_observing(
+        parts: Parts,
+        reports: Reports,
+        #[cfg(feature = "traffic")] traffic: Option<crate::TrafficObserver>,
+    ) -> (Self, impl Future<Output = ()> + Send) {
         let (orders, to_do) = unbounded_channel();
         let outlet = Arc::new(Outlet::new(reports));
         let its = outlet.clone();
         let work = async move {
-            drive(parts, to_do, its.clone()).await;
+            drive(
+                parts,
+                to_do,
+                its.clone(),
+                #[cfg(feature = "traffic")]
+                traffic,
+            )
+            .await;
             its.shut();
         };
         (Self { orders, outlet }, work)
@@ -161,7 +241,12 @@ impl Drop for NetDriver {
 }
 
 /// Everything that the thread does.
-fn work(parts: Parts, orders: UnboundedReceiver<Order>, outlet: &Arc<Outlet>) {
+fn work(
+    parts: Parts,
+    orders: UnboundedReceiver<Order>,
+    outlet: &Arc<Outlet>,
+    #[cfg(feature = "traffic")] traffic: Option<crate::TrafficObserver>,
+) {
     /// Whatever happens, the work loop hears when the thread is at its end.
     struct Last<'a>(&'a Outlet);
     impl Drop for Last<'_> {
@@ -187,7 +272,15 @@ fn work(parts: Parts, orders: UnboundedReceiver<Order>, outlet: &Arc<Outlet>) {
         return record(Line::Died("no runtime".to_owned()));
     };
     let until = tracing::dispatcher::with_default(&library, || {
-        let work = AssertUnwindSafe(|| runtime.block_on(drive(parts, orders, outlet.clone())));
+        let work = AssertUnwindSafe(|| {
+            runtime.block_on(drive(
+                parts,
+                orders,
+                outlet.clone(),
+                #[cfg(feature = "traffic")]
+                traffic,
+            ))
+        });
         catch_unwind(work).unwrap_or_else(|panic| {
             record(Line::Died(words_of(panic.as_ref())));
             Instant::now()
@@ -200,7 +293,12 @@ fn work(parts: Parts, orders: UnboundedReceiver<Order>, outlet: &Arc<Outlet>) {
 
 /// Works off the orders until there are no more, or until something has died. Then it says goodbye everywhere. Returns until
 /// when the end may take.
-async fn drive(parts: Parts, mut orders: UnboundedReceiver<Order>, outlet: Arc<Outlet>) -> Instant {
+async fn drive(
+    parts: Parts,
+    mut orders: UnboundedReceiver<Order>,
+    outlet: Arc<Outlet>,
+    #[cfg(feature = "traffic")] traffic: Option<crate::TrafficObserver>,
+) -> Instant {
     has_a_provider();
     let record = parts.record.clone();
     record(Line::Begun);
@@ -212,7 +310,15 @@ async fn drive(parts: Parts, mut orders: UnboundedReceiver<Order>, outlet: Arc<O
         return Instant::now() + END;
     };
     let (relay, requests) = relay_control_channel();
-    let shared = Arc::new(Shared::new(parts, roster, outlet, tasks, relay));
+    let shared = Arc::new(Shared::new(
+        parts,
+        roster,
+        outlet,
+        tasks,
+        relay,
+        #[cfg(feature = "traffic")]
+        traffic,
+    ));
     // Before anything else is told or done.
     let mut enrolling = Enrolling::new(shared.clone());
     let account = enrolling.stands().await;
@@ -476,7 +582,13 @@ impl Desk {
                 }
                 self.shared.is_in(&addresses);
             }
-            Order::Named(name) => *lock(&self.shared.device_name) = name,
+            Order::Named(name) => {
+                let mut wanted = lock(&self.shared.device_name);
+                if *wanted != name {
+                    *wanted = name;
+                    self.shared.name_changed.notify_one();
+                }
+            }
             Order::AppVersion(said) => {
                 let version = app_version(&said);
                 if let Err(what) = version {

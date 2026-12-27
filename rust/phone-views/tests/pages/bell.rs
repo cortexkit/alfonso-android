@@ -313,6 +313,24 @@ fn what_this_version_cant_read_still_waits() {
 }
 
 #[test]
+fn the_bell_names_a_fonso_from_the_fleet_not_the_card() {
+    let mut phone = studio(&["ada"]);
+    let mut card = card("el_1", "ada");
+    card["subject"]["label"] = value!("Served name");
+    phone.reads("studio", Part::Approvals, &cards(&[card]));
+    let row = phone.need("el_1");
+    let shown = row.approval_words.as_ref().unwrap();
+    let who = shown.above.parts.iter().find_map(|part| match part {
+        approval_words::Part::Name {
+            text,
+            of: approval_words::Whose::Fonso(_),
+        } => Some(text.as_str()),
+        _ => None,
+    });
+    assert_eq!(who, Some("ADA"));
+}
+
+#[test]
 fn an_approval_always_names_its_computer_and_a_question_only_among_several() {
     let named = |phone: &mut Phone, id: &str| phone.need(id).computer_name.is_some();
     let mut phone = asks(&[ask("q", "ada", 1)]);
@@ -346,7 +364,7 @@ fn nothing_waits_only_when_everybody_answers_and_everything_was_read() {
         phone.bell.facts.silent.is_empty(),
         "connecting isn't silent"
     );
-    phone.reach("studio", Reach::Silent { last_answer });
+    phone.reach("studio", Reach::silent(last_answer));
     assert!(!says_so(&mut phone));
     let [silent] = &phone.bell.facts.silent[..] else {
         panic!("one silent computer")
@@ -384,7 +402,7 @@ fn the_bell_lists_who_is_silent_and_who_refuses_and_tells_them_apart() {
         (Reach::Answering, None),
         (Reach::Connecting { last_answer }, None),
         (Reach::Updating, None),
-        (Reach::Silent { last_answer }, Some((last_answer, false))),
+        (Reach::silent(last_answer), Some((last_answer, false))),
         (Reach::Refused { last_answer }, Some((last_answer, true))),
     ] {
         let mut phone = studio(&["ada"]);
@@ -413,7 +431,7 @@ fn a_computer_whose_alerts_are_off_is_never_listed_and_what_waits_there_still_is
         let facts = &phone.bell.facts;
         (facts.silent.len(), facts.unreadable.len())
     };
-    phone.reach("studio", Reach::Silent { last_answer }).draws();
+    phone.reach("studio", Reach::silent(last_answer)).draws();
     assert_eq!(listed(&phone), (1, 0));
     alerts(&mut phone, false);
     assert_eq!(listed(&phone), (0, 0));
@@ -473,8 +491,8 @@ fn the_other_computers_still_have_to_say_that_nothing_waits() {
     let mut phone = Phone::starts(saved, &["studio", "workshop"]);
     let last_answer = None;
     phone
-        .reach("studio", Reach::Silent { last_answer })
-        .reach("workshop", Reach::Silent { last_answer })
+        .reach("studio", Reach::silent(last_answer))
+        .reach("workshop", Reach::silent(last_answer))
         .draws();
     let silent = &phone.bell.facts.silent;
     assert!(
@@ -531,7 +549,7 @@ fn a_question_that_only_a_former_computer_lists_counts_while_that_one_is_there()
     for (reach, counts) in [
         (Reach::Answering, true),
         (Reach::Updating, true),
-        (Reach::Silent { last_answer }, false),
+        (Reach::silent(last_answer), false),
         (Reach::Refused { last_answer }, false),
     ] {
         let mut phone = Phone::with(&["studio", "workshop"]);
@@ -679,7 +697,7 @@ fn the_unread_notices_are_the_sum_of_what_the_computers_say() {
     assert_eq!(phone.bell.revision, revision);
 
     // One that is away counts with its last word, and one that isn't paired any more doesn't count.
-    phone.reach("studio", Reach::Silent { last_answer: None });
+    phone.reach("studio", Reach::silent(None));
     assert_eq!(says(&mut phone), (4, false));
     phone.pairs(&["studio"]);
     assert_eq!(says(&mut phone), (1, false));

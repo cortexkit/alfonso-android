@@ -71,6 +71,8 @@ pub struct Scene {
     pub hears_account: bool,
     /// The same about what the account calls this phone.
     pub hears_own_name: bool,
+    /// Reports of unsuccessful dial attempts are only relevant to connection-status tests.
+    pub hears_away: bool,
     runtime: Runtime,
 }
 
@@ -87,6 +89,26 @@ impl Scene {
     }
 
     fn still_with(phone: fn(&FakeService, &Path) -> FakePhone) -> Self {
+        Self::still_using(phone, |parts, reports, runtime| {
+            let (driver, work) = NetDriver::without_thread(parts, reports);
+            runtime.spawn(work);
+            driver
+        })
+    }
+
+    #[cfg(feature = "traffic")]
+    pub fn with_traffic(traffic: phone_net::TrafficObserver) -> Self {
+        Self::still_using(FakePhone::new, |parts, reports, runtime| {
+            let (driver, work) = NetDriver::without_thread_with_traffic(parts, reports, traffic);
+            runtime.spawn(work);
+            driver
+        })
+    }
+
+    fn still_using(
+        phone: fn(&FakeService, &Path) -> FakePhone,
+        start: impl FnOnce(phone_net::Parts, Reports, &Runtime) -> NetDriver,
+    ) -> Self {
         let mut runtime = Builder::new_current_thread();
         // One of the two blocking threads keeps the clock still. With only one for the work, this comes one after the other.
         let runtime = (runtime.enable_all().start_paused(true))
@@ -95,11 +117,7 @@ impl Scene {
             .unwrap();
         let (hold, held) = channel::<()>();
         runtime.spawn_blocking(move || held.recv());
-        Self::with(runtime, phone, Some(hold), |parts, reports, runtime| {
-            let (driver, work) = NetDriver::without_thread(parts, reports);
-            runtime.spawn(work);
-            driver
-        })
+        Self::with(runtime, phone, Some(hold), start)
     }
 
     /// The driver as it is in the app, with its thread and the time of this machine.
@@ -164,6 +182,7 @@ impl Scene {
             hears_devices: false,
             hears_account: false,
             hears_own_name: false,
+            hears_away: false,
             runtime,
         }
     }
@@ -355,6 +374,7 @@ impl Scene {
                 Told::Report(Report::Offers(..)) if !self.hears_offers => {}
                 Told::Report(Report::AccountComputers(_)) if !self.hears_account => {}
                 Told::Report(Report::OwnName(_)) if !self.hears_own_name => {}
+                Told::Report(Report::LinkAway(..)) if !self.hears_away => {}
                 told => {
                     let is_first = self.standing.borrow().is_none();
                     assert!(!is_first || told == Told::DriverGone, "{told:?} came first");

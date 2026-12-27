@@ -107,7 +107,14 @@ impl<'a> World<'a> {
     fn new(random: &'a mut Random, count: &'a mut Count) -> Self {
         let computer = Computer::new(random.once_in(2));
         let calm = *random.one_of(&[1, 4, 12]);
-        let (changes, _) = Changes::start(Found::default(), Now { steady: 0, real: 0 });
+        let (changes, _) = Changes::start(
+            Found::default(),
+            Now {
+                steady: 0,
+                real: 0,
+                lasting: 0,
+            },
+        );
         let mut world = Self {
             random,
             now: 0,
@@ -137,6 +144,7 @@ impl<'a> World<'a> {
         let now = Now {
             steady: self.now,
             real: self.now,
+            lasting: self.now,
         };
         let run = self.run;
         let mut actions: VecDeque<Action> = self.changes.handle(event, now).into();
@@ -298,6 +306,7 @@ impl<'a> World<'a> {
         let now = Now {
             steady: self.now,
             real: self.now,
+            lasting: self.now,
         };
         let (changes, actions) = Changes::start(found, now);
         self.changes = changes;

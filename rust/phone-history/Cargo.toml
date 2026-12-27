@@ -7,7 +7,7 @@ publish.workspace = true
 
 [dependencies]
 # For the look of texts from outside, and the kinds of requests.
-phone-approval = { path = "../phone-approval" }
+phone-approval.workspace = true
 phone-merge = { path = "../phone-merge" }
 # For the names of computers and Fonsos: the page of the permissions stands beside this one.
 phone-permissions = { path = "../phone-permissions" }

@@ -10,7 +10,8 @@ use phone_merge::AccountMembers;
 pub use phone_pictures::Creature;
 use phone_rooms::OpenRoom;
 use phone_views::{
-    ChatOf, ComputerKey, ComputerName, Face, FonsoId, Millis, QuestionId, Reach, WhereNow,
+    ChatOf, ComputerKey, ComputerName, Doing, Face, FonsoId, Millis, QuestionId, Reach, WhereNow,
+    WorkKey,
 };
 use phone_wire::FleetRow;
 use phone_wire::parts::{PARTS, Part};
@@ -23,6 +24,8 @@ use crate::told::AllTold;
 /// The facts of one moment, the same for all features.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Facts {
+    /// What is added to steady time to age records kept across starts of the app.
+    pub lasting_offset: Option<Millis>,
     /// The paired computers, in the order of pairing.
     pub computers: Arc<[Computer]>,
     /// The vault ids and names of unpaired computers in the account's list.
@@ -76,12 +79,15 @@ pub struct Facts {
     /// as the page. `None` while no room is open, and as long as nobody has said anything of it. **A sheet of a feature over that page changes
     /// nothing about it.** [`Order::ReadsRoom`](crate::Order::ReadsRoom) has it read once more.
     pub open_room: Option<Arc<OpenRoom>>,
+    /// The work whose card is open in a Fonso's details. A feature over the card leaves it open and sees the same readings.
+    pub open_work: Option<Arc<OpenWork>>,
 }
 
 impl Default for Facts {
     /// Nothing is known. A new Fonso gets the kind that every version of the app can draw.
     fn default() -> Self {
         Self {
+            lasting_offset: None,
             computers: Arc::new([]),
             account_members: Arc::new([]),
             fonsos: Arc::new([]),
@@ -102,11 +108,18 @@ impl Default for Facts {
             told: AllTold::default(),
             service_rules: None,
             open_room: None,
+            open_work: None,
         }
     }
 }
 
 impl Facts {
+    /// The age clock at the time of this event. Before the store has opened, it follows the date.
+    pub fn lasting(&self, now: crate::Now) -> Millis {
+        self.lasting_offset
+            .map_or(now.real, |offset| now.steady.saturating_add(offset))
+    }
+
     /// The paired computer with this number.
     pub fn computer(&self, id: ComputerId) -> Option<&Computer> {
         self.computers.iter().find(|its| its.id == id)
@@ -191,6 +204,8 @@ pub struct Computer {
     pub reach: Reach,
     /// What it offers this phone.
     pub offers: Offers,
+    /// What the services announced beyond the operations they offer this phone.
+    pub extras: phone_wire::services::Extras,
     /// In this session it announces that a phone may review what it asks the person for. `false` without a session.
     pub reviews_presence: bool,
     /// In this session it announces that it knows `marks` on that watch: how much time a request has left, and when all that are open
@@ -203,6 +218,21 @@ pub struct Computer {
     pub signs_at_vault: SigningHere,
     /// By how much its clock is ahead of the steady one, as far as it's known.
     pub clock_ahead: Option<Millis>,
+}
+
+/// What the open work card says about the execution, not what the control service says in reply to a press.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct OpenWork {
+    /// The Fonso whose details show it.
+    pub fonso: FonsoId,
+    /// Which work is shown.
+    pub key: WorkKey,
+    /// Where it can be read; `None` when no computer is known to have it.
+    pub computer: Option<ComputerKey>,
+    /// The last execution that can be asked about.
+    pub execution: Option<Arc<str>>,
+    /// What the row says now.
+    pub doing: Doing,
 }
 
 /// The rules of Service Connections on one computer, as its list of permissions has them.

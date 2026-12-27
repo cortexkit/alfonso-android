@@ -37,31 +37,36 @@ public final class InQuotasAccountKey extends Table {
   public String person() { int o = __offset(10); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer personAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
   public ByteBuffer personInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
-  public String computer() { int o = __offset(12); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer computerAsByteBuffer() { return __vector_as_bytebuffer(12, 1); }
-  public ByteBuffer computerInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 12, 1); }
-  public String ownAccount() { int o = __offset(14); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer ownAccountAsByteBuffer() { return __vector_as_bytebuffer(14, 1); }
-  public ByteBuffer ownAccountInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 14, 1); }
-  public String signIn() { int o = __offset(16); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer signInAsByteBuffer() { return __vector_as_bytebuffer(16, 1); }
-  public ByteBuffer signInInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 16, 1); }
-  public long number() { int o = __offset(18); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
+  public String key() { int o = __offset(12); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer keyAsByteBuffer() { return __vector_as_bytebuffer(12, 1); }
+  public ByteBuffer keyInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 12, 1); }
+  public String computer() { int o = __offset(14); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer computerAsByteBuffer() { return __vector_as_bytebuffer(14, 1); }
+  public ByteBuffer computerInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 14, 1); }
+  public String ownAccount() { int o = __offset(16); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer ownAccountAsByteBuffer() { return __vector_as_bytebuffer(16, 1); }
+  public ByteBuffer ownAccountInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 16, 1); }
+  public String signIn() { int o = __offset(18); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer signInAsByteBuffer() { return __vector_as_bytebuffer(18, 1); }
+  public ByteBuffer signInInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 18, 1); }
+  public long number() { int o = __offset(20); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
 
   public static int createInQuotasAccountKey(FlatBufferBuilder builder,
       int variant,
       int providerOffset,
       int accountOffset,
       int personOffset,
+      int keyOffset,
       int computerOffset,
       int ownAccountOffset,
       int signInOffset,
       long number) {
-    builder.startTable(8);
+    builder.startTable(9);
     InQuotasAccountKey.addNumber(builder, number);
     InQuotasAccountKey.addSignIn(builder, signInOffset);
     InQuotasAccountKey.addOwnAccount(builder, ownAccountOffset);
     InQuotasAccountKey.addComputer(builder, computerOffset);
+    InQuotasAccountKey.addKey(builder, keyOffset);
     InQuotasAccountKey.addPerson(builder, personOffset);
     InQuotasAccountKey.addAccount(builder, accountOffset);
     InQuotasAccountKey.addProvider(builder, providerOffset);
@@ -69,15 +74,16 @@ public final class InQuotasAccountKey extends Table {
     return InQuotasAccountKey.endInQuotasAccountKey(builder);
   }
 
-  public static void startInQuotasAccountKey(FlatBufferBuilder builder) { builder.startTable(8); }
+  public static void startInQuotasAccountKey(FlatBufferBuilder builder) { builder.startTable(9); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addProvider(FlatBufferBuilder builder, int providerOffset) { builder.addOffset(1, providerOffset, 0); }
   public static void addAccount(FlatBufferBuilder builder, int accountOffset) { builder.addOffset(2, accountOffset, 0); }
   public static void addPerson(FlatBufferBuilder builder, int personOffset) { builder.addOffset(3, personOffset, 0); }
-  public static void addComputer(FlatBufferBuilder builder, int computerOffset) { builder.addOffset(4, computerOffset, 0); }
-  public static void addOwnAccount(FlatBufferBuilder builder, int ownAccountOffset) { builder.addOffset(5, ownAccountOffset, 0); }
-  public static void addSignIn(FlatBufferBuilder builder, int signInOffset) { builder.addOffset(6, signInOffset, 0); }
-  public static void addNumber(FlatBufferBuilder builder, long number) { builder.addInt(7, (int) number, (int) 0L); }
+  public static void addKey(FlatBufferBuilder builder, int keyOffset) { builder.addOffset(4, keyOffset, 0); }
+  public static void addComputer(FlatBufferBuilder builder, int computerOffset) { builder.addOffset(5, computerOffset, 0); }
+  public static void addOwnAccount(FlatBufferBuilder builder, int ownAccountOffset) { builder.addOffset(6, ownAccountOffset, 0); }
+  public static void addSignIn(FlatBufferBuilder builder, int signInOffset) { builder.addOffset(7, signInOffset, 0); }
+  public static void addNumber(FlatBufferBuilder builder, long number) { builder.addInt(8, (int) number, (int) 0L); }
   public static int endInQuotasAccountKey(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

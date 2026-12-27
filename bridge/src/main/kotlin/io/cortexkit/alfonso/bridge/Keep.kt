@@ -1,5 +1,7 @@
 package io.cortexkit.alfonso.bridge
 
+import io.cortexkit.alfonso.bridge.words.Target
+
 /** What becomes of a command that has no reply yet when its core ends. */
 internal sealed interface Keep {
     /** The next core gets it. */
@@ -41,7 +43,7 @@ internal val Kind.keep: Keep
         // A hold of the button means something only to the core whose button it was, and a proof stays nowhere.
         is Kind.Account -> if (what is OnAccount.Delete) Keep.WithItsCore else Keep.Always
         // It names the page of the record by the number that it has in this core. Its end has what was asked for.
-        is Kind.OnRecord -> Keep.WithItsCore
+        is Kind.OnRecord, Kind.CheckComputer -> Keep.WithItsCore
         is Kind.Feature -> when (what) {
             is OnFeature.Input -> Keep.Never
             // A tap in the bell.
@@ -52,7 +54,7 @@ internal val Kind.keep: Keep
         // The page is the answer to an input, and the core saves it by itself. A question dies with its core.
         is Kind.OnPage, is Kind.Answer, Kind.Malformed -> Keep.Never
         // [Core] remembers the last one and tells each new core.
-        is Kind.Layout -> Keep.Never
+        is Kind.Layout, is Kind.PhoneSpeech -> Keep.Never
     }
 
 /**
@@ -66,14 +68,18 @@ internal val Kind.isSecret: Boolean
         is Kind.Answer -> true
         // The same, for a sign-in to delete the account.
         is Kind.Account -> what is OnAccount.Delete
-        // The title of a work is somebody's own words, even while the command to open it is waiting.
-        is Kind.Open -> page is OpenPage.Transcript
+        // Never put a work title or an artifact link's label in the restart note, even before the core answers the opening command.
+        is Kind.Open -> when (val page = page) {
+            is OpenPage.Transcript -> true
+            is OpenPage.Document -> ((page.document as? OpenDocument.OnBoard)?.target as? Target.Artifact)?.words != null
+            else -> false
+        }
         is Kind.OnPage -> (input as? PageInput.Approval)?.what is OnApproval.Send
         is Kind.Show, is Kind.Draft, is Kind.Tap, is Kind.Owe, is Kind.Told, is Kind.Post, is Kind.Send,
         is Kind.OnMessage, is Kind.AddFile, is Kind.RemoveFile, is Kind.ReadDraft, is Kind.Dock, is Kind.BellOrder,
         is Kind.OnDetails, is Kind.OnRoom, is Kind.Stage, is Kind.Unstage, is Kind.ReadStaged, is Kind.Share,
         Kind.ForgetLost, is Kind.Leave, is Kind.Unpair, Kind.KeysAgain, is Kind.Feature, is Kind.Voice, is Kind.Call, Kind.SendWhatWaits, is Kind.AlertsOf, is Kind.Clear,
-        is Kind.OnRecord, Kind.Malformed, is Kind.Layout,
+        is Kind.OnRecord, Kind.CheckComputer, Kind.Malformed, is Kind.Layout, is Kind.PhoneSpeech,
         -> false
     }
 

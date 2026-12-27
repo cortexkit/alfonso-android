@@ -176,7 +176,9 @@ fn heard(outcome: &Outcome) -> Heard<'_> {
                 Heard::Refused(Refusal::read(code, detail.as_deref()))
             }
         }
-        Outcome::DidNotRun(NotRun::NoConnection | NotRun::NotReady) => Heard::DidNotRun,
+        Outcome::DidNotRun(NotRun::NoConnection | NotRun::NotReady | NotRun::Restoring) => {
+            Heard::DidNotRun
+        }
         Outcome::DidNotRun(NotRun::TooLarge) => Heard::TooLarge,
         Outcome::DidNotRun(NotRun::NotOffered) => Heard::NotOffered,
         Outcome::Unknown => Heard::Lost,

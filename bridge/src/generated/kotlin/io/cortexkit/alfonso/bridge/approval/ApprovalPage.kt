@@ -1,4 +1,4 @@
-// Made by rust/phone-mirror from rust/phone-approval/src/page.rs. To change it, change the type there and run scripts/mirror.sh.
+// Made by rust/phone-mirror from alfonso-rules/crates/phone-approval/src/page.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.approval
 
 import io.cortexkit.alfonso.bridge.signed.PermissionLine
@@ -264,8 +264,8 @@ sealed interface Ending {
     data class Declined(val text: CardText?) : Ending
 
     /**
-     * It was answered, and nobody here can say whether with a yes or a no. It must not be shown as allowed. With the
-     * words of the option, if the card has it.
+     * It was answered with something that is neither a plain yes nor a plain no, or nobody here can say with what. It
+     * must not be shown as allowed. With the words of the option, if the card has it.
      */
     data class Unclear(val text: CardText?) : Ending
 
@@ -386,7 +386,9 @@ sealed interface Silence {
     /** The same as with this option, which declines. */
     data class Option(val text: CardText) : Silence
 
-    /** The card doesn't say it. */
+    /**
+     * The card doesn't say it, or a media spending card's choice label is the app's own word rather than the card's.
+     */
     data object NotSaid : Silence
 }
 
@@ -394,8 +396,13 @@ sealed interface Silence {
 data class Choosing(
     /** The section. */
     val section: Section,
-    /** The ids of the things chosen, in the section's order. */
+    /**
+     * The ids of the things chosen, in the section's order. What is allowed only through the thing that it lies in
+     * isn't among them: draw the ticks from [Choosing.rows].
+     */
     val chosen: List<String>,
+    /** How each of the section's things stands, in its order. */
+    val rows: List<Ticked>,
     /** Neither too few nor too many are chosen. */
     val fits: Boolean,
 )
@@ -408,7 +415,9 @@ data class Offer(
      * What stands on it. Empty for the no of a card whose yes is a signature: nobody has signed the card's word for it,
      * and the screen has one of its own. **Empty, too, when a permission stands behind it:** the words are then those
      * of [Signs.choice]. Only if that can't be read, the card's own word stands here, so that the person sees which
-     * choice it is that can't be given.
+     * choice it is that can't be given. **Also empty on both options of a readable media card ([What.media]):** the app
+     * names its own `allow_once` grant and `deny` decline. On a marked media card that doesn't fit, the one safe `deny`
+     * keeps its served label.
      */
     val label: CardText,
     /** What stands below it. */
@@ -557,10 +566,18 @@ enum class NoCheck {
 
 /**
  * Everything in the card that says what is asked for. Of a card whose yes is a signature it has only the [What.kind].
+ * Of a readable media card it has `kind`, `target` and [What.media]; `title`, `prompt` and `facts` are empty because
+ * what the page says comes from `media`, never the requester's words.
  */
 data class What(
     /** The sort of request. */
     val kind: Kind,
+    /**
+     * The typed facts of a media spending card, or `null` on every other card and on a media card that can't be read
+     * exactly. When `Some`, the app draws its own sentences from these facts and its display names, not the card's
+     * words.
+     */
+    val media: Media?,
     /** A short title. */
     val title: CardText?,
     /** The question in full. */
@@ -652,6 +669,12 @@ sealed interface Kind {
      * card or a signed one.
      */
     data object Install : Kind
+
+    /**
+     * Automations asks how an automation goes on: one that was stopped, that lost a permission, that the person
+     * removed, or whose last run may not have finished. The card says all of it, and each answer is a button.
+     */
+    data object FlowDecision : Kind
 
     /** A permission is to be given, with a signature. */
     data object Permission : Kind

@@ -3,6 +3,7 @@ package io.cortexkit.alfonso
 import android.app.Application
 import android.content.ComponentName
 import android.content.Intent
+import android.content.res.Configuration
 import io.cortexkit.alfonso.bridge.Core
 import io.cortexkit.alfonso.bridge.Kind
 import io.cortexkit.alfonso.bridge.Sizes
@@ -12,6 +13,7 @@ import io.cortexkit.alfonso.page.Pages
 import io.cortexkit.alfonso.push.GoogleProject
 import io.cortexkit.alfonso.push.PhoneAlerts
 import io.cortexkit.alfonso.sheets.AndroidPages
+import io.cortexkit.alfonso.words.R as Words
 import kotlin.math.roundToInt
 
 /** Holds the one core of the app. Screens come and go, and it stays. In the processes of single pages there is none. */
@@ -26,6 +28,9 @@ class AlfonsoApplication : Application() {
     /** The pages of the web that a document can be. */
     lateinit var webPages: WebPages
         private set
+
+    /** The one door for a web link in a text, with the sheet it asks with. */
+    internal val linksInTexts by lazy { LinksInTexts { address -> exchange.follow(this, address) } }
 
     /** Everything that comes in from other apps and goes out to them. */
     lateinit var exchange: Exchange
@@ -62,7 +67,10 @@ class AlfonsoApplication : Application() {
         val version = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"
         val project = BuildConfig.FIREBASE?.let { (number, id, app, key) -> GoogleProject(number, id, app, key) }
         alerts = PhoneAlerts(this, version, project, MainActivity::class.java)
-        core = startCore(this, version, alerts, pictureSizes(resources.displayMetrics.density), BuildConfig.WORLD) ?: return
+        core = startCore(
+            this, version, alerts, pictureSizes(resources.displayMetrics.density), BuildConfig.WORLD,
+            appLanguage = { getString(Words.string.app_language) },
+        ) ?: return
         whatWaits = jobsForWhatWaits(this, core, send = { then -> core.command(Kind.SendWhatWaits) { then() } }, end = core::workEnds)
         alerts.begin(core)
         recorder = recorderFor(this, core)
@@ -85,6 +93,11 @@ class AlfonsoApplication : Application() {
         // After everything that it uses.
         screens = Screens(this, core)
         recorder.page = HeardByFields(screens.writings)
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (::core.isInitialized) core.appLanguageChanged()
     }
 }
 

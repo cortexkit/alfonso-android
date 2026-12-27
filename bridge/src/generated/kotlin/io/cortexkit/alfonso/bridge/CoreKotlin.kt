@@ -3,6 +3,8 @@ package io.cortexkit.alfonso.bridge
 
 import io.cortexkit.alfonso.bridge.alerts.Gone
 import io.cortexkit.alfonso.bridge.approval.OpenedText
+import io.cortexkit.alfonso.bridge.approvalwords.CheckWords
+import io.cortexkit.alfonso.bridge.approvalwords.Shown
 import io.cortexkit.alfonso.bridge.changes.Owed
 import io.cortexkit.alfonso.bridge.devices.Place
 import io.cortexkit.alfonso.bridge.devices.PromptFor
@@ -38,6 +40,8 @@ enum class Computers {
 
 /** What a new core has to know at once. */
 internal data class Config(
+    /** The phone's boot count, or zero when Android cannot read it. */
+    val starts: Long,
     /** Which computers it has. */
     val computers: Computers,
     /**
@@ -299,6 +303,12 @@ internal sealed interface Signal {
     /** Somebody has changed the phone's time of day. Nothing else says so, and the pages compare moments with it. */
     data object TimeChanged : Signal
 
+    /** The language marker from the app's own resource table, not the phone's language setting. */
+    data class AppLanguage(
+        /** A language tag such as `en` or `zh-Hans`. */
+        val code: String,
+    ) : Signal
+
     /**
      * Whether Android lets the app connect to devices in the network at home. To be said after each start of a core and
      * whenever the person has decided about it. Until it's said, it counts as allowed.
@@ -483,6 +493,9 @@ sealed class Kind {
     data class Show(val view: View) : Kind() {
         override fun toString() = "Show(..)"
     }
+
+    /** Ask an existing link to try reaching this computer now. */
+    data object CheckComputer : Kind()
 
     /**
      * The person opens the page of a question, an approval, a card or the permissions, and looks at it now. One that
@@ -830,6 +843,29 @@ sealed class Kind {
     data class Layout(val layout: io.cortexkit.alfonso.bridge.Layout) : Kind() {
         override fun toString() = "Layout(..)"
     }
+
+    /** What Android knows about how the phone should word its pages. This does not change what an approval can do. */
+    data class PhoneSpeech(val phoneSpeech: io.cortexkit.alfonso.bridge.PhoneSpeech) : Kind() {
+        override fun toString() = "PhoneSpeech(..)"
+    }
+}
+
+/** Device information used only when writing app sentences. */
+data class PhoneSpeech(
+    /** How Android checks the person, if it has said so. */
+    val check: ApprovalCheck?,
+)
+
+/** What Android uses in a prompt, for wording only. */
+enum class ApprovalCheck {
+    /** A fingerprint. */
+    Fingerprint,
+
+    /** A face scan. */
+    Face,
+
+    /** The phone's screen lock. */
+    ScreenLock,
 }
 
 /** How many pages the window can show together. */
@@ -982,7 +1018,12 @@ internal sealed interface Ask {
      * Find out whether it's the person: by a fingerprint, a face or the screen lock. They take as long as they like.
      * The words for Android's page are those that the person has on the screen. [Given.TakeBack] closes it.
      */
-    data class Check(val check: io.cortexkit.alfonso.bridge.approval.Check) : Ask {
+    data class Check(
+        /** The check the page has asked for. */
+        val check: io.cortexkit.alfonso.bridge.approval.Check,
+        /** The title and second line to show in Android's prompt. */
+        val words: CheckWords,
+    ) : Ask {
         override fun toString() = "Check(..)"
     }
 
@@ -1089,8 +1130,8 @@ internal sealed interface Ask {
     }
 
     /**
-     * Show Android's prompt and sign with the approval key, `SHA256withECDSA`. The prompt has a fixed sentence for each
-     * [Prompt] and **nothing that came from outside,** least of all the name of a device. The answer is
+     * Show Android's prompt and sign with the approval key, `SHA256withECDSA`. The approval page supplies prompt
+     * wording from what is signed and the app's computer names; other prompts use fixed app sentences. The answer is
      * [Answer.Signed], [Answer.Cancelled], [Answer.Gone] when the key can't be used any more, or [Answer.Failed]. The
      * person takes as long as they like, and [Given.TakeBack] closes the prompt.
      */
@@ -1099,6 +1140,8 @@ internal sealed interface Ask {
         val key: String,
         /** What the prompt is for. */
         val what: Prompt,
+        /** The wording of a signed approval card, if it supplied the request. */
+        val words: CheckWords?,
         /** What has to be signed, unchanged. */
         val message: Bytes,
     ) : Ask {
@@ -1393,6 +1436,8 @@ internal sealed interface Content {
         val opened: ApprovalKey,
         /** The page. */
         val page: io.cortexkit.alfonso.bridge.approval.Page,
+        /** The app's wording, separate from the page's facts and actions. */
+        val words: Shown,
         /**
          * The face of the Fonso that asks, or for whose worker it is. It has nothing to do with the version of the
          * page, so a new face never refuses a tap.

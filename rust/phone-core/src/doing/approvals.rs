@@ -21,13 +21,14 @@ use super::facts::Number;
 use super::taps::{Owner, PageTap};
 use super::{Do, Doing, SeenApprovals, SeenComputer, SignFor};
 use crate::calls::Call;
-use crate::kotlin::{Ask, Note, Refused, SigningNote};
+use crate::kotlin::{ApprovalCheck, Ask, Note, PhoneSpeech, Refused, SigningNote};
 use crate::pages::PageNumber;
 
 /// A reading of a card gets so long.
 const READING: Millis = 30_000;
 
 pub(super) struct Approvals {
+    speech: PhoneSpeech,
     /// One for the whole life of the core, because its numbers keep an old tap from a new page.
     machine: Approval,
     /// This phone's fingerprint, by which a computer names it in an answered approval. Without it, an approval that was answered
@@ -79,6 +80,7 @@ struct SentAnswer {
 impl Approvals {
     pub fn new(now: Now) -> Self {
         Self {
+            speech: PhoneSpeech::default(),
             machine: Approval::new(of_approval(now)),
             own_device: None,
             open: None,
@@ -219,6 +221,64 @@ pub(super) fn mark_in(id: u64) -> u32 {
 }
 
 impl Doing {
+    /// Device wording can change while a card is on screen, independently of its facts.
+    pub fn changes_phone_speech(&mut self, speech: PhoneSpeech) {
+        if self.approvals.speech != speech {
+            self.approvals.speech = speech;
+            self.approvals.has_news = true;
+        }
+    }
+
+    pub(super) fn with_approval_words<R>(
+        &self,
+        show: impl FnOnce(&approval_words::App<'_>) -> R,
+    ) -> R {
+        let computer = |id: &str| {
+            self.seen
+                .computers
+                .iter()
+                .find(|it| it.key.as_str() == id)
+                .map(name_of)
+        };
+        let fonso = |id: &str| {
+            self.seen
+                .fonsos
+                .iter()
+                .find(|it| it.agent_id == id)
+                .map(|it| it.name.clone())
+        };
+        let project = |id: &str| {
+            self.seen
+                .approval_places
+                .projects
+                .get(id)
+                .map(ToString::to_string)
+        };
+        let workspace = |id: &str| {
+            self.seen
+                .approval_places
+                .workspaces
+                .get(id)
+                .map(ToString::to_string)
+        };
+        let check = match self.approvals.speech.check {
+            Some(ApprovalCheck::Fingerprint) => approval_words::CheckBy::Fingerprint,
+            Some(ApprovalCheck::Face) => approval_words::CheckBy::Face,
+            Some(ApprovalCheck::ScreenLock) => approval_words::CheckBy::ScreenLock,
+            None => approval_words::CheckBy::ThenVerify,
+        };
+        show(&approval_words::App {
+            language: approval_words::Language::English,
+            check,
+            device: approval_words::Device::AndroidPhone,
+            computer: &computer,
+            fonso: &fonso,
+            project: &project,
+            workspace: &workspace,
+            provider: &provider_name,
+        })
+    }
+
     /// What the computers call this phone. `None` as long as nobody knows it.
     pub fn own_device(&self) -> Option<&str> {
         self.approvals.own_device.as_deref()
@@ -394,7 +454,18 @@ impl Doing {
                 }
                 Action::Check(check) => {
                     self.approvals.check = Some(check.number);
-                    self.act(Do::Ask(Ask::Check(Box::new(check))));
+                    let words = self.with_approval_words(|app| {
+                        let about = self.approvals.machine.page();
+                        approval_words::check(
+                            &check,
+                            about.as_ref().and_then(|page| page.what.as_deref()),
+                            app,
+                        )
+                    });
+                    self.act(Do::Ask(Ask::Check {
+                        check: Box::new(check),
+                        words: Box::new(words),
+                    }));
                 }
                 Action::EndCheck(number) => {
                     if self.approvals.check.take_if(|it| *it == number).is_some() {
@@ -745,6 +816,11 @@ pub(super) fn name_of(its: &SeenComputer) -> String {
         Some(mark) => format!("{} ({mark})", its.name.name),
         None => its.name.name.to_string(),
     }
+}
+
+fn provider_name(_id: &str) -> Option<String> {
+    // Unknown providers use the language table's neutral wording, never their internal ids.
+    None
 }
 
 fn call_of(call: phone_approval::Call) -> Call {

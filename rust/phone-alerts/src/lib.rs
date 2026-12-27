@@ -150,8 +150,8 @@ pub struct Show {
     /// What it's about, and so what a tap with its ticket opens. It's for whoever has to know whether the person has just that on the
     /// screen. **It never goes into the notification,** see [`Ticket`].
     pub target: Option<Target>,
-    /// When it disappears by itself.
-    pub ends_at: Option<Millis>,
+    /// How many milliseconds Android leaves it on the screen, independent of the phone's date.
+    pub timeout: Option<Millis>,
     /// It stands there without a sound and without lighting up the screen.
     pub quiet: bool,
     /// Set when this is a fixed text because the message couldn't be used. For the app's own record.
@@ -183,14 +183,14 @@ pub enum Why {
     UnknownKind,
     /// Something newer about the same thing has been here, or the same message.
     NotNewer,
+    /// The person has already read the post that mentions them.
+    AlreadyRead,
     /// There's nothing to take away. The receipt remembers that it's gone, for an alert that is still on its way.
     NothingThere,
     /// The notification with this id is about something else.
     OfAnother,
     /// The confirmation has ended.
     Ended,
-    /// The time for the confirmation is over.
-    Expired,
     /// The person has this approval on the screen.
     InFront,
 }
@@ -792,7 +792,7 @@ impl fmt::Debug for Show {
         f.debug_struct("Show")
             .field("group", &self.group)
             .field("ticket", &self.ticket)
-            .field("ends_at", &self.ends_at)
+            .field("timeout", &self.timeout)
             .field("quiet", &self.quiet)
             .field("not_opened", &self.not_opened)
             .finish_non_exhaustive()

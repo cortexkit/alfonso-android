@@ -34,7 +34,7 @@ impl Told {
 fn now_of(time: Time) -> Now {
     Now {
         steady: time.steady,
-        real: time.real,
+        real: time.lasting,
     }
 }
 

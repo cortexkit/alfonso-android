@@ -1,0 +1,6 @@
+heading “Pairing with Studio”  22,68 203.7x30
+    22,68 203.7x30 Pairing with Studio
+text “It’s taking longer than usual. Studio appears under Computers when it’s done.”  22,112 316x46
+    22,112 316x46 in 2 lines It’s taking longer than usual. Studio appears under Computers when it’s done.
+button “Done”  16,728 328x52
+    161.7,743.7 37x21 Done

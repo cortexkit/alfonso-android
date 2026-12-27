@@ -250,7 +250,8 @@ CREATE TABLE computers (
     key TEXT NOT NULL UNIQUE CHECK (length(key) = 64 AND key NOT GLOB '*[^0-9a-f]*'),
     name TEXT, -- the last one in the account's list
     machine_id BLOB CHECK (length(machine_id) = 16), -- the one that came with the pairing, or else with the first hello after it
-    paired_at INTEGER NOT NULL
+    paired_at INTEGER NOT NULL,
+    removed_by_computer INTEGER NOT NULL DEFAULT 0 CHECK (removed_by_computer IN (0, 1))
 ) STRICT;
 
 -- Addresses of paired computers that this phone has found out itself. The highest number is the newest.
@@ -299,7 +300,9 @@ CREATE TABLE joined_again (
 -- The token, the account and the account's key, in one value, so that nobody can read half a sign-in.
 CREATE TABLE account (
     id INTEGER PRIMARY KEY CHECK (id = 1),
-    content BLOB NOT NULL -- sealed
+    content BLOB NOT NULL, -- sealed
+    known_name TEXT, -- the last name the account accepted
+    refused_name TEXT -- a name the account won't take again
 ) STRICT;
 
 -- The mail address with which the person has signed in last, and to which account. It counts only for that account: a request that was made

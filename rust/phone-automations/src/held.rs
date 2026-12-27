@@ -45,6 +45,7 @@ pub(crate) struct Held {
     pub said: Arc<str>,
     /// Those that somebody has written, for the card.
     pub words: Arc<[TheirWords]>,
+    pub reminder_note: Option<ReminderNote>,
     /// It's only asked for, and the computer has nothing stored under its id.
     pub is_projected: bool,
     pub waits_for_key: bool,
@@ -54,6 +55,13 @@ pub(crate) struct Held {
     pub keys: Arc<[KeyNeeded]>,
     /// What the computer says can be done. `None` for one of an older version, which doesn't say it.
     pub allowed: Option<Offer>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct ReminderNote {
+    /// Where the shortened note stands among the card's words, if it fit there at all.
+    pub slot: Option<usize>,
+    pub full: TheirWords,
 }
 
 /// Why an automation is [off](State::Disabled).
@@ -130,7 +138,8 @@ pub(crate) fn read_members(row: &Members<'_>, id: &Arc<str>) -> Option<Held> {
         .text("install_decline_reason")
         .map(|reason| read_decline(&reason));
     let waits_for_key = is(row, "waiting_on", "keys");
-    let (said, written) = params(row);
+    let template = row.id("template");
+    let (said, written, reminder_note) = params(row, template.as_deref() == Some("remind-at"));
     let (fires, once) = fires(row);
     let title = words("title", limits::NAME).filter(|title| *title.0 != **id);
     Some(Held {
@@ -153,12 +162,13 @@ pub(crate) fn read_members(row: &Members<'_>, id: &Arc<str>) -> Option<Held> {
         once,
         ends_with_first_match: is(row, "ends", "first_match"),
         ends_at: moment(row, "expires_at_ms"),
-        template: row.id("template"),
+        template,
         persona,
         made_by: row.object("made_by").and_then(|by| maker(&by)),
         kept_by,
         said,
         words: written,
+        reminder_note,
         is_projected: row.is_true("projected"),
         waits_for_key,
         decline,
@@ -506,7 +516,10 @@ fn allowed(row: &Members<'_>) -> Option<Offer> {
 }
 
 /// The texts among the parameters: all of them for the search, and those that somebody has written for the card.
-fn params(row: &Members<'_>) -> (Arc<str>, Arc<[TheirWords]>) {
+fn params(
+    row: &Members<'_>,
+    is_reminder: bool,
+) -> (Arc<str>, Arc<[TheirWords]>, Option<ReminderNote>) {
     fn collect(value: &Value, take: &mut impl FnMut(&str)) {
         match value {
             Value::String(text) => take(text),
@@ -524,8 +537,9 @@ fn params(row: &Members<'_>) -> (Arc<str>, Arc<[TheirWords]>) {
     let mut said = String::new();
     let mut left = limits::PARAMS;
     let mut written = Vec::new();
+    let mut reminder_note = None;
     let mut left_on_card = limits::WORDS_ON_CARD;
-    collect(&params, &mut |text| {
+    let mut take = |text: &str, is_note| {
         if left > 0
             && let Some(text) = readable(text, left)
         {
@@ -535,13 +549,35 @@ fn params(row: &Members<'_>) -> (Arc<str>, Arc<[TheirWords]>) {
             }
             said.push_str(&text);
         }
+        let mut slot = None;
         if left_on_card > 0
-            && is_written(text)
+            && (is_note || is_written(text))
             && let Some(text) = readable(text, left_on_card)
         {
             left_on_card -= text.chars().count().min(left_on_card);
+            slot = Some(written.len());
             written.push(TheirWords(text.into()));
         }
-    });
-    (said.into(), written.into())
+        if is_note {
+            reminder_note = crate::words::prose(text, limits::PARAMS).map(|full| ReminderNote {
+                slot,
+                full: TheirWords(full.into()),
+            });
+        }
+    };
+    match &params {
+        Value::Object(members) if is_reminder => {
+            for (name, value) in members {
+                if name == "note"
+                    && let Some(note) = value.as_str()
+                {
+                    take(note, true);
+                } else {
+                    collect(value, &mut |text| take(text, false));
+                }
+            }
+        }
+        _ => collect(&params, &mut |text| take(text, false)),
+    }
+    (said.into(), written.into(), reminder_note)
 }

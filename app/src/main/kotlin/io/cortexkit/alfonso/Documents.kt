@@ -177,10 +177,6 @@ internal class Documents(private val application: AlfonsoApplication, private va
         }
     }
 
-    fun follow(address: String) {
-        exchange.follow(application, address)
-    }
-
     private fun copies(copied: Copied) {
         when (copied) {
             is Copied.Text -> {

@@ -139,10 +139,12 @@ fun isOver(steady: Long): Boolean = LocalMoments.current.changing(isSteady = tru
 /**
  * Many words with a time in them that change by themselves, for something that draws all of them itself.
  *
+ * @param isSteady whether the moments are on the steady clock instead of the time of day.
  * @param words what each of them says now. As long as none of them says something else, it's the same list as before.
  */
 @Composable
-fun timedAll(words: (now: Long) -> List<Timed>): List<Timed> = LocalMoments.current.changing(isSteady = false, { all -> all.mapNotNull { it.changesAt }.minOrNull() }, words)
+fun timedAll(isSteady: Boolean = false, words: (now: Long) -> List<Timed>): List<Timed> =
+    LocalMoments.current.changing(isSteady, { all -> all.mapNotNull { it.changesAt }.minOrNull() }, words)
 
 /** The time of day whenever it's asked for, for what is prepared before it's shown. What is shown and goes on by itself wants [timed] or [timedAll]. */
 @Composable

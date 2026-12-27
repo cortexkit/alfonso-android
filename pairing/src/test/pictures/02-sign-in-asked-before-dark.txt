@@ -9,13 +9,13 @@ button “Change, This phone: Pixel 9, Change”  253.3,205 74.7x34
 button “Sign in with Google”  16,259 328x52
     124,274.7 139x21 Sign in with Google
 button “Sign in with GitHub”  16,321 328x52
-    111,336.7 138x21 Sign in with GitHub
+    124.7,336.7 138x21 Sign in with GitHub
 button “Use a passkey”  16,383 328x52
-    128,398.7 104x21 Use a passkey
+    142,398.7 104x21 Use a passkey
 button “Sign in with Apple”  16,445 328x52
-    115.3,460.7 129.3x21 Sign in with Apple
+    129,460.7 129.3x21 Sign in with Apple
 button “Sign in with email”  16,507 328x52
-    116,522.7 128x21 Sign in with email
+    130,522.7 128x21 Sign in with email
 text “The last request from this phone was cancelled. You can ask again on Thursday at 4:06 PM.”  30,581 300x40
     30,581 300x40 in 2 lines The last request from this phone was cancelled. You can ask again on Thursday at 4:06 PM.
 text “New to CortexKit? Your first sign-in creates an account.”  24,645 312x36

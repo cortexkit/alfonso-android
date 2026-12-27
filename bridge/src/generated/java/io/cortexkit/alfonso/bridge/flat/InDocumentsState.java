@@ -45,9 +45,11 @@ public final class InDocumentsState extends Table {
   public String address() { int o = __offset(20); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer addressAsByteBuffer() { return __vector_as_bytebuffer(20, 1); }
   public ByteBuffer addressInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 20, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InWordsMisled misled() { return misled(new io.cortexkit.alfonso.bridge.flat.InWordsMisled()); }
+  public io.cortexkit.alfonso.bridge.flat.InWordsMisled misled(io.cortexkit.alfonso.bridge.flat.InWordsMisled obj) { int o = __offset(22); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InDocumentsTrouble trouble() { return trouble(new io.cortexkit.alfonso.bridge.flat.InDocumentsTrouble()); }
-  public io.cortexkit.alfonso.bridge.flat.InDocumentsTrouble trouble(io.cortexkit.alfonso.bridge.flat.InDocumentsTrouble obj) { int o = __offset(22); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public boolean canPass() { int o = __offset(24); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InDocumentsTrouble trouble(io.cortexkit.alfonso.bridge.flat.InDocumentsTrouble obj) { int o = __offset(24); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean canPass() { int o = __offset(26); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createInDocumentsState(FlatBufferBuilder builder,
       int variant,
@@ -59,11 +61,13 @@ public final class InDocumentsState extends Table {
       long line,
       boolean growing,
       int addressOffset,
+      int misledOffset,
       int troubleOffset,
       boolean canPass) {
-    builder.startTable(11);
+    builder.startTable(12);
     InDocumentsState.addLine(builder, line);
     InDocumentsState.addTrouble(builder, troubleOffset);
+    InDocumentsState.addMisled(builder, misledOffset);
     InDocumentsState.addAddress(builder, addressOffset);
     InDocumentsState.addThere(builder, thereOffset);
     InDocumentsState.addFile(builder, fileOffset);
@@ -76,7 +80,7 @@ public final class InDocumentsState extends Table {
     return InDocumentsState.endInDocumentsState(builder);
   }
 
-  public static void startInDocumentsState(FlatBufferBuilder builder) { builder.startTable(11); }
+  public static void startInDocumentsState(FlatBufferBuilder builder) { builder.startTable(12); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addKind(FlatBufferBuilder builder, int kindOffset) { builder.addOffset(1, kindOffset, 0); }
   public static void addMayBeOpened(FlatBufferBuilder builder, boolean mayBeOpened) { builder.addBoolean(2, mayBeOpened, false); }
@@ -88,8 +92,9 @@ public final class InDocumentsState extends Table {
   public static void addLine(FlatBufferBuilder builder, long line) { builder.addLong(6, line, 0L); }
   public static void addGrowing(FlatBufferBuilder builder, boolean growing) { builder.addBoolean(7, growing, false); }
   public static void addAddress(FlatBufferBuilder builder, int addressOffset) { builder.addOffset(8, addressOffset, 0); }
-  public static void addTrouble(FlatBufferBuilder builder, int troubleOffset) { builder.addOffset(9, troubleOffset, 0); }
-  public static void addCanPass(FlatBufferBuilder builder, boolean canPass) { builder.addBoolean(10, canPass, false); }
+  public static void addMisled(FlatBufferBuilder builder, int misledOffset) { builder.addOffset(9, misledOffset, 0); }
+  public static void addTrouble(FlatBufferBuilder builder, int troubleOffset) { builder.addOffset(10, troubleOffset, 0); }
+  public static void addCanPass(FlatBufferBuilder builder, boolean canPass) { builder.addBoolean(11, canPass, false); }
   public static int endInDocumentsState(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

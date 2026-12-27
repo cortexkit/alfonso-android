@@ -59,15 +59,76 @@ pub const INSULA: &str = "insula";
 /// Words in `capabilities.provides`, by service, for one computer's session.
 pub type ServiceWords = BTreeMap<String, BTreeSet<String>>;
 
-/// Chat Views ends the right sleep hold when a message arrives.
-pub const WAKES_SLEEPING: &str = "wakes-sleeping/v1";
-/// Agent Coordination records when the person wrote the message.
-pub const PERSON_WROTE: &str = "person-wrote/v1";
+macro_rules! words {
+    ($($(#[$doc:meta])* $variant:ident : $service:ident, $name:ident = $text:literal;)+) => {
+        $($(#[$doc])* pub const $name: &str = $text;)+
+
+        /// A catalog capability that the phone uses, from the service that implements it.
+        #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+        pub enum Word {
+            $($(#[$doc])* $variant,)+
+        }
+
+        impl Word {
+            /// Every word the driver must pass on, declared together with its service.
+            pub const ALL: &[Self] = &[$(Self::$variant,)+];
+
+            /// The service and wire spelling of this word.
+            pub const fn pair(self) -> (&'static str, &'static str) {
+                match self { $(Self::$variant => ($service, $name),)+ }
+            }
+        }
+    };
+}
+
+words! {
+    /// Chat Views can wake a sleeping Fonso when a message arrives.
+    WakesSleeping: OCCIPITAL, WAKES_SLEEPING = "wakes-sleeping/v1";
+    /// Agent Coordination records when the person wrote the message.
+    PersonWrote: PREFRONTAL, PERSON_WROTE = "person-wrote/v1";
+    /// Agent Coordination offers controls for a worker's execution.
+    WorkerControl: PREFRONTAL, WORKER_CONTROL = "worker-control/v1";
+    /// The Spending Tracker answers the smaller questions that Budgets needs.
+    BudgetScreen: ASTROCYTE, BUDGET_SCREEN = "budget-screen/v1";
+    /// The Spending Tracker gives the newest steps together with their place in the live feed.
+    UsageStepsSummary: ASTROCYTE, USAGE_STEPS_SUMMARY = "usage-steps-summary/v1";
+    /// A vault can delete a synced password saved on a different computer. Only its own word counts for it.
+    DeleteElsewhere: CLAUSTRUM, DELETE_ELSEWHERE = "secret-delete-elsewhere/v1";
+}
+
+fn has(words: &ServiceWords, word: Word) -> bool {
+    let (service, name) = word.pair();
+    words.get(service).is_some_and(|known| known.contains(name))
+}
+
+/// Service words that a feature can use to choose how it talks to a computer in this session.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Extras {
+    /// Agent Coordination offers worker control.
+    pub worker_control: bool,
+    /// The Spending Tracker offers the smaller questions for Budgets.
+    pub budget_screen: bool,
+    /// The Spending Tracker offers a snapshot of the steps and its live position.
+    pub usage_steps_summary: bool,
+    /// The vault can delete a password saved on another computer.
+    pub deletes_elsewhere: bool,
+}
+
+impl Extras {
+    /// Reads the words for the services that offer them in this session.
+    pub fn of(words: &ServiceWords) -> Self {
+        Self {
+            worker_control: has(words, Word::WorkerControl),
+            budget_screen: has(words, Word::BudgetScreen),
+            usage_steps_summary: has(words, Word::UsageStepsSummary),
+            deletes_elsewhere: has(words, Word::DeleteElsewhere),
+        }
+    }
+}
 
 /// Both services have to support waking from a message on this computer.
 pub fn wakes_sleeping(words: &ServiceWords) -> bool {
-    let has = |service, word| words.get(service).is_some_and(|its| its.contains(word));
-    has(OCCIPITAL, WAKES_SLEEPING) && has(PREFRONTAL, PERSON_WROTE)
+    has(words, Word::WakesSleeping) && has(words, Word::PersonWrote)
 }
 
 #[cfg(test)]

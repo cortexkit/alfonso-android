@@ -10,7 +10,10 @@ fn file(path: &str, line: Option<u64>) -> Target {
 }
 
 fn web(address: &str) -> Target {
-    Target::Web(address.into())
+    Target::Web {
+        address: address.into(),
+        misled: None,
+    }
 }
 
 /// Where the only link of this text leads.
@@ -47,8 +50,14 @@ fn an_address_alone_says_where_it_leads() {
             "/work/x.rs:99999999999999999999999",
             file("/work/x.rs", None),
         ),
-        (art, Target::Artifact(art.into())),
-        ("ask_1c9bc216", Target::Question("ask_1c9bc216".into())),
+        (
+            art,
+            Target::Artifact {
+                id: art.into(),
+                words: None,
+            },
+        ),
+        ("ask_1234abcd", Target::Question("ask_1234abcd".into())),
     ] {
         assert_eq!(Target::of(address), target, "{address}");
     }
@@ -92,7 +101,7 @@ fn everything_else_leads_nowhere() {
         "art_12",
         "art_XYZ12345",
         "art_12ab34cd/../x",
-        "ask_1c9bc216x",
+        "ask_1234abcdx",
         "wrk_12ab34cd",
         &long,
     ] {
@@ -190,12 +199,15 @@ fn nothing_on_a_server_is_a_link() {
     assert_eq!(only(r"[a](\\server\share\a.txt)"), Target::Nothing);
 }
 
+/// The words never change where a link leads. They only add what to say before opening when they name another site.
 #[test]
-fn the_words_of_a_link_decide_nothing() {
-    assert_eq!(
-        only("[https://good.example](https://bad.example/x)"),
-        web("https://bad.example/x")
-    );
+fn the_words_of_a_link_decide_nothing_about_where_it_leads() {
+    let Target::Web { address, misled } = only("[https://good.example](https://bad.example/x)")
+    else {
+        panic!("a web link")
+    };
+    assert_eq!(&*address, "https://bad.example/x");
+    assert!(misled.is_some(), "the words name another site");
     assert_eq!(
         only("[/etc/passwd](https://example.com)"),
         web("https://example.com")

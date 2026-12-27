@@ -804,7 +804,7 @@ impl World {
             State::BeingWritten => "being written",
             State::Loading => "loading",
             State::Large { .. } => "large",
-            State::Leads(_) => "leads",
+            State::Leads { .. } => "leads",
             State::Failed { .. } => "failed",
         };
         self.library.seen_states.insert(seen);

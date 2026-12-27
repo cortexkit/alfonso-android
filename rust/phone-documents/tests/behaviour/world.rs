@@ -417,10 +417,18 @@ impl World {
     }
 
     pub fn open_as(&mut self, opening: Opening) -> ViewId {
+        self.open_as_said(opening, None)
+    }
+
+    pub fn open_as_said(&mut self, opening: Opening, words: Option<&str>) -> ViewId {
         self.next_view += 1;
         let view = ViewId(self.next_view);
         self.views.insert(view, opening.clone());
-        self.event(Event::Open(view, opening));
+        let event = match words {
+            Some(words) => Event::OpenLink(view, opening, words.into()),
+            None => Event::Open(view, opening),
+        };
+        self.event(event);
         view
     }
 

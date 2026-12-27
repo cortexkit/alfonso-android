@@ -33,6 +33,8 @@ import io.cortexkit.alfonso.bridge.features.OpenMakeup
 import io.cortexkit.alfonso.bridge.features.OpenMakeupPreview
 import io.cortexkit.alfonso.bridge.features.OpenSetup
 import io.cortexkit.alfonso.bridge.features.OpenShells
+import io.cortexkit.alfonso.bridge.details.WorkKind
+import io.cortexkit.alfonso.bridge.features.OpenWorker
 import io.cortexkit.alfonso.bridge.features.Whole
 import io.cortexkit.alfonso.bridge.makeup.PreviewTab
 import io.cortexkit.alfonso.bridge.makeup.Tab
@@ -172,6 +174,7 @@ internal fun PersonaOf(page: Destination.Persona, core: Core, navigator: Navigat
 // ---- The details beside the board ----
 
 internal fun shellsOf(fonso: FonsoId) = Needs.OfFeature("shells of ${fonso.text}", Open.Shells(OpenShells(fonso)))
+internal fun workerOf(about: OpenWorker) = Needs.OfFeature(about, Open.Worker(about), isPart = true)
 
 @Composable
 internal fun DetailsOf(frame: InFrame, core: Core, navigator: Navigator, open: OpenPages) {
@@ -179,6 +182,15 @@ internal fun DetailsOf(frame: InFrame, core: Core, navigator: Navigator, open: O
     val home by core.pages.home.collectAsStateWithLifecycle()
     val newest by core.pages.details.collectAsStateWithLifecycle()
     val row = remember(home, fonso) { home?.rows?.find { it.fonso == fonso } }
+    val details = remember(newest, fonso) { newest?.shown()?.takeIf { it.of == fonso } }
+    val work = details?.facts?.card?.row?.key?.takeIf { it.kind == WorkKind.Mason }
+    val workerNeed = remember(fonso, work) { work?.let { workerOf(OpenWorker(fonso, it)) } }
+    val newestWorker by core.pages.worker.collectAsStateWithLifecycle()
+    val worker = newestWorker?.takeIf { workerNeed != null && it.opening == open.openingOf(workerNeed) }
+    DisposableEffect(open, workerNeed) {
+        workerNeed?.let { open.holdsWorker(fonso, it, true) }
+        onDispose { workerNeed?.let { open.holdsWorker(fonso, it, false) } }
+    }
     Seen(newest) { seen ->
         AtFeature(core, open, shellsOf(fonso), core.pages.shells) { shells, tells ->
             var isInFront by remember { mutableStateOf(false) }
@@ -194,7 +206,7 @@ internal fun DetailsOf(frame: InFrame, core: Core, navigator: Navigator, open: O
             }
             Copies(shells?.page?.taken?.nth, (shells?.page?.taken?.what as? Whole.Copied)?.copied)
             DetailsScreen(
-                fonso, row?.name, remember(newest, fonso) { newest?.shown()?.takeIf { it.of == fonso } }, shells?.page, frame.room, frame.head,
+                fonso, row?.name, details, shells?.page, frame.room, frame.head,
                 does = { core.command(Kind.OnDetails(fonso, it), seen = seen()) },
                 doesShells = { tells(Input.Shells(it)) },
                 goes = {
@@ -204,7 +216,6 @@ internal fun DetailsOf(frame: InFrame, core: Core, navigator: Navigator, open: O
                         is ToDetails.Waiting -> core.command(Kind.Feature(OnFeature.Waits(it.waits)))
                         // What was said during a work opens over the details, which stay below it.
                         is ToDetails.Read -> row?.on?.let { computer ->
-                            val details = newest?.shown()?.takeIf { it.of == fonso }
                             val title = details?.facts?.card?.sessions?.firstOrNull { s -> s.transcript == it.transcript }?.name?.text
                                 ?: details?.work?.firstOrNull { w -> w.row.transcript == it.transcript }?.row?.title?.text
                                 ?: details?.facts?.card?.row?.title?.text
@@ -215,6 +226,8 @@ internal fun DetailsOf(frame: InFrame, core: Core, navigator: Navigator, open: O
                     }
                 },
                 opensShells = { isInFront = it }, canShowRun = row?.on != null, computer = row?.on, wantsShells = command != null,
+                worker = worker?.page, workReady = workerNeed == null || worker != null,
+                doesWorker = { action -> worker?.takeUnless { it.isOver }?.let { core.command(Kind.Feature(OnFeature.Input(it.number, Input.Worker(action)))) } },
             )
         }
     }

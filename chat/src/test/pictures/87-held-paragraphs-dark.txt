@@ -1,0 +1,4 @@
+button “Copy”  134,239 202x48
+    179,252.7 36x21 Copy
+button “Quote”  134,287 202x48
+    179,300.7 43x21 Quote

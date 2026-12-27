@@ -229,6 +229,23 @@ fn an_end_that_nobody_takes_is_owed_for_days() {
     assert!(world.caller.board.ended.values().all(|times| *times == 1));
 }
 
+#[test]
+fn a_clock_set_ahead_does_not_forget_a_fresh_call_end() {
+    let (mut world, ids) = with_calls(1, 1, false, 2);
+    let call = on_a_call(&mut world, &ids[0]);
+    world.vanish(0, 0);
+    world.about_the_call(call, OnCall::HangUp);
+    goes_on(&mut world, 5);
+    world.end_core();
+    world.clock.set_real(world.real() + 8 * DAY);
+    world.go_front_unopened();
+    world.open();
+    world.come_back(0);
+    goes_on(&mut world, 60);
+    world.no_call_is_open();
+    assert_eq!(world.caller.board.ended.len(), 1);
+}
+
 /// There's one microphone. What was being said isn't lost by the call, and Android gets the call only when the recorder is off.
 #[test]
 fn a_call_ends_a_recording_and_what_was_said_is_offered() {

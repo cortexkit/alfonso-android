@@ -161,6 +161,12 @@ class JoiningTest : ScreenTest() {
     }
 
     @Test
+    fun stillSaving() {
+        looks("09e-still-saving", Display.all) { Joining(Page.PairingEnded("Studio", PairingEnd.StillSaving, Again.Done)) }
+        taps(Page.PairingEnded("Studio", PairingEnd.StillSaving, Again.Done), "Done" to OnJoining.Close)
+    }
+
+    @Test
     fun paired() {
         looks("11-paired", Display.all) { Joining(Page.Paired("home-pc", Proof.Accepted)) }
         looks("10-not-confirmed", Display.all) { Joining(Page.Paired("home-pc", Proof.NotAccepted(ProofReason.Unlocked))) }

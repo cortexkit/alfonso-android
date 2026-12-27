@@ -50,7 +50,7 @@ sealed interface ToKeys {
 @Composable
 fun KeysPages(
     signIns: SignInsPage?, number: Long?, secrets: SecretsPage?, isSecrets: Boolean, means: Means, does: (OnSignIns) -> Unit, doesSecrets: (OnSecrets) -> Unit,
-    seeks: SignInsAt.Credential?, goes: (ToKeys) -> Unit,
+    seeks: SignInsAt.Credential?, programs: SignInPrograms? = null, goes: (ToKeys) -> Unit,
 ) {
     val way = remember(seeks) { Way(signIns?.at, seeks) }
     way.shows(signIns)
@@ -77,7 +77,9 @@ fun KeysPages(
         when (at) {
             // It's being looked for.
             null -> SignInScreen(null, does, leads)
-            SignInsAt.List -> if (isSecrets) SecretsScreen(secrets, means, doesSecrets, leads) else SignInsScreen(page, does, leads, hasSecrets = offersSecrets || wasAtSecrets[0])
+            SignInsAt.List -> if (isSecrets) SecretsScreen(secrets, means, doesSecrets, leads) else SignInsScreen(
+                page, does, leads, hasSecrets = offersSecrets || wasAtSecrets[0], programs = programs.takeIf { which == top },
+            )
             is SignInsAt.Computers -> ComputersScreen(page, leads)
             is SignInsAt.One -> SignInScreen(page, does, leads)
             is SignInsAt.Access -> AccessScreen(page, does, leads)

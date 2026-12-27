@@ -208,6 +208,16 @@ pub trait Toy {
         let _ = (room, mark);
     }
 
+    /// The work whose card is open, as read by this phone.
+    fn open_work(&self) -> Option<Arc<crate::OpenWork>> {
+        None
+    }
+
+    /// The feature wants its work's card read again.
+    fn reads_the_work(&mut self, fonso: &crate::FonsoId, work: &crate::WorkKey) {
+        let _ = (fonso, work);
+    }
+
     /// The person was led to the [question](crate::GoTo::Removal) about this rule and has said yes, and the computer removes it.
     fn removes(&mut self, computer: &ComputerKey, module: &str, id: &str) {
         let _ = (computer, module, id);
@@ -244,7 +254,8 @@ pub trait Toy {
         None
     }
 
-    /// The time, once at the beginning and whenever it has gone on, for computers in which something begins or runs out.
+    /// The time, once at the beginning and whenever it has gone on, for computers in which something begins or runs out. It's the time of
+    /// the computers: both clocks say the same, and it always goes on, whatever happens to the clocks of the phone.
     fn is_now(&mut self, now: Now) {
         let _ = now;
     }

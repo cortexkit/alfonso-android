@@ -232,7 +232,7 @@ fn a_delete_that_never_left_says_what_was_in_its_way() {
         let mut all = opened(1, &github(&[], &[]));
         let sheet = taps(&mut all, &asked(&statement("github", None)));
         let call = confirms(&mut all, sheet);
-        all.ended(call.id, end, NOW);
+        all.ended(call.id, end, clocks(NOW));
         assert_eq!(ended(&all), [Ended::NotDeleted(why)]);
     }
 }
@@ -244,7 +244,7 @@ fn after_a_lost_answer_the_list_decides() {
         let mut all = opened(1, &github(&[], &[]));
         let sheet = taps(&mut all, &asked(&statement("github", None)));
         let call = confirms(&mut all, sheet);
-        all.ended(call.id, End::NotKnown, NOW);
+        all.ended(call.id, End::NotKnown, clocks(NOW));
         assert_eq!(card(&all, "github").delete, Delete::NotKnown);
         let orders = all.orders();
         assert_eq!(calls(&orders, "secret.delete"), []);
@@ -273,7 +273,7 @@ fn a_signed_delete_never_goes_a_second_time() {
     ends(&mut all, &call, &refusal("phone_not_registered"));
     assert_eq!(ended(&all), [Ended::NotDeleted(Why::NotRegistered)]);
     assert!(all.orders().contains(&Order::Register(key(0))));
-    all.registered(&key(0), Ok(()), NOW);
+    all.registered(&key(0), Ok(()), clocks(NOW));
     assert_eq!(calls(&all.orders(), "secret.delete"), []);
 }
 

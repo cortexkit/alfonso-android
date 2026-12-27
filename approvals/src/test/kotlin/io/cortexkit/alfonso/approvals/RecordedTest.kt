@@ -47,7 +47,7 @@ class RecordedTest : AllowingTest() {
         // Many differ only in what no page shows, such as their id.
         val cards = all.distinctBy { it.page.page.copy(id = "", version = Version(0), choices = ChoicesVersion(0)) to it.page.text?.paragraphs }
             .map { card -> Card(card.name, card.page).also { it.shown = asRead(card.page.page) } }
-        val found = lookAt(cards, { it.name.replace(' ', '_') }) { ApprovalScreen(it.shown, it.page.text, it.page.face, Means.Fingerprint, { null }, {}, {}) }
+        val found = lookAt(cards, { it.name.replace(' ', '_') }) { ApprovalScreen(it.shown, it.page.text, it.page.face, Means.Fingerprint, { null }, {}, {}, it.page.words) }
         val wrong = ArrayList<String>()
         for ((card, its) in cards.zip(found)) {
             wrong += its.wrong.map { "${card.name}: $it" }
@@ -72,7 +72,14 @@ class RecordedTest : AllowingTest() {
 
     /** Without what the page says in another way on purpose. */
     private fun mustStandThere(page: Page): Page {
-        val what = page.what?.let { if (it.kind == Kind.SandboxEscape) it.copy(title = null, prompt = null) else it }
+        val what = page.what?.let {
+            when {
+                it.kind == Kind.SandboxEscape -> it.copy(title = null, prompt = null)
+                // The typed media question speaks for the request; the transport target isn't an additional fact.
+                it.media != null -> it.copy(target = null)
+                else -> it
+            }
+        }
         // The app says of a command outside the sandbox what it means, and never in the words of who asks. What the computer has put into
         // words has its raw values behind "Exact values".
         val signed = page.signed?.let { signed ->
@@ -122,10 +129,14 @@ class RecordedTest : AllowingTest() {
         is List<*> -> value.flatMap { wordsOf(it, member) }
         is Pair<*, *> -> wordsOf(value.first, member) + wordsOf(value.second, member)
         is Enum<*> -> emptyList()
-        // An id stands there only where the core says that a name isn't enough.
-        is Named -> listOfNotNull(value.name, value.id.takeIf { value.needsId }).map { "signed.Named" to it }
+        // The text must name known people; an unnamed Fonso's raw id isn't a name.
+        is Named -> listOfNotNull(value.name).map { "signed.Named" to it }
         is Computer -> listOfNotNull(value.name, value.shortId.takeIf { value.needsId }).map { "signed.Computer" to it }
-        is Fonso -> listOfNotNull(value.name, value.id.takeIf { value.needsId }).map { "approval.Fonso" to it }
+        is Fonso -> listOfNotNull(value.name).map { "approval.Fonso" to it }
+        is io.cortexkit.alfonso.bridge.approval.Choosing -> wordsOf(value.section.label) + value.section.options.filter { it.within == null }.flatMap { thing ->
+            wordsOf(thing.title) + wordsOf(thing.detail)
+        }
+        is io.cortexkit.alfonso.bridge.approval.Media -> wordsOf(value.output) + wordsOf(value.model)
         else -> if (!value.javaClass.name.startsWith("io.cortexkit.alfonso.bridge")) emptyList() else {
             value.javaClass.declaredFields.filterNot { Modifier.isStatic(it.modifiers) }.flatMap { field ->
                 field.isAccessible = true

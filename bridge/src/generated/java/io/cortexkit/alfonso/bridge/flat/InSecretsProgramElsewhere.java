@@ -37,24 +37,29 @@ public final class InSecretsProgramElsewhere extends Table {
   public int targetsLength() { int o = __offset(8); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InSecretsProgram.Vector targetsVector() { return targetsVector(new io.cortexkit.alfonso.bridge.flat.InSecretsProgram.Vector()); }
   public io.cortexkit.alfonso.bridge.flat.InSecretsProgram.Vector targetsVector(io.cortexkit.alfonso.bridge.flat.InSecretsProgram.Vector obj) { int o = __offset(8); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSecretsElsewhereKey delete() { return delete(new io.cortexkit.alfonso.bridge.flat.InSecretsElsewhereKey()); }
+  public io.cortexkit.alfonso.bridge.flat.InSecretsElsewhereKey delete(io.cortexkit.alfonso.bridge.flat.InSecretsElsewhereKey obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInSecretsProgramElsewhere(FlatBufferBuilder builder,
       int computerOffset,
       int nameOffset,
-      int targetsOffset) {
-    builder.startTable(3);
+      int targetsOffset,
+      int deleteOffset) {
+    builder.startTable(4);
+    InSecretsProgramElsewhere.addDelete(builder, deleteOffset);
     InSecretsProgramElsewhere.addTargets(builder, targetsOffset);
     InSecretsProgramElsewhere.addName(builder, nameOffset);
     InSecretsProgramElsewhere.addComputer(builder, computerOffset);
     return InSecretsProgramElsewhere.endInSecretsProgramElsewhere(builder);
   }
 
-  public static void startInSecretsProgramElsewhere(FlatBufferBuilder builder) { builder.startTable(3); }
+  public static void startInSecretsProgramElsewhere(FlatBufferBuilder builder) { builder.startTable(4); }
   public static void addComputer(FlatBufferBuilder builder, int computerOffset) { builder.addOffset(0, computerOffset, 0); }
   public static void addName(FlatBufferBuilder builder, int nameOffset) { builder.addOffset(1, nameOffset, 0); }
   public static void addTargets(FlatBufferBuilder builder, int targetsOffset) { builder.addOffset(2, targetsOffset, 0); }
   public static int createTargetsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startTargetsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addDelete(FlatBufferBuilder builder, int deleteOffset) { builder.addOffset(3, deleteOffset, 0); }
   public static int endInSecretsProgramElsewhere(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // computer

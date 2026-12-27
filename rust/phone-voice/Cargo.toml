@@ -7,7 +7,7 @@ publish.workspace = true
 
 [dependencies]
 # For the names of computers and Fonsos, and for how a call has ended.
-chat-outbox = { path = "../chat-outbox" }
+chat-outbox.workspace = true
 # What this has in common with every other upload in pieces.
 phone-pieces = { path = "../phone-pieces" }
 phone-wire = { path = "../phone-wire" }

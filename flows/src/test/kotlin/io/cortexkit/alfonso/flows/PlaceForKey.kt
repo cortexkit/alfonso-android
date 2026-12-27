@@ -24,5 +24,5 @@ internal val placeForKey = SecretsPage(
             listOf(SealedField(Field.Part(FieldName("api_key", 200)), false, null, "API key", false)), false, Saving.Editing(null), null, false,
         ),
     ),
-    emptyList(), listOf(pc to ComputerName("home-pc", null)), null, emptyList(),
+    emptyList(), listOf(pc to ComputerName("home-pc", null)), null, emptyList(), emptyList(),
 )

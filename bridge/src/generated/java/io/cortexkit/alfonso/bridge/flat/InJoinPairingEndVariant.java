@@ -12,16 +12,17 @@ public final class InJoinPairingEndVariant {
   public static final int ExpiredBeforeWords = 4;
   public static final int ExpiredAfterWords = 5;
   public static final int DidntFinish = 6;
-  public static final int TookTooLong = 7;
-  public static final int ComputerOffline = 8;
-  public static final int NoNetworkPath = 9;
-  public static final int LocalNetworkNotAllowed = 10;
-  public static final int NotAPairingCode = 11;
-  public static final int NewerVersion = 12;
-  public static final int AlreadyUsed = 13;
-  public static final int SameName = 14;
+  public static final int StillSaving = 7;
+  public static final int TookTooLong = 8;
+  public static final int ComputerOffline = 9;
+  public static final int NoNetworkPath = 10;
+  public static final int LocalNetworkNotAllowed = 11;
+  public static final int NotAPairingCode = 12;
+  public static final int NewerVersion = 13;
+  public static final int AlreadyUsed = 14;
+  public static final int SameName = 15;
 
-  public static final String[] names = { "NotConfirmed", "NotInAccount", "NotReady", "Declined", "ExpiredBeforeWords", "ExpiredAfterWords", "DidntFinish", "TookTooLong", "ComputerOffline", "NoNetworkPath", "LocalNetworkNotAllowed", "NotAPairingCode", "NewerVersion", "AlreadyUsed", "SameName", };
+  public static final String[] names = { "NotConfirmed", "NotInAccount", "NotReady", "Declined", "ExpiredBeforeWords", "ExpiredAfterWords", "DidntFinish", "StillSaving", "TookTooLong", "ComputerOffline", "NoNetworkPath", "LocalNetworkNotAllowed", "NotAPairingCode", "NewerVersion", "AlreadyUsed", "SameName", };
 
   public static String name(int e) { return names[e]; }
 }

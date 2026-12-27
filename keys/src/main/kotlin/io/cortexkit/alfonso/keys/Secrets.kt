@@ -128,7 +128,14 @@ fun SecretsScreen(page: SecretsPage?, means: Means, does: (OnSecrets) -> Unit, g
         if (shown.programsElsewhere.isNotEmpty()) {
             section(say(R.string.secret_on_others))
             rowsCard(shown.programsElsewhere, { "reported ${it.computer.id} ${it.name}" }) { one ->
-                Row(own(one.name), say(words.reportedOn(one.computer)), Start.ASign(Sign.Key), End.Arrow, { report = one.computer.id to one.name })
+                Column {
+                    Row(own(one.name), say(words.reportedOn(one.computer)), Start.ASign(Sign.Key), End.Arrow, { report = one.computer.id to one.name })
+                    one.delete?.let { key ->
+                        Column(Modifier.padding(horizontal = 16.dp, vertical = 5.dp)) {
+                            SmallButton(say(R.string.secret_delete_elsewhere), { does(OnSecrets.DeleteElsewhere(key)) }, Press.Yes, ButtonLook.DangerPlain, Sign.Bin)
+                        }
+                    }
+                }
             }
         }
         words.unreadable(shown)?.let { note(say(it)) }

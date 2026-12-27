@@ -33,8 +33,9 @@ public final class InFeaturesInputVariant {
   public static final int Threads = 25;
   public static final int Artifacts = 26;
   public static final int Members = 27;
+  public static final int Worker = 28;
 
-  public static final String[] names = { "Programs", "Run", "Budgets", "SignIns", "Secrets", "Shells", "Verify", "Folders", "History", "Profile", "Reach", "Hiring", "Setup", "Journey", "Automations", "Project", "Makeup", "MakeupPreview", "Context", "Notices", "Quotas", "Panel", "Catalog", "Connections", "Recovery", "Threads", "Artifacts", "Members", };
+  public static final String[] names = { "Programs", "Run", "Budgets", "SignIns", "Secrets", "Shells", "Verify", "Folders", "History", "Profile", "Reach", "Hiring", "Setup", "Journey", "Automations", "Project", "Makeup", "MakeupPreview", "Context", "Notices", "Quotas", "Panel", "Catalog", "Connections", "Recovery", "Threads", "Artifacts", "Members", "Worker", };
 
   public static String name(int e) { return names[e]; }
 }

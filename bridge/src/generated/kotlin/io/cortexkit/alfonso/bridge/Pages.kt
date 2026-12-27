@@ -28,6 +28,7 @@ import io.cortexkit.alfonso.bridge.features.ShellsPage
 import io.cortexkit.alfonso.bridge.features.SignInsPage
 import io.cortexkit.alfonso.bridge.features.ThreadsPage
 import io.cortexkit.alfonso.bridge.features.VerifyPage
+import io.cortexkit.alfonso.bridge.features.WorkerPage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -583,6 +584,11 @@ class Pages internal constructor() {
     /** The page: the sheet "New room", or everything about changing the open room. */
     val members: StateFlow<FeaturePage<MembersPage>?> get() = membersNow
 
+    private val workerNow = MutableStateFlow<FeaturePage<WorkerPage>?>(null)
+
+    /** The controls alongside the open work card. */
+    val worker: StateFlow<FeaturePage<WorkerPage>?> get() = workerNow
+
     /** Only for the thread that reads from the core. It throws when a step doesn't fit, and then the page stays as it was. */
     internal fun take(core: Int, batch: Batch) {
         when (val content = batch.content) {
@@ -786,6 +792,7 @@ class Pages internal constructor() {
             is io.cortexkit.alfonso.bridge.features.Open.Threads -> threadsNow.value = FeaturePage(made, opening, (page as io.cortexkit.alfonso.bridge.features.Page.Threads?)?.threadsPage)
             is io.cortexkit.alfonso.bridge.features.Open.Artifacts -> artifactsNow.value = FeaturePage(made, opening, (page as io.cortexkit.alfonso.bridge.features.Page.Artifacts?)?.page)
             is io.cortexkit.alfonso.bridge.features.Open.Members -> membersNow.value = FeaturePage(made, opening, (page as io.cortexkit.alfonso.bridge.features.Page.Members?)?.membersPage)
+            is io.cortexkit.alfonso.bridge.features.Open.Worker -> workerNow.value = FeaturePage(made, opening, (page as io.cortexkit.alfonso.bridge.features.Page.Worker?)?.workerPage)
         }
     }
 
@@ -820,6 +827,7 @@ class Pages internal constructor() {
             is io.cortexkit.alfonso.bridge.features.Open.Threads -> threadsNow.value = null
             is io.cortexkit.alfonso.bridge.features.Open.Artifacts -> artifactsNow.value = null
             is io.cortexkit.alfonso.bridge.features.Open.Members -> membersNow.value = null
+            is io.cortexkit.alfonso.bridge.features.Open.Worker -> workerNow.value = null
         }
     }
 
@@ -878,5 +886,6 @@ class Pages internal constructor() {
         threadsNow.value = null
         artifactsNow.value = null
         membersNow.value = null
+        workerNow.value = null
     }
 }

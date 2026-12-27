@@ -518,7 +518,12 @@ impl Work {
         };
         self.devices.prompt = Some(call);
         let what = Prompt::Account(what);
-        let ask = Ask::SignApproval { key, what, message };
+        let ask = Ask::SignApproval {
+            key,
+            what,
+            words: None,
+            message,
+        };
         self.ask_for(AskedFor::Approval(call), ask);
     }
 
@@ -541,12 +546,18 @@ impl Work {
         &mut self,
         number: SignFor,
         what: Prompt,
+        words: Option<Box<approval_words::CheckWords>>,
         message: Vec<u8>,
         now: Time,
     ) {
         match self.devices.key.clone() {
             Some(key) => {
-                let ask = Ask::SignApproval { key, what, message };
+                let ask = Ask::SignApproval {
+                    key,
+                    what,
+                    words,
+                    message,
+                };
                 self.ask_for(AskedFor::YesSignature(number), ask);
             }
             // The phone has just left its account, and the page mustn't wait for ever.

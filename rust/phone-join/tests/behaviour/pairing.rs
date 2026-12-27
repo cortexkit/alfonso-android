@@ -359,7 +359,7 @@ fn the_words_dont_change_and_no_phase_comes_twice() {
 }
 
 #[test]
-fn a_library_that_never_ends_is_given_up() {
+fn a_library_that_never_ends_is_given_up_before_the_person_says_yes() {
     let didnt_finish = |name| ended(name, PairingEnd::DidntFinish, Again::NewCode);
     let mut phone = Phone::joined();
     phone.scans();
@@ -367,7 +367,7 @@ fn a_library_that_never_ends_is_given_up() {
     assert_eq!(phone.page(), didnt_finish(None));
 
     type Go = fn(&mut Phone, phone_join::PairingId);
-    let steps: [(Go, i64); 4] = [
+    let steps: [(Go, i64); 3] = [
         (Phone::connects, 120 * SECOND),
         (
             |phone, number| {
@@ -377,13 +377,6 @@ fn a_library_that_never_ends_is_given_up() {
             20 * SECOND,
         ),
         (Phone::has_words, 140 * SECOND),
-        (
-            |phone, number| {
-                phone.is_asked(number);
-                phone.does(Event::Accepted(true));
-            },
-            30 * SECOND,
-        ),
     ];
     for (go, limit) in steps {
         let number = phone.pairs(PairedAlready::No);
@@ -391,6 +384,63 @@ fn a_library_that_never_ends_is_given_up() {
         assert_eq!(phone.waits(limit - 1), []);
         assert_eq!(phone.waits(1), [Action::CancelPairing(number)]);
         assert_eq!(phone.page(), didnt_finish(Some(home())));
+    }
+}
+
+#[test]
+fn a_slow_save_can_still_finish_an_accepted_pairing() {
+    let mut phone = Phone::joined();
+    let number = phone.pairs(PairedAlready::No);
+    phone.is_asked(number);
+    phone.does(Event::Accepted(true));
+
+    let actions = phone.waits(30 * SECOND);
+    assert_eq!(
+        phone.page(),
+        ended(Some(home()), PairingEnd::StillSaving, Again::Done)
+    );
+    assert_eq!(phone.joining.wake_at(), None);
+    phone.does(Event::PairingEnded(number, PairingResult::Paired));
+    phone.does(Event::ProofRead(number, Proof::Accepted));
+    assert_eq!(
+        phone.page(),
+        paired(Proof::Accepted),
+        "the phone reports failure even though it saved the computer"
+    );
+    assert_eq!(actions, [], "the phone cannot take back the person's yes");
+}
+
+#[test]
+fn a_slow_save_can_fail_while_its_page_is_open() {
+    let mut phone = Phone::joined();
+    let number = phone.pairs(PairedAlready::No);
+    phone.is_asked(number);
+    phone.does(Event::Accepted(true));
+    assert_eq!(phone.waits(30 * SECOND), []);
+    phone.does(Event::PairingEnded(number, PairingResult::Failed));
+    assert_eq!(
+        phone.page(),
+        ended(Some(home()), PairingEnd::DidntFinish, Again::NewCode)
+    );
+}
+
+#[test]
+fn a_slow_save_does_not_change_the_page_after_leaving_or_another_scan() {
+    for scans_again in [false, true] {
+        let mut phone = Phone::joined();
+        let number = phone.pairs(PairedAlready::No);
+        phone.is_asked(number);
+        phone.does(Event::Accepted(true));
+        assert_eq!(phone.waits(30 * SECOND), []);
+        if scans_again {
+            phone.scans();
+        } else {
+            assert_eq!(phone.does(Event::Close), []);
+        }
+        let page = phone.page();
+        phone.does(Event::PairingEnded(number, PairingResult::Paired));
+        phone.does(Event::ProofRead(number, Proof::Accepted));
+        assert_eq!(phone.page(), page);
     }
 }
 

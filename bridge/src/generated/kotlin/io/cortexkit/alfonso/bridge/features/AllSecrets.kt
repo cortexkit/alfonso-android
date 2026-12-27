@@ -7,8 +7,10 @@ import io.cortexkit.alfonso.bridge.Face
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.TypedSecret
 import io.cortexkit.alfonso.bridge.approval.NotHere
+import io.cortexkit.alfonso.bridge.programs.Line
 import io.cortexkit.alfonso.bridge.secrets.CardKey
 import io.cortexkit.alfonso.bridge.secrets.Edit
+import io.cortexkit.alfonso.bridge.secrets.ElsewhereKey
 import io.cortexkit.alfonso.bridge.secrets.Field
 import io.cortexkit.alfonso.bridge.secrets.RowKey
 import io.cortexkit.alfonso.bridge.secrets.SavingId
@@ -49,6 +51,9 @@ sealed interface OnSecrets {
      * They tap "Delete" on this card. The sheet has the question as soon as the computer has said what it would delete.
      */
     data class Delete(val card: CardKey) : OnSecrets
+
+    /** They tap "Delete" on a password that only another computer can use. */
+    data class DeleteElsewhere(val key: ElsewhereKey) : OnSecrets
 
     /** They tap "Keep on one computer" on this card. Then the sheet has the computers. */
     data class Keep(val card: CardKey) : OnSecrets
@@ -136,4 +141,6 @@ data class SecretsPage(
     val cantSign: NotHere?,
     /** The same for the other computers from which a card comes, each that has a reason. */
     val cantSignBeside: List<Pair<ComputerKey, NotHere>>,
+    /** What the newly saved sign-in needs on its computer, as on the sign-ins page. */
+    val savedPrograms: List<Line>,
 )

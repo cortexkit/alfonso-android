@@ -159,6 +159,13 @@ impl Work {
             }
             _ => None,
         };
+        let words = match &open {
+            OpenDocument::OnBoard {
+                target: Target::Artifact { words, .. },
+                ..
+            } => words.clone(),
+            _ => None,
+        };
         let opening = self.opening_of(open)?;
         let are_its_notes = (self.doing.as_ref())
             .and_then(|doing| doing.noted_document())
@@ -172,7 +179,9 @@ impl Work {
         let number = doing.number_for_a_page();
         self.looks_at(View::Document, now);
         self.papers.said = None;
-        self.papers.documenting.opens(number, opening, now.now());
+        self.papers
+            .documenting
+            .opens(number, opening, words, now.now());
         Ok(())
     }
 
@@ -286,8 +295,8 @@ impl Work {
                         let computer = seen.on.ok_or(Refused::Gone)?;
                         (Source::File { computer, path }, line)
                     }
-                    Target::Artifact(id) => (artifact(seen.on, id.to_string()), None),
-                    Target::Web(_) | Target::Question(_) | Target::Nothing => {
+                    Target::Artifact { id, .. } => (artifact(seen.on, id.to_string()), None),
+                    Target::Web { .. } | Target::Question(_) | Target::Nothing => {
                         return Err(Refused::Malformed);
                     }
                 };

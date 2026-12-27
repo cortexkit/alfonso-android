@@ -116,7 +116,7 @@ pub struct Shown {
     pub is_empty: bool,
 }
 
-/// A read-only password row, identified by both computer and name.
+/// A password row reported by another vault, identified by both computer and name.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ProgramElsewhere {
     /// The computer where the password works.
@@ -125,6 +125,21 @@ pub struct ProgramElsewhere {
     pub name: Arc<str>,
     /// The program and users for which it can be used.
     pub targets: Vec<Program>,
+    /// What a tap must name to delete this exact row; absent when the reporting vault can't do that.
+    pub delete: Option<ElsewhereKey>,
+}
+
+/// The versions shown by one vault for a password saved on another computer.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ElsewhereKey {
+    /// The vault from whose list the row came.
+    pub vault: ComputerKey,
+    /// The id where the password works.
+    pub computer: Arc<str>,
+    /// What the password is called on that computer.
+    pub name: Arc<str>,
+    /// Exactly the versions in the reporting vault's list, sorted by item id.
+    pub items: Vec<phone_signed::SyncedVersion>,
 }
 
 /// One secret.
@@ -591,6 +606,8 @@ pub struct DeleteQuestion {
     pub computer: At,
     /// All computers remove it, and so many saved versions of it go. `None`: only this one has it.
     pub everywhere: Option<usize>,
+    /// The computer where the password works, if it isn't the vault doing the deletion.
+    pub of_another: Option<MemberComputer>,
     /// When the vault forgets that it was asked, by its own clock.
     pub ends_at: Millis,
     /// The person has said yes, and the check is open.

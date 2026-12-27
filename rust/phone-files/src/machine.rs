@@ -602,7 +602,7 @@ impl Files {
             Outcome::Refused { code, detail } => {
                 halt = refused(what, load, code, detail.as_deref(), now);
             }
-            Outcome::DidNotRun(NotRun::NoConnection | NotRun::NotReady) => {
+            Outcome::DidNotRun(NotRun::NoConnection | NotRun::NotReady | NotRun::Restoring) => {
                 load.way.pause.pauses(now)
             }
             Outcome::DidNotRun(NotRun::TooLarge) if matches!(what, What::Piece { length, .. } if length > LEAST_PIECE) =>

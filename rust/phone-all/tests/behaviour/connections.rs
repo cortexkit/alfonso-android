@@ -25,16 +25,16 @@ use serde_json::{Value, json};
 use crate::by_hand::{NOW, PAGE, Phone, computer, differences, facts, fonso, key, later};
 
 const RULES: &str =
-    include_str!("../../../phone-connections/fixtures/person-action-rules-v1.10/app-ops.json");
+    include_str!("../../../phone-connections/fixtures/person-action-rules-v1.11/app-ops.json");
 const TOOLS: &str =
-    include_str!("../../../phone-connections/fixtures/connections-app-v1.23/phone-tools-held.json");
+    include_str!("../../../phone-connections/fixtures/connections-app-v1.24/phone-tools-held.json");
 const LIST: &str =
-    include_str!("../../../phone-connections/fixtures/connections-app-v1.23/phone-overview.json");
+    include_str!("../../../phone-connections/fixtures/connections-app-v1.24/phone-overview.json");
 const PROBLEMS: &str = include_str!(
-    "../../../phone-connections/fixtures/connections-app-v1.23/overview-problems.json"
+    "../../../phone-connections/fixtures/connections-app-v1.24/overview-problems.json"
 );
 const ASKS: &str = include_str!(
-    "../../../phone-connections/fixtures/plugin-more-access-v1.1/overview-open-request.json"
+    "../../../phone-connections/fixtures/plugin-more-access-v1.2/overview-open-request.json"
 );
 
 const OVERVIEW: &str = "connections.overview";

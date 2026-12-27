@@ -41,6 +41,7 @@ mod signins;
 mod small;
 mod threads;
 pub mod verify;
+pub mod worker;
 
 use phone_feature::{Boxed, Feature, Parcel, Random};
 
@@ -73,6 +74,7 @@ features! {
     Threads: threads::Threads;
     Artifacts: artifacts::Artifacts;
     Members: members::Members;
+    Worker: worker::Worker;
     #[cfg(feature = "small")]
     Small: small::Small;
 }
@@ -104,6 +106,10 @@ pub use members::{Members, MembersComputer, MembersPage};
 pub use models::NameOfModel;
 pub use notices::{Notices, NoticesPage, OpenNotices};
 pub use panel::{OpenPanel, Panel, PanelPage};
+pub use phone_budgets::What as BudgetsRow;
+pub use phone_context::{
+    Fills as ContextFills, Older as ContextOlder, StepsStand as ContextStepsStand,
+};
 pub use phone_feature::Typed;
 pub use phone_threads::{Phase as ThreadPhase, Side as ThreadSide, Urgency as ThreadUrgency};
 pub use profile::{OnProfile, OpenProfile, Profile, ProfilePage};

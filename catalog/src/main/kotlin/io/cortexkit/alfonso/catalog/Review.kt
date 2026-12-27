@@ -64,7 +64,7 @@ import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.ui.things.Allowed
 import io.cortexkit.alfonso.ui.things.shown
 import io.cortexkit.alfonso.ui.timed
-import io.cortexkit.alfonso.words.ApprovalWords
+import io.cortexkit.alfonso.words.OutsideApprovalWords
 import io.cortexkit.alfonso.words.InstallWords
 import io.cortexkit.alfonso.words.R
 
@@ -362,7 +362,7 @@ private fun PageScope.ticksAllow(of: OfSheet) {
                 Paragraph(say(R.string.ticks_not_read), Letters.Body)
                 SmallButton(say(R.string.try_again), { of.does(OnCatalog.ReadTicksAgain) })
             }
-            is TicksAllow.CannotBeSigned -> Card { Fact(Sign.Warning, say(ApprovalWords.ticks(ticks) ?: return@Card), Tone.Ink) }
+            is TicksAllow.CannotBeSigned -> Card { Fact(Sign.Warning, say(OutsideApprovalWords.onlyNo(ticks.why)), Tone.Ink) }
         }
     }
     InstallWords.permissionsTooMany(sheet.permissions)?.let { note(say(it)) }

@@ -228,7 +228,14 @@ fn after_a_start_everything_is_owed_as_before() {
             lines: Vec::new(),
             owed: vec![(MAC, line.clone())],
         };
-        Changes::start(found, Now { steady: 0, real })
+        Changes::start(
+            found,
+            Now {
+                steady: 0,
+                real,
+                lasting: real,
+            },
+        )
     };
     let (changes, said) = start(line, REAL + 3 * DAY);
     assert_eq!(said, []);

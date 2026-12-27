@@ -492,10 +492,10 @@ fn whatever_happens_nothing_goes_wrong_that_nobody_would_notice() {
                 let computer = phone.registers.remove(0);
                 let own = (0..3).find(|index| key(*index) == computer).unwrap();
                 if random.once_in(4) {
-                    all.registered(&computer, Err(None), now);
+                    all.registered(&computer, Err(None), clocks(now));
                 } else {
                     world.unknown[own] = false;
-                    all.registered(&computer, Ok(()), now);
+                    all.registered(&computer, Ok(()), clocks(now));
                 }
             }
             // The vaults work, and the network carries.
@@ -511,13 +511,14 @@ fn whatever_happens_nothing_goes_wrong_that_nobody_would_notice() {
                 let flight = flights.swap_remove(random.below(flights.len()));
                 match &flight.answer {
                     Some(answer) if !random.once_in(5) => {
-                        let unexpected = all.ended(flight.call.id, End::Answer(answer), now);
+                        let unexpected =
+                            all.ended(flight.call.id, End::Answer(answer), clocks(now));
                         assert_eq!(unexpected, None);
                     }
-                    Some(_) => drop(all.ended(flight.call.id, End::NotKnown, now)),
+                    Some(_) => drop(all.ended(flight.call.id, End::NotKnown, clocks(now))),
                     // Nobody has taken it, but the app can't know that. It may still arrive.
                     None if random.once_in(2) => {
-                        all.ended(flight.call.id, End::NotKnown, now);
+                        all.ended(flight.call.id, End::NotKnown, clocks(now));
                         let own = (0..3)
                             .find(|index| key(*index) == flight.call.computer)
                             .unwrap();
@@ -525,7 +526,7 @@ fn whatever_happens_nothing_goes_wrong_that_nobody_would_notice() {
                             world.takes(own, &flight.call);
                         }
                     }
-                    None => drop(all.ended(flight.call.id, End::NotSent, now)),
+                    None => drop(all.ended(flight.call.id, End::NotSent, clocks(now))),
                 }
             }
 
@@ -660,6 +661,72 @@ fn orders_but_wipe(all: &mut Secrets) -> Vec<Order> {
         .into_iter()
         .filter(|order| *order != Order::Wipe)
         .collect()
+}
+
+#[test]
+fn a_random_elsewhere_password_can_change_lose_an_answer_or_lose_the_capability() {
+    use crate::deleting_elsewhere::{
+        begins, body, commits, listing_vault, offered, opened_list, vectors,
+    };
+
+    let vectors = vectors();
+    let record = &vectors["recorded"]["forwarded_android"];
+    let changed = &vectors["recorded"]["change_between_prepare_and_commit"]["list_before_commit"];
+    let mut counted = [0; 6];
+    cases(150, |random| {
+        let way = random.below(counted.len());
+        counted[way] += 1;
+        let mut phone = opened_list(&record["list"], true);
+        let picked = offered(&phone);
+        if way == 0 {
+            looks_again(&mut phone, &body(changed));
+            assert_ne!(offered(&phone), picked);
+            assert!(phone.press_delete_elsewhere(&picked).is_none());
+            return;
+        }
+        let (sheet, ask) = begins(&mut phone, &record["prepare"]);
+        ends(&mut phone, &ask, &body(&record["prepare"]));
+        if way == 1 {
+            phone.set_computers(vec![listing_vault(false)], NOW);
+            phone.confirm(sheet);
+            assert!(
+                phone
+                    .orders()
+                    .iter()
+                    .all(|order| !matches!(order, Order::Sign(..)))
+            );
+            assert!(shown(&phone).programs_elsewhere[0].delete.is_none());
+            phone.set_computers(vec![listing_vault(true)], NOW);
+            assert_eq!(offered(&phone), picked);
+            return;
+        }
+        let out = commits(&mut phone, sheet, record);
+        assert_eq!(phone.ended(out.id, End::NotKnown, clocks(NOW)), None);
+        assert!(shown(&phone).programs_elsewhere[0].delete.is_none());
+        let list = match way {
+            2 | 3 => &record["list"],
+            4 => changed,
+            _ => &record["list_after"],
+        };
+        has_list(&mut phone, &body(list));
+        match way {
+            2 | 3 => {
+                assert_eq!(ended(&phone), [Ended::NotConfirmedStillThere]);
+                assert_eq!(offered(&phone), picked);
+            }
+            4 => {
+                assert_eq!(ended(&phone), [Ended::Deleted]);
+                assert_ne!(offered(&phone), picked);
+            }
+            _ => {
+                assert_eq!(ended(&phone), [Ended::Deleted]);
+                assert!(shown(&phone).programs_elsewhere.is_empty());
+            }
+        }
+        assert!(calls(&phone.orders(), "secret.delete").is_empty());
+        assert_eq!(&*card(&phone, "sudo").key.name, "sudo");
+    });
+    assert!(counted.into_iter().all(|count| count > 0));
 }
 
 /// Whether a saving waits for its next try.

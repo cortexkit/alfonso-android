@@ -127,6 +127,8 @@ pub(super) struct World<T: Toy> {
     dice: Dice,
     feature: T::Feature,
     now: Now,
+    lasting_offset: Millis,
+    clock_dice: Dice,
     facts: Arc<Facts>,
     computers: Vec<Toycomputer>,
     /// The place of each Fonso's computer among [`computers`](Self::computers), and how often the Fonso has moved.
@@ -196,6 +198,7 @@ impl<T: Toy> World<T> {
         };
         let is_still = dice.once_in(3);
         let is_patient = dice.once_in(2);
+        let clock_dice = Dice::new(dice.clone().number());
         let now = Now {
             steady: 1_000_000,
             real: 1_800_000_000_000,
@@ -230,6 +233,8 @@ impl<T: Toy> World<T> {
             broken: BTreeSet::new(),
             unsealed_at: None,
             hiring: Hiring::new(now),
+            lasting_offset: now.real - now.steady,
+            clock_dice,
             owing: Owing::default(),
             // The computers have the first three. One that is paired anew gets the next number, and mustn't get theirs.
             last: 3,
@@ -241,7 +246,7 @@ impl<T: Toy> World<T> {
             is_calm: false,
             steps: VecDeque::new(),
         };
-        world.toy.is_now(world.now);
+        world.toy.is_now(world.computers_now());
         world.finds_everybody();
         world.finds_the_hires();
         world.facts = Arc::new(world.facts_now());
@@ -440,7 +445,33 @@ impl<T: Toy> World<T> {
 
     /// The app has ended at some moment, and it's opened again. The page that was open is opened by the screen.
     fn starts_anew(&mut self) {
-        self.notes("the app begins anew".to_owned());
+        let phone_restarts = self.clock_dice.once_in(10);
+        self.notes(
+            if phone_restarts {
+                "the phone restarts"
+            } else {
+                "the app begins anew"
+            }
+            .to_owned(),
+        );
+        if phone_restarts {
+            // After a boot the network restores the date. Discard the old uptime, not the age of saved work.
+            let lasting = self.now.steady + self.lasting_offset;
+            self.now = Now {
+                steady: 0,
+                real: lasting,
+            };
+            self.lasting_offset = lasting;
+        } else if self.clock_dice.once_in(4) {
+            let jump = 8 * 24 * 60 * 60 * 1_000;
+            let change = if self.clock_dice.once_in(2) {
+                jump
+            } else {
+                -jump
+            };
+            self.now.real = self.now.steady + self.lasting_offset + change;
+            self.notes("the phone date is set while the app is closed".to_owned());
+        }
         if self.dice.once_in(3) {
             // It was updated, or the storage was full.
             self.kept.retain(|key, _| key.place != Place::Passing);
@@ -487,7 +518,8 @@ impl<T: Toy> World<T> {
             computer.offers = Offers::default();
         }
         self.finds_everybody();
-        self.hiring.starts_anew(self.now);
+        self.hiring
+            .starts_anew(self.now, self.lasting_offset, phone_restarts);
         for number in self.owing.starts_anew() {
             let span = self.dice.below(10_000) as Millis;
             self.arrives_in(span, Arrives::Owed(number));
@@ -687,9 +719,18 @@ impl<T: Toy> World<T> {
             session: its.session,
             reach: match its.session {
                 Some(_) => Reach::Answering,
-                None => Reach::Silent { last_answer: None },
+                None => Reach::silent(None),
             },
             offers: its.offers.clone(),
+            extras: phone_wire::services::Extras {
+                worker_control: its
+                    .offers
+                    .of(phone_wire::services::PREFRONTAL, "worker.control_state")
+                    == crate::Offer::Yes,
+                // Some computers have a newer Tracker than others, and that comes with each session anew.
+                budget_screen: its.session.is_some_and(|session| session % 2 == 0),
+                ..phone_wire::services::Extras::default()
+            },
             // It comes with the first word about what the computer offers, and so after the session itself.
             reviews_presence: its.offers != Offers::default()
                 && its.session.is_some_and(|session| session % 3 != 0),
@@ -704,7 +745,7 @@ impl<T: Toy> World<T> {
                 Some(_) => self.toy.may_sign_at_vault(&its.key),
                 None => SigningHere::Not(NotHere::Preparing),
             },
-            clock_ahead: its.session.map(|_| self.now.real - self.now.steady),
+            clock_ahead: its.session.map(|_| self.lasting_offset),
         });
         let fonsos = self
             .fonsos
@@ -741,6 +782,7 @@ impl<T: Toy> World<T> {
             });
         let on_top = self.page.as_ref().filter(|page| page.is_on_top);
         Facts {
+            lasting_offset: Some(self.lasting_offset),
             computers: computers.collect(),
             account_members: Default::default(),
             fonsos: fonsos.collect(),
@@ -761,6 +803,7 @@ impl<T: Toy> World<T> {
             told: self.told.clone(),
             service_rules: self.rules_now().map(Arc::new),
             open_room: self.toy.open_room(),
+            open_work: self.toy.open_work(),
         }
     }
 
@@ -803,10 +846,19 @@ impl<T: Toy> World<T> {
 
     // The time
 
+    /// The clock of the computers. Neither a restart of the phone nor a date that somebody sets there changes anything about it.
+    fn computers_now(&self) -> Now {
+        let now = self.now.steady + self.lasting_offset;
+        Now {
+            steady: now,
+            real: now,
+        }
+    }
+
     fn goes_on(&mut self, span: Millis) {
         self.now.steady += span;
         self.now.real += span;
-        self.toy.is_now(self.now);
+        self.toy.is_now(self.computers_now());
         self.room_may_differ();
     }
 
@@ -1422,6 +1474,7 @@ impl<T: Toy> World<T> {
                 self.notes(format!("wants {room:?} read again: {mark}"));
                 self.toy.reads_the_room(&room, mark);
             }
+            Order::ReadsWork(fonso, work) => self.toy.reads_the_work(&fonso, &work),
             Order::GoTo(_)
             | Order::ResetIsRead(_)
             | Order::PermissionsMayDiffer(_)
@@ -1647,7 +1700,7 @@ impl<T: Toy> World<T> {
                         _ => None,
                     };
                     if trouble.is_none() {
-                        self.hiring.writes(line, instead_of);
+                        self.hiring.writes(line, instead_of, self.now.steady);
                     }
                     let span = self.dice.below(100) as Millis;
                     self.arrives_in(span, Arrives::HireStored(command, trouble));

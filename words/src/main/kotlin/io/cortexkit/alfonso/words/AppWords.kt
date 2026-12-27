@@ -78,6 +78,9 @@ object AppWords {
         ProxyTrouble.Refuses -> say(R.string.proxy_refuses)
         ProxyTrouble.WantsSignIn -> say(R.string.proxy_wants_sign_in)
         ProxyTrouble.CannotBeUsed -> say(R.string.proxy_cannot_be_used)
+        ProxyTrouble.Untrusted -> say(R.string.network_certificate_untrusted)
+        ProxyTrouble.Expired -> say(R.string.network_certificate_expired)
+        ProxyTrouble.WrongHost -> say(R.string.network_certificate_wrong_host)
     }
 
     /** Why the phone isn't signed in any more, what was lost with it, and of how much nobody knows what became of it. One paragraph. */

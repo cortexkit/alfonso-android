@@ -1,6 +1,8 @@
 import com.android.build.api.dsl.CommonExtension
 import org.gradle.api.JavaVersion
 import org.gradle.api.provider.ProviderFactory
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
+import org.gradle.api.tasks.testing.logging.TestLogEvent
 
 /** The oldest Android that the app runs on: Android 10. */
 const val OLDEST_ANDROID = 29
@@ -31,6 +33,13 @@ fun CommonExtension.alfonsoModule() {
     compileOptions.apply {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+    // A failed test says in the log what was wrong, so that nobody needs the report of a machine that is gone.
+    testOptions.unitTests.all { test ->
+        test.testLogging {
+            exceptionFormat = TestExceptionFormat.FULL
+            events(TestLogEvent.FAILED)
+        }
     }
     lint.apply {
         warningsAsErrors = true

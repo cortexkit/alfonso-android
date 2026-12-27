@@ -76,6 +76,11 @@ pub struct SignInAgain {
 }
 
 impl SignInAgain {
+    /// What language the app uses for sign-ins begun from now on.
+    pub fn set_language(&mut self, language: Option<&'static str>) {
+        self.turn.language = language;
+    }
+
     /// To ask for the deletion of the account.
     pub fn to_delete_the_account(now: Now) -> Self {
         Self::with(SignIn::default().into(), now, Way::Email, None)

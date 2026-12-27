@@ -529,10 +529,17 @@ internal fun Modifier.fades(value: () -> Int, goesOn: () -> Boolean): Modifier {
 @Stable
 class MenuPlace {
     internal var bounds by mutableStateOf(Rect.Zero)
+    internal var lifted: Lifted? = null
 
     /** For something that isn't a button, such as a link among words: where it lies, in pixels from the corner of the window's content. */
     fun lies(bounds: Rect) {
         this.bounds = bounds
+    }
+
+    /** The menu stands at this, which is drawn in front of the page. Null when nothing comes to the front. */
+    internal fun brings(lifted: Lifted?) {
+        this.lifted = lifted
+        lifted?.let { bounds = it.bounds }
     }
 }
 
@@ -558,7 +565,7 @@ data class MenuItem(
 @Composable
 fun Menu(items: List<MenuItem>, at: MenuPlace, onClose: () -> Unit, about: Words? = null) {
     BackHandler(onBack = onClose)
-    LiesOver(Over.Kind.Menu, onClose) { over -> Opened(items, at, over, onClose, about) }
+    LiesOver(Over.Kind.Menu, onClose, { it.brings = at.lifted }) { over -> Opened(items, at, over, onClose, about) }
 }
 
 @Composable

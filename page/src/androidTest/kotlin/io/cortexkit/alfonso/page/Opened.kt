@@ -51,9 +51,13 @@ internal class Opened(
     }
 }
 
+/** Every file of this app. The page's process may be emptying its folders at the same moment, and Kotlin's own walk fails when a folder goes. */
+private fun files(folder: File = context.dataDir): Sequence<File> =
+    folder.listFiles().orEmpty().asSequence().flatMap { if (it.isDirectory) files(it) else sequenceOf(it) }
+
 /** Every file in a folder of this app that belongs to the web view of a page. */
 internal fun leftByPages(): List<String> =
-    context.dataDir.walk().filter { it.isFile && (PAGES.any { page -> it.path.contains("webview_$page/", ignoreCase = true) } || "Crash Reports/" in it.path || "OriginVisit" in it.path) }
+    files().filter { PAGES.any { page -> it.path.contains("webview_$page/", ignoreCase = true) } || "Crash Reports/" in it.path || "OriginVisit" in it.path }
         .map { it.relativeTo(context.dataDir).path }.toList()
 
-internal fun allFiles(): Map<String, Long> = context.dataDir.walk().filter(File::isFile).associate { it.relativeTo(context.dataDir).path to it.length() }
+internal fun allFiles(): Map<String, Long> = files().associate { it.relativeTo(context.dataDir).path to it.length() }

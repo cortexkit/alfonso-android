@@ -495,25 +495,25 @@ impl Secrets {
         let Some(one) = self.saving(id).filter(|one| one.stage == Stage::Out) else {
             return;
         };
-        let is_stored = match &heard {
-            Heard::Done(raw) => {
-                let wire = serde_json::from_str::<Wire>(raw.get()).ok();
-                wire.is_some_and(|wire| match one.operation {
-                    Operation::Secret => {
-                        matches!(wire.status.as_deref(), Some("stored" | "already_stored"))
-                    }
-                    Operation::Service => wire.id.is_some(),
-                })
+        let stored = match &heard {
+            Heard::Done(raw) => serde_json::from_str::<Wire>(raw.get()).ok(),
+            _ => None,
+        }
+        .filter(|wire| match one.operation {
+            Operation::Secret => {
+                matches!(wire.status.as_deref(), Some("stored" | "already_stored"))
             }
-            _ => false,
-        };
-        if is_stored {
+            Operation::Service => wire.id.is_some(),
+        });
+        if let Some(stored) = stored {
             let sheet = one.sheet;
             self.savings.retain(|one| one.id != *id);
             self.orders.push_back(Order::Forget(id.clone()));
             if let Some(open) = self.sheet.as_mut().filter(|open| Some(open.id) == sheet) {
                 match &mut open.what {
-                    Sheet::Service(service) => service.is_saved = true,
+                    Sheet::Service(service) => {
+                        service.saved = stored.id.map(crate::service::SavedSignIn)
+                    }
                     _ => self.end_sheet(),
                 }
             }

@@ -36,6 +36,7 @@ fn a_paired_computer_is_listed_with_all_that_is_known_of_it() {
             name: Some("Study".into()),
             machine_id: Some([2; 16]),
             paired_at: BEGINNING,
+            removed_by_computer: false,
             addresses: vec![],
         },
         SavedComputer {
@@ -44,6 +45,7 @@ fn a_paired_computer_is_listed_with_all_that_is_known_of_it() {
             name: Some("Studio".into()),
             machine_id: None,
             paired_at: BEGINNING + 5,
+            removed_by_computer: false,
             addresses: vec!["192.0.2.2:9444".into(), "192.0.2.1:9444".into()],
         },
         SavedComputer {
@@ -52,6 +54,7 @@ fn a_paired_computer_is_listed_with_all_that_is_known_of_it() {
             name: None,
             machine_id: None,
             paired_at: BEGINNING + 5,
+            removed_by_computer: false,
             addresses: vec![],
         },
     ];

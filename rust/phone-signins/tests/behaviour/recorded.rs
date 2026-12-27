@@ -526,6 +526,48 @@ fn the_refusals_of_a_synced_name() {
     }
 }
 
+#[test]
+fn vault_causes_keep_the_reason_for_a_sign_in_refusal() {
+    for version in ["0.7.0", "next"] {
+        let recorded = sample(&format!(
+            "vault-causes-v1/{version}/sync-update-needed.json"
+        ));
+        let listed = recorded["listed"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|exchange| exchange["request"]["method"] == "connectors.list")
+            .unwrap();
+        let target = &listed["response"]["result"]["rows"][0];
+        let refused = recorded["refused"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|exchange| exchange["request"]["method"] == "operator.op")
+            .unwrap();
+        let at = place(0, target["id"].as_str().unwrap());
+        let mut all = one_with(std::slice::from_ref(target));
+        let call = the_call(all.tap(&details(&all, &at).seen, &Action::Delete));
+        let _ = all.ended(call.id, End::Answer(&bytes(&refused["response"])));
+        assert_eq!(
+            change(&all, &at),
+            Some(ChangeState::NotDone(NotDone::ComputerTooOld)),
+            "{version}"
+        );
+
+        let recorded = sample(&format!("vault-causes-v1/{version}/batch-declined.json"));
+        let at = place(0, "x");
+        let mut all = one_with(&[api_key("x")]);
+        let call = the_call(all.tap(&details(&all, &at).seen, &Action::Delete));
+        let _ = all.ended(call.id, End::Answer(&bytes(&recorded["body"])));
+        assert_eq!(
+            change(&all, &at),
+            Some(ChangeState::NotDone(NotDone::Declined)),
+            "{version}"
+        );
+    }
+}
+
 /// Two computers have saved the same value under one name. That's two versions, and nothing to choose.
 #[test]
 fn two_versions_of_the_same_value_go_out_together() {

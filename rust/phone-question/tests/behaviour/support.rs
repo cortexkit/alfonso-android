@@ -157,7 +157,7 @@ pub fn around(computers: &[(&str, Reach)]) -> Around {
     }
 }
 
-pub const SILENT: Reach = Reach::Silent { last_answer: None };
+pub const SILENT: Reach = Reach::silent(None);
 
 pub fn opening(listed: Option<Listed>) -> Opening {
     Opening {

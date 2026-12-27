@@ -51,12 +51,19 @@ pub enum Reach {
     Silent {
         /// When it has answered last, in Unix milliseconds. `None` if it never has.
         last_answer: Option<Millis>,
+        /// A more specific explanation, shown on the computer's own page.
+        reason: SilentReason,
     },
     /// One of its services, or the whole computer, is being updated and will be back within two minutes. The computer is
     /// there, so what it said last still counts, but nobody can say what its Fonsos do right now.
     Updating,
     /// It doesn't accept this phone any more, and waiting won't change that. What it said last stays on the page.
     Refused {
+        /// When it has answered last, in Unix milliseconds. `None` if it never has.
+        last_answer: Option<Millis>,
+    },
+    /// The phone no longer has a pairing for this computer in this account.
+    NotPaired {
         /// When it has answered last, in Unix milliseconds. `None` if it never has.
         last_answer: Option<Millis>,
     },
@@ -68,6 +75,29 @@ pub enum Reach {
         /// When it has answered last, in Unix milliseconds. `None` if it never has.
         last_answer: Option<Millis>,
     },
+}
+
+impl Reach {
+    /// Silence without a more specific explanation.
+    pub const fn silent(last_answer: Option<Millis>) -> Self {
+        Self::Silent {
+            last_answer,
+            reason: SilentReason::NoAnswer,
+        }
+    }
+}
+
+/// What the phone can say about a computer that isn't answering.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SilentReason {
+    /// No more specific explanation is known.
+    NoAnswer,
+    /// The phone couldn't set up a session, for example because the pairing store couldn't be read.
+    Failed,
+    /// The computer's address has been closing the connection without a reply.
+    MayBeUnpaired,
+    /// The account connection was down, so the phone couldn't ask for a route.
+    AccountUnreachable,
 }
 
 /// Which of two sides that can't talk to each other is the older one, and so the one that needs an update.

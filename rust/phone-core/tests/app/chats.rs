@@ -357,16 +357,22 @@ fn stopped_messages_follow_a_switch_and_the_photo_is_brought_anew() {
         assert!(chat.sends.taken_back.contains(refused.as_str()));
         assert_eq!(chat.sends.waiting.len(), 1);
         let sent = &chat.sends.waiting[0];
-        // The new harness takes this photo as a project path instead of an attachment.
-        let (words, path) = sent.text.split_once("\n\nUploaded file: ").unwrap();
-        assert_eq!(words, "Look at the garden.");
-        assert!(
-            path.starts_with("/project-") && path.ends_with("/up2"),
-            "{path}"
-        );
-        assert!(old_part["attachment_id"].as_str().is_some());
+        // Whether the new chat takes the photo beside the words or as a file in its project is for its computer to say. It's
+        // the new upload in both cases, because nobody there knows the old one.
+        let rest = sent.text.strip_prefix("Look at the garden.").unwrap();
+        if let Some(path) = rest.strip_prefix("\n\nUploaded file: ") {
+            assert!(
+                path.starts_with("/project-") && path.ends_with("/up2"),
+                "{path}"
+            );
+            assert!(sent.parts.is_empty());
+        } else {
+            assert_eq!(rest, "");
+            assert_eq!(sent.parts.len(), 1);
+            assert_eq!(sent.parts[0]["attachment_id"], "up2");
+        }
+        assert_eq!(old_part["attachment_id"], "up1");
         assert_ne!(sent.id, refused.as_str());
-        assert!(sent.parts.is_empty());
     });
 }
 

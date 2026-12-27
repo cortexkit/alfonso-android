@@ -360,7 +360,7 @@ fn note_what_is_seen(world: &World, seen: &mut Seen) {
                 ..
             } => "package",
             State::Ready { .. } => "ready",
-            State::Leads(_) => "leads",
+            State::Leads { .. } => "leads",
             State::Failed { trouble, .. } => match trouble {
                 Trouble::Gone => "gone",
                 Trouble::Denied => "denied",
@@ -456,7 +456,7 @@ fn all_is_well(world: &mut World) {
                     .values()
                     .any(|one| one.artifacts.contains_key(&**id));
                 match state {
-                    State::Ready { .. } | State::Leads(_) | State::BeingWritten => is_somewhere,
+                    State::Ready { .. } | State::Leads { .. } | State::BeingWritten => is_somewhere,
                     state => !is_somewhere && state == State::failed(Trouble::Gone),
                 }
             }
@@ -520,7 +520,7 @@ fn links_and_places_are_right(world: &World) {
                         // A yes holds as long as the chat is open, so a file that has gone is still a chip.
                         assert!(!is_there || opens != Opens::Not, "{path} is there");
                     }
-                    Target::Artifact(id) => {
+                    Target::Artifact { id, .. } => {
                         let somewhere = world
                             .computers
                             .values()

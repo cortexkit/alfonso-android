@@ -1,0 +1,101 @@
+// Made by rust/phone-mirror from alfonso-rules/crates/approval-words/src/settings.rs. To change it, change the type there and run scripts/mirror.sh.
+package io.cortexkit.alfonso.bridge.approvalwords
+
+/** Words around the changes and their effects, in the order of the page and the settings facts. */
+data class SettingsWords(
+    /** What to say beside the exact values, in the same order as `Signed::changes`. */
+    val changes: List<ChangeWords>,
+    /** The button to see the exact values, if the computer has also explained them. */
+    val exact: Sentence?,
+    /** The safety heading and the change in safety level. */
+    val safety: Pair<Sentence, Sentence>?,
+    /** A warning about replacing unreadable settings. */
+    val replaces: Sentence?,
+    /** The changes that stand beside the settings themselves. */
+    val policies: List<PolicyWords>,
+    /** The heading above the programs that will run. */
+    val programsTitle: Sentence?,
+    /** What to say about each module and the programs it starts with. */
+    val starts: List<StartWords>,
+    /** The heading above the settings files. */
+    val filesTitle: Sentence?,
+    /** What happens to each file, with its scope. */
+    val files: List<Pair<Sentence, Sentence>>,
+    /** The heading above the projects this affects. */
+    val projectsTitle: Sentence?,
+    /** The heading above when the change takes effect. */
+    val effectsTitle: Sentence?,
+    /** What happens when the whole change takes effect. */
+    val effects: List<Sentence>,
+    /** The title and effects on each part, in order. */
+    val modules: List<Pair<Sentence, List<Sentence>>>,
+    /** The programs that will run after rolling back. */
+    val rollback: List<RollbackWords>,
+    /** The heading above the things that aren't shown. */
+    val notShown: Sentence?,
+)
+
+/** The app's words for a single change. */
+data class ChangeWords(
+    /** The app's name for the module when the computer hasn't provided one. */
+    val module: Sentence?,
+    /** The signed values, when shown in their exact form. */
+    val values: Pair<SettingValue, SettingValue>?,
+    /** Where the before and after values come from. */
+    val sources: Pair<Sentence, Sentence>?,
+    /** When the change takes effect. */
+    val applies: Sentence?,
+    /** The warning that a protection is loosened. */
+    val loosens: Sentence?,
+)
+
+/** A setting written by the app or by its author. */
+sealed interface SettingValue {
+    /** The app's words for a value, for example when it is hidden. */
+    data class App(val sentence: Sentence) : SettingValue
+
+    /** The value in the computer's words, to draw separately from app sentences. */
+    data class Own(val text: String) : SettingValue
+}
+
+/** Words around a declaration or file beside the settings. */
+data class PolicyWords(
+    /** What kind of policy changes. */
+    val title: Sentence,
+    /** What to say when its changes aren't listed as entries. */
+    val note: Sentence?,
+    /** What to say about its entries, in order. */
+    val entries: List<EntryWords>,
+    /** The reviewed program before and after, on a policy that reviews one. */
+    val programs: Pair<SettingValue, SettingValue>?,
+)
+
+/** Words and values beside one entry in a policy. */
+data class EntryWords(
+    /** Whether it was added or removed, when there is no pair to show. */
+    val title: Sentence?,
+    /** What was there before, if any. */
+    val before: SettingValue?,
+    /** What is there afterwards, if any. */
+    val after: SettingValue?,
+)
+
+/** A module and the programs it will start with. */
+data class StartWords(
+    /** The module's app name. */
+    val title: Sentence,
+    /** Why the module starts with a different program, when the plan says so. */
+    val note: Sentence?,
+    /** The programs before and after, each with its arguments in separate parts. */
+    val programs: List<Pair<List<SettingValue>, List<SettingValue>>>,
+)
+
+/** What program the plan will return to. */
+data class RollbackWords(
+    /** The name of its module. */
+    val title: Sentence,
+    /** The program approved then. */
+    val approvedThen: SettingValue,
+    /** The program now on disk. */
+    val onDiskNow: SettingValue,
+)

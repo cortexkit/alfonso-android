@@ -1,0 +1,24 @@
+heading “Tally asks, On home-pc”  16,32.7 242x39
+    64,32.7 72.3x21 Tally asks
+    83,53.7 70x18 On home-pc
+button “Close”  260,30 44x44
+heading “Run one command outside the sandbox?”  30,96 260x50
+    30,96 260x50 in 2 lines Run one command outside the sandbox?
+text “Runs outside the sandbox, with full access to your logins and files.”  30,151 260x40
+    30,151 260x40 in 2 lines Runs outside the sandbox, with full access to your logins and files.
+text “Expires in 9 min”  30,196 260x28
+    57,200 233x20 Expires in 9 min
+text “mаke report”  32,262 100.7x39
+    32,262 80.7x19 mаke report
+text “Underlined characters can look like other characters. Check them before you tap Run once or Always allow.”  32,301 256x60
+    32,301 256x60 in 3 lines Underlined characters can look like other characters. Check them before you tap Run once or Always allow.
+text “/Users/mila/gаrden”  32,367 256x28
+    59,371 229x20 /Users/mila/gаrden
+text “/bin/bаsh”  32,395 256x28
+    59,399 229x20 /bin/bаsh
+text “Scroll to the end to see what you allow.”  24,426 272x28
+    51,430 245x20 Scroll to the end to see what you allow.
+button “Scroll down to allow”  16,462 288x52
+    87.7,477.7 144.7x21 Scroll down to allow
+button “Don’t run”  16,524 288x52
+    127.7,539.7 64.7x21 Don’t run

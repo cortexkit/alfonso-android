@@ -1,4 +1,4 @@
-//! What a link in a text leads to.
+//! What a link in a text leads to, and what to say first when its words name another site.
 
 use std::borrow::Cow;
 use std::ops::Range;
@@ -12,12 +12,18 @@ use crate::signs::{is_control, is_invisible};
 /// The longest path or address that counts, in bytes. A computer that can't take one would refuse the others beside it, too.
 pub const ADDRESS: usize = 4_096;
 
-/// Where a link leads, by its address alone. What its words say decides nothing.
+/// Where a link leads. Its words decide nothing about where it leads: the address alone decides that. When the words name
+/// another site than a web address leads to, [`Target::Web`] carries what to say so that an app can ask before opening.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum Target {
     /// A page on the web. The address begins with `https://` or `http://`. It's what a long press shows, because the words
     /// of the link can name another one.
-    Web(Arc<str>),
+    Web {
+        /// The address of the link. What opens, never [`Misled::address`].
+        address: Arc<str>,
+        /// What to say before opening, when the words name another site than this address leads to. `None` when they don't.
+        misled: Option<Misled>,
+    },
     /// A file on the computer of the chat.
     File {
         /// Its path as somebody has written it on the computer: `/…`, `C:\…` or `C:/…`. Never one on a server.
@@ -26,11 +32,44 @@ pub enum Target {
         line: Option<u64>,
     },
     /// Something that a Fonso has made and saved.
-    Artifact(Arc<str>),
+    Artifact {
+        /// The id the computer gave it.
+        id: Arc<str>,
+        /// The visible label, so it can be checked once the artifact's address is known.
+        words: Option<Arc<str>>,
+    },
     /// A question to the person.
     Question(Arc<str>),
     /// Nothing that a phone can open: a relative path, another kind of address, or no address at all. It's plain text.
     Nothing,
+}
+
+/// A link whose words name one site while its web address leads to another. Only for showing; opening uses the target's own address.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub struct Misled {
+    /// The site the words name, with its ASCII form beside it if written in other letters, and signs that can't be seen written out.
+    pub says: Arc<str>,
+    /// The site the address leads to, shown the same way.
+    pub leads: Arc<str>,
+    /// The whole address as it may be shown, with control characters written out.
+    pub address: Arc<str>,
+}
+
+impl From<link_words::Misled> for Misled {
+    fn from(misled: link_words::Misled) -> Self {
+        Self {
+            says: misled.says.into(),
+            leads: misled.leads.into(),
+            address: misled.address.into(),
+        }
+    }
+}
+
+impl Misled {
+    /// What to show before opening when the visible label names a different site.
+    pub fn between(words: &str, address: &str) -> Option<Self> {
+        link_words::misled(words, address).map(Self::from)
+    }
 }
 
 /// A link in a text.
@@ -43,7 +82,8 @@ pub struct Link {
 }
 
 impl Target {
-    /// Where this address leads. It's the address of a link as Markdown has it, without the angle brackets around it.
+    /// Where this address leads, without words for it. It's the address of a link as Markdown has it, without the angle brackets
+    /// around it. For a link whose words are known, reading the text fills `misled` in as well.
     ///
     /// ```
     /// use phone_words::Target;
@@ -58,15 +98,30 @@ impl Target {
             return Self::Nothing;
         }
         if let Some(scheme) = scheme(address) {
-            return web(address, scheme).map_or(Self::Nothing, Self::Web);
+            return web(address, scheme).map_or(Self::Nothing, |address| Self::Web {
+                address,
+                misled: None,
+            });
         }
         if is_id(address, "art_") {
-            return Self::Artifact(address.into());
+            return Self::Artifact {
+                id: address.into(),
+                words: None,
+            };
         }
         if is_id(address, "ask_") {
             return Self::Question(address.into());
         }
         file(address).unwrap_or(Self::Nothing)
+    }
+
+    /// Uses the words a person sees, without Markdown's marks. An artifact's address isn't known until it is resolved.
+    pub(crate) fn tell_words(&mut self, words: &str) {
+        match self {
+            Self::Web { address, misled } => *misled = Misled::between(words, address),
+            Self::Artifact { words: label, .. } if !words.is_empty() => *label = Some(words.into()),
+            _ => {}
+        }
     }
 }
 
@@ -81,15 +136,20 @@ impl Target {
 /// let text = "See [example.com](https://example.org/plan) and `[no](/link)`.";
 /// let [link] = &links(text)[..] else { panic!("one link") };
 /// assert_eq!(&text[link.at.clone()], "[example.com](https://example.org/plan)");
-/// assert_eq!(link.target, Target::Web("https://example.org/plan".into()));
+/// let Target::Web { address, misled } = &link.target else { panic!("a web link") };
+/// assert_eq!(&**address, "https://example.org/plan");
+/// let misled = misled.as_ref().expect("the words name another site");
+/// assert_eq!(&*misled.says, "example.com");
+/// assert_eq!(&*misled.leads, "example.org");
 /// ```
 pub fn links(text: &str) -> Vec<Link> {
     let text = without_tags(text);
     let options =
         Options::ENABLE_TABLES | Options::ENABLE_STRIKETHROUGH | Options::ENABLE_TASKLISTS;
     let mut found = Vec::new();
-    // A picture inside of a link belongs to the link.
+    // A picture inside of a link belongs to the link. Its alternative text, like bold and code, is part of what the link says.
     let mut inside = 0_usize;
+    let mut open: Option<(Range<usize>, bool, String, String)> = None;
     for (event, at) in Parser::new_ext(&text, options).into_offset_iter() {
         match event {
             Event::Start(
@@ -105,15 +165,39 @@ pub fn links(text: &str) -> Vec<Link> {
                 },
             ) => {
                 if inside == 0 {
-                    let target = match link_type {
-                        LinkType::Email => Target::Nothing,
-                        _ => Target::of(&dest_url),
-                    };
-                    found.push(Link { at, target });
+                    open = Some((
+                        at,
+                        link_type == LinkType::Email,
+                        dest_url.into_string(),
+                        String::new(),
+                    ));
                 }
                 inside += 1;
             }
-            Event::End(TagEnd::Link | TagEnd::Image) => inside -= 1,
+            Event::End(TagEnd::Link | TagEnd::Image) => {
+                inside -= 1;
+                if inside == 0
+                    && let Some((at, is_email, address, words)) = open.take()
+                {
+                    let mut target = if is_email {
+                        Target::Nothing
+                    } else {
+                        Target::of(&address)
+                    };
+                    target.tell_words(&words);
+                    found.push(Link { at, target });
+                }
+            }
+            Event::Text(words) | Event::Code(words) if inside > 0 => {
+                if let Some((_, _, _, said)) = &mut open {
+                    said.push_str(&words);
+                }
+            }
+            Event::SoftBreak | Event::HardBreak if inside > 0 => {
+                if let Some((_, _, _, said)) = &mut open {
+                    said.push(' ');
+                }
+            }
             _ => {}
         }
     }

@@ -19,6 +19,7 @@ mod rooms;
 mod running;
 mod script;
 mod speaking;
+mod spending;
 mod talk;
 mod web;
 mod world;

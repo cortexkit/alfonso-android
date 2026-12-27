@@ -1,5 +1,7 @@
 package io.cortexkit.alfonso.words
 
+import io.cortexkit.alfonso.approvals.legacy.ApprovalWords
+
 import io.cortexkit.alfonso.bridge.Badge
 import io.cortexkit.alfonso.bridge.BoardFacts
 import io.cortexkit.alfonso.bridge.BoardState
@@ -185,7 +187,7 @@ class WordsTest {
     @Test
     fun `new approval hints say why without changing the requester's name`() {
         val page = card(CardState.Open(null)).copy(hasLookalikes = true, requestCallsItself = CardText("Harbour"))
-        assertEquals("Underlined characters can look like other characters. Check them before you tap Run once.", Finished.text(requireNotNull(ApprovalWords.lookalikes(page))))
+        assertEquals("it names no button that isn't there", "Underlined characters can look like other characters.", Finished.text(requireNotNull(ApprovalWords.lookalikes(page))))
         assertEquals("The request calls itself “Harbour”.", Finished.text(requireNotNull(ApprovalWords.requestName(page))))
         val needsConfirmation = io.cortexkit.alfonso.bridge.approval.Line.ConfirmationNowNeeded
         assertEquals("Nothing was approved. This request now needs your confirmation.", Finished.text(ApprovalWords.line(needsConfirmation, page)))
@@ -200,7 +202,7 @@ class WordsTest {
         assertEquals("nobody can say that it was allowed", "Already answered: a choice this app cannot name", settled(Ending.Unclear(null), By.ThisPhone, Outcome.Done))
         assertEquals("Expired without an answer", settled(Ending.Expired, By.Nobody))
         val settings = io.cortexkit.alfonso.bridge.approval.What(
-            io.cortexkit.alfonso.bridge.approval.Kind.Settings, null, null, null, null, null, null, emptyList(),
+            io.cortexkit.alfonso.bridge.approval.Kind.Settings, media = null, null, null, null, null, null, null, emptyList(),
             explanation = null, changes = null, warnings = emptyList(), comparison = null, capabilities = emptyList(), preview = null,
             source = null, dryRun = null, field = null, hasSignIn = false,
         )
@@ -210,12 +212,12 @@ class WordsTest {
             Finished.text(ApprovalWords.state(over)),
         )
         assertEquals("Can’t reach home-pc | This approval opens as soon as home-pc answers again.", Finished.text(ApprovalWords.state(card(CardState.Away))))
-        val things = List(4) { Thing("$it", CardText("Calendar $it")) }
+        val things = List(4) { CardText("Calendar $it").let { name -> Thing("$it", name, name, detail = null, within = null, staysOut = false, more = null) } }
         fun section(min: Long, max: Long, noun: String? = "calendar") = Section("k", CardText("Your calendars"), noun, min, max, things, false)
         val limits = listOf(0L to 0L to "Choose none", 0L to 1L to "Choose up to 1", 2L to 2L to "Choose 2", 1L to 2L to "Choose 1 or 2", 1L to 4L to "Choose at least 1", 2L to 3L to "Choose 2 to 3")
         for ((limit, words) in limits) assertEquals(words, Finished.text(ApprovalWords.limit(section(limit.first, limit.second))))
-        assertEquals("Choose at least one calendar first.", Finished.text(ApprovalWords.missing(Choosing(section(1, 4), emptyList(), false))!!))
-        assertEquals("Choose in “Your calendars” first.", Finished.text(ApprovalWords.missing(Choosing(section(1, 1, noun = null), emptyList(), false))!!))
+        assertEquals("Choose at least one calendar first.", Finished.text(ApprovalWords.missing(Choosing(section(1, 4), emptyList(), emptyList(), false))!!))
+        assertEquals("Choose in “Your calendars” first.", Finished.text(ApprovalWords.missing(Choosing(section(1, 1, noun = null), emptyList(), emptyList(), false))!!))
         val check = Check(CardText("Allow using the key?"), Who.Fonso(Fonso("f", "Tally", needsId = false)), Place.On("home-pc"), once, CheckAbout.TheCard)
         assertEquals("Tally · “Allow once” · on home-pc", Finished.text(ApprovalWords.checkLine(check)))
     }

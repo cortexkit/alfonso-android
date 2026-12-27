@@ -24,6 +24,7 @@ import io.cortexkit.alfonso.bridge.features.QuotasPage
 import io.cortexkit.alfonso.bridge.features.SecretsPage
 import io.cortexkit.alfonso.bridge.features.SignInsPage
 import io.cortexkit.alfonso.bridge.features.VerifyPage
+import io.cortexkit.alfonso.bridge.features.WorkerPage
 import io.cortexkit.alfonso.bridge.history.Whose
 import io.cortexkit.alfonso.bridge.journey.Busy
 import io.cortexkit.alfonso.bridge.journey.CardState
@@ -57,6 +58,7 @@ import io.cortexkit.alfonso.bridge.signins.GroupKind
 import io.cortexkit.alfonso.bridge.signins.SheetShows
 import io.cortexkit.alfonso.bridge.signins.Shows as SignInShows
 import io.cortexkit.alfonso.bridge.signins.What as SignInWhat
+import io.cortexkit.alfonso.bridge.worker.Action as WorkerAction
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -83,7 +85,7 @@ class EveryFeatureRowTest {
             is Filling.Name, is Filling.Quoted, is Filling.Reported, is Filling.Plain, is Filling.Folder -> Filling.Name("‹…›")
             is Filling.Pieces -> Filling.Name("‹…›")
             is Filling.Words -> Filling.Words(readable(filling.sentence))
-            is Filling.Number, is Filling.Decimal, is Filling.Amount, is Filling.Time, is Filling.Language -> filling
+            is Filling.Number, is Filling.Decimal, is Filling.Amount, is Filling.Time, is Filling.Language, is Filling.Exact, is Filling.LocalNumber -> filling
         }
 
         fun problems() = wrong.values.joinToString("\n")
@@ -99,6 +101,7 @@ class EveryFeatureRowTest {
         override fun secrets(page: SecretsPage) {}
         override fun signIns(page: SignInsPage) {}
         override fun verify(page: VerifyPage) {}
+        override fun worker(page: WorkerPage) {}
     }
 
     // ---- Flows ----
@@ -453,7 +456,8 @@ class EveryFeatureRowTest {
                 }
                 is SecretSheet.Service -> {
                     ours(words.service(sheet.servicePage))
-                    ours(words.saving(sheet.servicePage.saving, sheet.servicePage.computer, null))
+                    // A service's own page has no kind. The others are here because a rare reason seldom meets the form of a login.
+                    for (kind in SecretKind.entries + null) ours(words.saving(sheet.servicePage.saving, sheet.servicePage.computer, kind))
                     for (field in sheet.servicePage.sealed) {
                         ours(words.field(field))
                         field.trouble?.let { ours(words.trouble(it)) }
@@ -560,7 +564,7 @@ class EveryFeatureRowTest {
         labels = setOf(
             "secrets_search", "secret_kind_ssh", "secret_on_others", "secret_only_elsewhere", "secret_flow", "secret_add", "secret_save", "secret_kind",
             "secret_name", "secret_name_hint", "secret_used_heading", "secret_path_hint", "secret_add_host", "secret_remove", "secret_place_heading",
-            "secret_sites", "secret_add_site", "secret_start_over", "secret_service_get", "secret_service_media_choice",
+            "secret_sites", "secret_add_site", "secret_start_over", "secret_service_get", "secret_service_media_choice", "secret_delete_elsewhere",
         ),
         others = setOf("secret_never_seen", "secrets_never_seen", "secret_sent_only", "secret_signs_in", "secret_sudo_on"),
     )
@@ -647,7 +651,8 @@ class EveryFeatureRowTest {
         fun rare() {
             val words = JourneyWords("Juniper")
             val from = ComputerName("studio", null)
-            for (why in listOf(Refusal.Busy(Busy.Writing), Refusal.Busy(Busy.CannotTell), Refusal.StillArrives("wernicke"))) {
+            val busy = listOf(Busy.Writing, Busy.ChatIsOpen, Busy.CannotTell, Busy.With("wernicke"), Busy.Something)
+            for (why in busy.map(Refusal::Busy) + Refusal.StillArrives("wernicke")) {
                 ours(words.start(Start(from, ComputerName("home-pc", null), StartState.Refused(why))))
             }
             words.costs(Target("m", null, Says.CannotTakeIt, Costs(false, null, listOf("wernicke", "magic-context")))).forEach(::ours)
@@ -700,6 +705,33 @@ class EveryFeatureRowTest {
 
     @Test
     fun `what a persona is made of`() = read("persona", PersonaRead(), setOf("makeup_persona_"), labels = emptySet())
+
+    // ---- Pausing and stopping a worker ----
+
+    private class WorkerRead : Reads() {
+        private var count = 0
+
+        override fun worker(page: WorkerPage) {
+            // Every other page belongs to a Fonso without a name.
+            val fonso = "Juniper".takeIf { count++ % 2 == 0 }
+            val controls = page.controls
+            ours(WorkerWords.state(controls.state, fonso))
+            for (action in WorkerAction.entries) ours(WorkerWords.action(action, action == controls.sending))
+            controls.notice?.let { ours(WorkerWords.notice(it, fonso, page.computer)) }
+            controls.question?.let {
+                ours(WorkerWords.loss(it.loss))
+                WorkerWords.lossesToMark(it.loss).forEach(::ours)
+                ours(WorkerWords.fonsoSees(fonso))
+            }
+        }
+    }
+
+    @Test
+    fun `pausing and stopping a worker`() = read(
+        "worker", WorkerRead(), setOf("worker_"),
+        labels = setOf("worker_confirm_title", "worker_copy_details", "worker_dont_stop", "worker_since", "worker_stop_lose"),
+        others = setOf("worker_inside"),
+    )
 
     // ---- What is the same for all pages ----
 

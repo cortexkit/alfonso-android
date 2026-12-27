@@ -28,6 +28,7 @@ import io.cortexkit.alfonso.bridge.notes.Document
 import io.cortexkit.alfonso.bridge.notes.ReviewId
 import io.cortexkit.alfonso.bridge.outbox.FileId
 import io.cortexkit.alfonso.bridge.voice.RecordingId
+import io.cortexkit.alfonso.bridge.words.Target
 import io.cortexkit.alfonso.host.NetworkState
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.take
@@ -53,6 +54,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicReference
 import kotlin.random.Random
 import io.cortexkit.alfonso.bridge.approval.Place as ComputerPlace
 import io.cortexkit.alfonso.host.Answer as PhoneAnswer
@@ -87,11 +89,12 @@ class CoreTest {
     private inner class Process(
         library: Library = this@CoreTest.library,
         notifications: Notifications = NoNotifications,
+        appLanguage: (() -> String)? = null,
         deliver: (Runnable) -> Unit = { it.run() },
     ) {
         @Volatile var isAlive = true
             private set
-        private val setup = setup(folder.root, null, notifications) { if (isAlive) deliver(it) }
+        private val setup = setup(folder.root, null, notifications, appLanguage) { if (isAlive) deliver(it) }
         val core = Core({ library }, phone, setup) { lines += it }
 
         init {
@@ -306,9 +309,11 @@ class CoreTest {
         library.change { panicsAt = Moment.BeforeItIsRead }
         tap()
         isOpen(2)
-        val heard = library.look { last.commands.map { it.kind } }.filterIsInstance<Kind.Layout>()
-        assertEquals("only the last one", listOf(Kind.Layout(Layout.Desk(atChat = true))), heard)
+        // It's there a moment before anybody has told it anything.
+        val heard = { library.look { last.commands.map { it.kind } }.filterIsInstance<Kind.Layout>() }
+        eventually("the new core hears it") { heard().isNotEmpty() }
         everyCommandHasItsEnd()
+        assertEquals("only the last one", listOf(Kind.Layout(Layout.Desk(atChat = true))), heard())
     }
 
     @Test
@@ -679,7 +684,9 @@ class CoreTest {
 
     // ---- What Android shows over the app ----
 
-    private val check = Ask.Check(Check(CardText("Really?"), Who.NotNamed, ComputerPlace.On("Workshop"), CardText("Yes"), CheckAbout.TheCard))
+    private val check = Ask.Check(Check(CardText("Really?"), Who.NotNamed, ComputerPlace.On("Workshop"), CardText("Yes"), CheckAbout.TheCard),
+        io.cortexkit.alfonso.bridge.approvalwords.CheckWords(io.cortexkit.alfonso.bridge.approvalwords.CheckTitle.Card(CardText("Really?")),
+            io.cortexkit.alfonso.bridge.approvalwords.Sentence(emptyList())))
     private val signIn = Ask.SignIn(io.cortexkit.alfonso.bridge.join.Ask.Google(Secret("nonce")))
 
     private fun answers() = library.look { last.commands.map { it.kind }.filterIsInstance<Kind.Answer>() }
@@ -906,7 +913,7 @@ class CoreTest {
     }
 
     private fun asksForASignature(number: Long): Sheet.SignApproval {
-        val ask = Ask.SignApproval("approval-1", Prompt.Account(PromptFor.ApproveDevice), Bytes(byteArrayOf(1, 2)))
+        val ask = Ask.SignApproval("approval-1", Prompt.Account(PromptFor.ApproveDevice), null, Bytes(byteArrayOf(1, 2)))
         library.change { last.out += Given.Question(Question(number, ask)) }
         eventually("the sheet is open") { core.sheets.value.size == 1 }
         return core.sheets.value.single() as Sheet.SignApproval
@@ -1170,6 +1177,23 @@ class CoreTest {
     }
 
     @Test
+    fun `an artifact label stays out of the restart note`() {
+        start()
+        library.change { last.hangs = true }
+        val target = Target.Artifact("art_1", "reports.example")
+        val command = Kind.Open(OpenPage.Document(OpenDocument.OnBoard(FonsoId("one"), target)))
+        val id = tap(command)
+        signal(PhoneSignal.Back)
+        val note = NoteFile(folder.root, "1")
+        eventually("the note names the opening") { note.read()?.commands?.map { it.id } == listOf(id) }
+        assertNull(note.read()?.commands?.single()?.bytes)
+        signal(PhoneSignal.Front)
+        library.change { last.isStopped = true }
+        isOpen(2)
+        everyCommandHasItsEnd()
+    }
+
+    @Test
     fun `an input on an open page has no end, and no other core gets it`() {
         start()
         library.change { last.hangs = true }
@@ -1229,6 +1253,20 @@ class CoreTest {
         core.signal(PhoneSignal.Front)
         val front = listOf(Signal.Front(emptyList()), noAlerts)
         assertEquals(beginning + another + front, library.look { last.signals.toList() })
+    }
+
+    @Test
+    fun `the core hears the app language on opening and after a resource change`() {
+        val language = AtomicReference("en")
+        process = Process(appLanguage = language::get)
+        start()
+        assertEquals(listOf(Signal.AppLanguage("en")), library.look { last.signals.filterIsInstance<Signal.AppLanguage>() })
+        language.set("fr")
+        core.appLanguageChanged()
+        assertEquals(listOf(Signal.AppLanguage("en"), Signal.AppLanguage("fr")), library.look { last.signals.filterIsInstance<Signal.AppLanguage>() })
+        library.change { last.isStopped = true }
+        isOpen(2)
+        eventually("the new core knows the current language") { library.look { Signal.AppLanguage("fr") in last.signals } }
     }
 
     @Test

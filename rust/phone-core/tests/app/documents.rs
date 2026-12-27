@@ -84,7 +84,7 @@ fn a_link_becomes_a_chip_and_a_tap_shows_the_file() {
             .map(|(_, opens)| opens.clone())
             .collect::<Vec<_>>()
     };
-    let [Opens::Not, Opens::Not, Opens::Web(_)] = &links(&world)[..] else {
+    let [Opens::Not, Opens::Not, Opens::Web { .. }] = &links(&world)[..] else {
         panic!(
             "nobody has said yet that a file is there: {:?}",
             links(&world)
@@ -427,7 +427,7 @@ fn a_link_on_a_board_opens_at_the_computer_that_has_the_fonso_now() {
     assert_eq!(page.news.page.computer.as_str(), key_of(0));
     assert_eq!(world.shown_bytes(), text(1, 9 * KIB));
     // Only the other computer has it, and it's looked for there.
-    opens(&mut world, Target::Artifact("art_00000001".into()));
+    opens(&mut world, Target::of("art_00000001"));
     assert_eq!(world.shown_bytes(), text(3, 900));
     opens(&mut world, file("/w/gone.rs"));
     assert_eq!(world.document().state(), &State::failed(Trouble::Gone));
@@ -450,7 +450,10 @@ fn a_link_on_a_board_opens_at_the_computer_that_has_the_fonso_now() {
     let end = refused(&mut world, file("/w/plan.rs"));
     assert_eq!(end, End::Refused(Refused::Gone));
     for target in [
-        Target::Web("https://example.com".into()),
+        Target::Web {
+            address: "https://example.com".into(),
+            misled: None,
+        },
         Target::Question("ask_00000001".into()),
         Target::Nothing,
     ] {

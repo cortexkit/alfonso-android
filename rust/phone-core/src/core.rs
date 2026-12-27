@@ -231,8 +231,12 @@ impl ForDocuments {
 }
 
 impl Parts {
-    fn new(config: &Config, outside: &Outside, painter: Arc<dyn Painter>) -> Self {
-        let clock = outside.clock.clone();
+    fn new(config: &Config, outside: &mut Outside, painter: Arc<dyn Painter>) -> Self {
+        let clock = Arc::new(crate::clock::AgeClock::new(
+            outside.clock.clone(),
+            config.starts,
+        ));
+        outside.clock = clock.clone();
         let (inbox, messages) = channel();
         let shelf = Shelf::default();
         let left = Left::default();
@@ -246,7 +250,7 @@ impl Parts {
             jobs: channel(),
             storing: Storing::new(
                 config,
-                clock,
+                clock.clone(),
                 outside.alerts.clone(),
                 shelf.clone(),
                 left.clone(),
@@ -254,6 +258,7 @@ impl Parts {
             artist: Artist {
                 folder: pictures::folder::Folder::below(&config.cache_folder, left.clone()),
                 painter,
+                clock,
             },
             reader: Reader::below(&config.cache_folder),
             documents: ForDocuments {
@@ -421,7 +426,7 @@ impl Core {
         let _ = (self.inbox).send(Message::Command(command, self.shared.now()));
     }
 
-    fn open(config: Config, outside: Outside, painter: Arc<dyn Painter>) -> Self {
+    fn open(config: Config, mut outside: Outside, painter: Arc<dyn Painter>) -> Self {
         let Parts {
             core,
             messages,
@@ -430,7 +435,7 @@ impl Core {
             artist,
             reader,
             documents,
-        } = Parts::new(&config, &outside, painter);
+        } = Parts::new(&config, &mut outside, painter);
 
         let inbox = core.inbox.clone();
         core.spawn("core-store", move |_| {
@@ -598,7 +603,7 @@ impl<J: Send + 'static> SteppedThread<J> {
 
 impl Stepped {
     /// Opens a core.
-    pub fn open(config: Config, outside: Outside, painter: Arc<dyn Painter>) -> Self {
+    pub fn open(config: Config, mut outside: Outside, painter: Arc<dyn Painter>) -> Self {
         let Parts {
             core,
             messages,
@@ -607,7 +612,7 @@ impl Stepped {
             artist,
             reader,
             documents,
-        } = Parts::new(&config, &outside, painter);
+        } = Parts::new(&config, &mut outside, painter);
         let parts = (core.shared.clone(), core.inbox.clone(), core.videos.clone());
         let (threads, drawing) = channel();
         let begin: Begin = Box::new(move |to_do| threads.send(to_do).is_ok());

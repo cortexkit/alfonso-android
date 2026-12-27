@@ -187,6 +187,8 @@ pub enum Event {
 
     /// The person opens a document.
     Open(ViewId, Opening),
+    /// Like `Open`, but from a visible link whose words may name a site. Never part of a saved opening.
+    OpenLink(ViewId, Opening, Arc<str>),
     /// The person wants to hand a document to another app that is too large to be shown here, so all of it has to come.
     Load(ViewId),
     /// The player needs these bytes of a video and can't go on without them: the place, and how many.
@@ -409,7 +411,12 @@ pub enum Opens {
     /// It doesn't, or nobody knows it yet. It's plain text.
     Not,
     /// This address on the web, in the browser of the phone. It's what a long press shows.
-    Web(Arc<str>),
+    Web {
+        /// The address that opens, even if the label names another site.
+        address: Arc<str>,
+        /// The warning to show if the label and the address name different sites.
+        misled: Option<phone_words::Misled>,
+    },
     /// The page of this question.
     Question(Arc<str>),
     /// A document: a chip. A tap is an [`Event::Open`].
@@ -596,7 +603,12 @@ pub enum State {
         growing: bool,
     },
     /// It's only a link to this address on the web, and opens like one.
-    Leads(Arc<str>),
+    Leads {
+        /// The address that opens, even if the label names another site.
+        address: Arc<str>,
+        /// The warning to show if the opening label and the address name different sites.
+        misled: Option<phone_words::Misled>,
+    },
     /// It can't be shown.
     Failed {
         /// Why nothing can be shown.

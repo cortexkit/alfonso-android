@@ -13,7 +13,7 @@ use phone_merge::Change;
 
 use crate::{
     rows::{Cache, Rebuilt, Rows, Share, StepKey, StepRow, Tokens},
-    wire::{self, History, ListNumber, Sent, Step},
+    wire::{self, Back, History, LatestPrompt, ListNumber, Sent, Step},
 };
 
 /// So many stay when the tab is left, the newest ones.
@@ -27,7 +27,7 @@ const MOST: usize = 100_000;
 type Place = (i64, i64);
 
 /// How far back the list of the older steps was read.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) enum Way {
     /// Nobody knows whether there are older ones, because the list couldn't be read. There can also be holes then.
     #[default]
@@ -36,14 +36,14 @@ pub(crate) enum Way {
     Start,
     /// There are older ones, and the next page is asked for from here.
     From(From),
-    /// There are older ones, and no number to go back from.
+    /// There are older ones, but no place to go back from.
     Lost,
 }
 
 /// The oldest step that has come from the list.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct From {
-    pub number: ListNumber,
+    pub before: Back,
     at: i64,
 }
 
@@ -117,6 +117,10 @@ pub(crate) struct Steps {
     /// As the last answer about the older ones has said it.
     pub undated: u64,
     way: Way,
+    /// The newest snapshot's way back can still be used after discarding pages loaded farther back.
+    snapshot_start: Option<From>,
+    /// A prompt outside the snapshot, which doesn't belong in the list or its totals.
+    latest_prompt: Option<LatestPrompt>,
     /// The steps that the feed has told of since the page was asked for that is on its way. The page can have been made before that.
     told: Option<HashSet<StepKey>>,
     /// From this moment on nothing is missing. `None` if that is so for all.
@@ -169,29 +173,51 @@ impl Steps {
     ///
     /// Says whether steps below have gone, because there may be a hole between them and the new ones.
     pub fn take_newest(&mut self, list: History) -> bool {
+        self.take_newest_list(list, false)
+    }
+
+    pub fn take_snapshot(&mut self, list: History, latest_prompt: Option<LatestPrompt>) -> bool {
+        self.latest_prompt = None;
+        let has_dropped = self.take_newest_list(list, true);
+        self.snapshot_start = match &self.way {
+            Way::From(from) => Some(from.clone()),
+            _ => None,
+        };
+        self.note_prompt(latest_prompt);
+        has_dropped
+    }
+
+    fn take_newest_list(&mut self, list: History, is_snapshot: bool) -> bool {
         self.undated = list.undated;
         if self.numbers_are_others(&list.steps) {
             self.forget_numbers();
         }
-        let mut has_dropped = false;
+        let oldest = steps_of(&list.steps).min_by_key(|step| step.row.at);
+        let at = oldest.map_or(i64::MAX, |step| step.row.at);
+        // A snapshot can cover the old list even when the oldest step is new, for example if a step arrived late.
+        let joins = |step: &Step| {
+            self.floor.is_none_or(|floor| floor <= step.row.at)
+                && self
+                    .find(&step.row.key)
+                    .is_some_and(|index| self.rows[index].reading < self.finished)
+        };
+        let has_dropped = self.is_torn
+            && if is_snapshot {
+                !steps_of(&list.steps).any(joins)
+            } else {
+                list.has_earlier && !oldest.is_some_and(joins)
+            };
+        if has_dropped {
+            self.drop_where(|held, reading| held.row.at < at && held.reading < reading);
+        }
         if !list.has_earlier {
             // That is the whole chat. What the phone has beside it is only known from the feed yet.
             self.way = Way::Start;
             self.floor = None;
         } else {
-            let oldest = steps_of(&list.steps).min_by_key(|step| step.row.at);
-            // With a step that was here before the break, the new answer joins what is here. Without one there may be a hole.
-            let joins = oldest.is_some_and(|step| {
-                (self.floor).is_none_or(|floor| floor <= step.row.at)
-                    && (self.find(&step.row.key))
-                        .is_some_and(|index| self.rows[index].reading < self.finished)
-            });
-            let at = oldest.map_or(i64::MAX, |step| step.row.at);
-            let from = (list.oldest).map_or(Way::Lost, |number| Way::From(From { number, at }));
-            if self.is_torn && !joins {
-                self.drop_where(|held, reading| held.row.at < at && held.reading < reading);
-                has_dropped = true;
-            }
+            let from = list
+                .before
+                .map_or(Way::Lost, |before| Way::From(From { before, at }));
             if has_dropped || self.rows.is_empty() || self.way == Way::Unknown {
                 self.floor = Some(at);
                 self.way = from;
@@ -202,7 +228,8 @@ impl Steps {
                 } else {
                     self.floor.min(Some(at))
                 };
-                if self.way == Way::Lost {
+                if self.way == Way::Lost || is_snapshot {
+                    // Across a break the old rows can stay, but only the new snapshot can fill gaps between them.
                     self.way = from;
                 }
             }
@@ -230,7 +257,7 @@ impl Steps {
     /// Says `false` and takes nothing if it's from another place. That happens when the service's store was made anew and the
     /// number is that of another step now.
     pub fn take_earlier(&mut self, list: History, told: &HashSet<StepKey>) -> bool {
-        let Way::From(from) = self.way else {
+        let Way::From(from) = &self.way else {
             return true;
         };
         let moments = || steps_of(&list.steps).map(|step| step.row.at);
@@ -243,10 +270,10 @@ impl Steps {
         if self.floor.is_some_and(|floor| floor <= from.at) {
             self.floor = self.floor.min(Some(at)).filter(|_| list.has_earlier);
         }
-        self.way = match list.oldest {
+        self.way = match list.before {
             _ if !list.has_earlier => Way::Start,
             // The same place once more would be asked for ever.
-            Some(number) if number != from.number => Way::From(From { number, at }),
+            Some(before) if before != from.before => Way::From(From { before, at }),
             _ => Way::Lost,
         };
         // What fills the context now has nothing to do with old steps.
@@ -268,6 +295,7 @@ impl Steps {
 
     /// The numbers of the list don't mean the same steps any more.
     pub fn forget_numbers(&mut self) {
+        self.snapshot_start = None;
         for held in &mut self.rows {
             held.number = None;
         }
@@ -286,8 +314,8 @@ impl Steps {
         known.next().is_some_and(|is_same| !is_same) && known.all(|is_same| !is_same)
     }
 
-    pub fn way(&self) -> Way {
-        self.way
+    pub fn way(&self) -> &Way {
+        &self.way
     }
 
     /// Whether another page has room.
@@ -295,8 +323,8 @@ impl Steps {
         self.rows.len() + wire::EARLIER <= MOST
     }
 
-    /// The tab was left. Only the newest steps stay, and the way back begins at the oldest one of them that has a number.
-    pub fn keep_newest(&mut self) {
+    /// The tab was left. Only the newest steps stay, with a way back that doesn't skip anything no longer held.
+    pub fn keep_newest(&mut self, uses_snapshot: bool) {
         self.changes = None;
         let Some(gone) = self.rows.len().checked_sub(KEPT) else {
             return;
@@ -320,12 +348,20 @@ impl Steps {
             return;
         }
         self.floor = self.floor.max(Some(last));
-        if !matches!(self.way, Way::From(from) if from.at > last) {
+        if !matches!(&self.way, Way::From(from) if from.at > last) {
+            if uses_snapshot {
+                self.way = self
+                    .snapshot_start
+                    .clone()
+                    .filter(|from| from.at > last)
+                    .map_or(Way::Lost, Way::From);
+                return;
+            }
             // Not one of the same moment: a step that has gone could come behind it in the list.
             let numbered = (self.rows.iter()).filter(|held| held.row.at > last);
             let from = numbered.filter_map(|held| {
                 Some(Way::From(From {
-                    number: held.number?,
+                    before: Back::Number(held.number?),
                     at: held.row.at,
                 }))
             });
@@ -393,9 +429,17 @@ impl Steps {
             reading: self.reading,
         };
         if let Way::From(from) = &mut self.way
-            && held.number == Some(from.number)
+            && let Back::Number(number) = from.before
+            && held.number == Some(number)
         {
             from.at = held.row.at;
+        }
+        if held.prompt.is_some_and(|prompt| prompt.count > 0)
+            && self
+                .latest_prompt
+                .is_some_and(|prompt| prompt.at <= held.row.at)
+        {
+            self.latest_prompt = None;
         }
         match index {
             Some(index) if self.rows[index].row.at == held.row.at => self.replace(index, held),
@@ -567,8 +611,31 @@ impl Steps {
 
     /// The size of the last prompt that has one. A request that has failed can report none, which says nothing of the context.
     pub fn last_prompt(&self) -> Option<Tokens> {
-        let mut prompts = self.rows.iter().rev().filter_map(|held| held.prompt);
-        prompts.find(|prompt| prompt.count > 0)
+        self.latest_prompt
+            .map(|prompt| prompt.tokens)
+            .or_else(|| self.last_row_prompt().map(|(_, tokens)| tokens))
+    }
+
+    fn last_row_prompt(&self) -> Option<(i64, Tokens)> {
+        self.rows
+            .iter()
+            .rev()
+            .find_map(|held| Some((held.row.at, held.prompt.filter(|tokens| tokens.count > 0)?)))
+    }
+
+    pub fn note_prompt(&mut self, latest: Option<LatestPrompt>) {
+        if let Some(latest) = latest
+            && self
+                .latest_prompt
+                .is_none_or(|before| before.at <= latest.at)
+            && self.last_row_prompt().is_none_or(|(at, _)| at < latest.at)
+        {
+            self.latest_prompt = Some(latest);
+        }
+    }
+
+    pub fn forget_prompt(&mut self) {
+        self.latest_prompt = None;
     }
 
     /// The newest step, by which a new one is noticed.
@@ -664,7 +731,7 @@ mod tests {
         assert!(steps.rows.len() > 2 * KEPT);
         steps.drop_where(|held, _| held.row.at < 500);
         check(&steps);
-        steps.keep_newest();
+        steps.keep_newest(false);
         assert_eq!(steps.rows.len(), KEPT);
         check(&steps);
     }

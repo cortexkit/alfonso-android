@@ -50,11 +50,17 @@ class PostWords(
     private fun waiting(state: State.Waiting, to: To, now: Long): Heading {
         val what = state.what
         // What an earlier try has left open is said first: it's why the person must not send the words again.
-        if (state.mayHaveArrived && (what is WaitsFor.Computer || what is WaitsFor.Service || what is WaitsFor.Refusal)) return dropped(to)
+        if (state.mayHaveArrived && (what is WaitsFor.Computer || what is WaitsFor.Service ||
+                what is WaitsFor.Restore || what is WaitsFor.Refusal)
+        ) return dropped(to)
         return when (what) {
             is WaitsFor.Computer -> if (isOffline) Heading(say(R.string.post_offline), say(R.string.post_offline_text))
             else name(what.computer).inside().let { Heading(say(R.string.cant_reach, it), say(R.string.post_cant_reach_text, it)) }
-            is WaitsFor.Service -> name(what.computer).let { Heading(say(R.string.post_not_ready, it.first()), say(R.string.post_not_ready_text, it.inside())) }
+            // A restore can take hours, and only the computer itself can say that it's restoring.
+            is WaitsFor.Service, is WaitsFor.Restore -> {
+                val computer = (what as? WaitsFor.Service)?.computer ?: (what as WaitsFor.Restore).computer
+                name(computer).let { Heading(say(R.string.post_not_ready, it.first()), say(R.string.post_not_ready_text, it.inside())) }
+            }
             is WaitsFor.Answer -> dropped(to)
             WaitsFor.Place -> Heading(say(R.string.post_waiting_fonso), say(R.string.post_place_text, inside(to)))
             WaitsFor.Move -> Heading(say(R.string.post_waiting_fonso), say(R.string.post_move_text, first(to)))
@@ -172,6 +178,7 @@ class PostWords(
             Why.ChatNotRunning -> Heading(title, say(R.string.stop_not_running, first(to)))
             Why.Paused -> Heading(title, say(R.string.stop_paused, first(to)))
             Why.NoAccount -> Heading(title, say(R.string.stop_no_account))
+            Why.SpendingPlacementChanged -> Heading(title, say(R.string.stop_spending_placement_changed))
             is Why.NoProgram -> Heading(
                 title,
                 say(

@@ -83,7 +83,22 @@ pub(crate) fn begin(
         let answer = async {
             // The library leaves out the time in which a long answer arrives, so the patience is measured there.
             let time = deadline(patience);
-            meanings::chat_answer(readings::call(&shared, &session.wire, &call, time).await)
+            #[cfg(feature = "traffic")]
+            let ticket = match its {
+                CallOf::Chat(number) => crate::TrafficTicket::Chat(number.0),
+                CallOf::Feature(number) => crate::TrafficTicket::Feature(number.0),
+            };
+            meanings::chat_answer(
+                readings::call(
+                    &shared,
+                    &session.wire,
+                    &call,
+                    time,
+                    #[cfg(feature = "traffic")]
+                    Some((computer.number, ticket)),
+                )
+                .await,
+            )
         };
         let result = tokio::select! {
             biased;

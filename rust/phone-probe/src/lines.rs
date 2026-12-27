@@ -66,6 +66,9 @@ pub enum Op {
     WebPage(WebPageOf),
     PageFile(FileOfPage),
     Notices(NoticesOf),
+    Budgets(BudgetsOf),
+    Context(ContextOf),
+    Traffic,
     Front,
     Back,
     Network(Network),
@@ -573,6 +576,21 @@ pub struct Network {
     pub there: bool,
 }
 
+#[derive(Deserialize)]
+pub struct BudgetsOf {
+    #[serde(default)]
+    pub closed: bool,
+}
+
+#[derive(Deserialize)]
+pub struct ContextOf {
+    pub fonso: String,
+    #[serde(default)]
+    pub older: bool,
+    #[serde(default)]
+    pub closed: bool,
+}
+
 fn secret<'a, D: serde::Deserializer<'a>>(from: D) -> Result<Secret, D::Error> {
     String::deserialize(from).map(Secret::new)
 }
@@ -683,6 +701,9 @@ pub fn read(line: &str) -> Result<Asked, (Option<u64>, Refusal)> {
         "notices" => members(line)
             .filter(|its: &NoticesOf| its.open.is_none() || its.dismiss.is_none())
             .map(Op::Notices),
+        "budgets" => members(line).map(Op::Budgets),
+        "context" => members(line).filter(|its: &ContextOf| !(its.older && its.closed)).map(Op::Context),
+        "traffic" => Some(Op::Traffic),
         "front" => Some(Op::Front),
         "back" => Some(Op::Back),
         "network" => members(line).map(Op::Network),
@@ -758,6 +779,35 @@ fn write(line: &Value) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn spending_commands_name_their_page_and_action() {
+        assert!(matches!(
+            read(r#"{"id":1,"op":"budgets"}"#),
+            Ok(Asked {
+                op: Op::Budgets(BudgetsOf { closed: false }),
+                ..
+            })
+        ));
+        assert!(matches!(
+            read(r#"{"id":2,"op":"budgets","closed":true}"#),
+            Ok(Asked {
+                op: Op::Budgets(BudgetsOf { closed: true }),
+                ..
+            })
+        ));
+        assert!(
+            matches!(read(r#"{"id":3,"op":"context","fonso":"Ada","older":true}"#), Ok(Asked { op: Op::Context(ContextOf { fonso, older: true, closed: false }), .. }) if fonso == "Ada")
+        );
+        assert!(read(r#"{"id":3,"op":"context","older":true}"#).is_err());
+        assert!(matches!(
+            read(r#"{"id":4,"op":"traffic"}"#),
+            Ok(Asked {
+                op: Op::Traffic,
+                ..
+            })
+        ));
+    }
 
     #[test]
     fn a_line_that_cant_be_read_isnt_quoted() {

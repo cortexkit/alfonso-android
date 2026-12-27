@@ -1,5 +1,8 @@
 package io.cortexkit.alfonso.words
 
+import io.cortexkit.alfonso.approvals.legacy.ApprovalWords
+import io.cortexkit.alfonso.approvals.legacy.SignedWords
+
 import io.cortexkit.alfonso.bridge.Allowed
 import io.cortexkit.alfonso.bridge.CardPrompt
 import io.cortexkit.alfonso.bridge.CheckFor
@@ -204,8 +207,10 @@ class PagesTest {
 
     @Test
     fun `what Android asks before a yes says what the person has just read and tapped`() {
-        fun check(question: String, about: CheckAbout) =
-            page(PromptWords.check(Check(CardText(question), Asker.NotNamed, CardPlace.On("workshop"), CardText("Allow once"), about)))
+        fun check(question: String, about: CheckAbout): List<String?> {
+            val check = Check(CardText(question), Asker.NotNamed, CardPlace.On("workshop"), CardText("Allow once"), about)
+            return page(PromptPage(ApprovalWords.checkTitle(check), Line.Ours(ApprovalWords.checkLine(check))))
+        }
         val second = "“Allow once” · on workshop"
         assertEquals(listOf("[Run the tests?]", second, null), check("Run the tests?", CheckAbout.TheCard))
         assertEquals("Android takes no page without a title", listOf("Verify it’s you", second, null), check(" ", CheckAbout.TheCard))

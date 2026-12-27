@@ -1,4 +1,4 @@
-// Made by rust/phone-mirror from rust/chat-outbox/src/shown.rs. To change it, change the type there and run scripts/mirror.sh.
+// Made by rust/phone-mirror from alfonso-rules/crates/chat-outbox/src/shown.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.outbox
 
 import io.cortexkit.alfonso.bridge.ComputerKey
@@ -20,6 +20,12 @@ data class Message(
      * on its way, and for one that surely never left.
      */
     val wentTo: Address?,
+    /**
+     * The chat that has refused it, for a message that has [State.Stopped] because of that. What is missing, such as a
+     * program, is missing on this computer, also when the Fonso lives on another one by now. `null` when nobody has
+     * refused it, and for one that was refused before this was kept.
+     */
+    val refusedBy: Address?,
     /** The words. They can always be copied. */
     val text: String,
     /** Its files, in their order. */
@@ -79,6 +85,9 @@ sealed interface WaitsFor {
 
     /** The service on this computer. The computer itself is there. */
     data class Service(val computer: ComputerKey) : WaitsFor
+
+    /** This computer is being brought back from a backup, which can take hours, and takes messages when that's done. */
+    data class Restore(val computer: ComputerKey) : WaitsFor
 
     /** The answer of this computer was lost, and it's asked again. */
     data class Answer(val computer: ComputerKey) : WaitsFor
@@ -262,6 +271,9 @@ sealed interface Why {
 
     /** No account may be used for this Fonso. */
     data object NoAccount : Why
+
+    /** An earlier spending check does not cover this key or cost. A new message id starts a new check. */
+    data object SpendingPlacementChanged : Why
 
     /**
      * The Fonso's program isn't on this computer, or the only copy of it doesn't run. The computer has recorded

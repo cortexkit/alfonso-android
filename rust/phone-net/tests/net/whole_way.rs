@@ -80,11 +80,7 @@ struct RealClock(Instant);
 impl Clock for RealClock {
     fn now(&self) -> Time {
         let since = i64::try_from(self.0.elapsed().as_millis()).unwrap();
-        Time {
-            steady: since,
-            awake: since,
-            real: START + since,
-        }
+        Time::unanchored(since, since, START + since)
     }
 
     fn sleep(&self, until: Moment, _: &Arc<Alarm>) -> Option<Duration> {
@@ -260,6 +256,7 @@ impl App {
 
     fn opens(&mut self) {
         let config = Config {
+            starts: 1,
             phone: phone_join::GivenNames {
                 by_person: Some("a phone".to_owned()),
                 ..phone_join::GivenNames::default()
@@ -380,7 +377,7 @@ impl App {
                         self.command(Kind::Joining(OnJoining::Returned(address)));
                         return false;
                     }
-                    other @ (Ask::Check(_)
+                    other @ (Ask::Check { .. }
                     | Ask::CheckFor(_)
                     | Ask::ForAFeature(_)
                     | Ask::CheckToRun(_)

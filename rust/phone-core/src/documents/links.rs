@@ -1,7 +1,7 @@
 //! What the links in rows have in common, whether the rows are those of a chat or of a room.
 //!
-//! The documents are asked about a row with all of its links, and they answer in the same order. The screen hears of a link by what it leads
-//! to and not by its place, so it doesn't matter where in the words it stands.
+//! The documents are asked about a row with all of its links, and they answer in the same order. The screen looks up each answer by the
+//! whole target rather than by its position, because two links to one artifact can say different things.
 
 use std::ops::Range;
 
@@ -16,7 +16,7 @@ pub(crate) fn to_ask<'a>(
     for target in targets {
         let is_asked_about = matches!(
             target,
-            Target::File { .. } | Target::Artifact(_) | Target::Question(_)
+            Target::File { .. } | Target::Artifact { .. } | Target::Question(_)
         );
         if is_asked_about && found.iter().all(|link| link.target != *target) {
             found.push(Link {

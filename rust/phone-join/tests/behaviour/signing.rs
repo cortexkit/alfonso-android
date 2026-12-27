@@ -18,6 +18,35 @@ fn send_again_at(phone: &Phone) -> i64 {
 }
 
 #[test]
+fn each_sign_in_start_sends_only_supported_app_languages() {
+    let mut phone = Phone::new();
+    let cases = || {
+        [
+            (email(), Route::EmailStart),
+            (SignInWith::Passkey, Route::PasskeyStart),
+            (github(), Route::GitHubStart),
+            (SignInWith::Google, Route::GoogleStart),
+            (crate::support::apple(), Route::AppleStart),
+        ]
+    };
+    for language in ["en", "tr", "es", "de", "fr", "zh-Hans"] {
+        phone.joining.set_language(Some(language));
+        for (way, route) in cases() {
+            let request = phone.begins(way);
+            assert_eq!(request.route, route);
+            let body: serde_json::Value = serde_json::from_str(request.body.expose()).unwrap();
+            assert_eq!(body["lang"], language, "{route:?}");
+        }
+    }
+    phone.joining.set_language(Some("nl"));
+    for (way, route) in cases() {
+        let body: serde_json::Value =
+            serde_json::from_str(phone.begins(way).body.expose()).unwrap();
+        assert!(body.get("lang").is_none(), "{route:?}: {body}");
+    }
+}
+
+#[test]
 fn a_code_may_be_typed_with_spaces_and_dashes_and_a_slip_costs_no_try() {
     let mut phone = Phone::new();
     phone.has_mail();
@@ -55,6 +84,18 @@ fn another_mail_can_be_asked_for_after_a_minute_and_its_code_replaces_the_old_on
     assert_eq!(phone.answers(&request, 200, body), []);
     assert_eq!(send_again_at(&phone), phone.now.steady + MINUTE);
     assert!(phone.enters(MAILED).body.expose().contains("the-new-one"));
+}
+
+#[test]
+fn a_new_mail_uses_the_language_the_app_has_now() {
+    let mut phone = Phone::new();
+    phone.joining.set_language(Some("en"));
+    phone.has_mail();
+    phone.waits(MINUTE);
+    phone.joining.set_language(Some("es"));
+    let request = sent(&phone.does(Event::SendAgain));
+    let body: serde_json::Value = serde_json::from_str(request.body.expose()).unwrap();
+    assert_eq!(body["lang"], "es");
 }
 
 /// No mail can ever reach the address. Nothing is tried again by itself.

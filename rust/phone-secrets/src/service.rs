@@ -1,7 +1,7 @@
 //! The key that an automation waits for. The vault says which service it is, where somebody gets the key, and which fields
 //! there are. The rest of the way is that of every sealed value.
 
-use std::sync::Arc;
+use std::{fmt, sync::Arc};
 
 use phone_merge::ComputerKey;
 use phone_permissions::readable;
@@ -29,7 +29,16 @@ pub(crate) struct ServiceSheet {
     looked: Vec<Looked>,
     /// Why the last saving came to nothing.
     pub why: Option<Why>,
-    pub is_saved: bool,
+    /// The sign-in id the vault gave back after saving the key.
+    pub saved: Option<SavedSignIn>,
+}
+
+pub(crate) struct SavedSignIn(pub String);
+
+impl fmt::Debug for SavedSignIn {
+    fn fmt(&self, out: &mut fmt::Formatter<'_>) -> fmt::Result {
+        out.write_str("SavedSignIn(..)")
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -64,7 +73,7 @@ impl ServiceSheet {
     pub fn contents(&self) -> Option<Contents> {
         let about = self.about.as_ref()?;
         let is_good = |looked: &Looked| looked.length > 0 && looked.trouble.is_none();
-        (!self.is_saved && self.looked.iter().all(is_good)).then(|| Contents::Service {
+        (self.saved.is_none() && self.looked.iter().all(is_good)).then(|| Contents::Service {
             provider: self.provider.clone(),
             connect_ref: Some(self.connect_ref.clone()),
             label: None,
@@ -97,7 +106,7 @@ impl Secrets {
             trouble: None,
             looked: Vec::new(),
             why: None,
-            is_saved: false,
+            saved: None,
         };
         let id = self.opens(computer.clone(), Sheet::Service(Box::new(sheet)));
         self.ask_about(id);
@@ -168,8 +177,22 @@ impl Secrets {
             can_save: service.contents().is_some() && saving.is_none(),
             saving: self.saving_state(open.id, service.why.as_ref()),
             saving_id: saving.map(|one| one.id.clone()),
-            is_saved: service.is_saved,
+            is_saved: service.saved.is_some(),
         })
+    }
+
+    /// The exact sign-in identity for looking up what the saved key needs, only while its sheet is open.
+    pub fn saved_service(&self) -> Option<(SheetId, &ComputerKey, &str)> {
+        let open = self.sheet.as_ref()?;
+        let Sheet::Service(service) = &open.what else {
+            return None;
+        };
+        let sign_in = service.saved.as_ref()?.0.as_str();
+        (!sign_in.trim().is_empty() && sign_in.len() <= limits::ID).then_some((
+            open.id,
+            &open.vault,
+            sign_in,
+        ))
     }
 }
 

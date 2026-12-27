@@ -1,6 +1,8 @@
 // Made by rust/phone-mirror from rust/phone-views/src/bell.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge
 
+import io.cortexkit.alfonso.bridge.approvalwords.GlanceWords
+
 /** What a row of the bell is about. */
 sealed interface NeedsKey {
     /** An approval, by its computer and its id there. */
@@ -45,6 +47,8 @@ data class NeedsRow(
     val byWorker: Boolean,
     /** What it's about. Always [Words.Missing] for a [NeedsKey.Feature], which has a code instead. */
     val words: Words,
+    /** The app's heading and headline for an approval, separate from the row's facts. */
+    val approvalWords: GlanceWords?,
     /** Whoever asks stands still until it's answered. */
     val stops: Boolean,
     /**

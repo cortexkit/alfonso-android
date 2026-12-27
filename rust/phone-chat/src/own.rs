@@ -27,19 +27,18 @@ use alfonso_chat::list::shown::Unsent;
 use alfonso_chat::list::{thing, wire};
 use alfonso_chat::rows::items::{Item, Sending, SendingKind, User};
 use alfonso_chat::words::quoting;
-use chat_outbox::{Message, MessageId, Offers, Shows, TakingBack};
+use chat_outbox::{Message, MessageId, NotRun, Offers, Others, Outcome, Shows, TakingBack};
 use serde_json::{Value, json};
 
 use crate::asking::Calls;
-use crate::back::Back;
 use crate::events::{Address, Failure, Millis, Now, Number, OwnMessage, Service};
 use crate::names;
 use crate::rest::Rest;
-use crate::rows::{Deletes, Key, Own, OwnRow};
+use crate::rows::{Deletes, Key, Own, OwnRow, Stays};
 use crate::turn::{Pause, Turn};
 
 /// So many messages can be named in one call.
-pub(crate) const MOST: usize = 100;
+const MOST: usize = 100;
 
 /// What a call is about.
 #[derive(Debug)]
@@ -101,7 +100,10 @@ pub(crate) struct Mine {
     /// The person's messages that are still here and whose entries the list doesn't have any more.
     without_entry: BTreeSet<String>,
     /// The messages of other devices that the person deletes while they wait.
-    back: Back,
+    others: Others,
+    others_calls: Calls<()>,
+    /// What the outbox was told of the chat last, since the watch was opened.
+    told_take_back: Option<bool>,
     /// The words of those that couldn't be delivered and of which the list has only the beginning.
     pub rest: Rest,
     calls: Calls<For>,
@@ -143,6 +145,19 @@ pub(crate) fn is_answered(held: &Held, id: &str) -> bool {
 fn read(state: State, content: &serde_json::Map<String, Value>) -> Shows {
     let state = serde_json::to_value(state).unwrap_or_default();
     Shows::read(state.as_str().unwrap_or("other"), content)
+}
+
+fn chat_offers_take_back(held: &Held) -> bool {
+    let sender = held.chat().and_then(|chat| chat.content.get("sender"));
+    sender.is_some_and(|sender| sender.get("takeBack") == Some(&true.into()))
+}
+
+fn others_stays(stays: chat_outbox::Stays) -> Stays {
+    match stays {
+        chat_outbox::Stays::HasArrived => Stays::HasArrived,
+        chat_outbox::Stays::StillWaits => Stays::StillWaits,
+        chat_outbox::Stays::CannotBe => Stays::CannotBe,
+    }
 }
 
 /// What the outbox has to do with the rows after it has other messages.
@@ -333,6 +348,7 @@ impl Mine {
                     quote,
                     files: files.clone(),
                     state: message.state.clone(),
+                    refused_by: message.refused_by.clone(),
                     taking_back: message.taking_back,
                     shows_state: !waits_alike,
                     offers: message.offers,
@@ -362,13 +378,14 @@ impl Mine {
             }
             // The outbox does it for those that it has.
             Some(Shows::Waits { .. })
-                if self.back.is_offered(held)
+                if chat_offers_take_back(held)
+                    && !self.others.is_refused()
                     && self
                         .messages
                         .iter()
                         .all(|own| own.message.id.as_str() != id) =>
             {
-                self.back.takes_back(id, now);
+                self.others.takes_back(MessageId::new(id), now);
             }
             _ => {}
         }
@@ -376,16 +393,26 @@ impl Mine {
 
     /// What the person can delete of other devices, as long as the chat's computer is there.
     pub fn deletes(&self, held: Option<&Held>, is_sure: bool) -> Deletes {
-        let wanted = self.back.rows();
+        let wanted = self.others.rows();
         Deletes {
-            is_offered: is_sure && held.is_some_and(|held| self.back.is_offered(held)),
-            wanted: wanted.map(|(id, stays)| (key_of(id), stays)).collect(),
+            is_offered: is_sure
+                && !self.others.is_refused()
+                && held.is_some_and(chat_offers_take_back),
+            wanted: wanted
+                .map(|(id, stays)| (key_of(id.as_str()), stays.map(others_stays)))
+                .collect(),
         }
     }
 
     /// Whether messages that wait in the chat can be taken back, if the outbox has to hear it.
     pub fn news_of_the_chat(&mut self, held: &Held) -> Option<bool> {
-        self.back.news(held)
+        let offered = chat_offers_take_back(held);
+        if self.told_take_back == Some(offered) {
+            return None;
+        }
+        self.told_take_back = Some(offered);
+        self.others.chat_says_anew();
+        Some(offered)
     }
 
     /// The rows that nobody wants to see any more, although the list still has them. `settled` are the ids under which the outbox
@@ -427,7 +454,7 @@ impl Mine {
     pub fn is_opened(&mut self) {
         self.asked.clear();
         self.taken_back.clear();
-        self.back.is_opened();
+        self.told_take_back = None;
         self.again_at = None;
         self.pause = Pause::default();
     }
@@ -438,7 +465,8 @@ impl Mine {
         self.told.clear();
         self.said.clear();
         self.let_go.clear();
-        self.back.forget_the_chat(turn);
+        self.others_calls.give_up(turn);
+        self.others = Others::default();
         self.rest.forget_the_chat(turn);
         self.is_opened();
     }
@@ -477,8 +505,7 @@ impl Mine {
         turn: &mut Turn,
     ) {
         self.finds_settled(held, settled);
-        self.given_up.extend(self.back.compare(held));
-        self.back.ask(at, turn);
+        self.ask_for_others(held, at, turn);
         // What the computer has taken back is settled.
         self.given_up.retain(|id| {
             matches!(
@@ -518,6 +545,49 @@ impl Mine {
         }
     }
 
+    fn ask_for_others(&mut self, held: &Held, at: &Address, turn: &mut Turn) {
+        let shows: BTreeMap<_, _> = self
+            .others
+            .rows()
+            .filter_map(|(id, _)| Some((id.clone(), stands(held, id.as_str())?)))
+            .collect();
+        self.given_up.extend(
+            self.others
+                .list_shows(|id| shows.get(id))
+                .into_iter()
+                .map(|id| id.to_string()),
+        );
+        let Some((computer, _)) = turn.session(Some(at)) else {
+            return;
+        };
+        let chat = chat_outbox::Address {
+            computer: chat_outbox::ComputerId::new(computer.0.to_string()),
+            harness: at.harness.clone(),
+            session: at.session.clone(),
+        };
+        if let Some(call) = self.others.asks(&chat) {
+            let params = serde_json::from_str(&call.params).expect("the shared rules write JSON");
+            self.others_calls.ask(
+                (),
+                Some(at),
+                (Service::Occipital, call.operation),
+                params,
+                None,
+                turn,
+            );
+        }
+    }
+
+    fn others_ended(&mut self, outcome: Outcome, now: Millis) {
+        // The chat's retry timers are on display time so they don't advance while the phone sleeps.
+        self.let_go.extend(
+            self.others
+                .has_ended(&outcome, now)
+                .into_iter()
+                .map(|id| id.to_string()),
+        );
+    }
+
     /// Whether this was an answer to one of these questions.
     pub fn answer(
         &mut self,
@@ -525,8 +595,17 @@ impl Mine {
         result: &Result<Vec<u8>, Failure>,
         turn: &mut Turn,
     ) -> bool {
-        if let Some(gone) = self.back.answer(number, result, turn) {
-            self.let_go.extend(gone);
+        if self.others_calls.answered(number, turn).is_some() {
+            let outcome = match result {
+                Ok(body) => std::str::from_utf8(body)
+                    .map_or(Outcome::Unknown, |body| Outcome::Answered(body.to_owned())),
+                Err(Failure::Refused { code, .. }) => Outcome::Refused {
+                    code: code.clone(),
+                    detail: None,
+                },
+                Err(_) => Outcome::Unknown,
+            };
+            self.others_ended(outcome, turn.now.display);
             return true;
         }
         if self.rest.answer(number, result, turn) {
@@ -566,7 +645,11 @@ impl Mine {
     }
 
     pub fn too_slow(&mut self, number: Number, turn: &mut Turn) -> bool {
-        if self.back.too_slow(number, turn) || self.rest.too_slow(number, turn) {
+        if self.others_calls.too_slow(number, turn).is_some() {
+            self.others_ended(Outcome::Unknown, turn.now.display);
+            return true;
+        }
+        if self.rest.too_slow(number, turn) {
             return true;
         }
         let what = self.calls.too_slow(number, turn);
@@ -575,7 +658,11 @@ impl Mine {
     }
 
     pub fn did_not_run(&mut self, number: Number, turn: &mut Turn) -> bool {
-        if self.back.did_not_run(number, turn) || self.rest.did_not_run(number, turn) {
+        if self.others_calls.did_not_run(number).is_some() {
+            self.others_ended(Outcome::DidNotRun(NotRun::NotReady), turn.now.display);
+            return true;
+        }
+        if self.rest.did_not_run(number, turn) {
             return true;
         }
         let what = self.calls.did_not_run(number);
@@ -602,7 +689,8 @@ impl Mine {
 
     /// The session with the chat's computer is over, or there is a new one.
     pub fn session(&mut self, turn: &mut Turn) {
-        self.back.session(turn);
+        self.others_calls.give_up(turn);
+        self.others.is_new_session();
         self.rest.session(turn);
         for what in self.calls.give_up(turn) {
             if let For::Asks(ids) = what {
@@ -613,7 +701,11 @@ impl Mine {
     }
 
     pub fn wake_at(&self) -> Option<Millis> {
-        let others = [self.back.wake_at(), self.rest.wake_at()];
+        let others = [
+            self.others.wake_at(),
+            self.others_calls.wake_at(),
+            self.rest.wake_at(),
+        ];
         let others = others.into_iter().flatten();
         let calls = self.calls.wake_at().into_iter().chain(others);
         self.again_at.into_iter().chain(calls).min()
@@ -624,7 +716,8 @@ impl Mine {
         self.calls.tick(turn);
         self.again_at.take_if(|at| turn.now.display >= *at);
         self.rest.tick(turn);
-        self.back.tick(turn)
+        self.others_calls.tick(turn);
+        self.others.tick(turn.now.display)
     }
 }
 

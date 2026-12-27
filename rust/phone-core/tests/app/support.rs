@@ -134,11 +134,7 @@ impl TestClock {
     pub fn new() -> Arc<Self> {
         Arc::new(Self(Mutex::new(Clocks {
             // Far from each other, so that a mixed up clock shows at once.
-            time: Time {
-                steady: 5_000_000,
-                awake: 1_000_000,
-                real: START,
-            },
+            time: Time::unanchored(5_000_000, 1_000_000, START),
             sleepers: Vec::new(),
             sleeps: 0,
             stop: None,
@@ -195,6 +191,13 @@ impl TestClock {
     /// Somebody has set the time of day.
     pub fn set_real(&self, real: Millis) {
         self.0.lock().expect("nobody panics with it").time.real = real;
+    }
+
+    /// Only after the app has ended, so there is no alarm from the previous boot.
+    pub fn reboot(&self, steady: Millis, real: Millis) {
+        let mut clocks = self.0.lock().expect("nobody panics with it");
+        clocks.sleepers.clear();
+        clocks.time = Time::unanchored(steady, steady, real);
     }
 
     /// When the app last went on after Android had stopped it in the middle of a turn.

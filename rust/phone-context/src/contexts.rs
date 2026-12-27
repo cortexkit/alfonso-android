@@ -174,8 +174,12 @@ impl Contexts {
                     is_at(page, at, &mut turn);
                 }
             }
-            Event::Session { computer, session } => {
-                turn.new_session(computer, session);
+            Event::Session {
+                computer,
+                session,
+                steps_summary,
+            } => {
+                turn.new_session(computer, session, steps_summary);
                 for page in &mut self.pages {
                     if (page.at.as_ref()).is_some_and(|at| at.computer == computer) {
                         page.begin();
@@ -215,7 +219,9 @@ impl Contexts {
                     match what {
                         What::FeedWatch => {
                             let is_reading = turn.is_open(&page.fonso, What::Feed);
-                            page.follow.notice(&body, is_reading, &mut turn);
+                            let snapshot_is_open = turn.is_open(&page.fonso, What::NewestSnapshot);
+                            page.follow
+                                .notice(&body, is_reading, snapshot_is_open, &mut turn);
                         }
                         _ => {
                             let has_no_steps = turn.no_steps(&at).is_some();
@@ -248,7 +254,7 @@ impl Contexts {
                 }
             }
             Event::Unpaired(computer) => {
-                turn.new_session(computer, None);
+                turn.new_session(computer, None, false);
                 turn.computers.remove(&computer);
                 let is_there =
                     |at: &Option<Address>| (at.as_ref()).is_some_and(|at| at.computer == computer);
@@ -431,7 +437,8 @@ fn answered(pages: &mut [Page], open: &Open, result: Result<Vec<u8>, Failure>, t
     let is_news = match what {
         What::Feed => follow.page_came(result, at, turn),
         What::History => follow.older_came(result, at, turn),
-        What::Earlier => follow.page_of_older_came(result, at, turn),
+        What::NewestSnapshot => follow.snapshot_came(result, at, turn),
+        What::Earlier | What::EarlierSnapshot => follow.page_of_older_came(result, at, what, turn),
         What::Filling => managed.filling_came(result, fonso, at, turn),
         What::Summarizer => managed.summary_came(result, fonso, at, turn),
         What::Why => {

@@ -1,5 +1,7 @@
 package io.cortexkit.alfonso.words
 
+import io.cortexkit.alfonso.approvals.legacy.SignedWords
+
 import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.signed.Asker
 import io.cortexkit.alfonso.bridge.signed.Decision

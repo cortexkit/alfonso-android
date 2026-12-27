@@ -16,3 +16,7 @@ d522e70bab1d25621867889e3d299c2c19a0f5ad0d7f59ebb01125adff968be1  plan-prices-tr
 2e7b3629298c74da83f005d010b906c9c03539563348198844b5b7f29bc85a1f  sync-change-sets-v1.2/billing.json
 742c3ec2ee9195a1c3ee93eef3f5e0a029d5f4b6dfeaf8d6368d9a022a2d7be5  sync-conflict-listing-v1.3/cases.json
 aa4ebb49a9ab057ffb820ed33ad12c53d2df22b063478e52eaf0ef49a9dbdd69  this-computer-only-desktop-v1.2/this-computer-only-desktop.json
+a16a51b3909e2437b1d8dce30774764d6f70734d5bd716826e04269fb76057f3  vault-causes-v1/0.7.0/batch-declined.json
+571c1dabb536aa92a353e68226a72f959d6d120672efb5ab6b34bb9e7e4f897c  vault-causes-v1/0.7.0/sync-update-needed.json
+4cf7028fee7328233afb91fa899f7ef835e9724a452a0f34df1e92f061635a9a  vault-causes-v1/next/batch-declined.json
+3bf9f982953808aa58ce5dcb0424b4a3ea8e8ed385f6cf373f5cb8be697c1960  vault-causes-v1/next/sync-update-needed.json

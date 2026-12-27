@@ -8,10 +8,11 @@ publish.workspace = true
 [dependencies]
 base64 = "0.22"
 hpke = { version = "0.14.1", default-features = false, features = ["alloc", "chacha", "x25519"] }
-phone-approval = { path = "../phone-approval" }
+phone-approval.workspace = true
 zeroize = "1.9"
 
 [dev-dependencies]
+phone-approval-fakes.workspace = true
 serde_json.workspace = true
 
 [lints]

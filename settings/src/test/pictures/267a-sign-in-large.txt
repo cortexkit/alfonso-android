@@ -7,11 +7,11 @@ text “mila@example.com”  22,149 228.7x37.3
     22,149 228.7x37.3 mila@example.com
 button “Sign in with Google”  16,200.3 328x86
     63,206.3 236x74 in 2 lines Sign in with Google
-button “Sign in with GitHub”  16,296.3 328x52
-    59,304 240x37 Sign in with GitHub
-button “Use a passkey”  16,358.3 328x52
-    90.3,366 179.7x37 Use a passkey
-button “Sign in with Apple”  16,420.3 328x52
-    67.3,428 225.7x37 Sign in with Apple
-button “Sign in with email”  16,482.3 328x52
-    69,490 222.3x37 Sign in with email
+button “Sign in with GitHub”  16,296.3 328x86
+    63,302.3 236x74 in 2 lines Sign in with GitHub
+button “Use a passkey”  16,392.3 328x52
+    104.3,400 179.7x37 Use a passkey
+button “Sign in with Apple”  16,454.3 328x52
+    73.3,462 225.7x37 Sign in with Apple
+button “Sign in with email”  16,516.3 328x52
+    76.7,524 222.3x37 Sign in with email

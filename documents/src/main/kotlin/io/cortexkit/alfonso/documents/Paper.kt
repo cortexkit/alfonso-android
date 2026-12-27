@@ -18,6 +18,7 @@ import io.cortexkit.alfonso.bridge.TextColors
 import io.cortexkit.alfonso.bridge.TextRows
 import io.cortexkit.alfonso.bridge.documents.Stored
 import io.cortexkit.alfonso.bridge.notes.Version
+import io.cortexkit.alfonso.bridge.words.Target
 
 /**
  * The document that is open, as the core says it.
@@ -67,8 +68,8 @@ sealed interface ToPaper {
     /** The file itself, to a place that the person chooses, or among the phone's pictures. */
     data class Save(val file: Stored, val offers: Offers) : ToPaper
 
-    /** An address on the web, in the browser. */
-    data class Web(val address: String) : ToPaper
+    /** An address on the web, in the browser through the question door. */
+    data class Web(val target: Target.Web) : ToPaper
 
     /** The document as the page of the web that it is. Another process shows it, so it's a page of the app. */
     data object AsPage : ToPaper

@@ -91,13 +91,15 @@ internal fun Switch(on: Boolean, name: Words, onChange: (Boolean) -> Unit, press
 
 /** A box with a tick, for several things of a list. The row around it is what's pressed. */
 @Composable
-internal fun CheckBox(on: Boolean) {
+internal fun CheckBox(on: Boolean, isPartlyOn: Boolean = false, paleTick: Boolean = false) {
     val look = colors
     Spacer(
         Modifier.size(20.dp).drawBehind {
             val corner = CornerRadius(5.5.dp.toPx())
-            if (on) drawRoundRect(look.amber, cornerRadius = corner) else ring(look.faint, corner)
-            if (on) tick(look.onBadge)
+            val alpha = if (paleTick) 0.45f else 1f
+            if (on || isPartlyOn) drawRoundRect(look.amber.copy(alpha = look.amber.alpha * alpha), cornerRadius = corner) else ring(look.faint, corner)
+            if (on) tick(look.onBadge.copy(alpha = look.onBadge.alpha * alpha))
+            if (isPartlyOn) drawLine(look.onBadge, Offset(size.width * 0.28f, size.height / 2), Offset(size.width * 0.72f, size.height / 2), 2.dp.toPx(), StrokeCap.Round)
         },
     )
 }

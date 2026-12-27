@@ -134,7 +134,7 @@ pub use private::{Digits, Private, Typed};
 pub use cortexkit_fed_client::{
     account_deletion::{
         AppleRevocation, DeletionError, DeletionReadReply, DeletionRequestReply,
-        DeletionRequestStatus, DeletionView,
+        DeletionRequestStatus, DeletionState, DeletionView,
     },
     approvals::{P256PublicKey, PhoneRegistration, SignerError},
     renewal::TerminalReason,

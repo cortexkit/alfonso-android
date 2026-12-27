@@ -115,3 +115,13 @@ pub fn status_line(
 ) -> Option<ProgramStatus> {
     lane::Lane::status_line(computer, program, body, offers)
 }
+
+/// Reads the needs of a sign-in from one answer of `harness.status`, as on the sign-ins page.
+pub fn status_needs(
+    computer: phone_merge::ComputerKey,
+    sign_in: &str,
+    body: &[u8],
+    offers: Option<Offers>,
+) -> Option<Needs> {
+    Some(lane::Lane::from_status(computer, body, offers)?.needs(sign_in))
+}

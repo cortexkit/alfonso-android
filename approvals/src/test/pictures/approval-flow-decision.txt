@@ -1,0 +1,24 @@
+heading “Automations asks, On studio”  16,40.7 282x39
+    16,40.7 130.7x21 Automations asks
+    35,61.7 55.7x18 On studio
+button “Close”  300,38 44x44
+heading “host-flow was disabled”  30,104 196.7x25
+    30,104 196.7x25 host-flow was disabled
+text “basal disabled host-flow at 2026-05-01 00:00 UTC: it reached its limit of 1 call per 60-second window in 1 window in a row.”  30,134 300x60
+    30,134 300x60 in 3 lines basal disabled host-flow at 2026-05-01 00:00 UTC: it reached its limit of 1 call per 60-second window in 1 window in a row.
+text “Expires in 24 h”  30,199 300x28
+    57,203 273x20 Expires in 24 h
+text “If you don’t answer: “Keep disabled””  30,232 206.3x18
+    30,232 206.3x18 If you don’t answer: “Keep disabled”
+text “host-flow”  32,284 296x28
+    59,288 269x20 host-flow
+text “Disabled at, 2026-05-01 00:00 UTC”  16,322 328x50
+    32,336.7 80x21 Disabled at
+    187.7,337.7 140.3x19 2026-05-01 00:00 UTC
+text “Why disabled, It hit its limit of 1 call per 60-second window in 1 window in a row.”  16,372 328x83
+    32,384 95.3x21 Why disabled
+    32,405 296x38 in 2 lines It hit its limit of 1 call per 60-second window in 1 window in a row.
+button “Re-enable the flow”  16,666 328x52
+    112.7,681.7 135x21 Re-enable the flow
+button “Keep disabled”  16,728 328x52
+    129,743.7 102x21 Keep disabled

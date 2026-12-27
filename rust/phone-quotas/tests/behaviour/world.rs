@@ -1233,6 +1233,7 @@ impl World {
             AccountKey::Shared { person, .. } | AccountKey::Own { person, .. } => {
                 person.as_deref() == params["person_id"].as_str()
             }
+            AccountKey::SameKey { .. } => false,
         }
     }
 
@@ -1241,6 +1242,7 @@ impl World {
             let mut full = 0;
             for row in &card.accounts {
                 let (computer, id, person) = match &row.key {
+                    AccountKey::SameKey { .. } => panic!("no computer here names its keys"),
                     AccountKey::Shared {
                         account, person, ..
                     } => (None, Some(account), person),
@@ -1378,6 +1380,7 @@ impl World {
         let shown: Vec<_> = rows
             .map(|row| {
                 let (own, person) = match &row.key {
+                    AccountKey::SameKey { .. } => panic!("no computer here names its keys"),
                     AccountKey::Shared { person, .. } => (None, person),
                     AccountKey::Own {
                         computer, person, ..
@@ -1524,6 +1527,7 @@ fn percents(account: &Value) -> impl Iterator<Item = f64> + '_ {
 fn account_of(key: &AccountKey) -> String {
     match key {
         AccountKey::Shared { account, .. } => account.to_string(),
+        AccountKey::SameKey { key, .. } => key.to_string(),
         AccountKey::Own { account, .. } => account.as_deref().unwrap_or_default().to_owned(),
     }
 }

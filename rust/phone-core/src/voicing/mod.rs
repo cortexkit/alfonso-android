@@ -29,7 +29,8 @@ pub(crate) mod storing;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::path::PathBuf;
 
-use chat_outbox::{ComputerId, FonsoId, Millis, Now, Standing};
+use crate::clock::Time;
+use chat_outbox::{ComputerId, FonsoId, Millis, Standing};
 use phone_question::QuestionId;
 use phone_views::ComputerKey;
 use phone_voice::{
@@ -170,7 +171,7 @@ pub(crate) struct Voicing {
     /// Whose word lists were asked for because a field for them is on the screen.
     opened: BTreeSet<(FonsoId, ComputerId)>,
     list: VecDeque<ToDo>,
-    now: Now,
+    now: Time,
 }
 
 impl Voicing {
@@ -180,7 +181,7 @@ impl Voicing {
         found: FoundVoice,
         in_notes: (Vec<RecordingId>, Vec<RecordingId>),
         folder: PathBuf,
-        now: Now,
+        now: Time,
     ) -> Self {
         let kept = found.kept;
         let recordings = kept.recordings.into_iter();
@@ -200,7 +201,7 @@ impl Voicing {
             sent: in_messages.chain(in_notes.1).collect(),
         };
         Self {
-            voice: Voice::start(found, now),
+            voice: Voice::start(found, carrying::now_of(now)),
             folder,
             computers: BTreeMap::new(),
             unpaired: BTreeSet::new(),
@@ -224,7 +225,7 @@ impl Voicing {
     }
 
     /// Nothing but the time has come.
-    pub fn tick(&mut self, now: Now) {
+    pub fn tick(&mut self, now: Time) {
         self.now = now;
         self.recorder
             .retain(|_, until| until.is_none_or(|until| until > now.steady));
@@ -416,7 +417,7 @@ impl Voicing {
     // `phone_voice`
 
     fn tell(&mut self, event: Event) {
-        for action in self.voice.handle(event, self.now) {
+        for action in self.voice.handle(event, carrying::now_of(self.now)) {
             match action {
                 Action::Record(recording) => {
                     self.recorder.insert(recording.clone(), None);

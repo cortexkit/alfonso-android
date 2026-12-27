@@ -53,6 +53,47 @@ fn is_ours(bench: &Bench) -> bool {
 }
 
 #[test]
+fn approval_phone_speech_changes_only_the_wording() {
+    use crate::kotlin::{ApprovalCheck, Content, PhoneSpeech, View};
+
+    let (mut bench, _) = on_a_card(true);
+    let shown = |bench: &mut Bench| {
+        let Content::Approval { page, words, .. } =
+            bench.doing.take_page(View::Approval, 1).unwrap().content
+        else {
+            panic!("the approval page");
+        };
+        (page, words)
+    };
+    let (before, neutral) = shown(&mut bench);
+    assert!(before.options.iter().any(|offer| offer.needs_check));
+    assert!(
+        bench
+            .doing
+            .with_approval_words(|app| matches!(app.check, approval_words::CheckBy::ThenVerify))
+    );
+    let fingerprint = PhoneSpeech {
+        check: Some(ApprovalCheck::Fingerprint),
+    };
+    bench.doing.changes_phone_speech(fingerprint);
+    assert!(bench.doing.has_news(&View::Approval));
+    let (after, named) = shown(&mut bench);
+    assert_eq!(before, after);
+    assert_eq!(
+        neutral, named,
+        "a card that checks but doesn't sign has no device-specific option wording"
+    );
+    assert!(
+        bench
+            .doing
+            .with_approval_words(|app| matches!(app.check, approval_words::CheckBy::Fingerprint))
+    );
+    bench.doing.changes_phone_speech(fingerprint);
+    assert!(!bench.doing.has_news(&View::Approval));
+    assert_eq!(named, shown(&mut bench).1);
+}
+
+#[test]
 fn app_proof_changes_the_open_sandbox_card() {
     use phone_approval::{AppProof, OnlyDecline};
 

@@ -5,7 +5,7 @@
 //! something shows: a fixed text too many is a small harm, a question that never rings is a large one.
 
 use phone_merge::{ApprovalKey, ComputerKey, Millis};
-use phone_store::{AlertStore, Confirmation, Handled, NewTicket, OpenKey};
+use phone_store::{AlertStore, Handled, NewTicket, OpenKey};
 use serde_json::Value;
 
 use crate::inside::{Kind, Thing, event, expiry, thing};
@@ -66,7 +66,7 @@ fn fixed_show(tag: &str, (text, group): (&'static str, Group)) -> Show {
         face: None,
         ticket: None,
         target: None,
-        ends_at: None,
+        timeout: None,
         quiet: false,
         not_opened: None,
     }
@@ -150,6 +150,15 @@ fn look(case: &Case<'_>, tells: &mut Option<Tells>) -> Answer {
     // end can look older than its beginning. That's why its end counts whatever its time is.
     let is_confirmation = matches!(thing, Thing::Confirmation { .. });
     let is_withdrawal = kind == Kind::Withdrawal;
+    if !is_withdrawal && let Thing::Room { room, post } = &thing {
+        match store.room_read(room) {
+            Ok(read) if read.is_some_and(|through| *post <= through) => {
+                return nothing(Why::AlreadyRead);
+            }
+            Ok(_) => {}
+            Err(error) => return refuse(NotOpened::File(error)),
+        }
+    }
     if !(is_confirmation && is_withdrawal) {
         match store.newest(&computers, &id) {
             Ok(newest) if newest.is_some_and(|newest| newest >= event) => {
@@ -169,10 +178,7 @@ fn look(case: &Case<'_>, tells: &mut Option<Tells>) -> Answer {
 
     if is_withdrawal {
         if is_confirmation {
-            handled.confirmation = Some(Confirmation {
-                expires: None,
-                ended: true,
-            });
+            handled.confirmation_end = Some(now.steady);
         }
         // Its time counts, also when there's nothing to take away: the alert may still be on its way.
         let action = if !(case.has_tag)(&tag) {
@@ -190,30 +196,26 @@ fn look(case: &Case<'_>, tells: &mut Option<Tells>) -> Answer {
         };
     }
 
-    // Once ended, a confirmation stays ended until its expiry. After that, nobody can answer it any more.
+    // The push service drops an expired confirmation. The phone's date may disagree with both of the sender's dates.
     let mut expires = None;
+    let mut timeout = None;
     if is_confirmation {
         let Some(until) = expiry(&text) else {
             return refuse(NotOpened::NoTime);
         };
-        let known = match store.confirmation(&computers[0], &id) {
-            Ok(known) => known.filter(|known| known.expires.is_none_or(|until| now.real < until)),
+        let ended = match store.confirmation_ended(&computers[0], &id, now.steady) {
+            Ok(ended) => ended,
             Err(error) => return refuse(NotOpened::File(error)),
         };
-        let ended = known.is_some_and(|known| known.ended);
-        handled.confirmation = Some(Confirmation {
-            expires: Some(until),
-            ended,
-        });
-        if ended || now.real >= until {
-            let why = if ended { Why::Ended } else { Why::Expired };
+        if ended {
             return Answer {
-                action: Action::Nothing(why),
+                action: Action::Nothing(Why::Ended),
                 receipt: Some(handled).into(),
                 tells: None,
             };
         }
         expires = Some(until);
+        timeout = Some(until.saturating_sub(event).clamp(1, LONGEST_CONFIRMATION));
     }
 
     // When two computers have the same key and the text doesn't say which it was, the bell has the things of both.
@@ -256,7 +258,7 @@ fn look(case: &Case<'_>, tells: &mut Option<Tells>) -> Answer {
             face: None,
             ticket,
             target: Some(about.target),
-            ends_at: expires,
+            timeout,
             quiet: is_quiet(&text),
             not_opened: None,
         })),
@@ -321,7 +323,7 @@ impl Case<'_> {
             action: Action::Show(Box::new(Show {
                 ticket,
                 target: Some(about.target.clone()),
-                ends_at: (text == CONFIRMATION).then_some(self.now.real + LONGEST_CONFIRMATION),
+                timeout: (text == CONFIRMATION).then_some(LONGEST_CONFIRMATION),
                 not_opened,
                 ..fixed_show(tag, (text, group))
             })),
@@ -379,7 +381,7 @@ impl Case<'_> {
                 face: None,
                 ticket: None,
                 target: None,
-                ends_at: None,
+                timeout: None,
                 quiet: is_quiet(text),
                 not_opened: None,
             })),

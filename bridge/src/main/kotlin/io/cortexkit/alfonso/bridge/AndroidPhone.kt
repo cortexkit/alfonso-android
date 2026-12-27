@@ -70,6 +70,7 @@ internal class AndroidPhone(
  * @param sizes how large the pictures are on the display as it is now. The look of the app decides it.
  * @param world which way of the test world to play: `story`, `still`, `empty` or `chance:` with a number. Only a debug build has
  *   one, in the place of real computers, and every other build ignores it. The demo that a person can begin is another one.
+ * @param appLanguage reads the language marker from the app's resource table.
  * @param forgetPictures drops all pictures that the app has in memory. It's called on a thread of the core, when the phone has left
  *   its account.
  */
@@ -79,6 +80,7 @@ fun startCore(
     notifications: Notifications,
     sizes: Sizes,
     world: String? = null,
+    appLanguage: (() -> String)? = null,
     forgetPictures: () -> Unit = {},
 ): Core? {
     if (Application.getProcessName() != application.packageName) return null
@@ -100,6 +102,7 @@ fun startCore(
         hasMicrophone = application.packageManager.hasSystemFeature(PackageManager.FEATURE_MICROPHONE),
         world = world,
         notifications = notifications,
+        appLanguage = appLanguage,
     ) { main.post(it) }
     lateinit var core: Core
     // Nothing is signalled before the core has asked for the state of the phone, and that is after `start`.

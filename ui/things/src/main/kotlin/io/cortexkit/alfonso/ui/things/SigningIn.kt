@@ -24,6 +24,7 @@ import io.cortexkit.alfonso.ui.MainButton
 import io.cortexkit.alfonso.ui.Press
 import io.cortexkit.alfonso.ui.RowsCard
 import io.cortexkit.alfonso.ui.Sheet
+import io.cortexkit.alfonso.ui.Sign
 import io.cortexkit.alfonso.ui.Typed
 import io.cortexkit.alfonso.ui.Words
 import io.cortexkit.alfonso.ui.clock
@@ -64,9 +65,22 @@ fun WaysToSignIn(page: AgainPage.SignIn, isAtAddress: Boolean, opensAddress: () 
                 Way.Apple -> signsIn(SignInWith.Apple)
             }
         }
-        MainButton(say(JoinWords.way(way)), chooses, press, ButtonLook.Plain, logo = Logo.Google.takeIf { way == Way.Google })
+        MainButton(say(JoinWords.way(way)), chooses, press, ButtonLook.Plain, signOf(way), logoOf(way))
     }
     Failure(page.trouble?.takeUnless { isAtAddress }?.let { why(it) })
+}
+
+private fun logoOf(way: Way): Logo? = when (way) {
+    Way.Google -> Logo.Google
+    Way.GitHub -> Logo.GitHub
+    Way.Apple -> Logo.Apple
+    Way.Passkey, Way.Email -> null
+}
+
+private fun signOf(way: Way): Sign? = when (way) {
+    Way.Passkey -> Sign.Key
+    Way.Email -> Sign.Mail
+    Way.Google, Way.GitHub, Way.Apple -> null
 }
 
 /** The sheet for the address to which the code goes. To be called behind the page, with an `if`. */

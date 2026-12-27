@@ -45,6 +45,7 @@ use crate::pages::Pages;
 use crate::pass::{Pass, WithPass, from_google};
 use crate::shown::{code, page, told};
 use crate::speaking::Recorder;
+use crate::traffic::TrafficLog;
 use crate::until::{PhoneStands, phone_stands};
 
 /// After so many panics in a row the program ends. On a phone, Kotlin has a page for that.
@@ -100,6 +101,7 @@ pub struct Phone {
     /// The addresses that are tried beside those that the app knows by itself.
     addresses: Arc<Mutex<Vec<String>>>,
     pub pages: Pages,
+    traffic: TrafficLog,
     /// The names of the paired computers.
     pub computers: Vec<String>,
     view: View,
@@ -155,6 +157,7 @@ impl Phone {
             opened: (0, false),
             addresses: Arc::default(),
             pages: Pages::default(),
+            traffic: TrafficLog::new(),
             computers: Vec::new(),
             view: View::Home,
             open: None,
@@ -200,6 +203,7 @@ impl Phone {
         let opened = self.opened.0 + 1;
         self.opened = (opened, false);
         let config = Config {
+            starts: 0,
             phone: phone_join::GivenNames {
                 by_person: Some(kept.device_name.clone()),
                 ..phone_join::GivenNames::default()
@@ -227,7 +231,8 @@ impl Phone {
         let log = self.log.clone();
         let recorder = phone_core::recorder(&kept.cache(), self.clock.clone());
         let its_recorder = recorder.clone();
-        let mut real = phone_net::maker(move |its| {
+        let capture = self.traffic.capture(opened);
+        let parts = move |its: Arc<LibraryStore>| {
             *lock(&store) = Arc::downgrade(&its);
             let _ = happens.send(Happens::StoreOpened(opened));
             let (log, addresses) = (log.clone(), addresses.clone());
@@ -246,10 +251,14 @@ impl Phone {
                     numbers.driver_calls(number, Computer::of(key.as_str()));
                 }),
             }
-        });
-        let driver: MakeDriver = Box::new(move |reports, store| match pass.take() {
-            None => real(reports, store),
-            Some(pass) => Box::new(WithPass::new(real(reports.clone(), store), pass, reports)),
+        };
+        let mut real = phone_net::maker_with_traffic(parts, self.traffic.observer(opened));
+        let driver: MakeDriver = Box::new(move |reports, store| {
+            let driver: Box<dyn phone_core::Driver> = match pass.take() {
+                None => real(reports, store),
+                Some(pass) => Box::new(WithPass::new(real(reports.clone(), store), pass, reports)),
+            };
+            capture.wraps(driver)
         });
         let log = self.log.clone();
         let outside = Outside {
@@ -406,7 +415,7 @@ impl Phone {
                 key.map_or(Answer::Gone, Answer::Key)
             }
             Ask::ForAFeature(_) => Answer::ForAFeature(AndroidEnd::Cancelled),
-            Ask::Check(_) | Ask::CheckFor(_) | Ask::CheckToRun(_) => {
+            Ask::Check { .. } | Ask::CheckFor(_) | Ask::CheckToRun(_) => {
                 Answer::Checked(match self.check {
                     Check::Yes => Checked::Verified,
                     Check::No => Checked::NotPossible(NoCheck::Other),
@@ -733,6 +742,7 @@ impl Phone {
                 Ok(json!({}))
             }
             Op::Presence => Ok(self.what_was_told()),
+            Op::Traffic => Ok(self.traffic.take()),
             Op::State(name) => page(&self.pages, &name).ok_or_else(|| {
                 let message = "this page isn't there; \"show\" brings it";
                 Refusal::new("not_shown", message)

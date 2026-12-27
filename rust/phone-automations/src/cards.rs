@@ -11,7 +11,7 @@ use crate::{
     lane::Lane,
     rows::{AutomationKey, Card, ComputerName, Name, NamePart, Reaches, Standing, TheirWords},
     taps::offer,
-    words::folded,
+    words::{Repetition, folded, note_repetition},
 };
 
 /// The cards that were made last. A card is made again only when something that stands on it is another one.
@@ -128,6 +128,48 @@ fn name(row: &Held, title: Option<&TheirWords>) -> Name {
     plain_name(words.cloned().unwrap_or_else(id))
 }
 
+pub(crate) fn words_of(row: &Held, name: &Name, on_card: bool) -> Arc<[TheirWords]> {
+    let Some(note) = &row.reminder_note else {
+        return row.words.clone();
+    };
+    let mut title = String::new();
+    let only_text = name.parts.iter().all(|part| {
+        if let NamePart::Text(words) = part {
+            title.push_str(words.as_str());
+            true
+        } else {
+            false
+        }
+    });
+    // A name with a time in it isn't a copy of the note.
+    let repetition = if only_text {
+        note_repetition(&title, note.full.as_str())
+    } else {
+        Repetition::Different
+    };
+    match repetition {
+        Repetition::Same => {}
+        Repetition::Shortened if on_card => {}
+        _ if on_card => return row.words.clone(),
+        _ => {
+            let mut words = row.words.to_vec();
+            if let Some(slot) = note.slot {
+                words[slot] = note.full.clone();
+            } else {
+                words.push(note.full.clone());
+            }
+            return words.into();
+        }
+    }
+    if let Some(slot) = note.slot {
+        let mut words = row.words.to_vec();
+        words.remove(slot);
+        words.into()
+    } else {
+        row.words.clone()
+    }
+}
+
 impl Made {
     fn new(key: &AutomationKey, row: &Arc<Held>, from: From) -> Self {
         let name = name(row, from.title.as_ref());
@@ -162,13 +204,14 @@ impl Made {
         }
         add(&row.said);
         let standing = standing(row, from.says.as_ref());
+        let words = words_of(row, &name, true);
         let card = Card {
             key: key.clone(),
             computer: from.computer.clone(),
             does: (row.purpose.clone()).filter(|_| !is_called_by_purpose(row)),
             name,
             icon: row.icon.clone(),
-            words: row.words.clone(),
+            words,
             reaches: row.reaches.clone(),
             installed_by: row.installer().cloned(),
             installer_name: from.installer_name.clone(),
@@ -238,4 +281,24 @@ fn standing(row: &Held, says: Option<&State>) -> Standing {
         State::Other(word) => Standing::Other { word: word.clone() },
         State::Removed => Standing::Removed,
     }
+}
+
+#[test]
+fn a_reminder_keeps_the_long_note_only_on_its_sheet() {
+    let note = format!("İpek'i öğlen\nara ve {}", "bunu unutma. ".repeat(20));
+    let note = note.trim();
+    let raw = serde_json::value::to_raw_value(&serde_json::json!({
+        "flow_id": "remind-at_test",
+        "state": "enabled",
+        "template": "remind-at",
+        "title": "İpek'i öğlen…",
+        "params": {"note": note}
+    }))
+    .expect("a JSON row");
+    let row = crate::held::read_row(&raw).ok().expect("a reminder");
+    let title = name(&row, None);
+    assert!(words_of(&row, &title, true).is_empty());
+    let words = words_of(&row, &title, false);
+    assert_eq!(words.len(), 1);
+    assert_eq!(words[0].as_str(), note);
 }

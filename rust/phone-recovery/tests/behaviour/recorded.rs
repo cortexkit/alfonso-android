@@ -314,6 +314,32 @@ fn every_recorded_refusal_has_a_result_of_its_own() {
 }
 
 #[test]
+fn vault_causes_keep_the_reason_for_a_recovery_refusal() {
+    for code in ["approval_declined", "approval_unavailable"] {
+        let after = |version| {
+            let reply = sample(
+                &format!("vault-causes-v1/{version}"),
+                &format!("seal.{code}"),
+            );
+            let (mut phone, _) = after_a_restart(ANDROID);
+            sends(&mut phone, &reply);
+            let page = phone.page();
+            (page.stage, page.line)
+        };
+        let before = after("0.7.0");
+        assert_eq!(
+            before.0,
+            Stage::Over(End::Refused(Refusal {
+                code: Code::Other(code.into()),
+                remedy: None
+            })),
+            "{code}"
+        );
+        assert_eq!(before, after("next"), "{code}");
+    }
+}
+
+#[test]
 fn a_statement_that_is_wrong_can_only_be_declined() {
     let cases = sample("vault-recovery-passkey-synthetic-v1", "cases");
     let right = &cases["statement"];

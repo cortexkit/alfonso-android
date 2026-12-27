@@ -29,6 +29,8 @@ pub struct Computer {
     pub name: Arc<str>,
     /// Its own id, with which the computers speak about each other. `None` while the phone doesn't know it.
     pub machine: Option<Arc<str>>,
+    /// It says that it knows the smaller questions for this page. One that doesn't say so refuses them.
+    pub has_small_answers: bool,
 }
 
 /// A project, as far as this page needs it.

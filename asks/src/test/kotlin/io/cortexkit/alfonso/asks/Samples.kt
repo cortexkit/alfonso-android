@@ -52,7 +52,7 @@ internal val studio = ComputerKey("studio")
 internal fun asker(name: String) = Asker(FonsoId(name.lowercase()), name, Face("${name.lowercase()}.png", null))
 
 internal fun ask(id: String, fonso: String?, words: String, ago: Long, stops: Boolean = false, hardToUndo: Boolean = false) = NeedsRow(
-    NeedsKey.Question(QuestionId(id)), homePc, 1, fonso?.let(::asker), byWorker = false, Words.Text(words), stops, hardToUndo, draft = null, kept = false, NOW - ago,
+    NeedsKey.Question(QuestionId(id)), homePc, 1, fonso?.let(::asker), byWorker = false, Words.Text(words), approvalWords = null, stops, hardToUndo, draft = null, kept = false, NOW - ago,
     decidesAt = null, endsAt = null, ended = false, computerName = null, Reach.Answering, readable = true, moving = false,
 )
 

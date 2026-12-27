@@ -142,6 +142,7 @@ pub struct RoomFacts {
     pub(crate) about: About,
     pub(crate) member_count: Option<u64>,
     pub(crate) unread: Option<u64>,
+    read_seq: Option<u64>,
     pub(crate) names_person: Option<u64>,
     pub(crate) can_post: Option<bool>,
 }
@@ -161,6 +162,7 @@ impl RoomFacts {
             about,
             member_count: row.number("memberCount"),
             unread: row.number("unreadCount"),
+            read_seq: row.number("readSeq"),
             names_person: row.number("mentionCount"),
             can_post: row.truth("canPost"),
         })
@@ -170,6 +172,13 @@ impl RoomFacts {
     /// doesn't count them.
     pub fn unread(&self) -> Option<u64> {
         self.unread
+    }
+
+    /// How far the computer says the person has read, bounded by the head of this copy.
+    pub fn read_through(&self, head: u64) -> Option<u64> {
+        self.read_seq
+            .map(|read| read.min(head))
+            .or_else(|| (self.unread == Some(0)).then_some(head))
     }
 }
 

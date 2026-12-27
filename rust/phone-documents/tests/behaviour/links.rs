@@ -19,7 +19,10 @@ fn a_link_is_plain_text_until_the_computer_has_said_that_its_there() {
     let words = "[a](/w/a.rs:12) [b](/w/b.rs) [c](https://example.com) [d](d.rs)";
     world.rows(0, vec![row("m1", words, vec![])]);
     let shown = |world: &World| world.documents.shown(&chat(0), &links(words));
-    let web = Opens::Web("https://example.com".into());
+    let web = Opens::Web {
+        address: "https://example.com".into(),
+        misled: None,
+    };
     let before: Vec<_> = shown(&world).into_iter().map(|(_, opens)| opens).collect();
     assert_eq!(before, [Opens::Not, Opens::Not, web.clone(), Opens::Not]);
     assert_eq!(world.work.rows, 0);
@@ -162,7 +165,10 @@ fn an_artifact_opens_by_what_it_is_and_where_it_is() {
     assert_eq!((size, name.as_deref()), (Some(77), Some("The report")));
     assert_eq!(
         world.opens(0, "art_00000002"),
-        Opens::Web("https://example.com/run".into())
+        Opens::Web {
+            address: "https://example.com/run".into(),
+            misled: None
+        }
     );
     assert_eq!(world.opens(0, "art_00000003"), Opens::Not);
     let Opens::Document { source, .. } = world.opens(0, "art_00000004") else {
@@ -179,6 +185,58 @@ fn an_artifact_opens_by_what_it_is_and_where_it_is() {
     world.wait(5 * MINUTE);
     world.all_ends();
     assert_eq!(world.work.stats, 5 + 4 + 1 + 3);
+}
+
+#[test]
+fn the_label_of_each_link_counts_when_one_artifact_resolves() {
+    let mut world = World::new(1);
+    world.has_artifact(0, ART, "The run", "");
+    let address = "https://example.org/run";
+    world
+        .computers
+        .get_mut(&computer(0))
+        .unwrap()
+        .artifacts
+        .get_mut(ART)
+        .unwrap()
+        .leads = Some(address.into());
+    let words =
+        "[**example.com**](art_00000001) [example.org](art_00000001) [the run](art_00000001)";
+    let links = links(words);
+    let shown = |world: &World| {
+        world
+            .documents
+            .shown(&chat(0), &links)
+            .into_iter()
+            .map(|(_, opens)| opens)
+            .collect::<Vec<_>>()
+    };
+    world.rows(0, vec![row("m1", words, vec![])]);
+    assert_eq!(shown(&world), [Opens::Not, Opens::Not, Opens::Not]);
+    assert_eq!(world.asked.len(), 1);
+    world.all_ends();
+    let after = shown(&world);
+    let Opens::Web {
+        address: actual,
+        misled: Some(warning),
+    } = &after[0]
+    else {
+        panic!("a warning for the first label: {after:?}")
+    };
+    assert_eq!(actual.as_ref(), address);
+    assert_eq!(
+        (&*warning.says, &*warning.leads),
+        ("example.com", "example.org")
+    );
+    for opens in &after[1..] {
+        assert_eq!(
+            opens,
+            &Opens::Web {
+                address: address.into(),
+                misled: None
+            }
+        );
+    }
 }
 
 #[test]
@@ -211,11 +269,11 @@ fn an_artifact_on_the_phone_needs_no_question() {
 #[test]
 fn a_question_opens_while_the_bell_has_it() {
     let mut world = World::new(1);
-    let ask = "ask_1c9bc216";
+    let ask = "ask_1234abcd";
     world.rows(
         0,
         vec![
-            row("m1", "[a](ask_1c9bc216)", vec![]),
+            row("m1", "[a](ask_1234abcd)", vec![]),
             row("m2", "words", vec![]),
         ],
     );

@@ -12,13 +12,15 @@ use crate::texts::Text;
 /// A moment or a span in milliseconds.
 pub type Millis = i64;
 
-/// One moment on two clocks.
+/// One moment on the clocks used for waits, review dates and saved requests.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Now {
     /// A clock that only runs forward, also while the phone sleeps. On Android `CLOCK_BOOTTIME`. All waits run on it.
     pub steady: Millis,
     /// The time of day in Unix milliseconds. It can be wrong, and it can jump.
     pub real: Millis,
+    /// The clock for the age of saved requests.
+    pub lasting: Millis,
 }
 
 /// How old an answer is, and what is known about its computer's clock.

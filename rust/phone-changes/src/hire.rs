@@ -179,7 +179,7 @@ impl Hires {
             let end = End::NotSent;
             return turn.act(Action::Reply(Reply { id, end }));
         }
-        let mut open = Open::new(hire, turn.now.real);
+        let mut open = Open::new(hire, turn.now.lasting);
         open.step = Step::Storing(id, turn.after(STORING));
         let instead_of = open.hire.instead_of.clone();
         if let Some(old) = &instead_of {
@@ -232,7 +232,7 @@ impl Hires {
             let kept: Option<Kept> = serde_json::from_str(&line.content).ok();
             // Somebody may have set the clock back meanwhile. Then it counts as new.
             let kept = kept.filter(|kept| {
-                turn.now.real.saturating_sub(kept.since) < HIRE_LIFE
+                turn.now.lasting.saturating_sub(kept.since) < HIRE_LIFE
                     && !self.gone_early.contains(&line.computer)
             });
             let Some(kept) = kept else {

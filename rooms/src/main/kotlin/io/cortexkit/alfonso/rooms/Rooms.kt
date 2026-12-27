@@ -19,6 +19,7 @@ import io.cortexkit.alfonso.bridge.RoomsPage
 import io.cortexkit.alfonso.bridge.documents.Opens
 import io.cortexkit.alfonso.bridge.outbox.MessageId
 import io.cortexkit.alfonso.bridge.rooms.RowKey
+import io.cortexkit.alfonso.bridge.words.Target
 import io.cortexkit.alfonso.ui.FaceOf
 import io.cortexkit.alfonso.ui.RoomMark
 
@@ -114,6 +115,9 @@ sealed interface ToRoom {
 
     /** What a link opens. @property from where it stands, which goes back to the core with a document. */
     data class Link(val opens: Opens, val from: LinkIn) : ToRoom
+
+    /** A web link in a post's words, handed on whole so the door can ask. */
+    data class Web(val target: Target.Web) : ToRoom
     data class Fonso(val fonso: FonsoId) : ToRoom
 
     /** A diagram or a long table or piece of code, to see all of it. @property block the number of its block in the post's words. */

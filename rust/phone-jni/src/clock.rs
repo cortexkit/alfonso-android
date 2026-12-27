@@ -39,11 +39,11 @@ fn read(clock: libc::clockid_t) -> i64 {
 impl Clock for PhoneClock {
     fn now(&self) -> Time {
         let real = (SystemTime::now().duration_since(UNIX_EPOCH)).unwrap_or_default();
-        Time {
-            steady: read(STEADY),
-            awake: read(AWAKE),
-            real: i64::try_from(real.as_millis()).unwrap_or(i64::MAX),
-        }
+        Time::unanchored(
+            read(STEADY),
+            read(AWAKE),
+            i64::try_from(real.as_millis()).unwrap_or(i64::MAX),
+        )
     }
 
     fn sleep(&self, until: Moment, _: &Arc<Alarm>) -> Option<Duration> {

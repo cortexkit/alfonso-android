@@ -949,8 +949,24 @@ impl Work {
 
     /// The person has read a room up to here. What has come about it goes, also what has come since the last return.
     pub(crate) fn room_was_read(&mut self, read: RoomRead) {
-        self.alerting.read.insert(read.room.clone(), read.through);
-        self.job(Job::FindAlertsOfReadRooms(vec![read]));
+        self.rooms_were_read([read]);
+    }
+
+    pub(crate) fn rooms_were_read(&mut self, read: impl IntoIterator<Item = RoomRead>) {
+        let read: Vec<_> = read
+            .into_iter()
+            .filter(|read| {
+                let known = self.alerting.read.entry(read.room.clone()).or_default();
+                if *known >= read.through {
+                    return false;
+                }
+                *known = read.through;
+                true
+            })
+            .collect();
+        if !read.is_empty() {
+            self.job(Job::FindAlertsOfReadRooms(read));
+        }
     }
 
     /// An alert can arrive after its post was read.
